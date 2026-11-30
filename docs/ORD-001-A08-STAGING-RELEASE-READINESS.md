@@ -149,7 +149,7 @@ promoção. Nenhum teste de pagamentos, nem prontidão de produção, foi certif
 
 ## Próxima fronteira
 
-1. reconciliar Control Center com GitHub/Vercel e tratar fontes marcadas como desatualizadas;
+1. reconciliar diretamente GitHub/Git/CI, Vercel, Supabase quando aplicável, decisões, handoffs e reserva vigente, conforme o AI Operations Contract. Tratar fontes desatualizadas ou divergentes e exigir autorização explícita separada para a operação;
 2. revisar a cadeia de Draft PRs `#543 → #544 → #545 → #546` e o antecessor UX `#470`;
 3. recertificar CI e Previews no HEAD posterior a qualquer alteração de documentação;
 4. habilitar/verificar a disponibilidade de `VERCEL_GIT_COMMIT_SHA` no Preview isolado e reconciliar `DOKE_STAGING_RELEASE_SHA` apenas com autorização de Infra;
