@@ -632,7 +632,7 @@
     setText(root, '.ad-detail-id', formatId(service.id));
     updateProviderLine(root, service);
     updateStats(root, service);
-    document.title = `Doke | ${service.title || 'Detalhe do serviço'}`;
+    document.title = `Kontrat | ${service.title || 'Detalhe do serviço'}`;
     updateDescription(root, service);
     updateSpecs(root, service);
     updateAvailability(root, service);
@@ -660,7 +660,7 @@
     root.dataset.detailAdReady = 'true';
 
     const mainImage = root.querySelector('[data-gallery-main]');
-    const stage = root.querySelector('.ad-gallery__stage');
+    const stage = root.querySelector('[data-gallery] .ad-gallery__stage[data-lightbox-open]');
     const thumbs = Array.from(root.querySelectorAll('[data-gallery-thumb]'));
     const prevButton = root.querySelector('.ad-gallery__nav--prev');
     const nextButton = root.querySelector('.ad-gallery__nav--next');

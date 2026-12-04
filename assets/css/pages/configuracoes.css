@@ -885,8 +885,7 @@ body.doke-settings-redesign svg {
   body[data-page="configuracoes"].doke-settings-redesign .settings-field .doke-input,
   body[data-page="configuracoes"].doke-settings-redesign .settings-field .doke-textarea,
   body[data-page="configuracoes"].doke-settings-redesign .settings-field .doke-select,
-  body[data-page="configuracoes"].doke-settings-redesign .settings-action,
-  body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar-search__input {
+  body[data-page="configuracoes"].doke-settings-redesign .settings-action {
     max-width: 100%;
     min-width: 0;
     box-sizing: border-box;
@@ -1176,34 +1175,8 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-content {
   background: var(--doke-settings-surface, #fff);
 }
 
-body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar-search {
-  display: block;
-  grid-template-columns: none;
-  min-height: var(--doke-settings-search-height, 52px);
-  padding: 4px 6px;
-  border: 1px solid var(--doke-settings-border, rgba(24, 75, 118, 0.12));
-  border-radius: var(--doke-settings-radius, 16px);
-  background: var(--doke-settings-surface, #fff);
-}
 
-body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar-search__input {
-  width: 100%;
-  min-height: 44px;
-  height: 44px;
-  padding: 0 14px 0 44px;
-  border: 0;
-  border-radius: calc(var(--doke-settings-radius, 16px) - 4px);
-  outline: 0;
-  background: transparent;
-  box-shadow: none;
-}
 
-body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar-search__input:is(:hover, :focus, :focus-visible, :active) {
-  border: 0;
-  outline: 0;
-  background: transparent;
-  box-shadow: none;
-}
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-card__body {
   padding-block: 0;
@@ -1236,11 +1209,6 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section
 body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--identity .settings-media-editor {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--identity :is(.settings-avatar-upload, .settings-cover-upload) {
-  border: 1px solid var(--doke-settings-border, rgba(24, 75, 118, 0.12));
-  background: var(--doke-settings-surface-muted, #f5f9fd);
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--public.settings-form {
@@ -1364,7 +1332,7 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section
  * oversized contextual-column voids and preserve shared form/control anatomy.
  */
 body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile {
-  --settings-profile-section-gap: 24px;
+  --settings-profile-section-gap: var(--space-3);
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-card__body {
@@ -1376,18 +1344,18 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .
   width: 100%;
   max-width: none;
   margin: 0;
-  padding: 26px 0;
+  padding: var(--space-3) 0;
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section:first-child {
-  padding-top: 24px;
+  padding-top: var(--space-3);
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section__header {
   display: grid;
   grid-template-columns: 1fr;
   gap: 5px;
-  margin: 0 0 18px;
+  margin: 0 0 var(--space-2);
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section__header p {
@@ -1406,13 +1374,13 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .
 body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section--identity .settings-media-editor {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 14px;
+  gap: var(--space-2);
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section--identity :is(.settings-avatar-upload, .settings-cover-upload) {
-  min-height: 96px;
-  gap: 16px;
-  padding: 16px;
+  min-height: 0;
+  gap: var(--space-3);
+  padding: var(--space-3);
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section--identity .settings-cover-preview {
@@ -1436,11 +1404,11 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section--public :is(.doke-input, .doke-select) {
-  min-height: 52px;
+  min-height: var(--doke-control-height-md);
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section--public .doke-textarea {
-  min-height: 124px;
+  min-height: calc(var(--doke-control-height-md) * 2);
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-pro-cta {
@@ -1480,11 +1448,11 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-content-section
 
   body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section,
   body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section:first-child {
-    padding-block: 22px;
+    padding-block: var(--space-3);
   }
 
   body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section__header {
-    margin-bottom: 16px;
+    margin-bottom: var(--space-2);
   }
 
   body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section--public .settings-form-grid {

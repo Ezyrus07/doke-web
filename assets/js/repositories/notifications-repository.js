@@ -19,7 +19,6 @@
   var REMOTE_CREATE_RPC = 'create_transaction_notification';
   var REMOTE_UPDATE_RPC = 'update_own_notification_state';
   var supabaseClient = null;
-  var supabaseClientAttempted = false;
   var lastRemoteError = null;
   var realtimeChannel = null;
   var realtimeUserId = '';
@@ -408,8 +407,7 @@ function normalizeDemoItems(items) {
   }
 
   function getSupabaseClient() {
-    if (supabaseClientAttempted) return supabaseClient;
-    supabaseClientAttempted = true;
+    if (supabaseClient) return supabaseClient;
 
     var config = root.DOKE_SUPABASE_CONFIG || {};
     var sdk = root.supabase;
@@ -422,7 +420,7 @@ function normalizeDemoItems(items) {
       supabaseClient = root.DokeSupabase && typeof root.DokeSupabase.getClient === 'function'
         ? root.DokeSupabase.getClient()
         : sdk.createClient(config.url, config.anonKey);
-      setProviderState('supabase');
+      setProviderState(supabaseClient ? 'supabase' : 'local');
     } catch (error) {
       warnRemote(error, 'bootstrap');
       supabaseClient = null;
@@ -587,12 +585,15 @@ function normalizeDemoItems(items) {
     return realtimeChannel;
   }
 
-  function fetchRemoteNotifications() {
+  function fetchRemoteNotifications(requireConfirmedList) {
     var client = getSupabaseClient();
     if (!client) return Promise.reject(new Error('Supabase client unavailable.'));
 
     return getCurrentSupabaseUser(client).then(function (user) {
-      if (!user || !isUuid(user.id)) return [];
+      if (!user || !isUuid(user.id)) {
+        if (requireConfirmedList) throw new Error('Usuário remoto de notificações indisponível.');
+        return [];
+      }
       startRealtime(user.id);
       return client.from(REMOTE_TABLE).select('*').order('created_at', { ascending: false }).then(function (result) {
         if (result.error) throw result.error;
@@ -729,10 +730,18 @@ function normalizeDemoItems(items) {
 
   function load(options) {
     options = options || {};
-    if (cache && !options.fresh) return Promise.resolve(clone(cache));
+    if (cache && !options.fresh && !options.requireConfirmedList) return Promise.resolve(clone(cache));
 
+    var client = getSupabaseClient();
+    var config = root.DOKE_SUPABASE_CONFIG || {};
+    if (options.requireConfirmedList && config.enabled && config.notificationsEnabled !== false && !client) {
+      return Promise.reject(new Error('Provedor de notificações indisponível.'));
+    }
     var local = readLocal();
-    var baseTask = loadBase(options).catch(function () { return []; });
+    var baseTask = loadBase(options).catch(function (error) {
+      if (options.requireConfirmedList && !getSupabaseClient()) throw error;
+      return [];
+    });
     if (!getSupabaseClient()) {
       return baseTask.then(function (base) {
         cache = mergeById(Array.isArray(base) ? base : [], local);
@@ -743,7 +752,7 @@ function normalizeDemoItems(items) {
       });
     }
 
-    return Promise.all([baseTask, fetchRemoteNotifications()]).then(function (results) {
+    return Promise.all([baseTask, fetchRemoteNotifications(options.requireConfirmedList)]).then(function (results) {
       var base = Array.isArray(results[0]) ? results[0] : [];
       var remote = Array.isArray(results[1]) ? results[1] : [];
       remote.forEach(function (item) { saveLocal(item, 'synced'); });
@@ -757,6 +766,7 @@ function normalizeDemoItems(items) {
       });
     }).catch(function (error) {
       warnRemote(error, 'leitura');
+      if (options.requireConfirmedList) throw error;
       return baseTask.then(function (base) {
         cache = mergeById(Array.isArray(base) ? base : [], readLocal());
         dispatchPresentationSnapshot(cache, 'local-fallback', {

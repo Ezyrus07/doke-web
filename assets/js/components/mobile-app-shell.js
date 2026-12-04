@@ -109,8 +109,8 @@
   }
 
   function getInitials(value) {
-    var parts = normalizeText(value || 'Doke').split(/\s+/).filter(Boolean).slice(0, 2);
-    if (!parts.length) return 'DK';
+    var parts = normalizeText(value).split(/\s+/).filter(Boolean).slice(0, 2);
+    if (!parts.length) return 'K';
     return parts.map(function (part) { return part.charAt(0).toUpperCase(); }).join('');
   }
 
@@ -147,11 +147,11 @@
   function accountState() {
     var user = currentUser();
     var logged = Boolean(user && user.id);
-    var fullName = logged ? normalizeText(user.name || user.fullName || user.email || 'Usuário Doke') : 'Entrar na Doke';
+    var displayName = logged ? normalizeText(user.name || user.fullName || user.email) : '';
     return {
       logged: logged,
-      firstName: logged ? firstName(fullName) : 'Entrar',
-      initials: logged ? truncateText(user.initials || user.avatarInitials || getInitials(fullName), 3) : 'DK'
+      firstName: logged ? firstName(displayName || 'Usuário Kontrat') : 'Entrar',
+      initials: logged ? truncateText(user.initials || user.avatarInitials || getInitials(displayName), 3) : 'K'
     };
   }
 

@@ -5,21 +5,24 @@
 <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Doke | Perfil profissional</title>
+<title>Kontrat | Perfil profissional</title>
   <link rel="stylesheet" href="assets/css/core/auth-prepaint-guard.css?v=20260719-auth-prepaint-v1">
 <script src="assets/js/core/header-auth-surface-early.js?v=20260718-real-auth-only-v1"></script>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
 <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
-<link href="assets/css/pages/professional-profile-editor.css?v=20260720-quote-template-smart-guidance-v1" rel="stylesheet"/>
+<link href="assets/css/pages/professional-profile-editor.css?v=20261204-owner-card-v2" rel="stylesheet"/>
 <link href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1" rel="stylesheet"/>
 <link href="assets/css/components/ui-surface/close-button-authority.css?v=20260713-global-v1" rel="stylesheet"/>
+  <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
+  <meta name="application-name" content="Kontrat">
+  <meta property="og:site_name" content="Kontrat">
 </head>
 <body class="doke-app-shell-page app-shell-page internal-shell-page profile-page-shell professional-profile-shell doke-flow doke-profile-flow has-global-header" data-owner-profile-contract="public-variant-v1" data-page="perfil-profissional" data-profile-contract="clean-v1" data-profile-mode="owner-edit" data-profile-role="professional" data-profile-surface="owner-professional">
-<section aria-hidden="false" aria-label="Carregando Doke" class="doke-document-preloader" data-doke-document-preloader="" data-professional-profile-document-preloader="">
+<section aria-hidden="false" aria-label="Carregando Kontrat" class="doke-document-preloader" data-doke-document-preloader="" data-professional-profile-document-preloader="">
 <div class="doke-document-preloader__mark">
-<img alt="Doke" class="doke-document-preloader__logo" decoding="async" src="assets/img/doke-logo-lockup.png"/>
+<img alt="Kontrat" class="doke-document-preloader__logo" decoding="async" src="assets/img/kontrat-logo-lockup.png"/>
 </div>
 </section>
 <div class="app-shell" data-shell-contract="app-shell">
@@ -74,14 +77,14 @@
                 </button>
                 <div class="home-side-meta__profile-wrap">
                   <button class="home-side-meta__profile" type="button" data-mobile-home-menu-open data-home-profile-menu-toggle aria-label="Abrir menu da conta" aria-expanded="false" aria-haspopup="true">
-                    <span class="home-side-meta__avatar doke-avatar" data-mobile-home-menu-open role="button" tabindex="0">DK</span>
+                    <span class="home-side-meta__avatar doke-avatar" data-mobile-home-menu-open role="button" tabindex="0">K</span>
                     <span class="home-side-meta__identity">
                       <strong>Entrar</strong>
-                      <span>Conta Doke</span>
+                      <span>Conta Kontrat</span>
                     </span>
                   </button>
                   <div class="profile-dropdown profile-dropdown--home profile-dropdown--home-main doke-popover doke-menu" data-home-profile-menu hidden>
-                    <div class="profile-dropdown__header doke-popover">Conta Doke</div>
+                    <div class="profile-dropdown__header doke-popover">Conta Kontrat</div>
                     <div class="profile-dropdown__body doke-popover">
                       <a class="profile-dropdown__item doke-popover" href="meu-perfil.html">
                         <span class="profile-dropdown__icon doke-popover" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 19c1.2-3.2 3.7-4.8 7-4.8s5.8 1.6 7 4.8"></path></svg></span>
@@ -113,7 +116,7 @@
 <div aria-live="polite" class="doke-state-region" data-state-region="" data-state-scope="perfil-profissional" hidden="">
 <p class="doke-loading-state" data-state-loading="" hidden="">Carregando perfil profissional...</p>
 <p class="doke-empty-state" data-state-empty="" hidden="">O perfil profissional ainda não está disponível.</p>
-<p class="doke-error-state" data-state-error="" hidden="">Não foi possível carregar o perfil profissional.</p>
+<p class="doke-error-state" data-state-error="" hidden="">Não foi possível carregar o perfil profissional e a lista de anúncios.</p>
 </div>
 <section aria-hidden="true" aria-label="Carregando perfil profissional" class="doke-page-hydration-skeleton doke-page-hydration-skeleton--profile" data-professional-profile-hydration-skeleton="">
 <div class="doke-page-hydration-skeleton__surface doke-page-hydration-skeleton__hero">
@@ -137,6 +140,21 @@
 <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span>
 <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span>
 <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span>
+</div>
+<div class="profile-service-card--owner profile-service-card--skeleton">
+  <div class="profile-service-card__top">
+    <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span>
+  </div>
+  <div class="profile-service-card__main">
+    <span class="profile-service-card__thumbnail doke-page-hydration-skeleton__block"></span>
+    <div class="profile-service-card__info">
+      <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span>
+      <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span>
+    </div>
+  </div>
+  <div class="profile-service-card__command">
+    <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span>
+  </div>
 </div>
 </section>
 <section aria-labelledby="profile-title" class="profile-hero" data-professional-profile-hydration-ready="" hidden="">
@@ -283,7 +301,7 @@
     <button class="doke-btn doke-btn--ghost doke-btn--sm" type="button" data-profile-service-selection-cancel>Cancelar</button>
   </div>
 </div>
-<div aria-label="Serviços publicados" class="profile-area__rail profile-area__rail--ads" data-professional-services-list="" hidden=""></div><div class="profile-surface-card doke-empty-state" data-professional-services-empty=""><h3>Nenhum anúncio publicado</h3><p>Crie seu primeiro anúncio para apresentar seus serviços aos clientes.</p><a class="doke-btn doke-btn--primary doke-btn--sm" href="anunciar-servico.html">Criar primeiro anúncio</a></div></section>
+<div aria-label="Serviços publicados" class="profile-area__rail profile-area__rail--ads" data-professional-services-list="" hidden=""></div><div class="profile-surface-card doke-empty-state" data-professional-services-empty="" hidden><h3>Nenhum anúncio publicado</h3><p>Crie seu primeiro anúncio para apresentar seus serviços aos clientes.</p><a class="doke-btn doke-btn--primary doke-btn--sm" href="anunciar-servico.html">Criar primeiro anúncio</a></div></section>
 <section aria-label="Workers do profissional" class="profile-area profile-area--workers doke-page-section" id="profile-workers">
 <div aria-label="Gestão de workers" class="profile-owner-section-tools profile-owner-section-tools--island">
 <span>0 Workers publicados</span>
@@ -360,26 +378,28 @@
 <input accept="image/png,image/jpeg,image/webp,image/gif" data-professional-quick-file="avatar" hidden="" type="file"/>
 <input accept="image/png,image/jpeg,image/webp,image/gif" data-professional-quick-file="cover" hidden="" type="file"/>
 <dialog aria-labelledby="professional-profile-editor-title" class="professional-profile-editor-dialog doke-native-overlay" data-professional-profile-editor="">
-<section class="professional-profile-editor-dialog__surface profile-editor-dialog__surface doke-modal-surface doke-modal-surface--form doke-overlay__surface">
+<section class="professional-profile-editor-dialog__surface profile-editor-dialog__surface doke-modal-surface doke-modal-surface--form doke-overlay__surface" data-modal-control-style="outline">
 <header class="doke-modal-header doke-overlay__header">
-<div><p class="professional-profile-editor-dialog__eyebrow profile-editor-dialog__eyebrow">Perfil profissional</p><h2 class="doke-modal-title doke-overlay__title" id="professional-profile-editor-title">Editar perfil</h2><p class="doke-modal-description doke-overlay__text">Atualize as informações públicas exibidas para clientes.</p></div>
+<div><h2 class="doke-modal-title doke-overlay__title" id="professional-profile-editor-title">Editar perfil profissional</h2><p class="doke-modal-description doke-overlay__text">Atualize as informações públicas exibidas para clientes.</p></div>
 <button aria-label="Fechar edição" class="doke-close-button doke-icon-btn doke-icon-btn--flat" data-professional-profile-editor-close="" type="button"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
 </header>
-<form class="professional-profile-editor-form profile-editor-form doke-overlay__body" data-professional-profile-editor-form="" novalidate="">
-<div class="professional-profile-editor-form__grid profile-editor-form__grid">
-<label class="professional-profile-editor-form__field profile-editor-form__field"><span class="doke-label">Nome profissional</span><input class="doke-input" data-professional-editor-field="name" maxlength="80" required="" type="text"/></label>
-<label class="professional-profile-editor-form__field profile-editor-form__field"><span class="doke-label">Usuário</span><input class="doke-input" data-professional-editor-field="handle" maxlength="30" required="" type="text"/></label>
-<label class="professional-profile-editor-form__field profile-editor-form__field"><span class="doke-label">Cidade</span><input class="doke-input" data-professional-editor-field="city" maxlength="60" type="text"/></label>
-<label class="professional-profile-editor-form__field profile-editor-form__field"><span class="doke-label">Estado</span><input class="doke-input" data-professional-editor-field="state" maxlength="2" placeholder="BA" type="text"/></label>
-<label class="professional-profile-editor-form__field professional-profile-editor-form__field--wide profile-editor-form__field profile-editor-form__field--wide"><span class="doke-label">Categoria profissional</span><input class="doke-input" data-professional-editor-field="mainCategory" maxlength="80" required="" type="text"/></label>
-<label class="professional-profile-editor-form__field professional-profile-editor-form__field--wide profile-editor-form__field profile-editor-form__field--wide"><span class="doke-label">Especialidades</span><input class="doke-input" data-professional-editor-field="specialties" maxlength="180" required="" type="text"/><small>Separe por vírgulas.</small></label>
-<label class="professional-profile-editor-form__field professional-profile-editor-form__field--wide profile-editor-form__field profile-editor-form__field--wide"><span class="doke-label">Apresentação profissional</span><textarea class="doke-textarea" data-professional-editor-field="shortBio" maxlength="350" minlength="20" required="" rows="5"></textarea></label>
-<label class="professional-profile-editor-form__field profile-editor-form__field"><span class="doke-label">Região de atendimento</span><input class="doke-input" data-professional-editor-field="serviceRegion" maxlength="140" required="" type="text"/></label>
-<label class="professional-profile-editor-form__field profile-editor-form__field"><span class="doke-label">Experiência</span><input class="doke-input" data-professional-editor-field="experienceYears" maxlength="60" required="" type="text"/></label>
-<label class="professional-profile-editor-form__field profile-editor-form__field"><span class="doke-label">Foto do perfil</span><input accept="image/png,image/jpeg,image/webp,image/gif" data-professional-editor-file="avatar" type="file"/><small>PNG, JPG, WEBP ou GIF; até 120 KB no modo local.</small></label>
-<label class="professional-profile-editor-form__field profile-editor-form__field"><span class="doke-label">Imagem de capa</span><input accept="image/png,image/jpeg,image/webp,image/gif" data-professional-editor-file="cover" type="file"/><small>PNG, JPG, WEBP ou GIF; até 120 KB no modo local.</small></label>
+<form class="professional-profile-editor-form profile-editor-form" data-professional-profile-editor-form="" novalidate="">
+<div class="doke-modal-body doke-overlay__body">
+  <div class="professional-profile-editor-form__grid profile-editor-form__grid">
+  <label class="professional-profile-editor-form__field profile-editor-form__field doke-modal-field"><span class="doke-label">Nome profissional</span><input class="doke-input" data-professional-editor-field="name" maxlength="80" required="" type="text"/></label>
+  <label class="professional-profile-editor-form__field profile-editor-form__field doke-modal-field"><span class="doke-label">Usuário</span><input class="doke-input" data-professional-editor-field="handle" maxlength="30" required="" type="text"/></label>
+  <label class="professional-profile-editor-form__field profile-editor-form__field doke-modal-field"><span class="doke-label">Cidade</span><input class="doke-input" data-professional-editor-field="city" maxlength="60" type="text"/></label>
+  <label class="professional-profile-editor-form__field profile-editor-form__field doke-modal-field"><span class="doke-label">Estado</span><input class="doke-input" data-professional-editor-field="state" maxlength="2" placeholder="BA" type="text"/></label>
+  <label class="professional-profile-editor-form__field professional-profile-editor-form__field--wide profile-editor-form__field profile-editor-form__field--wide doke-modal-field"><span class="doke-label">Categoria profissional</span><input class="doke-input" data-professional-editor-field="mainCategory" maxlength="80" required="" type="text"/></label>
+  <label class="professional-profile-editor-form__field professional-profile-editor-form__field--wide profile-editor-form__field profile-editor-form__field--wide doke-modal-field"><span class="doke-label">Especialidades</span><input class="doke-input" data-professional-editor-field="specialties" maxlength="180" required="" type="text"/><small>Separe por vírgulas.</small></label>
+  <label class="professional-profile-editor-form__field professional-profile-editor-form__field--wide profile-editor-form__field profile-editor-form__field--wide doke-modal-field"><span class="doke-label">Apresentação profissional</span><textarea class="doke-textarea" data-professional-editor-field="shortBio" maxlength="350" minlength="20" required="" rows="5"></textarea></label>
+  <label class="professional-profile-editor-form__field profile-editor-form__field doke-modal-field"><span class="doke-label">Região de atendimento</span><input class="doke-input" data-professional-editor-field="serviceRegion" maxlength="140" required="" type="text"/></label>
+  <label class="professional-profile-editor-form__field profile-editor-form__field doke-modal-field"><span class="doke-label">Experiência</span><input class="doke-input" data-professional-editor-field="experienceYears" maxlength="60" required="" type="text"/></label>
+  <label class="professional-profile-editor-form__field profile-editor-form__field doke-modal-field"><span class="doke-label">Foto do perfil</span><input accept="image/png,image/jpeg,image/webp,image/gif" data-professional-editor-file="avatar" type="file"/><small>PNG, JPG, WEBP ou GIF; até 120 KB no modo local.</small></label>
+  <label class="professional-profile-editor-form__field profile-editor-form__field doke-modal-field"><span class="doke-label">Imagem de capa</span><input accept="image/png,image/jpeg,image/webp,image/gif" data-professional-editor-file="cover" type="file"/><small>PNG, JPG, WEBP ou GIF; até 120 KB no modo local.</small></label>
+  </div>
+  <p aria-live="polite" class="professional-profile-editor-form__status profile-editor-form__status" data-professional-profile-editor-status=""></p>
 </div>
-<p aria-live="polite" class="professional-profile-editor-form__status profile-editor-form__status" data-professional-profile-editor-status=""></p>
 <footer class="doke-modal-actions doke-overlay__actions">
 <button class="doke-btn doke-btn--ghost" data-professional-profile-editor-close="" type="button">Cancelar</button>
 <button class="doke-btn doke-btn--primary" data-professional-profile-editor-save="" type="submit">Salvar alterações</button>
@@ -437,7 +457,7 @@
 <script defer="" src="assets/js/pages/profile/profile-presentation.js?v=20260719-profile-family-v1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="assets/js/core/supabase-config.js?v=20260719-singleton-client-v1" defer></script>
-<script defer="" src="assets/js/repositories/services-repository.js?v=20260720-auto-moderation-v1"></script><script defer="" src="assets/js/services/services-service.js?v=20260720-moderation-flow-v1"></script><script defer src="assets/js/repositories/quote-template-metrics-repository.js?v=20260720-quote-template-smart-guidance-v1"></script><script defer src="assets/js/services/quote-template-metrics-service.js?v=20260720-quote-template-smart-guidance-v1"></script><script defer="" src="assets/js/pages/profile/professional-services-section.js?v=20260720-auto-moderation-v1"></script><script defer src="assets/js/pages/profile/profile-quote-template-metrics.js?v=20260720-quote-template-smart-guidance-v1"></script><script defer="" src="assets/js/pages/professional-profile-experience.js?v=20260721-profile-atomic-route-v1"></script>
+<script defer="" src="assets/js/repositories/services-repository.js?v=20260720-auto-moderation-v1"></script><script defer="" src="assets/js/services/services-service.js?v=20260720-moderation-flow-v1"></script><script defer src="assets/js/repositories/quote-template-metrics-repository.js?v=20260720-quote-template-smart-guidance-v1"></script><script defer src="assets/js/services/quote-template-metrics-service.js?v=20260720-quote-template-smart-guidance-v1"></script><script defer="" src="assets/js/pages/profile/professional-services-section.js?v=20261204-owner-card-v2"></script><script defer src="assets/js/pages/profile/profile-quote-template-metrics.js?v=20260720-quote-template-smart-guidance-v1"></script><script defer="" src="assets/js/pages/professional-profile-experience.js?v=20261204-owner-card-v1"></script>
 <script defer="" src="assets/js/core/ipad-safari-scroll-guard.js?v=20260602-v1"></script>
 <script defer="" src="assets/js/core/document-preloader.js?v=20260712-global-document-boot-v1"></script>
 </body>

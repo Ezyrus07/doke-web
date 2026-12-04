@@ -394,10 +394,26 @@
 
   function mapRemoteConversation(row, messageRows) {
     var metadata = row && row.metadata && typeof row.metadata === 'object' ? clone(row.metadata) : {};
+    var canonicalOrderId = isUuid(row.order_id) ? row.order_id.toLowerCase() : '';
+    var linkedOrder = row.linked_order;
+    var linkedCanonicalId = normalizeText(linkedOrder && linkedOrder.id).toLowerCase();
+    var logicalOrderId = linkedCanonicalId && linkedCanonicalId === canonicalOrderId
+      ? normalizeText(linkedOrder.external_id || linkedOrder.logical_id) : '';
+    var order = metadata.order && typeof metadata.order === 'object' ? metadata.order : {};
+    var metadataOrderId = normalizeText(metadata.orderId);
+    var nestedOrderId = normalizeText(order.id);
+    var validOrderLink = Boolean(canonicalOrderId) && (!linkedOrder || linkedCanonicalId === canonicalOrderId) &&
+      [metadataOrderId, nestedOrderId].every(function (id) {
+        return !id || id === logicalOrderId || id.toLowerCase() === canonicalOrderId;
+      });
+    var orderId = validOrderLink ? metadataOrderId || nestedOrderId || logicalOrderId || canonicalOrderId : '';
     var base = Object.assign({}, metadata, {
       id: row.external_id || metadata.id || row.id,
       remoteId: row.id,
-      remoteOrderId: row.order_id || '',
+      remoteOrderId: canonicalOrderId,
+      orderId: orderId,
+      order: Object.assign({}, order, { id: orderId }),
+      orderLink: { canonicalId: canonicalOrderId, logicalId: logicalOrderId, valid: validOrderLink },
       clientId: row.client_id,
       professionalId: row.professional_id,
       participants: [row.client_id, row.professional_id].filter(Boolean),
@@ -436,7 +452,9 @@
     if (!client) return Promise.reject(new Error('Supabase client unavailable.'));
     return getCurrentSupabaseUser(client).then(function (user) {
       if (!user || !isUuid(user.id)) throw createAuthorityError('Sessão Supabase canônica indisponível para leitura de mensagens.');
-      return client.from(REMOTE_CONVERSATIONS_TABLE).select('*').order('updated_at', { ascending: false }).then(function (result) {
+      return client.from(REMOTE_CONVERSATIONS_TABLE)
+        .select('*,linked_order:orders!conversations_order_id_fkey(id,external_id,logical_id:metadata->>id)')
+        .order('updated_at', { ascending: false }).then(function (result) {
         if (result.error) throw result.error;
         var rows = result.data || [];
         var ids = rows.map(function (row) { return row.id; });

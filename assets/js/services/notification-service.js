@@ -155,7 +155,11 @@
     var actor = getCurrentUser() || {};
     var security = getSecurity();
     var boundary = getBoundary();
-    if (shouldUseNotificationsApi() && boundary) return boundary.list('notifications', scopeApiFilters(filters));
+    if (shouldUseNotificationsApi() && boundary) {
+      var apiFilters = scopeApiFilters(filters);
+      delete apiFilters.requireConfirmedList;
+      return boundary.list('notifications', apiFilters);
+    }
 
     if (filters.currentUser === false && !(security && typeof security.canAccessAdmin === 'function' && security.canAccessAdmin(actor))) {
       auditSecurity('list_all_denied', 'denied', { actor: actor, reason: 'currentUser_false_requires_admin' });
@@ -169,6 +173,7 @@
         return (items || []).filter(function (notification) { return security.canAccessNotification(actor, notification, 'read_notification'); });
       });
     }
+    if (filters.requireConfirmedList) return Promise.reject(new Error('Fonte de notificações indisponível.'));
     return fallbackList(filters).then(function (items) {
       if (!security || typeof security.canAccessNotification !== 'function') return items;
       return (items || []).filter(function (notification) { return security.canAccessNotification(actor, notification, 'read_notification'); });

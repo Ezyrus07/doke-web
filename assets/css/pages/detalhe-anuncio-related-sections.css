@@ -213,7 +213,7 @@ body[data-page="detalhe-anuncio"] :is(
     grid-auto-flow: column;
     grid-template-columns: none;
     grid-auto-columns: clamp(
-      248px,
+      min(100%, var(--doke-service-card-width)),
       calc((100% - (2 * var(--detail-index-ad-gap)) - var(--detail-index-ad-preview)) / 3),
       340px
     );

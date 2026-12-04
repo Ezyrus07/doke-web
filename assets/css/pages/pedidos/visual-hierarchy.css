@@ -28,13 +28,13 @@ body.orders-page-shell :is(
 body.orders-page-shell .orders-list .order-card {
   border: 0;
   background: var(--orders-surface-bg);
-  box-shadow: var(--doke-surface-shadow);
+  box-shadow: var(--shadow-surface-xs);
   transition: transform 160ms ease, box-shadow 160ms ease;
 }
 
 body.orders-page-shell .orders-list .order-card:is(:hover, :focus-within) {
-  transform: translateY(-2px);
-  box-shadow: var(--doke-surface-shadow-hover);
+  transform: none;
+  box-shadow: var(--shadow-surface-xs);
 }
 
 /* Nested structural regions stay flat inside their parent surface. */
@@ -73,7 +73,6 @@ body.orders-page-shell :is(
   .orders-planner__month-popover,
   .orders-planner__mobile-summary,
   .orders-empty__button,
-  .order-card__button--secondary,
   .order-card__next-action-button
 ) {
   border: 0;
@@ -82,7 +81,6 @@ body.orders-page-shell :is(
 
 body.orders-page-shell :is(
   .orders-empty__button,
-  .order-card__button--secondary,
   .order-card__next-action-button
 ):not(:disabled):hover {
   transform: translateY(-1px);
@@ -105,9 +103,8 @@ body.orders-page-shell :is(
   .orders-planner__month-nav,
   .orders-active-filter-chip,
   .orders-active-filter-clear,
-  .orders-filter-item,
-  .doke-mobile-panel-button,
   .doke-mobile-selection-action,
+  .orders-list .order-card__button--secondary,
   .orders-list .order-card__support-action,
   .orders-list .order-card__support-more,
   .orders-list .order-card__smart-badge,
@@ -123,9 +120,8 @@ body.orders-page-shell :is(
 body.orders-page-shell :is(
   .orders-planner__month-nav,
   .orders-active-filter-clear,
-  .orders-filter-item,
-  .doke-mobile-panel-button,
   .doke-mobile-selection-action,
+  .orders-list .order-card__button--secondary,
   .orders-list .order-card__support-action,
   .orders-list .order-card__support-more
 ):not(:disabled):hover {
@@ -137,8 +133,6 @@ body.orders-page-shell :is(
 body.orders-page-shell :is(
   .orders-planner__month-nav,
   .orders-active-filter-clear,
-  .orders-filter-item,
-  .doke-mobile-panel-button,
   .doke-mobile-selection-action,
   .orders-list .order-card__support-action,
   .orders-list .order-card__support-more
@@ -241,13 +235,13 @@ body.orders-page-shell[data-orders-audience="professional"]
 body.orders-page-shell .orders-list .order-card:is(
   [data-requires-action="true"],
   [data-smart-risk="high"]
-) .order-card__next-action {
+):not([data-local-order]) .order-card__next-action {
   display: grid;
   border-left: 3px solid var(--color-primary, #176db5);
   background: var(--orders-muted-bg);
 }
 
-body.orders-page-shell .orders-list .order-card[data-smart-risk="high"] .order-card__next-action {
+body.orders-page-shell .orders-list .order-card[data-smart-risk="high"]:not([data-local-order]) .order-card__next-action {
   border-left-color: #c06613;
   background: rgba(255, 249, 241, 0.94);
 }
@@ -272,7 +266,7 @@ body.orders-page-shell .orders-list .order-card .order-card__next-action-note {
 }
 
 /* Full order detail: current state and the next decision precede supporting data. */
-body.orders-page-shell .orders-detail-drawer__title {
+body.orders-page-shell .orders-detail-drawer .orders-detail-drawer__title {
   max-width: 24ch;
   font-size: clamp(1.4rem, 2vw, 1.8rem);
   line-height: 1.12;
@@ -340,12 +334,12 @@ body.orders-page-shell .orders-detail-actions__button--primary {
   body.orders-page-shell .orders-list .order-card:is(
     [data-requires-action="true"],
     [data-smart-risk="high"]
-  ) .order-card__next-action {
+  ):not([data-local-order]) .order-card__next-action {
     margin-inline: var(--doke-space-3, 12px);
     margin-bottom: var(--doke-space-3, 12px);
   }
 
-  body.orders-page-shell .orders-detail-drawer__title {
+  body.orders-page-shell .orders-detail-drawer .orders-detail-drawer__title {
     max-width: none;
     font-size: 1.45rem;
   }
@@ -398,20 +392,20 @@ body.orders-page-shell[data-pd-orders-contract="decision-v1"] .orders-list {
   z-index: 1;
 }
 
-body.orders-page-shell[data-pd-orders-contract="decision-v1"] .orders-list .order-card[data-requires-action="true"] {
+body.orders-page-shell[data-pd-orders-contract="decision-v1"] .orders-list .order-card[data-requires-action="true"]:not([data-local-order]) {
   box-shadow: 0 16px 34px rgba(23, 83, 139, 0.10);
 }
 
 body.orders-page-shell[data-pd-orders-contract="decision-v1"]
   .orders-list
-  .order-card[data-requires-action="true"]
+  .order-card[data-requires-action="true"]:not([data-local-order])
   .order-card__next-action {
   background: rgba(239, 247, 255, 0.96);
 }
 
 body.orders-page-shell[data-pd-orders-contract="decision-v1"]
   .orders-list
-  .order-card[data-smart-risk="high"]
+  .order-card[data-smart-risk="high"]:not([data-local-order])
   .order-card__next-action {
   background: rgba(255, 248, 239, 0.98);
 }
@@ -455,13 +449,30 @@ body.orders-page-shell[data-pd-orders-contract="decision-v1"] .orders-command-in
     padding-top: var(--doke-space-4, 16px);
   }
 
-  body.orders-page-shell[data-pd-orders-contract="decision-v1"] .orders-list .order-card[data-requires-action="true"] {
+  body.orders-page-shell[data-pd-orders-contract="decision-v1"] .orders-list .order-card[data-requires-action="true"]:not([data-local-order]) {
     box-shadow: var(--doke-surface-shadow);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body.orders-page-shell[data-pd-orders-contract="decision-v1"] .orders-list .order-card[data-requires-action="true"] {
+  body.orders-page-shell[data-pd-orders-contract="decision-v1"] .orders-list .order-card[data-requires-action="true"]:not([data-local-order]) {
     transform: none;
   }
+}
+
+
+@media (min-width: 761px) and (max-width: 1180px) {
+  body[data-page="pedidos"] .orders-list .order-card__actions > .order-card__button {
+    justify-self: start;
+    inline-size: fit-content;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    white-space: normal;
+  }
+}
+
+.order-card__context-toggle {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  justify-self: start;
 }

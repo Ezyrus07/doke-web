@@ -187,14 +187,14 @@
     const generic = channel === 'generic_only' || privacy !== 'PUBLIC_PREVIEW';
     if (generic) {
       return Object.freeze({
-        title: 'Doke',
-        body: 'Você recebeu uma nova notificação na Doke.'
+        title: 'Kontrat',
+        body: 'Você recebeu uma nova notificação na Kontrat.'
       });
     }
 
     return Object.freeze({
-      title: sanitizePreviewText(payload?.title || 'Doke', 80) || 'Doke',
-      body: sanitizePreviewText(payload?.body || payload?.message || 'Você recebeu uma nova notificação na Doke.', 160)
+      title: sanitizePreviewText(payload?.title || 'Kontrat', 80) || 'Kontrat',
+      body: sanitizePreviewText(payload?.body || payload?.message || 'Você recebeu uma nova notificação na Kontrat.', 160)
     });
   };
 

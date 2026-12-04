@@ -13,7 +13,6 @@ body.search-results-body {
 }
 
 body.search-results-body :is(
-  .results-searchbar,
   .results-filters .results-panel,
   .results-summary,
   .results-inline-empty,
@@ -31,7 +30,6 @@ body.search-results-body .results-summary__stats {
 }
 
 body.search-results-body :is(
-  .doke-results-search__field,
   .search-scope__filter-toggle,
   .results-location-group__cep,
   .results-location-group__cep-input,
@@ -47,7 +45,6 @@ body.search-results-body :is(
 }
 
 body.search-results-body :is(
-  .doke-results-search__field,
   .search-scope__filter-toggle,
   .results-location-group__cep,
   .results-location-group__cep-input,
@@ -63,7 +60,6 @@ body.search-results-body :is(
 }
 
 body.search-results-body :is(
-  .doke-results-search__field,
   .search-scope__filter-toggle,
   .results-location-group__cep-input,
   .results-field select,
@@ -236,12 +232,12 @@ body.search-results-body :is(
 
 
 /* Lote 13 — hierarchy alignment with the Home. */
-body.search-results-body :is(.results-searchbar, .results-summary, .results-filters .results-panel) {
+body.search-results-body :is(.results-summary, .results-filters .results-panel) {
   border: var(--doke-surface-border);
   box-shadow: var(--doke-surface-shadow);
 }
 
-body.search-results-body :is(.results-searchbar, .results-summary, .results-filters .results-panel):hover {
+body.search-results-body :is(.results-summary, .results-filters .results-panel):hover {
   transform: none;
   box-shadow: var(--doke-surface-shadow);
 }
@@ -261,21 +257,6 @@ body.search-results-body :is(.results-category-chip span, .search-scope .doke-ta
   transform: none;
 }
 
-
-/* 2026-07-16 — Search shell parity with Home and calm static surfaces. */
-body.search-results-body .results-searchbar {
-  gap: 12px;
-  padding: 18px clamp(22px, 2.6vw, 30px) 22px;
-  border: 0;
-  border-radius: 26px;
-  background: rgba(255, 255, 255, 0.96);
-  box-shadow: var(--doke-shadow-nested-soft);
-}
-
-body.search-results-body .results-searchbar:hover {
-  box-shadow: var(--doke-shadow-nested-soft);
-  transform: none;
-}
 
 body.search-results-body .doke-results-search__scope {
   padding-top: 12px;

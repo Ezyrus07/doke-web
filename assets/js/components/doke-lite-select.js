@@ -48,7 +48,8 @@
     root.classList.toggle("has-value", Boolean(select.value));
   };
 
-  const closeMenu = () => {
+  const closeMenu = (restoreFocus = false) => {
+    const trigger = activeTrigger;
     if (menu) {
       menu.hidden = true;
       menu.innerHTML = "";
@@ -62,6 +63,7 @@
 
     activeSelect = null;
     activeTrigger = null;
+    if (restoreFocus && trigger?.isConnected) trigger.focus();
   };
 
   const placeMenu = () => {
@@ -75,15 +77,16 @@
 
     const viewportPadding = 12;
     const gap = 8;
-    const targetWidth = triggerRect.width;
+    const targetWidth = Math.min(triggerRect.width, window.innerWidth - 2 * viewportPadding);
     const maxWanted = Math.min(menu.scrollHeight || 240, 260);
     const spaceBelow = window.innerHeight - triggerRect.bottom - viewportPadding - gap;
     const spaceAbove = triggerRect.top - viewportPadding - gap;
     const openUp = spaceBelow < 140 && spaceAbove > spaceBelow;
 
+    const availableHeight = Math.max(0, openUp ? spaceAbove : spaceBelow);
     const viewportTop = openUp
-      ? Math.max(viewportPadding, triggerRect.top - gap - Math.min(maxWanted, spaceAbove))
-      : Math.min(window.innerHeight - viewportPadding - 44, triggerRect.bottom + gap);
+      ? triggerRect.top - gap - Math.min(maxWanted, availableHeight)
+      : triggerRect.bottom + gap;
 
     const viewportLeft = Math.min(
       Math.max(viewportPadding, triggerRect.left),
@@ -97,7 +100,7 @@
     menu.style.width = `${Math.round(targetWidth)}px`;
     menu.style.left = `${Math.round(left)}px`;
     menu.style.top = `${Math.round(top)}px`;
-    menu.style.maxHeight = `${Math.round(Math.max(128, Math.min(260, openUp ? spaceAbove : spaceBelow)))}px`;
+    menu.style.maxHeight = `${Math.round(Math.min(260, availableHeight))}px`;
   };
 
   const openMenu = (select, trigger) => {
@@ -142,7 +145,7 @@
         select.dispatchEvent(new Event("input", { bubbles: true }));
         select.dispatchEvent(new Event("change", { bubbles: true }));
         syncTrigger(select);
-        closeMenu();
+        if (activeTrigger === trigger) closeMenu(true);
       });
 
       menuNode.appendChild(item);
@@ -150,6 +153,19 @@
 
     menuNode.hidden = false;
     placeMenu();
+  };
+
+  const focusOption = (key) => {
+    const options = [...menu.querySelectorAll("button:not(:disabled)")];
+    if (!options.length) return;
+    const current = options.indexOf(document.activeElement);
+    const selected = options.findIndex((option) => option.getAttribute("aria-selected") === "true");
+    let next = current < 0 ? Math.max(0, selected) : current;
+    if (key === "Home") next = 0;
+    else if (key === "End") next = options.length - 1;
+    else if (current >= 0 && key === "ArrowDown") next = Math.min(next + 1, options.length - 1);
+    else if (current >= 0 && key === "ArrowUp") next = Math.max(next - 1, 0);
+    options[next].focus();
   };
 
   const enhance = (select) => {
@@ -222,15 +238,10 @@
     });
 
     trigger.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") {
-        closeMenu();
-        return;
-      }
-
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        openMenu(select, trigger);
-      }
+      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+      event.preventDefault();
+      if (activeSelect !== select) openMenu(select, trigger);
+      focusOption(event.key);
     });
 
     select.addEventListener("change", () => syncTrigger(select));
@@ -245,8 +256,19 @@
     closeMenu();
   });
 
+  document.addEventListener("focusin", (event) => {
+    if (activeTrigger && event.target !== activeTrigger && !menu.contains(event.target)) closeMenu();
+  });
+
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") closeMenu();
+    if (!activeTrigger) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeMenu(true);
+    } else if (menu.contains(event.target) && ["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+      event.preventDefault();
+      focusOption(event.key);
+    }
   });
 
   window.addEventListener("resize", placeMenu, { passive: true });

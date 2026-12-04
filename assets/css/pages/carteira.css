@@ -1956,6 +1956,12 @@
   gap: 18px;
 }
 
+@media (max-width: 640px) {
+  .wallet-bank-modal__copy {
+    padding-inline-end: calc(var(--control-height-md, 44px) + var(--space-2, 8px));
+  }
+}
+
 .wallet-bank-modal__close {
   flex: 0 0 auto;
 }

@@ -15,18 +15,18 @@ body[data-page="orcamento"] :is(.become-pro-form-card, .become-pro-benefits-card
   box-shadow: var(--budget-surface-shadow);
 }
 
-body[data-page="orcamento"] :is(.budget-field .ui-select__trigger, .doke-input, .doke-select, .doke-textarea) {
+body[data-page="orcamento"] .budget-field .ui-select__trigger {
   border: 0;
   background: var(--doke-clean-input-bg, #f8fbfe);
   box-shadow: var(--budget-control-shadow);
 }
 
-body[data-page="orcamento"] :is(.budget-field .ui-select__trigger, .doke-input, .doke-select, .doke-textarea):not(:disabled):hover {
+body[data-page="orcamento"] .budget-field .ui-select__trigger:not(:disabled):hover {
   background: #fff;
   box-shadow: var(--budget-control-shadow-hover);
 }
 
-body[data-page="orcamento"] :is(.budget-field .ui-select__trigger, .doke-input, .doke-select, .doke-textarea):is(:focus, :focus-visible),
+body[data-page="orcamento"] .budget-field .ui-select__trigger:is(:focus, :focus-visible),
 body[data-page="orcamento"] .budget-field .ui-select.is-open .ui-select__trigger {
   outline: 0;
   background: #fff;

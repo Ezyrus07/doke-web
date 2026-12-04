@@ -4,36 +4,8 @@
  */
 
 body[data-page="configuracoes"].doke-settings-redesign {
-  --settings-workspace-height: clamp(620px, calc(100dvh - 80px), 700px);
   --settings-muted-bg: #f5f9fd;
   --settings-muted-bg-hover: #edf5fb;
-}
-
-/* Structural workspace: one elevation for the whole desktop application plane. */
-@media (min-width: 1181px) {
-  body[data-page="configuracoes"].doke-settings-redesign .settings-main {
-    padding: 30px 20px;
-  }
-
-  body[data-page="configuracoes"].doke-settings-redesign .settings-layout {
-    height: var(--settings-workspace-height);
-    border: 0;
-    background: #fff;
-    box-shadow: var(--doke-surface-shadow);
-  }
-}
-
-body[data-page="configuracoes"].doke-settings-redesign :is(
-  .settings-sidebar,
-  .settings-content,
-  .settings-card,
-  .settings-card__header,
-  .settings-card__body,
-  .settings-content-section
-) {
-  border: 0;
-  background: #fff;
-  box-shadow: none;
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-card__footer {
@@ -56,7 +28,6 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section
 
 /* Standalone fields: the outer control owns elevation. */
 body[data-page="configuracoes"].doke-settings-redesign :is(
-  .settings-sidebar-search,
   .settings-card .doke-input,
   .settings-card .doke-select,
   .settings-card .doke-textarea,
@@ -68,7 +39,6 @@ body[data-page="configuracoes"].doke-settings-redesign :is(
 }
 
 body[data-page="configuracoes"].doke-settings-redesign :is(
-  .settings-sidebar-search,
   .settings-card .doke-input,
   .settings-card .doke-select,
   .settings-card .doke-textarea,
@@ -84,19 +54,7 @@ body[data-page="configuracoes"].doke-settings-redesign :is(
   .settings-card .doke-textarea,
   .settings-card .ui-select__trigger
 ):is(:focus, :focus-visible),
-body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar-search:focus-within,
-body[data-page="configuracoes"].doke-settings-redesign .settings-card .ui-select.is-open .ui-select__trigger {
-  border: 0;
-  outline: 0;
-  background: #fff;
-  box-shadow: var(--doke-clean-control-shadow-focus);
-}
 
-body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar-search__input {
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-card .ui-select__menu {
   border: 0;

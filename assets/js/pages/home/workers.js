@@ -287,6 +287,7 @@ window.DokeHomeWorkers = (() => {
       const closeButtons = root.querySelectorAll('[data-worker-preview-close]');
 
 
+      let overlayHandle = null;
       let lastTrigger = null;
       let activeIndex = 0;
       let lockedScrollY = 0;
@@ -311,18 +312,32 @@ window.DokeHomeWorkers = (() => {
         return `${value}`;
       };
 
-      const isMobileCommentsSheet = () => window.matchMedia('(max-width: 760px)').matches;
+      const sideComments = window.matchMedia('(min-width: 1330px), (min-width: 1181px) and (max-height: 640px)');
 
       const syncCommentsVisibility = () => {
         const visible = root.classList.contains('comments-visible');
-        commentsToggle?.setAttribute('aria-label', visible ? 'Ocultar comentários' : 'Mostrar comentários');
-        commentsToggle?.setAttribute('aria-expanded', String(visible));
+        if (commentsPanel) {
+          commentsPanel.inert = !visible;
+          commentsPanel.setAttribute('aria-hidden', String(!visible));
+        }
+        feed.inert = visible && !sideComments.matches;
         commentButtons.forEach((button, index) => {
-          const isCurrent = index === activeIndex;
-          button.classList.toggle('is-active', visible && isCurrent);
-          button.setAttribute('aria-label', visible && isCurrent ? 'Ocultar comentários' : 'Abrir comentários');
+          const expanded = visible && index === activeIndex;
+          button.classList.toggle('is-active', expanded);
+          button.setAttribute('aria-label', expanded ? 'Ocultar comentários' : 'Abrir comentários');
+          button.setAttribute('aria-expanded', String(expanded));
+          if (commentsPanel?.id) button.setAttribute('aria-controls', commentsPanel.id);
         });
       };
+
+      const closeComments = () => {
+        root.classList.remove('comments-visible');
+        syncCommentsVisibility();
+        commentButtons[activeIndex]?.focus({ preventScroll: true });
+      };
+
+      sideComments.addEventListener('change', syncCommentsVisibility, { signal });
+      syncCommentsVisibility();
 
       const lockViewport = (anchor = null) => {
         viewportLocked = true;
@@ -366,7 +381,6 @@ window.DokeHomeWorkers = (() => {
         commentCountLabel.textContent = item.commentsLabel;
         commentsList.innerHTML = item.comments.map((comment, index) => {
           const likes = comment.likes || `${(index + 1) * 3} curtidas`;
-          const replies = comment.replies || (index === 0 ? 'Responder' : 'Ver respostas');
           return `
             <article class="worker-preview__comment">
               <span class="worker-preview__comment-avatar">${comment.avatar}</span>
@@ -379,7 +393,6 @@ window.DokeHomeWorkers = (() => {
                 <div class="worker-preview__comment-meta">
                   <button type="button" class="worker-preview__comment-action" aria-label="Curtir comentário de ${comment.name}">Curtir</button>
                   <span>${likes}</span>
-                  <button type="button" class="worker-preview__comment-action" aria-label="Responder comentário de ${comment.name}">${replies}</button>
                 </div>
               </div>
             </article>
@@ -413,7 +426,11 @@ window.DokeHomeWorkers = (() => {
       const updateActive = (index, { autoplay = false } = {}) => {
         activeIndex = Math.max(0, Math.min(WORKERS.length - 1, index));
         const item = WORKERS[activeIndex];
-        items.forEach((node, itemIndex) => node.classList.toggle('is-active', itemIndex === activeIndex));
+        items.forEach((node, itemIndex) => {
+          const active = itemIndex === activeIndex;
+          node.classList.toggle('is-active', active);
+          node.querySelectorAll('button').forEach((button) => { button.tabIndex = active ? 0 : -1; });
+        });
         triggers.forEach((trigger) => trigger.classList.toggle('is-active', trigger.dataset.workerId === item.id));
         renderComments(item);
         syncCommentsVisibility();
@@ -454,7 +471,8 @@ window.DokeHomeWorkers = (() => {
 
       const scrollToIndex = (index, { autoplay = false } = {}) => {
         updateActive(index, { autoplay });
-        items[activeIndex]?.scrollIntoView({ behavior: 'auto', block: 'center' });
+        const target = items[activeIndex];
+        if (target) feed.scrollTo({ top: feed.scrollTop + target.getBoundingClientRect().top - feed.getBoundingClientRect().top, behavior: 'auto' });
       };
 
       const open = (id, trigger) => {
@@ -469,12 +487,29 @@ window.DokeHomeWorkers = (() => {
         root.classList.remove('comments-visible');
         scrollToIndex(match.index, { autoplay: true });
         syncCommentsVisibility();
+        if (!overlayHandle && window.Doke?.overlayExperience) {
+          overlayHandle = window.Doke.overlayExperience.open({
+            id: 'workers-preview', kind: 'lightbox', root, surface: root,
+            trigger: lastTrigger, initialFocus: closeButtons[0],
+            lockScroll: false, returnFocus: false,
+            onRequestClose: ({ reason }) => {
+              if (reason === 'escape' && root.classList.contains('comments-visible')) {
+                closeComments();
+                return;
+              }
+              close();
+            }
+          });
+        }
+        closeButtons[0]?.focus({ preventScroll: true });
       };
 
       window.DokeOpenWorkerPreview = open;
 
       const close = () => {
         if (root.hidden) return;
+        overlayHandle?.close({ restoreFocus: false });
+        overlayHandle = null;
         pauseAll();
         root.hidden = true;
         root.setAttribute('aria-hidden', 'true');
@@ -553,33 +588,36 @@ window.DokeHomeWorkers = (() => {
           const wasSameItem = activeIndex === index;
           updateActive(index);
           const shouldShow = !(wasVisible && wasSameItem);
-          root.classList.toggle('comments-visible', shouldShow);
-          if (shouldShow && isMobileCommentsSheet()) {
-            window.requestAnimationFrame(() => {
-              commentsPanel?.querySelector('input')?.focus({ preventScroll: true });
-            });
+          if (!shouldShow) {
+            closeComments();
+            return;
           }
+          root.classList.add('comments-visible');
           syncCommentsVisibility();
+          window.requestAnimationFrame(() => {
+            if (!root.hidden && root.classList.contains('comments-visible')) {
+              commentsToggle?.focus({ preventScroll: true });
+            }
+          });
         }, { signal });
       });
 
-      commentsToggle?.addEventListener('click', () => {
-        root.classList.remove('comments-visible');
-        syncCommentsVisibility();
-      }, { signal });
+      commentsToggle?.addEventListener('click', closeComments, { signal });
 
       closeButtons.forEach((button) => button.addEventListener('click', close, { signal }));
+      root.querySelector('.worker-preview__scrim')?.addEventListener('click', close, { signal });
 
       document.addEventListener('keydown', (event) => {
         if (root.hidden) return;
-        if (event.key === 'Escape') {
+        if (event.key === 'Escape' && !overlayHandle) {
           if (root.classList.contains('comments-visible')) {
-            root.classList.remove('comments-visible');
-            syncCommentsVisibility();
+            closeComments();
             return;
           }
           close();
         }
+        if (event.target instanceof Node && commentsPanel?.contains(event.target)) return;
+        if (event.target.closest?.('input, textarea, select, [contenteditable]')) return;
         if (event.key === 'ArrowDown') {
           event.preventDefault();
           scrollToIndex(activeIndex + 1);
@@ -591,6 +629,8 @@ window.DokeHomeWorkers = (() => {
       }, { signal });
 
       signal?.addEventListener('abort', () => {
+        overlayHandle?.close({ restoreFocus: false });
+        overlayHandle = null;
         observer.disconnect();
         unlockViewport();
         root.hidden = true;

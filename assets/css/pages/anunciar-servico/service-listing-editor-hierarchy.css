@@ -69,10 +69,10 @@ body[data-page="anunciar-servico"] .post-service-availability :is(.doke-input, .
 body[data-page="anunciar-servico"] .post-service-field :is(.doke-input, .doke-select, .doke-textarea, .ui-select__trigger):is(:focus, :focus-visible),
 body[data-page="anunciar-servico"] .post-service-field .ui-select.is-open .ui-select__trigger,
 body[data-page="anunciar-servico"] .post-service-availability :is(.doke-input, .doke-select, .ui-select__trigger):is(:focus, :focus-visible) { border-color: rgba(35, 99, 146, 0.50); outline: 0; box-shadow: 0 0 0 3px rgba(35, 99, 146, 0.10); }
-body[data-page="anunciar-servico"] .post-service-field :is(.doke-input, .doke-textarea)::placeholder { color: #9aabba; opacity: 1; }
+body[data-page="anunciar-servico"] .post-service-field :is(.doke-input, .doke-textarea)::placeholder { color: var(--input-placeholder); opacity: 1; }
 body[data-page="anunciar-servico"] .post-service-field small,
 body[data-page="anunciar-servico"] .post-service-field .doke-form-hint,
-body[data-page="anunciar-servico"] .post-service-availability > .doke-form-hint { color: #7c90a3; font-size: 0.71rem; line-height: 1.4; font-weight: 600; }
+body[data-page="anunciar-servico"] .post-service-availability > .doke-form-hint { font-size: 0.71rem; line-height: 1.4; font-weight: 600; }
 body[data-page="anunciar-servico"] [data-count-value] { font-variant-numeric: tabular-nums; }
 
 /* Price is a commercial decision: type first, amount second. */

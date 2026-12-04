@@ -3679,6 +3679,7 @@ body[data-page="detalhe-anuncio"] .detail-tablet-shell__menu {
   }
 
   body[data-page="detalhe-anuncio"] .ad-detail-sidebar {
+    grid-column: 1 / -1;
     position: static;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

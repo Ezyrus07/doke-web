@@ -114,7 +114,8 @@
     var boundary = document.querySelector('[data-state-boundary="perfil-profissional"]');
     bindProfessionalServicesActions();
     if (!boundary || !window.DokePageHydration || typeof window.DokePageHydration.create !== 'function') return null;
-    if (professionalHydrationBoundary === boundary && professionalHydration) return professionalHydration;
+    if (professionalHydrationBoundary === boundary && professionalHydration &&
+        professionalHydration.getState() !== 'error') return professionalHydration;
 
     professionalHydrationBoundary = boundary;
     professionalHydration = window.DokePageHydration.create({

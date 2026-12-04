@@ -870,12 +870,6 @@ body.orders-page-shell .orders-list .order-card__button {
 
 /* Tablet: avoid three large order cards fighting for width. */
 @media (max-width: 1180px) and (min-width: 761px) {
-  body.orders-page-shell .orders-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(280px, 1fr));
-    gap: 18px;
-  }
-
   body.orders-page-shell .orders-command-summary {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -961,7 +955,7 @@ body.orders-page-shell .orders-list .order-card__button {
     gap: 12px;
   }
 
-  body.orders-page-shell .orders-planner__calendar {
+  body.orders-page-shell .orders-planner--skeleton .orders-planner__calendar {
     display: none;
   }
 
@@ -1016,8 +1010,6 @@ body.orders-page-shell .orders-list .order-card__button {
   /* Cards: one per row, lower height, no horizontal overflow. */
   body.orders-page-shell .orders-list {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 14px;
     width: 100%;
     min-width: 0;
   }
@@ -1096,15 +1088,6 @@ body.orders-page-shell .orders-list .order-card__button {
     height: 17px;
   }
 
-  /* Floating AI must not cover bottom navigation. */
-  body.orders-page-shell .doke-ai-launcher {
-    right: 14px;
-    bottom: calc(78px + env(safe-area-inset-bottom, 0px));
-    min-height: 44px;
-    padding: 0 13px;
-    font-size: 0.8rem;
-    box-shadow: 0 14px 30px rgba(29, 100, 177, 0.2);
-  }
 }
 
 /* Very small phones: prioritize readability over two-action width. */
@@ -2403,10 +2386,6 @@ body.orders-page-shell .orders-page #orders-action-controls[data-active-panel="s
 /* 2026-05-20 mobile cycle 2: tablet containment for the orders list.
    Objective fix: at 768px the 2-column command layout clipped the second card because the content area is narrower than two 280px cards. */
 @media (min-width: 761px) and (max-width: 920px) {
-  body.orders-page-shell .orders-list {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   body.orders-page-shell .orders-list .order-card {
     width: 100%;
     min-width: 0;
@@ -2945,15 +2924,11 @@ body.orders-page-shell .orders-page #orders-action-controls[data-active-panel="s
 }
 
 /* 2026-05-23 — tablet orders list density.
-   Tablet has enough horizontal space for two compact order cards; keep phones
-   and desktop contracts unchanged. */
+   Track sizing is shared in pedidos.css. */
 @media (min-width: 761px) and (max-width: 1180px) {
   body.orders-page-shell section.orders-list,
   body.orders-page-shell .orders-page section.orders-list {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: stretch;
-    gap: 18px;
     width: 100%;
     max-width: 100%;
     min-width: 0;
@@ -2961,8 +2936,8 @@ body.orders-page-shell .orders-page #orders-action-controls[data-active-panel="s
     box-sizing: border-box;
   }
 
-  body.orders-page-shell section.orders-list > .order-card,
-  body.orders-page-shell .orders-page section.orders-list > .order-card {
+  body.orders-page-shell section.orders-list > .order-card:not([data-local-order]),
+  body.orders-page-shell .orders-page section.orders-list > .order-card:not([data-local-order]) {
     width: 100%;
     max-width: 100%;
     min-width: 0;
@@ -2973,48 +2948,43 @@ body.orders-page-shell .orders-page #orders-action-controls[data-active-panel="s
     box-sizing: border-box;
   }
 
-  body.orders-page-shell section.orders-list > .order-card .order-card__top,
-  body.orders-page-shell .orders-page section.orders-list > .order-card .order-card__top {
+  body.orders-page-shell section.orders-list > .order-card:not([data-local-order]) .order-card__top,
+  body.orders-page-shell .orders-page section.orders-list > .order-card:not([data-local-order]) .order-card__top {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     align-items: start;
   }
 
-  body.orders-page-shell section.orders-list > .order-card .order-card__time,
-  body.orders-page-shell .orders-page section.orders-list > .order-card .order-card__time {
+  body.orders-page-shell section.orders-list > .order-card:not([data-local-order]) .order-card__time,
+  body.orders-page-shell .orders-page section.orders-list > .order-card:not([data-local-order]) .order-card__time {
     justify-self: start;
     max-width: 100%;
   }
 
-  body.orders-page-shell section.orders-list > .order-card .order-card__body h2,
-  body.orders-page-shell .orders-page section.orders-list > .order-card .order-card__body h2 {
+  body.orders-page-shell section.orders-list > .order-card:not([data-local-order]) .order-card__body h2,
+  body.orders-page-shell .orders-page section.orders-list > .order-card:not([data-local-order]) .order-card__body h2 {
     font-size: clamp(1rem, 1.65vw, 1.12rem);
     line-height: 1.16;
   }
 
-  body.orders-page-shell section.orders-list > .order-card .order-card__actions,
-  body.orders-page-shell .orders-page section.orders-list > .order-card .order-card__actions {
+  body.orders-page-shell section.orders-list > .order-card:not([data-local-order]) .order-card__actions,
+  body.orders-page-shell .orders-page section.orders-list > .order-card:not([data-local-order]) .order-card__actions {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
 
-  body.orders-page-shell section.orders-list > .order-card .order-card__button,
-  body.orders-page-shell .orders-page section.orders-list > .order-card .order-card__button {
+  body.orders-page-shell section.orders-list > .order-card:not([data-local-order]) .order-card__button,
+  body.orders-page-shell .orders-page section.orders-list > .order-card:not([data-local-order]) .order-card__button {
     width: 100%;
     min-width: 0;
   }
 }
 
 @media (min-width: 761px) and (max-width: 840px) {
-  body.orders-page-shell section.orders-list,
-  body.orders-page-shell .orders-page section.orders-list {
-    gap: 14px;
-  }
-
-  body.orders-page-shell section.orders-list > .order-card,
-  body.orders-page-shell .orders-page section.orders-list > .order-card {
+  body.orders-page-shell section.orders-list > .order-card:not([data-local-order]),
+  body.orders-page-shell .orders-page section.orders-list > .order-card:not([data-local-order]) {
     padding: 16px;
   }
 }
@@ -3081,14 +3051,13 @@ body.orders-page-shell .orders-page [data-orders-select-panel] .doke-mobile-acti
 @media (min-width: 761px) {
   body.orders-page-shell .orders-planner {
     display: grid;
-    grid-template-columns: minmax(280px, 320px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: stretch;
-    gap: 0;
-    overflow: hidden;
-    border: var(--border-soft);
-    border-radius: var(--radius-xl);
-    background: rgba(255, 255, 255, 0.98);
-    box-shadow: var(--doke-elevation-surface);
+    gap: var(--space-3);
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
   }
 
   body.orders-page-shell .orders-planner__calendar,
@@ -3100,15 +3069,12 @@ body.orders-page-shell .orders-page [data-orders-select-panel] .doke-mobile-acti
   body.orders-page-shell .orders-planner__agenda .orders-planner__card {
     min-block-size: 318px;
     height: 100%;
-    border-radius: 0;
-    border: 0;
-    background: transparent;
+    border-radius: var(--radius-lg);
+    border: var(--border-soft);
+    background: var(--color-white);
     box-shadow: none;
   }
 
-  body.orders-page-shell .orders-planner__calendar .orders-planner__card {
-    border-right: var(--border-soft);
-  }
 
   body.orders-page-shell .orders-planner__weekdays,
   body.orders-page-shell .orders-planner__days {
@@ -3875,8 +3841,10 @@ body.orders-page-shell .orders-list .order-card__more-item:is(:hover, :focus-vis
   }
 }
 
-body.orders-page-shell .orders-list .order-card:has(.order-card__actions--with-menu) {
+body.orders-page-shell .orders-list .order-card.is-context-open {
   overflow: visible;
+  position: relative;
+  z-index: 2;
 }
 
 /* Sprint 8C.2 preferred order action stack
@@ -4220,7 +4188,6 @@ body.orders-page-shell .orders-list .order-card__support-more {
     width: var(--orders-mobile-primary-card-inline);
     max-width: var(--orders-mobile-primary-card-inline);
     margin-inline: 0 auto;
-    grid-template-columns: 1fr;
   }
 
   body.orders-page-shell .orders-list .order-card {
@@ -4293,304 +4260,67 @@ body.orders-page-shell .orders-list .order-card__support-more {
   }
 }
 
-/* Orders card operating contract — compact premium density */
-body.orders-page-shell .orders-list .order-card {
-  box-shadow: var(--doke-elevation-surface-hover);
-}
-
-body.orders-page-shell .orders-list .order-card__top {
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "status badge"
-    "time badge";
-  align-items: start;
-  gap: 5px 12px;
-  padding-bottom: 0;
-}
-
-body.orders-page-shell .orders-list .order-card__statusline {
-  grid-area: status;
-  min-width: 0;
-}
-
-body.orders-page-shell .orders-list .order-card__status-dot {
-  width: 11px;
-  height: 11px;
-  box-shadow: 0 0 0 5px rgba(31, 160, 91, 0.11);
-}
-
-body.orders-page-shell .orders-list .order-card__status-text {
-  color: #173561;
-  font-size: 0.86rem;
-  font-weight: var(--doke-type-weight-display);
-  line-height: 1.12;
-}
-
-body.orders-page-shell .orders-list .order-card__time {
-  grid-area: time;
-  color: #7f90a7;
-  font-size: 0.78rem;
-  font-weight: 750;
-  line-height: 1.1;
-}
-
-body.orders-page-shell .orders-list .order-card__time::before {
-  width: 15px;
-  height: 15px;
-  opacity: 0.82;
-}
-
-body.orders-page-shell .orders-list .order-card__smart-badge {
-  display: inline-flex;
-  grid-area: badge;
-  align-items: center;
-  justify-content: center;
-  justify-self: end;
-  min-width: 0;
-  min-height: 28px;
-  padding: 0 13px;
-  border: 1px solid rgba(45, 148, 93, 0.16);
-  border-radius: var(--radius-pill);
-  background: rgba(70, 179, 115, 0.13);
-  color: #23824c;
-  font-size: 0.72rem;
-  font-weight: var(--doke-type-weight-display);
-  line-height: 1;
-  white-space: nowrap;
-}
-
-body.orders-page-shell .orders-list .order-card__body {
-  gap: 13px;
-  padding-top: 16px;
-}
-
-body.orders-page-shell .orders-list .order-card__body h2 {
-  max-width: none;
-  margin: 0;
-  color: #173561;
-  font-size: clamp(1.22rem, 1.5vw, 1.42rem);
-  font-weight: var(--doke-type-weight-display);
-  line-height: 1.14;
-  letter-spacing: var(--doke-type-tracking-display, -0.04em);
-}
-
-body.orders-page-shell .orders-list .order-card__identity {
+/* Contextual assistant stays on the existing Pedidos rail. */
+body.orders-page-shell .doke-ai-context {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  margin-top: 0;
-}
-
-body.orders-page-shell .orders-list .order-card__avatar {
-  width: 46px;
-  height: 46px;
-  min-width: 46px;
-  min-height: 46px;
-  border-radius: var(--radius-pill);
-  background: rgba(77, 177, 112, 0.13);
-  color: #23824c;
-  box-shadow: inset 0 0 0 1px rgba(45, 148, 93, 0.12);
-  font-size: 0.9rem;
-  font-weight: var(--doke-type-weight-display);
-}
-
-body.orders-page-shell .orders-list .order-card__identity-copy {
-  display: grid;
+  gap: var(--space-3, 12px);
   min-width: 0;
-  gap: 3px;
+  inline-size: var(--doke-orders-phone-surface-rail, 100%);
+  margin-inline: auto;
+}
+body.orders-page-shell .doke-ai-context > .doke-ai-launcher {
+  justify-self: start;
 }
 
-body.orders-page-shell .orders-list .order-card__subtitle {
-  margin: 0;
-  color: #173561;
-  font-size: 0.92rem;
-  font-weight: var(--doke-type-weight-display);
-  letter-spacing: var(--doke-type-tracking-tight, -0.02em);
-  line-height: 1.14;
+/* The page owns access to its local panel when the mobile shell omits this action. */
+body.orders-page-shell .orders-mobile-filter-entry {
+  display: none;
 }
 
-body.orders-page-shell .orders-list .order-card__subtitle strong {
-  color: inherit;
-  font-weight: inherit;
-}
-
-body.orders-page-shell .orders-list .order-card__location {
-  color: #70829d;
-  font-size: 0.82rem;
-  font-weight: var(--doke-type-weight-emphasis);
-  line-height: 1.26;
-}
-
-body.orders-page-shell .orders-list .order-card__actions {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 10px;
-  margin-top: 16px;
-  padding-top: 16px;
-}
-
-body.orders-page-shell .orders-list .order-card__button {
-  min-width: 0;
-  min-height: 46px;
-  gap: 8px;
-  padding-inline: 13px;
-  border-radius: var(--radius-pill);
-  font-size: 0.88rem;
-  font-weight: var(--doke-type-weight-display);
-  letter-spacing: var(--doke-type-tracking-tight, -0.02em);
-}
-
-body.orders-page-shell .orders-list .order-card__button span {
-  min-width: 0;
-  overflow: visible;
-  text-overflow: clip;
-  white-space: nowrap;
-}
-
-body.orders-page-shell .orders-list .order-card__button::before,
-body.orders-page-shell .orders-list .order-card__button svg {
-  flex: 0 0 18px;
-  width: 18px;
-  height: 18px;
-}
-
-body.orders-page-shell .orders-list .order-card__button--primary {
-  box-shadow: 0 12px 22px rgba(37, 94, 156, 0.16);
-}
-
-body.orders-page-shell .orders-list .order-card__button--secondary {
-  border-color: rgba(37, 95, 144, 0.22);
-  background: rgba(255, 255, 255, 0.96);
-}
-
-body.orders-page-shell .orders-list .order-card__support-actions {
-  grid-template-columns: minmax(0, 1fr) 44px;
-  gap: 10px;
-  margin-top: 16px;
-  padding-top: 16px;
-}
-
-body.orders-page-shell .orders-list .order-card__support-action {
-  min-height: 38px;
-  padding-inline: 14px;
-  color: #255f90;
-  font-size: 0.82rem;
-  font-weight: 800;
-}
-
-body.orders-page-shell .orders-list .order-card__support-icon,
-body.orders-page-shell .orders-list .order-card__support-icon svg {
-  width: 17px;
-  height: 17px;
-}
-
-body.orders-page-shell .orders-list .order-card__support-more {
-  width: 44px;
-  min-width: 44px;
-  min-height: 38px;
-  font-size: 1.08rem;
-}
-
-@media (max-width: 760px) {
-  body.orders-page-shell .orders-list .order-card {
-    padding: 18px;
-    border-radius: var(--radius-lg);
-  }
-
-  body.orders-page-shell .orders-list .order-card__body {
-    gap: 12px;
-    padding-top: 15px;
-  }
-
-  body.orders-page-shell .orders-list .order-card__body h2 {
-    font-size: clamp(1.18rem, 4.7vw, 1.38rem);
-    line-height: 1.12;
-  }
-
-  body.orders-page-shell .orders-list .order-card__avatar {
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
-    min-height: 44px;
-    font-size: 0.88rem;
-  }
-
-  body.orders-page-shell .orders-list .order-card__subtitle {
-    font-size: 0.9rem;
-  }
-
-  body.orders-page-shell .orders-list .order-card__location {
-    font-size: 0.8rem;
-  }
-
-  body.orders-page-shell .orders-list .order-card__actions {
-    gap: 9px;
-    margin-top: 14px;
-    padding-top: 14px;
-  }
-
-  body.orders-page-shell .orders-list .order-card__button {
-    min-height: 44px;
-    padding-inline: 11px;
-    font-size: 0.82rem;
-  }
-
-  body.orders-page-shell .orders-list .order-card__button::before,
-  body.orders-page-shell .orders-list .order-card__button svg {
-    flex-basis: 17px;
-    width: 17px;
-    height: 17px;
-  }
-
-  body.orders-page-shell .orders-list .order-card__support-actions {
-    grid-template-columns: minmax(0, 1fr) 42px;
-    margin-top: 14px;
-    padding-top: 14px;
-  }
-
-  body.orders-page-shell .orders-list .order-card__support-action {
-    min-height: 36px;
-    padding-inline: 12px;
-    font-size: 0.78rem;
-  }
-
-  body.orders-page-shell .orders-list .order-card__support-more {
-    width: 42px;
-    min-width: 42px;
-    min-height: 36px;
+@media (max-width: 760px), (min-width: 841px) and (max-width: 1180px) {
+  body.orders-page-shell .orders-mobile-filter-entry:not([hidden]) {
+    display: flex;
+    margin-block-end: var(--doke-space-4, 16px);
   }
 }
 
-@media (max-width: 390px) {
-  body.orders-page-shell .orders-list .order-card {
-    padding: 16px;
-  }
+body[data-page="pedidos"] [data-orders-planner] .orders-planner__card {
+  border: 1px solid var(--surface-border-subtle);
+  box-shadow: var(--shadow-surface-xs);
+  padding: var(--space-4);
+}
 
-  body.orders-page-shell .orders-list .order-card__smart-badge {
-    min-height: 26px;
-    padding-inline: 10px;
-    font-size: 0.66rem;
-  }
+body[data-page="pedidos"] [data-orders-planner] .orders-planner__day {
+  min-block-size: 36px;
+  aspect-ratio: auto;
+}
 
-  body.orders-page-shell .orders-list .order-card__body h2 {
-    font-size: clamp(1.12rem, 5.8vw, 1.28rem);
-  }
+body[data-page="pedidos"] [data-orders-planner] .orders-planner__day[aria-current="date"] {
+  border: 2px solid var(--color-primary);
+}
 
-  body.orders-page-shell .orders-list .order-card__identity {
-    gap: 10px;
-  }
+body[data-page="pedidos"] [data-orders-planner] .orders-planner__day[aria-pressed="true"] {
+  font-weight: var(--font-weight-bold);
+}
 
-  body.orders-page-shell .orders-list .order-card__avatar {
-    width: 42px;
-    height: 42px;
-    min-width: 42px;
-    min-height: 42px;
-  }
+body[data-page="pedidos"] [data-orders-planner] :is(.orders-planner__day, .orders-planner__month-nav, .orders-planner__month-button):focus-visible {
+  outline: 2px solid var(--color-primary-deep);
+  outline-offset: 2px;
+}
 
-  body.orders-page-shell .orders-list .order-card__button {
-    min-height: 42px;
-    gap: 7px;
-    padding-inline: 9px;
-    font-size: 0.76rem;
+body[data-page="pedidos"] [data-orders-planner] .orders-planner__empty {
+  background: transparent;
+  box-shadow: none;
+}
+
+body[data-page="pedidos"] [data-orders-planner] :is([data-orders-agenda-empty], [data-orders-agenda-subtitle])[hidden] {
+  display: none;
+}
+
+@media (min-width: 1025px) {
+  body[data-page="pedidos"] [data-orders-planner] {
+    grid-template-columns: minmax(18rem, 2fr) minmax(18rem, 3fr);
+    gap: var(--space-4);
+    align-items: start;
   }
 }

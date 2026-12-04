@@ -375,7 +375,7 @@
     if (status === 'pending' && professionalView) return 'Aceitar pedido';
     if (status === 'in_progress' && paymentStatus === 'held' && professionalView && completionStatus !== 'requested') return 'Solicitar conclusão';
     if (status === 'in_progress' && paymentStatus === 'held' && !professionalView && completionStatus === 'requested') return 'Confirmar conclusão';
-    if (status === 'cancelled') return 'Detalhes';
+    if (status === 'cancelled' || status === 'completed') return 'Histórico';
     return 'Conversa';
   }
 
@@ -391,7 +391,7 @@
     if (status === 'in_progress' && normalizeStatusToken(order.completionStatus || '') === 'requested') return 'Confirmar conclusão';
     if (status === 'in_progress' && normalizeStatusToken(order.paymentStatus || '') === 'held') return 'Pagamento protegido';
     if (status === 'in_progress') return 'Em andamento';
-    if (status === 'cancelled') return 'Arquivado';
+    if (status === 'cancelled') return 'Encerrado';
     return 'Ação pendente';
   }
 
@@ -489,7 +489,6 @@
     var initials = escapeHtml(professionalView ? order.clientInitials || getInitials(peerNameRaw) : order.providerInitials || getInitials(peerNameRaw));
     var title = escapeHtml(formatCardTitle(order.serviceTitle || order.service || order.title || 'Serviço solicitado'));
     var serviceImage = getServiceImage(order);
-    var serviceCategory = escapeHtml(getServiceCategory(order) || 'Serviço');
     var schedulePresentation = getSchedulePresentation(order);
     var serviceSchedule = escapeHtml(schedulePresentation.label);
     var attachmentsCount = getAttachmentsCount(order);
@@ -572,17 +571,16 @@
           <span class="order-card__status-dot ${dotClass}"></span>
           <span class="order-card__status-text">${statusLabel}</span>
         </div>
-        <span class="order-card__time">${createdLabel}</span>
+        <span class="order-card__time"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>${createdLabel}</span>
         <span class="order-card__smart-badge doke-badge">${cardBadge}</span>
       </div>
       <div class="order-card__body">
         <div class="order-card__service">
           ${serviceImage ? `<a class="order-card__service-media" href="${escapeHtml(serviceHref || '#')}" ${serviceHref ? '' : 'aria-disabled="true"'}><img src="${escapeHtml(serviceImage)}" alt="Imagem de ${title}"></a>` : `<span class="order-card__service-media order-card__service-media--empty" aria-hidden="true">${initials}</span>`}
           <div class="order-card__service-copy">
-            <span class="order-card__category">${serviceCategory}</span>
             <h2>${title}</h2>
             <div class="order-card__facts" aria-label="Resumo do pedido">
-              <span data-order-schedule-authority="${escapeHtml(schedulePresentation.authority)}">${serviceSchedule}</span>
+              <span data-order-schedule-authority="${escapeHtml(schedulePresentation.authority)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4m10-4v4M3 10h18"></path></svg>${serviceSchedule}</span>
               ${attachmentsCount ? `<span>${attachmentsCount} ${attachmentsCount === 1 ? 'anexo' : 'anexos'}</span>` : ''}
             </div>
           </div>
@@ -602,8 +600,8 @@
       </div>
       <div class="order-card__actions${reportProblemAllowed ? ' order-card__actions--preferred' : ''}">
         ${disputePresentation ? `
+        <button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-open="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-5 3V11.5A7.5 7.5 0 0 1 10.5 4h3a7.5 7.5 0 0 1 7.5 7.5Z"></path></svg><span>Conversa</span></button>
         <button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-open="details"><span>Ver detalhes</span></button>
-        <button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-open="chat"><span>Conversa</span></button>
         ` : canAcceptOrder || canDeclineOrder ? `
         ${canAcceptOrder ? `<button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-accept="${id}"><span>Aceitar pedido</span></button>` : ``}
         ${canDeclineOrder ? `<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-decline="${id}"><span>Recusar</span></button>` : ``}
@@ -611,8 +609,8 @@
         ${canApproveProposal ? `<button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-approve-proposal="${id}"><span>Aprovar proposta</span></button>` : ``}
         ${canRejectProposal ? `<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-reject-proposal="${id}"><span>Recusar proposta</span></button>` : ``}
         ` : `
+        <button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-open="chat" aria-label="${['cancelled', 'completed'].includes(order.status) ? 'Histórico da conversa' : 'Abrir conversa'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-5 3V11.5A7.5 7.5 0 0 1 10.5 4h3a7.5 7.5 0 0 1 7.5 7.5Z"></path></svg><span>${escapeHtml(getPrimaryActionLabel(order, professionalView))}</span></button>
         <button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-open="details"><span>Ver detalhes</span></button>
-        <button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-open="chat"><span>${escapeHtml(getPrimaryActionLabel(order, professionalView))}</span></button>
         `}
       </div>
       ${(walletTransaction && walletTransaction.id) || canCancelBeforePayment ? `
@@ -629,7 +627,7 @@
           <span class="order-card__support-icon" aria-hidden="true">${CARD_ICONS.receipt}</span>
           <span>Comprovante</span>
         </a>
-        <button class="order-card__support-more doke-more-button" type="button" aria-label="Mais opções do pedido"><span aria-hidden="true">•••</span></button>` : ``}
+` : ``}
       </div>` : ``}
 `;
 

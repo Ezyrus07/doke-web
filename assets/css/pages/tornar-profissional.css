@@ -17,7 +17,6 @@ body.become-pro-page-shell {
   --doke-form-control-font-weight: 600;
   --doke-form-control-focus-border: rgba(38, 116, 217, 0.45);
   --doke-form-control-focus-ring: 0 0 0 4px rgba(38, 116, 217, 0.08);
-  --input-placeholder: #8192aa;
   background: var(--pro-bg);
 }
 
@@ -617,31 +616,6 @@ body[data-page="tornar-profissional"] .become-pro-intro .doke-form-page-descript
 
 
 /* Form/Button Contract adoption — onboarding action footer. */
-.become-pro-actions.doke-form-actions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  gap: var(--doke-action-gap, 14px);
-  margin-top: 20px;
-}
-
-.become-pro-actions.doke-form-actions:not(.has-back-action) {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-}
-
-.become-pro-actions.doke-form-actions.has-back-action {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-}
-
-@media (max-width: 760px) {
-  .become-pro-actions.doke-form-actions,
-  .become-pro-actions.doke-form-actions.has-back-action,
-  .become-pro-actions.doke-form-actions:not(.has-back-action) {
-    grid-template-columns: 1fr;
-  }
-
-}
-
-
 .become-pro-steps.doke-flow-steps {
   --doke-flow-step-count: 2;
   gap: 10px;

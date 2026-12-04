@@ -71,7 +71,7 @@ for (const token of requiredHtmlTokens) {
 const controller = read('assets/js/pages/index-data-controller.js');
 const controllerRequiredTokens = [
   'Doke.indexDataController',
-  'Doke.pageDataOrchestrator.getPageData',
+  'Doke.services.services.list',
   'dataState',
   'doke:index-data-ready',
   'doke:index-data-error',

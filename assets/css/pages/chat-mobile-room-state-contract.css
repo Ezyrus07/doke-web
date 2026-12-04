@@ -176,7 +176,7 @@
     max-width: min(100%, calc(100% - 44px));
   }
 
-  html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-composer, .community-room-composer) {
+  html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-composer:not([hidden]), .community-room-composer) {
     display: grid;
     grid-template-columns: 38px 38px minmax(0, 1fr) 38px;
     align-items: center;
@@ -220,7 +220,7 @@
    grid-area inherited from the audio contract so tools, field and send return
    to one stable row after the closeout cleanup. */
 @media (max-width: 560px) {
-  html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-composer, .community-room-composer) {
+  html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-composer:not([hidden]), .community-room-composer) {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas: "tools field send";

@@ -225,6 +225,16 @@
   }
 }
 
+/* Embedded fields share the parent surface and keep a keyboard focus ring. */
+.doke-search-pill.doke-search-pill--embedded .doke-search-pill__field {
+  box-shadow: none;
+}
+
+.doke-search-pill--embedded .doke-search-pill__field:has(input:focus-visible) {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
 /* Shared CTA used by the index search hero and any equivalent search surface.
    Pages may set width/placement; this component owns the button anatomy. */
 .doke-search-cta {

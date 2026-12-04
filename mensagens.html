@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8">
  <meta name="viewport" content="width=device-width, initial-scale=1.0">
- <title>Doke | Mensagens</title>
+ <title>Kontrat | Mensagens</title>
   <link rel="stylesheet" href="assets/css/core/auth-prepaint-guard.css?v=20260719-auth-prepaint-v1">
   <script src="assets/js/core/header-auth-surface-early.js?v=20260718-real-auth-only-v1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,16 +12,20 @@
    <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2" defer></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
   <link rel="stylesheet" href="assets/css/pages/messaging-foundation.css?v=20260718-transaction-attachments-v1">
+  <link rel="stylesheet" href="assets/css/components/search/workspace-search.css?v=20261204-workspace-anatomy-v1">
 
 
 <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3" defer></script>
   <script src="assets/js/ui/system-dialog.js?v=20260713-v2" defer></script>
+  <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
+  <meta name="application-name" content="Kontrat">
+  <meta property="og:site_name" content="Kontrat">
 </head>
 <body data-page="mensagens" class="doke-app-shell-page app-shell-page internal-shell-page messages-page-shell doke-flow doke-message-flow has-global-header">
- <section class="doke-document-preloader" data-messages-document-preloader aria-label="Carregando Doke" aria-hidden="false" data-doke-document-preloader>
+ <section class="doke-document-preloader" data-messages-document-preloader aria-label="Carregando Kontrat" aria-hidden="false" data-doke-document-preloader>
   <div class="doke-document-preloader__mark">
-   <img class="doke-document-preloader__logo" src="assets/img/doke-logo-lockup.png" alt="Doke" decoding="async">
+   <img class="doke-document-preloader__logo" src="assets/img/kontrat-logo-lockup.png" alt="Kontrat" decoding="async">
   </div>
  </section>
  <div class="app-shell" data-shell-contract="app-shell">
@@ -38,17 +42,16 @@
        <input id="desktop-quick-search-messages" class="home-side-meta__search-input doke-input" type="text" name="q" placeholder="Buscar conversas" autocomplete="off">
       </form>
       <div class="page-header-context" data-header-context role="toolbar" aria-label="Ações rápidas de mensagens">
-       <button class="page-header-context__action doke-btn doke-btn--ghost" type="button" data-messages-filter-toggle aria-label="Filtrar conversas" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14"></path><path d="M5 12h14"></path><path d="M5 17.5h14"></path><circle cx="9" cy="6.5" r="1.75"></circle><circle cx="15" cy="12" r="1.75"></circle><circle cx="11" cy="17.5" r="1.75"></circle></svg><span>Filtros</span></button>
       </div>
      </div>
      <div class="home-side-meta__group home-side-meta__group--secondary app-header__group app-header__group--secondary" data-header-slot="actions">
       <div class="home-side-meta__profile-wrap">
        <button class="home-side-meta__profile" type="button" data-home-profile-menu-toggle aria-label="Abrir menu da conta" aria-expanded="false" aria-haspopup="true">
-        <span class="home-side-meta__avatar doke-avatar">DK</span>
+        <span class="home-side-meta__avatar doke-avatar">K</span>
         <span class="home-side-meta__identity"><strong>Entrar</strong><span>Conta</span></span>
        </button>
        <div class="profile-dropdown profile-dropdown--home profile-dropdown--home-main doke-popover doke-menu" data-home-profile-menu hidden>
-        <div class="profile-dropdown__header doke-popover">Conta Doke</div>
+        <div class="profile-dropdown__header doke-popover">Conta Kontrat</div>
         <div class="profile-dropdown__body doke-popover">
          <a class="profile-dropdown__item doke-popover" href="meu-perfil.html">
           <span class="profile-dropdown__icon doke-popover" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 19c1.2-3.2 3.7-4.8 7-4.8s5.8 1.6 7 4.8"></path></svg></span>
@@ -77,7 +80,7 @@
    </header>
    <main class="page__content doke-page">
     <div class="page__content-inner container app-shell-page__workspace app-shell-page__workspace--clean shell-home__workspace shell-home__workspace--clean messages-shell-content doke-page-shell doke-page-stack">
-     <section class="messages-app" data-messages-page data-state-boundary="mensagens" data-view-state="loading" aria-busy="true">
+     <section class="messages-app" data-messages-page data-messages-thread-state="empty" data-state-boundary="mensagens" data-view-state="loading" aria-busy="true">
        <div data-state-region data-state-scope="mensagens" aria-live="polite" aria-atomic="true">
         <p data-state-loading hidden class="doke-loading-state">Carregando conversas...</p>
         <p data-state-empty hidden class="doke-empty-state">Nenhuma conversa encontrada.</p>
@@ -199,11 +202,11 @@
         <button class="chat-shell-menu-button messages-sidebar-brand__menu doke-btn" type="button" data-mobile-home-menu-open aria-label="Abrir menu lateral" aria-expanded="false" aria-haspopup="dialog">
          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14"></path><path d="M5 12h14"></path><path d="M5 17h14"></path></svg>
         </button>
-        <h1>Mensagens</h1>
+        <h1 class="workspace-title">Mensagens</h1>
        </div>
 
        <div class="messages-sidebar-tools" aria-label="Buscar e filtrar conversas">
-        <form class="messages-sidebar-search messages-sidebar-search--modern doke-search-field" data-messages-search-form autocomplete="off" aria-label="Buscar conversa">
+        <form class="messages-sidebar-search messages-sidebar-search--modern doke-search-field workspace-search" data-messages-search-form autocomplete="off" aria-label="Buscar conversa">
          <button class="messages-sidebar-search__icon doke-search-field__icon doke-icon-btn doke-icon-btn--flat" type="submit" data-action-state="idle" data-action-loading-label="Pesquisando" aria-busy="false" aria-label="Pesquisar">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="5.75"></circle><path d="m16 16 4 4"></path></svg>
          </button>
@@ -212,12 +215,12 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>
          </button>
         </form>
-        <button class="messages-sidebar-tools__filter doke-action-button doke-icon-btn doke-icon-btn--flat" type="button" aria-label="Filtrar conversas" data-messages-filter-toggle aria-expanded="false">
+        <button class="messages-sidebar-tools__filter doke-action-button doke-icon-btn doke-icon-btn--flat" type="button" aria-label="Filtrar conversas" data-messages-filter-toggle aria-controls="messages-conversation-filters" aria-expanded="false">
          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14"></path><path d="M5 12h14"></path><path d="M5 17.5h14"></path><circle cx="9" cy="6.5" r="1.75"></circle><circle cx="15" cy="12" r="1.75"></circle><circle cx="11" cy="17.5" r="1.75"></circle></svg>
         </button>
        </div>
 
-       <div class="messages-sidebar-panel messages-sidebar-panel--filters doke-message-card" data-messages-desktop-filters-panel hidden>
+       <div class="messages-sidebar-panel messages-sidebar-panel--filters doke-message-card" id="messages-conversation-filters" data-messages-desktop-filters-panel role="group" aria-label="Filtros de conversa" hidden>
         <button class="doke-filter-pill" type="button" data-messages-filter="all">Tudo</button>
         <button class="doke-filter-pill" type="button" data-messages-filter="unread">Não lidas</button>
 <button class="doke-filter-pill" type="button" data-messages-filter="contacts">Conversas</button>
@@ -254,7 +257,7 @@
         <button class="chat-shell-menu-button messages-thread__shell-menu doke-btn" type="button" data-mobile-home-menu-open aria-label="Abrir menu lateral" aria-expanded="false" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14"></path><path d="M5 12h14"></path><path d="M5 17h14"></path></svg></button>
         <button class="messages-thread__back doke-icon-btn doke-icon-btn--flat" type="button" data-messages-back aria-label="Voltar para lista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6.5-5 5 5 5"></path></svg></button>
         <div class="messages-thread__profile">
-         <span class="messages-thread__avatar doke-avatar" data-thread-avatar aria-hidden="true">DK</span>
+         <span class="messages-thread__avatar doke-avatar" data-thread-avatar aria-hidden="true"></span>
          <div>
           <strong data-thread-name>Selecione uma conversa</strong>
           <p data-thread-last-seen>Pedidos e mensagens aparecem aqui</p>
@@ -286,7 +289,6 @@
        </div>
 
        <section class="messages-thread-empty doke-page-section doke-empty-state" data-messages-thread-empty hidden>
-        <div class="messages-thread-empty__badge doke-badge">Sem mensagens</div>
         <h3>Nenhuma mensagem nesta conversa.</h3>
         <p>Envie uma nova mensagem para retomar o contato.</p>
        </section>
@@ -432,7 +434,7 @@
    <div class="messages-completion-panel is-active doke-overlay__body doke-modal-body" data-message-completion-panel="confirm">
     <dl class="messages-completion-summary doke-modal-summary-card" aria-label="Resumo do pedido">
      <div><dt>Serviço</dt><dd data-completion-service-title>Pedido de serviço</dd></div>
-     <div><dt>Profissional</dt><dd data-completion-provider-name>Profissional Doke</dd></div>
+     <div><dt>Profissional</dt><dd data-completion-provider-name>Profissional Kontrat</dd></div>
      <div><dt>Valor pago</dt><dd data-completion-amount>R$ 0,00</dd></div>
      <div><dt>Pedido</dt><dd data-completion-order-code>#DK</dd></div>
     </dl>

@@ -88,36 +88,20 @@
     return services.length;
   }
 
-  var refreshPromise = null;
   function refresh() {
-    if (refreshPromise) return refreshPromise;
-    var api = Doke.services && Doke.services.services;
-    if (!api || typeof api.list !== 'function') return Promise.resolve(render([]));
-    var repository = Doke.repositories && Doke.repositories.services;
-    if (repository && typeof repository.clearCache === 'function') repository.clearCache();
-    refreshPromise = api.list({ status: 'active', fresh: true, sort: 'updated_desc' })
-      .then(render)
-      .finally(function () { refreshPromise = null; });
-    return refreshPromise;
+    var controller = Doke.indexDataController;
+    return controller && typeof controller.retryServices === 'function'
+      ? controller.retryServices().then(function (result) { return result && result.renderedServiceCount || 0; })
+      : Promise.resolve(0);
   }
 
   function init() {
-    var scope = root();
-    if (!scope) return Promise.resolve(0);
+    if (!root()) return Promise.resolve(0);
     ensureHomeFavoritesModule().catch(function () {});
-    if (scope.dataset.publicServicesBound !== 'true') {
-      scope.dataset.publicServicesBound = 'true';
-      scope.addEventListener('doke:index-data-ready', function (event) {
-        render(event.detail && event.detail.data && event.detail.data.services);
-      });
-      document.addEventListener('doke:supabase-sdk-ready', function () {
-        var current = Doke.indexDataController && Doke.indexDataController.lastPayload;
-        if (!current || !current.data) refresh();
-      }, { signal: window.DokeHomePublicServicesAbort && window.DokeHomePublicServicesAbort.signal });
-    }
-    var last = Doke.indexDataController && Doke.indexDataController.lastPayload;
-    if (last && last.data) return Promise.resolve(render(last.data.services));
-    return refresh();
+    var controller = Doke.indexDataController;
+    return controller && typeof controller.boot === 'function'
+      ? controller.boot().then(function (result) { return result && result.renderedServiceCount || 0; })
+      : Promise.resolve(0);
   }
 
   Doke.homePublicServices = Object.freeze({

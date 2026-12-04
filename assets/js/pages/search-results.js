@@ -87,6 +87,11 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
   }
 
   const resultsBoundary = queryAny('[data-state-boundary="resultados"]');
+  const queryCards = els.loadingState?.querySelector('[data-results-query-cards]');
+  const initialCards = resultsBoundary?.querySelector('[data-results-hydration-skeleton] .results-hydration-skeleton__cards');
+  if (queryCards && initialCards && !queryCards.childElementCount) {
+    queryCards.replaceChildren(...[...initialCards.children].map((card) => card.cloneNode(true)));
+  }
   const resultsHydration = (() => {
     if (!resultsBoundary || !window.DokePageHydration?.create) return null;
     if (resultsBoundary.__dokeResultsHydration) return resultsBoundary.__dokeResultsHydration;

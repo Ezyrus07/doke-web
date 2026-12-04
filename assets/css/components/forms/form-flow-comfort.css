@@ -146,14 +146,14 @@ body.doke-form-comfort-ready label > span:first-child {
   font-weight: 800;
 }
 
-body.doke-form-comfort-ready :is(.doke-input, .doke-select, .doke-textarea) {
+body.doke-form-comfort-ready :is(.doke-input, .doke-select, .doke-textarea):not(:where(.doke-field > *)) {
   border-color: rgba(24, 75, 118, 0.09);
   background: #fff;
   box-shadow: 0 5px 14px rgba(24, 75, 118, 0.035);
   transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
 }
 
-body.doke-form-comfort-ready :is(.doke-input, .doke-select, .doke-textarea):is(:hover, :focus, :focus-visible) {
+body.doke-form-comfort-ready :is(.doke-input, .doke-select, .doke-textarea):not(:where(.doke-field > *)):is(:hover, :focus, :focus-visible) {
   border-color: rgba(42, 95, 144, 0.28);
   background: #fff;
   box-shadow: 0 0 0 3px rgba(42, 95, 144, 0.07), 0 8px 20px rgba(24, 75, 118, 0.055);
@@ -173,7 +173,7 @@ body.doke-form-comfort-ready .doke-textarea[data-form-comfort-long] {
 
 body.doke-form-comfort-ready .doke-form-hint,
 body.doke-form-comfort-ready :is(label, .doke-field) small {
-  color: #7a8ca5;
+  color: var(--color-text-soft);
   font-size: 0.68rem;
 }
 
@@ -262,10 +262,25 @@ body.doke-form-comfort-ready [data-form-comfort-complete="true"] :is(.doke-input
     bottom: calc(72px + env(safe-area-inset-bottom, 0px));
     margin-inline: -4px;
   }
+
+  body[data-page].doke-form-comfort-ready .doke-form-actions.doke-form-actions--compact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  body[data-page].doke-form-comfort-ready .doke-form-actions--compact .doke-btn:not([hidden]) {
+    flex: 1 1 8rem;
+    inline-size: auto;
+    min-inline-size: min(100%, 8rem);
+    min-block-size: var(--form-choice-height, 44px);
+    white-space: normal;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body.doke-form-comfort-ready :is(.doke-input, .doke-select, .doke-textarea) {
+  body.doke-form-comfort-ready :is(.doke-input, .doke-select, .doke-textarea):not(:where(.doke-field > *)) {
     transition: none;
   }
 }

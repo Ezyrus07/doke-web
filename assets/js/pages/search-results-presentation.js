@@ -313,10 +313,9 @@
         operation: operation
       });
       var acceptedSnapshot = accepted;
-      // Keep the accepted cards/count during same-tab refreshes, as required
-      // by the presentation contract; never carry cards across result modes.
-      var sameMode = mode === acceptedSnapshot.mode
-        && acceptedSnapshot.state !== STATES.ERROR;
+      // Preserve only cards accepted for the same query, filters and result mode.
+      var sameIntent = Boolean(fingerprint && fingerprint === acceptedSnapshot.searchFingerprint)
+        && mode === acceptedSnapshot.mode && acceptedSnapshot.state !== STATES.ERROR;
       current = createViewModel({
         applied: true,
         generation: generation,
@@ -325,11 +324,11 @@
         operation: operation,
         state: operation === OPERATIONS.PAGINATION ? STATES.PAGINATING : STATES.LOADING,
         query: input.query,
-        count: operation === OPERATIONS.PAGINATION || sameMode ? acceptedSnapshot.count : 0,
-        previousCount: sameMode ? acceptedSnapshot.count : 0,
+        count: operation === OPERATIONS.PAGINATION || sameIntent ? acceptedSnapshot.count : 0,
+        previousCount: sameIntent ? acceptedSnapshot.count : 0,
         authority: input.authority || acceptedSnapshot.authority,
         coverage: input.coverage || acceptedSnapshot.coverage,
-        sections: input.sections || (sameMode ? acceptedSnapshot.sections : {})
+        sections: input.sections || (sameIntent ? acceptedSnapshot.sections : {})
       });
       return current;
     }

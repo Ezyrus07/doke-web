@@ -29,7 +29,7 @@
     return { active: active, loaded: loaded };
   }
   function initials(name) {
-    return clean(name).split(/\s+/).filter(Boolean).slice(0, 2).map(function (part) { return part.charAt(0).toUpperCase(); }).join('') || 'DK';
+    return clean(name).split(/\s+/).filter(Boolean).slice(0, 2).map(function (part) { return part.charAt(0).toUpperCase(); }).join('');
   }
   function normalizeHandle(value) {
     var handle = clean(value).replace(/^@+/, '').replace(/\s+/g, '');
@@ -109,7 +109,8 @@
     options = options || {};
     var expanded = options.expanded === true, article = document.createElement('article');
     article.className = 'doke-ad-card doke-ad-card--featured ' + (expanded ? 'doke-ad-card--expanded' : 'doke-ad-card--compact') + (options.results ? ' doke-ad-card--results' : '') + (options.similar ? ' doke-ad-card--similar' : '') + (options.favoritePreview ? ' doke-ad-card--favorite-preview' : '');
-    var canonicalId = canonicalServiceId(service), publicId = publicServiceId(service), name = clean(service.providerName || service.professionalName || 'Profissional Doke'), category = clean(service.category || 'Serviço'), location = clean(service.location || [
+    var providerName = clean(service.providerName) || clean(service.professionalName);
+    var canonicalId = canonicalServiceId(service), publicId = publicServiceId(service), name = providerName || 'Profissional', category = clean(service.category || 'Serviço'), location = clean(service.location || [
         service.city,
         service.state
       ].filter(Boolean).join(', '));
@@ -179,7 +180,8 @@
       avatar.appendChild(ai);
     } else {
       avatar.classList.add('has-initials');
-      avatar.textContent = initials(name);
+      avatar.textContent = initials(providerName) || 'K';
+      avatar.setAttribute('aria-hidden', 'true');
     }
     var sellerCopy = document.createElement('div');
     sellerCopy.className = 'doke-ad-card__seller-copy';

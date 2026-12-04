@@ -195,7 +195,7 @@ body.search-results-body .results-searchbar[data-results-searchbox] {
   --home-search-hero-card-bg: rgba(255, 255, 255, 0.96);
   --home-search-hero-card-border: var(--doke-card-border, rgba(24, 75, 118, 0.1));
   --home-search-hero-card-radius: 26px;
-  --home-search-hero-card-shadow: var(--doke-elevation-surface-hover);
+  --home-search-hero-card-shadow: var(--shadow-surface-xs);
   --home-search-hero-card-padding-block: 16px;
   --home-search-hero-card-padding-inline: clamp(22px, 2.6vw, 30px);
   --home-search-hero-card-gap: 12px;
@@ -365,7 +365,7 @@ body.search-results-body .results-searchbar .doke-results-search__dropdown {
     border: 0;
     border-radius: 0 0 var(--radius-lg) var(--radius-lg);
     background: linear-gradient(180deg, #5f8fbc 0%, #2c669b 100%);
-    box-shadow: 0 14px 28px rgba(26, 61, 99, 0.14);
+    box-shadow: var(--home-search-hero-card-shadow);
     overflow: clip;
   }
 

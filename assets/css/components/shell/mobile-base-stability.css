@@ -135,7 +135,7 @@
   body.doke-mobile-shell-mounted .doke-modal,
   body.doke-mobile-shell-mounted .doke-drawer,
   body.doke-mobile-shell-mounted .doke-popover,
-  body.doke-mobile-shell-mounted [role="dialog"] {
+  body.doke-mobile-shell-mounted [role="dialog"]:not(:where(.worker-preview__stage)) {
     max-width: calc(100vw - 24px) !important;
     max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
   }

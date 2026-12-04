@@ -223,15 +223,15 @@
   }
   function render(profile) {
     profile = profile || {};
-    var name = text(profile.name) || 'Complete seu perfil';
+    var name = text(profile.name) || 'Meu perfil';
     var handle = text(profile.handle);
     var place = location(profile);
     if (Doke.profilePresentation && typeof Doke.profilePresentation.setDisplayName === 'function') {
-      Doke.profilePresentation.setDisplayName('[data-profile-name]', name, 'Complete seu perfil');
+      Doke.profilePresentation.setDisplayName('[data-profile-name]', name, 'Meu perfil');
     } else {
       set('[data-profile-name]', name);
     }
-    set('[data-profile-meta]', [handle ? '@' + handle : '', place].filter(Boolean).join(' · '), 'Adicione identificador e localização');
+    set('[data-profile-meta]', [handle ? '@' + handle : '', place].filter(Boolean).join(' · '));
     set('[data-profile-avatar-initials]', initials(profile.name));
     var mediaReady = renderMedia(profile);
     set('[data-profile-about-title]', profile.name ? 'Sobre ' + text(profile.name).split(' ')[0] : 'Sobre você');
@@ -272,7 +272,7 @@
           });
         });
       }
-      return Promise.resolve({ profile: null, source: 'profile-service-unavailable' });
+      return Promise.reject(new Error('O serviço de perfil não está disponível.'));
     },
     validate: function (context) {
       return { valid: true, state: context.profile ? 'ready' : 'empty', profile: context.profile, payload: context.payload };

@@ -1,18 +1,8 @@
 /* Publication preview light backdrop.
-   Ownership: visual backdrop of Antes/Depois/Publicações modal only.
+   Ownership: shared light backdrop for the publication and centered Workers previews.
    Keeps the modal structure and interaction contract intact while removing the
    heavy dark overlay that made the publication viewer feel disconnected from
    the rest of Doke. */
-
-body.before-after-preview-open .before-after-preview {
-  background: linear-gradient(180deg, #eaf4fb 0%, #dcebf6 100%);
-}
-
-body.before-after-preview-open .before-after-preview__scrim {
-  background:
-    radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.34), transparent 38%),
-    linear-gradient(180deg, rgba(232, 244, 252, 0.92), rgba(214, 230, 243, 0.96));
-}
 
 @media (min-width: 761px) {
   body.before-after-preview-open .before-after-preview__dialog {
@@ -39,7 +29,8 @@ body.before-after-preview-open .before-after-preview::before {
   opacity: 0.72;
 }
 
-body.before-after-preview-open .before-after-preview__scrim {
+body.before-after-preview-open .before-after-preview__scrim,
+body.worker-preview-open .worker-preview--centered .worker-preview__scrim {
   background:
     linear-gradient(180deg, rgba(227, 239, 248, 0.54) 0%, rgba(212, 228, 242, 0.6) 100%);
   -webkit-backdrop-filter: blur(24px) saturate(1.04);
@@ -48,6 +39,24 @@ body.before-after-preview-open .before-after-preview__scrim {
 
 body.before-after-preview-open .before-after-preview__dialog {
   filter: none;
+}
+
+/* Worker controls remain independent from the publication layout. */
+body.worker-preview-open .worker-preview--centered .worker-preview__action strong {
+  color: var(--color-primary-deep);
+  background: var(--color-white);
+  border-radius: var(--radius-sm);
+  padding-inline: var(--space-1);
+}
+
+body.worker-preview-open .worker-preview--centered .worker-preview__comments-head .doke-close-button {
+  width: var(--close-button-size);
+  height: var(--close-button-size);
+  border-radius: var(--radius-compact);
+}
+
+body.worker-preview-open .worker-preview--centered .worker-preview__close--fixed:focus-visible {
+  outline-color: var(--color-primary-deep);
 }
 
 /* Generic publication media inside the shared modal. */

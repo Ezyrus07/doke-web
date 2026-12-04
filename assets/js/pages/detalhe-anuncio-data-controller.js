@@ -247,9 +247,11 @@
     return Doke.pageDataOrchestrator
       .getPageData(PAGE_NAME, { serviceId: serviceId, forceRefresh: Boolean(options.forceRefresh) })
       .then(function (payload) {
+        if (root !== getRoot() || serviceId !== getServiceId(root)) return null;
         return publishPayload(root, serviceId, payload, 'repository-or-cache');
       })
       .catch(function (error) {
+        if (root !== getRoot() || serviceId !== getServiceId(root)) return null;
         var detail = {
           page: PAGE_NAME,
           serviceId: serviceId,
@@ -306,11 +308,12 @@
   };
 
   document.addEventListener('doke:page-data-revalidated', function (event) {
-    if (event.detail && event.detail.page === PAGE_NAME) {
-      var root = getRoot();
-      if (!root) return;
-      publishPayload(root, getServiceId(root), event.detail.data, 'stale-while-revalidate');
-    }
+    if (event.detail?.page !== PAGE_NAME || event.detail.source !== 'stale-while-revalidate') return;
+    var root = getRoot();
+    if (!root) return;
+    var serviceId = getServiceId(root);
+    if (!serviceId || String(event.detail.context?.serviceId || '') !== serviceId) return;
+    publishPayload(root, serviceId, event.detail.data, 'stale-while-revalidate');
   });
 
   if (document.readyState === 'loading') {

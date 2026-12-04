@@ -122,6 +122,16 @@
     const block = document.createElement('section');
     block.className = 'order-card__next-action';
     block.setAttribute('aria-label', 'Próxima ação recomendada');
+    if (card.dataset.localOrder === 'true') {
+      block.innerHTML = `
+        <span class="order-card__next-action-icon" aria-hidden="true"></span>
+        <strong class="order-card__next-action-title"></strong>
+        <button class="order-card__next-action-button doke-icon-btn doke-icon-btn--soft" type="button" data-order-open="details" aria-label="Ver próxima ação">›</button>
+      `;
+      body.appendChild(block);
+      return;
+    }
+
     block.innerHTML = `
       <span class="order-card__next-action-icon" aria-hidden="true"></span>
       <span class="order-card__next-action-copy">
@@ -162,7 +172,13 @@
     if (aiInsight) aiInsight.textContent = getAiInsight(order);
     if (title) title.textContent = order.nextAction.title;
     if (note) note.textContent = order.nextAction.note;
-    if (button) button.setAttribute('aria-label', order.nextAction.cta);
+    if (button) {
+      button.setAttribute('aria-label', order.nextAction.cta);
+      if (card.dataset.localOrder === 'true') {
+        // The full note is available in Details and describes the compact control.
+        button.setAttribute('aria-description', order.nextAction.note);
+      }
+    }
   };
 
   const updateFilterCounts = (summary) => {

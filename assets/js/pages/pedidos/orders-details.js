@@ -1,6 +1,8 @@
 
 /* Pedidos Detail Drawer v2 */
 (function () {
+  if (window.__dokeOrdersDetailsInitialized) return;
+  window.__dokeOrdersDetailsInitialized = true;
   const ns = (window.DokeOrders = window.DokeOrders || {});
 
   const ICONS = {
@@ -49,32 +51,34 @@
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 
-  const createLayer = () => {
-    let layer = document.querySelector('[data-orders-detail-layer]');
+  const createLayer = (page = false) => {
+    let layer = document.querySelector(page ? '[data-orders-detail-page]' : '[data-orders-detail-layer]:not([data-orders-detail-page])');
     if (layer) return layer;
 
-    layer = document.createElement('aside');
-    layer.className = 'orders-detail-layer';
+    layer = document.createElement(page ? 'section' : 'aside');
+    layer.className = page ? 'orders-detail-page doke-page-section' : 'orders-detail-layer';
+    if (page) layer.dataset.ordersDetailPage = '';
     layer.dataset.ordersDetailLayer = 'true';
     layer.hidden = true;
     layer.setAttribute('aria-hidden', 'true');
 
     layer.innerHTML = `
-      <button class="orders-detail-backdrop" type="button" data-orders-detail-close aria-label="Fechar detalhes do pedido"></button>
-      <section class="orders-detail-drawer" role="dialog" aria-modal="true" aria-labelledby="orders-detail-title" tabindex="-1">
+      ${page ? '' : '<button class="orders-detail-backdrop" type="button" data-orders-detail-close aria-label="Fechar detalhes do pedido"></button>'}
+      <section class="${page ? 'orders-detail-content' : 'orders-detail-drawer'}" role="${page ? 'region' : 'dialog'}" ${page ? '' : 'aria-modal="true"'} aria-labelledby="orders-detail-title" tabindex="-1">
         <header class="orders-detail-drawer__header">
           <div class="orders-detail-drawer__header-top">
             <span class="orders-detail-drawer__eyebrow">Detalhes do pedido</span>
-            <button class="orders-detail-drawer__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-orders-detail-close aria-label="Fechar">${ICONS.close}</button>
+            <button class="${page ? 'doke-btn doke-btn--ghost' : 'orders-detail-drawer__close doke-close-button doke-icon-btn doke-icon-btn--flat'}" type="button" data-orders-detail-close aria-label="${page ? 'Voltar aos pedidos' : 'Fechar'}">${page ? 'Voltar aos pedidos' : ICONS.close}</button>
           </div>
           <div>
-            <h2 class="orders-detail-drawer__title" id="orders-detail-title" data-detail-title></h2>
+            <${page ? 'h1' : 'h2'} class="orders-detail-drawer__title" id="orders-detail-title" data-detail-title ${page ? 'tabindex="-1"' : ''}></${page ? 'h1' : 'h2'}>
             <p class="orders-detail-drawer__subtitle" data-detail-subtitle></p>
           </div>
           <div class="orders-detail-statusbar" data-detail-statusbar></div>
         </header>
 
-        <div class="orders-detail-drawer__body">
+        ${page ? '<p class="orders-route-feedback" data-detail-page-feedback role="status" hidden></p>' : ''}
+        <div class="${page ? 'orders-detail-page__body' : 'orders-detail-drawer__body'}">
           <section class="orders-detail-section">
             <span class="orders-detail-section__eyebrow">Próxima ação</span>
             <div class="orders-detail-action" data-detail-action>
@@ -97,7 +101,7 @@
             </div>
           </section>
 
-          <section class="orders-detail-section">
+          <section class="orders-detail-section" ${page ? 'data-detail-overview' : ''}>
             <span class="orders-detail-section__eyebrow">Visão geral</span>
             <dl class="orders-detail-list">
               <div class="orders-detail-row"><dt data-detail-peer-label>Profissional</dt><dd data-detail-company></dd></div>
@@ -182,17 +186,23 @@
 
         </div>
 
-        <footer class="orders-detail-actions">
+        <footer class="${page ? 'orders-detail-page__actions' : 'orders-detail-actions'}" ${page ? 'aria-label="Ações do pedido"' : ''}>
           <button class="orders-detail-actions__button orders-detail-actions__button--primary doke-btn doke-btn--primary" type="button" data-detail-chat>
             ${ICONS.chat}<span>Abrir conversa</span>
           </button>
           <button class="orders-detail-actions__button orders-detail-actions__button--secondary doke-btn doke-btn--ghost" type="button" data-detail-receipt hidden>Ver comprovante</button>
-          <button class="orders-detail-actions__button orders-detail-actions__button--secondary doke-btn doke-btn--ghost" type="button" data-orders-detail-close>Fechar</button>
+          ${page ? '' : '<button class="orders-detail-actions__button orders-detail-actions__button--secondary doke-btn doke-btn--ghost" type="button" data-orders-detail-close>Fechar</button>'}
         </footer>
       </section>
     `;
 
-    document.body.appendChild(layer);
+    if (page) {
+      const content = layer.querySelector('.orders-detail-content');
+      content.insertBefore(layer.querySelector('footer'), layer.querySelector('.orders-detail-page__body'));
+      document.querySelector('.orders-page').appendChild(layer);
+    } else {
+      document.body.appendChild(layer);
+    }
     return layer;
   };
 
@@ -542,9 +552,64 @@
     renderTimeline(layer, order);
   };
 
+  let presentedCard = null;
+  let pageControls = [];
+
+  const presentPage = (card) => {
+    const layer = createLayer(true);
+    if (!layer.hidden && presentedCard === card) return layer;
+    const order = card ? getOrder(card) : null;
+    activeCard = card;
+    activeOrder = order;
+    presentedCard = card;
+    const body = layer.querySelector('.orders-detail-page__body');
+    const feedback = layer.querySelector('[data-detail-page-feedback]');
+    body.hidden = !order;
+    feedback.hidden = Boolean(order);
+    layer.querySelectorAll('[data-detail-chat]').forEach((button) => {
+      button.hidden = !order;
+      button.disabled = !order;
+    });
+    if (order) {
+      render(layer, order);
+    } else {
+      setText(layer, '[data-detail-title]', 'Pedido não disponível');
+      setText(layer, '[data-detail-subtitle]', 'Este pedido não está disponível nesta conta.');
+      layer.querySelector('[data-detail-statusbar]').replaceChildren();
+      layer.querySelector('[data-detail-receipt]').hidden = true;
+      feedback.textContent = 'Volte aos pedidos para consultar os itens disponíveis.';
+    }
+    layer.hidden = false;
+    layer.removeAttribute('aria-hidden');
+    document.querySelector('.orders-page').classList.add('is-detail-page');
+    document.body.classList.add('orders-page-detail-mode');
+    if (!pageControls.length) {
+      document.querySelectorAll('[data-orders-filter-toggle], [data-orders-select-toggle], [data-orders-agenda-toggle]').forEach((button) => {
+        pageControls.push({ button, disabled: button.disabled });
+      });
+    }
+    pageControls.forEach(({ button }) => { if (!button.disabled) button.disabled = true; });
+    return layer;
+  };
+
+  const dismissPage = () => {
+    const layer = document.querySelector('[data-orders-detail-page]');
+    if (layer) layer.hidden = true;
+    document.querySelector('.orders-page')?.classList.remove('is-detail-page');
+    document.body.classList.remove('orders-page-detail-mode');
+    pageControls.forEach(({ button, disabled }) => { if (button.isConnected) button.disabled = disabled; });
+    pageControls = [];
+    presentedCard = null;
+    activeCard = null;
+    activeOrder = null;
+  };
+
   const open = (trigger) => {
     const order = getOrder(trigger);
     if (!order) return;
+    if (document.body.dataset.page === 'pedidos' && ns.detailRoute) {
+      return ns.detailRoute.open(order.id, trigger);
+    }
     const layer = createLayer();
     const drawer = layer.querySelector('.orders-detail-drawer');
     activeTrigger = trigger;
@@ -559,6 +624,7 @@
   };
 
   const close = (options = {}) => {
+    if (ns.detailRoute?.isActive()) return ns.detailRoute.back();
     const layer = document.querySelector('[data-orders-detail-layer]');
     if (!layer) return Promise.resolve();
 
@@ -807,6 +873,7 @@
 
   const openChatPanel = () => {
     if (!activeCard || !ns.chat?.openFromCard) return;
+    if (ns.detailRoute?.isActive()) return ns.chat.openFromCard(activeCard);
     const card = activeCard;
     close({ handoff: true, preserveCard: true, skipFocusReturn: true }).then(() => {
       window.setTimeout(() => ns.chat.openFromCard(card), 24);
@@ -873,11 +940,11 @@
     }, true);
 
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') close();
+      if (event.key === 'Escape' && !event.target.closest?.('[data-doke-ai-context]')) close();
     }, true);
   };
 
-  ns.details = Object.freeze({ open, close });
+  ns.details = Object.freeze({ open, close, presentPage, dismissPage });
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', bind, { once: true });

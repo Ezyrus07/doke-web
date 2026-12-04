@@ -775,6 +775,15 @@ const initBudgetPage = () => {
       return repository.validateFiles(files, { maxFiles: 8 });
     };
 
+    const desiredDateInput = form.elements.namedItem("data");
+    const validateDesiredDateFormat = () => {
+      if (!desiredDateInput) return;
+      const value = desiredDateInput.value;
+      const invalid = value && (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith("0000-"));
+      desiredDateInput.setCustomValidity(invalid ? "Informe uma data com ano de quatro dígitos." : "");
+    };
+    desiredDateInput?.addEventListener("input", validateDesiredDateFormat);
+
     const validatéStep = (index) => {
       const panel = panels[index];
       if (!panel) return true;
@@ -794,6 +803,7 @@ const initBudgetPage = () => {
         }
         firstInput?.setCustomValidity("");
       }
+      validateDesiredDateFormat();
       const fields = [...panel.querySelectorAll("input, select, textarea")].filter((field) => {
         if (field.type === "hidden" || field.type === "file") return false;
         if (field.type === "checkbox") return field.required;

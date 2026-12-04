@@ -476,6 +476,25 @@
     });
   }
 
+  function readCurrentSettingsWorkspace() {
+    var user = currentUser();
+    if (!user || !user.id || !usesSupabaseProvider()) {
+      return Promise.reject(reconciliationError('Autoridade de configurações indisponível.', 'DOKE_SETTINGS_AUTHORITY_UNAVAILABLE'));
+    }
+    // Both projections come from one canonical read. This view does not publish
+    // the result to shared caches or change the current session.
+    return invokeSelfService('get_account_identity_state', {}).then(function (identityState) {
+      if (String(identityState.userId || '') !== String(user.id) || String((currentUser() || {}).id || '') !== String(user.id)) {
+        throw reconciliationError('As configurações devolvidas não pertencem à sessão atual.', 'DOKE_SETTINGS_RECONCILIATION_SUBJECT_MISMATCH');
+      }
+      return {
+        userId: String(user.id),
+        profile: normalizeCanonicalProfile(identityState, user),
+        settings: normalizeCanonicalSettings(identityState, user)
+      };
+    });
+  }
+
   function updateCurrentSettings(settings) {
     var user = currentUser();
     if (!user || !user.id) return Promise.reject(new Error('Entre na sua conta para salvar as preferências.'));
@@ -498,6 +517,7 @@
     updateCurrentProfile: updateCurrentProfile,
     getCurrentSettings: getCurrentSettings,
     refreshCurrentSettings: refreshCurrentSettings,
+    readCurrentSettingsWorkspace: readCurrentSettingsWorkspace,
     updateCurrentSettings: updateCurrentSettings,
     prepareLocalImage: prepareLocalImage,
     normalizePatch: normalizePatch

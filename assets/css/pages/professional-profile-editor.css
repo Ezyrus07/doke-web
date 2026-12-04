@@ -6,7 +6,7 @@
 @import url("./profile-foundation.css?v=20260719-profile-family-v1");
 @import url("../components/profile/profile-owner-controls.css?v=20260719-profile-family-v1");
 @import url("../components/profile/profile-editor-form.css?v=20260719-profile-family-v1");
-@import url("../components/cards/profile-service-owner-card.css?v=20260720-moderation-flow-v1");
+@import url("../components/cards/profile-service-owner-card.css?v=20261204-owner-card-v2");
 @import url("../components/quote-template-metrics.css?v=20260720-quote-template-smart-guidance-v1");
 
 /* First-paint authorization boundary. */
@@ -135,29 +135,17 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-s
   }
 }
 
-/* Owner service listing: informative management cards with one primary action. */
+/* Columns follow the usable rail, with space for the full card actions. */
 body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-area__rail--ads {
   grid-auto-flow: row;
   grid-auto-columns: auto;
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr));
+  align-items: start;
+  gap: var(--space-3);
   overflow: visible;
   padding: 0;
 }
 
-
-/* v6 — 2-up owner cards grid on desktop */
-body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-area__rail--ads {
-  align-items: start;
-}
-
-@media (max-width: 1180px) {
-  body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-area__rail--ads {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-
-/* The native selects are enhanced by doke-lite-select; size the canonical triggers, not browser arrows. */
 body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management .profile-service-filters > [data-doke-select-root] {
   flex: 0 1 auto;
   width: auto;
@@ -202,16 +190,6 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-s
 body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-area--ads {
   container-name: owner-ads;
   container-type: inline-size;
-}
-
-body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-area__rail--ads {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-@container owner-ads (min-width: 1260px) {
-  body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-area__rail--ads {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 /* v27 — tighter management island on narrow screens. */

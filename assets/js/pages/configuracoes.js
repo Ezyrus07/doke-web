@@ -17,18 +17,6 @@
     const controller = new AbortController();
     activeController = controller;
     const { signal } = controller;
-    const hydration = window.DokePageHydration?.create?.({
-      page: 'configuracoes',
-      root: settingsRoot,
-      pendingSelectors: '[data-settings-hydration-pending]',
-      readySelectors: '[data-settings-hydration-ready]',
-      errorSelectors: '[data-state-error]',
-      skeletonMode: 'never',
-      maxDuration: 9000,
-      hasItems: () => true
-    }) || null;
-    hydration?.start();
-
   const pageBody = document.body;
   const sidebarItems = Array.from(document.querySelectorAll('.settings-sidebar__item'));
   const panels = Array.from(document.querySelectorAll('.settings-panel'));
@@ -36,8 +24,8 @@
   const clientOnlyItems = Array.from(document.querySelectorAll('[data-settings-client-only]'));
   const professionalPanels = Array.from(document.querySelectorAll('[data-settings-professional-panel]'));
   const sectionBlocks = Array.from(document.querySelectorAll('.settings-sidebar__section'));
-  const searchInputs = Array.from(document.querySelectorAll('[data-settings-search-input], .settings-sidebar-search__input'));
-  const sidebarSearchForms = Array.from(document.querySelectorAll('.settings-sidebar-search'));
+  const searchInputs = Array.from(document.querySelectorAll('[data-settings-search-input]'));
+  const sidebarSearchForms = Array.from(document.querySelectorAll('[data-settings-search-form]'));
   const searchClearButtons = Array.from(document.querySelectorAll('[data-settings-search-clear]'));
   const mobileSearchToggle = document.querySelector('[data-settings-mobile-search-toggle]');
   const mobileSearchClose = document.querySelector('[data-settings-mobile-search-close]');
@@ -151,16 +139,6 @@
 
   let settingsState = cloneSettings(DEFAULT_SETTINGS);
 
-  const hydrateSettings = async () => {
-    try {
-      const stored = await window.Doke?.services?.profile?.getCurrentSettings?.();
-      settingsState = mergeSettings(DEFAULT_SETTINGS, stored);
-    } catch (error) {
-      console.warn('[Doke] Não foi possível ler as preferências de configurações.', error);
-      settingsState = cloneSettings(DEFAULT_SETTINGS);
-    }
-  };
-
   const saveSettings = () => {
     const request = window.Doke?.services?.profile?.updateCurrentSettings?.(cloneSettings(settingsState));
     if (!request || typeof request.then !== 'function') return Promise.reject(new Error('Persistência das preferências indisponível.'));
@@ -207,7 +185,7 @@
   const settingsFieldInputs = Array.from(document.querySelectorAll('[data-settings-field]'));
   const settingsSaveButtons = Array.from(document.querySelectorAll('[data-settings-save-panel]'));
   const settingsResetButtons = Array.from(document.querySelectorAll('[data-settings-reset-panel]'));
-  const narrowBreakpoint = 1024;
+  const narrowBreakpoint = 1180;
 
   const isMobileSettings = () => window.innerWidth <= 760;
   const isNarrowSettings = () => window.innerWidth <= narrowBreakpoint;
@@ -256,41 +234,69 @@
 
   const getPanelFromLocation = () => normalizePanelName(getRequestedPanelName());
 
-  const syncLocationPanel = (panelName) => {
-    const normalized = normalizePanelName(panelName);
-    if (!normalized || !window.history?.replaceState) return;
-
+  const syncLocationPanel = (panelName, { fromMenu = false } = {}) => {
     const url = new URL(window.location.href);
-    if (url.searchParams.get('tab') === normalized && !url.hash) return;
-
-    url.searchParams.set('tab', normalized);
+    url.searchParams.delete('settings');
     url.hash = '';
-    window.history.replaceState({ settingsPanel: normalized }, '', `${url.pathname}${url.search}`);
+    if (panelName) url.searchParams.set('tab', panelName);
+    else url.searchParams.delete('tab');
+    if (url.href === window.location.href) return;
+
+    const state = { ...window.history.state, settingsPanel: panelName || null, settingsFromMenu: fromMenu };
+    if (fromMenu) window.history.pushState(state, '', url);
+    else window.history.replaceState(state, '', url);
+  };
+
+  let currentPanelName = 'profile';
+
+  const syncNavigationSelection = () => {
+    const showingList = pageBody.classList.contains('settings-narrow-menu-mode');
+    sidebarItems.forEach((item) => {
+      if (!item.dataset.settingsTab) return;
+      const selected = !showingList && item.dataset.settingsTab === currentPanelName;
+      item.classList.toggle('is-active', selected);
+      item.setAttribute('aria-selected', String(selected));
+      if (selected) item.setAttribute('aria-current', 'page');
+      else item.removeAttribute('aria-current');
+    });
+  };
+
+  const focusCurrentControl = () => {
+    if (pageBody.classList.contains('settings-narrow-menu-mode')) {
+      const activeItem = sidebarItems.find((item) => item.dataset.settingsTab === currentPanelName && !item.hidden);
+      (activeItem || searchInputs[0])?.focus();
+      return;
+    }
+    if (settingsRoot.querySelector('[data-settings-panels]').hidden) {
+      mobileBackButton?.focus();
+      return;
+    }
+    const heading = panels.find((panel) => !panel.hidden)?.querySelector('h1');
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
   };
 
   const setNarrowMenuMode = (isMenuMode) => {
     if (!isNarrowSettings()) {
       pageBody.classList.remove('settings-mobile-menu-mode', 'settings-narrow-menu-mode', 'settings-narrow-panel-mode');
+      syncNavigationSelection();
       return;
     }
 
     pageBody.classList.toggle('settings-narrow-menu-mode', isMenuMode);
     pageBody.classList.toggle('settings-narrow-panel-mode', !isMenuMode);
     pageBody.classList.toggle('settings-mobile-menu-mode', isMenuMode && isMobileSettings());
+    syncNavigationSelection();
   };
 
-  const activateTab = (panelName, { scroll = true, updateLocation = true } = {}) => {
+  const activateTab = (panelName, { scroll = true, updateLocation = true, fromMenu = false } = {}) => {
     const normalizedPanelName = normalizePanelName(panelName);
     if (!normalizedPanelName) return;
 
-  sidebarItems.forEach((button) => {
-      const isActive = button.dataset.settingsTab === normalizedPanelName;
-      button.classList.toggle('is-active', isActive);
-      if (button.dataset.settingsTab) {
-        button.setAttribute('aria-selected', String(isActive));
-        button.setAttribute('aria-current', isActive ? 'page' : 'false');
-      }
-    });
+    currentPanelName = normalizedPanelName;
+    syncNavigationSelection();
 
     panels.forEach((panel) => {
       const isActive = panel.dataset.settingsPanel === normalizedPanelName;
@@ -298,16 +304,17 @@
       panel.hidden = !isActive;
     });
 
-    if (updateLocation) syncLocationPanel(normalizedPanelName);
+    if (updateLocation) syncLocationPanel(normalizedPanelName, { fromMenu });
 
     if (isNarrowSettings()) {
       setNarrowMenuMode(false);
       document.querySelector('.settings-main')?.scrollTo({ top: 0, behavior: 'auto' });
+      if (fromMenu) focusCurrentControl();
       return;
     }
 
     if (scroll) {
-      document.querySelector('.settings-content')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelector('.settings-content')?.scrollTo({ top: 0, behavior: 'auto' });
     }
   };
 
@@ -323,26 +330,22 @@
 
     sidebarItems.forEach((item) => {
       const label = item.textContent.toLowerCase();
-      item.hidden = Boolean(query) && !label.includes(query);
+      const excludedByAccount = item.getAttribute('aria-hidden') === 'true';
+      item.hidden = excludedByAccount || (Boolean(query) && !label.includes(query));
     });
 
     updateSectionVisibility();
-
-    const activeButton = sidebarItems.find((item) => item.classList.contains('is-active') && !item.hidden);
-    if (!activeButton) {
-      const firstVisible = sidebarItems.find((item) => !item.hidden);
-      if (firstVisible) {
-        sidebarItems.forEach((item) => item.classList.remove('is-active'));
-        firstVisible.classList.add('is-active');
-      }
-    }
+    const empty = document.querySelector('[data-settings-search-empty]');
+    const hasOptions = sidebarItems.some((item) => !item.hidden);
+    if (empty) empty.hidden = !query || hasOptions;
+    settingsRoot.querySelector('[data-settings-groups]').hidden = !hasOptions;
   };
 
   const updateSearchClearState = () => {
     const hasValue = searchInputs.some((input) => Boolean(input.value.trim()));
     sidebarSearchForms.forEach((form) => form.classList.toggle('has-value', hasValue));
     searchClearButtons.forEach((button) => {
-      button.setAttribute('aria-disabled', String(!hasValue));
+      button.disabled = !hasValue;
     });
   };
 
@@ -361,7 +364,7 @@
     if (!mobileSearchForm) {
       mobileSearchToggle.setAttribute('aria-expanded', 'false');
       if (open) {
-        document.querySelector('[data-settings-search-input], .settings-sidebar-search__input')?.focus();
+        document.querySelector('[data-settings-search-input]')?.focus();
       }
       return;
     }
@@ -455,7 +458,9 @@
   sidebarItems.forEach((button) => {
     button.addEventListener('click', () => {
       if (!button.dataset.settingsTab) return;
-      activateTab(button.dataset.settingsTab);
+      activateTab(button.dataset.settingsTab, {
+        fromMenu: isNarrowSettings() && pageBody.classList.contains('settings-narrow-menu-mode')
+      });
     }, { signal });
   });
 
@@ -466,7 +471,7 @@
   sidebarSearchForms.forEach((form) => {
     form.addEventListener('submit', (event) => {
       event.preventDefault();
-      syncSearchInputs(form.querySelector('[data-settings-search-input], .settings-sidebar-search__input'));
+      syncSearchInputs(form.querySelector('[data-settings-search-input]'));
     }, { signal });
   });
 
@@ -477,7 +482,7 @@
       });
       filterSettings('');
       updateSearchClearState();
-      button.closest('.settings-sidebar-search')?.querySelector('[data-settings-search-input], .settings-sidebar-search__input')?.focus();
+      button.closest('[data-settings-search-form]')?.querySelector('[data-settings-search-input]')?.focus();
     }, { signal });
   });
 
@@ -495,7 +500,13 @@
 
   mobileBackButton?.addEventListener('click', () => {
     setMobileSearchOpen(false);
+    if (window.history.state?.settingsFromMenu && getPanelFromLocation()) {
+      window.history.back();
+      return;
+    }
+    syncLocationPanel(null);
     setNarrowMenuMode(true);
+    focusCurrentControl();
   }, { signal });
 
 
@@ -560,24 +571,18 @@
     }
   };
 
-  const hydrateProfileForm = async () => {
-    const service = getProfileService();
-    if (!service?.getCurrentProfile || !profileForm) return;
-    try {
-      persistedProfile = await service.getCurrentProfile();
-      const profile = persistedProfile || {};
-      profileFields.forEach((field) => {
-        const key = field.dataset.profileField;
-        const value = key === 'interests' && Array.isArray(profile.interests)
-          ? profile.interests.join(', ')
-          : profile[key] || '';
-        setInputValue(field, value);
-      });
-      renderProfileMedia(profile);
-      if (profileError) profileError.textContent = '';
-    } catch (error) {
-      if (profileError) profileError.textContent = error?.message || 'Não foi possível carregar o perfil.';
-    }
+  const renderWorkspaceProfile = (profile, preserveDrafts) => {
+    persistedProfile = profile;
+    profileFields.forEach((field) => {
+      if (preserveDrafts && field.hasAttribute('data-settings-profile-dirty')) return;
+      const key = field.dataset.profileField;
+      const value = key === 'interests' && Array.isArray(profile.interests)
+        ? profile.interests.join(', ')
+        : profile[key] || '';
+      setInputValue(field, value);
+    });
+    renderProfileMedia(profile);
+    if (profileError) profileError.textContent = '';
   };
 
   const saveProfile = async (button) => {
@@ -588,6 +593,9 @@
     setButtonSubmittingFeedback(button);
     try {
       persistedProfile = await service.updateCurrentProfile(payload);
+      profileFields.forEach((field) => {
+        if (getInputValue(field) === String(payload[field.name] || '').trim()) field.removeAttribute('data-settings-profile-dirty');
+      });
       renderProfileMedia(persistedProfile);
       setButtonSavedFeedback(button);
     } catch (error) {
@@ -655,12 +663,13 @@
 
   const syncSupportSurface = () => {
     const support = settingsState.support || {};
-    const channel = support.preferredChannel || 'Chat Doke';
+    const channel = support.preferredChannel || DEFAULT_SETTINGS.support.preferredChannel;
+    const channelLabel = channel === DEFAULT_SETTINGS.support.preferredChannel ? 'Chat Kontrat' : channel;
     const topic = support.topic || 'Pedido ou orçamento';
     const hasMessage = Boolean(String(support.message || '').trim());
 
     if (supportSummary) {
-      supportSummary.textContent = `${channel} · ${topic}`;
+      supportSummary.textContent = `${channelLabel} · ${topic}`;
     }
 
     if (supportDraftSummary) {
@@ -873,9 +882,207 @@
     }, { signal });
   });
 
-  document.addEventListener('doke:auth-session-change', () => {
+  const navigation = settingsRoot.querySelector('[data-settings-nav]');
+  const navSkeleton = settingsRoot.querySelector('[data-settings-nav-skeleton]');
+  const feedback = settingsRoot.querySelector('[data-settings-feedback]');
+  const feedbackText = settingsRoot.closest('main').querySelector('[data-settings-status]');
+  const errorPanel = feedback.querySelector('[data-settings-error]');
+  const errorMessage = errorPanel.querySelector('[data-settings-error-message]');
+  const retryButton = settingsRoot.querySelector('[data-settings-retry]');
+  const panelHost = settingsRoot.querySelector('[data-settings-panels]');
+  // Keep the actual panel in layout; these decorative blocks never size it.
+  const skeletonParts = '.settings-card :is(h1, h2, h3, p, .settings-field, .settings-avatar, .settings-cover-preview, .toggle-switch, .doke-btn)';
+  panelHost.querySelectorAll(skeletonParts).forEach((part) => {
+    if (part.parentElement.closest(skeletonParts) || part.querySelector(':scope > .settings-skeleton-block')) return;
+    const block = document.createElement('span');
+    block.className = 'settings-skeleton-block doke-page-hydration-skeleton__block';
+    block.setAttribute('aria-hidden', 'true');
+    part.append(block);
+  });
+  let workspaceUserId = '';
+  let confirmed = false;
+  let readInFlight = null;
+  let unresolvedRead = null;
+  let generation = 0;
+  let retireHydration = null;
+
+  const sessionUserId = () => String(window.Doke?.session?.getCurrentUser?.()?.id || '');
+
+  const showStatus = (state, message) => {
+    const loading = state === 'loading';
+    const failed = state === 'error' || state === 'stale';
+    settingsRoot.toggleAttribute('data-settings-feedback-visible', loading || failed);
+    feedback.dataset.settingsCommunication = state;
+    feedback.hidden = !failed;
+    panelHost.toggleAttribute('data-settings-panel-skeleton', loading);
+    if (loading) panelHost.setAttribute('aria-hidden', 'true');
+    else panelHost.removeAttribute('aria-hidden');
+    panelHost.hidden = state === 'error';
+    errorPanel.hidden = !failed;
+    retryButton.disabled = !failed;
+    if (failed) errorMessage.textContent = message;
+    if (feedbackText.textContent !== message) feedbackText.textContent = message;
+    panelHost.inert = state !== 'ready';
+  };
+
+  const displayInitialNavigation = (user) => {
+    applyAccountSurface(user);
     syncSecuritySessionSurface();
-    hydrateProfileForm();
+    navigation.hidden = false;
+    navSkeleton.hidden = true;
+    pageBody.setAttribute('data-settings-account-ready', '');
+    const requestedPanel = getPanelFromLocation();
+    activateTab(requestedPanel || 'profile', { scroll: false, updateLocation: false });
+    setNarrowMenuMode(isNarrowSettings() && !requestedPanel);
+    filterSettings(searchInputs[0]?.value);
+  };
+
+  const syncWorkspaceSettings = (settings, preserveDrafts) => {
+    settingsState = mergeSettings(DEFAULT_SETTINGS, settings);
+    syncPreferenceInputs();
+    if (preserveDrafts) {
+      settingsFieldInputs.forEach((input) => {
+        if (input.closest('[data-settings-dirty="true"]')) return;
+        setInputValue(input, getSettingValue(input.dataset.settingsField));
+      });
+    } else {
+      syncSettingsFieldInputs();
+    }
+    syncPaymentsSurface();
+    syncAvailabilitySurface();
+    syncSupportSurface();
+    syncSecuritySessionSurface();
+  };
+
+  const loadWorkspace = () => {
+    if (readInFlight) return readInFlight;
+    const thisRead = generation;
+    const initial = !confirmed;
+    const active = () => !signal.aborted && thisRead === generation && settingsRoot.isConnected;
+    const hydration = initial ? window.DokePageHydration?.create?.({
+      page: 'configuracoes',
+      root: settingsRoot,
+      waitFor: ['settings-data'],
+      errorSelectors: [],
+      skeletonMode: 'never',
+      maxDuration: 10000,
+      hasItems: () => true
+    }) : null;
+    hydration?.start();
+    if (hydration) retireHydration = () => hydration.error(new Error('Sessão alterada.'), { source: 'settings-controller' });
+    if (initial) {
+      settingsRoot.dataset.viewState = 'loading';
+      if (navigation.hidden) setNarrowMenuMode(false);
+    }
+    if (initial) showStatus('loading', 'Carregando suas configurações…');
+    else showStatus('refreshing', 'Atualizando configurações…');
+    let watchdog;
+    let finished = false;
+    const read = async () => {
+      if (initial) {
+        const access = window.Doke?.services?.accountAccess;
+        const result = await access?.guardPage?.({
+          name: 'settings-account-access',
+          source: 'configuracoes.html',
+          loginRedirect: 'auth/login.html'
+        });
+        if (!active() || finished) return null;
+        if (!result?.allowed || !result.user?.id) throw new Error('Identidade indisponível.');
+        workspaceUserId = String(result.user.id);
+        if (sessionUserId() !== workspaceUserId) throw new Error('Sessão alterada.');
+        if (navigation.hidden) displayInitialNavigation(result.user);
+      }
+      const service = getProfileService();
+      if (!service?.readCurrentSettingsWorkspace) throw new Error('Autoridade de configurações indisponível.');
+      return service.readCurrentSettingsWorkspace();
+    };
+    const deadline = new Promise((_, reject) => {
+      watchdog = window.setTimeout(() => reject(new Error('Tempo limite de configurações.')), 9000);
+    });
+    // The transport may outlive the UI deadline. Serialize retries for this
+    // generation, and do not start a queued read after its own deadline.
+    const previous = unresolvedRead?.generation === thisRead ? unresolvedRead.promise : null;
+    const startRead = () => {
+      if (!active() || finished) return null;
+      const promise = read();
+      const current = { generation: thisRead, promise };
+      unresolvedRead = current;
+      const release = () => {
+        if (unresolvedRead === current) unresolvedRead = null;
+      };
+      promise.then(release, release);
+      return promise;
+    };
+    const pending = previous ? previous.then(startRead, startRead) : startRead();
+    const attempt = Promise.race([pending, deadline]).then((snapshot) => {
+      if (!active()) return;
+      if (!snapshot || snapshot.userId !== workspaceUserId || sessionUserId() !== workspaceUserId) {
+        throw new Error('Sessão alterada.');
+      }
+      syncWorkspaceSettings(snapshot.settings, confirmed);
+      renderWorkspaceProfile(snapshot.profile, confirmed);
+      confirmed = true;
+      showStatus('ready', 'Configurações carregadas.');
+      updateSearchClearState();
+      if (initial) {
+        activeReadyRoot = settingsRoot;
+        if (hydration) hydration.ready({ hasItems: true });
+        else settingsRoot.dataset.viewState = 'ready';
+      }
+    }).catch((error) => {
+      if (!active()) return;
+      if (initial) {
+        navSkeleton.hidden = true;
+        hydration?.error(error, { source: 'settings-controller' });
+        settingsRoot.dataset.viewState = 'error';
+      }
+      showStatus(initial ? 'error' : 'stale', initial
+        ? 'Não foi possível carregar suas configurações.'
+        : 'Não foi possível atualizar. Os dados exibidos podem estar desatualizados.');
+      if (initial && isNarrowSettings() && !navigation.hidden) setNarrowMenuMode(false);
+    }).finally(() => {
+      finished = true;
+      window.clearTimeout(watchdog);
+      if (readInFlight === attempt) {
+        readInFlight = null;
+        retireHydration = null;
+      }
+    });
+    readInFlight = attempt;
+    return attempt;
+  };
+
+  profileFields.forEach((field) => {
+    field.addEventListener('input', () => field.setAttribute('data-settings-profile-dirty', ''), { signal });
+  });
+  retryButton.addEventListener('click', () => {
+    if (readInFlight) return;
+    loadWorkspace().then(() => {
+      if (confirmed && !panelHost.inert && isNarrowSettings()) focusCurrentControl();
+    });
+  }, { signal });
+
+  document.addEventListener('doke:auth-session-change', () => {
+    if (!workspaceUserId) return;
+    if (sessionUserId() === workspaceUserId) {
+      if (confirmed) loadWorkspace();
+      return;
+    }
+
+    // Retire the old account's DOM and ignore any read that finishes later.
+    generation++;
+    retireHydration?.();
+    retireHydration = null;
+    confirmed = false;
+    readInFlight = null;
+    activeReadyRoot = null;
+    panelHost.hidden = true;
+    panelHost.inert = true;
+    navigation.hidden = true;
+    pageBody.removeAttribute('data-settings-account-ready');
+    profileFields.forEach((field) => field.removeAttribute('data-settings-profile-dirty'));
+    panels.forEach((panel) => panel.removeAttribute('data-settings-dirty'));
+    loadWorkspace();
   }, { signal });
 
   if (window.DokeHomeDrawer?.create) {
@@ -883,53 +1090,13 @@
     if (typeof initDrawer === 'function') initDrawer();
   }
 
-  const initState = async () => {
-    try {
-      const access = window.Doke?.services?.accountAccess;
-      if (!access?.guardPage) throw new Error('O guard da conta não está disponível.');
-      const accessResult = await access.guardPage({
-        name: 'settings-account-access',
-        source: 'configuracoes.html',
-        loginRedirect: 'auth/login.html'
-      });
-      if (signal.aborted || !accessResult?.allowed) return null;
-
-      applyAccountSurface(accessResult.user);
-      const rawRequestedPanel = getRequestedPanelName();
-      const requestedPanel = normalizePanelName(rawRequestedPanel);
-      const initialPanel = requestedPanel || document.querySelector('.settings-sidebar__item.is-active:not([hidden])')?.dataset.settingsTab || sidebarItems.find((item) => item.dataset.settingsTab && !item.hidden)?.dataset.settingsTab;
-      if (initialPanel) {
-        activateTab(initialPanel, { scroll: false, updateLocation: Boolean(rawRequestedPanel) });
-      }
-
-      await hydrateSettings();
-      if (signal.aborted) return;
-      filterSettings('');
-      syncPreferenceInputs();
-      syncSettingsFieldInputs();
-      syncPaymentsSurface();
-      syncAvailabilitySurface();
-      syncSupportSurface();
-      syncSecuritySessionSurface();
-      await hydrateProfileForm();
-      if (signal.aborted) return;
-      updateSearchClearState();
-      setMobileSearchOpen(false);
-
-      setNarrowMenuMode(isNarrowSettings() && !requestedPanel);
-      document.querySelector('.settings-sidebar')?.removeAttribute('hidden');
-      hydration?.ready({ hasItems: true });
-      activeReadyRoot = settingsRoot;
-    } catch (error) {
-      hydration?.error(error, { source: 'settings-controller' });
-    }
-  };
-
   let wasNarrow = isNarrowSettings();
   let resizeRaf = null;
   window.addEventListener('popstate', () => {
     const panelFromLocation = getPanelFromLocation();
     if (panelFromLocation) activateTab(panelFromLocation, { scroll: false, updateLocation: false });
+    else if (isNarrowSettings()) setNarrowMenuMode(true);
+    if (isNarrowSettings()) focusCurrentControl();
   }, { signal });
 
   window.addEventListener('resize', () => {
@@ -947,7 +1114,7 @@
     });
   }, { signal });
 
-    activeInitialization = Promise.resolve(initState()).finally(() => {
+    activeInitialization = Promise.resolve(loadWorkspace()).finally(() => {
       activeInitialization = null;
     });
     return activeInitialization;

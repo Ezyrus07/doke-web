@@ -1,0 +1,69 @@
+/* Shared workspace search anatomy. Page controllers own search semantics. */
+body[data-page] .doke-search-field.workspace-search {
+  --workspace-search-height: var(--form-choice-height);
+  --workspace-search-action-size: var(--size-control-xs);
+
+  display: grid;
+  grid-template-columns: var(--workspace-search-action-size) minmax(0, 1fr) var(--workspace-search-action-size);
+  gap: var(--space-1);
+  align-items: center;
+  block-size: var(--workspace-search-height);
+  min-block-size: var(--workspace-search-height);
+  max-block-size: none;
+  margin-block-start: 0;
+  margin-inline: 0;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--radius-exact-17);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 3px 12px rgba(24, 75, 118, 0.067);
+}
+
+body[data-page] .doke-search-field.workspace-search:focus-within {
+  outline: 0;
+  box-shadow: 0 0 0 4px rgba(36, 95, 150, 0.09), 0 6px 18px rgba(24, 75, 118, 0.08);
+}
+
+body[data-page] .doke-search-field.workspace-search :is(.settings-sidebar-search__input, .doke-search-field__input) {
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding-inline: 0;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.4;
+}
+
+body[data-page] .doke-search-field.workspace-search .doke-search-field__input::placeholder {
+  color: var(--input-placeholder);
+  opacity: 1;
+}
+
+body[data-page] .doke-search-field.workspace-search :is(.doke-search-field__icon, .doke-search-field__button) {
+  inline-size: var(--workspace-search-action-size);
+  min-inline-size: var(--workspace-search-action-size);
+  block-size: var(--workspace-search-action-size);
+  min-block-size: var(--workspace-search-action-size);
+  padding: 0;
+  color: #2167ae;
+}
+
+body[data-page] .doke-search-field.workspace-search :is(.doke-search-field__icon, .doke-search-field__button) svg {
+  inline-size: 18px;
+  block-size: 18px;
+}
+
+@media (max-width: 760px) {
+  body[data-page] .doke-search-field.workspace-search {
+    --workspace-search-height: var(--size-control-md);
+    --workspace-search-action-size: var(--space-8);
+  }
+}
+
+@media (forced-colors: active) {
+  body[data-page] .doke-search-field.workspace-search:focus-within {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}

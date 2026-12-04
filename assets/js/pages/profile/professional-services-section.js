@@ -125,14 +125,12 @@
 
   function firstCount() {
     for (var index = 0; index < arguments.length; index += 1) {
-      var numeric = Number(arguments[index]);
+      var value = arguments[index];
+      if (value == null || clean(value) === '') continue;
+      var numeric = Number(value);
       if (Number.isFinite(numeric) && numeric >= 0) return numeric;
     }
-    return 0;
-  }
-
-  function formatCount(value) {
-    return firstCount(value).toLocaleString('pt-BR', { maximumFractionDigits: 0 });
+    return null;
   }
 
   function averageDeadlineLabel(service) {
@@ -171,8 +169,7 @@
       service.professionalName,
       service.sellerName,
       document.querySelector('[data-professional-name], [data-public-professional-name]') &&
-        document.querySelector('[data-professional-name], [data-public-professional-name]').textContent,
-      'Profissional Doke'
+        document.querySelector('[data-professional-name], [data-public-professional-name]').textContent
     );
   }
 
@@ -213,7 +210,7 @@
 
   function initialsFromName(value) {
     var parts = clean(value).split(/\s+/).filter(Boolean).slice(0, 2);
-    return parts.map(function (part) { return part.charAt(0).toUpperCase(); }).join('') || 'DK';
+    return parts.map(function (part) { return part.charAt(0).toUpperCase(); }).join('') || 'K';
   }
 
   function createSeller(service, options) {
@@ -244,7 +241,7 @@
     copy.className = 'doke-ad-card__seller-copy';
     var name = document.createElement('strong');
     name.className = 'doke-ad-card__seller-name';
-    name.textContent = providerName(service);
+    name.textContent = providerName(service) || 'Profissional';
     copy.appendChild(name);
 
     var meta = document.createElement('span');
@@ -302,35 +299,12 @@
     );
   }
 
-  function createOwnerInsight(label, value, iconPath, compact) {
-    if (!clean(value)) return null;
-    var item = document.createElement('div');
-    item.className = 'profile-service-card__insight' + (compact ? ' profile-service-card__insight--compact' : '');
-
-    var icon = document.createElement('span');
-    icon.className = 'profile-service-card__insight-icon';
-    icon.appendChild(svg(iconPath));
-
-    var copy = document.createElement('span');
-    copy.className = 'profile-service-card__insight-copy';
-    var title = document.createElement('span');
-    title.textContent = label;
-    var text = document.createElement('strong');
-    text.textContent = value;
-    copy.appendChild(title);
-    copy.appendChild(text);
-
-    item.appendChild(icon);
-    item.appendChild(copy);
-    return item;
-  }
-
   function moderationPresentation(service) {
     var moderation = clean(service && (service.moderationStatus || service.moderation_status)).toLowerCase();
     var publicStatus = clean(service && service.status).toLowerCase();
     var map = {
       draft: { key: 'draft', label: 'Rascunho', tone: 'neutral', message: 'Este anúncio ainda não foi enviado para análise.' },
-      pending_review: { key: 'pending-review', label: 'Em análise', tone: 'info', message: 'A Doke está analisando este anúncio antes da publicação.' },
+      pending_review: { key: 'pending-review', label: 'Em análise', tone: 'info', message: 'A Kontrat está analisando este anúncio antes da publicação.' },
       changes_pending_review: publicStatus === 'inactive'
         ? { key: 'changes-pending-review', label: 'Alteração crítica em análise', tone: 'warning', message: 'O anúncio está temporariamente fora do ar até a decisão da moderação.' }
         : { key: 'changes-pending-review', label: 'Alterações em análise', tone: 'info', message: 'A versão aprovada continua pública enquanto as alterações são revisadas.' },
@@ -344,91 +318,6 @@
     return map[moderation] || map.draft;
   }
 
-  function createModerationNotice(service) {
-    var presentation = moderationPresentation(service);
-    if (!presentation.message || presentation.key === 'published') return null;
-    var notice = document.createElement('div');
-    notice.className = 'profile-service-card__moderation-notice profile-service-card__moderation-notice--' + presentation.tone;
-    notice.setAttribute('role', presentation.tone === 'danger' ? 'alert' : 'status');
-    var title = document.createElement('strong');
-    title.textContent = presentation.label;
-    var copy = document.createElement('span');
-    copy.textContent = presentation.message;
-    notice.appendChild(title);
-    notice.appendChild(copy);
-    return notice;
-  }
-
-  function createModerationProgress(service) {
-    var presentation = moderationPresentation(service);
-    if (['pending-review', 'changes-pending-review'].indexOf(presentation.key) === -1) return null;
-
-    var wrapper = document.createElement('section');
-    wrapper.className = 'profile-service-card__review-progress';
-    wrapper.setAttribute('aria-label', 'Andamento da análise do anúncio');
-
-    var heading = document.createElement('div');
-    heading.className = 'profile-service-card__review-progress-heading';
-    var icon = document.createElement('span');
-    icon.className = 'profile-service-card__review-progress-lock';
-    icon.appendChild(svg('M7 10V7a5 5 0 0 1 10 0v3 M5 10h14v10H5Z'));
-    var copy = document.createElement('div');
-    var title = document.createElement('strong');
-    var criticalTakeDown = presentation.key === 'changes-pending-review' && clean(service && service.status).toLowerCase() === 'inactive';
-    title.textContent = presentation.key === 'pending-review'
-      ? 'Publicação bloqueada durante a análise'
-      : criticalTakeDown
-        ? 'Anúncio temporariamente fora do ar'
-        : 'Alterações bloqueadas durante a análise';
-    var description = document.createElement('span');
-    description.textContent = presentation.key === 'pending-review'
-      ? 'O anúncio só ficará disponível para clientes depois da aprovação.'
-      : criticalTakeDown
-        ? 'A alteração foi classificada como crítica. A versão pública volta após aprovação ou rejeição da nova versão.'
-        : 'A versão pública aprovada continua ativa até a decisão.';
-    copy.appendChild(title);
-    copy.appendChild(description);
-    heading.appendChild(icon);
-    heading.appendChild(copy);
-
-    var steps = document.createElement('ol');
-    steps.className = 'profile-service-card__review-steps';
-    [
-      { label: 'Enviado', state: 'done' },
-      { label: 'Em análise', state: 'current' },
-      { label: 'Decisão', state: 'upcoming' }
-    ].forEach(function (step, index) {
-      var item = document.createElement('li');
-      item.className = 'profile-service-card__review-step is-' + step.state;
-      if (step.state === 'current') item.setAttribute('aria-current', 'step');
-      var marker = document.createElement('span');
-      marker.className = 'profile-service-card__review-step-marker';
-      marker.textContent = step.state === 'done' ? '✓' : String(index + 1);
-      var label = document.createElement('span');
-      label.textContent = step.label;
-      item.appendChild(marker);
-      item.appendChild(label);
-      steps.appendChild(item);
-    });
-
-    wrapper.appendChild(heading);
-    wrapper.appendChild(steps);
-    return wrapper;
-  }
-
-  function createReviewLockOverlay(service) {
-    var presentation = moderationPresentation(service);
-    if (presentation.key !== 'pending-review') return null;
-    var overlay = document.createElement('div');
-    overlay.className = 'profile-service-card__review-lock-overlay';
-    overlay.setAttribute('aria-hidden', 'true');
-    var lock = document.createElement('span');
-    lock.className = 'profile-service-card__review-lock-icon';
-    lock.appendChild(svg('M7 10V7a5 5 0 0 1 10 0v3 M5 10h14v10H5Z'));
-    overlay.appendChild(lock);
-    return overlay;
-  }
-
   function menuItem(service, config) {
     var item;
     if (config.href) {
@@ -438,7 +327,8 @@
       item = document.createElement('button');
       item.type = 'button';
     }
-    item.className = 'profile-service-card__menu-item' + (config.modifier ? ' profile-service-card__menu-item--' + config.modifier : '');
+    item.className = 'doke-menu__item' + (config.modifier === 'danger' ? ' doke-menu__item--danger' : '');
+    item.tabIndex = -1;
     item.setAttribute('role', 'menuitem');
     item.textContent = config.label;
     if (config.dataName) item.dataset[config.dataName] = clean(service.id);
@@ -473,7 +363,7 @@
     trigger.appendChild(dots);
 
     var menu = document.createElement('div');
-    menu.className = 'profile-service-card__menu-popover';
+    menu.className = 'doke-menu profile-service-card__menu-popover';
     menu.id = menuId;
     menu.dataset.profileServiceMenuPopover = '';
     menu.setAttribute('role', 'menu');
@@ -526,146 +416,200 @@
     return wrapper;
   }
 
-  function createOwnerSide(service) {
-    var side = document.createElement('aside');
-    side.className = 'profile-service-card__owner-side';
-    side.setAttribute('aria-label', 'Desempenho, preço e ações do anúncio');
+  function ownerElement(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
 
-    var insights = document.createElement('div');
-    insights.className = 'profile-service-card__insights';
+  function createOwnerPerformance(service) {
+    var metrics = ownerElement('dl', 'profile-service-card__insights');
+    metrics.setAttribute('aria-label', 'Desempenho do anúncio');
+    [
+      ['Visualizações', ownerViews(service)],
+      ['Contatos', ownerContacts(service)],
+      ['Avaliações', firstCount(service.reviewCount, service.reviewsCount)],
+      ['Trabalhos', firstCount(service.completedJobs, service.completedServices, service.jobsCount)],
+      ['Nota', firstCount(service.rating, service.averageRating)]
+    ].forEach(function (metric) {
+      var value = metric[1];
+      if (value === null || (metric[0] === 'Nota' && value === 0)) return;
+      var text = value.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+      var item = ownerElement('div');
+      item.append(ownerElement('dt', '', metric[0]), ownerElement('dd', '', text));
+      metrics.appendChild(item);
+    });
+    return metrics.childElementCount ? metrics : null;
+  }
 
-    var insightItems = [
-      createOwnerInsight('Visualizações', formatCount(ownerViews(service)), 'M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Zm10 3.2A3.2 3.2 0 1 0 12 8.8a3.2 3.2 0 0 0 0 6.4Z', true),
-      createOwnerInsight('Contatos', formatCount(ownerContacts(service)), 'M4 5h16v11H8l-4 3V5Z', true),
-      createOwnerInsight('Atualizado', updatedLabel(service), 'M4 4v5h5M20 20v-5h-5M5.6 17.8A8 8 0 0 0 19 12M18.4 6.2A8 8 0 0 0 5 12', true)
-    ].filter(Boolean);
-    insightItems.forEach(function (item) { insights.appendChild(item); });
-    insights.dataset.insightCount = String(insightItems.length);
-
-    var controls = document.createElement('div');
-    controls.className = 'profile-service-card__owner-controls';
-    var menu = createOwnerMenu(service);
-    if (menu) controls.appendChild(menu);
-
-    var priceBlock = document.createElement('div');
-    priceBlock.className = 'profile-service-card__price-block';
-    var priceCaption = document.createElement('span');
-    var price = document.createElement('strong');
-    price.className = 'doke-ad-card__price';
-    var resolvedPrice = money(service);
-    priceCaption.textContent = resolvedPrice === 'Sob orçamento' ? 'Valor do serviço' : 'A partir de';
-    price.textContent = resolvedPrice;
-    priceBlock.appendChild(priceCaption);
-    priceBlock.appendChild(price);
-
+  function createOwnerCard(service) {
     var moderation = moderationPresentation(service);
-    var view;
-    if (moderation.key === 'pending-review') {
-      view = document.createElement('button');
-      view.type = 'button';
-      view.disabled = true;
-      view.className = 'profile-service-card__view doke-ad-card__cta doke-btn doke-btn--neutral is-review-locked';
-      view.setAttribute('aria-label', 'Anúncio bloqueado durante análise');
-      view.textContent = 'Aguardando análise';
-    } else {
-      view = document.createElement('a');
-      view.className = 'profile-service-card__view doke-ad-card__cta doke-btn doke-btn--success';
-      view.href = service.href || ('detalhe-anuncio.html?id=' + encodeURIComponent(service.id));
-      view.setAttribute('aria-label', 'Ver anúncio ' + (clean(service.title) || 'do serviço'));
-      view.textContent = 'Ver anúncio';
+    var id = clean(service.id);
+    var title = clean(service.title) || 'Anúncio';
+    var article = ownerElement('article', 'profile-service-card--owner');
+    article.dataset.serviceId = id;
+    article.dataset.serviceStatus = clean(service.status || 'active');
+    article.dataset.serviceModerationStatus = moderation.key;
+    article.dataset.profileServiceOwnerCard = '';
+    article.classList.toggle('is-selected', ownerSelectionState.selected.has(id));
+
+    var header = ownerElement('header', 'profile-service-card__top');
+    var meta = ownerElement('div', 'profile-service-card__meta');
+    var status = ownerElement('span', 'profile-service-card__status', moderation.label);
+    status.dataset.statusTone = moderation.tone;
+    meta.appendChild(status);
+    var date = updatedLabel(service);
+    if (date) meta.appendChild(ownerElement('span', 'profile-service-card__updated', 'Atualizado em ' + date));
+    var selection = ownerElement('button', 'profile-service-card__selection doke-selection-check');
+    selection.type = 'button';
+    selection.dataset.profileServiceSelectionToggle = id;
+    selection.setAttribute('aria-label', 'Selecionar anúncio ' + title);
+    selection.appendChild(document.createElement('span'));
+    header.append(meta, selection, createOwnerMenu(service));
+    article.appendChild(header);
+
+    var main = ownerElement('div', 'profile-service-card__main');
+    main.appendChild(createServiceMedia(service, true));
+    var info = ownerElement('div', 'profile-service-card__info');
+    var context = [clean(service.category), clean(service.location || service.serviceRegion)].filter(Boolean);
+    if (context.length) info.appendChild(ownerElement('p', 'profile-service-card__context', context.join(' · ')));
+    info.appendChild(ownerElement('h3', 'profile-service-card__name', title));
+    var summary = clean(service.shortDescription || service.description);
+    if (summary) info.appendChild(ownerElement('p', 'profile-service-card__excerpt', summary));
+    var tags = (Array.isArray(service.tags) ? service.tags : []).filter(Boolean).slice(0, 2).map(function (tag) {
+      return '#' + clean(tag).replace(/^#+/, '');
+    });
+    if (tags.length) info.appendChild(ownerElement('p', 'profile-service-card__tags', tags.join(' · ')));
+    main.appendChild(info);
+    article.appendChild(main);
+
+    if (moderation.message) {
+      var message = moderation.message;
+      if (moderation.key === 'changes-pending-review' && service.status === 'inactive') {
+        message = 'Alteração crítica. O anúncio está fora do ar e a versão aprovada volta após a decisão.';
+      }
+      var note = ownerElement('p', 'profile-service-card__moderation-notice', message);
+      note.dataset.statusTone = moderation.tone;
+      article.appendChild(note);
     }
 
-    controls.appendChild(priceBlock);
-    controls.appendChild(view);
-    side.appendChild(insights);
-    side.appendChild(controls);
-    return side;
+    var actions = ownerElement('footer', 'profile-service-card__command');
+    var value = money(service);
+    var price = ownerElement('div', 'profile-service-card__price');
+    if (value !== 'Sob orçamento') price.appendChild(ownerElement('span', '', 'A partir de'));
+    price.appendChild(ownerElement('strong', '', value));
+    var action;
+    if (moderation.key === 'pending-review') {
+      action = ownerElement('button', 'doke-btn doke-btn--neutral doke-btn--sm', 'Aguardando análise');
+      action.type = 'button';
+      action.disabled = true;
+      action.setAttribute('aria-label', 'Anúncio bloqueado durante análise');
+    } else {
+      action = ownerElement('a', 'doke-btn doke-btn--primary doke-btn--sm', 'Ver anúncio');
+      action.href = service.href || ('detalhe-anuncio.html?id=' + encodeURIComponent(id));
+      action.setAttribute('aria-label', 'Ver anúncio ' + title);
+    }
+    var commercial = ownerElement('div', 'profile-service-card__commercial');
+    commercial.appendChild(price);
+    var performance = createOwnerPerformance(service);
+    if (performance) commercial.appendChild(performance);
+    actions.append(commercial, action);
+    article.appendChild(actions);
+    return article;
+  }
+
+  function createServiceImage(service, url, className) {
+    var image = document.createElement('img');
+    image.className = className;
+    image.src = url;
+    image.alt = 'Imagem do serviço ' + (clean(service.title) || 'profissional');
+    return image;
+  }
+
+  function createImagePlaceholder(label) {
+    var placeholder = ownerElement('span', 'profile-service-card__placeholder');
+    placeholder.append(svg('M4 5h16v14H4Z M7 15l3-3 2 2 2-2 3 3 M9 9h.01'), ownerElement('span', '', label));
+    return placeholder;
+  }
+
+  function createOwnerThumbnail(service, images) {
+    var thumbnail = ownerElement('div', 'profile-service-card__thumbnail');
+    if (!images.length) {
+      thumbnail.appendChild(createImagePlaceholder('Sem imagem'));
+      return thumbnail;
+    }
+    thumbnail.appendChild(createServiceImage(service, images[0], 'profile-service-card__thumbnail-image'));
+    if (images.length > 1) {
+      thumbnail.appendChild(ownerElement('span', 'profile-service-card__photo-count', images.length + ' fotos'));
+    }
+    return thumbnail;
+  }
+
+  function createServiceMedia(service, owner) {
+    var images = serviceImages(service);
+    if (owner) return createOwnerThumbnail(service, images);
+
+    var media = document.createElement('div');
+    media.className = 'doke-ad-card__media profile-service-card__media';
+    if (!images.length) {
+      media.appendChild(createImagePlaceholder(clean(service.category) || 'Imagem do anúncio'));
+      return media;
+    }
+
+    var gallery = document.createElement('div');
+    gallery.className = 'profile-service-card__media-gallery' + (images.length > 1 ? ' has-gallery' : ' is-single');
+
+    var primaryFrame = document.createElement('div');
+    primaryFrame.className = 'profile-service-card__media-primary';
+    primaryFrame.appendChild(createServiceImage(service, images[0], 'profile-service-card__image'));
+    gallery.appendChild(primaryFrame);
+
+    if (images.length > 1) {
+      var secondaryFrame = document.createElement('div');
+      secondaryFrame.className = 'profile-service-card__media-secondary';
+      var secondaryImage = document.createElement('img');
+      secondaryImage.className = 'profile-service-card__secondary-image';
+      secondaryImage.src = images[1];
+      secondaryImage.alt = '';
+      secondaryImage.setAttribute('aria-hidden', 'true');
+      secondaryFrame.appendChild(secondaryImage);
+
+      var secondaryOverlay = document.createElement('span');
+      secondaryOverlay.className = 'profile-service-card__media-more';
+      var moreCount = images.length - 1;
+      secondaryOverlay.textContent = '+' + String(moreCount) + ' ' + (moreCount === 1 ? 'foto' : 'fotos');
+      secondaryFrame.appendChild(secondaryOverlay);
+      gallery.appendChild(secondaryFrame);
+    }
+
+    media.appendChild(gallery);
+    return media;
   }
 
   function createCard(service, options) {
     options = options || {};
+    if (options.owner) return createOwnerCard(service);
     var article = document.createElement('article');
-    article.className = 'doke-ad-card profile-service-card profile-service-card--horizontal' + (options.owner ? ' profile-service-card--owner doke-ad-card--index-compact-parity' : ' profile-service-card--public');
+    article.className = 'doke-ad-card profile-service-card profile-service-card--horizontal profile-service-card--public';
     article.dataset.serviceId = clean(service.id);
     article.dataset.serviceStatus = clean(service.status || 'active');
     article.classList.add('is-status-' + clean(service.status || 'active'));
-    if (options.owner) {
-      var moderation = moderationPresentation(service);
-      article.dataset.serviceModerationStatus = moderation.key;
-      article.classList.add('is-moderation-' + moderation.key);
-      article.dataset.profileServiceOwnerCard = '';
-      var selectionButton = document.createElement('button');
-      selectionButton.className = 'profile-service-card__selection doke-selection-check';
-      selectionButton.type = 'button';
-      selectionButton.dataset.profileServiceSelectionToggle = clean(service.id);
-      selectionButton.setAttribute('aria-label', 'Selecionar anúncio ' + (clean(service.title) || 'do serviço'));
-      selectionButton.setAttribute('aria-pressed', ownerSelectionState.selected.has(clean(service.id)) ? 'true' : 'false');
-      selectionButton.classList.toggle('is-selected', ownerSelectionState.selected.has(clean(service.id)));
-      selectionButton.appendChild(document.createElement('span'));
-      article.appendChild(selectionButton);
-      article.classList.toggle('is-selected', ownerSelectionState.selected.has(clean(service.id)));
-    }
 
-    var media = document.createElement('div');
-    media.className = 'doke-ad-card__media profile-service-card__media';
-    var images = serviceImages(service);
-    var imageUrl = images[0] || '';
-    if (imageUrl) {
-      var gallery = document.createElement('div');
-      gallery.className = 'profile-service-card__media-gallery' + (images.length > 1 ? ' has-gallery' : ' is-single');
-
-      var primaryFrame = document.createElement('div');
-      primaryFrame.className = 'profile-service-card__media-primary';
-      var image = document.createElement('img');
-      image.className = 'profile-service-card__image';
-      image.src = imageUrl;
-      image.alt = 'Imagem do serviço ' + (clean(service.title) || 'profissional');
-      primaryFrame.appendChild(image);
-      gallery.appendChild(primaryFrame);
-
-      if (images.length > 1) {
-        var secondaryFrame = document.createElement('div');
-        secondaryFrame.className = 'profile-service-card__media-secondary';
-        var secondaryImage = document.createElement('img');
-        secondaryImage.className = 'profile-service-card__secondary-image';
-        secondaryImage.src = images[1];
-        secondaryImage.alt = '';
-        secondaryImage.setAttribute('aria-hidden', 'true');
-        secondaryFrame.appendChild(secondaryImage);
-
-        var secondaryOverlay = document.createElement('span');
-        secondaryOverlay.className = 'profile-service-card__media-more';
-        var moreCount = images.length - 1;
-        secondaryOverlay.textContent = '+' + String(moreCount) + ' ' + (moreCount === 1 ? 'foto' : 'fotos');
-        secondaryFrame.appendChild(secondaryOverlay);
-        gallery.appendChild(secondaryFrame);
-      }
-
-      media.appendChild(gallery);
-    } else {
-      var placeholder = document.createElement('span');
-      placeholder.className = 'profile-service-card__placeholder';
-      placeholder.appendChild(svg('M4 5h16v14H4Z M7 15l3-3 2 2 2-2 3 3 M9 9h.01'));
-      var placeholderCopy = document.createElement('span');
-      placeholderCopy.textContent = clean(service.category) || 'Imagem do anúncio';
-      media.appendChild(placeholder);
-      placeholder.appendChild(placeholderCopy);
-    }
+    var media = createServiceMedia(service, false);
 
     var status = document.createElement('span');
-    var statusPresentation = options.owner ? moderationPresentation(service) : moderationPresentation({ status: service.status, moderationStatus: 'published' });
+    var statusPresentation = moderationPresentation({ status: service.status, moderationStatus: 'published' });
     status.className = 'doke-ad-card__badge profile-service-card__status profile-service-card__status--' + statusPresentation.tone;
     status.textContent = statusPresentation.label;
     media.appendChild(status);
 
-    if (!options.owner) {
-      var favorite = document.createElement('button');
-      favorite.className = 'doke-ad-card__favorite doke-icon-btn doke-icon-btn--soft';
-      favorite.type = 'button';
-      favorite.setAttribute('aria-label', 'Salvar anúncio');
-      favorite.appendChild(svg('M20.8 8.6c0 5.4-8.8 10.2-8.8 10.2S3.2 14 3.2 8.6A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.4Z'));
-      media.appendChild(favorite);
-    }
+    var favorite = document.createElement('button');
+    favorite.className = 'doke-ad-card__favorite doke-icon-btn doke-icon-btn--soft';
+    favorite.type = 'button';
+    favorite.setAttribute('aria-label', 'Salvar anúncio');
+    favorite.appendChild(svg('M20.8 8.6c0 5.4-8.8 10.2-8.8 10.2S3.2 14 3.2 8.6A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.4Z'));
+    media.appendChild(favorite);
 
     var body = document.createElement('div');
     body.className = 'doke-ad-card__body';
@@ -707,36 +651,19 @@
     if (title.textContent) body.appendChild(title);
     body.appendChild(seller);
     if (summary.textContent) body.appendChild(summary);
-    if (options.owner) {
-      var moderationNotice = createModerationNotice(service);
-      if (moderationNotice) body.appendChild(moderationNotice);
-      var moderationProgress = createModerationProgress(service);
-      if (moderationProgress) body.appendChild(moderationProgress);
-    }
     if (tagItems.length) body.appendChild(tags);
     if (locationLabel.textContent) body.appendChild(location);
 
     var footer = document.createElement('div');
-    footer.className = 'doke-ad-card__footer' + (options.owner ? ' profile-service-card__compact-footer' : '');
+    footer.className = 'doke-ad-card__footer';
     var footerPrice = document.createElement('strong');
     footerPrice.className = 'doke-ad-card__price';
     footerPrice.textContent = money(service);
-    var compactModeration = options.owner ? moderationPresentation(service) : null;
-    var footerCta;
-    if (options.owner && compactModeration.key === 'pending-review') {
-      footerCta = document.createElement('button');
-      footerCta.type = 'button';
-      footerCta.disabled = true;
-      footerCta.className = 'doke-ad-card__cta doke-btn doke-btn--neutral is-review-locked';
-      footerCta.setAttribute('aria-label', 'Anúncio bloqueado durante análise');
-      footerCta.textContent = 'Em análise';
-    } else {
-      footerCta = document.createElement('a');
-      footerCta.className = 'doke-ad-card__cta doke-btn doke-btn--success';
-      footerCta.href = service.href || ('detalhe-anuncio.html?id=' + encodeURIComponent(service.id));
-      footerCta.setAttribute('aria-label', 'Ver anúncio ' + (clean(service.title) || 'do serviço'));
-      footerCta.textContent = 'Ver anúncio';
-    }
+    var footerCta = document.createElement('a');
+    footerCta.className = 'doke-ad-card__cta doke-btn doke-btn--success';
+    footerCta.href = service.href || ('detalhe-anuncio.html?id=' + encodeURIComponent(service.id));
+    footerCta.setAttribute('aria-label', 'Ver anúncio ' + (clean(service.title) || 'do serviço'));
+    footerCta.textContent = 'Ver anúncio';
     footer.appendChild(footerPrice);
     footer.appendChild(footerCta);
     body.appendChild(footer);
@@ -744,29 +671,23 @@
     article.appendChild(media);
     article.appendChild(body);
 
-    if (options.owner) {
-      article.appendChild(createOwnerSide(service));
-      var reviewLockOverlay = createReviewLockOverlay(service);
-      if (reviewLockOverlay) article.appendChild(reviewLockOverlay);
-    } else {
-      var details = document.createElement('aside');
-      details.className = 'profile-service-card__details';
-      details.setAttribute('aria-label', 'Detalhes do anúncio');
-      var attendance = attendanceLabel(service);
-      var response = calculatedResponseLabel(service);
-      var availability = scheduleLabel(service);
-      var included = includedLabel(service);
-      var guarantee = firstValue(service.guaranteeLabel, service.serviceGuarantee, service.guarantee);
-      var items = [
-        createDetailItem('Atendimento', attendance, 'M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm-8 10a8 8 0 0 1 16 0'),
-        createDetailItem('Tempo de resposta', response, 'M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm1 5v5.4l3.7 2.2-1 1.7L11 13.5V7Z'),
-        createDetailItem('Disponibilidade', availability, 'M7 2v3M17 2v3M3 9h18M5 5h14a2 2 0 0 1 2 2v12H3V7a2 2 0 0 1 2-2Z'),
-        createDetailItem('Incluído', included, 'm9 12 2 2 4-5M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z'),
-        createDetailItem('Garantia', guarantee, 'M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5Z')
-      ].filter(Boolean);
-      items.slice(0, 4).forEach(function (item) { details.appendChild(item); });
-      if (details.childNodes.length) article.appendChild(details);
-    }
+    var details = document.createElement('aside');
+    details.className = 'profile-service-card__details';
+    details.setAttribute('aria-label', 'Detalhes do anúncio');
+    var attendance = attendanceLabel(service);
+    var response = calculatedResponseLabel(service);
+    var availability = scheduleLabel(service);
+    var included = includedLabel(service);
+    var guarantee = firstValue(service.guaranteeLabel, service.serviceGuarantee, service.guarantee);
+    var items = [
+      createDetailItem('Atendimento', attendance, 'M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm-8 10a8 8 0 0 1 16 0'),
+      createDetailItem('Tempo de resposta', response, 'M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm1 5v5.4l3.7 2.2-1 1.7L11 13.5V7Z'),
+      createDetailItem('Disponibilidade', availability, 'M7 2v3M17 2v3M3 9h18M5 5h14a2 2 0 0 1 2 2v12H3V7a2 2 0 0 1 2-2Z'),
+      createDetailItem('Incluído', included, 'm9 12 2 2 4-5M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z'),
+      createDetailItem('Garantia', guarantee, 'M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5Z')
+    ].filter(Boolean);
+    items.slice(0, 4).forEach(function (item) { details.appendChild(item); });
+    if (details.childNodes.length) article.appendChild(details);
     return article;
   }
 
@@ -867,7 +788,7 @@
     popover.hidden = !open;
     wrapper.classList.toggle('is-open', open);
     if (open) {
-      var firstItem = popover.querySelector('[role="menuitem"]');
+      var firstItem = popover.querySelector('[role="menuitem"]:not([disabled])');
       if (firstItem) window.setTimeout(function () { firstItem.focus(); }, 0);
     }
   }
@@ -1063,6 +984,11 @@
       });
     });
 
+    root.addEventListener('focusout', function (event) {
+      var menu = event.target.closest('[data-profile-service-menu]');
+      if (menu && !menu.contains(event.relatedTarget)) closeOwnerMenus(root);
+    });
+
     root.addEventListener('contextmenu', function (event) {
       var card = event.target.closest('[data-profile-service-owner-card]');
       if (!card) return;
@@ -1071,14 +997,30 @@
     });
 
     root.addEventListener('keydown', function (event) {
+      var openTrigger = root.querySelector('[data-profile-service-menu-trigger][aria-expanded="true"]');
+      if (openTrigger && event.key === 'Escape') {
+        event.preventDefault();
+        closeOwnerMenus(root);
+        openTrigger.focus();
+        return;
+      }
+      var popover = event.target.closest('[data-profile-service-menu-popover]');
+      if (popover && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+        var items = Array.from(popover.querySelectorAll('[role="menuitem"]:not([disabled])'));
+        var index = items.indexOf(event.target);
+        if (event.key === 'Home') index = 0;
+        else if (event.key === 'End') index = items.length - 1;
+        else index = (index + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+        event.preventDefault();
+        if (items[index]) items[index].focus();
+        return;
+      }
       if (event.key !== 'Escape') return;
       if (ownerSelectionState.active) {
         cancelOwnerSelection(root);
         return;
       }
-      var openTrigger = root.querySelector('[data-profile-service-menu-trigger][aria-expanded="true"]');
       closeOwnerMenus(root);
-      if (openTrigger) openTrigger.focus();
     });
   }
 

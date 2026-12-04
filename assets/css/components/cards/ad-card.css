@@ -409,8 +409,17 @@
   white-space: nowrap;
 }
 
-.doke-ad-card .doke-ad-card__cta:hover {
+.doke-ad-card .doke-ad-card__cta:where(:not(:disabled):not([aria-disabled="true"])) {
+  box-shadow: var(--shadow-action-secondary);
+}
+
+.doke-ad-card .doke-ad-card__cta:where(:not(:disabled):not([aria-disabled="true"])):hover {
   background: #066b5c;
+}
+
+.doke-ad-card .doke-ad-card__cta:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .doke-ad-card__cta svg {
@@ -709,4 +718,32 @@
   background-image: url("https://images.pexels.com/photos/6474343/pexels-photo-6474343.jpeg?auto=compress&cs=tinysrgb&w=1200");
   background-position: center;
   background-size: cover;
+}
+
+/* Shared component rule: long labels keep the complete tag visible. */
+.doke-ad-card .doke-ad-card__tags {
+  flex-wrap: wrap;
+  overflow: visible;
+  min-inline-size: 0;
+}
+.doke-ad-card .doke-ad-card__tags > span {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.doke-ad-card--compact:not(.profile-service-card) .doke-ad-card__context {
+  grid-template-rows: minmax(17px, auto) auto;
+  min-block-size: 0;
+}
+
+.doke-ad-card--results.has-decision-facts .doke-ad-card__context {
+  grid-template-rows: minmax(17px, auto) auto minmax(22px, auto);
+}
+
+/* Let the common context row grow with tags and optional decision signals. */
+.doke-ad-card--compact:not(.profile-service-card) .doke-ad-card__body {
+  --doke-ad-context-height: auto;
+  --doke-ad-body-grid-template-rows: auto auto auto auto;
 }

@@ -27,9 +27,9 @@
 
   var QUICK_FILTER_BY_LABEL = Object.freeze({
     'com garantia': 'guaranteed',
-    'emergencia': 'emergency',
-    'online': 'online',
-    'hoje': 'availableToday'
+    'atendimento emergencial': 'emergency',
+    'online ou remoto': 'online',
+    'disponivel hoje': 'availableToday'
   });
 
   function normalize(value) {

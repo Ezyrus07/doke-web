@@ -348,7 +348,7 @@
           status: "Pagamento em garantia",
           state: "paid",
           kicker: "Execução em andamento",
-          text: message.text || "O pagamento está protegido pela Doke. Solicite a conclusão somente depois de finalizar o serviço.",
+          text: message.text || "O pagamento está protegido pela Kontrat. Solicite a conclusão somente depois de finalizar o serviço.",
           details: ["Pagamento em garantia", message.installments || "À vista"],
           note: "A solicitação permitirá que o cliente confirme a entrega ou relate um problema.",
           actionHtml: '<button class="message-bubble__charge-pay is-complete doke-btn doke-btn--success" type="button" data-message-request-completion>Solicitar conclusão</button>' + getChargeReceiptActionHtml(conversation, message),
@@ -361,7 +361,7 @@
         state: "pending",
         kicker: "Pagamento pendente",
         text: message.text || "A cobrança foi enviada ao cliente e ainda aguarda pagamento.",
-        details: ["Pagamento pela Doke", message.installments || "À vista"],
+        details: ["Pagamento pela Kontrat", message.installments || "À vista"],
         note: "O atendimento continua em andamento; pagamento ainda não confirmado.",
         actionHtml: '<span class="message-bubble__charge-meta">Aguardando cliente</span>',
         passive: true
@@ -375,7 +375,7 @@
         state: "reviewed",
         kicker: "Fluxo concluído",
         text: message.text || "O atendimento foi concluído e avaliado.",
-        details: ["Pagamento seguro pela Doke", message.installments || "À vista"],
+        details: ["Pagamento seguro pela Kontrat", message.installments || "À vista"],
         note: "Fluxo encerrado com avaliação registrada.",
         actionHtml: getChargeReceiptActionHtml(conversation, message),
         passive: true
@@ -388,7 +388,7 @@
         state: "completed",
         kicker: "Atendimento concluído",
         text: message.text || "A conclusão foi confirmada e o pagamento em garantia foi liberado.",
-        details: ["Pagamento seguro pela Doke", message.installments || "À vista"],
+        details: ["Pagamento seguro pela Kontrat", message.installments || "À vista"],
         note: "Avalie o atendimento para encerrar o fluxo.",
         actionHtml: '<button class="message-bubble__charge-pay is-done doke-btn doke-btn--ghost" type="button" data-message-review>Avaliar</button>' + getChargeReceiptActionHtml(conversation, message),
         passive: false
@@ -426,8 +426,8 @@
         status: "Pagamento em garantia",
         state: "paid",
         kicker: "Atendimento em execução",
-        text: message.text || "O pagamento está protegido pela Doke enquanto o profissional executa o serviço.",
-        details: ["Pagamento seguro pela Doke", message.installments || "À vista"],
+        text: message.text || "O pagamento está protegido pela Kontrat enquanto o profissional executa o serviço.",
+        details: ["Pagamento seguro pela Kontrat", message.installments || "À vista"],
         note: "A confirmação será liberada quando o profissional solicitar a conclusão.",
         actionHtml: '<span class="message-bubble__charge-meta">Aguardando conclusão</span>' + getChargeReceiptActionHtml(conversation, message),
         passive: true
@@ -439,7 +439,7 @@
       state: "pending",
       kicker: "Pagamento pendente",
       text: message.text || "A cobrança foi emitida com base na proposta aprovada.",
-      details: ["Pagamento seguro pela Doke", message.installments || "À vista"],
+      details: ["Pagamento seguro pela Kontrat", message.installments || "À vista"],
       note: "O pagamento será confirmado apenas na etapa própria.",
       actionHtml: '<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-pay>Pagar agora</button>',
       passive: false
@@ -588,6 +588,7 @@
       unread: Number(conversation?.unread || conversation?.unreadCount || 0),
       group: hasOrderContext ? "orders" : conversation?.group || "contacts",
       orderId: conversation?.orderId || order.id || "",
+      orderLink: conversation?.orderLink,
       serviceId: conversation?.serviceId || order.serviceId || "",
       order: Object.assign({}, order, {
         id: conversation?.orderId || order.id || "",
@@ -796,7 +797,7 @@
       currentConversationIds.add(conversationId);
       const reconciliation = apiActive ? { conversation, changed: false } : reconcileLocalConversationOrder(conversation);
       const sourceConversation = reconciliation.conversation || conversation;
-      if (reconciliation.changed) {
+      if (reconciliation.changed && !conversation.orderLink) {
         const repository = window.Doke?.repositories?.messages;
         repository?.save?.(sourceConversation)?.catch?.((error) => console.warn("[DokeMessages:saveReconciledConversation]", error));
       }
@@ -1067,7 +1068,7 @@
       root,
       emptySelectors: ['[data-messages-empty]'],
       skeletonSelectors: ['[data-messages-hydration-skeleton]'],
-      readySelectors: ['[data-messages-hydration-ready]'],
+      readySelectors: ['[data-messages-hydration-ready]:not([data-messages-composer])'],
       skeletonMode: 'hard-load',
       readyPolicy: 'internal-immediate',
       preserveReadyDuringHydration: true,
@@ -1168,6 +1169,7 @@
     let selectedMessageIndexes = new Set();
     let selectedConversationIds = new Set();
     let selectedFilterKeys = new Set();
+    let filterReturnFocus = null;
     let selectionMode = false;
     let receiptModal = null;
     let receiptModalReturnFocus = null;
@@ -1215,7 +1217,7 @@
         service: order.serviceTitle || order.title || conversation?.orderTitle || "Pedido de serviço",
         professional: order.professionalName || order.providerName || order.provider || conversation?.professionalName || conversation?.name || "Profissional Doke",
         orderCode: getReceiptOrderCode(order),
-        method: message?.paymentMethod || transaction.paymentMethod || "Pagamento pela Doke",
+        method: message?.paymentMethod || transaction.paymentMethod || "Pagamento pela Kontrat",
         date: formatReceiptDate(transaction.updatedAt || transaction.createdAt || message?.paidAt || order.updatedAt || order.createdAt),
         transactionId: transactionId || "Comprovante local",
         source: transactionId ? "Transação Doke" : "Comprovante local do pedido"
@@ -1345,17 +1347,24 @@
     const pageParams = new URLSearchParams(window.location.search);
     const requestedConversationId = pageParams.get("conversation");
     const requestedOrderId = pageParams.get("order") || pageParams.get("orderId") || pageParams.get("pedido");
-    const hasDirectThreadRequest = ["conversation", "order", "orderId", "pedido"].some((key) => pageParams.has(key));
+    const hasRequestedOrder = ["order", "orderId", "pedido"].some((key) => pageParams.has(key));
+    const hasDirectThreadRequest = pageParams.has("conversation") || hasRequestedOrder;
+    const matchesRequestedOrder = (conversation) => {
+      if (!requestedOrderId) return false;
+      const link = conversation?.orderLink;
+      if (link) return link.logicalId === requestedOrderId || link.canonicalId === requestedOrderId.toLowerCase();
+      return String(conversation?.orderId || conversation?.order?.id || "") === requestedOrderId;
+    };
     const resolveRequestedConversationId = () => {
       if (requestedConversationId) {
         if (!Object.prototype.hasOwnProperty.call(conversations, requestedConversationId)) return "";
         const conversation = conversations[requestedConversationId];
-        return !requestedOrderId || String(conversation?.orderId || conversation?.order?.id || "") === String(requestedOrderId)
+        return !hasRequestedOrder || (matchesRequestedOrder(conversation) && conversation?.orderLink?.valid !== false)
           ? requestedConversationId : "";
       }
-      const matches = requestedOrderId ? Object.keys(conversations).filter((id) =>
-        String(conversations[id]?.orderId || conversations[id]?.order?.id || "") === String(requestedOrderId)) : [];
-      return matches.length === 1 ? matches[0] : "";
+      const matches = Object.keys(conversations).filter((id) => matchesRequestedOrder(conversations[id]));
+      if (matches.length !== 1 || conversations[matches[0]].orderLink?.valid === false) return "";
+      return matches[0];
     };
     const firstListedConversationId = items.find((item) => item.dataset.messageId && conversations[item.dataset.messageId])?.dataset.messageId || "";
     let activeId = hasDirectThreadRequest ? resolveRequestedConversationId() : firstListedConversationId;
@@ -1556,14 +1565,14 @@
       if (status === "cancelled") {
         const proposalRejected = order?.cancellationType === "proposal_rejected";
         return [
-          { label: "Pedido recebido", date: order.createdAt || "Registrado na Doke", done: true, current: false },
+          { label: "Pedido recebido", date: order.createdAt || "Registrado na Kontrat", done: true, current: false },
           { label: proposalRejected ? "Proposta recusada" : "Pedido recusado", date: order.refusalReason || "Fluxo encerrado", done: false, current: true },
           { label: "Conversa bloqueada", date: "Atendimento indisponível", done: false, current: false }
         ];
       }
 
       return [
-        { label: "Pedido recebido", date: order.createdAt || "Registrado na Doke", done: true, current: false },
+        { label: "Pedido recebido", date: order.createdAt || "Registrado na Kontrat", done: true, current: false },
         { label: "Aceite do profissional", date: accepted ? "Pedido aceito" : "Aguardando resposta", done: accepted, current: status === "pending" },
         {
           label: "Decisão da proposta",
@@ -1726,7 +1735,7 @@
       add("Proposta aprovada", order?.proposalApprovedAt, "Atendimento autorizado pelo cliente");
       add("Proposta recusada", order?.proposalRejectedAt, order?.proposalRejectionReason || "");
       add("Cobrança enviada", order?.chargeCreatedAt || charge?.createdAt, charge?.amount || "");
-      add("Pagamento confirmado", order?.paidAt || charge?.paidAt, "Pagamento protegido pela Doke");
+      add("Pagamento confirmado", order?.paidAt || charge?.paidAt, "Pagamento protegido pela Kontrat");
       add("Conclusão solicitada", order?.completionRequestedAt, "Aguardando confirmação do cliente");
       add("Serviço concluído", order?.completedAt, "Ciclo operacional concluído");
       add("Pedido cancelado", order?.cancelledAt, order?.refusalReason || order?.cancellationReason || "");
@@ -2434,11 +2443,15 @@
       }
     };
 
-    const closeFiltersPanel = () => {
+    const closeFiltersPanel = ({ restoreFocus = false } = {}) => {
+      const wasOpen = filterPanels.some((panel) => !panel.hidden);
       filterPanels.forEach((panel) => {
         panel.hidden = true;
       });
       setToggleExpanded(filterToggleButtons, false);
+      if (restoreFocus && wasOpen && filterReturnFocus?.isConnected) {
+        filterReturnFocus.focus({ preventScroll: true });
+      }
     };
 
     const closeSelectPanel = (options = {}) => {
@@ -2453,7 +2466,9 @@
     };
 
     const openFiltersPanel = () => {
-      const targetPanel = isMobileViewport() ? mobileFiltersPanel : desktopFiltersPanel;
+      const targetPanel = (isMobileViewport() ? mobileFiltersPanel : desktopFiltersPanel) || desktopFiltersPanel || mobileFiltersPanel;
+      if (!targetPanel) return;
+      filterReturnFocus = document.activeElement;
       filterPanels.forEach((panel) => {
         panel.hidden = panel !== targetPanel;
       });
@@ -2461,6 +2476,8 @@
       setSearchExpanded(false);
       setToggleExpanded(filterToggleButtons, true);
       syncHeaderControls();
+      const focusTarget = targetPanel.querySelector('[aria-pressed="true"]') || targetPanel.querySelector('button:not([disabled])');
+      focusTarget?.focus({ preventScroll: true });
     };
 
     const openSelectPanel = () => {
@@ -2480,6 +2497,7 @@
         const key = button.dataset.messagesFilter || "all";
         const isActive = key === "all" ? selectedFilterKeys.size === 0 : selectedFilterKeys.has(key);
         button.classList.toggle("is-active", isActive);
+        if (button.getAttribute("aria-pressed") !== String(isActive)) button.setAttribute("aria-pressed", String(isActive));
       });
       archiveToggles.forEach((button) => button.setAttribute("aria-pressed", selectedFilterKeys.has("archived") ? "true" : "false"));
     };
@@ -2517,8 +2535,8 @@
       }
     };
 
-    const resetActionSurfaces = () => {
-      closeFiltersPanel();
+    const resetActionSurfaces = ({ restoreFilterFocus = false } = {}) => {
+      closeFiltersPanel({ restoreFocus: restoreFilterFocus });
       closeSelectPanel();
       setSearchExpanded(false);
       syncHeaderControls();
@@ -2632,6 +2650,7 @@
 
     const syncComposerLock = (conversation) => {
       if (!composer) return;
+      if (composer.hidden !== !conversation) composer.hidden = !conversation;
       const lockedMessage = getConversationLockMessage(conversation);
       const locked = Boolean(lockedMessage);
       composer.classList.toggle("is-locked", locked);
@@ -2647,38 +2666,49 @@
 
     const syncThreadActionAvailability = (conversation) => {
       const hasConversation = Boolean(conversation);
-      const hasOrderContext = hasConversation && (
-        conversation.group === "orders"
-        || Boolean(conversation.orderId || conversation.order?.id)
-      );
-
-      if (threadActions) {
-        threadActions.hidden = !hasConversation;
-        threadActions.setAttribute("aria-hidden", hasConversation ? "false" : "true");
-      }
-
-      if (threadOrderAction) {
-        threadOrderAction.hidden = !hasOrderContext;
-        threadOrderAction.disabled = !hasOrderContext;
-        threadOrderAction.setAttribute("aria-hidden", hasOrderContext ? "false" : "true");
-      }
-
-      [threadCallToggle, threadMoreToggle].forEach((button) => {
+      const hasOrderContext = Boolean(conversation?.orderId || conversation?.order?.id);
+      const hasMore = hasConversation && Boolean(threadMoreMenu?.querySelector("[data-thread-more-action]:not([hidden]):not([disabled])"));
+      const setAvailable = (button, available) => {
         if (!button) return;
-        button.disabled = !hasConversation;
-        button.setAttribute("aria-disabled", hasConversation ? "false" : "true");
-      });
+        button.hidden = !available;
+        button.disabled = !available;
+        button.setAttribute("aria-hidden", String(!available));
+      };
+      setAvailable(threadCallToggle, false);
+      setAvailable(threadVideoCallButton, false);
+      setAvailable(threadMoreToggle, hasMore);
+      setAvailable(threadOrderAction, hasOrderContext);
+      if (!hasMore && threadMoreMenu) closeThreadMoreMenu();
+      if (threadActions) {
+        const visible = hasOrderContext || hasMore || canUseChargeAction(conversation);
+        threadActions.hidden = !visible;
+        threadActions.setAttribute("aria-hidden", String(!visible));
+      }
 
       return { hasConversation, hasOrderContext };
     };
 
+    const setThreadEmptyCopy = (titleText, description) => {
+      const title = threadEmpty?.querySelector("h3");
+      const text = threadEmpty?.querySelector("p");
+      if (title) title.textContent = titleText;
+      if (text) {
+        text.textContent = description;
+        text.hidden = !description;
+      }
+    };
+
     const renderEmptyThread = ({ requested = false } = {}) => {
+      root.dataset.messagesThreadState = "empty";
       activeId = "";
       clearSelection();
-      refreshConversationItems().forEach((item) => item.classList.remove("is-active"));
-      if (threadAvatar) threadAvatar.textContent = "DK";
-      if (threadName) threadName.textContent = requested ? "Conversa não disponível" : "Selecione uma conversa";
-      if (threadLastSeen) threadLastSeen.textContent = requested ? "Destino não encontrado nesta conta" : "Pedidos e mensagens aparecem aqui";
+      refreshConversationItems().forEach((item) => {
+        item.classList.remove("is-active");
+        item.removeAttribute("aria-current");
+      });
+      if (threadAvatar) { threadAvatar.hidden = true; threadAvatar.textContent = ""; }
+      if (threadName) threadName.textContent = "Mensagens";
+      if (threadLastSeen) threadLastSeen.textContent = "";
       if (requested && root.dataset.messagesReady !== "true") setCompactThreadOpen(true);
       syncThreadActionAvailability(null);
       if (chargeButton) syncChargeActionVisibility(null);
@@ -2689,14 +2719,15 @@
       }
       if (threadEmpty) {
         threadEmpty.hidden = false;
-        const title = threadEmpty.querySelector("h3");
-        const text = threadEmpty.querySelector("p");
-        if (title) title.textContent = requested ? "Conversa não disponível." : "Selecione uma conversa.";
-        if (text) text.textContent = requested
-          ? "Não foi encontrada uma conversa disponível para este pedido ou link nesta conta."
-          : "Pedidos aceitos e mensagens reais aparecerão aqui.";
+        setThreadEmptyCopy(
+          requested ? "Conversa indisponível" : "Selecione uma conversa",
+          requested ? "Confira o pedido ou volte para a lista." : ""
+        );
       }
-      if (composer) composer.classList.add("is-locked");
+      if (composer) {
+        if (!composer.hidden) composer.hidden = true;
+        composer.classList.add("is-locked");
+      }
       if (composerInput) {
         composerInput.disabled = true;
         composerInput.placeholder = "Selecione uma conversa para iniciar.";
@@ -2862,6 +2893,7 @@
         renderEmptyThread();
         return;
       }
+      root.dataset.messagesThreadState = "selected";
       const isSameThread = activeId === id;
       reconcileMessageDeliveries(id, conversation);
       const previousScrollTop = threadBody.scrollTop;
@@ -2874,15 +2906,23 @@
       syncThreadActionAvailability(conversation);
       if (!isSameThread) clearSelection();
       if (!isSameThread) clearReplyPreview();
-      refreshConversationItems().forEach((item) => item.classList.toggle("is-active", item.dataset.messageId === id));
-      if (threadAvatar) threadAvatar.textContent = getConversationInitials(conversation.name);
+      refreshConversationItems().forEach((item) => {
+        const current = item.dataset.messageId === id;
+        item.classList.toggle("is-active", current);
+        if (current) item.setAttribute("aria-current", "true");
+        else item.removeAttribute("aria-current");
+      });
+      if (threadAvatar) { threadAvatar.hidden = false; threadAvatar.textContent = getConversationInitials(conversation.name); }
       if (threadName) threadName.textContent = conversation.name;
       if (threadLastSeen) threadLastSeen.textContent = conversation.lastSeen;
       syncChargeActionVisibility(conversation);
       syncComposerLock(conversation);
       syncDisputeComposerNotice(conversation);
       const hasOrderContext = conversation.group === "orders" || Boolean(conversation.orderId || conversation.order?.id);
-      if (threadEmpty) threadEmpty.hidden = hasOrderContext || conversation.messages.length !== 0;
+      if (threadEmpty) {
+        threadEmpty.hidden = hasOrderContext || conversation.messages.length !== 0;
+        if (!threadEmpty.hidden) setThreadEmptyCopy("Nenhuma mensagem", "Envie a primeira mensagem.");
+      }
       if (threadBody) threadBody.hidden = !hasOrderContext && conversation.messages.length === 0;
       const activeInitials = getConversationInitials(conversation.name);
       conversation.messages.forEach(ensureMessageAdvancedState);
@@ -3354,6 +3394,17 @@
       const hasVisibleConversation = visibleCount !== 0;
       root.classList.toggle("messages-app--empty-results", !hasVisibleConversation);
       if (emptyState) {
+        if (!hasVisibleConversation && (!hydration || hydration.canShowEmpty())) {
+          const isSearching = query.length > 0;
+          const isFiltered = selectedFilterKeys.size > 0;
+          const title = isSearching ? "Nenhuma conversa encontrada" : isFiltered ? "Nenhuma conversa neste filtro" : "Você ainda não tem conversas";
+          const description = isSearching ? "Tente outro termo ou limpe a busca para ver suas conversas." : isFiltered ? "Altere ou limpe os filtros para ver suas conversas." : "As conversas disponíveis para sua conta aparecerão aqui.";
+          const titleNode = emptyState.querySelector(".messages-empty__title");
+          const descriptionNode = emptyState.querySelector(".messages-empty__text");
+          if (titleNode && titleNode.textContent !== title) titleNode.textContent = title;
+          if (descriptionNode && descriptionNode.textContent !== description) descriptionNode.textContent = description;
+          if (emptyState.getAttribute("aria-label") !== title) emptyState.setAttribute("aria-label", title);
+        }
         if (hydration && !hydration.canShowEmpty()) {
           root.classList.remove("messages-app--empty-results");
           hydration.syncEmpty({ hasItems: true });
@@ -3398,7 +3449,7 @@
     }));
 
     filterToggles.forEach((toggle) => toggle.addEventListener("click", () => {
-      const panelOpen = isMobileViewport() ? Boolean(mobileFiltersPanel && !mobileFiltersPanel.hidden) : Boolean(desktopFiltersPanel && !desktopFiltersPanel.hidden);
+      const panelOpen = filterPanels.some((panel) => !panel.hidden);
       if (panelOpen) {
         closeFiltersPanel();
         syncHeaderControls();
@@ -4127,9 +4178,11 @@
       renderThread(activeId);
     });
 
-    document.addEventListener("click", (event) => {
+    bindDocumentLifecycle("click", (event) => {
       const target = event.target;
       if (!(target instanceof Element)) return;
+      if (filterToggleButtons.some((button) => button.contains(target)) || filterPanels.some((panel) => panel.contains(target))) return;
+      closeFiltersPanel();
       if (
         target.closest('.messages-mobile-header') ||
         target.closest('.messages-header-controls') ||
@@ -4137,7 +4190,6 @@
         target.closest('.message-item') ||
         target.closest('.messages-thread')
       ) return;
-      closeFiltersPanel();
       closeThreadCallMenu();
       closeThreadMoreMenu();
       setSearchExpanded(false);
@@ -4147,10 +4199,10 @@
       syncHeaderControls();
     });
 
-    document.addEventListener("keydown", (event) => {
+    bindDocumentLifecycle("keydown", (event) => {
       if (event.key !== "Escape") return;
       setSearchExpanded(false);
-      resetActionSurfaces();
+      resetActionSurfaces({ restoreFilterFocus: true });
       closeThreadCallMenu();
       closeThreadMoreMenu();
       closeReceiptModal();
@@ -4448,7 +4500,7 @@
         budget: amount,
         installments,
         messageText: isChargeAction
-          ? "Cobrança enviada. Realize o pagamento pela Doke para registrar a transação com segurança."
+          ? "Cobrança enviada. Realize o pagamento pela Kontrat para registrar a transação com segurança."
           : "Proposta pronta para aprovação. Revise os valores e confirme para liberar o atendimento."
       }).then((result) => {
         const currentConversation = conversations[conversationId];

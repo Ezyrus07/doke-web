@@ -191,6 +191,7 @@
   }).filter(Boolean).map(function (key) { return [key, Promise.resolve()]; }));
   var navigating = false;
   var navigationId = 0;
+  var mountedPath = currentPath();
   var transitionLog = window.__dokeRouteTransitions || (window.__dokeRouteTransitions = []);
   var PRIORITY_WARM_ROUTES = [
     '/index.html',
@@ -1003,7 +1004,6 @@ function replaceShell(nextDoc, path) {
     '/notificacoes.html',
     '/pedidos.html',
     '/carteira.html',
-    '/detalhe-anuncio.html',
     '/comunidade.html',
     '/admin.html',
     '/admin-anuncio-revisao.html',
@@ -1014,6 +1014,11 @@ function replaceShell(nextDoc, path) {
 
   function shouldCommitHydrationRouteDirect(path) {
     return INTERNAL_DIRECT_HYDRATION_ROUTES.has(path);
+  }
+
+  function canStartNavigation(options) {
+    // History has already moved. Its selected entry supersedes an in-flight route.
+    return !navigating || (options.source === 'popstate' && options.skipHistory === true);
   }
 
   async function navigate(href, options) {
@@ -1027,10 +1032,10 @@ function replaceShell(nextDoc, path) {
       return;
     }
 
-    if (navigating) return Promise.resolve(false);
+    if (!canStartNavigation(options)) return false;
     var id = ++navigationId;
     var committed = false;
-    var fromPath = currentPath();
+    var fromPath = mountedPath;
     var startedAt = performance.now();
     var visualMode = 'direct';
     var assetsPromise = null;
@@ -1098,6 +1103,7 @@ function replaceShell(nextDoc, path) {
       prepareRouteDocument(nextDoc, path, visualMode);
       setRouteVisualMode(visualMode);
       replaceShell(nextDoc, path);
+      mountedPath = path;
       setBusy(true);
       setRouteVisualMode(visualMode);
       activatePendingRouteStyles(nextDoc);
@@ -1121,11 +1127,18 @@ function replaceShell(nextDoc, path) {
         elapsed: Math.round(performance.now() - startedAt)
       });
 
+      // The Home controller can restore its confirmed rails synchronously.
+      // Populate them before restoring the previous scroll position.
+      var homeHistoryBoot = options.restoreScroll && path === '/index.html'
+        ? bootRouteDataController(path)
+        : null;
+      homeHistoryBoot?.catch(function () {});
       if (options.restoreScroll && lifecycle && lifecycle.scroll) {
         await restoreScrollWithFallback(url.href);
       } else {
         await resetScroll();
       }
+      if (id !== navigationId) return false;
       updateSidebar(path);
       refreshRouteIcons();
       setBusy(false);
@@ -1144,7 +1157,7 @@ function replaceShell(nextDoc, path) {
         setBusy(false);
       }
 
-      var dataBoot = bootRouteDataController(path);
+      var dataBoot = homeHistoryBoot || bootRouteDataController(path);
       if (path === '/detalhe-anuncio.html') {
         await dataBoot;
       } else {
@@ -1170,6 +1183,7 @@ function replaceShell(nextDoc, path) {
         });
       }
     } catch (error) {
+      if (id !== navigationId) return false;
       console.error('[DokeStableShell:navigate]', error);
       recordTransition(id, 'error', { to: path, error: error && error.message ? error.message : String(error) });
       if (lifecycleRouteId && lifecycle && lifecycle.route) {
@@ -1180,6 +1194,7 @@ function replaceShell(nextDoc, path) {
           prepareRouteDocument(nextDoc, path, 'direct');
           setRouteVisualMode('direct');
           replaceShell(nextDoc, path);
+          mountedPath = path;
           setRouteVisualMode('direct');
           activatePendingRouteStyles(nextDoc);
           removeObsoleteRouteStyles(nextDoc);
@@ -1302,6 +1317,7 @@ function replaceShell(nextDoc, path) {
       lifecycle.navigation.registerAdapter('stable-shell', {
         navigate: navigate,
         warm: warm,
+        canStart: canStartNavigation,
         canHandle: function (href) {
           return isEnabled() && isSafeUrl(href);
         }

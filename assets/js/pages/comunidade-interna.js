@@ -695,7 +695,7 @@
       link.setAttribute('aria-label', 'Voltar para comunidades');
     });
 
-    if (document.title) document.title = 'Doke | ' + context.title;
+    if (document.title) document.title = 'Kontrat | ' + context.title;
 
     try {
       window.localStorage && window.localStorage.setItem(COMMUNITY_SELECTION_STORAGE_KEY, JSON.stringify({
@@ -2944,7 +2944,7 @@
     } catch (error) {}
     applyCommunityTheme(record.color || '#168f7d');
     updateCoverPreview(record.cover || manageCoverState);
-    if (document.title) document.title = 'Doke | ' + nextTitle;
+    if (document.title) document.title = 'Kontrat | ' + nextTitle;
   }
 
   function renderRoles(recordOverride) {

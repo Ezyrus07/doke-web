@@ -73,7 +73,7 @@ body.auth-page .auth-mark {
 }
 
 body.auth-page .auth-mark img {
-  width: 68px;
+  width: clamp(116px, 26vw, 152px);
 }
 
 body.auth-page .auth-copy {
@@ -445,7 +445,7 @@ body.auth-page .auth-onboarding__actions {
   }
 
   body.auth-page .auth-mark img {
-    width: 64px;
+    width: clamp(116px, 26vw, 152px);
   }
 
   body.auth-page .auth-copy {

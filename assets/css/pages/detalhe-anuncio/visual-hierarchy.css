@@ -147,9 +147,19 @@ body[data-page="detalhe-anuncio"] :is(
   transform: translateY(-1px);
 }
 
-/* Related clickable cards use surface hover; inner controls remain flat. */
+/* Use the advertisement component surface contract inside the related rail. */
+body[data-page="detalhe-anuncio"] .detail-related-grid--ads .doke-ad-card {
+  --doke-marketplace-card-border: 0;
+  --doke-card-shadow: var(--shadow-surface);
+}
+
+body[data-page="detalhe-anuncio"] .detail-related-grid--ads .doke-ad-card:hover {
+  --doke-card-shadow: var(--shadow-surface-strong);
+  transform: translateY(-2px);
+}
+
+/* The other related card types retain their own treatment. */
 body[data-page="detalhe-anuncio"] :is(
-  .doke-ad-card,
   .doke-worker-card,
   .publication-card,
   .video-card
@@ -159,7 +169,6 @@ body[data-page="detalhe-anuncio"] :is(
 }
 
 body[data-page="detalhe-anuncio"] :is(
-  .doke-ad-card,
   .doke-worker-card,
   .publication-card,
   .video-card
@@ -193,6 +202,8 @@ body[data-page="detalhe-anuncio"] .ad-detail-hero {
 }
 
 body[data-page="detalhe-anuncio"] .ad-detail-title-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   padding: clamp(20px, 2.2vw, 30px) clamp(20px, 2.4vw, 30px) 18px;
   align-items: flex-start;
   background: linear-gradient(180deg, #ffffff 0%, var(--doke-surface-subtle, #f7fafd) 100%);
@@ -211,8 +222,8 @@ body[data-page="detalhe-anuncio"] .ad-detail-title-block .detail-eyebrow {
 
 body[data-page="detalhe-anuncio"] .ad-detail-title-block h1 {
   max-width: 760px;
-  font-size: clamp(1.95rem, 2.8vw, 2.65rem);
-  line-height: 1.08;
+  font-size: var(--doke-type-size-page-title);
+  line-height: var(--doke-type-line-title);
 }
 
 body[data-page="detalhe-anuncio"] .ad-detail-provider-line {
@@ -221,6 +232,7 @@ body[data-page="detalhe-anuncio"] .ad-detail-provider-line {
 }
 
 body[data-page="detalhe-anuncio"] .ad-detail-id {
+  justify-self: start;
   padding: 7px 10px;
   border-radius: var(--radius-pill);
   background: #fff;
@@ -393,10 +405,6 @@ body[data-page="detalhe-anuncio"] .provider-card__cta {
 }
 
 @media (max-width: 520px) {
-  body[data-page="detalhe-anuncio"] .ad-detail-title-block h1 {
-    font-size: clamp(1.65rem, 8vw, 2rem);
-  }
-
   body[data-page="detalhe-anuncio"] .provider-card__summary {
     grid-template-columns: 1fr;
   }
@@ -760,4 +768,16 @@ body[data-page="detalhe-anuncio"] .doke-review-filter:hover {
   body[data-page="detalhe-anuncio"] .detail-decision-summary__actions {
     grid-template-columns: 1fr;
   }
+}
+
+/* Listing facts and provider identity each have their own visual group. */
+body[data-page="detalhe-anuncio"] .ad-detail-title-block {
+  display: grid;
+  gap: var(--space-2, 8px);
+  min-width: 0;
+}
+
+body[data-page="detalhe-anuncio"] .provider-card__header {
+  align-items: flex-start;
+  gap: var(--space-3, 12px);
 }

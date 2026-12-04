@@ -912,6 +912,19 @@
     document.dispatchEvent(new CustomEvent(name, { detail: detail || {} }));
   }
 
+  function setExploreLink(context, broaden) {
+    var link = context && context.inlineEmpty && context.inlineEmpty.querySelector('[data-results-explore]');
+    if (!link) return;
+    var query = broaden && Doke.searchExperience.serializeUrl({
+      mode: 'services',
+      query: '',
+      filters: context.filters,
+      contract: searchContract()
+    });
+    link.setAttribute('href', query ? 'resultados.html?' + query : 'index.html');
+    link.textContent = query ? 'Explorar serviços com estes filtros' : 'Explorar serviços';
+  }
+
   function applySuccess(context, response, append, options) {
     options = options || {};
     var fallback = options.fallback === true;
@@ -928,6 +941,7 @@
     additions.forEach(function (item) { context.grid.appendChild(context.createCard(item)); });
     state.items = append ? state.items.concat(additions) : additions.slice();
     state.mode = fallback ? 'fallback' : 'direct';
+    if (!append) setExploreLink(context, !state.items.length && Boolean(normalizeText(context.query)));
     state.request = Object.assign({}, options.request || state.request || {});
     state.hasNext = Boolean(response && response.page && response.page.hasNext);
     state.nextCursor = normalizeText(response && response.page && response.page.nextCursor);
@@ -1038,26 +1052,6 @@
     throw error;
   }
 
-  function queryWithEditorialFallback(context, request, append, signal) {
-    return searchApi().queryPage(request).then(function (response) {
-      var directItems = Array.isArray(response && response.items) ? response.items : [];
-      if (append || !normalizeText(context.query) || directItems.length) {
-        return { response: response, request: request, fallback: state.mode === 'fallback' };
-      }
-      if (signal && signal.aborted) {
-        var aborted = new Error('Busca substituída antes do fallback.');
-        aborted.code = 'DOKE_SEARCH_SUPERSEDED';
-        throw aborted;
-      }
-      var fallbackRequest = buildRequest('', context.filters, '');
-      return searchApi().queryPage(fallbackRequest).then(function (fallbackResponse) {
-        var fallbackItems = Array.isArray(fallbackResponse && fallbackResponse.items) ? fallbackResponse.items : [];
-        if (!fallbackItems.length) return { response: response, request: request, fallback: false };
-        return { response: fallbackResponse, request: fallbackRequest, fallback: true };
-      });
-    });
-  }
-
   function executeReady(context, append, retry) {
     if (!context || !context.grid || typeof context.createCard !== 'function') {
       return Promise.reject(new Error('Contexto de resultados inválido.'));
@@ -1100,7 +1094,7 @@
         })
       : null;
 
-    return controller.run(intent, function (execution) {
+    return controller.run(intent, function () {
       return cached
         ? Promise.resolve({
             response: cached.response,
@@ -1108,7 +1102,9 @@
             fallback: cached.fallback,
             cacheSavedAt: cached.savedAt
           })
-        : queryWithEditorialFallback(context, request, append, execution.signal);
+        : searchApi().queryPage(request).then(function (response) {
+            return { response: response, request: request, fallback: false };
+          });
     }).then(function (receipt) {
       if (!receipt || receipt.applied !== true) {
         if (presentationTicket) context.presentation.cancel(presentationTicket, 'search-receipt-not-applied');
@@ -1150,6 +1146,7 @@
 
   function cancel(options) {
     controller && controller.cancel('surface-cancelled');
+    setExploreLink(state.context, false);
     state.context = null;
     state.request = null;
     state.items = [];

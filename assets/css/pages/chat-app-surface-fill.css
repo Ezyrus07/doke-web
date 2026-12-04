@@ -239,3 +239,30 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
     overflow-x: hidden;
   }
 }
+
+@media (min-width: 1181px) {
+  body[data-page="mensagens"].messages-page-shell.has-global-header > .app-shell > .page > [data-chat-list-global-header] {
+    display: none;
+  }
+
+  body[data-page="mensagens"].messages-page-shell.has-global-header > .app-shell > .page > .page__content {
+    min-block-size: 0;
+    min-height: 0;
+    padding-block: var(--space-3);
+    background: var(--color-surface);
+  }
+
+  body[data-page="mensagens"].messages-page-shell {
+    --chat-app-inset: var(--space-3);
+  }
+
+  body[data-page="mensagens"].messages-page-shell .messages-shell-content {
+    block-size: calc(100dvh - var(--space-3) * 2);
+    max-block-size: calc(100dvh - var(--space-3) * 2);
+  }
+
+  body[data-page="mensagens"].messages-page-shell .messages-app {
+    margin-block: 0;
+    box-shadow: var(--shadow-surface-xs);
+  }
+}

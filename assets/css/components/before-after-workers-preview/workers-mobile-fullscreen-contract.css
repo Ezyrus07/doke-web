@@ -24,6 +24,7 @@
     position: fixed;
     inset: 0;
     z-index: 1400;
+    padding: 0;
     display: block;
     overflow: hidden;
     pointer-events: auto;
@@ -53,6 +54,8 @@
     z-index: 1;
     height: 100dvh;
     width: 100vw;
+    max-width: none;
+    max-height: none;
     display: block;
     overflow: hidden;
     box-sizing: border-box;

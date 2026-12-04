@@ -79,6 +79,7 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__eyebrow
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__title {
   margin: 0;
+  overflow-wrap: anywhere;
   color: #0b2d52;
   font-size: clamp(1.5rem, 2vw, 1.85rem);
   font-weight: var(--doke-type-weight-display);
@@ -1270,4 +1271,64 @@ body.messages-page-shell .orders-detail-timeline__note {
   body.messages-page-shell .orders-detail-attachment__action {
     grid-column: 2;
   }
+}
+
+/* Pedidos detail view: one renderer, addressable page flow, existing shell rail. */
+body.orders-page-shell .orders-page.is-detail-page > :not([data-orders-detail-page]) {
+  display: none;
+}
+
+body.orders-page-shell .orders-detail-page {
+  inline-size: var(--doke-orders-phone-surface-rail, 100%);
+  margin-inline: auto;
+  min-width: 0;
+}
+
+body.orders-page-shell .orders-detail-content,
+body.orders-page-shell .orders-detail-page__body {
+  display: grid;
+  min-width: 0;
+  gap: var(--doke-section-gap, 24px);
+}
+
+body.orders-page-shell .orders-detail-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3, 12px);
+  padding-block-start: var(--space-3, 12px);
+  border-block-start: var(--border-soft);
+}
+
+@media (min-width: 761px) {
+  body.orders-page-shell .orders-detail-page__actions > button {
+    flex: 0 1 auto;
+    inline-size: auto;
+  }
+}
+
+@media (max-width: 760px) {
+  body.orders-page-shell .orders-detail-page__actions > button {
+    flex: 1 1 0;
+  }
+}
+
+body.orders-page-shell .orders-detail-page[hidden],
+body.orders-page-shell .orders-detail-page [hidden] {
+  display: none;
+}
+
+@media (min-width: 961px) {
+  body.orders-page-shell .orders-detail-page__body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  body.orders-page-shell .orders-detail-page__body > :is([data-detail-overview], [data-detail-dispute-section], [data-detail-attachments-section]) {
+    grid-column: 1 / -1;
+  }
+}
+
+body.orders-page-shell .orders-detail-page .orders-detail-drawer__header-top {
+  flex-wrap: wrap;
+  gap: var(--space-2, 8px);
 }

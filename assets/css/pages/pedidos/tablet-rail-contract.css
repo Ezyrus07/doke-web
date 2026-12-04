@@ -296,19 +296,8 @@
   }
 }
 
-/* Pedidos tablet portrait order-card grid contract.
-   Root cause: the narrow-tablet rail already has enough width for two order
-   summaries, but the inherited phone/list rules force one oversized card per
-   row. Keep phones single-column; tablet portrait uses compact two-column
-   operational cards. */
+/* Pedidos tablet portrait card and rail composition. Grid tracks live in pedidos.css. */
 @media (min-width: 561px) and (max-width: 900px) and (orientation: portrait) {
-  body.orders-page-shell .orders-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    gap: 12px;
-  }
-
   body.orders-page-shell .orders-list .order-card {
     inline-size: 100%;
     width: 100%;

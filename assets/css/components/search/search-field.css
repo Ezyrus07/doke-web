@@ -238,3 +238,15 @@
     border-radius: var(--doke-search-field-hero-mobile-radius, var(--radius-exact-20));
   }
 }
+
+/* Opt-in for internal workspaces. Keep each search's events and semantics. */
+body[data-page] .workspace-title {
+  margin: 0;
+  font-size: var(--font-size-2xl);
+  line-height: 1.2;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -.025em;
+  color: var(--color-primary-deep);
+  overflow-wrap: anywhere;
+}
+

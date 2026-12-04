@@ -9,6 +9,9 @@
   var railStateController = null;
   var serviceRefreshFlight = null;
   var loadFlight = null;
+  var catalogReturn = null;
+  var catalogScopeRevision = 0;
+  var HOME_RETURN_MAX_AGE_MS = 60000;
   var HOME_DATA_TIMEOUT_MS = 6500;
   var HOME_CATALOG_BOOT_TIMEOUT_MS = 5200;
 
@@ -52,6 +55,9 @@
     var config = window.DOKE_SUPABASE_CONFIG || {};
     if (!config.enabled || config.servicesEnabled === false) return Promise.resolve('disabled');
     if (window.supabase && typeof window.supabase.createClient === 'function') return Promise.resolve('ready');
+
+    var sdkState = document.documentElement?.dataset?.dokeSupabaseSdk;
+    if (sdkState === 'unavailable' || sdkState === 'timeout') return Promise.resolve(sdkState);
 
     return new Promise(function (resolve) {
       var settled = false;
@@ -103,20 +109,6 @@
       var code = sanitizeErrorCode(error, 'DOKE_HOME_CATALOG_FAILED');
       console.warn('[Doke:index:authoritative-services]', code);
       return outcome(false, [], 'canonical-remote', code);
-    });
-  }
-
-  function loadOrchestratedData(context) {
-    return withTimeout(
-      Doke.pageDataOrchestrator.getPageData(PAGE_NAME, context, { maxAge: 45 * 1000 }),
-      HOME_DATA_TIMEOUT_MS,
-      'Carregamento da página inicial'
-    ).then(function (payload) {
-      return outcome(true, normalizePayload(payload), 'repository-boundary');
-    }).catch(function (error) {
-      var code = sanitizeErrorCode(error, 'DOKE_HOME_ORCHESTRATOR_FAILED');
-      console.warn('[Doke:index:orchestrator]', code);
-      return outcome(false, normalizePayload(null), 'repository-boundary', code);
     });
   }
 
@@ -248,6 +240,26 @@
     return feedback;
   }
 
+  function updateFeaturedLoading(root, snapshot) {
+    if (snapshot.id !== 'featured-services') return;
+    var rail = getRegion(root, snapshot.id)?.querySelector('.content-rail');
+    var placeholder = rail?.querySelector('[data-home-featured-loading]');
+    var pageSkeleton = hydrationRoot === root && hydration?.isHydrating() && hydration.usesSkeleton();
+    var show = !pageSkeleton && !snapshot.preserveContent
+      && (snapshot.dataState === 'loading' || snapshot.dataState === 'retrying');
+    if (!placeholder && show && rail) {
+      var cards = root.querySelector('[data-home-hydration-skeleton] .doke-page-hydration-skeleton__home-grid--ads');
+      if (!cards) return;
+      placeholder = document.createElement('div');
+      placeholder.dataset.homeFeaturedLoading = '';
+      placeholder.className = 'doke-page-hydration-skeleton--home';
+      placeholder.setAttribute('aria-hidden', 'true');
+      placeholder.appendChild(cards.cloneNode(true));
+      rail.appendChild(placeholder);
+    }
+    if (placeholder) placeholder.hidden = !show;
+  }
+
   function updateRailFeedback(root, snapshot) {
     if (!snapshot || (snapshot.id !== 'featured-services' && snapshot.id !== 'more-services')) return;
     var feedback = ensureRailFeedback(root, snapshot.id);
@@ -272,7 +284,10 @@
     if (!region) return snapshot;
     if (controller && typeof controller.apply === 'function') {
       controller.apply(region, snapshot, {
-        afterApply: function () { updateRailFeedback(root, snapshot); }
+        afterApply: function () {
+          updateFeaturedLoading(root, snapshot);
+          updateRailFeedback(root, snapshot);
+        }
       });
       return snapshot;
     }
@@ -301,21 +316,7 @@
   }
 
   function hasDataDependencies() {
-    return Boolean(
-      Doke.pageDataOrchestrator &&
-      typeof Doke.pageDataOrchestrator.getPageData === 'function' &&
-      Doke.repositoryBoundary &&
-      typeof Doke.repositoryBoundary.getRegisteredProviders === 'function'
-    );
-  }
-
-  function normalizePayload(payload) {
-    var data = payload || {};
-    return {
-      services: Array.isArray(data.services) ? data.services : [],
-      workers: Array.isArray(data.workers) ? data.workers : [],
-      publications: Array.isArray(data.publications) ? data.publications : []
-    };
+    return Boolean(Doke.services?.services && typeof Doke.services.services.list === 'function');
   }
 
   function renderServiceListsBeforeReveal(services) {
@@ -389,12 +390,40 @@
     };
   }
 
+  function getCatalogScope() {
+    var session = Doke.session;
+    if (!session || typeof session.getCurrentUser !== 'function') return null;
+    var user = session.getCurrentUser();
+    if (user && !user.id) return null;
+    return JSON.stringify([window.location.pathname, window.location.search, user?.id || null, catalogScopeRevision]);
+  }
+
+  function restoreCatalog(root, controller) {
+    if (!controller || !catalogReturn || catalogReturn.root === root || !catalogReturn.scope
+      || catalogReturn.scope !== getCatalogScope() || Date.now() - catalogReturn.confirmedAt > HOME_RETURN_MAX_AGE_MS) return;
+    var collections = deriveServiceCollections(catalogReturn.services);
+    if (!renderServiceListsBeforeReveal(collections.all)) return;
+
+    ['featured-services', 'more-services'].forEach(function (kind) {
+      var count = kind === 'featured-services' ? collections.featuredCount : collections.moreCount;
+      var visibility = count ? 'visible' : 'hidden-insufficient-items';
+      var receipt = beginRail(root, controller, kind, { visibilityState: visibility });
+      commitRail(root, controller, receipt, {
+        itemCount: count,
+        dataState: count ? 'ready' : 'empty',
+        freshnessState: 'fresh',
+        visibilityState: visibility
+      });
+    });
+  }
+
   function refreshServiceRails(root, context, options) {
     options = options || {};
     if (!root || !isCurrentRoot(root)) return Promise.resolve(null);
     if (serviceRefreshFlight && serviceRefreshFlight.root === root) return serviceRefreshFlight.promise;
 
     var controller = getRailStateController(root);
+    var scope = getCatalogScope();
     var featuredReceipt = beginRail(root, controller, 'featured-services', {
       retry: Boolean(options.retry),
       preserveContent: true,
@@ -403,7 +432,8 @@
     var moreReceipt = beginRail(root, controller, 'more-services', {
       retry: Boolean(options.retry),
       preserveContent: true,
-      visibilityState: 'visible'
+      visibilityState: controller?.get('more-services')?.visibilityState === 'hidden-insufficient-items'
+        ? 'hidden-insufficient-items' : 'visible'
     });
 
     var promise = loadAuthoritativeServices(context).then(function (catalogResult) {
@@ -411,17 +441,29 @@
       if (!catalogResult.ok) {
         failRail(root, controller, featuredReceipt, catalogResult.errorCode);
         failRail(root, controller, moreReceipt, catalogResult.errorCode);
+        var featuredCount = getRenderedItemCount(root, 'featured-services');
+        var moreCount = getRenderedItemCount(root, 'more-services');
+        var retainedServices = catalogReturn?.scope === scope && featuredCount ? catalogReturn.services : [];
         return {
           ok: false,
           errorCode: catalogResult.errorCode,
-          services: [],
-          collections: deriveServiceCollections([]),
-          renderedServiceCount: 0
+          services: retainedServices,
+          collections: deriveServiceCollections(retainedServices),
+          renderedServiceCount: featuredCount + moreCount
         };
       }
 
       var collections = deriveServiceCollections(catalogResult.data);
-      var renderedServiceCount = renderServiceListsBeforeReveal(collections.all);
+      var previous = catalogReturn;
+      var sameCatalog = previous?.scope === scope && previous?.services
+        && getRenderedItemCount(root, 'featured-services') > 0
+        && JSON.stringify(previous.services) === JSON.stringify(collections.all);
+      var renderedServiceCount = sameCatalog ? collections.totalCount : renderServiceListsBeforeReveal(collections.all);
+      if (scope && scope === getCatalogScope()) {
+        catalogReturn = collections.featuredCount ? {
+          root: root, scope: scope, confirmedAt: Date.now(), services: collections.all
+        } : null;
+      }
       commitRail(root, controller, featuredReceipt, {
         itemCount: collections.featuredCount,
         dataState: collections.featuredCount ? 'ready' : 'empty',
@@ -471,9 +513,8 @@
   function load(root) {
     if (!canLoadRoot(root)) return Promise.resolve(null);
     if (loadFlight?.root === root) return loadFlight.promise;
-    var promise = loadRoot(root).finally(function () {
-      if (loadFlight?.promise === promise) loadFlight = null;
-    });
+    // Each mounted root initializes once; retries use the explicit catalog action.
+    var promise = loadRoot(root);
     loadFlight = { root: root, promise: promise };
     return promise;
   }
@@ -498,18 +539,12 @@
       return Promise.resolve(null);
     }
 
-    var cached = typeof Doke.pageDataOrchestrator.peekPageData === 'function'
-      ? Doke.pageDataOrchestrator.peekPageData(PAGE_NAME, context)
-      : null;
-    publishRootExperience(root, cached ? 'refreshing' : 'loading');
+    restoreCatalog(root, controller);
+    publishRootExperience(root, 'loading');
 
-    var orchestratedData = loadOrchestratedData(context);
-    var serviceData = refreshServiceRails(root, context, { retry: false });
-
-    return Promise.all([orchestratedData, serviceData]).then(function (values) {
+    return refreshServiceRails(root, context, { retry: false }).then(function (value) {
       if (!isCurrentRoot(root)) return null;
-      var orchestrationResult = values[0];
-      var serviceResult = values[1] || {
+      var serviceResult = value || {
         ok: false,
         errorCode: 'DOKE_HOME_CATALOG_CANCELLED',
         services: [],
@@ -526,7 +561,7 @@
         counts.publications
       );
       var acceptedEmpty = serviceResult.ok && !hasItems;
-      var rootCode = serviceResult.ok ? orchestrationResult.errorCode : serviceResult.errorCode;
+      var rootCode = serviceResult.errorCode;
       var rootState = resolveRootState(hasItems, serviceResult.ok);
       publishRootExperience(root, rootState, rootCode);
 
@@ -546,8 +581,7 @@
         }),
         renderedServiceCount: serviceResult.renderedServiceCount,
         partialFailures: Object.freeze([
-          serviceResult.ok ? '' : 'services',
-          orchestrationResult.ok ? '' : 'orchestration'
+          serviceResult.ok ? '' : 'services'
         ].filter(Boolean))
       };
 
@@ -597,6 +631,11 @@
     });
   }
 
+  document.addEventListener('doke:auth-session-change', function () {
+    catalogReturn = null;
+    catalogScopeRevision += 1;
+  });
+
   Doke.indexDataController = {
     page: PAGE_NAME,
     getRoot: getRoot,
@@ -606,34 +645,6 @@
     retryServices: retryServices,
     lastPayload: null
   };
-
-  document.addEventListener('doke:page-data-revalidated', function (event) {
-    if (!event.detail || event.detail.page !== PAGE_NAME) return;
-    var root = getRoot();
-    if (!canLoadRoot(root)) return;
-    commitEditorialRails(root, getRailStateController(root));
-    refreshServiceRails(root, getHomeContext(), { retry: false }).then(function (result) {
-      if (!result || !isCurrentRoot(root)) return;
-      var counts = editorialCounts(root);
-      updateListHooks(root, result.collections, counts);
-      var revalidatedHasItems = Boolean(result.collections.featuredCount || result.collections.moreCount || counts.workers || counts.publications);
-      publishRootExperience(root, resolveRootState(revalidatedHasItems, result.ok), result.errorCode);
-      Doke.indexDataController.lastPayload = {
-        page: PAGE_NAME,
-        context: getHomeContext(),
-        data: { services: result.services, workers: [], publications: [] },
-        railCounts: {
-          featuredServices: result.collections.featuredCount,
-          moreServices: result.collections.moreCount,
-          workers: counts.workers,
-          publications: counts.publications
-        },
-        renderedServiceCount: result.renderedServiceCount,
-        source: 'stale-while-revalidate'
-      };
-      dispatch(root, 'doke:index-data-ready', Doke.indexDataController.lastPayload);
-    });
-  });
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot, { once: true });

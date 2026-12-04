@@ -1105,6 +1105,8 @@ window.DokeSearchData = (() => {
 
     function onKeydown(event) {
       if (!armed) return;
+      var topOverlay = root.Doke && root.Doke.overlayExperience && root.Doke.overlayExperience.top();
+      if (topOverlay && topOverlay.id !== 'results-touch-filters') return;
       var input = safeClosest(event.target, CEP_INPUT_SELECTOR);
       if (input && event.key === 'Enter') {
         event.preventDefault();

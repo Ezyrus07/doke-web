@@ -25,11 +25,11 @@ body[data-page="mensagens"].messages-page-shell :is(
 }
 
 body[data-page="mensagens"].messages-page-shell .messages-sidebar {
-  box-shadow: 18px 0 42px rgba(24, 75, 118, 0.075);
+  box-shadow: none;
 }
 
 body[data-page="mensagens"].messages-page-shell .messages-thread__header {
-  box-shadow: 0 10px 28px rgba(24, 75, 118, 0.055);
+  box-shadow: inset 0 -1px var(--surface-divider);
 }
 
 body[data-page="mensagens"].messages-page-shell .messages-selection-bar {
@@ -37,7 +37,7 @@ body[data-page="mensagens"].messages-page-shell .messages-selection-bar {
 }
 
 body[data-page="mensagens"].messages-page-shell .messages-composer {
-  box-shadow: 0 -14px 34px rgba(24, 75, 118, 0.055);
+  box-shadow: none;
 }
 
 /* Standalone composite controls: shell elevates; internal icons remain flat. */
@@ -514,5 +514,64 @@ body[data-page="mensagens"].messages-page-shell .message-bubble--me:focus-visibl
     .messages-image-draft
   ) {
     padding: 9px 10px;
+  }
+}
+
+/* Conversation workspace keeps the global navigation and compacts its local header. */
+body[data-page="mensagens"].messages-page-shell .messages-app > .messages-thread > .messages-thread__header {
+  min-height: 58px;
+  box-shadow: none;
+  padding-block: var(--space-2, 8px);
+  gap: var(--space-2, 8px);
+}
+
+body[data-page="mensagens"].messages-page-shell .messages-thread__body {
+  min-block-size: 0;
+  overscroll-behavior-block: contain;
+}
+
+/* An empty presence line should not occupy the conversation header. */
+body[data-page="mensagens"].messages-page-shell .messages-thread__profile [data-thread-last-seen]:empty {
+  display: none;
+}
+
+body[data-page="mensagens"] .messages-thread__profile [data-thread-avatar]:empty {
+  display: none;
+}
+
+body[data-page="mensagens"].messages-page-shell :is(.messages-thread__actions, [data-thread-avatar], [data-thread-body], [data-messages-composer], [data-thread-more-toggle], [data-thread-call-toggle], .messages-thread__action--order)[hidden] {
+  display: none;
+}
+
+body[data-page="mensagens"].messages-page-shell [data-thread-body] {
+  background-color: var(--color-surface-muted);
+}
+
+body[data-page="mensagens"].messages-page-shell [data-messages-thread-state="empty"] :is(.messages-thread__profile, [data-messages-composer]) {
+  display: none;
+}
+
+body[data-page="mensagens"].messages-page-shell [data-messages-thread-state="empty"] .messages-thread {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+body[data-page="mensagens"].messages-page-shell [data-messages-thread-state="empty"] [data-messages-thread-empty]:not([hidden]) {
+  display: grid;
+  align-self: center;
+  justify-self: center;
+  max-inline-size: 48ch;
+  margin: var(--space-4);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: center;
+}
+
+@media (min-width: 1181px) {
+  body[data-page="mensagens"].messages-page-shell [data-messages-thread-state="empty"] .messages-thread__header {
+    min-block-size: 0;
+    block-size: 0;
+    padding: 0;
+    overflow: hidden;
   }
 }

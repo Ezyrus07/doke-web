@@ -54,7 +54,7 @@ function hasCurrentContextProof() {
   if (contextProofCurrent !== undefined) return contextProofCurrent;
   try {
     const proofText = fs.readFileSync(path.join(__dirname, 'fixtures/first-paint-context-proof.json'));
-    if (createHash('sha256').update(proofText).digest('hex') !== 'b8dad2eddbeb759e248c41cc6280ac6119544fcbd98162ac2a56109cfa4292a4') {
+    if (createHash('sha256').update(proofText).digest('hex') !== '747aee193bdb3849b422f6d449f76921ce5b9068d91285390c157e06049d021c') {
       return (contextProofCurrent = false);
     }
     const proof = JSON.parse(proofText.toString('utf8'));

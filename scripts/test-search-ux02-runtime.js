@@ -51,13 +51,6 @@ assert(
 );
 
 assert(
-  surface.includes("? 'Outros anúncios'") &&
-    surface.includes('queryWithEditorialFallback') &&
-    surface.includes("var fallbackRequest = buildRequest('', context.filters, '')"),
-  'Empty searches must use an explicit server-authoritative editorial fallback.'
-);
-
-assert(
   homePublicServices.includes('ensureHomeFavoritesModule') &&
     homePublicServices.includes('assets/js/pages/home/favorites-surface.js'),
   'The home services boundary must load the dedicated favorites surface.'
@@ -181,7 +174,7 @@ function validateCanonicalCardIdRuntime() {
   assert.strictEqual(resolved, uuid, 'Card runtime must choose serviceId over the public external ID.');
 }
 
-async function validateFallbackRuntime() {
+async function validateExplicitExplorationRuntime() {
   const requests = [];
   const appended = [];
   const renderedEvents = [];
@@ -281,15 +274,19 @@ async function validateFallbackRuntime() {
       textContent: '',
       appendChild(node) { appended.push(node); }
     };
+    const exploreLink = {
+      textContent: '',
+      setAttribute(name, value) { this[name] = value; }
+    };
     let visibleState = '';
     const context = {
       query: 'termo inexistente',
-      filters: {},
+      filters: { state: 'SP', city: 'Campinas', categories: ['Limpeza'] },
       grid,
       title,
       description,
       count,
-      inlineEmpty: { hidden: false },
+      inlineEmpty: { hidden: false, querySelector: (selector) => selector === '[data-results-explore]' ? exploreLink : null },
       createCard(item) { return { item }; },
       setResultsState(state) { visibleState = state; },
       settleHydration() {},
@@ -305,14 +302,35 @@ async function validateFallbackRuntime() {
     };
 
     const result = await runtimeWindow.Doke.searchResultsServerSurface.render(context);
+    assert.deepStrictEqual(requests.map((request) => request.query), ['termo inexistente']);
+    assert.strictEqual(result.length, 0);
+    assert.strictEqual(appended.length, 0);
+    assert.strictEqual(visibleState, 'empty');
+
+    const target = new URL(exploreLink.href, runtimeDocument.baseURI);
+    assert.strictEqual(target.pathname, '/resultados.html');
+    assert.strictEqual(target.searchParams.has('q'), false);
+    assert.strictEqual(target.searchParams.get('type'), 'services');
+    assert.strictEqual(target.searchParams.get('state'), 'SP');
+    assert.strictEqual(target.searchParams.get('city'), 'Campinas');
+    assert.deepStrictEqual(target.searchParams.getAll('category'), ['Limpeza']);
+    assert.strictEqual(exploreLink.textContent, 'Explorar serviços com estes filtros');
+
+    const expanded = await runtimeWindow.Doke.searchResultsServerSurface.render({
+      ...context,
+      query: target.searchParams.get('q') || '',
+      filters: {
+        state: target.searchParams.get('state'),
+        city: target.searchParams.get('city'),
+        categories: target.searchParams.getAll('category')
+      }
+    });
     assert.deepStrictEqual(requests.map((request) => request.query), ['termo inexistente', '']);
-    assert.strictEqual(result.length, 1, 'Fallback must return the server catalog page.');
-    assert.strictEqual(appended.length, 1, 'Fallback card must be rendered once.');
-    assert.strictEqual(title.textContent, 'Outros anúncios');
-    assert(description.textContent.includes('Nenhum anúncio correspondeu exatamente'));
+    assert.strictEqual(expanded.length, 1);
+    assert.strictEqual(appended.length, 1);
     assert.strictEqual(visibleState, 'results');
-    assert.strictEqual(runtimeWindow.Doke.searchResultsServerSurface.getSnapshot().mode, 'fallback');
-    assert(renderedEvents.some((event) => event.type === 'doke:search-server-page-rendered' && event.detail.fallbackUsed === true));
+    assert.strictEqual(runtimeWindow.Doke.searchResultsServerSurface.getSnapshot().mode, 'direct');
+    assert(renderedEvents.some((event) => event.type === 'doke:search-server-page-rendered' && event.detail.fallbackUsed === false));
   } finally {
     delete require.cache[surfaceModulePath];
     global.window = previousWindow;
@@ -323,7 +341,7 @@ async function validateFallbackRuntime() {
 
 (async () => {
   validateCanonicalCardIdRuntime();
-  await validateFallbackRuntime();
+  await validateExplicitExplorationRuntime();
   console.log('SEARCH-UX02 runtime and migration contracts passed.');
 })().catch((error) => {
   console.error(error);

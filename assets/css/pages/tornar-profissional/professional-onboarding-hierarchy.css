@@ -1,3 +1,4 @@
+@import url("../../patterns/form-composition.css");
 /* UX-VISUAL-022 — professional onboarding hierarchy.
  * Narrow late owner for the dedicated professional-profile creation flow.
  * Runtime/HTML remain the source of step, validation, upload, status and submit truth.
@@ -51,19 +52,13 @@ body[data-page="tornar-profissional"] .become-pro-intro .doke-form-page-descript
   font-weight: 560;
 }
 
-/* One primary application surface. */
-body[data-page="tornar-profissional"] .become-pro-layout {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0;
-}
-
 body[data-page="tornar-profissional"] .become-pro-form-card {
   position: relative;
   overflow: hidden;
   border: 1px solid var(--pro-border);
   border-radius: 24px;
   background: #fff;
-  box-shadow: 0 20px 56px rgba(19, 63, 99, 0.10);
+  box-shadow: var(--doke-elevation-surface-hover);
 }
 
 body[data-page="tornar-profissional"] .become-pro-form-card::before {
@@ -80,20 +75,20 @@ body[data-page="tornar-profissional"] .become-pro-steps {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0;
-  padding: 22px 28px 0;
+  padding: var(--space-3, 12px) var(--space-6, 24px) 0;
   border-bottom: 1px solid var(--pro-divider);
   background: #fff;
 }
 
 body[data-page="tornar-profissional"] .become-pro-step {
   position: relative;
-  min-height: 58px;
+  min-height: 48px;
   display: grid;
   grid-template-columns: 30px minmax(0, 1fr);
   align-items: center;
   justify-content: start;
   gap: 10px;
-  padding: 0 14px 16px;
+  padding: 0 14px var(--space-2, 8px);
   border: 0;
   background: transparent;
   color: #7c8fa2;
@@ -159,12 +154,12 @@ body[data-page="tornar-profissional"] .become-pro-form {
 }
 
 body[data-page="tornar-profissional"] .become-pro-step-panel {
-  padding: clamp(26px, 4vw, 42px);
+  padding: clamp(20px, 3vw, 32px);
 }
 
 body[data-page="tornar-profissional"] .become-pro-section-head {
   max-width: 760px;
-  margin-bottom: 26px;
+  margin-bottom: var(--space-4, 16px);
 }
 
 body[data-page="tornar-profissional"] .become-pro-section-head h2 {
@@ -191,7 +186,7 @@ body[data-page="tornar-profissional"] .become-pro-grid {
   gap: 18px;
 }
 
-body[data-page="tornar-profissional"] .become-pro-field {
+body[data-page="tornar-profissional"] .become-pro-field:where(:not([hidden])) {
   min-width: 0;
   display: grid;
   gap: 7px;
@@ -236,14 +231,13 @@ body[data-page="tornar-profissional"] .become-pro-field .ui-select.is-open .ui-s
 }
 
 body[data-page="tornar-profissional"] .become-pro-field :is(.doke-input, .doke-textarea)::placeholder {
-  color: #9aabba;
+  color: var(--input-placeholder);
   opacity: 1;
 }
 
 body[data-page="tornar-profissional"] .become-pro-field-note,
 body[data-page="tornar-profissional"] .become-pro-field .doke-form-hint {
   margin: 0;
-  color: #7c90a3;
   font-size: 0.72rem;
   line-height: 1.4;
   font-weight: 600;
@@ -485,7 +479,7 @@ body[data-page="tornar-profissional"] .become-pro-actions {
   position: sticky;
   bottom: 0;
   z-index: 4;
-  min-height: 78px;
+  min-height: 66px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -685,3 +679,67 @@ body[data-page="tornar-profissional"] .become-pro-application-status__actions {
     transform: none;
   }
 }
+
+/* Domain adapters for optional evidence and the onboarding review. */
+.doke-form-composition .become-pro-upload-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-3);
+  row-gap: var(--space-2);
+  align-items: center;
+  position: relative;
+  padding: var(--space-3);
+  border: var(--form-upload-border);
+  border-radius: var(--form-upload-radius);
+  background: var(--form-upload-bg);
+}
+
+.doke-form-composition .become-pro-upload-card__icon { display: none; }
+.doke-form-composition .become-pro-upload-card__body {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.doke-form-composition .become-pro-upload-card__action {
+  white-space: normal;
+  max-inline-size: 12ch;
+  color: var(--color-primary);
+  text-align: end;
+}
+.doke-form-composition .become-pro-upload-card input[type="file"] {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+}
+.doke-form-composition .become-pro-upload-card:has(:focus-visible) {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.doke-form-composition .become-pro-review-summary {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+.doke-form-composition .become-pro-review-summary > div + div {
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--surface-divider);
+}
+.doke-form-composition .become-pro-review-summary dd {
+  margin-inline: 0;
+  overflow-wrap: anywhere;
+}
+.doke-form-composition .become-pro-confirm {
+  display: grid;
+  gap: var(--space-3);
+}
+.doke-form-composition .become-pro-confirm__notice {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--form-helper-surface-bg);
+  border-radius: var(--form-helper-surface-radius);
+}
+.doke-form-composition .become-pro-confirm-checks { display: grid; gap: var(--space-3); }
+.doke-form-composition .become-pro-form-feedback { color: var(--color-danger, #963d3d); }
