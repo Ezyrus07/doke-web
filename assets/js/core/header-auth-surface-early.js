@@ -51,12 +51,12 @@
   }
 
   function getInitials(value) {
-    return normalizeText(value || 'Doke')
+    return normalizeText(value)
       .split(/\s+/)
       .filter(Boolean)
       .slice(0, 2)
       .map(function (part) { return part.charAt(0).toUpperCase(); })
-      .join('') || 'DK';
+      .join('') || 'K';
   }
 
   function firstName(value) {
@@ -115,7 +115,7 @@
 
     var header = doc.createElement('div');
     header.className = 'profile-dropdown__header doke-popover';
-    header.textContent = 'Conta Doke';
+    header.textContent = 'Conta Kontrat';
 
     var body = doc.createElement('div');
     body.className = 'profile-dropdown__body doke-popover';
@@ -218,11 +218,12 @@
   function getState() {
     var user = readSessionUser();
     var isLogged = Boolean(user && user.id);
-    var fullName = isLogged ? normalizeText(user.name || user.fullName || user.email || 'Usuário Doke') : 'Entrar na Doke';
+    var displayName = isLogged ? normalizeText(user.name || user.fullName || user.email) : '';
+    var fullName = isLogged ? displayName || 'Usuário Kontrat' : 'Entrar na Kontrat';
     var role = isLogged ? (ROLE_LABELS[user.role] || user.roleLabel || 'Conta') : 'Conta';
     var name = isLogged ? firstName(fullName) : 'Entrar';
-    var initials = isLogged ? truncateText(user.initials || user.avatarInitials || getInitials(fullName), 3) : 'DK';
-    var handle = isLogged && user.handle ? '@' + user.handle : 'Conta Doke';
+    var initials = isLogged ? truncateText(user.initials || user.avatarInitials || getInitials(displayName), 3) : 'K';
+    var handle = isLogged && user.handle ? '@' + user.handle : 'Conta Kontrat';
 
     return {
       isLogged: isLogged,
@@ -231,7 +232,7 @@
       name: name,
       initials: initials,
       handle: handle,
-      label: isLogged ? fullName + ' — ' + role : 'Entrar na sua conta Doke',
+      label: isLogged ? fullName + ' — ' + role : 'Entrar na sua conta Kontrat',
       signature: [isLogged ? '1' : '0', fullName, role, initials, handle].join('|')
     };
   }
@@ -283,7 +284,7 @@
     });
 
     doc.querySelectorAll('.app-header .profile-dropdown__header').forEach(function (node) {
-      node.textContent = state.isLogged ? state.handle : 'Conta Doke';
+      node.textContent = state.isLogged ? state.handle : 'Conta Kontrat';
     });
 
     doc.querySelectorAll('.app-header [data-profile-menu], .app-header [data-home-profile-menu]').forEach(function (menu) {

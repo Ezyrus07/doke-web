@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Doke | Torne-se profissional</title>
+  <title>Kontrat | Torne-se profissional</title>
   <link rel="stylesheet" href="assets/css/core/auth-prepaint-guard.css?v=20260719-auth-prepaint-v1">
     <script src="assets/js/core/header-auth-surface-early.js?v=20260718-real-auth-only-v1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,11 +14,14 @@
 
   <link rel="stylesheet" href="assets/css/pages/tornar-profissional-foundation.css?v=20260721-form-stepper-compact-v1">
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
+  <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
+  <meta name="application-name" content="Kontrat">
+  <meta property="og:site_name" content="Kontrat">
 </head>
 <body data-page="tornar-profissional" class="doke-app-shell-page app-shell-page internal-shell-page become-pro-page-shell doke-flow has-global-header">
-  <section class="doke-document-preloader" data-doke-document-preloader data-professional-onboarding-document-preloader aria-label="Carregando Doke" aria-hidden="false">
+  <section class="doke-document-preloader" data-doke-document-preloader data-professional-onboarding-document-preloader aria-label="Carregando Kontrat" aria-hidden="false">
     <div class="doke-document-preloader__mark">
-      <img class="doke-document-preloader__logo" src="assets/img/doke-logo-lockup.png" alt="Doke" decoding="async">
+      <img class="doke-document-preloader__logo" src="assets/img/kontrat-logo-lockup.png" alt="Kontrat" decoding="async">
     </div>
   </section>
   <div class="app-shell" data-shell-contract="app-shell">
@@ -47,7 +50,7 @@
             <button class="home-side-meta__alert" type="button" aria-label="Notificações" data-header-nav="notificacoes.html"><svg viewBox="0 0 24 24"><path d="M12 4.75a4 4 0 0 0-4 4v2.1c0 .7-.24 1.38-.68 1.92L5.9 14.5h12.2l-1.42-1.73a3 3 0 0 1-.68-1.92v-2.1a4 4 0 0 0-4-4Z"></path><path d="M10 17.2a2.3 2.3 0 0 0 4 0"></path></svg></button>
             <div class="home-side-meta__profile-wrap">
               <button class="home-side-meta__profile" type="button" data-home-profile-menu-toggle aria-label="Abrir menu da conta" aria-expanded="false" aria-haspopup="true">
-                <span class="home-side-meta__avatar doke-avatar">DK</span>
+                <span class="home-side-meta__avatar doke-avatar">K</span>
                 <span class="home-side-meta__identity"><strong>Entrar</strong><span>Conta</span></span>
               </button>
             </div>
@@ -57,13 +60,13 @@
 
       <main class="page__content doke-page">
         <div class="page__content-inner container app-shell-page__workspace app-shell-page__workspace--clean doke-page-shell doke-page-stack doke-form-page-rail">
-          <section class="become-pro-screen doke-form-page-screen" data-become-pro-page data-state-boundary="tornar-profissional" data-view-state="loading" aria-busy="true">
+          <section class="become-pro-screen doke-form-page-screen doke-form-composition" data-become-pro-page data-state-boundary="tornar-profissional" data-view-state="loading" aria-busy="true">
             <div class="doke-state-region doke-state-region--pending" data-state-region data-state-scope="tornar-profissional" aria-live="polite" hidden>
               <p data-state-loading hidden class="doke-loading-state" data-professional-onboarding-hydration-pending>Preparando seu cadastro profissional...</p>
               <p data-state-empty hidden class="doke-empty-state">O cadastro profissional não está disponível.</p>
               <p data-state-error hidden class="doke-error-state">Não foi possível preparar o cadastro profissional.</p>
             </div>
-                        <header class="become-pro-intro doke-form-page-top" data-professional-onboarding-hydration-ready hidden>
+                        <header class="become-pro-intro doke-form-page-top doke-form-composition__intro" data-professional-onboarding-hydration-ready hidden>
               <h1 class="doke-form-page-title">TORNE-SE PROFISSIONAL</h1>
               <p class="doke-form-page-description">Configure as informações que formarão seu perfil profissional. Você poderá completar a verificação de identidade depois.</p>
             </header>
@@ -79,9 +82,9 @@
               </div>
             </section>
 
-            <div class="become-pro-layout doke-form-page-grid" data-professional-profile-form-layout data-professional-onboarding-hydration-ready hidden>
-              <section class="become-pro-form-card doke-form-page-card" aria-labelledby="become-pro-title">
-                <nav class="become-pro-steps doke-flow-steps" aria-label="Etapas de criação do perfil profissional">
+            <div class="become-pro-layout doke-form-page-grid doke-form-composition__layout" data-professional-profile-form-layout data-professional-onboarding-hydration-ready hidden>
+              <section class="become-pro-form-card doke-form-page-card doke-form-composition__surface" aria-labelledby="become-pro-title">
+                <nav class="become-pro-steps doke-flow-steps doke-form-composition__steps" aria-label="Etapas de criação do perfil profissional">
                   <button class="become-pro-step doke-flow-step is-active" type="button" data-step-target="1" data-step-name="Sua atuação">
                     <span>1</span>
                     <strong>Atuação</strong>
@@ -92,13 +95,13 @@
                   </button>
                 </nav>
 
-                <form class="become-pro-form" action="#" autocomplete="off">
-                  <div class="become-pro-step-panel is-active" data-step-panel="1">
-                    <div class="become-pro-section-head">
+                <form class="become-pro-form doke-form-composition__form" action="#" autocomplete="off">
+                  <div class="become-pro-step-panel is-active doke-form-composition__panel" data-step-panel="1">
+                    <div class="become-pro-section-head doke-form-composition__heading">
                       <h2 id="become-pro-title">Conte sobre sua atuação</h2>
                       <p>Essas informações formarão a base do seu perfil profissional. Dados pessoais e documentos serão solicitados apenas na verificação de identidade.</p>
                     </div>
-                    <div class="become-pro-grid">
+                    <div class="become-pro-grid doke-form-composition__fields">
                       <label class="become-pro-field doke-field"><span>Categoria principal</span>
                         <select class="doke-select" name="mainCategory" data-ui-select required>
                           <option value="" selected>Selecione sua categoria</option>
@@ -121,10 +124,10 @@
                           <option value="Mais de 5 anos">Mais de 5 anos</option>
                         </select>
                       </label>
-                      <label class="become-pro-field become-pro-field--full doke-field become-pro-field--conditional" data-other-category-field hidden><span>Qual é a sua categoria?</span><input type="text" name="otherCategory" placeholder="Ex.: Fotografia, aulas particulares ou consultoria" class="doke-input" minlength="3" maxlength="80" disabled><small class="doke-form-hint become-pro-field-note">Escreva uma categoria curta e objetiva.</small></label>
-                      <label class="become-pro-field become-pro-field--full doke-field"><span>Especialidades ou serviços</span><input type="text" name="specialties" placeholder="Ex.: pintura residencial, acabamento e pequenos reparos" class="doke-input" minlength="3" maxlength="180" required><small class="doke-form-hint become-pro-field-note">Separe por vírgulas</small></label>
-                      <label class="become-pro-field become-pro-field--full doke-field"><span>Apresentação profissional</span><textarea name="shortBio" minlength="20" maxlength="350" placeholder="Conte brevemente o que você faz, sua experiência e como costuma atender." data-count-source class="doke-textarea" required></textarea><small class="doke-form-hint"><span data-count-value>0</span>/350</small></label>
-                      <label class="become-pro-field become-pro-field--full doke-field"><span>Região ou modalidade de atendimento</span><input type="text" name="serviceRegion" placeholder="Ex.: Salvador e região ou atendimento remoto para todo o Brasil" class="doke-input" maxlength="140" required></label>
+                      <label class="become-pro-field become-pro-field--full doke-field become-pro-field--conditional doke-form-composition__full" data-other-category-field hidden><span>Qual é a sua categoria?</span><input type="text" name="otherCategory" placeholder="Ex.: Fotografia, aulas particulares ou consultoria" class="doke-input" minlength="3" maxlength="80" disabled><small class="doke-form-hint become-pro-field-note">Escreva uma categoria curta e objetiva.</small></label>
+                      <label class="become-pro-field become-pro-field--full doke-field doke-form-composition__full"><span>Especialidades ou serviços</span><input type="text" name="specialties" placeholder="Ex.: pintura residencial, acabamento e pequenos reparos" class="doke-input" minlength="3" maxlength="180" required><small class="doke-form-hint become-pro-field-note">Separe por vírgulas</small></label>
+                      <label class="become-pro-field become-pro-field--full doke-field doke-form-composition__full"><span>Apresentação profissional</span><textarea name="shortBio" minlength="20" maxlength="350" placeholder="Conte brevemente o que você faz, sua experiência e como costuma atender." data-count-source class="doke-textarea" required></textarea><small class="doke-form-hint"><span data-count-value>0</span>/350</small></label>
+                      <label class="become-pro-field become-pro-field--full doke-field doke-form-composition__full"><span>Região ou modalidade de atendimento</span><input type="text" name="serviceRegion" placeholder="Ex.: Salvador e região ou atendimento remoto para todo o Brasil" class="doke-input" maxlength="140" required></label>
                     </div>
 
                     <div class="become-pro-upload-grid become-pro-upload-grid--single" aria-label="Evidência de experiência opcional">
@@ -142,8 +145,8 @@
                     </div>
                   </div>
 
-                  <div class="become-pro-step-panel" data-step-panel="2" hidden>
-                    <div class="become-pro-section-head">
+                  <div class="become-pro-step-panel doke-form-composition__panel" data-step-panel="2" hidden>
+                    <div class="become-pro-section-head doke-form-composition__heading">
                       <h2>Revise seu perfil profissional</h2>
                       <p>Confira as informações que serão usadas para criar seu perfil. Você poderá alterá-las depois.</p>
                     </div>
@@ -172,9 +175,9 @@
                     </div>
                   </div>
 
-                  <p class="become-pro-form-feedback" data-professional-profile-feedback role="alert" hidden></p>
+                  <p class="become-pro-form-feedback doke-form-composition__feedback" data-professional-profile-feedback role="alert" hidden></p>
 
-                  <div class="become-pro-actions doke-form-actions">
+                  <div class="become-pro-actions doke-form-actions doke-form-composition__actions doke-form-actions--compact">
                     <a class="become-pro-btn doke-btn doke-btn--ghost" href="meu-perfil.html" data-step-exit>Salvar e sair</a>
                     <button class="become-pro-btn doke-btn doke-btn--ghost" type="button" data-step-back hidden>Retornar</button>
                     <button class="become-pro-btn doke-btn doke-btn--primary" type="button" data-step-next>Continuar</button>
@@ -182,7 +185,7 @@
                 </form>
               </section>
 
-              <aside class="become-pro-benefits-card doke-form-page-side-card" aria-label="Orientações sobre o perfil profissional">
+              <aside class="become-pro-benefits-card doke-form-page-side-card doke-form-composition__guidance" aria-label="Orientações sobre o perfil profissional">
                 <span class="become-pro-benefits-card__eyebrow">Perfil profissional</span>
                 <h2>Antes de criar</h2>
                 <ul>
@@ -190,7 +193,7 @@
                   <li><span><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"></path><path d="M8 5v5h8V5"></path></svg></span><strong>Você pode salvar e continuar depois</strong></li>
                   <li><span><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.6 2.8 8.4 7 10 4.2-1.6 7-5.4 7-10V6l-7-3Z"></path><path d="m9 12 2 2 4-4"></path></svg></span><strong>Verificação de identidade depois</strong></li>
                 </ul>
-                <p class="become-pro-benefits-card__note">Criar o perfil não libera anúncios nem pagamentos. Essas funções serão ativadas somente após a verificação.</p>
+                <p class="become-pro-benefits-card__note doke-form-composition__notice">Criar o perfil não libera anúncios nem pagamentos. Essas funções serão ativadas somente após a verificação.</p>
               </aside>
             </div>
 
@@ -251,6 +254,7 @@
   <script src="assets/js/services/profile-service.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/services/search-service.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/services/order-service.js?v=20260501-stage31-domain-services" defer></script>
+  <script src="assets/js/services/message-command-executor.js?v=20260802-msg-a07-v1"></script>
   <script src="assets/js/services/message-service.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/services/community-service.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/services/notification-service.js?v=20260501-stage31-domain-services" defer></script>

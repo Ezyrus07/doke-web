@@ -5,6 +5,8 @@
 
   var Doke = window.Doke || (window.Doke = {});
   var accessGranted = false;
+  var acceptCommandKeys = new Map();
+  var renderVersion = 0;
 
   var CARD_ICONS = {
     receipt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5h10v15H7z"></path><path d="M9.5 9.5h5"></path><path d="M9.5 13h5"></path></svg>'
@@ -235,7 +237,7 @@
     if (status === 'disputed') return 'disputed';
     if (status === 'completed') return 'completed';
     if (status === 'cancelled') return 'cancelled';
-    if (status === 'conversation' || status === 'accepted' || status === 'in_progress') return 'conversation';
+    if (status === 'conversation' || status === 'accepted' || status === 'scheduled' || status === 'in_progress') return 'conversation';
     if (status === 'responded' || status === 'quoted') return 'responded';
     return 'pending';
   }
@@ -292,6 +294,76 @@
     }).join(' • ');
   }
 
+
+  function formatIntentDate(value) {
+    var normalized = String(value || '').trim();
+    if (!normalized) return '';
+    var match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(normalized);
+    var date = match
+      ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12, 0, 0)
+      : new Date(normalized);
+    if (Number.isNaN(date.getTime())) return normalized;
+    return new Intl.DateTimeFormat('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    }).format(date);
+  }
+
+  function formatCanonicalSchedule(value) {
+    var date = new Date(value || '');
+    if (Number.isNaN(date.getTime())) return null;
+    var timeZone = '';
+    try { timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; }
+    catch (error) { timeZone = ''; }
+    var options = { dateStyle: 'medium', timeStyle: 'short' };
+    if (timeZone) options.timeZone = timeZone;
+    return {
+      label: new Intl.DateTimeFormat('pt-BR', options).format(date),
+      timeZone: timeZone
+    };
+  }
+
+  function getSchedulePresentation(order) {
+    order = order || {};
+    var sharedPresenter = Doke.patterns && Doke.patterns.orderSchedulePresentation;
+    if (sharedPresenter && typeof sharedPresenter.getPresentation === 'function') {
+      return sharedPresenter.getPresentation(order);
+    }
+    var authority = String(order.scheduleAuthority || 'none');
+    if (authority === 'canonical_confirmed' && order.hasCanonicalSchedule === true) {
+      var canonical = formatCanonicalSchedule(order.scheduledAt);
+      if (canonical) {
+        return {
+          authority: 'canonical_confirmed',
+          label: 'Agendado: ' + canonical.label,
+          detail: 'Agendamento confirmado para ' + canonical.label + (canonical.timeZone ? ' (' + canonical.timeZone + ')' : '')
+        };
+      }
+      authority = 'incomplete_projection';
+    }
+    if (authority === 'incomplete_projection') {
+      return {
+        authority: 'incomplete_projection',
+        label: 'Agenda indisponível: atualize o pedido',
+        detail: 'A projeção de agenda está incompleta. Nenhum horário deve ser tratado como confirmado.'
+      };
+    }
+    if (authority === 'client_intent') {
+      var intent = formatIntentDate(order.desiredDate || order.date || order.daté || '');
+      return {
+        authority: 'client_intent',
+        label: 'Data desejada: ' + (intent || 'a combinar'),
+        detail: 'Data desejada pelo cliente. O horário ainda não foi confirmado.'
+      };
+    }
+    return {
+      authority: 'none',
+      label: 'Disponibilidade do anúncio: ' + formatServiceSchedule(order),
+      detail: 'Nenhum agendamento foi confirmado para este pedido.'
+    };
+  }
+
   function getAttachmentsCount(order) {
     return Array.isArray(order && order.attachments) ? order.attachments.length : 0;
   }
@@ -303,13 +375,15 @@
     if (status === 'pending' && professionalView) return 'Aceitar pedido';
     if (status === 'in_progress' && paymentStatus === 'held' && professionalView && completionStatus !== 'requested') return 'Solicitar conclusão';
     if (status === 'in_progress' && paymentStatus === 'held' && !professionalView && completionStatus === 'requested') return 'Confirmar conclusão';
-    if (status === 'cancelled') return 'Detalhes';
+    if (status === 'cancelled' || status === 'completed') return 'Histórico';
     return 'Conversa';
   }
 
   function getCardBadgeLabel(order) {
     var status = normalizeStatusToken(order && order.status || 'pending');
     if (order && order.smartBadge) return order.smartBadge;
+    if (order && order.scheduleAuthority === 'incomplete_projection') return 'Agenda indisponível';
+    if (order && order.scheduleAuthority === 'canonical_confirmed' && order.hasCanonicalSchedule === true) return 'Agendado';
     if (status === 'completed') return 'Pós-serviço';
     if (status === 'accepted' || status === 'conversation') return 'Conversa';
     if (status === 'quoted') return 'Proposta';
@@ -317,7 +391,7 @@
     if (status === 'in_progress' && normalizeStatusToken(order.completionStatus || '') === 'requested') return 'Confirmar conclusão';
     if (status === 'in_progress' && normalizeStatusToken(order.paymentStatus || '') === 'held') return 'Pagamento protegido';
     if (status === 'in_progress') return 'Em andamento';
-    if (status === 'cancelled') return 'Arquivado';
+    if (status === 'cancelled') return 'Encerrado';
     return 'Ação pendente';
   }
 
@@ -350,6 +424,8 @@
 
   function getDetailFlow(order, professionalView) {
     var status = order.status || 'pending';
+    if (order.scheduleAuthority === 'incomplete_projection') return 'A projeção de agenda está incompleta. Atualize o pedido antes de considerar qualquer horário confirmado.';
+    if (order.scheduleAuthority === 'canonical_confirmed' && order.hasCanonicalSchedule === true) return 'O horário foi confirmado pela autoridade canônica de agenda.';
     if (status === 'accepted' || status === 'conversation' || status === 'responded') return 'Pedido aceito. A conversa está liberada para alinhar proposta e próximos passos.';
     if (status === 'quoted') return 'Proposta enviada pelo profissional. O cliente precisa aprovar para liberar o atendimento.';
     if (status === 'in_progress') {
@@ -413,14 +489,14 @@
     var initials = escapeHtml(professionalView ? order.clientInitials || getInitials(peerNameRaw) : order.providerInitials || getInitials(peerNameRaw));
     var title = escapeHtml(formatCardTitle(order.serviceTitle || order.service || order.title || 'Serviço solicitado'));
     var serviceImage = getServiceImage(order);
-    var serviceCategory = escapeHtml(getServiceCategory(order) || 'Serviço');
-    var serviceSchedule = escapeHtml(formatServiceSchedule(order));
+    var schedulePresentation = getSchedulePresentation(order);
+    var serviceSchedule = escapeHtml(schedulePresentation.label);
     var attachmentsCount = getAttachmentsCount(order);
     var serviceHref = order.serviceId ? 'detalhe-anuncio.html?id=' + encodeURIComponent(order.serviceId) : '';
     var location = escapeHtml(formatCardLocation(order.location || order.locationTitle || 'Endereço a confirmar'));
     var cardBadge = escapeHtml(getCardBadgeLabel(order));
     var scope = escapeHtml(order.scope || order.details || order.description || 'Escopo enviado pelo orçamento');
-    var timeline = escapeHtml(order.urgency || order.desiredDate || 'Aguardando retorno do profissional');
+    var timeline = escapeHtml(schedulePresentation.detail || order.urgency || order.desiredDate || 'Aguardando retorno do profissional');
     var materials = escapeHtml(order.materials || 'Materiais a alinhar com o profissional');
     var budget = escapeHtml(order.budget || order.detailBudget || 'A definir após resposta do profissional');
     var payment = escapeHtml(order.payment || 'Pagamento a combinar');
@@ -470,6 +546,15 @@
     article.dataset.serviceImage = serviceImage;
     article.dataset.serviceCategory = getServiceCategory(order);
     article.dataset.serviceSchedule = JSON.stringify(getServiceSchedule(order));
+    article.dataset.scheduleAuthority = schedulePresentation.authority;
+    article.dataset.scheduleReservationId = order.scheduleReservationId || '';
+    article.dataset.scheduledAt = order.scheduledAt || '';
+    article.dataset.hasCanonicalSchedule = order.hasCanonicalSchedule === true ? 'true' : 'false';
+    article.dataset.schedulePresentationTitle = schedulePresentation.title || '';
+    article.dataset.schedulePresentationValue = schedulePresentation.value || schedulePresentation.label || '';
+    article.dataset.schedulePresentationDetail = schedulePresentation.detail || '';
+    article.dataset.desiredDate = order.desiredDate || order.date || order.daté || '';
+    article.dataset.shift = order.shift || '';
     article.dataset.professionalId = order.professionalId || order.providerId || '';
     article.dataset.professionalProfileId = order.professionalProfileId || '';
     article.dataset.viewerRole = professionalView ? 'professional' : 'client';
@@ -486,17 +571,16 @@
           <span class="order-card__status-dot ${dotClass}"></span>
           <span class="order-card__status-text">${statusLabel}</span>
         </div>
-        <span class="order-card__time">${createdLabel}</span>
+        <span class="order-card__time"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>${createdLabel}</span>
         <span class="order-card__smart-badge doke-badge">${cardBadge}</span>
       </div>
       <div class="order-card__body">
         <div class="order-card__service">
           ${serviceImage ? `<a class="order-card__service-media" href="${escapeHtml(serviceHref || '#')}" ${serviceHref ? '' : 'aria-disabled="true"'}><img src="${escapeHtml(serviceImage)}" alt="Imagem de ${title}"></a>` : `<span class="order-card__service-media order-card__service-media--empty" aria-hidden="true">${initials}</span>`}
           <div class="order-card__service-copy">
-            <span class="order-card__category">${serviceCategory}</span>
             <h2>${title}</h2>
             <div class="order-card__facts" aria-label="Resumo do pedido">
-              <span>${serviceSchedule}</span>
+              <span data-order-schedule-authority="${escapeHtml(schedulePresentation.authority)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4m10-4v4M3 10h18"></path></svg>${serviceSchedule}</span>
               ${attachmentsCount ? `<span>${attachmentsCount} ${attachmentsCount === 1 ? 'anexo' : 'anexos'}</span>` : ''}
             </div>
           </div>
@@ -516,8 +600,8 @@
       </div>
       <div class="order-card__actions${reportProblemAllowed ? ' order-card__actions--preferred' : ''}">
         ${disputePresentation ? `
+        <button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-open="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-5 3V11.5A7.5 7.5 0 0 1 10.5 4h3a7.5 7.5 0 0 1 7.5 7.5Z"></path></svg><span>Conversa</span></button>
         <button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-open="details"><span>Ver detalhes</span></button>
-        <button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-open="chat"><span>Conversa</span></button>
         ` : canAcceptOrder || canDeclineOrder ? `
         ${canAcceptOrder ? `<button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-accept="${id}"><span>Aceitar pedido</span></button>` : ``}
         ${canDeclineOrder ? `<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-decline="${id}"><span>Recusar</span></button>` : ``}
@@ -525,8 +609,8 @@
         ${canApproveProposal ? `<button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-approve-proposal="${id}"><span>Aprovar proposta</span></button>` : ``}
         ${canRejectProposal ? `<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-reject-proposal="${id}"><span>Recusar proposta</span></button>` : ``}
         ` : `
+        <button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-open="chat" aria-label="${['cancelled', 'completed'].includes(order.status) ? 'Histórico da conversa' : 'Abrir conversa'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-5 3V11.5A7.5 7.5 0 0 1 10.5 4h3a7.5 7.5 0 0 1 7.5 7.5Z"></path></svg><span>${escapeHtml(getPrimaryActionLabel(order, professionalView))}</span></button>
         <button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-open="details"><span>Ver detalhes</span></button>
-        <button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-open="chat"><span>${escapeHtml(getPrimaryActionLabel(order, professionalView))}</span></button>
         `}
       </div>
       ${(walletTransaction && walletTransaction.id) || canCancelBeforePayment ? `
@@ -543,7 +627,7 @@
           <span class="order-card__support-icon" aria-hidden="true">${CARD_ICONS.receipt}</span>
           <span>Comprovante</span>
         </a>
-        <button class="order-card__support-more doke-more-button" type="button" aria-label="Mais opções do pedido"><span aria-hidden="true">•••</span></button>` : ``}
+` : ``}
       </div>` : ``}
 `;
 
@@ -569,6 +653,9 @@
           order && order.id,
           order && order.status,
           order && order.updatedAt,
+          order && order.scheduleReservationId,
+          order && order.scheduledAt,
+          order && order.scheduleAuthority,
           order && order.disputeStatus,
           order && order.disputeResponseText,
           (() => { var d = getWalletDisputeForOrder(order); return d && (d.status + ':' + d.updatedAt + ':' + (d.responseAt || '')); })(),
@@ -607,14 +694,20 @@
     if (!list) return Promise.resolve([]);
     var user = getCurrentUser();
     if (!accessGranted || !user || !user.id) return Promise.resolve([]);
+    var version = ++renderVersion;
+    var isCurrent = function () {
+      return version === renderVersion && list.isConnected && accessGranted && String(getCurrentUser()?.id || '') === String(user.id);
+    };
     var experience = window.DokeOrders && window.DokeOrders.experience;
 
     if (experience && typeof experience.load === 'function') {
       return experience.load({ force: options.force === true }).then(function (result) {
         var orders = Array.isArray(result && result.data) ? result.data : [];
+        if (!isCurrent()) return [];
         renderOrders(list, orders, user, options);
         return orders;
       }).catch(function (error) {
+        if (!isCurrent()) return [];
         document.dispatchEvent(new CustomEvent('doke:orders-list-error', {
           detail: { error: error && error.message ? error.message : String(error) }
         }));
@@ -623,14 +716,23 @@
       });
     }
 
-    var repository = Doke.repositories && Doke.repositories.orders;
-    if (!repository || typeof repository.listLocal !== 'function') {
+    var service = Doke.services && Doke.services.orders;
+    if (!service || typeof service.listForCurrentUser !== 'function') {
       renderOrders(list, [], user, { force: true });
       return Promise.resolve([]);
     }
-    var orders = repository.listLocal({ currentUser: true });
-    renderOrders(list, orders, user, options);
-    return Promise.resolve(orders);
+    return service.listForCurrentUser({ fresh: options.force === true }).then(function (orders) {
+      if (!isCurrent()) return [];
+      renderOrders(list, orders, user, options);
+      return orders;
+    }).catch(function (error) {
+      if (!isCurrent()) return [];
+      document.dispatchEvent(new CustomEvent('doke:orders-list-error', {
+        detail: { error: error && error.message ? error.message : String(error) }
+      }));
+      renderOrders(list, [], user, { force: true });
+      return [];
+    });
   }
 
 
@@ -905,10 +1007,15 @@
         acceptButton.disabled = true;
         acceptButton.setAttribute('aria-disabled', 'true');
         acceptLabel.textContent = 'Aceitando...';
+        var commandScope = String(getCurrentUser()?.id || '') + ':' + orderId;
+        if (!acceptCommandKeys.has(commandScope)) {
+          acceptCommandKeys.set(commandScope, 'order-accept:' + (window.crypto?.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)));
+        }
+        var acceptOptions = { idempotencyKey: acceptCommandKeys.get(commandScope) };
         var acceptExperience = window.DokeOrders && window.DokeOrders.experience;
         var acceptTask = acceptExperience && typeof acceptExperience.mutateStatus === 'function'
-          ? acceptExperience.mutateStatus({ orderId: orderId, action: 'accept', card: acceptButton.closest('.order-card') })
-          : Doke.services.orders.accept(orderId);
+          ? acceptExperience.mutateStatus({ orderId: orderId, action: 'accept', args: [acceptOptions], card: acceptButton.closest('.order-card') })
+          : Doke.services.orders.accept(orderId, acceptOptions);
 
         acceptTask.then(function () {
           scheduleRender({ force: true });

@@ -141,13 +141,14 @@
 }
 
 .doke-select-menu {
+  box-sizing: border-box;
   position: fixed;
   z-index: 1520;
   display: grid;
   gap: 4px;
   padding: 6px;
   overflow: auto;
-  border: 0;
+  border: var(--border-interactive);
   border-radius: var(--doke-visual-radius-sm);
   background: var(--doke-visual-surface);
   box-shadow: var(--dropdown-shadow);
@@ -158,7 +159,10 @@
 }
 
 .doke-select-menu__option {
-  display: flex;
+  display: block;
+  min-inline-size: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
   width: 100%;
   min-height: 42px;
   align-items: center;
@@ -174,17 +178,24 @@
   cursor: pointer;
 }
 
-.doke-select-menu__option:hover,
-.doke-select-menu__option:focus-visible {
+.doke-select-menu__option:not(:disabled):hover {
   background: var(--doke-visual-muted-bg);
   color: var(--doke-interaction-text);
-  outline: none;
+}
+
+.doke-select-menu__option:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
 }
 
 .doke-select-menu__option.is-selected {
   background: var(--color-primary, #24649b);
   color: var(--color-white, #fff);
   font-weight: var(--doke-type-weight-strong);
+}
+
+.doke-select-menu__option.is-selected:focus-visible {
+  outline-color: var(--color-white);
 }
 
 :where(.doke-field) {
@@ -409,23 +420,23 @@
    wrapper anatomy and assets/css/components/search/search-field.css owns the
    inner input reset. Mixing the form-control shell into nested search inputs
    creates a visible double border. */
-.doke-field > :is(.doke-input, .doke-select, .doke-textarea),
-.doke-modal-field > :is(.doke-input, .doke-select, .doke-textarea) {
+.doke-field > :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea),
+.doke-modal-field > :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea) {
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  border: var(--doke-white-control-border);
+  border: var(--border-interactive);
   border-radius: var(--doke-form-control-radius, var(--radius-sm));
   background: var(--doke-form-control-bg, var(--doke-white-control-bg));
   color: var(--doke-form-control-color, #0b3c7c);
-  box-shadow: var(--doke-form-control-shadow, var(--doke-white-control-shadow));
+  box-shadow: var(--doke-form-control-shadow, none);
   font: inherit;
   font-size: var(--doke-form-control-font-size, 1rem);
   font-weight: var(--doke-form-control-font-weight, var(--doke-type-weight-regular));
 }
 
-.doke-field > :is(.doke-input, .doke-select),
-.doke-modal-field > :is(.doke-input, .doke-select) {
+.doke-field > :is(.doke-input, .doke-select:not(:where([data-doke-select-root]))),
+.doke-modal-field > :is(.doke-input, .doke-select:not(:where([data-doke-select-root]))) {
   min-height: var(--doke-form-control-min-height, 52px);
   padding-inline: var(--doke-form-control-padding-inline, 16px);
 }
@@ -450,12 +461,17 @@
   background-repeat: no-repeat;
 }
 
-.doke-field > :is(.doke-input, .doke-select, .doke-textarea):is(:focus, :focus-visible),
-.doke-modal-field > :is(.doke-input, .doke-select, .doke-textarea):is(:focus, :focus-visible) {
-  border-color: transparent;
+.doke-field > :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea):is(:focus, :focus-visible),
+.doke-modal-field > :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea):is(:focus, :focus-visible) {
+  border-color: var(--border-color-focus);
   background: var(--doke-form-control-focus-bg, var(--doke-white-control-bg));
   box-shadow: var(--doke-form-control-focus-ring, var(--doke-white-control-shadow-focus));
-  outline: 0;
+}
+
+.doke-field > :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea):focus-visible,
+.doke-modal-field > :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .doke-field > :is(.doke-checkbox, .doke-radio),

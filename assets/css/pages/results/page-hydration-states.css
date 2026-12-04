@@ -1,5 +1,6 @@
 /* resultados.html structural hydration geometry. */
 @import url("../../components/states/page-hydration-skeleton.css?v=20260716-skeleton-radius-contract-v1");
+@import url("./query-loading-skeleton.css?v=20260729-search-post-closure-skeleton-v1");
 
 body.search-results-body [data-results-hydration-skeleton][hidden],
 body.search-results-body [data-results-hydration-ready][hidden],
@@ -34,7 +35,7 @@ body.search-results-body .results-hydration-skeleton__summary-text { inline-size
 body.search-results-body .results-hydration-skeleton__count { inline-size: 72px; block-size: 54px; border-radius: var(--doke-radius-card-sm); }
 body.search-results-body .results-hydration-skeleton__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 body.search-results-body .results-hydration-skeleton__card { display: grid; overflow: hidden; padding: 0; }
-body.search-results-body .results-hydration-skeleton__media { inline-size: 100%; aspect-ratio: 4 / 3; border-radius: 0; }
+body.search-results-body .results-hydration-skeleton__media { inline-size: calc(100% - 18px); block-size: var(--doke-ad-results-media-height, 160px); margin: 9px 9px 0; border-radius: var(--doke-radius-card); }
 body.search-results-body .results-hydration-skeleton__card-body { display: grid; gap: 10px; padding: 14px; }
 body.search-results-body .results-hydration-skeleton__badge { inline-size: 74px; block-size: 20px; border-radius: var(--doke-radius-pill); }
 body.search-results-body .results-hydration-skeleton__title { inline-size: 82%; block-size: 19px; }
@@ -43,6 +44,8 @@ body.search-results-body .results-hydration-skeleton__provider { display: flex; 
 body.search-results-body .results-hydration-skeleton__avatar { inline-size: 30px; block-size: 30px; border-radius: 50%; flex: 0 0 auto; }
 body.search-results-body .results-hydration-skeleton__provider-copy { inline-size: 48%; block-size: 12px; }
 body.search-results-body .results-hydration-skeleton__price { inline-size: 42%; block-size: 22px; margin-block-start: 2px; }
+
+body.search-results-body .results-hydration-skeleton__action { inline-size: 100%; block-size: 44px; border-radius: var(--doke-radius-pill); }
 
 @media (max-width: 1000px) {
   body.search-results-body .results-hydration-skeleton__layout { grid-template-columns: 240px minmax(0, 1fr); }

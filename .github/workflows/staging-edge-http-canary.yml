@@ -2,7 +2,13 @@ name: Doke Staging Edge HTTP Canary
 
 on:
   pull_request:
-    branches: [MAIN, main, master]
+    branches:
+      - MAIN
+      - main
+      - master
+      - 'auth/**'
+      - 'prof/**'
+      - 'cat/**'
     paths:
       - '.github/workflows/staging-edge-http-canary.yml'
       - 'scripts/validate-staging-edge-http-canary.mjs'
@@ -13,6 +19,10 @@ on:
       - 'docs/DOKE-ENGINEERING-JOURNAL.md'
       - 'docs/validation/SEC-001-B05-B09-HARDENING-*'
       - 'docs/validation/SEC-001-B09-STAGING-HTTP-CANARY.json'
+  push:
+    branches:
+      - 'prof/**'
+      - 'cat/**'
   workflow_dispatch:
 
 permissions:

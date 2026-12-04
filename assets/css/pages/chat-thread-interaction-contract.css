@@ -20,6 +20,19 @@ body[data-page="mensagens"] .messages-thread__body {
   gap: 14px;
 }
 
+body[data-page="mensagens"] .message-delivery {
+  display: grid;
+  gap: 8px;
+  margin-block-start: 8px;
+  overflow-wrap: anywhere;
+}
+
+body[data-page="mensagens"] .message-delivery__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 body[data-page="mensagens"] .messages-thread__body > .messages-order-card--inline {
   position: relative;
   justify-self: stretch;
@@ -72,10 +85,6 @@ body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__h
 }
 
 body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 14px;
-  align-items: end;
 }
 
 body[data-page="mensagens"] .messages-order-card--inline h2 {
@@ -124,9 +133,7 @@ body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__f
 body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__actions {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
   gap: 8px;
-  min-width: max-content;
 }
 
 body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__button {
@@ -236,8 +243,6 @@ body[data-page="mensagens"] .messages-thread__body > .messages-order-card--inlin
 
 body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
   gap: 12px;
 }
 

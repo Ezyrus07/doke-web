@@ -29,9 +29,7 @@ body.notifications-page-shell {
   /* Notificacoes consumes the shared page rail directly. Do not route the
      feed through legacy --home-desktop-content-width caps. */
   --home-desktop-content-width: var(--doke-page-rail);
-  --notifications-card-border: transparent;
-  --notifications-card-border-hover: transparent;
-  --notifications-card-selected-border: rgba(118, 205, 151, 0.95);
+  --notifications-row-gap: 8px;
 }
 
 body.notifications-page-shell .page__content {
@@ -309,18 +307,14 @@ body.notifications-page-shell .notifications-page-header__search--hero {
   display: none;
 }
 
-.notifications-list {
+.notifications-list:not([hidden]) {
   display: grid;
   gap: 14px;
 }
 
 .notifications-group {
   display: grid;
-  gap: 10px;
-}
-
-.notifications-group:first-of-type {
-  margin-top: 6px;
+  gap: var(--notifications-row-gap);
 }
 
 .notifications-group__title {
@@ -344,6 +338,10 @@ body.notifications-page-shell .notifications-page-header__search--hero {
   gap: 8px;
   text-align: center;
   color: #6984a0;
+}
+
+body.notifications-page-shell [data-notifications-page] .notifications-list :is(.notification-card, .notifications-group)[hidden] {
+  display: none;
 }
 
 .notifications-empty[hidden],
@@ -371,142 +369,8 @@ body.notifications-page-shell .notifications-page-header__search--hero {
     border-radius: 0;
   }
 
-  .notification-card {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 10px;
-    align-items: center;
-    padding: 10px 42px 10px 12px;
-    border-radius: var(--radius-md);
-    box-shadow: none;
-  }
-
-  .notification-card__read-toggle {
-    top: 10px;
-    right: 10px;
-    width: 26px;
-    height: 26px;
-  }
-
-  .notification-card__read-toggle svg {
-    width: var(--doke-icon-size-xs);
-    height: var(--doke-icon-size-xs);
-  }
-
-  .notification-card__context-actions {
-    top: 8px;
-    right: 40px;
-    gap: 6px;
-  }
-
-  .notification-card__context-button {
-    min-height: 26px;
-    padding: 0 8px;
-    font-size: 0.68rem;
-  }
-
-  .notification-card__icon {
-    width: 42px;
-    height: var(--control-height-md);
-    border-radius: var(--radius-sm);
-  }
-
-  .notification-card__icon svg {
-    width: var(--doke-icon-size-md);
-    height: var(--doke-icon-size-md);
-  }
-
-  .notification-card__body {
-    gap: 2px;
-  }
-
-  .notification-card__meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: nowrap;
-  }
-
-  .notification-card__tag {
-    min-height: auto;
-    padding: 0;
-    border-radius: 0;
-    background: transparent;
-    font-size: 0.92rem;
-    font-weight: 700;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .notification-card__time {
-    font-size: 0.76rem;
-    white-space: nowrap;
-  }
-
-  .notification-card h3 {
-    font-size: 0.82rem;
-    line-height: 1.2;
-    font-weight: 500;
-    color: #5f7ca1;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .notification-card p {
-    font-size: 0.73rem;
-    line-height: 1.2;
-    color: #8aa0bb;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .notification-card__inline-actions {
-    gap: 8px;
-  }
-
-  .notification-card__inline-actions a {
-    display: none;
-  }
-
-  .notification-card__inline-actions button {
-    padding: 0;
-    min-height: auto;
-    border-radius: 0;
-    background: transparent;
-    font-size: 0.7rem;
-    color: #8aa0bb;
-  }
-
-  .notification-card__inline-actions button:last-child {
-    color: #8d6571;
-  }
-
 }
-
-
 
 .notifications-page.has-visible-notifications [data-notifications-empty] {
   display: none;
-}
-
-.notification-card__ban-status {
-  width: fit-content;
-  margin-top: 8px;
-  padding: 6px 10px;
-  border: 1px solid var(--doke-state-danger-border-soft);
-  border-radius: var(--radius-pill);
-  background: var(--doke-state-danger-bg-status);
-  color: var(--doke-state-danger-text-status);
-  font-size: 0.78rem;
-  font-weight: 850;
-  line-height: 1;
-}
-
-.notification-card__ban-status.is-expired {
-  border-color: var(--doke-state-success-border-status);
-  background: var(--doke-state-success-bg-status);
-  color: var(--doke-state-success-text-status);
 }

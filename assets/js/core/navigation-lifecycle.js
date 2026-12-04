@@ -27,6 +27,7 @@
   var visualCycleSequence = 0;
   var visualCycle = { id: 0, mode: 'hard-load', source: 'bootstrap', startedAt: Date.now() };
   var popstateBound = false;
+  var committedDocumentUrl = normalizeUrl(window.location.href);
   var log = window.__dokeNavigationLifecycleLog || (window.__dokeNavigationLifecycleLog = []);
 
   function now() {
@@ -399,6 +400,7 @@
 
   function routeCommit(id, detail) {
     if (!isCurrentRoute(id)) return copy(state.route);
+    committedDocumentUrl = normalizeUrl(window.location.href);
     return updateDomain('route', {
       state: 'committed',
       adapter: String(detail && detail.adapter || state.route.adapter),
@@ -486,6 +488,7 @@
       name: String(name),
       navigate: adapter.navigate,
       warm: typeof adapter.warm === 'function' ? adapter.warm : null,
+      canStart: typeof adapter.canStart === 'function' ? adapter.canStart : null,
       canHandle: typeof adapter.canHandle === 'function' ? adapter.canHandle : function () { return true; },
       priority: Number(options && options.priority || adapter.priority || 0)
     };
@@ -606,6 +609,10 @@
   }
 
   function documentNavigate(url, options) {
+    var restoringCurrentEntry = options.source === 'popstate'
+      && options.skipHistory === true && url.href === window.location.href;
+    var sameDocumentRoute = url.pathname === committedDocumentUrl.pathname
+      && url.search === committedDocumentUrl.search;
     var id = routeBegin({
       from: window.location.href,
       to: url.href,
@@ -615,6 +622,13 @@
       adapter: 'document'
     });
     routeCommit(id, { adapter: 'document' });
+    if (restoringCurrentEntry) {
+      // The browser has already selected this entry. Replacing its URL can
+      // dispatch another popstate synchronously for fragment navigation.
+      if (sameDocumentRoute) routeReady(id, { adapter: 'document' });
+      else window.location.reload();
+      return Promise.resolve(true);
+    }
     if (options.replace === true) window.location.replace(url.href);
     else window.location.assign(url.href);
     return Promise.resolve(true);
@@ -630,6 +644,9 @@
     }, options || {});
     var url = normalizeUrl(href);
     var adapter = resolveAdapter(url.href, options);
+
+    // A busy adapter can decline a request without starting a lifecycle.
+    if (adapter && adapter.canStart && !adapter.canStart(options)) return Promise.resolve(false);
 
     if (options.captureScroll !== false) captureScroll(window.location.href);
 

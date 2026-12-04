@@ -1,0 +1,131 @@
+/* Home favorites composition.
+   Responsibility: arrange canonical advertisement cards on index.html.
+   Card anatomy remains exclusively owned by components/cards/ad-card.css. */
+
+.home-favorites {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+  margin-top: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.home-favorites[hidden] {
+  display: none;
+}
+
+.home-favorites .section-heading {
+  align-items: flex-end;
+  gap: var(--doke-section-header-gap, 1rem);
+  margin: 0 0 18px 42px;
+}
+
+.home-favorites .section-heading__title {
+  color: var(--doke-interaction-text);
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1.16;
+  text-transform: uppercase;
+}
+
+.home-favorites .section-heading__description {
+  margin: 4px 0 0;
+  color: #607893;
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.home-favorites .section-heading__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: var(--doke-section-action-height, 2.125rem);
+  padding-inline: var(--doke-section-action-padding-inline, 0.625rem);
+  border: 0;
+  border-radius: var(--doke-section-action-radius, 12px);
+  background: transparent;
+  color: var(--doke-accent, #2a5c92);
+  box-shadow: none;
+  font-size: var(--doke-section-action-size, 0.875rem);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.home-favorites__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding-inline: 6px;
+  border-radius: var(--radius-pill);
+  background: #eaf3fb;
+  color: #245f94;
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.home-favorites__rail {
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: visible;
+  padding: 2px 38px 12px;
+  scroll-padding-inline: 38px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+
+.home-favorites__grid {
+  display: grid;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(292px, 340px);
+  justify-content: start;
+  gap: 18px;
+  width: max-content;
+  min-width: 100%;
+}
+
+.home-favorites__grid > .doke-ad-card {
+  align-self: stretch;
+  scroll-snap-align: start;
+}
+
+@media (max-width: 760px) {
+  .home-favorites {
+    margin-top: 18px;
+  }
+
+  .home-favorites .section-heading {
+    align-items: center;
+    margin: 0 0 10px;
+  }
+
+  .home-favorites .section-heading__description {
+    display: none;
+  }
+
+  .home-favorites__rail {
+    padding: 0 0 8px;
+    scroll-padding-inline: 0;
+  }
+
+  .home-favorites__grid {
+    grid-auto-columns: min(82vw, 286px);
+    gap: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-favorites__rail {
+    scroll-behavior: auto;
+  }
+}

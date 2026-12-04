@@ -1,6 +1,6 @@
 /* Doke Orders Repository
-   Responsibility: local/mock persistence boundary for order entities.
-   Backend migration rule: pages/services must call this repository instead of localStorage directly. */
+   Responsibility: remote read mirror plus explicit browser-only draft/mock persistence.
+   Submitted orders and lifecycle commands belong exclusively to the server command boundary. */
 (function () {
   'use strict';
 
@@ -159,6 +159,41 @@
     }
   }
 
+  function getRuntimeConfig() {
+    return Doke.runtimeConfig && typeof Doke.runtimeConfig === 'object' ? Doke.runtimeConfig : {};
+  }
+
+  function getProviderPolicy() {
+    var config = getRuntimeConfig();
+    var environment = String(config.environment || '').toLowerCase();
+    var provider = String(config.ordersReadProvider || config.ordersProvider || 'mock').trim().toLowerCase();
+    var remoteReadActive = provider === 'supabase-read';
+    var mockDevelopmentActive = config.ordersMockDevelopment === true
+      || (environment === 'local' && provider === 'mock');
+    return Object.freeze({
+      provider: provider,
+      environment: environment,
+      remoteReadActive: remoteReadActive,
+      mockDevelopmentActive: mockDevelopmentActive,
+      fallbackAllowed: false
+    });
+  }
+
+  function readAuthorityError(message) {
+    var error = new Error(message || 'A autoridade remota de leitura de pedidos está indisponível.');
+    error.code = 'DOKE_ORDER_READ_AUTHORITY_UNAVAILABLE';
+    return error;
+  }
+
+  function assertMockDevelopment(operation) {
+    var policy = getProviderPolicy();
+    if (policy.mockDevelopmentActive) return policy;
+    var error = new Error('Fixtures de pedidos só podem ser alteradas no modo local de desenvolvimento.');
+    error.code = 'DOKE_ORDER_MOCK_DEVELOPMENT_REQUIRED';
+    error.operation = operation || 'mock';
+    throw error;
+  }
+
   function normalizeStatus(value) {
     var status = normalizeText(value || '').toLowerCase();
     var aliases = {
@@ -190,6 +225,7 @@
       quoted: 'Orçamento enviado',
       budget_sent: 'Orçamento enviado',
       accepted: 'Pedido aceito',
+      scheduled: 'Agendado',
       in_progress: 'Em andamento',
       completed: 'Concluído',
       cancelled: 'Cancelado',
@@ -198,6 +234,30 @@
       responded: 'Respondido'
     };
     return labels[normalizedStatus] || 'Aguardando resposta';
+  }
+
+
+  function deriveScheduleAuthority(raw, normalizedStatus) {
+    raw = raw || {};
+    var scheduleReservationId = normalizeText(raw.scheduleReservationId || raw.schedule_reservation_id || '');
+    var scheduledAt = normalizeText(raw.scheduledAt || raw.scheduled_at || '');
+    var status = normalizeStatus(normalizedStatus || raw.status || '');
+    var desiredDate = normalizeText(raw.desiredDate || raw.date || raw.daté || '');
+    var hasReservation = Boolean(scheduleReservationId);
+    var hasScheduledAt = Boolean(scheduledAt);
+    var isScheduled = status === 'scheduled';
+    var authority = 'none';
+
+    if (hasReservation && hasScheduledAt && isScheduled) authority = 'canonical_confirmed';
+    else if (hasReservation || hasScheduledAt || isScheduled) authority = 'incomplete_projection';
+    else if (desiredDate) authority = 'client_intent';
+
+    return Object.freeze({
+      scheduleReservationId: scheduleReservationId,
+      scheduledAt: scheduledAt,
+      scheduleAuthority: authority,
+      hasCanonicalSchedule: authority === 'canonical_confirmed'
+    });
   }
 
   function makeId() {
@@ -225,6 +285,7 @@
     var serviceAvailabilitySchedule = Array.isArray(raw.serviceAvailabilitySchedule)
       ? raw.serviceAvailabilitySchedule
       : (serviceSnapshot && Array.isArray(serviceSnapshot.availabilitySchedule) ? serviceSnapshot.availabilitySchedule : []);
+    var scheduleProjection = deriveScheduleAuthority(raw, status);
 
     return Object.assign({}, raw, {
       id: normalizeText(raw.id) || makeId(),
@@ -261,7 +322,11 @@
       details: raw.details || raw.description || '',
       status: status,
       backendStatus: raw.backendStatus || rawStatus,
-      statusLabel: statusLabel,
+      statusLabel: status === 'scheduled' ? 'Agendado' : statusLabel,
+      scheduleReservationId: scheduleProjection.scheduleReservationId,
+      scheduledAt: scheduleProjection.scheduledAt,
+      scheduleAuthority: scheduleProjection.scheduleAuthority,
+      hasCanonicalSchedule: scheduleProjection.hasCanonicalSchedule,
       createdAt: createdAt,
       creatédAt: createdAt,
       updatedAt: updatedAt,
@@ -359,27 +424,32 @@
   }
 
   function warnRemote(error, context) {
-    lastRemoteError = error || new Error('Falha desconhecida nos pedidos remotos.');
-    setProviderState('local-fallback');
-    if (root.console && typeof root.console.warn === 'function') {
-      root.console.warn('[Doke orders repository] Supabase indisponível em ' + context + '. Usando fallback local.', error);
+    lastRemoteError = error || readAuthorityError();
+    setProviderState('remote-error');
+    if (root.console && typeof root.console.error === 'function') {
+      root.console.error('[Doke orders repository] Falha na autoridade remota em ' + context + '.', error);
     }
   }
 
   function getSupabaseClient() {
+    var policy = getProviderPolicy();
+    if (!policy.remoteReadActive) {
+      setProviderState(policy.mockDevelopmentActive ? 'mock-development' : 'blocked');
+      return null;
+    }
     if (supabaseClientAttempted) return supabaseClient;
     supabaseClientAttempted = true;
     var config = root.DOKE_SUPABASE_CONFIG || {};
     var sdk = root.supabase;
     if (!config.enabled || config.ordersEnabled === false || !config.url || !config.anonKey || !sdk || typeof sdk.createClient !== 'function') {
-      setProviderState('local');
+      setProviderState('remote-unavailable');
       return null;
     }
     try {
       supabaseClient = root.DokeSupabase && typeof root.DokeSupabase.getClient === 'function'
         ? root.DokeSupabase.getClient()
         : sdk.createClient(config.url, config.anonKey);
-      setProviderState('supabase');
+      setProviderState('supabase-read');
     } catch (error) {
       warnRemote(error, 'bootstrap');
       supabaseClient = null;
@@ -406,9 +476,13 @@
     return 'draft';
   }
 
-  function mapRemoteRow(row) {
+  function mapRemoteRow(row, budgetRow) {
     row = row || {};
+    budgetRow = budgetRow || null;
     var metadata = row.metadata && typeof row.metadata === 'object' ? clone(row.metadata) : {};
+    var budgetAmount = budgetRow && Number.isFinite(Number(budgetRow.amount_cents))
+      ? Number(budgetRow.amount_cents) / 100
+      : Number(metadata.budgetAmount || 0);
     return normalizeOrder(Object.assign({}, metadata, {
       id: row.external_id || metadata.id || row.id,
       remoteId: row.id,
@@ -421,10 +495,14 @@
       status: row.status,
       city: row.city || metadata.city,
       state: row.state || metadata.state,
-      scheduledAt: row.scheduled_at || metadata.scheduledAt,
+      scheduleReservationId: row.schedule_reservation_id || '',
+      scheduledAt: row.scheduled_at || '',
       createdAt: row.created_at || metadata.createdAt,
       updatedAt: row.updated_at || metadata.updatedAt,
       syncStatus: 'synced',
+      budgetAmount: budgetAmount || null,
+      budget: budgetAmount > 0 ? toCurrencyLabel(budgetAmount) : (metadata.budget || 'A definir'),
+      budgetRecord: budgetRow ? clone(budgetRow) : null,
       syncedAt: new Date().toISOString()
     }));
   }
@@ -437,17 +515,56 @@
     }).catch(function () { return order; });
   }
 
+  function fetchRemoteBudgetMap(client, orderIds) {
+    var ids = (orderIds || []).filter(Boolean);
+    if (!ids.length) return Promise.resolve(Object.create(null));
+    return client.from('budgets')
+      .select('id,order_id,professional_id,amount_cents,currency,description,status,valid_until,created_at,updated_at')
+      .in('order_id', ids)
+      .order('created_at', { ascending: false })
+      .then(function (result) {
+        if (result.error) throw result.error;
+        return (result.data || []).reduce(function (map, row) {
+          if (!map[row.order_id]) map[row.order_id] = row;
+          return map;
+        }, Object.create(null));
+      });
+  }
+
   function fetchRemoteOrders() {
     var client = getSupabaseClient();
-    if (!client) return Promise.reject(new Error('Supabase client unavailable.'));
+    if (!client) return Promise.reject(readAuthorityError('Cliente Supabase de pedidos indisponível.'));
     return getCurrentSupabaseUser(client).then(function (user) {
       if (!user || !isUuid(user.id)) return [];
       return client.from(REMOTE_TABLE).select('*').order('created_at', { ascending: false }).then(function (result) {
         if (result.error) throw result.error;
-        setProviderState('supabase');
-        return Promise.all((result.data || []).map(function (row) {
-          return hydrateAttachmentUrls(mapRemoteRow(row));
-        }));
+        var rows = result.data || [];
+        return fetchRemoteBudgetMap(client, rows.map(function (row) { return row.id; })).then(function (budgetMap) {
+          setProviderState('supabase-read');
+          return Promise.all(rows.map(function (row) {
+            return hydrateAttachmentUrls(mapRemoteRow(row, budgetMap[row.id] || null));
+          }));
+        });
+      });
+    });
+  }
+
+  function fetchRemoteOrderById(orderId) {
+    var client = getSupabaseClient();
+    var id = normalizeText(orderId);
+    if (!client) return Promise.reject(readAuthorityError('Cliente Supabase de pedidos indisponível.'));
+    if (!id) return Promise.resolve(null);
+    return getCurrentSupabaseUser(client).then(function (user) {
+      if (!user || !isUuid(user.id)) return null;
+      var query = client.from(REMOTE_TABLE).select('*');
+      query = isUuid(id) ? query.eq('id', id) : query.eq('external_id', id);
+      return query.maybeSingle().then(function (result) {
+        if (result.error) throw result.error;
+        if (!result.data) return null;
+        return fetchRemoteBudgetMap(client, [result.data.id]).then(function (budgetMap) {
+          setProviderState('supabase-read');
+          return hydrateAttachmentUrls(mapRemoteRow(result.data, budgetMap[result.data.id] || null));
+        });
       });
     });
   }
@@ -473,127 +590,70 @@
     return metadata;
   }
 
-  function saveRemote(order) {
-    var client = getSupabaseClient();
-    if (!client) return Promise.reject(new Error('Supabase client unavailable.'));
-    return getCurrentSupabaseUser(client).then(function (user) {
-      if (!user || !isUuid(user.id)) throw new Error('Faça login com uma conta Supabase para sincronizar o pedido.');
-      var normalized = normalizeOrder(order);
-      var clientId = normalizeText(normalized.clientId);
-      var professionalId = normalizeText(normalized.professionalId || normalized.providerId);
-      if (!isUuid(clientId) || !isUuid(professionalId)) throw new Error('Cliente ou profissional ainda não possuem identidade Supabase válida.');
-      if (user.id !== clientId && user.id !== professionalId) throw new Error('Você não participa deste pedido.');
-      return resolveRemoteServiceId(client, normalized.serviceId).then(function (remoteServiceId) {
-        var locationDetails = normalized.locationDetails || {};
-        var payload = {
-          external_id: normalized.id,
-          client_id: clientId,
-          professional_id: professionalId,
-          service_id: remoteServiceId,
-          title: normalized.serviceTitle || normalized.title || 'Serviço solicitado',
-          description: normalized.description || normalized.details || '',
-          status: toRemoteStatus(normalized.status),
-          city: normalized.city || locationDetails.city || '',
-          state: normalized.state || locationDetails.state || '',
-          scheduled_at: normalized.scheduledAt || null,
-          metadata: sanitizeMetadata(normalized),
-          updated_at: new Date().toISOString()
-        };
-        return client.from(REMOTE_TABLE).upsert(payload, { onConflict: 'external_id' }).select('*').single().then(function (result) {
-          if (result.error) throw result.error;
-          var attachmentRepository = Doke.repositories && Doke.repositories.attachments;
-          if (!attachmentRepository || typeof attachmentRepository.syncPendingOrder !== 'function') {
-            return hydrateAttachmentUrls(mapRemoteRow(result.data));
-          }
-          return attachmentRepository.syncPendingOrder(normalized.id, normalized.attachments || []).then(function (attachments) {
-            var hasChanges = JSON.stringify(attachments || []) !== JSON.stringify(normalized.attachments || []);
-            if (!hasChanges) return hydrateAttachmentUrls(mapRemoteRow(result.data));
-            var updatedOrder = normalizeOrder(Object.assign({}, normalized, { attachments: attachments }));
-            return client.from(REMOTE_TABLE).update({
-              metadata: sanitizeMetadata(updatedOrder),
-              updated_at: new Date().toISOString()
-            }).eq('id', result.data.id).select('*').single().then(function (updatedResult) {
-              if (updatedResult.error) throw updatedResult.error;
-              return hydrateAttachmentUrls(mapRemoteRow(updatedResult.data));
-            });
-          });
-        });
-      });
-    });
+  function commandBoundaryError(operation) {
+    var error = new Error('Pedidos enviados devem usar o command boundary canônico.');
+    error.code = 'DOKE_ORDER_COMMAND_BOUNDARY_REQUIRED';
+    error.operation = operation || 'write';
+    return error;
+  }
+
+  function saveRemote() {
+    return Promise.reject(commandBoundaryError('save'));
   }
 
   function synchronizePending(items) {
-    var client = getSupabaseClient();
-    if (!client) return Promise.resolve(items || []);
-    var pending = (items || []).filter(function (item) { return item && item.id && item.syncStatus !== 'synced'; });
-    if (!pending.length) return Promise.resolve(items || []);
-    return getCurrentSupabaseUser(client).then(function (user) {
-      if (!user) return items || [];
-      return pending.reduce(function (chain, item) {
-        return chain.then(function () {
-          if (String(item.clientId) !== String(user.id) && String(item.professionalId || item.providerId) !== String(user.id)) return null;
-          return saveRemote(item).then(function (synced) {
-            saveLocal(synced, 'synced');
-            return synced;
-          }).catch(function (error) {
-            warnRemote(error, 'sincronização pendente');
-            return null;
-          });
-        });
-      }, Promise.resolve()).then(function () { return readLocal(); });
-    });
+    // Legacy pending snapshots are never replayed automatically. A remote
+    // failure must be surfaced by the command caller instead of becoming
+    // an eventual local success.
+    return Promise.resolve(items || []);
   }
 
   function load(options) {
     options = options || {};
     if (cache && !options.fresh) return Promise.resolve(clone(cache));
+    var policy = getProviderPolicy();
+    if (policy.mockDevelopmentActive) return loadLocal(options);
+    if (!policy.remoteReadActive) return Promise.reject(readAuthorityError());
     var client = getSupabaseClient();
-    if (!client) return loadLocal(options);
-    var local = readLocal();
+    if (!client) return Promise.reject(readAuthorityError('Cliente Supabase de pedidos indisponível.'));
+    var localDrafts = readLocal().filter(function (item) {
+      return normalizeStatus(item && item.status) === 'draft' || item && item.syncStatus === 'local-draft';
+    });
     return fetchRemoteOrders().then(function (remote) {
-      remote.forEach(function (item) { saveLocal(item, 'synced'); });
-      cache = mergeById(local, remote);
-      return synchronizePending(cache).then(function () {
-        cache = mergeById(readLocal(), remote);
-        return clone(cache);
-      });
+      lastRemoteError = null;
+      cache = mergeById(localDrafts, remote);
+      return clone(cache);
     }).catch(function (error) {
       warnRemote(error, 'leitura');
-      return loadLocal(options);
+      throw error;
     });
   }
 
   function save(order) {
     var normalized = normalizeOrder(order);
-    var localSaved;
-    return saveLocal(normalized, 'pending').then(function (saved) {
-      localSaved = saved;
-      if (!getSupabaseClient()) return saved;
-      return saveRemote(saved).then(function (remoteSaved) {
-        return saveLocal(remoteSaved, 'synced');
-      }).catch(function (error) {
-        warnRemote(error, 'gravação');
-        return saveLocal(Object.assign({}, localSaved, {
-          syncStatus: 'pending',
-          syncError: normalizeText(error && error.message)
-        }), 'pending');
-      });
-    });
+    if (normalizeStatus(normalized.status) !== 'draft') {
+      return Promise.reject(commandBoundaryError('save'));
+    }
+    return saveLocal(normalized, 'local-draft');
+  }
+
+  function saveMock(order) {
+    assertMockDevelopment('saveMock');
+    return saveLocal(normalizeOrder(order), 'mock');
   }
 
   function remove(orderId) {
     var id = normalizeText(orderId);
-    return removeLocal(id).then(function (removed) {
-      var client = getSupabaseClient();
-      if (!client || !id) return removed;
-      return client.from(REMOTE_TABLE).delete().eq('external_id', id).then(function (result) {
-        if (result.error) warnRemote(result.error, 'remoção');
-        return removed;
-      }).catch(function (error) {
-        warnRemote(error, 'remoção');
-        return removed;
-      });
+    var draft = readLocal().find(function (item) {
+      return String(item.id) === id && (normalizeStatus(item.status) === 'draft' || item.syncStatus === 'local-draft');
     });
+    if (!draft) return Promise.reject(commandBoundaryError('remove'));
+    return removeLocal(id);
+  }
+
+  function removeMock(orderId) {
+    assertMockDevelopment('removeMock');
+    return removeLocal(orderId);
   }
 
   function list(filters) {
@@ -619,7 +679,13 @@
   function listLocal(filters) {
     filters = filters || {};
     var currentUser = filters.currentUser === false ? null : getSessionUser();
-    return clone(readLocal().filter(function (item) {
+    var policy = getProviderPolicy();
+    var source = readLocal().filter(function (item) {
+      return policy.mockDevelopmentActive
+        || normalizeStatus(item && item.status) === 'draft'
+        || item && item.syncStatus === 'local-draft';
+    });
+    return clone(source.filter(function (item) {
       if (filters.currentUser !== false && !matchesCurrentUser(item, currentUser)) return false;
       if (filters.status && item.status !== filters.status) return false;
       return true;
@@ -628,8 +694,11 @@
 
   function getById(orderId) {
     var id = normalizeText(orderId);
+    var policy = getProviderPolicy();
     if (!id) return Promise.resolve(null);
-    return load({ currentUser: false }).then(function (items) {
+    if (policy.remoteReadActive) return fetchRemoteOrderById(id);
+    if (!policy.mockDevelopmentActive) return Promise.reject(readAuthorityError());
+    return loadLocal({ currentUser: false }).then(function (items) {
       return clone((items || []).find(function (item) { return String(item.id) === id; }) || null);
     });
   }
@@ -655,20 +724,26 @@
     legacyStorageKey: LEGACY_STORAGE_KEY,
     normalize: normalizeOrder,
     normalizeStatus: normalizeStatus,
+    deriveScheduleAuthority: deriveScheduleAuthority,
     readLocal: readLocal,
     listLocal: listLocal,
     load: load,
     list: list,
     getById: getById,
     save: save,
+    saveMock: saveMock,
     remove: remove,
+    removeMock: removeMock,
     writeLocal: writeLocal,
     clearLocal: function () { writeLocal([]); },
     syncPending: function () { return synchronizePending(readLocal()); },
     getProviderStatus: function () {
+      var policy = getProviderPolicy();
       return Object.freeze({
-        provider: getSupabaseClient() ? 'supabase' : 'local',
-        fallbackActive: Boolean(lastRemoteError),
+        provider: policy.remoteReadActive ? 'supabase-read' : policy.mockDevelopmentActive ? 'mock-development' : 'blocked',
+        remoteReadActive: policy.remoteReadActive,
+        mockDevelopmentActive: policy.mockDevelopmentActive,
+        fallbackActive: false,
         lastError: lastRemoteError ? normalizeText(lastRemoteError.message) : ''
       });
     },

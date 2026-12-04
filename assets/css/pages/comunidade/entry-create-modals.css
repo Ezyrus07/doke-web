@@ -1,4 +1,4 @@
-/* Comunidade: entry/create modal composition on top of the shared Doke action modal system. */
+/* Community request modal compatibility and entry-dialog composition. */
 @import url("../../components/overlays/action-modal-system.css?v=20260715-modal-clean-lote2");
 
 body.community-modal-open {
@@ -20,20 +20,6 @@ body.community-modal-open {
 
 .community-action-modal__dialog[tabindex="-1"]:focus {
   outline: 0;
-}
-
-.community-action-cover > div {
-  min-height: 64px;
-  display: grid;
-  place-items: center;
-  padding: 12px 16px;
-  border: 1px solid #dce8f4;
-  border-radius: var(--radius-base);
-  background: #f8fbff;
-  color: #2c67a8;
-  font-size: 0.9rem;
-  line-height: 1.45;
-  font-weight: var(--doke-type-weight-display, 800);
 }
 
 .community-action-modal__feedback {
@@ -87,56 +73,6 @@ body.community-modal-open {
   }
 }
 
-
-.community-action-modal__dialog--create.doke-action-modal__surface {
-  max-height: calc(100dvh - 48px);
-}
-
-.community-action-modal__dialog--create .doke-action-modal__field textarea {
-  min-height: 88px;
-}
-
-@media (min-width: 721px) and (max-height: 820px) {
-  .community-action-modal__dialog--create .doke-action-modal__header {
-    padding-top: 28px;
-    padding-bottom: 12px;
-  }
-
-  .community-action-modal__dialog--create .doke-action-modal__eyebrow {
-    margin-bottom: 14px;
-  }
-
-  .community-action-modal__dialog--create .doke-action-modal__body {
-    gap: 10px;
-    padding-bottom: 16px;
-  }
-
-  .community-action-modal__dialog--create :is(.doke-action-modal__field input, .ui-select__trigger) {
-    min-height: 52px;
-    height: 52px;
-  }
-
-  .community-action-modal__dialog--create .doke-action-modal__field textarea {
-    min-height: 66px;
-    padding-block: 12px;
-  }
-
-  .community-action-modal__dialog--create .community-action-cover > div {
-    min-height: 46px;
-    padding-block: 10px;
-  }
-
-  .community-action-modal__dialog--create .doke-action-modal__footer {
-    padding-top: 16px;
-    padding-bottom: 20px;
-  }
-
-  .community-action-modal__dialog--create .doke-action-modal__footer .community-action-modal__button {
-    min-height: 50px;
-    height: 50px;
-  }
-}
-
 @media (max-width: 720px) {
   .community-action-modal__dialog.doke-action-modal__surface {
     width: 100%;
@@ -144,44 +80,6 @@ body.community-modal-open {
   }
 }
 
-
-/* v2 — compact action-modal rhythm for community entry/create
-   Root cause: the create flow was inheriting a large form-width modal surface and
-   overly tall controls, which made the dialog feel oversized relative to the
-   code-entry modal. Keep the shared action modal system, but tighten the
-   create composition locally because this page only needs a compact single-column form. */
-.community-action-modal__dialog--create.doke-action-modal__surface {
-  width: min(calc(100vw - 48px), 720px);
-  max-width: 720px;
-}
-
-.community-action-modal__dialog--create .doke-action-modal__body {
-  gap: 14px;
-}
-
-.community-action-modal__dialog--create .doke-action-modal__field :is(input, select) {
-  min-height: 54px;
-  height: 54px;
-}
-
-.community-action-modal__dialog--create .doke-action-modal__field textarea {
-  min-height: 76px;
-}
-
-.community-action-modal__dialog--create .community-action-cover > div {
-  min-height: 54px;
-}
-
-@media (max-width: 720px) {
-  .community-action-modal__dialog--create.doke-action-modal__surface {
-    width: 100%;
-    max-width: 100%;
-  }
-}
-
-/* Mobile community action modal scroll contract.
-   The create/join dialogs are taller than the visual viewport on phones; the
-   overlay itself must scroll instead of trapping scroll inside the body area. */
 @media (max-width: 720px) {
   .community-action-modal.doke-action-modal:not([hidden]) {
     align-items: start;
@@ -189,12 +87,6 @@ body.community-modal-open {
     overflow-x: hidden;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-  }
-
-  .community-action-modal__dialog.doke-action-modal__surface,
-  .community-action-modal__dialog--create.doke-action-modal__surface {
-    max-height: none;
-    overflow: visible;
   }
 
   .community-action-modal__dialog .doke-action-modal__form {
@@ -206,119 +98,21 @@ body.community-modal-open {
   }
 }
 
-
-/* Final create-community modal scroll contract.
-   Keep the footer/actions reachable when the dialog is taller than the visual
-   viewport. The modal surface owns the height, while only the form body scrolls. */
-.community-action-modal__dialog--create.doke-action-modal__surface {
-  max-height: min(860px, calc(100dvh - 40px));
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  overflow: hidden;
-}
-
-.community-action-modal__dialog--create .doke-action-modal__form {
-  min-height: 0;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  overflow: hidden;
-}
-
-.community-action-modal__dialog--create .doke-action-modal__body {
-  min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-}
-
-.community-action-modal__dialog--create .doke-action-modal__footer {
-  flex: 0 0 auto;
-}
-
-@media (min-width: 721px) and (max-height: 920px) {
-  .community-action-modal__dialog--create.doke-action-modal__surface {
-    max-height: calc(100dvh - 32px);
-  }
-
-  .community-action-modal__dialog--create .doke-action-modal__header {
-    padding-top: 24px;
-    padding-bottom: 12px;
-  }
-
-  .community-action-modal__dialog--create .doke-action-modal__eyebrow {
-    min-height: 30px;
-    margin-bottom: 12px;
-  }
-
-  .community-action-modal__dialog--create .doke-action-modal__title {
-    font-size: clamp(1.9rem, 3vw, 2.3rem);
-  }
-
-  .community-action-modal__dialog--create .doke-action-modal__text {
-    font-size: 0.94rem;
-    line-height: 1.42;
-  }
-
-  .community-action-modal__dialog--create .doke-action-modal__body {
-    gap: 10px;
-    padding-bottom: 14px;
-  }
-
-  .community-action-modal__dialog--create .doke-action-modal__field {
-    gap: 7px;
-  }
-
-  .community-action-modal__dialog--create :is(.doke-action-modal__field input, .ui-select__trigger, .doke-action-modal__field select) {
-    min-height: 50px;
-    height: 50px;
-  }
-
-  .community-action-modal__dialog--create .doke-action-modal__field textarea {
-    min-height: 62px;
-    padding-block: 11px;
-  }
-
-  .community-action-modal__dialog--create .community-action-cover > div {
-    min-height: 44px;
-    padding-block: 9px;
-  }
-
-  .community-action-modal__dialog--create .doke-action-modal__footer {
-    padding-top: 14px;
-    padding-bottom: 16px;
-  }
-
-  .community-action-modal__dialog--create .doke-action-modal__footer .community-action-modal__button {
-    min-height: 48px;
-    height: 48px;
-  }
-}
-
 @media (max-width: 720px) {
-  .community-action-modal.doke-action-modal:not([hidden]) {
-    align-items: start;
-    place-items: start center;
-    padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
-    overflow: hidden;
-  }
 
-  .community-action-modal__dialog.doke-action-modal__surface,
-  .community-action-modal__dialog--create.doke-action-modal__surface {
+  .community-action-modal__dialog.doke-action-modal__surface {
     max-height: calc(100dvh - 24px);
     overflow: hidden;
   }
 
-  .community-action-modal__dialog .doke-action-modal__form,
-  .community-action-modal__dialog--create .doke-action-modal__form {
+  .community-action-modal__dialog .doke-action-modal__form {
     min-height: 0;
     display: grid;
     grid-template-rows: minmax(0, 1fr) auto;
     overflow: hidden;
   }
 
-  .community-action-modal__dialog .doke-action-modal__body,
-  .community-action-modal__dialog--create .doke-action-modal__body {
+  .community-action-modal__dialog .doke-action-modal__body {
     min-height: 0;
     overflow-x: hidden;
     overflow-y: auto;
@@ -327,425 +121,6 @@ body.community-modal-open {
   }
 }
 
-/* Create-community wizard contract.
-   Keep the create flow in compact steps so the modal does not trap the user in
-   a tall single-page form. */
-.community-create-wizard .doke-action-modal__body {
-  overflow: hidden;
-}
-
-.community-create-progress {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin: 0 0 18px;
-}
-
-.community-create-progress__item {
-  min-height: 34px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 7px 10px;
-  border: 1px solid rgba(181, 207, 232, 0.72);
-  border-radius: 999px;
-  background: #f7fbff;
-  color: #6380a0;
-  font-size: 0.76rem;
-  line-height: 1.1;
-  font-weight: var(--doke-type-weight-display, 800);
-  text-align: center;
-}
-
-.community-create-progress__item.is-active {
-  border-color: rgba(39, 143, 127, 0.3);
-  background: rgba(39, 143, 127, 0.1);
-  color: #08796d;
-}
-
-.community-create-progress__item.is-complete {
-  border-color: rgba(42, 95, 144, 0.2);
-  background: rgba(42, 95, 144, 0.08);
-  color: #174d7d;
-}
-
-.community-create-step {
-  display: grid;
-  gap: 14px;
-  min-height: 0;
-}
-
-.community-create-step[hidden] {
-  display: none;
-}
-
-.community-create-step__intro {
-  display: grid;
-  gap: 4px;
-  color: #607895;
-  font-size: 0.88rem;
-  line-height: 1.38;
-  font-weight: 800;
-}
-
-.community-create-step__intro strong {
-  color: #07345f;
-  font-size: 1rem;
-}
-
-.community-create-members {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.community-create-member {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 10px;
-  align-items: center;
-  min-height: 58px;
-  padding: 10px 12px;
-  border: 1px solid rgba(181, 207, 232, 0.72);
-  border-radius: 18px;
-  background: #f8fbff;
-  color: #143c68;
-  cursor: pointer;
-}
-
-.community-create-member input {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.community-create-member:has(input:checked) {
-  border-color: rgba(39, 143, 127, 0.42);
-  background: rgba(39, 143, 127, 0.1);
-}
-
-.community-create-member__avatar {
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: #eaf3fb;
-  color: #0f4f7d;
-  font-size: 0.78rem;
-  font-weight: var(--doke-type-weight-display, 800);
-}
-
-.community-create-member__copy {
-  min-width: 0;
-  display: grid;
-  gap: 2px;
-}
-
-.community-create-member__copy strong,
-.community-create-member__copy small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.community-create-member__copy strong {
-  font-size: 0.88rem;
-  line-height: 1.1;
-  font-weight: var(--doke-type-weight-display, 800);
-}
-
-.community-create-member__copy small {
-  color: #6b82a0;
-  font-size: 0.74rem;
-  font-weight: 800;
-}
-
-.community-create-members__empty {
-  margin: 0;
-  padding: 14px;
-  border: 1px dashed rgba(181, 207, 232, 0.82);
-  border-radius: 18px;
-  color: #6b82a0;
-  font-size: 0.84rem;
-  font-weight: 800;
-  text-align: center;
-}
-
-.community-create-review {
-  display: grid;
-  gap: 10px;
-}
-
-.community-create-review > div {
-  display: grid;
-  gap: 3px;
-  padding: 12px 14px;
-  border: 1px solid rgba(181, 207, 232, 0.72);
-  border-radius: 18px;
-  background: #f8fbff;
-}
-
-.community-create-review span {
-  color: #6b82a0;
-  font-size: 0.74rem;
-  font-weight: var(--doke-type-weight-display, 800);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-
-.community-create-review strong {
-  color: #07345f;
-  font-size: 0.96rem;
-  font-weight: var(--doke-type-weight-display, 800);
-}
-
-@media (max-width: 720px) {
-  .community-action-modal__dialog--create.doke-action-modal__surface {
-    max-height: min(92dvh, 760px);
-  }
-
-  .community-create-wizard .doke-action-modal__body {
-    padding-bottom: 14px;
-  }
-
-  .community-create-progress {
-    gap: 6px;
-    margin-bottom: 14px;
-  }
-
-  .community-create-progress__item {
-    min-height: 30px;
-    padding-inline: 6px;
-    font-size: 0.68rem;
-  }
-
-  .community-create-members {
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-
-  .community-create-member {
-    min-height: 54px;
-  }
-}
-
-/* Create-community wizard v2 — match the shared stepped form rhythm and keep actions visible. */
-.community-action-modal__dialog--create.doke-action-modal__surface {
-  max-height: min(820px, calc(100dvh - 48px));
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  overflow: hidden;
-}
-
-.community-action-modal__dialog--create .doke-action-modal__header {
-  padding-bottom: 14px;
-}
-
-.community-action-modal__dialog--create .doke-action-modal__form {
-  min-height: 0;
-  display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
-  overflow: hidden;
-}
-
-.community-create-flow {
-  display: grid;
-  gap: 8px;
-  padding: 0 42px 12px;
-}
-
-.community-create-flow__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  color: #607895;
-  font-size: 0.82rem;
-  line-height: 1.2;
-  font-weight: var(--doke-type-weight-display, 800);
-}
-
-.community-create-flow__track {
-  height: 6px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: #e4edf6;
-}
-
-.community-create-flow__fill {
-  display: block;
-  width: 33.333%;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #2a6fb0, #174d7d);
-  transition: width 180ms ease;
-}
-
-.community-create-flow__fill[data-community-create-value="67"] {
-  width: 66.666%;
-}
-
-.community-create-flow__fill[data-community-create-value="100"] {
-  width: 100%;
-}
-
-.community-create-progress {
-  --community-create-step-count: 3;
-  display: grid;
-  grid-template-columns: repeat(var(--community-create-step-count), minmax(0, 1fr));
-  gap: 12px;
-  margin: 0;
-  padding: 0 42px 16px;
-}
-
-.community-create-progress__item {
-  min-height: 74px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-  border: 1px solid rgba(190, 210, 232, 0.82);
-  border-radius: 20px;
-  background: #fff;
-  color: #123d68;
-  text-align: left;
-  font: inherit;
-  cursor: default;
-  box-shadow: none;
-}
-
-.community-create-progress__item.is-active,
-.community-create-progress__item.is-complete {
-  border-color: rgba(42, 95, 144, 0.32);
-  background: #f8fbff;
-}
-
-.community-create-progress__bullet {
-  flex: 0 0 auto;
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  border-radius: 14px;
-  background: #edf3f9;
-  color: #0f4f7d;
-  font-size: 1rem;
-  font-weight: var(--doke-type-weight-display, 800);
-}
-
-.community-create-progress__item.is-active .community-create-progress__bullet,
-.community-create-progress__item.is-complete .community-create-progress__bullet {
-  background: #21649d;
-  color: #fff;
-}
-
-.community-create-progress__item > span:last-child {
-  min-width: 0;
-  display: grid;
-  gap: 2px;
-}
-
-.community-create-progress__item strong,
-.community-create-progress__item small {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.community-create-progress__item strong {
-  color: #07345f;
-  font-size: 0.92rem;
-  line-height: 1.1;
-  font-weight: var(--doke-type-weight-display, 800);
-}
-
-.community-create-progress__item small {
-  color: #607895;
-  font-size: 0.76rem;
-  line-height: 1.25;
-  font-weight: 800;
-}
-
-.community-action-modal__dialog--create .doke-action-modal__body {
-  min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  padding-top: 0;
-  padding-bottom: 16px;
-}
-
-.community-action-modal__dialog--create .doke-action-modal__footer {
-  flex: 0 0 auto;
-  padding-top: 14px;
-  padding-bottom: 18px;
-  background: #fff;
-  border-top: 1px solid rgba(190, 210, 232, 0.62);
-}
-
-@media (min-width: 721px) and (max-height: 840px) {
-  .community-action-modal__dialog--create.doke-action-modal__surface {
-    max-height: calc(100dvh - 32px);
-  }
-
-  .community-action-modal__dialog--create .doke-action-modal__header {
-    padding-top: 22px;
-    padding-bottom: 10px;
-  }
-
-  .community-action-modal__dialog--create .doke-action-modal__eyebrow {
-    margin-bottom: 12px;
-  }
-
-  .community-action-modal__dialog--create .doke-action-modal__title {
-    font-size: clamp(2rem, 4vw, 2.6rem);
-  }
-
-  .community-action-modal__dialog--create .doke-action-modal__text {
-    font-size: 0.92rem;
-    line-height: 1.36;
-  }
-
-  .community-create-flow {
-    padding-bottom: 10px;
-  }
-
-  .community-create-progress {
-    gap: 10px;
-    padding-bottom: 12px;
-  }
-
-  .community-create-progress__item {
-    min-height: 64px;
-    padding: 11px 12px;
-    border-radius: 18px;
-  }
-
-  .community-create-progress__bullet {
-    width: 34px;
-    height: 34px;
-    border-radius: 12px;
-  }
-
-  .community-action-modal__dialog--create .doke-action-modal__body {
-    gap: 10px;
-    padding-bottom: 12px;
-  }
-
-  .community-action-modal__dialog--create .doke-action-modal__field :is(input, select),
-  .community-action-modal__dialog--create .ui-select__trigger {
-    min-height: 50px;
-    height: 50px;
-  }
-
-  .community-action-modal__dialog--create .doke-action-modal__field textarea {
-    min-height: 64px;
-  }
-}
-
 @media (max-width: 720px) {
   .community-action-modal.doke-action-modal:not([hidden]) {
     align-items: stretch;
@@ -754,726 +129,6 @@ body.community-modal-open {
     overflow: hidden;
   }
 
-  .community-action-modal__dialog--create.doke-action-modal__surface {
-    width: 100%;
-    max-width: 100%;
-    max-height: calc(100dvh - 20px);
-    border-radius: 24px;
-  }
-
-  .community-action-modal__dialog--create .doke-action-modal__header {
-    padding: 22px 24px 10px;
-  }
-
-  .community-action-modal__dialog--create .doke-action-modal__title {
-    font-size: clamp(2rem, 10vw, 2.8rem);
-  }
-
-  .community-create-flow {
-    padding: 0 24px 10px;
-  }
-
-  .community-create-progress {
-    grid-template-columns: 1fr;
-    gap: 8px;
-    padding: 0 24px 12px;
-  }
-
-  .community-create-progress__item {
-    min-height: 54px;
-    padding: 9px 12px;
-    border-radius: 16px;
-  }
-
-  .community-create-progress__bullet {
-    width: 32px;
-    height: 32px;
-    border-radius: 11px;
-  }
-
-  .community-action-modal__dialog--create .doke-action-modal__body {
-    padding-inline: 24px;
-  }
-
-  .community-action-modal__dialog--create .doke-action-modal__footer {
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    padding: 12px 24px max(14px, env(safe-area-inset-bottom));
-  }
-
-  .community-action-modal__dialog--create .doke-action-modal__footer .community-action-modal__button {
-    min-height: 48px;
-    height: 48px;
-  }
-}
-
-/* Create-community wizard v3 — compact viewport-safe desktop/tablet contract.
-   Root cause: the stepped modal could still exceed short desktop viewports, so
-   the footer actions were clipped by the viewport instead of staying available.
-   Keep the existing wizard anatomy and make the surface own a safer height while
-   the body scrolls internally only when necessary. */
-.community-action-modal.doke-action-modal:has(.community-action-modal__dialog--create):not([hidden]) {
-  align-items: center;
-  place-items: center;
-  padding: 24px;
-  overflow: hidden;
-}
-
-.community-action-modal__dialog--create.doke-action-modal__surface {
-  height: min(760px, calc(100dvh - 64px));
-  max-height: calc(100dvh - 64px);
-}
-
-.community-action-modal__dialog--create .doke-action-modal__header {
-  padding-top: 26px;
-  padding-bottom: 10px;
-}
-
-.community-action-modal__dialog--create .doke-action-modal__eyebrow {
-  min-height: 28px;
-  margin-bottom: 12px;
-}
-
-.community-action-modal__dialog--create .doke-action-modal__title {
-  font-size: clamp(2rem, 3.5vw, 2.8rem);
-}
-
-.community-action-modal__dialog--create .doke-action-modal__text {
-  max-width: 500px;
-  font-size: 0.94rem;
-  line-height: 1.36;
-}
-
-.community-create-flow {
-  padding-bottom: 8px;
-}
-
-.community-create-progress {
-  padding-bottom: 10px;
-}
-
-.community-create-progress__item {
-  min-height: 58px;
-  padding: 10px 12px;
-  border-radius: 18px;
-}
-
-.community-create-progress__bullet {
-  width: 34px;
-  height: 34px;
-  border-radius: 12px;
-}
-
-.community-action-modal__dialog--create .doke-action-modal__body {
-  gap: 10px;
-  padding-bottom: 12px;
-}
-
-.community-action-modal__dialog--create .doke-action-modal__field {
-  gap: 6px;
-}
-
-.community-action-modal__dialog--create .doke-action-modal__field :is(input, select),
-.community-action-modal__dialog--create .ui-select__trigger {
-  min-height: 48px;
-  height: 48px;
-}
-
-.community-action-modal__dialog--create .doke-action-modal__field textarea {
-  min-height: 58px;
-  height: 58px;
-}
-
-.community-action-modal__dialog--create .doke-action-modal__footer {
-  padding-top: 12px;
-  padding-bottom: 14px;
-}
-
-.community-action-modal__dialog--create .doke-action-modal__footer .community-action-modal__button {
-  min-height: 46px;
-  height: 46px;
-}
-
-@media (max-width: 720px) {
-  .community-action-modal.doke-action-modal:has(.community-action-modal__dialog--create):not([hidden]) {
-    align-items: stretch;
-    place-items: stretch;
-    padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
-  }
-
-  .community-action-modal__dialog--create.doke-action-modal__surface {
-    height: calc(100dvh - 20px);
-    max-height: calc(100dvh - 20px);
-  }
-}
-
-/* Inline community creation flow: this replaces the large create modal with a page section. */
-.community-create-page[hidden] {
-  display: none;
-}
-
-.community-create-page {
-  display: grid;
-  gap: 24px;
-  width: min(100%, 980px);
-  margin-inline: 0 auto;
-  padding: clamp(22px, 3vw, 36px);
-  border: 1px solid rgba(24, 75, 118, 0.1);
-  border-radius: 32px;
-  background: #fff;
-  box-shadow: 0 20px 54px rgba(24, 75, 118, 0.1);
-}
-
-.community-create-page__header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.community-create-page__intro {
-  display: grid;
-  gap: 12px;
-  max-width: 660px;
-}
-
-.community-create-page__title {
-  margin: 0;
-  color: #073e78;
-  font-size: clamp(2.2rem, 4vw, 3.4rem);
-  line-height: 0.98;
-  letter-spacing: var(--doke-type-tracking-display, -0.045em);
-}
-
-.community-create-page__text {
-  max-width: 560px;
-  margin: 0;
-  color: #6f83a1;
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.5;
-}
-
-.community-create-page__back {
-  flex: 0 0 auto;
-  min-height: 44px;
-  border-radius: 999px;
-}
-
-.community-create-wizard--page {
-  display: grid;
-  gap: 18px;
-  max-width: 920px;
-}
-
-.community-create-wizard--page .community-create-progress {
-  max-width: 780px;
-}
-
-.community-create-page__body {
-  display: grid;
-  gap: 16px;
-  max-width: 760px;
-}
-
-.community-create-page__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  max-width: 760px;
-  padding-top: 4px;
-  border-top: 1px solid rgba(24, 75, 118, 0.1);
-}
-
-.community-create-page__actions .community-action-modal__button {
-  min-width: 160px;
-  min-height: 48px;
-}
-
-@media (max-width: 900px) {
-  .community-create-page {
-    gap: 20px;
-    padding: 22px;
-    border-radius: 26px;
-  }
-
-  .community-create-page__header {
-    display: grid;
-  }
-
-  .community-create-page__back {
-    justify-self: start;
-  }
-}
-
-@media (max-width: 640px) {
-  .community-create-page {
-    padding: 18px;
-    border-radius: 22px;
-  }
-
-  .community-create-page__title {
-    font-size: clamp(2rem, 11vw, 2.8rem);
-  }
-
-  .community-create-page__actions {
-    display: grid;
-    grid-template-columns: 1fr;
-  }
-
-  .community-create-page__actions .community-action-modal__button {
-    width: 100%;
-    min-width: 0;
-  }
-}
-
-
-/* Compact inline community creation flow. The creation flow is a focused card, not a full hero/page. */
-.community-create-page {
-  gap: 16px;
-  width: min(100%, 720px);
-  max-width: 720px;
-  padding: clamp(18px, 2vw, 24px);
-  border-radius: 26px;
-  box-shadow: 0 16px 42px rgba(24, 75, 118, 0.08);
-}
-
-.community-create-page__header {
-  align-items: flex-start;
-  gap: 14px;
-}
-
-.community-create-page__intro {
-  gap: 8px;
-  max-width: 520px;
-}
-
-.community-create-page__title {
-  font-size: clamp(1.9rem, 3.2vw, 2.5rem);
-  line-height: 1;
-  letter-spacing: -0.055em;
-}
-
-.community-create-page__text {
-  max-width: 520px;
-  font-size: 0.9rem;
-  line-height: 1.35;
-}
-
-.community-create-page__back {
-  min-height: 36px;
-  padding: 0 12px;
-  font-size: 0.78rem;
-}
-
-.community-create-wizard--page {
-  gap: 12px;
-  max-width: 100%;
-}
-
-.community-create-flow {
-  gap: 6px;
-  padding-inline: 0;
-}
-
-.community-create-flow__top {
-  padding-inline: 0;
-  font-size: 0.78rem;
-}
-
-.community-create-progress {
-  gap: 8px;
-  padding: 0 0 6px;
-}
-
-.community-create-progress__item {
-  min-height: 48px;
-  gap: 8px;
-  padding: 8px 10px;
-  border-radius: 16px;
-}
-
-.community-create-progress__bullet {
-  width: 30px;
-  height: 30px;
-  border-radius: 11px;
-  font-size: 0.86rem;
-}
-
-.community-create-progress__item strong {
-  font-size: 0.82rem;
-}
-
-.community-create-progress__item small {
-  font-size: 0.68rem;
-}
-
-.community-create-page__body {
-  max-width: 100%;
-  gap: 12px;
-}
-
-.community-create-page__body .doke-modal-field,
-.community-create-page__body .doke-action-modal__field {
-  gap: 6px;
-}
-
-.community-create-page__body :is(.doke-input, .doke-select, .doke-textarea) {
-  min-height: 48px;
-  border-radius: 16px;
-  font-size: 0.9rem;
-}
-
-.community-create-page__body .doke-textarea {
-  min-height: 84px;
-}
-
-.community-create-step__intro {
-  gap: 2px;
-  margin-bottom: 2px;
-}
-
-.community-create-members {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.community-create-member {
-  flex: 0 1 auto;
-  min-width: min(100%, 210px);
-  min-height: 46px;
-  padding: 8px 10px;
-  border-radius: 16px;
-}
-
-.community-create-member__avatar {
-  width: 30px;
-  height: 30px;
-  border-radius: 10px;
-  font-size: 0.72rem;
-}
-
-.community-create-review {
-  gap: 8px;
-}
-
-.community-create-review > div {
-  min-height: 54px;
-  padding: 10px 12px;
-  border-radius: 16px;
-}
-
-.community-create-page__actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-  max-width: 100%;
-  padding-top: 10px;
-}
-
-.community-create-page__actions [hidden],
-.community-create-page__actions [aria-hidden="true"] {
-  display: none;
-}
-
-.community-create-page__actions .community-action-modal__button {
-  flex: 0 0 auto;
-  min-width: 128px;
-  min-height: 44px;
-  padding: 0 18px;
-}
-
-.community-create-page__actions .community-action-modal__button--ghost {
-  min-width: 112px;
-}
-
-@media (max-width: 900px) {
-  .community-create-page {
-    width: min(100%, 680px);
-  }
-}
-
-@media (max-width: 640px) {
-  .community-create-page {
-    padding: 16px;
-    border-radius: 20px;
-  }
-
-  .community-create-page__header {
-    gap: 12px;
-  }
-
-  .community-create-page__title {
-    font-size: clamp(1.7rem, 9vw, 2.25rem);
-  }
-
-  .community-create-progress {
-    grid-template-columns: 1fr;
-  }
-
-  .community-create-progress__item {
-    min-height: 44px;
-  }
-
-  .community-create-page__actions {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    display: grid;
-  }
-
-  .community-create-page__actions .community-action-modal__button {
-    width: 100%;
-    min-width: 0;
-  }
-}
-
-/* Inline create flow polish: it is part of the community page, not a modal/card. */
-.community-create-page {
-  width: min(100%, 720px);
-  max-width: 720px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.community-create-page__header {
-  align-items: flex-start;
-  padding: 0 0 4px;
-}
-
-.community-create-page__title {
-  font-size: clamp(1.8rem, 3vw, 2.35rem);
-}
-
-.community-create-page__text {
-  max-width: 460px;
-  font-size: 0.88rem;
-}
-
-.community-create-wizard--page {
-  padding: 0;
-}
-
-.community-create-wizard--page .community-create-progress {
-  max-width: 100%;
-}
-
-.community-create-wizard--page .community-create-page__actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: center;
-  gap: 10px;
-  margin-top: 4px;
-  padding-top: 12px;
-}
-
-.community-create-wizard--page .community-create-page__actions .community-action-modal__button {
-  width: 100%;
-  min-width: 0;
-}
-
-.community-create-wizard--page[data-community-create-current-step="details"] [data-community-create-prev],
-.community-create-wizard--page[data-community-create-current-step="details"] [data-community-create-submit],
-.community-create-wizard--page[data-community-create-current-step="members"] [data-community-create-cancel],
-.community-create-wizard--page[data-community-create-current-step="members"] [data-community-create-submit],
-.community-create-wizard--page[data-community-create-current-step="review"] [data-community-create-cancel],
-.community-create-wizard--page[data-community-create-current-step="review"] [data-community-create-next] {
-  display: none;
-}
-
-.community-create-wizard--page[data-community-create-current-step="details"] [data-community-create-cancel],
-.community-create-wizard--page[data-community-create-current-step="details"] [data-community-create-next],
-.community-create-wizard--page[data-community-create-current-step="members"] [data-community-create-prev],
-.community-create-wizard--page[data-community-create-current-step="members"] [data-community-create-next],
-.community-create-wizard--page[data-community-create-current-step="review"] [data-community-create-prev],
-.community-create-wizard--page[data-community-create-current-step="review"] [data-community-create-submit] {
-  display: inline-flex;
-}
-
-@media (max-width: 640px) {
-  .community-create-page {
-    width: 100%;
-  }
-
-  .community-create-page__header {
-    display: grid;
-    gap: 10px;
-  }
-
-  .community-create-page__back {
-    justify-self: start;
-  }
-}
-
-
-/* Final inline create flow: white section surface, no modal chrome, exactly two actions per step. */
-.community-create-page {
-  width: min(100%, 720px);
-  max-width: 720px;
-  margin: 0;
-  padding: clamp(18px, 2.2vw, 26px);
-  border: 1px solid rgba(24, 75, 118, 0.08);
-  border-radius: 24px;
-  background: #fff;
-  box-shadow: 0 18px 42px rgba(24, 75, 118, 0.08);
-}
-
-.community-create-page__header {
-  display: block;
-  padding: 0;
-}
-
-.community-create-page__intro {
-  display: grid;
-  gap: 6px;
-}
-
-.community-create-page__title {
-  margin: 0;
-  font-size: clamp(1.85rem, 3vw, 2.4rem);
-  line-height: 0.95;
-}
-
-.community-create-page__text {
-  max-width: 520px;
-  margin: 0;
-  font-size: 0.92rem;
-  line-height: 1.35;
-}
-
-.community-create-page__back,
-.community-create-page .community-action-modal__eyebrow {
-  display: none;
-}
-
-.community-create-wizard--page {
-  padding: 0;
-}
-
-.community-create-page__actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 8px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(24, 75, 118, 0.1);
-}
-
-.community-create-page__actions .community-action-modal__button {
-  width: 100%;
-  min-width: 0;
-  min-height: 48px;
-}
-
-.community-create-page__actions > [hidden],
-.community-create-page__actions > [aria-hidden="true"],
-.community-create-wizard--page[data-community-create-current-step="details"] [data-community-create-prev],
-.community-create-wizard--page[data-community-create-current-step="details"] [data-community-create-submit],
-.community-create-wizard--page[data-community-create-current-step="members"] [data-community-create-cancel],
-.community-create-wizard--page[data-community-create-current-step="members"] [data-community-create-submit],
-.community-create-wizard--page[data-community-create-current-step="review"] [data-community-create-cancel],
-.community-create-wizard--page[data-community-create-current-step="review"] [data-community-create-next] {
-  display: none;
-}
-
-.community-create-wizard--page[data-community-create-current-step="details"] [data-community-create-cancel],
-.community-create-wizard--page[data-community-create-current-step="details"] [data-community-create-next],
-.community-create-wizard--page[data-community-create-current-step="members"] [data-community-create-prev],
-.community-create-wizard--page[data-community-create-current-step="members"] [data-community-create-next],
-.community-create-wizard--page[data-community-create-current-step="review"] [data-community-create-prev],
-.community-create-wizard--page[data-community-create-current-step="review"] [data-community-create-submit] {
-  display: inline-flex;
-}
-
-@media (max-width: 640px) {
-  .community-create-page {
-    width: 100%;
-    padding: 18px 16px;
-    border-radius: 20px;
-  }
-
-  .community-create-page__actions {
-    gap: 10px;
-  }
-}
-
-/* Inline community creation: cover upload and lightweight input rhythm. */
-.community-create-cover-upload {
-  display: grid;
-  gap: 10px;
-}
-
-.community-create-cover-upload__controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.community-create-cover-upload__button,
-.community-create-cover-upload__remove {
-  min-height: 42px;
-  padding-inline: 16px;
-}
-
-.community-create-cover-preview,
-.community-action-cover > [data-community-review-cover] {
-  min-height: 86px;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border: 1px dashed rgba(44, 103, 168, 0.28);
-  border-radius: 18px;
-  background: linear-gradient(135deg, rgba(42, 95, 144, 0.08), rgba(41, 143, 127, 0.08));
-  color: #315b87;
-  font-size: 0.86rem;
-  font-weight: var(--doke-type-weight-display, 800);
-}
-
-.community-create-cover-preview.has-cover,
-.community-action-cover > [data-community-review-cover].has-cover {
-  min-height: 128px;
-  position: relative;
-  align-items: end;
-  justify-items: start;
-  border-style: solid;
-  background: #eef6ff;
-}
-
-.community-create-cover-preview img,
-.community-action-cover > [data-community-review-cover] img {
-  width: 100%;
-  height: 100%;
-  min-height: 128px;
-  object-fit: cover;
-  grid-area: 1 / 1;
-}
-
-.community-create-cover-preview.has-cover span,
-.community-action-cover > [data-community-review-cover].has-cover span {
-  grid-area: 1 / 1;
-  position: relative;
-  margin: 12px;
-  padding: 7px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
-  color: #0d3e71;
-  box-shadow: 0 10px 28px rgba(24, 75, 118, 0.14);
-}
-
-@media (max-width: 640px) {
-  .community-create-cover-upload__controls {
-    display: grid;
-    grid-template-columns: 1fr;
-  }
-
-  .community-create-cover-upload__button,
-  .community-create-cover-upload__remove {
-    width: 100%;
-  }
 }
 
 body[data-page="comunidade"] .page-header-context__action[data-community-create],
@@ -1507,462 +162,262 @@ body[data-page="comunidade"] .orders-page-header__hero-chip[data-community-creat
   color: #fff;
 }
 
-
-/* MVP cover contract: previews stay compact and use the same landscape crop as community cards. */
-.community-create-cover-preview.has-cover,
-.community-action-cover > [data-community-review-cover].has-cover {
-  width: 100%;
-  min-height: 0;
-  aspect-ratio: 16 / 9;
-  max-height: 280px;
-}
-
-.community-create-cover-preview img,
-.community-action-cover > [data-community-review-cover] img {
-  min-height: 0;
-  object-position: center 35%;
-}
-
-/* 2026-07-21 — Canonical form-page alignment for inline community creation.
-   Responsibility: comunidade-specific composition around shared form controls/stepper. */
-body[data-page="comunidade"] .community-create-page.doke-form-page-card {
-  width: min(100%, 820px);
-  max-width: 820px;
-  padding: clamp(22px, 3vw, 34px);
-  border: 0;
-  border-radius: 24px;
-  background: #fff;
-  box-shadow: 0 18px 42px rgba(24, 75, 118, 0.08);
-}
-
-body[data-page="comunidade"] .community-create-page__intro {
-  gap: 5px;
-}
-
-body[data-page="comunidade"] .community-create-page__title {
-  font-size: clamp(1.75rem, 3vw, 2.2rem);
-  line-height: 1.05;
-  letter-spacing: -0.035em;
-}
-
-body[data-page="comunidade"] .community-create-page__text {
-  max-width: 620px;
-  color: #667b96;
-  font-size: 0.9rem;
-}
-
-body[data-page="comunidade"] .community-create-flow {
-  display: none;
-}
-
-body[data-page="comunidade"] .community-create-progress.doke-flow-steps {
-  margin-top: 24px;
-  margin-bottom: 30px;
-}
-
-body[data-page="comunidade"] .community-create-progress__item.doke-flow-step {
-  min-height: 58px;
-}
-
-body[data-page="comunidade"] .community-create-progress__item.doke-flow-step > span:not(.community-create-progress__bullet) {
-  width: 100%;
-  min-width: 0;
-}
-
-body[data-page="comunidade"] .community-create-progress__item.doke-flow-step small {
-  display: none;
-}
-
-body[data-page="comunidade"] .community-create-page__body {
-  padding: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-body[data-page="comunidade"] .community-create-step:not([hidden]) {
-  display: grid;
-  gap: 18px;
-}
-
-body[data-page="comunidade"] .community-create-page__body .doke-modal-field,
-body[data-page="comunidade"] .community-create-page__body .doke-action-modal__field {
-  gap: 8px;
-  margin: 0;
-}
-
-body[data-page="comunidade"] .community-create-page__body :is(.doke-modal-field, .doke-action-modal__field) > span:first-child {
-  color: #173f66;
-  font-size: 0.82rem;
-  font-weight: 700;
-  line-height: 1.25;
-}
-
-body[data-page="comunidade"] .community-create-page__body :is(.doke-input, .doke-select, .doke-textarea, .ui-select__trigger) {
-  min-height: 48px;
-  border: 1px solid rgba(24, 75, 118, 0.09);
-  border-radius: 14px;
-  background: #f8fbfe;
-  box-shadow: none;
-}
-
-body[data-page="comunidade"] .community-create-page__body :is(.doke-input, .doke-select, .doke-textarea, .ui-select__trigger):is(:hover, :focus, :focus-visible),
-body[data-page="comunidade"] .community-create-page__body .ui-select.is-open .ui-select__trigger {
-  border-color: rgba(42, 95, 144, 0.32);
-  background: #fff;
-  box-shadow: 0 0 0 3px rgba(42, 95, 144, 0.08);
-  outline: 0;
-}
-
-body[data-page="comunidade"] .community-create-page__body .doke-textarea {
-  min-height: 116px;
-  resize: vertical;
-}
-
-body[data-page="comunidade"] .community-create-cover-upload {
-  gap: 10px;
-  padding-top: 2px;
-}
-
-body[data-page="comunidade"] .community-create-cover-upload__controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-body[data-page="comunidade"] .community-create-cover-upload__button,
-body[data-page="comunidade"] .community-create-cover-upload__remove {
-  min-height: 40px;
-  padding-inline: 14px;
-  border: 0;
-  background: #f3f7fb;
-  box-shadow: none;
-}
-
-body[data-page="comunidade"] .community-create-cover-upload__remove[hidden] {
-  display: none;
-}
-
-body[data-page="comunidade"] .community-create-cover-preview,
-body[data-page="comunidade"] .community-action-cover > [data-community-review-cover] {
-  min-height: 92px;
-  border: 1px dashed rgba(42, 95, 144, 0.2);
-  border-radius: 16px;
-  background: #f7fafc;
-  color: #456888;
-  box-shadow: none;
-  font-size: 0.82rem;
-  font-weight: 650;
-}
-
-body[data-page="comunidade"] .community-create-page__actions {
-  position: sticky;
-  bottom: 0;
-  z-index: 3;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-  gap: 10px;
-  margin: 28px -10px -12px;
-  padding: 14px 10px 12px;
-  border-top: 0;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 -12px 28px rgba(24, 75, 118, 0.06);
-  backdrop-filter: blur(12px);
-}
-
-body[data-page="comunidade"] .community-create-page__actions .community-action-modal__button {
-  min-height: 46px;
-  border-radius: 12px;
-}
-
-body[data-page="comunidade"] .community-create-page__actions .community-action-modal__button--ghost {
-  background: #f3f7fb;
-  color: #173f66;
-}
-
-@media (max-width: 640px) {
-  body[data-page="comunidade"] .community-create-page.doke-form-page-card {
-    width: 100%;
-    padding: 20px 16px;
-    border-radius: 20px;
-  }
-
-  body[data-page="comunidade"] .community-create-page__title {
-    font-size: 1.65rem;
-  }
-
-  body[data-page="comunidade"] .community-create-progress.doke-flow-steps {
-    margin-top: 20px;
-    margin-bottom: 24px;
-  }
-
-  body[data-page="comunidade"] .community-create-cover-upload__controls {
-    display: flex;
-    flex-wrap: wrap;
-  }
-
-  body[data-page="comunidade"] .community-create-cover-upload__button,
-  body[data-page="comunidade"] .community-create-cover-upload__remove {
-    width: auto;
-  }
-
-  body[data-page="comunidade"] .community-create-page__actions {
-    margin-inline: -4px;
-    margin-bottom: -8px;
-    padding-inline: 4px;
-  }
-}
-
-/* 2026-07-21 — Single-surface correction for inline community creation.
-   Keep the outer form page as the only perceptible plane. */
-body[data-page="comunidade"] .community-create-page.doke-form-page-card {
-  width: min(100%, 760px);
-  max-width: 760px;
-  gap: 22px;
-  padding: clamp(24px, 3vw, 34px);
-  border: 0;
-  border-radius: 24px;
-  background: #fff;
-  box-shadow: 0 18px 42px rgba(24, 75, 118, 0.08);
-}
-
-body[data-page="comunidade"] .community-create-wizard--page {
-  display: grid;
-  gap: 24px;
-  width: 100%;
-  max-width: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-body[data-page="comunidade"] .community-create-progress.doke-flow-steps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  width: 100%;
-  max-width: none;
-  margin: 2px 0 4px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-body[data-page="comunidade"] .community-create-progress__item.doke-flow-step {
-  min-width: 0;
-  min-height: 62px;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 5px;
-  padding: 8px 6px;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
-  box-shadow: none;
-  color: #173f66;
-  text-align: center;
-}
-
-body[data-page="comunidade"] .community-create-progress__item.doke-flow-step:hover {
-  background: rgba(243, 247, 251, 0.72);
-}
-
-body[data-page="comunidade"] .community-create-progress__item.doke-flow-step:is(.is-active, .is-complete) {
-  background: #f3f7fb;
-}
-
-body[data-page="comunidade"] .community-create-progress__item.doke-flow-step > span:not(.community-create-progress__bullet) {
-  width: 100%;
-  min-width: 0;
-  display: block;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-body[data-page="comunidade"] .community-create-progress__bullet {
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  border: 3px solid #fff;
-  border-radius: 999px;
-  background: #edf2f7;
-  color: #617792;
-  box-shadow: 0 0 0 1px rgba(24, 75, 118, 0.06);
-  font-size: 0.72rem;
-  font-weight: 700;
-}
-
-body[data-page="comunidade"] .community-create-progress__item.is-active .community-create-progress__bullet {
-  background: var(--color-primary, #2a5f90);
-  color: #fff;
-  box-shadow: 0 7px 18px rgba(42, 95, 144, 0.2);
-}
-
-body[data-page="comunidade"] .community-create-progress__item.is-complete .community-create-progress__bullet {
-  background: var(--color-secondary, #298f7f);
-  color: #fff;
-}
-
-body[data-page="comunidade"] .community-create-progress__item strong {
-  display: block;
-  margin: 0;
-  color: #173f66;
-  font-size: 0.72rem;
-  line-height: 1.15;
-}
-
-body[data-page="comunidade"] .community-create-progress__item small {
-  display: none;
-}
-
-body[data-page="comunidade"] .community-create-page__body {
-  width: 100%;
-  max-width: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-body[data-page="comunidade"] .community-create-step:not([hidden]) {
-  display: grid;
-  gap: 20px;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-body[data-page="comunidade"] .community-create-page__body :is(.doke-input, .doke-select, .doke-textarea, .ui-select__trigger) {
-  min-height: 50px;
-  border: 1px solid rgba(24, 75, 118, 0.1);
-  border-radius: 13px;
-  background: #f8fafc;
-  box-shadow: none;
-}
-
-body[data-page="comunidade"] .community-create-page__body .doke-textarea {
-  min-height: 112px;
-}
-
-body[data-page="comunidade"] .community-create-cover-preview,
-body[data-page="comunidade"] .community-action-cover > [data-community-review-cover] {
-  min-height: 88px;
-  border: 1px dashed rgba(42, 95, 144, 0.18);
-  border-radius: 14px;
-  background: #f8fafc;
-}
-
-body[data-page="comunidade"] .community-create-page__actions {
-  position: static;
-  z-index: auto;
-  width: 100%;
-  max-width: none;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-  gap: 10px;
-  margin: 4px 0 0;
-  padding: 18px 0 0;
-  border-top: 1px solid rgba(24, 75, 118, 0.08);
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  backdrop-filter: none;
-}
-
-body[data-page="comunidade"] .community-create-page__actions .community-action-modal__button {
-  min-height: 46px;
-  border-radius: 12px;
-}
-
-@media (max-width: 640px) {
-  body[data-page="comunidade"] .community-create-page.doke-form-page-card {
-    width: 100%;
-    gap: 20px;
-    padding: 22px 16px;
-    border-radius: 20px;
-  }
-
-  body[data-page="comunidade"] .community-create-progress.doke-flow-steps {
-    gap: 5px;
-  }
-
-  body[data-page="comunidade"] .community-create-progress__item.doke-flow-step {
-    min-height: 58px;
-    padding: 7px 3px;
-  }
-
-  body[data-page="comunidade"] .community-create-page__actions {
-    margin: 2px 0 0;
-    padding: 16px 0 0;
-  }
-}
-
-/* 2026-07-21 — V12: remove the remaining nested-sheet effect.
-   The outer creation card is the only white surface; every internal wrapper stays flat. */
-body[data-page="comunidade"] .community-create-page.doke-form-page-card {
+/* Creation and invite entry share the native overlay and modal surface. */
+body:has(.community-entry-dialog[open]) {
   overflow: hidden;
 }
 
-body[data-page="comunidade"] .community-create-page :is(
-  .community-create-wizard--page,
-  .community-create-page__body,
-  .community-create-step,
-  .community-create-cover-upload,
-  .community-create-cover-upload__controls,
-  .community-create-page__actions,
-  fieldset
-) {
-  border: 0;
-  border-radius: 0;
+.community-entry-dialog::backdrop {
+  background: var(--modal-backdrop-bg, rgba(17, 36, 59, 0.58));
+  backdrop-filter: var(--modal-backdrop-blur, blur(14px) saturate(115%));
+}
+
+.community-entry-dialog[open] .community-entry-surface {
+  --modal-footer-shadow: none;
+  display: grid;
+  padding-inline: 0;
+  max-inline-size: 620px;
+}
+
+.community-entry-dialog[data-community-code-modal] .community-entry-surface {
+  max-inline-size: 460px;
+}
+
+.community-entry-dialog .community-entry-surface .doke-modal-header .doke-modal-title {
+  font-size: clamp(1.35rem, 3vw, 1.8rem);
+}
+
+.community-entry-dialog .community-entry-surface .doke-modal-field {
   background: transparent;
   box-shadow: none;
-  filter: none;
 }
 
-body[data-page="comunidade"] .community-create-wizard--page {
+.community-entry-dialog .doke-modal-description {
+  margin: 0;
+  font-size: .9rem;
+  font-weight: 400;
+}
+
+.community-entry-dialog .community-entry-body {
+  align-content: start;
+  gap: var(--space-3, 12px);
+}
+
+.community-entry-dialog .doke-modal-surface[data-modal-control-style="outline"] .doke-modal-field [aria-invalid="true"] {
+  border-color: var(--color-danger, #a93d3d);
+}
+
+.community-entry-dialog .community-entry-surface :is(input, select, textarea, button):focus-visible,
+.community-entry-dialog [data-community-cover-input]:focus-visible + label {
+  outline: 2px solid var(--color-primary, #2a5f90);
+  outline-offset: 2px;
+}
+
+.community-entry-stepper {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-1, 4px);
+}
+
+.community-entry-stepper .community-entry-step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1, 4px);
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding-inline: 4px;
+  border: 0;
+  border-radius: var(--radius-sm, 10px);
+  background: transparent;
+  box-shadow: none;
+  white-space: normal;
+  font-size: .8rem;
+}
+
+.community-entry-step .doke-flow-step__dot {
+  inline-size: 22px;
+  block-size: 22px;
+  flex: 0 0 22px;
+  background: var(--color-surface-muted, #edf2f7);
+  color: var(--doke-meta-text, #52667b);
+  box-shadow: none;
+}
+
+.community-entry-stepper .community-entry-step[aria-current="step"] {
+  background: var(--color-primary-soft, #edf6fc);
+  color: var(--color-primary-strong, #17466e);
+}
+
+.community-entry-step[aria-current="step"] .doke-flow-step__dot {
+  background: var(--color-primary, #2a5f90);
+  color: #fff;
+}
+
+.community-entry-step.is-complete .doke-flow-step__dot {
+  background: var(--doke-state-success-bg-muted, #e5f4ee);
+  color: var(--doke-state-success-text-status, #22634e);
+}
+
+.community-entry-body .community-create-step:not([hidden]),
+.community-entry-dialog .community-create-cover-upload {
+  min-inline-size: 0;
+  display: grid;
+  gap: var(--space-3, 12px);
+}
+
+.community-entry-body :is(h3, p, dd) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.community-entry-dialog .community-create-step__intro {
+  display: grid;
+  gap: 4px;
+  color: var(--doke-meta-text, #52667b);
+}
+
+.community-entry-dialog .community-create-members,
+.community-entry-review {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.community-entry-member {
+  display: grid;
+  grid-template-columns: auto 36px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-block-size: 48px;
+  padding: 6px 8px;
+  border: 1px solid var(--doke-border-subtle, #cbdbe8);
+  border-radius: var(--radius-sm, 10px);
+}
+
+.community-entry-member .doke-avatar {
+  --doke-avatar-size: 36px;
+}
+
+.community-entry-member :is(small,strong) {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.community-entry-review > div:not([hidden]) {
+  display: grid;
+  gap: 4px;
+  padding-block: 6px;
+  border-block-end: 1px solid var(--doke-border-subtle, #cbdbe8);
+}
+
+.community-entry-review dt {
+  color: var(--doke-meta-text, #52667b);
+  font-size: .8rem;
+  font-weight: 600;
+}
+
+.community-entry-dialog .community-create-cover-upload__controls,
+.community-entry-cover {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.community-entry-dialog .community-create-cover-upload__controls {
   position: relative;
-  isolation: isolate;
 }
 
-body[data-page="comunidade"] .community-create-page__body {
-  overflow: visible;
+.community-entry-dialog .community-entry-surface .community-create-cover-upload__controls .sr-only[data-community-cover-input] {
+  inline-size: 1px;
+  block-size: 1px;
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: 0;
+  margin: 0;
+  inset-inline-start: 0;
 }
 
-body[data-page="comunidade"] .community-create-page__actions {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 0;
+.community-entry-dialog .community-create-cover-upload__controls label {
+  cursor: pointer;
 }
 
-body[data-page="comunidade"] .community-create-page__body :is(
-  .doke-input,
-  .doke-select,
-  .doke-textarea,
-  .ui-select__trigger
-) {
-  border: 1px solid rgba(24, 75, 118, 0.08);
-  background: #f5f8fb;
-  box-shadow: none;
+.community-entry-cover img {
+  inline-size: min(160px, 100%);
+  block-size: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius-sm, 10px);
 }
 
-body[data-page="comunidade"] .community-create-cover-preview,
-body[data-page="comunidade"] .community-action-cover > [data-community-review-cover] {
-  background: #f5f8fb;
-  box-shadow: none;
+.community-entry-cover span {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  font-size: .8rem;
 }
 
-body[data-page="comunidade"] .community-create-progress__item.doke-flow-step:is(.is-active, .is-complete) {
-  background: #f1f6fa;
+.community-entry-feedback:not([hidden]) {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm, 10px);
+  background: var(--color-primary-soft, #eef6fc);
+  color: var(--doke-meta-text-strong, #173553);
+  font-size: .85rem;
+  overflow-wrap: anywhere;
+}
+
+.community-entry-feedback[data-state="error"] {
+  background: var(--doke-state-danger-bg-muted, #fff2f2);
+  color: var(--doke-state-danger-text-status, #9a3030);
+}
+
+.community-entry-feedback[data-state="success"] {
+  background: var(--doke-state-success-bg-muted, #edf8f4);
+  color: var(--doke-state-success-text-status, #22634e);
+}
+
+.community-entry-dialog .doke-modal-actions > [hidden],
+.community-entry-dialog [data-community-cover-remove][hidden] {
+  display: none;
+}
+
+.community-code-shortcut {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  .community-code-shortcut.doke-btn {
+    display: inline-flex;
+    justify-self: start;
+  }
+
+  .communities-v2-sidebar .community-side-card--code {
+    display: none;
+  }
+
+  .community-entry-dialog[open] {
+    border-radius: 0;
+    padding: 0;
+  }
+
+  .community-entry-dialog[open] .community-entry-surface {
+    --doke-modal-visual-radius: 0;
+    --doke-modal-visual-radius-mobile: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: 100%;
+    border-radius: 0;
+  }
+
+  .community-entry-dialog .doke-modal-header {
+    padding-block-start: max(18px, env(safe-area-inset-top));
+  }
+
+  .community-entry-dialog .doke-modal-actions {
+    padding-block-end: max(16px, env(safe-area-inset-bottom));
+  }
 }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Doke | Avaliar profissional</title>
+  <title>Kontrat | Avaliar profissional</title>
   <link rel="stylesheet" href="assets/css/core/auth-prepaint-guard.css?v=20260719-auth-prepaint-v1">
     <script src="assets/js/core/header-auth-surface-early.js?v=20260718-real-auth-only-v1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,11 +15,14 @@
   <link rel="stylesheet" href="assets/css/pages/avaliacao-profissional-foundation.css?v=20260715-visual-hierarchy-v1-form-comfort-v1">
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
  <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20260713-global-v1">
+  <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
+  <meta name="application-name" content="Kontrat">
+  <meta property="og:site_name" content="Kontrat">
 </head>
 <body data-page="avaliacao-profissional" class="doke-app-shell-page app-shell-page internal-shell-page pro-review-page-shell doke-flow has-global-header">
-  <section class="doke-document-preloader" data-doke-document-preloader aria-label="Carregando Doke" aria-hidden="false">
+  <section class="doke-document-preloader" data-doke-document-preloader aria-label="Carregando Kontrat" aria-hidden="false">
     <div class="doke-document-preloader__mark">
-      <img class="doke-document-preloader__logo" src="assets/img/doke-logo-lockup.png" alt="Doke" decoding="async">
+      <img class="doke-document-preloader__logo" src="assets/img/kontrat-logo-lockup.png" alt="Kontrat" decoding="async">
     </div>
   </section>
   <div class="app-shell" data-shell-contract="app-shell">
@@ -45,7 +48,7 @@
             <button class="home-side-meta__alert" type="button" aria-label="Pedidos" data-header-nav="pedidos.html"><svg viewBox="0 0 24 24"><path d="M6 5.5h12v13H6z"></path><path d="M9 9h6"></path><path d="M9 12h6"></path><path d="M9 15h4"></path></svg></button>
             <button class="home-side-meta__alert" type="button" aria-label="Suporte" data-header-nav="ajuda.html"><svg viewBox="0 0 24 24"><path d="M5 13.5V10l10-4v12l-10-4z"></path><path d="M15 9.5h2.2A2.8 2.8 0 0 1 20 12.3v.4a2.8 2.8 0 0 1-2.8 2.8H15"></path><path d="M7.5 14.5v2.2a1.8 1.8 0 0 0 1.8 1.8h1.2"></path></svg></button>
             <button class="home-side-meta__alert" type="button" aria-label="Notificações" data-header-nav="notificacoes.html"><svg viewBox="0 0 24 24"><path d="M12 4.75a4 4 0 0 0-4 4v2.1c0 .7-.24 1.38-.68 1.92L5.9 14.5h12.2l-1.42-1.73a3 3 0 0 1-.68-1.92v-2.1a4 4 0 0 0-4-4Z"></path><path d="M10 17.2a2.3 2.3 0 0 0 4 0"></path></svg></button>
-            <div class="home-side-meta__profile-wrap"><button class="home-side-meta__profile" type="button" data-home-profile-menu-toggle aria-label="Abrir menu da conta" aria-expanded="false" aria-haspopup="true"><span class="home-side-meta__avatar doke-avatar">DK</span><span class="home-side-meta__identity"><strong>Entrar</strong><span>Conta</span></span></button></div>
+            <div class="home-side-meta__profile-wrap"><button class="home-side-meta__profile" type="button" data-home-profile-menu-toggle aria-label="Abrir menu da conta" aria-expanded="false" aria-haspopup="true"><span class="home-side-meta__avatar doke-avatar">K</span><span class="home-side-meta__identity"><strong>Entrar</strong><span>Conta</span></span></button></div>
           </div>
         </div>
       </header>
@@ -143,6 +146,7 @@
   <script src="assets/js/components/operational-event-toast.js?v=20260702-sidebar-quick-alert-flow-v1" defer></script>
   <script src="assets/js/core/stable-shell-router.js?v=20260721-profile-atomic-route-v1" defer></script>
   <script src="assets/js/repositories/messages-repository.js?v=20260719-singleton-client-v1" defer></script>
+  <script src="assets/js/core/notification-event.js?v=20260808-ux-notif-002-v1" defer></script>
   <script src="assets/js/repositories/notifications-repository.js?v=20260719-live-sync-poll-v1" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="assets/js/core/supabase-config.js?v=20260719-singleton-client-v1" defer></script>
@@ -165,6 +169,7 @@
   <script src="assets/js/services/profile-service.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/services/search-service.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/services/orders-service.js?v=20260712-canonical-review-v1" defer></script>
+  <script src="assets/js/services/message-command-executor.js?v=20260802-msg-a07-v1"></script>
   <script src="assets/js/services/message-service.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/services/notification-service.js?v=20260712-canonical-review-v1" defer></script>
   <script src="assets/js/services/review-service.js?v=20260712-canonical-review-v1" defer></script>

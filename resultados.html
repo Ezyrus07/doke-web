@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Doke | Resultados da busca</title>
+    <title>Kontrat | Resultados da busca</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -14,14 +14,18 @@
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
     <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
+  <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
   <link rel="stylesheet" href="assets/css/core/index.css?v=20260718-seller-identity-v1">
   <link rel="stylesheet" href="assets/css/pages/app-shell.css?v=20260715-control-elevation-scope-v1">
   <link rel="stylesheet" href="assets/css/pages/search-results.css?v=20260718-seller-identity-v1">
+  <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
+  <meta name="application-name" content="Kontrat">
+  <meta property="og:site_name" content="Kontrat">
 </head>
   <body data-page="resultados" class="doke-app-shell-page app-shell-page internal-shell-page search-results-body doke-flow doke-search-flow has-global-header has-public-footer">
-  <section class="doke-document-preloader" data-doke-document-preloader data-results-document-preloader aria-label="Carregando Doke" aria-hidden="false">
+  <section class="doke-document-preloader" data-doke-document-preloader data-results-document-preloader aria-label="Carregando Kontrat" aria-hidden="false">
     <div class="doke-document-preloader__mark">
-      <img class="doke-document-preloader__logo" src="assets/img/doke-logo-lockup.png" alt="Doke" decoding="async">
+      <img class="doke-document-preloader__logo" src="assets/img/kontrat-logo-lockup.png" alt="Kontrat" decoding="async">
     </div>
   </section>
     <div class="app-shell" data-shell-contract="app-shell">
@@ -78,14 +82,14 @@
               </button>
               <div class="home-side-meta__profile-wrap">
                 <button class="home-side-meta__profile" type="button" data-mobile-home-menu-open data-home-profile-menu-toggle aria-label="Abrir menu da conta" aria-expanded="false" aria-haspopup="true">
-                  <span class="home-side-meta__avatar doke-avatar" data-mobile-home-menu-open role="button" tabindex="0">DK</span>
+                  <span class="home-side-meta__avatar doke-avatar" data-mobile-home-menu-open role="button" tabindex="0">K</span>
                   <span class="home-side-meta__identity">
                     <strong>Entrar</strong>
-                    <span>Conta Doke</span>
+                    <span>Conta Kontrat</span>
                   </span>
                 </button>
                 <div class="profile-dropdown profile-dropdown--home profile-dropdown--home-main doke-popover doke-menu" data-home-profile-menu hidden>
-                  <div class="profile-dropdown__header doke-popover">Conta Doke</div>
+                  <div class="profile-dropdown__header doke-popover">Conta Kontrat</div>
                   <div class="profile-dropdown__body doke-popover">
                     <a class="profile-dropdown__item doke-popover" href="meu-perfil.html">
                       <span class="profile-dropdown__icon doke-popover" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 19c1.2-3.2 3.7-4.8 7-4.8s5.8 1.6 7 4.8"></path></svg></span>
@@ -114,10 +118,10 @@
               <p data-state-empty hidden class="doke-empty-state">Nenhum resultado encontrado.</p>
               <p data-state-error hidden class="doke-error-state">Não foi possível carregar os resultados.</p>
             </div>
-            <section class="results-searchbar home-search-hero doke-page-section" data-results-searchbox aria-label="Buscar resultados">
-              <div class="home-search-hero__panel">
-                <div class="home-search-hero__card">
-                  <form class="doke-results-search__form doke-search-panel__form doke-search-pill doke-search-pill--toolbar" action="resultados.html" role="search" data-results-search-form novalidate autocomplete="off" aria-label="Buscar resultados no Doke">
+            <section class="results-searchbar doke-page-section" data-results-searchbox aria-label="Buscar resultados">
+              <div class="results-searchbar__panel">
+                <div class="results-searchbar__card">
+                  <form class="doke-results-search__form doke-search-panel__form doke-search-pill doke-search-pill--toolbar doke-search-pill--embedded" action="resultados.html" role="search" data-results-search-form novalidate autocomplete="off" aria-label="Buscar resultados no Kontrat">
                     <button class="home-search-hero__mobile-submit" type="submit" aria-label="Buscar resultados" data-action-state="idle" data-action-loading-label="Atualizando resultados...">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="m20 20-4.2-4.2"></path></svg>
                     </button>
@@ -214,9 +218,9 @@
                     <span class="results-hydration-skeleton__count doke-skeleton-line"></span>
                   </div>
                   <div class="results-hydration-skeleton__cards">
-                    <article class="results-hydration-skeleton__card doke-card"><span class="results-hydration-skeleton__media doke-skeleton-line"></span><div class="results-hydration-skeleton__card-body"><span class="results-hydration-skeleton__badge doke-skeleton-line"></span><span class="results-hydration-skeleton__title doke-skeleton-line"></span><span class="results-hydration-skeleton__text doke-skeleton-line"></span><div class="results-hydration-skeleton__provider"><span class="results-hydration-skeleton__avatar doke-skeleton-line"></span><span class="results-hydration-skeleton__provider-copy doke-skeleton-line"></span></div><span class="results-hydration-skeleton__price doke-skeleton-line"></span></div></article>
-                    <article class="results-hydration-skeleton__card doke-card"><span class="results-hydration-skeleton__media doke-skeleton-line"></span><div class="results-hydration-skeleton__card-body"><span class="results-hydration-skeleton__badge doke-skeleton-line"></span><span class="results-hydration-skeleton__title doke-skeleton-line"></span><span class="results-hydration-skeleton__text doke-skeleton-line"></span><div class="results-hydration-skeleton__provider"><span class="results-hydration-skeleton__avatar doke-skeleton-line"></span><span class="results-hydration-skeleton__provider-copy doke-skeleton-line"></span></div><span class="results-hydration-skeleton__price doke-skeleton-line"></span></div></article>
-                    <article class="results-hydration-skeleton__card doke-card"><span class="results-hydration-skeleton__media doke-skeleton-line"></span><div class="results-hydration-skeleton__card-body"><span class="results-hydration-skeleton__badge doke-skeleton-line"></span><span class="results-hydration-skeleton__title doke-skeleton-line"></span><span class="results-hydration-skeleton__text doke-skeleton-line"></span><div class="results-hydration-skeleton__provider"><span class="results-hydration-skeleton__avatar doke-skeleton-line"></span><span class="results-hydration-skeleton__provider-copy doke-skeleton-line"></span></div><span class="results-hydration-skeleton__price doke-skeleton-line"></span></div></article>
+                    <article class="results-hydration-skeleton__card doke-card"><span class="results-hydration-skeleton__media doke-skeleton-line"></span><div class="results-hydration-skeleton__card-body"><span class="results-hydration-skeleton__badge doke-skeleton-line"></span><span class="results-hydration-skeleton__title doke-skeleton-line"></span><span class="results-hydration-skeleton__text doke-skeleton-line"></span><div class="results-hydration-skeleton__provider"><span class="results-hydration-skeleton__avatar doke-skeleton-line"></span><span class="results-hydration-skeleton__provider-copy doke-skeleton-line"></span></div><span class="results-hydration-skeleton__price doke-skeleton-line"></span><span class="results-hydration-skeleton__action doke-skeleton-line"></span></div></article>
+                    <article class="results-hydration-skeleton__card doke-card"><span class="results-hydration-skeleton__media doke-skeleton-line"></span><div class="results-hydration-skeleton__card-body"><span class="results-hydration-skeleton__badge doke-skeleton-line"></span><span class="results-hydration-skeleton__title doke-skeleton-line"></span><span class="results-hydration-skeleton__text doke-skeleton-line"></span><div class="results-hydration-skeleton__provider"><span class="results-hydration-skeleton__avatar doke-skeleton-line"></span><span class="results-hydration-skeleton__provider-copy doke-skeleton-line"></span></div><span class="results-hydration-skeleton__price doke-skeleton-line"></span><span class="results-hydration-skeleton__action doke-skeleton-line"></span></div></article>
+                    <article class="results-hydration-skeleton__card doke-card"><span class="results-hydration-skeleton__media doke-skeleton-line"></span><div class="results-hydration-skeleton__card-body"><span class="results-hydration-skeleton__badge doke-skeleton-line"></span><span class="results-hydration-skeleton__title doke-skeleton-line"></span><span class="results-hydration-skeleton__text doke-skeleton-line"></span><div class="results-hydration-skeleton__provider"><span class="results-hydration-skeleton__avatar doke-skeleton-line"></span><span class="results-hydration-skeleton__provider-copy doke-skeleton-line"></span></div><span class="results-hydration-skeleton__price doke-skeleton-line"></span><span class="results-hydration-skeleton__action doke-skeleton-line"></span></div></article>
                   </div>
                 </div>
               </div>
@@ -226,7 +230,6 @@
                 <div class="results-panel">
                   <div class="results-panel__heading">
                     <div>
-                      <span class="results-panel__eyebrow">Filtro</span>
                       <h2>Refinar busca</h2>
                     </div>
                     <button
@@ -390,11 +393,10 @@
                   hidden
                 >
                   <strong data-results-empty-title
-                    >Nada apareceu com esse filtro.</strong
+                    >Nenhum resultado com estes filtros.</strong
                   >
                   <span data-results-empty-text
-                    >Tente ampliar a catégoria ou remover um dos filtros
-                    latérais.</span
+                    >Tente ampliar a categoria ou remover alguns filtros.</span
                   >
                   <div class="results-inline-empty__actions doke-list-state__actions">
                     <button
@@ -406,34 +408,22 @@
                     </button>
                     <a
                       class="results-empty__button doke-btn doke-btn--primary"
+                      data-results-explore
                       href="index.html"
                       >Explorar serviços</a
                     >
                   </div>
                 </div>
 
-                <div class="results-loading doke-loading-state" data-results-loading data-list-loading role="status" aria-live="polite">
-                  <div class="results-loading__top doke-loading-state">
-                    <span class="results-loading__badge doke-badge" aria-hidden="true">
-                      <svg viewBox="0 0 24 24">
-                        <path d="M14.8 6.2a2.4 2.4 0 1 1 3.4 3.4l-2 2"></path>
-                        <path d="M7.7 9.3 5.3 6.9"></path>
-                        <path d="M9.6 7.4 6.2 10.8"></path>
-                        <path d="m10.7 13.7 5.7-5.7"></path>
-                        <path d="m12.5 15.5 5.3 5.3"></path>
-                        <path d="M9.7 12.7 4.8 17.6"></path>
-                      </svg>
-                    </span>
-                    <div>
-                      <strong>Organizando resultados</strong
-                      ><span
-                        >Preparando os melhores anúncios para a sua busca.</span
-                      >
-                    </div>
-                  </div>
+                <div class="results-loading results-loading--skeleton" data-results-loading data-list-loading role="status" aria-live="polite">
+                  <span class="results-query-skeleton__status">Carregando resultados da busca.</span>
+                  <div class="results-hydration-skeleton__cards" data-results-query-cards aria-hidden="true"></div>
                 </div>
 
                 <div class="results-grid doke-grid" data-results-grid data-list data-list-kind="services" hidden></div>
+                <div class="results-pagination" data-results-pagination hidden>
+                  <button class="doke-btn doke-btn--ghost" type="button" data-results-load-more data-action-state="idle" aria-busy="false">Carregar mais</button>
+                </div>
 
                 <section
                   class="results-related results-related--secondary doke-page-section"
@@ -461,7 +451,6 @@
                 >
                   <div class="results-related__header">
                     <div>
-                      <span class="results-panel__eyebrow">Publicações</span>
                       <h3>Publicações relacionadas</h3>
                     </div>
                   </div>
@@ -493,7 +482,7 @@
         <footer class="doke-public-footer" aria-labelledby="doke-public-footer-title">
           <div class="doke-public-footer__grid">
             <div class="doke-public-footer__brand">
-              <img class="doke-public-footer__logo" src="assets/img/doke-logo-lockup.png" alt="Doke">
+              <img class="doke-public-footer__logo" src="assets/img/kontrat-logo-lockup.png" alt="Kontrat">
               <p class="doke-public-footer__text" id="doke-public-footer-title">Conectando pessoas aos profissionais certos com mais confiança, agilidade e prova real de resultado.</p>
               <a class="doke-public-footer__cta doke-btn doke-btn--primary" href="anunciar-servico.html">Anunciar serviço</a>
             </div>
@@ -518,7 +507,7 @@
             <nav aria-label="Profissionais do rodapé">
               <h2 class="doke-public-footer__title">Profissionais</h2>
               <ul class="doke-public-footer__list">
-                <li><a class="doke-public-footer__link" href="tornar-profissional.html">Seja profissional no Doke</a></li>
+                <li><a class="doke-public-footer__link" href="tornar-profissional.html">Seja profissional no Kontrat</a></li>
                 <li><a class="doke-public-footer__link" href="perfil.html">Perfil profissional</a></li>
                 <li><a class="doke-public-footer__link" href="anunciar-servico.html">Criar anúncio</a></li>
                 <li><a class="doke-public-footer__link" href="avaliacao-profissional.html">Avaliações</a></li>
@@ -535,7 +524,7 @@
             </nav>
           </div>
           <div class="doke-public-footer__bottom">
-            <span>© Doke 2026. Todos os direitos reservados.</span>
+            <span>© Kontrat 2026. Todos os direitos reservados.</span>
             <div class="doke-public-footer__bottom-links">
               <a class="doke-public-footer__link" href="configuracoes.html">Termos de uso</a>
               <a class="doke-public-footer__link" href="configuracoes.html">Privacidade</a>
@@ -548,12 +537,12 @@
     </div>
 
 
-    <section class="before-after-preview doke-worker-card doke-media-card doke-card doke-page-section doke-overlay doke-overlay--media" data-before-after-preview hidden aria-hidden="true">
+    <section class="before-after-preview doke-media-card doke-card doke-page-section doke-overlay doke-overlay--media" data-before-after-preview hidden aria-hidden="true">
       <div class="before-after-preview__scrim doke-overlay__backdrop" data-before-after-close></div>
       <div class="before-after-preview__dialog doke-overlay__surface doke-modal-surface doke-modal-surface--media" role="dialog" aria-modal="true" aria-label="Detalhes da publicação"></div>
     </section>
 
-    <section class="worker-preview doke-worker-card doke-media-card doke-card doke-page-section doke-overlay doke-overlay--media" data-worker-preview hidden aria-hidden="true">
+    <section class="worker-preview worker-preview--centered doke-overlay doke-overlay--media" data-worker-preview hidden aria-hidden="true">
       <div class="worker-preview__scrim doke-overlay__backdrop"></div>
 
       <button class="worker-preview__close worker-preview__close--fixed doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-worker-preview-close aria-label="Fechar workers">
@@ -566,24 +555,21 @@
         <aside class="worker-preview__comments" id="worker-preview-comments-panel" data-worker-preview-comments aria-label="Comentários do worker">
           <div class="worker-preview__comments-head">
             <span class="worker-preview__comments-count" data-worker-preview-comment-count>255 comentários</span>
-            <button class="publication-comments-toggle doke-icon-btn doke-icon-btn--flat" type="button" data-worker-preview-comments-toggle aria-label="Ocultar comentários" aria-expanded="true" aria-controls="worker-preview-comments-panel">
+            <button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-worker-preview-comments-toggle aria-label="Ocultar comentários" aria-expanded="true" aria-controls="worker-preview-comments-panel">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
             </button>
           </div>
 
-          <div class="worker-preview__comments-list doke-list" data-worker-preview-comments-list></div>
+          <div class="worker-preview__comments-list doke-list" data-worker-preview-comments-list tabindex="0"></div>
 
           <div class="worker-preview__comment-input">
-            <span class="worker-preview__mini-avatar doke-avatar">DK</span>
+
             <input class="doke-input" type="text" placeholder="Adicionar comentário..." aria-label="Adicionar comentário">
           </div>
         </aside>
 
         <div class="worker-preview__feed" data-worker-preview-feed aria-label="Feed vertical de workers"></div>
 
-        <div class="worker-preview__scroll-hint" aria-hidden="true">
-          <span>Role para o próximo vídeo</span>
-        </div>
       </div>
     </section>
 
@@ -620,11 +606,20 @@
     <script src="assets/js/core/stable-shell-router.js?v=20260721-profile-atomic-route-v1" defer></script>
     <script src="assets/js/repositories/services-repository.js?v=20260720-moderation-flow-v1"></script>
     <script src="assets/js/services/services-service.js?v=20260720-moderation-flow-v1"></script>
-    <script src="assets/js/components/public-service-card.js?v=20260719-provider-handle-footer-v1"></script>
+    <script src="assets/js/repositories/favorites-repository.js?v=20260728-search-a03-v1"></script>
+    <script src="assets/js/services/favorites-service.js?v=20260728-search-a03-v1"></script>
+    <script src="assets/js/components/service-favorites-controller.js?v=20260728-search-a03-v1"></script>
+    <script src="assets/js/components/public-service-card.js?v=20260728-search-a03-v1"></script>
+    <script src="assets/js/repositories/search-repository.js?v=20260728-search-a05-v1"></script>
+    <script src="assets/js/services/search-service.js?v=20260728-search-a05-v1"></script>
+    <script src="assets/js/pages/search-results-presentation.js?v=20260805-ux-results-001-v1"></script>
+    <script src="assets/js/pages/search/server-results-surface.js?v=20260728-search-a05-v1"></script>
     <script src="assets/js/pages/search-data.js?v=20260505-publications-3up-v2"></script>
+    <script src="assets/js/pages/search-filter-presentation.js?v=20260805-ux-filters-002-v1"></script>
+    <script src="assets/js/pages/search-results-dom-adapter.js?v=20260805-ux-results-001-dom-v1"></script>
   <script src="assets/js/pages/home/before-after.js?v=20260628-route-scroll-v1"></script>
   <script src="assets/js/pages/home/workers.js?v=20260628-route-scroll-v1"></script>
-    <script src="assets/js/pages/search-results.js?v=20260718-seller-identity-v1"></script>
+    <script src="assets/js/pages/search-results.js?v=20260728-search-a05-v1"></script>
     <script src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
   <script src="assets/js/ui/mobile-drawer-standard.js?v=20260701-drawer-detail-contract-v1"></script>
   <script src="assets/js/core/app-state.js?v=20260501-auth-session-v1" defer></script>
@@ -640,10 +635,11 @@
   <script src="assets/js/pages/resultados-data-controller.js?v=20260714-results-state-authority-v1" defer></script>
   <script src="assets/js/services/mock-data-service.js?v=20260628-swr-v1" defer></script>
   <script src="assets/js/services/profile-service.js?v=20260501-stage31-domain-services" defer></script>
-  <script src="assets/js/services/search-service.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/services/order-service.js?v=20260501-stage31-domain-services" defer></script>
+  <script src="assets/js/services/message-command-executor.js?v=20260802-msg-a07-v1"></script>
   <script src="assets/js/services/message-service.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/services/community-service.js?v=20260501-stage31-domain-services" defer></script>
+  <script src="assets/js/core/notification-event.js?v=20260808-ux-notif-002-v1" defer></script>
   <script src="assets/js/repositories/notifications-repository.js?v=20260719-live-sync-poll-v1" defer></script>
   <script src="assets/js/services/notification-service.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/services/wallet-service.js?v=20260702-wallet-release-on-completion-v1" defer></script>

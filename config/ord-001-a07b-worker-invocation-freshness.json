@@ -1,0 +1,52 @@
+{
+  "contractVersion": "ord-a07b-worker-invocation-freshness-v1",
+  "status": "freshness_contract_and_nonce_ledger_migration_complete_activation_pending_staging",
+  "domain": "ORD-001",
+  "sublot": "ORD-A07B",
+  "scope": "order-event-worker invocation freshness and replay resistance",
+  "migration": {
+    "path": "supabase/migrations/20260730144324_ord_a07b_worker_invocation_nonce_ledger.sql",
+    "generatedBySupabaseCli": true,
+    "supabaseCliVersion": "2.109.0",
+    "validatedOnPostgresMajor": 17,
+    "appliedToStaging": false
+  },
+  "freshness": {
+    "maxAgeMs": 300000,
+    "futureSkewMs": 30000,
+    "issuedAtHeader": "x-doke-worker-issued-at",
+    "nonceHeader": "x-doke-worker-nonce",
+    "nonceLengthMin": 24,
+    "nonceLengthMax": 128
+  },
+  "requiredSequence": [
+    "validate existing worker token",
+    "validate issued-at timestamp",
+    "validate nonce format",
+    "consume nonce atomically in Postgres",
+    "begin worker run only after nonce consumption"
+  ],
+  "activationState": {
+    "edgeFunctionWired": false,
+    "nonceLedgerMigrationCreated": true,
+    "nonceLedgerValidatedOnEphemeralPostgres": true,
+    "nonceLedgerAppliedToStaging": false,
+    "cronHeadersUpdated": false,
+    "remoteCanaryExecuted": false
+  },
+  "executionEvidence": {
+    "externalProviderRequestsPerformed": 0,
+    "stagingDatabaseMutationsPerformed": 0,
+    "migrationsAppliedToStaging": 0,
+    "ephemeralPostgresValidationRuns": 1,
+    "edgeFunctionsDeployed": 0,
+    "ordersCreated": 0,
+    "productionChanged": false
+  },
+  "blockers": [
+    "controlled_staging_migration_application",
+    "cron_timestamp_and_nonce_headers",
+    "edge_function_freshness_activation",
+    "concurrent_replay_canary"
+  ]
+}

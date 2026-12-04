@@ -1,0 +1,151 @@
+{
+  "domain": "AUTH-001",
+  "sublot": "AUTH-A12",
+  "status": "done",
+  "scope": "retire residual browser-local identity mutation authority while preserving proven read-only local data",
+  "phases": {
+    "AUTH-A12A": {
+      "status": "done",
+      "goal": "reconcile runtime contract and executable tests with Supabase/self-service authority",
+      "implementationHead": "790962f61ecd637246a6d103d08134522c790d9d",
+      "evidenceHead": "ca839b72dfca2753c5f9568051637bf34d2e991f"
+    },
+    "AUTH-A12B.1": {
+      "status": "done",
+      "goal": "retire local account creation, password hashing and password update authority",
+      "implementationHead": "7caf2dea2d3fafa25d80b50ba3c62047e8609332"
+    },
+    "AUTH-A12B.2": {
+      "status": "done",
+      "goal": "retire generic local account, profile and settings mutations while isolating professional fixtures",
+      "implementationHead": "3866fbea076deba2328f9077a2d582b3a2c5033b"
+    },
+    "AUTH-A12B.3": {
+      "status": "done",
+      "goal": "retire residual local onboarding mutation, local completion inference and manual session rewrites",
+      "implementationHead": "049821a2264cd6fb9fd136cbc0b3c993055cfc32"
+    },
+    "AUTH-A12C": {
+      "status": "done",
+      "goal": "retire local professional role promotion, browser-local reviewer authority and professional session rewrites",
+      "implementationHead": "ab7872c805634b00750cc2bac761686a1cc23f3e"
+    }
+  },
+  "activeBrowserAuthority": {
+    "authentication": "Supabase Auth",
+    "identityProvider": "supabase",
+    "transport": "self-service-operations",
+    "localCredentialAuthority": "retired",
+    "localProfileMutationAuthority": "retired",
+    "localOnboardingMutationAuthority": "retired",
+    "manualOnboardingSessionRewrite": "retired",
+    "professionalRoleAuthority": "server-only",
+    "professionalReviewerAuthority": "professional-verification-operations",
+    "professionalFixtureMutationBoundary": "retired",
+    "manualProfessionalSessionRewrite": "retired",
+    "actions": [
+      "get_account_identity_state",
+      "update_account_profile_reconciled",
+      "update_account_settings",
+      "complete_account_onboarding_reconciled",
+      "professional-verification-operations:decide"
+    ]
+  },
+  "retiredLocalCredentialExports": [
+    "create",
+    "hashPassword",
+    "updatePassword"
+  ],
+  "retiredLocalProfileMutationExports": [
+    "updateCurrentUser",
+    "updateCurrentProfile",
+    "updateCurrentSettings"
+  ],
+  "retiredLocalOnboardingSurfaces": [
+    "usersRepository",
+    "repository.updateCurrentUser",
+    "Doke.session.setCurrentUser",
+    "local completion event",
+    "complete profile inference"
+  ],
+  "retiredLocalProfessionalSurfaces": [
+    "updateProfessionalFixtureUser",
+    "reconcileProfessionalUser",
+    "reconcileVerifiedProfessionalState",
+    "activateProfessional",
+    "syncCurrentSession",
+    "syncTargetSession",
+    "browser-local reviewer approval"
+  ],
+  "inventoriedLocalMutationExports": [],
+  "credentialStorageSanitization": {
+    "storageKey": "doke.auth.users.v1",
+    "removedFields": [
+      "password",
+      "passwordHash"
+    ]
+  },
+  "professionalAuthorityBoundary": {
+    "roleSource": "public.users.role",
+    "reviewDecisionSource": "decide_professional_identity_verification_internal",
+    "browserMayDeriveRoleFromDocuments": false,
+    "browserMayRewriteSession": false,
+    "localFixtureReadsMayMutate": false
+  },
+  "knownLocalConsumersPendingReconciliation": [],
+  "historicalCliOnlyEndpoints": [
+    "/auth/login",
+    "/auth/session",
+    "/users/me",
+    "/profiles/me"
+  ],
+  "validation": {
+    "validatedHead": "ab7872c805634b00750cc2bac761686a1cc23f3e",
+    "qualityRunNumber": 679,
+    "quality": "success",
+    "staticAudits": "success",
+    "canonicalAuthRuntime": "success",
+    "identityProfileAuthorityAudit": "success",
+    "localProfileMutationRetirementRuntime": "success",
+    "providerReconciledProfileContract": "success",
+    "registrationOnboardingAuthorityContract": "success",
+    "onboardingLocalAuthorityRetirementRuntime": "success",
+    "professionalAuthorityRetirementRuntime": "success",
+    "domainMatrix": "success",
+    "blockingE2E": "success",
+    "visualStructuralGuards": "success",
+    "stagingEdgeCanaryRunNumber": 453,
+    "stagingEdgeCanary": "success",
+    "diagnosticRunNumber": 474,
+    "diagnostic": "success",
+    "previousPhaseValidation": {
+      "AUTH-A12B.3": {
+        "validatedHead": "049821a2264cd6fb9fd136cbc0b3c993055cfc32",
+        "qualityRunNumber": 648,
+        "stagingEdgeCanaryRunNumber": 422,
+        "diagnosticRunNumber": 443
+      },
+      "AUTH-A12B.2": {
+        "validatedHead": "3866fbea076deba2328f9077a2d582b3a2c5033b",
+        "qualityRunNumber": 620,
+        "stagingEdgeCanaryRunNumber": 394,
+        "diagnosticRunNumber": 415
+      }
+    }
+  },
+  "safety": {
+    "migrationApplied": false,
+    "edgeFunctionDeployed": false,
+    "stagingChanged": false,
+    "productionChanged": false,
+    "realAccountChanged": false,
+    "persistentSyntheticAccountCreated": false,
+    "temporaryWorkflowRemaining": false,
+    "temporaryCodemodRemaining": false,
+    "prMerged": false
+  },
+  "blockersPreserved": [
+    "MAIL-001",
+    "PAID-001 / SEC-B05"
+  ]
+}

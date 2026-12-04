@@ -81,6 +81,7 @@
       createForOrder: '/orders/:id/conversation',
       updateOrder: '/conversations/:id/order',
       sendMessage: '/conversations/:id/messages',
+      removeMessage: '/conversations/:id/messages/remove',
       markRead: '/conversations/:id/read'
     }),
     messages: Object.freeze({
@@ -193,6 +194,34 @@
     return normalizeBaseUrl(config.apiBaseUrl || '');
   }
 
+  function getSessionAccessToken() {
+    var client = window.DokeSupabase && typeof window.DokeSupabase.getClient === 'function'
+      ? window.DokeSupabase.getClient()
+      : window.DOKE_SUPABASE_CLIENT;
+    if (!client || !client.auth || typeof client.auth.getSession !== 'function') return Promise.resolve('');
+    return Promise.resolve(client.auth.getSession()).then(function (result) {
+      var token = String(result && result.data && result.data.session && result.data.session.access_token || '').trim();
+      return token.split('.').length === 3 ? token : '';
+    }).catch(function () { return ''; });
+  }
+
+  function createRequestNonce() {
+    var cryptoApi = window.crypto || window.msCrypto;
+    if (cryptoApi && typeof cryptoApi.randomUUID === 'function') return 'ord-' + cryptoApi.randomUUID();
+    if (cryptoApi && typeof cryptoApi.getRandomValues === 'function') {
+      var bytes = new Uint8Array(16);
+      cryptoApi.getRandomValues(bytes);
+      return 'ord-' + Array.prototype.map.call(bytes, function (value) {
+        return value.toString(16).padStart(2, '0');
+      }).join('');
+    }
+    return 'ord-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+  }
+
+  function isMutationMethod(method) {
+    return ['POST', 'PUT', 'PATCH', 'DELETE'].indexOf(String(method || '').toUpperCase()) !== -1;
+  }
+
   function createRuntimeApiClient() {
     function request(method, path, body) {
       var baseUrl = getApiBaseUrl();
@@ -202,17 +231,51 @@
 
       var options = {
         method: method,
-        credentials: 'same-origin',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        }
+        credentials: 'omit',
+        headers: { Accept: 'application/json' }
       };
+      var requestMeta = {};
 
-      if (body !== undefined) options.body = JSON.stringify(body);
+      if (body !== undefined) {
+        var requestBody = clone(body || {});
+        requestMeta = requestBody && requestBody.__requestMeta && typeof requestBody.__requestMeta === 'object'
+          ? requestBody.__requestMeta
+          : {};
+        if (requestBody && typeof requestBody === 'object') delete requestBody.__requestMeta;
+        options.headers['Content-Type'] = 'application/json';
+        if (requestMeta.idempotencyKey) options.headers['x-idempotency-key'] = String(requestMeta.idempotencyKey);
+        if (requestMeta.requestId) options.headers['x-request-id'] = String(requestMeta.requestId);
+        if (requestMeta.commandAttempt) options.headers['x-doke-command-attempt'] = String(requestMeta.commandAttempt);
+        if (requestMeta.commandCreatedAt) options.headers['x-doke-command-created-at'] = String(requestMeta.commandCreatedAt);
+        options.body = JSON.stringify(requestBody);
+      }
 
-      return window.fetch(baseUrl + path, options).then(function (response) {
-        if (!response.ok) throw new Error('API request failed: ' + response.status);
+      if (isMutationMethod(method)) {
+        options.headers['x-doke-request-issued-at'] = new Date().toISOString();
+        options.headers['x-doke-request-nonce'] = createRequestNonce();
+      }
+
+      return getSessionAccessToken().then(function (token) {
+        if (token) options.headers.Authorization = 'Bearer ' + token;
+        return Promise.resolve().then(function () { return window.fetch(baseUrl + path, options); }).catch(function (error) {
+          if (error && (error.name === 'AbortError' || error.code && error.name !== 'TimeoutError')) throw error;
+          var networkError = new Error('API network request failed.');
+          networkError.code = 'DOKE_API_NETWORK_ERROR';
+          networkError.retryable = true;
+          networkError.cause = error;
+          throw networkError;
+        });
+      }).then(function (response) {
+        if (!response.ok) {
+          return Promise.resolve().then(function () { return response.json(); }).catch(function () { return null; }).then(function (body) {
+            var error = new Error('API request failed: ' + response.status);
+            error.code = 'DOKE_API_HTTP_ERROR';
+            error.status = response.status;
+            error.serverCode = body && body.error && typeof body.error.code === 'string' ? body.error.code : '';
+            error.retryable = response.status === 409 && error.serverCode === 'DOKE_IDEMPOTENCY_IN_PROGRESS';
+            throw error;
+          });
+        }
         return response.status === 204 ? null : response.json();
       });
     }
@@ -284,7 +347,16 @@
       if (template.indexOf(':id') >= 0 && !id) return Promise.reject(new Error('API action requires an id.'));
 
       var path = template.replace(':id', id);
-      return Promise.resolve(client.post(path, clone(payload || {}))).then(clone);
+      var requestPayload = clone(payload || {});
+      var command = requestPayload.command;
+      var requestMeta = requestPayload.__requestMeta;
+      if (resourceInfo.resource === 'conversations' && command && command.id && requestMeta &&
+        command.id === requestMeta.idempotencyKey && command.action === actionName && requestMeta.commandAction === actionName) {
+        // Attempt telemetry belongs in headers, not in the server's idempotent business payload.
+        requestPayload = Object.assign({}, requestPayload);
+        delete requestPayload.command;
+      }
+      return Promise.resolve(client.post(path, requestPayload)).then(clone);
     }
 
     function getPageData(pageName, context) {

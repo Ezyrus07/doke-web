@@ -5,33 +5,6 @@ body.notifications-page-shell {
   --notifications-control-bg: var(--doke-clean-input-bg, #f8fbfe);
 }
 
-/* Cards da lista são superfícies interativas. */
-body.notifications-page-shell .notification-card {
-  --card-border: 0;
-  --doke-card-border: transparent;
-  border: 0;
-  background: #fff;
-  box-shadow: var(--doke-surface-shadow);
-}
-
-body.notifications-page-shell .notification-card:hover {
-  border: 0;
-  box-shadow: var(--doke-surface-shadow-hover);
-  transform: translateY(-2px);
-}
-
-body.notifications-page-shell .notification-card.is-unread {
-  border: 0;
-  background: linear-gradient(180deg, #fff 0%, #f8fbff 100%);
-  box-shadow: var(--doke-surface-shadow);
-}
-
-body.notifications-page-shell .notification-card.is-selected {
-  border: 1px solid var(--doke-selection-border-active);
-  background: var(--doke-selection-bg-active);
-  box-shadow: var(--doke-selection-ring);
-}
-
 /* Painéis e estados são superfícies estáticas: sem hover ou deslocamento. */
 body.notifications-page-shell :is(
   .notifications-settings-panel,
@@ -99,15 +72,13 @@ body.notifications-page-shell .notifications-settings-panel :is(.doke-select, se
 
 /* Ferramentas, filtros, chips e ações internas são controles planos. */
 body.notifications-page-shell :is(
-  .notification-card__context-button,
   .notifications-filter-button,
   .notifications-mark-all-button,
   .doke-mobile-selection-action,
   .doke-mobile-filter-pill,
   .doke-filter-pill,
   .orders-active-filter-clear,
-  .page-header-context__action,
-  .notification-card__inline-actions :is(a, button)
+  .page-header-context__action
 ) {
   border: 0;
   box-shadow: none;
@@ -115,15 +86,13 @@ body.notifications-page-shell :is(
 }
 
 body.notifications-page-shell :is(
-  .notification-card__context-button,
   .notifications-filter-button,
   .notifications-mark-all-button,
   .doke-mobile-selection-action,
   .doke-mobile-filter-pill,
   .doke-filter-pill,
   .orders-active-filter-clear,
-  .page-header-context__action,
-  .notification-card__inline-actions :is(a, button)
+  .page-header-context__action
 ):not(:disabled):hover {
   border: 0;
   background: var(--doke-flat-hover-bg);
@@ -144,7 +113,6 @@ body.notifications-page-shell :is(
 }
 
 body.notifications-page-shell :is(
-  .notification-card__context-button,
   .notifications-filter-button,
   .notifications-mark-all-button,
   .doke-mobile-selection-action,
@@ -158,25 +126,8 @@ body.notifications-page-shell :is(
   box-shadow: var(--doke-white-control-shadow-focus);
 }
 
-body.notifications-page-shell .notification-card__context-button--danger {
-  border: 0;
-  background: var(--doke-state-danger-bg-muted);
-  color: var(--doke-state-danger-text-muted);
-  box-shadow: none;
-}
-
-@media (max-width: 760px) {
-  body.notifications-page-shell .notification-card__inline-actions button {
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   body.notifications-page-shell :is(
-    .notification-card,
-    .notification-card__context-button,
     .notifications-filter-button,
     .notifications-mark-all-button,
     .doke-mobile-selection-action,

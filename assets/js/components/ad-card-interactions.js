@@ -6,13 +6,17 @@
  * - Reviews/rating -> detail page reviews section.
  * - Location -> search results filtered by location.
  * - Hashtag -> search results filtered by tag/query.
- * - Favorite -> local visual toggle only.
+ * - Favorite -> Canonical favorite controller backed by the favorites service.
  * - Remaining card area -> service detail page.
  */
 (function () {
   const DETAIL_PAGE = 'detalhe-anuncio.html';
   const PROFILE_PAGE = 'perfil.html';
   const RESULTS_PAGE = 'resultados.html';
+  const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  const canonicalFavoriteIds = new Map();
+
+  const isUuid = (value) => UUID_PATTERN.test(String(value || '').trim());
 
   const slugify = (value) => String(value || '')
     .normalize('NFD')
@@ -30,6 +34,7 @@
     if (!href) return '';
     try {
       const url = new URL(href, window.location.href);
+      if (url.origin !== window.location.origin || url.pathname.split('/').pop() !== DETAIL_PAGE) return '';
       return String(url.searchParams.get('id') || url.searchParams.get('serviceId') || url.searchParams.get('servico') || '').trim();
     } catch (error) {
       return '';
@@ -41,6 +46,13 @@
     if (direct) return direct;
     return serviceIdFromHref(card?.querySelector?.('.doke-ad-card__cta[href]')?.getAttribute('href') || '');
   };
+
+  const canonicalIdFromService = (service) => [
+    service?.serviceId,
+    service?.remoteId,
+    service?.remote_id,
+    service?.id
+  ].map((value) => String(value || '').trim()).find(isUuid) || '';
 
   const buildCardContext = (card) => {
     const provider = card.dataset.adProvider || textOf(card, '.doke-ad-card__seller-name') || textOf(card, '.doke-ad-card__seller .doke-ad-card__title') || textOf(card, '.doke-ad-card__title');
@@ -57,7 +69,7 @@
       firstTag,
       ad,
       serviceId: getCardServiceId(card),
-      providerSlug: slugify(provider || 'anunciante')
+      providerUserId: isUuid(card.dataset.providerUserId) ? card.dataset.providerUserId.trim() : ''
     };
   };
 
@@ -80,33 +92,85 @@
 
   const resolveDetailHref = (card, context, hash) => {
     const serviceId = String(context?.serviceId || getCardServiceId(card) || '').trim();
-    let href = '';
-
-    if (serviceId) {
-      const serviceApi = window.Doke?.services?.services;
-      href = typeof serviceApi?.getDetailUrl === 'function'
-        ? serviceApi.getDetailUrl(serviceId)
-        : withParams(DETAIL_PAGE, { id: serviceId });
-    } else {
-      const existing = card?.querySelector?.('.doke-ad-card__cta[href]')?.getAttribute('href') || '';
-      const existingId = serviceIdFromHref(existing);
-      if (existingId) href = withParams(DETAIL_PAGE, { id: existingId });
-      else if (existing && /detalhe-anuncio\.html/i.test(existing)) href = existing;
-      else href = withParams(DETAIL_PAGE, { anuncio: context?.ad || 'anuncio' });
-    }
-
-    return hash ? withHash(href, hash) : href;
+    if (!serviceId) return '';
+    const serviceApi = window.Doke?.services?.services;
+    const href = typeof serviceApi?.getDetailUrl === 'function'
+      ? serviceApi.getDetailUrl(serviceId)
+      : withParams(DETAIL_PAGE, { id: serviceId });
+    return href && hash ? withHash(href, hash) : href;
   };
 
   const go = (href) => {
-    window.location.assign(href);
+    if (href) window.location.assign(href);
   };
 
-  const toggleFavorite = (button) => {
-    const isActive = !button.classList.contains('is-active');
-    button.classList.toggle('is-active', isActive);
-    button.setAttribute('aria-pressed', String(isActive));
-    button.setAttribute('aria-label', isActive ? 'Remover anúncio dos salvos' : 'Salvar anúncio');
+  const dispatchFavoriteResolutionError = (button, error) => {
+    const normalized = error instanceof Error ? error : new Error('Não foi possível identificar este anúncio.');
+    if (!normalized.code) normalized.code = 'DOKE_FAVORITES_SERVICE_ID_UNAVAILABLE';
+    button.dataset.favoriteState = 'error';
+    button.title = normalized.message;
+    document.dispatchEvent(new CustomEvent('doke:service-favorite-error', {
+      detail: {
+        serviceId: String(button.dataset.favoriteServiceId || ''),
+        code: normalized.code,
+        error: normalized.message,
+        operation: 'resolve-service-id'
+      }
+    }));
+    return normalized;
+  };
+
+  const resolveCanonicalFavoriteId = async (button) => {
+    const card = button?.closest?.('.doke-ad-card');
+    const current = String(button?.dataset?.favoriteServiceId || getCardServiceId(card) || '').trim();
+    if (isUuid(current)) return current;
+    if (!current) throw dispatchFavoriteResolutionError(button, new Error('Anúncio sem identificador válido.'));
+
+    if (!canonicalFavoriteIds.has(current)) {
+      const serviceApi = window.Doke?.services?.services;
+      if (!serviceApi?.getById) {
+        const unavailable = new Error('Catálogo canônico indisponível para resolver o anúncio.');
+        unavailable.code = 'DOKE_FAVORITES_SERVICE_RESOLVER_UNAVAILABLE';
+        throw dispatchFavoriteResolutionError(button, unavailable);
+      }
+      canonicalFavoriteIds.set(current, Promise.resolve(serviceApi.getById(current)).then((service) => {
+        const canonicalId = canonicalIdFromService(service);
+        if (!canonicalId) {
+          const missing = new Error('O anúncio não possui identificador canônico para favoritos.');
+          missing.code = 'DOKE_FAVORITES_SERVICE_ID_UNAVAILABLE';
+          throw missing;
+        }
+        return canonicalId;
+      }).catch((error) => {
+        canonicalFavoriteIds.delete(current);
+        throw error;
+      }));
+    }
+
+    try {
+      const canonicalId = await canonicalFavoriteIds.get(current);
+      if (card) {
+        if (!card.dataset.publicServiceId && current !== canonicalId) card.dataset.publicServiceId = current;
+        card.dataset.serviceId = canonicalId;
+        const cta = card.querySelector('.doke-ad-card__cta[href]');
+        if (cta) cta.href = withParams(DETAIL_PAGE, { id: canonicalId });
+      }
+      button.dataset.favoriteServiceId = canonicalId;
+      return canonicalId;
+    } catch (error) {
+      throw dispatchFavoriteResolutionError(button, error);
+    }
+  };
+
+  const toggleFavorite = async (button) => {
+    const controller = window.Doke?.serviceFavoritesController;
+    if (!controller?.toggleButton) {
+      const error = new Error('Favoritos indisponíveis no momento.');
+      error.code = 'DOKE_FAVORITES_CONTROLLER_UNAVAILABLE';
+      throw dispatchFavoriteResolutionError(button, error);
+    }
+    await resolveCanonicalFavoriteId(button);
+    return controller.toggleButton(button, { source: 'ad-card' });
   };
 
   const hydrateAdCardMedia = (card) => {
@@ -178,7 +242,6 @@
     }
   };
 
-
   const handleAdCardClick = (event) => {
     const card = event.target.closest('.doke-ad-card');
     if (!card) return;
@@ -187,7 +250,7 @@
     if (favorite) {
       event.preventDefault();
       event.stopPropagation();
-      toggleFavorite(favorite);
+      toggleFavorite(favorite).catch(() => false);
       return;
     }
 
@@ -200,8 +263,8 @@
 
     if (event.target.closest('.doke-ad-card__seller, .doke-ad-card__seller-name, .doke-ad-card__avatar')) {
       event.preventDefault();
-      go(withParams(PROFILE_PAGE, {
-        provider: context.providerSlug,
+      if (context.providerUserId) go(withParams(PROFILE_PAGE, {
+        id: context.providerUserId,
         from: 'ad-card'
       }));
       return;
@@ -234,21 +297,18 @@
       return;
     }
 
-    if (clickedCta) {
-      return;
-    }
+    if (clickedCta) return;
 
     event.preventDefault();
     go(resolveDetailHref(card, context));
   };
 
   const handleAdCardKeydown = (event) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
+    if (event.defaultPrevented || (event.key !== 'Enter' && event.key !== ' ')) return;
     const target = event.target.closest('.doke-ad-card__seller, .doke-ad-card__seller-name, .doke-ad-card__avatar, .doke-ad-card__rating, .doke-ad-card__location, .doke-ad-card__tags span');
     if (!target) return;
     event.preventDefault();
     target.click?.();
-    handleAdCardClick({ target, preventDefault(){}, stopPropagation(){} });
   };
 
   const hydrateAdCards = () => {
@@ -270,12 +330,18 @@
       const favorite = card.querySelector('.doke-ad-card__favorite');
 
       [
-        [seller, `Abrir perfil de ${context.provider || 'anunciante'}`],
-        [avatar, `Abrir perfil de ${context.provider || 'anunciante'}`],
-        [rating, 'Ver avaliações do anúncio'],
+        [seller, context.providerUserId ? `Abrir perfil de ${context.provider || 'anunciante'}` : ''],
+        [avatar, context.providerUserId ? `Abrir perfil de ${context.provider || 'anunciante'}` : ''],
+        [rating, context.serviceId ? 'Ver avaliações do anúncio' : ''],
         [location, 'Buscar anúncios nesta localização']
       ].forEach(([node, label]) => {
         if (!node) return;
+        if (!label) {
+          node.removeAttribute('role');
+          node.removeAttribute('tabindex');
+          node.removeAttribute('aria-label');
+          return;
+        }
         node.setAttribute('role', 'button');
         node.setAttribute('tabindex', '0');
         node.setAttribute('aria-label', label);
@@ -289,20 +355,34 @@
       });
 
       if (favorite) {
+        favorite.dataset.serviceFavorite = '';
+        if (context.serviceId) favorite.dataset.favoriteServiceId = context.serviceId;
         favorite.setAttribute('aria-pressed', favorite.classList.contains('is-active') ? 'true' : 'false');
+        window.Doke?.serviceFavoritesController?.hydrate?.(card);
       }
 
       hydrateAdCardMedia(card);
 
       const cta = card.querySelector('.doke-ad-card__cta');
-      if (cta && cta.tagName === 'A' && context.serviceId) {
-        cta.href = resolveDetailHref(card, context);
+      if (cta && cta.tagName === 'A') {
+        const href = resolveDetailHref(card, context);
+        if (href) {
+          cta.href = href;
+          cta.removeAttribute('aria-disabled');
+          cta.removeAttribute('tabindex');
+        } else {
+          cta.removeAttribute('href');
+          cta.setAttribute('aria-disabled', 'true');
+          cta.setAttribute('tabindex', '-1');
+          cta.textContent = 'Serviço indisponível';
+          cta.setAttribute('aria-label', 'Serviço indisponível');
+        }
       }
     });
   };
 
   document.addEventListener('click', handleAdCardClick, true);
-  document.addEventListener('keydown', handleAdCardKeydown, true);
+  document.addEventListener('keydown', handleAdCardKeydown);
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', hydrateAdCards, { once: true });
@@ -322,6 +402,7 @@
   window.Doke.adCardInteractions = Object.freeze({
     hydrate: hydrateAdCards,
     getCardServiceId,
-    resolveDetailHref
+    resolveDetailHref,
+    resolveCanonicalFavoriteId
   });
 })();

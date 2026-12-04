@@ -119,8 +119,8 @@
   }
 
   function getInitials(value) {
-    var parts = normalizeText(value || 'Doke').split(/\s+/).filter(Boolean).slice(0, 2);
-    if (!parts.length) return 'DK';
+    var parts = normalizeText(value || 'Kontrat').split(/\s+/).filter(Boolean).slice(0, 2);
+    if (!parts.length) return 'K';
     return parts.map(function (part) { return part.charAt(0).toUpperCase(); }).join('');
   }
 
@@ -148,7 +148,7 @@
   function accountState() {
     var user = currentUser();
     var logged = Boolean(user && user.id);
-    var fullName = logged ? normalizeText(user.name || user.fullName || user.email || 'Usuário Doke') : 'Entrar na Doke';
+    var fullName = logged ? normalizeText(user.name || user.fullName || user.email || 'Usuário Kontrat') : 'Entrar na Kontrat';
     var registry = window.DokeNavigationRegistry;
     var profileHref = logged && registry && typeof registry.getOwnerProfileUrl === 'function'
       ? registry.getOwnerProfileUrl(user)
@@ -157,8 +157,8 @@
       logged: logged,
       fullName: fullName,
       name: logged ? firstName(fullName) : 'Entrar',
-      role: logged ? (ROLE_LABELS[user.role] || user.roleLabel || 'Conta') : 'Conta Doke',
-      initials: logged ? truncateText(user.initials || user.avatarInitials || getInitials(fullName), 3) : 'DK',
+      role: logged ? (ROLE_LABELS[user.role] || user.roleLabel || 'Conta') : 'Conta Kontrat',
+      initials: logged ? truncateText(user.initials || user.avatarInitials || getInitials(fullName), 3) : 'K',
       profileHref: profileHref,
       actionHref: logged ? '' : 'auth/login.html',
       actionLabel: logged ? 'Sair' : 'Entrar',

@@ -1,0 +1,105 @@
+{
+  "schemaVersion": "1.0.0",
+  "domain": "CAT-001",
+  "sublot": "CAT-A04",
+  "status": "COMPLETE",
+  "title": "Service media lifecycle final closure candidate",
+  "recordedAt": "2026-07-28T01:40:00-03:00",
+  "rootCause": [
+    "The services repository still contained a complete legacy direct media upload and review submission implementation.",
+    "The legacy implementation could select predictable Storage paths, request upsert and mutate the service_media projection outside the signed upload intent authority.",
+    "Although database grants, Storage policies and the dispatcher already failed closed, the business service still exposed a repository submission branch for fixture mode."
+  ],
+  "closure": {
+    "remoteAuthority": "assets/js/services/service-media-upload-service.js",
+    "fixtureAuthority": "runtime-memory-only repository.save",
+    "legacyRepositorySubmissionReachableFromServiceLayer": false,
+    "signedUploadRequiredForSupabase": true,
+    "browserServiceMediaDml": false,
+    "browserStorageMutationPolicies": false,
+    "referenceSafeCleanupInstalled": true,
+    "productionChanged": false
+  },
+  "changes": [
+    "services-service routes all Supabase and UUID submissions exclusively through the signed upload authority.",
+    "Non-UUID fixtures are saved only through repository.save with fixture-memory state.",
+    "services-service no longer calls repository.submitForReview.",
+    "The structural audit rejects reintroduction of the legacy repository submission route.",
+    "The runtime covers both signed Supabase submission and fixture-memory submission and requires zero legacy repository submissions."
+  ],
+  "staging": {
+    "project": "doke-web-staging",
+    "projectRef": "zwkczgewzbsorbrjuzpb",
+    "uploadIntents": 0,
+    "uploadItems": 0,
+    "storageObjects": 3,
+    "catalogMediaRows": 3,
+    "cleanupEligible": 0,
+    "cleanupClaimed": 0,
+    "deleteFailed": 0,
+    "deleted": 0,
+    "authenticatedServiceMediaInsert": false,
+    "authenticatedServiceMediaUpdate": false,
+    "authenticatedServiceMediaDelete": false,
+    "browserStorageMutationPolicies": []
+  },
+  "validation": {
+    "structuralAuditRegisteredInQuality": true,
+    "runtimeRegisteredInQuality": true,
+    "sql019": "passed_with_rollback",
+    "sql020": "passed_with_rollback",
+    "stagingReadOnlyRecheck": "passed",
+    "quality": "success",
+    "blockingE2e": "success",
+    "visualStructuralGuards": "success",
+    "canary": "success",
+    "diagnostic": "success",
+    "runs": {
+      "quality": {
+        "status": "success",
+        "runId": 30357055694,
+        "runNumber": 1237,
+        "head": "09e77e5236d2bc0c820d73768f0161f326adeefe",
+        "url": "https://github.com/Ezyrus07/doke-web/actions/runs/30357055694"
+      },
+      "blockingE2e": {
+        "status": "success",
+        "runId": 30357055694,
+        "runNumber": 1237,
+        "jobId": 90267805123,
+        "head": "09e77e5236d2bc0c820d73768f0161f326adeefe",
+        "url": "https://github.com/Ezyrus07/doke-web/actions/runs/30357055694/job/90267805123"
+      },
+      "visualStructuralGuards": {
+        "status": "success",
+        "runId": 30357055694,
+        "runNumber": 1237,
+        "jobId": 90267805237,
+        "head": "09e77e5236d2bc0c820d73768f0161f326adeefe",
+        "url": "https://github.com/Ezyrus07/doke-web/actions/runs/30357055694/job/90267805237"
+      },
+      "canary": {
+        "status": "success",
+        "runId": 30357055735,
+        "runNumber": 806,
+        "head": "09e77e5236d2bc0c820d73768f0161f326adeefe",
+        "url": "https://github.com/Ezyrus07/doke-web/actions/runs/30357055735"
+      },
+      "diagnostic": {
+        "status": "success",
+        "runId": 30357055726,
+        "runNumber": 901,
+        "head": "09e77e5236d2bc0c820d73768f0161f326adeefe",
+        "url": "https://github.com/Ezyrus07/doke-web/actions/runs/30357055726"
+      }
+    }
+  },
+  "remainingRisks": [
+    "The dead historical helper source remains physically present in services-repository.js, but is unreachable from the business service and all remote authorities fail closed.",
+    "Production remains blocked by the global security and launch gates.",
+    "No destructive validation was executed with a real or persistent synthetic entity."
+  ],
+  "nextControlledStep": "Keep CAT-A04 audits cumulative and proceed with SEARCH-001 without changing production.",
+  "completedAt": "2026-07-28T09:20:00-03:00",
+  "validatedHead": "09e77e5236d2bc0c820d73768f0161f326adeefe"
+}

@@ -1,0 +1,923 @@
+/* UX-VISUAL-020 — Configurações product hierarchy.
+ * Narrow late owner for the account-settings experience: navigation, section
+ * hierarchy, preference rows, action hierarchy and destructive-risk treatment.
+ * Runtime remains the source of selected tabs, toggle state and persistence.
+ */
+body[data-page="configuracoes"].doke-settings-redesign {
+  --settings-product-ink: #173f69;
+  --settings-product-muted: #6f8499;
+  --settings-product-subtle: #f7fafc;
+  --settings-product-subtle-strong: #f1f6fa;
+  --settings-product-divider: rgba(24, 75, 118, 0.10);
+  --settings-product-active: #eaf4fb;
+  --settings-product-active-ink: #174f7d;
+  --settings-product-danger: #a9362b;
+  --settings-product-danger-soft: #fff7f6;
+  --settings-product-success-soft: #edf9f5;
+  --settings-product-radius: var(--radius-base, 14px);
+  --settings-product-control: var(--doke-control-height-md, 46px);
+  --doke-settings-content-max: 980px;
+}
+
+/* Sidebar identity: calm, compact and clearly separate from page controls. */
+body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar-brand {
+  position: relative;
+  gap: var(--space-1);
+  align-items: center;
+  margin-bottom: var(--space-3);
+  padding: 0 4px;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__title {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--settings-product-ink);
+  font-size: clamp(1.24rem, 1.5vw, 1.48rem);
+  line-height: 1.08;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__subtitle {
+  grid-column: 1;
+  margin: 2px 0 0;
+  color: var(--settings-product-muted);
+  font-size: 0.78rem;
+  line-height: 1.35;
+  font-weight: 650;
+}
+
+
+
+/* Search is a utility control, not a floating card. */
+
+
+
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-search-icon {
+  color: #6e86a0;
+}
+
+/* Navigation behaves like a settings index: current location first, then groups. */
+@media (min-width: 1181px) {
+  body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__section + .settings-sidebar__section {
+    margin-top: 18px;
+  }
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__label {
+  margin-bottom: 7px;
+  padding-inline: 8px;
+  color: var(--settings-product-muted);
+  font-size: 0.66rem;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__item {
+  position: relative;
+  min-height: 44px;
+  gap: 11px;
+  padding: 0 12px 0 14px;
+  border-radius: 12px;
+  color: #607a94;
+  font-size: 0.87rem;
+  font-weight: 700;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__item svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.9;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__item:hover {
+    background: #eef4f8;
+    color: #2e5e88;
+    transform: none;
+  }
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__item:is(.is-active, [aria-selected="true"]) {
+  background: var(--settings-product-active);
+  color: var(--settings-product-active-ink);
+  font-weight: 800;
+  box-shadow: none;
+}
+
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__item:focus-visible,
+body[data-page="configuracoes"].doke-settings-redesign .settings-panel-back:focus-visible {
+  outline: 2px solid var(--color-primary, #2a5f90);
+  outline-offset: 2px;
+}
+
+/* Panel header: current pane name is the primary anchor. */
+body[data-page="configuracoes"].doke-settings-redesign .settings-card__header {
+  min-height: 0;
+  padding: var(--space-3) var(--doke-settings-gutter, 24px);
+  background: var(--color-white);
+  border-block-end: 1px solid var(--surface-border-subtle);
+  box-shadow: none;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-card__header h1 {
+  color: var(--settings-product-ink);
+  font-size: var(--font-size-xl);
+  line-height: 1.1;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.025em;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-card__header p {
+  max-width: 70ch;
+  margin-top: 6px;
+  color: var(--settings-product-muted);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+/* Navigation links in a pane header are contextual, never a competing save CTA. */
+body[data-page="configuracoes"].doke-settings-redesign [data-settings-panel="payments"] .settings-card__header .settings-action,
+body[data-page="configuracoes"].doke-settings-redesign [data-settings-panel="support"] .settings-card__header .settings-action {
+  min-height: 42px;
+  border: 0;
+  background: #fff;
+  color: var(--settings-product-active-ink);
+  box-shadow: inset 0 0 0 1px rgba(42, 95, 144, 0.16);
+}
+
+body[data-page="configuracoes"].doke-settings-redesign [data-settings-panel="payments"] .settings-card__header .settings-action:is(:hover, :focus-visible),
+body[data-page="configuracoes"].doke-settings-redesign [data-settings-panel="support"] .settings-card__header .settings-action:is(:hover, :focus-visible) {
+  background: #f5f9fc;
+  box-shadow: inset 0 0 0 1px rgba(42, 95, 144, 0.22);
+  transform: none;
+}
+
+/* Content uses section rhythm and separators before decorative containers. */
+body[data-page="configuracoes"].doke-settings-redesign .settings-card__body {
+  padding-block: var(--space-3) var(--space-4);
+  scrollbar-color: rgba(42, 95, 144, 0.18) transparent;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-content-section,
+body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section,
+body[data-page="configuracoes"].doke-settings-redesign .settings-pro-cta,
+body[data-page="configuracoes"].doke-settings-redesign .settings-inline-note,
+body[data-page="configuracoes"].doke-settings-redesign .settings-danger-zone {
+  width: min(100%, var(--doke-settings-content-max, 980px));
+  max-width: var(--doke-settings-content-max, 980px);
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-content-section + .settings-content-section {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  box-shadow: none;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-content-section__header,
+body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section__header,
+body[data-page="configuracoes"].doke-settings-redesign .settings-section-heading {
+  display: grid;
+  gap: var(--doke-space-1, 4px);
+  margin-bottom: var(--doke-space-3, 12px);
+}
+
+body[data-page="configuracoes"].doke-settings-redesign :is(
+  .settings-content-section__eyebrow,
+  .settings-profile-section__kicker,
+  .settings-pro-cta__eyebrow
+) {
+  color: #7188a0;
+  font-size: 0.65rem;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign :is(
+  .settings-content-section__header h2,
+  .settings-profile-section__header h2,
+  .settings-section-heading h2
+) {
+  margin: 0;
+  color: var(--settings-product-ink);
+  font-size: clamp(1rem, 1.18vw, 1.12rem);
+  line-height: 1.25;
+  font-weight: 850;
+  letter-spacing: -0.018em;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign :is(
+  .settings-content-section__header p,
+  .settings-profile-section__header p,
+  .settings-section-heading p
+) {
+  max-width: 72ch;
+  margin: 0;
+  color: var(--settings-product-muted);
+  font-size: 0.8rem;
+  line-height: 1.48;
+  font-weight: 600;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section--public .settings-profile-section__header p {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+/* Preference rows are one grouped region, like mature system settings. */
+body[data-page="configuracoes"].doke-settings-redesign .settings-rows {
+  width: 100%;
+  max-width: var(--doke-settings-content-max, 980px);
+  display: grid;
+  gap: 0;
+  overflow: hidden;
+  border-radius: var(--settings-product-radius);
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--settings-product-divider);
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-list-item {
+  min-height: 70px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transition: background-color 140ms ease;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-rows > .settings-list-item + .settings-list-item {
+  box-shadow: inset 0 1px 0 var(--settings-product-divider);
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-list-item--clickable:is(:hover, :focus-within) {
+  background: #f7fafc;
+  box-shadow: none;
+  transform: none;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-list-item > div {
+  min-width: 0;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-list-item h2 {
+  color: var(--settings-product-ink);
+  font-size: 0.9rem;
+  line-height: 1.3;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-list-item p {
+  max-width: 64ch;
+  margin-top: 3px;
+  color: var(--settings-product-muted);
+  font-size: 0.77rem;
+  line-height: 1.45;
+  font-weight: 600;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-list-item .doke-switch {
+  flex: 0 0 auto;
+  align-self: center;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-list-item:focus-within {
+  outline: 0;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-list-item:has(.doke-switch__input:focus-visible) {
+  box-shadow: inset 0 0 0 2px rgba(42, 95, 144, 0.34);
+}
+
+/* Single preference rows outside a group still read as one grouped setting. */
+body[data-page="configuracoes"].doke-settings-redesign .settings-content-section > .settings-list-item {
+  border-radius: var(--settings-product-radius);
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--settings-product-divider);
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-content-section > .settings-list-item:is(:hover, :focus-within) {
+  background: #f7fafc;
+}
+
+/* Emphasis means important context, not a competing promotion. */
+body[data-page="configuracoes"].doke-settings-redesign .settings-list-item--emphasis {
+  background: var(--settings-product-subtle);
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-rows > .settings-list-item--emphasis {
+  background: transparent;
+}
+
+/* Method icon is identity support; copy and action remain dominant. */
+body[data-page="configuracoes"].doke-settings-redesign .settings-method-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: #eef5fb;
+  color: #2f648e;
+  font-size: 0.7rem;
+  font-weight: 850;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-method-icon--pix {
+  background: #edf9f5;
+  color: #167963;
+}
+
+/* Forms: labels, fields and focus follow one consistent rhythm. */
+body[data-page="configuracoes"].doke-settings-redesign .settings-form {
+  width: min(100%, var(--doke-settings-content-max, 980px));
+  max-width: var(--doke-settings-content-max, 980px);
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-form-grid {
+  gap: 16px;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-field {
+  gap: 7px;
+  color: #385c7d;
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-card :is(.doke-input, .doke-select, .ui-select__trigger) {
+  min-height: var(--settings-product-control);
+  border-radius: 12px;
+  border: 1px solid var(--border-color-strong);
+  background: var(--doke-white-control-bg);
+  box-shadow: none;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-card .doke-textarea {
+  border: 1px solid var(--border-color-strong);
+  border-radius: 12px;
+  background: var(--doke-white-control-bg);
+  box-shadow: none;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-card :is(
+  .doke-input,
+  .doke-select,
+  .doke-textarea,
+  .ui-select__trigger
+):is(:hover, :focus, :focus-visible),
+body[data-page="configuracoes"].doke-settings-redesign .settings-card .ui-select.is-open .ui-select__trigger {
+  background: var(--doke-white-control-bg);
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-card :is(
+  .doke-input,
+  .doke-select,
+  .doke-textarea,
+  .ui-select__trigger
+):focus-visible {
+  border-color: var(--border-color-selected);
+  box-shadow: var(--doke-visual-focus-ring);
+}
+
+/* Keep the preference controls distinct from the field grid. */
+body[data-page="configuracoes"].doke-settings-redesign .settings-form-grid + .settings-rows {
+  margin-block-start: var(--doke-space-4, 16px);
+}
+
+/* Profile media shares one quiet editor surface. */
+body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--identity {
+  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+  gap: clamp(24px, 3vw, 48px);
+  align-items: start;
+  padding-bottom: 26px;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-media-editor {
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--settings-product-subtle);
+}
+
+body[data-page="configuracoes"].doke-settings-redesign :is(.settings-avatar-upload, .settings-cover-upload) {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-cover-preview {
+  background: #eef4f8;
+  box-shadow: none;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-avatar {
+  box-shadow: none;
+}
+
+/* Contextual notes and onboarding CTAs stay supportive. */
+body[data-page="configuracoes"].doke-settings-redesign .settings-inline-note {
+  padding: 14px 16px;
+  border-radius: var(--settings-product-radius);
+  background: var(--settings-product-subtle);
+  box-shadow: inset 0 0 0 1px var(--settings-product-divider);
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-inline-note h2 {
+  color: var(--settings-product-ink);
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-inline-note p {
+  color: var(--settings-product-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-pro-cta {
+  margin-top: 24px;
+  padding: 17px 18px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--settings-product-success-soft);
+  box-shadow: inset 0 0 0 1px rgba(41, 143, 127, 0.12);
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-pro-cta h2 {
+  color: var(--settings-product-ink);
+  font-size: 0.94rem;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-pro-cta p {
+  color: var(--settings-product-muted);
+  font-size: 0.78rem;
+}
+
+/* Destructive action is isolated and explicit, but the initial request is not
+ * styled like an irreversible final confirmation. */
+body[data-page="configuracoes"].doke-settings-redesign .settings-danger-zone {
+  margin-top: 28px;
+  padding: 16px;
+  border-radius: var(--settings-product-radius);
+  background: var(--settings-product-danger-soft);
+  box-shadow: inset 0 0 0 1px rgba(169, 54, 43, 0.16);
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-danger-zone h2 {
+  color: #7f2d26;
+  font-size: 0.9rem;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-danger-zone p {
+  max-width: 68ch;
+  color: #7f5b58;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-danger-zone .doke-btn--danger {
+  min-height: 42px;
+  border: 0;
+  background: #fff;
+  color: var(--settings-product-danger);
+  box-shadow: inset 0 0 0 1px rgba(169, 54, 43, 0.22);
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-danger-zone .doke-btn--danger:is(:hover, :focus-visible) {
+  background: #fff1ef;
+  box-shadow: inset 0 0 0 1px rgba(169, 54, 43, 0.30);
+  transform: none;
+}
+
+/* Footer: save is the single dominant decision in each pane. */
+body[data-page="configuracoes"].doke-settings-redesign .settings-card__footer {
+  min-height: 0;
+  padding-block: var(--space-2);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: inset 0 1px 0 var(--settings-product-divider);
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-card__footer .settings-action {
+  min-height: var(--settings-product-control);
+  border-radius: 12px;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-card__footer .settings-action--primary {
+  min-width: 0;
+  padding-inline: var(--space-4);
+  font-weight: 800;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-card__footer .settings-action--secondary {
+  background: transparent;
+  color: #617a93;
+  box-shadow: none;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-card__footer .settings-action--secondary:is(:hover, :focus-visible) {
+  background: #f4f7fa;
+  color: var(--settings-product-ink);
+  transform: none;
+  box-shadow: none;
+}
+
+/* Professional verification cards remain evidence tasks, not promotional cards. */
+body[data-page="configuracoes"].doke-settings-redesign .verification-grid {
+  gap: 10px;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .verification-card {
+  border: 0;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--settings-product-divider);
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .verification-card:is(:hover, :focus-within) {
+  transform: none;
+  box-shadow: inset 0 0 0 1px rgba(42, 95, 144, 0.18);
+}
+
+/* Tablet keeps the same hierarchy while reducing density. */
+@media (min-width: 761px) and (max-width: 1180px) {
+  body[data-page="configuracoes"].doke-settings-redesign .settings-layout {
+    background: transparent;
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-card__header h1 {
+    font-size: 1.38rem;
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-card__body {
+    padding-block: 24px 30px;
+  }
+}
+
+/* Mobile becomes a native-feeling settings list, then a focused pane. */
+@media (max-width: 760px) {
+  body[data-page="configuracoes"].doke-settings-redesign {
+    --doke-settings-content-max: 100%;
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-main {
+    padding-block: var(--space-2) var(--space-5);
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar {
+    padding-block-start: var(--space-2);
+    padding-inline: var(--settings-mobile-list-rail-padding);
+    background: transparent;
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar-brand {
+    margin-bottom: 14px;
+    padding-inline: 4px;
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__title {
+    font-size: 1.45rem;
+  }
+
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-card {
+    border-radius: 18px;
+    background: #fff;
+    overflow: hidden;
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-card__header {
+    gap: 12px;
+    padding: 20px 18px 18px;
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-card__header h1 {
+    font-size: 1.32rem;
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-card__header p {
+    font-size: 0.8rem;
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign [data-settings-panel="payments"] .settings-card__header .settings-action,
+  body[data-page="configuracoes"].doke-settings-redesign [data-settings-panel="support"] .settings-card__header .settings-action {
+    width: 100%;
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-card__body,
+  body[data-page="configuracoes"].doke-settings-redesign .settings-card__body--compact {
+    padding: 20px 16px 24px;
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-content-section + .settings-content-section {
+    margin-top: var(--doke-space-4, 16px);
+    padding-top: var(--doke-space-4, 16px);
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-rows {
+    border-radius: 14px;
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-list-item,
+  body[data-page="configuracoes"].doke-settings-redesign .settings-list-item--method {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: center;
+    min-height: 72px;
+    padding: 13px 14px;
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-list-item--method {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-list-item--method .settings-action {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-content-section > .settings-list-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--identity {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-media-editor {
+    padding: var(--space-2);
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-avatar-upload {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-avatar-upload__actions {
+    width: 100%;
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-cover-upload {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-pro-cta,
+  body[data-page="configuracoes"].doke-settings-redesign .settings-inline-note,
+  body[data-page="configuracoes"].doke-settings-redesign .settings-danger-zone {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-pro-cta .settings-action,
+  body[data-page="configuracoes"].doke-settings-redesign .settings-inline-note .settings-action,
+  body[data-page="configuracoes"].doke-settings-redesign .settings-danger-zone .settings-action {
+    width: 100%;
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-card__footer {
+    position: static;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-card__footer .settings-action {
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    white-space: normal;
+    min-height: var(--doke-control-height-md);
+  }
+}
+
+@media (max-width: 420px) {
+  body[data-page="configuracoes"].doke-settings-redesign .settings-main {
+    padding-inline: 10px;
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-card__body,
+  body[data-page="configuracoes"].doke-settings-redesign .settings-card__body--compact {
+    padding-inline: 14px;
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-list-item p {
+    font-size: 0.74rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-page="configuracoes"].doke-settings-redesign :is(
+    .settings-sidebar__item,
+    .settings-list-item,
+    .settings-card__footer .settings-action,
+    .settings-danger-zone .doke-btn--danger
+  ) {
+    transition: none;
+    transform: none;
+  }
+}
+
+
+body[data-page="configuracoes"].doke-settings-redesign :is(.settings-media-editor, .settings-avatar-upload, .settings-cover-upload) {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign [data-settings-panel="payments"] .settings-form-grid + .settings-rows {
+  margin-block-start: var(--space-4);
+}
+
+/* Settings owns placement; the search control uses the shared component. */
+body[data-page="configuracoes"].doke-settings-redesign [data-settings-search-form] {
+  margin-block-end: var(--space-4);
+}
+
+body[data-page="configuracoes"].doke-settings-redesign [data-settings-search-clear]:disabled {
+  visibility: hidden;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-search-empty {
+  margin: var(--space-2) 0;
+  color: var(--color-text-muted);
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section--identity .settings-cover-upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-cover-upload .settings-avatar-upload__actions {
+  justify-self: start;
+  width: auto;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-avatar-upload__actions .doke-btn {
+  white-space: nowrap;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-avatar-upload__actions .doke-btn:focus-within {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign [data-settings-search-form] .doke-search-field__input {
+  height: 100%;
+  min-height: 0;
+  padding-block: 0;
+}
+
+
+/* Narrow navigation uses one surface with in-flow category and row separators. */
+@media (max-width: 1180px) {
+  body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__groups {
+    border: 1px solid var(--surface-border-subtle);
+    border-radius: var(--radius-md);
+    padding-inline: var(--space-2);
+    background: var(--color-white);
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__section {
+    gap: 0;
+    margin: 0;
+    padding: var(--space-1) 0;
+    border: 0;
+    background: transparent;
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__section:has(~ .settings-sidebar__section:not([hidden])) {
+    border-block-end: 1px solid var(--surface-border-subtle);
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__label {
+    padding: var(--space-2) var(--space-3);
+    margin: 0;
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__item,
+  body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__item.is-active {
+    grid-template-columns: var(--doke-icon-size-action, 20px) minmax(0, 1fr) auto;
+    min-block-size: var(--doke-control-height-md, 46px);
+    min-height: var(--doke-control-height-md, 46px);
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__item:not([hidden]):has(~ .settings-sidebar__item:not([hidden])) {
+    border-block-end: 1px solid var(--surface-border-subtle);
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__item::after {
+    content: "";
+    inline-size: 7px;
+    block-size: 7px;
+    margin-inline-end: var(--space-1);
+    border-block-start: 2px solid currentColor;
+    border-inline-end: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__item:hover {
+      background: var(--settings-product-subtle);
+    }
+  }
+
+  @media (hover: none) {
+    body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__item:is(:hover, :focus:not(:focus-visible)) {
+      background: transparent;
+      color: var(--settings-product-ink);
+      transform: none;
+    }
+  }
+
+  body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__item:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-skeleton-block {
+  display: none;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign [data-settings-panel-skeleton] .settings-card {
+  pointer-events: none;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign [data-settings-panel-skeleton] .settings-card * {
+  visibility: hidden;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign [data-settings-panel-skeleton] :has(> .settings-skeleton-block) {
+  position: relative;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign [data-settings-panel-skeleton] .settings-skeleton-block {
+  position: absolute;
+  inset: 0;
+  display: block;
+  visibility: visible;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign [data-settings-panel-skeleton] :is(h1, h2, h3, p) > .settings-skeleton-block {
+  inset-block: 0.2em;
+  inline-size: min(70%, 32ch);
+}
+
+body[data-page="configuracoes"].doke-settings-redesign [data-settings-panel-skeleton] .settings-avatar > .settings-skeleton-block {
+  border-radius: inherit;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-feedback .doke-error-state {
+  --doke-state-min-height: var(--state-surface-min-height);
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-nav-skeleton {
+  padding: var(--space-2);
+  align-content: start;
+}
+
+@media (max-width: 1180px) {
+  body[data-page="configuracoes"].doke-settings-redesign .settings-nav-skeleton {
+    display: none;
+  }
+}
+
+body[data-page="configuracoes"].doke-settings-redesign :is(.settings-card__footer .settings-action, .settings-avatar-upload__actions .doke-btn) {
+  box-shadow: none;
+  white-space: nowrap;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign :is(.settings-card__footer .settings-action, .settings-avatar-upload__actions .doke-btn):is(:focus-visible, :focus-within) {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-card :is(.settings-action--secondary, .settings-avatar-upload__actions .doke-btn) {
+  border: 1px solid var(--surface-border-subtle);
+  box-shadow: none;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-card :is(.settings-action--secondary, .settings-avatar-upload__actions .doke-btn):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}

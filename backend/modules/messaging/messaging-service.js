@@ -7,6 +7,7 @@ const ORDER_SELECT = 'id,client_id,professional_id,status,title,description,crea
 
 const PUBLIC_CONVERSATION_STATUSES = Object.freeze(['active', 'archived', 'blocked']);
 const PUBLIC_MESSAGE_STATUSES = Object.freeze(['sent', 'delivered', 'read', 'removed']);
+const CONVERSATION_ELIGIBLE_ORDER_STATUSES = Object.freeze(['accepted', 'quoted', 'in_progress', 'completed']);
 
 function isInternal(actor) {
   const role = String(actor && actor.role || '').toLowerCase();
@@ -118,6 +119,11 @@ async function createConversationForOrder(context, actor, orderId) {
   assertOrderAccess(order, safeActor);
 
   if (!order.professional_id) throw badRequest('Order must have an assigned professional before creating a conversation.');
+  if (!CONVERSATION_ELIGIBLE_ORDER_STATUSES.includes(String(order.status || '').trim().toLowerCase())) {
+    const error = conflict('Conversation becomes available after the professional accepts the order.');
+    error.code = 'DOKE_CONVERSATION_ORDER_NOT_ACCEPTED';
+    throw error;
+  }
 
   const existing = await readConversationByOrderId(supabase, order.id).catch(() => null);
   if (existing) return { conversation: normalizeConversation(existing), status: 'existing' };
@@ -206,6 +212,24 @@ async function sendMessage(context, actor, conversationId) {
   };
 }
 
+async function removeMessage(context, actor, conversationId) {
+  const safeActor = requireActor(actor);
+  const supabase = chooseMessagingSupabase(context, safeActor);
+  const conversation = await readConversationRow(supabase, conversationId);
+  assertConversationAccess(conversation, safeActor);
+  const messageId = sanitizeNullableUuid(context.body && (context.body.messageId || context.body.id));
+  if (!messageId) throw badRequest('Message id is required.');
+  const messageResponse = await supabase.from('messages').select(MESSAGE_SELECT).eq('id', messageId).eq('conversation_id', conversation.id).maybeSingle();
+  if (messageResponse && messageResponse.error) throw messageResponse.error;
+  const message = messageResponse && messageResponse.data;
+  if (!message) throw notFound('Message not found.');
+  if (!isInternal(safeActor) && message.sender_id !== safeActor.id) throw forbidden('Only the sender can remove this message.');
+  if (message.status === 'removed') return { ok: true, messageId, conversationId: conversation.id, status: 'removed', alreadyRemoved: true };
+  const response = await supabase.from('messages').update({ status: 'removed', body: '' }).eq('id', messageId).eq('conversation_id', conversation.id).select(MESSAGE_SELECT).maybeSingle();
+  if (response && response.error) throw response.error;
+  return { ok: true, message: normalizeMessage(response && response.data, conversation), messageId, conversationId: conversation.id, status: 'removed', alreadyRemoved: false };
+}
+
 async function markConversationRead(context, actor, conversationId) {
   const safeActor = requireActor(actor);
   const supabase = chooseMessagingSupabase(context, safeActor);
@@ -216,7 +240,8 @@ async function markConversationRead(context, actor, conversationId) {
     .from('messages')
     .update({ status: 'read' })
     .eq('conversation_id', conversation.id);
-  if (typeof query.neq === 'function') query = query.neq('sender_id', safeActor.id);
+  if (typeof query.neq !== 'function') throw unavailable('Messaging read filter is not available.');
+  query = query.neq('sender_id', safeActor.id).neq('status', 'removed');
   const response = await query;
   if (response && response.error) throw response.error;
 
@@ -354,6 +379,13 @@ function notFound(message) {
   return error;
 }
 
+function conflict(message) {
+  const error = new Error(message || 'Conflict.');
+  error.code = 'DOKE_CONFLICT';
+  error.status = 409;
+  return error;
+}
+
 function unavailable(message) {
   const error = new Error(message || 'Runtime dependency unavailable.');
   error.code = 'DOKE_RUNTIME_DEPENDENCY_UNAVAILABLE';
@@ -371,6 +403,7 @@ module.exports = Object.freeze({
   createConversationForOrder,
   updateConversationOrder,
   sendMessage,
+  removeMessage,
   markConversationRead,
   assertConversationAccess,
   assertOrderAccess

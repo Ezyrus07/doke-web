@@ -123,9 +123,19 @@ body[data-page="home"] :is(
   transform: none;
 }
 
-/* Clickable content cards use the surface hierarchy, never a perimeter line. */
+/* Advertisement anatomy consumes these existing component variables. */
+body[data-page="home"] .doke-ad-card {
+  --doke-marketplace-card-border: 0;
+  --doke-card-shadow: var(--shadow-surface);
+}
+
+body[data-page="home"] .doke-ad-card:is(:hover, :focus-within) {
+  --doke-card-shadow: var(--shadow-surface-strong);
+  transform: translateY(-2px);
+}
+
+/* The remaining clickable card types own their surface treatment. */
 body[data-page="home"] :is(
-  .doke-ad-card,
   .professional-showcase-card,
   .publication-card,
   .video-card
@@ -135,13 +145,11 @@ body[data-page="home"] :is(
 }
 
 body[data-page="home"] :is(
-  .doke-ad-card,
   .professional-showcase-card,
   .publication-card,
   .video-card
 ):hover,
 body[data-page="home"] :is(
-  .doke-ad-card,
   .professional-showcase-card,
   .publication-card,
   .video-card

@@ -19,7 +19,6 @@
   var REMOTE_CREATE_RPC = 'create_transaction_notification';
   var REMOTE_UPDATE_RPC = 'update_own_notification_state';
   var supabaseClient = null;
-  var supabaseClientAttempted = false;
   var lastRemoteError = null;
   var realtimeChannel = null;
   var realtimeUserId = '';
@@ -155,86 +154,217 @@
     }).filter(Boolean)));
   }
 
-  function getCategory(type) {
-    if (/message/i.test(type || '')) return 'messages';
-    if (/order|budget|proposal|status/i.test(type || '')) return 'orders';
-    if (/service|ad/i.test(type || '')) return 'ads';
-    return 'social';
+  var EVENT_CONTRACT = 'notification-event-v1';
+var LEGACY_CATEGORY_BY_EVENT_CATEGORY = Object.freeze({
+  MESSAGES: 'messages',
+  ORDERS: 'orders',
+  PROPOSALS: 'proposals',
+  PAYMENTS: 'payments',
+  DISPUTES: 'disputes',
+  ACCOUNT: 'account',
+  SECURITY: 'security',
+  COMMUNITIES: 'communities',
+  SOCIAL: 'social',
+  PRODUCT: 'product',
+  UNKNOWN_OPERATIONAL: 'unknown_operational'
+});
+
+function getEventContract() {
+  var contract = Doke.notificationEvent;
+  return contract
+    && contract.contract === EVENT_CONTRACT
+    && typeof contract.normalize === 'function'
+    ? contract
+    : null;
+}
+
+function inferSourceAuthority(raw, options) {
+  raw = raw || {};
+  options = options || {};
+  var explicit = normalizeText(options.sourceAuthority || raw.sourceAuthority || raw.source_authority || '').toUpperCase();
+  if (explicit) return explicit;
+  if (raw.remoteId || raw.syncStatus === 'synced') return 'CANONICAL_REMOTE';
+  if (raw.demo === true || raw.isDemo === true) return 'DEMO';
+  return 'CANONICAL_LOCAL';
+}
+
+function fallbackEventEnvelope(raw, sourceAuthority) {
+  raw = raw || {};
+  var eventId = normalizeText(raw.eventId || raw.event_id || '');
+  var explicitDedupe = normalizeText(raw.dedupeKey || raw.eventKey || raw.event_key || '');
+  var dedupeKey = eventId || explicitDedupe;
+  return Object.freeze({
+    contract: EVENT_CONTRACT,
+    eventId: eventId,
+    eventType: normalizeText(raw.eventType || raw.type || '').toLowerCase(),
+    eventVersion: Math.max(1, Number(raw.eventVersion || raw.event_version || 1) || 1),
+    sourceDomain: 'UNKNOWN_OPERATIONAL',
+    sourceAuthority: sourceAuthority,
+    dedupeKey: dedupeKey,
+    aggregationKey: normalizeText(raw.aggregationKey || raw.aggregation_key || ''),
+    category: 'UNKNOWN_OPERATIONAL',
+    priority: 'NORMAL',
+    attentionState: raw.actionRequired === true ? 'ACTION_REQUIRED' : 'INFORMATIONAL',
+    actionRequired: raw.actionRequired === true,
+    privacyLevel: 'PRIVATE_AUTHENTICATED',
+    channelPolicy: Object.freeze({
+      inbox: 'required',
+      toast: 'silent',
+      browser: 'generic_only',
+      sound: 'forbidden',
+      digest: 'forbidden'
+    }),
+    accepted: false,
+    rejectionReason: 'notification-event-authority-unavailable',
+    identitySource: eventId ? 'eventId' : explicitDedupe ? 'explicit-dedupe' : 'missing',
+    criticalOperational: false
+  });
+}
+
+function normalizeEventEnvelope(raw, options) {
+  raw = raw || {};
+  var sourceAuthority = inferSourceAuthority(raw, options);
+  var contract = getEventContract();
+  if (!contract) return fallbackEventEnvelope(raw, sourceAuthority);
+  return contract.normalize(Object.assign({}, raw, {
+    eventType: raw.eventType || raw.type || '',
+    category: raw.eventCategory || raw.canonicalCategory || '',
+    sourceAuthority: sourceAuthority
+  }));
+}
+
+function getLegacyCategory(raw, event) {
+  var explicit = normalizeText(raw && raw.category || '').toLowerCase();
+  if (explicit) return explicit;
+  return LEGACY_CATEGORY_BY_EVENT_CATEGORY[event && event.category] || 'unknown_operational';
+}
+
+function getActionLabel(type) {
+  var contract = getEventContract();
+  var category = contract && typeof contract.inferCategory === 'function'
+    ? contract.inferCategory(type)
+    : '';
+  return category === 'MESSAGES' ? 'Abrir conversa' : 'Abrir';
+}
+
+function getTargetUrl(raw) {
+  if (raw.targetUrl) return raw.targetUrl;
+  if (raw.conversationId) return 'mensagens.html?conversation=' + encodeURIComponent(raw.conversationId);
+  if (raw.orderId) return 'pedidos.html?orderId=' + encodeURIComponent(raw.orderId);
+  return 'notificacoes.html';
+}
+
+function normalizeNotification(raw, options) {
+  raw = raw || {};
+  var type = normalizeText(raw.type || raw.eventType || 'system');
+  var event = normalizeEventEnvelope(raw, options);
+  var createdAt = raw.createdAt || raw.creatédAt || nowIso();
+  var title = normalizeText(raw.title || 'Nova notificação');
+  var body = normalizeText(raw.body || raw.message || raw.description || '');
+  var read = raw.read === true;
+  var dismissed = raw.dismissed === true;
+
+  return Object.assign({}, raw, {
+    id: normalizeText(raw.id) || createNotificationId(),
+    type: type,
+    category: getLegacyCategory(raw, event),
+    userId: normalizeText(raw.userId || raw.recipientId || ''),
+    recipientAccountKey: normalizeText(raw.recipientAccountKey || raw.accountKey || raw.userAccountKey || ''),
+    eventId: event.eventId,
+    eventType: event.eventType,
+    eventVersion: event.eventVersion,
+    sourceDomain: event.sourceDomain,
+    sourceAuthority: event.sourceAuthority,
+    dedupeKey: event.dedupeKey,
+    eventKey: event.dedupeKey,
+    aggregationKey: event.aggregationKey,
+    eventCategory: event.category,
+    priority: event.priority,
+    attentionState: event.attentionState,
+    actionRequired: event.actionRequired,
+    privacyLevel: event.privacyLevel,
+    channelPolicy: clone(event.channelPolicy),
+    eventAccepted: event.accepted,
+    eventRejectionReason: event.rejectionReason,
+    eventIdentitySource: event.identitySource,
+    criticalOperational: event.criticalOperational,
+    messageId: normalizeText(raw.messageId || ''),
+    actorId: normalizeText(raw.actorId || ''),
+    actorName: normalizeText(raw.actorName || ''),
+    orderId: normalizeText(raw.orderId || ''),
+    conversationId: normalizeText(raw.conversationId || ''),
+    serviceId: normalizeText(raw.serviceId || ''),
+    title: title,
+    body: body,
+    targetUrl: getTargetUrl(raw),
+    actionLabel: normalizeText(raw.actionLabel || raw.action || getActionLabel(type)),
+    read: read,
+    dismissed: dismissed,
+    createdAt: createdAt,
+    creatédAt: raw.creatédAt || createdAt,
+    updatedAt: raw.updatedAt || createdAt,
+    stateSyncStatus: normalizeText(raw.stateSyncStatus || 'synced').toLowerCase(),
+    pendingStatePatch: raw.pendingStatePatch && typeof raw.pendingStatePatch === 'object' ? clone(raw.pendingStatePatch) : null,
+    stateSyncError: normalizeText(raw.stateSyncError || '')
+  });
+}
+
+function normalizeDemoItems(items) {
+  return (Array.isArray(items) ? items : []).map(function (item) {
+    return normalizeNotification(item, { sourceAuthority: 'DEMO' });
+  });
+}
+
+  function repositoryIdentityKey(item) {
+    if (!item) return '';
+    return normalizeText(item.eventId)
+      || normalizeText(item.dedupeKey)
+      || normalizeText(item.eventKey)
+      || normalizeText(item.id);
   }
 
-  function getActionLabel(type) {
-    return getCategory(type) === 'messages' ? 'Abrir conversa' : 'Abrir';
+  function pendingStateSatisfied(existing, incoming) {
+    var patch = existing && existing.pendingStatePatch;
+    if (!patch || typeof patch !== 'object') return true;
+    if (Object.prototype.hasOwnProperty.call(patch, 'read') && incoming.read !== (patch.read === true)) return false;
+    if (Object.prototype.hasOwnProperty.call(patch, 'dismissed') && incoming.dismissed !== (patch.dismissed === true)) return false;
+    return true;
   }
 
-  function getTargetUrl(raw) {
-    if (raw.targetUrl) return raw.targetUrl;
-    if (raw.conversationId) return 'mensagens.html?conversation=' + encodeURIComponent(raw.conversationId);
-    if (raw.orderId) return 'pedidos.html?orderId=' + encodeURIComponent(raw.orderId);
-    return 'notificacoes.html';
-  }
+  function mergeNotificationState(existing, incoming) {
+    if (!existing) return incoming;
+    var merged = Object.assign({}, existing, incoming, { id: existing.id || incoming.id });
+    if (existing.stateSyncStatus !== 'pending' || incoming.stateSyncStatus !== 'synced') return merged;
 
-  function getEventKey(raw) {
-    var explicit = normalizeText(raw.eventKey || raw.dedupeKey || '');
-    if (explicit) return explicit;
+    if (pendingStateSatisfied(existing, incoming)) {
+      merged.stateSyncStatus = 'synced';
+      merged.pendingStatePatch = null;
+      merged.stateSyncError = '';
+      return merged;
+    }
 
-    var type = normalizeText(raw.type || 'system');
-    var userId = normalizeText(raw.userId || raw.recipientId || '');
-    var messageId = normalizeText(raw.messageId || '');
-    var orderId = normalizeText(raw.orderId || '');
-    var conversationId = normalizeText(raw.conversationId || '');
-
-    if (messageId) return [type, messageId, userId].filter(Boolean).join(':');
-    if (orderId) return [type, orderId, userId].filter(Boolean).join(':');
-    if (conversationId) return [type, conversationId, userId].filter(Boolean).join(':');
-    return '';
-  }
-
-  function normalizeNotification(raw) {
-    raw = raw || {};
-    var type = normalizeText(raw.type || 'system');
-    var category = normalizeText(raw.category || getCategory(type));
-    var createdAt = raw.createdAt || raw.creatédAt || nowIso();
-    var title = normalizeText(raw.title || 'Nova notificação');
-    var body = normalizeText(raw.body || raw.message || raw.description || '');
-    var read = raw.read === true;
-    var dismissed = raw.dismissed === true;
-
-    return Object.assign({}, raw, {
-      id: normalizeText(raw.id) || createNotificationId(),
-      type: type,
-      category: category,
-      userId: normalizeText(raw.userId || raw.recipientId || ''),
-      recipientAccountKey: normalizeText(raw.recipientAccountKey || raw.accountKey || raw.userAccountKey || ''),
-      eventKey: getEventKey(raw),
-      messageId: normalizeText(raw.messageId || ''),
-      actorId: normalizeText(raw.actorId || ''),
-      actorName: normalizeText(raw.actorName || ''),
-      orderId: normalizeText(raw.orderId || ''),
-      conversationId: normalizeText(raw.conversationId || ''),
-      serviceId: normalizeText(raw.serviceId || ''),
-      title: title,
-      body: body,
-      targetUrl: getTargetUrl(raw),
-      actionLabel: normalizeText(raw.actionLabel || raw.action || getActionLabel(type)),
-      read: read,
-      dismissed: dismissed,
-      createdAt: createdAt,
-      creatédAt: raw.creatédAt || createdAt,
-      updatedAt: raw.updatedAt || createdAt
-    });
+    var patch = existing.pendingStatePatch || {};
+    if (Object.prototype.hasOwnProperty.call(patch, 'read')) merged.read = patch.read === true;
+    if (Object.prototype.hasOwnProperty.call(patch, 'dismissed')) merged.dismissed = patch.dismissed === true;
+    merged.stateSyncStatus = 'pending';
+    merged.pendingStatePatch = clone(patch);
+    merged.stateSyncError = existing.stateSyncError;
+    return merged;
   }
 
   function mergeById() {
     var map = Object.create(null);
-    var eventMap = Object.create(null);
+    var identityMap = Object.create(null);
     Array.prototype.slice.call(arguments).forEach(function (items) {
       (items || []).forEach(function (item) {
         var normalized = normalizeNotification(item);
         if (!normalized.id) return;
-        var existingId = normalized.eventKey && eventMap[normalized.eventKey];
+        var identity = repositoryIdentityKey(normalized);
+        var existingId = identity && identityMap[identity];
+        if (!existingId && map[normalized.id]) existingId = normalized.id;
         var key = existingId || normalized.id;
-        map[key] = Object.assign({}, map[key] || {}, normalized, { id: key });
-        if (normalized.eventKey) eventMap[normalized.eventKey] = key;
+        map[key] = normalizeNotification(mergeNotificationState(map[key], Object.assign({}, normalized, { id: key })));
+        if (identity) identityMap[identity] = key;
       });
     });
     return Object.keys(map)
@@ -277,8 +407,7 @@
   }
 
   function getSupabaseClient() {
-    if (supabaseClientAttempted) return supabaseClient;
-    supabaseClientAttempted = true;
+    if (supabaseClient) return supabaseClient;
 
     var config = root.DOKE_SUPABASE_CONFIG || {};
     var sdk = root.supabase;
@@ -291,7 +420,7 @@
       supabaseClient = root.DokeSupabase && typeof root.DokeSupabase.getClient === 'function'
         ? root.DokeSupabase.getClient()
         : sdk.createClient(config.url, config.anonKey);
-      setProviderState('supabase');
+      setProviderState(supabaseClient ? 'supabase' : 'local');
     } catch (error) {
       warnRemote(error, 'bootstrap');
       supabaseClient = null;
@@ -311,6 +440,9 @@
     delete metadata.remoteId;
     delete metadata.syncError;
     delete metadata.syncStatus;
+    delete metadata.stateSyncStatus;
+    delete metadata.pendingStatePatch;
+    delete metadata.stateSyncError;
     return metadata;
   }
 
@@ -323,7 +455,7 @@
       userId: row.user_id || metadata.userId || '',
       actorId: row.actor_id || metadata.actorId || '',
       type: row.type || metadata.type || 'system',
-      category: row.category || metadata.category || getCategory(row.type),
+      category: row.category || metadata.category || '',
       eventKey: row.event_key || metadata.eventKey || '',
       title: row.title || metadata.title || 'Nova notificação',
       body: row.body || metadata.body || '',
@@ -337,29 +469,32 @@
       createdAt: row.created_at || metadata.createdAt || nowIso(),
       updatedAt: row.updated_at || row.created_at || metadata.updatedAt || nowIso(),
       syncStatus: 'synced',
-      syncError: ''
-    }));
+      syncError: '',
+      stateSyncStatus: 'synced',
+      pendingStatePatch: null,
+      stateSyncError: ''
+    }), { sourceAuthority: 'CANONICAL_REMOTE' });
   }
 
   function saveLocal(notification, syncStatus) {
     var normalized = normalizeNotification(Object.assign({}, notification, {
       syncStatus: syncStatus || notification && notification.syncStatus || 'local'
     }));
-    var local = readLocal().filter(function (item) {
-      if (String(item.id) === String(normalized.id)) return false;
-      if (normalized.eventKey && item.eventKey && String(item.eventKey) === String(normalized.eventKey)) return false;
-      return true;
-    });
-    local.unshift(normalized);
+    var identity = repositoryIdentityKey(normalized);
+    var local = mergeById(readLocal(), [normalized]);
     writeLocal(local);
-    return clone(normalized);
+    var saved = local.find(function (item) {
+      return repositoryIdentityKey(item) === identity || String(item.id) === String(normalized.id);
+    }) || normalized;
+    return clone(saved);
   }
 
-  function syncGlobalBadges(items) {
-    var center = root.DokeInAppNotifications;
-    if (center && typeof center.syncGlobalBadges === 'function') {
-      center.syncGlobalBadges((items || []).filter(function (item) { return item.dismissed !== true; }));
-    }
+  function dispatchPresentationSnapshot(items, source, metadata) {
+    var user = getSessionUser();
+    var scoped = (Array.isArray(items) ? items : []).filter(function (item) {
+      return item && item.dismissed !== true && matchesCurrentUser(item, user);
+    });
+    dispatchSynced(scoped, source || 'repository', metadata || {});
   }
 
   function dispatchCreated(notification, source) {
@@ -382,10 +517,19 @@
     } catch (error) { /* Event delivery is best-effort outside the browser. */ }
   }
 
-  function dispatchSynced(items, source) {
+  function dispatchSynced(items, source, metadata) {
+    metadata = metadata && typeof metadata === 'object' ? metadata : {};
+    var user = getSessionUser() || {};
     try {
       document.dispatchEvent(new CustomEvent('doke:notifications-synced', {
-        detail: { items: clone(items || []), source: source || 'remote' }
+        detail: {
+          items: clone(items || []),
+          source: source || 'remote',
+          accountId: normalizeText(user.id || user.userId || user.uid || ''),
+          freshness: normalizeText(metadata.freshness || 'UNKNOWN').toUpperCase(),
+          sourceAuthority: normalizeText(metadata.sourceAuthority || 'DERIVED_PRESENTATION').toUpperCase(),
+          completeSnapshot: metadata.completeSnapshot !== false
+        }
       }));
     } catch (error) { /* Event delivery is best-effort outside the browser. */ }
   }
@@ -408,7 +552,9 @@
     var eventType = normalizeText(payload && payload.eventType || '').toUpperCase();
     if (eventType === 'INSERT') dispatchCreated(notification, 'realtime');
     else dispatchUpdated(notification, 'realtime');
-    syncGlobalBadges(listLocal({ dismissed: false }));
+    dispatchPresentationSnapshot(listLocal({ dismissed: false }), 'realtime', {
+      freshness: 'FRESH', sourceAuthority: 'DERIVED_PRESENTATION', completeSnapshot: true
+    });
   }
 
   function startRealtime(userId) {
@@ -439,12 +585,15 @@
     return realtimeChannel;
   }
 
-  function fetchRemoteNotifications() {
+  function fetchRemoteNotifications(requireConfirmedList) {
     var client = getSupabaseClient();
     if (!client) return Promise.reject(new Error('Supabase client unavailable.'));
 
     return getCurrentSupabaseUser(client).then(function (user) {
-      if (!user || !isUuid(user.id)) return [];
+      if (!user || !isUuid(user.id)) {
+        if (requireConfirmedList) throw new Error('Usuário remoto de notificações indisponível.');
+        return [];
+      }
       startRealtime(user.id);
       return client.from(REMOTE_TABLE).select('*').order('created_at', { ascending: false }).then(function (result) {
         if (result.error) throw result.error;
@@ -467,7 +616,7 @@
         p_external_id: normalized.id,
         p_recipient_id: normalized.userId,
         p_type: normalized.type || 'system',
-        p_category: normalized.category || getCategory(normalized.type),
+        p_category: normalized.category || 'unknown_operational',
         p_title: normalized.title || 'Nova notificação',
         p_body: normalized.body || '',
         p_event_key: normalized.eventKey || null,
@@ -522,20 +671,45 @@
 
     return getCurrentSupabaseUser(client).then(function (user) {
       if (!user || !isUuid(user.id)) return items || [];
-      var pending = (items || []).filter(function (item) {
+      var pendingCreates = (items || []).filter(function (item) {
         if (!item || !item.id || item.syncStatus === 'synced' || !isUuid(item.userId)) return false;
         return !item.actorId || String(item.actorId) === String(user.id);
       });
-      return pending.reduce(function (chain, item) {
+
+      return pendingCreates.reduce(function (chain, item) {
         return chain.then(function () {
           return saveRemote(item).then(function (synced) {
-            saveLocal(synced, 'synced');
+            saveLocal(Object.assign({}, synced, {
+              stateSyncStatus: 'synced', pendingStatePatch: null, stateSyncError: ''
+            }), 'synced');
           }).catch(function (error) {
             warnRemote(error, 'sincronização pendente');
             saveLocal(Object.assign({}, item, { syncStatus: 'pending', syncError: normalizeText(error && error.message) }), 'pending');
           });
         });
-      }, Promise.resolve()).then(function () { return readLocal(); });
+      }, Promise.resolve()).then(function () {
+        var refreshed = readLocal();
+        var pendingState = refreshed.filter(function (item) {
+          return item && item.id && item.stateSyncStatus === 'pending'
+            && item.pendingStatePatch && typeof item.pendingStatePatch === 'object';
+        });
+        return pendingState.reduce(function (chain, item) {
+          return chain.then(function () {
+            return updateRemote(item.id, item.pendingStatePatch).then(function (remoteChanged) {
+              if (!remoteChanged) throw new Error('Estado remoto da notificação não confirmado.');
+              saveLocal(Object.assign({}, remoteChanged, {
+                stateSyncStatus: 'synced', pendingStatePatch: null, stateSyncError: ''
+              }), 'synced');
+            }).catch(function (error) {
+              warnRemote(error, 'sincronização de estado pendente');
+              saveLocal(Object.assign({}, item, {
+                stateSyncStatus: 'pending',
+                stateSyncError: normalizeText(error && error.message)
+              }), item.syncStatus || 'synced');
+            });
+          });
+        }, Promise.resolve());
+      }).then(function () { return readLocal(); });
     });
   }
 
@@ -544,46 +718,60 @@
     if (!isStaticDemoEnabled()) return Promise.resolve([]);
 
     if (Doke.mockData && typeof Doke.mockData.load === 'function') {
-      return Doke.mockData.load('notifications', options);
+      return Doke.mockData.load('notifications', options).then(normalizeDemoItems);
     }
 
     return fetch(FALLBACK_URL, { cache: 'no-cache', credentials: 'same-origin' })
       .then(function (response) {
         if (!response.ok) throw new Error('Não foi possível carregar notificações mockadas.');
-        return response.json();
+        return response.json().then(normalizeDemoItems);
       });
   }
 
   function load(options) {
     options = options || {};
-    if (cache && !options.fresh) return Promise.resolve(clone(cache));
+    if (cache && !options.fresh && !options.requireConfirmedList) return Promise.resolve(clone(cache));
 
+    var client = getSupabaseClient();
+    var config = root.DOKE_SUPABASE_CONFIG || {};
+    if (options.requireConfirmedList && config.enabled && config.notificationsEnabled !== false && !client) {
+      return Promise.reject(new Error('Provedor de notificações indisponível.'));
+    }
     var local = readLocal();
-    var baseTask = loadBase(options).catch(function () { return []; });
+    var baseTask = loadBase(options).catch(function (error) {
+      if (options.requireConfirmedList && !getSupabaseClient()) throw error;
+      return [];
+    });
     if (!getSupabaseClient()) {
       return baseTask.then(function (base) {
         cache = mergeById(Array.isArray(base) ? base : [], local);
-        syncGlobalBadges(cache);
-        dispatchSynced(cache, 'remote');
+        dispatchPresentationSnapshot(cache, 'local-list', {
+          freshness: 'FRESH', sourceAuthority: 'CANONICAL_LOCAL', completeSnapshot: true
+        });
         return clone(cache);
       });
     }
 
-    return Promise.all([baseTask, fetchRemoteNotifications()]).then(function (results) {
+    return Promise.all([baseTask, fetchRemoteNotifications(options.requireConfirmedList)]).then(function (results) {
       var base = Array.isArray(results[0]) ? results[0] : [];
       var remote = Array.isArray(results[1]) ? results[1] : [];
       remote.forEach(function (item) { saveLocal(item, 'synced'); });
       cache = mergeById(base, local, remote);
       return synchronizePending(cache).then(function () {
         cache = mergeById(base, readLocal(), remote);
-        syncGlobalBadges(cache);
+        dispatchPresentationSnapshot(cache, 'remote-list', {
+          freshness: 'FRESH', sourceAuthority: 'DERIVED_PRESENTATION', completeSnapshot: true
+        });
         return clone(cache);
       });
     }).catch(function (error) {
       warnRemote(error, 'leitura');
+      if (options.requireConfirmedList) throw error;
       return baseTask.then(function (base) {
         cache = mergeById(Array.isArray(base) ? base : [], readLocal());
-        syncGlobalBadges(cache);
+        dispatchPresentationSnapshot(cache, 'local-fallback', {
+          freshness: 'DEGRADED', sourceAuthority: 'DERIVED_PRESENTATION', completeSnapshot: true
+        });
         return clone(cache);
       });
     });
@@ -666,12 +854,12 @@
     }));
     var localSaved = saveLocal(normalized, getSupabaseClient() ? 'pending' : 'local');
     dispatchCreated(localSaved, 'local');
-    syncGlobalBadges(listLocal({ dismissed: false }));
+    dispatchPresentationSnapshot(listLocal({ dismissed: false }));
 
     if (!getSupabaseClient()) return Promise.resolve(clone(localSaved));
     return saveRemote(localSaved).then(function (remoteSaved) {
       var synced = saveLocal(remoteSaved, 'synced');
-      syncGlobalBadges(listLocal({ dismissed: false }));
+      dispatchPresentationSnapshot(listLocal({ dismissed: false }));
       return clone(synced);
     }).catch(function (error) {
       warnRemote(error, 'gravação');
@@ -712,26 +900,54 @@
   function update(id, patch) {
     var notificationId = normalizeText(id);
     var changed = null;
+    var client = getSupabaseClient();
+    var statePatch = {};
+    if (patch && Object.prototype.hasOwnProperty.call(patch, 'read')) statePatch.read = patch.read === true;
+    if (patch && Object.prototype.hasOwnProperty.call(patch, 'dismissed')) statePatch.dismissed = patch.dismissed === true;
+    var hasStatePatch = Object.keys(statePatch).length > 0;
+
     var local = readLocal().map(function (item) {
       if (String(item.id) !== notificationId) return item;
-      changed = normalizeNotification(Object.assign({}, item, patch || {}, { updatedAt: nowIso() }));
+      var next = Object.assign({}, item, patch || {}, { updatedAt: nowIso() });
+      if (hasStatePatch) {
+        next.stateSyncStatus = client ? 'pending' : 'local';
+        next.pendingStatePatch = client ? clone(statePatch) : null;
+        next.stateSyncError = '';
+      }
+      changed = normalizeNotification(next);
       return changed;
     });
     if (changed) {
       writeLocal(local);
       dispatchUpdated(changed, 'local');
-      syncGlobalBadges(listLocal({ dismissed: false }));
+      dispatchPresentationSnapshot(listLocal({ dismissed: false }), 'local-mutation', {
+        freshness: client ? 'STALE' : 'FRESH',
+        sourceAuthority: client ? 'DERIVED_PRESENTATION' : 'CANONICAL_LOCAL',
+        completeSnapshot: true
+      });
     }
-    if (!changed || !getSupabaseClient()) return Promise.resolve(clone(changed));
+    if (!changed || !client) return Promise.resolve(clone(changed));
 
     return updateRemote(notificationId, patch || {}).then(function (remoteChanged) {
-      if (!remoteChanged) return clone(changed);
-      var synced = saveLocal(remoteChanged, 'synced');
-      syncGlobalBadges(listLocal({ dismissed: false }));
+      if (!remoteChanged) throw new Error('Estado remoto da notificação não confirmado.');
+      var synced = saveLocal(Object.assign({}, remoteChanged, {
+        stateSyncStatus: 'synced', pendingStatePatch: null, stateSyncError: ''
+      }), 'synced');
+      dispatchPresentationSnapshot(listLocal({ dismissed: false }), 'remote-mutation', {
+        freshness: 'FRESH', sourceAuthority: 'DERIVED_PRESENTATION', completeSnapshot: true
+      });
       return clone(synced);
     }).catch(function (error) {
       warnRemote(error, 'atualização');
-      return clone(changed);
+      var pending = saveLocal(Object.assign({}, changed, {
+        stateSyncStatus: 'pending',
+        pendingStatePatch: clone(statePatch),
+        stateSyncError: normalizeText(error && error.message)
+      }), changed.syncStatus || 'synced');
+      dispatchPresentationSnapshot(listLocal({ dismissed: false }), 'offline-mutation', {
+        freshness: 'DEGRADED', sourceAuthority: 'DERIVED_PRESENTATION', completeSnapshot: true
+      });
+      return clone(pending);
     });
   }
 
@@ -757,7 +973,7 @@
     });
     if (changed) {
       writeLocal(local);
-      syncGlobalBadges(listLocal({ dismissed: false }));
+      dispatchPresentationSnapshot(listLocal({ dismissed: false }));
     }
 
     var client = getSupabaseClient();

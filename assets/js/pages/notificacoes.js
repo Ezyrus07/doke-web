@@ -2,14 +2,16 @@
   const initNotifications = () => {
     const root = document.querySelector('[data-notifications-page]');
     if (!root || root.dataset.ready === 'true') return;
+    window.DokeCleanupNotifications?.();
     root.dataset.ready = 'true';
 
     const drawerController = new AbortController();
+    const { signal } = drawerController;
     window.DokeHomeDrawer?.create({ signal: drawerController.signal })?.();
 
     const buttons = [...root.querySelectorAll('[data-filter]')];
     const timeButtons = [...root.querySelectorAll('[data-time-filter]')];
-    const notificationsList = root.querySelector('.notifications-list');
+    const notificationsList = root.querySelector('[data-notifications-hydration-ready]');
     const localCards = [];
     let banCountdownTimer = 0;
     let cards = [];
@@ -19,6 +21,11 @@
     };
     const empty = root.querySelector('[data-notifications-empty]');
     let notificationsHydrationLocalReady = false;
+    let notificationsAccount = '';
+    let notificationsAccountRevision = 0;
+    let notificationCenterFence = null;
+    let notificationsRequest = 0;
+    let notificationsRetryFlight = null;
     const hydration = window.DokePageHydration?.create({
       page: 'notificacoes',
       root,
@@ -26,17 +33,22 @@
       skeletonSelectors: ['[data-notifications-hydration-skeleton]'],
       readySelectors: ['[data-notifications-hydration-ready]'],
       skeletonMode: 'hard-load',
-      readyPolicy: 'internal-immediate',
-      preserveReadyDuringHydration: true,
+      readyPolicy: 'after-skeleton',
       waitFor: ['dom', 'auth', 'local-notifications'],
       minDuration: 0,
       maxDuration: 8000,
+      onRetry: () => {
+        if (signal.aborted || notificationsRetryFlight) return;
+        notificationsRetryFlight = authorizeNotifications().finally(() => {
+          notificationsRetryFlight = null;
+        });
+      },
       hasItems: () => !notificationsHydrationLocalReady || [...root.querySelectorAll('.notification-card')]
         .some((card) => !card.hidden && card.dataset.dismissed !== 'true')
     }) || null;
     hydration?.start();
     hydration?.mark('dom');
-    const countNodes = [...document.querySelectorAll('[data-notifications-unread-count], [data-notifications-hero-count]')];
+    const countNodes = [...document.querySelectorAll('[data-notifications-hero-count]')];
     const pageTitle = root.querySelector('.notifications-page-header__heading h2');
     const searchInputs = [...root.querySelectorAll('[data-notifications-search]')];
     const searchInput = searchInputs[0] || null;
@@ -45,6 +57,7 @@
     const mobileSearchToggle = root.querySelector('[data-notifications-mobile-search-toggle]');
     const filtersToggles = [...document.querySelectorAll('[data-notifications-filters-toggle]')];
     const filtersPanel = root.querySelector('[data-notifications-filters-panel]');
+    let filtersReturnFocus = null;
     const headerControls = root.querySelector('.notifications-page-header__controls');
     const selectToggles = [...document.querySelectorAll('[data-notifications-select-toggle]')];
     const selectPanel = root.querySelector('[data-notifications-select-panel]');
@@ -90,6 +103,7 @@
     let longPressTimer = null;
 
     const getNotificationsService = () => window.Doke?.services?.notifications || null;
+    const getNotificationCenter = () => window.Doke?.notificationCenter || null;
     let notificationsAccessAllowed = false;
     const navigateTo = (href, options = {}) => {
       const rawHref = String(href || '').trim();
@@ -146,8 +160,8 @@
     };
 
     const getCategoryClass = (category) => {
-      if (category === 'messages') return 'notification-card--message doke-message-card';
-      if (category === 'orders') return 'notification-card--order doke-order-card';
+      if (category === 'messages') return 'notification-card--message';
+      if (category === 'orders') return 'notification-card--order';
       if (category === 'ads') return 'notification-card--ad';
       return 'notification-card--info';
     };
@@ -190,6 +204,7 @@
     };
 
     const refreshBanNotificationCountdowns = () => {
+      if (signal.aborted) return;
       const nodes = [...root.querySelectorAll('[data-notification-ban-countdown]')];
       if (!nodes.length) {
         if (banCountdownTimer) window.clearInterval(banCountdownTimer);
@@ -214,7 +229,25 @@
       const isRead = Boolean(notification.read);
       const unreadClass = isRead ? '' : ' is-unread';
       const unreadToken = isRead ? '' : ' unread';
-      const markReadLabel = isRead ? 'Lida' : 'Marcar lida';
+      const actorName = String(notification.actorName || '').trim();
+      const actorId = String(notification.actorId || '').trim();
+      const initials = actorId && actorName
+        ? actorName.split(/\s+/).slice(0, 2).map((part) => Array.from(part)[0]).join('').toLocaleUpperCase('pt-BR')
+        : '';
+      const date = new Date(notification.createdAt || Date.now());
+      const dateAttributes = Number.isNaN(date.getTime()) ? ''
+        : ` datetime="${date.toISOString()}" title="${escapeHtml(date.toLocaleString('pt-BR'))}"`;
+      const categoryLabel = { messages: 'Mensagem', orders: 'Pedido', ads: 'Anúncio' }[category] || 'Kontrat';
+      const pageUrl = new URL('notificacoes.html', window.location.href);
+      let relatedUrl = null;
+      try {
+        if (notification.targetUrl) {
+          const target = new URL(notification.targetUrl, pageUrl);
+          if (target.origin === pageUrl.origin && target.href !== pageUrl.href) relatedUrl = target;
+        }
+      } catch (_error) {
+        // A malformed destination leaves the notification readable.
+      }
       const banState = getBanNotificationState(notification);
       const banCountdownMarkup = banState
         ? `<div class="notification-card__ban-status" data-notification-ban-countdown data-notification-ban-expires-at="${escapeHtml(String(banState.expiresAtMs || ''))}">${escapeHtml(formatBanCountdown(banState.expiresAtMs))}</div>`
@@ -229,26 +262,34 @@
       card.dataset.localNotification = 'true';
       card.dataset.read = isRead ? 'true' : 'false';
       card.innerHTML = `
-        <button class="notification-card__read-toggle doke-icon-btn doke-icon-btn--flat" type="button" data-mark-read-icon aria-label="${isRead ? 'Notificação lida' : 'Marcar como lida'}"${isRead ? ' disabled aria-disabled="true"' : ''}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 12 3 3 7-7"></path><rect x="4" y="4" width="16" height="16" rx="3"></rect></svg>
-        </button>
-        <div class="notification-card__icon" aria-hidden="true">${getIconSvg(category)}</div>
+        <div class="notification-card__icon doke-avatar" aria-hidden="true">${initials ? escapeHtml(initials) : getIconSvg(category)}</div>
         <div class="notification-card__body">
+          <h3 class="notification-card__title">${escapeHtml(notification.title)}<span class="sr-only" data-notification-read-status></span></h3>
+          ${notification.body ? `<p class="notification-card__summary">${escapeHtml(notification.body)}</p>` : ''}
           <div class="notification-card__meta">
-            <span class="notification-card__tag doke-badge">${category === 'messages' ? 'Mensagem' : category === 'orders' ? 'Pedido' : 'Doke'}</span>
-            <span class="notification-card__time">${toTimeLabel(notification.createdAt)}</span>
+            <span>${escapeHtml(actorName || categoryLabel)}</span>
+            <time class="notification-card__time"${dateAttributes}>${toTimeLabel(notification.createdAt)}</time>
           </div>
-          <h3>${escapeHtml(notification.title)}</h3>
-          <p>${escapeHtml(notification.body)}</p>
           ${banCountdownMarkup}
           ${notification.actionMessage ? `<p class="notification-card__action-status" data-status="${escapeHtml(notification.actionStatus || 'completed')}">${escapeHtml(notification.actionMessage)}</p>` : ''}
-          <div class="notification-card__inline-actions">
-            <button class="notification-card__inline-action doke-btn doke-btn--link" type="button" data-notification-action data-notification-target="${escapeHtml(notification.targetUrl || 'notificacoes.html')}">${escapeHtml(notification.actionLabel || 'Abrir')}</button>
-            <button class="notification-card__inline-action doke-btn doke-btn--link" type="button" data-mark-read${isRead ? ' disabled aria-disabled="true"' : ''}>${markReadLabel}</button>
-            <button class="notification-card__inline-action notification-card__inline-action--danger doke-btn doke-btn--link" type="button" data-dismiss-notification>Dispensar</button>
-          </div>
+          ${relatedUrl ? `<button class="notification-card__primary doke-btn doke-btn--link" type="button" data-notification-action data-notification-target="${escapeHtml(relatedUrl.href)}">${escapeHtml(notification.actionLabel || 'Abrir')}</button>` : ''}
         </div>
       `;
+      if (actorId && notification.actorAvatarUrl) {
+        try {
+          const avatarUrl = new URL(notification.actorAvatarUrl, pageUrl);
+          if (avatarUrl.origin === pageUrl.origin && avatarUrl.origin !== 'null') {
+            const image = document.createElement('img');
+            image.alt = '';
+            image.referrerPolicy = 'no-referrer';
+            image.addEventListener('error', () => image.remove(), { once: true });
+            card.querySelector('.notification-card__icon').append(image);
+            image.src = avatarUrl.href;
+          }
+        } catch (_error) {
+          // The initials or the event icon remain visible.
+        }
+      }
       return card;
     };
 
@@ -257,17 +298,10 @@
       const isRead = !card.classList.contains('is-unread');
       card.dataset.read = isRead ? 'true' : 'false';
 
-      card.querySelectorAll('[data-mark-read-icon]').forEach((button) => {
-        button.setAttribute('aria-label', isRead ? 'Notificação lida' : 'Marcar como lida');
-        button.toggleAttribute('disabled', isRead);
-        button.setAttribute('aria-disabled', isRead ? 'true' : 'false');
-      });
-
-      card.querySelectorAll('[data-mark-read]').forEach((button) => {
-        button.textContent = isRead ? 'Lida' : 'Marcar lida';
-        button.toggleAttribute('disabled', isRead);
-        button.setAttribute('aria-disabled', isRead ? 'true' : 'false');
-      });
+      const status = card.querySelector('[data-notification-read-status]');
+      if (status) status.textContent = isRead ? ' — lida' : ' — não lida';
+      const button = card.querySelector('[data-mark-read]');
+      if (button) button.hidden = isRead;
     };
 
     const setNotificationRead = async (card) => {
@@ -285,7 +319,7 @@
       const result = await service.markAsRead(id);
       if (!result) throw new Error('A notificação não pôde ser marcada como lida.');
 
-      window.DokeInAppNotifications?.markAsRead?.(id);
+      getNotificationCenter()?.markRead?.(id);
       card.classList.remove('is-unread');
       const tokens = (card.dataset.catégory || card.dataset.category || '').split(/\s+/).filter((token) => token !== 'unread');
       card.dataset.catégory = tokens.join(' ');
@@ -300,6 +334,10 @@
     const finalizeDismissNotification = (card) => {
       if (!card) return;
       const group = card.closest('.notifications-group');
+      const hadFocus = card.contains(document.activeElement);
+      const visibleCards = hadFocus ? refreshCards().filter((item) => !item.hidden) : [];
+      const position = visibleCards.indexOf(card);
+      const nextCard = hadFocus ? visibleCards[position + 1] || visibleCards[position - 1] : null;
       card.dataset.dismissed = 'true';
       card.classList.remove('is-dismissing');
       card.remove();
@@ -314,6 +352,7 @@
       applyFilter(currentFilter, currentTimeFilter);
       syncEmptyState();
       syncSelectedActions();
+      nextCard?.querySelector('.notification-card__context-toggle')?.focus();
     };
 
     const restoreDismissedCard = (snapshot) => {
@@ -342,14 +381,20 @@
       const id = card.dataset.notificationId || '';
       const service = getNotificationsService();
       if (!id || !service || typeof service.dismiss !== 'function') {
-        finalizeDismissNotification(card);
+        document.dispatchEvent(new CustomEvent('doke:notification-action-error', {
+          detail: { action: 'dismiss', id, error: 'Serviço de notificações indisponível.' }
+        }));
         return;
       }
 
       const mutation = window.Doke?.experience?.optimistic;
       if (!mutation?.mutate) {
         Promise.resolve(service.dismiss(id))
-          .then(() => finalizeDismissNotification(card))
+          .then((result) => {
+            if (!result) throw new Error('A notificação não pôde ser dispensada.');
+            getNotificationCenter()?.dismiss?.(id);
+            finalizeDismissNotification(card);
+          })
           .catch(() => restoreDismissedCard({ card, parent: card.parentElement, nextSibling: card.nextSibling }));
         return;
       }
@@ -373,6 +418,7 @@
           return result;
         }),
         commit: () => {
+          getNotificationCenter()?.dismiss?.(id);
           finalizeDismissNotification(card);
           window.Doke?.experience?.cache?.invalidatePrefix?.('notifications:');
           window.Doke?.stableShellRouter?.invalidate?.('notificacoes.html');
@@ -406,26 +452,16 @@
       if (!card || card.dataset.runtimeBound === 'true') return;
       card.dataset.runtimeBound = 'true';
       card.classList.add('doke-selectable-card');
-      card.setAttribute('role', 'option');
-      card.setAttribute('aria-selected', 'false');
       if (!card.hasAttribute('tabindex')) card.tabIndex = 0;
 
+      bindContextActions(card);
       syncReadControls(card);
 
-      card.querySelectorAll('[data-mark-read], [data-mark-read-icon]').forEach((button) => {
-        button.addEventListener('click', (event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          setNotificationRead(card);
-        });
-      });
-
-      card.querySelectorAll('[data-dismiss-notification]').forEach((button) => {
-        button.addEventListener('click', (event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          dismissNotificationCard(card);
-        });
+      card.addEventListener('keydown', (event) => {
+        if (!selectionEnabled || event.target !== card || ![' ', 'Enter'].includes(event.key)) return;
+        event.preventDefault();
+        toggleCardSelected(card);
+        syncSelectedActions();
       });
 
       card.querySelectorAll('[data-notification-action]').forEach((button) => {
@@ -444,10 +480,10 @@
         });
       });
 
-      card.addEventListener('click', (event) => {
+      card.addEventListener('click', async (event) => {
         const target = event.target;
         if (!(target instanceof Element)) return;
-        if (target.closest('.notification-card__inline-actions')) return;
+        if (target.closest(selectableCardInteractiveSelector) || target.closest('.doke-menu')) return;
         if (selectionEnabled) {
           if (target.closest(selectableCardInteractiveSelector)) return;
           event.preventDefault();
@@ -455,8 +491,11 @@
           syncSelectedActions();
           return;
         }
-        const id = card.dataset.notificationId || '';
-        if (id) { getNotificationsService()?.markAsRead?.(id); window.DokeInAppNotifications?.markAsRead?.(id); }
+        try {
+          await setNotificationRead(card);
+        } catch (error) {
+          console.error('[Doke][notificacoes] Falha ao persistir leitura antes da navegação.', error);
+        }
         const primaryAction = card.querySelector('[data-notification-action]');
         const href = primaryAction?.dataset.notificationTarget;
         if (href) navigateTo(href);
@@ -464,6 +503,7 @@
     };
 
     const renderNotificationItems = (items) => {
+      if (signal.aborted) return false;
       const group = getCanonicalTodayGroup();
       if (!group) return false;
 
@@ -488,93 +528,124 @@
       updatéStats();
       applyFilter(currentFilter, currentTimeFilter);
       syncSelectedActions();
-      notificationsHydrationLocalReady = true;
       ensureBanNotificationCountdown();
-      hydration?.mark('local-notifications');
       return true;
     };
 
-    const getNotificationsCacheKey = () => {
-      const user = window.Doke?.session?.getCurrentUser?.();
-      return `notifications:${user?.id || 'guest'}`;
+    const commitNotificationItems = (items, fence = null) => {
+      if (signal.aborted) return false;
+      const center = getNotificationCenter();
+      if (!center) return renderNotificationItems(items);
+      const snapshot = center.replace(Array.isArray(items) ? items : [], fence ? { fence } : {});
+      return renderNotificationItems(snapshot.items);
     };
 
-    const refreshLocalNotifications = ({ force = false } = {}) => {
+    const getNotificationsAccount = () => String(window.Doke?.session?.getCurrentUser?.()?.id || '');
+
+    const refreshLocalNotifications = () => {
+      const account = notificationsAccount;
+      const revision = notificationsAccountRevision;
+      if (signal.aborted || !notificationsAccessAllowed || !account) return Promise.resolve(false);
+
+      const request = ++notificationsRequest;
+      const current = () => !signal.aborted && notificationsAccessAllowed
+        && revision === notificationsAccountRevision && request === notificationsRequest
+        && account === getNotificationsAccount();
       const service = getNotificationsService();
-      const center = window.DokeInAppNotifications;
-      if (!notificationsAccessAllowed) return Promise.resolve(false);
-      if (!service && !center) {
+      const fence = getNotificationCenter()?.createFence?.() || null;
+      const hasItems = refreshCards().some((card) => card.dataset.dismissed !== 'true');
+      const setState = (state) => window.Doke?.experience?.states?.set?.(root, state);
+      setState(hasItems ? 'refreshing' : 'loading');
+      hydration?.syncError(false);
+      if (!hasItems) {
+        hydration?.hideEmpties();
+        hydration?.syncSkeleton(!hydration.isHydrating() || hydration.usesSkeleton());
+      }
+
+      // Only an explicit successful list establishes that this account has no items.
+      return Promise.resolve().then(() => {
+        if (typeof service?.list !== 'function') throw new Error('Serviço de notificações indisponível.');
+        return service.list({ dismissed: false, currentUser: true, requireConfirmedList: true });
+      }).then((items) => {
+        if (!current()) return false;
+        if (!Array.isArray(items)) throw new Error('Resposta de notificações inválida.');
+        if (fence && !getNotificationCenter()?.isFenceCurrent?.(fence)) return false;
+        notificationCenterFence = fence;
         notificationsHydrationLocalReady = true;
+        hydration?.syncError(false);
+        if (!commitNotificationItems(items, fence)) return false;
+        hydration?.syncSkeleton(false);
         hydration?.mark('local-notifications');
-        return Promise.resolve(true);
-      }
-
-      const cache = window.Doke?.experience?.cache;
-      const fetcher = () => {
-        const centerItems = center?.list?.() || [];
-        if (typeof service?.list === 'function') return Promise.resolve(service.list({ dismissed: false, currentUser: true })).then((items) => [...centerItems, ...(Array.isArray(items) ? items : [])].filter((item, index, all) => all.findIndex((entry) => String(entry.id) === String(item.id)) === index));
-        if (typeof service?.listLocal === 'function') return Promise.resolve([...centerItems, ...service.listLocal({ dismissed: false })].filter((item, index, all) => all.findIndex((entry) => String(entry.id) === String(item.id)) === index));
-        return Promise.resolve(centerItems);
-      };
-
-      if (!cache?.query) {
-        return fetcher().then(renderNotificationItems);
-      }
-
-      const hasRenderedItems = refreshCards().some((card) => card.dataset.dismissed !== 'true');
-      window.Doke?.experience?.states?.set?.(root, hasRenderedItems ? 'refreshing' : 'loading');
-
-      return cache.query({
-        key: getNotificationsCacheKey(),
-        fetcher,
-        staleTime: 15000,
-        keepPreviousData: true,
-        force
-      }).then((result) => {
-        renderNotificationItems(result.data);
-        window.Doke?.experience?.states?.set?.(root, 'ready');
-        if (result.revalidate) {
-          result.revalidate
-            .then((freshItems) => renderNotificationItems(freshItems))
-            .catch(() => window.Doke?.experience?.states?.set?.(root, 'ready'));
-        }
+        // The document hydration can already have ended in error. The
+        // confirmed account-scoped response still owns the live list state.
+        hydration?.syncReady(true);
+        syncEmptyState();
+        setState(hasVisibleNotificationCards() ? 'ready' : 'empty');
         return true;
       }).catch((error) => {
-        window.Doke?.experience?.states?.set?.(root, hasRenderedItems ? 'ready' : 'error', { error: error.message });
-        if (!hasRenderedItems) hydration?.error(error, { source: 'notifications-service' });
+        if (!current()) return false;
+        if (hasItems) {
+          setState('ready');
+          hydration?.syncError(true);
+          return false;
+        }
+        notificationsHydrationLocalReady = false;
+        setState('error');
+        hydration?.syncSkeleton(false);
+        if (hydration?.isHydrating()) hydration.error(error, { source: 'notifications-service' });
+        else {
+          hydration?.hideEmpties();
+          hydration?.syncError(true);
+        }
         return false;
       });
     };
 
-
-    const authorizeNotifications = ({ force = false } = {}) => {
+    const authorizeNotifications = () => {
+      const revision = ++notificationsAccountRevision;
+      const nextAccount = getNotificationsAccount();
+      notificationsAccessAllowed = false;
+      if (notificationsAccount !== nextAccount) {
+        notificationsHydrationLocalReady = false;
+        notificationCenterFence = null;
+        root.querySelectorAll('[data-local-notification="true"]').forEach((card) => card.remove());
+        localCards.length = 0;
+        refreshCards();
+        updatéUnread();
+        updatéStats();
+        syncEmptyState(false);
+        hydration?.syncError(false);
+        hydration?.syncReady(false);
+        hydration?.syncSkeleton(true);
+      }
+      notificationsAccount = nextAccount;
       const accountAccess = window.Doke?.services?.accountAccess;
       if (!accountAccess?.guardPage) {
-        const error = new Error('Serviço de autenticação indisponível.');
-        hydration?.error(error, { source: 'notifications-account-access' });
+        hydration?.error(new Error('Serviço de autenticação indisponível.'), { source: 'notifications-account-access' });
+        hydration?.syncSkeleton(false);
         return Promise.resolve(false);
       }
-
       return accountAccess.guardPage({
         name: 'notifications-account-access',
         source: 'notificacoes.html'
       }).then((access) => {
-        if (!access?.allowed) return false;
+        if (signal.aborted || revision !== notificationsAccountRevision) return false;
+        if (!access?.allowed || !nextAccount || nextAccount !== getNotificationsAccount()) return false;
         notificationsAccessAllowed = true;
         hydration?.mark('auth');
-        window.Doke?.experience?.cache?.invalidatePrefix?.('notifications:');
-        return refreshLocalNotifications({ force: true });
+        return refreshLocalNotifications();
       }).catch((error) => {
-        notificationsAccessAllowed = false;
+        if (signal.aborted || revision !== notificationsAccountRevision) return false;
+        hydration?.syncSkeleton(false);
         hydration?.error(error, { source: 'notifications-account-access' });
         return false;
       });
     };
-    document.addEventListener('doke:auth-session-change', () => authorizeNotifications({ force: true }));
+    document.addEventListener('doke:auth-session-change', authorizeNotifications, { signal });
     document.addEventListener('doke:page-hydration-ready', (event) => {
       if (event.detail?.page !== 'notificacoes') return;
       applyFilter(currentFilter, currentTimeFilter);
-    });
+    }, { signal });
 
     const syncContextPanelHost = () => {
       if (!headerControls) return;
@@ -598,24 +669,34 @@
       mobileSearchToggle?.setAttribute('aria-expanded', expanded ? 'true' : 'false');
     };
 
-    const closeContextMenu = () => {
-      refreshCards().forEach((card) => card.classList.remove('is-context-open'));
+    const closeContextMenu = ({ restoreFocus = false } = {}) => {
+      refreshCards().forEach((card) => {
+        if (!card.classList.contains('is-context-open')) return;
+        const toggle = card.querySelector('.notification-card__context-toggle');
+        const actions = card.querySelector('.notification-card__context-actions');
+        if (actions?.hasAttribute('popover')) actions.hidePopover();
+        if (actions) actions.hidden = true;
+        card.classList.remove('is-context-open');
+        toggle?.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) toggle?.focus();
+      });
     };
 
     const openContextMenu = (card) => {
       closeContextMenu();
+      const toggle = card.querySelector('.notification-card__context-toggle');
+      const actions = card.querySelector('.notification-card__context-actions');
       card.classList.add('is-context-open');
+      toggle.setAttribute('aria-expanded', 'true');
+      actions.hidden = false;
+      if (actions.hasAttribute('popover')) actions.showPopover({ source: toggle });
+      actions.querySelector('button:not([hidden])')?.focus();
     };
 
     const selectableCardInteractiveSelector = 'a, button, input, textarea, select, summary, [role="button"]';
 
-    notificationsList?.setAttribute('role', 'listbox');
-    notificationsList?.setAttribute('aria-multiselectable', 'false');
-
     refreshCards().forEach((card) => {
       card.classList.add('doke-selectable-card');
-      card.setAttribute('role', 'option');
-      card.setAttribute('aria-selected', 'false');
       if (!card.hasAttribute('tabindex')) card.tabIndex = 0;
       syncReadControls(card);
     });
@@ -623,7 +704,7 @@
     const setCardSelected = (card, selected) => {
       if (!card) return;
       card.classList.toggle('is-selected', selected);
-      card.setAttribute('aria-selected', selected ? 'true' : 'false');
+      if (selectionEnabled) card.setAttribute('aria-selected', String(selected));
     };
 
     const toggleCardSelected = (card) => {
@@ -642,9 +723,13 @@
 
     const closeFiltersPanel = () => {
       if (!filtersPanel) return;
+      const restoreFocus = !filtersPanel.hidden && filtersPanel.contains(document.activeElement);
       filtersPanel.hidden = true;
       setToggleExpanded(filtersToggles, false);
       syncHeaderControls();
+      if (restoreFocus && filtersReturnFocus?.isConnected && filtersReturnFocus.getClientRects().length) {
+        filtersReturnFocus.focus({ preventScroll: true });
+      }
     };
 
     const closeSelectPanel = () => {
@@ -676,7 +761,13 @@
 
     const syncSelectedActions = () => {
       refreshCards().forEach((card) => {
-        card.setAttribute('aria-selected', card.classList.contains('is-selected') ? 'true' : 'false');
+        if (selectionEnabled) {
+          card.setAttribute('role', 'option');
+          card.setAttribute('aria-selected', String(card.classList.contains('is-selected')));
+        } else {
+          card.removeAttribute('role');
+          card.removeAttribute('aria-selected');
+        }
       });
 
       const selected = selectedCards();
@@ -691,7 +782,13 @@
     const setSelectionEnabled = (enabled) => {
       selectionEnabled = enabled;
       root.classList.toggle('is-selection-mode', enabled);
-      notificationsList?.setAttribute('aria-multiselectable', enabled ? 'true' : 'false');
+      if (enabled) {
+        notificationsList?.setAttribute('role', 'listbox');
+        notificationsList?.setAttribute('aria-multiselectable', 'true');
+      } else {
+        notificationsList?.removeAttribute('role');
+        notificationsList?.removeAttribute('aria-multiselectable');
+      }
       setToggleExpanded(selectToggles, enabled);
       if (!enabled) clearSelection();
       syncSelectedActions();
@@ -706,6 +803,10 @@
 
     const openFiltersPanel = () => {
       if (!filtersPanel) return;
+      filtersReturnFocus = [document.activeElement, ...filtersToggles, document.querySelector('[data-shell-filter]')].find((node) => (
+        node?.matches?.('[data-notifications-filters-toggle], [data-shell-filter]')
+        && node.isConnected && node.getClientRects().length && getComputedStyle(node).visibility !== 'hidden'
+      )) || null;
       syncContextPanelHost();
       filtersPanel.hidden = false;
       setToggleExpanded(filtersToggles, true);
@@ -829,22 +930,22 @@
       if (!empty) return;
       const hasVisible = Boolean(hasVisibleNotification || hasVisibleNotificationCards());
 
-      if (hydration && !hydration.canShowEmpty()) {
-        hydration.syncEmpty({ hasItems: true });
-      } else if (hydration) {
-        hydration.syncEmpty({ hasItems: hasVisible });
-      }
-
+      const canShowEmpty = notificationsHydrationLocalReady;
+      if (canShowEmpty) hydration?.syncEmpty({ hasItems: hasVisible });
+      else hydration?.hideEmpties();
+      const showEmpty = canShowEmpty && !hasVisible;
       root.classList.toggle('has-visible-notifications', hasVisible);
-      root.classList.toggle('has-no-visible-notifications', !hasVisible);
-      empty.hidden = hasVisible;
-      empty.classList.toggle('is-hidden', hasVisible);
-      empty.setAttribute('aria-hidden', hasVisible ? 'true' : 'false');
+      root.classList.toggle('has-no-visible-notifications', showEmpty);
+      empty.hidden = !showEmpty;
+      empty.classList.toggle('is-hidden', !showEmpty);
+      empty.setAttribute('aria-hidden', showEmpty ? 'false' : 'true');
     };
 
     const applyFilter = (filter = currentFilter, timeFilter = currentTimeFilter) => {
       currentFilter = filter;
       currentTimeFilter = timeFilter;
+      buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.filter === currentFilter)));
+      timeButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.timeFilter === currentTimeFilter)));
       const query = (searchInputs.find((input) => (input.value || '').trim())?.value || '').trim().toLowerCase();
       let visible = 0;
 
@@ -971,7 +1072,18 @@
       if (mutedScopes && mutedScopesList && !mutedScopesList.children.length) mutedScopes.hidden = true;
     });
 
-    document.addEventListener('doke:notification-center-changed', () => refreshLocalNotifications({ force: true }));
+    document.addEventListener('doke:notification-center-changed', (event) => {
+      const center = getNotificationCenter();
+      if (center && notificationsAccessAllowed && notificationsHydrationLocalReady
+        && notificationsAccount === getNotificationsAccount()) {
+        const snapshot = center.getSnapshot();
+        const freshness = event.detail?.freshness;
+        const unconfirmedEmpty = !snapshot.items.length && (freshness === 'DEGRADED' || freshness === 'STALE');
+        if (!unconfirmedEmpty && center.isFenceCurrent?.(notificationCenterFence)) {
+          renderNotificationItems(snapshot.items);
+        }
+      }
+    }, { signal });
 
     root.querySelectorAll('[data-notifications-clear-filter]').forEach((button) => button.addEventListener('click', () => {
       const allButton = root.querySelector('[data-filter="all"]');
@@ -1030,18 +1142,6 @@
       applyFilter(currentFilter, currentTimeFilter);
     }));
 
-    root.querySelectorAll('[data-mark-read]').forEach((button) => button.addEventListener('click', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      setNotificationRead(button.closest('.notification-card'));
-    }));
-
-    root.querySelectorAll('[data-mark-read-icon]').forEach((button) => button.addEventListener('click', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      setNotificationRead(button.closest('.notification-card'));
-    }));
-
     const getPrimaryHref = (card) => card?.querySelector('[data-notification-action]')?.dataset.notificationTarget || '';
 
     const openSelectedCard = (preferredToken = '') => {
@@ -1062,57 +1162,50 @@
       openSelectedCard('messages');
     });
 
-    root.querySelectorAll('[data-dismiss-notification]').forEach((button) => button.addEventListener('click', () => {
-      const card = button.closest('.notification-card');
-      dismissNotificationCard(card);
-    }));
-
     clearSelectedButton?.addEventListener('click', () => {
       clearSelection();
       syncSelectedActions();
     });
 
-    refreshCards().forEach((card) => {
-      card.addEventListener('click', (event) => {
-        const target = event.target;
-        if (!(target instanceof Element)) return;
-        if (target.closest('.notification-card__inline-actions')) return;
-        if (selectionEnabled) {
-          if (target.closest(selectableCardInteractiveSelector)) return;
-          event.preventDefault();
-          toggleCardSelected(card);
-          syncSelectedActions();
-          return;
-        }
-
-        const primaryAction = card.querySelector('[data-notification-action]');
-        const href = primaryAction?.dataset.notificationTarget;
-        if (href) navigateTo(href);
-      });
-
-      card.addEventListener('keydown', (event) => {
-        if (!selectionEnabled || (event.key !== ' ' && event.key !== 'Enter')) return;
-        event.preventDefault();
-        toggleCardSelected(card);
-        syncSelectedActions();
-      });
-    });
-
-    refreshCards().forEach((card) => {
+    let notificationMenuSequence = 0;
+    const bindContextActions = (card) => {
       if (!card.querySelector('.notification-card__context-actions')) {
         const actions = document.createElement('div');
-        actions.className = 'notification-card__context-actions';
+        actions.className = 'notification-card__context-actions doke-menu';
+        actions.id = `notification-actions-${++notificationMenuSequence}`;
+        actions.hidden = true;
         actions.innerHTML = `
-          <button class="notification-card__context-button doke-btn doke-btn--ghost" type="button" data-context-action="select">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 12 3 3 7-7"></path><rect x="4" y="4" width="16" height="16" rx="3"></rect></svg>
-            <span>Selecionar</span>
-          </button>
-          <button class="notification-card__context-button notification-card__context-button--danger doke-btn doke-btn--danger" type="button" data-context-action="delete">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5h6"></path><path d="M5.5 7.5h13"></path><path d="M8 7.5v11"></path><path d="M16 7.5v11"></path><path d="M6.5 7.5 7 19a2 2 0 0 0 2 1.9h6a2 2 0 0 0 2-1.9l.5-11.5"></path></svg>
-            <span>Apagar</span>
-          </button>
+          <button class="doke-menu__item" type="button" data-mark-read>Marcar como lida</button>
+          <button class="doke-menu__item" type="button" data-context-action="select">Selecionar</button>
+          <button class="doke-menu__item doke-menu__item--danger" type="button" data-context-action="delete">Dispensar</button>
         `;
-        card.appendChild(actions);
+
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'notification-card__context-toggle doke-icon-btn doke-icon-btn--flat';
+        toggle.setAttribute('aria-label', 'Mais ações da notificação');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-controls', actions.id);
+        toggle.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
+        if (typeof actions.showPopover === 'function' && CSS.supports('position-area', 'block-end span-inline-start')) {
+          actions.setAttribute('popover', 'manual');
+          toggle.setAttribute('popovertarget', actions.id);
+        }
+        toggle.addEventListener('click', (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          if (card.classList.contains('is-context-open')) closeContextMenu();
+          else openContextMenu(card);
+        });
+        card.append(toggle, actions);
+
+        actions.addEventListener('click', (event) => event.stopPropagation());
+        actions.querySelector('[data-mark-read]').addEventListener('click', () => {
+          closeContextMenu({ restoreFocus: true });
+          setNotificationRead(card).catch((error) => {
+            console.error('[Doke][notificacoes] Falha ao persistir leitura.', error);
+          });
+        });
 
         actions.querySelector('[data-context-action="select"]')?.addEventListener('click', (event) => {
           event.preventDefault();
@@ -1131,12 +1224,18 @@
         actions.querySelector('[data-context-action="delete"]')?.addEventListener('click', (event) => {
           event.preventDefault();
           event.stopPropagation();
+          closeContextMenu({ restoreFocus: true });
           dismissNotificationCard(card);
-          closeContextMenu();
         });
       }
 
       card.addEventListener('contextmenu', (event) => {
+        event.preventDefault();
+        openContextMenu(card);
+      });
+
+      card.addEventListener('keydown', (event) => {
+        if (event.key !== 'ContextMenu' && !(event.shiftKey && event.key === 'F10')) return;
         event.preventDefault();
         openContextMenu(card);
       });
@@ -1156,7 +1255,7 @@
           }
         });
       });
-    });
+    };
 
     document.addEventListener('click', (event) => {
       const target = event.target;
@@ -1182,35 +1281,57 @@
       if (selectPanel && !selectPanel.hidden) {
         const clickedInsideSelect = target.closest('[data-notifications-select-panel]');
         const clickedSelectToggle = target.closest('[data-notifications-select-toggle], [data-shell-select]');
-        if (!clickedInsideSelect && !clickedSelectToggle) {
+        if (!clickedInsideSelect && !clickedSelectToggle && !target.closest('.notification-card')) {
           closeSelectPanel();
           setSelectionEnabled(false);
         }
       }
 
-      if (!target.closest('.notification-card')) closeContextMenu();
-    });
+      if (!target.closest('.notification-card__context-actions, .notification-card__context-toggle')) closeContextMenu();
+    }, { signal });
+
+    root.addEventListener('focusout', (event) => {
+      const card = event.target.closest?.('.notification-card.is-context-open');
+      if (card && event.relatedTarget && !card.contains(event.relatedTarget)) closeContextMenu();
+    }, { signal });
 
     document.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape') return;
+      if (root.querySelector('.notification-card.is-context-open')) {
+        closeContextMenu({ restoreFocus: true });
+        return;
+      }
       setSearchExpanded(false);
       closeSettingsPanel();
       closeFiltersPanel();
       closeSelectPanel();
       setSelectionEnabled(false);
       closeContextMenu();
-    });
+    }, { signal });
 
     syncContextPanelHost();
     refreshCards().forEach(bindNotificationCard);
-    authorizeNotifications({ force: true });
+    authorizeNotifications();
     const refreshAfterDomainEvent = () => {
       window.Doke?.experience?.cache?.invalidatePrefix?.('notifications:');
-      refreshLocalNotifications({ force: true });
+      refreshLocalNotifications();
     };
-    document.addEventListener('doke:notification-created', refreshAfterDomainEvent);
-    document.addEventListener('doke:order-created', refreshAfterDomainEvent);
-    document.addEventListener('doke:message-sent', refreshAfterDomainEvent);
+    document.addEventListener('doke:notification-created', refreshAfterDomainEvent, { signal });
+    document.addEventListener('doke:order-created', refreshAfterDomainEvent, { signal });
+    document.addEventListener('doke:message-sent', refreshAfterDomainEvent, { signal });
+    const panelsApi = window.DokeNotificationsPanels;
+    window.DokeCleanupNotifications = () => {
+      drawerController.abort();
+      if (banCountdownTimer) window.clearInterval(banCountdownTimer);
+      banCountdownTimer = 0;
+      closeContextMenu();
+      document.body.classList.remove('has-notifications-action-panel-open');
+      if (window.DokeNotificationsPanels === panelsApi) delete window.DokeNotificationsPanels;
+    };
+    document.addEventListener('doke:route-leaving', window.DokeCleanupNotifications, { once: true, signal });
+    window.addEventListener('pagehide', (event) => {
+      if (!event.persisted) window.DokeCleanupNotifications();
+    }, { signal });
     updatéUnread();
     updatéStats();
     applyFilter('all', 'all');

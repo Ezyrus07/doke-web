@@ -1,89 +1,64 @@
 # Auth Integration Contract
 
-Este contrato define a transição segura da autenticação mock/localStorage para autenticação real futura sem quebrar o fluxo atual do Doke.
+Este contrato define as autoridades canônicas de autenticação, sessão e identidade pública da Doke no estado atual do PR #9.
 
-## Escopo da Sprint 11C
+## Estado atual
 
-A Sprint 11C não ligou backend real de autenticação. Ela fechou o contrato de sessão, roles, permissões, status e provider de auth para que a Sprint 12A pudesse conectar API/Supabase sem reescrever páginas.
+Supabase Auth é a única autoridade ativa de autenticação no navegador.
 
-## Escopo da Sprint 12A
+- login, cadastro, recuperação, refresh, reautenticação e logout usam o SDK do Supabase;
+- `doke.auth.session.v1` contém somente identidade pública e estado de renderização, nunca access token ou refresh token;
+- query string, `localStorage` e configuração de janela não podem escolher outro provider;
+- o adapter browser `/auth/*` foi removido fisicamente no AUTH-A10;
+- perfil, configurações e onboarding usam operações server-side reconciliadas;
+- criação de conta, hash e atualização de senha locais foram retirados no AUTH-A12B.1;
+- mutações locais genéricas de conta, perfil e configurações foram retiradas no AUTH-A12B.2;
+- conclusão e inferência local de onboarding foram retiradas no AUTH-A12B.3;
+- promoção local de role profissional, decisões administrativas locais e reescritas profissionais de sessão foram retiradas no AUTH-A12C.
 
-A Sprint 12A liga o provider `api` de autenticação em modo controlado. O provider padrão continua `mock`; auth real só é usado quando `Doke.runtimeConfig.authProvider === 'api'`, `apiBaseUrl` existe e `enableNetworkRequests === true`. Pedidos, mensagens, carteira, notificações e admin continuam em mock/localStorage.
+## Fontes de verdade
 
-## Fonte de verdade atual
-
-- `assets/js/core/session.js`: autoridade runtime da sessão atual.
-- `assets/js/services/auth-service.js`: regras de login/cadastro/recuperação mock.
-- `assets/js/repositories/users-repository.js`: usuários mock e usuários locais criados.
-- `assets/js/core/permissions.js`: permissões por role.
-- `assets/js/contracts/auth-domain-contract.js`: contrato de domínio para auth real futura.
+- Supabase Auth: autenticação e sessão criptográfica;
+- `public.users`: conta, status e role canônica;
+- `public.user_profiles`: perfil público;
+- `self-service-operations`: identidade, perfil, configurações e onboarding;
+- `professional-verification-operations`: revisão administrativa da identidade profissional;
+- `decide_professional_identity_verification_internal`: transação server-side que decide a verificação e promove o role profissional;
+- `assets/js/core/session.js`: snapshot público token-free;
+- `assets/js/core/permissions.js`: permissões derivadas da role canônica;
+- `assets/js/contracts/identity-profile-contract.js`: contrato atual `AUTH-A12C`.
 
 ## Provider de autenticação
 
-O provider ativo continua sendo `mock` por padrão.
+O provider ativo do browser é sempre `supabase`.
 
-O provider `api` pode ser solicitado por configuração e agora executa chamadas reais de auth somente quando a configuração de rede está completa.
+`DokeAuth.getActiveAuthProvider()` permanece apenas como compatibilidade pública e retorna `supabase`. Nenhuma superfície ativa seleciona `mock` ou `api` para autenticação.
 
-```js
-Doke.runtimeConfig.authProvider // "mock" | "api"
-DokeAuth.getAuthProviderStatus()
+## Diagnóstico histórico CLI-only
+
+O smoke histórico de `/auth/login`, `/auth/session`, `/users/me` e `/profiles/me` permanece exclusivamente em scripts Node com variáveis de ambiente explícitas.
+
+Esses endpoints:
+
+- não são carregados pelo navegador;
+- não alteram o provider ativo;
+- não gravam configuração no cliente;
+- não constituem fallback de produção.
+
+Comandos preservados:
+
+```text
+npm run validate:auth-identity-canary:dry-run
+npm run validate:auth-identity-canary
 ```
 
-`api` só fica pronto para implementação quando:
-
-1. `Doke.runtimeConfig.apiBaseUrl` existe.
-2. `Doke.runtimeConfig.flags.enableNetworkRequests === true`.
-3. os endpoints oficiais de auth estão disponíveis.
-4. o contrato de sessão abaixo é preservado.
-
-
-## Endpoints oficiais de auth — Sprint 12A
-
-| Ação | Método | Endpoint | Observação |
-|---|---:|---|---|
-| login | POST | `/auth/login` | aceita `login`, `email`, `phone`, `password`, `remember` |
-| cadastro | POST | `/auth/register` | aceita `name`, `email`, `phone`, `password`, `role` |
-| sessão atual | GET | `/auth/session` | usa cookie httpOnly ou `Authorization: Bearer <token>` |
-| logout | POST | `/auth/logout` | limpa sessão real; frontend limpa sessão local mesmo se a API falhar |
-| recuperação | POST | `/auth/recovery` | solicita código/link para e-mail ou telefone |
-| redefinir senha | POST | `/auth/reset-password` | valida código e define nova senha |
-
-O serviço público continua sendo `DokeAuth`. As páginas de auth não chamam `fetch()` diretamente.
-
-```js
-DokeAuth.getAuthProviderStatus();
-DokeAuth.refreshSession();
-DokeAuth.signIn({ login, password });
-DokeAuth.register({ name, email, password, role });
-```
-
-### Ativação controlada
-
-```html
-<script>
-  window.DOKE_RUNTIME_CONFIG = {
-    authProvider: 'api',
-    apiBaseUrl: 'https://api.doke.example',
-    flags: { enableNetworkRequests: true }
-  };
-</script>
-```
-
-ou em teste local:
-
-```txt
-auth/login.html?dokeAuthProvider=api&dokeApiBaseUrl=https://api.doke.example&dokeEnableNetwork=1
-```
-
-Se qualquer condição faltar, `DokeAuth.getAuthProviderStatus().activeProvider` permanece `mock`.
+A execução com rede exige ambiente local ou staging explícito, credenciais descartáveis e `DOKE_AUTH_IDENTITY_CANARY_ALLOW_NETWORK=1`.
 
 ## Session DTO oficial
 
 ```js
 {
-  provider: 'mock' | 'api',
-  token: 'string',
-  refreshToken: 'string',
+  provider: 'supabase',
   remember: true,
   user: User,
   accountStatus: 'active' | 'pending_review' | 'pending_email' | 'suspended' | 'disabled',
@@ -94,7 +69,9 @@ Se qualquer condição faltar, `DokeAuth.getAuthProviderStatus().activeProvider`
 }
 ```
 
-## User DTO oficial
+O SDK do Supabase é responsável pela sessão criptográfica. O snapshot da Doke não persiste `token`, `accessToken`, `access_token`, `refreshToken` ou `refresh_token`.
+
+## User DTO público
 
 ```js
 {
@@ -110,170 +87,157 @@ Se qualquer condição faltar, `DokeAuth.getAuthProviderStatus().activeProvider`
   city: 'string',
   state: 'string',
   accountStatus: 'active',
-  providerProfileId: 'string',
-  isMockSupport: false,
-  mockSupport: false
+  providerProfileId: 'string'
 }
 ```
 
-## Roles e permissões
+E-mail e telefone podem ser exibidos no contexto privado da conta, mas sua alteração verificada pertence ao AUTH-A07 e não pode ser simulada por mutação local.
 
-| Role | Uso | Observação |
-|---|---|---|
-| `guest` | leitura pública | sem sessão |
-| `client` | pedidos, pagamento, contestação, avaliação | não acessa admin |
-| `professional` | aceitar pedido, cobrança, carteira, saque | não acessa admin |
-| `moderator` | conteúdo e denúncias | não decide financeiro por padrão |
-| `support` | suporte financeiro e contestações | acessa admin operacional |
-| `admin` | plataforma e financeiro crítico | acesso total |
+## Identidade, perfil, configurações e onboarding
 
-Acesso ao painel admin é permitido apenas quando:
+A API canônica usa:
 
-```js
-role === 'admin' ||
-role === 'support' ||
-isMockSupport === true ||
-mockSupport === true
+- `get_account_identity_state`;
+- `update_account_profile_reconciled`;
+- `update_account_settings`;
+- `complete_account_onboarding_reconciled`.
+
+Ações bem-sucedidas consomem a resposta canônica do servidor. Elas não duplicam identidade via `supabase.auth.updateUser()` e não reescrevem manualmente o snapshot público da sessão.
+
+Falha remota, payload inválido, sujeito divergente ou resposta incompleta devem preservar o snapshot anterior e falhar fechado.
+
+Onboarding autenticado não pode:
+
+- concluir por repositório local;
+- gravar `onboardingStatus` ou `onboardingCompletedAt` no navegador;
+- chamar `Doke.session.setCurrentUser()`;
+- emitir evento de conclusão local;
+- inferir conclusão por cidade e estado;
+- continuar sem provider Supabase, cliente ou transporte server-side.
+
+A ausência dessa autoridade produz `DOKE_ONBOARDING_AUTHORITY_UNAVAILABLE`.
+
+## Identidade e role profissional
+
+`public.users.role` é a única fonte de role profissional.
+
+O navegador não pode:
+
+- promover um usuário porque documentos estão verificados;
+- gravar role profissional em fixture local;
+- alterar role durante uma operação de leitura;
+- reescrever a sessão após aprovação;
+- decidir aprovação ou rejeição por repositórios locais.
+
+`professional-access-service.js` consulta:
+
+- `public.users`;
+- `professional_profiles`;
+- `professional_identity_verifications`.
+
+A role do contexto é copiada exclusivamente de `public.users.role`. Divergência entre role e documentos nunca promove o usuário.
+
+UUID sem provider Supabase falha fechado com `DOKE_PROFESSIONAL_AUTHORITY_UNAVAILABLE`. Fixtures locais não UUID, quando necessárias, são somente leitura.
+
+## Revisão profissional
+
+`listForReview`, `getReviewDetail`, `startReview`, `approve` e `reject` usam exclusivamente `professional-verification-operations`.
+
+A decisão server-side é executada por `decide_professional_identity_verification_internal`, que atualiza transacionalmente:
+
+- verificação;
+- perfil profissional;
+- `public.users.role`;
+- metadados protegidos.
+
+Aprovação só é aceita pelo navegador quando a resposta confirma simultaneamente:
+
+```text
+status = verified
+role = professional
 ```
 
-## Eventos de autenticação
+Resposta incompleta falha com `DOKE_PROFESSIONAL_ROLE_RECONCILIATION_INCOMPLETE`. Ausência de reviewer remoto autorizado falha com `DOKE_PROFESSIONAL_REVIEW_AUTHORITY_UNAVAILABLE`.
 
-- `auth_registered`.
-- `auth_login_succeeded`.
-- `auth_login_failed`.
-- `auth_session_refreshed`.
-- `auth_logout`.
-- `auth_password_recovery_requested`.
-- `auth_password_reset`.
-- `auth_role_changed`.
+## AUTH-A11 — reconciliação server-side
 
-Esses eventos devem virar `AuditEvent` real quando afetarem permissão, suporte ou dados sensíveis.
+AUTH-A11 implantou as operações reconciliadas de identidade, perfil, configurações e onboarding. A migration 147 e o SQL 016 permanecem como evidência server-side.
+
+Runtimes permanentes:
+
+- `tests/auth/test-auth-profile-reconciliation-runtime.js`;
+- `tests/auth/test-auth-settings-reconciliation-runtime.js`;
+- `tests/auth/test-auth-onboarding-reconciliation-runtime.js`.
+
+## AUTH-A12 — retirada da autoridade local residual
+
+`AUTH-A12` está concluído:
+
+- `AUTH-A12A`: contrato runtime e testes reconciliados;
+- `AUTH-A12B.1`: credenciais locais retiradas;
+- `AUTH-A12B.2`: mutações genéricas locais retiradas;
+- `AUTH-A12B.3`: onboarding local retirado;
+- `AUTH-A12C`: autoridade profissional local retirada.
+
+O contrato `identity-profile-contract.js` está em `AUTH-A12C` e declara:
+
+- `localCredentialAuthority: 'retired'`;
+- `localProfileMutationAuthority: 'retired'`;
+- `localOnboardingMutationAuthority: 'retired'`;
+- `professionalRoleAuthority: 'server-only'`;
+- `professionalReviewerAuthority: 'professional-verification-operations'`;
+- `professionalFixtureMutationBoundary: 'retired'`;
+- `manualProfessionalSessionRewrite: 'retired'`.
+
+O repositório local de usuários não exporta mutações. Fixtures históricas são somente leitura e não podem derivar ou persistir role profissional.
+
+## Roles e autorização
+
+O frontend pode ocultar ações, mas autorização final pertence ao backend e às políticas RLS.
+
+- `client`: pedidos, pagamento, contestação e avaliação;
+- `professional`: operações profissionais autorizadas;
+- `moderator`: moderação permitida;
+- `support`: suporte operacional;
+- `admin`: operações administrativas autorizadas.
+
+Acesso administrativo depende de role canônica. Dados financeiros e decisões de identidade nunca podem confiar apenas no frontend.
 
 ## Rotas restritas
 
-Rotas privadas continuam classificadas por `assets/js/core/auth-route-map.js`. A Sprint 11C não altera comportamento de redirect para evitar regressão visual, mas define que a Sprint 12A deve tratar:
+As rotas privadas são classificadas por `assets/js/core/auth-route-map.js`.
 
-- sessão ausente → login com `next`.
-- sessão expirada → tentar refresh; se falhar, login.
-- conta suspensa/desabilitada → estado bloqueado.
-- role sem permissão → estado 403 amigável.
+- sessão ausente: redirecionar para login preservando `next`;
+- sessão expirada ou revogada: falhar fechado e tentar somente o refresh canônico;
+- conta suspensa ou desabilitada: exibir estado bloqueado;
+- role sem permissão: exibir estado 403 sem liberar conteúdo privado.
 
-## Regras para backend real
+## Critérios de aceite atuais
 
-- Login/cadastro nunca devem ser chamados direto por página.
-- Auth real entra por `assets/js/services/auth-service.js`, não por HTML.
-- Token não deve ser lido por renderers.
-- Frontend pode esconder ações, mas autorização final é backend/RLS.
-- Admin/suporte sempre precisa de auditoria.
-- Dados financeiros não podem confiar apenas na role do frontend.
+- Supabase Auth é o único provider ativo no navegador;
+- nenhum token do provider entra no snapshot público da Doke;
+- o adapter `/auth/*` não existe no runtime do browser;
+- diagnóstico histórico permanece CLI-only;
+- perfil, configurações e onboarding usam respostas server-side reconciliadas;
+- o repositório local não expõe criação, senha ou qualquer método `update*` de identidade;
+- onboarding autenticado falha fechado sem autoridade server-side;
+- `public.users.role` é a única fonte de role profissional;
+- decisões administrativas profissionais são remotas;
+- nenhuma sessão é reescrita manualmente por esses fluxos;
+- alterações verificadas de e-mail e telefone continuam bloqueadas pelo AUTH-A07/MAIL-001;
+- PR #9 permanece draft e não deve ser mesclado sem autorização explícita.
 
-## Critério de aceite
+## AUTH-A13 — reconciliação de encerramento do domínio
 
-- Mock continua funcionando.
-- Cliente/profissional não veem admin.
-- Suporte/admin mock veem admin.
-- `Doke.session.getAuthContext()` retorna contexto completo.
-- `DokeAuth.getAuthProviderStatus()` informa se o provider ativo é `mock` ou `api`.
-- Nenhum HTML visual é alterado.
+O núcleo técnico de `AUTH-001` está classificado como `core_done_external_blocked`.
 
-## Sprint 12B — usuários e perfis reais em modo controlado
+- Supabase permanece o único provider ativo de autenticação no navegador;
+- AUTH-001 usa autoridade de UI `remote`, servidor `canonical` e evidência `staging_operational`;
+- `AUTH-B02` foi encerrado porque seleção/fallback mock foi fisicamente retirada;
+- a parte técnica de sessão de `AUTH-B04` foi encerrada por AUTH-A05/A06;
+- mudanças verificadas de contato foram separadas em blockers externos próprios;
+- a proteção contra senhas vazadas permanece um blocker de plano pago.
 
-A Sprint 12B conecta identidade e perfil ao contrato de auth real sem migrar pedidos, mensagens, carteira, notificações ou financeiro.
+Essa classificação não promove o domínio para produção. `AUTH-EXT-MAIL-001`, `AUTH-EXT-SMS-001` e `AUTH-EXT-PAID-001` continuam obrigatórios antes do lançamento.
 
-### Fonte de verdade adicionada
-
-- `assets/js/core/session.js` preserva `user.profile`, `user.profiles`, `publicProfileUrl` e `ownerProfileUrl` dentro da sessão normalizada.
-- `assets/js/services/auth-service.js` passa a expor `DokeAuth.getCurrentIdentity()`, `DokeAuth.refreshCurrentIdentity()`, `DokeAuth.updateCurrentUser()` e `DokeAuth.updateCurrentProfile()`.
-- `assets/js/repositories/users-repository.js` mantém atualização mock/local de usuário e perfil próprio para desenvolvimento.
-- `assets/js/contracts/identity-profile-contract.js` documenta o DTO runtime de identidade/perfil.
-
-### Endpoints oficiais de identidade/perfil
-
-| Ação | Método | Endpoint | Observação |
-|---|---:|---|---|
-| usuário atual | GET | `/users/me` | retorna o User DTO privado da sessão |
-| atualizar usuário atual | PATCH | `/users/me` | edita dados privados/conta |
-| perfil atual | GET | `/profiles/me` | retorna o perfil público vinculado ao usuário atual |
-| atualizar perfil atual | PATCH | `/profiles/me` | edita perfil público/owner |
-
-### Regras
-
-- `mock` continua sendo o comportamento padrão.
-- As chamadas reais só ocorrem quando `authProvider === 'api'`, `apiBaseUrl` existe e `enableNetworkRequests === true`.
-- Login/cadastro tentam enriquecer a sessão com `/users/me` e `/profiles/me`, mas falha de perfil não derruba o login.
-- Perfil público e perfil owner são derivados de `user.role` e `user.profile`, não de HTML estático.
-- Pages e renderers continuam proibidos de chamar `fetch()` diretamente.
-
-### DTO de identidade
-
-```js
-{
-  user: User,
-  profile: Profile,
-  profiles: Profile[],
-  publicProfileUrl: 'perfil.html | perfil-cliente.html',
-  ownerProfileUrl: 'perfil-profissional.html | meu-perfil.html',
-  provider: 'mock | api'
-}
-```
-
-### Critério de aceite
-
-- `DokeAuth.getCurrentIdentity()` retorna usuário e perfil quando há sessão.
-- `Doke.session.getAuthContext()` inclui `profile`, `profiles`, `publicProfileUrl` e `ownerProfileUrl`.
-- API de perfil fica bloqueada sem configuração de rede.
-- Mock/localStorage continua funcionando sem backend.
-
-## Sprint 25 — auth/identity canary no frontend
-
-A Sprint 25 adiciona o auth/identity canary para validar API real de autenticação e identidade no frontend sem migrar dados operacionais.
-
-Contrato obrigatório do canary:
-
-```txt
-authProvider=api
-dataProvider=mock
-enableNetworkRequests=true
-```
-
-Superfícies autorizadas:
-
-- `DokeAuth.configureAuthIdentityCanary({ apiBaseUrl })` ativa o canary de forma persistida e salva backup dos providers anteriores.
-- `DokeAuth.getAuthIdentityCanaryStatus()` expõe bloqueios, provider ativo e endpoints exigidos.
-- `DokeAuth.rollbackAuthIdentityCanary()` restaura mock/valores anteriores rapidamente.
-- `npm run validate:auth-identity-canary:dry-run` valida contrato sem rede.
-- `npm run validate:auth-identity-canary` roda smoke real de `/auth/login`, `/auth/session`, `/users/me` e `/profiles/me`.
-
-Durante o auth/identity canary, `dataProvider` deve permanecer `mock`; pedidos, mensagens, notificações, carteira, disputas, recibos e admin continuam fora da API do frontend.
-
-## Sprint 26 — Auth/identity canary browser runtime gate
-
-O contrato de autenticação real ganhou uma proteção adicional no frontend: `DokeAuth.configureAuthIdentityCanary()` só persiste o canary se o `apiBaseUrl` tiver marcador local/staging ou receber `targetMarker: 'local' | 'staging'`. Alvos com aparência de produção são bloqueados antes de alterar `localStorage`.
-
-O gate `npm run validate:auth-identity-canary:browser-runtime` executa `runtime-config.js`, `session.js` e `auth-service.js` em um runtime de navegador simulado. Ele valida estado padrão em mock, bloqueio de alvo perigoso, ativação segura, login com fetch fake restrito a auth/identity e rollback restaurando o estado anterior. Esse gate não substitui `validate:auth-identity-canary` real em staging; ele impede regressão local do contrato antes de usar rede.
-
-## Sprint 27 — Auth/identity local network canary
-
-A autenticação real agora possui um gate local de rede antes de staging externo:
-
-```bash
-npm run audit:auth-identity-canary-local-runtime
-npm run validate:auth-identity-canary:local-runtime
-```
-
-Esse gate sobe um servidor local em `127.0.0.1` e executa o mesmo smoke real `scripts/validate-auth-identity-canary.js`. O contrato permanece `authProvider=api`, `dataProvider=mock` e `enableNetworkRequests=true`, com chamadas limitadas a `/auth/login`, `/auth/session`, `/users/me` e `/profiles/me`.
-
-O gate local não substitui staging real; ele bloqueia regressões de contrato antes do uso de credenciais e URL reais.
-
-## Sprint 28 — Auth/identity promotion gate
-
-A promoção do canary Auth/Identity agora possui um gate explícito:
-
-```bash
-npm run audit:auth-identity-canary-promotion-gate
-npm run validate:auth-identity-canary:promotion-gate
-```
-
-O gate mantém o contrato `authProvider='api'`, `dataProvider='mock'` e `enableNetworkRequests=true` somente para autenticação/identidade. Ele valida os gates locais de browser e rede local, lê opcionalmente o relatório real de `scripts/validate-auth-identity-canary.js` e bloqueia promoção estrita quando `DOKE_AUTH_IDENTITY_CANARY_REQUIRE_REAL_REPORT=1` está ativo.
-
-O único relatório aceito para liberar avanço manual deve conter resultados reais para client e professional em `/auth/login`, `/auth/session`, `/users/me` e `/profiles/me`, sem endpoints de domínio operacional.
+O gate permanente é `npm run audit:auth-domain-closure`.

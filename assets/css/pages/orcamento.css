@@ -400,12 +400,15 @@ body[data-page="orcamento"] .address-modal__dialog {
   max-width: 100%;
   max-height: calc(100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   display: grid;
+  grid-template-rows: none;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   box-sizing: border-box;
   gap: 16px;
   padding: clamp(22px, 2.4vw, 32px);
   overflow-y: auto;
-  border: 1px solid var(--budget-border);
-  border-radius: var(--radius-xl);
+  border: var(--border-width) solid var(--modal-surface-border-color);
+  border-radius: var(--doke-modal-visual-radius);
   background: var(--form-choice-bg, #fff);
   box-shadow: var(--pro-shadow, 0 18px 42px rgba(13, 47, 89, 0.06));
 }
@@ -588,12 +591,9 @@ body.budget-modal-open {
 @media (max-width: 760px) {
   body[data-page="orcamento"] .budget-steps.become-pro-steps.doke-flow-steps {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
   }
 
   body[data-page="orcamento"] .budget-step.become-pro-step.doke-flow-step {
-    min-height: 46px;
-    padding: 7px 8px;
   }
 
   body[data-page="orcamento"] .budget-step.become-pro-step.doke-flow-step > span {
@@ -602,7 +602,6 @@ body.budget-modal-open {
   }
 
   body[data-page="orcamento"] .budget-step.become-pro-step.doke-flow-step strong {
-    font-size: 0.78rem;
   }
 
   body[data-page="orcamento"] .budget-grid--2.become-pro-grid,

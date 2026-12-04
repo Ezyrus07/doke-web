@@ -12,6 +12,7 @@
 @import url("../components/feedback/document-preloader.css?v=20260712-global-document-boot-v1");
 @import url("../components/ui-surface/close-button-authority.css?v=20260713-global-v1");
 @import url("./results/visual-hierarchy.css?v=20260716-index-search-parity-v1");
+@import url("./search-filter-presentation.css?v=20260805-ux-filters-002-v1");
 
 /* Stage 06B — search results card composition by viewport.
    Page-owned grid only; card internals remain in components/cards. */
@@ -69,20 +70,15 @@ body.search-results-body .results-users-grid .professional-showcase-card__cta,
   min-block-size: 46px;
 }
 
-
 /* Result density is consolidated in search-results/display-density.css. */
 
-
-/* Results simplification pass 1 — local information hierarchy only.
-   Keeps search/filter/render contracts intact and reduces simultaneous chrome. */
+/* Results composition — layout only.
+   Surface elevation, strokes and type hierarchy belong to results/visual-hierarchy.css
+   and results/shell.css; shared control/card anatomy remains component-owned. */
 body.search-results-body .results-searchbar {
   display: grid;
   gap: 14px;
   padding: 18px;
-  border: 1px solid var(--doke-border-subtle, rgba(24, 75, 118, 0.10));
-  border-radius: var(--doke-radius-card, 16px);
-  background: var(--doke-surface, #fff);
-  box-shadow: none;
 }
 
 body.search-results-body .doke-results-search__form {
@@ -97,7 +93,6 @@ body.search-results-body .doke-results-search__form > .doke-results-search__mobi
 body.search-results-body .doke-results-search__scope {
   margin: 0;
   padding-top: 14px;
-  border-top: 1px solid var(--doke-border-subtle, rgba(24, 75, 118, 0.10));
 }
 
 body.search-results-body .results-layout {
@@ -106,18 +101,9 @@ body.search-results-body .results-layout {
   align-items: start;
 }
 
-body.search-results-body .results-filters .results-panel {
-  border-radius: var(--doke-radius-card, 16px);
-  box-shadow: none;
-}
-
 body.search-results-body .results-panel__heading {
   padding-bottom: 14px;
   margin-bottom: 14px;
-}
-
-body.search-results-body .results-panel__eyebrow {
-  display: none;
 }
 
 body.search-results-body .results-summary {
@@ -128,39 +114,17 @@ body.search-results-body .results-summary {
   min-height: 0;
   margin-bottom: 14px;
   padding: 16px 18px;
-  border: 1px solid var(--doke-border-subtle, rgba(24, 75, 118, 0.10));
-  border-radius: var(--doke-radius-card, 16px);
-  background: var(--doke-surface, #fff);
-  box-shadow: none;
 }
 
 body.search-results-body .results-summary__content {
   min-width: 0;
 }
 
-body.search-results-body .results-summary__content h2 {
-  margin: 0 0 3px;
-  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
-  line-height: 1.25;
-}
-
-body.search-results-body .results-summary__content p {
-  margin: 0;
-  font-size: 0.88rem;
-  line-height: 1.45;
-}
-
 body.search-results-body .results-summary__stats {
   flex: 0 0 auto;
   min-width: 74px;
   padding-left: 16px;
-  border-left: 1px solid var(--doke-border-subtle, rgba(24, 75, 118, 0.10));
   text-align: right;
-}
-
-body.search-results-body .results-summary__stats strong {
-  font-size: 1.45rem;
-  line-height: 1;
 }
 
 body.search-results-body .results-active-chips:empty {
@@ -199,7 +163,6 @@ body.search-results-body .results-filters__actions {
 @media (max-width: 640px) {
   body.search-results-body .results-searchbar {
     padding: 12px;
-    border-radius: 14px;
   }
 
   body.search-results-body .doke-results-search__scope {
@@ -216,32 +179,7 @@ body.search-results-body .results-filters__actions {
     min-width: 58px;
     padding-left: 10px;
   }
-
-  body.search-results-body .results-summary__content p {
-    font-size: 0.82rem;
-  }
 }
-
-/* Results border correction — one local authority for adjacent surfaces. */
-body.search-results-body .doke-results-search__scope {
-  border-top: 0;
-}
-
-body.search-results-body .results-searchbar,
-body.search-results-body .results-filters .results-panel,
-body.search-results-body .results-summary {
-  border: 1px solid var(--doke-border-subtle, rgba(24, 75, 118, 0.10));
-}
-
-body.search-results-body .search-scope__filter-toggle {
-  border: 1px solid var(--doke-border-subtle, rgba(24, 75, 118, 0.10));
-}
-
-body.search-results-body .search-scope__filter-toggle:hover,
-body.search-results-body .search-scope__filter-toggle:focus-visible {
-  border-color: var(--doke-border-default, rgba(24, 75, 118, 0.18));
-}
-
 
 /* Page-level feedback and close affordance dependencies.
    Kept in the page manifest so resultados.html has only the canonical three CSS entries. */
@@ -253,11 +191,11 @@ body.search-results-body .search-scope__filter-toggle:focus-visible {
  * - the dimensions below mirror home-search-chrome.css instead of recreating
  *   an independent results search component.
  */
-body.search-results-body .results-searchbar.home-search-hero {
+body.search-results-body .results-searchbar[data-results-searchbox] {
   --home-search-hero-card-bg: rgba(255, 255, 255, 0.96);
   --home-search-hero-card-border: var(--doke-card-border, rgba(24, 75, 118, 0.1));
   --home-search-hero-card-radius: 26px;
-  --home-search-hero-card-shadow: var(--doke-elevation-surface-hover);
+  --home-search-hero-card-shadow: var(--shadow-surface-xs);
   --home-search-hero-card-padding-block: 16px;
   --home-search-hero-card-padding-inline: clamp(22px, 2.6vw, 30px);
   --home-search-hero-card-gap: 12px;
@@ -274,7 +212,7 @@ body.search-results-body .results-searchbar.home-search-hero {
   overflow: visible;
 }
 
-body.search-results-body .results-searchbar .home-search-hero__panel {
+body.search-results-body .results-searchbar .results-searchbar__panel {
   display: block;
   width: 100%;
   max-width: 100%;
@@ -287,7 +225,7 @@ body.search-results-body .results-searchbar .home-search-hero__panel {
   overflow: visible;
 }
 
-body.search-results-body .results-searchbar .home-search-hero__card {
+body.search-results-body .results-searchbar .results-searchbar__card {
   display: grid;
   grid-template-rows: auto auto;
   align-content: start;
@@ -314,7 +252,7 @@ body.search-results-body
   .doke-results-search__form.doke-search-panel__form.doke-search-pill {
   position: relative;
   z-index: 30;
-  display: block;
+  display: var(--results-search-form-display, block);
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -360,7 +298,7 @@ body.search-results-body .results-searchbar .doke-results-search__dropdown {
  * 18 top + 52 search + 12 gap + 40 actions/scope + 24 bottom = 146px.
  */
 @media (min-width: 1180px) {
-  body.search-results-body .results-searchbar .home-search-hero__card {
+  body.search-results-body .results-searchbar .results-searchbar__card {
     padding-block: 18px 24px;
   }
 }
@@ -388,7 +326,7 @@ body.search-results-body .results-searchbar .doke-results-search__dropdown {
     padding-top: 0;
   }
 
-  body.search-results-body .results-searchbar.home-search-hero {
+  body.search-results-body .results-searchbar[data-results-searchbox] {
     padding-block-start: clamp(8px, 1.6vw, 16px);
   }
 }
@@ -414,20 +352,20 @@ body.search-results-body .results-searchbar .doke-results-search__dropdown {
 }
 
 @media (max-width: 560px) {
-  body.search-results-body .results-searchbar.home-search-hero {
+  body.search-results-body .results-searchbar[data-results-searchbox] {
     position: relative;
     z-index: 2;
     margin: 0 0 14px;
     padding-block-start: 0;
   }
 
-  body.search-results-body .results-searchbar .home-search-hero__card {
+  body.search-results-body .results-searchbar .results-searchbar__card {
     gap: 10px;
     padding: 10px 14px 12px;
     border: 0;
     border-radius: 0 0 var(--radius-lg) var(--radius-lg);
     background: linear-gradient(180deg, #5f8fbc 0%, #2c669b 100%);
-    box-shadow: 0 14px 28px rgba(26, 61, 99, 0.14);
+    box-shadow: var(--home-search-hero-card-shadow);
     overflow: clip;
   }
 
@@ -521,4 +459,49 @@ body.search-results-body .results-searchbar .doke-results-search__dropdown {
     :is(.doke-tab-pill, .search-scope__filter-toggle) {
     min-height: 36px;
   }
+}
+
+/* The shell supplies phone search; result modes remain page-owned. */
+@media (max-width: 760px) {
+  body.search-results-body.doke-mobile-shell-mounted .results-searchbar {
+    --results-search-form-display: none;
+  }
+
+  body.search-results-body.doke-mobile-shell-mounted
+    .results-searchbar .results-searchbar__card {
+    display: contents;
+  }
+}
+
+/* Preserve the mounted shell composition when the viewport expands. */
+@media (min-width: 761px) {
+  body.search-results-body.doke-mobile-shell-mounted
+    .results-searchbar[data-results-searchbox] {
+    padding-inline: var(--doke-mobile-shell-edge);
+  }
+
+  body.search-results-body.doke-mobile-shell-mounted
+    .results-searchbar .results-searchbar__card {
+    padding-top: 0;
+  }
+}
+
+.results-pagination {
+  display: flex;
+  justify-content: center;
+  padding-block: 8px 4px;
+}
+
+.results-pagination[hidden],
+.results-pagination [data-results-load-more][hidden] {
+  display: none;
+}
+
+.results-pagination [data-results-load-more] {
+  min-width: 168px;
+}
+
+.results-pagination [data-results-load-more][aria-busy="true"] {
+  cursor: wait;
+  opacity: 0.72;
 }
