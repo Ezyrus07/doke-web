@@ -281,6 +281,16 @@ window.DokeHomeWorkers = (() => {
       const likeButtons = [...feed.querySelectorAll('[data-worker-like-button]')];
       const commentButtons = [...feed.querySelectorAll('[data-worker-comments-button]')];
       const commentsPanel = root.querySelector('[data-worker-preview-comments]');
+      // Existing fixture thread has no write provider.
+      const legacyComposer = commentsPanel?.querySelector(".worker-preview__comment-input");
+      if (legacyComposer) {
+        const template = document.createElement("template");
+        template.innerHTML = "<form class=\"doke-chat-composer doke-chat-composer--comment\" data-worker-comment-composer autocomplete=\"off\"><div class=\"doke-chat-composer__field\"><textarea class=\"doke-chat-composer__input doke-textarea\" rows=\"1\" placeholder=\"Adicionar comentário...\" aria-label=\"Adicionar comentário\" disabled></textarea><button class=\"doke-chat-composer__emoji doke-icon-btn doke-icon-btn--flat\" type=\"button\" aria-label=\"Inserir emoji\" disabled><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"></circle><path d=\"M9 10h.01\"></path><path d=\"M15 10h.01\"></path><path d=\"M8.5 14.2c1 1.2 2.3 1.8 3.5 1.8s2.5-.6 3.5-1.8\"></path></svg></button></div><button class=\"doke-chat-composer__send doke-icon-btn\" type=\"submit\" aria-label=\"Enviar comentário\" disabled><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 12 20 4 14 20 11 13 4 12z\"></path></svg></button><p class=\"doke-comment-composer__status\">Envio de comentários indisponível.</p></form>";
+        const composer = template.content.firstElementChild;
+        composer.addEventListener("submit", event => event.preventDefault(), { signal });
+        legacyComposer.replaceWith(composer);
+      }
+
       const commentsList = root.querySelector('[data-worker-preview-comments-list]');
       const commentsToggle = root.querySelector('[data-worker-preview-comments-toggle]');
       const commentCountLabel = root.querySelector('[data-worker-preview-comment-count]');

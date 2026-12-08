@@ -86,16 +86,6 @@
     return 'Sob orçamento';
   };
 
-  const getBudgetHref = (service) => {
-    const api = window.Doke?.services?.services;
-    if (api?.getBudgetUrl) return api.getBudgetUrl(service);
-
-    const params = new URLSearchParams();
-    if (service?.id) params.set('serviceId', service.id);
-    if (service?.professionalId) params.set('professionalId', service.professionalId);
-    return `orcamento.html${params.toString() ? `?${params.toString()}` : ''}`;
-  };
-
   const getDetailHref = (service) => {
     const api = window.Doke?.services?.services;
     if (api?.getDetailUrl) return api.getDetailUrl(service);
@@ -475,7 +465,7 @@
 
   const syncBudgetCta = (cta, service) => {
     if (!cta) return;
-    cta.href = getBudgetHref(service);
+    cta.dataset.budgetServiceId = String(service.id || "");
     const svg = cta.querySelector('svg');
     cta.textContent = '';
     if (svg) cta.appendChild(svg);
@@ -812,7 +802,17 @@
 
     const budgetCta = root.querySelector('[data-budget-cta]');
     const messageCta = root.querySelector('[data-detail-message-cta]');
-    budgetCta?.addEventListener('click', (event) => navigateAfterMetric(event, budgetCta, 'recordBudgetContact'));
+    const openBudget = (event) => {
+      const trigger = event.currentTarget;
+      const service = lastHydratedService;
+      if (!service?.id || root.dataset.viewerRelation !== 'visitor' || trigger.hidden || trigger.getAttribute('aria-disabled') === 'true' || trigger.dataset.budgetServiceId !== String(service.id)) return;
+      if (!window.KontratBudgetModal?.open) {
+        window.DokeToast?.error?.('Formulário indisponível. Tente novamente.');
+        return;
+      }
+      window.KontratBudgetModal.open(trigger, service).catch(error => window.DokeToast?.error?.(error.message));
+    };
+    [budgetCta, root.querySelector('[data-detail-decision-budget-cta]')].filter(Boolean).forEach(trigger => trigger.addEventListener('click', openBudget));
     messageCta?.addEventListener('click', (event) => navigateAfterMetric(event, messageCta, 'recordMessageContact'));
 
     const modal = document.querySelector('[data-worker-modal]');

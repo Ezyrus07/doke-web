@@ -272,21 +272,13 @@
 }
 
 .order-card__avatar {
-  width: 48px;
-  height: 48px;
-  min-width: 48px;
-  min-height: 48px;
-  border-radius: var(--radius-pill);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--order-accent-soft);
-  color: var(--order-accent-deep);
-  font-weight: 800;
+  --doke-avatar-size: 48px;
+  --doke-avatar-background: var(--order-accent-soft);
+  --doke-avatar-color: var(--order-accent-deep);
+  --doke-avatar-border: var(--border-soft);
+  font-weight: var(--font-weight-extrabold);
   font-size: 1.05rem;
   letter-spacing: -0.03em;
-  border: var(--border-soft);
-  flex: 0 0 auto;
 }
 
 .order-card__location {
@@ -690,11 +682,11 @@ body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__i
 }
 
 body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__avatar {
-  inline-size: 36px;
-  block-size: 36px;
-  min-inline-size: 36px;
-  min-block-size: 36px;
-  border-radius: var(--radius-pill);
+  --doke-avatar-size: var(--doke-avatar-sm);
+  inline-size: var(--doke-avatar-size);
+  block-size: var(--doke-avatar-size);
+  min-inline-size: var(--doke-avatar-size);
+  min-block-size: var(--doke-avatar-size);
   color: var(--chip-text-success);
   background: var(--chip-bg-success);
 }

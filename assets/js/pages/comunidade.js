@@ -16,12 +16,14 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const LOAD_MORE_STEP = 3;
   const filters = [...page.querySelectorAll('[data-community-filter]')];
   const emptyState = page.querySelector('[data-community-empty]');
-  const searchInputs = [...page.querySelectorAll('[data-community-search], [data-community-search-mobile]')];
+  const discoverySearch = page.querySelector('[data-community-discovery-search]');
+  const discoverySearchInput = discoverySearch?.querySelector('input');
+  const quickSearchInput = document.querySelector('#desktop-community-search');
+  const searchInputs = [...new Set([...page.querySelectorAll('[data-community-search], [data-community-search-mobile]'), quickSearchInput].filter(Boolean))];
   const codeTriggers = [...document.querySelectorAll('[data-community-code-trigger]')];
   const createTriggers = [...document.querySelectorAll('[data-community-create]')];
   const focusSearchTriggers = [...page.querySelectorAll('[data-community-focus-search]')];
   const mobileSearchToggle = page.querySelector('[data-community-mobile-search-toggle]');
-  const mobileSearchPanel = page.querySelector('[data-community-mobile-search]');
   const codeFeedback = page.querySelector('[data-community-code-feedback]');
   const requestModal = document.querySelector('[data-community-request-modal]');
   const requestTitle = document.querySelector('#community-request-title');
@@ -53,20 +55,21 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const communitySkeleton = page.querySelector('[data-community-hydration-skeleton]');
   const incomingCommunityTransition = window.Doke?.communityTransition?.consume('listing');
   if (incomingCommunityTransition) page.dataset.communityTransition = 'from-room';
-  const isDirectStableShellCommit = document.documentElement.dataset.dokeRouteVisualMode === 'direct'
-    && document.documentElement.dataset.dokeNavigationMode === 'stable-shell';
-  const visualHydration = isDirectStableShellCommit
-    ? null
-    : window.Doke?.communityTransition?.createVisualHydration({
-      body: document.body,
-      preloader: documentPreloader,
-      skeleton: communitySkeleton,
-      isTransition: Boolean(incomingCommunityTransition)
-    }) || null;
-  if (isDirectStableShellCommit && communitySkeleton) communitySkeleton.hidden = true;
-  visualHydration?.start();
-
   const applyCommunityPageState = (nextState) => {
+    if (!page.isConnected || document.querySelector('[data-communities-page]') !== page) return;
+    const loading = nextState === 'loading';
+    if (communitySkeleton) {
+      communitySkeleton.hidden = !loading;
+      communitySkeleton.setAttribute('aria-hidden', 'true');
+    }
+    page.querySelectorAll('[data-community-hydration-content]').forEach((node) => {
+      node.hidden = nextState !== 'hydrated';
+      node.setAttribute('aria-hidden', String(node.hidden));
+    });
+    if (!loading && documentPreloader) {
+      documentPreloader.hidden = true;
+      documentPreloader.setAttribute('aria-hidden', 'true');
+    }
     page.dataset.state = nextState;
     page.dataset.viewState = nextState === 'hydrated' ? 'ready' : nextState;
     page.setAttribute('aria-busy', String(nextState === 'loading'));
@@ -75,33 +78,36 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const errorState = page.querySelector('[data-state-error]');
     if (stateRegion) stateRegion.hidden = nextState !== 'error';
     if (errorState) errorState.hidden = nextState !== 'error';
+    // Publish the listing's existing presentation state to the route lifecycle.
+    if (!page.isConnected || document.querySelector('[data-communities-page]') !== page) return;
+    const hydrationState = nextState === 'hydrated' ? 'ready' : nextState === 'loading' ? 'hydrating' : 'error';
+    page.dataset.pageHydration = hydrationState;
+    document.body.dataset.pageHydration = hydrationState;
+    document.documentElement.dataset.pageHydration = hydrationState;
+    const lifecycle = window.Doke?.navigationLifecycle;
+    const detail = { page: 'comunidade', state: hydrationState, source: 'community-listing' };
+    if (hydrationState === 'ready') lifecycle?.page?.ready(detail);
+    else if (hydrationState === 'error') lifecycle?.page?.fail(new Error('Community listing render failed.'), detail);
+    else lifecycle?.page?.begin(detail);
+    document.dispatchEvent(new CustomEvent('doke:page-hydration-state', { detail }));
   };
 
   const setCommunityPageState = (state) => {
     const nextState = state === 'error' ? 'error' : state === 'hydrated' ? 'hydrated' : 'loading';
-    if (nextState === 'loading') {
-      if (!isDirectStableShellCommit) applyCommunityPageState(nextState);
-      return;
-    }
-    if (visualHydration) {
-      applyCommunityPageState(nextState);
-      visualHydration.complete(() => {
-        if (nextState === 'hydrated' && incomingCommunityTransition?.context?.listingState) {
-          window.Doke?.communityTransition?.restoreListingState(incomingCommunityTransition.context.listingState, {
-            setFilter: (filter) => {
-              const nextFilter = filters.some((item) => item.dataset.communityFilter === filter) ? filter : 'all';
-              currentFilter = nextFilter;
-              filters.forEach((item) => item.classList.toggle('is-active', item.dataset.communityFilter === nextFilter));
-            },
-            setSearch: (value) => {
-              searchInputs.forEach((input) => { input.value = value || ''; });
-              applyFilters();
-            }
-          });
+    if (nextState === 'hydrated' && incomingCommunityTransition?.context?.listingState) {
+      window.Doke?.communityTransition?.restoreListingState(incomingCommunityTransition.context.listingState, {
+        setFilter: (filter) => {
+          const nextFilter = filters.some((item) => item.dataset.communityFilter === filter) ? filter : 'all';
+          currentFilter = nextFilter;
+          filters.forEach((item) => item.classList.toggle('is-active', item.dataset.communityFilter === nextFilter));
+        },
+        setSearch: (value) => {
+          searchInputs.forEach((input) => { input.value = value || ''; });
+          applyFilters();
         }
       });
-      return;
     }
+
     applyCommunityPageState(nextState);
   };
 
@@ -279,13 +285,32 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     });
   });
 
+  const applySearch = (input) => {
+    if (!page.isConnected || !input) return;
+    syncSearchInputs(input);
+    loadedExtraCount = 0;
+    applyFilters();
+  };
+  const searchLifecycle = new AbortController();
+  document.addEventListener('doke:route-leaving', () => searchLifecycle.abort(), { once: true });
   searchInputs.forEach((input) => {
-    input.addEventListener('input', () => {
-      syncSearchInputs(input);
-      loadedExtraCount = 0;
-      applyFilters();
-    });
+    input.addEventListener('input', () => applySearch(input), { signal: searchLifecycle.signal });
+    input.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !input.value) return;
+      event.preventDefault();
+      input.value = '';
+      applySearch(input);
+    }, { signal: searchLifecycle.signal });
   });
+  discoverySearch?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    applySearch(discoverySearchInput);
+  }, { signal: searchLifecycle.signal });
+  quickSearchInput?.form?.addEventListener('submit', (event) => {
+    if (!page.isConnected) return;
+    event.preventDefault();
+    applySearch(quickSearchInput);
+  }, { signal: searchLifecycle.signal });
 
   if (loadMoreButton) {
     loadMoreButton.addEventListener('click', () => {
@@ -1143,27 +1168,45 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   };
 
   const renderCommunityCollections = (options = {}) => {
-    if (isLeavingCommunitiesPage) return;
+    if (isLeavingCommunitiesPage || !page.isConnected || (!initialRenderInFlight && page.dataset.communityHydrated !== 'true')) return;
     const signature = getCommunityRenderSignature();
     if (!options.force && page.dataset.communityHydrated === 'true' && signature === lastCommunityRenderSignature) {
       applyFilters();
       return;
     }
-    lastCommunityRenderSignature = signature;
     renderLocalCommunities();
     renderDiscoverCommunities();
     applyFilters();
+    lastCommunityRenderSignature = signature;
   };
 
-  setCommunityPageState('loading');
-  try {
-    renderCommunityCollections({ force: true });
-    page.dataset.communityHydrated = 'true';
-    setCommunityPageState('hydrated');
-  } catch (error) {
-    setCommunityPageState('error');
-    throw error;
-  }
+  let initialRenderInFlight = false;
+  const retryButton = page.querySelector('[data-community-retry]');
+  const recoverCommunityListing = () => {
+    if (initialRenderInFlight || !page.isConnected || document.querySelector('[data-communities-page]') !== page) return false;
+    initialRenderInFlight = true;
+    if (retryButton) retryButton.disabled = true;
+    setCommunityPageState('loading');
+    try {
+      renderCommunityCollections({ force: true });
+      page.dataset.communityHydrated = 'true';
+      setCommunityPageState('hydrated');
+      handleCommunityAccessRoute();
+      return true;
+    } catch (error) {
+      delete page.dataset.communityHydrated;
+      lastCommunityRenderSignature = '';
+      setCommunityPageState('error');
+      console.warn('[DokeCommunity] Listing render failed.');
+      return false;
+    } finally {
+      initialRenderInFlight = false;
+      if (retryButton) {
+        retryButton.disabled = false;
+        retryButton.hidden = page.dataset.state !== 'error';
+      }
+    }
+  };
 
   const prefetchCommunityRoom = (target) => {
     const button = target?.closest?.('[data-community-enter], [data-community-public-join]');
@@ -1260,7 +1303,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
 
   focusSearchTriggers.forEach((trigger) => {
     trigger.addEventListener('click', () => {
-      const target = searchInputs.find((input) => input.offsetParent !== null) || searchInputs[0];
+      const target = discoverySearchInput || searchInputs.find((input) => input.offsetParent !== null) || searchInputs[0];
       if (!target) return;
       target.focus();
       target.select?.();
@@ -1970,7 +2013,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     form.dataset.communitySubmitting = '';
     const submit = form.querySelector('[type="submit"]');
     const step = form.querySelector('.community-create-step:not([hidden])');
-    const progress = form.querySelector('.community-entry-stepper');
+    const progress = form.querySelector('.doke-stepper');
     const previous = form.querySelector('[data-community-create-prev]');
     const codeField = form.elements.communityCode;
     submit.disabled = true;
@@ -2062,17 +2105,12 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     });
   });
 
-  if (mobileSearchToggle && mobileSearchPanel) {
-    mobileSearchToggle.addEventListener('click', () => {
-      const hidden = mobileSearchPanel.hasAttribute('hidden');
-      mobileSearchPanel.toggleAttribute('hidden');
-      mobileSearchToggle.setAttribute('aria-expanded', String(hidden));
-      if (hidden) mobileSearchPanel.querySelector('input')?.focus();
-    });
-  }
+  mobileSearchToggle?.addEventListener('click', () => {
+    discoverySearchInput?.focus();
+  }, { signal: searchLifecycle.signal });
 
-  handleCommunityAccessRoute();
-  applyFilters();
+  retryButton?.addEventListener('click', recoverCommunityListing);
+  recoverCommunityListing();
   window.addEventListener('storage', (event) => {
     if ([COMMUNITY_LIST_STORAGE_KEY, COMMUNITY_DELETED_STORAGE_KEY, COMMUNITY_LIFECYCLE_STORAGE_KEY].includes(event.key)) {
       cleanupExpiredCommunityBans();

@@ -3,9 +3,10 @@
  * Responsibility: client-specific composition shared by public and owner surfaces.
  * Shared profile anatomy and owner controls remain outside this page file.
  */
-@import url("./profile-foundation.css?v=20260719-profile-family-v1");
+@import url("./profile-foundation.css?v=20261208-profile-about-v4");
 
-body[data-client-profile-contract] .profile-hero__cover {
+body[data-client-profile-contract] .profile-hero__cover,
+body[data-client-profile-contract] .profile-skel-geom-profile-hero__cover {
   background:
     radial-gradient(circle at 18% 18%, rgba(255, 255, 255, 0.42), transparent 28%),
     linear-gradient(135deg, rgba(42, 95, 144, 0.96) 0%, rgba(41, 143, 127, 0.9) 100%);
@@ -44,14 +45,22 @@ body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-c
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-favorites:target) .profile-tabs__item[href="#profile-favorites"],
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract] .profile-tabs__item[href="#profile-achievements"],
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-achievements:target) .profile-tabs__item[href="#profile-achievements"],
-body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-about:target) .profile-tabs__item[href="#profile-about"] {
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-about:target) .profile-tabs__item[href="#profile-about"],
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract] .profile-skel-geom-profile-tabs__item[href="#profile-favorites"],
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-favorites:target) .profile-skel-geom-profile-tabs__item[href="#profile-favorites"],
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract] .profile-skel-geom-profile-tabs__item[href="#profile-favorites"],
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-favorites:target) .profile-skel-geom-profile-tabs__item[href="#profile-favorites"],
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract] .profile-skel-geom-profile-tabs__item[href="#profile-achievements"],
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-achievements:target) .profile-skel-geom-profile-tabs__item[href="#profile-achievements"],
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-about:target) .profile-skel-geom-profile-tabs__item[href="#profile-about"] {
   border: 0;
   background: var(--color-primary-soft, #e5f0f8);
   color: var(--color-primary-strong, #184a76);
   box-shadow: none;
 }
 
-body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(.profile-area:target) .profile-tabs__item[href="#profile-achievements"] {
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(.profile-area:target) .profile-tabs__item[href="#profile-achievements"],
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(.profile-area:target) .profile-skel-geom-profile-tabs__item[href="#profile-achievements"] {
   border: 0;
   background: var(--color-surface, #ffffff);
   color: var(--color-text-soft, #34465c);
@@ -162,3 +171,10 @@ body[data-profile-mode="client-edit"] .profile-favorites-empty { justify-items: 
 body[data-profile-mode="client-edit"] .profile-favorites-empty[hidden] { display: none; }
 @media (max-width: 1080px) { body[data-profile-mode="client-edit"] .profile-favorites-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 680px) { body[data-profile-mode="client-edit"] .profile-favorites-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Owner profile may not display its default markup before confirmed data. */
+body[data-profile-mode="client-edit"] [data-state-boundary="meu-perfil"]:not([data-owner-profile-confirmed="true"]) > [data-profile-hydration-ready],
+body[data-profile-mode="client-edit"] [data-state-boundary="meu-perfil"] > [data-profile-hydration-ready][hidden],
+body[data-profile-mode="client-edit"] [data-profile-favorites-count][hidden] {
+  display: none;
+}

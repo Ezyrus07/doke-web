@@ -703,7 +703,7 @@
       })
       .catch((error) => {
         paymentRegistered = false;
-        showPanel('processing');
+        showPanel('error');
         showModalError(error?.message || 'Não foi possível registrar o pagamento no pedido.');
         return null;
       });
@@ -726,7 +726,7 @@
   }
 
   function closeModal() {
-    if (!modal) return;
+    if (!modal || paymentTask) return;
     publishLatestPaymentState({ modalOpen: false });
     modal.hidden = true;
     modal.setAttribute('aria-hidden', 'true');

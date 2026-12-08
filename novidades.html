@@ -7,11 +7,12 @@
     <script src="assets/js/core/header-auth-surface-early.js?v=20260718-real-auth-only-v1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
 
-  <link rel="stylesheet" href="assets/css/pages/novidades-foundation.css?v=20260715-visual-hierarchy-v1">
+  <link rel="stylesheet" href="assets/css/pages/novidades-foundation.css?v=20261207-editorial-v2">
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
  <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20260713-global-v1">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
@@ -121,30 +122,31 @@
               </button>
             </div>
 
+            <article class="news-feature content-surface content-surface--interactive" data-news-card data-news-category="update">
+              <div class="news-feature__content">
+                <span class="news-kicker news-kicker--featured doke-chip doke-chip--content doke-chip--success"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.1 4.4 4.9.7-3.6 3.5.9 4.9-4.3-2.3-4.3 2.3.9-4.9-3.6-3.5 4.9-.7z"></path></svg>Destaque</span>
+                <h2>Novo perfil profissional está chegando</h2>
+                <p>Em breve, você poderá criar um perfil profissional completo para aparecer para clientes e receber mais oportunidades.</p>
+                <button type="button" class="news-primary-action doke-btn doke-btn--primary doke-btn--pill">Ver detalhes <span aria-hidden="true">›</span></button>
+              </div>
+              <div class="news-feature__visual" aria-hidden="true">
+                <div class="news-feature__mockcard">
+                  <div class="news-feature__mockavatar"></div>
+                  <div class="news-feature__mocklines">
+                    <span></span><span></span><span></span>
+                  </div>
+                  <span class="news-feature__badge doke-badge doke-badge--success doke-badge--content">Novo</span>
+                </div>
+                <div class="news-feature__floating-icon content-surface-icon content-surface-icon--floating">
+                  <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"></circle><path d="M6 19c1.2-3.1 3.3-4.6 6-4.6s4.8 1.5 6 4.6"></path></svg>
+                </div>
+                <span class="news-feature__spark news-feature__spark--a"></span>
+                <span class="news-feature__spark news-feature__spark--b"></span>
+              </div>
+            </article>
+
             <div class="news-layout">
               <div class="news-layout__main">
-                <article class="news-feature content-surface content-surface--interactive" data-news-card data-news-category="update">
-                  <div class="news-feature__visual" aria-hidden="true">
-                    <div class="news-feature__mockcard">
-                      <div class="news-feature__mockavatar"></div>
-                      <div class="news-feature__mocklines">
-                        <span></span><span></span><span></span>
-                      </div>
-                      <span class="news-feature__badge doke-badge doke-badge--success doke-badge--content">Novo</span>
-                    </div>
-                    <div class="news-feature__floating-icon content-surface-icon content-surface-icon--floating">
-                      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"></circle><path d="M6 19c1.2-3.1 3.3-4.6 6-4.6s4.8 1.5 6 4.6"></path></svg>
-                    </div>
-                    <span class="news-feature__spark news-feature__spark--a"></span>
-                    <span class="news-feature__spark news-feature__spark--b"></span>
-                  </div>
-                  <div class="news-feature__content">
-                    <span class="news-kicker news-kicker--featured doke-chip doke-chip--content doke-chip--success"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.1 4.4 4.9.7-3.6 3.5.9 4.9-4.3-2.3-4.3 2.3.9-4.9-3.6-3.5 4.9-.7z"></path></svg>Destaque</span>
-                    <h2>Novo perfil profissional está chegando</h2>
-                    <p>Em breve, você poderá criar um perfil profissional completo para aparecer para clientes e receber mais oportunidades.</p>
-                    <button type="button" class="news-primary-action doke-btn doke-btn--primary doke-btn--pill">Ver detalhes <span aria-hidden="true">›</span></button>
-                  </div>
-                </article>
 
                 <div class="news-section-heading">
                   <div>
@@ -352,8 +354,8 @@
   <script src="assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1" defer></script>
   <script src="assets/js/core/app.js?v=20260719-notification-live-sync-v1" defer></script>
   <script src="assets/js/components/operational-event-toast.js?v=20260702-sidebar-quick-alert-flow-v1" defer></script>
-  <script src="assets/js/core/page-hydration.js?v=20260716-static-route-policy-v1" defer></script>
-  <script src="assets/js/core/stable-shell-router.js?v=20260721-profile-atomic-route-v1" defer></script>
+  <script src="assets/js/core/page-hydration.js?v=20261205-home-results-loading-r1" defer></script>
+  <script src="assets/js/core/stable-shell-router.js?v=20261205-home-results-loading-r1" defer></script>
   <script src="assets/js/core/experience-runtime.js?v=20260712-news-experience-v1" defer></script>
   <script src="assets/js/pages/news-experience.js?v=20260712-news-experience-v1" defer></script>
   <script src="assets/js/pages/novidades.js?v=20260712-news-experience-v1" defer></script>

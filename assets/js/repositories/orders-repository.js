@@ -12,6 +12,7 @@
   var LEGACY_STORAGE_KEY = 'doke.orders';
   var FALLBACK_URL = 'assets/data/mock-orders.json';
   var cache = null;
+  var cacheAuthority = '';
   var PROVIDER_ATTRIBUTE = 'data-doke-orders-provider';
   var REMOTE_TABLE = 'orders';
   var supabaseClient = null;
@@ -167,16 +168,37 @@
     var config = getRuntimeConfig();
     var environment = String(config.environment || '').toLowerCase();
     var provider = String(config.ordersReadProvider || config.ordersProvider || 'mock').trim().toLowerCase();
+    var actor = getSessionUser();
+    var canonicalSession = Boolean(actor && isUuid(actor.id));
+    if (canonicalSession) provider = 'supabase-read';
     var remoteReadActive = provider === 'supabase-read';
-    var mockDevelopmentActive = config.ordersMockDevelopment === true
-      || (environment === 'local' && provider === 'mock');
+    var mockDevelopmentActive = !canonicalSession && !remoteReadActive && (config.ordersMockDevelopment === true
+      || (environment === 'local' && provider === 'mock'));
     return Object.freeze({
       provider: provider,
+      actorId: normalizeText(actor && actor.id),
+      actorRole: normalizeText(actor && actor.role),
       environment: environment,
       remoteReadActive: remoteReadActive,
       mockDevelopmentActive: mockDevelopmentActive,
       fallbackAllowed: false
     });
+  }
+
+  function authorityKey(policy) {
+    return JSON.stringify([policy.provider, policy.environment, policy.actorId, policy.actorRole]);
+  }
+
+  function assertSameAuthority(policy) {
+    if (authorityKey(policy) !== authorityKey(getProviderPolicy())) {
+      throw readAuthorityError('Orders session or provider changed during read.');
+    }
+  }
+
+  function isOwnedLocalDraft(item, policy) {
+    return Boolean(policy.actorId && item && normalizeStatus(item.status) === 'draft'
+      && !item.remoteId && item.syncStatus !== 'synced'
+      && normalizeText(item.clientId) === policy.actorId);
   }
 
   function readAuthorityError(message) {
@@ -359,16 +381,39 @@
     return Object.keys(map).map(function (id) { return map[id]; });
   }
 
-  function readLocal() {
+  function readStoredOrders() {
     return mergeById(safeRead(STORAGE_KEY), safeRead(LEGACY_STORAGE_KEY))
       .sort(function (a, b) { return new Date(b.createdAt || 0) - new Date(a.createdAt || 0); });
   }
 
-  function writeLocal(items) {
+  function isCanonicalLocalRecord(item) {
+    return Boolean(item && (isUuid(item.clientId) || isUuid(item.professionalId || item.providerId) || item.remoteId));
+  }
+
+  function readLocal() {
+    var policy = getProviderPolicy();
+    if (policy.mockDevelopmentActive) return readStoredOrders().filter(function (item) { return !isCanonicalLocalRecord(item); });
+    if (policy.remoteReadActive) return readStoredOrders().filter(function (item) { return isOwnedLocalDraft(item, policy); });
+    return [];
+  }
+
+  function writeStoredOrders(items) {
     var normalized = (Array.isArray(items) ? items : []).map(normalizeOrder);
     safeWrite(STORAGE_KEY, normalized);
     safeWrite(LEGACY_STORAGE_KEY, normalized);
     cache = null;
+    return clone(normalized);
+  }
+
+  function writeLocal(items) {
+    assertMockDevelopment('writeLocal');
+    var normalized = (Array.isArray(items) ? items : []).map(normalizeOrder);
+    var preserved = readStoredOrders().filter(isCanonicalLocalRecord);
+    var preservedIds = new Set(preserved.map(function (item) { return item.id; }));
+    if (normalized.some(function (item) { return isCanonicalLocalRecord(item) || preservedIds.has(item.id); })) {
+      throw readAuthorityError('Mock storage cannot replace canonical-account records.');
+    }
+    writeStoredOrders(preserved.concat(normalized));
     return clone(normalized);
   }
 
@@ -387,12 +432,17 @@
 
   function loadLocal(options) {
     options = options || {};
-    if (cache && !options.fresh) return Promise.resolve(clone(cache));
+    var policy = getProviderPolicy();
+    if (!policy.mockDevelopmentActive) return Promise.reject(readAuthorityError());
+    var key = authorityKey(policy);
+    if (cache && cacheAuthority === key && !options.fresh) return Promise.resolve(clone(cache));
 
     return loadBase(options)
       .catch(function () { return []; })
       .then(function (base) {
-        cache = mergeById(Array.isArray(base) ? base : [], readLocal());
+        assertSameAuthority(policy);
+        cache = mergeById((Array.isArray(base) ? base : []).filter(function (item) { return !isCanonicalLocalRecord(item); }), readLocal());
+        cacheAuthority = key;
         return clone(cache);
       });
   }
@@ -460,6 +510,7 @@
   function getCurrentSupabaseUser(client) {
     if (!client || !client.auth || typeof client.auth.getSession !== 'function') return Promise.resolve(null);
     return Promise.resolve(client.auth.getSession()).then(function (result) {
+      if (result && result.error) throw result.error;
       return result && result.data && result.data.session && result.data.session.user || null;
     });
   }
@@ -531,11 +582,21 @@
       });
   }
 
-  function fetchRemoteOrders() {
+  function assertRemoteActor(client, policy) {
+    assertSameAuthority(policy);
+    return getCurrentSupabaseUser(client).then(function (user) {
+      assertSameAuthority(policy);
+      if (!user || !isUuid(user.id) || normalizeText(user.id).toLowerCase() !== policy.actorId.toLowerCase()) {
+        throw readAuthorityError('Orders remote session does not match the active account.');
+      }
+      return user;
+    });
+  }
+
+  function fetchRemoteOrders(policy) {
     var client = getSupabaseClient();
     if (!client) return Promise.reject(readAuthorityError('Cliente Supabase de pedidos indisponível.'));
-    return getCurrentSupabaseUser(client).then(function (user) {
-      if (!user || !isUuid(user.id)) return [];
+    return assertRemoteActor(client, policy).then(function () {
       return client.from(REMOTE_TABLE).select('*').order('created_at', { ascending: false }).then(function (result) {
         if (result.error) throw result.error;
         var rows = result.data || [];
@@ -546,16 +607,17 @@
           }));
         });
       });
+    }).then(function (orders) {
+      return assertRemoteActor(client, policy).then(function () { return orders; });
     });
   }
 
-  function fetchRemoteOrderById(orderId) {
+  function fetchRemoteOrderById(orderId, policy) {
     var client = getSupabaseClient();
     var id = normalizeText(orderId);
     if (!client) return Promise.reject(readAuthorityError('Cliente Supabase de pedidos indisponível.'));
     if (!id) return Promise.resolve(null);
-    return getCurrentSupabaseUser(client).then(function (user) {
-      if (!user || !isUuid(user.id)) return null;
+    return assertRemoteActor(client, policy).then(function () {
       var query = client.from(REMOTE_TABLE).select('*');
       query = isUuid(id) ? query.eq('id', id) : query.eq('external_id', id);
       return query.maybeSingle().then(function (result) {
@@ -566,6 +628,8 @@
           return hydrateAttachmentUrls(mapRemoteRow(result.data, budgetMap[result.data.id] || null));
         });
       });
+    }).then(function (order) {
+      return assertRemoteActor(client, policy).then(function () { return order; });
     });
   }
 
@@ -610,19 +674,20 @@
 
   function load(options) {
     options = options || {};
-    if (cache && !options.fresh) return Promise.resolve(clone(cache));
     var policy = getProviderPolicy();
     if (policy.mockDevelopmentActive) return loadLocal(options);
     if (!policy.remoteReadActive) return Promise.reject(readAuthorityError());
     var client = getSupabaseClient();
     if (!client) return Promise.reject(readAuthorityError('Cliente Supabase de pedidos indisponível.'));
     var localDrafts = readLocal().filter(function (item) {
-      return normalizeStatus(item && item.status) === 'draft' || item && item.syncStatus === 'local-draft';
+      return isOwnedLocalDraft(item, policy);
     });
-    return fetchRemoteOrders().then(function (remote) {
+    return fetchRemoteOrders(policy).then(function (remote) {
+      assertSameAuthority(policy);
       lastRemoteError = null;
-      cache = mergeById(localDrafts, remote);
-      return clone(cache);
+      // Remote rows are authoritative; never merge local fields into an existing row.
+      var ids = new Set((remote || []).map(function (item) { return item.id; }));
+      return clone(localDrafts.filter(function (item) { return !ids.has(item.id); }).concat(remote || []));
     }).catch(function (error) {
       warnRemote(error, 'leitura');
       throw error;
@@ -633,6 +698,10 @@
     var normalized = normalizeOrder(order);
     if (normalizeStatus(normalized.status) !== 'draft') {
       return Promise.reject(commandBoundaryError('save'));
+    }
+    var policy = getProviderPolicy();
+    if (!policy.mockDevelopmentActive && !(policy.remoteReadActive && isOwnedLocalDraft(normalized, policy))) {
+      return Promise.reject(readAuthorityError('Draft does not belong to the active account.'));
     }
     return saveLocal(normalized, 'local-draft');
   }
@@ -645,7 +714,7 @@
   function remove(orderId) {
     var id = normalizeText(orderId);
     var draft = readLocal().find(function (item) {
-      return String(item.id) === id && (normalizeStatus(item.status) === 'draft' || item.syncStatus === 'local-draft');
+      return String(item.id) === id && normalizeStatus(item.status) === 'draft' && !item.remoteId && item.syncStatus !== 'synced';
     });
     if (!draft) return Promise.reject(commandBoundaryError('remove'));
     return removeLocal(id);
@@ -681,9 +750,7 @@
     var currentUser = filters.currentUser === false ? null : getSessionUser();
     var policy = getProviderPolicy();
     var source = readLocal().filter(function (item) {
-      return policy.mockDevelopmentActive
-        || normalizeStatus(item && item.status) === 'draft'
-        || item && item.syncStatus === 'local-draft';
+      return policy.mockDevelopmentActive || isOwnedLocalDraft(item, policy);
     });
     return clone(source.filter(function (item) {
       if (filters.currentUser !== false && !matchesCurrentUser(item, currentUser)) return false;
@@ -696,7 +763,7 @@
     var id = normalizeText(orderId);
     var policy = getProviderPolicy();
     if (!id) return Promise.resolve(null);
-    if (policy.remoteReadActive) return fetchRemoteOrderById(id);
+    if (policy.remoteReadActive) return fetchRemoteOrderById(id, policy);
     if (!policy.mockDevelopmentActive) return Promise.reject(readAuthorityError());
     return loadLocal({ currentUser: false }).then(function (items) {
       return clone((items || []).find(function (item) { return String(item.id) === id; }) || null);
@@ -705,17 +772,33 @@
 
   function saveLocal(order, syncStatus) {
     var normalized = normalizeOrder(Object.assign({}, order, { syncStatus: syncStatus || order.syncStatus || 'local' }));
-    var local = readLocal().filter(function (item) { return String(item.id) !== String(normalized.id); });
+    var policy = getProviderPolicy();
+    var stored = readStoredOrders();
+    var collision = stored.find(function (item) { return String(item.id) === String(normalized.id); });
+    if (policy.mockDevelopmentActive) {
+      if (isCanonicalLocalRecord(normalized) || (collision && isCanonicalLocalRecord(collision))) {
+        return Promise.reject(readAuthorityError('Mock order collides with a canonical-account record.'));
+      }
+    } else if (!(policy.remoteReadActive && isOwnedLocalDraft(normalized, policy)) || (collision && !isOwnedLocalDraft(collision, policy))) {
+      return Promise.reject(readAuthorityError('Draft cannot replace an order outside the active account.'));
+    }
+    var local = stored.filter(function (item) { return String(item.id) !== String(normalized.id); });
     local.unshift(normalized);
-    writeLocal(local);
+    writeStoredOrders(local);
     return Promise.resolve(clone(normalized));
   }
 
   function removeLocal(orderId) {
     var id = normalizeText(orderId);
     if (!id) return Promise.resolve(false);
-    var next = readLocal().filter(function (item) { return String(item.id) !== id; });
-    writeLocal(next);
+    var policy = getProviderPolicy();
+    var stored = readStoredOrders();
+    var record = stored.find(function (item) { return String(item.id) === id; });
+    if (record && !(policy.mockDevelopmentActive ? !isCanonicalLocalRecord(record) : policy.remoteReadActive && isOwnedLocalDraft(record, policy))) {
+      return Promise.reject(readAuthorityError('Local record does not belong to the active authority.'));
+    }
+    var next = stored.filter(function (item) { return String(item.id) !== id; });
+    writeStoredOrders(next);
     return Promise.resolve(true);
   }
 
@@ -747,6 +830,6 @@
         lastError: lastRemoteError ? normalizeText(lastRemoteError.message) : ''
       });
     },
-    clearCache: function () { cache = null; }
+    clearCache: function () { cache = null; cacheAuthority = ''; }
   });
 })();

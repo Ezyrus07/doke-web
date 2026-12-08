@@ -6,10 +6,10 @@
   display: grid;
   gap: 4px;
   padding: 8px;
-  border: 0;
-  border-radius: var(--doke-visual-radius, var(--doke-radius-card));
-  background: var(--doke-visual-surface, #fff);
-  box-shadow: 0 16px 40px rgba(18, 58, 91, 0.16);
+  border: var(--dropdown-border);
+  border-radius: var(--dropdown-radius);
+  background: var(--dropdown-bg);
+  box-shadow: var(--dropdown-shadow);
 }
 .doke-action-menu[hidden] { display: none; }
 .doke-action-menu .doke-btn,
@@ -33,8 +33,3 @@
 .doke-action-menu__separator { height: 1px; margin: 4px 6px; background: var(--border-color-soft, rgba(24, 75, 118, 0.12)); }
 .doke-action-menu [data-danger],
 .doke-action-menu .doke-action-menu__item--danger { color: var(--color-danger-strong, #c63d3d); }
-
-
-/* Borderless action menu elevation */
-.doke-action-menu { border: 0; box-shadow: var(--shadow-surface-popover); }
-.doke-action-menu__item { border: 0; }

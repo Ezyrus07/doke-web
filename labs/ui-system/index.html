@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Kontrat UI System</title>
+  <link rel="stylesheet" href="../../assets/css/core/index.css?v=20261205-card-system-v1">
+  <link rel="stylesheet" href="../../assets/css/components/overlays/overlay-contract.css">
+  <link rel="stylesheet" href="../../assets/css/components/overlays/modal-visual-contract.css?v=20261205-overlay-system-v1">
+  <link rel="stylesheet" href="../../assets/css/components/overlays/system-dialog.css">
+  <link rel="stylesheet" href="../../assets/css/components/forms/form-stepper-compact.css?v=20261204-kontrat-stepper-v1">
+  <link rel="stylesheet" href="../../assets/css/components/search/workspace-search.css?v=20261205-form-controls-v1">
+  <link rel="stylesheet" href="../../assets/css/components/cards/professional-showcase-card.css">
+  <link rel="stylesheet" href="../../assets/css/components/cards/notification-card.css?v=20261205-card-system-v1">
+  <link rel="stylesheet" href="../../assets/css/components/lists/entity-row.css">
+  <link rel="stylesheet" href="../../assets/css/layout/page-rail-authority.css?v=20261205-shared-layout-v1">
+  <link rel="stylesheet" href="../../assets/css/patterns/service-card-grid.css?v=20261205-shared-layout-v1">
+  <link rel="stylesheet" href="catalog.css?v=20261205-shared-layout-v1">
+  <script defer src="../../assets/js/components/dropdowns.js"></script>
+  <script defer src="../../assets/js/components/doke-lite-select.js?v=20260718-select-hydration-v1"></script>
+  <script defer src="../../assets/js/components/public-service-card.js?v=20261205-card-system-v1"></script>
+  <script defer src="../../assets/js/ui/system-dialog.js"></script>
+  <script defer src="../../assets/js/state/state-contracts.js?v=20261204-interface-state-v1"></script>
+  <script defer src="../../assets/js/core/view-state.js"></script>
+  <script defer src="catalog.js?v=20261205-card-system-v1"></script>
+</head>
+<body data-page="ui-system">
+  <a class="catalog-skip" href="#catalogo">Ir para os componentes</a>
+  <header class="catalog-header">
+    <div class="catalog-header__inner">
+      <p class="catalog-wordmark">Kontrat</p>
+      <span class="doke-chip doke-chip--muted">Desenvolvimento</span>
+    </div>
+  </header>
+  <div class="catalog-layout">
+    <nav class="catalog-nav" aria-label="Seções do catálogo">
+      <p>Fundamentos</p>
+      <a href="#tokens">Tokens</a>
+      <a href="#tipografia">Tipografia</a>
+      <a href="#layout">Rails e grids</a>
+      <p>Componentes</p>
+      <a href="#botoes">Botões</a>
+      <a href="#inputs">Controles de formulário</a>
+      <a href="#cards">Cards</a>
+      <a href="#identidade">Avatares e badges</a>
+      <a href="#modais">Modais</a>
+      <a href="#dropdowns">Dropdowns</a>
+      <a href="#steppers">Steppers</a>
+      <a href="#estados">Estados de interface</a>
+    </nav>
+    <main id="catalogo" class="catalog-main">
+      <div class="catalog-intro">
+        <h1>Kontrat UI System</h1>
+        <p>Componentes reais da Kontrat em uma bancada com dados de teste. Explore as variantes e experimente os estados no tamanho da sua tela.</p>
+      </div>
+      <section id="tokens" class="catalog-section" aria-labelledby="titulo-tokens">
+        <header><h2 id="titulo-tokens">Tokens visuais</h2><code>core/tokens.css</code></header>
+        <div class="catalog-samples" data-token-samples></div>
+      </section>
+      <section id="tipografia" class="catalog-section" aria-labelledby="titulo-tipografia">
+        <header><h2 id="titulo-tipografia">Tipografia</h2><code>core/tokens.css</code></header>
+        <div class="catalog-type">
+          <p class="catalog-type__heading">Encontre o serviço certo</p>
+          <p class="catalog-type__title">Serviços perto de você</p>
+          <p>Compare profissionais e solicite um orçamento.</p>
+          <p class="catalog-type__caption">Atualizado hoje, às 10h.</p>
+        </div>
+      </section>
+      <section id="layout" class="catalog-section" aria-labelledby="titulo-layout">
+        <header><h2 id="titulo-layout">Rails e grids</h2></header>
+        <p>O header e o conteúdo usam o mesmo rail. A grade de serviços adapta as colunas à largura da tela.</p>
+        <div class="catalog-layout-example">
+          <header class="doke-page-rail catalog-layout-example__header">
+            <strong>Descoberta de serviços</strong>
+            <a href="#cards">Ver cards</a>
+          </header>
+          <div class="doke-page-rail catalog-layout-example__body">
+            <ul class="service-cards-grid catalog-layout-example__grid">
+              <li>Montagem</li>
+              <li>Pintura</li>
+              <li>Hidráulica</li>
+              <li>Manutenção</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+      <section id="botoes" class="catalog-section" aria-labelledby="titulo-botoes">
+        <header><h2 id="titulo-botoes">Botões</h2><code>components/buttons.css</code></header>
+        <div class="catalog-row" data-button-samples>
+          <button type="button" class="doke-btn doke-btn--primary">Primário</button>
+          <button type="button" class="doke-btn doke-btn--secondary">Secundário</button>
+          <button type="button" class="doke-btn doke-btn--ghost">Ghost</button>
+          <button type="button" class="doke-btn doke-btn--soft">Suave</button>
+          <button type="button" class="doke-btn doke-btn--success">Sucesso</button>
+          <button type="button" class="doke-btn doke-btn--danger">Destrutivo</button>
+          <button type="button" class="doke-btn doke-btn--primary" disabled>Desabilitado</button>
+        </div>
+        <output class="catalog-output" data-button-result aria-live="polite">Selecione um botão para testar a interação.</output>
+      </section>
+      <section id="inputs" class="catalog-section" aria-labelledby="titulo-inputs">
+        <header><h2 id="titulo-inputs">Controles de formulário</h2><code>components/forms/form-controls.css</code></header>
+        <div class="catalog-fields">
+          <label class="doke-field"><span>Nome</span><input class="doke-input" placeholder="Digite um nome"></label>
+          <label class="doke-field">
+            <span>Cidade</span><input class="doke-input" value="Salvador" data-field-state="success" aria-describedby="cidade-ok">
+            <small class="doke-field__success" id="cidade-ok">Cidade confirmada.</small>
+          </label>
+          <label class="doke-field">
+            <span id="nome-email">E-mail</span>
+            <input class="doke-input" aria-labelledby="nome-email" type="email" value="email-invalido" aria-invalid="true" aria-describedby="estado-email" data-demo-email>
+            <small class="doke-field__error" id="estado-email" aria-live="polite">Informe um endereço de e-mail válido.</small>
+          </label>
+          <label class="doke-field"><span>Campo desabilitado</span><input class="doke-input" value="Indisponível" disabled></label>
+          <label class="doke-field"><span>Categoria nativa</span><select class="doke-select"><option>Todos os serviços</option><option>Pintura</option><option>Montagem</option></select></label>
+          <div class="doke-field">
+            <label for="catalog-select">Seleção Kontrat</label>
+            <div class="doke-select" data-doke-select-root>
+              <select id="catalog-select" class="doke-select__native" data-doke-select tabindex="-1"><option value="">Selecionar cidade</option><option value="salvador">Salvador</option><option value="recife">Recife</option></select>
+              <button type="button" class="doke-select__trigger"><span class="doke-select__value" data-doke-select-label>Selecionar cidade</span></button>
+            </div>
+          </div>
+          <label class="doke-field"><span>Observação</span><textarea class="doke-textarea" rows="2" placeholder="Adicione um detalhe"></textarea></label>
+          <div class="doke-field">
+            <label for="catalog-search">Pesquisa de workspace</label>
+            <form class="doke-search-field workspace-search" role="search" data-control-search>
+              <span class="doke-search-field__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="6"></circle><path d="m16 16 4 4"></path></svg></span>
+              <input id="catalog-search" type="search" class="doke-input doke-search-field__input" placeholder="Buscar na bancada">
+              <button type="button" class="doke-search-field__button doke-icon-btn doke-icon-btn--flat" aria-label="Limpar pesquisa"><span aria-hidden="true">×</span></button>
+            </form>
+          </div>
+          <fieldset class="catalog-choice-group">
+            <legend class="doke-label">Opções</legend>
+            <label class="catalog-choice"><input type="checkbox" class="doke-checkbox"> Receber avisos</label>
+            <label class="catalog-choice"><input type="checkbox" class="doke-checkbox" checked disabled> Aviso obrigatório</label>
+            <label class="catalog-choice"><input type="radio" name="catalog-mode" class="doke-radio" checked> Presencial</label>
+            <label class="catalog-choice"><input type="radio" name="catalog-mode" class="doke-radio"> Remoto</label>
+          </fieldset>
+          <fieldset class="catalog-choice-group">
+            <legend class="doke-label">Preferências</legend>
+            <label class="catalog-choice">Ativar lembretes
+              <span class="doke-switch"><input type="checkbox" role="switch" class="doke-switch__input"><span class="doke-switch__track" aria-hidden="true"></span></span>
+            </label>
+            <label class="catalog-choice">Preferência indisponível
+              <span class="doke-switch"><input type="checkbox" role="switch" class="doke-switch__input" checked disabled><span class="doke-switch__track" aria-hidden="true"></span></span>
+            </label>
+          </fieldset>
+          <label class="doke-field"><span>Anexo nativo</span><input type="file" accept="image/*,.pdf" class="doke-file-input"><small class="doke-field__hint">Seleção local de teste.</small></label>
+          <label class="doke-upload-card catalog-upload">
+            <input type="file" accept="image/*,.pdf" data-demo-upload>
+            <strong class="doke-label">Anexo em cartão</strong>
+            <small class="doke-field__hint" data-upload-demo-status aria-live="polite">Selecione um arquivo de teste.</small>
+          </label>
+        </div>
+      </section>
+      <section id="cards" class="catalog-section" aria-labelledby="titulo-cards">
+        <header><h2 id="titulo-cards">Cards e listas</h2><code>Doke.publicServiceCard.create()</code></header>
+        <p>Anúncios com foto, sem foto e com falha de carregamento de imagem.</p>
+        <div class="catalog-cards" data-cards></div>
+        <output class="catalog-output" data-card-result aria-live="polite">A ação de abrir um card mostra o destino de teste.</output>
+        <div class="catalog-card-families">
+          <div><h3>Profissional</h3><article class="professional-showcase-card professional-showcase-card--painter">
+                  <span class="professional-showcase-card__new-badge">Novo</span>
+                  <div class="professional-showcase-card__avatar-wrap">
+                    <img class="professional-showcase-card__avatar" src="../../assets/img/community/covers/repairs-photo.jpg" alt="Carlos Andrade">
+                  </div>
+                  <div class="professional-showcase-card__identity">
+                    <h3 class="professional-showcase-card__name">Carlos Andrade</h3>
+                    <p class="professional-showcase-card__summary"><strong>(4,9)</strong> · 128 avaliações</p>
+                    <p class="professional-showcase-card__role">Pintor residencial</p>
+                  </div>
+                  <div class="professional-showcase-card__actions">
+                    <a class="professional-showcase-card__cta doke-btn doke-btn--primary" href="#cards">Ver perfil</a>
+                  </div>
+                </article>
+
+                </div>
+          <div><h3>Publicação</h3><article class="publication-card publication-card--photo doke-card">
+                  <div class="publication-card__media">
+                    <img class="publication-card__poster" src="../../assets/img/community/covers/repairs-photo.jpg" alt="">
+                    <span class="publication-card__type">
+                      <svg viewbox="0 0 24 24" aria-hidden="true"><path d="M4.5 8.2A2.2 2.2 0 0 1 6.7 6h2.1l1.1-1.5h4.2L15.2 6h2.1a2.2 2.2 0 0 1 2.2 2.2v8.6a2.2 2.2 0 0 1-2.2 2.2H6.7a2.2 2.2 0 0 1-2.2-2.2V8.2Z"></path><circle cx="12" cy="12.5" r="3.4"></circle></svg>
+                      Foto
+                    </span>
+                  </div>
+                  <div class="publication-card__content">
+                    <h3 class="publication-card__title">Cozinha com marcenaria sob medida</h3>
+                    <p class="publication-card__author">Por <a href="#cards">Studio Casa Viva</a></p>
+                    <div class="publication-card__actions" aria-label="Interações da publicação">
+                      <span class="publication-card__action"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.6c0 5.4-8.8 10.2-8.8 10.2S3.2 14 3.2 8.6A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.4Z"></path></svg>142</span>
+                      <span class="publication-card__action"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M4.2 11.5a7.3 7.3 0 0 1 7.6-7.1 7.3 7.3 0 0 1 7.6 7.1 7.3 7.3 0 0 1-7.6 7.1 8.7 8.7 0 0 1-2.9-.5L5 19.4l1.2-3.2a6.7 6.7 0 0 1-2-4.7Z"></path></svg>28</span>
+                      <span class="publication-card__action"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h11A1.5 1.5 0 0 1 19 6v14l-7-4-7 4V6a1.5 1.5 0 0 1 1.5-1.5Z"></path></svg>36</span>
+                    </div>
+                  </div>
+                </article>
+
+                </div>
+          <div><h3>Worker</h3><article class="video-card doke-card doke-worker-card doke-media-card"><img class="video-card__poster" src="../../assets/img/community/covers/repairs-photo.jpg" alt="Ambiente usado para demonstrar o recorte vertical"></article>
+                </div>
+        </div>
+        <p>Notificação e carregamento lado a lado</p>
+        <div class="catalog-row-examples" data-notifications-page>
+          <article class="notification-card is-unread" aria-label="Não lida">
+            <span class="notification-card__icon doke-avatar" aria-hidden="true">BR</span>
+            <div class="notification-card__body">
+              <h3 class="notification-card__title">Atualização do atendimento</h3>
+              <p class="notification-card__summary">O horário sugerido está disponível para revisão.</p>
+              <div class="notification-card__meta"><span>Beatriz Ramos</span><time datetime="2026-12-05">Hoje</time></div>
+            </div>
+          </article>
+          <div aria-label="Carregando notificações"><article class="notifications-hydration-state__row">
+          <span class="notification-card__icon doke-avatar doke-skeleton-line"></span>
+          <span class="notification-card__body notifications-hydration-state__content">
+           <span class="notifications-hydration-state__title doke-skeleton-line"></span>
+           <span class="notifications-hydration-state__text doke-skeleton-line"></span>
+           <span class="notifications-hydration-state__meta doke-skeleton-line"></span>
+          </span>
+          <span class="notifications-hydration-state__action doke-skeleton-line"></span>
+         </article>
+         </div>
+        </div>
+        <p>Lista de participantes</p>
+        <ul class="catalog-entity-list">
+          <li class="doke-entity-row">
+            <div class="doke-avatar-meta">
+              <span class="doke-avatar doke-avatar--sm" aria-hidden="true">CS</span>
+              <div class="doke-avatar-meta__content"><strong class="doke-avatar-meta__title">Caio Silva</strong><span class="doke-avatar-meta__subtitle">Participante</span></div>
+            </div>
+            <div class="doke-entity-row__actions"><span class="doke-chip doke-chip--muted">Membro</span></div>
+          </li>
+        </ul>
+      </section>
+      <section id="identidade" class="catalog-section" aria-labelledby="titulo-identidade">
+        <header><h2 id="titulo-identidade">Avatares e badges</h2><code>identity/avatar.css · status/chips-badges.css</code></header>
+        <div class="catalog-row">
+          <span class="doke-avatar doke-avatar--xs" role="img" aria-label="Beatriz Ramos">BR</span>
+          <span class="doke-avatar doke-avatar--sm" role="img" aria-label="Caio Silva">CS</span>
+          <span class="doke-avatar" role="img" aria-label="Lúcia Martins">LM</span>
+          <span class="doke-avatar doke-avatar--lg" role="img" aria-label="Foto de um ambiente de teste"><img src="../../assets/img/community/covers/repairs-photo.jpg" alt=""></span>
+        </div>
+        <div class="catalog-row">
+          <span class="doke-badge">Verificado</span>
+          <span class="doke-chip doke-chip--success">Concluído</span>
+          <span class="doke-chip doke-chip--warning">Em análise</span>
+          <span class="doke-chip doke-chip--danger">Requer atenção</span>
+          <span class="doke-chip doke-chip--muted">Inativo</span>
+        </div>
+      </section>
+      <section id="modais" class="catalog-section" aria-labelledby="titulo-modais">
+        <header><h2 id="titulo-modais">Modais</h2><code>overlays/modal-visual-contract.css · DokeDialog</code></header>
+        <div class="catalog-row">
+          <button type="button" class="doke-btn doke-btn--primary" data-open-form>Modal de formulário</button>
+          <button type="button" class="doke-btn doke-btn--secondary" data-open-confirm>Confirmação do sistema</button>
+        </div>
+        <output class="catalog-output" data-modal-result aria-live="polite">Abra um modal para testar foco, fechamento e retorno.</output>
+      </section>
+      <section id="dropdowns" class="catalog-section" aria-labelledby="titulo-dropdowns">
+        <header><h2 id="titulo-dropdowns">Dropdowns</h2><code>components/dropdowns/dropdown.css · components/dropdowns.js</code></header>
+        <div class="catalog-fields">
+          <div class="doke-dropdown" data-doke-dropdown>
+            <button type="button" class="doke-dropdown__trigger" data-doke-dropdown-trigger aria-haspopup="listbox" aria-expanded="false" aria-controls="ordem">
+              <span data-doke-dropdown-value>Mais recentes</span><span class="doke-dropdown__chevron" aria-hidden="true"></span>
+            </button>
+            <div class="doke-dropdown__menu" id="ordem" data-doke-dropdown-menu role="listbox" aria-label="Ordenar anúncios">
+              <button type="button" class="doke-dropdown__option is-selected" role="option" aria-selected="true">Mais recentes</button>
+              <button type="button" class="doke-dropdown__option" role="option" aria-selected="false">Melhor avaliados</button>
+            </div>
+          </div>
+          <div class="doke-dropdown doke-dropdown--actions" data-doke-dropdown>
+            <button type="button" class="doke-icon-menu-trigger" aria-label="Ações do card" data-doke-dropdown-trigger aria-haspopup="menu" aria-expanded="false" aria-controls="menu-exemplo">
+              <span aria-hidden="true">•••</span>
+            </button>
+            <div class="doke-dropdown__menu" id="menu-exemplo" data-doke-dropdown-menu role="menu" aria-label="Ações">
+              <button type="button" class="doke-dropdown__action" role="menuitem" data-menu-action>Ver detalhes</button>
+              <button type="button" class="doke-dropdown__action" role="menuitem" data-menu-action>Copiar referência</button>
+            </div>
+          </div>
+        </div>
+        <output class="catalog-output" data-menu-result aria-live="polite">Selecione uma opção ou pressione Esc para fechar.</output>
+      </section>
+      <section id="steppers" class="catalog-section" aria-labelledby="titulo-steppers">
+        <header><h2 id="titulo-steppers">Steppers</h2><code>components/forms/form-stepper-compact.css</code></header>
+        <div class="catalog-row" data-stepper-size role="group" aria-label="Quantidade de etapas">
+          <button type="button" class="doke-btn doke-btn--secondary" data-steps="3" aria-pressed="true">3 etapas</button>
+          <button type="button" class="doke-btn doke-btn--secondary" data-steps="5" aria-pressed="false">5 etapas</button>
+          <button type="button" class="doke-btn doke-btn--secondary" data-steps="12" aria-pressed="false">12 etapas</button>
+        </div>
+        <nav class="doke-stepper" aria-label="Sequência de teste" data-stepper><ol class="doke-stepper__list" role="list"></ol></nav>
+        <div class="catalog-row">
+          <button type="button" class="doke-btn doke-btn--secondary" data-step-back>Voltar</button>
+          <button type="button" class="doke-btn doke-btn--primary" data-step-next>Continuar</button>
+        </div>
+        <output class="catalog-output" data-step-result aria-live="polite"></output>
+      </section>
+      <section id="estados" class="catalog-section" aria-labelledby="titulo-estados">
+        <header><h2 id="titulo-estados">Estados de interface</h2><code>Doke.viewState · Doke.stateContracts</code></header>
+        <div class="catalog-row" data-state-controls>
+          <label class="doke-field catalog-state-choice">
+            <span>Resposta simulada</span>
+            <select class="doke-select" data-read-outcome>
+              <option value="ready">Com resultados</option>
+              <option value="empty">Consulta válida sem resultados</option>
+              <option value="error">Falha de serviço</option>
+              <option value="offline">Sem conexão</option>
+              <option value="read_only">Acesso somente leitura</option>
+            </select>
+          </label>
+          <button type="button" class="doke-btn doke-btn--primary" data-read-query>Consultar</button>
+          <button type="button" class="doke-btn doke-btn--secondary" data-read-refresh>Revalidar</button>
+        </div>
+        <p class="catalog-output" data-read-status role="status" tabindex="-1">1 solicitação disponível.</p>
+        <div data-state-boundary="catalog-read" data-view-state="ready" aria-busy="false">
+          <div class="doke-list-state" data-state-content>
+            <strong class="doke-list-state__title">1 solicitação disponível</strong>
+            <p class="doke-list-state__description">Montagem de prateleiras · Hoje, às 10h</p>
+          </div>
+          <div data-state-region>
+            <div data-state-loading hidden>
+              <div class="doke-list-state" aria-hidden="true">
+                <div class="catalog-state-placeholder"><span class="doke-skeleton-line"></span></div>
+                <div class="catalog-state-placeholder catalog-state-placeholder--wide"><span class="doke-skeleton-line"></span></div>
+              </div>
+            </div>
+            <div data-state-refreshing hidden>
+              <p class="catalog-output">A consulta em andamento mantém os resultados confirmados.</p>
+            </div>
+            <div data-state-empty hidden>
+              <div class="doke-list-state doke-empty-state doke-empty-state--compact">
+                <strong class="doke-list-state__title">Nenhuma solicitação encontrada</strong>
+                <p class="doke-list-state__description">A consulta foi concluída sem resultados.</p>
+              </div>
+            </div>
+            <div data-state-error hidden>
+              <div class="doke-list-state">
+                <strong class="doke-list-state__title">Serviço indisponível</strong>
+                <p class="doke-list-state__description">A consulta falhou. Você pode iniciá-la novamente.</p>
+                <button type="button" class="doke-btn doke-btn--secondary" data-state-retry>Tentar novamente</button>
+              </div>
+            </div>
+            <div data-state-offline hidden>
+              <div class="doke-list-state">
+                <strong class="doke-list-state__title">Sem conexão</strong>
+                <p class="doke-list-state__description">Reconecte-se para confirmar se há novos resultados.</p>
+              </div>
+            </div>
+            <div data-state-read-only hidden>
+              <div class="doke-list-state">
+                <strong class="doke-list-state__title">Acesso somente leitura</strong>
+                <p class="doke-list-state__description">Seu perfil pode consultar informações desta área, com as ações restritas.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="catalog-row">
+          <button type="button" class="doke-btn doke-btn--secondary" data-action-send>Simular envio</button>
+          <div data-state-boundary="catalog-submit" data-view-state="ready" aria-busy="false">
+            <div data-state-region>
+              <span class="catalog-output" data-state-submitting hidden>Enviando demonstração…</span>
+              <span class="catalog-output" data-state-success hidden>Demonstração concluída.</span>
+            </div>
+          </div>
+        </div>
+        <p class="sr-only" data-action-status role="status"></p>
+      </section>
+    </main>
+  </div>
+  <dialog class="doke-native-overlay" aria-labelledby="demo-modal-title" data-demo-modal>
+    <form method="dialog" class="doke-overlay__surface doke-modal-surface doke-modal-surface--compact doke-modal-surface--scroll" data-modal-control-style="outline">
+      <header class="doke-overlay__header doke-modal-header">
+        <h2 class="doke-overlay__title doke-modal-title" id="demo-modal-title">Editar referência</h2>
+        <button class="doke-close-button" aria-label="Fechar" value="cancel" formnovalidate><span aria-hidden="true">×</span></button>
+      </header>
+      <div class="doke-overlay__body doke-modal-body">
+        <label class="doke-field doke-modal-field"><span>Referência</span><input class="doke-input" value="Sala principal" required autofocus></label>
+      </div>
+      <footer class="doke-overlay__actions doke-modal-actions">
+        <button class="doke-btn doke-btn--ghost" value="cancel" formnovalidate>Cancelar</button>
+        <button class="doke-btn doke-btn--primary" value="confirm">Confirmar</button>
+      </footer>
+    </form>
+  </dialog>
+</body>
+</html>

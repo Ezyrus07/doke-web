@@ -11,7 +11,7 @@
  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
    <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2" defer></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
-  <link rel="stylesheet" href="assets/css/pages/messaging-foundation.css?v=20260718-transaction-attachments-v1">
+  <link rel="stylesheet" href="assets/css/pages/messaging-foundation.css?v=20261205-desktop-messages-v1">
   <link rel="stylesheet" href="assets/css/components/search/workspace-search.css?v=20261204-workspace-anatomy-v1">
 
 
@@ -84,8 +84,8 @@
        <div data-state-region data-state-scope="mensagens" aria-live="polite" aria-atomic="true">
         <p data-state-loading hidden class="doke-loading-state">Carregando conversas...</p>
         <p data-state-empty hidden class="doke-empty-state">Nenhuma conversa encontrada.</p>
-        <p data-state-error hidden class="doke-error-state">Não foi possível carregar as conversas.</p>
        </div>
+       <p data-state-error hidden class="doke-error-state messages-load-error" aria-live="polite">Não foi possível carregar as conversas.</p>
        <section class="messages-hydration-skeleton" data-messages-hydration-skeleton aria-label="Carregando conversas">
         <div class="messages-hydration-skeleton__sidebar">
          <div class="messages-hydration-skeleton__brand" aria-hidden="true">
@@ -264,7 +264,7 @@
          </div>
         </div>
         <div class="messages-thread__actions" role="toolbar" aria-label="Ações da conversa">
-         <button class="messages-thread__action messages-thread__action--order doke-btn" type="button" data-header-nav="pedidos.html" aria-label="Ver pedido">
+         <button class="messages-thread__action messages-thread__action--order doke-btn" type="button" data-messages-open-order-detail hidden aria-label="Ver pedido">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="5.5" width="15" height="14" rx="3"></rect><path d="M8 3.75v3.5"></path><path d="M16 3.75v3.5"></path><path d="M5 10h14"></path></svg>
           <span>Ver pedido</span>
          </button>
@@ -478,8 +478,8 @@
   <script src="assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1" defer></script>
   <script src="assets/js/core/app.js?v=20260719-notification-live-sync-v1" defer></script>
   <script src="assets/js/components/operational-event-toast.js?v=20260702-sidebar-quick-alert-flow-v1" defer></script>
-  <script src="assets/js/core/page-hydration.js?v=20260716-regional-hydration-v1" defer></script>
-  <script src="assets/js/core/stable-shell-router.js?v=20260721-profile-atomic-route-v1" defer></script>
+  <script src="assets/js/core/page-hydration.js?v=20261205-home-results-loading-r1" defer></script>
+  <script src="assets/js/core/stable-shell-router.js?v=20261205-home-results-loading-r1" defer></script>
   <script src="assets/js/core/session.js?v=20260501-auth-session-v1" defer></script>
   <script src="assets/js/core/account-storage.js?v=20260804-ux-priv-001-v1" defer></script>
   <script src="assets/js/core/notification-delivery.js?v=20260809-ux-notif-007-v1" defer></script>
@@ -495,16 +495,16 @@
 <script src="assets/js/repositories/messages-realtime-repository.js?v=20260802-msg-a04-v1" defer></script>
 <script src="assets/js/repositories/messages-presence-repository.js?v=20260802-msg-a06-v1" defer></script>
 <script src="assets/js/repositories/attachments-repository.js?v=20260719-singleton-client-v1" defer></script>
-<script src="assets/js/repositories/orders-repository.js?v=20260719-singleton-client-v1" defer></script>
+<script src="assets/js/repositories/orders-repository.js?v=20261205-orders-authority-navigation-r2" defer></script>
   <script src="assets/js/repositories/wallet-repository.js?v=20260712-completion-release-v1" defer></script>
   <script src="assets/js/repositories/finance-repository.js?v=20260719-singleton-client-v1" defer></script>
-  <script src="assets/js/services/orders-service.js?v=20260718-transaction-attachments-v1" defer></script>
-<script src="assets/js/patterns/order-schedule-presentation.js?v=20260801-sched-c01c-v1" defer></script>
+  <script src="assets/js/services/orders-service.js?v=20261205-orders-authority-navigation-r2" defer></script>
+<script src="assets/js/patterns/order-schedule-presentation.js?v=20261205-schedule-date-r1" defer></script>
  <script src="assets/js/components/decline-reason-dialog.js?v=20260625-flow-contract-v1" defer></script>
  <script src="assets/js/components/doke-lite-select.js?v=20260702-issue-report-select-v2" defer></script>
 <script src="assets/js/components/issue-report-dialog.js?v=20260702-issue-report-select-v2" defer></script>
    <script src="assets/js/components/message-author.js?v=20260711-message-author-v1" defer></script>
-<script src="assets/js/pages/mensagens.js?v=20260718-transaction-attachments-v1" defer></script>
+<script src="assets/js/pages/mensagens.js?v=20261205-skeleton-system-r2" defer></script>
   <script src="assets/js/features/chat-realtime-presence.js?v=20260802-msg-a06-v1" defer></script>
   <script src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture" defer></script>
   <script src="assets/js/ui/mobile-drawer.js" defer></script>

@@ -18,22 +18,20 @@ body.auth-page {
   --auth-product-control-radius: 14px;
   --auth-product-control-height: 52px;
   --auth-product-focus: 0 0 0 3px color-mix(in srgb, var(--auth-accent) 16%, transparent);
-  background: var(--auth-product-canvas);
+  background:
+    radial-gradient(ellipse at 15% 10%, color-mix(in srgb, var(--auth-product-canvas) 80%, white), transparent 55%),
+    linear-gradient(135deg, var(--auth-product-canvas), var(--auth-product-canvas-deep, var(--auth-product-canvas)));
   color: var(--auth-product-ink);
 }
 
 body.auth-page--login {
-  background:
-    radial-gradient(circle at 14% 10%, rgba(42, 95, 144, 0.10), transparent 27rem),
-    radial-gradient(circle at 88% 84%, rgba(41, 143, 127, 0.07), transparent 24rem),
-    var(--auth-product-canvas);
+  --auth-product-canvas: var(--color-primary);
+  --auth-product-canvas-deep: var(--color-primary-strong);
 }
 
 body.auth-page--signup {
-  background:
-    radial-gradient(circle at 12% 12%, rgba(41, 143, 127, 0.09), transparent 28rem),
-    radial-gradient(circle at 90% 82%, rgba(42, 95, 144, 0.07), transparent 24rem),
-    var(--auth-product-canvas);
+  --auth-product-canvas: var(--color-secondary);
+  --auth-product-canvas-deep: var(--color-secondary-strong);
 }
 
 body.auth-page .auth-shell {
@@ -59,14 +57,6 @@ body.auth-page--signup .auth-card {
   max-width: 650px;
 }
 
-body.auth-page .auth-card::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  background: linear-gradient(90deg, var(--color-primary, #2a5f90), var(--color-secondary, #298f7f));
-  pointer-events: none;
-}
 
 body.auth-page .auth-mark {
   margin-bottom: 18px;
@@ -78,7 +68,7 @@ body.auth-page .auth-mark img {
 
 body.auth-page .auth-copy {
   gap: 7px;
-  margin-bottom: 26px;
+  margin-bottom: var(--space-5);
 }
 
 body.auth-page .auth-eyebrow {
@@ -414,31 +404,21 @@ body.auth-page .auth-onboarding__actions {
 }
 
 @media (max-width: 560px) {
-  body.auth-page {
-    background: #fff;
-  }
-
   body.auth-page .auth-shell {
     min-height: 100dvh;
     align-items: flex-start;
-    padding: 0;
-    background: #fff;
+    padding: max(16px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom));
   }
 
   body.auth-page .auth-card,
   body.auth-page--signup .auth-card {
     width: 100%;
     max-width: none;
-    min-height: 100dvh;
-    padding: max(28px, env(safe-area-inset-top)) 20px max(32px, env(safe-area-inset-bottom));
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
+    min-height: 0;
+    padding: 28px 20px 32px;
+    border-radius: var(--radius-md);
   }
 
-  body.auth-page .auth-card::before {
-    height: 2px;
-  }
 
   body.auth-page .auth-mark {
     margin-bottom: 20px;
@@ -449,7 +429,7 @@ body.auth-page .auth-onboarding__actions {
   }
 
   body.auth-page .auth-copy {
-    margin-bottom: 24px;
+    margin-bottom: var(--space-5);
   }
 
   body.auth-page .auth-copy h1 {

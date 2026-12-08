@@ -18,6 +18,14 @@ body.messages-page-shell[data-page-hydration="empty"] .messages-empty:not([hidde
   display: block;
 }
 
+body.messages-page-shell .messages-load-error:not([hidden]) {
+  grid-area: 1 / 1 / 2 / -1;
+  place-self: center;
+  inline-size: min(calc(100% - 2 * var(--space-4)), 38rem);
+  margin: var(--space-4) 0;
+  white-space: normal;
+}
+
 body.messages-page-shell .messages-hydration-skeleton {
   pointer-events: none;
   user-select: none;
@@ -477,7 +485,7 @@ body.messages-page-shell .messages-hydration-skeleton__composer-send {
 @media (min-width: 1024px) {
   body.messages-page-shell .messages-hydration-skeleton {
     --chat-desktop-height: 100%;
-    grid-template-columns: var(--chat-sidebar-desktop-width, clamp(360px, 29vw, 430px)) minmax(0, 1fr);
+    grid-template-columns: var(--chat-sidebar-width-direct, var(--chat-sidebar-desktop-width, 390px)) minmax(0, 1fr);
     min-block-size: var(--chat-desktop-height, 100dvh);
     block-size: var(--chat-desktop-height, 100dvh);
     max-block-size: var(--chat-desktop-height, 100dvh);

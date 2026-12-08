@@ -30,16 +30,6 @@ body[data-page="ajuda"] :where(
   transform: none;
 }
 
-/* Search keeps its existing composed control and an explicit keyboard focus ring. */
-body[data-page="ajuda"] .help-center-search :where(
-  .doke-search-panel__field,
-  .doke-search-panel__input,
-  .doke-search-panel__button
-) {
-  border: 0;
-  box-shadow: none;
-}
-
 /* Tabs, disclosure rows and internal actions remain flat. */
 body[data-page="ajuda"] :where(
   .help-tab,
@@ -92,15 +82,9 @@ body[data-page="ajuda"] .help-topic-card:hover {
   box-shadow: var(--shadow-surface-xs);
 }
 
-body[data-page="ajuda"] .help-center-search.doke-search-pill {
-  box-shadow: none;
-  border: var(--border-interactive);
-}
-
 body[data-page="ajuda"] .help-center-search.doke-search-pill:focus-within {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
-  box-shadow: none;
 }
 
 body[data-page="ajuda"] :is(.help-tab, .content-disclosure__summary):focus-visible {

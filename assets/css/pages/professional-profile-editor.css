@@ -3,7 +3,7 @@
  * Responsibility: professional-owner composition and service management only.
  * Shared profile anatomy, owner controls and editor forms live in components/profile.
  */
-@import url("./profile-foundation.css?v=20260719-profile-family-v1");
+@import url("./profile-foundation.css?v=20261208-profile-about-v4");
 @import url("../components/profile/profile-owner-controls.css?v=20260719-profile-family-v1");
 @import url("../components/profile/profile-editor-form.css?v=20260719-profile-family-v1");
 @import url("../components/cards/profile-service-owner-card.css?v=20261204-owner-card-v2");
@@ -17,12 +17,14 @@ html body[data-page="perfil-profissional"][data-profile-mode="owner-edit"]
 
 /* Professional-only responsive identity composition. */
 @media (max-width: 760px) {
-  body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-owner-avatar-stack {
+  body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-owner-avatar-stack,
+body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-skel-geom-profile-owner-avatar-stack {
     justify-self: start;
     align-self: start;
   }
 
-  body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-hero__identity {
+  body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-hero__identity,
+body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-skel-geom-profile-hero__identity {
     gap: 10px;
   }
 }

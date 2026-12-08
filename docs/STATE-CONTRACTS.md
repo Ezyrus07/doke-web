@@ -25,6 +25,14 @@ Use `data-list-region` como boundary de uma lista dinâmica. A região deve expo
 </section>
 ```
 
+## Regiões semânticas com conteúdo confirmado
+
+O controlador pode usar `Doke.viewState` e `data-state-region` para selecionar um único feedback. Quando há um filho direto `data-state-content`, o conteúdo aparece em `ready`. Use `retainContent: true` apenas para manter um snapshot já exibido e ainda válido para a mesma consulta, conta e permissão. A opção vale para revalidação, dado desatualizado, indisponibilidade, degradação e leitura restrita.
+
+Nessa variante, passe `confirmedEmpty: true` ao entrar em `empty` depois de uma consulta válida sem itens. Use `offline` para conexão indisponível, `error` para falha de serviço e `read_only` quando o produto permite consultar, mas restringe as ações. Os guards de acesso continuam responsáveis por autenticação e autorização.
+
+Feedback de envio usa `submitting` e só vai para `success` quando houver confirmação. A decisão de retentar permanece no controlador ou domínio.
+
 ## Acessibilidade
 
 - `aria-busy` deve refletir `loading`.

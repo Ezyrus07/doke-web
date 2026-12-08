@@ -37,18 +37,6 @@ body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .p
 }
 
 /* About: narrative is primary; operational facts are a quieter supporting region. */
-body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-area--about .profile-info-grid {
-  align-items: start;
-  gap: var(--doke-space-4, 16px);
-  background: transparent;
-}
-
-body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-area--about .profile-surface-card--about {
-  padding: var(--doke-space-6, 24px);
-  background: #fff;
-  box-shadow: var(--profile-surface-shadow);
-}
-
 body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-area--about .profile-surface-card--about h3 {
   font-size: clamp(1.2rem, 1.7vw, 1.5rem);
 }
@@ -67,20 +55,6 @@ body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .p
   min-height: var(--doke-control-height-sm, 38px);
   padding-inline: var(--doke-space-3, 12px);
   background: var(--color-primary-soft, #e5f0f8);
-}
-
-body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-area--about .profile-surface-card--meta {
-  background: var(--doke-surface-subtle, #f7fafd);
-  box-shadow: none;
-}
-
-body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-area--about .profile-facts div {
-  gap: var(--doke-space-1, 4px);
-  padding-block: var(--doke-space-3, 12px);
-}
-
-body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-area--about .profile-facts div:first-child {
-  padding-top: 0;
 }
 
 /* Achievements: evidence items are static proof, not interactive tiles. */

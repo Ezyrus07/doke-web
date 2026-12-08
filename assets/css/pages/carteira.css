@@ -220,17 +220,9 @@
   display: none;
 }
 
-.wallet-filter-more__summary::after {
-  content: "⌄";
-  display: inline-block;
-  font-size: 0.95rem;
-  line-height: 1;
-  transform-origin: center;
-  transition: transform 0.18s ease;
-}
-
-.wallet-filter-more[open] .wallet-filter-more__summary::after {
-  transform: rotate(180deg);
+.wallet-filter-more[open] .wallet-filter-more__summary .ui-select__caret {
+  transform: rotate(-135deg) translateY(-1px);
+  opacity: 1;
 }
 
 .wallet-filter-more__menu {

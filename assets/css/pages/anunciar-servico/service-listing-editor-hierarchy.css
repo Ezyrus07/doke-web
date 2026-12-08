@@ -20,14 +20,14 @@ body[data-page="anunciar-servico"] {
   --listing-danger-soft: #fff5f4;
 }
 
-body[data-page="anunciar-servico"] .doke-form-page-rail { max-width: 1240px; }
+body[data-page="anunciar-servico"] .doke-form-page-rail { max-width: var(--doke-page-rail); }
 body[data-page="anunciar-servico"] .post-service-screen { display: grid; gap: var(--doke-space-5, 20px); }
-body[data-page="anunciar-servico"] .post-service-intro { max-width: 780px; margin-inline: auto; text-align: center; }
-body[data-page="anunciar-servico"] .post-service-intro .doke-form-page-title { margin: 0; color: var(--listing-ink); font-size: clamp(1.8rem, 3vw, 2.6rem); line-height: 1.03; font-weight: 900; letter-spacing: -0.05em; }
-body[data-page="anunciar-servico"] .post-service-intro .doke-form-page-description { max-width: 66ch; margin: 10px auto 0; color: var(--listing-muted); font-size: 0.92rem; line-height: 1.6; font-weight: 560; }
-body[data-page="anunciar-servico"] .post-service-layout.doke-form-page-grid { grid-template-columns: minmax(0, 1fr) minmax(268px, 310px); gap: clamp(20px, 2.5vw, 30px); align-items: start; }
+body[data-page="anunciar-servico"] .post-service-access-pending { width: 100%; margin-inline: 0; }
+body[data-page="anunciar-servico"] .post-service-access-pending .doke-page-hydration-skeleton__form-layout { grid-template-columns: minmax(0, 1fr); }
+body[data-page="anunciar-servico"] .post-service-intro { width: 100%; max-width: none; margin: 0; text-align: start; }
+body[data-page="anunciar-servico"] .post-service-intro .doke-form-page-description { max-width: 66ch; margin: 0; color: var(--listing-muted); font-size: 0.92rem; line-height: 1.6; font-weight: 560; }
+body[data-page="anunciar-servico"] .post-service-layout.doke-form-page-grid { width: 100%; margin-inline: 0; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: start; }
 body[data-page="anunciar-servico"] .post-service-form-card { position: relative; overflow: hidden; padding: 0; border: 1px solid var(--listing-border); border-radius: 24px; background: #fff; box-shadow: 0 20px 56px rgba(19, 63, 99, 0.10); }
-body[data-page="anunciar-servico"] .post-service-form-card::before { content: ""; position: absolute; z-index: 2; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, #2a5f90 0%, #239b84 100%); pointer-events: none; }
 
 /* Five-step progress is navigation/progress, not five elevated cards. */
 body[data-page="anunciar-servico"] .post-service-steps.doke-flow-steps { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; margin: 0; padding: 22px 24px 0; border-bottom: 1px solid var(--listing-divider); background: #fff; }
@@ -47,7 +47,7 @@ body[data-page="anunciar-servico"] .post-service-step.doke-flow-step.is-complete
 
 /* Step workspace. */
 body[data-page="anunciar-servico"] .post-service-form { display: grid; }
-body[data-page="anunciar-servico"] .post-service-step-panel { padding: clamp(26px, 3.7vw, 42px); }
+body[data-page="anunciar-servico"] .post-service-step-panel { padding: clamp(18px, 2.4vw, 32px); }
 body[data-page="anunciar-servico"] .post-service-step-panel:not([hidden]) { display: grid; gap: 24px; }
 body[data-page="anunciar-servico"] .post-service-section-head { max-width: 760px; margin: 0; }
 body[data-page="anunciar-servico"] .post-service-section-head--compact { margin-top: 8px; }
@@ -88,18 +88,18 @@ body[data-page="anunciar-servico"] .post-service-availability__list { display: g
 body[data-page="anunciar-servico"] .post-service-availability__row { display: grid; grid-template-columns: minmax(130px, 0.8fr) repeat(2, minmax(118px, 0.55fr)); align-items: end; gap: 12px; padding: 12px 14px; border-radius: 0; background: #fff; }
 body[data-page="anunciar-servico"] .post-service-availability__row + .post-service-availability__row { border-top: 1px solid var(--listing-divider); }
 body[data-page="anunciar-servico"] .post-service-availability__row.is-active { background: #fbfdff; }
-body[data-page="anunciar-servico"] .post-service-availability__row:not(.is-active) { color: #8a9baa; background: #fafcfd; }
+body[data-page="anunciar-servico"] .post-service-availability__row:not(.is-active) { grid-template-columns: minmax(0, 1fr); align-items: center; color: var(--listing-muted); background: #fafcfd; }
+body[data-page="anunciar-servico"] .post-service-availability__row:not(:has([data-availability-day]:checked)) > label:not(.post-service-availability__day) { display: none; }
 
 /* Media is evidence that improves listing confidence. Primary image clearly leads. */
 body[data-page="anunciar-servico"] .post-service-upload-layout { grid-template-columns: minmax(0, 1.25fr) minmax(220px, 0.75fr); gap: 12px; }
-body[data-page="anunciar-servico"] .post-service-upload-card { min-height: 96px; gap: 6px; padding: 16px; border: 1px dashed rgba(35, 99, 146, 0.28); border-radius: 14px; background: var(--listing-subtle); box-shadow: none; }
-body[data-page="anunciar-servico"] .post-service-upload-card--main { min-height: 208px; align-content: end; padding: 22px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(234, 244, 251, 0.88)), var(--listing-subtle); }
+body[data-page="anunciar-servico"] .post-service-upload-card { min-height: 96px; gap: 6px; padding: 16px; }
+body[data-page="anunciar-servico"] .post-service-upload-card--main { min-height: 208px; align-content: end; padding: 22px; }
+body[data-page="anunciar-servico"] .post-service-upload-list { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+body[data-page="anunciar-servico"] .post-service-upload-card { min-width: 0; overflow-wrap: anywhere; }
 body[data-page="anunciar-servico"] .post-service-upload-card > span { color: var(--listing-ink); font-size: 0.86rem; line-height: 1.35; font-weight: 850; }
 body[data-page="anunciar-servico"] .post-service-upload-card > small:not(.post-service-upload-card__status) { max-width: 50ch; color: var(--listing-muted); font-size: 0.72rem; line-height: 1.45; font-weight: 560; }
 body[data-page="anunciar-servico"] .post-service-upload-card__status { margin-top: 3px; color: var(--listing-accent); font-size: 0.73rem; font-weight: 800; }
-body[data-page="anunciar-servico"] .post-service-upload-card:is(:hover, :focus-within) { border-color: rgba(35, 99, 146, 0.48); background-color: #fff; box-shadow: none; }
-body[data-page="anunciar-servico"] .post-service-upload-card:has(input:focus-visible) { outline: 2px solid var(--listing-accent); outline-offset: 2px; }
-body[data-page="anunciar-servico"] .post-service-upload-card.has-file { border-style: solid; border-color: rgba(22, 116, 95, 0.26); background: var(--listing-success-soft); box-shadow: none; }
 body[data-page="anunciar-servico"] .post-service-more-media { border: 1px solid var(--listing-divider); border-radius: 14px; background: #fff; box-shadow: none; }
 body[data-page="anunciar-servico"] .post-service-more-media > summary { min-height: 48px; padding-inline: 14px; color: var(--listing-ink); font-size: 0.78rem; font-weight: 780; }
 
@@ -127,12 +127,12 @@ body[data-page="anunciar-servico"] .post-service-review-list { margin: 16px 0 0;
 body[data-page="anunciar-servico"] .post-service-review-list :is(li, > div) { min-height: 48px; grid-template-columns: minmax(128px, 0.27fr) minmax(0, 1fr); gap: 18px; padding: 13px 0; }
 body[data-page="anunciar-servico"] .post-service-review-list :is(li + li, > div + div) { border-top: 1px solid var(--listing-divider); }
 body[data-page="anunciar-servico"] .post-service-review-list :is(strong, dt) { color: #6b8197; font-size: 0.73rem; line-height: 1.35; font-weight: 760; }
-body[data-page="anunciar-servico"] .post-service-review-list :is(span, dd, p) { color: var(--listing-ink); font-size: 0.82rem; line-height: 1.5; font-weight: 650; }
+body[data-page="anunciar-servico"] .post-service-review-list :is(span, dd, p) { color: var(--listing-ink); font-size: 0.82rem; line-height: 1.5; font-weight: 650; overflow-wrap: anywhere; white-space: pre-wrap; }
 body[data-page="anunciar-servico"] .post-service-confirm { gap: 8px; margin-top: 0; padding: 16px; border: 1px solid rgba(138, 100, 31, 0.14); border-radius: 14px; background: var(--listing-warning-soft); }
 
 /* Error and decision zones. */
 body[data-page="anunciar-servico"] .post-service-step-error:not([hidden]) { margin: 0; padding: 12px 14px; border: 1px solid rgba(163, 58, 50, 0.20); border-inline-start-width: 3px; border-radius: 12px; background: var(--listing-danger-soft); color: var(--listing-danger); box-shadow: none; font-size: 0.78rem; line-height: 1.5; font-weight: 700; }
-body[data-page="anunciar-servico"] .post-service-actions { position: sticky; z-index: 4; bottom: 0; display: grid; grid-template-columns: auto auto minmax(180px, 1fr); align-items: center; gap: 10px; margin: 0; padding: 16px clamp(26px, 3.7vw, 42px) calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--listing-divider); background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(14px); }
+body[data-page="anunciar-servico"] .post-service-actions { position: sticky; z-index: 4; bottom: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; margin: 0; padding: 16px clamp(18px, 2.4vw, 32px) calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--listing-divider); background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(14px); }
 body[data-page="anunciar-servico"] .post-service-actions .post-service-btn { min-height: 46px; }
 body[data-page="anunciar-servico"] .post-service-actions .doke-btn--ghost { padding-inline: 14px; border: 0; background: transparent; color: #657d94; box-shadow: none; }
 body[data-page="anunciar-servico"] .post-service-actions .doke-btn--primary { justify-self: end; min-width: min(240px, 100%); box-shadow: 0 10px 24px rgba(35, 99, 146, 0.16); }
@@ -142,9 +142,8 @@ body[data-page="anunciar-servico"] .post-service-actions .post-service-btn:focus
 body[data-page="anunciar-servico"] .post-service-tips-card { position: sticky; top: calc(var(--app-header-height, 72px) + 20px); padding: 20px; border: 1px solid var(--listing-divider); border-radius: 18px; background: rgba(255, 255, 255, 0.90); box-shadow: none; }
 body[data-page="anunciar-servico"] .post-service-tips-card__eyebrow { margin-bottom: 6px; color: #6e8a84; font-size: 0.64rem; letter-spacing: 0.075em; }
 body[data-page="anunciar-servico"] .post-service-tips-card h2 { color: var(--listing-ink); font-size: 1rem; line-height: 1.25; font-weight: 850; letter-spacing: -0.02em; }
-body[data-page="anunciar-servico"] .post-service-tips-card ul { gap: 0; margin-top: 14px; border-top: 1px solid var(--listing-divider); }
-body[data-page="anunciar-servico"] .post-service-tips-card li { padding: 11px 0; align-items: start; }
-body[data-page="anunciar-servico"] .post-service-tips-card li + li { border-top: 1px solid var(--listing-divider); }
+body[data-page="anunciar-servico"] .post-service-tips-card ul { gap: var(--space-2); margin-top: var(--space-3); }
+body[data-page="anunciar-servico"] .post-service-tips-card li { padding: 0; align-items: start; }
 body[data-page="anunciar-servico"] .post-service-tips-card li > span { width: 22px; height: 22px; border: 0; background: var(--listing-success-soft); color: var(--listing-success); }
 body[data-page="anunciar-servico"] .post-service-tips-card :is(strong, p) { line-height: 1.45; }
 body[data-page="anunciar-servico"] .post-service-tips-card strong { color: #486780; font-size: 0.76rem; font-weight: 780; }
@@ -160,14 +159,18 @@ body[data-page="anunciar-servico"] .post-service-guard-error { max-width: 720px;
   body[data-page="anunciar-servico"] .post-service-steps.doke-flow-steps { grid-template-columns: repeat(5, minmax(112px, 1fr)); overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: none; }
   body[data-page="anunciar-servico"] .post-service-steps.doke-flow-steps::-webkit-scrollbar { display: none; }
   body[data-page="anunciar-servico"] .post-service-step.doke-flow-step small { display: none; }
-  body[data-page="anunciar-servico"] .post-service-upload-layout { grid-template-columns: 1fr; }
+  body[data-page="anunciar-servico"] .post-service-upload-layout { grid-template-columns: minmax(0, 1fr); }
+  body[data-page="anunciar-servico"] .post-service-upload-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body[data-page="anunciar-servico"] .post-service-upload-card--main { min-height: 164px; padding: var(--space-4); }
+  body[data-page="anunciar-servico"] .post-service-upload-list .post-service-upload-card { padding: var(--space-3); }
 }
 
 @media (max-width: 760px) {
-  body[data-page="anunciar-servico"] .doke-form-page-rail { width: 100%; max-width: none; padding-inline: 0; }
+  body[data-page="anunciar-servico"] .page__content { padding-inline: 0; }
+  body[data-page="anunciar-servico"] .doke-form-page-rail { width: var(--doke-page-rail); max-width: 100%; margin-inline: auto; padding-inline: 0; grid-template-columns: minmax(0, 1fr); }
+  body[data-page="anunciar-servico"] .post-service-screen { width: 100%; max-width: 100%; }
   body[data-page="anunciar-servico"] .post-service-screen { gap: 14px; }
   body[data-page="anunciar-servico"] .post-service-intro { padding-inline: 18px; text-align: left; }
-  body[data-page="anunciar-servico"] .post-service-intro .doke-form-page-title { font-size: clamp(1.65rem, 8vw, 2.1rem); }
   body[data-page="anunciar-servico"] .post-service-intro .doke-form-page-description { margin-inline: 0; font-size: 0.84rem; }
   body[data-page="anunciar-servico"] .post-service-form-card { border-inline: 0; border-radius: 0; box-shadow: none; }
   body[data-page="anunciar-servico"] .post-service-steps.doke-flow-steps { padding: 16px 12px 0; }

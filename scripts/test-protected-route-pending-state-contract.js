@@ -19,6 +19,8 @@ expect(!adminCss.includes('.admin-lifecycle-skeleton__grid'), 'Obsolete admin sk
 
 expect(roomHtml.includes('data-community-room-pending'), 'Community room must expose a compact protected-route pending surface.');
 expect(!roomHtml.includes('data-community-room-skeleton'), 'Community room must not use a full chat skeleton while access is unresolved.');
+expect(/data-community-room-preparation[^>]*aria-hidden="true"[^>]*hidden/.test(roomHtml), 'Room preparation must start hidden.');
+expect(roomJs.includes("roomPreparation.hidden = state !== 'preparing' || root.dataset.communityAccessState !== 'allowed'"), 'Room preparation requires allowed access.');
 expect(roomJs.includes("setCommunityRoomPending('checking')"), 'Community room must start in access-checking state.');
 expect(roomJs.includes("setCommunityRoomPending('preparing')"), 'Community room must distinguish allowed data preparation.');
 expect(roomCss.includes('.community-room-access-pending__surface'), 'Community room pending surface must be styled.');

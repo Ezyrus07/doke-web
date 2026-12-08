@@ -481,7 +481,7 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-panel-topbar {
     display: none;
   }
 
-  body[data-page="configuracoes"].doke-settings-redesign.settings-narrow-menu-mode .settings-sidebar {
+  body[data-page="configuracoes"].doke-settings-redesign.settings-narrow-menu-mode .settings-sidebar:not([hidden]) {
     display: grid;
   }
 

@@ -667,7 +667,7 @@ body[data-page="configuracoes"].doke-settings-redesign .verification-card:is(:ho
   }
 
   body[data-page="configuracoes"].doke-settings-redesign .settings-avatar-upload__actions {
-    width: 100%;
+    width: auto;
   }
 
   body[data-page="configuracoes"].doke-settings-redesign .settings-cover-upload {
@@ -855,6 +855,15 @@ body[data-page="configuracoes"].doke-settings-redesign [data-settings-search-for
   }
 }
 
+body[data-page="configuracoes"].doke-settings-redesign [data-settings-nav][hidden] {
+  display: none;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-panel-bootstrap {
+  padding: var(--space-4);
+  align-content: start;
+}
+
 body[data-page="configuracoes"].doke-settings-redesign .settings-skeleton-block {
   display: none;
 }
@@ -897,7 +906,7 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-nav-skeleton {
 }
 
 @media (max-width: 1180px) {
-  body[data-page="configuracoes"].doke-settings-redesign .settings-nav-skeleton {
+  body[data-page="configuracoes"].doke-settings-redesign:not(.settings-narrow-menu-mode) .settings-nav-skeleton {
     display: none;
   }
 }

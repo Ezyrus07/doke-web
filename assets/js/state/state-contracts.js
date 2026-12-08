@@ -53,8 +53,8 @@
 
   var TRANSITIONS = Object.freeze({
     idle: Object.freeze(['loading', 'ready', 'empty', 'error', 'offline', 'degraded', 'read_only', 'maintenance']),
-    loading: Object.freeze(['refreshing', 'ready', 'empty', 'error', 'offline', 'stale', 'degraded', 'unknown_outcome', 'maintenance']),
-    refreshing: Object.freeze(['ready', 'empty', 'error', 'offline', 'stale', 'degraded', 'maintenance']),
+    loading: Object.freeze(['refreshing', 'ready', 'empty', 'error', 'offline', 'stale', 'degraded', 'unknown_outcome', 'maintenance', 'read_only']),
+    refreshing: Object.freeze(['ready', 'empty', 'error', 'offline', 'stale', 'degraded', 'maintenance', 'read_only']),
     ready: Object.freeze(['loading', 'refreshing', 'empty', 'error', 'offline', 'stale', 'degraded', 'submitting', 'read_only', 'maintenance']),
     empty: Object.freeze(['loading', 'refreshing', 'ready', 'error', 'offline', 'stale', 'degraded', 'read_only', 'maintenance']),
     error: Object.freeze(['loading', 'refreshing', 'ready', 'empty', 'offline', 'stale', 'degraded', 'read_only', 'maintenance']),
@@ -182,6 +182,21 @@
     if (event) boundary.dispatchEvent(event);
   }
 
+  function managedContent(boundary) {
+    return boundary.querySelector ? boundary.querySelector(':scope > [data-state-content]') : null;
+  }
+
+  function syncContent(content, state, options) {
+    if (!content) return;
+
+    // The caller determines if the currently displayed snapshot is still valid.
+    var canRetain = options.retainContent === true && !content.hidden && (
+      state === STATES.REFRESHING || state === STATES.STALE || state === STATES.DEGRADED ||
+      state === STATES.OFFLINE || state === STATES.READ_ONLY
+    );
+    setHidden(content, state !== STATES.READY && !canRetain);
+  }
+
   function applyBoundaryState(boundary, state, options) {
     var busy = BUSY_STATES.indexOf(state) !== -1;
     boundary.setAttribute('data-view-state', state);
@@ -193,6 +208,7 @@
       boundary.removeAttribute('data-view-freshness');
     }
 
+    syncContent(managedContent(boundary), state, options);
     if (options.preserveRegion !== true) syncRegion(boundary, state, options);
   }
 
@@ -210,6 +226,15 @@
         from: currentState,
         to: nextState,
         reason: 'invalid_transition'
+      });
+      return false;
+    }
+
+    if (nextState === STATES.EMPTY && managedContent(boundary) && options.confirmedEmpty !== true) {
+      emit(boundary, 'doke:view-state-rejected', {
+        from: currentState,
+        to: nextState,
+        reason: 'unconfirmed_empty'
       });
       return false;
     }

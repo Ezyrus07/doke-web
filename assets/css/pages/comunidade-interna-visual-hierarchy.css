@@ -26,11 +26,15 @@ body[data-page="comunidade-interna"] :is(
 }
 
 body[data-page="comunidade-interna"] .community-room-layout.is-settings-mode {
-  background: #fff;
-  box-shadow: var(--doke-surface-shadow);
+  background: var(--community-settings-bg);
+  box-shadow: none;
 }
 
-body[data-page="comunidade-interna"] .community-room-layout.is-settings-mode > :is(.community-settings-sidebar, .community-settings-panel),
+body[data-page="comunidade-interna"] .community-room-layout.is-settings-mode > .community-settings-panel {
+  background: transparent;
+  box-shadow: none;
+}
+
 body[data-page="comunidade-interna"] .community-room-layout.is-settings-mode .community-settings-panel :is(.community-room-panel__surface, .community-room-panel__header, .community-room-panel__body) {
   background: #fff;
   box-shadow: none;
@@ -93,8 +97,7 @@ body[data-page="comunidade-interna"] :is(
   .community-room-nav-item,
   .community-room-header__action,
   .community-room-message-action,
-  .community-room-return,
-  .community-room-return--settings
+  .community-room-return:not(.community-room-return--settings)
 ):is(:hover, :focus-visible) {
   background: var(--doke-flat-hover-bg);
   box-shadow: none;

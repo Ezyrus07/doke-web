@@ -830,3 +830,32 @@ body[data-page="pagamento-profissional"] .payment-context-state--error {
     transition: none;
   }
 }
+
+/* Approved payment feedback: domain artwork, not a payment status authority. */
+body[data-page="pagamento-profissional"] .payment-submit-state__icon.payment-approval-motion {
+  width: 110px;
+  height: 110px;
+  background: transparent;
+  color: var(--color-secondary);
+}
+body[data-page="pagamento-profissional"] .payment-approval-motion svg {
+  width: 104px;
+  height: 104px;
+  overflow: visible;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.payment-approval-track { fill: none; stroke: var(--color-primary-soft); stroke-width: 5; }
+.payment-approval-ring { fill: none; stroke: currentColor; stroke-width: 5; stroke-dasharray: 270; stroke-dashoffset: 0; transform: rotate(-90deg); transform-origin: 50% 50%; }
+.payment-approval-fill { fill: var(--color-secondary-soft); stroke: none; }
+.payment-approval-check { fill: none; stroke: currentColor; stroke-width: 5; stroke-dasharray: 60; stroke-dashoffset: 0; }
+.payment-submit-state[data-payment-panel="success"] .payment-approval-ring { animation: kontrat-payment-ring .46s var(--doke-motion-ease-out) both; }
+.payment-submit-state[data-payment-panel="success"] .payment-approval-check { animation: kontrat-payment-check .42s .25s var(--doke-motion-ease-out) both; }
+.payment-submit-state[data-payment-panel="success"] .payment-approval-fill { transform-origin: 50% 50%; animation: kontrat-payment-fill .35s .15s var(--doke-motion-ease-out) both; }
+@keyframes kontrat-payment-ring { from { stroke-dashoffset: 270; } to { stroke-dashoffset: 0; } }
+@keyframes kontrat-payment-check { from { stroke-dashoffset: 60; } to { stroke-dashoffset: 0; } }
+@keyframes kontrat-payment-fill { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+body[data-page="pagamento-profissional"] .payment-submit-state__icon--error { background: var(--color-danger-soft); color: var(--color-danger-strong); }
+@media (prefers-reduced-motion: reduce) {
+  .payment-submit-state[data-payment-panel="success"] :is(.payment-approval-ring,.payment-approval-check,.payment-approval-fill) { animation: none; }
+}

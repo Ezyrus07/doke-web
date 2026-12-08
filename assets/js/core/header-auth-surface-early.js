@@ -100,6 +100,54 @@
     return new URL('auth/cadastro.html', doc.baseURI).href;
   }
 
+  function renderMenuIdentity(menu, state) {
+    var header = menu.querySelector('.profile-dropdown__header');
+    if (!header) return;
+    menu.querySelectorAll('.profile-dropdown__header, .profile-dropdown__body, .profile-dropdown__footer, .profile-dropdown__item, .profile-dropdown__icon').forEach(function (node) {
+      node.classList.remove('doke-popover');
+    });
+    if (!state.isLogged) { header.textContent = 'Conta Kontrat'; return; }
+    var avatar = doc.createElement('span');
+    avatar.className = 'profile-dropdown__avatar';
+    avatar.setAttribute('aria-hidden', 'true');
+    var initials = state.initials || 'K';
+    avatar.textContent = initials;
+    if (state.avatarUrl) {
+      try {
+        var url = new URL(state.avatarUrl, doc.baseURI);
+        if (url.protocol === 'https:' || (url.protocol === 'http:' && url.origin === root.location.origin)) {
+          var image = doc.createElement('img');
+          image.alt = '';
+          image.addEventListener('error', function () { avatar.textContent = initials; }, { once: true });
+          image.src = url.href;
+          avatar.replaceChildren(image);
+        }
+      } catch (_) {}
+    }
+    var identity = doc.createElement('span');
+    identity.className = 'profile-dropdown__identity';
+    var name = doc.createElement('strong');
+    name.className = 'profile-dropdown__name';
+    name.textContent = state.fullName || state.name || 'Conta Kontrat';
+    var meta = doc.createElement('span');
+    meta.className = 'profile-dropdown__meta';
+    var handle = doc.createElement('span');
+    handle.className = 'profile-dropdown__handle';
+    handle.textContent = state.handle || '';
+    var role = doc.createElement('span');
+    role.className = 'profile-dropdown__role';
+    role.textContent = state.role || 'Conta';
+    meta.append(handle, role);
+    identity.append(name, meta);
+    header.replaceChildren(avatar, identity);
+    menu.querySelectorAll('.profile-dropdown__item').forEach(function (item) {
+      var label = item.querySelector(':scope > span:last-child');
+      if (!label || label.classList.contains('profile-dropdown__icon')) return;
+      if (item.hasAttribute('data-profile-logout')) label.textContent = 'Sair da conta';
+      else if (item.matches('a[href*="perfil"]')) label.textContent = 'Meu perfil';
+    });
+  }
+
   function renderMenuForState(menu, state) {
     if (!menu) return;
     if (!menu._dokeAuthenticatedMarkup) menu._dokeAuthenticatedMarkup = menu.innerHTML;
@@ -107,6 +155,7 @@
     if (state.isLogged) {
       if (menu.dataset.authMenuState !== 'authenticated') menu.innerHTML = menu._dokeAuthenticatedMarkup;
       menu.dataset.authMenuState = 'authenticated';
+      renderMenuIdentity(menu, state);
       return;
     }
 
@@ -134,6 +183,7 @@
     body.appendChild(register);
     menu.appendChild(header);
     menu.appendChild(body);
+    renderMenuIdentity(menu, state);
   }
 
   function currentPageName() {
@@ -232,6 +282,7 @@
       name: name,
       initials: initials,
       handle: handle,
+      avatarUrl: isLogged ? (user.profile && user.profile.avatarUrl || user.avatarUrl || user.avatar || '') : '',
       label: isLogged ? fullName + ' — ' + role : 'Entrar na sua conta Kontrat',
       signature: [isLogged ? '1' : '0', fullName, role, initials, handle].join('|')
     };
@@ -281,10 +332,6 @@
     doc.querySelectorAll('.app-header .home-side-meta__profile, .app-header .app-header__profile').forEach(function (button) {
       normalizeProfileButton(button, state);
       mounted += 1;
-    });
-
-    doc.querySelectorAll('.app-header .profile-dropdown__header').forEach(function (node) {
-      node.textContent = state.isLogged ? state.handle : 'Conta Kontrat';
     });
 
     doc.querySelectorAll('.app-header [data-profile-menu], .app-header [data-home-profile-menu]').forEach(function (menu) {
@@ -354,6 +401,7 @@
 
   root.DokeHeaderProfileMount = Object.freeze({
     mount: mountProfileSurface,
-    readSessionUser: readSessionUser
+    readSessionUser: readSessionUser,
+    renderMenuIdentity: renderMenuIdentity
   });
 })();

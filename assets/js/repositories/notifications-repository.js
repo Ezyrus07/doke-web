@@ -24,6 +24,8 @@
   var realtimeUserId = '';
   var remoteRefreshTimer = null;
   var remoteRefreshInFlight = false;
+  var remoteListInFlight = null;
+  var accountRevision = 0;
   var REMOTE_REFRESH_INTERVAL_MS = 8000;
 
   function clone(value) {
@@ -752,19 +754,46 @@ function normalizeDemoItems(items) {
       });
     }
 
-    return Promise.all([baseTask, fetchRemoteNotifications(options.requireConfirmedList)]).then(function (results) {
-      var base = Array.isArray(results[0]) ? results[0] : [];
-      var remote = Array.isArray(results[1]) ? results[1] : [];
-      remote.forEach(function (item) { saveLocal(item, 'synced'); });
-      cache = mergeById(base, local, remote);
-      return synchronizePending(cache).then(function () {
+    // Share the confirmed remote read across inbox, badge and bootstrap.
+    // Demo and unknown-account reads retain their independent semantics.
+    var account = normalizeText((getSessionUser() || {}).id);
+    var revision = accountRevision;
+    var share = Boolean(account) && !isStaticDemoEnabled();
+    function assertCurrentAccount() {
+      if (revision !== accountRevision || account !== normalizeText((getSessionUser() || {}).id)) {
+        var error = new Error('Notification account changed during refresh.');
+        error.code = 'NOTIFICATION_ACCOUNT_CHANGED';
+        throw error;
+      }
+    }
+    var task = share && remoteListInFlight && remoteListInFlight.account === account && remoteListInFlight.revision === revision
+      ? remoteListInFlight.promise : null;
+    if (!task) {
+      task = Promise.all([baseTask, fetchRemoteNotifications(share || options.requireConfirmedList)]).then(function (results) {
+        assertCurrentAccount();
+        var base = Array.isArray(results[0]) ? results[0] : [];
+        var remote = Array.isArray(results[1]) ? results[1] : [];
+        // Persist the entire confirmed list once, preserving pending local state.
+        if (remote.length) writeLocal(mergeById(readLocal(), remote));
         cache = mergeById(base, readLocal(), remote);
-        dispatchPresentationSnapshot(cache, 'remote-list', {
-          freshness: 'FRESH', sourceAuthority: 'DERIVED_PRESENTATION', completeSnapshot: true
+        return synchronizePending(cache).then(function () {
+          assertCurrentAccount();
+          cache = mergeById(base, readLocal(), remote);
+          dispatchPresentationSnapshot(cache, 'remote-list', {
+            freshness: 'FRESH', sourceAuthority: 'DERIVED_PRESENTATION', completeSnapshot: true
+          });
+          return clone(cache);
         });
-        return clone(cache);
       });
-    }).catch(function (error) {
+      if (share) {
+        var entry = { account: account, revision: revision, promise: task };
+        remoteListInFlight = entry;
+        task.then(function () { if (remoteListInFlight === entry) remoteListInFlight = null; },
+          function () { if (remoteListInFlight === entry) remoteListInFlight = null; });
+      }
+    }
+    return task.then(clone).catch(function (error) {
+      assertCurrentAccount();
       warnRemote(error, 'leitura');
       if (options.requireConfirmedList) throw error;
       return baseTask.then(function (base) {
@@ -1067,6 +1096,8 @@ function normalizeDemoItems(items) {
 
   document.addEventListener('doke:auth-session-change', function () {
     stopRealtime();
+    accountRevision += 1;
+    remoteListInFlight = null;
     cache = null;
     root.setTimeout(bootstrapRemoteNotifications, 0);
   });

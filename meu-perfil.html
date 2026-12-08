@@ -14,7 +14,7 @@
       rel="stylesheet"
     />
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
-    <link rel="stylesheet" href="assets/css/pages/client-profile.css?v=20260719-profile-family-v1" />
+    <link rel="stylesheet" href="assets/css/pages/client-profile.css?v=20261208-profile-about-v4" />
     <link rel="stylesheet" href="assets/css/pages/client-profile-editor.css?v=20260719-profile-family-v1" />
     <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
     <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20260713-global-v1">
@@ -123,30 +123,43 @@
               <p data-state-empty hidden class="doke-empty-state">As informações deste perfil ainda não estão disponíveis.</p>
               <p data-state-error hidden class="doke-error-state">Não foi possível carregar o perfil.</p>
             </div>
-            <section class="doke-page-hydration-skeleton doke-page-hydration-skeleton--profile" data-profile-hydration-skeleton aria-label="Carregando perfil" aria-hidden="true">
-              <div class="doke-page-hydration-skeleton__surface doke-page-hydration-skeleton__hero">
-                <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__cover"></span>
-                <div class="doke-page-hydration-skeleton__identity">
-                  <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__avatar"></span>
-                  <div class="doke-page-hydration-skeleton__copy">
-                    <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span>
-                    <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span>
-                    <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span>
-                  </div>
-                  <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__action"></span>
+            <section class="doke-page-hydration-skeleton profile-loading-layout" data-profile-hydration-skeleton="" aria-label="Carregando perfil" aria-hidden="true" inert=""><section class="profile-skel-geom-profile-hero profile-skel-geom-client-profile-hero">
+              <div class="profile-skel-geom-profile-hero__cover"><span class="doke-page-hydration-skeleton__block profile-loading-cover"></span>
+
+
+                <span class="profile-skel-geom-profile-owner-cover-action doke-icon-btn profile-loading-control"><svg viewBox="0 0 24 24"><path d="M8.5 6.5 10 4.5h4l1.5 2H19a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2h3.5Z"></path><circle cx="12" cy="12.5" r="3.5"></circle></svg><span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+
+              </div>
+
+              <div class="profile-skel-geom-profile-hero__identity">
+                <div class="profile-skel-geom-profile-owner-avatar-stack">
+                  <div class="profile-skel-geom-profile-avatar profile-skel-geom-profile-avatar--editable"><span class="doke-page-hydration-skeleton__block profile-loading-avatar"></span></div>
+                  <span class="profile-skel-geom-profile-owner-avatar-action doke-icon-btn profile-loading-control"><svg viewBox="0 0 24 24"><path d="M8.5 6.5 10 4.5h4l1.5 2H19a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2h3.5Z"></path><circle cx="12" cy="12.5" r="3.5"></circle></svg><span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+
                 </div>
+
+                <div class="profile-skel-geom-profile-heading">
+                  <div class="profile-loading-heading-title"><span class="profile-loading-text"><span class="profile-loading-sizing">Cliente</span><span class="doke-page-hydration-skeleton__block profile-loading-label"></span></span></div>
+                  <p class="profile-skel-geom-profile-heading__meta"><span class="profile-loading-text"><span class="profile-loading-sizing">@perfil · Salvador, BA</span><span class="doke-page-hydration-skeleton__block profile-loading-label"></span></span></p>
+                  <div class="profile-skel-geom-profile-badges">
+
+                    <span class="doke-badge profile-skel-geom-profile-owner-badge profile-loading-control">Modo edição<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+                  </div>
+                </div>
+
+                <div class="profile-skel-geom-profile-actions">
+                  <span class="doke-btn doke-btn--primary profile-skel-geom-profile-action profile-loading-control">Editar perfil<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+                  <span class="doke-btn doke-btn--ghost profile-skel-geom-profile-action profile-loading-control">Ver perfil público<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+                </div>
+
               </div>
-              <div class="profile-tabs client-profile-tabs">
-                <span class="profile-tabs__item doke-skeleton-line"> </span>
-                <span class="profile-tabs__item doke-skeleton-line"> </span>
-                <span class="profile-tabs__item doke-skeleton-line"> </span>
-              </div>
-              <div class="doke-page-hydration-skeleton__surface doke-page-hydration-skeleton__details">
-                <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span>
-                <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span>
-                <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span>
-              </div>
-            </section>
+
+              <span class="profile-skel-geom-profile-tabs profile-skel-geom-client-profile-tabs">
+                <span class="profile-skel-geom-profile-tabs__item doke-tab-pill profile-loading-control">Favoritos<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+                <span class="profile-skel-geom-profile-tabs__item doke-tab-pill profile-loading-control">Conquistas<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+                <span class="profile-skel-geom-profile-tabs__item doke-tab-pill profile-loading-control">Sobre<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+              </span>
+            </section><div class="profile-loading-feed"><div class="profile-skel-geom-profile-owner-section-tools profile-skel-geom-profile-owner-section-tools--island"><span><span class="profile-loading-text"><span class="profile-loading-sizing">Favoritos 0</span><span class="doke-page-hydration-skeleton__block profile-loading-label"></span></span></span><span class="profile-skel-geom-profile-owner-mini-action doke-btn doke-btn--ghost doke-btn--sm profile-loading-control">Buscar serviços<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span></div><div class="content-surface profile-loading-content"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span></div></div></section>
             <section class="profile-hero client-profile-hero" data-profile-hydration-ready hidden aria-labelledby="profile-title">
               <div class="profile-hero__cover">
                 <img class="profile-hero__cover-image" data-profile-cover-image alt="" hidden />
@@ -199,7 +212,7 @@
 
             <section class="profile-feed client-profile-feed" data-profile-hydration-ready hidden aria-label="Áreas do meu perfil">
               <section id="profile-favorites" class="profile-area profile-area--favorites doke-page-section" data-profile-favorites-surface data-favorites-state="loading" aria-label="Serviços favoritos">
-                <div class="profile-owner-section-tools profile-owner-section-tools--island"><span>Favoritos <strong data-profile-favorites-count>0</strong></span><a class="profile-owner-mini-action doke-btn doke-btn--ghost doke-btn--sm" href="resultados.html">Buscar serviços</a></div>
+                <div class="profile-owner-section-tools profile-owner-section-tools--island"><span>Favoritos <strong data-profile-favorites-count hidden></strong></span><a class="profile-owner-mini-action doke-btn doke-btn--ghost doke-btn--sm" href="resultados.html">Buscar serviços</a></div>
                 <p class="doke-loading-state" data-profile-favorites-loading>Carregando seus favoritos...</p>
                 <div class="profile-favorites-grid" data-profile-favorites-grid hidden></div>
                 <div class="profile-favorites-empty doke-empty-state" data-profile-favorites-empty hidden><strong>Nenhum serviço salvo</strong><p>Use o coração nos anúncios para reunir aqui os serviços que deseja acompanhar.</p><a class="doke-btn doke-btn--primary" href="resultados.html">Explorar serviços</a></div>
@@ -282,8 +295,8 @@
     <script src="assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1" defer></script>
     <script src="assets/js/core/app.js?v=20260719-notification-live-sync-v1" defer></script>
     <script src="assets/js/components/operational-event-toast.js?v=20260702-sidebar-quick-alert-flow-v1" defer></script>
-    <script src="assets/js/core/page-hydration.js?v=20260717-professional-service-lifecycle-v1" defer></script>
-    <script src="assets/js/core/stable-shell-router.js?v=20260721-profile-atomic-route-v1" defer></script>
+    <script src="assets/js/core/page-hydration.js?v=20261205-home-results-loading-r1" defer></script>
+    <script src="assets/js/core/stable-shell-router.js?v=20261205-home-results-loading-r1" defer></script>
     <script src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
     <script src="assets/js/ui/mobile-drawer-standard.js?v=20260701-drawer-detail-contract-v1"></script>
     <script src="assets/js/components/mobile-app-shell.js?v=20260701-navigation-registry-v1" defer></script>
@@ -299,7 +312,7 @@
     <script src="assets/js/components/service-favorites-controller.js?v=20260728-search-a03-v1" defer></script>
     <script src="assets/js/components/public-service-card.js?v=20260728-search-a03-v1" defer></script>
     <script src="assets/js/components/ad-card-interactions.js?v=20260728-search-a03-v1" defer></script>
-    <script src="assets/js/pages/profile/favorites-surface.js?v=20260728-search-a03-v1" defer></script>
+    <script src="assets/js/pages/profile/favorites-surface.js?v=20261205-owner-first-paint-r1" defer></script>
     <script src="assets/js/services/mock-data-service.js?v=20260501-stage31-domain-services" defer></script>
     <script src="assets/js/services/profile-service.js?v=20260721-profile-consistent-v2" defer></script>
     <script src="assets/js/repositories/professional-profiles-repository.js?v=20260714-profile-verification-entry-v1" defer></script>
@@ -326,7 +339,7 @@
     <script src="assets/js/pages/profile/profile-media-readiness.js?v=20260721-profile-media-v2" defer></script>
     <script src="assets/js/pages/profile/profile-presentation.js?v=20260719-profile-family-v1" defer></script>
     <script src="assets/js/pages/profile/client-profile-editor.js?v=20260717-shared-client-profile-editor-v1" defer></script>
-    <script src="assets/js/pages/owner-profile-experience.js?v=20260721-profile-media-v2" defer></script>
+    <script src="assets/js/pages/owner-profile-experience.js?v=20261205-owner-first-paint-r1" defer></script>
     <script src="assets/js/core/ipad-safari-scroll-guard.js?v=20260602-v1" defer></script>
     <script src="assets/js/core/document-preloader.js?v=20260712-global-document-boot-v1" defer></script>
 </body>

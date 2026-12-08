@@ -188,6 +188,7 @@
         target.setAttribute('aria-disabled', targetStep > maxReachedStep ? 'true' : 'false');
       });
 
+      window.DokeGuidedProgress?.update(root, currentStep, totalSteps);
       if (nextButton) nextButton.textContent = currentStep >= totalSteps ? 'Criar perfil profissional' : 'Continuar';
 
       if (backButton) {

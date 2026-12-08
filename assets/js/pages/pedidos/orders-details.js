@@ -62,6 +62,16 @@
     layer.hidden = true;
     layer.setAttribute('aria-hidden', 'true');
 
+    const actions = `
+      <${page ? 'div' : 'footer'} class="${page ? 'orders-detail-page__actions' : 'orders-detail-actions'}" ${page ? 'role="group" aria-label="Ações do pedido"' : ''}>
+          <button class="orders-detail-actions__button orders-detail-actions__button--primary doke-btn doke-btn--primary" type="button" data-detail-chat>
+            ${ICONS.chat}<span>Abrir conversa</span>
+          </button>
+          <button class="orders-detail-actions__button orders-detail-actions__button--secondary doke-btn doke-btn--ghost" type="button" data-detail-receipt hidden>Ver comprovante</button>
+          ${page ? '' : '<button class="orders-detail-actions__button orders-detail-actions__button--secondary doke-btn doke-btn--ghost" type="button" data-orders-detail-close>Fechar</button>'}
+        </${page ? 'div' : 'footer'}>
+    `;
+
     layer.innerHTML = `
       ${page ? '' : '<button class="orders-detail-backdrop" type="button" data-orders-detail-close aria-label="Fechar detalhes do pedido"></button>'}
       <section class="${page ? 'orders-detail-content' : 'orders-detail-drawer'}" role="${page ? 'region' : 'dialog'}" ${page ? '' : 'aria-modal="true"'} aria-labelledby="orders-detail-title" tabindex="-1">
@@ -75,6 +85,7 @@
             <p class="orders-detail-drawer__subtitle" data-detail-subtitle></p>
           </div>
           <div class="orders-detail-statusbar" data-detail-statusbar></div>
+          ${page ? actions : ''}
         </header>
 
         ${page ? '<p class="orders-route-feedback" data-detail-page-feedback role="status" hidden></p>' : ''}
@@ -186,19 +197,11 @@
 
         </div>
 
-        <footer class="${page ? 'orders-detail-page__actions' : 'orders-detail-actions'}" ${page ? 'aria-label="Ações do pedido"' : ''}>
-          <button class="orders-detail-actions__button orders-detail-actions__button--primary doke-btn doke-btn--primary" type="button" data-detail-chat>
-            ${ICONS.chat}<span>Abrir conversa</span>
-          </button>
-          <button class="orders-detail-actions__button orders-detail-actions__button--secondary doke-btn doke-btn--ghost" type="button" data-detail-receipt hidden>Ver comprovante</button>
-          ${page ? '' : '<button class="orders-detail-actions__button orders-detail-actions__button--secondary doke-btn doke-btn--ghost" type="button" data-orders-detail-close>Fechar</button>'}
-        </footer>
+        ${page ? '' : actions}
       </section>
     `;
 
     if (page) {
-      const content = layer.querySelector('.orders-detail-content');
-      content.insertBefore(layer.querySelector('footer'), layer.querySelector('.orders-detail-page__body'));
       document.querySelector('.orders-page').appendChild(layer);
     } else {
       document.body.appendChild(layer);
@@ -565,6 +568,7 @@
     const body = layer.querySelector('.orders-detail-page__body');
     const feedback = layer.querySelector('[data-detail-page-feedback]');
     body.hidden = !order;
+    layer.querySelector('.orders-detail-page__actions').hidden = !order;
     feedback.hidden = Boolean(order);
     layer.querySelectorAll('[data-detail-chat]').forEach((button) => {
       button.hidden = !order;

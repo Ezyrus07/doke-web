@@ -292,3 +292,89 @@ body[data-page="carteira"] :is(
   border: 0;
   box-shadow: none;
 }
+
+
+/* Statement area: flat structural cards and distinct, compact empty surfaces. */
+
+body[data-page="carteira"] .wallet-layout .wallet-panel,
+body[data-page="carteira"] .wallet-layout .wallet-panel:is(:hover, :focus-within) {
+  box-shadow: none;
+  transform: none;
+  border: 1px solid var(--doke-visual-border);
+}
+
+body[data-page="carteira"] .wallet-layout .wallet-empty-state {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  padding: 20px 16px;
+  min-height: 0;
+  border: 1px solid var(--doke-visual-border);
+  border-radius: var(--radius-base);
+  background: var(--wallet-muted-bg);
+  box-shadow: none;
+}
+
+body[data-page="carteira"] .wallet-layout .wallet-empty-state[hidden] {
+  display: none;
+}
+
+body[data-page="carteira"] .wallet-layout .wallet-empty-state > p {
+  margin: 0;
+  max-width: 48ch;
+}
+
+body[data-page="carteira"] .wallet-empty-state__icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-base);
+  background: rgba(35, 107, 161, 0.08);
+  color: var(--doke-primary-strong, #164b7a);
+}
+
+body[data-page="carteira"] .wallet-empty-state__icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+body[data-page="carteira"] .wallet-statement-tools {
+  gap: 10px;
+}
+
+body[data-page="carteira"] .wallet-statement-field--period {
+  flex: 0 1 160px;
+}
+
+body[data-page="carteira"] .wallet-statement-field--search {
+  flex: 1 1 170px;
+}
+
+body[data-page="carteira"] .wallet-statement-tools :is(.wallet-statement-search, .wallet-statement-select, .ui-select__trigger, .wallet-statement-export) {
+  min-height: 44px;
+  border: 1px solid var(--doke-visual-border);
+  box-shadow: none;
+}
+
+body[data-page="carteira"] .wallet-statement-tools :is(.wallet-statement-search, .wallet-statement-select, .ui-select__trigger) {
+  background: var(--wallet-muted-bg);
+}
+
+body[data-page="carteira"] .wallet-statement-tools :is(.wallet-statement-search, .wallet-statement-select, .ui-select__trigger, .wallet-statement-export):focus-visible {
+  outline: 2px solid var(--doke-primary-strong, #164b7a);
+  outline-offset: 2px;
+}
+
+body[data-page="carteira"] .wallet-statement-export {
+  min-width: 0;
+  padding-inline: 12px;
+}
+
+@media (max-width: 560px) {
+  body[data-page="carteira"] .wallet-statement-tools > * {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+}

@@ -13,15 +13,20 @@ body.orders-page-shell {
 body.orders-page-shell :is(
   .orders-page-header__controls:not([hidden]),
   .orders-planner,
-  .orders-command-summary__card,
   .orders-command-insight,
-  .orders-empty__card,
   .orders-sidepanel,
   .orders-card-skeleton
 ) {
   border: 0;
   background: var(--orders-surface-bg);
   box-shadow: var(--doke-surface-shadow);
+}
+
+/* Compact summary cards use the same subtle elevation as order cards. */
+body.orders-page-shell .orders-command-summary__card {
+  border: 0;
+  background: var(--orders-surface-bg);
+  box-shadow: var(--shadow-surface-xs);
 }
 
 /* Clickable order cards are the only local surfaces that elevate. */
@@ -198,6 +203,7 @@ body.orders-page-shell :is(
 /* Nested empty result belongs to the orders workspace, not a second elevated layer. */
 body.orders-page-shell .orders-empty__card {
   border: 0;
+  background: var(--orders-surface-bg);
   box-shadow: none;
 }
 
@@ -373,11 +379,13 @@ body.orders-page-shell[data-pd-orders-contract="decision-v1"][data-orders-audien
 body.orders-page-shell[data-pd-orders-contract="decision-v1"][data-orders-audience="professional"]
   .orders-command-summary__card--today {
   order: 3;
+  background: linear-gradient(135deg, rgba(42, 95, 144, 0.07), #fff 76%);
 }
 
 body.orders-page-shell[data-pd-orders-contract="decision-v1"][data-orders-audience="professional"]
   .orders-command-summary__card--budget {
   order: 4;
+  background: linear-gradient(135deg, rgba(31, 142, 95, 0.10), #fff 74%);
 }
 
 body.orders-page-shell[data-pd-orders-contract="decision-v1"][data-orders-audience="client"]

@@ -36,6 +36,44 @@ body.orders-page-shell .orders-page-header__controls:not([hidden]) {
 
 */
 
+/* Public, inert startup skeleton. The route guard remains the only access authority. */
+body.orders-page-shell > .orders-startup-status {
+  display: none;
+}
+/* Terminal access decisions must not be overridden by responsive shell geometry. */
+html[data-auth-route-decision]:not([data-auth-route-decision="authorized"]):not([data-auth-route-decision="pending"]) body.orders-page-shell > .app-shell[data-shell-contract="app-shell"] {
+  display: none;
+  visibility: hidden;
+  pointer-events: none;
+}
+html[data-auth-guard="pending"]:not([data-auth-route-decision="authorized"]) body.orders-page-shell > .orders-startup-status,
+html[data-auth-guard="authorized"]:not([data-auth-route-decision]) body.orders-page-shell > .orders-startup-status {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  display: grid;
+  place-content: center;
+  visibility: visible;
+  pointer-events: auto;
+  overflow: auto;
+  background: var(--color-bg, #edf4fb);
+  color: var(--color-text);
+}
+.orders-startup-notice {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  max-inline-size: min(100%, 360px);
+  padding: var(--space-5);
+  text-align: center;
+  font-size: .875rem;
+}
+.orders-startup-notice p { margin: 0; }
+.orders-startup-recovery { visibility: hidden; animation: ordersStartupRecovery 12s step-end forwards; }
+.orders-startup-recovery p { margin: var(--space-2) 0; }
+@keyframes ordersStartupRecovery { from { visibility: hidden; } to { visibility: visible; } }
+
 .orders-planner {
   display: grid;
   grid-template-columns: minmax(280px, 320px) minmax(0, 1fr);
@@ -2061,7 +2099,6 @@ body[data-page="pedidos"][data-orders-audience="client"] [data-orders-hydration-
     gap: 13px;
     padding: 20px 16px;
     border: 0;
-    box-shadow: var(--card-shadow, 0 14px 30px rgba(22, 55, 91, 0.07));
     text-align: center;
   }
 

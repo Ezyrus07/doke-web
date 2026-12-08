@@ -11,7 +11,7 @@
  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
  <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
-  <link rel="stylesheet" href="assets/css/pages/comunidade-interna-foundation.css?v=20260716-navigation-guard-v1">
+  <link rel="stylesheet" href="assets/css/pages/comunidade-interna-foundation.css?v=20261205-room-loading-r1">
 <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
   <script src="assets/js/ui/system-dialog.js?v=20260713-v2" defer></script>
@@ -84,10 +84,26 @@
     <div class="page__content-inner container app-shell-page__workspace app-shell-page__workspace--clean community-room-shell messages-shell-content shell-home__workspace shell-home__workspace--clean doke-page-shell doke-page-stack">
      <section class="community-room-access-pending doke-state-region--pending" data-community-room-pending role="status" aria-live="polite">
       <div class="community-room-access-pending__surface">
-       <span class="doke-loading-spinner doke-loading-spinner--sm" aria-hidden="true"></span>
+       <span class="community-room-access-pending__placeholder doke-page-hydration-skeleton__block" aria-hidden="true"></span>
        <div class="community-room-access-pending__copy">
         <strong data-community-room-pending-title>Validando acesso à comunidade</strong>
         <span data-community-room-pending-message>Confirmando sua sessão e participação nesta comunidade.</span>
+       </div>
+      </div>
+      <div class="community-room-preparation doke-page-hydration-skeleton" data-community-room-preparation aria-hidden="true" hidden>
+       <div class="community-room-preparation__channels doke-page-hydration-skeleton__surface">
+        <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span>
+        <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span>
+        <div class="community-room-preparation__row"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span><div class="community-room-preparation__copy"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span></div></div>
+        <div class="community-room-preparation__row"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span><div class="community-room-preparation__copy"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span></div></div>
+        <div class="community-room-preparation__row"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span><div class="community-room-preparation__copy"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span></div></div>
+        <div class="community-room-preparation__row"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span><div class="community-room-preparation__copy"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span></div></div>
+        <div class="community-room-preparation__row"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span><div class="community-room-preparation__copy"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span></div></div>
+       </div>
+       <div class="community-room-preparation__thread doke-page-hydration-skeleton__surface">
+        <div class="community-room-preparation__header"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span></div>
+        <div class="community-room-preparation__messages"><div class="community-room-preparation__bubble"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span></div><div class="community-room-preparation__bubble"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span></div><div class="community-room-preparation__bubble"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span></div></div>
+        <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span>
        </div>
       </div>
      </section>
@@ -102,7 +118,7 @@
         <span class="community-room-sidebar__eyebrow">Comunidade</span>
        </header>
        <div class="community-room-sidebar__tools messages-sidebar-tools" aria-label="Buscar e filtrar canais">
-        <form class="community-room-search messages-sidebar-search messages-sidebar-search--modern doke-search-field" data-community-search-form autocomplete="off" role="search">
+        <form class="community-room-search messages-sidebar-search messages-sidebar-search--modern doke-search-field workspace-search" data-community-search-form autocomplete="off" role="search">
          <button class="community-room-search__icon messages-sidebar-search__icon doke-search-field__icon doke-icon-btn doke-icon-btn--flat" type="submit" data-action-state="idle" data-action-loading-label="Pesquisando" aria-busy="false" aria-label="Pesquisar">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="5.75"></circle><path d="m16 16 4 4"></path></svg>
          </button>
@@ -634,8 +650,8 @@
  <script src="assets/js/core/navigation-registry.js?v=20260701-navigation-registry-v1" defer></script>
  <script src="assets/js/core/app.js?v=20260719-notification-live-sync-v1" defer></script>
  <script src="assets/js/components/operational-event-toast.js?v=20260702-sidebar-quick-alert-flow-v1" defer></script>
- <script src="assets/js/core/page-hydration.js?v=20260628-stable-transition-v5" defer></script>
- <script src="assets/js/core/stable-shell-router.js?v=20260721-profile-atomic-route-v1" defer></script>
+ <script src="assets/js/core/page-hydration.js?v=20261205-home-results-loading-r1" defer></script>
+ <script src="assets/js/core/stable-shell-router.js?v=20261205-home-results-loading-r1" defer></script>
 <script src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture" defer></script>
  <script src="assets/js/ui/mobile-drawer.js" defer></script>
  <script src="assets/js/ui/mobile-drawer-standard.js?v=20260701-drawer-detail-contract-v1" defer></script>
@@ -658,7 +674,7 @@
  <script src="assets/js/features/community/community-domain.js?v=20260711-session-authority-v1" defer></script>
  <script src="assets/js/features/community/community-transition.js?v=20260711-shell-atomic-reveal-v1" defer></script>
   <script src="assets/js/components/message-author.js?v=20260711-message-author-v1" defer></script>
-<script src="assets/js/pages/comunidade-interna.js?v=20260713-calendar-dialog-v1" defer></script>
+<script src="assets/js/pages/comunidade-interna.js?v=20261205-room-loading-r1" defer></script>
   <script src="assets/js/core/ipad-safari-scroll-guard.js?v=20260602-v1" defer></script>
  <script src="assets/js/core/notification-action.js?v=20261008-notification-receipts-v2" defer></script>
  <script src="assets/js/core/notification-toast.js" defer></script>

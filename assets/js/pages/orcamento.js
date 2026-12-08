@@ -199,7 +199,7 @@ const initBudgetPage = () => {
     const providerNode = context.querySelector("[data-budget-context-provider]");
     const price = context.querySelector("[data-budget-context-price]");
     const region = context.querySelector("[data-budget-context-region]");
-    const schedule = context.querySelector("[data-budget-context-schedule]");
+    const schedule = pageRoot.querySelector("[data-budget-context-schedule]");
     const detailLink = context.querySelector("[data-budget-context-detail]");
     const images = getServiceImages(serviceItem);
 
@@ -214,10 +214,10 @@ const initBudgetPage = () => {
     }
     if (fallback) {
       fallback.hidden = Boolean(images[0]);
-      fallback.textContent = serviceItem.providerInitials || "DK";
+      fallback.textContent = serviceItem.providerInitials || "K";
     }
     if (title) title.textContent = serviceItem.title || serviceItem.category || "Serviço selecionado";
-    if (providerNode) providerNode.textContent = `Por ${serviceItem.providerName || "Profissional Doke"}`;
+    if (providerNode) providerNode.textContent = `Por ${serviceItem.providerName || "Profissional"}`;
     if (price) price.textContent = serviceItem.priceLabel || "Sob orçamento";
     if (region) region.textContent = serviceItem.location || serviceItem.serviceRegion || "Região a confirmar";
     if (detailLink) detailLink.href = `detalhe-anuncio.html?id=${encodeURIComponent(serviceItem.id || serviceId)}`;
@@ -441,15 +441,12 @@ const initBudgetPage = () => {
     pageRoot.dataset.quoteMode = quoteMode;
     const title = pageRoot.querySelector("[data-budget-details-title]");
     const description = pageRoot.querySelector("[data-budget-details-description]");
-    const customCopy = pageRoot.querySelector("[data-budget-custom-questions-copy]");
     if (quoteMode === "custom") {
-      if (title) title.textContent = "Responda ao profissional";
-      if (description) description.textContent = "Descreva o que precisa e responda às perguntas criadas para este anúncio.";
-      if (customCopy) customCopy.textContent = "Somente as perguntas definidas pelo profissional aparecem aqui.";
+      if (title) title.textContent = "Sobre o servi\u00e7o";
+      if (description) description.textContent = "Responda ao profissional e conte o que precisa.";
     } else {
-      if (title) title.textContent = "Conte o que você precisa";
-      if (description) description.textContent = "Descreva o problema ou resultado esperado. A Doke solicitará apenas prazo, endereço e anexos opcionais.";
-      if (customCopy) customCopy.textContent = "Responda às perguntas configuradas para este anúncio.";
+      if (title) title.textContent = "Conte o que voc\u00ea precisa";
+      if (description) description.textContent = "Descreva o que precisa.";
     }
   };
 
@@ -615,6 +612,11 @@ const initBudgetPage = () => {
 
     const panels = [...form.querySelectorAll("[data-step-panel]")];
     const indicators = [...pageRoot.querySelectorAll("[data-step-target]")];
+    const progressLabel = pageRoot.querySelector("[data-budget-progress-label]");
+    const progressName = pageRoot.querySelector("[data-budget-progress-name]");
+    const progressTrack = pageRoot.querySelector("[data-budget-progress-track]");
+    const progressFill = pageRoot.querySelector("[data-budget-progress-fill]");
+    const progressNames = ["Detalhes", "Data e local", "Revis\u00e3o"];
     const prevButton = form.querySelector("[data-step-prev]");
     const nextButton = form.querySelector("[data-step-next]");
     const submitButton = form.querySelector("[data-step-submit]");
@@ -826,15 +828,20 @@ const initBudgetPage = () => {
         panel.classList.toggle("is-active", active);
       });
       indicators.forEach((indicator, indicatorIndex) => {
-        const bullet = indicator.querySelector(".budget-progress-step__bullet");
         const isComplete = indicatorIndex < currentStep;
         const isActive = indicatorIndex === currentStep;
         indicator.classList.toggle("is-active", isActive);
         indicator.classList.toggle("is-complete", isComplete);
-        if (bullet) {
-          bullet.textContent = isComplete ? "✓" : String(indicatorIndex + 1);
-        }
+        if (isActive) indicator.setAttribute("aria-current", "step");
+        else indicator.removeAttribute("aria-current");
       });
+      if (progressLabel) progressLabel.textContent = `Etapa ${currentStep + 1} de ${panels.length}`;
+      if (progressName) progressName.textContent = progressNames[currentStep] || "";
+      if (progressTrack) {
+        progressTrack.setAttribute("aria-valuemax", String(panels.length));
+        progressTrack.setAttribute("aria-valuenow", String(currentStep + 1));
+      }
+      if (progressFill) progressFill.dataset.stepProgressValue = String(Math.round((currentStep + 1) / panels.length * 100));
       if (prevButton) prevButton.hidden = currentStep === 0;
       if (exitButton) exitButton.hidden = currentStep !== 0;
       actions?.classList.toggle("has-back-action", currentStep > 0);

@@ -798,7 +798,7 @@ function replaceShell(nextDoc, path) {
     });
   }
 
-  function restoreScrollWithFallback(href) {
+  function restoreScrollWithFallback(href, routeId) {
     if (!lifecycle || !lifecycle.scroll || typeof lifecycle.scroll.restore !== 'function') {
       return resetScroll();
     }
@@ -813,7 +813,9 @@ function replaceShell(nextDoc, path) {
       }
       fallbackTimer = window.setTimeout(function () { finishRestore(false); }, 120);
       try {
-        Promise.resolve(lifecycle.scroll.restore(href)).then(
+        Promise.resolve(lifecycle.scroll.restore(href, {
+          isCurrent: function () { return !settled && routeId === navigationId; }
+        })).then(
           function (result) { finishRestore(result); },
           function () { finishRestore(false); }
         );
@@ -999,20 +1001,16 @@ function replaceShell(nextDoc, path) {
   }
 
   var INTERNAL_DIRECT_HYDRATION_ROUTES = new Set([
-    '/index.html',
-    '/mensagens.html',
-    '/notificacoes.html',
-    '/pedidos.html',
-    '/carteira.html',
-    '/comunidade.html',
     '/admin.html',
     '/admin-anuncio-revisao.html',
     '/admin-pedidos-operacao.html',
-    '/pagamento-profissional.html',
     '/anunciar-servico.html'
   ]);
 
-  function shouldCommitHydrationRouteDirect(path) {
+  function shouldCommitHydrationRouteDirect(path, url) {
+    if (path === '/index.html') {
+      return Doke.indexDataController?.hasConfirmedCatalogForRoute?.(url.href) === true;
+    }
     return INTERNAL_DIRECT_HYDRATION_ROUTES.has(path);
   }
 
@@ -1089,15 +1087,18 @@ function replaceShell(nextDoc, path) {
       assetsPromise = ensureScripts(nextDoc)
         .then(function () { return prepareEssentialData(path, url); })
         .then(function () { return 'assets-ready'; });
+      // The skeleton can commit before assets settle. Observe rejection now;
+      // the original promise still rejects at its awaited navigation boundary.
+      assetsPromise.catch(function () {});
 
       // Data-driven routes must never commit with both the skeleton and the
       // real surface hidden. Always mount their structural skeleton first;
       // the page hydration authority is responsible for replacing it.
-      if (hasSkeleton && !shouldCommitHydrationRouteDirect(path)) {
+      if (hasSkeleton && !shouldCommitHydrationRouteDirect(path, url)) {
         visualMode = 'skeleton';
       } else {
         await assetsPromise;
-        visualMode = 'direct';
+        visualMode = hasSkeleton && !shouldCommitHydrationRouteDirect(path, url) ? 'skeleton' : 'direct';
       }
       if (id !== navigationId) return;
       prepareRouteDocument(nextDoc, path, visualMode);
@@ -1129,12 +1130,12 @@ function replaceShell(nextDoc, path) {
 
       // The Home controller can restore its confirmed rails synchronously.
       // Populate them before restoring the previous scroll position.
-      var homeHistoryBoot = options.restoreScroll && path === '/index.html'
+      var homeHistoryBoot = path === '/index.html'
         ? bootRouteDataController(path)
         : null;
       homeHistoryBoot?.catch(function () {});
       if (options.restoreScroll && lifecycle && lifecycle.scroll) {
-        await restoreScrollWithFallback(url.href);
+        await restoreScrollWithFallback(url.href, id);
       } else {
         await resetScroll();
       }

@@ -8,6 +8,7 @@
     <script src="assets/js/core/header-auth-surface-early.js?v=20260718-real-auth-only-v1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2" defer></script>
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3" defer></script>
@@ -182,7 +183,7 @@
 
                 <div class="payment-card-fields" data-card-fields hidden>
                   <div class="payment-field payment-field--full doke-field"><label for="card-number">Número do cartão</label><input class="doke-input" id="card-number" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000"></div>
-                  <div class="payment-field payment-field--full doke-field"><label for="card-name">Nome impresso</label><input class="doke-input" id="card-name" autocomplete="cc-name" placeholder="Nome como aparece no cartão"></div>
+                  <div class="payment-field payment-field--full doke-field"><label for="card-name">Nome impresso</label><input class="doke-input" id="card-name" autocomplete="cc-name" placeholder="Nome no cartão"></div>
                   <div class="payment-field doke-field"><label for="card-expiry">Validade</label><input class="doke-input" id="card-expiry" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA"></div>
                   <div class="payment-field doke-field"><label for="card-cvv">CVV</label><input class="doke-input" id="card-cvv" inputmode="numeric" autocomplete="cc-csc" placeholder="000"></div>
                 </div>
@@ -281,7 +282,7 @@
       <button class="payment-submit-state__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" aria-label="Fechar" data-payment-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg></button>
 
       <div class="payment-submit-state__panel is-active doke-overlay__body doke-modal-body" data-modal-panel="processing">
-        <span class="payment-submit-state__spinner doke-loading-spinner doke-loading-spinner--sm" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7.75h10.6a2.4 2.4 0 0 1 0 4.8H8.9l-1.8 3.1a1.9 1.9 0 0 1-1.65.95H4.9v-3.3H4a2 2 0 0 1-2-2v-1.55a2 2 0 0 1 2-2Z"></path><path d="M16.7 8.4 21.2 3.9"></path><path d="m18.1 7 2 2"></path></svg></span>
+        <span class="payment-submit-state__spinner doke-loading-spinner doke-loading-spinner--sm" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg></span>
         <h2 class="doke-modal-title" id="payment-modal-title">Confirmando pagamento</h2>
         <p class="doke-modal-description" id="payment-modal-description" data-payment-modal-description>Está quase lá...</p>
       </div>
@@ -298,8 +299,14 @@
         </div>
       </div>
 
+      <div class="payment-submit-state__panel doke-overlay__body doke-modal-body" data-modal-panel="error" hidden>
+        <span class="payment-submit-state__icon payment-submit-state__icon--error" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg></span>
+        <h2 class="doke-modal-title">Pagamento não confirmado</h2>
+        <p class="doke-modal-description payment-submit-state__error" data-payment-modal-error role="alert" hidden></p>
+        <div class="payment-submit-state__actions doke-overlay__actions doke-modal-actions"><button class="doke-btn doke-btn--primary" type="button" data-payment-close>Voltar à cobrança</button></div>
+      </div>
       <div class="payment-submit-state__panel doke-overlay__body doke-modal-body" data-modal-panel="success" hidden>
-        <span class="payment-submit-state__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"></path></svg></span>
+        <span class="payment-submit-state__icon payment-approval-motion" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="payment-approval-track" cx="50" cy="50" r="43"/><circle class="payment-approval-ring" cx="50" cy="50" r="43"/><circle class="payment-approval-fill" cx="50" cy="50" r="35"/><path class="payment-approval-check" d="M32 50l12 12 24-25"/></svg></span>
         <h2 class="doke-modal-title">Pagamento confirmado</h2>
         <p class="doke-modal-description" data-payment-success-copy>Seu pagamento de <span data-modal-total>R$ 280,00</span> para Studio Aquarela foi registrado no pedido.</p>
         <span class="payment-badge payment-badge--success doke-badge doke-badge--success">Comprovante disponível</span>
@@ -376,8 +383,8 @@
   <script src="assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1" defer></script>
   <script src="assets/js/core/app.js?v=20260719-notification-live-sync-v1" defer></script>
   <script src="assets/js/components/operational-event-toast.js?v=20260702-sidebar-quick-alert-flow-v1" defer></script>
-  <script src="assets/js/core/page-hydration.js?v=20260714-transaction-lifecycle-v1" defer></script>
-  <script src="assets/js/core/stable-shell-router.js?v=20260721-profile-atomic-route-v1" defer></script>
+  <script src="assets/js/core/page-hydration.js?v=20261205-home-results-loading-r1" defer></script>
+  <script src="assets/js/core/stable-shell-router.js?v=20261205-home-results-loading-r1" defer></script>
   <script src="assets/js/components/help/help-drawer.js?v=20260518-help-drawer-v1" defer></script>
   <script src="assets/js/ui/mobile-drawer-standard.js?v=20260701-drawer-detail-contract-v1" defer></script>
   <script src="assets/js/ui/mobile-interaction-standard.js?v=20260428-v1" defer></script>
@@ -396,14 +403,14 @@
   <script src="assets/js/services/notification-service.js?v=20260712-completion-release-v1" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="assets/js/core/supabase-config.js?v=20260719-singleton-client-v1" defer></script>
-<script src="assets/js/repositories/orders-repository.js?v=20260719-singleton-client-v1" defer></script>
+<script src="assets/js/repositories/orders-repository.js?v=20261205-orders-authority-navigation-r2" defer></script>
   <script src="assets/js/repositories/messages-repository.js?v=20260719-singleton-client-v1" defer></script>
   <script src="assets/js/core/notification-event.js?v=20260808-ux-notif-002-v1" defer></script>
   <script src="assets/js/repositories/notifications-repository.js?v=20260719-live-sync-poll-v1" defer></script>
   <script src="assets/js/repositories/wallet-repository.js?v=20260712-completion-release-v1" defer></script>
   <script src="assets/js/repositories/finance-repository.js?v=20260719-singleton-client-v1" defer></script>
   <script src="assets/js/services/wallet-service.js?v=20260718-finance-supabase-v1" defer></script>
-  <script src="assets/js/services/orders-service.js?v=20260712-completion-release-v1" defer></script>
+  <script src="assets/js/services/orders-service.js?v=20261205-orders-authority-navigation-r2" defer></script>
   <script src="assets/js/services/payment-service.js?v=20260718-finance-supabase-v1" defer></script>
   <script src="assets/js/services/domain-data-service.js?v=20260707" defer></script>
   <script src="assets/js/controllers/controller-data.js?v=20260707" defer></script>

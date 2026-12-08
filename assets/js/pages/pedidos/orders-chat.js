@@ -132,9 +132,7 @@
     return ns.intelligence.classifyOrder(ns.data.readOrderCard(card));
   };
 
-  const getMessagesHref = (order) => order?.id
-    ? `mensagens.html?order=${encodeURIComponent(order.id)}`
-    : 'mensagens.html';
+  const getMessagesHref = (order) => ns.data.getMessagesHref(order);
 
   const navigateToConversation = (order) => {
     const href = getMessagesHref(order);

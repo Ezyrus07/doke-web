@@ -174,6 +174,7 @@
         if (targetStep === currentStep) target.setAttribute('aria-current', 'step');
         else target.removeAttribute('aria-current');
       });
+      window.DokeGuidedProgress?.update(root, currentStep, totalSteps);
       if (secondaryButton) secondaryButton.textContent = currentStep === 1 ? 'Salvar e sair' : 'Voltar';
       if (nextButton) nextButton.textContent = currentStep === totalSteps ? 'Enviar para análise' : 'Continuar';
       if (currentStep === totalSteps) updateReview();

@@ -42,6 +42,7 @@ const CANONICAL_TOKENS = new Set([
   'doke-choice-button',
   'doke-rating-star',
   'doke-flow-step',
+  'doke-stepper__control',
   'doke-search-field__button',
   'doke-search-pill__button',
   'doke-search-cta',
@@ -100,6 +101,7 @@ const OWNER_CLASSES = new Set([
   'ad-gallery__thumb',
   'doke-modal__backdrop',
   'doke-overlay__backdrop',
+  'doke-auth-access-state__action', // Shared auth prepaint owner; available before the app shell.
 ]);
 
 function rel(file) { return path.relative(ROOT, file).replace(/\\/g, '/'); }
@@ -134,8 +136,8 @@ function classList(tag) { return attr(tag, 'class').split(/\s+/).filter(Boolean)
 function stripTags(value) { return value.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(); }
 function buttonElements(html) {
   const buttons = html.match(/<button\b[\s\S]*?<\/button>/gi) || [];
-  const anchors = (html.match(/<a\b[\s\S]*?<\/a>/gi) || [])
-    .filter((a) => /class=["'][^"']*(btn|button|action|cta|close|pill|filter|chip)[^"']*/i.test(a));
+  const anchors = (html.match(/<a\b[^>]*>[\s\S]*?<\/a\s*>/gi) || [])
+    .filter((a) => /(?:btn|button|action|cta|close|pill|filter|chip)/i.test(attr(a.match(/^<[^>]+>/)?.[0] || '', 'class')));
   return [...buttons, ...anchors];
 }
 function isCanonicallyOwned(classes) {
@@ -153,6 +155,15 @@ function isInlineNativeException(openTag, classes) {
 }
 
 const failures = [];
+const authOwnerPath = 'assets/css/core/auth-prepaint-guard.css';
+if (!exists(authOwnerPath) || !read(authOwnerPath).includes('.doke-auth-access-state__action {')) {
+  failures.push('Missing shared auth prepaint action owner: ' + authOwnerPath);
+}
+// Regression: multiline closing anchors are links, not the following button.
+const multilineLinkFixture = '<a class="auth-link" href="login.html">Link</a\n><button class="doke-btn">Submit</button><a class="doke-btn">Action</a>';
+if (buttonElements(multilineLinkFixture).length !== 2 || buttonElements(multilineLinkFixture).some((element) => element.includes('auth-link'))) {
+  failures.push('Button inventory parser misclassified a plain multiline link.');
+}
 
 if (!exists(BUTTON_CONTRACT_FILE)) failures.push(`${BUTTON_CONTRACT_FILE} não existe.`);
 else {

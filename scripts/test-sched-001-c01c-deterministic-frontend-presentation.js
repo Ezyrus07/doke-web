@@ -78,4 +78,25 @@ assert(availability.value.includes('Quarta 14:00–18:00'));
   'write'
 ].forEach((key) => assert.strictEqual(Object.prototype.hasOwnProperty.call(presenter, key), false));
 
+
+[
+  ['2026-12-05', '05/12/2026'],
+  ['2024-02-29', '29/02/2024'],
+  ['2026-02-29', ''],
+  ['2026-02-30', ''],
+  ['2026-13-01', ''],
+  ['2026-00-01', ''],
+  ['2026-01-00', ''],
+  ['2026-04-31', ''],
+  ['12/02/222222', ''],
+  ['222222-02-12', ''],
+  ['not-a-date', ''],
+  ['0000-01-01', ''],
+  ['', '']
+].forEach(([input, expected]) => {
+  assert.strictEqual(presenter.formatIntentDate(input), expected, input);
+});
+assert.strictEqual(presenter.getPresentation({ desiredDate: '2026-02-30' }).value, 'A combinar');
+assert.strictEqual(presenter.getPresentation({ desiredDate: '2026-02-30', shift: 'Tarde' }).value, 'Tarde');
+
 console.log('SCHED-C01C deterministic frontend schedule presentation tests passed.');

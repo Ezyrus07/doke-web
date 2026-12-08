@@ -137,8 +137,9 @@ const syncProfessionalSettingsIdentity = () => {
       node.setAttribute("title", displayName);
     });
 
-    document.querySelectorAll(".profile-dropdown__header").forEach((node) => {
-      node.textContent = `@${handle}`;
+    document.querySelectorAll("[data-profile-menu] .profile-dropdown__header, [data-home-profile-menu] .profile-dropdown__header").forEach((node) => {
+      const target = node.querySelector(".profile-dropdown__handle") || node;
+      target.textContent = `@${handle}`;
     });
   }
 
@@ -898,7 +899,8 @@ const syncAuthUi = () => {
   if (!authService) return;
 
   const avatar = document.querySelector(".avatar");
-  const profileHandle = document.querySelector(".profile-dropdown__header");
+  const profileHeader = document.querySelector("[data-profile-menu] .profile-dropdown__header, [data-home-profile-menu] .profile-dropdown__header");
+  const profileHandle = profileHeader?.querySelector(".profile-dropdown__handle") || profileHeader;
   const session = authService.getSession();
 
   if (avatar) {

@@ -1012,7 +1012,7 @@ document.addEventListener("keydown", (event) => {
 
 const initMoreServicesProgressiveReveal = () => {
   const grid = document.querySelector("[data-more-services-grid]");
-  if (!grid) return;
+  if (!grid || window.DokeHomeMoreServicesSurfaceBinding?.grid === grid) return;
 
   const previousController = grid.__dokeProgressiveRevealController;
   previousController?.abort?.();
@@ -1033,7 +1033,7 @@ const initMoreServicesProgressiveReveal = () => {
     });
 
     const hasHiddenCards = visibleCount < cards.length;
-    if (loadHost) loadHost.hidden = cards.length <= initialLimit;
+    if (loadHost) loadHost.hidden = !hasHiddenCards;
     if (loadButton) loadButton.hidden = !hasHiddenCards;
     if (viewAllLink) viewAllLink.hidden = hasHiddenCards || cards.length <= initialLimit;
   };

@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/> <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
-<link href="assets/css/pages/comunidade-foundation.css?v=20261204-community-entry-dialogs-v1" rel="stylesheet"/>
+<link href="assets/css/pages/comunidade-foundation.css?v=20261205-community-loading-r1" rel="stylesheet"/>
 <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
 <script defer="" src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
 <link href="assets/css/pages/comunidade-ui-foundation.css?v=20260715-visual-hierarchy-v1" rel="stylesheet"/>
@@ -137,8 +137,9 @@
 <p class="doke-loading-state" data-state-loading="" hidden="">Carregando comunidades...</p>
 <p class="doke-empty-state" data-state-empty="" hidden="">Nenhuma comunidade encontrada.</p>
 <p class="doke-error-state" data-state-error="" hidden="">Não foi possível carregar as comunidades.</p>
+<button type="button" class="doke-btn doke-btn--secondary" data-community-retry hidden>Tentar novamente</button>
 </div>
-<section aria-label="Carregando comunidades" aria-hidden="true" class="communities-hydration-skeleton doke-page-section" data-community-hydration-skeleton="" hidden="">
+<section aria-label="Carregando comunidades" aria-hidden="true" class="communities-hydration-skeleton doke-page-section" data-community-hydration-skeleton="">
 <section class="communities-hydration-skeleton__section communities-hydration-skeleton__section--continue" aria-hidden="true">
 <div class="communities-hydration-skeleton__section-heading">
 <span class="communities-hydration-skeleton__heading doke-skeleton-line"></span>
@@ -186,7 +187,7 @@
 </button>
 </div>
 <div class="orders-page-header__hero-strip">
-<button aria-label="Abrir busca" class="orders-page-header__search-toggle doke-action-button doke-action-button--icon doke-icon-btn doke-icon-btn--flat" data-community-mobile-search-toggle="" type="button">
+<button aria-label="Focar busca de comunidades" class="orders-page-header__search-toggle doke-action-button doke-action-button--icon doke-icon-btn doke-icon-btn--flat" data-community-mobile-search-toggle="" aria-controls="community-discovery-search" type="button">
 <svg aria-hidden="true" viewbox="0 0 24 24">
 <circle cx="11" cy="11" r="5.75"></circle>
 <path d="m16 16 4 4"></path>
@@ -214,10 +215,7 @@
 </button>
 </div>
 </div>
-<form class="orders-page-header__mobile-search doke-mobile-panel doke-mobile-panel--search" data-community-mobile-search="" data-mobile-panel="" data-mobile-panel-type="search" hidden="" role="search">
-<label class="sr-only" for="mobile-community-search">Buscar comunidade</label>
-<input class="doke-input" data-community-search-mobile="" id="mobile-community-search" placeholder="Buscar comunidade" type="search"/>
-</form>
+
 </div>
 </section>
 <section aria-label="Explorar comunidades" class="communities-discovery communities-discovery-v2 doke-page-section" data-community-discovery="" data-community-hydration-content="" data-community-list-view="" data-list-kind="communities" data-list-region="communities-discovery" data-state="loading">
@@ -241,6 +239,12 @@
 <a href="#">Ver todas</a>
 </div>
 <button aria-controls="community-code-modal" aria-expanded="false" aria-haspopup="dialog" class="community-code-shortcut doke-btn doke-btn--ghost" data-community-code-trigger type="button">Entrar por código</button>
+<form class="community-discovery-search doke-search-pill doke-search-pill--toolbar" role="search" aria-label="Buscar comunidades" data-community-discovery-search autocomplete="off">
+<label class="doke-search-pill__field" for="community-discovery-search">
+                    <input id="community-discovery-search" class="doke-search-panel__input doke-search-pill__input doke-input" type="search" name="q" placeholder="Buscar comunidades" data-community-search-mobile aria-label="Buscar comunidades" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+                  </label>
+<button class="doke-search-pill__button" type="submit" aria-label="Buscar comunidades" ><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="m20 20-4.2-4.2"></path></svg></button>
+</form>
 <div aria-label="Categorias da comunidade" class="communities-v2-filters" role="group">
 <button aria-pressed="true" class="communities-filter is-active doke-tab-pill" data-community-filter="all" type="button">Todas</button>
 <button aria-pressed="false" class="communities-filter doke-tab-pill" data-community-filter="condominios" type="button">Condomínios</button>
@@ -318,15 +322,38 @@
 </button>
 </header>
 <div class="doke-overlay__body doke-modal-body community-entry-body">
-<nav aria-label="Etapas para criar comunidade" class="community-entry-stepper">
-<button class="doke-btn doke-btn--ghost community-entry-step" type="button" data-community-create-progress="details" aria-current="step"><span class="doke-flow-step__dot" aria-hidden="true">1</span><span>Dados</span></button>
-<button class="doke-btn doke-btn--ghost community-entry-step" type="button" data-community-create-progress="members" disabled><span class="doke-flow-step__dot" aria-hidden="true">2</span><span>Pessoas</span></button>
-<button class="doke-btn doke-btn--ghost community-entry-step" type="button" data-community-create-progress="review" disabled><span class="doke-flow-step__dot" aria-hidden="true">3</span><span>Revisão</span></button>
+<nav aria-label="Etapas para criar comunidade" class="doke-stepper">
+  <ol class="doke-stepper__list" role="list">
+    <li class="doke-stepper__item">
+      <button class="doke-stepper__control" type="button" data-community-create-progress="details" aria-current="step">
+        <span class="doke-stepper__marker" aria-hidden="true"><span>1</span></span>
+        <span class="sr-only">Etapa 1 de 3.</span>
+        <span class="doke-stepper__label">Dados</span>
+        <span class="sr-only doke-stepper__completed">Etapa concluída</span>
+      </button>
+    </li>
+    <li class="doke-stepper__item">
+      <button class="doke-stepper__control" type="button" data-community-create-progress="members" disabled>
+        <span class="doke-stepper__marker" aria-hidden="true"><span>2</span></span>
+        <span class="sr-only">Etapa 2 de 3.</span>
+        <span class="doke-stepper__label">Pessoas</span>
+        <span class="sr-only doke-stepper__completed">Etapa concluída</span>
+      </button>
+    </li>
+    <li class="doke-stepper__item">
+      <button class="doke-stepper__control" type="button" data-community-create-progress="review" disabled>
+        <span class="doke-stepper__marker" aria-hidden="true"><span>3</span></span>
+        <span class="sr-only">Etapa 3 de 3.</span>
+        <span class="doke-stepper__label">Revisão</span>
+        <span class="sr-only doke-stepper__completed">Etapa concluída</span>
+      </button>
+    </li>
+  </ol>
 </nav>
 <section aria-label="Dados da comunidade" class="community-create-step is-active" data-community-create-step="details">
 <label class="doke-action-modal__field doke-modal-field" for="community-action-name-input">
 <span>Nome da comunidade</span>
-<input aria-describedby="community-create-feedback" autofocus class="doke-input" id="community-action-name-input" name="communityName" placeholder="Nome da comunidade" required="" type="text"/>
+<input aria-describedby="community-create-feedback" autofocus class="doke-input" id="community-action-name-input" name="communityName" placeholder="Digite o nome da comunidade" required="" type="text"/>
 </label>
 <label class="community-action-form__select-field doke-action-modal__field doke-modal-field" for="community-action-type-select">
 <span id="community-action-type-label">Tipo</span>
@@ -403,13 +430,13 @@
 <script src="assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1" defer></script>
 <script defer="" src="assets/js/core/app.js?v=20260719-notification-live-sync-v1"></script>
 <script defer="" src="assets/js/components/operational-event-toast.js?v=20260702-sidebar-quick-alert-flow-v1"></script>
-<script defer="" src="assets/js/core/page-hydration.js?v=20260628-stable-transition-v5"></script>
+<script defer="" src="assets/js/core/page-hydration.js?v=20261205-home-results-loading-r1"></script>
 <script defer="" src="assets/js/core/experience-runtime.js?v=20260711-experience-runtime-v1"></script>
-<script defer="" src="assets/js/core/stable-shell-router.js?v=20260721-profile-atomic-route-v1"></script>
+<script defer="" src="assets/js/core/stable-shell-router.js?v=20261205-home-results-loading-r1"></script>
 <script defer="" src="assets/js/features/community/community-domain.js?v=20260711-session-authority-v1"></script>
 <script defer="" src="assets/js/features/community/community-transition.js?v=20260711-shell-atomic-reveal-v1"></script>
 <script defer="" src="assets/js/pages/community-experience.js?v=20260711-community-experience-v1"></script>
-<script defer="" src="assets/js/pages/comunidade.js?v=20261204-community-entry-dialogs-v1"></script>
+<script defer="" src="assets/js/pages/comunidade.js?v=20261205-community-recovery-r1"></script>
 <script defer="" src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
 <script defer="" src="assets/js/ui/mobile-drawer.js"></script>
 <script defer="" src="assets/js/ui/mobile-drawer-standard.js?v=20260701-drawer-detail-contract-v1"></script>

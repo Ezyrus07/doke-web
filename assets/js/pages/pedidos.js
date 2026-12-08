@@ -268,8 +268,7 @@
 
     const openPanel = (type, card) => {
       if (type === 'chat') {
-        const id = card?.dataset.id || '';
-        const href = `mensagens.html?order=${encodeURIComponent(id)}`;
+        const href = window.DokeOrders.data.getMessagesHref({ id: card?.dataset.id, remoteId: card?.dataset.remoteOrderId });
         if (window.DokeNavigate) {
           window.DokeNavigate(href);
         } else {
@@ -1091,6 +1090,15 @@
     document.addEventListener('doke:orders-command-center-ready', markOrdersHydrationCommand, { signal: lifecycleSignal });
     document.addEventListener('doke:page-hydration-ready', (event) => {
       if (event.detail?.page !== 'pedidos') return;
+      refreshOrdersSurface();
+    }, { signal: lifecycleSignal });
+    document.addEventListener('doke:orders-authority-reset', () => {
+      if (!root.isConnected || lifecycleSignal.aborted) return;
+      closePanels();
+      closePopover();
+      closeSelectPanel();
+      selecting = false;
+      syncSelectState();
       refreshOrdersSurface();
     }, { signal: lifecycleSignal });
     document.addEventListener('doke:orders-list-hydrated', markOrdersHydrationLocal, { signal: lifecycleSignal });

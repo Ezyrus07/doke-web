@@ -890,6 +890,7 @@
   const errorMessage = errorPanel.querySelector('[data-settings-error-message]');
   const retryButton = settingsRoot.querySelector('[data-settings-retry]');
   const panelHost = settingsRoot.querySelector('[data-settings-panels]');
+  const bootstrapSkeleton = settingsRoot.querySelector('[data-settings-hydration-pending]');
   // Keep the actual panel in layout; these decorative blocks never size it.
   const skeletonParts = '.settings-card :is(h1, h2, h3, p, .settings-field, .settings-avatar, .settings-cover-preview, .toggle-switch, .doke-btn)';
   panelHost.querySelectorAll(skeletonParts).forEach((part) => {
@@ -918,6 +919,7 @@
     if (loading) panelHost.setAttribute('aria-hidden', 'true');
     else panelHost.removeAttribute('aria-hidden');
     panelHost.hidden = state === 'error';
+    if (bootstrapSkeleton) bootstrapSkeleton.hidden = true;
     errorPanel.hidden = !failed;
     retryButton.disabled = !failed;
     if (failed) errorMessage.textContent = message;
@@ -963,6 +965,7 @@
       page: 'configuracoes',
       root: settingsRoot,
       waitFor: ['settings-data'],
+      pendingSelectors: '[data-settings-hydration-pending]',
       errorSelectors: [],
       skeletonMode: 'never',
       maxDuration: 10000,

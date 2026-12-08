@@ -57,7 +57,7 @@ body[data-page="carteira"] .wallet-empty-state--bank {
   justify-items: start;
   gap: var(--doke-space-2, 8px);
   padding: var(--doke-space-5, 20px);
-  border: 1px dashed rgba(23, 79, 125, 0.18);
+  border: 1px solid var(--wallet-bank-divider);
   border-radius: var(--radius-base, 14px);
   background: var(--wallet-bank-surface);
   box-shadow: none;
@@ -428,4 +428,11 @@ body[data-page="carteira"] :is(.wallet-bank-panel, .wallet-receivables-panel) {
     transition: none;
     transform: none;
   }
+}
+
+body[data-page="carteira"] .wallet-layout .wallet-empty-state--bank {
+  justify-items: start;
+  text-align: left;
+  background: var(--wallet-bank-surface);
+  padding: 16px;
 }

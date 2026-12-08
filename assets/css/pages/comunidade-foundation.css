@@ -5,11 +5,12 @@
 */
 
 @import url("../core/index.css?v=20260715-control-elevation-scope-v1");
+@import url("../components/search/search-bar.css?v=20261206-community-search-v1");
 @import url("./app-shell.css?v=20260715-control-elevation-scope-v1");
 @import url("./internal-shell.css?v=20260716-global-sidebar-authority-v1");
 @import url("../components/cards/card-grid-contract.css");
 @import url("../components/forms-actions/form-action-contract.css");
-@import url("../components/forms/form-stepper-compact.css?v=20260721-form-stepper-compact-v1");
+@import url("../components/forms/form-stepper-compact.css?v=20261205-form-composition-r4");
 @import url("../components/overlays/overlay-contract.css?v=20260715-modal-clean-lote2");
 @import url("../components/ui-surface-system.css?v=20260715-control-elevation-scope-v1");
 @import url("../patterns/responsive-layout-guards.css");
@@ -24,7 +25,7 @@
 @import url("../components/shell/desktop-base-stability.css?v=20260501-desktop-base-stability-v1");
 @import url("../components/shell/mobile-base-stability.css?v=20260501-mobile-base-stability-v1");
 
-@import url("./comunidade.css?v=20261204-community-entry-dialogs-v1");
+@import url("./comunidade.css?v=20261205-community-loading-r1");
 @import url("./comunidade/mobile-shell.css");
 @import url("./internal-action-surfaces.css?v=20260613-shared-context-actions-v1");
 @import url("./internal-list-pages.css?v=20260613-shared-context-actions-v1");
@@ -65,139 +66,4 @@ html.doke-community-document-reload body[data-page="comunidade"] .doke-document-
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-}
-
-/* 2026-07-13 community mobile hydration contract.
-   Skeletons mirror the real compact/discovery cards and never remain visible
-   after the page leaves the loading state. */
-body[data-page="comunidade"]:not([data-community-skeleton-visible="true"]) [data-community-hydration-skeleton],
-body[data-page="comunidade"][data-data-state="hydrated"] [data-community-hydration-skeleton],
-body[data-page="comunidade"][data-data-state="error"] [data-community-hydration-skeleton] {
-  display: none;
-}
-
-@media (max-width: 760px) {
-  body[data-page="comunidade"] [data-community-hydration-skeleton]:not([hidden]) {
-    display: grid;
-    gap: 24px;
-    padding: 16px var(--doke-mobile-shell-edge, 18px) 110px;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__section {
-    display: grid;
-    gap: 12px;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__section-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__heading {
-    inline-size: 52%;
-    block-size: 18px;
-    border-radius: 999px;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__view-all {
-    inline-size: 72px;
-    block-size: 14px;
-    border-radius: 999px;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__cards {
-    display: grid;
-    gap: 12px;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__card {
-    margin: 0;
-    padding: 14px;
-    min-block-size: 0;
-    border-radius: var(--radius-lg, 20px);
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__card--compact {
-    display: grid;
-    grid-template-columns: 76px minmax(0, 1fr);
-    gap: 12px;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__compact-media {
-    inline-size: 76px;
-    block-size: 76px;
-    border-radius: 16px;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__compact-copy {
-    display: grid;
-    align-content: center;
-    gap: 8px;
-    min-inline-size: 0;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__line {
-    display: block;
-    inline-size: 100%;
-    block-size: 11px;
-    border-radius: 999px;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__line--title {
-    inline-size: 72%;
-    block-size: 15px;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__line--short {
-    inline-size: 48%;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__compact-action,
-  body[data-page="comunidade"] .communities-hydration-skeleton__button {
-    inline-size: 104px;
-    block-size: 32px;
-    border-radius: 999px;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__subtitle {
-    inline-size: 68%;
-    block-size: 11px;
-    border-radius: 999px;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__filters {
-    display: flex;
-    gap: 8px;
-    overflow: hidden;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__filters > span {
-    flex: 0 0 88px;
-    block-size: 34px;
-    border-radius: 999px;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__cards--discover {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__card--discover {
-    display: grid;
-    grid-template-columns: 92px minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
-    gap: 8px 12px;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__media {
-    grid-row: 1 / -1;
-    inline-size: 92px;
-    block-size: 92px;
-    border-radius: 16px;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__code {
-    display: none;
-  }
 }

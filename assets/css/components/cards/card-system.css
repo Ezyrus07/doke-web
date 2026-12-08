@@ -1,25 +1,11 @@
 /*
   Doke Card System — Prompt 06
   Shared card tokens and contracts for service, order, message and profile cards.
-  This layer is intentionally loaded after page CSS while the legacy page styles are being absorbed.
+  Core defines the shared border, radius and elevation aliases.
 */
 
 :root {
-  --doke-card-bg: var(--color-surface);
-  --doke-card-bg-soft: var(--color-surface-muted);
-  --doke-card-border: var(--card-border-color);
-  --doke-card-border-line: var(--card-border-transparent);
-  --doke-card-border-line-subtle: var(--card-border-subtle);
-  --doke-card-border-line-same-surface: var(--card-border-same-surface);
   --doke-card-border-strong: var(--card-border-color);
-  --doke-card-shadow: var(--card-shadow);
-  --doke-card-shadow-hover: var(--card-shadow-hover);
-  --doke-card-radius-sm: var(--card-radius-sm);
-  --doke-card-radius: var(--card-radius);
-  --doke-card-radius-lg: var(--card-radius-lg);
-  --doke-card-padding-sm: var(--space-3);
-  --doke-card-padding: var(--space-4);
-  --doke-card-padding-lg: var(--space-5);
   --doke-card-gap-xs: 6px;
   --doke-card-gap-sm: var(--space-2);
   --doke-card-gap: var(--space-3);

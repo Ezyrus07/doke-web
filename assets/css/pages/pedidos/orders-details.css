@@ -1291,12 +1291,20 @@ body.orders-page-shell .orders-detail-page__body {
   gap: var(--doke-section-gap, 24px);
 }
 
-body.orders-page-shell .orders-detail-page__actions {
+body.orders-page-shell .orders-detail-page__actions:where(:not([hidden])) {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3, 12px);
-  padding-block-start: var(--space-3, 12px);
-  border-block-start: var(--border-soft);
+}
+
+@media (min-width: 1181px) {
+  body.orders-page-shell.orders-page-detail-mode .app-header.app-header--orders.home-side-meta :is(
+    .orders-page-actions,
+    [data-orders-header-search-open],
+    [data-orders-header-search]
+  ) {
+    display: none;
+  }
 }
 
 @media (min-width: 761px) {

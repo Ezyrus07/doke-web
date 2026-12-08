@@ -182,24 +182,11 @@ body.post-service-page-shell svg {
   align-content: center;
   gap: 8px;
   padding: 16px;
-  border: var(--form-upload-border, 1px dashed rgba(38, 116, 217, .34));
-  border-radius: var(--form-upload-radius, var(--radius-base));
-  background: var(--form-upload-bg, #fbfdff);
   color: var(--post-service-muted);
-  cursor: pointer;
 }
 
 .post-service-upload-card--main {
   min-height: 184px;
-  background: linear-gradient(180deg, #fbfdff, #f4f9ff);
-}
-
-.post-service-upload-card input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
 }
 
 .post-service-upload-card span {
@@ -226,12 +213,6 @@ body.post-service-page-shell svg {
   white-space: nowrap;
 }
 
-.post-service-upload-card.has-file {
-  border-color: rgba(41, 143, 127, 0.52);
-  background: rgba(41, 143, 127, 0.08);
-  box-shadow: var(--doke-shadow-action-success-card, 0 12px 28px rgba(41, 143, 127, 0.14));
-}
-
 .post-service-upload-card.has-file > span,
 .post-service-upload-card.has-file .post-service-upload-card__status {
   color: var(--color-secondary, #298f7f);
@@ -241,10 +222,6 @@ body.post-service-page-shell svg {
   content: "✓";
   margin-right: 6px;
   font-weight: 900;
-}
-
-.post-service-upload-card.has-file:focus-within {
-  box-shadow: var(--doke-shadow-action-success-card, 0 12px 28px rgba(41, 143, 127, 0.14)), var(--doke-interaction-focus-ring, 0 0 0 3px rgba(42, 95, 144, 0.18));
 }
 
 .post-service-more-media {

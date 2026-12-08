@@ -8,11 +8,12 @@
     <script src="assets/js/core/header-auth-surface-early.js?v=20260718-real-auth-only-v1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
 
-  <link rel="stylesheet" href="assets/css/pages/avaliacao-profissional-foundation.css?v=20260715-visual-hierarchy-v1-form-comfort-v1">
+  <link rel="stylesheet" href="assets/css/pages/avaliacao-profissional-foundation.css?v=20261205-form-loading-r1">
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
  <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20260713-global-v1">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
@@ -55,7 +56,7 @@
 
       <main class="page__content doke-page pro-review-screen" data-pro-review-page data-state-boundary="avaliacao-profissional" data-view-state="loading" aria-busy="true">
         <div class="page__content-inner container app-shell-page__workspace app-shell-page__workspace--clean doke-page-shell doke-page-stack doke-form-page-rail pro-review-screen__rail">
-<div class="doke-state-region doke-state-region--pending" data-state-region data-state-scope="avaliacao-profissional" aria-live="polite" hidden><p data-state-loading hidden data-review-hydration-pending class="doke-loading-state">Preparando sua avaliação...</p><p data-state-error hidden>Não foi possível carregar os dados da avaliação.</p></div>
+<div class="doke-state-region doke-state-region--pending" data-state-region data-state-scope="avaliacao-profissional" aria-live="polite"><p data-state-loading data-review-hydration-pending class="doke-loading-state">Preparando sua avaliação...</p><p data-state-error hidden>Não foi possível carregar os dados da avaliação.</p></div>
           <header class="pro-review-hero doke-form-page-top" aria-labelledby="pro-review-page-title" data-review-hydration-ready hidden>
             <h1 class="doke-form-page-title" id="pro-review-page-title">AVALIAÇÃO</h1>
             <p class="doke-form-page-description">Revise o atendimento, dê sua nota e envie com segurança.</p>
@@ -141,16 +142,16 @@
 
   <script src="assets/js/core/navigation-registry.js?v=20260701-navigation-registry-v1" defer></script>
   <script src="assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1" defer></script>
-  <script src="assets/js/core/page-hydration.js?v=20260714-remaining-pages-v1" defer></script>
+  <script src="assets/js/core/page-hydration.js?v=20261205-home-results-loading-r1" defer></script>
   <script src="assets/js/core/app.js?v=20260719-notification-live-sync-v1" defer></script>
   <script src="assets/js/components/operational-event-toast.js?v=20260702-sidebar-quick-alert-flow-v1" defer></script>
-  <script src="assets/js/core/stable-shell-router.js?v=20260721-profile-atomic-route-v1" defer></script>
+  <script src="assets/js/core/stable-shell-router.js?v=20261205-home-results-loading-r1" defer></script>
   <script src="assets/js/repositories/messages-repository.js?v=20260719-singleton-client-v1" defer></script>
   <script src="assets/js/core/notification-event.js?v=20260808-ux-notif-002-v1" defer></script>
   <script src="assets/js/repositories/notifications-repository.js?v=20260719-live-sync-poll-v1" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="assets/js/core/supabase-config.js?v=20260719-singleton-client-v1" defer></script>
-<script src="assets/js/repositories/orders-repository.js?v=20260719-singleton-client-v1" defer></script>
+<script src="assets/js/repositories/orders-repository.js?v=20261205-orders-authority-navigation-r2" defer></script>
   <script src="assets/js/repositories/reviews-repository.js?v=20260712-canonical-review-v1" defer></script>
   <script src="assets/js/repositories/wallet-repository.js?v=20260712-completion-release-v1" defer></script>
   <script src="assets/js/repositories/finance-repository.js?v=20260719-singleton-client-v1" defer></script>
@@ -168,7 +169,7 @@
   <script src="assets/js/services/mock-data-service.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/services/profile-service.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/services/search-service.js?v=20260501-stage31-domain-services" defer></script>
-  <script src="assets/js/services/orders-service.js?v=20260712-canonical-review-v1" defer></script>
+  <script src="assets/js/services/orders-service.js?v=20261205-orders-authority-navigation-r2" defer></script>
   <script src="assets/js/services/message-command-executor.js?v=20260802-msg-a07-v1"></script>
   <script src="assets/js/services/message-service.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/services/notification-service.js?v=20260712-canonical-review-v1" defer></script>

@@ -92,20 +92,10 @@ body.professional-verification-page-shell svg {
   line-height: 1.55;
 }
 
-.professional-verification-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px 18px;
-}
-
 .professional-verification-field {
   display: grid;
   gap: 8px;
   min-width: 0;
-}
-
-.professional-verification-field--full {
-  grid-column: 1 / -1;
 }
 
 .professional-verification-field > span {
@@ -127,49 +117,12 @@ body.professional-verification-page-shell svg {
 }
 
 .professional-verification-upload-card {
-  position: relative;
   min-height: 118px;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 12px;
   align-items: center;
   padding: 16px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: #f8fbfe;
-  box-shadow: var(--verification-micro-shadow);
-  cursor: pointer;
-  transition: background-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
-}
-
-.professional-verification-upload-card:hover {
-  border: 0;
-  background: #fff;
-  box-shadow: var(--verification-micro-shadow-hover);
-  transform: translateY(-1px);
-}
-
-.professional-verification-upload-card:focus-within {
-  border: 0;
-  outline: 0;
-  background: #fff;
-  box-shadow: var(--verification-focus-shadow);
-}
-
-.professional-verification-upload-card.has-file {
-  border: 0;
-  background: rgba(22, 184, 149, 0.07);
-  box-shadow:
-    0 0 0 1px rgba(22, 139, 111, 0.025),
-    0 3px 10px rgba(22, 139, 111, 0.055);
-}
-
-.professional-verification-upload-card input[type="file"] {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
 }
 
 .professional-verification-upload-card__icon {
@@ -341,14 +294,12 @@ body.professional-verification-page-shell svg {
 }
 
 @media (max-width: 900px) {
-  .professional-verification-grid,
   .professional-verification-upload-grid,
   .professional-verification-review {
     grid-template-columns: 1fr;
   }
 
-  .professional-verification-review__wide,
-  .professional-verification-field--full {
+  .professional-verification-review__wide {
     grid-column: auto;
   }
 }

@@ -506,9 +506,11 @@ function extractIdempotencyKey(payload, options) {
     var activeBoundaryProvider = boundaryStatus && boundaryStatus.activeProvider || 'mock';
     var apiReady = boundaryStatus ? boundaryStatus.apiReady === true : false;
     var ordersApiActive = activeBoundaryProvider === 'api' && apiReady;
-    var ordersRemoteReadActive = ordersReadProvider === 'supabase-read';
-    var mockDevelopmentActive = config.ordersMockDevelopment === true
-      || (environment === 'local' && ordersReadProvider === 'mock');
+    var repository = getRepository();
+    var readStatus = repository && typeof repository.getProviderStatus === 'function' ? repository.getProviderStatus() : null;
+    var ordersRemoteReadActive = readStatus ? readStatus.remoteReadActive : ordersReadProvider === 'supabase-read';
+    var mockDevelopmentActive = readStatus ? readStatus.mockDevelopmentActive : false;
+    if (ordersRemoteReadActive) ordersReadProvider = 'supabase-read';
     var writeCanaryStatus = getOrdersWriteCanaryStatus();
     var activeProvider = writeCanaryStatus.active
       ? writeCanaryStatus.ordersProvider

@@ -15,9 +15,9 @@
     <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
-  <link rel="stylesheet" href="assets/css/core/index.css?v=20260718-seller-identity-v1">
+  <link rel="stylesheet" href="assets/css/core/index.css?v=20261204-interface-state-v1">
   <link rel="stylesheet" href="assets/css/pages/app-shell.css?v=20260715-control-elevation-scope-v1">
-  <link rel="stylesheet" href="assets/css/pages/search-results.css?v=20260718-seller-identity-v1">
+  <link rel="stylesheet" href="assets/css/pages/search-results.css?v=20261204-interface-state-v1">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
   <meta name="application-name" content="Kontrat">
   <meta property="og:site_name" content="Kontrat">
@@ -387,7 +387,7 @@
                 ></div>
                 <div
                   class="results-inline-empty doke-empty-state"
-                  data-results-inline-empty data-list-empty
+                  data-results-inline-empty
                   role="status"
                   aria-live="polite"
                   hidden
@@ -415,7 +415,7 @@
                   </div>
                 </div>
 
-                <div class="results-loading results-loading--skeleton" data-results-loading data-list-loading role="status" aria-live="polite">
+                <div class="results-loading results-loading--skeleton" data-results-loading role="status" aria-live="polite" hidden>
                   <span class="results-query-skeleton__status">Carregando resultados da busca.</span>
                   <div class="results-hydration-skeleton__cards" data-results-query-cards aria-hidden="true"></div>
                 </div>
@@ -600,10 +600,10 @@
 
     <script src="assets/js/core/navigation-registry.js?v=20260701-navigation-registry-v1"></script>
     <script src="assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1" defer></script>
-    <script src="assets/js/core/page-hydration.js?v=20260628-stable-transition-v5" defer></script>
+    <script src="assets/js/core/page-hydration.js?v=20261205-home-results-loading-r1" defer></script>
     <script src="assets/js/core/app.js?v=20260719-notification-live-sync-v1" defer></script>
     <script src="assets/js/components/operational-event-toast.js?v=20260702-sidebar-quick-alert-flow-v1" defer></script>
-    <script src="assets/js/core/stable-shell-router.js?v=20260721-profile-atomic-route-v1" defer></script>
+    <script src="assets/js/core/stable-shell-router.js?v=20261205-home-results-loading-r1" defer></script>
     <script src="assets/js/repositories/services-repository.js?v=20260720-moderation-flow-v1"></script>
     <script src="assets/js/services/services-service.js?v=20260720-moderation-flow-v1"></script>
     <script src="assets/js/repositories/favorites-repository.js?v=20260728-search-a03-v1"></script>
@@ -632,7 +632,7 @@
   <script src="assets/js/services/mock-repository-provider.js?v=20260511-data-ready-v1" defer></script>
   <script src="assets/js/services/page-data-orchestrator.js?v=20260628-swr-v1" defer></script>
   <script src="assets/js/core/list-state.js?v=20260511-data-ready-v1" defer></script>
-  <script src="assets/js/pages/resultados-data-controller.js?v=20260714-results-state-authority-v1" defer></script>
+  <script src="assets/js/pages/resultados-data-controller.js?v=20261204-interface-state-v1" defer></script>
   <script src="assets/js/services/mock-data-service.js?v=20260628-swr-v1" defer></script>
   <script src="assets/js/services/profile-service.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/services/order-service.js?v=20260501-stage31-domain-services" defer></script>

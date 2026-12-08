@@ -7,11 +7,12 @@
     <script src="assets/js/core/header-auth-surface-early.js?v=20260718-real-auth-only-v1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
 
-  <link rel="stylesheet" href="assets/css/pages/ajuda-foundation.css?v=20260715-help-hierarchy-v1">
+  <link rel="stylesheet" href="assets/css/pages/ajuda-foundation.css?v=20261207-search-v3">
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
  <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20260713-global-v1">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
@@ -92,11 +93,11 @@
               </div>
             </header>
 
-            <form class="help-center-search doke-search-panel__form doke-search-pill doke-search-pill--toolbar" data-help-search-form role="search" aria-label="Buscar artigos de ajuda" novalidate autocomplete="off">
-              <label class="doke-search-panel__field doke-search-pill__field" for="help-center-search-input">
+            <form class="help-center-search doke-search-pill doke-search-pill--toolbar" data-help-search-form role="search" aria-label="Buscar artigos de ajuda" novalidate autocomplete="off">
+              <label class="doke-search-pill__field" for="help-center-search-input">
                 <input id="help-center-search-input" class="doke-search-panel__input doke-search-pill__input doke-input" type="search" aria-label="Buscar artigos de ajuda" data-help-search placeholder="Como podemos ajudar?" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
               </label>
-              <button class="doke-search-panel__button doke-search-pill__button" type="submit" aria-label="Buscar ajuda">
+              <button class="doke-search-pill__button" type="submit" aria-label="Buscar ajuda">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="m20 20-4.2-4.2"></path></svg>
               </button>
             </form>
@@ -110,48 +111,49 @@
               <button class="help-tab doke-tab-pill" type="button" data-help-filter="seguranca" aria-pressed="false"><span>Segurança</span></button>
             </div>
 
+            <section class="help-topics" aria-labelledby="help-topics-title">
+              <header class="help-section-header">
+                <div>
+                  <h2 id="help-topics-title">Assuntos de ajuda</h2>
+                  <p>Escolha uma área para encontrar as orientações mais relevantes.</p>
+                </div>
+              </header>
+              <div class="help-topic-list" data-help-cards>
+                <article class="help-topic-card content-surface content-surface--interactive" data-help-card data-help-category="conta" id="conta">
+                  <span class="help-topic-card__icon content-surface-icon content-surface-icon--topic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"></circle><path d="M5.8 19c1.1-3 3.4-4.5 6.2-4.5S17.1 16 18.2 19"></path></svg></span>
+                  <div><h3>Minha conta</h3><p>Perfil, dados pessoais e preferências.</p></div>
+                  <span class="help-topic-card__arrow" aria-hidden="true">›</span>
+                </article>
+                <article class="help-topic-card content-surface content-surface--interactive" data-help-card data-help-category="pagamentos" id="pagamentos">
+                  <span class="help-topic-card__icon content-surface-icon content-surface-icon--topic"><svg viewBox="0 0 24 24"><path d="M5 7.5h13.2A1.8 1.8 0 0 1 20 9.3v7.4a1.8 1.8 0 0 1-1.8 1.8H5.8A1.8 1.8 0 0 1 4 16.7V7.8A1.8 1.8 0 0 1 5.8 6H16"></path><path d="M16.5 12h2.3v2.5h-2.3a1.25 1.25 0 0 1 0-2.5Z"></path></svg></span>
+                  <div><h3>Pagamentos e carteira</h3><p>Pagamentos, taxas, saques e saldo.</p></div>
+                  <span class="help-topic-card__arrow" aria-hidden="true">›</span>
+                </article>
+                <article class="help-topic-card content-surface content-surface--interactive" data-help-card data-help-category="servicos" id="anunciar">
+                  <span class="help-topic-card__icon content-surface-icon content-surface-icon--topic"><svg viewBox="0 0 24 24"><path d="M5 13.5V10l10-4v12l-10-4z"></path><path d="M15 9.5h2.2A2.8 2.8 0 0 1 20 12.3v.4a2.8 2.8 0 0 1-2.8 2.8H15"></path><path d="M7.5 14.5v2.2a1.8 1.8 0 0 0 1.8 1.8h1.2"></path></svg></span>
+                  <div><h3>Anunciar serviço</h3><p>Criação, revisão e divulgação de anúncios.</p></div>
+                  <span class="help-topic-card__arrow" aria-hidden="true">›</span>
+                </article>
+                <article class="help-topic-card content-surface content-surface--interactive" data-help-card data-help-category="servicos" id="contratar">
+                  <span class="help-topic-card__icon content-surface-icon content-surface-icon--topic"><svg viewBox="0 0 24 24"><path d="M8 7V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1"></path><rect x="4" y="7" width="16" height="12" rx="2.2"></rect></svg></span>
+                  <div><h3>Contratar profissionais</h3><p>Busca, contratação e acompanhamento seguro.</p></div>
+                  <span class="help-topic-card__arrow" aria-hidden="true">›</span>
+                </article>
+                <article class="help-topic-card content-surface content-surface--interactive" data-help-card data-help-category="comunidades" id="comunidades">
+                  <span class="help-topic-card__icon content-surface-icon content-surface-icon--topic"><svg viewBox="0 0 24 24"><circle cx="8" cy="10" r="2.3"></circle><circle cx="16" cy="9" r="2.3"></circle><path d="M3.8 18c.7-2.1 2.5-3.4 5-3.4 2.4 0 4.2 1.2 4.9 3.4"></path><path d="M12.8 18c.5-1.6 1.9-2.7 3.9-2.7 1.9 0 3.2 1 3.8 2.7"></path></svg></span>
+                  <div><h3>Comunidades</h3><p>Participação, convites e colaboração.</p></div>
+                  <span class="help-topic-card__arrow" aria-hidden="true">›</span>
+                </article>
+                <article class="help-topic-card content-surface content-surface--interactive" data-help-card data-help-category="seguranca" id="seguranca">
+                  <span class="help-topic-card__icon content-surface-icon content-surface-icon--topic"><svg viewBox="0 0 24 24"><path d="M12 4 6 6.5V12c0 4.2 2.6 6.7 6 8 3.4-1.3 6-3.8 6-8V6.5L12 4Z"></path></svg></span>
+                  <div><h3>Segurança</h3><p>Proteção da conta e boas práticas.</p></div>
+                  <span class="help-topic-card__arrow" aria-hidden="true">›</span>
+                </article>
+              </div>
+            </section>
+
             <div class="help-center__layout">
               <div class="help-center__main">
-                <section class="help-topics" aria-labelledby="help-topics-title">
-                  <header class="help-section-header">
-                    <div>
-                      <h2 id="help-topics-title">Assuntos de ajuda</h2>
-                      <p>Escolha uma área para encontrar as orientações mais relevantes.</p>
-                    </div>
-                  </header>
-                  <div class="help-topic-list" data-help-cards>
-                    <article class="help-topic-card content-surface content-surface--interactive" data-help-card data-help-category="conta" id="conta">
-                      <span class="help-topic-card__icon content-surface-icon content-surface-icon--topic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"></circle><path d="M5.8 19c1.1-3 3.4-4.5 6.2-4.5S17.1 16 18.2 19"></path></svg></span>
-                      <div><h3>Minha conta</h3><p>Perfil, dados pessoais e preferências.</p></div>
-                      <span class="help-topic-card__arrow" aria-hidden="true">›</span>
-                    </article>
-                    <article class="help-topic-card content-surface content-surface--interactive" data-help-card data-help-category="pagamentos" id="pagamentos">
-                      <span class="help-topic-card__icon content-surface-icon content-surface-icon--topic"><svg viewBox="0 0 24 24"><path d="M5 7.5h13.2A1.8 1.8 0 0 1 20 9.3v7.4a1.8 1.8 0 0 1-1.8 1.8H5.8A1.8 1.8 0 0 1 4 16.7V7.8A1.8 1.8 0 0 1 5.8 6H16"></path><path d="M16.5 12h2.3v2.5h-2.3a1.25 1.25 0 0 1 0-2.5Z"></path></svg></span>
-                      <div><h3>Pagamentos e carteira</h3><p>Pagamentos, taxas, saques e saldo.</p></div>
-                      <span class="help-topic-card__arrow" aria-hidden="true">›</span>
-                    </article>
-                    <article class="help-topic-card content-surface content-surface--interactive" data-help-card data-help-category="servicos" id="anunciar">
-                      <span class="help-topic-card__icon content-surface-icon content-surface-icon--topic"><svg viewBox="0 0 24 24"><path d="M5 13.5V10l10-4v12l-10-4z"></path><path d="M15 9.5h2.2A2.8 2.8 0 0 1 20 12.3v.4a2.8 2.8 0 0 1-2.8 2.8H15"></path><path d="M7.5 14.5v2.2a1.8 1.8 0 0 0 1.8 1.8h1.2"></path></svg></span>
-                      <div><h3>Anunciar serviço</h3><p>Criação, revisão e divulgação de anúncios.</p></div>
-                      <span class="help-topic-card__arrow" aria-hidden="true">›</span>
-                    </article>
-                    <article class="help-topic-card content-surface content-surface--interactive" data-help-card data-help-category="servicos" id="contratar">
-                      <span class="help-topic-card__icon content-surface-icon content-surface-icon--topic"><svg viewBox="0 0 24 24"><path d="M8 7V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1"></path><rect x="4" y="7" width="16" height="12" rx="2.2"></rect></svg></span>
-                      <div><h3>Contratar profissionais</h3><p>Busca, contratação e acompanhamento seguro.</p></div>
-                      <span class="help-topic-card__arrow" aria-hidden="true">›</span>
-                    </article>
-                    <article class="help-topic-card content-surface content-surface--interactive" data-help-card data-help-category="comunidades" id="comunidades">
-                      <span class="help-topic-card__icon content-surface-icon content-surface-icon--topic"><svg viewBox="0 0 24 24"><circle cx="8" cy="10" r="2.3"></circle><circle cx="16" cy="9" r="2.3"></circle><path d="M3.8 18c.7-2.1 2.5-3.4 5-3.4 2.4 0 4.2 1.2 4.9 3.4"></path><path d="M12.8 18c.5-1.6 1.9-2.7 3.9-2.7 1.9 0 3.2 1 3.8 2.7"></path></svg></span>
-                      <div><h3>Comunidades</h3><p>Participação, convites e colaboração.</p></div>
-                      <span class="help-topic-card__arrow" aria-hidden="true">›</span>
-                    </article>
-                    <article class="help-topic-card content-surface content-surface--interactive" data-help-card data-help-category="seguranca" id="seguranca">
-                      <span class="help-topic-card__icon content-surface-icon content-surface-icon--topic"><svg viewBox="0 0 24 24"><path d="M12 4 6 6.5V12c0 4.2 2.6 6.7 6 8 3.4-1.3 6-3.8 6-8V6.5L12 4Z"></path></svg></span>
-                      <div><h3>Segurança</h3><p>Proteção da conta e boas práticas.</p></div>
-                      <span class="help-topic-card__arrow" aria-hidden="true">›</span>
-                    </article>
-                  </div>
-                </section>
 
                 <section class="help-faq content-surface" aria-labelledby="help-faq-title">
                   <h2 id="help-faq-title">Perguntas frequentes</h2>
@@ -266,10 +268,10 @@
   <script src="assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1" defer></script>
   <script src="assets/js/core/app.js?v=20260719-notification-live-sync-v1" defer></script>
   <script src="assets/js/components/operational-event-toast.js?v=20260702-sidebar-quick-alert-flow-v1" defer></script>
-  <script src="assets/js/core/page-hydration.js?v=20260716-static-route-policy-v1" defer></script>
+  <script src="assets/js/core/page-hydration.js?v=20261205-home-results-loading-r1" defer></script>
   <script src="assets/js/core/experience-runtime.js?v=20260712-experience-runtime-v1" defer></script>
 <script defer src="assets/js/core/form-experience-core.js?v=20260712-form-core-v1"></script>
-  <script src="assets/js/core/stable-shell-router.js?v=20260721-profile-atomic-route-v1" defer></script>
+  <script src="assets/js/core/stable-shell-router.js?v=20261205-home-results-loading-r1" defer></script>
   <script src="assets/js/components/help/help-drawer.js?v=20260518-help-center-v1" defer></script>
   <script src="assets/js/pages/support-help-experience.js?v=20260712-support-draft-v1" defer></script>
   <script src="assets/js/pages/ajuda.js?v=20260712-support-draft-v1" defer></script>

@@ -207,3 +207,14 @@ body[data-page="comunidade"] .communities-load-more__button {
     transform: none;
   }
 }
+
+/* Discovery layout only: search anatomy belongs to the shared search pill. */
+body[data-page="comunidade"] .community-discovery-search {
+  margin-block: 12px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+/* Filtered cards must honor their native hidden state. */
+body[data-page="comunidade"] .communities-v2-grid > .community-discover-card[hidden] {
+  display: none;
+}

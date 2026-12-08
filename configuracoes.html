@@ -11,7 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2" defer></script>
-  <link rel="stylesheet" href="assets/css/pages/configuracoes-foundation.css?v=20260716-static-shadow-clean-v1">
+  <link rel="stylesheet" href="assets/css/pages/configuracoes-foundation.css?v=20261205-settings-loading-r1">
   <link rel="stylesheet" href="assets/css/components/search/workspace-search.css?v=20261204-workspace-anatomy-v1">
 <script>document.documentElement.classList.add('doke-mobile-shell-pending');</script>
     <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3" defer></script>
@@ -131,7 +131,15 @@
                 </section>
 
               </div>
-              <div class="settings-panels" data-settings-panels data-settings-panel-skeleton aria-hidden="true" inert>
+              <section class="settings-panel-bootstrap doke-page-hydration-skeleton doke-page-hydration-skeleton__surface" data-settings-hydration-pending aria-hidden="true">
+                <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span>
+                <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span>
+                <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span>
+                <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span>
+                <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span>
+                <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span>
+              </section>
+              <div class="settings-panels" data-settings-panels data-settings-hydration-ready hidden data-settings-panel-skeleton aria-hidden="true" inert>
               <section class="settings-panel is-active" data-settings-panel="profile" aria-labelledby="settings-profile-title">
                 <article class="settings-card settings-card--profile doke-settings-surface doke-profile-card">
                   <header class="settings-card__header doke-settings-surface__header">
@@ -274,7 +282,7 @@
                     <form class="settings-form" aria-label="Preferências de pagamentos">
                       <div class="settings-form-grid">
                         <label class="settings-field doke-field"><span>Método preferido</span><select class="doke-select" data-ui-select name="preferredMethod" data-settings-field="payments.preferredMethod"><option>Cartão principal</option><option>PIX</option><option>Escolher em cada pedido</option></select></label>
-                        <label class="settings-field doke-field"><span>Chave PIX</span><input class="doke-input" type="text" name="pixKey" placeholder="CPF, e-mail, telefone ou chave aleatória" data-settings-field="payments.pixKey" /></label>
+                        <label class="settings-field doke-field"><span>Chave PIX</span><input class="doke-input" type="text" name="pixKey" placeholder="CPF, e-mail, tel. ou aleatória" data-settings-field="payments.pixKey" /></label>
                         <label class="settings-field doke-field"><span>Repasse profissional</span><select class="doke-select" data-ui-select name="payoutSchedule" data-settings-field="payments.payoutSchedule"><option>Após conclusão do pedido</option><option>Semanal</option><option>Mensal</option></select></label>
                         <label class="settings-field doke-field"><span>Nome no comprovante</span><input class="doke-input" type="text" name="receiptDisplayName" placeholder="Ex: Gabriel Pinturas" data-settings-field="payments.receiptDisplayName" /></label>
                       </div>
@@ -361,7 +369,7 @@
                       <div class="settings-form-grid">
                         <label class="settings-field doke-field"><span>Cidade base</span><input class="doke-input" type="text" name="baseCity" placeholder="Informe sua cidade base" data-settings-field="professional.baseCity" /></label>
                         <label class="settings-field doke-field"><span>Raio de atendimento</span><select class="doke-select" data-ui-select name="serviceRadius" data-settings-field="professional.serviceRadius"><option>Até 5 km</option><option>Até 10 km</option><option>Até 20 km</option><option>Toda a cidade</option></select></label>
-                        <label class="settings-field settings-field--full doke-field"><span>Bairros atendidos</span><input class="doke-input" type="text" name="neighborhoods" placeholder="Ex: Pituba, Barra, Rio Vermelho, Centro" data-settings-field="professional.neighborhoods" /></label>
+                        <label class="settings-field settings-field--full doke-field"><span>Bairros atendidos</span><input class="doke-input" type="text" name="neighborhoods" placeholder="Ex.: Pituba, Barra, Centro" data-settings-field="professional.neighborhoods" /></label>
                       </div>
                     </section>
 
@@ -618,8 +626,8 @@
     <script src="assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1" defer></script>
     <script src="assets/js/core/app.js?v=20260719-notification-live-sync-v1" defer></script>
     <script src="assets/js/components/operational-event-toast.js?v=20260702-sidebar-quick-alert-flow-v1" defer></script>
-    <script src="assets/js/core/page-hydration.js?v=20260713-shared-page-hydration-v1" defer></script>
-    <script src="assets/js/core/stable-shell-router.js?v=20260721-profile-atomic-route-v1" defer></script>
+    <script src="assets/js/core/page-hydration.js?v=20261205-home-results-loading-r1" defer></script>
+    <script src="assets/js/core/stable-shell-router.js?v=20261205-home-results-loading-r1" defer></script>
     <script src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture" defer></script>
     <script src="assets/js/ui/mobile-drawer.js" defer></script>
     <script src="assets/js/ui/mobile-drawer-standard.js?v=20260701-drawer-detail-contract-v1" defer></script>
@@ -634,7 +642,7 @@
     <script src="assets/js/services/mock-data-service.js?v=20260501-stage31-domain-services" defer></script>
     <script src="assets/js/repositories/users-repository.js?v=20260717-professional-activation-v2" defer></script>
     <script src="assets/js/services/profile-service.js?v=20260719-profile-media-storage-v1" defer></script>
-    <script src="assets/js/pages/configuracoes.js?v=20260714-profile-lifecycle-v1" defer></script>
+    <script src="assets/js/pages/configuracoes.js?v=20261205-settings-loading-r1" defer></script>
     <script src="assets/js/services/search-service.js?v=20260501-stage31-domain-services" defer></script>
     <script src="assets/js/services/order-service.js?v=20260501-stage31-domain-services" defer></script>
     <script src="assets/js/services/message-command-executor.js?v=20260802-msg-a07-v1"></script>

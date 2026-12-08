@@ -190,3 +190,27 @@ body[data-page="home"] :is(
 ) {
   border-color: transparent;
 }
+
+/* Keep page-level skeleton and ready rails mutually exclusive during hydration. */
+body[data-page="home"] [data-state-boundary="index"][data-page-hydration="hydrating"][data-page-hydration-skeleton="on"] [data-home-hydration-ready] {
+  display: none;
+}
+
+/* Featured list state must win over rail layout. */
+html.home-index-root body.home-index-shell .featured-services #featured-services-track.service-grid[data-home-list="featured-services"][hidden] { display: none; }
+
+/* More services: list feedback has its own state layout, never a rail item. */
+html.home-index-root body.home-index-shell section.more-services.more-services [data-more-services-load-host][hidden],
+html.home-index-root body.home-index-shell section.more-services.more-services [data-more-services-load][hidden],
+html.home-index-root body.home-index-shell section.more-services [data-list-empty][hidden],
+html.home-index-root body.home-index-shell section.more-services [data-more-services-grid][hidden] {
+  display: none;
+}
+
+html.home-index-root body.home-index-shell section.more-services [data-list-empty]:not([hidden]) {
+  margin-top: var(--doke-space-4, 16px);
+  --doke-list-state-min-height: 160px;
+  --doke-list-state-shadow: none;
+  --doke-list-state-border: 0;
+  align-content: center;
+}

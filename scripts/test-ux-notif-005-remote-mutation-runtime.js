@@ -13,6 +13,8 @@ let realtimeHandler = null;
 let rpcMode = 'success';
 let fetchMode = 'success';
 let remoteRows = [];
+let remoteQueries = 0;
+let storageWrites = 0;
 
 class CustomEventStub {
   constructor(type, options = {}) {
@@ -23,7 +25,7 @@ class CustomEventStub {
 
 const localStorageStub = {
   getItem(key) { return storage.has(key) ? storage.get(key) : null; },
-  setItem(key, value) { storage.set(key, String(value)); },
+  setItem(key, value) { storageWrites += 1; storage.set(key, String(value)); },
   removeItem(key) { storage.delete(key); }
 };
 
@@ -119,6 +121,7 @@ const client = {
     return {
       select() { return this; },
       order() {
+        remoteQueries += 1;
         if (fetchMode === 'reject') return Promise.reject(new Error('remote-list-offline'));
         return Promise.resolve({ data: remoteRows.slice(), error: null });
       }
@@ -263,6 +266,31 @@ function syncedEvents() {
   assert.equal(fallbackList.some((item) => item.id === 'notif-remote-list'), true);
   assert(syncedEvents().some((detail) => detail.source === 'local-fallback' && detail.freshness === 'DEGRADED'));
 
+  // Inbox and background badge refresh must share one confirmed fetch.
+  repository.clearLocal();
+  repository.clearCache();
+  fetchMode = 'success';
+  remoteRows = Array.from({ length: 100 }, (_, i) => rowFor('batch-' + i));
+  remoteQueries = 0;
+  storageWrites = 0;
+  const [confirmed, background] = await Promise.all([
+    repository.list({ currentUser: true, requireConfirmedList: true }),
+    repository.list({ currentUser: true, fresh: true })
+  ]);
+  assert.equal(confirmed.length, 100);
+  assert.equal(background.length, 100);
+  assert.equal(remoteQueries, 1, 'concurrent refreshes must share one query');
+  assert(storageWrites <= 4, 'remote persistence must be batched');
+  repository.clearCache();
+  fetchMode = 'reject';
+  remoteQueries = 0;
+  const outcomes = await Promise.allSettled([
+    repository.list({ currentUser: true, requireConfirmedList: true }),
+    repository.list({ currentUser: true, fresh: true })
+  ]);
+  assert.equal(outcomes[0].status, 'rejected');
+  assert.equal(outcomes[1].status, 'fulfilled');
+  assert.equal(remoteQueries, 1);
   console.log('[ux-notif-005-remote-mutation-runtime] ok');
   console.log('- remote mutation success/failure, pending retry, pending create, realtime and degraded fallback validated');
 })().finally(() => {

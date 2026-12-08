@@ -950,7 +950,7 @@
     });
   };
 
-  const showMessagesInitializationError = (root, error) => {
+  const showMessagesInitializationError = (root, error, hydration = null) => {
     if (!root) return;
     root.dataset.messagesReady = "error";
     root.dataset.pageHydration = "error";
@@ -958,10 +958,13 @@
     root.setAttribute("aria-busy", "false");
     root.querySelectorAll("[data-messages-hydration-skeleton], [data-messages-hydration-ready], [data-messages-empty]").forEach((node) => {
       node.hidden = true;
+      node.setAttribute("aria-hidden", "true");
     });
+    if (hydration?.isHydrating() && root.isConnected) hydration.error(error, { source: "messages-initialization" });
     const errorNode = root.querySelector("[data-state-error]");
     if (!errorNode) return;
     errorNode.hidden = false;
+    errorNode.removeAttribute("aria-hidden");
     errorNode.textContent = error?.message || "Não foi possível iniciar as mensagens.";
     if (!errorNode.querySelector("[data-messages-init-retry]")) {
       const retry = document.createElement("button");
@@ -975,10 +978,12 @@
         root.dataset.viewState = "loading";
         root.setAttribute("aria-busy", "true");
         errorNode.hidden = true;
+        errorNode.setAttribute("aria-hidden", "true");
         root.querySelectorAll("[data-messages-hydration-skeleton]").forEach((node) => {
           node.hidden = false;
+          node.setAttribute("aria-hidden", "false");
         });
-        Promise.resolve(window.DokeInitMessages?.()).catch((retryError) => {
+        Promise.resolve(window.DokeInitMessages?.({ retry: true })).catch((retryError) => {
           showMessagesInitializationError(root, retryError);
         });
       });
@@ -1005,7 +1010,7 @@
   window.addEventListener("pagehide", clearMessagesRouteState);
   window.addEventListener("beforeunload", clearMessagesRouteState);
 
-  const initMessagesPage = () => {
+  const initMessagesPage = (options = {}) => {
     const root = document.querySelector("[data-messages-page]");
     if (!root) return Promise.resolve(null);
     if (root.dataset.messagesReady === "true" || root.dataset.messagesReady === "initializing") {
@@ -1069,7 +1074,7 @@
       emptySelectors: ['[data-messages-empty]'],
       skeletonSelectors: ['[data-messages-hydration-skeleton]'],
       readySelectors: ['[data-messages-hydration-ready]:not([data-messages-composer])'],
-      skeletonMode: 'hard-load',
+      skeletonMode: options.retry === true ? 'always' : 'hard-load',
       readyPolicy: 'internal-immediate',
       preserveReadyDuringHydration: true,
       waitFor: ['dom', 'auth', 'local-conversations'],
@@ -2021,7 +2026,7 @@
 
     const openMessagesOrderDetail = (trigger) => {
       const conversation = conversations[activeId];
-      if (!conversation) { releaseNotificationAction(); return; }
+      if (!conversation) return;
       const layer = createMessagesOrderDetailLayer();
       const drawer = layer.querySelector(".orders-detail-drawer");
       activeOrderDetailTrigger = trigger || null;
@@ -3577,7 +3582,7 @@
       syncHeaderControls();
     });
 
-    root.addEventListener("click", (event) => {
+    const handleOrderActionClick = (event) => {
       const acceptOrderButton = event.target.closest("[data-messages-accept-order]");
       const declineOrderButton = event.target.closest("[data-messages-decline-order]");
       const cancelOrderButton = event.target.closest("[data-messages-cancel-order]");
@@ -3684,7 +3689,9 @@
       event.preventDefault();
       event.stopPropagation();
       openMessagesOrderDetail(detailButton);
-    });
+    };
+    root.addEventListener("click", handleOrderActionClick);
+    addRouteCleanup(() => root.removeEventListener("click", handleOrderActionClick));
 
     const handleOrderDetailDocumentClick = (event) => {
       const closeButton = event.target.closest("[data-messages-order-detail-close]");
@@ -3807,7 +3814,7 @@
       } catch (error) {
         if (version === conversationRefreshVersion && scope === getConversationScopeKey() && root.isConnected) {
           root.dataset.messagesReady = 'false';
-          showMessagesInitializationError(root, error);
+          showMessagesInitializationError(root, error, hydration);
         }
       }
     };
@@ -3836,7 +3843,7 @@
       const access = window.Doke?.services?.accountAccess;
       if (!access?.guardPage) {
         const error = new Error('A autoridade de acesso da conta não está disponível.');
-        showMessagesInitializationError(root, error);
+        showMessagesInitializationError(root, error, hydration);
         return Promise.resolve(null);
       }
 
@@ -3853,7 +3860,7 @@
         return result;
       }).catch((error) => {
         accountAuthorized = false;
-        showMessagesInitializationError(root, error);
+        showMessagesInitializationError(root, error, hydration);
         return null;
       });
     };
@@ -4770,14 +4777,14 @@
     }
 
     window.DokeMessagesInitTask = Promise.resolve(accessTask).catch((error) => {
-      showMessagesInitializationError(root, error);
+      showMessagesInitializationError(root, error, hydration);
       console.error("[DokeMessages:init]", error);
       return null;
     });
     return window.DokeMessagesInitTask;
     } catch (error) {
       clearMessagesRouteState();
-      showMessagesInitializationError(root, error);
+      showMessagesInitializationError(root, error, hydration);
       console.error("[DokeMessages:init]", error);
       window.DokeMessagesInitTask = Promise.resolve(null);
       return window.DokeMessagesInitTask;

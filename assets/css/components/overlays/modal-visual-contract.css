@@ -200,7 +200,7 @@
   max-width: min(760px, 100%);
   margin: 0;
   color: var(--doke-modal-visual-ink);
-  font-size: clamp(2.15rem, 3.35vw, 2.65rem);
+  font-size: var(--doke-modal-title-size, clamp(2.15rem, 3.35vw, 2.65rem));
   line-height: 1.04;
   letter-spacing: var(--doke-type-tracking-display);
   font-weight: 800;
@@ -583,7 +583,7 @@
   }
 
   .doke-modal-title {
-    font-size: clamp(1.78rem, 8.5vw, 2.1rem);
+    font-size: var(--doke-modal-title-size, clamp(1.78rem, 8.5vw, 2.1rem));
   }
 
   .doke-modal-description {
@@ -660,7 +660,7 @@
   max-width: min(820px, 100%);
   margin: 0;
   color: var(--doke-modal-visual-ink);
-  font-size: clamp(2.15rem, 3.35vw, 2.65rem);
+  font-size: var(--doke-modal-title-size, clamp(2.15rem, 3.35vw, 2.65rem));
   line-height: 1.04;
   letter-spacing: var(--doke-type-tracking-display);
   font-weight: 800;
@@ -678,11 +678,13 @@
   text-align: left;
 }
 
-.doke-modal-surface.doke-overlay__surface,
-.doke-modal-surface.doke-modal__surface,
-.doke-modal-surface.doke-action-modal__surface,
-.doke-modal-surface.doke-financial-modal__surface {
+.doke-modal-surface:is(.doke-overlay__surface, .doke-modal__surface, .doke-action-modal__surface, .doke-financial-modal__surface):not(:where(.doke-modal-surface--scroll)) {
   display: block;
+}
+
+.doke-modal-surface.doke-modal-surface--scroll {
+  display: grid;
+  max-height: calc(100dvh - 2 * max(14px, env(safe-area-inset-top), env(safe-area-inset-bottom)));
 }
 
 .doke-modal-surface--form > :is(.budget-grid, .wallet-bank-modal__grid, .doke-action-modal__grid),
@@ -725,7 +727,7 @@
 
 @media (max-width: 760px) {
   .doke-modal-surface .doke-modal-header :is(h1, h2, h3, strong):not(.doke-modal-eyebrow) {
-    font-size: clamp(1.78rem, 8.5vw, 2.1rem);
+    font-size: var(--doke-modal-title-size, clamp(1.78rem, 8.5vw, 2.1rem));
   }
 
   .doke-modal-surface--form > :is(.budget-grid, .wallet-bank-modal__grid, .doke-action-modal__grid),
@@ -828,7 +830,7 @@
 
   .doke-modal-surface:not(.doke-modal-surface--media) .doke-modal-title,
   .doke-modal-surface:not(.doke-modal-surface--media) .doke-modal-header :is(h1, h2, h3, strong):not(.doke-modal-eyebrow) {
-    font-size: clamp(1.45rem, 7vw, 1.9rem);
+    font-size: var(--doke-modal-title-size, clamp(1.45rem, 7vw, 1.9rem));
     line-height: 1.02;
     letter-spacing: var(--doke-type-tracking-display);
   }

@@ -21,7 +21,7 @@ body[data-page="carteira"] .wallet-hero {
   border: 1px solid rgba(24, 75, 118, 0.09);
   background: #fff;
   color: #123b68;
-  box-shadow: var(--doke-surface-shadow);
+  box-shadow: none;
 }
 
 body[data-page="carteira"] .wallet-hero__balance {
@@ -58,19 +58,17 @@ body[data-page="carteira"] .wallet-hero__meta {
 body[data-page="carteira"] .wallet-hero-stat {
   min-width: 0;
   padding: var(--doke-space-3, 12px) var(--doke-space-4, 16px);
-  border: 1px solid var(--wallet-divider);
+  border: 0;
   border-radius: var(--radius-base, 14px);
   background: var(--wallet-neutral-soft);
   box-shadow: none;
 }
 
 body[data-page="carteira"] .wallet-hero-stat--escrow {
-  border-color: rgba(138, 100, 26, 0.14);
   background: var(--wallet-pending-soft);
 }
 
 body[data-page="carteira"] .wallet-hero-stat--payout {
-  border-color: rgba(23, 79, 125, 0.12);
   background: var(--wallet-available-soft);
 }
 
@@ -414,4 +412,10 @@ body[data-page="carteira"] .wallet-receivable-row__amount strong {
     transition: none;
     transform: none;
   }
+}
+
+body[data-page="carteira"] .wallet-receivables-status[data-wallet-receivables-status="empty"] {
+  background: var(--wallet-muted-bg);
+  border-color: var(--doke-visual-border);
+  color: var(--doke-text-secondary, #45657f);
 }

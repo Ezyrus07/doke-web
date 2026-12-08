@@ -11,7 +11,7 @@
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
 <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
-<link href="assets/css/pages/profile-foundation.css?v=20261001-pd-profile-001-v1" rel="stylesheet"/>
+<link href="assets/css/pages/profile-foundation.css?v=20261208-profile-about-v4" rel="stylesheet"/>
 <link href="assets/css/components/domain/doke-domain-cards.css" rel="stylesheet"/>
 <link href="assets/css/components/flows/doke-product-flows.css" rel="stylesheet"/>
 <link href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1" rel="stylesheet"/>
@@ -119,30 +119,45 @@
 <p class="doke-empty-state" data-state-empty="" hidden="">Nenhum dado de perfil encontrado.</p>
 <p class="doke-error-state" data-state-error="" hidden="">Não foi possível carregar o perfil.</p>
 </div>
-<section aria-hidden="true" aria-label="Carregando perfil profissional" class="doke-page-hydration-skeleton doke-page-hydration-skeleton--profile" data-profile-hydration-skeleton>
-<div class="doke-page-hydration-skeleton__surface doke-page-hydration-skeleton__hero">
-<span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__cover"></span>
-<div class="doke-page-hydration-skeleton__identity">
-<span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__avatar"></span>
-<div class="doke-page-hydration-skeleton__copy">
-<span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span>
-<span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span>
-<span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span>
+<section aria-hidden="true" aria-label="Carregando perfil profissional" class="doke-page-hydration-skeleton profile-loading-layout" data-profile-hydration-skeleton="" inert=""><section class="profile-skel-geom-profile-hero">
+<div class="profile-skel-geom-profile-hero__cover"><span class="doke-page-hydration-skeleton__block profile-loading-cover"></span></div>
+<div class="profile-skel-geom-profile-hero__identity">
+<div class="profile-skel-geom-profile-avatar"><span class="doke-page-hydration-skeleton__block profile-loading-avatar"></span></div>
+<div class="profile-skel-geom-profile-heading">
+<p class="profile-skel-geom-profile-heading__eyebrow"><span class="profile-loading-text"><span class="profile-loading-sizing">Perfil profissional</span><span class="doke-page-hydration-skeleton__block profile-loading-label"></span></span></p>
+<div class="profile-loading-heading-title"><span class="profile-loading-text"><span class="profile-loading-sizing">Nome profissional</span><span class="doke-page-hydration-skeleton__block profile-loading-label"></span></span></div>
+<p class="profile-skel-geom-profile-heading__meta"><span class="profile-loading-text"><span class="profile-loading-sizing">@perfil · Salvador, BA</span><span class="doke-page-hydration-skeleton__block profile-loading-label"></span></span></p>
+<div class="profile-skel-geom-profile-badges"></div>
+<p class="profile-skel-geom-profile-decision-guidance"><span class="profile-loading-text"><span class="profile-loading-sizing">Compare os serviços e as avaliações antes de solicitar um orçamento.</span><span class="doke-page-hydration-skeleton__block profile-loading-label"></span></span></p>
 </div>
-<span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__action"></span>
+<div class="profile-skel-geom-profile-actions">
+<span class="doke-btn doke-btn--primary profile-skel-geom-profile-action profile-skel-geom-profile-action--hire profile-loading-control">Solicitar orçamento<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+<span class="doke-btn doke-btn--ghost profile-skel-geom-profile-action profile-skel-geom-profile-action--social profile-loading-control">Seguir<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+<span class="doke-icon-btn profile-skel-geom-profile-action-icon profile-skel-geom-profile-action--social profile-loading-control">
+<svg viewBox="0 0 24 24">
+<circle cx="5" cy="12" r="1.5"></circle>
+<circle cx="12" cy="12" r="1.5"></circle>
+<circle cx="19" cy="12" r="1.5"></circle>
+</svg>
+<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
 </div>
-<div class="doke-page-hydration-skeleton__metrics">
-<span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__metric"></span>
-<span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__metric"></span>
-<span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__metric"></span>
 </div>
-</div>
-<div class="doke-page-hydration-skeleton__surface doke-page-hydration-skeleton__details">
-<span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span>
-<span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span>
-<span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span>
-</div>
-</section>
+<span class="profile-skel-geom-profile-decision-links">
+<span class="profile-skel-geom-profile-decision-links__item profile-skel-geom-profile-decision-links__item--primary profile-loading-control">Ver serviços<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+<span class="profile-skel-geom-profile-decision-links__item profile-loading-control">Ler avaliações<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+<span class="profile-skel-geom-profile-decision-links__item profile-loading-control">Conhecer profissional<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+</span>
+<span class="profile-skel-geom-profile-tabs">
+<span class="profile-skel-geom-profile-tabs__item profile-skel-geom-profile-tabs__item--decision doke-tab-pill profile-loading-control">Serviços<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+<span class="profile-skel-geom-profile-tabs__item profile-skel-geom-profile-tabs__item--decision doke-tab-pill profile-loading-control">Avaliações<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+<span class="profile-skel-geom-profile-tabs__item profile-skel-geom-profile-tabs__item--professional doke-tab-pill profile-loading-control">Sobre<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+<span class="profile-skel-geom-profile-tabs__item profile-skel-geom-profile-tabs__item--professional doke-tab-pill profile-loading-control">Certificados<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+<span class="profile-skel-geom-profile-tabs__item profile-skel-geom-profile-tabs__item--professional doke-tab-pill profile-loading-control">Conquistas<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+<span class="profile-skel-geom-profile-tabs__item profile-skel-geom-profile-tabs__item--professional doke-tab-pill profile-loading-control">Perguntas<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+<span class="profile-skel-geom-profile-tabs__item profile-skel-geom-profile-tabs__item--social doke-tab-pill profile-loading-control">Workers<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+<span class="profile-skel-geom-profile-tabs__item profile-skel-geom-profile-tabs__item--social doke-tab-pill profile-loading-control">Publicações<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+</span>
+</section><div class="profile-loading-feed"><div class="profile-skel-geom-profile-owner-section-tools profile-skel-geom-profile-owner-section-tools--island"><span><span class="profile-loading-text"><span class="profile-loading-sizing">Anúncios ativos</span><span class="doke-page-hydration-skeleton__block profile-loading-label"></span></span></span><span class="profile-skel-geom-profile-owner-mini-action doke-btn doke-btn--ghost doke-btn--sm profile-loading-control">Ver serviços<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span></div><div class="content-surface profile-loading-content"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span></div></div></section>
 <section aria-labelledby="profile-title" class="profile-hero" data-profile-hydration-ready hidden>
 <div aria-hidden="true" class="profile-hero__cover"><img alt="" class="profile-hero__cover-image" data-public-professional-cover-image="" hidden=""/><span class="profile-hero__cover-mark">Kontrat Pro</span></div>
 <div class="profile-hero__identity">
@@ -456,9 +471,9 @@
 <script defer="" src="assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1"></script>
 <script defer="" src="assets/js/core/app.js?v=20260719-notification-live-sync-v1"></script>
 <script defer="" src="assets/js/components/operational-event-toast.js?v=20260702-sidebar-quick-alert-flow-v1"></script>
-<script defer="" src="assets/js/core/page-hydration.js?v=20260717-professional-service-lifecycle-v1"></script>
+<script defer="" src="assets/js/core/page-hydration.js?v=20261205-home-results-loading-r1"></script>
 <script defer="" src="assets/js/core/experience-runtime.js?v=20260711-profile-v1"></script>
-<script defer="" src="assets/js/core/stable-shell-router.js?v=20260721-profile-atomic-route-v1"></script>
+<script defer="" src="assets/js/core/stable-shell-router.js?v=20261205-home-results-loading-r1"></script>
 <script src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
 <script src="assets/js/ui/mobile-drawer-standard.js?v=20260701-drawer-detail-contract-v1"></script>
 <script defer="" src="assets/js/components/mobile-app-shell.js?v=20260701-navigation-registry-v1"></script>
@@ -474,7 +489,7 @@
 <script defer="" src="assets/js/pages/profile/profile-presentation.js?v=20260719-profile-family-v1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="assets/js/core/supabase-config.js?v=20260719-singleton-client-v1" defer></script>
-<script defer="" src="assets/js/repositories/users-repository.js?v=20260717-professional-activation-v2"></script><script defer="" src="assets/js/repositories/professional-profiles-repository.js?v=20260717-professional-profile-edit-v1"></script><script defer="" src="assets/js/repositories/services-repository.js?v=20260720-moderation-flow-v1"></script><script defer="" src="assets/js/services/services-service.js?v=20260720-moderation-flow-v1"></script><script defer="" src="assets/js/pages/profile/professional-services-section.js?v=20260720-moderation-flow-v1"></script><script defer="" src="assets/js/pages/profile-experience.js?v=20260721-profile-media-v2"></script>
+<script defer="" src="assets/js/repositories/users-repository.js?v=20260717-professional-activation-v2"></script><script defer="" src="assets/js/repositories/professional-profiles-repository.js?v=20260717-professional-profile-edit-v1"></script><script defer="" src="assets/js/repositories/services-repository.js?v=20260720-moderation-flow-v1"></script><script defer="" src="assets/js/services/services-service.js?v=20260720-moderation-flow-v1"></script><script defer="" src="assets/js/pages/profile/professional-services-section.js?v=20260720-moderation-flow-v1"></script><script defer="" src="assets/js/pages/profile-experience.js?v=20261205-profile-loading-r1"></script>
 <script defer="" src="assets/js/services/search-service.js?v=20260501-stage31-domain-services"></script>
 <script defer="" src="assets/js/services/order-service.js?v=20260501-stage31-domain-services"></script>
 <script src="assets/js/services/message-command-executor.js?v=20260802-msg-a07-v1"></script>

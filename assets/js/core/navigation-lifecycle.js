@@ -580,11 +580,15 @@
     return stored ? copy(stored) : null;
   }
 
-  function restoreScroll(value) {
+  function restoreScroll(value, options) {
+    options = options || {};
+    var isCurrent = typeof options.isCurrent === 'function' ? options.isCurrent : function () { return true; };
     var position = getScroll(value || window.location.href);
-    if (!position) return Promise.resolve(false);
+    if (!position || !isCurrent()) return Promise.resolve(false);
     return new Promise(function (resolve) {
       window.requestAnimationFrame(function () {
+        // A deferred frame must not restore scroll on a superseded route.
+        if (!isCurrent()) { resolve(false); return; }
         try { window.scrollTo(position.x || 0, position.y || 0); } catch (error) {}
         var main = findMainScroller();
         if (main) {

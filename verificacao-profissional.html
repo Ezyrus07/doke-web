@@ -8,11 +8,12 @@
     <script src="assets/js/core/header-auth-surface-early.js?v=20260718-real-auth-only-v1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
 
-  <link rel="stylesheet" href="assets/css/pages/verificacao-profissional-foundation.css?v=20260721-form-stepper-compact-v1">
+  <link rel="stylesheet" href="assets/css/pages/verificacao-profissional-foundation.css?v=20261206-guided-forms-r1">
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
   <meta name="application-name" content="Kontrat">
@@ -60,9 +61,9 @@
 
       <main class="page__content doke-page">
         <div class="page__content-inner container app-shell-page__workspace app-shell-page__workspace--clean doke-page-shell doke-page-stack doke-form-page-rail">
-          <section class="professional-verification-screen doke-form-page-screen" data-professional-verification-page data-state-boundary="verificacao-profissional" data-view-state="loading" aria-busy="true">
-            <div class="doke-state-region doke-state-region--pending" data-state-region data-state-scope="verificacao-profissional" aria-live="polite" hidden>
-              <p data-state-loading hidden class="doke-loading-state" data-professional-verification-hydration-pending>Preparando sua verificação profissional...</p>
+          <section class="professional-verification-screen doke-form-page-screen doke-form-composition" data-professional-verification-page data-state-boundary="verificacao-profissional" data-view-state="loading" aria-busy="true">
+            <div class="doke-state-region doke-state-region--pending" data-state-region data-state-scope="verificacao-profissional" aria-live="polite">
+              <p data-state-loading class="doke-loading-state" data-professional-verification-hydration-pending>Preparando sua verificação profissional...</p>
               <p data-state-empty hidden class="doke-empty-state">A verificação profissional não está disponível.</p>
               <p data-state-error hidden class="doke-error-state">Não foi possível preparar a verificação profissional.</p>
             </div>
@@ -86,13 +87,37 @@
               </div>
             </section>
 
-            <div class="professional-verification-layout doke-form-page-grid" data-professional-verification-form-layout hidden>
-              <section class="professional-verification-form-card doke-form-page-card" aria-labelledby="professional-verification-title">
-                <nav class="professional-verification-steps doke-flow-steps" aria-label="Etapas da verificação profissional">
-                  <button class="doke-flow-step is-active" type="button" data-verification-step-target="1"><span>1</span><strong>Identidade</strong></button>
-                  <button class="doke-flow-step" type="button" data-verification-step-target="2"><span>2</span><strong>Documentos</strong></button>
-                  <button class="doke-flow-step" type="button" data-verification-step-target="3"><span>3</span><strong>Revisão</strong></button>
-                </nav>
+            <div class="professional-verification-layout doke-form-page-grid doke-guided-layout" data-professional-verification-form-layout hidden>
+              <div class="doke-guided-rail"><nav class="doke-stepper" aria-label="Etapas da verificação profissional">
+                  <ol class="doke-stepper__list" role="list">
+                    <li class="doke-stepper__item">
+                      <button class="doke-stepper__control is-active" type="button" data-verification-step-target="1" aria-current="step">
+                        <span class="doke-stepper__marker" aria-hidden="true"><span>1</span></span>
+                        <span class="sr-only">Etapa 1 de 3.</span>
+                        <span class="doke-stepper__label">Identidade</span>
+                        <span class="sr-only doke-stepper__completed">Etapa concluída</span>
+                      </button>
+                    </li>
+                    <li class="doke-stepper__item">
+                      <button class="doke-stepper__control" type="button" data-verification-step-target="2">
+                        <span class="doke-stepper__marker" aria-hidden="true"><span>2</span></span>
+                        <span class="sr-only">Etapa 2 de 3.</span>
+                        <span class="doke-stepper__label">Documentos</span>
+                        <span class="sr-only doke-stepper__completed">Etapa concluída</span>
+                      </button>
+                    </li>
+                    <li class="doke-stepper__item">
+                      <button class="doke-stepper__control" type="button" data-verification-step-target="3">
+                        <span class="doke-stepper__marker" aria-hidden="true"><span>3</span></span>
+                        <span class="sr-only">Etapa 3 de 3.</span>
+                        <span class="doke-stepper__label">Revisão</span>
+                        <span class="sr-only doke-stepper__completed">Etapa concluída</span>
+                      </button>
+                    </li>
+                  </ol>
+                </nav></div>
+              <section class="professional-verification-form-card doke-form-page-card doke-guided-content" aria-labelledby="professional-verification-title">
+                <div class="doke-guided-progress"><div class="doke-guided-progress__meta"><span data-guided-count>1 de 3</span></div><progress data-guided-progress max="3" value="1" aria-label="Progresso das etapas"></progress></div>
 
                 <form class="professional-verification-form" action="#" autocomplete="off" novalidate>
                   <div class="professional-verification-step-panel is-active" data-verification-step-panel="1">
@@ -100,7 +125,7 @@
                       <h2 id="professional-verification-title">Identidade e endereço</h2>
                       <p>Use os dados legais do titular ou da empresa responsável pelo perfil profissional.</p>
                     </div>
-                    <div class="professional-verification-grid">
+                    <div class="professional-verification-grid doke-form-composition__fields">
                       <label class="professional-verification-field doke-field"><span>Tipo de cadastro</span>
                         <select class="doke-select" name="verificationType" data-ui-select required>
                           <option value="individual">Pessoa física</option>
@@ -112,7 +137,7 @@
                       <label class="professional-verification-field doke-field professional-verification-conditional" data-birth-date-field><span>Data de nascimento</span><input class="doke-input" type="date" name="birthDate" required></label>
                       <label class="professional-verification-field doke-field professional-verification-conditional" data-representative-field hidden><span>Responsável legal</span><input class="doke-input" type="text" name="representativeName" maxlength="120" disabled></label>
                       <label class="professional-verification-field doke-field"><span>CEP</span><input class="doke-input" type="text" name="postalCode" inputmode="numeric" maxlength="9" required></label>
-                      <label class="professional-verification-field doke-field professional-verification-field--full"><span>Endereço</span><input class="doke-input" type="text" name="street" maxlength="120" required></label>
+                      <label class="professional-verification-field doke-field professional-verification-field--full doke-form-composition__full"><span>Endereço</span><input class="doke-input" type="text" name="street" maxlength="120" required></label>
                       <label class="professional-verification-field doke-field"><span>Número</span><input class="doke-input" type="text" name="number" maxlength="20" required></label>
                       <label class="professional-verification-field doke-field"><span>Complemento <small>opcional</small></span><input class="doke-input" type="text" name="complement" maxlength="80"></label>
                       <label class="professional-verification-field doke-field"><span>Bairro <small>opcional</small></span><input class="doke-input" type="text" name="district" maxlength="80"></label>
@@ -135,11 +160,11 @@
                       </select>
                     </label>
                     <div class="professional-verification-upload-grid">
-                      <label class="professional-verification-upload-card" tabindex="0"><input type="file" name="documentFront" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"><span class="professional-verification-upload-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4"></path><path d="m7 9 5-5 5 5"></path><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"></path></svg></span><span class="professional-verification-upload-card__body"><strong data-file-label data-default-label="Frente do documento">Frente do documento</strong><small>JPG, PNG ou PDF · até 10 MB</small></span></label>
-                      <label class="professional-verification-upload-card" tabindex="0"><input type="file" name="documentBack" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"><span class="professional-verification-upload-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4"></path><path d="m7 9 5-5 5 5"></path><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"></path></svg></span><span class="professional-verification-upload-card__body"><strong data-file-label data-default-label="Verso do documento">Verso do documento</strong><small>JPG, PNG ou PDF · até 10 MB</small></span></label>
-                      <label class="professional-verification-upload-card" tabindex="0"><input type="file" name="selfieDocument" accept=".jpg,.jpeg,.png,image/jpeg,image/png"><span class="professional-verification-upload-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"></circle><path d="M5 20c.8-4 3-6 7-6s6.2 2 7 6"></path></svg></span><span class="professional-verification-upload-card__body"><strong data-file-label data-default-label="Selfie para verificação">Selfie para verificação</strong><small>Foto atual, nítida e sem filtros</small></span></label>
-                      <label class="professional-verification-upload-card" tabindex="0"><input type="file" name="proofOfAddress" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"><span class="professional-verification-upload-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"></path><path d="M8 8h8"></path><path d="M8 12h8"></path></svg></span><span class="professional-verification-upload-card__body"><strong data-file-label data-default-label="Comprovante de endereço">Comprovante de endereço</strong><small>Emitido recentemente · JPG, PNG ou PDF</small></span></label>
-                      <label class="professional-verification-upload-card professional-verification-conditional" data-business-document-field tabindex="0" hidden><input type="file" name="businessDocument" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" disabled><span class="professional-verification-upload-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h16"></path><path d="M6 20V8l6-4 6 4v12"></path><path d="M9 12h6"></path></svg></span><span class="professional-verification-upload-card__body"><strong data-file-label data-default-label="Documento empresarial">Documento empresarial</strong><small>Contrato social ou documento equivalente</small></span></label>
+                      <label class="doke-upload-card professional-verification-upload-card" tabindex="0"><input type="file" name="documentFront" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"><span class="professional-verification-upload-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4"></path><path d="m7 9 5-5 5 5"></path><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"></path></svg></span><span class="professional-verification-upload-card__body"><strong data-file-label data-default-label="Frente do documento">Frente do documento</strong><small>JPG, PNG ou PDF · até 10 MB</small></span></label>
+                      <label class="doke-upload-card professional-verification-upload-card" tabindex="0"><input type="file" name="documentBack" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"><span class="professional-verification-upload-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4"></path><path d="m7 9 5-5 5 5"></path><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"></path></svg></span><span class="professional-verification-upload-card__body"><strong data-file-label data-default-label="Verso do documento">Verso do documento</strong><small>JPG, PNG ou PDF · até 10 MB</small></span></label>
+                      <label class="doke-upload-card professional-verification-upload-card" tabindex="0"><input type="file" name="selfieDocument" accept=".jpg,.jpeg,.png,image/jpeg,image/png"><span class="professional-verification-upload-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"></circle><path d="M5 20c.8-4 3-6 7-6s6.2 2 7 6"></path></svg></span><span class="professional-verification-upload-card__body"><strong data-file-label data-default-label="Selfie para verificação">Selfie para verificação</strong><small>Foto atual, nítida e sem filtros</small></span></label>
+                      <label class="doke-upload-card professional-verification-upload-card" tabindex="0"><input type="file" name="proofOfAddress" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"><span class="professional-verification-upload-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"></path><path d="M8 8h8"></path><path d="M8 12h8"></path></svg></span><span class="professional-verification-upload-card__body"><strong data-file-label data-default-label="Comprovante de endereço">Comprovante de endereço</strong><small>Emitido recentemente · JPG, PNG ou PDF</small></span></label>
+                      <label class="doke-upload-card professional-verification-upload-card professional-verification-conditional" data-business-document-field tabindex="0" hidden><input type="file" name="businessDocument" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" disabled><span class="professional-verification-upload-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h16"></path><path d="M6 20V8l6-4 6 4v12"></path><path d="M9 12h6"></path></svg></span><span class="professional-verification-upload-card__body"><strong data-file-label data-default-label="Documento empresarial">Documento empresarial</strong><small>Contrato social ou documento equivalente</small></span></label>
                     </div>
                   </div>
 
@@ -163,22 +188,14 @@
 
                   <p class="professional-verification-feedback" data-professional-verification-feedback role="alert" hidden></p>
 
-                  <div class="professional-verification-actions doke-form-actions">
+                  <div class="professional-verification-actions doke-form-actions doke-guided-actions">
                     <button class="doke-btn doke-btn--ghost" type="button" data-verification-secondary>Salvar e sair</button>
                     <button class="doke-btn doke-btn--primary" type="button" data-verification-next>Continuar</button>
                   </div>
                 </form>
               </section>
 
-              <aside class="professional-verification-side-card doke-form-page-side-card" aria-label="Orientações sobre a verificação">
-                <span class="doke-form-page-side-card__eyebrow">Verificação segura</span>
-                <h2>Antes de enviar</h2>
-                <ul>
-                  <li><span><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.6 2.8 8.4 7 10 4.2-1.6 7-5.4 7-10V6l-7-3Z"></path></svg></span><strong>Use dados legais iguais aos documentos enviados</strong></li>
-                  <li><span><svg viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3"></path><rect x="5" y="10" width="14" height="10" rx="2"></rect></svg></span><strong>Você pode salvar e continuar o preenchimento depois</strong></li>
-                  <li><span><svg viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="m14 7 5 5-5 5"></path></svg></span><strong>Após a aprovação, os recursos profissionais são liberados</strong></li>
-                </ul>
-              </aside>
+
             </div>
             </div>
 
@@ -226,8 +243,8 @@
   <script src="assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1" defer></script>
   <script src="assets/js/core/app.js?v=20260719-notification-live-sync-v1" defer></script>
   <script src="assets/js/components/operational-event-toast.js?v=20260702-sidebar-quick-alert-flow-v1" defer></script>
-  <script src="assets/js/core/page-hydration.js?v=20260713-professional-verification-v1" defer></script>
-  <script src="assets/js/core/stable-shell-router.js?v=20260721-profile-atomic-route-v1" defer></script>
+  <script src="assets/js/core/page-hydration.js?v=20261205-home-results-loading-r1" defer></script>
+  <script src="assets/js/core/stable-shell-router.js?v=20261205-home-results-loading-r1" defer></script>
   <script src="assets/js/core/experience-runtime.js?v=20260711-experience-v1" defer></script>
 <script defer src="assets/js/core/form-experience-core.js?v=20260712-form-core-v1"></script>
   <script src="assets/js/core/session.js?v=20260501-auth-session-v1" defer></script>
@@ -236,7 +253,8 @@
   <script src="assets/js/repositories/professional-verification-evidence-repository.js?v=20260713-evidence-v1" defer></script>
   <script src="assets/js/repositories/professional-identity-verifications-repository.js?v=20260714-submission-lock-v1" defer></script>
   <script src="assets/js/services/professional-identity-verification-service.js?v=20260719-profile-loop-fix-v1" defer></script>
-  <script src="assets/js/pages/verificacao-profissional.js?v=20260719-profile-loop-fix-v1" defer></script>
+  <script defer src="assets/js/components/forms/form-guided-progress.js?v=20261206-guided-forms-r1"></script>
+  <script src="assets/js/pages/verificacao-profissional.js?v=20261206-guided-forms-r1" defer></script>
   <script src="assets/js/components/help/help-drawer.js?v=20260518-help-drawer-v1" defer></script>
   <script src="assets/js/ui/mobile-drawer-standard.js?v=20260701-drawer-detail-contract-v1" defer></script>
   <script src="assets/js/ui/mobile-interaction-standard.js?v=20260428-v1" defer></script>

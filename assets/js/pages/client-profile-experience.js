@@ -138,7 +138,7 @@
       revealReadyOnEmpty: false,
       minDuration: 0,
       maxDuration: 8000,
-      hasItems: function () { return boundary.dataset.experienceState === 'ready'; }
+      hasItems: function () { return boundary.dataset.viewState === 'ready'; }
     });
     return clientHydration;
   }

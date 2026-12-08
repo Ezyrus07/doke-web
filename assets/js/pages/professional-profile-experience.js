@@ -117,6 +117,7 @@
     if (professionalHydrationBoundary === boundary && professionalHydration &&
         professionalHydration.getState() !== 'error') return professionalHydration;
 
+    var retry = professionalHydrationBoundary === boundary && professionalHydration?.getState() === 'error';
     professionalHydrationBoundary = boundary;
     professionalHydration = window.DokePageHydration.create({
       page: 'perfil-profissional',
@@ -124,7 +125,7 @@
       skeletonSelectors: '[data-professional-profile-hydration-skeleton]',
       readySelectors: '[data-professional-profile-hydration-ready]',
       errorSelectors: '[data-state-error]',
-      skeletonMode: 'hard-load',
+      skeletonMode: retry ? 'always' : 'hard-load',
       readyPolicy: 'after-skeleton',
       preserveReadyDuringHydration: true,
       minDuration: 0,

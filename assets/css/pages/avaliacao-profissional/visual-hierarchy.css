@@ -124,7 +124,7 @@ body[data-page="avaliacao-profissional"] .pro-review-aspects__toggle strong {
   overflow-wrap: anywhere;
 }
 
-body[data-page="avaliacao-profissional"] .pro-review-aspects__panel {
+body[data-page="avaliacao-profissional"] .pro-review-aspects__panel:not([hidden]) {
   display: grid;
   gap: 0;
   padding: 0 0 12px;
@@ -403,4 +403,9 @@ body[data-page="avaliacao-profissional"] [data-review-submit][aria-disabled="tru
   body[data-page="avaliacao-profissional"] .pro-review-aspects__toggle svg {
     transition: none;
   }
+}
+
+/* Hydration state exclusivity for the form composition. */
+body[data-page="avaliacao-profissional"] [data-review-hydration-ready][hidden] {
+  display: none;
 }

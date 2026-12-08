@@ -1,6 +1,6 @@
 /* Doke Cleanup Stage 36: removed priority-based overrides from active mensagens cascade. */
 /* Shared chat composer component used by mensagens.html and comunidade.html */
-body.messages-page-shell .doke-chat-composer,
+:is(body.messages-page-shell .doke-chat-composer, .doke-chat-composer--comment),
 body.community-room-shell .doke-chat-composer {
   display: grid;
   min-width: 0;
@@ -9,15 +9,15 @@ body.community-room-shell .doke-chat-composer {
   background: rgba(255, 255, 255, .98);
 }
 
-body.messages-page-shell .doke-chat-composer__tools,
+:is(body.messages-page-shell .doke-chat-composer__tools, .doke-chat-composer--comment .doke-chat-composer__tools),
 body.community-room-shell .doke-chat-composer__tools {
   display: flex;
   align-items: center;
 }
 
-body.messages-page-shell .doke-chat-composer__tool,
-body.messages-page-shell .doke-chat-composer__emoji,
-body.messages-page-shell .doke-chat-composer__send,
+:is(body.messages-page-shell .doke-chat-composer__tool, .doke-chat-composer--comment .doke-chat-composer__tool),
+:is(body.messages-page-shell .doke-chat-composer__emoji, .doke-chat-composer--comment .doke-chat-composer__emoji),
+:is(body.messages-page-shell .doke-chat-composer__send, .doke-chat-composer--comment .doke-chat-composer__send),
 body.community-room-shell .doke-chat-composer__tool,
 body.community-room-shell .doke-chat-composer__emoji,
 body.community-room-shell .doke-chat-composer__send {
@@ -36,9 +36,9 @@ body.community-room-shell .doke-chat-composer__send {
   text-decoration: none;
 }
 
-body.messages-page-shell .doke-chat-composer__tool svg,
-body.messages-page-shell .doke-chat-composer__emoji svg,
-body.messages-page-shell .doke-chat-composer__send svg,
+:is(body.messages-page-shell .doke-chat-composer__tool svg, .doke-chat-composer--comment .doke-chat-composer__tool svg),
+:is(body.messages-page-shell .doke-chat-composer__emoji svg, .doke-chat-composer--comment .doke-chat-composer__emoji svg),
+:is(body.messages-page-shell .doke-chat-composer__send svg, .doke-chat-composer--comment .doke-chat-composer__send svg),
 body.community-room-shell .doke-chat-composer__tool svg,
 body.community-room-shell .doke-chat-composer__emoji svg,
 body.community-room-shell .doke-chat-composer__send svg {
@@ -49,7 +49,7 @@ body.community-room-shell .doke-chat-composer__send svg {
   stroke-linejoin: round;
 }
 
-body.messages-page-shell .doke-chat-composer__field,
+:is(body.messages-page-shell .doke-chat-composer__field, .doke-chat-composer--comment .doke-chat-composer__field),
 body.community-room-shell .doke-chat-composer__field {
   position: relative;
   display: flex;
@@ -60,7 +60,7 @@ body.community-room-shell .doke-chat-composer__field {
   overflow: hidden;
 }
 
-body.messages-page-shell .doke-chat-composer__input,
+:is(body.messages-page-shell .doke-chat-composer__input, .doke-chat-composer--comment .doke-chat-composer__input),
 body.community-room-shell .doke-chat-composer__input {
   width: 100%;
   min-width: 0;
@@ -78,12 +78,12 @@ body.community-room-shell .doke-chat-composer__input {
   -webkit-text-size-adjust: 100%;
 }
 
-body.messages-page-shell .doke-chat-composer__input::placeholder,
+:is(body.messages-page-shell .doke-chat-composer__input::placeholder, .doke-chat-composer--comment .doke-chat-composer__input::placeholder),
 body.community-room-shell .doke-chat-composer__input::placeholder {
   color: #7a91ad;
 }
 
-body.messages-page-shell .doke-chat-composer__emoji,
+:is(body.messages-page-shell .doke-chat-composer__emoji, .doke-chat-composer--comment .doke-chat-composer__emoji),
 body.community-room-shell .doke-chat-composer__emoji {
   position: absolute;
   right: 6px;
@@ -99,14 +99,14 @@ body.community-room-shell .doke-chat-composer__emoji {
   box-shadow: none;
 }
 
-body.messages-page-shell .doke-chat-composer__send,
+:is(body.messages-page-shell .doke-chat-composer__send, .doke-chat-composer--comment .doke-chat-composer__send),
 body.community-room-shell .doke-chat-composer__send {
   background: linear-gradient(135deg, #2d6eb0 0%, #2f64b5 100%);
   border-color: transparent;
   color: #fff;
 }
 
-body.messages-page-shell .doke-chat-composer__send:disabled,
+:is(body.messages-page-shell .doke-chat-composer__send:disabled, .doke-chat-composer--comment .doke-chat-composer__send:disabled),
 body.community-room-shell .doke-chat-composer__send:disabled {
   background: #dfe9f4;
   color: #84a0bd;
@@ -114,34 +114,34 @@ body.community-room-shell .doke-chat-composer__send:disabled {
 }
 
 @media (max-width: 760px) {
-  body.messages-page-shell .doke-chat-composer,
+  :is(body.messages-page-shell .doke-chat-composer, .doke-chat-composer--comment),
   body.community-room-shell .doke-chat-composer {
   }
 
-  body.messages-page-shell .doke-chat-composer__tools,
+  :is(body.messages-page-shell .doke-chat-composer__tools, .doke-chat-composer--comment .doke-chat-composer__tools),
   body.community-room-shell .doke-chat-composer__tools {
     gap: 8px;
   }
 
-  body.messages-page-shell .doke-chat-composer__tool,
-  body.messages-page-shell .doke-chat-composer__send,
+  :is(body.messages-page-shell .doke-chat-composer__tool, .doke-chat-composer--comment .doke-chat-composer__tool),
+  :is(body.messages-page-shell .doke-chat-composer__send, .doke-chat-composer--comment .doke-chat-composer__send),
   body.community-room-shell .doke-chat-composer__tool,
   body.community-room-shell .doke-chat-composer__send {
   }
 
-  body.messages-page-shell .doke-chat-composer__field,
-  body.messages-page-shell .doke-chat-composer__input,
+  :is(body.messages-page-shell .doke-chat-composer__field, .doke-chat-composer--comment .doke-chat-composer__field),
+  :is(body.messages-page-shell .doke-chat-composer__input, .doke-chat-composer--comment .doke-chat-composer__input),
   body.community-room-shell .doke-chat-composer__field,
   body.community-room-shell .doke-chat-composer__input {
     min-height: var(--control-height-xl);
   }
 
-  body.messages-page-shell .doke-chat-composer__field,
+  :is(body.messages-page-shell .doke-chat-composer__field, .doke-chat-composer--comment .doke-chat-composer__field),
   body.community-room-shell .doke-chat-composer__field {
     border-radius: var(--radius-md);
   }
 
-  body.messages-page-shell .doke-chat-composer__input,
+  :is(body.messages-page-shell .doke-chat-composer__input, .doke-chat-composer--comment .doke-chat-composer__input),
   body.community-room-shell .doke-chat-composer__input {
     padding: 14px 52px 14px 16px;
     font-size: 15px;
@@ -162,20 +162,20 @@ body:is(.messages-page-shell, .community-room-shell) .doke-chat-composer__field
 }
 
 /* 2026-04-24 - composer compacto compartilhado: mensagens.html + comunidade.html */
-body.messages-page-shell .doke-chat-composer,
+:is(body.messages-page-shell .doke-chat-composer, .doke-chat-composer--comment),
 body.community-room-shell .doke-chat-composer {
   gap: 10px;
   padding: 8px 18px calc(env(safe-area-inset-bottom, 0px) + 6px);
   align-items: center;
 }
 
-body.messages-page-shell .doke-chat-composer__tools,
+:is(body.messages-page-shell .doke-chat-composer__tools, .doke-chat-composer--comment .doke-chat-composer__tools),
 body.community-room-shell .doke-chat-composer__tools {
   gap: 8px;
 }
 
-body.messages-page-shell .doke-chat-composer__tool,
-body.messages-page-shell .doke-chat-composer__send,
+:is(body.messages-page-shell .doke-chat-composer__tool, .doke-chat-composer--comment .doke-chat-composer__tool),
+:is(body.messages-page-shell .doke-chat-composer__send, .doke-chat-composer--comment .doke-chat-composer__send),
 body.community-room-shell .doke-chat-composer__tool,
 body.community-room-shell .doke-chat-composer__send {
   width: 44px;
@@ -185,13 +185,13 @@ body.community-room-shell .doke-chat-composer__send {
   border-radius: var(--radius-exact-15);
 }
 
-body.messages-page-shell .doke-chat-composer__field,
+:is(body.messages-page-shell .doke-chat-composer__field, .doke-chat-composer--comment .doke-chat-composer__field),
 body.community-room-shell .doke-chat-composer__field {
   min-height: 44px;
   border-radius: var(--radius-md);
 }
 
-body.messages-page-shell .doke-chat-composer__input,
+:is(body.messages-page-shell .doke-chat-composer__input, .doke-chat-composer--comment .doke-chat-composer__input),
 body.community-room-shell .doke-chat-composer__input,
 body.community-room-shell .community-chat-composer textarea,
 body.messages-page-shell .messages-composer textarea {
@@ -202,7 +202,7 @@ body.messages-page-shell .messages-composer textarea {
   line-height: 1.35;
 }
 
-body.messages-page-shell .doke-chat-composer__emoji,
+:is(body.messages-page-shell .doke-chat-composer__emoji, .doke-chat-composer--comment .doke-chat-composer__emoji),
 body.community-room-shell .doke-chat-composer__emoji,
 body.messages-page-shell .messages-composer__emoji-inside,
 body.community-room-shell .community-chat-composer__emoji {
@@ -213,9 +213,9 @@ body.community-room-shell .community-chat-composer__emoji {
   right: 5px;
 }
 
-body.messages-page-shell .doke-chat-composer__tool svg,
-body.messages-page-shell .doke-chat-composer__emoji svg,
-body.messages-page-shell .doke-chat-composer__send svg,
+:is(body.messages-page-shell .doke-chat-composer__tool svg, .doke-chat-composer--comment .doke-chat-composer__tool svg),
+:is(body.messages-page-shell .doke-chat-composer__emoji svg, .doke-chat-composer--comment .doke-chat-composer__emoji svg),
+:is(body.messages-page-shell .doke-chat-composer__send svg, .doke-chat-composer--comment .doke-chat-composer__send svg),
 body.community-room-shell .doke-chat-composer__tool svg,
 body.community-room-shell .doke-chat-composer__emoji svg,
 body.community-room-shell .doke-chat-composer__send svg {
@@ -228,14 +228,14 @@ body.community-room-shell .community-message-list {
 }
 
 @media (max-width: 760px) {
-  body.messages-page-shell .doke-chat-composer,
+  :is(body.messages-page-shell .doke-chat-composer, .doke-chat-composer--comment),
   body.community-room-shell .doke-chat-composer {
     gap: 8px;
     padding: 8px 10px calc(env(safe-area-inset-bottom, 0px) + 6px);
   }
 
-  body.messages-page-shell .doke-chat-composer__tool,
-  body.messages-page-shell .doke-chat-composer__send,
+  :is(body.messages-page-shell .doke-chat-composer__tool, .doke-chat-composer--comment .doke-chat-composer__tool),
+  :is(body.messages-page-shell .doke-chat-composer__send, .doke-chat-composer--comment .doke-chat-composer__send),
   body.community-room-shell .doke-chat-composer__tool,
   body.community-room-shell .doke-chat-composer__send {
     width: 40px;
@@ -245,14 +245,14 @@ body.community-room-shell .community-message-list {
     border-radius: var(--radius-exact-13);
   }
 
-  body.messages-page-shell .doke-chat-composer__field,
+  :is(body.messages-page-shell .doke-chat-composer__field, .doke-chat-composer--comment .doke-chat-composer__field),
   body.community-room-shell .doke-chat-composer__field,
-  body.messages-page-shell .doke-chat-composer__input,
+  :is(body.messages-page-shell .doke-chat-composer__input, .doke-chat-composer--comment .doke-chat-composer__input),
   body.community-room-shell .doke-chat-composer__input {
     min-height: 40px;
   }
 
-  body.messages-page-shell .doke-chat-composer__input,
+  :is(body.messages-page-shell .doke-chat-composer__input, .doke-chat-composer--comment .doke-chat-composer__input),
   body.community-room-shell .doke-chat-composer__input,
   body.community-room-shell .community-chat-composer textarea,
   body.messages-page-shell .messages-composer textarea {
@@ -260,7 +260,7 @@ body.community-room-shell .community-message-list {
     font-size: 14px;
   }
 
-  body.messages-page-shell .doke-chat-composer__emoji,
+  :is(body.messages-page-shell .doke-chat-composer__emoji, .doke-chat-composer--comment .doke-chat-composer__emoji),
   body.community-room-shell .doke-chat-composer__emoji,
   body.messages-page-shell .messages-composer__emoji-inside,
   body.community-room-shell .community-chat-composer__emoji {
@@ -302,3 +302,17 @@ body:is(.messages-page-shell, .community-room-shell)
   :is(.doke-chat-composer__field, .doke-chat-composer__tool, .doke-chat-composer__send) {
   border-color: transparent;
 }
+
+/* Comment composer variant: reuse shared control anatomy, without the attachment rail. */
+.doke-chat-composer.doke-chat-composer--comment {grid-template-columns:minmax(0,1fr) auto;min-width:0;gap:8px;padding:10px 14px;align-items:end;margin:0;flex:0 0 auto}
+.doke-chat-composer--comment .doke-chat-composer__field {border:1px solid var(--color-primary-border);background:var(--color-surface);border-radius:var(--radius-md)}
+.doke-chat-composer--comment .doke-chat-composer__field:focus-within {border-color:var(--color-primary-ring);box-shadow:0 0 0 3px var(--color-primary-soft)}
+.doke-chat-composer--comment .doke-chat-composer__field > .doke-chat-composer__input.doke-textarea {field-sizing:content;min-width:0;border:0;border-radius:0;outline:0;box-shadow:none;background:transparent;font-weight:400;font-size:var(--font-size-sm);color:var(--color-heading)}
+.doke-chat-composer--comment .doke-chat-composer__input.doke-textarea:focus {border:0;outline:0;box-shadow:none;background:transparent}
+.doke-chat-composer--comment .doke-chat-composer__send:disabled {background:var(--color-primary-soft);color:#84a0bd}
+.doke-chat-composer--comment .doke-chat-composer__emoji {color:var(--color-text-muted)}
+.doke-chat-composer--comment .doke-comment-composer__status,.doke-chat-composer--comment .before-after-post__replying {grid-column:1/-1;min-width:0;margin:0;color:var(--color-text-muted);font-size:var(--font-size-xs)}
+.doke-chat-composer--comment .doke-comment-composer__picker {grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--color-surface)}
+.doke-chat-composer--comment [hidden] {display:none}
+.doke-chat-composer--comment .doke-comment-composer__picker button {font-size:18px}
+@media(max-width:760px){.doke-chat-composer.doke-chat-composer--comment{padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}}

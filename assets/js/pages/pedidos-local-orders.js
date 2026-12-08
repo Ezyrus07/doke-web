@@ -7,6 +7,7 @@
   var accessGranted = false;
   var acceptCommandKeys = new Map();
   var renderVersion = 0;
+  var renderedAuthority = '';
 
   var CARD_ICONS = {
     receipt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5h10v15H7z"></path><path d="M9.5 9.5h5"></path><path d="M9.5 13h5"></path></svg>'
@@ -296,18 +297,8 @@
 
 
   function formatIntentDate(value) {
-    var normalized = String(value || '').trim();
-    if (!normalized) return '';
-    var match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(normalized);
-    var date = match
-      ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12, 0, 0)
-      : new Date(normalized);
-    if (Number.isNaN(date.getTime())) return normalized;
-    return new Intl.DateTimeFormat('pt-BR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric'
-    }).format(date);
+    var presenter = Doke.patterns && Doke.patterns.orderSchedulePresentation;
+    return presenter && typeof presenter.formatIntentDate === 'function' ? presenter.formatIntentDate(value) : '';
   }
 
   function formatCanonicalSchedule(value) {
@@ -510,6 +501,7 @@
     var article = document.createElement('article');
     article.className = 'order-card doke-selectable-card doke-card doke-order-card';
     article.dataset.id = order.id;
+    article.dataset.remoteOrderId = order.remoteId || '';
     article.dataset.localOrder = 'true';
     article.dataset.domainCard = 'order';
     article.dataset.status = order.status || 'pending';
@@ -642,6 +634,30 @@
     return article;
   }
 
+  function presentationAuthority(user) {
+    var service = Doke.services && Doke.services.orders;
+    var status = service && typeof service.getOrdersProviderStatus === 'function' ? service.getOrdersProviderStatus() : {};
+    return JSON.stringify([user && user.id || '', user && user.role || '', status.activeProvider || '']);
+  }
+
+  function lockOrders() {
+    accessGranted = false;
+    renderVersion++;
+    if (document.body?.dataset.page !== 'pedidos' || !renderedAuthority || renderedAuthority === presentationAuthority(getCurrentUser())) return;
+    renderedAuthority = '';
+    var list = document.querySelector('.orders-list');
+    if (list) {
+      list.querySelectorAll('.order-card[data-id]').forEach(function (card) { card.remove(); });
+      delete list.dataset.localOrdersRendered;
+      delete list.dataset.localOrdersSignature;
+    }
+    var ns = window.DokeOrders;
+    if (ns && ns.details && typeof ns.details.dismissPage === 'function') ns.details.dismissPage();
+    document.querySelectorAll('[data-orders-detail-layer]').forEach(function (layer) { layer.remove(); });
+    if (ns && ns.state && typeof ns.state.setOrders === 'function') ns.state.setOrders([]);
+    document.dispatchEvent(new CustomEvent('doke:orders-authority-reset'));
+  }
+
   function renderOrders(list, orders, user, options) {
     options = options || {};
     orders = Array.isArray(orders) ? orders : [];
@@ -651,6 +667,7 @@
       orders.map(function (order) {
         return [
           order && order.id,
+          order && order.remoteId,
           order && order.status,
           order && order.updatedAt,
           order && order.scheduleReservationId,
@@ -676,6 +693,7 @@
       list.insertBefore(createOrderCard(order), list.firstElementChild);
     });
 
+    renderedAuthority = presentationAuthority(user);
     list.dataset.localOrdersRendered = 'true';
     list.dataset.localOrdersSignature = signature;
     document.dispatchEvent(new CustomEvent('doke:orders-list-hydrated', {
@@ -695,8 +713,9 @@
     var user = getCurrentUser();
     if (!accessGranted || !user || !user.id) return Promise.resolve([]);
     var version = ++renderVersion;
+    var authority = presentationAuthority(user);
     var isCurrent = function () {
-      return version === renderVersion && list.isConnected && accessGranted && String(getCurrentUser()?.id || '') === String(user.id);
+      return version === renderVersion && list.isConnected && accessGranted && presentationAuthority(getCurrentUser()) === authority;
     };
     var experience = window.DokeOrders && window.DokeOrders.experience;
 
@@ -1012,18 +1031,21 @@
           acceptCommandKeys.set(commandScope, 'order-accept:' + (window.crypto?.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)));
         }
         var acceptOptions = { idempotencyKey: acceptCommandKeys.get(commandScope) };
+        var acceptAuthority = presentationAuthority(getCurrentUser());
         var acceptExperience = window.DokeOrders && window.DokeOrders.experience;
         var acceptTask = acceptExperience && typeof acceptExperience.mutateStatus === 'function'
           ? acceptExperience.mutateStatus({ orderId: orderId, action: 'accept', args: [acceptOptions], card: acceptButton.closest('.order-card') })
           : Doke.services.orders.accept(orderId, acceptOptions);
 
-        acceptTask.then(function () {
+        acceptTask.then(function (saved) {
+          if (acceptAuthority !== presentationAuthority(getCurrentUser())) return;
           scheduleRender({ force: true });
-          var target = 'mensagens.html?order=' + encodeURIComponent(orderId);
+          var target = window.DokeOrders.data.getMessagesHref(saved && saved.id ? saved : order);
           var navigate = Doke.navigation && Doke.navigation.go || window.DokeNavigate;
           if (typeof navigate === 'function') navigate(target, { source: 'orders-open-conversation' });
           else window.location.assign(target);
         }).catch(function (error) {
+          if (acceptAuthority !== presentationAuthority(getCurrentUser())) return;
           acceptButton.disabled = false;
           acceptButton.removeAttribute('aria-disabled');
           acceptLabel.textContent = 'Aceitar pedido';
@@ -1076,9 +1098,7 @@
     if (options.accessGranted === true) accessGranted = true;
     return render(Object.assign({ force: true }, options));
   };
-  window.DokeLockLocalOrders = function DokeLockLocalOrders() {
-    accessGranted = false;
-  };
+  window.DokeLockLocalOrders = lockOrders;
 
   document.addEventListener('doke:route-ready', function () {
     if (accessGranted) scheduleRender({ force: true });
@@ -1086,9 +1106,7 @@
   document.addEventListener('doke:stable-route-ready', function () {
     if (accessGranted) scheduleRender({ force: true });
   });
-  document.addEventListener('doke:auth-session-change', function () {
-    accessGranted = false;
-  });
+  document.addEventListener('doke:auth-session-change', lockOrders);
   document.addEventListener('doke:route-leaving', function (event) {
     if (event.detail && event.detail.from === '/pedidos.html') accessGranted = false;
   });

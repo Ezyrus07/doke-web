@@ -26,6 +26,7 @@
     let notificationCenterFence = null;
     let notificationsRequest = 0;
     let notificationsRetryFlight = null;
+    let committingNotificationItems = false;
     const hydration = window.DokePageHydration?.create({
       page: 'notificacoes',
       root,
@@ -272,7 +273,7 @@
           </div>
           ${banCountdownMarkup}
           ${notification.actionMessage ? `<p class="notification-card__action-status" data-status="${escapeHtml(notification.actionStatus || 'completed')}">${escapeHtml(notification.actionMessage)}</p>` : ''}
-          ${relatedUrl ? `<button class="notification-card__primary doke-btn doke-btn--link" type="button" data-notification-action data-notification-target="${escapeHtml(relatedUrl.href)}">${escapeHtml(notification.actionLabel || 'Abrir')}</button>` : ''}
+          ${relatedUrl ? `<button class="notification-card__primary doke-btn doke-btn--soft doke-btn--sm" type="button" data-notification-action data-notification-target="${escapeHtml(relatedUrl.href)}">${escapeHtml(notification.actionLabel || 'Abrir')}</button>` : ''}
         </div>
       `;
       if (actorId && notification.actorAvatarUrl) {
@@ -281,6 +282,8 @@
           if (avatarUrl.origin === pageUrl.origin && avatarUrl.origin !== 'null') {
             const image = document.createElement('img');
             image.alt = '';
+            image.loading = 'lazy';
+            image.decoding = 'async';
             image.referrerPolicy = 'no-referrer';
             image.addEventListener('error', () => image.remove(), { once: true });
             card.querySelector('.notification-card__icon').append(image);
@@ -474,8 +477,7 @@
           } catch (error) {
             console.error('[Doke][notificacoes] Falha ao persistir leitura antes da ação.', error);
           } finally {
-            const target = new URL(href, window.location.href);
-            if (target.origin === window.location.origin) window.location.assign(target.href);
+            navigateTo(href);
           }
         });
       });
@@ -536,8 +538,14 @@
       if (signal.aborted) return false;
       const center = getNotificationCenter();
       if (!center) return renderNotificationItems(items);
-      const snapshot = center.replace(Array.isArray(items) ? items : [], fence ? { fence } : {});
-      return renderNotificationItems(snapshot.items);
+      // replace dispatches synchronously; the explicit render below is the single owner.
+      committingNotificationItems = true;
+      try {
+        const snapshot = center.replace(Array.isArray(items) ? items : [], fence ? { fence } : {});
+        return renderNotificationItems(snapshot.items);
+      } finally {
+        committingNotificationItems = false;
+      }
     };
 
     const getNotificationsAccount = () => String(window.Doke?.session?.getCurrentUser?.()?.id || '');
@@ -1073,6 +1081,7 @@
     });
 
     document.addEventListener('doke:notification-center-changed', (event) => {
+      if (committingNotificationItems) return;
       const center = getNotificationCenter();
       if (center && notificationsAccessAllowed && notificationsHydrationLocalReady
         && notificationsAccount === getNotificationsAccount()) {

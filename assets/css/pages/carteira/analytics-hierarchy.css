@@ -25,7 +25,7 @@ body[data-page="carteira"] .wallet-analytics--focused {
 body[data-page="carteira"] .wallet-statistics-return {
   min-height: 58px;
   padding: 12px 14px;
-  border: 1px solid var(--wallet-analytics-divider);
+  border: 0;
   border-radius: var(--radius-base, 14px);
   background: #fff;
   box-shadow: none;
@@ -60,7 +60,7 @@ body[data-page="carteira"] .wallet-statistics-return__button {
 body[data-page="carteira"] .wallet-analytics-toolbar {
   min-height: 0;
   padding: 14px 16px;
-  border: 1px solid var(--wallet-analytics-divider);
+  border: 0;
   border-radius: var(--radius-base, 14px);
   background: #fff;
   box-shadow: none;
@@ -93,7 +93,7 @@ body[data-page="carteira"] .wallet-analytics-period {
   align-items: center;
   gap: 4px;
   padding: 4px;
-  border: 1px solid var(--wallet-analytics-divider);
+  border: 0;
   border-radius: var(--radius-pill, 999px);
   background: var(--wallet-analytics-subtle);
 }
@@ -128,8 +128,7 @@ body[data-page="carteira"] .wallet-analytics-insight {
   display: grid;
   gap: 5px;
   padding: 13px 16px;
-  border: 1px solid rgba(23, 118, 99, 0.12);
-  border-inline-start-width: 3px;
+  border: 0;
   border-radius: var(--radius-base, 14px);
   background: #fff;
   box-shadow: none;
@@ -171,7 +170,7 @@ body[data-page="carteira"] .wallet-monthly-card {
   gap: 5px;
   min-height: 104px;
   padding: 14px;
-  border: 1px solid var(--wallet-analytics-divider);
+  border: 0;
   border-radius: var(--radius-base, 14px);
   background: #fff;
   box-shadow: none;
@@ -185,7 +184,6 @@ body[data-page="carteira"] .wallet-monthly-card:is(:hover, :focus-within) {
 }
 
 body[data-page="carteira"] .wallet-monthly-card--primary {
-  border-color: rgba(23, 118, 99, 0.18);
   background: var(--wallet-analytics-net-soft);
   box-shadow: none;
 }
@@ -240,7 +238,7 @@ body[data-page="carteira"] .wallet-panel--chart {
   min-width: 0;
   min-height: 0;
   padding: 16px;
-  border: 1px solid var(--wallet-analytics-divider);
+  border: 0;
   border-radius: var(--radius-base, 14px);
   background: #fff;
   box-shadow: none;
@@ -305,7 +303,7 @@ body[data-page="carteira"] .wallet-chart-legend__dot {
 body[data-page="carteira"] .wallet-line-chart,
 body[data-page="carteira"] .wallet-bar-chart {
   min-height: 236px;
-  border: 1px solid rgba(24, 75, 118, 0.07);
+  border: 0;
   border-radius: var(--radius-base, 14px);
   background: var(--wallet-analytics-subtle);
   box-shadow: none;
@@ -473,7 +471,7 @@ body[data-page="carteira"] .wallet-panel--history {
   display: grid;
   gap: 12px;
   padding: 16px;
-  border: 1px solid var(--wallet-analytics-divider);
+  border: 0;
   border-radius: var(--radius-base, 14px);
   background: #fff;
   box-shadow: none;

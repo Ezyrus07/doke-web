@@ -729,19 +729,12 @@
   var roomPending = document.querySelector('[data-community-room-pending]');
   var roomPendingTitle = document.querySelector('[data-community-room-pending-title]');
   var roomPendingMessage = document.querySelector('[data-community-room-pending-message]');
-  var visualHydration = window.Doke && window.Doke.communityTransition && window.Doke.communityTransition.createVisualHydration
-    ? window.Doke.communityTransition.createVisualHydration({
-      body: document.body,
-      preloader: documentPreloader,
-      skeleton: null,
-      isTransition: Boolean(incomingCommunityTransition)
-    })
-    : null;
-  if (visualHydration) visualHydration.start();
+  var roomPreparation = document.querySelector('[data-community-room-preparation]');
 
   function setCommunityRoomPending(state) {
     var visible = state === 'checking' || state === 'preparing' || state === 'redirecting';
     if (roomPending) roomPending.hidden = !visible;
+    if (roomPreparation) roomPreparation.hidden = state !== 'preparing' || root.dataset.communityAccessState !== 'allowed';
     if (roomPendingTitle) roomPendingTitle.textContent = state === 'preparing' ? 'Preparando a sala da comunidade' : state === 'redirecting' ? 'Redirecionando com segurança' : 'Validando acesso à comunidade';
     if (roomPendingMessage) roomPendingMessage.textContent = state === 'preparing' ? 'Acesso confirmado. Restaurando canais, mensagens e preferências.' : state === 'redirecting' ? 'Sua participação não permite abrir esta sala.' : 'Confirmando sua sessão e participação nesta comunidade.';
   }
@@ -756,15 +749,13 @@
 
   function setCommunityRoomPageState(state) {
     var nextState = state === 'error' ? 'error' : state === 'hydrated' ? 'hydrated' : 'loading';
-    if (nextState === 'loading') {
-      applyCommunityRoomPageState(nextState);
-      return;
-    }
-    if (visualHydration) {
-      visualHydration.complete(function () {
-        applyCommunityRoomPageState(nextState);
-      });
-      return;
+    if (!root.isConnected || document.querySelector('[data-community-room]') !== root) return;
+    if (nextState !== 'loading') {
+      if (roomPreparation) roomPreparation.hidden = true;
+      if (documentPreloader) {
+        documentPreloader.hidden = true;
+        documentPreloader.setAttribute('aria-hidden', 'true');
+      }
     }
     applyCommunityRoomPageState(nextState);
   }
@@ -1236,6 +1227,7 @@
     if (root.dataset.communityRedirecting === 'true') return;
     root.dataset.communityRedirecting = 'true';
     root.hidden = true;
+    setCommunityRoomPending('redirecting');
     setCommunityRoomPageState('loading');
     writeCommunityAccessDebug('room-access-redirect', record, decision);
     var params = new URLSearchParams();
@@ -1694,13 +1686,33 @@
     empty.className = 'community-room-thread-empty doke-empty-state';
     empty.dataset.communityThreadEmpty = 'true';
     var badge = document.createElement('span');
-    badge.className = 'messages-thread-empty__badge';
-    badge.textContent = currentChannelName || 'Comunidade';
+    badge.className = 'messages-thread-empty__badge community-room-welcome-icon';
+    badge.setAttribute('aria-hidden', 'true');
+    badge.textContent = '#';
     var title = document.createElement('h3');
-    title.textContent = 'Nenhuma mensagem ainda';
+    title.textContent = 'Bem-vindo a ' + (currentChannelName || 'Comunidade');
     var copy = document.createElement('p');
-    copy.textContent = 'Comece a conversa desta comunidade.';
-    empty.append(badge, title, copy);
+    copy.textContent = 'Nenhuma mensagem ainda.';
+    var actions = document.createElement('div');
+    actions.className = 'community-room-starter-actions';
+    actions.dataset.communityStarterActions = '';
+    actions.hidden = true;
+    ['Olá, pessoal!', 'Tenho uma pergunta.'].forEach(function (text, index) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'doke-btn doke-btn--ghost doke-btn--sm';
+      button.textContent = index === 0 ? 'Dizer olá' : 'Fazer uma pergunta';
+      button.addEventListener('click', function () {
+        if (!composerInput || composerInput.disabled || composer?.dataset.channelReadOnly !== 'false') return;
+        if (!composerInput.value.trim()) {
+          composerInput.value = text;
+          composerInput.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        composerInput.focus();
+      });
+      actions.appendChild(button);
+    });
+    empty.append(badge, title, copy, actions);
     return empty;
   }
 
@@ -3127,6 +3139,7 @@
     [attachButton, audioButton].forEach(function (button) { if (button) button.disabled = !allowed; });
     if (sendButton) sendButton.disabled = !allowed || (composerInput && !composerInput.value.trim() && !selectedAttachment && !hasActiveAudioDraft());
     if (composer) composer.dataset.channelReadOnly = String(!allowed);
+    root.querySelectorAll('[data-community-starter-actions]').forEach(function (actions) { actions.hidden = !allowed; });
   }
 
   function getMemberAccountKey(member) {
@@ -4078,6 +4091,7 @@ function clearRenderedLocalMessages() {
     });
     if (!records.length) {
       messageList.appendChild(createThreadEmptyState());
+      syncChannelComposerAccess();
     }
     updateRoomStats();
     focusRequestedMessage();

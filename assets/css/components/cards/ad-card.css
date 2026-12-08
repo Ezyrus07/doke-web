@@ -67,8 +67,8 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center;
+  object-fit: var(--doke-media-object-fit);
+  object-position: var(--doke-media-object-position);
 }
 
 .doke-ad-card__media.is-empty {
@@ -180,7 +180,7 @@
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: var(--doke-ad-title-lines);
-  block-size: calc(3 * 1lh);
+  block-size: var(--doke-ad-title-block-size, calc(3 * 1lh));
   min-height: 0;
   margin: 0;
   overflow: hidden;
@@ -205,32 +205,18 @@
 }
 
 .doke-ad-card__avatar {
-  position: relative;
-  display: grid;
-  place-items: center;
+  --doke-avatar-size: 35px;
+  --doke-avatar-border: 0;
+  --doke-avatar-shadow: none;
+  --doke-avatar-background: #e5f3fa;
+  --doke-avatar-color: #175991;
   box-sizing: border-box;
-  width: 35px;
-  height: 35px;
-  min-width: 35px;
-  min-height: 35px;
-  overflow: hidden;
-  border: 0;
-  border-radius: var(--doke-radius-avatar);
-  background: #e5f3fa;
-  color: #175991;
-  box-shadow: none;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: var(--font-weight-extrabold);
 }
 
 .doke-ad-card__avatar::before,.doke-ad-card__avatar::after {
   content: none;
-}
-
-.doke-ad-card__avatar-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 
 .doke-ad-card__seller {
@@ -499,6 +485,7 @@
 }
 
 .doke-ad-card--results {
+  --doke-ad-title-block-size: auto;
   --doke-ad-context-height: 71px;
 }
 

@@ -384,10 +384,19 @@
       element.textContent = roleLabel;
     });
 
-    document.querySelectorAll('.profile-dropdown__header').forEach((element) => {
-      if (authenticated && user?.handle) element.textContent = `@${user.handle}`;
-      else if (authenticated) element.textContent = user?.email || 'Conta Doke';
-      else element.textContent = 'Conta Doke';
+    document.querySelectorAll('[data-profile-menu], [data-home-profile-menu]').forEach((menu) => {
+      const mount = window.DokeHeaderProfileMount;
+      if (mount?.renderMenuIdentity) {
+        mount.renderMenuIdentity(menu, {
+          isLogged: authenticated,
+          fullName: authenticated ? (user.name || displayName) : 'Conta Kontrat',
+          initials, avatarUrl, role: roleLabel,
+          handle: authenticated && user?.handle ? '@' + user.handle : ''
+        });
+      } else {
+        const header = menu.querySelector('.profile-dropdown__header');
+        if (header) header.textContent = authenticated && user?.handle ? '@' + user.handle : 'Conta Kontrat';
+      }
     });
 
     document.querySelectorAll('[data-authenticated-only]').forEach((element) => {

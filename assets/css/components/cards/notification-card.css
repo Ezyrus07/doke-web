@@ -12,12 +12,21 @@
   border: 1px solid var(--doke-border-subtle, #e3edf5);
   border-radius: var(--doke-radius-panel-compact, 16px);
   background: var(--doke-surface, #fff);
-  box-shadow: none;
+  box-shadow: var(--shadow-surface-xs);
+}
+
+[data-notifications-page] .notification-card {
+  --notification-card-tint: var(--doke-icon-surface-primary);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--notification-card-tint) 42%, var(--doke-surface, #fff)), var(--doke-surface, #fff) 54%);
+}
+
+[data-notifications-page] .notification-card--order {
+  --notification-card-tint: var(--doke-state-success-bg-muted);
 }
 
 [data-notifications-page] .notification-card.is-unread {
   border-color: var(--doke-color-line, #dce8f2);
-  background: var(--doke-clean-input-bg, #f8fbfe);
+  background: linear-gradient(135deg, var(--notification-card-tint), var(--doke-surface, #fff) 74%);
 }
 
 [data-notifications-page] .notification-card.is-selected {
@@ -36,28 +45,21 @@
 
 :is(.notification-card, .notifications-hydration-state__row) .notification-card__icon {
   --doke-avatar-size: var(--notification-avatar-size);
+  --doke-skeleton-line-width: var(--notification-avatar-size);
+  --doke-skeleton-line-height: var(--notification-avatar-size);
+  border-radius: var(--doke-radius-avatar);
   --doke-avatar-border: 0;
   --doke-avatar-shadow: none;
-  position: relative;
-  display: grid;
-  place-items: center;
-  inline-size: var(--notification-avatar-size);
-  block-size: var(--notification-avatar-size);
-  border-radius: var(--radius-pill);
-  background: var(--doke-icon-surface-primary);
-  color: var(--doke-icon-tone-primary);
+  --doke-avatar-background: var(--doke-icon-surface-primary);
+  --doke-avatar-color: var(--doke-icon-tone-primary);
   font-size: .8125rem;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
 }
 
 .notification-card__icon img {
   position: absolute;
   inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  border-radius: inherit;
-  object-fit: cover;
-  background: var(--doke-icon-surface-primary);
+  background: var(--doke-avatar-background);
 }
 
 .notification-card__icon svg {
@@ -71,13 +73,13 @@
 }
 
 .notification-card--order .notification-card__icon {
-  background: var(--doke-state-success-bg-muted, #edf8f4);
-  color: var(--doke-state-success-text-status, #226c58);
+  --doke-avatar-background: var(--doke-state-success-bg-muted, #edf8f4);
+  --doke-avatar-color: var(--doke-state-success-text-status, #226c58);
 }
 
 .notification-card__body {
   display: grid;
-  gap: 4px;
+  gap: var(--space-1);
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }
@@ -87,7 +89,7 @@
   color: var(--doke-meta-text-strong, #173553);
   font-size: .9375rem;
   line-height: 1.35;
-  font-weight: 600;
+  font-weight: var(--font-weight-bold);
 }
 
 .notification-card.is-unread .notification-card__title {
@@ -97,7 +99,7 @@
 .notification-card .notification-card__summary {
   margin: 0;
   color: var(--doke-meta-text, #52667b);
-  font-size: .8125rem;
+  font-size: .85rem;
   line-height: 1.45;
   font-weight: 400;
 }
@@ -112,8 +114,24 @@
   line-height: 1.4;
 }
 
+.notification-card__meta > span:first-child {
+  font-weight: var(--font-weight-semibold);
+}
+
 .notification-card__time {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   white-space: nowrap;
+}
+
+.notification-card__time::before {
+  content: "";
+  inline-size: 4px;
+  block-size: 4px;
+  border-radius: var(--radius-pill);
+  background: currentColor;
+  opacity: .6;
 }
 
 .notification-card .notification-card__primary {
@@ -121,7 +139,8 @@
   min-inline-size: 0;
   max-inline-size: 100%;
   min-block-size: 32px;
-  padding: 0;
+  margin-block-start: var(--space-1);
+  padding-inline: var(--space-3);
   white-space: normal;
   text-align: start;
   font-size: .8125rem;
@@ -149,7 +168,12 @@
   inline-size: 44px;
   block-size: 44px;
   margin-block-start: -4px;
+  border-radius: var(--doke-radius-pill, 999px);
   color: var(--doke-meta-text-strong, #173553);
+}
+
+.notification-card .notification-card__context-toggle:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background-color: var(--doke-flat-hover-bg);
 }
 
 .notification-card__context-toggle svg {
@@ -192,14 +216,76 @@
   }
 }
 
+@media (max-width: 760px) {
+  [data-notifications-page] :is(.notification-card, .notifications-hydration-state__row) {
+    border-radius: var(--responsive-layout-surface-radius, var(--doke-radius-panel-compact));
+  }
+}
+
 @media (max-width: 640px) {
   [data-notifications-page] :is(.notification-card, .notifications-hydration-state__row) {
-    --notification-avatar-size: 36px;
+    --notification-avatar-size: var(--doke-avatar-sm);
     gap: 8px;
     padding: 10px 8px 10px 10px;
   }
 
   .notification-card .notification-card__primary {
     min-block-size: 44px;
+  }
+}
+
+/* Placeholder slots use the same columns as a populated notification. */
+.notifications-hydration-state__content {
+  padding-block: 4px;
+}
+
+.notifications-hydration-state__title {
+  --doke-skeleton-line-width: min(230px, 72%);
+  --doke-skeleton-line-height: 14px;
+}
+
+.notifications-hydration-state__text {
+  --doke-skeleton-line-width: min(440px, 90%);
+  --doke-skeleton-line-height: 12px;
+}
+
+.notifications-hydration-state__meta {
+  --doke-skeleton-line-width: min(90px, 60%);
+  --doke-skeleton-line-height: 11px;
+}
+
+.notifications-hydration-state__action {
+  --doke-skeleton-line-width: 20px;
+  --doke-skeleton-line-height: 8px;
+  place-self: center;
+}
+
+/* Keep short notifications compact without reducing the mobile touch target. */
+@media (min-width: 761px) {
+  [data-notifications-page] .notification-card {
+    align-items: center;
+    padding-block: 10px;
+  }
+
+  .notification-card .notification-card__body:has(> .notification-card__primary) {
+    grid-template-columns: minmax(0, 1fr) fit-content(38%);
+    column-gap: var(--space-4);
+  }
+
+  .notification-card .notification-card__body:has(> .notification-card__primary) > :not(.notification-card__primary) {
+    grid-column: 1;
+  }
+
+  .notification-card .notification-card__body > .notification-card__primary {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: center;
+    justify-self: end;
+    margin-block-start: 0;
+  }
+
+  .notification-card .notification-card__context-toggle {
+    align-self: center;
+    margin-block-start: 0;
   }
 }

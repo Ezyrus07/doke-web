@@ -34,6 +34,12 @@
       ready: '[data-professional-profile-hydration-ready]',
       splash: '[data-professional-profile-document-preloader]'
     }),
+    '/comunidade.html': Object.freeze({
+      boundary: '[data-state-boundary="comunidade"]',
+      skeleton: '[data-community-hydration-skeleton]',
+      ready: '[data-community-hydration-content]',
+      splash: '[data-community-document-preloader]'
+    }),
     '/configuracoes.html': Object.freeze({
       boundary: '[data-state-boundary="configuracoes"]',
       pending: '[data-settings-hydration-pending]',
@@ -246,7 +252,7 @@
       ? shouldUseSkeletonForMode('hard-load')
       : policy.shouldShowSkeleton;
     const preserveReadyDuringHydration = options.preserveReadyDuringHydration === true;
-    const revealReadyImmediately = policy.shouldRevealReadyImmediately
+    const revealReadyImmediately = !useSkeleton && policy.shouldRevealReadyImmediately
       && (!options.waitFor || preserveReadyDuringHydration);
     const revealReadyOnEmpty = options.revealReadyOnEmpty !== false;
     const waitFor = new Set(toArray(options.waitFor || ['dom']));
@@ -534,6 +540,7 @@
       syncError,
       hideEmpties,
       getState: () => state,
+      ownsRoot: (candidate) => root === candidate && ownsCurrentDocument(),
       getPolicy: () => policy,
       canShowEmpty: () => state === 'ready' || state === 'empty',
       isHydrating: () => state === 'hydrating',
@@ -593,12 +600,27 @@
 
   const showRouteError = (path, reason) => {
     const page = normalizeRoutePath(path).slice(1).replace(/\.html$/i, '');
+    const contract = getRouteSkeletonContract(path);
+    const boundary = contract && document.querySelector(contract.boundary);
     const active = activeHydrations.get(page);
-    if (active && typeof active.error === 'function') {
+    if (active && active.ownsRoot(boundary) && active.isHydrating()) {
       active.error(reason, { source: 'route-resource' });
       return true;
     }
-    const contract = getRouteSkeletonContract(path);
+    if (boundary) {
+      if (active && active.ownsRoot(boundary) && active.getState() === 'error') return true;
+      const fallback = create({
+        page, root: boundary,
+        skeletonSelectors: contract.skeleton,
+        pendingSelectors: contract.pending,
+        readySelectors: contract.ready,
+        emptySelectors: '[data-state-empty]',
+        errorSelectors: contract.error || '[data-state-error]',
+        skeletonMode: 'never'
+      });
+      fallback.error(reason, { source: 'route-resource' });
+      return true;
+    }
     if (contract) {
       if (contract.skeleton) document.querySelectorAll(contract.skeleton).forEach((node) => setHidden(node, true));
       if (contract.pending) document.querySelectorAll(contract.pending).forEach((node) => setHidden(node, true));

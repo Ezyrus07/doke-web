@@ -52,10 +52,10 @@
   let selected = null;
 
   function renderDraft() {
-    draft.value = buildDraft(selected);
+    draft.value = selected ? buildDraft(selected) : '';
     feedback.textContent = '';
     copy.disabled = !selected;
-    const detailsControl = selected?.card.querySelector('[data-order-open="details"]');
+    const detailsControl = selected?.card?.querySelector('[data-order-open="details"]');
     details.hidden = !detailsControl || detailsControl.disabled || detailsControl.hidden;
   }
 
@@ -75,19 +75,24 @@
     dialog.setAttribute('aria-labelledby', 'orders-assistant-dialog-title');
     dialog.innerHTML = `
       <header class="orders-assistant__header">
-        <h2 id="orders-assistant-dialog-title">Kontrat IA</h2>
+        <span class="orders-assistant__brand" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3c0 5-2 7-7 9 5 1 7 3 7 9 1-6 3-8 8-9-5-2-7-4-8-9Z"/><path d="M19 3v4M17 5h4"/></svg></span>
+        <div class="orders-assistant__heading"><h2 id="orders-assistant-dialog-title">Kontrat IA</h2><p>Assistente de pedidos</p></div>
         <button type="button" class="doke-close-button doke-icon-btn doke-icon-btn--flat" aria-label="Fechar assistente" data-close autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
       </header>
       <div class="orders-assistant__body" role="region" aria-label="Sugestões para o pedido" tabindex="0">
-        <label for="orders-assistant-context">Pedido</label>
-        <select id="orders-assistant-context" class="doke-select"></select>
-        <p class="orders-assistant__bubble">Sugestão local baseada no seu papel e no estado do pedido.</p>
-        <label for="orders-assistant-draft">Rascunho da sugestão</label>
-        <textarea id="orders-assistant-draft" class="doke-input" readonly></textarea>
-        <div class="orders-assistant__actions">
-          <button type="button" class="doke-btn doke-btn--primary" data-copy>Copiar sugestão</button>
-          <button type="button" class="doke-btn doke-btn--soft" data-details hidden>Ver pedido</button>
-          <span role="status" data-feedback></span>
+        <section class="orders-assistant__empty" data-assistant-state role="status">
+          <span class="orders-assistant__empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="3"/><path d="M9 9h6M9 13h6"/></svg></span>
+          <strong data-state-title></strong><p data-state-copy></p>
+        </section>
+        <div class="orders-assistant__workspace" data-workspace hidden>
+          <div class="orders-assistant__field"><label for="orders-assistant-context">Pedido</label><select id="orders-assistant-context" class="doke-select"></select></div>
+          <div class="orders-assistant__field"><label for="orders-assistant-draft">Sugestão de mensagem</label><textarea id="orders-assistant-draft" class="doke-input" readonly></textarea></div>
+          <p class="orders-assistant__note">Sugestão local baseada no pedido. Revise antes de enviar.</p>
+          <div class="orders-assistant__actions">
+            <button type="button" class="doke-btn doke-btn--primary" data-copy><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Copiar sugestão</button>
+            <button type="button" class="doke-btn doke-btn--soft" data-details hidden>Ver pedido</button>
+            <span role="status" data-feedback></span>
+          </div>
         </div>
       </div>`;
     context = dialog.querySelector('select');
@@ -96,7 +101,7 @@
     feedback = dialog.querySelector('[data-feedback]');
     details = dialog.querySelector('[data-details]');
     details.addEventListener('click', () => {
-      nextDetails = selected?.card.querySelector('[data-order-open="details"]');
+      nextDetails = selected?.card?.querySelector('[data-order-open="details"]');
       if (nextDetails?.isConnected && !nextDetails.disabled) close();
     });
     context.addEventListener('change', () => {
@@ -104,6 +109,7 @@
       renderDraft();
     });
     copy.addEventListener('click', async () => {
+      if (!selected || copy.disabled || !draft.value) return;
       const value = draft.value;
       const order = selected;
       let message = 'Copiado';
@@ -150,6 +156,13 @@
     context.replaceChildren(...(options.length ? options : [new Option(loadState === 'error' ? 'Não foi possível carregar os pedidos' : ready ? 'Nenhum pedido disponível' : 'Aguardando os pedidos', '')]));
     context.disabled = !selected;
     context.value = selected?.id || '';
+    const state = dialog.querySelector('[data-assistant-state]');
+    const workspace = dialog.querySelector('[data-workspace]');
+    state.hidden = Boolean(selected);
+    workspace.hidden = !selected;
+    const messages = loadState === 'error' ? ['Não foi possível carregar os pedidos', 'Volte aos pedidos e tente novamente.'] : ready ? ['Nenhum pedido disponível', 'As sugestões aparecerão quando houver um pedido disponível.'] : ['Carregando pedidos', 'As sugestões dependem dos dados do pedido.'];
+    state.querySelector('[data-state-title]').textContent = selected ? '' : messages[0];
+    state.querySelector('[data-state-copy]').textContent = selected ? '' : messages[1];
     renderDraft();
   }
 

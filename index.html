@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
   <link rel="stylesheet" href="assets/css/core/index.css?v=20260719-full-home-skeleton-v1">
   <link rel="stylesheet" href="assets/css/pages/app-shell.css?v=20260715-control-elevation-scope-v1">
-  <link rel="stylesheet" href="assets/css/pages/home.css?v=20260719-onboarding-no-flash-fix-v2">
+  <link rel="stylesheet" href="assets/css/pages/home.css?v=20261208-home-empty-gap-v2">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
   <meta name="application-name" content="Kontrat">
   <meta property="og:site_name" content="Kontrat">
@@ -612,12 +612,17 @@
               </div>
             </div>
             </div>
+            <div class="doke-list-state doke-empty-state more-services__empty" data-list-empty hidden>
+              <span class="doke-list-state__icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></span>
+              <strong class="doke-list-state__title">Nenhum an?ncio encontrado</strong>
+              <p class="doke-list-state__description" data-list-empty-message></p>
+            </div>
             <div class="content-rail more-services__cards-rail doke-scroll-rail">
             <div class="service-grid service-grid--compact doke-grid" data-more-services-grid data-more-services-limit="6" data-more-services-step="3" data-list data-home-list="more-services" data-list-kind="services-more">
               </div>
             </div>
-            <div class="more-services__load" data-more-services-load-host>
-              <button class="more-services__load-button doke-btn" type="button" data-more-services-load>Carregar mais</button>
+            <div class="more-services__load" data-more-services-load-host hidden>
+              <button class="more-services__load-button doke-btn" type="button" data-more-services-load hidden>Carregar mais</button>
             </div>
           </section>
 
@@ -1134,8 +1139,8 @@
   <script src="assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1" defer></script>
   <script src="assets/js/core/app.js?v=20260719-notification-live-sync-v1" defer></script>
   <script src="assets/js/components/operational-event-toast.js?v=20260702-sidebar-quick-alert-flow-v1" defer></script>
-  <script src="assets/js/core/page-hydration.js?v=20260717-professional-service-lifecycle-v1" defer></script>
-  <script src="assets/js/core/stable-shell-router.js?v=20260721-profile-atomic-route-v1" defer></script>
+  <script src="assets/js/core/page-hydration.js?v=20261205-home-results-loading-r1" defer></script>
+  <script src="assets/js/core/stable-shell-router.js?v=20261205-home-results-loading-r1" defer></script>
   <script src="assets/js/repositories/services-repository.js?v=20260720-moderation-flow-v1"></script>
   <script src="assets/js/services/services-service.js?v=20260720-moderation-flow-v1"></script>
   <script src="assets/js/repositories/favorites-repository.js?v=20260728-search-a03-v1"></script>
@@ -1150,19 +1155,18 @@
   <script src="assets/js/pages/home/workers.js?v=20260628-route-scroll-v1"></script>
   <script src="assets/js/pages/home/rail-scroll-state.js?v=20260807-ux-home-003-v1"></script>
   <script src="assets/js/pages/home/rail-scroll-controller.js?v=20260807-ux-home-003-v1"></script>
-  <script src="assets/js/pages/home.js?v=20260719-onboarding-no-flash-v1"></script>
+  <script src="assets/js/pages/home.js?v=20261208-home-more-services-empty-v1"></script>
   <script src="assets/js/services/mock-data-boundary.js?v=20260511-data-ready-v1" defer></script>
   <script src="assets/js/services/repository-boundary.js?v=20260511-data-ready-v1" defer></script>
   <script src="assets/js/services/mock-repository-provider.js?v=20260511-data-ready-v1" defer></script>
   <script src="assets/js/services/page-data-orchestrator.js?v=20260628-swr-v1" defer></script>
   <script src="assets/js/core/list-state.js?v=20260511-data-ready-v1" defer></script>
   <script src="assets/js/pages/home/more-services-state.js?v=20260807-ux-home-002-v1" defer></script>
-  <script src="assets/js/pages/home/more-services-surface.js?v=20260807-ux-home-002-v1" defer></script>
+  <script src="assets/js/pages/home/more-services-surface.js?v=20261208-home-more-services-empty-v1" defer></script>
   <script src="assets/js/core/experience-runtime.js?v=20260711-marketplace-v1" defer></script>
   <script src="assets/js/core/navigation-prefetch.js?v=20260711-marketplace-v1" defer></script>
   <script src="assets/js/pages/marketplace-experience.js?v=20260711-marketplace-v1" defer></script>
   <script src="assets/js/pages/home/rail-state.js?v=20260806-ux-home-001-v1" defer></script>
-  <script src="assets/js/pages/index-data-controller.js?v=20260806-ux-home-001-v1" defer></script>
   <script src="assets/js/pages/search-results.js?v=20260718-seller-identity-v1"></script>
   <script src="assets/js/pages/home/filter-route.js?v=20260427-v26-filter-route"></script>
   <script src="assets/js/ui/responsive-interaction-guard.js?v=20260531-tablet-runtime-cutoff-v1"></script>
@@ -1193,6 +1197,7 @@
   <script src="assets/js/core/events.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/core/view-state.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/core/page-bootstrap.js?v=20260501-stage32-runtime-flags" defer></script>
+  <script src="assets/js/pages/index-data-controller.js?v=20261205-home-results-loading-r1" defer></script>
   <script src="assets/js/controllers/page-controller-registry.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/controllers/index-controller.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/controllers/controller-bootstrap.js?v=20260501-stage32-runtime-flags" defer></script>

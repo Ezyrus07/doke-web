@@ -119,6 +119,13 @@
     };
   };
 
+  const getMessagesHref = (order) => {
+    const canonical = clean(order?.remoteId);
+    const id = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(canonical)
+      ? canonical.toLowerCase() : clean(order?.id);
+    return id ? 'mensagens.html?order=' + encodeURIComponent(id) : 'mensagens.html';
+  };
+
   const readOrderCard = (card) => {
     const detailBudget = card.dataset.detailBudget || '';
     const status = normalizeOrderStatus(card.dataset.status || 'pending');
@@ -126,6 +133,7 @@
 
     return {
       id: card.dataset.id || title.toLowerCase().replace(/\W+/g, '-'),
+      remoteId: card.dataset.remoteOrderId || '',
       status,
       statusLabel: clean(card.dataset.detailStatus) || STATUS_CONFIG[status]?.label || status,
       title,
@@ -199,6 +207,7 @@
     clean,
     parseCurrencyRange,
     readOrderCard,
+    getMessagesHref,
     readOrders,
     readTodayEvents
   });

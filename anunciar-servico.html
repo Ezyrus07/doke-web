@@ -8,11 +8,12 @@
     <script src="assets/js/core/header-auth-surface-early.js?v=20260718-real-auth-only-v1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
 
-  <link rel="stylesheet" href="assets/css/pages/anunciar-servico-foundation.css?v=20260721-form-stepper-compact-v1">
+  <link rel="stylesheet" href="assets/css/pages/anunciar-servico-foundation.css?v=20261206-guided-forms-r1">
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
  <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20260713-global-v1">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
@@ -76,11 +77,7 @@
                   <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span>
                   <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span>
                 </div>
-                <div class="doke-page-hydration-skeleton__surface doke-page-hydration-skeleton__side-card">
-                  <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span>
-                  <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span>
-                  <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__card"></span>
-                </div>
+
               </div>
             </section>
 
@@ -95,33 +92,56 @@
 
             <header class="post-service-intro doke-form-page-top" data-post-service-guard-ready hidden>
               <h1 class="doke-form-page-title">ANUNCIAR SERVIÇO</h1>
-              <p class="doke-form-page-description">Crie uma oferta clara e envie para análise antes de ela aparecer para os clientes.</p>
+              <p class="doke-form-page-description">Preencha os dados do serviço e envie seu anúncio para análise.</p>
             </header>
 
-            <div class="post-service-layout doke-form-page-grid" data-post-service-guard-ready hidden>
-              <section class="post-service-form-card doke-form-page-card" aria-labelledby="post-service-title">
-                <nav class="post-service-steps doke-flow-steps" aria-label="Etapas do anúncio">
-                  <button class="post-service-step doke-flow-step is-active" type="button" data-step-target="1">
-                    <span>1</span>
-                    <div><strong>Serviço</strong><small>Oferta e escopo</small></div>
-                  </button>
-                  <button class="post-service-step doke-flow-step" type="button" data-step-target="2">
-                    <span>2</span>
-                    <div><strong>Preço</strong><small>Regra e região</small></div>
-                  </button>
-                  <button class="post-service-step doke-flow-step" type="button" data-step-target="3">
-                    <span>3</span>
-                    <div><strong>Prova</strong><small>Fotos e diferenciais</small></div>
-                  </button>
-                  <button class="post-service-step doke-flow-step" type="button" data-step-target="4">
-                    <span>4</span>
-                    <div><strong data-compact-label="Orçam.">Orçamento</strong><small>Como receber pedidos</small></div>
-                  </button>
-                  <button class="post-service-step doke-flow-step" type="button" data-step-target="5">
-                    <span>5</span>
-                    <div><strong>Revisão</strong><small>Enviar para análise</small></div>
-                  </button>
-                </nav>
+            <div class="post-service-layout doke-form-page-grid doke-guided-layout" data-post-service-guard-ready hidden>
+              <div class="doke-guided-rail"><nav class="doke-stepper" aria-label="Etapas do anúncio">
+                  <ol class="doke-stepper__list" role="list">
+                    <li class="doke-stepper__item">
+                      <button class="doke-stepper__control is-active" type="button" data-step-target="1" aria-current="step">
+                        <span class="doke-stepper__marker" aria-hidden="true"><span>1</span></span>
+                        <span class="sr-only">Etapa 1 de 5.</span>
+                        <span class="doke-stepper__label">Serviço</span>
+                        <span class="sr-only doke-stepper__completed">Etapa concluída</span>
+                      </button>
+                    </li>
+                    <li class="doke-stepper__item">
+                      <button class="doke-stepper__control" type="button" data-step-target="2">
+                        <span class="doke-stepper__marker" aria-hidden="true"><span>2</span></span>
+                        <span class="sr-only">Etapa 2 de 5.</span>
+                        <span class="doke-stepper__label">Preço</span>
+                        <span class="sr-only doke-stepper__completed">Etapa concluída</span>
+                      </button>
+                    </li>
+                    <li class="doke-stepper__item">
+                      <button class="doke-stepper__control" type="button" data-step-target="3">
+                        <span class="doke-stepper__marker" aria-hidden="true"><span>3</span></span>
+                        <span class="sr-only">Etapa 3 de 5.</span>
+                        <span class="doke-stepper__label">Prova</span>
+                        <span class="sr-only doke-stepper__completed">Etapa concluída</span>
+                      </button>
+                    </li>
+                    <li class="doke-stepper__item">
+                      <button class="doke-stepper__control" type="button" data-step-target="4">
+                        <span class="doke-stepper__marker" aria-hidden="true"><span>4</span></span>
+                        <span class="sr-only">Etapa 4 de 5.</span>
+                        <span class="doke-stepper__label">Orçamento</span>
+                        <span class="sr-only doke-stepper__completed">Etapa concluída</span>
+                      </button>
+                    </li>
+                    <li class="doke-stepper__item">
+                      <button class="doke-stepper__control" type="button" data-step-target="5">
+                        <span class="doke-stepper__marker" aria-hidden="true"><span>5</span></span>
+                        <span class="sr-only">Etapa 5 de 5.</span>
+                        <span class="doke-stepper__label">Revisão</span>
+                        <span class="sr-only doke-stepper__completed">Etapa concluída</span>
+                      </button>
+                    </li>
+                  </ol>
+                </nav></div>
+              <section class="post-service-form-card doke-form-page-card doke-guided-content" aria-labelledby="post-service-title">
+                <div class="doke-guided-progress"><div class="doke-guided-progress__meta"><span data-guided-count>1 de 5</span></div><progress data-guided-progress max="5" value="1" aria-label="Progresso das etapas"></progress></div>
 
                 <form class="post-service-form" action="#" autocomplete="off">
                   <div class="post-service-step-panel is-active" data-step-panel="1">
@@ -131,7 +151,7 @@
                     </div>
                     <p class="post-service-step-error" data-step-error="1" role="alert" aria-live="polite" hidden></p>
                     <div class="post-service-grid">
-                      <label class="post-service-field post-service-field--full doke-field"><span>Título do anúncio</span><input type="text" name="adTitle" required minlength="5" maxlength="70" placeholder="Ex.: Pintura residencial com acabamento fino" data-count-source data-summary-source="title" class="doke-input"><small class="doke-form-hint"><span data-count-value>0</span>/70</small></label>
+                      <label class="post-service-field post-service-field--full doke-field"><span>Título do anúncio</span><input type="text" name="adTitle" required minlength="5" maxlength="70" placeholder="Ex.: Pintura residencial" data-count-source data-summary-source="title" class="doke-input"><small class="doke-form-hint"><span data-count-value>0</span>/70</small></label>
                       <label class="post-service-field doke-field"><span>Categoria</span>
                         <select class="doke-select" name="category" required data-ui-select>
                           <option value="" selected>Selecione a categoria</option>
@@ -146,7 +166,7 @@
                           <option value="Frete">Frete</option>
                         </select>
                       </label>
-                      <label class="post-service-field doke-field"><span>Subcategoria ou especialidade</span><input type="text" name="specialty" required minlength="2" maxlength="60" placeholder="Ex.: Pintura interna, instalação de chuveiro, diarista" data-count-source class="doke-input"><small class="doke-form-hint"><span data-count-value>0</span>/60</small></label>
+                      <label class="post-service-field doke-field"><span>Subcategoria ou especialidade</span><input type="text" name="specialty" required minlength="2" maxlength="60" placeholder="Ex.: Pintura interna" data-count-source class="doke-input"><small class="doke-form-hint"><span data-count-value>0</span>/60</small></label>
                       <label class="post-service-field post-service-field--full doke-field"><span>Descrição curta</span><textarea name="shortDescription" required minlength="20" maxlength="180" placeholder="Essa frase aparece nos cards de busca." data-count-source data-summary-source="short" class="doke-textarea"></textarea><small class="doke-form-hint"><span data-count-value>0</span>/180</small></label>
                       <label class="post-service-field post-service-field--full doke-field"><span>Descrição completa</span><textarea class="post-service-textarea--large doke-textarea" name="fullDescription" required minlength="40" maxlength="1200" placeholder="Explique o que está incluso, como funciona o atendimento e o que o cliente precisa informar." data-count-source></textarea><small class="doke-form-hint"><span data-count-value>0</span>/1200</small></label>
                     </div>
@@ -176,7 +196,7 @@
                           <option value="Por metro quadrado">Por metro quadrado</option>
                         </select>
                       </label>
-                      <label class="post-service-field post-service-field--full doke-field"><span>Região de atendimento</span><input type="text" name="serviceRegion" required minlength="3" maxlength="80" placeholder="Ex.: Belo Horizonte e região" data-count-source data-summary-source="region" class="doke-input"><small class="doke-form-hint"><span data-count-value>0</span>/80</small></label>
+                      <label class="post-service-field post-service-field--full doke-field"><span>Região de atendimento</span><input type="text" name="serviceRegion" required minlength="3" maxlength="80" placeholder="Ex.: Salvador" data-count-source data-summary-source="region" class="doke-input"><small class="doke-form-hint"><span data-count-value>0</span>/80</small></label>
                       <label class="post-service-field doke-field"><span>Forma de atendimento</span>
                         <select class="doke-select" name="serviceMode" required data-ui-select>
                           <option value="" selected>Selecione a forma</option>
@@ -242,10 +262,10 @@
                     </div>
                     <p class="post-service-step-error" data-step-error="3" role="alert" aria-live="polite" hidden></p>
                     <div class="post-service-upload-layout">
-                      <label class="post-service-upload-card post-service-upload-card--main" data-upload-card><input type="file" name="mainImage" accept="image/png,image/jpeg,image/webp,image/gif" data-upload-input data-main-service-image><span>Imagem principal do anúncio</span><small>Use uma foto clara do resultado ou do serviço em execução.</small><small class="post-service-upload-card__status" data-upload-status aria-live="polite">Selecionar imagem</small></label>
+                      <label class="doke-upload-card post-service-upload-card post-service-upload-card--main" data-upload-card><input type="file" name="mainImage" accept="image/png,image/jpeg,image/webp,image/gif" data-upload-input data-main-service-image><span>Imagem principal do anúncio</span><small>Mostre o serviço ou o resultado.</small><small class="post-service-upload-card__status" data-upload-status aria-live="polite">Selecionar imagem</small></label>
                       <div class="post-service-upload-list" aria-label="Fotos extras">
-                        <label class="post-service-upload-card" data-upload-card><input type="file" name="extraImageOne" accept="image/png,image/jpeg,image/webp,image/gif" data-upload-input><span>Foto extra</span><small>Antes/depois, detalhe ou ambiente.</small><small class="post-service-upload-card__status" data-upload-status aria-live="polite">Selecionar imagem</small></label>
-                        <label class="post-service-upload-card" data-upload-card><input type="file" name="extraImageTwo" accept="image/png,image/jpeg,image/webp,image/gif" data-upload-input><span>Foto extra</span><small>Mostre acabamento, equipe ou material.</small><small class="post-service-upload-card__status" data-upload-status aria-live="polite">Selecionar imagem</small></label>
+                        <label class="doke-upload-card post-service-upload-card" data-upload-card><input type="file" name="extraImageOne" accept="image/png,image/jpeg,image/webp,image/gif" data-upload-input><span>Foto extra 1</span><small>Antes e depois.</small><small class="post-service-upload-card__status" data-upload-status aria-live="polite">Selecionar imagem</small></label>
+                        <label class="doke-upload-card post-service-upload-card" data-upload-card><input type="file" name="extraImageTwo" accept="image/png,image/jpeg,image/webp,image/gif" data-upload-input><span>Foto extra 2</span><small>Detalhes do serviço.</small><small class="post-service-upload-card__status" data-upload-status aria-live="polite">Selecionar imagem</small></label>
                       </div>
                     </div>
                     <section class="post-service-existing-media" data-existing-service-media hidden aria-labelledby="existing-service-media-title">
@@ -316,7 +336,7 @@
                       <section class="quote-template-presets quote-template-presets--focused" data-quote-template-presets aria-labelledby="quote-template-presets-title">
                         <div class="quote-template-presets__head">
                           <div>
-                            <span class="quote-template-presets__eyebrow">Recomendado para este anúncio</span>
+
                             <h2 id="quote-template-presets-title">Comece com uma estrutura pronta</h2>
                             <p>Use a sugestão da categoria ou crie suas perguntas do zero. Você poderá ajustar tudo antes de continuar.</p>
                           </div>
@@ -375,7 +395,7 @@
                         <input type="hidden" name="quoteTemplateJson" data-quote-template-json value='{"version":1,"status":"default","source":"default","templateId":null,"questions":[]}'>
                         <div class="quote-builder__head">
                           <div>
-                            <span class="quote-builder__eyebrow">Seu formulário</span>
+
                             <h2 id="quote-builder-title">Defina as perguntas</h2>
                             <p>Peça somente as informações necessárias para preparar um bom orçamento.</p>
                           </div>
@@ -397,7 +417,21 @@
                           </div>
                           <span class="quote-builder-guidance__confidence" data-quote-smart-guidance-confidence></span>
                         </aside>
-                      <details class="quote-ai-supervision" data-quote-ai-supervision aria-labelledby="quote-ai-supervision-title" aria-busy="false">
+
+                        <p class="quote-builder__empty" data-quote-template-empty>Use o modelo recomendado ou adicione sua primeira pergunta.</p>
+                        <div class="quote-builder__list" data-quote-question-list></div>
+
+                        <details class="quote-builder-preview">
+                          <summary class="quote-builder-preview__head">
+                            <span>
+                              <strong>Prévia para o cliente</strong>
+                              <small>Veja como as perguntas serão apresentadas.</small>
+                            </span>
+                            <span class="quote-disclosure-action">Ver prévia</span>
+                          </summary>
+                          <div class="quote-builder-preview__content" data-quote-template-preview></div>
+                        </details>
+<details class="quote-ai-supervision" data-quote-ai-supervision aria-labelledby="quote-ai-supervision-title" aria-busy="false">
                         <summary class="quote-ai-supervision__toggle">
                           <span class="quote-ai-supervision__spark" aria-hidden="true">
                             <svg viewBox="0 0 24 24"><path d="M12 3l1.5 4.3L18 9l-4.5 1.7L12 15l-1.5-4.3L6 9l4.5-1.7L12 3Z"></path><path d="m18.5 14 .8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"></path></svg>
@@ -405,7 +439,7 @@
                           <span class="quote-ai-supervision__toggle-copy">
                             <span class="quote-ai-supervision__meta">
                               <span class="quote-ai-supervision__eyebrow">Assistente Kontrat</span>
-                              <span class="quote-ai-supervision__new">Novo</span>
+
                             </span>
                             <strong id="quote-ai-supervision-title">Sugestões com IA</strong>
                             <small>Receba perguntas mais claras e relevantes para este serviço.</small>
@@ -448,19 +482,6 @@
                           <p class="quote-ai-supervision__notice">Nenhuma sugestão é aplicada automaticamente. Revise tudo antes de continuar.</p>
                         </div>
                       </details>
-                        <p class="quote-builder__empty" data-quote-template-empty>Use o modelo recomendado ou adicione sua primeira pergunta.</p>
-                        <div class="quote-builder__list" data-quote-question-list></div>
-
-                        <details class="quote-builder-preview">
-                          <summary class="quote-builder-preview__head">
-                            <span>
-                              <strong>Prévia para o cliente</strong>
-                              <small>Veja como as perguntas serão apresentadas.</small>
-                            </span>
-                            <span class="quote-disclosure-action">Ver prévia</span>
-                          </summary>
-                          <div class="quote-builder-preview__content" data-quote-template-preview></div>
-                        </details>
                       </section>
 
 
@@ -477,7 +498,7 @@
                   <div class="post-service-step-panel" data-step-panel="5" hidden>
                     <div class="post-service-section-head">
                       <h2>Revisão e envio para análise</h2>
-                      <p>Revise a versão que será analisada. Anúncios novos não ficam públicos antes da aprovação.</p>
+                      <p>Confira os dados antes de enviar. Novos anúncios só ficam públicos após aprovação. Em edições, a versão aprovada continua pública.</p>
                     </div>
                     <p class="post-service-step-error" data-step-error="5" role="alert" aria-live="polite" hidden></p>
                     <section class="post-service-review-preview" aria-label="Prévia do anúncio">
@@ -497,6 +518,11 @@
                       </div>
                     </section>
                     <dl class="post-service-review-list">
+                      <div><dt>Especialidade</dt><dd data-review-specialty></dd></div>
+                      <div><dt>Descrição completa</dt><dd data-review-description></dd></div>
+                      <div><dt>Inclui</dt><dd data-review-included></dd></div>
+                      <div><dt>Não inclui</dt><dd data-review-excluded></dd></div>
+                      <div><dt>Unidade de cobrança</dt><dd data-review-billing></dd></div>
                       <div><dt>Disponibilidade</dt><dd data-review-availability>Nenhum horário informado</dd></div>
                       <div><dt>Fotos</dt><dd data-review-images>Nenhuma imagem selecionada</dd></div>
                       <div><dt>Diferenciais</dt><dd data-review-tags>Nenhum diferencial selecionado</dd></div>
@@ -509,7 +535,7 @@
                     </div>
                   </div>
 
-                  <div class="post-service-actions doke-form-actions doke-form-actions--compact">
+                  <div class="post-service-actions doke-form-actions doke-guided-actions">
                     <a class="post-service-btn doke-btn doke-btn--ghost" href="perfil.html" data-step-exit>Voltar ao perfil</a>
                     <button class="post-service-btn doke-btn doke-btn--ghost" type="button" data-step-back hidden>Retornar</button>
                     <button class="post-service-btn doke-btn doke-btn--primary" type="button" data-step-next>Continuar</button>
@@ -517,19 +543,7 @@
                 </form>
               </section>
 
-              <aside class="post-service-tips-card doke-form-page-side-card" aria-label="Dicas para criar um bom anúncio">
-                <h2>Um bom anúncio precisa</h2>
-                <ul>
-                  <li><span><svg viewBox="0 0 24 24"><path d="m7 12 3 3 7-7"></path></svg></span><strong>Título específico</strong></li>
-                  <li><span><svg viewBox="0 0 24 24"><path d="m7 12 3 3 7-7"></path></svg></span><strong>Fotos reais do serviço</strong></li>
-                  <li><span><svg viewBox="0 0 24 24"><path d="m7 12 3 3 7-7"></path></svg></span><strong>Preço claro ou regra de orçamento</strong></li>
-                  <li><span><svg viewBox="0 0 24 24"><path d="m7 12 3 3 7-7"></path></svg></span><strong>Região de atendimento</strong></li>
-                  <li><span><svg viewBox="0 0 24 24"><path d="m7 12 3 3 7-7"></path></svg></span><strong>O que está incluso</strong></li>
-                  <li><span><svg viewBox="0 0 24 24"><path d="m7 12 3 3 7-7"></path></svg></span><strong>Diferenciais objetivos</strong></li>
-                </ul>
-                <div class="post-service-tip-badge">Revisão obrigatória</div>
-                <p>A versão enviada será analisada. Enquanto alterações relevantes aguardam aprovação, a última versão aprovada continua pública.</p>
-              </aside>
+
             </div>
 
             <dialog class="quote-template-name-dialog doke-native-overlay" data-personal-template-dialog aria-labelledby="quote-template-name-dialog-title">
@@ -576,8 +590,8 @@
   <script src="assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1" defer></script>
   <script src="assets/js/core/app.js?v=20260719-notification-live-sync-v1" defer></script>
   <script src="assets/js/components/operational-event-toast.js?v=20260702-sidebar-quick-alert-flow-v1" defer></script>
-  <script src="assets/js/core/page-hydration.js?v=20260717-professional-service-lifecycle-v1" defer></script>
-  <script src="assets/js/core/stable-shell-router.js?v=20260721-profile-atomic-route-v1" defer></script>
+  <script src="assets/js/core/page-hydration.js?v=20261205-home-results-loading-r1" defer></script>
+  <script src="assets/js/core/stable-shell-router.js?v=20261205-home-results-loading-r1" defer></script>
   <script src="assets/js/core/experience-runtime.js?v=20260711-experience-runtime-v1" defer></script>
   <script src="assets/js/components/help/help-drawer.js?v=20260518-help-drawer-v1" defer></script>
   <script src="assets/js/ui/mobile-drawer-standard.js?v=20260701-drawer-detail-contract-v1" defer></script>
@@ -605,7 +619,8 @@
   <script src="assets/js/pages/service-quote-template-builder.js?v=20260721-form-builder-controls-v5" defer></script>
   <script src="assets/js/pages/service-quote-template-ai.js?v=20260721-form-builder-controls-v5" defer></script>
   <script src="assets/js/pages/service-form-experience.js?v=20260721-quote-template-ai-v1" defer></script>
-  <script src="assets/js/pages/anunciar-servico.js?v=20260720-existing-media-v2" defer></script>
+  <script defer src="assets/js/components/forms/form-guided-progress.js?v=20261206-guided-forms-r1"></script>
+  <script src="assets/js/pages/anunciar-servico.js?v=20261206-guided-forms-r1" defer></script>
   <script src="assets/js/services/mock-data-service.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/services/profile-service.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/services/search-service.js?v=20260501-stage31-domain-services" defer></script>

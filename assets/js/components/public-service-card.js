@@ -126,20 +126,23 @@
     var media = document.createElement('div');
     media.className = 'doke-ad-card__media';
     var imageUrl = firstImage(service);
-    if (imageUrl) {
-      var img = document.createElement('img');
-      img.src = imageUrl;
-      img.alt = 'Imagem de ' + clean(service.title || 'serviço');
-      img.loading = 'lazy';
-      media.appendChild(img);
-    } else {
+    function showMediaFallback() {
       media.classList.add('is-empty');
       article.classList.add('is-no-photo');
-      media.appendChild(categoryIllustration(category));
       var note = document.createElement('span');
       note.className = 'doke-ad-card__media-note';
       note.textContent = 'Sem fotografia do serviço';
-      media.appendChild(note);
+      media.replaceChildren(categoryIllustration(category), note);
+    }
+    if (imageUrl) {
+      var img = document.createElement('img');
+      img.alt = 'Imagem de ' + clean(service.title || 'serviço');
+      img.loading = 'lazy';
+      img.addEventListener('error', showMediaFallback, { once: true });
+      img.src = imageUrl;
+      media.appendChild(img);
+    } else {
+      showMediaFallback();
     }
     var badge = document.createElement('span');
     badge.className = 'doke-ad-card__badge doke-ad-card__category';
@@ -170,18 +173,23 @@
     var avatar = document.createElement('span');
     avatar.className = 'doke-ad-card__avatar';
     var avatarUrl = clean(service.providerAvatar || service.providerAvatarUrl || service.avatarUrl);
+    avatar.setAttribute('aria-hidden', 'true');
+    function showAvatarFallback() {
+      avatar.classList.replace('has-image', 'has-initials');
+      avatar.textContent = initials(providerName) || 'K';
+    }
     if (avatarUrl) {
       avatar.classList.add('has-image');
-      var ai = document.createElement('img');
-      ai.className = 'doke-ad-card__avatar-image';
-      ai.src = avatarUrl;
-      ai.alt = '';
-      ai.loading = 'lazy';
-      avatar.appendChild(ai);
+      var avatarImage = document.createElement('img');
+      avatarImage.className = 'doke-ad-card__avatar-image';
+      avatarImage.alt = '';
+      avatarImage.loading = 'lazy';
+      avatarImage.addEventListener('error', showAvatarFallback, { once: true });
+      avatarImage.src = avatarUrl;
+      avatar.appendChild(avatarImage);
     } else {
       avatar.classList.add('has-initials');
-      avatar.textContent = initials(providerName) || 'K';
-      avatar.setAttribute('aria-hidden', 'true');
+      showAvatarFallback();
     }
     var sellerCopy = document.createElement('div');
     sellerCopy.className = 'doke-ad-card__seller-copy';

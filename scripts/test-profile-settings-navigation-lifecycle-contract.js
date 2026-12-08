@@ -54,7 +54,7 @@ assert(/data-profile-hydration-skeleton/.test(ownerHtml), 'meu-perfil deve mante
 assert(/data-profile-hydration-ready hidden/.test(ownerHtml), 'conteúdo do meu perfil deve iniciar oculto.');
 assert(ownerHtml.indexOf('assets/js/core/session.js') < ownerHtml.indexOf('assets/js/services/account-access-service.js'), 'session.js deve carregar antes do guard de conta em meu-perfil.');
 assert(ownerHtml.indexOf('assets/js/services/account-access-service.js') < ownerHtml.indexOf('assets/js/pages/owner-profile-experience.js'), 'guard de conta deve carregar antes do controller do meu perfil.');
-assert(/skeletonMode:\s*'hard-load'/.test(ownerJs), 'meu-perfil deve reservar skeleton para hard load.');
+assert(/skeletonMode:\s*'always'/.test(ownerJs), 'meu-perfil deve mostrar skeleton ao montar um boundary novo ou em retry.');
 assert(/preserveReadyDuringHydration:\s*true/.test(ownerJs), 'meu-perfil deve preservar conteúdo pronto durante revalidação interna.');
 assert(/access\.guardPage/.test(ownerJs), 'meu-perfil deve executar guard autenticado.');
 assert(/hydration\?\.ready/.test(ownerJs) && /hydration\?\.error/.test(ownerJs), 'meu-perfil deve publicar ready e error no hydration contract.');
@@ -67,7 +67,8 @@ assert(professionalState.loading, 'boundary profissional deve iniciar busy/loadi
 assert(professionalHtml.indexOf('assets/js/core/page-hydration.js') < professionalHtml.indexOf('assets/js/core/stable-shell-router.js'), 'page-hydration deve carregar antes do router no perfil profissional.');
 assert(/window\.DokeInitProfessionalProfile\s*=/.test(professionalJs), 'perfil profissional deve expor initializer canônico.');
 assert(/access\.guardPage/.test(professionalJs), 'perfil profissional deve executar guard profissional antes de montar.');
-assert(/skeletonMode:\s*'hard-load'/.test(professionalJs), 'perfil profissional deve reservar skeleton para hard load.');
+assert(/var retry = professionalHydrationBoundary === boundary && professionalHydration\?\.getState\(\) === 'error';/.test(professionalJs), 'professional retry must require error on the current boundary');
+assert(/skeletonMode:\s*retry \? 'always' : 'hard-load'/.test(professionalJs), 'perfil profissional deve reservar skeleton para hard load.');
 assert(/preserveReadyDuringHydration:\s*true/.test(professionalJs), 'perfil profissional deve preservar conteúdo pronto durante revalidação interna.');
 assert(/hydration\?\.ready/.test(professionalJs) && /hydration\?\.error/.test(professionalJs), 'perfil profissional deve publicar ready e error.');
 assert(/professionalInitializationBoundary/.test(professionalJs), 'initializer profissional deve ser idempotente por boundary.');

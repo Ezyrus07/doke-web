@@ -247,17 +247,21 @@
     var pageSkeleton = hydrationRoot === root && hydration?.isHydrating() && hydration.usesSkeleton();
     var show = !pageSkeleton && !snapshot.preserveContent
       && (snapshot.dataState === 'loading' || snapshot.dataState === 'retrying');
-    if (!placeholder && show && rail) {
+    if (!show) {
+      placeholder?.remove();
+      return;
+    }
+    if (!placeholder && rail) {
       var cards = root.querySelector('[data-home-hydration-skeleton] .doke-page-hydration-skeleton__home-grid--ads');
       if (!cards) return;
       placeholder = document.createElement('div');
       placeholder.dataset.homeFeaturedLoading = '';
-      placeholder.className = 'doke-page-hydration-skeleton--home';
+      placeholder.className = 'doke-page-hydration-skeleton doke-page-hydration-skeleton--home';
+      placeholder.inert = true;
       placeholder.setAttribute('aria-hidden', 'true');
       placeholder.appendChild(cards.cloneNode(true));
       rail.appendChild(placeholder);
     }
-    if (placeholder) placeholder.hidden = !show;
   }
 
   function updateRailFeedback(root, snapshot) {
@@ -390,19 +394,25 @@
     };
   }
 
-  function getCatalogScope() {
+  function getCatalogScope(destination) {
     var session = Doke.session;
     if (!session || typeof session.getCurrentUser !== 'function') return null;
     var user = session.getCurrentUser();
     if (user && !user.id) return null;
-    return JSON.stringify([window.location.pathname, window.location.search, user?.id || null, catalogScopeRevision]);
+    var url = destination ? new URL(destination, window.location.href) : window.location;
+    return JSON.stringify([url.pathname, url.search, user?.id || null, catalogScopeRevision]);
+  }
+
+  function hasConfirmedCatalogForRoute(destination) {
+    return Boolean(catalogReturn && catalogReturn.scope
+      && catalogReturn.scope === getCatalogScope(destination)
+      && Date.now() - catalogReturn.confirmedAt <= HOME_RETURN_MAX_AGE_MS);
   }
 
   function restoreCatalog(root, controller) {
-    if (!controller || !catalogReturn || catalogReturn.root === root || !catalogReturn.scope
-      || catalogReturn.scope !== getCatalogScope() || Date.now() - catalogReturn.confirmedAt > HOME_RETURN_MAX_AGE_MS) return;
+    if (!controller || !hasConfirmedCatalogForRoute() || catalogReturn.root === root) return false;
     var collections = deriveServiceCollections(catalogReturn.services);
-    if (!renderServiceListsBeforeReveal(collections.all)) return;
+    if (!renderServiceListsBeforeReveal(collections.all)) return false;
 
     ['featured-services', 'more-services'].forEach(function (kind) {
       var count = kind === 'featured-services' ? collections.featuredCount : collections.moreCount;
@@ -415,6 +425,7 @@
         visibilityState: visibility
       });
     });
+    return true;
   }
 
   function refreshServiceRails(root, context, options) {
@@ -521,8 +532,12 @@
 
   function loadRoot(root) {
     var context = getHomeContext();
-    var pageHydration = getHydration(root);
     var controller = getRailStateController(root);
+    var restoredCatalog = hasDataDependencies() && restoreCatalog(root, controller);
+    if (!restoredCatalog && document.body.dataset.dokeRouteVisualMode === 'direct') {
+      window.DokePageHydration?.setRouteVisualMode('skeleton');
+    }
+    var pageHydration = getHydration(root);
     pageHydration?.start();
 
     var counts = commitEditorialRails(root, controller);
@@ -539,7 +554,6 @@
       return Promise.resolve(null);
     }
 
-    restoreCatalog(root, controller);
     publishRootExperience(root, 'loading');
 
     return refreshServiceRails(root, context, { retry: false }).then(function (value) {
@@ -640,6 +654,7 @@
     page: PAGE_NAME,
     getRoot: getRoot,
     getHomeContext: getHomeContext,
+    hasConfirmedCatalogForRoute: hasConfirmedCatalogForRoute,
     load: load,
     boot: boot,
     retryServices: retryServices,

@@ -117,7 +117,7 @@
   function ensurePublicProfileHydration() {
     var boundary = document.querySelector('[data-state-boundary="perfil"]');
     if (!boundary || !window.DokePageHydration || typeof window.DokePageHydration.create !== 'function') return null;
-    if (publicProfileHydrationBoundary === boundary && publicProfileHydration) return publicProfileHydration;
+    if (publicProfileHydrationBoundary === boundary && publicProfileHydration && publicProfileHydration.getState() !== 'error') return publicProfileHydration;
 
     publicProfileHydrationBoundary = boundary;
     publicProfileHydration = window.DokePageHydration.create({
@@ -125,12 +125,14 @@
       root: boundary,
       skeletonSelectors: '[data-profile-hydration-skeleton]',
       readySelectors: '[data-profile-hydration-ready]',
+      emptySelectors: '[data-state-empty]',
       errorSelectors: '[data-state-error]',
       skeletonMode: 'route-and-document',
       readyPolicy: 'after-skeleton',
       preserveReadyDuringHydration: false,
       maxDuration: 8000,
-      hasItems: function () { return true; },
+      revealReadyOnEmpty: false,
+      hasItems: function () { return boundary.dataset.viewState === 'ready'; },
       onRetry: function () { window.DokeInitProfile(); }
     });
     return publicProfileHydration;

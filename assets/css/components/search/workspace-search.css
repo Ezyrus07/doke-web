@@ -35,6 +35,10 @@ body[data-page] .doke-search-field.workspace-search :is(.settings-sidebar-search
   line-height: 1.4;
 }
 
+:where(.doke-search-field.workspace-search) .doke-search-field__input.doke-input {
+  border-radius: var(--doke-control-radius, var(--input-radius));
+}
+
 body[data-page] .doke-search-field.workspace-search .doke-search-field__input::placeholder {
   color: var(--input-placeholder);
   opacity: 1;

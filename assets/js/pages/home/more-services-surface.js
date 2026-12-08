@@ -355,7 +355,7 @@
 
     var loadHost = region.querySelector('[data-more-services-load-host]');
     var loadButton = region.querySelector(LOAD_SELECTOR);
-    if (loadHost) loadHost.hidden = snapshot.resultState !== 'ready' || snapshot.resultCount <= INITIAL_LIMIT;
+    if (loadHost) loadHost.hidden = snapshot.resultState !== 'ready' || !snapshot.hasMore;
     if (loadButton) loadButton.hidden = !snapshot.hasMore;
 
     region.dataset.moreServicesActiveIntent = snapshot.intent;

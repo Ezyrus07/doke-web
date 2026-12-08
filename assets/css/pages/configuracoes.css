@@ -1021,14 +1021,15 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .
 
   body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--identity :is(.settings-avatar-upload, .settings-cover-upload) {
     min-height: 0;
-    align-items: flex-start;
-    flex-direction: column;
-    padding: 16px;
+    align-items: center;
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: var(--space-2);
   }
 
   body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--identity .settings-cover-preview {
-    width: 100%;
-    flex-basis: auto;
+    width: auto;
+    flex-basis: 80px;
   }
 
   body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--public .settings-form-grid {
@@ -1435,7 +1436,7 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-content-section
   margin-bottom: 20px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 760px) {
   body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section--identity .settings-media-editor {
     grid-template-columns: 1fr;
   }

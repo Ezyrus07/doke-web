@@ -16,27 +16,28 @@
 
   function createQuerySkeletonCard() {
     return [
-      '<article class="results-query-skeleton__card doke-card" aria-hidden="true">',
-      '  <span class="results-query-skeleton__media doke-skeleton-line"></span>',
-      '  <div class="results-query-skeleton__body">',
-      '    <span class="results-query-skeleton__category doke-skeleton-line"></span>',
-      '    <span class="results-query-skeleton__title doke-skeleton-line"></span>',
-      '    <div class="results-query-skeleton__seller">',
-      '      <span class="results-query-skeleton__avatar doke-skeleton-line"></span>',
-      '      <span class="results-query-skeleton__seller-copy">',
+      '<article class="doke-ad-card doke-ad-card--featured doke-ad-card--compact doke-ad-card--results is-skeleton results-query-skeleton__card" aria-hidden="true">',
+      '  <div class="doke-ad-card__media results-query-skeleton__media"></div>',
+      '  <div class="doke-ad-card__body">',
+      '    <div class="doke-ad-card__title"><span class="results-query-skeleton__title doke-skeleton-line"></span></div>',
+      '    <div class="doke-ad-card__identity">',
+      '      <span class="doke-ad-card__avatar results-query-skeleton__avatar" data-doke-skeleton></span>',
+      '      <div class="doke-ad-card__seller-copy">',
       '        <span class="results-query-skeleton__seller-name doke-skeleton-line"></span>',
       '        <span class="results-query-skeleton__rating doke-skeleton-line"></span>',
-      '      </span>',
+      '      </div>',
       '    </div>',
-      '    <span class="results-query-skeleton__tags">',
-      '      <span class="results-query-skeleton__tag doke-skeleton-line"></span>',
-      '      <span class="results-query-skeleton__tag doke-skeleton-line"></span>',
-      '    </span>',
-      '    <span class="results-query-skeleton__location doke-skeleton-line"></span>',
-      '    <span class="results-query-skeleton__footer">',
-      '      <span class="results-query-skeleton__price doke-skeleton-line"></span>',
-      '      <span class="results-query-skeleton__button doke-skeleton-line"></span>',
-      '    </span>',
+      '    <div class="doke-ad-card__context">',
+      '      <span class="results-query-skeleton__location doke-skeleton-line"></span>',
+      '      <div class="doke-ad-card__tags">',
+      '        <div class="results-query-skeleton__tag doke-skeleton-line"></div>',
+      '        <div class="results-query-skeleton__tag doke-skeleton-line"></div>',
+      '      </div>',
+      '    </div>',
+      '    <div class="doke-ad-card__footer">',
+      '      <span class="doke-ad-card__price results-query-skeleton__price" data-doke-skeleton></span>',
+      '      <span class="doke-ad-card__cta results-query-skeleton__button" data-doke-skeleton><span data-skeleton-text>Ver serviço</span></span>',
+      '    </div>',
       '  </div>',
       '</article>'
     ].join('');
@@ -57,7 +58,7 @@
     loading.setAttribute('aria-label', 'Carregando anúncios');
     loading.innerHTML = [
       '<span class="results-query-skeleton__status">Carregando anúncios...</span>',
-      '<div class="results-query-skeleton__grid" aria-hidden="true">',
+      '<div class="results-grid results-query-skeleton__grid" aria-hidden="true">',
       cards,
       '</div>'
     ].join('');

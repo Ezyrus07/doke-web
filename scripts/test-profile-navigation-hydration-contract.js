@@ -14,7 +14,7 @@ const profiles = Object.freeze([
     file: 'assets/js/pages/owner-profile-experience.js',
     route: '/meu-perfil.html',
     maxDuration: 8000,
-    mediaPattern: /return Promise\.resolve\(render\(latestProfile\)\)\.then\(function \(\) \{\s*return \{ profile: latestProfile, source: 'profile-service' \};/s
+    mediaPattern: /return Promise\.resolve\(latestProfile \? render\(latestProfile\) : null\)\.then\(function \(\) \{\s*renderedOwnerBoundary = latestProfile \? boundary : null;\s*return \{ profile: latestProfile, source: 'profile-service' \};/s
   },
   {
     file: 'assets/js/pages/client-profile-experience.js',
@@ -34,7 +34,8 @@ for (const profile of profiles) {
   assert(router.includes(`'${profile.route}'`), `${profile.route}: route is missing from stable-shell hydration barriers`);
   const source = read(profile.file);
   assert(source.includes('DokePageHydration.create({'), `${profile.file}: hydration authority missing`);
-  assert.equal((source.match(/skeletonMode:\s*'hard-load'/g) || []).length, 1, `${profile.file}: hard-load policy must appear exactly once`);
+  const skeletonPolicy = profile.route === '/meu-perfil.html' ? /skeletonMode:\s*'always'/g : profile.route === '/perfil-profissional.html' ? /skeletonMode:\s*retry \? 'always' : 'hard-load'/g : /skeletonMode:\s*'hard-load'/g;
+  assert.equal((source.match(skeletonPolicy) || []).length, 1, `${profile.file}: hard-load policy must appear exactly once`);
   assert.equal((source.match(/preserveReadyDuringHydration:\s*true/g) || []).length, 1, `${profile.file}: ready preservation must appear exactly once`);
   assert.equal((source.match(/minDuration:\s*0/g) || []).length, 1, `${profile.file}: artificial minimum latency must be zero`);
   assert(source.includes(`maxDuration: ${profile.maxDuration}`), `${profile.file}: watchdog budget changed unexpectedly`);
@@ -47,6 +48,12 @@ for (const profile of profiles) {
   }
 }
 
+const owner = read('assets/js/pages/owner-profile-experience.js');
+assert(owner.includes("hasItems: function () { return boundary.dataset.ownerProfileConfirmed === 'true'; }"), 'owner readiness requires confirmed profile');
+assert(owner.includes('revealReadyOnEmpty: false'), 'owner must not expose default content on empty');
+const ownerRender = owner.indexOf('Promise.resolve(alreadyRendered ? null : render(profile))');
+const ownerConfirmed = owner.indexOf("boundary.dataset.ownerProfileConfirmed = 'true';", ownerRender);
+assert(ownerRender >= 0 && ownerConfirmed > ownerRender && owner.indexOf('hydration?.ready({ hasItems: true })', ownerConfirmed) > ownerConfirmed, 'owner cache and network render before ready');
 const professional = read('assets/js/pages/professional-profile-experience.js');
 const professionalInit = professional.indexOf('window.DokeInitProfessionalProfile');
 const professionalMedia = professional.indexOf('Promise.resolve(renderProfessionalProfile(payload))', professionalInit);

@@ -380,55 +380,34 @@
     list-style: none;
   }
 
-  .doke-menu {
-    box-sizing: border-box;
-    width: min(100%, 320px);
-    max-height: min(70vh, 520px);
-    overflow: auto;
-    border: 1px solid var(--doke-color-line);
-    border-radius: var(--doke-radius-lg);
-    background: var(--doke-color-surface);
-    color: var(--doke-color-text);
-    box-shadow: var(--doke-shadow-overlay);
-    font-family: var(--doke-font-family);
-    padding: var(--doke-space-3);
-    z-index: var(--doke-z-dropdown);
-  }
-
-  .doke-menu[hidden] { display: none; }
-
-  .doke-menu__header,
   .profile-dropdown__header {
-    padding: var(--doke-space-3) var(--doke-space-3) var(--doke-space-2);
+    padding: 8px 6px 12px;
     color: var(--doke-color-ink);
-    font-size: 13px;
-    font-weight: var(--doke-type-weight-display);
-    letter-spacing: -.025em;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: normal;
   }
 
-  .doke-menu__body,
   .profile-dropdown__body {
     display: grid;
     gap: var(--doke-space-1);
   }
 
-  .doke-menu__footer,
   .profile-dropdown__footer {
-    margin-top: var(--doke-space-2);
-    padding-top: var(--doke-space-2);
+    margin-top: 0;
+    padding-top: 4px;
     border-top: 1px solid var(--doke-color-line);
   }
 
-  .doke-menu__item,
   .profile-dropdown__item {
     appearance: none;
     -webkit-appearance: none;
     display: flex;
     align-items: center;
-    gap: var(--doke-space-3);
+    gap: 10px;
     width: 100%;
-    min-height: var(--control-height-md);
-    padding: 0 var(--doke-space-3);
+    min-height: 44px;
+    padding: 8px 6px;
     border: 0;
     border-radius: var(--doke-radius-sm);
     background: transparent;
@@ -441,28 +420,24 @@
     cursor: pointer;
   }
 
-  .doke-menu__item:hover,
   .profile-dropdown__item:hover {
     background: var(--doke-color-primary-soft);
     color: var(--doke-color-primary);
   }
 
-  .doke-menu__item--danger,
   .profile-dropdown__item--danger { color: var(--doke-color-danger); }
 
-  .doke-menu__icon,
   .profile-dropdown__icon {
     display: inline-grid;
     place-items: center;
-    width: 28px;
-    height: 28px;
-    min-width: 28px;
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
     border-radius: var(--doke-radius-pill);
-    background: rgba(23, 109, 181, .08);
+    background: transparent;
     color: currentColor;
   }
 
-  .doke-menu__icon svg,
   .profile-dropdown__icon svg {
     width: 17px;
     height: 17px;

@@ -49,6 +49,7 @@
     var ui = nodes();
     if (!ui.section) return;
     ui.section.dataset.favoritesState = state;
+    if (ui.count) ui.count.hidden = state !== 'ready' && state !== 'empty';
     if (ui.loading) ui.loading.hidden = state !== 'loading';
     if (ui.empty) ui.empty.hidden = state !== 'empty';
     if (ui.error) {

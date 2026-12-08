@@ -80,13 +80,16 @@
   }
 
   function formatIntentDate(value, options) {
-    var normalized = normalizeText(value);
-    if (!normalized) return '';
-    var match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(normalized);
-    var date = match
-      ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12, 0, 0)
-      : new Date(normalized);
-    if (Number.isNaN(date.getTime())) return normalized;
+    var match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(normalizeText(value));
+    if (!match) return '';
+    var year = Number(match[1]);
+    var month = Number(match[2]);
+    var day = Number(match[3]);
+    if (year < 1 || month < 1 || month > 12 || day < 1 || day > 31) return '';
+    var date = new Date(0);
+    date.setFullYear(year, month - 1, day);
+    date.setHours(12, 0, 0, 0);
+    if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return '';
     return new Intl.DateTimeFormat('pt-BR', Object.assign({
       day: '2-digit',
       month: '2-digit',

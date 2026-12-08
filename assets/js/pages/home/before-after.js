@@ -82,6 +82,8 @@ window.DokeHomeBeforeAfter = (() => {
       rating: '4,8',
       meta: 'Acabamentos e revitalização • Salvador, BA',
       visualClass: 'comparison-card__visual--bathroom',
+      beforeImage: "https://images.pexels.com/photos/5598308/pexels-photo-5598308.jpeg?cs=srgb&dl=pexels-anntarazevich-5598308.jpg&fm=jpg&w=1200&fit=crop&auto=compress",
+      afterImage: "https://images.pexels.com/photos/6969997/pexels-photo-6969997.jpeg?cs=srgb&dl=pexels-artbovich-6969997.jpg&fm=jpg&w=1200&fit=crop&auto=compress",
       description: 'Revitalização com foco em acabamento, iluminação e limpeza de obra. A comparação favorece a decisão do cliente sem transformar o modal em um painel pesado.',
       likes: '3,7k',
       commentsCount: '97',
@@ -222,10 +224,14 @@ window.DokeHomeBeforeAfter = (() => {
 
     return `
       <div class="before-after-post__media-frame" data-before-after-media-frame data-before-after-view="compare">
-        <div class="comparison-card__visual ${item.visualClass}" aria-label="Comparação visual antes e depois">
-          <div class="comparison-card__half comparison-card__half--before"><span>Antes</span></div>
-          <div class="comparison-card__half comparison-card__half--after"><span>Depois</span></div>
-          <span class="before-after-post__split-line" aria-hidden="true"></span>
+        <div class="before-after-post__comparison" data-before-after-comparison>
+          <img class="before-after-post__comparison-image before-after-post__comparison-image--before" src="${escapeHtml(item.beforeImage)}" alt="Imagem de antes">
+          <img class="before-after-post__comparison-image before-after-post__comparison-image--after" src="${escapeHtml(item.afterImage)}" alt="Imagem de depois">
+          <span class="before-after-post__comparison-label before-after-post__comparison-label--before" aria-hidden="true">Antes</span>
+          <span class="before-after-post__comparison-label before-after-post__comparison-label--after" aria-hidden="true">Depois</span>
+          <span class="before-after-post__comparison-divider" aria-hidden="true"></span>
+          <span class="before-after-post__comparison-handle" aria-hidden="true">↔</span>
+          <input class="before-after-post__comparison-range" type="range" min="0" max="100" step="1" value="50" aria-label="Divisão entre antes e depois" aria-valuetext="Antes 50%, depois 50%" data-before-after-range>
         </div>
 
         <button class="before-after-post__media-nav before-after-post__media-nav--before" type="button" data-before-after-media-mode="before" aria-label="Ver somente a imagem de antes">
@@ -328,17 +334,14 @@ window.DokeHomeBeforeAfter = (() => {
               <a data-before-after-preview-service aria-disabled="true" tabindex="-1">Serviço indisponível</a>
             </div>
 
-            <form class="before-after-post__comment-input" data-before-after-comment-form autocomplete="off">
-              <span class="before-after-post__mini-avatar">DK</span>
-              <div class="before-after-post__comment-field">
-                <span class="before-after-post__replying" data-before-after-replying hidden>
+            <form class="doke-chat-composer doke-chat-composer--comment" data-before-after-comment-form autocomplete="off">
+<span class="before-after-post__replying" data-before-after-replying hidden>
                   Respondendo a <b></b>
                   <button type="button" data-before-after-cancel-reply aria-label="Cancelar resposta">cancelar</button>
                 </span>
-                <input type="text" data-before-after-comment-input placeholder="Adicione um comentário..." aria-label="Adicionar comentário" maxlength="220">
-              </div>
-              <button type="submit" data-before-after-comment-submit disabled>Publicar</button>
-            </form>
+<div class="doke-comment-composer__picker" data-publication-emoji-picker role="group" aria-label="Emojis" hidden><button type="button" class="doke-icon-btn doke-icon-btn--flat" data-publication-emoji-value="😀" aria-label="Inserir 😀">😀</button><button type="button" class="doke-icon-btn doke-icon-btn--flat" data-publication-emoji-value="👏" aria-label="Inserir 👏">👏</button><button type="button" class="doke-icon-btn doke-icon-btn--flat" data-publication-emoji-value="❤️" aria-label="Inserir ❤️">❤️</button><button type="button" class="doke-icon-btn doke-icon-btn--flat" data-publication-emoji-value="👍" aria-label="Inserir 👍">👍</button><button type="button" class="doke-icon-btn doke-icon-btn--flat" data-publication-emoji-value="🔥" aria-label="Inserir 🔥">🔥</button><button type="button" class="doke-icon-btn doke-icon-btn--flat" data-publication-emoji-value="✨" aria-label="Inserir ✨">✨</button><button type="button" class="doke-icon-btn doke-icon-btn--flat" data-publication-emoji-value="🙌" aria-label="Inserir 🙌">🙌</button><button type="button" class="doke-icon-btn doke-icon-btn--flat" data-publication-emoji-value="😊" aria-label="Inserir 😊">😊</button></div>
+<div class="doke-chat-composer__field"><textarea class="doke-chat-composer__input doke-textarea" rows="1" data-before-after-comment-input placeholder="Adicione um comentário..." aria-label="Adicionar comentário" maxlength="220"></textarea><button class="doke-chat-composer__emoji doke-icon-btn doke-icon-btn--flat" type="button" data-publication-emoji aria-label="Inserir emoji" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M9 10h.01"></path><path d="M15 10h.01"></path><path d="M8.5 14.2c1 1.2 2.3 1.8 3.5 1.8s2.5-.6 3.5-1.8"></path></svg></button></div>
+<button class="doke-chat-composer__send doke-icon-btn" type="submit" data-before-after-comment-submit aria-label="Publicar comentário" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4 14 20 11 13 4 12z"></path></svg></button></form>
           </footer>
         </aside>
       </article>
@@ -487,7 +490,7 @@ window.DokeHomeBeforeAfter = (() => {
         if (!shouldShow && restoreFocus && !root.hidden && !signal?.aborted && lastCommentsTrigger?.isConnected) {
           lastCommentsTrigger.focus({ preventScroll: true });
         }
-        if (shouldShow && focusInput && commentsSheet?.querySelector('.before-after-post__comment-input:not([hidden])')) {
+        if (shouldShow && focusInput && commentsSheet?.querySelector('[data-before-after-comment-form]:not([hidden])')) {
           window.requestAnimationFrame(() => commentInput?.focus({ preventScroll: true }));
         }
       };
@@ -728,6 +731,18 @@ window.DokeHomeBeforeAfter = (() => {
         }, { signal });
       });
 
+
+      mediaHost?.addEventListener('input', (event) => {
+        const range = event.target.closest('[data-before-after-range]');
+        if (!range) return;
+        const comparison = range.closest('[data-before-after-comparison]');
+        if (!comparison) return;
+        const position = Math.max(0, Math.min(100, Number(range.value) || 0));
+        // Runtime geometry only: one bounded custom property drives the reveal.
+        comparison.style.setProperty('--ba-position', position + '%');
+        range.setAttribute('aria-valuetext', 'Antes ' + position + '%, depois ' + (100 - position) + '%');
+      }, { signal });
+
       mediaHost?.addEventListener('click', (event) => {
         const viewButton = event.target.closest('[data-before-after-media-mode]');
         if (!viewButton) return;
@@ -818,6 +833,32 @@ window.DokeHomeBeforeAfter = (() => {
       }, { signal });
 
       commentInput?.addEventListener('input', syncFormState, { signal });
+      const emojiButton = commentForm?.querySelector('[data-publication-emoji]');
+      const emojiPicker = commentForm?.querySelector('[data-publication-emoji-picker]');
+      const closeEmoji = () => { if (emojiPicker) emojiPicker.hidden = true; emojiButton?.setAttribute('aria-expanded','false'); };
+      emojiButton?.addEventListener('click', () => {
+        if (!emojiPicker) return;
+        emojiPicker.hidden = !emojiPicker.hidden;
+        emojiButton.setAttribute('aria-expanded', String(!emojiPicker.hidden));
+      }, { signal });
+      emojiPicker?.addEventListener('click', event => {
+        const choice = event.target.closest('[data-publication-emoji-value]');
+        if (!choice || !commentInput) return;
+        const value = choice.dataset.publicationEmojiValue;
+        if (commentInput.value.length - (commentInput.selectionEnd - commentInput.selectionStart) + value.length > commentInput.maxLength) return;
+        commentInput.setRangeText(value, commentInput.selectionStart, commentInput.selectionEnd, 'end');
+        closeEmoji(); syncFormState(); commentInput.focus({preventScroll:true});
+      }, { signal });
+      commentInput?.addEventListener('keydown', event => {
+        if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+          event.preventDefault();
+          if (!commentSubmit?.disabled) commentForm?.requestSubmit();
+        }
+      }, { signal });
+      commentForm?.addEventListener('submit', closeEmoji, { signal });
+      closeButtons.forEach(button => button.addEventListener('click', closeEmoji, { signal }));
+      commentsCloseButtons.forEach(button => button.addEventListener('click', closeEmoji, { signal }));
+
 
       cancelReply?.addEventListener('click', () => {
         clearReplyTarget();

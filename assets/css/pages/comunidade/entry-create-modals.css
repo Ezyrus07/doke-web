@@ -179,6 +179,10 @@ body:has(.community-entry-dialog[open]) {
   max-inline-size: 620px;
 }
 
+.community-entry-dialog[data-community-create-view][open] .community-entry-surface {
+  max-inline-size: var(--doke-modal-visual-detail);
+}
+
 .community-entry-dialog[data-community-code-modal] .community-entry-surface {
   max-inline-size: 460px;
 }
@@ -213,57 +217,23 @@ body:has(.community-entry-dialog[open]) {
   outline-offset: 2px;
 }
 
-.community-entry-stepper {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-1, 4px);
-}
-
-.community-entry-stepper .community-entry-step {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-1, 4px);
-  min-inline-size: 0;
-  min-block-size: 44px;
-  padding-inline: 4px;
-  border: 0;
-  border-radius: var(--radius-sm, 10px);
-  background: transparent;
-  box-shadow: none;
-  white-space: normal;
-  font-size: .8rem;
-}
-
-.community-entry-step .doke-flow-step__dot {
-  inline-size: 22px;
-  block-size: 22px;
-  flex: 0 0 22px;
-  background: var(--color-surface-muted, #edf2f7);
-  color: var(--doke-meta-text, #52667b);
-  box-shadow: none;
-}
-
-.community-entry-stepper .community-entry-step[aria-current="step"] {
-  background: var(--color-primary-soft, #edf6fc);
-  color: var(--color-primary-strong, #17466e);
-}
-
-.community-entry-step[aria-current="step"] .doke-flow-step__dot {
-  background: var(--color-primary, #2a5f90);
-  color: #fff;
-}
-
-.community-entry-step.is-complete .doke-flow-step__dot {
-  background: var(--doke-state-success-bg-muted, #e5f4ee);
-  color: var(--doke-state-success-text-status, #22634e);
-}
-
 .community-entry-body .community-create-step:not([hidden]),
 .community-entry-dialog .community-create-cover-upload {
   min-inline-size: 0;
   display: grid;
   gap: var(--space-3, 12px);
+}
+
+/* Compose the existing creation fields without additional surfaces. */
+@media (min-width: 561px) {
+  .community-entry-body [data-community-create-step="details"]:not([hidden]) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    column-gap: var(--space-4);
+    row-gap: var(--space-4);
+  }
+  .community-entry-body [data-community-create-step="details"] label:has(textarea) {
+    grid-column: 1 / -1;
+  }
 }
 
 .community-entry-body :is(h3, p, dd) {
