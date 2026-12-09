@@ -43,7 +43,7 @@ const integrationPreview = runtimeFor({
   search: '?dokeDataProvider=mock&dokeApiBaseUrl=https://untrusted.example&dokeOrdersWriteCanary=1'
 });
 assert.strictEqual(integrationPreview.environment, 'staging');
-assert.strictEqual(integrationPreview.apiBaseUrl, 'https://kontrat-staging-api-runtime-git-codex-kontrat-inte-98c5d1-doke1.vercel.app');
+assert.strictEqual(integrationPreview.apiBaseUrl, '/api/staging-gateway');
 assert.strictEqual(integrationPreview.dataProvider, 'api');
 assert.strictEqual(integrationPreview.remoteAuthorityRequired, true);
 assert.strictEqual(integrationPreview.mockAuthorityAllowed, false);

@@ -229,9 +229,11 @@
       if (!isNetworkEnabled()) return Promise.reject(new Error('API provider blocked: enableNetworkRequests is disabled.'));
       if (typeof window.fetch !== 'function') return Promise.reject(new Error('API provider requires window.fetch.'));
 
+      var useStagingGateway = getRuntimeConfig().environment === 'staging' && baseUrl === '/api/staging-gateway';
+      var requestUrl = useStagingGateway ? baseUrl + '?path=' + encodeURIComponent(path) : baseUrl + path;
       var options = {
         method: method,
-        credentials: 'omit',
+        credentials: useStagingGateway ? 'same-origin' : 'omit',
         headers: { Accept: 'application/json' }
       };
       var requestMeta = {};
@@ -257,7 +259,7 @@
 
       return getSessionAccessToken().then(function (token) {
         if (token) options.headers.Authorization = 'Bearer ' + token;
-        return Promise.resolve().then(function () { return window.fetch(baseUrl + path, options); }).catch(function (error) {
+        return Promise.resolve().then(function () { return window.fetch(requestUrl, options); }).catch(function (error) {
           if (error && (error.name === 'AbortError' || error.code && error.name !== 'TimeoutError')) throw error;
           var networkError = new Error('API network request failed.');
           networkError.code = 'DOKE_API_NETWORK_ERROR';

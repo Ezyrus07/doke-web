@@ -3,6 +3,10 @@ name: Doke ORD-A08 Staging Release Readiness
 on:
   pull_request:
     paths:
+      - 'api/staging-gateway.js'
+      - 'scripts/test-staging-gateway.js'
+      - 'assets/js/core/runtime-config.js'
+      - 'scripts/test-staging-frontend-authority-policy.js'
       - 'backend/runtime/staging/runtime-release-contract.js'
       - 'backend/runtime/staging/node-http-server.js'
       - 'assets/js/services/api-repository-provider.js'
@@ -33,6 +37,10 @@ jobs:
         run: node scripts/test-ord-001-a08-staging-release-runtime.js
       - name: Test authenticated browser transport
         run: node scripts/test-api-repository-authenticated-transport.js
+      - name: Test staging gateway security and routing
+        run: node scripts/test-staging-gateway.js
+      - name: Test frontend staging authority policy
+        run: node scripts/test-staging-frontend-authority-policy.js
       - name: Audit staging release readiness
         run: node scripts/audit-ord-001-a08-staging-release-readiness.js
       - name: Prove preflight remains dry-run in CI

@@ -79,6 +79,13 @@ vm.runInNewContext(source, {
   assert(!JSON.stringify(calls).includes('service_role'));
   assert(!JSON.stringify(calls).includes('sb_secret_'));
 
+  window.Doke.runtimeConfig.apiBaseUrl = '/api/staging-gateway';
+  await provider.list('orders', { status: 'open' });
+  assert.strictEqual(calls[2].options.credentials, 'same-origin');
+  assert(calls[2].url.startsWith('/api/staging-gateway?path='));
+  assert(decodeURIComponent(calls[2].url.split('path=')[1]).startsWith('/orders'));
+  assert.strictEqual(calls[2].options.headers.Authorization, `Bearer ${userJwt}`);
+
   console.log('Authenticated API repository transport passed.');
 })().catch((error) => {
   console.error(error.stack || error.message || error);
