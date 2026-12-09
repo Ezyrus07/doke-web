@@ -43,7 +43,7 @@ body[data-page="configuracoes"].doke-settings-redesign :is(
   .settings-card .doke-select,
   .settings-card .doke-textarea,
   .settings-card .ui-select__trigger
-):not(:disabled):hover {
+):where(:not(:disabled, [aria-disabled="true"])):hover {
   background: #fff;
   box-shadow: var(--doke-clean-control-shadow-hover);
 }
@@ -154,15 +154,14 @@ body[data-page="configuracoes"].doke-settings-redesign :is(.doke-btn--ghost, .do
   box-shadow: var(--doke-clean-control-shadow);
 }
 
-body[data-page="configuracoes"].doke-settings-redesign :is(.doke-btn--ghost, .doke-btn--danger):not(:disabled):hover {
-  box-shadow: var(--doke-clean-control-shadow-hover);
-  transform: translateY(-1px);
+body[data-page="configuracoes"].doke-settings-redesign :is(.doke-btn--ghost, .doke-btn--danger):not(:disabled, [aria-disabled="true"]):hover {
+  box-shadow: none;
+  transform: none;
 }
 
 body[data-page="configuracoes"].doke-settings-redesign :is(.doke-btn--ghost, .doke-btn--danger):is(:focus, :focus-visible) {
   border: 0;
-  outline: 0;
-  box-shadow: var(--doke-clean-control-shadow-focus);
+  box-shadow: none;
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .doke-btn--danger {

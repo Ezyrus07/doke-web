@@ -31,7 +31,6 @@ body.search-results-body .results-summary__stats {
 
 body.search-results-body :is(
   .search-scope__filter-toggle,
-  .results-location-group__cep,
   .results-location-group__cep-input,
   .results-field select,
   .results-field .ui-select__trigger,
@@ -46,7 +45,6 @@ body.search-results-body :is(
 
 body.search-results-body :is(
   .search-scope__filter-toggle,
-  .results-location-group__cep,
   .results-location-group__cep-input,
   .results-field select,
   .results-field .ui-select__trigger,
@@ -124,14 +122,15 @@ body.search-results-body .doke-results-search__dropdown {
 
 body.search-results-body :is(.results-button, .results-empty__button).doke-btn--ghost {
   border: 0;
-  background: #fff;
-  box-shadow: var(--results-micro-shadow);
+  background: var(--doke-flat-hover-bg);
+  box-shadow: none;
 }
 
 body.search-results-body :is(.results-button, .results-empty__button).doke-btn--ghost:not(:disabled):hover {
   border: 0;
-  box-shadow: var(--results-micro-shadow-hover);
-  transform: translateY(-1px);
+  box-shadow: none;
+  transform: none;
+  background: var(--doke-flat-active-bg);
 }
 
 body.search-results-body .results-panel__heading {

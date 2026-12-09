@@ -6,8 +6,8 @@ body.detalhe-shell-page .detail-hydration-skeleton__breadcrumb { inline-size: 28
 body.detalhe-shell-page .detail-hydration-skeleton__hero,
 body.detalhe-shell-page .detail-hydration-skeleton__section,
 body.detalhe-shell-page .detail-hydration-skeleton__panel { display: grid; gap: 14px; }
-body.detalhe-shell-page .detail-hydration-skeleton__section,
 body.detalhe-shell-page .detail-hydration-skeleton__panel { padding: 16px; border-radius: var(--doke-radius-panel-compact); }
+body.detalhe-shell-page .detail-hydration-skeleton__aside > :first-child { grid-column: 1 / -1; }
 body.detalhe-shell-page .detail-hydration-skeleton__gallery-wrap { display: grid; gap: 10px; }
 body.detalhe-shell-page .detail-hydration-skeleton__thumbs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 body.detalhe-shell-page .detail-hydration-skeleton__thumbs > span { block-size: 64px; border-radius: var(--doke-radius-card-sm); }
@@ -44,13 +44,7 @@ body.detalhe-shell-page .detail-hydration-skeleton__provider-stats { display: gr
 body.detalhe-shell-page .detail-hydration-skeleton__provider-stats > span { block-size: 42px; border-radius: var(--doke-radius-card-sm); }
 body.detalhe-shell-page .detail-hydration-skeleton__map { block-size: 150px; border-radius: var(--doke-radius-card-sm); }
 
-@media (max-width: 900px) {
-  body.detalhe-shell-page .detail-hydration-skeleton__aside { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  body.detalhe-shell-page .detail-hydration-skeleton__aside > :last-child { grid-column: 1 / -1; }
-}
 @media (max-width: 608px) {
-  body.detalhe-shell-page .detail-hydration-skeleton__aside { grid-template-columns: 1fr; }
-  body.detalhe-shell-page .detail-hydration-skeleton__aside > :last-child { grid-column: auto; }
   body.detalhe-shell-page .detail-hydration-skeleton__thumbs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   body.detalhe-shell-page .detail-hydration-skeleton__thumbs > :last-child { display: none; }
   body.detalhe-shell-page .detail-hydration-skeleton__title-row { grid-template-columns: 1fr; }

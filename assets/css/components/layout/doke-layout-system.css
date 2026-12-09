@@ -4,39 +4,6 @@
   Pages may control content order, but not redefine structural rhythm for shared primitives.
 */
 
-/*
-  Shared page loading/error surfaces are breakpoint-neutral.
-  Stage 22 keeps the layout primitives below mobile-scoped to protect the approved desktop baseline,
-  but loading/error feedback must remain fully styled on every viewport.
-*/
-.doke-loading-state,
-.doke-error-state {
-  box-sizing: border-box;
-  min-height: var(--doke-state-min-height, var(--state-surface-min-height, 180px));
-  display: grid;
-  place-items: center;
-  gap: var(--state-gap, 12px);
-  text-align: center;
-  padding: var(--state-surface-padding, clamp(22px, 6vw, 44px));
-  border: var(--state-surface-border, 1px solid rgba(15, 45, 80, 0.10));
-  border-radius: var(--state-surface-radius, var(--radius-card));
-  background: var(--state-surface-bg, var(--color-surface, #fff));
-  box-shadow: var(--state-surface-shadow, none);
-  color: var(--state-description-color, var(--color-muted, #667085));
-}
-
-.doke-error-state {
-  color: var(--doke-state-danger-text-status, var(--color-danger, #b42318));
-  border-color: var(--doke-state-danger-border-soft, color-mix(in srgb, currentColor 18%, transparent));
-  background: var(--doke-state-danger-bg-muted, color-mix(in srgb, currentColor 6%, #fff));
-}
-
-/* Author-level display rules must not override the native hidden contract. */
-.doke-loading-state[hidden],
-.doke-error-state[hidden] {
-  display: none;
-}
-
 /* STAGE22 DESKTOP SAFETY GUARD: layout primitives remain scoped to mobile to prevent desktop regressions. */
 @media (max-width: 760px) {
 :root {
@@ -194,18 +161,6 @@
   font-size: var(--state-description-size, 0.92rem);
   line-height: var(--state-description-line-height, 1.55);
 }
-
-.doke-loading-state::before {
-  content: "";
-  width: calc(var(--state-loading-size, 52px) * 0.54);
-  height: calc(var(--state-loading-size, 52px) * 0.54);
-  border-radius: var(--doke-radius-pill, var(--radius-pill));
-  border: 3px solid currentColor;
-  border-right-color: transparent;
-  animation: doke-spin 0.8s linear infinite;
-}
-
-@keyframes doke-spin { to { transform: rotate(360deg); } }
 
 @media (max-width: 760px) {
   :root {

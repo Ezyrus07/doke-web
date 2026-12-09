@@ -240,8 +240,8 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-rows {
   gap: 0;
   overflow: hidden;
   border-radius: var(--settings-product-radius);
-  background: #fff;
-  box-shadow: inset 0 0 0 1px var(--settings-product-divider);
+  background: var(--settings-product-subtle);
+  box-shadow: none;
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-list-item {
@@ -259,7 +259,7 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-rows > .setting
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-list-item--clickable:is(:hover, :focus-within) {
-  background: #f7fafc;
+  background: var(--settings-product-subtle-strong);
   box-shadow: none;
   transform: none;
 }
@@ -301,12 +301,12 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-list-item:has(.
 /* Single preference rows outside a group still read as one grouped setting. */
 body[data-page="configuracoes"].doke-settings-redesign .settings-content-section > .settings-list-item {
   border-radius: var(--settings-product-radius);
-  background: #fff;
-  box-shadow: inset 0 0 0 1px var(--settings-product-divider);
+  background: var(--settings-product-subtle);
+  box-shadow: none;
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-content-section > .settings-list-item:is(:hover, :focus-within) {
-  background: #f7fafc;
+  background: var(--settings-product-subtle-strong);
 }
 
 /* Emphasis means important context, not a competing promotion. */
@@ -426,7 +426,7 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-inline-note {
   padding: 14px 16px;
   border-radius: var(--settings-product-radius);
   background: var(--settings-product-subtle);
-  box-shadow: inset 0 0 0 1px var(--settings-product-divider);
+  box-shadow: none;
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-inline-note h2 {
@@ -447,7 +447,7 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-pro-cta {
   border: 0;
   border-radius: 16px;
   background: var(--settings-product-success-soft);
-  box-shadow: inset 0 0 0 1px rgba(41, 143, 127, 0.12);
+  box-shadow: none;
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-pro-cta h2 {
@@ -516,16 +516,18 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-card__footer .s
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-card__footer .settings-action--secondary {
-  background: transparent;
-  color: #617a93;
+  background: var(--doke-flat-hover-bg);
+  color: var(--btn-text);
   box-shadow: none;
+  border: 0;
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-card__footer .settings-action--secondary:is(:hover, :focus-visible) {
-  background: #f4f7fa;
+  background: var(--doke-flat-active-bg);
   color: var(--settings-product-ink);
   transform: none;
   box-shadow: none;
+  border: 0;
 }
 
 /* Professional verification cards remain evidence tasks, not promotional cards. */
@@ -535,11 +537,11 @@ body[data-page="configuracoes"].doke-settings-redesign .verification-grid {
 
 body[data-page="configuracoes"].doke-settings-redesign .verification-card {
   border: 0;
-  background: #fff;
-  box-shadow: inset 0 0 0 1px var(--settings-product-divider);
+  background: var(--settings-product-subtle);
+  box-shadow: none;
 }
 
-body[data-page="configuracoes"].doke-settings-redesign .verification-card:is(:hover, :focus-within) {
+body[data-page="configuracoes"].doke-settings-redesign .verification-card:focus-within {
   transform: none;
   box-shadow: inset 0 0 0 1px rgba(42, 95, 144, 0.18);
 }
@@ -922,8 +924,9 @@ body[data-page="configuracoes"].doke-settings-redesign :is(.settings-card__foote
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-card :is(.settings-action--secondary, .settings-avatar-upload__actions .doke-btn) {
-  border: 1px solid var(--surface-border-subtle);
+  border: 0;
   box-shadow: none;
+  background: var(--doke-flat-hover-bg);
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-card :is(.settings-action--secondary, .settings-avatar-upload__actions .doke-btn):focus-visible {

@@ -1,5 +1,5 @@
 /* Guided form composition. Existing stepper states and form controls remain authoritative. */
-body[data-page] .doke-guided-layout.doke-form-page-grid { display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"steps" "form";gap:var(--space-3,12px);align-items:start;min-width:0; }
+body[data-page] .doke-guided-layout.doke-form-page-grid:where(:not([hidden])) { display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"steps" "form";gap:var(--space-3,12px);align-items:start;min-width:0; }
 .doke-guided-layout > .doke-guided-rail { grid-area:steps;min-width:0;align-self:start; }
 .doke-guided-layout > .doke-guided-content { grid-area:form;min-width:0; }
 .doke-guided-rail { padding:var(--space-2,8px);background:var(--color-white,#fff);border:1px solid var(--surface-divider,#e5ebf1);border-radius:var(--radius-lg,12px); }
@@ -15,7 +15,7 @@ body[data-page] .doke-guided-actions > :is(.doke-btn,button,a):not([hidden]),bod
 body[data-page] .doke-guided-actions > .doke-btn--primary:not([hidden]) { margin-inline-start:auto; }
 body[data-page] .doke-guided-actions > [hidden] { display:none; }
 @media(min-width:1024px) {
-  body[data-page] .doke-guided-layout.doke-form-page-grid { grid-template-columns:minmax(160px,210px) minmax(0,1fr);grid-template-areas:"steps form";gap:var(--space-4,16px); }
+  body[data-page] .doke-guided-layout.doke-form-page-grid:where(:not([hidden])) { grid-template-columns:minmax(160px,210px) minmax(0,1fr);grid-template-areas:"steps form";gap:var(--space-4,16px); }
   .doke-guided-rail .doke-stepper__list { display:grid;overflow:visible; }
   .doke-guided-rail .doke-stepper__item:not(:last-child)::after { inset-block-start:calc(var(--stepper-marker) / 2 + 6px);inset-inline-start:calc(var(--stepper-marker) / 2 + 7px);inline-size:2px;block-size:100%; }
   .doke-guided-rail .doke-stepper__control { grid-template-columns:var(--stepper-marker) minmax(0,1fr);grid-template-rows:auto;align-items:center;justify-items:start;gap:9px;min-block-size:48px;padding:6px 8px;text-align:start; }

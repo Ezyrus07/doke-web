@@ -3,15 +3,15 @@
    Shared shell/header/card contracts are imported around the preserved runtime
    file to keep ownership centralized and reduce HTML CSS fan-out. */
 @import url("../layout/header.css?v=20260715-control-elevation-scope-v1");
-@import url("./search-results-runtime.css?v=20260718-seller-identity-v1");
-@import url("../components/cards/marketplace-card-contract.css?v=20260531-card-contract-v4");
-@import url("../components/cards/professional-showcase-card.css?v=20260607-doke-professional-showcase-v10");
+@import url("./search-results-runtime.css?v=20261208-publication-anatomy-v1");
+@import url("../components/cards/marketplace-card-contract.css?v=20261208-worker-publication-surfaces-v1");
+@import url("../components/cards/professional-showcase-card.css?v=20261208-gallery-pro-card-v1");
 @import url("../components/footer/public-footer.css?v=20260621-public-footer-v1");
-@import url("./results/page-hydration-states.css?v=20261204-interface-state-v1");
-@import url("../components/states/empty-state-system.css?v=20260708-empty-state-system-v1");
+@import url("./results/page-hydration-states.css?v=20261208-discovery-hydration-v1");
+@import url("../components/states/empty-state-system.css?v=20261208-domain-card-surfaces-v2");
 @import url("../components/feedback/document-preloader.css?v=20260712-global-document-boot-v1");
 @import url("../components/ui-surface/close-button-authority.css?v=20260713-global-v1");
-@import url("./results/visual-hierarchy.css?v=20260716-index-search-parity-v1");
+@import url("./results/visual-hierarchy.css?v=20261208-tonal-controls-v1");
 @import url("./search-filter-presentation.css?v=20260805-ux-filters-002-v1");
 
 /* Stage 06B — search results card composition by viewport.
@@ -372,18 +372,19 @@ body.search-results-body .results-searchbar .doke-results-search__dropdown {
   body.search-results-body .results-searchbar .home-search-hero__mobile-submit {
     position: absolute;
     top: 50%;
-    left: 14px;
+    left: 5px;
     z-index: 2;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 22px;
-    height: 22px;
+    width: 40px;
+    height: 44px;
     padding: 0;
     border: 0;
     background: transparent;
     color: #8d9aae;
     transform: translateY(-50%);
+    box-shadow: none;
   }
 
   body.search-results-body .results-searchbar .home-search-hero__mobile-submit svg {

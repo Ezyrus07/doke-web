@@ -6,13 +6,19 @@
 
 /* Structural surfaces: no decorative border; static containers do not react. */
 body[data-page="home"] :is(
-  .home-search-hero__card,
   .home-order-feedback__card,
   .home-order-feedback__loading-card
 ) {
   border: 0;
   background: var(--surface-card, #fff);
   box-shadow: var(--doke-shadow-nested-soft);
+}
+
+/* The search hero is a static surface; only the field is elevated. */
+body[data-page="home"] .home-search-hero__card {
+  border: 0;
+  background: var(--surface-card, #fff);
+  box-shadow: none;
 }
 
 /* Search: one elevation only. The field shell owns it; inner controls stay flat. */
@@ -102,10 +108,7 @@ body[data-page="home"] .home-catégory:focus-visible {
 body[data-page="home"] :is(
   .home-catégories__arrow,
   .section-heading__link,
-  .doke-ad-card__favorite,
-  .publication-card__action,
-  .publication-comments-toggle,
-  .publication-card__play
+  .publication-comments-toggle
 ) {
   border: 0;
   box-shadow: none;
@@ -113,10 +116,7 @@ body[data-page="home"] :is(
 
 body[data-page="home"] :is(
   .home-catégories__arrow,
-  .doke-ad-card__favorite,
-  .publication-card__action,
-  .publication-comments-toggle,
-  .publication-card__play
+  .publication-comments-toggle
 ):hover {
   background: var(--doke-flat-hover-bg);
   box-shadow: none;
@@ -126,36 +126,25 @@ body[data-page="home"] :is(
 /* Advertisement anatomy consumes these existing component variables. */
 body[data-page="home"] .doke-ad-card {
   --doke-marketplace-card-border: 0;
-  --doke-card-shadow: var(--shadow-surface);
+  --doke-card-shadow: none;
+  --shadow-action-secondary: none;
 }
 
 body[data-page="home"] .doke-ad-card:is(:hover, :focus-within) {
-  --doke-card-shadow: var(--shadow-surface-strong);
+  --doke-card-shadow: none;
   transform: translateY(-2px);
 }
 
 /* The remaining clickable card types own their surface treatment. */
-body[data-page="home"] :is(
-  .professional-showcase-card,
-  .publication-card,
-  .video-card
-) {
-  border: 0;
-  box-shadow: var(--doke-surface-shadow);
-}
 
 body[data-page="home"] :is(
-  .professional-showcase-card,
-  .publication-card,
-  .video-card
+  .professional-showcase-card
 ):hover,
 body[data-page="home"] :is(
-  .professional-showcase-card,
-  .publication-card,
-  .video-card
+  .professional-showcase-card
 ):focus-within {
   border-color: transparent;
-  box-shadow: var(--doke-surface-shadow-hover);
+  box-shadow: none;
   transform: translateY(-2px);
 }
 
@@ -164,9 +153,7 @@ body[data-page="home"] :is(
   .mini-tab,
   .filter-toggle,
   .doke-chip,
-  .doke-ad-card__badge,
-  .professional-showcase-card__new-badge,
-  .publication-card__type
+  .doke-ad-card__badge
 ) {
   border: 0;
   box-shadow: none;

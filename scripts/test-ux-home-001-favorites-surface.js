@@ -237,9 +237,14 @@ async function run() {
   // Authenticated accepted zero: legitimate empty, distinct from technical failure.
   currentUser = { id: 'acct-empty' };
   switchSurface();
-  favoritesLoader = () => Promise.resolve(new Set());
+  const emptyRequest = deferred();
+  favoritesLoader = () => emptyRequest.promise;
   catalogLoader = () => Promise.resolve([]);
-  await surface.render({ force: true, forceFavorites: true, forceCatalog: true });
+  const emptyRender = surface.render({ force: true, forceFavorites: true, forceCatalog: true });
+  assert.equal(currentSurface.section.hidden, true, 'Initial loading must not flash the optional rail.');
+  assert.equal(currentSurface.section.dataset.homeRailDataState, 'loading');
+  emptyRequest.resolve(new Set());
+  await emptyRender;
   assert.equal(currentSurface.section.dataset.homeRailDataState, 'empty');
   assert.equal(currentSurface.section.dataset.homeRailVisibilityState, 'hidden-insufficient-items');
   assert.equal(currentSurface.section.dataset.homeRailErrorCode, undefined);
@@ -254,7 +259,9 @@ async function run() {
     { id: 'svc-2', status: 'active' },
     { id: 'svc-3', status: 'active' }
   ]);
-  const readyCount = await surface.render({ force: true, forceFavorites: true, forceCatalog: true });
+  const readyRender = surface.render({ force: true, forceFavorites: true, forceCatalog: true });
+  assert.equal(currentSurface.section.hidden, true, 'A new account rail must stay hidden until cards are accepted.');
+  const readyCount = await readyRender;
   assert.equal(readyCount, 2);
   assert.equal(currentSurface.section.hidden, false);
   assert.equal(currentSurface.section.dataset.homeRailDataState, 'ready');
@@ -300,8 +307,13 @@ async function run() {
   catalogLoader = () => Promise.resolve([{ id: 'svc-stale', status: 'active' }]);
   await surface.render({ force: true, forceFavorites: true, forceCatalog: true });
   assert.equal(currentSurface.grid.children.length, 1);
-  favoritesLoader = () => Promise.reject(new Error('refresh failure'));
-  await surface.render({ force: true, forceFavorites: true, forceCatalog: true, retry: true });
+  const refreshRequest = deferred();
+  favoritesLoader = () => refreshRequest.promise;
+  const refreshRender = surface.render({ force: true, forceFavorites: true, forceCatalog: true, retry: true });
+  assert.equal(currentSurface.section.hidden, false, 'Refresh must retain visible accepted cards.');
+  assert.equal(currentSurface.grid.children.length, 1);
+  refreshRequest.reject(new Error('refresh failure'));
+  await refreshRender;
   assert.equal(currentSurface.grid.children.length, 1, 'Stale refresh must preserve accepted cards.');
   assert.equal(currentSurface.section.hidden, false);
   assert.equal(currentSurface.section.dataset.homeRailDataState, 'ready');
@@ -321,6 +333,7 @@ async function run() {
   const renderA = surface.render({ force: true, forceFavorites: true, forceCatalog: true });
   currentUser = { id: 'acct-b' };
   const renderB = surface.render({ force: true, forceFavorites: true, forceCatalog: true });
+  assert.equal(currentSurface.section.hidden, true, 'Account switch must not flash an empty rail.');
   accountB.resolve(new Set(['svc-b']));
   await renderB;
   assert.equal(currentSurface.grid.children.length, 1);

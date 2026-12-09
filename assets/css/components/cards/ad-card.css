@@ -432,12 +432,18 @@
   min-width: 44px;
   min-height: 44px;
   padding: 10px;
-  border: 1px solid #e7f0f4;
+  border: 0;
   border-radius: var(--doke-radius-pill);
   background: #fff;
   color: #078772;
-  box-shadow: 0 3px 11px #1a608212;
+  box-shadow: none;
   cursor: pointer;
+}
+
+.doke-ad-card__favorite:hover {
+  background: var(--doke-flat-hover-bg);
+  box-shadow: none;
+  transform: none;
 }
 
 .doke-ad-card__favorite svg {

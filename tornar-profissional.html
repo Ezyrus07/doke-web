@@ -13,7 +13,7 @@
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
 
-  <link rel="stylesheet" href="assets/css/pages/tornar-profissional-foundation.css?v=20261206-guided-forms-r1">
+  <link rel="stylesheet" href="assets/css/pages/tornar-profissional-foundation.css?v=20261209-form-hydration-v1">
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
   <meta name="application-name" content="Kontrat">
@@ -63,7 +63,8 @@
         <div class="page__content-inner container app-shell-page__workspace app-shell-page__workspace--clean doke-page-shell doke-page-stack doke-form-page-rail">
           <section class="become-pro-screen doke-form-page-screen doke-form-composition" data-become-pro-page data-state-boundary="tornar-profissional" data-view-state="loading" aria-busy="true">
             <div class="doke-state-region doke-state-region--pending" data-state-region data-state-scope="tornar-profissional" aria-live="polite">
-              <p data-state-loading class="doke-loading-state" data-professional-onboarding-hydration-pending>Preparando seu cadastro profissional...</p>
+              <div class="doke-page-hydration-skeleton doke-page-hydration-skeleton--form doke-form-skeleton" data-state-loading data-professional-onboarding-hydration-pending><span class="sr-only">Preparando seu cadastro profissional...</span><div class="doke-page-hydration-skeleton__intro" aria-hidden="true"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span></div>
+<div class="doke-page-hydration-skeleton__form-layout doke-guided-layout doke-form-page-grid" aria-hidden="true"><div class="doke-guided-rail doke-form-skeleton__rail"><div class="doke-form-skeleton__steps"><div class="doke-form-skeleton__step"><span class="doke-page-hydration-skeleton__block "></span><span class="doke-page-hydration-skeleton__block "></span></div><div class="doke-form-skeleton__step"><span class="doke-page-hydration-skeleton__block "></span><span class="doke-page-hydration-skeleton__block "></span></div></div></div><div class="doke-page-hydration-skeleton__surface doke-page-hydration-skeleton__form-card doke-guided-content"><div class="doke-form-skeleton__content"><div class="doke-form-skeleton__progress"><span class="doke-page-hydration-skeleton__block "></span><span class="doke-page-hydration-skeleton__block "></span></div><div class="doke-form-skeleton__header"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span></div><div class="doke-form-skeleton__fields"><div class="doke-form-skeleton__field"><span class="doke-page-hydration-skeleton__block doke-form-skeleton__label"></span><span class="doke-page-hydration-skeleton__block doke-form-skeleton__input"></span></div><div class="doke-form-skeleton__field"><span class="doke-page-hydration-skeleton__block doke-form-skeleton__label"></span><span class="doke-page-hydration-skeleton__block doke-form-skeleton__input"></span></div><div class="doke-form-skeleton__field doke-form-skeleton__field--full"><span class="doke-page-hydration-skeleton__block doke-form-skeleton__label"></span><span class="doke-page-hydration-skeleton__block doke-form-skeleton__input"></span></div><div class="doke-form-skeleton__field doke-form-skeleton__field--full"><span class="doke-page-hydration-skeleton__block doke-form-skeleton__label"></span><span class="doke-page-hydration-skeleton__block doke-form-skeleton__textarea"></span></div><div class="doke-form-skeleton__field doke-form-skeleton__field--full"><span class="doke-page-hydration-skeleton__block doke-form-skeleton__label"></span><span class="doke-page-hydration-skeleton__block doke-form-skeleton__input"></span></div><div class="doke-form-skeleton__field doke-form-skeleton__field--full"><span class="doke-page-hydration-skeleton__block doke-form-skeleton__label"></span><span class="doke-page-hydration-skeleton__block doke-form-skeleton__textarea"></span></div></div><div class="doke-form-skeleton__actions"><span class="doke-page-hydration-skeleton__block "></span><span class="doke-page-hydration-skeleton__block "></span></div></div></div></div></div>
               <p data-state-empty hidden class="doke-empty-state">O cadastro profissional não está disponível.</p>
               <p data-state-error hidden class="doke-error-state">Não foi possível preparar o cadastro profissional.</p>
             </div>
@@ -79,7 +80,7 @@
               <small data-professional-profile-status-date hidden></small>
               <div class="become-pro-application-status__actions">
                 <a class="doke-btn doke-btn--primary" href="verificacao-profissional.html" data-professional-verification-link hidden>Iniciar verificação</a>
-                <a class="doke-btn doke-btn--ghost" href="meu-perfil.html">Voltar ao perfil</a>
+                <a class="doke-btn doke-btn--tonal" href="meu-perfil.html">Voltar ao perfil</a>
               </div>
             </section>
 

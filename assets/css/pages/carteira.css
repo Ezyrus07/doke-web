@@ -18,9 +18,13 @@
 
 .wallet-layout {
   display: grid;
+  align-items: start;
+}
+
+.wallet-layout,
+.wallet-hydration-skeleton__layout {
   grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
   gap: clamp(16px, 2.5vw, 28px);
-  align-items: start;
 }
 
 .wallet-overview,
@@ -53,9 +57,26 @@
 .wallet-dialog-summary,
 .wallet-dialog-preview__card {
   border: 1px solid var(--doke-visual-border);
-  border-radius: var(--doke-visual-radius-lg);
   background: var(--doke-visual-surface);
   box-shadow: var(--doke-visual-shadow);
+}
+
+.wallet-hero,
+.wallet-panel,
+.wallet-analytics,
+.wallet-bank-panel,
+.wallet-bank-card,
+.wallet-kpi,
+.wallet-transaction,
+.wallet-empty-state,
+.wallet-transaction-detail-panel,
+.wallet-transaction-detail-card,
+.wallet-dialog__scroll,
+.wallet-dialog-preview,
+.wallet-dialog-summary,
+.wallet-dialog-preview__card,
+.wallet-hydration-skeleton__panel {
+  border-radius: var(--doke-visual-radius-lg);
 }
 
 .wallet-hero {
@@ -169,6 +190,13 @@
 .wallet-bank-panel,
 .wallet-transaction-detail-panel {
   display: grid;
+}
+
+.wallet-panel,
+.wallet-analytics,
+.wallet-bank-panel,
+.wallet-transaction-detail-panel,
+.wallet-hydration-skeleton__panel {
   gap: 16px;
   padding: clamp(16px, 2vw, 22px);
 }
@@ -508,15 +536,19 @@
 
   body[data-page="carteira"] .wallet-hero {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: clamp(12px, 1.2vw, 16px);
     min-height: 0;
-    padding: clamp(18px, 1.8vw, 24px);
     border-color: rgba(24, 75, 118, 0.08);
-    border-radius: clamp(var(--radius-md), 1.4vw, var(--radius-surface));
     background: var(--doke-surface, #fff);
     color: var(--doke-text, #12385f);
     box-shadow: var(--doke-elevation-surface);
+  }
+
+  body[data-page="carteira"] .wallet-hero,
+body[data-page="carteira"] .wallet-hydration-skeleton__hero {
+    grid-template-columns: 1fr;
+    gap: clamp(12px, 1.2vw, 16px);
+    padding: clamp(18px, 1.8vw, 24px);
+    border-radius: clamp(var(--radius-md), 1.4vw, var(--radius-surface));
   }
 
   body[data-page="carteira"] .wallet-hero__balance {
@@ -552,9 +584,13 @@
 
   body[data-page="carteira"] .wallet-hero .wallet-hero__meta {
     display: grid;
+    color: var(--doke-text, #12385f);
+  }
+
+  body[data-page="carteira"] .wallet-hero .wallet-hero__meta,
+body[data-page="carteira"] .wallet-hydration-skeleton__hero .wallet-hydration-skeleton__hero-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: clamp(8px, 0.9vw, 10px);
-    color: var(--doke-text, #12385f);
   }
 
   body[data-page="carteira"] .wallet-hero-stat {
@@ -704,14 +740,22 @@
   }
 
   body[data-page="carteira"] .wallet-layout {
+  }
+
+  body[data-page="carteira"] .wallet-layout,
+body[data-page="carteira"] .wallet-hydration-skeleton__layout {
     grid-template-columns: minmax(0, 1.75fr) minmax(320px, 0.9fr);
     gap: clamp(10px, 1vw, 14px);
   }
 
   body[data-page="carteira"] :is(.wallet-panel, .wallet-analytics, .wallet-bank-panel, .wallet-transaction-detail-panel) {
     border-color: rgba(24, 75, 118, 0.08);
-    border-radius: var(--radius-surface);
     box-shadow: var(--doke-elevation-surface-hover);
+  }
+
+  body[data-page="carteira"] :is(.wallet-panel, .wallet-analytics, .wallet-bank-panel, .wallet-transaction-detail-panel),
+body[data-page="carteira"] .wallet-hydration-skeleton__panel {
+    border-radius: var(--radius-surface);
   }
 
   body[data-page="carteira"] .wallet-panel__header h2,
@@ -771,12 +815,18 @@
 
 @media (min-width: 901px) and (max-width: 1180px) {
   body[data-page="carteira"] .wallet-hero .wallet-hero__meta {
+  }
+  body[data-page="carteira"] .wallet-hero .wallet-hero__meta,
+body[data-page="carteira"] .wallet-hydration-skeleton__hero .wallet-hydration-skeleton__hero-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 1024px) {
   .wallet-layout {
+  }
+  .wallet-layout,
+.wallet-hydration-skeleton__layout {
     grid-template-columns: 1fr;
   }
 
@@ -829,6 +879,13 @@
   .wallet-analytics,
   .wallet-bank-panel,
   .wallet-transaction-detail-panel {
+  }
+
+  .wallet-panel,
+  .wallet-analytics,
+  .wallet-bank-panel,
+  .wallet-transaction-detail-panel,
+.wallet-hydration-skeleton__panel {
     padding: 16px;
     border-radius: var(--radius-exact-20);
   }
@@ -1043,6 +1100,9 @@
 
 @media (min-width: 901px) {
   body[data-page="carteira"] .wallet-panel--statement {
+  }
+  body[data-page="carteira"] .wallet-panel--statement,
+body[data-page="carteira"] .wallet-hydration-skeleton__layout > .wallet-hydration-skeleton__panel {
     gap: clamp(12px, 1.1vw, 16px);
     padding: clamp(18px, 1.6vw, 22px);
   }
@@ -5105,21 +5165,21 @@ body[data-page="carteira"] :is(
 
 /* Hard-load skeleton mirrors the wallet hero, movement list and supporting panels. */
 .wallet-hydration-skeleton:not([hidden]) { display: grid; gap: clamp(16px, 2vw, 24px); }
-.wallet-hydration-skeleton__hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, auto); gap: clamp(18px, 3vw, 34px); padding: clamp(20px, 3vw, 34px); border-radius: var(--doke-visual-radius-lg); }
+.wallet-hydration-skeleton__hero { display: grid; border: 0; box-shadow: none; }
 .wallet-hydration-skeleton__balance { display: grid; align-content: center; gap: 12px; }
 .wallet-hydration-skeleton__eyebrow { inline-size: 112px; block-size: 11px; }
 .wallet-hydration-skeleton__amount { inline-size: min(280px, 72%); block-size: clamp(38px, 5vw, 58px); }
 .wallet-hydration-skeleton__copy { inline-size: min(360px, 90%); block-size: 13px; }
-.wallet-hydration-skeleton__hero-stats { display: grid; gap: 12px; align-content: center; }
-.wallet-hydration-skeleton__hero-stat { display: flex; align-items: center; gap: 12px; min-inline-size: 280px; }
+.wallet-hydration-skeleton__hero-stats { display: grid; align-content: center; }
+.wallet-hydration-skeleton__hero-stat { display: flex; align-items: center; gap: 12px; min-inline-size: 0; }
 .wallet-hydration-skeleton__hero-stat > div { display: grid; gap: 7px; flex: 1; }
 .wallet-hydration-skeleton__icon,
 .wallet-hydration-skeleton__transaction-icon { inline-size: var(--doke-icon-surface-size); block-size: var(--doke-icon-surface-size); border-radius: var(--radius-sm); flex: 0 0 auto; }
 .wallet-hydration-skeleton__label { inline-size: 112px; block-size: 11px; }
 .wallet-hydration-skeleton__value { inline-size: 136px; block-size: 19px; }
 .wallet-hydration-skeleton__hint { inline-size: 164px; block-size: 10px; }
-.wallet-hydration-skeleton__layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); gap: clamp(16px, 2.5vw, 28px); align-items: start; }
-.wallet-hydration-skeleton__panel { display: grid; gap: 16px; padding: clamp(16px, 2vw, 22px); border-radius: var(--doke-visual-radius-lg); }
+.wallet-hydration-skeleton__layout { display: grid; align-items: start; }
+.wallet-hydration-skeleton__panel { display: grid; border: 0; box-shadow: none; }
 .wallet-hydration-skeleton__panel-header { display: flex; justify-content: space-between; gap: 16px; align-items: center; }
 .wallet-hydration-skeleton__panel-header > div { display: grid; gap: 8px; flex: 1; }
 .wallet-hydration-skeleton__panel-title { inline-size: min(220px, 64%); block-size: 22px; }
@@ -5142,16 +5202,12 @@ body[data-page="carteira"] :is(
 .wallet-hydration-skeleton__button { inline-size: 100%; block-size: 44px; border-radius: var(--doke-radius-control); }
 
 @media (max-width: 900px) {
-  .wallet-hydration-skeleton__hero { grid-template-columns: 1fr; }
-  .wallet-hydration-skeleton__hero-stats { grid-template-columns: 1fr 1fr; }
   .wallet-hydration-skeleton__hero-stat { min-inline-size: 0; }
-  .wallet-hydration-skeleton__layout { grid-template-columns: 1fr; }
   .wallet-hydration-skeleton__side { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 608px) {
-  .wallet-hydration-skeleton__hero { padding: 20px; }
-  .wallet-hydration-skeleton__hero-stats,
-  .wallet-hydration-skeleton__side { grid-template-columns: 1fr; }
+  .wallet-hydration-skeleton__side {
+    grid-template-columns: 1fr; }
   .wallet-hydration-skeleton__transaction { grid-template-columns: auto minmax(0, 1fr); }
   .wallet-hydration-skeleton__transaction-value { grid-column: 2; justify-items: start; }
   .wallet-hydration-skeleton__kpis { grid-template-columns: 1fr 1fr; }

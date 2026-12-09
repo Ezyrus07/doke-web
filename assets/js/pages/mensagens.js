@@ -1342,7 +1342,7 @@
 
     const syncComposerPlaceholder = () => {
       if (!composerInput) return;
-      composerInput.placeholder = window.innerWidth <= 760 ? "Mensagem..." : "Digite sua mensagem...";
+      composerInput.placeholder = window.innerWidth <= 760 ? "Mensagem" : "Digite sua mensagem...";
     };
 
     const getVisibleSearchInput = () => {
@@ -2661,7 +2661,7 @@
       composer.classList.toggle("is-locked", locked);
       if (composerInput) {
         composerInput.disabled = locked;
-        composerInput.placeholder = locked ? lockedMessage : (window.innerWidth <= 760 ? "Mensagem..." : "Digite sua mensagem...");
+        composerInput.placeholder = locked ? lockedMessage : (window.innerWidth <= 760 ? "Mensagem" : "Digite sua mensagem...");
       }
       [imageTool, audioButton, emojiButton, sendButton, chargeButton].forEach((button) => {
         if (!button) return;

@@ -133,7 +133,7 @@ function measure(s) {
     const clip=[];
     for(let ancestor=target.parentElement;ancestor&&ancestor!==document.body;ancestor=ancestor.parentElement){
       const host=rect(ancestor), style=css(ancestor);
-      if(/^(hidden|clip)$/.test(style.overflowX)&&(b.left<host.left-1||b.right>host.right+1))clip.push(ancestor.getAttribute('role')||ancestor.tagName);
+      if(style.display!=='contents'&&host.width>0&&host.height>0&&/^(hidden|clip)$/.test(style.overflowX)&&(b.left<host.left-1||b.right>host.right+1))clip.push(ancestor.getAttribute('role')||ancestor.tagName);
     }
     push('cta',clip.length||b.left<-1||b.right>innerWidth+1?'alert':'pass',{clip,bounds:dims(target)});
   }else push('cta','unmeasured');
@@ -159,8 +159,9 @@ function measure(s) {
   const first=cards[0], second=cards.find(e=>e!==first&&e.className===first?.className&&e.parentElement===first.parentElement);
   push('card',first&&second?(css(first).padding===css(second).padding&&css(first).fontSize===css(second).fontSize?'pass':'alert'):'unmeasured');
   if(control){
-    const bounds=dims(control);
-    push('dimensions',bounds[2]<24||bounds[3]<24?'alert':'pass',{bounds,sampleMinimum:24});
+    const label=control.matches('input,textarea,select')?[...(control.labels||[])].find(e=>visible(e)&&e.contains(control)):null;
+    const bounds=dims(control), hitBounds=label?dims(label):bounds;
+    push('dimensions',hitBounds[2]<24||hitBounds[3]<24?'alert':'pass',{bounds,hitBounds,sampleMinimum:24});
   }else push('dimensions','unmeasured');
   return rows;
 }

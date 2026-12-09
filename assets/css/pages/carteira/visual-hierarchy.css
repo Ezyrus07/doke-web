@@ -101,9 +101,7 @@ body[data-page="carteira"] :is(
   .wallet-statement-field select,
   .wallet-dialog-field input,
   .wallet-dialog-field select,
-  .wallet-bank-modal__control,
-  .wallet-bank-manage,
-  .wallet-statistics-return__button
+  .wallet-bank-modal__control
 ) {
   border: 0;
   background: #fff;
@@ -114,8 +112,10 @@ body[data-page="carteira"] :is(
   .wallet-bank-manage,
   .wallet-statistics-return__button
 ):not(:disabled):hover {
-  transform: translateY(-1px);
-  box-shadow: var(--doke-white-control-shadow-hover);
+  transform: none;
+  box-shadow: none;
+  border: 0;
+  background: var(--doke-flat-active-bg);
 }
 
 body[data-page="carteira"] :is(

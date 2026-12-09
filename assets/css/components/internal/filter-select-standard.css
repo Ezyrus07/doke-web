@@ -33,7 +33,7 @@ body.search-results-body .doke-results-search__mobile-filter {
   font-size: 0.92rem;
   font-weight: 700;
   line-height: 1;
-  box-shadow: var(--shadow-control-soft);
+  box-shadow: none;
   transition: var(--doke-interaction-transition);
   white-space: nowrap;
 }
@@ -57,8 +57,8 @@ body.messages-page-shell :is(.orders-page-header__hero-chip, .messages-thread__a
 body.home-index-shell :is(.home-search-hero__leading-filter, .home-search-hero__filter-button, .search-dropdown__filter-button, .filter-toggle, .filter-action):hover,
 body.search-results-body :is(.doke-results-search__mobile-filter, .results-filters__actions button):hover {
   border-color: transparent;
-  box-shadow: var(--doke-interaction-shadow-control);
-  transform: var(--doke-interaction-lift-control);
+  box-shadow: none;
+  transform: none;
 }
 
 body.orders-page-shell :is(.page-header-context__action, .orders-page-header__hero-chip)[aria-expanded="true"],
@@ -340,7 +340,9 @@ body.search-results-body .results-filters__actions {
 
 body.home-index-shell .filter-action--ghost,
 body.search-results-body button[data-results-filters-reset] {
-  background: var(--color-bg-soft);
+  background: var(--doke-flat-hover-bg);
+  border: 0;
+  box-shadow: none;
 }
 
 body.home-index-shell .filter-field__select,
@@ -492,15 +494,15 @@ body.messages-page-shell :is(.orders-page-header__hero-chip, .messages-thread__a
   border-color: transparent;
   background: var(--doke-action-chip-bg);
   color: #173a67;
-  box-shadow: var(--doke-elevation-surface);
+  box-shadow: none;
 }
 
 body.orders-page-shell :is(.page-header-context__action, .orders-page-header__hero-chip):hover,
 body.notifications-page-shell :is(.page-header-context__action, .orders-page-header__hero-chip):hover,
 body.messages-page-shell :is(.orders-page-header__hero-chip, .messages-thread__action[data-messages-filter-toggle], .messages-thread__action[data-messages-select-toggle]):hover {
-  border-color: color-mix(in srgb, var(--color-primary, #4a7de8) 26%, white);
+  border-color: transparent;
   background: #fff;
-  box-shadow: var(--doke-elevation-surface-hover);
+  box-shadow: none;
 }
 
 body.orders-page-shell :is(.page-header-context__action, .orders-page-header__hero-chip)[aria-expanded="true"],

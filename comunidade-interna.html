@@ -11,7 +11,7 @@
  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
  <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
-  <link rel="stylesheet" href="assets/css/pages/comunidade-interna-foundation.css?v=20261205-room-loading-r1">
+  <link rel="stylesheet" href="assets/css/pages/comunidade-interna-foundation.css?v=20261208-chat-hydration-v1">
 <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
   <script src="assets/js/ui/system-dialog.js?v=20260713-v2" defer></script>
@@ -140,7 +140,7 @@
          <label><span>Autor</span><input class="doke-input" type="search" data-community-message-author-filter placeholder="Nome do autor"></label>
          <label><span>Período</span><select class="doke-select" data-community-message-period-filter><option value="all">Todo período</option><option value="today">Hoje</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option></select></label>
          <label class="community-message-search-filters__check"><input class="doke-checkbox" type="checkbox" data-community-message-attachment-filter><span>Somente com anexo</span></label>
-         <button class="doke-btn doke-btn--ghost" type="button" data-community-message-filter-clear>Limpar filtros de mensagem</button>
+         <button class="doke-btn doke-btn--tonal" type="button" data-community-message-filter-clear>Limpar filtros de mensagem</button>
         </div>
        </div>
 
@@ -150,7 +150,7 @@
        <section class="community-room-empty doke-empty-state doke-empty-state--compact doke-card doke-message-card" data-community-empty hidden>
         <span>Sem resultado</span>
         <strong>Nenhum resultado encontrado.</strong>
-        <button class="doke-btn doke-btn--ghost" type="button" data-community-reset-search>Limpar busca</button>
+        <button class="doke-btn doke-btn--tonal" type="button" data-community-reset-search>Limpar busca</button>
        </section>
 
        </div>
@@ -181,8 +181,8 @@
          </button>
         </div>
         <div class="community-room-actions-menu doke-action-menu" data-community-actions-menu role="menu" aria-label="Mais ações da comunidade" hidden>
-         <button class="doke-btn doke-btn--ghost" type="button" data-community-panel-open="members" role="menuitem">Membros</button>
-         <button class="doke-btn doke-btn--ghost" type="button" data-community-panel-open="events" role="menuitem">Eventos</button>
+         <button class="doke-btn doke-btn--tonal" type="button" data-community-panel-open="members" role="menuitem">Membros</button>
+         <button class="doke-btn doke-btn--tonal" type="button" data-community-panel-open="events" role="menuitem">Eventos</button>
          <button class="doke-btn doke-btn--ghost" type="button" data-community-settings-open role="menuitem">Configurações</button>
         </div>
        </header>
@@ -222,7 +222,7 @@
          </button>
         </div>
         <div class="community-room-composer__field messages-composer__field doke-chat-composer__field">
-         <textarea rows="1" aria-label="Mensagem" placeholder="Digite sua mensagem..." data-community-composer-input class="doke-chat-composer__input doke-textarea"></textarea>
+         <textarea rows="1" aria-label="Mensagem" placeholder="Mensagem..." data-community-composer-input class="doke-chat-composer__input doke-textarea"></textarea>
          <div class="community-mention-picker doke-popover" data-community-mention-picker hidden role="listbox" aria-label="Sugestões de menção"></div>
          <button class="community-room-composer__emoji messages-composer__emoji-inside doke-chat-composer__emoji doke-icon-btn doke-icon-btn--flat" type="button" data-community-emoji aria-label="Adicionar emoji">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M9 10h.01"></path><path d="M15 10h.01"></path><path d="M8.5 14.2c1 1.2 2.3 1.8 3.5 1.8s2.5-.6 3.5-1.8"></path></svg>
@@ -332,7 +332,7 @@
         <div class="community-room-panel__body doke-aux-panel__body">
          <label class="community-room-panel__search"><span>Buscar membro</span><input class="doke-input" type="search" placeholder="Buscar membro..." data-community-member-search></label>
          <div class="community-room-member-tools">
-          <button class="doke-btn doke-btn--secondary" type="button" data-community-member-add-toggle aria-expanded="false" aria-controls="community-member-candidates">Adicionar membro</button>
+          <button class="doke-btn doke-btn--tonal" type="button" data-community-member-add-toggle aria-expanded="false" aria-controls="community-member-candidates">Adicionar membro</button>
          </div>
          <p class="community-room-panel__feedback" data-community-member-feedback role="status" aria-live="polite" hidden></p>
          <div id="community-member-candidates" class="community-room-member-candidates" data-community-member-candidates hidden></div>
@@ -370,7 +370,7 @@
            <div class="community-room-cover-field community-settings-field--full doke-settings-section">
             <span>Capa da comunidade</span>
             <div class="community-room-cover-upload">
-             <button class="doke-btn doke-btn--ghost community-room-cover-upload__button" type="button" data-community-cover-pick>Escolher capa</button>
+             <button class="doke-btn doke-btn--tonal community-room-cover-upload__button" type="button" data-community-cover-pick>Escolher capa</button>
              <span class="community-room-cover-upload__name" data-community-cover-name>Nenhuma imagem selecionada</span>
              <input class="community-room-cover-upload__input" type="file" accept="image/*" data-community-manage-cover>
             </div>
@@ -551,7 +551,7 @@
           <button class="community-security-tab doke-segment-button" type="button" role="tab" aria-selected="false" data-community-security-tab="bans">Banidos</button>
           <button class="community-security-tab doke-segment-button" type="button" role="tab" aria-selected="false" data-community-security-tab="violations">Violações</button>
          </div>
-         <section class="community-security-section is-active" data-community-security-panel="discipline"><div class="community-security-section__heading"><div><h3>Punições ativas</h3><p>Silenciamentos e restrições globais ou por canal.</p></div><button class="doke-btn doke-btn--secondary doke-btn--sm" type="button" data-community-security-cleanup>Limpar expiradas</button></div><div class="community-security-list doke-empty-state-host" data-community-security-discipline></div></section>
+         <section class="community-security-section is-active" data-community-security-panel="discipline"><div class="community-security-section__heading"><div><h3>Punições ativas</h3><p>Silenciamentos e restrições globais ou por canal.</p></div><button class="doke-btn doke-btn--tonal doke-btn--sm" type="button" data-community-security-cleanup>Limpar expiradas</button></div><div class="community-security-list doke-empty-state-host" data-community-security-discipline></div></section>
          <section class="community-security-section" data-community-security-panel="bans" hidden><div class="community-security-section__heading"><div><h3>Banidos</h3><p>Contas impedidas de entrar na comunidade.</p></div></div><div class="community-security-list doke-empty-state-host" data-community-security-bans></div></section>
          <section class="community-security-section" data-community-security-panel="violations" hidden><div class="community-security-section__heading"><div><h3>Violações recentes</h3><p>Ocorrências de antispam e segurança.</p></div></div><div class="community-security-list doke-empty-state-host" data-community-security-violations></div></section>
         </section>
@@ -674,7 +674,7 @@
  <script src="assets/js/features/community/community-domain.js?v=20260711-session-authority-v1" defer></script>
  <script src="assets/js/features/community/community-transition.js?v=20260711-shell-atomic-reveal-v1" defer></script>
   <script src="assets/js/components/message-author.js?v=20260711-message-author-v1" defer></script>
-<script src="assets/js/pages/comunidade-interna.js?v=20261205-room-loading-r1" defer></script>
+<script src="assets/js/pages/comunidade-interna.js?v=20261208-visual-audit-v2" defer></script>
   <script src="assets/js/core/ipad-safari-scroll-guard.js?v=20260602-v1" defer></script>
  <script src="assets/js/core/notification-action.js?v=20261008-notification-receipts-v2" defer></script>
  <script src="assets/js/core/notification-toast.js" defer></script>

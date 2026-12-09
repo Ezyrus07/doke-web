@@ -1,7 +1,7 @@
 /* Doke Web - orçamento page
    Responsibility: local mapping for the budget request flow.
    Visual anatomy is inherited from tornar-profissional.html through the shared form/page contracts. */
-@import url("./tornar-profissional-foundation.css?v=20260715-control-elevation-scope-v1");
+@import url("./tornar-profissional-foundation.css?v=20261208-domain-card-surfaces-v2");
 
 body[data-page="orcamento"] {
   --budget-blue: var(--pro-blue, var(--color-primary, #2a5f90));
@@ -875,17 +875,6 @@ body[data-page="orcamento"] .budget-hydration-skeleton {
   width: 100%;
 }
 
-body[data-page="orcamento"] .budget-hydration-skeleton__steps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-
-body[data-page="orcamento"] .budget-hydration-skeleton__steps .doke-page-hydration-skeleton__card {
-  min-block-size: 72px;
-  border-radius: var(--form-helper-surface-radius, var(--radius-md));
-}
-
 body[data-page="orcamento"] .budget-custom-questions:not([hidden]) {
   display: grid;
   gap: var(--space-3);
@@ -940,10 +929,6 @@ body[data-page="orcamento"] .budget-custom-question__option {
 }
 
 @media (max-width: 760px) {
-  body[data-page="orcamento"] .budget-hydration-skeleton__steps {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   body[data-page="orcamento"] .budget-custom-question__choices,
   body[data-page="orcamento"] .budget-custom-question__option {
     width: 100%;

@@ -10,13 +10,13 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/> <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
-<link href="assets/css/pages/comunidade-foundation.css?v=20261205-community-loading-r1" rel="stylesheet"/>
+<link href="assets/css/pages/comunidade-foundation.css?v=20261208-discovery-hydration-v1" rel="stylesheet"/>
 <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
 <script defer="" src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
-<link href="assets/css/pages/comunidade-ui-foundation.css?v=20260715-visual-hierarchy-v1" rel="stylesheet"/>
+<link href="assets/css/pages/comunidade-ui-foundation.css?v=20261208-tonal-controls-v1" rel="stylesheet"/>
 <script defer="" src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
 <!-- Comunidade post-shell manifest preserves the previous late page-specific CSS order without adding new visual rules. -->
-<link href="assets/css/pages/comunidade-post-shell-foundation.css?v=20260715-visual-hierarchy-v1" rel="stylesheet"/>
+<link href="assets/css/pages/comunidade-post-shell-foundation.css?v=20261208-domain-card-surfaces-v2" rel="stylesheet"/>
  <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20260713-global-v1">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
   <meta name="application-name" content="Kontrat">
@@ -139,21 +139,20 @@
 <p class="doke-error-state" data-state-error="" hidden="">Não foi possível carregar as comunidades.</p>
 <button type="button" class="doke-btn doke-btn--secondary" data-community-retry hidden>Tentar novamente</button>
 </div>
-<section aria-label="Carregando comunidades" aria-hidden="true" class="communities-hydration-skeleton doke-page-section" data-community-hydration-skeleton="">
-<section class="communities-hydration-skeleton__section communities-hydration-skeleton__section--continue" aria-hidden="true">
+<section aria-label="Carregando comunidades" aria-hidden="true" class="communities-hydration-skeleton communities-discovery communities-discovery-v2 doke-page-section" data-community-hydration-skeleton="">
+<div class="communities-v2-shell"><div class="communities-v2-main"><section class="communities-hydration-skeleton__section communities-hydration-skeleton__section--continue" aria-hidden="true">
 <div class="communities-hydration-skeleton__section-heading">
 <span class="communities-hydration-skeleton__heading doke-skeleton-line"></span>
 <span class="communities-hydration-skeleton__view-all doke-skeleton-line"></span>
 </div>
-<div class="communities-hydration-skeleton__cards communities-hydration-skeleton__cards--continue">
-<article class="communities-hydration-skeleton__card communities-hydration-skeleton__card--compact doke-card">
-<span class="communities-hydration-skeleton__compact-media doke-skeleton-line"></span>
-<span class="communities-hydration-skeleton__compact-copy">
+<div class="communities-hydration-skeleton__cards communities-hydration-skeleton__cards--continue communities-v2-continue-grid doke-grid">
+<article class="communities-hydration-skeleton__card communities-hydration-skeleton__card--compact community-continue-card doke-card doke-community-card">
+<img class="communities-hydration-skeleton__compact-media" data-doke-skeleton alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+<span class="communities-hydration-skeleton__compact-copy community-continue-card__content">
 <span class="communities-hydration-skeleton__line communities-hydration-skeleton__line--title doke-skeleton-line"></span>
 <span class="communities-hydration-skeleton__line doke-skeleton-line"></span>
 <span class="communities-hydration-skeleton__line communities-hydration-skeleton__line--short doke-skeleton-line"></span>
-<span class="communities-hydration-skeleton__compact-action doke-skeleton-line"></span>
-</span>
+</span><span class="communities-hydration-skeleton__compact-action community-open-button doke-btn" data-doke-skeleton></span>
 </article>
 </div>
 </section>
@@ -164,18 +163,18 @@
 </div>
 <span class="communities-hydration-skeleton__subtitle doke-skeleton-line"></span>
 <div class="communities-hydration-skeleton__filters"><span class="doke-skeleton-line"></span><span class="doke-skeleton-line"></span><span class="doke-skeleton-line"></span><span class="doke-skeleton-line"></span><span class="doke-skeleton-line"></span></div>
-<div class="communities-hydration-skeleton__cards communities-hydration-skeleton__cards--discover">
-<article class="communities-hydration-skeleton__card communities-hydration-skeleton__card--discover doke-card"><span class="communities-hydration-skeleton__media doke-skeleton-line"></span><span class="communities-hydration-skeleton__line communities-hydration-skeleton__line--title doke-skeleton-line"></span><span class="communities-hydration-skeleton__line doke-skeleton-line"></span><span class="communities-hydration-skeleton__button doke-skeleton-line"></span></article>
-<article class="communities-hydration-skeleton__card communities-hydration-skeleton__card--discover doke-card"><span class="communities-hydration-skeleton__media doke-skeleton-line"></span><span class="communities-hydration-skeleton__line communities-hydration-skeleton__line--title doke-skeleton-line"></span><span class="communities-hydration-skeleton__line doke-skeleton-line"></span><span class="communities-hydration-skeleton__button doke-skeleton-line"></span></article>
+<div class="communities-hydration-skeleton__cards communities-hydration-skeleton__cards--discover communities-v2-grid doke-grid">
+<article class="communities-hydration-skeleton__card communities-hydration-skeleton__card--discover community-card community-discover-card doke-card doke-community-card"><div class="communities-hydration-skeleton__media community-card__cover"><span class="doke-skeleton-line"></span></div><div class="community-card__body"><span class="communities-hydration-skeleton__line communities-hydration-skeleton__line--title doke-skeleton-line"></span><span class="communities-hydration-skeleton__line doke-skeleton-line"></span><span class="communities-hydration-skeleton__button doke-skeleton-line"></span></div></article>
+<article class="communities-hydration-skeleton__card communities-hydration-skeleton__card--discover community-card community-discover-card doke-card doke-community-card"><div class="communities-hydration-skeleton__media community-card__cover"><span class="doke-skeleton-line"></span></div><div class="community-card__body"><span class="communities-hydration-skeleton__line communities-hydration-skeleton__line--title doke-skeleton-line"></span><span class="communities-hydration-skeleton__line doke-skeleton-line"></span><span class="communities-hydration-skeleton__button doke-skeleton-line"></span></div></article>
 </div>
 </section>
-<aside class="communities-hydration-skeleton__code doke-card" aria-hidden="true">
+</div><aside class="communities-hydration-skeleton__code doke-card" aria-hidden="true">
 <span class="communities-hydration-skeleton__code-title doke-skeleton-line"></span>
 <span class="communities-hydration-skeleton__code-text doke-skeleton-line"></span>
 <span class="communities-hydration-skeleton__code-text doke-skeleton-line"></span>
 <span class="communities-hydration-skeleton__code-button doke-skeleton-line"></span>
 </aside>
-</section>
+</div></section>
 <section aria-label="Cabeçalho mobile da comunidade" class="orders-page-header communities-mobile-header doke-page-section" data-community-hydration-content="">
 <div class="orders-page-header__hero">
 <div class="orders-page-header__hero-top">
@@ -258,7 +257,7 @@
 <div class="communities-load-more" data-community-load-more-wrap="">
 <button class="communities-load-more__button doke-btn doke-btn--ghost" data-community-load-more="" type="button">Ver mais</button>
 </div>
-<div class="communities-empty communities-empty-v2 doke-empty-state" data-community-empty=""><span class="communities-empty-v2__icon">⌕</span><div class="communities-empty-v2__copy"><strong>Não encontrou o que procurava?</strong><span>Tente ajustar os filtros ou buscar por outro termo. Também é possível criar sua própria comunidade.</span></div><div class="communities-empty-v2__actions"><button class="doke-btn doke-btn--ghost communities-empty-v2__button" data-action-loading-label="Processando ação da comunidade..." data-action-state="idle" data-community-focus-search="" type="button">Buscar novamente</button><button aria-controls="community-create-view" aria-expanded="false" aria-haspopup="dialog" class="doke-btn doke-btn--primary communities-empty-v2__button communities-empty-v2__button--create" data-action-loading-label="Processando ação da comunidade..." data-action-state="idle" data-community-create="" type="button">Criar comunidade</button></div></div>
+<div class="communities-empty communities-empty-v2 doke-empty-state" data-community-empty=""><span class="communities-empty-v2__icon">⌕</span><div class="communities-empty-v2__copy"><strong>Não encontrou o que procurava?</strong><span>Tente ajustar os filtros ou buscar por outro termo. Também é possível criar sua própria comunidade.</span></div><div class="communities-empty-v2__actions"><button class="doke-btn doke-btn--tonal communities-empty-v2__button" data-action-loading-label="Processando ação da comunidade..." data-action-state="idle" data-community-focus-search="" type="button">Buscar novamente</button><button aria-controls="community-create-view" aria-expanded="false" aria-haspopup="dialog" class="doke-btn doke-btn--primary communities-empty-v2__button communities-empty-v2__button--create" data-action-loading-label="Processando ação da comunidade..." data-action-state="idle" data-community-create="" type="button">Criar comunidade</button></div></div>
 </section>
 </div>
 <aside aria-label="Resumo das comunidades" class="communities-v2-sidebar">

@@ -1854,9 +1854,9 @@
     margin: 0;
     padding: 20px;
     border-radius: var(--radius-surface);
-    border: 1px solid rgba(205, 221, 237, .82);
+    border: 0;
     background: rgba(255, 255, 255, .96);
-    box-shadow: var(--doke-elevation-surface);
+    box-shadow: none;
     box-sizing: border-box;
     overflow: hidden;
   }
@@ -2594,7 +2594,7 @@ body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 .c
   border-radius: var(--radius-pill);
   background: #fff;
   color: #174d82;
-  box-shadow: var(--doke-elevation-surface);
+  box-shadow: none;
   font-size: .76rem;
   line-height: 1;
   font-weight: var(--doke-type-weight-display);
@@ -2617,7 +2617,7 @@ body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 .c
   border-color: transparent;
   background: linear-gradient(135deg, #2d7fcb 0%, #1f63ae 100%);
   color: #fff;
-  box-shadow: 0 12px 24px rgba(32, 101, 179, 0.18);
+  box-shadow: none;
 }
 
 body[data-page="comunidade"].communities-page-shell :is(.community-open-button, .community-card-v2__button),

@@ -3134,7 +3134,7 @@
       composerInput.disabled = !allowed;
       composerInput.placeholder = onboardingBlocked ? 'Aceite as regras para enviar mensagens' : (disciplineState
         ? (disciplineState.type === 'mute' ? 'Você está silenciado temporariamente' : 'Seu envio está temporariamente restrito')
-        : (allowed ? 'Digite sua mensagem...' : 'Este canal é somente leitura'));
+        : (allowed ? (window.innerWidth <= 760 ? 'Mensagem...' : 'Digite sua mensagem...') : 'Este canal é somente leitura'));
     }
     [attachButton, audioButton].forEach(function (button) { if (button) button.disabled = !allowed; });
     if (sendButton) sendButton.disabled = !allowed || (composerInput && !composerInput.value.trim() && !selectedAttachment && !hasActiveAudioDraft());

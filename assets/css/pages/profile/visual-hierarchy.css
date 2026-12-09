@@ -40,7 +40,7 @@ body.profile-page-shell[data-profile-contract="clean-v1"] :is(
   .profile-surface-card,
   .doke-reviews-panel
 ):hover {
-  box-shadow: var(--doke-shadow-nested-soft);
+  box-shadow: none;
   transform: none;
 }
 
@@ -119,27 +119,27 @@ body.profile-page-shell[data-profile-contract="clean-v1"] :is(
 body.profile-page-shell[data-profile-contract="clean-v1"] :is(
   .profile-tabs__item,
   .doke-tab-pill,
-  .profile-owner-mini-action,
+  .profile-owner-mini-action:not(.doke-btn--tonal),
   .profile-owner-avatar-action,
   .profile-owner-cover-action,
-  .profile-owner-section-tools button,
+  .profile-owner-section-tools button:not(.doke-btn--tonal),
   .profile-action-icon,
   .publication-card__action,
   .doke-review-filter,
   .doke-review-more
-):hover,
+):where(:not(:disabled, [aria-disabled="true"])):hover,
 body.profile-page-shell[data-profile-contract="clean-v1"] :is(
   .profile-skel-geom-profile-tabs__item,
   .doke-tab-pill,
-  .profile-skel-geom-profile-owner-mini-action,
+  .profile-skel-geom-profile-owner-mini-action:not(.doke-btn--tonal),
   .profile-skel-geom-profile-owner-avatar-action,
   .profile-skel-geom-profile-owner-cover-action,
-  .profile-skel-geom-profile-owner-section-tools button,
+  .profile-skel-geom-profile-owner-section-tools button:not(.doke-btn--tonal),
   .profile-skel-geom-profile-action-icon,
   .publication-card__action,
   .doke-review-filter,
   .doke-review-more
-):hover {
+):where(:not(:disabled, [aria-disabled="true"])):hover {
   box-shadow: none;
   background-color: var(--profile-flat-hover);
   transform: none;
@@ -164,7 +164,7 @@ body.profile-page-shell[data-profile-contract="clean-v1"] :is(
   box-shadow: none;
 }
 
-/* Standalone white actions retain control elevation. */
+/* Secondary profile actions use tonal contrast on the white profile surface. */
 body.profile-page-shell[data-profile-contract="clean-v1"] :is(
   .profile-action.doke-btn--ghost,
   .profile-professional-next__action.doke-btn--ghost
@@ -174,8 +174,8 @@ body.profile-page-shell[data-profile-contract="clean-v1"] :is(
   .profile-professional-next__action.doke-btn--ghost
 ) {
   border: 0;
-  background: #fff;
-  box-shadow: var(--profile-control-shadow);
+  background: var(--profile-flat-hover);
+  box-shadow: none;
 }
 
 body.profile-page-shell[data-profile-contract="clean-v1"] :is(
@@ -186,8 +186,9 @@ body.profile-page-shell[data-profile-contract="clean-v1"] :is(
   .profile-skel-geom-profile-action.doke-btn--ghost,
   .profile-professional-next__action.doke-btn--ghost
 ):hover {
-  box-shadow: var(--profile-control-shadow-hover);
-  transform: translateY(-1px);
+  background: var(--profile-flat-active);
+  box-shadow: none;
+  transform: none;
 }
 
 body.profile-page-shell[data-profile-contract="clean-v1"] :is(
@@ -213,10 +214,7 @@ body.profile-page-shell[data-profile-contract="clean-v1"] :is(
 /* Clickable marketplace cards keep card elevation; inner actions remain flat. */
 body.profile-page-shell[data-profile-contract="clean-v1"] :is(
   .doke-ad-card,
-  .doke-worker-card,
-  .publication-card,
-  .video-card,
-  .doke-media-card
+  .doke-media-card:where(:not(.video-card, .doke-worker-card, .publication-card))
 ) {
   border: 0;
   box-shadow: var(--profile-surface-shadow);
@@ -224,22 +222,10 @@ body.profile-page-shell[data-profile-contract="clean-v1"] :is(
 
 body.profile-page-shell[data-profile-contract="clean-v1"] :is(
   .doke-ad-card,
-  .doke-worker-card,
-  .publication-card,
-  .video-card,
-  .doke-media-card
+  .doke-media-card:where(:not(.video-card, .doke-worker-card, .publication-card))
 ):hover {
   box-shadow: var(--profile-surface-shadow-hover);
   transform: translateY(-2px);
-}
-
-body.profile-page-shell[data-profile-contract="clean-v1"] :is(
-  .doke-ad-card__favorite,
-  .publication-card__action,
-  .publication-card__play
-) {
-  border: 0;
-  box-shadow: none;
 }
 
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-area--reviews .doke-reviews-recommendation {
@@ -287,7 +273,7 @@ body.profile-page-shell[data-profile-contract="clean-v1"] :is(
   .profile-surface-card,
   .doke-reviews-panel
 ) {
-  box-shadow: var(--doke-shadow-nested-soft);
+  box-shadow: none;
 }
 
 body.profile-page-shell[data-profile-contract="clean-v1"] :is(

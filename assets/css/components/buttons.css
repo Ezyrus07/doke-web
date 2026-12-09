@@ -63,7 +63,7 @@
   outline-offset: 2px;
 }
 
-:is(.doke-btn, .doke-button):is([disabled], [aria-disabled="true"]) {
+:is(.doke-btn, .doke-button, .doke-icon-btn, .doke-action-button, .doke-more-button, .doke-segment-button, .doke-choice-button):is(:disabled, [aria-disabled="true"]) {
   cursor: not-allowed;
   opacity: 0.58;
   transform: none;
@@ -81,21 +81,34 @@
   background: var(--doke-soft-button-bg-secondary);
   border-color: transparent;
   color: var(--color-secondary-strong);
-  box-shadow: var(--btn-shadow);
+  box-shadow: none;
 }
 
 :is(.doke-btn--ghost, .doke-button--ghost) {
   background: var(--doke-white-control-bg);
   border-color: transparent;
   color: var(--btn-text);
-  box-shadow: var(--doke-white-control-shadow);
+  box-shadow: none;
 }
 
 :is(.doke-btn--soft, .doke-button--soft) {
   background: var(--doke-soft-button-bg-primary);
   border-color: transparent;
   color: var(--color-primary-strong);
-  box-shadow: var(--btn-shadow);
+  box-shadow: none;
+}
+
+/* Tonal secondary actions share the flat control surface used by tonal selects. */
+:is(.doke-btn--tonal, .doke-button--tonal) {
+  border: 0;
+  background: var(--doke-flat-hover-bg);
+  color: var(--btn-text);
+  box-shadow: none;
+}
+
+:is(.doke-btn--tonal, .doke-button--tonal):where(:not(:disabled, [aria-disabled="true"])):where(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: var(--doke-flat-active-bg);
+  box-shadow: none;
 }
 
 :is(.doke-btn--danger, .doke-button--danger) {
@@ -149,30 +162,31 @@
     opacity 160ms ease;
 }
 
-:where(.doke-icon-btn, .doke-action-button):where(:hover) {
-  background: var(--color-surface);
+:is(.doke-icon-btn, .doke-action-button):where(:not(:disabled, [aria-disabled="true"])):where(:hover) {
+  background: var(--doke-flat-hover-bg);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  :is(.doke-btn--ghost, .doke-button--ghost):where(:hover) {
-    transform: var(--doke-interaction-lift-control);
-    box-shadow: var(--doke-white-control-shadow-hover);
+  :is(.doke-btn--ghost, .doke-button--ghost):where(:not(:disabled, [aria-disabled="true"])):where(:hover) {
+    background: color-mix(in srgb, var(--doke-white-control-bg) 93%, var(--color-primary) 7%);
+    transform: none;
+    box-shadow: none;
   }
 
-  :is(.doke-btn, .doke-button):not(.doke-btn--ghost):not(.doke-button--ghost):where(:hover),
-  :where(.doke-icon-btn, .doke-action-button):where(:hover) {
+  :is(.doke-btn, .doke-button):not(.doke-btn--ghost):not(.doke-button--ghost):where(:not(:disabled, [aria-disabled="true"])):where(:hover),
+  :where(.doke-icon-btn, .doke-action-button):where(:not(:disabled, [aria-disabled="true"])):where(:hover) {
     transform: none;
   }
 }
 
-:is(.doke-btn, .doke-button):where(:active),
-:where(.doke-icon-btn, .doke-action-button):where(:active) {
+:is(.doke-btn, .doke-button):where(:not(:disabled, [aria-disabled="true"])):where(:active),
+:where(.doke-icon-btn, .doke-action-button):where(:not(:disabled, [aria-disabled="true"])):where(:active) {
   transform: scale(0.97);
 }
 
-:where(.doke-icon-btn, .doke-action-button):where(:focus-visible) {
-  outline: 0;
-  box-shadow: var(--doke-white-control-shadow-focus);
+:is(.doke-icon-btn, .doke-action-button, .doke-more-button):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 :where(.doke-btn, .doke-button, .doke-icon-btn, .doke-action-button) > :is(span, strong) {
@@ -197,13 +211,13 @@
   box-shadow: none;
 }
 
-:is(.doke-btn--soft, .doke-button--soft):where(:hover, :focus-visible, [aria-expanded="true"]),
-:where(.doke-icon-btn--soft, .doke-action-button--soft):where(:hover, :focus-visible, [aria-expanded="true"]) {
+:is(.doke-btn--soft, .doke-button--soft):where(:not(:disabled, [aria-disabled="true"])):where(:hover, :focus-visible, [aria-expanded="true"]),
+:is(.doke-icon-btn--soft, .doke-action-button--soft):where(:not(:disabled, [aria-disabled="true"])):where(:hover, :focus-visible, [aria-expanded="true"]) {
   border-color: transparent;
   background: var(--doke-soft-button-bg-primary-hover);
 }
 
-:is(.doke-btn--secondary, .doke-button--secondary):where(:hover, :focus-visible, [aria-expanded="true"]) {
+:is(.doke-btn--secondary, .doke-button--secondary):where(:not(:disabled, [aria-disabled="true"])):where(:hover, :focus-visible, [aria-expanded="true"]) {
   border-color: transparent;
   background: var(--doke-soft-button-bg-secondary-hover);
 }
@@ -243,7 +257,7 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  :where(.doke-icon-btn--elevated, .doke-action-button--elevated):hover {
+  :where(.doke-icon-btn--elevated, .doke-action-button--elevated):where(:not(:disabled, [aria-disabled="true"])):hover {
     transform: var(--doke-interaction-lift-control);
     box-shadow: var(--doke-white-control-shadow-hover);
   }
@@ -271,9 +285,9 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-:where(.doke-segment-button, .doke-choice-button):where(:focus-visible) {
-  outline: 0;
-  box-shadow: none;
+:is(.doke-segment-button, .doke-choice-button):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 
@@ -292,12 +306,12 @@
   box-shadow: var(--doke-elevation-surface);
 }
 
-:where(.doke-more-button):where(:hover, :focus-visible, [aria-expanded="true"]) {
-  transform: var(--doke-interaction-lift-control);
+:is(.doke-more-button):where(:not(:disabled, [aria-disabled="true"])):where(:hover, :focus-visible, [aria-expanded="true"]) {
+  transform: none;
   border-color: transparent;
-  background: var(--doke-interaction-bg);
+  background: var(--doke-flat-hover-bg);
   color: var(--doke-interaction-text);
-  box-shadow: var(--doke-interaction-shadow-control);
+  box-shadow: none;
 }
 
 :where(.doke-more-button) span {
@@ -320,12 +334,12 @@
 
 /* Soft and flat controls remain borderless; surface and elevation carry hierarchy. */
 :where(.doke-icon-btn--flat, .doke-action-button--flat),
-:where(.doke-icon-btn--flat, .doke-action-button--flat):where(:hover, :focus-visible, [aria-expanded="true"]) {
+:where(.doke-icon-btn--flat, .doke-action-button--flat):where(:not(:disabled, [aria-disabled="true"])):where(:hover, :focus-visible, [aria-expanded="true"]) {
   border-color: transparent;
 }
 
 :where(.doke-icon-btn--soft, .doke-action-button--soft),
-:where(.doke-icon-btn--soft, .doke-action-button--soft):where(:hover, :focus-visible, [aria-expanded="true"]) {
+:where(.doke-icon-btn--soft, .doke-action-button--soft):where(:not(:disabled, [aria-disabled="true"])):where(:hover, :focus-visible, [aria-expanded="true"]) {
   border-color: transparent;
 }
 
@@ -335,7 +349,7 @@
   border-color: transparent;
 }
 
-:is(.doke-btn--primary, .doke-button--primary, .doke-btn--success, .doke-button--success):where(:hover) {
+:is(.doke-btn--primary, .doke-button--primary, .doke-btn--success, .doke-button--success):where(:not(:disabled, [aria-disabled="true"])):where(:hover) {
   box-shadow: var(--shadow-action-primary);
 }
 @media (prefers-reduced-motion: reduce) {

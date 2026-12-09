@@ -189,7 +189,7 @@
   border-radius: var(--radius-pill);
   background: #fff;
   color: var(--doke-card-accent);
-  box-shadow: var(--doke-elevation-control);
+  box-shadow: none;
 }
 
 :where(.service-card) :is(.doke-ad-card__favorite, .service-card__favorite) svg {
@@ -367,13 +367,13 @@
   aspect-ratio: var(--doke-worker-aspect);
   padding: 0;
   overflow: hidden;
-  border: var(--doke-marketplace-card-border);
+  border: 0;
   border-radius: var(--doke-card-radius);
   background-color: #15314a;
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
-  box-shadow: var(--doke-card-shadow);
+  box-shadow: var(--doke-worker-card-shadow, none);
   color: transparent;
   cursor: pointer;
   isolation: isolate;
@@ -546,11 +546,11 @@ html body :is(.video-card[data-worker-trigger].video-card, .video-card.doke-work
   max-height: none;
   padding: 0;
   overflow: hidden;
-  border: var(--doke-marketplace-card-border);
+  border: 0;
   border-radius: var(--doke-card-radius);
   background-position: center;
   background-size: cover;
-  box-shadow: var(--doke-card-shadow);
+  box-shadow: var(--doke-worker-card-shadow, none);
 }
 
 @media (max-width: 760px) {

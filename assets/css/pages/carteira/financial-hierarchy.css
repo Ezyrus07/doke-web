@@ -18,7 +18,7 @@ body[data-page="carteira"] {
  * remain secondary states inside one common region rather than competing cards.
  */
 body[data-page="carteira"] .wallet-hero {
-  border: 1px solid rgba(24, 75, 118, 0.09);
+  border: 0;
   background: #fff;
   color: #123b68;
   box-shadow: none;
@@ -138,6 +138,9 @@ body[data-page="carteira"] .app-header--wallet [data-wallet-open-withdraw]:disab
 /* Statement is a financial ledger: rows scan better as a calm list than as a
  * stack of independently floating cards. */
 body[data-page="carteira"] .wallet-panel--statement {
+}
+body[data-page="carteira"] .wallet-panel--statement,
+body[data-page="carteira"] .wallet-hydration-skeleton__layout > .wallet-hydration-skeleton__panel {
   gap: var(--doke-space-3, 12px);
 }
 
@@ -390,6 +393,10 @@ body[data-page="carteira"] .wallet-receivable-row__amount strong {
   }
 
   body[data-page="carteira"] .wallet-panel--statement {
+  }
+
+  body[data-page="carteira"] .wallet-panel--statement,
+body[data-page="carteira"] .wallet-hydration-skeleton__layout > .wallet-hydration-skeleton__panel {
     padding-inline: 14px;
   }
 

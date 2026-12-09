@@ -846,7 +846,7 @@ body:is(
     > .app-shell
     > .page
     > .page__content.detalhe-anuncio-page
-    > .ad-detail-shell {
+    > .ad-detail-shell:where(:not([hidden])) {
     display: grid;
   }
 }

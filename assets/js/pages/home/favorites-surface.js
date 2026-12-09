@@ -299,6 +299,7 @@
     surfaceAccountKey = accountKey;
     requestSerial += 1;
     activeRender = null;
+    ui.section.hidden = true;
     ui.grid.textContent = '';
     updateCount(ui, 0);
     if (ui.feedback) ui.feedback.hidden = true;
@@ -414,11 +415,17 @@
 
     requestSerial += 1;
     var serial = requestSerial;
+    // An optional rail stays hidden until there are accepted cards to display.
+    // Background refreshes keep already accepted cards visible.
+    var hasAcceptedCards = controller
+      ? controller.get('favorites').itemCount > 0
+      : ui.grid.children.length > 0;
     var receipt = controller ? controller.begin('favorites', {
       retry: Boolean(options.retry),
       preserveContent: true,
-      visibilityState: 'visible'
+      visibilityState: hasAcceptedCards ? 'visible' : 'hidden-insufficient-items'
     }) : null;
+    if (!controller && !hasAcceptedCards) ui.section.hidden = true;
     if (controller) applySnapshot(ui, controller, controller.get('favorites'));
 
     var context = {

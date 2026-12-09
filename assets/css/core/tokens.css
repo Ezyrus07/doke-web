@@ -699,7 +699,8 @@
   /* Empty, loading and skeleton states ----------------------------------- */
   --state-surface-bg: var(--color-surface);
   --state-surface-bg-soft: linear-gradient(180deg, var(--color-surface), rgba(248, 252, 255, 0.94));
-  --state-surface-border-color: var(--surface-border-subtle);
+  /* Contrasting feedback surfaces and tinted ornaments need no visible outline. */
+  --state-surface-border-color: transparent;
   --state-surface-border-color-dashed: rgba(var(--color-primary-rgb), 0.18);
   --state-surface-border: var(--border-width) var(--border-style) var(--state-surface-border-color);
   --state-surface-border-dashed: var(--border-width) dashed var(--state-surface-border-color-dashed);
@@ -715,7 +716,7 @@
   --state-icon-size: 40px;
   --state-icon-size-lg: 48px;
   --state-icon-bg: var(--control-bg-soft-primary);
-  --state-icon-border: var(--border-width) var(--border-style) var(--control-outline-soft-primary);
+  --state-icon-border: 0;
   --state-icon-color: var(--color-primary-strong);
   --state-title-color: var(--color-primary-deep);
   --state-title-size: var(--font-size-lg);
@@ -729,7 +730,7 @@
   --state-description-line-height: var(--line-height-relaxed);
   --state-action-gap: var(--space-2);
   --state-accent-bg: var(--control-bg-soft-secondary);
-  --state-accent-border: var(--control-outline-soft-secondary);
+  --state-accent-border: transparent;
   --state-accent-color: var(--color-secondary-strong);
   --state-focus-ring: var(--doke-visual-focus-ring);
   --state-loading-surface: #e4eef6;

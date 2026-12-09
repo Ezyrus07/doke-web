@@ -68,7 +68,7 @@
   border-radius: var(--state-skeleton-radius);
 }
 
-:where(.doke-skeleton-line, [data-skeleton-line]),
+:where(.doke-skeleton-line, [data-skeleton-line], .skeleton, .skeleton-circle),
 .doke-ad-card.is-skeleton :is(.doke-ad-card__price, .doke-ad-card__cta)[data-doke-skeleton] {
   box-shadow: none;
   background:
@@ -109,7 +109,7 @@
     .professional-showcase-card__avatar,
     .professional-showcase-card__media
   )::before,
-  :where(.doke-skeleton-line, [data-skeleton-line]),
+  :where(.doke-skeleton-line, [data-skeleton-line], .skeleton, .skeleton-circle),
   .doke-ad-card.is-skeleton :is(.doke-ad-card__price, .doke-ad-card__cta)[data-doke-skeleton] {
     animation: none;
   }

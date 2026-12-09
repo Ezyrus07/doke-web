@@ -2,6 +2,13 @@
    This file is the final source of truth for footer layout/bleed on the landing page.
    It intentionally loads after sections.css to override legacy footer drift without touching markup. */
 
+/* Full-bleed footer is the final surface, not a padded content block. */
+@media (min-width: 761px) {
+  body.home-index-shell .page__content:has(> .home-footer) {
+    --doke-page-bottom-gap: 0px;
+  }
+}
+
 body.home-index-shell .page__content-inner.shell-home__workspace--clean {
   padding-bottom: 0;
 }

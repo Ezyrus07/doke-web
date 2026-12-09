@@ -1041,9 +1041,7 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
 
 /* Structural loading surface for community discovery. */
 body[data-page="comunidade"][data-data-state="loading"] [data-community-hydration-skeleton]:not([hidden]) {
-  display: grid;
-  gap: 24px;
-  padding: 0;
+  display: block;
 }
 
 body[data-page="comunidade"] .communities-hydration-skeleton__section {
@@ -1068,30 +1066,6 @@ body[data-page="comunidade"] .communities-hydration-skeleton__view-all {
   inline-size: 72px;
   block-size: 14px;
   border-radius: 999px;
-}
-
-body[data-page="comunidade"] .communities-hydration-skeleton__cards {
-  display: grid;
-  gap: 12px;
-}
-
-body[data-page="comunidade"] .communities-hydration-skeleton__card {
-  margin: 0;
-  padding: 14px;
-  min-block-size: 0;
-  border-radius: var(--radius-lg, 20px);
-}
-
-body[data-page="comunidade"] .communities-hydration-skeleton__card--compact {
-  display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
-  gap: 12px;
-}
-
-body[data-page="comunidade"] .communities-hydration-skeleton__compact-media {
-  inline-size: 76px;
-  block-size: 76px;
-  border-radius: 16px;
 }
 
 body[data-page="comunidade"] .communities-hydration-skeleton__compact-copy {
@@ -1142,22 +1116,10 @@ body[data-page="comunidade"] .communities-hydration-skeleton__filters > span {
   border-radius: 999px;
 }
 
-body[data-page="comunidade"] .communities-hydration-skeleton__cards--discover {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-body[data-page="comunidade"] .communities-hydration-skeleton__card--discover {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto auto auto;
-  gap: 8px 12px;
-}
-
-body[data-page="comunidade"] .communities-hydration-skeleton__media {
+body[data-page="comunidade"] .communities-hydration-skeleton__media > .doke-skeleton-line {
   inline-size: 100%;
-  block-size: auto;
-  aspect-ratio: 16 / 10;
-  border-radius: 16px;
+  block-size: 100%;
+  border-radius: 0;
 }
 
 body[data-page="comunidade"] .communities-hydration-skeleton__code {
@@ -1185,15 +1147,7 @@ body[data-page="comunidade"] .communities-hydration-skeleton__code-button {
 }
 @media (min-width: 1181px) {
   body[data-page="comunidade"][data-data-state="loading"] [data-community-hydration-skeleton]:not([hidden]) {
-    grid-template-columns: minmax(0, 1fr) minmax(260px, 300px);
     align-items: start;
-  }
-  body[data-page="comunidade"] .communities-hydration-skeleton__section {
-    grid-column: 1;
-  }
-  body[data-page="comunidade"] .communities-hydration-skeleton__code {
-    grid-column: 2;
-    grid-row: 1 / span 2;
   }
 }
 @media (max-width: 1180px) {
@@ -1202,10 +1156,4 @@ body[data-page="comunidade"] .communities-hydration-skeleton__code-button {
   }
 }
 @media (max-width: 760px) {
-  body[data-page="comunidade"][data-data-state="loading"] [data-community-hydration-skeleton]:not([hidden]) {
-    padding: 16px var(--doke-mobile-shell-edge, 18px) 110px;
-  }
-  body[data-page="comunidade"] .communities-hydration-skeleton__card--discover {
-    padding: var(--space-2);
-  }
 }

@@ -32,7 +32,7 @@
   color: var(--input-placeholder);
 }
 
-:where(.doke-input, .doke-select, .doke-textarea):not(:disabled):hover {
+:where(.doke-input, .doke-select, .doke-textarea):where(:not(:disabled, [aria-disabled="true"])):hover {
   background-color: var(--doke-form-control-hover-bg, var(--input-bg-focus));
   border-color: var(--border-color-selected);
 }
@@ -42,7 +42,7 @@
   background-color: var(--doke-form-control-focus-bg, var(--input-bg-focus));
 }
 
-:where(.doke-input, .doke-select, .doke-textarea):focus-visible {
+:is(.doke-input, .doke-select, .doke-textarea):focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
@@ -101,7 +101,7 @@
   transition: var(--doke-interaction-transition);
 }
 
-.doke-select__trigger:not(:disabled):hover {
+.doke-select__trigger:where(:not(:disabled, [aria-disabled="true"])):hover {
   border-color: var(--border-color-selected);
   background: var(--input-bg-focus);
 }
@@ -110,6 +110,25 @@
 [data-doke-select-root].is-open .doke-select__trigger {
   border-color: var(--border-color-focus);
   background: var(--input-bg-focus);
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Tonal selection controls on contrasting surfaces. Standard form fields keep their own outline. */
+[data-doke-select-root].doke-select--tonal > .doke-select__trigger {
+  border: 0;
+  background: var(--doke-flat-hover-bg);
+  box-shadow: none;
+}
+
+[data-doke-select-root].doke-select--tonal > .doke-select__trigger:where(:not(:disabled, [aria-disabled="true"])):is(:hover, :focus-visible),
+[data-doke-select-root].doke-select--tonal.is-open > .doke-select__trigger {
+  background: var(--doke-flat-active-bg);
+  box-shadow: none;
+}
+
+[data-doke-select-root].doke-select--tonal > .doke-select__trigger:focus-visible,
+[data-doke-select-root].doke-select--tonal.is-open > .doke-select__trigger {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
@@ -183,7 +202,7 @@
   cursor: pointer;
 }
 
-.doke-select-menu__option:not(:disabled):hover {
+.doke-select-menu__option:where(:not(:disabled, [aria-disabled="true"])):hover {
   background: var(--doke-visual-muted-bg);
   color: var(--doke-interaction-text);
 }
@@ -562,13 +581,14 @@
   border-color: var(--doke-state-danger-border-strong);
 }
 
-:is(.doke-file-input, .doke-select__trigger):disabled,
+:is(.doke-file-input, .doke-select__trigger):is(:disabled, [aria-disabled="true"]),
 .doke-upload-card:has(> input:disabled) {
   cursor: not-allowed;
   opacity: 0.62;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  :is(.doke-input, .doke-select, .doke-textarea, .doke-select__trigger, .doke-select__chevron) { transition: none; }
   :where(.doke-checkbox, .doke-radio),
   :where(.doke-checkbox, .doke-radio)::after,
   :where(.doke-switch, .toggle-switch) > :where(.doke-switch__track, span),

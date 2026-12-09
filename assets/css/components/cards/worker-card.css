@@ -20,7 +20,7 @@
   aspect-ratio: var(--doke-worker-card-aspect);
   padding: 0;
   overflow: hidden;
-  border: var(--border-width) var(--border-style) transparent;
+  border: 0;
   border-radius: var(--doke-worker-card-radius);
   background-color: var(--doke-worker-card-bg);
   background-position: center;
@@ -45,6 +45,12 @@
 .doke-worker-card::before,
 .doke-worker-card::after {
   content: none;
+}
+
+.video-card:focus-visible,
+.doke-worker-card:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
 }
 
 .video-card > :not(.video-card__poster):not(.video-card__preview),

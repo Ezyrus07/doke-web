@@ -392,10 +392,10 @@
 .communities-empty-v2__button {
   min-height: var(--control-height-sm);
   padding: 0 17px;
-  border: 1px solid var(--community-photo-soft-border);
+  border: 0;
   border-radius: var(--radius-sm);
-  background: #fff;
-  box-shadow: var(--doke-elevation-surface);
+  background: var(--doke-flat-hover-bg);
+  box-shadow: none;
   color: #164f8a;
   font: inherit;
   font-size: .76rem;
@@ -678,10 +678,10 @@
   gap: clamp(16px, 2vw, 22px);
   align-items: center;
   padding: var(--doke-empty-padding);
-  border: 1px solid rgba(24, 75, 118, 0.10);
+  border: 0;
   border-radius: 28px;
   background: #fff;
-  box-shadow: var(--doke-elevation-surface-hover, 0 18px 42px rgba(15, 23, 42, 0.08));
+  box-shadow: none;
   text-align: left;
 }
 

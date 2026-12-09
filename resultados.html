@@ -15,9 +15,9 @@
     <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
-  <link rel="stylesheet" href="assets/css/core/index.css?v=20261204-interface-state-v1">
+  <link rel="stylesheet" href="assets/css/core/index.css?v=20261208-domain-card-surfaces-v2">
   <link rel="stylesheet" href="assets/css/pages/app-shell.css?v=20260715-control-elevation-scope-v1">
-  <link rel="stylesheet" href="assets/css/pages/search-results.css?v=20261204-interface-state-v1">
+  <link rel="stylesheet" href="assets/css/pages/search-results.css?v=20261208-discovery-hydration-v1">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
   <meta name="application-name" content="Kontrat">
   <meta property="og:site_name" content="Kontrat">
@@ -196,7 +196,7 @@
               </div>
             </section>
             <div class="results-hydration-skeleton doke-page-hydration-skeleton" data-results-hydration-skeleton aria-hidden="true">
-              <div class="results-hydration-skeleton__layout">
+              <div class="results-hydration-skeleton__layout results-layout" data-results-mode="services">
                 <aside class="results-hydration-skeleton__filters doke-card">
                   <span class="results-hydration-skeleton__eyebrow doke-skeleton-line"></span>
                   <span class="results-hydration-skeleton__heading doke-skeleton-line"></span>
@@ -208,7 +208,7 @@
                     <span class="results-hydration-skeleton__filter-button doke-skeleton-line"></span>
                   </div>
                 </aside>
-                <div class="results-hydration-skeleton__content">
+                <div class="results-hydration-skeleton__content results-main">
                   <div class="results-hydration-skeleton__summary doke-card">
                     <div class="results-hydration-skeleton__summary-copy">
                       <span class="results-hydration-skeleton__eyebrow doke-skeleton-line"></span>
@@ -217,10 +217,10 @@
                     </div>
                     <span class="results-hydration-skeleton__count doke-skeleton-line"></span>
                   </div>
-                  <div class="results-hydration-skeleton__cards">
-                    <article class="results-hydration-skeleton__card doke-card"><span class="results-hydration-skeleton__media doke-skeleton-line"></span><div class="results-hydration-skeleton__card-body"><span class="results-hydration-skeleton__badge doke-skeleton-line"></span><span class="results-hydration-skeleton__title doke-skeleton-line"></span><span class="results-hydration-skeleton__text doke-skeleton-line"></span><div class="results-hydration-skeleton__provider"><span class="results-hydration-skeleton__avatar doke-skeleton-line"></span><span class="results-hydration-skeleton__provider-copy doke-skeleton-line"></span></div><span class="results-hydration-skeleton__price doke-skeleton-line"></span><span class="results-hydration-skeleton__action doke-skeleton-line"></span></div></article>
-                    <article class="results-hydration-skeleton__card doke-card"><span class="results-hydration-skeleton__media doke-skeleton-line"></span><div class="results-hydration-skeleton__card-body"><span class="results-hydration-skeleton__badge doke-skeleton-line"></span><span class="results-hydration-skeleton__title doke-skeleton-line"></span><span class="results-hydration-skeleton__text doke-skeleton-line"></span><div class="results-hydration-skeleton__provider"><span class="results-hydration-skeleton__avatar doke-skeleton-line"></span><span class="results-hydration-skeleton__provider-copy doke-skeleton-line"></span></div><span class="results-hydration-skeleton__price doke-skeleton-line"></span><span class="results-hydration-skeleton__action doke-skeleton-line"></span></div></article>
-                    <article class="results-hydration-skeleton__card doke-card"><span class="results-hydration-skeleton__media doke-skeleton-line"></span><div class="results-hydration-skeleton__card-body"><span class="results-hydration-skeleton__badge doke-skeleton-line"></span><span class="results-hydration-skeleton__title doke-skeleton-line"></span><span class="results-hydration-skeleton__text doke-skeleton-line"></span><div class="results-hydration-skeleton__provider"><span class="results-hydration-skeleton__avatar doke-skeleton-line"></span><span class="results-hydration-skeleton__provider-copy doke-skeleton-line"></span></div><span class="results-hydration-skeleton__price doke-skeleton-line"></span><span class="results-hydration-skeleton__action doke-skeleton-line"></span></div></article>
+                  <div class="results-hydration-skeleton__cards results-grid">
+                    <article class="results-hydration-skeleton__card doke-ad-card doke-ad-card--featured doke-ad-card--compact doke-ad-card--results is-skeleton results-query-skeleton__card" aria-hidden="true"><div class="results-hydration-skeleton__media doke-ad-card__media results-query-skeleton__media"></div><div class="results-hydration-skeleton__card-body doke-ad-card__body"><div class="doke-ad-card__title"><span class="results-query-skeleton__title doke-skeleton-line"></span></div><div class="doke-ad-card__identity"><span class="doke-ad-card__avatar results-query-skeleton__avatar" data-doke-skeleton></span><div class="doke-ad-card__seller-copy"><span class="results-query-skeleton__seller-name doke-skeleton-line"></span><span class="results-query-skeleton__rating doke-skeleton-line"></span></div></div><div class="doke-ad-card__context"><span class="results-query-skeleton__location doke-skeleton-line"></span><div class="doke-ad-card__tags"><div class="results-query-skeleton__tag doke-skeleton-line"></div><div class="results-query-skeleton__tag doke-skeleton-line"></div></div></div><div class="doke-ad-card__footer"><span class="doke-ad-card__price results-query-skeleton__price" data-doke-skeleton></span><span class="doke-ad-card__cta results-query-skeleton__button" data-doke-skeleton><span data-skeleton-text>Ver servi�o</span></span></div></div></article>
+                    <article class="results-hydration-skeleton__card doke-ad-card doke-ad-card--featured doke-ad-card--compact doke-ad-card--results is-skeleton results-query-skeleton__card" aria-hidden="true"><div class="results-hydration-skeleton__media doke-ad-card__media results-query-skeleton__media"></div><div class="results-hydration-skeleton__card-body doke-ad-card__body"><div class="doke-ad-card__title"><span class="results-query-skeleton__title doke-skeleton-line"></span></div><div class="doke-ad-card__identity"><span class="doke-ad-card__avatar results-query-skeleton__avatar" data-doke-skeleton></span><div class="doke-ad-card__seller-copy"><span class="results-query-skeleton__seller-name doke-skeleton-line"></span><span class="results-query-skeleton__rating doke-skeleton-line"></span></div></div><div class="doke-ad-card__context"><span class="results-query-skeleton__location doke-skeleton-line"></span><div class="doke-ad-card__tags"><div class="results-query-skeleton__tag doke-skeleton-line"></div><div class="results-query-skeleton__tag doke-skeleton-line"></div></div></div><div class="doke-ad-card__footer"><span class="doke-ad-card__price results-query-skeleton__price" data-doke-skeleton></span><span class="doke-ad-card__cta results-query-skeleton__button" data-doke-skeleton><span data-skeleton-text>Ver servi�o</span></span></div></div></article>
+                    <article class="results-hydration-skeleton__card doke-ad-card doke-ad-card--featured doke-ad-card--compact doke-ad-card--results is-skeleton results-query-skeleton__card" aria-hidden="true"><div class="results-hydration-skeleton__media doke-ad-card__media results-query-skeleton__media"></div><div class="results-hydration-skeleton__card-body doke-ad-card__body"><div class="doke-ad-card__title"><span class="results-query-skeleton__title doke-skeleton-line"></span></div><div class="doke-ad-card__identity"><span class="doke-ad-card__avatar results-query-skeleton__avatar" data-doke-skeleton></span><div class="doke-ad-card__seller-copy"><span class="results-query-skeleton__seller-name doke-skeleton-line"></span><span class="results-query-skeleton__rating doke-skeleton-line"></span></div></div><div class="doke-ad-card__context"><span class="results-query-skeleton__location doke-skeleton-line"></span><div class="doke-ad-card__tags"><div class="results-query-skeleton__tag doke-skeleton-line"></div><div class="results-query-skeleton__tag doke-skeleton-line"></div></div></div><div class="doke-ad-card__footer"><span class="doke-ad-card__price results-query-skeleton__price" data-doke-skeleton></span><span class="doke-ad-card__cta results-query-skeleton__button" data-doke-skeleton><span data-skeleton-text>Ver servi�o</span></span></div></div></article>
                   </div>
                 </div>
               </div>
@@ -260,7 +260,7 @@
                       </div>
                       <div class="results-location-group__cep-row" data-results-cep-row>
                         <button
-                          class="results-location-group__cep doke-btn doke-btn--ghost doke-btn--sm"
+                          class="results-location-group__cep doke-btn doke-btn--tonal doke-btn--sm"
                           type="button"
                           data-results-cep-fill
                         >

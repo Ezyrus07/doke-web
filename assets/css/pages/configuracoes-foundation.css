@@ -2,8 +2,8 @@
    Responsibility: preserve existing cascade order for this page while reducing HTML CSS entrypoints.
    No visual recovery, no priority overrides, no component anatomy changes. */
 
-@import url("../core/index.css?v=20260715-control-elevation-scope-v1");
-@import url("./internal-foundation.css?v=20260715-control-elevation-scope-v1");
+@import url("../core/index.css?v=20261208-domain-card-surfaces-v2");
+@import url("./internal-foundation.css?v=20261208-publication-anatomy-v1");
 
 /* Pilot contract adoption for configuracoes.html.
    Shared layout/shell stability contracts are loaded before the page CSS so
@@ -12,7 +12,7 @@
 @import url("../components/shell/responsive-boundary.css?v=20260501-responsive-boundary-v1");
 @import url("../components/shell/desktop-base-stability.css?v=20260501-desktop-base-stability-v1");
 @import url("../components/shell/mobile-base-stability.css?v=20260501-mobile-base-stability-v1");
-@import url("../components/domain/doke-domain-cards.css?v=20260713-settings-profile-card-v1");
+@import url("../components/domain/doke-domain-cards.css?v=20261208-card-surface-v1");
 
 @import url("../patterns/settings-shell.css?v=20260713-settings-sidebar-identity-v1");
 @import url("../patterns/settings-form.css?v=20260715-control-elevation-scope-v1");
@@ -26,8 +26,8 @@
 @import url("./settings-workspace-contract.css?v=20261205-settings-loading-r1");
 @import url("../patterns/settings-sidebar-navigation.css?v=20260713-settings-sidebar-cleanup-v1");
 @import url("./configuracoes/mobile-list-rail-contract.css?v=20260707-settings-mobile-panel-rail-v1");
-@import url("../components/overlays/modal-visual-contract.css?v=20260715-control-elevation-scope-v1");
+@import url("../components/overlays/modal-visual-contract.css?v=20261208-tonal-controls-v1");
 @import url("../patterns/settings-panel-surface.css?v=20260713-settings-panel-surface-v1");
 
 @import url("./configuracoes/visual-hierarchy.css?v=20261205-settings-composition-r1");
-@import url("./configuracoes/settings-product-hierarchy.css?v=20261205-settings-loading-r1");
+@import url("./configuracoes/settings-product-hierarchy.css?v=20261208-surface-contract-v4");

@@ -613,9 +613,6 @@
 .skeleton-circle {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(90deg, var(--state-loading-surface, #eef2f7) 25%, var(--state-loading-sheen, #f8fafc) 37%, var(--state-loading-surface, #eef2f7) 63%);
-  background-size: 400% 100%;
-  animation: shimmer 1.5s infinite linear;
 }
 
 .skeleton {
@@ -943,11 +940,6 @@
 .ui-select__option.is-selected {
   background: linear-gradient(135deg, #2c6dae 0%, #165888 100%);
   color: #fff;
-}
-
-@keyframes shimmer {
-  0% { background-position: 100% 0; }
-  100% { background-position: 0 0; }
 }
 
 @media (max-width: 1200px) {

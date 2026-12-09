@@ -529,7 +529,7 @@ html[data-auth-guard="authorized"]:not([data-auth-route-decision]) body.orders-p
 
 /* O número de colunas depende da largura útil, independentemente do perfil.
    Mantém o mínimo de 26 rem já utilizado na grade de Pedidos. */
-.orders-list {
+:is(.orders-list, .orders-card-skeleton-grid) {
   --orders-list-gap: 18px;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, max(26rem, calc((100% - 2 * var(--orders-list-gap)) / 3))), 1fr));
@@ -599,16 +599,17 @@ html[data-auth-guard="authorized"]:not([data-auth-route-decision]) body.orders-p
   justify-content: center;
   padding: 0 18px;
   border-radius: var(--radius-pill);
-  border: var(--border-soft);
-  background: #fff;
+  border: 0;
+  background: var(--doke-flat-hover-bg);
   color: #17375d;
   font: inherit;
   font-weight: 700;
   text-decoration: none;
+  box-shadow: none;
 }
 
 .orders-empty__button--primary {
-  border-color: #2d9b88;
+  border: 0;
   background: #2d9b88;
   color: #fff;
 }

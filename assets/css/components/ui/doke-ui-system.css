@@ -115,7 +115,7 @@
   .doke-btn--success { background: var(--color-secondary, #168f7d); color: #fff; border-color: transparent; }
   .doke-btn--secondary { border-color: transparent; background: var(--control-bg-soft-secondary); color: var(--color-secondary-strong, #0f6f64); box-shadow: var(--shadow-control-soft); }
   .doke-btn--soft { border-color: transparent; background: var(--control-bg-soft-primary); color: var(--doke-color-primary); box-shadow: var(--shadow-control-soft); }
-  .doke-btn--ghost { background: var(--doke-white-control-bg); color: var(--doke-color-primary); border-color: transparent; box-shadow: var(--doke-white-control-shadow); }
+  .doke-btn--ghost { background: var(--doke-white-control-bg); color: var(--doke-color-primary); border-color: transparent; box-shadow: none; }
   .doke-btn--danger { background: var(--color-danger-soft, #fef2f2); color: var(--color-danger-strong, #b42318); border-color: transparent; box-shadow: var(--shadow-control-soft); }
   .doke-btn--pill { border-radius: var(--doke-radius-pill); }
   .doke-btn--sm { min-height: var(--doke-control-height-sm); padding-inline: var(--doke-space-4); font-size: 12px; }
@@ -578,11 +578,12 @@
 .doke-btn--secondary,
 .doke-form-actions .doke-btn--secondary,
 .doke-form-actions .doke-btn--ghost,
+.doke-form-actions .doke-btn--tonal,
 .doke-form-actions .budget-button--ghost,
 .doke-form-actions .become-pro-btn--soft,
 .doke-form-actions .post-service-btn--soft {
   border-color: transparent;
-  background: var(--doke-action-secondary-bg);
+  background: var(--doke-flat-hover-bg);
   color: var(--doke-action-secondary-ink);
   box-shadow: none;
 }
@@ -608,6 +609,7 @@
 .doke-form-actions .doke-action--secondary,
 .doke-form-actions .doke-btn--secondary,
 .doke-form-actions .doke-btn--ghost,
+.doke-form-actions .doke-btn--tonal,
 .doke-form-actions .budget-button--ghost,
 .doke-form-actions .become-pro-btn--soft,
 .doke-form-actions .post-service-btn--soft {
@@ -648,6 +650,7 @@
   .doke-form-actions .doke-action--secondary,
   .doke-form-actions .doke-btn--secondary,
   .doke-form-actions .doke-btn--ghost,
+.doke-form-actions .doke-btn--tonal,
   .doke-form-actions .budget-button--ghost,
   .doke-form-actions .become-pro-btn--soft,
   .doke-form-actions .post-service-btn--soft {
@@ -681,8 +684,8 @@
 }
 
 /* Elevation scope: standalone white controls elevate; embedded/grouped actions stay flat. */
-.doke-btn--ghost:not(.doke-icon-btn):not(.doke-action-button):hover {
-  box-shadow: var(--doke-white-control-shadow-hover);
+.doke-btn--ghost:not(.doke-icon-btn):not(.doke-action-button):where(:not(:disabled, [aria-disabled="true"])):hover {
+  box-shadow: none;
 }
 
 .doke-btn--ghost:not(.doke-icon-btn):not(.doke-action-button):focus-visible,

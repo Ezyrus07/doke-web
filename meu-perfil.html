@@ -14,8 +14,8 @@
       rel="stylesheet"
     />
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
-    <link rel="stylesheet" href="assets/css/pages/client-profile.css?v=20261208-profile-about-v4" />
-    <link rel="stylesheet" href="assets/css/pages/client-profile-editor.css?v=20260719-profile-family-v1" />
+    <link rel="stylesheet" href="assets/css/pages/client-profile.css?v=20261208-domain-card-surfaces-v2" />
+    <link rel="stylesheet" href="assets/css/pages/client-profile-editor.css?v=20261208-visual-contract-v3" />
     <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
     <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20260713-global-v1">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
@@ -159,7 +159,7 @@
                 <span class="profile-skel-geom-profile-tabs__item doke-tab-pill profile-loading-control">Conquistas<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
                 <span class="profile-skel-geom-profile-tabs__item doke-tab-pill profile-loading-control">Sobre<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
               </span>
-            </section><div class="profile-loading-feed"><div class="profile-skel-geom-profile-owner-section-tools profile-skel-geom-profile-owner-section-tools--island"><span><span class="profile-loading-text"><span class="profile-loading-sizing">Favoritos 0</span><span class="doke-page-hydration-skeleton__block profile-loading-label"></span></span></span><span class="profile-skel-geom-profile-owner-mini-action doke-btn doke-btn--ghost doke-btn--sm profile-loading-control">Buscar serviços<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span></div><div class="content-surface profile-loading-content"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span></div></div></section>
+            </section><div class="profile-loading-feed"><div class="profile-skel-geom-profile-owner-section-tools profile-skel-geom-profile-owner-section-tools--island"><span><span class="profile-loading-text"><span class="profile-loading-sizing">Favoritos 0</span><span class="doke-page-hydration-skeleton__block profile-loading-label"></span></span></span><span class="profile-skel-geom-profile-owner-mini-action doke-btn doke-btn--tonal doke-btn--sm profile-loading-control">Buscar serviços<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span></div><div class="content-surface profile-loading-content"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span></div></div></section>
             <section class="profile-hero client-profile-hero" data-profile-hydration-ready hidden aria-labelledby="profile-title">
               <div class="profile-hero__cover">
                 <img class="profile-hero__cover-image" data-profile-cover-image alt="" hidden />
@@ -212,7 +212,7 @@
 
             <section class="profile-feed client-profile-feed" data-profile-hydration-ready hidden aria-label="Áreas do meu perfil">
               <section id="profile-favorites" class="profile-area profile-area--favorites doke-page-section" data-profile-favorites-surface data-favorites-state="loading" aria-label="Serviços favoritos">
-                <div class="profile-owner-section-tools profile-owner-section-tools--island"><span>Favoritos <strong data-profile-favorites-count hidden></strong></span><a class="profile-owner-mini-action doke-btn doke-btn--ghost doke-btn--sm" href="resultados.html">Buscar serviços</a></div>
+                <div class="profile-owner-section-tools profile-owner-section-tools--island"><span>Favoritos <strong data-profile-favorites-count hidden></strong></span><a class="profile-owner-mini-action doke-btn doke-btn--tonal doke-btn--sm" href="resultados.html">Buscar serviços</a></div>
                 <p class="doke-loading-state" data-profile-favorites-loading>Carregando seus favoritos...</p>
                 <div class="profile-favorites-grid" data-profile-favorites-grid hidden></div>
                 <div class="profile-favorites-empty doke-empty-state" data-profile-favorites-empty hidden><strong>Nenhum serviço salvo</strong><p>Use o coração nos anúncios para reunir aqui os serviços que deseja acompanhar.</p><a class="doke-btn doke-btn--primary" href="resultados.html">Explorar serviços</a></div>
@@ -220,7 +220,7 @@
               </section>
 
               <section id="profile-achievements" class="profile-area profile-area--achievements doke-page-section" aria-label="Conquistas do cliente">
-                <div class="profile-owner-section-tools profile-owner-section-tools--island"><span>Conquistas</span><div><button class="profile-owner-mini-action doke-btn doke-btn--ghost doke-btn--sm" type="button">Adicionar conquista</button><button class="profile-owner-mini-action doke-btn doke-btn--ghost doke-btn--sm" type="button">Gerenciar</button></div></div>
+                <div class="profile-owner-section-tools profile-owner-section-tools--island"><span>Conquistas</span><div><button class="profile-owner-mini-action doke-btn doke-btn--tonal doke-btn--sm" type="button">Adicionar conquista</button><button class="profile-owner-mini-action doke-btn doke-btn--tonal doke-btn--sm" type="button">Gerenciar</button></div></div>
                 <div class="profile-chip-grid" aria-label="Conquistas do perfil">
                   <article class="profile-chip-card">
                     <span class="profile-chip-card__icon" aria-hidden="true">＋</span>
@@ -230,7 +230,7 @@
               </section>
 
               <section id="profile-about" class="profile-area profile-area--about doke-page-section" aria-label="Sobre o cliente">
-                <div class="profile-owner-section-tools profile-owner-section-tools--island"><span>Sobre</span><div><button class="profile-owner-mini-action doke-btn doke-btn--ghost doke-btn--sm" data-client-edit-action data-client-edit-focus="bio" type="button">Editar sobre</button><button class="profile-owner-mini-action doke-btn doke-btn--ghost doke-btn--sm" data-client-edit-action data-client-edit-focus="interests" type="button">Editar interesses</button></div></div>
+                <div class="profile-owner-section-tools profile-owner-section-tools--island"><span>Sobre</span><div><button class="profile-owner-mini-action doke-btn doke-btn--tonal doke-btn--sm" data-client-edit-action data-client-edit-focus="bio" type="button">Editar sobre</button><button class="profile-owner-mini-action doke-btn doke-btn--tonal doke-btn--sm" data-client-edit-action data-client-edit-focus="interests" type="button">Editar interesses</button></div></div>
                 <div class="profile-info-grid">
                   <article class="profile-surface-card profile-surface-card--about">
                     <h3 data-profile-about-title>Sobre você</h3>

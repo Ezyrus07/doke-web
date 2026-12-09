@@ -112,14 +112,14 @@ body[data-page="comunidade"] .communities-v2-grid > .community-discover-card {
   border: 0;
   border-radius: var(--radius-md, 16px);
   background: #fff;
-  box-shadow: var(--doke-surface-shadow);
+  box-shadow: none;
   isolation: isolate;
   transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
 body[data-page="comunidade"] .communities-v2-grid > .community-discover-card:is(:hover, :focus-within) {
   transform: translateY(-2px);
-  box-shadow: var(--doke-surface-shadow-hover);
+  box-shadow: none;
 }
 
 body[data-page="comunidade"] .community-discover-card .community-card__cover {
@@ -301,12 +301,12 @@ body[data-page="comunidade"] .community-discover-card .community-card__action:fo
 body[data-page="comunidade"] .communities-v2-continue-grid > .community-continue-card {
   border: 0;
   background: #fff;
-  box-shadow: var(--doke-surface-shadow);
+  box-shadow: none;
 }
 
 body[data-page="comunidade"] .communities-v2-continue-grid > .community-continue-card:is(:hover, :focus-within) {
   transform: translateY(-1px);
-  box-shadow: var(--doke-surface-shadow-hover);
+  box-shadow: none;
 }
 
 body[data-page="comunidade"] .community-continue-card:not(:has(> img)) {

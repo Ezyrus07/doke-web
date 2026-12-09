@@ -11,7 +11,7 @@
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/> <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
 <script defer="" src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
-<link rel="stylesheet" href="assets/css/pages/carteira-foundation.css?v=20261208-wallet-analytics-flat-v1"/>
+<link rel="stylesheet" href="assets/css/pages/carteira-foundation.css?v=20261208-hydration-geometry-v1"/>
 <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
 <script defer="" src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
@@ -114,9 +114,9 @@
 <section aria-busy="true" aria-labelledby="wallet-title" class="wallet-page doke-page-section" data-state-boundary="carteira" data-view-state="loading">
 <h1 class="sr-only" id="wallet-title">Carteira</h1>
 <div aria-atomic="true" aria-live="polite" class="wallet-page-status doke-state-region" data-state-region="" data-state-scope="carteira" hidden>
-<p data-state-loading="" hidden="">Carregando carteira...</p>
-<p data-state-empty="" hidden="">Nenhuma movimentação encontrada.</p>
-<p data-state-error="" hidden="">Não foi possível carregar a carteira.</p>
+<p class="doke-loading-state" data-state-loading="" hidden="">Carregando carteira...</p>
+<p class="doke-empty-state" data-state-empty="" hidden="">Nenhuma movimentação encontrada.</p>
+<p class="doke-error-state" data-state-error="" hidden="">Não foi possível carregar a carteira.</p>
 </div>
 <section class="wallet-hydration-skeleton doke-page-hydration-skeleton" data-wallet-hydration-skeleton aria-label="Carregando carteira" aria-hidden="true">
 <div class="wallet-hydration-skeleton__hero doke-card">
@@ -213,7 +213,7 @@
 </label>
 <label class="wallet-statement-field wallet-statement-field--search" for="wallet-statement-search">
 <span>Buscar</span>
-<input autocomplete="off" class="wallet-statement-search doke-input" id="wallet-statement-search" data-wallet-statement-search="" placeholder="Serviço, código, banco ou tipo" type="search"/>
+<input autocomplete="off" class="wallet-statement-search doke-input" id="wallet-statement-search" data-wallet-statement-search="" placeholder="Buscar no extrato" type="search"/>
 </label>
 <button class="wallet-statement-export doke-btn doke-btn--ghost doke-btn--sm" data-wallet-export-statement="" type="button">
 <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -596,8 +596,8 @@ Essa será a conta padrão para repasses e saques.
 <ol class="wallet-release-timeline" data-wallet-transaction-release-timeline="" aria-label="Linha do tempo do repasse" hidden=""></ol>
 </div>
 <footer class="wallet-transaction-detail-modal__footer doke-overlay__actions doke-modal-actions">
-<button class="wallet-transaction-detail-modal__secondary doke-btn doke-btn--ghost" data-wallet-transaction-track-action="" type="button" hidden="">Acompanhar saque</button>
-<button class="wallet-transaction-detail-modal__secondary doke-btn doke-btn--ghost" data-wallet-transaction-receipt-action="" type="button">Ver comprovante</button>
+<button class="wallet-transaction-detail-modal__secondary doke-btn doke-btn--tonal" data-wallet-transaction-track-action="" type="button" hidden="">Acompanhar saque</button>
+<button class="wallet-transaction-detail-modal__secondary doke-btn doke-btn--tonal" data-wallet-transaction-receipt-action="" type="button">Ver comprovante</button>
 <a class="wallet-transaction-detail-modal__primary doke-btn doke-btn--primary" data-wallet-transaction-related-action="" href="carteira.html">Abrir referência</a>
 </footer>
 </section>

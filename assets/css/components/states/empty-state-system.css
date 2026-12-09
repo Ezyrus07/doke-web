@@ -1,10 +1,10 @@
 /* Doke empty-state system.
-   Responsibility: shared visual anatomy for empty/unfound states across pages.
+   Responsibility: shared visual anatomy for empty, error and loading states across pages.
    Page CSS may position the state; this contract owns surface, type rhythm and actions. */
 :root {
   --doke-empty-surface-bg: var(--doke-visual-surface-raised);
   --doke-empty-surface-border: var(--state-surface-border-color);
-  --doke-empty-surface-shadow: var(--state-surface-shadow);
+  --doke-empty-surface-shadow: none;
   --doke-empty-title: var(--state-title-color);
   --doke-empty-text: var(--state-description-color);
   --doke-empty-accent-bg: var(--state-accent-bg);
@@ -214,4 +214,37 @@
 /* Native hidden semantics must win over the component's display contract. */
 .doke-empty-state[hidden] {
   display: none;
+}
+
+/* Shared page feedback surfaces, independent of layout manifests. */
+.doke-loading-state:not([hidden]),
+.doke-error-state:not([hidden]) {
+  box-sizing: border-box;
+  min-height: var(--doke-state-min-height, var(--state-surface-min-height, 180px));
+  display: grid;
+  place-items: center;
+  gap: var(--state-gap, 12px);
+  text-align: center;
+  padding: var(--state-surface-padding, clamp(22px, 6vw, 44px));
+  border: var(--state-surface-border, 1px solid rgba(15, 45, 80, 0.10));
+  border-radius: var(--state-surface-radius, var(--radius-card));
+  background: var(--state-surface-bg, var(--color-surface, #fff));
+  box-shadow: var(--state-surface-shadow, none);
+  color: var(--state-description-color, var(--color-muted, #667085));
+}
+
+.doke-error-state:not([hidden]) {
+  color: var(--doke-state-danger-text-status, var(--color-danger, #b42318));
+  border-color: var(--doke-state-danger-border-soft, color-mix(in srgb, currentColor 18%, transparent));
+  background: var(--doke-state-danger-bg-muted, color-mix(in srgb, currentColor 6%, #fff));
+}
+
+/* Author-level display rules must not override the native hidden contract. */
+.doke-loading-state[hidden],
+.doke-error-state[hidden] {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  :is(.doke-loading-state, .doke-error-state) { --doke-state-min-height: 220px; }
 }

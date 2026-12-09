@@ -4,7 +4,7 @@
   This file is a manifest only. Do not add visual rules here.
 */
 
-@import url("../core/index.css?v=20260715-control-elevation-scope-v1");
+@import url("../core/index.css?v=20261208-domain-card-surfaces-v2");
 @import url("../components/search/search-bar.css?v=20261206-community-search-v1");
 @import url("./app-shell.css?v=20260715-control-elevation-scope-v1");
 @import url("./internal-shell.css?v=20260716-global-sidebar-authority-v1");
@@ -19,15 +19,15 @@
    Shared layout/shell stability contracts are loaded before the page CSS so
    comunidade.css and comunidade/mobile-shell.css remain the local composition authority during visual validation. */
 @import url("../components/layout/doke-layout-system.css?v=20260501-layout-system-v1");
-@import url("../components/domain/doke-domain-cards.css?v=20260723-sec-001-v1");
+@import url("../components/domain/doke-domain-cards.css?v=20261208-card-surface-v1");
 @import url("../components/flows/doke-product-flows.css?v=20260723-sec-001-v1");
 @import url("../components/shell/responsive-boundary.css?v=20260501-responsive-boundary-v1");
 @import url("../components/shell/desktop-base-stability.css?v=20260501-desktop-base-stability-v1");
 @import url("../components/shell/mobile-base-stability.css?v=20260501-mobile-base-stability-v1");
 
-@import url("./comunidade.css?v=20261205-community-loading-r1");
+@import url("./comunidade.css?v=20261208-discovery-hydration-v1");
 @import url("./comunidade/mobile-shell.css");
-@import url("./internal-action-surfaces.css?v=20260613-shared-context-actions-v1");
+@import url("./internal-action-surfaces.css?v=20261208-visual-audit-v2");
 @import url("./internal-list-pages.css?v=20260613-shared-context-actions-v1");
 @import url("./internal-page-header.css?v=20260613-shared-context-actions-v1");
 @import url("../core/responsive-foundation.css");
@@ -39,8 +39,8 @@
 @import url("../core/responsive-audit.css");
 @import url("../components/identity/avatar.css");
 @import url("../layout/page-rail-authority.css?v=20260614-responsive-header-control-rail-v1");
-@import url("../components/overlays/modal-visual-contract.css?v=20260715-control-elevation-scope-v1");
-@import url("../components/states/empty-state-system.css?v=20260708-empty-state-system-v1");
+@import url("../components/overlays/modal-visual-contract.css?v=20261208-tonal-controls-v1");
+@import url("../components/states/empty-state-system.css?v=20261208-domain-card-surfaces-v2");
 
 
 /* Community boot contract: keep the canonical Doke document preloader above the

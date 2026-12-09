@@ -67,7 +67,8 @@ assertContains('assets/css/components/buttons.css', [
   ':where(.doke-icon-btn--elevated, .doke-action-button--elevated)',
 ]);
 assertContains('assets/css/components/forms/form-controls.css', [
-  'box-shadow: var(--doke-white-control-shadow);',
+  'box-shadow: var(--doke-form-control-shadow, none);',
+  '[data-doke-select-root].doke-select--tonal > .doke-select__trigger',
   '.doke-search-pill,',
   ') :where(.doke-input, .doke-select, .doke-textarea, input, select, textarea)',
   'box-shadow: none;',
@@ -80,7 +81,7 @@ assertContains('assets/css/components/ui-surface/buttons-close.css', [
 const canonicalAliases = [
   ['assets/css/pages/admin.css', '--admin-shadow-control: var(--doke-white-control-shadow);'],
   ['assets/css/pages/anunciar-servico/visual-hierarchy.css', '--post-service-control-shadow: var(--doke-white-control-shadow);'],
-  ['assets/css/pages/avaliacao-profissional/visual-hierarchy.css', 'box-shadow: var(--doke-white-control-shadow);'],
+  ['assets/css/pages/avaliacao-profissional/visual-hierarchy.css', 'box-shadow: var(--doke-white-control-shadow-focus);'],
   ['assets/css/pages/carteira/visual-hierarchy.css', '--wallet-control-shadow: var(--doke-white-control-shadow);'],
   ['assets/css/pages/comunidade/visual-hierarchy.css', 'box-shadow: var(--doke-clean-control-shadow);'],
   ['assets/css/pages/comunidade-interna-visual-hierarchy.css', '--community-control-shadow: var(--doke-clean-control-shadow);'],

@@ -1,0 +1,166 @@
+/* First-load form composition. Placeholder anatomy only; runtime owns eligibility, steps and outcomes. */
+.doke-form-skeleton:not([hidden]) {
+  display: grid;
+  inline-size: 100%;
+  min-inline-size: 0;
+  align-self: start;
+  gap: var(--doke-space-5, 20px);
+}
+.doke-form-skeleton[hidden] { display: none; }
+.doke-state-region--pending:has(> .doke-form-skeleton:not([hidden])) {
+  inline-size: 100%;
+  margin-inline: 0;
+  align-self: start;
+  justify-self: stretch;
+}
+.doke-form-skeleton .doke-page-hydration-skeleton__intro {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-block-size: 50px;
+}
+.doke-form-skeleton .doke-page-hydration-skeleton__intro .doke-page-hydration-skeleton__line--title {
+  inline-size: min(260px, 82%);
+  block-size: 26px;
+}
+.doke-form-skeleton .doke-page-hydration-skeleton__intro .doke-page-hydration-skeleton__line--medium {
+  inline-size: min(460px, 90%);
+  block-size: 14px;
+}
+.doke-form-skeleton .doke-page-hydration-skeleton__form-layout { min-inline-size: 0; }
+.doke-form-skeleton .doke-page-hydration-skeleton__form-card,
+.doke-form-skeleton .doke-page-hydration-skeleton__side-card {
+  display: grid;
+  align-content: start;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: var(--form-skeleton-card-padding, 24px);
+  border: var(--form-skeleton-card-border, 0);
+  border-radius: var(--form-skeleton-card-radius, 24px);
+  background: var(--color-surface-raised, #fff);
+  box-shadow: var(--form-skeleton-card-shadow, var(--doke-surface-shadow));
+  gap: var(--space-4, 16px);
+}
+.doke-form-skeleton__rail { border-radius: 24px; }
+.doke-form-skeleton__steps { display: grid; }
+.doke-form-skeleton__step {
+  display: grid;
+  min-block-size: 48px;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+  padding: 6px 8px;
+}
+.doke-form-skeleton__step > :first-child { inline-size: 30px; block-size: 30px; border-radius: 50%; }
+.doke-form-skeleton__step > :last-child { inline-size: 72%; block-size: 12px; }
+.doke-form-skeleton__content {
+  display: grid;
+  align-content: start;
+  min-inline-size: 0;
+  gap: var(--space-4, 16px);
+  padding: clamp(18px, 2.4vw, 32px);
+}
+.doke-form-skeleton__header { display: grid; gap: 8px; }
+.doke-form-skeleton__fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.doke-form-skeleton__field { display: grid; gap: 8px; min-inline-size: 0; }
+.doke-form-skeleton__field--full { grid-column: 1 / -1; }
+.doke-form-skeleton__label { inline-size: min(70%, 150px); block-size: 13px; }
+.doke-form-skeleton__input { block-size: 48px; border-radius: var(--doke-radius-control); }
+.doke-form-skeleton__textarea { block-size: 126px; border-radius: var(--doke-radius-control); }
+.doke-form-skeleton__textarea--large { block-size: 168px; }
+.doke-form-skeleton__progress { display: grid; gap: 8px; }
+.doke-form-skeleton__progress > :first-child { inline-size: 76px; block-size: 12px; justify-self: end; }
+.doke-form-skeleton__progress > :last-child { block-size: 4px; border-radius: 999px; }
+.doke-form-skeleton__actions { display: flex; justify-content: space-between; gap: 12px; }
+.doke-form-skeleton__actions > span { inline-size: min(40%, 148px); block-size: 44px; border-radius: var(--doke-radius-control); }
+.doke-form-skeleton__context { display: grid; grid-template-columns: 58px minmax(0,1fr); align-items: center; gap: 14px; padding: 12px; }
+.doke-form-skeleton__context > :first-child { block-size: 58px; border-radius: var(--doke-radius-card-sm); }
+.doke-form-skeleton__context--avatar > :first-child { border-radius: 50%; }
+.doke-form-skeleton__context > div { display: grid; gap: 8px; }
+.doke-form-skeleton__rating { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.doke-form-skeleton__rating > span { inline-size: 36px; block-size: 36px; border-radius: var(--doke-radius-control); }
+.doke-form-skeleton__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.doke-form-skeleton__chips > span { inline-size: 88px; block-size: 32px; border-radius: var(--doke-radius-pill); }
+
+body[data-page="anunciar-servico"] .doke-form-skeleton,
+body[data-page="tornar-profissional"] .doke-form-skeleton {
+  --form-skeleton-card-padding: 0;
+}
+body[data-page="anunciar-servico"] .doke-form-skeleton { --form-skeleton-card-shadow: 0 18px 46px rgba(15,55,92,.075); }
+body[data-page="tornar-profissional"] .doke-form-skeleton {
+  --form-skeleton-card-border: 1px solid var(--surface-divider);
+  --form-skeleton-card-shadow: 0 2px 8px rgba(15,45,75,.03);
+}
+body[data-page="verificacao-profissional"] .doke-form-skeleton {
+  --form-skeleton-card-padding: clamp(20px, 2vw, 26px);
+  --form-skeleton-card-border: 1px solid var(--surface-divider);
+}
+body[data-page="verificacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__intro {
+  min-block-size: 83px;
+}
+body[data-page="verificacao-profissional"] .doke-form-skeleton__content,
+body[data-page="orcamento"] .doke-form-skeleton__content,
+body[data-page="avaliacao-profissional"] .doke-form-skeleton__content { padding: 0; }
+body[data-page="orcamento"] .doke-form-skeleton {
+  --form-skeleton-card-padding: 24px;
+  --form-skeleton-card-radius: 22px;
+}
+body[data-page="orcamento"] .doke-form-skeleton .doke-page-hydration-skeleton__form-layout { grid-template-columns: minmax(0,1fr); }
+body[data-page="avaliacao-profissional"] .doke-form-skeleton {
+  gap: inherit;
+  --form-skeleton-card-padding: clamp(24px, 3vw, 34px);
+  --form-skeleton-card-radius: 14px;
+  --form-skeleton-card-shadow: none;
+}
+body[data-page="avaliacao-profissional"] .doke-state-region--pending:has(> .doke-form-skeleton:not([hidden])) { gap: inherit; }
+body[data-page="avaliacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__intro { max-inline-size: 720px; min-block-size: 54px; }
+body[data-page="avaliacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__form-layout {
+  grid-template-columns: minmax(0,1fr) minmax(280px,320px);
+  gap: clamp(20px,2.4vw,30px);
+}
+body[data-page="avaliacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__side-card { padding: 20px; min-block-size: 179px; gap: 8px; }
+body[data-page="avaliacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__side-card .doke-form-skeleton__context { padding: 0; grid-template-columns: 44px minmax(0,1fr); gap: 8px; }
+body[data-page="avaliacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__side-card .doke-form-skeleton__context > :first-child { block-size: 44px; }
+body[data-page="avaliacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__side-card .doke-page-hydration-skeleton__line--title { block-size: 18px; }
+@media (min-width: 1200px) and (max-width: 1439px) {
+  body[data-page="avaliacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__intro { min-block-size: 56px; }
+}
+@media (min-width: 1440px) {
+  .doke-form-skeleton .doke-page-hydration-skeleton__intro { min-block-size: 54px; }
+  body[data-page="verificacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__intro { min-block-size: 88px; }
+  body[data-page="avaliacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__intro { min-block-size: 61px; }
+}
+@media (max-width: 1080px) {
+  body[data-page="avaliacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__form-layout { grid-template-columns: minmax(0,1fr); }
+  body[data-page="avaliacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__side-card { order: -1; min-block-size: 118px; grid-template-columns: minmax(0,1fr) minmax(0,260px); align-content: center; }
+  body[data-page="avaliacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__side-card > :first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 1023px) {
+  .doke-form-skeleton__rail { border-radius: 0; }
+  .doke-form-skeleton__steps { grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); }
+  .doke-form-skeleton__step { min-block-size: 44px; grid-template-columns: minmax(0,1fr); grid-template-rows: 24px auto; justify-items: center; gap: 4px; padding: 0 2px; }
+  .doke-form-skeleton__step > :first-child { inline-size: 24px; block-size: 24px; }
+}
+@media (max-width: 760px) {
+  body:is([data-page="anunciar-servico"],[data-page="tornar-profissional"]) .doke-form-skeleton .doke-page-hydration-skeleton__intro { display: none; }
+  body[data-page="orcamento"] .doke-form-skeleton { --form-skeleton-card-padding: 16px; --form-skeleton-card-radius: 16px; }
+  .doke-form-skeleton__fields { grid-template-columns: minmax(0,1fr); }
+  body:is([data-page="anunciar-servico"],[data-page="tornar-profissional"]) .doke-form-skeleton { --form-skeleton-card-radius: 0; }
+  body[data-page="tornar-profissional"] .doke-form-skeleton { --form-skeleton-card-shadow: none; }
+  body[data-page="tornar-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__form-card { border-inline: 0; }
+}
+@media (max-width: 700px) {
+  body[data-page="verificacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__intro { padding-inline: 18px; }
+  body:is([data-page="anunciar-servico"],[data-page="tornar-profissional"],[data-page="verificacao-profissional"]) .doke-form-skeleton {
+    --form-skeleton-card-radius: 0;
+    --form-skeleton-card-border: 0;
+  }
+  body:is([data-page="tornar-profissional"],[data-page="verificacao-profissional"]) .doke-form-skeleton { --form-skeleton-card-shadow: none; --form-skeleton-card-border: 1px solid var(--surface-divider); }
+  body:is([data-page="tornar-profissional"],[data-page="verificacao-profissional"]) .doke-form-skeleton .doke-page-hydration-skeleton__form-card { border-inline: 0; }
+  body[data-page="avaliacao-profissional"] .doke-form-skeleton { --form-skeleton-card-padding: 22px 18px; }
+  body[data-page="avaliacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__side-card { grid-template-columns: minmax(0,1fr); min-block-size: 173px; padding: 18px; }
+}
+@media (max-width: 430px) {
+  body[data-page="avaliacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__intro { min-block-size: 78px; }
+}

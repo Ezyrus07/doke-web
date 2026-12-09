@@ -26,29 +26,28 @@ button.doke-close-button.doke-icon-btn.doke-icon-btn--flat {
   box-shadow: none;
   font: inherit;
   line-height: 1;
-  cursor: pointer;
   transition:
     background-color var(--transition-fast, 160ms ease),
     color var(--transition-fast, 160ms ease),
     transform var(--transition-fast, 160ms ease);
 }
 
-button.doke-close-button.doke-icon-btn.doke-icon-btn--flat:hover {
+button.doke-close-button.doke-icon-btn.doke-icon-btn--flat:where(:not(:disabled, [aria-disabled="true"])):hover {
   border-color: transparent;
   background: var(--doke-close-button-hover-bg, #e8f1f9);
   color: var(--doke-close-button-color, #174f82);
-  transform: translateY(-1px);
+  transform: none;
 }
 
 button.doke-close-button.doke-icon-btn.doke-icon-btn--flat:focus-visible {
   border-color: transparent;
   background: var(--doke-close-button-hover-bg, #e8f1f9);
   color: var(--doke-close-button-color, #174f82);
-  outline: 3px solid rgba(42, 95, 144, 0.18);
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
-button.doke-close-button.doke-icon-btn.doke-icon-btn--flat:active {
+button.doke-close-button.doke-icon-btn.doke-icon-btn--flat:where(:not(:disabled, [aria-disabled="true"])):active {
   transform: translateY(0);
 }
 

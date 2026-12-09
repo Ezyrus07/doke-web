@@ -68,8 +68,8 @@
   cursor: pointer;
 }
 
-:where(.doke-modal__close:hover, .doke-close-button:hover, [data-modal-close]:hover) {
-  transform: var(--doke-interaction-lift-control);
+:where(.doke-modal__close, .doke-close-button, [data-modal-close]):where(:not(:disabled, [aria-disabled="true"])):where(:hover) {
+  transform: none;
 }
 
 :where(.doke-modal__close:focus-visible, .doke-close-button:focus-visible, [data-modal-close]:focus-visible) {

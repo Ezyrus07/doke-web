@@ -14,7 +14,7 @@
 <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
 <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
 <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
-<link href="assets/css/pages/orcamento-foundation.css?v=20261205-budget-quick-r1" rel="stylesheet"/>
+<link href="assets/css/pages/orcamento-foundation.css?v=20261209-form-hydration-v1" rel="stylesheet"/>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
   <link rel="stylesheet" href="assets/css/components/overlays/system-dialog.css?v=20261205-overlay-system-v1">
   <script src="assets/js/ui/system-dialog.js?v=20261205-overlay-system-v1" defer></script>
@@ -83,22 +83,7 @@
 <h1 class="doke-form-page-title" id="quote-page-title">SOLICITAR ORÇAMENTO</h1>
 <p class="doke-form-page-description">Três etapas curtas.</p>
 </header>
-<section class="budget-hydration-skeleton doke-page-hydration-skeleton doke-page-hydration-skeleton--form" data-budget-hydration-pending data-state-loading aria-label="Carregando formulário de orçamento" aria-hidden="true">
-<div class="doke-page-hydration-skeleton__form-layout">
-<div class="doke-page-hydration-skeleton__surface doke-page-hydration-skeleton__form-card">
-<span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__card"></span>
-<div class="budget-hydration-skeleton__steps" aria-hidden="true">
-<span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__card"></span>
-<span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__card"></span>
-<span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__card"></span>
-</div>
-<span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span>
-<span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span>
-<span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span>
-<span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span>
-</div>
-</div>
-</section>
+<section class="budget-hydration-skeleton doke-page-hydration-skeleton doke-page-hydration-skeleton--form doke-form-skeleton" data-budget-hydration-pending data-state-loading aria-label="Carregando formulário de orçamento" aria-hidden="true"><div class="doke-page-hydration-skeleton__form-layout" aria-hidden="true"><div class="doke-page-hydration-skeleton__surface doke-page-hydration-skeleton__form-card doke-guided-content"><div class="doke-form-skeleton__content"><div class="doke-form-skeleton__context"><span class="doke-page-hydration-skeleton__block "></span><div><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span></div></div><div class="doke-form-skeleton__progress"><span class="doke-page-hydration-skeleton__block "></span><span class="doke-page-hydration-skeleton__block "></span></div><div class="doke-form-skeleton__header"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span></div><div class="doke-form-skeleton__field doke-form-skeleton__field--full"><span class="doke-page-hydration-skeleton__block doke-form-skeleton__label"></span><span class="doke-page-hydration-skeleton__block doke-form-skeleton__textarea doke-form-skeleton__textarea--large"></span></div><div class="doke-form-skeleton__actions"><span class="doke-page-hydration-skeleton__block "></span><span class="doke-page-hydration-skeleton__block "></span></div></div></div></div></section>
 <div class="budget-request__layout doke-form-page-grid" data-budget-hydration-ready hidden>
 <section aria-labelledby="budget-step-service-title" class="become-pro-form-card doke-form-page-card">
 <script data-budget-default-location="" type="application/json">null</script>
@@ -165,7 +150,7 @@
 <strong data-address-title>Você ainda não adicionou um endereço</strong>
 <p data-address-summary></p>
 </div>
-<button class="budget-button doke-btn doke-btn--ghost doke-btn--sm" data-open-address-modal type="button">Adicionar ou alterar</button>
+<button class="budget-button doke-btn doke-btn--tonal doke-btn--sm" data-open-address-modal type="button">Adicionar ou alterar</button>
 </div>
 <div class="budget-address-card__meta" data-address-meta>
 <span data-address-line></span>
