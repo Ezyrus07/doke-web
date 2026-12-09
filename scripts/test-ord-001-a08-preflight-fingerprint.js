@@ -98,7 +98,23 @@ async function run() {
   );
   assert.equal(revisionMismatch.getRequests(), 1);
 
-  console.log('ORD-A08 preflight fingerprint binding PASS: 4 synthetic cases, zero external requests.');
+  const vercelConfig = { ...config, baseUrl: 'https://staging-example.vercel.app' };
+  const identity = {
+    provider: 'vercel',
+    verificationRequired: true,
+    source: 'VERCEL_GIT_COMMIT_SHA',
+    deploymentRevision: revision,
+    verified: true
+  };
+  const verified = fixture({ release: { deploymentIdentity: identity } });
+  assert.equal((await executePreflight(vercelConfig, { fetchImpl: verified.fetchImpl })).mutations, 0);
+  for (const deploymentIdentity of [undefined, { ...identity, verified: false }, { ...identity, deploymentRevision: 'f'.repeat(40) }]) {
+    const rejected = fixture({ release: { deploymentIdentity } });
+    await assert.rejects(executePreflight(vercelConfig, { fetchImpl: rejected.fetchImpl }),
+      (error) => error.code === 'DOKE_ORD_A08_CONTRACT_MISMATCH' && /deployment identity/.test(error.message));
+    assert.equal(rejected.getRequests(), 1);
+  }
+  console.log('ORD-A08 preflight fingerprint and identity binding PASS: 8 synthetic cases, zero external requests.');
 }
 
 run().catch((error) => {

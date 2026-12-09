@@ -28,7 +28,9 @@
 
   var STAGING_RUNTIME_ENDPOINTS = Object.freeze({
     'https://doke-web-git-codex-kontrat-staging-authority-polic-8bea12-doke1.vercel.app':
-      'https://kontrat-staging-api-runtime-git-codex-kontrat-stag-387b11-doke1.vercel.app'
+      'https://kontrat-staging-api-runtime-git-codex-kontrat-stag-387b11-doke1.vercel.app',
+    'https://doke-web-git-codex-kontrat-integration-001-experim-05cf6f-doke1.vercel.app':
+      'https://kontrat-staging-api-runtime-git-codex-kontrat-inte-98c5d1-doke1.vercel.app'
   });
 
   var CANARY_STORAGE_KEYS = Object.freeze({

@@ -146,7 +146,16 @@ async function executePreflight(config, options) {
   assertEqual(release.environment, 'staging', 'health environment');
   assertEqual(release.releaseId, config.releaseId, 'health release id');
   assertEqual(release.revision, config.releaseSha, 'health release revision');
-  // Detect metadata mismatches; the independent deploy/build provenance remains a separate gate.
+  const identity = release.deploymentIdentity || {};
+  const isVercelTarget = new URL(config.baseUrl).hostname.toLowerCase().endsWith('.vercel.app');
+  if (isVercelTarget || identity.verificationRequired === true) {
+    assertEqual(identity.provider, 'vercel', 'deployment identity provider');
+    assertEqual(identity.verificationRequired, true, 'deployment identity required');
+    assertEqual(identity.source, 'VERCEL_GIT_COMMIT_SHA', 'deployment identity source');
+    assertEqual(identity.deploymentRevision, config.releaseSha, 'deployment identity revision');
+    assertEqual(identity.verified, true, 'deployment identity verified');
+  }
+  // The fingerprint format remains stable; provider provenance is checked independently.
   const expectedFingerprint = crypto.createHash('sha256').update([
     RELEASE_CONTRACT_VERSION, 'staging', config.releaseId, config.releaseSha
   ].join(':')).digest('hex');

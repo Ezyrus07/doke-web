@@ -38,6 +38,18 @@ assert.strictEqual(preview.ordersProvider, 'supabase-read');
 assert.strictEqual(preview.ordersReadProvider, 'supabase-read');
 assert.strictEqual(preview.ordersWriteCanary, false);
 
+const integrationPreview = runtimeFor({
+  hostname: 'doke-web-git-codex-kontrat-integration-001-experim-05cf6f-doke1.vercel.app',
+  search: '?dokeDataProvider=mock&dokeApiBaseUrl=https://untrusted.example&dokeOrdersWriteCanary=1'
+});
+assert.strictEqual(integrationPreview.environment, 'staging');
+assert.strictEqual(integrationPreview.apiBaseUrl, 'https://kontrat-staging-api-runtime-git-codex-kontrat-inte-98c5d1-doke1.vercel.app');
+assert.strictEqual(integrationPreview.dataProvider, 'api');
+assert.strictEqual(integrationPreview.remoteAuthorityRequired, true);
+assert.strictEqual(integrationPreview.mockAuthorityAllowed, false);
+assert.strictEqual(integrationPreview.flags.enableNetworkRequests, true);
+assert.strictEqual(integrationPreview.ordersWriteCanary, false);
+
 const stagingApi = runtimeFor({
   hostname: 'preview.doke.example',
   windowConfig: { environment: 'staging', dataProvider: 'api', apiBaseUrl: 'https://api.staging.doke.example', enableNetworkRequests: true }

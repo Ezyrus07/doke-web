@@ -32,6 +32,31 @@ assert.strictEqual(unbound.readyForTraffic, false);
 assert(unbound.blockers.includes('release_id_missing'));
 assert(unbound.blockers.includes('rollback_release_id_missing'));
 
+const hostedEnv = {
+  DOKE_ENVIRONMENT: 'staging',
+  DOKE_ENABLE_STAGING_API: '1',
+  DOKE_STAGING_RELEASE_ID: releaseId,
+  DOKE_STAGING_RELEASE_SHA: releaseSha,
+  DOKE_STAGING_ROLLBACK_RELEASE_ID: rollbackReleaseId,
+  VERCEL: '1',
+  VERCEL_ENV: 'preview'
+};
+const matching = createRuntimeReleaseDescriptor({ ...hostedEnv, VERCEL_GIT_COMMIT_SHA: releaseSha });
+assert.strictEqual(matching.readyForTraffic, true);
+assert.strictEqual(matching.deploymentIdentity.verified, true);
+for (const [sha, blocker] of [
+  ['', 'vercel_git_commit_sha_missing'],
+  ['invalid', 'vercel_git_commit_sha_invalid'],
+  ['f'.repeat(40), 'release_revision_deployment_mismatch']
+]) {
+  const candidate = createRuntimeReleaseDescriptor({ ...hostedEnv, VERCEL_GIT_COMMIT_SHA: sha });
+  assert.strictEqual(candidate.readyForTraffic, false);
+  assert(candidate.blockers.includes(blocker));
+}
+const productionPreview = createRuntimeReleaseDescriptor({ ...hostedEnv, VERCEL_ENV: 'production', VERCEL_GIT_COMMIT_SHA: releaseSha });
+assert.strictEqual(productionPreview.readyForTraffic, false);
+assert(productionPreview.blockers.includes('production_environment_forbidden'));
+
 const server = createNodeHttpServer({
   env: {
     DOKE_ENVIRONMENT: 'staging',

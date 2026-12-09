@@ -12,6 +12,7 @@ const RELEASE_CONTRACT_VERSION = 'ord-a08-staging-release-v1';
 const REQUEST_FRESHNESS_CONTRACT_VERSION = 'ord-a07-request-freshness-v1';
 const RELEASE_ID_PATTERN = /^ord-a08-[a-z0-9][a-z0-9._-]{7,95}$/;
 const REVISION_PATTERN = /^[a-f0-9]{7,64}$/i;
+const VERCEL_GIT_SHA_PATTERN = /^[a-f0-9]{40}$/i;
 
 function normalizeEnvironment(value) {
   return String(value || '').trim().toLowerCase();
@@ -25,6 +26,22 @@ function normalizeRevision(value) {
   return String(value || '').trim().toLowerCase();
 }
 
+function createDeploymentIdentity(source, configuredRevision) {
+  const vercelEnvironment = normalizeEnvironment(source.VERCEL_ENV);
+  const vercelRuntime = String(source.VERCEL || '') === '1' ||
+    Boolean(vercelEnvironment) || Boolean(String(source.VERCEL_GIT_COMMIT_SHA || '').trim());
+  const deploymentRevision = normalizeRevision(source.VERCEL_GIT_COMMIT_SHA);
+  return Object.freeze({
+    provider: vercelRuntime ? 'vercel' : 'local',
+    verificationRequired: vercelRuntime,
+    source: vercelRuntime ? 'VERCEL_GIT_COMMIT_SHA' : 'not_required',
+    deploymentRevision: deploymentRevision || 'unbound',
+    verified: vercelRuntime
+      ? VERCEL_GIT_SHA_PATTERN.test(deploymentRevision) && deploymentRevision === configuredRevision
+      : null
+  });
+}
+
 function createRuntimeReleaseDescriptor(env) {
   const source = env && typeof env === 'object' ? env : {};
   const rawEnvironment = normalizeEnvironment(source.DOKE_ENVIRONMENT || 'local');
@@ -34,9 +51,10 @@ function createRuntimeReleaseDescriptor(env) {
   const revision = normalizeRevision(source.DOKE_STAGING_RELEASE_SHA);
   const rollbackReleaseId = normalizeReleaseId(source.DOKE_STAGING_ROLLBACK_RELEASE_ID);
   const stagingApiEnabled = String(source.DOKE_ENABLE_STAGING_API || '') === '1';
+  const deploymentIdentity = createDeploymentIdentity(source, revision);
   const blockers = [];
 
-  if (productionBlocked) blockers.push('production_environment_forbidden');
+  if (productionBlocked || normalizeEnvironment(source.VERCEL_ENV) === 'production') blockers.push('production_environment_forbidden');
   if (environment !== 'staging') blockers.push('environment_not_staging');
   if (!releaseId) blockers.push('release_id_missing');
   else if (!RELEASE_ID_PATTERN.test(releaseId)) blockers.push('release_id_invalid');
@@ -46,6 +64,11 @@ function createRuntimeReleaseDescriptor(env) {
   else if (!RELEASE_ID_PATTERN.test(rollbackReleaseId)) blockers.push('rollback_release_id_invalid');
   if (releaseId && rollbackReleaseId && releaseId === rollbackReleaseId) blockers.push('rollback_release_must_differ');
   if (!stagingApiEnabled) blockers.push('staging_api_not_enabled');
+  if (deploymentIdentity.verificationRequired) {
+    if (deploymentIdentity.deploymentRevision === 'unbound') blockers.push('vercel_git_commit_sha_missing');
+    else if (!VERCEL_GIT_SHA_PATTERN.test(deploymentIdentity.deploymentRevision)) blockers.push('vercel_git_commit_sha_invalid');
+    else if (!deploymentIdentity.verified) blockers.push('release_revision_deployment_mismatch');
+  }
 
   const fingerprint = crypto.createHash('sha256').update([
     RELEASE_CONTRACT_VERSION,
@@ -59,6 +82,7 @@ function createRuntimeReleaseDescriptor(env) {
     environment,
     releaseId: releaseId || 'unbound',
     revision: revision || 'unbound',
+    deploymentIdentity,
     fingerprint,
     rollbackReady: Boolean(rollbackReleaseId && RELEASE_ID_PATTERN.test(rollbackReleaseId) && rollbackReleaseId !== releaseId),
     readyForTraffic: blockers.length === 0,
