@@ -103,7 +103,7 @@ console.log('Staging frontend authority policy passed.');
 
 // Reproduce detail-page ordering: the boundary and mock provider load before
 // runtime-config, then the authenticated API provider is registered.
-async function validateLateOrdersAuthority() {
+async function validateLateOrdersAuthority(localMode = false) {
   const attrs = new Map();
   const calls = [];
   const events = [];
@@ -112,7 +112,7 @@ async function validateLateOrdersAuthority() {
     dispatchEvent(event) { events.push(event); }
   };
   const window = {
-    location: { hostname: 'doke-web-git-codex-kontrat-integration-001-experim-05cf6f-doke1.vercel.app', origin: 'https://doke-web-git-codex-kontrat-integration-001-experim-05cf6f-doke1.vercel.app', protocol: 'https:', search: '' },
+    location: localMode ? { hostname: '127.0.0.1', origin: 'http://127.0.0.1:5501', protocol: 'http:', search: '?dokeApiBaseUrl=https://attacker.example&dokeDataProvider=api' } : { hostname: 'doke-web-git-codex-kontrat-integration-001-experim-05cf6f-doke1.vercel.app', origin: 'https://doke-web-git-codex-kontrat-integration-001-experim-05cf6f-doke1.vercel.app', protocol: 'https:', search: '' },
     localStorage: { getItem() { return null; } },
     console: { warn() {} },
     Doke: { session: { getCurrentUser() { return { id: 'client-test', role: 'client', name: 'QA' }; } } },
@@ -139,7 +139,8 @@ async function validateLateOrdersAuthority() {
   const order = await orders.create({ serviceId: 'service-test', professionalId: 'professional-test', idempotencyKey: 'key-test' });
   assert.strictEqual(order.id, 'order-test');
   assert.strictEqual(calls.length, 1);
-  assert.strictEqual(calls[0].url, '/api/staging-gateway?path=%2Forders');
+  assert.strictEqual(calls[0].url, (localMode ? 'https://doke-web-git-codex-kontrat-integration-001-experim-05cf6f-doke1.vercel.app' : '') + '/api/staging-gateway?path=%2Forders');
+  if (localMode) assert.strictEqual(calls[0].options.credentials, 'omit');
   assert.strictEqual(calls[0].options.method, 'POST');
   assert.strictEqual(calls[0].options.headers.Authorization, 'Bearer test.header.signature');
   assert.strictEqual(calls[0].options.headers['x-idempotency-key'], 'key-test');
@@ -150,4 +151,4 @@ async function validateLateOrdersAuthority() {
   assert.strictEqual(calls.length, 1);
   console.log('Late-loaded staging orders authority passed.');
 }
-validateLateOrdersAuthority().catch(error => { console.error(error); process.exitCode = 1; });
+validateLateOrdersAuthority().then(() => validateLateOrdersAuthority(true)).catch(error => { console.error(error); process.exitCode = 1; });

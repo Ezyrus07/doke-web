@@ -554,7 +554,7 @@ function extractIdempotencyKey(payload, options) {
 
   function assertOrderCommandProviderAvailable(command) {
     var status = getOrdersProviderStatus();
-    if (status.ordersApiActive || status.ordersWriteCanaryActive || status.mockDevelopmentActive) return status;
+    if (status.ordersApiActive || (!getRuntimeConfig().localOrderGateway && (status.ordersWriteCanaryActive || status.mockDevelopmentActive))) return status;
     var error = new Error('O servidor de pedidos está indisponível para alterações. Nenhuma mudança foi salva localmente.');
     error.code = 'DOKE_ORDER_COMMAND_BOUNDARY_UNAVAILABLE';
     error.command = command || 'order-command';

@@ -33,6 +33,8 @@
       '/api/staging-gateway'
   });
 
+  var LOCAL_ORDER_GATEWAY = 'https://doke-web-git-codex-kontrat-integration-001-experim-05cf6f-doke1.vercel.app/api/staging-gateway';
+
   var CANARY_STORAGE_KEYS = Object.freeze({
     ordersWriteEnabled: 'doke.canary.ordersWrite.enabled',
     ordersWriteReadProvider: 'doke.canary.ordersWrite.readProvider',
@@ -233,9 +235,10 @@
   var windowConfig = readWindowConfig();
   var environment = windowConfig.environment || readEnvironment();
   var flags = mergeFlags(DEFAULT_FLAGS, windowConfig.flags || {});
-  var apiBaseUrl = resolveApiBaseUrl(windowConfig, environment);
-  flags.enableNetworkRequests = resolveNetworkFlag(windowConfig, flags, environment, apiBaseUrl);
-  var ordersWriteCanary = resolveOrdersWriteCanary(windowConfig, environment);
+  var localOrderGateway = environment === 'local' && readOrigin() === 'http://127.0.0.1:5501';
+  var apiBaseUrl = localOrderGateway ? LOCAL_ORDER_GATEWAY : resolveApiBaseUrl(windowConfig, environment);
+  flags.enableNetworkRequests = localOrderGateway || resolveNetworkFlag(windowConfig, flags, environment, apiBaseUrl);
+  var ordersWriteCanary = !localOrderGateway && resolveOrdersWriteCanary(windowConfig, environment);
   var betaLaunchCanary = resolveBetaLaunchCanary(windowConfig);
   var betaLaunchDomains = resolveBetaLaunchDomains(windowConfig);
   var requestedDataProvider = resolveDataProvider(windowConfig, environment, apiBaseUrl);
@@ -244,7 +247,7 @@
   var ordersReadActivation = ordersReadProvider === ORDERS_PROVIDER_VALUES.SUPABASE_READ;
   var ordersMockDevelopment = environment === 'local' && ordersReadProvider === ORDERS_PROVIDER_VALUES.MOCK;
   var orderWriteActivation = resolveOrderWriteActivation(windowConfig, ordersWriteCanary);
-  var dataProvider = environment === 'local' && (ordersWriteCanary || betaLaunchCanary)
+  var dataProvider = localOrderGateway ? DATA_PROVIDER_VALUES.MOCK : environment === 'local' && (ordersWriteCanary || betaLaunchCanary)
     ? DATA_PROVIDER_VALUES.MOCK
     : requestedDataProvider;
   var authProvider = AUTH_PROVIDER_VALUES.SUPABASE;
@@ -253,6 +256,7 @@
     version: '20261005-staging-browser-write-v1',
     environment: environment,
     remoteAuthorityRequired: environment === 'staging',
+    localOrderGateway: localOrderGateway,
     mockAuthorityAllowed: environment !== 'staging',
     flags: flags,
     dataProvider: dataProvider,

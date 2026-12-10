@@ -182,8 +182,8 @@
     // Orders have a complete authenticated API contract. Resolve its staging
     // authority at invocation time, independently of the page bootstrap order.
     var resource = normalizeResourceName(resourceName);
-    if ((resource === 'orders' || resource === 'order') && config.remoteAuthorityRequired === true) {
-      return config.dataProvider === 'api' && canUseProvider('api') && hasProvider('api') ? 'api' : 'blocked';
+    if ((resource === 'orders' || resource === 'order') && (config.remoteAuthorityRequired === true || config.localOrderGateway === true)) {
+      return (config.dataProvider === 'api' || config.localOrderGateway === true) && canUseProvider('api') && hasProvider('api') ? 'api' : 'blocked';
     }
     return activeProviderName;
   }

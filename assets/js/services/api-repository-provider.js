@@ -230,7 +230,8 @@
       if (typeof window.fetch !== 'function') return Promise.reject(new Error('API provider requires window.fetch.'));
 
       var useStagingGateway = getRuntimeConfig().environment === 'staging' && baseUrl === '/api/staging-gateway';
-      var requestUrl = useStagingGateway ? baseUrl + '?path=' + encodeURIComponent(path) : baseUrl + path;
+      var useLocalOrderGateway = getRuntimeConfig().localOrderGateway === true && baseUrl === 'https://doke-web-git-codex-kontrat-integration-001-experim-05cf6f-doke1.vercel.app/api/staging-gateway';
+      var requestUrl = (useStagingGateway || useLocalOrderGateway) ? baseUrl + '?path=' + encodeURIComponent(path) : baseUrl + path;
       var options = {
         method: method,
         credentials: useStagingGateway ? 'same-origin' : 'omit',

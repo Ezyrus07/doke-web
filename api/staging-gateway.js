@@ -6,6 +6,7 @@ const FRONTEND_HOST = 'doke-web-git-codex-kontrat-integration-001-experim-05cf6f
 const FRONTEND_ORIGIN = 'https://' + FRONTEND_HOST;
 const BRANCH = 'codex/kontrat-integration-001-experimental-local';
 const UPSTREAM = 'https://kontrat-staging-api-runtime-git-codex-kontrat-inte-98c5d1-doke1.vercel.app';
+const LOCAL_ORIGIN = 'http://127.0.0.1:5501';
 const MAX_BODY = 1024 * 1024;
 const FORWARDED_HEADERS = [
   'authorization', 'content-type', 'x-idempotency-key', 'x-request-id',
@@ -42,16 +43,20 @@ function createGateway({ env = process.env, fetchImpl = globalThis.fetch } = {})
     const secret = env.DOKE_STAGING_GATEWAY_BYPASS;
     if (typeof secret !== 'string' || !secret.trim()) return error(res, 503, 'DOKE_GATEWAY_NOT_CONFIGURED');
     const method = String(req.method || '').toUpperCase();
-    if (method !== 'GET' && method !== 'POST') return error(res, 405, 'DOKE_GATEWAY_METHOD_FORBIDDEN');
-    if ((headers.origin && headers.origin !== FRONTEND_ORIGIN) ||
+    const local = env.DOKE_ENABLE_LOCAL_ORDER_GATEWAY === '1' && headers.origin === LOCAL_ORIGIN;
+    const preflight = method === 'OPTIONS';
+    const routeMethod = preflight ? String(headers['access-control-request-method'] || '').toUpperCase() : method;
+    if (!['GET','POST'].includes(routeMethod) || (preflight && !local)) return error(res, 405, 'DOKE_GATEWAY_METHOD_FORBIDDEN');
+    if (!local && ((headers.origin && headers.origin !== FRONTEND_ORIGIN) ||
         (method === 'POST' && headers.origin !== FRONTEND_ORIGIN) ||
-        (headers['sec-fetch-site'] && headers['sec-fetch-site'] !== 'same-origin')) {
+        (headers['sec-fetch-site'] && headers['sec-fetch-site'] !== 'same-origin'))) {
       return error(res, 403, 'DOKE_GATEWAY_ORIGIN_FORBIDDEN');
     }
-    const authorization = headers.authorization;
-    if (typeof authorization !== 'string' || !/^Bearer [^\s,]+$/i.test(authorization)) {
-      return error(res, 401, 'DOKE_UNAUTHORIZED');
+    if (local) {
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Origin', LOCAL_ORIGIN);
     }
+    if (!preflight && (typeof headers.authorization !== 'string' || !/^Bearer [^\s,]+$/i.test(headers.authorization))) return error(res, 401, 'DOKE_UNAUTHORIZED');
     let path;
     try {
       const requestUrl = new URL(req.url, FRONTEND_ORIGIN);
@@ -61,9 +66,18 @@ function createGateway({ env = process.env, fetchImpl = globalThis.fetch } = {})
       path = values[0];
       const pathname = path.split('?')[0];
       if (!/^\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*$/.test(pathname) || path.includes('#')) throw new Error();
-      if (!matchRoute(method, pathname)) return error(res, 403, 'DOKE_GATEWAY_ROUTE_FORBIDDEN');
+      if (local && !(/^\/orders(?:\/[A-Za-z0-9_-]+)?$/.test(pathname) && (routeMethod === 'GET' || pathname === '/orders'))) return error(res, 403, 'DOKE_GATEWAY_ROUTE_FORBIDDEN');
+      if (!matchRoute(routeMethod, pathname)) return error(res, 403, 'DOKE_GATEWAY_ROUTE_FORBIDDEN');
     } catch {
       return error(res, 400, 'DOKE_GATEWAY_INVALID_PATH');
+    }
+    if (preflight) {
+      const requested = String(headers['access-control-request-headers'] || '').toLowerCase().split(',').map(h => h.trim()).filter(Boolean);
+      if (requested.some(h => !FORWARDED_HEADERS.includes(h))) return error(res, 403, 'DOKE_GATEWAY_HEADERS_FORBIDDEN');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', FORWARDED_HEADERS.join(', '));
+      res.statusCode = 204;
+      return res.end();
     }
     const url = new URL(path, UPSTREAM);
     if (url.origin !== UPSTREAM) return error(res, 400, 'DOKE_GATEWAY_INVALID_PATH');
