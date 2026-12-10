@@ -29,29 +29,51 @@
   var observedAccount = null;
   var pendingSyncInFlight = null;
   var REMOTE_REFRESH_INTERVAL_MS = 8000;
-  // Retry unresolved remote references with a bounded cooldown, not on every read.
-  var pendingRetryAfter = new Map();
+  // A pending item whose reference the database does not know is retried with a
+  // cooldown and dropped after the third refusal. Both counters live on the
+  // stored item, so reloading the page does not restart them.
   var PENDING_REFERENCE_RETRY_MS = 5 * 60 * 1000;
+  var PENDING_REFERENCE_MAX_MISSES = 3;
+  var REFERENCE_RESOLVED = Object.freeze({ referenceMisses: 0, referenceRetryAfter: 0 });
 
-  function pendingRetryKey(user, phase, item) {
-    return JSON.stringify([String(user.id), phase, String(item.id)]);
+  function canRetryPending(item) {
+    return !(Number(item.referenceRetryAfter || 0) > Date.now());
   }
 
-  function canRetryPending(user, phase, item) {
-    var key = pendingRetryKey(user, phase, item);
-    var until = pendingRetryAfter.get(key);
-    if (until && until > Date.now()) return false;
-    pendingRetryAfter.delete(key);
-    return true;
-  }
-
-  function deferUnresolvedReference(user, phase, item, error) {
+  // Only the database refusal counts. A bare 404 (missing function, proxy)
+  // must never discard pending data.
+  function isUnknownReference(error) {
     var context = error && error.context;
     var status = Number(error && error.status || context && context.status);
-    if (status !== 404) return;
-    pendingRetryAfter.set(pendingRetryKey(user, phase, item), Date.now() + PENDING_REFERENCE_RETRY_MS);
-    // Bound memory even if a session accumulates many unresolved references.
-    if (pendingRetryAfter.size > 512) pendingRetryAfter.delete(pendingRetryAfter.keys().next().value);
+    if (status !== 404 || !context || typeof context.json !== 'function') return Promise.resolve(false);
+    var body = typeof context.clone === 'function' ? context.clone() : context;
+    return Promise.resolve(body.json()).then(function (payload) {
+      return /^DOKE_NOTIFICATION(_[A-Z]+)?_NOT_FOUND$/.test(String(payload && payload.error || ''));
+    }).catch(function () { return false; });
+  }
+
+  // Resolves true when the pending item was given up and removed.
+  function recordUnknownReference(item, error) {
+    return isUnknownReference(error).then(function (unknown) {
+      if (!unknown) return false;
+      var id = String(item.id);
+      var local = readLocal();
+      var stored = local.find(function (entry) { return String(entry.id) === id; });
+      if (!stored) return false;
+      var misses = Number(stored.referenceMisses || 0) + 1;
+      if (misses >= PENDING_REFERENCE_MAX_MISSES) {
+        writeLocal(local.filter(function (entry) { return String(entry.id) !== id; }));
+        dispatchPresentationSnapshot(listLocal({ dismissed: false }));
+        return true;
+      }
+      writeLocal(local.map(function (entry) {
+        return String(entry.id) !== id ? entry : Object.assign({}, entry, {
+          referenceMisses: misses,
+          referenceRetryAfter: Date.now() + PENDING_REFERENCE_RETRY_MS
+        });
+      }));
+      return false;
+    });
   }
 
   function clone(value) {
@@ -704,7 +726,7 @@ function normalizeDemoItems(items) {
       if (!stillCurrent() || !user || !isUuid(user.id) || (account && account !== String(user.id))) return items || [];
       var pendingCreates = (items || []).filter(function (item) {
         if (!item || !item.id || item.syncStatus === 'synced' || !isUuid(item.userId)) return false;
-        return (!item.actorId || String(item.actorId) === String(user.id)) && canRetryPending(user, 'create', item);
+        return (!item.actorId || String(item.actorId) === String(user.id)) && canRetryPending(item);
       });
 
       return pendingCreates.reduce(function (chain, item) {
@@ -712,14 +734,14 @@ function normalizeDemoItems(items) {
           if (!stillCurrent()) return;
           return saveRemote(item).then(function (synced) {
             if (!stillCurrent()) return;
-            saveLocal(Object.assign({}, synced, {
+            saveLocal(Object.assign({}, synced, REFERENCE_RESOLVED, {
               stateSyncStatus: 'synced', pendingStatePatch: null, stateSyncError: ''
             }), 'synced');
           }).catch(function (error) {
             if (!stillCurrent()) return;
-            deferUnresolvedReference(user, 'create', item, error);
             warnRemote(error, 'sincronização pendente');
             saveLocal(Object.assign({}, item, { syncStatus: 'pending', syncError: normalizeText(error && error.message) }), 'pending');
+            return recordUnknownReference(item, error);
           });
         });
       }, Promise.resolve()).then(function () {
@@ -729,7 +751,7 @@ function normalizeDemoItems(items) {
           return item && item.id && item.stateSyncStatus === 'pending'
             && String(item.userId) === String(user.id)
             && item.pendingStatePatch && typeof item.pendingStatePatch === 'object'
-            && canRetryPending(user, 'state', item);
+            && canRetryPending(item);
         });
         return pendingState.reduce(function (chain, item) {
           return chain.then(function () {
@@ -737,17 +759,17 @@ function normalizeDemoItems(items) {
             return updateRemote(item.id, item.pendingStatePatch).then(function (remoteChanged) {
               if (!stillCurrent()) return;
               if (!remoteChanged) throw new Error('Estado remoto da notificação não confirmado.');
-              saveLocal(Object.assign({}, remoteChanged, {
+              saveLocal(Object.assign({}, remoteChanged, REFERENCE_RESOLVED, {
                 stateSyncStatus: 'synced', pendingStatePatch: null, stateSyncError: ''
               }), 'synced');
             }).catch(function (error) {
               if (!stillCurrent()) return;
-              deferUnresolvedReference(user, 'state', item, error);
               warnRemote(error, 'sincronização de estado pendente');
               saveLocal(Object.assign({}, item, {
                 stateSyncStatus: 'pending',
                 stateSyncError: normalizeText(error && error.message)
               }), item.syncStatus || 'synced');
+              return recordUnknownReference(item, error);
             });
           });
         }, Promise.resolve());
@@ -949,7 +971,7 @@ function normalizeDemoItems(items) {
         syncStatus: 'pending',
         syncError: normalizeText(error && error.message)
       }), 'pending');
-      return clone(pending);
+      return recordUnknownReference(pending, error).then(function () { return clone(pending); });
     });
   }
 
@@ -1012,7 +1034,7 @@ function normalizeDemoItems(items) {
 
     return updateRemote(notificationId, patch || {}).then(function (remoteChanged) {
       if (!remoteChanged) throw new Error('Estado remoto da notificação não confirmado.');
-      var synced = saveLocal(Object.assign({}, remoteChanged, {
+      var synced = saveLocal(Object.assign({}, remoteChanged, REFERENCE_RESOLVED, {
         stateSyncStatus: 'synced', pendingStatePatch: null, stateSyncError: ''
       }), 'synced');
       dispatchPresentationSnapshot(listLocal({ dismissed: false }), 'remote-mutation', {
@@ -1029,7 +1051,7 @@ function normalizeDemoItems(items) {
       dispatchPresentationSnapshot(listLocal({ dismissed: false }), 'offline-mutation', {
         freshness: 'DEGRADED', sourceAuthority: 'DERIVED_PRESENTATION', completeSnapshot: true
       });
-      return clone(pending);
+      return recordUnknownReference(pending, error).then(function () { return clone(pending); });
     });
   }
 
