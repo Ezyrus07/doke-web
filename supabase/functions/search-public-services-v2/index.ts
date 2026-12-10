@@ -280,23 +280,31 @@ Deno.serve(async (incomingRequest: Request) => {
     return jsonResponse(req, 502, { error: code, requestId });
   }
 
-  await recordObservation(context.serviceClient, buildObservation({
+  const observation = buildObservation({
     requestId,
     actorClass: context.actorClass,
     outcome: "success",
     latencyMs: rpcLatencyMs,
     request: searchRequest,
     response: data,
-  }));
+  });
+  const response = data as Record<string, unknown>;
 
-  await recordSearchExecuted(context, requestId, searchRequest, data as Record<string, unknown>);
-
-  const responseWithProofs = await attachAnalyticsExposureProofs(
-    data as Record<string, unknown>,
-    requestId,
-    Deno.env.get("DOKE_ANALYTICS_EXPOSURE_SECRET"),
-    Deno.env.get("DOKE_ANALYTICS_EXPOSURE_TTL_SECONDS"),
-  );
+  // Observation and behavior events use separate write contracts. Keep the
+  // event ahead of proof signing and await both branches before responding.
+  const [, responseWithProofs] = await Promise.all([
+    recordObservation(context.serviceClient, observation),
+    (async () => {
+      await recordSearchExecuted(context, requestId, searchRequest, response);
+      const responseWithProofs = await attachAnalyticsExposureProofs(
+        response,
+        requestId,
+        Deno.env.get("DOKE_ANALYTICS_EXPOSURE_SECRET"),
+        Deno.env.get("DOKE_ANALYTICS_EXPOSURE_TTL_SECONDS"),
+      );
+      return responseWithProofs;
+    })(),
+  ]);
   return jsonResponse(req, 200, responseWithProofs);
 });
 
