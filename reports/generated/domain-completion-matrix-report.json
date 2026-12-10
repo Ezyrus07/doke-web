@@ -32,7 +32,7 @@
     "repositories": 27,
     "backendModules": 15,
     "migrations": 189,
-    "packageScripts": 1032,
+    "packageScripts": 1033,
     "staging": {
       "publicTotal": 45,
       "publicRlsDisabled": 0,
@@ -221,7 +221,7 @@
       "id": "GOV-001",
       "name": "Governança, arquitetura e comando central",
       "maturity": 4,
-      "filesMatched": 1317,
+      "filesMatched": 1318,
       "sampleFiles": [
         "docs/ACTIVE-CONTRACTS-INDEX.md",
         "docs/API-ADAPTER-CONTRACT.md",
@@ -256,7 +256,7 @@
         "mock": 613,
         "network": 290,
         "directSupabase": 217,
-        "todo": 39
+        "todo": 40
       },
       "signalFiles": {
         "localStorage": [
@@ -2899,6 +2899,10 @@
             "count": 1
           },
           {
+            "file": "scripts/release-staging-runtime.cjs",
+            "count": 1
+          },
+          {
             "file": "scripts/test-order-payment-hold-contract.js",
             "count": 1
           },
@@ -4002,7 +4006,7 @@
       "id": "SCHED-001",
       "name": "Agenda, disponibilidade e execução do serviço",
       "maturity": 3,
-      "filesMatched": 1228,
+      "filesMatched": 1229,
       "sampleFiles": [
         "assets/js/pages/anunciar-servico.js",
         "assets/js/pages/pedidos/orders-action-panels.js",
@@ -4037,7 +4041,7 @@
         "mock": 352,
         "network": 292,
         "directSupabase": 226,
-        "todo": 19
+        "todo": 20
       },
       "signalFiles": {
         "localStorage": [
@@ -6221,6 +6225,10 @@
           },
           {
             "file": "scripts/audit-stage63a-critical-important-inventory.js",
+            "count": 1
+          },
+          {
+            "file": "scripts/release-staging-runtime.cjs",
             "count": 1
           },
           {
@@ -9512,7 +9520,7 @@
       "id": "APP-001",
       "name": "Aplicativos Android e iOS",
       "maturity": 0,
-      "filesMatched": 2809,
+      "filesMatched": 2811,
       "sampleFiles": [
         ".agents/skills/animation-vocabulary/SKILL.md",
         ".agents/skills/apple-design/SKILL.md",
@@ -9534,11 +9542,11 @@
         ".vscode/settings.json",
         "AGENTS.md",
         "ARCHITECTURE.md",
+        "CLAUDE.md",
         "DELIVERY-REPORT.md",
         "DOKE-SECURITY-LINEAGE-RECOVERY-DELIVERY.md",
         "PATCH-MANIFEST.json",
-        "PROJECT-RULES.md",
-        "REVERT_NOTES.md"
+        "PROJECT-RULES.md"
       ],
       "missingRequiredPaths": [],
       "signals": {
@@ -9547,7 +9555,7 @@
         "mock": 955,
         "network": 742,
         "directSupabase": 643,
-        "todo": 94
+        "todo": 96
       },
       "signalFiles": {
         "localStorage": [
@@ -13934,6 +13942,10 @@
             "count": 1
           },
           {
+            "file": "CLAUDE.md",
+            "count": 1
+          },
+          {
             "file": "assets/css/components/shell/doke-shell-contract.css",
             "count": 1
           },
@@ -14143,6 +14155,10 @@
           },
           {
             "file": "scripts/audit-stage63a-critical-important-inventory.js",
+            "count": 1
+          },
+          {
+            "file": "scripts/release-staging-runtime.cjs",
             "count": 1
           },
           {

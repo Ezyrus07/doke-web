@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "build:static-css": "node scripts/build-static-css.cjs",
+    "release:staging-runtime": "node scripts/release-staging-runtime.cjs",
     "audit:frontend": "node scripts/audit-frontend-contracts.js",
     "audit:frontend:strict": "node scripts/audit-frontend-contracts.js --strict",
     "audit:architecture": "node scripts/audit-project-architecture.js",
