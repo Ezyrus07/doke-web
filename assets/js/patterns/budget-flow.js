@@ -10,7 +10,12 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
   const serviceId = query.get("serviceId") || query.get("id") || query.get("servico") || "";
   const requestedProfessionalId = query.get("professionalId") || query.get("providerId") || "";
   const successUrl = pageRoot.dataset.budgetSuccessUrl || "pedidos.html";
-  const loadingScreen = pageRoot.querySelector("[data-budget-loading]");
+  const submissionStatus = pageRoot.querySelector("[data-budget-submission-status]");
+  const showSubmissionStatus = (message, state) => {
+    submissionStatus.dataset.state = state;
+    submissionStatus.textContent = message;
+    submissionStatus.hidden = !message;
+  };
   const successScreen = pageRoot.querySelector("[data-budget-success]");
   const successOrderLink = pageRoot.querySelector("[data-budget-success-order-link]");
   const successProvider = pageRoot.querySelector("[data-budget-success-provider]");
@@ -831,7 +836,7 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
         const show = (key, value) => { const node = pageRoot.querySelector("[data-budget-review-" + key + "]"); if (node) node.textContent = value; };
         show("description", String(data.get("detalhes") || "").trim());
         const date = String(data.get("data") || "");
-        show("date", [String(data.get("urgencia") || "Sem pressa"), date ? date.split("-").reverse().join("/") : "Data a combinar"].join(" ? "));
+        show("date", [String(data.get("urgencia") || "Sem pressa"), date ? date.split("-").reverse().join("/") : "Data a combinar"].join(" \u00b7 "));
         show("address", summarizeAddress(savedLocation));
         show("files", getSelectedAttachmentFiles().map(file => file.name).join(", ") || "Nenhum anexo");
         recordQuoteCompleted(currentStep);
@@ -914,7 +919,27 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
       }
       if (form.dataset.submitState === "loading" || form.dataset.submitState === "submitted") return;
       form.dataset.submitState = "loading";
-
+      const previousSubmitText = submitButton?.textContent;
+      const body = form.querySelector(".doke-modal-body");
+      const restoreSubmitButton = () => {
+        form.dataset.submitState = "idle";
+        if (body) body.inert = false;
+        if (prevButton) prevButton.disabled = false;
+        if (submitButton) {
+          submitButton.disabled = false;
+          submitButton.removeAttribute("aria-busy");
+          submitButton.textContent = previousSubmitText;
+        }
+      };
+      try {
+      showSubmissionStatus("Enviando sua solicita\u00e7\u00e3o...", "loading");
+      if (body) body.inert = true;
+      if (prevButton) prevButton.disabled = true;
+      if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.setAttribute("aria-busy", "true");
+        submitButton.textContent = "Enviando...";
+      }
       const data = new FormData(form);
       const createdAt = new Date().toISOString();
       const requestCategory = data.get("catégoria") || selectedService?.category || selectedService?.catégory || "";
@@ -924,36 +949,7 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
       const ordersService = window.Doke?.services?.orders;
       const attachmentsRepository = window.Doke?.repositories?.attachments;
       const attachmentFiles = getSelectedAttachmentFiles();
-      try {
-        validateSelectedAttachments(attachmentFiles);
-      } catch (error) {
-        form.dataset.submitState = "idle";
-        window.DokeToast?.error?.(error?.message || "Revise os anexos selecionados.");
-        return;
-      }
-      const previousSubmitText = submitButton?.textContent || "Enviar solicitação";
-      const restoreSubmitButton = () => {
-        form.dataset.submitState = "idle";
-        if (submitButton) {
-          submitButton.disabled = false;
-          submitButton.removeAttribute("aria-busy");
-          submitButton.textContent = previousSubmitText;
-        }
-      };
-      const loadingFeedback = window.DokeSubmissionFeedback?.show?.(loadingScreen, {
-        title: "Enviando solicitação",
-        message: "Está quase lá...",
-        minDuration: 0
-      });
-      const preventLoadingDismiss = (cancelEvent) => {
-        cancelEvent.preventDefault();
-      };
-      loadingScreen?.addEventListener("cancel", preventLoadingDismiss);
-      if (submitButton) {
-        submitButton.disabled = true;
-        submitButton.setAttribute("aria-busy", "true");
-        submitButton.textContent = "Enviando...";
-      }
+      validateSelectedAttachments(attachmentFiles);
 
       const attachments = [];
 
@@ -1030,7 +1026,6 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
         updatedAt: createdAt
       };
 
-      try {
         if (typeof ordersService?.create !== "function") {
           throw new Error("O serviço de pedidos não está disponível. Tente novamente em instantes.");
         }
@@ -1068,22 +1063,18 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
         }
 
         recordQuoteSubmitted(savedOrder);
-        loadingScreen?.removeEventListener("cancel", preventLoadingDismiss);
         safeSetStorage(window.sessionStorage, storageKey, savedOrder);
         safeSetStorage(window.sessionStorage, "doke.quoteOverlay", savedOrder);
-        if (loadingFeedback?.close) {
-          await loadingFeedback.close();
-        }
+        showSubmissionStatus("", "idle");
         form.dataset.submitState = "submitted";
         if (!lifecycle.isLeaving()) showSuccessScreen(savedOrder);
         else window.dispatchEvent(new CustomEvent("doke:quote-success", { detail: { order: savedOrder } }));
       } catch (error) {
-        loadingScreen?.removeEventListener("cancel", preventLoadingDismiss);
-        if (loadingFeedback?.close) {
-          await loadingFeedback.close();
-        }
         restoreSubmitButton();
-        if (!lifecycle.isLeaving()) window.DokeDialog.alert(error?.message || "Não foi possível enviar o orçamento agora.");
+        if (!lifecycle.isLeaving()) {
+          showSubmissionStatus(error?.message || "N\u00e3o foi poss\u00edvel enviar o or\u00e7amento agora. Tente novamente.", "error");
+          submitButton?.focus({ preventScroll: true });
+        }
       } finally {
         lifecycle.onSettled();
       }

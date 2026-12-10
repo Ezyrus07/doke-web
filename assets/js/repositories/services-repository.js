@@ -19,7 +19,6 @@
   var METRIC_VISITOR_SESSION_KEY = 'doke.service-metrics.visitor.v1';
   var cache = null;
   var supabaseClient = null;
-  var supabaseClientAttempted = false;
   var lastRemoteError = null;
   var fixtureServices = [];
 
@@ -76,7 +75,6 @@
     var config = root.DOKE_SUPABASE_CONFIG || {};
     var sdk = root.supabase;
     if (!config.enabled || config.servicesEnabled === false || !config.url || !config.anonKey) {
-      supabaseClientAttempted = true;
       setProviderState('fixture-memory');
       return null;
     }
@@ -85,8 +83,7 @@
       setProviderState('remote-loading');
       return null;
     }
-    if (supabaseClientAttempted) return supabaseClient;
-    supabaseClientAttempted = true;
+    if (supabaseClient) return supabaseClient;
 
     try {
       supabaseClient = root.DokeSupabase && typeof root.DokeSupabase.getClient === 'function'
@@ -945,7 +942,6 @@
 
   if (root.document && typeof root.document.addEventListener === 'function') {
     root.document.addEventListener('doke:supabase-sdk-ready', function () {
-      supabaseClientAttempted = false;
       supabaseClient = null;
       lastRemoteError = null;
       cache = null;

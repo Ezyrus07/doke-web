@@ -1289,6 +1289,8 @@ const getPrimaryNavigationLinks = () =>
   document.querySelectorAll('.sidebar a[href], .bottom-nav a[href], .doke-bottom-nav a[href], [data-header-nav][href]');
 
 const warmPriorityInternalViews = () => {
+  // Native navigation already owns its low-priority document prefetch.
+  if (!isInstantShellNavigationEnabled()) return;
   [
     'perfil-profissional.html',
     'meu-perfil.html',
@@ -1811,7 +1813,11 @@ const runViewInitializer = (label, initializer) => {
 };
 
 const syncLucideIcons = () => {
-  if (!window.lucide?.createIcons) return;
+  if (!window.lucide?.createIcons) {
+    // Optional icon library must not block the application or authentication startup.
+    document.querySelector('script[src*="unpkg.com/lucide"]')?.addEventListener("load", syncLucideIcons, { once: true });
+    return;
+  }
   try {
     window.lucide.createIcons();
   } catch (error) {

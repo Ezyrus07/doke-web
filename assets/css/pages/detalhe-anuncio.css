@@ -926,14 +926,14 @@ body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:is(
   transition: var(--doke-interaction-transition);
 }
 
-.ad-gallery__favorite:hover,
+.ad-gallery__favorite:where(:not(:disabled, [aria-disabled="true"])):hover,
 .ad-gallery__nav:hover {
   transform: translateY(-50%) scale(1.03);
   background: rgba(255, 255, 255, 0.96);
   box-shadow: var(--doke-interaction-shadow-surface);
 }
 
-.ad-gallery__favorite:hover {
+.ad-gallery__favorite:where(:not(:disabled, [aria-disabled="true"])):hover {
   transform: scale(1.018);
 }
 
@@ -1341,7 +1341,7 @@ body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button {
   -webkit-backdrop-filter: blur(10px) saturate(1.15);
 }
 
-body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:hover {
+body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:where(:not(:disabled, [aria-disabled="true"])):hover {
   transform: none;
   background: #fff;
   box-shadow: var(--doke-control-shadow-hover, var(--doke-clean-control-shadow-hover));
@@ -1612,7 +1612,6 @@ body[data-page="detalhe-anuncio"] .ad-gallery__stage img {
 body[data-page="detalhe-anuncio"] .ad-gallery__nav,
 body[data-page="detalhe-anuncio"] .ad-gallery__favorite {
   visibility: visible;
-  opacity: 1;
   z-index: 8;
 }
 
@@ -1769,12 +1768,12 @@ body[data-page="detalhe-anuncio"] .ad-gallery__stage img {
 body[data-page="detalhe-anuncio"] .ad-gallery__nav,
 body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button {
   visibility: visible;
-  opacity: 1;
   z-index: 20;
 }
 
 body[data-page="detalhe-anuncio"] .ad-gallery__nav {
   top: 50%;
+  opacity: 1;
   width: 46px;
   height: 46px;
   transform: translateY(-50%);
@@ -2005,14 +2004,14 @@ body[data-page="detalhe-anuncio"] .provider-card__cta {
     filter: var(--doke-interaction-media-filter);
   }
 
-  body[data-page="detalhe-anuncio"] .ad-gallery__favorite:hover,
+  body[data-page="detalhe-anuncio"] .ad-gallery__favorite:where(:not(:disabled, [aria-disabled="true"])):hover,
   body[data-page="detalhe-anuncio"] .ad-gallery__nav:hover {
     transform: translateY(-50%) scale(1.018);
     border-color: var(--doke-interaction-border);
     box-shadow: var(--doke-interaction-shadow-control);
   }
 
-  body[data-page="detalhe-anuncio"] .ad-gallery__favorite:hover {
+  body[data-page="detalhe-anuncio"] .ad-gallery__favorite:where(:not(:disabled, [aria-disabled="true"])):hover {
     transform: scale(1.018);
   }
 

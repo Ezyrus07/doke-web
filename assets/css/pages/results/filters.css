@@ -83,8 +83,10 @@
 
 .results-check {
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr);
-  align-items: center;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: start;
+  min-width: 0;
+  cursor: pointer;
   gap: 10px;
   min-height: 24px;
   color: #516b88;
@@ -92,38 +94,40 @@
   line-height: 1.25;
 }
 
-.results-check input[type="checkbox"] {
+body.search-results-body .results-filters .results-check input[type="checkbox"] {
   -webkit-appearance: none;
   appearance: none;
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  border: 1.6px solid var(--doke-card-border);
-  border-radius: var(--radius-exact-5);
-  background: #fff;
-  display: inline-grid;
-  place-items: center;
-  cursor: pointer;
+  position: static;
+  inline-size: 20px;
+  block-size: 20px;
+  min-inline-size: 20px;
+  min-block-size: 20px;
+  margin: 1px 0 0;
+  visibility: visible;
+  transform: none;
+  justify-self: start;
+  border-radius: var(--radius-exact-6);
 }
 
-.results-check input[type="checkbox"]::after {
-  content: "";
-  width: 10px;
-  height: 10px;
-  transform: scale(0);
-  transition: transform 0.16s ease;
-  background: center / 10px 10px no-repeat
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6.2 4.4 8.6 10 3'/%3E%3C/svg%3E");
+body.search-results-body .results-filters .results-check input[type="checkbox"]:not(:checked) {
+  border-color: color-mix(in srgb, var(--color-text-muted) 85%, var(--color-white));
+  background: var(--color-white);
 }
 
-.results-check input[type="checkbox"]:checked {
-  border-color: #1f5d93;
-  background: #1f5d93;
-  box-shadow: 0 0 0 3px rgba(31, 93, 147, 0.12);
+@media (hover: hover) and (pointer: fine) {
+  body.search-results-body .results-filters .results-check:hover input[type="checkbox"]:not(:checked, :disabled) {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+  }
 }
 
-.results-check input[type="checkbox"]:checked::after {
-  transform: scale(1);
+body.search-results-body .results-filters .results-check input[type="checkbox"]:focus-visible {
+  box-shadow: none;
+}
+
+.results-filters .results-check span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .results-filters__actions {
@@ -368,40 +372,6 @@
 .results-filters .results-location-group__cep-cancel,
 .results-filters .results-location-group__cep-confirm {
   display: none;
-}
-
-
-/* Resultados filters: checkbox controls must remain visible in every state.
-   The custom checkbox owns a fixed column; text can wrap without collapsing or
-   pushing the input outside the filter panel. */
-.results-filters .results-check {
-  grid-template-columns: 20px minmax(0, 1fr);
-  align-items: start;
-  min-width: 0;
-  cursor: pointer;
-}
-
-.results-filters .results-check input[type="checkbox"] {
-  flex: 0 0 20px;
-  inline-size: 20px;
-  block-size: 20px;
-  min-inline-size: 20px;
-  min-block-size: 20px;
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  position: static;
-  justify-self: start;
-  margin-top: 1px;
-}
-
-.results-filters .results-check span {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.results-filters .results-check input[type="checkbox"]::after {
-  display: block;
 }
 
 

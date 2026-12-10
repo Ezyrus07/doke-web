@@ -509,7 +509,8 @@ body[data-page="detalhe-anuncio"] .detail-related-workers .video-card--four {
    Mobile and tablet portrait must keep the same hierarchy as desktop:
    gallery, title block in the hero surface, then inline metrics. */
 @media (max-width: 760px), (min-width: 561px) and (max-width: 900px) and (orientation: portrait) {
-  body[data-page="detalhe-anuncio"] .ad-detail-hero.detail-surface {
+  body[data-page="detalhe-anuncio"] .ad-detail-hero.detail-surface,
+  body[data-page="detalhe-anuncio"] .ad-detail-hero.detail-surface:hover {
     overflow: hidden;
     background: #fff;
     border: 1px solid rgba(36, 88, 135, 0.06);

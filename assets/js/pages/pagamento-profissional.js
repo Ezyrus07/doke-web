@@ -676,6 +676,13 @@
       panel.hidden = !isActive;
       panel.classList.toggle('is-active', isActive);
       panel.style.display = isActive ? '' : 'none';
+      if (isActive) {
+        const dialog = modal?.querySelector('[role="dialog"]');
+        const title = panel.querySelector('.doke-modal-title[id]');
+        const description = panel.querySelector('.doke-modal-description[id]');
+        if (title) dialog?.setAttribute('aria-labelledby', title.id);
+        if (description) dialog?.setAttribute('aria-describedby', description.id);
+      }
     });
   }
 

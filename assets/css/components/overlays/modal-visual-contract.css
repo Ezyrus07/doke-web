@@ -365,9 +365,9 @@
   width: 100%;
   min-height: var(--doke-modal-visual-control-h);
   height: var(--doke-modal-visual-control-h);
-  border: 0;
+  border: 1px solid transparent;
   border-radius: var(--doke-modal-visual-control-radius);
-  background: var(--doke-modal-visual-soft);
+  background-color: var(--doke-modal-visual-soft);
   color: var(--doke-modal-visual-ink);
   box-shadow: var(--doke-white-control-shadow);
   font: inherit;
@@ -398,8 +398,20 @@
 .doke-modal-surface .ui-select.is-open .ui-select__trigger,
 .doke-modal-surface .ui-select__trigger:focus-visible {
   border-color: transparent;
-  background: #ffffff;
+  background-color: #ffffff;
   box-shadow: var(--doke-white-control-shadow-focus);
+}
+
+
+/* Canonical field states must remain visible on borderless tonal surfaces. */
+.doke-modal-surface :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea, .ui-select__trigger, .doke-select__trigger):not([type="checkbox"]):not([type="radio"]):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.doke-modal-surface :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea, .ui-select__trigger, .doke-select__trigger):not([type="checkbox"]):not([type="radio"])[aria-invalid="true"],
+.doke-modal-surface [data-doke-select-root]:has(> .doke-select__native[aria-invalid="true"]) > .doke-select__trigger {
+  border: 1px solid var(--doke-state-danger-text-form);
 }
 
 .doke-modal-money-field,

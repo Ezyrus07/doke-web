@@ -139,7 +139,7 @@ async function validateLateOrdersAuthority(localMode = false) {
   const order = await orders.create({ serviceId: 'service-test', professionalId: 'professional-test', idempotencyKey: 'key-test' });
   assert.strictEqual(order.id, 'order-test');
   assert.strictEqual(calls.length, 1);
-  assert.strictEqual(calls[0].url, (localMode ? 'https://doke-web-git-codex-kontrat-integration-001-experim-05cf6f-doke1.vercel.app' : '') + '/api/staging-gateway?path=%2Forders');
+  assert.strictEqual(calls[0].url, (localMode ? 'http://127.0.0.1:8788' : '') + '/api/staging-gateway?path=%2Forders');
   if (localMode) assert.strictEqual(calls[0].options.credentials, 'omit');
   assert.strictEqual(calls[0].options.method, 'POST');
   assert.strictEqual(calls[0].options.headers.Authorization, 'Bearer test.header.signature');

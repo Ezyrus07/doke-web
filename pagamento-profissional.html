@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kontrat | Pagamento profissional</title>
-  <link rel="stylesheet" href="assets/css/core/auth-prepaint-guard.css?v=20260719-auth-prepaint-v1">
+  <link rel="stylesheet" href="assets/css/core/auth-prepaint-guard.css?v=20261210-8e88ade20a2a">
     <script src="assets/js/core/header-auth-surface-early.js?v=20260718-real-auth-only-v1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -289,8 +289,8 @@
 
       <div class="payment-submit-state__panel doke-overlay__body doke-modal-body" data-modal-panel="pix" hidden>
         <span class="payment-submit-state__icon payment-submit-state__icon--pix" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.5 4.5 4.5 7.5l3 3 3-3-3-3Z"></path><path d="m16.5 4.5-3 3 3 3 3-3-3-3Z"></path><path d="m7.5 13.5-3 3 3 3 3-3-3-3Z"></path><path d="m16.5 13.5-3 3 3 3 3-3-3-3Z"></path></svg></span>
-        <h2 class="doke-modal-title">Pagamento via Pix</h2>
-        <p class="doke-modal-description">Use o QR Code ou copie o código Pix para pagar com segurança.</p>
+        <h2 class="doke-modal-title" id="payment-modal-pix-title">Pagamento via Pix</h2>
+        <p id="payment-modal-pix-description" class="doke-modal-description">Use o QR Code ou copie o código Pix para pagar com segurança.</p>
         <div class="payment-pix-box" aria-label="QR Code Pix ilustrativo"><span></span><span></span><span></span><span></span></div>
         <div class="payment-pix-code"><code data-pix-code>00020126580014BR.GOV.BCB.PIX0136DOKE-STUDIO-AQUARELA-2805204000053039865406280.005802BR5920STUDIO AQUARELA6009BELO HORIZONTE</code></div>
         <div class="payment-submit-state__actions doke-overlay__actions doke-modal-actions">
@@ -301,14 +301,14 @@
 
       <div class="payment-submit-state__panel doke-overlay__body doke-modal-body" data-modal-panel="error" hidden>
         <span class="payment-submit-state__icon payment-submit-state__icon--error" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg></span>
-        <h2 class="doke-modal-title">Pagamento não confirmado</h2>
-        <p class="doke-modal-description payment-submit-state__error" data-payment-modal-error role="alert" hidden></p>
+        <h2 class="doke-modal-title" id="payment-modal-error-title">Pagamento não confirmado</h2>
+        <p id="payment-modal-error-description" class="doke-modal-description payment-submit-state__error" data-payment-modal-error role="alert" hidden></p>
         <div class="payment-submit-state__actions doke-overlay__actions doke-modal-actions"><button class="doke-btn doke-btn--primary" type="button" data-payment-close>Voltar à cobrança</button></div>
       </div>
       <div class="payment-submit-state__panel doke-overlay__body doke-modal-body" data-modal-panel="success" hidden>
         <span class="payment-submit-state__icon payment-approval-motion" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="payment-approval-track" cx="50" cy="50" r="43"/><circle class="payment-approval-ring" cx="50" cy="50" r="43"/><circle class="payment-approval-fill" cx="50" cy="50" r="35"/><path class="payment-approval-check" d="M32 50l12 12 24-25"/></svg></span>
-        <h2 class="doke-modal-title">Pagamento confirmado</h2>
-        <p class="doke-modal-description" data-payment-success-copy>Seu pagamento de <span data-modal-total>R$ 280,00</span> para Studio Aquarela foi registrado no pedido.</p>
+        <h2 class="doke-modal-title" id="payment-modal-success-title">Pagamento confirmado</h2>
+        <p id="payment-modal-success-description" class="doke-modal-description" data-payment-success-copy>Seu pagamento de <span data-modal-total>R$ 280,00</span> para Studio Aquarela foi registrado no pedido.</p>
         <span class="payment-badge payment-badge--success doke-badge doke-badge--success">Comprovante disponível</span>
         <article class="payment-receipt" data-payment-receipt hidden>
           <strong>Comprovante mockado</strong>

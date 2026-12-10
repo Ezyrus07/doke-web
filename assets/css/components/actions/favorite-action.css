@@ -62,7 +62,7 @@
   .worker-card__favorite,
   .favorite-button,
   .heart-button
-):where(:hover, :focus-visible) {
+):where(:not(:disabled, [aria-disabled="true"])):where(:hover, :focus-visible) {
   background: var(--doke-favorite-bg-hover);
   color: var(--doke-favorite-color-hover);
   transform: var(--doke-interaction-lift-control) var(--doke-interaction-media-scale);
@@ -76,7 +76,7 @@
   .worker-card__favorite,
   .favorite-button,
   .heart-button
-):active {
+):where(:not(:disabled, [aria-disabled="true"])):active {
   transform: scale(0.96);
 }
 

@@ -89,12 +89,12 @@ body[data-page="tornar-profissional"] .doke-form-skeleton {
 }
 body[data-page="anunciar-servico"] .doke-form-skeleton { --form-skeleton-card-shadow: 0 18px 46px rgba(15,55,92,.075); }
 body[data-page="tornar-profissional"] .doke-form-skeleton {
-  --form-skeleton-card-border: 1px solid var(--surface-divider);
-  --form-skeleton-card-shadow: 0 2px 8px rgba(15,45,75,.03);
+  --form-skeleton-card-border: 1px solid transparent;
+  --form-skeleton-card-shadow: var(--doke-surface-shadow);
 }
 body[data-page="verificacao-profissional"] .doke-form-skeleton {
   --form-skeleton-card-padding: clamp(20px, 2vw, 26px);
-  --form-skeleton-card-border: 1px solid var(--surface-divider);
+  --form-skeleton-card-border: 1px solid transparent;
 }
 body[data-page="verificacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__intro {
   min-block-size: 83px;
@@ -150,13 +150,17 @@ body[data-page="avaliacao-profissional"] .doke-form-skeleton .doke-page-hydratio
   body[data-page="tornar-profissional"] .doke-form-skeleton { --form-skeleton-card-shadow: none; }
   body[data-page="tornar-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__form-card { border-inline: 0; }
 }
+@media (max-width: 720px) {
+  body[data-page="verificacao-profissional"] .doke-form-skeleton { --form-skeleton-card-radius: 0; --form-skeleton-card-shadow: none; }
+  body[data-page="verificacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__form-card { border-inline: 0; }
+}
 @media (max-width: 700px) {
   body[data-page="verificacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__intro { padding-inline: 18px; }
   body:is([data-page="anunciar-servico"],[data-page="tornar-profissional"],[data-page="verificacao-profissional"]) .doke-form-skeleton {
     --form-skeleton-card-radius: 0;
     --form-skeleton-card-border: 0;
   }
-  body:is([data-page="tornar-profissional"],[data-page="verificacao-profissional"]) .doke-form-skeleton { --form-skeleton-card-shadow: none; --form-skeleton-card-border: 1px solid var(--surface-divider); }
+  body:is([data-page="tornar-profissional"],[data-page="verificacao-profissional"]) .doke-form-skeleton { --form-skeleton-card-shadow: none; --form-skeleton-card-border: 1px solid transparent; }
   body:is([data-page="tornar-profissional"],[data-page="verificacao-profissional"]) .doke-form-skeleton .doke-page-hydration-skeleton__form-card { border-inline: 0; }
   body[data-page="avaliacao-profissional"] .doke-form-skeleton { --form-skeleton-card-padding: 22px 18px; }
   body[data-page="avaliacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__side-card { grid-template-columns: minmax(0,1fr); min-block-size: 173px; padding: 18px; }

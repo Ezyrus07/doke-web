@@ -17,7 +17,6 @@ body.auth-page {
   --auth-product-radius: 24px;
   --auth-product-control-radius: 14px;
   --auth-product-control-height: 52px;
-  --auth-product-focus: 0 0 0 3px color-mix(in srgb, var(--auth-accent) 16%, transparent);
   background:
     radial-gradient(ellipse at 15% 10%, color-mix(in srgb, var(--auth-product-canvas) 80%, white), transparent 55%),
     linear-gradient(135deg, var(--auth-product-canvas), var(--auth-product-canvas-deep, var(--auth-product-canvas)));
@@ -45,7 +44,7 @@ body.auth-page .auth-card {
   max-width: 460px;
   padding: 32px;
   overflow: hidden;
-  border: 1px solid var(--auth-product-border);
+  border: 0;
   border-radius: var(--auth-product-radius);
   background: var(--auth-product-surface);
   box-shadow: 0 24px 64px rgba(15, 55, 90, 0.10);
@@ -120,23 +119,27 @@ body.auth-page .auth-field > span {
 }
 
 body.auth-page :is(.auth-input, .auth-password) {
-  border: 1px solid var(--auth-product-border);
+  border: 1px solid transparent;
   border-radius: var(--auth-product-control-radius);
-  background: #fbfdff;
+  background: var(--auth-product-soft);
   box-shadow: none;
-  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+  transition: var(--doke-interaction-transition);
 }
 
 body.auth-page :is(.auth-input, .auth-password):hover {
-  border-color: var(--auth-product-border-strong);
-  background: #fff;
-  box-shadow: none;
+  background: var(--auth-product-surface-muted);
 }
 
 body.auth-page :is(.auth-input, .auth-password):focus-within {
-  border-color: color-mix(in srgb, var(--auth-accent) 48%, white);
   background: #fff;
-  box-shadow: var(--auth-product-focus);
+  outline: 2px solid var(--auth-accent);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+body.auth-page :is(.auth-input, .auth-password):has(.doke-input[aria-invalid="true"]),
+body.auth-page .auth-field:has(.auth-field-hint.is-error) .auth-input {
+  border-color: var(--doke-state-danger-border-strong);
 }
 
 body.auth-page :is(.auth-input, .auth-password) .doke-input {
@@ -217,7 +220,7 @@ body.auth-page .auth-note {
 body.auth-page .auth-account-note {
   gap: 5px;
   padding: 13px 14px;
-  border: 1px solid color-mix(in srgb, var(--auth-accent) 14%, white);
+  border: 0;
   border-radius: var(--auth-product-control-radius);
   background: color-mix(in srgb, var(--auth-soft) 70%, white);
   box-shadow: none;
@@ -249,6 +252,10 @@ body.auth-page .auth-check {
 }
 
 body.auth-page :is(.auth-link, .auth-switch-link) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 32px;
+  vertical-align: middle;
   color: var(--auth-accent-strong);
   font-size: inherit;
   font-weight: 750;
@@ -291,24 +298,11 @@ body.auth-page .auth-button {
   border-radius: var(--auth-product-control-radius);
   font-size: 0.93rem;
   font-weight: 800;
-  box-shadow: 0 8px 20px color-mix(in srgb, var(--auth-accent) 18%, transparent);
-  transition: transform 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
-}
-
-body.auth-page .auth-button:not(:disabled):hover {
-  transform: translateY(-1px);
-  box-shadow: 0 12px 26px color-mix(in srgb, var(--auth-accent) 22%, transparent);
 }
 
 body.auth-page .auth-button:focus-visible {
   outline: 2px solid var(--auth-accent);
   outline-offset: 3px;
-}
-
-body.auth-page .auth-button:disabled {
-  transform: none;
-  box-shadow: none;
-  opacity: 0.68;
 }
 
 body.auth-page .auth-footer {

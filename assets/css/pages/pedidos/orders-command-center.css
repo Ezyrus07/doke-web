@@ -3146,7 +3146,6 @@ body.orders-page-shell [data-orders-hydration-count-skeleton] {
 
 body.orders-page-shell [data-orders-hydration-skeleton] :where(.doke-skeleton-line, [data-skeleton-line]),
 body.orders-page-shell [data-orders-hydration-count-skeleton] :where(.doke-skeleton-line, [data-skeleton-line]),
-body.orders-page-shell .orders-card-skeleton__ai-icon,
 body.orders-page-shell .orders-card-skeleton__status-dot {
   animation-delay: 0s;
   animation-duration: var(--doke-loading-duration);
@@ -3445,7 +3444,6 @@ body.orders-page-shell .orders-card-skeleton {
   gap: 0;
   inline-size: 100%;
   min-inline-size: 0;
-  min-block-size: 360px;
   margin: 0;
   overflow: hidden;
   border: 0;
@@ -3552,44 +3550,12 @@ body.orders-page-shell .orders-card-skeleton .orders-skeleton-line--location {
   min-inline-size: 0;
 }
 
-body.orders-page-shell .orders-card-skeleton__ai-pill {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  max-inline-size: 100%;
-  min-block-size: 28px;
-  margin-top: 10px;
-  padding: 0 9px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: rgba(41, 143, 127, 0.08);
-}
-
-body.orders-page-shell .orders-card-skeleton__ai-icon {
-  flex: 0 0 auto;
-  inline-size: 14px;
-  block-size: 14px;
-  border-radius: var(--radius-pill);
-  background:
-    linear-gradient(90deg, rgba(228, 238, 246, 0.88) 0%, var(--doke-loading-sheen) 48%, rgba(228, 238, 246, 0.88) 100%),
-    var(--doke-loading-surface);
-  background-size: 220% 100%;
-  animation-name: doke-component-loading-sheen;
-  animation-iteration-count: infinite;
-}
-
-body.orders-page-shell .orders-card-skeleton .orders-skeleton-line--ai {
-  --doke-skeleton-line-width: 112px;
-  --doke-skeleton-line-height: 11px;
-}
-
 body.orders-page-shell .orders-card-skeleton__actions {
   display: flex;
   align-items: center;
   gap: 10px;
   min-inline-size: 0;
-  padding: 16px 0 0;
+  padding: var(--space-2) 0 0;
   margin: 0;
 }
 
@@ -3598,9 +3564,9 @@ body.orders-page-shell .orders-card-skeleton .orders-skeleton-block--button-seco
   flex: 1 1 0;
   min-inline-size: 0;
   inline-size: auto;
-  min-block-size: var(--control-height-md);
+  min-block-size: var(--control-height-sm);
   --doke-skeleton-line-width: 100%;
-  --doke-skeleton-line-height: var(--control-height-md);
+  --doke-skeleton-line-height: var(--control-height-sm);
   border-radius: var(--radius-pill);
 }
 
@@ -3614,10 +3580,6 @@ body.orders-page-shell .orders-card-skeleton .orders-skeleton-block--button-seco
   body.orders-page-shell .orders-page:not(.is-calendar-expanded) .orders-planner--skeleton .orders-planner__weekdays--skeleton,
   body.orders-page-shell .orders-page:not(.is-calendar-expanded) .orders-planner--skeleton .orders-planner__skeleton-grid {
     display: none;
-  }
-
-  body.orders-page-shell .orders-card-skeleton {
-    min-block-size: 0;
   }
 
   body.orders-page-shell .orders-card-skeleton__top {
@@ -3638,13 +3600,8 @@ body.orders-page-shell .orders-card-skeleton .orders-skeleton-block--button-seco
     --doke-skeleton-line-height: 38px;
   }
 
-  body.orders-page-shell .orders-card-skeleton__ai-pill {
-    min-block-size: 26px;
-    margin-top: 8px;
-  }
-
   body.orders-page-shell .orders-card-skeleton__actions {
-    padding-top: 12px;
+    padding-top: var(--space-2);
   }
 }
 

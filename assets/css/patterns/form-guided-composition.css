@@ -1,5 +1,23 @@
 /* Guided form composition. Existing stepper states and form controls remain authoritative. */
 body[data-page] .doke-guided-layout.doke-form-page-grid:where(:not([hidden])) { display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"steps" "form";gap:var(--space-3,12px);align-items:start;min-width:0; }
+
+/* Status tone follows the authoritative runtime status, not submission success. */
+body[data-page] [data-professional-verification-status="submitted"] .professional-verification-status__badge,
+body[data-page] [data-professional-verification-status="under_review"] .professional-verification-status__badge,
+body[data-page] [data-professional-profile-status="pending_verification"] .become-pro-application-status__badge {
+  background: var(--doke-state-warning-bg);
+  color: var(--doke-state-warning-text);
+}
+body[data-page] [data-professional-verification-status="verified"] .professional-verification-status__badge,
+body[data-page] [data-professional-profile-status="active"] .become-pro-application-status__badge {
+  background: var(--doke-state-success-bg);
+  color: var(--doke-state-success-text-strong);
+}
+body[data-page] [data-professional-verification-status="rejected"] .professional-verification-status__badge,
+body[data-page] [data-professional-profile-status="suspended"] .become-pro-application-status__badge {
+  background: var(--doke-state-danger-bg);
+  color: var(--doke-state-danger-text);
+}
 .doke-guided-layout > .doke-guided-rail { grid-area:steps;min-width:0;align-self:start; }
 .doke-guided-layout > .doke-guided-content { grid-area:form;min-width:0; }
 .doke-guided-rail { padding:var(--space-2,8px);background:var(--color-white,#fff);border:1px solid var(--surface-divider,#e5ebf1);border-radius:var(--radius-lg,12px); }

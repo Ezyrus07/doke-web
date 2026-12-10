@@ -33,7 +33,7 @@
       '/api/staging-gateway'
   });
 
-  var LOCAL_ORDER_GATEWAY = 'https://doke-web-git-codex-kontrat-integration-001-experim-05cf6f-doke1.vercel.app/api/staging-gateway';
+  var LOCAL_ORDER_GATEWAY = 'http://127.0.0.1:8788/api/staging-gateway';
 
   var CANARY_STORAGE_KEYS = Object.freeze({
     ordersWriteEnabled: 'doke.canary.ordersWrite.enabled',

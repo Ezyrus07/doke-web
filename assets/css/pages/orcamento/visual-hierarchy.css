@@ -68,10 +68,12 @@ body[data-page="orcamento"] .budget-check__box {
 body[data-page="orcamento"] .budget-check input:checked + .budget-check__box {
   border-color: var(--budget-blue-strong);
   background: var(--budget-blue-strong);
-  box-shadow: var(--doke-selection-ring);
+  box-shadow: none;
 }
 body[data-page="orcamento"] .budget-check input:focus-visible + .budget-check__box {
-  box-shadow: var(--doke-white-control-shadow-focus);
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 
 /* Supporting blocks are static content inside the form card. */

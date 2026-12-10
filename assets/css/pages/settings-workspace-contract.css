@@ -714,9 +714,10 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-layout .setting
     overflow: hidden;
   }
 
-  body[data-page="configuracoes"].doke-settings-redesign .settings-card {
+  body[data-page="configuracoes"].doke-settings-redesign :is(.settings-card, .settings-panel-bootstrap) {
     border: 1px solid var(--surface-border-subtle);
     border-radius: var(--radius-md);
+    background: var(--color-white);
     box-shadow: none;
   }
 

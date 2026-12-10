@@ -233,6 +233,7 @@
     function renderStatus(verification) {
       currentVerification = verification || null;
       var status = verification && verification.status || 'not_started';
+      root.dataset.professionalVerificationStatus = status;
       var editable = !verification || status === 'not_started';
       if (formLayout) formLayout.hidden = !editable;
       if (statusCard) statusCard.hidden = editable;

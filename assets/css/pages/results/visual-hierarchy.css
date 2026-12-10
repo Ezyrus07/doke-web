@@ -13,7 +13,6 @@ body.search-results-body {
 }
 
 body.search-results-body :is(
-  .results-filters .results-panel,
   .results-summary,
   .results-inline-empty,
   .results-loading,
@@ -29,48 +28,59 @@ body.search-results-body .results-summary__stats {
   box-shadow: none;
 }
 
-body.search-results-body :is(
-  .search-scope__filter-toggle,
-  .results-location-group__cep-input,
-  .results-field select,
-  .results-field .ui-select__trigger,
-  .results-filters .doke-input,
-  .results-filters .doke-select,
-  .results-filters .ui-select__trigger
-) {
+body.search-results-body .search-scope__filter-toggle {
   border: 0;
-  background: var(--results-control-bg);
+  background-color: var(--results-control-bg);
   box-shadow: var(--results-micro-shadow);
 }
 
-body.search-results-body :is(
-  .search-scope__filter-toggle,
+body.search-results-body .search-scope__filter-toggle:not(:disabled):hover {
+  background-color: var(--results-control-bg-hover);
+  box-shadow: var(--results-micro-shadow-hover);
+}
+
+body.search-results-body .search-scope__filter-toggle:focus {
+  box-shadow: var(--results-micro-shadow-focus);
+}
+
+body.search-results-body .results-filters :is(
   .results-location-group__cep-input,
   .results-field select,
-  .results-field .ui-select__trigger,
-  .results-filters .doke-input,
-  .results-filters .doke-select,
-  .results-filters .ui-select__trigger
-):not(:disabled):hover {
-  border: 0;
-  background: var(--results-control-bg-hover);
-  box-shadow: var(--results-micro-shadow-hover);
+  .doke-input,
+  .doke-select,
+  .ui-select__trigger
+) {
+  border: 1px solid transparent;
+  background-color: var(--results-control-bg);
+  box-shadow: none;
+}
+
+body.search-results-body .results-filters :is(
+  .results-location-group__cep-input,
+  .results-field select,
+  .doke-input,
+  .doke-select,
+  .ui-select__trigger
+):not(:disabled):is(:hover, :focus),
+body.search-results-body .results-filters .ui-select.is-open .ui-select__trigger {
+  background-color: var(--results-control-bg-hover);
+  box-shadow: none;
 }
 
 body.search-results-body :is(
   .search-scope__filter-toggle,
-  .results-location-group__cep-input,
-  .results-field select,
-  .results-field .ui-select__trigger,
+  .results-filters .results-location-group__cep-input,
+  .results-filters .results-field select,
   .results-filters .doke-input,
   .results-filters .doke-select,
   .results-filters .ui-select__trigger
-):is(:focus, :focus-visible, :focus-within),
-body.search-results-body .results-filters .ui-select.is-open .ui-select__trigger {
-  border: 0;
-  outline: 0;
-  background: #fff;
-  box-shadow: var(--results-micro-shadow-focus);
+):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+body.search-results-body .results-filters :is(.doke-input, .doke-select, .results-location-group__cep-input)[aria-invalid="true"] {
+  border-color: var(--doke-state-danger-text-form);
 }
 
 body.search-results-body :is(.results-category-chip span, .results-active-chips > *) {
@@ -91,27 +101,6 @@ body.search-results-body .results-category-chip input:checked + span {
 body.search-results-body .results-location-group {
   border: 0;
   box-shadow: none;
-}
-
-body.search-results-body .results-check input[type="checkbox"] {
-  border: 0;
-  box-shadow: var(--results-micro-shadow);
-}
-
-body.search-results-body .results-check input[type="checkbox"]:hover {
-  box-shadow: var(--results-micro-shadow-hover);
-}
-
-body.search-results-body .results-check input[type="checkbox"]:focus-visible {
-  outline: 0;
-  box-shadow: var(--results-micro-shadow-focus);
-}
-
-body.search-results-body .results-check input[type="checkbox"]:checked {
-  border: 0;
-  box-shadow:
-    0 0 0 4px rgba(31, 93, 147, 0.1),
-    0 3px 10px rgba(31, 93, 147, 0.14);
 }
 
 body.search-results-body .results-filters .ui-select__menu,
@@ -142,7 +131,6 @@ body.search-results-body .results-panel__heading {
   body.search-results-body .results-filters .results-panel {
     min-height: 100%;
     border-radius: 0 20px 20px 0;
-    box-shadow: 14px 0 34px rgba(24, 75, 118, 0.1);
   }
 
   body.search-results-body .results-summary__stats {
@@ -161,7 +149,7 @@ body.search-results-body .results-panel__heading {
   }
 }
 
-/* Results closure: search, scope tabs and filter panel rely on elevation, not strokes. */
+/* Results closure: search and scope controls use transparent borders. */
 body.search-results-body :is(.results-searchbar, .doke-results-search__form, .doke-results-search__field, .search-scope, .results-panel, .results-filters, .doke-tab-pill, .doke-filter-pill) {
   border-color: transparent;
 }
@@ -170,9 +158,10 @@ body.search-results-body :is(.doke-results-search__form, .search-scope) {
   box-shadow: none;
 }
 
-body.search-results-body .results-panel {
-  border: var(--doke-surface-border);
-  box-shadow: var(--doke-surface-shadow);
+body.search-results-body .results-filters .results-panel {
+  border: 0;
+  background: var(--color-white);
+  box-shadow: none;
 }
 body.search-results-body .results-filters {
   border: 0;
@@ -193,7 +182,6 @@ body[data-page="resultados"] :is(
 body[data-page="resultados"] :is(.search-scope .doke-tab-pill, .results-filters__actions .doke-btn, .results-filters__close) {
   box-shadow: none;
 }
-body[data-page="resultados"] .results-panel { box-shadow: var(--doke-surface-shadow); }
 
 
 /* Result filter chips and panel actions are flat semantic selectors. */
@@ -231,12 +219,12 @@ body.search-results-body :is(
 
 
 /* Lote 13 — hierarchy alignment with the Home. */
-body.search-results-body :is(.results-summary, .results-filters .results-panel) {
+body.search-results-body .results-main .results-summary {
   border: var(--doke-surface-border);
   box-shadow: var(--doke-surface-shadow);
 }
 
-body.search-results-body :is(.results-summary, .results-filters .results-panel):hover {
+body.search-results-body .results-main .results-summary:hover {
   transform: none;
   box-shadow: var(--doke-surface-shadow);
 }
@@ -262,7 +250,7 @@ body.search-results-body .doke-results-search__scope {
   border-top: 0;
 }
 
-body.search-results-body :is(.results-summary, .results-filters .results-panel) {
+body.search-results-body .results-main .results-summary {
   border: 0;
   box-shadow: var(--doke-shadow-nested-soft);
 }

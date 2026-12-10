@@ -68,9 +68,9 @@ body[data-page="pagamento-profissional"] .payment-main-column {
 /* One restrained workspace instead of a collection of promotional cards. */
 body[data-page="pagamento-profissional"] :is(.payment-main-column > .payment-card, .payment-hydration-skeleton__card),
 body[data-page="pagamento-profissional"] :is(.payment-summary__card, .payment-hydration-skeleton__summary) {
-  border: 1px solid var(--pay-border);
+  border: 1px solid transparent;
   background: #fff;
-  box-shadow: 0 16px 40px rgba(19, 63, 99, 0.07);
+  box-shadow: var(--doke-surface-shadow);
 }
 
 body[data-page="pagamento-profissional"] :is(.payment-main-column > .payment-card, .payment-hydration-skeleton__card) {
@@ -123,7 +123,7 @@ body[data-page="pagamento-profissional"] .payment-method {
   position: relative;
   min-height: 80px;
   padding: 13px 14px;
-  border: 1px solid var(--pay-border);
+  border: var(--doke-selection-border);
   border-radius: 14px;
   background: #fff;
   box-shadow: none;
@@ -131,30 +131,16 @@ body[data-page="pagamento-profissional"] .payment-method {
   transition: border-color 150ms ease, background-color 150ms ease;
 }
 
-body[data-page="pagamento-profissional"] .payment-method::before {
-  content: "";
-  position: absolute;
-  inset-block: 12px;
-  inset-inline-start: -1px;
-  width: 3px;
-  border-radius: 0 4px 4px 0;
-  background: transparent;
-}
-
 body[data-page="pagamento-profissional"] .payment-method:hover {
-  border-color: rgba(35, 99, 146, 0.28);
-  background: var(--pay-subtle);
+  border-color: var(--doke-selection-border-hover);
+  background: var(--doke-selection-bg-hover);
   transform: none;
 }
 
 body[data-page="pagamento-profissional"] .payment-method.is-selected {
-  border-color: var(--pay-border-strong);
-  background: var(--pay-accent-soft);
-  box-shadow: inset 0 0 0 1px rgba(35, 99, 146, 0.035);
-}
-
-body[data-page="pagamento-profissional"] .payment-method.is-selected::before {
-  background: var(--pay-accent);
+  border-color: var(--doke-selection-border-active);
+  background: var(--doke-selection-bg-active);
+  box-shadow: none;
 }
 
 body[data-page="pagamento-profissional"] .payment-method:focus-within {
@@ -258,30 +244,11 @@ body[data-page="pagamento-profissional"] .payment-field label {
   font-weight: 800;
 }
 
-body[data-page="pagamento-profissional"] .payment-field .doke-input {
-  min-height: 48px;
-  border: 1px solid var(--pay-border);
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: inset 0 1px 2px rgba(15, 55, 90, 0.025);
-  color: var(--pay-ink);
-}
-
-body[data-page="pagamento-profissional"] .payment-field .doke-input:not(:disabled):hover {
-  border-color: rgba(35, 99, 146, 0.28);
-  background: #fff;
-  box-shadow: inset 0 1px 2px rgba(15, 55, 90, 0.025);
-}
-
-body[data-page="pagamento-profissional"] .payment-field .doke-input:is(:focus, :focus-visible) {
-  border-color: rgba(35, 99, 146, 0.52);
-  background: #fff;
-  box-shadow: 0 0 0 3px rgba(35, 99, 146, 0.10);
-}
-
-body[data-page="pagamento-profissional"] .payment-field .doke-input::placeholder {
-  color: #9aabba;
-  opacity: 1;
+/* White fields on a contrasting card region consume shared form states. */
+body[data-page="pagamento-profissional"] .payment-card-fields {
+  --doke-form-control-min-height: 48px;
+  --border-interactive: 1px solid transparent;
+  --border-color-selected: transparent;
 }
 
 /* Points are a discount utility; they must not compete with payment selection. */
@@ -299,21 +266,23 @@ body[data-page="pagamento-profissional"] .payment-points__icon {
 }
 
 /* Confirmation is a consequence acknowledgement, not a promotional surface. */
-body[data-page="pagamento-profissional"] .payment-review {
-  box-shadow: 0 16px 40px rgba(19, 63, 99, 0.07);
-}
 
 body[data-page="pagamento-profissional"] .payment-confirm-check {
   min-height: 72px;
   padding: 15px 16px;
-  border: 1px solid var(--pay-border);
+  border: var(--doke-selection-border);
   border-radius: 13px;
   background: #fff;
 }
 
+body[data-page="pagamento-profissional"] .payment-confirm-check:hover {
+  border-color: var(--doke-selection-border-hover);
+  background: var(--doke-selection-bg-hover);
+}
+
 body[data-page="pagamento-profissional"] .payment-confirm-check:has(input:checked) {
-  border-color: rgba(35, 99, 146, 0.26);
-  background: var(--pay-accent-soft);
+  border-color: var(--doke-selection-border-active);
+  background: var(--doke-selection-bg-active);
 }
 
 body[data-page="pagamento-profissional"] .payment-confirm-check:focus-within {
@@ -513,10 +482,6 @@ body[data-page="pagamento-profissional"] .payment-summary__submit {
   font-weight: 850;
 }
 
-body[data-page="pagamento-profissional"] .payment-summary__submit[disabled] {
-  opacity: 0.54;
-}
-
 body[data-page="pagamento-profissional"] .payment-summary__microcopy {
   display: flex;
   align-items: center;
@@ -590,13 +555,13 @@ body[data-page="pagamento-profissional"] .payment-pix-box {
   margin: 18px auto;
   border: 10px solid #fff;
   border-radius: 16px;
-  box-shadow: 0 0 0 1px var(--pay-border), 0 10px 24px rgba(19, 63, 99, 0.08);
+  box-shadow: none;
 }
 
 body[data-page="pagamento-profissional"] .payment-pix-code {
   margin: 0;
   padding: 12px 13px;
-  border: 1px solid var(--pay-border);
+  border: 1px solid transparent;
   border-radius: 12px;
   background: var(--pay-subtle);
   text-align: left;
@@ -717,7 +682,7 @@ body[data-page="pagamento-profissional"] .payment-context-state {
   border: 1px solid var(--pay-border);
   border-radius: 18px;
   background: #fff;
-  box-shadow: 0 14px 34px rgba(19, 63, 99, 0.06);
+  box-shadow: var(--doke-surface-shadow);
 }
 
 body[data-page="pagamento-profissional"] .payment-context-state--error {
@@ -787,8 +752,7 @@ body[data-page="pagamento-profissional"] .payment-context-state__content {
     margin-inline: 0;
   }
 
-  body[data-page="pagamento-profissional"] :is(.payment-main-column > .payment-card, .payment-hydration-skeleton__card),
-  body[data-page="pagamento-profissional"] :is(.payment-summary__card, .payment-hydration-skeleton__summary) {
+  body[data-page="pagamento-profissional"] :is(.payment-main-column > .payment-card, .payment-hydration-skeleton__card, .payment-summary__card, .payment-hydration-skeleton__summary) {
     border-inline: 0;
     border-radius: 0;
     box-shadow: none;

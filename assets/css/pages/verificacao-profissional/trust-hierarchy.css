@@ -54,7 +54,7 @@ body[data-page="verificacao-profissional"] .professional-verification-layout {
 body[data-page="verificacao-profissional"] .professional-verification-form-card {
   position: relative;
   overflow: hidden;
-  border: 1px solid var(--verification-trust-border);
+  border: 1px solid transparent;
   border-radius: 24px;
   background: #fff;
   box-shadow: var(--doke-surface-shadow);
@@ -207,33 +207,12 @@ body[data-page="verificacao-profissional"] .professional-verification-field > sp
   font-weight: 650;
 }
 
-body[data-page="verificacao-profissional"] .professional-verification-field :is(.doke-input, .doke-select, .doke-textarea, .ui-select__trigger) {
-  min-height: 48px;
-  border: 1px solid var(--verification-trust-border);
-  border-radius: 13px;
-  background: #fff;
-  color: var(--verification-trust-ink);
-  box-shadow: inset 0 1px 2px rgba(15, 55, 90, 0.025);
+body[data-page="verificacao-profissional"] .professional-verification-field {
+  --doke-form-control-min-height: 48px;
+  --doke-form-control-radius: 13px;
 }
 
-body[data-page="verificacao-profissional"] .professional-verification-field :is(.doke-input, .doke-select, .doke-textarea, .ui-select__trigger):not(:disabled):hover {
-  border-color: rgba(35, 99, 146, 0.30);
-  background: #fff;
-  box-shadow: inset 0 1px 2px rgba(15, 55, 90, 0.025);
-}
 
-body[data-page="verificacao-profissional"] .professional-verification-field :is(.doke-input, .doke-select, .doke-textarea, .ui-select__trigger):is(:focus, :focus-visible),
-body[data-page="verificacao-profissional"] .professional-verification-field .ui-select.is-open .ui-select__trigger {
-  border-color: rgba(35, 99, 146, 0.52);
-  outline: 0;
-  background: #fff;
-  box-shadow: 0 0 0 3px rgba(35, 99, 146, 0.10);
-}
-
-body[data-page="verificacao-profissional"] .professional-verification-field :is(.doke-input, .doke-textarea)::placeholder {
-  color: #9aabba;
-  opacity: 1;
-}
 
 /* Document collection: explicit targets, clear file-state feedback, no promo-card treatment. */
 body[data-page="verificacao-profissional"] .professional-verification-upload-grid {
@@ -479,18 +458,10 @@ body[data-page="verificacao-profissional"] .professional-verification-status {
   gap: 10px;
   padding: clamp(24px, 4vw, 34px);
   overflow: hidden;
-  border: 1px solid var(--verification-trust-border);
-  border-radius: 20px;
-  background: #fff;
-  box-shadow: 0 16px 44px rgba(19, 63, 99, 0.09);
-}
-
-body[data-page="verificacao-profissional"] .professional-verification-status::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  background: var(--verification-trust-accent);
+  border: 0;
+  border-radius: 24px;
+  background: var(--color-surface-raised, #fff);
+  box-shadow: var(--doke-surface-shadow);
 }
 
 body[data-page="verificacao-profissional"] .professional-verification-status__badge {
@@ -554,7 +525,7 @@ body[data-page="verificacao-profissional"] .professional-verification-submission
 }
 
 body[data-page="verificacao-profissional"] .professional-verification-success-modal__dialog {
-  border: 1px solid var(--verification-trust-border);
+  border: 0;
   border-radius: 22px;
   box-shadow: var(--doke-overlay-shadow);
 }
@@ -563,7 +534,7 @@ body[data-page="verificacao-profissional"] .professional-verification-success__s
   display: grid;
   gap: 5px;
   padding: 14px 16px;
-  border: 1px solid rgba(35, 99, 146, 0.12);
+  border: 0;
   border-radius: 12px;
   background: var(--verification-trust-accent-soft);
   box-shadow: none;

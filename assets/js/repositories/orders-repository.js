@@ -13,10 +13,12 @@
   var FALLBACK_URL = 'assets/data/mock-orders.json';
   var cache = null;
   var cacheAuthority = '';
+  var remoteReadInFlight = null;
+  var observedReadAuthority = null;
+  var readAccountRevision = 0;
   var PROVIDER_ATTRIBUTE = 'data-doke-orders-provider';
   var REMOTE_TABLE = 'orders';
   var supabaseClient = null;
-  var supabaseClientAttempted = false;
   var lastRemoteError = null;
 
   function clone(value) {
@@ -187,6 +189,16 @@
 
   function authorityKey(policy) {
     return JSON.stringify([policy.provider, policy.environment, policy.actorId, policy.actorRole]);
+  }
+
+  function observeReadAuthority() {
+    var current = authorityKey(getProviderPolicy());
+    if (observedReadAuthority !== current) {
+      observedReadAuthority = current;
+      readAccountRevision += 1;
+      remoteReadInFlight = null;
+    }
+    return current;
   }
 
   function assertSameAuthority(policy) {
@@ -487,8 +499,7 @@
       setProviderState(policy.mockDevelopmentActive ? 'mock-development' : 'blocked');
       return null;
     }
-    if (supabaseClientAttempted) return supabaseClient;
-    supabaseClientAttempted = true;
+    if (supabaseClient) return supabaseClient;
     var config = root.DOKE_SUPABASE_CONFIG || {};
     var sdk = root.supabase;
     if (!config.enabled || config.ordersEnabled === false || !config.url || !config.anonKey || !sdk || typeof sdk.createClient !== 'function') {
@@ -675,6 +686,8 @@
   function load(options) {
     options = options || {};
     var policy = getProviderPolicy();
+    var key = observeReadAuthority();
+    var revision = readAccountRevision;
     if (policy.mockDevelopmentActive) return loadLocal(options);
     if (!policy.remoteReadActive) return Promise.reject(readAuthorityError());
     var client = getSupabaseClient();
@@ -682,8 +695,15 @@
     var localDrafts = readLocal().filter(function (item) {
       return isOwnedLocalDraft(item, policy);
     });
-    return fetchRemoteOrders(policy).then(function (remote) {
+    var entry = remoteReadInFlight;
+    if (!entry || entry.key !== key || entry.revision !== revision) {
+      entry = { key: key, revision: revision, promise: fetchRemoteOrders(policy) };
+      remoteReadInFlight = entry;
+      entry.promise.then(function () { if (remoteReadInFlight === entry) remoteReadInFlight = null; }, function () { if (remoteReadInFlight === entry) remoteReadInFlight = null; });
+    }
+    return entry.promise.then(function (remote) {
       assertSameAuthority(policy);
+      if (revision !== readAccountRevision) throw readAuthorityError("Orders account changed during read.");
       lastRemoteError = null;
       // Remote rows are authoritative; never merge local fields into an existing row.
       var ids = new Set((remote || []).map(function (item) { return item.id; }));
@@ -830,6 +850,7 @@
         lastError: lastRemoteError ? normalizeText(lastRemoteError.message) : ''
       });
     },
-    clearCache: function () { cache = null; cacheAuthority = ''; }
+    clearCache: function () { cache = null; cacheAuthority = ''; remoteReadInFlight = null; }
   });
+  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('doke:auth-session-change', observeReadAuthority);
 })();

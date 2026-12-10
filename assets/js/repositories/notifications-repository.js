@@ -23,10 +23,36 @@
   var realtimeChannel = null;
   var realtimeUserId = '';
   var remoteRefreshTimer = null;
-  var remoteRefreshInFlight = false;
+  var remoteRefreshInFlight = null;
   var remoteListInFlight = null;
   var accountRevision = 0;
+  var observedAccount = null;
+  var pendingSyncInFlight = null;
   var REMOTE_REFRESH_INTERVAL_MS = 8000;
+  // Retry unresolved remote references with a bounded cooldown, not on every read.
+  var pendingRetryAfter = new Map();
+  var PENDING_REFERENCE_RETRY_MS = 5 * 60 * 1000;
+
+  function pendingRetryKey(user, phase, item) {
+    return JSON.stringify([String(user.id), phase, String(item.id)]);
+  }
+
+  function canRetryPending(user, phase, item) {
+    var key = pendingRetryKey(user, phase, item);
+    var until = pendingRetryAfter.get(key);
+    if (until && until > Date.now()) return false;
+    pendingRetryAfter.delete(key);
+    return true;
+  }
+
+  function deferUnresolvedReference(user, phase, item, error) {
+    var context = error && error.context;
+    var status = Number(error && error.status || context && context.status);
+    if (status !== 404) return;
+    pendingRetryAfter.set(pendingRetryKey(user, phase, item), Date.now() + PENDING_REFERENCE_RETRY_MS);
+    // Bound memory even if a session accumulates many unresolved references.
+    if (pendingRetryAfter.size > 512) pendingRetryAfter.delete(pendingRetryAfter.keys().next().value);
+  }
 
   function clone(value) {
     if (value == null) return value;
@@ -670,39 +696,53 @@ function normalizeDemoItems(items) {
   function synchronizePending(items) {
     var client = getSupabaseClient();
     if (!client) return Promise.resolve(items || []);
+    var account = normalizeText((getSessionUser() || {}).id);
+    var revision = accountRevision;
+    function stillCurrent() { return revision === accountRevision && account === normalizeText((getSessionUser() || {}).id); }
 
     return getCurrentSupabaseUser(client).then(function (user) {
-      if (!user || !isUuid(user.id)) return items || [];
+      if (!stillCurrent() || !user || !isUuid(user.id) || (account && account !== String(user.id))) return items || [];
       var pendingCreates = (items || []).filter(function (item) {
         if (!item || !item.id || item.syncStatus === 'synced' || !isUuid(item.userId)) return false;
-        return !item.actorId || String(item.actorId) === String(user.id);
+        return (!item.actorId || String(item.actorId) === String(user.id)) && canRetryPending(user, 'create', item);
       });
 
       return pendingCreates.reduce(function (chain, item) {
         return chain.then(function () {
+          if (!stillCurrent()) return;
           return saveRemote(item).then(function (synced) {
+            if (!stillCurrent()) return;
             saveLocal(Object.assign({}, synced, {
               stateSyncStatus: 'synced', pendingStatePatch: null, stateSyncError: ''
             }), 'synced');
           }).catch(function (error) {
+            if (!stillCurrent()) return;
+            deferUnresolvedReference(user, 'create', item, error);
             warnRemote(error, 'sincronização pendente');
             saveLocal(Object.assign({}, item, { syncStatus: 'pending', syncError: normalizeText(error && error.message) }), 'pending');
           });
         });
       }, Promise.resolve()).then(function () {
+        if (!stillCurrent()) return;
         var refreshed = readLocal();
         var pendingState = refreshed.filter(function (item) {
           return item && item.id && item.stateSyncStatus === 'pending'
-            && item.pendingStatePatch && typeof item.pendingStatePatch === 'object';
+            && String(item.userId) === String(user.id)
+            && item.pendingStatePatch && typeof item.pendingStatePatch === 'object'
+            && canRetryPending(user, 'state', item);
         });
         return pendingState.reduce(function (chain, item) {
           return chain.then(function () {
+            if (!stillCurrent()) return;
             return updateRemote(item.id, item.pendingStatePatch).then(function (remoteChanged) {
+              if (!stillCurrent()) return;
               if (!remoteChanged) throw new Error('Estado remoto da notificação não confirmado.');
               saveLocal(Object.assign({}, remoteChanged, {
                 stateSyncStatus: 'synced', pendingStatePatch: null, stateSyncError: ''
               }), 'synced');
             }).catch(function (error) {
+              if (!stillCurrent()) return;
+              deferUnresolvedReference(user, 'state', item, error);
               warnRemote(error, 'sincronização de estado pendente');
               saveLocal(Object.assign({}, item, {
                 stateSyncStatus: 'pending',
@@ -711,8 +751,22 @@ function normalizeDemoItems(items) {
             });
           });
         }, Promise.resolve());
-      }).then(function () { return readLocal(); });
+      }).then(function () { return stillCurrent() ? readLocal() : []; });
     });
+  }
+
+  function schedulePendingSync(items, account, revision) {
+    if (!account || pendingSyncInFlight) return;
+    if (!(items || []).some(function (item) { return item && (item.syncStatus === "pending" || item.stateSyncStatus === "pending"); })) return;
+    var entry = { account: account, revision: revision };
+    pendingSyncInFlight = entry;
+    entry.promise = synchronizePending(items).then(function (result) {
+      if (revision !== accountRevision || account !== normalizeText((getSessionUser() || {}).id)) return;
+      cache = null;
+      return result;
+    }).catch(function (error) {
+      if (revision === accountRevision && account === normalizeText((getSessionUser() || {}).id)) warnRemote(error, "sincronizacao em segundo plano");
+    }).finally(function () { if (pendingSyncInFlight === entry) pendingSyncInFlight = null; });
   }
 
   function loadBase(options) {
@@ -757,6 +811,7 @@ function normalizeDemoItems(items) {
     // Share the confirmed remote read across inbox, badge and bootstrap.
     // Demo and unknown-account reads retain their independent semantics.
     var account = normalizeText((getSessionUser() || {}).id);
+    if (observedAccount === null) observedAccount = account;
     var revision = accountRevision;
     var share = Boolean(account) && !isStaticDemoEnabled();
     function assertCurrentAccount() {
@@ -776,14 +831,12 @@ function normalizeDemoItems(items) {
         // Persist the entire confirmed list once, preserving pending local state.
         if (remote.length) writeLocal(mergeById(readLocal(), remote));
         cache = mergeById(base, readLocal(), remote);
-        return synchronizePending(cache).then(function () {
-          assertCurrentAccount();
-          cache = mergeById(base, readLocal(), remote);
-          dispatchPresentationSnapshot(cache, 'remote-list', {
-            freshness: 'FRESH', sourceAuthority: 'DERIVED_PRESENTATION', completeSnapshot: true
-          });
-          return clone(cache);
+        dispatchPresentationSnapshot(cache, 'remote-list', {
+          freshness: 'FRESH', sourceAuthority: 'DERIVED_PRESENTATION', completeSnapshot: true
         });
+        var confirmed = clone(cache);
+        schedulePendingSync(confirmed, account, revision);
+        return confirmed;
       });
       if (share) {
         var entry = { account: account, revision: revision, promise: task };
@@ -1048,7 +1101,11 @@ function normalizeDemoItems(items) {
     unreadCount: unreadCount,
     isStaticDemoEnabled: isStaticDemoEnabled,
     cleanupLegacyStaticMocks: cleanupLegacyStaticMocks,
-    syncPending: function () { return synchronizePending(readLocal()); },
+    syncPending: function () {
+      var account = normalizeText((getSessionUser() || {}).id);
+      if (pendingSyncInFlight && pendingSyncInFlight.account === account && pendingSyncInFlight.revision === accountRevision) return pendingSyncInFlight.promise;
+      return synchronizePending(readLocal());
+    },
     subscribe: function () {
       var client = getSupabaseClient();
       if (!client) return Promise.resolve(null);
@@ -1067,15 +1124,21 @@ function normalizeDemoItems(items) {
   });
 
   function refreshRemoteNotifications(reason) {
-    if (remoteRefreshInFlight || !getSupabaseClient()) return Promise.resolve([]);
-    remoteRefreshInFlight = true;
+    if (!getSupabaseClient()) return Promise.resolve([]);
+    var account = normalizeText((getSessionUser() || {}).id);
+    var revision = accountRevision;
+    if (remoteRefreshInFlight && remoteRefreshInFlight.account === account && remoteRefreshInFlight.revision === revision) return remoteRefreshInFlight.promise;
+    var entry = { account: account, revision: revision };
+    remoteRefreshInFlight = entry;
     cache = null;
-    return load({ fresh: true }).catch(function (error) {
+    entry.promise = load({ fresh: true }).catch(function (error) {
+      if (error && error.code === 'NOTIFICATION_ACCOUNT_CHANGED') return [];
       warnRemote(error, reason || 'sincronização de notificações');
       return [];
     }).finally(function () {
-      remoteRefreshInFlight = false;
+      if (remoteRefreshInFlight === entry) remoteRefreshInFlight = null;
     });
+    return entry.promise;
   }
 
   function startRemoteRefreshLoop() {
@@ -1095,9 +1158,13 @@ function normalizeDemoItems(items) {
   else root.setTimeout(bootstrapRemoteNotifications, 0);
 
   document.addEventListener('doke:auth-session-change', function () {
+    var nextAccount = normalizeText((getSessionUser() || {}).id);
+    if (observedAccount !== null && nextAccount === observedAccount) return;
+    observedAccount = nextAccount;
     stopRealtime();
     accountRevision += 1;
     remoteListInFlight = null;
+    pendingSyncInFlight = null;
     cache = null;
     root.setTimeout(bootstrapRemoteNotifications, 0);
   });

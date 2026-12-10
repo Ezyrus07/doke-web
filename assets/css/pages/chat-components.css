@@ -44,6 +44,20 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(
   box-shadow: none;
 }
 
+/* Overflow controls retain chat geometry but use the flat menu surface. */
+body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-thread__action, .community-room-thread__action).doke-more-button {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-thread__action, .community-room-thread__action).doke-more-button:where(:not(:disabled, [aria-disabled="true"])):is(:hover, :focus-visible, [aria-expanded="true"]) {
+  border-color: transparent;
+  background: var(--doke-flat-hover-bg);
+  color: var(--doke-interaction-text);
+  box-shadow: none;
+}
+
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(
   .messages-sidebar-tools__menu,
   .messages-sidebar-tools__filter,

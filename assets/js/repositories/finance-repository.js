@@ -26,7 +26,6 @@
   var FINANCE_SANDBOX_PROJECT_REF = 'zwkczgewzbsorbrjuzpb';
 
   var supabaseClient = null;
-  var supabaseClientAttempted = false;
   var lastRemoteError = null;
   var walletLoadPromise = null;
   var paymentsLoadPromise = null;
@@ -113,8 +112,7 @@
   }
 
   function getSupabaseClient() {
-    if (supabaseClientAttempted) return supabaseClient;
-    supabaseClientAttempted = true;
+    if (supabaseClient) return supabaseClient;
     var config = root.DOKE_SUPABASE_CONFIG || {};
     var sdk = root.supabase;
     if (!config.enabled || config.walletEnabled === false || config.paymentsEnabled === false || !config.url || !config.anonKey || !sdk || typeof sdk.createClient !== 'function') {

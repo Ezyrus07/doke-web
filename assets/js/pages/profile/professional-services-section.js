@@ -342,7 +342,7 @@
 
     var menuId = 'profile-service-menu-' + clean(service.id).replace(/[^a-zA-Z0-9_-]+/g, '-');
     var trigger = document.createElement('button');
-    trigger.className = 'profile-service-card__menu-trigger doke-icon-btn doke-icon-btn--soft';
+    trigger.className = 'profile-service-card__menu-trigger doke-icon-btn doke-icon-btn--flat doke-more-button';
     trigger.type = 'button';
     trigger.dataset.profileServiceMenuTrigger = '';
     trigger.setAttribute('aria-label', 'Abrir ações do anúncio');

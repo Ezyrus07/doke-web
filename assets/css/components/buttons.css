@@ -296,14 +296,14 @@
   align-items: center;
   justify-content: center;
   gap: 0;
-  min-width: calc(var(--icon-button-size) + 12px);
+  min-width: var(--icon-button-size);
   min-height: var(--icon-button-size);
-  padding-inline: 12px;
+  padding: 0;
   border: 0;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.96);
+  background: transparent;
   color: var(--color-text-strong);
-  box-shadow: var(--doke-elevation-surface);
+  box-shadow: none;
 }
 
 :is(.doke-more-button):where(:not(:disabled, [aria-disabled="true"])):where(:hover, :focus-visible, [aria-expanded="true"]) {

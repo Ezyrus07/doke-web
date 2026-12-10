@@ -1191,7 +1191,7 @@
 
         const toggle = document.createElement('button');
         toggle.type = 'button';
-        toggle.className = 'notification-card__context-toggle doke-icon-btn doke-icon-btn--flat';
+        toggle.className = 'notification-card__context-toggle doke-icon-btn doke-icon-btn--flat doke-more-button';
         toggle.setAttribute('aria-label', 'Mais ações da notificação');
         toggle.setAttribute('aria-expanded', 'false');
         toggle.setAttribute('aria-controls', actions.id);

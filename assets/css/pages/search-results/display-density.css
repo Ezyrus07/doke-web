@@ -254,7 +254,6 @@ body.search-results-body .results-layout[data-results-mode="workers"] .results-g
     overflow-y: auto;
     border-radius: var(--radius-xl) var(--radius-xl) 0 0;
     padding: 18px 18px calc(env(safe-area-inset-bottom, 0px) + 18px);
-    box-shadow: 0 -18px 40px rgba(13, 33, 58, 0.18);
   }
 
   body.search-results-body .results-filters-backdrop {
@@ -268,60 +267,4 @@ body.search-results-body .results-layout[data-results-mode="workers"] .results-g
   body.search-results-body .results-filters-backdrop[hidden] {
     display: none;
   }
-}
-
-
-/* Final filter checkbox visibility contract.
-   display-density.css is loaded late in resultados.html, so this rule guarantees
-   unchecked filter checkboxes keep a visible box instead of disappearing into
-   the white panel background. */
-body.search-results-body .results-filters .results-check {
-  grid-template-columns: 20px minmax(0, 1fr);
-  align-items: start;
-  column-gap: 10px;
-}
-
-body.search-results-body .results-filters .results-check input[type="checkbox"] {
-  -webkit-appearance: none;
-  appearance: none;
-  position: static;
-  display: inline-grid;
-  place-items: center;
-  inline-size: 20px;
-  block-size: 20px;
-  min-inline-size: 20px;
-  min-block-size: 20px;
-  margin: 1px 0 0;
-  opacity: 1;
-  visibility: visible;
-  border: 1.6px solid rgba(104, 133, 166, 0.42);
-  border-radius: var(--radius-exact-6);
-  background: #ffffff;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.92), 0 2px 6px rgba(31, 78, 122, 0.06);
-}
-
-body.search-results-body .results-filters .results-check input[type="checkbox"]::after {
-  content: "";
-  display: block;
-  inline-size: 10px;
-  block-size: 10px;
-  transform: scale(0);
-  transition: transform 0.16s ease;
-  background: center / 10px 10px no-repeat
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6.2 4.4 8.6 10 3'/%3E%3C/svg%3E");
-}
-
-body.search-results-body .results-filters .results-check input[type="checkbox"]:checked {
-  border-color: #1f5d93;
-  background: #1f5d93;
-  box-shadow: 0 0 0 3px rgba(31, 93, 147, 0.12);
-}
-
-body.search-results-body .results-filters .results-check input[type="checkbox"]:checked::after {
-  transform: scale(1);
-}
-
-body.search-results-body .results-filters .results-check span {
-  min-width: 0;
-  overflow-wrap: anywhere;
 }

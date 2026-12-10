@@ -13,6 +13,10 @@
   var FALLBACK_URL = 'assets/data/mock-messages.json';
   var cache = null;
   var cacheAuthority = '';
+  var cacheAccount = '';
+  var observedReadAccount = null;
+  var readAccountRevision = 0;
+  var remoteReadInFlight = null;
   var fixtureMemory = [];
   var fixtureMemoryInitialized = false;
 
@@ -271,7 +275,6 @@
   var REMOTE_CONVERSATIONS_TABLE = 'conversations';
   var REMOTE_MESSAGES_TABLE = 'messages';
   var supabaseClient = null;
-  var supabaseClientAttempted = false;
   var lastRemoteError = null;
 
   function isUuid(value) {
@@ -281,6 +284,19 @@
   function getAuthorityMode() {
     var user = getSessionUser();
     return user && isUuid(user.id) ? 'remote-only' : 'fixture-memory';
+  }
+
+  function observeReadAccount() {
+    var account = normalizeText((getSessionUser() || {}).id);
+    if (observedReadAccount !== account) {
+      observedReadAccount = account;
+      readAccountRevision += 1;
+      remoteReadInFlight = null;
+      cache = null;
+      cacheAuthority = "";
+      cacheAccount = "";
+    }
+    return account;
   }
 
   function createAuthorityError(message) {
@@ -316,8 +332,7 @@
   }
 
   function getSupabaseClient() {
-    if (supabaseClientAttempted) return supabaseClient;
-    supabaseClientAttempted = true;
+    if (supabaseClient) return supabaseClient;
     var config = root.DOKE_SUPABASE_CONFIG || {};
     var sdk = root.supabase;
     if (!config.enabled || config.messagesEnabled === false || !config.url || !config.anonKey || !sdk || typeof sdk.createClient !== 'function') {
@@ -447,11 +462,11 @@
     });
   }
 
-  function fetchRemoteConversations() {
+  function fetchRemoteConversations(actorId) {
     var client = getSupabaseClient();
     if (!client) return Promise.reject(new Error('Supabase client unavailable.'));
     return getCurrentSupabaseUser(client).then(function (user) {
-      if (!user || !isUuid(user.id)) throw createAuthorityError('Sessão Supabase canônica indisponível para leitura de mensagens.');
+      if (!user || !isUuid(user.id) || normalizeText(user.id).toLowerCase() !== actorId.toLowerCase()) throw createAuthorityError('Sessão Supabase canônica indisponível para leitura de mensagens.');
       return client.from(REMOTE_CONVERSATIONS_TABLE)
         .select('*,linked_order:orders!conversations_order_id_fkey(id,external_id,logical_id:metadata->>id)')
         .order('updated_at', { ascending: false }).then(function (result) {
@@ -500,7 +515,9 @@
   function load(options) {
     options = options || {};
     var authority = getAuthorityMode();
-    if (cache && cacheAuthority === authority && !options.fresh) return Promise.resolve(clone(cache));
+    var account = observeReadAccount();
+    var revision = readAccountRevision;
+    if (cache && cacheAuthority === authority && (authority !== "remote-only" || cacheAccount === account) && !options.fresh) return Promise.resolve(clone(cache));
     if (authority === 'fixture-memory') {
       return loadLocal(options).then(function (items) {
         cacheAuthority = 'fixture-memory';
@@ -513,13 +530,23 @@
       warnRemote(unavailable, 'bootstrap remoto');
       return Promise.reject(unavailable);
     }
-    return fetchRemoteConversations().then(function (remote) {
-      cache = mergeById(remote);
-      cacheAuthority = 'remote-only';
-      lastRemoteError = null;
-      setProviderState('supabase');
-      return clone(cache);
-    }).catch(function (error) {
+    var entry = remoteReadInFlight;
+    if (!entry || entry.account !== account || entry.revision !== revision) {
+      entry = { account: account, revision: revision, promise: fetchRemoteConversations(account) };
+      remoteReadInFlight = entry;
+      entry.promise = entry.promise.then(function (remote) {
+        return getCurrentSupabaseUser(getSupabaseClient()).then(function (user) {
+          if (revision !== readAccountRevision || account !== observeReadAccount() || !user || normalizeText(user.id).toLowerCase() !== account.toLowerCase()) throw createAuthorityError("Messages account changed during read.");
+          var result = mergeById(remote);
+          if (remoteReadInFlight === entry) { cache = clone(result); cacheAuthority = "remote-only"; cacheAccount = account; }
+          lastRemoteError = null;
+          setProviderState("supabase");
+          return result;
+        });
+      });
+      entry.promise.then(function () { if (remoteReadInFlight === entry) remoteReadInFlight = null; }, function () { if (remoteReadInFlight === entry) remoteReadInFlight = null; });
+    }
+    return entry.promise.then(clone).catch(function (error) {
       warnRemote(error, 'leitura');
       throw error;
     });
@@ -664,6 +691,7 @@
     markAsRead: markAsRead, clearLocal: function () { writeLocal([]); }, syncPending: function () { return synchronizePending(readLocal()); },
     getAuthorityStatus: function () { var authority = getAuthorityMode(); return Object.freeze({ authority: authority, commandAuthority: authority === 'remote-only' ? 'server-owned' : 'fixture-memory', directBrowserDml: false, persistentLocalAuthority: false, pendingSynchronization: false }); },
     getProviderStatus: function () { var authority = getAuthorityMode(); return Object.freeze({ authority: authority, provider: authority === 'remote-only' ? (getSupabaseClient() ? 'supabase' : 'unavailable') : 'fixture-memory', fallbackActive: false, lastError: lastRemoteError ? normalizeText(lastRemoteError.message) : '' }); },
-    clearCache: function () { cache = null; cacheAuthority = ''; }
+    clearCache: function () { cache = null; cacheAuthority = ''; cacheAccount = ''; remoteReadInFlight = null; }
   });
+  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') document.addEventListener('doke:auth-session-change', observeReadAccount);
 })();

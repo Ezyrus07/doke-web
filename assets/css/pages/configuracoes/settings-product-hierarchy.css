@@ -146,17 +146,6 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-card__header p 
 body[data-page="configuracoes"].doke-settings-redesign [data-settings-panel="payments"] .settings-card__header .settings-action,
 body[data-page="configuracoes"].doke-settings-redesign [data-settings-panel="support"] .settings-card__header .settings-action {
   min-height: 42px;
-  border: 0;
-  background: #fff;
-  color: var(--settings-product-active-ink);
-  box-shadow: inset 0 0 0 1px rgba(42, 95, 144, 0.16);
-}
-
-body[data-page="configuracoes"].doke-settings-redesign [data-settings-panel="payments"] .settings-card__header .settings-action:is(:hover, :focus-visible),
-body[data-page="configuracoes"].doke-settings-redesign [data-settings-panel="support"] .settings-card__header .settings-action:is(:hover, :focus-visible) {
-  background: #f5f9fc;
-  box-shadow: inset 0 0 0 1px rgba(42, 95, 144, 0.22);
-  transform: none;
 }
 
 /* Content uses section rhythm and separators before decorative containers. */
@@ -923,13 +912,13 @@ body[data-page="configuracoes"].doke-settings-redesign :is(.settings-card__foote
   outline-offset: 2px;
 }
 
-body[data-page="configuracoes"].doke-settings-redesign .settings-card :is(.settings-action--secondary, .settings-avatar-upload__actions .doke-btn) {
+body[data-page="configuracoes"].doke-settings-redesign .settings-card :is(.settings-action--secondary:not(.doke-btn--tonal), .settings-avatar-upload__actions .doke-btn) {
   border: 0;
   box-shadow: none;
   background: var(--doke-flat-hover-bg);
 }
 
-body[data-page="configuracoes"].doke-settings-redesign .settings-card :is(.settings-action--secondary, .settings-avatar-upload__actions .doke-btn):focus-visible {
+body[data-page="configuracoes"].doke-settings-redesign .settings-card :is(.settings-action--secondary:not(.doke-btn--tonal), .settings-avatar-upload__actions .doke-btn):focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }

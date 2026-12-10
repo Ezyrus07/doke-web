@@ -307,14 +307,23 @@ body.auth-page--signup .auth-card {
   display: none;
 }
 
+/* Recovery visibility follows the authority-owned HTML state. */
+body.auth-page .auth-shell [hidden] {
+  display: none;
+}
+
+[data-auth-reset-fields]:not([hidden]) {
+  display: grid;
+  gap: 16px;
+}
+
 .auth-button {
   width: 100%;
   min-height: 54px;
 }
 
-.auth-button:disabled {
+.auth-button[aria-busy="true"] {
   cursor: wait;
-  opacity: 0.8;
 }
 
 .auth-divider {

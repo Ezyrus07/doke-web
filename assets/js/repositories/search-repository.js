@@ -34,7 +34,6 @@
   ]);
   var ALLOWED_TRANSPORTS = Object.freeze([TRANSPORT_EDGE_V2, TRANSPORT_RPC_V1]);
   var supabaseClient = null;
-  var supabaseClientAttempted = false;
   var lastError = null;
 
   function clone(value) {
@@ -136,8 +135,7 @@
     if (!root.supabase || typeof root.supabase.createClient !== 'function') {
       throw createError('DOKE_SEARCH_AUTHORITY_UNAVAILABLE', 'SDK remoto de busca indisponível.');
     }
-    if (supabaseClientAttempted) return supabaseClient;
-    supabaseClientAttempted = true;
+    if (supabaseClient) return supabaseClient;
     try {
       supabaseClient = root.DokeSupabase && typeof root.DokeSupabase.getClient === 'function'
         ? root.DokeSupabase.getClient()

@@ -1262,12 +1262,18 @@ function replaceShell(nextDoc, path) {
   }
 
   function warmPriorityRoutes() {
+    if (!isEnabled() || navigating || document.visibilityState === 'hidden') return;
+    var connection = window.navigator && window.navigator.connection;
+    if (connection && (connection.saveData || /(^|\\s)(slow-2g|2g)(\\s|$)/i.test(connection.effectiveType || ''))) return;
     var current = currentPath();
-    PRIORITY_WARM_ROUTES.forEach(function (route, index) {
-      if (route === current) return;
+    PRIORITY_WARM_ROUTES.filter(function (route) {
+      return route !== current && isSafeUrl(projectRouteUrl(route));
+    }).slice(0, 2).forEach(function (route, index) {
       window.setTimeout(function () {
-        warm(projectRouteUrl(route));
-      }, index * 35);
+        if (!isEnabled() || navigating || currentPath() !== current || document.visibilityState === 'hidden') return;
+        // Idle warm-up is document-only. User intent retains full route preparation via warm().
+        fetchDocument(projectRouteUrl(route)).catch(function () {});
+      }, index * 250);
     });
   }
 
@@ -1335,11 +1341,11 @@ function replaceShell(nextDoc, path) {
     if (window.__DOKE_DISABLE_ROUTE_WARMUP__ !== true) {
       window.setTimeout(function () {
         if ('requestIdleCallback' in window) {
-          window.requestIdleCallback(warmPriorityRoutes, { timeout: 500 });
+          window.requestIdleCallback(warmPriorityRoutes, { timeout: 2500 });
         } else {
           warmPriorityRoutes();
         }
-      }, 350);
+      }, 1800);
     }
   }
 
