@@ -23,8 +23,11 @@ function createStagingApiRuntime(options) {
     });
   }
 
-  function createServiceSupabaseClient() {
-    if (!config.hasServiceClientConfig) return null;
+  function createServiceSupabaseClient(route, actor) {
+    const orderCreateAllowed = config.hasOrderCreateServiceClientConfig
+      && route && route.name === 'orders.create'
+      && actor && actor.authenticated === true && actor.role === 'client' && actor.status === 'active';
+    if (!config.hasServiceClientConfig && !orderCreateAllowed) return null;
     return createClient(config.supabaseUrl, config.serviceApiKey || config.serviceRoleKey, {
       auth: { persistSession: false, autoRefreshToken: false }
     });
@@ -39,11 +42,11 @@ function createStagingApiRuntime(options) {
       if (!match) throw notFound(request.method, request.path);
       const authorizationHeader = readHeader(request.headers, 'authorization');
       const supabase = createUserSupabaseClient(authorizationHeader);
-      const serviceSupabase = createServiceSupabaseClient();
+      const actor = await resolveActorForRoute(match.route, supabase, request.headers);
+      const serviceSupabase = createServiceSupabaseClient(match.route, actor);
       if (routeRequiresServiceStore(match.route) && !serviceSupabase) {
         throw serviceRoleUnavailable(match.route.name);
       }
-      const actor = await resolveActorForRoute(match.route, supabase, request.headers);
       const handler = getHandler(match.route.module, match.route.handler);
       if (typeof handler !== 'function') throw notFoundHandler(match.route.name);
 
