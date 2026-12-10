@@ -22,7 +22,7 @@
     if (node) node.textContent = clean(value) || fallback || '';
   }
 
-  function renderMedia(profile, name) {
+  function renderMedia(profile, name, prepared) {
     var media = Doke.profileMediaReadiness;
     var avatarImage = document.querySelector('[data-public-professional-avatar-image]');
     var avatarInitials = document.querySelector('[data-public-professional-avatar-initials]');
@@ -30,6 +30,7 @@
     var coverMark = document.querySelector('.profile-hero__cover-mark');
     if (!media || typeof media.commit !== 'function') return Promise.resolve();
     return media.commit({
+      prepared: prepared,
       avatarUrl: profile && profile.avatarUrl,
       coverUrl: profile && profile.coverUrl,
       avatarImage: avatarImage,
@@ -41,7 +42,7 @@
     });
   }
 
-  function render(payload) {
+  function render(payload, prepared) {
     payload = payload || {};
     var profile = payload.profile || {};
     var professionalProfile = payload.professionalProfile || {};
@@ -58,7 +59,7 @@
     setText('[data-public-professional-meta]', [handle ? '@' + handle.replace(/^@+/, '') : '', place].filter(Boolean).join(' · '), 'Perfil profissional ativo');
     setText('[data-public-professional-about-title]', 'Sobre ' + name);
     setText('[data-public-professional-bio]', fields.shortBio || profile.bio, 'Apresentação ainda não informada.');
-    var mediaReady = renderMedia(profile, name);
+    var mediaReady = renderMedia(profile, name, prepared);
 
     var verified = document.querySelector('[data-public-professional-verified-badge]');
     if (verified) verified.hidden = professionalProfile.verificationStatus !== 'verified';
@@ -77,15 +78,21 @@
     var profileApi = Doke.services && Doke.services.profile;
     var profileRepo = Doke.repositories && Doke.repositories.professionalProfiles;
     var servicesApi = Doke.services && Doke.services.services;
+    var prepared = null;
+    var profilePromise = Promise.resolve(profileApi && typeof profileApi.getById === 'function' ? profileApi.getById(profileId) : null).then(function (profile) {
+      var media = Doke.profileMediaReadiness;
+      if (profile && media && typeof media.prepare === 'function') prepared = media.prepare(profile);
+      return profile;
+    });
     return Promise.all([
-      profileApi && typeof profileApi.getById === 'function' ? profileApi.getById(profileId) : Promise.resolve(null),
+      profilePromise,
       profileRepo && typeof profileRepo.getByUserId === 'function' ? profileRepo.getByUserId(profileId) : Promise.resolve(null),
       servicesApi && typeof servicesApi.listByProfessional === 'function'
         ? servicesApi.listByProfessional(profileId, { status: 'active' })
         : Promise.resolve([])
     ]).then(function (results) {
       var payload = { profile: results[0] || null, professionalProfile: results[1] || null, services: results[2] || [] };
-      return Promise.resolve(render(payload)).then(function () { return payload; });
+      return Promise.resolve(render(payload, prepared)).then(function () { return payload; });
     });
   }
 

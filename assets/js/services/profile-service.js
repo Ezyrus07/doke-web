@@ -7,6 +7,10 @@
   var canonicalProfileUserId = '';
   var canonicalSettingsCache = null;
   var canonicalSettingsUserId = '';
+  var publicReadInFlight = new Map();
+  var publicReadAuthority = null;
+  var publicReadClient = null;
+  var publicReadRevision = 0;
 
   function usersRepository() {
     return window.DokeAuth && window.DokeAuth.repositories
@@ -131,14 +135,47 @@
     });
   }
 
+  function observePublicReadAuthority(client) {
+    var user = currentUser();
+    var session = Doke.session && typeof Doke.session.getSession === "function" ? Doke.session.getSession() : null;
+    var authority = JSON.stringify([user && user.id || "", user && user.role || "", session && session.provider || ""]);
+    if (authority !== publicReadAuthority || client !== publicReadClient) {
+      publicReadAuthority = authority;
+      publicReadClient = client;
+      publicReadRevision += 1;
+      publicReadInFlight.clear();
+    }
+    return publicReadRevision;
+  }
+
+  if (typeof document.addEventListener === "function") {
+    document.addEventListener("doke:auth-session-change", function () {
+      observePublicReadAuthority(getSupabaseClient());
+    });
+  }
+
   function getRemotePublicProfile(userId) {
     var id = normalizeText(userId);
     var client = getSupabaseClient();
     if (!id || !isCanonicalUuid(id) || !client || typeof client.from !== 'function') return Promise.resolve(null);
-    return Promise.all([
-      readPublicProfileRow(client, id),
-      readPublicProfileRole(client, id)
-    ]).then(function (rows) {
+    var revision = observePublicReadAuthority(client);
+    var task = publicReadInFlight.get(id);
+    if (!task) {
+      task = Promise.resolve().then(function () {
+        if (observePublicReadAuthority(getSupabaseClient()) !== revision) throw new Error("Profile read authority changed");
+        return Promise.all([
+          readPublicProfileRow(client, id),
+          readPublicProfileRole(client, id)
+        ]);
+      });
+      publicReadInFlight.set(id, task);
+      var release = function () {
+        if (publicReadInFlight.get(id) === task) publicReadInFlight.delete(id);
+      };
+      task.then(release, release);
+    }
+    return task.then(function (rows) {
+      if (observePublicReadAuthority(getSupabaseClient()) !== revision) throw new Error("Profile read authority changed");
       return normalizeRemotePublicProfile(rows[0], rows[1]);
     });
   }

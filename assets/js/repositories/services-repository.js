@@ -18,6 +18,10 @@
   var REMOTE_VERSIONS_TABLE = 'service_versions';
   var METRIC_VISITOR_SESSION_KEY = 'doke.service-metrics.visitor.v1';
   var cache = null;
+  var readRevision = 0;
+  var readAuthority = null;
+  var readClient = null;
+  var remoteReadInFlight = null;
   var supabaseClient = null;
   var lastRemoteError = null;
   var fixtureServices = [];
@@ -360,8 +364,6 @@
       .select('*, service_media(id,url,thumbnail_url,alt_text,sort_order,media_type)'))
       .then(function (result) {
         if (result.error) throw result.error;
-        setProviderState('supabase');
-        lastRemoteError = null;
         return (result.data || []).map(mapRemoteRow);
       });
   }
@@ -402,14 +404,14 @@
     var fixtures = readFixtureServices().filter(function (item) { return String(item.id) !== String(normalized.id); });
     fixtures.push(normalized);
     writeFixtureServices(fixtures);
-    cache = null;
+    invalidateReadCache();
     return normalized;
   }
 
   function removeFixture(serviceId) {
     var id = normalizeText(serviceId);
     writeFixtureServices(readFixtureServices().filter(function (item) { return String(item.id) !== id; }));
-    cache = null;
+    invalidateReadCache();
   }
 
   function sanitizeMetadata(service) {
@@ -566,7 +568,7 @@
             syncError: '',
             syncedAt: new Date().toISOString()
           }));
-          cache = null;
+          invalidateReadCache();
           lastRemoteError = null;
           setProviderState('supabase');
           return clone(saved);
@@ -595,7 +597,7 @@
     }).then(function (response) {
       response = response || {};
       var canonicalId = normalizeText(response.externalId || response.serviceId || id);
-      cache = null;
+      invalidateReadCache();
       lastRemoteError = null;
       setProviderState('supabase');
       return fetchRemoteServiceById(canonicalId).then(function (service) {
@@ -653,23 +655,60 @@
     });
   }
 
+  function invalidateReadCache() {
+    cache = null;
+    remoteReadInFlight = null;
+    readRevision += 1;
+  }
+
+  function observeReadAuthority(client) {
+    var user = getCachedCurrentUser();
+    var authority = JSON.stringify([user && user.id || '', user && user.role || '']);
+    if (authority !== readAuthority || client !== readClient) {
+      readAuthority = authority;
+      readClient = client;
+      invalidateReadCache();
+    }
+    return readRevision;
+  }
+
   function load(options) {
     options = options || {};
-    if (cache && !options.fresh) return Promise.resolve(clone(cache));
-
     var client = getSupabaseClient();
+    var revision = observeReadAuthority(client);
+    if (cache && !options.fresh) return Promise.resolve(clone(cache));
     if (!client) {
       cache = readFixtureServices().map(normalizeService);
       return Promise.resolve(clone(cache));
     }
 
-    return fetchRemoteServices().then(function (remote) {
-      cache = remote.map(normalizeService);
-      return clone(cache);
-    }).catch(function (error) {
-      warnRemote(error, 'leitura');
-      cache = null;
-      throw createAuthorityUnavailableError('leitura', error);
+    var task = remoteReadInFlight;
+    if (!task) {
+      task = Promise.resolve().then(function () {
+        if (observeReadAuthority(getSupabaseClient()) !== revision) throw createAuthorityUnavailableError('sessão alterada');
+        return fetchRemoteServices();
+      }).then(function (remote) {
+        if (observeReadAuthority(getSupabaseClient()) !== revision) throw createAuthorityUnavailableError('sessão alterada');
+        cache = remote.map(normalizeService);
+        setProviderState('supabase');
+        lastRemoteError = null;
+        return cache;
+      }).catch(function (error) {
+        if (observeReadAuthority(getSupabaseClient()) === revision) {
+          warnRemote(error, 'leitura');
+          cache = null;
+        }
+        throw createAuthorityUnavailableError('leitura', error);
+      });
+      remoteReadInFlight = task;
+      var release = function () {
+        if (remoteReadInFlight === task) remoteReadInFlight = null;
+      };
+      task.then(release, release);
+    }
+    return task.then(function (items) {
+      if (observeReadAuthority(getSupabaseClient()) !== revision) throw createAuthorityUnavailableError('sessão alterada');
+      return clone(items);
     });
   }
 
@@ -886,11 +925,15 @@
           visitor_key: getMetricVisitorKey(user),
           occurred_on: utcDateKey()
         };
-        return Promise.resolve(client.from(REMOTE_METRIC_EVENTS_TABLE).upsert(payload, {
-          onConflict: 'service_id,event_type,visitor_key,occurred_on',
-          ignoreDuplicates: true
-        })).then(function (result) {
-          if (result.error) throw result.error;
+        // Plain insert on purpose: ON CONFLICT needs SELECT visibility of the
+        // new row, and RLS only lets the service owner read metric events.
+        return Promise.resolve(client.from(REMOTE_METRIC_EVENTS_TABLE).insert(payload)).then(function (result) {
+          if (result.error) {
+            var isDailyDuplicate = result.error.code === '23505'
+              && (result.error.constraint === 'service_metric_events_daily_unique'
+                || /constraint "service_metric_events_daily_unique"/.test(result.error.message || ''));
+            if (!isDailyDuplicate) throw result.error;
+          }
           return { recorded: true, eventType: type, remoteServiceId: remoteService.id };
         });
       });
@@ -941,10 +984,13 @@
   }
 
   if (root.document && typeof root.document.addEventListener === 'function') {
+    root.document.addEventListener('doke:auth-session-change', function () {
+      observeReadAuthority(getSupabaseClient());
+    });
     root.document.addEventListener('doke:supabase-sdk-ready', function () {
       supabaseClient = null;
       lastRemoteError = null;
-      cache = null;
+      invalidateReadCache();
       getSupabaseClient();
       if (Doke.homePublicServices && typeof Doke.homePublicServices.refresh === 'function') {
         Doke.homePublicServices.refresh().catch(function (error) {
@@ -975,8 +1021,8 @@
         lastError: lastRemoteError ? normalizeText(lastRemoteError.message) : ''
       });
     },
-    clearCache: function () { cache = null; },
-    clearFixtures: function () { fixtureServices = []; cache = null; }
+    clearCache: function () { invalidateReadCache(); },
+    clearFixtures: function () { fixtureServices = []; invalidateReadCache(); }
   });
 
   repositories.serviceMetrics = Object.freeze({

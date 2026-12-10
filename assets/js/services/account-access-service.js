@@ -12,6 +12,7 @@
   if (Doke.services.accountAccess) return;
 
   var ACCESS_REFRESH_TIMEOUT = 2500;
+  var pendingRefresh = null;
 
   function lifecycle() {
     return window.DokeNavigationLifecycle || Doke.navigationLifecycle || null;
@@ -40,13 +41,25 @@
     var auth = authService();
     if (!auth || typeof auth.refreshSession !== 'function') return Promise.resolve(null);
 
-    var refresh = Promise.resolve()
-      .then(function () { return auth.refreshSession({ silent: true }); })
-      .catch(function () { return null; });
+    if (!pendingRefresh || pendingRefresh.auth !== auth) {
+      var task = Promise.resolve()
+        .then(function () { return auth.refreshSession({ silent: true }); })
+        .catch(function () { return null; })
+        .finally(function () {
+          if (pendingRefresh && pendingRefresh.task === task) pendingRefresh = null;
+        });
+      pendingRefresh = { auth: auth, task: task };
+    }
+
+    // Preserve each guard's deadline. A timeout does not restart an SDK
+    // refresh that is still running, or turn it into a cached session result.
+    var timer;
     var timeout = new Promise(function (resolve) {
-      window.setTimeout(function () { resolve(null); }, ACCESS_REFRESH_TIMEOUT);
+      timer = window.setTimeout(function () { resolve(null); }, ACCESS_REFRESH_TIMEOUT);
     });
-    return Promise.race([refresh, timeout]);
+    return Promise.race([pendingRefresh.task, timeout]).finally(function () {
+      window.clearTimeout(timer);
+    });
   }
 
   function buildAccessResult(user) {

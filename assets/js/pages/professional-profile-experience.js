@@ -9,6 +9,7 @@
   var professionalInitializationBoundary = null;
   var professionalReadyBoundary = null;
   var professionalLastPayload = null;
+  var preparedProfessionalMedia = new WeakMap();
   var professionalEditorState = { avatarUrl: "", coverUrl: "" };
 
 
@@ -28,6 +29,8 @@
 
   function renderProfessionalProfile(payload) {
     payload = payload || {};
+    var prepared = preparedProfessionalMedia.get(payload);
+    preparedProfessionalMedia.delete(payload);
     var userProfile = payload.profile || {};
     var professionalProfile = payload.professionalProfile || {};
     var fields = professionalProfile.payload || {};
@@ -61,6 +64,7 @@
     var coverMark = document.querySelector('.profile-hero__cover-mark');
     var mediaReady = Doke.profileMediaReadiness && typeof Doke.profileMediaReadiness.commit === 'function'
       ? Doke.profileMediaReadiness.commit({
+          prepared: prepared,
           avatarUrl: userProfile.avatarUrl,
           coverUrl: userProfile.coverUrl,
           avatarImage: avatarImage,
@@ -95,6 +99,12 @@
       : Promise.resolve((Doke.session && Doke.session.getCurrentUser && Doke.session.getCurrentUser()) || null).then(function (user) {
           return user ? (user.profile || user) : null;
         });
+    var prepared = null;
+    profilePromise = profilePromise.then(function (profile) {
+      var media = Doke.profileMediaReadiness;
+      if (profile && media && typeof media.prepare === 'function') prepared = media.prepare(profile);
+      return profile;
+    });
     var repository = Doke.repositories && Doke.repositories.professionalProfiles;
     var professionalPromise = repository && typeof repository.getByUserId === 'function'
       ? Promise.resolve(repository.getByUserId(profileId))
@@ -106,7 +116,9 @@
       : Promise.resolve([]);
 
     return Promise.all([profilePromise, professionalPromise, servicesPromise]).then(function (results) {
-      return { profile: results[0] || null, professionalProfile: results[1] || null, services: results[2] || [], user: user || null };
+      var payload = { profile: results[0] || null, professionalProfile: results[1] || null, services: results[2] || [], user: user || null };
+      if (prepared) preparedProfessionalMedia.set(payload, prepared);
+      return payload;
     });
   }
 

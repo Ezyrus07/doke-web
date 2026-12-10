@@ -27,6 +27,9 @@
 
   var supabaseClient = null;
   var lastRemoteError = null;
+  var signingAccount = null;
+  var signingRevision = 0;
+  var signingInFlight = new Map();
 
   function clone(value) {
     if (value == null) return value;
@@ -58,6 +61,42 @@
     } catch (error) {
       return null;
     }
+  }
+
+  function observeSigningAccount() {
+    var user = getSessionUser();
+    var actor = user && isUuid(user.id) ? normalizeText(user.id).toLowerCase() : "";
+    if (actor !== signingAccount) {
+      signingAccount = actor;
+      signingRevision += 1;
+      signingInFlight.clear();
+    }
+    return { actor: actor, revision: signingRevision };
+  }
+
+  function assertSigningAccount(scope) {
+    var current = observeSigningAccount();
+    if (!scope.actor || scope.actor !== current.actor || scope.revision !== current.revision) {
+      throw createAuthorityError("DOKE_ATTACHMENTS_ACCOUNT_CHANGED");
+    }
+  }
+
+  function verifySigningSession(client, scope) {
+    assertSigningAccount(scope);
+    if (!client.auth || typeof client.auth.getSession !== "function") {
+      return Promise.reject(createAuthorityError("DOKE_ATTACHMENTS_SESSION_UNAVAILABLE"));
+    }
+    return client.auth.getSession().then(function (result) {
+      assertSigningAccount(scope);
+      var user = result && result.data && result.data.session && result.data.session.user;
+      if (result.error || !user || normalizeText(user.id).toLowerCase() !== scope.actor) {
+        throw createAuthorityError("DOKE_ATTACHMENTS_SESSION_MISMATCH");
+      }
+    });
+  }
+
+  if (typeof document.addEventListener === "function") {
+    document.addEventListener("doke:auth-session-change", observeSigningAccount);
   }
 
   function getAuthorityMode() {
@@ -248,20 +287,44 @@
     return configured;
   }
 
-  function createSignedUrls(client, attachment, options) {
-    var normalized = normalizeAttachment(attachment);
-    if (!normalized || !normalized.path || !client || !client.storage) return Promise.resolve(normalized);
+  function requestSignedUrlPair(client, normalized, ttl) {
     var bucket = client.storage.from(normalized.bucket || BUCKET);
-    var ttl = Number(options && options.expiresIn) || signedUrlTtl();
     var previewTask = bucket.createSignedUrl(normalized.path, ttl).then(function (result) {
       if (result.error) throw result.error;
-      return result.data && result.data.signedUrl || '';
+      return result.data && result.data.signedUrl || "";
     });
     var downloadTask = bucket.createSignedUrl(normalized.path, ttl, { download: normalized.name }).then(function (result) {
       if (result.error) throw result.error;
-      return result.data && result.data.signedUrl || '';
+      return result.data && result.data.signedUrl || "";
     });
-    return Promise.all([previewTask, downloadTask]).then(function (urls) {
+    return Promise.all([previewTask, downloadTask]);
+  }
+
+  function createSignedUrls(client, attachment, options, scope) {
+    var normalized = normalizeAttachment(attachment);
+    if (!normalized || !normalized.path || !client || !client.storage) return Promise.resolve(normalized);
+    var ttl = Number(options && options.expiresIn) || signedUrlTtl();
+    var task;
+    if (scope) {
+      assertSigningAccount(scope);
+      var key = JSON.stringify([scope.actor, scope.revision, normalized.bucket, normalized.path, normalized.name, ttl]);
+      task = signingInFlight.get(key);
+      if (!task) {
+        task = Promise.resolve().then(function () {
+          assertSigningAccount(scope);
+          return requestSignedUrlPair(client, normalized, ttl);
+        });
+        signingInFlight.set(key, task);
+        var release = function () {
+          if (signingInFlight.get(key) === task) signingInFlight.delete(key);
+        };
+        task.then(release, release);
+      }
+    } else {
+      task = requestSignedUrlPair(client, normalized, ttl);
+    }
+    return task.then(function (urls) {
+      if (scope) assertSigningAccount(scope);
       return normalizeAttachment(Object.assign({}, normalized, {
         url: urls[0],
         downloadUrl: urls[1] || urls[0],
@@ -410,10 +473,15 @@
     if (getAuthorityMode() === 'fixture-memory') return Promise.resolve(items);
     var client = getSupabaseClient();
     if (!client) return Promise.reject(createAuthorityError());
-    return Promise.all(items.map(function (item) {
-      if (!item.path) return Promise.resolve(item);
-      return createSignedUrls(client, item, options);
-    })).catch(function (error) {
+    var scope = observeSigningAccount();
+    return verifySigningSession(client, scope).then(function () {
+      return Promise.all(items.map(function (item) {
+        if (!item.path) return Promise.resolve(item);
+        return createSignedUrls(client, item, options, scope);
+      }));
+    }).then(function (resolved) {
+      return verifySigningSession(client, scope).then(function () { return resolved; });
+    }).catch(function (error) {
       recordRemoteError(error, 'signed-url');
       throw error;
     });

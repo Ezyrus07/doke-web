@@ -8,6 +8,18 @@
   if (!repositoryFactory || typeof repositoryFactory.create !== 'function') return;
 
   var config = window.DOKE_SUPABASE_CONFIG || {};
+  // A disabled optional feature must not create DOM observers or read Auth.
+  if (config.messagesPresenceEnabled !== true) {
+    var disabledPresence = repositoryFactory.create({ client: null, config: config });
+    function disabledReconnect() { return disabledPresence.connect({}); }
+    window.DokeMessagesPresence = Object.freeze({
+      reconnect: disabledReconnect,
+      disconnect: disabledPresence.disconnect,
+      getStatus: disabledPresence.getStatus
+    });
+    disabledReconnect();
+    return;
+  }
   var client = window.DokeSupabase && typeof window.DokeSupabase.getClient === 'function'
     ? window.DokeSupabase.getClient()
     : window.DOKE_SUPABASE_CLIENT;
@@ -17,6 +29,20 @@
   var typingStopTimer = null;
   var refreshTimer = null;
   var reconnectNonce = 0;
+  var domSyncScheduled = false;
+  var REALTIME_UI = '[data-realtime-presence-line], [data-realtime-typing]';
+
+  function setHtmlIfChanged(node, html) {
+    if (node.innerHTML !== html) node.innerHTML = html;
+  }
+
+  function setTextIfChanged(node, text) {
+    if (node.textContent !== text) node.textContent = text;
+  }
+
+  function setHiddenIfChanged(node, hidden) {
+    if (node.hidden !== hidden) node.hidden = hidden;
+  }
 
   function conversationIdFromDom() {
     var candidates = [
@@ -59,21 +85,18 @@
 
   function renderPresence(state) {
     ensureUi();
-    var node = document.querySelector('[data-realtime-presence-line]');
-    if (!node) return;
+    var line = document.querySelector('[data-realtime-presence-line]');
+    if (!line) return;
     var total = Number(state && state.total || 0);
     var online = Number(state && state.online || 0);
     var away = Number(state && state.away || 0);
-    node.hidden = false;
-    if (online > 0) {
-      node.innerHTML = '<span class="chat-presence-dot is-online"></span><span>online agora</span>';
-      return;
-    }
-    if (away > 0 || total > 0) {
-      node.innerHTML = '<span class="chat-presence-dot is-away"></span><span>ausente</span>';
-      return;
-    }
-    node.innerHTML = '<span class="chat-presence-dot is-offline"></span><span>offline</span>';
+    setHiddenIfChanged(line, false);
+    var html = online > 0
+      ? '<span class="chat-presence-dot is-online"></span><span>online agora</span>'
+      : (away > 0 || total > 0)
+        ? '<span class="chat-presence-dot is-away"></span><span>ausente</span>'
+        : '<span class="chat-presence-dot is-offline"></span><span>offline</span>';
+    setHtmlIfChanged(line, html);
   }
 
   function renderTyping(state) {
@@ -81,10 +104,10 @@
     var node = document.querySelector('[data-realtime-typing]');
     if (!node) return;
     var active = Boolean(state && state.active);
-    node.hidden = !active;
-    node.innerHTML = active
+    setHiddenIfChanged(node, !active);
+    setHtmlIfChanged(node, active
       ? '<span class="chat-typing-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Alguém está digitando…</span>'
-      : '';
+      : '');
   }
 
   function renderStatus(event) {
@@ -92,8 +115,8 @@
     var next = event && event.status;
     if (!node) return;
     if (next === 'disabled' || next === 'idle' || next === 'error') {
-      node.hidden = true;
-      node.textContent = '';
+      setHiddenIfChanged(node, true);
+      setTextIfChanged(node, '');
     }
   }
 
@@ -179,9 +202,36 @@
     if (event.target && event.target.closest('.message-item')) scheduleReconcile();
   });
 
-  var observer = new MutationObserver(function () {
-    bindComposer();
-    scheduleReconcile();
+  function isRealtimeUi(node) {
+    var element = node && (node.nodeType === 1 ? node : node.parentElement);
+    return Boolean(element && typeof element.closest === 'function' && element.closest(REALTIME_UI));
+  }
+
+  function hasExternalDomMutation(records) {
+    return Array.prototype.some.call(records || [], function (record) {
+      if (isRealtimeUi(record.target)) return false;
+      var changed = Array.from(record.addedNodes || []).concat(Array.from(record.removedNodes || []));
+      return changed.length === 0 || changed.some(function (node) { return !isRealtimeUi(node); });
+    });
+  }
+
+  function scheduleDomSync() {
+    if (domSyncScheduled) return;
+    domSyncScheduled = true;
+    var schedule = window.requestAnimationFrame || function (callback) { return setTimeout(callback, 0); };
+    schedule(function () {
+      domSyncScheduled = false;
+      if (document.body !== body || body.dataset.page !== 'mensagens') return;
+      ensureUi();
+      bindComposer();
+      // A render of the same thread does not change presence authority.
+      // Auth state changes and explicit clicks retain their own reconcile path.
+      if (conversationIdFromDom() !== activeConversationId) scheduleReconcile();
+    });
+  }
+
+  var observer = new MutationObserver(function (records) {
+    if (hasExternalDomMutation(records)) scheduleDomSync();
   });
   observer.observe(document.body, { childList: true, subtree: true });
 

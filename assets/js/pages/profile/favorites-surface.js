@@ -13,7 +13,7 @@
   var CATALOG_MODULES = [
     {
       key: 'services-repository',
-      src: 'assets/js/repositories/services-repository.js?v=20260720-moderation-flow-v1',
+      src: 'assets/js/repositories/services-repository.js?v=20261210-metric-insert-r1',
       ready: function () { return Boolean(Doke.repositories && Doke.repositories.services); }
     },
     {
