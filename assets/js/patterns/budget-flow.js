@@ -802,6 +802,8 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
 
     const goToStep = (index) => {
       currentStep = Math.max(0, Math.min(index, panels.length - 1));
+      showSubmissionStatus("", "idle");
+      if (submitButton) submitButton.textContent = "Enviar solicitação";
       panels.forEach((panel, panelIndex) => {
         const active = panelIndex === currentStep;
         panel.hidden = !active;
@@ -919,16 +921,15 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
       }
       if (form.dataset.submitState === "loading" || form.dataset.submitState === "submitted") return;
       form.dataset.submitState = "loading";
-      const previousSubmitText = submitButton?.textContent;
       const body = form.querySelector(".doke-modal-body");
-      const restoreSubmitButton = () => {
+      const restoreSubmitButton = (label = "Enviar solicitação") => {
         form.dataset.submitState = "idle";
         if (body) body.inert = false;
         if (prevButton) prevButton.disabled = false;
         if (submitButton) {
           submitButton.disabled = false;
           submitButton.removeAttribute("aria-busy");
-          submitButton.textContent = previousSubmitText;
+          submitButton.textContent = label;
         }
       };
       try {
@@ -1070,7 +1071,7 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
         if (!lifecycle.isLeaving()) showSuccessScreen(savedOrder);
         else window.dispatchEvent(new CustomEvent("doke:quote-success", { detail: { order: savedOrder } }));
       } catch (error) {
-        restoreSubmitButton();
+        restoreSubmitButton("Tentar novamente");
         if (!lifecycle.isLeaving()) {
           showSubmissionStatus(error?.message || "N\u00e3o foi poss\u00edvel enviar o or\u00e7amento agora. Tente novamente.", "error");
           submitButton?.focus({ preventScroll: true });

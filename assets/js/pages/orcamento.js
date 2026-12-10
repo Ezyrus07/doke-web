@@ -1097,6 +1097,7 @@ const initBudgetPage = () => {
           await loadingFeedback.close();
         }
         restoreSubmitButton();
+        if (submitButton) submitButton.textContent = "Tentar novamente";
         window.DokeDialog.alert(error?.message || "Não foi possível enviar o orçamento agora.");
       }
     });

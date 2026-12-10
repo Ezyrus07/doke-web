@@ -163,6 +163,32 @@ test('API boundary receives command metadata without leaking it into order field
   expect(result.payload.idempotencyKey).toBeUndefined();
 });
 
+for (const viewport of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) test(`unavailable API explains the failure and retries the same command (${viewport.width})`, async ({ page }) => {
+  await page.setViewportSize(viewport);
+  const api = await installJourneyApi(page);
+  const keys = [];
+  await page.route('**/__journey_api/orders', async route => {
+    if (route.request().method() !== 'POST') return route.fallback();
+    keys.push(route.request().headers()['x-idempotency-key']);
+    if (keys.length > 1) return route.fallback();
+    return route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: { code: 'DOKE_STAGING_RELEASE_NOT_READY' } }) });
+  });
+  await boot(page);
+  await page.evaluate(() => Doke.repositoryBoundary.configureProvider({ provider: 'api', apiBaseUrl: location.origin + '/__journey_api', enableNetworkRequests: true }));
+  const submit = page.locator('[data-step-submit]');
+  const status = page.locator('[data-budget-submission-status]');
+  await submit.click();
+  await expect(status).toHaveText('O serviço está temporariamente indisponível. Tente novamente em instantes.');
+  await expect(submit).toHaveText('Tentar novamente');
+  await expect(submit).toBeEnabled();
+  if (process.env.SHOT_PATH) await page.screenshot({ path: process.env.SHOT_PATH + '-' + viewport.width + '.png' });
+  await submit.click();
+  await expect(page.locator('[data-budget-success]')).toBeVisible();
+  expect(keys).toHaveLength(2);
+  expect(keys[1]).toBe(keys[0]);
+  expect(api.orders).toHaveLength(1);
+});
+
 test('attachment retry uses the confirmed order instead of creating another', async ({ page }) => {
   await boot(page);
   await page.locator('input[name="anexos"]').setInputFiles({ name: 'reference.txt', mimeType: 'image/png', buffer: Buffer.from('fixture') });

@@ -222,6 +222,16 @@
     return ['POST', 'PUT', 'PATCH', 'DELETE'].indexOf(String(method || '').toUpperCase()) !== -1;
   }
 
+  // Shown to the customer. Status and server code stay on the error object.
+  function describeHttpFailure(status) {
+    if (status === 401) return 'Sua sessão expirou. Entre novamente para continuar.';
+    if (status === 403) return 'Sua conta não tem permissão para esta ação.';
+    if (status === 409) return 'Não foi possível concluir agora. Aguarde um instante e tente novamente.';
+    if (status === 429) return 'Muitas tentativas em pouco tempo. Aguarde um minuto e tente novamente.';
+    if (status >= 500) return 'O serviço está temporariamente indisponível. Tente novamente em instantes.';
+    return 'Não foi possível concluir a solicitação. Revise os dados e tente novamente.';
+  }
+
   function createRuntimeApiClient() {
     function request(method, path, body) {
       var baseUrl = getApiBaseUrl();
@@ -262,7 +272,7 @@
         if (token) options.headers.Authorization = 'Bearer ' + token;
         return Promise.resolve().then(function () { return window.fetch(requestUrl, options); }).catch(function (error) {
           if (error && (error.name === 'AbortError' || error.code && error.name !== 'TimeoutError')) throw error;
-          var networkError = new Error('API network request failed.');
+          var networkError = new Error('Não foi possível conectar. Verifique sua internet e tente novamente.');
           networkError.code = 'DOKE_API_NETWORK_ERROR';
           networkError.retryable = true;
           networkError.cause = error;
@@ -271,7 +281,7 @@
       }).then(function (response) {
         if (!response.ok) {
           return Promise.resolve().then(function () { return response.json(); }).catch(function () { return null; }).then(function (body) {
-            var error = new Error('API request failed: ' + response.status);
+            var error = new Error(describeHttpFailure(response.status));
             error.code = 'DOKE_API_HTTP_ERROR';
             error.status = response.status;
             error.serverCode = body && body.error && typeof body.error.code === 'string' ? body.error.code : '';
