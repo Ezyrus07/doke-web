@@ -170,7 +170,7 @@ for (const viewport of viewports) {
 
         const body = primary.querySelector('.doke-ad-card__body');
         const children = [...body.children];
-        const sellerIndex = children.findIndex((node) => node.classList.contains('doke-ad-card__seller'));
+        const sellerIndex = children.findIndex((node) => node.classList.contains('doke-ad-card__identity') && node.querySelector('.doke-ad-card__seller'));
         const titleIndex = children.findIndex((node) => node.classList.contains('doke-ad-card__title'));
         const facts = [...primary.querySelectorAll('[data-results-decision-fact]')];
         const visibleFacts = facts.filter((node) => getComputedStyle(node).display !== 'none');
@@ -182,6 +182,7 @@ for (const viewport of viewports) {
 
         return {
           sellerIndex,
+          sellerName: primary.querySelector('.doke-ad-card__seller-name')?.textContent.trim(),
           titleIndex,
           facts: facts.map((node) => node.textContent.trim()),
           visibleFactCount: visibleFacts.length,
@@ -197,13 +198,15 @@ for (const viewport of viewports) {
       });
 
       expect(evidence.sellerIndex).toBeGreaterThanOrEqual(0);
-      expect(evidence.titleIndex).toBeGreaterThan(evidence.sellerIndex);
+      expect(evidence.titleIndex).toBeGreaterThanOrEqual(0);
+      expect(evidence.sellerIndex).toBeGreaterThan(evidence.titleIndex);
+      expect(evidence.sellerName).toBe('André Foto');
       expect(evidence.facts).toEqual(['Responde 35 min', 'Disponível hoje']);
       expect(evidence.bareHasFacts).toBe(false);
       expect(evidence.emptyCopy).toBe('Tente ampliar a categoria ou remover alguns filtros.');
       expect(evidence.overflow).toBeLessThanOrEqual(1);
 
-      if (viewport.width <= 960) {
+      if (viewport.width <= 760) {
         expect(evidence.gridColumns).toBe(1);
       }
       if (viewport.name === 'mobile') {
@@ -211,6 +214,9 @@ for (const viewport of viewports) {
         expect(Math.abs(evidence.cardWidth - evidence.gridWidth)).toBeLessThanOrEqual(1);
         expect(evidence.titleClamp).toBe('2');
         expect(evidence.visibleFactCount).toBe(1);
+      }
+      if (viewport.name === 'tablet-820') {
+        expect(evidence.gridColumns).toBe(2);
       }
       if (viewport.name === 'desktop') {
         expect(evidence.gridColumns).toBeGreaterThanOrEqual(2);
@@ -233,14 +239,18 @@ for (const viewport of viewports) {
         const frames = [];
         const capture = () => frames.push(h.read());
 
+        // Same-intent revalidation preserves accepted cards and focus.
         const oldTicket = h.installation.begin({
           mode: 'services',
           operation: 'initial',
-          query: 'telhado',
+          query: 'limpeza',
           authority: 'fixture_catalog',
           coverage: 'current_environment',
         });
         capture();
+        await new Promise(requestAnimationFrame);
+        capture();
+        const sameIntentFrames = frames.splice(0);
         const currentTicket = h.installation.begin({
           mode: 'services',
           operation: 'initial',
@@ -302,6 +312,7 @@ for (const viewport of viewports) {
 
         return {
           frames,
+          sameIntentFrames,
           staleApplied: stale?.applied === true,
           staleReason: stale?.reason,
           acceptedApplied: accepted?.applied === true,
@@ -314,11 +325,15 @@ for (const viewport of viewports) {
       expect(result.staleApplied).toBe(false);
       expect(result.staleReason).toBe('generation-mismatch');
       expect(result.acceptedApplied).toBe(true);
-      expect(result.frames.every((frame) => (
+      expect(result.sameIntentFrames.every((frame) => (
         !frame.gridHidden
         && frame.loadingHidden
         && frame.gridCount === 2
         && frame.active === result.focusBefore
+      ))).toBe(true);
+      // A changed query must not display previously accepted, unrelated cards.
+      expect(result.frames.every((frame) => (
+        frame.gridHidden && !frame.loadingHidden && frame.active === result.focusBefore
       ))).toBe(true);
       expect(result.empty.state).toBe('empty');
       expect(result.empty.emptyHidden).toBe(false);

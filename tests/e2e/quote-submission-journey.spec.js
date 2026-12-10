@@ -1,4 +1,10 @@
 const { test, expect } = require('@playwright/test');
+test.beforeEach(async ({ page }) => {
+  await page.route('**/*', route => {
+    const host = new URL(route.request().url()).hostname;
+    return host === '127.0.0.1' || host === 'localhost' ? route.continue() : route.abort();
+  });
+});
 
 const service = {
   id: 'service_journey', title: 'Pintura residencial', status: 'active',
@@ -28,7 +34,8 @@ async function boot(page) {
     await route.fulfill({ response, body: (await response.text()) + `\nDoke.repositories.services.save(${JSON.stringify(service)});` });
   });
   await page.goto('/detalhe-anuncio.html?id=service_journey');
-  await page.locator('a[href*="orcamento.html"]:visible').first().click();
+  await page.getByRole('button', { name: 'Solicitar orçamento para ' + service.title, exact: true }).filter({ visible: true }).first().click();
+  await expect(page.getByRole('dialog', { name: 'Solicitar orçamento' })).toBeVisible();
   // The page hydration deadline is 8 seconds, longer than Playwright's default assertion timeout.
   await expect(page.locator('[data-details-input]')).toBeVisible({ timeout: 15000 });
   await page.locator('[data-details-input]').fill('Preciso pintar a sala e dois quartos da minha casa.');
@@ -42,15 +49,21 @@ async function boot(page) {
 async function installJourneyApi(page) {
   const orders = [];
   const conversations = [];
-  await page.addInitScript(() => {
-    window.DOKE_RUNTIME_CONFIG = { dataProvider: 'api', apiBaseUrl: location.origin + '/__journey_api', flags: { enableNetworkRequests: true } };
-  });
-  await page.route('**/__journey_api/**', async route => {
+  // Configure the actual provider boundary in the synthetic browser only.
+  await page.route('**/assets/js/services/api-repository-provider.js*', async route => {
+    const response = await route.fetch();
+    await route.fulfill({
+      response,
+      body: (await response.text()) + '\nif(sessionStorage.getItem("journey-api-enabled")) Doke.repositoryBoundary.configureProvider({provider:"api",apiBaseUrl:location.origin+"/__journey_api",enableNetworkRequests:true});',
+    });
+  });  await page.route('**/__journey_api/**', async route => {
     const request = route.request();
     const path = new URL(request.url()).pathname.replace('/__journey_api', '');
     const body = request.postDataJSON() || {};
     let result = [];
-    if (path === '/orders' && request.method() === 'POST') {
+    if (request.method() === 'GET' && path === '/services/' + service.id) result = { service };
+    else if (request.method() === 'GET' && path === '/services') result = [service];
+    else if (path === '/orders' && request.method() === 'POST') {
       expect(request.headers()['x-idempotency-key']).toBeTruthy();
       const order = { ...body, id: 'journey_order', status: 'pending' };
       orders.push(order);
@@ -87,7 +100,7 @@ test('missing provider cannot claim that an order was sent', async ({ page }) =>
     window.DokeDialog.alert = message => { window.submissionError = message; };
   });
   await page.locator('[data-step-submit]').click();
-  await expect.poll(() => page.evaluate(() => window.submissionError)).toContain('serviço de pedidos');
+  await expect(page.locator('[data-budget-submission-status]')).toContainText('serviço de pedidos');
   await expect(page.locator('[data-budget-success]')).not.toBeVisible();
   await expect(page.locator('[data-step-submit]')).toBeEnabled();
 });
@@ -130,7 +143,7 @@ test('an unconfirmed create response does not show success', async ({ page }) =>
     window.DokeDialog.alert = message => { window.submissionError = message; };
   });
   await page.locator('[data-step-submit]').click();
-  await expect.poll(() => page.evaluate(() => window.submissionError)).toContain('não foi confirmado');
+  await expect(page.locator('[data-budget-submission-status]')).toContainText('não foi confirmado');
   await expect(page.locator('[data-budget-success]')).not.toBeVisible();
 });
 
@@ -178,9 +191,12 @@ for (const viewport of [{ width: 1366, height: 768 }, { width: 820, height: 1180
     await page.setViewportSize(viewport);
     const api = await installJourneyApi(page);
     await boot(page);
+    await page.evaluate(() => { sessionStorage.setItem('journey-api-enabled','1'); Doke.repositoryBoundary.configureProvider({provider:'api',apiBaseUrl:location.origin+'/__journey_api',enableNetworkRequests:true}); });
     await page.locator('[data-step-submit]').click();
     await expect(page.locator('[data-budget-success]')).toBeVisible();
     const order = await page.evaluate(() => JSON.parse(sessionStorage.getItem('doke.quoteSubmission')));
+    expect(order.id).toBe('journey_order');
+    expect(api.orders).toHaveLength(1);
     expect(order.clientId).toBe('client_journey');
     expect(order.professionalId).toBe('professional_journey');
     await page.locator('[data-budget-success-order-link]').click();

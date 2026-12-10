@@ -119,15 +119,15 @@ async function readLayout(page) {
       && getComputedStyle(node).visibility !== 'hidden';
 
     const summary = document.querySelector('[data-detail-decision-summary]');
-    const description = document.querySelector('.detail-section--description');
-    const actionCard = document.querySelector('.ad-action-card');
-    const stats = document.querySelector('.ad-detail-stats');
-    const sidebar = document.querySelector('.ad-detail-sidebar');
+    const description = document.querySelector('[data-detail-hydration-ready] .detail-section--description');
+    const actionCard = document.querySelector('[data-detail-hydration-ready] .ad-action-card');
+    const stats = document.querySelector('[data-detail-hydration-ready] .ad-detail-stats');
+    const sidebar = document.querySelector('[data-detail-hydration-ready] .ad-detail-sidebar');
     const ownerDashboard = document.querySelector('[data-detail-owner-dashboard]');
     const ownerActions = document.querySelector('[data-detail-owner-actions]');
     const summaryBox = summary?.getBoundingClientRect();
     const descriptionBox = description?.getBoundingClientRect();
-    const mainBox = document.querySelector('.ad-detail-main')?.getBoundingClientRect();
+    const mainBox = document.querySelector('[data-detail-hydration-ready] .ad-detail-main')?.getBoundingClientRect();
     const sidebarBox = sidebar?.getBoundingClientRect();
 
     return {

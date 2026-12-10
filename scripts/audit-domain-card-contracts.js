@@ -76,6 +76,22 @@ for (const page of pages) {
     if (!hasAny(classes, surfaceTokens)) return;
     if (hasAny(classes, ignoreTokens)) return;
     if (hasAny(classes, nonCardSurfaceTokens)) return;
+    // Exact non-card entry surfaces: filter controls, dialog forms and live feedback.
+    // Keep the entry heuristic for all other domain surfaces.
+    const nonCardEntries = {
+      'pedidos.html': { 'orders-mobile-filter-entry': 'div' },
+      'notificacoes.html': { 'notifications-local-filter-entry': 'div' },
+      'comunidade.html': {
+        'community-entry-feedback': 'p',
+        'community-entry-dialog doke-native-overlay': 'dialog',
+        'community-entry-review': 'dl',
+        'community-entry-cover': 'dd'
+      }
+    };
+    const expectedTag = nonCardEntries[page]?.[classes];
+    const tagStart = line.lastIndexOf('<', m.index);
+    const actualTag = tagStart >= 0 ? line.slice(tagStart).match(/^<([a-z][\w-]*)\b/i)?.[1] : '';
+    if (expectedTag && actualTag === expectedTag) return;
     for (const group of legacyGroups) {
       if (hasAny(classes, group.keys) && !hasAny(classes, group.domains)) {
         violations.push(`${page}:${index + 1} superfície de domínio sem classe canônica: "${classes.slice(0, 140)}"`);

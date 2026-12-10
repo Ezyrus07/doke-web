@@ -358,7 +358,7 @@ if (!routes || typeof routes.getRoutePolicy !== 'function') {
     const hasCommunityPrepaint = ['comunidade.html', 'comunidade-interna.html'].includes(page)
       && sources.includes(COMMUNITY_EARLY)
       && communityEarlySource.includes("dataset.authGuard = 'pending'")
-      && documentPreloaderSource.includes('@import url("../../core/auth-prepaint-guard.css")');
+      && /^\s*@import\s+url\(["']\.\.\/\.\.\/core\/auth-prepaint-guard\.css(?:\?v=[a-zA-Z0-9._-]+)?["']\)\s*;/m.test(documentPreloaderSource);
 
     if (!hasStaticPrepaint && !hasCommunityPrepaint) {
       errors.push(`${page} does not establish a render-blocking protected-route prepaint state`);

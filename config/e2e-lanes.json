@@ -3,6 +3,21 @@
   "lanes": {
     "blocking": [
       {
+        "spec": "tests/e2e/msg-command-recovery.spec.js",
+        "owner": "messaging-conversation",
+        "reason": "Local synthetic transport checks canonical retry and recovery without hosted writes."
+      },
+      {
+        "spec": "tests/e2e/notifications-panel-lifecycle.spec.js",
+        "owner": "frontend-platform",
+        "reason": "Local mock session checks keyboard focus and document listener cleanup."
+      },
+      {
+        "spec": "tests/e2e/quote-submission-journey.spec.js",
+        "owner": "orders-transaction",
+        "reason": "Local fixture and test-only API journey covers quote submission without claiming backend certification."
+      },
+      {
         "spec": "tests/e2e/ci-core-navigation.spec.js",
         "owner": "frontend-platform",
         "reason": "Deterministic local navigation and overflow contract for the release-critical page set."

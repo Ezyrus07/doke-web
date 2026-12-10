@@ -123,7 +123,7 @@ assert(!loadingCss.includes('!important'), 'shared loading CSS: !important is fo
 
 ['index.html', 'meu-perfil.html', 'perfil-cliente.html', 'configuracoes.html', 'tornar-profissional.html', 'verificacao-profissional.html'].forEach((file) => {
   const html = read(file);
-  assert(!/style\s*=/.test(html), `${file}: inline style introduced`);
+  assert(!/(?:^|\s)style\s*=/i.test(html), `${file}: inline style introduced`);
 });
 
 if (failures.length) {

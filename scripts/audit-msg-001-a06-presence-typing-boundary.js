@@ -70,7 +70,7 @@ assert(msg, 'MSG-001 matrix domain missing');
 ].forEach((requiredPath) => assert(msg.requiredPaths.includes(requiredPath), 'matrix requiredPaths missing ' + requiredPath));
 assert(msg.tests.includes('audit:msg-001-a06-presence-typing-boundary'), 'matrix audit test missing');
 assert(msg.tests.includes('test:msg-001-a06-presence-typing-runtime'), 'matrix runtime test missing');
-assert(workflow.includes('permissions:\n  contents: read'), 'MSG-A06 workflow must remain read-only');
+assert(workflow.replace(/\r\n?/g, '\n').includes('permissions:\n  contents: read'), 'MSG-A06 workflow must remain read-only');
 ['contents: write', 'secrets.', 'SUPABASE_ACCESS_TOKEN', 'SUPABASE_DB_PASSWORD', 'psql ', 'curl ', 'git push'].forEach((fragment) => {
   assert(!workflow.includes(fragment), 'MSG-A06 workflow contains prohibited fragment: ' + fragment);
 });

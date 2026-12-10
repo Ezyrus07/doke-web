@@ -274,7 +274,8 @@ async function openConversation(page, id) {
   await expect(item).toBeVisible();
   await item.click();
   await expect(item).toHaveClass(/is-active/);
-  await expect(page.locator('[data-thread-name]')).not.toHaveText('Selecione uma conversa');
+  await expect(page.locator('[data-thread-name]')).not.toHaveText('Mensagens');
+  await expect(page.locator('[data-messages-thread-empty]')).toBeHidden();
   return item;
 }
 
@@ -295,7 +296,13 @@ async function expectOrderActionForViewport(page) {
     await expect(orderAction).toBeHidden();
     await expect(chargeAction).toBeHidden();
     await expect(callAction).toBeHidden();
-    await expect(moreAction).toBeVisible();
+    await expect(moreAction).toBeDisabled();
+    const detailAction = page.locator('[data-messages-order-context] [data-messages-open-order-detail]');
+    await expect(detailAction).toBeVisible();
+    await detailAction.click();
+    await expect(page.locator('.orders-detail-drawer')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.orders-detail-drawer')).toBeHidden();
     return;
   }
 
@@ -303,7 +310,8 @@ async function expectOrderActionForViewport(page) {
 }
 
 async function expectEmptyThreadAuthority(page) {
-  await expect(page.locator('[data-thread-name]')).toHaveText('Selecione uma conversa');
+  await expect(page.locator('[data-thread-name]')).toHaveText('Mensagens');
+  await expect(page.locator('[data-messages-thread-empty]')).toContainText('Selecione uma conversa');
   await expect(page.locator('.messages-thread__actions')).toBeHidden();
   await expect(page.locator('.messages-thread__action--order')).toBeHidden();
   await expect(page.locator('[data-thread-call-toggle]')).toBeDisabled();
@@ -320,12 +328,12 @@ async function exerciseConversationDecisionHierarchy(page) {
   await expect(acceptedItem.locator('.message-item__badge')).toBeVisible();
 
   await openConversation(page, 'pd_messages_contact');
-  await expect(page.locator('.messages-thread__actions')).toBeVisible();
+  // No supported contextual action is available in an ordinary contact thread.
+  await expect(page.locator('.messages-thread__actions')).toBeHidden();
   await expect(page.locator('.messages-thread__action--order')).toBeHidden();
-  await expect(page.locator('[data-thread-call-toggle]')).toBeEnabled();
-  await expect(page.locator('[data-thread-more-toggle]')).toBeEnabled();
+  await expect(page.locator('[data-thread-call-toggle]')).toBeDisabled();
+  await expect(page.locator('[data-thread-more-toggle]')).toBeDisabled();
   await expect(page.locator('[data-messages-composer-input]')).toBeEnabled();
-
   await openConversation(page, 'pd_messages_accepted');
   await expectOrderActionForViewport(page);
   await expect(page.locator('[data-messages-composer-input]')).toBeEnabled();

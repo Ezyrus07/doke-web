@@ -50,48 +50,40 @@ const serviceFixture = {
 };
 
 async function bootProfile(page, { verified = true, withServices = true } = {}) {
-  await page.goto('/perfil.html?id=pd-profile-fixture');
-
-  await expect.poll(() => page.evaluate(() => (
-    typeof window.DokeInitProfile === 'function'
-    && Boolean(window.Doke && window.Doke.services && window.Doke.repositories)
-  )), { timeout: 30_000 }).toBe(true);
-
-  await page.evaluate(async ({ profileSeed, serviceSeed, verified, withServices }) => {
-    const Doke = window.Doke || (window.Doke = {});
-    Doke.services = Doke.services || {};
-    Doke.repositories = Doke.repositories || {};
-
+  // Install the synthetic repository boundary before the page controller auto-initializes.
+  // A forced cache query intentionally joins an already-running request.
+  const fixture = { profileSeed: profileFixture, serviceSeed: serviceFixture, verified, withServices };
+  function installProfileFixture({ profileSeed, serviceSeed, verified, withServices }) {
+    const Doke = window.Doke;
+    if (!Doke?.services?.profile || !Doke?.repositories?.professionalProfiles || !Doke?.services?.services) {
+      throw new Error('Profile fixture installed before dependencies');
+    }
     Doke.services.profile = {
-      ...(Doke.services.profile || {}),
-      getById: () => Promise.resolve({ ...profileSeed }),
+      ...Doke.services.profile,
+      getById: id => Promise.resolve(id === profileSeed.id ? { ...profileSeed } : null),
     };
-
     Doke.repositories.professionalProfiles = {
-      ...(Doke.repositories.professionalProfiles || {}),
-      getByUserId: () => Promise.resolve({
+      ...Doke.repositories.professionalProfiles,
+      getByUserId: id => Promise.resolve(id === profileSeed.id ? {
         userId: profileSeed.id,
         status: 'active',
         verificationStatus: verified ? 'verified' : 'pending',
-        payload: {
-          shortBio: profileSeed.bio,
-        },
-      }),
+        payload: { shortBio: profileSeed.bio },
+      } : null),
     };
-
     Doke.services.services = {
-      ...(Doke.services.services || {}),
-      listByProfessional: () => Promise.resolve(withServices ? [{ ...serviceSeed }] : []),
+      ...Doke.services.services,
+      listByProfessional: id => Promise.resolve(id === profileSeed.id && withServices ? [{ ...serviceSeed }] : []),
     };
-
-    await window.DokeInitProfile();
-  }, {
-    profileSeed: profileFixture,
-    serviceSeed: serviceFixture,
-    verified,
-    withServices,
+  }
+  await page.route('**/assets/js/pages/profile-experience.js*', async route => {
+    const response = await route.fetch();
+    await route.fulfill({
+      response,
+      body: '(' + installProfileFixture.toString() + ')(' + JSON.stringify(fixture) + ');\n' + await response.text(),
+    });
   });
-
+  await page.goto('/perfil.html?id=pd-profile-fixture');
   await expect(page.locator('[data-profile-hydration-ready]').first()).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('[data-profile-primary-action]')).toBeVisible();
 
