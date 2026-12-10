@@ -100,3 +100,54 @@ assert.strictEqual(attributes.get('data-doke-data-provider'), 'blocked');
 assert.throws(() => boundary.getProvider(), (error) => error && error.code === 'DOKE_REMOTE_AUTHORITY_UNAVAILABLE');
 
 console.log('Staging frontend authority policy passed.');
+
+// Reproduce detail-page ordering: the boundary and mock provider load before
+// runtime-config, then the authenticated API provider is registered.
+async function validateLateOrdersAuthority() {
+  const attrs = new Map();
+  const calls = [];
+  const events = [];
+  const document = {
+    documentElement: { setAttribute(name, value) { attrs.set(name, value); } },
+    dispatchEvent(event) { events.push(event); }
+  };
+  const window = {
+    location: { hostname: 'doke-web-git-codex-kontrat-integration-001-experim-05cf6f-doke1.vercel.app', origin: 'https://doke-web-git-codex-kontrat-integration-001-experim-05cf6f-doke1.vercel.app', protocol: 'https:', search: '' },
+    localStorage: { getItem() { return null; } },
+    console: { warn() {} },
+    Doke: { session: { getCurrentUser() { return { id: 'client-test', role: 'client', name: 'QA' }; } } },
+    DOKE_SUPABASE_CLIENT: { auth: { getSession() { return Promise.resolve({ data: { session: { access_token: 'test.header.signature' } } }); } } },
+    fetch(url, options) {
+      calls.push({ url, options });
+      return Promise.resolve({ ok: true, status: 201, json: () => Promise.resolve({ order: { id: 'order-test' } }) });
+    }
+  };
+  window.window = window;
+  const context = vm.createContext({ window, document, URL, URLSearchParams, CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init.detail; } } });
+  vm.runInContext(boundarySource, context);
+  const boundary = window.Doke.repositoryBoundary;
+  boundary.registerProvider('mock', { create() { throw new Error('Unexpected mock write'); }, getPageData() { return { catalog: 'unchanged' }; } });
+  vm.runInContext(runtimeSource, context);
+  assert.strictEqual(boundary.getResourceProviderName('orders'), 'blocked');
+  vm.runInContext(fs.readFileSync('assets/js/services/api-repository-provider.js', 'utf8'), context);
+  vm.runInContext(fs.readFileSync('assets/js/services/orders-service.js', 'utf8'), context);
+  assert.strictEqual(boundary.getResourceProviderName('orders'), 'api');
+  assert.strictEqual(boundary.getActiveProviderName(), 'mock');
+  assert.strictEqual((await boundary.getPageData('detalhe-anuncio')).catalog, 'unchanged');
+  const orders = window.Doke.services.orders;
+  assert.strictEqual(orders.getOrdersProviderStatus().ordersApiActive, true);
+  const order = await orders.create({ serviceId: 'service-test', professionalId: 'professional-test', idempotencyKey: 'key-test' });
+  assert.strictEqual(order.id, 'order-test');
+  assert.strictEqual(calls.length, 1);
+  assert.strictEqual(calls[0].url, '/api/staging-gateway?path=%2Forders');
+  assert.strictEqual(calls[0].options.method, 'POST');
+  assert.strictEqual(calls[0].options.headers.Authorization, 'Bearer test.header.signature');
+  assert.strictEqual(calls[0].options.headers['x-idempotency-key'], 'key-test');
+  assert(events.some(event => event.type === 'doke:order-created'));
+  window.Doke.runtimeConfig = unauthorizedPreview;
+  assert.strictEqual(boundary.getResourceProviderName('orders'), 'blocked');
+  assert.throws(() => orders.create({ serviceId: 'service-test', professionalId: 'professional-test' }), error => error.code === 'DOKE_ORDER_COMMAND_BOUNDARY_UNAVAILABLE');
+  assert.strictEqual(calls.length, 1);
+  console.log('Late-loaded staging orders authority passed.');
+}
+validateLateOrdersAuthority().catch(error => { console.error(error); process.exitCode = 1; });

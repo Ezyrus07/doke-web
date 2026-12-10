@@ -177,17 +177,29 @@
     return provider;
   }
 
-  function callProvider(methodName, resourceName, payload) {
-    var provider = getProvider();
-    var method = provider && provider[methodName];
+  function getResourceProviderName(resourceName) {
+    var config = getRuntimeConfig();
+    // Orders have a complete authenticated API contract. Resolve its staging
+    // authority at invocation time, independently of the page bootstrap order.
     var resource = normalizeResourceName(resourceName);
+    if ((resource === 'orders' || resource === 'order') && config.remoteAuthorityRequired === true) {
+      return config.dataProvider === 'api' && canUseProvider('api') && hasProvider('api') ? 'api' : 'blocked';
+    }
+    return activeProviderName;
+  }
+
+  function callProvider(methodName, resourceName, payload) {
+    var resource = normalizeResourceName(resourceName);
+    var providerName = getResourceProviderName(resource);
+    var provider = getProvider(providerName);
+    var method = provider && provider[methodName];
 
     if (!resource) {
       return Promise.reject(new Error('Repository resource name is required.'));
     }
 
     if (typeof method !== 'function') {
-      return Promise.reject(new Error('Repository provider "' + activeProviderName + '" does not implement ' + methodName + '().'));
+      return Promise.reject(new Error('Repository provider "' + providerName + '" does not implement ' + methodName + '().'));
     }
 
     return Promise.resolve(method.call(provider, resource, clone(payload))).then(clone);
@@ -284,6 +296,7 @@
     configureProvider: configureProvider,
     getProvider: getProvider,
     getActiveProviderName: getActiveProviderName,
+    getResourceProviderName: getResourceProviderName,
     getRegisteredProviders: getRegisteredProviders,
     getDataProviderStatus: getDataProviderStatus,
     canUseProvider: canUseProvider,

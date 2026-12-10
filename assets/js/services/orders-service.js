@@ -503,7 +503,9 @@ function extractIdempotencyKey(payload, options) {
     var environment = String(config.environment || '').toLowerCase();
     var configuredProvider = String(config.ordersProvider || 'mock').trim().toLowerCase();
     var ordersReadProvider = resolveOrdersReadProvider(config);
-    var activeBoundaryProvider = boundaryStatus && boundaryStatus.activeProvider || 'mock';
+    var activeBoundaryProvider = boundary && typeof boundary.getResourceProviderName === 'function'
+      ? boundary.getResourceProviderName('orders')
+      : boundaryStatus && boundaryStatus.activeProvider || 'mock';
     var apiReady = boundaryStatus ? boundaryStatus.apiReady === true : false;
     var ordersApiActive = activeBoundaryProvider === 'api' && apiReady;
     var repository = getRepository();
