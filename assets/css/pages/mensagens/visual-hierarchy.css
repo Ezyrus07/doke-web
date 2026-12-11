@@ -671,11 +671,6 @@ body[data-page="mensagens"].messages-page-shell .message-delivery__status {
   font-weight: 600;
 }
 
-/* Sem anexos nem áudio, a barra de ferramentas vazia não ocupa espaço. */
-body.messages-page-shell .messages-composer__tools:not(:has(> :not([hidden]))) {
-  display: none;
-}
-
 /* Bloco sem conversas não mostra título solto. */
 body.messages-page-shell .messages-block[hidden] {
   display: none;
@@ -737,4 +732,32 @@ body[data-page="mensagens"].messages-page-shell .messages-app.messages-app {
 body[data-page="mensagens"].messages-page-shell .messages-thread__body > .messages-order-card--inline {
   border: var(--doke-surface-border, 0);
   box-shadow: 0 6px 20px rgba(24, 75, 118, 0.06);
+}
+
+/* Aviso curto no pé da tela. */
+.messages-toast {
+  position: fixed;
+  inset-inline: 16px;
+  inset-block-end: 128px;
+  z-index: 60;
+  width: fit-content;
+  max-width: min(420px, calc(100vw - 32px));
+  margin-inline: auto;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: #103b63;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 10px 22px rgba(27, 75, 121, 0.22);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.messages-toast.is-visible {
+  opacity: 1;
+  transform: none;
 }

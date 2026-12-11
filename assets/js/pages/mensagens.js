@@ -562,6 +562,26 @@
     });
   };
 
+  // Aviso curto no pé da tela. Vários pontos da página já o chamavam sem que existisse.
+  let messagesToastTimer = null;
+  const showCopyToast = (message) => {
+    const text = String(message || "").trim();
+    if (!text) return;
+    let toast = document.querySelector("[data-messages-toast]");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.className = "messages-toast";
+      toast.setAttribute("data-messages-toast", "");
+      toast.setAttribute("role", "status");
+      toast.setAttribute("aria-live", "polite");
+      document.body.appendChild(toast);
+    }
+    toast.textContent = text;
+    toast.classList.add("is-visible");
+    window.clearTimeout(messagesToastTimer);
+    messagesToastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 3200);
+  };
+
   const renderMessageDelivery = (message) => {
     if (!message.deliveryState) return '';
     const key = escapeHtml(message.deliveryCommandId);
@@ -1144,12 +1164,16 @@
     const emojiButton = root.querySelector("[data-messages-emoji]");
     const audioButton = root.querySelector("[data-messages-audio]");
     const attachmentsUnavailable = window.Doke?.services?.messages?.getMessagesProviderStatus?.().messagesApiActive === true;
-    // Anexos e áudio ainda não são aceitos pelo servidor: os botões ficam escondidos em vez de enganar.
+    // Anexos e áudio ainda não são aceitos pelo servidor: os botões continuam no lugar,
+    // mas tocar neles só explica por que não enviam, sem abrir seletor nem gravar.
     if (attachmentsUnavailable) {
-      if (imageInput) imageInput.disabled = true;
-      imageInput?.closest("label")?.setAttribute("hidden", "");
-      audioButton?.setAttribute("hidden", "");
-      audioButton?.setAttribute("disabled", "");
+      const explainAttachments = (event) => {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        showCopyToast("Por enquanto só é possível enviar texto.");
+      };
+      imageInput?.closest("label")?.addEventListener("click", explainAttachments, true);
+      audioButton?.addEventListener("click", explainAttachments, true);
     }
     const replyPreview = root.querySelector("[data-messages-reply-preview]");
     const replyAuthor = root.querySelector("[data-messages-reply-author]");
