@@ -127,10 +127,6 @@
         <span class="order-card__next-action-icon" aria-hidden="true"></span>
         <strong class="order-card__next-action-title"></strong>
       `;
-      // Cards whose footer asks for a decision have no "Ver detalhes" there.
-      if (!actions?.querySelector('[data-order-open="details"]')) {
-        block.insertAdjacentHTML('beforeend', '<button class="order-card__next-action-button doke-btn doke-btn--ghost" type="button" data-order-open="details">Ver todos os detalhes</button>');
-      }
       body.appendChild(block);
       return;
     }
@@ -163,7 +159,12 @@
     card.dataset.requiresAction = String(order.requiresAction);
 
     const badge = data.qs('.order-card__smart-badge', card);
-    if (badge) badge.textContent = order.smartBadge;
+    if (badge) {
+      // Server cards keep only a badge that adds something to the status line.
+      const unavailableSchedule = card.dataset.scheduleAuthority === 'incomplete_projection';
+      badge.textContent = unavailableSchedule ? 'Agenda indisponível' : order.smartBadge;
+      badge.hidden = card.dataset.localOrder === 'true' && !unavailableSchedule;
+    }
 
     const icon = data.qs('.order-card__next-action-icon', card);
     const title = data.qs('.order-card__next-action-title', card);
@@ -174,15 +175,11 @@
     if (icon) icon.innerHTML = ICONS[order.statusConfig.icon] || ICONS.document;
     if (aiInsight) aiInsight.textContent = getAiInsight(order);
     if (title) title.textContent = order.nextAction.title;
+    // A pending card already says it is waiting and shows its own buttons.
+    const nextActionBlock = data.qs('.order-card__next-action', card);
+    if (nextActionBlock && card.dataset.localOrder === 'true') nextActionBlock.hidden = order.status === 'pending';
     if (note) note.textContent = order.nextAction.note;
-    if (button) {
-      if (card.dataset.localOrder === 'true') {
-        // The visible text names the control; the note describes the next step.
-        button.setAttribute('aria-description', order.nextAction.note);
-      } else {
-        button.setAttribute('aria-label', order.nextAction.cta);
-      }
-    }
+    if (button) button.setAttribute('aria-label', order.nextAction.cta);
   };
 
   const updateFilterCounts = (summary) => {

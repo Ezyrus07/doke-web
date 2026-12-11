@@ -801,30 +801,54 @@ body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__n
   overflow-wrap: anywhere;
 }
 
-body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__next-action-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: auto;
-  min-block-size: var(--control-height-sm);
-  padding-inline: var(--space-3);
-  font-size: var(--font-size-sm);
+/* Server cards show only what the status line does not already say. */
+body.orders-page-shell .orders-list .order-card[data-local-order] :is(.order-card__next-action, .order-card__smart-badge)[hidden] {
+  display: none;
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__service:has(> .order-card__service-media--empty) {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "copy";
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__service-media--empty {
+  display: none;
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__time {
+  max-inline-size: none;
   white-space: nowrap;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: var(--order-accent-soft);
+  text-align: start;
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__facts span {
+  padding-inline: 0;
+  background: transparent;
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__location {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+
+/* "Ver detalhes" stays quiet and away from the decision buttons. */
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__actions > .order-card__button--tertiary {
+  margin-inline-end: auto;
+  padding-inline: 0;
+  background: transparent;
   color: var(--color-primary-strong);
-  box-shadow: none;
 }
 
-@media (max-width: 480px) {
-  body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__next-action-button {
-    grid-column: 1 / -1;
-    inline-size: 100%;
+body.orders-page-shell .orders-list .order-card[data-local-order][data-status="cancelled"] :is(.order-card__status-text, .order-card__body h2, .order-card__subtitle) {
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 380px) {
+  body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__actions > .order-card__button:not(.order-card__button--tertiary) {
+    padding-inline: var(--space-2);
   }
-}
 
-body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__next-action-button:focus-visible {
-  outline: 2px solid var(--color-primary-strong);
-  outline-offset: 2px;
+  body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__actions {
+    column-gap: var(--space-1);
+  }
 }
