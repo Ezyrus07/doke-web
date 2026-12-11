@@ -155,12 +155,14 @@ body:has(.budget-wizard-dialog[open]) { overflow: hidden; }
 /* Budget confirmation: shared modal contract, local feedback composition. */
 .budget-success-modal[open] .budget-success-modal__dialog.doke-modal-surface { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto; width:min(520px,calc(100vw - 32px)); max-width:100%; max-height:calc(100dvh - 32px); }
 .budget-success-modal .budget-success__header.doke-modal-header { display:grid; justify-items:center; align-content:start; gap:12px; padding:36px clamp(24px,5vw,40px) 22px; text-align:center; }
-.budget-success-modal .budget-success__header .doke-modal-title { font-size:clamp(1.45rem,3vw,1.85rem); line-height:1.2; text-align:center; margin:0; }
-.budget-success-modal .budget-success__header .doke-modal-description { text-align:center; margin:0; font-size:.95rem; line-height:1.55; font-weight:500; overflow-wrap:anywhere; }
+.budget-success-modal .budget-success__header.doke-modal-header .doke-modal-title { font-size:clamp(1.35rem,3vw,1.8rem); line-height:1.2; text-align:center; margin:0; }
+.budget-success-modal .budget-success__header.doke-modal-header .doke-modal-description { text-align:center; margin:0; font-size:.95rem; line-height:1.55; font-weight:500; overflow-wrap:anywhere; }
+.budget-success-modal .budget-success__header .doke-modal-description b { color:var(--doke-modal-visual-ink); font-weight:700; }
 .budget-success-modal .budget-success__icon { display:grid; place-items:center; inline-size:64px; block-size:64px; border-radius:50%; background:var(--doke-modal-visual-success-bg,#e1f4ee); color:var(--pro-green-dark,#0d8f77); margin:0 0 4px; }
 .budget-success-modal .budget-success__icon svg { display:block; inline-size:34px; block-size:34px; fill:none; stroke:currentColor; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
 .budget-success-modal .budget-success__body.doke-modal-body { padding:0 clamp(24px,5vw,40px) 20px; min-height:0; overflow:auto; }
-.budget-success-modal .budget-success__summary { display:grid; gap:6px; text-align:left; overflow-wrap:anywhere; }
+.budget-success-modal .budget-success__summary.doke-modal-summary-card { display:grid; gap:var(--space-1,4px); padding:var(--space-3,12px) var(--space-4,16px); border:0; border-radius:var(--radius-lg,12px); background:var(--doke-flat-hover-bg,#f4f7fa); box-shadow:none; text-align:center; overflow-wrap:anywhere; }
+.budget-success-modal .budget-success__summary span { font-size:.875rem; color:var(--doke-modal-visual-muted); }
 .budget-success-modal .budget-success__summary strong { color:var(--doke-modal-visual-ink); font-size:.95rem; }
-.budget-success-modal .budget-success__actions.doke-modal-actions { padding:16px clamp(24px,5vw,40px) 24px; }
-@media(max-width:560px) { .budget-success-modal .budget-success__header.doke-modal-header { padding-block-start:54px; } }
+.budget-success-modal .budget-success__actions.doke-modal-actions { --modal-footer-shadow:none; box-shadow:none; padding:16px clamp(24px,5vw,40px) 24px; }
+@media(max-width:560px) { .budget-success-modal .budget-success__header.doke-modal-header { padding-block-start:54px; } .budget-success-modal .budget-success__actions.doke-modal-actions { padding-block-end:max(20px,env(safe-area-inset-bottom)); } }

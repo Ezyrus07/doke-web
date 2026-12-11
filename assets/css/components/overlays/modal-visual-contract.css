@@ -69,6 +69,14 @@
   backdrop-filter: var(--modal-backdrop-blur);
 }
 
+/* Native dialogs use the same scrim. Element-level specificity keeps any
+   component backdrop in charge. */
+:where(dialog.doke-native-overlay, dialog.charge-modal, dialog.address-modal, dialog.home-address-modal, dialog.budget-success-modal)::backdrop {
+  background: var(--modal-backdrop-bg);
+  -webkit-backdrop-filter: var(--modal-backdrop-blur);
+  backdrop-filter: var(--modal-backdrop-blur);
+}
+
 /* Surface --------------------------------------------------------------- */
 .doke-modal-surface.doke-overlay__surface,
 .doke-modal-surface.doke-modal__surface,
