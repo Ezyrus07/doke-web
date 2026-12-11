@@ -1144,22 +1144,12 @@
     const emojiButton = root.querySelector("[data-messages-emoji]");
     const audioButton = root.querySelector("[data-messages-audio]");
     const attachmentsUnavailable = window.Doke?.services?.messages?.getMessagesProviderStatus?.().messagesApiActive === true;
+    // Anexos e áudio ainda não são aceitos pelo servidor: os botões ficam escondidos em vez de enganar.
     if (attachmentsUnavailable) {
-      const attachmentHint = "Por enquanto só é possível enviar texto.";
       if (imageInput) imageInput.disabled = true;
-      const attachLabel = imageInput?.closest("label");
-      if (attachLabel) {
-        attachLabel.setAttribute("aria-disabled", "true");
-        attachLabel.setAttribute("aria-label", "Anexos indisponíveis por enquanto");
-        attachLabel.title = attachmentHint;
-        attachLabel.classList.add("is-unavailable");
-      }
-      if (audioButton) {
-        audioButton.disabled = true;
-        audioButton.setAttribute("aria-label", "Áudio indisponível por enquanto");
-        audioButton.title = attachmentHint;
-        audioButton.classList.add("is-unavailable");
-      }
+      imageInput?.closest("label")?.setAttribute("hidden", "");
+      audioButton?.setAttribute("hidden", "");
+      audioButton?.setAttribute("disabled", "");
     }
     const replyPreview = root.querySelector("[data-messages-reply-preview]");
     const replyAuthor = root.querySelector("[data-messages-reply-author]");
