@@ -187,7 +187,7 @@ body.home-index-shell .home-location-popover__empty p {
 
 body.home-index-shell {
   --home-address-modal-width: 940px;
-  --home-address-modal-radius: 24px;
+  --home-address-modal-radius: var(--radius-modal);
   --home-address-modal-padding-x: 24px;
   --home-address-modal-border: #cfe0f0;
   --home-address-modal-border-soft: #dce8f4;
@@ -237,9 +237,9 @@ body.home-index-shell .home-address-modal__dialog {
   margin: 0 auto;
   overflow: hidden;
   scrollbar-gutter: auto;
-  border: 1px solid rgba(207, 224, 240, 0.95);
+  border: var(--border-width) solid var(--modal-surface-border-color);
   border-radius: var(--home-address-modal-radius);
-  background: #fff;
+  background: var(--modal-surface-bg);
   box-shadow: 0 30px 80px rgba(18, 39, 62, 0.24);
   padding: 0;
   text-align: left;
@@ -515,38 +515,40 @@ body.home-index-shell .home-address-modal__button {
 }
 
 body.home-index-shell .home-address-modal__button--ghost {
-  border: 1px solid var(--home-address-modal-border);
-  background: #f8fbff;
+  border: 0;
+  background: var(--doke-flat-hover-bg);
   color: var(--home-address-modal-title);
   box-shadow: none;
 }
 
 body.home-index-shell .home-address-modal__button--ghost:is(:hover, :focus-visible) {
-  border-color: #bdd0e6;
-  background: #edf5fc;
-  outline: 0;
+  border-color: transparent;
+  background: var(--doke-flat-active-bg);
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border: 0;
+  box-shadow: none;
 }
 
 body.home-index-shell .home-address-modal__button--primary {
-  border: 1px solid var(--home-address-modal-primary);
+  border: 0;
   background: linear-gradient(
     135deg,
     var(--home-address-modal-primary) 0%,
     var(--home-address-modal-primary-strong) 100%
   );
   color: #fff;
-  box-shadow: 0 12px 24px rgba(20, 95, 167, 0.18);
+  box-shadow: var(--shadow-action-primary);
 }
 
-body.home-index-shell .home-address-modal__button--primary:is(:hover, :focus-visible) {
-  outline: 0;
-  box-shadow: 0 14px 28px rgba(20, 95, 167, 0.24);
+body.home-index-shell .home-address-modal__button--primary:focus-visible {
+  outline: 2px solid var(--color-primary-strong);
+  outline-offset: 2px;
 }
 
 @media (max-width: 560px) {
   body.home-index-shell {
     --home-address-modal-padding-x: 18px;
-    --home-address-modal-radius: 24px;
   }
 
   body.home-index-shell .home-location-popover {

@@ -17,7 +17,6 @@ body.post-service-page-shell {
   --doke-form-control-font-weight: 600;
   --doke-form-control-focus-border: rgba(38, 116, 217, 0.45);
   --doke-form-control-focus-ring: 0 0 0 4px rgba(38, 116, 217, 0.08);
-  --input-placeholder: #8192aa;
   background: var(--post-service-bg);
 }
 
@@ -183,24 +182,11 @@ body.post-service-page-shell svg {
   align-content: center;
   gap: 8px;
   padding: 16px;
-  border: var(--form-upload-border, 1px dashed rgba(38, 116, 217, .34));
-  border-radius: var(--form-upload-radius, var(--radius-base));
-  background: var(--form-upload-bg, #fbfdff);
   color: var(--post-service-muted);
-  cursor: pointer;
 }
 
 .post-service-upload-card--main {
   min-height: 184px;
-  background: linear-gradient(180deg, #fbfdff, #f4f9ff);
-}
-
-.post-service-upload-card input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
 }
 
 .post-service-upload-card span {
@@ -227,12 +213,6 @@ body.post-service-page-shell svg {
   white-space: nowrap;
 }
 
-.post-service-upload-card.has-file {
-  border-color: rgba(41, 143, 127, 0.52);
-  background: rgba(41, 143, 127, 0.08);
-  box-shadow: var(--doke-shadow-action-success-card, 0 12px 28px rgba(41, 143, 127, 0.14));
-}
-
 .post-service-upload-card.has-file > span,
 .post-service-upload-card.has-file .post-service-upload-card__status {
   color: var(--color-secondary, #298f7f);
@@ -242,10 +222,6 @@ body.post-service-page-shell svg {
   content: "✓";
   margin-right: 6px;
   font-weight: 900;
-}
-
-.post-service-upload-card.has-file:focus-within {
-  box-shadow: var(--doke-shadow-action-success-card, 0 12px 28px rgba(41, 143, 127, 0.14)), var(--doke-interaction-focus-ring, 0 0 0 3px rgba(42, 95, 144, 0.18));
 }
 
 .post-service-more-media {
@@ -989,13 +965,9 @@ body[data-page="anunciar-servico"] .doke-public-footer {
 /* Availability productivity controls. */
 body[data-page="anunciar-servico"] .post-service-availability__toolbar {
   display: grid;
-  grid-template-columns: minmax(130px, 0.7fr) minmax(130px, 0.7fr) auto auto;
   align-items: end;
   gap: 10px;
-  margin: 14px 0;
-  padding: 14px;
   border-radius: var(--doke-radius-control-lg, 14px);
-  background: var(--color-surface-soft, #f4f8fc);
 }
 
 body[data-page="anunciar-servico"] .post-service-availability__toolbar label {
@@ -1019,29 +991,8 @@ body[data-page="anunciar-servico"] .post-service-submit-state__icon.is-pending s
   display: none;
 }
 
-body[data-page="anunciar-servico"] .post-service-submit-state__icon.is-pending::before {
-  content: "";
-  width: 30px;
-  height: 30px;
-  border: 3px solid rgba(255, 255, 255, 0.42);
-  border-top-color: #fff;
-  border-radius: 50%;
-  animation: post-service-submit-spin 0.8s linear infinite;
-}
-
-@keyframes post-service-submit-spin {
-  to { transform: rotate(360deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body[data-page="anunciar-servico"] .post-service-submit-state__icon.is-pending::before {
-    animation: none;
-  }
-}
-
 @media (max-width: 860px) {
   body[data-page="anunciar-servico"] .post-service-availability__toolbar {
-    grid-template-columns: 1fr 1fr;
   }
 
   body[data-page="anunciar-servico"] .post-service-availability__toolbar .doke-btn {
@@ -1051,7 +1002,6 @@ body[data-page="anunciar-servico"] .post-service-submit-state__icon.is-pending::
 
 @media (max-width: 560px) {
   body[data-page="anunciar-servico"] .post-service-availability__toolbar {
-    grid-template-columns: 1fr;
   }
 }
 
@@ -2037,7 +1987,6 @@ body[data-page="anunciar-servico"] .quote-template-presets--focused + .quote-bui
   padding: 14px 15px;
   border-radius: 16px;
   background: rgba(42, 95, 144, 0.07);
-  box-shadow: inset 0 0 0 1px rgba(42, 95, 144, 0.08);
 }
 
 .quote-builder-guidance[hidden] {
@@ -2046,12 +1995,10 @@ body[data-page="anunciar-servico"] .quote-template-presets--focused + .quote-bui
 
 .quote-builder-guidance[data-tone="warning"] {
   background: rgba(213, 155, 61, 0.11);
-  box-shadow: inset 0 0 0 1px rgba(173, 107, 20, 0.12);
 }
 
 .quote-builder-guidance[data-tone="positive"] {
   background: rgba(41, 143, 127, 0.09);
-  box-shadow: inset 0 0 0 1px rgba(41, 143, 127, 0.1);
 }
 
 .quote-builder-guidance__icon {

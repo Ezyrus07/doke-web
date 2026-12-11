@@ -676,6 +676,13 @@
       panel.hidden = !isActive;
       panel.classList.toggle('is-active', isActive);
       panel.style.display = isActive ? '' : 'none';
+      if (isActive) {
+        const dialog = modal?.querySelector('[role="dialog"]');
+        const title = panel.querySelector('.doke-modal-title[id]');
+        const description = panel.querySelector('.doke-modal-description[id]');
+        if (title) dialog?.setAttribute('aria-labelledby', title.id);
+        if (description) dialog?.setAttribute('aria-describedby', description.id);
+      }
     });
   }
 
@@ -703,7 +710,7 @@
       })
       .catch((error) => {
         paymentRegistered = false;
-        showPanel('processing');
+        showPanel('error');
         showModalError(error?.message || 'Não foi possível registrar o pagamento no pedido.');
         return null;
       });
@@ -726,7 +733,7 @@
   }
 
   function closeModal() {
-    if (!modal) return;
+    if (!modal || paymentTask) return;
     publishLatestPaymentState({ modalOpen: false });
     modal.hidden = true;
     modal.setAttribute('aria-hidden', 'true');

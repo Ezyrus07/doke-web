@@ -300,8 +300,11 @@
         const targetStep = Number(target.dataset.stepTarget);
         target.classList.toggle('is-active', targetStep === currentStep);
         target.classList.toggle('is-complete', targetStep < currentStep);
+        if (targetStep === currentStep) target.setAttribute('aria-current', 'step');
+        else target.removeAttribute('aria-current');
       });
 
+      window.DokeGuidedProgress?.update(root, currentStep, totalSteps);
       if (nextButton) {
         const editing = root.dataset.serviceEditMode === 'true';
         const label = currentStep >= totalSteps ? (editing ? 'Enviar alterações para análise' : 'Enviar para análise') : 'Continuar';
@@ -439,6 +442,12 @@
       const category = root.querySelector('[name="category"]')?.value?.trim() || '';
       const mode = root.querySelector('[name="serviceMode"]')?.value?.trim() || '';
       const tags = [...root.querySelectorAll('[data-post-check].is-active[data-value]')].map((button) => button.dataset.value).filter(Boolean);
+      const reviewField = (key, name) => { const node = root.querySelector('[data-review-' + key + ']'); if (node) node.textContent = root.querySelector('[name="' + name + '"]')?.value?.trim() || 'Não informado'; };
+      reviewField('specialty', 'specialty');
+      reviewField('description', 'fullDescription');
+      reviewField('included', 'includedItems');
+      reviewField('excluded', 'excludedItems');
+      if (priceType === 'Sob orçamento') { const billing = root.querySelector('[data-review-billing]'); if (billing) billing.textContent = 'A combinar'; } else reviewField('billing', 'billingUnit');
       if (reviewTitle) reviewTitle.textContent = title || 'Informe o título do anúncio';
       if (reviewShort) reviewShort.textContent = short || 'A descrição curta aparecerá aqui.';
       if (reviewCategory) reviewCategory.textContent = category || 'Categoria não informada';

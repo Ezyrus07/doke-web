@@ -3,25 +3,29 @@
 <head>
  <meta charset="UTF-8">
  <meta name="viewport" content="width=device-width, initial-scale=1.0">
- <title>Doke | Mensagens</title>
-  <link rel="stylesheet" href="assets/css/core/auth-prepaint-guard.css?v=20260719-auth-prepaint-v1">
+ <title>Kontrat | Mensagens</title>
+  <link rel="stylesheet" href="assets/css/core/auth-prepaint-guard.css?v=20261210-8e88ade20a2a">
   <script src="assets/js/core/header-auth-surface-early.js?v=20260718-real-auth-only-v1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
    <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2" defer></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
-  <link rel="stylesheet" href="assets/css/pages/messaging-foundation.css?v=20260718-transaction-attachments-v1">
+  <link rel="stylesheet" href="assets/css/pages/messaging-foundation.css?v=20261211-audio-v3">
+  <link rel="stylesheet" href="assets/css/components/search/workspace-search.css?v=20261204-workspace-anatomy-v1">
 
 
 <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3" defer></script>
   <script src="assets/js/ui/system-dialog.js?v=20260713-v2" defer></script>
+  <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
+  <meta name="application-name" content="Kontrat">
+  <meta property="og:site_name" content="Kontrat">
 </head>
 <body data-page="mensagens" class="doke-app-shell-page app-shell-page internal-shell-page messages-page-shell doke-flow doke-message-flow has-global-header">
- <section class="doke-document-preloader" data-messages-document-preloader aria-label="Carregando Doke" aria-hidden="false" data-doke-document-preloader>
+ <section class="doke-document-preloader" data-messages-document-preloader aria-label="Carregando Kontrat" aria-hidden="false" data-doke-document-preloader>
   <div class="doke-document-preloader__mark">
-   <img class="doke-document-preloader__logo" src="assets/img/doke-logo-lockup.png" alt="Doke" decoding="async">
+   <img class="doke-document-preloader__logo" src="assets/img/kontrat-logo-lockup.png" alt="Kontrat" decoding="async">
   </div>
  </section>
  <div class="app-shell" data-shell-contract="app-shell">
@@ -38,17 +42,16 @@
        <input id="desktop-quick-search-messages" class="home-side-meta__search-input doke-input" type="text" name="q" placeholder="Buscar conversas" autocomplete="off">
       </form>
       <div class="page-header-context" data-header-context role="toolbar" aria-label="Ações rápidas de mensagens">
-       <button class="page-header-context__action doke-btn doke-btn--ghost" type="button" data-messages-filter-toggle aria-label="Filtrar conversas" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14"></path><path d="M5 12h14"></path><path d="M5 17.5h14"></path><circle cx="9" cy="6.5" r="1.75"></circle><circle cx="15" cy="12" r="1.75"></circle><circle cx="11" cy="17.5" r="1.75"></circle></svg><span>Filtros</span></button>
       </div>
      </div>
      <div class="home-side-meta__group home-side-meta__group--secondary app-header__group app-header__group--secondary" data-header-slot="actions">
       <div class="home-side-meta__profile-wrap">
        <button class="home-side-meta__profile" type="button" data-home-profile-menu-toggle aria-label="Abrir menu da conta" aria-expanded="false" aria-haspopup="true">
-        <span class="home-side-meta__avatar doke-avatar">DK</span>
+        <span class="home-side-meta__avatar doke-avatar">K</span>
         <span class="home-side-meta__identity"><strong>Entrar</strong><span>Conta</span></span>
        </button>
        <div class="profile-dropdown profile-dropdown--home profile-dropdown--home-main doke-popover doke-menu" data-home-profile-menu hidden>
-        <div class="profile-dropdown__header doke-popover">Conta Doke</div>
+        <div class="profile-dropdown__header doke-popover">Conta Kontrat</div>
         <div class="profile-dropdown__body doke-popover">
          <a class="profile-dropdown__item doke-popover" href="meu-perfil.html">
           <span class="profile-dropdown__icon doke-popover" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 19c1.2-3.2 3.7-4.8 7-4.8s5.8 1.6 7 4.8"></path></svg></span>
@@ -77,12 +80,12 @@
    </header>
    <main class="page__content doke-page">
     <div class="page__content-inner container app-shell-page__workspace app-shell-page__workspace--clean shell-home__workspace shell-home__workspace--clean messages-shell-content doke-page-shell doke-page-stack">
-     <section class="messages-app" data-messages-page data-state-boundary="mensagens" data-view-state="loading" aria-busy="true">
+     <section class="messages-app" data-messages-page data-messages-thread-state="empty" data-state-boundary="mensagens" data-view-state="loading" aria-busy="true">
        <div data-state-region data-state-scope="mensagens" aria-live="polite" aria-atomic="true">
         <p data-state-loading hidden class="doke-loading-state">Carregando conversas...</p>
         <p data-state-empty hidden class="doke-empty-state">Nenhuma conversa encontrada.</p>
-        <p data-state-error hidden class="doke-error-state">Não foi possível carregar as conversas.</p>
        </div>
+       <p data-state-error hidden class="doke-error-state messages-load-error" aria-live="polite">Não foi possível carregar as conversas.</p>
        <section class="messages-hydration-skeleton" data-messages-hydration-skeleton aria-label="Carregando conversas">
         <div class="messages-hydration-skeleton__sidebar">
          <div class="messages-hydration-skeleton__brand" aria-hidden="true">
@@ -199,11 +202,11 @@
         <button class="chat-shell-menu-button messages-sidebar-brand__menu doke-btn" type="button" data-mobile-home-menu-open aria-label="Abrir menu lateral" aria-expanded="false" aria-haspopup="dialog">
          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14"></path><path d="M5 12h14"></path><path d="M5 17h14"></path></svg>
         </button>
-        <h1>Mensagens</h1>
+        <h1 class="workspace-title">Mensagens</h1>
        </div>
 
        <div class="messages-sidebar-tools" aria-label="Buscar e filtrar conversas">
-        <form class="messages-sidebar-search messages-sidebar-search--modern doke-search-field" data-messages-search-form autocomplete="off" aria-label="Buscar conversa">
+        <form class="messages-sidebar-search messages-sidebar-search--modern doke-search-field workspace-search" data-messages-search-form autocomplete="off" aria-label="Buscar conversa">
          <button class="messages-sidebar-search__icon doke-search-field__icon doke-icon-btn doke-icon-btn--flat" type="submit" data-action-state="idle" data-action-loading-label="Pesquisando" aria-busy="false" aria-label="Pesquisar">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="5.75"></circle><path d="m16 16 4 4"></path></svg>
          </button>
@@ -212,12 +215,12 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>
          </button>
         </form>
-        <button class="messages-sidebar-tools__filter doke-action-button doke-icon-btn doke-icon-btn--flat" type="button" aria-label="Filtrar conversas" data-messages-filter-toggle aria-expanded="false">
+        <button class="messages-sidebar-tools__filter doke-action-button doke-icon-btn doke-icon-btn--flat" type="button" aria-label="Filtrar conversas" data-messages-filter-toggle aria-controls="messages-conversation-filters" aria-expanded="false">
          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14"></path><path d="M5 12h14"></path><path d="M5 17.5h14"></path><circle cx="9" cy="6.5" r="1.75"></circle><circle cx="15" cy="12" r="1.75"></circle><circle cx="11" cy="17.5" r="1.75"></circle></svg>
         </button>
        </div>
 
-       <div class="messages-sidebar-panel messages-sidebar-panel--filters doke-message-card" data-messages-desktop-filters-panel hidden>
+       <div class="messages-sidebar-panel messages-sidebar-panel--filters doke-message-card" id="messages-conversation-filters" data-messages-desktop-filters-panel role="group" aria-label="Filtros de conversa" hidden>
         <button class="doke-filter-pill" type="button" data-messages-filter="all">Tudo</button>
         <button class="doke-filter-pill" type="button" data-messages-filter="unread">Não lidas</button>
 <button class="doke-filter-pill" type="button" data-messages-filter="contacts">Conversas</button>
@@ -254,14 +257,14 @@
         <button class="chat-shell-menu-button messages-thread__shell-menu doke-btn" type="button" data-mobile-home-menu-open aria-label="Abrir menu lateral" aria-expanded="false" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14"></path><path d="M5 12h14"></path><path d="M5 17h14"></path></svg></button>
         <button class="messages-thread__back doke-icon-btn doke-icon-btn--flat" type="button" data-messages-back aria-label="Voltar para lista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6.5-5 5 5 5"></path></svg></button>
         <div class="messages-thread__profile">
-         <span class="messages-thread__avatar doke-avatar" data-thread-avatar aria-hidden="true">DK</span>
+         <span class="messages-thread__avatar doke-avatar" data-thread-avatar aria-hidden="true"></span>
          <div>
           <strong data-thread-name>Selecione uma conversa</strong>
           <p data-thread-last-seen>Pedidos e mensagens aparecem aqui</p>
          </div>
         </div>
         <div class="messages-thread__actions" role="toolbar" aria-label="Ações da conversa">
-         <button class="messages-thread__action messages-thread__action--order doke-btn" type="button" data-header-nav="pedidos.html" aria-label="Ver pedido">
+         <button class="messages-thread__action messages-thread__action--order doke-btn" type="button" data-messages-open-order-detail hidden aria-label="Ver pedido">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="5.5" width="15" height="14" rx="3"></rect><path d="M8 3.75v3.5"></path><path d="M16 3.75v3.5"></path><path d="M5 10h14"></path></svg>
           <span>Ver pedido</span>
          </button>
@@ -270,7 +273,7 @@
           <span>Cobrança</span>
          </button>
          <button class="messages-thread__action messages-thread__action--call doke-btn" type="button" data-thread-call-toggle aria-label="Ligar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v2.6a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 3.8 2 2 0 0 1 4.1 1.6h2.6a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L7.8 9.4a16 16 0 0 0 6.8 6.8l1.1-1.1a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.3 1.6z"></path></svg></button>
-         <button class="messages-thread__action messages-thread__action--more doke-btn doke-more-button" type="button" data-thread-more-toggle aria-label="Mais opções da conversa"><span aria-hidden="true">•••</span></button>
+         <button class="messages-thread__action messages-thread__action--more doke-icon-btn doke-icon-btn--flat doke-more-button" type="button" data-thread-more-toggle aria-label="Mais opções da conversa"><span aria-hidden="true">•••</span></button>
         </div>
        </header>
 
@@ -279,14 +282,13 @@
          <strong data-messages-selection-count>0 selecionadas</strong>
         </div>
         <div class="messages-selection-bar__actions doke-toolbar__actions">
-         <button class="messages-selection-bar__button doke-btn doke-btn--ghost doke-toolbar__action" type="button" data-messages-forward-selected>Encaminhar</button>
+         <button class="messages-selection-bar__button doke-btn doke-btn--tonal doke-toolbar__action" type="button" data-messages-forward-selected>Encaminhar</button>
          <button class="messages-selection-bar__button messages-selection-bar__button--danger doke-btn doke-btn--danger doke-toolbar__action" type="button" data-messages-delete-selected>Excluir</button>
          <button class="messages-selection-bar__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-messages-clear-selection aria-label="Cancelar seleção"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg></button>
         </div>
        </div>
 
        <section class="messages-thread-empty doke-page-section doke-empty-state" data-messages-thread-empty hidden>
-        <div class="messages-thread-empty__badge doke-badge">Sem mensagens</div>
         <h3>Nenhuma mensagem nesta conversa.</h3>
         <p>Envie uma nova mensagem para retomar o contato.</p>
        </section>
@@ -301,6 +303,7 @@
         <button class="messages-dispute-composer-notice__action doke-btn doke-btn--ghost doke-btn--sm" type="button" data-messages-open-order-detail>Ver detalhes</button>
        </section>
 
+       <p class="sr-only" data-messages-delivery-live role="status" aria-live="polite" aria-atomic="true"></p>
        <form class="messages-composer doke-chat-composer" data-messages-composer data-messages-hydration-ready hidden>
         <div class="messages-reply-preview doke-message-card doke-card" data-messages-reply-preview hidden>
          <div class="messages-reply-preview__content">
@@ -336,7 +339,7 @@
          <button class="messages-composer__tool doke-chat-composer__tool doke-icon-btn doke-icon-btn--flat" type="button" data-messages-audio aria-label="Gravar áudio"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="4.5" width="6" height="10" rx="3"></rect><path d="M7 11.5a5 5 0 0 0 10 0"></path><path d="M12 16.5v3"></path><path d="M9 19.5h6"></path></svg></button>
         </div>
         <label class="messages-composer__field doke-chat-composer__field doke-field" aria-label="Mensagem">
-         <textarea rows="1" placeholder="Digite sua mensagem..." data-messages-composer-input class="doke-chat-composer__input doke-textarea"></textarea>
+         <textarea rows="1" placeholder="Mensagem" data-messages-composer-input class="doke-chat-composer__input doke-textarea"></textarea>
          <button class="messages-composer__emoji-inside doke-chat-composer__emoji doke-icon-btn doke-icon-btn--flat" type="button" data-messages-emoji aria-label="Adicionar emoji"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M9 10h.01"></path><path d="M15 10h.01"></path><path d="M8.5 14.2c1 1.2 2.3 1.8 3.5 1.8s2.5-.6 3.5-1.8"></path></svg></button>
         </label>
         <button class="messages-composer__send doke-chat-composer__send doke-icon-btn doke-icon-btn--primary" type="submit" data-action-state="idle" data-action-loading-label="Enviando" aria-busy="false" aria-label="Enviar mensagem">
@@ -431,7 +434,7 @@
    <div class="messages-completion-panel is-active doke-overlay__body doke-modal-body" data-message-completion-panel="confirm">
     <dl class="messages-completion-summary doke-modal-summary-card" aria-label="Resumo do pedido">
      <div><dt>Serviço</dt><dd data-completion-service-title>Pedido de serviço</dd></div>
-     <div><dt>Profissional</dt><dd data-completion-provider-name>Profissional Doke</dd></div>
+     <div><dt>Profissional</dt><dd data-completion-provider-name>Profissional Kontrat</dd></div>
      <div><dt>Valor pago</dt><dd data-completion-amount>R$ 0,00</dd></div>
      <div><dt>Pedido</dt><dd data-completion-order-code>#DK</dd></div>
     </dl>
@@ -464,10 +467,10 @@
    </div>
   </section>
  </div>
-  <script src="assets/js/core/runtime-config.js?v=20260531-stable-smooth-v1" defer></script>
+  <script src="assets/js/core/runtime-config.js?v=20261005-staging-browser-write-v1" defer></script>
   <script src="assets/js/services/repository-boundary.js?v=20260703-orders-api-provider-v1" defer></script>
   <script src="assets/js/services/mock-repository-provider.js?v=20260703-orders-api-provider-v1" defer></script>
-  <script src="assets/js/services/api-repository-provider.js?v=20260712-completion-release-v1" defer></script>
+  <script src="assets/js/services/api-repository-provider.js?v=20261211-shared-reads-v1" defer></script>
   <script src="assets/js/core/feature-flags.js?v=20260512-cycle77-script-load-v1" defer></script>
   <script src="assets/js/core/rollout-guard.js?v=20260512-cycle77-script-load-v1" defer></script>
 
@@ -475,26 +478,34 @@
   <script src="assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1" defer></script>
   <script src="assets/js/core/app.js?v=20260719-notification-live-sync-v1" defer></script>
   <script src="assets/js/components/operational-event-toast.js?v=20260702-sidebar-quick-alert-flow-v1" defer></script>
-  <script src="assets/js/core/page-hydration.js?v=20260716-regional-hydration-v1" defer></script>
-  <script src="assets/js/core/stable-shell-router.js?v=20260721-profile-atomic-route-v1" defer></script>
+  <script src="assets/js/core/page-hydration.js?v=20261205-home-results-loading-r1" defer></script>
+  <script src="assets/js/core/stable-shell-router.js?v=20261205-home-results-loading-r1" defer></script>
   <script src="assets/js/core/session.js?v=20260501-auth-session-v1" defer></script>
+  <script src="assets/js/core/account-storage.js?v=20260804-ux-priv-001-v1" defer></script>
+  <script src="assets/js/core/notification-delivery.js?v=20260809-ux-notif-007-v1" defer></script>
+  <script src="assets/js/core/notification-center.js?v=20260807-ux-notif-001-v1" defer></script>
   <script src="assets/js/services/account-access-service.js?v=20260719-auth-fast-guard-v1" defer></script>
 <script src="assets/js/components/media-lightbox.js?v=20260425-shared-media-lightbox-v1" defer></script>
   <script src="assets/js/repositories/messages-repository.js?v=20260719-singleton-client-v1" defer></script>
-  <script src="assets/js/services/message-service.js?v=20260626-order-status-flow-v1" defer></script>
+  <script src="assets/js/services/message-command-executor.js?v=20260802-msg-a07-v1" defer></script>
+  <script src="assets/js/services/message-service.js?v=20261211-audio-v3" defer></script>
+  <script src="assets/js/services/message-delivery-service.js?v=20261029-msg-command-replay-004" defer></script>
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="assets/js/core/supabase-config.js?v=20260719-singleton-client-v1" defer></script>
-<script src="assets/js/repositories/attachments-repository.js?v=20260719-singleton-client-v1" defer></script>
-<script src="assets/js/repositories/orders-repository.js?v=20260719-singleton-client-v1" defer></script>
+<script src="assets/js/repositories/messages-realtime-repository.js?v=20260802-msg-a04-v1" defer></script>
+<script src="assets/js/repositories/messages-presence-repository.js?v=20260802-msg-a06-v1" defer></script>
+<script src="assets/js/repositories/attachments-repository.js?v=20261211-audio-v3" defer></script>
+<script src="assets/js/repositories/orders-repository.js?v=20261205-orders-authority-navigation-r2" defer></script>
   <script src="assets/js/repositories/wallet-repository.js?v=20260712-completion-release-v1" defer></script>
   <script src="assets/js/repositories/finance-repository.js?v=20260719-singleton-client-v1" defer></script>
-  <script src="assets/js/services/orders-service.js?v=20260718-transaction-attachments-v1" defer></script>
+  <script src="assets/js/services/orders-service.js?v=20261211-instant-status-v1" defer></script>
+<script src="assets/js/patterns/order-schedule-presentation.js?v=20261205-schedule-date-r1" defer></script>
  <script src="assets/js/components/decline-reason-dialog.js?v=20260625-flow-contract-v1" defer></script>
  <script src="assets/js/components/doke-lite-select.js?v=20260702-issue-report-select-v2" defer></script>
 <script src="assets/js/components/issue-report-dialog.js?v=20260702-issue-report-select-v2" defer></script>
    <script src="assets/js/components/message-author.js?v=20260711-message-author-v1" defer></script>
-<script src="assets/js/pages/mensagens.js?v=20260718-transaction-attachments-v1" defer></script>
-  <script src="assets/js/features/chat-realtime-presence.js?v=20260714-messages-startup-loop-v2" defer></script>
+<script src="assets/js/pages/mensagens.js?v=20261211-audio-v3" defer></script>
+  <script src="assets/js/features/chat-realtime-presence.js?v=20260802-msg-a06-v1" defer></script>
   <script src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture" defer></script>
   <script src="assets/js/ui/mobile-drawer.js" defer></script>
   <script src="assets/js/ui/mobile-drawer-standard.js?v=20260701-drawer-detail-contract-v1" defer></script>
@@ -509,7 +520,8 @@
   <script src="assets/js/services/search-service.js?v=20260512-cycle77-script-load-v1" defer></script>
   <script src="assets/js/services/order-service.js?v=20260512-cycle77-script-load-v1" defer></script>
   <script src="assets/js/services/community-service.js?v=20260512-cycle77-script-load-v1" defer></script>
-  <script src="assets/js/repositories/notifications-repository.js?v=20260719-live-sync-poll-v1" defer></script>
+  <script src="assets/js/core/notification-event.js?v=20260808-ux-notif-002-v1" defer></script>
+  <script src="assets/js/repositories/notifications-repository.js?v=20261210-reference-limit-v1" defer></script>
 <script src="assets/js/services/notification-service.js?v=20260712-completion-release-v1" defer></script>
   <script src="assets/js/services/wallet-service.js?v=20260718-finance-supabase-v1" defer></script>
   <script src="assets/js/services/domain-data-service.js?v=20260512-cycle77-script-load-v1" defer></script>
@@ -524,10 +536,11 @@
   <script src="assets/js/controllers/controller-bootstrap.js?v=20260512-cycle77-script-load-v1" defer></script>
   <script src="assets/js/core/ipad-safari-scroll-guard.js?v=20260602-v1" defer></script>
   <script src="assets/js/services/payment-service.js?v=20260718-finance-supabase-v1" defer></script>
- <script src="assets/js/features/in-app-notifications.js?v=20260719-single-blue-counter-v1" defer></script>
+ <script src="assets/js/core/notification-action.js?v=20261008-notification-receipts-v2" defer></script>
+ <script src="assets/js/core/notification-toast.js" defer></script>
+ <script src="assets/js/features/in-app-notifications.js?v=20260808-ux-notif-001-v2" defer></script>
  <script src="assets/js/features/browser-notification-bridge.js?v=20260712-logic-stability-v1" defer></script>
  <script src="assets/js/features/community-runtime-stability.js?v=20260714-interaction-stability-v1" defer></script>
- <script src="assets/js/features/community-final-logic-stability.js?v=20260714-interaction-stability-v1" defer></script>
-  <script src="assets/js/core/document-preloader.js?v=20260712-global-document-boot-v1" defer></script>
+   <script src="assets/js/core/document-preloader.js?v=20260712-global-document-boot-v1" defer></script>
 </body>
 </html>

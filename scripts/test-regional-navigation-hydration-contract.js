@@ -18,7 +18,7 @@ const notificationHtml = read('notificacoes.html');
 ['/index.html', '/mensagens.html', '/notificacoes.html'].forEach((route) => {
   assert(router.includes(`'${route}'`), `${route}: missing internal direct hydration route`);
 });
-assert(router.includes('hasSkeleton && !shouldCommitHydrationRouteDirect(path)'), 'router: hydration routes are not bypassing skeleton commit internally');
+assert(router.includes('hasSkeleton && !shouldCommitHydrationRouteDirect(path, url)'), 'router: hydration routes are not bypassing skeleton commit internally');
 assert(hydration.includes('preserveReadyDuringHydration'), 'page hydration: missing stale-ready preservation option');
 assert(messages.includes('preserveReadyDuringHydration: true'), 'messages: ready surface is not preserved during internal hydration');
 assert(notifications.includes('preserveReadyDuringHydration: true'), 'notifications: ready surface is not preserved during internal hydration');

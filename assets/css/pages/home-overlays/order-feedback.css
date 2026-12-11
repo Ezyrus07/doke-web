@@ -169,15 +169,16 @@ body.order-feedback-active {
   padding: 0 18px;
   white-space: nowrap;
   border-radius: var(--radius-md);
-  border: var(--border-soft);
-  background: #fff;
+  border: 0;
+  background: var(--doke-flat-hover-bg);
   color: #17375d;
   font-weight: 700;
   text-decoration: none;
+  box-shadow: none;
 }
 
 .home-order-feedback__button--primary {
-  border-color: var(--color-secondary);
+  border: 0;
   background: var(--color-secondary);
   color: #fff;
 }

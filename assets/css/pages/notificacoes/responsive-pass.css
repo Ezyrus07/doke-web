@@ -17,9 +17,7 @@
 
   body.notifications-page-shell .notifications-page-header__hero-strip,
   body.notifications-page-shell .notifications-page-header__hero-chips,
-  body.notifications-page-shell .notifications-page-header__actions,
-  body.notifications-page-shell .notification-card__inline-actions,
-  body.notifications-page-shell .notification-card__footer {
+  body.notifications-page-shell .notifications-page-header__actions {
     flex-wrap: wrap;
   }
 
@@ -31,11 +29,6 @@
     border: 0;
     background: transparent;
     box-shadow: none;
-  }
-
-  body.notifications-page-shell .notification-card {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 14px;
   }
 }
 

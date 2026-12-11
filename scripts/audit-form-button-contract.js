@@ -87,8 +87,8 @@ for (const target of targets) {
     const pattern = new RegExp(`<(?:button|a)[^>]*>${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}|<(?:button|a)[^>]*>[^<]*${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'g');
     const snippets = html.match(pattern) || [];
     for (const snippet of snippets) {
-      if (!/\bdoke-btn--ghost\b|\bdoke-btn--secondary\b/.test(snippet)) {
-        violations.push(`${target.file}: secondary action "${label}" must include secondary/ghost button class`);
+      if (!/\bdoke-btn--(?:ghost|secondary|tonal)\b/.test(snippet)) {
+        violations.push(`${target.file}: secondary action "${label}" must include secondary/ghost/tonal button class`);
       }
     }
   }

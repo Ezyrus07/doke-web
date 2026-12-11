@@ -35,7 +35,7 @@ assert(/\[data-data-state="hydrated"\] \[data-community-hydration-skeleton\]/.te
 assert(/\[data-data-state="loading"\] \[data-community-empty\]/.test(listingCss), 'comunidade CSS must prevent empty state flash during loading');
 
 assert(/<body[^>]*data-page="comunidade-interna"/.test(roomHtml) && /<body[^>]*data-data-state="loading"/.test(roomHtml), 'comunidade-interna.html must start in loading state');
-assert(/data-community-room-skeleton/.test(roomHtml), 'comunidade-interna.html must include room skeleton');
+assert(/data-community-room-preparation[^>]*aria-hidden="true"[^>]*hidden/.test(roomHtml), 'room preparation skeleton must start hidden and be decorative');
 assert(/data-community-room[^>]*data-community-hydration-content[^>]*hidden/.test(roomHtml), 'community room must start hidden');
 assert(!/data-community-thread-status>0 membros/.test(roomHtml), 'community room must not ship 0 members/messages status');
 assert(/Carregando comunidade/.test(roomHtml), 'community room status must start as loading copy');
@@ -50,7 +50,7 @@ assert(/transition\.begin\('listing', currentCommunityContext \|\| getCommunityC
 assert(roomHtml.indexOf('community-transition.js') < roomHtml.indexOf('pages/comunidade-interna.js'), 'room must load the transition contract before its page controller');
 assert(/doke\.community\.transition\.v1/.test(transitionJs), 'transition contract must own a scoped storage key');
 assert(/MAX_AGE_MS = 30000/.test(transitionJs), 'transition marker must expire quickly');
-assert(/\[data-data-state="hydrated"\] \[data-community-room-skeleton\]/.test(roomCss), 'community room CSS must hide skeleton after hydration');
-assert(/\[data-community-room-skeleton\]/.test(roomCss), 'community room CSS must style the skeleton through canonical hook');
+assert(roomJs.includes("roomPreparation.hidden = state !== 'preparing' || root.dataset.communityAccessState !== 'allowed'"), 'structural skeleton is permitted only after access confirmation');
+assert(roomCss.includes('[data-community-room-preparation]:not([hidden])'), 'room preparation skeleton must be styled through its phase-specific hook');
 
 console.log('Community hydration transition contract: OK');

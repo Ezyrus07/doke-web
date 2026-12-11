@@ -88,7 +88,7 @@ if (!/\.\.\/components\/buttons\.css/.test(flowFoundation)) {
 }
 
 requireClasses('ajuda.html', 'help-support-card__primary', ['doke-btn', 'doke-btn--primary', 'doke-btn--block']);
-requireClasses('ajuda.html', 'help-support-card__secondary', ['doke-btn', 'doke-btn--soft', 'doke-btn--block']);
+requireClasses('ajuda.html', 'help-support-card__secondary', ['doke-btn', 'doke-btn--tonal', 'doke-btn--block']);
 requireClasses('novidades.html', 'news-primary-action', ['doke-btn', 'doke-btn--primary', 'doke-btn--pill']);
 requireClasses('novidades.html', 'news-load-more', ['doke-btn', 'doke-btn--ghost', 'doke-btn--pill']);
 requireClasses('novidades.html', 'news-detail-modal__secondary', ['doke-btn', 'doke-btn--ghost', 'doke-btn--pill']);

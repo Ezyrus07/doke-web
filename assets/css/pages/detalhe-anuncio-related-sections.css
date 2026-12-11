@@ -98,8 +98,6 @@ body[data-page="detalhe-anuncio"] .detail-section--similar-ads .detail-related-g
     .detail-section--ad-publications,
     .detail-section--similar-ads
   ) .detail-related-section-heading .section-heading__title.home-section-title {
-    font-size: var(--doke-section-title-size, 0.96rem);
-    letter-spacing: var(--doke-section-title-letter, 0.08em);
   }
 }
 
@@ -210,15 +208,7 @@ body[data-page="detalhe-anuncio"] :is(
 
   body[data-page="detalhe-anuncio"] .detail-section--similar-ads .detail-related-grid--ads {
     --detail-index-ad-gap: clamp(14px, 1.8vw, 18px);
-    --detail-index-ad-preview: clamp(24px, 4vw, 48px);
     display: grid;
-    grid-auto-flow: column;
-    grid-template-columns: none;
-    grid-auto-columns: clamp(
-      248px,
-      calc((100% - (2 * var(--detail-index-ad-gap)) - var(--detail-index-ad-preview)) / 3),
-      340px
-    );
     gap: var(--detail-index-ad-gap);
     align-items: stretch;
     width: 100%;
@@ -226,10 +216,6 @@ body[data-page="detalhe-anuncio"] :is(
     min-width: 0;
     margin: 0;
     padding: 0 2px 8px 0;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
   }
 
   body[data-page="detalhe-anuncio"] .detail-section--similar-ads .detail-related-grid--ads::-webkit-scrollbar {
@@ -240,6 +226,34 @@ body[data-page="detalhe-anuncio"] :is(
     width: 100%;
     min-width: 0;
     max-width: none;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 900px) {
+  body[data-page="detalhe-anuncio"] .detail-section--similar-ads .detail-related-grid--ads {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+  }
+}
+
+@media (min-width: 901px) {
+  body[data-page="detalhe-anuncio"] .detail-section--similar-ads .detail-related-grid--ads {
+    --detail-index-ad-preview: clamp(24px, 4vw, 48px);
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: clamp(
+      min(100%, var(--doke-service-card-width)),
+      calc((100% - (2 * var(--detail-index-ad-gap)) - var(--detail-index-ad-preview)) / 3),
+      340px
+    );
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  body[data-page="detalhe-anuncio"] .detail-section--similar-ads .detail-related-grid--ads > .doke-ad-card {
     scroll-snap-align: start;
   }
 }
@@ -495,7 +509,8 @@ body[data-page="detalhe-anuncio"] .detail-related-workers .video-card--four {
    Mobile and tablet portrait must keep the same hierarchy as desktop:
    gallery, title block in the hero surface, then inline metrics. */
 @media (max-width: 760px), (min-width: 561px) and (max-width: 900px) and (orientation: portrait) {
-  body[data-page="detalhe-anuncio"] .ad-detail-hero.detail-surface {
+  body[data-page="detalhe-anuncio"] .ad-detail-hero.detail-surface,
+  body[data-page="detalhe-anuncio"] .ad-detail-hero.detail-surface:hover {
     overflow: hidden;
     background: #fff;
     border: 1px solid rgba(36, 88, 135, 0.06);

@@ -358,13 +358,11 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
     max-width: 100%;
   }
 
-  body[data-page="mensagens"] .messages-app:not(.messages-app--thread-open) .messages-sidebar-tools,
   body[data-page="comunidade-interna"] .community-room-layout:not([data-mobile-view="thread"]) .messages-sidebar-tools {
     grid-template-columns: minmax(0, 1fr);
     margin-block-start: var(--doke-section-gap, 22px);
   }
 
-  body[data-page="mensagens"] .messages-app:not(.messages-app--thread-open) .messages-sidebar-tools__filter,
   body[data-page="comunidade-interna"] .community-room-layout:not([data-mobile-view="thread"]) .messages-sidebar-tools__filter {
     display: none;
   }
@@ -373,9 +371,11 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
 /* Chat list global header adapter.
    Scope: mensagens.html and comunidade-interna.html list/canal states only.
    Responsibility: consume the existing global .app-header/home-side-meta contract
-   instead of recreating header/profile geometry inside chat CSS. Thread states
-   remain full chat workspaces without a global top header. */
-body:is([data-page="mensagens"], [data-page="comunidade-interna"]) > .app-shell > .page > .chat-list-app-header {
+   instead of recreating header/profile geometry inside chat CSS. Mensagens keeps
+   the global header in desktop split/list states; only the approved
+   comunidade-interna workspace keeps the base no-global-header state. Compact
+   thread states remain full chat workspaces without a global top header. */
+body[data-page="comunidade-interna"] > .app-shell > .page > .chat-list-app-header {
   display: none;
 }
 
@@ -620,13 +620,11 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) > .app-shell 
     display: none;
   }
 
-  body[data-page="mensagens"] .messages-app:not(.messages-app--thread-open) .messages-sidebar-tools,
   body[data-page="comunidade-interna"] .community-room-layout:not([data-mobile-view="thread"]) .messages-sidebar-tools {
     grid-template-columns: minmax(0, 1fr);
     margin-block-start: var(--doke-section-gap, 22px);
   }
 
-  body[data-page="mensagens"] .messages-app:not(.messages-app--thread-open) .messages-sidebar-tools__filter,
   body[data-page="comunidade-interna"] .community-room-layout:not([data-mobile-view="thread"]) .messages-sidebar-tools__filter {
     display: none;
   }
@@ -652,15 +650,13 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) > .app-shell 
 
 /* Chat list search action dedupe.
    Scope: mensagens.html and comunidade-interna.html in compact list/canal states.
-   The filter action is already exposed in the global mobile/tablet header, so
-   the sidebar search row should keep only the search field on compact rails. */
+   Community filters remain in the global mobile/tablet header. Messages keeps
+   its single filter action beside the conversation search. */
 @media (max-width: 760px) {
-  body[data-page="mensagens"] .messages-app:not(.messages-app--thread-open) :is(.messages-sidebar-tools__filter, .community-room-filter, .community-room-sidebar__filter),
   body[data-page="comunidade-interna"] .community-room-layout:not([data-mobile-view="thread"]) :is(.messages-sidebar-tools__filter, .community-room-filter, .community-room-sidebar__filter) {
     display: none;
   }
 
-  body[data-page="mensagens"] .messages-app:not(.messages-app--thread-open) .messages-sidebar-tools,
   body[data-page="comunidade-interna"] .community-room-layout:not([data-mobile-view="thread"]) .messages-sidebar-tools {
     grid-template-columns: minmax(0, 1fr);
     column-gap: 0;

@@ -1,5 +1,6 @@
 /* resultados.html structural hydration geometry. */
 @import url("../../components/states/page-hydration-skeleton.css?v=20260716-skeleton-radius-contract-v1");
+@import url("./query-loading-skeleton.css?v=20261204-interface-state-v1");
 
 body.search-results-body [data-results-hydration-skeleton][hidden],
 body.search-results-body [data-results-hydration-ready][hidden],
@@ -16,10 +17,8 @@ body.search-results-body [data-results-before-after][hidden],
 body.search-results-body [data-results-filters-backdrop][hidden] { display: none; }
 
 body.search-results-body .results-hydration-skeleton:not([hidden]) { display: grid; gap: 18px; }
-body.search-results-body .results-hydration-skeleton__layout { display: grid; grid-template-columns: 292px minmax(0, 1fr); gap: 22px; align-items: start; }
 body.search-results-body .results-hydration-skeleton__filters,
-body.search-results-body .results-hydration-skeleton__summary,
-body.search-results-body .results-hydration-skeleton__card { border-radius: var(--doke-skeleton-card-radius); }
+body.search-results-body .results-hydration-skeleton__summary { border-radius: var(--doke-skeleton-card-radius); }
 body.search-results-body .results-hydration-skeleton__filters { display: grid; gap: 16px; padding: 20px; }
 body.search-results-body .results-hydration-skeleton__eyebrow { inline-size: 82px; block-size: 11px; }
 body.search-results-body .results-hydration-skeleton__heading { inline-size: 58%; block-size: 22px; }
@@ -32,10 +31,6 @@ body.search-results-body .results-hydration-skeleton__summary-copy { display: gr
 body.search-results-body .results-hydration-skeleton__summary-title { inline-size: min(320px, 72%); block-size: 23px; }
 body.search-results-body .results-hydration-skeleton__summary-text { inline-size: min(440px, 92%); block-size: 13px; }
 body.search-results-body .results-hydration-skeleton__count { inline-size: 72px; block-size: 54px; border-radius: var(--doke-radius-card-sm); }
-body.search-results-body .results-hydration-skeleton__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-body.search-results-body .results-hydration-skeleton__card { display: grid; overflow: hidden; padding: 0; }
-body.search-results-body .results-hydration-skeleton__media { inline-size: 100%; aspect-ratio: 4 / 3; border-radius: 0; }
-body.search-results-body .results-hydration-skeleton__card-body { display: grid; gap: 10px; padding: 14px; }
 body.search-results-body .results-hydration-skeleton__badge { inline-size: 74px; block-size: 20px; border-radius: var(--doke-radius-pill); }
 body.search-results-body .results-hydration-skeleton__title { inline-size: 82%; block-size: 19px; }
 body.search-results-body .results-hydration-skeleton__text { inline-size: 94%; block-size: 13px; }
@@ -44,20 +39,15 @@ body.search-results-body .results-hydration-skeleton__avatar { inline-size: 30px
 body.search-results-body .results-hydration-skeleton__provider-copy { inline-size: 48%; block-size: 12px; }
 body.search-results-body .results-hydration-skeleton__price { inline-size: 42%; block-size: 22px; margin-block-start: 2px; }
 
+body.search-results-body .results-hydration-skeleton__action { inline-size: 100%; block-size: 44px; border-radius: var(--doke-radius-pill); }
+
 @media (max-width: 1000px) {
-  body.search-results-body .results-hydration-skeleton__layout { grid-template-columns: 240px minmax(0, 1fr); }
-  body.search-results-body .results-hydration-skeleton__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  body.search-results-body .results-hydration-skeleton__card:nth-child(3) { display: none; }
 }
-@media (max-width: 760px) {
-  body.search-results-body .results-hydration-skeleton__layout { grid-template-columns: 1fr; }
+@media (max-width: 960px) {
   body.search-results-body .results-hydration-skeleton__filters { display: none; }
 }
 @media (max-width: 608px) {
   body.search-results-body .results-hydration-skeleton { gap: 14px; }
   body.search-results-body .results-hydration-skeleton__summary { padding: 16px; }
   body.search-results-body .results-hydration-skeleton__count { inline-size: 56px; block-size: 48px; }
-  body.search-results-body .results-hydration-skeleton__cards { display: flex; gap: 14px; overflow: hidden; }
-  body.search-results-body .results-hydration-skeleton__card { flex: 0 0 min(84vw, 330px); }
-  body.search-results-body .results-hydration-skeleton__card:nth-child(3) { display: grid; }
 }

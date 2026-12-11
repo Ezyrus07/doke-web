@@ -15,8 +15,6 @@ window.DokeHomeBeforeAfter = (() => {
       likes: '4,2k',
       commentsCount: '128',
       saves: '860',
-      serviceHref: 'detalhe-anuncio.html',
-      profileHref: 'perfil.html',
       highlights: [
         'Marcenaria planejada para aumentar armazenamento sem sobrecarregar o volume visual.',
         'Bancada contínua para simplificar o uso e melhorar a sensação de amplitude.',
@@ -41,8 +39,6 @@ window.DokeHomeBeforeAfter = (() => {
       likes: '4,9k',
       commentsCount: '184',
       saves: '1,3k',
-      serviceHref: 'detalhe-anuncio.html',
-      profileHref: 'perfil.html',
       highlights: [
         'Vídeo curto para apresentar o resultado real da reforma com mais contexto.',
         'Acabamentos claros e escada em destaque para valorizar profundidade e circulação.',
@@ -67,8 +63,6 @@ window.DokeHomeBeforeAfter = (() => {
       likes: '3,1k',
       commentsCount: '86',
       saves: '640',
-      serviceHref: 'detalhe-anuncio.html',
-      profileHref: 'perfil.html',
       highlights: [
         'Paleta leve para ampliar a percepção de espaço.',
         'Integração visual entre estar, jantar e circulação.',
@@ -88,12 +82,12 @@ window.DokeHomeBeforeAfter = (() => {
       rating: '4,8',
       meta: 'Acabamentos e revitalização • Salvador, BA',
       visualClass: 'comparison-card__visual--bathroom',
+      beforeImage: "https://images.pexels.com/photos/5598308/pexels-photo-5598308.jpeg?cs=srgb&dl=pexels-anntarazevich-5598308.jpg&fm=jpg&w=1200&fit=crop&auto=compress",
+      afterImage: "https://images.pexels.com/photos/6969997/pexels-photo-6969997.jpeg?cs=srgb&dl=pexels-artbovich-6969997.jpg&fm=jpg&w=1200&fit=crop&auto=compress",
       description: 'Revitalização com foco em acabamento, iluminação e limpeza de obra. A comparação favorece a decisão do cliente sem transformar o modal em um painel pesado.',
       likes: '3,7k',
       commentsCount: '97',
       saves: '980',
-      serviceHref: 'detalhe-anuncio.html',
-      profileHref: 'perfil.html',
       highlights: [
         'Novo revestimento sobre base existente para evitar quebra excessiva.',
         'Metais e bancada renovados para elevar a percepção de cuidado.',
@@ -230,10 +224,14 @@ window.DokeHomeBeforeAfter = (() => {
 
     return `
       <div class="before-after-post__media-frame" data-before-after-media-frame data-before-after-view="compare">
-        <div class="comparison-card__visual ${item.visualClass}" aria-label="Comparação visual antes e depois">
-          <div class="comparison-card__half comparison-card__half--before"><span>Antes</span></div>
-          <div class="comparison-card__half comparison-card__half--after"><span>Depois</span></div>
-          <span class="before-after-post__split-line" aria-hidden="true"></span>
+        <div class="before-after-post__comparison" data-before-after-comparison>
+          <img class="before-after-post__comparison-image before-after-post__comparison-image--before" src="${escapeHtml(item.beforeImage)}" alt="Imagem de antes">
+          <img class="before-after-post__comparison-image before-after-post__comparison-image--after" src="${escapeHtml(item.afterImage)}" alt="Imagem de depois">
+          <span class="before-after-post__comparison-label before-after-post__comparison-label--before" aria-hidden="true">Antes</span>
+          <span class="before-after-post__comparison-label before-after-post__comparison-label--after" aria-hidden="true">Depois</span>
+          <span class="before-after-post__comparison-divider" aria-hidden="true"></span>
+          <span class="before-after-post__comparison-handle" aria-hidden="true">↔</span>
+          <input class="before-after-post__comparison-range" type="range" min="0" max="100" step="1" value="50" aria-label="Divisão entre antes e depois" aria-valuetext="Antes 50%, depois 50%" data-before-after-range>
         </div>
 
         <button class="before-after-post__media-nav before-after-post__media-nav--before" type="button" data-before-after-media-mode="before" aria-label="Ver somente a imagem de antes">
@@ -269,7 +267,7 @@ window.DokeHomeBeforeAfter = (() => {
 
         <aside class="before-after-post__sidebar" aria-label="Comentários do antes e depois">
           <header class="before-after-post__header">
-            <a class="before-after-post__author" data-before-after-preview-profile href="perfil.html">
+            <a class="before-after-post__author" data-before-after-preview-profile aria-disabled="true" tabindex="-1" title="Perfil indisponível">
               <span class="before-after-post__avatar" data-before-after-preview-avatar>DK</span>
               <span class="before-after-post__author-copy">
                 <strong data-before-after-preview-provider>—</strong>
@@ -333,20 +331,17 @@ window.DokeHomeBeforeAfter = (() => {
 
             <div class="before-after-post__timestamp">
               <span>há 18 horas</span>
-              <a data-before-after-preview-service href="detalhe-anuncio.html">Ver serviço</a>
+              <a data-before-after-preview-service aria-disabled="true" tabindex="-1">Serviço indisponível</a>
             </div>
 
-            <form class="before-after-post__comment-input" data-before-after-comment-form autocomplete="off">
-              <span class="before-after-post__mini-avatar">DK</span>
-              <div class="before-after-post__comment-field">
-                <span class="before-after-post__replying" data-before-after-replying hidden>
+            <form class="doke-chat-composer doke-chat-composer--comment" data-before-after-comment-form autocomplete="off">
+<span class="before-after-post__replying" data-before-after-replying hidden>
                   Respondendo a <b></b>
                   <button type="button" data-before-after-cancel-reply aria-label="Cancelar resposta">cancelar</button>
                 </span>
-                <input type="text" data-before-after-comment-input placeholder="Adicione um comentário..." aria-label="Adicionar comentário" maxlength="220">
-              </div>
-              <button type="submit" data-before-after-comment-submit disabled>Publicar</button>
-            </form>
+<div class="doke-comment-composer__picker" data-publication-emoji-picker role="group" aria-label="Emojis" hidden><button type="button" class="doke-icon-btn doke-icon-btn--flat" data-publication-emoji-value="😀" aria-label="Inserir 😀">😀</button><button type="button" class="doke-icon-btn doke-icon-btn--flat" data-publication-emoji-value="👏" aria-label="Inserir 👏">👏</button><button type="button" class="doke-icon-btn doke-icon-btn--flat" data-publication-emoji-value="❤️" aria-label="Inserir ❤️">❤️</button><button type="button" class="doke-icon-btn doke-icon-btn--flat" data-publication-emoji-value="👍" aria-label="Inserir 👍">👍</button><button type="button" class="doke-icon-btn doke-icon-btn--flat" data-publication-emoji-value="🔥" aria-label="Inserir 🔥">🔥</button><button type="button" class="doke-icon-btn doke-icon-btn--flat" data-publication-emoji-value="✨" aria-label="Inserir ✨">✨</button><button type="button" class="doke-icon-btn doke-icon-btn--flat" data-publication-emoji-value="🙌" aria-label="Inserir 🙌">🙌</button><button type="button" class="doke-icon-btn doke-icon-btn--flat" data-publication-emoji-value="😊" aria-label="Inserir 😊">😊</button></div>
+<div class="doke-chat-composer__field"><textarea class="doke-chat-composer__input doke-textarea" rows="1" data-before-after-comment-input placeholder="Adicione um comentário..." aria-label="Adicionar comentário" maxlength="220"></textarea><button class="doke-chat-composer__emoji doke-icon-btn doke-icon-btn--flat" type="button" data-publication-emoji aria-label="Inserir emoji" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M9 10h.01"></path><path d="M15 10h.01"></path><path d="M8.5 14.2c1 1.2 2.3 1.8 3.5 1.8s2.5-.6 3.5-1.8"></path></svg></button></div>
+<button class="doke-chat-composer__send doke-icon-btn" type="submit" data-before-after-comment-submit aria-label="Publicar comentário" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4 14 20 11 13 4 12z"></path></svg></button></form>
           </footer>
         </aside>
       </article>
@@ -443,8 +438,6 @@ window.DokeHomeBeforeAfter = (() => {
       const rating = root.querySelector('[data-before-after-preview-rating]');
       const description = root.querySelector('[data-before-after-preview-description]');
       const highlights = root.querySelector('[data-before-after-preview-highlights]');
-      const serviceLinks = [...root.querySelectorAll('[data-before-after-preview-service]')];
-      const profileLinks = [...root.querySelectorAll('[data-before-after-preview-profile]')];
       const likeButton = root.querySelector('[data-before-after-like-button]');
       const likeCountNodes = [...root.querySelectorAll('[data-before-after-like-count]')];
       const saveButton = root.querySelector('[data-before-after-save-button]');
@@ -458,6 +451,8 @@ window.DokeHomeBeforeAfter = (() => {
       const followButton = root.querySelector('[data-before-after-follow]');
       const shareButton = root.querySelector('[data-before-after-share]');
       const commentForm = root.querySelector('[data-before-after-comment-form]');
+      const commentFormParent = commentForm?.parentNode;
+      const commentFormNextSibling = commentForm?.nextSibling;
       const commentInput = root.querySelector('[data-before-after-comment-input]');
       const commentSubmit = root.querySelector('[data-before-after-comment-submit]');
       const replyingHint = root.querySelector('[data-before-after-replying]');
@@ -471,21 +466,43 @@ window.DokeHomeBeforeAfter = (() => {
       let lockedAnchor = null;
       let viewportLocked = false;
       let lastTrigger = null;
+      let lastCommentsTrigger = null;
 
-      const isMobileCommentsSheet = () => window.matchMedia('(max-width: 760px)').matches;
+      const commentsMedia = window.matchMedia('(max-width: 760px)');
+      const isMobileCommentsSheet = () => commentsMedia.matches;
 
-      const setCommentsVisible = (visible, { focusInput = false } = {}) => {
+      const setCommentsVisible = (visible, { focusInput = false, restoreFocus = false } = {}) => {
         const shouldShow = Boolean(visible && isMobileCommentsSheet());
+        if (commentForm && commentsSheet && commentFormParent) {
+          if (shouldShow && commentForm.parentNode !== commentsSheet) {
+            commentsSheet.appendChild(commentForm);
+          } else if (!shouldShow && commentForm.parentNode !== commentFormParent) {
+            const next = commentFormNextSibling?.parentNode === commentFormParent ? commentFormNextSibling : null;
+            commentFormParent.insertBefore(commentForm, next);
+          }
+        }
         root.classList.toggle('comments-visible', shouldShow);
         commentsCloseButtons.forEach((button) => {
           button.setAttribute('aria-expanded', String(shouldShow));
           button.setAttribute('aria-label', shouldShow ? 'Ocultar comentários' : 'Mostrar comentários');
         });
         if (!shouldShow && commentsRegion) commentsRegion.scrollTop = 0;
-        if (shouldShow && focusInput && commentsSheet?.querySelector('.before-after-post__comment-input:not([hidden])')) {
+        if (!shouldShow && restoreFocus && !root.hidden && !signal?.aborted && lastCommentsTrigger?.isConnected) {
+          lastCommentsTrigger.focus({ preventScroll: true });
+        }
+        if (shouldShow && focusInput && commentsSheet?.querySelector('[data-before-after-comment-form]:not([hidden])')) {
           window.requestAnimationFrame(() => commentInput?.focus({ preventScroll: true }));
         }
       };
+
+      const syncCommentsLayout = () => {
+        const formHadFocus = commentForm?.contains(document.activeElement);
+        setCommentsVisible(false);
+        if (formHadFocus && !root.hidden && !signal?.aborted) {
+          commentInput?.focus({ preventScroll: true });
+        }
+      };
+      commentsMedia.addEventListener('change', syncCommentsLayout, { signal });
 
       const lockViewport = (anchor = null) => {
         viewportLocked = true;
@@ -652,8 +669,6 @@ window.DokeHomeBeforeAfter = (() => {
         if (rating) rating.textContent = item.rating;
         if (description) description.textContent = item.description;
         if (highlights) highlights.innerHTML = item.highlights.map((point) => `<li>${escapeHtml(point)}</li>`).join('');
-        serviceLinks.forEach((link) => { link.href = item.serviceHref; });
-        profileLinks.forEach((link) => { link.href = item.profileHref; });
 
         clearReplyTarget();
         if (commentInput) commentInput.value = '';
@@ -699,15 +714,34 @@ window.DokeHomeBeforeAfter = (() => {
       };
 
       triggers.forEach((trigger) => {
-        const handleOpen = () => open(trigger.dataset.beforeAfterId, trigger);
+        const handleOpen = (event) => {
+          if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+          const control = event.target.closest('a, button, input, select, textarea, summary, label, [contenteditable]:not([contenteditable="false"]), [role="button"], [role="link"], [aria-disabled="true"]');
+          if (control && control !== trigger) return;
+          open(trigger.dataset.beforeAfterId, trigger);
+        };
         trigger.addEventListener('click', handleOpen, { signal });
         trigger.addEventListener('keydown', (event) => {
+          if (event.defaultPrevented || event.target !== trigger || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
           if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault();
-            handleOpen();
+            if (event.key === ' ' && event.repeat) return;
+            trigger.click();
           }
         }, { signal });
       });
+
+
+      mediaHost?.addEventListener('input', (event) => {
+        const range = event.target.closest('[data-before-after-range]');
+        if (!range) return;
+        const comparison = range.closest('[data-before-after-comparison]');
+        if (!comparison) return;
+        const position = Math.max(0, Math.min(100, Number(range.value) || 0));
+        // Runtime geometry only: one bounded custom property drives the reveal.
+        comparison.style.setProperty('--ba-position', position + '%');
+        range.setAttribute('aria-valuetext', 'Antes ' + position + '%, depois ' + (100 - position) + '%');
+      }, { signal });
 
       mediaHost?.addEventListener('click', (event) => {
         const viewButton = event.target.closest('[data-before-after-media-mode]');
@@ -750,6 +784,7 @@ window.DokeHomeBeforeAfter = (() => {
 
       commentsFocusButtons.forEach((button) => button.addEventListener('click', () => {
         if (isMobileCommentsSheet()) {
+          lastCommentsTrigger = button;
           setCommentsVisible(true);
           commentsRegion?.scrollTo({ top: 0, behavior: 'smooth' });
           return;
@@ -758,7 +793,7 @@ window.DokeHomeBeforeAfter = (() => {
       }, { signal }));
 
       commentsCloseButtons.forEach((button) => button.addEventListener('click', () => {
-        setCommentsVisible(false);
+        setCommentsVisible(false, { restoreFocus: true });
       }, { signal }));
 
       commentsList?.addEventListener('click', (event) => {
@@ -798,6 +833,32 @@ window.DokeHomeBeforeAfter = (() => {
       }, { signal });
 
       commentInput?.addEventListener('input', syncFormState, { signal });
+      const emojiButton = commentForm?.querySelector('[data-publication-emoji]');
+      const emojiPicker = commentForm?.querySelector('[data-publication-emoji-picker]');
+      const closeEmoji = () => { if (emojiPicker) emojiPicker.hidden = true; emojiButton?.setAttribute('aria-expanded','false'); };
+      emojiButton?.addEventListener('click', () => {
+        if (!emojiPicker) return;
+        emojiPicker.hidden = !emojiPicker.hidden;
+        emojiButton.setAttribute('aria-expanded', String(!emojiPicker.hidden));
+      }, { signal });
+      emojiPicker?.addEventListener('click', event => {
+        const choice = event.target.closest('[data-publication-emoji-value]');
+        if (!choice || !commentInput) return;
+        const value = choice.dataset.publicationEmojiValue;
+        if (commentInput.value.length - (commentInput.selectionEnd - commentInput.selectionStart) + value.length > commentInput.maxLength) return;
+        commentInput.setRangeText(value, commentInput.selectionStart, commentInput.selectionEnd, 'end');
+        closeEmoji(); syncFormState(); commentInput.focus({preventScroll:true});
+      }, { signal });
+      commentInput?.addEventListener('keydown', event => {
+        if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+          event.preventDefault();
+          if (!commentSubmit?.disabled) commentForm?.requestSubmit();
+        }
+      }, { signal });
+      commentForm?.addEventListener('submit', closeEmoji, { signal });
+      closeButtons.forEach(button => button.addEventListener('click', closeEmoji, { signal }));
+      commentsCloseButtons.forEach(button => button.addEventListener('click', closeEmoji, { signal }));
+
 
       cancelReply?.addEventListener('click', () => {
         clearReplyTarget();
@@ -846,22 +907,30 @@ window.DokeHomeBeforeAfter = (() => {
         if (root.hidden) return;
         if (event.key === 'Escape') {
           if (root.classList.contains('comments-visible')) {
-            setCommentsVisible(false);
+            setCommentsVisible(false, { restoreFocus: true });
             return;
           }
           close();
         }
       }, { signal });
 
-      signal?.addEventListener('abort', () => {
+      const cleanupCommentsLayout = () => {
+        commentsMedia.removeEventListener('change', syncCommentsLayout);
         root.hidden = true;
         root.setAttribute('aria-hidden', 'true');
-        root.classList.remove('comments-visible');
+        setCommentsVisible(false);
         document.body.classList.remove('before-after-preview-open');
         document.body.style.top = '';
-      });
+      };
+      document.addEventListener('doke:route-leaving', cleanupCommentsLayout, { once: true, signal });
+      signal?.addEventListener('abort', cleanupCommentsLayout);
 
-      return close;
+      return () => {
+        document.removeEventListener('doke:route-leaving', cleanupCommentsLayout);
+        commentsMedia.removeEventListener('change', syncCommentsLayout);
+        close();
+        setCommentsVisible(false);
+      };
     }
   };
 })();

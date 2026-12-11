@@ -16,23 +16,7 @@ body[data-page="tornar-profissional"] :is(
   box-shadow: var(--become-pro-surface-shadow);
 }
 
-body[data-page="tornar-profissional"] :is(.doke-input, .doke-select, .doke-textarea, .ui-select__trigger) {
-  border: 0;
-  background: var(--doke-clean-input-bg, #f8fbfe);
-  box-shadow: var(--become-pro-control-shadow);
-}
 
-body[data-page="tornar-profissional"] :is(.doke-input, .doke-select, .doke-textarea, .ui-select__trigger):not(:disabled):hover {
-  background: #fff;
-  box-shadow: var(--become-pro-control-shadow-hover);
-}
-
-body[data-page="tornar-profissional"] :is(.doke-input, .doke-select, .doke-textarea, .ui-select__trigger):is(:focus, :focus-visible),
-body[data-page="tornar-profissional"] .ui-select.is-open .ui-select__trigger {
-  outline: 0;
-  background: #fff;
-  box-shadow: var(--become-pro-control-shadow-focus);
-}
 
 body[data-page="tornar-profissional"] .ui-select__menu,
 body[data-page="tornar-profissional"] .become-pro-submit-state__card {

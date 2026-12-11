@@ -6,10 +6,10 @@
   inline-size: 100%;
   max-inline-size: 100%;
   min-block-size: var(--doke-form-control-min-height, var(--input-height-lg));
-  border: 0;
+  border: var(--border-interactive);
   border-radius: var(--doke-form-control-radius, var(--input-radius));
-  background: var(--doke-form-control-bg, var(--input-bg));
-  box-shadow: var(--doke-white-control-shadow);
+  background-color: var(--doke-form-control-bg, var(--input-bg));
+  box-shadow: var(--doke-form-control-shadow, none);
   color: var(--doke-form-control-color, var(--doke-text-primary, var(--color-text, #14213d)));
   font: inherit;
   font-size: var(--doke-form-control-font-size, inherit);
@@ -32,16 +32,19 @@
   color: var(--input-placeholder);
 }
 
-:where(.doke-input, .doke-select, .doke-textarea):not(:disabled):hover {
-  background: var(--doke-form-control-hover-bg, var(--input-bg-focus));
-  box-shadow: var(--doke-white-control-shadow-hover);
+:where(.doke-input, .doke-select, .doke-textarea):where(:not(:disabled, [aria-disabled="true"])):hover {
+  background-color: var(--doke-form-control-hover-bg, var(--input-bg-focus));
+  border-color: var(--border-color-selected);
 }
 
 :where(.doke-input, .doke-select, .doke-textarea):where(:focus, :focus-visible) {
-  border-color: transparent;
-  background: var(--doke-form-control-focus-bg, var(--input-bg-focus));
-  outline: 0;
-  box-shadow: var(--doke-form-control-focus-ring, var(--doke-white-control-shadow-focus));
+  border-color: var(--border-color-focus);
+  background-color: var(--doke-form-control-focus-bg, var(--input-bg-focus));
+}
+
+:is(.doke-input, .doke-select, .doke-textarea):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 :where(.doke-input, .doke-select, .doke-textarea):disabled,
@@ -51,13 +54,16 @@
 }
 
 /* Custom single-select anatomy used by DokeLiteSelect. */
-[data-doke-select-root] {
+[data-doke-select-root],
+:is(.doke-modal-field, .doke-field, .doke-action-modal__field) > [data-doke-select-root] {
   position: relative;
   width: 100%;
   min-width: 0;
+  min-height: 0;
   height: auto;
   padding: 0;
   border: 0;
+  border-radius: 0;
   background: transparent;
   box-shadow: none;
 }
@@ -82,10 +88,10 @@
   justify-content: space-between;
   gap: 12px;
   padding: 0 14px;
-  border: 0;
+  border: var(--border-interactive);
   border-radius: var(--doke-control-radius, var(--input-radius));
   background: var(--doke-control-bg, var(--input-bg));
-  box-shadow: var(--doke-white-control-shadow);
+  box-shadow: none;
   color: var(--doke-control-text, #123454);
   font: inherit;
   font-size: 0.92rem;
@@ -95,18 +101,36 @@
   transition: var(--doke-interaction-transition);
 }
 
-.doke-select__trigger:hover {
-  border-color: transparent;
+.doke-select__trigger:where(:not(:disabled, [aria-disabled="true"])):hover {
+  border-color: var(--border-color-selected);
   background: var(--input-bg-focus);
-  box-shadow: var(--doke-white-control-shadow-hover);
 }
 
 .doke-select__trigger:focus-visible,
 [data-doke-select-root].is-open .doke-select__trigger {
-  border-color: transparent;
+  border-color: var(--border-color-focus);
   background: var(--input-bg-focus);
-  box-shadow: var(--doke-form-control-focus-ring, var(--doke-white-control-shadow-focus));
-  outline: none;
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Tonal selection controls on contrasting surfaces. Standard form fields keep their own outline. */
+[data-doke-select-root].doke-select--tonal > .doke-select__trigger {
+  border: 0;
+  background: var(--doke-flat-hover-bg);
+  box-shadow: none;
+}
+
+[data-doke-select-root].doke-select--tonal > .doke-select__trigger:where(:not(:disabled, [aria-disabled="true"])):is(:hover, :focus-visible),
+[data-doke-select-root].doke-select--tonal.is-open > .doke-select__trigger {
+  background: var(--doke-flat-active-bg);
+  box-shadow: none;
+}
+
+[data-doke-select-root].doke-select--tonal > .doke-select__trigger:focus-visible,
+[data-doke-select-root].doke-select--tonal.is-open > .doke-select__trigger {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .doke-select__value {
@@ -141,13 +165,14 @@
 }
 
 .doke-select-menu {
+  box-sizing: border-box;
   position: fixed;
   z-index: 1520;
   display: grid;
   gap: 4px;
   padding: 6px;
   overflow: auto;
-  border: 0;
+  border: var(--border-interactive);
   border-radius: var(--doke-visual-radius-sm);
   background: var(--doke-visual-surface);
   box-shadow: var(--dropdown-shadow);
@@ -158,7 +183,10 @@
 }
 
 .doke-select-menu__option {
-  display: flex;
+  display: block;
+  min-inline-size: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
   width: 100%;
   min-height: 42px;
   align-items: center;
@@ -174,17 +202,24 @@
   cursor: pointer;
 }
 
-.doke-select-menu__option:hover,
-.doke-select-menu__option:focus-visible {
+.doke-select-menu__option:where(:not(:disabled, [aria-disabled="true"])):hover {
   background: var(--doke-visual-muted-bg);
   color: var(--doke-interaction-text);
-  outline: none;
+}
+
+.doke-select-menu__option:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
 }
 
 .doke-select-menu__option.is-selected {
   background: var(--color-primary, #24649b);
   color: var(--color-white, #fff);
   font-weight: var(--doke-type-weight-strong);
+}
+
+.doke-select-menu__option.is-selected:focus-visible {
+  outline-color: var(--color-white);
 }
 
 :where(.doke-field) {
@@ -284,7 +319,6 @@
 :where(.doke-checkbox, .doke-radio):checked {
   border-color: var(--doke-choice-active);
   background: var(--doke-choice-active);
-  box-shadow: 0 0 0 3px var(--doke-choice-focus);
 }
 
 :where(.doke-checkbox, .doke-radio):checked::after {
@@ -292,7 +326,7 @@
 }
 
 :where(.doke-checkbox, .doke-radio):focus-visible {
-  outline: 3px solid var(--doke-choice-focus);
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
@@ -354,7 +388,7 @@
 }
 
 :where(.doke-switch, .toggle-switch) > input[type="checkbox"]:focus-visible + :where(.doke-switch__track, span) {
-  outline: 3px solid var(--doke-choice-focus);
+  outline: 2px solid var(--color-primary);
   outline-offset: 3px;
 }
 
@@ -409,23 +443,23 @@
    wrapper anatomy and assets/css/components/search/search-field.css owns the
    inner input reset. Mixing the form-control shell into nested search inputs
    creates a visible double border. */
-.doke-field > :is(.doke-input, .doke-select, .doke-textarea),
-.doke-modal-field > :is(.doke-input, .doke-select, .doke-textarea) {
+.doke-field > :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea),
+.doke-modal-field > :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea) {
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  border: var(--doke-white-control-border);
+  border: var(--border-interactive);
   border-radius: var(--doke-form-control-radius, var(--radius-sm));
-  background: var(--doke-form-control-bg, var(--doke-white-control-bg));
+  background-color: var(--doke-form-control-bg, var(--doke-white-control-bg));
   color: var(--doke-form-control-color, #0b3c7c);
-  box-shadow: var(--doke-form-control-shadow, var(--doke-white-control-shadow));
+  box-shadow: var(--doke-form-control-shadow, none);
   font: inherit;
   font-size: var(--doke-form-control-font-size, 1rem);
   font-weight: var(--doke-form-control-font-weight, var(--doke-type-weight-regular));
 }
 
-.doke-field > :is(.doke-input, .doke-select),
-.doke-modal-field > :is(.doke-input, .doke-select) {
+.doke-field > :is(.doke-input, .doke-select:not(:where([data-doke-select-root]))),
+.doke-modal-field > :is(.doke-input, .doke-select:not(:where([data-doke-select-root]))) {
   min-height: var(--doke-form-control-min-height, 52px);
   padding-inline: var(--doke-form-control-padding-inline, 16px);
 }
@@ -437,7 +471,7 @@
   line-height: 1.5;
 }
 
-.doke-select:not(.doke-financial-modal__native-select):not(.doke-select__native) {
+.doke-select:not(.doke-financial-modal__native-select):not(.doke-select__native):not([data-doke-select-root]) {
   appearance: none;
   padding-inline-end: var(--doke-select-padding-end, 44px);
   background-image:
@@ -450,12 +484,17 @@
   background-repeat: no-repeat;
 }
 
-.doke-field > :is(.doke-input, .doke-select, .doke-textarea):is(:focus, :focus-visible),
-.doke-modal-field > :is(.doke-input, .doke-select, .doke-textarea):is(:focus, :focus-visible) {
-  border-color: transparent;
-  background: var(--doke-form-control-focus-bg, var(--doke-white-control-bg));
-  box-shadow: var(--doke-form-control-focus-ring, var(--doke-white-control-shadow-focus));
-  outline: 0;
+.doke-field > :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea):is(:focus, :focus-visible),
+.doke-modal-field > :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea):is(:focus, :focus-visible) {
+  border-color: var(--border-color-focus);
+  background-color: var(--doke-form-control-focus-bg, var(--doke-white-control-bg));
+  box-shadow: var(--doke-form-control-focus-ring, none);
+}
+
+.doke-field > :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea):focus-visible,
+.doke-modal-field > :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .doke-field > :is(.doke-checkbox, .doke-radio),
@@ -464,64 +503,96 @@
   flex: 0 0 auto;
 }
 
-/* Custom select root reset inside modal fields.
-   The visible anatomy is owned by .doke-select__trigger; the wrapper must not
-   inherit the generic .doke-select form-control shell. */
-.doke-modal-field > [data-doke-select-root].doke-select,
-.doke-field > [data-doke-select-root].doke-select,
-.doke-action-modal__field > [data-doke-select-root].doke-select {
-  min-height: 0;
-  height: auto;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
+/* Field state markers reflect the caller's validation result. */
+:is(.doke-input, .doke-select, .doke-textarea)[aria-invalid="true"],
+[data-doke-select-root]:has(> .doke-select__native[aria-invalid="true"]) > .doke-select__trigger {
+  border-color: var(--doke-state-danger-border-strong);
+}
+
+:is(.doke-input, .doke-select, .doke-textarea)[data-field-state="success"]:not([aria-invalid="true"]),
+[data-doke-select-root]:has(> .doke-select__native[data-field-state="success"]:not([aria-invalid="true"])) > .doke-select__trigger {
+  border-color: var(--doke-state-success-border-strong);
+}
+
+:where(.doke-field__success) {
+  color: var(--doke-state-success-text-strong);
+  font-size: var(--font-size-sm);
+  font-weight: var(--doke-type-weight-emphasis);
+}
+
+/* Native file field and labelled targets share focus and semantic surfaces.
+   The page places its fields and chooses the upload's dimensions. */
+.doke-file-input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  color: var(--input-text);
+  font: inherit;
+}
+
+.doke-file-input::file-selector-button {
+  min-block-size: var(--control-height-md);
+  max-inline-size: 100%;
+  margin-inline-end: var(--space-2);
+  padding-inline: var(--control-padding-x-sm);
+  border: var(--border-interactive);
+  border-radius: var(--doke-radius-control-sm);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-deep);
+  font: inherit;
+  cursor: pointer;
+}
+
+.doke-upload-card {
+  position: relative;
+  min-inline-size: 0;
+  border: var(--border-width) dashed var(--border-color-interactive);
+  border-radius: var(--doke-radius-control);
+  background: var(--color-surface-muted);
   box-shadow: none;
+  cursor: pointer;
 }
 
-/* DokeLiteSelect visible shell correction.
-   The custom select wrapper is structural only; the trigger owns the single
-   visible border. This prevents focus rings from reading as a second input. */
-.doke-field > [data-doke-select-root],
-.doke-modal-field > [data-doke-select-root],
-.doke-action-modal__field > [data-doke-select-root] {
-  width: 100%;
-  min-width: 0;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  background-image: none;
-  box-shadow: none;
-  outline: 0;
+.doke-upload-card > input[type="file"] {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-.doke-field > [data-doke-select-root] > .doke-select__trigger,
-.doke-modal-field > [data-doke-select-root] > .doke-select__trigger,
-.doke-action-modal__field > [data-doke-select-root] > .doke-select__trigger {
-  box-shadow: var(--doke-white-control-shadow);
+.doke-upload-card:hover {
+  border-color: var(--border-color-focus);
 }
 
-.doke-field > [data-doke-select-root] > .doke-select__trigger:focus-visible,
-.doke-field > [data-doke-select-root].is-open > .doke-select__trigger,
-.doke-modal-field > [data-doke-select-root] > .doke-select__trigger:focus-visible,
-.doke-modal-field > [data-doke-select-root].is-open > .doke-select__trigger,
-.doke-action-modal__field > [data-doke-select-root] > .doke-select__trigger:focus-visible,
-.doke-action-modal__field > [data-doke-select-root].is-open > .doke-select__trigger {
-  box-shadow: var(--doke-white-control-shadow-focus);
+:is(.doke-file-input, .doke-upload-card):focus-visible,
+.doke-upload-card:has(> input:focus-visible) {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
+.doke-upload-card.has-file {
+  border-style: solid;
+  border-color: var(--doke-state-success-border-strong);
+  background: var(--doke-state-success-bg-muted);
+}
 
-/* DokeLiteSelect structural root reset — applies outside form field wrappers too. */
-[data-doke-select-root].doke-select {
-  min-height: 0;
-  height: auto;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  background-image: none;
-  box-shadow: none;
-  appearance: none;
+.doke-upload-card:has(> input[aria-invalid="true"]) {
+  border-color: var(--doke-state-danger-border-strong);
+}
+
+:is(.doke-file-input, .doke-select__trigger):is(:disabled, [aria-disabled="true"]),
+.doke-upload-card:has(> input:disabled) {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.doke-input, .doke-select, .doke-textarea, .doke-select__trigger, .doke-select__chevron) { transition: none; }
+  :where(.doke-checkbox, .doke-radio),
+  :where(.doke-checkbox, .doke-radio)::after,
+  :where(.doke-switch, .toggle-switch) > :where(.doke-switch__track, span),
+  :where(.doke-switch, .toggle-switch) > :where(.doke-switch__track, span)::before {
+    transition: none;
+  }
 }

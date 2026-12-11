@@ -3,26 +3,29 @@
 <head>
  <meta charset="UTF-8">
  <meta name="viewport" content="width=device-width, initial-scale=1.0">
- <title>Doke | Notificações</title>
-  <link rel="stylesheet" href="assets/css/core/auth-prepaint-guard.css?v=20260719-auth-prepaint-v1">
+ <title>Kontrat | Notificações</title>
+  <link rel="stylesheet" href="assets/css/core/auth-prepaint-guard.css?v=20261210-8e88ade20a2a">
    <script src="assets/js/core/header-auth-surface-early.js?v=20260718-real-auth-only-v1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
    <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2" defer></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
-  <link rel="stylesheet" href="assets/css/pages/notificacoes-foundation.css?v=20260716-radius-family-contract-v1">
+  <link rel="stylesheet" href="assets/css/pages/notificacoes-foundation.css?v=20261208-hydration-geometry-v1">
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
-  <link rel="stylesheet" href="assets/css/components/domain/doke-domain-cards.css">
-  <link rel="stylesheet" href="assets/css/components/flows/doke-product-flows.css">
+  <link rel="stylesheet" href="assets/css/components/domain/doke-domain-cards.css?v=20261208-card-surface-v1">
+  <link rel="stylesheet" href="assets/css/components/flows/doke-product-flows.css?v=20261210-a90149881bf0">
  <link rel="stylesheet" href="assets/css/components/in-app-notifications.css?v=20260716-radius-family-contract-v1">
  <link rel="stylesheet" href="assets/css/components/community-runtime-stability.css?v=20260716-radius-family-contract-v1">
  <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20260713-global-v1">
+  <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
+  <meta name="application-name" content="Kontrat">
+  <meta property="og:site_name" content="Kontrat">
 </head>
 <body data-page="notificacoes" class="doke-app-shell-page app-shell-page internal-shell-page notifications-page-shell doke-flow doke-settings-flow has-global-header">
- <section class="doke-document-preloader" data-notifications-document-preloader aria-label="Carregando Doke" aria-hidden="false" data-doke-document-preloader>
+ <section class="doke-document-preloader" data-notifications-document-preloader aria-label="Carregando Kontrat" aria-hidden="false" data-doke-document-preloader>
   <div class="doke-document-preloader__mark">
-   <img class="doke-document-preloader__logo" src="assets/img/doke-logo-lockup.png" alt="Doke" decoding="async">
+   <img class="doke-document-preloader__logo" src="assets/img/kontrat-logo-lockup.png" alt="Kontrat" decoding="async">
   </div>
  </section>
  <div class="app-shell" data-shell-contract="app-shell">
@@ -99,13 +102,13 @@
         </button>
         <div class="home-side-meta__profile-wrap">
          <button class="home-side-meta__profile" type="button" data-home-profile-menu-toggle aria-label="Abrir menu da conta" aria-expanded="false" aria-haspopup="true">
-          <span class="home-side-meta__avatar doke-avatar">DK</span>
+          <span class="home-side-meta__avatar doke-avatar">K</span>
           <span class="home-side-meta__identity">
            <strong>Entrar</strong>
            <span>Conta</span></span>
          </button>
          <div class="profile-dropdown profile-dropdown--home profile-dropdown--home-main doke-popover doke-menu" data-home-profile-menu hidden>
-          <div class="profile-dropdown__header doke-popover">Conta Doke</div>
+          <div class="profile-dropdown__header doke-popover">Conta Kontrat</div>
           <div class="profile-dropdown__body doke-popover">
            <a class="profile-dropdown__item doke-popover" href="meu-perfil.html">
             <span class="profile-dropdown__icon doke-popover" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 19c1.2-3.2 3.7-4.8 7-4.8s5.8 1.6 7 4.8"></path></svg></span>
@@ -135,7 +138,7 @@
 
    <main class="page__content doke-page">
     <div class="page__content-inner container app-shell-page__workspace app-shell-page__workspace--clean shell-home__workspace shell-home__workspace--clean orders-shell-content doke-page-shell doke-page-stack">
-     <section class="notifications-page doke-page-section" data-notifications-page data-state-boundary="notificacoes" data-state-scope="notificacoes" data-view-state="loading" aria-busy="true">
+     <section class="notifications-page doke-page-section" data-notifications-page aria-label="Notificações" data-state-boundary="notificacoes" data-state-scope="notificacoes" data-view-state="loading" aria-busy="true">
             <div class="doke-state-region" data-state-region data-state-scope="notificacoes" aria-live="polite" hidden>
               <p data-state-loading hidden class="doke-loading-state">Carregando notificações...</p>
               <p data-state-empty hidden class="doke-empty-state">Nenhuma notificação encontrada.</p>
@@ -143,14 +146,17 @@
             </div>
 
 
-      <!-- Header mobile local removido: notificacoes usa apenas o mobile-app-shell global. -->
+      <!-- Page-local filter access for the intermediate viewport; global shell is unchanged. -->
+      <div class="notifications-local-filter-entry">
+       <button class="notifications-local-filter-toggle doke-btn doke-btn--ghost" type="button" data-notifications-filters-toggle aria-expanded="false" aria-controls="notifications-filters-panel">Filtros</button>
+      </div>
 
       <section class="notifications-page-header notifications-page-header--auxiliary doke-page-section" aria-label="Controles de notificações">
        <div class="notifications-page-header__controls" id="notifications-action-controls" hidden>
         <div class="orders-active-filter-row">
          <span class="orders-active-filter-chip doke-chip" data-notifications-active-chip hidden>Todas</span>
          <span class="orders-active-filter-chip notifications-time-chip doke-chip" data-notifications-active-time-chip hidden>Tudo</span>
-         <button class="orders-active-filter-clear doke-btn doke-btn--ghost" type="button" data-notifications-clear-filter hidden>Limpar filtros</button>
+         <button class="orders-active-filter-clear doke-btn doke-btn--tonal" type="button" data-notifications-clear-filter hidden>Limpar filtros</button>
         </div>
 
         <div class="notifications-filter-stack">
@@ -168,12 +174,12 @@
           </button>
          </div>
          <div class="doke-mobile-filter-grid doke-grid" role="list" aria-label="Tipos de notificação">
-          <button class="doke-mobile-filter-pill is-active doke-chip doke-btn" type="button" data-filter="all"><span class="doke-mobile-filter-pill__icon doke-chip">✓</span><strong>Todas</strong><em data-notifications-filter-count="all">0</em></button>
-          <button class="doke-mobile-filter-pill doke-chip doke-btn" type="button" data-filter="unread"><span class="doke-mobile-filter-pill__icon doke-chip">●</span><strong>Não lidas</strong><em data-notifications-filter-count="unread">0</em></button>
-          <button class="doke-mobile-filter-pill doke-chip doke-btn" type="button" data-filter="orders"><span class="doke-mobile-filter-pill__icon doke-chip">▤</span><strong>Pedidos</strong><em data-notifications-filter-count="orders">0</em></button>
-          <button class="doke-mobile-filter-pill doke-chip doke-btn" type="button" data-filter="messages"><span class="doke-mobile-filter-pill__icon doke-chip">💬</span><strong>Mensagens</strong><em data-notifications-filter-count="messages">0</em></button>
-          <button class="doke-mobile-filter-pill doke-chip doke-btn" type="button" data-filter="social"><span class="doke-mobile-filter-pill__icon doke-chip">＋</span><strong>Sociais</strong><em data-notifications-filter-count="social">0</em></button>
-          <button class="doke-mobile-filter-pill doke-chip doke-btn" type="button" data-filter="ads"><span class="doke-mobile-filter-pill__icon doke-chip">★</span><strong>Anúncios</strong><em data-notifications-filter-count="ads">0</em></button>
+          <button class="doke-mobile-filter-pill is-active doke-chip doke-btn" type="button" data-filter="all"><span class="doke-mobile-filter-pill__icon doke-chip" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m5 12 4 4L19 6"/></svg></span><strong>Todas</strong><em data-notifications-filter-count="all">0</em></button>
+          <button class="doke-mobile-filter-pill doke-chip doke-btn" type="button" data-filter="unread"><span class="doke-mobile-filter-pill__icon doke-chip" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="4"/></svg></span><strong>Não lidas</strong><em data-notifications-filter-count="unread">0</em></button>
+          <button class="doke-mobile-filter-pill doke-chip doke-btn" type="button" data-filter="orders"><span class="doke-mobile-filter-pill__icon doke-chip" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6m-6 4h6m-6 4h4"/></svg></span><strong>Pedidos</strong><em data-notifications-filter-count="orders">0</em></button>
+          <button class="doke-mobile-filter-pill doke-chip doke-btn" type="button" data-filter="messages"><span class="doke-mobile-filter-pill__icon doke-chip" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.7-3.3A7.5 7.5 0 1 1 20 11.5Z"/></svg></span><strong>Mensagens</strong><em data-notifications-filter-count="messages">0</em></button>
+          <button class="doke-mobile-filter-pill doke-chip doke-btn" type="button" data-filter="social"><span class="doke-mobile-filter-pill__icon doke-chip" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span><strong>Sociais</strong><em data-notifications-filter-count="social">0</em></button>
+          <button class="doke-mobile-filter-pill doke-chip doke-btn" type="button" data-filter="ads"><span class="doke-mobile-filter-pill__icon doke-chip" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9L12 3Z"/></svg></span><strong>Anúncios</strong><em data-notifications-filter-count="ads">0</em></button>
          </div>
          <div class="doke-mobile-filter-segment" role="group" aria-label="Período das notificações">
           <button class="is-active doke-filter-pill doke-btn" type="button" data-time-filter="all" aria-pressed="true">Tudo</button>
@@ -182,7 +188,7 @@
           <button class="doke-filter-pill doke-btn" type="button" data-time-filter="7d" aria-pressed="false">7 dias</button>
          </div>
          <div class="doke-mobile-action-panel__footer">
-          <button class="doke-mobile-panel-button doke-mobile-panel-button--ghost doke-btn doke-btn--ghost" type="button" data-notifications-clear-filter>Limpar</button>
+          <button class="doke-mobile-panel-button doke-mobile-panel-button--ghost doke-btn doke-btn--tonal" type="button" data-notifications-clear-filter>Limpar</button>
           <button class="doke-mobile-panel-button doke-mobile-panel-button--primary doke-btn doke-btn--primary" type="button" data-doke-panel-close>Aplicar filtros</button>
          </div>
         </div>
@@ -233,54 +239,51 @@
         </div>
         <div class="notifications-settings-panel__muted" data-notification-muted-scopes hidden><strong>Origens silenciadas</strong><div data-notification-muted-scopes-list></div></div>
         <footer class="notifications-settings-panel__footer">
-         <button class="doke-btn doke-btn--ghost" type="button" data-notifications-settings-reset>Restaurar</button>
+         <button class="doke-btn doke-btn--tonal" type="button" data-notifications-settings-reset>Restaurar</button>
          <button class="doke-btn doke-btn--primary" type="button" data-notifications-settings-save>Salvar</button>
         </footer>
        </section>
 
-      <section class="notifications-hydration-state doke-page-section" data-notifications-hydration-skeleton aria-label="Carregando notificações">
-       <div class="notifications-hydration-state__list" aria-hidden="true">
-        <article class="notifications-hydration-state__row">
-         <span class="notifications-hydration-state__icon doke-skeleton-line"></span>
-         <span class="notifications-hydration-state__content">
-          <span class="notifications-hydration-state__title doke-skeleton-line"></span>
-          <span class="notifications-hydration-state__text doke-skeleton-line"></span>
-          <span class="notifications-hydration-state__meta doke-skeleton-line"></span>
-         </span>
-        </article>
-        <article class="notifications-hydration-state__row">
-         <span class="notifications-hydration-state__icon doke-skeleton-line"></span>
-         <span class="notifications-hydration-state__content">
-          <span class="notifications-hydration-state__title doke-skeleton-line"></span>
-          <span class="notifications-hydration-state__text doke-skeleton-line"></span>
-          <span class="notifications-hydration-state__meta doke-skeleton-line"></span>
-         </span>
-        </article>
-        <article class="notifications-hydration-state__row">
-         <span class="notifications-hydration-state__icon doke-skeleton-line"></span>
-         <span class="notifications-hydration-state__content">
-          <span class="notifications-hydration-state__title doke-skeleton-line"></span>
-          <span class="notifications-hydration-state__text doke-skeleton-line"></span>
-          <span class="notifications-hydration-state__meta doke-skeleton-line"></span>
-         </span>
-        </article>
-        <article class="notifications-hydration-state__row">
-         <span class="notifications-hydration-state__icon doke-skeleton-line"></span>
-         <span class="notifications-hydration-state__content">
-          <span class="notifications-hydration-state__title doke-skeleton-line"></span>
-          <span class="notifications-hydration-state__text doke-skeleton-line"></span>
-          <span class="notifications-hydration-state__meta doke-skeleton-line"></span>
-         </span>
-        </article>
-       </div>
-      </section>
-
-      <section class="notifications-list doke-page-section doke-list" data-notifications-hydration-ready hidden>
-        <div class="notifications-empty doke-empty-state doke-card doke-notification-card" data-notifications-empty hidden>
-         <strong>Nenhuma notificação encontrada</strong>
-         <span>Quando houver pedidos, mensagens ou atualizações reais, elas aparecem aqui.</span>
+      <section class="notifications-list doke-page-section doke-list" aria-label="Lista de notificações">
+       <section class="notifications-hydration-state" data-notifications-hydration-skeleton aria-label="Carregando notificações">
+        <div class="notifications-hydration-state__list" aria-hidden="true">
+         <article class="notifications-hydration-state__row">
+          <span class="notification-card__icon doke-avatar doke-skeleton-line"></span>
+          <span class="notification-card__body notifications-hydration-state__content">
+           <span class="notifications-hydration-state__title doke-skeleton-line"></span>
+           <span class="notifications-hydration-state__text doke-skeleton-line"></span>
+           <span class="notifications-hydration-state__meta doke-skeleton-line"></span>
+          </span>
+          <span class="notifications-hydration-state__action doke-skeleton-line"></span>
+         </article>
+         <article class="notifications-hydration-state__row">
+          <span class="notification-card__icon doke-avatar doke-skeleton-line"></span>
+          <span class="notification-card__body notifications-hydration-state__content">
+           <span class="notifications-hydration-state__title doke-skeleton-line"></span>
+           <span class="notifications-hydration-state__text doke-skeleton-line"></span>
+           <span class="notifications-hydration-state__meta doke-skeleton-line"></span>
+          </span>
+          <span class="notifications-hydration-state__action doke-skeleton-line"></span>
+         </article>
+         <article class="notifications-hydration-state__row">
+          <span class="notification-card__icon doke-avatar doke-skeleton-line"></span>
+          <span class="notification-card__body notifications-hydration-state__content">
+           <span class="notifications-hydration-state__title doke-skeleton-line"></span>
+           <span class="notifications-hydration-state__text doke-skeleton-line"></span>
+           <span class="notifications-hydration-state__meta doke-skeleton-line"></span>
+          </span>
+          <span class="notifications-hydration-state__action doke-skeleton-line"></span>
+         </article>
         </div>
        </section>
+
+       <div class="notifications-list__content" data-notifications-hydration-ready hidden>
+         <div class="notifications-empty doke-empty-state doke-card doke-notification-card" data-notifications-empty hidden>
+          <strong>Nenhuma notificação encontrada</strong>
+          <span>Quando houver pedidos, mensagens ou atualizações reais, elas aparecem aqui.</span>
+         </div>
+        </div>
+      </section>
       </section>
     </div>
    </main>
@@ -289,7 +292,7 @@
 <script src="assets/js/core/runtime-config.js?v=20260531-stable-smooth-v1" defer></script>
   <script src="assets/js/services/repository-boundary.js?v=20260703-notifications-api-provider-v1" defer></script>
   <script src="assets/js/services/mock-repository-provider.js?v=20260703-notifications-api-provider-v1" defer></script>
-  <script src="assets/js/services/api-repository-provider.js?v=20260703-notifications-api-provider-v1" defer></script>
+  <script src="assets/js/services/api-repository-provider.js?v=20261211-shared-reads-v1" defer></script>
   <script src="assets/js/core/feature-flags.js?v=20260501-stage32-runtime-flags" defer></script>
   <script src="assets/js/core/rollout-guard.js?v=20260501-stage32-runtime-flags" defer></script>
 
@@ -298,8 +301,8 @@
   <script src="assets/js/core/app.js?v=20260719-notification-live-sync-v1" defer></script>
   <script src="assets/js/components/operational-event-toast.js?v=20260702-sidebar-quick-alert-flow-v1" defer></script>
   <script src="assets/js/core/experience-runtime.js?v=20260711-notifications-pilot-v1" defer></script>
-  <script src="assets/js/core/page-hydration.js?v=20260716-regional-hydration-v1" defer></script>
-  <script src="assets/js/core/stable-shell-router.js?v=20260721-profile-atomic-route-v1" defer></script>
+  <script src="assets/js/core/page-hydration.js?v=20261205-home-results-loading-r1" defer></script>
+  <script src="assets/js/core/stable-shell-router.js?v=20261205-home-results-loading-r1" defer></script>
   <script src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture" defer></script>
   <script src="assets/js/ui/mobile-drawer.js" defer></script>
   <script src="assets/js/ui/mobile-drawer-standard.js?v=20260701-drawer-detail-contract-v1" defer></script>
@@ -309,16 +312,21 @@
   <script src="assets/js/state/state-contracts.js?v=20260512-state-contracts-v1" defer></script>
   <script src="assets/js/core/permissions.js?v=20260501-auth-session-v1" defer></script>
   <script src="assets/js/core/session.js?v=20260501-auth-session-v1" defer></script>
+  <script src="assets/js/core/account-storage.js?v=20260804-ux-priv-001-v1" defer></script>
+  <script src="assets/js/core/notification-delivery.js?v=20260809-ux-notif-007-v1" defer></script>
+  <script src="assets/js/core/notification-center.js?v=20260807-ux-notif-001-v1" defer></script>
   <script src="assets/js/services/auth-service.js?v=20260622-auth-surface-ready-v1" defer></script>
 <script src="assets/js/services/account-access-service.js?v=20260719-auth-fast-guard-v1" defer></script>
-<script src="assets/js/pages/notificacoes.js?v=20260719-native-action-persist-v1" defer></script>
+<script src="assets/js/pages/notificacoes.js?v=20261208-notification-order-nav-v3" defer></script>
   <script src="assets/js/services/mock-data-service.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/services/profile-service.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/services/search-service.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/services/order-service.js?v=20260501-stage31-domain-services" defer></script>
-  <script src="assets/js/services/message-service.js?v=20260626-order-status-flow-v1" defer></script>
+  <script src="assets/js/services/message-command-executor.js?v=20260802-msg-a07-v1" defer></script>
+  <script src="assets/js/services/message-service.js?v=20261211-conversations-v1" defer></script>
   <script src="assets/js/services/community-service.js?v=20260501-stage31-domain-services" defer></script>
-  <script src="assets/js/repositories/notifications-repository.js?v=20260719-live-sync-poll-v1" defer></script>
+  <script src="assets/js/core/notification-event.js?v=20260808-ux-notif-002-v1" defer></script>
+  <script src="assets/js/repositories/notifications-repository.js?v=20261210-reference-limit-v1" defer></script>
 <script src="assets/js/services/notification-service.js?v=20260626-order-status-flow-v1" defer></script>
   <script src="assets/js/services/wallet-service.js?v=20260702-wallet-release-on-completion-v1" defer></script>
   <script src="assets/js/services/domain-data-service.js?v=20260501-stage31-domain-services" defer></script>
@@ -333,10 +341,11 @@
   <script src="assets/js/components/mobile-app-shell.js?v=20260701-navigation-registry-v1" defer></script>
   <script src="assets/js/core/ipad-safari-scroll-guard.js?v=20260602-v1" defer></script>
   <script src="assets/js/dev/flow-state-tools.js?v=20260622-flow-contract-v1" defer></script>
- <script src="assets/js/features/in-app-notifications.js?v=20260719-single-blue-counter-v1" defer></script>
+ <script src="assets/js/core/notification-action.js?v=20261008-notification-receipts-v2" defer></script>
+ <script src="assets/js/core/notification-toast.js" defer></script>
+ <script src="assets/js/features/in-app-notifications.js?v=20260808-ux-notif-001-v2" defer></script>
  <script src="assets/js/features/browser-notification-bridge.js?v=20260712-logic-stability-v1" defer></script>
  <script src="assets/js/features/community-runtime-stability.js?v=20260714-interaction-stability-v1" defer></script>
- <script src="assets/js/features/community-final-logic-stability.js?v=20260714-interaction-stability-v1" defer></script>
-  <script src="assets/js/core/document-preloader.js?v=20260712-global-document-boot-v1" defer></script>
+   <script src="assets/js/core/document-preloader.js?v=20260712-global-document-boot-v1" defer></script>
 </body>
 </html>

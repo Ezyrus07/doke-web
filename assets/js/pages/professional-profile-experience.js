@@ -9,6 +9,7 @@
   var professionalInitializationBoundary = null;
   var professionalReadyBoundary = null;
   var professionalLastPayload = null;
+  var preparedProfessionalMedia = new WeakMap();
   var professionalEditorState = { avatarUrl: "", coverUrl: "" };
 
 
@@ -28,6 +29,8 @@
 
   function renderProfessionalProfile(payload) {
     payload = payload || {};
+    var prepared = preparedProfessionalMedia.get(payload);
+    preparedProfessionalMedia.delete(payload);
     var userProfile = payload.profile || {};
     var professionalProfile = payload.professionalProfile || {};
     var fields = professionalProfile.payload || {};
@@ -61,6 +64,7 @@
     var coverMark = document.querySelector('.profile-hero__cover-mark');
     var mediaReady = Doke.profileMediaReadiness && typeof Doke.profileMediaReadiness.commit === 'function'
       ? Doke.profileMediaReadiness.commit({
+          prepared: prepared,
           avatarUrl: userProfile.avatarUrl,
           coverUrl: userProfile.coverUrl,
           avatarImage: avatarImage,
@@ -95,6 +99,12 @@
       : Promise.resolve((Doke.session && Doke.session.getCurrentUser && Doke.session.getCurrentUser()) || null).then(function (user) {
           return user ? (user.profile || user) : null;
         });
+    var prepared = null;
+    profilePromise = profilePromise.then(function (profile) {
+      var media = Doke.profileMediaReadiness;
+      if (profile && media && typeof media.prepare === 'function') prepared = media.prepare(profile);
+      return profile;
+    });
     var repository = Doke.repositories && Doke.repositories.professionalProfiles;
     var professionalPromise = repository && typeof repository.getByUserId === 'function'
       ? Promise.resolve(repository.getByUserId(profileId))
@@ -106,7 +116,9 @@
       : Promise.resolve([]);
 
     return Promise.all([profilePromise, professionalPromise, servicesPromise]).then(function (results) {
-      return { profile: results[0] || null, professionalProfile: results[1] || null, services: results[2] || [], user: user || null };
+      var payload = { profile: results[0] || null, professionalProfile: results[1] || null, services: results[2] || [], user: user || null };
+      if (prepared) preparedProfessionalMedia.set(payload, prepared);
+      return payload;
     });
   }
 
@@ -114,8 +126,10 @@
     var boundary = document.querySelector('[data-state-boundary="perfil-profissional"]');
     bindProfessionalServicesActions();
     if (!boundary || !window.DokePageHydration || typeof window.DokePageHydration.create !== 'function') return null;
-    if (professionalHydrationBoundary === boundary && professionalHydration) return professionalHydration;
+    if (professionalHydrationBoundary === boundary && professionalHydration &&
+        professionalHydration.getState() !== 'error') return professionalHydration;
 
+    var retry = professionalHydrationBoundary === boundary && professionalHydration?.getState() === 'error';
     professionalHydrationBoundary = boundary;
     professionalHydration = window.DokePageHydration.create({
       page: 'perfil-profissional',
@@ -123,10 +137,10 @@
       skeletonSelectors: '[data-professional-profile-hydration-skeleton]',
       readySelectors: '[data-professional-profile-hydration-ready]',
       errorSelectors: '[data-state-error]',
-      skeletonMode: 'route-and-document',
+      skeletonMode: retry ? 'always' : 'hard-load',
       readyPolicy: 'after-skeleton',
-      preserveReadyDuringHydration: false,
-      minDuration: 220,
+      preserveReadyDuringHydration: true,
+      minDuration: 0,
       maxDuration: 9000,
       hasItems: function () { return true; },
       onRetry: function () { window.DokeInitProfessionalProfile(); }

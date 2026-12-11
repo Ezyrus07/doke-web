@@ -115,7 +115,7 @@
   .doke-btn--success { background: var(--color-secondary, #168f7d); color: #fff; border-color: transparent; }
   .doke-btn--secondary { border-color: transparent; background: var(--control-bg-soft-secondary); color: var(--color-secondary-strong, #0f6f64); box-shadow: var(--shadow-control-soft); }
   .doke-btn--soft { border-color: transparent; background: var(--control-bg-soft-primary); color: var(--doke-color-primary); box-shadow: var(--shadow-control-soft); }
-  .doke-btn--ghost { background: var(--doke-white-control-bg); color: var(--doke-color-primary); border-color: transparent; box-shadow: var(--doke-white-control-shadow); }
+  .doke-btn--ghost { background: var(--doke-white-control-bg); color: var(--doke-color-primary); border-color: transparent; box-shadow: none; }
   .doke-btn--danger { background: var(--color-danger-soft, #fef2f2); color: var(--color-danger-strong, #b42318); border-color: transparent; box-shadow: var(--shadow-control-soft); }
   .doke-btn--pill { border-radius: var(--doke-radius-pill); }
   .doke-btn--sm { min-height: var(--doke-control-height-sm); padding-inline: var(--doke-space-4); font-size: 12px; }
@@ -380,55 +380,34 @@
     list-style: none;
   }
 
-  .doke-menu {
-    box-sizing: border-box;
-    width: min(100%, 320px);
-    max-height: min(70vh, 520px);
-    overflow: auto;
-    border: 1px solid var(--doke-color-line);
-    border-radius: var(--doke-radius-lg);
-    background: var(--doke-color-surface);
-    color: var(--doke-color-text);
-    box-shadow: var(--doke-shadow-overlay);
-    font-family: var(--doke-font-family);
-    padding: var(--doke-space-3);
-    z-index: var(--doke-z-dropdown);
-  }
-
-  .doke-menu[hidden] { display: none; }
-
-  .doke-menu__header,
   .profile-dropdown__header {
-    padding: var(--doke-space-3) var(--doke-space-3) var(--doke-space-2);
+    padding: 8px 6px 12px;
     color: var(--doke-color-ink);
-    font-size: 13px;
-    font-weight: var(--doke-type-weight-display);
-    letter-spacing: -.025em;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: normal;
   }
 
-  .doke-menu__body,
   .profile-dropdown__body {
     display: grid;
     gap: var(--doke-space-1);
   }
 
-  .doke-menu__footer,
   .profile-dropdown__footer {
-    margin-top: var(--doke-space-2);
-    padding-top: var(--doke-space-2);
+    margin-top: 0;
+    padding-top: 4px;
     border-top: 1px solid var(--doke-color-line);
   }
 
-  .doke-menu__item,
   .profile-dropdown__item {
     appearance: none;
     -webkit-appearance: none;
     display: flex;
     align-items: center;
-    gap: var(--doke-space-3);
+    gap: 10px;
     width: 100%;
-    min-height: var(--control-height-md);
-    padding: 0 var(--doke-space-3);
+    min-height: 44px;
+    padding: 8px 6px;
     border: 0;
     border-radius: var(--doke-radius-sm);
     background: transparent;
@@ -441,28 +420,24 @@
     cursor: pointer;
   }
 
-  .doke-menu__item:hover,
   .profile-dropdown__item:hover {
     background: var(--doke-color-primary-soft);
     color: var(--doke-color-primary);
   }
 
-  .doke-menu__item--danger,
   .profile-dropdown__item--danger { color: var(--doke-color-danger); }
 
-  .doke-menu__icon,
   .profile-dropdown__icon {
     display: inline-grid;
     place-items: center;
-    width: 28px;
-    height: 28px;
-    min-width: 28px;
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
     border-radius: var(--doke-radius-pill);
-    background: rgba(23, 109, 181, .08);
+    background: transparent;
     color: currentColor;
   }
 
-  .doke-menu__icon svg,
   .profile-dropdown__icon svg {
     width: 17px;
     height: 17px;
@@ -603,11 +578,12 @@
 .doke-btn--secondary,
 .doke-form-actions .doke-btn--secondary,
 .doke-form-actions .doke-btn--ghost,
+.doke-form-actions .doke-btn--tonal,
 .doke-form-actions .budget-button--ghost,
 .doke-form-actions .become-pro-btn--soft,
 .doke-form-actions .post-service-btn--soft {
   border-color: transparent;
-  background: var(--doke-action-secondary-bg);
+  background: var(--doke-flat-hover-bg);
   color: var(--doke-action-secondary-ink);
   box-shadow: none;
 }
@@ -633,6 +609,7 @@
 .doke-form-actions .doke-action--secondary,
 .doke-form-actions .doke-btn--secondary,
 .doke-form-actions .doke-btn--ghost,
+.doke-form-actions .doke-btn--tonal,
 .doke-form-actions .budget-button--ghost,
 .doke-form-actions .become-pro-btn--soft,
 .doke-form-actions .post-service-btn--soft {
@@ -673,6 +650,7 @@
   .doke-form-actions .doke-action--secondary,
   .doke-form-actions .doke-btn--secondary,
   .doke-form-actions .doke-btn--ghost,
+.doke-form-actions .doke-btn--tonal,
   .doke-form-actions .budget-button--ghost,
   .doke-form-actions .become-pro-btn--soft,
   .doke-form-actions .post-service-btn--soft {
@@ -706,8 +684,8 @@
 }
 
 /* Elevation scope: standalone white controls elevate; embedded/grouped actions stay flat. */
-.doke-btn--ghost:not(.doke-icon-btn):not(.doke-action-button):hover {
-  box-shadow: var(--doke-white-control-shadow-hover);
+.doke-btn--ghost:not(.doke-icon-btn):not(.doke-action-button):where(:not(:disabled, [aria-disabled="true"])):hover {
+  box-shadow: none;
 }
 
 .doke-btn--ghost:not(.doke-icon-btn):not(.doke-action-button):focus-visible,

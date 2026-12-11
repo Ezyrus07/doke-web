@@ -223,15 +223,15 @@
   }
   function render(profile) {
     profile = profile || {};
-    var name = text(profile.name) || 'Complete seu perfil';
+    var name = text(profile.name) || 'Meu perfil';
     var handle = text(profile.handle);
     var place = location(profile);
     if (Doke.profilePresentation && typeof Doke.profilePresentation.setDisplayName === 'function') {
-      Doke.profilePresentation.setDisplayName('[data-profile-name]', name, 'Complete seu perfil');
+      Doke.profilePresentation.setDisplayName('[data-profile-name]', name, 'Meu perfil');
     } else {
       set('[data-profile-name]', name);
     }
-    set('[data-profile-meta]', [handle ? '@' + handle : '', place].filter(Boolean).join(' · '), 'Adicione identificador e localização');
+    set('[data-profile-meta]', [handle ? '@' + handle : '', place].filter(Boolean).join(' · '));
     set('[data-profile-avatar-initials]', initials(profile.name));
     var mediaReady = renderMedia(profile);
     set('[data-profile-about-title]', profile.name ? 'Sobre ' + text(profile.name).split(' ')[0] : 'Sobre você');
@@ -253,6 +253,7 @@
   }
 
   var latestProfile = null;
+  var renderedOwnerBoundary = null;
   Doke.ownerProfileExperience = Doke.profileExperienceCore.createSurface({
     name: 'meu-perfil',
     boundary: 'meu-perfil',
@@ -267,12 +268,14 @@
       if (Doke.services && Doke.services.profile && typeof Doke.services.profile.getCurrentProfile === 'function') {
         return Promise.resolve(Doke.services.profile.getCurrentProfile()).then(function (profile) {
           latestProfile = profile || null;
-          return Promise.resolve(render(latestProfile)).then(function () {
+          var boundary = document.querySelector('[data-state-boundary="meu-perfil"]');
+          return Promise.resolve(latestProfile ? render(latestProfile) : null).then(function () {
+            renderedOwnerBoundary = latestProfile ? boundary : null;
             return { profile: latestProfile, source: 'profile-service' };
           });
         });
       }
-      return Promise.resolve({ profile: null, source: 'profile-service-unavailable' });
+      return Promise.reject(new Error('O serviço de perfil não está disponível.'));
     },
     validate: function (context) {
       return { valid: true, state: context.profile ? 'ready' : 'empty', profile: context.profile, payload: context.payload };
@@ -291,7 +294,7 @@
   function ensureOwnerHydration() {
     var boundary = document.querySelector('[data-state-boundary="meu-perfil"]');
     if (!boundary || !window.DokePageHydration?.create) return null;
-    if (ownerHydrationBoundary === boundary && ownerHydration) return ownerHydration;
+    if (ownerHydrationBoundary === boundary && ownerHydration && ownerHydration.getState() !== 'error') return ownerHydration;
     ownerHydrationBoundary = boundary;
     ownerHydration = window.DokePageHydration.create({
       page: 'meu-perfil',
@@ -299,11 +302,15 @@
       skeletonSelectors: '[data-profile-hydration-skeleton]',
       readySelectors: '[data-profile-hydration-ready]',
       errorSelectors: '[data-state-error]',
-      skeletonMode: 'route-and-document',
+      emptySelectors: '[data-state-empty]',
+      revealReadyOnEmpty: false,
+      onRetry: function () { Promise.resolve(window.DokeInitOwnerProfile()).catch(function () {}); },
+      skeletonMode: 'always',
       readyPolicy: 'after-skeleton',
-      preserveReadyDuringHydration: false,
+      preserveReadyDuringHydration: true,
+      minDuration: 0,
       maxDuration: 8000,
-      hasItems: function () { return true; }
+      hasItems: function () { return boundary.dataset.ownerProfileConfirmed === 'true'; }
     });
     return ownerHydration;
   }
@@ -311,10 +318,10 @@
 
   function confirmCurrentIdentity() {
     var auth = window.DokeAuth && window.DokeAuth.service;
-    if (!auth || typeof auth.refreshApiSession !== 'function') return Promise.resolve(null);
+    if (!auth || typeof auth.refreshSession !== 'function') return Promise.resolve(null);
 
     var refresh = Promise.resolve().then(function () {
-      return auth.refreshApiSession({ silent: true });
+      return auth.refreshSession({ silent: true });
     }).catch(function () { return null; });
 
     var timeout = new Promise(function (resolve) {
@@ -389,6 +396,7 @@
     if (ownerInitializationBoundary === boundary && ownerInitialization) return ownerInitialization;
 
     ownerInitializationBoundary = boundary;
+    delete boundary.dataset.ownerProfileConfirmed;
     bindMediaEditing();
     var hydration = ensureOwnerHydration();
     hydration?.start();
@@ -417,11 +425,23 @@
         return Promise.resolve(operation);
       });
     }).then(function (results) {
-      if (!results) return null;
-      hydration?.ready({ hasItems: true });
-      ownerReadyBoundary = boundary;
-      ownerLastResult = results;
-      return ownerLastResult;
+      if (!results || !boundary.isConnected || document.querySelector('[data-state-boundary="meu-perfil"]') !== boundary) return null;
+      var profile = results.profile || null;
+      if (!profile) {
+        hydration?.ready({ hasItems: false });
+        return results;
+      }
+      var alreadyRendered = renderedOwnerBoundary === boundary && latestProfile === profile;
+      latestProfile = profile;
+      return Promise.resolve(alreadyRendered ? null : render(profile)).then(function () {
+        if (!boundary.isConnected || document.querySelector('[data-state-boundary="meu-perfil"]') !== boundary || hydration?.getState() === 'error') return null;
+        renderedOwnerBoundary = boundary;
+        boundary.dataset.ownerProfileConfirmed = 'true';
+        hydration?.ready({ hasItems: true });
+        ownerReadyBoundary = boundary;
+        ownerLastResult = results;
+        return ownerLastResult;
+      });
     }).catch(function (error) {
       hydration?.error(error, { source: 'owner-profile-controller' });
       throw error;

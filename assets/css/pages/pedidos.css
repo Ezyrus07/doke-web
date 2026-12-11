@@ -36,16 +36,53 @@ body.orders-page-shell .orders-page-header__controls:not([hidden]) {
 
 */
 
+/* Public, inert startup skeleton. The route guard remains the only access authority. */
+body.orders-page-shell > .orders-startup-status {
+  display: none;
+}
+/* Terminal access decisions must not be overridden by responsive shell geometry. */
+html[data-auth-route-decision]:not([data-auth-route-decision="authorized"]):not([data-auth-route-decision="pending"]) body.orders-page-shell > .app-shell[data-shell-contract="app-shell"] {
+  display: none;
+  visibility: hidden;
+  pointer-events: none;
+}
+html[data-auth-guard="pending"]:not([data-auth-route-decision="authorized"]) body.orders-page-shell > .orders-startup-status,
+html[data-auth-guard="authorized"]:not([data-auth-route-decision]) body.orders-page-shell > .orders-startup-status {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  display: grid;
+  place-content: center;
+  visibility: visible;
+  pointer-events: auto;
+  overflow: auto;
+  background: var(--color-bg, #edf4fb);
+  color: var(--color-text);
+}
+.orders-startup-notice {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  max-inline-size: min(100%, 360px);
+  padding: var(--space-5);
+  text-align: center;
+  font-size: .875rem;
+}
+.orders-startup-notice p { margin: 0; }
+.orders-startup-recovery { visibility: hidden; animation: ordersStartupRecovery 12s step-end forwards; }
+.orders-startup-recovery p { margin: var(--space-2) 0; }
+@keyframes ordersStartupRecovery { from { visibility: hidden; } to { visibility: visible; } }
+
 .orders-planner {
   display: grid;
   grid-template-columns: minmax(280px, 320px) minmax(0, 1fr);
-  gap: 0;
+  gap: var(--space-3);
   align-items: start;
-  overflow: hidden;
-  border-radius: var(--radius-xl);
-border: var(--border-soft);
-  background: rgba(255, 255, 255, 0.98);
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.04);
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .orders-page.is-agenda-collapsed .orders-planner {
@@ -57,9 +94,9 @@ border: var(--border-soft);
   gap: 18px;
   height: 100%;
   padding: 18px;
-  border-radius: 0;
-  border: 0;
-  background: transparent;
+  border-radius: var(--radius-lg);
+  border: var(--border-soft);
+  background: var(--color-white);
   box-shadow: none;
 }
 
@@ -80,8 +117,6 @@ border: var(--border-soft);
   align-content: start;
   grid-template-rows: auto auto auto 1fr;
   min-height: 100%;
-  border-right: var(--border-soft);
-  background: #fff;
 }
 
 .orders-planner__eyebrow {
@@ -175,6 +210,10 @@ border: var(--border-soft);
   box-shadow: 0 18px 34px var(--border-color-strong);
 }
 
+
+.orders-planner__calendar-grid:not([hidden]) {
+  display: contents;
+}
 
 .orders-planner__mobile-summary {
   display: none;
@@ -488,12 +527,21 @@ border: var(--border-soft);
   border-color: transparent;
 }
 
-.orders-list {
+/* O número de colunas depende da largura útil, independentemente do perfil.
+   Mantém o mínimo de 26 rem já utilizado na grade de Pedidos. */
+:is(.orders-list, .orders-card-skeleton-grid) {
+  --orders-list-gap: 18px;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 420px));
-  justify-content: start;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(26rem, calc((100% - 2 * var(--orders-list-gap)) / 3))), 1fr));
   align-items: start;
-  gap: 14px;
+  gap: var(--orders-list-gap);
+  justify-content: start;
+}
+
+@media (max-width: 840px) {
+  .orders-list {
+    --orders-list-gap: 14px;
+  }
 }
 
 .orders-empty[hidden] {
@@ -551,16 +599,17 @@ border: var(--border-soft);
   justify-content: center;
   padding: 0 18px;
   border-radius: var(--radius-pill);
-  border: var(--border-soft);
-  background: #fff;
+  border: 0;
+  background: var(--doke-flat-hover-bg);
   color: #17375d;
   font: inherit;
   font-weight: 700;
   text-decoration: none;
+  box-shadow: none;
 }
 
 .orders-empty__button--primary {
-  border-color: #2d9b88;
+  border: 0;
   background: #2d9b88;
   color: #fff;
 }
@@ -594,7 +643,6 @@ border: var(--border-soft);
   top: 50%;
   left: 50%;
   right: auto;
-  width: min(720px, calc(100vw - 72px));
   height: auto;
   max-height: calc(100vh - 120px);
   border-left: 0;
@@ -779,11 +827,6 @@ border: var(--border-soft);
     border-right: 0;
     border-bottom: var(--border-soft);
   }
-
-  .orders-list {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 420px));
-    justify-content: start;
-  }
 }
 
 @media (max-width: 1024px) {
@@ -856,11 +899,6 @@ border: var(--border-soft);
   }
 
   .orders-page {
-    gap: 12px;
-  }
-
-  .orders-list {
-    grid-template-columns: 1fr;
     gap: 12px;
   }
 
@@ -1023,12 +1061,9 @@ border: var(--border-soft);
   }
 
   .orders-page {
-    gap: 10px;
-    padding: 14px 16px 16px;
   }
 
   .orders-planner {
-    gap: 10px;
     overflow: visible;
     border-radius: 0;
     border: 0;
@@ -1038,7 +1073,6 @@ border: var(--border-soft);
 
   .orders-planner__card {
     gap: 10px;
-    padding: 14px;
     border-radius: var(--radius-md);
 border: var(--border-soft);
     background: rgba(255, 255, 255, 0.98);
@@ -1064,12 +1098,8 @@ border: var(--border-soft);
   }
 
   .orders-planner__mobile-summary {
-    display: none;
-  }
-
-  .orders-page:not(.is-calendar-expanded) .orders-planner__weekdays,
-  .orders-page:not(.is-calendar-expanded) .orders-planner__days {
-    display: grid;
+    display: flex;
+    width: 100%;
   }
 
   .orders-page:not(.is-calendar-expanded) .orders-planner__calendar .orders-planner__card {
@@ -1077,7 +1107,6 @@ border: var(--border-soft);
   }
 
   .orders-planner__month-button {
-    min-height: 36px;
     padding: 0 14px;
     font-size: 0.86rem;
   }
@@ -1175,11 +1204,6 @@ border: var(--border-soft);
     font-size: 0.72rem;
   }
 
-  .orders-list {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-  }
-
   .order-card {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -1212,7 +1236,6 @@ border: var(--border-soft);
 
   .order-card__top {
     grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
   }
 
   .order-card__progress {
@@ -1338,7 +1361,6 @@ border: var(--border-soft);
 
   .order-card__meta-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
     gap: 8px;
   }
 
@@ -1360,15 +1382,12 @@ border: var(--border-soft);
   }
 
   .order-card__actions {
-    display: flex;
-    gap: 8px;
     padding-top: 0;
     padding-bottom: 12px;
   }
 
   .order-card__button {
     flex: 1 1 0;
-    min-width: 0;
     min-height: 40px;
     font-size: 0.84rem;
   }
@@ -1418,7 +1437,6 @@ border: var(--border-soft);
     width: 100%;
     max-width: 100%;
     margin-inline: 0;
-    padding: 0 12px 18px;
   }
 
   .orders-shell-content.shell-home__workspace--clean {
@@ -1452,11 +1470,6 @@ border: var(--border-soft);
   .orders-planner__mobile-summary {
     width: 100%;
     min-width: 0;
-  }
-
-  .orders-list {
-    grid-template-columns: 1fr;
-    gap: 12px;
   }
 
   .order-card {
@@ -1672,11 +1685,6 @@ body.orders-overlay-open {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  body.orders-page-shell .orders-list {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 420px));
-    justify-content: start;
-  }
-
   body.orders-page-shell .order-card {
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
@@ -1727,10 +1735,6 @@ body.orders-overlay-open {
   }
 
   body.orders-page-shell .topbar {
-    display: none;
-  }
-
-  body.orders-page-shell .home-side-meta {
     display: none;
   }
 
@@ -2096,7 +2100,6 @@ body[data-page="pedidos"][data-orders-audience="client"] [data-orders-hydration-
     gap: 13px;
     padding: 20px 16px;
     border: 0;
-    box-shadow: var(--card-shadow, 0 14px 30px rgba(22, 55, 91, 0.07));
     text-align: center;
   }
 

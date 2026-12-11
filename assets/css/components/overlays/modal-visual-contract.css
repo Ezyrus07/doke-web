@@ -69,6 +69,14 @@
   backdrop-filter: var(--modal-backdrop-blur);
 }
 
+/* Native dialogs use the same scrim. Element-level specificity keeps any
+   component backdrop in charge. */
+:where(dialog.doke-native-overlay, dialog.charge-modal, dialog.address-modal, dialog.home-address-modal, dialog.budget-success-modal)::backdrop {
+  background: var(--modal-backdrop-bg);
+  -webkit-backdrop-filter: var(--modal-backdrop-blur);
+  backdrop-filter: var(--modal-backdrop-blur);
+}
+
 /* Surface --------------------------------------------------------------- */
 .doke-modal-surface.doke-overlay__surface,
 .doke-modal-surface.doke-modal__surface,
@@ -79,7 +87,6 @@
   width: min(calc(100vw - 48px), var(--doke-modal-visual-width, var(--doke-modal-visual-compact)));
   max-width: var(--doke-modal-visual-width, var(--doke-modal-visual-compact));
   max-height: calc(100dvh - 48px);
-  display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   padding: 0;
   overflow: hidden;
@@ -201,7 +208,7 @@
   max-width: min(760px, 100%);
   margin: 0;
   color: var(--doke-modal-visual-ink);
-  font-size: clamp(2.15rem, 3.35vw, 2.65rem);
+  font-size: var(--doke-modal-title-size, clamp(2.15rem, 3.35vw, 2.65rem));
   line-height: 1.04;
   letter-spacing: var(--doke-type-tracking-display);
   font-weight: 800;
@@ -359,16 +366,16 @@
   font-weight: 800;
 }
 
-.doke-modal-surface :is(.doke-input, .doke-select, .doke-textarea, input, select, textarea):not([type="checkbox"]):not([type="radio"]),
+.doke-modal-surface :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea, input, select, textarea):not([type="checkbox"]):not([type="radio"]),
 .doke-modal-money-field,
 .doke-modal-surface .doke-financial-modal__select-button,
 .doke-modal-surface .ui-select__trigger {
   width: 100%;
   min-height: var(--doke-modal-visual-control-h);
   height: var(--doke-modal-visual-control-h);
-  border: 0;
+  border: 1px solid transparent;
   border-radius: var(--doke-modal-visual-control-radius);
-  background: var(--doke-modal-visual-soft);
+  background-color: var(--doke-modal-visual-soft);
   color: var(--doke-modal-visual-ink);
   box-shadow: var(--doke-white-control-shadow);
   font: inherit;
@@ -378,7 +385,7 @@
   outline: 0;
 }
 
-.doke-modal-surface :is(.doke-input, .doke-select, input, select):not([type="checkbox"]):not([type="radio"]) {
+.doke-modal-surface :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), input, select):not([type="checkbox"]):not([type="radio"]) {
   padding: 0 18px;
 }
 
@@ -391,16 +398,28 @@
   line-height: 1.5;
 }
 
-.doke-modal-surface :is(.doke-input, .doke-select, .doke-textarea, input, select, textarea):not([type="checkbox"]):not([type="radio"]):focus,
-.doke-modal-surface :is(.doke-input, .doke-select, .doke-textarea, input, select, textarea):not([type="checkbox"]):not([type="radio"]):focus-visible,
+.doke-modal-surface :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea, input, select, textarea):not([type="checkbox"]):not([type="radio"]):focus,
+.doke-modal-surface :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea, input, select, textarea):not([type="checkbox"]):not([type="radio"]):focus-visible,
 .doke-modal-money-field:focus-within,
 .doke-modal-surface .doke-financial-modal__select-button:focus-visible,
 .doke-modal-surface .doke-financial-modal__select.is-open .doke-financial-modal__select-button,
 .doke-modal-surface .ui-select.is-open .ui-select__trigger,
 .doke-modal-surface .ui-select__trigger:focus-visible {
   border-color: transparent;
-  background: #ffffff;
+  background-color: #ffffff;
   box-shadow: var(--doke-white-control-shadow-focus);
+}
+
+
+/* Canonical field states must remain visible on borderless tonal surfaces. */
+.doke-modal-surface :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea, .ui-select__trigger, .doke-select__trigger):not([type="checkbox"]):not([type="radio"]):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.doke-modal-surface :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea, .ui-select__trigger, .doke-select__trigger):not([type="checkbox"]):not([type="radio"])[aria-invalid="true"],
+.doke-modal-surface [data-doke-select-root]:has(> .doke-select__native[aria-invalid="true"]) > .doke-select__trigger {
+  border: 1px solid var(--doke-state-danger-text-form);
 }
 
 .doke-modal-money-field,
@@ -532,7 +551,7 @@
 
 .doke-modal-actions > :is(.doke-btn--ghost, .doke-btn--soft, .wallet-dialog-btn--secondary, .charge-modal__button--ghost, .budget-button--ghost, .community-action-modal__button--ghost) {
   border: 0;
-  background: var(--doke-modal-visual-soft);
+  background: var(--doke-flat-hover-bg);
   color: var(--doke-modal-visual-ink);
   box-shadow: none;
 }
@@ -584,7 +603,7 @@
   }
 
   .doke-modal-title {
-    font-size: clamp(1.78rem, 8.5vw, 2.1rem);
+    font-size: var(--doke-modal-title-size, clamp(1.78rem, 8.5vw, 2.1rem));
   }
 
   .doke-modal-description {
@@ -661,7 +680,7 @@
   max-width: min(820px, 100%);
   margin: 0;
   color: var(--doke-modal-visual-ink);
-  font-size: clamp(2.15rem, 3.35vw, 2.65rem);
+  font-size: var(--doke-modal-title-size, clamp(2.15rem, 3.35vw, 2.65rem));
   line-height: 1.04;
   letter-spacing: var(--doke-type-tracking-display);
   font-weight: 800;
@@ -679,11 +698,13 @@
   text-align: left;
 }
 
-.doke-modal-surface.doke-overlay__surface,
-.doke-modal-surface.doke-modal__surface,
-.doke-modal-surface.doke-action-modal__surface,
-.doke-modal-surface.doke-financial-modal__surface {
+.doke-modal-surface:is(.doke-overlay__surface, .doke-modal__surface, .doke-action-modal__surface, .doke-financial-modal__surface):not(:where(.doke-modal-surface--scroll)) {
   display: block;
+}
+
+.doke-modal-surface.doke-modal-surface--scroll {
+  display: grid;
+  max-height: calc(100dvh - 2 * max(14px, env(safe-area-inset-top), env(safe-area-inset-bottom)));
 }
 
 .doke-modal-surface--form > :is(.budget-grid, .wallet-bank-modal__grid, .doke-action-modal__grid),
@@ -726,7 +747,7 @@
 
 @media (max-width: 760px) {
   .doke-modal-surface .doke-modal-header :is(h1, h2, h3, strong):not(.doke-modal-eyebrow) {
-    font-size: clamp(1.78rem, 8.5vw, 2.1rem);
+    font-size: var(--doke-modal-title-size, clamp(1.78rem, 8.5vw, 2.1rem));
   }
 
   .doke-modal-surface--form > :is(.budget-grid, .wallet-bank-modal__grid, .doke-action-modal__grid),
@@ -829,7 +850,7 @@
 
   .doke-modal-surface:not(.doke-modal-surface--media) .doke-modal-title,
   .doke-modal-surface:not(.doke-modal-surface--media) .doke-modal-header :is(h1, h2, h3, strong):not(.doke-modal-eyebrow) {
-    font-size: clamp(1.45rem, 7vw, 1.9rem);
+    font-size: var(--doke-modal-title-size, clamp(1.45rem, 7vw, 1.9rem));
     line-height: 1.02;
     letter-spacing: var(--doke-type-tracking-display);
   }
@@ -1228,4 +1249,19 @@
   .news-detail-modal__panel
 ) :where(.doke-close-button, .doke-icon-btn, .doke-btn--ghost, .doke-btn--secondary):not(:disabled) {
   box-shadow: none;
+}
+
+/* Outlined controls are an explicit surface choice. */
+.doke-modal-surface[data-modal-control-style="outline"] .doke-modal-field :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea, .ui-select__trigger, .doke-select__trigger) {
+  border: var(--border-interactive);
+  box-shadow: none;
+}
+
+.doke-modal-surface[data-modal-control-style="outline"] .doke-modal-field :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea, .ui-select__trigger, .doke-select__trigger):not(:disabled):is(:hover, :focus-visible) {
+  border-color: var(--border-color-focus);
+}
+
+.doke-modal-surface[data-modal-control-style="outline"] .doke-modal-field :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea, .ui-select__trigger, .doke-select__trigger):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }

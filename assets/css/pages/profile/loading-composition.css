@@ -1,0 +1,104 @@
+/* Profile loading composition: reuse the actual profile geometry. Generic shimmer remains in component-loading-contract.css. */
+.profile-page > .profile-loading-layout {
+  gap: inherit;
+  min-width: 0;
+}
+
+.profile-loading-layout .profile-skel-geom-profile-hero__cover > .profile-loading-cover {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+  z-index: 2;
+}
+
+.profile-loading-layout .profile-skel-geom-profile-hero__cover {
+  isolation: isolate;
+}
+
+.profile-loading-layout .profile-skel-geom-profile-avatar > .profile-loading-avatar {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: inherit;
+}
+
+.profile-loading-layout .profile-loading-label {
+  display: inline-block;
+  vertical-align: middle;
+  height: .76em;
+  min-width: 1em;
+  width: 100%;
+  max-width: 100%;
+  border-radius: var(--doke-radius-pill);
+}
+
+.profile-loading-layout .profile-loading-text {
+  display: inline-grid;
+  position: relative;
+  max-width: 100%;
+  vertical-align: baseline;
+  line-height: inherit;
+}
+
+.profile-loading-layout .profile-loading-text > .profile-loading-sizing {
+  visibility: hidden;
+  grid-area: 1/1;
+  line-height: inherit;
+}
+
+.profile-loading-layout .profile-loading-text > .profile-loading-label {
+  grid-area: 1/1;
+  align-self: center;
+}
+
+.profile-loading-layout .profile-loading-control {
+  position: relative;
+  visibility: hidden;
+}
+
+.profile-loading-layout .profile-loading-control > .profile-loading-control-fill {
+  position: absolute;
+  inset: 0;
+  visibility: visible;
+  border-radius: inherit;
+}
+
+.profile-loading-layout .profile-loading-control.profile-skel-geom-profile-tabs__item {
+  flex-shrink: 0;
+}
+
+.profile-loading-layout .profile-skel-geom-profile-heading__meta {
+  min-width: 0;
+}
+
+.profile-loading-layout .profile-skel-geom-profile-reputation__item {
+  min-width: 0;
+}
+
+.profile-loading-layout .profile-loading-feed {
+  display: grid;
+  gap: inherit;
+}
+
+.profile-loading-layout .profile-loading-content {
+  display: grid;
+  gap: var(--doke-space-3,.75rem);
+  padding: var(--doke-space-4,1rem);
+}
+
+.profile-loading-layout .profile-loading-content .doke-page-hydration-skeleton__line--title {
+  block-size: var(--font-size-lg);
+  inline-size: min(36%,180px);
+}
+
+.profile-loading-layout .profile-loading-content .doke-page-hydration-skeleton__line {
+  inline-size: min(65%,320px);
+}
+
+.profile-loading-layout .profile-loading-content .doke-page-hydration-skeleton__line--short {
+  inline-size: min(40%,180px);
+}
+
+.profile-loading-layout .profile-loading-control {
+  pointer-events: none;
+}

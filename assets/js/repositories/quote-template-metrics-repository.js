@@ -60,9 +60,14 @@
     }).catch(function () { return null; });
   }
 
-  function unwrap(result, message) {
+  function isDuplicateOf(error, constraint) {
+    return Boolean(constraint) && error.code === '23505'
+      && String(error.message || '').indexOf('constraint "' + constraint + '"') !== -1;
+  }
+
+  function unwrap(result, message, duplicateConstraint) {
     if (result && result.error) {
-      if (result.error.code === '23505') return null;
+      if (isDuplicateOf(result.error, duplicateConstraint)) return null;
       throw new Error(result.error.message || message || 'Não foi possível registrar a métrica.');
     }
     return result ? result.data : null;
@@ -117,7 +122,7 @@
         ignoreDuplicates: true
       }));
     }).then(function (result) {
-      unwrap(result, 'Não foi possível registrar o uso do modelo.');
+      unwrap(result, 'Não foi possível registrar o uso do modelo.', APPLICATIONS_TABLE + '_event_key_key');
       return { recorded: true };
     });
   }
@@ -165,11 +170,9 @@
         order_id: text(input.orderId, 80) || null,
         order_external_id: text(input.orderExternalId, 180) || null
       };
-      return Promise.resolve(client.from(FUNNEL_EVENTS_TABLE).upsert(payload, {
-        onConflict: 'event_key',
-        ignoreDuplicates: true
-      })).then(function (result) {
-        unwrap(result, 'Não foi possível registrar o andamento do formulário.');
+      // Visitors cannot read funnel events, so ON CONFLICT would be rejected by RLS.
+      return Promise.resolve(client.from(FUNNEL_EVENTS_TABLE).insert(payload)).then(function (result) {
+        unwrap(result, 'Não foi possível registrar o andamento do formulário.', FUNNEL_EVENTS_TABLE + '_event_key_key');
         return { recorded: true, eventType: type, serviceId: service.id };
       });
     });

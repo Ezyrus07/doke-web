@@ -13,8 +13,6 @@ body.search-results-body {
 }
 
 body.search-results-body :is(
-  .results-searchbar,
-  .results-filters .results-panel,
   .results-summary,
   .results-inline-empty,
   .results-loading,
@@ -30,53 +28,59 @@ body.search-results-body .results-summary__stats {
   box-shadow: none;
 }
 
-body.search-results-body :is(
-  .doke-results-search__field,
-  .search-scope__filter-toggle,
-  .results-location-group__cep,
-  .results-location-group__cep-input,
-  .results-field select,
-  .results-field .ui-select__trigger,
-  .results-filters .doke-input,
-  .results-filters .doke-select,
-  .results-filters .ui-select__trigger
-) {
+body.search-results-body .search-scope__filter-toggle {
   border: 0;
-  background: var(--results-control-bg);
+  background-color: var(--results-control-bg);
   box-shadow: var(--results-micro-shadow);
 }
 
-body.search-results-body :is(
-  .doke-results-search__field,
-  .search-scope__filter-toggle,
-  .results-location-group__cep,
-  .results-location-group__cep-input,
-  .results-field select,
-  .results-field .ui-select__trigger,
-  .results-filters .doke-input,
-  .results-filters .doke-select,
-  .results-filters .ui-select__trigger
-):not(:disabled):hover {
-  border: 0;
-  background: var(--results-control-bg-hover);
+body.search-results-body .search-scope__filter-toggle:not(:disabled):hover {
+  background-color: var(--results-control-bg-hover);
   box-shadow: var(--results-micro-shadow-hover);
 }
 
-body.search-results-body :is(
-  .doke-results-search__field,
-  .search-scope__filter-toggle,
+body.search-results-body .search-scope__filter-toggle:focus {
+  box-shadow: var(--results-micro-shadow-focus);
+}
+
+body.search-results-body .results-filters :is(
   .results-location-group__cep-input,
   .results-field select,
-  .results-field .ui-select__trigger,
+  .doke-input,
+  .doke-select,
+  .ui-select__trigger
+) {
+  border: 1px solid transparent;
+  background-color: var(--results-control-bg);
+  box-shadow: none;
+}
+
+body.search-results-body .results-filters :is(
+  .results-location-group__cep-input,
+  .results-field select,
+  .doke-input,
+  .doke-select,
+  .ui-select__trigger
+):not(:disabled):is(:hover, :focus),
+body.search-results-body .results-filters .ui-select.is-open .ui-select__trigger {
+  background-color: var(--results-control-bg-hover);
+  box-shadow: none;
+}
+
+body.search-results-body :is(
+  .search-scope__filter-toggle,
+  .results-filters .results-location-group__cep-input,
+  .results-filters .results-field select,
   .results-filters .doke-input,
   .results-filters .doke-select,
   .results-filters .ui-select__trigger
-):is(:focus, :focus-visible, :focus-within),
-body.search-results-body .results-filters .ui-select.is-open .ui-select__trigger {
-  border: 0;
-  outline: 0;
-  background: #fff;
-  box-shadow: var(--results-micro-shadow-focus);
+):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+body.search-results-body .results-filters :is(.doke-input, .doke-select, .results-location-group__cep-input)[aria-invalid="true"] {
+  border-color: var(--doke-state-danger-text-form);
 }
 
 body.search-results-body :is(.results-category-chip span, .results-active-chips > *) {
@@ -99,27 +103,6 @@ body.search-results-body .results-location-group {
   box-shadow: none;
 }
 
-body.search-results-body .results-check input[type="checkbox"] {
-  border: 0;
-  box-shadow: var(--results-micro-shadow);
-}
-
-body.search-results-body .results-check input[type="checkbox"]:hover {
-  box-shadow: var(--results-micro-shadow-hover);
-}
-
-body.search-results-body .results-check input[type="checkbox"]:focus-visible {
-  outline: 0;
-  box-shadow: var(--results-micro-shadow-focus);
-}
-
-body.search-results-body .results-check input[type="checkbox"]:checked {
-  border: 0;
-  box-shadow:
-    0 0 0 4px rgba(31, 93, 147, 0.1),
-    0 3px 10px rgba(31, 93, 147, 0.14);
-}
-
 body.search-results-body .results-filters .ui-select__menu,
 body.search-results-body .doke-results-search__dropdown {
   border: var(--doke-overlay-border);
@@ -128,14 +111,15 @@ body.search-results-body .doke-results-search__dropdown {
 
 body.search-results-body :is(.results-button, .results-empty__button).doke-btn--ghost {
   border: 0;
-  background: #fff;
-  box-shadow: var(--results-micro-shadow);
+  background: var(--doke-flat-hover-bg);
+  box-shadow: none;
 }
 
 body.search-results-body :is(.results-button, .results-empty__button).doke-btn--ghost:not(:disabled):hover {
   border: 0;
-  box-shadow: var(--results-micro-shadow-hover);
-  transform: translateY(-1px);
+  box-shadow: none;
+  transform: none;
+  background: var(--doke-flat-active-bg);
 }
 
 body.search-results-body .results-panel__heading {
@@ -147,7 +131,6 @@ body.search-results-body .results-panel__heading {
   body.search-results-body .results-filters .results-panel {
     min-height: 100%;
     border-radius: 0 20px 20px 0;
-    box-shadow: 14px 0 34px rgba(24, 75, 118, 0.1);
   }
 
   body.search-results-body .results-summary__stats {
@@ -166,7 +149,7 @@ body.search-results-body .results-panel__heading {
   }
 }
 
-/* Results closure: search, scope tabs and filter panel rely on elevation, not strokes. */
+/* Results closure: search and scope controls use transparent borders. */
 body.search-results-body :is(.results-searchbar, .doke-results-search__form, .doke-results-search__field, .search-scope, .results-panel, .results-filters, .doke-tab-pill, .doke-filter-pill) {
   border-color: transparent;
 }
@@ -175,9 +158,10 @@ body.search-results-body :is(.doke-results-search__form, .search-scope) {
   box-shadow: none;
 }
 
-body.search-results-body .results-panel {
-  border: var(--doke-surface-border);
-  box-shadow: var(--doke-surface-shadow);
+body.search-results-body .results-filters .results-panel {
+  border: 0;
+  background: var(--color-white);
+  box-shadow: none;
 }
 body.search-results-body .results-filters {
   border: 0;
@@ -198,7 +182,6 @@ body[data-page="resultados"] :is(
 body[data-page="resultados"] :is(.search-scope .doke-tab-pill, .results-filters__actions .doke-btn, .results-filters__close) {
   box-shadow: none;
 }
-body[data-page="resultados"] .results-panel { box-shadow: var(--doke-surface-shadow); }
 
 
 /* Result filter chips and panel actions are flat semantic selectors. */
@@ -236,12 +219,12 @@ body.search-results-body :is(
 
 
 /* Lote 13 — hierarchy alignment with the Home. */
-body.search-results-body :is(.results-searchbar, .results-summary, .results-filters .results-panel) {
+body.search-results-body .results-main .results-summary {
   border: var(--doke-surface-border);
   box-shadow: var(--doke-surface-shadow);
 }
 
-body.search-results-body :is(.results-searchbar, .results-summary, .results-filters .results-panel):hover {
+body.search-results-body .results-main .results-summary:hover {
   transform: none;
   box-shadow: var(--doke-surface-shadow);
 }
@@ -262,27 +245,12 @@ body.search-results-body :is(.results-category-chip span, .search-scope .doke-ta
 }
 
 
-/* 2026-07-16 — Search shell parity with Home and calm static surfaces. */
-body.search-results-body .results-searchbar {
-  gap: 12px;
-  padding: 18px clamp(22px, 2.6vw, 30px) 22px;
-  border: 0;
-  border-radius: 26px;
-  background: rgba(255, 255, 255, 0.96);
-  box-shadow: var(--doke-shadow-nested-soft);
-}
-
-body.search-results-body .results-searchbar:hover {
-  box-shadow: var(--doke-shadow-nested-soft);
-  transform: none;
-}
-
 body.search-results-body .doke-results-search__scope {
   padding-top: 12px;
   border-top: 0;
 }
 
-body.search-results-body :is(.results-summary, .results-filters .results-panel) {
+body.search-results-body .results-main .results-summary {
   border: 0;
   box-shadow: var(--doke-shadow-nested-soft);
 }
@@ -290,3 +258,127 @@ body.search-results-body :is(.results-summary, .results-filters .results-panel) 
 /* Desktop search geometry retired.
  * The canonical field/button dimensions live in components/search/search-bar.css;
  * resultados.html owns only placement in pages/search-results.css. */
+
+/* UX-VISUAL-001 — perceptible Resultados hierarchy pass.
+ * This stays inside the page-owned visual authority: no shared card/search anatomy
+ * is redefined here. The goal is to make search context, result volume and active
+ * filtering read as distinct information layers instead of one flat white field. */
+body.search-results-body .results-summary {
+  background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-bg-soft) 100%);
+  box-shadow: var(--doke-surface-shadow);
+}
+
+body.search-results-body .results-summary__content h2 {
+  color: var(--color-heading);
+  font-weight: var(--doke-type-weight-display);
+  letter-spacing: var(--doke-type-tracking-tight);
+}
+
+body.search-results-body .results-summary__content p {
+  color: var(--color-text-muted);
+}
+
+body.search-results-body .results-summary__stats {
+  min-width: 112px;
+  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--color-primary-soft);
+  text-align: center;
+}
+
+body.search-results-body .results-summary__stats strong {
+  color: var(--color-primary-strong);
+  font-weight: var(--doke-type-weight-display);
+}
+
+body.search-results-body .results-summary__stats span {
+  color: var(--color-primary-strong);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+body.search-results-body .results-active-chips > * {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+}
+
+body.search-results-body .results-category-chip input:checked + span {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+  font-weight: var(--font-weight-semibold);
+}
+
+@media (max-width: 960px) {
+  body.search-results-body .results-summary__stats {
+    width: 100%;
+    min-width: 0;
+    text-align: left;
+  }
+}
+
+/* PD-RESULTS-001 — mobile discovery hierarchy.
+   Page authority is limited to composition, information density and scrolling;
+   card anatomy remains in components/cards. */
+@media (max-width: 760px) {
+  body.search-results-body .results-main .results-summary {
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding: 10px 12px;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  body.search-results-body .results-main .results-summary__content {
+    display: grid;
+    gap: 2px;
+  }
+
+  body.search-results-body .results-main .results-summary .results-panel__eyebrow {
+    display: none;
+  }
+
+  body.search-results-body .results-main .results-summary__content h2 {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+
+  body.search-results-body .results-main .results-summary__content p {
+    display: none;
+  }
+
+  body.search-results-body .results-main .results-summary__stats {
+    width: auto;
+    min-width: auto;
+    padding: 0;
+    background: transparent;
+    text-align: right;
+  }
+
+  body.search-results-body .results-main .results-summary__stats strong,
+  body.search-results-body .results-main .results-summary__stats span {
+    display: inline;
+    font-size: 0.76rem;
+  }
+
+  body.search-results-body .results-active-chips:not([hidden]):not(:empty) {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 7px;
+    margin: 0 0 10px;
+    padding-bottom: 2px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  body.search-results-body .results-active-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  body.search-results-body .results-active-chips > * {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}

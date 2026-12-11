@@ -199,7 +199,7 @@ const initBudgetPage = () => {
     const providerNode = context.querySelector("[data-budget-context-provider]");
     const price = context.querySelector("[data-budget-context-price]");
     const region = context.querySelector("[data-budget-context-region]");
-    const schedule = context.querySelector("[data-budget-context-schedule]");
+    const schedule = pageRoot.querySelector("[data-budget-context-schedule]");
     const detailLink = context.querySelector("[data-budget-context-detail]");
     const images = getServiceImages(serviceItem);
 
@@ -214,10 +214,10 @@ const initBudgetPage = () => {
     }
     if (fallback) {
       fallback.hidden = Boolean(images[0]);
-      fallback.textContent = serviceItem.providerInitials || "DK";
+      fallback.textContent = serviceItem.providerInitials || "K";
     }
     if (title) title.textContent = serviceItem.title || serviceItem.category || "Serviço selecionado";
-    if (providerNode) providerNode.textContent = `Por ${serviceItem.providerName || "Profissional Doke"}`;
+    if (providerNode) providerNode.textContent = `Por ${serviceItem.providerName || "Profissional"}`;
     if (price) price.textContent = serviceItem.priceLabel || "Sob orçamento";
     if (region) region.textContent = serviceItem.location || serviceItem.serviceRegion || "Região a confirmar";
     if (detailLink) detailLink.href = `detalhe-anuncio.html?id=${encodeURIComponent(serviceItem.id || serviceId)}`;
@@ -441,15 +441,12 @@ const initBudgetPage = () => {
     pageRoot.dataset.quoteMode = quoteMode;
     const title = pageRoot.querySelector("[data-budget-details-title]");
     const description = pageRoot.querySelector("[data-budget-details-description]");
-    const customCopy = pageRoot.querySelector("[data-budget-custom-questions-copy]");
     if (quoteMode === "custom") {
-      if (title) title.textContent = "Responda ao profissional";
-      if (description) description.textContent = "Descreva o que precisa e responda às perguntas criadas para este anúncio.";
-      if (customCopy) customCopy.textContent = "Somente as perguntas definidas pelo profissional aparecem aqui.";
+      if (title) title.textContent = "Sobre o servi\u00e7o";
+      if (description) description.textContent = "Responda ao profissional e conte o que precisa.";
     } else {
-      if (title) title.textContent = "Conte o que você precisa";
-      if (description) description.textContent = "Descreva o problema ou resultado esperado. A Doke solicitará apenas prazo, endereço e anexos opcionais.";
-      if (customCopy) customCopy.textContent = "Responda às perguntas configuradas para este anúncio.";
+      if (title) title.textContent = "Conte o que voc\u00ea precisa";
+      if (description) description.textContent = "Descreva o que precisa.";
     }
   };
 
@@ -615,6 +612,11 @@ const initBudgetPage = () => {
 
     const panels = [...form.querySelectorAll("[data-step-panel]")];
     const indicators = [...pageRoot.querySelectorAll("[data-step-target]")];
+    const progressLabel = pageRoot.querySelector("[data-budget-progress-label]");
+    const progressName = pageRoot.querySelector("[data-budget-progress-name]");
+    const progressTrack = pageRoot.querySelector("[data-budget-progress-track]");
+    const progressFill = pageRoot.querySelector("[data-budget-progress-fill]");
+    const progressNames = ["Detalhes", "Data e local", "Revis\u00e3o"];
     const prevButton = form.querySelector("[data-step-prev]");
     const nextButton = form.querySelector("[data-step-next]");
     const submitButton = form.querySelector("[data-step-submit]");
@@ -775,6 +777,15 @@ const initBudgetPage = () => {
       return repository.validateFiles(files, { maxFiles: 8 });
     };
 
+    const desiredDateInput = form.elements.namedItem("data");
+    const validateDesiredDateFormat = () => {
+      if (!desiredDateInput) return;
+      const value = desiredDateInput.value;
+      const invalid = value && (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith("0000-"));
+      desiredDateInput.setCustomValidity(invalid ? "Informe uma data com ano de quatro dígitos." : "");
+    };
+    desiredDateInput?.addEventListener("input", validateDesiredDateFormat);
+
     const validatéStep = (index) => {
       const panel = panels[index];
       if (!panel) return true;
@@ -794,6 +805,7 @@ const initBudgetPage = () => {
         }
         firstInput?.setCustomValidity("");
       }
+      validateDesiredDateFormat();
       const fields = [...panel.querySelectorAll("input, select, textarea")].filter((field) => {
         if (field.type === "hidden" || field.type === "file") return false;
         if (field.type === "checkbox") return field.required;
@@ -816,15 +828,20 @@ const initBudgetPage = () => {
         panel.classList.toggle("is-active", active);
       });
       indicators.forEach((indicator, indicatorIndex) => {
-        const bullet = indicator.querySelector(".budget-progress-step__bullet");
         const isComplete = indicatorIndex < currentStep;
         const isActive = indicatorIndex === currentStep;
         indicator.classList.toggle("is-active", isActive);
         indicator.classList.toggle("is-complete", isComplete);
-        if (bullet) {
-          bullet.textContent = isComplete ? "✓" : String(indicatorIndex + 1);
-        }
+        if (isActive) indicator.setAttribute("aria-current", "step");
+        else indicator.removeAttribute("aria-current");
       });
+      if (progressLabel) progressLabel.textContent = `Etapa ${currentStep + 1} de ${panels.length}`;
+      if (progressName) progressName.textContent = progressNames[currentStep] || "";
+      if (progressTrack) {
+        progressTrack.setAttribute("aria-valuemax", String(panels.length));
+        progressTrack.setAttribute("aria-valuenow", String(currentStep + 1));
+      }
+      if (progressFill) progressFill.dataset.stepProgressValue = String(Math.round((currentStep + 1) / panels.length * 100));
       if (prevButton) prevButton.hidden = currentStep === 0;
       if (exitButton) exitButton.hidden = currentStep !== 0;
       actions?.classList.toggle("has-back-action", currentStep > 0);
@@ -901,6 +918,8 @@ const initBudgetPage = () => {
     });
     goToStep(0);
 
+    // Keep the same command across retries, including a lost create response.
+    let submissionIntent = null;
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (currentStep !== panels.length - 1) {
@@ -1028,22 +1047,40 @@ const initBudgetPage = () => {
       };
 
       try {
+        if (typeof ordersService?.create !== "function") {
+          throw new Error("O serviço de pedidos não está disponível. Tente novamente em instantes.");
+        }
+        if (attachmentFiles.length && (typeof attachmentsRepository?.uploadOrderFiles !== "function" || typeof ordersService.updateAttachments !== "function")) {
+          throw new Error("O serviço de anexos não está disponível. Tente novamente em instantes.");
+        }
         const latestService = await window.Doke?.services?.services?.getById?.(serviceId);
         if (!latestService || String(latestService.status || "active").toLowerCase() !== "active") {
           throw new Error("Este anúncio não está mais aceitando novos pedidos.");
         }
-        let savedOrder = ordersService?.create
-          ? await ordersService.create(payload)
-          : Object.assign({ id: `order-${Date.now()}` }, payload);
+        const signature = JSON.stringify({
+          actorId: window.Doke?.session?.getCurrentUser?.()?.id || '',
+          ...payload, createdAt: null, creatédAt: null, updatedAt: null,
+          attachments: attachmentFiles.map((file) => [file.name, file.size, file.lastModified, file.type])
+        });
+        if (!submissionIntent || submissionIntent.signature !== signature) {
+          submissionIntent = { signature, payload: { ...payload, idempotencyKey: createMetricToken("quote-command") }, order: null };
+        }
+        let savedOrder = submissionIntent.order || await ordersService.create(submissionIntent.payload);
+        if (!savedOrder?.id) {
+          throw new Error("O envio não foi confirmado. Tente novamente para verificar sua solicitação.");
+        }
+        submissionIntent.order = savedOrder;
 
         if (attachmentFiles.length) {
           if (!attachmentsRepository?.uploadOrderFiles) {
             throw new Error("O serviço de anexos não está disponível. Recarregue a página e tente novamente.");
           }
           const uploadedAttachments = await attachmentsRepository.uploadOrderFiles(savedOrder.id, attachmentFiles, { maxFiles: 8 });
-          savedOrder = ordersService?.updateAttachments
-            ? await ordersService.updateAttachments(savedOrder.id, uploadedAttachments)
-            : Object.assign({}, savedOrder, { attachments: uploadedAttachments });
+          const updatedOrder = await ordersService.updateAttachments(savedOrder.id, uploadedAttachments);
+          if (!updatedOrder?.id || updatedOrder.id !== savedOrder.id) {
+            throw new Error("Não foi possível confirmar os anexos do pedido. Tente novamente.");
+          }
+          savedOrder = updatedOrder;
         }
 
         recordQuoteSubmitted(savedOrder);
@@ -1060,6 +1097,7 @@ const initBudgetPage = () => {
           await loadingFeedback.close();
         }
         restoreSubmitButton();
+        if (submitButton) submitButton.textContent = "Tentar novamente";
         window.DokeDialog.alert(error?.message || "Não foi possível enviar o orçamento agora.");
       }
     });

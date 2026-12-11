@@ -4,35 +4,15 @@
   const ns = (window.DokeOrders = window.DokeOrders || {});
   const data = ns.data;
 
-  const closePanel = () => {
-    const panel = data.qs('[data-orders-filters-popover]');
-    if (!panel) return;
-    panel.hidden = true;
-    panel.classList.remove('is-open');
-    panel.setAttribute('aria-hidden', 'true');
-    data.qsa('[data-orders-filter-toggle]').forEach((toggle) => toggle.setAttribute('aria-expanded', 'false'));
-  };
-
-  const openPanel = () => {
-    const panel = data.qs('[data-orders-filters-popover]');
-    if (!panel) return;
-    panel.hidden = false;
-    panel.classList.add('is-open');
-    panel.setAttribute('aria-hidden', 'false');
-    data.qsa('[data-orders-filter-toggle]').forEach((toggle) => toggle.setAttribute('aria-expanded', 'true'));
-  };
+  // Panel visibility and focus belong to the action-panel controller.
+  const closePanel = () => window.DokeOrdersActionPanels?.close();
+  const openPanel = () => window.DokeOrdersActionPanels?.openFilters();
 
   const bind = () => {
     document.addEventListener('click', (event) => {
+      if (!document.body?.classList.contains('orders-page-shell')) return;
       const toggle = event.target.closest('[data-orders-filter-toggle]');
-      if (toggle) {
-        const panel = data.qs('[data-orders-filters-popover]');
-        if (panel) {
-          event.preventDefault();
-          panel.hidden ? openPanel() : closePanel();
-        }
-        return;
-      }
+      if (toggle) return;
 
       const item = event.target.closest('[data-filter]');
       if (item) {
@@ -55,6 +35,7 @@
     }, true);
 
     document.addEventListener('keydown', (event) => {
+      if (!document.body?.classList.contains('orders-page-shell')) return;
       if (event.key === 'Escape') closePanel();
     }, true);
   };

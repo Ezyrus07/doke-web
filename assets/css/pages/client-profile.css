@@ -3,9 +3,10 @@
  * Responsibility: client-specific composition shared by public and owner surfaces.
  * Shared profile anatomy and owner controls remain outside this page file.
  */
-@import url("./profile-foundation.css?v=20260719-profile-family-v1");
+@import url("./profile-foundation.css?v=20261208-domain-card-surfaces-v2");
 
-body[data-client-profile-contract] .profile-hero__cover {
+body[data-client-profile-contract] .profile-hero__cover,
+body[data-client-profile-contract] .profile-skel-geom-profile-hero__cover {
   background:
     radial-gradient(circle at 18% 18%, rgba(255, 255, 255, 0.42), transparent 28%),
     linear-gradient(135deg, rgba(42, 95, 144, 0.96) 0%, rgba(41, 143, 127, 0.9) 100%);
@@ -38,30 +39,48 @@ body[data-profile-mode="client-edit"] .profile-media-feedback[data-state="error"
   color: var(--color-danger-strong, #9f2f3f);
 }
 
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract] .profile-tabs__item[href="#profile-favorites"],
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-favorites:target) .profile-tabs__item[href="#profile-favorites"],
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract] .profile-tabs__item[href="#profile-favorites"],
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-favorites:target) .profile-tabs__item[href="#profile-favorites"],
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract] .profile-tabs__item[href="#profile-achievements"],
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-achievements:target) .profile-tabs__item[href="#profile-achievements"],
-body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-about:target) .profile-tabs__item[href="#profile-about"] {
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-about:target) .profile-tabs__item[href="#profile-about"],
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract] .profile-skel-geom-profile-tabs__item[href="#profile-favorites"],
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-favorites:target) .profile-skel-geom-profile-tabs__item[href="#profile-favorites"],
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract] .profile-skel-geom-profile-tabs__item[href="#profile-favorites"],
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-favorites:target) .profile-skel-geom-profile-tabs__item[href="#profile-favorites"],
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract] .profile-skel-geom-profile-tabs__item[href="#profile-achievements"],
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-achievements:target) .profile-skel-geom-profile-tabs__item[href="#profile-achievements"],
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-about:target) .profile-skel-geom-profile-tabs__item[href="#profile-about"] {
   border: 0;
   background: var(--color-primary-soft, #e5f0f8);
   color: var(--color-primary-strong, #184a76);
   box-shadow: none;
 }
 
-body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(.profile-area:target) .profile-tabs__item[href="#profile-achievements"] {
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(.profile-area:target) .profile-tabs__item[href="#profile-achievements"],
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(.profile-area:target) .profile-skel-geom-profile-tabs__item[href="#profile-achievements"] {
   border: 0;
   background: var(--color-surface, #ffffff);
   color: var(--color-text-soft, #34465c);
   box-shadow: none;
 }
 
-body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract] .profile-area--achievements {
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract] .profile-area--favorites {
   display: grid;
+}
+
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract] .profile-area--achievements {
+  display: none;
 }
 
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(.profile-area:target) .profile-area {
   display: none;
 }
 
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-favorites:target) #profile-favorites,
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-favorites:target) #profile-favorites,
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-achievements:target) #profile-achievements,
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-about:target) #profile-about {
   display: grid;
@@ -139,3 +158,23 @@ body[data-profile-mode="client-edit"] .profile-professional-next__action {
 }
 
 
+
+
+body[data-profile-mode="client-edit"] .profile-favorites-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  min-width: 0;
+}
+body[data-profile-mode="client-edit"] .profile-favorites-grid[hidden] { display: none; }
+body[data-profile-mode="client-edit"] .profile-favorites-empty { justify-items: center; gap: 10px; padding: clamp(24px, 5vw, 48px); text-align: center; }
+body[data-profile-mode="client-edit"] .profile-favorites-empty[hidden] { display: none; }
+@media (max-width: 1080px) { body[data-profile-mode="client-edit"] .profile-favorites-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 680px) { body[data-profile-mode="client-edit"] .profile-favorites-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Owner profile may not display its default markup before confirmed data. */
+body[data-profile-mode="client-edit"] [data-state-boundary="meu-perfil"]:not([data-owner-profile-confirmed="true"]) > [data-profile-hydration-ready],
+body[data-profile-mode="client-edit"] [data-state-boundary="meu-perfil"] > [data-profile-hydration-ready][hidden],
+body[data-profile-mode="client-edit"] [data-profile-favorites-count][hidden] {
+  display: none;
+}

@@ -9,43 +9,7 @@ body[data-page="verificacao-profissional"] :is(
   box-shadow: var(--doke-surface-shadow);
 }
 
-body[data-page="verificacao-profissional"] :is(.doke-input, .doke-select, .doke-textarea, .ui-select__trigger) {
-  border: 0;
-  background: var(--doke-clean-input-bg, #f8fbfe);
-  box-shadow: var(--doke-white-control-shadow);
-}
-body[data-page="verificacao-profissional"] :is(.doke-input, .doke-select, .doke-textarea, .ui-select__trigger):not(:disabled):hover {
-  background: #fff;
-  box-shadow: var(--doke-white-control-shadow-hover);
-}
-body[data-page="verificacao-profissional"] :is(.doke-input, .doke-select, .doke-textarea, .ui-select__trigger):is(:focus, :focus-visible) {
-  outline: 0;
-  background: #fff;
-  box-shadow: var(--doke-white-control-shadow-focus);
-}
 
-/* Upload cards are drop targets; a dashed semantic border is intentional. */
-body[data-page="verificacao-profissional"] .professional-verification-upload-card {
-  border: 1px dashed var(--doke-selection-border);
-  background: #fff;
-  box-shadow: none;
-  transform: none;
-}
-body[data-page="verificacao-profissional"] .professional-verification-upload-card:hover,
-body[data-page="verificacao-profissional"] .professional-verification-upload-card:focus-within {
-  border-color: var(--doke-selection-border-hover);
-  background: var(--doke-flat-hover-bg);
-  box-shadow: none;
-  transform: none;
-}
-body[data-page="verificacao-profissional"] .professional-verification-upload-card.has-file {
-  border-color: var(--doke-state-success-border-strong);
-  background: var(--doke-state-success-bg-muted);
-  box-shadow: var(--doke-state-success-ring);
-}
-body[data-page="verificacao-profissional"] .professional-verification-upload-card:focus-within {
-  box-shadow: var(--doke-white-control-shadow-focus);
-}
 
 /* Review summaries are content rows inside the form card. */
 body[data-page="verificacao-profissional"] :is(

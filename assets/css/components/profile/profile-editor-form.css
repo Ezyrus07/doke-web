@@ -3,27 +3,33 @@
  * Responsibility: shared modal/form anatomy for client and professional profile editors.
  */
 @import url("../overlays/doke-modal-system.css?v=20260715-modal-clean-lote2");
-@import url("../overlays/modal-visual-contract.css?v=20260715-control-elevation-scope-v1");
-@import url("../forms/form-controls.css?v=20260715-control-elevation-scope-v1");
+@import url("../overlays/modal-visual-contract.css?v=20261211-native-backdrop-v1");
+@import url("../forms/form-controls.css?v=20261208-tonal-controls-v1");
 
-.profile-editor-dialog__surface {
-  inline-size: min(760px, calc(100vw - 32px));
-  max-block-size: min(860px, calc(100vh - 32px));
-  overflow: auto;
+.profile-editor-dialog__surface.doke-modal-surface {
+  --doke-modal-visual-width: var(--doke-modal-form-width);
+  display: grid;
+  max-block-size: calc(100dvh - 32px);
+  grid-template-rows: auto minmax(0, 1fr);
 }
 
-.profile-editor-dialog__eyebrow {
-  margin: 0 0 4px;
-  color: var(--color-primary-strong, #184a76);
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.profile-editor-dialog__surface.doke-modal-surface .doke-modal-title.doke-overlay__title {
+  font-size: clamp(1.65rem, 2.2vw, 2.05rem);
 }
 
 .profile-editor-form {
   display: grid;
-  gap: 18px;
+  min-block-size: 0;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.profile-editor-form .doke-modal-body {
+  align-content: start;
+}
+
+.profile-editor-form .doke-modal-actions.doke-overlay__actions {
+  border-top: var(--border-muted);
+  box-shadow: none;
 }
 
 .profile-editor-form__grid {

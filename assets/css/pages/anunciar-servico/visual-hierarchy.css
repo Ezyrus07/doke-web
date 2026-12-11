@@ -35,7 +35,7 @@ body[data-page="anunciar-servico"] :is(
   .post-service-field .doke-select,
   .post-service-field .doke-textarea,
   .post-service-field .ui-select__trigger
-):not(:disabled):hover {
+):not(:disabled, [aria-disabled="true"]):hover {
   background: #fff;
   box-shadow: var(--post-service-control-shadow-hover);
 }
@@ -47,7 +47,6 @@ body[data-page="anunciar-servico"] :is(
 ):is(:focus, :focus-visible),
 body[data-page="anunciar-servico"] .post-service-field .ui-select__trigger:focus-visible,
 body[data-page="anunciar-servico"] .post-service-field .ui-select.is-open .ui-select__trigger {
-  outline: 0;
   background: #fff;
   box-shadow: var(--post-service-control-shadow-focus);
 }
@@ -74,25 +73,6 @@ body[data-page="anunciar-servico"] .post-service-segment:is(:hover, .is-active) 
   background: #fff;
   box-shadow: none;
   transform: none;
-}
-
-/* Upload targets retain a functional dashed boundary. */
-body[data-page="anunciar-servico"] .post-service-upload-card {
-  border: 1px dashed rgba(42, 95, 144, 0.28);
-  background: var(--doke-clean-input-bg, #f8fbfe);
-  box-shadow: none;
-  transition: border-color .18s ease, background-color .18s ease;
-}
-
-body[data-page="anunciar-servico"] .post-service-upload-card:is(:hover, :focus-within) {
-  border-color: var(--doke-selection-border-hover, rgba(42, 95, 144, 0.5));
-  background: #fff;
-  box-shadow: none;
-  transform: none;
-}
-
-body[data-page="anunciar-servico"] .post-service-upload-card:focus-within {
-  box-shadow: var(--post-service-control-shadow-focus);
 }
 
 /* Selection cards use border + fill because the boundary communicates state. */
@@ -166,12 +146,6 @@ body[data-page="anunciar-servico"] .post-service-intro {
   gap: 6px;
 }
 
-body[data-page="anunciar-servico"] .doke-form-page-title {
-  color: var(--post-service-blue-dark);
-  font-size: clamp(1.7rem, 2.5vw, 2.2rem);
-  letter-spacing: -0.045em;
-  text-transform: none;
-}
 
 body[data-page="anunciar-servico"] .doke-form-page-description {
   max-width: 760px;
@@ -193,9 +167,6 @@ body[data-page="anunciar-servico"] .post-service-tips-card.doke-form-page-side-c
   box-shadow: var(--post-service-surface-shadow);
 }
 
-body[data-page="anunciar-servico"] .post-service-form-card.doke-form-page-card {
-  padding: clamp(22px, 2.5vw, 32px);
-}
 
 body[data-page="anunciar-servico"] .post-service-tips-card.doke-form-page-side-card {
   position: sticky;
@@ -325,13 +296,13 @@ body[data-page="anunciar-servico"] .post-service-section-head p {
 body[data-page="anunciar-servico"] :is(.doke-input, .doke-select, .doke-textarea, .ui-select__trigger) {
   border-color: transparent;
   background: var(--post-service-control-bg-soft);
-  box-shadow: inset 0 0 0 1px rgba(24, 75, 118, .04);
+  box-shadow: none;
 }
 
-body[data-page="anunciar-servico"] :is(.doke-input, .doke-select, .doke-textarea, .ui-select__trigger):hover {
+body[data-page="anunciar-servico"] :is(.doke-input, .doke-select, .doke-textarea, .ui-select__trigger):where(:not(:disabled, [aria-disabled="true"])):hover {
   border-color: transparent;
   background: #f1f6fa;
-  box-shadow: inset 0 0 0 1px rgba(42, 95, 144, .1);
+  box-shadow: none;
 }
 
 body[data-page="anunciar-servico"] :is(.doke-input, .doke-select, .doke-textarea, .ui-select__trigger):is(:focus, :focus-visible, [aria-expanded="true"]) {
@@ -357,7 +328,7 @@ body[data-page="anunciar-servico"] .quote-builder__settings .ui-select__trigger 
   border-radius: 14px;
   background: var(--post-service-control-bg-soft);
   color: var(--post-service-text-strong);
-  box-shadow: inset 0 0 0 1px rgba(24, 75, 118, .05);
+  box-shadow: none;
   font-size: .82rem;
   font-weight: 700;
   line-height: 1.2;
@@ -644,10 +615,10 @@ body[data-page="anunciar-servico"] .quote-builder {
   display: grid;
   gap: 16px;
   margin: 0;
-  padding: clamp(18px, 2.2vw, 24px);
+  padding: 0;
   border: 0;
-  border-radius: 20px;
-  background: var(--post-service-section-bg);
+  border-radius: var(--radius-lg);
+  background: transparent;
   box-shadow: none;
 }
 
@@ -748,12 +719,12 @@ body[data-page="anunciar-servico"] .quote-builder__list {
 
 body[data-page="anunciar-servico"] .quote-builder__question {
   display: grid;
-  gap: 15px;
-  padding: clamp(17px, 2vw, 21px);
-  border: 0;
-  border-radius: 17px;
-  background: #fff;
-  box-shadow: var(--post-service-floating-shadow);
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--surface-divider);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface, #fff);
+  box-shadow: none;
   transition: box-shadow 160ms ease, transform 160ms ease;
 }
 
@@ -778,14 +749,14 @@ body[data-page="anunciar-servico"] .quote-builder__question-identity strong {
 body[data-page="anunciar-servico"] .quote-builder__question-identity span {
   display: inline-flex;
   width: fit-content;
-  min-height: 27px;
+  min-height: 0;
   align-items: center;
-  padding-inline: 10px;
+  padding-inline: 0;
   border-radius: 999px;
-  background: #eef4fa;
+  background: transparent;
   color: var(--color-primary, #2a5f90);
   font-size: .69rem;
-  font-weight: 750;
+  font-weight: 600;
   line-height: 1;
   white-space: nowrap;
 }
@@ -832,7 +803,7 @@ body[data-page="anunciar-servico"] .quote-builder__action--danger.doke-icon-btn:
 }
 
 body[data-page="anunciar-servico"] .quote-builder__grid {
-  gap: 13px;
+  gap: var(--space-3);
 }
 
 body[data-page="anunciar-servico"] .quote-builder__settings {
@@ -845,11 +816,11 @@ body[data-page="anunciar-servico"] .quote-builder__settings {
 body[data-page="anunciar-servico"] .quote-builder__required {
   display: flex;
   min-width: 0;
-  min-height: 58px;
+  min-height: 48px;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  padding: 10px 13px;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
   overflow: visible;
   border-radius: 13px;
   background: var(--post-service-control-bg-soft);
@@ -1052,7 +1023,7 @@ body[data-page="anunciar-servico"] .quote-ai-supervision {
   border: 0;
   border-radius: 18px;
   background: linear-gradient(135deg, rgba(234, 244, 255, .98), rgba(246, 251, 255, .98));
-  box-shadow: 0 12px 30px rgba(28, 84, 137, .09);
+  box-shadow: none;
 }
 
 body[data-page="anunciar-servico"] .quote-ai-supervision__toggle {
@@ -1072,7 +1043,7 @@ body[data-page="anunciar-servico"] .quote-ai-supervision__spark {
   border-radius: 15px;
   background: rgba(255, 255, 255, .82);
   color: #2566a8;
-  box-shadow: 0 8px 22px rgba(42, 95, 144, .10);
+  box-shadow: none;
 }
 
 body[data-page="anunciar-servico"] .quote-ai-supervision__spark svg {
@@ -1290,9 +1261,6 @@ body[data-page="anunciar-servico"] .post-service-actions .doke-btn--ghost:hover 
 }
 
 @media (max-width: 760px) {
-  body[data-page="anunciar-servico"] .post-service-form-card.doke-form-page-card {
-    padding: 18px 16px 20px;
-  }
 
   body[data-page="anunciar-servico"] .post-service-field > .doke-input[data-count-source] {
     padding-inline-end: 64px;
@@ -1308,8 +1276,8 @@ body[data-page="anunciar-servico"] .post-service-actions .doke-btn--ghost:hover 
 
   body[data-page="anunciar-servico"] .quote-template-presets,
   body[data-page="anunciar-servico"] .quote-builder {
-    padding: 16px 14px;
-    border-radius: 18px;
+    padding: 0;
+    border-radius: var(--radius-lg);
   }
 
   body[data-page="anunciar-servico"] .quote-builder__head,
@@ -1330,7 +1298,7 @@ body[data-page="anunciar-servico"] .post-service-actions .doke-btn--ghost:hover 
   }
 
   body[data-page="anunciar-servico"] .quote-builder__question {
-    padding: 17px 14px;
+    padding: var(--space-3);
   }
 
   body[data-page="anunciar-servico"] .quote-builder__settings,

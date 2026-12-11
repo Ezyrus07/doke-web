@@ -3,7 +3,7 @@
   display: none;
 }
 
-body.notifications-page-shell [data-notifications-filters-toggle][aria-expanded="true"],
+body.notifications-page-shell .app-header [data-notifications-filters-toggle][aria-expanded="true"],
 body.notifications-page-shell [data-notifications-select-toggle][aria-expanded="true"],
 body.notifications-page-shell [data-notifications-dismiss-toggle][aria-expanded="true"] {
   background: #1f9d74;
@@ -196,5 +196,17 @@ body.notifications-page-shell [data-notifications-select-toggle][aria-expanded="
 
   body.notifications-page-shell #notifications-action-controls > .doke-mobile-action-panel[hidden] {
     display: none;
+  }
+}
+
+/* The page bridges the interval between desktop controls and the phone shell. */
+body.notifications-page-shell .notifications-local-filter-entry {
+  display: none;
+}
+
+@media (min-width: 561px) and (max-width: 760px) {
+  body.notifications-page-shell .notifications-local-filter-entry {
+    display: flex;
+    margin-block-end: var(--doke-space-4, 16px);
   }
 }

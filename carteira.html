@@ -4,21 +4,24 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Doke | Carteira</title>
-  <link rel="stylesheet" href="assets/css/core/auth-prepaint-guard.css?v=20260719-auth-prepaint-v1">
+<title>Kontrat | Carteira</title>
+  <link rel="stylesheet" href="assets/css/core/auth-prepaint-guard.css?v=20261210-8e88ade20a2a">
 <script src="assets/js/core/header-auth-surface-early.js?v=20260718-real-auth-only-v1"></script>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/> <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
 <script defer="" src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
-<link rel="stylesheet" href="assets/css/pages/carteira-foundation.css?v=20260716-static-shadow-clean-v1"/>
+<link rel="stylesheet" href="assets/css/pages/carteira-foundation.css?v=20261208-hydration-geometry-v1"/>
 <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
 <script defer="" src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
+  <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
+  <meta name="application-name" content="Kontrat">
+  <meta property="og:site_name" content="Kontrat">
 </head>
 <body class="doke-app-shell-page app-shell-page internal-shell-page wallet-page-shell doke-flow doke-wallet-flow has-global-header" data-page="carteira">
-  <section class="doke-document-preloader" data-doke-document-preloader aria-label="Carregando Doke" aria-hidden="false">
+  <section class="doke-document-preloader" data-doke-document-preloader aria-label="Carregando Kontrat" aria-hidden="false">
     <div class="doke-document-preloader__mark">
-      <img class="doke-document-preloader__logo" src="assets/img/doke-logo-lockup.png" alt="Doke" decoding="async">
+      <img class="doke-document-preloader__logo" src="assets/img/kontrat-logo-lockup.png" alt="Kontrat" decoding="async">
     </div>
   </section>
 <div class="app-shell" data-shell-contract="app-shell">
@@ -71,13 +74,13 @@
 </button>
 <div class="home-side-meta__profile-wrap">
 <button aria-expanded="false" aria-haspopup="true" aria-label="Abrir menu da conta" class="home-side-meta__profile" data-home-profile-menu-toggle="" type="button">
-<span class="home-side-meta__avatar doke-avatar">DK</span>
+<span class="home-side-meta__avatar doke-avatar">K</span>
 <span class="home-side-meta__identity">
 <strong>Entrar</strong>
 <span>Conta</span></span>
 </button>
 <div class="profile-dropdown profile-dropdown--home profile-dropdown--home-main doke-popover doke-menu" data-home-profile-menu="" hidden="">
-<div class="profile-dropdown__header doke-popover">Conta Doke</div>
+<div class="profile-dropdown__header doke-popover">Conta Kontrat</div>
 <div class="profile-dropdown__body doke-popover">
 <a class="profile-dropdown__item doke-popover" href="meu-perfil.html">
 <span aria-hidden="true" class="profile-dropdown__icon doke-popover"><svg viewbox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 19c1.2-3.2 3.7-4.8 7-4.8s5.8 1.6 7 4.8"></path></svg></span>
@@ -111,9 +114,9 @@
 <section aria-busy="true" aria-labelledby="wallet-title" class="wallet-page doke-page-section" data-state-boundary="carteira" data-view-state="loading">
 <h1 class="sr-only" id="wallet-title">Carteira</h1>
 <div aria-atomic="true" aria-live="polite" class="wallet-page-status doke-state-region" data-state-region="" data-state-scope="carteira" hidden>
-<p data-state-loading="" hidden="">Carregando carteira...</p>
-<p data-state-empty="" hidden="">Nenhuma movimentação encontrada.</p>
-<p data-state-error="" hidden="">Não foi possível carregar a carteira.</p>
+<p class="doke-loading-state" data-state-loading="" hidden="">Carregando carteira...</p>
+<p class="doke-empty-state" data-state-empty="" hidden="">Nenhuma movimentação encontrada.</p>
+<p class="doke-error-state" data-state-error="" hidden="">Não foi possível carregar a carteira.</p>
 </div>
 <section class="wallet-hydration-skeleton doke-page-hydration-skeleton" data-wallet-hydration-skeleton aria-label="Carregando carteira" aria-hidden="true">
 <div class="wallet-hydration-skeleton__hero doke-card">
@@ -143,6 +146,10 @@
 </aside>
 </div>
 </section>
+<nav class="wallet-view-navigation" aria-label="Visualização da carteira">
+<button class="doke-btn doke-btn--ghost" data-wallet-view-toggle="overview" type="button">Carteira e extrato</button>
+<button class="doke-btn doke-btn--ghost" data-wallet-view-toggle="statistics" type="button">Estatísticas</button>
+</nav>
 <div class="wallet-overview" data-wallet-view-panel="overview" data-wallet-hydration-ready hidden>
 <section aria-label="Resumo financeiro principal" class="wallet-hero doke-wallet-card doke-card doke-page-section">
 <div class="wallet-hero__balance">
@@ -184,7 +191,7 @@
 <button class="wallet-tab doke-tab-pill" data-wallet-filter="withdraw" type="button" aria-pressed="false">Saques</button>
 <button class="wallet-tab doke-tab-pill" data-wallet-filter="held" type="button" aria-pressed="false">Em garantia</button>
 <details class="wallet-filter-more">
-<summary class="wallet-filter-more__summary doke-tab-pill">Mais filtros</summary>
+<summary class="wallet-filter-more__summary doke-tab-pill">Mais filtros <span class="ui-select__caret" aria-hidden="true"></span></summary>
 <div class="wallet-filter-more__menu">
 <button class="wallet-tab doke-tab-pill" data-wallet-filter="available" type="button" aria-pressed="false">Liberados</button>
 <button class="wallet-tab doke-tab-pill" data-wallet-filter="processing" type="button" aria-pressed="false">Em processamento</button>
@@ -206,7 +213,7 @@
 </label>
 <label class="wallet-statement-field wallet-statement-field--search" for="wallet-statement-search">
 <span>Buscar</span>
-<input autocomplete="off" class="wallet-statement-search doke-input" id="wallet-statement-search" data-wallet-statement-search="" placeholder="Serviço, código, banco ou tipo" type="search"/>
+<input autocomplete="off" class="wallet-statement-search doke-input" id="wallet-statement-search" data-wallet-statement-search="" placeholder="Buscar no extrato" type="search"/>
 </label>
 <button class="wallet-statement-export doke-btn doke-btn--ghost doke-btn--sm" data-wallet-export-statement="" type="button">
 <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -219,6 +226,7 @@
 </div>
 <div class="wallet-list doke-list" data-wallet-transaction-list=""></div>
 <article class="wallet-empty-state doke-empty-state" data-wallet-empty-state="transactions">
+<span class="wallet-empty-state__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h4"/></svg></span>
 <strong>Nenhuma movimentação encontrada</strong>
 <p>Entradas, saques, taxas e valores em garantia aparecerão aqui.</p>
 </article>
@@ -231,6 +239,7 @@
 </div>
 
 <article class="wallet-empty-state wallet-empty-state--bank doke-empty-state" data-wallet-empty-state="bank-account">
+<span class="wallet-empty-state__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-5 9 5M5 10v7m5-7v7m4-7v7m5-7v7M3 20h18"/></svg></span>
 <strong>Nenhuma conta cadastrada</strong>
 <p>Adicione uma conta para receber seus repasses automaticamente.</p>
 <button class="wallet-bank-add-btn doke-btn doke-btn--primary doke-btn--sm" data-wallet-open-bank-account="" type="button">Adicionar conta bancária</button>
@@ -265,6 +274,7 @@
 </article>
 <div class="wallet-receivables-list" data-wallet-receivables-list=""></div>
 <article class="wallet-empty-state wallet-empty-state--receivables doke-empty-state" data-wallet-receivables-empty="">
+<span class="wallet-empty-state__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m9 4H8"/></svg></span>
 <strong>Sem repasses previstos</strong>
 <p>Pagamentos em garantia aparecerão aqui automaticamente.</p>
 </article>
@@ -296,6 +306,7 @@
 <button aria-pressed="true" class="wallet-analytics-period__button doke-btn doke-btn--ghost is-active" data-wallet-analytics-period="current-month" type="button">Mês atual</button>
 </div>
 </div>
+<p class="wallet-analytics-feedback" data-wallet-analytics-feedback role="status" hidden></p>
 <article class="wallet-analytics-insight doke-wallet-card doke-card" aria-live="polite">
 <span class="wallet-eyebrow doke-badge">Insight</span>
 <strong data-wallet-monthly-metric="insight-title">Leitura do período</strong>
@@ -305,15 +316,15 @@
 <article class="wallet-monthly-card wallet-monthly-card--net wallet-monthly-card--primary doke-wallet-card">
 <span>Recebido líquido</span>
 <strong data-wallet-monthly-metric="net-income">R$ 0,00</strong>
-<small>Depois da taxa Doke</small>
+<small>Depois da taxa Kontrat</small>
 </article>
 <article class="wallet-monthly-card wallet-monthly-card--gross doke-wallet-card">
 <span>Recebido bruto</span>
 <strong data-wallet-monthly-metric="gross-income">R$ 0,00</strong>
-<small>Antes da taxa Doke</small>
+<small>Antes da taxa Kontrat</small>
 </article>
 <article class="wallet-monthly-card wallet-monthly-card--fee doke-wallet-card">
-<span>Taxa Doke</span>
+<span>Taxa Kontrat</span>
 <strong data-wallet-monthly-metric="fees">R$ 0,00</strong>
 <small>Taxas do período</small>
 </article>
@@ -338,6 +349,7 @@
 <span><i class="wallet-chart-legend__dot wallet-chart-legend__dot--withdraw" aria-hidden="true"></i> Saques</span>
 </div>
 </div>
+<p class="wallet-chart-feedback" data-wallet-chart-feedback="financial-flow" role="status" hidden></p>
 <div class="wallet-line-chart" data-wallet-chart="financial-flow">
 <div class="wallet-line-chart__levels" data-wallet-chart-levels="financial-flow"></div>
 <div class="wallet-line-chart__plot">
@@ -354,10 +366,11 @@
 <p class="wallet-chart-copy">Distribuição entre disponível, garantia e saques em processamento.</p>
 </div>
 </div>
+<p class="wallet-chart-feedback" data-wallet-chart-feedback="balance-distribution" role="status" hidden></p>
 <div class="wallet-distribution">
 <div class="wallet-donut-chart" data-wallet-chart="balance-distribution">
 <svg aria-labelledby="wallet-distribution-chart-title" class="wallet-donut-chart__svg" data-wallet-chart-svg="balance-distribution" role="img" viewBox="0 0 220 220"></svg>
-<div class="wallet-donut-chart__center">
+<div class="wallet-distribution__total">
 <strong data-wallet-monthly-metric="distribution-total">R$ 0,00</strong>
 <span>Total em carteira</span>
 </div>
@@ -386,6 +399,7 @@
 <p class="wallet-chart-copy">Operação e maior valor com barras de leitura rápida.</p>
 </div>
 </div>
+<p class="wallet-chart-feedback" data-wallet-chart-feedback="activity-bars" role="status" hidden></p>
 <div class="wallet-activity-grid">
 <div class="wallet-bar-chart" data-wallet-chart="activity-bars">
 <svg aria-labelledby="wallet-activity-chart-title" data-wallet-chart-svg="activity-bars" role="img" viewBox="0 0 420 220"></svg>
@@ -398,7 +412,8 @@
 </div>
 </section>
 </section>
-<section aria-labelledby="wallet-comparison-title" class="wallet-panel wallet-panel--monthly-comparison doke-wallet-card doke-card" data-wallet-monthly-comparison hidden>
+<div data-wallet-monthly-comparison hidden>
+<section aria-labelledby="wallet-comparison-title" class="wallet-panel wallet-panel--monthly-comparison doke-wallet-card doke-card">
 <div class="wallet-panel__header wallet-panel__header--history">
 <div>
 <span class="wallet-eyebrow doke-badge">Comparativo</span>
@@ -413,6 +428,7 @@
 </div>
 <div class="wallet-comparison-grid" data-wallet-comparison-metrics></div>
 </section>
+</div>
 <section aria-labelledby="wallet-history-title" class="wallet-panel wallet-panel--history doke-wallet-card doke-card" data-wallet-monthly-history>
 <div class="wallet-panel__header wallet-panel__header--history">
 <div>
@@ -421,11 +437,14 @@
 <p class="wallet-chart-copy">Resumo por mês com bruto, taxa, líquido, saques, comparação e exportação do período.</p>
 </div>
 </div>
+<p class="wallet-analytics-feedback" data-wallet-history-feedback role="status" hidden></p>
 <div class="wallet-history-list" data-wallet-monthly-history-list></div>
-<article class="wallet-empty-state wallet-empty-state--history doke-empty-state" data-wallet-monthly-history-empty hidden>
+<div data-wallet-monthly-history-empty hidden>
+<article class="wallet-empty-state wallet-empty-state--history doke-empty-state doke-empty-state--compact">
 <strong>Nenhum mês com movimentações</strong>
 <p>Quando houver pagamentos, saques ou taxas, o histórico mensal aparecerá aqui.</p>
 </article>
+</div>
 </section>
 </section>
 </section>
@@ -480,11 +499,10 @@
 </div>
 <div class="wallet-modal wallet-bank-modal doke-overlay" data-wallet-bank-modal="" hidden="">
 <div class="wallet-modal__scrim wallet-bank-modal__backdrop doke-overlay__backdrop" data-wallet-close-bank-account=""></div>
-<section aria-describedby="wallet-bank-description" aria-labelledby="wallet-bank-modal-title" aria-modal="true" class="wallet-bank-modal__surface doke-overlay__surface doke-modal-surface doke-modal-surface--form" role="dialog">
+<section aria-describedby="wallet-bank-description" aria-labelledby="wallet-bank-modal-title" aria-modal="true" data-modal-control-style="outline" class="wallet-bank-modal__surface doke-overlay__surface doke-modal-surface doke-modal-surface--form" role="dialog">
 <form class="wallet-bank-modal__form" data-wallet-bank-form="">
 <header class="wallet-bank-modal__header doke-overlay__header doke-modal-header">
 <div class="wallet-bank-modal__copy">
-<span class="wallet-bank-modal__eyebrow doke-overlay__eyebrow doke-modal-eyebrow">Recebimento</span>
 <h2 class="wallet-bank-modal__title doke-overlay__title doke-modal-title" data-wallet-bank-modal-title="" id="wallet-bank-modal-title">Adicionar conta bancária</h2>
 <p class="wallet-bank-modal__description doke-overlay__text doke-modal-description" data-wallet-bank-modal-copy="" id="wallet-bank-description">Cadastre a conta que receberá seus repasses e saques.</p>
 </div>
@@ -560,8 +578,8 @@ Essa será a conta padrão para repasses e saques.
 <article><span>Categoria</span><strong data-wallet-transaction-kind-detail="">Movimentação</strong></article>
 <article><span>Status</span><strong data-wallet-transaction-status-detail="">Status atual</strong></article>
 <article><span>Valor bruto</span><strong data-wallet-transaction-gross="">R$ 0,00</strong></article>
-<article><span>Taxa Doke</span><strong data-wallet-transaction-fee="">R$ 0,00</strong></article>
-<article><span>Método</span><strong data-wallet-transaction-method="">Carteira Doke</strong></article>
+<article><span>Taxa Kontrat</span><strong data-wallet-transaction-fee="">R$ 0,00</strong></article>
+<article><span>Método</span><strong data-wallet-transaction-method="">Carteira Kontrat</strong></article>
 <article><span>Referência</span><strong data-wallet-transaction-reference="">Pedido</strong></article>
 <article><span>Data</span><strong data-wallet-transaction-date="">Agora</strong></article>
 <article><span>Destino</span><strong data-wallet-transaction-destination="">Conta de recebimento</strong></article>
@@ -578,8 +596,8 @@ Essa será a conta padrão para repasses e saques.
 <ol class="wallet-release-timeline" data-wallet-transaction-release-timeline="" aria-label="Linha do tempo do repasse" hidden=""></ol>
 </div>
 <footer class="wallet-transaction-detail-modal__footer doke-overlay__actions doke-modal-actions">
-<button class="wallet-transaction-detail-modal__secondary doke-btn doke-btn--ghost" data-wallet-transaction-track-action="" type="button" hidden="">Acompanhar saque</button>
-<button class="wallet-transaction-detail-modal__secondary doke-btn doke-btn--ghost" data-wallet-transaction-receipt-action="" type="button">Ver comprovante</button>
+<button class="wallet-transaction-detail-modal__secondary doke-btn doke-btn--tonal" data-wallet-transaction-track-action="" type="button" hidden="">Acompanhar saque</button>
+<button class="wallet-transaction-detail-modal__secondary doke-btn doke-btn--tonal" data-wallet-transaction-receipt-action="" type="button">Ver comprovante</button>
 <a class="wallet-transaction-detail-modal__primary doke-btn doke-btn--primary" data-wallet-transaction-related-action="" href="carteira.html">Abrir referência</a>
 </footer>
 </section>
@@ -636,11 +654,11 @@ Essa será a conta padrão para repasses e saques.
 <article><span>Código</span><strong data-wallet-receipt-code="">DOKE-000000</strong></article>
 <article><span>Referência</span><strong data-wallet-receipt-reference="">Movimentação</strong></article>
 <article><span>Valor bruto</span><strong data-wallet-receipt-gross="">R$ 0,00</strong></article>
-<article><span>Taxa Doke</span><strong data-wallet-receipt-fee="">R$ 0,00</strong></article>
+<article><span>Taxa Kontrat</span><strong data-wallet-receipt-fee="">R$ 0,00</strong></article>
 <article><span>Valor líquido</span><strong data-wallet-receipt-net="">R$ 0,00</strong></article>
-<article><span>Método</span><strong data-wallet-receipt-method="">Carteira Doke</strong></article>
+<article><span>Método</span><strong data-wallet-receipt-method="">Carteira Kontrat</strong></article>
 <article><span>Data</span><strong data-wallet-receipt-date="">Agora</strong></article>
-<article><span>Destino</span><strong data-wallet-receipt-destination="">Carteira Doke</strong></article>
+<article><span>Destino</span><strong data-wallet-receipt-destination="">Carteira Kontrat</strong></article>
 </div>
 <p class="wallet-transaction-receipt-note" data-wallet-receipt-note="">Comprovante visual para futura integração com backend financeiro.</p>
 </div>
@@ -657,13 +675,13 @@ Essa será a conta padrão para repasses e saques.
 
 <script src="assets/js/core/navigation-registry.js?v=20260701-navigation-registry-v1" defer></script>
 <script src="assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1" defer></script>
-<script src="assets/js/core/page-hydration.js?v=20260714-remaining-pages-v1" defer></script>
+<script src="assets/js/core/page-hydration.js?v=20261205-home-results-loading-r1" defer></script>
 <script defer="" src="assets/js/core/app.js?v=20260719-notification-live-sync-v1"></script>
 <script src="assets/js/components/operational-event-toast.js?v=20260702-sidebar-quick-alert-flow-v1" defer></script>
-<script defer="" src="assets/js/core/stable-shell-router.js?v=20260721-profile-atomic-route-v1"></script>
+<script defer="" src="assets/js/core/stable-shell-router.js?v=20261205-home-results-loading-r1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="assets/js/core/supabase-config.js?v=20260719-singleton-client-v1" defer></script>
-<script defer="" src="assets/js/repositories/orders-repository.js?v=20260719-singleton-client-v1"></script>
+<script defer="" src="assets/js/repositories/orders-repository.js?v=20261205-orders-authority-navigation-r2"></script>
 <script defer="" src="assets/js/repositories/wallet-repository.js?v=20260702-dispute-bridge-v1"></script>
   <script src="assets/js/repositories/finance-repository.js?v=20260719-singleton-client-v1" defer></script>
 <script defer="" src="assets/js/services/wallet-service.js?v=20260721-wallet-performance-v1"></script>
@@ -706,9 +724,11 @@ Essa será a conta padrão para repasses e saques.
 <script defer="" src="assets/js/services/profile-service.js?v=20260501-stage31-domain-services"></script>
 <script defer="" src="assets/js/services/search-service.js?v=20260501-stage31-domain-services"></script>
 <script defer="" src="assets/js/services/order-service.js?v=20260501-stage31-domain-services"></script>
-<script defer="" src="assets/js/services/message-service.js?v=20260501-stage31-domain-services"></script>
+<script src="assets/js/services/message-command-executor.js?v=20260802-msg-a07-v1"></script>
+  <script defer="" src="assets/js/services/message-service.js?v=20261211-conversations-v1"></script>
 <script defer="" src="assets/js/services/community-service.js?v=20260501-stage31-domain-services"></script>
-<script defer="" src="assets/js/repositories/notifications-repository.js?v=20260719-live-sync-poll-v1"></script>
+<script src="assets/js/core/notification-event.js?v=20260808-ux-notif-002-v1" defer></script>
+<script defer="" src="assets/js/repositories/notifications-repository.js?v=20261210-reference-limit-v1"></script>
 <script defer="" src="assets/js/services/notification-service.js?v=20260501-stage31-domain-services"></script>
 <script defer="" src="assets/js/services/domain-data-service.js?v=20260501-stage31-domain-services"></script>
 <script defer="" src="assets/js/state/state-contracts.js?v=20260512-cycle131-state-contracts"></script>

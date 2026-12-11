@@ -153,21 +153,21 @@
 
 .doke-mobile-filter-pill.is-active,
 .doke-mobile-action-panel--filters .orders-filter-item.is-active {
-  border-color: rgba(21, 154, 131, 0.22);
-  background: var(--doke-action-panel-green);
-  color: #fff;
-  box-shadow: 0 12px 26px rgba(21, 154, 131, 0.14);
+  border-color: var(--doke-selection-border-active);
+  background: var(--doke-selection-bg-active);
+  color: var(--doke-action-panel-text);
+  box-shadow: none;
 }
 
 .doke-mobile-filter-pill.is-active .doke-mobile-filter-pill__icon,
 .doke-mobile-action-panel--filters .orders-filter-item.is-active .doke-mobile-filter-pill__icon {
-  background: rgba(255, 255, 255, 0.18);
-  color: #fff;
+  background: var(--doke-selection-bg-active);
+  color: inherit;
 }
 
 .doke-mobile-filter-pill.is-active em,
 .doke-mobile-action-panel--filters .orders-filter-item.is-active em {
-  color: rgba(255, 255, 255, 0.84);
+  color: inherit;
 }
 
 .doke-mobile-filter-segment {
@@ -238,10 +238,16 @@
 }
 
 .doke-mobile-panel-button--ghost {
-  border: 1px solid var(--doke-action-panel-line);
-  background: #fff;
+  border: 0;
+  background: var(--doke-flat-hover-bg);
   color: var(--doke-action-panel-text);
   box-shadow: none;
+}
+
+.doke-mobile-filter-pill:focus-visible,
+.doke-mobile-panel-button:focus-visible {
+  outline: 2px solid var(--color-primary, #2a5f90);
+  outline-offset: 2px;
 }
 
 .doke-mobile-panel-button:disabled {

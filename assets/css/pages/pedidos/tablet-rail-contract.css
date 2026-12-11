@@ -70,6 +70,7 @@
     .orders-planner,
     .orders-command-insights,
     .orders-list,
+    .orders-card-skeleton-grid,
     .orders-empty
   ) {
     inline-size: 100%;
@@ -241,7 +242,7 @@
     pointer-events: auto;
   }
 
-  body.orders-page-shell.has-global-header .app-header.app-header--orders .orders-page-actions .page-header-context__action {
+  body.orders-page-shell.has-global-header .app-header.app-header--orders .orders-page-actions .page-header-context__action:where(:not([hidden])) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -296,25 +297,17 @@
   }
 }
 
-/* Pedidos tablet portrait order-card grid contract.
-   Root cause: the narrow-tablet rail already has enough width for two order
-   summaries, but the inherited phone/list rules force one oversized card per
-   row. Keep phones single-column; tablet portrait uses compact two-column
-   operational cards. */
+/* Pedidos tablet portrait card and rail composition. Grid tracks live in pedidos.css. */
 @media (min-width: 561px) and (max-width: 900px) and (orientation: portrait) {
-  body.orders-page-shell .orders-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    gap: 12px;
-  }
-
   body.orders-page-shell .orders-list .order-card {
     inline-size: 100%;
     width: 100%;
     min-inline-size: 0;
     min-width: 0;
     min-height: 0;
+  }
+  body.orders-page-shell .orders-list .order-card,
+body.orders-page-shell .orders-card-skeleton {
     padding: 16px;
     border-radius: var(--radius-exact-20);
   }
@@ -507,11 +500,6 @@
   body.orders-page-shell .orders-command-insights,
   body.orders-page-shell .orders-list,
   body.orders-page-shell .orders-empty {
-    inline-size: 100%;
-    width: 100%;
-    max-inline-size: 100%;
-    max-width: 100%;
-    margin-inline: 0;
     box-sizing: border-box;
   }
 
@@ -543,6 +531,7 @@
   body.orders-page-shell .orders-planner,
   body.orders-page-shell .orders-command-insights,
   body.orders-page-shell .orders-list,
+    body.orders-page-shell .orders-card-skeleton-grid,
   body.orders-page-shell .orders-empty {
     inline-size: var(--doke-orders-phone-surface-rail);
     width: var(--doke-orders-phone-surface-rail);

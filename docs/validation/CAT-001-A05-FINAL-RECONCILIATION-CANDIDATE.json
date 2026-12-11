@@ -1,0 +1,118 @@
+{
+  "schemaVersion": "1.0.0",
+  "domain": "CAT-001",
+  "sublot": "CAT-A05",
+  "status": "COMPLETE",
+  "title": "CAT-001 final reconciliation and domain-closure candidate",
+  "recordedAt": "2026-07-28T07:15:00-03:00",
+  "headBeforeCandidate": "659d74c37cc30a8073fa69f58165742f559cf8d5",
+  "scope": [
+    "Reconcile the cumulative CAT-A01, CAT-A02, CAT-A03, CAT-A04 and CAT-B04 authority evidence.",
+    "Prevent CAT-001 from being marked closed before all final CI lanes converge on one stable head.",
+    "Preserve CAT-B04 in the matrix until immutable-order-snapshot evidence is confirmed by the canonical CI lanes.",
+    "Preserve productionGate=blocked and the draft/unmerged PR state."
+  ],
+  "authoritySummary": {
+    "publicCatalog": "remote approved services and service_media",
+    "serviceDraftAuthority": "Supabase or current-runtime non-UUID fixture memory",
+    "serviceEditAuthority": "versioned server-side review submission",
+    "serviceLifecycleAuthority": "server-side owner lifecycle operation",
+    "mediaUploadAuthority": "immutable signed upload reservation and one-time intent consumption",
+    "mediaCleanupAuthority": "reference-safe server-side claim and Storage API deletion",
+    "orderSnapshotAuthority": "PostgreSQL approved service version trigger",
+    "browserPersistentCatalogAuthority": false,
+    "browserSelectedOrderProfessionalTrusted": false,
+    "browserSubmittedOrderSnapshotTrusted": false
+  },
+  "evidence": {
+    "catA01": "complete",
+    "catA02": "complete",
+    "catA03": "complete",
+    "catA04": "complete",
+    "catB04": "complete",
+    "stagingMigrations": [
+      149,
+      150,
+      151,
+      152,
+      153,
+      154,
+      155,
+      156,
+      157
+    ],
+    "sqlValidations": [
+      18,
+      19,
+      20,
+      21
+    ],
+    "persistentSyntheticEntitiesRemaining": 0
+  },
+  "matrixContract": {
+    "userFacingAuthority": "remote",
+    "serverAuthority": "canonical",
+    "stagingEvidence": "staging_operational",
+    "productionGate": "blocked",
+    "catB04BlockerMustRemain": false,
+    "removalCondition": "Satisfied by Quality #1237, blocking E2E, 105 visual guards, Canary #806 and Diagnostic #901 on one stable head."
+  },
+  "ci": {
+    "quality": {
+      "status": "success",
+      "runId": 30357055694,
+      "runNumber": 1237,
+      "head": "09e77e5236d2bc0c820d73768f0161f326adeefe",
+      "url": "https://github.com/Ezyrus07/doke-web/actions/runs/30357055694"
+    },
+    "blockingE2e": {
+      "status": "success",
+      "runId": 30357055694,
+      "runNumber": 1237,
+      "jobId": 90267805123,
+      "head": "09e77e5236d2bc0c820d73768f0161f326adeefe",
+      "url": "https://github.com/Ezyrus07/doke-web/actions/runs/30357055694/job/90267805123"
+    },
+    "visualStructuralGuards": {
+      "status": "success",
+      "runId": 30357055694,
+      "runNumber": 1237,
+      "jobId": 90267805237,
+      "head": "09e77e5236d2bc0c820d73768f0161f326adeefe",
+      "url": "https://github.com/Ezyrus07/doke-web/actions/runs/30357055694/job/90267805237"
+    },
+    "canary": {
+      "status": "success",
+      "runId": 30357055735,
+      "runNumber": 806,
+      "head": "09e77e5236d2bc0c820d73768f0161f326adeefe",
+      "url": "https://github.com/Ezyrus07/doke-web/actions/runs/30357055735"
+    },
+    "diagnostic": {
+      "status": "success",
+      "runId": 30357055726,
+      "runNumber": 901,
+      "head": "09e77e5236d2bc0c820d73768f0161f326adeefe",
+      "url": "https://github.com/Ezyrus07/doke-web/actions/runs/30357055726"
+    }
+  },
+  "safety": {
+    "productionChanged": false,
+    "realAccountsChanged": false,
+    "realOrdersChanged": false,
+    "persistentSyntheticEntitiesCreated": false,
+    "paidConfigChanged": false,
+    "smsOrOauthChanged": false,
+    "prMerged": false,
+    "prReadyForReview": false,
+    "parentPrMerged": false
+  },
+  "remaining": [
+    "Keep all CAT-001 authority and lifecycle audits cumulative in Quality.",
+    "Proceed with SEARCH-001 as the next mandatory engineering domain.",
+    "Keep production blocked until the global security and launch gates are satisfied."
+  ],
+  "nextControlledStep": "Proceed with SEARCH-001 while preserving CAT-001 regression gates and blocked production.",
+  "completedAt": "2026-07-28T09:20:00-03:00",
+  "validatedHead": "09e77e5236d2bc0c820d73768f0161f326adeefe"
+}

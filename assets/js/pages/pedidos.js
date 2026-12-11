@@ -1,5 +1,6 @@
 (() => {
   const initOrdersPage = () => {
+    window.DokeInitOrdersActionPanels?.();
     const root = document.querySelector('.orders-page');
     if (!root || root.dataset.ordersReady === 'true') return;
     root.dataset.ordersReady = 'true';
@@ -7,7 +8,7 @@
     const drawerController = new AbortController();
     window.DokeHomeDrawer?.create({ signal: drawerController.signal })?.();
 
-    const filterButtons = Array.from(root.querySelectorAll('.orders-filter-item[data-filter]'));
+    const filterButtons = Array.from(root.querySelectorAll('[data-orders-filters-popover] [data-filter]'));
     let cards = [];
     const ordersList = root.querySelector('.orders-list');
     const refreshCards = () => {
@@ -53,7 +54,9 @@
       preserveReadyDuringHydration: true,
       waitFor: ['dom', 'auth', 'local-orders'],
       minDuration: 0,
-      maxDuration: 8000,
+      // Order reads can take longer than the shared 8 s watchdog (local relay,
+      // cold runtime). A failed request still reports its error immediately.
+      maxDuration: 30000,
       hasItems: () => Array.from(root.querySelectorAll('.orders-list .order-card[data-status]'))
         .some((card) => !card.hidden && card.getAttribute('aria-hidden') !== 'true')
     }) || null;
@@ -91,6 +94,9 @@
     const plannerAgendaSubtitle = root.querySelector('[data-orders-agenda-subtitle]');
     const plannerAgendaEmpty = root.querySelector('[data-orders-agenda-empty]');
     const plannerCalendarDays = root.querySelector('[data-orders-calendar-days]');
+    const plannerCalendarGrid = root.querySelector('#orders-calendar-grid');
+    const plannerCalendar = plannerCalendarGrid?.closest('.orders-planner__calendar');
+    const plannerAgenda = planner?.querySelector('.orders-planner__agenda');
     const plannerMonthLabel = root.querySelector('[data-orders-month-label]');
     const plannerMonthPrev = root.querySelector('[data-orders-month-prev]');
     const plannerMonthNext = root.querySelector('[data-orders-month-next]');
@@ -245,19 +251,26 @@
       syncHeaderControls();
     };
 
-    const closeContextMenu = () => {
-      refreshCards().forEach((card) => card.classList.remove('is-context-open'));
+    const closeContextMenu = ({ restoreFocus = false } = {}) => {
+      refreshCards().forEach((card) => {
+        if (!card.classList.contains('is-context-open')) return;
+        card.classList.remove('is-context-open');
+        const toggle = card.querySelector('[data-order-context-toggle]');
+        toggle?.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) toggle?.focus();
+      });
     };
 
     const openContextMenu = (card) => {
       closeContextMenu();
       card.classList.add('is-context-open');
+      card.querySelector('[data-order-context-toggle]')?.setAttribute('aria-expanded', 'true');
+      card.querySelector('[data-context-action="select"]')?.focus();
     };
 
     const openPanel = (type, card) => {
       if (type === 'chat') {
-        const id = card?.dataset.id || '';
-        const href = `mensagens.html?order=${encodeURIComponent(id)}`;
+        const href = window.DokeOrders.data.getMessagesHref({ id: card?.dataset.id, remoteId: card?.dataset.remoteOrderId });
         if (window.DokeNavigate) {
           window.DokeNavigate(href);
         } else {
@@ -298,30 +311,17 @@
     });
 
     let plannerDayButtons = [];
-    let currentPlannerDaté = '2026-04-14';
-    let currentPlannerMonth = { year: 2026, month: 3 };
+    const plannerLocalDateKey = (date) => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+    const plannerNow = new Date();
+    let currentPlannerDaté = plannerLocalDateKey(plannerNow);
+    let currentPlannerMonth = { year: plannerNow.getFullYear(), month: plannerNow.getMonth() };
 
     const getPlannerVisibleEventsCount = (daté) => (eventsByDaté.get(daté) || []).length;
 
-    const syncPlannerFirstPaintState = () => {
-      if (!planner) return;
-      root.classList.add('is-calendar-expanded');
-      const visibleEvents = getPlannerVisibleEventsCount(currentPlannerDaté);
-      if (plannerAgendaTitle) plannerAgendaTitle.textContent = 'Hoje';
-      if (plannerAgendaSubtitle) {
-        plannerAgendaSubtitle.textContent = visibleEvents
-          ? `${visibleEvents} compromisso${visibleEvents > 1 ? 's' : ''} no dia`
-          : 'Sem compromissos marcados para este dia';
-      }
-      if (plannerCalendarSummaryLabel) {
-        plannerCalendarSummaryLabel.textContent = `14 abr • ${visibleEvents} compromisso${visibleEvents === 1 ? '' : 's'}`;
-      }
-      if (plannerCalendarSummaryAction) plannerCalendarSummaryAction.textContent = 'Fechar calendário';
-    };
-
     const formatAgendaTitle = (daté) => {
-      const today = '2026-04-14';
-      const tomorrow = '2026-04-15';
+      const now = new Date();
+      const today = plannerLocalDateKey(now);
+      const tomorrow = plannerLocalDateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12));
       if (daté === today) return 'Hoje';
       if (daté === tomorrow) return 'Amanhã';
       const parsed = new Date(`${daté}T12:00:00`);
@@ -341,7 +341,11 @@
     };
 
     const setCalendarExpanded = (expanded) => {
+      const focusWithinGrid = plannerCalendarGrid?.contains(document.activeElement);
       root.classList.toggle('is-calendar-expanded', expanded);
+      if (plannerCalendarGrid) plannerCalendarGrid.hidden = !expanded;
+      plannerCalendarSummary?.setAttribute('aria-expanded', String(expanded));
+      if (!expanded && focusWithinGrid) plannerCalendarSummary?.focus();
       if (plannerCalendarSummaryAction) {
         plannerCalendarSummaryAction.textContent = expanded ? 'Fechar calendário' : 'Ver calendário';
       }
@@ -357,7 +361,15 @@
     };
 
     const syncCalendarPresentation = () => {
-      if (mobileCalendarQuery.matches) {
+      const mobile = mobileCalendarQuery.matches;
+      const first = mobile ? plannerAgenda : plannerCalendar;
+      const second = mobile ? plannerCalendar : plannerAgenda;
+      if (first && second && first.nextElementSibling !== second) {
+        const focused = first.contains(document.activeElement) ? document.activeElement : null;
+        first.parentNode.insertBefore(first, second);
+        focused?.focus({ preventScroll: true });
+      }
+      if (mobile) {
         if (!root.dataset.calendarMobileReady) {
           setCalendarExpanded(false);
           root.dataset.calendarMobileReady = 'true';
@@ -388,7 +400,7 @@
         const hasEvents = eventsByDaté.has(isoDaté);
         const active = isoDaté === currentPlannerDaté;
         cells.push(
-          `<button class="orders-planner__day${hasEvents ? ' has-events' : ''}${active ? ' is-active' : ''}" type="button" data-orders-day="${isoDaté}">${day}</button>`
+          `<button class="orders-planner__day${hasEvents ? ' has-events' : ''}${active ? ' is-active' : ''}" type="button" data-orders-day="${isoDaté}" aria-pressed="${active}"${isoDaté === plannerLocalDateKey(new Date()) ? ' aria-current="date"' : ''} aria-label="${day}${hasEvents ? ', ' + getPlannerVisibleEventsCount(isoDaté) + ' compromisso(s)' : ''}">${day}</button>`
         );
       }
 
@@ -406,7 +418,6 @@
           if (!daté) return;
           currentPlannerDaté = daté;
           syncPlannerDay(daté);
-          renderPlannerCalendar();
         });
       });
       updatéPlannerMonthLabel();
@@ -428,7 +439,9 @@
       if (!planner) return;
 
       plannerDayButtons.forEach((button) => {
-        button.classList.toggle('is-active', button.dataset.ordersDay === daté);
+        const selected = button.dataset.ordersDay === daté;
+        button.classList.toggle('is-active', selected);
+        button.setAttribute('aria-pressed', String(selected));
       });
 
       let visibleEvents = 0;
@@ -442,7 +455,8 @@
       if (plannerAgendaSubtitle) {
         plannerAgendaSubtitle.textContent = visibleEvents
           ? `${visibleEvents} compromisso${visibleEvents > 1 ? 's' : ''} no dia`
-          : 'Sem compromissos marcados para este dia';
+          : '';
+        plannerAgendaSubtitle.hidden = visibleEvents === 0;
       }
       if (plannerAgendaEmpty) plannerAgendaEmpty.hidden = visibleEvents !== 0;
       syncCalendarSummary();
@@ -545,7 +559,7 @@
       if (selectPanel && !selectPanel.hidden) {
         const clickedInsideSelect = target.closest('[data-orders-select-panel]');
         const clickedSelectToggle = target.closest('[data-orders-select-toggle], [data-shell-select]');
-        if (!clickedInsideSelect && !clickedSelectToggle) {
+        if (!clickedInsideSelect && !clickedSelectToggle && !target.closest(".orders-list .order-card")) {
           selecting = false;
           syncSelectState();
         }
@@ -664,8 +678,8 @@
       const selected = selectedCards();
       const count = selected.length;
       if (selectSummary) selectSummary.textContent = `${count} selecionado${count === 1 ? '' : 's'}`;
-      if (openSelectedButton) openSelectedButton.disabled = count === 0;
-      if (openChatSelectedButton) openChatSelectedButton.disabled = count === 0;
+      if (openSelectedButton) openSelectedButton.disabled = count !== 1;
+      if (openChatSelectedButton) openChatSelectedButton.disabled = count !== 1;
       if (clearSelectedButton) clearSelectedButton.disabled = count === 0;
     };
 
@@ -721,7 +735,31 @@
               <span>Apagar</span>
             </button>
           `;
-          card.appendChild(actions);
+          const secondary = card.querySelector('.order-card__support-actions');
+          if (secondary) {
+            for (const action of [...secondary.children]) {
+              action.classList.add('order-card__context-button');
+              actions.appendChild(action);
+            }
+            secondary.remove();
+          }
+          const menu = document.createElement('div');
+          menu.className = 'order-card__more';
+
+          const toggle = document.createElement('button');
+          toggle.type = 'button';
+          toggle.className = 'order-card__context-toggle doke-icon-btn doke-icon-btn--flat';
+          toggle.dataset.orderContextToggle = '';
+          toggle.setAttribute('aria-label', 'Mais ações do pedido');
+          toggle.setAttribute('aria-expanded', 'false');
+          toggle.textContent = '⋯';
+          toggle.addEventListener('click', (event) => {
+            event.stopPropagation();
+            if (card.classList.contains('is-context-open')) closeContextMenu();
+            else openContextMenu(card);
+          });
+          menu.append(toggle, actions);
+          (card.querySelector('.order-card__top') || card).appendChild(menu);
 
           actions.querySelector('[data-context-action="select"]')?.addEventListener('click', (event) => {
             event.preventDefault();
@@ -762,7 +800,12 @@
         });
 
         card.addEventListener('keydown', (event) => {
-          if (!selecting || (event.key !== ' ' && event.key !== 'Enter')) return;
+          if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
+            event.preventDefault();
+            openContextMenu(card);
+            return;
+          }
+          if (event.target !== card || !selecting || (event.key !== ' ' && event.key !== 'Enter')) return;
           event.preventDefault();
           toggleCardSelected(card);
           syncSelectedActions();
@@ -897,13 +940,15 @@
     });
 
     openSelectedButton?.addEventListener('click', () => {
-      const card = selectedCards()[0];
+      const selected = selectedCards();
+      const card = selected.length === 1 ? selected[0] : null;
       if (!card) return;
       openPanel('details', card);
     });
 
     openChatSelectedButton?.addEventListener('click', () => {
-      const card = selectedCards()[0];
+      const selected = selectedCards();
+      const card = selected.length === 1 ? selected[0] : null;
       if (!card) return;
       openPanel('chat', card);
     });
@@ -1028,7 +1073,9 @@
           throw new Error('O renderer canônico de pedidos não está disponível.');
         }
         return Promise.resolve(hydrateLocalOrders({ force: true, accessGranted: true })).then(() => {
-          hydration?.mark('local-orders');
+          // A render superseded by a newer session event resolves without drawing
+          // the list; marking it would show the empty state before the orders.
+          if (root.querySelector('.orders-list')?.dataset.localOrdersRendered === 'true') hydration?.mark('local-orders');
           refreshOrdersSurface();
           return result;
         });
@@ -1049,6 +1096,15 @@
       if (event.detail?.page !== 'pedidos') return;
       refreshOrdersSurface();
     }, { signal: lifecycleSignal });
+    document.addEventListener('doke:orders-authority-reset', () => {
+      if (!root.isConnected || lifecycleSignal.aborted) return;
+      closePanels();
+      closePopover();
+      closeSelectPanel();
+      selecting = false;
+      syncSelectState();
+      refreshOrdersSurface();
+    }, { signal: lifecycleSignal });
     document.addEventListener('doke:orders-list-hydrated', markOrdersHydrationLocal, { signal: lifecycleSignal });
     document.addEventListener('doke:orders-list-error', markOrdersHydrationError, { signal: lifecycleSignal });
     document.addEventListener('doke:route-leaving', (event) => {
@@ -1058,7 +1114,7 @@
       }
     }, { signal: lifecycleSignal });
     if (planner) {
-      syncPlannerFirstPaintState();
+      root.classList.add('is-calendar-expanded');
       renderPlannerCalendar();
       syncPlannerDay(currentPlannerDaté);
       syncCalendarPresentation();
@@ -1072,7 +1128,11 @@
 
     document.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape') return;
-      closeContextMenu();
+      if (root.querySelector('.order-card.is-context-open')) {
+        event.preventDefault();
+        closeContextMenu({ restoreFocus: true });
+        return;
+      }
       selecting = false;
       syncSelectState();
       closePopover();

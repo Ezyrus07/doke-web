@@ -12,11 +12,12 @@
 }
 
 .community-card-v2 {
-  grid-template-rows: 154px 1fr;
+  --community-card-cover-height: 154px;
+  grid-template-rows: var(--community-card-cover-height) 1fr;
 }
 
 .community-card-v2__image {
-  height: 154px;
+  height: var(--community-card-cover-height);
 }
 
 .community-card-v2__body {
@@ -36,11 +37,7 @@
 
 @media (max-width: 720px) {
   .community-card-v2 {
-    grid-template-rows: 148px 1fr;
-  }
-
-  .community-card-v2__image {
-    height: 148px;
+    --community-card-cover-height: 148px;
   }
 
   .community-card-v2__body {

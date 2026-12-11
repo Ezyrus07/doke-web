@@ -1,6 +1,6 @@
-/* Doke Session Store
-   Responsibility: persist and broadcast the authenticated user/session.
-   Provider-agnostic, currently safe for mock auth and future Supabase/Firebase wiring. */
+/* Doke Session Snapshot Store
+   Responsibility: persist and broadcast sanitized public identity/session state.
+   Authentication secrets remain under the active provider authority and never enter this snapshot. */
 (function () {
   'use strict';
 
@@ -10,7 +10,65 @@
 
   const STORAGE_KEY = 'doke.auth.session.v1';
   const LEGACY_KEYS = Object.freeze(['doke.auth.session.v2', 'doke.auth.session']);
+  const SENSITIVE_SESSION_KEYS = Object.freeze(['token', 'accessToken', 'access_token', 'refreshToken', 'refresh_token']);
+  const ACCOUNT_STORAGE_VERSION = '20260804-ux-priv-001-v1';
   const listeners = new Set();
+  let accountStorageTask = null;
+  let activeAccountId = '';
+
+  const resolveAccountStorageSrc = () => {
+    const scripts = Array.from(document.querySelectorAll('script[src]'));
+    const owner = document.currentScript || scripts.find((script) => /\/assets\/js\/core\/session\.js(?:\?|$)/i.test(script.src));
+    try {
+      return new URL(`account-storage.js?v=${ACCOUNT_STORAGE_VERSION}`, owner?.src || root.location.href).href;
+    } catch {
+      return `assets/js/core/account-storage.js?v=${ACCOUNT_STORAGE_VERSION}`;
+    }
+  };
+
+  const getAccountStorage = () => Doke.accountStorage || null;
+
+  const ensureAccountStorage = () => {
+    const available = getAccountStorage();
+    if (available) return Promise.resolve(available);
+    if (accountStorageTask) return accountStorageTask;
+
+    accountStorageTask = new Promise((resolve, reject) => {
+      const finish = () => {
+        const authority = getAccountStorage();
+        if (authority) resolve(authority);
+        else reject(new Error('account-storage-unavailable'));
+      };
+
+      let script = document.querySelector('script[data-doke-account-storage]');
+      const isNewScript = !script;
+      if (!script) {
+        script = document.createElement('script');
+        script.src = resolveAccountStorageSrc();
+        script.async = false;
+        script.dataset.dokeAccountStorage = 'true';
+      }
+
+      script.addEventListener('load', finish, { once: true });
+      script.addEventListener('error', () => reject(new Error('account-storage-load-failed')), { once: true });
+      if (isNewScript) document.head.append(script);
+      if (getAccountStorage()) finish();
+    }).catch((error) => {
+      accountStorageTask = null;
+      throw error;
+    });
+
+    return accountStorageTask;
+  };
+
+  const sessionAccountId = (session) => String(session?.user?.id || session?.user?.userId || session?.user?.uid || '').trim();
+
+  const coordinateAccountStorage = (previousAccountId, nextAccountId, reason = 'session-change') => {
+    if (previousAccountId === nextAccountId) return;
+    ensureAccountStorage()
+      .then((storage) => storage.handleAccountTransition({ previousAccountId, nextAccountId, reason }))
+      .catch((error) => console.warn('[DokeSession] Account storage cleanup unavailable.', error));
+  };
 
   const safeParse = (value) => {
     try {
@@ -21,6 +79,13 @@
   };
 
   const nowIso = () => new Date().toISOString();
+
+  const normalizeSessionProvider = (provider) => {
+    const value = String(provider || '').trim().toLowerCase();
+    if (value === 'supabase') return 'supabase';
+    if (Doke.authDomainContract?.normalizeAuthProvider) return Doke.authDomainContract.normalizeAuthProvider(value);
+    return value === 'api' ? 'api' : 'mock';
+  };
 
   const normalizeRole = (role) => {
     if (Doke.authDomainContract?.normalizeRole) return Doke.authDomainContract.normalizeRole(role);
@@ -135,11 +200,7 @@
     if (!user) return null;
 
     return {
-      provider: Doke.authDomainContract?.normalizeAuthProvider
-        ? Doke.authDomainContract.normalizeAuthProvider(session.provider || session.authProvider || 'mock')
-        : session.provider || session.authProvider || 'mock',
-      token: session.token || `mock-${Date.now()}`,
-      refreshToken: session.refreshToken || '',
+      provider: normalizeSessionProvider(session.provider || session.authProvider || 'mock'),
       remember: session.remember !== false,
       user,
       accountStatus: normalizeAccountStatus(session.accountStatus || user.accountStatus),
@@ -152,13 +213,35 @@
 
   const readStored = (key) => safeParse(root.localStorage.getItem(key));
 
+  const withoutSensitiveFields = (session) => {
+    if (!session || typeof session !== 'object') return session;
+    const sanitized = { ...session };
+    SENSITIVE_SESSION_KEYS.forEach((key) => delete sanitized[key]);
+    return sanitized;
+  };
+
+  const readSanitizedFromKey = (key) => {
+    const raw = readStored(key);
+    const normalized = normalizeSession(raw);
+    if (!normalized) return null;
+    const sanitized = withoutSensitiveFields(normalized);
+    if (JSON.stringify(raw) !== JSON.stringify(sanitized)) {
+      root.localStorage.setItem(key, JSON.stringify(sanitized));
+    }
+    return sanitized;
+  };
+
   const read = () => {
-    const primary = normalizeSession(readStored(STORAGE_KEY));
+    const primary = readSanitizedFromKey(STORAGE_KEY);
     if (primary) return primary;
 
     for (const key of LEGACY_KEYS) {
-      const migrated = normalizeSession(readStored(key));
-      if (migrated) return migrated;
+      const migrated = readSanitizedFromKey(key);
+      if (migrated) {
+        root.localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+        LEGACY_KEYS.forEach((legacyKey) => root.localStorage.removeItem(legacyKey));
+        return migrated;
+      }
     }
 
     return null;
@@ -200,6 +283,11 @@
   };
 
   const notify = (session) => {
+    const nextAccountId = sessionAccountId(session);
+    const previousAccountId = activeAccountId;
+    activeAccountId = nextAccountId;
+    coordinateAccountStorage(previousAccountId, nextAccountId, 'session-change');
+
     syncAppState(session);
 
     listeners.forEach((listener) => {
@@ -242,8 +330,6 @@
 
   const setCurrentUser = (user, meta = {}) => write({
     provider: meta.provider || meta.authProvider || 'mock',
-    token: meta.token || `mock-${Date.now()}`,
-    refreshToken: meta.refreshToken || '',
     remember: meta.remember !== false,
     sessionStatus: meta.sessionStatus || 'active',
     expiresAt: meta.expiresAt || '',
@@ -316,6 +402,7 @@
   const api = Object.freeze({
     STORAGE_KEY,
     LEGACY_KEYS,
+    SENSITIVE_SESSION_KEYS,
     read,
     write,
     clear,
@@ -333,12 +420,19 @@
     subscribe,
     normalizeUser,
     normalizeProfile,
-    normalizeSession
+    normalizeSession,
+    normalizeSessionProvider,
+    ensureAccountStorage
   });
 
   ns.session = api;
   ns.SessionStore = api;
   Doke.session = api;
 
-  syncAppState(read());
+  const initialSession = read();
+  activeAccountId = sessionAccountId(initialSession);
+  syncAppState(initialSession);
+  ensureAccountStorage()
+    .then((storage) => storage.bootstrap({ currentAccountId: activeAccountId }))
+    .catch((error) => console.warn('[DokeSession] Account storage authority will retry on demand.', error));
 })();

@@ -14,22 +14,33 @@ body.profile-page-shell[data-profile-contract="clean-v1"] {
 /* Structural surfaces: static, never lift on hover. */
 body.profile-page-shell[data-profile-contract="clean-v1"] :is(
   .profile-hero,
-  .profile-panel--reviews,
+  .profile-panel--reviews:not(:has(> .doke-empty-state:not([hidden]))),
+  .profile-surface-card,
+  .doke-reviews-panel
+),
+body.profile-page-shell[data-profile-contract="clean-v1"] :is(
+  .profile-skel-geom-profile-hero,
+  .profile-panel--reviews:not(:has(> .doke-empty-state:not([hidden]))),
   .profile-surface-card,
   .doke-reviews-panel
 ) {
   border: 0;
   background: #fff;
-  box-shadow: var(--profile-surface-shadow);
 }
 
 body.profile-page-shell[data-profile-contract="clean-v1"] :is(
   .profile-hero,
-  .profile-panel--reviews,
+  .profile-panel--reviews:not(:has(> .doke-empty-state:not([hidden]))),
+  .profile-surface-card,
+  .doke-reviews-panel
+):hover,
+body.profile-page-shell[data-profile-contract="clean-v1"] :is(
+  .profile-skel-geom-profile-hero,
+  .profile-panel--reviews:not(:has(> .doke-empty-state:not([hidden]))),
   .profile-surface-card,
   .doke-reviews-panel
 ):hover {
-  box-shadow: var(--profile-surface-shadow);
+  box-shadow: none;
   transform: none;
 }
 
@@ -39,9 +50,14 @@ body.profile-page-shell[data-profile-contract="clean-v1"] :is(
   .profile-chip-card,
   .profile-list-card,
   .profile-faq-card,
-  .doke-review-metric,
-  .profile-facts,
-  .profile-info-grid
+  .doke-review-metric
+),
+body.profile-page-shell[data-profile-contract="clean-v1"] :is(
+  .profile-skel-geom-profile-reputation__item,
+  .profile-chip-card,
+  .profile-list-card,
+  .profile-faq-card,
+  .doke-review-metric
 ) {
   border: 0;
   box-shadow: none;
@@ -51,6 +67,12 @@ body.profile-page-shell[data-profile-contract="clean-v1"] :is(
 
 body.profile-page-shell[data-profile-contract="clean-v1"] :is(
   .profile-reputation__item,
+  .profile-chip-card,
+  .profile-list-card,
+  .profile-faq-card
+):hover,
+body.profile-page-shell[data-profile-contract="clean-v1"] :is(
+  .profile-skel-geom-profile-reputation__item,
   .profile-chip-card,
   .profile-list-card,
   .profile-faq-card
@@ -74,6 +96,20 @@ body.profile-page-shell[data-profile-contract="clean-v1"] :is(
   .doke-review-more,
   .doke-badge,
   .profile-owner-badge
+),
+body.profile-page-shell[data-profile-contract="clean-v1"] :is(
+  .profile-skel-geom-profile-tabs__item,
+  .doke-tab-pill,
+  .profile-skel-geom-profile-owner-mini-action,
+  .profile-skel-geom-profile-owner-avatar-action,
+  .profile-skel-geom-profile-owner-cover-action,
+  .profile-skel-geom-profile-owner-section-tools button,
+  .profile-skel-geom-profile-action-icon,
+  .publication-card__action,
+  .doke-review-filter,
+  .doke-review-more,
+  .doke-badge,
+  .profile-skel-geom-profile-owner-badge
 ) {
   border: 0;
   box-shadow: none;
@@ -83,17 +119,29 @@ body.profile-page-shell[data-profile-contract="clean-v1"] :is(
 body.profile-page-shell[data-profile-contract="clean-v1"] :is(
   .profile-tabs__item,
   .doke-tab-pill,
-  .profile-owner-mini-action,
+  .profile-owner-mini-action:not(.doke-btn--tonal),
   .profile-owner-avatar-action,
   .profile-owner-cover-action,
-  .profile-owner-section-tools button,
+  .profile-owner-section-tools button:not(.doke-btn--tonal),
   .profile-action-icon,
   .publication-card__action,
   .doke-review-filter,
   .doke-review-more
-):hover {
+):where(:not(:disabled, [aria-disabled="true"])):hover,
+body.profile-page-shell[data-profile-contract="clean-v1"] :is(
+  .profile-skel-geom-profile-tabs__item,
+  .doke-tab-pill,
+  .profile-skel-geom-profile-owner-mini-action:not(.doke-btn--tonal),
+  .profile-skel-geom-profile-owner-avatar-action,
+  .profile-skel-geom-profile-owner-cover-action,
+  .profile-skel-geom-profile-owner-section-tools button:not(.doke-btn--tonal),
+  .profile-skel-geom-profile-action-icon,
+  .publication-card__action,
+  .doke-review-filter,
+  .doke-review-more
+):where(:not(:disabled, [aria-disabled="true"])):hover {
   box-shadow: none;
-  background: var(--profile-flat-hover);
+  background-color: var(--profile-flat-hover);
   transform: none;
 }
 
@@ -103,28 +151,44 @@ body.profile-page-shell[data-profile-contract="clean-v1"] :is(
   .doke-tab-pill[aria-selected="true"],
   .doke-tab-pill.is-active,
   .doke-review-filter.is-active
+),
+body.profile-page-shell[data-profile-contract="clean-v1"] :is(
+  .profile-skel-geom-profile-tabs__item[aria-selected="true"],
+  .profile-skel-geom-profile-tabs__item.is-active,
+  .doke-tab-pill[aria-selected="true"],
+  .doke-tab-pill.is-active,
+  .doke-review-filter.is-active
 ) {
   background: var(--profile-flat-active);
   color: var(--color-primary-strong, #0b4f86);
   box-shadow: none;
 }
 
-/* Standalone white actions retain control elevation. */
+/* Secondary profile actions use tonal contrast on the white profile surface. */
 body.profile-page-shell[data-profile-contract="clean-v1"] :is(
   .profile-action.doke-btn--ghost,
   .profile-professional-next__action.doke-btn--ghost
+),
+body.profile-page-shell[data-profile-contract="clean-v1"] :is(
+  .profile-skel-geom-profile-action.doke-btn--ghost,
+  .profile-professional-next__action.doke-btn--ghost
 ) {
   border: 0;
-  background: #fff;
-  box-shadow: var(--profile-control-shadow);
+  background: var(--profile-flat-hover);
+  box-shadow: none;
 }
 
 body.profile-page-shell[data-profile-contract="clean-v1"] :is(
   .profile-action.doke-btn--ghost,
   .profile-professional-next__action.doke-btn--ghost
+):hover,
+body.profile-page-shell[data-profile-contract="clean-v1"] :is(
+  .profile-skel-geom-profile-action.doke-btn--ghost,
+  .profile-professional-next__action.doke-btn--ghost
 ):hover {
-  box-shadow: var(--profile-control-shadow-hover);
-  transform: translateY(-1px);
+  background: var(--profile-flat-active);
+  box-shadow: none;
+  transform: none;
 }
 
 body.profile-page-shell[data-profile-contract="clean-v1"] :is(
@@ -134,6 +198,14 @@ body.profile-page-shell[data-profile-contract="clean-v1"] :is(
   .profile-owner-mini-action,
   .profile-owner-avatar-action,
   .profile-owner-cover-action
+):focus-visible,
+body.profile-page-shell[data-profile-contract="clean-v1"] :is(
+  .profile-skel-geom-profile-action.doke-btn--ghost,
+  .profile-professional-next__action.doke-btn--ghost,
+  .profile-skel-geom-profile-tabs__item,
+  .profile-skel-geom-profile-owner-mini-action,
+  .profile-skel-geom-profile-owner-avatar-action,
+  .profile-skel-geom-profile-owner-cover-action
 ):focus-visible {
   outline: 0;
   box-shadow: var(--profile-focus-shadow);
@@ -142,10 +214,7 @@ body.profile-page-shell[data-profile-contract="clean-v1"] :is(
 /* Clickable marketplace cards keep card elevation; inner actions remain flat. */
 body.profile-page-shell[data-profile-contract="clean-v1"] :is(
   .doke-ad-card,
-  .doke-worker-card,
-  .publication-card,
-  .video-card,
-  .doke-media-card
+  .doke-media-card:where(:not(.video-card, .doke-worker-card, .publication-card))
 ) {
   border: 0;
   box-shadow: var(--profile-surface-shadow);
@@ -153,22 +222,10 @@ body.profile-page-shell[data-profile-contract="clean-v1"] :is(
 
 body.profile-page-shell[data-profile-contract="clean-v1"] :is(
   .doke-ad-card,
-  .doke-worker-card,
-  .publication-card,
-  .video-card,
-  .doke-media-card
+  .doke-media-card:where(:not(.video-card, .doke-worker-card, .publication-card))
 ):hover {
   box-shadow: var(--profile-surface-shadow-hover);
   transform: translateY(-2px);
-}
-
-body.profile-page-shell[data-profile-contract="clean-v1"] :is(
-  .doke-ad-card__favorite,
-  .publication-card__action,
-  .publication-card__play
-) {
-  border: 0;
-  box-shadow: none;
 }
 
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-area--reviews .doke-reviews-recommendation {
@@ -188,6 +245,14 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-area--reviews
     .video-card,
     .doke-media-card,
     .profile-action.doke-btn--ghost
+  ),
+body.profile-page-shell[data-profile-contract="clean-v1"] :is(
+    .doke-ad-card,
+    .doke-worker-card,
+    .publication-card,
+    .video-card,
+    .doke-media-card,
+    .profile-skel-geom-profile-action.doke-btn--ghost
   ) {
     transition: none;
     transform: none;
@@ -198,18 +263,421 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-area--reviews
 /* Large profile planes use calm separation; nested owner tools stay flat. */
 body.profile-page-shell[data-profile-contract="clean-v1"] :is(
   .profile-hero,
-  .profile-panel--reviews,
+  .profile-panel--reviews:not(:has(> .doke-empty-state:not([hidden]))),
+  .profile-surface-card,
+  .doke-reviews-panel
+),
+body.profile-page-shell[data-profile-contract="clean-v1"] :is(
+  .profile-skel-geom-profile-hero,
+  .profile-panel--reviews:not(:has(> .doke-empty-state:not([hidden]))),
   .profile-surface-card,
   .doke-reviews-panel
 ) {
-  box-shadow: var(--doke-shadow-nested-soft);
+  box-shadow: none;
 }
 
 body.profile-page-shell[data-profile-contract="clean-v1"] :is(
   .profile-owner-section-tools,
   .profile-area,
   .profile-area__content
+),
+body.profile-page-shell[data-profile-contract="clean-v1"] :is(
+  .profile-skel-geom-profile-owner-section-tools,
+  .profile-area,
+  .profile-area__content
 ) {
   border: 0;
   box-shadow: none;
+}
+
+/* UX-VISUAL-004 — public professional profile trust hierarchy.
+ * Research alignment: identity and expertise first, social proof second,
+ * one dominant conversion action, then secondary relationship actions.
+ */
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-hero__cover-mark {
+  color: rgba(255, 255, 255, 0.74);
+  font-size: clamp(1.25rem, 2.4vw, 2rem);
+}
+
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-heading__eyebrow,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-heading__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  min-height: 28px;
+  margin-bottom: var(--doke-space-2, 8px);
+  padding-inline: var(--doke-space-3, 12px);
+  border-radius: var(--doke-radius-pill, 999px);
+  background: rgba(20, 184, 166, 0.10);
+  color: var(--color-secondary-strong, #0f6f64);
+  letter-spacing: var(--doke-type-tracking-label, 0.08em);
+}
+
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-heading h1,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-heading .profile-loading-heading-title {
+  max-width: 22ch;
+  overflow: visible;
+  font-size: clamp(2rem, 3.2vw, 2.7rem);
+  line-height: 1.05;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-heading__meta,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-heading__meta {
+  max-width: 62ch;
+  margin-top: var(--doke-space-2, 8px);
+  line-height: 1.55;
+}
+
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-badges,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-badges {
+  margin-top: var(--doke-space-3, 12px);
+}
+
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-actions,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-actions {
+  gap: var(--doke-space-2, 8px);
+}
+
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-actions .profile-action.doke-btn--primary,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-actions .profile-skel-geom-profile-action.doke-btn--primary {
+  min-height: var(--doke-control-height-lg, 54px);
+  padding-inline: var(--doke-space-6, 24px);
+  box-shadow: var(--profile-control-shadow-hover);
+}
+
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-actions .profile-action.doke-btn--ghost,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-actions .profile-skel-geom-profile-action.doke-btn--ghost {
+  min-height: var(--doke-control-height-md, 46px);
+  padding-inline: var(--doke-space-5, 20px);
+  color: var(--color-primary-strong, #0b4f86);
+}
+
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-action-icon,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-action-icon {
+  width: var(--doke-control-height-md, 46px);
+  height: var(--doke-control-height-md, 46px);
+  min-width: var(--doke-control-height-md, 46px);
+  border-radius: var(--doke-radius-pill, 999px);
+  background: var(--doke-surface-subtle, #f7fafd);
+}
+
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-actions :is(.profile-action, .profile-action-icon):focus-visible,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-actions :is(.profile-skel-geom-profile-action, .profile-skel-geom-profile-action-icon):focus-visible {
+  outline: 0;
+  box-shadow: var(--profile-focus-shadow);
+}
+
+/* One common reputation region is easier to scan than three nested cards. */
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-reputation,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation {
+  gap: 0;
+  margin-inline: clamp(18px, 3vw, 34px);
+  padding: var(--doke-space-2, 8px);
+  border-radius: var(--doke-radius-lg, 22px);
+  background: var(--doke-surface-subtle, #f7fafd);
+}
+
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-reputation__item,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-reputation__item:hover,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation__item,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation__item:hover {
+  position: relative;
+  padding: var(--doke-space-4, 16px) var(--doke-space-5, 20px);
+  border-radius: 0;
+  background: transparent;
+}
+
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-reputation__item + .profile-reputation__item::before,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation__item + .profile-skel-geom-profile-reputation__item::before {
+  content: "";
+  position: absolute;
+  inset: var(--doke-space-3, 12px) auto var(--doke-space-3, 12px) 0;
+  width: 1px;
+  background: var(--surface-divider, rgba(15, 45, 75, 0.10));
+}
+
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-reputation dt,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation dt {
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-reputation dd,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation dd {
+  margin-top: var(--doke-space-1, 4px);
+  font-size: clamp(1.2rem, 2vw, 1.6rem);
+}
+
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-reputation__item:nth-child(3) dt,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-reputation__item:nth-child(3) dd,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation__item:nth-child(3) dt,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation__item:nth-child(3) dd {
+  color: var(--color-primary-strong, #0b4f86);
+}
+
+/* Section navigation remains subordinate to the hire decision but stays easy to tap. */
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-tabs,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-tabs {
+  gap: var(--doke-space-2, 8px);
+  padding-top: var(--doke-space-2, 8px);
+}
+
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-tabs__item,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-tabs__item {
+  min-height: var(--doke-control-height-md, 46px);
+  padding-inline: var(--doke-space-4, 16px);
+  font-size: 0.84rem;
+}
+
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-area--reviews .doke-reviews-scoreline__score {
+  font-size: clamp(2.8rem, 4.4vw, 3.7rem);
+}
+
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-area--reviews .doke-reviews-recommendation {
+  min-height: var(--doke-control-height-sm, 38px);
+  padding: 0 var(--doke-space-3, 12px);
+  border-radius: var(--doke-radius-pill, 999px);
+}
+
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-area--reviews .doke-review-filter {
+  min-height: var(--doke-control-height-sm, 38px);
+  box-shadow: none;
+}
+
+@media (max-width: 760px) {
+  body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-hero__identity,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-hero__identity {
+    gap: var(--doke-space-3, 12px);
+  }
+
+  body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-heading h1,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-heading .profile-loading-heading-title {
+    max-width: none;
+    font-size: clamp(1.85rem, 8vw, 2.35rem);
+  }
+
+  body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-actions,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-actions {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--doke-space-2, 8px);
+  }
+
+  body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-actions .profile-action.doke-btn--primary,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-actions .profile-skel-geom-profile-action.doke-btn--primary {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-actions .profile-action.doke-btn--ghost,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-actions .profile-skel-geom-profile-action.doke-btn--ghost {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-action-icon,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-action-icon {
+    grid-column: 2;
+  }
+
+  body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-reputation,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation {
+    margin-inline: var(--doke-space-4, 16px);
+  }
+
+  body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-tabs__item,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-tabs__item {
+    min-height: var(--doke-control-height-md, 46px);
+  }
+}
+
+@media (max-width: 520px) {
+  body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-heading__eyebrow,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-heading__eyebrow {
+    min-height: 26px;
+    padding-inline: var(--doke-space-2, 8px);
+  }
+
+  body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-reputation,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-reputation__item:nth-child(3),
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation__item:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+
+  body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-reputation__item:nth-child(3)::before,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation__item:nth-child(3)::before {
+    inset: 0 var(--doke-space-3, 12px) auto;
+    width: auto;
+    height: 1px;
+  }
+
+  body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-reputation__item:nth-child(2)::before,
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation__item:nth-child(2)::before {
+    inset: var(--doke-space-3, 12px) auto var(--doke-space-3, 12px) 0;
+    width: 1px;
+    height: auto;
+  }
+}
+
+
+/* PD-PROFILE-001 — public professional profile decision hierarchy.
+ * Marketplace decision order: identity -> hire -> services/reviews -> professional depth -> social depth.
+ * This block is public-profile-only and does not change profile data authority.
+ */
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-heading__eyebrow,
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-heading__eyebrow {
+  background: var(--doke-surface-subtle, #f7fafd);
+  color: var(--color-text-muted, #64748b);
+  letter-spacing: 0.05em;
+}
+
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-decision-guidance,
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-decision-guidance {
+  max-width: 58ch;
+  margin: var(--doke-space-3, 12px) 0 0;
+  color: var(--color-text-muted, #64748b);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-actions,
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-actions {
+  align-self: end;
+}
+
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-action--hire,
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-action--hire {
+  min-width: 220px;
+  font-weight: 700;
+}
+
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-action--social,
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-action--social {
+  opacity: 0.72;
+}
+
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-action--social:hover,
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-action--social:focus-visible,
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-action--social:hover,
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-action--social:focus-visible {
+  opacity: 1;
+}
+
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-decision-links,
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-decision-links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--doke-space-2, 8px);
+  margin: 0 clamp(18px, 3vw, 34px);
+  padding: var(--doke-space-2, 8px);
+  border-radius: var(--doke-radius-lg, 22px);
+  background: var(--doke-surface-subtle, #f7fafd);
+}
+
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-decision-links__item,
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-decision-links__item {
+  display: inline-flex;
+  min-width: 0;
+  min-height: var(--doke-control-height-md, 46px);
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--doke-space-3, 12px);
+  border-radius: var(--doke-radius-md, 14px);
+  color: var(--color-text, #18324a);
+  font-size: 0.82rem;
+  font-weight: 650;
+  text-align: center;
+  text-decoration: none;
+}
+
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-decision-links__item:hover,
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-decision-links__item:focus-visible,
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-decision-links__item:hover,
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-decision-links__item:focus-visible {
+  background: var(--color-surface, #ffffff);
+}
+
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-decision-links__item--primary,
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-decision-links__item--primary {
+  background: rgba(20, 184, 166, 0.10);
+  color: var(--color-secondary-strong, #0f6f64);
+}
+
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-tabs,
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-tabs {
+  border-top: 1px solid var(--surface-divider, rgba(15, 45, 75, 0.08));
+  padding-top: var(--doke-space-3, 12px);
+}
+
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-tabs__item--decision,
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-tabs__item--decision {
+  background: rgba(15, 90, 150, 0.07);
+  color: var(--color-primary-strong, #0b4f86);
+  font-weight: 700;
+}
+
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-tabs__item--professional,
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-tabs__item--professional {
+  color: var(--color-text, #18324a);
+}
+
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-tabs__item--social,
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-tabs__item--social {
+  color: var(--color-text-muted, #64748b);
+  opacity: 0.78;
+}
+
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-tabs__item--social:hover,
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-tabs__item--social:focus-visible,
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-tabs__item--social.is-active,
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-tabs__item--social:hover,
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-tabs__item--social:focus-visible,
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-tabs__item--social.is-active {
+  opacity: 1;
+}
+
+@media (max-width: 760px) {
+  body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-decision-guidance,
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-decision-guidance {
+    font-size: 0.86rem;
+  }
+
+  body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-decision-links,
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-decision-links {
+    margin-inline: var(--doke-space-4, 16px);
+  }
+
+  body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-action--social,
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-action--social {
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-width: 520px) {
+  body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-decision-links,
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-decision-links {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-decision-links__item--primary,
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-decision-links__item--primary {
+    grid-column: 1 / -1;
+  }
+
+  body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-tabs,
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-tabs {
+    gap: var(--doke-space-1, 4px);
+  }
+
+  body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-tabs__item,
+body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-tabs__item {
+    min-height: 42px;
+    padding-inline: var(--doke-space-3, 12px);
+  }
 }

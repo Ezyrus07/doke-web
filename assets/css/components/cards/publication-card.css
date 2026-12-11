@@ -69,7 +69,7 @@
   z-index: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: var(--doke-media-object-fit);
   transition: opacity 180ms ease, transform 260ms ease;
 }
 
@@ -270,11 +270,9 @@
   }
 
   .publication-card__media {
-    min-height: 162px;
   }
 
   .publication-card__content {
-    padding: 12px 13px 13px;
   }
 }
 
@@ -400,7 +398,6 @@
   }
 
   .publication-card__media {
-    border-radius: var(--radius-md);
   }
 }
 
@@ -473,7 +470,7 @@
 :root {
   --doke-publication-card-radius: var(--doke-card-radius, 18px);
   --doke-publication-card-radius-sm: var(--doke-card-radius-sm, 16px);
-  --doke-publication-card-border: var(--doke-card-border-line, var(--card-border-transparent));
+  --doke-publication-card-border: 0;
   --doke-publication-card-shadow: none;
   --doke-publication-card-shadow-hover: none;
   --doke-publication-card-bg: var(--doke-card-bg, #fff);
@@ -534,7 +531,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: var(--doke-media-object-fit);
   border-radius: 0;
 }
 
@@ -549,6 +546,7 @@
 }
 
 .publication-card.publication-card .publication-card__title {
+  min-block-size: 2lh;
   display: -webkit-box;
   margin: 0;
   overflow: hidden;
@@ -599,6 +597,8 @@
   align-items: center;
   gap: 5px;
   min-width: 0;
+  border: 0;
+  box-shadow: none;
 }
 
 .publication-card.publication-card .publication-card__action svg {
@@ -627,6 +627,8 @@
   font-weight: 850;
   line-height: 1;
   text-transform: uppercase;
+  border: 0;
+  box-shadow: none;
 }
 
 .publication-card.publication-card :is(.publication-card__type, .publication-card__badge) svg {
@@ -659,7 +661,7 @@
   }
 
   .publication-card.publication-card:is(:hover, :focus-within) {
-    transform: translateY(-1px);
+    transform: var(--doke-interaction-lift-card);
     border-color: transparent;
     box-shadow: var(--doke-publication-card-shadow-hover);
   }

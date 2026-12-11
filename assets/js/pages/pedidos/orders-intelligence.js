@@ -79,12 +79,21 @@
       };
     }
 
-    if ((order.status === 'accepted' || order.status === 'conversation') || risk.level === 'high') {
+    if (order.status === 'accepted' || order.status === 'conversation') {
       return {
         type: 'priority',
-        title: 'Enviar proposta revisada',
-        note: 'Próxima etapa sensível. Priorize este pedido para não perder ritmo.',
-        cta: 'Ver próxima ação'
+        title: audience === 'professional' ? 'Envie a proposta ao cliente' : 'Aguarde a proposta do profissional',
+        note: audience === 'professional' ? 'O pedido foi aceito e ainda não tem proposta.' : 'O profissional aceitou o pedido.',
+        cta: 'Ver pedido'
+      };
+    }
+
+    if (risk.level === 'high') {
+      return {
+        type: 'priority',
+        title: 'Prazo próximo',
+        note: 'Priorize este pedido para não perder o prazo.',
+        cta: 'Ver pedido'
       };
     }
 
@@ -117,7 +126,7 @@
 
     return {
       type: 'reply',
-      title: 'Responder ou confirmar proposta',
+      title: 'Aceite ou recuse o pedido',
       note: 'O pedido precisa de retorno para avançar.',
       cta: 'Responder'
     };

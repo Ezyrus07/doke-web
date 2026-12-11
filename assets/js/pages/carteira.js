@@ -577,12 +577,53 @@
       return command + point.x.toFixed(1) + ' ' + point.y.toFixed(1);
     }).join(' ');
 
+    const hasFinancialValue = (value) => (typeof value === 'number' || typeof value === 'string')
+      && String(value).trim() !== '' && Number.isFinite(Number(value));
+    const analyticsFeedback = document.querySelector('[data-wallet-analytics-feedback]');
+    const historyFeedback = document.querySelector('[data-wallet-history-feedback]');
+    let analyticsRequest = 0;
+    let historyRequest = 0;
+    const showFeedback = (node, message) => {
+      if (!node) return;
+      node.textContent = message;
+      node.hidden = !message;
+    };
+    const getChartState = (dashboard, name) => {
+      let values;
+      if (name === 'financial-flow') {
+        const series = dashboard?.chartSeries;
+        const keys = ['grossIncome', 'netIncome', 'withdrawals', 'fees'];
+        if (!Array.isArray(series?.labels) || !series.labels.length
+          || !keys.every((key) => Array.isArray(series[key]) && series[key].length === series.labels.length
+            && series[key].every(hasFinancialValue))) return 'partial';
+        values = keys.flatMap((key) => series[key]);
+        if (Number(dashboard?.paidOrders) > 0 || Number(dashboard?.withdrawalsCount) > 0) return 'ready';
+      } else if (name === 'balance-distribution') {
+        values = [dashboard?.availableBalance, dashboard?.heldBalance, dashboard?.processingWithdrawals];
+      } else {
+        values = [dashboard?.paidOrders, dashboard?.withdrawalsCount, dashboard?.largestMovement?.amount];
+      }
+      if (!values.every(hasFinancialValue)) return 'partial';
+      return values.some((value) => Number(value) !== 0) ? 'ready' : 'empty';
+    };
+    const syncChartState = (dashboard, name) => {
+      const state = getChartState(dashboard, name);
+      const chart = document.querySelector('[data-wallet-chart="' + name + '"]');
+      const panel = chart?.closest('.wallet-panel--chart');
+      if (panel) panel.dataset.walletChartState = state;
+      showFeedback(document.querySelector('[data-wallet-chart-feedback="' + name + '"]'), state === 'partial'
+        ? 'Dados incompletos. O gráfico será exibido quando as informações estiverem disponíveis.'
+        : state === 'empty' ? (name === 'balance-distribution' ? 'Nenhum saldo para distribuir.' : 'Sem movimentações neste período.') : '');
+      return state === 'ready';
+    };
+
     const renderFinancialFlowChart = (dashboard) => {
       const svg = chartNodes.flowSvg;
       if (!svg) return;
       clearNode(svg);
       clearNode(chartNodes.flowLabels);
       clearNode(chartNodes.flowLevels);
+      if (!syncChartState(dashboard, 'financial-flow')) return;
 
       const chart = getChartSeries(dashboard);
       const width = 700;
@@ -659,6 +700,7 @@
       const svg = chartNodes.distributionSvg;
       if (!svg) return;
       clearNode(svg);
+      if (!syncChartState(dashboard, 'balance-distribution')) return;
       const available = Math.max(0, Number(dashboard?.availableBalance || 0));
       const held = Math.max(0, Number(dashboard?.heldBalance || 0));
       const processing = Math.max(0, Number(dashboard?.processingWithdrawals || 0));
@@ -712,6 +754,7 @@
       const svg = chartNodes.activitySvg;
       if (!svg) return;
       clearNode(svg);
+      if (!syncChartState(dashboard, 'activity-bars')) return;
       const paidOrders = Number(dashboard?.paidOrders || 0);
       const withdrawalsCount = Number(dashboard?.withdrawalsCount || 0);
       const largestAmount = Number(dashboard?.largestMovement?.amount || 0);
@@ -965,6 +1008,7 @@
       setText(receivablesNodes.nextCopy, next
         ? (next.payoutFullDateLabel || next.payoutDateLabel || 'Data prevista') + ' · ' + (next.releaseReason || getReceivableStatusLabel(next))
         : 'Sem valores em garantia no momento.');
+      if (receivablesNodes.nextCard) receivablesNodes.nextCard.hidden = !next;
 
       clearNode(receivablesNodes.list);
       items.slice(0, 3).forEach((item) => receivablesNodes.list?.appendChild(createReceivableRow(item || {})));
@@ -974,31 +1018,44 @@
 
     const refreshMonthlyHistory = () => {
       const service = getWalletService();
-      if (!service || typeof service.getMonthlyHistory !== 'function') {
-        renderMonthlyHistory([]);
-        return Promise.resolve([]);
-      }
-      return service.getMonthlyHistory({ currentUser: true, limit: 8 })
-        .then((history) => {
-          renderMonthlyHistory(history || []);
-          return history || [];
-        })
-        .catch(() => {
-          renderMonthlyHistory([]);
-          return [];
-        });
+      const request = ++historyRequest;
+      showFeedback(historyFeedback, 'Carregando histórico mensal.');
+      return Promise.resolve().then(() => {
+        if (typeof service?.getMonthlyHistory !== 'function') throw new Error('Histórico indisponível');
+        return service.getMonthlyHistory({ currentUser: true, limit: 8 });
+      }).then((history) => {
+        if (request !== historyRequest) return null;
+        if (!Array.isArray(history)) throw new Error('Histórico incompleto');
+        renderMonthlyHistory(history);
+        showFeedback(historyFeedback, '');
+        return history;
+      }).catch(() => {
+        if (request !== historyRequest) return null;
+        if (monthlyHistoryEmpty) monthlyHistoryEmpty.hidden = true;
+        showFeedback(historyFeedback, 'Não foi possível atualizar o histórico. Informações anteriores, quando disponíveis, foram mantidas.');
+        return null;
+      });
     };
 
     const refreshAnalyticsDashboard = () => {
       const service = getWalletService();
-      if (!service || typeof service.getMonthlyDashboard !== 'function') return Promise.resolve(null);
+      const request = ++analyticsRequest;
+      showFeedback(analyticsFeedback, 'Atualizando estatísticas.');
       return Promise.all([
-        service.getMonthlyDashboard({ currentUser: true, period: activeAnalyticsPeriod }),
+        Promise.resolve().then(() => {
+          if (typeof service?.getMonthlyDashboard !== 'function') throw new Error('Estatísticas indisponíveis');
+          return service.getMonthlyDashboard({ currentUser: true, period: activeAnalyticsPeriod });
+        }),
         refreshMonthlyHistory()
       ]).then(([dashboard]) => {
-        syncMonthlyDashboard(dashboard || {});
+        if (request !== analyticsRequest) return null;
+        syncMonthlyDashboard(dashboard);
         return dashboard;
-      }).catch(() => null);
+      }).catch(() => {
+        if (request === analyticsRequest) showFeedback(analyticsFeedback,
+          'Não foi possível atualizar as estatísticas. Informações anteriores, quando disponíveis, foram mantidas.');
+        return null;
+      });
     };
 
     const setAccountText = (name, value) => {
@@ -1071,19 +1128,24 @@
       const nextDashboard = dashboard || {};
       const largestMovement = nextDashboard.largestMovement || {};
       setText(monthlyMetricFields.periodLabel, nextDashboard.periodLabel || getPeriodLabel(activeAnalyticsPeriod));
-      setText(monthlyMetricFields.grossIncome, formatCurrency(nextDashboard.grossIncome || 0));
-      setText(monthlyMetricFields.netIncome, formatCurrency(nextDashboard.netIncome || 0));
-      setText(monthlyMetricFields.fees, formatCurrency(nextDashboard.fees || 0));
-      setText(monthlyMetricFields.ticketAverage, formatCurrency(nextDashboard.ticketAverage || 0));
-      setText(monthlyMetricFields.paidOrders, String(nextDashboard.paidOrders || 0));
-      setText(monthlyMetricFields.withdrawalsCount, String(nextDashboard.withdrawalsCount || 0));
-      setText(monthlyMetricFields.availableBalance, formatCurrency(nextDashboard.availableBalance || 0));
-      setText(monthlyMetricFields.heldBalance, formatCurrency(nextDashboard.heldBalance || 0));
-      setText(monthlyMetricFields.processingWithdrawals, formatCurrency(nextDashboard.processingWithdrawals || 0));
-      setText(monthlyMetricFields.largestMovement, formatCurrency(largestMovement.amount || 0));
-      setText(monthlyMetricFields.largestMovementLabel, largestMovement.title || 'Sem movimentações');
+      setText(monthlyMetricFields.grossIncome, hasFinancialValue(nextDashboard.grossIncome) ? formatCurrency(nextDashboard.grossIncome) : '—');
+      setText(monthlyMetricFields.netIncome, hasFinancialValue(nextDashboard.netIncome) ? formatCurrency(nextDashboard.netIncome) : '—');
+      setText(monthlyMetricFields.fees, hasFinancialValue(nextDashboard.fees) ? formatCurrency(nextDashboard.fees) : '—');
+      setText(monthlyMetricFields.ticketAverage, hasFinancialValue(nextDashboard.ticketAverage) ? formatCurrency(nextDashboard.ticketAverage) : '—');
+      setText(monthlyMetricFields.paidOrders, hasFinancialValue(nextDashboard.paidOrders) ? String(nextDashboard.paidOrders) : '—');
+      setText(monthlyMetricFields.withdrawalsCount, hasFinancialValue(nextDashboard.withdrawalsCount) ? String(nextDashboard.withdrawalsCount) : '—');
+      setText(monthlyMetricFields.availableBalance, hasFinancialValue(nextDashboard.availableBalance) ? formatCurrency(nextDashboard.availableBalance) : '—');
+      setText(monthlyMetricFields.heldBalance, hasFinancialValue(nextDashboard.heldBalance) ? formatCurrency(nextDashboard.heldBalance) : '—');
+      setText(monthlyMetricFields.processingWithdrawals, hasFinancialValue(nextDashboard.processingWithdrawals) ? formatCurrency(nextDashboard.processingWithdrawals) : '—');
+      setText(monthlyMetricFields.largestMovement, hasFinancialValue(largestMovement.amount) ? formatCurrency(largestMovement.amount) : '—');
+      setText(monthlyMetricFields.largestMovementLabel, largestMovement.title || (hasFinancialValue(largestMovement.amount) ? 'Sem movimentações' : 'Informação indisponível'));
       setText(monthlyMetricFields.insightTitle, nextDashboard.periodLabel || getPeriodLabel(activeAnalyticsPeriod));
-      setText(monthlyMetricFields.insightCopy, buildAnalyticsInsight(nextDashboard));
+      const complete = ['grossIncome', 'netIncome', 'fees', 'ticketAverage', 'paidOrders', 'withdrawalsCount'].every((key) => hasFinancialValue(nextDashboard[key]));
+      setText(monthlyMetricFields.insightCopy, complete ? buildAnalyticsInsight(nextDashboard) : 'Algumas informações do período ainda não estão disponíveis.');
+      showFeedback(analyticsFeedback, complete ? '' : 'Dados parciais. Valores indisponíveis são indicados por um traço.');
+      const dashboardNode = document.querySelector('[data-wallet-monthly-dashboard]');
+      if (dashboardNode) dashboardNode.dataset.walletAnalyticsState = complete
+        && ['financial-flow', 'balance-distribution', 'activity-bars'].every((name) => getChartState(nextDashboard, name) === 'empty') ? 'empty' : 'ready';
       renderAnalyticsCharts(nextDashboard);
       syncAnalyticsPeriodButtons();
     };
@@ -1177,24 +1239,19 @@
 
       viewPanels.forEach((panel) => {
         const isActivePanel = panel.dataset.walletViewPanel === nextView;
-        panel.hidden = !isActivePanel || !walletAccessAllowed;
-        panel.setAttribute('aria-hidden', String(!isActivePanel));
+        panel.hidden = !isActivePanel || !walletAccessAllowed || !currentWallet;
+        panel.setAttribute('aria-hidden', String(panel.hidden));
       });
 
       viewButtons.forEach((button) => {
         const isActiveButton = button.dataset.walletViewToggle === nextView;
+        button.disabled = !walletAccessAllowed || !currentWallet;
         button.classList.toggle('is-view-active', isActiveButton);
         button.setAttribute('aria-pressed', String(isActiveButton));
       });
 
       document.body.dataset.walletView = nextView;
 
-      document.querySelectorAll('[data-wallet-mobile-view]').forEach((button) => {
-        const isActiveMobileView = button.dataset.walletMobileView === nextView;
-        button.classList.toggle('is-view-active', isActiveMobileView);
-        button.classList.toggle('doke-mobile-shell__quick-action--active', isActiveMobileView);
-        button.setAttribute('aria-pressed', String(isActiveMobileView));
-      });
     };
 
     viewButtons.forEach((button) => {
@@ -2169,71 +2226,6 @@
     });
 
     bindTransactionItems();
-
-    const syncWalletMobileHeaderActions = () => {
-      const actionGroups = Array.from(document.querySelectorAll('.doke-mobile-page-header__actions, .doke-mobile-shell__actions[data-shell-context-actions]'));
-      if (!actionGroups.length) return;
-
-      actionGroups.forEach((group) => {
-        if (group.dataset.walletMobileActionsReady === 'true') return;
-
-        const isShellActions = group.classList.contains('doke-mobile-shell__actions');
-        const actionClass = isShellActions
-          ? 'doke-mobile-shell__quick-action wallet-mobile-action'
-          : 'doke-mobile-page-header__action wallet-mobile-action doke-btn';
-
-        group.dataset.walletMobileActionsReady = 'true';
-        group.classList.add('wallet-mobile-actions');
-        group.setAttribute('aria-label', 'Ações rápidas da carteira');
-
-        group.innerHTML = `
-          <button class="${actionClass}" type="button" data-wallet-mobile-withdraw aria-label="Sacar saldo">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16"></path><path d="m6 10 6-6 6 6"></path></svg>
-          </button>
-          <button class="${actionClass}" type="button" data-wallet-mobile-view="overview" aria-label="Ver extrato">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5h10"></path><path d="M7 9.5h10"></path><path d="M7 13.5h6"></path><path d="M7 17.5h8"></path></svg>
-          </button>
-          <button class="${actionClass}" type="button" data-wallet-mobile-view="statistics" aria-label="Ver estatísticas">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V9"></path><path d="M12 19V5"></path><path d="M19 19v-7"></path></svg>
-          </button>
-        `;
-
-        const withdrawButton = group.querySelector('[data-wallet-mobile-withdraw]');
-        const mobileViewButtons = Array.from(group.querySelectorAll('[data-wallet-mobile-view]'));
-
-        withdrawButton?.addEventListener('click', openWithdrawModal);
-
-        mobileViewButtons.forEach((button) => {
-          button.addEventListener('click', () => {
-            setView(button.dataset.walletMobileView);
-          });
-        });
-      });
-    };
-
-    const syncWalletMobileHeaderState = () => {
-      const activeView = document.body.dataset.walletView || 'overview';
-      document.querySelectorAll('[data-wallet-mobile-view]').forEach((button) => {
-        button.classList.toggle('is-view-active', button.dataset.walletMobileView === activeView);
-      });
-    };
-
-    const ensureWalletMobileHeader = () => {
-      syncWalletMobileHeaderActions();
-      syncWalletMobileHeaderState();
-    };
-
-    ensureWalletMobileHeader();
-    window.setTimeout(ensureWalletMobileHeader, 80);
-    window.setTimeout(ensureWalletMobileHeader, 300);
-
-    const mobileHeader = document.querySelector('.doke-mobile-page-header');
-    if (mobileHeader) {
-      const mobileHeaderObserver = new MutationObserver(() => {
-        ensureWalletMobileHeader();
-      });
-      mobileHeaderObserver.observe(mobileHeader, { childList: true, subtree: true });
-    }
 
     window.addEventListener('pageshow', () => {
       scheduleWalletStateRefresh(0);

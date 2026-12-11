@@ -52,6 +52,8 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     cepInput: queryAny('[data-results-cep-input]'),
     loadingState: queryAny('[data-results-loading]'),
     resultsGrid: queryAny('[data-results-grid]'),
+    resultsPagination: queryAny('[data-results-pagination]'),
+    resultsLoadMore: queryAny('[data-results-load-more]'),
     resultsEmptyTitle: queryAny('[data-results-empty-title]'),
     resultsEmptyText: queryAny('[data-results-empty-text]'),
     resultsInlineEmpty: queryAny('[data-results-inline-empty]'),
@@ -85,6 +87,11 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
   }
 
   const resultsBoundary = queryAny('[data-state-boundary="resultados"]');
+  const queryCards = els.loadingState?.querySelector('[data-results-query-cards]');
+  const initialCards = resultsBoundary?.querySelector('[data-results-hydration-skeleton] .results-hydration-skeleton__cards');
+  if (queryCards && initialCards && !queryCards.childElementCount) {
+    queryCards.replaceChildren(...[...initialCards.children].map((card) => card.cloneNode(true)));
+  }
   const resultsHydration = (() => {
     if (!resultsBoundary || !window.DokePageHydration?.create) return null;
     if (resultsBoundary.__dokeResultsHydration) return resultsBoundary.__dokeResultsHydration;
@@ -132,22 +139,8 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
   };
 
   const normalize = searchData.normalize || ((value = '') => String(value || '').toLowerCase());
-  const servicePool = searchData.servicePool || [];
-  let publicServicesPromise = null;
-  const ensurePublicServices = (fresh = false) => {
-    const api = window.Doke?.services?.services;
-    if (!api?.list) return Promise.resolve(servicePool);
-    if (publicServicesPromise && !fresh) return publicServicesPromise;
-    publicServicesPromise = api.list({ status: 'active', fresh, sort: 'updated_desc' }).then((items) => {
-      servicePool.splice(0, servicePool.length, ...(Array.isArray(items) ? items : []));
-      return servicePool;
-    }).catch((error) => {
-      servicePool.splice(0, servicePool.length);
-      throw error;
-    });
-    return publicServicesPromise;
-  };
-  const getServiceMatches = searchData.getServiceMatches || (() => []);
+  const serverResultsSurface = window.Doke?.searchResultsServerSurface;
+  const resultsPresentationAdapter = window.Doke?.searchResultsDomAdapter?.install?.();
   const getUserMatches = searchData.getUserMatches || (() => []);
   const getShortVideoMatches = searchData.getShortVideoMatches || (() => []);
   const getBeforeAfterMatches = searchData.getBeforeAfterMatches || (() => []);
@@ -167,13 +160,25 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
   let activeSearchIndex = -1;
   let activeSearchMode = 'services';
   let previewController = null;
+  let filtersHandle = null;
+  let filtersPortal = null;
+  let filtersObserver = null;
 
   window.DokeSearchResultsCleanup = () => {
     routeController.abort();
+    filtersObserver?.disconnect();
+    filtersHandle?.close({ reason: 'route-change', restoreFocus: false });
+    restoreFiltersAvailability();
+    shellFilterAttributes.forEach((values, node) => values.forEach(([name, value]) => {
+      if (value == null) node.removeAttribute(name);
+      else node.setAttribute(name, value);
+    }));
     document.body.classList.remove('results-filters-open', 'results-filters-open-from-home');
     document.documentElement.classList.remove('results-filters-open', 'results-filters-open-from-home');
     previewController?.abort();
     previewController = null;
+    serverResultsSurface?.cancel?.();
+    resultsPresentationAdapter?.cleanup?.();
     closeResultsSearchDropdown();
     closeModal(false);
     closeInlineCep(false);
@@ -474,6 +479,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
   };
 
   const setResultsState = (state) => {
+    if (resultsPresentationAdapter) return;
     const isLoading = state === 'loading';
     const isEmpty = state === 'empty';
 
@@ -487,12 +493,93 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     if (els.resultsInlineEmpty) els.resultsInlineEmpty.hidden = !isEmpty;
   };
 
+  const presentLocalResults = ({ mode, query, count, filters }) =>
+    resultsPresentationAdapter?.commitLocal?.({ mode, query, count, filters, sections: {} }) || null;
+
   const resultsLayout = queryAny('[data-results-layout]');
   const RESULTS_FILTERS_DESKTOP_MEDIA = '(min-width: 961px)';
   const filtersDesktopMedia = typeof window.matchMedia === 'function'
     ? window.matchMedia(RESULTS_FILTERS_DESKTOP_MEDIA)
     : null;
   const isDesktopFilters = () => filtersDesktopMedia ? filtersDesktopMedia.matches : window.innerWidth > 960;
+  const filtersPanel = queryAny('[data-results-pane="filters"]');
+  let shellFilterButton = null;
+  const shellFilterAttributes = new Map();
+  const filtersAvailability = ['inert', 'aria-hidden'].map((name) => [name, filtersPanel?.getAttribute(name)]);
+  const restoreFiltersAvailability = () => {
+    if (!filtersPanel) return;
+    filtersAvailability.forEach(([name, value]) => {
+      if (value == null) filtersPanel.removeAttribute(name);
+      else filtersPanel.setAttribute(name, value);
+    });
+  };
+
+  const syncFiltersOverlay = () => {
+    const touchOpen = !signal.aborted && !isDesktopFilters() && document.body.classList.contains('results-filters-open');
+    shellFilterButton = queryAny('[data-shell-filter]');
+    if (!signal.aborted && shellFilterButton) {
+      if (!shellFilterAttributes.has(shellFilterButton)) {
+        shellFilterAttributes.set(shellFilterButton, ['aria-expanded', 'aria-controls'].map((name) => [name, shellFilterButton.getAttribute(name)]));
+      }
+      shellFilterButton.setAttribute('aria-expanded', String(touchOpen));
+      if (filtersPanel?.id) shellFilterButton.setAttribute('aria-controls', filtersPanel.id);
+    }
+    if (isDesktopFilters() || signal.aborted) restoreFiltersAvailability();
+    else if (filtersPanel) {
+      filtersPanel.inert = !touchOpen;
+      filtersPanel.setAttribute('aria-hidden', String(!touchOpen));
+    }
+    if (!touchOpen) {
+      filtersHandle?.close({ restoreFocus: !signal.aborted && !isDesktopFilters() });
+      return;
+    }
+    if (filtersHandle || filtersPortal) return;
+    const api = window.Doke?.overlayExperience;
+    const panel = queryAny('[data-results-pane="filters"]');
+    const surface = panel?.querySelector('.results-panel');
+    if (!api || !surface) return;
+    const trigger = [document.activeElement, shellFilterButton, ...els.resultsFiltersOpenButtons].find((node) => {
+      if (!node?.matches?.('[data-shell-filter], [data-results-filters-open]') || !node.isConnected) return false;
+      const rect = node.getBoundingClientRect();
+      const style = getComputedStyle(node);
+      return rect.width > 0 && rect.height > 0 && style.visibility !== 'hidden';
+    });
+    // Keep dialog semantics off the surface: global dialog sizing would change its geometry.
+    const root = document.createElement('div');
+    root.dataset.resultsFiltersOverlay = '';
+    root.setAttribute('role', 'dialog');
+    root.setAttribute('aria-modal', 'true');
+    root.setAttribute('aria-label', panel.getAttribute('aria-label') || 'Filtros da busca');
+    const positions = [panel, els.resultsFiltersBackdrop].filter(Boolean).map((node) => {
+      const marker = document.createComment('results-filters-position');
+      node.before(marker);
+      root.appendChild(node);
+      return { node, marker };
+    });
+    filtersPortal = root;
+    document.body.appendChild(root);
+    const restore = () => {
+      filtersHandle = null;
+      positions.forEach(({ node, marker }) => marker.replaceWith(node));
+      root.remove();
+      filtersPortal = null;
+    };
+    try {
+      filtersHandle = api.open({
+        id: 'results-touch-filters', kind: 'sheet', root, surface, trigger,
+        initialFocus: els.resultsFiltersCloseButton,
+        onRequestClose: () => syncFilterUi(false),
+        onAfterClose: restore,
+      });
+    } catch (error) {
+      restore();
+      syncFilterUi(false);
+      console.error('[resultados] Falha ao registrar filtros acessíveis.', error);
+    }
+  };
+  // search-data owns Escape and can close the UI before the overlay key handler runs.
+  filtersObserver = new MutationObserver(syncFiltersOverlay);
+  filtersObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
   const syncFilterUi = (isOpen) => {
     els.resultsFiltersOpenButtons.forEach((button) => button.setAttribute('aria-expanded', String(isOpen)));
@@ -515,7 +602,9 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
   };
 
   const toggleFilters = () => {
-    const currentlyOpen = els.resultsFiltersOpenButtons.some((button) => button.getAttribute('aria-expanded') === 'true');
+    const currentlyOpen = isDesktopFilters()
+      ? els.resultsFiltersOpenButtons.some((button) => button.getAttribute('aria-expanded') === 'true')
+      : document.body.classList.contains('results-filters-open');
     syncFilterUi(!currentlyOpen);
   };
 
@@ -665,7 +754,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
         <p class="professional-showcase-card__role">${item.role || item.profession || 'Profissional Doke'}</p>
       </div>
       <div class="professional-showcase-card__actions">
-        <a class="professional-showcase-card__cta doke-btn doke-btn--primary" href="perfil.html">Ver perfil</a>
+        <a class="professional-showcase-card__cta doke-btn doke-btn--primary" aria-disabled="true" tabindex="-1" title="Perfil sem vínculo de identidade">Perfil indisponível</a>
       </div>
     `;
     return article;
@@ -756,7 +845,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
       ${mediaMarkup}
       <div class="publication-card__content">
         <h3 class="publication-card__title">${title}</h3>
-        <p class="publication-card__author">Por <a href="perfil.html">${author}</a></p>
+        <p class="publication-card__author">Por <a aria-disabled="true" tabindex="-1" title="Perfil indisponível">${author}</a></p>
         <div class="publication-card__actions" aria-label="Interações da publicação">
           <span class="publication-card__action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.6c0 5.4-8.8 10.2-8.8 10.2S3.2 14 3.2 8.6A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.4Z"></path></svg>${likes}</span>
           <span class="publication-card__action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 11.5a7.3 7.3 0 0 1 7.6-7.1 7.3 7.3 0 0 1 7.6 7.1 7.3 7.3 0 0 1-7.6 7.1 8.7 8.7 0 0 1-2.9-.5L5 19.4l1.2-3.2a6.7 6.7 0 0 1-2-4.7Z"></path></svg>${comments}</span>
@@ -765,57 +854,6 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
       </div>
     `;
     return article;
-  };
-
-  const getQueryTokens = (query = '') =>
-    normalize(query)
-      .split(/[^a-z0-9]+/i)
-      .map((token) => token.trim())
-      .filter((token) => token.length > 2);
-
-  const getRelatedServices = (query, filters, limit = 6) => {
-    const queryTokens = getQueryTokens(query);
-
-    const scored = servicePool
-      .filter((item) => {
-        if (filters.state && normalize(item.state || item.staté) !== normalize(filters.state)) return false;
-        if (filters.city && normalize(item.city) !== normalize(filters.city)) return false;
-        return true;
-      })
-      .map((item) => {
-        const itemText = normalize([
-          item.title,
-          item.category || item.catégory,
-          item.location,
-          item.region,
-          ...(item.tags || []),
-          ...(item.keywords || [])
-        ].join(' '));
-
-        let score = 0;
-        queryTokens.forEach((token) => {
-          if (itemText.includes(token)) score += 3;
-        });
-        if (filters.neighborhood && normalize(item.neighborhood) === normalize(filters.neighborhood)) score += 5;
-        if (filters.state && normalize(item.state || item.staté) === normalize(filters.state)) score += 2;
-        if (filters.categories.length && filters.categories.some((category) => itemText.includes(normalize(category)))) score += 3;
-        if (!queryTokens.length && filters.city && normalize(item.city) === normalize(filters.city)) score += 2;
-        score += Math.max(0, Math.round((Number(item.rating) || 0) * 2));
-        return { item, score };
-      })
-      .filter((entry) => entry.score > 0 || !queryTokens.length)
-      .sort((a, b) => b.score - a.score || (Number(b.item.rating) || 0) - (Number(a.item.rating) || 0))
-      .slice(0, limit)
-      .map((entry) => entry.item);
-
-    if (scored.length >= limit) return scored;
-
-    const fallback = servicePool
-      .filter((item) => !scored.some((existing) => existing.id === item.id))
-      .sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0))
-      .slice(0, Math.max(0, limit - scored.length));
-
-    return [...scored, ...fallback];
   };
 
   const renderActiveChips = (query, filters, count) => {
@@ -838,7 +876,11 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     els.resultsActiveChips.innerHTML = chips.map((chip) => `<span class="results-active-chip">${chip}</span>`).join('');
   };
 
-  const renderRelatedSections = (query) => {
+  const renderRelatedSections = () => {
+    if (resultsPresentationAdapter?.clearRelatedSections) {
+      resultsPresentationAdapter.clearRelatedSections();
+      return;
+    }
     const hide = (section, grid) => {
       if (grid) grid.innerHTML = '';
       if (section) section.hidden = true;
@@ -849,25 +891,6 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     hide(els.resultsBeforeAfterSection, els.resultsBeforeAfterGrid);
   };
 
-  const renderEmptySuggestions = (query, filters) => {
-    const relatedServices = getRelatedServices(query, filters, 6);
-    const hasLocation = Boolean(filters.neighborhood || filters.city || filters.state);
-
-    if (els.resultsEmptyTitle) {
-      els.resultsEmptyTitle.textContent = query
-        ? `Não achamos um resultado exato para "${query}".`
-        : 'Nenhum anúncio encaixou nesses filtros.';
-    }
-
-    if (els.resultsEmptyText) {
-      els.resultsEmptyText.textContent = hasLocation
-        ? 'Separamos alternativas próximas da região escolhida para você não sair da busca de mãos vazias.'
-        : 'Separamos alternativas parecidas para você não sair da busca de mãos vazias.';
-    }
-
-    return relatedServices;
-  };
-
   const renderResults = () => {
     const query = String(params.get('q') || '').trim();
     const filters = getFilters();
@@ -876,38 +899,35 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     window.history.replaceState({}, '', `${window.location.pathname}?${params.toString()}`);
 
     const userResults = getUserMatches(query);
-    const exactServiceResults = getServiceMatches(query, {
-      catégories: filters.categories,
-      categories: filters.categories,
-      staté: filters.state,
-      state: filters.state,
-      city: filters.city,
-      neighborhood: filters.neighborhood,
-      guaranteed: filters.guaranteed,
-      emergency: filters.emergency,
-      online: filters.online,
-      availableToday: filters.availableToday,
-      minRating: filters.minRating
-    });
     const isUserSearch = filters.searchType === 'users';
     const isWorkerSearch = filters.searchType === 'workers';
     const isBeforeAfterSearch = filters.searchType === 'before-after';
 
-    renderRelatedSections(query);
+    renderRelatedSections();
+
+    if (filters.searchType !== 'services') {
+      serverResultsSurface?.deactivate?.({
+        loadMoreButton: els.resultsLoadMore,
+        pagination: els.resultsPagination
+      });
+    }
 
     if (isUserSearch) {
       const displayUsers = query ? userResults : (searchData.userPool || []);
       els.resultsGrid.innerHTML = '';
       displayUsers.slice(0, 6).forEach((item) => els.resultsGrid.appendChild(createUserCard(item)));
-      if (els.resultsTitle) els.resultsTitle.textContent = query ? `Usuários para "${query}"` : 'Usuários em destaque';
-      if (els.resultsDescription) {
-        els.resultsDescription.textContent = displayUsers.length
-          ? 'Perfis relacionados ao que você digitou.'
-          : 'Não encontramos usuários com esse nome ou termo.';
+      const presented = presentLocalResults({ mode: 'users', query, count: displayUsers.length, filters });
+      if (!presented) {
+        if (els.resultsTitle) els.resultsTitle.textContent = query ? `Usuários para "${query}"` : 'Usuários em destaque';
+        if (els.resultsDescription) {
+          els.resultsDescription.textContent = displayUsers.length
+            ? 'Perfis relacionados ao que você digitou.'
+            : 'Não encontramos usuários com esse nome ou termo.';
+        }
+        if (els.resultsCount) els.resultsCount.textContent = formatCount(displayUsers.length);
+        setResultsState(displayUsers.length ? 'results' : 'empty');
       }
-      if (els.resultsCount) els.resultsCount.textContent = formatCount(displayUsers.length);
       renderActiveChips(query, filters, displayUsers.length);
-      setResultsState(displayUsers.length ? 'results' : 'empty');
       settleResultsHydration();
       refreshResultPreviews();
       return;
@@ -917,15 +937,18 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
       const workerResults = query ? getShortVideoMatches(query) : (searchData.shortVideoPool || []);
       els.resultsGrid.innerHTML = '';
       workerResults.slice(0, 8).forEach((item) => els.resultsGrid.appendChild(createVideoCard(item)));
-      if (els.resultsTitle) els.resultsTitle.textContent = query ? `Workers para "${query}"` : 'Workers em destaque';
-      if (els.resultsDescription) {
-        els.resultsDescription.textContent = workerResults.length
-          ? 'Vídeos curtos de profissionais relacionados ao que você pesquisou.'
-          : 'Não encontramos workers com esse termo.';
+      const presented = presentLocalResults({ mode: 'workers', query, count: workerResults.length, filters });
+      if (!presented) {
+        if (els.resultsTitle) els.resultsTitle.textContent = query ? `Workers para "${query}"` : 'Workers em destaque';
+        if (els.resultsDescription) {
+          els.resultsDescription.textContent = workerResults.length
+            ? 'Vídeos curtos de profissionais relacionados ao que você pesquisou.'
+            : 'Não encontramos workers com esse termo.';
+        }
+        if (els.resultsCount) els.resultsCount.textContent = formatCount(workerResults.length);
+        setResultsState(workerResults.length ? 'results' : 'empty');
       }
-      if (els.resultsCount) els.resultsCount.textContent = formatCount(workerResults.length);
       renderActiveChips(query, filters, workerResults.length);
-      setResultsState(workerResults.length ? 'results' : 'empty');
       settleResultsHydration();
       refreshResultPreviews();
       return;
@@ -935,64 +958,67 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
       const beforeAfterResults = query ? getBeforeAfterMatches(query) : (searchData.beforeAfterPool || []);
       els.resultsGrid.innerHTML = '';
       beforeAfterResults.slice(0, 8).forEach((item) => els.resultsGrid.appendChild(createBeforeAfterCard(item)));
-      if (els.resultsTitle) els.resultsTitle.textContent = query ? `Publicações para "${query}"` : 'Publicações em destaque';
-      if (els.resultsDescription) {
-        els.resultsDescription.textContent = beforeAfterResults.length
-          ? 'Publicações visuais de profissionais relacionadas ao que você pesquisou.'
-          : 'Não encontramos publicações com esse termo.';
+      const presented = presentLocalResults({ mode: 'before-after', query, count: beforeAfterResults.length, filters });
+      if (!presented) {
+        if (els.resultsTitle) els.resultsTitle.textContent = query ? `Publicações para "${query}"` : 'Publicações em destaque';
+        if (els.resultsDescription) {
+          els.resultsDescription.textContent = beforeAfterResults.length
+            ? 'Publicações visuais de profissionais relacionadas ao que você pesquisou.'
+            : 'Não encontramos publicações com esse termo.';
+        }
+        if (els.resultsCount) els.resultsCount.textContent = formatCount(beforeAfterResults.length);
+        setResultsState(beforeAfterResults.length ? 'results' : 'empty');
       }
-      if (els.resultsCount) els.resultsCount.textContent = formatCount(beforeAfterResults.length);
       renderActiveChips(query, filters, beforeAfterResults.length);
-      setResultsState(beforeAfterResults.length ? 'results' : 'empty');
       settleResultsHydration();
       refreshResultPreviews();
       return;
     }
 
-    const relatedServices = exactServiceResults.length >= 6
-      ? []
-      : getRelatedServices(query, filters, 6).filter(
-          (item) => !exactServiceResults.some((exact) => exact.id === item.id)
-        );
-
-    const displayServices = [...exactServiceResults, ...relatedServices].slice(0, 6);
-
-    els.resultsGrid.innerHTML = '';
-    displayServices.forEach((item) => els.resultsGrid.appendChild(createServiceCard(item)));
-
-    if (els.resultsCount) els.resultsCount.textContent = formatCount(displayServices.length);
-    if (els.resultsTitle) els.resultsTitle.textContent = query ? `Resultados para "${query}"` : 'Resultados em destaque';
-    if (els.resultsDescription) {
-      els.resultsDescription.textContent = exactServiceResults.length
-        ? 'Ajuste os filtros laterais para refinar sem sair da busca.'
-        : 'Selecionamos anúncios relacionados para continuar a sua busca.';
-    }
-    renderActiveChips(query, filters, displayServices.length);
-
-    if (displayServices.length) {
-      // Related cards are still useful results. Do not show the inline
-      // "não encontrado" block when the grid has cards to offer.
-      if (els.resultsInlineEmpty) els.resultsInlineEmpty.hidden = true;
-      setResultsState('results');
-      settleResultsHydration();
-      refreshResultPreviews();
-      return;
+    if (!serverResultsSurface?.render) {
+      const error = new Error('Autoridade canônica de resultados não carregada.');
+      error.code = 'DOKE_SEARCH_AUTHORITY_UNAVAILABLE';
+      const ticket = resultsPresentationAdapter?.begin?.({ mode: 'services', operation: 'initial', query, filters });
+      if (ticket) {
+        resultsPresentationAdapter.fail(ticket, { mode: 'services', query, errorCode: error.code });
+      } else {
+        setResultsState('error');
+      }
+      failResultsHydration(error);
+      console.error('[resultados] Autoridade canônica de busca indisponível.', error);
+      return Promise.reject(error);
     }
 
-    renderEmptySuggestions(query, filters);
-    setResultsState('empty');
-    els.resultsGrid.hidden = false;
-    settleResultsHydration();
-    refreshResultPreviews();
+    return serverResultsSurface.render({
+      query,
+      filters,
+      grid: els.resultsGrid,
+      loadMoreButton: els.resultsLoadMore,
+      pagination: els.resultsPagination,
+      count: els.resultsCount,
+      title: els.resultsTitle,
+      description: els.resultsDescription,
+      inlineEmpty: els.resultsInlineEmpty,
+      createCard: createServiceCard,
+      setResultsState,
+      settleHydration: settleResultsHydration,
+      failHydration: failResultsHydration,
+      refreshPreviews: refreshResultPreviews,
+      renderActiveChips,
+      presentation: resultsPresentationAdapter
+    }).catch((error) => {
+      console.error('[resultados] Falha ao consultar a busca canônica.', error);
+      return [];
+    });
   };
 
   const loadResults = (fresh = false) => {
-    setResultsState('loading');
-    return ensurePublicServices(fresh).then(() => {
-      renderResults();
-    }).catch((error) => {
+    void fresh;
+    return Promise.resolve(renderResults()).catch((error) => {
+      setResultsState('error');
       failResultsHydration(error);
-      console.error('[resultados] Falha ao carregar os anúncios públicos.', error);
+      console.error('[resultados] Falha ao carregar os resultados.', error);
+      return [];
     });
   };
 
@@ -1074,7 +1100,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
       uiSelectApi?.refresh(els.neighborhoodSelect);
     }
 
-    renderResults();
+    loadResults();
     return true;
   };
 
@@ -1131,6 +1157,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
   closeResultsSearchDropdown();
   loadResults();
   syncFilterUi(isDesktopFilters());
+  syncFiltersOverlay();
 
   els.resultsSearchForm.addEventListener('submit', (event) => handleSearchSubmit(event, els.resultsSearchInput), { signal });
   els.topbarSearchForm?.addEventListener('submit', (event) => handleSearchSubmit(event, els.topbarSearchInput), { signal });
@@ -1174,45 +1201,10 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     applySearchSuggestion(action.dataset.value || action.textContent || '');
   }, { signal });
 
-  const isResultsPreviewTrigger = (trigger) => Boolean(
-    trigger?.closest?.('[data-results-grid], [data-results-videos-grid], [data-results-before-after-grid]')
-  );
-
-  const openResultsPreviewTrigger = (trigger, event) => {
-    if (!trigger || !isResultsPreviewTrigger(trigger)) return false;
-
-    const workerTrigger = trigger.closest('[data-worker-trigger]');
-    if (workerTrigger) {
-      event?.preventDefault?.();
-      if (!window.DokeOpenWorkerPreview) refreshResultPreviews();
-      window.DokeOpenWorkerPreview?.(workerTrigger.dataset.workerId || '', workerTrigger);
-      return true;
-    }
-
-    const beforeAfterTrigger = trigger.closest('[data-before-after-trigger]');
-    if (beforeAfterTrigger) {
-      event?.preventDefault?.();
-      if (!window.DokeOpenBeforeAfterPreview) refreshResultPreviews();
-      window.DokeOpenBeforeAfterPreview?.(beforeAfterTrigger.dataset.beforeAfterId || '', beforeAfterTrigger);
-      return true;
-    }
-
-    return false;
-  };
-
   document.addEventListener('click', (event) => {
-    const previewTrigger = event.target.closest('[data-worker-trigger], [data-before-after-trigger]');
-    if (openResultsPreviewTrigger(previewTrigger, event)) return;
-
     if (!event.target.closest('[data-results-searchbox]')) {
       closeResultsSearchDropdown();
     }
-  }, { signal });
-
-  document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
-    const previewTrigger = event.target.closest('[data-worker-trigger], [data-before-after-trigger]');
-    openResultsPreviewTrigger(previewTrigger, event);
   }, { signal });
 
   els.resultsSearchClear?.addEventListener('click', () => {
@@ -1269,7 +1261,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
 
   els.filtersForm.addEventListener('submit', (event) => {
     event.preventDefault();
-    renderResults();
+    loadResults();
     closeMobileFilters();
   }, { signal });
 
@@ -1283,13 +1275,13 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
       fillSelectOptions(els.neighborhoodSelect, neighborhoodsByCity[els.citySelect?.value || ''] || [], 'Qualquer bairro');
     }
 
-    renderResults();
+    loadResults();
   }, { signal });
 
   els.searchModeInputs.forEach((input) => {
     input.addEventListener('change', () => {
       params.set('type', getSearchMode());
-      renderResults();
+      loadResults();
     }, { signal });
   });
 
@@ -1307,7 +1299,13 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     }
   }, { signal });
 
-  const refreshPublicServices = () => { publicServicesPromise = null; loadResults(true); };
+  els.resultsLoadMore?.addEventListener('click', () => {
+    serverResultsSurface?.loadMore?.().catch((error) => {
+      console.error('[resultados] Falha ao carregar a próxima página.', error);
+    });
+  }, { signal });
+
+  const refreshPublicServices = () => { loadResults(true); };
   document.addEventListener('doke:service-created', refreshPublicServices, { signal });
   document.addEventListener('doke:service-updated', refreshPublicServices, { signal });
 

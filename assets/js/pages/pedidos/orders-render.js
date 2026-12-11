@@ -122,6 +122,15 @@
     const block = document.createElement('section');
     block.className = 'order-card__next-action';
     block.setAttribute('aria-label', 'Próxima ação recomendada');
+    if (card.dataset.localOrder === 'true') {
+      block.innerHTML = `
+        <span class="order-card__next-action-icon" aria-hidden="true"></span>
+        <strong class="order-card__next-action-title"></strong>
+      `;
+      body.appendChild(block);
+      return;
+    }
+
     block.innerHTML = `
       <span class="order-card__next-action-icon" aria-hidden="true"></span>
       <span class="order-card__next-action-copy">
@@ -150,7 +159,12 @@
     card.dataset.requiresAction = String(order.requiresAction);
 
     const badge = data.qs('.order-card__smart-badge', card);
-    if (badge) badge.textContent = order.smartBadge;
+    if (badge) {
+      // Server cards keep only a badge that adds something to the status line.
+      const unavailableSchedule = card.dataset.scheduleAuthority === 'incomplete_projection';
+      badge.textContent = unavailableSchedule ? 'Agenda indisponível' : order.smartBadge;
+      badge.hidden = card.dataset.localOrder === 'true' && !unavailableSchedule;
+    }
 
     const icon = data.qs('.order-card__next-action-icon', card);
     const title = data.qs('.order-card__next-action-title', card);
@@ -161,6 +175,9 @@
     if (icon) icon.innerHTML = ICONS[order.statusConfig.icon] || ICONS.document;
     if (aiInsight) aiInsight.textContent = getAiInsight(order);
     if (title) title.textContent = order.nextAction.title;
+    // A pending card already says it is waiting and shows its own buttons.
+    const nextActionBlock = data.qs('.order-card__next-action', card);
+    if (nextActionBlock && card.dataset.localOrder === 'true') nextActionBlock.hidden = order.status === 'pending';
     if (note) note.textContent = order.nextAction.note;
     if (button) button.setAttribute('aria-label', order.nextAction.cta);
   };

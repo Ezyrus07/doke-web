@@ -79,7 +79,7 @@ const NAVIGATION_REGISTRY = window.DokeNavigationRegistry || null;
 
 const normalizeIdentityText = (value) => String(value || "").replace(/\s+/g, " ").trim();
 
-const initialsFromIdentityName = (value, fallback = "DK") => {
+const initialsFromIdentityName = (value, fallback = "K") => {
   const parts = normalizeIdentityText(value).split(" ").filter(Boolean);
   if (!parts.length) return fallback;
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
@@ -109,7 +109,7 @@ const getSavedProfessionalIdentity = () => {
     name,
     baseCity,
     handle: normalizeIdentityText(profile.handle || user.handle) || handleFromIdentityName(name || "Doke Pro"),
-    initials: normalizeIdentityText(profile.initials || user.initials) || initialsFromIdentityName(name || "Doke Pro", "DP")
+    initials: normalizeIdentityText(profile.initials || user.initials) || initialsFromIdentityName(name)
   };
 };
 
@@ -137,8 +137,9 @@ const syncProfessionalSettingsIdentity = () => {
       node.setAttribute("title", displayName);
     });
 
-    document.querySelectorAll(".profile-dropdown__header").forEach((node) => {
-      node.textContent = `@${handle}`;
+    document.querySelectorAll("[data-profile-menu] .profile-dropdown__header, [data-home-profile-menu] .profile-dropdown__header").forEach((node) => {
+      const target = node.querySelector(".profile-dropdown__handle") || node;
+      target.textContent = `@${handle}`;
     });
   }
 
@@ -241,7 +242,9 @@ const syncSidebarCollapsedState = () => {
     root.style.setProperty("--doke-home-sidebar-width", width);
   };
 
+  const brandEmblem = document.querySelector("[data-sidebar-brand-emblem]");
   if (isMobileSidebarViewport()) {
+    if (brandEmblem) brandEmblem.hidden = true;
     body.classList.remove("sidebar-collapsed");
     root.classList.remove(SIDEBAR_COLLAPSED_HTML_CLASS);
     root.classList.add(SIDEBAR_EXPANDED_HTML_CLASS, SIDEBAR_STATE_READY_HTML_CLASS);
@@ -253,6 +256,7 @@ const syncSidebarCollapsedState = () => {
   const isCollapsed = !isTabletSidebar && readStoredSidebarCollapsed();
   const sidebarWidth = isCollapsed ? "92px" : "240px";
   body.classList.toggle("sidebar-collapsed", isCollapsed);
+  if (brandEmblem) brandEmblem.hidden = !isCollapsed;
   root.classList.toggle(SIDEBAR_COLLAPSED_HTML_CLASS, isCollapsed);
   root.classList.toggle(SIDEBAR_EXPANDED_HTML_CLASS, !isCollapsed);
   root.classList.add(SIDEBAR_STATE_READY_HTML_CLASS);
@@ -326,9 +330,10 @@ const SHARED_SIDEBAR_MARKUP = `
     </svg>
   </button>
 
+  <img class="sidebar__brand-emblem" src="assets/img/kontrat-emblem.png" width="36" height="36" alt="Kontrat" data-sidebar-brand-emblem hidden>
   <div class="sidebar__brand" data-sidebar-brand>
-    <div class="brand-logo" aria-label="Doke" data-sidebar-brand-logo>
-      <img src="assets/img/doke-logo-lockup.png" alt="Doke" />
+    <div class="brand-logo" aria-label="Kontrat" data-sidebar-brand-logo>
+      <img src="assets/img/kontrat-logo-lockup.png" alt="Kontrat" />
     </div>
     <div class="sidebar__quick-chip" data-sidebar-quick-chip hidden aria-label="Prioridade profissional">
       <a class="sidebar__quick-priority" href="perfil-profissional.html" data-sidebar-quick-priority data-sidebar-quick-target="profile" aria-live="polite">
@@ -407,6 +412,7 @@ const renderSharedSidebar = () => {
   ensureShellChromeContracts();
   if (sidebar.dataset.shellRendered === 'true') return;
   sidebar.innerHTML = SHARED_SIDEBAR_MARKUP;
+  sidebar.querySelector("[data-sidebar-brand-emblem]").hidden = !document.body.classList.contains("sidebar-collapsed");
   sidebar.dataset.shellRendered = 'true';
   sidebar.setAttribute('data-internal-sidebar', 'true');
   syncSidebarAdminLink();
@@ -893,16 +899,17 @@ const syncAuthUi = () => {
   if (!authService) return;
 
   const avatar = document.querySelector(".avatar");
-  const profileHandle = document.querySelector(".profile-dropdown__header");
+  const profileHeader = document.querySelector("[data-profile-menu] .profile-dropdown__header, [data-home-profile-menu] .profile-dropdown__header");
+  const profileHandle = profileHeader?.querySelector(".profile-dropdown__handle") || profileHeader;
   const session = authService.getSession();
 
   if (avatar) {
     if (session && session.user) {
-      avatar.textContent = session.user.initials || "DK";
+      avatar.textContent = session.user.initials || "K";
       avatar.title = session.user.email || session.user.phone || session.user.name;
     } else {
-      avatar.textContent = "DK";
-      avatar.title = "Conta Doke";
+      avatar.textContent = "K";
+      avatar.title = "Conta Kontrat";
     }
   }
 
@@ -916,7 +923,7 @@ const syncAuthUi = () => {
         .replace(/\s+/g, "");
       profileHandle.textContent = `@${handle || "conta"}`;
     } else {
-      profileHandle.textContent = "Conta Doke";
+      profileHandle.textContent = "Conta Kontrat";
     }
   }
 };
@@ -1282,6 +1289,8 @@ const getPrimaryNavigationLinks = () =>
   document.querySelectorAll('.sidebar a[href], .bottom-nav a[href], .doke-bottom-nav a[href], [data-header-nav][href]');
 
 const warmPriorityInternalViews = () => {
+  // Native navigation already owns its low-priority document prefetch.
+  if (!isInstantShellNavigationEnabled()) return;
   [
     'perfil-profissional.html',
     'meu-perfil.html',
@@ -1804,7 +1813,11 @@ const runViewInitializer = (label, initializer) => {
 };
 
 const syncLucideIcons = () => {
-  if (!window.lucide?.createIcons) return;
+  if (!window.lucide?.createIcons) {
+    // Optional icon library must not block the application or authentication startup.
+    document.querySelector('script[src*="unpkg.com/lucide"]')?.addEventListener("load", syncLucideIcons, { once: true });
+    return;
+  }
   try {
     window.lucide.createIcons();
   } catch (error) {

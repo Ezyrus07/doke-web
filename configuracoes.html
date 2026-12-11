@@ -3,25 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Doke | Configurações</title>
-  <link rel="stylesheet" href="assets/css/core/auth-prepaint-guard.css?v=20260719-auth-prepaint-v1">
+    <title>Kontrat | Configurações</title>
+  <link rel="stylesheet" href="assets/css/core/auth-prepaint-guard.css?v=20261210-8e88ade20a2a">
       <script src="assets/js/core/header-auth-surface-early.js?v=20260718-real-auth-only-v1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2" defer></script>
-  <link rel="stylesheet" href="assets/css/pages/configuracoes-foundation.css?v=20260716-static-shadow-clean-v1">
+  <link rel="stylesheet" href="assets/css/pages/configuracoes-foundation.css?v=20261208-domain-card-surfaces-v2">
+  <link rel="stylesheet" href="assets/css/components/search/workspace-search.css?v=20261204-workspace-anatomy-v1">
 <script>document.documentElement.classList.add('doke-mobile-shell-pending');</script>
     <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3" defer></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
  <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20260713-global-v1">
+  <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
+  <meta name="application-name" content="Kontrat">
+  <meta property="og:site_name" content="Kontrat">
 </head>
 
   <body data-page="configuracoes" class="doke-app-shell-page app-shell-page internal-shell-page settings-page-shell doke-settings-redesign settings-mobile-menu-mode settings-narrow-menu-mode doke-flow doke-settings-flow has-global-header">
-  <section class="doke-document-preloader" data-doke-document-preloader data-settings-document-preloader aria-label="Carregando Doke" aria-hidden="false">
+  <section class="doke-document-preloader" data-doke-document-preloader data-settings-document-preloader aria-label="Carregando Kontrat" aria-hidden="false">
     <div class="doke-document-preloader__mark">
-      <img class="doke-document-preloader__logo" src="assets/img/doke-logo-lockup.png" alt="Doke" decoding="async">
+      <img class="doke-document-preloader__logo" src="assets/img/kontrat-logo-lockup.png" alt="Kontrat" decoding="async">
     </div>
   </section>
     <div class="app-shell" data-shell-contract="app-shell">
@@ -32,6 +36,7 @@
           <div class="app-header__inner" data-header-inner>
             <div class="home-side-meta__group home-side-meta__group--primary app-header__group app-header__group--primary" data-header-slot="primary">
               <button class="home-side-meta__tablet-menu" type="button" data-mobile-home-menu-open aria-label="Abrir menu lateral" aria-expanded="false" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"></path><path d="M4 12h16"></path><path d="M4 17h16"></path></svg></button>
+              <h1 class="settings-header-title">Configurações</h1>
               <button class="home-side-meta__search" type="button" data-settings-mobile-search-toggle aria-controls="settings-sidebar-search" aria-expanded="false" aria-label="Focar busca de configurações"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="5.75"></circle><path d="m16 16 4 4"></path></svg></button>
               <button class="home-side-meta__location" type="button" aria-label="Alterar localização">
                 <span class="home-side-meta__location-text" data-topbar-location-value data-location-fallback="Belo Horizonte, MG">Belo Horizonte, MG</span>
@@ -41,11 +46,11 @@
             <div class="home-side-meta__group home-side-meta__group--secondary app-header__group app-header__group--secondary" data-header-slot="actions">
               <div class="home-side-meta__profile-wrap">
                 <button class="home-side-meta__profile" type="button" data-home-profile-menu-toggle aria-label="Abrir menu da conta" aria-expanded="false" aria-haspopup="true">
-                  <span class="home-side-meta__avatar doke-avatar">DK</span>
+                  <span class="home-side-meta__avatar doke-avatar">K</span>
                   <span class="home-side-meta__identity"><strong>Entrar</strong><span>Conta</span></span>
                 </button>
                 <div class="profile-dropdown profile-dropdown--home profile-dropdown--home-main doke-popover doke-menu" data-home-profile-menu hidden>
-                  <div class="profile-dropdown__header doke-popover">Conta Doke</div>
+                  <div class="profile-dropdown__header doke-popover">Conta Kontrat</div>
                   <div class="profile-dropdown__body doke-popover">
                     <a class="profile-dropdown__item doke-popover" href="meu-perfil.html">
                       <span class="profile-dropdown__icon doke-popover" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 19c1.2-3.2 3.7-4.8 7-4.8s5.8 1.6 7 4.8"></path></svg></span>
@@ -64,71 +69,91 @@
           </div>
         </header>
         <main class="page__content settings-main doke-page" aria-label="Configurações da conta">
+          <p class="sr-only" role="status" aria-atomic="true" data-settings-status>Carregando suas configurações…</p>
           <section class="settings-layout doke-settings-shell doke-page-shell doke-page-section" data-state-boundary="configuracoes" data-state-scope="configuracoes" data-view-state="loading" aria-busy="true">
-            <div class="doke-state-region doke-state-region--pending" data-state-region data-state-scope="configuracoes" aria-live="polite" hidden>
-              <p data-state-loading hidden class="doke-loading-state" data-settings-hydration-pending>Preparando suas configurações...</p>
-              <p data-state-empty hidden class="doke-empty-state">Nenhuma configuração disponível.</p>
-              <p data-state-error hidden class="doke-error-state">Não foi possível carregar as configurações.</p>
+            <div class="settings-nav-skeleton doke-page-hydration-skeleton" data-settings-nav-skeleton aria-hidden="true">
+              <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span>
+              <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span>
+              <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span>
             </div>
-            
-            <nav class="settings-sidebar doke-settings-shell__sidebar" aria-label="Menu de configurações" data-settings-hydration-ready hidden>
+            <nav class="settings-sidebar doke-settings-shell__sidebar" aria-label="Menu de configurações" data-settings-nav hidden>
               <div class="settings-sidebar-brand" aria-label="Cabeçalho das configurações">
-                <h1 class="settings-sidebar__title">Configurações</h1>
+                <h1 class="settings-sidebar__title workspace-title">Configurações</h1>
                 <p class="settings-sidebar__subtitle">Conta e preferências</p>
-                <a class="settings-sidebar-return doke-btn doke-btn--ghost" href="meu-perfil.html" aria-label="Voltar para o perfil">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg><span>Perfil</span>
-                </a>
               </div>
 
-              <form class="settings-sidebar-search" role="search" aria-label="Pesquisar nas configurações">
-                <span class="settings-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"></circle><path d="m20 20-4.2-4.2"></path></svg></span>
+              <form class="doke-search-field workspace-search" role="search" aria-label="Pesquisar nas configurações" data-settings-search-form>
+                <button class="doke-search-field__icon doke-icon-btn doke-icon-btn--flat" type="submit" aria-label="Pesquisar nas configurações">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="5.75"></circle><path d="m16 16 4 4"></path></svg>
+                </button>
                 <label class="sr-only" for="settings-sidebar-search">Pesquisar configurações</label>
-                <input id="settings-sidebar-search" class="settings-sidebar-search__input doke-input" type="search" name="settings-search" placeholder="Pesquisar" autocomplete="off" data-settings-search-input />
+                <input id="settings-sidebar-search" class="doke-search-field__input" type="search" name="settings-search" placeholder="Pesquisar" autocomplete="off" data-settings-search-input />
+                <button class="doke-search-field__button doke-icon-btn doke-icon-btn--flat" type="button" aria-label="Limpar pesquisa" data-settings-search-clear disabled>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>
+                </button>
               </form>
+              <p class="settings-search-empty" data-settings-search-empty role="status" hidden>Nenhuma configuração encontrada.</p>
 
-              <div class="settings-sidebar__section">
-                <p class="settings-sidebar__label">Minha conta</p>
-                <button class="settings-sidebar__item is-active" type="button" data-settings-tab="profile" aria-selected="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.3"></circle><path d="M5 19c1.15-3.1 3.7-4.65 7-4.65S17.85 15.9 19 19"></path></svg><span>Perfil</span></button>
-                <button class="settings-sidebar__item" type="button" data-settings-tab="security" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 3.8 18 6v5.2c0 3.7-2.4 6.9-6 8.1-3.6-1.2-6-4.4-6-8.1V6l6-2.2Z"></path><path d="m9.7 11.9 1.6 1.6 3.4-3.8"></path></svg><span>Segurança</span></button>
-                <button class="settings-sidebar__item" type="button" data-settings-tab="payments" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2"></rect><path d="M4 10h16"></path><path d="M8 15h4"></path></svg><span>Pagamentos</span></button>
-              </div>
+              <div class="settings-sidebar__groups" data-settings-groups>
+                <div class="settings-sidebar__section">
+                  <p class="settings-sidebar__label">Minha conta</p>
+                  <button class="settings-sidebar__item is-active" type="button" data-settings-tab="profile" aria-selected="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.3"></circle><path d="M5 19c1.15-3.1 3.7-4.65 7-4.65S17.85 15.9 19 19"></path></svg><span>Perfil</span></button>
+                  <button class="settings-sidebar__item" type="button" data-settings-tab="security" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 3.8 18 6v5.2c0 3.7-2.4 6.9-6 8.1-3.6-1.2-6-4.4-6-8.1V6l6-2.2Z"></path><path d="m9.7 11.9 1.6 1.6 3.4-3.8"></path></svg><span>Segurança</span></button>
+                  <button class="settings-sidebar__item" type="button" data-settings-tab="payments" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2"></rect><path d="M4 10h16"></path><path d="M8 15h4"></path></svg><span>Pagamentos</span></button>
+                </div>
 
-              <div class="settings-sidebar__section">
-                <p class="settings-sidebar__label">Profissional</p>
-                <a class="settings-sidebar__item" href="tornar-profissional.html" data-settings-client-only hidden><svg viewBox="0 0 24 24"><path d="M9 7V5.7A1.7 1.7 0 0 1 10.7 4h2.6A1.7 1.7 0 0 1 15 5.7V7"></path><rect x="4" y="7" width="16" height="12" rx="2"></rect><path d="M4 12h16"></path></svg><span>Tornar-se profissional</span></a>
-                <button class="settings-sidebar__item" type="button" data-settings-tab="professional" data-settings-professional-only hidden aria-selected="false"><svg viewBox="0 0 24 24"><path d="M9 7V5.7A1.7 1.7 0 0 1 10.7 4h2.6A1.7 1.7 0 0 1 15 5.7V7"></path><rect x="4" y="7" width="16" height="12" rx="2"></rect><path d="M8 15h8"></path></svg><span>Perfil profissional</span></button>
-                <button class="settings-sidebar__item" type="button" data-settings-tab="availability" data-settings-professional-only hidden aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l2.6 2"></path></svg><span>Disponibilidade</span></button>
-              </div>
+                <div class="settings-sidebar__section">
+                  <p class="settings-sidebar__label">Profissional</p>
+                  <a class="settings-sidebar__item" href="tornar-profissional.html" data-settings-client-only hidden><svg viewBox="0 0 24 24"><path d="M9 7V5.7A1.7 1.7 0 0 1 10.7 4h2.6A1.7 1.7 0 0 1 15 5.7V7"></path><rect x="4" y="7" width="16" height="12" rx="2"></rect><path d="M4 12h16"></path></svg><span>Tornar-se profissional</span></a>
+                  <button class="settings-sidebar__item" type="button" data-settings-tab="professional" data-settings-professional-only hidden aria-selected="false"><svg viewBox="0 0 24 24"><path d="M9 7V5.7A1.7 1.7 0 0 1 10.7 4h2.6A1.7 1.7 0 0 1 15 5.7V7"></path><rect x="4" y="7" width="16" height="12" rx="2"></rect><path d="M8 15h8"></path></svg><span>Perfil profissional</span></button>
+                  <button class="settings-sidebar__item" type="button" data-settings-tab="availability" data-settings-professional-only hidden aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l2.6 2"></path></svg><span>Disponibilidade</span></button>
+                </div>
 
-              <div class="settings-sidebar__section">
-                <p class="settings-sidebar__label">Preferências</p>
-                <button class="settings-sidebar__item" type="button" data-settings-tab="notifications" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 4.75a4 4 0 0 0-4 4v2.1c0 .7-.24 1.38-.68 1.92L5.9 14.5h12.2l-1.42-1.73a3 3 0 0 1-.68-1.92v-2.1a4 4 0 0 0-4-4Z"></path><path d="M10 17.2a2.3 2.3 0 0 0 4 0"></path></svg><span>Notificações</span></button>
-                <button class="settings-sidebar__item" type="button" data-settings-tab="privacy" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="6" y="10" width="12" height="9" rx="2"></rect><path d="M9 10V7a3 3 0 0 1 6 0v3"></path></svg><span>Privacidade</span></button>
-                <button class="settings-sidebar__item" type="button" data-settings-tab="support" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M6 18.5v-11A2.5 2.5 0 0 1 8.5 5h7A2.5 2.5 0 0 1 18 7.5v4.8a2.5 2.5 0 0 1-2.5 2.5H11l-5 3.7Z"></path><path d="M9 9h6"></path><path d="M9 12h4"></path></svg><span>Suporte</span></button>
+                <div class="settings-sidebar__section">
+                  <p class="settings-sidebar__label">Preferências</p>
+                  <button class="settings-sidebar__item" type="button" data-settings-tab="notifications" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 4.75a4 4 0 0 0-4 4v2.1c0 .7-.24 1.38-.68 1.92L5.9 14.5h12.2l-1.42-1.73a3 3 0 0 1-.68-1.92v-2.1a4 4 0 0 0-4-4Z"></path><path d="M10 17.2a2.3 2.3 0 0 0 4 0"></path></svg><span>Notificações</span></button>
+                  <button class="settings-sidebar__item" type="button" data-settings-tab="privacy" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="6" y="10" width="12" height="9" rx="2"></rect><path d="M9 10V7a3 3 0 0 1 6 0v3"></path></svg><span>Privacidade</span></button>
+                  <button class="settings-sidebar__item" type="button" data-settings-tab="support" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M6 18.5v-11A2.5 2.5 0 0 1 8.5 5h7A2.5 2.5 0 0 1 18 7.5v4.8a2.5 2.5 0 0 1-2.5 2.5H11l-5 3.7Z"></path><path d="M9 9h6"></path><path d="M9 12h4"></path></svg><span>Suporte</span></button>
+                </div>
               </div>
             </nav>
 
-            <div class="settings-content doke-settings-shell__content" data-settings-hydration-ready hidden>
+            <div class="settings-content doke-settings-shell__content" >
               <div class="settings-panel-topbar" aria-label="Navegação da seção de configurações">
-                <button class="home-side-meta__alert detail-standard-topbar__back settings-panel-back doke-icon-btn doke-icon-btn--soft" type="button" data-settings-mobile-back data-settings-panel-back aria-label="Voltar para configurações">
+                <button class="detail-standard-topbar__back settings-panel-back doke-icon-btn doke-icon-btn--soft" type="button" data-settings-mobile-back data-settings-panel-back aria-label="Voltar para configurações">
                   <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"></path></svg>
                 </button>
               </div>
+              <div class="settings-feedback" data-settings-feedback data-settings-communication="loading" hidden>
+                <section class="doke-error-state doke-state-region--pending" data-settings-error hidden aria-labelledby="settings-load-error">
+                  <strong class="doke-state__title" id="settings-load-error" data-settings-error-message>Não foi possível carregar suas configurações.</strong>
+                  <button class="doke-btn doke-btn--secondary" type="button" data-settings-retry disabled>Tentar novamente</button>
+                </section>
+
+              </div>
+              <section class="settings-panel-bootstrap doke-page-hydration-skeleton doke-page-hydration-skeleton__surface" data-settings-hydration-pending aria-hidden="true">
+                <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span>
+                <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span>
+                <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span>
+                <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span>
+                <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span>
+                <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span>
+              </section>
+              <div class="settings-panels" data-settings-panels data-settings-hydration-ready hidden data-settings-panel-skeleton aria-hidden="true" inert>
               <section class="settings-panel is-active" data-settings-panel="profile" aria-labelledby="settings-profile-title">
                 <article class="settings-card settings-card--profile doke-settings-surface doke-profile-card">
                   <header class="settings-card__header doke-settings-surface__header">
                     <div>
-                      <h1 id="settings-profile-title">Perfil</h1>
-                      <p>Edite as informações públicas usadas no seu perfil e nas áreas transacionais da Doke.</p>
+                      <h1 id="settings-profile-title" tabindex="-1">Perfil</h1>
+                      <p>Edite as informações públicas usadas no seu perfil e nas áreas transacionais da Kontrat.</p>
                     </div>
                   </header>
 
                   <div class="settings-card__body doke-settings-surface__body">
                     <section class="settings-profile-block settings-profile-section settings-profile-section--identity" aria-labelledby="settings-avatar-title">
                       <div class="settings-block-copy settings-profile-section__header">
-                        <span class="settings-profile-section__kicker">Identidade</span>
                         <h2 id="settings-avatar-title">Identidade visual</h2>
-                        <p>Atualize sua foto e sua capa. No modo local, use imagens de até 120 KB.</p>
+                        <p>Escolha imagens de até 5 MB. Se o envio estiver no modo local, o limite é de 120 KB.</p>
                       </div>
                       <div class="settings-media-editor">
                         <div class="settings-avatar-upload">
@@ -137,13 +162,13 @@
                             <span class="settings-avatar__fallback" data-settings-profile-initials aria-hidden="true">DK</span>
                           </div>
                           <div class="settings-avatar-upload__actions">
-                            <label class="doke-btn doke-btn--ghost">Alterar foto<input class="sr-only doke-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-settings-profile-media="avatar" /></label>
+                            <label class="doke-btn doke-btn--ghost">Alterar foto<input class="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-settings-profile-media="avatar" /></label>
                           </div>
                         </div>
                         <div class="settings-cover-upload">
                           <div class="settings-cover-preview" aria-label="Capa do perfil atual"><img data-settings-profile-cover alt="" hidden /><span data-settings-profile-cover-fallback>Sem capa</span></div>
                           <div class="settings-avatar-upload__actions">
-                            <label class="doke-btn doke-btn--ghost">Alterar capa<input class="sr-only doke-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-settings-profile-media="cover" /></label>
+                            <label class="doke-btn doke-btn--ghost">Alterar capa<input class="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-settings-profile-media="cover" /></label>
                           </div>
                         </div>
                         <p class="settings-form-message" data-settings-media-feedback role="status" aria-live="polite" hidden></p>
@@ -152,7 +177,6 @@
 
                     <form class="settings-form settings-profile-section settings-profile-section--public" aria-label="Dados públicos do perfil" data-settings-profile-form>
                       <div class="settings-section-heading settings-profile-section__header">
-                        <span class="settings-profile-section__kicker">Perfil público</span>
                         <h2>Dados públicos</h2>
                         <p>Essas informações aparecem no seu perfil e identificam você em pedidos, mensagens e publicações.</p>
                       </div>
@@ -167,19 +191,9 @@
                       </div>
                       <p class="settings-form-message" role="alert" data-settings-profile-error></p>
                     </form>
-
-                    <section class="settings-pro-cta" aria-labelledby="settings-pro-cta-title">
-                      <div>
-                        <span class="settings-pro-cta__eyebrow">Modo profissional</span>
-                        <h2 id="settings-pro-cta-title">Quer oferecer serviços no Doke?</h2>
-                        <p>O cadastro profissional será tratado em um fluxo separado e não altera automaticamente seu perfil base.</p>
-                      </div>
-                      <a class="settings-action settings-action--primary doke-btn doke-btn--primary" href="tornar-profissional.html">Tornar-se profissional</a>
-                    </section>
                   </div>
 
                   <footer class="settings-card__footer doke-settings-surface__footer">
-                    <a class="settings-action settings-action--secondary doke-btn doke-btn--ghost" href="meu-perfil.html">Voltar ao perfil</a>
                     <button class="settings-action settings-action--primary doke-btn doke-btn--primary" type="button" data-settings-save-profile data-action-state="idle" data-action-loading-label="Salvando alterações" aria-busy="false">Salvar alterações</button>
                   </footer>
                 </article>
@@ -196,7 +210,6 @@
                   <div class="settings-card__body settings-card__body--compact doke-settings-surface__body">
                     <section class="settings-content-section" aria-labelledby="settings-security-access-title">
                       <header class="settings-content-section__header">
-                        <span class="settings-content-section__eyebrow">Proteção da conta</span>
                         <h2 id="settings-security-access-title">Acesso e autenticação</h2>
                         <p>Reforce a entrada na conta e acompanhe tentativas de acesso importantes.</p>
                       </header>
@@ -217,7 +230,6 @@
                     </section>
                     <section class="settings-content-section" aria-labelledby="settings-security-session-title">
                       <header class="settings-content-section__header">
-                        <span class="settings-content-section__eyebrow">Sessões</span>
                         <h2 id="settings-security-session-title">Dispositivo atual</h2>
                         <p>Revise a sessão ativa e encerre o acesso quando necessário.</p>
                       </header>
@@ -241,14 +253,13 @@
                       <h1 id="settings-payments-title">Pagamentos</h1>
                       <p>Gerencie preferências de pagamento, PIX e comprovantes sem alterar o fluxo financeiro real.</p>
                     </div>
-                    <a class="settings-action settings-action--primary doke-btn doke-btn--primary" href="carteira.html">Abrir carteira</a>
+                    <a class="settings-action settings-action--secondary doke-btn doke-btn--tonal" href="carteira.html">Abrir carteira</a>
                   </header>
                   <div class="settings-card__body settings-card__body--compact doke-settings-surface__body">
                     <section class="settings-content-section" aria-labelledby="settings-payments-methods-title">
                       <header class="settings-content-section__header">
-                        <span class="settings-content-section__eyebrow">Métodos</span>
                         <h2 id="settings-payments-methods-title">Pagamentos e recebimentos</h2>
-                        <p>Defina como o Doke deve priorizar pagamentos, comprovantes e repasses no modo local.</p>
+                        <p>Defina como o Kontrat deve priorizar pagamentos, comprovantes e repasses no modo local.</p>
                       </header>
                       <div class="settings-rows">
                       <div class="settings-list-item settings-list-item--method">
@@ -265,14 +276,13 @@
                     </section>
                     <section class="settings-content-section" aria-labelledby="settings-payments-preferences-title">
                       <header class="settings-content-section__header">
-                        <span class="settings-content-section__eyebrow">Preferências</span>
                         <h2 id="settings-payments-preferences-title">Configuração financeira</h2>
                         <p>Organize PIX, repasses e informações exibidas nos comprovantes.</p>
                       </header>
                     <form class="settings-form" aria-label="Preferências de pagamentos">
                       <div class="settings-form-grid">
                         <label class="settings-field doke-field"><span>Método preferido</span><select class="doke-select" data-ui-select name="preferredMethod" data-settings-field="payments.preferredMethod"><option>Cartão principal</option><option>PIX</option><option>Escolher em cada pedido</option></select></label>
-                        <label class="settings-field doke-field"><span>Chave PIX</span><input class="doke-input" type="text" name="pixKey" placeholder="CPF, e-mail, telefone ou chave aleatória" data-settings-field="payments.pixKey" /></label>
+                        <label class="settings-field doke-field"><span>Chave PIX</span><input class="doke-input" type="text" name="pixKey" placeholder="CPF, e-mail, tel. ou aleatória" data-settings-field="payments.pixKey" /></label>
                         <label class="settings-field doke-field"><span>Repasse profissional</span><select class="doke-select" data-ui-select name="payoutSchedule" data-settings-field="payments.payoutSchedule"><option>Após conclusão do pedido</option><option>Semanal</option><option>Mensal</option></select></label>
                         <label class="settings-field doke-field"><span>Nome no comprovante</span><input class="doke-input" type="text" name="receiptDisplayName" placeholder="Ex: Gabriel Pinturas" data-settings-field="payments.receiptDisplayName" /></label>
                       </div>
@@ -290,12 +300,11 @@
                     </section>
                     <div class="settings-inline-note">
                       <div><h2>Histórico financeiro</h2><p>Recibos, comprovantes e recebíveis continuam disponíveis na carteira.</p></div>
-                      <a class="settings-action settings-action--secondary doke-btn doke-btn--ghost" href="carteira.html">Ver carteira</a>
                     </div>
                   </div>
                   <footer class="settings-card__footer doke-settings-surface__footer">
                     <button class="settings-action settings-action--secondary doke-btn doke-btn--ghost" type="button" data-settings-reset-panel="payments">Cancelar</button>
-                    <button class="settings-action settings-action--primary doke-btn doke-btn--primary" type="button" data-settings-save-panel="payments" data-action-state="idle" aria-busy="false">Salvar pagamentos</button>
+                    <button class="settings-action settings-action--primary doke-btn doke-btn--primary" type="button" data-settings-save-panel="payments" data-action-state="idle" data-action-loading-label="Salvando pagamentos" aria-busy="false">Salvar pagamentos</button>
                   </footer>
                 </article>
               </section>
@@ -305,7 +314,7 @@
                   <header class="settings-card__header doke-settings-surface__header">
                     <div>
                       <h1 id="settings-professional-title">Tornar-se profissional</h1>
-                      <p>Complete seus dados para anunciar serviços, receber pedidos e construir reputação no Doke.</p>
+                      <p>Complete seus dados para anunciar serviços, receber pedidos e construir reputação na Kontrat.</p>
                     </div>
                     <span class="settings-status-badge doke-badge doke-badge--warning">Cadastro incompleto</span>
                   </header>
@@ -360,7 +369,7 @@
                       <div class="settings-form-grid">
                         <label class="settings-field doke-field"><span>Cidade base</span><input class="doke-input" type="text" name="baseCity" placeholder="Informe sua cidade base" data-settings-field="professional.baseCity" /></label>
                         <label class="settings-field doke-field"><span>Raio de atendimento</span><select class="doke-select" data-ui-select name="serviceRadius" data-settings-field="professional.serviceRadius"><option>Até 5 km</option><option>Até 10 km</option><option>Até 20 km</option><option>Toda a cidade</option></select></label>
-                        <label class="settings-field settings-field--full doke-field"><span>Bairros atendidos</span><input class="doke-input" type="text" name="neighborhoods" placeholder="Ex: Pituba, Barra, Rio Vermelho, Centro" data-settings-field="professional.neighborhoods" /></label>
+                        <label class="settings-field settings-field--full doke-field"><span>Bairros atendidos</span><input class="doke-input" type="text" name="neighborhoods" placeholder="Ex.: Pituba, Barra, Centro" data-settings-field="professional.neighborhoods" /></label>
                       </div>
                     </section>
 
@@ -394,7 +403,7 @@
                       </div>
                       <div class="settings-rows settings-rows--compact">
                         <label class="settings-list-item settings-list-item--clickable">
-                          <div><h2>Receber novos pedidos</h2><p>Permitir solicitações de orçamento pelo Doke.</p></div>
+                          <div><h2>Receber novos pedidos</h2><p>Permitir solicitações de orçamento pela Kontrat.</p></div>
                           <span class="toggle-switch doke-switch"><input class="doke-switch__input" type="checkbox" checked data-settings-field="professional.receiveOrders" /><span></span></span>
                         </label>
                         <label class="settings-list-item settings-list-item--clickable">
@@ -461,7 +470,7 @@
                         <p>Escolha por quais fluxos clientes podem conversar, solicitar e acompanhar serviços.</p>
                       </header>
                       <div class="settings-rows settings-rows--compact" aria-label="Canais aceitos">
-                        <label class="settings-list-item settings-list-item--clickable"><div><h2>Chat Doke</h2><p>Permitir atendimento pelo chat interno.</p></div><span class="toggle-switch doke-switch"><input class="doke-switch__input" type="checkbox" checked data-settings-field="availability.channelChat" /><span></span></span></label>
+                        <label class="settings-list-item settings-list-item--clickable"><div><h2>Chat Kontrat</h2><p>Permitir atendimento pelo chat interno.</p></div><span class="toggle-switch doke-switch"><input class="doke-switch__input" type="checkbox" checked data-settings-field="availability.channelChat" /><span></span></span></label>
                         <label class="settings-list-item settings-list-item--clickable"><div><h2>Orçamento por pedido</h2><p>Receber solicitações formais com serviço, endereço e detalhes.</p></div><span class="toggle-switch doke-switch"><input class="doke-switch__input" type="checkbox" checked data-settings-field="availability.channelOrders" /><span></span></span></label>
                         <label class="settings-list-item settings-list-item--clickable"><div><h2>Atualização pós-serviço</h2><p>Permitir avisos de conclusão, comprovante e avaliação.</p></div><span class="toggle-switch doke-switch"><input class="doke-switch__input" type="checkbox" checked data-settings-field="availability.channelUpdates" /><span></span></span></label>
                       </div>
@@ -481,17 +490,16 @@
                       <h1 id="settings-support-title">Suporte</h1>
                       <p>Organize como você quer acionar ajuda e salve um rascunho de atendimento local.</p>
                     </div>
-                    <a class="settings-action settings-action--primary doke-btn doke-btn--primary" href="ajuda.html">Abrir central de ajuda</a>
+                    <a class="settings-action settings-action--secondary doke-btn doke-btn--tonal" href="ajuda.html">Abrir central de ajuda</a>
                   </header>
                   <div class="settings-card__body settings-card__body--compact doke-settings-surface__body">
                     <section class="settings-content-section" aria-labelledby="settings-support-request-title">
                       <header class="settings-content-section__header">
-                        <span class="settings-content-section__eyebrow">Atendimento</span>
                         <h2 id="settings-support-request-title">Contato e contexto do pedido</h2>
                         <p data-settings-support-summary>Preferência local para suporte e acompanhamento de dúvidas.</p>
                       </header>
                       <div class="settings-form-grid" aria-label="Preferências de suporte">
-                        <label class="settings-field doke-field"><span>Canal preferido</span><select class="doke-select" data-ui-select name="supportChannel" data-settings-field="support.preferredChannel"><option>Chat Doke</option><option>Email</option><option>WhatsApp</option><option>Central de ajuda</option></select></label>
+                        <label class="settings-field doke-field"><span>Canal preferido</span><select class="doke-select" data-ui-select name="supportChannel" data-settings-field="support.preferredChannel"><option value="Chat Doke">Chat Kontrat</option><option>Email</option><option>WhatsApp</option><option>Central de ajuda</option></select></label>
                         <label class="settings-field doke-field"><span>Assunto principal</span><select class="doke-select" data-ui-select name="supportTopic" data-settings-field="support.topic"><option>Pedido ou orçamento</option><option>Pagamento ou carteira</option><option>Perfil profissional</option><option>Conta e segurança</option><option>Comunidade</option><option>Outro assunto</option></select></label>
                         <label class="settings-field doke-field"><span>Email de retorno</span><input class="doke-input" type="email" name="supportEmail" placeholder="voce@email.com" data-settings-field="support.contactEmail" /></label>
                         <label class="settings-field settings-field--full doke-field"><span>Resumo do pedido</span><textarea class="doke-textarea" name="supportMessage" rows="4" placeholder="Descreva rapidamente o que aconteceu para facilitar o atendimento." data-settings-field="support.message"></textarea></label>
@@ -500,7 +508,6 @@
 
                     <section class="settings-content-section" aria-labelledby="settings-support-permissions-title">
                       <header class="settings-content-section__header">
-                        <span class="settings-content-section__eyebrow">Permissões</span>
                         <h2 id="settings-support-permissions-title">Dados compartilhados no atendimento</h2>
                         <p>Controle quais informações podem acompanhar sua solicitação de suporte.</p>
                       </header>
@@ -524,7 +531,7 @@
                   </div>
                   <footer class="settings-card__footer doke-settings-surface__footer">
                     <button class="settings-action settings-action--secondary doke-btn doke-btn--ghost" type="button" data-settings-reset-panel="support">Cancelar</button>
-                    <button class="settings-action settings-action--primary doke-btn doke-btn--primary" type="button" data-settings-save-panel="support" data-action-state="idle" aria-busy="false">Salvar suporte</button>
+                    <button class="settings-action settings-action--primary doke-btn doke-btn--primary" type="button" data-settings-save-panel="support" data-action-state="idle" data-action-loading-label="Salvando suporte" aria-busy="false">Salvar suporte</button>
                   </footer>
                 </article>
               </section>
@@ -540,7 +547,6 @@
                   <div class="settings-card__body settings-card__body--compact doke-settings-surface__body">
                     <section class="settings-content-section" aria-labelledby="settings-notifications-activity-title">
                       <header class="settings-content-section__header">
-                        <span class="settings-content-section__eyebrow">Atividade</span>
                         <h2 id="settings-notifications-activity-title">Conversas e transações</h2>
                         <p>Escolha quais mudanças operacionais devem gerar alertas.</p>
                       </header>
@@ -578,18 +584,16 @@
                   <div class="settings-card__body settings-card__body--compact doke-settings-surface__body">
                     <section class="settings-content-section" aria-labelledby="settings-privacy-visibility-title">
                       <header class="settings-content-section__header">
-                        <span class="settings-content-section__eyebrow">Visibilidade</span>
                         <h2 id="settings-privacy-visibility-title">Descoberta do perfil</h2>
-                        <p>Defina como seu perfil aparece para outras pessoas dentro da Doke.</p>
+                        <p>Defina como seu perfil aparece para outras pessoas na Kontrat.</p>
                       </header>
                       <div class="settings-rows">
-                        <label class="settings-list-item settings-list-item--clickable"><div><h2>Perfil público</h2><p>Permitir que usuários encontrem seu perfil no Doke.</p></div><span class="toggle-switch doke-switch"><input class="doke-switch__input" type="checkbox" checked data-settings-preference="privacy.publicProfile" /><span></span></span></label>
+                        <label class="settings-list-item settings-list-item--clickable"><div><h2>Perfil público</h2><p>Permitir que usuários encontrem seu perfil na Kontrat.</p></div><span class="toggle-switch doke-switch"><input class="doke-switch__input" type="checkbox" checked data-settings-preference="privacy.publicProfile" /><span></span></span></label>
                         <label class="settings-list-item settings-list-item--clickable"><div><h2>Aparecer na busca</h2><p>Permitir descoberta em resultados e recomendações.</p></div><span class="toggle-switch doke-switch"><input class="doke-switch__input" type="checkbox" checked data-settings-preference="privacy.searchable" /><span></span></span></label>
                       </div>
                     </section>
                     <section class="settings-content-section" aria-labelledby="settings-privacy-contact-title">
                       <header class="settings-content-section__header">
-                        <span class="settings-content-section__eyebrow">Contato</span>
                         <h2 id="settings-privacy-contact-title">Dados compartilhados</h2>
                         <p>Controle quando informações de contato ficam disponíveis em uma transação.</p>
                       </header>
@@ -606,6 +610,7 @@
                   </footer>
                 </article>
               </section>
+              </div>
             </div>
           </section>
         </main>
@@ -621,8 +626,8 @@
     <script src="assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1" defer></script>
     <script src="assets/js/core/app.js?v=20260719-notification-live-sync-v1" defer></script>
     <script src="assets/js/components/operational-event-toast.js?v=20260702-sidebar-quick-alert-flow-v1" defer></script>
-    <script src="assets/js/core/page-hydration.js?v=20260713-shared-page-hydration-v1" defer></script>
-    <script src="assets/js/core/stable-shell-router.js?v=20260721-profile-atomic-route-v1" defer></script>
+    <script src="assets/js/core/page-hydration.js?v=20261205-home-results-loading-r1" defer></script>
+    <script src="assets/js/core/stable-shell-router.js?v=20261205-home-results-loading-r1" defer></script>
     <script src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture" defer></script>
     <script src="assets/js/ui/mobile-drawer.js" defer></script>
     <script src="assets/js/ui/mobile-drawer-standard.js?v=20260701-drawer-detail-contract-v1" defer></script>
@@ -637,10 +642,11 @@
     <script src="assets/js/services/mock-data-service.js?v=20260501-stage31-domain-services" defer></script>
     <script src="assets/js/repositories/users-repository.js?v=20260717-professional-activation-v2" defer></script>
     <script src="assets/js/services/profile-service.js?v=20260719-profile-media-storage-v1" defer></script>
-    <script src="assets/js/pages/configuracoes.js?v=20260714-profile-lifecycle-v1" defer></script>
+    <script src="assets/js/pages/configuracoes.js?v=20261205-settings-loading-r1" defer></script>
     <script src="assets/js/services/search-service.js?v=20260501-stage31-domain-services" defer></script>
     <script src="assets/js/services/order-service.js?v=20260501-stage31-domain-services" defer></script>
-    <script src="assets/js/services/message-service.js?v=20260501-stage31-domain-services" defer></script>
+    <script src="assets/js/services/message-command-executor.js?v=20260802-msg-a07-v1"></script>
+  <script src="assets/js/services/message-service.js?v=20261211-conversations-v1" defer></script>
     <script src="assets/js/services/community-service.js?v=20260501-stage31-domain-services" defer></script>
     <script src="assets/js/services/notification-service.js?v=20260501-stage31-domain-services" defer></script>
     <script src="assets/js/services/wallet-service.js?v=20260702-wallet-release-on-completion-v1" defer></script>

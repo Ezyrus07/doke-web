@@ -4,12 +4,13 @@
   This file is a manifest only. Do not add visual rules here.
 */
 
-@import url("../core/index.css?v=20260715-control-elevation-scope-v1");
+@import url("../core/index.css?v=20261208-domain-card-surfaces-v2");
+@import url("../components/search/search-bar.css?v=20261206-community-search-v1");
 @import url("./app-shell.css?v=20260715-control-elevation-scope-v1");
 @import url("./internal-shell.css?v=20260716-global-sidebar-authority-v1");
 @import url("../components/cards/card-grid-contract.css");
 @import url("../components/forms-actions/form-action-contract.css");
-@import url("../components/forms/form-stepper-compact.css?v=20260721-form-stepper-compact-v1");
+@import url("../components/forms/form-stepper-compact.css?v=20261205-form-composition-r4");
 @import url("../components/overlays/overlay-contract.css?v=20260715-modal-clean-lote2");
 @import url("../components/ui-surface-system.css?v=20260715-control-elevation-scope-v1");
 @import url("../patterns/responsive-layout-guards.css");
@@ -18,15 +19,15 @@
    Shared layout/shell stability contracts are loaded before the page CSS so
    comunidade.css and comunidade/mobile-shell.css remain the local composition authority during visual validation. */
 @import url("../components/layout/doke-layout-system.css?v=20260501-layout-system-v1");
-@import url("../components/domain/doke-domain-cards.css?v=20260723-sec-001-v1");
-@import url("../components/flows/doke-product-flows.css?v=20260723-sec-001-v1");
+@import url("../components/domain/doke-domain-cards.css?v=20261208-card-surface-v1");
+@import url("../components/flows/doke-product-flows.css?v=20261210-a90149881bf0");
 @import url("../components/shell/responsive-boundary.css?v=20260501-responsive-boundary-v1");
 @import url("../components/shell/desktop-base-stability.css?v=20260501-desktop-base-stability-v1");
 @import url("../components/shell/mobile-base-stability.css?v=20260501-mobile-base-stability-v1");
 
-@import url("./comunidade.css?v=20260721-community-membership-visibility-v1");
+@import url("./comunidade.css?v=20261208-discovery-hydration-v1");
 @import url("./comunidade/mobile-shell.css");
-@import url("./internal-action-surfaces.css?v=20260613-shared-context-actions-v1");
+@import url("./internal-action-surfaces.css?v=20261208-visual-audit-v2");
 @import url("./internal-list-pages.css?v=20260613-shared-context-actions-v1");
 @import url("./internal-page-header.css?v=20260613-shared-context-actions-v1");
 @import url("../core/responsive-foundation.css");
@@ -36,10 +37,10 @@
 @import url("../components/panels/mobile-panel.css");
 @import url("../components/cards/card-system.css");
 @import url("../core/responsive-audit.css");
-@import url("../components/identity/avatar.css");
-@import url("../layout/page-rail-authority.css?v=20260614-responsive-header-control-rail-v1");
-@import url("../components/overlays/modal-visual-contract.css?v=20260715-control-elevation-scope-v1");
-@import url("../components/states/empty-state-system.css?v=20260708-empty-state-system-v1");
+@import url("../components/identity/avatar.css?v=20261210-ab1aa7f271dc");
+@import url("../layout/page-rail-authority.css?v=20261210-7124a0b8bc3b");
+@import url("../components/overlays/modal-visual-contract.css?v=20261211-native-backdrop-v1");
+@import url("../components/states/empty-state-system.css?v=20261208-domain-card-surfaces-v2");
 
 
 /* Community boot contract: keep the canonical Doke document preloader above the
@@ -65,139 +66,4 @@ html.doke-community-document-reload body[data-page="comunidade"] .doke-document-
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-}
-
-/* 2026-07-13 community mobile hydration contract.
-   Skeletons mirror the real compact/discovery cards and never remain visible
-   after the page leaves the loading state. */
-body[data-page="comunidade"]:not([data-community-skeleton-visible="true"]) [data-community-hydration-skeleton],
-body[data-page="comunidade"][data-data-state="hydrated"] [data-community-hydration-skeleton],
-body[data-page="comunidade"][data-data-state="error"] [data-community-hydration-skeleton] {
-  display: none;
-}
-
-@media (max-width: 760px) {
-  body[data-page="comunidade"] [data-community-hydration-skeleton]:not([hidden]) {
-    display: grid;
-    gap: 24px;
-    padding: 16px var(--doke-mobile-shell-edge, 18px) 110px;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__section {
-    display: grid;
-    gap: 12px;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__section-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__heading {
-    inline-size: 52%;
-    block-size: 18px;
-    border-radius: 999px;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__view-all {
-    inline-size: 72px;
-    block-size: 14px;
-    border-radius: 999px;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__cards {
-    display: grid;
-    gap: 12px;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__card {
-    margin: 0;
-    padding: 14px;
-    min-block-size: 0;
-    border-radius: var(--radius-lg, 20px);
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__card--compact {
-    display: grid;
-    grid-template-columns: 76px minmax(0, 1fr);
-    gap: 12px;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__compact-media {
-    inline-size: 76px;
-    block-size: 76px;
-    border-radius: 16px;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__compact-copy {
-    display: grid;
-    align-content: center;
-    gap: 8px;
-    min-inline-size: 0;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__line {
-    display: block;
-    inline-size: 100%;
-    block-size: 11px;
-    border-radius: 999px;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__line--title {
-    inline-size: 72%;
-    block-size: 15px;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__line--short {
-    inline-size: 48%;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__compact-action,
-  body[data-page="comunidade"] .communities-hydration-skeleton__button {
-    inline-size: 104px;
-    block-size: 32px;
-    border-radius: 999px;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__subtitle {
-    inline-size: 68%;
-    block-size: 11px;
-    border-radius: 999px;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__filters {
-    display: flex;
-    gap: 8px;
-    overflow: hidden;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__filters > span {
-    flex: 0 0 88px;
-    block-size: 34px;
-    border-radius: 999px;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__cards--discover {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__card--discover {
-    display: grid;
-    grid-template-columns: 92px minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
-    gap: 8px 12px;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__media {
-    grid-row: 1 / -1;
-    inline-size: 92px;
-    block-size: 92px;
-    border-radius: 16px;
-  }
-
-  body[data-page="comunidade"] .communities-hydration-skeleton__code {
-    display: none;
-  }
 }

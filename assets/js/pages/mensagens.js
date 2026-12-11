@@ -348,7 +348,7 @@
           status: "Pagamento em garantia",
           state: "paid",
           kicker: "Execução em andamento",
-          text: message.text || "O pagamento está protegido pela Doke. Solicite a conclusão somente depois de finalizar o serviço.",
+          text: message.text || "O pagamento está protegido pela Kontrat. Solicite a conclusão somente depois de finalizar o serviço.",
           details: ["Pagamento em garantia", message.installments || "À vista"],
           note: "A solicitação permitirá que o cliente confirme a entrega ou relate um problema.",
           actionHtml: '<button class="message-bubble__charge-pay is-complete doke-btn doke-btn--success" type="button" data-message-request-completion>Solicitar conclusão</button>' + getChargeReceiptActionHtml(conversation, message),
@@ -361,7 +361,7 @@
         state: "pending",
         kicker: "Pagamento pendente",
         text: message.text || "A cobrança foi enviada ao cliente e ainda aguarda pagamento.",
-        details: ["Pagamento pela Doke", message.installments || "À vista"],
+        details: ["Pagamento pela Kontrat", message.installments || "À vista"],
         note: "O atendimento continua em andamento; pagamento ainda não confirmado.",
         actionHtml: '<span class="message-bubble__charge-meta">Aguardando cliente</span>',
         passive: true
@@ -375,7 +375,7 @@
         state: "reviewed",
         kicker: "Fluxo concluído",
         text: message.text || "O atendimento foi concluído e avaliado.",
-        details: ["Pagamento seguro pela Doke", message.installments || "À vista"],
+        details: ["Pagamento seguro pela Kontrat", message.installments || "À vista"],
         note: "Fluxo encerrado com avaliação registrada.",
         actionHtml: getChargeReceiptActionHtml(conversation, message),
         passive: true
@@ -388,7 +388,7 @@
         state: "completed",
         kicker: "Atendimento concluído",
         text: message.text || "A conclusão foi confirmada e o pagamento em garantia foi liberado.",
-        details: ["Pagamento seguro pela Doke", message.installments || "À vista"],
+        details: ["Pagamento seguro pela Kontrat", message.installments || "À vista"],
         note: "Avalie o atendimento para encerrar o fluxo.",
         actionHtml: '<button class="message-bubble__charge-pay is-done doke-btn doke-btn--ghost" type="button" data-message-review>Avaliar</button>' + getChargeReceiptActionHtml(conversation, message),
         passive: false
@@ -426,8 +426,8 @@
         status: "Pagamento em garantia",
         state: "paid",
         kicker: "Atendimento em execução",
-        text: message.text || "O pagamento está protegido pela Doke enquanto o profissional executa o serviço.",
-        details: ["Pagamento seguro pela Doke", message.installments || "À vista"],
+        text: message.text || "O pagamento está protegido pela Kontrat enquanto o profissional executa o serviço.",
+        details: ["Pagamento seguro pela Kontrat", message.installments || "À vista"],
         note: "A confirmação será liberada quando o profissional solicitar a conclusão.",
         actionHtml: '<span class="message-bubble__charge-meta">Aguardando conclusão</span>' + getChargeReceiptActionHtml(conversation, message),
         passive: true
@@ -439,7 +439,7 @@
       state: "pending",
       kicker: "Pagamento pendente",
       text: message.text || "A cobrança foi emitida com base na proposta aprovada.",
-      details: ["Pagamento seguro pela Doke", message.installments || "À vista"],
+      details: ["Pagamento seguro pela Kontrat", message.installments || "À vista"],
       note: "O pagamento será confirmado apenas na etapa própria.",
       actionHtml: '<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-pay>Pagar agora</button>',
       passive: false
@@ -493,24 +493,37 @@
     return `<span class="message-author-avatar doke-avatar" aria-hidden="true">${escapeHtml(author?.initials || 'DK')}</span>`;
   };
 
+  // Links temporários dos anexos guardados: o servidor devolve só o caminho do arquivo.
+  const attachmentUrlCache = new Map();
+  const ATTACHMENT_URL_LIFETIME_MS = 240000;
+  const ATTACHMENT_URL_RETRY_MS = 60000;
+  const applyCachedAttachmentUrls = (attachment) => {
+    if (!attachment?.path || attachment.url) return attachment;
+    const cached = attachmentUrlCache.get(attachment.path);
+    if (!cached || !cached.url || cached.expiresAt <= Date.now()) return attachment;
+    return { ...attachment, url: cached.url, downloadUrl: cached.downloadUrl || cached.url, previewable: true };
+  };
+
   const normalizeLocalMessage = (message, conversation) => {
     const currentUserId = getCurrentUserId();
-    const mine = message?.mine === true || Boolean(currentUserId && message?.senderId && String(message.senderId) === String(currentUserId));
+    const senderId = message?.senderId || message?.authorId || '';
+    const mine = senderId ? Boolean(currentUserId && String(senderId) === String(currentUserId)) : message?.mine === true;
     const attachmentRepository = window.Doke?.repositories?.attachments;
     const rawAttachments = Array.isArray(message?.attachments)
       ? message.attachments
       : message?.attachment
         ? [message.attachment]
         : [];
-    const attachments = attachmentRepository?.normalizeAll
+    const attachments = (attachmentRepository?.normalizeAll
       ? attachmentRepository.normalizeAll(rawAttachments)
-      : rawAttachments;
+      : rawAttachments).map(applyCachedAttachmentUrls);
     const attachment = attachments[0] || null;
-    const type = message?.type || (attachment && /^image\//i.test(attachment.type || "") ? "image" : attachment ? "attachment" : "text");
+    const type = message?.type || (attachment && /^image\//i.test(attachment.type || "") ? "image" : attachment && /^audio\//i.test(attachment.type || "") ? "audio" : attachment ? "attachment" : "text");
+    const attachmentSeconds = Number(attachment?.duration) || 0;
     return {
       id: message?.id || "",
       senderId: message?.senderId || message?.authorId || "",
-      author: mine ? "Você" : message?.author || conversation?.name || "Doke",
+      author: mine ? "Você" : (message?.author && message.author !== "Você" ? message.author : conversation?.name) || "Doke",
       authorAvatarUrl: message?.authorAvatarUrl || message?.avatarUrl || "",
       authorInitials: message?.authorInitials || "",
       createdAt: message?.createdAt || message?.sentAt || message?.timestamp || "",
@@ -521,7 +534,7 @@
       attachments,
       attachment,
       src: attachment?.url || message?.src || "",
-      duration: message?.duration || "",
+      duration: message?.duration || (attachmentSeconds ? `${String(Math.floor(attachmentSeconds / 60)).padStart(2, "0")}:${String(attachmentSeconds % 60).padStart(2, "0")}` : ""),
       speed: message?.speed || "1x",
       amount: message?.amount || "",
       installments: message?.installments || "",
@@ -537,6 +550,80 @@
     };
   };
 
+  const deliveryLabels = {
+    pending: 'Enviando…',
+    recoverable: 'Ainda não recebemos a confirmação. A mensagem pode ter sido entregue.',
+    confirmed: 'Enviada',
+    conflict: 'Não foi possível confirmar esta mensagem. Confira a conversa antes de enviar outra.',
+    cancelled: 'Tentativas interrompidas. A mensagem ainda pode ter sido entregue.'
+  };
+
+  const reconcileMessageDeliveries = (conversationId, conversation) => {
+    const deliveries = window.Doke?.services?.messageDelivery?.list(conversationId) || [];
+    deliveries.forEach((entry) => {
+      const index = conversation.messages.findIndex((message) => message.deliveryCommandId === entry.commandId
+        || (entry.state === 'confirmed' && message.id && message.id === entry.message.id));
+      const canonical = index >= 0 && entry.state === 'confirmed' && conversation.messages[index].id === entry.message.id;
+      const message = Object.assign({}, index >= 0 ? conversation.messages[index] : {},
+        canonical ? {} : normalizeLocalMessage(entry.message, conversation), { deliveryCommandId: entry.commandId, deliveryState: entry.state });
+      if (index >= 0) conversation.messages[index] = message;
+      else conversation.messages.push(message);
+      if (entry.state === 'confirmed' && message.id) {
+        conversation.messages = conversation.messages.filter((item) => item === message || item.id !== message.id);
+      }
+    });
+  };
+
+  // Aviso curto no pé da tela. Vários pontos da página já o chamavam sem que existisse.
+  let messagesToastTimer = null;
+  const showCopyToast = (message) => {
+    const text = String(message || "").trim();
+    if (!text) return;
+    let toast = document.querySelector("[data-messages-toast]");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.className = "messages-toast";
+      toast.setAttribute("data-messages-toast", "");
+      toast.setAttribute("role", "status");
+      toast.setAttribute("aria-live", "polite");
+      document.body.appendChild(toast);
+    }
+    toast.textContent = text;
+    toast.classList.add("is-visible");
+    window.clearTimeout(messagesToastTimer);
+    messagesToastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 3200);
+  };
+
+  const renderMessageDelivery = (message) => {
+    if (!message.deliveryState) return '';
+    const key = escapeHtml(message.deliveryCommandId);
+    // Enquanto envia, só o aviso curto; as ações aparecem se o envio não for confirmado.
+    const canCancel = message.deliveryState === 'recoverable';
+    return `<div class="message-delivery" data-message-delivery="${escapeHtml(message.deliveryState)}">
+      <span class="message-delivery__status">${deliveryLabels[message.deliveryState] || ''}</span>
+      ${canCancel ? `<div class="message-delivery__actions">
+        ${message.deliveryState === 'recoverable' ? `<button type="button" class="doke-btn doke-btn--ghost doke-btn--sm" data-message-delivery-retry="${key}" aria-label="Tentar confirmar novamente esta mensagem">Tentar novamente</button>` : ''}
+        <button type="button" class="doke-btn doke-btn--ghost doke-btn--sm" data-message-delivery-cancel="${key}">Interromper tentativas</button>
+      </div>` : ''}
+    </div>`;
+  };
+
+  // O servidor entrega o histórico com o estado de cada mensagem; o que ainda não foi
+  // lido e veio do outro lado é o que conta como não lida. Só vale com a API ativa:
+  // a conversa aberta é marcada como lida por renderThread.
+  const countUnreadFromServer = (conversation) => {
+    if (window.Doke?.services?.messages?.getMessagesProviderStatus?.().messagesApiActive !== true) return 0;
+    const me = String(getCurrentUserId() || "");
+    if (!me) return 0;
+    return (conversation?.messages || []).filter((message) => {
+      const sender = String(message?.senderId || message?.authorId || "");
+      if (!sender || sender === me) return false;
+      if (message?.read === true) return false;
+      const status = String(message?.status || "sent");
+      return status === "sent" || status === "delivered";
+    }).length;
+  };
+
   const mapLocalConversation = (conversation) => {
     const order = conversation?.order || {};
     const hasOrderContext = Boolean(conversation?.orderId || order.id);
@@ -547,9 +634,10 @@
       name: conversation?.name || conversation?.peerName || "Profissional Doke",
       peerRole: conversation?.peerRole || "professional",
       lastSeen: conversation?.lastSeen || "Conversa do pedido",
-      unread: Number(conversation?.unread || conversation?.unreadCount || 0),
+      unread: Number(conversation?.unread || conversation?.unreadCount || 0) || countUnreadFromServer(conversation),
       group: hasOrderContext ? "orders" : conversation?.group || "contacts",
       orderId: conversation?.orderId || order.id || "",
+      orderLink: conversation?.orderLink,
       serviceId: conversation?.serviceId || order.serviceId || "",
       order: Object.assign({}, order, {
         id: conversation?.orderId || order.id || "",
@@ -658,6 +746,9 @@
 
   const getMessagePreview = (message, conversation = null) => {
     if (!message) return "";
+    // Mensagem própria ainda sem confirmação do servidor não pode parecer entregue na lista.
+    if (message.deliveryState === "pending") return "Enviando…";
+    if (["recoverable", "conflict", "cancelled"].includes(message.deliveryState)) return "Não enviada";
     if (message.type === "audio") return "Áudio enviado";
     if (message.type === "image") return "Imagem enviada";
     if (message.type === "attachment") return message.attachment?.name || message.attachments?.[0]?.name || "Arquivo enviado";
@@ -734,7 +825,7 @@
     root?.querySelectorAll?.('[data-local-conversation="true"]').forEach((card) => card.remove());
   };
 
-  const hydrateLocalConversations = (root) => {
+  const hydrateLocalConversations = (root, sourceConversations) => {
     const service = window.Doke?.services?.messages;
     const { ordersList } = getConversationLists(root);
     const scopeKey = getConversationScopeKey();
@@ -745,23 +836,41 @@
       hydratedConversationScope = scopeKey;
     }
 
-    if (!service?.listLocalConversations || !ordersList) {
+    if (!ordersList) {
       return { scopeChanged, count: 0, conversationIds: [] };
     }
 
-    const localConversations = service.listLocalConversations({ currentUser: true }) || [];
+    const localConversations = sourceConversations || service?.listLocalConversations?.({ currentUser: true }) || [];
+    const apiActive = window.Doke?.services?.messages?.getMessagesProviderStatus?.().messagesApiActive === true;
     const currentConversationIds = new Set();
     localConversations.slice().reverse().forEach((conversation) => {
       if (!conversation?.id) return;
       const conversationId = String(conversation.id);
       currentConversationIds.add(conversationId);
-      const reconciliation = reconcileLocalConversationOrder(conversation);
+      const reconciliation = apiActive ? { conversation, changed: false } : reconcileLocalConversationOrder(conversation);
       const sourceConversation = reconciliation.conversation || conversation;
-      if (reconciliation.changed) {
+      if (reconciliation.changed && !conversation.orderLink) {
         const repository = window.Doke?.repositories?.messages;
         repository?.save?.(sourceConversation)?.catch?.((error) => console.warn("[DokeMessages:saveReconciledConversation]", error));
       }
       const mapped = mapLocalConversation(sourceConversation);
+      const delivery = window.Doke?.services?.messageDelivery;
+      const entries = delivery?.list(conversationId) || [];
+      const unresolved = entries.some((entry) => entry.state !== 'confirmed');
+      const previous = conversations[conversationId];
+      if (unresolved) {
+        // The read surface has no command correlation. Hold unknown outgoing rows until ACK, never match by text.
+        const knownIds = new Set(entries.flatMap((entry) => entry.knownMessageIds.concat(entry.state === 'confirmed' ? [entry.message.id] : [])));
+        previous?.messages.forEach((message) => { if (message.id) knownIds.add(message.id); });
+        mapped.messages = mapped.messages.filter((message) => !message.mine || knownIds.has(message.id));
+      }
+      mapped.messages.forEach((message) => {
+        const prior = previous?.messages.find((item) => item.id && item.id === message.id && item.deliveryState === 'confirmed');
+        if (prior) Object.assign(message, { deliveryState: 'confirmed', deliveryCommandId: prior.deliveryCommandId });
+      });
+      const canonicalMessages = mapped.messages.slice();
+      reconcileMessageDeliveries(conversationId, mapped);
+      delivery?.reconcileRead(conversationId, canonicalMessages);
       const isOrderConversation = Boolean(mapped.orderId || mapped.order?.id || mapped.group === "orders");
       mapped.group = isOrderConversation ? "orders" : "contacts";
       conversations[conversationId] = Object.assign({}, conversations[conversationId] || {}, mapped);
@@ -783,7 +892,9 @@
   };
 
   const persistConversationMessage = (conversationId, message) => {
-    return window.Doke?.services?.messages?.sendMessage?.(conversationId, {
+    const delivery = window.Doke?.services?.messageDelivery;
+    if (!delivery) throw new Error('O envio está indisponível. Seu texto foi preservado.');
+    const operation = delivery.send(conversationId, {
       body: message.text || message.body || "",
       text: message.text || message.body || "",
       type: message.type || "text",
@@ -798,7 +909,12 @@
       mine: message.mine !== false,
       author: message.author || "Você",
       replyTo: message.replyTo || null
-    }).catch((error) => console.warn("[DokeMessages:sendMessage]", error));
+    }, { knownMessageIds: (conversations[conversationId]?.messages || []).map((item) => item.id).filter(Boolean) });
+    message.deliveryCommandId = operation.commandId;
+    return operation.completion.then((persisted) => {
+      Object.assign(message, normalizeLocalMessage(persisted, conversations[conversationId]));
+      return persisted;
+    });
   };
 
   const publishConversationNotification = (conversationId, message, kind = 'message') => {
@@ -886,7 +1002,7 @@
     });
   };
 
-  const showMessagesInitializationError = (root, error) => {
+  const showMessagesInitializationError = (root, error, hydration = null) => {
     if (!root) return;
     root.dataset.messagesReady = "error";
     root.dataset.pageHydration = "error";
@@ -894,10 +1010,13 @@
     root.setAttribute("aria-busy", "false");
     root.querySelectorAll("[data-messages-hydration-skeleton], [data-messages-hydration-ready], [data-messages-empty]").forEach((node) => {
       node.hidden = true;
+      node.setAttribute("aria-hidden", "true");
     });
+    if (hydration?.isHydrating() && root.isConnected) hydration.error(error, { source: "messages-initialization" });
     const errorNode = root.querySelector("[data-state-error]");
     if (!errorNode) return;
     errorNode.hidden = false;
+    errorNode.removeAttribute("aria-hidden");
     errorNode.textContent = error?.message || "Não foi possível iniciar as mensagens.";
     if (!errorNode.querySelector("[data-messages-init-retry]")) {
       const retry = document.createElement("button");
@@ -911,10 +1030,12 @@
         root.dataset.viewState = "loading";
         root.setAttribute("aria-busy", "true");
         errorNode.hidden = true;
+        errorNode.setAttribute("aria-hidden", "true");
         root.querySelectorAll("[data-messages-hydration-skeleton]").forEach((node) => {
           node.hidden = false;
+          node.setAttribute("aria-hidden", "false");
         });
-        Promise.resolve(window.DokeInitMessages?.()).catch((retryError) => {
+        Promise.resolve(window.DokeInitMessages?.({ retry: true })).catch((retryError) => {
           showMessagesInitializationError(root, retryError);
         });
       });
@@ -941,7 +1062,7 @@
   window.addEventListener("pagehide", clearMessagesRouteState);
   window.addEventListener("beforeunload", clearMessagesRouteState);
 
-  const initMessagesPage = () => {
+  const initMessagesPage = (options = {}) => {
     const root = document.querySelector("[data-messages-page]");
     if (!root) return Promise.resolve(null);
     if (root.dataset.messagesReady === "true" || root.dataset.messagesReady === "initializing") {
@@ -1004,8 +1125,8 @@
       root,
       emptySelectors: ['[data-messages-empty]'],
       skeletonSelectors: ['[data-messages-hydration-skeleton]'],
-      readySelectors: ['[data-messages-hydration-ready]'],
-      skeletonMode: 'hard-load',
+      readySelectors: ['[data-messages-hydration-ready]:not([data-messages-composer])'],
+      skeletonMode: options.retry === true ? 'always' : 'hard-load',
       readyPolicy: 'internal-immediate',
       preserveReadyDuringHydration: true,
       waitFor: ['dom', 'auth', 'local-conversations'],
@@ -1026,6 +1147,8 @@
     const composer = root.querySelector("[data-messages-composer]");
     const composerInput = root.querySelector("[data-messages-composer-input]");
     const backButton = root.querySelector("[data-messages-back]");
+    const threadActions = root.querySelector(".messages-thread__actions");
+    const threadOrderAction = root.querySelector(".messages-thread__action--order");
     const chargeButton = root.querySelector("[data-messages-charge]");
     const threadCallToggle = root.querySelector("[data-thread-call-toggle]");
     const threadVideoCallButton = root.querySelector("[data-thread-video-call]");
@@ -1053,6 +1176,7 @@
     const sendButton = composer?.querySelector('button[type="submit"]');
     const emojiButton = root.querySelector("[data-messages-emoji]");
     const audioButton = root.querySelector("[data-messages-audio]");
+    const usesServerMessages = () => window.Doke?.services?.messages?.getMessagesProviderStatus?.().messagesApiActive === true;
     const replyPreview = root.querySelector("[data-messages-reply-preview]");
     const replyAuthor = root.querySelector("[data-messages-reply-author]");
     const replyText = root.querySelector("[data-messages-reply-text]");
@@ -1103,6 +1227,7 @@
     let selectedMessageIndexes = new Set();
     let selectedConversationIds = new Set();
     let selectedFilterKeys = new Set();
+    let filterReturnFocus = null;
     let selectionMode = false;
     let receiptModal = null;
     let receiptModalReturnFocus = null;
@@ -1150,7 +1275,7 @@
         service: order.serviceTitle || order.title || conversation?.orderTitle || "Pedido de serviço",
         professional: order.professionalName || order.providerName || order.provider || conversation?.professionalName || conversation?.name || "Profissional Doke",
         orderCode: getReceiptOrderCode(order),
-        method: message?.paymentMethod || transaction.paymentMethod || "Pagamento pela Doke",
+        method: message?.paymentMethod || transaction.paymentMethod || "Pagamento pela Kontrat",
         date: formatReceiptDate(transaction.updatedAt || transaction.createdAt || message?.paidAt || order.updatedAt || order.createdAt),
         transactionId: transactionId || "Comprovante local",
         source: transactionId ? "Transação Doke" : "Comprovante local do pedido"
@@ -1270,7 +1395,7 @@
 
     const syncComposerPlaceholder = () => {
       if (!composerInput) return;
-      composerInput.placeholder = window.innerWidth <= 760 ? "Mensagem..." : "Digite sua mensagem...";
+      composerInput.placeholder = window.innerWidth <= 760 ? "Mensagem" : "Digite sua mensagem...";
     };
 
     const getVisibleSearchInput = () => {
@@ -1280,14 +1405,27 @@
     const pageParams = new URLSearchParams(window.location.search);
     const requestedConversationId = pageParams.get("conversation");
     const requestedOrderId = pageParams.get("order") || pageParams.get("orderId") || pageParams.get("pedido");
-    const hasDirectThreadRequest = Boolean(requestedConversationId || requestedOrderId);
-    const conversationFromOrder = requestedOrderId
-      ? Object.keys(conversations).find((id) => String(conversations[id]?.orderId || conversations[id]?.order?.id || "") === String(requestedOrderId))
-      : "";
+    const hasRequestedOrder = ["order", "orderId", "pedido"].some((key) => pageParams.has(key));
+    const hasDirectThreadRequest = pageParams.has("conversation") || hasRequestedOrder;
+    const matchesRequestedOrder = (conversation) => {
+      if (!requestedOrderId) return false;
+      const link = conversation?.orderLink;
+      if (link) return link.logicalId === requestedOrderId || link.canonicalId === requestedOrderId.toLowerCase();
+      return String(conversation?.orderId || conversation?.order?.id || "") === requestedOrderId;
+    };
+    const resolveRequestedConversationId = () => {
+      if (requestedConversationId) {
+        if (!Object.prototype.hasOwnProperty.call(conversations, requestedConversationId)) return "";
+        const conversation = conversations[requestedConversationId];
+        return !hasRequestedOrder || (matchesRequestedOrder(conversation) && conversation?.orderLink?.valid !== false)
+          ? requestedConversationId : "";
+      }
+      const matches = Object.keys(conversations).filter((id) => matchesRequestedOrder(conversations[id]));
+      if (matches.length !== 1 || conversations[matches[0]].orderLink?.valid === false) return "";
+      return matches[0];
+    };
     const firstListedConversationId = items.find((item) => item.dataset.messageId && conversations[item.dataset.messageId])?.dataset.messageId || "";
-    let activeId = requestedConversationId && conversations[requestedConversationId]
-      ? requestedConversationId
-      : conversationFromOrder || firstListedConversationId || "";
+    let activeId = hasDirectThreadRequest ? resolveRequestedConversationId() : firstListedConversationId;
 
     if (activeId && conversations[activeId]) {
       ensureLocalConversationCard(root, activeId, conversations[activeId]);
@@ -1439,7 +1577,7 @@
             </section>
 
             <section class="orders-detail-section" data-detail-schedule-section>
-              <span class="orders-detail-section__eyebrow">Disponibilidade do anúncio</span>
+              <span class="orders-detail-section__eyebrow">Agenda do pedido</span>
               <div class="orders-detail-schedule" data-detail-schedule></div>
             </section>
 
@@ -1485,14 +1623,14 @@
       if (status === "cancelled") {
         const proposalRejected = order?.cancellationType === "proposal_rejected";
         return [
-          { label: "Pedido recebido", date: order.createdAt || "Registrado na Doke", done: true, current: false },
+          { label: "Pedido recebido", date: order.createdAt || "Registrado na Kontrat", done: true, current: false },
           { label: proposalRejected ? "Proposta recusada" : "Pedido recusado", date: order.refusalReason || "Fluxo encerrado", done: false, current: true },
           { label: "Conversa bloqueada", date: "Atendimento indisponível", done: false, current: false }
         ];
       }
 
       return [
-        { label: "Pedido recebido", date: order.createdAt || "Registrado na Doke", done: true, current: false },
+        { label: "Pedido recebido", date: order.createdAt || "Registrado na Kontrat", done: true, current: false },
         { label: "Aceite do profissional", date: accepted ? "Pedido aceito" : "Aguardando resposta", done: accepted, current: status === "pending" },
         {
           label: "Decisão da proposta",
@@ -1555,16 +1693,36 @@
       ].filter((item) => String(item[1] || "").trim());
     };
 
-    const getOrderScheduleItems = (order) => {
+    const getCanonicalSchedulePresentation = (order) => {
+      const presenter = window.Doke?.patterns?.orderSchedulePresentation;
+      if (presenter?.getPresentation) return presenter.getPresentation(order || {});
       const source = Array.isArray(order?.serviceAvailabilitySchedule)
         ? order.serviceAvailabilitySchedule
         : Array.isArray(order?.serviceSnapshot?.availabilitySchedule)
           ? order.serviceSnapshot.availabilitySchedule
           : [];
-      return source.map((item) => ({
-        day: item?.label || item?.dayLabel || item?.day || "Dia",
-        time: [item?.start, item?.end].filter(Boolean).join("–") || item?.time || "A combinar"
-      })).filter((item) => item.day || item.time);
+      const availability = source.map((item) => {
+        const day = item?.label || item?.dayLabel || item?.day || "Dia";
+        const time = [item?.start, item?.end].filter(Boolean).join("–") || item?.time || "A combinar";
+        return `${day} ${time}`.trim();
+      }).filter(Boolean).join(" • ") || "Agenda a combinar";
+      return {
+        authority: "none",
+        title: "Disponibilidade do profissional",
+        value: availability,
+        label: `Disponibilidade do anúncio: ${availability}`,
+        detail: "Nenhum agendamento foi confirmado para este pedido.",
+        readOnly: true
+      };
+    };
+
+    const getOrderScheduleItems = (order) => {
+      const presentation = getCanonicalSchedulePresentation(order);
+      if (!presentation?.value) return [];
+      return [{
+        day: presentation.title || "Agenda do pedido",
+        time: presentation.value
+      }];
     };
 
     const getOrderAttachmentItems = (order) => (Array.isArray(order?.attachments) ? order.attachments : [])
@@ -1635,7 +1793,7 @@
       add("Proposta aprovada", order?.proposalApprovedAt, "Atendimento autorizado pelo cliente");
       add("Proposta recusada", order?.proposalRejectedAt, order?.proposalRejectionReason || "");
       add("Cobrança enviada", order?.chargeCreatedAt || charge?.createdAt, charge?.amount || "");
-      add("Pagamento confirmado", order?.paidAt || charge?.paidAt, "Pagamento protegido pela Doke");
+      add("Pagamento confirmado", order?.paidAt || charge?.paidAt, "Pagamento protegido pela Kontrat");
       add("Conclusão solicitada", order?.completionRequestedAt, "Aguardando confirmação do cliente");
       add("Serviço concluído", order?.completedAt, "Ciclo operacional concluído");
       add("Pedido cancelado", order?.cancelledAt, order?.refusalReason || order?.cancellationReason || "");
@@ -1804,6 +1962,7 @@
         materials: order.materials || order.serviceIncludedItems || order.serviceSnapshot?.includedItems || "A confirmar com o profissional",
         triageItems: getOrderTriageItems(order),
         scheduleItems: getOrderScheduleItems(order),
+        scheduleAuthority: getCanonicalSchedulePresentation(order).authority,
         attachments: getOrderAttachmentItems(order),
         flow: config.flow,
         actionTitle: config.actionTitle,
@@ -1865,6 +2024,7 @@
       if (scheduleSection && scheduleNode) {
         const items = Array.isArray(details.scheduleItems) ? details.scheduleItems : [];
         scheduleSection.hidden = !items.length;
+        scheduleSection.dataset.scheduleAuthority = details.scheduleAuthority || 'none';
         scheduleNode.innerHTML = items.map((item) => `<span class="orders-detail-schedule__item"><strong>${escapeHtml(item.day)}</strong><span>${escapeHtml(item.time)}</span></span>`).join("");
       }
 
@@ -1919,7 +2079,7 @@
 
     const openMessagesOrderDetail = (trigger) => {
       const conversation = conversations[activeId];
-      if (!conversation) { releaseNotificationAction(); return; }
+      if (!conversation) return;
       const layer = createMessagesOrderDetailLayer();
       const drawer = layer.querySelector(".orders-detail-drawer");
       activeOrderDetailTrigger = trigger || null;
@@ -2032,12 +2192,11 @@
       const canQuote = canTransitionConversationOrder(conversation, 'quoted');
       const canApproveProposal = canTransitionConversationOrder(conversation, 'in_progress');
       const financialActionKind = getFinancialActionKind(conversation);
-      const schedule = formatOrderSchedule(order.serviceAvailabilitySchedule || order.serviceSnapshot?.availabilitySchedule);
+      const schedulePresentation = getCanonicalSchedulePresentation(order);
       const included = splitOrderItems(order.serviceIncludedItems).slice(0, 3);
       const attachmentCount = getOrderAttachmentCount(order);
       const serviceImage = getOrderImage(order);
       const scope = order.scope || order.details || order.description || 'Escopo não informado';
-      const desiredDate = [order.desiredDate, order.shift].filter(Boolean).join(' • ');
       const pendingNotice = orderStatus === 'pending'
         ? (professionalView
           ? 'Revise o pedido antes de aceitar. A conversa completa é liberada após o aceite.'
@@ -2095,16 +2254,15 @@
             <span class="messages-order-card__category">${escapeHtml(order.serviceCategory || order.category || 'Serviço')}</span>
             <h2 class="doke-order-card__title">${escapeHtml(order.title || 'Pedido de serviço')}</h2>
             <p class="messages-order-card__scope">${escapeHtml(scope)}</p>
-            <dl class="messages-order-card__facts">
-              <div><dt>${escapeHtml(peerLabel)}</dt><dd>${escapeHtml(peerName)}</dd></div>
-              <div><dt>Estimativa</dt><dd>${escapeHtml(order.budget || order.servicePriceLabel || 'A definir')}</dd></div>
-              <div><dt>Local</dt><dd>${escapeHtml(order.location || order.serviceRegion || 'A combinar')}</dd></div>
-              ${desiredDate ? `<div><dt>Data desejada</dt><dd>${escapeHtml(desiredDate)}</dd></div>` : ``}
-              ${schedule ? `<div class="messages-order-card__fact-wide"><dt>Agenda do anúncio</dt><dd>${escapeHtml(schedule)}</dd></div>` : ``}
-              <div><dt>Anexos</dt><dd>${attachmentCount ? `${attachmentCount} arquivo${attachmentCount === 1 ? '' : 's'}` : 'Nenhum'}</dd></div>
-            </dl>
-            ${included.length ? `<div class="messages-order-card__included"><strong>Incluído no serviço</strong><span>${included.map(escapeHtml).join(' • ')}</span></div>` : ``}
           </div>
+            <dl class="messages-order-card__facts">
+            <div><dt>${escapeHtml(peerLabel)}</dt><dd>${escapeHtml(peerName)}</dd></div>
+            <div><dt>Estimativa</dt><dd>${escapeHtml(order.budget || order.servicePriceLabel || 'A definir')}</dd></div>
+            <div><dt>Local</dt><dd>${escapeHtml(order.location || order.serviceRegion || 'A combinar')}</dd></div>
+            ${schedulePresentation?.value ? `<div class="messages-order-card__fact-wide" data-schedule-authority="${escapeHtml(schedulePresentation.authority || 'none')}"><dt>${escapeHtml(schedulePresentation.title || 'Agenda do pedido')}</dt><dd>${escapeHtml(schedulePresentation.value)}</dd></div>` : ``}
+            <div><dt>Anexos</dt><dd>${attachmentCount ? `${attachmentCount} arquivo${attachmentCount === 1 ? '' : 's'}` : 'Nenhum'}</dd></div>
+          </dl>
+          ${included.length ? `<div class="messages-order-card__included"><strong>Incluído no serviço</strong><span>${included.map(escapeHtml).join(' • ')}</span></div>` : ``}
           <div class="messages-order-card__actions doke-order-card__actions">
             <button class="messages-order-card__button messages-order-card__button--ghost doke-btn doke-btn--ghost" type="button" data-messages-open-order-detail>Ver detalhes</button>
             ${canDecline ? `<button class="messages-order-card__button doke-btn doke-btn--ghost" type="button" data-messages-decline-order>${professionalView ? "Recusar" : "Recusar proposta"}</button>` : ""}
@@ -2291,6 +2449,8 @@
       }).length;
       const unread = visibleItems.reduce((total, item) => total + Number(conversations[item.dataset.messageId]?.unread || 0), 0);
       if (ordersCount) ordersCount.textContent = String(orders);
+      const ordersBlock = root.querySelector("[data-messages-orders-block]");
+      if (ordersBlock) ordersBlock.hidden = orders === 0;
       if (contactsCount) contactsCount.textContent = String(contacts);
       if (mobileCount) mobileCount.textContent = String(unread);
     };
@@ -2343,11 +2503,15 @@
       }
     };
 
-    const closeFiltersPanel = () => {
+    const closeFiltersPanel = ({ restoreFocus = false } = {}) => {
+      const wasOpen = filterPanels.some((panel) => !panel.hidden);
       filterPanels.forEach((panel) => {
         panel.hidden = true;
       });
       setToggleExpanded(filterToggleButtons, false);
+      if (restoreFocus && wasOpen && filterReturnFocus?.isConnected) {
+        filterReturnFocus.focus({ preventScroll: true });
+      }
     };
 
     const closeSelectPanel = (options = {}) => {
@@ -2362,7 +2526,9 @@
     };
 
     const openFiltersPanel = () => {
-      const targetPanel = isMobileViewport() ? mobileFiltersPanel : desktopFiltersPanel;
+      const targetPanel = (isMobileViewport() ? mobileFiltersPanel : desktopFiltersPanel) || desktopFiltersPanel || mobileFiltersPanel;
+      if (!targetPanel) return;
+      filterReturnFocus = document.activeElement;
       filterPanels.forEach((panel) => {
         panel.hidden = panel !== targetPanel;
       });
@@ -2370,6 +2536,8 @@
       setSearchExpanded(false);
       setToggleExpanded(filterToggleButtons, true);
       syncHeaderControls();
+      const focusTarget = targetPanel.querySelector('[aria-pressed="true"]') || targetPanel.querySelector('button:not([disabled])');
+      focusTarget?.focus({ preventScroll: true });
     };
 
     const openSelectPanel = () => {
@@ -2389,6 +2557,7 @@
         const key = button.dataset.messagesFilter || "all";
         const isActive = key === "all" ? selectedFilterKeys.size === 0 : selectedFilterKeys.has(key);
         button.classList.toggle("is-active", isActive);
+        if (button.getAttribute("aria-pressed") !== String(isActive)) button.setAttribute("aria-pressed", String(isActive));
       });
       archiveToggles.forEach((button) => button.setAttribute("aria-pressed", selectedFilterKeys.has("archived") ? "true" : "false"));
     };
@@ -2426,8 +2595,8 @@
       }
     };
 
-    const resetActionSurfaces = () => {
-      closeFiltersPanel();
+    const resetActionSurfaces = ({ restoreFilterFocus = false } = {}) => {
+      closeFiltersPanel({ restoreFocus: restoreFilterFocus });
       closeSelectPanel();
       setSearchExpanded(false);
       syncHeaderControls();
@@ -2541,12 +2710,13 @@
 
     const syncComposerLock = (conversation) => {
       if (!composer) return;
+      if (composer.hidden !== !conversation) composer.hidden = !conversation;
       const lockedMessage = getConversationLockMessage(conversation);
       const locked = Boolean(lockedMessage);
       composer.classList.toggle("is-locked", locked);
       if (composerInput) {
         composerInput.disabled = locked;
-        composerInput.placeholder = locked ? lockedMessage : (window.innerWidth <= 760 ? "Mensagem..." : "Digite sua mensagem...");
+        composerInput.placeholder = locked ? lockedMessage : (window.innerWidth <= 760 ? "Mensagem" : "Digite sua mensagem...");
       }
       [imageTool, audioButton, emojiButton, sendButton, chargeButton].forEach((button) => {
         if (!button) return;
@@ -2554,15 +2724,53 @@
       });
     };
 
-    const renderEmptyThread = () => {
+    const syncThreadActionAvailability = (conversation) => {
+      const hasConversation = Boolean(conversation);
+      const hasOrderContext = Boolean(conversation?.orderId || conversation?.order?.id);
+      const hasMore = hasConversation && Boolean(threadMoreMenu?.querySelector("[data-thread-more-action]:not([hidden]):not([disabled])"));
+      const setAvailable = (button, available) => {
+        if (!button) return;
+        button.hidden = !available;
+        button.disabled = !available;
+        button.setAttribute("aria-hidden", String(!available));
+      };
+      setAvailable(threadCallToggle, false);
+      setAvailable(threadVideoCallButton, false);
+      setAvailable(threadMoreToggle, hasMore);
+      setAvailable(threadOrderAction, hasOrderContext);
+      if (!hasMore && threadMoreMenu) closeThreadMoreMenu();
+      if (threadActions) {
+        const visible = hasOrderContext || hasMore || canUseChargeAction(conversation);
+        threadActions.hidden = !visible;
+        threadActions.setAttribute("aria-hidden", String(!visible));
+      }
+
+      return { hasConversation, hasOrderContext };
+    };
+
+    const setThreadEmptyCopy = (titleText, description) => {
+      const title = threadEmpty?.querySelector("h3");
+      const text = threadEmpty?.querySelector("p");
+      if (title) title.textContent = titleText;
+      if (text) {
+        text.textContent = description;
+        text.hidden = !description;
+      }
+    };
+
+    const renderEmptyThread = ({ requested = false } = {}) => {
+      root.dataset.messagesThreadState = "empty";
       activeId = "";
       clearSelection();
-      refreshConversationItems().forEach((item) => item.classList.remove("is-active"));
-      if (threadAvatar) threadAvatar.textContent = "DK";
-      if (threadName) threadName.textContent = "Selecione uma conversa";
-      if (threadLastSeen) threadLastSeen.textContent = "Pedidos e mensagens aparecem aqui";
-      const orderAction = root.querySelector(".messages-thread__action--order[data-messages-open-order-detail]");
-      if (orderAction) orderAction.disabled = true;
+      refreshConversationItems().forEach((item) => {
+        item.classList.remove("is-active");
+        item.removeAttribute("aria-current");
+      });
+      if (threadAvatar) { threadAvatar.hidden = true; threadAvatar.textContent = ""; }
+      if (threadName) threadName.textContent = "Mensagens";
+      if (threadLastSeen) threadLastSeen.textContent = "";
+      if (requested && root.dataset.messagesReady !== "true") setCompactThreadOpen(true);
+      syncThreadActionAvailability(null);
       if (chargeButton) syncChargeActionVisibility(null);
       syncDisputeComposerNotice(null);
       if (threadBody) {
@@ -2571,12 +2779,15 @@
       }
       if (threadEmpty) {
         threadEmpty.hidden = false;
-        const title = threadEmpty.querySelector("h3");
-        const text = threadEmpty.querySelector("p");
-        if (title) title.textContent = "Selecione uma conversa.";
-        if (text) text.textContent = "Pedidos aceitos e mensagens reais aparecerão aqui.";
+        setThreadEmptyCopy(
+          requested ? "Conversa indisponível" : "Selecione uma conversa",
+          requested ? "Confira o pedido ou volte para a lista." : ""
+        );
       }
-      if (composer) composer.classList.add("is-locked");
+      if (composer) {
+        if (!composer.hidden) composer.hidden = true;
+        composer.classList.add("is-locked");
+      }
       if (composerInput) {
         composerInput.disabled = true;
         composerInput.placeholder = "Selecione uma conversa para iniciar.";
@@ -2736,33 +2947,103 @@
 
     ensureAdvancedMessageSurfaces();
 
+    const toggleMessageAudio = (button) => {
+      const box = button.closest(".message-bubble__audio");
+      const audio = box?.querySelector("[data-audio-element]");
+      if (!audio || !audio.getAttribute("src")) return;
+      document.querySelectorAll("[data-audio-element]").forEach((other) => { if (other !== audio && !other.paused) other.pause(); });
+      if (!box.dataset.audioBound) {
+        box.dataset.audioBound = "1";
+        const sync = () => { button.textContent = audio.paused ? "▶" : "⏸"; };
+        audio.addEventListener("play", sync);
+        audio.addEventListener("pause", sync);
+        audio.addEventListener("ended", () => { box.style.setProperty("--audio-progress", "0%"); sync(); });
+        audio.addEventListener("timeupdate", () => {
+          // Gravações do navegador chegam sem duração no arquivo (Infinity): usa a duração informada no envio.
+          const total = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : Number(box.dataset.audioSeconds) || 0;
+          box.style.setProperty("--audio-progress", total ? `${Math.min(100, (audio.currentTime / total) * 100)}%` : "0%");
+        });
+        audio.addEventListener("error", () => showCopyToast("Não foi possível tocar o áudio. Reabra a conversa e tente de novo."));
+      }
+      const speed = parseFloat(box.querySelector("[data-audio-speed]")?.textContent) || 1;
+      audio.playbackRate = speed;
+      if (audio.paused) audio.play().catch(() => showCopyToast("Não foi possível tocar o áudio."));
+      else audio.pause();
+    };
+
+    const ensureAttachmentUrls = (id) => {
+      const attachmentRepository = window.Doke?.repositories?.attachments;
+      const conversation = conversations[id];
+      if (!attachmentRepository?.resolveUrls || !conversation) return;
+      const now = Date.now();
+      const missing = new Map();
+      (conversation.messages || []).forEach((message) => {
+        (message.attachments || []).forEach((attachment) => {
+          if (!attachment?.path || attachment.url) return;
+          const cached = attachmentUrlCache.get(attachment.path);
+          if (cached && (cached.expiresAt > now || cached.retryAt > now)) return;
+          missing.set(attachment.path, attachment);
+        });
+      });
+      if (!missing.size) return;
+      missing.forEach((attachment, path) => attachmentUrlCache.set(path, { url: "", expiresAt: 0, retryAt: now + ATTACHMENT_URL_RETRY_MS }));
+      attachmentRepository.resolveUrls(Array.from(missing.values())).then((resolved) => {
+        const finished = Date.now();
+        (resolved || []).forEach((item) => {
+          if (!item?.path || !item.url) return;
+          attachmentUrlCache.set(item.path, { url: item.url, downloadUrl: item.downloadUrl || item.url, expiresAt: finished + ATTACHMENT_URL_LIFETIME_MS, retryAt: 0 });
+        });
+        const current = conversations[id];
+        if (!current) return;
+        (current.messages || []).forEach((message) => {
+          if (!Array.isArray(message.attachments) || !message.attachments.length) return;
+          message.attachments = message.attachments.map(applyCachedAttachmentUrls);
+          message.attachment = message.attachments[0] || null;
+          message.src = message.attachment?.url || message.src || "";
+        });
+        if (activeId === id) renderThread(id, { scrollTo: "preserve" });
+      }).catch((error) => console.warn("[DokeMessages:attachmentUrls]", error));
+    };
+
     const renderThread = (id, options = {}) => {
       const conversation = conversations[id];
       if (!conversation || !threadBody) {
         renderEmptyThread();
         return;
       }
+      root.dataset.messagesThreadState = "selected";
       const isSameThread = activeId === id;
+      reconcileMessageDeliveries(id, conversation);
+      ensureAttachmentUrls(id);
       const previousScrollTop = threadBody.scrollTop;
       const { scrollTo = isSameThread ? "preserve" : "start", openOnMobile = false } = options;
       activeId = id;
-      if (conversation.unread) {
+      // No celular, a conversa só conta como lida quando a tela dela está aberta; só aparecer na lista não basta.
+      const threadIsVisible = !isCompactThreadViewport() || openOnMobile || root.dataset.messagesMode === "thread";
+      if (conversation.unread && threadIsVisible) {
         conversation.unread = 0;
         window.Doke?.services?.messages?.markAsRead?.(id)?.catch?.((error) => console.warn("[DokeMessages:markAsRead]", error));
       }
-      const orderAction = root.querySelector(".messages-thread__action--order[data-messages-open-order-detail]");
-      if (orderAction) orderAction.disabled = false;
+      syncThreadActionAvailability(conversation);
       if (!isSameThread) clearSelection();
-      clearReplyPreview();
-      refreshConversationItems().forEach((item) => item.classList.toggle("is-active", item.dataset.messageId === id));
-      if (threadAvatar) threadAvatar.textContent = getConversationInitials(conversation.name);
+      if (!isSameThread) clearReplyPreview();
+      refreshConversationItems().forEach((item) => {
+        const current = item.dataset.messageId === id;
+        item.classList.toggle("is-active", current);
+        if (current) item.setAttribute("aria-current", "true");
+        else item.removeAttribute("aria-current");
+      });
+      if (threadAvatar) { threadAvatar.hidden = false; threadAvatar.textContent = getConversationInitials(conversation.name); }
       if (threadName) threadName.textContent = conversation.name;
       if (threadLastSeen) threadLastSeen.textContent = conversation.lastSeen;
       syncChargeActionVisibility(conversation);
       syncComposerLock(conversation);
       syncDisputeComposerNotice(conversation);
       const hasOrderContext = conversation.group === "orders" || Boolean(conversation.orderId || conversation.order?.id);
-      if (threadEmpty) threadEmpty.hidden = hasOrderContext || conversation.messages.length !== 0;
+      if (threadEmpty) {
+        threadEmpty.hidden = hasOrderContext || conversation.messages.length !== 0;
+        if (!threadEmpty.hidden) setThreadEmptyCopy("Nenhuma mensagem", "Envie a primeira mensagem.");
+      }
       if (threadBody) threadBody.hidden = !hasOrderContext && conversation.messages.length === 0;
       const activeInitials = getConversationInitials(conversation.name);
       conversation.messages.forEach(ensureMessageAdvancedState);
@@ -2804,7 +3085,7 @@
       ` : "") + renderedMessages.map((message) => `
         <article class="message-row has-author-avatar${message.mine ? " message-row--me" : ""}${isFinancialMessage(conversation, message) ? " message-row--charge" : ""}${message.groupStart ? " is-message-group-start" : " is-message-group-continuation"}" data-message-index="${message.originalIndex}">
           ${renderMessageAuthorAvatar(message.resolvedAuthor)}
-          <div class="message-bubble doke-selectable-card${message.mine ? " message-bubble--me" : ""}${message.type === "image" ? " message-bubble--image-only" : ""}${isFinancialMessage(conversation, message) ? " message-bubble--charge" : ""}${message.pinned ? " is-message-pinned" : ""}${selectedMessageIndexes.has(message.originalIndex) ? " is-selected" : ""}" data-message-bubble data-message-index="${message.originalIndex}" role="option" tabindex="0" aria-selected="${selectedMessageIndexes.has(message.originalIndex) ? "true" : "false"}">
+          <div class="message-bubble doke-selectable-card${message.mine ? " message-bubble--me" : ""}${message.type === "image" ? " message-bubble--image-only" : ""}${isFinancialMessage(conversation, message) ? " message-bubble--charge" : ""}${message.pinned ? " is-message-pinned" : ""}${selectedMessageIndexes.has(message.originalIndex) ? " is-selected" : ""}" data-message-bubble data-message-index="${message.originalIndex}" role="${message.deliveryState ? 'group' : 'option'}" tabindex="0" ${message.deliveryState ? 'aria-label="Mensagem enviada por você"' : `aria-selected="${selectedMessageIndexes.has(message.originalIndex) ? "true" : "false"}"`}>
             <div class="message-bubble__meta">
               <span>${escapeHtml(message.mine ? "Você" : message.resolvedAuthor.name)}</span>
               <span>${message.time}</span>
@@ -2812,19 +3093,21 @@
             ${message.pinned ? `<span class="message-bubble__pinned-badge">⌖ Fixada</span>` : ""}
             ${message.replyTo ? `
             <div class="message-bubble__reply${message.mine ? " message-bubble__reply--me" : ""}">
-              <strong>${message.replyTo.author}</strong>
-              <span>${String(message.replyTo.text || "").slice(0, 72)}</span>
+              <strong>${escapeHtml(message.replyTo.author)}</strong>
+              <span>${escapeHtml(String(message.replyTo.text || "").slice(0, 72))}</span>
             </div>` : ""}
             ${message.forwardedFrom ? `<div class="message-bubble__forwarded">Encaminhada de ${escapeHtml(message.forwardedFrom)}</div>` : ""}
             ${message.type === "audio" ? `
-            <div class="message-bubble__audio">
-              <span class="message-bubble__audio-play">▶</span>
+            <div class="message-bubble__audio"${message.attachment?.url ? " data-audio-ready" : ""} data-audio-seconds="${Number(message.attachment?.duration) || 0}">
+              ${message.attachment?.path ? `<audio preload="none" data-audio-element src="${escapeHtml(message.attachment.url || "")}"></audio>` : ""}
+              ${message.attachment?.path ? `<button class="message-bubble__audio-play" type="button" data-audio-play aria-label="Ouvir áudio"${message.attachment.url ? "" : " disabled"}>▶</button>` : `<span class="message-bubble__audio-play">▶</span>`}
               <span class="message-bubble__audio-track"></span>
               <span class="message-bubble__audio-meta">
                 <span>${message.duration || "00:00"}</span>
               </span>
               <button class="message-bubble__audio-speed doke-btn doke-btn--ghost doke-btn--sm" type="button" data-audio-speed>${message.speed || "1x"}</button>
-            </div>` : message.type === "image" ? renderMessageImageAttachment(message) : message.type === "attachment" ? renderMessageFileAttachment(message) : `<p>${message.text}</p>`}
+            </div>` : message.type === "image" ? renderMessageImageAttachment(message) : message.type === "attachment" ? renderMessageFileAttachment(message) : `<p>${escapeHtml(message.text)}</p>`}
+            ${renderMessageDelivery(message)}
             ${message.editedAt ? `<span class="message-bubble__edited">editada</span>` : ""}
             ${renderMessageReactions(message, message.originalIndex)}
             ${renderMessageThreadLink(message, message.originalIndex)}
@@ -2902,7 +3185,46 @@
       audioDraftTimer = null;
     };
 
+    let audioRecorder = null;
+    let audioStream = null;
+    let audioChunks = [];
+    let audioStarting = false;
+    const AUDIO_MAX_SECONDS = 300;
+    const AUDIO_RECORDING_TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+
+    const releaseAudioStream = () => {
+      audioStream?.getTracks().forEach((track) => track.stop());
+      audioStream = null;
+    };
+
+    const discardAudioRecording = () => {
+      const recorder = audioRecorder;
+      audioRecorder = null;
+      audioChunks = [];
+      if (recorder && recorder.state !== "inactive") {
+        try { recorder.stop(); } catch (error) { /* gravador já encerrado */ }
+      }
+      releaseAudioStream();
+    };
+
+    const finishAudioRecording = () => new Promise((resolve) => {
+      const recorder = audioRecorder;
+      if (!recorder) { resolve(null); return; }
+      const done = () => {
+        const type = String(recorder.mimeType || "audio/webm").split(";")[0];
+        const blob = new Blob(audioChunks, { type });
+        audioRecorder = null;
+        audioChunks = [];
+        releaseAudioStream();
+        resolve(blob.size ? { blob, type } : null);
+      };
+      if (recorder.state === "inactive") { done(); return; }
+      recorder.addEventListener("stop", done, { once: true });
+      recorder.stop();
+    });
+
     const resetAudioDraft = () => {
+      discardAudioRecording();
       stopAudioDraft();
       audioDraftSeconds = 0;
       if (audioTime) audioTime.textContent = "00:00";
@@ -2912,8 +3234,30 @@
       audioButton?.setAttribute("aria-pressed", "false");
     };
 
-    const startAudioDraft = () => {
+    const startAudioDraft = async () => {
       if (!audioDraft) return;
+      if (usesServerMessages()) {
+        if (audioStarting) return;
+        if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+          showCopyToast("Este navegador não permite gravar áudio.");
+          return;
+        }
+        audioStarting = true;
+        try {
+          audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const mimeType = AUDIO_RECORDING_TYPES.find((type) => window.MediaRecorder.isTypeSupported?.(type)) || "";
+          audioChunks = [];
+          audioRecorder = new MediaRecorder(audioStream, mimeType ? { mimeType } : undefined);
+          audioRecorder.addEventListener("dataavailable", (event) => { if (event.data?.size) audioChunks.push(event.data); });
+          audioRecorder.start();
+        } catch (error) {
+          discardAudioRecording();
+          showCopyToast("Não foi possível usar o microfone. Permita o acesso e tente de novo.");
+          return;
+        } finally {
+          audioStarting = false;
+        }
+      }
       audioDraft.removeAttribute("hidden");
       updateComposerDraftState();
       audioButton?.classList.add("is-recording");
@@ -2923,6 +3267,11 @@
       audioDraftTimer = window.setInterval(() => {
         audioDraftSeconds += 1;
         if (audioTime) audioTime.textContent = formatAudioTime(audioDraftSeconds);
+        if (audioRecorder && audioDraftSeconds >= AUDIO_MAX_SECONDS) {
+          stopAudioDraft();
+          if (audioRecorder.state !== "inactive") audioRecorder.stop();
+          showCopyToast("Limite de 5 minutos atingido. Envie ou cancele o áudio.");
+        }
       }, 1000);
     };
 
@@ -3233,6 +3582,17 @@
       const hasVisibleConversation = visibleCount !== 0;
       root.classList.toggle("messages-app--empty-results", !hasVisibleConversation);
       if (emptyState) {
+        if (!hasVisibleConversation && (!hydration || hydration.canShowEmpty())) {
+          const isSearching = query.length > 0;
+          const isFiltered = selectedFilterKeys.size > 0;
+          const title = isSearching ? "Nenhuma conversa encontrada" : isFiltered ? "Nenhuma conversa neste filtro" : "Você ainda não tem conversas";
+          const description = isSearching ? "Tente outro termo ou limpe a busca para ver suas conversas." : isFiltered ? "Altere ou limpe os filtros para ver suas conversas." : "As conversas disponíveis para sua conta aparecerão aqui.";
+          const titleNode = emptyState.querySelector(".messages-empty__title");
+          const descriptionNode = emptyState.querySelector(".messages-empty__text");
+          if (titleNode && titleNode.textContent !== title) titleNode.textContent = title;
+          if (descriptionNode && descriptionNode.textContent !== description) descriptionNode.textContent = description;
+          if (emptyState.getAttribute("aria-label") !== title) emptyState.setAttribute("aria-label", title);
+        }
         if (hydration && !hydration.canShowEmpty()) {
           root.classList.remove("messages-app--empty-results");
           hydration.syncEmpty({ hasItems: true });
@@ -3277,7 +3637,7 @@
     }));
 
     filterToggles.forEach((toggle) => toggle.addEventListener("click", () => {
-      const panelOpen = isMobileViewport() ? Boolean(mobileFiltersPanel && !mobileFiltersPanel.hidden) : Boolean(desktopFiltersPanel && !desktopFiltersPanel.hidden);
+      const panelOpen = filterPanels.some((panel) => !panel.hidden);
       if (panelOpen) {
         closeFiltersPanel();
         syncHeaderControls();
@@ -3405,7 +3765,7 @@
       syncHeaderControls();
     });
 
-    root.addEventListener("click", (event) => {
+    const handleOrderActionClick = (event) => {
       const acceptOrderButton = event.target.closest("[data-messages-accept-order]");
       const declineOrderButton = event.target.closest("[data-messages-decline-order]");
       const cancelOrderButton = event.target.closest("[data-messages-cancel-order]");
@@ -3512,7 +3872,9 @@
       event.preventDefault();
       event.stopPropagation();
       openMessagesOrderDetail(detailButton);
-    });
+    };
+    root.addEventListener("click", handleOrderActionClick);
+    addRouteCleanup(() => root.removeEventListener("click", handleOrderActionClick));
 
     const handleOrderDetailDocumentClick = (event) => {
       const closeButton = event.target.closest("[data-messages-order-detail-close]");
@@ -3566,9 +3928,9 @@
       toggleConversationSelectedByItem(item);
     });
 
-    const refreshLocalConversationSurface = ({ preferRequested = false } = {}) => {
+    const refreshLocalConversationSurface = ({ preferRequested = false, sourceConversations } = {}) => {
       const previousActiveId = activeId;
-      const hydrationResult = hydrateLocalConversations(root);
+      const hydrationResult = hydrateLocalConversations(root, sourceConversations);
       const activeConversationRemoved = Boolean(previousActiveId && !conversations[previousActiveId]);
 
       if (hydrationResult.scopeChanged) {
@@ -3586,23 +3948,20 @@
       syncVisibility();
       hydration?.mark('local-conversations');
 
-      const nextConversationFromOrder = requestedOrderId
-        ? Object.keys(conversations).find((id) => String(conversations[id]?.orderId || conversations[id]?.order?.id || "") === String(requestedOrderId))
-        : "";
       const hasActiveConversation = Boolean(activeId && conversations[activeId]);
       const shouldSelectConversation = preferRequested && !hasActiveConversation;
 
       if (shouldSelectConversation) {
-        const nextId = (requestedConversationId && conversations[requestedConversationId] ? requestedConversationId : "")
-          || nextConversationFromOrder
-          || refreshConversationItems().find((item) => item.dataset.messageId && conversations[item.dataset.messageId])?.dataset.messageId
-          || "";
+        const nextId = hasDirectThreadRequest ? resolveRequestedConversationId()
+          : refreshConversationItems().find((item) => item.dataset.messageId && conversations[item.dataset.messageId])?.dataset.messageId || "";
         if (nextId) {
           ensureLocalConversationCard(root, nextId, conversations[nextId]);
           prepareConversationItems();
           refreshConversationCards();
           syncVisibility();
           renderThread(nextId, { scrollTo: "start", openOnMobile: Boolean(requestedOrderId || requestedConversationId) });
+        } else if (hasDirectThreadRequest) {
+          renderEmptyThread({ requested: true });
         }
         return;
       }
@@ -3618,10 +3977,88 @@
       document.addEventListener(eventName, handler);
       addRouteCleanup(() => document.removeEventListener(eventName, handler));
     };
-    const refreshAuthorizedConversationSurface = (options = {}) => {
-      if (!accountAuthorized) return;
-      refreshLocalConversationSurface(options);
+    let conversationRefreshVersion = 0;
+    // Orders accepted before their conversation existed get it when opened. The
+    // server checks participation and status, and returns an existing one as is.
+    let requestedConversationAttempted = false;
+    const withRequestedOrderConversation = async (service, sourceConversations) => {
+      const orders = window.Doke?.services?.orders;
+      if (requestedConversationAttempted || !requestedOrderId || !orders?.getById
+        || service.getMessagesProviderStatus?.().messagesApiActive !== true
+        || sourceConversations.some(matchesRequestedOrder)) return sourceConversations;
+      requestedConversationAttempted = true;
+      try {
+        const order = await orders.getById(requestedOrderId);
+        if (!order) return sourceConversations;
+        await service.createConversationForOrder(order, {});
+        return await service.listConversations({ currentUser: true });
+      } catch (error) {
+        console.warn('[DokeMessages:openOrderConversation]', error);
+        return sourceConversations;
+      }
     };
+    const refreshAuthorizedConversationSurface = async (options = {}) => {
+      if (!accountAuthorized) return;
+      const version = ++conversationRefreshVersion;
+      const scope = getConversationScopeKey();
+      if (scope !== hydratedConversationScope) {
+        clearHydratedConversationScope(root);
+        activeId = '';
+        renderEmptyThread();
+      }
+      try {
+        const service = window.Doke?.services?.messages;
+        if (!service?.listConversations) throw new Error('O serviço de mensagens não está disponível.');
+        let sourceConversations = await service.listConversations({ currentUser: true });
+        if (accountAuthorized && version === conversationRefreshVersion) {
+          sourceConversations = await withRequestedOrderConversation(service, sourceConversations);
+        }
+        if (!accountAuthorized || version !== conversationRefreshVersion || scope !== getConversationScopeKey() || !root.isConnected) return;
+        refreshLocalConversationSurface({ ...options, sourceConversations });
+        conversationPollSignature = conversationSignature(sourceConversations);
+        root.dataset.messagesReady = 'true';
+      } catch (error) {
+        if (version === conversationRefreshVersion && scope === getConversationScopeKey() && root.isConnected) {
+          root.dataset.messagesReady = 'false';
+          showMessagesInitializationError(root, error, hydration);
+        }
+      }
+    };
+    // Respostas chegam sem recarregar: enquanto a aba está visível, a lista é lida de
+    // tempos em tempos e a tela só é redesenhada quando algo mudou. Falhas são
+    // silenciosas (a próxima leitura tenta de novo) e nada disso usa tempo real.
+    const CONVERSATION_POLL_MS = 8000;
+    let conversationPollBusy = false;
+    let conversationPollSignature = null;
+    const conversationSignature = (list) => (Array.isArray(list) ? list : []).map((item) => {
+      const messages = Array.isArray(item?.messages) ? item.messages : [];
+      const last = messages[messages.length - 1] || {};
+      return [item?.id, messages.length, last.id || "", last.status || "", item?.unread || item?.unreadCount || 0, item?.status || ""].join(":");
+    }).join("|");
+    const pollConversations = async () => {
+      if (conversationPollBusy || !accountAuthorized || document.hidden || !root.isConnected) return;
+      const service = window.Doke?.services?.messages;
+      if (service?.getMessagesProviderStatus?.().messagesApiActive !== true || !service.listConversations) return;
+      conversationPollBusy = true;
+      const scope = getConversationScopeKey();
+      const version = conversationRefreshVersion;
+      try {
+        const list = await service.listConversations({ currentUser: true });
+        if (!accountAuthorized || document.hidden || !root.isConnected || scope !== getConversationScopeKey() || version !== conversationRefreshVersion) return;
+        const signature = conversationSignature(list);
+        if (signature === conversationPollSignature) return;
+        const neverLoaded = conversationPollSignature === null;
+        conversationPollSignature = signature;
+        if (!neverLoaded) refreshLocalConversationSurface({ sourceConversations: list });
+      } catch (error) {
+        // Sem conexão agora; a próxima leitura tenta de novo.
+      } finally {
+        conversationPollBusy = false;
+      }
+    };
+    const conversationPollTimer = window.setInterval(pollConversations, CONVERSATION_POLL_MS);
+    addRouteCleanup(() => window.clearInterval(conversationPollTimer));
+    bindDocumentLifecycle("visibilitychange", () => { if (!document.hidden) pollConversations(); });
     const withMessagesAccessTimeout = (task, timeoutMs = 3500) => new Promise((resolve, reject) => {
       let settled = false;
       const timer = window.setTimeout(() => {
@@ -3647,7 +4084,7 @@
       const access = window.Doke?.services?.accountAccess;
       if (!access?.guardPage) {
         const error = new Error('A autoridade de acesso da conta não está disponível.');
-        showMessagesInitializationError(root, error);
+        showMessagesInitializationError(root, error, hydration);
         return Promise.resolve(null);
       }
 
@@ -3656,16 +4093,15 @@
         name: 'messages-account-access',
         source: 'mensagens.html',
         next: window.location.pathname + window.location.search
-      })).then((result) => {
+      })).then(async (result) => {
         if (!result?.allowed) return result;
         accountAuthorized = true;
         hydration?.mark('auth');
-        refreshLocalConversationSurface({ preferRequested: true });
-        root.dataset.messagesReady = 'true';
+        await refreshAuthorizedConversationSurface({ preferRequested: true });
         return result;
       }).catch((error) => {
         accountAuthorized = false;
-        showMessagesInitializationError(root, error);
+        showMessagesInitializationError(root, error, hydration);
         return null;
       });
     };
@@ -3673,6 +4109,22 @@
     let accessTask = hydrateAuthorizedMessages();
     bindDocumentLifecycle("doke:auth-session-change", () => {
       accessTask = hydrateAuthorizedMessages();
+    });
+    bindDocumentLifecycle('doke:message-delivery', (event) => {
+      const { conversationId, commandId, state } = event.detail;
+      const conversation = conversations[conversationId];
+      if (!conversation) return;
+      reconcileMessageDeliveries(conversationId, conversation);
+      if (state === 'confirmed') {
+        const message = conversation.messages.find((item) => item.deliveryCommandId === commandId);
+        if (message) publishConversationNotification(conversationId, message, /(^|\s)@[\w.-]+/.test(message.text || '') ? 'mention' : 'message');
+      }
+      if (activeId === conversationId) {
+        const live = root.querySelector('[data-messages-delivery-live]');
+        if (live) live.textContent = deliveryLabels[state] || '';
+        const atEnd = threadBody.scrollHeight - threadBody.clientHeight - threadBody.scrollTop <= 32;
+        renderThread(conversationId, { scrollTo: atEnd ? 'end' : 'preserve' });
+      }
     });
     ["doke:order-created", "doke:order-status-changed", "doke:order-reviewed", "doke:message-sent", "doke:message-removed"].forEach((eventName) => {
       bindDocumentLifecycle(eventName, () => refreshAuthorizedConversationSurface({ preferRequested: true }));
@@ -3835,7 +4287,22 @@
     }));
 
     threadBody?.addEventListener("click", (event) => {
+      const deliveryAction = event.target.closest('[data-message-delivery-retry], [data-message-delivery-cancel]');
+      if (deliveryAction) {
+        event.preventDefault();
+        const delivery = window.Doke?.services?.messageDelivery;
+        if (deliveryAction.hasAttribute('data-message-delivery-cancel')) delivery?.cancel(deliveryAction.dataset.messageDeliveryCancel);
+        else delivery?.retry(deliveryAction.dataset.messageDeliveryRetry).catch(() => {});
+        composerInput?.focus({ preventScroll: true });
+        return;
+      }
       const bubble = event.target.closest("[data-message-bubble]");
+      const playButton = event.target.closest("[data-audio-play]");
+      if (playButton) {
+        event.preventDefault();
+        toggleMessageAudio(playButton);
+        return;
+      }
       const speedButton = event.target.closest("[data-audio-speed]");
       if (speedButton) {
         event.preventDefault();
@@ -3844,6 +4311,8 @@
         if (!currentMessage || currentMessage.type !== "audio") return;
         currentMessage.speed = currentMessage.speed === "1x" ? "1.5x" : currentMessage.speed === "1.5x" ? "2x" : "1x";
         speedButton.textContent = currentMessage.speed;
+        const speedAudio = speedButton.closest(".message-bubble__audio")?.querySelector("[data-audio-element]");
+        if (speedAudio) speedAudio.playbackRate = parseFloat(currentMessage.speed) || 1;
         return;
       }
 
@@ -3942,14 +4411,11 @@
       }
     });
 
-    threadBody?.addEventListener("click", (event) => {
-      const image = event.target.closest(".message-bubble__image img");
-      if (!image) return;
-      openLightbox(image.currentSrc || image.src, image.alt);
-    });
+    // A imagem da conversa abre só no visualizador compartilhado (media-lightbox).
 
 
     threadBody?.addEventListener("keydown", (event) => {
+      if (event.target.closest('button, a')) return;
       const bubble = event.target.closest("[data-message-bubble]");
       if (!bubble || (event.key !== " " && event.key !== "Enter")) return;
       if (!selectedMessageIndexes.size) return;
@@ -3964,9 +4430,11 @@
       renderThread(activeId);
     });
 
-    document.addEventListener("click", (event) => {
+    bindDocumentLifecycle("click", (event) => {
       const target = event.target;
       if (!(target instanceof Element)) return;
+      if (filterToggleButtons.some((button) => button.contains(target)) || filterPanels.some((panel) => panel.contains(target))) return;
+      closeFiltersPanel();
       if (
         target.closest('.messages-mobile-header') ||
         target.closest('.messages-header-controls') ||
@@ -3974,7 +4442,6 @@
         target.closest('.message-item') ||
         target.closest('.messages-thread')
       ) return;
-      closeFiltersPanel();
       closeThreadCallMenu();
       closeThreadMoreMenu();
       setSearchExpanded(false);
@@ -3984,10 +4451,10 @@
       syncHeaderControls();
     });
 
-    document.addEventListener("keydown", (event) => {
+    bindDocumentLifecycle("keydown", (event) => {
       if (event.key !== "Escape") return;
       setSearchExpanded(false);
-      resetActionSurfaces();
+      resetActionSurfaces({ restoreFilterFocus: true });
       closeThreadCallMenu();
       closeThreadMoreMenu();
       closeReceiptModal();
@@ -4018,11 +4485,68 @@
         return;
       }
       const value = String(composerInput?.value || "").trim();
+      if (audioDraft && !audioDraft.hidden && usesServerMessages()) {
+        const conversationId = activeId;
+        const seconds = audioDraftSeconds;
+        const attachmentRepository = window.Doke?.repositories?.attachments;
+        if (!attachmentRepository?.uploadConversationFiles) {
+          showCopyToast("O serviço de anexos está indisponível. Recarregue a página e tente novamente.");
+          return;
+        }
+        if (sendButton) {
+          sendButton.disabled = true;
+          sendButton.setAttribute("aria-busy", "true");
+          sendButton.dataset.actionState = "loading";
+        }
+        try {
+          const recording = await finishAudioRecording();
+          if (!recording || seconds < 1) {
+            resetAudioDraft();
+            showCopyToast("A gravação ficou muito curta. Segure um pouco mais e tente de novo.");
+            return;
+          }
+          const extension = { "audio/webm": "webm", "audio/mp4": "m4a", "audio/ogg": "ogg", "audio/mpeg": "mp3" }[recording.type] || "webm";
+          const file = new File([recording.blob], `audio.${extension}`, { type: recording.type });
+          const uploaded = (await attachmentRepository.uploadConversationFiles(conversationId, [file], { maxFiles: 1 }))
+            .map((item) => ({ ...item, duration: seconds }));
+          const attachment = uploaded[0];
+          if (!attachment) throw new Error("Não foi possível preparar o áudio.");
+          uploaded.forEach((item) => {
+            if (item?.path && item.url) attachmentUrlCache.set(item.path, { url: item.url, downloadUrl: item.downloadUrl || item.url, expiresAt: Date.now() + ATTACHMENT_URL_LIFETIME_MS, retryAt: 0 });
+          });
+          persistConversationMessage(conversationId, {
+            author: "Você",
+            time: "agora",
+            mine: true,
+            type: "audio",
+            text: "",
+            duration: formatAudioTime(Math.max(seconds, 1)),
+            attachments: uploaded,
+            attachment,
+            senderId: getCurrentUserId(),
+            replyTo: replyToMessage ? { author: replyToMessage.author, text: replyToMessage.text } : null
+          }).catch(() => {});
+          if (activeId !== conversationId) { resetAudioDraft(); return; }
+          renderThread(conversationId, { scrollTo: "end" });
+          composer.reset();
+          clearReplyPreview();
+          resetAudioDraft();
+          composerInput?.focus();
+        } catch (error) {
+          showCopyToast(error?.message || "Não foi possível enviar o áudio.");
+        } finally {
+          if (sendButton) {
+            sendButton.disabled = false;
+            sendButton.setAttribute("aria-busy", "false");
+            sendButton.dataset.actionState = "idle";
+          }
+        }
+        return;
+      }
       if (audioDraft && !audioDraft.hidden) {
         const audioMessage = { author: "Você", time: "agora", mine: true, type: "audio", duration: formatAudioTime(Math.max(audioDraftSeconds, 1)), speed: "1x", replyTo: replyToMessage ? { author: replyToMessage.author, text: replyToMessage.text } : null };
-        conversations[activeId].messages.push(audioMessage);
-        persistConversationMessage(activeId, audioMessage);
-        publishConversationNotification(activeId, audioMessage, /(^|\s)@[\w.-]+/.test(String(audioMessage.text || '')) ? 'mention' : 'message');
+        try { persistConversationMessage(activeId, audioMessage).catch(() => {}); }
+        catch (error) { showCopyToast(error.message); return; }
         renderThread(activeId, { scrollTo: "end" });
         composer.reset();
         clearReplyPreview();
@@ -4031,6 +4555,7 @@
         return;
       }
       if (imageDraftFile) {
+        const conversationId = activeId;
         const attachmentRepository = window.Doke?.repositories?.attachments;
         const messagesService = window.Doke?.services?.messages;
         if (!attachmentRepository?.uploadConversationFiles || !messagesService?.sendMessage) {
@@ -4043,9 +4568,12 @@
           sendButton.dataset.actionState = "loading";
         }
         try {
-          const uploadedAttachments = await attachmentRepository.uploadConversationFiles(activeId, [imageDraftFile], { maxFiles: 1 });
+          const uploadedAttachments = await attachmentRepository.uploadConversationFiles(conversationId, [imageDraftFile], { maxFiles: 1 });
           const attachment = uploadedAttachments[0];
           if (!attachment) throw new Error("Não foi possível preparar o anexo.");
+          uploadedAttachments.forEach((item) => {
+            if (item?.path && item.url) attachmentUrlCache.set(item.path, { url: item.url, downloadUrl: item.downloadUrl || item.url, expiresAt: Date.now() + ATTACHMENT_URL_LIFETIME_MS, retryAt: 0 });
+          });
           const messageType = /^image\//i.test(attachment.type || "") ? "image" : "attachment";
           const messagePayload = {
             author: "Você",
@@ -4061,11 +4589,9 @@
             deferSideEffects: true,
             replyTo: replyToMessage ? { author: replyToMessage.author, text: replyToMessage.text } : null
           };
-          const persistedMessage = await messagesService.sendMessage(activeId, messagePayload);
-          const imageMessage = normalizeLocalMessage(persistedMessage || messagePayload, activeConversation);
-          conversations[activeId].messages.push(imageMessage);
-          publishConversationNotification(activeId, imageMessage, 'message');
-          renderThread(activeId, { scrollTo: "end" });
+          persistConversationMessage(conversationId, messagePayload).catch(() => {});
+          if (activeId !== conversationId) return;
+          renderThread(conversationId, { scrollTo: "end" });
           composer.reset();
           clearReplyPreview();
           resetImageDraft();
@@ -4083,9 +4609,8 @@
       }
       if (!value) return;
       const textMessage = { author: "Você", time: "agora", text: value, mine: true, replyTo: replyToMessage ? { author: replyToMessage.author, text: replyToMessage.text } : null };
-      conversations[activeId].messages.push(textMessage);
-      persistConversationMessage(activeId, textMessage);
-      publishConversationNotification(activeId, textMessage, /(^|\s)@[\w.-]+/.test(String(textMessage.text || '')) ? 'mention' : 'message');
+      try { persistConversationMessage(activeId, textMessage).catch(() => {}); }
+      catch (error) { showCopyToast(error.message); return; }
       renderThread(activeId, { scrollTo: "end" });
       composer.reset();
       clearReplyPreview();
@@ -4113,16 +4638,13 @@
           return;
         }
         const message = { id: `quick-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, author: 'Você', time: 'agora', text, mine: true, quickReply: true };
-        conversations[conversationId].messages.push(message);
-        Promise.resolve(persistConversationMessage(conversationId, message)).then(() => {
-          publishConversationNotification(conversationId, message, /(^|\s)@[\w.-]+/.test(text) ? 'mention' : 'message');
+        Promise.resolve().then(() => persistConversationMessage(conversationId, message)).then(() => {
           if (activeId === conversationId) renderThread(conversationId, { scrollTo: 'end' });
           window.DokeInAppNotifications?.recordActionResult(action.notificationId, 'completed', 'Resposta enviada.', { kind: 'delete-last-message', conversationId, messageId: message.id });
           showCopyToast('Resposta enviada pela notificação.');
         }).catch((error) => {
-          conversations[conversationId].messages = conversations[conversationId].messages.filter((item) => item !== message);
           document.dispatchEvent(new CustomEvent('doke:notification-action-error', {
-            detail: { notificationId: action.notificationId, message: error?.message || 'Não foi possível enviar a resposta.', retryPayload: action }
+            detail: { notificationId: action.notificationId, message: 'Confirmação pendente. Abra a conversa para recuperar a mesma mensagem.' }
           }));
         }).finally(releaseNotificationAction);
         return;
@@ -4177,6 +4699,7 @@
     threadCallToggle?.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
+      if (!activeId || !conversations[activeId]) return;
       toggleThreadCallMenu();
     });
 
@@ -4188,6 +4711,7 @@
     threadMoreToggle?.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
+      if (!activeId || !conversations[activeId]) return;
       toggleThreadMoreMenu();
     });
 
@@ -4289,7 +4813,7 @@
         budget: amount,
         installments,
         messageText: isChargeAction
-          ? "Cobrança enviada. Realize o pagamento pela Doke para registrar a transação com segurança."
+          ? "Cobrança enviada. Realize o pagamento pela Kontrat para registrar a transação com segurança."
           : "Proposta pronta para aprovação. Revise os valores e confirme para liberar o atendimento."
       }).then((result) => {
         const currentConversation = conversations[conversationId];
@@ -4348,7 +4872,7 @@
         submitIssueReport(conversation, message, report)
           .then(() => {
             closeCompletionModal();
-            refreshLocalConversationSurface({ preferRequested: true });
+            refreshAuthorizedConversationSurface({ preferRequested: true });
             if (contextId && conversations[contextId]) renderThread(contextId, { scrollTo: 'start', openOnMobile: true });
             showCopyToast('Relato enviado. O pedido entrou em contestação.');
           })
@@ -4548,7 +5072,7 @@
     ["doke:wallet-dispute-opened", "doke:wallet-dispute-resolved", "doke:order-dispute-synced", "doke:completion-requested", "doke:payment-released"].forEach((eventName) => {
       bindDocumentLifecycle(eventName, () => {
         if (!accountAuthorized) return;
-        refreshLocalConversationSurface({ preferRequested: false });
+        refreshAuthorizedConversationSurface({ preferRequested: false });
         syncVisibility();
         if (activeId) renderThread(activeId);
       });
@@ -4559,14 +5083,14 @@
     }
 
     window.DokeMessagesInitTask = Promise.resolve(accessTask).catch((error) => {
-      showMessagesInitializationError(root, error);
+      showMessagesInitializationError(root, error, hydration);
       console.error("[DokeMessages:init]", error);
       return null;
     });
     return window.DokeMessagesInitTask;
     } catch (error) {
       clearMessagesRouteState();
-      showMessagesInitializationError(root, error);
+      showMessagesInitializationError(root, error, hydration);
       console.error("[DokeMessages:init]", error);
       window.DokeMessagesInitTask = Promise.resolve(null);
       return window.DokeMessagesInitTask;

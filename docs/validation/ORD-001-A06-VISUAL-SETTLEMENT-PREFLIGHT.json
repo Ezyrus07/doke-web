@@ -1,0 +1,136 @@
+{
+  "domain": "ORD-001",
+  "sublot": "ORD-A06",
+  "status": "preflight_complete_real_browser_canary_blocked",
+  "environment": "staging",
+  "projectRef": "zwkczgewzbsorbrjuzpb",
+  "recordedAt": "2026-07-29T21:04:00-03:00",
+  "objective": "Prepare a fail-closed two-account visual settlement canary without creating or changing accounts and without leaving persistent order fixtures.",
+  "stagingObservation": {
+    "readOnlyInspection": true,
+    "authUsersTotal": 3,
+    "historicalFixtureAccounts": {
+      "client": false,
+      "professional": false,
+      "support": false,
+      "admin": false
+    },
+    "profileAuthority": {
+      "base": "public.user_profiles",
+      "client": "public.client_profiles",
+      "professional": "public.professional_profiles",
+      "legacyPublicProfilesRelationExists": false
+    },
+    "eventAuthority": {
+      "domainEvents": "private.order_domain_events",
+      "deliveryAttempts": "private.order_event_delivery_attempts",
+      "legacyPublicDomainEventsRelationExists": false
+    },
+    "rowCounts": {
+      "orders": 0,
+      "budgets": 0,
+      "orderStatusHistory": 0,
+      "orderDomainEvents": 0,
+      "orderEventDeliveryAttempts": 0
+    }
+  },
+  "rootCause": {
+    "classification": "frontend_provider_responsibility_collision",
+    "description": "The A05 write canary replaced ordersProvider with api-write-canary-frontend-activation while the same field selected canonical reads. Commands could succeed while read-after-write settlement became unavailable.",
+    "previousReadFailure": "DOKE_ORDER_READ_AUTHORITY_UNAVAILABLE",
+    "resolvedInRuntime": true,
+    "requiredArchitecture": {
+      "ordersReadProvider": "supabase-read",
+      "ordersCommandProvider": "api-write-canary-frontend-activation",
+      "silentLocalFallback": false,
+      "directBrowserDml": false
+    }
+  },
+  "runtimeReconciliation": {
+    "status": "complete",
+    "ordersReadProvider": "supabase-read",
+    "ordersCommandProvider": "api-write-canary-frontend-activation",
+    "repositoryUsesIndependentReadProvider": true,
+    "clientAndProfessionalStorageIsolated": true,
+    "requestedSettlementObserved": true,
+    "acceptedSettlementObserved": true,
+    "quotedSettlementObserved": true,
+    "rollbackPreservesCanonicalReads": true,
+    "externalNetworkUsed": false,
+    "databaseMutationPerformed": false
+  },
+  "executionGate": {
+    "realBrowserExecutionAllowed": false,
+    "realAccountsUsed": 0,
+    "networkRequestsPerformed": false,
+    "mutationsPerformed": false,
+    "credentialsRecorded": false,
+    "historicalDefaultCredentialsAllowed": false,
+    "requiredAccounts": [
+      "explicitly_authorized_client_test_account",
+      "explicitly_authorized_professional_test_account"
+    ],
+    "requiredScope": [
+      "requested",
+      "accepted",
+      "quoted",
+      "optimistic_conflict",
+      "cross_session_ui_settlement",
+      "canary_fixture_cleanup"
+    ],
+    "excludedDomains": [
+      "PAY-001",
+      "SCHED-001",
+      "MSG-001",
+      "support_operations",
+      "administrative_operations"
+    ]
+  },
+  "requiredEnvironment": [
+    "DOKE_ENVIRONMENT",
+    "DOKE_ORD_A06_EXECUTE",
+    "DOKE_ORD_A06_ALLOW_NETWORK",
+    "DOKE_ORD_A06_ALLOW_MUTATIONS",
+    "DOKE_ORD_A06_WEB_BASE_URL",
+    "DOKE_ORD_A06_API_BASE_URL",
+    "DOKE_ORD_A06_CLIENT_EMAIL",
+    "DOKE_ORD_A06_CLIENT_PASSWORD",
+    "DOKE_ORD_A06_PROFESSIONAL_EMAIL",
+    "DOKE_ORD_A06_PROFESSIONAL_PASSWORD",
+    "DOKE_ORD_A06_RUN_ID"
+  ],
+  "blockers": [
+    {
+      "id": "ORD-A06-B01",
+      "description": "Two explicitly authorized staging test accounts are not available under the historical canary identities."
+    },
+    {
+      "id": "ORD-A06-B03",
+      "description": "The cleanup boundary for runId-tagged browser canary fixtures must be frozen before real mutation execution."
+    }
+  ],
+  "resolvedFindings": [
+    {
+      "id": "ORD-A06-B02",
+      "description": "Canonical read and command providers are separated and deterministic two-context settlement passes."
+    }
+  ],
+  "nextActions": [
+    "Freeze a service-role-only cleanup boundary for runId-tagged ORD-A06 fixtures.",
+    "Obtain two explicitly authorized staging test accounts without changing real users.",
+    "Run the real two-browser canary and prove zero residue."
+  ],
+  "operationalSafety": {
+    "accountsCreated": 0,
+    "accountsModified": 0,
+    "passwordsChanged": 0,
+    "realRowsMutated": 0,
+    "syntheticRowsRemaining": 0,
+    "temporaryApplicatorsPresent": false,
+    "temporaryHelpersPresent": false,
+    "productionChanged": false,
+    "paidProvidersEnabled": false,
+    "rankingChanged": false,
+    "mergeAuthorized": false
+  }
+}

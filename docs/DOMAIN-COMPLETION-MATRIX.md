@@ -6,10 +6,10 @@ Este é o mapa operacional obrigatório para concluir a lógica da Doke. Ele cru
 
 - Domínios/programas mapeados: **23**.
 - Fluxos críticos mapeados: **15**.
-- Maturidade média atual: **2.70/6**.
-- Bloqueadores críticos explícitos: **16**.
+- Maturidade média atual: **2.91/6**.
+- Bloqueadores críticos explícitos: **12**.
 - Domínios prontos para produção: **0**.
-- Runtime padrão: dados **mock**, auth **mock**, rede **desativada**.
+- Runtime padrão: dados **mock**, auth **supabase**, rede **desativada**.
 
 A leitura correta é: a Doke possui fundações e canários avançados, especialmente em pedidos e operação, mas o produto público ainda é **híbrido/mock por padrão** e a superfície de segurança bloqueia promoção para produção.
 
@@ -40,10 +40,10 @@ RLS habilitado, mas sem policy: .
 | Nível | Significado | Quantidade |
 | ---: | --- | ---: |
 | 0 | not started | 1 |
-| 1 | foundation only | 3 |
-| 2 | local functional | 5 |
+| 1 | foundation only | 2 |
+| 2 | local functional | 4 |
 | 3 | staging canary or hybrid | 7 |
-| 4 | staging operational | 7 |
+| 4 | staging operational | 9 |
 | 5 | private beta ready | 0 |
 | 6 | production ready | 0 |
 
@@ -53,12 +53,12 @@ RLS habilitado, mas sem policy: .
 | ---: | --- | --- | ---: | --- | --- | --- | --- | --- |
 | 1 | GOV-001 | Governança, arquitetura e comando central | 4/6 | hybrid | canonical | staging operational | partial | candidate |
 | 2 | SEC-001 | Segurança, RLS, grants e autoridade dos dados | 4/6 | hybrid | canonical | staging operational | partial | blocked |
-| 3 | AUTH-001 | Autenticação, sessão e identidade | 3/6 | hybrid | partial | staging canary | blocked | blocked |
-| 4 | PROF-001 | Perfis, onboarding profissional e KYC | 4/6 | hybrid | partial | staging canary | blocked | blocked |
-| 5 | CAT-001 | Catálogo, publicação e moderação de serviços | 4/6 | hybrid | canonical | staging operational | partial | blocked |
-| 6 | SEARCH-001 | Busca, descoberta, favoritos e ranking | 2/6 | hybrid | contract only | local e2e | blocked | blocked |
+| 3 | AUTH-001 | Autenticação, sessão e identidade | 4/6 | remote | canonical | staging operational | partial | blocked |
+| 4 | PROF-001 | Perfis, onboarding profissional e KYC | 4/6 | remote | canonical | staging operational | blocked | blocked |
+| 5 | CAT-001 | Catálogo, publicação e moderação de serviços | 4/6 | remote | canonical | staging operational | partial | blocked |
+| 6 | SEARCH-001 | Busca, descoberta, favoritos e ranking | 4/6 | hybrid | canonical | staging operational | partial | blocked |
 | 7 | ORD-001 | Orçamentos, propostas e ciclo de pedidos | 4/6 | hybrid | canonical | staging operational | partial | blocked |
-| 8 | SCHED-001 | Agenda, disponibilidade e execução do serviço | 1/6 | local | none | static contract | blocked | blocked |
+| 8 | SCHED-001 | Agenda, disponibilidade e execução do serviço | 3/6 | local | partial | staging canary | partial | blocked |
 | 9 | MSG-001 | Mensagens, conversas, presença e anexos | 3/6 | hybrid | partial | staging canary | partial | blocked |
 | 10 | NTF-001 | Notificações, e-mail e push | 3/6 | hybrid | partial | staging canary | blocked | blocked |
 | 11 | PAY-001 | Pagamentos, cobrança, escrow e webhooks | 2/6 | local | contract only | local e2e | blocked | blocked |
@@ -101,12 +101,12 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 | ID | Fluxo | Estado | Owner | Etapas | Bloqueadores |
 | --- | --- | --- | --- | --- | --- |
-| FLOW-01 | Descoberta pública | hybrid | SEARCH-001 | home → search → results → service_detail | SEARCH-B02 |
-| FLOW-02 | Cadastro, login e onboarding | staging canary | AUTH-001 | register → verify_contact → session → profile_materialization → onboarding | AUTH-B02, AUTH-B04 |
-| FLOW-03 | Tornar-se profissional e KYC | staging canary | PROF-001 | profile_setup → document_upload → submit → admin_review → decision → role_activation | PROF-B03, PROF-B04 |
-| FLOW-04 | Publicar serviço | hybrid | CAT-001 | draft → media → quote_template → submit_review → moderation → publish → edit_version | CAT-B03 |
-| FLOW-05 | Solicitar orçamento e criar pedido | staging operational | ORD-001 | service_snapshot → questionnaire → request → outbox_event → professional_notification | ORD-B01, ORD-B02 |
-| FLOW-06 | Aceite, proposta e agenda | hybrid | ORD-001 | accept → proposal → client_approval → schedule_hold → confirmation | SCHED-B02, SCHED-B03, ORD-B04 |
+| FLOW-01 | Descoberta pública | hybrid | SEARCH-001 | home → search → results → service_detail |  |
+| FLOW-02 | Cadastro, login e onboarding | staging canary | AUTH-001 | register → verify_contact → session → profile_materialization → onboarding |  |
+| FLOW-03 | Tornar-se profissional e KYC | staging operational | PROF-001 | profile_setup → document_upload → submit → admin_review → decision → role_activation | PROF-B04, PROF-B05 |
+| FLOW-04 | Publicar serviço | hybrid | CAT-001 | draft → media → quote_template → submit_review → moderation → publish → edit_version |  |
+| FLOW-05 | Solicitar orçamento e criar pedido | staging operational | ORD-001 | service_snapshot → questionnaire → request → outbox_event → professional_notification | ORD-B02 |
+| FLOW-06 | Aceite, proposta e agenda | hybrid | ORD-001 | accept → proposal → client_approval → schedule_hold → confirmation |  |
 | FLOW-07 | Conversa transacional | hybrid | MSG-001 | conversation → message → attachment → read_state → realtime → notification | MSG-B02, MSG-B03 |
 | FLOW-08 | Pagamento, retenção e liberação | blocked | PAY-001 | charge → provider_checkout → signed_webhook → ledger → receivable → release | PAY-B01, PAY-B03, PAY-B04 |
 | FLOW-09 | Cancelamento, reembolso e disputa | blocked | DSP-001 | eligibility → cancel → refund → dispute → evidence → decision → appeal | DSP-B01, DSP-B03 |
@@ -125,7 +125,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 4/6; UI hybrid; servidor canonical; staging staging operational; segurança partial; produção candidate.
 
-**Evidência estática observada:** 869 arquivos no escopo; 147 referências a localStorage; 28 a sessionStorage; 555 referências mock; 124 referências de rede/Supabase; 33 marcadores de implementação pendente.
+**Evidência estática observada:** 1319 arquivos no escopo; 338 referências a localStorage; 84 a sessionStorage; 613 referências mock; 291 referências de rede/Supabase; 40 marcadores de implementação pendente.
 
 **Evidências:**
 - The machine-readable domain completion matrix and generated living document are active and drift-audited.
@@ -151,11 +151,11 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 4/6; UI hybrid; servidor canonical; staging staging operational; segurança partial; produção blocked.
 
-**Evidência estática observada:** 164 arquivos no escopo; 0 referências a localStorage; 0 a sessionStorage; 0 referências mock; 5 referências de rede/Supabase; 9 marcadores de implementação pendente.
+**Evidência estática observada:** 234 arquivos no escopo; 0 referências a localStorage; 0 a sessionStorage; 0 referências mock; 5 referências de rede/Supabase; 9 marcadores de implementação pendente.
 
 **Tabelas/autoridades de dados:** `users`, `user_profiles`, `client_profiles`, `audit_logs`, `availability_slots`, `budgets`, `communities`, `community_members`, `community_posts`, `favorites`, `message_attachments`, `reports`, `reviews`, `service_categories`, `verification_events`.
 
-**Edge Functions:** `financial-operations`, `service-moderation-operations`, `self-service-operations`.
+**Edge Functions:** `financial-operations`, `service-moderation-operations`, `self-service-operations`, `professional-verification-operations`, `staging-finance-sandbox`, `order-event-operations`, `quote-template-ai`.
 
 **Evidências:**
 - Private operational tables are not readable by anon or authenticated.
@@ -196,17 +196,19 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 - SEC-B08 was closed after the checksum-proven migrations 110-134 and service-moderation sources were committed at d0ae2657, the GitHub quality gates passed on that SHA, and the matching migration names plus service-moderation-operations v2 were observed read-only in staging.
 - The platform-default ACL validation passed remotely: 45 public tables, zero without RLS, zero without policies, zero supabase_admin-owned public relations or sequences, and zero browser sequence grants. SEC-B07 is now an operational post-creation control rather than an existing-object exposure.
 - The deployed quote-template-ai v6 contained shared.ts and recommendations.ts that were absent from Git; both sources were recovered from the active deployment and audit:edge-function-source-closure now fails on missing or boundary-escaping relative imports.
+- SEC-B09 is closed: one shared HTTP security boundary is deployed across all seven authenticated browser-facing Edge Functions with explicit origin allowlisting, controlled loopback support, payload/content-type validation, no-store/security headers, correlation IDs and durable actor/action rate limiting.
+- Migration 145 and SQL validation 014 proved the private rate-limit authority, restricted grants, safe search_path and threshold enforcement; the real staging HTTP canary passed 49 of 49 boundary cases across the seven hardened functions.
+- SEC-B05 remains the only SEC-001 blocker: leaked-password protection is unavailable on the current Supabase plan and remains tracked as a paid-plan launch dependency rather than a falsely completed control.
+- The message UPDATE guard proposed at PR #566 restricts authenticated column updates to status/body and validates effective role plus auth.uid(); it remains an unapplied repository proposal according to docs/validation/MSG-A05-FORWARD-ONLY-RECONCILIATION-20261025.md. Existing security certifications do not certify this proposal on hosted staging.
 
 **Bloqueadores:**
 - **SEC-B05 · HIGH · auth:** Leaked password protection is disabled in Supabase Auth. _(Fase 1)_
-- **SEC-B09 · HIGH · edge_http_boundary:** Seven Edge Functions still use wildcard CORS; only quote-template-ai has explicit application rate limiting and body-size enforcement, and authenticated HTTP/browser persona evidence is incomplete. _(Fase 1)_
 
 **Próximas ações:**
-- Publish the recovered quote-template-ai sources and Edge Function source-closure audit in the reviewed PR, then rerun the deterministic CI gates on the resulting SHA.
-- Enable leaked-password protection in Supabase Auth through the dashboard or an authorized Management API.
-- Define a canonical Edge Function HTTP boundary with an origin allowlist, preflight contract, payload limits and rate limits per action/persona; do not deploy until local and CI contracts pass.
-- Run browser-authenticated HTTP evidence for self-service-operations, service moderation and the signed Storage lifecycle.
+- Keep SEC-B05 tracked under the paid-plan launch dependency and enable leaked-password protection only after an authorized Supabase plan upgrade.
+- Keep the shared HTTP security boundary, migration 145, validation 014, source-closure audit and seven-function staging HTTP canary cumulative in security regression gates.
 - Run supabase/tests/013_platform_default_acl_validation.sql after any migration or platform feature creates a public object.
+- Keep message column grants, participant RLS, effective database role, JWT actor binding and service-role-only attachment operations in the P31 isolated regression gate; do not convert supplied Storage metadata or green HOLD CI into hosted security certification.
 
 **Gate de saída:**
 - No public table requiring protection remains without RLS and policies.
@@ -216,48 +218,52 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 ### AUTH-001 — Autenticação, sessão e identidade
 
-**Objetivo:** Provide one real identity and session authority across every page and device.
+**Objetivo:** Provide one Supabase-owned identity and session authority across every page while keeping externally blocked contact and paid security controls explicit.
 
-**Estado:** maturidade 3/6; UI hybrid; servidor partial; staging staging canary; segurança blocked; produção blocked.
+**Estado:** maturidade 4/6; UI remote; servidor canonical; staging staging operational; segurança partial; produção blocked.
 
-**Evidência estática observada:** 9 arquivos no escopo; 27 referências a localStorage; 0 a sessionStorage; 39 referências mock; 14 referências de rede/Supabase; 3 marcadores de implementação pendente.
+**Evidência estática observada:** 32 arquivos no escopo; 33 referências a localStorage; 2 a sessionStorage; 35 referências mock; 28 referências de rede/Supabase; 3 marcadores de implementação pendente.
 
 **Páginas:** `auth/login.html`, `auth/cadastro.html`, `auth/esqueci-senha.html`.
 
-**Tabelas/autoridades de dados:** `users`, `user_profiles`, `client_profiles`, `professional_profiles`.
+**Tabelas/autoridades de dados:** `users`, `user_profiles`, `client_profiles`, `professional_profiles`, `professional_identity_verifications`.
+
+**Edge Functions:** `self-service-operations`, `professional-verification-operations`.
 
 **Evidências:**
-- Real-auth-only contract passes.
-- Local and staging multi-domain E2E reports cover login and session.
-- Default runtime still requests mock auth unless a controlled canary is enabled.
-- users and user_profiles now have explicit policies and browser writes only through controlled self-service RPCs.
-- public.users is the database authority for role/status and auth.app_metadata is a server-controlled projection.
-- New accounts always materialize as client regardless of user_metadata role claims.
-- client_profiles is owner-readable and server-writable only; client reputation exposed to public profiles comes from a separate aggregate-only projection.
-- Forged JWT user_metadata/app_metadata role values do not expand client profile visibility beyond the authenticated caller own row.
+- Supabase is the only active browser authentication provider; provider selection by query, window config or localStorage is retired.
+- AUTH-A03 through AUTH-A06 validate fail-closed route guards, registration, recovery, refresh, reauthentication and logout.
+- AUTH-A08 through AUTH-A10 physically retire local/mock browser auth and the historical /auth adapter.
+- AUTH-A11 reconciles profile, settings and onboarding through server-side self-service operations.
+- AUTH-A12 retires all remaining local credential, identity, onboarding and professional role/reviewer mutation authority.
+- AUTH-A13 reconciles the machine-readable matrix and adds a permanent domain-closure regression audit.
+- Quality, blocking E2E, 105 visual guards, staging Edge canary and Diagnostic have validated the Supabase-only runtime.
 
 **Bloqueadores:**
-- **AUTH-B02 · HIGH · runtime_authority:** Runtime defaults remain mock and localStorage overrides can alter providers. _(Fase 3)_
-- **AUTH-B04 · MEDIUM · account_security:** Device/session management, contact verification and global logout are incomplete. _(Fase 3)_
+- **AUTH-EXT-MAIL-001 · HIGH · external_mail_provider:** Verified e-mail change and real transactional e-mail canaries remain blocked until MAIL-001 provider, redirect and deliverability configuration are approved. _(Pre-launch)_
+- **AUTH-EXT-SMS-001 · MEDIUM · external_sms_provider:** Verified phone change remains intentionally unavailable until an SMS provider and cost policy are configured. _(Pre-launch)_
+- **AUTH-EXT-PAID-001 · HIGH · paid_plan_security:** Supabase leaked-password protection requires a paid plan and remains tracked by PAID-001 / SEC-B05. _(Pre-launch)_
 
 **Próximas ações:**
-- Promote real auth as the only production provider after controlled route-by-route canaries.
-- Implement verified contact, session/device management, token refresh and global logout.
-- Remove remaining browser-storage identity/profile fallbacks before enabling external users.
+- Proceed with PROF-001 as the next core engineering domain without declaring AUTH-001 production-ready.
+- Execute AUTH-A07 only after MAIL-001 has controlled mailboxes, redirect policy and deliverability capacity.
+- Keep phone change unavailable until an SMS provider and cost policy are approved.
+- Enable and validate leaked-password protection after the Supabase plan upgrade.
 
 **Gate de saída:**
-- All protected pages derive identity from one remote session.
-- No production route silently falls back to mock identity.
-- Cross-account negative tests pass.
-- Session refresh, recovery and logout are E2E validated.
+- All protected pages derive identity from the canonical Supabase session.
+- No browser route can select or fall back to mock/local authentication.
+- Session refresh, recovery, reauthentication and logout remain E2E validated.
+- No access token or refresh token enters the Doke public session snapshot.
+- External e-mail, SMS and paid-plan blockers remain explicit until real provider evidence closes them.
 
 ### PROF-001 — Perfis, onboarding profissional e KYC
 
 **Objetivo:** Materialize trustworthy client and professional profiles, verification evidence and role transitions.
 
-**Estado:** maturidade 4/6; UI hybrid; servidor partial; staging staging canary; segurança blocked; produção blocked.
+**Estado:** maturidade 4/6; UI remote; servidor canonical; staging staging operational; segurança blocked; produção blocked.
 
-**Evidência estática observada:** 19 arquivos no escopo; 8 referências a localStorage; 2 a sessionStorage; 7 referências mock; 21 referências de rede/Supabase; 1 marcadores de implementação pendente.
+**Evidência estática observada:** 20 arquivos no escopo; 0 referências a localStorage; 0 a sessionStorage; 0 referências mock; 29 referências de rede/Supabase; 1 marcadores de implementação pendente.
 
 **Páginas:** `meu-perfil.html`, `perfil.html`, `perfil-cliente.html`, `perfil-profissional.html`, `tornar-profissional.html`, `verificacao-profissional.html`, `admin-verificacao.html`.
 
@@ -266,26 +272,25 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 **Edge Functions:** `professional-verification-operations`.
 
 **Evidências:**
-- Professional verification and admin decision contracts exist.
-- Private verification media bucket exists.
-- Draft repositories still use localStorage/sessionStorage and IndexedDB evidence.
-- KYC RPCs are no longer executable by anon; client attempts against admin list/decision operations are denied by server role checks.
-- Professional KYC draft, submission, review, rejection, reopening and approval are server-authoritative in staging.
+- Professional profile setup, active edits, KYC records, drafts and binary evidence are server-authoritative for Supabase sessions.
+- Browser-persistent professional profile, KYC record, KYC draft and IndexedDB evidence authorities are retired; non-UUID fixtures are memory-only.
+- KYC RPCs are not executable by anon; applicant and reviewer operations pass through authenticated server boundaries.
+- Professional KYC draft, signed-intent upload, submission, review, rejection, reopening and approval are operational in staging.
 - Binary evidence uses database-generated locked upload intents, signed upload tokens and one-time server-side consumption.
 - Reviewer operations require an independently authenticated admin/moderator Edge Function context.
 - Role promotion is atomic, idempotent and synchronized through public.users to app_metadata.
-- Client operational metrics and public reputation are now separated into private client_profiles and aggregate-only client_profile_public_summaries authorities.
-- Client, professional and admin personas cannot use role metadata to obtain cross-account client metric access; service-owned updates keep the public summary synchronized.
+- Client operational metrics and public reputation remain separated into private and aggregate-only authorities.
+- The three KYC Storage references recorded by PR #566 concern professional-verification-media; textual bucket separation does not prove signed-URL or behavioral noninterference. The supplied 2026-10-25 Storage observations concern zwkczgewzbsorbrjuzpb, whereas P31-020 hardening concerns bqmmbopwfgwffkbtheab; their certifications are not interchangeable.
 
 **Bloqueadores:**
-- **PROF-B03 · HIGH · authority_split:** Draft, evidence and active profile state remain split between local browser storage and Supabase. _(Fase 3)_
 - **PROF-B04 · HIGH · external_policy:** Final KYC rules, document retention and legal verification provider are not approved. _(Fase 2)_
 - **PROF-B05 · HIGH · storage_policy:** Legacy owner-prefix Storage write policies remain because storage.objects is owned by the managed supabase_storage_admin role; the new signed-intent submission flow no longer trusts them. _(Fase 1)_
 
 **Próximas ações:**
 - Remove legacy owner-prefix KYC Storage policies through the managed Storage policy authority and add upload cleanup/retention.
-- Replace remaining localStorage/sessionStorage and IndexedDB profile/KYC draft authority with remote cross-device state.
-- Define KYC policy, retention, rejection and appeal rules.
+- Define final KYC policy, document retention, rejection, appeal and legal verification provider rules.
+- Keep PROF-A02, PROF-A03, PROF-A04 and PROF-B03 retirement gates cumulative while resolving external blockers.
+- Reconcile the historical PROF-B05 entry with the separate PR #489 checkpoint de8d7fea5dc56d309b94b90f0c67ed5fc366a10c and environment-specific evidence before changing its status. Preserve PROF-B04 and all KYC authorities while testing legitimate/outsider signed URLs and cross-bucket isolation in an authorized synthetic replica.
 
 **Gate de saída:**
 - A professional can complete, submit, be reviewed and receive a decision across devices.
@@ -297,33 +302,39 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Objetivo:** Make service creation, versioning, moderation, publication and edits server-authoritative.
 
-**Estado:** maturidade 4/6; UI hybrid; servidor canonical; staging staging operational; segurança partial; produção blocked.
+**Estado:** maturidade 4/6; UI remote; servidor canonical; staging staging operational; segurança partial; produção blocked.
 
-**Evidência estática observada:** 16 arquivos no escopo; 6 referências a localStorage; 4 a sessionStorage; 0 referências mock; 24 referências de rede/Supabase; 0 marcadores de implementação pendente.
+**Evidência estática observada:** 22 arquivos no escopo; 2 referências a localStorage; 4 a sessionStorage; 0 referências mock; 36 referências de rede/Supabase; 0 marcadores de implementação pendente.
 
 **Páginas:** `anunciar-servico.html`, `detalhe-anuncio.html`, `admin-anuncio-revisao.html`, `index.html`, `resultados.html`.
 
 **Tabelas/autoridades de dados:** `services`, `service_versions`, `service_media`, `service_categories`, `service_moderation_events`, `service_quote_templates`, `service_quote_questions`.
 
-**Edge Functions:** `quote-template-ai`, `service-moderation-operations`.
+**Edge Functions:** `quote-template-ai`, `service-moderation-operations`, `self-service-operations`.
 
 **Evidências:**
 - Supabase service repository, version moderation and admin review exist.
 - AI template generation is isolated behind an Edge Function.
-- Services repository retains localStorage and sessionStorage fallback paths.
 - service_categories is RLS-protected and public reads expose active rows only.
 - service-media listing policy is closed and owner storage mutations are identity-scoped.
 - Admin/moderator review actions execute through a JWT-protected Edge Function; direct privileged RPCs are no longer browser-callable.
 - Template writes require canonical professional role and ownership of the linked service; staging has zero ownership mismatches.
+- CAT-A01 preserves the historical authority baseline and remains a cumulative regression gate.
+- CAT-A02 retires doke.services.local.v1: real and UUID subjects fail closed, while non-UUID fixtures remain runtime-only memory.
+- CAT-A03 routes approved-content edits through versioned review, routes pause/reactivate/archive through an owner-only self-service operation, and revokes generic browser writes to services.
+- CAT-A03 code candidate routes owner content edits through versioned review and pause, reactivate and archive through an explicit owner-only server operation; staging application remains pending.
+- CAT-A03 complete in staging: migration 20260727195302, self-service-operations v7, SQL 018, Quality #992, blocking E2E, 105 guards, Canary #714 and Diagnostic #736 succeeded.
+- CAT-A04 complete: immutable signed uploads and reference-safe cleanup validated on 09e77e5236d2bc0c820d73768f0161f326adeefe.
+- CAT-B04 complete: approved service versions and historical order snapshots are immutable on 09e77e5236d2bc0c820d73768f0161f326adeefe.
+- CAT-A05 complete: Quality #1237, blocking E2E, 105 guards, Canary #806 and Diagnostic #901 converged on one stable head.
 
 **Bloqueadores:**
-- **CAT-B03 · HIGH · authority_split:** Local service drafts and remote published versions coexist without a final production promotion contract. _(Fase 4)_
-- **CAT-B04 · MEDIUM · versioning:** Historical orders need immutable service snapshots across all creation paths. _(Fase 4)_
+- Nenhum.
 
 **Próximas ações:**
-- Make remote draft/version workflow canonical and remove production local fallback.
-- Guarantee immutable service snapshot on every order creation path.
-- Complete pause, archive and safe edit flows.
+- Proceed with SEARCH-001 as the next mandatory engineering domain.
+- Keep all CAT-001 authority and lifecycle audits cumulative in Quality.
+- Keep production blocked until the global security and launch gates are satisfied.
 
 **Gate de saída:**
 - Create, submit, moderate, publish, edit, pause and archive work remotely.
@@ -333,36 +344,46 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 ### SEARCH-001 — Busca, descoberta, favoritos e ranking
 
-**Objetivo:** Return eligible services and professionals with scalable server-side filtering, ranking and pagination.
+**Objetivo:** Return eligible services with scalable server-side filtering, ranking and pagination while keeping non-service discovery modes explicitly separate.
 
-**Estado:** maturidade 2/6; UI hybrid; servidor contract only; staging local e2e; segurança blocked; produção blocked.
+**Estado:** maturidade 4/6; UI hybrid; servidor canonical; staging staging operational; segurança partial; produção blocked.
 
-**Evidência estática observada:** 5 arquivos no escopo; 2 referências a localStorage; 0 a sessionStorage; 3 referências mock; 0 referências de rede/Supabase; 0 marcadores de implementação pendente.
+**Evidência estática observada:** 237 arquivos no escopo; 0 referências a localStorage; 0 a sessionStorage; 3 referências mock; 22 referências de rede/Supabase; 11 marcadores de implementação pendente.
 
 **Páginas:** `index.html`, `resultados.html`, `detalhe-anuncio.html`.
 
 **Tabelas/autoridades de dados:** `services`, `service_categories`, `favorites`, `service_metric_events`.
 
+**Edge Functions:** `search-public-services-v2`.
+
 **Evidências:**
-- Search and product-beta local runtime contracts pass.
-- No dedicated production search/indexing service is canonical.
-- favorites has RLS disabled.
+- SEARCH-A01 through SEARCH-A03 established authority boundaries and canonical identity-scoped favorites across discovery surfaces.
+- SEARCH-A04 and SEARCH-A05 installed and activated bounded server-side service filtering, approved-snapshot eligibility, opaque pagination and fail-closed result rendering.
+- SEARCH-A06 through SEARCH-A08 installed immutable ranking versions, bounded anti-manipulation signals, search-rank-v0 rollback and a version-bound public RPC v2 without exposing score internals.
+- SEARCH-A09 installed privacy-preserving server-authoritative latency, error, cursor, zero-result and ranking-version observability through the JWT-protected search-public-services-v2 Edge proxy.
+- SEARCH-A10 activated Edge v2 in the staging browser under search-rank-v0, proved no automatic fallback, proved deliberate RPC v1 rollback and prohibited direct browser catalog reads.
+- General deterministic and visual E2E now disables remote services by default; only the dedicated SEARCH-A10 lane opts into live staging search.
+- SEARCH-A11 reconciled SEARCH-B03: behavioral and conversion counters remain excluded from ranking and future hardened instrumentation is owned by ANA-001.
+- Ranking v1 remains installed but inactive; paid boosts, contacts, messages, views, CTR and raw conversion counters remain excluded from active ranking authority.
+- SEARCH-001 is staging-operational at maturity 4 with canonical server authority for the closed service-search scope, partial security and blocked production.
+- Production remains blocked and no account, service, favorite, real metric, SMS, OAuth, paid integration or production configuration was changed.
 
 **Bloqueadores:**
-- **SEARCH-B01 · CRITICAL · rls:** favorites has RLS disabled. _(Fase 1)_
-- **SEARCH-B02 · HIGH · server_search:** Filtering, ranking, geospatial eligibility and pagination remain predominantly frontend/local contracts. _(Fase 5)_
-- **SEARCH-B03 · MEDIUM · analytics:** Ranking signals and anti-manipulation controls are incomplete. _(Fase 15)_
+- Nenhum.
 
 **Próximas ações:**
-- Secure favorites.
-- Define server-side search DTO, pagination and geographic eligibility.
-- Implement ranking baseline and conversion instrumentation.
+- Proceed with ORD-001 as the next mandatory engineering domain.
+- Keep search-rank-v0 active; ranking v1 remains installed and inactive until a separately authorized activation sublot.
+- Govern future server-authoritative impression, click and conversion instrumentation under ANA-001; browser-manipulable counters cannot enter ranking.
+- Keep users, workers, publications, suggestions and browser-local search history explicitly governed by separate controlled sublots.
+- Keep production blocked until the global security, analytics and launch gates are satisfied.
 
 **Gate de saída:**
 - Search is server-paginated and bounded.
 - Filters and location produce deterministic eligible results.
 - Favorites persist per identity.
 - Ranking has documented signals, monitoring and rollback.
+- General E2E does not pollute live staging search observability.
 
 ### ORD-001 — Orçamentos, propostas e ciclo de pedidos
 
@@ -370,11 +391,11 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 4/6; UI hybrid; servidor canonical; staging staging operational; segurança partial; produção blocked.
 
-**Evidência estática observada:** 22 arquivos no escopo; 11 referências a localStorage; 0 a sessionStorage; 35 referências mock; 23 referências de rede/Supabase; 2 marcadores de implementação pendente.
+**Evidência estática observada:** 26 arquivos no escopo; 11 referências a localStorage; 0 a sessionStorage; 72 referências mock; 25 referências de rede/Supabase; 2 marcadores de implementação pendente.
 
 **Páginas:** `orcamento.html`, `pedidos.html`, `mensagens.html`, `pagamento-profissional.html`, `admin-pedidos-operacao.html`.
 
-**Tabelas/autoridades de dados:** `orders`, `budgets`, `order_status_history`, `private.order_domain_events`, `private.order_event_delivery_attempts`.
+**Tabelas/autoridades de dados:** `orders`, `budgets`, `order_status_history`, `private.order_domain_events`, `private.order_event_delivery_attempts`, `private.order_event_worker_invocation_nonces`.
 
 **Edge Functions:** `order-event-worker`, `order-event-operations`.
 **Crons:** `doke-order-event-worker`, `doke-order-operational-alerts`, `doke-order-incident-escalation`, `doke-order-change-protection`.
@@ -382,18 +403,135 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 **Evidências:**
 - Canonical state machine, transaction events, outbox worker and operational controls are active in staging.
 - Backend real local and staging E2E reports cover order writes.
-- Browser orders repository still has localStorage/mock fallback and production defaults remain mock.
+- ORD-A03 revoked authenticated direct DML on orders and budgets, made submitted creation and quote submission RPC-authoritative, preserved expected-state concurrency and proved zero-residue rollback canaries.
+- Browser drafts and mock fixtures remain explicit local-only paths; submitted write failures no longer become silent local success.
+- Relationship-derived capability allows a professional account to act as the client when hiring another professional.
+- ORD-A04 makes participant-scoped Supabase reads canonical outside local development and removes silent read fallback to submitted browser snapshots.
+- The historical order-service.js is now a compatibility-only facade; orders-service.js is the single frontend business authority.
+- Latest participant-visible budgets are projected with remote orders so proposal state remains consistent across devices.
+- ORD-A05 proved request, accept and quote across isolated client/professional personas in a rolled-back staging transaction, with third-party denial, optimistic conflict and zero residue.
+- The frontend write canary now requires the canonical bearer token before fetch and preserves idempotency for create, accept and quote actions.
+- The real two-account browser and UI settlement canary remains pending, so user-facing authority stays hybrid and ORD-B02 remains open.
+- ORD-A06 preflight found that command-canary activation and canonical order reads shared one provider field, preventing reliable read-after-write UI settlement.
+- The frontend now preserves supabase-read as the independent order read provider while api-write-canary-frontend-activation is used only for authenticated commands.
+- A deterministic two-context runtime proves requested, accepted and quoted states converge without shared storage or silent local fallback.
+- The real two-account Playwright canary remains blocked until two explicitly authorized accounts and a runId-scoped cleanup boundary are available.
+- ORD-A06 now has a service-role-only cleanup boundary that requires matching runId metadata and external_id markers and refuses ambiguous or partial scope.
+- The cleanup boundary aborts on messaging, payment, wallet, review, quote-funnel or manual operator dependencies instead of broadening deletion authority.
+- A rolled-back staging canary proved authenticated denial, explicit JWT role precedence, requested-to-quoted cleanup, control-order survival, idempotent re-execution and zero residue.
+- ORD-A06 now has a fail-closed Playwright executor with no default credentials, URLs or service reference and with an exact authorization acknowledgement.
+- The executor isolates client and professional browser contexts, logs in through the real UI, preserves supabase-read, scopes all commands to one runId and probes one-success/one-conflict optimistic concurrency.
+- The executor captures requested, accepted and quoted UI evidence, submits a BRL 123.45 quote and invokes the service-role cleanup outside the browser twice to prove cleaned then already_clean.
+- CI runs only the static audit and dry-run; no account, browser network request or staging mutation was used to close this technical preparation step.
+- A read-only staging inspection found one compatible distinct client/professional pair and one eligible published service owned by the professional candidate.
+- The readiness evidence stores only aggregate capacity and boolean eligibility; no e-mail, UUID, username, display name, service reference, credential or token is committed.
+- Technical capacity is explicitly separated from operational authorization: existing users and services remain unusable until each resource is authorized and secrets are injected outside the repository.
+- The readiness CI gate is static-only and preserves the fail-closed Playwright executor, cleanup boundary and deterministic cross-session settlement without browser or staging mutation.
+- A short-lived authorization envelope contract now binds one runId to the authorized client, professional, service and staging targets using SHA-256 without committing raw identifiers.
+- The authorization file must remain outside the repository, match an operator-supplied digest, expire within two hours, prohibit production, limit execution to one order and require cleanup.
+- The authorization envelope preparer is inert by default: dry-run performs no reads of credentials, check-env writes nothing, and write requires a separate explicit decision plus a dedicated flag.
+- The Playwright executor now rejects check-env and execute unless the envelope digest, lifetime, resource bindings and target bindings all validate.
+- ORD-A07 adds a five-minute request freshness window and thirty-second future clock skew limit to every order mutation before idempotency claim.
+- The orders frontend emits per-request issued-at and nonce headers, while the staging Node runtime exposes only those explicit headers through CORS.
+- Existing persistent idempotency entries now enforce expires_at when read, preventing expired keys from being replayed or reused.
+- No browser shared secret or false request-signature claim was introduced; JWT, route authorization, RLS and idempotency remain independent controls.
+- ORD-A08 found no canonical external deployment provider and deliberately avoided inventing one.
+- The staging Node runtime now exposes a platform-neutral release identity, SHA-256 fingerprint, rollback readiness and ORD-A07 capability through a no-store health contract.
+- The release preflight is read-only and limited to GET /health plus OPTIONS /orders; CI runs only local tests, static audit and dry-run.
+- Production-like environments and targets are rejected independently by runtime startup and preflight target validation.
+- ORD-A09A evaluated Railway, Fly.io, Render and Vercel and recommends Railway only for initial external staging; no provider selection, account, billing, secret or deployment was authorized.
+- ORD-A09B0 installs a provider-neutral adapter contract that validates exact selection input but never materializes commands or permits status, deploy or rollback before a provider-specific adapter and separate deployment authorization exist.
+- ORD-A09B0 provider selection handoff separates the exact Railway staging selection phrase from account, billing, secrets, infrastructure, deployment, rollback, visual canary and production authorizations; generic continuation remains non-authorizing.
+- ORD-A09B0 now includes a fail-closed selection intent firewall: generic continuation, paraphrases, case changes, punctuation changes, non-Railway providers and production targets are rejected; the exact phrase can authorize only an in-memory non-secret adapter-preparation evaluation and never persists selection or authorizes billing, infrastructure or deployment.
+- ORD-A09B0 now includes a provider-neutral fail-closed conformance suite that rejects missing adapter methods, production capability, network enabled by default, executable commands, embedded secret values and any dry-run reporting network, mutation, command execution, deployment, rollback or production change; provider selection remains unbound.
+- ORD-A07B defines a fail-closed five-minute worker invocation freshness contract with thirty-second future skew, URL-safe nonce validation and mandatory atomic nonce consumption before a worker run may begin; activation remains deliberately pending until an official Supabase CLI migration creates the private nonce ledger and service-role-only consume RPC.
+- ORD-A07B readiness pins the canonical nonce-ledger migration by SHA-256 and rejects renamed, regenerated or edited variants.
+- Generic continuation commands do not authorize staging SQL; only the exact migration authorization phrase can unlock a later application path.
+- The readiness planner exposes dry-run and check-env only, has no execute mode, performs zero network requests and preserves production, Cron and Edge Function blocks.
+- Rollback is forward-only through a separately reviewed migration; manual migration-history deletion is prohibited.
+- ORD-A07C defines canonical issued-at, nonce and source headers for internal order-event worker calls without carrying the worker token in the runtime-neutral builder.
+- The Cron patch generates a 13-digit millisecond timestamp and a 32-character base64url nonce from 24 cryptographically random bytes while preserving Vault-backed URL and token boundaries.
+- Postgres 17 validation captures two stubbed Cron invocations, proves distinct nonces and preserves source, payload, URL, token and timeout behavior.
+- The repository migration does not create secrets, reschedule Cron, hardcode a project URL or activate the Edge Function.
+- ORD-A07C remains inactive until the ORD-A07B nonce ledger is applied and separate Cron and Edge Function release gates are authorized.
+- ORD-A07D wires token verification, freshness validation and atomic nonce consumption before begin_order_event_worker_run in the repository Edge Function.
+- Missing or invalid freshness fails with HTTP 428, unavailable ledger fails with HTTP 428, and replay fails with HTTP 409 before any worker run or event claim.
+- The nonce is excluded from worker-run metadata and logs; only issued-at and calculated age are retained for diagnosis.
+- Repository wiring is complete while staging migrations, Cron changes, Edge Function deploy and production remain unauthorized.
+- ORD-A07E executes 32 concurrent local invocations with the same nonce and proves exactly one acceptance, 31 HTTP 409 replay rejections, one worker run and one event-claim path.
+- The ORD-A07E runner is local-only and rejects staging, remote, production, execute and deploy modes while performing zero network requests and zero mutations.
+- The local canary preserves ORD-A07B, ORD-A07C and ORD-A07D contracts but does not authorize or replace the remote staging replay canary.
+- ORD-A07B was explicitly authorized and applied to Doke staging as migration ord_a07b_worker_invocation_nonce_ledger; Supabase recorded execution version 20260730184101 without manual migration-history edits.
+- The staging nonce ledger, SECURITY INVOKER consume RPC, RLS, primary key, expiry constraint, expiry index and least-privilege grants were verified; anon and authenticated remain denied while service_role is authorized.
+- Staging atomicity verification accepted the first nonce use and rejected duplicate, expired and excessively future uses; all order-domain counts remained zero.
+- One source=test verification row remains because two narrowly scoped deletion attempts were blocked by tool safety; Cron headers, Edge Function deploy, A07C, Railway and production remain unchanged.
+- ORD-A07C readiness locks the canonical Cron header migration by SHA-256 and permits only dry-run or environment recognition; the planner has no execute, network, database or deploy capability.
+- A07C is constrained to replacing private.invoke_order_event_worker_if_needed while preserving Vault secret names, endpoint, source, limit 25, timeout 30000 and stale-claim recovery; schedule mutation and secret creation are forbidden.
+- ORD-A07C was explicitly authorized and applied to Doke staging as ord_a07c_worker_invocation_headers; Supabase recorded execution version 20260730204044 without manual migration-history edits.
+- The staging Cron invocation function now emits issued-at and nonce headers while preserving its * * * * * schedule, canonical command, Vault secret names, endpoint, source, limit 25, timeout 30000 and A07B ledger authority.
+- The private Cron entrypoint remains SECURITY DEFINER owned and executable only by postgres; public, anon, authenticated and service_role remain denied, and all order-domain counts stayed zero.
+- ORD-A07D staging deploy readiness freezes the complete six-file order-event-worker bundle, including deno.json and the pinned Supabase JS import map.
+- The deploy gate has no deploy capability, requires an exact independent authorization phrase, and keeps remote canary, production, Railway and merge blocked.
+- The explicitly authorized frozen order-event-worker bundle was deployed to Doke staging as active version 10, advancing from version 9 while preserving verify_jwt=false and the pinned Supabase client import map.
+- Remote runtime probes confirmed invalid token rejection with HTTP 401 WORKER_AUTH_REQUIRED and valid-token missing-freshness rejection with HTTP 428 DOKE_ORDER_EVENT_WORKER_FRESHNESS_REQUIRED without disclosing the Vault token.
+- The deployment and two pg_net verification probes left Cron schedule and command unchanged, did not create orders, budgets, history, domain events, metric events or delivery attempts, and did not increase worker-run or nonce-ledger counts.
+- ORD-A07E remote replay readiness freezes 32 concurrent staging requests sharing one issued-at and nonce, with exactly one HTTP 200 acceptance and 31 HTTP 409 replay rejections expected.
+- The cleanup contract deletes only the accepted empty test worker run by returned runId and only the SHA-256 hash of the canary nonce, while preserving the preexisting test nonce row.
+- Read-only staging inspection confirmed service_role can delete the nonce row but cannot delete worker runs, so future run cleanup requires narrowly conditioned privileged SQL.
+- The readiness planner supports only dry-run and check-env, contains no network, SQL, deploy or cleanup execution capability, and rejects generic continuation.
+- The authorized ORD-A07E staging canary dispatched 32 concurrent requests sharing one issued-at and nonce; exactly one returned HTTP 200 and all other 31 returned HTTP 409 DOKE_ORDER_EVENT_WORKER_REPLAY_REJECTED.
+- The sole accepted invocation created one empty completed test worker run with zero claimed, completed, failed and dead-letter events; the run was deleted through a narrowly conditioned privileged cleanup.
+- The canonical nonce consumer evicted the expired preexisting test nonce before inserting the canary nonce, so the canary nonce was retained to preserve the one-row ledger baseline instead of deleting it and creating count drift.
+- Post-cleanup staging returned to one historical worker run, zero test worker runs, one test nonce row and zero orders, budgets, history, domain events, metric events or delivery attempts.
+- The remote replay canary required no Edge Function deploy, migration or Cron change; Railway, production and merge remain blocked.
+- ORD-A10 reconciles the remaining blockers without claiming false domain closure: ORD-B02 and ORD-B05 remain externally authorized ORD work, while ORD-B03 and ORD-B04 are handed to PAY-001 and SCHED-001 respectively.
+- Obsolete A07B/A07C next actions and stale future-state evidence were removed after the successful staging ledger, Cron header, Edge Function and remote replay sequence.
+- The remaining ORD-001 queue is reduced to four fail-closed actions; generic continuation authorizes no live visual canary, provider selection, billing, infrastructure, deployment, production change or merge.
+- ORD-A10 is repository-only and performed zero network requests, zero staging mutations, zero provider actions and zero production changes.
+- ORD-A11 transfers canonical availability, hold, reservation, conflict, reschedule, cancellation and timezone authority to SCHED-001 while ORD-001 retains only order lifecycle and a canonical reservation reference/projection.
+- Repository migrations 113 and 119 enable availability_slots RLS and separate anonymous from authenticated reads, correcting the stale claim that the repository leaves availability RLS disabled; SCHED-specific staging verification is still pending.
+- Order creation still accepts raw scheduled_at and browser projections still carry desired-date, shift and service availability snapshot data, so ORD-B04 remains open until the server scheduling module and reservation reference are implemented.
+- ORD-A11 is repository-only and performed zero network requests, staging mutations, migrations, deployments, production changes or merge.
+- SCHED-A01 verified availability_slots RLS, five policies, role grants, applied migration versions and zero-row baseline directly in staging without mutation.
+- The preflight closed SCHED-B01 but found that professionals can set their own availability row to booked, while no reservation command, hold lifecycle, exclusion constraint or order reservation reference exists.
+- SCHED-A02 freezes the server-only scheduling command boundary, durable event envelope, IANA timezone policy, optimistic concurrency, idempotency and half-open conflict semantics without changing staging.
+- ORD-001 remains prohibited from direct schedule mutation or parallel conflict detection and will consume schedule_reservation_id plus durable schedule events.
+- ORD-001 now has the generated SCHED-A03 order reference contract, while scheduled_at remains a read projection and no migration was applied.
+- ORD-001 now has an executable SCHED-A04 order projection port for schedule_reservation_id and scheduled_at, but ORD-B04 remains open until a transactional adapter and staging activation exist.
+- SCHED-A08 completed the official migration-history repair and rolled-back remote overlap, adjacency, idempotency, event, DST and order-projection canaries; ORD-B04 remains open only for trusted runtime wiring to the canonical reservation authority.
+- SCHED-B04A froze the repository-only ORD canonical wiring contract: schedule_reservation_id is the reservation authority, scheduled_at is projection-only, direct schedule writes remain prohibited, and no runtime, staging, frontend, deployment or production effect occurred.
+- ORD generic commands can no longer manufacture scheduled state or cancel/start through an unresolved canonical reservation; B04B remains fail-closed until the authenticated composition canary.
+- SCHED-B04C froze the authenticated ORD/SCHED composition canary contract with synthetic personas, SERIALIZABLE rollback, cross-domain idempotency and zero-residue verification; no staging access was performed.
+- SCHED-B04C execution package now exercises the ORD/SCHED projection contract, order event/history projection, replacement rejection, start authorization and partial-projection rollback, but no staging execution has occurred and ORD-B04 remains open.
+- The exactly authorized B04C staging canary proved that canonical cancellation currently stops at the deployed ORD trigger with DOKE_ORDER_TRANSITION_INVALID before scheduled orders can return to accepted.
+- B04D preserves the generic ORD lifecycle graph and introduces a private SCHED composition context so only atomic reference-and-time clearing can perform scheduled-to-accepted restoration.
+- No staging migration, production access, deployment, frontend activation or merge occurred while preparing B04D.
+- The B04D private canonical projection guard is applied and verified on Doke staging as migration version 20260801185150.
+- ORD generic scheduled transitions remain closed; only the validated private SCHED context may project or atomically clear reservation reference and time.
+- No production access, deployment, frontend activation, Cron, worker or merge occurred during B04D staging application.
+- SCHED-B04C authenticated ORD/SCHED composition passed in staging run 30716088197 and proved the canonical reservation reference and projection lifecycle end to end.
+- Confirmation emitted order.scheduled, reschedule preserved the reservation ID, and canonical cancellation emitted order.accepted while atomically clearing reference and scheduled time.
+- ORD-B04 and the isolated Vercel staging-runtime requirement formerly tracked as ORD-B05 are historically closed. ORD-B02 and ORD-B03 remain open. Formal selection of a future external staging provider stays unapproved under the separate ORD-A09B0/A10 decision; production, deployment, frontend activation and merge remain blocked.
+- SCHED-C01A freezes how ORD browser surfaces must consume canonical scheduling: schedule_reservation_id, scheduled_at and scheduled status form one fail-closed projection tuple.
+- Quote dates remain client intent, generic browser transitions to scheduled remain absent, and advertised service availability must not be presented as a confirmed booking.
+- C01A does not close ORD-B02 or ORD-B03. The historical ORD-B05 isolated-runtime closure does not select or bind a future external staging provider and does not activate frontend commands, staging access, deployment, production or merge.
+- SCHED-C01B maps the canonical scheduling projection into the ORD browser DTO and exposes it read-only to order cards.
+- Generic scheduled transitions remain absent, quote dates remain client intent and incomplete schedule projections fail closed in presentation.
+- C01B does not close ORD-B02 or ORD-B03. The historical ORD-B05 closure does not authorize future provider selection, staging deployment or production writes.
+- SCHED-C01C makes the order detail drawer consume the same canonical schedule presenter used by order cards without adding any order or scheduling command.
+- The authorized staging-only Vercel project kontrat-staging-api-runtime now deploys the existing Node HTTP authority from backend/runtime/staging without reusing a Kontrat production project or domain.
+- GET /health and CORS were proved on the deployed Preview: the release identity matched the deployed commit, the exact web Preview origin was accepted and an unrelated origin was rejected.
+- The authorized web Preview now selects the API provider and authenticated JWT transport while unrelated Preview origins remain blocked and cannot activate mock or network authority through query or localStorage overrides.
+- The initial ORD-A08 browser preflight on 2026-10-05 stopped before login because synthetic credentials were unavailable; no order or message mutation occurred in that initial preflight. A separate authenticated ORD-A08 browser canary passed on 2026-10-06 at SHA 280787d0b6130d89c2963c7b197118f9021b9daa, demonstrating a synthetic two-account order, acceptance, conversation, message and persistence after relogin on that historical release; this does not certify ORD-B02/A06 closure or the current HEAD.
 
 **Bloqueadores:**
-- **ORD-B01 · CRITICAL · rls:** budgets has RLS disabled and orders grants require full persona revalidation. _(Fase 1)_
-- **ORD-B02 · HIGH · frontend_activation:** Default product flow still uses mock/local provider unless controlled canaries are enabled. _(Fase 6)_
-- **ORD-B03 · HIGH · financial_dependency:** Payment authority is not connected to a real PSP webhook lifecycle. _(Fase 8)_
-- **ORD-B04 · MEDIUM · scheduling:** Order scheduling and availability are not server-canonical. _(Fase 6)_
+- **ORD-B02 · HIGH · frontend_activation:** The isolated staging runtime and exact-origin CORS were preflighted, and an initial browser preflight stopped for unavailable synthetic credentials. A separate authenticated two-account ORD-A08 staging browser canary passed on 2026-10-06 at SHA 280787d0b6130d89c2963c7b197118f9021b9daa, proving request, acceptance, messaging and readback persistence at that historical release. ORD-B02 remains open because the formal authorization envelope for identified resources, check-env, real two-context visual canary and runId-scoped cleanup with zero residue have not been certified together for the current HEAD; no credential rotation, hosted mutation or new canary is authorized by this historical evidence. _(Fase 6)_
+- **ORD-B03 · HIGH · financial_dependency:** Financial completion remains blocked by PAY-001. Payment authority is not connected to a real PSP webhook lifecycle, and ORD-001 must consume rather than duplicate that server-canonical authority before this blocker can close. _(Fase 8)_
 
 **Próximas ações:**
-- Secure budgets and retest order policies.
-- Promote real order reads/writes behind controlled rollout.
-- Connect order transitions to messaging, scheduling and payment authorities.
+- Keep ORD-B02 open until separately authorized resources, an authorization envelope, check-env, a real two-context visual canary and runId-scoped cleanup prove zero residue for the specific target release; the passed historical ORD-A08 canary does not grant current authorization.
+- Keep ORD-B03 handed to PAY-001 until the real PSP webhook lifecycle becomes canonical.
+- Keep production release and pull-request merge blocked pending independent authorization; formal future external-provider selection also remains forbidden without the separate ORD-A09B0/A10 decision and required explicit consent.
 
 **Gate de saída:**
 - Two real accounts complete request, accept, proposal, approval, start and completion across devices.
@@ -405,27 +543,76 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Objetivo:** Prevent double booking and make availability, confirmation and rescheduling server-authoritative.
 
-**Estado:** maturidade 1/6; UI local; servidor none; staging static contract; segurança blocked; produção blocked.
+**Estado:** maturidade 3/6; UI local; servidor partial; staging staging canary; segurança partial; produção blocked.
 
-**Evidência estática observada:** 15 arquivos no escopo; 2 referências a localStorage; 0 a sessionStorage; 13 referências mock; 7 referências de rede/Supabase; 0 marcadores de implementação pendente.
+**Evidência estática observada:** 1233 arquivos no escopo; 265 referências a localStorage; 74 a sessionStorage; 352 referências mock; 293 referências de rede/Supabase; 20 marcadores de implementação pendente.
 
 **Páginas:** `anunciar-servico.html`, `pedidos.html`, `orcamento.html`.
 
-**Tabelas/autoridades de dados:** `availability_slots`, `orders`.
+**Tabelas/autoridades de dados:** `availability_slots`, `orders`, `schedule_availability_rules`, `schedule_reservations`, `schedule_command_idempotency`, `schedule_domain_events`.
 
 **Evidências:**
-- Availability schema exists, but no implemented scheduling backend module exists.
-- availability_slots has RLS disabled.
+- Repository migrations 113 and 119 enable availability_slots RLS, define owner write policies and separate anonymous available-slot reads from authenticated owner/operator visibility.
+- ORD-A11 defines SCHED-001 as the sole canonical time authority and prohibits ORD-001 from retaining parallel scheduling or raw scheduled_at booking authority.
+- SCHED-A01 read-only staging inspection verified availability_slots RLS enabled, FORCE RLS disabled, five expected policies, role-separated grants, the two authority migrations and a zero-row baseline.
+- The deployed owner update policy allows a professional to set their own availability row to booked because no status-transition boundary exists.
+- SCHED-A01 executed two read-only SQL queries and performed zero mutations, migrations, deployments, production changes or merge.
+- SCHED-A02 freezes six commands, six durable event types, held/confirmed active occupancy, server-only confirmation, UTC plus IANA timezone interpretation and [start,end) ranges.
+- The executable pure scheduling contract proves overlap, adjacency, actor, transition, version, idempotency, event-key and hold-expiration semantics without database, network or browser access.
+- No SCHED blocker closes at A02: migration, server runtime, order reference and policy hardening remain required.
+- SCHED-A04 implemented a repository-agnostic transaction command runtime for all six scheduling commands with deterministic idempotency, optimistic concurrency, DST-safe timezone validation, durable events, order projections and rollback tests; no persistence adapter or migration was activated.
+- SCHED-A05 implements all fifteen persistence-port methods over one injected PostgreSQL SERIALIZABLE transaction with parameterized SQL, deterministic rollback, optimistic version checks and SKIP LOCKED hold expiration.
+- SCHED-A06 applied the canonical A03 reservation authority and A04 DST compatibility schema only to Doke staging, including schedule rules, reservations, idempotency, durable events, orders.schedule_reservation_id and the active-range GiST exclusion constraint.
+- SCHED-A08 used the official Supabase CLI migration repair path: generated versions 20260731141315 and 20260731141349 were marked reverted, while canonical versions 20260731123000 and 20260731151000 were marked applied; no manual mutation of supabase_migrations.schema_migrations occurred.
+- The broad local-versus-remote migration equality gate exposed pre-existing repository-wide legacy drift, but isolated verification confirmed the four frozen SCHED migration versions in the exact canonical state.
+- The SCHED-A07 canary passed in one transaction ending in ROLLBACK and proved overlap rejection, adjacent reservation acceptance, DST fallback compatibility, scoped idempotency uniqueness, event uniqueness and order schedule projection.
+- The canary fixture uses a published service with an approved version because requested orders require canonical service authority.
+- Post-rollback verification found zero schedule rules, reservations, idempotency rows, schedule events, canary orders and orders linked to a schedule reservation; no test data remained persisted.
+- ORD-001 wiring, workers, Cron, deploy, production and merge remain blocked.
+- SCHED-B02A implements a fail-closed trusted composition root that composes the existing PostgreSQL adapter and scheduling service only when the exact staging flag, environment and project ref match; no runtime, database, deployment or production mutation occurred.
+- SCHED-B02B provides a one-shot authorized GitHub Actions path, read-only PR/project/schema preflight, one outer SERIALIZABLE transaction, per-command savepoints through the canonical composition root, mandatory final rollback and independent residue verification.
+- SCHED-B02B run 30675062764 stopped in the read-only preflight because the frozen exact client email did not match the staging synthetic identity set; the mutation step was skipped and staging mutations remained zero. Attempt 2 resolves only active doke.local identities by canonical role and requires the professional persona to own an approved published service.
+- SCHED-B02B run 30676215676 passed at commit 4168cd4983afd34c42c5bfcf48d2723d060a5b18: client, professional, support and administrator allowed/forbidden boundaries passed; idempotent replay, divergent payload rejection, overlap rejection and order projection passed; the transaction ended in ROLLBACK; all 11 residue counters were zero and authority counts were unchanged.
+- No production access, migration, deploy, Cron, worker, frontend connection, ORD wiring, billing, infrastructure, merge or auto-merge occurred. SCHED-B02 is closed by the authenticated composition evidence; SCHED-B04 remains open for separately authorized ORD integration.
+- SCHED-B04A froze the repository-only ORD canonical wiring contract: schedule_reservation_id is the reservation authority, scheduled_at is projection-only, direct schedule writes remain prohibited, and no runtime, staging, frontend, deployment or production effect occurred.
+- SCHED-B04B wires the ORD read model to schedule_reservation_id, demotes client-supplied dates to metadata intent, blocks generic scheduled transitions, and projects confirmed reservations atomically as scheduled.
+- Reservation cancellation clears the matching reference and time projection, returns scheduled orders to accepted, and start/cancel paths fail closed when canonical scheduling authority is unavailable.
+- SCHED-B04C froze the authenticated ORD/SCHED composition canary contract with synthetic personas, SERIALIZABLE rollback, cross-domain idempotency and zero-residue verification; no staging access was performed.
+- SCHED-B04C execution package is inert and fail-closed: it requires a manual workflow dispatch on the exact PR head, the exact independent staging authorization phrase, the frozen project ref, open draft PR state, SERIALIZABLE outer transaction, per-command savepoints, final ROLLBACK and independent zero-residue verification.
+- The exactly authorized B04C staging canary reached canonical reservation cancellation and exposed DOKE_ORDER_TRANSITION_INVALID because the deployed ORD trigger rejects scheduled-to-accepted restoration.
+- The failed B04C transaction ended in ROLLBACK; all fifteen residue counters were zero and all authority counts were unchanged.
+- SCHED-B04D prepares private service-role-only projection and clear functions, transaction-local context validation, direct canonical-field write rejection and adapter wiring without applying any migration.
+- The generic ORD transition graph remains closed: scheduled-to-accepted is permitted only when the private canonical clear function removes both reservation reference and time projection.
+- SCHED-B04D was exactly authorized and applied to Doke staging as migration version 20260801185150 with no manual migration-history mutation.
+- Remote verification confirmed the private projection and clear functions, explicit SECURITY DEFINER search paths, service_role-only execution, denied PUBLIC/anon/authenticated execution, enabled ORD trigger, direct-write rejection and preserved generic transition graph.
+- B04D argument guards passed and Supabase advisors reported no new B04D-specific security or performance finding; production, deployment, frontend activation, Cron, workers and merge remained untouched.
+- SCHED-B04C authenticated ORD/SCHED composition passed in staging run 30716088197 at head c2bddcd061d2136e07d8c3790abf8f66884c480f.
+- The successful canary proved confirmation, reschedule, canonical cancellation, replacement rejection, partial rollback, idempotency and cross-domain event correlation inside one SERIALIZABLE transaction ending in ROLLBACK.
+- All 15 residue counters were zero and all 8 authority counters were unchanged in both the canary report and independent post-run verification; SCHED-B04 is closed without promoting maturity or enabling frontend, Cron, workers, production or merge.
+- SCHED-C01A froze the repository-only frontend authority contract after the authenticated ORD/SCHED staging composition closed SCHED-B04.
+- The audit found that the browser order mapper exposes scheduled_at but not schedule_reservation_id, scheduleAuthority or hasCanonicalSchedule; the quote form still submits date only as client intent and the orders surface renders advertised service availability rather than a confirmed reservation.
+- C01A changes no runtime behavior and performs zero staging reads, mutations, migrations, deployments, frontend command activations, Cron or worker activations; SCHED remains maturity 3 with partial server authority and no internal blocker.
+- SCHED-C01B implemented a repository-only canonical schedule read model: schedule_reservation_id, scheduled_at and scheduled status now derive fail-closed scheduleAuthority and hasCanonicalSchedule.
+- The orders surface now distinguishes canonical confirmed booking, client date intent, incomplete projection and advertised service availability without activating any scheduling command.
+- C01B changed frontend read presentation only; staging reads and mutations, migrations, deploys, Cron, workers, production and merge remained zero.
+- SCHED-C01C centralizes deterministic read-only schedule presentation for canonical confirmation, client intent, incomplete projection and advertised availability across orders and messages.
+- SCHED-C01E plus C01D run 30758233092 consumed both exact staging authorizations once at head 9ccf08d4261a6ab87f2f6ac1b46837400ae23cab and failed closed; neither authorization may be reused.
+- C01E provisioned one bounded synthetic service and approved version, two orders, two conversations and messages, one confirmed reservation, one canonical-confirmed case and one alternate case, then cleanup and independent verification confirmed zero residue in all thirteen audited relation groups.
+- C01D completed authenticated client login and canonical session recognition, fulfilled the deferred Supabase SDK request from the pinned local bundle and reached orders_list_attached, then timed out before the first completed authenticated order read; no cases or user surfaces were asserted.
+- The repository-only C01D bootstrap preparer prefers the pinned minified Supabase UMD, fulfills the deferred script from a local file, waits for DOMContentLoaded and required dependencies under independent Node watchdogs, records only sanitized diagnostics and restores canonical runtime files byte for byte.
+- Final head 8e0a0185e4e0f3ed63dffb6440fb29160910dbed passed C01D readiness run 30758798905 job 91525550132 and C01E readiness run 30758798695 job 91525549424, including bootstrap regression, cleanup boundary, projection guard and cumulative matrix audit.
+- The C01E plus C01D attempt and repository-only hardening changed no production resource, deployment, migration, payment, account, Cron, worker, merge or auto-merge state.
+- SCHED-C01D canonicalized the authenticated browser runtime: login synchronization, Supabase defer fulfillment, bootstrap watchdogs, awaited initialization, terminal hydration checks, phase timeouts and bounded cleanup now live in the canonical executor; runtime source rewriting and both preparer scripts were removed without staging access.
+- Authorized run 30761292305 failed closed after authentication because a second orders navigation canceled 71 deferred scripts before DOMContentLoaded; cleanup independently verified zero residue across all 13 fixture groups. The repository-only correction now targets the canonical orders URL during login and reuses that document instead of navigating twice.
+- SCHED-C01D single-navigation repository validation closed on head 30474a63c87d374e228e4b6520c11fffad72888c: permanent C01D, C01E and C01C gates passed in runs 30761908387, 30761908161 and 30761908428. Remote proof remains incomplete because authorized run 30761292305 completed zero authenticated reads; both exact phrases were consumed and independent cleanup verified zero residue across thirteen groups.
 
 **Bloqueadores:**
-- **SCHED-B01 · CRITICAL · rls:** availability_slots has RLS disabled. _(Fase 1)_
-- **SCHED-B02 · CRITICAL · server_authority:** No canonical scheduling service handles holds, conflicts, rescheduling or timezone rules. _(Fase 6)_
-- **SCHED-B03 · HIGH · concurrency:** No database-level anti-double-booking contract is proven. _(Fase 6)_
+- Nenhum.
 
 **Próximas ações:**
-- Design availability and booking-hold model.
-- Implement conflict constraints and timezone policy.
-- Connect accepted proposals to schedule confirmation and reminders.
+- Do not execute another SCHED-C01E plus SCHED-C01D staging canary without fresh exact authorization phrases for both scopes in the same bounded authorization envelope.
+- When separately authorized, execute the bounded SCHED-C01E fixture lifecycle plus the bound SCHED-C01D read-only browser canary on one immutable head and require completed authenticated reads plus independent thirteen-group zero-residue verification.
+- Keep browser scheduling commands, Cron, workers, production release and pull-request merge under separate explicit authorization.
 
 **Gate de saída:**
 - Concurrent booking attempts cannot reserve the same slot.
@@ -439,7 +626,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 3/6; UI hybrid; servidor partial; staging staging canary; segurança partial; produção blocked.
 
-**Evidência estática observada:** 7 arquivos no escopo; 9 referências a localStorage; 0 a sessionStorage; 5 referências mock; 49 referências de rede/Supabase; 3 marcadores de implementação pendente.
+**Evidência estática observada:** 7 arquivos no escopo; 8 referências a localStorage; 0 a sessionStorage; 5 referências mock; 48 referências de rede/Supabase; 3 marcadores de implementação pendente.
 
 **Páginas:** `mensagens.html`, `pedidos.html`, `comunidade-interna.html`.
 
@@ -451,16 +638,31 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 - Only notifications is currently published to Supabase Realtime.
 - message_attachments now has participant/sender RLS and least-privilege grants; anon access and cross-participant deletion are denied.
 - Conversation and message participant policies passed regression canaries after initplan optimization.
+- SCHED-C01C makes message order summaries and message order details consume the canonical schedule presenter instead of independently presenting desired date and advertised availability.
+- MSG-A01 froze the repository-only authority baseline: the browser retains persistent local conversation/message fallback and localStorage presence, typing and read receipts; the backend Supabase service and participant RLS exist; authenticated browser DML policies remain; conversations and messages are not declared in Supabase Realtime; transaction-attachments retains local pending fallback.
+- MSG-A02 implemented the repository-only canonical authority split: authenticated UUID sessions are remote-only and fail closed without Supabase; non-UUID or anonymous fixtures are memory-only; canonical paths no longer merge, persist or synchronize browser-local conversations and messages.
+- MSG-A03 repository-only server-owned command boundary: authenticated UUID commands require the dedicated API provider and direct browser Supabase DML is blocked.
+- MSG-A04 repository-only participant-scoped Realtime publication/subscription contract: conversations and messages are prepared for RLS-authorized INSERT/UPDATE invalidation signals, feature-flagged off until explicit staging application and canaries.
+- MSG-A05 repository-only attachment lifecycle contract: authenticated uploads use server-owned signed intents, direct browser deletes and local pending fallback are removed, and cleanup/retention are frozen without staging activation.
+- MSG-A06 retires localStorage presence, typing and read-receipt authority and prepares private participant-scoped Presence/Broadcast channels behind a disabled feature flag.
+- MSG-A07 requires one commandId across bounded retries, validates server acknowledgements, replays through the persistent idempotency store and consumes browser side effects once.
+- MSG-A08 freezes a repository-only, fail-closed staging activation order for command reliability, attachments, message Realtime and private Presence without executing remote effects.
+- Every remote phase requires fresh explicit authorization, exact-head preflight, synthetic personas, run-scoped evidence and stop-on-first-failure behavior.
+- Browser feature flags remain false during resource application and canaries; destructive rollback and routine migration-history rewriting are prohibited.
+- PR #566 at fe74f69d1790ba44981c790f2939c29b18bce537 records 49 later staging migration SQL fingerprints in docs/validation/MSG-A05-STAGING-LATER-SQL-FINGERPRINTS-20261025.json: three KYC Storage references and 46 versions without version-identical local source files. Its passing HOLD check proves FORWARD_ONLY_PLAN_ONLY_STAGING_NO_GO, not hosted readiness.
+- The supplied kontrat-p31-storage-dependency-update-20261025.md (SHA256 e2ac92b7bfa277ac87bfabd100e20373bf1a17008b38024bb085f25128b2a356) reports 12 Storage policies, four legacy transaction policies and 11 authenticated message UPDATE columns in zwkczgewzbsorbrjuzpb. The companion metadata-only SQL (SHA256 3967e23b3343396c8dd6fc9c104de8fc4d040a1da7b8745582274768de4c18a6) was not reexecuted in P31-GOV-RECERT-001; these are supplied observations, not fresh hosted certification or release authority.
 
 **Bloqueadores:**
 - **MSG-B02 · CRITICAL · realtime:** messages and conversations are not in the realtime publication. _(Fase 7)_
-- **MSG-B03 · HIGH · authority_split:** Local conversation/message fallback can diverge across devices. _(Fase 7)_
-- **MSG-B04 · HIGH · storage:** Transaction attachment bucket policies are not mapped in the current staging snapshot. _(Fase 1)_
+- **MSG-B03 · HIGH · authority_split:** Persistent messaging authority is remote/server-owned. Presence and typing now have a repository-only private Realtime Authorization boundary; operational closure still requires policy application and authenticated participant-isolation canaries. _(Fase 7)_
+- **MSG-B04 · HIGH · storage:** Read-only metadata supplied on 2026-10-25 maps legacy transaction-attachments policies in zwkczgewzbsorbrjuzpb. Source/environment linkage, current-schema MSG-A05 compatibility and KYC/Analytics noninterference remain uncertified; hosted activation remains blocked. _(Fase 1)_
 
 **Próximas ações:**
-- Map and secure the transaction attachment object bucket.
-- Enable scoped realtime for conversation participants.
-- Remove production localStorage authority and add offline/retry semantics.
+- MSG-A07B remains the first activation phase under the mandatory MSG-A08 gate; a generic continuation command does not authorize staging reads, migrations, deployments, Realtime settings or authenticated canaries.
+- Execute MSG-A07B first only after fresh explicit staging authorization and record lost-response, replay, conflict and cross-actor evidence.
+- Execute MSG-A05B, then MSG-A04B, then MSG-A06B only after the preceding phase passes and each phase receives its own explicit staging authorization.
+- Keep attachmentLifecycleEnabled, messagesRealtimeEnabled and messagesPresenceEnabled false until their remote resources and isolation canaries pass.
+- Before any later MSG-A05B approval, close the P31 fixture/helper fidelity gap, replace generic 4xx denial assertions with operation-specific HTTP contracts, and prove KYC signed-URL/bucket isolation, Analytics A03/A05 invariants and BEFORE/AFTER UPDATE cooperation in one authorized isolated candidate. Preserve the MSG-A08 activation sequence and all disabled flags.
 
 **Gate de saída:**
 - Two devices exchange messages without refresh.
@@ -474,7 +676,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 3/6; UI hybrid; servidor partial; staging staging canary; segurança blocked; produção blocked.
 
-**Evidência estática observada:** 6 arquivos no escopo; 22 referências a localStorage; 0 a sessionStorage; 7 referências mock; 12 referências de rede/Supabase; 2 marcadores de implementação pendente.
+**Evidência estática observada:** 6 arquivos no escopo; 13 referências a localStorage; 0 a sessionStorage; 7 referências mock; 15 referências de rede/Supabase; 2 marcadores de implementação pendente.
 
 **Páginas:** `notificacoes.html`.
 
@@ -506,11 +708,11 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 2/6; UI local; servidor contract only; staging local e2e; segurança blocked; produção blocked.
 
-**Evidência estática observada:** 6 arquivos no escopo; 1 referências a localStorage; 0 a sessionStorage; 2 referências mock; 42 referências de rede/Supabase; 2 marcadores de implementação pendente.
+**Evidência estática observada:** 48 arquivos no escopo; 1 referências a localStorage; 0 a sessionStorage; 2 referências mock; 54 referências de rede/Supabase; 2 marcadores de implementação pendente.
 
 **Páginas:** `pagamento-profissional.html`, `mensagens.html`, `pedidos.html`.
 
-**Tabelas/autoridades de dados:** `payments`, `transactions`, `receipts`, `wallet_receivables`.
+**Tabelas/autoridades de dados:** `payments`, `transactions`, `receipts`, `wallet_receivables`, `private.payment_reconciliation_cases`, `private.payment_reconciliation_audit_events`, `private.payment_reconciliation_leases`, `private.payment_reconciliation_alert_outbox`, `private.payment_reconciliation_metric_rollups`.
 
 **Edge Functions:** `financial-operations`.
 
@@ -519,17 +721,54 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 - No real PSP, signed webhook, reconciliation job or production card tokenization is connected.
 - Browser sessions can no longer create payment rows, receivables or escrow releases through legacy RPCs; remote payment materialization now fails closed until signed PSP authority exists.
 - Payment, transaction, receipt and receivable tables are authenticated read-only projections with participant RLS and no anon grants.
+- PAY-A01 freezes the repository-only payment authority split across API, the synthetic Supabase staging sandbox and local browser simulation without claiming real-money authority.
+- No PSP, signed webhook verifier, provider event ledger or reconciliation worker is operational; browser and sandbox outcomes are not production payment evidence.
+- Authenticated UUID receivable materialization and release remain fail-closed when server/provider authority is unavailable, while legacy local flows remain explicitly inventoried for later removal.
+- PAY-A02 makes authenticated UUID financial mutations fail closed when API/server or the synthetic staging sandbox is unavailable; local mutation is restricted to non-UUID fixtures.
+- Payment command execution now follows the declared API then staging sandbox then non-UUID fixture precedence.
+- Wallet, dispute, withdrawal, bank-account and payment-save fallbacks no longer create local financial outcomes for authenticated UUID sessions.
+- PAY-A03 defines a PSP-neutral payment-intent envelope with deterministic request hashing, integer minor-unit amounts, authorize-then-hold semantics and recursive rejection of raw card data.
+- PAY-A03 verifies HMAC-SHA256 signatures against the untouched raw body before JSON parsing, uses constant-time comparison and enforces a bounded timestamp replay window.
+- Verified provider events reuse api_idempotency_keys through a service-role-only ledger keyed by provider and event ID; exact replay is safe, payload drift fails closed and failed events require reconciliation.
+- No PSP, account, signing secret, webhook registration, migration, deploy or real-money evidence was introduced by PAY-A03.
+- PAY-A04 defines deterministic Doke/provider financial snapshots and classifies identity, state, currency, amount, settlement-reference and event-ledger divergences without automatic money mutation.
+- PAY-A04 requires a server-side operator-queue adapter, optimistic concurrency, support/admin roles, rationale, separation of duties and fresh matched comparison before resolution.
+- PAY-A04 controlled replay requires an unchanged comparison fingerprint, original verified raw-body hash, payload hash, signature reverification, second-operator approval, idempotency and dry-run before apply.
+- PAY-A04 replay envelopes explicitly deny direct payment, wallet, refund and payout mutation; no remote reconciliation store, provider, secret, migration or deploy was introduced.
+- PAY-A05 defines a PSP-neutral adapter manifest, required methods and capabilities, deterministic intent replay and an offline fixture-only conformance harness with zero provider-network calls.
+- PAY-A05 requires verified webhook normalization, provider snapshot reconciliation through A04, sensitive-data rejection and fail-closed retry classification before an adapter may become a staging candidate.
+- PAY-A05 staging readiness requires formal provider selection, legal/accounting approval, sandbox account, server credentials, signed webhook registration, exact head, reconciliation store, operator queue, rollback, evidence and fresh one-shot authorization.
+- PAY-A05 cannot execute remote actions, activate a provider or change feature flags; the provider remains unselected and all staging, deployment and money effects remain zero.
+- PAY-A06 defines an immutable, fingerprinted and expiring PSP decision packet whose advisory score cannot select a provider and whose candidate identifier remains opaque.
+- PAY-A06 requires referenced commercial, fiscal, funds-flow, refund, dispute, payout, KYC, privacy, reconciliation and contingency decisions plus named legal, accounting, finance, security and operations approvals with separation of duties.
+- PAY-A06 provider selection requires a fresh resource-bound one-shot authorization matching the exact candidate, packet fingerprint and Git head; generic continuation and prior authorization are rejected.
+- PAY-A06 selection authorizes only local provider-specific adapter preparation without secrets or network access; account, billing, webhook, migration, deploy, sandbox money and production remain separately blocked.
+- PAY-A06 staging conformance authorization is separately bound to candidate, packet, head, immutable adapter version, staging identity, evidence hash and sandbox/zero-budget constraints, while repository execution authority remains absent.
+- PAY-A07 defines the repository-only provider-neutral reconciliation operations contract: server-only persistence, optimistic concurrency, database leases, disabled idempotent scheduler, low-cardinality metrics, atomic sanitized alert outbox, incident runbook and resource-bound one-shot staging authorization; no remote infrastructure or money authority was activated.
+- PAY-A08 freezes four provider-neutral private reconciliation migration sources by SHA-256 and defines a SELECT-only schema/migration-history canary that rejects DDL, DML, RPC, scheduler mutation, migration application and automatic drift repair; no remote read or mutation was executed.
+- PAY-A09 separates read-only preflight, ordered fail-closed migration application, post-migration verification, forward-only corrective rollback and allowlisted temporary-artifact cleanup into fresh one-shot resource-bound authorizations with distinct approvers; generic continuation, cross-operation nonce reuse, destructive rollback, manual migration-history deletion and repository remote execution remain denied.
+- PAY-A10: five inert phase-specific external executor adapters, signed receipt validation and sanitized replay-protected evidence ingestion validated repository-only.
+- PAY-A11 freezes five provider-neutral executor protocol manifests and validates 35 deterministic offline conformance cases, including 30 fail-closed negative cases, while preserving zero network, database, subprocess, environment, staging, production and financial effects.
+- PAY-A12 defines provider-neutral executor trust bundles, verifies Ed25519 and RSA-PSS-SHA256 detached signatures offline, enforces operation/executor allowlists, bounded rotation grace, immediate revocation rejection and replay protection, while storing no private keys or real trust roots and preserving zero remote effects.
+- PAY-A13 repository-only lifecycle-governance validation: docs/validation/PAY-001-A13-EXECUTOR-LIFECYCLE-GOVERNANCE.json
+- PAY-A14 signed governance evidence, external identity attestation and immutable lifecycle decision-chain validation: docs/validation/PAY-001-A14-GOVERNANCE-EVIDENCE-CHAIN.json
+- PAY-A15: signed issuer lifecycle/status snapshots, stale credential invalidation and hashes-only retention handoff validated repository-only (64/64).
+- PAY-A16: provider-neutral status distribution manifests, immutable cache-consistency proofs, bounded degraded mode and independent multi-issuer quorum validated repository-only (72/72).
+- PAY-A17: append-only transparency checkpoints, forward-only recovery, hashes-only cache-poisoning incident evidence and blocked operational adoption handoff passed 94/94 repository-only conformance cases.
+- PAY-A18: interoperable witness profiles, deterministic inclusion and consistency-proof conformance, synthetic forward-only recovery rehearsal attestation and a blocked pre-provider adoption gate passed 54/54 repository-only cases.
+- PAY-B03A commercial-policy decision gate passed 39/39 repository-only cases, records a PSP-managed non-custodial funds-flow proposal and preserves PAY-B03 pending executive, legal, tax and accounting approval.
+- PAY-B03B approval-evidence package passed 39/39 repository-only cases, defines four approval scopes and nine pending parameters, requires qualified external legal and tax/accounting review, records zero approvals and preserves PAY-B03 open.
 
 **Bloqueadores:**
 - **PAY-B01 · CRITICAL · external_provider:** No PSP integration or signed webhook authority exists. _(Fase 8)_
 - **PAY-B03 · CRITICAL · legal_compliance:** Commercial, tax, escrow and refund rules are not legally approved. _(Fase 2)_
-- **PAY-B04 · HIGH · reconciliation:** No provider reconciliation or mismatch queue is operational. _(Fase 8)_
+- **PAY-B04 · HIGH · reconciliation:** Remote reconciliation infrastructure remains absent. PAY-A08 through PAY-A17 define immutable migrations, phased staging controls, external evidence, executor protocols and trust, issuer status distribution, transparency and forward-only recovery. PAY-A18 adds interoperable witness profiles, inclusion and consistency-proof conformance plus synthetic rehearsal attestation, but no real trust roots, witnesses, transparency log, remote store, lease, scheduler, metrics sink, alert delivery, on-call ownership or staging rehearsal exists. _(Fase 8)_
 
 **Próximas ações:**
-- Select PSP after legal/accounting review.
-- Design signed webhook ingestion using the locked server-side idempotency store.
-- Make verified provider events the only payment, receivable and escrow authority.
-- Build reconciliation, refund and failure recovery.
+- Complete PAY-B03B by obtaining versioned executive, finance/risk, qualified external legal and qualified external tax/accounting approvals for all four scopes and nine parameters; PAY-B03 remains open until real evidence exists and runtime alignment is complete.
+- After real approval evidence and parameter values are supplied, execute a separate PAY-B03C runtime-policy alignment sublot without activating provider or production authority.
+- Keep PAY-B01 provider selection, account, credentials and provider contact blocked until separate explicit authorization.
+- Keep PAY-B04 remote infrastructure, staging execution and production release blocked pending separate design and authorization.
 
 **Gate de saída:**
 - No card data is stored by Doke.
@@ -543,7 +782,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 3/6; UI hybrid; servidor partial; staging staging canary; segurança blocked; produção blocked.
 
-**Evidência estática observada:** 6 arquivos no escopo; 11 referências a localStorage; 0 a sessionStorage; 6 referências mock; 58 referências de rede/Supabase; 4 marcadores de implementação pendente.
+**Evidência estática observada:** 6 arquivos no escopo; 11 referências a localStorage; 0 a sessionStorage; 6 referências mock; 56 referências de rede/Supabase; 4 marcadores de implementação pendente.
 
 **Páginas:** `carteira.html`, `admin.html`.
 
@@ -795,16 +1034,18 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 **Evidências:**
 - Service and quote-template metric events exist.
 - No complete canonical funnel from acquisition through repeat transaction exists.
+- ANA-A03/A05 contracts on PR #488 at 6eb8e55317a20f88f8ecb0f083c00c101b2afc59 belong to another source tree than P31 PR #566. Their earlier staging claims remain scoped to that lineage and do not upgrade this candidate; the ANA baseline 2026-09-26T23:59:00.000Z is not fresh governance authority for P31.
 
 **Bloqueadores:**
 - **ANA-B01 · HIGH · event_model:** Product event taxonomy, identity stitching and consent rules are incomplete. _(Fase 15)_
 - **ANA-B02 · HIGH · business_metrics:** GMV, take rate, liquidity, retention, CAC and LTV are not consolidated. _(Fase 15)_
-- **ANA-B03 · MEDIUM · data_quality:** No metric reconciliation or late-event policy is defined. _(Fase 15)_
+- **ANA-B03 · MEDIUM · data_quality:** Reconciliation and late-event contracts exist on ana/ana-001-foundation at 6eb8e55317a20f88f8ecb0f083c00c101b2afc59. Their exact-source integration, source/projection fingerprints and noninterference with this P31 candidate remain unrecertified; no source-domain mutation or maturity promotion is authorized. _(Fase 15)_
 
 **Próximas ações:**
 - Define canonical marketplace event taxonomy.
 - Build server-side funnel and marketplace health projections.
 - Add data quality checks and privacy controls.
+- Reconcile only the required ANA-A03 identity, signed-proof and deduplication contracts and ANA-A05 fingerprint, unchanged-recomputation no-op and append-only revision contracts with the P31 isolated candidate. Keep browser activation and canonical source writes disabled; do not import the ANA branch wholesale.
 
 **Gate de saída:**
 - Core funnel metrics reconcile with transactional tables.
@@ -818,7 +1059,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 1/6; UI local; servidor none; staging absent; segurança blocked; produção blocked.
 
-**Evidência estática observada:** 189 arquivos no escopo; 55 referências a localStorage; 1 a sessionStorage; 293 referências mock; 10 referências de rede/Supabase; 23 marcadores de implementação pendente.
+**Evidência estática observada:** 302 arquivos no escopo; 75 referências a localStorage; 10 a sessionStorage; 274 referências mock; 8 referências de rede/Supabase; 29 marcadores de implementação pendente.
 
 **Evidências:**
 - The master plan identifies legal, privacy and commercial decisions as mandatory.
@@ -847,7 +1088,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 3/6; UI hybrid; servidor partial; staging local e2e; segurança partial; produção blocked.
 
-**Evidência estática observada:** 834 arquivos no escopo; 262 referências a localStorage; 74 a sessionStorage; 274 referências mock; 246 referências de rede/Supabase; 9 marcadores de implementação pendente.
+**Evidência estática observada:** 918 arquivos no escopo; 251 referências a localStorage; 95 a sessionStorage; 256 referências mock; 297 referências de rede/Supabase; 11 marcadores de implementação pendente.
 
 **Páginas:** `index.html`, `resultados.html`, `detalhe-anuncio.html`, `pedidos.html`, `mensagens.html`, `notificacoes.html`, `carteira.html`, `perfil.html`, `comunidade.html`.
 
@@ -878,7 +1119,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 0/6; UI local; servidor none; staging absent; segurança blocked; produção blocked.
 
-**Evidência estática observada:** 2048 arquivos no escopo; 423 referências a localStorage; 105 a sessionStorage; 913 referências mock; 490 referências de rede/Supabase; 87 marcadores de implementação pendente.
+**Evidência estática observada:** 2815 arquivos no escopo; 629 referências a localStorage; 181 a sessionStorage; 956 referências mock; 746 referências de rede/Supabase; 96 marcadores de implementação pendente.
 
 **Evidências:**
 - The repository contains responsive web and mobile shell work, but no native/cross-platform app project.
@@ -939,4 +1180,4 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **SEC-001 — Segurança, RLS, grants e autoridade dos dados.** A execução deve começar por inventário e hardening em lotes pequenos, com testes negativos por persona e sem ativar mais escrita real antes do fechamento da superfície exposta.
 
-_Documento gerado de forma determinística a partir de `config/domain-completion-matrix.json`. Baseline: 2026-07-23T10:29:46-03:00._
+_Documento gerado de forma determinística a partir de `config/domain-completion-matrix.json`. Baseline: 2026-09-21T22:01:28-03:00._

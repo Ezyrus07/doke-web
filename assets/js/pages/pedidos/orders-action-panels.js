@@ -10,6 +10,9 @@
     selectToggle: '[data-orders-select-toggle]',
   };
 
+  let activeControls = null;
+  let bindings = null;
+
   const bind = () => {
     if (!document.body?.classList.contains('orders-page-shell')) return;
 
@@ -18,6 +21,11 @@
     const selectPanel = document.querySelector(SELECTORS.selectPanel);
 
     if (!controls || !filtersPanel || !selectPanel) return;
+    if (activeControls === controls && bindings && !bindings.signal.aborted) return;
+    bindings?.abort();
+    bindings = new AbortController();
+    const { signal } = bindings;
+    activeControls = controls;
 
     const filterToggles = Array.from(document.querySelectorAll(SELECTORS.filterToggle));
     const selectToggles = Array.from(document.querySelectorAll(SELECTORS.selectToggle));
@@ -40,7 +48,10 @@
       }));
     };
 
+    let returnFocus = null;
+
     const hide = () => {
+      const restoreFocus = !controls.hidden && controls.contains(document.activeElement);
       controls.hidden = true;
       filtersPanel.hidden = true;
       selectPanel.hidden = true;
@@ -49,6 +60,9 @@
       setButtons(selectToggles, false);
       syncBodyState();
       syncSelectionMode(false);
+      if (restoreFocus && returnFocus?.isConnected && returnFocus.getClientRects().length) {
+        returnFocus.focus({ preventScroll: true });
+      }
     };
 
     const show = (type) => {
@@ -65,6 +79,9 @@
         return;
       }
 
+      const focused = document.activeElement;
+      returnFocus = focused instanceof HTMLElement && (targetButtons.includes(focused) || focused.matches('[data-shell-filter], [data-shell-select]'))
+        ? focused : targetButtons.find((button) => button.getClientRects().length) || null;
       controls.hidden = false;
       targetPanel.hidden = false;
       otherPanel.hidden = true;
@@ -98,7 +115,7 @@
         event.stopPropagation();
         event.stopImmediatePropagation();
         show(type);
-      }, true);
+      }, { capture: true, signal });
     };
 
     filterToggles.forEach((button) => bindToggle(button, 'filters'));
@@ -110,20 +127,22 @@
         event.preventDefault();
         hide();
       }
-    });
+    }, { signal });
 
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && !controls.hidden) hide();
-    });
+      if (controls.isConnected && event.key === 'Escape' && !controls.hidden) hide();
+    }, { capture: true, signal });
 
     document.addEventListener('click', (event) => {
-      if (controls.hidden) return;
+      if (!controls.isConnected || controls.hidden) return;
       if (event.target.closest(SELECTORS.filterToggle + ', [data-shell-filter]')) return;
       if (event.target.closest(SELECTORS.selectToggle + ', [data-shell-select]')) return;
       if (event.target.closest(SELECTORS.controls)) return;
       hide();
-    });
+    }, { signal });
   };
+
+  window.DokeInitOrdersActionPanels = bind;
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', bind, { once: true });

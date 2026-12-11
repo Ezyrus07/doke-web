@@ -408,3 +408,15 @@ body.shell-home .nav-link--notifications::after {
   content: none;
   display: none;
 }
+
+body.app-shell-page > .app-shell > .sidebar > img.sidebar__brand-emblem[hidden] {
+  display: none;
+}
+
+body.app-shell-page > .app-shell > .sidebar > img.sidebar__brand-emblem:not([hidden]) {
+  display: block;
+  object-fit: contain;
+  flex: 0 0 auto;
+  align-self: center;
+  margin-inline: auto;
+}

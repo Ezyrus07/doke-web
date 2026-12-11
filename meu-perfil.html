@@ -4,8 +4,8 @@
     <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Doke | Meu perfil</title>
-  <link rel="stylesheet" href="assets/css/core/auth-prepaint-guard.css?v=20260719-auth-prepaint-v1">
+    <title>Kontrat | Meu perfil</title>
+  <link rel="stylesheet" href="assets/css/core/auth-prepaint-guard.css?v=20261210-8e88ade20a2a">
       <script src="assets/js/core/header-auth-surface-early.js?v=20260718-real-auth-only-v1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,15 +14,18 @@
       rel="stylesheet"
     />
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
-    <link rel="stylesheet" href="assets/css/pages/client-profile.css?v=20260719-profile-family-v1" />
-    <link rel="stylesheet" href="assets/css/pages/client-profile-editor.css?v=20260719-profile-family-v1" />
+    <link rel="stylesheet" href="assets/css/pages/client-profile.css?v=20261208-domain-card-surfaces-v2" />
+    <link rel="stylesheet" href="assets/css/pages/client-profile-editor.css?v=20261208-visual-contract-v3" />
     <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
     <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20260713-global-v1">
+  <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
+  <meta name="application-name" content="Kontrat">
+  <meta property="og:site_name" content="Kontrat">
 </head>
   <body data-page="perfil" data-profile-contract="clean-v1" data-client-profile-contract="owner-edit-v1" data-profile-mode="client-edit" class="doke-app-shell-page app-shell-page internal-shell-page profile-page-shell client-profile-shell doke-flow doke-profile-flow has-global-header">
-  <section class="doke-document-preloader" data-doke-document-preloader data-profile-document-preloader aria-label="Carregando Doke" aria-hidden="false">
+  <section class="doke-document-preloader" data-doke-document-preloader data-profile-document-preloader aria-label="Carregando Kontrat" aria-hidden="false">
     <div class="doke-document-preloader__mark">
-      <img class="doke-document-preloader__logo" src="assets/img/doke-logo-lockup.png" alt="Doke" decoding="async">
+      <img class="doke-document-preloader__logo" src="assets/img/kontrat-logo-lockup.png" alt="Kontrat" decoding="async">
     </div>
   </section>
     <div class="app-shell" data-shell-contract="app-shell">
@@ -78,14 +81,14 @@
                 </button>
                 <div class="home-side-meta__profile-wrap">
                   <button class="home-side-meta__profile" type="button" data-mobile-home-menu-open data-home-profile-menu-toggle aria-label="Abrir menu da conta" aria-expanded="false" aria-haspopup="true">
-                    <span class="home-side-meta__avatar doke-avatar" data-mobile-home-menu-open role="button" tabindex="0">DK</span>
+                    <span class="home-side-meta__avatar doke-avatar" data-mobile-home-menu-open role="button" tabindex="0">K</span>
                     <span class="home-side-meta__identity">
                       <strong>Entrar</strong>
-                      <span>Conta Doke</span>
+                      <span>Conta Kontrat</span>
                     </span>
                   </button>
                   <div class="profile-dropdown profile-dropdown--home profile-dropdown--home-main doke-popover doke-menu" data-home-profile-menu hidden>
-                    <div class="profile-dropdown__header doke-popover">Conta Doke</div>
+                    <div class="profile-dropdown__header doke-popover">Conta Kontrat</div>
                     <div class="profile-dropdown__body doke-popover">
                       <a class="profile-dropdown__item doke-popover" href="meu-perfil.html">
                         <span class="profile-dropdown__icon doke-popover" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 19c1.2-3.2 3.7-4.8 7-4.8s5.8 1.6 7 4.8"></path></svg></span>
@@ -120,34 +123,47 @@
               <p data-state-empty hidden class="doke-empty-state">As informações deste perfil ainda não estão disponíveis.</p>
               <p data-state-error hidden class="doke-error-state">Não foi possível carregar o perfil.</p>
             </div>
-            <section class="doke-page-hydration-skeleton doke-page-hydration-skeleton--profile" data-profile-hydration-skeleton aria-label="Carregando perfil" aria-hidden="true">
-              <div class="doke-page-hydration-skeleton__surface doke-page-hydration-skeleton__hero">
-                <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__cover"></span>
-                <div class="doke-page-hydration-skeleton__identity">
-                  <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__avatar"></span>
-                  <div class="doke-page-hydration-skeleton__copy">
-                    <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span>
-                    <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span>
-                    <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span>
+            <section class="doke-page-hydration-skeleton profile-loading-layout" data-profile-hydration-skeleton="" aria-label="Carregando perfil" aria-hidden="true" inert=""><section class="profile-skel-geom-profile-hero profile-skel-geom-client-profile-hero">
+              <div class="profile-skel-geom-profile-hero__cover"><span class="doke-page-hydration-skeleton__block profile-loading-cover"></span>
+
+
+                <span class="profile-skel-geom-profile-owner-cover-action doke-icon-btn profile-loading-control"><svg viewBox="0 0 24 24"><path d="M8.5 6.5 10 4.5h4l1.5 2H19a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2h3.5Z"></path><circle cx="12" cy="12.5" r="3.5"></circle></svg><span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+
+              </div>
+
+              <div class="profile-skel-geom-profile-hero__identity">
+                <div class="profile-skel-geom-profile-owner-avatar-stack">
+                  <div class="profile-skel-geom-profile-avatar profile-skel-geom-profile-avatar--editable"><span class="doke-page-hydration-skeleton__block profile-loading-avatar"></span></div>
+                  <span class="profile-skel-geom-profile-owner-avatar-action doke-icon-btn profile-loading-control"><svg viewBox="0 0 24 24"><path d="M8.5 6.5 10 4.5h4l1.5 2H19a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2h3.5Z"></path><circle cx="12" cy="12.5" r="3.5"></circle></svg><span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+
+                </div>
+
+                <div class="profile-skel-geom-profile-heading">
+                  <div class="profile-loading-heading-title"><span class="profile-loading-text"><span class="profile-loading-sizing">Cliente</span><span class="doke-page-hydration-skeleton__block profile-loading-label"></span></span></div>
+                  <p class="profile-skel-geom-profile-heading__meta"><span class="profile-loading-text"><span class="profile-loading-sizing">@perfil · Salvador, BA</span><span class="doke-page-hydration-skeleton__block profile-loading-label"></span></span></p>
+                  <div class="profile-skel-geom-profile-badges">
+
+                    <span class="doke-badge profile-skel-geom-profile-owner-badge profile-loading-control">Modo edição<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
                   </div>
-                  <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__action"></span>
                 </div>
-                <div class="doke-page-hydration-skeleton__metrics">
-                  <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__metric"></span>
-                  <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__metric"></span>
-                  <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__metric"></span>
+
+                <div class="profile-skel-geom-profile-actions">
+                  <span class="doke-btn doke-btn--primary profile-skel-geom-profile-action profile-loading-control">Editar perfil<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+                  <span class="doke-btn doke-btn--ghost profile-skel-geom-profile-action profile-loading-control">Ver perfil público<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
                 </div>
+
               </div>
-              <div class="doke-page-hydration-skeleton__surface doke-page-hydration-skeleton__details">
-                <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span>
-                <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span>
-                <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span>
-              </div>
-            </section>
+
+              <span class="profile-skel-geom-profile-tabs profile-skel-geom-client-profile-tabs">
+                <span class="profile-skel-geom-profile-tabs__item doke-tab-pill profile-loading-control">Favoritos<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+                <span class="profile-skel-geom-profile-tabs__item doke-tab-pill profile-loading-control">Conquistas<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+                <span class="profile-skel-geom-profile-tabs__item doke-tab-pill profile-loading-control">Sobre<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+              </span>
+            </section><div class="profile-loading-feed"><div class="profile-skel-geom-profile-owner-section-tools profile-skel-geom-profile-owner-section-tools--island"><span><span class="profile-loading-text"><span class="profile-loading-sizing">Favoritos 0</span><span class="doke-page-hydration-skeleton__block profile-loading-label"></span></span></span><span class="profile-skel-geom-profile-owner-mini-action doke-btn doke-btn--tonal doke-btn--sm profile-loading-control">Buscar serviços<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span></div><div class="content-surface profile-loading-content"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span></div></div></section>
             <section class="profile-hero client-profile-hero" data-profile-hydration-ready hidden aria-labelledby="profile-title">
               <div class="profile-hero__cover">
                 <img class="profile-hero__cover-image" data-profile-cover-image alt="" hidden />
-                <span class="profile-hero__cover-mark" aria-hidden="true">Doke</span>
+                <span class="profile-hero__cover-mark" aria-hidden="true">Kontrat</span>
                 <button class="profile-owner-cover-action doke-icon-btn" aria-label="Alterar imagem de capa" data-profile-media-trigger="cover" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8.5 6.5 10 4.5h4l1.5 2H19a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2h3.5Z"></path><circle cx="12" cy="12.5" r="3.5"></circle></svg></button>
                 <input class="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-profile-media-input="cover" />
               </div>
@@ -160,9 +176,8 @@
                 </div>
 
                 <div class="profile-heading">
-                  <p class="profile-heading__eyebrow">Meu perfil</p>
-                  <h1 id="profile-title" data-profile-name>Complete seu perfil</h1>
-                  <p class="profile-heading__meta" data-profile-meta>Adicione identificador e localização</p>
+                  <h1 id="profile-title" data-profile-name>Meu perfil</h1>
+                  <p class="profile-heading__meta" data-profile-meta></p>
                   <div class="profile-badges" aria-label="Selos do perfil">
                     <span class="doke-badge doke-badge--verified" data-profile-verified hidden>Identidade verificada</span>
                     <span class="doke-badge profile-owner-badge">Modo edição</span>
@@ -176,13 +191,8 @@
                 <p class="profile-media-feedback" data-profile-media-feedback role="status" aria-live="polite" hidden></p>
               </div>
 
-              <dl class="profile-reputation" aria-label="Números do perfil">
-                <div class="profile-reputation__item"><dt>Seguidores</dt><dd>0</dd></div>
-                <div class="profile-reputation__item"><dt>Seguindo</dt><dd>0</dd></div>
-                <div class="profile-reputation__item"><dt>Conquistas</dt><dd>0</dd></div>
-              </dl>
-
               <nav class="profile-tabs client-profile-tabs" aria-label="Seções do perfil">
+                <a class="profile-tabs__item doke-tab-pill" href="#profile-favorites" aria-controls="profile-favorites">Favoritos</a>
                 <a class="profile-tabs__item doke-tab-pill" href="#profile-achievements" aria-controls="profile-achievements">Conquistas</a>
                 <a class="profile-tabs__item doke-tab-pill" href="#profile-about" aria-controls="profile-about">Sobre</a>
               </nav>
@@ -201,18 +211,26 @@
             </section>
 
             <section class="profile-feed client-profile-feed" data-profile-hydration-ready hidden aria-label="Áreas do meu perfil">
+              <section id="profile-favorites" class="profile-area profile-area--favorites doke-page-section" data-profile-favorites-surface data-favorites-state="loading" aria-label="Serviços favoritos">
+                <div class="profile-owner-section-tools profile-owner-section-tools--island"><span>Favoritos <strong data-profile-favorites-count hidden></strong></span><a class="profile-owner-mini-action doke-btn doke-btn--tonal doke-btn--sm" href="resultados.html">Buscar serviços</a></div>
+                <p class="doke-loading-state" data-profile-favorites-loading>Carregando seus favoritos...</p>
+                <div class="profile-favorites-grid" data-profile-favorites-grid hidden></div>
+                <div class="profile-favorites-empty doke-empty-state" data-profile-favorites-empty hidden><strong>Nenhum serviço salvo</strong><p>Use o coração nos anúncios para reunir aqui os serviços que deseja acompanhar.</p><a class="doke-btn doke-btn--primary" href="resultados.html">Explorar serviços</a></div>
+                <p class="doke-error-state" data-profile-favorites-error hidden>Não foi possível carregar seus favoritos agora.</p>
+              </section>
+
               <section id="profile-achievements" class="profile-area profile-area--achievements doke-page-section" aria-label="Conquistas do cliente">
-                <div class="profile-owner-section-tools profile-owner-section-tools--island"><span>Conquistas</span><div><button class="profile-owner-mini-action doke-btn doke-btn--ghost doke-btn--sm" type="button">Adicionar conquista</button><button class="profile-owner-mini-action doke-btn doke-btn--ghost doke-btn--sm" type="button">Gerenciar</button></div></div>
+                <div class="profile-owner-section-tools profile-owner-section-tools--island"><span>Conquistas</span><div><button class="profile-owner-mini-action doke-btn doke-btn--tonal doke-btn--sm" type="button">Adicionar conquista</button><button class="profile-owner-mini-action doke-btn doke-btn--tonal doke-btn--sm" type="button">Gerenciar</button></div></div>
                 <div class="profile-chip-grid" aria-label="Conquistas do perfil">
                   <article class="profile-chip-card">
                     <span class="profile-chip-card__icon" aria-hidden="true">＋</span>
-                    <div><strong>Nenhuma conquista ainda</strong><p>As conquistas reais aparecerão aqui conforme sua atividade na Doke.</p></div>
+                    <div><strong>Nenhuma conquista ainda</strong><p>As conquistas reais aparecerão aqui conforme sua atividade na Kontrat.</p></div>
                   </article>
                 </div>
               </section>
 
               <section id="profile-about" class="profile-area profile-area--about doke-page-section" aria-label="Sobre o cliente">
-                <div class="profile-owner-section-tools profile-owner-section-tools--island"><span>Sobre</span><div><button class="profile-owner-mini-action doke-btn doke-btn--ghost doke-btn--sm" data-client-edit-action data-client-edit-focus="bio" type="button">Editar sobre</button><button class="profile-owner-mini-action doke-btn doke-btn--ghost doke-btn--sm" data-client-edit-action data-client-edit-focus="interests" type="button">Editar interesses</button></div></div>
+                <div class="profile-owner-section-tools profile-owner-section-tools--island"><span>Sobre</span><div><button class="profile-owner-mini-action doke-btn doke-btn--tonal doke-btn--sm" data-client-edit-action data-client-edit-focus="bio" type="button">Editar sobre</button><button class="profile-owner-mini-action doke-btn doke-btn--tonal doke-btn--sm" data-client-edit-action data-client-edit-focus="interests" type="button">Editar interesses</button></div></div>
                 <div class="profile-info-grid">
                   <article class="profile-surface-card profile-surface-card--about">
                     <h3 data-profile-about-title>Sobre você</h3>
@@ -224,7 +242,7 @@
                   <article class="profile-surface-card profile-surface-card--meta">
                     <h3>Informações rápidas</h3>
                     <dl class="profile-facts">
-                      <div><dt>Na Doke desde</dt><dd data-profile-since>—</dd></div>
+                      <div><dt>Na Kontrat desde</dt><dd data-profile-since>—</dd></div>
                       <div><dt>Localização</dt><dd data-profile-location>Não informada</dd></div>
                       <div><dt>Perfil</dt><dd>Cliente</dd></div>
                     </dl>
@@ -237,27 +255,28 @@
       </div>
     </div>
 <dialog aria-labelledby="client-profile-editor-title" class="client-profile-editor-dialog doke-native-overlay" data-client-profile-editor>
-  <section class="client-profile-editor-dialog__surface profile-editor-dialog__surface doke-modal-surface doke-modal-surface--form doke-overlay__surface">
+  <section class="client-profile-editor-dialog__surface profile-editor-dialog__surface doke-modal-surface doke-modal-surface--form doke-overlay__surface" data-modal-control-style="outline">
     <header class="doke-modal-header doke-overlay__header">
       <div>
-        <p class="client-profile-editor-dialog__eyebrow profile-editor-dialog__eyebrow">Perfil cliente</p>
         <h2 class="doke-modal-title doke-overlay__title" id="client-profile-editor-title">Editar perfil</h2>
         <p class="doke-modal-description doke-overlay__text">Atualize suas informações públicas na Doke.</p>
       </div>
       <button aria-label="Fechar edição" class="doke-close-button doke-icon-btn doke-icon-btn--flat" data-client-profile-editor-close type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
     </header>
-    <form class="client-profile-editor-form profile-editor-form doke-overlay__body" data-client-profile-editor-form novalidate>
-      <div class="client-profile-editor-form__grid profile-editor-form__grid">
-        <label class="client-profile-editor-form__field profile-editor-form__field"><span class="doke-label">Nome</span><input class="doke-input" data-client-editor-field="name" maxlength="80" required type="text"></label>
-        <label class="client-profile-editor-form__field profile-editor-form__field"><span class="doke-label">Usuário</span><input class="doke-input" data-client-editor-field="handle" maxlength="30" required type="text"></label>
-        <label class="client-profile-editor-form__field profile-editor-form__field"><span class="doke-label">Cidade</span><input class="doke-input" data-client-editor-field="city" maxlength="60" type="text"></label>
-        <label class="client-profile-editor-form__field profile-editor-form__field"><span class="doke-label">Estado</span><input class="doke-input" data-client-editor-field="state" maxlength="2" placeholder="BA" type="text"></label>
-        <label class="client-profile-editor-form__field client-profile-editor-form__field--wide profile-editor-form__field profile-editor-form__field--wide"><span class="doke-label">Interesses</span><input class="doke-input" data-client-editor-field="interests" maxlength="180" type="text"><small>Separe por vírgulas.</small></label>
-        <label class="client-profile-editor-form__field client-profile-editor-form__field--wide profile-editor-form__field profile-editor-form__field--wide"><span class="doke-label">Sobre você</span><textarea class="doke-textarea" data-client-editor-field="bio" maxlength="500" minlength="10" rows="5"></textarea></label>
-        <label class="client-profile-editor-form__field profile-editor-form__field"><span class="doke-label">Foto do perfil</span><input accept="image/png,image/jpeg,image/webp,image/gif" data-client-editor-file="avatar" type="file"><small>PNG, JPG, WEBP ou GIF; até 120 KB no modo local.</small></label>
-        <label class="client-profile-editor-form__field profile-editor-form__field"><span class="doke-label">Imagem de capa</span><input accept="image/png,image/jpeg,image/webp,image/gif" data-client-editor-file="cover" type="file"><small>PNG, JPG, WEBP ou GIF; até 120 KB no modo local.</small></label>
+    <form class="client-profile-editor-form profile-editor-form" data-client-profile-editor-form novalidate>
+      <div class="doke-modal-body doke-overlay__body">
+        <div class="client-profile-editor-form__grid profile-editor-form__grid">
+          <label class="client-profile-editor-form__field profile-editor-form__field doke-modal-field"><span class="doke-label">Nome</span><input class="doke-input" data-client-editor-field="name" maxlength="80" required type="text"></label>
+          <label class="client-profile-editor-form__field profile-editor-form__field doke-modal-field"><span class="doke-label">Usuário</span><input class="doke-input" data-client-editor-field="handle" maxlength="30" required type="text"></label>
+          <label class="client-profile-editor-form__field profile-editor-form__field doke-modal-field"><span class="doke-label">Cidade</span><input class="doke-input" data-client-editor-field="city" maxlength="60" type="text"></label>
+          <label class="client-profile-editor-form__field profile-editor-form__field doke-modal-field"><span class="doke-label">Estado</span><input class="doke-input" data-client-editor-field="state" maxlength="2" placeholder="BA" type="text"></label>
+          <label class="client-profile-editor-form__field client-profile-editor-form__field--wide profile-editor-form__field profile-editor-form__field--wide doke-modal-field"><span class="doke-label">Interesses</span><input class="doke-input" data-client-editor-field="interests" maxlength="180" type="text"><small>Separe por vírgulas.</small></label>
+          <label class="client-profile-editor-form__field client-profile-editor-form__field--wide profile-editor-form__field profile-editor-form__field--wide doke-modal-field"><span class="doke-label">Sobre você</span><textarea class="doke-textarea" data-client-editor-field="bio" maxlength="500" minlength="10" rows="5"></textarea></label>
+          <label class="client-profile-editor-form__field profile-editor-form__field doke-modal-field"><span class="doke-label">Foto do perfil</span><input accept="image/png,image/jpeg,image/webp,image/gif" data-client-editor-file="avatar" type="file"><small>PNG, JPG, WEBP ou GIF; até 120 KB no modo local.</small></label>
+          <label class="client-profile-editor-form__field profile-editor-form__field doke-modal-field"><span class="doke-label">Imagem de capa</span><input accept="image/png,image/jpeg,image/webp,image/gif" data-client-editor-file="cover" type="file"><small>PNG, JPG, WEBP ou GIF; até 120 KB no modo local.</small></label>
+        </div>
+        <p aria-live="polite" class="client-profile-editor-form__status profile-editor-form__status" data-client-profile-editor-status></p>
       </div>
-      <p aria-live="polite" class="client-profile-editor-form__status profile-editor-form__status" data-client-profile-editor-status></p>
       <footer class="doke-modal-actions doke-overlay__actions">
         <button class="doke-btn doke-btn--ghost" data-client-profile-editor-close type="button">Cancelar</button>
         <button class="doke-btn doke-btn--primary" data-client-profile-editor-save type="submit">Salvar alterações</button>
@@ -276,8 +295,8 @@
     <script src="assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1" defer></script>
     <script src="assets/js/core/app.js?v=20260719-notification-live-sync-v1" defer></script>
     <script src="assets/js/components/operational-event-toast.js?v=20260702-sidebar-quick-alert-flow-v1" defer></script>
-    <script src="assets/js/core/page-hydration.js?v=20260717-professional-service-lifecycle-v1" defer></script>
-    <script src="assets/js/core/stable-shell-router.js?v=20260721-profile-atomic-route-v1" defer></script>
+    <script src="assets/js/core/page-hydration.js?v=20261205-home-results-loading-r1" defer></script>
+    <script src="assets/js/core/stable-shell-router.js?v=20261205-home-results-loading-r1" defer></script>
     <script src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
     <script src="assets/js/ui/mobile-drawer-standard.js?v=20260701-drawer-detail-contract-v1"></script>
     <script src="assets/js/components/mobile-app-shell.js?v=20260701-navigation-registry-v1" defer></script>
@@ -288,6 +307,12 @@
     <script src="assets/js/repositories/users-repository.js?v=20260717-professional-activation-v2" defer></script>
     <script src="assets/js/services/auth-service.js?v=20260622-auth-surface-ready-v1" defer></script>
     <script src="assets/js/services/account-access-service.js?v=20260719-auth-fast-guard-v1" defer></script>
+    <script src="assets/js/repositories/favorites-repository.js?v=20260728-search-a03-v1" defer></script>
+    <script src="assets/js/services/favorites-service.js?v=20260728-search-a03-v1" defer></script>
+    <script src="assets/js/components/service-favorites-controller.js?v=20260728-search-a03-v1" defer></script>
+    <script src="assets/js/components/public-service-card.js?v=20260728-search-a03-v1" defer></script>
+    <script src="assets/js/components/ad-card-interactions.js?v=20260728-search-a03-v1" defer></script>
+    <script src="assets/js/pages/profile/favorites-surface.js?v=20261205-owner-first-paint-r1" defer></script>
     <script src="assets/js/services/mock-data-service.js?v=20260501-stage31-domain-services" defer></script>
     <script src="assets/js/services/profile-service.js?v=20260721-profile-consistent-v2" defer></script>
     <script src="assets/js/repositories/professional-profiles-repository.js?v=20260714-profile-verification-entry-v1" defer></script>
@@ -296,7 +321,8 @@
     <script src="assets/js/services/professional-identity-verification-service.js?v=20260717-professional-activation-v2" defer></script>
     <script src="assets/js/services/search-service.js?v=20260501-stage31-domain-services" defer></script>
     <script src="assets/js/services/order-service.js?v=20260501-stage31-domain-services" defer></script>
-    <script src="assets/js/services/message-service.js?v=20260501-stage31-domain-services" defer></script>
+    <script src="assets/js/services/message-command-executor.js?v=20260802-msg-a07-v1"></script>
+  <script src="assets/js/services/message-service.js?v=20261211-conversations-v1" defer></script>
     <script src="assets/js/services/community-service.js?v=20260501-stage31-domain-services" defer></script>
     <script src="assets/js/services/notification-service.js?v=20260501-stage31-domain-services" defer></script>
     <script src="assets/js/services/wallet-service.js?v=20260702-wallet-release-on-completion-v1" defer></script>
@@ -313,7 +339,7 @@
     <script src="assets/js/pages/profile/profile-media-readiness.js?v=20260721-profile-media-v2" defer></script>
     <script src="assets/js/pages/profile/profile-presentation.js?v=20260719-profile-family-v1" defer></script>
     <script src="assets/js/pages/profile/client-profile-editor.js?v=20260717-shared-client-profile-editor-v1" defer></script>
-    <script src="assets/js/pages/owner-profile-experience.js?v=20260721-profile-media-v2" defer></script>
+    <script src="assets/js/pages/owner-profile-experience.js?v=20261205-owner-first-paint-r1" defer></script>
     <script src="assets/js/core/ipad-safari-scroll-guard.js?v=20260602-v1" defer></script>
     <script src="assets/js/core/document-preloader.js?v=20260712-global-document-boot-v1" defer></script>
 </body>

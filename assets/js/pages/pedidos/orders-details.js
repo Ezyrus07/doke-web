@@ -1,6 +1,8 @@
 
 /* Pedidos Detail Drawer v2 */
 (function () {
+  if (window.__dokeOrdersDetailsInitialized) return;
+  window.__dokeOrdersDetailsInitialized = true;
   const ns = (window.DokeOrders = window.DokeOrders || {});
 
   const ICONS = {
@@ -49,32 +51,53 @@
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 
-  const createLayer = () => {
-    let layer = document.querySelector('[data-orders-detail-layer]');
+  const createLayer = (page = false) => {
+    let layer = document.querySelector(page ? '[data-orders-detail-page]' : '[data-orders-detail-layer]:not([data-orders-detail-page])');
     if (layer) return layer;
 
-    layer = document.createElement('aside');
-    layer.className = 'orders-detail-layer';
+    layer = document.createElement(page ? 'dialog' : 'aside');
+    layer.className = page ? 'orders-detail-page doke-native-overlay' : 'orders-detail-layer';
+    if (page) layer.dataset.ordersDetailPage = '';
     layer.dataset.ordersDetailLayer = 'true';
     layer.hidden = true;
     layer.setAttribute('aria-hidden', 'true');
+    if (page) {
+      layer.setAttribute('aria-labelledby', 'orders-detail-title');
+      // Escape is handled below so the address bar leaves the detail view too.
+      layer.addEventListener('cancel', (event) => event.preventDefault());
+    }
+
+    const closeButton = `<button class="orders-detail-drawer__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-orders-detail-close aria-label="${page ? 'Fechar detalhes do pedido' : 'Fechar'}">${ICONS.close}</button>`;
+
+    const actions = `
+      <${page ? 'div' : 'footer'} class="${page ? 'orders-detail-page__actions' : 'orders-detail-actions'}" ${page ? 'role="group" aria-label="Ações do pedido"' : ''}>
+          <button class="orders-detail-actions__button orders-detail-actions__button--primary doke-btn doke-btn--primary" type="button" data-detail-chat>
+            ${ICONS.chat}<span>Abrir conversa</span>
+          </button>
+          <button class="orders-detail-actions__button orders-detail-actions__button--secondary doke-btn doke-btn--ghost" type="button" data-detail-receipt hidden>Ver comprovante</button>
+          ${page ? '' : '<button class="orders-detail-actions__button orders-detail-actions__button--secondary doke-btn doke-btn--ghost" type="button" data-orders-detail-close>Fechar</button>'}
+        </${page ? 'div' : 'footer'}>
+    `;
 
     layer.innerHTML = `
-      <button class="orders-detail-backdrop" type="button" data-orders-detail-close aria-label="Fechar detalhes do pedido"></button>
-      <section class="orders-detail-drawer" role="dialog" aria-modal="true" aria-labelledby="orders-detail-title" tabindex="-1">
+      ${page ? '' : '<button class="orders-detail-backdrop" type="button" data-orders-detail-close aria-label="Fechar detalhes do pedido"></button>'}
+      ${page ? `<div class="orders-detail-modal">${closeButton}` : ''}
+      <section class="${page ? 'orders-detail-content' : 'orders-detail-drawer'}" role="${page ? 'region' : 'dialog'}" ${page ? '' : 'aria-modal="true"'} aria-labelledby="orders-detail-title" tabindex="-1">
         <header class="orders-detail-drawer__header">
           <div class="orders-detail-drawer__header-top">
             <span class="orders-detail-drawer__eyebrow">Detalhes do pedido</span>
-            <button class="orders-detail-drawer__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-orders-detail-close aria-label="Fechar">${ICONS.close}</button>
+            ${page ? '' : closeButton}
           </div>
           <div>
-            <h2 class="orders-detail-drawer__title" id="orders-detail-title" data-detail-title></h2>
+            <h2 class="orders-detail-drawer__title" id="orders-detail-title" data-detail-title ${page ? 'tabindex="-1"' : ''}></h2>
             <p class="orders-detail-drawer__subtitle" data-detail-subtitle></p>
           </div>
           <div class="orders-detail-statusbar" data-detail-statusbar></div>
+          ${page ? actions : ''}
         </header>
 
-        <div class="orders-detail-drawer__body">
+        ${page ? '<p class="orders-route-feedback" data-detail-page-feedback role="status" hidden></p>' : ''}
+        <div class="${page ? 'orders-detail-page__body' : 'orders-detail-drawer__body'}">
           <section class="orders-detail-section">
             <span class="orders-detail-section__eyebrow">Próxima ação</span>
             <div class="orders-detail-action" data-detail-action>
@@ -97,12 +120,12 @@
             </div>
           </section>
 
-          <section class="orders-detail-section">
+          <section class="orders-detail-section" ${page ? 'data-detail-overview' : ''}>
             <span class="orders-detail-section__eyebrow">Visão geral</span>
             <dl class="orders-detail-list">
               <div class="orders-detail-row"><dt data-detail-peer-label>Profissional</dt><dd data-detail-company></dd></div>
               <div class="orders-detail-row"><dt>Local</dt><dd data-detail-address></dd></div>
-              <div class="orders-detail-row" data-detail-schedule-row hidden><dt>Agenda do serviço</dt><dd data-detail-schedule></dd></div>
+              <div class="orders-detail-row" data-detail-schedule-row hidden><dt data-detail-schedule-label>Agenda do serviço</dt><dd data-detail-schedule></dd></div>
               <div class="orders-detail-row"><dt>Escopo</dt><dd data-detail-scope></dd></div>
               <div class="orders-detail-row"><dt>Orçamento</dt><dd data-detail-budget></dd></div>
               <div class="orders-detail-row"><dt>Pagamento</dt><dd data-detail-payment></dd></div>
@@ -182,17 +205,16 @@
 
         </div>
 
-        <footer class="orders-detail-actions">
-          <button class="orders-detail-actions__button orders-detail-actions__button--primary doke-btn doke-btn--primary" type="button" data-detail-chat>
-            ${ICONS.chat}<span>Abrir conversa</span>
-          </button>
-          <button class="orders-detail-actions__button orders-detail-actions__button--secondary doke-btn doke-btn--ghost" type="button" data-detail-receipt hidden>Ver comprovante</button>
-          <button class="orders-detail-actions__button orders-detail-actions__button--secondary doke-btn doke-btn--ghost" type="button" data-orders-detail-close>Fechar</button>
-        </footer>
+        ${page ? '' : actions}
       </section>
+      ${page ? '</div>' : ''}
     `;
 
-    document.body.appendChild(layer);
+    if (page) {
+      document.querySelector('.orders-page').appendChild(layer);
+    } else {
+      document.body.appendChild(layer);
+    }
     return layer;
   };
 
@@ -491,9 +513,24 @@
     setText(layer, '[data-detail-company]', order.company);
     setText(layer, '[data-detail-address]', order.address);
     const scheduleRow = layer.querySelector('[data-detail-schedule-row]');
-    const schedule = Array.isArray(order.serviceSchedule) ? order.serviceSchedule : [];
-    const scheduleLabel = schedule.map((slot) => `${clean(slot.label || slot.day || 'Dia')} ${clean(slot.start)}–${clean(slot.end)}`).filter(Boolean).join(' • ');
-    if (scheduleRow) scheduleRow.hidden = !scheduleLabel;
+    const schedulePresenter = window.Doke?.patterns?.orderSchedulePresentation;
+    const fallbackSchedule = Array.isArray(order.serviceSchedule)
+      ? order.serviceSchedule.map((slot) => `${clean(slot.label || slot.day || 'Dia')} ${clean(slot.start)}–${clean(slot.end)}`).filter(Boolean).join(' • ')
+      : '';
+    const schedulePresentation = schedulePresenter?.getPresentation
+      ? schedulePresenter.getPresentation(order)
+      : {
+          authority: order.scheduleAuthority || 'none',
+          title: order.schedulePresentationTitle || 'Agenda do serviço',
+          value: order.schedulePresentationValue || fallbackSchedule,
+          detail: order.schedulePresentationDetail || ''
+        };
+    const scheduleLabel = clean(schedulePresentation.value || schedulePresentation.label);
+    if (scheduleRow) {
+      scheduleRow.hidden = !scheduleLabel;
+      scheduleRow.dataset.scheduleAuthority = schedulePresentation.authority || 'none';
+    }
+    setText(layer, '[data-detail-schedule-label]', schedulePresentation.title || 'Agenda do serviço');
     setText(layer, '[data-detail-schedule]', scheduleLabel);
     setText(layer, '[data-detail-scope]', order.scope);
     setText(layer, '[data-detail-budget]', order.budget);
@@ -527,9 +564,60 @@
     renderTimeline(layer, order);
   };
 
+  let presentedCard = null;
+
+  const presentPage = (card) => {
+    const layer = createLayer(true);
+    if (!layer.hidden && presentedCard === card) return layer;
+    const order = card ? getOrder(card) : null;
+    activeCard = card;
+    activeOrder = order;
+    presentedCard = card;
+    const body = layer.querySelector('.orders-detail-page__body');
+    const feedback = layer.querySelector('[data-detail-page-feedback]');
+    body.hidden = !order;
+    layer.querySelector('.orders-detail-page__actions').hidden = !order;
+    feedback.hidden = Boolean(order);
+    layer.querySelectorAll('[data-detail-chat]').forEach((button) => {
+      button.hidden = !order;
+      button.disabled = !order;
+    });
+    if (order) {
+      render(layer, order);
+    } else {
+      setText(layer, '[data-detail-title]', 'Pedido não disponível');
+      setText(layer, '[data-detail-subtitle]', 'Este pedido não está disponível nesta conta.');
+      layer.querySelector('[data-detail-statusbar]').replaceChildren();
+      layer.querySelector('[data-detail-receipt]').hidden = true;
+      feedback.textContent = 'Volte aos pedidos para consultar os itens disponíveis.';
+    }
+    layer.hidden = false;
+    layer.removeAttribute('aria-hidden');
+    document.body.classList.add('orders-page-detail-mode', 'orders-detail-open');
+    if (!layer.open) layer.showModal();
+    return layer;
+  };
+
+  const dismissPage = () => {
+    const layer = document.querySelector('[data-orders-detail-page]');
+    if (layer) {
+      if (layer.open) layer.close();
+      layer.hidden = true;
+    }
+    if (document.body.classList.contains('orders-page-detail-mode')) {
+      document.body.classList.remove('orders-page-detail-mode', 'orders-detail-open');
+    }
+    presentedCard = null;
+    activeCard = null;
+    activeOrder = null;
+  };
+
   const open = (trigger) => {
     const order = getOrder(trigger);
     if (!order) return;
+    if (document.body.dataset.page === 'pedidos' && ns.detailRoute) {
+      return ns.detailRoute.open(order.id, trigger);
+    }
     const layer = createLayer();
     const drawer = layer.querySelector('.orders-detail-drawer');
     activeTrigger = trigger;
@@ -544,6 +632,7 @@
   };
 
   const close = (options = {}) => {
+    if (ns.detailRoute?.isActive()) return ns.detailRoute.back();
     const layer = document.querySelector('[data-orders-detail-layer]');
     if (!layer) return Promise.resolve();
 
@@ -792,6 +881,7 @@
 
   const openChatPanel = () => {
     if (!activeCard || !ns.chat?.openFromCard) return;
+    if (ns.detailRoute?.isActive()) return ns.chat.openFromCard(activeCard);
     const card = activeCard;
     close({ handoff: true, preserveCard: true, skipFocusReturn: true }).then(() => {
       window.setTimeout(() => ns.chat.openFromCard(card), 24);
@@ -801,7 +891,7 @@
   const bind = () => {
     document.addEventListener('click', (event) => {
       const closeButton = event.target.closest('[data-orders-detail-close]');
-      if (closeButton) {
+      if (closeButton || event.target.matches?.('dialog[data-orders-detail-page]')) {
         event.preventDefault();
         close();
         return;
@@ -858,11 +948,11 @@
     }, true);
 
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') close();
+      if (event.key === 'Escape' && !event.target.closest?.('[data-doke-ai-context]')) close();
     }, true);
   };
 
-  ns.details = Object.freeze({ open, close });
+  ns.details = Object.freeze({ open, close, presentPage, dismissPage });
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', bind, { once: true });

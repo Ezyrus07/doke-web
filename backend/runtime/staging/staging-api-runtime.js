@@ -23,8 +23,21 @@ function createStagingApiRuntime(options) {
     });
   }
 
-  function createServiceSupabaseClient() {
-    if (!config.hasServiceClientConfig) return null;
+  function createServiceSupabaseClient(route, actor) {
+    const orderCreateAllowed = config.hasOrderCreateServiceClientConfig
+      && route && route.name === 'orders.create'
+      && actor && actor.authenticated === true && actor.role === 'client' && actor.status === 'active';
+    // Accept and decline only need the service client for idempotency and audit;
+    // the order itself still changes through the user's own session.
+    const orderDecisionAllowed = config.hasOrderDecisionServiceClientConfig
+      && route && (route.name === 'orders.accept' || route.name === 'orders.decline')
+      && actor && actor.authenticated === true && actor.role === 'professional' && actor.status === 'active';
+    // Same rule for text messaging: conversations and messages are written with
+    // the user's session, so row-level security still decides who may do it.
+    const messagingAllowed = config.hasMessagingServiceClientConfig
+      && route && ['conversations.createForOrder', 'messages.send', 'messages.markRead'].includes(route.name)
+      && actor && actor.authenticated === true && ['client', 'professional'].includes(actor.role) && actor.status === 'active';
+    if (!config.hasServiceClientConfig && !orderCreateAllowed && !orderDecisionAllowed && !messagingAllowed) return null;
     return createClient(config.supabaseUrl, config.serviceApiKey || config.serviceRoleKey, {
       auth: { persistSession: false, autoRefreshToken: false }
     });
@@ -39,11 +52,11 @@ function createStagingApiRuntime(options) {
       if (!match) throw notFound(request.method, request.path);
       const authorizationHeader = readHeader(request.headers, 'authorization');
       const supabase = createUserSupabaseClient(authorizationHeader);
-      const serviceSupabase = createServiceSupabaseClient();
+      const actor = await resolveActorForRoute(match.route, supabase, request.headers);
+      const serviceSupabase = createServiceSupabaseClient(match.route, actor);
       if (routeRequiresServiceStore(match.route) && !serviceSupabase) {
         throw serviceRoleUnavailable(match.route.name);
       }
-      const actor = await resolveActorForRoute(match.route, supabase, request.headers);
       const handler = getHandler(match.route.module, match.route.handler);
       if (typeof handler !== 'function') throw notFoundHandler(match.route.name);
 
@@ -60,7 +73,7 @@ function createStagingApiRuntime(options) {
         now: request.now
       });
 
-      return jsonResponse(statusForRoute(match.route), result && Object.prototype.hasOwnProperty.call(result, 'data') ? result.data : result);
+      return jsonResponse(statusForRoute(match.route), serializeRuntimeResult(result));
     } catch (error) {
       return errorResponse(error, requestId);
     }
@@ -148,6 +161,14 @@ function matchPath(routePath, requestPath) {
   }, {});
 }
 
+function serializeRuntimeResult(result) {
+  if (!result || typeof result !== 'object' || !Object.prototype.hasOwnProperty.call(result, 'data')) return result;
+  const data = result.data;
+  const acknowledgement = result.acknowledgement;
+  if (!acknowledgement || !data || typeof data !== 'object' || Array.isArray(data)) return data;
+  return Object.freeze({ ...data, acknowledgement });
+}
+
 function statusForRoute(route) {
   if (route.method === 'POST' && (route.name.endsWith('.create') || route.name === 'auth.register')) return 201;
   return 200;
@@ -183,5 +204,6 @@ module.exports = Object.freeze({
   matchRoute,
   matchPath,
   normalizeRuntimeRequest,
+  serializeRuntimeResult,
   routeRequiresServiceStore
 });

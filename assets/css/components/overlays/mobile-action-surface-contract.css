@@ -394,9 +394,11 @@
 
   .doke-mobile-panel-button--ghost {
     border-color: transparent;
-    background: #fff;
+    background: var(--doke-flat-hover-bg);
     color: var(--doke-action-blue);
-  }
+    border: 0;
+  box-shadow: none;
+}
 
   .doke-mobile-panel-button:disabled {
     opacity: 0.48;

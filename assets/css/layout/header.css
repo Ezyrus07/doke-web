@@ -247,9 +247,7 @@ body[data-page].has-global-header > .app-shell > .page > .app-header {
   width: var(--doke-header-rail, var(--doke-page-rail));
   max-inline-size: var(--doke-header-rail, var(--doke-page-rail));
   max-width: var(--doke-header-rail, var(--doke-page-rail));
-  min-block-size: var(--doke-header-height);
   margin-inline: auto;
-  padding-block: 12px 8px;
   background: transparent;
   box-shadow: none;
 }
@@ -259,16 +257,11 @@ body[data-page].has-global-header > .app-shell > .page > .app-header > .app-head
   width: var(--doke-header-rail, var(--doke-page-rail));
   max-inline-size: var(--doke-header-rail, var(--doke-page-rail));
   max-width: var(--doke-header-rail, var(--doke-page-rail));
-  min-block-size: var(--doke-header-control-size);
-  block-size: var(--doke-header-control-size);
-  max-block-size: var(--doke-header-control-size);
   margin-inline: auto;
   padding-inline: 0;
   display: flex;
-  align-items: center;
   justify-content: space-between;
   gap: var(--doke-header-gap);
-  box-sizing: border-box;
 }
 
 body[data-page].has-global-header .app-header .app-header__group,
@@ -410,7 +403,6 @@ html:not([data-auth-surface-ready="true"]) body[data-page].has-global-header .ap
 body[data-page].has-global-header .app-header .home-side-meta__profile-wrap {
   position: relative;
   display: inline-flex;
-  align-items: center;
   flex: 0 0 auto;
   min-inline-size: 0;
 }
@@ -419,11 +411,6 @@ body[data-page].has-global-header .app-header :is(.home-side-meta__profile, .app
   inline-size: var(--doke-header-profile-width);
   min-inline-size: min(100%, var(--doke-header-profile-width));
   max-inline-size: var(--doke-header-profile-width);
-  min-block-size: var(--doke-header-profile-height);
-  block-size: var(--doke-header-profile-height);
-  max-block-size: var(--doke-header-profile-height);
-  display: inline-flex;
-  align-items: center;
   flex: 0 1 var(--doke-header-profile-width);
   gap: 8px;
   padding: 5px 12px 5px 6px;
@@ -436,7 +423,6 @@ body[data-page].has-global-header .app-header :is(.home-side-meta__profile, .app
   text-decoration: none;
   transform: none;
   overflow: hidden;
-  box-sizing: border-box;
 }
 
 body[data-page].has-global-header .app-header .topbar-search {
@@ -535,7 +521,6 @@ body[data-page].has-global-header .app-header .home-side-meta__identity span {
 
 body[data-page].has-global-header .app-header .home-side-meta__profile-caret-button {
   inline-size: var(--doke-header-control-size);
-  block-size: var(--doke-header-profile-height);
   flex: 0 0 var(--doke-header-control-size);
   border: var(--doke-header-border);
   border-radius: var(--radius-base);
@@ -566,12 +551,8 @@ body[data-page].has-global-header .app-header .home-side-meta__profile-caret-but
 
 @media (max-width: 760px) {
   body[data-page].has-global-header {
-    --doke-header-height: 64px;
-    --doke-header-control-size: 42px;
-    --doke-header-profile-height: 46px;
     --doke-header-profile-width: 46px;
     --doke-header-profile-copy-width: 0px;
-    --doke-header-avatar-size: 36px;
     --doke-header-gap: 8px;
   }
 
@@ -674,7 +655,6 @@ body[data-page].has-global-header {
 
 body[data-page].has-global-header > .app-shell > .page > .app-header {
   margin-block: 0;
-  padding-block: 12px 8px;
 }
 
 body[data-page].has-global-header .app-header :is(.home-side-meta__location-text, .detail-standard-topbar__location span:not(.home-side-meta__caret)) {
@@ -858,7 +838,7 @@ body[data-page].has-global-header .app-header .home-side-meta__tablet-menu {
   }
 
   body:is(.orders-page-shell, .notifications-page-shell).has-global-header
-  .app-header.home-side-meta .page-header-context__action {
+  .app-header.home-side-meta .page-header-context__action:where(:not([hidden])) {
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
@@ -1077,22 +1057,28 @@ body[data-page].has-global-header .app-header.home-side-meta
 }
 
 @media (min-width: 561px) and (max-width: 760px) {
+  body[data-page].has-global-header {
+    --doke-header-location-width-tablet: min(176px, 34vw);
+  }
+
   body[data-page="home"].has-global-header {
     --doke-header-height: 66px;
     --doke-header-control-size: 42px;
     --doke-header-profile-height: 46px;
     --doke-header-avatar-size: 36px;
     --doke-header-gap: 8px;
-    --doke-header-location-width-tablet: min(176px, 34vw);
   }
 
-  body[data-page="home"].has-global-header .app-header .home-side-meta__location {
+  body[data-page].has-global-header .app-header .home-side-meta__location {
     box-sizing: border-box;
     inline-size: var(--doke-header-location-width-tablet);
     width: var(--doke-header-location-width-tablet);
     min-inline-size: var(--doke-header-location-width-tablet);
     max-inline-size: var(--doke-header-location-width-tablet);
     flex: 0 1 var(--doke-header-location-width-tablet);
+  }
+
+  body[data-page="home"].has-global-header .app-header .home-side-meta__location {
     display: inline-flex;
     justify-content: center;
     overflow: hidden;
@@ -1102,7 +1088,6 @@ body[data-page].has-global-header .app-header.home-side-meta
     display: none;
   }
 }
-
 
 /* Tablet drawer trigger boundary.
    Contract: until 1199px the app uses header + drawer, not persistent sidebar.
@@ -1492,4 +1477,21 @@ html:not([data-auth-surface-ready="true"]) body[data-page].has-global-header .ap
 
 body[data-page].has-global-header .app-header :is(.home-side-meta__profile, .app-header__profile) {
   display: inline-flex;
+}
+
+/* UX-RESP-DEBT-005 — contextual portrait tablet visibility authority. */
+@media (min-width: 768px) and (max-width: 899px) and (orientation: portrait) {
+  body:is(.orders-page-shell, .notifications-page-shell, .wallet-page-shell).has-global-header
+    > .app-shell > .page > .app-header.home-side-meta {
+    display: flex;
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  body:is(.orders-page-shell, .notifications-page-shell, .wallet-page-shell).has-global-header
+    > .app-shell > .page > .app-header.home-side-meta > .app-header__inner {
+    visibility: visible;
+    opacity: 1;
+  }
 }

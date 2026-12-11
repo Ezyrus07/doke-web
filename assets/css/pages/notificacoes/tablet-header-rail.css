@@ -4,40 +4,6 @@
  * rail used by pedidos.html without changing notification card anatomy.
  */
 @media (min-width: 561px) and (max-width: 760px) {
-  body[data-page="notificacoes"].has-global-header {
-    --doke-small-tablet-rail: min(calc(100vw - 40px), 560px);
-  }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   body[data-page="notificacoes"].has-global-header > .app-shell > .page > .page__content {
     display: block;
     inline-size: 100%;
@@ -51,15 +17,12 @@
   }
 
   body[data-page="notificacoes"].has-global-header > .app-shell > .page > .page__content > .page__content-inner.container.shell-home__workspace.shell-home__workspace--clean.orders-shell-content {
-    inline-size: var(--doke-small-tablet-rail);
-    width: var(--doke-small-tablet-rail);
-    max-inline-size: var(--doke-small-tablet-rail);
-    max-width: var(--doke-small-tablet-rail);
+    inline-size: var(--doke-page-rail);
+    width: var(--doke-page-rail);
+    max-inline-size: var(--doke-page-rail);
+    max-width: var(--doke-page-rail);
     margin-inline: auto;
     padding: 0;
-    padding-inline: 0;
-    padding-left: 0;
-    padding-right: 0;
     box-sizing: border-box;
   }
 
@@ -70,23 +33,10 @@
     max-width: 100%;
     margin-inline: 0;
     padding: 0;
-    padding-inline: 0;
-    padding-left: 0;
-    padding-right: 0;
     box-sizing: border-box;
   }
 
-
-
-
-
-
-
-
-
-
 }
-
 
 @media (max-width: 560px) {
   body[data-page="notificacoes"].has-global-header > .app-shell > .page > .page__content {
@@ -141,7 +91,6 @@
   }
 }
 
-
 @media (min-width: 761px) and (max-width: 1180px) {
   body[data-page="notificacoes"].has-global-header .app-header--notifications .home-side-meta__group--secondary .home-side-meta__alert {
     display: none;
@@ -156,10 +105,6 @@
   }
 
   body[data-page="notificacoes"].has-global-header .app-header--notifications .notifications-header-context {
-    flex: 0 0 auto;
-    inline-size: max-content;
-    min-inline-size: max-content;
-    overflow: visible;
   }
 
   body[data-page="notificacoes"].has-global-header .app-header--notifications .page-header-context__action {
@@ -181,7 +126,6 @@
     flex: 0 0 auto;
   }
 }
-
 
 @media (min-width: 761px) and (max-width: 1180px) {
   body[data-page="notificacoes"].has-global-header .app-header--notifications .home-side-meta__group--primary {

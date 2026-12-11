@@ -1,0 +1,110 @@
+{
+  "schemaVersion": "1.0.0",
+  "domain": "SEARCH-001",
+  "sublot": "SEARCH-A02",
+  "status": "COMPLETE",
+  "title": "Favorites browser authority retirement",
+  "recordedAt": "2026-07-28T10:32:00-03:00",
+  "baseHead": "fe99d236567c34b9b2ac14a89b7e6d0cc159c872",
+  "rootCause": [
+    "The favorites table and owner-scoped RLS policies already existed in staging, but the product still persisted service identifiers in localStorage.",
+    "The detail page treated the browser as the durable source of truth and did not call public.favorites.",
+    "The legacy detail experience was not loaded through an explicit dependency chain, so favorite behavior could depend on accidental script availability."
+  ],
+  "authority": {
+    "real": "public.favorites",
+    "repository": "assets/js/repositories/favorites-repository.js",
+    "service": "assets/js/services/favorites-service.js",
+    "pageExperience": "assets/js/pages/detail-ad-experience.js",
+    "loader": "assets/js/pages/detalhe-anuncio-data-controller.js",
+    "fixture": "runtime_memory_only",
+    "browserPersistentAuthority": "retired",
+    "remoteFailureMode": "fail_closed",
+    "anonymousMutation": "authentication_required",
+    "moduleOrder": [
+      "favorites-repository",
+      "favorites-service",
+      "detail-ad-experience"
+    ],
+    "retiredStoragePrefix": "doke.service-favorites.v1:"
+  },
+  "behavior": {
+    "list": "owner-scoped remote SELECT or non-UUID runtime memory",
+    "isFavorite": "derived from canonical list",
+    "add": "remote INSERT or non-UUID runtime memory",
+    "remove": "owner-and-service-scoped remote DELETE or non-UUID runtime memory",
+    "toggle": "service orchestration over isFavorite/add/remove",
+    "duplicateInsert": "idempotent success for PostgreSQL 23505",
+    "authRequiredCode": "DOKE_FAVORITES_AUTH_REQUIRED",
+    "authorityUnavailableCode": "DOKE_FAVORITES_AUTHORITY_UNAVAILABLE",
+    "loginReturnPathPreserved": true
+  },
+  "staging": {
+    "project": "doke-web-staging",
+    "projectRef": "zwkczgewzbsorbrjuzpb",
+    "inspectionMode": "read_only",
+    "rlsEnabled": true,
+    "rlsForced": false,
+    "policyCount": 3,
+    "policies": [
+      "favorites_owner_select",
+      "favorites_owner_insert",
+      "favorites_owner_delete"
+    ],
+    "rowsObserved": 0,
+    "anonSelect": false,
+    "authenticatedSelect": true,
+    "authenticatedInsert": true,
+    "authenticatedDelete": true
+  },
+  "validation": {
+    "structuralAudit": "success",
+    "runtime": "success",
+    "fixtureMemory": "success",
+    "remoteSelectInsertDelete": "success",
+    "anonymousMutation": "success",
+    "remoteUnavailableFailClosed": "success",
+    "localStorageAbsence": "success",
+    "moduleLoadOrder": "success",
+    "candidateHead": "bbd0fc74b6be2573b26f8d2f3911d0fb02db80cd",
+    "dedicatedWorkflow": {
+      "status": "success",
+      "runId": 30363959406,
+      "runNumber": 4,
+      "jobId": 90290311377
+    },
+    "matrixArtifactHead": "af547641dd8ccb1e7b6ffe23f034168602ce44e8",
+    "ci": "success",
+    "workflowRunNumber": 9,
+    "workflowRunId": 30363959406,
+    "finalPreservationRunNumber": 33,
+    "finalPreservationRunId": 30369427709
+  },
+  "matrix": {
+    "version": "1.3.11",
+    "blockerPreservedUntilReconciliation": null,
+    "blockerCurrentDescriptionIsStale": false,
+    "controlledFutureDescription": "Browser-persistent favorites authority must remain retired and public.favorites must be the canonical authenticated authority.",
+    "maturityPreserved": 2,
+    "productionGatePreserved": "blocked",
+    "searchB01": "reconciled_removed_by_search_a03"
+  },
+  "safety": {
+    "stagingChanged": false,
+    "productionChanged": false,
+    "realAccountsChanged": false,
+    "realFavoritesChanged": false,
+    "persistentSyntheticEntitiesCreated": false,
+    "paidConfigChanged": false,
+    "smsOrOauthChanged": false,
+    "prMerged": false,
+    "prReadyForReview": false,
+    "parentPrMerged": false
+  },
+  "remaining": [
+    "Preserve public.favorites as the authenticated persistence authority while SEARCH-B02 and SEARCH-B03 are executed.",
+    "Do not reintroduce browser-persistent favorite state or per-card favorite reads."
+  ],
+  "nextControlledStep": "Proceed through SEARCH-A03 closure into bounded server-side search, pagination, geographic eligibility and ranking integrity.",
+  "validatedCandidateHead": "d61fc3a0ecdd10eb6a68ce89a497356f1461a209"
+}

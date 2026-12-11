@@ -19,7 +19,7 @@ body[data-page="comunidade"] :is(
 ) {
   border: 0;
   background-color: #fff;
-  box-shadow: var(--doke-surface-shadow);
+  box-shadow: none;
 }
 
 /* Clickable content cards may elevate on hover. */
@@ -29,7 +29,7 @@ body[data-page="comunidade"] :is(
   .community-create-contact
 ) {
   border: 0;
-  box-shadow: var(--doke-surface-shadow);
+  box-shadow: none;
   transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
 }
 
@@ -39,7 +39,7 @@ body[data-page="comunidade"] :is(
   .community-create-contact
 ):is(:hover, :focus-within) {
   transform: translateY(-2px);
-  box-shadow: var(--doke-surface-shadow-hover);
+  box-shadow: none;
 }
 
 /* Nested informational blocks stay flat inside their parent surface. */
@@ -188,6 +188,15 @@ body[data-page="comunidade"] .communities-load-more__button {
   margin-inline: auto;
 }
 
+/* Desktop already exposes the canonical create action in the contextual header.
+ * Keep the empty state focused on recovery instead of repeating a second primary CTA.
+ * Tablet/mobile retain the contextual create CTA until their responsive hierarchy is visually validated. */
+@media (min-width: 1025px) {
+  body[data-page="comunidade"] .communities-empty-v2__button--create {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   body[data-page="comunidade"] :is(
     .community-card,
@@ -197,4 +206,15 @@ body[data-page="comunidade"] .communities-load-more__button {
     transition: none;
     transform: none;
   }
+}
+
+/* Discovery layout only: search anatomy belongs to the shared search pill. */
+body[data-page="comunidade"] .community-discovery-search {
+  margin-block: 12px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+/* Filtered cards must honor their native hidden state. */
+body[data-page="comunidade"] .communities-v2-grid > .community-discover-card[hidden] {
+  display: none;
 }

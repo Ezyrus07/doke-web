@@ -3,6 +3,14 @@
 
   var Doke = window.Doke || (window.Doke = {});
   var services = Doke.services || (Doke.services = {});
+  var canonicalProfileCache = null;
+  var canonicalProfileUserId = '';
+  var canonicalSettingsCache = null;
+  var canonicalSettingsUserId = '';
+  var publicReadInFlight = new Map();
+  var publicReadAuthority = null;
+  var publicReadClient = null;
+  var publicReadRevision = 0;
 
   function usersRepository() {
     return window.DokeAuth && window.DokeAuth.repositories
@@ -17,14 +25,20 @@
     return null;
   }
 
-  function authService() {
-    return window.DokeAuth && window.DokeAuth.service ? window.DokeAuth.service : null;
-  }
 
   function getSupabaseClient() {
     return window.DokeSupabase && typeof window.DokeSupabase.getClient === 'function'
       ? window.DokeSupabase.getClient()
       : null;
+  }
+
+  function invokeSelfService(action, params) {
+    if (!window.DokeSupabase || typeof window.DokeSupabase.invokeSelfService !== 'function') {
+      var unavailable = new Error('Autoridade de perfil do Supabase indisponível.');
+      unavailable.code = 'DOKE_PROFILE_AUTHORITY_UNAVAILABLE';
+      return Promise.reject(unavailable);
+    }
+    return window.DokeSupabase.invokeSelfService(action, params || {});
   }
 
   function usesSupabaseProvider() {
@@ -60,6 +74,110 @@
       seen[key] = true;
       return true;
     }).slice(0, 8);
+  }
+
+  function normalizePublicProfileRole(value) {
+    var role = normalizeText(value).toLowerCase();
+    return role === 'client' || role === 'professional' ? role : '';
+  }
+
+  function isCanonicalUuid(value) {
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(normalizeText(value));
+  }
+
+  function unwrapPublicRead(response) {
+    if (response && response.error) throw response.error;
+    return response && response.data || null;
+  }
+
+  function readPublicProfileRow(client, userId) {
+    return Promise.resolve(client
+      .from('user_profiles')
+      .select('user_id,display_name,username,avatar_url,cover_url,city,state,country,bio,interests,created_at,updated_at')
+      .eq('user_id', userId)
+      .maybeSingle()).then(unwrapPublicRead);
+  }
+
+  function readPublicProfileRole(client, userId) {
+    return Promise.resolve(client
+      .from('public_profile_role_projection')
+      .select('user_id,role,updated_at')
+      .eq('user_id', userId)
+      .maybeSingle()).then(unwrapPublicRead);
+  }
+
+  function normalizeRemotePublicProfile(profileRow, roleRow) {
+    var userId = normalizeText(profileRow && profileRow.user_id);
+    var roleUserId = normalizeText(roleRow && roleRow.user_id);
+    var role = normalizePublicProfileRole(roleRow && roleRow.role);
+    if (!userId || userId !== roleUserId || !role) return null;
+
+    var name = normalizeText(profileRow.display_name, 80) || 'Perfil Doke';
+    var handle = normalizeHandle(profileRow.username || '');
+    return Object.freeze({
+      id: userId,
+      userId: userId,
+      role: role,
+      type: role,
+      name: name,
+      displayName: name,
+      handle: handle,
+      username: handle,
+      avatarUrl: normalizeMediaUrl(profileRow.avatar_url || ''),
+      coverUrl: normalizeMediaUrl(profileRow.cover_url || ''),
+      city: normalizeText(profileRow.city, 60),
+      state: normalizeText(profileRow.state, 2).toUpperCase(),
+      country: normalizeText(profileRow.country, 2).toUpperCase() || 'BR',
+      bio: normalizeText(profileRow.bio, 500),
+      interests: normalizeInterests(profileRow.interests),
+      createdAt: profileRow.created_at || '',
+      updatedAt: profileRow.updated_at || ''
+    });
+  }
+
+  function observePublicReadAuthority(client) {
+    var user = currentUser();
+    var session = Doke.session && typeof Doke.session.getSession === "function" ? Doke.session.getSession() : null;
+    var authority = JSON.stringify([user && user.id || "", user && user.role || "", session && session.provider || ""]);
+    if (authority !== publicReadAuthority || client !== publicReadClient) {
+      publicReadAuthority = authority;
+      publicReadClient = client;
+      publicReadRevision += 1;
+      publicReadInFlight.clear();
+    }
+    return publicReadRevision;
+  }
+
+  if (typeof document.addEventListener === "function") {
+    document.addEventListener("doke:auth-session-change", function () {
+      observePublicReadAuthority(getSupabaseClient());
+    });
+  }
+
+  function getRemotePublicProfile(userId) {
+    var id = normalizeText(userId);
+    var client = getSupabaseClient();
+    if (!id || !isCanonicalUuid(id) || !client || typeof client.from !== 'function') return Promise.resolve(null);
+    var revision = observePublicReadAuthority(client);
+    var task = publicReadInFlight.get(id);
+    if (!task) {
+      task = Promise.resolve().then(function () {
+        if (observePublicReadAuthority(getSupabaseClient()) !== revision) throw new Error("Profile read authority changed");
+        return Promise.all([
+          readPublicProfileRow(client, id),
+          readPublicProfileRole(client, id)
+        ]);
+      });
+      publicReadInFlight.set(id, task);
+      var release = function () {
+        if (publicReadInFlight.get(id) === task) publicReadInFlight.delete(id);
+      };
+      task.then(release, release);
+    }
+    return task.then(function (rows) {
+      if (observePublicReadAuthority(getSupabaseClient()) !== revision) throw new Error("Profile read authority changed");
+      return normalizeRemotePublicProfile(rows[0], rows[1]);
+    });
   }
 
   function normalizeMediaUrl(value) {
@@ -173,6 +291,112 @@
     };
   }
 
+  function reconciliationError(message, code) {
+    var error = new Error(message);
+    error.code = code;
+    return error;
+  }
+
+  function normalizeCanonicalProfile(identityState, user) {
+    var state = identityState && typeof identityState === 'object' ? identityState : {};
+    var profile = state.profile && typeof state.profile === 'object' ? state.profile : null;
+    var expectedUserId = String(user && user.id || '');
+    var stateUserId = String(state.userId || '');
+    var profileUserId = String(profile && (profile.userId || profile.profileId) || '');
+
+    if (!expectedUserId || !profile) {
+      throw reconciliationError('O servidor não devolveu um perfil canônico válido.', 'DOKE_PROFILE_RECONCILIATION_INVALID');
+    }
+    if ((stateUserId && stateUserId !== expectedUserId) || (profileUserId && profileUserId !== expectedUserId)) {
+      throw reconciliationError('O perfil devolvido não pertence à sessão atual.', 'DOKE_PROFILE_RECONCILIATION_SUBJECT_MISMATCH');
+    }
+
+    var name = normalizeText(profile.displayName || profile.name || user.name, 80);
+    var handle = normalizeHandle(profile.username || profile.handle || user.handle);
+    if (name.length < 3 || !/^[a-z0-9](?:[a-z0-9._]{1,28}[a-z0-9])?$/.test(handle)) {
+      throw reconciliationError('O servidor devolveu uma identidade pública inválida.', 'DOKE_PROFILE_RECONCILIATION_INVALID');
+    }
+
+    return Object.freeze({
+      id: profile.profileId || profile.userId || expectedUserId,
+      userId: profile.userId || expectedUserId,
+      role: user.role || user.type || 'client',
+      type: user.type || user.role || 'client',
+      name: name,
+      displayName: name,
+      handle: handle,
+      username: handle,
+      city: normalizeText(profile.city, 60),
+      state: normalizeText(profile.state, 2).toUpperCase(),
+      bio: normalizeText(profile.bio, 500),
+      interests: normalizeInterests(profile.interests),
+      avatarUrl: normalizeMediaUrl(profile.avatarUrl),
+      coverUrl: normalizeMediaUrl(profile.coverUrl),
+      updatedAt: profile.updatedAt || ''
+    });
+  }
+
+  function cacheCanonicalProfile(profile, userId) {
+    canonicalProfileCache = profile || null;
+    canonicalProfileUserId = profile ? String(userId || profile.userId || '') : '';
+    return canonicalProfileCache;
+  }
+
+  function getCachedProfile(user) {
+    if (!user || String(user.id || '') !== canonicalProfileUserId) return null;
+    return canonicalProfileCache;
+  }
+
+  function dispatchProfileEvent(type, user, profile) {
+    window.dispatchEvent(new CustomEvent(type, {
+      detail: {
+        userId: user.id,
+        profileId: profile && profile.id,
+        profile: profile || null,
+        source: 'server',
+        reconciled: true
+      }
+    }));
+  }
+
+  function normalizeCanonicalSettings(identityState, user) {
+    var state = identityState && typeof identityState === 'object' ? identityState : {};
+    var expectedUserId = String(user && user.id || '');
+    var stateUserId = String(state.userId || '');
+    var settings = state.settings;
+
+    if (!expectedUserId || !settings || typeof settings !== 'object' || Array.isArray(settings)) {
+      throw reconciliationError('O servidor não devolveu configurações canônicas válidas.', 'DOKE_SETTINGS_RECONCILIATION_INVALID');
+    }
+    if (stateUserId && stateUserId !== expectedUserId) {
+      throw reconciliationError('As configurações devolvidas não pertencem à sessão atual.', 'DOKE_SETTINGS_RECONCILIATION_SUBJECT_MISMATCH');
+    }
+
+    return Object.freeze(Object.assign({}, settings));
+  }
+
+  function cacheCanonicalSettings(settings, userId) {
+    canonicalSettingsCache = settings || null;
+    canonicalSettingsUserId = settings ? String(userId || '') : '';
+    return canonicalSettingsCache;
+  }
+
+  function getCachedSettings(user) {
+    if (!user || String(user.id || '') !== canonicalSettingsUserId) return null;
+    return canonicalSettingsCache;
+  }
+
+  function dispatchSettingsEvent(type, user, settings) {
+    window.dispatchEvent(new CustomEvent(type, {
+      detail: {
+        userId: user.id,
+        settings: settings || {},
+        source: 'server',
+        reconciled: true
+      }
+    }));
+  }
+
   function list(filters) {
     filters = filters || {};
     var repository = usersRepository();
@@ -189,12 +413,17 @@
   function getById(userId) {
     var id = String(userId || '').trim();
     var sessionUser = currentUser();
-    var sessionFallback = sessionUser && String(sessionUser.id) === id
+    var cachedProfile = sessionUser && String(sessionUser.id) === id ? getCachedProfile(sessionUser) : null;
+    var sessionFallback = cachedProfile || (sessionUser && String(sessionUser.id) === id
       ? (sessionUser.profile || sessionUser)
-      : null;
+      : null);
     var repository = usersRepository();
 
     if (!id) return Promise.resolve(null);
+    if (usesSupabaseProvider()) {
+      return getRemotePublicProfile(id);
+    }
+    if (cachedProfile) return Promise.resolve(cachedProfile);
     if (!repository || typeof repository.findById !== 'function') {
       return Promise.resolve(sessionFallback);
     }
@@ -209,15 +438,32 @@
   function getCurrentProfile() {
     var user = currentUser();
     if (!user || !user.id) return Promise.resolve(null);
+    var cachedProfile = getCachedProfile(user);
+    if (cachedProfile) return Promise.resolve(cachedProfile);
     return getById(user.id).then(function (profile) {
       return profile || user.profile || user;
     });
   }
 
+  function refreshCurrentProfile() {
+    var user = currentUser();
+    if (!user || !user.id) return Promise.reject(new Error('Entre na sua conta para atualizar o perfil.'));
+    if (!usesSupabaseProvider()) return getCurrentProfile();
+
+    return invokeSelfService('get_account_identity_state', {}).then(function (identityState) {
+      var profile = normalizeCanonicalProfile(identityState, user);
+      cacheCanonicalProfile(profile, user.id);
+      dispatchProfileEvent('doke:profile-reconciled', user, profile);
+      return profile;
+    });
+  }
+
   function updateCurrentProfile(payload) {
     var user = currentUser();
-    var repository = usersRepository();
     if (!user || !user.id) return Promise.reject(new Error('Entre na sua conta para editar o perfil.'));
+    if (!usesSupabaseProvider()) {
+      return Promise.reject(reconciliationError('Autoridade server-side de perfil indisponível.', 'DOKE_PROFILE_AUTHORITY_UNAVAILABLE'));
+    }
 
     return getCurrentProfile().then(function (currentProfile) {
       var patch = normalizePatch(Object.assign({}, currentProfile || {}, {
@@ -225,107 +471,78 @@
         handle: user.handle
       }, payload || {}));
 
-      if (usesSupabaseProvider()) {
-        var client = getSupabaseClient();
-        if (!client) throw new Error('Supabase indisponível para salvar o perfil.');
-
-        return window.DokeSupabase.invokeSelfService('update_account_profile', {
-          p_display_name: patch.name,
-          p_username: patch.handle,
-          p_city: patch.city,
-          p_state: patch.state,
-          p_bio: patch.bio,
-          p_interests: patch.interests,
-          p_avatar_url: patch.avatarUrl || '',
-          p_cover_url: patch.coverUrl || ''
-        }).then(function (result) {
-          result = result || {};
-          var nextProfile = {
-            id: result.profileId || (currentProfile && currentProfile.id) || user.id,
-            userId: user.id,
-            name: result.displayName || patch.name,
-            displayName: result.displayName || patch.name,
-            handle: result.username || patch.handle,
-            username: result.username || patch.handle,
-            city: result.city || patch.city,
-            state: result.state || patch.state,
-            bio: result.bio != null ? result.bio : patch.bio,
-            interests: Array.isArray(result.interests) ? result.interests : patch.interests,
-            avatarUrl: result.avatarUrl || patch.avatarUrl || (currentProfile && currentProfile.avatarUrl) || '',
-            coverUrl: result.coverUrl || patch.coverUrl || (currentProfile && currentProfile.coverUrl) || ''
-          };
-
-          return client.auth.updateUser({
-            data: {
-              name: nextProfile.name,
-              full_name: nextProfile.name,
-              handle: nextProfile.handle,
-              city: nextProfile.city,
-              state: nextProfile.state,
-              bio: nextProfile.bio,
-              interests: nextProfile.interests,
-              avatar_url: nextProfile.avatarUrl,
-              cover_url: nextProfile.coverUrl
-            }
-          }).catch(function () { return null; }).then(function () {
-            var nextUser = Object.assign({}, user, {
-              name: nextProfile.name,
-              displayName: nextProfile.name,
-              handle: nextProfile.handle,
-              avatarUrl: nextProfile.avatarUrl,
-              avatar: nextProfile.avatarUrl,
-              profile: nextProfile
-            });
-            if (Doke.session && typeof Doke.session.setCurrentUser === 'function') {
-              Doke.session.setCurrentUser(nextUser, { provider: 'supabase', remember: true });
-            }
-            return nextUser;
-          });
-        });
-      }
-
-      if (!repository || typeof repository.updateCurrentProfile !== 'function') {
-        throw new Error('Persistência do perfil indisponível.');
-      }
-      return Promise.resolve(repository.isHandleAvailable ? repository.isHandleAvailable(patch.handle, user.id) : true)
-        .then(function (available) {
-          if (!available) throw new Error('Esse usuário já está em uso. Escolha outro.');
-          return repository.updateCurrentProfile(user.id, patch, user);
-        });
-    }).then(function (updatedUser) {
-      var nextUser = updatedUser || user;
-      if (!usesSupabaseProvider() && Doke.session && typeof Doke.session.setCurrentUser === 'function') {
-        Doke.session.setCurrentUser(nextUser);
-      }
-      window.dispatchEvent(new CustomEvent('doke:profile-updated', {
-        detail: { userId: user.id, profileId: nextUser.profile && nextUser.profile.id, profile: nextUser.profile || null }
-      }));
-      return nextUser.profile || nextUser;
+      return invokeSelfService('update_account_profile_reconciled', {
+        p_display_name: patch.name,
+        p_username: patch.handle,
+        p_city: patch.city,
+        p_state: patch.state,
+        p_bio: patch.bio,
+        p_interests: patch.interests,
+        p_avatar_url: patch.avatarUrl || '',
+        p_cover_url: patch.coverUrl || ''
+      }).then(function (identityState) {
+        var nextProfile = normalizeCanonicalProfile(identityState, user);
+        cacheCanonicalProfile(nextProfile, user.id);
+        dispatchProfileEvent('doke:profile-updated', user, nextProfile);
+        return nextProfile;
+      });
     });
   }
 
   function getCurrentSettings() {
     var user = currentUser();
     if (!user || !user.id) return Promise.resolve({});
+    var cachedSettings = getCachedSettings(user);
+    if (cachedSettings) return Promise.resolve(cachedSettings);
     if (usesSupabaseProvider()) return Promise.resolve(user.settings || {});
     var repository = usersRepository();
     if (!repository || typeof repository.getCurrentSettings !== 'function') return Promise.resolve(user.settings || {});
     return Promise.resolve(repository.getCurrentSettings(user.id));
   }
 
+  function refreshCurrentSettings() {
+    var user = currentUser();
+    if (!user || !user.id) return Promise.reject(new Error('Entre na sua conta para atualizar as preferências.'));
+    if (!usesSupabaseProvider()) return getCurrentSettings();
+
+    return invokeSelfService('get_account_identity_state', {}).then(function (identityState) {
+      var settings = normalizeCanonicalSettings(identityState, user);
+      cacheCanonicalSettings(settings, user.id);
+      dispatchSettingsEvent('doke:settings-reconciled', user, settings);
+      return settings;
+    });
+  }
+
+  function readCurrentSettingsWorkspace() {
+    var user = currentUser();
+    if (!user || !user.id || !usesSupabaseProvider()) {
+      return Promise.reject(reconciliationError('Autoridade de configurações indisponível.', 'DOKE_SETTINGS_AUTHORITY_UNAVAILABLE'));
+    }
+    // Both projections come from one canonical read. This view does not publish
+    // the result to shared caches or change the current session.
+    return invokeSelfService('get_account_identity_state', {}).then(function (identityState) {
+      if (String(identityState.userId || '') !== String(user.id) || String((currentUser() || {}).id || '') !== String(user.id)) {
+        throw reconciliationError('As configurações devolvidas não pertencem à sessão atual.', 'DOKE_SETTINGS_RECONCILIATION_SUBJECT_MISMATCH');
+      }
+      return {
+        userId: String(user.id),
+        profile: normalizeCanonicalProfile(identityState, user),
+        settings: normalizeCanonicalSettings(identityState, user)
+      };
+    });
+  }
+
   function updateCurrentSettings(settings) {
     var user = currentUser();
-    var auth = authService();
     if (!user || !user.id) return Promise.reject(new Error('Entre na sua conta para salvar as preferências.'));
-    if (usesSupabaseProvider()) {
-      if (!auth || typeof auth.updateCurrentUser !== 'function') return Promise.reject(new Error('Persistência das preferências indisponível.'));
-      return auth.updateCurrentUser({ settings: settings || {} }).then(function (updatedUser) { return updatedUser.settings || {}; });
+    if (!usesSupabaseProvider()) {
+      return Promise.reject(reconciliationError('Autoridade server-side de configurações indisponível.', 'DOKE_SETTINGS_AUTHORITY_UNAVAILABLE'));
     }
-    var repository = usersRepository();
-    if (!repository || typeof repository.updateCurrentSettings !== 'function') return Promise.reject(new Error('Persistência das preferências indisponível.'));
-    return repository.updateCurrentSettings(user.id, settings || {}).then(function (updatedUser) {
-      if (Doke.session && typeof Doke.session.setCurrentUser === 'function') Doke.session.setCurrentUser(updatedUser);
-      return updatedUser.settings || {};
+    return invokeSelfService('update_account_settings', { p_settings: settings || {} }).then(function (identityState) {
+      var nextSettings = normalizeCanonicalSettings(identityState, user);
+      cacheCanonicalSettings(nextSettings, user.id);
+      dispatchSettingsEvent('doke:settings-updated', user, nextSettings);
+      return nextSettings;
     });
   }
 
@@ -333,8 +550,11 @@
     list: list,
     getById: getById,
     getCurrentProfile: getCurrentProfile,
+    refreshCurrentProfile: refreshCurrentProfile,
     updateCurrentProfile: updateCurrentProfile,
     getCurrentSettings: getCurrentSettings,
+    refreshCurrentSettings: refreshCurrentSettings,
+    readCurrentSettingsWorkspace: readCurrentSettingsWorkspace,
     updateCurrentSettings: updateCurrentSettings,
     prepareLocalImage: prepareLocalImage,
     normalizePatch: normalizePatch
