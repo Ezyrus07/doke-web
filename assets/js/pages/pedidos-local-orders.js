@@ -8,6 +8,27 @@
   var acceptCommandKeys = new Map();
   var renderVersion = 0;
   var renderedAuthority = '';
+  var loadedOrders = [];
+  var pendingStatus = new Map();
+  // Last confirmed list, kept only for this tab and only for the same account
+  // and role, so the page can paint before the server answers again.
+  var SNAPSHOT_KEY = 'doke.orders.last-list.v1';
+
+  function readSnapshot(authority) {
+    try {
+      var saved = JSON.parse(window.sessionStorage.getItem(SNAPSHOT_KEY) || 'null');
+      return saved && saved.authority === authority && Array.isArray(saved.orders) ? saved.orders : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function writeSnapshot(authority, orders) {
+    try {
+      if (orders && orders.length) window.sessionStorage.setItem(SNAPSHOT_KEY, JSON.stringify({ authority: authority, orders: orders }));
+      else window.sessionStorage.removeItem(SNAPSHOT_KEY);
+    } catch (error) { /* storage unavailable: the page just loads from the server */ }
+  }
 
   var CARD_ICONS = {
     receipt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5h10v15H7z"></path><path d="M9.5 9.5h5"></path><path d="M9.5 13h5"></path></svg>'
@@ -645,6 +666,8 @@
     renderVersion++;
     if (document.body?.dataset.page !== 'pedidos' || !renderedAuthority || renderedAuthority === presentationAuthority(getCurrentUser())) return;
     renderedAuthority = '';
+    loadedOrders = [];
+    pendingStatus.clear();
     var list = document.querySelector('.orders-list');
     if (list) {
       list.querySelectorAll('.order-card[data-id]').forEach(function (card) { card.remove(); });
@@ -660,7 +683,12 @@
 
   function renderOrders(list, orders, user, options) {
     options = options || {};
-    orders = Array.isArray(orders) ? orders : [];
+    loadedOrders = Array.isArray(orders) ? orders : [];
+    orders = loadedOrders.map(function (order) {
+      return order && pendingStatus.has(String(order.id))
+        ? withStatus(order, pendingStatus.get(String(order.id)))
+        : order;
+    });
     var signature = [
       user && user.id || 'guest',
       user && user.role || 'guest',
@@ -690,7 +718,13 @@
 
     orders.slice().reverse().forEach(function (order) {
       if (!order || !order.id) return;
-      list.insertBefore(createOrderCard(order), list.firstElementChild);
+      var card = createOrderCard(order);
+      if (pendingStatus.has(String(order.id))) {
+        // The server has not confirmed yet, so no further command is offered.
+        card.setAttribute('aria-busy', 'true');
+        card.querySelectorAll('button').forEach(function (button) { button.disabled = true; });
+      }
+      list.insertBefore(card, list.firstElementChild);
     });
 
     renderedAuthority = presentationAuthority(user);
@@ -740,18 +774,53 @@
       renderOrders(list, [], user, { force: true });
       return Promise.resolve([]);
     }
-    return service.listForCurrentUser({ fresh: options.force === true }).then(function (orders) {
+    var snapshot = list.dataset.localOrdersRendered === 'true' ? [] : readSnapshot(authority);
+    if (snapshot.length) renderOrders(list, snapshot, user, { force: true });
+    var request = service.listForCurrentUser({ fresh: options.force === true }).then(function (orders) {
       if (!isCurrent()) return [];
+      writeSnapshot(authority, orders);
       renderOrders(list, orders, user, options);
       return orders;
     }).catch(function (error) {
       if (!isCurrent()) return [];
+      writeSnapshot(authority, []);
       document.dispatchEvent(new CustomEvent('doke:orders-list-error', {
         detail: { error: error && error.message ? error.message : String(error) }
       }));
       renderOrders(list, [], user, { force: true });
       return [];
     });
+    return snapshot.length ? Promise.resolve(snapshot) : request;
+  }
+
+  // The status text and next steps are stored on the order, so changing only
+  // the status would leave the card showing the previous situation.
+  function withStatus(order, status) {
+    var machine = Doke.services && Doke.services.orders && Doke.services.orders.stateMachine;
+    var meta = machine && machine.getStatusMeta(status) || {};
+    return Object.assign({}, order, { status: status, statusLabel: meta.label, detailFlow: meta.flow, smartBadge: '' });
+  }
+
+  function repaintLoadedOrders() {
+    var list = document.querySelector('.orders-list');
+    var user = getCurrentUser();
+    if (list && accessGranted && user) renderOrders(list, loadedOrders, user, { force: true });
+  }
+
+  function showPendingStatus(orderId, status) {
+    pendingStatus.set(String(orderId), status);
+    repaintLoadedOrders();
+  }
+
+  function settlePendingStatus(orderId, confirmedStatus) {
+    pendingStatus.delete(String(orderId));
+    if (confirmedStatus) {
+      loadedOrders = loadedOrders.map(function (order) {
+        return order && String(order.id) === String(orderId) ? withStatus(order, confirmedStatus) : order;
+      });
+      writeSnapshot(presentationAuthority(getCurrentUser()), loadedOrders);
+    }
+    repaintLoadedOrders();
   }
 
 
@@ -922,6 +991,10 @@
   });
 
   function getOrderForTransition(orderId) {
+    // The card on screen already carries the order; the server validates the
+    // transition again, so reading it first would only delay the click.
+    var shown = loadedOrders.find(function (item) { return String(item && item.id || '') === String(orderId || ''); });
+    if (shown) return Promise.resolve(shown);
     var service = Doke.services && Doke.services.orders;
     if (service && typeof service.getById === 'function') return service.getById(orderId);
     var repository = Doke.repositories && Doke.repositories.orders;
@@ -1021,11 +1094,9 @@
         return;
       }
 
+      if (pendingStatus.has(String(orderId))) return;
+
       if (acceptButton) {
-        var acceptLabel = acceptButton.querySelector('span') || acceptButton;
-        acceptButton.disabled = true;
-        acceptButton.setAttribute('aria-disabled', 'true');
-        acceptLabel.textContent = 'Aceitando...';
         var commandScope = String(getCurrentUser()?.id || '') + ':' + orderId;
         if (!acceptCommandKeys.has(commandScope)) {
           acceptCommandKeys.set(commandScope, 'order-accept:' + (window.crypto?.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)));
@@ -1033,12 +1104,14 @@
         var acceptOptions = { idempotencyKey: acceptCommandKeys.get(commandScope) };
         var acceptAuthority = presentationAuthority(getCurrentUser());
         var acceptExperience = window.DokeOrders && window.DokeOrders.experience;
+        showPendingStatus(orderId, 'accepted');
         var acceptTask = acceptExperience && typeof acceptExperience.mutateStatus === 'function'
           ? acceptExperience.mutateStatus({ orderId: orderId, action: 'accept', args: [acceptOptions], card: acceptButton.closest('.order-card') })
           : Doke.services.orders.accept(orderId, acceptOptions);
 
         acceptTask.then(function (saved) {
           if (acceptAuthority !== presentationAuthority(getCurrentUser())) return;
+          settlePendingStatus(orderId, 'accepted');
           scheduleRender({ force: true });
           var target = window.DokeOrders.data.getMessagesHref(saved && saved.id ? saved : order);
           var navigate = Doke.navigation && Doke.navigation.go || window.DokeNavigate;
@@ -1047,13 +1120,12 @@
         }).catch(function (error) {
           if (acceptAuthority !== presentationAuthority(getCurrentUser())) return;
           if (error && error.code === 'DOKE_ORDER_ACCEPTED_CONVERSATION_PENDING') {
+            settlePendingStatus(orderId, 'accepted');
             scheduleRender({ force: true });
             window.DokeDialog.alert(error.message);
             return;
           }
-          acceptButton.disabled = false;
-          acceptButton.removeAttribute('aria-disabled');
-          acceptLabel.textContent = 'Aceitar pedido';
+          settlePendingStatus(orderId, '');
           window.DokeDialog.alert(error && error.message ? error.message : 'Não foi possível aceitar o pedido.');
         });
         return;
@@ -1068,21 +1140,17 @@
             return;
           }
 
-          var declineLabel = declineButton.querySelector('span') || declineButton;
-          declineButton.disabled = true;
-          declineButton.setAttribute('aria-disabled', 'true');
-          declineLabel.textContent = 'Recusando...';
           var declineExperience = window.DokeOrders && window.DokeOrders.experience;
+          showPendingStatus(orderId, 'cancelled');
           var declineTask = declineExperience && typeof declineExperience.mutateStatus === 'function'
             ? declineExperience.mutateStatus({ orderId: orderId, action: 'decline', args: [reason.trim()], card: declineButton.closest('.order-card') })
             : Doke.services.orders.decline(orderId, reason.trim());
 
           return declineTask.then(function () {
+            settlePendingStatus(orderId, 'cancelled');
             scheduleRender({ force: true });
           }).catch(function (error) {
-            declineButton.disabled = false;
-            declineButton.removeAttribute('aria-disabled');
-            declineLabel.textContent = 'Recusar';
+            settlePendingStatus(orderId, '');
             window.DokeDialog.alert(error && error.message ? error.message : 'Não foi possível recusar o pedido.');
           });
         });
@@ -1111,7 +1179,10 @@
   document.addEventListener('doke:stable-route-ready', function () {
     if (accessGranted) scheduleRender({ force: true });
   });
-  document.addEventListener('doke:auth-session-change', lockOrders);
+  document.addEventListener('doke:auth-session-change', function () {
+    if (!getCurrentUser()) writeSnapshot('', []);
+    lockOrders();
+  });
   document.addEventListener('doke:route-leaving', function (event) {
     if (event.detail && event.detail.from === '/pedidos.html') accessGranted = false;
   });

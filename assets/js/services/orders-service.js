@@ -1249,7 +1249,10 @@ function extractIdempotencyKey(payload, options) {
     var normalizedReason = normalizeText(reason);
     var actor = getCurrentUser() || {};
     if (!normalizedReason) return Promise.reject(new Error('Informe uma justificativa para recusar o pedido.'));
-    return getById(orderId).then(function (order) {
+    // Only a client declining needs the current status first. For everyone else
+    // the server validates the transition, so the read would only add a round trip.
+    var current = actor.role === 'client' ? getById(orderId) : Promise.resolve(null);
+    return current.then(function (order) {
       var currentStatus = normalizeStatusToken(order && order.status || '');
       if (actor.role === 'client') {
         if (currentStatus === 'quoted') {
