@@ -2813,7 +2813,6 @@
             <button type="button" data-advanced-message-reaction="🙏" aria-label="Reagir com 🙏">🙏</button>
           </div>
           <button class="doke-btn doke-btn--ghost" type="button" role="menuitem" data-advanced-message-action="reply"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 7 4 12l5 5"/><path d="M4 12h9a7 7 0 0 1 7 7"/></svg><span>Responder</span></button>
-          <button class="doke-btn doke-btn--ghost" type="button" role="menuitem" data-advanced-message-action="thread"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5h14v10H9l-4 4z"/></svg><span>Responder em thread</span></button>
           <button class="doke-btn doke-btn--ghost" type="button" role="menuitem" data-advanced-message-action="forward"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 7 5 5-5 5"/><path d="M20 12h-9a7 7 0 0 0-7 7"/></svg><span>Encaminhar</span></button>
           <button class="doke-btn doke-btn--ghost" type="button" role="menuitem" data-advanced-message-action="pin"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg><span data-advanced-pin-label>Fixar mensagem</span></button>
           <button class="doke-btn doke-btn--ghost" type="button" role="menuitem" data-advanced-message-action="edit"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>Editar</span></button>
@@ -4205,7 +4204,6 @@
       menu.style.left = `${left}px`;
       menu.style.top = `${top}px`;
       menu.style.visibility = '';
-      menu.querySelector('[data-advanced-message-action]:not([hidden])')?.focus({ preventScroll: true });
     };
     const openMessageHistory = (message) => {
       const modal = document.querySelector('[data-message-history-modal]');
