@@ -379,7 +379,7 @@ body[data-page="mensagens"].messages-page-shell
 
 body[data-page="mensagens"].messages-page-shell
   .message-bubble:not(.message-bubble--charge) {
-  max-width: min(640px, 72%);
+  max-width: 100%;
   padding: 12px 15px;
   border-radius: var(--radius-exact-20, var(--radius-lg));
   background: #f7fafc;
@@ -576,4 +576,88 @@ body[data-page="mensagens"].messages-page-shell [data-messages-thread-state="emp
     grid-template-rows: minmax(0, 1fr);
     background: var(--color-surface-muted);
   }
+}
+
+/* Conversation list rows: name and time on one line, one quiet status pill,
+ * a readable preview and a lighter context line. */
+body[data-page="mensagens"].messages-page-shell .message-item__deal-status {
+  justify-self: start;
+  padding: 3px 9px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+body[data-page="mensagens"].messages-page-shell .message-item__time {
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+body[data-page="mensagens"].messages-page-shell .message-item__preview {
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+body[data-page="mensagens"].messages-page-shell .message-item__status {
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+/* Conversation filters: a flat list with one clearly selected option. */
+body[data-page="mensagens"].messages-page-shell .messages-sidebar-panel--filters {
+  gap: 2px;
+  padding: 6px;
+}
+
+body[data-page="mensagens"].messages-page-shell .messages-sidebar-panel--filters .doke-filter-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-base);
+  background: transparent;
+  color: var(--messages-text, #143b68);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+body[data-page="mensagens"].messages-page-shell .messages-sidebar-panel--filters .doke-filter-pill:hover {
+  background: rgba(36, 95, 150, 0.07);
+}
+
+body[data-page="mensagens"].messages-page-shell .messages-sidebar-panel--filters .doke-filter-pill[aria-pressed="true"] {
+  background: rgba(36, 95, 150, 0.1);
+  color: var(--messages-accent-strong, #1f4f7d);
+  font-weight: 700;
+}
+
+body[data-page="mensagens"].messages-page-shell .messages-sidebar-panel--filters .doke-filter-pill[aria-pressed="true"]::after {
+  content: "";
+  inline-size: 7px;
+  block-size: 12px;
+  margin-inline-start: 12px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translateY(-2px);
+}
+
+body[data-page="mensagens"].messages-page-shell .messages-sidebar-panel--filters .doke-filter-pill:focus-visible {
+  outline: 0;
+  box-shadow: var(--messages-control-shadow-focus);
+}
+
+/* Delivery state is secondary to the message text. */
+body[data-page="mensagens"].messages-page-shell .message-delivery {
+  margin-block-start: 4px;
+  gap: 4px;
+}
+
+body[data-page="mensagens"].messages-page-shell .message-delivery__status {
+  justify-self: end;
+  color: var(--messages-text-soft, #6c84a0);
+  font-size: 0.72rem;
+  font-weight: 600;
 }
