@@ -29,6 +29,8 @@ function createStagingRuntimeConfig(input) {
     && experimentalPreview;
   const enableOrderDecisionServiceRole = normalizeBoolean(readEnv(env, 'DOKE_ENABLE_ORDER_DECISION_SERVICE_ROLE'))
     && experimentalPreview;
+  const enableMessagingServiceRole = normalizeBoolean(readEnv(env, 'DOKE_ENABLE_MESSAGING_SERVICE_ROLE'))
+    && experimentalPreview;
 
   return Object.freeze({
     runtime: 'staging',
@@ -41,6 +43,7 @@ function createStagingRuntimeConfig(input) {
     hasServiceClientConfig: Boolean(supabaseUrl && serviceApiKey && enableServiceRole),
     hasOrderCreateServiceClientConfig: Boolean(supabaseUrl && serviceApiKey && enableOrderCreateServiceRole),
     hasOrderDecisionServiceClientConfig: Boolean(supabaseUrl && serviceApiKey && enableOrderDecisionServiceRole),
+    hasMessagingServiceClientConfig: Boolean(supabaseUrl && serviceApiKey && enableMessagingServiceRole),
     allowNetwork: source.allowNetwork === true || normalizeBoolean(readEnv(env, 'DOKE_ENABLE_STAGING_API'))
   });
 }

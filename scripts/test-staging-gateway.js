@@ -54,6 +54,13 @@ async function call(req, fn=handler) {
   for (const path of ['/orders/abc/charge','/orders/abc/complete','/orders/abc/status','/orders/abc']) {
     assert.equal((await call(localPost(path),localHandler)).statusCode,403,path);
   }
+  for (const path of ['/orders/abc/conversation','/conversations/abc/messages','/conversations/abc/read']) {
+    assert.equal((await call(localPost(path),localHandler)).statusCode,200,path);
+    assert.equal(requests.at(-1).url,api+path);
+  }
+  for (const path of ['/conversations/abc/order','/conversations/abc/messages/remove','/conversations/abc','/conversations']) {
+    assert.equal((await call(localPost(path),localHandler)).statusCode,403,path);
+  }
   const forwarded = requests.length;
   for(const [req,status] of [
     [input('/orders/abc/accept','POST',{origin:'https://attacker.example'}),403],

@@ -13,9 +13,13 @@ const FORWARDED_HEADERS = [
   'x-doke-request-issued-at', 'x-doke-request-nonce',
   'x-doke-command-attempt', 'x-doke-command-created-at'
 ];
-const ORDER_COMMANDS = ['orders.create', 'orders.accept', 'orders.decline'];
+// Text conversations only: attachments, removal and order relinking stay closed.
+const COMMANDS = [
+  'orders.create', 'orders.accept', 'orders.decline',
+  'conversations.createForOrder', 'messages.send', 'messages.markRead'
+];
 const ALLOWED_ROUTES = listRoutes().filter(route =>
-  ORDER_COMMANDS.includes(route.name) ||
+  COMMANDS.includes(route.name) ||
   (route.method === 'GET' && route.scope !== 'internal_operator' && !route.serviceRoleRequired)
 );
 
@@ -67,8 +71,8 @@ function createGateway({ env = process.env, fetchImpl = globalThis.fetch } = {})
       path = values[0];
       const pathname = path.split('?')[0];
       if (!/^\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*$/.test(pathname) || path.includes('#')) throw new Error();
-      const localRead = routeMethod === 'GET' && /^\/orders(?:\/[A-Za-z0-9_-]+)?$/.test(pathname);
-      const localCommand = routeMethod === 'POST' && /^\/orders(?:\/[A-Za-z0-9_-]+\/(?:accept|decline))?$/.test(pathname);
+      const localRead = routeMethod === 'GET' && /^\/(?:orders|conversations)(?:\/[A-Za-z0-9_-]+)?$/.test(pathname);
+      const localCommand = routeMethod === 'POST' && /^(?:\/orders(?:\/[A-Za-z0-9_-]+\/(?:accept|decline|conversation))?|\/conversations\/[A-Za-z0-9_-]+\/(?:messages|read))$/.test(pathname);
       if (local && !localRead && !localCommand) return error(res, 403, 'DOKE_GATEWAY_ROUTE_FORBIDDEN');
       if (!matchRoute(routeMethod, pathname)) return error(res, 403, 'DOKE_GATEWAY_ROUTE_FORBIDDEN');
     } catch {

@@ -789,7 +789,7 @@
     }
 
     const localConversations = sourceConversations || service?.listLocalConversations?.({ currentUser: true }) || [];
-    const apiActive = window.Doke?.repositoryBoundary?.getDataProviderStatus?.().activeProvider === 'api';
+    const apiActive = window.Doke?.services?.messages?.getMessagesProviderStatus?.().messagesApiActive === true;
     const currentConversationIds = new Set();
     localConversations.slice().reverse().forEach((conversation) => {
       if (!conversation?.id) return;
@@ -3795,6 +3795,25 @@
       addRouteCleanup(() => document.removeEventListener(eventName, handler));
     };
     let conversationRefreshVersion = 0;
+    // Orders accepted before their conversation existed get it when opened. The
+    // server checks participation and status, and returns an existing one as is.
+    let requestedConversationAttempted = false;
+    const withRequestedOrderConversation = async (service, sourceConversations) => {
+      const orders = window.Doke?.services?.orders;
+      if (requestedConversationAttempted || !requestedOrderId || !orders?.getById
+        || service.getMessagesProviderStatus?.().messagesApiActive !== true
+        || sourceConversations.some(matchesRequestedOrder)) return sourceConversations;
+      requestedConversationAttempted = true;
+      try {
+        const order = await orders.getById(requestedOrderId);
+        if (!order) return sourceConversations;
+        await service.createConversationForOrder(order, {});
+        return await service.listConversations({ currentUser: true });
+      } catch (error) {
+        console.warn('[DokeMessages:openOrderConversation]', error);
+        return sourceConversations;
+      }
+    };
     const refreshAuthorizedConversationSurface = async (options = {}) => {
       if (!accountAuthorized) return;
       const version = ++conversationRefreshVersion;
@@ -3807,7 +3826,10 @@
       try {
         const service = window.Doke?.services?.messages;
         if (!service?.listConversations) throw new Error('O serviço de mensagens não está disponível.');
-        const sourceConversations = await service.listConversations({ currentUser: true });
+        let sourceConversations = await service.listConversations({ currentUser: true });
+        if (accountAuthorized && version === conversationRefreshVersion) {
+          sourceConversations = await withRequestedOrderConversation(service, sourceConversations);
+        }
         if (!accountAuthorized || version !== conversationRefreshVersion || scope !== getConversationScopeKey() || !root.isConnected) return;
         refreshLocalConversationSurface({ ...options, sourceConversations });
         root.dataset.messagesReady = 'true';

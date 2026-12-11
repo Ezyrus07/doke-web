@@ -72,4 +72,30 @@ for (const decision of decisions) {
   }
   assert.equal(enabled.api.createServiceSupabaseClient(decision, professional).key, 'service-test');
 }
-console.log('Staging order-create and order-decision service scopes passed.');
+
+const messaging = ['conversations.createForOrder', 'messages.send', 'messages.markRead']
+  .map(name => listRoutes().find(item => item.name === name));
+const messagingFlag = { DOKE_ENABLE_MESSAGING_SERVICE_ROLE: '1' };
+for (const overrides of [
+  {},
+  { ...messagingFlag, VERCEL_ENV: 'production' },
+  { ...messagingFlag, VERCEL_GIT_COMMIT_REF: 'other' },
+  { ...messagingFlag, DOKE_ENVIRONMENT: 'production' },
+  { ...messagingFlag, SUPABASE_SECRET_KEY: '' }
+]) {
+  const disabled = runtime(overrides);
+  for (const item of messaging) assert.equal(disabled.api.createServiceSupabaseClient(item, client), null);
+  assert.deepEqual(disabled.keys, []);
+}
+const talking = runtime(messagingFlag);
+assert.equal(talking.api.config.hasServiceClientConfig, false);
+for (const other of listRoutes().filter(item => !messaging.includes(item))) {
+  for (const actor of [client, professional]) assert.equal(talking.api.createServiceSupabaseClient(other, actor), null);
+}
+for (const item of messaging) {
+  for (const actor of [undefined, { ...client, authenticated: false }, { ...client, status: 'suspended' }, { ...client, role: 'admin' }]) {
+    assert.equal(talking.api.createServiceSupabaseClient(item, actor), null);
+  }
+  for (const actor of [client, professional]) assert.equal(talking.api.createServiceSupabaseClient(item, actor).key, 'service-test');
+}
+console.log('Staging order-create, order-decision and messaging service scopes passed.');

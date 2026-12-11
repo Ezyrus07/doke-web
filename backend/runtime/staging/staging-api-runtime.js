@@ -32,7 +32,12 @@ function createStagingApiRuntime(options) {
     const orderDecisionAllowed = config.hasOrderDecisionServiceClientConfig
       && route && (route.name === 'orders.accept' || route.name === 'orders.decline')
       && actor && actor.authenticated === true && actor.role === 'professional' && actor.status === 'active';
-    if (!config.hasServiceClientConfig && !orderCreateAllowed && !orderDecisionAllowed) return null;
+    // Same rule for text messaging: conversations and messages are written with
+    // the user's session, so row-level security still decides who may do it.
+    const messagingAllowed = config.hasMessagingServiceClientConfig
+      && route && ['conversations.createForOrder', 'messages.send', 'messages.markRead'].includes(route.name)
+      && actor && actor.authenticated === true && ['client', 'professional'].includes(actor.role) && actor.status === 'active';
+    if (!config.hasServiceClientConfig && !orderCreateAllowed && !orderDecisionAllowed && !messagingAllowed) return null;
     return createClient(config.supabaseUrl, config.serviceApiKey || config.serviceRoleKey, {
       auth: { persistSession: false, autoRefreshToken: false }
     });

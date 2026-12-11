@@ -119,6 +119,13 @@
     });
   }
 
+  // On the local origin the global data provider stays "mock", but a real
+  // account reads and writes its conversations through the local relay.
+  function usesLocalGateway() {
+    var config = Doke.runtimeConfig || {};
+    return config.localOrderGateway === true && requiresServerOwnedCommands() && getServerCommandBoundaryStatus().ready;
+  }
+
   function getMessagesProviderStatus() {
     var boundary = getRepositoryBoundary();
     var status = boundary && typeof boundary.getDataProviderStatus === 'function'
@@ -132,7 +139,7 @@
       activeProvider: activeProvider,
       requestedProvider: status && status.requestedProvider || activeProvider,
       apiReady: apiReady,
-      messagesApiActive: activeProvider === 'api' && apiReady,
+      messagesApiActive: activeProvider === 'api' && apiReady || usesLocalGateway(),
       fallbackProvider: 'local-mock',
       commandAuthority: requiresServerOwnedCommands() ? 'server-owned' : 'fixture-memory',
       commandReady: getServerCommandBoundaryStatus().ready
@@ -171,16 +178,43 @@
     return clone(message);
   }
 
-  function messagesBoundaryList(filters) {
+  function messagesReader() {
     var boundary = getRepositoryBoundary();
+    return boundary && usesLocalGateway() ? boundary.getProvider('api') : boundary;
+  }
+
+  // The server returns ids only. The order, which the participant can already
+  // read, supplies the service name, the status and who is on the other side.
+  function describeWithOrders(conversations) {
+    var orders = services.orders;
+    if (!conversations.length || !orders || typeof orders.listForCurrentUser !== 'function') return Promise.resolve(conversations);
+    var viewerIsClient = (getCurrentUser() || {}).role === 'client';
+    return orders.listForCurrentUser().catch(function () { return []; }).then(function (list) {
+      return conversations.map(function (conversation) {
+        var order = (list || []).find(function (item) { return String(item && item.id) === String(conversation.orderId); }) || null;
+        var peerName = order && (viewerIsClient ? order.providerName || order.provider : order.clientName) || '';
+        var peerFallback = viewerIsClient ? 'Profissional' : 'Cliente';
+        return Object.assign({}, conversation, {
+          order: order || conversation.order,
+          name: peerName || peerFallback,
+          peerRole: viewerIsClient ? 'professional' : 'client'
+        });
+      });
+    });
+  }
+
+  function messagesBoundaryList(filters) {
+    var boundary = messagesReader();
     if (!boundary || typeof boundary.list !== 'function') return Promise.reject(new Error('Messages API boundary indisponível.'));
-    return boundary.list('conversations', scopeApiFilters(filters || {})).then(normalizeConversationsFromProvider);
+    return boundary.list('conversations', scopeApiFilters(filters || {})).then(normalizeConversationsFromProvider).then(describeWithOrders);
   }
 
   function messagesBoundaryGetById(conversationId) {
-    var boundary = getRepositoryBoundary();
+    var boundary = messagesReader();
     if (!boundary || typeof boundary.getById !== 'function') return Promise.reject(new Error('Messages API boundary indisponível.'));
-    return boundary.getById('conversations', conversationId).then(function (response) {
+    // The boundary takes the id itself; the provider behind it takes { id }.
+    var target = usesLocalGateway() ? { id: conversationId } : conversationId;
+    return boundary.getById('conversations', target).then(function (response) {
       return normalizeConversationFromProvider(response && response.conversation || response);
     });
   }
@@ -468,6 +502,10 @@
 
     if (!conversationId) return Promise.reject(new Error('Conversa inválida.'));
     if (type === 'text' && !body) return Promise.reject(new Error('Escreva uma mensagem para enviar.'));
+    // The server stores text only, so anything else would arrive without its content.
+    if (type !== 'text' && requiresServerOwnedCommands()) {
+      return Promise.reject(new Error('Por enquanto só é possível enviar mensagens de texto.'));
+    }
 
     return getConversationById(conversationId).then(function (conversationBeforeSend) {
       assertMessageNotCancelled(executionOptions);
