@@ -802,18 +802,26 @@ body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__n
 }
 
 body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__next-action-button {
-  display: grid;
-  place-items: center;
-  inline-size: var(--control-height-xs);
-  block-size: var(--control-height-xs);
-  min-inline-size: var(--control-height-xs);
-  min-block-size: var(--control-height-xs);
-  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: auto;
+  min-block-size: var(--control-height-sm);
+  padding-inline: var(--space-3);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
   border: 0;
   border-radius: var(--radius-control);
   background: var(--order-accent-soft);
   color: var(--color-primary-strong);
   box-shadow: none;
+}
+
+@media (max-width: 480px) {
+  body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__next-action-button {
+    grid-column: 1 / -1;
+    inline-size: 100%;
+  }
 }
 
 body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__next-action-button:focus-visible {

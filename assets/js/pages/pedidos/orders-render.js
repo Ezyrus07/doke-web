@@ -126,8 +126,11 @@
       block.innerHTML = `
         <span class="order-card__next-action-icon" aria-hidden="true"></span>
         <strong class="order-card__next-action-title"></strong>
-        <button class="order-card__next-action-button doke-icon-btn doke-icon-btn--soft" type="button" data-order-open="details" aria-label="Ver próxima ação">›</button>
       `;
+      // Cards whose footer asks for a decision have no "Ver detalhes" there.
+      if (!actions?.querySelector('[data-order-open="details"]')) {
+        block.insertAdjacentHTML('beforeend', '<button class="order-card__next-action-button doke-btn doke-btn--ghost" type="button" data-order-open="details">Ver todos os detalhes</button>');
+      }
       body.appendChild(block);
       return;
     }
@@ -173,10 +176,11 @@
     if (title) title.textContent = order.nextAction.title;
     if (note) note.textContent = order.nextAction.note;
     if (button) {
-      button.setAttribute('aria-label', order.nextAction.cta);
       if (card.dataset.localOrder === 'true') {
-        // The full note is available in Details and describes the compact control.
+        // The visible text names the control; the note describes the next step.
         button.setAttribute('aria-description', order.nextAction.note);
+      } else {
+        button.setAttribute('aria-label', order.nextAction.cta);
       }
     }
   };
