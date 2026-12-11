@@ -684,7 +684,12 @@ function extractIdempotencyKey(payload, options) {
       auditSecurity('list_all_denied', 'denied', { actor: actor, reason: 'currentUser_false_requires_admin' });
       return Object.assign({}, filters, { currentUser: true, actorId: actor.id || '', actorRole: actor.role || 'guest' });
     }
-    return Object.assign({}, filters, { actorId: actor.id || '', actorRole: actor.role || 'guest' });
+    var query = Object.assign({}, filters, { actorId: actor.id || '', actorRole: actor.role || 'guest' });
+    // Client-only hints. The API ignores them, and sending them made the same
+    // read look different to each consumer, so it was fetched twice.
+    delete query.fresh;
+    delete query.currentUser;
+    return query;
   }
 
   function normalizeText(value) {

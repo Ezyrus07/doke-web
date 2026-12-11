@@ -1073,7 +1073,9 @@
           throw new Error('O renderer canônico de pedidos não está disponível.');
         }
         return Promise.resolve(hydrateLocalOrders({ force: true, accessGranted: true })).then(() => {
-          hydration?.mark('local-orders');
+          // A render superseded by a newer session event resolves without drawing
+          // the list; marking it would show the empty state before the orders.
+          if (root.querySelector('.orders-list')?.dataset.localOrdersRendered === 'true') hydration?.mark('local-orders');
           refreshOrdersSurface();
           return result;
         });
