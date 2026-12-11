@@ -493,6 +493,17 @@
     return `<span class="message-author-avatar doke-avatar" aria-hidden="true">${escapeHtml(author?.initials || 'DK')}</span>`;
   };
 
+  // Links temporários dos anexos guardados: o servidor devolve só o caminho do arquivo.
+  const attachmentUrlCache = new Map();
+  const ATTACHMENT_URL_LIFETIME_MS = 240000;
+  const ATTACHMENT_URL_RETRY_MS = 60000;
+  const applyCachedAttachmentUrls = (attachment) => {
+    if (!attachment?.path || attachment.url) return attachment;
+    const cached = attachmentUrlCache.get(attachment.path);
+    if (!cached || !cached.url || cached.expiresAt <= Date.now()) return attachment;
+    return { ...attachment, url: cached.url, downloadUrl: cached.downloadUrl || cached.url, previewable: true };
+  };
+
   const normalizeLocalMessage = (message, conversation) => {
     const currentUserId = getCurrentUserId();
     const senderId = message?.senderId || message?.authorId || '';
@@ -503,9 +514,9 @@
       : message?.attachment
         ? [message.attachment]
         : [];
-    const attachments = attachmentRepository?.normalizeAll
+    const attachments = (attachmentRepository?.normalizeAll
       ? attachmentRepository.normalizeAll(rawAttachments)
-      : rawAttachments;
+      : rawAttachments).map(applyCachedAttachmentUrls);
     const attachment = attachments[0] || null;
     const type = message?.type || (attachment && /^image\//i.test(attachment.type || "") ? "image" : attachment ? "attachment" : "text");
     return {
@@ -1164,16 +1175,14 @@
     const emojiButton = root.querySelector("[data-messages-emoji]");
     const audioButton = root.querySelector("[data-messages-audio]");
     const attachmentsUnavailable = window.Doke?.services?.messages?.getMessagesProviderStatus?.().messagesApiActive === true;
-    // Anexos e áudio ainda não são aceitos pelo servidor: os botões continuam no lugar,
-    // mas tocar neles só explica por que não enviam, sem abrir seletor nem gravar.
+    // Foto e PDF seguem para o servidor; áudio ainda não: o botão continua no lugar,
+    // mas tocar nele só explica o motivo, sem gravar.
     if (attachmentsUnavailable) {
-      const explainAttachments = (event) => {
+      audioButton?.addEventListener("click", (event) => {
         event.preventDefault();
         event.stopImmediatePropagation();
-        showCopyToast("Por enquanto só é possível enviar texto.");
-      };
-      imageInput?.closest("label")?.addEventListener("click", explainAttachments, true);
-      audioButton?.addEventListener("click", explainAttachments, true);
+        showCopyToast("Áudio ainda não está disponível. Envie texto, foto ou PDF.");
+      }, true);
     }
     const replyPreview = root.querySelector("[data-messages-reply-preview]");
     const replyAuthor = root.querySelector("[data-messages-reply-author]");
@@ -2945,6 +2954,40 @@
 
     ensureAdvancedMessageSurfaces();
 
+    const ensureAttachmentUrls = (id) => {
+      const attachmentRepository = window.Doke?.repositories?.attachments;
+      const conversation = conversations[id];
+      if (!attachmentRepository?.resolveUrls || !conversation) return;
+      const now = Date.now();
+      const missing = new Map();
+      (conversation.messages || []).forEach((message) => {
+        (message.attachments || []).forEach((attachment) => {
+          if (!attachment?.path || attachment.url) return;
+          const cached = attachmentUrlCache.get(attachment.path);
+          if (cached && (cached.expiresAt > now || cached.retryAt > now)) return;
+          missing.set(attachment.path, attachment);
+        });
+      });
+      if (!missing.size) return;
+      missing.forEach((attachment, path) => attachmentUrlCache.set(path, { url: "", expiresAt: 0, retryAt: now + ATTACHMENT_URL_RETRY_MS }));
+      attachmentRepository.resolveUrls(Array.from(missing.values())).then((resolved) => {
+        const finished = Date.now();
+        (resolved || []).forEach((item) => {
+          if (!item?.path || !item.url) return;
+          attachmentUrlCache.set(item.path, { url: item.url, downloadUrl: item.downloadUrl || item.url, expiresAt: finished + ATTACHMENT_URL_LIFETIME_MS, retryAt: 0 });
+        });
+        const current = conversations[id];
+        if (!current) return;
+        (current.messages || []).forEach((message) => {
+          if (!Array.isArray(message.attachments) || !message.attachments.length) return;
+          message.attachments = message.attachments.map(applyCachedAttachmentUrls);
+          message.attachment = message.attachments[0] || null;
+          message.src = message.attachment?.url || message.src || "";
+        });
+        if (activeId === id) renderThread(id, { scrollTo: "preserve" });
+      }).catch((error) => console.warn("[DokeMessages:attachmentUrls]", error));
+    };
+
     const renderThread = (id, options = {}) => {
       const conversation = conversations[id];
       if (!conversation || !threadBody) {
@@ -2954,6 +2997,7 @@
       root.dataset.messagesThreadState = "selected";
       const isSameThread = activeId === id;
       reconcileMessageDeliveries(id, conversation);
+      ensureAttachmentUrls(id);
       const previousScrollTop = threadBody.scrollTop;
       const { scrollTo = isSameThread ? "preserve" : "start", openOnMobile = false } = options;
       activeId = id;
@@ -4381,6 +4425,9 @@
           const uploadedAttachments = await attachmentRepository.uploadConversationFiles(conversationId, [imageDraftFile], { maxFiles: 1 });
           const attachment = uploadedAttachments[0];
           if (!attachment) throw new Error("Não foi possível preparar o anexo.");
+          uploadedAttachments.forEach((item) => {
+            if (item?.path && item.url) attachmentUrlCache.set(item.path, { url: item.url, downloadUrl: item.downloadUrl || item.url, expiresAt: Date.now() + ATTACHMENT_URL_LIFETIME_MS, retryAt: 0 });
+          });
           const messageType = /^image\//i.test(attachment.type || "") ? "image" : "attachment";
           const messagePayload = {
             author: "Você",

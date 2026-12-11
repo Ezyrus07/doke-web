@@ -443,6 +443,69 @@
     });
   }
 
+  var DIRECT_EXTENSION_BY_TYPE = Object.freeze({
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp',
+    'image/gif': 'gif',
+    'application/pdf': 'pdf'
+  });
+
+  function createObjectId() {
+    if (root.crypto && typeof root.crypto.randomUUID === 'function') return root.crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, function () { return Math.floor(Math.random() * 16).toString(16); });
+  }
+
+  // Conversas: o arquivo vai direto ao armazenamento privado, no caminho
+  // conversations/<conversa>/<usuário>/<id>.<ext>, que a política do bucket já limita aos
+  // participantes. O servidor confere caminho, tipo e tamanho reais ao receber a mensagem.
+  function uploadConversationFilesDirect(conversationId, files) {
+    var user = getSessionUser();
+    var actor = user && isUuid(user.id) ? normalizeText(user.id).toLowerCase() : '';
+    var client = getSupabaseClient();
+    if (!actor || !isUuid(conversationId) || !client || !client.storage) {
+      return Promise.reject(createAuthorityError());
+    }
+    var scope = observeSigningAccount();
+    var folder = 'conversations/' + normalizeText(conversationId).toLowerCase() + '/' + actor;
+    var bucket = client.storage.from(BUCKET);
+    return files.reduce(function (chain, file) {
+      return chain.then(function (done) {
+        var extension = DIRECT_EXTENSION_BY_TYPE[normalizeText(file.type)];
+        if (!extension) throw new Error('Envie uma foto (JPG, PNG, WebP ou GIF) ou um PDF.');
+        var objectPath = folder + '/' + createObjectId() + '.' + extension;
+        return Promise.resolve(bucket.upload(objectPath, file, {
+          contentType: normalizeText(file.type),
+          cacheControl: '3600',
+          upsert: false
+        })).then(function (result) {
+          if (result && result.error) throw new Error('Não foi possível enviar o arquivo. Tente novamente.');
+          return createSignedUrls(client, normalizeAttachment({
+            name: file.name,
+            type: file.type,
+            size: file.size,
+            bucket: BUCKET,
+            path: objectPath,
+            source: 'conversation',
+            resourceId: conversationId,
+            uploadedBy: actor,
+            syncStatus: 'synced'
+          }), null, scope);
+        }).then(function (item) {
+          done.push(item);
+          return done;
+        });
+      });
+    }, Promise.resolve([])).then(function (items) {
+      lastRemoteError = null;
+      setProviderState('supabase-private');
+      return items;
+    }).catch(function (error) {
+      recordRemoteError(error, 'upload');
+      throw error;
+    });
+  }
+
   function uploadFiles(source, resourceId, files, options) {
     var list;
     try { list = validateFiles(files, options); }
@@ -452,7 +515,12 @@
       setProviderState('fixture-memory');
       return createFixtureAttachments(list, source, resourceId);
     }
-    return uploadRemoteFiles(normalizeSource(source), resourceId, list);
+    var normalizedSource = normalizeSource(source);
+    var config = root.DOKE_SUPABASE_CONFIG || {};
+    if (normalizedSource === 'conversation' && config.attachmentLifecycleEnabled !== true) {
+      return uploadConversationFilesDirect(resourceId, list);
+    }
+    return uploadRemoteFiles(normalizedSource, resourceId, list);
   }
 
   function syncPending(source, resourceId, attachments) {

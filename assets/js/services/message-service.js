@@ -502,9 +502,15 @@
 
     if (!conversationId) return Promise.reject(new Error('Conversa inválida.'));
     if (type === 'text' && !body) return Promise.reject(new Error('Escreva uma mensagem para enviar.'));
-    // The server stores text only, so anything else would arrive without its content.
-    if (type !== 'text' && requiresServerOwnedCommands()) {
-      return Promise.reject(new Error('Por enquanto só é possível enviar mensagens de texto.'));
+    // Só texto, foto e PDF chegam ao servidor; áudio e outros tipos ainda não.
+    var storedAttachments = (Array.isArray(payload.attachments) ? payload.attachments : []).filter(function (item) {
+      return item && typeof item === 'object' && item.path;
+    }).map(function (item) {
+      return { path: String(item.path), name: String(item.name || ''), type: String(item.type || ''), size: Number(item.size) || 0 };
+    });
+    var carriesStoredFile = (type === 'image' || type === 'attachment') && storedAttachments.length > 0;
+    if (type !== 'text' && !carriesStoredFile && requiresServerOwnedCommands()) {
+      return Promise.reject(new Error('Por enquanto só é possível enviar texto, foto e PDF.'));
     }
 
     return getConversationById(conversationId).then(function (conversationBeforeSend) {
@@ -527,6 +533,10 @@
       delete messagePayload.deferSideEffects;
 
       if (requiresServerOwnedCommands()) {
+        // O servidor recebe só a referência do arquivo; links temporários e prévias ficam no navegador.
+        messagePayload.attachments = storedAttachments;
+        delete messagePayload.attachment;
+        delete messagePayload.src;
         return executeMessagesServerCommand('sendMessage', Object.assign({}, messagePayload, {
           id: conversationId,
           conversationId: conversationId

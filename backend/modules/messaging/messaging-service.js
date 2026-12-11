@@ -1,12 +1,22 @@
 'use strict';
 
-const CONVERSATION_SELECT = 'id,order_id,client_id,professional_id,status,last_message_at,created_at,messages(id,conversation_id,sender_id,body,status,created_at)';
+const CONVERSATION_SELECT = 'id,order_id,client_id,professional_id,status,last_message_at,created_at,messages(id,conversation_id,sender_id,body,status,created_at,attachments)';
 const CONVERSATION_BASE_SELECT = 'id,order_id,client_id,professional_id,status,last_message_at,created_at';
-const MESSAGE_SELECT = 'id,conversation_id,sender_id,body,status,created_at';
+const MESSAGE_SELECT = 'id,conversation_id,sender_id,body,status,created_at,attachments';
 const ORDER_SELECT = 'id,client_id,professional_id,status,title,description,created_at,updated_at';
 
 const PUBLIC_CONVERSATION_STATUSES = Object.freeze(['active', 'archived', 'blocked']);
 const PUBLIC_MESSAGE_STATUSES = Object.freeze(['sent', 'delivered', 'read', 'removed']);
+const ATTACHMENT_BUCKET = 'transaction-attachments';
+const ATTACHMENT_MAX_BYTES = 10 * 1024 * 1024;
+const ATTACHMENT_MAX_PER_MESSAGE = 4;
+const ATTACHMENT_TYPE_BY_EXTENSION = Object.freeze({
+  jpg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+  gif: 'image/gif',
+  pdf: 'application/pdf'
+});
 const CONVERSATION_ELIGIBLE_ORDER_STATUSES = Object.freeze(['accepted', 'quoted', 'in_progress', 'completed']);
 
 function isInternal(actor) {
@@ -64,6 +74,21 @@ function normalizeConversation(row) {
 
 function normalizeMessage(row, conversation) {
   const source = row || {};
+  const removed = source.status === 'removed';
+  // Só referência ao arquivo guardado: qualquer outro campo (como um link pronto) é descartado.
+  const attachments = removed || !Array.isArray(source.attachments) ? [] : source.attachments
+    .filter((item) => item && typeof item === 'object' && typeof item.path === 'string' && item.path)
+    .slice(0, ATTACHMENT_MAX_PER_MESSAGE)
+    .map((item) => ({
+      bucket: ATTACHMENT_BUCKET,
+      path: item.path,
+      name: sanitizeAttachmentName(item.name, 'anexo'),
+      type: String(item.type || ''),
+      size: Number(item.size) || 0
+    }));
+  const derivedType = attachments.length
+    ? (attachments.every((item) => String(item && item.type || '').startsWith('image/')) ? 'image' : 'attachment')
+    : 'text';
   const conversationId = source.conversation_id || source.conversationId || conversation && (conversation.id || conversation.conversation_id) || '';
   return Object.freeze({
     id: source.id || '',
@@ -71,11 +96,11 @@ function normalizeMessage(row, conversation) {
     senderId: source.sender_id || source.senderId || '',
     body: source.body || source.text || '',
     text: source.text || source.body || '',
-    type: source.type || 'text',
+    type: source.type || derivedType,
     status: source.status || 'sent',
     read: source.status === 'read' || source.read === true,
     createdAt: source.created_at || source.createdAt || '',
-    attachments: Array.isArray(source.attachments) ? source.attachments : []
+    attachments
   });
 }
 
@@ -197,9 +222,10 @@ async function sendMessage(context, actor, conversationId) {
 
   const body = context.body || {};
   const text = sanitizeText(body.body || body.text || body.message, 4000);
-  if (!text) throw badRequest('Message body is required.');
+  const attachments = await verifyMessageAttachments(supabase, conversation, safeActor, body.attachments);
+  if (!text && !attachments.length) throw badRequest('Message body is required.');
 
-  const message = await insertMessage(supabase, conversation.id, safeActor.id, text, 'sent');
+  const message = await insertMessage(supabase, conversation.id, safeActor.id, text, 'sent', attachments);
   await supabase
     .from('conversations')
     .update({ last_message_at: message.created_at || context.now || new Date().toISOString() })
@@ -289,20 +315,85 @@ async function readOrderRow(supabase, orderId) {
   return response.data;
 }
 
-async function insertMessage(supabase, conversationId, senderId, body, status) {
+async function insertMessage(supabase, conversationId, senderId, body, status, attachments) {
   const messageStatus = normalizeMessageStatus(status || 'sent');
+  const payload = {
+    conversation_id: conversationId,
+    sender_id: senderId,
+    body: sanitizeText(body, 4000),
+    status: messageStatus
+  };
+  if (Array.isArray(attachments) && attachments.length) payload.attachments = attachments;
   const response = await supabase
     .from('messages')
-    .insert({
-      conversation_id: conversationId,
-      sender_id: senderId,
-      body: sanitizeText(body, 4000),
-      status: messageStatus
-    })
+    .insert(payload)
     .select(MESSAGE_SELECT)
     .maybeSingle();
   if (response && response.error) throw response.error;
   return response && response.data;
+}
+
+function sanitizeAttachmentName(value, fallback) {
+  const name = String(value || '')
+    .replace(/[\u0000-\u001f\u007f]/g, '')
+    .replace(/[\\/]/g, '_')
+    .trim()
+    .slice(0, 120);
+  return name || fallback;
+}
+
+// Anexos chegam como referência a um arquivo que o próprio remetente já enviou ao
+// armazenamento privado. O servidor só aceita o caminho esperado da conversa e do
+// remetente e confere no armazenamento o tipo e o tamanho reais; o que o navegador
+// declara não vale. Sem como conferir, a mensagem é recusada.
+async function verifyMessageAttachments(supabase, conversation, actor, rawAttachments) {
+  if (rawAttachments === undefined || rawAttachments === null) return [];
+  if (!Array.isArray(rawAttachments)) throw badRequest('Attachments must be a list.');
+  if (!rawAttachments.length) return [];
+  if (rawAttachments.length > ATTACHMENT_MAX_PER_MESSAGE) throw badRequest('Too many attachments in one message.');
+
+  const folder = 'conversations/' + conversation.id + '/' + actor.id;
+  const pathPattern = new RegExp('^' + folder + '/([0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\\.(jpg|png|webp|gif|pdf)$', 'i');
+  const storage = supabase && supabase.storage && typeof supabase.storage.from === 'function'
+    ? supabase.storage.from(ATTACHMENT_BUCKET)
+    : null;
+  if (!storage || typeof storage.list !== 'function') {
+    const error = new Error('Attachment verification is unavailable.');
+    error.statusCode = 503;
+    error.code = 'DOKE_ATTACHMENT_VERIFICATION_UNAVAILABLE';
+    throw error;
+  }
+
+  const seen = new Set();
+  const verified = [];
+  for (const raw of rawAttachments) {
+    const path = String(raw && raw.path || '');
+    const match = pathPattern.exec(path);
+    if (!match) throw badRequest('Attachment path is not allowed.');
+    if (seen.has(path)) throw badRequest('Attachment listed twice.');
+    seen.add(path);
+    const fileName = path.slice(folder.length + 1);
+    const expectedType = ATTACHMENT_TYPE_BY_EXTENSION[match[2].toLowerCase()];
+
+    const listing = await storage.list(folder, { limit: 100, search: fileName });
+    if (listing && listing.error) throw listing.error;
+    const object = (Array.isArray(listing && listing.data) ? listing.data : []).find((item) => item && item.name === fileName);
+    if (!object) throw badRequest('Attachment file was not found.');
+    const metadata = object.metadata || {};
+    const size = Number(metadata.size);
+    const mimetype = String(metadata.mimetype || '').toLowerCase();
+    if (!Number.isFinite(size) || size <= 0 || size > ATTACHMENT_MAX_BYTES) throw badRequest('Attachment size is not allowed.');
+    if (mimetype !== expectedType) throw badRequest('Attachment type is not allowed.');
+
+    verified.push({
+      bucket: ATTACHMENT_BUCKET,
+      path,
+      name: sanitizeAttachmentName(raw.name, 'anexo.' + match[2].toLowerCase()),
+      type: mimetype,
+      size
+    });
+  }
+  return verified;
 }
 
 function assertConversationAccess(conversation, actor) {
