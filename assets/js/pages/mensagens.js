@@ -1370,7 +1370,6 @@
     let imageDraftSrc = "";
     let imageDraftFile = null;
     let imageDraftObjectUrl = "";
-    let messageContextIndex = -1;
     let activeThreadMessageIndex = -1;
     const advancedMessageFilter = { query: "", author: "all", period: "all", attachment: "all" };
 
@@ -2798,27 +2797,6 @@
     };
 
     const ensureAdvancedMessageSurfaces = () => {
-      if (!root.querySelector('[data-message-context-menu]')) {
-        const menu = document.createElement('div');
-        menu.className = 'messages-message-menu doke-toolbar';
-        menu.dataset.messageContextMenu = '';
-        menu.hidden = true;
-        menu.setAttribute('role', 'menu');
-        menu.innerHTML = `
-          <div class="messages-message-menu__reactions" role="group" aria-label="Reagir rapidamente">
-            <button type="button" data-advanced-message-reaction="👍" aria-label="Reagir com 👍">👍</button>
-            <button type="button" data-advanced-message-reaction="❤️" aria-label="Reagir com ❤️">❤️</button>
-            <button type="button" data-advanced-message-reaction="😂" aria-label="Reagir com 😂">😂</button>
-            <button type="button" data-advanced-message-reaction="😮" aria-label="Reagir com 😮">😮</button>
-            <button type="button" data-advanced-message-reaction="🙏" aria-label="Reagir com 🙏">🙏</button>
-          </div>
-          <button class="doke-btn doke-btn--ghost" type="button" role="menuitem" data-advanced-message-action="reply"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 7 4 12l5 5"/><path d="M4 12h9a7 7 0 0 1 7 7"/></svg><span>Responder</span></button>
-          <button class="doke-btn doke-btn--ghost" type="button" role="menuitem" data-advanced-message-action="forward"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 7 5 5-5 5"/><path d="M20 12h-9a7 7 0 0 0-7 7"/></svg><span>Encaminhar</span></button>
-          <button class="doke-btn doke-btn--ghost" type="button" role="menuitem" data-advanced-message-action="pin"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg><span data-advanced-pin-label>Fixar mensagem</span></button>
-          <button class="doke-btn doke-btn--ghost" type="button" role="menuitem" data-advanced-message-action="edit"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>Editar</span></button>
-          <button class="doke-btn doke-btn--ghost" type="button" role="menuitem" data-advanced-message-action="history"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/><path d="M12 8v5l3 2"/></svg><span>Histórico de edição</span></button>`;
-        document.body.appendChild(menu);
-      }
       if (!root.querySelector('[data-message-pinned-banner]')) {
         const banner = document.createElement('button');
         banner.className = 'messages-pinned-banner';
@@ -2849,14 +2827,6 @@
         panel.hidden = true;
         panel.innerHTML = `<header><div><strong>Thread</strong><span data-message-thread-summary></span></div><button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-message-thread-close aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg></button></header><div class="messages-thread-replies__list" data-message-thread-list></div><form data-message-thread-form><input class="doke-input" data-message-thread-input placeholder="Responder na thread"><button class="doke-btn doke-btn--primary" type="submit">Enviar</button></form>`;
         document.body.appendChild(panel);
-      }
-      if (!root.querySelector('[data-message-history-modal]')) {
-        const modal = document.createElement('div');
-        modal.className = 'messages-history-modal';
-        modal.dataset.messageHistoryModal = '';
-        modal.hidden = true;
-        modal.innerHTML = `<button class="messages-history-modal__backdrop" type="button" data-message-history-close aria-label="Fechar histórico"></button><section role="dialog" aria-modal="true" aria-label="Histórico de edição"><header><strong>Histórico de edição</strong><button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-message-history-close aria-label="Fechar histórico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg></button></header><div data-message-history-list></div></section>`;
-        document.body.appendChild(modal);
       }
     };
 
@@ -2952,92 +2922,10 @@
 
     ensureAdvancedMessageSurfaces();
 
-    const bindMessageAudio = (box) => {
-      const audio = box?.querySelector("[data-audio-element]");
-      const button = box?.querySelector("[data-audio-play]");
-      if (!audio || !button || box.dataset.audioBound) return;
-      box.dataset.audioBound = "1";
-      const sync = () => { button.textContent = audio.paused ? "▶" : "⏸"; };
-      audio.addEventListener("play", sync);
-      audio.addEventListener("pause", sync);
-      const timeLabel = box.querySelector("[data-audio-time]");
-      const track = box.querySelector("[data-audio-track]");
-      const formatClock = (seconds) => {
-        const whole = Math.max(0, Math.floor(seconds || 0));
-        return `${String(Math.floor(whole / 60)).padStart(2, "0")}:${String(whole % 60).padStart(2, "0")}`;
-      };
-      // Gravações do navegador chegam sem duração no arquivo (Infinity): usa a duração informada no envio.
-      const totalSeconds = () => (Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : Number(box.dataset.audioSeconds) || 0);
-      const paint = () => {
-        const total = totalSeconds();
-        const percent = total ? Math.min(100, (audio.currentTime / total) * 100) : 0;
-        box.style.setProperty("--audio-progress", `${percent}%`);
-        track?.setAttribute("aria-valuenow", String(Math.round(percent)));
-        // Tocando ou pausado no meio: mostra o tempo que passou; parado no início: a duração total.
-        if (timeLabel) timeLabel.textContent = audio.currentTime > 0.05 ? formatClock(audio.currentTime) : (timeLabel.dataset.audioTotal || formatClock(total));
-      };
-      audio.addEventListener("ended", () => { audio.currentTime = 0; paint(); sync(); });
-      audio.addEventListener("timeupdate", paint);
-      audio.addEventListener("loadedmetadata", paint);
-      const seekTo = (clientX) => {
-        const total = totalSeconds();
-        if (!track || !total || !audio.getAttribute("src")) return;
-        const rect = track.getBoundingClientRect();
-        const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / (rect.width || 1)));
-        audio.currentTime = ratio * total;
-        paint();
-      };
-      track?.addEventListener("pointerdown", (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        if (!audio.getAttribute("src")) return;
-        track.setPointerCapture?.(event.pointerId);
-        seekTo(event.clientX);
-        const move = (moveEvent) => seekTo(moveEvent.clientX);
-        const end = () => { track.removeEventListener("pointermove", move); track.removeEventListener("pointerup", end); track.removeEventListener("pointercancel", end); };
-        track.addEventListener("pointermove", move);
-        track.addEventListener("pointerup", end);
-        track.addEventListener("pointercancel", end);
-      });
-      track?.addEventListener("keydown", (event) => {
-        const step = event.key === "ArrowRight" ? 5 : event.key === "ArrowLeft" ? -5 : 0;
-        if (!step) return;
-        event.preventDefault();
-        audio.currentTime = Math.min(totalSeconds(), Math.max(0, audio.currentTime + step));
-        paint();
-      });
-      audio.addEventListener("error", () => showCopyToast("Não foi possível tocar o áudio. Reabra a conversa e tente de novo."));
-    };
-
-    // A conversa é redesenhada quando chega mensagem nova ou o link renova; o áudio que toca continua de onde estava.
-    const captureTocandoAudio = () => {
-      const audio = Array.from(threadBody?.querySelectorAll("[data-audio-element]") || []).find((item) => !item.paused);
-      if (!audio) return null;
-      const bubble = audio.closest("[data-message-bubble]");
-      return bubble ? { index: bubble.dataset.messageIndex, time: audio.currentTime, rate: audio.playbackRate } : null;
-    };
-
-    const restoreTocandoAudio = (state) => {
-      if (!state) return;
-      const box = threadBody?.querySelector(`[data-message-bubble][data-message-index="${state.index}"] .message-bubble__audio`);
-      const audio = box?.querySelector("[data-audio-element]");
-      if (!box || !audio || !audio.getAttribute("src")) return;
-      bindMessageAudio(box);
-      audio.playbackRate = state.rate || 1;
-      audio.addEventListener("loadedmetadata", () => { try { audio.currentTime = state.time; } catch (error) { /* sem posição */ } }, { once: true });
-      audio.play().catch(() => {});
-    };
-
-    const toggleMessageAudio = (button) => {
-      const box = button.closest(".message-bubble__audio");
-      const audio = box?.querySelector("[data-audio-element]");
-      if (!audio || !audio.getAttribute("src")) return;
-      document.querySelectorAll("[data-audio-element]").forEach((other) => { if (other !== audio && !other.paused) other.pause(); });
-      bindMessageAudio(box);
-      const speed = parseFloat(box.querySelector("[data-audio-speed]")?.textContent) || 1;
-      audio.playbackRate = speed;
-      if (audio.paused) audio.play().catch(() => showCopyToast("Não foi possível tocar o áudio."));
-      else audio.pause();
+    // Player de áudio: componente compartilhado (chat-audio-player.js). Aqui ficam só os avisos da página.
+    const audioPlayerOptions = {
+      onError: () => showCopyToast("Não foi possível tocar o áudio. Reabra a conversa e tente de novo."),
+      onBlocked: () => showCopyToast("Não foi possível tocar o áudio.")
     };
 
     const ensureAttachmentUrls = (id) => {
@@ -3127,7 +3015,7 @@
       })).filter(messageMatchesAdvancedFilter);
       const lockMessage = getConversationLockMessage(conversation);
       const lockTitle = isOrderDeclined(conversation) ? "Pedido recusado" : "Aguardando aceite do profissional";
-      const tocandoAudio = captureTocandoAudio();
+      const tocandoAudio = window.DokeChatAudio.captureState(threadBody);
       threadBody.innerHTML = (hasOrderContext ? renderLinkedOrderContext(conversation) : "") + (lockMessage ? `
         <section class="messages-thread-lock${isOrderDeclined(conversation) ? " messages-thread-lock--declined" : ""}" data-messages-thread-lock aria-live="polite">
           <div class="messages-thread-lock__icons" aria-hidden="true">
@@ -3159,7 +3047,7 @@
         <article class="message-row has-author-avatar${message.mine ? " message-row--me" : ""}${isFinancialMessage(conversation, message) ? " message-row--charge" : ""}${message.groupStart ? " is-message-group-start" : " is-message-group-continuation"}" data-message-index="${message.originalIndex}">
           ${renderMessageAuthorAvatar(message.resolvedAuthor)}
           <div class="message-bubble doke-selectable-card${message.mine ? " message-bubble--me" : ""}${message.type === "image" ? " message-bubble--image-only" : ""}${isFinancialMessage(conversation, message) ? " message-bubble--charge" : ""}${message.pinned ? " is-message-pinned" : ""}${selectedMessageIndexes.has(message.originalIndex) ? " is-selected" : ""}" data-message-bubble data-message-index="${message.originalIndex}" role="${message.deliveryState ? 'group' : 'option'}" tabindex="0" ${message.deliveryState ? 'aria-label="Mensagem enviada por você"' : `aria-selected="${selectedMessageIndexes.has(message.originalIndex) ? "true" : "false"}"`}>
-            <button class="message-bubble__menu-trigger" type="button" data-message-menu-trigger aria-label="Opções da mensagem" aria-haspopup="menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 10 5 5 5-5"/></svg></button>
+            ${window.DokeChatMenu.triggerMarkup()}
             <div class="message-bubble__meta">
               <span>${escapeHtml(message.mine ? "Você" : message.resolvedAuthor.name)}</span>
               <span>${message.time}</span>
@@ -3170,16 +3058,7 @@
               <span>${escapeHtml(String(message.replyTo.text || "").slice(0, 72))}</span>
             </div>` : ""}
             ${message.forwardedFrom ? `<div class="message-bubble__forwarded">Encaminhada de ${escapeHtml(message.forwardedFrom)}</div>` : ""}
-            ${message.type === "audio" ? `
-            <div class="message-bubble__audio"${message.attachment?.url ? " data-audio-ready" : ""} data-audio-seconds="${Number(message.attachment?.duration) || 0}">
-              ${message.attachment?.path ? `<audio preload="none" data-audio-element src="${escapeHtml(message.attachment.url || "")}"></audio>` : ""}
-              ${message.attachment?.path ? `<button class="message-bubble__audio-play" type="button" data-audio-play aria-label="Ouvir áudio"${message.attachment.url ? "" : " disabled"}>▶</button>` : `<span class="message-bubble__audio-play">▶</span>`}
-              <span class="message-bubble__audio-track" data-audio-track role="slider" tabindex="0" aria-label="Posição do áudio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span>
-              <span class="message-bubble__audio-meta">
-                <span data-audio-time data-audio-total="${escapeHtml(message.duration || "00:00")}">${message.duration || "00:00"}</span>
-              </span>
-              <button class="message-bubble__audio-speed doke-btn doke-btn--ghost doke-btn--sm" type="button" data-audio-speed>${message.speed || "1x"}</button>
-            </div>` : message.type === "image" ? renderMessageImageAttachment(message) : message.type === "attachment" ? renderMessageFileAttachment(message) : `<p>${escapeHtml(message.text)}</p>`}
+            ${message.type === "audio" ? window.DokeChatAudio.markup({ key: message.originalIndex, hasSource: Boolean(message.attachment?.path), ready: Boolean(message.attachment?.url), url: message.attachment?.url || "", seconds: Number(message.attachment?.duration) || 0, durationLabel: message.duration || "00:00", speed: message.speed || "1x" }) : message.type === "image" ? renderMessageImageAttachment(message) : message.type === "attachment" ? renderMessageFileAttachment(message) : `<p>${escapeHtml(message.text)}</p>`}
             ${renderMessageDelivery(message)}
             ${(message.pinned || message.editedAt) ? `<div class="message-bubble__flags">${message.pinned ? `<span class="message-bubble__flag"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg>Fixada</span>` : ""}${message.editedAt ? `<span class="message-bubble__flag">Editada</span>` : ""}</div>` : ""}
             ${renderMessageReactions(message, message.originalIndex)}
@@ -3187,7 +3066,7 @@
           </div>
         </article>
       `).join("");
-      restoreTocandoAudio(tocandoAudio);
+      window.DokeChatAudio.restoreState(threadBody, tocandoAudio, audioPlayerOptions);
       renderPinnedBanner(conversation);
       conversation.messages.forEach((message, index) => {
         if (!isFinancialMessage(conversation, message)) return;
@@ -4209,75 +4088,98 @@
       syncVisibility();
     });
 
-    const closeMessageContextMenu = () => {
-      const menu = document.querySelector('[data-message-context-menu]');
-      if (menu) menu.hidden = true;
-      messageContextIndex = -1;
+    // Menu de ações da mensagem: componente compartilhado (chat-message-menu.js).
+    // Aqui só dizemos quais ações existem para esta tela e o que cada uma faz.
+    const toggleMessageReaction = (message, emoji) => {
+      ensureMessageAdvancedState(message);
+      const userId = getCurrentUserId() || 'me';
+      const users = Array.isArray(message.reactions[emoji]) ? message.reactions[emoji] : [];
+      message.reactions[emoji] = users.includes(userId) ? users.filter(id => id !== userId) : users.concat(userId);
+      persistAdvancedConversation();
+      renderThread(activeId);
     };
-    const openMessageContextMenu = (event, index) => {
-      const menu = document.querySelector('[data-message-context-menu]');
-      const message = conversations[activeId]?.messages?.[index];
-      if (!menu || !message) return;
-      messageContextIndex = index;
-      const edit = menu.querySelector('[data-advanced-message-action="edit"]');
-      if (edit) edit.hidden = !message.mine || message.type !== 'text';
-      const history = menu.querySelector('[data-advanced-message-action="history"]');
-      if (history) history.hidden = !Array.isArray(message.editHistory) || !message.editHistory.length;
-      const pin = menu.querySelector('[data-advanced-message-action="pin"]');
-      const pinLabel = pin?.querySelector('[data-advanced-pin-label]');
-      if (pinLabel) pinLabel.textContent = message.pinned ? 'Desfixar mensagem' : 'Fixar mensagem';
-      // Como no WhatsApp: o menu nasce junto da bolha (alinhado ao lado dela) e nunca sai da tela.
-      menu.hidden = false;
-      menu.style.visibility = 'hidden';
-      const bubble = threadBody?.querySelector(`[data-message-bubble][data-message-index="${index}"]`);
-      const rect = bubble?.getBoundingClientRect();
-      const width = menu.offsetWidth;
-      const height = menu.offsetHeight;
-      const margin = 8;
-      const bottomLimit = window.innerHeight - (window.innerWidth <= 760 ? 84 : margin);
-      let left = rect ? (message.mine ? rect.right - width : rect.left) : event.clientX;
-      left = Math.max(margin, Math.min(left, window.innerWidth - width - margin));
-      let top = rect ? rect.bottom + 6 : event.clientY;
-      if (rect && top + height > bottomLimit) top = rect.top - height - 6;
-      if (top < margin || top + height > bottomLimit) top = Math.max(margin, Math.min(event.clientY || margin, bottomLimit - height));
-      menu.style.left = `${left}px`;
-      menu.style.top = `${top}px`;
-      menu.style.visibility = '';
-    };
-    // Janela padrão da conversa (editar e encaminhar): mesma superfície do histórico, sem digitar nomes.
-    const openMessageDialog = ({ title, bodyHtml, confirmText = '', collect = null }) => new Promise((resolve) => {
-      document.querySelector('[data-message-dialog]')?.remove();
-      const dialog = document.createElement('div');
-      dialog.className = 'messages-history-modal messages-message-dialog';
-      dialog.dataset.messageDialog = '';
-      dialog.innerHTML = `<button class="messages-history-modal__backdrop" type="button" data-dialog-close aria-label="Fechar"></button>
-        <section role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}">
-          <header><strong>${escapeHtml(title)}</strong><button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-dialog-close aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
-          <div class="messages-message-dialog__body">${bodyHtml}</div>
-          ${confirmText ? `<footer><button class="doke-btn doke-btn--ghost" type="button" data-dialog-close>Cancelar</button><button class="doke-btn doke-btn--primary" type="button" data-dialog-confirm>${escapeHtml(confirmText)}</button></footer>` : ''}
-        </section>`;
-      document.body.appendChild(dialog);
-      const finish = (value) => { dialog.remove(); resolve(value); };
-      dialog.addEventListener('click', (event) => {
-        if (event.target.closest('[data-dialog-close]')) { finish(null); return; }
-        const option = event.target.closest('[data-dialog-option]');
-        if (option) { finish(option.dataset.dialogOption); return; }
-        if (event.target.closest('[data-dialog-confirm]')) finish(collect ? collect(dialog) : true);
-      });
-      dialog.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') { event.stopPropagation(); finish(null); }
-        if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && collect) { event.preventDefault(); finish(collect(dialog)); }
-      });
-      dialog.querySelector('textarea, [data-dialog-option]')?.focus();
+    const chatMenu = window.DokeChatMenu.create({
+      id: 'mensagens',
+      actions: [
+        { id: 'reply', label: 'Responder' },
+        { id: 'forward', label: 'Encaminhar' },
+        { id: 'pin', label: 'Fixar mensagem' },
+        { id: 'edit', label: 'Editar' },
+        { id: 'history', label: 'Histórico de edição' }
+      ],
+      reactions: ['👍', '❤️', '😂', '😮', '🙏'],
+      describe: ({ index }) => {
+        const message = conversations[activeId]?.messages?.[index];
+        if (!message) return {};
+        const hidden = [];
+        if (!message.mine || message.type !== 'text') hidden.push('edit');
+        if (!Array.isArray(message.editHistory) || !message.editHistory.length) hidden.push('history');
+        return { hidden, labels: { pin: message.pinned ? 'Desfixar mensagem' : 'Fixar mensagem' } };
+      },
+      onReaction: (emoji, { index }) => {
+        const message = conversations[activeId]?.messages?.[index];
+        if (message) toggleMessageReaction(message, emoji);
+      },
+      onAction: async (action, { index }) => {
+        const message = conversations[activeId]?.messages?.[index];
+        if (!message) return;
+        if (action === 'reply') setReplyPreview(message);
+        if (action === 'edit' && message.mine && message.type === 'text') {
+          const nextText = await window.DokeChatDialog.askText({ title: 'Editar mensagem', value: getMessageText(message) });
+          if (nextText && nextText.trim() && nextText.trim() !== getMessageText(message)) {
+            ensureMessageAdvancedState(message);
+            message.editHistory.push({ text: getMessageText(message), editedAt: new Date().toLocaleString('pt-BR') });
+            message.text = nextText.trim();
+            message.editedAt = new Date().toISOString();
+            persistAdvancedConversation();
+            renderThread(activeId);
+          }
+        }
+        if (action === 'pin') {
+          ensureMessageAdvancedState(message);
+          message.pinned = !message.pinned;
+          message.pinnedAt = message.pinned ? new Date().toISOString() : '';
+          persistAdvancedConversation();
+          renderThread(activeId);
+          showCopyToast(message.pinned ? 'Mensagem fixada' : 'Mensagem desafixada');
+        }
+        if (action === 'history') {
+          const history = Array.isArray(message.editHistory) ? message.editHistory : [];
+          window.DokeChatDialog.showEntries({
+            title: 'Histórico de edição',
+            entries: history.slice().reverse().map((item) => ({ text: item.text || '', meta: item.editedAt || '' })),
+            emptyText: 'Nenhuma versão anterior.'
+          });
+        }
+        if (action === 'forward') {
+          const targets = Object.entries(conversations).filter(([id]) => id !== activeId);
+          const targetId = await window.DokeChatDialog.chooseOne({
+            title: 'Encaminhar para',
+            options: targets.map(([id, conversation]) => ({ id, label: conversation.name })),
+            emptyText: 'Você ainda não tem outra conversa para receber esta mensagem.'
+          });
+          const target = targets.find(([id]) => id === targetId);
+          if (target) {
+            const copy = { ...message, mine: true, author: 'Você', time: 'agora', forwardedFrom: message.mine ? 'Você' : message.author, reactions: {}, threadReplies: [], editHistory: [] };
+            target[1].messages.push(copy);
+            persistConversationMessage(target[0], copy);
+            showCopyToast('Mensagem encaminhada');
+          }
+        }
+      }
     });
-    const openMessageHistory = (message) => {
-      const modal = document.querySelector('[data-message-history-modal]');
-      const list = modal?.querySelector('[data-message-history-list]');
-      if (!modal || !list) return;
-      const history = Array.isArray(message.editHistory) ? message.editHistory : [];
-      list.innerHTML = history.length ? history.slice().reverse().map(item => `<article><p>${escapeHtml(item.text || '')}</p><time>${escapeHtml(item.editedAt || '')}</time></article>`).join('') : '<p>Nenhuma versão anterior.</p>';
-      modal.hidden = false;
-    };
+    const closeMessageContextMenu = () => chatMenu.close();
+    chatMenu.attach({
+      root: threadBody,
+      bubbleSelector: '[data-message-bubble]',
+      triggerSelector: '[data-chat-menu-trigger]',
+      getContext: (bubble) => {
+        const index = Number(bubble.dataset.messageIndex ?? -1);
+        return conversations[activeId]?.messages?.[index] ? { key: String(index), index } : null;
+      },
+      isMine: ({ index }) => Boolean(conversations[activeId]?.messages?.[index]?.mine)
+    });
+
     const openMessageThread = (index) => {
       const panel = document.querySelector('[data-message-thread-panel]');
       const message = conversations[activeId]?.messages?.[index];
@@ -4291,123 +4193,6 @@
       panel.hidden = false;
       panel.querySelector('[data-message-thread-input]')?.focus();
     };
-
-    threadBody?.addEventListener('contextmenu', (event) => {
-      const bubble = event.target.closest('[data-message-bubble]');
-      if (!bubble) return;
-      event.preventDefault();
-      openMessageContextMenu(event, Number(bubble.dataset.messageIndex || -1));
-    });
-
-    // Seta no canto da bolha (passando o mouse) e toque longo no celular abrem o mesmo menu.
-    threadBody?.addEventListener('click', (event) => {
-      const trigger = event.target.closest('[data-message-menu-trigger]');
-      if (!trigger) return;
-      const bubble = trigger.closest('[data-message-bubble]');
-      event.preventDefault();
-      event.stopPropagation();
-      if (!bubble) return;
-      const menu = document.querySelector('[data-message-context-menu]');
-      const index = Number(bubble.dataset.messageIndex || -1);
-      if (menu && !menu.hidden && messageContextIndex === index) { closeMessageContextMenu(); return; }
-      openMessageContextMenu(event, index);
-    }, true);
-    let messageLongPressTimer = null;
-    const cancelMessageLongPress = () => { window.clearTimeout(messageLongPressTimer); messageLongPressTimer = null; };
-    threadBody?.addEventListener('pointerdown', (event) => {
-      if (event.pointerType !== 'touch' || event.target.closest('button, a, audio')) return;
-      const bubble = event.target.closest('[data-message-bubble]');
-      if (!bubble) return;
-      const startX = event.clientX;
-      const startY = event.clientY;
-      const move = (moveEvent) => { if (Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) > 10) { cancelMessageLongPress(); threadBody.removeEventListener('pointermove', move); } };
-      threadBody.addEventListener('pointermove', move);
-      cancelMessageLongPress();
-      messageLongPressTimer = window.setTimeout(() => {
-        threadBody.removeEventListener('pointermove', move);
-        openMessageContextMenu({ clientX: startX, clientY: startY }, Number(bubble.dataset.messageIndex || -1));
-      }, 450);
-    });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach((name) => threadBody?.addEventListener(name, cancelMessageLongPress));
-    // Só rolagem do usuário fecha o menu (o redesenho automático da conversa também rola e não deve fechá-lo).
-    ['wheel', 'touchmove'].forEach((name) => threadBody?.addEventListener(name, closeMessageContextMenu, { passive: true }));
-
-    document.querySelector('[data-message-context-menu]')?.addEventListener('click', async (event) => {
-      const reactionButton = event.target.closest('[data-advanced-message-reaction]');
-      if (reactionButton) {
-        const reactTarget = conversations[activeId]?.messages?.[messageContextIndex];
-        const emoji = reactionButton.dataset.advancedMessageReaction;
-        if (reactTarget && emoji) {
-          ensureMessageAdvancedState(reactTarget);
-          const userId = getCurrentUserId() || 'me';
-          const users = Array.isArray(reactTarget.reactions[emoji]) ? reactTarget.reactions[emoji] : [];
-          reactTarget.reactions[emoji] = users.includes(userId) ? users.filter(id => id !== userId) : users.concat(userId);
-          persistAdvancedConversation();
-          renderThread(activeId);
-        }
-        closeMessageContextMenu();
-        return;
-      }
-      const action = event.target.closest('[data-advanced-message-action]')?.dataset.advancedMessageAction;
-      const message = conversations[activeId]?.messages?.[messageContextIndex];
-      if (!action || !message) return;
-      closeMessageContextMenu();
-      if (action === 'reply') setReplyPreview(message);
-      if (action === 'thread') openMessageThread(messageContextIndex);
-      if (action === 'react') {
-        const emoji = await window.DokeDialog.prompt('Escolha o emoji da reação.', '👍', { title: 'Adicionar reação', label: 'Emoji', confirmText: 'Adicionar' });
-        if (emoji) {
-          ensureMessageAdvancedState(message);
-          const userId = getCurrentUserId() || 'me';
-          const users = Array.isArray(message.reactions[emoji]) ? message.reactions[emoji] : [];
-          message.reactions[emoji] = users.includes(userId) ? users.filter(id => id !== userId) : users.concat(userId);
-          persistAdvancedConversation();
-          renderThread(activeId);
-        }
-      }
-      if (action === 'edit' && message.mine && message.type !== 'image' && message.type !== 'audio') {
-        const nextText = await openMessageDialog({
-          title: 'Editar mensagem',
-          confirmText: 'Salvar',
-          bodyHtml: `<textarea class="doke-input messages-message-dialog__text" rows="4" maxlength="2000" aria-label="Mensagem">${escapeHtml(getMessageText(message))}</textarea>`,
-          collect: (dialog) => dialog.querySelector('textarea')?.value || ''
-        });
-        if (nextText && nextText.trim() && nextText.trim() !== getMessageText(message)) {
-          ensureMessageAdvancedState(message);
-          message.editHistory.push({ text: getMessageText(message), editedAt: new Date().toLocaleString('pt-BR') });
-          message.text = nextText.trim();
-          message.editedAt = new Date().toISOString();
-          persistAdvancedConversation();
-          renderThread(activeId);
-        }
-      }
-      if (action === 'pin') {
-        ensureMessageAdvancedState(message);
-        message.pinned = !message.pinned;
-        message.pinnedAt = message.pinned ? new Date().toISOString() : '';
-        persistAdvancedConversation();
-        renderThread(activeId);
-        showCopyToast(message.pinned ? 'Mensagem fixada' : 'Mensagem desafixada');
-      }
-      if (action === 'history') openMessageHistory(message);
-      if (action === 'forward') {
-        const targets = Object.entries(conversations).filter(([id]) => id !== activeId);
-        const targetId = await openMessageDialog({
-          title: 'Encaminhar para',
-          bodyHtml: targets.length
-            ? `<div class="messages-message-dialog__list">${targets.map(([id, c]) => `<button type="button" class="messages-message-dialog__option" data-dialog-option="${escapeHtml(id)}"><span>${escapeHtml(c.name)}</span></button>`).join('')}</div>`
-            : '<p class="messages-message-dialog__empty">Você ainda não tem outra conversa para receber esta mensagem.</p>'
-        });
-        const target = targets.find(([id]) => id === targetId);
-        if (target) {
-          const copy = { ...message, mine: true, author: 'Você', time: 'agora', forwardedFrom: message.mine ? 'Você' : message.author, reactions: {}, threadReplies: [], editHistory: [] };
-          target[1].messages.push(copy);
-          persistConversationMessage(target[0], copy);
-          showCopyToast('Mensagem encaminhada');
-        }
-      }
-      closeMessageContextMenu();
-    });
 
     root.querySelector('[data-message-pinned-jump]')?.addEventListener('click', () => {
       const banner = root.querySelector('[data-message-pinned-banner]');
@@ -4456,11 +4241,6 @@
       openMessageThread(activeThreadMessageIndex);
       renderThread(activeId);
     });
-    document.querySelectorAll('[data-message-history-close]').forEach(button => button.addEventListener('click', () => {
-      const modal = document.querySelector('[data-message-history-modal]');
-      if (modal) modal.hidden = true;
-    }));
-
     threadBody?.addEventListener("click", (event) => {
       const deliveryAction = event.target.closest('[data-message-delivery-retry], [data-message-delivery-cancel]');
       if (deliveryAction) {
@@ -4476,7 +4256,7 @@
       const playButton = event.target.closest("[data-audio-play]");
       if (playButton) {
         event.preventDefault();
-        toggleMessageAudio(playButton);
+        window.DokeChatAudio.toggle(playButton, audioPlayerOptions);
         return;
       }
       const speedButton = event.target.closest("[data-audio-speed]");
@@ -4485,10 +4265,7 @@
         const index = Number(bubble?.dataset.messageIndex || -1);
         const currentMessage = conversations[activeId]?.messages?.[index];
         if (!currentMessage || currentMessage.type !== "audio") return;
-        currentMessage.speed = currentMessage.speed === "1x" ? "1.5x" : currentMessage.speed === "1.5x" ? "2x" : "1x";
-        speedButton.textContent = currentMessage.speed;
-        const speedAudio = speedButton.closest(".message-bubble__audio")?.querySelector("[data-audio-element]");
-        if (speedAudio) speedAudio.playbackRate = parseFloat(currentMessage.speed) || 1;
+        currentMessage.speed = window.DokeChatAudio.cycleSpeed(speedButton);
         return;
       }
 
@@ -4946,9 +4723,6 @@
     root.querySelector('[data-messages-advanced-search-close]')?.addEventListener('click', () => {
       const panel = root.querySelector('[data-messages-advanced-search]');
       if (panel) panel.hidden = true;
-    });
-    document.addEventListener('click', (event) => {
-      if (!event.target.closest('[data-message-context-menu]') && !event.target.closest('[data-message-bubble]')) closeMessageContextMenu();
     });
 
     chargeForm?.addEventListener("submit", (event) => {

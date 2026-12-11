@@ -1,0 +1,172 @@
+/* Janela padrão do chat (assets/js/components/chat-dialog.js): editar, escolher destino, histórico. */
+.doke-chat-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 2700;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.doke-chat-dialog[hidden] {
+  display: none;
+}
+
+.doke-chat-dialog__backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(17, 39, 65, 0.42);
+}
+
+.doke-chat-dialog__panel {
+  position: relative;
+  inline-size: min(440px, 100%);
+  max-block-size: min(640px, calc(100dvh - 40px));
+  overflow: auto;
+  padding: 20px;
+  border: 0;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 18px 48px rgba(24, 75, 118, 0.22);
+}
+
+.doke-chat-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-block-end: 14px;
+}
+
+.doke-chat-dialog__header strong {
+  color: #12314f;
+  font-size: 1.05rem;
+}
+
+.doke-chat-dialog .doke-chat-dialog__close {
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(36, 95, 150, 0.08);
+  color: #245f96;
+  cursor: pointer;
+}
+
+.doke-chat-dialog .doke-chat-dialog__close svg {
+  inline-size: 18px;
+  block-size: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.doke-chat-dialog .doke-chat-dialog__text {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 110px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(36, 95, 150, 0.07);
+  box-shadow: none;
+  color: #12314f;
+  font: inherit;
+  resize: vertical;
+}
+
+.doke-chat-dialog .doke-chat-dialog__text:is(:focus, :focus-visible) {
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  background: rgba(36, 95, 150, 0.11);
+}
+
+.doke-chat-dialog__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-block-start: 16px;
+}
+
+.doke-chat-dialog__button {
+  min-block-size: 42px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #1d3750;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.doke-chat-dialog__button:is(:hover, :focus-visible) {
+  background: rgba(36, 95, 150, 0.08);
+  outline: 0;
+}
+
+.doke-chat-dialog__button--primary {
+  background: linear-gradient(135deg, #2a6aa6, #184b76);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(24, 75, 118, 0.22);
+}
+
+.doke-chat-dialog__button--primary:is(:hover, :focus-visible) {
+  background: linear-gradient(135deg, #2a6aa6, #184b76);
+  filter: brightness(1.06);
+}
+
+.doke-chat-dialog__list {
+  display: grid;
+  gap: 4px;
+  max-block-size: 320px;
+  overflow: auto;
+}
+
+.doke-chat-dialog__option {
+  display: flex;
+  align-items: center;
+  inline-size: 100%;
+  min-block-size: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #12314f;
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+
+.doke-chat-dialog__option:is(:hover, :focus-visible) {
+  background: rgba(36, 95, 150, 0.09);
+  outline: 0;
+}
+
+.doke-chat-dialog__entry {
+  padding: 12px;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(36, 95, 150, 0.06);
+}
+
+.doke-chat-dialog__entry p {
+  margin: 0 0 8px;
+}
+
+.doke-chat-dialog__entry time {
+  color: #7187a1;
+  font-size: 0.72rem;
+}
+
+.doke-chat-dialog__empty {
+  margin: 0;
+  color: #5d7796;
+}

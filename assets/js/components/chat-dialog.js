@@ -1,0 +1,74 @@
+/* Janela padrão do chat: editar, escolher destino, ver histórico.
+   Não conhece páginas nem dados: a página passa o conteúdo e recebe a resposta. */
+(() => {
+  if (window.DokeChatDialog) return;
+
+  const CLOSE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]
+  ));
+
+  // Resolve com o valor de collect() ao confirmar, com o id da opção escolhida, ou com null ao fechar.
+  const open = ({ title, bodyHtml, confirmText = '', cancelText = 'Cancelar', collect = null }) => new Promise((resolve) => {
+    document.querySelector('[data-doke-chat-dialog]')?.remove();
+    const previousFocus = document.activeElement;
+    const dialog = document.createElement('div');
+    dialog.className = 'doke-chat-dialog';
+    dialog.dataset.dokeChatDialog = '';
+    dialog.innerHTML = `<button class="doke-chat-dialog__backdrop" type="button" data-dialog-close aria-label="Fechar"></button>
+      <section class="doke-chat-dialog__panel" role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}">
+        <header class="doke-chat-dialog__header"><strong>${escapeHtml(title)}</strong><button class="doke-close-button doke-icon-btn doke-icon-btn--flat doke-chat-dialog__close" type="button" data-dialog-close aria-label="Fechar">${CLOSE_ICON}</button></header>
+        <div class="doke-chat-dialog__body">${bodyHtml}</div>
+        ${confirmText ? `<footer class="doke-chat-dialog__footer"><button class="doke-chat-dialog__button" type="button" data-dialog-close>${escapeHtml(cancelText)}</button><button class="doke-chat-dialog__button doke-chat-dialog__button--primary" type="button" data-dialog-confirm>${escapeHtml(confirmText)}</button></footer>` : ''}
+      </section>`;
+    document.body.appendChild(dialog);
+
+    const finish = (value) => {
+      dialog.remove();
+      if (previousFocus && previousFocus.isConnected && typeof previousFocus.focus === 'function') previousFocus.focus({ preventScroll: true });
+      resolve(value);
+    };
+    dialog.addEventListener('click', (event) => {
+      if (event.target.closest('[data-dialog-close]')) { finish(null); return; }
+      const option = event.target.closest('[data-dialog-option]');
+      if (option) { finish(option.dataset.dialogOption); return; }
+      if (event.target.closest('[data-dialog-confirm]')) finish(collect ? collect(dialog) : true);
+    });
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') { event.stopPropagation(); finish(null); return; }
+      if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && collect) { event.preventDefault(); finish(collect(dialog)); return; }
+      if (event.key !== 'Tab') return;
+      const focusable = Array.from(dialog.querySelectorAll('button, textarea, input, [tabindex]:not([tabindex="-1"])')).filter((node) => !node.disabled);
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    });
+    (dialog.querySelector('textarea, input, [data-dialog-option]') || dialog.querySelector('[data-dialog-confirm], [data-dialog-close]'))?.focus({ preventScroll: true });
+  });
+
+  const askText = ({ title, value = '', confirmText = 'Salvar', maxLength = 2000, label = 'Mensagem' }) => open({
+    title,
+    confirmText,
+    bodyHtml: `<textarea class="doke-chat-dialog__text" rows="4" maxlength="${Number(maxLength) || 2000}" aria-label="${escapeHtml(label)}">${escapeHtml(value)}</textarea>`,
+    collect: (dialog) => dialog.querySelector('textarea')?.value || ''
+  });
+
+  const chooseOne = ({ title, options = [], emptyText = 'Nenhuma opção disponível.' }) => open({
+    title,
+    bodyHtml: options.length
+      ? `<div class="doke-chat-dialog__list">${options.map((item) => `<button type="button" class="doke-chat-dialog__option" data-dialog-option="${escapeHtml(item.id)}"><span>${escapeHtml(item.label)}</span></button>`).join('')}</div>`
+      : `<p class="doke-chat-dialog__empty">${escapeHtml(emptyText)}</p>`
+  });
+
+  // entries: [{ text, meta }]
+  const showEntries = ({ title, entries = [], emptyText = 'Nada para mostrar.' }) => open({
+    title,
+    bodyHtml: entries.length
+      ? `<div class="doke-chat-dialog__list">${entries.map((entry) => `<article class="doke-chat-dialog__entry"><p>${escapeHtml(entry.text)}</p><time>${escapeHtml(entry.meta || '')}</time></article>`).join('')}</div>`
+      : `<p class="doke-chat-dialog__empty">${escapeHtml(emptyText)}</p>`
+  });
+
+  window.DokeChatDialog = Object.freeze({ open, askText, chooseOne, showEntries });
+})();
