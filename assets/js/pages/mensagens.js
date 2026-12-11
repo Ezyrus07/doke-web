@@ -2201,15 +2201,15 @@
             <span class="messages-order-card__category">${escapeHtml(order.serviceCategory || order.category || 'Serviço')}</span>
             <h2 class="doke-order-card__title">${escapeHtml(order.title || 'Pedido de serviço')}</h2>
             <p class="messages-order-card__scope">${escapeHtml(scope)}</p>
-            <dl class="messages-order-card__facts">
-              <div><dt>${escapeHtml(peerLabel)}</dt><dd>${escapeHtml(peerName)}</dd></div>
-              <div><dt>Estimativa</dt><dd>${escapeHtml(order.budget || order.servicePriceLabel || 'A definir')}</dd></div>
-              <div><dt>Local</dt><dd>${escapeHtml(order.location || order.serviceRegion || 'A combinar')}</dd></div>
-              ${schedulePresentation?.value ? `<div class="messages-order-card__fact-wide" data-schedule-authority="${escapeHtml(schedulePresentation.authority || 'none')}"><dt>${escapeHtml(schedulePresentation.title || 'Agenda do pedido')}</dt><dd>${escapeHtml(schedulePresentation.value)}</dd></div>` : ``}
-              <div><dt>Anexos</dt><dd>${attachmentCount ? `${attachmentCount} arquivo${attachmentCount === 1 ? '' : 's'}` : 'Nenhum'}</dd></div>
-            </dl>
-            ${included.length ? `<div class="messages-order-card__included"><strong>Incluído no serviço</strong><span>${included.map(escapeHtml).join(' • ')}</span></div>` : ``}
           </div>
+            <dl class="messages-order-card__facts">
+            <div><dt>${escapeHtml(peerLabel)}</dt><dd>${escapeHtml(peerName)}</dd></div>
+            <div><dt>Estimativa</dt><dd>${escapeHtml(order.budget || order.servicePriceLabel || 'A definir')}</dd></div>
+            <div><dt>Local</dt><dd>${escapeHtml(order.location || order.serviceRegion || 'A combinar')}</dd></div>
+            ${schedulePresentation?.value ? `<div class="messages-order-card__fact-wide" data-schedule-authority="${escapeHtml(schedulePresentation.authority || 'none')}"><dt>${escapeHtml(schedulePresentation.title || 'Agenda do pedido')}</dt><dd>${escapeHtml(schedulePresentation.value)}</dd></div>` : ``}
+            <div><dt>Anexos</dt><dd>${attachmentCount ? `${attachmentCount} arquivo${attachmentCount === 1 ? '' : 's'}` : 'Nenhum'}</dd></div>
+          </dl>
+          ${included.length ? `<div class="messages-order-card__included"><strong>Incluído no serviço</strong><span>${included.map(escapeHtml).join(' • ')}</span></div>` : ``}
           <div class="messages-order-card__actions doke-order-card__actions">
             <button class="messages-order-card__button messages-order-card__button--ghost doke-btn doke-btn--ghost" type="button" data-messages-open-order-detail>Ver detalhes</button>
             ${canDecline ? `<button class="messages-order-card__button doke-btn doke-btn--ghost" type="button" data-messages-decline-order>${professionalView ? "Recusar" : "Recusar proposta"}</button>` : ""}
