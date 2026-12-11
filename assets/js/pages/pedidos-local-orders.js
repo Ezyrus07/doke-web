@@ -1046,6 +1046,11 @@
           else window.location.assign(target);
         }).catch(function (error) {
           if (acceptAuthority !== presentationAuthority(getCurrentUser())) return;
+          if (error && error.code === 'DOKE_ORDER_ACCEPTED_CONVERSATION_PENDING') {
+            scheduleRender({ force: true });
+            window.DokeDialog.alert(error.message);
+            return;
+          }
           acceptButton.disabled = false;
           acceptButton.removeAttribute('aria-disabled');
           acceptLabel.textContent = 'Aceitar pedido';

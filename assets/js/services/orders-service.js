@@ -1134,8 +1134,16 @@ function extractIdempotencyKey(payload, options) {
       // The browser must not deny a valid command based only on the account's primary role.
 
       return ordersBoundaryAction(getApiActionForStatus(normalizedStatus), apiPayload).then(function (saved) {
+        // The order is already saved here. A conversation failure must not be
+        // reported as a failed acceptance.
+        var conversationPending = null;
         var conversationTask = normalizedStatus === 'accepted'
-          ? ensureAcceptedConversation(saved, options)
+          ? ensureAcceptedConversation(saved, options).catch(function (cause) {
+              conversationPending = new Error('Pedido aceito. A conversa com o cliente ainda não está disponível.');
+              conversationPending.code = 'DOKE_ORDER_ACCEPTED_CONVERSATION_PENDING';
+              conversationPending.cause = cause;
+              return null;
+            })
           : Promise.resolve(null);
         return conversationTask.then(function (conversation) {
           document.dispatchEvent(new CustomEvent('doke:order-status-changed', {
@@ -1146,6 +1154,7 @@ function extractIdempotencyKey(payload, options) {
               provider: 'api'
             }
           }));
+          if (conversationPending) throw conversationPending;
           return saved;
         });
       });
