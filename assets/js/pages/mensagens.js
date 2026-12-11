@@ -2805,13 +2805,19 @@
         menu.hidden = true;
         menu.setAttribute('role', 'menu');
         menu.innerHTML = `
-          <button class="doke-btn doke-btn--ghost" type="button" data-advanced-message-action="reply">Responder</button>
-          <button class="doke-btn doke-btn--ghost" type="button" data-advanced-message-action="thread">Responder em thread</button>
-          <button class="doke-btn doke-btn--ghost" type="button" data-advanced-message-action="react">Reagir</button>
-          <button class="doke-btn doke-btn--ghost" type="button" data-advanced-message-action="forward">Encaminhar</button>
-          <button class="doke-btn doke-btn--ghost" type="button" data-advanced-message-action="pin">Fixar mensagem</button>
-          <button class="doke-btn doke-btn--ghost" type="button" data-advanced-message-action="history">Histórico de edição</button>
-          <button class="doke-btn doke-btn--ghost" type="button" data-advanced-message-action="edit">Editar</button>`;
+          <div class="messages-message-menu__reactions" role="group" aria-label="Reagir rapidamente">
+            <button type="button" data-advanced-message-reaction="👍" aria-label="Reagir com 👍">👍</button>
+            <button type="button" data-advanced-message-reaction="❤️" aria-label="Reagir com ❤️">❤️</button>
+            <button type="button" data-advanced-message-reaction="😂" aria-label="Reagir com 😂">😂</button>
+            <button type="button" data-advanced-message-reaction="😮" aria-label="Reagir com 😮">😮</button>
+            <button type="button" data-advanced-message-reaction="🙏" aria-label="Reagir com 🙏">🙏</button>
+          </div>
+          <button class="doke-btn doke-btn--ghost" type="button" role="menuitem" data-advanced-message-action="reply"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 7 4 12l5 5"/><path d="M4 12h9a7 7 0 0 1 7 7"/></svg><span>Responder</span></button>
+          <button class="doke-btn doke-btn--ghost" type="button" role="menuitem" data-advanced-message-action="thread"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5h14v10H9l-4 4z"/></svg><span>Responder em thread</span></button>
+          <button class="doke-btn doke-btn--ghost" type="button" role="menuitem" data-advanced-message-action="forward"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 7 5 5-5 5"/><path d="M20 12h-9a7 7 0 0 0-7 7"/></svg><span>Encaminhar</span></button>
+          <button class="doke-btn doke-btn--ghost" type="button" role="menuitem" data-advanced-message-action="pin"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg><span data-advanced-pin-label>Fixar mensagem</span></button>
+          <button class="doke-btn doke-btn--ghost" type="button" role="menuitem" data-advanced-message-action="edit"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>Editar</span></button>
+          <button class="doke-btn doke-btn--ghost" type="button" role="menuitem" data-advanced-message-action="history"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/><path d="M12 8v5l3 2"/></svg><span>Histórico de edição</span></button>`;
         document.body.appendChild(menu);
       }
       if (!root.querySelector('[data-message-pinned-banner]')) {
@@ -3114,6 +3120,7 @@
         <article class="message-row has-author-avatar${message.mine ? " message-row--me" : ""}${isFinancialMessage(conversation, message) ? " message-row--charge" : ""}${message.groupStart ? " is-message-group-start" : " is-message-group-continuation"}" data-message-index="${message.originalIndex}">
           ${renderMessageAuthorAvatar(message.resolvedAuthor)}
           <div class="message-bubble doke-selectable-card${message.mine ? " message-bubble--me" : ""}${message.type === "image" ? " message-bubble--image-only" : ""}${isFinancialMessage(conversation, message) ? " message-bubble--charge" : ""}${message.pinned ? " is-message-pinned" : ""}${selectedMessageIndexes.has(message.originalIndex) ? " is-selected" : ""}" data-message-bubble data-message-index="${message.originalIndex}" role="${message.deliveryState ? 'group' : 'option'}" tabindex="0" ${message.deliveryState ? 'aria-label="Mensagem enviada por você"' : `aria-selected="${selectedMessageIndexes.has(message.originalIndex) ? "true" : "false"}"`}>
+            <button class="message-bubble__menu-trigger" type="button" data-message-menu-trigger aria-label="Opções da mensagem" aria-haspopup="menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 10 5 5 5-5"/></svg></button>
             <div class="message-bubble__meta">
               <span>${escapeHtml(message.mine ? "Você" : message.resolvedAuthor.name)}</span>
               <span>${message.time}</span>
@@ -4179,10 +4186,26 @@
       const history = menu.querySelector('[data-advanced-message-action="history"]');
       if (history) history.hidden = !Array.isArray(message.editHistory) || !message.editHistory.length;
       const pin = menu.querySelector('[data-advanced-message-action="pin"]');
-      if (pin) pin.textContent = message.pinned ? 'Desfixar mensagem' : 'Fixar mensagem';
-      menu.style.left = `${Math.min(event.clientX, window.innerWidth - 240)}px`;
-      menu.style.top = `${Math.min(event.clientY, window.innerHeight - 300)}px`;
+      const pinLabel = pin?.querySelector('[data-advanced-pin-label]');
+      if (pinLabel) pinLabel.textContent = message.pinned ? 'Desfixar mensagem' : 'Fixar mensagem';
+      // Como no WhatsApp: o menu nasce junto da bolha (alinhado ao lado dela) e nunca sai da tela.
       menu.hidden = false;
+      menu.style.visibility = 'hidden';
+      const bubble = threadBody?.querySelector(`[data-message-bubble][data-message-index="${index}"]`);
+      const rect = bubble?.getBoundingClientRect();
+      const width = menu.offsetWidth;
+      const height = menu.offsetHeight;
+      const margin = 8;
+      const bottomLimit = window.innerHeight - (window.innerWidth <= 760 ? 84 : margin);
+      let left = rect ? (message.mine ? rect.right - width : rect.left) : event.clientX;
+      left = Math.max(margin, Math.min(left, window.innerWidth - width - margin));
+      let top = rect ? rect.bottom + 6 : event.clientY;
+      if (rect && top + height > bottomLimit) top = rect.top - height - 6;
+      if (top < margin || top + height > bottomLimit) top = Math.max(margin, Math.min(event.clientY || margin, bottomLimit - height));
+      menu.style.left = `${left}px`;
+      menu.style.top = `${top}px`;
+      menu.style.visibility = '';
+      menu.querySelector('[data-advanced-message-action]:not([hidden])')?.focus({ preventScroll: true });
     };
     const openMessageHistory = (message) => {
       const modal = document.querySelector('[data-message-history-modal]');
@@ -4213,7 +4236,55 @@
       openMessageContextMenu(event, Number(bubble.dataset.messageIndex || -1));
     });
 
+    // Seta no canto da bolha (passando o mouse) e toque longo no celular abrem o mesmo menu.
+    threadBody?.addEventListener('click', (event) => {
+      const trigger = event.target.closest('[data-message-menu-trigger]');
+      if (!trigger) return;
+      const bubble = trigger.closest('[data-message-bubble]');
+      event.preventDefault();
+      event.stopPropagation();
+      if (!bubble) return;
+      const menu = document.querySelector('[data-message-context-menu]');
+      const index = Number(bubble.dataset.messageIndex || -1);
+      if (menu && !menu.hidden && messageContextIndex === index) { closeMessageContextMenu(); return; }
+      openMessageContextMenu(event, index);
+    }, true);
+    let messageLongPressTimer = null;
+    const cancelMessageLongPress = () => { window.clearTimeout(messageLongPressTimer); messageLongPressTimer = null; };
+    threadBody?.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'touch' || event.target.closest('button, a, audio')) return;
+      const bubble = event.target.closest('[data-message-bubble]');
+      if (!bubble) return;
+      const startX = event.clientX;
+      const startY = event.clientY;
+      const move = (moveEvent) => { if (Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) > 10) { cancelMessageLongPress(); threadBody.removeEventListener('pointermove', move); } };
+      threadBody.addEventListener('pointermove', move);
+      cancelMessageLongPress();
+      messageLongPressTimer = window.setTimeout(() => {
+        threadBody.removeEventListener('pointermove', move);
+        openMessageContextMenu({ clientX: startX, clientY: startY }, Number(bubble.dataset.messageIndex || -1));
+      }, 450);
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((name) => threadBody?.addEventListener(name, cancelMessageLongPress));
+    // Só rolagem do usuário fecha o menu (o redesenho automático da conversa também rola e não deve fechá-lo).
+    ['wheel', 'touchmove'].forEach((name) => threadBody?.addEventListener(name, closeMessageContextMenu, { passive: true }));
+
     document.querySelector('[data-message-context-menu]')?.addEventListener('click', async (event) => {
+      const reactionButton = event.target.closest('[data-advanced-message-reaction]');
+      if (reactionButton) {
+        const reactTarget = conversations[activeId]?.messages?.[messageContextIndex];
+        const emoji = reactionButton.dataset.advancedMessageReaction;
+        if (reactTarget && emoji) {
+          ensureMessageAdvancedState(reactTarget);
+          const userId = getCurrentUserId() || 'me';
+          const users = Array.isArray(reactTarget.reactions[emoji]) ? reactTarget.reactions[emoji] : [];
+          reactTarget.reactions[emoji] = users.includes(userId) ? users.filter(id => id !== userId) : users.concat(userId);
+          persistAdvancedConversation();
+          renderThread(activeId);
+        }
+        closeMessageContextMenu();
+        return;
+      }
       const action = event.target.closest('[data-advanced-message-action]')?.dataset.advancedMessageAction;
       const message = conversations[activeId]?.messages?.[messageContextIndex];
       if (!action || !message) return;
@@ -4488,6 +4559,7 @@
       closeThreadCallMenu();
       closeThreadMoreMenu();
       closeReceiptModal();
+      closeMessageContextMenu();
     });
 
     document.addEventListener("click", (event) => {
