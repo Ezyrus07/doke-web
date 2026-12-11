@@ -874,6 +874,43 @@ body.messages-page-shell button.message-bubble__audio-play:disabled {
   opacity: 0.6;
 }
 
-body.messages-page-shell .message-bubble__audio:has([data-audio-element]) {
-  min-inline-size: min(240px, 100%);
+/* Cartão de áudio compacto, com largura fixa: trocar a velocidade não muda o tamanho. */
+body.messages-page-shell .message-bubble__audio {
+  grid-template-columns: 32px 64px auto 40px;
+  gap: 8px;
+}
+
+body.messages-page-shell .message-bubble__audio-play {
+  width: 32px;
+}
+
+body.messages-page-shell .message-bubble__audio-meta {
+  min-inline-size: 38px;
+  font-variant-numeric: tabular-nums;
+}
+
+body.messages-page-shell .message-bubble__audio-speed,
+body.messages-page-shell .message-bubble--me .message-bubble__audio-speed {
+  inline-size: 40px;
+  min-inline-size: 40px;
+  padding: 0;
+  border: 0;
+  background: rgba(36, 95, 150, 0.1);
+  color: var(--messages-accent-strong, #1d4f82);
+  text-align: center;
+  justify-content: center;
+}
+
+/* Gravando áudio: mesma superfície simples da bandeja de anexo. */
+body.messages-page-shell form.messages-composer.doke-chat-composer.has-composer-draft > .messages-audio-draft:not([hidden]) {
+  border: 0;
+  border-radius: 16px;
+  background: rgba(36, 95, 150, 0.07);
+  box-shadow: none;
+}
+
+body.messages-page-shell .messages-composer .messages-audio-draft__cancel {
+  border: 0;
+  background: rgba(36, 95, 150, 0.09);
+  box-shadow: none;
 }

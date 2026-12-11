@@ -2958,7 +2958,8 @@
         audio.addEventListener("pause", sync);
         audio.addEventListener("ended", () => { box.style.setProperty("--audio-progress", "0%"); sync(); });
         audio.addEventListener("timeupdate", () => {
-          const total = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+          // Gravações do navegador chegam sem duração no arquivo (Infinity): usa a duração informada no envio.
+          const total = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : Number(box.dataset.audioSeconds) || 0;
           box.style.setProperty("--audio-progress", total ? `${Math.min(100, (audio.currentTime / total) * 100)}%` : "0%");
         });
         audio.addEventListener("error", () => showCopyToast("Não foi possível tocar o áudio. Reabra a conversa e tente de novo."));
@@ -3096,7 +3097,7 @@
             </div>` : ""}
             ${message.forwardedFrom ? `<div class="message-bubble__forwarded">Encaminhada de ${escapeHtml(message.forwardedFrom)}</div>` : ""}
             ${message.type === "audio" ? `
-            <div class="message-bubble__audio"${message.attachment?.url ? " data-audio-ready" : ""}>
+            <div class="message-bubble__audio"${message.attachment?.url ? " data-audio-ready" : ""} data-audio-seconds="${Number(message.attachment?.duration) || 0}">
               ${message.attachment?.path ? `<audio preload="none" data-audio-element src="${escapeHtml(message.attachment.url || "")}"></audio>` : ""}
               ${message.attachment?.path ? `<button class="message-bubble__audio-play" type="button" data-audio-play aria-label="Ouvir áudio"${message.attachment.url ? "" : " disabled"}>▶</button>` : `<span class="message-bubble__audio-play">▶</span>`}
               <span class="message-bubble__audio-track"></span>
