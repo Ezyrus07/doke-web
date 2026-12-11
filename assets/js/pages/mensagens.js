@@ -2960,11 +2960,51 @@
       const sync = () => { button.textContent = audio.paused ? "▶" : "⏸"; };
       audio.addEventListener("play", sync);
       audio.addEventListener("pause", sync);
-      audio.addEventListener("ended", () => { box.style.setProperty("--audio-progress", "0%"); sync(); });
-      audio.addEventListener("timeupdate", () => {
-        // Gravações do navegador chegam sem duração no arquivo (Infinity): usa a duração informada no envio.
-        const total = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : Number(box.dataset.audioSeconds) || 0;
-        box.style.setProperty("--audio-progress", total ? `${Math.min(100, (audio.currentTime / total) * 100)}%` : "0%");
+      const timeLabel = box.querySelector("[data-audio-time]");
+      const track = box.querySelector("[data-audio-track]");
+      const formatClock = (seconds) => {
+        const whole = Math.max(0, Math.floor(seconds || 0));
+        return `${String(Math.floor(whole / 60)).padStart(2, "0")}:${String(whole % 60).padStart(2, "0")}`;
+      };
+      // Gravações do navegador chegam sem duração no arquivo (Infinity): usa a duração informada no envio.
+      const totalSeconds = () => (Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : Number(box.dataset.audioSeconds) || 0);
+      const paint = () => {
+        const total = totalSeconds();
+        const percent = total ? Math.min(100, (audio.currentTime / total) * 100) : 0;
+        box.style.setProperty("--audio-progress", `${percent}%`);
+        track?.setAttribute("aria-valuenow", String(Math.round(percent)));
+        // Tocando ou pausado no meio: mostra o tempo que passou; parado no início: a duração total.
+        if (timeLabel) timeLabel.textContent = audio.currentTime > 0.05 ? formatClock(audio.currentTime) : (timeLabel.dataset.audioTotal || formatClock(total));
+      };
+      audio.addEventListener("ended", () => { audio.currentTime = 0; paint(); sync(); });
+      audio.addEventListener("timeupdate", paint);
+      audio.addEventListener("loadedmetadata", paint);
+      const seekTo = (clientX) => {
+        const total = totalSeconds();
+        if (!track || !total || !audio.getAttribute("src")) return;
+        const rect = track.getBoundingClientRect();
+        const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / (rect.width || 1)));
+        audio.currentTime = ratio * total;
+        paint();
+      };
+      track?.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (!audio.getAttribute("src")) return;
+        track.setPointerCapture?.(event.pointerId);
+        seekTo(event.clientX);
+        const move = (moveEvent) => seekTo(moveEvent.clientX);
+        const end = () => { track.removeEventListener("pointermove", move); track.removeEventListener("pointerup", end); track.removeEventListener("pointercancel", end); };
+        track.addEventListener("pointermove", move);
+        track.addEventListener("pointerup", end);
+        track.addEventListener("pointercancel", end);
+      });
+      track?.addEventListener("keydown", (event) => {
+        const step = event.key === "ArrowRight" ? 5 : event.key === "ArrowLeft" ? -5 : 0;
+        if (!step) return;
+        event.preventDefault();
+        audio.currentTime = Math.min(totalSeconds(), Math.max(0, audio.currentTime + step));
+        paint();
       });
       audio.addEventListener("error", () => showCopyToast("Não foi possível tocar o áudio. Reabra a conversa e tente de novo."));
     };
@@ -3134,9 +3174,9 @@
             <div class="message-bubble__audio"${message.attachment?.url ? " data-audio-ready" : ""} data-audio-seconds="${Number(message.attachment?.duration) || 0}">
               ${message.attachment?.path ? `<audio preload="none" data-audio-element src="${escapeHtml(message.attachment.url || "")}"></audio>` : ""}
               ${message.attachment?.path ? `<button class="message-bubble__audio-play" type="button" data-audio-play aria-label="Ouvir áudio"${message.attachment.url ? "" : " disabled"}>▶</button>` : `<span class="message-bubble__audio-play">▶</span>`}
-              <span class="message-bubble__audio-track"></span>
+              <span class="message-bubble__audio-track" data-audio-track role="slider" tabindex="0" aria-label="Posição do áudio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span>
               <span class="message-bubble__audio-meta">
-                <span>${message.duration || "00:00"}</span>
+                <span data-audio-time data-audio-total="${escapeHtml(message.duration || "00:00")}">${message.duration || "00:00"}</span>
               </span>
               <button class="message-bubble__audio-speed doke-btn doke-btn--ghost doke-btn--sm" type="button" data-audio-speed>${message.speed || "1x"}</button>
             </div>` : message.type === "image" ? renderMessageImageAttachment(message) : message.type === "attachment" ? renderMessageFileAttachment(message) : `<p>${escapeHtml(message.text)}</p>`}
@@ -4432,6 +4472,7 @@
         return;
       }
       const bubble = event.target.closest("[data-message-bubble]");
+      if (event.target.closest("[data-audio-track]")) return;
       const playButton = event.target.closest("[data-audio-play]");
       if (playButton) {
         event.preventDefault();
