@@ -713,6 +713,9 @@
 
   const getMessagePreview = (message, conversation = null) => {
     if (!message) return "";
+    // Mensagem própria ainda sem confirmação do servidor não pode parecer entregue na lista.
+    if (message.deliveryState === "pending") return "Enviando…";
+    if (["recoverable", "conflict", "cancelled"].includes(message.deliveryState)) return "Não enviada";
     if (message.type === "audio") return "Áudio enviado";
     if (message.type === "image") return "Imagem enviada";
     if (message.type === "attachment") return message.attachment?.name || message.attachments?.[0]?.name || "Arquivo enviado";

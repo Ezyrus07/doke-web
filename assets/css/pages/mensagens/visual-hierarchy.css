@@ -716,3 +716,19 @@ body[data-page="mensagens"].messages-page-shell .message-item__preview {
   margin-top: 2px;
   font-size: 0.86rem;
 }
+
+/* Falha de envio: uma ação principal e uma secundária, no padrão dos botões do site. */
+body[data-page="mensagens"].messages-page-shell .message-delivery__actions .doke-btn {
+  min-height: 36px;
+  padding-inline: 14px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(36, 95, 150, 0.09);
+  color: var(--messages-accent-strong, #1f4f7d);
+  font-weight: 700;
+}
+
+body[data-page="mensagens"].messages-page-shell .message-delivery__actions .doke-btn[data-message-delivery-retry] {
+  background: linear-gradient(135deg, #2a6fa9, var(--color-primary-deep, #103b63));
+  color: #fff;
+}
