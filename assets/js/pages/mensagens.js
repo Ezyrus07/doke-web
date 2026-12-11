@@ -551,7 +551,7 @@
   };
 
   const deliveryLabels = {
-    pending: 'Enviando… Se a conexão falhar, tentaremos novamente.',
+    pending: 'Enviando…',
     recoverable: 'Ainda não recebemos a confirmação. A mensagem pode ter sido entregue.',
     confirmed: 'Enviada',
     conflict: 'Não foi possível confirmar esta mensagem. Confira a conversa antes de enviar outra.',
@@ -597,7 +597,8 @@
   const renderMessageDelivery = (message) => {
     if (!message.deliveryState) return '';
     const key = escapeHtml(message.deliveryCommandId);
-    const canCancel = ['pending', 'recoverable'].includes(message.deliveryState);
+    // Enquanto envia, só o aviso curto; as ações aparecem se o envio não for confirmado.
+    const canCancel = message.deliveryState === 'recoverable';
     return `<div class="message-delivery" data-message-delivery="${escapeHtml(message.deliveryState)}">
       <span class="message-delivery__status">${deliveryLabels[message.deliveryState] || ''}</span>
       ${canCancel ? `<div class="message-delivery__actions">
