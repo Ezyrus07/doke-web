@@ -575,6 +575,22 @@
     </div>`;
   };
 
+  // O servidor entrega o histórico com o estado de cada mensagem; o que ainda não foi
+  // lido e veio do outro lado é o que conta como não lida. Só vale com a API ativa:
+  // a conversa aberta é marcada como lida por renderThread.
+  const countUnreadFromServer = (conversation) => {
+    if (window.Doke?.services?.messages?.getMessagesProviderStatus?.().messagesApiActive !== true) return 0;
+    const me = String(getCurrentUserId() || "");
+    if (!me) return 0;
+    return (conversation?.messages || []).filter((message) => {
+      const sender = String(message?.senderId || message?.authorId || "");
+      if (!sender || sender === me) return false;
+      if (message?.read === true) return false;
+      const status = String(message?.status || "sent");
+      return status === "sent" || status === "delivered";
+    }).length;
+  };
+
   const mapLocalConversation = (conversation) => {
     const order = conversation?.order || {};
     const hasOrderContext = Boolean(conversation?.orderId || order.id);
@@ -585,7 +601,7 @@
       name: conversation?.name || conversation?.peerName || "Profissional Doke",
       peerRole: conversation?.peerRole || "professional",
       lastSeen: conversation?.lastSeen || "Conversa do pedido",
-      unread: Number(conversation?.unread || conversation?.unreadCount || 0),
+      unread: Number(conversation?.unread || conversation?.unreadCount || 0) || countUnreadFromServer(conversation),
       group: hasOrderContext ? "orders" : conversation?.group || "contacts",
       orderId: conversation?.orderId || order.id || "",
       orderLink: conversation?.orderLink,
@@ -2924,7 +2940,9 @@
       const previousScrollTop = threadBody.scrollTop;
       const { scrollTo = isSameThread ? "preserve" : "start", openOnMobile = false } = options;
       activeId = id;
-      if (conversation.unread) {
+      // No celular, a conversa só conta como lida quando a tela dela está aberta; só aparecer na lista não basta.
+      const threadIsVisible = !isCompactThreadViewport() || openOnMobile || root.dataset.messagesMode === "thread";
+      if (conversation.unread && threadIsVisible) {
         conversation.unread = 0;
         window.Doke?.services?.messages?.markAsRead?.(id)?.catch?.((error) => console.warn("[DokeMessages:markAsRead]", error));
       }
