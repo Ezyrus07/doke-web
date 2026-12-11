@@ -228,30 +228,40 @@ body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__a
   min-width: 0;
 }
 
+/* Same controls as the profile service toolbar: tonal secondary actions and
+   one gradient primary action. */
 body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: auto;
-  min-height: 40px;
-  padding-inline: 16px;
-  border: 1px solid rgba(194, 212, 230, 0.96);
-  border-radius: var(--radius-base);
-  background: #fff;
-  color: #153b68;
-  font-size: 0.82rem;
-  font-weight: 800;
+  min-height: 38px;
+  padding-inline: 15px;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(36, 95, 150, 0.067);
+  color: #123454;
+  font-size: 0.84rem;
+  font-weight: 600;
   box-shadow: none;
 }
 
+body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__button:not(:disabled):hover {
+  background: rgba(36, 95, 150, 0.12);
+}
+
 body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__button.doke-btn--primary {
-  border-color: #1f5f9f;
-  background: #1f5f9f;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #2a6fa9 0%, var(--color-primary-deep, #103b63) 100%);
   color: #fff;
+  box-shadow: 0 10px 22px rgba(27, 75, 121, 0.18);
+}
+
+body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__button.doke-btn--primary:not(:disabled):hover {
+  background: linear-gradient(135deg, #245f93 0%, var(--color-primary-deep, #103b63) 100%);
 }
 
 body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__button:disabled {
-  background: var(--doke-surface-muted, #f2f5f9);
   color: #6b829c;
 }
 
@@ -280,6 +290,7 @@ body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__b
 
   body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__button {
     flex: 1 1 130px;
+    min-height: 44px;
   }
 }
 
