@@ -2824,7 +2824,7 @@
         banner.className = 'messages-pinned-banner';
         banner.dataset.messagePinnedBanner = '';
         banner.hidden = true;
-        banner.innerHTML = `<button class="messages-pinned-banner__main" type="button" data-message-pinned-jump><span class="messages-pinned-banner__icon" aria-hidden="true">⌖</span><span class="messages-pinned-banner__content"><strong data-message-pinned-author>Mensagem fixada</strong><span data-message-pinned-preview></span></span></button><span class="messages-pinned-banner__position" data-message-pinned-position></span><span class="messages-pinned-banner__nav"><button type="button" class="doke-icon-btn doke-icon-btn--flat" data-message-pinned-prev aria-label="Mensagem fixada anterior">‹</button><button type="button" class="doke-icon-btn doke-icon-btn--flat" data-message-pinned-next aria-label="Próxima mensagem fixada">›</button></span>`;
+        banner.innerHTML = `<button class="messages-pinned-banner__main" type="button" data-message-pinned-jump><span class="messages-pinned-banner__icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg></span><span class="messages-pinned-banner__content"><strong data-message-pinned-author>Mensagem fixada</strong><span data-message-pinned-preview></span></span></button><span class="messages-pinned-banner__position" data-message-pinned-position></span><span class="messages-pinned-banner__nav"><button type="button" class="doke-icon-btn doke-icon-btn--flat" data-message-pinned-prev aria-label="Mensagem fixada anterior"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 6-6 6 6 6"/></svg></button><button type="button" class="doke-icon-btn doke-icon-btn--flat" data-message-pinned-next aria-label="Próxima mensagem fixada"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></button></span>`;
         threadBody?.parentElement?.insertBefore(banner, threadBody);
       }
       if (!root.querySelector('[data-messages-advanced-search]')) {
@@ -3124,7 +3124,6 @@
               <span>${escapeHtml(message.mine ? "Você" : message.resolvedAuthor.name)}</span>
               <span>${message.time}</span>
             </div>
-            ${message.pinned ? `<span class="message-bubble__pinned-badge">⌖ Fixada</span>` : ""}
             ${message.replyTo ? `
             <div class="message-bubble__reply${message.mine ? " message-bubble__reply--me" : ""}">
               <strong>${escapeHtml(message.replyTo.author)}</strong>
@@ -3142,7 +3141,7 @@
               <button class="message-bubble__audio-speed doke-btn doke-btn--ghost doke-btn--sm" type="button" data-audio-speed>${message.speed || "1x"}</button>
             </div>` : message.type === "image" ? renderMessageImageAttachment(message) : message.type === "attachment" ? renderMessageFileAttachment(message) : `<p>${escapeHtml(message.text)}</p>`}
             ${renderMessageDelivery(message)}
-            ${message.editedAt ? `<span class="message-bubble__edited">editada</span>` : ""}
+            ${(message.pinned || message.editedAt) ? `<div class="message-bubble__flags">${message.pinned ? `<span class="message-bubble__flag"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg>Fixada</span>` : ""}${message.editedAt ? `<span class="message-bubble__flag">Editada</span>` : ""}</div>` : ""}
             ${renderMessageReactions(message, message.originalIndex)}
             ${renderMessageThreadLink(message, message.originalIndex)}
           </div>
@@ -4205,6 +4204,32 @@
       menu.style.top = `${top}px`;
       menu.style.visibility = '';
     };
+    // Janela padrão da conversa (editar e encaminhar): mesma superfície do histórico, sem digitar nomes.
+    const openMessageDialog = ({ title, bodyHtml, confirmText = '', collect = null }) => new Promise((resolve) => {
+      document.querySelector('[data-message-dialog]')?.remove();
+      const dialog = document.createElement('div');
+      dialog.className = 'messages-history-modal messages-message-dialog';
+      dialog.dataset.messageDialog = '';
+      dialog.innerHTML = `<button class="messages-history-modal__backdrop" type="button" data-dialog-close aria-label="Fechar"></button>
+        <section role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}">
+          <header><strong>${escapeHtml(title)}</strong><button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-dialog-close aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+          <div class="messages-message-dialog__body">${bodyHtml}</div>
+          ${confirmText ? `<footer><button class="doke-btn doke-btn--ghost" type="button" data-dialog-close>Cancelar</button><button class="doke-btn doke-btn--primary" type="button" data-dialog-confirm>${escapeHtml(confirmText)}</button></footer>` : ''}
+        </section>`;
+      document.body.appendChild(dialog);
+      const finish = (value) => { dialog.remove(); resolve(value); };
+      dialog.addEventListener('click', (event) => {
+        if (event.target.closest('[data-dialog-close]')) { finish(null); return; }
+        const option = event.target.closest('[data-dialog-option]');
+        if (option) { finish(option.dataset.dialogOption); return; }
+        if (event.target.closest('[data-dialog-confirm]')) finish(collect ? collect(dialog) : true);
+      });
+      dialog.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') { event.stopPropagation(); finish(null); }
+        if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && collect) { event.preventDefault(); finish(collect(dialog)); }
+      });
+      dialog.querySelector('textarea, [data-dialog-option]')?.focus();
+    });
     const openMessageHistory = (message) => {
       const modal = document.querySelector('[data-message-history-modal]');
       const list = modal?.querySelector('[data-message-history-list]');
@@ -4286,6 +4311,7 @@
       const action = event.target.closest('[data-advanced-message-action]')?.dataset.advancedMessageAction;
       const message = conversations[activeId]?.messages?.[messageContextIndex];
       if (!action || !message) return;
+      closeMessageContextMenu();
       if (action === 'reply') setReplyPreview(message);
       if (action === 'thread') openMessageThread(messageContextIndex);
       if (action === 'react') {
@@ -4300,7 +4326,12 @@
         }
       }
       if (action === 'edit' && message.mine && message.type !== 'image' && message.type !== 'audio') {
-        const nextText = await window.DokeDialog.prompt('Edite o conteúdo da mensagem.', getMessageText(message), { title: 'Editar mensagem', label: 'Mensagem', confirmText: 'Salvar' });
+        const nextText = await openMessageDialog({
+          title: 'Editar mensagem',
+          confirmText: 'Salvar',
+          bodyHtml: `<textarea class="doke-input messages-message-dialog__text" rows="4" maxlength="2000" aria-label="Mensagem">${escapeHtml(getMessageText(message))}</textarea>`,
+          collect: (dialog) => dialog.querySelector('textarea')?.value || ''
+        });
         if (nextText && nextText.trim() && nextText.trim() !== getMessageText(message)) {
           ensureMessageAdvancedState(message);
           message.editHistory.push({ text: getMessageText(message), editedAt: new Date().toLocaleString('pt-BR') });
@@ -4321,8 +4352,13 @@
       if (action === 'history') openMessageHistory(message);
       if (action === 'forward') {
         const targets = Object.entries(conversations).filter(([id]) => id !== activeId);
-        const targetName = await window.DokeDialog.prompt(`Escolha a conversa de destino.\n\n${targets.map(([, c]) => c.name).join('\n')}`, '', { title: 'Encaminhar mensagem', label: 'Conversa', confirmText: 'Encaminhar' });
-        const target = targets.find(([, c]) => c.name.toLowerCase() === String(targetName || '').trim().toLowerCase());
+        const targetId = await openMessageDialog({
+          title: 'Encaminhar para',
+          bodyHtml: targets.length
+            ? `<div class="messages-message-dialog__list">${targets.map(([id, c]) => `<button type="button" class="messages-message-dialog__option" data-dialog-option="${escapeHtml(id)}"><span>${escapeHtml(c.name)}</span></button>`).join('')}</div>`
+            : '<p class="messages-message-dialog__empty">Você ainda não tem outra conversa para receber esta mensagem.</p>'
+        });
+        const target = targets.find(([id]) => id === targetId);
         if (target) {
           const copy = { ...message, mine: true, author: 'Você', time: 'agora', forwardedFrom: message.mine ? 'Você' : message.author, reactions: {}, threadReplies: [], editHistory: [] };
           target[1].messages.push(copy);
