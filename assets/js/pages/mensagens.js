@@ -498,7 +498,7 @@
   const ATTACHMENT_URL_LIFETIME_MS = 240000;
   const ATTACHMENT_URL_RETRY_MS = 60000;
   const applyCachedAttachmentUrls = (attachment) => {
-    if (!attachment?.path || attachment.url) return attachment;
+    if (!attachment?.path) return attachment;
     const cached = attachmentUrlCache.get(attachment.path);
     if (!cached || !cached.url || cached.expiresAt <= Date.now()) return attachment;
     return { ...attachment, url: cached.url, downloadUrl: cached.downloadUrl || cached.url, previewable: true };
@@ -2947,24 +2947,48 @@
 
     ensureAdvancedMessageSurfaces();
 
+    const bindMessageAudio = (box) => {
+      const audio = box?.querySelector("[data-audio-element]");
+      const button = box?.querySelector("[data-audio-play]");
+      if (!audio || !button || box.dataset.audioBound) return;
+      box.dataset.audioBound = "1";
+      const sync = () => { button.textContent = audio.paused ? "▶" : "⏸"; };
+      audio.addEventListener("play", sync);
+      audio.addEventListener("pause", sync);
+      audio.addEventListener("ended", () => { box.style.setProperty("--audio-progress", "0%"); sync(); });
+      audio.addEventListener("timeupdate", () => {
+        // Gravações do navegador chegam sem duração no arquivo (Infinity): usa a duração informada no envio.
+        const total = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : Number(box.dataset.audioSeconds) || 0;
+        box.style.setProperty("--audio-progress", total ? `${Math.min(100, (audio.currentTime / total) * 100)}%` : "0%");
+      });
+      audio.addEventListener("error", () => showCopyToast("Não foi possível tocar o áudio. Reabra a conversa e tente de novo."));
+    };
+
+    // A conversa é redesenhada quando chega mensagem nova ou o link renova; o áudio que toca continua de onde estava.
+    const captureTocandoAudio = () => {
+      const audio = Array.from(threadBody?.querySelectorAll("[data-audio-element]") || []).find((item) => !item.paused);
+      if (!audio) return null;
+      const bubble = audio.closest("[data-message-bubble]");
+      return bubble ? { index: bubble.dataset.messageIndex, time: audio.currentTime, rate: audio.playbackRate } : null;
+    };
+
+    const restoreTocandoAudio = (state) => {
+      if (!state) return;
+      const box = threadBody?.querySelector(`[data-message-bubble][data-message-index="${state.index}"] .message-bubble__audio`);
+      const audio = box?.querySelector("[data-audio-element]");
+      if (!box || !audio || !audio.getAttribute("src")) return;
+      bindMessageAudio(box);
+      audio.playbackRate = state.rate || 1;
+      audio.addEventListener("loadedmetadata", () => { try { audio.currentTime = state.time; } catch (error) { /* sem posição */ } }, { once: true });
+      audio.play().catch(() => {});
+    };
+
     const toggleMessageAudio = (button) => {
       const box = button.closest(".message-bubble__audio");
       const audio = box?.querySelector("[data-audio-element]");
       if (!audio || !audio.getAttribute("src")) return;
       document.querySelectorAll("[data-audio-element]").forEach((other) => { if (other !== audio && !other.paused) other.pause(); });
-      if (!box.dataset.audioBound) {
-        box.dataset.audioBound = "1";
-        const sync = () => { button.textContent = audio.paused ? "▶" : "⏸"; };
-        audio.addEventListener("play", sync);
-        audio.addEventListener("pause", sync);
-        audio.addEventListener("ended", () => { box.style.setProperty("--audio-progress", "0%"); sync(); });
-        audio.addEventListener("timeupdate", () => {
-          // Gravações do navegador chegam sem duração no arquivo (Infinity): usa a duração informada no envio.
-          const total = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : Number(box.dataset.audioSeconds) || 0;
-          box.style.setProperty("--audio-progress", total ? `${Math.min(100, (audio.currentTime / total) * 100)}%` : "0%");
-        });
-        audio.addEventListener("error", () => showCopyToast("Não foi possível tocar o áudio. Reabra a conversa e tente de novo."));
-      }
+      bindMessageAudio(box);
       const speed = parseFloat(box.querySelector("[data-audio-speed]")?.textContent) || 1;
       audio.playbackRate = speed;
       if (audio.paused) audio.play().catch(() => showCopyToast("Não foi possível tocar o áudio."));
@@ -2979,9 +3003,12 @@
       const missing = new Map();
       (conversation.messages || []).forEach((message) => {
         (message.attachments || []).forEach((attachment) => {
-          if (!attachment?.path || attachment.url) return;
+          if (!attachment?.path) return;
           const cached = attachmentUrlCache.get(attachment.path);
-          if (cached && (cached.expiresAt > now || cached.retryAt > now)) return;
+          if (cached && cached.retryAt > now) return;
+          // Link ainda válido por mais de 30 s: nada a fazer. Link que este cache não gerencia: também não.
+          if (cached && cached.expiresAt - now >= 30000) return;
+          if (attachment.url && !cached) return;
           missing.set(attachment.path, attachment);
         });
       });
@@ -3055,6 +3082,7 @@
       })).filter(messageMatchesAdvancedFilter);
       const lockMessage = getConversationLockMessage(conversation);
       const lockTitle = isOrderDeclined(conversation) ? "Pedido recusado" : "Aguardando aceite do profissional";
+      const tocandoAudio = captureTocandoAudio();
       threadBody.innerHTML = (hasOrderContext ? renderLinkedOrderContext(conversation) : "") + (lockMessage ? `
         <section class="messages-thread-lock${isOrderDeclined(conversation) ? " messages-thread-lock--declined" : ""}" data-messages-thread-lock aria-live="polite">
           <div class="messages-thread-lock__icons" aria-hidden="true">
@@ -3114,6 +3142,7 @@
           </div>
         </article>
       `).join("");
+      restoreTocandoAudio(tocandoAudio);
       renderPinnedBanner(conversation);
       conversation.messages.forEach((message, index) => {
         if (!isFinancialMessage(conversation, message)) return;
@@ -4037,6 +4066,7 @@
     }).join("|");
     const pollConversations = async () => {
       if (conversationPollBusy || !accountAuthorized || document.hidden || !root.isConnected) return;
+      if (activeId) ensureAttachmentUrls(activeId);
       const service = window.Doke?.services?.messages;
       if (service?.getMessagesProviderStatus?.().messagesApiActive !== true || !service.listConversations) return;
       conversationPollBusy = true;
