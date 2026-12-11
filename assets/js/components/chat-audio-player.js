@@ -46,7 +46,7 @@
     audio.addEventListener('ended', () => { audio.currentTime = 0; paint(); sync(); });
     audio.addEventListener('timeupdate', paint);
     audio.addEventListener('loadedmetadata', paint);
-    audio.addEventListener('error', () => onError(audio));
+    audio.addEventListener('error', () => { if (audio.isConnected) onError(audio); });
     const seekTo = (clientX) => {
       const total = totalSeconds();
       if (!track || !total || !audio.getAttribute('src')) return;
@@ -82,7 +82,8 @@
     document.querySelectorAll('[data-audio-element]').forEach((other) => { if (other !== audio && !other.paused) other.pause(); });
     bind(box, { onError });
     audio.playbackRate = parseFloat(box.querySelector('[data-audio-speed]')?.textContent) || 1;
-    if (audio.paused) audio.play().catch(onBlocked);
+    // AbortError acontece quando a conversa é redesenhada ou o link renova no meio do play(): não é falha do áudio.
+    if (audio.paused) audio.play().catch((error) => { if (error?.name === 'AbortError' || !audio.isConnected) return; onBlocked(error); });
     else audio.pause();
   };
 
