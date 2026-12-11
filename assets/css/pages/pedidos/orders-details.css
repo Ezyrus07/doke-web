@@ -1273,22 +1273,44 @@ body.messages-page-shell .orders-detail-timeline__note {
   }
 }
 
-/* Pedidos detail view: one renderer, addressable page flow, existing shell rail. */
-body.orders-page-shell .orders-page.is-detail-page > :not([data-orders-detail-page]) {
+/* Pedidos detail view: addressable dialog over the list. The shared modal
+   contract owns the overlay and its backdrop. */
+body.orders-page-shell .orders-detail-page[hidden],
+body.orders-page-shell .orders-detail-page [hidden] {
   display: none;
 }
 
-body.orders-page-shell .orders-detail-page {
-  inline-size: var(--doke-orders-phone-surface-rail, 100%);
-  margin-inline: auto;
-  min-width: 0;
+body.orders-page-shell .orders-detail-modal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  inline-size: min(100%, 840px);
+  max-block-size: 100%;
+  min-block-size: 0;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--orders-detail-surface-soft);
+  box-shadow: var(--orders-detail-shadow);
 }
 
-body.orders-page-shell .orders-detail-content,
+body.orders-page-shell .orders-detail-modal > .orders-detail-drawer__close {
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline-end: var(--space-3);
+  z-index: 1;
+}
+
+body.orders-page-shell .orders-detail-content {
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 body.orders-page-shell .orders-detail-page__body {
   display: grid;
   min-width: 0;
-  gap: var(--doke-section-gap, 24px);
+  gap: var(--space-3);
+  padding: var(--space-4);
 }
 
 body.orders-page-shell .orders-detail-page__actions:where(:not([hidden])) {
@@ -1297,14 +1319,8 @@ body.orders-page-shell .orders-detail-page__actions:where(:not([hidden])) {
   gap: var(--space-3, 12px);
 }
 
-@media (min-width: 1181px) {
-  body.orders-page-shell.orders-page-detail-mode .app-header.app-header--orders.home-side-meta :is(
-    .orders-page-actions,
-    [data-orders-header-search-open],
-    [data-orders-header-search]
-  ) {
-    display: none;
-  }
+body.orders-page-shell .orders-detail-page .orders-route-feedback {
+  margin: var(--space-4);
 }
 
 @media (min-width: 761px) {
@@ -1312,20 +1328,7 @@ body.orders-page-shell .orders-detail-page__actions:where(:not([hidden])) {
     flex: 0 1 auto;
     inline-size: auto;
   }
-}
 
-@media (max-width: 760px) {
-  body.orders-page-shell .orders-detail-page__actions > button {
-    flex: 1 1 0;
-  }
-}
-
-body.orders-page-shell .orders-detail-page[hidden],
-body.orders-page-shell .orders-detail-page [hidden] {
-  display: none;
-}
-
-@media (min-width: 961px) {
   body.orders-page-shell .orders-detail-page__body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
@@ -1336,7 +1339,8 @@ body.orders-page-shell .orders-detail-page [hidden] {
   }
 }
 
-body.orders-page-shell .orders-detail-page .orders-detail-drawer__header-top {
-  flex-wrap: wrap;
-  gap: var(--space-2, 8px);
+@media (max-width: 760px) {
+  body.orders-page-shell .orders-detail-page__actions > button {
+    flex: 1 1 0;
+  }
 }

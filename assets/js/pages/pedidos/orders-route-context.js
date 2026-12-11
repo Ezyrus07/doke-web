@@ -217,10 +217,8 @@
       sync();
       lifecycle.route.commit(options.lifecycleRouteId, { to: '/pedidos.html' });
       if (toDetail) {
-        const title = document.querySelector('[data-orders-detail-page] [data-detail-title]');
-        if (options.restoreScroll) await lifecycle.scroll.restore(href);
-        else window.scrollTo(0, 0);
-        title?.focus({ preventScroll: true });
+        // The detail is a dialog over the list, so the list keeps its scroll.
+        document.querySelector('[data-orders-detail-page] [data-detail-title]')?.focus({ preventScroll: true });
       } else {
         await restoreListContext(href);
       }

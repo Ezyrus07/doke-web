@@ -55,12 +55,19 @@
     let layer = document.querySelector(page ? '[data-orders-detail-page]' : '[data-orders-detail-layer]:not([data-orders-detail-page])');
     if (layer) return layer;
 
-    layer = document.createElement(page ? 'section' : 'aside');
-    layer.className = page ? 'orders-detail-page doke-page-section' : 'orders-detail-layer';
+    layer = document.createElement(page ? 'dialog' : 'aside');
+    layer.className = page ? 'orders-detail-page doke-native-overlay' : 'orders-detail-layer';
     if (page) layer.dataset.ordersDetailPage = '';
     layer.dataset.ordersDetailLayer = 'true';
     layer.hidden = true;
     layer.setAttribute('aria-hidden', 'true');
+    if (page) {
+      layer.setAttribute('aria-labelledby', 'orders-detail-title');
+      // Escape is handled below so the address bar leaves the detail view too.
+      layer.addEventListener('cancel', (event) => event.preventDefault());
+    }
+
+    const closeButton = `<button class="orders-detail-drawer__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-orders-detail-close aria-label="${page ? 'Fechar detalhes do pedido' : 'Fechar'}">${ICONS.close}</button>`;
 
     const actions = `
       <${page ? 'div' : 'footer'} class="${page ? 'orders-detail-page__actions' : 'orders-detail-actions'}" ${page ? 'role="group" aria-label="Ações do pedido"' : ''}>
@@ -74,14 +81,15 @@
 
     layer.innerHTML = `
       ${page ? '' : '<button class="orders-detail-backdrop" type="button" data-orders-detail-close aria-label="Fechar detalhes do pedido"></button>'}
+      ${page ? `<div class="orders-detail-modal">${closeButton}` : ''}
       <section class="${page ? 'orders-detail-content' : 'orders-detail-drawer'}" role="${page ? 'region' : 'dialog'}" ${page ? '' : 'aria-modal="true"'} aria-labelledby="orders-detail-title" tabindex="-1">
         <header class="orders-detail-drawer__header">
           <div class="orders-detail-drawer__header-top">
             <span class="orders-detail-drawer__eyebrow">Detalhes do pedido</span>
-            <button class="${page ? 'doke-btn doke-btn--ghost' : 'orders-detail-drawer__close doke-close-button doke-icon-btn doke-icon-btn--flat'}" type="button" data-orders-detail-close aria-label="${page ? 'Voltar aos pedidos' : 'Fechar'}">${page ? 'Voltar aos pedidos' : ICONS.close}</button>
+            ${page ? '' : closeButton}
           </div>
           <div>
-            <${page ? 'h1' : 'h2'} class="orders-detail-drawer__title" id="orders-detail-title" data-detail-title ${page ? 'tabindex="-1"' : ''}></${page ? 'h1' : 'h2'}>
+            <h2 class="orders-detail-drawer__title" id="orders-detail-title" data-detail-title ${page ? 'tabindex="-1"' : ''}></h2>
             <p class="orders-detail-drawer__subtitle" data-detail-subtitle></p>
           </div>
           <div class="orders-detail-statusbar" data-detail-statusbar></div>
@@ -199,6 +207,7 @@
 
         ${page ? '' : actions}
       </section>
+      ${page ? '</div>' : ''}
     `;
 
     if (page) {
@@ -556,7 +565,6 @@
   };
 
   let presentedCard = null;
-  let pageControls = [];
 
   const presentPage = (card) => {
     const layer = createLayer(true);
@@ -585,24 +593,20 @@
     }
     layer.hidden = false;
     layer.removeAttribute('aria-hidden');
-    document.querySelector('.orders-page').classList.add('is-detail-page');
-    document.body.classList.add('orders-page-detail-mode');
-    if (!pageControls.length) {
-      document.querySelectorAll('[data-orders-filter-toggle], [data-orders-select-toggle], [data-orders-agenda-toggle]').forEach((button) => {
-        pageControls.push({ button, disabled: button.disabled });
-      });
-    }
-    pageControls.forEach(({ button }) => { if (!button.disabled) button.disabled = true; });
+    document.body.classList.add('orders-page-detail-mode', 'orders-detail-open');
+    if (!layer.open) layer.showModal();
     return layer;
   };
 
   const dismissPage = () => {
     const layer = document.querySelector('[data-orders-detail-page]');
-    if (layer) layer.hidden = true;
-    document.querySelector('.orders-page')?.classList.remove('is-detail-page');
-    document.body.classList.remove('orders-page-detail-mode');
-    pageControls.forEach(({ button, disabled }) => { if (button.isConnected) button.disabled = disabled; });
-    pageControls = [];
+    if (layer) {
+      if (layer.open) layer.close();
+      layer.hidden = true;
+    }
+    if (document.body.classList.contains('orders-page-detail-mode')) {
+      document.body.classList.remove('orders-page-detail-mode', 'orders-detail-open');
+    }
     presentedCard = null;
     activeCard = null;
     activeOrder = null;
@@ -887,7 +891,7 @@
   const bind = () => {
     document.addEventListener('click', (event) => {
       const closeButton = event.target.closest('[data-orders-detail-close]');
-      if (closeButton) {
+      if (closeButton || event.target.matches?.('dialog[data-orders-detail-page]')) {
         event.preventDefault();
         close();
         return;
