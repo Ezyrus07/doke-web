@@ -1124,6 +1124,24 @@
     const sendButton = composer?.querySelector('button[type="submit"]');
     const emojiButton = root.querySelector("[data-messages-emoji]");
     const audioButton = root.querySelector("[data-messages-audio]");
+    const attachmentsUnavailable = window.Doke?.services?.messages?.getMessagesProviderStatus?.().messagesApiActive === true;
+    if (attachmentsUnavailable) {
+      const attachmentHint = "Por enquanto só é possível enviar texto.";
+      if (imageInput) imageInput.disabled = true;
+      const attachLabel = imageInput?.closest("label");
+      if (attachLabel) {
+        attachLabel.setAttribute("aria-disabled", "true");
+        attachLabel.setAttribute("aria-label", "Anexos indisponíveis por enquanto");
+        attachLabel.title = attachmentHint;
+        attachLabel.classList.add("is-unavailable");
+      }
+      if (audioButton) {
+        audioButton.disabled = true;
+        audioButton.setAttribute("aria-label", "Áudio indisponível por enquanto");
+        audioButton.title = attachmentHint;
+        audioButton.classList.add("is-unavailable");
+      }
+    }
     const replyPreview = root.querySelector("[data-messages-reply-preview]");
     const replyAuthor = root.querySelector("[data-messages-reply-author]");
     const replyText = root.querySelector("[data-messages-reply-text]");
@@ -2396,6 +2414,8 @@
       }).length;
       const unread = visibleItems.reduce((total, item) => total + Number(conversations[item.dataset.messageId]?.unread || 0), 0);
       if (ordersCount) ordersCount.textContent = String(orders);
+      const ordersBlock = root.querySelector("[data-messages-orders-block]");
+      if (ordersBlock) ordersBlock.hidden = orders === 0;
       if (contactsCount) contactsCount.textContent = String(contacts);
       if (mobileCount) mobileCount.textContent = String(unread);
     };

@@ -304,10 +304,19 @@ body[data-page="mensagens"].messages-page-shell .messages-thread__profile p {
   line-height: 1.35;
 }
 
+body[data-page="mensagens"].messages-page-shell .messages-thread__action--charge,
 body[data-page="mensagens"].messages-page-shell .messages-thread__action--order,
 body[data-page="mensagens"].messages-page-shell .messages-thread__link {
-  background: transparent;
+  background: rgba(36, 95, 150, 0.067);
   color: var(--messages-accent-strong, #1f4f7d);
+  border-radius: 14px;
+  padding-inline: 14px;
+}
+
+body[data-page="mensagens"].messages-page-shell .messages-thread__action--charge:hover,
+body[data-page="mensagens"].messages-page-shell .messages-thread__action--order:hover,
+body[data-page="mensagens"].messages-page-shell .messages-thread__link:hover {
+  background: rgba(36, 95, 150, 0.11);
 }
 
 /* Send is the composer primary action. Attachment, emoji and audio tools remain
@@ -660,4 +669,20 @@ body[data-page="mensagens"].messages-page-shell .message-delivery__status {
   color: var(--messages-text-soft, #6c84a0);
   font-size: 0.72rem;
   font-weight: 600;
+}
+
+/* Anexos e áudio ainda não são aceitos pelo servidor: os botões ficam visíveis, porém inativos. */
+body.messages-page-shell .messages-composer__tool.is-unavailable {
+  opacity: 0.42;
+  cursor: not-allowed;
+  pointer-events: auto;
+}
+body.messages-page-shell .messages-composer__tool.is-unavailable:hover {
+  background: transparent;
+  transform: none;
+}
+
+/* Bloco sem conversas não mostra título solto. */
+body.messages-page-shell .messages-block[hidden] {
+  display: none;
 }
