@@ -3452,128 +3452,155 @@ body.orders-page-shell .orders-card-skeleton {
   box-sizing: border-box;
 }
 
+/* Mirrors the loaded order card: header, service, professional and actions. */
+body.orders-page-shell .orders-card-skeleton {
+  gap: var(--space-2);
+  padding: var(--space-3);
+}
+
 body.orders-page-shell .orders-card-skeleton__top {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "status badge"
-    "date badge"
-    "statusBadge statusBadge";
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: "status badge more" "date badge more";
   align-items: center;
-  gap: 8px 10px;
+  gap: var(--space-1) var(--space-2);
   min-inline-size: 0;
-  padding: 0 0 14px;
+  padding: 0 0 var(--space-2);
+  border-block-end: var(--border-soft);
 }
 
 body.orders-page-shell .orders-card-skeleton__statusline {
   grid-area: status;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   min-inline-size: 0;
 }
 
 body.orders-page-shell .orders-card-skeleton__status-dot {
-  flex: 0 0 auto;
-  inline-size: 13px;
-  block-size: 13px;
+  flex: 0 0 12px;
+  inline-size: 12px;
+  block-size: 12px;
   border-radius: var(--radius-pill);
-  background:
-    linear-gradient(90deg, rgba(228, 238, 246, 0.88) 0%, var(--doke-loading-sheen) 48%, rgba(228, 238, 246, 0.88) 100%),
-    var(--doke-loading-surface);
-  background-size: 220% 100%;
-  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.94);
-  animation-name: doke-component-loading-sheen;
-  animation-iteration-count: infinite;
-}
-
-body.orders-page-shell .orders-card-skeleton .orders-skeleton-line--status {
-  --doke-skeleton-line-width: 116px;
-  --doke-skeleton-line-height: 14px;
-}
-
-body.orders-page-shell .orders-card-skeleton .orders-skeleton-line--date {
-  grid-area: date;
-  --doke-skeleton-line-width: 126px;
-  --doke-skeleton-line-height: 13px;
-}
-
-body.orders-page-shell .orders-card-skeleton .orders-skeleton-line--badge {
-  grid-area: statusBadge;
-  justify-self: start;
-  --doke-skeleton-line-width: 92px;
-  --doke-skeleton-line-height: 26px;
-  border-radius: var(--radius-pill);
+  background: var(--doke-loading-surface);
 }
 
 body.orders-page-shell .orders-card-skeleton__body {
   display: grid;
   align-content: start;
-  gap: 10px;
+  gap: var(--space-2);
   min-inline-size: 0;
-  padding-top: 2px;
 }
 
-body.orders-page-shell .orders-card-skeleton .orders-skeleton-line--order-title {
-  --doke-skeleton-line-width: 76%;
-  --doke-skeleton-line-height: 24px;
-}
-
-body.orders-page-shell .orders-card-skeleton .orders-skeleton-line--subtitle {
-  --doke-skeleton-line-width: 88%;
-  --doke-skeleton-line-height: 14px;
+body.orders-page-shell .orders-card-skeleton__service {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-2);
 }
 
 body.orders-page-shell .orders-card-skeleton__identity {
-  display: flex;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
   align-items: center;
-  gap: 10px;
-  min-inline-size: 0;
-  margin-top: 2px;
+  gap: var(--space-2);
 }
 
-body.orders-page-shell .orders-card-skeleton .orders-skeleton-block--avatar {
-  flex: 0 0 42px;
-  inline-size: 42px;
-  block-size: 42px;
-  min-inline-size: 42px;
-  min-block-size: 42px;
-  --doke-skeleton-line-width: 42px;
-  --doke-skeleton-line-height: 42px;
-  border-radius: var(--radius-pill);
-}
-
-body.orders-page-shell .orders-card-skeleton .orders-skeleton-line--location {
-  --doke-skeleton-line-width: 78%;
-  --doke-skeleton-line-height: 14px;
-  flex: 1 1 auto;
+body.orders-page-shell .orders-card-skeleton__copy {
+  display: grid;
+  gap: var(--space-2);
   min-inline-size: 0;
 }
 
 body.orders-page-shell .orders-card-skeleton__actions {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  min-inline-size: 0;
+  justify-content: flex-end;
+  gap: var(--space-2);
   padding: var(--space-2) 0 0;
-  margin: 0;
+  border-block-start: var(--border-soft);
 }
 
-body.orders-page-shell .orders-card-skeleton .orders-skeleton-block--button,
-body.orders-page-shell .orders-card-skeleton .orders-skeleton-block--button-secondary {
-  flex: 1 1 0;
-  min-inline-size: 0;
-  inline-size: auto;
-  min-block-size: var(--control-height-sm);
-  --doke-skeleton-line-width: 100%;
-  --doke-skeleton-line-height: var(--control-height-sm);
+body.orders-page-shell .orders-card-skeleton .orders-skeleton-line--status {
+  --doke-skeleton-line-width: 150px;
+  --doke-skeleton-line-height: 16px;
+}
+
+body.orders-page-shell .orders-card-skeleton .orders-skeleton-line--date {
+  --doke-skeleton-line-width: 120px;
+  --doke-skeleton-line-height: 12px;
+  grid-area: date;
+}
+
+body.orders-page-shell .orders-card-skeleton .orders-skeleton-line--badge {
+  --doke-skeleton-line-width: 92px;
+  --doke-skeleton-line-height: 24px;
+  grid-area: badge;
   border-radius: var(--radius-pill);
 }
 
-@media (max-width: 1180px) and (min-width: 921px) {
+body.orders-page-shell .orders-card-skeleton .orders-skeleton-block--menu {
+  --doke-skeleton-line-width: 44px;
+  --doke-skeleton-line-height: 44px;
+  grid-area: more;
+  border-radius: var(--radius-control);
 }
 
-@media (min-width: 761px) and (max-width: 920px) {
+body.orders-page-shell .orders-card-skeleton .orders-skeleton-block--media {
+  --doke-skeleton-line-width: 88px;
+  --doke-skeleton-line-height: 66px;
+  border-radius: var(--radius-control);
+}
+
+body.orders-page-shell .orders-card-skeleton .orders-skeleton-line--order-title {
+  --doke-skeleton-line-width: 92%;
+  --doke-skeleton-line-height: 16px;
+}
+
+body.orders-page-shell .orders-card-skeleton .orders-skeleton-line--subtitle {
+  --doke-skeleton-line-width: 58%;
+  --doke-skeleton-line-height: 16px;
+}
+
+body.orders-page-shell .orders-card-skeleton .orders-skeleton-line--chip {
+  --doke-skeleton-line-width: 150px;
+  --doke-skeleton-line-height: 24px;
+  border-radius: var(--radius-pill);
+}
+
+body.orders-page-shell .orders-card-skeleton .orders-skeleton-block--avatar {
+  --doke-skeleton-line-width: 36px;
+  --doke-skeleton-line-height: 36px;
+  border-radius: var(--radius-pill);
+}
+
+body.orders-page-shell .orders-card-skeleton .orders-skeleton-line--name {
+  --doke-skeleton-line-width: 132px;
+  --doke-skeleton-line-height: 14px;
+}
+
+body.orders-page-shell .orders-card-skeleton .orders-skeleton-line--location {
+  --doke-skeleton-line-width: 170px;
+  --doke-skeleton-line-height: 12px;
+}
+
+body.orders-page-shell .orders-card-skeleton .orders-skeleton-block--button {
+  --doke-skeleton-line-width: 101px;
+  --doke-skeleton-line-height: 38px;
+  border-radius: var(--radius-control);
+}
+
+body.orders-page-shell .orders-command-summary__card--skeleton {
+  min-block-size: 122px;
+}
+
+body.orders-page-shell .orders-skeleton-block--filter-entry {
+  display: none;
+}
+
+@media (max-width: 920px) {
+  body.orders-page-shell .orders-command-summary__card--skeleton {
+    min-block-size: 99px;
+  }
 }
 
 @media (max-width: 760px) {
@@ -3582,41 +3609,23 @@ body.orders-page-shell .orders-card-skeleton .orders-skeleton-block--button-seco
     display: none;
   }
 
-  body.orders-page-shell .orders-card-skeleton__top {
-    padding-bottom: 10px;
+  body.orders-page-shell .orders-skeleton-block--filter-entry {
+    --doke-skeleton-line-width: 104px;
+    --doke-skeleton-line-height: 46px;
+    display: block;
+    grid-column: 1 / -1;
+    justify-self: start;
+    inline-size: 104px;
+    margin-block-end: 22px;
+    border-radius: var(--radius-control);
   }
 
-  body.orders-page-shell .orders-card-skeleton__body {
-    gap: 8px;
+  body.orders-page-shell .orders-command-summary__card--skeleton {
+    min-block-size: 79px;
   }
 
-  body.orders-page-shell .orders-card-skeleton .orders-skeleton-block--avatar {
-    flex-basis: 38px;
-    inline-size: 38px;
-    block-size: 38px;
-    min-inline-size: 38px;
-    min-block-size: 38px;
-    --doke-skeleton-line-width: 38px;
-    --doke-skeleton-line-height: 38px;
-  }
-
-  body.orders-page-shell .orders-card-skeleton__actions {
-    padding-top: var(--space-2);
-  }
-}
-
-@media (max-width: 560px) {
-  body.orders-page-shell .orders-card-skeleton__actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 9px;
-  }
-}
-
-@media (max-width: 390px) {
-
-  body.orders-page-shell .orders-card-skeleton__actions {
-    grid-template-columns: 1fr;
+  body.orders-page-shell .orders-command-summary__card--skeleton .orders-skeleton-line--hint {
+    display: none;
   }
 }
 
@@ -4288,5 +4297,12 @@ body[data-page="pedidos"] [data-orders-planner] :is([data-orders-agenda-empty], 
     grid-template-columns: minmax(18rem, 2fr) minmax(18rem, 3fr);
     gap: var(--space-4);
     align-items: start;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Titles wrap on narrow phones, so the loaded card is taller. */
+  body.orders-page-shell .orders-card-skeleton {
+    min-block-size: 315px;
   }
 }

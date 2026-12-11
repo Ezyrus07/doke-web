@@ -317,6 +317,7 @@
 
         </div>
       <section class="orders-command-summary orders-command-summary--skeleton doke-page-section" data-orders-hydration-skeleton="summary" aria-label="Carregando resumo dos pedidos">
+        <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--filter-entry" aria-hidden="true"></span>
         <article class="orders-command-summary__card orders-command-summary__card--skeleton" aria-hidden="true">
          <span class="orders-command-summary__icon orders-command-summary__icon--skeleton"><span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--icon"></span></span>
          <span class="orders-command-summary__content">
@@ -416,18 +417,60 @@
           </span>
           <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--date"></span>
           <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--badge"></span>
+          <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--menu"></span>
          </div>
          <div class="orders-card-skeleton__body">
-          <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--order-title"></span>
-          <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--subtitle"></span>
+          <span class="orders-card-skeleton__service">
+           <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--media"></span>
+           <span class="orders-card-skeleton__copy">
+            <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--order-title"></span>
+            <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--subtitle"></span>
+            <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--chip"></span>
+           </span>
+          </span>
           <span class="orders-card-skeleton__identity">
            <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--avatar"></span>
-           <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--location"></span>
+           <span class="orders-card-skeleton__copy">
+            <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--name"></span>
+            <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--location"></span>
+           </span>
           </span>
          </div>
          <div class="orders-card-skeleton__actions">
-          <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--button"></span>
           <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--button orders-skeleton-block--button-secondary"></span>
+          <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--button"></span>
+         </div>
+        </article>
+        <article class="orders-card-skeleton doke-order-card" aria-hidden="true">
+         <div class="orders-card-skeleton__top">
+          <span class="orders-card-skeleton__statusline">
+           <span class="orders-card-skeleton__status-dot"></span>
+           <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--status"></span>
+          </span>
+          <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--date"></span>
+          <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--badge"></span>
+          <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--menu"></span>
+         </div>
+         <div class="orders-card-skeleton__body">
+          <span class="orders-card-skeleton__service">
+           <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--media"></span>
+           <span class="orders-card-skeleton__copy">
+            <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--order-title"></span>
+            <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--subtitle"></span>
+            <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--chip"></span>
+           </span>
+          </span>
+          <span class="orders-card-skeleton__identity">
+           <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--avatar"></span>
+           <span class="orders-card-skeleton__copy">
+            <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--name"></span>
+            <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--location"></span>
+           </span>
+          </span>
+         </div>
+         <div class="orders-card-skeleton__actions">
+          <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--button orders-skeleton-block--button-secondary"></span>
+          <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--button"></span>
          </div>
         </article>
        </section>
