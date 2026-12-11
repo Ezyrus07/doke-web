@@ -3852,6 +3852,7 @@
         }
         if (!accountAuthorized || version !== conversationRefreshVersion || scope !== getConversationScopeKey() || !root.isConnected) return;
         refreshLocalConversationSurface({ ...options, sourceConversations });
+        conversationPollSignature = conversationSignature(sourceConversations);
         root.dataset.messagesReady = 'true';
       } catch (error) {
         if (version === conversationRefreshVersion && scope === getConversationScopeKey() && root.isConnected) {
@@ -3860,6 +3861,41 @@
         }
       }
     };
+    // Respostas chegam sem recarregar: enquanto a aba está visível, a lista é lida de
+    // tempos em tempos e a tela só é redesenhada quando algo mudou. Falhas são
+    // silenciosas (a próxima leitura tenta de novo) e nada disso usa tempo real.
+    const CONVERSATION_POLL_MS = 8000;
+    let conversationPollBusy = false;
+    let conversationPollSignature = null;
+    const conversationSignature = (list) => (Array.isArray(list) ? list : []).map((item) => {
+      const messages = Array.isArray(item?.messages) ? item.messages : [];
+      const last = messages[messages.length - 1] || {};
+      return [item?.id, messages.length, last.id || "", last.status || "", item?.unread || item?.unreadCount || 0, item?.status || ""].join(":");
+    }).join("|");
+    const pollConversations = async () => {
+      if (conversationPollBusy || !accountAuthorized || document.hidden || !root.isConnected) return;
+      const service = window.Doke?.services?.messages;
+      if (service?.getMessagesProviderStatus?.().messagesApiActive !== true || !service.listConversations) return;
+      conversationPollBusy = true;
+      const scope = getConversationScopeKey();
+      const version = conversationRefreshVersion;
+      try {
+        const list = await service.listConversations({ currentUser: true });
+        if (!accountAuthorized || document.hidden || !root.isConnected || scope !== getConversationScopeKey() || version !== conversationRefreshVersion) return;
+        const signature = conversationSignature(list);
+        if (signature === conversationPollSignature) return;
+        const neverLoaded = conversationPollSignature === null;
+        conversationPollSignature = signature;
+        if (!neverLoaded) refreshLocalConversationSurface({ sourceConversations: list });
+      } catch (error) {
+        // Sem conexão agora; a próxima leitura tenta de novo.
+      } finally {
+        conversationPollBusy = false;
+      }
+    };
+    const conversationPollTimer = window.setInterval(pollConversations, CONVERSATION_POLL_MS);
+    addRouteCleanup(() => window.clearInterval(conversationPollTimer));
+    bindDocumentLifecycle("visibilitychange", () => { if (!document.hidden) pollConversations(); });
     const withMessagesAccessTimeout = (task, timeoutMs = 3500) => new Promise((resolve, reject) => {
       let settled = false;
       const timer = window.setTimeout(() => {
