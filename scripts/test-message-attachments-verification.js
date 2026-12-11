@@ -91,6 +91,16 @@ const path = (conv, user, id, ext) => `conversations/${conv}/${user}/${id}.${ext
   // Mensagem removida não devolve o anexo.
   const removed = service.normalizeMessage({ id: 'x', status: 'removed', body: '', attachments: [{ path: 'a' }] }, { id: CONV });
   assert.deepEqual(removed.attachments, []);
+  // Áudio: um arquivo só, tipo real conferido, duração limitada.
+  const audioObj = [obj(`${FILE_ID_2}.webm`, 40000, 'audio/webm')];
+  const audio = await send(fake({ objects: audioObj }), mine, { attachments: [{ path: path(CONV, CLIENT, FILE_ID_2, 'webm'), name: 'audio.webm', duration: 12.4 }] });
+  assert.equal(audio.message.type, 'audio');
+  assert.equal(audio.message.attachments[0].duration, 12);
+  assert.equal(audio.message.attachments[0].type, 'audio/webm');
+  const longAudio = await send(fake({ objects: audioObj }), mine, { attachments: [{ path: path(CONV, CLIENT, FILE_ID_2, 'webm'), duration: 99999 }] });
+  assert.equal(longAudio.message.attachments[0].duration, undefined);
+  await reject('áudio com tipo de vídeo', fake({ objects: [obj(`${FILE_ID_2}.webm`, 40000, 'video/webm')] }), { attachments: [{ path: path(CONV, CLIENT, FILE_ID_2, 'webm') }] });
+  await reject('áudio junto com foto', fake({ objects: [...audioObj, obj(`${FILE_ID}.png`, 2048, 'image/png')] }), { attachments: [{ path: path(CONV, CLIENT, FILE_ID_2, 'webm') }, { path: path(CONV, CLIENT, FILE_ID, 'png') }] });
   // Campos extras num anexo (como um link pronto) não chegam à tela.
   const sanitized = service.normalizeMessage({ id: 'y', status: 'sent', body: '', attachments: [{ path: 'conversations/a/b/c.png', name: 'a/b.png', url: 'javascript:alert(1)', downloadUrl: 'x', type: 'image/png', size: 5 }, { url: 'x' }, null] }, { id: CONV });
   assert.deepEqual(sanitized.attachments, [{ bucket: 'transaction-attachments', path: 'conversations/a/b/c.png', name: 'a_b.png', type: 'image/png', size: 5 }]);

@@ -187,6 +187,7 @@
       name: normalizeText(raw.name || raw.filename || raw.originalName || 'anexo'),
       type: type,
       size: Number(raw.size || raw.sizeBytes) || 0,
+      duration: Number(raw.duration) > 0 ? Math.round(Number(raw.duration)) : 0,
       bucket: normalizeText(raw.bucket) || (pathValue ? BUCKET : ''),
       path: pathValue,
       source: normalizeSource(raw.source || raw.kind || ''),
@@ -240,7 +241,8 @@
     list.forEach(function (file) {
       if (!file) throw new Error('Um dos anexos selecionados é inválido.');
       if (Number(file.size || 0) > MAX_FILE_SIZE) throw new Error('O arquivo “' + (file.name || 'anexo') + '” ultrapassa o limite de 10 MB.');
-      var type = normalizeText(file.type);
+      var type = normalizeText(file.type).split(';')[0];
+      if (options.allowAudio === true && AUDIO_TYPES.indexOf(type) !== -1) return;
       if (ALLOWED_TYPES.indexOf(type) === -1) throw new Error('O formato de “' + (file.name || 'anexo') + '” não é permitido.');
     });
     return list;
@@ -448,8 +450,13 @@
     'image/png': 'png',
     'image/webp': 'webp',
     'image/gif': 'gif',
-    'application/pdf': 'pdf'
+    'application/pdf': 'pdf',
+    'audio/webm': 'webm',
+    'audio/mp4': 'm4a',
+    'audio/ogg': 'ogg',
+    'audio/mpeg': 'mp3'
   });
+  var AUDIO_TYPES = Object.freeze(['audio/webm', 'audio/mp4', 'audio/ogg', 'audio/mpeg']);
 
   function createObjectId() {
     if (root.crypto && typeof root.crypto.randomUUID === 'function') return root.crypto.randomUUID();
@@ -471,18 +478,19 @@
     var bucket = client.storage.from(BUCKET);
     return files.reduce(function (chain, file) {
       return chain.then(function (done) {
-        var extension = DIRECT_EXTENSION_BY_TYPE[normalizeText(file.type)];
-        if (!extension) throw new Error('Envie uma foto (JPG, PNG, WebP ou GIF) ou um PDF.');
+        var contentType = normalizeText(file.type).split(';')[0];
+        var extension = DIRECT_EXTENSION_BY_TYPE[contentType];
+        if (!extension) throw new Error('Envie uma foto (JPG, PNG, WebP ou GIF), um PDF ou um áudio.');
         var objectPath = folder + '/' + createObjectId() + '.' + extension;
         return Promise.resolve(bucket.upload(objectPath, file, {
-          contentType: normalizeText(file.type),
+          contentType: contentType,
           cacheControl: '3600',
           upsert: false
         })).then(function (result) {
           if (result && result.error) throw new Error('Não foi possível enviar o arquivo. Tente novamente.');
           return createSignedUrls(client, normalizeAttachment({
             name: file.name,
-            type: file.type,
+            type: contentType,
             size: file.size,
             bucket: BUCKET,
             path: objectPath,
@@ -508,7 +516,7 @@
 
   function uploadFiles(source, resourceId, files, options) {
     var list;
-    try { list = validateFiles(files, options); }
+    try { list = validateFiles(files, Object.assign({}, options, { allowAudio: normalizeSource(source) === 'conversation' })); }
     catch (error) { return Promise.reject(error); }
     if (!list.length) return Promise.resolve([]);
     if (getAuthorityMode() === 'fixture-memory') {

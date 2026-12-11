@@ -518,7 +518,8 @@
       ? attachmentRepository.normalizeAll(rawAttachments)
       : rawAttachments).map(applyCachedAttachmentUrls);
     const attachment = attachments[0] || null;
-    const type = message?.type || (attachment && /^image\//i.test(attachment.type || "") ? "image" : attachment ? "attachment" : "text");
+    const type = message?.type || (attachment && /^image\//i.test(attachment.type || "") ? "image" : attachment && /^audio\//i.test(attachment.type || "") ? "audio" : attachment ? "attachment" : "text");
+    const attachmentSeconds = Number(attachment?.duration) || 0;
     return {
       id: message?.id || "",
       senderId: message?.senderId || message?.authorId || "",
@@ -533,7 +534,7 @@
       attachments,
       attachment,
       src: attachment?.url || message?.src || "",
-      duration: message?.duration || "",
+      duration: message?.duration || (attachmentSeconds ? `${String(Math.floor(attachmentSeconds / 60)).padStart(2, "0")}:${String(attachmentSeconds % 60).padStart(2, "0")}` : ""),
       speed: message?.speed || "1x",
       amount: message?.amount || "",
       installments: message?.installments || "",
@@ -1174,16 +1175,7 @@
     const sendButton = composer?.querySelector('button[type="submit"]');
     const emojiButton = root.querySelector("[data-messages-emoji]");
     const audioButton = root.querySelector("[data-messages-audio]");
-    const attachmentsUnavailable = window.Doke?.services?.messages?.getMessagesProviderStatus?.().messagesApiActive === true;
-    // Foto e PDF seguem para o servidor; áudio ainda não: o botão continua no lugar,
-    // mas tocar nele só explica o motivo, sem gravar.
-    if (attachmentsUnavailable) {
-      audioButton?.addEventListener("click", (event) => {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        showCopyToast("Áudio ainda não está disponível. Envie texto, foto ou PDF.");
-      }, true);
-    }
+    const usesServerMessages = () => window.Doke?.services?.messages?.getMessagesProviderStatus?.().messagesApiActive === true;
     const replyPreview = root.querySelector("[data-messages-reply-preview]");
     const replyAuthor = root.querySelector("[data-messages-reply-author]");
     const replyText = root.querySelector("[data-messages-reply-text]");
@@ -2954,6 +2946,29 @@
 
     ensureAdvancedMessageSurfaces();
 
+    const toggleMessageAudio = (button) => {
+      const box = button.closest(".message-bubble__audio");
+      const audio = box?.querySelector("[data-audio-element]");
+      if (!audio || !audio.getAttribute("src")) return;
+      document.querySelectorAll("[data-audio-element]").forEach((other) => { if (other !== audio && !other.paused) other.pause(); });
+      if (!box.dataset.audioBound) {
+        box.dataset.audioBound = "1";
+        const sync = () => { button.textContent = audio.paused ? "▶" : "⏸"; };
+        audio.addEventListener("play", sync);
+        audio.addEventListener("pause", sync);
+        audio.addEventListener("ended", () => { box.style.setProperty("--audio-progress", "0%"); sync(); });
+        audio.addEventListener("timeupdate", () => {
+          const total = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+          box.style.setProperty("--audio-progress", total ? `${Math.min(100, (audio.currentTime / total) * 100)}%` : "0%");
+        });
+        audio.addEventListener("error", () => showCopyToast("Não foi possível tocar o áudio. Reabra a conversa e tente de novo."));
+      }
+      const speed = parseFloat(box.querySelector("[data-audio-speed]")?.textContent) || 1;
+      audio.playbackRate = speed;
+      if (audio.paused) audio.play().catch(() => showCopyToast("Não foi possível tocar o áudio."));
+      else audio.pause();
+    };
+
     const ensureAttachmentUrls = (id) => {
       const attachmentRepository = window.Doke?.repositories?.attachments;
       const conversation = conversations[id];
@@ -3081,8 +3096,9 @@
             </div>` : ""}
             ${message.forwardedFrom ? `<div class="message-bubble__forwarded">Encaminhada de ${escapeHtml(message.forwardedFrom)}</div>` : ""}
             ${message.type === "audio" ? `
-            <div class="message-bubble__audio">
-              <span class="message-bubble__audio-play">▶</span>
+            <div class="message-bubble__audio"${message.attachment?.url ? " data-audio-ready" : ""}>
+              ${message.attachment?.path ? `<audio preload="none" data-audio-element src="${escapeHtml(message.attachment.url || "")}"></audio>` : ""}
+              ${message.attachment?.path ? `<button class="message-bubble__audio-play" type="button" data-audio-play aria-label="Ouvir áudio"${message.attachment.url ? "" : " disabled"}>▶</button>` : `<span class="message-bubble__audio-play">▶</span>`}
               <span class="message-bubble__audio-track"></span>
               <span class="message-bubble__audio-meta">
                 <span>${message.duration || "00:00"}</span>
@@ -3167,7 +3183,46 @@
       audioDraftTimer = null;
     };
 
+    let audioRecorder = null;
+    let audioStream = null;
+    let audioChunks = [];
+    let audioStarting = false;
+    const AUDIO_MAX_SECONDS = 300;
+    const AUDIO_RECORDING_TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+
+    const releaseAudioStream = () => {
+      audioStream?.getTracks().forEach((track) => track.stop());
+      audioStream = null;
+    };
+
+    const discardAudioRecording = () => {
+      const recorder = audioRecorder;
+      audioRecorder = null;
+      audioChunks = [];
+      if (recorder && recorder.state !== "inactive") {
+        try { recorder.stop(); } catch (error) { /* gravador já encerrado */ }
+      }
+      releaseAudioStream();
+    };
+
+    const finishAudioRecording = () => new Promise((resolve) => {
+      const recorder = audioRecorder;
+      if (!recorder) { resolve(null); return; }
+      const done = () => {
+        const type = String(recorder.mimeType || "audio/webm").split(";")[0];
+        const blob = new Blob(audioChunks, { type });
+        audioRecorder = null;
+        audioChunks = [];
+        releaseAudioStream();
+        resolve(blob.size ? { blob, type } : null);
+      };
+      if (recorder.state === "inactive") { done(); return; }
+      recorder.addEventListener("stop", done, { once: true });
+      recorder.stop();
+    });
+
     const resetAudioDraft = () => {
+      discardAudioRecording();
       stopAudioDraft();
       audioDraftSeconds = 0;
       if (audioTime) audioTime.textContent = "00:00";
@@ -3177,8 +3232,30 @@
       audioButton?.setAttribute("aria-pressed", "false");
     };
 
-    const startAudioDraft = () => {
+    const startAudioDraft = async () => {
       if (!audioDraft) return;
+      if (usesServerMessages()) {
+        if (audioStarting) return;
+        if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+          showCopyToast("Este navegador não permite gravar áudio.");
+          return;
+        }
+        audioStarting = true;
+        try {
+          audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const mimeType = AUDIO_RECORDING_TYPES.find((type) => window.MediaRecorder.isTypeSupported?.(type)) || "";
+          audioChunks = [];
+          audioRecorder = new MediaRecorder(audioStream, mimeType ? { mimeType } : undefined);
+          audioRecorder.addEventListener("dataavailable", (event) => { if (event.data?.size) audioChunks.push(event.data); });
+          audioRecorder.start();
+        } catch (error) {
+          discardAudioRecording();
+          showCopyToast("Não foi possível usar o microfone. Permita o acesso e tente de novo.");
+          return;
+        } finally {
+          audioStarting = false;
+        }
+      }
       audioDraft.removeAttribute("hidden");
       updateComposerDraftState();
       audioButton?.classList.add("is-recording");
@@ -3188,6 +3265,11 @@
       audioDraftTimer = window.setInterval(() => {
         audioDraftSeconds += 1;
         if (audioTime) audioTime.textContent = formatAudioTime(audioDraftSeconds);
+        if (audioRecorder && audioDraftSeconds >= AUDIO_MAX_SECONDS) {
+          stopAudioDraft();
+          if (audioRecorder.state !== "inactive") audioRecorder.stop();
+          showCopyToast("Limite de 5 minutos atingido. Envie ou cancele o áudio.");
+        }
       }, 1000);
     };
 
@@ -4213,6 +4295,12 @@
         return;
       }
       const bubble = event.target.closest("[data-message-bubble]");
+      const playButton = event.target.closest("[data-audio-play]");
+      if (playButton) {
+        event.preventDefault();
+        toggleMessageAudio(playButton);
+        return;
+      }
       const speedButton = event.target.closest("[data-audio-speed]");
       if (speedButton) {
         event.preventDefault();
@@ -4221,6 +4309,8 @@
         if (!currentMessage || currentMessage.type !== "audio") return;
         currentMessage.speed = currentMessage.speed === "1x" ? "1.5x" : currentMessage.speed === "1.5x" ? "2x" : "1x";
         speedButton.textContent = currentMessage.speed;
+        const speedAudio = speedButton.closest(".message-bubble__audio")?.querySelector("[data-audio-element]");
+        if (speedAudio) speedAudio.playbackRate = parseFloat(currentMessage.speed) || 1;
         return;
       }
 
@@ -4319,11 +4409,7 @@
       }
     });
 
-    threadBody?.addEventListener("click", (event) => {
-      const image = event.target.closest(".message-bubble__image img");
-      if (!image) return;
-      openLightbox(image.currentSrc || image.src, image.alt);
-    });
+    // A imagem da conversa abre só no visualizador compartilhado (media-lightbox).
 
 
     threadBody?.addEventListener("keydown", (event) => {
@@ -4397,6 +4483,64 @@
         return;
       }
       const value = String(composerInput?.value || "").trim();
+      if (audioDraft && !audioDraft.hidden && usesServerMessages()) {
+        const conversationId = activeId;
+        const seconds = audioDraftSeconds;
+        const attachmentRepository = window.Doke?.repositories?.attachments;
+        if (!attachmentRepository?.uploadConversationFiles) {
+          showCopyToast("O serviço de anexos está indisponível. Recarregue a página e tente novamente.");
+          return;
+        }
+        if (sendButton) {
+          sendButton.disabled = true;
+          sendButton.setAttribute("aria-busy", "true");
+          sendButton.dataset.actionState = "loading";
+        }
+        try {
+          const recording = await finishAudioRecording();
+          if (!recording || seconds < 1) {
+            resetAudioDraft();
+            showCopyToast("A gravação ficou muito curta. Segure um pouco mais e tente de novo.");
+            return;
+          }
+          const extension = { "audio/webm": "webm", "audio/mp4": "m4a", "audio/ogg": "ogg", "audio/mpeg": "mp3" }[recording.type] || "webm";
+          const file = new File([recording.blob], `audio.${extension}`, { type: recording.type });
+          const uploaded = (await attachmentRepository.uploadConversationFiles(conversationId, [file], { maxFiles: 1 }))
+            .map((item) => ({ ...item, duration: seconds }));
+          const attachment = uploaded[0];
+          if (!attachment) throw new Error("Não foi possível preparar o áudio.");
+          uploaded.forEach((item) => {
+            if (item?.path && item.url) attachmentUrlCache.set(item.path, { url: item.url, downloadUrl: item.downloadUrl || item.url, expiresAt: Date.now() + ATTACHMENT_URL_LIFETIME_MS, retryAt: 0 });
+          });
+          persistConversationMessage(conversationId, {
+            author: "Você",
+            time: "agora",
+            mine: true,
+            type: "audio",
+            text: "",
+            duration: formatAudioTime(Math.max(seconds, 1)),
+            attachments: uploaded,
+            attachment,
+            senderId: getCurrentUserId(),
+            replyTo: replyToMessage ? { author: replyToMessage.author, text: replyToMessage.text } : null
+          }).catch(() => {});
+          if (activeId !== conversationId) { resetAudioDraft(); return; }
+          renderThread(conversationId, { scrollTo: "end" });
+          composer.reset();
+          clearReplyPreview();
+          resetAudioDraft();
+          composerInput?.focus();
+        } catch (error) {
+          showCopyToast(error?.message || "Não foi possível enviar o áudio.");
+        } finally {
+          if (sendButton) {
+            sendButton.disabled = false;
+            sendButton.setAttribute("aria-busy", "false");
+            sendButton.dataset.actionState = "idle";
+          }
+        }
+        return;
+      }
       if (audioDraft && !audioDraft.hidden) {
         const audioMessage = { author: "Você", time: "agora", mine: true, type: "audio", duration: formatAudioTime(Math.max(audioDraftSeconds, 1)), speed: "1x", replyTo: replyToMessage ? { author: replyToMessage.author, text: replyToMessage.text } : null };
         try { persistConversationMessage(activeId, audioMessage).catch(() => {}); }

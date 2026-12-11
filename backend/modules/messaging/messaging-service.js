@@ -15,8 +15,13 @@ const ATTACHMENT_TYPE_BY_EXTENSION = Object.freeze({
   png: 'image/png',
   webp: 'image/webp',
   gif: 'image/gif',
-  pdf: 'application/pdf'
+  pdf: 'application/pdf',
+  webm: 'audio/webm',
+  m4a: 'audio/mp4',
+  ogg: 'audio/ogg',
+  mp3: 'audio/mpeg'
 });
+const ATTACHMENT_AUDIO_MAX_SECONDS = 600;
 const CONVERSATION_ELIGIBLE_ORDER_STATUSES = Object.freeze(['accepted', 'quoted', 'in_progress', 'completed']);
 
 function isInternal(actor) {
@@ -79,15 +84,21 @@ function normalizeMessage(row, conversation) {
   const attachments = removed || !Array.isArray(source.attachments) ? [] : source.attachments
     .filter((item) => item && typeof item === 'object' && typeof item.path === 'string' && item.path)
     .slice(0, ATTACHMENT_MAX_PER_MESSAGE)
-    .map((item) => ({
-      bucket: ATTACHMENT_BUCKET,
-      path: item.path,
-      name: sanitizeAttachmentName(item.name, 'anexo'),
-      type: String(item.type || ''),
-      size: Number(item.size) || 0
-    }));
+    .map((item) => {
+      const safe = {
+        bucket: ATTACHMENT_BUCKET,
+        path: item.path,
+        name: sanitizeAttachmentName(item.name, 'anexo'),
+        type: String(item.type || ''),
+        size: Number(item.size) || 0
+      };
+      const duration = sanitizeAudioDuration(item.duration);
+      if (duration) safe.duration = duration;
+      return safe;
+    });
   const derivedType = attachments.length
-    ? (attachments.every((item) => String(item && item.type || '').startsWith('image/')) ? 'image' : 'attachment')
+    ? (attachments.every((item) => String(item && item.type || '').startsWith('image/')) ? 'image'
+      : attachments.every((item) => String(item && item.type || '').startsWith('audio/')) ? 'audio' : 'attachment')
     : 'text';
   const conversationId = source.conversation_id || source.conversationId || conversation && (conversation.id || conversation.conversation_id) || '';
   return Object.freeze({
@@ -333,6 +344,11 @@ async function insertMessage(supabase, conversationId, senderId, body, status, a
   return response && response.data;
 }
 
+function sanitizeAudioDuration(value) {
+  const seconds = Math.round(Number(value));
+  return Number.isFinite(seconds) && seconds > 0 && seconds <= ATTACHMENT_AUDIO_MAX_SECONDS ? seconds : 0;
+}
+
 function sanitizeAttachmentName(value, fallback) {
   const name = String(value || '')
     .replace(/[\u0000-\u001f\u007f]/g, '')
@@ -353,7 +369,7 @@ async function verifyMessageAttachments(supabase, conversation, actor, rawAttach
   if (rawAttachments.length > ATTACHMENT_MAX_PER_MESSAGE) throw badRequest('Too many attachments in one message.');
 
   const folder = 'conversations/' + conversation.id + '/' + actor.id;
-  const pathPattern = new RegExp('^' + folder + '/([0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\\.(jpg|png|webp|gif|pdf)$', 'i');
+  const pathPattern = new RegExp('^' + folder + '/([0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\\.(jpg|png|webp|gif|pdf|webm|m4a|ogg|mp3)$', 'i');
   const storage = supabase && supabase.storage && typeof supabase.storage.from === 'function'
     ? supabase.storage.from(ATTACHMENT_BUCKET)
     : null;
@@ -366,6 +382,8 @@ async function verifyMessageAttachments(supabase, conversation, actor, rawAttach
 
   const seen = new Set();
   const verified = [];
+  const audioCount = rawAttachments.filter((raw) => /\.(webm|m4a|ogg|mp3)$/i.test(String(raw && raw.path || ''))).length;
+  if (audioCount && rawAttachments.length !== 1) throw badRequest('An audio message carries a single file.');
   for (const raw of rawAttachments) {
     const path = String(raw && raw.path || '');
     const match = pathPattern.exec(path);
@@ -385,13 +403,16 @@ async function verifyMessageAttachments(supabase, conversation, actor, rawAttach
     if (!Number.isFinite(size) || size <= 0 || size > ATTACHMENT_MAX_BYTES) throw badRequest('Attachment size is not allowed.');
     if (mimetype !== expectedType) throw badRequest('Attachment type is not allowed.');
 
-    verified.push({
+    const entry = {
       bucket: ATTACHMENT_BUCKET,
       path,
       name: sanitizeAttachmentName(raw.name, 'anexo.' + match[2].toLowerCase()),
       type: mimetype,
       size
-    });
+    };
+    const duration = mimetype.startsWith('audio/') ? sanitizeAudioDuration(raw.duration) : 0;
+    if (duration) entry.duration = duration;
+    verified.push(entry);
   }
   return verified;
 }

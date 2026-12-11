@@ -506,11 +506,13 @@
     var storedAttachments = (Array.isArray(payload.attachments) ? payload.attachments : []).filter(function (item) {
       return item && typeof item === 'object' && item.path;
     }).map(function (item) {
-      return { path: String(item.path), name: String(item.name || ''), type: String(item.type || ''), size: Number(item.size) || 0 };
+      var stored = { path: String(item.path), name: String(item.name || ''), type: String(item.type || ''), size: Number(item.size) || 0 };
+      if (Number(item.duration) > 0) stored.duration = Math.round(Number(item.duration));
+      return stored;
     });
-    var carriesStoredFile = (type === 'image' || type === 'attachment') && storedAttachments.length > 0;
+    var carriesStoredFile = (type === 'image' || type === 'attachment' || type === 'audio') && storedAttachments.length > 0;
     if (type !== 'text' && !carriesStoredFile && requiresServerOwnedCommands()) {
-      return Promise.reject(new Error('Por enquanto só é possível enviar texto, foto e PDF.'));
+      return Promise.reject(new Error('Por enquanto só é possível enviar texto, foto, PDF e áudio.'));
     }
 
     return getConversationById(conversationId).then(function (conversationBeforeSend) {
