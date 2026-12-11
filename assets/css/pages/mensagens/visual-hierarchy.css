@@ -761,3 +761,80 @@ body[data-page="mensagens"].messages-page-shell .messages-thread__body > .messag
   opacity: 1;
   transform: none;
 }
+
+/* Bandeja do anexo antes de enviar: superfície simples, sem contorno, numa linha só. */
+body.messages-page-shell form.messages-composer.doke-chat-composer.has-composer-draft > .messages-image-draft:not([hidden]) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 16px;
+  background: rgba(36, 95, 150, 0.07);
+  box-shadow: none;
+}
+
+body.messages-page-shell .messages-composer .messages-image-draft [data-messages-file-preview][hidden],
+body.messages-page-shell .messages-composer .messages-image-draft [data-messages-image-preview][hidden] {
+  display: none;
+}
+
+body.messages-page-shell .messages-composer .messages-image-draft__preview,
+body.messages-page-shell .messages-composer .doke-composer-draft__image {
+  inline-size: 52px;
+  width: 52px;
+  block-size: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 12px;
+}
+
+body.messages-page-shell .messages-composer .messages-image-draft__cancel {
+  border: 0;
+  background: rgba(36, 95, 150, 0.09);
+  box-shadow: none;
+}
+
+/* Foto na conversa: tamanho de miniatura, não da tela inteira. */
+body.messages-page-shell .message-bubble__image {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  justify-self: start;
+  background: transparent;
+}
+
+body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .message-bubble__image img {
+  inline-size: auto;
+  width: auto;
+  max-inline-size: min(240px, 100%);
+  max-width: min(240px, 100%);
+  max-block-size: 240px;
+  max-height: 240px;
+  object-fit: cover;
+}
+
+@media (max-width: 640px) {
+  body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .message-bubble__image img {
+    max-inline-size: min(200px, 100%);
+    max-width: min(200px, 100%);
+    max-block-size: 200px;
+    max-height: 200px;
+  }
+}
+
+/* Cartão de arquivo (PDF): sem contorno, no tom dos botões do site. */
+body.messages-page-shell .message-bubble__attachment {
+  border: 0;
+  background: rgba(36, 95, 150, 0.08);
+  box-shadow: none;
+}
+
+/* No celular com a sala aberta, a bandeja do anexo volta a ocupar a linha de cima do compositor. */
+@media (max-width: 560px) {
+  html.chat-room-mobile-open body.messages-page-shell form.messages-composer.has-composer-draft {
+    grid-template-areas:
+      "draft draft draft"
+      "tools field send";
+    grid-template-rows: auto minmax(38px, auto);
+    row-gap: 10px;
+  }
+}
