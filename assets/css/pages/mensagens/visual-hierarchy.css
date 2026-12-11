@@ -686,3 +686,33 @@ body.messages-page-shell .messages-composer__tool.is-unavailable:hover {
 body.messages-page-shell .messages-block[hidden] {
   display: none;
 }
+
+/* Linha da conversa simples: avatar, nome, hora e a última mensagem.
+ * O estado do pedido fica no cabeçalho e no cartão da conversa. */
+body[data-page="mensagens"].messages-page-shell .message-item {
+  min-height: 0;
+  padding-block: 12px;
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+body[data-page="mensagens"].messages-page-shell .message-item::before {
+  display: none;
+}
+
+body[data-page="mensagens"].messages-page-shell .message-item.is-active {
+  background: rgba(36, 95, 150, 0.08);
+}
+
+body[data-page="mensagens"].messages-page-shell .message-item__avatar {
+  box-shadow: none;
+}
+
+body[data-page="mensagens"].messages-page-shell .message-item :is(.message-item__deal-status, .message-item__status) {
+  display: none;
+}
+
+body[data-page="mensagens"].messages-page-shell .message-item__preview {
+  margin-top: 2px;
+  font-size: 0.86rem;
+}
