@@ -233,6 +233,22 @@
   }
 
   function createRuntimeApiClient() {
+    // The browser serves identical GETs one at a time, so several consumers asking
+    // for the same read would queue behind each other. They share one request while
+    // it is in flight; any write drops the shared reads so none can return stale data.
+    var inFlightReads = new Map();
+
+    function shareRead(key, run) {
+      var shared = inFlightReads.get(key);
+      if (!shared) {
+        shared = run();
+        inFlightReads.set(key, shared);
+        var release = function () { if (inFlightReads.get(key) === shared) inFlightReads.delete(key); };
+        shared.then(release, release);
+      }
+      return shared.then(function (payload) { return clone(payload); });
+    }
+
     function request(method, path, body) {
       var baseUrl = getApiBaseUrl();
       if (!baseUrl) return Promise.reject(new Error('API provider blocked: apiBaseUrl is not configured.'));
@@ -268,7 +284,7 @@
         options.headers['x-doke-request-nonce'] = createRequestNonce();
       }
 
-      return getSessionAccessToken().then(function (token) {
+      var send = function (token) {
         if (token) options.headers.Authorization = 'Bearer ' + token;
         return Promise.resolve().then(function () { return window.fetch(requestUrl, options); }).catch(function (error) {
           if (error && (error.name === 'AbortError' || error.code && error.name !== 'TimeoutError')) throw error;
@@ -277,19 +293,28 @@
           networkError.retryable = true;
           networkError.cause = error;
           throw networkError;
+        }).then(function (response) {
+          if (!response.ok) {
+            return Promise.resolve().then(function () { return response.json(); }).catch(function () { return null; }).then(function (body) {
+              var error = new Error(describeHttpFailure(response.status));
+              error.code = 'DOKE_API_HTTP_ERROR';
+              error.status = response.status;
+              error.serverCode = body && body.error && typeof body.error.code === 'string' ? body.error.code : '';
+              error.retryable = response.status === 409 && error.serverCode === 'DOKE_IDEMPOTENCY_IN_PROGRESS';
+              throw error;
+            });
+          }
+          return response.status === 204 ? null : response.json();
         });
-      }).then(function (response) {
-        if (!response.ok) {
-          return Promise.resolve().then(function () { return response.json(); }).catch(function () { return null; }).then(function (body) {
-            var error = new Error(describeHttpFailure(response.status));
-            error.code = 'DOKE_API_HTTP_ERROR';
-            error.status = response.status;
-            error.serverCode = body && body.error && typeof body.error.code === 'string' ? body.error.code : '';
-            error.retryable = response.status === 409 && error.serverCode === 'DOKE_IDEMPOTENCY_IN_PROGRESS';
-            throw error;
-          });
-        }
-        return response.status === 204 ? null : response.json();
+      };
+
+      return getSessionAccessToken().then(function (token) {
+        if (method === 'GET') return shareRead(requestUrl + '\n' + (token || ''), function () { return send(token); });
+        inFlightReads.clear();
+        var settled = function () { inFlightReads.clear(); };
+        var write = send(token);
+        write.then(settled, settled);
+        return write;
       });
     }
 

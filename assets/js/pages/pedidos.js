@@ -54,7 +54,9 @@
       preserveReadyDuringHydration: true,
       waitFor: ['dom', 'auth', 'local-orders'],
       minDuration: 0,
-      maxDuration: 8000,
+      // Order reads can take longer than the shared 8 s watchdog (local relay,
+      // cold runtime). A failed request still reports its error immediately.
+      maxDuration: 30000,
       hasItems: () => Array.from(root.querySelectorAll('.orders-list .order-card[data-status]'))
         .some((card) => !card.hidden && card.getAttribute('aria-hidden') !== 'true')
     }) || null;

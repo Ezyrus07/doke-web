@@ -189,6 +189,31 @@ for (const viewport of [{ width: 1366, height: 768 }, { width: 390, height: 844 
   expect(api.orders).toHaveLength(1);
 });
 
+test('identical reads share one request and a write releases them', async ({ page }) => {
+  await installJourneyApi(page);
+  let reads = 0;
+  await page.route('**/__journey_api/orders**', async route => {
+    if (route.request().method() !== 'GET') return route.fallback();
+    const sequence = ++reads;
+    await new Promise(resolve => setTimeout(resolve, 300));
+    return route.fulfill({ contentType: 'application/json', body: JSON.stringify([{ id: 'shared_' + sequence }]) });
+  });
+  await boot(page);
+  const result = await page.evaluate(async () => {
+    Doke.repositoryBoundary.configureProvider({ provider: 'api', apiBaseUrl: location.origin + '/__journey_api', enableNetworkRequests: true });
+    const list = () => Doke.repositoryBoundary.list('orders', {});
+    const [first, second] = await Promise.all([list(), list()]);
+    first[0].id = 'mutated';
+    const before = list();
+    await new Promise(resolve => setTimeout(resolve, 50));
+    await Doke.repositoryBoundary.create('orders', { __requestMeta: { idempotencyKey: 'shared-read-test' } });
+    const after = await list();
+    return { second: second[0].id, before: (await before)[0].id, after: after[0].id };
+  });
+  expect(result).toEqual({ second: 'shared_1', before: 'shared_2', after: 'shared_3' });
+  expect(reads).toBe(3);
+});
+
 test('attachment retry uses the confirmed order instead of creating another', async ({ page }) => {
   await boot(page);
   await page.locator('input[name="anexos"]').setInputFiles({ name: 'reference.txt', mimeType: 'image/png', buffer: Buffer.from('fixture') });
