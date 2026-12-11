@@ -13,8 +13,9 @@ const FORWARDED_HEADERS = [
   'x-doke-request-issued-at', 'x-doke-request-nonce',
   'x-doke-command-attempt', 'x-doke-command-created-at'
 ];
+const ORDER_COMMANDS = ['orders.create', 'orders.accept', 'orders.decline'];
 const ALLOWED_ROUTES = listRoutes().filter(route =>
-  route.name === 'orders.create' ||
+  ORDER_COMMANDS.includes(route.name) ||
   (route.method === 'GET' && route.scope !== 'internal_operator' && !route.serviceRoleRequired)
 );
 
@@ -66,7 +67,9 @@ function createGateway({ env = process.env, fetchImpl = globalThis.fetch } = {})
       path = values[0];
       const pathname = path.split('?')[0];
       if (!/^\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*$/.test(pathname) || path.includes('#')) throw new Error();
-      if (local && !(/^\/orders(?:\/[A-Za-z0-9_-]+)?$/.test(pathname) && (routeMethod === 'GET' || pathname === '/orders'))) return error(res, 403, 'DOKE_GATEWAY_ROUTE_FORBIDDEN');
+      const localRead = routeMethod === 'GET' && /^\/orders(?:\/[A-Za-z0-9_-]+)?$/.test(pathname);
+      const localCommand = routeMethod === 'POST' && /^\/orders(?:\/[A-Za-z0-9_-]+\/(?:accept|decline))?$/.test(pathname);
+      if (local && !localRead && !localCommand) return error(res, 403, 'DOKE_GATEWAY_ROUTE_FORBIDDEN');
       if (!matchRoute(routeMethod, pathname)) return error(res, 403, 'DOKE_GATEWAY_ROUTE_FORBIDDEN');
     } catch {
       return error(res, 400, 'DOKE_GATEWAY_INVALID_PATH');

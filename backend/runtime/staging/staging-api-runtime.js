@@ -27,7 +27,12 @@ function createStagingApiRuntime(options) {
     const orderCreateAllowed = config.hasOrderCreateServiceClientConfig
       && route && route.name === 'orders.create'
       && actor && actor.authenticated === true && actor.role === 'client' && actor.status === 'active';
-    if (!config.hasServiceClientConfig && !orderCreateAllowed) return null;
+    // Accept and decline only need the service client for idempotency and audit;
+    // the order itself still changes through the user's own session.
+    const orderDecisionAllowed = config.hasOrderDecisionServiceClientConfig
+      && route && (route.name === 'orders.accept' || route.name === 'orders.decline')
+      && actor && actor.authenticated === true && actor.role === 'professional' && actor.status === 'active';
+    if (!config.hasServiceClientConfig && !orderCreateAllowed && !orderDecisionAllowed) return null;
     return createClient(config.supabaseUrl, config.serviceApiKey || config.serviceRoleKey, {
       auth: { persistSession: false, autoRefreshToken: false }
     });

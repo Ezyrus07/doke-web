@@ -46,4 +46,30 @@ for (const actor of [undefined, { ...client, authenticated: false }, { ...client
 assert.deepEqual(keys, []);
 assert.equal(api.createServiceSupabaseClient(route, client).key, 'service-test');
 assert.deepEqual(keys, ['service-test']);
-console.log('Staging order-create service scope passed.');
+
+const decisions = ['orders.accept', 'orders.decline'].map(name => listRoutes().find(item => item.name === name));
+const professional = { ...client, role: 'professional' };
+const flag = { DOKE_ENABLE_ORDER_DECISION_SERVICE_ROLE: '1' };
+for (const overrides of [
+  {},
+  { ...flag, VERCEL_ENV: 'production' },
+  { ...flag, VERCEL_GIT_COMMIT_REF: 'other' },
+  { ...flag, DOKE_ENVIRONMENT: 'production' },
+  { ...flag, SUPABASE_SECRET_KEY: '' }
+]) {
+  const disabled = runtime(overrides);
+  for (const decision of decisions) assert.equal(disabled.api.createServiceSupabaseClient(decision, professional), null);
+  assert.deepEqual(disabled.keys, []);
+}
+const enabled = runtime(flag);
+assert.equal(enabled.api.config.hasServiceClientConfig, false);
+for (const other of listRoutes().filter(item => !decisions.includes(item))) {
+  for (const actor of [client, professional]) assert.equal(enabled.api.createServiceSupabaseClient(other, actor), null);
+}
+for (const decision of decisions) {
+  for (const actor of [undefined, client, { ...professional, authenticated: false }, { ...professional, status: 'suspended' }]) {
+    assert.equal(enabled.api.createServiceSupabaseClient(decision, actor), null);
+  }
+  assert.equal(enabled.api.createServiceSupabaseClient(decision, professional).key, 'service-test');
+}
+console.log('Staging order-create and order-decision service scopes passed.');

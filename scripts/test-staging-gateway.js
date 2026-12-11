@@ -42,7 +42,22 @@ async function call(req, fn=handler) {
   assert.equal(requests[1].options.headers.cookie,undefined);
   assert.equal(requests[1].options.headers['x-forwarded-host'],undefined);
   assert.equal(requests[1].options.headers['x-vercel-protection-bypass'],'synthetic-test-secret');
+  for (const action of ['accept', 'decline']) {
+    const command = input('/orders/abc/'+action,'POST',{origin,'content-type':'application/json','x-idempotency-key':'id-'+action});
+    command.body = {};
+    assert.equal((await call(command)).statusCode,200,action);
+    assert.equal(requests.at(-1).url,api+'/orders/abc/'+action);
+  }
+  const localHandler = createGateway({env:{...env,DOKE_ENABLE_LOCAL_ORDER_GATEWAY:'1'},fetchImpl});
+  const localPost = (path) => ({...input(path,'POST',{origin:'http://127.0.0.1:5501','content-type':'application/json','sec-fetch-site':'cross-site'}),body:{}});
+  assert.equal((await call(localPost('/orders/abc/accept'),localHandler)).statusCode,200);
+  for (const path of ['/orders/abc/charge','/orders/abc/complete','/orders/abc/status','/orders/abc']) {
+    assert.equal((await call(localPost(path),localHandler)).statusCode,403,path);
+  }
+  const forwarded = requests.length;
   for(const [req,status] of [
+    [input('/orders/abc/accept','POST',{origin:'https://attacker.example'}),403],
+    [input('/orders/abc/status','POST',{origin}),403],
     [input('/orders','GET',{host:'unknown.example'}),404],
     [input('/orders','GET',{authorization:''}),401],
     [input('/orders','POST'),403],
@@ -62,7 +77,7 @@ async function call(req, fn=handler) {
     [{...post,body:'{invalid'},400],
     [{...post,body:{x:'a'.repeat(1024*1024)}},413],
   ]) assert.equal((await call(req)).statusCode,status,req.url);
-  assert.equal(requests.length,2,'blocked requests must never reach upstream');
+  assert.equal(requests.length,forwarded,'blocked requests must never reach upstream');
   for(const [overrides,status] of [[{VERCEL_ENV:'production'},404],[{VERCEL_GIT_COMMIT_REF:'other'},404],[{DOKE_STAGING_GATEWAY_BYPASS:''},503]]) {
     assert.equal((await call(input(),createGateway({env:{...env,...overrides},fetchImpl}))).statusCode,status);
   }

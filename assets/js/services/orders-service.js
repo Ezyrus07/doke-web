@@ -1248,7 +1248,11 @@ function extractIdempotencyKey(payload, options) {
         }
         return Promise.reject(new Error('Use o cancelamento do pedido para encerrar uma solicitação própria.'));
       }
-      return saveStatus(orderId, 'cancelled', 'Pedido recusado', { reason: normalizedReason });
+      // The server rejects order commands without an idempotency key.
+      var idempotencyKey = 'order-decline:' + (window.crypto && window.crypto.randomUUID
+        ? window.crypto.randomUUID()
+        : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2));
+      return saveStatus(orderId, 'cancelled', 'Pedido recusado', { reason: normalizedReason, idempotencyKey: idempotencyKey });
     });
   }
 
