@@ -208,7 +208,7 @@
     const approved = Boolean(conversation?.order?.proposalApprovedAt) || ["in_progress", "completed"].includes(orderStatus);
 
     if (message[VERIFIED_QUOTE]?.completion) {
-      const { approved, contested, cents, photoUrl } = message[VERIFIED_QUOTE];
+      const { approved, contested, loading, cents, photoUrl } = message[VERIFIED_QUOTE];
       const photoLink = photoUrl
         ? `<a class="message-bubble__charge-meta" href="${escapeHtml(photoUrl)}" target="_blank" rel="noopener noreferrer">Ver foto enviada</a>`
         : "";
@@ -233,7 +233,9 @@
             : professionalView
               ? "O valor é liberado quando o cliente aprovar."
               : "Ao aprovar, o valor vai para o profissional e não dá para desfazer.",
-        actionHtml: waiting && !professionalView
+        actionHtml: loading
+          ? '<span class="message-bubble__charge-meta">Carregando...</span>'
+          : waiting && !professionalView
           ? `<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-approve-completion${cents > 0 ? "" : " disabled"}>Aprovar e liberar</button><button class="message-bubble__charge-pay doke-btn doke-btn--ghost" type="button" data-message-contest-completion>Contestar</button>`
           : photoLink || `<span class="message-bubble__charge-meta">${approved ? "Pedido concluído" : contested ? "Valor retido" : "Aguardando o cliente"}</span>`,
         passive: !waiting || professionalView
@@ -3211,16 +3213,27 @@
         if (Boolean(message.mine) !== fromProfessional) return;
         const messageId = String(message.remoteId || message.id || "");
         const row = completionRows.get(messageId);
-        if (row === null) return;
+        if (row === null) {
+          // O servidor não reconhece o aviso: ele volta a ser uma mensagem comum.
+          if (message[VERIFIED_QUOTE]?.loading) {
+            Object.assign(message, { type: message.plain.type, financialKind: message.plain.financialKind, text: message.plain.text, proposalLoading: false });
+            delete message[VERIFIED_QUOTE];
+          }
+          return;
+        }
         if (!row || (row.status === "requested" && Date.now() - row.readAt > 15000)) unknown.push(messageId);
-        if (!row) return;
+        // Enquanto o registro não chega, o cartão já aparece; assim a mensagem não pisca como texto.
+        message.plain ||= { type: message.type, financialKind: message.financialKind, text: message.text };
         Object.assign(message, {
           type: "proposal",
           financialKind: "proposal",
-          amount: (row.cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }),
+          proposalLoading: !row,
+          amount: row ? (row.cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "Carregando...",
           text: ""
         });
-        message[VERIFIED_QUOTE] = { completion: true, cents: row.cents, approved: row.status === "approved", contested: row.status === "contested", photoUrl: row.photoUrl };
+        message[VERIFIED_QUOTE] = row
+          ? { completion: true, cents: row.cents, approved: row.status === "approved", contested: row.status === "contested", photoUrl: row.photoUrl }
+          : { completion: true, loading: true, cents: 0 };
       });
       const pending = unknown.filter((messageId) => !completionReads.has(messageId));
       if (!pending.length) return;
@@ -3283,18 +3296,25 @@
     const settleCompletion = async (button, orderId, file, decide, successText) => {
       const conversationId = activeId;
       const finance = window.Doke.financeRepository;
-      button.disabled = true;
+      // Indicador de carregamento padrão dos botões; o outro botão do cartão também fica travado.
+      button.closest(".message-bubble__charge-actions")?.querySelectorAll("button").forEach((item) => { item.disabled = true; });
+      button.setAttribute("aria-busy", "true");
       try {
         const photoPath = file ? await finance.uploadOrderEvidence(orderId, file) : "";
         const status = await decide(finance, photoPath);
-        completionRows.clear();
+        const photoUrl = photoPath ? await finance.getOrderEvidenceUrl(photoPath).catch(() => "") : "";
+        // O cartão muda direto para o novo estado, sem descartar o que já está na tela.
+        completionRows.forEach((row, messageId) => {
+          if (row && String(row.order_id) === String(orderId)) {
+            completionRows.set(messageId, { ...row, status: status === "completed" ? "approved" : "contested", photoUrl });
+          }
+        });
         syncConversationOrderStatus(conversations[conversationId], { ...conversations[conversationId].order, status });
         if (activeId === conversationId) renderThread(conversationId, { scrollTo: "preserve" });
         showCopyToast(successText);
       } catch (error) {
         console.warn("[DokeMessages:settleCompletion]", error);
         completionRows.clear();
-        button.disabled = false;
         renderThread(activeId, { scrollTo: "preserve" });
         showCopyToast(/foto/i.test(error?.message || "") ? error.message : "Não foi possível concluir. Recarregue a conversa e tente novamente.");
       }
