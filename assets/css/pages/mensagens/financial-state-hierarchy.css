@@ -163,3 +163,14 @@ body[data-page="mensagens"].messages-page-shell
     transform: none;
   }
 }
+
+/* Cartão financeiro sem contorno: nem no balão nem no bloco interno. A elevação já separa do fundo. */
+body[data-page="mensagens"].messages-page-shell .message-bubble.message-bubble--charge,
+body[data-page="mensagens"].messages-page-shell .message-bubble--charge .message-bubble__charge {
+  border: 0;
+}
+
+/* O bloco interno herdava a sombra de cartão e desenhava um cartão dentro do outro. */
+body[data-page="mensagens"].messages-page-shell .message-bubble--charge .message-bubble__charge.doke-card {
+  box-shadow: none;
+}

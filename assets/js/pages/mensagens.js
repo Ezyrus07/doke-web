@@ -265,6 +265,19 @@
         passive: true
       };
     }
+    if (message.serverProposal) {
+      return {
+        label: "Proposta recebida",
+        status: "Aguardando pagamento",
+        state: "pending",
+        kicker: "Proposta do profissional",
+        text: "Revise o valor proposto para este pedido.",
+        details: ["Valor proposto", message.installments || "À vista"],
+        note: "O pagamento pela Kontrat ainda não está disponível.",
+        actionHtml: '<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" disabled>Pagar (em breve)</button>',
+        passive: false
+      };
+    }
     return {
       label: "Proposta enviada",
       status: "Aguardando sua decisão",
@@ -3010,8 +3023,52 @@
       }).catch((error) => console.warn("[DokeMessages:attachmentUrls]", error));
     };
 
+    // O servidor grava a proposta como orçamento do pedido e a conversa só recebe texto. O cartão usa o valor
+    // do orçamento (nunca o do texto) e vale só para o aviso enviado pelo profissional.
+    // Valor por pedido, fora da conversa: a lista é recarregada e os objetos são trocados.
+    const proposalAmounts = new Map();
+    const showServerProposalCard = (id, conversation) => {
+      const order = conversation?.order;
+      if (!order || getOrderStatus(conversation) !== "quoted" || !Array.isArray(conversation.messages)) return;
+      const fromProfessional = isProfessionalConversationView(conversation);
+      const notice = [...conversation.messages].reverse().find((message) => (
+        (message.serverProposal || /^Proposta enviada: /.test(String(message.text || "")))
+        && Boolean(message.mine) === fromProfessional
+      ));
+      if (!notice || (notice.serverProposal && !notice.proposalLoading)) return;
+      const orderId = order.id || conversation.orderId;
+      const cents = Number(order.amountCents) || Number(proposalAmounts.get(orderId)) || 0;
+      if (!notice.serverProposal) {
+        const installments = String(notice.text).match(/\(([^)]+)\)\.?$/);
+        Object.assign(notice, {
+          type: "proposal",
+          financialKind: "proposal",
+          serverProposal: true,
+          installments: installments ? installments[1] : "À vista",
+          text: ""
+        });
+      }
+      // Enquanto o valor não chega, o cartão já aparece; assim a mensagem não pisca como texto.
+      notice.proposalLoading = !(cents > 0);
+      notice.amount = cents > 0
+        ? (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
+        : "Carregando...";
+      const ordersService = window.Doke?.services?.orders;
+      if (cents > 0 || !orderId || proposalAmounts.has(orderId) || typeof ordersService?.getById !== "function") return;
+      proposalAmounts.set(orderId, 0);
+      ordersService.getById(orderId).then((fresh) => {
+        if (!(Number(fresh?.amountCents) > 0)) return;
+        proposalAmounts.set(orderId, Number(fresh.amountCents));
+        if (activeId === id) renderThread(id, { scrollTo: "preserve" });
+      }).catch((error) => {
+        proposalAmounts.delete(orderId);
+        console.warn("[DokeMessages:proposalBudget]", error);
+      });
+    };
+
     const renderThread = (id, options = {}) => {
       const conversation = conversations[id];
+      showServerProposalCard(id, conversation);
       if (!conversation || !threadBody) {
         renderEmptyThread();
         return;
@@ -4986,7 +5043,13 @@
 
       const amount = normalized.startsWith("R$") ? normalized : `R$ ${normalized}`;
       const installments = chargeInstallments?.selectedOptions?.[0]?.textContent || "À vista";
-      if (submitButton) submitButton.disabled = true;
+      const idleLabel = submitButton?.textContent;
+      if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.textContent = `${submitButton.dataset.actionLoadingLabel || "Enviando"}...`;
+        submitButton.dataset.actionState = "loading";
+        submitButton.setAttribute("aria-busy", "true");
+      }
 
       command.call(ordersService, orderId, {
         amount,
@@ -5016,7 +5079,11 @@
           ? "Não foi possível enviar a cobrança."
           : "Não foi possível enviar a proposta."));
       }).finally(() => {
-        if (submitButton) submitButton.disabled = false;
+        if (!submitButton) return;
+        submitButton.disabled = false;
+        submitButton.textContent = idleLabel;
+        submitButton.dataset.actionState = "idle";
+        submitButton.setAttribute("aria-busy", "false");
       });
     });
 
