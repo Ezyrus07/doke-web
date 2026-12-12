@@ -68,7 +68,15 @@ function bundle(f){
  pending.set(generated,result.css);
  return manifest.roots[f]={...result.stats,sha256:result.sha256,version:tag,generated,bytes:Buffer.byteLength(result.css)};
 }
+// O Safari do iPhone desenha a página antes de o CSS chegar. A página começa invisível (só o
+// fundo) e é a própria folha principal que a revela: sem CSS aplicado, não há o que mostrar.
+// :where() não tem especificidade, então a regra da folha vence em qualquer ordem. A animação
+// revela depois de 10s para uma falha de rede não deixar a tela vazia para sempre.
+const GATE='<style>html{background:#eef4f9}:where(body){opacity:0;animation:doke-css-wait 0s 10s forwards}@keyframes doke-css-wait{to{opacity:1}}</style>';
+const RELEASE='\nbody{opacity:1;animation:none}\n';
+const released=new Set();
 for(const name of htmlPages()){
+ let main=null;
  const original=fs.readFileSync(path.join(root,name),'utf8');
  const next=original.replace(/<link\b[^>]*>/gi,tag=>{
   if(!/\brel\s*=\s*["']stylesheet["']/i.test(tag))return tag;
@@ -77,12 +85,16 @@ for(const name of htmlPages()){
    if(/^(?:[a-z]+:|\/\/)/i.test(clean))return all;
    const key=clean.startsWith('/')?clean.slice(1):path.posix.normalize(path.posix.join(path.posix.dirname(name),clean));
    if(!key.startsWith('assets/css/')||!fs.existsSync(path.join(root,key))||!hasImport(key))return all;
-   const generated=bundle(key).generated;
+   const entry=bundle(key),generated=entry.generated;
+   if(!main||entry.bytes>main.bytes)main=entry;
    const target=clean.startsWith('/')?'/'+generated:path.posix.relative(path.posix.dirname(name),generated);
    return prefix+quote+target+quote;
   });
  });
- if(next!==original){pending.set(name,next);manifest.updatedHtml.push(name);}
+ if(next===original)continue;
+ if(!/<meta\s+charset[^>]*>/i.test(next))throw Error('Missing charset meta '+name);
+ if(!released.has(main.generated)){released.add(main.generated);pending.set(main.generated,pending.get(main.generated)+RELEASE);}
+ pending.set(name,next.replace(/<meta\s+charset[^>]*>/i,meta=>meta+GATE));manifest.updatedHtml.push(name);
 }
 for(const [f,value] of pending)fs.writeFileSync(path.join(root,f),value);
 for(const [f,hash] of sourceHashes)if(digest(fs.readFileSync(path.join(root,f)))!==hash)throw Error('Modular source changed '+f);
