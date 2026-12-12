@@ -482,7 +482,24 @@
     return null;
   }
 
+  // Pedido concluído: o cliente vê Avaliar até avaliar.
+  var reviewRatings = new Map();
+  function renderReviewAction(order, professionalView) {
+    var id = String(order.id);
+    if (professionalView || !window.DokeReview) return '';
+    if (!reviewRatings.has(id)) {
+      reviewRatings.set(id, null);
+      window.DokeReview.load([id]).then(function (ratings) {
+        reviewRatings.set(id, ratings.get(id) || 0);
+        if (!ratings.get(id)) scheduleRender({ force: true });
+      }).catch(function (error) { console.warn('[DokePedidos:review]', error); });
+      return '';
+    }
+    return reviewRatings.get(id) === 0 ? '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-review="' + escapeHtml(order.id) + '"><span>Avaliar</span></button>' : '';
+  }
+
   function renderCompletionAction(order, professionalView) {
+    if (normalizeStatusToken(order.status) === 'completed') return renderReviewAction(order, professionalView);
     if (normalizeStatusToken(order.status) !== 'in_progress') return '';
     var state = getCompletionState(order);
     if (!state || !state.paid) return '';
@@ -1042,6 +1059,21 @@
   document.addEventListener('click', function (event) {
     var rejectButton = event.target && event.target.closest && event.target.closest('[data-order-reject-proposal]');
     var completeButton = event.target && event.target.closest && event.target.closest('[data-order-complete]');
+    var reviewButton = event.target && event.target.closest && event.target.closest('[data-order-review]');
+    if (reviewButton) {
+      event.preventDefault();
+      event.stopPropagation();
+      var reviewId = reviewButton.dataset.orderReview;
+      window.DokeReview.ask(reviewId).then(function (sent) {
+        if (!sent) return;
+        reviewRatings.set(reviewId, sent.rating);
+        scheduleRender({ force: true });
+      }).catch(function (error) {
+        console.warn('[DokePedidos:review]', error);
+        window.DokeDialog.alert('Não foi possível enviar a avaliação. Tente novamente.');
+      });
+      return;
+    }
     if (completeButton) {
       event.preventDefault();
       event.stopPropagation();

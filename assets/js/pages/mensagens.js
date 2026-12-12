@@ -208,7 +208,11 @@
     const approved = Boolean(conversation?.order?.proposalApprovedAt) || ["in_progress", "completed"].includes(orderStatus);
 
     if (message[VERIFIED_QUOTE]?.completion) {
-      const { approved, contested, loading, cents, photoUrl, responsePhotoUrl, dispute } = message[VERIFIED_QUOTE];
+      const { approved, contested, loading, cents, photoUrl, responsePhotoUrl, dispute, rating } = message[VERIFIED_QUOTE];
+      // rating: número quando já avaliado, 0 quando falta avaliar, indefinido enquanto não se sabe.
+      const reviewItem = !approved ? ""
+        : rating ? `<span class="message-bubble__charge-meta" aria-label="Avaliação: ${rating} de 5">${window.DokeReview.starsText(rating)}</span>`
+          : rating === 0 && !professionalView ? '<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-review>Avaliar</button>' : "";
       const link = (url, label) => url
         ? `<a class="message-bubble__charge-meta" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`
         : "";
@@ -246,8 +250,8 @@
           ? '<span class="message-bubble__charge-meta">Carregando...</span>'
           : waiting && !professionalView
           ? `<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-approve-completion${cents > 0 ? "" : " disabled"}>Aprovar e liberar</button><button class="message-bubble__charge-pay doke-btn doke-btn--ghost" type="button" data-message-contest-completion>Contestar</button>`
-          : contestButton + photoLink || `<span class="message-bubble__charge-meta">${approved ? "Pedido concluído" : contested ? "Valor retido" : "Aguardando o cliente"}</span>`,
-        passive: contestButton ? false : !waiting || professionalView
+          : contestButton + reviewItem + photoLink || `<span class="message-bubble__charge-meta">${approved ? "Pedido concluído" : contested ? "Valor retido" : "Aguardando o cliente"}</span>`,
+        passive: contestButton || (approved && rating === 0 && !professionalView) ? false : !waiting || professionalView
       };
     }
 
@@ -3243,7 +3247,7 @@
           text: ""
         });
         message[VERIFIED_QUOTE] = row
-          ? { completion: true, cents: row.cents, approved: row.status === "approved", contested: row.status === "contested", photoUrl: row.photoUrl, responsePhotoUrl: row.responsePhotoUrl, dispute: row.dispute }
+          ? { completion: true, cents: row.cents, approved: row.status === "approved", contested: row.status === "contested", photoUrl: row.photoUrl, responsePhotoUrl: row.responsePhotoUrl, dispute: row.dispute, rating: row.rating }
           : { completion: true, loading: true, cents: 0 };
       });
       const pending = unknown.filter((messageId) => !completionReads.has(messageId));
@@ -3263,6 +3267,9 @@
         return Promise.all(pending.map(async (messageId) => {
           const row = completionRows.get(messageId);
           if (!row || row.status === "requested") return;
+          if (row.status === "approved" && window.DokeReview) {
+            row.rating = (await window.DokeReview.load([row.order_id])).get(row.order_id) || 0;
+          }
           if (row.status === "contested") row.dispute = await finance.loadDispute(row.order_id);
           row.photoUrl = await finance.getOrderEvidenceUrl(row.status === "contested" ? row.dispute?.metadata?.evidencePath : row.evidence_path);
           row.responsePhotoUrl = await finance.getOrderEvidenceUrl(row.dispute?.metadata?.responsePhotoPath);
@@ -3337,6 +3344,22 @@
       }
     };
 
+    const reviewOrder = async (orderId) => {
+      const conversationId = activeId;
+      if (!orderId || !window.DokeReview) return;
+      try {
+        const sent = await window.DokeReview.ask(orderId);
+        completionRows.forEach((row) => {
+          if (row && sent && String(row.order_id) === sent.orderId) row.rating = sent.rating;
+        });
+        if (activeId === conversationId) renderThread(conversationId, { scrollTo: "preserve" });
+        if (sent) showCopyToast("Avaliação enviada. Obrigado!");
+      } catch (error) {
+        console.warn("[DokeMessages:review]", error);
+        showCopyToast("Não foi possível enviar a avaliação. Tente novamente.");
+      }
+    };
+
     const approveCompletion = async (button, message) => {
       const conversation = conversations[activeId];
       const orderId = conversation?.order?.id || conversation?.orderId;
@@ -3353,6 +3376,8 @@
         await finance.approveOrderCompletion(orderId, cents, photoPath);
         return "completed";
       }, "Serviço aprovado. Pagamento liberado.");
+      // Logo depois de aprovar é quando a pessoa mais avalia.
+      if (getOrderStatus(conversation) === "completed") await reviewOrder(orderId);
     };
 
     const CONTEST_REASONS = ["Serviço não realizado", "Serviço incompleto", "Resultado diferente do combinado", "Outro motivo"];
@@ -4976,6 +5001,12 @@
       if (withdrawContestButton) {
         event.preventDefault();
         withdrawContest(withdrawContestButton, conversations[activeId]?.messages?.[Number(bubble?.dataset.messageIndex ?? -1)]);
+        return;
+      }
+
+      if (event.target.closest("[data-message-review]")) {
+        event.preventDefault();
+        reviewOrder(conversations[activeId]?.order?.id || conversations[activeId]?.orderId);
         return;
       }
 
