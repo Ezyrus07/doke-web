@@ -204,6 +204,42 @@
   outline-offset: 2px;
 }
 
+/* Avaliação: formulário longo, com mais largura, altura e respiro. */
+.doke-chat-dialog__panel--review {
+  inline-size: min(560px, 100%);
+  max-block-size: calc(100dvh - 24px);
+  padding: 24px;
+}
+
+.doke-chat-dialog__panel--review .doke-chat-dialog__section {
+  margin-block: 18px 8px;
+}
+
+.doke-chat-dialog__panel--review .doke-chat-dialog__stars--row {
+  padding-block: 4px;
+}
+
+.doke-chat-dialog__panel--review .doke-chat-dialog__chips {
+  gap: 10px;
+  margin-block: 18px;
+}
+
+@media (min-width: 600px) {
+  .doke-chat-dialog__panel--review {
+    padding: 32px;
+  }
+
+  .doke-chat-dialog__panel--review .doke-chat-dialog__stars label {
+    min-inline-size: 52px;
+    font-size: 2.6rem;
+  }
+
+  .doke-chat-dialog__panel--review .doke-chat-dialog__stars--row label {
+    min-inline-size: 42px;
+    font-size: 1.9rem;
+  }
+}
+
 .doke-chat-dialog__footer {
   display: flex;
   justify-content: flex-end;

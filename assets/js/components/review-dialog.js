@@ -71,6 +71,7 @@
     });
     // O envio só é liberado depois de escolher a nota geral.
     const dialog = document.querySelector('[data-doke-chat-dialog]');
+    dialog.querySelector('.doke-chat-dialog__panel').classList.add('doke-chat-dialog__panel--review');
     const confirm = dialog.querySelector('[data-dialog-confirm]');
     confirm.disabled = true;
     dialog.addEventListener('change', () => {
