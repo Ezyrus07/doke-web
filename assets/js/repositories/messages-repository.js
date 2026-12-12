@@ -92,6 +92,7 @@
 
   function getInitials(value) {
     return normalizeText(value || 'Doke')
+      .replace(/^@+/, '')
       .split(/\s+/)
       .filter(Boolean)
       .slice(0, 2)
@@ -464,6 +465,19 @@
     var location = [linkedOrder && linkedOrder.city, linkedOrder && linkedOrder.state].map(normalizeText).filter(Boolean).join(', ');
     if (title) base.order.title = title;
     if (location) base.order.location = location;
+    // Status e valor mudam no pedido e no orçamento; a cópia guardada na conversa não acompanha.
+    var orders = Doke.repositories && Doke.repositories.orders;
+    if (orders && linkedOrder && linkedOrder.status) {
+      var current = orders.normalize({ status: linkedOrder.status });
+      base.order.status = current.status;
+      base.order.statusLabel = current.statusLabel;
+      delete base.status;
+      delete base.statusLabel;
+    }
+    var budget = [].concat(linkedOrder && linkedOrder.budgets || [])
+      .filter(function (item) { return item.status !== 'rejected' && Number(item.amount_cents) > 0; })
+      .sort(function (a, b) { return String(b.created_at).localeCompare(String(a.created_at)); })[0];
+    if (budget) base.order.budget = (budget.amount_cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     var clientHandle = handles && handles.get(row.client_id);
     var professionalHandle = handles && handles.get(row.professional_id);
     if (clientHandle || professionalHandle) {
@@ -502,7 +516,7 @@
     return getCurrentSupabaseUser(client).then(function (user) {
       if (!user || !isUuid(user.id) || normalizeText(user.id).toLowerCase() !== actorId.toLowerCase()) throw createAuthorityError('Sessão Supabase canônica indisponível para leitura de mensagens.');
       return client.from(REMOTE_CONVERSATIONS_TABLE)
-        .select('*,linked_order:orders!conversations_order_id_fkey(id,external_id,logical_id:metadata->>id,title,city,state)')
+        .select('*,linked_order:orders!conversations_order_id_fkey(id,external_id,logical_id:metadata->>id,title,city,state,status,budgets(amount_cents,status,created_at))')
         .order('updated_at', { ascending: false }).then(function (result) {
         if (result.error) throw result.error;
         var rows = result.data || [];

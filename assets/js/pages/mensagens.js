@@ -891,6 +891,9 @@
     if (message.type === "audio") return "Áudio enviado";
     if (message.type === "image") return "Imagem enviada";
     if (message.type === "attachment") return message.attachment?.name || message.attachments?.[0]?.name || "Arquivo enviado";
+    // Conclusão e cobrança usam o mesmo cartão da proposta; a lista precisa distinguir.
+    if (message[VERIFIED_QUOTE]?.completion) return "Serviço concluído";
+    if (message[VERIFIED_QUOTE]?.charge) return `Cobrança ${message.amount || "enviada"}`;
     const financialKind = getFinancialMessageKind(conversation, message);
     if (financialKind === "proposal") return `Proposta ${message.amount || "enviada"}`;
     if (financialKind === "charge") return `Cobrança ${message.amount || "enviada"}`;
@@ -2856,8 +2859,8 @@
       composer.classList.toggle("is-locked", locked);
       if (composerInput) {
         composerInput.disabled = locked;
-        // No celular a explicação não cabe no campo; ela já aparece no quadro da conversa.
-        composerInput.placeholder = window.innerWidth <= 760 ? (locked ? "Conversa bloqueada" : "Mensagem") : (locked ? lockedMessage : "Digite sua mensagem...");
+        // A explicação não cabe no campo; ela já aparece no quadro da conversa.
+        composerInput.placeholder = locked ? "Conversa bloqueada" : (window.innerWidth <= 760 ? "Mensagem" : "Digite sua mensagem...");
       }
       [imageTool, audioButton, emojiButton, sendButton, chargeButton].forEach((button) => {
         if (!button) return;
