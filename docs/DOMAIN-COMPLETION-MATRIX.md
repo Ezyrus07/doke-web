@@ -1119,7 +1119,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 0/6; UI local; servidor none; staging absent; segurança blocked; produção blocked.
 
-**Evidência estática observada:** 2840 arquivos no escopo; 638 referências a localStorage; 182 a sessionStorage; 955 referências mock; 761 referências de rede/Supabase; 95 marcadores de implementação pendente.
+**Evidência estática observada:** 2841 arquivos no escopo; 638 referências a localStorage; 182 a sessionStorage; 955 referências mock; 761 referências de rede/Supabase; 95 marcadores de implementação pendente.
 
 **Evidências:**
 - The repository contains responsive web and mobile shell work, but no native/cross-platform app project.

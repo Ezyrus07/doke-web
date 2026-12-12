@@ -1,6 +1,5 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 
-const roots=['assets/css/core/index.css','assets/css/pages/app-shell.css','assets/css/pages/home.css','assets/css/pages/search-results.css'];
 const imp=/^\s*@import\s+url\((["'])([^"'\n]+)\1\)\s*([^;\n]*);[ \t]*/gm;
 const urlRE=/url\(\s*(?:"([^"]*)"|'([^']*)'|([^()\s]+))\s*\)/gi;
 function compile(entry,root=process.cwd()){
@@ -26,6 +25,9 @@ function compile(entry,root=process.cwd()){
   }
   for(const m of matches){
    out+=rebase(source.slice(last,m.index));
+   // O navegador ignora @import depois da primeira regra; o arquivo único também precisa ignorar.
+   const before=source.slice(0,m.index).replace(/\/\*[\s\S]*?\*\//g,'').replace(imp,'').replace(/@(?:charset|layer)\s[^;{]*;/g,'');
+   if(before.trim()){last=m.index+m[0].length;continue;}
    const target=path.posix.normalize(path.posix.join(path.posix.dirname(file),m[2].split('?')[0]));
    if(!target.startsWith('assets/css/')||!target.endsWith('.css'))throw Error('unsupported import '+target);
    let content=recur(target,[...stack,file]);const condition=m[3].trim();
@@ -42,36 +44,46 @@ function compile(entry,root=process.cwd()){
 const root=path.resolve(process.argv[2]||process.cwd());
 if(process.env.VERCEL!=='1' && !(process.argv[3]==='--isolated' && !fs.existsSync(path.join(root,'.git'))))throw Error('Only a disposable Vercel build or isolated export may be transformed');
 const digest=b=>crypto.createHash('sha256').update(b).digest('hex');
-const manifest={schema:1,roots:{},updatedHtml:[]};
+// Cada folha com @import ligada por uma página vira um arquivo só: sem a cascata de
+// pedidos, a página nunca aparece com parte do CSS.
+const SKIP=new Set(['node_modules','.git','.vercel']);
+function htmlPages(dir=''){
+ return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(entry=>{
+  const file=dir?dir+'/'+entry.name:entry.name;
+  if(entry.isDirectory())return SKIP.has(entry.name)?[]:htmlPages(file);
+  return file.endsWith('.html')?[file]:[];
+ });
+}
+const hasImport=f=>/@import\s/.test(fs.readFileSync(path.join(root,f),'utf8').replace(/\/\*[\s\S]*?\*\//g,''));
+const manifest={schema:2,roots:{},updatedHtml:[]};
 const pending=new Map();
 const sourceHashes=new Map();
-for(const f of roots){
+function bundle(f){
+ if(manifest.roots[f])return manifest.roots[f];
  const bytes=fs.readFileSync(path.join(root,f));sourceHashes.set(f,digest(bytes));
  const result=compile(f,root);
  const tag='css-build-'+result.sha256.slice(0,16);
  const generated=f.replace(/\.css$/,'.'+tag+'.css');
- manifest.roots[f]={...result.stats,sha256:result.sha256,version:tag,generated,bytes:Buffer.byteLength(result.css)};
  if(fs.existsSync(path.join(root,generated)))throw Error('Generated CSS already exists '+generated);
  pending.set(generated,result.css);
+ return manifest.roots[f]={...result.stats,sha256:result.sha256,version:tag,generated,bytes:Buffer.byteLength(result.css)};
 }
-const pages={'index.html':[roots[0],roots[1],roots[2]],'resultados.html':[roots[0],roots[1],roots[3]]};
-for(const [name,expected] of Object.entries(pages)){
+for(const name of htmlPages()){
  const original=fs.readFileSync(path.join(root,name),'utf8');
- const found=[];
  const next=original.replace(/<link\b[^>]*>/gi,tag=>{
   if(!/\brel\s*=\s*["']stylesheet["']/i.test(tag))return tag;
   return tag.replace(/(\bhref\s*=\s*)(["'])([^"']+)\2/i,(all,prefix,quote,href)=>{
    const clean=href.split('?')[0];
    if(/^(?:[a-z]+:|\/\/)/i.test(clean))return all;
-   const key=path.relative(root,path.resolve(root,clean)).split(path.sep).join('/');
-   if(!expected.includes(key))return all;
-   found.push(key);
-   return prefix+quote+manifest.roots[key].generated+quote;
+   const key=clean.startsWith('/')?clean.slice(1):path.posix.normalize(path.posix.join(path.posix.dirname(name),clean));
+   if(!key.startsWith('assets/css/')||!fs.existsSync(path.join(root,key))||!hasImport(key))return all;
+   const generated=bundle(key).generated;
+   const target=clean.startsWith('/')?'/'+generated:path.posix.relative(path.posix.dirname(name),generated);
+   return prefix+quote+target+quote;
   });
  });
- if(found.length!==expected.length||expected.some(f=>!found.includes(f)))throw Error('Unexpected stylesheet contract '+name+' '+found.join(','));
- pending.set(name,next);manifest.updatedHtml.push(name);
+ if(next!==original){pending.set(name,next);manifest.updatedHtml.push(name);}
 }
 for(const [f,value] of pending)fs.writeFileSync(path.join(root,f),value);
 for(const [f,hash] of sourceHashes)if(digest(fs.readFileSync(path.join(root,f)))!==hash)throw Error('Modular source changed '+f);
-console.log(JSON.stringify(manifest));
+console.log(JSON.stringify({pages:manifest.updatedHtml.length,stylesheets:Object.keys(manifest.roots).length}));
