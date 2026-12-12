@@ -648,14 +648,21 @@
     });
   }
 
-  function loadDisputeEvidence(orderId) {
+  function loadDispute(orderId) {
     var client = getSupabaseClient();
-    if (!client || !isUuid(orderId)) return Promise.resolve('');
-    return client.from(DISPUTES_TABLE).select('metadata').eq('order_id', orderId).order('created_at', { ascending: false }).limit(1).then(function (result) {
+    if (!client || !isUuid(orderId)) return Promise.resolve(null);
+    return client.from(DISPUTES_TABLE).select('status,reason,description,professional_response,metadata').eq('order_id', orderId).order('created_at', { ascending: false }).limit(1).then(function (result) {
       if (result.error) throw result.error;
-      var row = result.data && result.data[0];
-      return row && row.metadata && row.metadata.evidencePath || '';
+      return result.data && result.data[0] || null;
     });
+  }
+
+  function respondContest(orderId, response, photoPath) {
+    return callFinanceSandbox('respond_contest', { orderId: orderId, response: response, photoPath: photoPath || '' });
+  }
+
+  function withdrawContest(orderId, expectedAmountCents) {
+    return callFinanceSandbox('withdraw_contest', { orderId: orderId, expectedAmountCents: expectedAmountCents });
   }
 
   // Situação dos pedidos em andamento: conclusão pedida e cobrança ainda em aberto.
@@ -964,7 +971,9 @@
     contestOrderCompletion: contestOrderCompletion,
     uploadOrderEvidence: uploadOrderEvidence,
     getOrderEvidenceUrl: getOrderEvidenceUrl,
-    loadDisputeEvidence: loadDisputeEvidence,
+    loadDispute: loadDispute,
+    respondContest: respondContest,
+    withdrawContest: withdrawContest,
     loadOrderCompletionState: loadOrderCompletionState,
     confirmSandboxPayment: confirmSandboxPayment,
     requestSandboxCompletion: requestSandboxCompletion,

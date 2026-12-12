@@ -208,10 +208,17 @@
     const approved = Boolean(conversation?.order?.proposalApprovedAt) || ["in_progress", "completed"].includes(orderStatus);
 
     if (message[VERIFIED_QUOTE]?.completion) {
-      const { approved, contested, loading, cents, photoUrl } = message[VERIFIED_QUOTE];
-      const photoLink = photoUrl
-        ? `<a class="message-bubble__charge-meta" href="${escapeHtml(photoUrl)}" target="_blank" rel="noopener noreferrer">Ver foto enviada</a>`
+      const { approved, contested, loading, cents, photoUrl, responsePhotoUrl, dispute } = message[VERIFIED_QUOTE];
+      const link = (url, label) => url
+        ? `<a class="message-bubble__charge-meta" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`
         : "";
+      const photoLink = link(photoUrl, contested ? "Foto do cliente" : "Ver foto enviada") + link(responsePhotoUrl, "Foto do profissional");
+      // Contestação: o profissional responde uma vez e o cliente pode encerrar liberando o valor.
+      const open = contested && ["open", "responded"].includes(dispute?.status);
+      const contestButton = !open ? ""
+        : professionalView
+          ? (dispute.status === "open" ? '<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-respond-contest>Responder</button>' : "")
+          : `<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-withdraw-contest${cents > 0 ? "" : " disabled"}>Encerrar e liberar</button>`;
       const waiting = !approved && !contested;
       return {
         label: "Conclusão do serviço",
@@ -221,15 +228,17 @@
         text: approved
           ? "O cliente aprovou o serviço e o pagamento foi liberado."
           : contested
-            ? "O cliente contestou o serviço. O pagamento continua retido até a análise."
+            ? (dispute?.description ? `Cliente: ${dispute.description}` : "O cliente contestou o serviço. O pagamento continua retido.")
             : professionalView
               ? "Aguardando o cliente conferir e aprovar o serviço."
               : "O profissional informou que terminou. Aprove só se o serviço foi entregue.",
-        details: ["Pagamento de teste"],
+        details: contested && dispute?.reason ? [dispute.reason, "Pagamento de teste"] : ["Pagamento de teste"],
         note: approved
           ? "Nenhum valor real foi movimentado."
           : contested
-            ? "A análise por um administrador ainda não está disponível."
+            ? (dispute?.professional_response
+              ? `Profissional: ${dispute.professional_response}`
+              : professionalView ? "Responda para contar o seu lado." : "Aguardando a resposta do profissional.")
             : professionalView
               ? "O valor é liberado quando o cliente aprovar."
               : "Ao aprovar, o valor vai para o profissional e não dá para desfazer.",
@@ -237,8 +246,8 @@
           ? '<span class="message-bubble__charge-meta">Carregando...</span>'
           : waiting && !professionalView
           ? `<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-approve-completion${cents > 0 ? "" : " disabled"}>Aprovar e liberar</button><button class="message-bubble__charge-pay doke-btn doke-btn--ghost" type="button" data-message-contest-completion>Contestar</button>`
-          : photoLink || `<span class="message-bubble__charge-meta">${approved ? "Pedido concluído" : contested ? "Valor retido" : "Aguardando o cliente"}</span>`,
-        passive: !waiting || professionalView
+          : contestButton + photoLink || `<span class="message-bubble__charge-meta">${approved ? "Pedido concluído" : contested ? "Valor retido" : "Aguardando o cliente"}</span>`,
+        passive: contestButton ? false : !waiting || professionalView
       };
     }
 
@@ -2373,6 +2382,8 @@
         primaryLabel = getCompletionNotice(conversation)
           ? (professionalView ? 'Aguardando aprovação' : 'Aguardando sua aprovação')
           : getConversationChargeMessage(conversation) ? 'Cobrança enviada' : 'Em atendimento';
+      } else if (orderStatus === 'disputed') {
+        primaryLabel = 'Em contestação';
       } else if (orderStatus === 'completed') {
         primaryLabel = 'Pedido concluído';
       }
@@ -3221,7 +3232,7 @@
           }
           return;
         }
-        if (!row || (row.status === "requested" && Date.now() - row.readAt > 15000)) unknown.push(messageId);
+        if (!row || (row.status !== "approved" && Date.now() - row.readAt > 15000)) unknown.push(messageId);
         // Enquanto o registro não chega, o cartão já aparece; assim a mensagem não pisca como texto.
         message.plain ||= { type: message.type, financialKind: message.financialKind, text: message.text };
         Object.assign(message, {
@@ -3232,7 +3243,7 @@
           text: ""
         });
         message[VERIFIED_QUOTE] = row
-          ? { completion: true, cents: row.cents, approved: row.status === "approved", contested: row.status === "contested", photoUrl: row.photoUrl }
+          ? { completion: true, cents: row.cents, approved: row.status === "approved", contested: row.status === "contested", photoUrl: row.photoUrl, responsePhotoUrl: row.responsePhotoUrl, dispute: row.dispute }
           : { completion: true, loading: true, cents: 0 };
       });
       const pending = unknown.filter((messageId) => !completionReads.has(messageId));
@@ -3245,15 +3256,16 @@
             row && String(payment.orderId) === String(row.order_id) && payment.syncStatus === "synced"
             && ["held", "released"].includes(normalizeStatusToken(payment.status))
           )).reduce((total, payment) => total + Math.round(Number(payment.chargedAmount || payment.amount || 0) * 100), 0);
-          completionRows.set(messageId, row ? { ...row, cents, readAt: Date.now() } : null);
+          completionRows.set(messageId, row ? { ...completionRows.get(messageId), ...row, cents, readAt: Date.now() } : null);
           completionReads.delete(messageId);
         });
         // A foto é privada: o link é assinado por tempo limitado antes de aparecer no cartão.
         return Promise.all(pending.map(async (messageId) => {
           const row = completionRows.get(messageId);
           if (!row || row.status === "requested") return;
-          const path = row.status === "contested" ? await finance.loadDisputeEvidence(row.order_id) : row.evidence_path;
-          row.photoUrl = await finance.getOrderEvidenceUrl(path);
+          if (row.status === "contested") row.dispute = await finance.loadDispute(row.order_id);
+          row.photoUrl = await finance.getOrderEvidenceUrl(row.status === "contested" ? row.dispute?.metadata?.evidencePath : row.evidence_path);
+          row.responsePhotoUrl = await finance.getOrderEvidenceUrl(row.dispute?.metadata?.responsePhotoPath);
         })).finally(() => {
           if (activeId === id) renderThread(id, { scrollTo: "preserve" });
         });
@@ -3303,10 +3315,15 @@
         const photoPath = file ? await finance.uploadOrderEvidence(orderId, file) : "";
         const status = await decide(finance, photoPath);
         const photoUrl = photoPath ? await finance.getOrderEvidenceUrl(photoPath).catch(() => "") : "";
-        // O cartão muda direto para o novo estado, sem descartar o que já está na tela.
+        // O cartão muda direto para o novo estado; a contestação é relida para trazer o texto.
         completionRows.forEach((row, messageId) => {
           if (row && String(row.order_id) === String(orderId)) {
-            completionRows.set(messageId, { ...row, status: status === "completed" ? "approved" : "contested", photoUrl });
+            completionRows.set(messageId, {
+              ...row,
+              status: status === "completed" ? "approved" : "contested",
+              photoUrl: photoUrl || row.photoUrl,
+              readAt: status === "completed" ? Date.now() : 0
+            });
           }
         });
         syncConversationOrderStatus(conversations[conversationId], { ...conversations[conversationId].order, status });
@@ -3366,6 +3383,49 @@
         await finance.contestOrderCompletion(orderId, reason, description, photoPath);
         return "disputed";
       }, "Contestação enviada. O valor continua retido.");
+    };
+
+    const respondContest = async (button) => {
+      const conversation = conversations[activeId];
+      const orderId = conversation?.order?.id || conversation?.orderId;
+      if (!orderId || !window.Doke?.financeRepository?.respondContest) return;
+      let response = "";
+      let file = null;
+      for (let warning = ""; response.length < 10; warning = "Escreva pelo menos 10 caracteres.") {
+        const form = await window.DokeChatDialog.open({
+          title: "Responder contestação",
+          confirmText: "Enviar",
+          bodyHtml: `<p class="doke-chat-dialog__empty">${escapeHtml(warning || "Conte o seu lado. A resposta só pode ser enviada uma vez.")}</p><textarea class="doke-chat-dialog__text" rows="4" maxlength="2000" aria-label="Sua resposta">${escapeHtml(response)}</textarea>${EVIDENCE_FIELD}${file ? `<p class="doke-chat-dialog__empty">Foto já escolhida: ${escapeHtml(file.name)}</p>` : ""}`,
+          collect: (dialog) => ({
+            response: dialog.querySelector("textarea").value.trim(),
+            file: dialog.querySelector("[data-evidence-file]").files[0] || null
+          })
+        });
+        if (!form) return;
+        ({ response } = form);
+        file = form.file || file;
+      }
+      await settleCompletion(button, orderId, file, async (finance, photoPath) => {
+        await finance.respondContest(orderId, response, photoPath);
+        return "disputed";
+      }, "Resposta enviada ao cliente.");
+    };
+
+    const withdrawContest = async (button, message) => {
+      const conversation = conversations[activeId];
+      const orderId = conversation?.order?.id || conversation?.orderId;
+      const cents = Number(message?.[VERIFIED_QUOTE]?.cents) || 0;
+      if (!orderId || !cents || !window.Doke?.financeRepository?.withdrawContest) return;
+      const confirmed = await window.DokeChatDialog.confirm({
+        title: "Encerrar e liberar",
+        text: `A contestação é encerrada e ${message.amount} vai para o profissional. Essa ação não pode ser desfeita.`,
+        confirmText: "Encerrar"
+      });
+      if (!confirmed) return;
+      await settleCompletion(button, orderId, null, async (finance) => {
+        await finance.withdrawContest(orderId, cents);
+        return "completed";
+      }, "Contestação encerrada. Pagamento liberado.");
     };
 
     const renderThread = (id, options = {}) => {
@@ -4903,6 +4963,19 @@
       if (contestCompletionButton) {
         event.preventDefault();
         contestCompletion(contestCompletionButton);
+        return;
+      }
+
+      const respondContestButton = event.target.closest("[data-message-respond-contest]");
+      if (respondContestButton) {
+        event.preventDefault();
+        respondContest(respondContestButton);
+        return;
+      }
+      const withdrawContestButton = event.target.closest("[data-message-withdraw-contest]");
+      if (withdrawContestButton) {
+        event.preventDefault();
+        withdrawContest(withdrawContestButton, conversations[activeId]?.messages?.[Number(bubble?.dataset.messageIndex ?? -1)]);
         return;
       }
 
