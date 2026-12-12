@@ -135,9 +135,14 @@
   display: grid;
 }
 
+/* O corpo e o rodapé do modal já têm o recuo do contrato; recuar de novo estreitava os campos e desalinhava os botões. */
 .charge-modal__field,
 .charge-modal__actions {
-  margin-inline: 38px;
+  margin-inline: 0;
+}
+
+.charge-modal__field {
+  box-shadow: none;
 }
 
 .charge-modal__field + .charge-modal__field {

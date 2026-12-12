@@ -943,3 +943,13 @@ body.messages-page-shell .messages-composer .messages-audio-draft__cancel {
   background: rgba(36, 95, 150, 0.09);
   box-shadow: none;
 }
+
+/* Campos do modal de cobrança/proposta em cinza claro, para aparecerem sobre o fundo branco. */
+body[data-page="mensagens"].messages-page-shell .charge-modal :is(.charge-modal__money-field, .doke-select__trigger) {
+  background: #eef3f8;
+}
+
+body[data-page="mensagens"].messages-page-shell .charge-modal .charge-modal__money-field :is(span, input) {
+  background: transparent;
+  box-shadow: none;
+}
