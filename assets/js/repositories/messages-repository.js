@@ -281,9 +281,16 @@
     return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(normalizeText(value));
   }
 
+  // Depois que esta página leu com um usuário real, uma sessão que some por um instante
+  // (outra aba entrando/saindo, renovação do token) não pode trocar a leitura por dados de exemplo.
+  var sawRemoteUser = false;
   function getAuthorityMode() {
     var user = getSessionUser();
-    return user && isUuid(user.id) ? 'remote-only' : 'fixture-memory';
+    if (user && isUuid(user.id)) {
+      sawRemoteUser = true;
+      return 'remote-only';
+    }
+    return sawRemoteUser ? 'remote-only' : 'fixture-memory';
   }
 
   function observeReadAccount() {

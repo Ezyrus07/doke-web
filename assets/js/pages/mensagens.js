@@ -4,6 +4,7 @@
 
   const getConversationInitials = (name) => String(name || "")
     .trim()
+    .replace(/^@+/, "")
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
@@ -478,7 +479,10 @@
   const resolveThreadMessageAuthor = (message, conversation) => {
     const current = getCurrentMessageAuthorProfile();
     if (message?.mine) return current;
-    const peerName = message?.author || conversation?.name || conversation?.peerName || 'Membro';
+    // Com o perfil real da outra pessoa carregado, ele vale mais do que o nome guardado na mensagem.
+    const peerName = conversation?.peerProfileResolved
+      ? (conversation.name || conversation.peerName || 'Membro')
+      : (message?.author || conversation?.name || conversation?.peerName || 'Membro');
     return window.DokeMessageAuthor?.resolve?.({
       name: peerName,
       avatarUrl: message?.authorAvatarUrl || message?.avatarUrl || conversation?.avatarUrl || conversation?.photoUrl || conversation?.avatar || '',
@@ -653,6 +657,7 @@
       avatarUrl: conversation?.avatarUrl || conversation?.photoUrl || (/^(data:image\/|blob:|https?:\/\/|assets\/|\/)/i.test(String(conversation?.avatar || "")) ? conversation.avatar : ""),
       peerInitials: conversation?.peerInitials || "",
       name: conversation?.name || conversation?.peerName || "Profissional Doke",
+      peerProfileResolved: conversation?.peerProfileResolved === true,
       peerRole: conversation?.peerRole || "professional",
       lastSeen: conversation?.lastSeen || "Conversa do pedido",
       unread: Number(conversation?.unread || conversation?.unreadCount || 0) || countUnreadFromServer(conversation),
@@ -785,7 +790,7 @@
     const statusLabel = disputePresentation ? disputePresentation.label : conversation.order?.statusLabel || "Aguardando resposta";
     return `
       <button class="message-item doke-message-card doke-card doke-selectable-card" type="button" data-message-id="${escapeHtml(id)}" data-domain-card="message" data-local-conversation="true"${disputePresentation ? ` data-message-dispute-state="${escapeHtml(disputePresentation.state)}"` : ""}>
-        <span class="message-item__avatar doke-avatar"${profileLinkAttributes(getPeerProfileUrl(conversation), conversation.name)}>${escapeHtml(conversation.avatar || getConversationInitials(conversation.name))}</span>
+        <span class="message-item__avatar doke-avatar"${profileLinkAttributes(getPeerProfileUrl(conversation), conversation.name)}>${conversation.avatarUrl ? `<img src="${escapeHtml(conversation.avatarUrl)}" alt="" loading="lazy" decoding="async">` : escapeHtml(conversation.avatar || getConversationInitials(conversation.name))}</span>
         <span class="message-item__content">
           <span class="message-item__line"><strong>${escapeHtml(conversation.name)}</strong><span class="message-item__time">${escapeHtml(lastMessage?.time || "agora")}</span></span>
           <span class="message-item__deal-status doke-badge ${getStatusToneClass(statusLabel)}">${escapeHtml(statusLabel)}</span>
@@ -1174,6 +1179,7 @@
     const threadCallToggle = root.querySelector("[data-thread-call-toggle]");
     const threadVideoCallButton = root.querySelector("[data-thread-video-call]");
     const threadMoreToggle = root.querySelector("[data-thread-more-toggle]");
+    const threadSearchToggle = root.querySelector("[data-thread-search-toggle]");
     const chatFocusToggle = root.querySelector("[data-messages-focus-toggle]");
     const chatFocusLabel = root.querySelector("[data-messages-focus-label]");
     const threadCallMenu = root.querySelector("[data-thread-call-menu]");
@@ -2688,7 +2694,8 @@
         if (badge) {
           const manualUnread = getConversationPrefs(id).unread === true;
           badge.hidden = !conversation.unread && !manualUnread;
-          badge.textContent = conversation.unread ? String(conversation.unread) : (manualUnread ? "•" : "0");
+          badge.textContent = conversation.unread ? String(conversation.unread) : (manualUnread ? "" : "0");
+          badge.classList.toggle("message-item__badge--dot", manualUnread && !conversation.unread);
         }
       });
     };
@@ -2770,6 +2777,7 @@
       setAvailable(threadCallToggle, false);
       setAvailable(threadVideoCallButton, false);
       setAvailable(threadMoreToggle, hasMore);
+      setAvailable(threadSearchToggle, hasConversation);
       setAvailable(threadOrderAction, hasOrderContext);
       if (!hasMore && threadMoreMenu) closeThreadMoreMenu();
       if (threadActions) {
@@ -2841,17 +2849,20 @@
       }
       if (!root.querySelector('[data-messages-advanced-search]')) {
         const panel = document.createElement('section');
-        panel.className = 'messages-advanced-search doke-message-card';
+        // Mesmo campo de busca da lista de conversas (mesmas classes), aplicado às mensagens desta conversa.
+        panel.className = 'messages-advanced-search messages-sidebar-search messages-sidebar-search--modern doke-search-field workspace-search';
         panel.dataset.messagesAdvancedSearch = '';
         panel.hidden = true;
+        panel.setAttribute('role', 'search');
+        panel.setAttribute('aria-label', 'Buscar nesta conversa');
         panel.innerHTML = `
-          <div class="messages-advanced-search__head"><strong>Buscar nesta conversa</strong><button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-messages-advanced-search-close aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg></button></div>
-          <div class="messages-advanced-search__grid">
-            <label><span>Texto</span><input class="doke-input" type="search" data-messages-advanced-query placeholder="Buscar mensagem..."></label>
-            <label><span>Autor</span><select class="doke-select" data-messages-advanced-author><option value="all">Todos</option><option value="me">Você</option><option value="other">Outra pessoa</option></select></label>
-            <label><span>Período</span><select class="doke-select" data-messages-advanced-period><option value="all">Todo período</option><option value="today">Hoje</option><option value="7d">Últimos 7 dias</option><option value="30d">Últimos 30 dias</option></select></label>
-            <label><span>Conteúdo</span><select class="doke-select" data-messages-advanced-attachment><option value="all">Tudo</option><option value="image">Imagem</option><option value="audio">Áudio</option><option value="file">Arquivo</option></select></label>
-          </div>`;
+          <span class="messages-sidebar-search__icon doke-search-field__icon doke-icon-btn doke-icon-btn--flat" aria-hidden="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="5.75"></circle><path d="m16 16 4 4"></path></svg>
+          </span>
+          <input class="doke-search-field__input doke-input" type="search" placeholder="Buscar nesta conversa..." data-messages-advanced-query aria-label="Buscar nesta conversa" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+          <button class="messages-sidebar-search__close doke-search-field__button doke-icon-btn doke-icon-btn--flat" type="button" data-messages-advanced-search-close aria-label="Fechar busca">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>
+          </button>`;
         threadBody?.parentElement?.insertBefore(panel, threadBody);
       }
       if (!root.querySelector('[data-message-thread-panel]')) {
@@ -3030,7 +3041,15 @@
       });
       if (threadAvatar) {
         threadAvatar.hidden = false;
-        threadAvatar.textContent = getConversationInitials(conversation.name);
+        if (conversation.avatarUrl) {
+          const photo = document.createElement("img");
+          photo.src = conversation.avatarUrl;
+          photo.alt = "";
+          photo.decoding = "async";
+          threadAvatar.replaceChildren(photo);
+        } else {
+          threadAvatar.textContent = getConversationInitials(conversation.name);
+        }
         const profileUrl = getPeerProfileUrl(conversation);
         if (profileUrl) {
           threadAvatar.removeAttribute("aria-hidden");
@@ -4882,6 +4901,17 @@
       startThreadCall("video");
     });
 
+    // Lupa no cabeçalho: abre a mesma busca dentro da conversa do menu "…".
+    threadSearchToggle?.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      const panel = root.querySelector("[data-messages-advanced-search]");
+      if (!panel) return;
+      panel.hidden = !panel.hidden;
+      threadSearchToggle.setAttribute("aria-expanded", String(!panel.hidden));
+      if (!panel.hidden) window.setTimeout(() => panel.querySelector("[data-messages-advanced-query]")?.focus(), 20);
+    });
+
     threadMoreToggle?.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
@@ -4915,7 +4945,11 @@
     root.querySelector('[data-messages-advanced-search]')?.addEventListener('change', syncAdvancedMessageSearch);
     root.querySelector('[data-messages-advanced-search-close]')?.addEventListener('click', () => {
       const panel = root.querySelector('[data-messages-advanced-search]');
-      if (panel) panel.hidden = true;
+      if (!panel) return;
+      panel.hidden = true;
+      const input = panel.querySelector('[data-messages-advanced-query]');
+      if (input && input.value) { input.value = ''; syncAdvancedMessageSearch(); }
+      root.querySelector('[data-thread-search-toggle]')?.setAttribute('aria-expanded', 'false');
     });
 
     chargeForm?.addEventListener("submit", (event) => {

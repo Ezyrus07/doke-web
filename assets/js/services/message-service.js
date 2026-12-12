@@ -185,7 +185,54 @@
 
   // The server returns ids only. The order, which the participant can already
   // read, supplies the service name, the status and who is on the other side.
+  // Nome e foto reais da outra pessoa vêm do perfil público; o pedido pode guardar só um nome genérico.
+  var peerProfileCache = Object.create(null);
+  function readPeerProfile(peerId) {
+    var id = normalizeText(peerId);
+    var profileService = services.profile;
+    if (!isUuid(id) || !profileService || typeof profileService.getById !== 'function') return Promise.resolve(null);
+    var cached = peerProfileCache[id];
+    if (cached && Date.now() - cached.at < 300000) return cached.task;
+    var task = Promise.resolve(profileService.getById(id)).catch(function () { return null; });
+    peerProfileCache[id] = { at: Date.now(), task: task };
+    return task;
+  }
+
+  function withPeerProfiles(conversations) {
+    var viewerId = normalizeText((getCurrentUser() || {}).id);
+    return Promise.all(conversations.map(function (conversation) {
+      var clientId = normalizeText(conversation.clientId || (conversation.order && conversation.order.clientId));
+      var professionalId = normalizeText(conversation.professionalId || (conversation.order && conversation.order.professionalId));
+      var peerId = viewerId && viewerId === professionalId ? clientId : professionalId;
+      if (!peerId || peerId === viewerId) return conversation;
+      return readPeerProfile(peerId).then(function (profile) {
+        if (!profile || !profile.name) return conversation;
+        var parts = String(profile.name).trim().split(/\s+/);
+        var initials = ((parts[0] || '').charAt(0) + (parts.length > 1 ? parts[parts.length - 1].charAt(0) : '')).toUpperCase() || conversation.avatar;
+        var peerIsProfessional = peerId === professionalId;
+        // Nas conversas aparece o @usuário (curto); o nome completo só serve para as iniciais.
+        var handle = normalizeText(profile.handle || profile.username).replace(/^@+/, '');
+        var shownName = handle ? '@' + handle : profile.name;
+        var names = peerIsProfessional ? { professionalName: shownName } : { clientName: shownName };
+        return Object.assign({}, conversation, names, {
+          peerProfileResolved: true,
+          name: shownName,
+          peerName: shownName,
+          peerId: peerId,
+          avatar: initials,
+          peerInitials: initials,
+          avatarUrl: profile.avatarUrl || '',
+          peerRole: profile.role || conversation.peerRole
+        });
+      });
+    }));
+  }
+
   function describeWithOrders(conversations) {
+    return describeWithOrdersOnly(conversations).then(withPeerProfiles);
+  }
+
+  function describeWithOrdersOnly(conversations) {
     var orders = services.orders;
     if (!conversations.length || !orders || typeof orders.listForCurrentUser !== 'function') return Promise.resolve(conversations);
     var viewerIsClient = (getCurrentUser() || {}).role === 'client';
