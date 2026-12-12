@@ -1509,27 +1509,35 @@
       let layer = document.querySelector("[data-messages-order-detail-layer]");
       if (layer) return layer;
 
-      layer = document.createElement("aside");
-      layer.className = "orders-detail-layer";
+      // Mesmo desenho dos detalhes em Pedidos: janela modal sobre a página, com o fundo do contrato de modal.
+      layer = document.createElement("dialog");
+      layer.className = "orders-detail-page doke-native-overlay";
+      layer.addEventListener("cancel", (event) => event.preventDefault());
       layer.dataset.messagesOrderDetailLayer = "true";
       layer.hidden = true;
       layer.setAttribute("aria-hidden", "true");
+      layer.setAttribute("aria-labelledby", "messages-order-detail-title");
       layer.innerHTML = `
-        <button class="orders-detail-backdrop" type="button" data-messages-order-detail-close aria-label="Fechar detalhes do pedido"></button>
-        <section class="orders-detail-drawer" role="dialog" aria-modal="true" aria-labelledby="messages-order-detail-title" tabindex="-1">
+        <div class="orders-detail-modal">
+        <button class="orders-detail-drawer__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-messages-order-detail-close aria-label="Fechar detalhes do pedido">${orderDetailIcons.close}</button>
+        <section class="orders-detail-content" role="region" aria-labelledby="messages-order-detail-title" tabindex="-1">
           <header class="orders-detail-drawer__header">
             <div class="orders-detail-drawer__header-top">
               <span class="orders-detail-drawer__eyebrow">Detalhes do pedido</span>
-              <button class="orders-detail-drawer__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-messages-order-detail-close aria-label="Fechar">${orderDetailIcons.close}</button>
             </div>
             <div>
               <h2 class="orders-detail-drawer__title" id="messages-order-detail-title" data-detail-title></h2>
               <p class="orders-detail-drawer__subtitle" data-detail-subtitle></p>
             </div>
             <div class="orders-detail-statusbar" data-detail-statusbar></div>
+            <div class="orders-detail-page__actions" role="group" aria-label="Ações do pedido">
+              <button class="orders-detail-actions__button orders-detail-actions__button--primary doke-btn doke-btn--primary" type="button" data-messages-order-detail-close>
+                ${orderDetailIcons.chat}<span>Voltar para conversa</span>
+              </button>
+            </div>
           </header>
 
-          <div class="orders-detail-drawer__body">
+          <div class="orders-detail-page__body">
             <section class="orders-detail-section">
               <span class="orders-detail-section__eyebrow">Próxima ação</span>
               <div class="orders-detail-action" data-detail-action>
@@ -1599,13 +1607,8 @@
             </section>
           </div>
 
-          <footer class="orders-detail-actions">
-            <button class="orders-detail-actions__button orders-detail-actions__button--secondary doke-btn doke-btn--ghost" type="button" data-messages-order-detail-close>Fechar</button>
-            <button class="orders-detail-actions__button orders-detail-actions__button--primary doke-btn doke-btn--primary" type="button" data-messages-order-detail-close>
-              ${orderDetailIcons.chat}<span>Voltar para conversa</span>
-            </button>
-          </footer>
         </section>
+        </div>
       `;
 
       document.body.appendChild(layer);
@@ -2080,29 +2083,25 @@
       const conversation = conversations[activeId];
       if (!conversation) return;
       const layer = createMessagesOrderDetailLayer();
-      const drawer = layer.querySelector(".orders-detail-drawer");
+      const content = layer.querySelector(".orders-detail-content");
       activeOrderDetailTrigger = trigger || null;
       renderMessagesOrderDetail(layer, getMessagesOrderDetails(conversation), conversation);
       layer.hidden = false;
-      layer.setAttribute("aria-hidden", "false");
+      layer.removeAttribute("aria-hidden");
       document.body.classList.add("orders-detail-open");
-      requestAnimationFrame(() => {
-        layer.classList.add("is-open");
-        drawer?.focus({ preventScroll: true });
-      });
+      if (!layer.open) layer.showModal();
+      content?.focus({ preventScroll: true });
     };
 
     const closeMessagesOrderDetail = () => {
       const layer = document.querySelector("[data-messages-order-detail-layer]");
       if (!layer) return;
-      layer.classList.remove("is-open");
+      if (layer.open) layer.close();
+      layer.hidden = true;
       layer.setAttribute("aria-hidden", "true");
       document.body.classList.remove("orders-detail-open");
-      window.setTimeout(() => {
-        if (!layer.classList.contains("is-open")) layer.hidden = true;
-        activeOrderDetailTrigger?.focus?.({ preventScroll: true });
-        activeOrderDetailTrigger = null;
-      }, 220);
+      activeOrderDetailTrigger?.focus?.({ preventScroll: true });
+      activeOrderDetailTrigger = null;
     };
 
     const renderDisputeTimelineEvent = (conversation) => {
@@ -3831,7 +3830,7 @@
 
     const handleOrderDetailDocumentClick = (event) => {
       const closeButton = event.target.closest("[data-messages-order-detail-close]");
-      if (!closeButton) return;
+      if (!closeButton && !event.target.matches?.("dialog[data-messages-order-detail-layer]")) return;
       event.preventDefault();
       closeMessagesOrderDetail();
     };

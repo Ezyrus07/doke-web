@@ -1275,12 +1275,12 @@ body.messages-page-shell .orders-detail-timeline__note {
 
 /* Pedidos detail view: addressable dialog over the list. The shared modal
    contract owns the overlay and its backdrop. */
-body.orders-page-shell .orders-detail-page[hidden],
-body.orders-page-shell .orders-detail-page [hidden] {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-page[hidden],
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-page [hidden] {
   display: none;
 }
 
-body.orders-page-shell .orders-detail-modal {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-modal {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -1293,54 +1293,54 @@ body.orders-page-shell .orders-detail-modal {
   box-shadow: var(--orders-detail-shadow);
 }
 
-body.orders-page-shell .orders-detail-modal > .orders-detail-drawer__close {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-modal > .orders-detail-drawer__close {
   position: absolute;
   inset-block-start: var(--space-3);
   inset-inline-end: var(--space-3);
   z-index: 1;
 }
 
-body.orders-page-shell .orders-detail-content {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-content {
   min-block-size: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
-body.orders-page-shell .orders-detail-page__body {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-page__body {
   display: grid;
   min-width: 0;
   gap: var(--space-3);
   padding: var(--space-4);
 }
 
-body.orders-page-shell .orders-detail-page__actions:where(:not([hidden])) {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-page__actions:where(:not([hidden])) {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3, 12px);
 }
 
-body.orders-page-shell .orders-detail-page .orders-route-feedback {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-page .orders-route-feedback {
   margin: var(--space-4);
 }
 
 @media (min-width: 761px) {
-  body.orders-page-shell .orders-detail-page__actions > button {
+  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-page__actions > button {
     flex: 0 1 auto;
     inline-size: auto;
   }
 
-  body.orders-page-shell .orders-detail-page__body {
+  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-page__body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
   }
 
-  body.orders-page-shell .orders-detail-page__body > :is([data-detail-overview], [data-detail-dispute-section], [data-detail-attachments-section]) {
+  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-page__body > :is([data-detail-overview], [data-detail-dispute-section], [data-detail-attachments-section]) {
     grid-column: 1 / -1;
   }
 }
 
 @media (max-width: 760px) {
-  body.orders-page-shell .orders-detail-page__actions > button {
+  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-page__actions > button {
     flex: 1 1 0;
   }
 }

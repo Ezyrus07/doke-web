@@ -300,9 +300,9 @@ async function expectOrderActionForViewport(page) {
     const detailAction = page.locator('[data-messages-order-context] [data-messages-open-order-detail]');
     await expect(detailAction).toBeVisible();
     await detailAction.click();
-    await expect(page.locator('.orders-detail-drawer')).toBeVisible();
+    await expect(page.locator('dialog[data-messages-order-detail-layer] .orders-detail-modal')).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.locator('.orders-detail-drawer')).toBeHidden();
+    await expect(page.locator('dialog[data-messages-order-detail-layer] .orders-detail-modal')).toBeHidden();
     return;
   }
 
