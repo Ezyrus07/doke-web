@@ -53,3 +53,36 @@ body.messages-page-shell .message-bubble .message-bubble__forwarded{margin-block
 body[data-page="mensagens"] .message-reaction{min-block-size:28px;padding:0 10px;border:0;border-radius:999px;background:rgba(36,95,150,.09);box-shadow:none;color:#1d3750;font-size:13px;font-weight:700;cursor:pointer}
 body[data-page="mensagens"] .message-reaction:hover{background:rgba(36,95,150,.15)}
 body.messages-page-shell .messages-reply-preview{border:0;box-shadow:0 6px 20px rgba(24,75,118,.06);background:rgba(36,95,150,.06)}
+
+/* Preferências da conversa: fixada, silenciada e foto que abre o perfil. */
+body.messages-page-shell .message-item__flags {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  color: var(--doke-text-muted, #5f7d99);
+  flex: none;
+}
+
+body.messages-page-shell .message-item__flags svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+body.messages-page-shell .message-item.is-muted .message-item__badge {
+  background: rgba(36, 95, 150, 0.14);
+  color: var(--doke-text-muted, #5f7d99);
+}
+
+body.messages-page-shell [data-profile-url] {
+  cursor: pointer;
+}
+
+body.messages-page-shell [data-profile-url]:is(:hover, :focus-visible) {
+  box-shadow: 0 0 0 3px rgba(36, 95, 150, 0.18);
+}

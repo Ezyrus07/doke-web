@@ -481,9 +481,27 @@
     return notify('reconcile');
   }
 
+  // Conversa silenciada pelo usuário: o aviso entra já como lido (sem contador nem alerta na tela).
+  // As preferências ficam em localStorage (doke.messages.preferences.v1:<usuário>), gravadas pelo Mensagens.
+  function isMutedConversationEvent(raw) {
+    try {
+      if (!raw || normalizeEventCategory(raw.eventCategory || raw.category) !== 'MESSAGES') return false;
+      var conversationId = normalizeText(raw.conversationId);
+      var user = Doke.session && typeof Doke.session.getCurrentUser === 'function' ? Doke.session.getCurrentUser() : null;
+      var userId = user && (user.id || user.userId || user.uid);
+      if (!conversationId || !userId) return false;
+      var data = JSON.parse(window.localStorage.getItem('doke.messages.preferences.v1:' + userId) || '{}');
+      var until = data && data[conversationId] ? data[conversationId].mutedUntil : 0;
+      return until === -1 || Number(until) > Date.now();
+    } catch (_error) {
+      return false;
+    }
+  }
+
   function upsert(raw, options) {
     if (!canCommit(options)) return snapshot();
     options = options || {};
+    if (isMutedConversationEvent(raw)) raw = Object.assign({}, raw, { read: true, readAt: raw.readAt || new Date().toISOString() });
     var incoming = freezeItem(raw);
     var key = identityKey(incoming);
     if (!incoming.id || !key) return snapshot();

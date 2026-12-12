@@ -62,6 +62,14 @@
       : `<p class="doke-chat-dialog__empty">${escapeHtml(emptyText)}</p>`
   });
 
+  // Pergunta de confirmação: resolve true ao confirmar e null ao cancelar.
+  const confirm = ({ title, text, confirmText = 'Confirmar', cancelText = 'Cancelar' }) => open({
+    title,
+    confirmText,
+    cancelText,
+    bodyHtml: `<p class="doke-chat-dialog__empty">${escapeHtml(text)}</p>`
+  });
+
   // entries: [{ text, meta }]
   const showEntries = ({ title, entries = [], emptyText = 'Nada para mostrar.' }) => open({
     title,
@@ -70,5 +78,5 @@
       : `<p class="doke-chat-dialog__empty">${escapeHtml(emptyText)}</p>`
   });
 
-  window.DokeChatDialog = Object.freeze({ open, askText, chooseOne, showEntries });
+  window.DokeChatDialog = Object.freeze({ open, askText, chooseOne, confirm, showEntries });
 })();

@@ -486,11 +486,32 @@
     }, peerName) || { name: peerName, url: '', initials: getConversationInitials(peerName) };
   };
 
-  const renderMessageAuthorAvatar = (author) => {
+  // Perfil da outra pessoa da conversa: profissional abre o perfil público; cliente, o perfil de cliente.
+  const getPeerProfileUrl = (conversation) => {
+    const me = String(getCurrentUserId() || '');
+    const clientId = String(conversation?.order?.clientId || conversation?.clientId || '');
+    const professionalId = String(conversation?.order?.professionalId || conversation?.professionalId || conversation?.order?.providerId || '');
+    let peerId = '';
+    let peerIsProfessional = false;
+    if (me && me === professionalId && clientId) peerId = clientId;
+    else if (me && me === clientId && professionalId) { peerId = professionalId; peerIsProfessional = true; }
+    else if (professionalId) { peerId = professionalId; peerIsProfessional = true; }
+    else peerId = clientId;
+    if (!peerId || peerId === me) return '';
+    return peerIsProfessional ? `perfil.html?id=${encodeURIComponent(peerId)}` : `perfil-cliente.html?id=${encodeURIComponent(peerId)}`;
+  };
+
+  // Foto que abre o perfil: vira link acessível (Enter/Espaço) quando há perfil para abrir.
+  const profileLinkAttributes = (url, name) => (url
+    ? ` role="link" tabindex="0" data-profile-url="${escapeHtml(url)}" aria-label="Ver perfil de ${escapeHtml(name || 'contato')}"`
+    : ' aria-hidden="true"');
+
+  const renderMessageAuthorAvatar = (author, profileUrl = '') => {
+    const attributes = profileLinkAttributes(profileUrl, author?.name);
     if (author?.url) {
-      return `<span class="message-author-avatar doke-avatar" aria-hidden="true"><img src="${escapeHtml(author.url)}" alt="" loading="lazy" decoding="async"></span>`;
+      return `<span class="message-author-avatar doke-avatar"${attributes}><img src="${escapeHtml(author.url)}" alt="" loading="lazy" decoding="async"></span>`;
     }
-    return `<span class="message-author-avatar doke-avatar" aria-hidden="true">${escapeHtml(author?.initials || 'DK')}</span>`;
+    return `<span class="message-author-avatar doke-avatar"${attributes}>${escapeHtml(author?.initials || 'DK')}</span>`;
   };
 
   // Links temporários dos anexos guardados: o servidor devolve só o caminho do arquivo.
@@ -764,7 +785,7 @@
     const statusLabel = disputePresentation ? disputePresentation.label : conversation.order?.statusLabel || "Aguardando resposta";
     return `
       <button class="message-item doke-message-card doke-card doke-selectable-card" type="button" data-message-id="${escapeHtml(id)}" data-domain-card="message" data-local-conversation="true"${disputePresentation ? ` data-message-dispute-state="${escapeHtml(disputePresentation.state)}"` : ""}>
-        <span class="message-item__avatar doke-avatar" aria-hidden="true">${escapeHtml(conversation.avatar || getConversationInitials(conversation.name))}</span>
+        <span class="message-item__avatar doke-avatar"${profileLinkAttributes(getPeerProfileUrl(conversation), conversation.name)}>${escapeHtml(conversation.avatar || getConversationInitials(conversation.name))}</span>
         <span class="message-item__content">
           <span class="message-item__line"><strong>${escapeHtml(conversation.name)}</strong><span class="message-item__time">${escapeHtml(lastMessage?.time || "agora")}</span></span>
           <span class="message-item__deal-status doke-badge ${getStatusToneClass(statusLabel)}">${escapeHtml(statusLabel)}</span>
@@ -1229,6 +1250,16 @@
     let selectedFilterKeys = new Set();
     let filterReturnFocus = null;
     let selectionMode = false;
+    // Preferências por usuário (fixar, silenciar, arquivar, não lida, ocultar): serviço conversation-preferences.
+    const conversationPreferencesApi = () => window.Doke?.services?.conversationPreferences?.forUser(getCurrentUserId() || "guest") || null;
+    const getConversationPrefs = (id) => conversationPreferencesApi()?.get(id) || {};
+    const isConversationMuted = (id) => Boolean(window.Doke?.services?.conversationPreferences?.isMutedEntry(getConversationPrefs(id)));
+    const updateConversationPrefs = (id, patch) => {
+      const next = conversationPreferencesApi()?.update(id, patch) || {};
+      syncVisibility();
+      refreshConversationCards();
+      return next;
+    };
     let receiptModal = null;
     let receiptModalReturnFocus = null;
 
@@ -2602,8 +2633,14 @@
 
     const getSearchQuery = () => normalize(searchInputs.find((input) => String(input.value || "").trim())?.value || "");
 
-    const matchesConversationFilter = (conversation) => {
+    const matchesConversationFilter = (conversation, conversationId = "") => {
       if (!conversation) return false;
+      const prefs = conversationId ? getConversationPrefs(conversationId) : {};
+      // Excluída da lista: só volta quando chega mensagem nova.
+      if (prefs.hiddenCount && (conversation.messages?.length || 0) <= prefs.hiddenCount) return false;
+      const archived = prefs.archived === true;
+      if (archived && !selectedFilterKeys.has("archived")) return false;
+      if (selectedFilterKeys.has("archived") && !archived) return false;
       if (selectedFilterKeys.size === 0) return true;
       const { ordersList } = getConversationLists(root);
       const ordersListVisible = isRenderedList(ordersList);
@@ -2612,10 +2649,7 @@
         const displayGroup = !ordersListVisible && conversation.group === "orders" ? "contacts" : conversation.group;
         if (!scopeKeys.includes(displayGroup)) return false;
       }
-      if (selectedFilterKeys.has("unread") && Number(conversation.unread || 0) <= 0) {
-        return false;
-      }
-      if (selectedFilterKeys.has("archived") && conversation.archived !== true) {
+      if (selectedFilterKeys.has("unread") && Number(conversation.unread || 0) <= 0 && prefs.unread !== true) {
         return false;
       }
       return true;
@@ -2652,8 +2686,9 @@
         }
 
         if (badge) {
-          badge.hidden = !conversation.unread;
-          badge.textContent = String(conversation.unread || 0);
+          const manualUnread = getConversationPrefs(id).unread === true;
+          badge.hidden = !conversation.unread && !manualUnread;
+          badge.textContent = conversation.unread ? String(conversation.unread) : (manualUnread ? "•" : "0");
         }
       });
     };
@@ -2725,7 +2760,7 @@
     const syncThreadActionAvailability = (conversation) => {
       const hasConversation = Boolean(conversation);
       const hasOrderContext = Boolean(conversation?.orderId || conversation?.order?.id);
-      const hasMore = hasConversation && Boolean(threadMoreMenu?.querySelector("[data-thread-more-action]:not([hidden]):not([disabled])"));
+      const hasMore = hasConversation;
       const setAvailable = (button, available) => {
         if (!button) return;
         button.hidden = !available;
@@ -2764,7 +2799,7 @@
         item.classList.remove("is-active");
         item.removeAttribute("aria-current");
       });
-      if (threadAvatar) { threadAvatar.hidden = true; threadAvatar.textContent = ""; }
+      if (threadAvatar) { threadAvatar.hidden = true; threadAvatar.textContent = ""; delete threadAvatar.dataset.profileUrl; }
       if (threadName) threadName.textContent = "Mensagens";
       if (threadLastSeen) threadLastSeen.textContent = "";
       if (requested && root.dataset.messagesReady !== "true") setCompactThreadOpen(true);
@@ -2979,6 +3014,7 @@
       activeId = id;
       // No celular, a conversa só conta como lida quando a tela dela está aberta; só aparecer na lista não basta.
       const threadIsVisible = !isCompactThreadViewport() || openOnMobile || root.dataset.messagesMode === "thread";
+      if (threadIsVisible && getConversationPrefs(id).unread) conversationPreferencesApi()?.update(id, { unread: false });
       if (conversation.unread && threadIsVisible) {
         conversation.unread = 0;
         window.Doke?.services?.messages?.markAsRead?.(id)?.catch?.((error) => console.warn("[DokeMessages:markAsRead]", error));
@@ -2992,7 +3028,22 @@
         if (current) item.setAttribute("aria-current", "true");
         else item.removeAttribute("aria-current");
       });
-      if (threadAvatar) { threadAvatar.hidden = false; threadAvatar.textContent = getConversationInitials(conversation.name); }
+      if (threadAvatar) {
+        threadAvatar.hidden = false;
+        threadAvatar.textContent = getConversationInitials(conversation.name);
+        const profileUrl = getPeerProfileUrl(conversation);
+        if (profileUrl) {
+          threadAvatar.removeAttribute("aria-hidden");
+          threadAvatar.setAttribute("role", "link");
+          threadAvatar.setAttribute("tabindex", "0");
+          threadAvatar.setAttribute("aria-label", `Ver perfil de ${conversation.name}`);
+          threadAvatar.dataset.profileUrl = profileUrl;
+        } else {
+          threadAvatar.setAttribute("aria-hidden", "true");
+          ["role", "tabindex", "aria-label"].forEach((name) => threadAvatar.removeAttribute(name));
+          delete threadAvatar.dataset.profileUrl;
+        }
+      }
       if (threadName) threadName.textContent = conversation.name;
       if (threadLastSeen) threadLastSeen.textContent = conversation.lastSeen;
       syncChargeActionVisibility(conversation);
@@ -3044,7 +3095,7 @@
         </section>
       ` : "") + renderedMessages.map((message) => `
         <article class="message-row has-author-avatar${message.mine ? " message-row--me" : ""}${isFinancialMessage(conversation, message) ? " message-row--charge" : ""}${message.groupStart ? " is-message-group-start" : " is-message-group-continuation"}" data-message-index="${message.originalIndex}">
-          ${renderMessageAuthorAvatar(message.resolvedAuthor)}
+          ${renderMessageAuthorAvatar(message.resolvedAuthor, message.mine ? "" : getPeerProfileUrl(conversation))}
           <div class="message-bubble doke-selectable-card${message.mine ? " message-bubble--me" : ""}${message.type === "image" ? " message-bubble--image-only" : ""}${isFinancialMessage(conversation, message) ? " message-bubble--charge" : ""}${message.pinned ? " is-message-pinned" : ""}${selectedMessageIndexes.has(message.originalIndex) ? " is-selected" : ""}" data-message-bubble data-message-index="${message.originalIndex}" role="${message.deliveryState ? 'group' : 'option'}" tabindex="0" ${message.deliveryState ? 'aria-label="Mensagem enviada por você"' : `aria-selected="${selectedMessageIndexes.has(message.originalIndex) ? "true" : "false"}"`}>
             ${window.DokeChatMenu.triggerMarkup()}
             <div class="message-bubble__meta">
@@ -3517,13 +3568,68 @@
       closeThreadMoreMenu();
     };
 
+    // Lista: fixadas no topo, ícones de fixada/silenciada e retorno automático de arquivadas e excluídas.
+    const FLAG_ICONS = {
+      pinned: window.DokeChatMenu?.icons?.pin || "",
+      muted: window.DokeChatMenu?.icons?.mute || ""
+    };
+    const syncConversationListPresentation = () => {
+      const items = refreshConversationItems().filter((item) => item.isConnected);
+      items.forEach((item) => {
+        const id = item.dataset.messageId;
+        const prefs = getConversationPrefs(id);
+        if (item.dataset.listOrder === undefined) {
+          const siblings = Array.from(item.parentElement?.children || []).filter((node) => node.matches?.(".message-item"));
+          const position = siblings.indexOf(item);
+          const previous = siblings[position - 1];
+          const next = siblings[position + 1];
+          const order = previous && previous.dataset.listOrder !== undefined ? Number(previous.dataset.listOrder) + 0.001
+            : next && next.dataset.listOrder !== undefined ? Number(next.dataset.listOrder) - 0.001 : position;
+          item.dataset.listOrder = String(order);
+        }
+        const pinned = prefs.pinned === true;
+        const muted = isConversationMuted(id);
+        item.classList.toggle("is-pinned", pinned);
+        item.classList.toggle("is-muted", muted);
+        const signature = `${pinned ? "p" : ""}${muted ? "m" : ""}`;
+        if (item.dataset.flagSignature !== signature) {
+          item.dataset.flagSignature = signature;
+          let flags = item.querySelector(".message-item__flags");
+          if (!flags && signature) {
+            flags = document.createElement("span");
+            flags.className = "message-item__flags";
+            flags.setAttribute("aria-hidden", "true");
+            item.querySelector(".message-item__line")?.appendChild(flags);
+          }
+          if (flags) flags.innerHTML = `${pinned ? FLAG_ICONS.pinned : ""}${muted ? FLAG_ICONS.muted : ""}`;
+        }
+      });
+      const groups = new Map();
+      items.forEach((item) => {
+        if (!item.parentElement) return;
+        if (!groups.has(item.parentElement)) groups.set(item.parentElement, []);
+        groups.get(item.parentElement).push(item);
+      });
+      groups.forEach((current, parent) => {
+        const sorted = current.slice().sort((a, b) => (Number(b.classList.contains("is-pinned")) - Number(a.classList.contains("is-pinned"))) || (Number(a.dataset.listOrder) - Number(b.dataset.listOrder)));
+        if (sorted.every((item, index) => item === current[index])) return;
+        const tail = current[current.length - 1].nextSibling;
+        sorted.forEach((item) => parent.insertBefore(item, tail));
+      });
+    };
+
     const syncVisibility = () => {
       const query = getSearchQuery();
       let visibleCount = 0;
       refreshConversationItems().forEach((item) => {
         const conversation = conversations[item.dataset.messageId];
+        // Arquivada volta para a lista quando chega mensagem nova, salvo se estiver silenciada.
+        const itemPrefs = conversation ? getConversationPrefs(item.dataset.messageId) : {};
+        if (itemPrefs.archived && (conversation.messages?.length || 0) > Number(itemPrefs.archivedCount || 0) && !isConversationMuted(item.dataset.messageId)) {
+          conversationPreferencesApi()?.update(item.dataset.messageId, { archived: false, archivedCount: 0 });
+        }
         const notDeleted = item.dataset.deleted !== "true";
-        const matchesFilter = matchesConversationFilter(conversation);
+        const matchesFilter = matchesConversationFilter(conversation, item.dataset.messageId);
         const visible = notDeleted && matchesFilter && (!query || normalize(item.textContent).includes(query));
         item.hidden = !visible;
         if (!visible && selectedConversationIds.has(item.dataset.messageId)) {
@@ -3555,6 +3661,7 @@
           emptyState.setAttribute('aria-hidden', hasVisibleConversation ? 'true' : 'false');
         }
       }
+      syncConversationListPresentation();
       syncCounts();
       updateConversationSelectionUI();
       syncHeaderControls();
@@ -3693,9 +3800,7 @@
     archiveConversationButtons.forEach((button) => button.addEventListener("click", () => {
       if (!selectedConversationIds.size) return;
       selectedConversationIds.forEach((id) => {
-        if (conversations[id]) {
-          conversations[id].archived = true;
-        }
+        if (conversations[id]) conversationPreferencesApi()?.update(id, { archived: true, archivedCount: conversations[id].messages?.length || 0 });
       });
       selectedConversationIds.clear();
       updateConversationSelectionUI();
@@ -4178,6 +4283,122 @@
       },
       isMine: ({ index }) => Boolean(conversations[activeId]?.messages?.[index]?.mine)
     });
+    // Menu da conversa: componente compartilhado (chat-message-menu.js), aberto pelo cabeçalho e pela lista.
+    const MUTE_OPTIONS = [
+      { id: "1h", label: "1 hora", ms: 3600000 },
+      { id: "8h", label: "8 horas", ms: 28800000 },
+      { id: "1w", label: "1 semana", ms: 604800000 },
+      { id: "always", label: "Sempre", ms: -1 }
+    ];
+    const conversationMenu = window.DokeChatMenu.create({
+      id: "mensagens-conversa",
+      actions: [
+        { id: "profile", label: "Ver perfil" },
+        { id: "search", label: "Buscar na conversa" },
+        { id: "pin", label: "Fixar conversa" },
+        { id: "mute", label: "Silenciar" },
+        { id: "unread", label: "Marcar não lida" },
+        { id: "archive", label: "Arquivar" },
+        { id: "hide", label: "Excluir conversa" }
+      ],
+      describe: ({ id }) => {
+        const conversation = conversations[id];
+        const prefs = getConversationPrefs(id);
+        const hidden = [];
+        if (!getPeerProfileUrl(conversation)) hidden.push("profile");
+        if (id !== activeId) hidden.push("search");
+        return {
+          hidden,
+          labels: {
+            pin: prefs.pinned ? "Desafixar conversa" : "Fixar conversa",
+            mute: isConversationMuted(id) ? "Reativar som" : "Silenciar",
+            unread: prefs.unread ? "Marcar lida" : "Marcar não lida",
+            archive: prefs.archived ? "Desarquivar" : "Arquivar"
+          }
+        };
+      },
+      onAction: async (action, { id }) => {
+        const conversation = conversations[id];
+        if (!conversation) return;
+        const prefs = getConversationPrefs(id);
+        const count = conversation.messages?.length || 0;
+        if (action === "profile") {
+          const url = getPeerProfileUrl(conversation);
+          if (url) (typeof window.DokeNavigate === "function" ? window.DokeNavigate(url) : window.location.assign(url));
+        }
+        if (action === "search") {
+          const panel = root.querySelector("[data-messages-advanced-search]");
+          if (panel) {
+            panel.hidden = !panel.hidden;
+            window.setTimeout(() => panel.querySelector("[data-messages-advanced-query]")?.focus(), 20);
+          }
+        }
+        if (action === "pin") {
+          updateConversationPrefs(id, { pinned: !prefs.pinned });
+          showCopyToast(prefs.pinned ? "Conversa desafixada" : "Conversa fixada no topo");
+        }
+        if (action === "mute") {
+          if (isConversationMuted(id)) {
+            updateConversationPrefs(id, { mutedUntil: 0 });
+            showCopyToast("Som da conversa reativado");
+          } else {
+            const choice = await window.DokeChatDialog.chooseOne({ title: "Silenciar por quanto tempo?", options: MUTE_OPTIONS.map(({ id: optionId, label }) => ({ id: optionId, label })) });
+            const option = MUTE_OPTIONS.find((item) => item.id === choice);
+            if (option) {
+              updateConversationPrefs(id, { mutedUntil: option.ms === -1 ? -1 : Date.now() + option.ms });
+              showCopyToast("Conversa silenciada");
+            }
+          }
+        }
+        if (action === "unread") {
+          updateConversationPrefs(id, { unread: !prefs.unread });
+        }
+        if (action === "archive") {
+          updateConversationPrefs(id, { archived: !prefs.archived, archivedCount: prefs.archived ? 0 : count });
+          showCopyToast(prefs.archived ? "Conversa desarquivada" : "Conversa arquivada");
+        }
+        if (action === "hide") {
+          const confirmed = await window.DokeChatDialog.confirm({
+            title: "Excluir conversa",
+            text: "A conversa some só da sua lista e volta se chegar uma mensagem nova. O histórico do outro participante não muda.",
+            confirmText: "Excluir"
+          });
+          if (confirmed) {
+            updateConversationPrefs(id, { hiddenCount: Math.max(1, count) });
+            showCopyToast("Conversa excluída da sua lista");
+          }
+        }
+      }
+    });
+    conversationMenu.attach({
+      root: messagesList,
+      bubbleSelector: ".message-item[data-message-id]",
+      triggerSelector: "[data-chat-menu-trigger]",
+      getContext: (item) => {
+        const id = item.dataset.messageId;
+        return id && conversations[id] ? { key: id, id } : null;
+      }
+    });
+    const openConversationMenuFromHeader = () => {
+      if (!activeId || !conversations[activeId]) return;
+      if (conversationMenu.isOpen()) { conversationMenu.close(); return; }
+      conversationMenu.open({ ctx: { key: activeId, id: activeId }, anchor: threadMoreToggle, alignEnd: true });
+    };
+
+    // Foto de perfil: abre o perfil da outra pessoa em qualquer lugar da tela de mensagens.
+    const openProfileFromAvatar = (event) => {
+      const avatar = event.target.closest?.("[data-profile-url]");
+      if (!avatar || !root.contains(avatar)) return false;
+      event.preventDefault();
+      event.stopPropagation();
+      const url = avatar.dataset.profileUrl;
+      if (url) (typeof window.DokeNavigate === "function" ? window.DokeNavigate(url) : window.location.assign(url));
+      return true;
+    };
+    root.addEventListener("click", openProfileFromAvatar, true);
+    root.addEventListener("keydown", (event) => {
+      if ((event.key === "Enter" || event.key === " ") && event.target.matches?.("[data-profile-url]")) openProfileFromAvatar(event);
+    }, true);
 
     const openMessageThread = (index) => {
       const panel = document.querySelector('[data-message-thread-panel]');
@@ -4664,8 +4885,7 @@
     threadMoreToggle?.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
-      if (!activeId || !conversations[activeId]) return;
-      toggleThreadMoreMenu();
+      openConversationMenuFromHeader();
     });
 
 
@@ -4680,32 +4900,6 @@
       const action = event.target.closest("[data-thread-call-action]")?.dataset.threadCallAction;
       if (!action) return;
       startThreadCall(action === "video" ? "video" : "audio");
-    });
-
-    threadMoreMenu?.addEventListener("click", (event) => {
-      event.stopPropagation();
-      const action = event.target.closest("[data-thread-more-action]")?.dataset.threadMoreAction;
-      if (!action) return;
-      if (action === "search") {
-        const panel = root.querySelector('[data-messages-advanced-search]');
-        if (panel) {
-          panel.hidden = !panel.hidden;
-          window.setTimeout(() => panel.querySelector('[data-messages-advanced-query]')?.focus(), 20);
-        }
-      } else if (action === "archive") {
-        if (conversations[activeId]) conversations[activeId].archived = true;
-        syncVisibility();
-        showCopyToast("Conversa arquivada");
-      } else if (action === "mute") {
-        showCopyToast("Conversa silenciada");
-      } else if (action === "profile") {
-        showCopyToast("Perfil do contato");
-      } else if (action === "media") {
-        showCopyToast("Mídias e arquivos");
-      } else if (action === "block") {
-        showCopyToast("Ação registrada");
-      }
-      closeThreadMoreMenu();
     });
 
     const syncAdvancedMessageSearch = () => {

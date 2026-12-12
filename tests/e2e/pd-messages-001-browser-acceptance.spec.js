@@ -296,7 +296,7 @@ async function expectOrderActionForViewport(page) {
     await expect(orderAction).toBeHidden();
     await expect(chargeAction).toBeHidden();
     await expect(callAction).toBeHidden();
-    await expect(moreAction).toBeDisabled();
+    await expect(moreAction).toBeEnabled();
     const detailAction = page.locator('[data-messages-order-context] [data-messages-open-order-detail]');
     await expect(detailAction).toBeVisible();
     await detailAction.click();
@@ -328,11 +328,10 @@ async function exerciseConversationDecisionHierarchy(page) {
   await expect(acceptedItem.locator('.message-item__badge')).toBeVisible();
 
   await openConversation(page, 'pd_messages_contact');
-  // No supported contextual action is available in an ordinary contact thread.
-  await expect(page.locator('.messages-thread__actions')).toBeHidden();
+  // Uma conversa comum não tem ação de pedido nem ligação, mas sempre tem o menu da conversa (perfil, silenciar, arquivar...).
   await expect(page.locator('.messages-thread__action--order')).toBeHidden();
   await expect(page.locator('[data-thread-call-toggle]')).toBeDisabled();
-  await expect(page.locator('[data-thread-more-toggle]')).toBeDisabled();
+  await expect(page.locator('[data-thread-more-toggle]')).toBeEnabled();
   await expect(page.locator('[data-messages-composer-input]')).toBeEnabled();
   await openConversation(page, 'pd_messages_accepted');
   await expectOrderActionForViewport(page);
