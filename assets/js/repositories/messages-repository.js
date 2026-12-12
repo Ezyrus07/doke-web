@@ -414,7 +414,22 @@
     }), conversation);
   }
 
-  function mapRemoteConversation(row, messageRows) {
+  // A conversa guarda só o vínculo: título e local vêm do pedido, e os nomes, do perfil público.
+  function fetchParticipantHandles(client, rows) {
+    var ids = Array.from(new Set(rows.reduce(function (all, row) { return all.concat(row.client_id, row.professional_id); }, []).filter(isUuid)));
+    if (!ids.length) return Promise.resolve(new Map());
+    return Promise.resolve(client.from('user_profiles').select('user_id,username').in('user_id', ids)).then(function (result) {
+      if (result.error) throw result.error;
+      return new Map((result.data || []).filter(function (profile) { return profile.username; })
+        .map(function (profile) { return [profile.user_id, '@' + profile.username]; }));
+    }).catch(function (error) {
+      // Sem os perfis, a conversa continua abrindo.
+      warnRemote(error, 'perfis');
+      return new Map();
+    });
+  }
+
+  function mapRemoteConversation(row, messageRows, handles) {
     var metadata = row && row.metadata && typeof row.metadata === 'object' ? clone(row.metadata) : {};
     var canonicalOrderId = isUuid(row.order_id) ? row.order_id.toLowerCase() : '';
     var linkedOrder = row.linked_order;
@@ -445,6 +460,18 @@
       updatedAt: row.updated_at || row.last_message_at || row.created_at,
       syncStatus: 'synced'
     });
+    var title = normalizeText(linkedOrder && linkedOrder.title);
+    var location = [linkedOrder && linkedOrder.city, linkedOrder && linkedOrder.state].map(normalizeText).filter(Boolean).join(', ');
+    if (title) base.order.title = title;
+    if (location) base.order.location = location;
+    var clientHandle = handles && handles.get(row.client_id);
+    var professionalHandle = handles && handles.get(row.professional_id);
+    if (clientHandle || professionalHandle) {
+      // Nomes e iniciais gravados na conversa dão lugar ao @usuário atual.
+      ['name', 'peerName', 'peerInitials', 'avatar', 'clientInitials'].forEach(function (key) { delete base[key]; });
+      if (clientHandle) base.clientName = base.order.clientName = clientHandle;
+      if (professionalHandle) base.professionalName = base.order.professionalName = professionalHandle;
+    }
     var normalized = normalizeConversation(base);
     normalized.messages = (messageRows || []).map(function (message) { return mapRemoteMessage(message, normalized); });
     var last = normalized.messages[normalized.messages.length - 1];
@@ -475,7 +502,7 @@
     return getCurrentSupabaseUser(client).then(function (user) {
       if (!user || !isUuid(user.id) || normalizeText(user.id).toLowerCase() !== actorId.toLowerCase()) throw createAuthorityError('Sessão Supabase canônica indisponível para leitura de mensagens.');
       return client.from(REMOTE_CONVERSATIONS_TABLE)
-        .select('*,linked_order:orders!conversations_order_id_fkey(id,external_id,logical_id:metadata->>id)')
+        .select('*,linked_order:orders!conversations_order_id_fkey(id,external_id,logical_id:metadata->>id,title,city,state)')
         .order('updated_at', { ascending: false }).then(function (result) {
         if (result.error) throw result.error;
         var rows = result.data || [];
@@ -488,9 +515,11 @@
             (grouped[message.conversation_id] || (grouped[message.conversation_id] = [])).push(message);
           });
           setProviderState('supabase');
-          return Promise.all(rows.map(function (row) {
-            return hydrateConversationAttachmentUrls(mapRemoteConversation(row, grouped[row.id] || []));
-          }));
+          return fetchParticipantHandles(client, rows).then(function (handles) {
+            return Promise.all(rows.map(function (row) {
+              return hydrateConversationAttachmentUrls(mapRemoteConversation(row, grouped[row.id] || [], handles));
+            }));
+          });
         });
       });
     });

@@ -2856,7 +2856,8 @@
       composer.classList.toggle("is-locked", locked);
       if (composerInput) {
         composerInput.disabled = locked;
-        composerInput.placeholder = locked ? lockedMessage : (window.innerWidth <= 760 ? "Mensagem" : "Digite sua mensagem...");
+        // No celular a explicação não cabe no campo; ela já aparece no quadro da conversa.
+        composerInput.placeholder = window.innerWidth <= 760 ? (locked ? "Conversa bloqueada" : "Mensagem") : (locked ? lockedMessage : "Digite sua mensagem...");
       }
       [imageTool, audioButton, emojiButton, sendButton, chargeButton].forEach((button) => {
         if (!button) return;
