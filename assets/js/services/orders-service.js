@@ -571,6 +571,40 @@ function extractIdempotencyKey(payload, options) {
     return clone(order);
   }
 
+  // Nas telas aparece o @usuário (curto) no lugar do nome completo; sem @usuário, o nome continua.
+  var partyHandleCache = {};
+  function readPartyHandle(userId) {
+    var id = normalizeText(userId);
+    var profileService = services && services.profile;
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) || !profileService || typeof profileService.getById !== 'function') return Promise.resolve('');
+    var cached = partyHandleCache[id];
+    if (cached && Date.now() - cached.at < 300000) return cached.task;
+    var task = Promise.resolve(profileService.getById(id)).then(function (profile) {
+      var handle = normalizeText(profile && (profile.handle || profile.username)).replace(/^@+/, '');
+      return handle ? '@' + handle : '';
+    }).catch(function () { return ''; });
+    partyHandleCache[id] = { at: Date.now(), task: task };
+    return task;
+  }
+
+  function withPartyHandles(payload) {
+    var many = Array.isArray(payload);
+    if (!payload) return Promise.resolve(payload);
+    var orders = many ? payload : (payload ? [payload] : []);
+    return Promise.all(orders.map(function (order) {
+      if (!order || typeof order !== 'object') return order;
+      return Promise.all([
+        readPartyHandle(order.professionalId || order.providerId),
+        readPartyHandle(order.clientId)
+      ]).then(function (handles) {
+        var next = Object.assign({}, order);
+        if (handles[0]) { next.providerName = handles[0]; next.provider = handles[0]; next.professionalName = handles[0]; }
+        if (handles[1]) { next.clientName = handles[1]; }
+        return next;
+      });
+    })).then(function (result) { return many ? result : result[0]; });
+  }
+
   function normalizeOrdersFromProvider(payload) {
     var items = Array.isArray(payload)
       ? payload
@@ -585,7 +619,7 @@ function extractIdempotencyKey(payload, options) {
   function ordersBoundaryList(filters) {
     var boundary = getRepositoryBoundary();
     if (!boundary || typeof boundary.list !== 'function') return Promise.reject(new Error('Orders API boundary indisponível.'));
-    return boundary.list('orders', scopeApiFilters(filters || {})).then(normalizeOrdersFromProvider);
+    return boundary.list('orders', scopeApiFilters(filters || {})).then(normalizeOrdersFromProvider).then(withPartyHandles);
   }
 
   function ordersBoundaryGetById(orderId) {
@@ -593,7 +627,7 @@ function extractIdempotencyKey(payload, options) {
     if (!boundary || typeof boundary.getById !== 'function') return Promise.reject(new Error('Orders API boundary indisponível.'));
     return boundary.getById('orders', orderId).then(function (response) {
       return normalizeOrderFromProvider(response && response.order || response);
-    });
+    }).then(withPartyHandles);
   }
 
   function getApiCommandPayload(payload) {
@@ -977,7 +1011,7 @@ function extractIdempotencyKey(payload, options) {
       if (filters.currentUser === false) return orders;
       if (!security || typeof security.canAccessOrder !== 'function') return orders;
       return (orders || []).filter(function (order) { return security.canAccessOrder(actor, order, 'read_order'); });
-    });
+    }).then(withPartyHandles);
   }
 
   function listLocal(filters) {
@@ -1023,7 +1057,7 @@ function extractIdempotencyKey(payload, options) {
     return assertRepository().getById(orderId).then(function (order) {
       if (order) assertOrderAccess(order, 'read_order', actor);
       return order;
-    });
+    }).then(withPartyHandles);
   }
 
   function updateLinkedConversation(order, status, options) {
