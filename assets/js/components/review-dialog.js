@@ -45,12 +45,13 @@
   const formBody = () => `<div class="doke-chat-dialog__columns"><div>${stars('rating', 'Nota geral')}
     <p class="doke-chat-dialog__empty" data-review-score-label aria-live="polite">Toque nas estrelas para avaliar</p>
     <p class="doke-chat-dialog__section">Habilidades (opcional)</p>
-    ${SKILLS.map(([key, label]) => stars(key, label, ' doke-chat-dialog__stars--row')).join('')}
+    ${SKILLS.map(([key, label]) => `<div class="doke-chat-dialog__skill doke-chat-dialog__skill--${key}">${stars(key, label, ' doke-chat-dialog__stars--row')}<details><summary>Comentar ${label.toLowerCase()}</summary><input class="doke-input" type="text" maxlength="300" data-review-note="${key}" aria-label="Comentário sobre ${label.toLowerCase()}"></details></div>`).join('')}
     </div><div>
     <div class="doke-chat-dialog__chips" role="group" aria-label="O que se destacou">${TAGS.map((tag) => (
       `<label class="doke-chat-dialog__chip"><input type="checkbox" name="doke-review-tag" value="${tag}"><span>${tag}</span></label>`
     )).join('')}</div>
     <textarea class="doke-chat-dialog__text" rows="3" maxlength="1000" aria-label="Comentário (opcional)" placeholder="Como foi sua experiência? (opcional)"></textarea>
+    <label class="doke-chat-dialog__anonymous"><input class="doke-checkbox" type="checkbox" data-review-anonymous> Avaliar como anônimo</label>
     <p class="doke-chat-dialog__empty">Depois de enviada, não dá para editar.</p></div></div>`;
 
   const score = (dialog, name) => Number(dialog.querySelector(`input[name="doke-review-${name}"]:checked`)?.value) || 0;
@@ -68,7 +69,9 @@
         rating: score(dialog, 'rating'),
         criteria: Object.fromEntries(SKILLS.map(([key]) => [key, score(dialog, key)]).filter(([, value]) => value)),
         tags: Array.from(dialog.querySelectorAll('input[name="doke-review-tag"]:checked'), (input) => input.value),
-        comment: dialog.querySelector('textarea').value.trim()
+        comment: dialog.querySelector('textarea').value.trim(),
+        criteriaComments: Object.fromEntries(Array.from(dialog.querySelectorAll('[data-review-note]'), (input) => [input.dataset.reviewNote, input.value.trim()]).filter(([, value]) => value)),
+        anonymous: dialog.querySelector('[data-review-anonymous]').checked
       })
     });
     // O envio só é liberado depois de escolher a nota geral.
@@ -95,6 +98,8 @@
       comment: form.comment || null,
       ...(Object.keys(form.criteria).length ? { criteria: form.criteria } : {}),
       ...(form.tags.length ? { tags: form.tags } : {}),
+      ...(Object.keys(form.criteriaComments).length ? { criteria_comments: form.criteriaComments } : {}),
+      ...(form.anonymous ? { anonymous: true } : {}),
       status: 'published'
     });
     // 23505: este pedido já foi avaliado em outro aparelho.

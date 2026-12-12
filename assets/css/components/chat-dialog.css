@@ -80,7 +80,7 @@
 .doke-chat-dialog__stars--row legend {
   float: inline-end;
   order: 1;
-  inline-size: auto;
+  inline-size: 8.5em;
   margin-inline-end: auto;
   font-weight: 600;
 }
@@ -89,6 +89,53 @@
   min-inline-size: 34px;
   font-size: 1.5rem;
   line-height: 1.5;
+}
+
+.doke-chat-dialog__skill--qualidade .doke-chat-dialog__stars input:checked ~ label {
+  color: #e0567a;
+}
+
+.doke-chat-dialog__skill--pontualidade .doke-chat-dialog__stars input:checked ~ label {
+  color: #2475bd;
+}
+
+.doke-chat-dialog__skill--comunicacao .doke-chat-dialog__stars input:checked ~ label {
+  color: #0f9d78;
+}
+
+.doke-chat-dialog__skill--organizacao .doke-chat-dialog__stars input:checked ~ label {
+  color: #7c5bd6;
+}
+
+.doke-chat-dialog__skill summary {
+  inline-size: fit-content;
+  color: #5a7795;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.doke-chat-dialog .doke-chat-dialog__skill details input {
+  inline-size: 100%;
+  min-block-size: 36px;
+  block-size: 36px;
+  margin-block: 4px;
+}
+
+.doke-chat-dialog__anonymous {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-block-start: 12px;
+  color: #12314f;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.doke-chat-dialog .doke-chat-dialog__anonymous input {
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
+  min-block-size: 0;
 }
 
 .doke-chat-dialog__chips {
