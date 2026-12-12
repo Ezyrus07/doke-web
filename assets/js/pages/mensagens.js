@@ -286,7 +286,7 @@
       };
     }
     if (message.serverProposal) {
-      const payable = message[VERIFIED_QUOTE]?.cents > 0 && Boolean(window.Doke?.repositories?.finance?.payQuoteSandbox);
+      const payable = message[VERIFIED_QUOTE]?.cents > 0 && Boolean(window.Doke?.financeRepository?.payQuoteSandbox);
       return {
         label: "Proposta recebida",
         status: "Aguardando pagamento",
@@ -3092,7 +3092,7 @@
       // O pagamento vem da tabela de pagamentos: os dados do pedido podem ser escritos pelo cliente.
       Promise.all([
         ordersService.getById(orderId),
-        window.Doke?.repositories?.finance?.loadPayments?.({ fresh: true })
+        window.Doke?.financeRepository?.loadPayments?.({ fresh: true })
       ]).then(([fresh, payments]) => {
         const paid = (payments || []).some((payment) => (
           String(payment.orderId) === String(orderId) && payment.syncStatus === "synced"
@@ -3111,7 +3111,7 @@
       const conversation = conversations[id];
       const message = conversation?.messages?.[Number(button.closest("[data-message-index]")?.dataset.messageIndex ?? -1)];
       const orderId = conversation?.order?.id || conversation?.orderId;
-      const finance = window.Doke?.repositories?.finance;
+      const finance = window.Doke?.financeRepository;
       const cents = message?.[VERIFIED_QUOTE]?.cents;
       if (!cents || !orderId || !finance?.payQuoteSandbox) return;
       const confirmed = await window.DokeChatDialog.confirm({
