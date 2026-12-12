@@ -859,6 +859,10 @@
     --doke-mobile-shell-action-count: 2;
   }
 
+  body.doke-mobile-shell-mounted .doke-mobile-shell__actions--triple {
+    --doke-mobile-shell-action-count: 3;
+  }
+
   body.doke-mobile-shell-mounted
     :is(.doke-mobile-shell__quick-action, .doke-mobile-shell__notification, .doke-mobile-shell__back) {
     box-sizing: border-box;

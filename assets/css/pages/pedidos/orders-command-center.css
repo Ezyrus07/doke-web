@@ -2569,23 +2569,6 @@ body.orders-page-shell .orders-page #orders-action-controls[data-active-panel="s
 }
 
 @media (min-width: 561px) and (max-width: 1180px) {
-  body.orders-page-shell > .app-shell > .page > .app-header.app-header--orders .orders-page-actions,
-  body.orders-page-shell .app-header.app-header--orders .orders-page-actions,
-  body.orders-page-shell .app-header--orders .page-header-context.orders-page-actions {
-    display: none;
-    visibility: hidden;
-    width: 0;
-    max-width: 0;
-    min-width: 0;
-    height: 0;
-    max-height: 0;
-    min-height: 0;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    pointer-events: none;
-  }
-
   body.orders-page-shell .orders-page-header__hero-strip {
     min-height: 58px;
     padding: 8px 10px;
@@ -4247,18 +4230,6 @@ body.orders-page-shell .doke-ai-context > .doke-ai-launcher {
   justify-self: start;
 }
 
-/* The page owns access to its local panel when the mobile shell omits this action. */
-body.orders-page-shell .orders-mobile-filter-entry {
-  display: none;
-}
-
-@media (max-width: 760px), (min-width: 841px) and (max-width: 1180px) {
-  body.orders-page-shell .orders-mobile-filter-entry:not([hidden]) {
-    display: flex;
-    margin-block-end: var(--doke-space-4, 16px);
-  }
-}
-
 body[data-page="pedidos"] [data-orders-planner] .orders-planner__card {
   border: 1px solid var(--surface-border-subtle);
   box-shadow: var(--shadow-surface-xs);
@@ -4347,10 +4318,6 @@ body.orders-page-shell .orders-page .orders-command-summary__hint {
   body.orders-page-shell .orders-page .orders-command-summary__label {
     font-size: 0.66rem;
     line-height: 1.2;
-  }
-
-  body.orders-page-shell .orders-page .orders-mobile-filter-entry {
-    padding-inline: 18px;
   }
 
   body.orders-page-shell .orders-page .orders-planner__mobile-summary-label {

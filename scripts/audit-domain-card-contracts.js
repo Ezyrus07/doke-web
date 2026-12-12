@@ -79,7 +79,6 @@ for (const page of pages) {
     // Exact non-card entry surfaces: filter controls, dialog forms and live feedback.
     // Keep the entry heuristic for all other domain surfaces.
     const nonCardEntries = {
-      'pedidos.html': { 'orders-mobile-filter-entry': 'div' },
       'notificacoes.html': { 'notifications-local-filter-entry': 'div' },
       'comunidade.html': {
         'community-entry-feedback': 'p',

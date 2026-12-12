@@ -39,10 +39,10 @@
   /* Fallback-only presentation map. The navigation registry is the canonical runtime owner. */
   var FALLBACK_SHELL_PRESENTATION = {
     resultados: { leading: 'profile', actions: ['search', 'filters'], inlineSearch: 'results' },
-    pedidos: { leading: 'profile', actions: ['search'] },
+    pedidos: { leading: 'profile', actions: ['search', 'filters'] },
     mensagens: { leading: 'profile', actions: ['search', 'notifications'] },
     notificacoes: { leading: 'profile', actions: ['search', 'filters'], inlineSearch: 'notifications' },
-    comunidade: { leading: 'profile', actions: ['search', 'community-create'] },
+    comunidade: { leading: 'profile', actions: ['search', 'community-code', 'community-create'] },
     'comunidade-interna': { leading: 'back', backHref: 'comunidade.html', actions: ['search'] },
     carteira: { leading: 'profile', actions: ['wallet-search', 'wallet-withdraw'] },
     perfil: { leading: 'profile', actions: ['search-link', 'notifications'] },
@@ -392,6 +392,7 @@
     if (name === 'search-link') return '<a class="doke-mobile-shell__quick-action" href="resultados.html" aria-label="Buscar">' + ICONS.search + '</a>';
     if (name === 'notifications') return '<a class="doke-mobile-shell__quick-action" href="notificacoes.html" aria-label="Notificações">' + ICONS.bell + '</a>';
     if (name === 'filters') return '<button class="doke-mobile-shell__quick-action" type="button" data-shell-filter aria-label="Abrir filtros">' + ICONS.sliders + '</button>';
+    if (name === 'community-code') return '<button class="doke-mobile-shell__quick-action" type="button" data-community-code-shell aria-label="Entrar por código">' + ICONS.communityCode + '</button>';
     if (name === 'community-create') return '<button class="doke-mobile-shell__quick-action" type="button" data-community-create-shell aria-label="Criar comunidade">' + ICONS.plus + '</button>';
     if (name === 'wallet-search') return '<button class="doke-mobile-shell__quick-action" type="button" data-wallet-shell-search aria-label="Buscar no extrato">' + ICONS.search + '</button>';
     if (name === 'wallet-withdraw') return '<button class="doke-mobile-shell__quick-action" type="button" data-wallet-shell-withdraw aria-label="Sacar saldo">' + ICONS.withdraw + '</button>';
@@ -445,6 +446,7 @@
     if (count === 0) return className + ' doke-mobile-shell__actions--empty';
     if (count === 1) return className + ' doke-mobile-shell__actions--single';
     if (count === 2) return className + ' doke-mobile-shell__actions--compact';
+    if (count === 3) return className + ' doke-mobile-shell__actions--triple';
     return className;
   }
 
