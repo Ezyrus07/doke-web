@@ -14,13 +14,11 @@ body.profile-page-shell[data-profile-contract="clean-v1"] {
 /* Structural surfaces: static, never lift on hover. */
 body.profile-page-shell[data-profile-contract="clean-v1"] :is(
   .profile-hero,
-  .profile-panel--reviews:not(:has(> .doke-empty-state:not([hidden]))),
   .profile-surface-card,
   .doke-reviews-panel
 ),
 body.profile-page-shell[data-profile-contract="clean-v1"] :is(
   .profile-skel-geom-profile-hero,
-  .profile-panel--reviews:not(:has(> .doke-empty-state:not([hidden]))),
   .profile-surface-card,
   .doke-reviews-panel
 ) {
@@ -30,13 +28,11 @@ body.profile-page-shell[data-profile-contract="clean-v1"] :is(
 
 body.profile-page-shell[data-profile-contract="clean-v1"] :is(
   .profile-hero,
-  .profile-panel--reviews:not(:has(> .doke-empty-state:not([hidden]))),
   .profile-surface-card,
   .doke-reviews-panel
 ):hover,
 body.profile-page-shell[data-profile-contract="clean-v1"] :is(
   .profile-skel-geom-profile-hero,
-  .profile-panel--reviews:not(:has(> .doke-empty-state:not([hidden]))),
   .profile-surface-card,
   .doke-reviews-panel
 ):hover {
@@ -262,13 +258,11 @@ body.profile-page-shell[data-profile-contract="clean-v1"] :is(
 /* Large profile planes use calm separation; nested owner tools stay flat. */
 body.profile-page-shell[data-profile-contract="clean-v1"] :is(
   .profile-hero,
-  .profile-panel--reviews:not(:has(> .doke-empty-state:not([hidden]))),
   .profile-surface-card,
   .doke-reviews-panel
 ),
 body.profile-page-shell[data-profile-contract="clean-v1"] :is(
   .profile-skel-geom-profile-hero,
-  .profile-panel--reviews:not(:has(> .doke-empty-state:not([hidden]))),
   .profile-surface-card,
   .doke-reviews-panel
 ) {

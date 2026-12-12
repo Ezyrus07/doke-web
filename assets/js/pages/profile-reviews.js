@@ -17,7 +17,7 @@
     )).join('');
     const tags = data.tags.map((item) => `<li>${escapeHtml(item.tag)} <strong>${Number(item.count)}</strong></li>`).join('');
     return `<div class="profile-reviews-summary">
-      <div class="profile-reviews-summary__score"><strong>${decimal(data.average)}</strong>${starsHtml(data.average)}<small>${total(data.count)}</small></div>
+      <div class="profile-reviews-summary__score"><strong>${decimal(data.average)}</strong><div>${starsHtml(data.average)}<small>${total(data.count)}</small></div></div>
       ${skills ? `<ul class="profile-reviews-summary__skills">${skills}</ul>` : ''}
       ${tags ? `<ul class="profile-reviews-tags">${tags}</ul>` : ''}
     </div>`;
@@ -27,14 +27,14 @@
     const rated = Object.entries(SKILLS).filter(([key]) => item.criteria?.[key]);
     const skills = rated.map(([key, label]) => `<li data-skill="${key}">${label} <strong>${Number(item.criteria[key])}</strong></li>`).join('');
     const notes = Object.entries(SKILLS).filter(([key]) => item.criteriaComments?.[key])
-      .map(([key, label]) => `<p data-skill="${key}"><strong>${label}</strong>${escapeHtml(item.criteriaComments[key])}</p>`).join('');
+      .map(([key, label]) => `<p data-skill="${key}"><strong>${label}:</strong> ${escapeHtml(item.criteriaComments[key])}</p>`).join('');
     const tags = (item.tags || []).map((tag) => `<li>${escapeHtml(tag)}</li>`).join('');
     const date = new Date(item.createdAt).toLocaleDateString('pt-BR', item.anonymous ? { month: 'long', year: 'numeric', timeZone: 'UTC' } : {});
     return `<article class="profile-reviews-item">
       <header>
         <span class="profile-reviews-item__avatar" aria-hidden="true">${escapeHtml(item.author.replace('@', '').slice(0, 2).toUpperCase())}</span>
-        <div class="profile-reviews-item__author"><strong>${escapeHtml(item.author)}</strong><span>Pedido verificado${!item.anonymous && item.serviceTitle ? ` em ${escapeHtml(item.serviceTitle)}` : ''}</span></div>
-        <div class="profile-reviews-item__score">${starsHtml(item.rating)}<time>${escapeHtml(date)}</time></div>
+        <div class="profile-reviews-item__author"><strong>${escapeHtml(item.author)}</strong><span>Pedido verificado${!item.anonymous && item.serviceTitle ? ` em ${escapeHtml(item.serviceTitle)}` : ''}, <time>${escapeHtml(date)}</time></span></div>
+        ${starsHtml(item.rating)}
       </header>
       ${item.comment ? `<p class="profile-reviews-item__text">${escapeHtml(item.comment)}</p>` : ''}
       ${skills ? `<ul class="profile-reviews-item__skills">${skills}</ul>` : ''}
@@ -61,7 +61,7 @@
     const counter = section.querySelector('.profile-owner-section-tools > span');
     if (counter) counter.textContent = total(data.count);
     if (data.count) {
-      (section.querySelector('.doke-reviews-panel') || section).insertAdjacentHTML('beforeend', `<div data-profile-reviews>${summaryHtml(data)}<div class="profile-reviews-list">${data.items.map(itemHtml).join('')}</div></div>`);
+      (section.querySelector('.doke-reviews-panel') || section).insertAdjacentHTML('beforeend', `<div data-profile-reviews><div class="profile-reviews">${summaryHtml(data)}<div class="profile-reviews-list">${data.items.map(itemHtml).join('')}</div></div></div>`);
     }
   };
 
