@@ -34,7 +34,7 @@
     }));
   };
 
-  const STARS_FIELD = `<fieldset class="doke-chat-dialog__stars"><legend>Sua nota</legend>${[5, 4, 3, 2, 1].map((value) => (
+  const STARS_FIELD = `<fieldset class="doke-chat-dialog__stars"><legend>Toque nas estrelas para avaliar</legend>${[5, 4, 3, 2, 1].map((value) => (
     `<input type="radio" name="doke-review-rating" id="doke-review-${value}" value="${value}"><label for="doke-review-${value}" aria-label="${value} de 5">★</label>`
   )).join('')}</fieldset>`;
 
