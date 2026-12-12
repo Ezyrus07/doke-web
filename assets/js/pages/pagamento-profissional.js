@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const PAYMENT_CONTROLLER_VERSION = '20261212-quote-checkout-v1';
+  const PAYMENT_CONTROLLER_VERSION = '20261212-charge-checkout-v1';
   const Doke = window.Doke || (window.Doke = {});
 
   let latestPaymentState = {
@@ -112,7 +112,9 @@
   let currentConversation = null;
   let currentCharge = null;
   // Proposta paga em modo de teste: não há cobrança no chat, e o valor vem do orçamento do pedido.
-  const isQuoteCheckout = pageParams.get('source') === 'quote';
+  const isChargeCheckout = pageParams.get('source') === 'charge';
+  // Proposta e cobrança extra usam a mesma tela de pagamento de teste.
+  const isQuoteCheckout = isChargeCheckout || pageParams.get('source') === 'quote';
   let quoteCents = 0;
   let paymentRegistered = false;
   let paymentTask = null;
@@ -378,19 +380,21 @@
   function loadQuoteContext() {
     const ordersService = getOrdersService();
     const finance = window.Doke?.financeRepository;
-    if (!paymentContext.orderId || !ordersService?.getById || !finance?.payQuoteSandbox) {
+    if (!paymentContext.orderId || !ordersService?.getById || !finance?.payQuoteSandbox || !finance?.payChargeSandbox) {
       return Promise.resolve(settleEmptyPaymentContext('quote_unavailable'));
     }
     return Promise.all([
       ordersService.getById(paymentContext.orderId),
-      finance.loadPayments({ fresh: true })
-    ]).then(([order, payments]) => {
-      const paid = (payments || []).some((payment) => (
+      isChargeCheckout ? finance.loadCharges([paymentContext.messageId]) : finance.loadPayments({ fresh: true })
+    ]).then(([order, rows]) => {
+      const charge = isChargeCheckout ? (rows || [])[0] : null;
+      const paid = isChargeCheckout ? charge?.status === 'paid' : (rows || []).some((payment) => (
         String(payment.orderId) === String(paymentContext.orderId) && payment.syncStatus === 'synced'
         && ['held', 'released'].includes(normalizeText(payment.status))
       ));
-      const cents = Number(order?.amountCents) || 0;
-      if (!order || !(cents > 0) || !(paid || normalizeText(order.status) === 'quoted')) {
+      const cents = Number(isChargeCheckout ? charge?.amount_cents : order?.amountCents) || 0;
+      const payableStatus = isChargeCheckout ? 'in_progress' : 'quoted';
+      if (!order || !(cents > 0) || !(paid || normalizeText(order.status) === payableStatus)) {
         return settleEmptyPaymentContext('quote_not_payable');
       }
       currentOrder = order;
@@ -486,7 +490,10 @@
     paymentRegistered = true;
     setPaymentOperationState('submitting', { action: 'confirm-payment' });
     setPaymentActionPending(true);
-    paymentTask = finance.payQuoteSandbox(orderId, quoteCents).then(() => {
+    const payment = isChargeCheckout
+      ? finance.payChargeSandbox(paymentContext.messageId, quoteCents)
+      : finance.payQuoteSandbox(orderId, quoteCents);
+    paymentTask = payment.then(() => {
       currentCharge = Object.assign({}, currentCharge, { paid: true });
       invalidatePaymentDomains();
       applyPaymentContext();

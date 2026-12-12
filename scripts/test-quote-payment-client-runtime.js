@@ -56,9 +56,11 @@ const context = vm.createContext({ window, localStorage, console, setTimeout, cl
   assert(page.includes('window.Doke?.financeRepository'), 'Chat must use the exposed finance repository.');
 
   const checkout = read('assets/js/pages/pagamento-profissional.js');
-  assert(page.includes('openPaymentPageForCharge(quoteMessage, "quote")'), 'Pay must open the payment page.');
+  assert(page.includes('quoteMessage[VERIFIED_QUOTE].charge ? "charge" : "quote"'), 'Pay must open the payment page.');
   assert(checkout.includes("pageParams.get('source') === 'quote'"), 'Payment page must accept a quote checkout.');
   assert(checkout.includes('finance.payQuoteSandbox(orderId, quoteCents)'), 'Payment page must pay the stored quote.');
+  assert(checkout.includes('finance.payChargeSandbox(paymentContext.messageId, quoteCents)'), 'Payment page must pay the stored charge.');
+  assert(page.includes('finance.createChargeSandbox(orderId,'), 'Charge must be created by the server.');
 
   // Sucesso: só o pedido e o valor mostrado são enviados.
   await finance.payQuoteSandbox(ORDER_ID, 28000);

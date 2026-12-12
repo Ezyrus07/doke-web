@@ -539,6 +539,11 @@
   align-items: stretch;
 }
 
+/* Os componentes de campo definem display e anulam o atributo hidden. */
+.charge-modal .charge-modal__field.doke-financial-modal__field[hidden] {
+  display: none;
+}
+
 .charge-modal .charge-modal__field.doke-financial-modal__field + .charge-modal__field.doke-financial-modal__field {
 }
 

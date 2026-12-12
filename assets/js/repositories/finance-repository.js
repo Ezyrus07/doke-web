@@ -594,6 +594,24 @@
     return callFinanceSandbox('pay_quote', { orderId: orderId, expectedAmountCents: expectedAmountCents });
   }
 
+  function createChargeSandbox(orderId, amountCents, description) {
+    return callFinanceSandbox('create_charge', { orderId: orderId, amountCents: amountCents, description: description });
+  }
+
+  function payChargeSandbox(chargeId, expectedAmountCents) {
+    return callFinanceSandbox('pay_charge', { chargeId: chargeId, expectedAmountCents: expectedAmountCents });
+  }
+
+  function loadCharges(ids) {
+    var client = getSupabaseClient();
+    var valid = (ids || []).filter(isUuid);
+    if (!client || !valid.length) return Promise.resolve([]);
+    return client.from('order_charges').select('id,order_id,amount_cents,description,status').in('id', valid).then(function (result) {
+      if (result.error) throw result.error;
+      return result.data || [];
+    });
+  }
+
   function confirmSandboxPayment(payload) {
     return runSandboxOperation('hold_payment', payload);
   }
@@ -866,6 +884,9 @@
     loadPayments: loadPayments,
     isSandboxEnabled: isFinanceSandboxEnabled,
     payQuoteSandbox: payQuoteSandbox,
+    createChargeSandbox: createChargeSandbox,
+    payChargeSandbox: payChargeSandbox,
+    loadCharges: loadCharges,
     confirmSandboxPayment: confirmSandboxPayment,
     requestSandboxCompletion: requestSandboxCompletion,
     releaseSandboxPayment: releaseSandboxPayment,

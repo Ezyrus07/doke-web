@@ -99,12 +99,11 @@
     if (!conversation || !user?.id || !isProfessionalConversationView(conversation)) return "";
     if (canTransitionConversationOrder(conversation, "quoted")) return "proposal";
     const order = getConversationOrder(conversation);
-    const service = window.Doke?.services?.orders;
-    if (normalizeStatusToken(order.status) !== "in_progress" || getActualChargeMessage(conversation)) return "";
-    if (typeof service?.canCreateCharge === "function") {
-      return service.canCreateCharge(order, user) ? "charge" : "";
-    }
-    return order.proposalApprovedAt && !order.chargeMessageId ? "charge" : "";
+    if (normalizeStatusToken(order.status) !== "in_progress") return "";
+    if (!window.Doke?.financeRepository?.createChargeSandbox) return "";
+    // Uma cobrança em aberto por vez; o servidor confere de novo ao enviar.
+    const open = (conversation.messages || []).some((message) => message[VERIFIED_QUOTE]?.charge && !message[VERIFIED_QUOTE].paid);
+    return open ? "" : "charge";
   };
   const canUseChargeAction = (conversation) => Boolean(getFinancialActionKind(conversation));
 
@@ -191,12 +190,39 @@
   // Valor e pagamento conferidos no servidor. Símbolo: os metadados da mensagem, escritos por quem a
   // envia, não conseguem criar essa chave.
   const VERIFIED_QUOTE = Symbol("verifiedQuote");
+  // Aceita "1.234,56", "1234,56" e "50.00".
+  const parseAmountCents = (value) => {
+    const digits = String(value).replace(/[^\d.,]/g, "");
+    const decimal = digits.includes(",") ? digits.replace(/\./g, "").replace(",", ".")
+      : /\.\d{1,2}$/.test(digits) ? digits : digits.replace(/\./g, "");
+    return Math.round(Number(decimal) * 100);
+  };
 
   const getProposalCardPresentation = (conversation, message) => {
     const professionalView = isProfessionalConversationView(conversation);
     const orderStatus = getOrderStatus(conversation);
     const rejected = orderStatus === "cancelled" && conversation?.order?.cancellationType === "proposal_rejected";
     const approved = Boolean(conversation?.order?.proposalApprovedAt) || ["in_progress", "completed"].includes(orderStatus);
+
+    if (message[VERIFIED_QUOTE]?.charge) {
+      const paid = Boolean(message[VERIFIED_QUOTE]?.paid);
+      const payable = message[VERIFIED_QUOTE]?.cents > 0;
+      return {
+        label: professionalView ? "Cobrança enviada" : "Cobrança recebida",
+        status: paid ? "Pago (teste)" : "Aguardando pagamento",
+        state: paid ? "approved" : "pending",
+        kicker: "Cobrança extra",
+        text: message.chargeDescription || "Valor adicional deste pedido.",
+        details: [paid ? "Valor pago" : "Valor cobrado", "Pagamento único"],
+        note: "Pagamento de teste: nenhum valor real é cobrado.",
+        actionHtml: paid
+          ? '<span class="message-bubble__charge-meta">Valor retido na Kontrat</span>'
+          : professionalView
+            ? '<span class="message-bubble__charge-meta">Aguardando o cliente</span>'
+            : `<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-pay-quote${payable ? "" : " disabled"}>Pagar</button>`,
+        passive: paid || professionalView
+      };
+    }
 
     if (message[VERIFIED_QUOTE]?.paid) {
       return {
@@ -3106,9 +3132,54 @@
       });
     };
 
+    const chargeRows = new Map();
+    const chargeReads = new Set();
+    const showServerChargeCards = (id, conversation) => {
+      const finance = window.Doke?.financeRepository;
+      if (!finance?.loadCharges || !Array.isArray(conversation?.messages)) return;
+      const fromProfessional = isProfessionalConversationView(conversation);
+      const unknown = [];
+      conversation.messages.forEach((message) => {
+        if (!message[VERIFIED_QUOTE]?.charge && !/^Cobrança enviada: R\$/.test(String(message.text || ""))) return;
+        if (Boolean(message.mine) !== fromProfessional) return;
+        const chargeId = String(message.remoteId || message.id || "");
+        const row = chargeRows.get(chargeId);
+        if (row === null) return; // Texto sem cobrança correspondente continua sendo só texto.
+        if (!row || (row.status === "sent" && Date.now() - row.readAt > 15000)) unknown.push(chargeId);
+        const cents = Number(row?.amount_cents) || 0;
+        Object.assign(message, {
+          type: "proposal",
+          financialKind: "proposal",
+          chargeId,
+          chargeDescription: row?.description || "",
+          proposalLoading: !row,
+          amount: row ? (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "Carregando...",
+          text: ""
+        });
+        message[VERIFIED_QUOTE] = { charge: true, cents, paid: row?.status === "paid" };
+      });
+      const pending = unknown.filter((chargeId) => !chargeReads.has(chargeId));
+      if (!pending.length) return;
+      pending.forEach((chargeId) => chargeReads.add(chargeId));
+      finance.loadCharges(pending).then((rows) => {
+        pending.forEach((chargeId) => {
+          const row = rows.find((item) => item.id === chargeId);
+          chargeRows.set(chargeId, row ? { ...row, readAt: Date.now() } : null);
+          chargeReads.delete(chargeId);
+        });
+        // Recarrega a conversa para devolver o texto a quem não era cobrança de verdade.
+        if (rows.length < pending.length) refreshAuthorizedConversationSurface({ preferRequested: true });
+        if (activeId === id) renderThread(id, { scrollTo: "preserve" });
+      }).catch((error) => {
+        pending.forEach((chargeId) => chargeReads.delete(chargeId));
+        console.warn("[DokeMessages:charges]", error);
+      });
+    };
+
     const renderThread = (id, options = {}) => {
       const conversation = conversations[id];
       showServerProposalCard(id, conversation);
+      showServerChargeCards(id, conversation);
       if (!conversation || !threadBody) {
         renderEmptyThread();
         return;
@@ -3469,7 +3540,7 @@
       const close = chargeModal.querySelector("[data-charge-cancel][aria-label]");
       if (title) title.textContent = isCharge ? "Nova cobrança" : "Nova proposta";
       if (description) description.textContent = isCharge
-        ? "Envie a cobrança correspondente ao valor aprovado."
+        ? "Cobre um valor adicional deste pedido."
         : "Formalize o valor para aprovação do cliente.";
       if (amountLabel) amountLabel.textContent = isCharge ? "Valor da cobrança" : "Valor da proposta";
       if (submit) {
@@ -3477,11 +3548,12 @@
         submit.dataset.actionLoadingLabel = isCharge ? "Enviando cobrança" : "Enviando proposta";
       }
       if (close) close.setAttribute("aria-label", isCharge ? "Fechar cobrança" : "Fechar proposta");
-      if (isCharge && chargeAmountInput) {
-        const approvedAmount = String(conversation?.order?.proposalAmount || conversation?.order?.budget || "")
-          .replace(/^\s*R\$\s*/i, "")
-          .trim();
-        if (approvedAmount) chargeAmountInput.value = approvedAmount;
+      // A cobrança extra tem descrição e não tem parcelamento.
+      chargeModal.querySelector("[data-charge-description-field]").hidden = !isCharge;
+      chargeModal.querySelector("[data-charge-installments-field]").hidden = isCharge;
+      if (isCharge) {
+        chargeModal.querySelector("[data-charge-description]").value = "";
+        if (chargeAmountInput) chargeAmountInput.value = "";
       }
       // Na navegação interna o seletor entra depois da varredura inicial; sem isto fica o nativo do navegador.
       window.DokeLiteSelect?.enhance(chargeInstallments);
@@ -4625,7 +4697,7 @@
       if (payQuoteButton) {
         event.preventDefault();
         const quoteMessage = conversations[activeId]?.messages?.[Number(bubble?.dataset.messageIndex ?? -1)];
-        if (quoteMessage?.[VERIFIED_QUOTE]) openPaymentPageForCharge(quoteMessage, "quote");
+        if (quoteMessage?.[VERIFIED_QUOTE]) openPaymentPageForCharge(quoteMessage, quoteMessage[VERIFIED_QUOTE].charge ? "charge" : "quote");
         return;
       }
 
@@ -5069,7 +5141,8 @@
       const submitButton = chargeForm.querySelector('[type="submit"]');
       const actionKind = chargeModal?.dataset.financialAction || getFinancialActionKind(conversation);
       const isChargeAction = actionKind === "charge";
-      const command = isChargeAction ? ordersService?.createCharge : ordersService?.submitProposal;
+      const finance = window.Doke?.financeRepository;
+      const command = isChargeAction ? finance?.createChargeSandbox : ordersService?.submitProposal;
 
       if (!conversation || !orderId || typeof command !== "function") {
         showCopyToast(isChargeAction
@@ -5099,14 +5172,18 @@
         submitButton.setAttribute("aria-busy", "true");
       }
 
-      command.call(ordersService, orderId, {
+      const description = String(chargeModal.querySelector("[data-charge-description]")?.value || "").trim();
+      const request = isChargeAction
+        ? finance.createChargeSandbox(orderId, parseAmountCents(normalized), description).then((result) => ({
+            message: { id: result.charge.id, text: result.body, mine: true, createdAt: result.charge.created_at }
+          }))
+        : ordersService.submitProposal(orderId, {
         amount,
         budget: amount,
         installments,
-        messageText: isChargeAction
-          ? "Cobrança enviada. Realize o pagamento pela Kontrat para registrar a transação com segurança."
-          : "Proposta pronta para aprovação. Revise os valores e confirme para liberar o atendimento."
-      }).then((result) => {
+        messageText: "Proposta pronta para aprovação. Revise os valores e confirme para liberar o atendimento."
+      });
+      request.then((result) => {
         const currentConversation = conversations[conversationId];
         if (currentConversation && result?.order) syncConversationOrderStatus(currentConversation, result.order);
         if (currentConversation && result?.message) {
@@ -5123,8 +5200,8 @@
         if (error?.rollbackMessageFailed) {
           console.warn("[DokeMessages:financialMessageRollback]", error.rollbackError || error);
         }
-        showCopyToast(error?.message || (isChargeAction
-          ? "Não foi possível enviar a cobrança."
+        showCopyToast((!isChargeAction && error?.message) || (isChargeAction
+          ? "Não foi possível enviar a cobrança. Confira o valor (mínimo R$ 1,00) e se já há uma em aberto."
           : "Não foi possível enviar a proposta."));
       }).finally(() => {
         if (!submitButton) return;
