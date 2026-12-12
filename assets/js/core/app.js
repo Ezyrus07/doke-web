@@ -845,7 +845,9 @@ const updateSidebarActiveState = (pathOverride = null) => {
     admin: path === "/admin.html" || path === "/admin-verificacao.html" || path === "/admin-anuncio-revisao.html" || path === "/admin-pedidos-operacao.html",
     settings: path === "/configuracoes.html" || path === "/ajuda.html"
   };
-  const isActive = (id) => registryActiveId ? registryActiveId === id : Boolean(fallbackState[id]);
+  // Perfil de outra pessoa: nenhum item do menu fica marcado (nem pelo caminho de reserva).
+  const viewingOtherProfile = Boolean(NAVIGATION_REGISTRY?.isOtherPersonProfile?.(path));
+  const isActive = (id) => viewingOtherProfile ? false : (registryActiveId ? registryActiveId === id : Boolean(fallbackState[id]));
 
   const stateMap = new Map([
     [".nav-link--home", isActive("home")],

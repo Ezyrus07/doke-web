@@ -79,6 +79,7 @@
   };
 
   function routeGroup(path) {
+    if (NAVIGATION_REGISTRY && typeof NAVIGATION_REGISTRY.isOtherPersonProfile === 'function' && NAVIGATION_REGISTRY.isOtherPersonProfile(path)) return '';
     if (NAVIGATION_REGISTRY && typeof NAVIGATION_REGISTRY.getActiveId === 'function') {
       var registryActive = NAVIGATION_REGISTRY.getActiveId(path);
       if (registryActive) return registryActive;

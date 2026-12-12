@@ -180,8 +180,26 @@
     return NAV_ITEMS.find(function (item) { return item.id === id; }) || null;
   }
 
+  // Perfil público de outra pessoa não é "Meu perfil": nenhum item do menu fica marcado.
+  function isOtherPersonProfile(path, value) {
+    if (path !== '/perfil.html' && path !== '/perfil-cliente.html') return false;
+    var search = '';
+    try {
+      var url = new URL(String(value || window.location.href), window.location.origin);
+      if (url.pathname === path) search = url.search;
+    } catch (error) { search = ''; }
+    // Sem query no valor recebido: usa a URL da página atual quando ela é o mesmo perfil.
+    if (!search && window.location.pathname === path) search = window.location.search;
+    var match = /[?&]id=([^&#]+)/.exec(search || '');
+    var id = match ? decodeURIComponent(match[1]) : '';
+    if (!id) return false;
+    var user = currentUser();
+    return !user || String(user.id || '') !== String(id);
+  }
+
   function getActiveItem(value) {
     var path = normalizePath(value);
+    if (isOtherPersonProfile(path, value)) return null;
     return NAV_ITEMS.find(function (item) {
       return item.activePaths.indexOf(path) !== -1;
     }) || null;
@@ -347,6 +365,7 @@
     getItemById: getItemById,
     getActiveItem: getActiveItem,
     getActiveId: getActiveId,
+    isOtherPersonProfile: function (value) { return isOtherPersonProfile(normalizePath(value), value); },
     isActive: isActive,
     getItemsForSurface: getItemsForSurface,
     getOwnerProfileUrl: getOwnerProfileUrl,

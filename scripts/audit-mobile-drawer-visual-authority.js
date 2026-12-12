@@ -79,7 +79,7 @@ const htmlFiles = fs.readdirSync(ROOT).filter((file) => file.endsWith('.html')).
 const scriptFailures = [];
 for (const file of htmlFiles) {
   const html = read(path.join(ROOT, file));
-  if (!html.includes('assets/js/ui/mobile-drawer-standard.js?v=20260701-drawer-detail-contract-v1')) {
+  if (!html.includes('assets/js/ui/mobile-drawer-standard.js?v=20261212-other-profile-v3')) {
     scriptFailures.push({ file, reason: 'canonical-drawer-script-version-missing' });
   }
 }
