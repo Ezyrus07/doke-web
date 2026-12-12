@@ -27,35 +27,6 @@ body[data-page="pagamento-profissional"] .payment-screen__rail {
   width: min(100%, 1160px);
 }
 
-body[data-page="pagamento-profissional"] :is(.payment-hero, .payment-hydration-skeleton__hero) {
-  max-width: 760px;
-  margin-inline: auto;
-  text-align: center;
-}
-
-body[data-page="pagamento-profissional"] .payment-hydration-skeleton__hero {
-  width: 100%;
-  justify-items: center;
-}
-
-body[data-page="pagamento-profissional"] .payment-hero .doke-form-page-title {
-  margin: 0;
-  color: var(--pay-ink-strong);
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
-  line-height: 1.04;
-  font-weight: 900;
-  letter-spacing: -0.045em;
-}
-
-body[data-page="pagamento-profissional"] .payment-hero .doke-form-page-description {
-  max-width: 62ch;
-  margin: 10px auto 0;
-  color: var(--pay-muted);
-  font-size: 0.92rem;
-  line-height: 1.6;
-  font-weight: 560;
-}
-
 body[data-page="pagamento-profissional"] :is(.payment-layout, .payment-hydration-skeleton__layout) {
   grid-template-columns: minmax(0, 1fr) minmax(360px, 390px);
   gap: 24px;
@@ -739,19 +710,6 @@ body[data-page="pagamento-profissional"] .payment-context-state__content {
 }
 
 @media (max-width: 760px) {
-  body[data-page="pagamento-profissional"] :is(.payment-hero, .payment-hydration-skeleton__hero) {
-    padding-inline: 18px;
-    text-align: left;
-  }
-
-  body[data-page="pagamento-profissional"] .payment-hydration-skeleton__hero {
-    justify-items: start;
-  }
-
-  body[data-page="pagamento-profissional"] .payment-hero .doke-form-page-description {
-    margin-inline: 0;
-  }
-
   body[data-page="pagamento-profissional"] :is(.payment-main-column > .payment-card, .payment-hydration-skeleton__card, .payment-summary__card, .payment-hydration-skeleton__summary) {
     border-inline: 0;
     border-radius: 0;

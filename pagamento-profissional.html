@@ -13,7 +13,7 @@
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3" defer></script>
 
-  <link rel="stylesheet" href="assets/css/pages/pagamento-profissional-foundation.css?v=20261209-hydration-parity-v1">
+  <link rel="stylesheet" href="assets/css/pages/pagamento-profissional-foundation.css?v=20261212-no-hero-v1">
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
  <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20260713-global-v1">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
@@ -83,10 +83,6 @@
             </section>
           </div>
           <section class="payment-hydration-skeleton" data-payment-hydration-skeleton aria-label="Carregando dados do pagamento" aria-hidden="true">
-            <header class="payment-hydration-skeleton__hero">
-              <span class="payment-hydration-skeleton__title doke-skeleton-line"></span>
-              <span class="payment-hydration-skeleton__description doke-skeleton-line"></span>
-            </header>
             <div class="payment-hydration-skeleton__layout">
               <div class="payment-hydration-skeleton__main">
                 <section class="payment-hydration-skeleton__card payment-hydration-skeleton__card--method">
@@ -124,10 +120,7 @@
               </aside>
             </div>
           </section>
-          <header class="payment-hero doke-form-page-top" aria-labelledby="payment-title" data-payment-hydration-ready hidden>
-            <h1 class="doke-form-page-title" id="payment-title">PAGAMENTO</h1>
-            <p class="doke-form-page-description">Revise o pedido, escolha como pagar e confirme com segurança.</p>
-          </header>
+          <h1 class="sr-only" data-payment-hydration-ready hidden>Pagamento</h1>
 
           <div class="payment-layout doke-form-page-grid" data-payment-checkout data-payment-hydration-ready hidden>
             <div class="payment-main-column">
@@ -217,7 +210,7 @@
 
                 <label class="payment-confirm-check" data-payment-confirm-check>
                   <input class="doke-checkbox" type="checkbox" data-payment-confirm-input>
-                  <span><strong>Revisei a proposta e os dados do pedido.</strong><small>Ao confirmar, concordo com os termos de pagamento da Doke.</small></span>
+                  <span><strong>Revisei a proposta e os dados do pedido.</strong><small>Ao confirmar, concordo com os termos de pagamento da Kontrat.</small></span>
                 </label>
 
                 <div class="payment-security-note">
@@ -262,7 +255,10 @@
                 <div class="doke-form-actions payment-summary__actions">
                   <button class="doke-btn doke-btn--primary payment-summary__submit" type="button" data-payment-submit data-action-state="idle" data-action-loading-label="Confirmando pagamento" aria-busy="false" disabled>Confirmar pagamento</button>
                 </div>
-                <p class="payment-summary__microcopy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5"></rect><path d="M8 10V7.8a4 4 0 0 1 8 0V10"></path></svg>Pagamento protegido pela Doke.</p>
+                <div class="payment-security-note">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8 19 7v5.2c0 4-2.7 7.2-7 8-4.3-.8-7-4-7-8V7l7-3.2Z"></path><path d="m8.5 12 2.2 2.2 4.8-5"></path></svg>
+                  <span><strong>Pagamento protegido.</strong> O valor não vai direto para o profissional: fica retido na Kontrat e só é liberado depois que você confirmar a conclusão do serviço.</span>
+                </div>
 
                 <nav class="payment-summary__links" aria-label="Ações do pagamento">
                   <a class="doke-btn doke-btn--tonal doke-btn--sm" href="pedidos.html" data-payment-order-link>Ver pedido</a>
