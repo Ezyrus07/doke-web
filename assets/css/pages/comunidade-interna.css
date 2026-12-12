@@ -701,6 +701,8 @@ body[data-page="comunidade-interna"] .community-room-layout > .community-room-pa
 
 body[data-page="comunidade-interna"] .community-room-layout > .community-room-panel .community-room-panel__surface {
   box-sizing: border-box;
+  /* O painel já tem padding; sem isto o formulário somava o recuo de página inteira duas vezes. */
+  --doke-settings-gutter: 0px;
   inline-size: min(420px, calc(100vw - 32px));
   width: min(420px, calc(100vw - 32px));
   max-inline-size: calc(100vw - 32px);
