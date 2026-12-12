@@ -220,6 +220,8 @@
 }
 
 .doke-ad-card__seller {
+  display: grid;
+  align-content: center;
   min-width: 0;
   cursor: pointer;
 }
@@ -532,6 +534,12 @@
   }
   .doke-ad-card__price {
     min-height: 32px;
+  }
+}
+
+@media (max-width: 560px) {
+  .doke-ad-card__body {
+    --doke-ad-title-font-size: 17px;
   }
 }
 

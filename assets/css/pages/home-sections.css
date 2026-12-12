@@ -326,7 +326,8 @@ body.home-index-shell [data-more-services-grid] {
   .service-grid > *,
   .more-services__grid > *,
   .featured-pros__grid > * {
-    flex-basis: calc(100vw - 72px);
+    /* Abaixo de 300px o cartão usa o formato compacto e o próximo aparece na borda. */
+    flex-basis: min(280px, calc(100vw - 96px));
   }
 
   .home-footer {

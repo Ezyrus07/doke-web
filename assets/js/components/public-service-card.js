@@ -44,10 +44,8 @@
       var currentHandle = normalizeHandle(current.handle || current.username);
       if (currentHandle) return currentHandle;
     }
-    var fallback = clean(service && (service.providerName || service.professionalName))
-      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 24);
-    return fallback ? '@' + fallback : '@profissional';
+    // Nunca derivar do nome completo: os cartões mostram só o @usuário.
+    return '@profissional';
   }
   function firstImage(service) {
     var images = Array.isArray(service && service.images) ? service.images.filter(Boolean) : [];
@@ -169,14 +167,15 @@
     identity.className = 'doke-ad-card__identity';
     var seller = document.createElement('div');
     seller.className = 'doke-ad-card__seller';
-    seller.setAttribute('aria-label', providerUserId ? 'Ver perfil de ' + name + ' (' + providerHandle(service) + ')' : name);
+    var handle = providerHandle(service);
+    seller.setAttribute('aria-label', providerUserId ? 'Ver perfil de ' + handle : handle);
     var avatar = document.createElement('span');
     avatar.className = 'doke-ad-card__avatar';
     var avatarUrl = clean(service.providerAvatar || service.providerAvatarUrl || service.avatarUrl);
     avatar.setAttribute('aria-hidden', 'true');
     function showAvatarFallback() {
       avatar.classList.replace('has-image', 'has-initials');
-      avatar.textContent = initials(providerName) || 'K';
+      avatar.textContent = initials(handle.slice(1)) || 'K';
     }
     if (avatarUrl) {
       avatar.classList.add('has-image');
@@ -195,8 +194,8 @@
     sellerCopy.className = 'doke-ad-card__seller-copy';
     var sellerName = document.createElement('strong');
     sellerName.className = 'doke-ad-card__seller-name';
-    sellerName.textContent = name;
-    sellerName.title = providerHandle(service);
+    sellerName.textContent = handle;
+    sellerName.title = handle;
     seller.appendChild(sellerName);
     sellerCopy.appendChild(seller);
     var reviews = Number(service.reviewsCount || 0), rating = Number(service.rating || 0);

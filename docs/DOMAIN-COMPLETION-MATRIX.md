@@ -304,7 +304,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 4/6; UI remote; servidor canonical; staging staging operational; segurança partial; produção blocked.
 
-**Evidência estática observada:** 22 arquivos no escopo; 2 referências a localStorage; 4 a sessionStorage; 0 referências mock; 36 referências de rede/Supabase; 0 marcadores de implementação pendente.
+**Evidência estática observada:** 22 arquivos no escopo; 2 referências a localStorage; 4 a sessionStorage; 0 referências mock; 38 referências de rede/Supabase; 0 marcadores de implementação pendente.
 
 **Páginas:** `anunciar-servico.html`, `detalhe-anuncio.html`, `admin-anuncio-revisao.html`, `index.html`, `resultados.html`.
 
@@ -1088,7 +1088,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 3/6; UI hybrid; servidor partial; staging local e2e; segurança partial; produção blocked.
 
-**Evidência estática observada:** 922 arquivos no escopo; 255 referências a localStorage; 95 a sessionStorage; 256 referências mock; 310 referências de rede/Supabase; 10 marcadores de implementação pendente.
+**Evidência estática observada:** 922 arquivos no escopo; 255 referências a localStorage; 95 a sessionStorage; 256 referências mock; 312 referências de rede/Supabase; 10 marcadores de implementação pendente.
 
 **Páginas:** `index.html`, `resultados.html`, `detalhe-anuncio.html`, `pedidos.html`, `mensagens.html`, `notificacoes.html`, `carteira.html`, `perfil.html`, `comunidade.html`.
 
@@ -1119,7 +1119,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 0/6; UI local; servidor none; staging absent; segurança blocked; produção blocked.
 
-**Evidência estática observada:** 2840 arquivos no escopo; 638 referências a localStorage; 182 a sessionStorage; 955 referências mock; 759 referências de rede/Supabase; 95 marcadores de implementação pendente.
+**Evidência estática observada:** 2840 arquivos no escopo; 638 referências a localStorage; 182 a sessionStorage; 955 referências mock; 761 referências de rede/Supabase; 95 marcadores de implementação pendente.
 
 **Evidências:**
 - The repository contains responsive web and mobile shell work, but no native/cross-platform app project.

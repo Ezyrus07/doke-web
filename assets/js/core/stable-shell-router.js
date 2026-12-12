@@ -183,6 +183,8 @@
   var CORE_SCRIPT_RE = /assets\/js\/core\/(?:runtime-config|feature-flags|rollout-guard|navigation-lifecycle|app|stable-shell-router|social-page-router)\.js(?:\?.*)?$/i;
   var routeCache = new Map();
   var routeWarmCache = new Map();
+  // Folhas pedidas pelo roteador que ainda estão carregando, por endereço.
+  var styleLoads = new Map();
   var scriptLoads = new Map(Array.prototype.map.call(document.querySelectorAll('script[src]'), function (script) {
     return canonicalAssetUrl(script.getAttribute('src'));
   }).filter(Boolean).map(function (key) { return [key, Promise.resolve()]; }));
@@ -414,7 +416,12 @@
     Array.prototype.forEach.call(nextDoc.querySelectorAll('link[rel="stylesheet"]'), function (nextLink) {
       var href = nextLink.getAttribute('href');
       var key = canonicalAssetUrl(href);
-      if (!href || !key || existing.has(key)) return;
+      if (!href || !key) return;
+      if (existing.has(key)) {
+        // Outra rota já pediu esta folha: esperar, para não trocar a página sem ela.
+        if (styleLoads.has(key)) pending.push(styleLoads.get(key));
+        return;
+      }
 
       var clone = document.createElement('link');
       clone.rel = 'stylesheet';
@@ -426,18 +433,20 @@
         clone.setAttribute('data-doke-route-style-pending', 'true');
       }
 
-      pending.push(new Promise(function (resolve, reject) {
+      var loading = new Promise(function (resolve, reject) {
         var settled = false;
         var done = function () {
           if (settled) return;
           settled = true;
           window.clearTimeout(timer);
+          styleLoads.delete(key);
           resolve();
         };
         var fail = function () {
           if (settled) return;
           settled = true;
           window.clearTimeout(timer);
+          styleLoads.delete(key);
           clone.remove();
           reject(new Error('Falha ao carregar CSS essencial: ' + href));
         };
@@ -446,7 +455,9 @@
         }, 5000);
         clone.addEventListener('load', done, { once: true });
         clone.addEventListener('error', fail, { once: true });
-      }));
+      });
+      styleLoads.set(key, loading);
+      pending.push(loading);
 
       document.head.appendChild(clone);
       existing.add(key);
@@ -1206,9 +1217,10 @@ function replaceShell(nextDoc, path) {
             window.DokePageHydration.showRouteError(path, error);
           }
         } else {
-          setBusy(false);
-          navigating = false;
-          throw error;
+          // Sem o CSS da rota, o carregamento normal do navegador só mostra a página pronta.
+          console.warn('[DokeStableShell:full-load]', error);
+          if (options.replace || options.skipHistory) window.location.replace(url.href);
+          else window.location.assign(url.href);
         }
       } else if (window.DokePageHydration && typeof window.DokePageHydration.showRouteError === 'function') {
         window.DokePageHydration.showRouteError(path, error);

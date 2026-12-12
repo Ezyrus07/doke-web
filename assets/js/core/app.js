@@ -1348,14 +1348,18 @@ const syncStylesFromDocument = async (nextDoc) => {
     clone.setAttribute('data-doke-staged-style', 'true');
     clone.setAttribute('data-doke-original-media', originalMedia);
 
-    const loaded = new Promise((resolve) => {
-      const finish = () => {
+    const loaded = new Promise((resolve, reject) => {
+      // Sem a folha, não trocar a tela: quem chama faz o carregamento completo.
+      const fail = () => {
+        window.clearTimeout(timeoutId);
+        reject(new Error(`CSS da rota não carregou: ${href}`));
+      };
+      const timeoutId = window.setTimeout(fail, 5000);
+      clone.addEventListener('load', () => {
         window.clearTimeout(timeoutId);
         resolve();
-      };
-      const timeoutId = window.setTimeout(finish, 1800);
-      clone.addEventListener('load', finish, { once: true });
-      clone.addEventListener('error', finish, { once: true });
+      }, { once: true });
+      clone.addEventListener('error', fail, { once: true });
     });
 
     currentHead.appendChild(clone);
@@ -1365,7 +1369,12 @@ const syncStylesFromDocument = async (nextDoc) => {
   });
 
   if (pending.length) {
-    await Promise.all(pending);
+    try {
+      await Promise.all(pending);
+    } catch (error) {
+      discardStagedStyles(staged);
+      throw error;
+    }
   }
 
   return staged;

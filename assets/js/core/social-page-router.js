@@ -112,14 +112,19 @@
       var media = nextLink.getAttribute('media');
       if (media) clone.media = media;
 
-      stylePromises.push(new Promise(function (resolve) {
-        var done = function () {
+      stylePromises.push(new Promise(function (resolve, reject) {
+        // Sem a folha, não trocar a tela: o erro leva ao carregamento completo.
+        var fail = function () {
+          window.clearTimeout(timer);
+          clone.remove();
+          reject(new Error('CSS da rota não carregou: ' + href));
+        };
+        var timer = window.setTimeout(fail, 5000);
+        clone.addEventListener('load', function () {
           window.clearTimeout(timer);
           resolve();
-        };
-        var timer = window.setTimeout(done, 2000);
-        clone.addEventListener('load', done, { once: true });
-        clone.addEventListener('error', done, { once: true });
+        }, { once: true });
+        clone.addEventListener('error', fail, { once: true });
       }));
 
       document.head.appendChild(clone);

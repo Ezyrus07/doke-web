@@ -355,6 +355,30 @@
     });
   }
 
+  // O anúncio só guarda o id do dono: o @usuário e a foto vêm do perfil público.
+  function attachProviders(client, services) {
+    var ids = Array.from(new Set(services.map(function (service) { return service.providerId; }).filter(isUuid)));
+    if (!ids.length) return Promise.resolve(services);
+    return Promise.resolve(client.from('user_profiles').select('user_id,username,avatar_url').in('user_id', ids))
+      .then(function (result) {
+        if (result.error) throw result.error;
+        var profiles = new Map((result.data || []).map(function (row) { return [row.user_id, row]; }));
+        return services.map(function (service) {
+          var profile = profiles.get(service.providerId);
+          return profile ? Object.assign({}, service, {
+            providerHandle: profile.username || '',
+            providerUsername: profile.username || '',
+            providerAvatar: profile.avatar_url || ''
+          }) : service;
+        });
+      })
+      // Sem o perfil, o anúncio continua aparecendo.
+      .catch(function (error) {
+        console.warn('[DokeServices:providers]', error);
+        return services;
+      });
+  }
+
   function fetchRemoteServices() {
     var client = getSupabaseClient();
     if (!client) return Promise.reject(createAuthorityUnavailableError('leitura'));
@@ -364,7 +388,7 @@
       .select('*, service_media(id,url,thumbnail_url,alt_text,sort_order,media_type)'))
       .then(function (result) {
         if (result.error) throw result.error;
-        return (result.data || []).map(mapRemoteRow);
+        return attachProviders(client, (result.data || []).map(mapRemoteRow));
       });
   }
 
@@ -392,7 +416,7 @@
     }).then(function (row) {
       setProviderState('supabase');
       lastRemoteError = null;
-      return row ? mapRemoteRow(row) : null;
+      return row ? attachProviders(client, [mapRemoteRow(row)]).then(function (services) { return services[0]; }) : null;
     });
   }
 
