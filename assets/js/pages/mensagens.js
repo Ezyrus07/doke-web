@@ -3277,7 +3277,7 @@
       }
     };
 
-    const EVIDENCE_FIELD = '<label class="doke-chat-dialog__field">Foto do resultado (opcional)<input type="file" accept="image/jpeg,image/png,image/webp" data-evidence-file></label>';
+    const EVIDENCE_FIELD = '<label class="doke-chat-dialog__field">Foto do resultado (opcional)<input class="doke-file-input" type="file" accept="image/jpeg,image/png,image/webp" data-evidence-file></label>';
 
     // Envia a foto, se houver, e só então grava a decisão do cliente.
     const settleCompletion = async (button, orderId, file, decide, successText) => {
