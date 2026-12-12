@@ -594,8 +594,8 @@
     return callFinanceSandbox('pay_quote', { orderId: orderId, expectedAmountCents: expectedAmountCents });
   }
 
-  function createChargeSandbox(orderId, amountCents, description) {
-    return callFinanceSandbox('create_charge', { orderId: orderId, amountCents: amountCents, description: description });
+  function createChargeSandbox(orderId, amountCents, description, installments) {
+    return callFinanceSandbox('create_charge', { orderId: orderId, amountCents: amountCents, description: description, installments: installments });
   }
 
   function payChargeSandbox(chargeId, expectedAmountCents) {
@@ -606,7 +606,7 @@
     var client = getSupabaseClient();
     var valid = (ids || []).filter(isUuid);
     if (!client || !valid.length) return Promise.resolve([]);
-    return client.from('order_charges').select('id,order_id,amount_cents,description,status').in('id', valid).then(function (result) {
+    return client.from('order_charges').select('*').in('id', valid).then(function (result) {
       if (result.error) throw result.error;
       return result.data || [];
     });

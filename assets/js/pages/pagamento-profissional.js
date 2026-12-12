@@ -401,7 +401,7 @@
       quoteCents = cents;
       currentCharge = {
         amount: formatCurrency(cents / 100),
-        installments: 'Pagamento único (teste)',
+        installments: charge?.installments > 1 ? `${charge.installments}x sem juros (teste)` : 'Pagamento único (teste)',
         paid
       };
       paymentContextResolved = true;

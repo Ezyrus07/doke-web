@@ -213,7 +213,7 @@
         state: paid ? "approved" : "pending",
         kicker: "Cobrança extra",
         text: message.chargeDescription || "Valor adicional deste pedido.",
-        details: [paid ? "Valor pago" : "Valor cobrado", "Pagamento único"],
+        details: [paid ? "Valor pago" : "Valor cobrado", message.installments || "À vista"],
         note: "Pagamento de teste: nenhum valor real é cobrado.",
         actionHtml: paid
           ? '<span class="message-bubble__charge-meta">Valor retido na Kontrat</span>'
@@ -3152,6 +3152,7 @@
           financialKind: "proposal",
           chargeId,
           chargeDescription: row?.description || "",
+          installments: row?.installments > 1 ? `${row.installments}x sem juros` : "À vista",
           proposalLoading: !row,
           amount: row ? (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "Carregando...",
           text: ""
@@ -3548,9 +3549,8 @@
         submit.dataset.actionLoadingLabel = isCharge ? "Enviando cobrança" : "Enviando proposta";
       }
       if (close) close.setAttribute("aria-label", isCharge ? "Fechar cobrança" : "Fechar proposta");
-      // A cobrança extra tem descrição e não tem parcelamento.
+      // Só a cobrança extra tem descrição.
       chargeModal.querySelector("[data-charge-description-field]").hidden = !isCharge;
-      chargeModal.querySelector("[data-charge-installments-field]").hidden = isCharge;
       if (isCharge) {
         chargeModal.querySelector("[data-charge-description]").value = "";
         if (chargeAmountInput) chargeAmountInput.value = "";
@@ -5174,7 +5174,7 @@
 
       const description = String(chargeModal.querySelector("[data-charge-description]")?.value || "").trim();
       const request = isChargeAction
-        ? finance.createChargeSandbox(orderId, parseAmountCents(normalized), description).then((result) => ({
+        ? finance.createChargeSandbox(orderId, parseAmountCents(normalized), description, parseInt(chargeInstallments?.value, 10) || 1).then((result) => ({
             message: { id: result.charge.id, text: result.body, mine: true, createdAt: result.charge.created_at }
           }))
         : ordersService.submitProposal(orderId, {

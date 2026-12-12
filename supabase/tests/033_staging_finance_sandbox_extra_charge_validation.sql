@@ -42,11 +42,21 @@ begin
     if sqlerrm <> 'DOKE_FINANCE_SANDBOX_AMOUNT_INVALID' then raise; end if;
   end;
 
+  begin
+    perform public.execute_staging_finance_sandbox_internal(
+      v_order.professional_id, 'create_charge',
+      jsonb_build_object('orderId', v_order.id, 'amountCents', 5000, 'installments', 12));
+    raise exception 'TEST_FAILED: installments accepted';
+  exception when others then
+    if sqlerrm <> 'DOKE_FINANCE_SANDBOX_INSTALLMENTS_INVALID' then raise; end if;
+  end;
+
   -- Success: two charges, one after the other is paid.
   for i in 1..2 loop
     v_result := public.execute_staging_finance_sandbox_internal(
       v_order.professional_id, 'create_charge',
-      jsonb_build_object('orderId', v_order.id, 'amountCents', 5000, 'description', 'Material'));
+      jsonb_build_object('orderId', v_order.id, 'amountCents', 5000, 'description', 'Material', 'installments', 3));
+    if (v_result #>> '{charge,installments}') <> '3' then raise exception 'TEST_FAILED: installments lost'; end if;
     v_charge := (v_result #>> '{charge,id}')::uuid;
     if not exists (select 1 from public.messages where id = v_charge and message_type = 'extra_charge'
         and sender_id = v_order.professional_id and body = 'Cobrança enviada: R$ 50,00 - Material') then
