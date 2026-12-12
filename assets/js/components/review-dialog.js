@@ -38,14 +38,14 @@
   const TAGS = ['Pontual', 'Bom atendimento', 'Bom acabamento', 'Recomendo'];
   const SCORE_LABELS = ['', 'Ruim', 'Regular', 'Bom', 'Muito bom', 'Excelente'];
 
-  const stars = (name, legend, modifier = '') => `<fieldset class="doke-chat-dialog__stars${modifier}"><legend>${legend}</legend>${[5, 4, 3, 2, 1].map((value) => (
+  const stars = (name, legend, modifier = '', icon = '') => `<fieldset class="doke-chat-dialog__stars${modifier}"><legend>${icon}${legend}</legend>${[5, 4, 3, 2, 1].map((value) => (
     `<input type="radio" name="doke-review-${name}" id="doke-review-${name}-${value}" value="${value}"><label for="doke-review-${name}-${value}" aria-label="${legend}: ${value} de 5">★</label>`
   )).join('')}</fieldset>`;
 
   const formBody = () => `<div class="doke-chat-dialog__columns"><div>${stars('rating', 'Nota geral')}
     <p class="doke-chat-dialog__empty" data-review-score-label aria-live="polite">Toque nas estrelas para avaliar</p>
     <p class="doke-chat-dialog__section">Habilidades (opcional)</p>
-    ${SKILLS.map(([key, label]) => `<div class="doke-chat-dialog__skill doke-chat-dialog__skill--${key}">${stars(key, label, ' doke-chat-dialog__stars--row')}<details><summary>Comentar ${label.toLowerCase()}</summary><input class="doke-input" type="text" maxlength="300" data-review-note="${key}" aria-label="Comentário sobre ${label.toLowerCase()}"></details></div>`).join('')}
+    ${SKILLS.map(([key, label]) => `<div class="doke-chat-dialog__skill" data-skill="${key}">${stars(key, label, ' doke-chat-dialog__stars--row', '<span class="doke-skill-icon" aria-hidden="true"></span>')}<details><summary>Comentar ${label.toLowerCase()}</summary><input class="doke-input" type="text" maxlength="300" data-review-note="${key}" aria-label="Comentário sobre ${label.toLowerCase()}"></details></div>`).join('')}
     </div><div>
     <div class="doke-chat-dialog__chips" role="group" aria-label="O que se destacou">${TAGS.map((tag) => (
       `<label class="doke-chat-dialog__chip"><input type="checkbox" name="doke-review-tag" value="${tag}"><span>${tag}</span></label>`

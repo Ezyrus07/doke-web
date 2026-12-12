@@ -13,7 +13,7 @@
 
   const summaryHtml = (data) => {
     const skills = Object.entries(SKILLS).filter(([key]) => data.criteria[key]).map(([key, label]) => (
-      `<li data-skill="${key}"><span>${label}</span><progress max="5" value="${Number(data.criteria[key])}" aria-label="${label}"></progress><strong>${decimal(data.criteria[key])}</strong></li>`
+      `<li data-skill="${key}"><span><i class="doke-skill-icon" aria-hidden="true"></i>${label}</span><progress max="5" value="${Number(data.criteria[key])}" aria-label="${label}"></progress><strong>${decimal(data.criteria[key])}</strong></li>`
     )).join('');
     const tags = data.tags.map((item) => `<li>${escapeHtml(item.tag)} <strong>${Number(item.count)}</strong></li>`).join('');
     return `<div class="profile-reviews-summary">
@@ -25,9 +25,9 @@
 
   const itemHtml = (item) => {
     const rated = Object.entries(SKILLS).filter(([key]) => item.criteria?.[key]);
-    const skills = rated.map(([key, label]) => `<li data-skill="${key}">${label} <strong>${Number(item.criteria[key])}</strong></li>`).join('');
+    const skills = rated.map(([key, label]) => `<li data-skill="${key}"><i class="doke-skill-icon" aria-hidden="true"></i>${label} <strong>${Number(item.criteria[key])}</strong></li>`).join('');
     const notes = Object.entries(SKILLS).filter(([key]) => item.criteriaComments?.[key])
-      .map(([key, label]) => `<p data-skill="${key}"><strong>${label}:</strong> ${escapeHtml(item.criteriaComments[key])}</p>`).join('');
+      .map(([key, label]) => `<p data-skill="${key}"><i class="doke-skill-icon" aria-hidden="true"></i><strong>${label}:</strong> ${escapeHtml(item.criteriaComments[key])}</p>`).join('');
     const tags = (item.tags || []).map((tag) => `<li>${escapeHtml(tag)}</li>`).join('');
     const date = new Date(item.createdAt).toLocaleDateString('pt-BR', item.anonymous ? { month: 'long', year: 'numeric', timeZone: 'UTC' } : {});
     return `<article class="profile-reviews-item">

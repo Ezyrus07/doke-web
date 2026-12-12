@@ -1,4 +1,6 @@
 /* Janela padrão do chat (assets/js/components/chat-dialog.js): editar, escolher destino, histórico. */
+@import url("./review-skills.css?v=20261212-review-icons-v1");
+
 .doke-chat-dialog {
   position: fixed;
   inset: 0;
@@ -80,31 +82,19 @@
 .doke-chat-dialog__stars--row legend {
   float: inline-end;
   order: 1;
-  inline-size: 8.5em;
+  inline-size: 9.25em;
   margin-inline-end: auto;
   font-weight: 600;
 }
 
 .doke-chat-dialog__stars--row label {
-  min-inline-size: 34px;
+  min-inline-size: 31px;
   font-size: 1.5rem;
   line-height: 1.5;
 }
 
-.doke-chat-dialog__skill--qualidade .doke-chat-dialog__stars input:checked ~ label {
-  color: #e0567a;
-}
-
-.doke-chat-dialog__skill--pontualidade .doke-chat-dialog__stars input:checked ~ label {
-  color: #2475bd;
-}
-
-.doke-chat-dialog__skill--comunicacao .doke-chat-dialog__stars input:checked ~ label {
-  color: #0f9d78;
-}
-
-.doke-chat-dialog__skill--organizacao .doke-chat-dialog__stars input:checked ~ label {
-  color: #7c5bd6;
+.doke-chat-dialog__skill .doke-chat-dialog__stars input:checked ~ label {
+  color: var(--review-skill);
 }
 
 .doke-chat-dialog__skill summary {
@@ -258,8 +248,8 @@
 @media (min-width: 720px) {
   .doke-chat-dialog__panel--review .doke-chat-dialog__columns {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 32px;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 24px;
   }
 
   /* O comentário ocupa a altura que sobra na coluna da direita. */

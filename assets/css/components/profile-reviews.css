@@ -1,5 +1,9 @@
 /* Resumo e itens das avaliações do profissional (assets/js/pages/profile-reviews.js). */
+@import url("./review-skills.css?v=20261212-review-icons-v1");
+
 [data-profile-reviews] {
+  --review-surface: #f3f7fb;
+  --review-radius: var(--profile-reviews-panel-radius, var(--doke-surface-radius, 22px));
   container-type: inline-size;
   min-inline-size: 0;
   color: #12314f;
@@ -18,10 +22,11 @@
   list-style: none;
 }
 
-[data-profile-reviews] [data-skill="qualidade"] { --review-skill: #e0567a; }
-[data-profile-reviews] [data-skill="pontualidade"] { --review-skill: #2475bd; }
-[data-profile-reviews] [data-skill="comunicacao"] { --review-skill: #0f9d78; }
-[data-profile-reviews] [data-skill="organizacao"] { --review-skill: #7c5bd6; }
+
+/* No perfil o fundo da página é azulado; no anúncio os cartões ficam dentro de um painel branco. */
+body.profile-page-shell [data-profile-reviews] {
+  --review-surface: #fff;
+}
 
 .profile-reviews-stars {
   color: #e8a316;
@@ -32,10 +37,9 @@
 .profile-reviews-summary {
   display: grid;
   gap: 12px;
-  padding: 16px;
-  border: 1px solid rgba(36, 95, 150, 0.14);
-  border-radius: 16px;
-  background: #fff;
+  padding: 20px 22px;
+  border-radius: var(--review-radius);
+  background: var(--review-surface);
 }
 
 .profile-reviews-summary__score {
@@ -65,7 +69,7 @@
 
 .profile-reviews-summary__skills li {
   display: grid;
-  grid-template-columns: minmax(0, 104px) minmax(0, 1fr) 1.75rem;
+  grid-template-columns: minmax(0, 126px) minmax(0, 1fr) 1.75rem;
   align-items: center;
   gap: 10px;
   font-size: 0.82rem;
@@ -124,10 +128,9 @@
   display: grid;
   gap: 8px;
   min-inline-size: 0;
-  padding: 12px 14px;
-  border: 1px solid rgba(36, 95, 150, 0.14);
-  border-radius: 16px;
-  background: #fff;
+  padding: 16px 22px;
+  border-radius: var(--review-radius);
+  background: var(--review-surface);
   overflow-wrap: anywhere;
 }
 
@@ -183,15 +186,11 @@
 .profile-reviews-item__skills li {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
-.profile-reviews-item__skills li::before {
-  content: "";
-  inline-size: 9px;
-  block-size: 9px;
-  border-radius: 50%;
-  background: var(--review-skill);
+.profile-reviews-item__skills .doke-skill-icon {
+  margin-inline-end: 0;
 }
 
 .profile-reviews-item__notes {
@@ -200,8 +199,6 @@
 }
 
 [data-profile-reviews] .profile-reviews-item__notes p {
-  padding-inline-start: 10px;
-  border-inline-start: 3px solid var(--review-skill);
   font-size: 0.82rem;
 }
 
