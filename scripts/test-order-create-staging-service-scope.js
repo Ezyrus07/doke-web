@@ -47,7 +47,7 @@ assert.deepEqual(keys, []);
 assert.equal(api.createServiceSupabaseClient(route, client).key, 'service-test');
 assert.deepEqual(keys, ['service-test']);
 
-const decisions = ['orders.accept', 'orders.decline'].map(name => listRoutes().find(item => item.name === name));
+const decisions = ['orders.accept', 'orders.decline', 'orders.quote'].map(name => listRoutes().find(item => item.name === name));
 const professional = { ...client, role: 'professional' };
 const flag = { DOKE_ENABLE_ORDER_DECISION_SERVICE_ROLE: '1' };
 for (const overrides of [

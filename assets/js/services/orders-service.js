@@ -1410,6 +1410,34 @@ function extractIdempotencyKey(payload, options) {
     });
   }
 
+  // No servidor a proposta é o orçamento do pedido; a conversa só grava texto, então o valor vai escrito na mensagem.
+  function submitProposalThroughApi(orderId, amount, installments) {
+    var actor = getCurrentUser() || {};
+    var amountCents = Math.round(parseCurrencyValue(amount) * 100);
+    var summary = 'Proposta enviada: ' + amount + ' (' + installments + ').';
+    var idempotencyKey = 'order-quote:' + (window.crypto && window.crypto.randomUUID
+      ? window.crypto.randomUUID()
+      : Date.now() + ':' + Math.random().toString(36).slice(2));
+    return saveStatus(orderId, 'quoted', 'Proposta enviada', {
+      idempotencyKey: idempotencyKey,
+      amountCents: amountCents,
+      description: summary
+    }).then(function (order) {
+      // A proposta já está gravada: uma falha no aviso da conversa não pode parecer falha no envio.
+      return findConversationForOrder(orderId).then(function (conversation) {
+        if (!conversation || !conversation.id) return { order: order };
+        return services.messages.sendMessage(conversation.id, {
+          type: 'text', body: summary, text: summary, orderId: orderId, senderId: actor.id || '', mine: true, author: 'Você'
+        }).then(function (message) {
+          return { order: order, message: message, conversationId: conversation.id };
+        });
+      }).catch(function (error) {
+        console.warn('[DokeOrders:proposalNotice]', error);
+        return { order: order };
+      });
+    });
+  }
+
   function submitProposal(orderId, payload) {
     payload = payload || {};
     var actor = getCurrentUser() || {};
@@ -1422,6 +1450,7 @@ function extractIdempotencyKey(payload, options) {
     if (!messagesService || typeof messagesService.sendMessage !== 'function') {
       return Promise.reject(new Error('Serviço de mensagens indisponível para enviar a proposta.'));
     }
+    if (shouldUseOrdersApi()) return submitProposalThroughApi(orderId, amount, installments);
 
     return getById(orderId).then(function (order) {
       if (!order) throw new Error('Pedido não encontrado.');
