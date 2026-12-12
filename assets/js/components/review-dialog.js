@@ -56,37 +56,7 @@
 
   const score = (dialog, name) => Number(dialog.querySelector(`input[name="doke-review-${name}"]:checked`)?.value) || 0;
 
-  // Abre a janela e grava. Resolve com { rating, orderId } ou null se a pessoa fechar.
-  const ask = async (orderRef) => {
-    if (!window.DokeChatDialog || !client()) return null;
-    const pending = window.DokeChatDialog.open({
-      title: 'Avaliar o serviço',
-      confirmText: 'Enviar avaliação',
-      cancelText: 'Agora não',
-      size: 'detail',
-      bodyHtml: formBody(),
-      collect: (dialog) => ({
-        rating: score(dialog, 'rating'),
-        criteria: Object.fromEntries(SKILLS.map(([key]) => [key, score(dialog, key)]).filter(([, value]) => value)),
-        tags: Array.from(dialog.querySelectorAll('input[name="doke-review-tag"]:checked'), (input) => input.value),
-        comment: dialog.querySelector('textarea').value.trim(),
-        criteriaComments: Object.fromEntries(Array.from(dialog.querySelectorAll('[data-review-note]'), (input) => [input.dataset.reviewNote, input.value.trim()]).filter(([, value]) => value)),
-        anonymous: dialog.querySelector('[data-review-anonymous]').checked
-      })
-    });
-    // O envio só é liberado depois de escolher a nota geral.
-    const dialog = document.querySelector('[data-doke-chat-dialog]');
-    dialog.querySelector('.doke-chat-dialog__panel').classList.add('doke-chat-dialog__panel--review');
-    const confirm = dialog.querySelector('[data-dialog-confirm]');
-    confirm.disabled = true;
-    dialog.addEventListener('change', () => {
-      const rating = score(dialog, 'rating');
-      confirm.disabled = !rating;
-      if (rating) dialog.querySelector('[data-review-score-label]').textContent = SCORE_LABELS[rating];
-    });
-    const form = await pending;
-    if (!form || !form.rating) return null;
-
+  const save = async (orderRef, form) => {
     const userId = await currentUserId();
     const [order] = await findOrders([String(orderRef)]);
     if (!order) throw new Error('Pedido não encontrado.');
@@ -106,6 +76,49 @@
     if (error && error.code !== '23505') throw error;
     const rating = error ? (await load([order.id])).get(order.id) || 0 : form.rating;
     return rating ? { rating, orderId: order.id } : null;
+  };
+
+  // Abre a janela, grava e confirma na tela. Resolve com { rating, orderId } ou null se a pessoa fechar.
+  const ask = async (orderRef) => {
+    if (!window.DokeChatDialog || !client()) return null;
+    const pending = window.DokeChatDialog.open({
+      title: 'Avaliar o serviço',
+      confirmText: 'Enviar avaliação',
+      cancelText: 'Agora não',
+      size: 'detail',
+      bodyHtml: formBody(),
+      busyText: 'Enviando...',
+      errorText: 'Não foi possível enviar a avaliação. Confira a internet e tente novamente.',
+      submit: (form) => save(orderRef, form),
+      collect: (dialog) => ({
+        rating: score(dialog, 'rating'),
+        criteria: Object.fromEntries(SKILLS.map(([key]) => [key, score(dialog, key)]).filter(([, value]) => value)),
+        tags: Array.from(dialog.querySelectorAll('input[name="doke-review-tag"]:checked'), (input) => input.value),
+        comment: dialog.querySelector('textarea').value.trim(),
+        criteriaComments: Object.fromEntries(Array.from(dialog.querySelectorAll('[data-review-note]'), (input) => [input.dataset.reviewNote, input.value.trim()]).filter(([, value]) => value)),
+        anonymous: dialog.querySelector('[data-review-anonymous]').checked
+      })
+    });
+    // O envio só é liberado depois de escolher a nota geral.
+    const dialog = document.querySelector('[data-doke-chat-dialog]');
+    dialog.querySelector('.doke-chat-dialog__panel').classList.add('doke-chat-dialog__panel--review');
+    const confirm = dialog.querySelector('[data-dialog-confirm]');
+    confirm.disabled = true;
+    dialog.addEventListener('change', () => {
+      const rating = score(dialog, 'rating');
+      if (!confirm.hasAttribute('aria-busy')) confirm.disabled = !rating;
+      if (rating) dialog.querySelector('[data-review-score-label]').textContent = SCORE_LABELS[rating];
+    });
+    const sent = await pending;
+    if (sent) {
+      window.DokeChatDialog.open({
+        title: 'Avaliação enviada',
+        confirmText: 'Fechar',
+        cancelText: '',
+        bodyHtml: '<p class="doke-chat-dialog__done" role="status"><span aria-hidden="true">✓</span> Obrigado! Sua avaliação já está no perfil do profissional.</p>'
+      });
+    }
+    return sent;
   };
 
   window.DokeReview = Object.freeze({ load, ask, starsText, SKILLS });

@@ -211,8 +211,8 @@
       const { approved, contested, loading, cents, photoUrl, responsePhotoUrl, dispute, rating } = message[VERIFIED_QUOTE];
       // rating: número quando já avaliado, 0 quando falta avaliar, indefinido enquanto não se sabe.
       const reviewItem = !approved ? ""
-        : rating ? `<span class="message-bubble__charge-meta" aria-label="Avaliação: ${rating} de 5">${window.DokeReview.starsText(rating)}</span>`
-          : rating === 0 && !professionalView ? '<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-review>Avaliar</button>' : "";
+        : rating === 0 && !professionalView
+          ? '<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-review>Avaliar</button>' : "";
       const link = (url, label) => url
         ? `<a class="message-bubble__charge-meta" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`
         : "";
@@ -3354,7 +3354,6 @@
           if (row && sent && String(row.order_id) === sent.orderId) row.rating = sent.rating;
         });
         if (activeId === conversationId) renderThread(conversationId, { scrollTo: "preserve" });
-        if (sent) showCopyToast("Avaliação enviada. Obrigado!");
       } catch (error) {
         console.warn("[DokeMessages:review]", error);
         showCopyToast("Não foi possível enviar a avaliação. Tente novamente.");
