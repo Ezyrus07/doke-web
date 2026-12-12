@@ -588,6 +588,12 @@
     });
   }
 
+  // Sem releitura aqui: se o pagamento foi feito, uma falha ao atualizar a tela não pode parecer recusa.
+  // O valor enviado só serve para o banco recusar se for diferente do orçamento gravado.
+  function payQuoteSandbox(orderId, expectedAmountCents) {
+    return callFinanceSandbox('pay_quote', { orderId: orderId, expectedAmountCents: expectedAmountCents });
+  }
+
   function confirmSandboxPayment(payload) {
     return runSandboxOperation('hold_payment', payload);
   }
@@ -859,6 +865,7 @@
     loadWallet: loadWallet,
     loadPayments: loadPayments,
     isSandboxEnabled: isFinanceSandboxEnabled,
+    payQuoteSandbox: payQuoteSandbox,
     confirmSandboxPayment: confirmSandboxPayment,
     requestSandboxCompletion: requestSandboxCompletion,
     releaseSandboxPayment: releaseSandboxPayment,

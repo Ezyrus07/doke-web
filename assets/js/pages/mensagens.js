@@ -188,11 +188,31 @@
     return { state: "contestacao", label: "Em contestação", title: "Pedido em contestação", text: "Mantenha a conversa centralizada aqui até a análise ser concluída.", dispute };
   };
 
+  // Valor e pagamento conferidos no servidor. Símbolo: os metadados da mensagem, escritos por quem a
+  // envia, não conseguem criar essa chave.
+  const VERIFIED_QUOTE = Symbol("verifiedQuote");
+
   const getProposalCardPresentation = (conversation, message) => {
     const professionalView = isProfessionalConversationView(conversation);
     const orderStatus = getOrderStatus(conversation);
     const rejected = orderStatus === "cancelled" && conversation?.order?.cancellationType === "proposal_rejected";
     const approved = Boolean(conversation?.order?.proposalApprovedAt) || ["in_progress", "completed"].includes(orderStatus);
+
+    if (message[VERIFIED_QUOTE]?.paid) {
+      return {
+        label: "Proposta paga",
+        status: "Pago (teste)",
+        state: "approved",
+        kicker: professionalView ? "Pagamento do cliente" : "Pagamento confirmado",
+        text: professionalView
+          ? "O cliente pagou a proposta. O atendimento pode começar."
+          : "Você pagou a proposta. O profissional já pode iniciar o atendimento.",
+        details: ["Valor pago", message.installments || "À vista"],
+        note: "Pagamento de teste: nenhum valor real foi cobrado.",
+        actionHtml: '<span class="message-bubble__charge-meta">Valor retido na Kontrat</span>',
+        passive: true
+      };
+    }
 
     if (professionalView) {
       if (rejected) {
@@ -266,6 +286,7 @@
       };
     }
     if (message.serverProposal) {
+      const payable = message[VERIFIED_QUOTE]?.cents > 0 && Boolean(window.Doke?.repositories?.finance?.payQuoteSandbox);
       return {
         label: "Proposta recebida",
         status: "Aguardando pagamento",
@@ -273,8 +294,10 @@
         kicker: "Proposta do profissional",
         text: "Revise o valor proposto para este pedido.",
         details: ["Valor proposto", message.installments || "À vista"],
-        note: "O pagamento pela Kontrat ainda não está disponível.",
-        actionHtml: '<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" disabled>Pagar (em breve)</button>',
+        note: payable
+          ? "Pagamento em modo de teste: nenhum valor real é cobrado."
+          : "Aguarde o valor da proposta para pagar.",
+        actionHtml: `<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-pay-quote${payable ? "" : " disabled"}>Pagar</button>`,
         passive: false
       };
     }
@@ -3024,46 +3047,95 @@
     };
 
     // O servidor grava a proposta como orçamento do pedido e a conversa só recebe texto. O cartão usa o valor
-    // do orçamento (nunca o do texto) e vale só para o aviso enviado pelo profissional.
-    // Valor por pedido, fora da conversa: a lista é recarregada e os objetos são trocados.
-    const proposalAmounts = new Map();
+    // e o pagamento do pedido relido (nunca os do texto) e vale só para o aviso enviado pelo profissional.
+    // Guardado por pedido, fora da conversa: a lista é recarregada e os objetos são trocados.
+    const proposalOrders = new Map();
+    const PROPOSAL_CARD_STATUSES = new Set(["quoted", "in_progress", "completed"]);
     const showServerProposalCard = (id, conversation) => {
       const order = conversation?.order;
-      if (!order || getOrderStatus(conversation) !== "quoted" || !Array.isArray(conversation.messages)) return;
+      const status = getOrderStatus(conversation);
+      if (!order || !PROPOSAL_CARD_STATUSES.has(status) || !Array.isArray(conversation.messages)) return;
       const fromProfessional = isProfessionalConversationView(conversation);
       const notice = [...conversation.messages].reverse().find((message) => (
         (message.serverProposal || /^Proposta enviada: /.test(String(message.text || "")))
         && Boolean(message.mine) === fromProfessional
       ));
-      if (!notice || (notice.serverProposal && !notice.proposalLoading)) return;
+      if (!notice) return;
       const orderId = order.id || conversation.orderId;
-      const cents = Number(order.amountCents) || Number(proposalAmounts.get(orderId)) || 0;
-      if (!notice.serverProposal) {
-        const installments = String(notice.text).match(/\(([^)]+)\)\.?$/);
-        Object.assign(notice, {
-          type: "proposal",
-          financialKind: "proposal",
-          serverProposal: true,
-          installments: installments ? installments[1] : "À vista",
-          text: ""
-        });
+      // A chave inclui o status: quando o pedido muda, o pagamento é relido.
+      const key = `${orderId}:${status}`;
+      const known = proposalOrders.get(key);
+      const cents = Number(known?.cents) || 0;
+      const paid = Boolean(known?.paid);
+      // Fora de "quoted" o aviso só vira cartão quando o servidor confirma que houve pagamento.
+      if (status === "quoted" || paid) {
+        if (!notice.serverProposal) {
+          const installments = String(notice.text).match(/\(([^)]+)\)\.?$/);
+          Object.assign(notice, {
+            type: "proposal",
+            financialKind: "proposal",
+            serverProposal: true,
+            installments: installments ? installments[1] : "À vista",
+            text: ""
+          });
+        }
+        // Enquanto o valor não chega, o cartão já aparece; assim a mensagem não pisca como texto.
+        notice[VERIFIED_QUOTE] = { cents, paid };
+        notice.proposalLoading = !(cents > 0);
+        notice.amount = cents > 0
+          ? (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
+          : "Carregando...";
       }
-      // Enquanto o valor não chega, o cartão já aparece; assim a mensagem não pisca como texto.
-      notice.proposalLoading = !(cents > 0);
-      notice.amount = cents > 0
-        ? (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
-        : "Carregando...";
       const ordersService = window.Doke?.services?.orders;
-      if (cents > 0 || !orderId || proposalAmounts.has(orderId) || typeof ordersService?.getById !== "function") return;
-      proposalAmounts.set(orderId, 0);
-      ordersService.getById(orderId).then((fresh) => {
-        if (!(Number(fresh?.amountCents) > 0)) return;
-        proposalAmounts.set(orderId, Number(fresh.amountCents));
+      if (known || !orderId || typeof ordersService?.getById !== "function") return;
+      proposalOrders.set(key, {});
+      // O pagamento vem da tabela de pagamentos: os dados do pedido podem ser escritos pelo cliente.
+      Promise.all([
+        ordersService.getById(orderId),
+        window.Doke?.repositories?.finance?.loadPayments?.({ fresh: true })
+      ]).then(([fresh, payments]) => {
+        const paid = (payments || []).some((payment) => (
+          String(payment.orderId) === String(orderId) && payment.syncStatus === "synced"
+          && ["held", "released"].includes(normalizeStatusToken(payment.status))
+        ));
+        proposalOrders.set(key, { cents: Number(fresh?.amountCents) || 0, paid });
         if (activeId === id) renderThread(id, { scrollTo: "preserve" });
       }).catch((error) => {
-        proposalAmounts.delete(orderId);
+        proposalOrders.delete(key);
         console.warn("[DokeMessages:proposalBudget]", error);
       });
+    };
+
+    const payActiveQuote = async (button) => {
+      const id = activeId;
+      const conversation = conversations[id];
+      const message = conversation?.messages?.[Number(button.closest("[data-message-index]")?.dataset.messageIndex ?? -1)];
+      const orderId = conversation?.order?.id || conversation?.orderId;
+      const finance = window.Doke?.repositories?.finance;
+      const cents = message?.[VERIFIED_QUOTE]?.cents;
+      if (!cents || !orderId || !finance?.payQuoteSandbox) return;
+      const confirmed = await window.DokeChatDialog.confirm({
+        title: "Pagar proposta",
+        text: `Pagar ${message.amount} em modo de teste? Nenhum valor real é cobrado.`,
+        confirmText: "Pagar"
+      });
+      if (!confirmed) return;
+      button.disabled = true;
+      try {
+        const result = await finance.payQuoteSandbox(orderId, cents);
+        proposalOrders.set(`${orderId}:in_progress`, {
+          cents: Number(result?.payment?.charged_amount_cents) || 0,
+          paid: true
+        });
+        conversation.order = Object.assign({}, conversation.order, { status: "in_progress" });
+        conversation.status = "in_progress";
+        showCopyToast("Pagamento de teste confirmado");
+        if (activeId === id) renderThread(id, { scrollTo: "preserve" });
+      } catch (error) {
+        console.warn("[DokeMessages:payQuote]", error);
+        button.disabled = false;
+        showCopyToast("Não foi possível pagar. Recarregue a conversa e tente novamente.");
+      }
     };
 
     const renderThread = (id, options = {}) => {
@@ -3218,15 +3290,15 @@
             </span>
             <div class="message-bubble__charge-content">
               <span class="message-bubble__charge-kicker">${chargePresentation.kicker}</span>
-              <strong class="message-bubble__charge-value">${message.amount}</strong>
-              <p class="message-bubble__charge-text">${chargePresentation.text}</p>
+              <strong class="message-bubble__charge-value">${escapeHtml(message.amount)}</strong>
+              <p class="message-bubble__charge-text">${escapeHtml(chargePresentation.text)}</p>
             </div>
           </div>
           <div class="message-bubble__charge-details" aria-label="Detalhes financeiros">
-            ${chargePresentation.details.map((detail) => `<span>${detail}</span>`).join('')}
+            ${chargePresentation.details.map((detail) => `<span>${escapeHtml(detail)}</span>`).join('')}
           </div>
           <div class="${chargeActionClass}">
-            <span class="message-bubble__charge-note">${chargePresentation.note}</span>
+            <span class="message-bubble__charge-note">${escapeHtml(chargePresentation.note)}</span>
             ${chargePresentation.actionHtml}
           </div>
         `;
@@ -4578,6 +4650,13 @@
       if (rejectProposalButton) {
         event.preventDefault();
         rejectActiveProposal(rejectProposalButton);
+        return;
+      }
+
+      const payQuoteButton = event.target.closest("[data-message-pay-quote]");
+      if (payQuoteButton) {
+        event.preventDefault();
+        payActiveQuote(payQuoteButton);
         return;
       }
 
