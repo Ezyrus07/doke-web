@@ -108,10 +108,31 @@
 }
 
 .doke-chat-dialog__skill summary {
-  inline-size: fit-content;
-  color: #5a7795;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(36, 95, 150, 0.08);
+  color: #245f96;
   font-size: 0.8rem;
+  font-weight: 600;
+  list-style: none;
   cursor: pointer;
+}
+
+.doke-chat-dialog__skill summary::-webkit-details-marker {
+  display: none;
+}
+
+.doke-chat-dialog__skill summary::before {
+  content: "+";
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.doke-chat-dialog__skill details[open] summary::before {
+  content: "−";
 }
 
 .doke-chat-dialog .doke-chat-dialog__skill details input {
@@ -124,18 +145,28 @@
 .doke-chat-dialog__anonymous {
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 12px;
   margin-block-start: 12px;
-  color: #12314f;
-  font-weight: 600;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(36, 95, 150, 0.07);
   cursor: pointer;
 }
 
-.doke-chat-dialog .doke-chat-dialog__anonymous input {
-  flex: none;
-  inline-size: 20px;
-  block-size: 20px;
-  min-block-size: 0;
+.doke-chat-dialog__anonymous > span:first-child {
+  display: grid;
+  gap: 2px;
+}
+
+.doke-chat-dialog__anonymous strong {
+  color: #12314f;
+  font-size: 0.95rem;
+}
+
+.doke-chat-dialog__anonymous small {
+  color: #5a7795;
+  font-size: 0.8rem;
 }
 
 .doke-chat-dialog__chips {
@@ -178,11 +209,15 @@
 
 /* Avaliação: formulário longo, com mais largura, altura e respiro. */
 .doke-chat-dialog__panel--review .doke-chat-dialog__section {
-  margin-block: 18px 8px;
+  margin-block: 8px 4px;
+}
+
+.doke-chat-dialog__panel--review {
+  --doke-modal-title-size: 1.7rem;
 }
 
 .doke-chat-dialog__panel--review .doke-chat-dialog__stars--row {
-  padding-block: 4px;
+  padding-block: 0;
 }
 
 .doke-chat-dialog__panel--review .doke-chat-dialog__chips {

@@ -51,7 +51,7 @@
       `<label class="doke-chat-dialog__chip"><input type="checkbox" name="doke-review-tag" value="${tag}"><span>${tag}</span></label>`
     )).join('')}</div>
     <textarea class="doke-chat-dialog__text" rows="3" maxlength="1000" aria-label="Comentário (opcional)" placeholder="Como foi sua experiência? (opcional)"></textarea>
-    <label class="doke-chat-dialog__anonymous"><input class="doke-checkbox" type="checkbox" data-review-anonymous> Avaliar como anônimo</label>
+    <label class="doke-chat-dialog__anonymous"><span><strong>Avaliar como anônimo</strong><small>Seu nome e o serviço não aparecem</small></span><span class="doke-switch"><input type="checkbox" data-review-anonymous><span></span></span></label>
     <p class="doke-chat-dialog__empty">Depois de enviada, não dá para editar.</p></div></div>`;
 
   const score = (dialog, name) => Number(dialog.querySelector(`input[name="doke-review-${name}"]:checked`)?.value) || 0;
