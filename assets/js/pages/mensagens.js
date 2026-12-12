@@ -3386,6 +3386,8 @@
           .trim();
         if (approvedAmount) chargeAmountInput.value = approvedAmount;
       }
+      // Na navegação interna o seletor entra depois da varredura inicial; sem isto fica o nativo do navegador.
+      window.DokeLiteSelect?.enhance(chargeInstallments);
       if (typeof chargeModal.showModal === "function") {
         if (!chargeModal.open) chargeModal.showModal();
       } else {
