@@ -62,6 +62,7 @@
       title: 'Avaliar o serviço',
       confirmText: 'Enviar avaliação',
       cancelText: 'Agora não',
+      size: 'detail',
       bodyHtml: formBody(),
       collect: (dialog) => ({
         rating: score(dialog, 'rating'),

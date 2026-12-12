@@ -9,17 +9,18 @@
   ));
 
   // Resolve com o valor de collect() ao confirmar, com o id da opção escolhida, ou com null ao fechar.
-  const open = ({ title, bodyHtml, confirmText = '', cancelText = 'Cancelar', collect = null }) => new Promise((resolve) => {
+  const open = ({ title, bodyHtml, confirmText = '', cancelText = 'Cancelar', collect = null, size = 'compact' }) => new Promise((resolve) => {
     document.querySelector('[data-doke-chat-dialog]')?.remove();
     const previousFocus = document.activeElement;
     const dialog = document.createElement('div');
-    dialog.className = 'doke-chat-dialog';
+    dialog.className = 'doke-chat-dialog doke-overlay';
     dialog.dataset.dokeChatDialog = '';
-    dialog.innerHTML = `<button class="doke-chat-dialog__backdrop" type="button" data-dialog-close aria-label="Fechar"></button>
-      <section class="doke-chat-dialog__panel" role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}">
-        <header class="doke-chat-dialog__header"><strong>${escapeHtml(title)}</strong><button class="doke-close-button doke-icon-btn doke-icon-btn--flat doke-chat-dialog__close" type="button" data-dialog-close aria-label="Fechar">${CLOSE_ICON}</button></header>
-        <div class="doke-chat-dialog__body">${bodyHtml}</div>
-        ${confirmText ? `<footer class="doke-chat-dialog__footer"><button class="doke-chat-dialog__button" type="button" data-dialog-close>${escapeHtml(cancelText)}</button><button class="doke-chat-dialog__button doke-chat-dialog__button--primary" type="button" data-dialog-confirm>${escapeHtml(confirmText)}</button></footer>` : ''}
+    // Anatomia do contrato de janelas (modal-visual-contract.css): largura, título, fechar e rodapé vêm de lá.
+    dialog.innerHTML = `<button class="doke-chat-dialog__backdrop doke-overlay__backdrop" type="button" data-dialog-close aria-label="Fechar"></button>
+      <section class="doke-chat-dialog__panel doke-overlay__surface doke-modal-surface doke-modal-surface--${size}" role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}">
+        <header class="doke-overlay__header doke-modal-header"><h2 class="doke-overlay__title doke-modal-title">${escapeHtml(title)}</h2><button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-dialog-close aria-label="Fechar">${CLOSE_ICON}</button></header>
+        <div class="doke-chat-dialog__body doke-overlay__body doke-modal-body">${bodyHtml}</div>
+        ${confirmText ? `<footer class="doke-overlay__actions doke-modal-actions"><button class="doke-btn doke-btn--ghost" type="button" data-dialog-close>${escapeHtml(cancelText)}</button><button class="doke-btn doke-btn--primary" type="button" data-dialog-confirm>${escapeHtml(confirmText)}</button></footer>` : ''}
       </section>`;
     document.body.appendChild(dialog);
 
