@@ -860,8 +860,20 @@ body.messages-page-shell .message-bubble--image-only .message-bubble__attachment
 }
 
 /* Áudio de verdade: o avanço acompanha a reprodução. */
-body.messages-page-shell .message-bubble__audio[data-audio-ready] .message-bubble__audio-track::after {
-  inset: 0 calc(100% - var(--audio-progress, 0%)) 0 0;
+/* A largura do avanço vem do player (--audio-progress). Sobrepõe o preenchimento decorativo de 42% do
+ * contrato do rascunho, que fixa width e por isso ignorava o avanço real. */
+body.messages-page-shell .message-bubble__audio[data-audio-key] .message-bubble__audio-track::after {
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+  inline-size: var(--audio-progress, 0%);
+  width: var(--audio-progress, 0%);
+  transition: inline-size 0.25s linear, width 0.25s linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.messages-page-shell .message-bubble__audio[data-audio-key] .message-bubble__audio-track::after {
+    transition: none;
+  }
 }
 
 body.messages-page-shell .message-bubble__audio-track[data-audio-track] {
