@@ -3329,6 +3329,7 @@
               ...row,
               status: status === "completed" ? "approved" : "contested",
               photoUrl: photoUrl || row.photoUrl,
+              rating: status === "completed" ? row.rating || 0 : row.rating,
               readAt: status === "completed" ? Date.now() : 0
             });
           }
