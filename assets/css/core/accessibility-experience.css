@@ -11,7 +11,6 @@
   border-radius: 10px;
   background: var(--color-surface, #fff);
   color: var(--color-primary-strong, #234f78);
-  box-shadow: 0 10px 30px rgba(15, 36, 56, 0.2);
   font-weight: 700;
   line-height: 1.2;
   text-decoration: none;
@@ -22,6 +21,8 @@
 .doke-skip-link:focus,
 .doke-skip-link:focus-visible,
 .doke-skip-link[data-doke-focus-visible="true"] {
+  /* A sombra só com o link visível; escondido, ela vazava no topo da tela. */
+  box-shadow: 0 10px 30px rgba(15, 36, 56, 0.2);
   transform: translateY(0);
 }
 
