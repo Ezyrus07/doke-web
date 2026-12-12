@@ -361,9 +361,9 @@
      Home mobile hero. Geometry remains owned by the shell/page contracts. */
   --doke-mobile-chrome-surface: rgba(255, 255, 255, 0.98);
   --doke-mobile-chrome-surface-solid: var(--color-surface);
-  --doke-mobile-chrome-backdrop-start: #eef6fb;
-  --doke-mobile-chrome-backdrop-mid: rgba(238, 246, 251, 0.96);
-  --doke-mobile-chrome-backdrop-end: rgba(238, 246, 251, 0.72);
+  --doke-mobile-chrome-backdrop-start: var(--doke-mobile-page-bg, #eef4f9);
+  --doke-mobile-chrome-backdrop-mid: var(--doke-mobile-page-bg, #eef4f9);
+  --doke-mobile-chrome-backdrop-end: var(--doke-mobile-page-bg, #eef4f9);
   --doke-mobile-chrome-border: rgba(var(--color-primary-rgb), 0.14);
   --doke-mobile-chrome-shadow: 0 -8px 20px rgba(19, 48, 80, 0.08);
   --doke-mobile-chrome-muted: #7d91aa;
