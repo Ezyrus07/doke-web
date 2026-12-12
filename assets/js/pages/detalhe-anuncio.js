@@ -253,15 +253,19 @@
   };
 
   const updateReviews = (root, service) => {
-    root.querySelectorAll('[data-reviews-scope="service"]').forEach((node) => {
-      node.dataset.serviceId = service.id || '';
-    });
-
-    setText(root, '.doke-reviews-scoreline__score', formatRating(service.rating));
-    setText(root, '.doke-reviews-count', `· ${service.reviews || `${service.reviewsCount || 0} avaliações verificadas`}`);
-
     const ratingStat = root.querySelector('.provider-card__stat--rating strong');
     if (ratingStat) ratingStat.textContent = formatRating(service.rating);
+
+    const section = root.querySelector('[data-professional-reviews]');
+    if (!section) return;
+    const professionalId = service.professionalId || service.providerId || service.ownerId || '';
+    if (section.dataset.professionalId !== professionalId) {
+      // Outro profissional: esconde o bloco anterior até a resposta chegar.
+      section.hidden = true;
+      section.querySelector('[data-profile-reviews]')?.remove();
+      section.dataset.professionalId = professionalId;
+    }
+    window.DokeProfileReviews?.show(section);
   };
 
   const splitItems = (value) => {
@@ -311,13 +315,10 @@
   };
 
   const updateRelatedSections = (root, payload) => {
-    const reviews = Array.isArray(payload?.data?.reviews) ? payload.data.reviews : [];
     const workers = Array.isArray(payload?.data?.workers) ? payload.data.workers : [];
     const publications = Array.isArray(payload?.data?.publications) ? payload.data.publications : [];
-    const reviewSection = root.querySelector('[data-reviews-scope="service"]');
     const workerSection = root.querySelector('[data-announcement-related="workers"]');
     const publicationSection = root.querySelector('[data-announcement-related="publications"]');
-    if (reviewSection) reviewSection.hidden = reviews.length === 0 || Number(payload?.data?.service?.reviewsCount || 0) === 0;
     if (workerSection) workerSection.hidden = workers.length === 0;
     if (publicationSection) publicationSection.hidden = publications.length === 0;
   };

@@ -1,4 +1,4 @@
-/* Avaliações no perfil do profissional. Vêm do banco (list_professional_reviews); a tela só mostra. */
+/* Avaliações do profissional, no perfil e no detalhe do anúncio. Vêm do banco (list_professional_reviews); a tela só mostra. */
 (() => {
   if (window.DokeProfileReviews) return;
 
@@ -39,9 +39,9 @@
     </article>`;
   };
 
-  // A página informa o dono do perfil em #profile-reviews[data-professional-id].
-  const show = async () => {
-    const section = document.querySelector('#profile-reviews[data-professional-id]');
+  // A página informa o profissional em data-professional-id na seção.
+  const show = async (target) => {
+    const section = target || document.querySelector('#profile-reviews[data-professional-id], [data-professional-reviews][data-professional-id]');
     const client = window.DokeSupabase?.getClient?.();
     const id = section?.dataset.professionalId || '';
     if (!client || !/^[0-9a-f-]{36}$/i.test(id)) return;
@@ -51,12 +51,13 @@
       return;
     }
     section.querySelector('[data-profile-reviews]')?.remove();
+    if (section.hasAttribute('data-professional-reviews')) section.hidden = !data.count;
     const empty = section.querySelector('[data-profile-empty-state="profile-reviews"]');
     if (empty) empty.hidden = data.count > 0;
     const counter = section.querySelector('.profile-owner-section-tools > span');
     if (counter) counter.textContent = total(data.count);
     if (data.count) {
-      section.insertAdjacentHTML('beforeend', `<div data-profile-reviews>${summaryHtml(data)}<div class="doke-review-list">${data.items.map(itemHtml).join('')}</div></div>`);
+      (section.querySelector('.doke-reviews-panel') || section).insertAdjacentHTML('beforeend', `<div data-profile-reviews>${summaryHtml(data)}<div class="doke-review-list">${data.items.map(itemHtml).join('')}</div></div>`);
     }
   };
 
