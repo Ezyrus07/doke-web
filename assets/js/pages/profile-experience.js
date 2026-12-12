@@ -110,6 +110,11 @@
     if (avatarShell) avatarShell.setAttribute('aria-label', 'Avatar de ' + name);
     var quoteLink = document.querySelector('[data-profile-primary-action]');
     var ownerId = clean(profile.id || professionalProfile.userId);
+    var reviewsSection = document.getElementById('profile-reviews');
+    if (reviewsSection) {
+      reviewsSection.dataset.professionalId = ownerId;
+      window.DokeProfileReviews?.show();
+    }
     var quoteServices = Array.isArray(payload.services) ? payload.services : [];
     if (quoteLink) {
       // O pedido de orçamento abre o mesmo modal do detalhe do anúncio; não existe mais uma página própria.

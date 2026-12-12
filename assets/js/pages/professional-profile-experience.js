@@ -35,6 +35,11 @@
     var professionalProfile = payload.professionalProfile || {};
     var fields = professionalProfile.payload || {};
     var sessionUser = payload.user || {};
+    var reviewsSection = document.getElementById('profile-reviews');
+    if (reviewsSection) {
+      reviewsSection.dataset.professionalId = userProfile.id || professionalProfile.userId || sessionUser.id || '';
+      window.DokeProfileReviews?.show();
+    }
     var name = clean(userProfile.name || sessionUser.name || sessionUser.displayName) || 'Perfil profissional';
     var handle = clean(userProfile.handle || sessionUser.handle || sessionUser.username);
     var city = clean(userProfile.city || sessionUser.city);

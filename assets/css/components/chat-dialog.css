@@ -139,6 +139,71 @@
   border-radius: 8px;
 }
 
+.doke-chat-dialog__section {
+  margin: 4px 0 6px;
+  color: #12314f;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.doke-chat-dialog .doke-chat-dialog__stars--row {
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  margin: 0;
+}
+
+.doke-chat-dialog__stars--row legend {
+  float: inline-end;
+  order: 1;
+  inline-size: auto;
+  margin-inline-end: auto;
+  font-weight: 600;
+}
+
+.doke-chat-dialog__stars--row label {
+  min-inline-size: 34px;
+  font-size: 1.5rem;
+  line-height: 1.5;
+}
+
+.doke-chat-dialog__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 10px 12px;
+}
+
+.doke-chat-dialog__chip {
+  position: relative;
+  cursor: pointer;
+}
+
+.doke-chat-dialog__chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.doke-chat-dialog__chip span {
+  display: block;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(36, 95, 150, 0.08);
+  color: #245f96;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.doke-chat-dialog__chip input:checked + span {
+  background: #245f96;
+  color: #fff;
+}
+
+.doke-chat-dialog__chip input:focus-visible + span {
+  outline: 2px solid #2167ae;
+  outline-offset: 2px;
+}
+
 .doke-chat-dialog__footer {
   display: flex;
   justify-content: flex-end;

@@ -34,9 +34,25 @@
     }));
   };
 
-  const STARS_FIELD = `<fieldset class="doke-chat-dialog__stars"><legend>Toque nas estrelas para avaliar</legend>${[5, 4, 3, 2, 1].map((value) => (
-    `<input type="radio" name="doke-review-rating" id="doke-review-${value}" value="${value}"><label for="doke-review-${value}" aria-label="${value} de 5">★</label>`
+  const SKILLS = [['qualidade', 'Qualidade'], ['pontualidade', 'Pontualidade'], ['comunicacao', 'Comunicação'], ['organizacao', 'Organização']];
+  const TAGS = ['Pontual', 'Bom atendimento', 'Bom acabamento', 'Recomendo'];
+  const SCORE_LABELS = ['', 'Ruim', 'Regular', 'Bom', 'Muito bom', 'Excelente'];
+
+  const stars = (name, legend, modifier = '') => `<fieldset class="doke-chat-dialog__stars${modifier}"><legend>${legend}</legend>${[5, 4, 3, 2, 1].map((value) => (
+    `<input type="radio" name="doke-review-${name}" id="doke-review-${name}-${value}" value="${value}"><label for="doke-review-${name}-${value}" aria-label="${legend}: ${value} de 5">★</label>`
   )).join('')}</fieldset>`;
+
+  const formBody = () => `${stars('rating', 'Nota geral')}
+    <p class="doke-chat-dialog__empty" data-review-score-label aria-live="polite">Toque nas estrelas para avaliar</p>
+    <p class="doke-chat-dialog__section">Habilidades (opcional)</p>
+    ${SKILLS.map(([key, label]) => stars(key, label, ' doke-chat-dialog__stars--row')).join('')}
+    <div class="doke-chat-dialog__chips" role="group" aria-label="O que se destacou">${TAGS.map((tag) => (
+      `<label class="doke-chat-dialog__chip"><input type="checkbox" name="doke-review-tag" value="${tag}"><span>${tag}</span></label>`
+    )).join('')}</div>
+    <textarea class="doke-chat-dialog__text" rows="3" maxlength="1000" aria-label="Comentário (opcional)" placeholder="Como foi sua experiência? (opcional)"></textarea>
+    <p class="doke-chat-dialog__empty">Depois de enviada, não dá para editar.</p>`;
+
+  const score = (dialog, name) => Number(dialog.querySelector(`input[name="doke-review-${name}"]:checked`)?.value) || 0;
 
   // Abre a janela e grava. Resolve com { rating, orderId } ou null se a pessoa fechar.
   const ask = async (orderRef) => {
@@ -45,17 +61,23 @@
       title: 'Avaliar o serviço',
       confirmText: 'Enviar avaliação',
       cancelText: 'Agora não',
-      bodyHtml: `${STARS_FIELD}<textarea class="doke-chat-dialog__text" rows="3" maxlength="1000" aria-label="Comentário (opcional)" placeholder="Comentário (opcional)"></textarea><p class="doke-chat-dialog__empty">Depois de enviada, não dá para editar.</p>`,
+      bodyHtml: formBody(),
       collect: (dialog) => ({
-        rating: Number(dialog.querySelector('input[name="doke-review-rating"]:checked')?.value) || 0,
+        rating: score(dialog, 'rating'),
+        criteria: Object.fromEntries(SKILLS.map(([key]) => [key, score(dialog, key)]).filter(([, value]) => value)),
+        tags: Array.from(dialog.querySelectorAll('input[name="doke-review-tag"]:checked'), (input) => input.value),
         comment: dialog.querySelector('textarea').value.trim()
       })
     });
-    // O envio só é liberado depois de escolher as estrelas.
+    // O envio só é liberado depois de escolher a nota geral.
     const dialog = document.querySelector('[data-doke-chat-dialog]');
     const confirm = dialog.querySelector('[data-dialog-confirm]');
     confirm.disabled = true;
-    dialog.addEventListener('change', () => { confirm.disabled = !dialog.querySelector('input:checked'); });
+    dialog.addEventListener('change', () => {
+      const rating = score(dialog, 'rating');
+      confirm.disabled = !rating;
+      if (rating) dialog.querySelector('[data-review-score-label]').textContent = SCORE_LABELS[rating];
+    });
     const form = await pending;
     if (!form || !form.rating) return null;
 
@@ -68,6 +90,8 @@
       reviewed_user_id: order.professional_id,
       rating: form.rating,
       comment: form.comment || null,
+      ...(Object.keys(form.criteria).length ? { criteria: form.criteria } : {}),
+      ...(form.tags.length ? { tags: form.tags } : {}),
       status: 'published'
     });
     // 23505: este pedido já foi avaliado em outro aparelho.
@@ -76,5 +100,5 @@
     return rating ? { rating, orderId: order.id } : null;
   };
 
-  window.DokeReview = Object.freeze({ load, ask, starsText });
+  window.DokeReview = Object.freeze({ load, ask, starsText, SKILLS });
 })();
