@@ -8,6 +8,7 @@
   var services = Doke.services || (Doke.services = {});
 
   var DEMO_PROFESSIONAL_ID = 'user_profissional_demo';
+  var UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   var DOKE_FEE_RATE = 0.05;
   var disputeTasks = Object.create(null);
   var REPOSITORY_CACHE_TTL_MS = 45000;
@@ -200,7 +201,7 @@
   function isProviderLikeId(value) {
     var id = normalizeText(value);
     if (!id) return false;
-    if (id === DEMO_PROFESSIONAL_ID) return false;
+    if (id === DEMO_PROFESSIONAL_ID || UUID_PATTERN.test(id)) return false;
     return /^(pro|provider|profissional|renato)[_-]/i.test(id) || id.indexOf('user_') !== 0;
   }
 
