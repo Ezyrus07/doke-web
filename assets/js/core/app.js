@@ -942,7 +942,7 @@ const syncHeaderLocation = () => {
     }
   } catch {}
   document.querySelectorAll("[data-topbar-location-value]").forEach((node) => {
-    node.textContent = value || node.dataset.locationFallback || node.textContent.trim() || "Belo Horizonte, MG";
+    node.textContent = value || node.dataset.locationFallback || node.textContent.trim() || "Adicionar endereço";
   });
 };
 

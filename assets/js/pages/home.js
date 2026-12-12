@@ -560,8 +560,8 @@ const openAddressModal = () => {
   const cityField = addressForm.elements.namedItem("cidade");
   const ufField = addressForm.elements.namedItem("uf");
   const defaultCheckbox = addressForm.elements.namedItem("padrao");
-  if (cityField) cityField.value = "Belo Horizonte";
-  if (ufField) ufField.value = "MG";
+  if (cityField) cityField.value = "";
+  if (ufField) ufField.value = "";
   if (defaultCheckbox && "checked" in defaultCheckbox) defaultCheckbox.checked = !readDefaultLocation();
   lockAddressViewport();
   addressModal.showModal();
