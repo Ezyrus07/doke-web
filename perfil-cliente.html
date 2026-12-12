@@ -13,7 +13,7 @@
       rel="stylesheet"
     />
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
-    <link rel="stylesheet" href="assets/css/pages/client-profile.css?v=20261208-domain-card-surfaces-v2" />
+    <link rel="stylesheet" href="assets/css/pages/client-profile.css?v=20261212-about-first-v2" />
     <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
   <meta name="application-name" content="Kontrat">
@@ -145,8 +145,8 @@
               </div>
 
               <span class="profile-skel-geom-profile-tabs profile-skel-geom-client-profile-tabs">
-                <span class="profile-skel-geom-profile-tabs__item doke-tab-pill profile-loading-control">Conquistas<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
                 <span class="profile-skel-geom-profile-tabs__item doke-tab-pill profile-loading-control">Sobre<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+                <span class="profile-skel-geom-profile-tabs__item doke-tab-pill profile-loading-control">Conquistas<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
               </span>
             </section><div class="profile-loading-feed"><div class="profile-skel-geom-profile-owner-section-tools profile-skel-geom-profile-owner-section-tools--island"><span><span class="profile-loading-text"><span class="profile-loading-sizing">Favoritos 0</span><span class="doke-page-hydration-skeleton__block profile-loading-label"></span></span></span><span class="profile-skel-geom-profile-owner-mini-action doke-btn doke-btn--ghost doke-btn--sm profile-loading-control">Buscar serviços<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span></div><div class="content-surface profile-loading-content"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span></div></div></section>
             <section class="profile-hero client-profile-hero" data-profile-hydration-ready hidden aria-labelledby="profile-title">
@@ -174,8 +174,8 @@
               </div>
 
               <nav class="profile-tabs client-profile-tabs" aria-label="Seções do perfil">
-                <a class="profile-tabs__item doke-tab-pill" href="#profile-achievements" aria-controls="profile-achievements">Conquistas</a>
                 <a class="profile-tabs__item doke-tab-pill" href="#profile-about" aria-controls="profile-about">Sobre</a>
+                <a class="profile-tabs__item doke-tab-pill" href="#profile-achievements" aria-controls="profile-achievements">Conquistas</a>
               </nav>
             </section>
 
@@ -269,14 +269,14 @@
     <script src="assets/js/core/feature-flags.js?v=20260501-stage32-runtime-flags" defer></script>
     <script src="assets/js/core/rollout-guard.js?v=20260501-stage32-runtime-flags" defer></script>
 
-    <script src="assets/js/core/navigation-registry.js?v=20260701-navigation-registry-v1"></script>
+    <script src="assets/js/core/navigation-registry.js?v=20261212-other-profile-v3"></script>
     <script src="assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1" defer></script>
-    <script src="assets/js/core/app.js?v=20260719-notification-live-sync-v1" defer></script>
+    <script src="assets/js/core/app.js?v=20261212-other-profile-v3" defer></script>
     <script src="assets/js/components/operational-event-toast.js?v=20260702-sidebar-quick-alert-flow-v1" defer></script>
     <script src="assets/js/core/page-hydration.js?v=20261205-home-results-loading-r1" defer></script>
     <script src="assets/js/core/stable-shell-router.js?v=20261205-home-results-loading-r1" defer></script>
     <script src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
-    <script src="assets/js/ui/mobile-drawer-standard.js?v=20260701-drawer-detail-contract-v1"></script>
+    <script src="assets/js/ui/mobile-drawer-standard.js?v=20261212-other-profile-v3"></script>
     <script src="assets/js/components/mobile-app-shell.js?v=20260701-navigation-registry-v1" defer></script>
     <script src="assets/js/core/app-state.js?v=20260501-auth-session-v1" defer></script>
     <script src="assets/js/state/state-contracts.js?v=20260512-state-contracts-v1" defer></script>
@@ -289,7 +289,7 @@
     <script src="assets/js/services/search-service.js?v=20260501-stage31-domain-services" defer></script>
     <script src="assets/js/services/order-service.js?v=20260501-stage31-domain-services" defer></script>
     <script src="assets/js/services/message-command-executor.js?v=20260802-msg-a07-v1"></script>
-  <script src="assets/js/services/message-service.js?v=20261211-conversations-v1" defer></script>
+  <script src="assets/js/services/message-service.js?v=20261212-peer-handle-v1" defer></script>
     <script src="assets/js/services/community-service.js?v=20260501-stage31-domain-services" defer></script>
     <script src="assets/js/core/notification-event.js?v=20260808-ux-notif-002-v1" defer></script>
     <script src="assets/js/repositories/notifications-repository.js?v=20261210-reference-limit-v1" defer></script>
@@ -306,7 +306,7 @@
     <script src="assets/js/pages/profile/profile-experience-core.js?v=20260711-profile-core-v1" defer></script>
     <script src="assets/js/pages/profile/profile-media-readiness.js?v=20260721-profile-media-v2" defer></script>
     <script src="assets/js/pages/profile/profile-presentation.js?v=20260719-profile-family-v1" defer></script>
-    <script src="assets/js/pages/client-profile-experience.js?v=20261205-profile-loading-r1" defer></script>
+    <script src="assets/js/pages/client-profile-experience.js?v=20261212-profile-init-v1" defer></script>
     <script src="assets/js/controllers/controller-bootstrap.js?v=20260501-stage32-runtime-flags" defer></script>
     <script src="assets/js/core/ipad-safari-scroll-guard.js?v=20260602-v1" defer></script>
     <script src="assets/js/core/document-preloader.js?v=20260712-global-document-boot-v1" defer></script>

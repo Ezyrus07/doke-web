@@ -43,14 +43,14 @@ body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-c
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-favorites:target) .profile-tabs__item[href="#profile-favorites"],
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract] .profile-tabs__item[href="#profile-favorites"],
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-favorites:target) .profile-tabs__item[href="#profile-favorites"],
-body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract] .profile-tabs__item[href="#profile-achievements"],
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract] .profile-tabs__item[href="#profile-about"],
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-achievements:target) .profile-tabs__item[href="#profile-achievements"],
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-about:target) .profile-tabs__item[href="#profile-about"],
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract] .profile-skel-geom-profile-tabs__item[href="#profile-favorites"],
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-favorites:target) .profile-skel-geom-profile-tabs__item[href="#profile-favorites"],
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract] .profile-skel-geom-profile-tabs__item[href="#profile-favorites"],
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-favorites:target) .profile-skel-geom-profile-tabs__item[href="#profile-favorites"],
-body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract] .profile-skel-geom-profile-tabs__item[href="#profile-achievements"],
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract] .profile-skel-geom-profile-tabs__item[href="#profile-about"],
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-achievements:target) .profile-skel-geom-profile-tabs__item[href="#profile-achievements"],
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-about:target) .profile-skel-geom-profile-tabs__item[href="#profile-about"] {
   border: 0;
@@ -59,8 +59,8 @@ body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-c
   box-shadow: none;
 }
 
-body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(.profile-area:target) .profile-tabs__item[href="#profile-achievements"],
-body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(.profile-area:target) .profile-skel-geom-profile-tabs__item[href="#profile-achievements"] {
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(.profile-area:target) .profile-tabs__item[href="#profile-about"],
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(.profile-area:target) .profile-skel-geom-profile-tabs__item[href="#profile-about"] {
   border: 0;
   background: var(--color-surface, #ffffff);
   color: var(--color-text-soft, #34465c);
@@ -73,6 +73,11 @@ body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-c
 
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract] .profile-area--achievements {
   display: none;
+}
+
+/* Ao abrir o perfil, "Sobre" aparece primeiro; "Conquistas" só quando a aba é escolhida. */
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract] .profile-area--about {
+  display: grid;
 }
 
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(.profile-area:target) .profile-area {

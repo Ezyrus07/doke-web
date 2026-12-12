@@ -143,21 +143,28 @@
     return clientHydration;
   }
 
+  // O carregamento do script e o roteador chamam esta função quase juntos; a segunda chamada reusa a primeira,
+  // senão a leitura forçada muda o estado para "loading" e a página termina como vazia.
+  var clientInitInFlight = null;
   window.DokeInitClientProfile = function DokeInitClientProfile() {
     if (!document.querySelector('[data-state-boundary="perfil-cliente"]')) return Promise.resolve(null);
+    if (clientInitInFlight) return clientInitInFlight;
     var hydration = ensureClientHydration();
     if (hydration && typeof hydration.start === 'function') hydration.start();
     var operation = clientSurfaceInitialized
       ? Doke.clientProfileExperience.query({ force: true })
       : Doke.clientProfileExperience.init();
     clientSurfaceInitialized = true;
-    return Promise.resolve(operation).then(function (result) {
+    clientInitInFlight = Promise.resolve(operation).then(function (result) {
       if (hydration && typeof hydration.ready === 'function') hydration.ready({ hasItems: true });
       return result;
     }).catch(function (error) {
       if (hydration && typeof hydration.error === 'function') hydration.error(error);
       throw error;
     });
+    var releaseClientInit = function () { clientInitInFlight = null; };
+    clientInitInFlight.then(releaseClientInit, releaseClientInit);
+    return clientInitInFlight;
   };
 
   Promise.resolve(window.DokeInitClientProfile()).catch(function () {});
