@@ -110,7 +110,8 @@ function assertPageContracts() {
   assert(messagesSource.includes("service.approveProposal(orderId, options)"), 'Chat deve chamar o comando canônico de aprovação.');
   assert(!messagesSource.includes("const paid = completed || message?.paid === true || orderStatus === 'in_progress';"), 'Chat não pode inferir pagamento confirmado a partir de in_progress.');
   assert(messagesSource.includes('A aprovação não confirma pagamento'), 'Chat deve comunicar separação entre aprovação e pagamento.');
-  assert(ordersSource.includes('data-order-approve-proposal'), 'Pedidos deve expor ação explícita de aprovação.');
+  assert(ordersSource.includes('<span>Pagar proposta</span>') && !ordersSource.includes('approveProposal('), 'Pedidos deve levar ao pagamento, sem aprovar sem pagar.');
+  assert(messagesSource.includes('openPaymentPageForCharge(quoteMessage, "quote")'), 'Aprovar no chat deve abrir o pagamento.');
   assert(ordersSource.includes('data-order-reject-proposal'), 'Pedidos deve expor ação explícita de recusa.');
 }
 
