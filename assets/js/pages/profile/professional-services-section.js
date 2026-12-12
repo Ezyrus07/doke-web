@@ -590,6 +590,19 @@
   function createCard(service, options) {
     options = options || {};
     if (options.owner) return createOwnerCard(service);
+    // Perfil público usa o mesmo card de anúncio de Início e Resultados.
+    var sharedCard = window.Doke && window.Doke.publicServiceCard;
+    if (sharedCard && typeof sharedCard.create === 'function') {
+      var shared = Object.assign({}, service, {
+        providerName: providerName(service),
+        providerAvatar: providerAvatar(service)
+      });
+      var sharedArticle = sharedCard.create(shared, {});
+      if (sharedArticle) {
+        sharedArticle.classList.add('doke-ad-card--profile-row');
+        return sharedArticle;
+      }
+    }
     var article = document.createElement('article');
     article.className = 'doke-ad-card profile-service-card profile-service-card--horizontal profile-service-card--public';
     article.dataset.serviceId = clean(service.id);

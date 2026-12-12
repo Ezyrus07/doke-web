@@ -105,7 +105,21 @@
       savedAt: profile.savedAt || profile.updatedAt || profile.updated_at || now,
       completedAt: profile.completedAt || profile.setup_completed_at || profile.submittedAt || '',
       verificationStatus: normalizeVerificationStatus(profile.verificationStatus || profile.verification_status, status),
-      documentStatus: normalizeText(profile.documentStatus || profile.document_status, 40)
+      documentStatus: normalizeText(profile.documentStatus || profile.document_status, 40),
+      stats: normalizeStats(profile)
+    };
+  }
+
+  // Contadores reais; ausentes (coluna ainda não exposta) ficam null e a página não os mostra.
+  function normalizeStats(profile) {
+    function count(value) {
+      if (value === null || value === undefined || value === '') return null;
+      var number = Number(value);
+      return Number.isFinite(number) && number >= 0 ? Math.floor(number) : null;
+    }
+    return {
+      completedOrders: count(profile.completedOrdersCount !== undefined ? profile.completedOrdersCount : profile.completed_orders_count),
+      reviews: count(profile.reviewsCount !== undefined ? profile.reviewsCount : profile.reviews_count)
     };
   }
 
@@ -206,12 +220,45 @@
     return normalizeProfile(row);
   }
 
+  // Perfil de outra pessoa: a tabela só é legível pelo dono; a página pública lê a projeção com os campos públicos.
+  function readPublicByUserId(client, userId) {
+    return Promise.resolve(client.from('public_professional_profile_projection').select('*').eq('user_id', userId).maybeSingle()).then(function (result) {
+      if (result && result.error) throw result.error;
+      var row = result && result.data;
+      if (!row) return null;
+      return normalizeProfile({
+        user_id: row.user_id,
+        setup_status: row.setup_status,
+        verification_status: row.verification_status,
+        created_at: row.created_at,
+        updated_at: row.updated_at,
+        completed_orders_count: row.completed_orders_count,
+        reviews_count: row.reviews_count,
+        setup_payload: {
+          mainCategory: row.main_category,
+          otherCategory: row.other_category,
+          specialties: row.specialties,
+          shortBio: row.short_bio,
+          serviceRegion: row.service_region,
+          experienceYears: row.experience_years
+        }
+      });
+    });
+  }
+
   function readRemoteByUserId(userId) {
     var client = supabaseClient();
+    var viewer = currentUser();
+    var isOtherPerson = String(userId) !== String(viewer && viewer.id || '');
+    // Visitante sem sessão também pode ver o perfil público de um profissional ativo.
+    if (isOtherPerson && client && sessionProvider() !== 'supabase') return readPublicByUserId(client, userId);
     if (sessionProvider() !== 'supabase' || !client) return Promise.reject(remoteAuthorityUnavailable());
     return client.from('professional_profiles').select('*').eq('user_id', userId).maybeSingle().then(function (result) {
       if (result && result.error) throw result.error;
       return mapRemoteProfile(result && result.data);
+    }).then(function (profile) {
+      // Quem não é dono nem revisor não enxerga a linha: cai na projeção pública (só profissionais ativos).
+      return (profile || !isOtherPerson) ? profile : readPublicByUserId(client, userId);
     });
   }
 

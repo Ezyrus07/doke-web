@@ -26,6 +26,11 @@
     var media = Doke.profileMediaReadiness;
     var avatarImage = document.querySelector('[data-public-professional-avatar-image]');
     var avatarInitials = document.querySelector('[data-public-professional-avatar-initials]');
+    if (avatarInitials) {
+      // Iniciais do nome real; só aparecem quando não há foto (a mídia esconde este nó quando a foto carrega).
+      avatarInitials.textContent = String(name || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(function (part) { return part.charAt(0).toUpperCase(); }).join('');
+      avatarInitials.hidden = false;
+    }
     var coverImage = document.querySelector('[data-public-professional-cover-image]');
     var coverMark = document.querySelector('.profile-hero__cover-mark');
     if (!media || typeof media.commit !== 'function') return Promise.resolve();
@@ -40,6 +45,46 @@
       avatarAlt: 'Foto de ' + name,
       coverAlt: 'Capa do perfil de ' + name
     });
+  }
+
+  // Trabalhos vem do banco; Seguidores e Seguindo ficam em 0 até existir o recurso de seguir.
+  function renderStats(stats) {
+    var jobs = document.querySelector('[data-public-stat="jobs"] dd');
+    if (jobs) jobs.textContent = String(stats && typeof stats.completedOrders === 'number' ? stats.completedOrders : 0);
+  }
+
+  // Usa o primeiro anúncio ativo que aceita orçamento; sem anúncio, avisa em vez de abrir um formulário vazio.
+  function openQuoteModal(trigger, services) {
+    var service = services.filter(function (item) {
+      return item && item.id && String(item.status || 'active').toLowerCase() === 'active' && item.quoteMode !== 'disabled';
+    })[0];
+    if (!service) {
+      if (window.DokeToast && window.DokeToast.error) window.DokeToast.error('Este profissional ainda não tem anúncio disponível para orçamento.');
+      return;
+    }
+    if (!window.KontratBudgetModal || typeof window.KontratBudgetModal.open !== 'function') {
+      if (window.DokeToast && window.DokeToast.error) window.DokeToast.error('Formulário indisponível. Tente novamente.');
+      return;
+    }
+    trigger.dataset.budgetServiceId = String(service.id);
+    window.KontratBudgetModal.open(trigger, service).catch(function (error) {
+      if (window.DokeToast && window.DokeToast.error) window.DokeToast.error(error && error.message || 'Não foi possível abrir o orçamento.');
+    });
+  }
+
+  // Só mostra o que o profissional informou; nada de dados de exemplo.
+  function renderFacts(fields) {
+    var card = document.querySelector('[data-public-professional-facts]');
+    if (!card) return;
+    var any = false;
+    ['mainCategory', 'specialties', 'serviceRegion', 'experienceYears'].forEach(function (key) {
+      var row = card.querySelector('[data-public-fact="' + key + '"]');
+      if (!row) return;
+      var value = clean(fields && fields[key]);
+      row.hidden = !value;
+      if (value) { row.querySelector('dd').textContent = value; any = true; }
+    });
+    card.hidden = !any;
   }
 
   function render(payload, prepared) {
@@ -59,6 +104,22 @@
     setText('[data-public-professional-meta]', [handle ? '@' + handle.replace(/^@+/, '') : '', place].filter(Boolean).join(' · '), 'Perfil profissional ativo');
     setText('[data-public-professional-about-title]', 'Sobre ' + name);
     setText('[data-public-professional-bio]', fields.shortBio || profile.bio, 'Apresentação ainda não informada.');
+    renderFacts(fields);
+    renderStats(professionalProfile.stats);
+    var avatarShell = document.querySelector('[data-public-professional-avatar-shell]');
+    if (avatarShell) avatarShell.setAttribute('aria-label', 'Avatar de ' + name);
+    var quoteLink = document.querySelector('[data-profile-primary-action]');
+    var ownerId = clean(profile.id || professionalProfile.userId);
+    var quoteServices = Array.isArray(payload.services) ? payload.services : [];
+    if (quoteLink) {
+      // O pedido de orçamento abre o mesmo modal do detalhe do anúncio; não existe mais uma página própria.
+      quoteLink.setAttribute('href', '#profile-ads');
+      quoteLink.setAttribute('aria-haspopup', 'dialog');
+      quoteLink.onclick = function (event) {
+        event.preventDefault();
+        openQuoteModal(quoteLink, quoteServices);
+      };
+    }
     var mediaReady = renderMedia(profile, name, prepared);
 
     var verified = document.querySelector('[data-public-professional-verified-badge]');
@@ -145,9 +206,12 @@
     return publicProfileHydration;
   }
 
+  // O carregamento do script e o roteador chamam esta função quase juntos; a segunda chamada reusa a primeira.
+  var publicProfileInitInFlight = null;
   window.DokeInitProfile = function DokeInitProfile() {
     var boundary = document.querySelector('[data-state-boundary="perfil"]');
     if (!boundary) return Promise.resolve(null);
+    if (publicProfileInitInFlight) return publicProfileInitInFlight;
 
     var hydration = ensurePublicProfileHydration();
     if (hydration && typeof hydration.start === 'function') hydration.start();
@@ -156,13 +220,16 @@
       : Doke.profileExperience.init();
     publicProfileInitialized = true;
 
-    return Promise.resolve(operation).then(function (result) {
+    publicProfileInitInFlight = Promise.resolve(operation).then(function (result) {
       if (hydration && typeof hydration.ready === 'function') hydration.ready({ hasItems: true });
       return result;
     }).catch(function (error) {
       if (hydration && typeof hydration.error === 'function') hydration.error(error);
       throw error;
     });
+    var releasePublicProfileInit = function () { publicProfileInitInFlight = null; };
+    publicProfileInitInFlight.then(releasePublicProfileInit, releasePublicProfileInit);
+    return publicProfileInitInFlight;
   };
 
   Promise.resolve(window.DokeInitProfile()).catch(function () {});

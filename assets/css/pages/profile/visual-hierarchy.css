@@ -259,7 +259,6 @@ body.profile-page-shell[data-profile-contract="clean-v1"] :is(
   }
 }
 
-
 /* Large profile planes use calm separation; nested owner tools stay flat. */
 body.profile-page-shell[data-profile-contract="clean-v1"] :is(
   .profile-hero,
@@ -315,13 +314,12 @@ body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .p
 
 body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-heading h1,
 body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-heading .profile-loading-heading-title {
-  max-width: 22ch;
-  overflow: visible;
-  font-size: clamp(2rem, 3.2vw, 2.7rem);
-  line-height: 1.05;
-  text-overflow: clip;
-  white-space: normal;
-  overflow-wrap: anywhere;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: clamp(1.9rem, 4vw, 3.05rem);
+  line-height: 0.98;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-heading__meta,
@@ -368,54 +366,6 @@ body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .p
 body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-actions :is(.profile-skel-geom-profile-action, .profile-skel-geom-profile-action-icon):focus-visible {
   outline: 0;
   box-shadow: var(--profile-focus-shadow);
-}
-
-/* One common reputation region is easier to scan than three nested cards. */
-body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-reputation,
-body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation {
-  gap: 0;
-  margin-inline: clamp(18px, 3vw, 34px);
-  padding: var(--doke-space-2, 8px);
-  border-radius: var(--doke-radius-lg, 22px);
-  background: var(--doke-surface-subtle, #f7fafd);
-}
-
-body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-reputation__item,
-body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-reputation__item:hover,
-body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation__item,
-body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation__item:hover {
-  position: relative;
-  padding: var(--doke-space-4, 16px) var(--doke-space-5, 20px);
-  border-radius: 0;
-  background: transparent;
-}
-
-body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-reputation__item + .profile-reputation__item::before,
-body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation__item + .profile-skel-geom-profile-reputation__item::before {
-  content: "";
-  position: absolute;
-  inset: var(--doke-space-3, 12px) auto var(--doke-space-3, 12px) 0;
-  width: 1px;
-  background: var(--surface-divider, rgba(15, 45, 75, 0.10));
-}
-
-body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-reputation dt,
-body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation dt {
-  font-size: 0.76rem;
-  font-weight: 700;
-}
-
-body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-reputation dd,
-body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation dd {
-  margin-top: var(--doke-space-1, 4px);
-  font-size: clamp(1.2rem, 2vw, 1.6rem);
-}
-
-body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-reputation__item:nth-child(3) dt,
-body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-reputation__item:nth-child(3) dd,
-body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation__item:nth-child(3) dt,
-body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation__item:nth-child(3) dd {
-  color: var(--color-primary-strong, #0b4f86);
 }
 
 /* Section navigation remains subordinate to the hire decision but stays easy to tap. */
@@ -482,11 +432,6 @@ body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .p
     grid-column: 2;
   }
 
-  body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-reputation,
-body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation {
-    margin-inline: var(--doke-space-4, 16px);
-  }
-
   body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-tabs__item,
 body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-tabs__item {
     min-height: var(--doke-control-height-md, 46px);
@@ -500,184 +445,4 @@ body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .p
     padding-inline: var(--doke-space-2, 8px);
   }
 
-  body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-reputation,
-body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-reputation__item:nth-child(3),
-body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation__item:nth-child(3) {
-    grid-column: 1 / -1;
-  }
-
-  body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-reputation__item:nth-child(3)::before,
-body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation__item:nth-child(3)::before {
-    inset: 0 var(--doke-space-3, 12px) auto;
-    width: auto;
-    height: 1px;
-  }
-
-  body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-reputation__item:nth-child(2)::before,
-body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-reputation__item:nth-child(2)::before {
-    inset: var(--doke-space-3, 12px) auto var(--doke-space-3, 12px) 0;
-    width: 1px;
-    height: auto;
-  }
-}
-
-
-/* PD-PROFILE-001 — public professional profile decision hierarchy.
- * Marketplace decision order: identity -> hire -> services/reviews -> professional depth -> social depth.
- * This block is public-profile-only and does not change profile data authority.
- */
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-heading__eyebrow,
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-heading__eyebrow {
-  background: var(--doke-surface-subtle, #f7fafd);
-  color: var(--color-text-muted, #64748b);
-  letter-spacing: 0.05em;
-}
-
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-decision-guidance,
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-decision-guidance {
-  max-width: 58ch;
-  margin: var(--doke-space-3, 12px) 0 0;
-  color: var(--color-text-muted, #64748b);
-  font-size: 0.9rem;
-  line-height: 1.55;
-}
-
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-actions,
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-actions {
-  align-self: end;
-}
-
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-action--hire,
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-action--hire {
-  min-width: 220px;
-  font-weight: 700;
-}
-
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-action--social,
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-action--social {
-  opacity: 0.72;
-}
-
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-action--social:hover,
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-action--social:focus-visible,
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-action--social:hover,
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-action--social:focus-visible {
-  opacity: 1;
-}
-
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-decision-links,
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-decision-links {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--doke-space-2, 8px);
-  margin: 0 clamp(18px, 3vw, 34px);
-  padding: var(--doke-space-2, 8px);
-  border-radius: var(--doke-radius-lg, 22px);
-  background: var(--doke-surface-subtle, #f7fafd);
-}
-
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-decision-links__item,
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-decision-links__item {
-  display: inline-flex;
-  min-width: 0;
-  min-height: var(--doke-control-height-md, 46px);
-  align-items: center;
-  justify-content: center;
-  padding-inline: var(--doke-space-3, 12px);
-  border-radius: var(--doke-radius-md, 14px);
-  color: var(--color-text, #18324a);
-  font-size: 0.82rem;
-  font-weight: 650;
-  text-align: center;
-  text-decoration: none;
-}
-
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-decision-links__item:hover,
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-decision-links__item:focus-visible,
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-decision-links__item:hover,
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-decision-links__item:focus-visible {
-  background: var(--color-surface, #ffffff);
-}
-
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-decision-links__item--primary,
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-decision-links__item--primary {
-  background: rgba(20, 184, 166, 0.10);
-  color: var(--color-secondary-strong, #0f6f64);
-}
-
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-tabs,
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-tabs {
-  border-top: 1px solid var(--surface-divider, rgba(15, 45, 75, 0.08));
-  padding-top: var(--doke-space-3, 12px);
-}
-
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-tabs__item--decision,
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-tabs__item--decision {
-  background: rgba(15, 90, 150, 0.07);
-  color: var(--color-primary-strong, #0b4f86);
-  font-weight: 700;
-}
-
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-tabs__item--professional,
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-tabs__item--professional {
-  color: var(--color-text, #18324a);
-}
-
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-tabs__item--social,
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-tabs__item--social {
-  color: var(--color-text-muted, #64748b);
-  opacity: 0.78;
-}
-
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-tabs__item--social:hover,
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-tabs__item--social:focus-visible,
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-tabs__item--social.is-active,
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-tabs__item--social:hover,
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-tabs__item--social:focus-visible,
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-tabs__item--social.is-active {
-  opacity: 1;
-}
-
-@media (max-width: 760px) {
-  body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-decision-guidance,
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-decision-guidance {
-    font-size: 0.86rem;
-  }
-
-  body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-decision-links,
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-decision-links {
-    margin-inline: var(--doke-space-4, 16px);
-  }
-
-  body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-action--social,
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-action--social {
-    font-size: 0.82rem;
-  }
-}
-
-@media (max-width: 520px) {
-  body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-decision-links,
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-decision-links {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-decision-links__item--primary,
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-decision-links__item--primary {
-    grid-column: 1 / -1;
-  }
-
-  body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-tabs,
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-tabs {
-    gap: var(--doke-space-1, 4px);
-  }
-
-  body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-tabs__item,
-body.profile-page-shell[data-page="perfil"][data-pd-profile-contract="decision-v1"] .profile-skel-geom-profile-tabs__item {
-    min-height: 42px;
-    padding-inline: var(--doke-space-3, 12px);
-  }
 }

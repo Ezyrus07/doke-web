@@ -4,7 +4,7 @@ body:has(.budget-wizard-dialog[open]) { overflow: hidden; }
 .budget-wizard-dialog[open] .budget-wizard-surface { --modal-footer-shadow: none; --doke-modal-visual-width: min(760px,calc(100vw - 32px)); display:grid; padding-inline:0; max-inline-size:var(--doke-modal-visual-detail); }
 .budget-wizard-dialog .budget-wizard-surface .doke-modal-header .doke-modal-title { font-size:clamp(1.35rem,3vw,1.8rem); }
 .budget-wizard-dialog .budget-wizard-surface .doke-modal-field { background:transparent; box-shadow:none; }
-.budget-wizard-dialog .budget-wizard__body { align-content:start; gap:var(--space-4,16px); }
+.budget-wizard-dialog .budget-wizard__body { align-content:start; gap:var(--space-4,16px); scrollbar-gutter:auto; }
 .budget-wizard-dialog .doke-guided-modal-content { gap:var(--space-4,16px); }
 .budget-wizard-dialog .budget-wizard__service { padding:var(--space-3,12px) var(--space-4,16px); border-radius:var(--radius-lg,12px); background:var(--doke-flat-hover-bg,#f4f7fa); }
 .budget-wizard-dialog .budget-wizard__step:not([hidden]), .budget-wizard-dialog [data-budget-custom-question-list] { gap:var(--space-4,16px); }

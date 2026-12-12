@@ -143,14 +143,13 @@ for (const viewport of viewports) {
       const state = await readLayout(page);
 
       expect(state.contract).toBe('decision-v1');
-      expect(state.eyebrow).toBe('Perfil profissional');
-      expect(state.guidance).toContain('serviços');
+      expect(state.eyebrow).toBe('');
+      expect(state.guidance).toBe('');
       expect(state.primaryVisible).toBe(true);
       expect(state.socialVisible).toBe(viewport.width > 520);
       expect(state.verifiedVisible).toBe(true);
-      expect(state.decisionLinks).toEqual(['Ver serviços', 'Ler avaliações', 'Conhecer profissional']);
-      expect(state.tabs.slice(0, 3)).toEqual(['Serviços', 'Avaliações', 'Sobre']);
-      expect(state.tabs.slice(-2)).toEqual(['Workers', 'Publicações']);
+      expect(state.decisionLinks).toEqual([]);
+      expect(state.tabs).toEqual(['Anúncios', 'Workers', 'Publicações', 'Avaliações', 'Sobre', 'Conquistas', 'Certificados', 'Perguntas']);
       expect(state.servicesVisible).toBe(true);
       expect(state.workersVisible).toBe(false);
       expect(state.postsVisible).toBe(false);
@@ -170,7 +169,7 @@ test.describe('PD-PROFILE-001 evidence integrity', () => {
     await bootProfile(page, { verified: false, withServices: false });
     const state = await readLayout(page);
 
-    expect(state.eyebrow).toBe('Perfil profissional');
+    expect(state.eyebrow).toBe('');
     expect(state.verifiedVisible).toBe(false);
     expect(state.serviceCardCount).toBe(0);
     expect(state.emptyVisible).toBe(true);
