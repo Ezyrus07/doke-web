@@ -63,7 +63,9 @@ const context = vm.createContext({ window, localStorage, console, setTimeout, cl
   assert(page.includes('finance.createChargeSandbox(orderId,'), 'Charge must be created by the server.');
 
   assert(page.includes('finance.requestOrderCompletion(orderId)'), 'Completion must be requested on the server.');
-  assert(page.includes('finance.approveOrderCompletion(orderId, cents)'), 'Approval must send the total that was shown.');
+  assert(page.includes('finance.approveOrderCompletion(orderId, cents, photoPath)'), 'Approval must send the total that was shown.');
+  assert(page.includes('finance.contestOrderCompletion(orderId, reason, description, photoPath)'), 'Contest must go through the server.');
+  assert(page.includes('finance.uploadOrderEvidence(orderId, file)'), 'Photo must be uploaded to the private bucket.');
 
   // Sucesso: só o pedido e o valor mostrado são enviados.
   await finance.payQuoteSandbox(ORDER_ID, 28000);

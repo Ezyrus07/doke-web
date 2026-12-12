@@ -464,6 +464,35 @@
     return professionalView ? 'Pedido recebido pelo fluxo de orçamento. Responda o cliente para avançar a negociação.' : 'Pedido criado pelo fluxo de orçamento. Aguarde o retorno do profissional.';
   }
 
+  // Conclusão, cobrança em aberto e pagamento retido vêm do servidor, uma leitura por pedido.
+  var completionStates = new Map();
+  function getCompletionState(order) {
+    var finance = Doke.financeRepository;
+    var id = String(order.id);
+    if (completionStates.has(id) || !finance || !finance.loadOrderCompletionState) return completionStates.get(id) || null;
+    completionStates.set(id, null);
+    finance.loadOrderCompletionState([id]).then(function (state) {
+      completionStates.set(id, {
+        completion: state.completions[0] ? state.completions[0].status : '',
+        openCharge: state.openCharges.length > 0,
+        paid: state.paid.length > 0
+      });
+      if (state.paid.length) scheduleRender({ force: true });
+    }).catch(function (error) { console.warn('[DokePedidos:completion]', error); });
+    return null;
+  }
+
+  function renderCompletionAction(order, professionalView) {
+    if (normalizeStatusToken(order.status) !== 'in_progress') return '';
+    var state = getCompletionState(order);
+    if (!state || !state.paid) return '';
+    if (state.completion) {
+      return professionalView ? '' : '<button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-open="chat"><span>Conferir e aprovar</span></button>';
+    }
+    if (!professionalView) return '';
+    return '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-complete="' + escapeHtml(order.id) + '"' + (state.openCharge ? ' disabled title="Há uma cobrança em aberto"' : '') + '><span>' + (state.openCharge ? 'Cobrança em aberto' : 'Marcar como concluído') + '</span></button>';
+  }
+
   function createOrderCard(order) {
     var id = escapeHtml(order.id);
     var status = escapeHtml(order.status || 'pending');
@@ -627,6 +656,7 @@
         ${['pending', 'cancelled'].includes(normalizedOrderStatus) ? '' : `<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-open="chat" aria-label="${['cancelled', 'completed'].includes(order.status) ? 'Histórico da conversa' : 'Abrir conversa'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-5 3V11.5A7.5 7.5 0 0 1 10.5 4h3a7.5 7.5 0 0 1 7.5 7.5Z"></path></svg><span>${escapeHtml(getPrimaryActionLabel(order, professionalView))}</span></button>`}
         <button class="order-card__button ${normalizedOrderStatus === 'cancelled' ? 'order-card__button--secondary doke-btn doke-btn--ghost' : 'order-card__button--primary doke-btn doke-btn--primary'}" type="button" data-order-open="details"><span>Ver detalhes</span></button>
         `}
+        ${disputePresentation ? '' : renderCompletionAction(order, professionalView)}
       </div>
       ${(walletTransaction && walletTransaction.id) || canCancelBeforePayment ? `
       <div class="order-card__support-actions" aria-label="Ações secundárias do pedido">
@@ -1011,6 +1041,25 @@
 
   document.addEventListener('click', function (event) {
     var rejectButton = event.target && event.target.closest && event.target.closest('[data-order-reject-proposal]');
+    var completeButton = event.target && event.target.closest && event.target.closest('[data-order-complete]');
+    if (completeButton) {
+      event.preventDefault();
+      event.stopPropagation();
+      var completeId = completeButton.dataset.orderComplete;
+      window.DokeDialog.confirm('O cliente vai conferir o serviço e aprovar para liberar o pagamento.', { title: 'Marcar como concluído' }).then(function (confirmed) {
+        if (!confirmed) return null;
+        completeButton.disabled = true;
+        return Doke.financeRepository.requestOrderCompletion(completeId).then(function () {
+          completionStates.delete(completeId);
+          scheduleRender({ force: true });
+        });
+      }).catch(function (error) {
+        console.warn('[DokePedidos:complete]', error);
+        completeButton.disabled = false;
+        window.DokeDialog.alert('Não foi possível marcar como concluído. Recarregue a página e confira se há cobrança em aberto.');
+      });
+      return;
+    }
     if (!rejectButton) return;
 
     var orderId = rejectButton.dataset.orderRejectProposal;

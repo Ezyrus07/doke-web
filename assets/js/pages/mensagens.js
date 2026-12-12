@@ -208,27 +208,35 @@
     const approved = Boolean(conversation?.order?.proposalApprovedAt) || ["in_progress", "completed"].includes(orderStatus);
 
     if (message[VERIFIED_QUOTE]?.completion) {
-      const { approved, cents } = message[VERIFIED_QUOTE];
+      const { approved, contested, cents, photoUrl } = message[VERIFIED_QUOTE];
+      const photoLink = photoUrl
+        ? `<a class="message-bubble__charge-meta" href="${escapeHtml(photoUrl)}" target="_blank" rel="noopener noreferrer">Ver foto enviada</a>`
+        : "";
+      const waiting = !approved && !contested;
       return {
         label: "Conclusão do serviço",
-        status: approved ? "Aprovado" : "Aguardando aprovação",
+        status: approved ? "Aprovado" : contested ? "Em contestação" : "Aguardando aprovação",
         state: approved ? "approved" : "pending",
         kicker: approved ? "Valor liberado" : "Valor retido na Kontrat",
         text: approved
           ? "O cliente aprovou o serviço e o pagamento foi liberado."
-          : professionalView
-            ? "Aguardando o cliente conferir e aprovar o serviço."
-            : "O profissional informou que terminou. Aprove só se o serviço foi entregue.",
+          : contested
+            ? "O cliente contestou o serviço. O pagamento continua retido até a análise."
+            : professionalView
+              ? "Aguardando o cliente conferir e aprovar o serviço."
+              : "O profissional informou que terminou. Aprove só se o serviço foi entregue.",
         details: ["Pagamento de teste"],
         note: approved
           ? "Nenhum valor real foi movimentado."
-          : professionalView
-            ? "O valor é liberado quando o cliente aprovar."
-            : "Ao aprovar, o valor vai para o profissional e não dá para desfazer. Contestar chega na próxima entrega.",
-        actionHtml: approved || professionalView
-          ? `<span class="message-bubble__charge-meta">${approved ? "Pedido concluído" : "Aguardando o cliente"}</span>`
-          : `<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-approve-completion${cents > 0 ? "" : " disabled"}>Aprovar e liberar</button><button class="message-bubble__charge-pay doke-btn doke-btn--ghost" type="button" disabled>Contestar</button>`,
-        passive: approved || professionalView
+          : contested
+            ? "A análise por um administrador ainda não está disponível."
+            : professionalView
+              ? "O valor é liberado quando o cliente aprovar."
+              : "Ao aprovar, o valor vai para o profissional e não dá para desfazer.",
+        actionHtml: waiting && !professionalView
+          ? `<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-approve-completion${cents > 0 ? "" : " disabled"}>Aprovar e liberar</button><button class="message-bubble__charge-pay doke-btn doke-btn--ghost" type="button" data-message-contest-completion>Contestar</button>`
+          : photoLink || `<span class="message-bubble__charge-meta">${approved ? "Pedido concluído" : contested ? "Valor retido" : "Aguardando o cliente"}</span>`,
+        passive: !waiting || professionalView
       };
     }
 
@@ -3212,7 +3220,7 @@
           amount: (row.cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }),
           text: ""
         });
-        message[VERIFIED_QUOTE] = { completion: true, cents: row.cents, approved: row.status === "approved" };
+        message[VERIFIED_QUOTE] = { completion: true, cents: row.cents, approved: row.status === "approved", contested: row.status === "contested", photoUrl: row.photoUrl };
       });
       const pending = unknown.filter((messageId) => !completionReads.has(messageId));
       if (!pending.length) return;
@@ -3227,7 +3235,15 @@
           completionRows.set(messageId, row ? { ...row, cents, readAt: Date.now() } : null);
           completionReads.delete(messageId);
         });
-        if (activeId === id) renderThread(id, { scrollTo: "preserve" });
+        // A foto é privada: o link é assinado por tempo limitado antes de aparecer no cartão.
+        return Promise.all(pending.map(async (messageId) => {
+          const row = completionRows.get(messageId);
+          if (!row || row.status === "requested") return;
+          const path = row.status === "contested" ? await finance.loadDisputeEvidence(row.order_id) : row.evidence_path;
+          row.photoUrl = await finance.getOrderEvidenceUrl(path);
+        })).finally(() => {
+          if (activeId === id) renderThread(id, { scrollTo: "preserve" });
+        });
       }).catch((error) => {
         pending.forEach((messageId) => completionReads.delete(messageId));
         console.warn("[DokeMessages:completion]", error);
@@ -3261,33 +3277,75 @@
       }
     };
 
-    const approveCompletion = async (button, message) => {
+    const EVIDENCE_FIELD = '<label class="doke-chat-dialog__field">Foto do resultado (opcional)<input type="file" accept="image/jpeg,image/png,image/webp" data-evidence-file></label>';
+
+    // Envia a foto, se houver, e só então grava a decisão do cliente.
+    const settleCompletion = async (button, orderId, file, decide, successText) => {
       const conversationId = activeId;
-      const conversation = conversations[conversationId];
-      const orderId = conversation?.order?.id || conversation?.orderId;
-      const finance = window.Doke?.financeRepository;
-      const cents = Number(message?.[VERIFIED_QUOTE]?.cents) || 0;
-      if (!orderId || !cents || !finance?.approveOrderCompletion) return;
-      const confirmed = await window.DokeChatDialog.confirm({
-        title: "Aprovar e liberar",
-        text: `${message.amount} vai para o profissional. Essa ação não pode ser desfeita.`,
-        confirmText: "Aprovar"
-      });
-      if (!confirmed) return;
+      const finance = window.Doke.financeRepository;
       button.disabled = true;
       try {
-        await finance.approveOrderCompletion(orderId, cents);
+        const photoPath = file ? await finance.uploadOrderEvidence(orderId, file) : "";
+        const status = await decide(finance, photoPath);
         completionRows.clear();
-        syncConversationOrderStatus(conversations[conversationId], { ...conversation.order, status: "completed" });
+        syncConversationOrderStatus(conversations[conversationId], { ...conversations[conversationId].order, status });
         if (activeId === conversationId) renderThread(conversationId, { scrollTo: "preserve" });
-        showCopyToast("Serviço aprovado. Pagamento liberado.");
+        showCopyToast(successText);
       } catch (error) {
-        console.warn("[DokeMessages:approveCompletion]", error);
+        console.warn("[DokeMessages:settleCompletion]", error);
         completionRows.clear();
         button.disabled = false;
         renderThread(activeId, { scrollTo: "preserve" });
-        showCopyToast("Não foi possível aprovar. Recarregue a conversa e tente novamente.");
+        showCopyToast(/foto/i.test(error?.message || "") ? error.message : "Não foi possível concluir. Recarregue a conversa e tente novamente.");
       }
+    };
+
+    const approveCompletion = async (button, message) => {
+      const conversation = conversations[activeId];
+      const orderId = conversation?.order?.id || conversation?.orderId;
+      const cents = Number(message?.[VERIFIED_QUOTE]?.cents) || 0;
+      if (!orderId || !cents || !window.Doke?.financeRepository?.approveOrderCompletion) return;
+      const form = await window.DokeChatDialog.open({
+        title: "Aprovar e liberar",
+        confirmText: "Aprovar",
+        bodyHtml: `<p class="doke-chat-dialog__empty">${escapeHtml(message.amount)} vai para o profissional. Essa ação não pode ser desfeita.</p>${EVIDENCE_FIELD}`,
+        collect: (dialog) => ({ file: dialog.querySelector("[data-evidence-file]").files[0] || null })
+      });
+      if (!form) return;
+      await settleCompletion(button, orderId, form.file, async (finance, photoPath) => {
+        await finance.approveOrderCompletion(orderId, cents, photoPath);
+        return "completed";
+      }, "Serviço aprovado. Pagamento liberado.");
+    };
+
+    const CONTEST_REASONS = ["Serviço não realizado", "Serviço incompleto", "Resultado diferente do combinado", "Outro motivo"];
+    const contestCompletion = async (button) => {
+      const conversation = conversations[activeId];
+      const orderId = conversation?.order?.id || conversation?.orderId;
+      if (!orderId || !window.Doke?.financeRepository?.contestOrderCompletion) return;
+      const reason = await window.DokeChatDialog.chooseOne({ title: "Por que contestar?", options: CONTEST_REASONS.map((label) => ({ id: label, label })) });
+      if (!reason) return;
+      let description = "";
+      let file = null;
+      // Repete a janela enquanto a descrição for curta, sem perder o que foi escrito.
+      for (let warning = ""; description.length < 10; warning = "Descreva com pelo menos 10 caracteres.") {
+        const form = await window.DokeChatDialog.open({
+          title: reason,
+          confirmText: "Contestar",
+          bodyHtml: `<p class="doke-chat-dialog__empty">${escapeHtml(warning || "Conte o que aconteceu. O valor continua retido.")}</p><textarea class="doke-chat-dialog__text" rows="4" maxlength="2000" aria-label="O que aconteceu">${escapeHtml(description)}</textarea>${EVIDENCE_FIELD}${file ? `<p class="doke-chat-dialog__empty">Foto já escolhida: ${escapeHtml(file.name)}</p>` : ""}`,
+          collect: (dialog) => ({
+            description: dialog.querySelector("textarea").value.trim(),
+            file: dialog.querySelector("[data-evidence-file]").files[0] || null
+          })
+        });
+        if (!form) return;
+        ({ description } = form);
+        file = form.file || file;
+      }
+      await settleCompletion(button, orderId, file, async (finance, photoPath) => {
+        await finance.contestOrderCompletion(orderId, reason, description, photoPath);
+        return "disputed";
+      }, "Contestação enviada. O valor continua retido.");
     };
 
     const renderThread = (id, options = {}) => {
@@ -4818,6 +4876,13 @@
       if (approveCompletionButton) {
         event.preventDefault();
         approveCompletion(approveCompletionButton, conversations[activeId]?.messages?.[Number(bubble?.dataset.messageIndex ?? -1)]);
+        return;
+      }
+
+      const contestCompletionButton = event.target.closest("[data-message-contest-completion]");
+      if (contestCompletionButton) {
+        event.preventDefault();
+        contestCompletion(contestCompletionButton);
         return;
       }
 

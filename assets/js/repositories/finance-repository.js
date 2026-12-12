@@ -616,15 +616,68 @@
     return callFinanceSandbox('request_order_completion', { orderId: orderId });
   }
 
-  function approveOrderCompletion(orderId, expectedAmountCents) {
-    return callFinanceSandbox('approve_order_completion', { orderId: orderId, expectedAmountCents: expectedAmountCents });
+  function approveOrderCompletion(orderId, expectedAmountCents, photoPath) {
+    return callFinanceSandbox('approve_order_completion', { orderId: orderId, expectedAmountCents: expectedAmountCents, photoPath: photoPath || '' });
+  }
+
+  function contestOrderCompletion(orderId, reason, description, photoPath) {
+    return callFinanceSandbox('contest_order_completion', { orderId: orderId, reason: reason, description: description, photoPath: photoPath || '' });
+  }
+
+  // Foto do resultado: bucket privado, na pasta do pedido e de quem envia.
+  function uploadOrderEvidence(orderId, file) {
+    var client = getSupabaseClient();
+    var extension = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[file && file.type];
+    if (!client || !extension || file.size > 5242880) {
+      return Promise.reject(new Error('Envie uma foto JPG, PNG ou WEBP de até 5 MB.'));
+    }
+    return getCurrentSupabaseUser(client).then(function (user) {
+      var path = orderId + '/' + user.id + '/' + root.crypto.randomUUID() + '.' + extension;
+      return client.storage.from('order-evidence').upload(path, file, { contentType: file.type }).then(function (result) {
+        if (result.error) throw result.error;
+        return path;
+      });
+    });
+  }
+
+  function getOrderEvidenceUrl(path) {
+    var client = getSupabaseClient();
+    if (!client || !path) return Promise.resolve('');
+    return client.storage.from('order-evidence').createSignedUrl(path, 3600).then(function (result) {
+      return result.data && result.data.signedUrl || '';
+    });
+  }
+
+  function loadDisputeEvidence(orderId) {
+    var client = getSupabaseClient();
+    if (!client || !isUuid(orderId)) return Promise.resolve('');
+    return client.from(DISPUTES_TABLE).select('metadata').eq('order_id', orderId).order('created_at', { ascending: false }).limit(1).then(function (result) {
+      if (result.error) throw result.error;
+      var row = result.data && result.data[0];
+      return row && row.metadata && row.metadata.evidencePath || '';
+    });
+  }
+
+  // Situação dos pedidos em andamento: conclusão pedida e cobrança ainda em aberto.
+  function loadOrderCompletionState(orderIds) {
+    var client = getSupabaseClient();
+    var valid = (orderIds || []).filter(isUuid);
+    if (!client || !valid.length) return Promise.resolve({ completions: [], openCharges: [], paid: [] });
+    return Promise.all([
+      client.from('order_completions').select('order_id,status').in('order_id', valid),
+      client.from('order_charges').select('order_id').eq('status', 'sent').in('order_id', valid),
+      client.from(PAYMENTS_TABLE).select('order_id').eq('status', 'held').in('order_id', valid)
+    ]).then(function (results) {
+      results.forEach(function (result) { if (result.error) throw result.error; });
+      return { completions: results[0].data || [], openCharges: results[1].data || [], paid: results[2].data || [] };
+    });
   }
 
   function loadCompletions(messageIds) {
     var client = getSupabaseClient();
     var valid = (messageIds || []).filter(isUuid);
     if (!client || !valid.length) return Promise.resolve([]);
-    return client.from('order_completions').select('order_id,message_id,status').in('message_id', valid).then(function (result) {
+    return client.from('order_completions').select('order_id,message_id,status,evidence_path').in('message_id', valid).then(function (result) {
       if (result.error) throw result.error;
       return result.data || [];
     });
@@ -908,6 +961,11 @@
     requestOrderCompletion: requestOrderCompletion,
     approveOrderCompletion: approveOrderCompletion,
     loadCompletions: loadCompletions,
+    contestOrderCompletion: contestOrderCompletion,
+    uploadOrderEvidence: uploadOrderEvidence,
+    getOrderEvidenceUrl: getOrderEvidenceUrl,
+    loadDisputeEvidence: loadDisputeEvidence,
+    loadOrderCompletionState: loadOrderCompletionState,
     confirmSandboxPayment: confirmSandboxPayment,
     requestSandboxCompletion: requestSandboxCompletion,
     releaseSandboxPayment: releaseSandboxPayment,
