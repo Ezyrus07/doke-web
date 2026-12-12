@@ -42,15 +42,16 @@
     `<input type="radio" name="doke-review-${name}" id="doke-review-${name}-${value}" value="${value}"><label for="doke-review-${name}-${value}" aria-label="${legend}: ${value} de 5">★</label>`
   )).join('')}</fieldset>`;
 
-  const formBody = () => `${stars('rating', 'Nota geral')}
+  const formBody = () => `<div class="doke-chat-dialog__columns"><div>${stars('rating', 'Nota geral')}
     <p class="doke-chat-dialog__empty" data-review-score-label aria-live="polite">Toque nas estrelas para avaliar</p>
     <p class="doke-chat-dialog__section">Habilidades (opcional)</p>
     ${SKILLS.map(([key, label]) => stars(key, label, ' doke-chat-dialog__stars--row')).join('')}
+    </div><div>
     <div class="doke-chat-dialog__chips" role="group" aria-label="O que se destacou">${TAGS.map((tag) => (
       `<label class="doke-chat-dialog__chip"><input type="checkbox" name="doke-review-tag" value="${tag}"><span>${tag}</span></label>`
     )).join('')}</div>
     <textarea class="doke-chat-dialog__text" rows="3" maxlength="1000" aria-label="Comentário (opcional)" placeholder="Como foi sua experiência? (opcional)"></textarea>
-    <p class="doke-chat-dialog__empty">Depois de enviada, não dá para editar.</p>`;
+    <p class="doke-chat-dialog__empty">Depois de enviada, não dá para editar.</p></div></div>`;
 
   const score = (dialog, name) => Number(dialog.querySelector(`input[name="doke-review-${name}"]:checked`)?.value) || 0;
 

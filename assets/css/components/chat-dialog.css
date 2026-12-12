@@ -224,6 +224,32 @@
   margin-block: 18px;
 }
 
+@media (min-width: 720px) {
+  .doke-chat-dialog__panel--review {
+    inline-size: min(820px, 100%);
+  }
+
+  .doke-chat-dialog__panel--review .doke-chat-dialog__columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  /* O comentário ocupa a altura que sobra na coluna da direita. */
+  .doke-chat-dialog__panel--review .doke-chat-dialog__columns > div:last-child {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .doke-chat-dialog__panel--review .doke-chat-dialog__text {
+    flex: 1;
+  }
+
+  .doke-chat-dialog__panel--review .doke-chat-dialog__chips {
+    margin-block-start: 0;
+  }
+}
+
 @media (min-width: 600px) {
   .doke-chat-dialog__panel--review {
     padding: 32px;
