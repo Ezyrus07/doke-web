@@ -55,6 +55,11 @@ const context = vm.createContext({ window, localStorage, console, setTimeout, cl
   assert(!page.includes('repositories?.finance'), 'Chat must not read a repository name that does not exist.');
   assert(page.includes('window.Doke?.financeRepository'), 'Chat must use the exposed finance repository.');
 
+  const checkout = read('assets/js/pages/pagamento-profissional.js');
+  assert(page.includes('openPaymentPageForCharge(quoteMessage, "quote")'), 'Pay must open the payment page.');
+  assert(checkout.includes("pageParams.get('source') === 'quote'"), 'Payment page must accept a quote checkout.');
+  assert(checkout.includes('finance.payQuoteSandbox(orderId, quoteCents)'), 'Payment page must pay the stored quote.');
+
   // Sucesso: só o pedido e o valor mostrado são enviados.
   await finance.payQuoteSandbox(ORDER_ID, 28000);
   assert.strictEqual(calls[0].name, 'staging-finance-sandbox');

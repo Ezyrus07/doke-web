@@ -286,7 +286,7 @@
       };
     }
     if (message.serverProposal) {
-      const payable = message[VERIFIED_QUOTE]?.cents > 0 && Boolean(window.Doke?.financeRepository?.payQuoteSandbox);
+      const payable = message[VERIFIED_QUOTE]?.cents > 0;
       return {
         label: "Proposta recebida",
         status: "Aguardando pagamento",
@@ -2486,7 +2486,7 @@
       });
     };
 
-    const openPaymentPageForCharge = (message) => {
+    const openPaymentPageForCharge = (message, source = "chat") => {
       if (!message) return;
       const conversation = conversations[activeId];
       const orderId = conversation?.order?.id || conversation?.orderId || pageParams.get('order') || '';
@@ -2494,7 +2494,7 @@
       if (orderId) params.set('order', orderId);
       if (activeId) params.set('conversation', activeId);
       if (message.id) params.set('message', message.id);
-      params.set('source', 'chat');
+      params.set('source', source);
       const target = `pagamento-profissional.html?${params.toString()}`;
       if (window.DokeNavigate && typeof window.DokeNavigate === 'function') {
         window.DokeNavigate(target);
@@ -3104,38 +3104,6 @@
         proposalOrders.delete(key);
         console.warn("[DokeMessages:proposalBudget]", error);
       });
-    };
-
-    const payActiveQuote = async (button) => {
-      const id = activeId;
-      const conversation = conversations[id];
-      const message = conversation?.messages?.[Number(button.closest("[data-message-index]")?.dataset.messageIndex ?? -1)];
-      const orderId = conversation?.order?.id || conversation?.orderId;
-      const finance = window.Doke?.financeRepository;
-      const cents = message?.[VERIFIED_QUOTE]?.cents;
-      if (!cents || !orderId || !finance?.payQuoteSandbox) return;
-      const confirmed = await window.DokeChatDialog.confirm({
-        title: "Pagar proposta",
-        text: `Pagar ${message.amount} em modo de teste? Nenhum valor real é cobrado.`,
-        confirmText: "Pagar"
-      });
-      if (!confirmed) return;
-      button.disabled = true;
-      try {
-        const result = await finance.payQuoteSandbox(orderId, cents);
-        proposalOrders.set(`${orderId}:in_progress`, {
-          cents: Number(result?.payment?.charged_amount_cents) || 0,
-          paid: true
-        });
-        conversation.order = Object.assign({}, conversation.order, { status: "in_progress" });
-        conversation.status = "in_progress";
-        showCopyToast("Pagamento de teste confirmado");
-        if (activeId === id) renderThread(id, { scrollTo: "preserve" });
-      } catch (error) {
-        console.warn("[DokeMessages:payQuote]", error);
-        button.disabled = false;
-        showCopyToast("Não foi possível pagar. Recarregue a conversa e tente novamente.");
-      }
     };
 
     const renderThread = (id, options = {}) => {
@@ -4656,7 +4624,8 @@
       const payQuoteButton = event.target.closest("[data-message-pay-quote]");
       if (payQuoteButton) {
         event.preventDefault();
-        payActiveQuote(payQuoteButton);
+        const quoteMessage = conversations[activeId]?.messages?.[Number(bubble?.dataset.messageIndex ?? -1)];
+        if (quoteMessage?.[VERIFIED_QUOTE]) openPaymentPageForCharge(quoteMessage, "quote");
         return;
       }
 
