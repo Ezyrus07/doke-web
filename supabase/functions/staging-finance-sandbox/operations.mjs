@@ -2,7 +2,7 @@ export const STAGING_PROJECT_REF = 'zwkczgewzbsorbrjuzpb';
 
 export const normalizeAction = (value) => {
   const action = String(value || '').trim().toLowerCase().replace(/-/g, '_');
-  return ['create_charge', 'pay_charge', 'pay_quote', 'hold_payment', 'request_completion', 'release_payment'].includes(action) ? action : '';
+  return ['request_order_completion', 'approve_order_completion', 'create_charge', 'pay_charge', 'pay_quote', 'hold_payment', 'request_completion', 'release_payment'].includes(action) ? action : '';
 };
 
 export const normalizePayload = (value) => value && typeof value === 'object' && !Array.isArray(value)
@@ -50,6 +50,8 @@ export const normalizeSandboxError = (error) => {
     'DOKE_FINANCE_SANDBOX_QUOTE_EXPIRED',
     'DOKE_FINANCE_SANDBOX_QUOTE_CHANGED',
     'DOKE_FINANCE_SANDBOX_CHARGE_OPEN',
+    'DOKE_FINANCE_SANDBOX_COMPLETION_REQUESTED',
+    'DOKE_FINANCE_SANDBOX_PAYMENT_REQUIRED',
   ].find((code) => source.includes(code));
   return known || 'DOKE_FINANCE_SANDBOX_OPERATION_FAILED';
 };

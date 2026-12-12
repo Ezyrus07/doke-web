@@ -31,13 +31,18 @@ assert(edge.includes('authClient.auth.getUser()'), 'Edge Function must derive th
 assert(edge.includes('projectRefFromUrl(supabaseUrl) !== STAGING_PROJECT_REF'), 'Edge Function must fail closed outside staging.');
 assert(edge.includes('p_actor_id: actor.id'), 'Edge Function must supply the server-derived actor id.');
 assert(!edge.includes('body.actorId') && !edge.includes('payload.actorId'), 'Actor id must not be accepted from the request body.');
-assert(operations.includes("['create_charge', 'pay_charge', 'pay_quote', 'hold_payment', 'request_completion', 'release_payment']"), 'Edge action allowlist is incomplete.');
+assert(operations.includes("['request_order_completion', 'approve_order_completion', 'create_charge', 'pay_charge', 'pay_quote', 'hold_payment', 'request_completion', 'release_payment']"), 'Edge action allowlist is incomplete.');
 
 // Cobrança extra: tabela própria, só leitura para participantes, escrita só pelo servidor.
 const extraCharge = read('supabase/migrations/20261212130000_staging_finance_sandbox_extra_charge.sql');
 assert(extraCharge.includes('alter table public.order_charges enable row level security;'), 'Charges must have RLS.');
 assert(extraCharge.includes('revoke all on table public.order_charges from public, anon, authenticated;'), 'Browser roles must not write charges.');
 assert(extraCharge.includes('DOKE_FINANCE_SANDBOX_PROFESSIONAL_REQUIRED') && extraCharge.includes('DOKE_FINANCE_SANDBOX_CLIENT_REQUIRED'), 'Charge actors must be checked.');
+
+// Conclusão: registro só do servidor e trava de status no banco.
+const completion = read('supabase/migrations/20261212150000_staging_finance_sandbox_order_completion.sql');
+assert(completion.includes('revoke all on table public.order_completions from public, anon, authenticated;'), 'Browser roles must not write completions.');
+assert(completion.includes('DOKE_ORDER_APPROVAL_REQUIRED') && completion.includes('DOKE_ORDER_PAYMENT_REQUIRED'), 'Status changes must require payment and approval.');
 
 const quotePayment = read('supabase/migrations/20261212120000_staging_finance_sandbox_quote_payment.sql');
 assert(quotePayment.includes('p_actor_id <> v_order.client_id'), 'Only the order client may pay a quote.');

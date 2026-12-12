@@ -1310,7 +1310,7 @@ function extractIdempotencyKey(payload, options) {
     var actorLinked = actor.role === 'client' ? isOrderClient(actor, order) : canProfessionalActOnOrder(actor, order);
     if (!actorLinked) return false;
     var status = normalizeStatusToken(order.status || 'pending');
-    if (['pending', 'accepted', 'quoted', 'in_progress'].indexOf(status) === -1) return false;
+    if (['pending', 'accepted', 'quoted'].indexOf(status) === -1) return false;
     var paymentStatus = normalizeText(order.paymentStatus || order.escrowStatus || 'pending').toLowerCase();
     if (normalizeText(order.paymentId || '') || ['held', 'paid', 'confirmed', 'released', 'refunded'].indexOf(paymentStatus) !== -1) return false;
     return !hasActiveDispute(order);

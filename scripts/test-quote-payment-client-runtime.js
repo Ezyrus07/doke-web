@@ -62,6 +62,9 @@ const context = vm.createContext({ window, localStorage, console, setTimeout, cl
   assert(checkout.includes('finance.payChargeSandbox(paymentContext.messageId, quoteCents)'), 'Payment page must pay the stored charge.');
   assert(page.includes('finance.createChargeSandbox(orderId,'), 'Charge must be created by the server.');
 
+  assert(page.includes('finance.requestOrderCompletion(orderId)'), 'Completion must be requested on the server.');
+  assert(page.includes('finance.approveOrderCompletion(orderId, cents)'), 'Approval must send the total that was shown.');
+
   // Sucesso: só o pedido e o valor mostrado são enviados.
   await finance.payQuoteSandbox(ORDER_ID, 28000);
   assert.strictEqual(calls[0].name, 'staging-finance-sandbox');

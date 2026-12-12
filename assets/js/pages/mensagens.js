@@ -94,6 +94,8 @@
     }
     return null;
   };
+  const getCompletionNotice = (conversation) => (conversation?.messages || [])
+    .find((message) => message[VERIFIED_QUOTE]?.completion) || null;
   const getFinancialActionKind = (conversation) => {
     const user = getCurrentUser();
     if (!conversation || !user?.id || !isProfessionalConversationView(conversation)) return "";
@@ -101,6 +103,7 @@
     const order = getConversationOrder(conversation);
     if (normalizeStatusToken(order.status) !== "in_progress") return "";
     if (!window.Doke?.financeRepository?.createChargeSandbox) return "";
+    if (getCompletionNotice(conversation)) return "";
     // Uma cobrança em aberto por vez; o servidor confere de novo ao enviar.
     const open = (conversation.messages || []).some((message) => message[VERIFIED_QUOTE]?.charge && !message[VERIFIED_QUOTE].paid);
     return open ? "" : "charge";
@@ -203,6 +206,31 @@
     const orderStatus = getOrderStatus(conversation);
     const rejected = orderStatus === "cancelled" && conversation?.order?.cancellationType === "proposal_rejected";
     const approved = Boolean(conversation?.order?.proposalApprovedAt) || ["in_progress", "completed"].includes(orderStatus);
+
+    if (message[VERIFIED_QUOTE]?.completion) {
+      const { approved, cents } = message[VERIFIED_QUOTE];
+      return {
+        label: "Conclusão do serviço",
+        status: approved ? "Aprovado" : "Aguardando aprovação",
+        state: approved ? "approved" : "pending",
+        kicker: approved ? "Valor liberado" : "Valor retido na Kontrat",
+        text: approved
+          ? "O cliente aprovou o serviço e o pagamento foi liberado."
+          : professionalView
+            ? "Aguardando o cliente conferir e aprovar o serviço."
+            : "O profissional informou que terminou. Aprove só se o serviço foi entregue.",
+        details: ["Pagamento de teste"],
+        note: approved
+          ? "Nenhum valor real foi movimentado."
+          : professionalView
+            ? "O valor é liberado quando o cliente aprovar."
+            : "Ao aprovar, o valor vai para o profissional e não dá para desfazer. Contestar chega na próxima entrega.",
+        actionHtml: approved || professionalView
+          ? `<span class="message-bubble__charge-meta">${approved ? "Pedido concluído" : "Aguardando o cliente"}</span>`
+          : `<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-approve-completion${cents > 0 ? "" : " disabled"}>Aprovar e liberar</button><button class="message-bubble__charge-pay doke-btn doke-btn--ghost" type="button" disabled>Contestar</button>`,
+        passive: approved || professionalView
+      };
+    }
 
     if (message[VERIFIED_QUOTE]?.charge) {
       const paid = Boolean(message[VERIFIED_QUOTE]?.paid);
@@ -334,8 +362,8 @@
       kicker: "Proposta para aprovação",
       text: message.text || "Revise os valores e escolha aprovar ou recusar a proposta.",
       details: ["Valor proposto", message.installments || "À vista"],
-      note: "A aprovação libera o atendimento, mas não confirma pagamento.",
-      actionHtml: '<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-approve-proposal>Aprovar proposta</button><button class="message-bubble__charge-pay doke-btn doke-btn--ghost" type="button" data-message-reject-proposal>Recusar proposta</button>',
+      note: "O atendimento é liberado depois do pagamento.",
+      actionHtml: '<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-approve-proposal>Pagar proposta</button><button class="message-bubble__charge-pay doke-btn doke-btn--ghost" type="button" data-message-reject-proposal>Recusar proposta</button>',
       passive: false
     };
   };
@@ -2288,6 +2316,10 @@
       );
       const canQuote = canTransitionConversationOrder(conversation, 'quoted');
       const canApproveProposal = canTransitionConversationOrder(conversation, 'in_progress');
+      // Só o profissional de um pedido pago e sem conclusão pedida vê o botão de concluir.
+      const canComplete = professionalView && orderStatus === 'in_progress' && !getCompletionNotice(conversation)
+        && (conversation.messages || []).some((message) => message[VERIFIED_QUOTE]?.paid);
+      const openCharge = (conversation.messages || []).some((message) => message[VERIFIED_QUOTE]?.charge && !message[VERIFIED_QUOTE].paid);
       const financialActionKind = getFinancialActionKind(conversation);
       const schedulePresentation = getCanonicalSchedulePresentation(order);
       const included = splitOrderItems(order.serviceIncludedItems).slice(0, 3);
@@ -2319,8 +2351,8 @@
         primaryLabel = 'Enviar cobrança';
         primaryClass = 'doke-btn--primary';
         primaryAttrs = 'data-messages-charge-action';
-      } else if (canApproveProposal) {
-        primaryLabel = 'Aprovar proposta';
+      } else if (canApproveProposal && getPayableQuote(conversation)) {
+        primaryLabel = 'Pagar proposta';
         primaryClass = 'doke-btn--primary';
         primaryAttrs = 'data-messages-approve-proposal';
       } else if (orderStatus === 'accepted' || orderStatus === 'conversation' || orderStatus === 'responded') {
@@ -2328,7 +2360,9 @@
       } else if (orderStatus === 'quoted') {
         primaryLabel = professionalView ? 'Proposta enviada' : 'Ver proposta';
       } else if (orderStatus === 'in_progress') {
-        primaryLabel = getConversationChargeMessage(conversation) ? 'Cobrança enviada' : 'Em atendimento';
+        primaryLabel = getCompletionNotice(conversation)
+          ? (professionalView ? 'Aguardando aprovação' : 'Aguardando sua aprovação')
+          : getConversationChargeMessage(conversation) ? 'Cobrança enviada' : 'Em atendimento';
       } else if (orderStatus === 'completed') {
         primaryLabel = 'Pedido concluído';
       }
@@ -2365,7 +2399,9 @@
             ${canDecline ? `<button class="messages-order-card__button doke-btn doke-btn--ghost" type="button" data-messages-decline-order>${professionalView ? "Recusar" : "Recusar proposta"}</button>` : ""}
             ${canCancelBeforePayment ? `<button class="messages-order-card__button doke-btn doke-btn--ghost" type="button" data-messages-cancel-order>Cancelar pedido</button>` : ""}
             <button class="messages-order-card__button doke-btn ${primaryClass}" type="button" ${primaryAttrs}>${primaryLabel}</button>
+            ${canComplete ? `<button class="messages-order-card__button doke-btn doke-btn--ghost" type="button" data-messages-complete-order${openCharge ? " disabled" : ""}>Marcar como concluído</button>` : ""}
           </div>
+          ${canComplete && openCharge ? `<p class="messages-order-card__notice">Aguarde o pagamento da cobrança em aberto para concluir.</p>` : ""}
         </div>
       </section>
     `;
@@ -2396,38 +2432,15 @@
       });
     };
 
-    const approveActiveProposal = (trigger) => {
-      const conversation = conversations[activeId];
-      const ordersService = window.Doke?.services?.orders;
-      if (!conversation || typeof ordersService?.approveProposal !== 'function') {
-        showCopyToast("A aprovação da proposta está indisponível. Recarregue a página e tente novamente.");
-        return Promise.resolve(null);
-      }
-      if (!canTransitionConversationOrder(conversation, 'in_progress')) {
-        renderThread(activeId, { scrollTo: "preserve" });
-        showCopyToast("Esta proposta já não pode ser aprovada.");
-        return Promise.resolve(null);
-      }
-
-      if (trigger) {
-        trigger.disabled = true;
-        trigger.setAttribute('aria-busy', 'true');
-      }
-      return updateOrderFromConversation('in_progress', { approvalSource: 'messages-proposal' }).then((order) => {
-        if (conversation) {
-          conversation.lastSeen = order?.statusLabel || 'Proposta aprovada';
-          conversation.lastMessage = 'Proposta aprovada pelo cliente';
-        }
-        return persistConversationState(activeId).then(() => {
-          renderThread(activeId, { scrollTo: "preserve" });
-          showCopyToast("Proposta aprovada. O atendimento foi liberado.");
-          return order;
-        });
-      }).catch((error) => {
-        renderThread(activeId, { scrollTo: "preserve" });
-        showCopyToast(error?.message || "Não foi possível aprovar a proposta.");
-        return null;
-      });
+    // Aprovar uma proposta é pagar por ela: o pedido só começa com o valor retido.
+    const getPayableQuote = (conversation) => (conversation?.messages || []).find((message) => {
+      const quote = message[VERIFIED_QUOTE];
+      return quote && !quote.charge && !quote.completion && !quote.paid;
+    }) || null;
+    const payActiveProposal = () => {
+      const quoteMessage = getPayableQuote(conversations[activeId]);
+      if (quoteMessage) openPaymentPageForCharge(quoteMessage, "quote");
+      else showCopyToast("Não foi possível localizar a proposta. Recarregue a conversa.");
     };
 
     const rejectActiveProposal = (trigger) => {
@@ -3177,10 +3190,111 @@
       });
     };
 
+    // Conclusão: o aviso só vira cartão se o registro do servidor apontar para essa mensagem.
+    const completionRows = new Map();
+    const completionReads = new Set();
+    const showCompletionCards = (id, conversation) => {
+      const finance = window.Doke?.financeRepository;
+      if (!finance?.loadCompletions || !Array.isArray(conversation?.messages)) return;
+      const fromProfessional = isProfessionalConversationView(conversation);
+      const unknown = [];
+      conversation.messages.forEach((message) => {
+        if (!message[VERIFIED_QUOTE]?.completion && !/^Serviço concluído\. Confira/.test(String(message.text || ""))) return;
+        if (Boolean(message.mine) !== fromProfessional) return;
+        const messageId = String(message.remoteId || message.id || "");
+        const row = completionRows.get(messageId);
+        if (row === null) return;
+        if (!row || (row.status === "requested" && Date.now() - row.readAt > 15000)) unknown.push(messageId);
+        if (!row) return;
+        Object.assign(message, {
+          type: "proposal",
+          financialKind: "proposal",
+          amount: (row.cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }),
+          text: ""
+        });
+        message[VERIFIED_QUOTE] = { completion: true, cents: row.cents, approved: row.status === "approved" };
+      });
+      const pending = unknown.filter((messageId) => !completionReads.has(messageId));
+      if (!pending.length) return;
+      pending.forEach((messageId) => completionReads.add(messageId));
+      Promise.all([finance.loadCompletions(pending), finance.loadPayments({ fresh: true })]).then(([rows, payments]) => {
+        pending.forEach((messageId) => {
+          const row = rows.find((item) => item.message_id === messageId);
+          const cents = (payments || []).filter((payment) => (
+            row && String(payment.orderId) === String(row.order_id) && payment.syncStatus === "synced"
+            && ["held", "released"].includes(normalizeStatusToken(payment.status))
+          )).reduce((total, payment) => total + Math.round(Number(payment.chargedAmount || payment.amount || 0) * 100), 0);
+          completionRows.set(messageId, row ? { ...row, cents, readAt: Date.now() } : null);
+          completionReads.delete(messageId);
+        });
+        if (activeId === id) renderThread(id, { scrollTo: "preserve" });
+      }).catch((error) => {
+        pending.forEach((messageId) => completionReads.delete(messageId));
+        console.warn("[DokeMessages:completion]", error);
+      });
+    };
+
+    const requestCompletion = async (button) => {
+      const conversationId = activeId;
+      const conversation = conversations[conversationId];
+      const orderId = conversation?.order?.id || conversation?.orderId;
+      const finance = window.Doke?.financeRepository;
+      if (!orderId || !finance?.requestOrderCompletion) return;
+      const confirmed = await window.DokeChatDialog.confirm({
+        title: "Marcar como concluído",
+        text: "O cliente vai conferir o serviço e aprovar para liberar o pagamento.",
+        confirmText: "Marcar como concluído"
+      });
+      if (!confirmed) return;
+      button.disabled = true;
+      try {
+        const result = await finance.requestOrderCompletion(orderId);
+        if (result.body) {
+          conversations[conversationId]?.messages.push({ id: result.completion.message_id, text: result.body, mine: true, createdAt: result.completion.requested_at });
+        }
+        if (activeId === conversationId) renderThread(conversationId, { scrollTo: "end" });
+        showCopyToast("Conclusão enviada ao cliente.");
+      } catch (error) {
+        console.warn("[DokeMessages:requestCompletion]", error);
+        button.disabled = false;
+        showCopyToast("Não foi possível marcar como concluído. Recarregue e confira se há cobrança em aberto.");
+      }
+    };
+
+    const approveCompletion = async (button, message) => {
+      const conversationId = activeId;
+      const conversation = conversations[conversationId];
+      const orderId = conversation?.order?.id || conversation?.orderId;
+      const finance = window.Doke?.financeRepository;
+      const cents = Number(message?.[VERIFIED_QUOTE]?.cents) || 0;
+      if (!orderId || !cents || !finance?.approveOrderCompletion) return;
+      const confirmed = await window.DokeChatDialog.confirm({
+        title: "Aprovar e liberar",
+        text: `${message.amount} vai para o profissional. Essa ação não pode ser desfeita.`,
+        confirmText: "Aprovar"
+      });
+      if (!confirmed) return;
+      button.disabled = true;
+      try {
+        await finance.approveOrderCompletion(orderId, cents);
+        completionRows.clear();
+        syncConversationOrderStatus(conversations[conversationId], { ...conversation.order, status: "completed" });
+        if (activeId === conversationId) renderThread(conversationId, { scrollTo: "preserve" });
+        showCopyToast("Serviço aprovado. Pagamento liberado.");
+      } catch (error) {
+        console.warn("[DokeMessages:approveCompletion]", error);
+        completionRows.clear();
+        button.disabled = false;
+        renderThread(activeId, { scrollTo: "preserve" });
+        showCopyToast("Não foi possível aprovar. Recarregue a conversa e tente novamente.");
+      }
+    };
+
     const renderThread = (id, options = {}) => {
       const conversation = conversations[id];
       showServerProposalCard(id, conversation);
       showServerChargeCards(id, conversation);
+      showCompletionCards(id, conversation);
       if (!conversation || !threadBody) {
         renderEmptyThread();
         return;
@@ -4020,6 +4134,13 @@
       const proposalButton = event.target.closest("[data-messages-proposal-action]");
       const chargeActionButton = event.target.closest("[data-messages-charge-action]");
       const financialActionButton = proposalButton || chargeActionButton;
+      const completeButton = event.target.closest("[data-messages-complete-order]");
+      if (completeButton && root.contains(completeButton)) {
+        event.preventDefault();
+        event.stopPropagation();
+        requestCompletion(completeButton);
+        return;
+      }
       if (financialActionButton && root.contains(financialActionButton)) {
         event.preventDefault();
         event.stopPropagation();
@@ -4044,7 +4165,7 @@
       if (approveProposalButton && root.contains(approveProposalButton)) {
         event.preventDefault();
         event.stopPropagation();
-        approveActiveProposal(approveProposalButton);
+        payActiveProposal();
         return;
       }
 
@@ -4682,7 +4803,7 @@
       const approveProposalButton = event.target.closest("[data-message-approve-proposal]");
       if (approveProposalButton) {
         event.preventDefault();
-        approveActiveProposal(approveProposalButton);
+        payActiveProposal();
         return;
       }
 
@@ -4690,6 +4811,13 @@
       if (rejectProposalButton) {
         event.preventDefault();
         rejectActiveProposal(rejectProposalButton);
+        return;
+      }
+
+      const approveCompletionButton = event.target.closest("[data-message-approve-completion]");
+      if (approveCompletionButton) {
+        event.preventDefault();
+        approveCompletion(approveCompletionButton, conversations[activeId]?.messages?.[Number(bubble?.dataset.messageIndex ?? -1)]);
         return;
       }
 

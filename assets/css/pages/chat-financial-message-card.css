@@ -155,6 +155,7 @@ body[data-page="mensagens"] .message-bubble__charge-details span {
 
 body[data-page="mensagens"] .message-bubble__charge-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -192,6 +193,7 @@ body[data-page="mensagens"] .message-bubble__charge-pay {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: 0 0 auto;
   min-block-size: 40px;
   padding: 0 18px;
   border: 0;

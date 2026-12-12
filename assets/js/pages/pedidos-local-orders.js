@@ -621,7 +621,7 @@
         ${canDeclineOrder ? `<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-decline="${id}"><span>Recusar</span></button>` : ``}
         ` : canApproveProposal || canRejectProposal ? `
         <button class="order-card__button order-card__button--tertiary doke-btn doke-btn--ghost" type="button" data-order-open="details"><span>Ver detalhes</span></button>
-        ${canApproveProposal ? `<button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-approve-proposal="${id}"><span>Aprovar proposta</span></button>` : ``}
+        ${canApproveProposal ? `<button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-open="chat"><span>Pagar proposta</span></button>` : ``}
         ${canRejectProposal ? `<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-reject-proposal="${id}"><span>Recusar proposta</span></button>` : ``}
         ` : `
         ${['pending', 'cancelled'].includes(normalizedOrderStatus) ? '' : `<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-open="chat" aria-label="${['cancelled', 'completed'].includes(order.status) ? 'Histórico da conversa' : 'Abrir conversa'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-5 3V11.5A7.5 7.5 0 0 1 10.5 4h3a7.5 7.5 0 0 1 7.5 7.5Z"></path></svg><span>${escapeHtml(getPrimaryActionLabel(order, professionalView))}</span></button>`}
@@ -1010,11 +1010,10 @@
   }
 
   document.addEventListener('click', function (event) {
-    var approveButton = event.target && event.target.closest && event.target.closest('[data-order-approve-proposal]');
     var rejectButton = event.target && event.target.closest && event.target.closest('[data-order-reject-proposal]');
-    if (!approveButton && !rejectButton) return;
+    if (!rejectButton) return;
 
-    var orderId = approveButton ? approveButton.dataset.orderApproveProposal : rejectButton.dataset.orderRejectProposal;
+    var orderId = rejectButton.dataset.orderRejectProposal;
     var ordersService = Doke.services && Doke.services.orders;
     if (!orderId || !ordersService) return;
 
@@ -1022,27 +1021,10 @@
     event.stopPropagation();
 
     getOrderForTransition(orderId).then(function (order) {
-      var targetStatus = approveButton ? 'in_progress' : 'cancelled';
-      if (!order || !canTransitionOrder(order, targetStatus)) {
+      if (!order || !canTransitionOrder(order, 'cancelled')) {
         scheduleRender({ force: true });
         window.DokeDialog.alert('Esta proposta já não pode ser alterada.');
         return;
-      }
-
-      if (approveButton) {
-        if (typeof ordersService.approveProposal !== 'function') throw new Error('Aprovação de proposta indisponível.');
-        var approveLabel = approveButton.querySelector('span') || approveButton;
-        approveButton.disabled = true;
-        approveButton.setAttribute('aria-disabled', 'true');
-        approveLabel.textContent = 'Aprovando...';
-        return ordersService.approveProposal(orderId, { approvalSource: 'orders-list' }).then(function () {
-          scheduleRender({ force: true });
-        }).catch(function (error) {
-          approveButton.disabled = false;
-          approveButton.removeAttribute('aria-disabled');
-          approveLabel.textContent = 'Aprovar proposta';
-          window.DokeDialog.alert(error && error.message ? error.message : 'Não foi possível aprovar a proposta.');
-        });
       }
 
       if (typeof ordersService.rejectProposal !== 'function') throw new Error('Recusa de proposta indisponível.');

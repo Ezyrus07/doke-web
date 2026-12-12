@@ -612,6 +612,24 @@
     });
   }
 
+  function requestOrderCompletion(orderId) {
+    return callFinanceSandbox('request_order_completion', { orderId: orderId });
+  }
+
+  function approveOrderCompletion(orderId, expectedAmountCents) {
+    return callFinanceSandbox('approve_order_completion', { orderId: orderId, expectedAmountCents: expectedAmountCents });
+  }
+
+  function loadCompletions(messageIds) {
+    var client = getSupabaseClient();
+    var valid = (messageIds || []).filter(isUuid);
+    if (!client || !valid.length) return Promise.resolve([]);
+    return client.from('order_completions').select('order_id,message_id,status').in('message_id', valid).then(function (result) {
+      if (result.error) throw result.error;
+      return result.data || [];
+    });
+  }
+
   function confirmSandboxPayment(payload) {
     return runSandboxOperation('hold_payment', payload);
   }
@@ -887,6 +905,9 @@
     createChargeSandbox: createChargeSandbox,
     payChargeSandbox: payChargeSandbox,
     loadCharges: loadCharges,
+    requestOrderCompletion: requestOrderCompletion,
+    approveOrderCompletion: approveOrderCompletion,
+    loadCompletions: loadCompletions,
     confirmSandboxPayment: confirmSandboxPayment,
     requestSandboxCompletion: requestSandboxCompletion,
     releaseSandboxPayment: releaseSandboxPayment,
