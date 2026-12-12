@@ -106,12 +106,6 @@
       ready: '[data-budget-hydration-ready]',
       splash: '[data-budget-document-preloader]'
     }),
-    '/avaliacao-profissional.html': Object.freeze({
-      boundary: '[data-state-boundary="avaliacao-profissional"]',
-      pending: '[data-review-hydration-pending]',
-      ready: '[data-review-hydration-ready]',
-      splash: '[data-review-document-preloader]'
-    }),
     '/resultados.html': Object.freeze({
       boundary: '[data-state-boundary="resultados"]',
       skeleton: '[data-results-hydration-skeleton]',

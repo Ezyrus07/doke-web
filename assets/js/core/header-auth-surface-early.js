@@ -194,7 +194,7 @@
   function isProtectedPage() {
     return [
       'admin.html', 'admin-verificacao.html', 'anunciar-servico.html',
-      'avaliacao-profissional.html', 'carteira.html', 'configuracoes.html',
+      'carteira.html', 'configuracoes.html',
       'mensagens.html', 'meu-perfil.html', 'notificacoes.html', 'orcamento.html',
       'pagamento-profissional.html', 'pedidos.html', 'perfil-profissional.html',
       'tornar-profissional.html', 'verificacao-profissional.html'

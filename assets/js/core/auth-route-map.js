@@ -45,7 +45,6 @@
     'tornar-profissional.html',
     'verificacao-profissional.html',
     'pagamento-profissional.html',
-    'avaliacao-profissional.html',
     'comunidade-interna.html'
   ]);
 

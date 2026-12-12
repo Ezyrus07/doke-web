@@ -3,7 +3,7 @@
 
   var supportedPages = [
     'orcamento', 'anunciar-servico', 'tornar-profissional',
-    'verificacao-profissional', 'pagamento-profissional', 'avaliacao-profissional'
+    'verificacao-profissional', 'pagamento-profissional'
   ];
 
   function pageIsSupported() {

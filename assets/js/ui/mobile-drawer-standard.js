@@ -61,7 +61,6 @@
     pedidos: 'orders',
     orcamento: 'orders',
     'pagamento-profissional': 'orders',
-    'avaliacao-profissional': 'orders',
     mensagens: 'messages',
     notificacoes: 'notifications',
     novidades: 'notifications',

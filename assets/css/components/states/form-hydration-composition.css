@@ -101,40 +101,18 @@ body[data-page="verificacao-profissional"] .doke-form-skeleton .doke-page-hydrat
 }
 body[data-page="verificacao-profissional"] .doke-form-skeleton__content,
 body[data-page="orcamento"] .doke-form-skeleton__content,
-body[data-page="avaliacao-profissional"] .doke-form-skeleton__content { padding: 0; }
 body[data-page="orcamento"] .doke-form-skeleton {
   --form-skeleton-card-padding: 24px;
   --form-skeleton-card-radius: 22px;
 }
 body[data-page="orcamento"] .doke-form-skeleton .doke-page-hydration-skeleton__form-layout { grid-template-columns: minmax(0,1fr); }
-body[data-page="avaliacao-profissional"] .doke-form-skeleton {
-  gap: inherit;
-  --form-skeleton-card-padding: clamp(24px, 3vw, 34px);
-  --form-skeleton-card-radius: 14px;
-  --form-skeleton-card-shadow: none;
-}
-body[data-page="avaliacao-profissional"] .doke-state-region--pending:has(> .doke-form-skeleton:not([hidden])) { gap: inherit; }
-body[data-page="avaliacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__intro { max-inline-size: 720px; min-block-size: 54px; }
-body[data-page="avaliacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__form-layout {
-  grid-template-columns: minmax(0,1fr) minmax(280px,320px);
-  gap: clamp(20px,2.4vw,30px);
-}
-body[data-page="avaliacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__side-card { padding: 20px; min-block-size: 179px; gap: 8px; }
-body[data-page="avaliacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__side-card .doke-form-skeleton__context { padding: 0; grid-template-columns: 44px minmax(0,1fr); gap: 8px; }
-body[data-page="avaliacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__side-card .doke-form-skeleton__context > :first-child { block-size: 44px; }
-body[data-page="avaliacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__side-card .doke-page-hydration-skeleton__line--title { block-size: 18px; }
 @media (min-width: 1200px) and (max-width: 1439px) {
-  body[data-page="avaliacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__intro { min-block-size: 56px; }
 }
 @media (min-width: 1440px) {
   .doke-form-skeleton .doke-page-hydration-skeleton__intro { min-block-size: 54px; }
   body[data-page="verificacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__intro { min-block-size: 88px; }
-  body[data-page="avaliacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__intro { min-block-size: 61px; }
 }
 @media (max-width: 1080px) {
-  body[data-page="avaliacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__form-layout { grid-template-columns: minmax(0,1fr); }
-  body[data-page="avaliacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__side-card { order: -1; min-block-size: 118px; grid-template-columns: minmax(0,1fr) minmax(0,260px); align-content: center; }
-  body[data-page="avaliacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__side-card > :first-child { grid-column: 1 / -1; }
 }
 @media (max-width: 1023px) {
   .doke-form-skeleton__rail { border-radius: 0; }
@@ -162,9 +140,6 @@ body[data-page="avaliacao-profissional"] .doke-form-skeleton .doke-page-hydratio
   }
   body:is([data-page="tornar-profissional"],[data-page="verificacao-profissional"]) .doke-form-skeleton { --form-skeleton-card-shadow: none; --form-skeleton-card-border: 1px solid transparent; }
   body:is([data-page="tornar-profissional"],[data-page="verificacao-profissional"]) .doke-form-skeleton .doke-page-hydration-skeleton__form-card { border-inline: 0; }
-  body[data-page="avaliacao-profissional"] .doke-form-skeleton { --form-skeleton-card-padding: 22px 18px; }
-  body[data-page="avaliacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__side-card { grid-template-columns: minmax(0,1fr); min-block-size: 173px; padding: 18px; }
 }
 @media (max-width: 430px) {
-  body[data-page="avaliacao-profissional"] .doke-form-skeleton .doke-page-hydration-skeleton__intro { min-block-size: 78px; }
 }

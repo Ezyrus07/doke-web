@@ -3876,26 +3876,6 @@
       return id ? `#${id}` : '#DK';
     };
 
-    const buildCompletionReviewUrl = (conversation, message) => {
-      const orderId = conversation?.order?.id || conversation?.orderId || pageParams.get('order') || '';
-      const params = new URLSearchParams();
-      if (orderId) params.set('order', orderId);
-      if (activeId) params.set('conversation', activeId);
-      if (message?.id) params.set('message', message.id);
-      params.set('source', 'chat');
-      return `avaliacao-profissional.html?${params.toString()}`;
-    };
-
-    const openReviewPageForCharge = (message) => {
-      const conversation = conversations[activeId] || {};
-      const target = buildCompletionReviewUrl(conversation, message);
-      if (window.DokeNavigate && typeof window.DokeNavigate === 'function') {
-        window.DokeNavigate(target);
-        return;
-      }
-      window.location.href = target;
-    };
-
     const populateCompletionModal = (conversation, message) => {
       const order = conversation?.order || {};
       const serviceTitle = order.serviceTitle || order.title || 'Pedido de serviço';
@@ -5078,17 +5058,6 @@
         return;
       }
 
-      const reviewButton = event.target.closest("[data-message-review]");
-      if (reviewButton) {
-        event.preventDefault();
-        const index = Number(bubble?.dataset.messageIndex || -1);
-        const conversation = conversations[activeId];
-        const currentMessage = conversation?.messages?.[index];
-        if (!currentMessage || !isChargeMessage(conversation, currentMessage)) return;
-        openReviewPageForCharge(currentMessage);
-        return;
-      }
-
       if (selectedMessageIndexes.size && bubble) {
         const index = Number(bubble.dataset.messageIndex || -1);
         if (selectedMessageIndexes.has(index)) {
@@ -5607,7 +5576,8 @@
     completionReview?.addEventListener('click', () => {
       const currentMessage = pendingCompletion?.message
         || conversations[pendingCompletion?.conversationId || activeId]?.messages?.[pendingCompletion?.messageIndex ?? -1];
-      if (currentMessage) openReviewPageForCharge(currentMessage);
+      const conversationId = pendingCompletion?.conversationId || activeId;
+      if (currentMessage) reviewOrder(conversations[conversationId]?.order?.id || conversations[conversationId]?.orderId);
     });
 
     completionModal?.addEventListener('click', (event) => {

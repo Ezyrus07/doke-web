@@ -17,7 +17,6 @@ const routes = [
   { file: 'perfil-cliente.html', page: 'perfil-cliente', root: '[data-state-boundary="perfil-cliente"]', loadingType: 'skeleton', loading: '[data-profile-hydration-skeleton]', ready: '[data-profile-hydration-ready]' },
   { file: 'configuracoes.html', page: 'configuracoes', root: '[data-state-boundary="configuracoes"]', loadingType: 'pending', loading: '[data-settings-hydration-pending]', ready: '[data-settings-hydration-ready]', readyMode: 'any' },
   { file: 'orcamento.html', page: 'orcamento', root: '[data-state-boundary="orcamento"]', loadingType: 'pending', loading: '[data-budget-hydration-pending]', ready: '[data-budget-hydration-ready]', readyMode: 'any' },
-  { file: 'avaliacao-profissional.html', page: 'avaliacao-profissional', root: '[data-state-boundary="avaliacao-profissional"]', loadingType: 'pending', loading: '[data-review-hydration-pending]', ready: '[data-review-hydration-ready]', readyMode: 'any' },
   { file: 'tornar-profissional.html', page: 'tornar-profissional', root: '[data-state-boundary="tornar-profissional"]', loadingType: 'pending', loading: '[data-professional-onboarding-hydration-pending]', ready: '[data-professional-onboarding-hydration-ready]', readyMode: 'any' },
   { file: 'verificacao-profissional.html', page: 'verificacao-profissional', root: '[data-state-boundary="verificacao-profissional"]', loadingType: 'pending', loading: '[data-professional-verification-hydration-pending]', ready: '[data-professional-verification-hydration-ready]', readyMode: 'any' }
 ];

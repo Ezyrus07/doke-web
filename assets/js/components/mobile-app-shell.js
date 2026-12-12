@@ -34,7 +34,6 @@
     'orcamento.html': { key: 'orcamento', active: 'orders', search: false, title: 'Orçamento' },
     'anunciar-servico.html': { key: 'anunciar-servico', active: 'profile', search: false, title: 'Anunciar serviço', compactSearchButton: true, hideSearchBar: true, hideLocation: true },
     'pagamento-profissional.html': { key: 'pagamento-profissional', active: 'orders', search: false, title: 'Pagamento', compactSearchButton: true, hideSearchBar: true, hideLocation: true },
-    'avaliacao-profissional.html': { key: 'avaliacao-profissional', active: 'orders', search: false, title: 'Avaliação', compactSearchButton: true, hideSearchBar: true, hideLocation: true }
   };
 
   /* Fallback-only presentation map. The navigation registry is the canonical runtime owner. */
@@ -53,7 +52,6 @@
     configuracoes: { leading: 'profile', actions: ['search-link'] },
     'anunciar-servico': { leading: 'back', backHref: 'owner-profile', actions: [] },
     'pagamento-profissional': { leading: 'back', backHref: 'pedidos.html', actions: [] },
-    'avaliacao-profissional': { leading: 'back', backHref: 'pedidos.html', actions: [] },
     'tornar-profissional': { leading: 'back', backHref: 'owner-profile', actions: [] },
     'verificacao-profissional': { leading: 'back', backHref: 'owner-profile', actions: [] }
   };

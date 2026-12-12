@@ -31,7 +31,7 @@
       group: 'principal',
       badgeKey: 'orders',
       surfaces: ['desktop-sidebar', 'mobile-drawer', 'mobile-bottom'],
-      activePaths: ['/pedidos.html', '/orcamento.html', '/pagamento-profissional.html', '/avaliacao-profissional.html']
+      activePaths: ['/pedidos.html', '/orcamento.html', '/pagamento-profissional.html']
     },
     {
       id: 'messages',
@@ -131,7 +131,6 @@
     'pedidos.html': { key: 'pedidos', search: false, title: 'Pedidos', hideSearchBar: true, mobileShell: { leading: 'profile', actions: ['search'] } },
     'orcamento.html': { key: 'orcamento', search: false, title: 'Orçamento', mobileShell: { leading: 'back', backHref: 'pedidos.html', actions: [] } },
     'pagamento-profissional.html': { key: 'pagamento-profissional', search: false, title: 'Pagamento', compactSearchButton: true, hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'back', backHref: 'pedidos.html', actions: [] } },
-    'avaliacao-profissional.html': { key: 'avaliacao-profissional', search: false, title: 'Avaliação', compactSearchButton: true, hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'back', backHref: 'pedidos.html', actions: [] } },
     'mensagens.html': { key: 'mensagens', search: false, title: 'Mensagens', mobileShell: { leading: 'profile', actions: ['search', 'notifications'] } },
     'notificacoes.html': { key: 'notificacoes', search: false, title: 'Notificações', compactSearchButton: true, hideSearchBar: true, bottomNav: false, mobileShell: { leading: 'profile', actions: ['search', 'filters'], inlineSearch: 'notifications' } },
     'novidades.html': { key: 'novidades', search: false, title: 'Novidades', bottomNav: false },

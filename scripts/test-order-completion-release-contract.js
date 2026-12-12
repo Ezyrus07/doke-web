@@ -153,7 +153,6 @@ function assertSourceContracts() {
   const messagesHtml = fs.readFileSync(path.join(projectRoot, 'mensagens.html'), 'utf8');
   const messagesSource = fs.readFileSync(path.join(projectRoot, 'assets/js/pages/mensagens.js'), 'utf8');
   const paymentPageSource = fs.readFileSync(path.join(projectRoot, 'assets/js/pages/pagamento-profissional.js'), 'utf8');
-  const reviewSource = fs.readFileSync(path.join(projectRoot, 'assets/js/pages/avaliacao-profissional.js'), 'utf8');
   const paymentServiceSource = fs.readFileSync(path.join(projectRoot, 'assets/js/services/payment-service.js'), 'utf8');
   const ordersSource = fs.readFileSync(path.join(projectRoot, 'assets/js/services/orders-service.js'), 'utf8');
   const walletSource = fs.readFileSync(path.join(projectRoot, 'assets/js/services/wallet-service.js'), 'utf8');
@@ -164,7 +163,6 @@ function assertSourceContracts() {
   assert(!messagesSource.includes("updateOrderFromConversation('completed'"), 'Chat não pode concluir pedido por mutação genérica.');
   assert(paymentPageSource.includes('paymentService.confirmCompletion'), 'Página de pagamento deve delegar conclusão ao payment-service.');
   assert(!paymentPageSource.includes('registerReceivableFromOrder'), 'Página de pagamento não pode liberar recebível diretamente.');
-  assert(!reviewSource.includes('registerReceivableFromOrder'), 'Avaliação não pode ser autoridade de liberação financeira.');
   assert(paymentServiceSource.includes('function requestCompletion(orderId, payload)'), 'Payment service deve expor solicitação de conclusão.');
   assert(paymentServiceSource.includes('function confirmCompletion(orderId, payload)'), 'Payment service deve expor confirmação e liberação.');
   assert(ordersSource.includes('function recordCompletionRequest(orderId, options)'), 'Orders service deve registrar solicitação de conclusão.');

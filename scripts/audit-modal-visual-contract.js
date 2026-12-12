@@ -139,10 +139,6 @@ const expectations = {
     ['payment-finish-modal__card', ['doke-modal-surface', 'doke-modal-surface--feedback']],
     ['payment-finish-actions', ['doke-modal-actions']]
   ],
-  'avaliacao-profissional.html': [
-    ['pro-review-success__card', ['doke-modal-surface', 'doke-modal-surface--feedback']],
-    ['pro-review-success__actions', ['doke-modal-actions']]
-  ],
   'anunciar-servico.html': [
     ['post-service-submit-state__card', ['doke-modal-surface', 'doke-modal-surface--feedback']],
     ['post-service-submit-state__actions', ['doke-modal-actions']]
@@ -170,7 +166,6 @@ for (const [file, marker] of [
   ['assets/css/pages/comunidade-foundation.css', 'comunidade.css'],
   ['assets/css/pages/novidades-foundation.css', 'novidades.css'],
   ['assets/css/pages/pagamento-profissional-foundation.css', 'pagamento-profissional.css'],
-  ['assets/css/pages/avaliacao-profissional-foundation.css', 'avaliacao-profissional.css'],
   ['assets/css/pages/anunciar-servico-foundation.css', 'anunciar-servico.css'],
   ['assets/css/pages/tornar-profissional-foundation.css', 'tornar-profissional.css'],
   ['assets/css/pages/resultados-foundation.css', 'search-results.css'],

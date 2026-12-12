@@ -93,12 +93,6 @@ const expectations = {
     ['professional-verification-submit-state', ['doke-overlay']],
     ['professional-verification-submit-state__card', ['doke-overlay__surface']],
   ],
-  'avaliacao-profissional.html': [
-    ['pro-review-success', ['doke-overlay']],
-    ['pro-review-success__backdrop', ['doke-overlay__backdrop']],
-    ['pro-review-success__card', ['doke-overlay__surface']],
-    ['pro-review-success__actions', ['doke-overlay__actions']],
-  ],
   'carteira.html': [
     ['wallet-modal', ['doke-overlay']],
     ['wallet-modal__scrim', ['doke-overlay__backdrop']],

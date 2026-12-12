@@ -9,7 +9,6 @@
   var SAFE_ROUTES = new Set([
     '/ajuda.html',
     '/anunciar-servico.html',
-    '/avaliacao-profissional.html',
     '/carteira.html',
     '/admin.html',
     '/admin-verificacao.html',
@@ -53,7 +52,6 @@
     '/notificacoes.html',
     '/carteira.html',
     '/orcamento.html',
-    '/avaliacao-profissional.html',
     '/resultados.html',
     '/detalhe-anuncio.html',
     '/meu-perfil.html',
@@ -82,7 +80,6 @@
     '/index.html': ['DokeInitHome'],
     '/resultados.html': ['DokeInitSearchFilterState', 'DokeInitSearchResults'],
     '/detalhe-anuncio.html': ['DokeInitDetailAd'],
-    '/avaliacao-profissional.html': ['DokeInitReview'],
     '/ajuda.html': ['DokeInitHelpCenter'],
     '/novidades.html': ['DokeInitNewsPage'],
     '/pedidos.html': ['DokeInitOrders'],

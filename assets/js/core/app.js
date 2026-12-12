@@ -172,7 +172,7 @@ const syncProfessionalSettingsIdentity = () => {
 };
 
 const REGISTERED_INTERNAL_VIEW_PATHS = Array.isArray(NAVIGATION_REGISTRY?.getInternalPaths?.()) ? NAVIGATION_REGISTRY.getInternalPaths() : [];
-const INTERNAL_VIEW_PATHS = new Set([...REGISTERED_INTERNAL_VIEW_PATHS, "/index.html", "/resultados.html", "/detalhe-anuncio.html", "/pedidos.html", "/mensagens.html", "/notificacoes.html", "/novidades.html", "/ajuda.html", "/carteira.html", "/admin.html", "/comunidade.html", "/comunidade-interna.html", "/pagamento-profissional.html", "/orcamento.html", "/avaliacao-profissional.html", "/anunciar-servico.html", "/meu-perfil.html", "/perfil-cliente.html", "/perfil-profissional.html", INTERNAL_PROFILE_PATH, "/configuracoes.html", "/tornar-profissional.html", "/verificacao-profissional.html", "/"]);
+const INTERNAL_VIEW_PATHS = new Set([...REGISTERED_INTERNAL_VIEW_PATHS, "/index.html", "/resultados.html", "/detalhe-anuncio.html", "/pedidos.html", "/mensagens.html", "/notificacoes.html", "/novidades.html", "/ajuda.html", "/carteira.html", "/admin.html", "/comunidade.html", "/comunidade-interna.html", "/pagamento-profissional.html", "/orcamento.html", "/anunciar-servico.html", "/meu-perfil.html", "/perfil-cliente.html", "/perfil-profissional.html", INTERNAL_PROFILE_PATH, "/configuracoes.html", "/tornar-profissional.html", "/verificacao-profissional.html", "/"]);
 const MESSAGES_VIEW_PATH = "/mensagens.html";
 const SIDEBAR_PRIMARY_VIEWS = ["/index.html", "/pedidos.html", "/notificacoes.html", "/comunidade.html", INTERNAL_PROFILE_PATH, "/configuracoes.html"];
 let sidebarViewsHinted = false;
@@ -836,7 +836,7 @@ const updateSidebarActiveState = (pathOverride = null) => {
   const registryActiveId = NAVIGATION_REGISTRY?.getActiveId?.(path) || "";
   const fallbackState = {
     home: path === "/index.html" || path === "/resultados.html" || path === "/detalhe-anuncio.html",
-    orders: path === "/pedidos.html" || path === "/orcamento.html" || path === "/pagamento-profissional.html" || path === "/avaliacao-profissional.html",
+    orders: path === "/pedidos.html" || path === "/orcamento.html" || path === "/pagamento-profissional.html",
     messages: path === "/mensagens.html",
     notifications: path === "/notificacoes.html" || path === "/novidades.html",
     communities: path === "/comunidade.html" || path === "/comunidade-interna.html",

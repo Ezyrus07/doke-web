@@ -20,7 +20,6 @@ const productionPages = [
   'auth/cadastro.html',
   'auth/esqueci-senha.html',
   'auth/login.html',
-  'avaliacao-profissional.html',
   'carteira.html',
   'comunidade.html',
   'configuracoes.html',
