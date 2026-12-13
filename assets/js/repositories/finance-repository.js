@@ -590,16 +590,16 @@
 
   // Sem releitura aqui: se o pagamento foi feito, uma falha ao atualizar a tela não pode parecer recusa.
   // O valor enviado só serve para o banco recusar se for diferente do orçamento gravado.
-  function payQuoteSandbox(orderId, expectedAmountCents) {
-    return callFinanceSandbox('pay_quote', { orderId: orderId, expectedAmountCents: expectedAmountCents });
+  function payQuoteSandbox(orderId, expectedAmountCents, method) {
+    return callFinanceSandbox('pay_quote', { orderId: orderId, expectedAmountCents: expectedAmountCents, method: method });
   }
 
   function createChargeSandbox(orderId, amountCents, description, installments) {
     return callFinanceSandbox('create_charge', { orderId: orderId, amountCents: amountCents, description: description, installments: installments });
   }
 
-  function payChargeSandbox(chargeId, expectedAmountCents) {
-    return callFinanceSandbox('pay_charge', { chargeId: chargeId, expectedAmountCents: expectedAmountCents });
+  function payChargeSandbox(chargeId, expectedAmountCents, method) {
+    return callFinanceSandbox('pay_charge', { chargeId: chargeId, expectedAmountCents: expectedAmountCents, method: method });
   }
 
   function loadCharges(ids) {

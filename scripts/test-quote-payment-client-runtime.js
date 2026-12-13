@@ -58,8 +58,8 @@ const context = vm.createContext({ window, localStorage, console, setTimeout, cl
   const checkout = read('assets/js/pages/pagamento-profissional.js');
   assert(page.includes('quoteMessage[VERIFIED_QUOTE].charge ? "charge" : "quote"'), 'Pay must open the payment page.');
   assert(checkout.includes("pageParams.get('source') === 'quote'"), 'Payment page must accept a quote checkout.');
-  assert(checkout.includes('finance.payQuoteSandbox(orderId, quoteCents)'), 'Payment page must pay the stored quote.');
-  assert(checkout.includes('finance.payChargeSandbox(paymentContext.messageId, quoteCents)'), 'Payment page must pay the stored charge.');
+  assert(checkout.includes('finance.payQuoteSandbox(orderId, quoteCents, chosenTestMethod())'), 'Payment page must pay the stored quote.');
+  assert(checkout.includes('finance.payChargeSandbox(paymentContext.messageId, quoteCents, chosenTestMethod())'), 'Payment page must pay the stored charge.');
   assert(page.includes('finance.createChargeSandbox(orderId,'), 'Charge must be created by the server.');
 
   assert(page.includes('finance.requestOrderCompletion(orderId)'), 'Completion must be requested on the server.');
@@ -70,10 +70,10 @@ const context = vm.createContext({ window, localStorage, console, setTimeout, cl
   assert(page.includes('finance.withdrawContest(orderId, cents)'), 'Closing a contest must send the total shown.');
 
   // Sucesso: só o pedido e o valor mostrado são enviados.
-  await finance.payQuoteSandbox(ORDER_ID, 28000);
+  await finance.payQuoteSandbox(ORDER_ID, 28000, 'pix');
   assert.strictEqual(calls[0].name, 'staging-finance-sandbox');
   assert.deepStrictEqual(JSON.parse(JSON.stringify(calls[0].body)), {
-    action: 'pay_quote', payload: { orderId: ORDER_ID, expectedAmountCents: 28000 }
+    action: 'pay_quote', payload: { orderId: ORDER_ID, expectedAmountCents: 28000, method: 'pix' }
   });
 
   // O cartão só diz "pago" com estes três campos.

@@ -48,7 +48,12 @@ const quotePayment = read('supabase/migrations/20261212120000_staging_finance_sa
 assert(quotePayment.includes('p_actor_id <> v_order.client_id'), 'Only the order client may pay a quote.');
 assert(quotePayment.includes('p_gross_amount_cents := v_budget.amount_cents'), 'Quote amount must come from the stored budget.');
 assert.deepStrictEqual(quotePayment.match(/p_payload\s*->>\s*'\w+'/g), ["p_payload ->> 'orderId'", "p_payload ->> 'expectedAmountCents'"], 'Quote payment may read only the order id and the displayed amount.');
-assert(finance.includes("callFinanceSandbox('pay_quote', { orderId: orderId, expectedAmountCents: expectedAmountCents })"), 'Frontend must send only the order id and the displayed amount.');
+// A forma de pagamento é a única entrada nova, e só entre dois valores.
+const paymentMethod = read('supabase/migrations/20261213200000_staging_finance_sandbox_payment_method.sql');
+assert.deepStrictEqual([...new Set(paymentMethod.match(/p_payload\s*->>\s*'\w+'/g))].sort(),
+  ["p_payload ->> 'chargeId'", "p_payload ->> 'expectedAmountCents'", "p_payload ->> 'method'", "p_payload ->> 'orderId'"]);
+assert(paymentMethod.includes("v_method not in ('pix', 'credit_card')"));
+assert(finance.includes("callFinanceSandbox('pay_quote', { orderId: orderId, expectedAmountCents: expectedAmountCents, method: method })"), 'Frontend must send only the order id and the displayed amount.');
 
 assert(config.includes('financeSandboxEnabled: true'), 'Staging frontend must explicitly opt in to the finance sandbox.');
 assert(config.includes('financeSandboxFunction: "staging-finance-sandbox"'), 'Staging frontend must name the sandbox Edge Function explicitly.');

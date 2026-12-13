@@ -13,7 +13,7 @@
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3" defer></script>
 
-  <link rel="stylesheet" href="assets/css/pages/pagamento-profissional-foundation.css?v=20261213-pagcartao-v4">
+  <link rel="stylesheet" href="assets/css/pages/pagamento-profissional-foundation.css?v=20261213-pagpontos-v1">
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
  <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20261213-janela-padrao-v3">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
@@ -250,6 +250,18 @@
                   <strong data-summary-total>R$ 280,00</strong>
                 </div>
                 <p class="payment-summary__test" data-payment-test-note hidden></p>
+                <fieldset class="payment-summary__methods" data-payment-test-methods hidden>
+                  <legend class="sr-only">Forma de pagamento</legend>
+                  <label><input class="doke-radio" type="radio" name="payment-test-method" value="pix" checked><span>Pix</span></label>
+                  <label><input class="doke-radio" type="radio" name="payment-test-method" value="credit_card"><span>Crédito</span></label>
+                </fieldset>
+                <div class="payment-summary__points" data-payment-test-points hidden>
+                  <span><strong id="payment-points-label">Usar pontos Kontrat</strong><small id="payment-points-note">Em breve</small></span>
+                  <label class="doke-switch">
+                    <input class="doke-switch__input" type="checkbox" disabled aria-labelledby="payment-points-label" aria-describedby="payment-points-note">
+                    <span class="doke-switch__track" aria-hidden="true"></span>
+                  </label>
+                </div>
 
                 <div class="doke-form-actions doke-form-actions--inline payment-summary__actions">
                   <button class="doke-btn doke-btn--primary payment-summary__submit" type="button" data-payment-submit data-action-state="idle" data-action-loading-label="Confirmando pagamento" aria-busy="false" disabled>Confirmar pagamento</button>
@@ -404,7 +416,7 @@
   <script src="assets/js/core/notification-event.js?v=20260808-ux-notif-002-v1" defer></script>
   <script src="assets/js/repositories/notifications-repository.js?v=20261210-reference-limit-v1" defer></script>
   <script src="assets/js/repositories/wallet-repository.js?v=20261212-real-owner-v1" defer></script>
-  <script src="assets/js/repositories/finance-repository.js?v=20261212-contest-settle-v1" defer></script>
+  <script src="assets/js/repositories/finance-repository.js?v=20261213-pagforma-v1" defer></script>
   <script src="assets/js/services/wallet-service.js?v=20261212-real-owner-v1" defer></script>
   <script src="assets/js/services/orders-service.js?v=20261213-recusar-v1" defer></script>
   <script src="assets/js/services/payment-service.js?v=20260718-finance-supabase-v1" defer></script>
@@ -415,7 +427,7 @@
   <script src="assets/js/core/view-state.js?v=20260707" defer></script>
   <script src="assets/js/core/page-bootstrap.js?v=20260707" defer></script>
   <script src="assets/js/controllers/page-controller-registry.js?v=20260707" defer></script>
-  <script src="assets/js/pages/pagamento-profissional.js?v=20261213-pagcartao-v1" defer></script>
+  <script src="assets/js/pages/pagamento-profissional.js?v=20261213-pagpontos-v1" defer></script>
   <script src="assets/js/controllers/controller-bootstrap.js?v=20260707" defer></script>
   <script src="assets/js/components/mobile-app-shell.js?v=20261213-lupa-v1" defer></script>
   <script src="assets/js/core/ipad-safari-scroll-guard.js?v=20260602-v1" defer></script>

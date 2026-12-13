@@ -43,6 +43,47 @@ body[data-page="pagamento-profissional"] .payment-screen--compact .payment-summa
   border-top: 0;
 }
 
+body[data-page="pagamento-profissional"] .payment-summary__methods:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  border: 0;
+}
+
+body[data-page="pagamento-profissional"] .payment-summary__methods label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border: 1px solid rgba(35, 99, 146, 0.14);
+  border-radius: var(--doke-radius-control);
+  cursor: pointer;
+}
+
+body[data-page="pagamento-profissional"] .payment-summary__methods label:has(input:checked) {
+  border-color: var(--pay-ink);
+  background: var(--pay-accent-soft);
+}
+
+body[data-page="pagamento-profissional"] .payment-summary__points:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+}
+
+body[data-page="pagamento-profissional"] .payment-summary__points > span {
+  display: grid;
+}
+
+body[data-page="pagamento-profissional"] .payment-summary__points small {
+  color: var(--color-text-muted);
+}
+
 body[data-page="pagamento-profissional"] .payment-summary__test {
   margin: -10px 0 16px;
   color: var(--color-text-muted);

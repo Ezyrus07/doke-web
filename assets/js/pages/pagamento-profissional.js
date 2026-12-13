@@ -358,6 +358,10 @@
     return Object.freeze({ valid: true, reason: 'ready' });
   }
 
+  function chosenTestMethod() {
+    return root.querySelector('[data-payment-test-methods] input:checked')?.value || 'pix';
+  }
+
   function applyQuoteRestrictions() {
     // O comprovante da página é de demonstração; a proposta paga não mostra comprovante inventado.
     modal?.querySelector('[data-payment-receipt]')?.remove();
@@ -366,9 +370,14 @@
     const provider = normalizeText(currentOrder?.providerName || currentOrder?.professionalName).replace(/^@/, '');
     if (avatar && provider) avatar.textContent = provider.slice(0, 2).toUpperCase();
     const note = root.querySelector('[data-payment-test-note]');
+    const methods = root.querySelector('[data-payment-test-methods]');
+    if (methods) methods.hidden = Boolean(currentCharge?.paid);
+    const points = root.querySelector('[data-payment-test-points]');
+    if (points) points.hidden = Boolean(currentCharge?.paid);
+    const installments = chosenTestMethod() === 'credit_card' ? Number(currentCharge?.installmentCount) || 1 : 1;
     if (note) {
-      note.textContent = currentCharge?.testNote || '';
-      note.hidden = !currentCharge?.testNote;
+      note.textContent = installments > 1 ? `Teste em ${installments}x sem juros, nada é cobrado` : 'Pagamento de teste, nada é cobrado';
+      note.hidden = false;
     }
   }
 
@@ -396,7 +405,7 @@
       quoteCents = cents;
       currentCharge = {
         amount: formatCurrency(cents / 100),
-        testNote: charge?.installments > 1 ? `Teste em ${charge.installments}x sem juros, nada é cobrado` : 'Pix de teste, nada é cobrado',
+        installmentCount: charge?.installments || 1,
         paid
       };
       paymentContextResolved = true;
@@ -486,8 +495,8 @@
     setPaymentOperationState('submitting', { action: 'confirm-payment' });
     setPaymentActionPending(true);
     const payment = isChargeCheckout
-      ? finance.payChargeSandbox(paymentContext.messageId, quoteCents)
-      : finance.payQuoteSandbox(orderId, quoteCents);
+      ? finance.payChargeSandbox(paymentContext.messageId, quoteCents, chosenTestMethod())
+      : finance.payQuoteSandbox(orderId, quoteCents, chosenTestMethod());
     paymentTask = payment.then(() => {
       currentCharge = Object.assign({}, currentCharge, { paid: true });
       invalidatePaymentDomains();
@@ -893,6 +902,11 @@
       clearError();
     });
   }
+
+  root.querySelector('[data-payment-test-methods]')?.addEventListener('change', () => {
+    applyQuoteRestrictions();
+    clearError();
+  });
 
   if (confirmInput) {
     confirmInput.addEventListener('change', () => {
