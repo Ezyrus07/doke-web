@@ -41,6 +41,8 @@ async function scene(browser, stubs) {
     assert.deepEqual(await page.evaluate(() => window.calls), [['o1', 28000, 'credit_card']]);
     assert.equal(await status(), 'Pagamento confirmado.');
     assert.equal(await page.evaluate(() => window.paidCount), 1);
+    assert.equal(await page.locator('[data-payment-dialog-done-title]').innerText(), 'Pagamento confirmado');
+    assert.equal(await page.locator('[data-payment-dialog-done-detail]').innerText(), 'Para Ana · Crédito de teste');
     await action.click();
     assert.equal(await page.locator('[data-test-payment-dialog]').count(), 0, 'fecha depois de pago');
 
@@ -58,6 +60,7 @@ async function scene(browser, stubs) {
 
     ({ page, status, action } = await scene(browser, { payments: [{ orderId: 'o1', syncStatus: 'synced', status: 'held' }], status: 'in_progress' }));
     assert.equal(await status(), 'Este pagamento já foi feito.');
+    assert.equal(await page.locator('[data-payment-dialog-done-title]').innerText(), 'Pagamento já feito');
     assert.deepEqual(await page.evaluate(() => window.calls), []);
     console.log('PASS payment dialog');
   } finally {

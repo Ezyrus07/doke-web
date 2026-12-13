@@ -37,6 +37,13 @@
       '<div class="doke-test-payment__points" data-payment-dialog-points><span><strong id="test-payment-points">Usar pontos Kontrat</strong><small id="test-payment-points-note">Em breve</small></span>',
       '<label class="doke-switch"><input class="doke-switch__input" type="checkbox" disabled aria-labelledby="test-payment-points" aria-describedby="test-payment-points-note"><span class="doke-switch__track" aria-hidden="true"></span></label></div>',
       '</div>',
+      '<div class="doke-test-payment__done" data-payment-dialog-done hidden>',
+      '<svg class="doke-test-payment__check" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" pathLength="1"></circle><path d="M20 33l8 8 17-18" pathLength="1"></path></svg>',
+      '<strong data-payment-dialog-done-title></strong>',
+      '<span class="doke-test-payment__amount" data-payment-dialog-done-amount></span>',
+      '<p class="doke-system-dialog__message" data-payment-dialog-done-detail></p>',
+      '<p class="doke-system-dialog__message">O valor fica retido até você aprovar o serviço.</p>',
+      '</div>',
       '<p class="doke-test-payment__status" data-payment-dialog-status role="status"></p>',
       '<footer class="doke-system-dialog__actions"><button class="doke-btn doke-btn--primary" type="button" data-payment-dialog-action></button></footer>',
       '<p class="doke-system-dialog__message" data-payment-dialog-terms>O valor fica retido até você aprovar o serviço. Ao confirmar, você aceita os termos de pagamento.</p>',
@@ -60,6 +67,7 @@
     var cents = 0;
     var installments = 1;
     var state = 'loading';
+    var paidNow = false;
 
     function method() {
       return root.querySelector('[name="test-payment-method"]:checked').value;
@@ -73,7 +81,18 @@
     function render(next, message) {
       state = next;
       var ready = next === 'ready' || next === 'paying';
-      find('ready').hidden = !(ready || next === 'paid');
+      var done = next === 'paid';
+      root.classList.toggle('is-paid', done);
+      find('ready').hidden = !ready;
+      find('done').hidden = !done;
+      // Na confirmação o desenho já diz tudo; o texto fica só para o leitor de tela.
+      status.classList.toggle('sr-only', done);
+      if (done) {
+        find('done-title').textContent = paidNow ? 'Pagamento confirmado' : 'Pagamento já feito';
+        find('done-amount').textContent = money(cents);
+        var chosen = METHODS.filter(function (item) { return item[0] === method(); })[0][1];
+        find('done-detail').textContent = [request.provider && 'Para ' + request.provider, paidNow && chosen + ' de teste'].filter(Boolean).join(' · ');
+      }
       find('methods').hidden = !ready;
       find('points').hidden = !ready;
       find('terms').hidden = !ready;
@@ -134,6 +153,7 @@
         ? finance.payChargeSandbox(request.chargeId, cents, chosen)
         : finance.payQuoteSandbox(request.orderId, cents, chosen);
       return command.then(function () {
+        paidNow = true;
         render('paid', 'Pagamento confirmado.');
         button.focus();
         if (request.onPaid) request.onPaid();
