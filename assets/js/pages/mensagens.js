@@ -905,6 +905,9 @@
     .map((value) => String(value || "").trim())
     .find((value) => value && value !== "Pedido de serviço") || "";
 
+  const resolveThreadScroll = (requested, isSameThread, wasAtEnd) => (
+    requested === "end" || !isSameThread || wasAtEnd ? "end" : "preserve");
+
   const renderLocalConversationItem = (id, conversation) => {
     const serviceLabel = getConversationServiceLabel(conversation);
     const lastMessage = conversation.messages[conversation.messages.length - 1];
@@ -2787,16 +2790,12 @@
       });
     };
 
-    const scrollThreadToStart = () => {
-      if (!threadBody) return;
-      threadBody.scrollTop = 0;
-      window.requestAnimationFrame(() => {
-        threadBody.scrollTop = 0;
-        window.requestAnimationFrame(() => {
-          threadBody.scrollTop = 0;
-        });
-      });
-    };
+    const isThreadAtEnd = () => threadBody.scrollHeight - threadBody.clientHeight - threadBody.scrollTop <= 32;
+
+    // Fotos carregam depois e aumentam a conversa; quem estava no fim continua no fim.
+    let threadPinnedToEnd = true;
+    threadBody?.addEventListener("scroll", () => { threadPinnedToEnd = isThreadAtEnd(); }, { passive: true });
+    threadBody?.addEventListener("load", () => { if (threadPinnedToEnd) scrollThreadToBottom(false); }, true);
 
     const getConversationLockMessage = (conversation) => {
       if (!conversation || !(conversation.group === "orders" || conversation.orderId || conversation.order?.id)) return "";
@@ -3430,7 +3429,8 @@
       reconcileMessageDeliveries(id, conversation);
       ensureAttachmentUrls(id);
       const previousScrollTop = threadBody.scrollTop;
-      const { scrollTo = isSameThread ? "preserve" : "start", openOnMobile = false } = options;
+      const { openOnMobile = false } = options;
+      const scrollTo = resolveThreadScroll(options.scrollTo, isSameThread, isThreadAtEnd());
       activeId = id;
       // No celular, a conversa só conta como lida quando a tela dela está aberta; só aparecer na lista não basta.
       const threadIsVisible = !isCompactThreadViewport() || openOnMobile || root.dataset.messagesMode === "thread";
@@ -3473,7 +3473,8 @@
         }
       }
       if (threadName) threadName.textContent = conversation.name;
-      if (threadLastSeen) threadLastSeen.textContent = conversation.lastSeen;
+      // O serviço diz de qual pedido é a conversa antes de pagar ou aprovar.
+      if (threadLastSeen) threadLastSeen.textContent = getConversationServiceLabel(conversation) || conversation.lastSeen;
       syncChargeActionVisibility(conversation);
       syncComposerLock(conversation);
       syncDisputeComposerNotice(conversation);
@@ -3594,11 +3595,8 @@
       window.requestAnimationFrame(() => {
         if (!threadBody) return;
         if (scrollTo === "end") {
+          threadPinnedToEnd = true;
           scrollThreadToBottom(false);
-          return;
-        }
-        if (scrollTo === "start") {
-          scrollThreadToStart();
           return;
         }
         threadBody.scrollTop = previousScrollTop;
@@ -4408,7 +4406,7 @@
         return;
       }
       setCompactThreadOpen(true);
-      renderThread(id, { scrollTo: "start", openOnMobile: true });
+      renderThread(id, { scrollTo: "end", openOnMobile: true });
     });
 
     messagesList?.addEventListener("keydown", (event) => {
@@ -4450,7 +4448,7 @@
           prepareConversationItems();
           refreshConversationCards();
           syncVisibility();
-          renderThread(nextId, { scrollTo: "start", openOnMobile: Boolean(requestedOrderId || requestedConversationId) });
+          renderThread(nextId, { scrollTo: "end", openOnMobile: Boolean(requestedOrderId || requestedConversationId) });
         } else if (hasDirectThreadRequest) {
           renderEmptyThread({ requested: true });
         }
@@ -4614,8 +4612,7 @@
       if (activeId === conversationId) {
         const live = root.querySelector('[data-messages-delivery-live]');
         if (live) live.textContent = deliveryLabels[state] || '';
-        const atEnd = threadBody.scrollHeight - threadBody.clientHeight - threadBody.scrollTop <= 32;
-        renderThread(conversationId, { scrollTo: atEnd ? 'end' : 'preserve' });
+        renderThread(conversationId, { scrollTo: 'preserve' });
       }
     });
     ["doke:order-created", "doke:order-status-changed", "doke:order-reviewed", "doke:message-sent", "doke:message-removed"].forEach((eventName) => {
@@ -5806,43 +5803,6 @@
 })();
 
 
-/* Mensagens — mantém o topo da conversa estável durante a hidratação inicial. */
-(() => {
-  if (document.body?.dataset.page !== 'mensagens') return;
-
-  const resetThreadTop = () => {
-    document.querySelectorAll('[data-thread-body]').forEach((threadBody) => {
-      try {
-        threadBody.scrollTop = 0;
-      } catch (error) {
-        // Thread may be detached during route swaps.
-      }
-    });
-  };
-
-  const resetThreadTopOnNextFrames = () => {
-    requestAnimationFrame(() => requestAnimationFrame(resetThreadTop));
-  };
-
-  const observeInitialThreadHydration = () => {
-    resetThreadTopOnNextFrames();
-    window.addEventListener('load', resetThreadTopOnNextFrames, { once: true });
-
-    const body = document.querySelector('[data-thread-body]');
-    if (!body || typeof MutationObserver !== 'function') return;
-
-    const observer = new MutationObserver(resetThreadTopOnNextFrames);
-    observer.observe(body, { childList: true, subtree: true });
-    window.setTimeout(() => observer.disconnect(), 2500);
-  };
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', observeInitialThreadHydration, { once: true });
-  } else {
-    observeInitialThreadHydration();
-  }
-})();
-
 /* Mensagens — rota tipo app: evita restauração de scroll entre reloads/zoom. */
 (() => {
   if (document.body?.dataset.page !== 'mensagens') return;
@@ -5862,8 +5822,7 @@
       document.querySelector('.page__content'),
       document.querySelector('.messages-shell-content'),
       document.querySelector('.messages-app'),
-      document.querySelector('.messages-sidebar'),
-      document.querySelector('.messages-thread__body')
+      document.querySelector('.messages-sidebar')
     ].filter(Boolean).forEach((node) => {
       node.scrollTop = 0;
       node.scrollLeft = 0;
