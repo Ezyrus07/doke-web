@@ -7,6 +7,7 @@
   <title>Kontrat: padrão visual</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap">
   <link rel="stylesheet" href="../../assets/css/core/tokens.css">
+  <link rel="stylesheet" href="../../assets/css/components/forms/form-controls.css">
   <link rel="stylesheet" href="padrao.css">
 </head>
 <body>
@@ -51,6 +52,26 @@
       <label class="field">Título do pedido<input type="text" placeholder="Ex.: troca de torneira"></label>
       <label class="field">O que você precisa<textarea rows="3"></textarea></label>
     </div>
+  </section>
+
+  <section>
+    <h2>Caixa de marcar</h2>
+    <div class="card">
+      <label class="choice"><input class="doke-checkbox" type="checkbox" checked>Lembrar de mim</label>
+      <label class="choice"><input class="doke-checkbox" type="checkbox">Receber avisos</label>
+      <label class="choice"><input class="doke-checkbox" type="checkbox" disabled>Indisponível por enquanto</label>
+      <p class="note">É a peça <code>doke-checkbox</code>, que o site já tem. A linha inteira é tocável.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Filtros</h2>
+    <div class="row" role="group" aria-label="Exemplo de filtros">
+      <button class="chip is-active" type="button" aria-pressed="true">Todos</button>
+      <button class="chip" type="button" aria-pressed="false">Aguardando você <strong>2</strong></button>
+      <button class="chip" type="button" aria-pressed="false" disabled>Concluídos</button>
+    </div>
+    <p class="note">Já aplicado em Pedidos. O número aparece só no que pede uma atitude; sem pedidos, o filtro fica apagado.</p>
   </section>
 
   <section>
