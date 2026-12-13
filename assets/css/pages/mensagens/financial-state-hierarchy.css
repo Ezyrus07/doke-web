@@ -132,15 +132,6 @@ body[data-page="mensagens"].messages-page-shell .message-bubble__charge-pay:focu
 }
 
 /* Passive outcomes are status/evidence, not competing calls to action. */
-body[data-page="mensagens"].messages-page-shell
-  .message-bubble__charge-actions--passive .message-bubble__charge-meta {
-  min-block-size: 34px;
-  border-color: transparent;
-  background: #f5f8fb;
-  color: #58738f;
-  font-weight: var(--k-bold);
-}
-
 @media (max-width: 720px) {
   body[data-page="mensagens"].messages-page-shell .message-bubble__charge-topline {
     flex-direction: row;

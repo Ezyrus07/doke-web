@@ -60,7 +60,7 @@
   stroke-width: 2.2;
 }
 
-:is(.wallet-eyebrow, .wallet-withdraw-eyebrow, .ui-modal__eyebrow, .home-address-modal__eyebrow, .address-modal__eyebrow, .community-request-modal__eyebrow, .community-action-modal__eyebrow, .payment-overlay__eyebrow, .detail-modal__eyebrow, .charge-modal__eyebrow, .detail-budget-modal__eyebrow, .surface-contract-eyebrow, .budget-progress__meta strong, .filter-chip, .panel-chip) {
+:is(.wallet-eyebrow, .wallet-withdraw-eyebrow, .ui-modal__eyebrow, .home-address-modal__eyebrow, .address-modal__eyebrow, .community-request-modal__eyebrow, .community-action-modal__eyebrow, .payment-overlay__eyebrow, .detail-modal__eyebrow, .charge-modal__eyebrow, .detail-budget-modal__eyebrow, .surface-contract-eyebrow, .budget-progress__meta strong, .filter-chip, .panel-chip):where(:not([hidden])) {
   display: inline-flex;
   align-items: center;
   justify-content: center;

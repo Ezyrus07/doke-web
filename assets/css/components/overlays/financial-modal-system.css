@@ -59,7 +59,7 @@
   padding-right: 90px;
 }
 
-:is(.charge-modal__eyebrow, .wallet-dialog__badge) {
+:is(.charge-modal__eyebrow, .wallet-dialog__badge):where(:not([hidden])) {
   width: fit-content;
   display: inline-flex;
   align-items: center;
@@ -297,7 +297,7 @@
   text-align: left;
 }
 
-:is(.charge-modal__eyebrow, .wallet-dialog__badge) {
+:is(.charge-modal__eyebrow, .wallet-dialog__badge):where(:not([hidden])) {
   min-height: 32px;
   margin: 0 0 26px;
   padding: 0 14px;
@@ -664,7 +664,7 @@
   text-align: left;
 }
 
-:is(.charge-modal__eyebrow.doke-financial-modal__eyebrow, .wallet-dialog__badge.doke-financial-modal__eyebrow) {
+:is(.charge-modal__eyebrow.doke-financial-modal__eyebrow, .wallet-dialog__badge.doke-financial-modal__eyebrow):where(:not([hidden])) {
   min-height: 32px;
   width: fit-content;
   margin: 0 0 26px;
@@ -780,14 +780,14 @@
 }
 
 :is(.charge-modal__money-field > span, .wallet-dialog-money-field > span) {
-  min-height: 56px;
-  height: 56px;
+  min-height: var(--doke-financial-field-h, 56px);
+  height: var(--doke-financial-field-h, 56px);
   display: inline-grid;
   place-items: center;
   border-right: 0;
   background: rgba(255,255,255,.56);
   color: var(--doke-financial-title);
-  font-size: .98rem;
+  font-size: var(--doke-financial-label-size, .98rem);
   line-height: 1;
   font-weight: 800;
 }
@@ -866,14 +866,14 @@
 
 :is(.charge-modal__button, .wallet-dialog-btn) {
   width: 100%;
-  min-height: 52px;
-  height: 52px;
+  min-height: var(--doke-modal-visual-action-h, 52px);
+  height: var(--doke-modal-visual-action-h, 52px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 0 22px;
-  border-radius: var(--radius-base);
-  font-size: .96rem;
+  border-radius: var(--doke-modal-visual-action-radius, var(--radius-base));
+  font-size: var(--doke-modal-action-size, .96rem);
   font-weight: 800;
   line-height: 1;
 }
@@ -932,8 +932,8 @@ html body :is(.charge-modal, .wallet-dialog) :is(.charge-modal__money-field.doke
   align-items: stretch;
   gap: 0;
   width: 100%;
-  height: 56px;
-  min-height: 56px;
+  height: var(--doke-financial-field-h, 56px);
+  min-height: var(--doke-financial-field-h, 56px);
   padding: 0;
   overflow: hidden;
   border: 0;

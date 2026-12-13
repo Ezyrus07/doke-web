@@ -934,6 +934,30 @@ body.messages-page-shell .messages-composer .messages-audio-draft__cancel {
   box-shadow: none;
 }
 
+/* Janela de cobrança/proposta nas medidas do laboratório. */
+body[data-page="mensagens"].messages-page-shell .charge-modal {
+  --doke-modal-title-size: var(--k-text-title);
+  --doke-modal-description-size: var(--k-text-small);
+  --doke-modal-label-size: var(--k-text-small);
+  --doke-modal-action-size: var(--k-text-small);
+  --doke-financial-label-size: var(--k-text-small);
+  --doke-modal-visual-radius: var(--k-radius-card);
+  --doke-modal-visual-radius-mobile: var(--k-radius-card);
+  --doke-modal-visual-control-radius: var(--k-radius-control);
+  --doke-modal-visual-field-radius: var(--k-radius-control);
+  --doke-modal-visual-action-radius: var(--k-radius-pill);
+  --doke-financial-control-radius: var(--k-radius-control);
+  --doke-form-control-radius: var(--k-radius-control);
+  --doke-form-control-min-height: var(--k-touch);
+  --doke-modal-visual-control-h: var(--k-touch);
+  --doke-modal-visual-action-h: var(--k-touch);
+  --doke-modal-visual-action-min-h: var(--k-touch);
+  --doke-financial-field-h: var(--k-touch);
+  --doke-close-button-size: var(--k-touch);
+  --doke-close-button-size-mobile: var(--k-touch);
+  --doke-close-button-radius: var(--k-radius-control);
+}
+
 /* Campos do modal de cobrança/proposta em cinza claro, para aparecerem sobre o fundo branco. */
 body[data-page="mensagens"].messages-page-shell .charge-modal :is(.charge-modal__money-field, .doke-select__trigger, .charge-modal__field > .doke-input) {
   background: #eef3f8;

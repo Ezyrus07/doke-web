@@ -115,3 +115,9 @@ section { display: grid; gap: 12px; }
 .menu .c-pin { stroke: var(--color-accent); }
 .menu .c-wait { stroke: var(--color-warning-strong); }
 .menu .danger { color: var(--color-danger-strong); }
+
+.dialog { display: grid; gap: 12px; max-width: 420px; padding: 20px; }
+.dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dialog-head b { color: var(--color-heading); font-size: var(--k-text-title); font-weight: var(--k-bold); }
+.dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.dialog-actions .btn { flex: 1; }

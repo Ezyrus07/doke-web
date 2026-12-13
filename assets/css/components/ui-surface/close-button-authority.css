@@ -20,7 +20,7 @@ button.doke-close-button.doke-icon-btn.doke-icon-btn--flat {
   max-height: var(--doke-close-button-size, 42px);
   padding: 0;
   border: 1px solid transparent;
-  border-radius: var(--radius-exact-14, 14px);
+  border-radius: var(--doke-close-button-radius, var(--radius-exact-14, 14px));
   background: var(--doke-close-button-bg, #f3f7fb);
   color: var(--doke-close-button-color, #174f82);
   box-shadow: none;
@@ -73,7 +73,7 @@ button.doke-close-button.doke-icon-btn.doke-icon-btn--flat > svg {
     min-height: var(--doke-close-button-size-mobile, 38px);
     max-width: var(--doke-close-button-size-mobile, 38px);
     max-height: var(--doke-close-button-size-mobile, 38px);
-    border-radius: var(--radius-exact-13, 13px);
+    border-radius: var(--doke-close-button-radius, var(--radius-exact-13, 13px));
   }
 }
 

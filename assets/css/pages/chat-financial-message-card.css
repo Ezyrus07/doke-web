@@ -177,16 +177,9 @@ body[data-page="mensagens"] .message-bubble__charge-actions--passive {
 body[data-page="mensagens"] .message-bubble__charge-meta {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-block-size: 36px;
-  padding: 0 14px;
-  border: 1px solid rgba(33, 103, 174, 0.14);
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.72);
-  color: #49698a;
-  font-size: var(--k-text-caption);
-  font-weight: var(--k-bold);
-  white-space: nowrap;
+  color: var(--color-text-muted);
+  font-size: var(--k-text-small);
+  font-weight: var(--k-semibold);
 }
 
 body[data-page="mensagens"] .message-bubble__charge-pay {
