@@ -92,26 +92,26 @@
 
         ${page ? '<p class="orders-route-feedback" data-detail-page-feedback role="status" hidden></p>' : ''}
         <div class="${page ? 'orders-detail-page__body' : 'orders-detail-drawer__body'}">
-          <section class="orders-detail-section">
-            <span class="orders-detail-section__eyebrow">Próxima ação</span>
-            <div class="orders-detail-action" data-detail-action>
-              <div>
-                <strong class="orders-detail-action__title" data-detail-action-title></strong>
-                <p class="orders-detail-action__text" data-detail-action-note></p>
-              </div>
-            </div>
+          <section class="orders-detail-section orders-detail-glance">
+            <p class="orders-detail-glance__value" data-detail-budget></p>
+            <p class="orders-detail-glance__status" data-detail-action>
+              <span class="orders-detail-glance__spinner" data-detail-action-spinner aria-hidden="true"></span>
+              <strong data-detail-action-title></strong>
+            </p>
+            <ol class="orders-detail-path" data-detail-timeline aria-label="Etapas do pedido"></ol>
           </section>
 
           <section class="orders-detail-section" ${page ? 'data-detail-overview' : ''}>
-            <span class="orders-detail-section__eyebrow">Visão geral</span>
+            <div class="orders-detail-peer">
+              <span class="orders-detail-peer__avatar doke-avatar" data-detail-peer-avatar aria-hidden="true"></span>
+              <span><strong data-detail-company></strong><small data-detail-peer-label></small></span>
+            </div>
             <dl class="orders-detail-list">
-              <div class="orders-detail-row"><dt data-detail-peer-label>Profissional</dt><dd data-detail-company></dd></div>
               <div class="orders-detail-row"><dt>Local</dt><dd data-detail-address></dd></div>
               <div class="orders-detail-row" data-detail-schedule-row hidden><dt data-detail-schedule-label>Agenda do serviço</dt><dd data-detail-schedule></dd></div>
-              <div class="orders-detail-row"><dt>Escopo</dt><dd data-detail-scope></dd></div>
-              <div class="orders-detail-row"><dt>Orçamento</dt><dd data-detail-budget></dd></div>
-              <div class="orders-detail-row"><dt>Pagamento</dt><dd data-detail-payment></dd></div>
               <div class="orders-detail-row"><dt>Prazo</dt><dd data-detail-deadline></dd></div>
+              <div class="orders-detail-row"><dt>O que fazer</dt><dd data-detail-scope></dd></div>
+              <div class="orders-detail-row"><dt>Pagamento</dt><dd data-detail-payment></dd></div>
               <div class="orders-detail-row"><dt>Materiais</dt><dd data-detail-materials></dd></div>
             </dl>
           </section>
@@ -173,11 +173,6 @@
           <section class="orders-detail-section" data-detail-attachments-section hidden>
             <span class="orders-detail-section__eyebrow">Anexos enviados</span>
             <div class="orders-detail-attachments" data-detail-attachments></div>
-          </section>
-
-          <section class="orders-detail-section">
-            <span class="orders-detail-section__eyebrow">Etapas do pedido</span>
-            <div class="orders-detail-timeline" data-detail-timeline></div>
           </section>
 
         </div>
@@ -332,19 +327,12 @@
     const steps = current >= 0 && labels.length
       ? labels.map((label, index) => ({
           label,
-          date: index === current && index < labels.length - 1 ? 'Etapa atual' : '',
           done: index < current || current === labels.length - 1,
           current: index === current && index < labels.length - 1
         }))
       : getFallbackTimeline(order);
     target.innerHTML = steps.map((step) => `
-      <article class="orders-detail-timeline__item ${step.done ? 'is-done' : ''} ${step.current ? 'is-current' : ''}">
-        <span class="orders-detail-timeline__bullet">${step.done ? ICONS.check : ''}</span>
-        <div>
-          <div class="orders-detail-timeline__title">${step.label}</div>
-          ${step.date ? `<div class="orders-detail-timeline__date">${step.date}</div>` : ''}
-        </div>
-      </article>
+      <li data-step="${step.current ? 'current' : step.done ? 'done' : 'next'}"${step.current ? ' aria-current="step"' : ''}>${step.label}</li>
     `).join('');
   };
 
@@ -478,12 +466,18 @@
     activeOrder = order;
     setText(layer, '[data-detail-title]', order.title);
     const peerLabel = order.peerRoleLabel || (order.viewerRole === 'professional' ? 'Cliente' : 'Profissional');
-    setText(layer, '[data-detail-subtitle]', order.statusConfig.label);
+    setText(layer, '[data-detail-subtitle]', '', '\u00a0');
+    layer.querySelector('[data-detail-subtitle]').hidden = true;
     const payNow = order.viewerRole === 'client' && order.status === 'quoted' && !isActiveDispute(order.dispute);
     const mainAction = layer.querySelector('[data-detail-chat] > span');
     if (mainAction) mainAction.textContent = payNow ? 'Pagar proposta' : 'Abrir conversa';
     setText(layer, '[data-detail-action-title]', order.nextAction.title);
-    setText(layer, '[data-detail-action-note]', order.nextAction.note);
+    const waiting = order.nextAction.waiting === true;
+    const spinner = layer.querySelector('[data-detail-action-spinner]');
+    spinner.classList.toggle('doke-loading-spinner', waiting);
+    spinner.hidden = !waiting;
+    const avatar = layer.querySelector('[data-detail-peer-avatar]');
+    avatar.innerHTML = order.card.querySelector('.order-card__avatar')?.innerHTML || '';
     setText(layer, '[data-detail-peer-label]', peerLabel);
     setText(layer, '[data-detail-company]', order.company);
     setText(layer, '[data-detail-address]', order.address);
@@ -561,6 +555,7 @@
       render(layer, order);
     } else {
       setText(layer, '[data-detail-title]', 'Pedido não disponível');
+      layer.querySelector('[data-detail-subtitle]').hidden = false;
       setText(layer, '[data-detail-subtitle]', 'Este pedido não está disponível nesta conta.');
       layer.querySelector('[data-detail-receipt]').hidden = true;
       feedback.textContent = 'Volte aos pedidos para consultar os itens disponíveis.';

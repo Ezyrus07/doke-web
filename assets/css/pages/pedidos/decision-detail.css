@@ -96,27 +96,94 @@ body.orders-page-shell .orders-detail-dispute__button--primary {
   min-height: var(--doke-control-height-lg, 54px);
 }
 
-/* Timeline: current step is the visual anchor; completed and future steps remain
- * legible but subordinate. This keeps the drawer useful during long workflows.
- */
-body.orders-page-shell .orders-detail-timeline__item.is-current > div {
-  margin-top: -2px;
-  padding: var(--doke-space-3, 12px);
-  border-radius: var(--doke-radius-md, 16px);
-  background: var(--orders-decision-info-bg);
+/* Resumo: valor, situação e etapas numa linha só. */
+body.orders-page-shell .orders-detail-glance__value {
+  margin: 0;
+  color: var(--color-text-strong);
+  font-size: var(--k-text-title);
+  font-weight: var(--k-bold);
 }
 
-body.orders-page-shell .orders-detail-timeline__item.is-current .orders-detail-timeline__date {
-  color: var(--color-primary-strong, #0b4f86);
-  font-weight: var(--doke-type-weight-display, 800);
+body.orders-page-shell .orders-detail-glance__status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--k-text-body);
 }
 
-body.orders-page-shell .orders-detail-timeline__item:not(.is-done):not(.is-current) {
-  opacity: 0.72;
+body.orders-page-shell .orders-detail-glance__spinner {
+  --doke-loading-size: 1em;
+  --doke-loading-thickness: 2px;
 }
 
-body.orders-page-shell .orders-detail-timeline__item.is-done:not(.is-current) .orders-detail-timeline__title {
-  color: var(--color-text-muted, #50647c);
+body.orders-page-shell .orders-detail-glance__spinner[hidden] {
+  display: none;
+}
+
+body.orders-page-shell .orders-detail-path {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+  font-size: var(--k-text-caption);
+  text-align: center;
+}
+
+body.orders-page-shell .orders-detail-path li {
+  position: relative;
+  padding-top: 18px;
+}
+
+body.orders-page-shell .orders-detail-path li::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: calc(50% - 5px);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-primary-soft-strong);
+}
+
+body.orders-page-shell .orders-detail-path li + li::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--color-primary-soft-strong);
+}
+
+body.orders-page-shell .orders-detail-path li:is([data-step="done"], [data-step="current"])::before,
+body.orders-page-shell .orders-detail-path li:is([data-step="done"], [data-step="current"])::after {
+  background: var(--color-secondary);
+}
+
+body.orders-page-shell .orders-detail-path li[data-step="current"] {
+  color: var(--color-secondary-strong);
+  font-weight: var(--k-semibold);
+}
+
+body.orders-page-shell .orders-detail-peer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+body.orders-page-shell .orders-detail-peer strong,
+body.orders-page-shell .orders-detail-peer small {
+  display: block;
+}
+
+body.orders-page-shell .orders-detail-peer small {
+  color: var(--color-text-muted);
+  font-size: var(--k-text-caption);
 }
 
 /* One dominant footer action. Secondary evidence/close actions stay compact. */
@@ -153,7 +220,6 @@ body.orders-page-shell .orders-detail-actions__button--secondary {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body.orders-page-shell .orders-detail-timeline__item,
   body.orders-page-shell .orders-detail-actions__button {
     transition: none;
   }

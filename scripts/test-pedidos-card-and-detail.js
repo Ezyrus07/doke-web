@@ -12,7 +12,6 @@ assert.doesNotMatch(cards, /renderOrderPath|Materiais a alinhar|Escopo enviado p
 assert.match(cards, /article\.dataset\.pathStep = String\(pathStep\)/);
 assert.match(detail, /const payNow = /);
 assert.match(detail, /payNow \? 'Pagar proposta' : 'Abrir conversa'/);
-assert.match(detail, /setText\(layer, '\[data-detail-subtitle\]', order\.statusConfig\.label\)/);
 assert.match(detail, /event\.target\.closest\('\.orders-is-selecting'\)/);
 
 const money = repo.match(/  function toCurrencyLabel[\s\S]*?\n  }\n/);
