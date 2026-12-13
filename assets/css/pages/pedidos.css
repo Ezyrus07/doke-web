@@ -533,7 +533,6 @@ html[data-auth-guard="authorized"]:not([data-auth-route-decision]) body.orders-p
   --orders-list-gap: 18px;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, max(26rem, calc((100% - 2 * var(--orders-list-gap)) / 3))), 1fr));
-  align-items: start;
   gap: var(--orders-list-gap);
   justify-content: start;
 }

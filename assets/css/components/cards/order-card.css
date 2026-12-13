@@ -482,7 +482,7 @@ body.orders-page-shell :is(.orders-list .order-card[data-local-order], .orders-c
 /* The operational preview rendered from an order uses four content-sized regions. */
 body.orders-page-shell .orders-list .order-card[data-local-order] {
   container-type: inline-size;
-  grid-template: auto auto auto / minmax(0, 1fr);
+  grid-template: auto 1fr auto / minmax(0, 1fr);
   align-content: start;
   gap: var(--space-3);
   min-block-size: 0;
