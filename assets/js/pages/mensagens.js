@@ -905,6 +905,16 @@
     .map((value) => String(value || "").trim())
     .find((value) => value && value !== "Pedido de serviço") || "";
 
+  const collectConversationFiles = (messages) => {
+    const files = [];
+    (messages || []).forEach((message) => {
+      if (message.type !== "image" && message.type !== "attachment") return;
+      const attached = message.attachments?.length ? message.attachments : [message.attachment].filter(Boolean);
+      attached.forEach((file) => files.push({ ...file, name: file.name || "Arquivo", image: message.type === "image" }));
+    });
+    return files.reverse();
+  };
+
   const resolveThreadScroll = (requested, isSameThread, wasAtEnd) => (
     requested === "end" || !isSameThread || wasAtEnd ? "end" : "preserve");
 
@@ -2794,7 +2804,13 @@
 
     // Fotos carregam depois e aumentam a conversa; quem estava no fim continua no fim.
     let threadPinnedToEnd = true;
-    threadBody?.addEventListener("scroll", () => { threadPinnedToEnd = isThreadAtEnd(); }, { passive: true });
+    let threadLastScrollTop = 0;
+    // Só a pessoa subindo solta do fim; a foto que cresce não muda scrollTop.
+    threadBody?.addEventListener("scroll", () => {
+      if (isThreadAtEnd()) threadPinnedToEnd = true;
+      else if (threadBody.scrollTop < threadLastScrollTop) threadPinnedToEnd = false;
+      threadLastScrollTop = threadBody.scrollTop;
+    }, { passive: true });
     threadBody?.addEventListener("load", () => { if (threadPinnedToEnd) scrollThreadToBottom(false); }, true);
 
     const getConversationLockMessage = (conversation) => {
@@ -3431,6 +3447,7 @@
       const previousScrollTop = threadBody.scrollTop;
       const { openOnMobile = false } = options;
       const scrollTo = resolveThreadScroll(options.scrollTo, isSameThread, isThreadAtEnd());
+      if (contactPanel && contactPanel.dataset.contactConversation !== String(id)) closeContactPanel();
       activeId = id;
       // No celular, a conversa só conta como lida quando a tela dela está aberta; só aparecer na lista não basta.
       const threadIsVisible = !isCompactThreadViewport() || openOnMobile || root.dataset.messagesMode === "thread";
@@ -3458,18 +3475,6 @@
           threadAvatar.replaceChildren(photo);
         } else {
           threadAvatar.textContent = getConversationInitials(conversation.name);
-        }
-        const profileUrl = getPeerProfileUrl(conversation);
-        if (profileUrl) {
-          threadAvatar.removeAttribute("aria-hidden");
-          threadAvatar.setAttribute("role", "link");
-          threadAvatar.setAttribute("tabindex", "0");
-          threadAvatar.setAttribute("aria-label", `Ver perfil de ${conversation.name}`);
-          threadAvatar.dataset.profileUrl = profileUrl;
-        } else {
-          threadAvatar.setAttribute("aria-hidden", "true");
-          ["role", "tabindex", "aria-label"].forEach((name) => threadAvatar.removeAttribute(name));
-          delete threadAvatar.dataset.profileUrl;
         }
       }
       if (threadName) threadName.textContent = conversation.name;
@@ -3737,6 +3742,118 @@
       updateComposerDraftState();
       composerInput?.focus();
     };
+
+    let contactPanel = null;
+
+    // Os dados abrem no lugar da conversa; o que fica por baixo sai do foco até voltar.
+    const closeContactPanel = () => {
+      if (!contactPanel) return;
+      contactPanel.parentElement?.querySelectorAll(":scope > [inert]").forEach((node) => node.removeAttribute("inert"));
+      contactPanel.remove();
+      contactPanel = null;
+    };
+
+    const renderContactFile = (file, index) => {
+      const url = String(file.downloadUrl || file.url || "");
+      const safe = /^(https:|blob:|data:image\/)/i.test(url);
+      const preview = file.image && safe
+        ? `<img src="${escapeHtml(file.url || url)}" alt="">`
+        : `<span class="orders-detail-attachment__icon" aria-hidden="true">${escapeHtml((file.name.split(".").pop() || "ARQ").slice(0, 4).toUpperCase())}</span>`;
+      const content = `<span class="orders-detail-attachment__preview">${preview}</span><span class="orders-detail-attachment__copy"><strong>${escapeHtml(file.name)}</strong></span>`;
+      if (!safe) return `<article class="orders-detail-attachment">${content}<span class="orders-detail-attachment__action">Sem prévia</span></article>`;
+      return file.image
+        ? `<button class="orders-detail-attachment" type="button" data-contact-image="${index}">${content}<span class="orders-detail-attachment__action">Ver</span></button>`
+        : `<a class="orders-detail-attachment" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" download="${escapeHtml(file.name)}">${content}<span class="orders-detail-attachment__action">Baixar</span></a>`;
+    };
+
+    const openContactPanel = () => {
+      const conversation = conversations[activeId];
+      if (!conversation) return;
+      closeContactPanel();
+      const profileUrl = getPeerProfileUrl(conversation);
+      const hasOrder = Boolean(conversation.orderId || conversation.order?.id);
+      const service = getConversationServiceLabel(conversation) || "Pedido de serviço";
+      const status = getConversationDisputePresentation(conversation)?.label || conversation.order?.statusLabel || "";
+      const files = collectConversationFiles(conversation.messages).map((file) => ({ ...file, ...applyCachedAttachmentUrls(file) }));
+      const photo = conversation.avatarUrl
+        ? `<img src="${escapeHtml(conversation.avatarUrl)}" alt="">`
+        : escapeHtml(getConversationInitials(conversation.name));
+      const thread = root.querySelector("[data-messages-thread]");
+      if (!thread) return;
+      const panel = document.createElement("div");
+      panel.className = "messages-contact-panel";
+      panel.dataset.contactConversation = activeId;
+      panel.setAttribute("role", "region");
+      panel.setAttribute("aria-labelledby", "messages-contact-title");
+      panel.innerHTML = `
+          <header class="messages-contact-panel__bar">
+            <button class="doke-icon-btn doke-icon-btn--flat" type="button" data-contact-close aria-label="Voltar para a conversa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6.5-5 5 5 5"></path></svg></button>
+            <strong>Dados da conversa</strong>
+          </header>
+          <section class="orders-detail-content" tabindex="-1">
+            <header class="orders-detail-drawer__header messages-contact-panel__identity">
+              <span class="message-author-avatar doke-avatar messages-contact-panel__photo">${photo}</span>
+              <h2 class="orders-detail-drawer__title" id="messages-contact-title">${escapeHtml(conversation.name)}</h2>
+              <p class="orders-detail-drawer__subtitle">${conversation.peerRole === "client" ? "Cliente" : "Profissional"}</p>
+              ${profileUrl ? `<button class="doke-btn doke-btn--tonal doke-btn--sm" type="button" data-contact-profile>Ver perfil</button>` : ""}
+            </header>
+            <div class="orders-detail-page__body">
+              ${hasOrder ? `<section class="orders-detail-section messages-contact-panel__order">
+                <div><strong>${escapeHtml(service)}</strong>${status ? `<span>${escapeHtml(status)}</span>` : ""}</div>
+                <button class="doke-btn doke-btn--tonal doke-btn--sm" type="button" data-contact-order>Ver pedido</button>
+              </section>` : ""}
+              <section class="orders-detail-section">
+                <span class="orders-detail-section__eyebrow">Fotos e arquivos${files.length ? ` (${files.length})` : ""}</span>
+                <div class="orders-detail-attachments">${files.length ? files.map(renderContactFile).join("") : `<p class="orders-detail-attachment__status">Nenhuma foto ou arquivo ainda.</p>`}</div>
+              </section>
+              <section class="orders-detail-section">
+                <button class="doke-btn doke-btn--tonal" type="button" data-contact-search>Buscar na conversa</button>
+              </section>
+            </div>
+          </section>`;
+      panel.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        closeContactPanel();
+        threadContact?.focus();
+      });
+      panel.addEventListener("click", (event) => {
+        if (event.target.closest("[data-contact-close]")) return closeContactPanel();
+        const image = event.target.closest("[data-contact-image]");
+        if (image) {
+          const file = files[Number(image.dataset.contactImage)];
+          return openLightbox(file.url || file.downloadUrl, file.name);
+        }
+        if (event.target.closest("[data-contact-profile]")) {
+          closeContactPanel();
+          return typeof window.DokeNavigate === "function" ? window.DokeNavigate(profileUrl) : window.location.assign(profileUrl);
+        }
+        if (event.target.closest("[data-contact-order]")) {
+          closeContactPanel();
+          return openMessagesOrderDetail(threadContact);
+        }
+        if (event.target.closest("[data-contact-search]")) {
+          closeContactPanel();
+          const search = root.querySelector("[data-messages-advanced-search]");
+          if (search) {
+            search.hidden = false;
+            window.setTimeout(() => search.querySelector("[data-messages-advanced-query]")?.focus(), 20);
+          }
+        }
+      });
+      Array.from(thread.children).forEach((node) => node.setAttribute("inert", ""));
+      thread.appendChild(panel);
+      contactPanel = panel;
+      panel.querySelector("[data-contact-close]").focus({ preventScroll: true });
+    };
+
+    const threadContact = root.querySelector("[data-thread-contact]");
+    threadContact?.addEventListener("click", openContactPanel);
+    threadContact?.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      openContactPanel();
+    });
+    addRouteCleanup(closeContactPanel);
 
     const openLightbox = (src, alt) => {
       if (!lightbox || !lightboxImage || !src) return;

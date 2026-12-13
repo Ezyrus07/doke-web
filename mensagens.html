@@ -11,7 +11,7 @@
  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
    <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2" defer></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
-  <link rel="stylesheet" href="assets/css/pages/messaging-foundation.css?v=20261213-foto-so-audio-v2">
+  <link rel="stylesheet" href="assets/css/pages/messaging-foundation.css?v=20261213-dados-conversa-v3">
   <link rel="stylesheet" href="assets/css/components/search/workspace-search.css?v=20261204-workspace-anatomy-v1">
 
 
@@ -235,7 +235,7 @@
        <header class="messages-thread__header">
         <button class="chat-shell-menu-button messages-thread__shell-menu doke-btn" type="button" data-mobile-home-menu-open aria-label="Abrir menu lateral" aria-expanded="false" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14"></path><path d="M5 12h14"></path><path d="M5 17h14"></path></svg></button>
         <button class="messages-thread__back doke-icon-btn doke-icon-btn--flat" type="button" data-messages-back aria-label="Voltar para lista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6.5-5 5 5 5"></path></svg></button>
-        <div class="messages-thread__profile">
+        <div class="messages-thread__profile" data-thread-contact role="button" tabindex="0" aria-haspopup="dialog" title="Ver dados da conversa">
          <span class="messages-thread__avatar doke-avatar" data-thread-avatar aria-hidden="true"></span>
          <div>
           <strong data-thread-name>Selecione uma conversa</strong>
@@ -475,7 +475,7 @@
 <script src="assets/js/components/chat-message-menu.js?v=20261212-conversation-menu-v1" defer></script>
 <script src="assets/js/components/chat-audio-player.js?v=20261213-audio-button-v1" defer></script>
 <script src="assets/js/services/conversation-preferences.js?v=20261212-conversation-menu-v1" defer></script>
-<script src="assets/js/pages/mensagens.js?v=20261213-foto-so-audio-v1" defer></script>
+<script src="assets/js/pages/mensagens.js?v=20261213-dados-conversa-v3" defer></script>
   <script src="assets/js/features/chat-realtime-presence.js?v=20260802-msg-a06-v1" defer></script>
   <script src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture" defer></script>
   <script src="assets/js/ui/mobile-drawer.js" defer></script>

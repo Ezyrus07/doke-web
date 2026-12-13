@@ -1000,3 +1000,85 @@ body[data-page="mensagens"].messages-page-shell .charge-modal .charge-modal__bod
     padding-inline: 36px;
   }
 }
+
+/* Dados da conversa: abrem pelo topo, no lugar da conversa. */
+body[data-page="mensagens"].messages-page-shell .messages-thread__profile[data-thread-contact] {
+  min-block-size: var(--k-touch);
+  cursor: pointer;
+}
+
+body[data-page="mensagens"].messages-page-shell .messages-thread {
+  position: relative;
+}
+
+body[data-page="mensagens"].messages-page-shell .messages-contact-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-white);
+}
+
+body[data-page="mensagens"].messages-page-shell .messages-contact-panel__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: max(8px, env(safe-area-inset-top)) 12px 8px;
+  border-bottom: 1px solid rgba(24, 75, 118, 0.1);
+  color: var(--messages-text, #143b68);
+  font-size: var(--k-text-body);
+}
+
+body[data-page="mensagens"].messages-page-shell .messages-contact-panel .orders-detail-content {
+  flex: 1;
+}
+
+body[data-page="mensagens"].messages-page-shell .messages-contact-panel .orders-detail-content > * {
+  inline-size: min(100%, 560px);
+  margin-inline: auto;
+}
+
+body[data-page="mensagens"].messages-page-shell .messages-contact-panel .messages-contact-panel__identity {
+  display: grid;
+  justify-items: center;
+  padding-inline: 64px;
+  text-align: center;
+}
+
+body[data-page="mensagens"].messages-page-shell .messages-contact-panel .messages-contact-panel__photo {
+  inline-size: 88px;
+  block-size: 88px;
+  font-size: var(--k-text-title);
+}
+
+body[data-page="mensagens"].messages-page-shell .messages-contact-panel .messages-contact-panel__order {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+body[data-page="mensagens"].messages-page-shell .messages-contact-panel .messages-contact-panel__order div {
+  display: grid;
+  min-inline-size: 0;
+  font-size: var(--k-text-small);
+}
+
+body[data-page="mensagens"].messages-page-shell .messages-contact-panel .orders-detail-attachments {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+body[data-page="mensagens"].messages-page-shell .messages-contact-panel .orders-detail-attachment {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  inline-size: 100%;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+body[data-page="mensagens"].messages-page-shell .messages-contact-panel .orders-detail-attachment__action {
+  grid-column: auto;
+  color: var(--color-primary-strong, #0b4f86);
+}
