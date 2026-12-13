@@ -18,33 +18,33 @@ body[data-page="mensagens"].messages-page-shell .message-bubble__charge-icon {
 
 body[data-page="mensagens"].messages-page-shell .message-bubble__charge-kicker {
   color: #6b819d;
-  font-size: 0.76rem;
-  font-weight: 700;
+  font-size: var(--k-text-caption);
+  font-weight: var(--k-semibold);
 }
 
 body[data-page="mensagens"].messages-page-shell .message-bubble__charge-value {
   color: var(--chat-ink, #073264);
-  font-size: clamp(1.55rem, 2.8vw, 1.95rem);
+  font-size: var(--k-text-title);
   font-variant-numeric: tabular-nums;
 }
 
 body[data-page="mensagens"].messages-page-shell .message-bubble__charge-text {
   max-width: 46ch;
   color: #486887;
-  font-weight: 600;
+  font-weight: var(--k-semibold);
 }
 
 body[data-page="mensagens"].messages-page-shell .message-bubble__charge-details span {
   border-color: transparent;
   background: #f5f8fb;
   color: #58738f;
-  font-weight: 700;
+  font-weight: var(--k-semibold);
 }
 
 /* State remains explicit in text; color is supporting redundancy, never the
  * only signal. Pending/attention, success and risk families stay distinct. */
 body[data-page="mensagens"].messages-page-shell .message-bubble__charge-status {
-  font-weight: 800;
+  font-weight: var(--k-bold);
 }
 
 body[data-page="mensagens"].messages-page-shell :is(
@@ -102,7 +102,7 @@ body[data-page="mensagens"].messages-page-shell .message-bubble__charge-actions 
 
 body[data-page="mensagens"].messages-page-shell .message-bubble__charge-note {
   color: #657f99;
-  font-weight: 700;
+  font-weight: var(--k-semibold);
 }
 
 body[data-page="mensagens"].messages-page-shell .message-bubble__charge-pay {
@@ -138,7 +138,7 @@ body[data-page="mensagens"].messages-page-shell
   border-color: transparent;
   background: #f5f8fb;
   color: #58738f;
-  font-weight: 800;
+  font-weight: var(--k-bold);
 }
 
 @media (max-width: 720px) {
@@ -149,7 +149,7 @@ body[data-page="mensagens"].messages-page-shell
   }
 
   body[data-page="mensagens"].messages-page-shell .message-bubble__charge-value {
-    font-size: clamp(1.5rem, 7vw, 1.8rem);
+    font-size: var(--k-text-title);
   }
 
   body[data-page="mensagens"].messages-page-shell .message-bubble__charge-pay {

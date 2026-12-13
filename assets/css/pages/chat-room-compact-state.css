@@ -398,8 +398,8 @@
   }
 
   body:is(.messages-thread-is-open, .community-room-thread-is-open) :is(.messages-composer__field, .community-room-composer__field) {
-    min-block-size: 40px;
-    min-height: 40px;
+    min-block-size: var(--k-touch);
+    min-height: var(--k-touch);
   }
 
   body:is(.messages-thread-is-open, .community-room-thread-is-open) :is(.doke-chat-composer__input, .messages-composer__field textarea, .community-room-composer__field textarea) {
@@ -768,15 +768,15 @@
     min-width: 0;
     max-inline-size: 100%;
     max-width: 100%;
-    min-block-size: 42px;
-    min-height: 42px;
+    min-block-size: var(--k-touch);
+    min-height: var(--k-touch);
     overflow: hidden;
   }
 
   html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-composer__field textarea, .community-room-composer__field textarea, .doke-chat-composer__input),
   body:is([data-page="mensagens"], [data-page="comunidade-interna"]).chat-room-mobile-open :is(.messages-composer__field textarea, .community-room-composer__field textarea, .doke-chat-composer__input) {
-    min-block-size: 42px;
-    min-height: 42px;
+    min-block-size: var(--k-touch);
+    min-height: var(--k-touch);
     padding-block: 0;
     line-height: 42px;
   }
@@ -851,8 +851,8 @@
 
   html.chat-room-mobile-open body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__button,
   body[data-page="mensagens"].chat-room-mobile-open .messages-order-card--inline .messages-order-card__button {
-    min-block-size: 38px;
-    min-height: 38px;
+    min-block-size: var(--k-touch);
+    min-height: var(--k-touch);
     padding-inline: 13px;
     font-size: 0.82rem;
   }

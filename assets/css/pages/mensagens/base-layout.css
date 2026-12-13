@@ -348,7 +348,7 @@ body.messages-page-shell .messages-mobile-menu a + a {
 
 body.messages-page-shell .messages-empty__card h3 {
   margin: 0;
-  font-size: clamp(1.55rem, 2vw, 1.95rem);
+  font-size: var(--k-text-title);
   line-height: 1.08;
   letter-spacing: var(--doke-type-tracking-display, -0.04em);
   color: var(--messages-text);
@@ -500,7 +500,7 @@ body.messages-page-shell .messages-selection-bar__actions {
 }
 
 body.messages-page-shell .messages-selection-bar__button {
-  min-height: 40px;
+  min-height: var(--k-touch);
   padding: 0 14px;
   border: 1px solid var(--messages-border);
   border-radius: var(--radius-sm);

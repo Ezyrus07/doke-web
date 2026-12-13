@@ -60,7 +60,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"])
   min-height: 48px;
   padding: 10px 12px;
   border: 1px solid rgba(185, 207, 229, 0.92);
-  border-radius: var(--radius-md);
+  border-radius: var(--k-radius-card);
   background: linear-gradient(180deg, #f9fcff 0%, #eef6ff 100%);
   box-shadow: var(--doke-elevation-surface);
 }
@@ -101,8 +101,8 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"])
   min-width: 0;
   overflow: hidden;
   color: #173d6c;
-  font-size: 0.84rem;
-  font-weight: 850;
+  font-size: var(--k-text-small);
+  font-weight: var(--k-bold);
   line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -120,8 +120,8 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"])
   border-radius: var(--radius-pill);
   background: #e4f1ff;
   color: #2a5f90;
-  font-size: 0.76rem;
-  font-weight: 850;
+  font-size: var(--k-text-caption);
+  font-weight: var(--k-bold);
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -137,8 +137,8 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"])
   background: #fff;
   color: #174c83;
   font: inherit;
-  font-size: 0.78rem;
-  font-weight: 850;
+  font-size: var(--k-text-caption);
+  font-weight: var(--k-bold);
   box-shadow: var(--doke-elevation-control);
 }
 
@@ -201,8 +201,8 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"])
 body:is([data-page="mensagens"], [data-page="comunidade-interna"])
   :is(.message-bubble__audio-meta, .message-bubble__audio-speed, .community-room-message__audio-meta) {
   color: #5f7692;
-  font-size: 0.76rem;
-  font-weight: 850;
+  font-size: var(--k-text-caption);
+  font-weight: var(--k-bold);
   white-space: nowrap;
 }
 
@@ -216,8 +216,8 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"])
   background: #fff;
   color: #174c83;
   font: inherit;
-  font-size: 0.72rem;
-  font-weight: 850;
+  font-size: var(--k-text-caption);
+  font-weight: var(--k-bold);
 }
 
 @media (max-width: 760px) {
@@ -242,7 +242,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"])
     min-block-size: 44px;
     min-height: 44px;
     padding: 9px 10px;
-    border-radius: var(--radius-base);
+    border-radius: var(--k-radius-card);
   }
 
   body:is([data-page="mensagens"], [data-page="comunidade-interna"])
@@ -315,7 +315,7 @@ body.messages-page-shell .messages-composer .messages-image-draft:not([hidden]) 
   min-height: 64px;
   padding: 10px 12px;
   border: 1px solid rgba(190, 211, 232, 0.96);
-  border-radius: var(--radius-md);
+  border-radius: var(--k-radius-card);
   background: #f8fbff;
   box-shadow: var(--doke-elevation-surface);
   backdrop-filter: none;
@@ -331,7 +331,7 @@ body.messages-page-shell .messages-composer .doke-composer-draft__image {
   flex: 0 0 auto;
   object-fit: cover;
   border: 1px solid rgba(190, 211, 232, 0.96);
-  border-radius: var(--radius-sm);
+  border-radius: var(--k-radius-card);
   background: #eef5fc;
 }
 
@@ -345,9 +345,9 @@ body.messages-page-shell .messages-composer .messages-image-draft__meta {
 body.messages-page-shell .messages-composer .messages-image-draft__meta strong {
   overflow: hidden;
   color: #123b68;
-  font-size: 0.88rem;
+  font-size: var(--k-text-small);
   line-height: 1.2;
-  font-weight: 850;
+  font-weight: var(--k-bold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -359,8 +359,8 @@ body.messages-page-shell .messages-composer .messages-image-draft__meta span {
   border-radius: 0;
   background: transparent;
   color: #6d83a0;
-  font-size: 0.76rem;
-  font-weight: 750;
+  font-size: var(--k-text-caption);
+  font-weight: var(--k-semibold);
   line-height: 1.25;
 }
 
@@ -374,8 +374,8 @@ body[data-page="comunidade-interna"] .community-room-composer .community-room-at
   background: #fff;
   color: #174c83;
   font: inherit;
-  font-size: 0.78rem;
-  font-weight: 850;
+  font-size: var(--k-text-caption);
+  font-weight: var(--k-bold);
   box-shadow: none;
 }
 
@@ -485,12 +485,12 @@ body[data-page="comunidade-interna"] .community-room-composer .community-room-at
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .message-bubble--image-only {
   padding: 8px;
-  border-radius: var(--radius-exact-20);
+  border-radius: var(--k-radius-card);
 }
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .message-bubble__image {
   overflow: hidden;
-  border-radius: var(--radius-base);
+  border-radius: var(--k-radius-card);
   background: #edf5fc;
 }
 
@@ -503,7 +503,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .message-bubb
   max-block-size: 220px;
   max-height: 220px;
   object-fit: cover;
-  border-radius: var(--radius-base);
+  border-radius: var(--k-radius-card);
 }
 
 body[data-page="comunidade-interna"] .community-room-media-card {
@@ -543,7 +543,7 @@ body[data-page="comunidade-interna"] .community-room-media-card span {
     min-block-size: 56px;
     min-height: 56px;
     padding: 8px 10px;
-    border-radius: var(--radius-base);
+    border-radius: var(--k-radius-card);
   }
 
   body.messages-page-shell .messages-composer .messages-image-draft__preview,
@@ -553,7 +553,7 @@ body[data-page="comunidade-interna"] .community-room-media-card span {
     width: 40px;
     block-size: 40px;
     height: 40px;
-    border-radius: var(--radius-compact);
+    border-radius: var(--k-radius-card);
   }
 
   body[data-page="comunidade-interna"] .community-room-composer .community-room-attachment-preview:not([hidden]) {
@@ -763,7 +763,7 @@ body.messages-page-shell
   padding: 10px 12px;
   overflow: visible;
   border: 1px solid rgba(190, 211, 232, 0.96);
-  border-radius: var(--radius-md);
+  border-radius: var(--k-radius-card);
   background: #f8fbff;
   box-shadow: var(--doke-elevation-surface);
   backdrop-filter: none;
@@ -782,7 +782,7 @@ body[data-page="comunidade-interna"]
   padding: 10px 12px;
   overflow: visible;
   border: 1px solid rgba(190, 211, 232, 0.96);
-  border-radius: var(--radius-md);
+  border-radius: var(--k-radius-card);
   background: #f8fbff;
   box-shadow: var(--doke-elevation-surface);
   backdrop-filter: none;
@@ -850,6 +850,6 @@ body[data-page="comunidade-interna"]
     min-block-size: 56px;
     min-height: 56px;
     padding: 8px 10px;
-    border-radius: var(--radius-base);
+    border-radius: var(--k-radius-card);
   }
 }

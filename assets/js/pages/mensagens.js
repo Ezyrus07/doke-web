@@ -2326,6 +2326,14 @@
       else openOrderDetails.delete(activeId);
     }, true);
 
+    // Cor do status, como no laboratório: laranja espera, verde concluído, vermelho contestação ou encerrado.
+    const getStatusTone = (status, dispute) => {
+      if (dispute) return isDisputePresentationActive(dispute) ? 'stop' : 'done';
+      if (status === 'completed') return 'done';
+      if (status === 'cancelled' || status === 'disputed') return 'stop';
+      return status === 'pending' || status === 'quoted' ? 'wait' : 'info';
+    };
+
     const renderLinkedOrderContext = (conversation) => {
       const order = conversation?.order || {};
       const professionalView = isProfessionalConversationView(conversation);
@@ -2412,7 +2420,7 @@
           <summary class="messages-order-card__head doke-order-card__meta">
             <span class="messages-order-card__summary">
               <span class="messages-order-card__summary-title doke-order-card__title">${escapeHtml(order.title || 'Pedido de serviço')}</span>
-              <strong class="doke-badge doke-order-card__status">${escapeHtml(statusLabel)}</strong>
+              <strong class="doke-badge doke-order-card__status" data-status-tone="${getStatusTone(orderStatus, disputePresentation)}">${escapeHtml(statusLabel)}</strong>
             </span>
             <span class="messages-order-card__more">Ver pedido</span>
           </summary>

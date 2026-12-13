@@ -90,3 +90,19 @@ section { display: grid; gap: 12px; }
 
 .play { display: grid; place-items: center; width: var(--k-touch); height: var(--k-touch); padding: 0; border: 0; border-radius: 50%; background: var(--color-primary-strong); color: var(--color-white); cursor: pointer; }
 .play svg { width: 18px; height: 18px; fill: currentColor; }
+
+.talk { display: grid; gap: 8px; max-width: 420px; }
+.bubble { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; justify-self: start; max-width: 85%; padding: 10px 14px; border-radius: var(--k-radius-card); background: var(--color-white); box-shadow: var(--k-shadow-card); font-size: var(--k-text-small); }
+.bubble span { grid-column: 1 / -1; }
+.bubble b { font-weight: var(--k-bold); }
+.bubble time, .line time { color: var(--color-text-muted); font-size: var(--k-text-caption); }
+.bubble.mine { justify-self: end; background: var(--color-primary-soft); box-shadow: none; }
+.composer { display: flex; gap: 8px; }
+.composer input, .search { min-width: 0; min-height: var(--k-touch); padding: 0 14px; border: var(--k-line); border-radius: var(--k-radius-control); background: var(--color-surface-muted); color: var(--color-text); font: var(--k-regular) var(--k-text-small) Poppins, system-ui, sans-serif; }
+.composer input { flex: 1; }
+.composer .icon-btn { flex: none; display: grid; place-items: center; }
+.composer .send { background: var(--color-primary); color: var(--color-white); }
+.line { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; padding: 12px; }
+.line span:not(.avatar) { display: grid; }
+.line b { color: var(--color-heading); font-size: var(--k-text-small); font-weight: var(--k-bold); }
+.line small { color: var(--color-text-muted); font-size: var(--k-text-small); }

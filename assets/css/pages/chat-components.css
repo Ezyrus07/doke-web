@@ -111,8 +111,8 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages
   outline: 0;
   background: transparent;
   color: var(--chat-ink, #073264);
-  font-size: 0.9rem;
-  font-weight: 700;
+  font-size: var(--k-text-small);
+  font-weight: var(--k-semibold);
 }
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-block, .community-room-block) {
@@ -141,9 +141,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages
   color: var(--chat-ink, #073264);
   font-size: var(--chat-section-title-size);
   line-height: 1;
-  font-weight: 900;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-weight: var(--k-bold);
 }
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .messages-block__count {
@@ -157,8 +155,8 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .messages-blo
   border-radius: var(--radius-pill);
   background: #eaf3ff;
   color: var(--chat-primary, #2167ae);
-  font-size: 0.76rem;
-  font-weight: 900;
+  font-size: var(--k-text-caption);
+  font-weight: var(--k-bold);
 }
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-list, .community-room-channel-list, .community-room-online-list) {
@@ -219,9 +217,9 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(
   border-radius: 50%;
   background: linear-gradient(135deg, #2d79ce, #079a8b);
   color: #fff;
-  font-size: 0.84rem;
+  font-size: var(--k-text-small);
   line-height: 1;
-  font-weight: 900;
+  font-weight: var(--k-bold);
   box-shadow: 0 10px 22px rgba(8, 128, 151, 0.16);
 }
 
@@ -244,7 +242,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.message-
   overflow: hidden;
   color: var(--chat-ink, #073264);
   line-height: 1.15;
-  font-weight: 900;
+  font-weight: var(--k-bold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -258,9 +256,9 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(
 ) {
   overflow: hidden;
   color: var(--chat-muted, #6b82a0);
-  font-size: 0.76rem;
+  font-size: var(--k-text-caption);
   line-height: 1.25;
-  font-weight: 700;
+  font-weight: var(--k-semibold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -271,9 +269,9 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .message-item
   border-radius: var(--radius-pill);
   background: #eaf3ff;
   color: var(--chat-primary, #2167ae);
-  font-size: 0.68rem;
+  font-size: var(--k-text-caption);
   line-height: 1;
-  font-weight: 900;
+  font-weight: var(--k-bold);
 }
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.message-item__badge, .community-room-channel__badge) {
@@ -287,8 +285,8 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.message-
   border-radius: var(--radius-pill);
   background: var(--chat-primary, #2167ae);
   color: #fff;
-  font-size: 0.74rem;
-  font-weight: 900;
+  font-size: var(--k-text-caption);
+  font-weight: var(--k-bold);
 }
 
 body[data-page="mensagens"] .message-item__badge[hidden] {
@@ -325,7 +323,7 @@ body[data-page="mensagens"] .messages-empty__card {
   min-height: 0;
   padding: 24px;
   border: 0;
-  border-radius: var(--radius-exact-20);
+  border-radius: var(--k-radius-card);
   background: #fff;
   color: var(--state-description-color, #6984a0);
   text-align: center;
@@ -343,7 +341,7 @@ body[data-page="mensagens"] .messages-empty__title {
   color: var(--state-title-color, #173b65);
   font-size: var(--state-title-size-compact, 1.06rem);
   line-height: 1.25;
-  font-weight: 800;
+  font-weight: var(--k-bold);
   letter-spacing: -0.02em;
 }
 
@@ -352,9 +350,9 @@ body[data-page="mensagens"] .messages-empty__text {
   max-width: none;
   margin: 0;
   color: var(--state-description-color, #6984a0);
-  font-size: 0.95rem;
+  font-size: var(--k-text-body);
   line-height: 1.5;
-  font-weight: 500;
+  font-weight: var(--k-regular);
 }
 
 @media (max-width: 760px) {
@@ -364,11 +362,11 @@ body[data-page="mensagens"] .messages-empty__text {
   }
 
   body[data-page="mensagens"] .messages-empty__title {
-    font-size: 1rem;
+    font-size: var(--k-text-body);
   }
 
   body[data-page="mensagens"] .messages-empty__text {
-    font-size: 0.9rem;
+    font-size: var(--k-text-small);
   }
 }
 
@@ -400,9 +398,9 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages
   display: block;
   overflow: hidden;
   color: var(--chat-ink, #073264);
-  font-size: 1rem;
+  font-size: var(--k-text-body);
   line-height: 1.1;
-  font-weight: 900;
+  font-weight: var(--k-bold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -411,9 +409,9 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages
   margin: 2px 0 0;
   overflow: hidden;
   color: var(--chat-muted, #6b82a0);
-  font-size: 0.82rem;
+  font-size: var(--k-text-small);
   line-height: 1.2;
-  font-weight: 700;
+  font-weight: var(--k-semibold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -424,7 +422,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages
   min-inline-size: max-content;
   min-width: max-content;
   grid-auto-flow: column;
-  font-weight: 900;
+  font-weight: var(--k-bold);
 }
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .message-bubble {
@@ -442,7 +440,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .message-bubb
 
 @media (max-width: 1023px) {
   body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
-    --chat-control-size: 42px;
+    --chat-control-size: var(--k-touch);
     --chat-search-height: 46px;
     --chat-avatar-size: 42px;
     --chat-card-min-height: 68px;
@@ -545,8 +543,8 @@ body[data-page="comunidade-interna"] .community-room-online-list > span {
  * Keep shared controls/cards reusable across direct and community chat pages.
  */
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
-  --chat-control-size: 42px;
-  --chat-control-radius: 15px;
+  --chat-control-size: var(--k-touch);
+  --chat-control-radius: var(--k-radius-control);
   --chat-control-icon: 17px;
   --chat-search-height: 46px;
   --chat-avatar-size: 42px;
@@ -560,7 +558,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-sidebar-search, .community-room-search) {
   block-size: var(--chat-search-height);
   height: var(--chat-search-height);
-  border-radius: var(--radius-exact-17);
+  border-radius: var(--k-radius-control);
   box-shadow: none;
 }
 
@@ -580,11 +578,11 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.message-
 }
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.message-item__line strong, .community-room-channel__line strong, .community-room-online-list span) {
-  font-size: 0.9rem;
+  font-size: var(--k-text-small);
 }
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.message-item__preview, .community-room-channel__preview, .message-item__status) {
-  font-size: 0.74rem;
+  font-size: var(--k-text-caption);
   line-height: 1.28;
 }
 
@@ -593,7 +591,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.message-
   min-width: 26px;
   block-size: 26px;
   height: 26px;
-  font-size: 0.72rem;
+  font-size: var(--k-text-caption);
 }
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-thread__action--order, .messages-thread__action--charge, .community-room-thread__action:not(.community-room-thread__action--icon)) {
@@ -602,7 +600,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages
   padding-inline: 13px;
   gap: var(--state-gap-compact, 8px);
   border-radius: var(--radius-pill);
-  font-size: 0.88rem;
+  font-size: var(--k-text-small);
 }
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .messages-order-card {
@@ -610,7 +608,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .messages-ord
 }
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .messages-order-card h2 {
-  font-size: 1rem;
+  font-size: var(--k-text-body);
   line-height: 1.25;
 }
 
@@ -625,13 +623,13 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .message-bubb
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .message-bubble p,
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .message-bubble__text {
-  font-size: 0.9rem;
+  font-size: var(--k-text-small);
   line-height: 1.45;
 }
 
 @media (min-width: 1024px) and (max-width: 1180px) {
   body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
-    --chat-control-size: 40px;
+    --chat-control-size: var(--k-touch);
     --chat-avatar-size: 40px;
     --chat-direct-card-min-height: 88px;
     --chat-channel-card-min-height: 74px;

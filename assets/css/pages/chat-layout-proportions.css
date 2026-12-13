@@ -94,7 +94,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-sidebar-brand h1, .community-room-sidebar__header h1) {
   color: #2164a5;
-  font-size: clamp(1.35rem, 1.45vw, 1.62rem);
+  font-size: var(--k-text-title);
   line-height: 1.05;
   letter-spacing: -0.035em;
 }
@@ -132,7 +132,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .messages-order-card {
   margin: 16px clamp(18px, 1.7vw, 24px) 0;
   padding: 16px 18px;
-  border-radius: var(--radius-surface);
+  border-radius: var(--k-radius-card);
   background: rgba(255, 255, 255, 0.96);
   box-shadow: var(--doke-elevation-surface);
 }
@@ -224,6 +224,6 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .messages-app
   }
 
   body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .messages-app {
-    border-radius: var(--radius-lg);
+    border-radius: var(--k-radius-card);
   }
 }

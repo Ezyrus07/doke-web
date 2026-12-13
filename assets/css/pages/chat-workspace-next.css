@@ -84,7 +84,7 @@ body[data-page="comunidade-interna"] .community-room-layout {
 .community-room-sidebar__header h1 {
   margin: 0;
   color: var(--chat-ink);
-  font-size: clamp(1.35rem, 1.9vw, 1.8rem);
+  font-size: var(--k-text-title);
   line-height: 1.05;
   font-weight: 900;
   letter-spacing: -0.035em;
@@ -876,7 +876,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-sidebar-brand h1, .community-room-sidebar__header h1) {
   color: #2164a5;
-  font-size: clamp(1.45rem, 1.55vw, 1.7rem);
+  font-size: var(--k-text-title);
   letter-spacing: -0.035em;
 }
 
@@ -943,7 +943,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-thread__profile h2, .community-room-thread__profile h1, .community-room-thread__profile h2) {
   margin: 0;
   color: #073264;
-  font-size: clamp(1.05rem, 1.3vw, 1.28rem);
+  font-size: var(--k-text-title);
   font-weight: 900;
   line-height: 1.1;
 }
@@ -1431,7 +1431,7 @@ body[data-page="mensagens"] .messages-order-card__body {
 body[data-page="mensagens"] .messages-order-card h2 {
   margin: 0;
   color: #0d3563;
-  font-size: clamp(1.02rem, 1.3vw, 1.18rem);
+  font-size: var(--k-text-body);
   line-height: 1.25;
   font-weight: 900;
 }
@@ -1478,7 +1478,7 @@ body[data-page="mensagens"] .messages-order-card__actions {
 }
 
 body[data-page="mensagens"] .messages-order-card__button {
-  min-height: 40px;
+  min-height: var(--k-touch);
   padding-inline: 15px;
   border-radius: var(--radius-sm);
   font-size: 0.84rem;

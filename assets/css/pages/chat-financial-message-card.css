@@ -56,9 +56,9 @@ body[data-page="mensagens"] .message-bubble__charge-status {
   min-block-size: 28px;
   padding: 0 11px;
   border-radius: var(--radius-pill);
-  font-size: 0.72rem;
+  font-size: var(--k-text-caption);
   line-height: 1;
-  font-weight: 900;
+  font-weight: var(--k-bold);
   white-space: nowrap;
 }
 
@@ -93,7 +93,7 @@ body[data-page="mensagens"] .message-bubble__charge-icon {
   place-items: center;
   inline-size: 44px;
   block-size: 44px;
-  border-radius: var(--radius-base);
+  border-radius: var(--k-radius-card);
   color: #fff;
   background: linear-gradient(135deg, #2167ae 0%, #2a8f7f 100%);
   box-shadow: 0 12px 24px rgba(33, 103, 174, 0.2);
@@ -113,25 +113,25 @@ body[data-page="mensagens"] .message-bubble__charge-content {
 
 body[data-page="mensagens"] .message-bubble__charge-kicker {
   color: #6a82a0;
-  font-size: 0.78rem;
-  font-weight: 850;
+  font-size: var(--k-text-caption);
+  font-weight: var(--k-bold);
 }
 
 body[data-page="mensagens"] .message-bubble__charge-value {
   display: block;
   color: var(--chat-ink, #073264);
-  font-size: clamp(1.42rem, 2.6vw, 1.8rem);
+  font-size: var(--k-text-title);
   line-height: 1.05;
-  font-weight: 950;
+  font-weight: var(--k-bold);
   letter-spacing: -0.045em;
 }
 
 body[data-page="mensagens"] .message-bubble__charge-text {
   margin: 4px 0 0;
   color: #284f78;
-  font-size: 0.9rem;
+  font-size: var(--k-text-small);
   line-height: 1.44;
-  font-weight: 700;
+  font-weight: var(--k-semibold);
 }
 
 body[data-page="mensagens"] .message-bubble__charge-details {
@@ -149,8 +149,8 @@ body[data-page="mensagens"] .message-bubble__charge-details span {
   border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.72);
   color: #49698a;
-  font-size: 0.76rem;
-  font-weight: 850;
+  font-size: var(--k-text-caption);
+  font-weight: var(--k-bold);
 }
 
 body[data-page="mensagens"] .message-bubble__charge-actions {
@@ -165,9 +165,9 @@ body[data-page="mensagens"] .message-bubble__charge-actions {
 
 body[data-page="mensagens"] .message-bubble__charge-note {
   color: #597491;
-  font-size: 0.78rem;
+  font-size: var(--k-text-caption);
   line-height: 1.3;
-  font-weight: 800;
+  font-weight: var(--k-bold);
 }
 
 body[data-page="mensagens"] .message-bubble__charge-actions--passive {
@@ -184,8 +184,8 @@ body[data-page="mensagens"] .message-bubble__charge-meta {
   border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.72);
   color: #49698a;
-  font-size: 0.78rem;
-  font-weight: 900;
+  font-size: var(--k-text-caption);
+  font-weight: var(--k-bold);
   white-space: nowrap;
 }
 
@@ -194,15 +194,15 @@ body[data-page="mensagens"] .message-bubble__charge-pay {
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  min-block-size: 40px;
+  min-block-size: var(--k-touch);
   padding: 0 18px;
   border: 0;
   border-radius: var(--radius-pill);
   background: linear-gradient(135deg, #2167ae 0%, #1a5d9f 100%);
   color: #fff;
   font: inherit;
-  font-size: 0.88rem;
-  font-weight: 900;
+  font-size: var(--k-text-small);
+  font-weight: var(--k-bold);
   white-space: nowrap;
   box-shadow: 0 14px 28px rgba(33, 103, 174, 0.18);
   cursor: pointer;
@@ -297,7 +297,7 @@ body[data-page="mensagens"] .messages-completion-panel {
 body[data-page="mensagens"] .messages-completion-eyebrow {
   display: inline-flex;
   align-items: center;
-  font-weight: 850;
+  font-weight: var(--k-bold);
   text-transform: uppercase;
 }
 
@@ -305,7 +305,7 @@ body[data-page="mensagens"] .messages-completion-panel h2 {
   margin: 0;
   max-width: 12ch;
   color: var(--doke-primary-strong, #164b7a);
-  font-size: clamp(1.8rem, 4vw, 2.35rem);
+  font-size: var(--k-text-title);
   line-height: 1.03;
   letter-spacing: -0.04em;
 }
@@ -314,8 +314,8 @@ body[data-page="mensagens"] .messages-completion-panel p {
   margin: 0;
   max-width: 48ch;
   color: var(--doke-text-secondary, #5b7593);
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: var(--k-text-body);
+  font-weight: var(--k-semibold);
   line-height: 1.6;
 }
 
@@ -332,7 +332,7 @@ body[data-page="mensagens"] .messages-completion-summary div {
 
 body[data-page="mensagens"] .messages-completion-summary dt {
   color: var(--doke-text-muted, #64748b);
-  font-weight: 800;
+  font-weight: var(--k-bold);
 }
 
 body[data-page="mensagens"] .messages-completion-summary dd {
@@ -340,7 +340,7 @@ body[data-page="mensagens"] .messages-completion-summary dd {
   margin: 0;
   overflow-wrap: anywhere;
   color: var(--doke-primary-strong, #164b7a);
-  font-weight: 850;
+  font-weight: var(--k-bold);
 }
 
 body[data-page="mensagens"] .messages-completion-check,
@@ -348,7 +348,7 @@ body[data-page="mensagens"] .messages-completion-field {
   display: grid;
   gap: 8px;
   color: var(--doke-primary-strong, #164b7a);
-  font-weight: 800;
+  font-weight: var(--k-bold);
 }
 
 body[data-page="mensagens"] .messages-completion-check {
@@ -357,7 +357,7 @@ body[data-page="mensagens"] .messages-completion-check {
 
 body[data-page="mensagens"] .messages-completion-field small {
   color: var(--doke-text-muted, #64748b);
-  font-weight: 700;
+  font-weight: var(--k-semibold);
 }
 
 body[data-page="mensagens"] .messages-completion-field textarea {
@@ -365,12 +365,12 @@ body[data-page="mensagens"] .messages-completion-field textarea {
   min-height: 110px;
   resize: vertical;
   border: 1px solid rgba(42, 95, 144, 0.18);
-  border-radius: var(--radius-base);
+  border-radius: var(--k-radius-control);
   background: #fff;
   padding: 14px 16px;
   color: var(--doke-primary-strong, #164b7a);
   font: inherit;
-  font-weight: 650;
+  font-weight: var(--k-semibold);
 }
 
 body[data-page="mensagens"] .messages-completion-field textarea:focus {
@@ -383,10 +383,10 @@ body[data-page="mensagens"] .messages-completion-error {
   margin: 0;
   padding: 12px 14px;
   border: 1px solid rgba(200, 63, 75, 0.20);
-  border-radius: var(--radius-sm);
+  border-radius: var(--k-radius-card);
   background: rgba(200, 63, 75, 0.08);
   color: #9f2f38;
-  font-weight: 800;
+  font-weight: var(--k-bold);
 }
 
 body[data-page="mensagens"] .messages-completion-error[hidden] {
@@ -398,7 +398,7 @@ body[data-page="mensagens"] .messages-completion-actions {
 
 body[data-page="mensagens"] .messages-completion-actions .doke-btn {
   width: 100%;
-  font-weight: 850;
+  font-weight: var(--k-bold);
 }
 
 body[data-page="mensagens"] .messages-completion-success-icon {
@@ -406,7 +406,7 @@ body[data-page="mensagens"] .messages-completion-success-icon {
   place-items: center;
   width: 62px;
   height: 62px;
-  border-radius: var(--radius-surface);
+  border-radius: var(--k-radius-card);
   background: rgba(41, 143, 127, 0.12);
   color: var(--doke-accent, #298f7f);
 }
@@ -433,8 +433,8 @@ body[data-page="mensagens"] .messages-completion-badge {
   min-height: 32px;
   padding: 0 12px;
   border-radius: var(--radius-pill);
-  font-size: 0.78rem;
-  font-weight: 850;
+  font-size: var(--k-text-caption);
+  font-weight: var(--k-bold);
 }
 
 body[data-page="mensagens"] .messages-completion-badge--success {
@@ -484,7 +484,7 @@ body[data-page="mensagens"] .messages-completion-modal__backdrop {
 }
 
 body[data-page="mensagens"] .messages-completion-modal__card {
-  border-radius: var(--radius-xl);
+  border-radius: var(--k-radius-card);
 }
 
 body[data-page="mensagens"] .messages-completion-header {
@@ -505,7 +505,7 @@ body[data-page="mensagens"] .messages-completion-eyebrow {
   border-radius: var(--radius-pill);
   background: rgba(41, 143, 127, 0.10);
   color: #087d6d;
-  font-size: 0.76rem;
+  font-size: var(--k-text-caption);
   letter-spacing: 0.06em;
 }
 
@@ -543,29 +543,29 @@ body[data-page="mensagens"] .messages-completion-summary {
 }
 
 body[data-page="mensagens"] .messages-completion-summary div {
-  border-radius: var(--radius-base);
+  border-radius: var(--k-radius-card);
   background: #f7fbff;
 }
 
 body[data-page="mensagens"] .messages-completion-summary dt {
-  font-size: 0.74rem;
+  font-size: var(--k-text-caption);
 }
 
 body[data-page="mensagens"] .messages-completion-summary dd {
-  font-size: 0.9rem;
+  font-size: var(--k-text-small);
   line-height: 1.2;
 }
 
 body[data-page="mensagens"] .messages-completion-check {
   grid-template-columns: auto 1fr;
-  border-radius: var(--radius-base);
+  border-radius: var(--k-radius-card);
   background: #f7fbff;
-  font-size: 0.9rem;
+  font-size: var(--k-text-small);
   line-height: 1.25;
 }
 
 body[data-page="mensagens"] .messages-completion-error {
-  font-size: 0.82rem;
+  font-size: var(--k-text-small);
 }
 
 body[data-page="mensagens"] .messages-completion-actions {
@@ -577,8 +577,8 @@ body[data-page="mensagens"] .messages-completion-actions {
 
 body[data-page="mensagens"] .messages-completion-actions .doke-btn {
   min-height: 56px;
-  border-radius: var(--radius-md);
-  font-size: 0.96rem;
+  border-radius: var(--k-radius-pill);
+  font-size: var(--k-text-body);
 }
 
 body[data-page="mensagens"] .messages-completion-panel--success {
@@ -603,7 +603,7 @@ body[data-page="mensagens"] .messages-completion-panel--success .messages-comple
 
   body[data-page="mensagens"] .messages-completion-panel h2,
   body[data-page="mensagens"] .messages-completion-header h2 {
-    font-size: clamp(2rem, 11vw, 2.65rem);
+    font-size: var(--k-text-title);
   }
 
   body[data-page="mensagens"] .messages-completion-summary,
@@ -641,20 +641,20 @@ body[data-page="mensagens"] .messages-completion-modal__close {
   right: 24px;
   width: 48px;
   height: 48px;
-  border-radius: var(--radius-exact-17);
+  border-radius: var(--k-radius-control);
 }
 
 body[data-page="mensagens"] .messages-completion-panel h2,
 body[data-page="mensagens"] .messages-completion-header h2 {
   max-width: 12ch;
-  font-size: clamp(2.45rem, 4.6vw, 3.1rem);
+  font-size: var(--k-text-title);
 }
 
 body[data-page="mensagens"] .messages-completion-panel p,
 body[data-page="mensagens"] .messages-completion-header p {
   max-width: 42ch;
-  font-size: 1rem;
-  font-weight: 650;
+  font-size: var(--k-text-body);
+  font-weight: var(--k-semibold);
 }
 
 body[data-page="mensagens"] .messages-completion-panel {
@@ -748,7 +748,7 @@ body[data-page="mensagens"] .messages-completion-modal[data-completion-state="su
 body[data-page="mensagens"] .messages-completion-modal[data-completion-state="success"] .messages-completion-success-icon {
   width: 54px;
   height: 54px;
-  border-radius: var(--radius-md);
+  border-radius: var(--k-radius-card);
 }
 
 body[data-page="mensagens"] .messages-completion-modal[data-completion-state="success"] .messages-completion-success-icon svg {
@@ -759,14 +759,14 @@ body[data-page="mensagens"] .messages-completion-modal[data-completion-state="su
 body[data-page="mensagens"] .messages-completion-modal[data-completion-state="success"] .messages-completion-panel--success h2 {
   max-width: none;
   margin: 4px 0 0;
-  font-size: clamp(1.7rem, 4vw, 2.25rem);
+  font-size: var(--k-text-title);
   line-height: 1.05;
   letter-spacing: -0.045em;
 }
 
 body[data-page="mensagens"] .messages-completion-modal[data-completion-state="success"] .messages-completion-panel--success p {
   max-width: 34ch;
-  font-size: 0.96rem;
+  font-size: var(--k-text-body);
   line-height: 1.48;
 }
 
