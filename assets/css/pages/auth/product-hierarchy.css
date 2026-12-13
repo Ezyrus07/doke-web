@@ -271,7 +271,6 @@ body.auth-page :is(.auth-link, .auth-switch-link):focus-visible {
 body.auth-page .auth-feedback {
   padding: 12px 14px;
   border: 1px solid transparent;
-  border-inline-start-width: 3px;
   border-radius: 12px;
   font-size: 0.82rem;
   line-height: 1.5;
@@ -280,14 +279,12 @@ body.auth-page .auth-feedback {
 
 body.auth-page .auth-feedback--success {
   border-color: rgba(23, 118, 99, 0.16);
-  border-inline-start-color: var(--auth-product-success);
   background: #f2fbf7;
   color: #176453;
 }
 
 body.auth-page .auth-feedback--error {
   border-color: rgba(180, 35, 24, 0.14);
-  border-inline-start-color: var(--auth-product-danger);
   background: #fff7f6;
   color: #9d2c22;
 }

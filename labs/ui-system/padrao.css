@@ -63,3 +63,5 @@ section { display: grid; gap: 12px; }
 .chip strong { margin-left: 4px; font-weight: var(--k-bold); }
 
 .field.entry input { border-color: transparent; border-radius: var(--k-radius-pill); padding-inline: 22px; }
+
+.alert { padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--color-danger-strong) 14%, transparent); border-radius: var(--k-radius-control); background: var(--color-danger-soft); color: var(--color-danger-strong); font-size: var(--k-text-small); font-weight: var(--k-semibold); }
