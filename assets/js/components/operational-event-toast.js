@@ -170,7 +170,7 @@
       status: '',
       category: category,
       title: 'Você tem atualizações pendentes',
-      body: summary.charAt(0).toUpperCase() + summary.slice(1) + ' aguardam sua atenção.',
+      body: summary.charAt(0).toUpperCase() + summary.slice(1) + (counts.orders + counts.messages + counts.notifications === 1 ? ' aguarda sua atenção.' : ' aguardam sua atenção.'),
       orderId: '',
       conversationId: '',
       messageId: '',

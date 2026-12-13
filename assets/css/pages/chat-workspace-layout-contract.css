@@ -1370,18 +1370,9 @@ body[data-page="mensagens"] .messages-order-card__head {
   z-index: 1;
   align-items: flex-start;
   gap: 14px;
-  margin-bottom: 12px;
-}
-
-body[data-page="mensagens"] .messages-order-card__head span {
-  color: #56789f;
-  font-size: 0.8rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
 }
 
 body[data-page="mensagens"] .messages-order-card__head strong {
-  margin-left: auto;
   display: inline-flex;
   align-items: center;
   min-height: 32px;
@@ -1401,7 +1392,7 @@ body[data-page="mensagens"] .messages-order-card__body {
   gap: 16px;
 }
 
-body[data-page="mensagens"] .messages-order-card h2 {
+body[data-page="mensagens"] .messages-order-card__summary-title {
   margin: 0;
   color: #0d3563;
   font-size: clamp(1.02rem, 1.3vw, 1.18rem);
@@ -1471,14 +1462,7 @@ body[data-page="mensagens"] .messages-order-card__button--ghost {
     border-radius: var(--radius-exact-20);
   }
 
-  body[data-page="mensagens"] .messages-order-card__head {
-    flex-wrap: wrap;
-    margin-bottom: 10px;
-  }
 
-  body[data-page="mensagens"] .messages-order-card__head strong {
-    margin-left: 0;
-  }
 
   body[data-page="mensagens"] .messages-order-card__facts {
     grid-template-columns: 1fr;

@@ -259,12 +259,12 @@
       const paid = Boolean(message[VERIFIED_QUOTE]?.paid);
       const payable = message[VERIFIED_QUOTE]?.cents > 0;
       return {
-        label: professionalView ? "Cobrança enviada" : "Cobrança recebida",
+        label: "",
         status: paid ? "Pago (teste)" : "Aguardando pagamento",
         state: paid ? "approved" : "pending",
         kicker: "Cobrança extra",
-        text: message.chargeDescription || "Valor adicional deste pedido.",
-        details: [paid ? "Valor pago" : "Valor cobrado", message.installments || "À vista"],
+        text: `${message.chargeDescription || "Valor adicional deste pedido."} · ${message.installments || "À vista"}`,
+        details: [],
         note: "Pagamento de teste: nenhum valor real é cobrado.",
         actionHtml: paid
           ? '<span class="message-bubble__charge-meta">Valor retido na Kontrat</span>'
@@ -769,7 +769,7 @@
       avatar: conversation?.avatar || conversation?.peerInitials || "",
       avatarUrl: conversation?.avatarUrl || conversation?.photoUrl || (/^(data:image\/|blob:|https?:\/\/|assets\/|\/)/i.test(String(conversation?.avatar || "")) ? conversation.avatar : ""),
       peerInitials: conversation?.peerInitials || "",
-      name: conversation?.name || conversation?.peerName || "Profissional Doke",
+      name: conversation?.name || conversation?.peerName || "Profissional",
       peerProfileResolved: conversation?.peerProfileResolved === true,
       peerRole: conversation?.peerRole || "professional",
       lastSeen: conversation?.lastSeen || "Conversa do pedido",
@@ -781,9 +781,9 @@
       order: Object.assign({}, order, {
         id: conversation?.orderId || order.id || "",
         clientId: conversation?.clientId || order.clientId || "",
-        clientName: conversation?.clientName || order.clientName || "Cliente Doke",
+        clientName: conversation?.clientName || order.clientName || "Cliente",
         professionalId: conversation?.professionalId || order.professionalId || order.providerId || "",
-        professionalName: conversation?.professionalName || order.providerName || order.provider || "Profissional Doke",
+        professionalName: conversation?.professionalName || order.providerName || order.provider || "Profissional",
         title: order.title || order.serviceTitle || conversation?.orderTitle || "Pedido de serviço",
         status: order.status || conversation?.status || "",
         statusLabel: order.statusLabel || conversation?.statusLabel || "Aguardando resposta",
@@ -1295,7 +1295,6 @@
     const threadCallToggle = root.querySelector("[data-thread-call-toggle]");
     const threadVideoCallButton = root.querySelector("[data-thread-video-call]");
     const threadMoreToggle = root.querySelector("[data-thread-more-toggle]");
-    const threadSearchToggle = root.querySelector("[data-thread-search-toggle]");
     const chatFocusToggle = root.querySelector("[data-messages-focus-toggle]");
     const chatFocusLabel = root.querySelector("[data-messages-focus-label]");
     const threadCallMenu = root.querySelector("[data-thread-call-menu]");
@@ -1426,7 +1425,7 @@
         status: message?.completed || order.status === "completed" ? "Pedido concluído" : "Pagamento confirmado",
         amount: formatReceiptCurrency(message?.paidAmount || message?.amount || transaction.grossAmount || transaction.amount || order.budget),
         service: order.serviceTitle || order.title || conversation?.orderTitle || "Pedido de serviço",
-        professional: order.professionalName || order.providerName || order.provider || conversation?.professionalName || conversation?.name || "Profissional Doke",
+        professional: order.professionalName || order.providerName || order.provider || conversation?.professionalName || conversation?.name || "Profissional",
         orderCode: getReceiptOrderCode(order),
         method: message?.paymentMethod || transaction.paymentMethod || "Pagamento pela Kontrat",
         date: formatReceiptDate(transaction.updatedAt || transaction.createdAt || message?.paidAt || order.updatedAt || order.createdAt),
@@ -1459,7 +1458,7 @@
             <dl class="messages-receipt-summary doke-modal-summary-card" aria-label="Dados do comprovante">
               <div><dt>Status</dt><dd data-receipt-status>Pagamento confirmado</dd></div>
               <div><dt>Valor pago</dt><dd data-receipt-amount>R$ 0,00</dd></div>
-              <div><dt>Profissional</dt><dd data-receipt-professional>Profissional Doke</dd></div>
+              <div><dt>Profissional</dt><dd data-receipt-professional>Profissional</dd></div>
               <div><dt>Serviço</dt><dd data-receipt-service>Pedido de serviço</dd></div>
               <div><dt>Pedido</dt><dd data-receipt-order>#DK</dd></div>
               <div><dt>Forma de pagamento</dt><dd data-receipt-method>Pagamento pela Doke</dd></div>
@@ -1975,8 +1974,8 @@
       const professionalView = isProfessionalConversationView(conversation);
       const peerLabel = professionalView ? "Cliente" : "Profissional";
       const peerName = professionalView
-        ? order.clientName || conversation?.name || "Cliente Doke"
-        : order.professionalName || conversation?.name || "Profissional Doke";
+        ? order.clientName || conversation?.name || "Cliente"
+        : order.professionalName || conversation?.name || "Profissional";
       const title = order.title || "Pedido de serviço";
       const location = order.location || "A combinar";
       const budget = order.budget || "A definir";
@@ -2320,13 +2319,17 @@
       return order?.serviceImage || order?.serviceSnapshot?.image || images[0] || "";
     };
 
+    // A tela redesenha a conversa a cada atualização; o cartão aberto continua aberto.
+    const openOrderDetails = new Set();
+    root.addEventListener('toggle', (event) => {
+      if (!event.target.matches?.('[data-messages-order-details]')) return;
+      if (event.target.open) openOrderDetails.add(activeId);
+      else openOrderDetails.delete(activeId);
+    }, true);
+
     const renderLinkedOrderContext = (conversation) => {
       const order = conversation?.order || {};
       const professionalView = isProfessionalConversationView(conversation);
-      const peerLabel = professionalView ? 'Cliente' : 'Profissional';
-      const peerName = professionalView
-        ? order.clientName || conversation.name || 'Cliente Doke'
-        : order.professionalName || conversation.name || 'Profissional Doke';
       const orderStatus = getOrderStatus(conversation);
       const disputePresentation = getConversationDisputePresentation(conversation);
       const statusLabel = disputePresentation ? disputePresentation.label : order.statusLabel || 'Em negociação';
@@ -2395,42 +2398,52 @@
         primaryLabel = 'Pedido concluído';
       }
 
+      // Recolhido, o cartão mostra serviço, status e só o que pede uma decisão.
+      const primaryAvailable = !primaryAttrs.includes('disabled');
+      const declineButton = canDecline ? `<button class="messages-order-card__button doke-btn doke-btn--ghost" type="button" data-messages-decline-order>${professionalView ? "Recusar" : "Recusar proposta"}</button>` : "";
+      const decisionButtons = [
+        declineButton,
+        primaryAvailable ? `<button class="messages-order-card__button doke-btn ${primaryClass}" type="button" ${primaryAttrs}>${primaryLabel}</button>` : "",
+        canComplete ? `<button class="messages-order-card__button doke-btn doke-btn--ghost" type="button" data-messages-complete-order${openCharge ? " disabled" : ""}>Marcar como concluído</button>` : ""
+      ].join('');
+
       return `
       <section class="messages-order-card messages-order-card--inline doke-card doke-order-card" data-domain-card="order" data-messages-order-context aria-label="Pedido vinculado à conversa">
-        <div class="messages-order-card__head doke-order-card__meta">
-          <span>Pedido vinculado</span>
-          <strong class="doke-badge doke-order-card__status">${escapeHtml(statusLabel)}</strong>
-        </div>
+        <details class="messages-order-card__details" data-messages-order-details${openOrderDetails.has(activeId) ? " open" : ""}>
+          <summary class="messages-order-card__head doke-order-card__meta">
+            <span class="messages-order-card__summary">
+              <span class="messages-order-card__summary-title doke-order-card__title">${escapeHtml(order.title || 'Pedido de serviço')}</span>
+              <strong class="doke-badge doke-order-card__status">${escapeHtml(statusLabel)}</strong>
+            </span>
+            <span class="messages-order-card__more">Ver pedido</span>
+          </summary>
+          <div class="messages-order-card__body doke-order-card__body">
+            ${serviceImage ? `<div class="messages-order-card__media"><img src="${escapeHtml(serviceImage)}" alt="" loading="lazy" decoding="async"></div>` : ``}
+            <div class="messages-order-card__copy">
+              ${order.serviceCategory || (order.category && order.category !== 'Serviço') ? `<span class="messages-order-card__category">${escapeHtml(order.serviceCategory || order.category)}</span>` : ''}
+              <p class="messages-order-card__scope">${escapeHtml(scope)}</p>
+            </div>
+            <dl class="messages-order-card__facts">
+              <div><dt>Estimativa</dt><dd>${escapeHtml(order.budget || order.servicePriceLabel || 'A definir')}</dd></div>
+              <div><dt>Local</dt><dd>${escapeHtml(order.location || order.serviceRegion || 'A combinar')}</dd></div>
+              ${schedulePresentation?.value ? `<div class="messages-order-card__fact-wide" data-schedule-authority="${escapeHtml(schedulePresentation.authority || 'none')}"><dt>${escapeHtml(schedulePresentation.title || 'Agenda do pedido')}</dt><dd>${escapeHtml(schedulePresentation.value)}</dd></div>` : ``}
+              ${attachmentCount ? `<div><dt>Anexos</dt><dd>${attachmentCount} arquivo${attachmentCount === 1 ? '' : 's'}</dd></div>` : ``}
+            </dl>
+            ${included.length ? `<div class="messages-order-card__included"><strong>Incluído no serviço</strong><span>${included.map(escapeHtml).join(' • ')}</span></div>` : ``}
+            <div class="messages-order-card__actions doke-order-card__actions">
+              <button class="messages-order-card__button messages-order-card__button--ghost doke-btn doke-btn--ghost" type="button" data-messages-open-order-detail>Ver detalhes</button>
+              ${canCancelBeforePayment ? `<button class="messages-order-card__button doke-btn doke-btn--ghost" type="button" data-messages-cancel-order>Cancelar pedido</button>` : ""}
+            </div>
+          </div>
+        </details>
         ${pendingNotice ? `<p class="messages-order-card__notice">${escapeHtml(pendingNotice)}</p>` : ``}
         ${disputePresentation ? `
         <div class="messages-dispute-notice" data-messages-dispute-state="${escapeHtml(disputePresentation.state)}">
           <strong>${escapeHtml(disputePresentation.title)}</strong>
           <span>${escapeHtml(disputePresentation.text)}</span>
         </div>` : ``}
-        <div class="messages-order-card__body doke-order-card__body">
-          ${serviceImage ? `<div class="messages-order-card__media"><img src="${escapeHtml(serviceImage)}" alt="" loading="lazy" decoding="async"></div>` : ``}
-          <div class="messages-order-card__copy">
-            <span class="messages-order-card__category">${escapeHtml(order.serviceCategory || order.category || 'Serviço')}</span>
-            <h2 class="doke-order-card__title">${escapeHtml(order.title || 'Pedido de serviço')}</h2>
-            <p class="messages-order-card__scope">${escapeHtml(scope)}</p>
-          </div>
-            <dl class="messages-order-card__facts">
-            <div><dt>${escapeHtml(peerLabel)}</dt><dd>${escapeHtml(peerName)}</dd></div>
-            <div><dt>Estimativa</dt><dd>${escapeHtml(order.budget || order.servicePriceLabel || 'A definir')}</dd></div>
-            <div><dt>Local</dt><dd>${escapeHtml(order.location || order.serviceRegion || 'A combinar')}</dd></div>
-            ${schedulePresentation?.value ? `<div class="messages-order-card__fact-wide" data-schedule-authority="${escapeHtml(schedulePresentation.authority || 'none')}"><dt>${escapeHtml(schedulePresentation.title || 'Agenda do pedido')}</dt><dd>${escapeHtml(schedulePresentation.value)}</dd></div>` : ``}
-            <div><dt>Anexos</dt><dd>${attachmentCount ? `${attachmentCount} arquivo${attachmentCount === 1 ? '' : 's'}` : 'Nenhum'}</dd></div>
-          </dl>
-          ${included.length ? `<div class="messages-order-card__included"><strong>Incluído no serviço</strong><span>${included.map(escapeHtml).join(' • ')}</span></div>` : ``}
-          <div class="messages-order-card__actions doke-order-card__actions">
-            <button class="messages-order-card__button messages-order-card__button--ghost doke-btn doke-btn--ghost" type="button" data-messages-open-order-detail>Ver detalhes</button>
-            ${canDecline ? `<button class="messages-order-card__button doke-btn doke-btn--ghost" type="button" data-messages-decline-order>${professionalView ? "Recusar" : "Recusar proposta"}</button>` : ""}
-            ${canCancelBeforePayment ? `<button class="messages-order-card__button doke-btn doke-btn--ghost" type="button" data-messages-cancel-order>Cancelar pedido</button>` : ""}
-            <button class="messages-order-card__button doke-btn ${primaryClass}" type="button" ${primaryAttrs}>${primaryLabel}</button>
-            ${canComplete ? `<button class="messages-order-card__button doke-btn doke-btn--ghost" type="button" data-messages-complete-order${openCharge ? " disabled" : ""}>Marcar como concluído</button>` : ""}
-          </div>
-          ${canComplete && openCharge ? `<p class="messages-order-card__notice">Aguarde o pagamento da cobrança em aberto para concluir.</p>` : ""}
-        </div>
+        ${decisionButtons ? `<div class="messages-order-card__actions doke-order-card__actions">${decisionButtons}</div>` : ""}
+        ${canComplete && openCharge ? `<p class="messages-order-card__notice">Aguarde o pagamento da cobrança em aberto para concluir.</p>` : ""}
       </section>
     `;
     };
@@ -2881,7 +2894,6 @@
       setAvailable(threadCallToggle, false);
       setAvailable(threadVideoCallButton, false);
       setAvailable(threadMoreToggle, hasMore);
-      setAvailable(threadSearchToggle, hasConversation);
       setAvailable(threadOrderAction, hasOrderContext);
       if (!hasMore && threadMoreMenu) closeThreadMoreMenu();
       if (threadActions) {
@@ -3602,7 +3614,7 @@
           : 'message-bubble__charge-actions';
         chargeCard.innerHTML = `
           <div class="message-bubble__charge-topline">
-            <span class="message-bubble__charge-label doke-badge">${chargePresentation.label}</span>
+            ${chargePresentation.label ? `<span class="message-bubble__charge-label doke-badge">${chargePresentation.label}</span>` : ''}
             <span class="message-bubble__charge-status message-bubble__charge-status--${chargePresentation.state} doke-badge">${chargePresentation.status}</span>
           </div>
           <div class="message-bubble__charge-main">
@@ -3615,9 +3627,9 @@
               <p class="message-bubble__charge-text">${escapeHtml(chargePresentation.text)}</p>
             </div>
           </div>
-          <div class="message-bubble__charge-details" aria-label="Detalhes financeiros">
+          ${chargePresentation.details.length ? `<div class="message-bubble__charge-details" aria-label="Detalhes financeiros">
             ${chargePresentation.details.map((detail) => `<span>${escapeHtml(detail)}</span>`).join('')}
-          </div>
+          </div>` : ''}
           <div class="${chargeActionClass}">
             <span class="message-bubble__charge-note">${escapeHtml(chargePresentation.note)}</span>
             ${chargePresentation.actionHtml}
@@ -3882,7 +3894,7 @@
     const populateCompletionModal = (conversation, message) => {
       const order = conversation?.order || {};
       const serviceTitle = order.serviceTitle || order.title || 'Pedido de serviço';
-      const providerName = order.professionalName || order.providerName || conversation?.name || 'Profissional Doke';
+      const providerName = order.professionalName || order.providerName || conversation?.name || "Profissional";
       const amount = message?.amount || order.amount || order.budget || 'R$ 0,00';
       const orderCode = getCompletionOrderCode(order);
 
@@ -5370,17 +5382,6 @@
       startThreadCall("video");
     });
 
-    // Lupa no cabeçalho: abre a mesma busca dentro da conversa do menu "…".
-    threadSearchToggle?.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      const panel = root.querySelector("[data-messages-advanced-search]");
-      if (!panel) return;
-      panel.hidden = !panel.hidden;
-      threadSearchToggle.setAttribute("aria-expanded", String(!panel.hidden));
-      if (!panel.hidden) window.setTimeout(() => panel.querySelector("[data-messages-advanced-query]")?.focus(), 20);
-    });
-
     threadMoreToggle?.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
@@ -5418,7 +5419,6 @@
       panel.hidden = true;
       const input = panel.querySelector('[data-messages-advanced-query]');
       if (input && input.value) { input.value = ''; syncAdvancedMessageSearch(); }
-      root.querySelector('[data-thread-search-toggle]')?.setAttribute('aria-expanded', 'false');
     });
 
     chargeForm?.addEventListener("submit", (event) => {

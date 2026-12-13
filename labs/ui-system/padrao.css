@@ -65,3 +65,12 @@ section { display: grid; gap: 12px; }
 .field.entry input { border-color: transparent; border-radius: var(--k-radius-pill); padding-inline: 22px; }
 
 .alert { padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--color-danger-strong) 14%, transparent); border-radius: var(--k-radius-control); background: var(--color-danger-soft); color: var(--color-danger-strong); font-size: var(--k-text-small); font-weight: var(--k-semibold); }
+
+.fold { max-width: 420px; padding: 12px 16px; border-radius: var(--k-radius-card); background: var(--color-white); box-shadow: var(--k-shadow-card); font-size: var(--k-text-small); }
+.fold summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--k-touch); list-style: none; cursor: pointer; }
+.fold summary::-webkit-details-marker { display: none; }
+.fold summary span { display: grid; justify-items: start; gap: 4px; }
+.fold summary .chip { display: inline-flex; align-items: center; min-height: 28px; font-style: normal; cursor: inherit; }
+.fold summary b { flex: none; color: var(--color-primary-strong); font-weight: var(--k-semibold); }
+.fold summary b::after { content: " ▾"; }
+.fold[open] summary b::after { content: " ▴"; }

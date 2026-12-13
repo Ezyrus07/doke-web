@@ -66,20 +66,56 @@ body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__h
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: 0 0 12px;
+  margin: 0;
+  min-height: var(--k-touch);
+  flex-wrap: nowrap;
+  list-style: none;
+  cursor: pointer;
 }
 
-body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__head span {
-  color: var(--doke-text-secondary, #5f7691);
-  font-size: 0.78rem;
-  font-weight: 700;
+/* Cartão recolhido: uma linha com serviço e status; o resto abre em "Ver pedido". */
+body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__head::-webkit-details-marker {
+  display: none;
+}
+
+body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__summary {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  min-width: 0;
+}
+
+body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__more {
+  flex: none;
+  color: var(--color-primary-strong);
+  font-size: var(--k-text-small);
+  font-weight: var(--k-semibold);
+}
+
+body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__more::after {
+  content: " ▾";
+}
+
+body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__details[open] .messages-order-card__more::after {
+  content: " ▴";
+}
+
+body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__details[open] > .messages-order-card__body {
+  padding-block-start: 12px;
+}
+
+body[data-page="mensagens"] .messages-order-card--inline > .messages-order-card__actions {
+  margin-block-start: 12px;
+}
+
+body[data-page="mensagens"] .messages-order-card--inline > .messages-order-card__notice {
+  margin: 12px 0 0;
 }
 
 body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__head strong {
   display: inline-flex;
   align-items: center;
   min-height: 28px;
-  margin-left: auto;
   padding: 0 11px;
   border: 0;
   border-radius: var(--radius-pill);
@@ -144,7 +180,7 @@ body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__c
   text-transform: uppercase;
 }
 
-body[data-page="mensagens"] .messages-order-card--inline h2 {
+body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__summary-title {
   margin: 0;
   color: #0c3564;
   font-size: 1rem;

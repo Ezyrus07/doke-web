@@ -6,7 +6,7 @@ const path = require('path');
 
 const root = process.cwd();
 const fail = [];
-const jsVersion = '20260702-sidebar-quick-alert-flow-v1';
+const jsVersion = '20261212-thread-compact-v2';
 const cssVersion = '20260716-semantic-state-contract-v1';
 const componentPath = 'assets/js/components/operational-event-toast.js';
 const cssPath = 'assets/css/components/feedback/notification-event-toast.css';
