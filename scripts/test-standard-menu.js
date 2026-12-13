@@ -9,4 +9,6 @@ for (const file of ['pedidos.html', 'index.html', 'notificacoes.html']) assert.o
 assert.match(read('assets/js/pages/pedidos.js'), /doke-menu-surface/);
 assert.match(read('assets/js/pages/notificacoes.js'), /doke-chat-menu__item/);
 assert.doesNotMatch(read('index.html'), /home-location-popover__(header|eyebrow|close)/);
+// A superfície não pode definir display: isso abria todos os menus fechados.
+assert.doesNotMatch(read('assets/css/components/chat-message-menu.css').match(/\.doke-menu-surface \{[^}]*\}/)[0], /display:/);
 console.log('PASS standard menu');

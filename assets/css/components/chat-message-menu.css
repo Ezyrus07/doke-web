@@ -1,7 +1,7 @@
 /* Menu padrão do site: superfície sem contorno e linhas com ícone. Nasceu no menu das mensagens
    (assets/js/components/chat-message-menu.js). */
+/* A superfície é só aparência: quem abre ou fecha é cada menu, então ela não define display. */
 .doke-menu-surface {
-  display: grid;
   gap: 2px;
   padding: 6px;
   border: var(--dropdown-border);
@@ -11,6 +11,7 @@
 }
 
 .doke-chat-menu {
+  display: grid;
   position: fixed;
   z-index: 2600;
   inline-size: 220px;
