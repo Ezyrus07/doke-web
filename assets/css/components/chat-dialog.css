@@ -7,7 +7,23 @@
   z-index: 2700;
   display: grid;
   place-items: center;
-  padding: 20px;
+  padding: 20px 12px;
+  /* Medidas do laboratório para o componente de janela. */
+  --doke-modal-title-size: var(--k-text-title);
+  --doke-modal-description-size: var(--k-text-small);
+  --doke-modal-label-size: var(--k-text-small);
+  --doke-modal-action-size: var(--k-text-small);
+  --doke-modal-visual-radius: var(--k-radius-card);
+  --doke-modal-visual-radius-mobile: var(--k-radius-card);
+  --doke-modal-visual-control-radius: var(--k-radius-control);
+  --doke-modal-visual-field-radius: var(--k-radius-control);
+  --doke-modal-visual-action-radius: var(--k-radius-pill);
+  --doke-modal-visual-control-h: var(--k-touch);
+  --doke-modal-visual-action-h: var(--k-touch);
+  --doke-modal-visual-action-min-h: var(--k-touch);
+  --doke-close-button-size: var(--k-touch);
+  --doke-close-button-size-mobile: var(--k-touch);
+  --doke-close-button-radius: var(--k-radius-control);
 }
 
 .doke-chat-dialog[hidden] {
@@ -19,8 +35,8 @@
   gap: 6px;
   margin-block-start: 12px;
   color: #12314f;
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-size: var(--k-text-small);
+  font-weight: var(--k-bold);
 }
 
 .doke-chat-dialog .doke-chat-dialog__stars {
@@ -38,8 +54,8 @@
   float: inline-start;
   inline-size: 100%;
   color: #12314f;
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-size: var(--k-text-small);
+  font-weight: var(--k-bold);
 }
 
 .doke-chat-dialog__stars input {
@@ -69,8 +85,8 @@
 .doke-chat-dialog__section {
   margin: 4px 0 6px;
   color: #12314f;
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-size: var(--k-text-small);
+  font-weight: var(--k-bold);
 }
 
 .doke-chat-dialog .doke-chat-dialog__stars--row {
@@ -79,12 +95,13 @@
   margin: 0;
 }
 
-.doke-chat-dialog__stars--row legend {
-  float: inline-end;
+.doke-chat-dialog__stars--row .doke-chat-dialog__stars-name {
   order: 1;
+  color: #12314f;
+  font-size: var(--k-text-small);
   inline-size: 9.25em;
   margin-inline-end: auto;
-  font-weight: 600;
+  font-weight: var(--k-semibold);
 }
 
 .doke-chat-dialog__stars--row label {
@@ -105,10 +122,24 @@
   border-radius: 999px;
   background: rgba(36, 95, 150, 0.08);
   color: #245f96;
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: var(--k-text-caption);
+  font-weight: var(--k-semibold);
   list-style: none;
   cursor: pointer;
+}
+
+/* "Comentar" é pequeno na tela, mas a área de toque tem 44. */
+.doke-chat-dialog__skill summary {
+  position: relative;
+}
+
+.doke-chat-dialog__skill summary::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  block-size: var(--k-touch);
+  transform: translateY(-50%);
 }
 
 .doke-chat-dialog__skill summary::-webkit-details-marker {
@@ -139,7 +170,7 @@
   gap: 12px;
   margin-block-start: 12px;
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: var(--k-radius-control);
   background: rgba(36, 95, 150, 0.07);
   cursor: pointer;
 }
@@ -151,12 +182,12 @@
 
 .doke-chat-dialog__anonymous strong {
   color: #12314f;
-  font-size: 0.95rem;
+  font-size: var(--k-text-small);
 }
 
 .doke-chat-dialog__anonymous small {
   color: #5a7795;
-  font-size: 0.8rem;
+  font-size: var(--k-text-caption);
 }
 
 .doke-chat-dialog__error {
@@ -164,8 +195,8 @@
   padding: 10px 24px;
   background: #fdecec;
   color: #9b1c1c;
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-size: var(--k-text-small);
+  font-weight: var(--k-semibold);
 }
 
 .doke-chat-dialog__done {
@@ -186,7 +217,7 @@
   background: #e3f5ef;
   color: #0f7a5e;
   font-size: 1.4rem;
-  font-weight: 700;
+  font-weight: var(--k-bold);
 }
 
 .doke-chat-dialog__chips {
@@ -213,8 +244,8 @@
   border-radius: 999px;
   background: rgba(36, 95, 150, 0.08);
   color: #245f96;
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: var(--k-text-small);
+  font-weight: var(--k-semibold);
 }
 
 .doke-chat-dialog__chip input:checked + span {
@@ -230,10 +261,6 @@
 /* Avaliação: formulário longo, com mais largura, altura e respiro. */
 .doke-chat-dialog__panel--review .doke-chat-dialog__section {
   margin-block: 8px 4px;
-}
-
-.doke-chat-dialog__panel--review {
-  --doke-modal-title-size: 1.7rem;
 }
 
 .doke-chat-dialog__panel--review .doke-chat-dialog__stars--row {
@@ -300,11 +327,11 @@
   min-block-size: 48px;
   padding: 0 14px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--k-radius-control);
   background: transparent;
   color: #12314f;
   font: inherit;
-  font-weight: 600;
+  font-weight: var(--k-semibold);
   text-align: start;
   cursor: pointer;
 }
@@ -317,7 +344,7 @@
 .doke-chat-dialog__entry {
   padding: 12px;
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--k-radius-control);
   background: rgba(36, 95, 150, 0.06);
 }
 
@@ -327,7 +354,7 @@
 
 .doke-chat-dialog__entry time {
   color: #7187a1;
-  font-size: 0.72rem;
+  font-size: var(--k-text-caption);
 }
 
 .doke-chat-dialog__empty {

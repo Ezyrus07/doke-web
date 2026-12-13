@@ -38,9 +38,14 @@
   const TAGS = ['Pontual', 'Bom atendimento', 'Bom acabamento', 'Recomendo'];
   const SCORE_LABELS = ['', 'Ruim', 'Regular', 'Bom', 'Muito bom', 'Excelente'];
 
-  const stars = (name, legend, modifier = '', icon = '') => `<fieldset class="doke-chat-dialog__stars${modifier}"><legend>${icon}${legend}</legend>${[5, 4, 3, 2, 1].map((value) => (
+  const stars = (name, legend, modifier = '', icon = '') => {
+    // Na linha da habilidade, fieldset com legend quebraria em duas linhas; o grupo mantém o mesmo nome.
+    const row = Boolean(modifier);
+    const open = row ? `<div class="doke-chat-dialog__stars${modifier}" role="radiogroup" aria-label="${legend}"><span class="doke-chat-dialog__stars-name" aria-hidden="true">${icon}${legend}</span>` : `<fieldset class="doke-chat-dialog__stars"><legend>${legend}</legend>`;
+    return `${open}${[5, 4, 3, 2, 1].map((value) => (
     `<input type="radio" name="doke-review-${name}" id="doke-review-${name}-${value}" value="${value}"><label for="doke-review-${name}-${value}" aria-label="${legend}: ${value} de 5">★</label>`
-  )).join('')}</fieldset>`;
+  )).join('')}${row ? '</div>' : '</fieldset>'}`;
+  };
 
   const formBody = () => `<div class="doke-chat-dialog__columns"><div>${stars('rating', 'Nota geral')}
     <p class="doke-chat-dialog__empty" data-review-score-label aria-live="polite">Toque nas estrelas para avaliar</p>

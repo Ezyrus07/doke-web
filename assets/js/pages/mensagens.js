@@ -225,7 +225,7 @@
           : `<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-withdraw-contest${cents > 0 ? "" : " disabled"}>Encerrar e liberar</button>`;
       const waiting = !approved && !contested;
       return {
-        label: "Conclusão do serviço",
+        label: "",
         status: approved ? "Aprovado" : contested ? "Em contestação" : "Aguardando aprovação",
         state: approved ? "approved" : "pending",
         kicker: approved ? "Valor liberado" : "Valor retido na Kontrat",
@@ -236,7 +236,7 @@
             : professionalView
               ? "Aguardando o cliente conferir e aprovar o serviço."
               : "O profissional informou que terminou. Aprove só se o serviço foi entregue.",
-        details: contested && dispute?.reason ? [dispute.reason, "Pagamento de teste"] : ["Pagamento de teste"],
+        details: contested && dispute?.reason ? [dispute.reason] : [],
         note: approved
           ? "Nenhum valor real foi movimentado."
           : contested
@@ -244,8 +244,8 @@
               ? `Profissional: ${dispute.professional_response}`
               : professionalView ? "Responda para contar o seu lado." : "Aguardando a resposta do profissional.")
             : professionalView
-              ? "O valor é liberado quando o cliente aprovar."
-              : "Ao aprovar, o valor vai para o profissional e não dá para desfazer.",
+              ? "O valor é liberado quando o cliente aprovar. Pagamento de teste."
+              : "Ao aprovar, o valor vai para o profissional e não dá para desfazer. Pagamento de teste.",
         actionHtml: loading
           ? '<span class="message-bubble__charge-meta">Carregando...</span>'
           : waiting && !professionalView
@@ -661,7 +661,7 @@
     return {
       id: message?.id || "",
       senderId: message?.senderId || message?.authorId || "",
-      author: mine ? "Você" : (message?.author && message.author !== "Você" ? message.author : conversation?.name) || "Doke",
+      author: mine ? "Você" : (message?.author && message.author !== "Você" ? message.author : conversation?.name) || "Contato",
       authorAvatarUrl: message?.authorAvatarUrl || message?.avatarUrl || "",
       authorInitials: message?.authorInitials || "",
       createdAt: message?.createdAt || message?.sentAt || message?.timestamp || "",
