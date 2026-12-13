@@ -39,5 +39,10 @@ function fake({ removals = [], tableMissing = false } = {}) {
   assert.equal((await service.listOrders({ supabase: fake({ removals }) }, actor('cli'))).count, 1);
   assert.equal((await service.listOrders({ supabase: fake({ removals }) }, actor('pro'))).count, 2);
   assert.equal((await service.listOrders({ supabase: fake({ tableMissing: true }) }, actor('cli'))).count, 2);
+  // O site lê os pedidos direto do banco: a leitura também precisa esconder os removidos.
+  const fs = require('fs');
+  assert.match(fs.readFileSync('assets/js/repositories/orders-repository.js', 'utf8'), /!removed\.has\(row\.id\)/);
+  assert.match(fs.readFileSync('assets/js/services/orders-service.js', 'utf8'), /ordersBoundaryAction\('removeFromList'/);
+  assert.match(fs.readFileSync('assets/js/services/api-repository-provider.js', 'utf8'), /removeFromList: '\/orders\/:id\/remove-from-list'/);
   console.log('PASS order remove from list');
 })().catch((error) => { console.error(error); process.exit(1); });

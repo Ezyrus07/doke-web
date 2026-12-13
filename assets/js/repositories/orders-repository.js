@@ -606,18 +606,27 @@
     });
   }
 
+  // O que a própria pessoa tirou da lista (a política da tabela só devolve os dela).
+  function fetchRemovedOrderIds(client) {
+    return client.from('order_list_removals').select('order_id').then(function (result) {
+      return new Set(result.error ? [] : (result.data || []).map(function (row) { return row.order_id; }));
+    }).catch(function () { return new Set(); });
+  }
+
   function fetchRemoteOrders(policy) {
     var client = getSupabaseClient();
     if (!client) return Promise.reject(readAuthorityError('Cliente Supabase de pedidos indisponível.'));
     return assertRemoteActor(client, policy).then(function () {
       return client.from(REMOTE_TABLE).select('*').order('created_at', { ascending: false }).then(function (result) {
         if (result.error) throw result.error;
-        var rows = result.data || [];
-        return fetchRemoteBudgetMap(client, rows.map(function (row) { return row.id; })).then(function (budgetMap) {
-          setProviderState('supabase-read');
-          return Promise.all(rows.map(function (row) {
-            return hydrateAttachmentUrls(mapRemoteRow(row, budgetMap[row.id] || null));
-          }));
+        return fetchRemovedOrderIds(client).then(function (removed) {
+          var rows = (result.data || []).filter(function (row) { return !removed.has(row.id); });
+          return fetchRemoteBudgetMap(client, rows.map(function (row) { return row.id; })).then(function (budgetMap) {
+            setProviderState('supabase-read');
+            return Promise.all(rows.map(function (row) {
+              return hydrateAttachmentUrls(mapRemoteRow(row, budgetMap[row.id] || null));
+            }));
+          });
         });
       });
     }).then(function (orders) {

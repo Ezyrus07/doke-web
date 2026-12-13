@@ -1310,7 +1310,9 @@ function extractIdempotencyKey(payload, options) {
     var key = 'order-remove:' + (window.crypto && window.crypto.randomUUID
       ? window.crypto.randomUUID()
       : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2));
-    return ordersWriteCanaryRequest('/orders/' + encodeURIComponent(normalizeText(orderId)) + '/remove-from-list', {}, key);
+    var id = normalizeText(orderId);
+    if (shouldUseOrdersApi()) return ordersBoundaryAction('removeFromList', { id: id, orderId: id, idempotencyKey: key });
+    return ordersWriteCanaryRequest('/orders/' + encodeURIComponent(id) + '/remove-from-list', {}, key);
   }
 
   var cancellationTasks = Object.create(null);

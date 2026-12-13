@@ -91,6 +91,7 @@
     orders: Object.freeze({
       accept: '/orders/:id/accept',
       decline: '/orders/:id/decline',
+      removeFromList: '/orders/:id/remove-from-list',
       quote: '/orders/:id/quote',
       charge: '/orders/:id/charge',
       start: '/orders/:id/start',
