@@ -668,6 +668,7 @@
       time: message?.time || "agora",
       text: message?.text || message?.body || "",
       mine,
+      read: message?.read === true || message?.status === "read",
       type,
       attachments,
       attachment,
@@ -730,6 +731,14 @@
     toast.classList.add("is-visible");
     window.clearTimeout(messagesToastTimer);
     messagesToastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 3200);
+  };
+
+  // Só o que o servidor sabe: enviada ou vista. "Entregue" não é registrado, então não aparece.
+  const renderMessageReceipt = (message) => {
+    if (!message.mine || (message.deliveryState && message.deliveryState !== "confirmed")) return "";
+    if (!message.deliveryState && !message.id) return "";
+    const seen = message.read === true;
+    return `<span class="message-receipt${seen ? " message-receipt--seen" : ""}" role="img" aria-label="${seen ? "Vista" : "Enviada"}"${message.deliveryState ? ' data-message-delivery="confirmed"' : ""}><svg viewBox="0 0 18 12" aria-hidden="true">${seen ? '<path d="m1 6.5 3.5 3.5L12 2"></path><path d="m7.5 9 1 1L17 2"></path>' : '<path d="m4 6.5 3.5 3.5L15 2"></path>'}</svg></span>`;
   };
 
   const renderMessageDelivery = (message) => {
@@ -3532,9 +3541,9 @@
           <div class="message-bubble doke-selectable-card${message.mine ? " message-bubble--me" : ""}${message.type === "image" ? " message-bubble--image-only" : ""}${isFinancialMessage(conversation, message) ? " message-bubble--charge" : ""}${message.pinned ? " is-message-pinned" : ""}${selectedMessageIndexes.has(message.originalIndex) ? " is-selected" : ""}" data-message-bubble data-message-index="${message.originalIndex}" role="${message.deliveryState ? 'group' : 'option'}" tabindex="0" ${message.deliveryState ? 'aria-label="Mensagem enviada por você"' : `aria-selected="${selectedMessageIndexes.has(message.originalIndex) ? "true" : "false"}"`}>
             ${window.DokeChatMenu.triggerMarkup()}
             <div class="message-bubble__meta">
-              <span>${escapeHtml(message.mine ? "Você" : message.resolvedAuthor.name)}</span>
+              <span class="sr-only">${escapeHtml(message.mine ? "Você" : message.resolvedAuthor.name)}</span>
               <span>${message.time}</span>
-              ${message.deliveryState === 'confirmed' ? `<span class="message-delivery__status" data-message-delivery="confirmed">${deliveryLabels.confirmed}</span>` : ''}
+              ${renderMessageReceipt(message)}
             </div>
             ${message.replyTo ? `
             <div class="message-bubble__reply${message.mine ? " message-bubble__reply--me" : ""}">

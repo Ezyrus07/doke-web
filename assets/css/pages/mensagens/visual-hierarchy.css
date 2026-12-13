@@ -414,7 +414,8 @@ body[data-page="mensagens"].messages-page-shell
 }
 
 body[data-page="mensagens"].messages-page-shell .message-bubble__meta {
-  gap: 8px;
+  justify-content: flex-end;
+  gap: 6px;
   margin-bottom: 0;
   color: var(--messages-text-soft, #6c84a0);
   font-size: var(--k-text-caption);
@@ -422,14 +423,23 @@ body[data-page="mensagens"].messages-page-shell .message-bubble__meta {
 }
 
 body[data-page="mensagens"].messages-page-shell
-  .message-bubble:not(.message-bubble--me) .message-bubble__meta > :first-child {
-  color: var(--messages-text, #143b68);
-  font-weight: var(--k-bold);
-}
-
-body[data-page="mensagens"].messages-page-shell
   .message-bubble--me .message-bubble__meta {
   color: var(--messages-text-soft, #5f7691);
+}
+
+body[data-page="mensagens"].messages-page-shell .message-receipt svg {
+  display: block;
+  inline-size: 18px;
+  block-size: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+body[data-page="mensagens"].messages-page-shell .message-receipt--seen {
+  color: var(--color-primary, #2a5f90);
 }
 
 body[data-page="mensagens"].messages-page-shell
