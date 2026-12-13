@@ -381,16 +381,6 @@
     return Array.isArray(order && order.attachments) ? order.attachments.length : 0;
   }
 
-  function getPrimaryActionLabel(order, professionalView) {
-    var status = order.status || 'pending';
-    var paymentStatus = normalizeStatusToken(order.paymentStatus || '');
-    var completionStatus = normalizeStatusToken(order.completionStatus || '');
-    if (status === 'pending' && professionalView) return 'Aceitar pedido';
-    if (status === 'in_progress' && paymentStatus === 'held' && professionalView && completionStatus !== 'requested') return 'Solicitar conclusão';
-    if (status === 'in_progress' && paymentStatus === 'held' && !professionalView && completionStatus === 'requested') return 'Confirmar conclusão';
-    if (status === 'cancelled' || status === 'completed') return 'Histórico';
-    return 'Conversa';
-  }
 
   function getCardBadgeLabel(order) {
     var status = normalizeStatusToken(order && order.status || 'pending');
@@ -496,7 +486,7 @@
       }).catch(function (error) { console.warn('[DokePedidos:review]', error); });
       return '';
     }
-    return reviewRatings.get(id) === 0 ? '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-review="' + escapeHtml(order.id) + '"><span>Avaliar</span></button>' : '';
+    return reviewRatings.get(id) === 0 ? '<button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-review="' + escapeHtml(order.id) + '"><span>Avaliar</span></button>' : '';
   }
 
   function renderCompletionAction(order, professionalView) {
@@ -529,14 +519,6 @@
     return Object.prototype.hasOwnProperty.call(steps, status) ? steps[status] : -1;
   }
 
-  function renderOrderPath(step) {
-    // Concluído já é dito pelo status: o histórico fica sem o caminho.
-    if (step < 0 || step >= PATH_STEPS.length - 1) return '';
-    return '<ol class="order-card__path" aria-label="Etapas do pedido">' + PATH_STEPS.map(function (label, index) {
-      var state = index < step ? 'done' : index === step ? 'current' : 'next';
-      return '<li data-step="' + state + '"' + (state === 'current' ? ' aria-current="step"' : '') + '>' + label + '</li>';
-    }).join('') + '</ol>';
-  }
 
   // No servidor o pedido não guarda a lista: a contagem vem da pasta, uma vez por carregamento.
   var fileCounts = new Map();
@@ -603,9 +585,9 @@
     var location = /^(|Endereço a confirmar)$/.test(rawLocation) ? '' : escapeHtml(formatCardLocation(rawLocation));
     var showSchedule = !/(Agenda a combinar|Flexível)$/i.test(schedulePresentation.label);
     var cardBadge = escapeHtml(getCardBadgeLabel(order));
-    var scope = escapeHtml(order.scope || order.details || order.description || 'Escopo enviado pelo orçamento');
-    var timeline = escapeHtml(schedulePresentation.detail || order.urgency || order.desiredDate || 'Aguardando retorno do profissional');
-    var materials = escapeHtml(order.materials || 'Materiais a alinhar com o profissional');
+    var scope = escapeHtml(order.scope || order.details || order.description || '');
+    var timeline = escapeHtml(order.urgency || order.desiredDate || '');
+    var materials = escapeHtml(order.materials || '');
     var budget = escapeHtml(order.budget || order.detailBudget || 'A definir após resposta do profissional');
     var payment = escapeHtml(order.payment || 'Pagamento a combinar');
     var requestType = escapeHtml(order.requestType || 'Orçamento para execução');
@@ -617,6 +599,17 @@
     var cardValue = /\d/.test(String(order.budget || '')) ? escapeHtml(order.budget) : '';
     var viewerTurn = !disputePresentation && needsViewer(normalizedOrderStatus, professionalView, completion, normalizeStatusToken(order.completionStatus || ''));
     var dotClass = 'order-card__status-dot--' + getDisputeStatusClass(disputePresentation, order.status);
+
+    // Só aparece botão quando há algo a fazer: o toque no cartão já abre o detalhe.
+    var actions = (disputePresentation
+      ? '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-open="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-5 3V11.5A7.5 7.5 0 0 1 10.5 4h3a7.5 7.5 0 0 1 7.5 7.5Z"></path></svg><span>Conversa</span></button>'
+      : [
+          canAcceptOrder ? '<button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-accept="' + id + '"><span>Aceitar pedido</span></button>' : '',
+          canDeclineOrder ? '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-decline="' + id + '"><span>Recusar</span></button>' : '',
+          canApproveProposal ? '<button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-open="chat"><span>Pagar proposta</span></button>' : '',
+          canRejectProposal ? '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-reject-proposal="' + id + '"><span>Recusar</span></button>' : '',
+          renderCompletionAction(order, professionalView)
+        ].join(''));
 
     var article = document.createElement('article');
     article.className = 'order-card doke-selectable-card doke-card doke-order-card';
@@ -649,9 +642,9 @@
       article.dataset.walletReceiptUrl = getReceiptUrl(walletTransaction);
     }
     article.dataset.detailAddress = order.location || order.locationTitle || 'Endereço a confirmar';
-    article.dataset.detailScope = order.scope || order.details || order.description || 'Escopo enviado pelo orçamento';
-    article.dataset.detailTimeline = order.urgency || order.desiredDate || 'Aguardando retorno do profissional';
-    article.dataset.detailMatérials = order.materials || 'Materiais a alinhar com o profissional';
+    article.dataset.detailScope = order.scope || order.details || order.description || '';
+    article.dataset.detailTimeline = order.urgency || order.desiredDate || '';
+    article.dataset.detailMatérials = order.materials || '';
     article.dataset.detailBudget = order.budget || order.detailBudget || 'A definir após resposta do profissional';
     article.dataset.detailPayment = order.payment || 'Pagamento a combinar';
     article.dataset.detailFlow = order.detailFlow || getDetailFlow(order, professionalView);
@@ -677,6 +670,8 @@
     article.dataset.clientName = order.clientName || 'Cliente Doke';
     article.dataset.professionalName = order.providerName || order.provider || 'Profissional Doke';
     article.dataset.attachments = attachments;
+    article.dataset.pathStep = String(pathStep);
+    article.dataset.pathLabels = PATH_STEPS.join('|');
     article.tabIndex = 0;
     article.innerHTML = `
       <button class="order-card__select doke-selection-check" type="button" aria-label="Selecionar pedido" aria-pressed="false"><span></span></button>
@@ -691,7 +686,7 @@
         <div class="order-card__service">
           ${serviceImage ? `<a class="order-card__service-media" href="${escapeHtml(serviceHref || '#')}" ${serviceHref ? '' : 'aria-disabled="true"'}><img src="${escapeHtml(serviceImage)}" alt="Imagem de ${title}"></a>` : `<span class="order-card__service-media order-card__service-media--empty" aria-hidden="true">${initials}</span>`}
           <div class="order-card__service-copy">
-            <h2>${title}</h2>
+            <h2><button class="order-card__title" type="button" data-order-open="details">${title}</button></h2>
             ${cardValue ? `<p class="order-card__value">${cardValue}</p>` : ''}
             <div class="order-card__facts" aria-label="Resumo do pedido">
               ${showSchedule ? `<span data-order-schedule-authority="${escapeHtml(schedulePresentation.authority)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4m10-4v4M3 10h18"></path></svg>${serviceSchedule}</span>` : ''}
@@ -706,31 +701,13 @@
             ${location ? `<span class="order-card__location">${location}</span>` : ''}
           </span>
         </div>
-        ${renderOrderPath(pathStep)}
         ${disputePresentation ? `
         <div class="order-card__dispute-note" data-order-dispute-state="${escapeHtml(disputePresentation.state)}">
           <strong>${escapeHtml(disputePresentation.title)}</strong>
           <span>${escapeHtml(disputePresentation.text)}</span>
         </div>` : ``}
       </div>
-      <div class="order-card__actions${reportProblemAllowed ? ' order-card__actions--preferred' : ''}">
-        ${disputePresentation ? `
-        <button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-open="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-5 3V11.5A7.5 7.5 0 0 1 10.5 4h3a7.5 7.5 0 0 1 7.5 7.5Z"></path></svg><span>Conversa</span></button>
-        <button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-open="details"><span>Ver detalhes</span></button>
-        ` : canAcceptOrder || canDeclineOrder ? `
-        <button class="order-card__button order-card__button--tertiary doke-btn doke-btn--ghost" type="button" data-order-open="details"><span>Ver detalhes</span></button>
-        ${canAcceptOrder ? `<button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-accept="${id}"><span>Aceitar pedido</span></button>` : ``}
-        ${canDeclineOrder ? `<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-decline="${id}"><span>Recusar</span></button>` : ``}
-        ` : canApproveProposal || canRejectProposal ? `
-        <button class="order-card__button order-card__button--tertiary doke-btn doke-btn--ghost" type="button" data-order-open="details"><span>Ver detalhes</span></button>
-        ${canApproveProposal ? `<button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-open="chat"><span>Pagar proposta</span></button>` : ``}
-        ${canRejectProposal ? `<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-reject-proposal="${id}"><span>Recusar</span></button>` : ``}
-        ` : `
-        ${['pending', 'cancelled'].includes(normalizedOrderStatus) ? '' : `<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-open="chat" aria-label="${['cancelled', 'completed'].includes(order.status) ? 'Histórico da conversa' : 'Abrir conversa'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-5 3V11.5A7.5 7.5 0 0 1 10.5 4h3a7.5 7.5 0 0 1 7.5 7.5Z"></path></svg><span>${escapeHtml(getPrimaryActionLabel(order, professionalView))}</span></button>`}
-        <button class="order-card__button ${normalizedOrderStatus === 'cancelled' ? 'order-card__button--secondary doke-btn doke-btn--ghost' : 'order-card__button--primary doke-btn doke-btn--primary'}" type="button" data-order-open="details"><span>Ver detalhes</span></button>
-        `}
-        ${disputePresentation ? '' : renderCompletionAction(order, professionalView)}
-      </div>
+      ${actions ? `<div class="order-card__actions${reportProblemAllowed ? ' order-card__actions--preferred' : ''}">${actions}</div>` : ''}
       ${(walletTransaction && walletTransaction.id) || canCancelBeforePayment ? `
       <div class="order-card__support-actions" aria-label="Ações secundárias do pedido">
         ${canCancelBeforePayment ? `<button class="order-card__support-action order-card__support-action--warning" type="button" data-order-cancel-before-payment="${id}">

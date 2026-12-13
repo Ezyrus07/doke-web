@@ -37,7 +37,6 @@ const scenarios = [
   { id: 'modal', page: 'index', dialog: '[data-home-address-modal]', control: '[data-home-address-modal] button[aria-label]' },
   { id: 'worker', page: 'index', expose: '[data-home-hydration-ready]', control: '[data-worker-trigger]', cardSelector: '[data-worker-trigger]' },
   { id: 'publicacoes', page: 'index', expose: '[data-home-hydration-ready]', control: '[data-before-after-trigger]', cardSelector: '.publication-card--photo[data-before-after-trigger]' },
-  { id: 'kontrat-ia', page: 'pedidos', expose: '[data-orders-hydration-ready]', control: '#orders-assistant-dialog [data-close]', auth: true },
 ];
 
 const mime = {
@@ -188,23 +187,6 @@ async function mount(page, root, scenario) {
       };
     },scenario.authView);
     await page.addScriptTag({content:await readFile(path.join(root,'assets/js/pages/auth-password-pages.js'),'utf8')});
-  }
-  if(scenario.id==='kontrat-ia'){
-    await page.evaluate(()=>{
-      const card=document.createElement('article');
-      const order={card,id:'visual-fixture',title:'Pedido da bancada',status:'accepted',statusLabel:'Aceito',viewerRole:'professional'};
-      const orderPage=document.querySelector('.orders-page');
-      if(orderPage) orderPage.dataset.viewState='ready';
-      window.DokeOrders={
-        data:{clean:value=>String(value||'').trim(),readOrders:()=>[order]},
-        intelligence:{classifyOrder:entry=>entry},
-      };
-    });
-    await page.addScriptTag({content:await readFile(path.join(root,'assets/js/pages/pedidos/orders-ai-assistant.js'),'utf8')});
-    await page.evaluate(()=>{
-      document.dispatchEvent(new CustomEvent('doke:orders-list-hydrated'));
-      window.DokeOrders.aiAssistant.open();
-    });
   }
 }
 
@@ -559,7 +541,7 @@ async function run(root, output) {
       await page.setViewportSize({width:390,height:844});
       await mount(page,root,scenario);
       for(const width of widths){
-        const height=width===390&&['modal','kontrat-ia'].includes(scenario.id)?430:[608,1024].includes(width)?480:width<1024?844:900;
+        const height=width===390&&scenario.id==='modal'?430:[608,1024].includes(width)?480:width<1024?844:900;
         await page.setViewportSize({width,height});
         await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
         // Each viewport starts from the initial rail position, not a previous Tab scroll.

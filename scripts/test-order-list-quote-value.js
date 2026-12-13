@@ -30,8 +30,8 @@ function frontend() {
   assert.strictEqual(failed.orders.length, 2, 'sem o orçamento a lista continua');
 
   const normalize = frontend();
-  assert.match(normalize(list.orders[0]).budget, /R\$\s280$/);
-  assert.match(normalize(list.orders[0]).detailBudget, /R\$\s280$/);
+  assert.match(normalize(list.orders[0]).budget, /R\$\s280,00$/);
+  assert.match(normalize(list.orders[0]).detailBudget, /R\$\s280,00$/);
   assert.strictEqual(normalize(list.orders[1]).budget, 'A definir');
   console.log('PASS order list quote value');
 })().catch((error) => { console.error(error); process.exit(1); });

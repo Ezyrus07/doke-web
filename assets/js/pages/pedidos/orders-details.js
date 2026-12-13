@@ -326,19 +326,23 @@
   const renderTimeline = (layer, order) => {
     const target = layer.querySelector('[data-detail-timeline]');
     if (!target) return;
-    let steps = Array.from(order.card.querySelectorAll('.order-card__progress-step')).map((step) => ({
-      label: clean(step.querySelector('.order-card__progress-label')?.textContent) || 'Etapa',
-      date: clean(step.querySelector('.order-card__progress-date')?.textContent),
-      done: step.classList.contains('is-done'),
-      current: step.classList.contains('is-current')
-    }));
-    if (!steps.length) steps = getFallbackTimeline(order);
+    const current = Number(order.card.dataset.pathStep);
+    const labels = String(order.card.dataset.pathLabels || '').split('|').filter(Boolean);
+    // Pedido fora do fluxo (recusado ou em disputa) não tem caminho: mostra o desfecho.
+    const steps = current >= 0 && labels.length
+      ? labels.map((label, index) => ({
+          label,
+          date: index === current && index < labels.length - 1 ? 'Etapa atual' : '',
+          done: index < current || current === labels.length - 1,
+          current: index === current && index < labels.length - 1
+        }))
+      : getFallbackTimeline(order);
     target.innerHTML = steps.map((step) => `
       <article class="orders-detail-timeline__item ${step.done ? 'is-done' : ''} ${step.current ? 'is-current' : ''}">
         <span class="orders-detail-timeline__bullet">${step.done ? ICONS.check : ''}</span>
         <div>
           <div class="orders-detail-timeline__title">${step.label}</div>
-          <div class="orders-detail-timeline__date">${step.date || (step.current ? 'Etapa atual' : 'Próxima etapa')}</div>
+          ${step.date ? `<div class="orders-detail-timeline__date">${step.date}</div>` : ''}
         </div>
       </article>
     `).join('');
@@ -474,8 +478,10 @@
     activeOrder = order;
     setText(layer, '[data-detail-title]', order.title);
     const peerLabel = order.peerRoleLabel || (order.viewerRole === 'professional' ? 'Cliente' : 'Profissional');
-    const subtitle = [order.company, order.address, order.statusConfig.label].filter(Boolean).join(' • ');
-    setText(layer, '[data-detail-subtitle]', subtitle);
+    setText(layer, '[data-detail-subtitle]', order.statusConfig.label);
+    const payNow = order.viewerRole === 'client' && order.status === 'quoted' && !isActiveDispute(order.dispute);
+    const mainAction = layer.querySelector('[data-detail-chat] > span');
+    if (mainAction) mainAction.textContent = payNow ? 'Pagar proposta' : 'Abrir conversa';
     setText(layer, '[data-detail-action-title]', order.nextAction.title);
     setText(layer, '[data-detail-action-note]', order.nextAction.note);
     setText(layer, '[data-detail-peer-label]', peerLabel);
@@ -508,7 +514,7 @@
     setText(layer, '[data-detail-materials]', order.materials);
     // Campo sem informação não ocupa linha.
     layer.querySelectorAll('.orders-detail-row dd').forEach((value) => {
-      const empty = /^(—|a definir.*|pagamento a combinar|não informad.*)$/i.test(value.textContent.trim());
+      const empty = /^(|—|a definir.*|pagamento a combinar|endereço a confirmar|não informad.*)$/i.test(value.textContent.trim());
       const row = value.parentElement;
       if (empty) row.hidden = true;
       else if (!row.hasAttribute('data-detail-schedule-row')) row.hidden = false;
@@ -901,11 +907,14 @@
       }
 
       const detailButton = event.target.closest('[data-order-open="details"]');
-      if (!detailButton || !detailButton.closest('.order-card')) return;
+      const card = event.target.closest('.order-card');
+      const onControl = event.target.closest('a, button, input, label, select, textarea, [role="menu"]');
+      if (!detailButton && (!card || onControl || event.target.closest('.orders-is-selecting'))) return;
+      if (detailButton && !detailButton.closest('.order-card')) return;
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation?.();
-      open(detailButton);
+      open(detailButton || card);
     }, true);
 
     document.addEventListener('submit', (event) => {

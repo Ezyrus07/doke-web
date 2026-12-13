@@ -43,8 +43,7 @@
     if (!Number.isFinite(amount) || amount <= 0) return '';
     return new Intl.NumberFormat('pt-BR', {
       style: 'currency',
-      currency: 'BRL',
-      maximumFractionDigits: 0
+      currency: 'BRL'
     }).format(amount);
   }
 
@@ -328,7 +327,7 @@
       id: normalizeText(raw.id) || makeId(),
       clientId: raw.clientId || '',
       clientName: raw.clientName || raw.customerName || 'Cliente Doke',
-      clientInitials: raw.clientInitials || raw.customerInitials || 'CL',
+      clientInitials: raw.clientInitials || raw.customerInitials || '',
       professionalId: raw.professionalId || raw.providerId || '',
       providerId: raw.providerId || raw.professionalId || '',
       professionalProfileId: raw.professionalProfileId || raw.profileId || '',
@@ -354,7 +353,7 @@
       service: service,
       providerName: provider,
       provider: provider,
-      providerInitials: raw.providerInitials || raw.avatar || 'DK',
+      providerInitials: raw.providerInitials || raw.avatar || '',
       description: raw.description || raw.details || '',
       details: raw.details || raw.description || '',
       status: status,
