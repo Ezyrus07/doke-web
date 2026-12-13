@@ -17,7 +17,6 @@ body[data-page="carteira"] :is(
   .wallet-panel,
   .wallet-analytics,
   .wallet-bank-panel,
-  .wallet-transaction-detail-panel,
   .wallet-receivables-panel,
   .wallet-empty-state
 ) {
@@ -65,7 +64,6 @@ body[data-page="carteira"] :is(
 
 body[data-page="carteira"] :is(
   .wallet-kpi,
-  .wallet-analytics-insight,
   .wallet-comparison-insight,
   .wallet-bank-status__item,
   .wallet-stats-dialog__item,
@@ -80,17 +78,9 @@ body[data-page="carteira"] :is(
 
 /* Nested information stays flat inside the owning module. */
 body[data-page="carteira"] :is(
-  .wallet-dialog__scroll,
-  .wallet-dialog-preview,
-  .wallet-dialog-summary,
-  .wallet-dialog-preview__card,
-  .wallet-transaction-detail-card,
-  .wallet-transaction-detail-modal__amount-card,
-  .wallet-withdraw-track-card,
   .wallet-bank-detail,
   .wallet-monthly-row,
   .wallet-distribution__item,
-  .wallet-transaction-detail-grid article,
   .wallet-history-action,
   .wallet-comparison-trend,
   .wallet-release-timeline,
@@ -106,11 +96,7 @@ body[data-page="carteira"] :is(
   .wallet-statement-search,
   .wallet-statement-select,
   .wallet-statement-field input,
-  .wallet-statement-field select,
-  .wallet-dialog-field input,
-  .wallet-dialog-field select,
-  .wallet-bank-modal__control
-) {
+  .wallet-statement-field select) {
   border: 0;
   background: #fff;
   box-shadow: var(--doke-white-control-shadow);
@@ -131,9 +117,6 @@ body[data-page="carteira"] :is(
   .wallet-statement-select,
   .wallet-statement-field input,
   .wallet-statement-field select,
-  .wallet-dialog-field input,
-  .wallet-dialog-field select,
-  .wallet-bank-modal__control,
   .wallet-bank-manage,
   .wallet-statistics-return__button
 ):is(:focus, :focus-visible, :focus-within) {
@@ -149,13 +132,10 @@ body[data-page="carteira"] :is(
   .wallet-statement-export,
   .wallet-receivables-status,
   .wallet-receivable-status,
-  .wallet-eyebrow,
   .wallet-analytics-eyebrow,
   .wallet-history-badge,
   .wallet-toast__close,
-  .wallet-dispute-actions__controls .doke-btn,
-  .doke-modal-actions .wallet-dialog-btn.doke-btn--ghost
-) {
+  .wallet-dispute-actions__controls .doke-btn) {
   border: 0;
   box-shadow: none;
   transform: none;
@@ -196,35 +176,6 @@ body[data-page="carteira"] :is(
 }
 
 body[data-page="carteira"] :is(
-  .wallet-dialog,
-  .wallet-bank-modal__surface,
-  .wallet-transaction-detail-modal__surface,
-  .wallet-withdraw-track-modal__surface
-) {
-  border: 0;
-  box-shadow: var(--doke-overlay-shadow);
-}
-
-body[data-page="carteira"] :is(
-  .wallet-dialog-error,
-  .wallet-bank-modal__error,
-  .wallet-transaction-detail-note,
-  .wallet-withdraw-track-note
-) {
-  border: 0;
-  box-shadow: none;
-}
-
-body[data-page="carteira"] :is(
-  .wallet-transaction-detail-modal__footer,
-  .wallet-withdraw-track-modal__footer,
-  .wallet-analytics-toolbar
-) {
-  border: 0;
-  box-shadow: var(--doke-shadow-nested-soft);
-}
-
-body[data-page="carteira"] :is(
   .wallet-progress,
   .wallet-progress-meter,
   .wallet-progress-meter::-webkit-meter-bar,
@@ -262,7 +213,6 @@ body[data-page="carteira"] :is(
   .wallet-panel,
   .wallet-analytics,
   .wallet-bank-panel,
-  .wallet-transaction-detail-panel,
   .wallet-receivables-panel,
   .wallet-empty-state
 ) {

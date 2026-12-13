@@ -108,12 +108,6 @@ const expectations = {
     ['charge-modal__body', ['doke-modal-body']],
     ['charge-modal__actions', ['doke-modal-actions']]
   ],
-  'carteira.html': [
-    ['wallet-dialog--withdraw', ['doke-modal-surface', 'doke-modal-surface--compact', 'doke-modal-surface--financial']],
-    ['wallet-bank-modal__surface', ['doke-modal-surface', 'doke-modal-surface--form']],
-    ['wallet-bank-modal__header', ['doke-modal-header']],
-    ['wallet-bank-modal__actions', ['doke-modal-actions']]
-  ],
   'comunidade.html': [
     ['community-action-modal__dialog--code', ['doke-modal-surface', 'doke-modal-surface--compact']],
     ['community-action-modal__header', ['doke-modal-header']],

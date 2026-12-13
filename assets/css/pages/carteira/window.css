@@ -1,0 +1,52 @@
+/* Janelas da Carteira: o diálogo do sistema, mais o que só o dinheiro precisa. */
+@import url("../../components/overlays/system-dialog.css?v=20261213-dialogo-v1");
+
+.wallet-window__form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.wallet-window__amount {
+  color: var(--color-heading);
+  font-size: 1.9rem;
+  font-weight: var(--k-bold);
+}
+
+.wallet-window__rows {
+  margin: 0;
+}
+
+.wallet-window__rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: var(--k-line);
+  font-size: var(--k-text-small);
+}
+
+.wallet-window__rows dt {
+  color: var(--color-text-muted);
+}
+
+.wallet-window__rows dd {
+  margin: 0;
+  color: var(--color-heading);
+  font-weight: var(--k-semibold);
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.wallet-window__error {
+  margin: 0;
+  color: var(--color-danger, #b3261e);
+  font-size: var(--k-text-small);
+}
+
+.wallet-window .doke-system-dialog__actions {
+  flex-wrap: wrap;
+}
+
+.wallet-window .doke-system-dialog__actions > * {
+  flex: 1 1 140px;
+}

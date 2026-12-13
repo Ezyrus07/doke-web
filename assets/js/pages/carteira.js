@@ -72,7 +72,6 @@
       title: document.querySelector('[data-wallet-transaction-title]'),
       description: document.querySelector('[data-wallet-transaction-description]'),
       amount: document.querySelector('[data-wallet-transaction-amount]'),
-      status: document.querySelector('[data-wallet-transaction-status]'),
       statusDetail: document.querySelector('[data-wallet-transaction-status-detail]'),
       kind: document.querySelector('[data-wallet-transaction-kind]'),
       kindDetail: document.querySelector('[data-wallet-transaction-kind-detail]'),
@@ -166,8 +165,6 @@
       distributionTotal: document.querySelector('[data-wallet-monthly-metric="distribution-total"]'),
       largestMovement: document.querySelector('[data-wallet-monthly-metric="largest-movement"]'),
       largestMovementLabel: document.querySelector('[data-wallet-monthly-metric="largest-movement-label"]'),
-      insightTitle: document.querySelector('[data-wallet-monthly-metric="insight-title"]'),
-      insightCopy: document.querySelector('[data-wallet-monthly-metric="insight-copy"]')
     };
 
     const analyticsPeriodButtons = Array.from(document.querySelectorAll('[data-wallet-analytics-period]'));
@@ -1080,26 +1077,6 @@
       if (status) status.textContent = 'Conta cadastrada · Regular';
     };
 
-    const buildAnalyticsInsight = (dashboard) => {
-      const grossIncome = Number(dashboard?.grossIncome || 0);
-      const netIncome = Number(dashboard?.netIncome || 0);
-      const fees = Number(dashboard?.fees || 0);
-      const withdrawalsCount = Number(dashboard?.withdrawalsCount || 0);
-      const paidOrders = Number(dashboard?.paidOrders || 0);
-      const feeRate = grossIncome > 0 ? Math.round((fees / grossIncome) * 100) : 0;
-
-      if (!grossIncome && !withdrawalsCount) {
-        return 'Ainda não há movimentações nesse período. Quando um pedido for pago, os gráficos passam a mostrar entrada, taxa e saldo automaticamente.';
-      }
-
-      const paidText = paidOrders === 1 ? '1 pedido pago' : paidOrders + ' pedidos pagos';
-      const feeText = fees > 0 ? ' A taxa Doke representou ' + feeRate + '% do bruto.' : '';
-      const withdrawalText = withdrawalsCount > 0
-        ? ' Houve ' + (withdrawalsCount === 1 ? '1 saque solicitado.' : withdrawalsCount + ' saques solicitados.')
-        : ' Nenhum saque foi solicitado.';
-      return 'Você recebeu ' + formatCurrency(netIncome) + ' líquido em ' + paidText + '.' + feeText + withdrawalText;
-    };
-
     const syncMonthlyDashboard = (dashboard) => {
       const nextDashboard = dashboard || {};
       const largestMovement = nextDashboard.largestMovement || {};
@@ -1115,9 +1092,7 @@
       setText(monthlyMetricFields.processingWithdrawals, hasFinancialValue(nextDashboard.processingWithdrawals) ? formatCurrency(nextDashboard.processingWithdrawals) : '—');
       setText(monthlyMetricFields.largestMovement, hasFinancialValue(largestMovement.amount) ? formatCurrency(largestMovement.amount) : '—');
       setText(monthlyMetricFields.largestMovementLabel, largestMovement.title || (hasFinancialValue(largestMovement.amount) ? 'Sem movimentações' : 'Informação indisponível'));
-      setText(monthlyMetricFields.insightTitle, nextDashboard.periodLabel || getPeriodLabel(activeAnalyticsPeriod));
       const complete = ['grossIncome', 'netIncome', 'fees', 'ticketAverage', 'paidOrders', 'withdrawalsCount'].every((key) => hasFinancialValue(nextDashboard[key]));
-      setText(monthlyMetricFields.insightCopy, complete ? buildAnalyticsInsight(nextDashboard) : 'Algumas informações do período ainda não estão disponíveis.');
       showFeedback(analyticsFeedback, complete ? '' : 'Dados parciais. Valores indisponíveis são indicados por um traço.');
       const dashboardNode = document.querySelector('[data-wallet-monthly-dashboard]');
       if (dashboardNode) dashboardNode.dataset.walletAnalyticsState = complete
@@ -1359,14 +1334,14 @@
 
       setWithdrawTrackText('title', isCompleted ? 'Saque concluído' : 'Saque em processamento');
       setWithdrawTrackText('description', isCompleted
-        ? 'O repasse foi marcado como concluído no mock local.'
+        ? 'O repasse foi marcado como concluído.'
         : 'Acompanhe as etapas do repasse até a conclusão.');
       setWithdrawTrackText('amount', transactionElement.dataset.transactionReceiptAmount || transactionElement.dataset.transactionAmount || 'R$ 0,00');
       setWithdrawTrackText('status', transactionElement.dataset.transactionStatus || 'Saque em processamento');
       setWithdrawTrackText('destination', transactionElement.dataset.transactionDestination || 'Conta de recebimento');
       setWithdrawTrackText('note', isCompleted
         ? 'Comprovante disponível no detalhe da movimentação.'
-        : 'No mock local, use Concluir saque para simular o envio final ao banco.');
+        : 'Saque simulado: nenhum dinheiro é movido.');
       renderWithdrawTimeline(transactionElement);
 
       if (withdrawTrackFields.completeAction) {
@@ -1498,7 +1473,6 @@
       setTransactionDetailText('title', transactionElement.dataset.transactionTitle || 'Detalhe da movimentação');
       setTransactionDetailText('description', transactionElement.dataset.transactionDescription || 'Resumo financeiro da carteira.');
       setTransactionDetailText('amount', transactionElement.dataset.transactionAmount || 'R$ 0,00');
-      setTransactionDetailText('status', transactionElement.dataset.transactionStatus || 'Status');
       setTransactionDetailText('statusDetail', transactionElement.dataset.transactionStatus || 'Status atual');
       setTransactionDetailText('kind', transactionElement.dataset.transactionKind || 'Movimentação');
       setTransactionDetailText('kindDetail', transactionElement.dataset.transactionKindDetail || transactionElement.dataset.transactionKind || 'Movimentação');
@@ -2060,7 +2034,7 @@
         script.addEventListener('error', () => resolve(null), { once: true });
 
         if (!existingScript) {
-          script.src = 'assets/js/components/doke-lite-select.js?v=20260628-wallet-bank-select-ready-v1';
+          script.src = 'assets/js/components/doke-lite-select.js?v=20261213-carjanela-v1';
           script.defer = true;
           document.body.appendChild(script);
           return;

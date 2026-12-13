@@ -22,35 +22,6 @@ body[data-page="carteira"] .wallet-analytics--focused {
   box-shadow: none;
 }
 
-body[data-page="carteira"] .wallet-statistics-return {
-  min-height: 58px;
-  padding: 12px 14px;
-  border: 0;
-  border-radius: var(--radius-base, 14px);
-  background: #fff;
-  box-shadow: none;
-}
-
-body[data-page="carteira"] .wallet-statistics-return__copy {
-  display: grid;
-  gap: 3px;
-  min-width: 0;
-}
-
-body[data-page="carteira"] .wallet-statistics-return__copy > strong {
-  color: var(--wallet-analytics-ink);
-  font-size: 0.96rem;
-  line-height: 1.25;
-  font-weight: 850;
-  letter-spacing: -0.015em;
-}
-
-body[data-page="carteira"] .wallet-statistics-return .wallet-eyebrow {
-  color: var(--wallet-analytics-muted);
-  font-size: 0.68rem;
-  letter-spacing: 0.045em;
-}
-
 body[data-page="carteira"] .wallet-statistics-return__button {
   min-height: 40px;
   box-shadow: none;
@@ -58,40 +29,11 @@ body[data-page="carteira"] .wallet-statistics-return__button {
   background: var(--doke-flat-hover-bg);
 }
 
-/* Period selection is contextual navigation. It should not visually outrank data. */
-body[data-page="carteira"] .wallet-analytics-toolbar {
-  min-height: 0;
-  padding: 14px 16px;
-  border: 0;
-  border-radius: var(--radius-base, 14px);
-  background: #fff;
-  box-shadow: none;
-}
-
-body[data-page="carteira"] .wallet-analytics-toolbar > div:first-child {
-  min-width: 0;
-}
-
-body[data-page="carteira"] .wallet-analytics-toolbar strong {
-  margin-top: 5px;
-  color: var(--wallet-analytics-ink);
-  font-size: clamp(1.02rem, 1.2vw, 1.2rem);
-  line-height: 1.2;
-  font-weight: 850;
-  letter-spacing: -0.02em;
-}
-
-body[data-page="carteira"] .wallet-analytics-toolbar p {
-  max-width: 64ch;
-  margin: 3px 0 0;
-  color: var(--wallet-analytics-muted);
-  font-size: 0.8rem;
-  line-height: 1.45;
-  font-weight: 600;
-}
-
 body[data-page="carteira"] .wallet-analytics-period {
   display: inline-flex;
+  justify-self: start;
+  align-self: flex-start;
+  width: fit-content;
   align-items: center;
   gap: 4px;
   padding: 4px;
@@ -123,39 +65,6 @@ body[data-page="carteira"] .wallet-statistics-return__button:focus-visible,
 body[data-page="carteira"] .wallet-history-action:focus-visible {
   outline: 2px solid var(--doke-primary, #2a5f90);
   outline-offset: 2px;
-}
-
-/* Insight is interpretation support, not a second hero. */
-body[data-page="carteira"] .wallet-analytics-insight {
-  display: grid;
-  gap: 5px;
-  padding: 13px 16px;
-  border: 0;
-  border-radius: var(--radius-base, 14px);
-  background: #fff;
-  box-shadow: none;
-}
-
-body[data-page="carteira"] .wallet-analytics-insight .wallet-eyebrow {
-  color: #668579;
-  font-size: 0.67rem;
-}
-
-body[data-page="carteira"] .wallet-analytics-insight strong {
-  color: var(--wallet-analytics-ink);
-  font-size: 1rem;
-  line-height: 1.25;
-  font-weight: 850;
-  letter-spacing: -0.015em;
-}
-
-body[data-page="carteira"] .wallet-analytics-insight p {
-  max-width: 84ch;
-  margin: 0;
-  color: #607991;
-  font-size: 0.82rem;
-  line-height: 1.5;
-  font-weight: 600;
 }
 
 /* KPIs: net income is the primary business result. Gross, fees and ticket
@@ -250,11 +159,6 @@ body[data-page="carteira"] .wallet-panel--chart .wallet-panel__header--chart {
   align-items: flex-start;
   gap: 12px;
   margin-bottom: 12px;
-}
-
-body[data-page="carteira"] .wallet-panel--chart .wallet-eyebrow {
-  color: #70869a;
-  font-size: 0.67rem;
 }
 
 body[data-page="carteira"] .wallet-panel--chart h2,
@@ -668,10 +572,6 @@ body[data-page="carteira"] .wallet-history-action {
 }
 
 @media (max-width: 760px) {
-  body[data-page="carteira"] .wallet-analytics-toolbar {
-    display: grid;
-    gap: 12px;
-  }
 
   body[data-page="carteira"] .wallet-analytics-period {
     display: grid;
@@ -701,10 +601,6 @@ body[data-page="carteira"] .wallet-history-action {
 }
 
 @media (max-width: 560px) {
-  body[data-page="carteira"] .wallet-statistics-return {
-    display: grid;
-    align-items: stretch;
-  }
 
   body[data-page="carteira"] .wallet-statistics-return__button {
     width: 100%;
@@ -758,6 +654,12 @@ body[data-page="carteira"] .wallet-history-action {
 /* Page-local navigation remains available when the shell header actions are hidden. */
 body[data-page="carteira"] .wallet-view-navigation {
   display: none;
+}
+
+@media (min-width: 761px) {
+  body[data-page="carteira"] .wallet-statistics-return__button {
+    display: none;
+  }
 }
 
 body[data-page="carteira"] :is(.wallet-chart-feedback, .wallet-analytics-feedback) {

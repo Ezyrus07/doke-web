@@ -94,12 +94,7 @@ const expectations = {
     ['professional-verification-submit-state__card', ['doke-overlay__surface']],
   ],
   'carteira.html': [
-    ['wallet-modal', ['doke-overlay']],
-    ['wallet-modal__scrim', ['doke-overlay__backdrop']],
-    ['wallet-dialog', ['doke-overlay__surface']],
-    ['wallet-dialog__header', ['doke-overlay__header']],
-    ['wallet-dialog__body', ['doke-overlay__body']],
-    ['wallet-dialog__footer', ['doke-overlay__actions']],
+    ['wallet-window', ['doke-system-dialog']],
   ],
   'comunidade.html': [
     ['community-request-modal', ['doke-overlay']],
