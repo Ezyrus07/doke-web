@@ -896,14 +896,21 @@ body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__l
   font-weight: var(--k-regular);
 }
 
-/* "Ver detalhes" stays quiet and away from the decision buttons. */
+/* "Ver detalhes" stays quiet, at the far end of the decision buttons' row. */
 body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__actions > .order-card__button--tertiary {
   padding-inline: 0;
   background: transparent;
   color: var(--color-primary-strong);
   order: 1;
-  flex-basis: 100%;
-  justify-content: flex-start;
+  margin-inline-start: auto;
+}
+
+@container (max-width: 379px) {
+  body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__actions > .order-card__button--tertiary {
+    flex-basis: 100%;
+    margin-inline-start: 0;
+    justify-content: flex-start;
+  }
 }
 
 body.orders-page-shell .orders-list .order-card[data-local-order][data-status="cancelled"] :is(.order-card__status-text, .order-card__body h2, .order-card__subtitle) {

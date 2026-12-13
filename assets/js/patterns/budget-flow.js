@@ -592,6 +592,14 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
     const detailsCount = form.querySelector("[data-details-count]");
     const filesInput = form.querySelector('input[type="file"]');
     const filesList = form.querySelector("[data-files-list]");
+    // O vínculo do anexo com o pedido ainda só existe no modo local; no servidor o envio falharia
+    // depois de o pedido já ter sido criado. Fica desativado e explicado até o servidor aceitar.
+    if (filesInput && window.Doke?.services?.orders?.getOrdersProviderStatus?.().mockDevelopmentActive !== true) {
+      filesInput.disabled = true;
+      filesInput.hidden = true;
+      const hint = filesInput.closest("label")?.querySelector(":scope > small");
+      if (hint) hint.textContent = "Envio de fotos ainda não disponível. Descreva os detalhes no texto acima.";
+    }
     const choiceGroups = [...form.querySelectorAll("[data-choice-group]")];
     const addressRequiredInput = form.querySelector("[data-address-required]");
     const addressTitle = form.querySelector("[data-address-title]");

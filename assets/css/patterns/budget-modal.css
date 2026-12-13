@@ -1,5 +1,7 @@
 /* Composition of the budget wizard. Shared modal controls remain authoritative. */
-body:has(.budget-wizard-dialog[open]) { overflow: hidden; }
+html:has(.budget-wizard-dialog[open]), body:has(.budget-wizard-dialog[open]) { overflow: hidden; }
+.budget-wizard-dialog .budget-wizard__body { overscroll-behavior: contain; }
+.budget-wizard-dialog, .budget-success-modal { --doke-close-button-radius: var(--k-radius-control); }
 .budget-wizard-dialog::backdrop { background: var(--modal-backdrop-bg, rgba(17,36,59,.58)); backdrop-filter: var(--modal-backdrop-blur, blur(14px) saturate(115%)); }
 .budget-wizard-dialog[open] .budget-wizard-surface { --modal-footer-shadow: none; --doke-modal-visual-width: min(760px,calc(100vw - 32px)); display:grid; padding-inline:0; max-inline-size:var(--doke-modal-visual-detail); }
 .budget-wizard-dialog .budget-wizard-surface .doke-modal-header .doke-modal-title { font-size:clamp(1.35rem,3vw,1.8rem); }

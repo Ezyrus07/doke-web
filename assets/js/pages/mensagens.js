@@ -733,7 +733,8 @@
   };
 
   const renderMessageDelivery = (message) => {
-    if (!message.deliveryState) return '';
+    // A confirmada vai na linha do horário, para o balão não crescer.
+    if (!message.deliveryState || message.deliveryState === 'confirmed') return '';
     const key = escapeHtml(message.deliveryCommandId);
     // Enquanto envia, só o aviso curto; as ações aparecem se o envio não for confirmado.
     const canCancel = message.deliveryState === 'recoverable';
@@ -3586,6 +3587,7 @@
             <div class="message-bubble__meta">
               <span>${escapeHtml(message.mine ? "Você" : message.resolvedAuthor.name)}</span>
               <span>${message.time}</span>
+              ${message.deliveryState === 'confirmed' ? `<span class="message-delivery__status" data-message-delivery="confirmed">${deliveryLabels.confirmed}</span>` : ''}
             </div>
             ${message.replyTo ? `
             <div class="message-bubble__reply${message.mine ? " message-bubble__reply--me" : ""}">

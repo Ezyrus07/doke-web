@@ -89,6 +89,15 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
     display: grid;
   }
 
+  /* A lista está escondida: sem isto a coluna dela fica vazia e a conversa espremida. */
+  body[data-page="mensagens"] .messages-app.messages-app--thread-open {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body[data-page="mensagens"] .messages-app.messages-app--thread-open > .messages-thread {
+    grid-column: 1;
+  }
+
   body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-sidebar, .community-room-sidebar) {
     overflow: hidden;
     border-radius: 0;
