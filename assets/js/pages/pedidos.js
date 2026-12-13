@@ -8,7 +8,7 @@
     const drawerController = new AbortController();
     window.DokeHomeDrawer?.create({ signal: drawerController.signal })?.();
 
-    const filterButtons = Array.from(root.querySelectorAll('[data-orders-filters-popover] [data-filter], [data-orders-quick-filters] [data-filter]'));
+    const filterButtons = Array.from(root.querySelectorAll('[data-orders-quick-filters] [data-filter]'));
     const quickFilterButtons = filterButtons.filter((button) => button.closest('[data-orders-quick-filters]'));
     let cards = [];
     const ordersList = root.querySelector('.orders-list');
@@ -20,21 +20,7 @@
     const searchForm = searchInput?.closest('form');
     const searchTrigger = root.querySelector('[data-orders-mobile-search-toggle]') || searchForm?.querySelector('.orders-header-search__icon');
     const searchClose = searchForm?.querySelector('.orders-header-search__close');
-    const filterToggles = Array.from(root.querySelectorAll('[data-orders-filter-toggle]'));
-    const popover = root.querySelector('[data-orders-filters-popover]');
     const headerControls = root.querySelector('.orders-page-header__controls');
-    const activeChip = root.querySelector('[data-orders-active-chip]');
-    const filterStatusStack = root.querySelector('.orders-filter-status-stack');
-    const clearFilterButtons = Array.from(root.querySelectorAll('[data-orders-clear-filter]'));
-    const clearFilterButton = clearFilterButtons[0] || null;
-    const filterCountNodes = {
-      all: root.querySelector('[data-orders-filter-count="all"]'),
-      pending: root.querySelector('[data-orders-filter-count="pending"]'),
-      conversation: root.querySelector('[data-orders-filter-count="conversation"]'),
-      responded: root.querySelector('[data-orders-filter-count="responded"]'),
-      completed: root.querySelector('[data-orders-filter-count="completed"]'),
-      cancelled: root.querySelector('[data-orders-filter-count="cancelled"]')
-    };
     const emptyStaté = root.querySelector('[data-orders-empty]');
     const emptyText = root.querySelector('[data-orders-empty-text]');
     const resetEmptyButton = root.querySelector('[data-orders-reset-empty]');
@@ -155,10 +141,6 @@
         if (node) node.textContent = String(counts[key] ?? 0);
       });
 
-      Object.entries(filterCountNodes).forEach(([key, node]) => {
-        if (node) node.textContent = String(counts[key] ?? 0);
-      });
-
       syncQuickFilters();
 
       filterButtons.forEach((button) => {
@@ -180,37 +162,13 @@
         button.disabled = filter !== 'all' && filter !== active && !count;
         button.title = button.disabled ? 'Nenhum pedido aqui por enquanto' : '';
         button.setAttribute('aria-pressed', String(filter === active));
+        // Cancelados só ocupa espaço quando existe algum.
+        if (filter === 'cancelled') button.hidden = !count && filter !== active;
       });
     };
 
-    const syncActiveChip = () => {
-      const active = root.dataset.activeFilter || 'all';
-      const shownByQuickFilter = quickFilterButtons.some((button) => button.dataset.filter === active);
-      const hasOpenPanels = Boolean(
-        (popover && !popover.hidden)
-        || (selectPanel && !selectPanel.hidden)
-      );
-      if (activeChip) {
-        activeChip.textContent = `${labels[active]} ${counts[active] ?? 0}`;
-        activeChip.hidden = shownByQuickFilter;
-      }
-      if (clearFilterButton) clearFilterButton.hidden = selecting || (shownByQuickFilter && !hasOpenPanels);
-      syncHeaderControls();
-    };
-
     const syncHeaderControls = () => {
-      if (!headerControls) return;
-      const showStatusStack = Boolean(
-        (activeChip && !activeChip.hidden)
-        || (clearFilterButton && !clearFilterButton.hidden)
-      );
-      if (filterStatusStack) filterStatusStack.hidden = !showStatusStack;
-      const showControls = Boolean(
-        (popover && !popover.hidden)
-        || (selectPanel && !selectPanel.hidden)
-        || showStatusStack
-      );
-      headerControls.hidden = !showControls;
+      if (headerControls) headerControls.hidden = !(selectPanel && !selectPanel.hidden);
     };
 
     const syncOrdersEmptyState = (visibleCount = 0, hasQuery = false) => {
@@ -251,21 +209,6 @@
         if (visible) visibleCount += 1;
       });
       syncOrdersEmptyState(visibleCount, Boolean(query));
-      syncActiveChip();
-    };
-
-    const closePopover = () => {
-      if (popover) popover.hidden = true;
-      filterToggles.forEach((toggle) => toggle.setAttribute('aria-expanded', 'false'));
-      syncHeaderControls();
-    };
-
-    const openPopover = () => {
-      if (!popover) return;
-      if (headerControls) headerControls.hidden = false;
-      popover.hidden = false;
-      filterToggles.forEach((toggle) => toggle.setAttribute('aria-expanded', 'true'));
-      closeSelectPanel();
       syncHeaderControls();
     };
 
@@ -283,7 +226,7 @@
       closeContextMenu();
       card.classList.add('is-context-open');
       card.querySelector('[data-order-context-toggle]')?.setAttribute('aria-expanded', 'true');
-      card.querySelector('[data-context-action="select"]')?.focus();
+      card.querySelector('.order-card__context-button')?.focus();
     };
 
     const openPanel = (type, card) => {
@@ -525,17 +468,6 @@
       });
     });
 
-    filterToggles.forEach((toggle) => {
-      toggle.addEventListener('click', (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        const willOpen = !popover || popover.hidden;
-        closePopover();
-        closeSelectPanel();
-        if (willOpen) openPopover();
-      });
-    });
-
     document.addEventListener('click', (event) => {
       const target = event.target;
       if (!(target instanceof Element)) return;
@@ -548,13 +480,6 @@
       if (document.body.getAttribute('data-orders-header-search-expanded') === 'true') {
         const clickedInsideHeaderSearch = ordersHeader?.contains(target);
         if (!clickedInsideHeaderSearch && !(headerSearchInput?.value || '').trim()) closeHeaderSearch();
-      }
-
-      if (popover && !popover.hidden) {
-        const clickedFilterToggle = target.closest('[data-orders-filter-toggle], [data-shell-filter]');
-        if (!popover.contains(target) && !clickedFilterToggle) {
-          closePopover();
-        }
       }
 
       if (selectPanel && !selectPanel.hidden) {
@@ -572,11 +497,6 @@
         }
       }
     });
-
-    clearFilterButtons.forEach((clearFilterButton) => clearFilterButton.addEventListener('click', () => {
-      const allButton = filterButtons.find((button) => button.dataset.filter === 'all');
-      allButton?.click();
-    }));
 
     resetEmptyButton?.addEventListener('click', () => {
       if (searchInput) searchInput.value = '';
@@ -694,7 +614,6 @@
       if (headerControls) headerControls.hidden = false;
       if (selectPanel) selectPanel.hidden = false;
       selectToggles.forEach((toggle) => toggle.setAttribute('aria-expanded', 'true'));
-      closePopover();
       syncHeaderControls();
     };
 
@@ -723,27 +642,16 @@
           selectButton.setAttribute('aria-pressed', card.classList.contains('is-selected') ? 'true' : 'false');
         }
 
-        if (!card.querySelector('.order-card__context-actions')) {
+        // O menu existe só quando o pedido tem ações secundárias (comprovante, cancelar, relatar).
+        const secondary = card.querySelector('.order-card__support-actions');
+        if (secondary) {
           const actions = document.createElement('div');
           actions.className = 'order-card__context-actions';
-          actions.innerHTML = `
-            <button class="order-card__context-button doke-btn doke-btn--ghost" type="button" data-context-action="select">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 12 3 3 7-7"></path><rect x="4" y="4" width="16" height="16" rx="3"></rect></svg>
-              <span>Selecionar</span>
-            </button>
-            <button class="order-card__context-button order-card__context-button--danger doke-btn doke-btn--danger" type="button" data-context-action="delete"${card.dataset.status !== 'completed' ? ' disabled' : ''}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5h6"></path><path d="M5.5 7.5h13"></path><path d="M8 7.5v11"></path><path d="M16 7.5v11"></path><path d="M6.5 7.5 7 19a2 2 0 0 0 2 1.9h6a2 2 0 0 0 2-1.9l.5-11.5"></path></svg>
-              <span>Apagar</span>
-            </button>
-          `;
-          const secondary = card.querySelector('.order-card__support-actions');
-          if (secondary) {
-            for (const action of [...secondary.children]) {
-              action.classList.add('order-card__context-button');
-              actions.appendChild(action);
-            }
-            secondary.remove();
+          for (const action of [...secondary.children]) {
+            action.classList.add('order-card__context-button');
+            actions.appendChild(action);
           }
+          secondary.remove();
           const menu = document.createElement('div');
           menu.className = 'order-card__more';
 
@@ -762,30 +670,6 @@
           menu.append(toggle, actions);
           (card.querySelector('.order-card__top') || card).appendChild(menu);
 
-          actions.querySelector('[data-context-action="select"]')?.addEventListener('click', (event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            selecting = true;
-            syncSelectState();
-            toggleCardSelected(card);
-            if (!refreshCards().some((item) => item.classList.contains('is-selected'))) {
-              selecting = false;
-              syncSelectState();
-            }
-            syncSelectedActions();
-            closeContextMenu();
-          });
-
-          actions.querySelector('[data-context-action="delete"]')?.addEventListener('click', (event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            if (card.dataset.status !== 'completed') return;
-            card.remove();
-            recountCards();
-            syncStats();
-            applyFilters();
-            closeContextMenu();
-          });
         }
 
         if (card.dataset.ordersCardBound === 'true') return;
@@ -848,7 +732,6 @@
         event.preventDefault();
         event.stopPropagation();
         const willOpen = !selectPanel || selectPanel.hidden;
-        closePopover();
         selecting = willOpen;
         syncSelectState();
       });
@@ -889,7 +772,6 @@
       button.addEventListener('click', (event) => {
         event.preventDefault();
         event.stopPropagation();
-        closePopover();
         selecting = false;
         syncSelectState();
       });
@@ -897,7 +779,6 @@
 
     const toggleAgenda = () => {
       const expanded = root.classList.contains('is-agenda-collapsed');
-      closePopover();
       selecting = false;
       syncSelectState();
       setAgendaExpanded(expanded);
@@ -1090,7 +971,6 @@
     document.addEventListener('doke:orders-authority-reset', () => {
       if (!root.isConnected || lifecycleSignal.aborted) return;
       closePanels();
-      closePopover();
       closeSelectPanel();
       selecting = false;
       syncSelectState();
@@ -1125,7 +1005,6 @@
       }
       selecting = false;
       syncSelectState();
-      closePopover();
     });
 
     return accessTask;

@@ -39,7 +39,7 @@
   /* Fallback-only presentation map. The navigation registry is the canonical runtime owner. */
   var FALLBACK_SHELL_PRESENTATION = {
     resultados: { leading: 'profile', actions: ['search', 'filters'], inlineSearch: 'results' },
-    pedidos: { leading: 'profile', actions: ['search', 'filters'] },
+    pedidos: { leading: 'profile', actions: ['search'] },
     mensagens: { leading: 'profile', actions: ['search', 'notifications'] },
     notificacoes: { leading: 'profile', actions: ['search', 'filters'], inlineSearch: 'notifications' },
     comunidade: { leading: 'profile', actions: ['search', 'community-code', 'community-create'] },
@@ -568,13 +568,6 @@
         if (openResultsFiltersDirect()) return true;
       }
 
-      if (pageCfg.key === 'pedidos') {
-        if (window.DokeOrdersActionPanels && typeof window.DokeOrdersActionPanels.toggleFilters === 'function') {
-          window.DokeOrdersActionPanels.toggleFilters();
-          return true;
-        }
-        if (clickFirst('[data-orders-filter-toggle]')) return true;
-      }
       if (pageCfg.key === 'notificacoes') {
         if (window.DokeNotificationsPanels && typeof window.DokeNotificationsPanels.toggleFilters === 'function') {
           window.DokeNotificationsPanels.toggleFilters();

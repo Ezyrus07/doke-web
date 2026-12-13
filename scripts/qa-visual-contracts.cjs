@@ -16,7 +16,7 @@ const scenarios = [
   { id: 'perfil', page: 'meu-perfil', expose: '[data-profile-hydration-ready]', control: '[data-profile-media-trigger=avatar]', auth: true },
   { id: 'configuracoes', page: 'configuracoes', expose: '[data-settings-hydration-ready],[data-settings-nav]', control: '#settings-sidebar-search', auth: true },
   { id: 'mensagens', page: 'mensagens', expose: '[data-messages-hydration-ready]', control: '[data-messages-composer-input]', chat: 'direct', auth: true },
-  { id: 'pedidos', page: 'pedidos', expose: '[data-orders-hydration-ready=list],[data-orders-hydration-ready=filters-entry]', control: '[data-orders-filter-toggle]', auth: true },
+  { id: 'pedidos', page: 'pedidos', expose: '[data-orders-hydration-ready=list],[data-orders-hydration-ready=filters-entry]', control: '[data-orders-quick-filters] button', auth: true },
   { id: 'agenda', page: 'pedidos', expose: '[data-orders-hydration-ready=planner]', control: '[data-orders-calendar-summary], [data-orders-month-next]', auth: true },
   { id: 'comunidades', page: 'comunidade', control: '[data-community-code-trigger]' },
   { id: 'comunidade-interna', page: 'comunidade-interna', expose: '[data-community-room],[data-community-hydration-content]', control: '[data-community-composer-input]', chat: 'room', auth: true },

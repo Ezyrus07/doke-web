@@ -100,8 +100,8 @@
     if (order.status === 'quoted') {
       return {
         type: 'follow-up',
-        title: 'Aguardar aprovação da proposta',
-        note: 'Proposta enviada. Acompanhe a confirmação do cliente.',
+        title: 'Aguardando o cliente pagar',
+        note: 'Proposta enviada. O serviço começa depois do pagamento.',
         cta: 'Acompanhar proposta'
       };
     }

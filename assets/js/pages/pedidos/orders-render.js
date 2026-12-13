@@ -144,19 +144,10 @@
     if (button) button.setAttribute('aria-label', order.nextAction.cta);
   };
 
-  const updateFilterCounts = (summary) => {
-    const counts = summary.byStatus || {};
-    data.qsa('[data-orders-filter-count]').forEach((target) => {
-      const key = target.dataset.ordersFilterCount;
-      target.textContent = String(counts[key] || 0);
-    });
-  };
-
   const updateSummary = (orders) => {
     const summary = ns.intelligence.summarize(orders);
 
     applyAudienceComposition(getAudience(orders));
-    updateFilterCounts(summary);
 
     return summary;
   };

@@ -211,6 +211,8 @@
   function showSessionDigest() {
     var user = getCurrentUser();
     if (!isProfessionalSessionUser(user)) return null;
+    // A própria lista já mostra o que aguarda a pessoa.
+    if (documentRef.body && documentRef.body.dataset.page === 'pedidos') return null;
 
     var counts = getSessionDigestCounts();
     var event = buildSessionDigestEvent(user, counts);

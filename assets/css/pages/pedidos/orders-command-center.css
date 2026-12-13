@@ -3603,6 +3603,10 @@ body.orders-page-shell .orders-quick-filters__chip {
   font-weight: var(--k-semibold);
 }
 
+body.orders-page-shell .orders-quick-filters__chip[hidden] {
+  display: none;
+}
+
 body.orders-page-shell .orders-quick-filters__chip.is-active {
   border-color: transparent;
   background: var(--color-primary-strong);
