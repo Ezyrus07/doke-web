@@ -685,6 +685,66 @@ body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__i
   margin: 0;
 }
 
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__value {
+  margin: 0;
+  color: var(--color-text-strong);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__path {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  padding: var(--space-1) 0 0;
+  list-style: none;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-align: center;
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__path li {
+  position: relative;
+  padding-top: 18px;
+  font-weight: var(--font-weight-medium);
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__path li::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: calc(50% - 5px);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-primary-soft-strong);
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__path li + li::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--color-primary-soft-strong);
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__path li:is([data-step="done"], [data-step="current"])::before,
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__path li:is([data-step="done"], [data-step="current"])::after {
+  background: var(--color-secondary);
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__path li[data-step="done"] {
+  color: var(--color-text);
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__path li[data-step="current"] {
+  color: var(--color-secondary-strong);
+  font-weight: var(--font-weight-semibold);
+}
+
 body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__avatar {
   --doke-avatar-size: var(--doke-avatar-sm);
   inline-size: var(--doke-avatar-size);

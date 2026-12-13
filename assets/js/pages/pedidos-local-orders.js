@@ -87,6 +87,7 @@
   function getInitials(value) {
     return String(value || 'Doke')
       .trim()
+      .replace(/^@+/, '')
       .split(/\s+/)
       .filter(Boolean)
       .slice(0, 2)
@@ -510,6 +511,23 @@
     return '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-complete="' + escapeHtml(order.id) + '"' + (state.openCharge ? ' disabled title="Há uma cobrança em aberto"' : '') + '><span>' + (state.openCharge ? 'Cobrança em aberto' : 'Marcar como concluído') + '</span></button>';
   }
 
+  var PATH_STEPS = ['Pedido', 'Proposta', 'Pago', 'Feito', 'Aprovado'];
+
+  // Pedido cancelado ou em disputa saiu do caminho: o cartão não mostra as etapas.
+  function getPathStep(status, completionSent) {
+    if (status === 'in_progress') return completionSent ? 3 : 2;
+    var steps = { pending: 0, accepted: 0, conversation: 0, responded: 0, scheduled: 0, quoted: 1, completed: 4 };
+    return Object.prototype.hasOwnProperty.call(steps, status) ? steps[status] : -1;
+  }
+
+  function renderOrderPath(step) {
+    if (step < 0) return '';
+    return '<ol class="order-card__path" aria-label="Etapas do pedido">' + PATH_STEPS.map(function (label, index) {
+      var state = index < step ? 'done' : index === step ? 'current' : 'next';
+      return '<li data-step="' + state + '"' + (state === 'current' ? ' aria-current="step"' : '') + '>' + label + '</li>';
+    }).join('') + '</ol>';
+  }
+
   function createOrderCard(order) {
     var id = escapeHtml(order.id);
     var status = escapeHtml(order.status || 'pending');
@@ -563,6 +581,9 @@
     var attachments = serializeAttachments(order.attachments || []);
     var createdLabel = escapeHtml(formatCreatedAt(order.createdAt || order.creatédAt));
     var progressDate = escapeHtml(getProgressDate(order.createdAt || order.creatédAt));
+    var completion = normalizedOrderStatus === 'in_progress' ? getCompletionState(order) : null;
+    var pathStep = disputePresentation ? -1 : getPathStep(normalizedOrderStatus, Boolean(completion && completion.completion));
+    var cardValue = /\d/.test(String(order.budget || '')) ? escapeHtml(order.budget) : '';
     var dotClass = 'order-card__status-dot--' + getDisputeStatusClass(disputePresentation, order.status);
 
     var article = document.createElement('article');
@@ -638,6 +659,7 @@
           ${serviceImage ? `<a class="order-card__service-media" href="${escapeHtml(serviceHref || '#')}" ${serviceHref ? '' : 'aria-disabled="true"'}><img src="${escapeHtml(serviceImage)}" alt="Imagem de ${title}"></a>` : `<span class="order-card__service-media order-card__service-media--empty" aria-hidden="true">${initials}</span>`}
           <div class="order-card__service-copy">
             <h2>${title}</h2>
+            ${cardValue ? `<p class="order-card__value">${cardValue}</p>` : ''}
             <div class="order-card__facts" aria-label="Resumo do pedido">
               <span data-order-schedule-authority="${escapeHtml(schedulePresentation.authority)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4m10-4v4M3 10h18"></path></svg>${serviceSchedule}</span>
               ${attachmentsCount ? `<span>${attachmentsCount} ${attachmentsCount === 1 ? 'anexo' : 'anexos'}</span>` : ''}
@@ -651,6 +673,7 @@
             <span class="order-card__location">${location}</span>
           </span>
         </div>
+        ${renderOrderPath(pathStep)}
         ${disputePresentation ? `
         <div class="order-card__dispute-note" data-order-dispute-state="${escapeHtml(disputePresentation.state)}">
           <strong>${escapeHtml(disputePresentation.title)}</strong>
