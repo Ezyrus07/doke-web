@@ -62,7 +62,6 @@ async function readState(page) {
   return page.evaluate(() => {
     const summary = document.querySelector('[data-orders-hydration-ready="summary"]');
     const list = document.querySelector('[data-pd-orders-primary-region="orders"]');
-    const planner = document.querySelector('[data-pd-orders-secondary-region="planner"]');
     const isBefore = (a, b) => Boolean(
       a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
     );
@@ -79,9 +78,8 @@ async function readState(page) {
       audience: document.body.dataset.ordersAudience || '',
       semanticOrder: {
         summaryBeforeList: isBefore(summary, list),
-        listBeforePlanner: isBefore(list, planner),
       },
-      plannerVisible: visible(planner),
+      plannerVisible: visible(document.querySelector('.orders-planner:not(.orders-planner--skeleton)')),
       agendaVisible: [...document.querySelectorAll('[data-orders-agenda-toggle]')].some(visible),
       orderCount: document.querySelectorAll('.orders-list .order-card:not([hidden])').length,
       nextActionCount: document.querySelectorAll(
@@ -112,16 +110,14 @@ for (const viewport of viewports) {
         expect(state.audience).toBe(role);
         expect(state.semanticOrder).toEqual({
           summaryBeforeList: true,
-          listBeforePlanner: true,
         });
         expect(state.orderCount).toBeGreaterThan(0);
         expect(state.nextActionCount).toBeGreaterThan(0);
         expect(state.overflow).toBeLessThanOrEqual(1);
 
         expect(state.quickFilters).toEqual(['Todos', 'Aguardando você', 'Concluídos']);
-        const planning = role === 'professional';
-        expect(state.plannerVisible).toBe(planning);
-        expect(state.agendaVisible).toBe(planning);
+        expect(state.plannerVisible).toBe(false);
+        expect(state.agendaVisible).toBe(false);
       });
     });
   }

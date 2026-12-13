@@ -26,17 +26,6 @@
     document.body.dataset.ordersAudience = audience;
     document.documentElement.dataset.ordersRole = audience;
     data.qs('.orders-page')?.classList.toggle('orders-page--client', clientView);
-
-    data.qsa('[data-orders-agenda-toggle]').forEach((node) => {
-      node.hidden = clientView;
-      node.setAttribute('aria-hidden', String(clientView));
-    });
-    data.qsa('[data-orders-hydration-ready="planner"]').forEach((node) => {
-      if (clientView) node.hidden = true;
-    });
-    data.qsa('[data-orders-hydration-skeleton="planner"]').forEach((node) => {
-      if (clientView) node.hidden = true;
-    });
   };
 
 

@@ -15,7 +15,7 @@
   />
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2" defer></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
-  <link rel="stylesheet" href="assets/css/pages/pedidos-foundation.css?v=20261212-orders-bottom-v2">
+  <link rel="stylesheet" href="assets/css/pages/pedidos-foundation.css?v=20261212-agenda-off-v3">
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3" defer></script>
   <script src="assets/js/ui/system-dialog.js?v=20260713-v2" defer></script>
@@ -90,15 +90,6 @@
              <path d="m8.5 12 2.5 2.5 4.5-5"></path>
             </svg>
             <span>Selecionar</span>
-           </button>
-           <button class="page-header-context__action doke-btn doke-btn--primary" type="button" data-orders-agenda-toggle aria-expanded="true" aria-controls="orders-planner">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-             <rect x="4" y="6" width="16" height="14" rx="3"></rect>
-             <path d="M8 4v4"></path>
-             <path d="M16 4v4"></path>
-             <path d="M4 10h16"></path>
-            </svg>
-            <span>Agenda</span>
            </button>
           </div>
           </div>
@@ -206,15 +197,6 @@
              <path d="m8.5 12 2.5 2.5 4.5-5"></path>
             </svg>
             <span>Selecionar</span>
-           </button>
-           <button class="orders-page-header__hero-chip doke-chip doke-btn" type="button" data-orders-agenda-toggle aria-expanded="true" aria-controls="orders-planner">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-             <rect x="4" y="6" width="16" height="14" rx="3"></rect>
-             <path d="M8 4v4"></path>
-             <path d="M16 4v4"></path>
-             <path d="M4 10h16"></path>
-            </svg>
-           <span>Agenda</span>
            </button>
           </div>
          </div>
@@ -425,126 +407,7 @@
         </div>
        </section>
 
-       <section class="orders-planner orders-planner--skeleton doke-page-section" data-orders-hydration-skeleton="planner" aria-label="Carregando agenda de pedidos">
-         <span class="doke-skeleton-line orders-planner__skeleton-line" aria-hidden="true"></span>
-        </section>
-
-       <section
-        class="orders-planner doke-page-section"
-        id="orders-planner"
-        aria-label="Agenda de pedidos"
-        data-orders-planner
-        data-pd-orders-secondary-region="planner"
-        data-orders-hydration-ready="planner"
-        hidden
-       >
-        <button
-         class="orders-planner__mobile-summary doke-order-card doke-stat-card doke-card"
-         type="button"
-         data-orders-calendar-summary
-         aria-controls="orders-calendar-grid"
-         aria-expanded="false"
-        >
-         <span
-          class="orders-planner__mobile-summary-label doke-label"
-          data-orders-calendar-summary-label
-          >Calendário</span
-         >
-         <span
-          class="orders-planner__mobile-summary-action"
-          data-orders-calendar-summary-action
-          >Ver calendário</span
-         >
-        </button>
-
-        <div class="orders-planner__calendar" hidden>
-         <div class="orders-planner__card surface-card doke-card doke-order-card">
-          <div class="orders-planner__calendar-grid" id="orders-calendar-grid">
-           <div class="orders-planner__card-header orders-planner__card-header--calendar">
-            <span class="orders-planner__eyebrow">Agenda</span>
-            <div
-             class="orders-planner__month-controls"
-             aria-label="Navegação de mês"
-            >
-             <button
-              class="orders-planner__month-nav doke-icon-btn doke-icon-btn--soft"
-              type="button"
-              aria-label="Mês anterior"
-              data-orders-month-prev
-             >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-               <path d="m14 7-5 5 5 5"></path>
-              </svg>
-             </button>
-             <button
-              class="orders-planner__month-button doke-btn"
-              type="button"
-              aria-label="Mês atual"
-              data-orders-month-label
-             >
-              Mês
-             </button>
-             <button
-              class="orders-planner__month-nav doke-icon-btn doke-icon-btn--soft"
-              type="button"
-              aria-label="Próximo mês"
-              data-orders-month-next
-             >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-               <path d="m10 7 5 5-5 5"></path>
-              </svg>
-             </button>
-            </div>
-           </div>
-
-           <div class="orders-planner__weekdays" aria-hidden="true">
-            <span>seg</span>
-            <span>ter</span>
-            <span>qua</span>
-            <span>qui</span>
-            <span>sex</span>
-            <span>sab</span>
-            <span>dom</span>
-           </div>
-
-           <div
-            class="orders-planner__days"
-            role="list"
-            data-orders-calendar-days
-           ></div>
-          </div>
-         </div>
-        </div>
-
-        <div class="orders-planner__agenda">
-         <div class="orders-planner__card surface-card doke-card doke-order-card">
-          <div
-           class="orders-planner__card-header orders-planner__card-header--agenda"
-          >
-           <div>
-            <span class="orders-planner__eyebrow"
-             >Compromissos</span
-            >
-            <h3 data-orders-agenda-title>Agenda</h3>
-           </div>
-           <p
-            class="orders-planner__agenda-meta"
-            data-orders-agenda-subtitle hidden
-           ></p>
-          </div>
-
-          <div
-           class="orders-planner__agenda-list doke-list"
-           data-orders-agenda-list
-          >
-
-
-
-
-          </div>
-         </div>
-        </div>
-       </section>
+       <!-- Agenda desligada: nenhum pedido grava compromisso nela. Religar quando gravar. -->
 
 
        <div
