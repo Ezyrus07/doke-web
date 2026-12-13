@@ -23,7 +23,7 @@ const legacyGroups = [
   { keys: ['profile','perfil','bio-card'], domains: ['doke-profile-card'] }
 ];
 const ignoreTokens = ['grid','panels','sidepanel','doke-btn','doke-icon-btn','doke-input','doke-select','doke-textarea','doke-label','doke-chip','doke-badge','doke-avatar','doke-menu','doke-popover','doke-modal','doke-drawer','doke-overlay'];
-const nonCardSurfaceTokens = ['orders-command-summary', 'doke-form-page-card'];
+const nonCardSurfaceTokens = ['doke-form-page-card'];
 const surfaceTokens = ['card','panel','surface','tile','summary','preview','result','entry'];
 
 function stripQuery(value) { return value.split('?')[0].split('#')[0]; }

@@ -13,26 +13,12 @@
     spark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6L12 3Z"></path><path d="M19 15l.9 2.6L22 18l-2.1.4L19 21l-.9-2.6L16 18l2.1-.4L19 15Z"></path></svg>'
   };
 
-  const setMetric = (name, value) => {
-    const target = data.qs(`[data-orders-command-value="${name}"]`);
-    if (target) target.textContent = String(value);
-  };
-
   const getAudience = (orders) => {
     const sessionRole = window.Doke?.session?.getCurrentUser?.()?.role
       || document.documentElement.dataset.authRole;
     if (sessionRole === 'professional') return 'professional';
     if (sessionRole === 'client') return 'client';
     return orders.some((order) => order.viewerRole === 'professional') ? 'professional' : 'client';
-  };
-
-  const setMetricCopy = (name, label, hint) => {
-    const value = data.qs(`[data-orders-command-value="${name}"]`);
-    const content = value?.closest('.orders-command-summary__content');
-    const labelTarget = data.qs('.orders-command-summary__label', content);
-    const hintTarget = data.qs('.orders-command-summary__hint', content);
-    if (labelTarget) labelTarget.textContent = label;
-    if (hintTarget) hintTarget.textContent = hint;
   };
 
   const applyAudienceComposition = (audience) => {
@@ -51,19 +37,6 @@
     data.qsa('[data-orders-hydration-skeleton="planner"], [data-orders-hydration-skeleton="insights"]').forEach((node) => {
       if (clientView) node.hidden = true;
     });
-
-    if (clientView) {
-      setMetricCopy('action', 'Pedidos ativos', 'Solicitações em andamento');
-      setMetricCopy('today', 'Aguardando resposta', 'Pedidos enviados aos profissionais');
-      setMetricCopy('risk', 'Próximos compromissos', 'Visitas e serviços marcados');
-      setMetricCopy('budget', 'Concluídos', 'Serviços finalizados');
-      return;
-    }
-
-    setMetricCopy('action', 'Aguardando você', 'Pedidos precisam da sua ação');
-    setMetricCopy('today', 'Compromissos hoje', 'Próximos eventos da agenda');
-    setMetricCopy('risk', 'Em risco', 'Prazos exigem atenção');
-    setMetricCopy('budget', 'Orçamentos abertos', 'Pedidos ativos em negociação');
   };
 
 
@@ -191,22 +164,9 @@
   };
 
   const updateSummary = (orders) => {
-    const todayCount = data.readTodayEvents().length;
-    const summary = ns.intelligence.summarize(orders, todayCount);
-    const audience = getAudience(orders);
+    const summary = ns.intelligence.summarize(orders);
 
-    applyAudienceComposition(audience);
-    if (audience === 'client') {
-      setMetric('action', orders.filter((order) => order.active).length);
-      setMetric('today', orders.filter((order) => order.awaitingProfessional).length);
-      setMetric('risk', summary.today);
-      setMetric('budget', orders.filter((order) => order.status === 'completed').length);
-    } else {
-      setMetric('action', summary.action);
-      setMetric('today', summary.today);
-      setMetric('risk', summary.risk);
-      setMetric('budget', summary.budget);
-    }
+    applyAudienceComposition(getAudience(orders));
     updateFilterCounts(summary);
 
     return summary;

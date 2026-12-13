@@ -23,14 +23,6 @@
     --orders-mobile-gutter: var(--doke-rail-inline-gutter);
   }
 
-
-
-
-
-
-
-
-
   body.orders-page-shell.has-global-header > .app-shell > .page > .page__content {
     display: block;
     inline-size: 100%;
@@ -66,7 +58,7 @@
   }
 
   body.orders-page-shell :is(
-    .orders-command-summary,
+    .orders-quick-filters,
     .orders-planner,
     .orders-command-insights,
     .orders-list,
@@ -486,7 +478,7 @@ body.orders-page-shell .orders-card-skeleton {
     box-sizing: border-box;
   }
 
-  body.orders-page-shell .orders-command-summary,
+  body.orders-page-shell .orders-quick-filters,
   body.orders-page-shell .orders-planner,
   body.orders-page-shell .orders-command-insights,
   body.orders-page-shell .orders-list,
@@ -494,16 +486,6 @@ body.orders-page-shell .orders-card-skeleton {
     box-sizing: border-box;
   }
 
-  body.orders-page-shell .orders-command-summary {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-flow: row;
-    grid-auto-columns: auto;
-    gap: 10px;
-    padding: 0;
-    overflow: visible;
-    scroll-snap-type: none;
-  }
 }
 
 /* Pedidos phone index-rail parity contract.
@@ -518,7 +500,7 @@ body.orders-page-shell .orders-card-skeleton {
     --doke-orders-phone-surface-rail: calc(100% - (var(--doke-orders-phone-surface-inset) * 2));
   }
 
-  body.orders-page-shell .orders-command-summary,
+  body.orders-page-shell .orders-quick-filters,
   body.orders-page-shell .orders-planner,
   body.orders-page-shell .orders-command-insights,
   body.orders-page-shell .orders-list,
@@ -531,11 +513,6 @@ body.orders-page-shell .orders-card-skeleton {
     margin-inline: auto;
   }
 
-  body.orders-page-shell .orders-command-summary {
-    padding-inline: 0;
-  }
-
-  body.orders-page-shell .orders-command-summary > *,
   body.orders-page-shell .orders-command-insights > *,
   body.orders-page-shell .orders-planner__agenda,
   body.orders-page-shell .orders-planner__calendar,

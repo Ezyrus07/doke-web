@@ -72,13 +72,8 @@ async function readState(page) {
       && getComputedStyle(node).display !== 'none'
       && getComputedStyle(node).visibility !== 'hidden';
 
-    const summaryCards = [...document.querySelectorAll(
-      '[data-orders-hydration-ready="summary"] .orders-command-summary__card'
-    )].map((card) => ({
-      className: card.className,
-      label: card.querySelector('.orders-command-summary__label')?.textContent?.trim() || '',
-      order: Number.parseInt(getComputedStyle(card).order || '0', 10) || 0,
-    }));
+    const quickFilters = [...document.querySelectorAll('[data-orders-quick-filters] [data-filter]')]
+      .map((button) => button.querySelector('span')?.textContent?.trim() || '');
 
     return {
       contract: document.body.dataset.pdOrdersContract || '',
@@ -95,7 +90,7 @@ async function readState(page) {
       nextActionCount: document.querySelectorAll(
         '.orders-list .order-card:not([hidden]) .order-card__next-action'
       ).length,
-      summaryCards,
+      quickFilters,
       overflow: Math.max(document.body.scrollWidth, document.documentElement.scrollWidth) - innerWidth,
       bodyText: document.body.innerText,
     };
@@ -127,32 +122,11 @@ for (const viewport of viewports) {
         expect(state.nextActionCount).toBeGreaterThan(0);
         expect(state.overflow).toBeLessThanOrEqual(1);
 
-        if (role === 'client') {
-          expect(state.plannerVisible).toBe(false);
-          expect(state.insightsVisible).toBe(false);
-          expect(state.agendaVisible).toBe(false);
-          expect(state.summaryCards.map((card) => card.label)).toEqual([
-            'Pedidos ativos',
-            'Aguardando resposta',
-            'Próximos compromissos',
-            'Concluídos',
-          ]);
-        } else {
-          expect(state.plannerVisible).toBe(true);
-          expect(state.insightsVisible).toBe(true);
-          expect(state.agendaVisible).toBe(true);
-          expect(state.summaryCards.map((card) => card.label)).toEqual([
-            'Aguardando você',
-            'Compromissos hoje',
-            'Em risco',
-            'Orçamentos abertos',
-          ]);
-          const byClass = Object.fromEntries(state.summaryCards.map((card) => [card.className, card.order]));
-          expect(Object.entries(byClass).find(([key]) => key.includes('--attention'))?.[1]).toBe(1);
-          expect(Object.entries(byClass).find(([key]) => key.includes('--risk'))?.[1]).toBe(2);
-          expect(Object.entries(byClass).find(([key]) => key.includes('--today'))?.[1]).toBe(3);
-          expect(Object.entries(byClass).find(([key]) => key.includes('--budget'))?.[1]).toBe(4);
-        }
+        expect(state.quickFilters).toEqual(['Todos', 'Aguardando você', 'Concluídos']);
+        const planning = role === 'professional';
+        expect(state.plannerVisible).toBe(planning);
+        expect(state.insightsVisible).toBe(planning);
+        expect(state.agendaVisible).toBe(planning);
       });
     });
   }

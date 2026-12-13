@@ -8,7 +8,8 @@
     const drawerController = new AbortController();
     window.DokeHomeDrawer?.create({ signal: drawerController.signal })?.();
 
-    const filterButtons = Array.from(root.querySelectorAll('[data-orders-filters-popover] [data-filter]'));
+    const filterButtons = Array.from(root.querySelectorAll('[data-orders-filters-popover] [data-filter], [data-orders-quick-filters] [data-filter]'));
+    const quickFilterButtons = filterButtons.filter((button) => button.closest('[data-orders-quick-filters]'));
     let cards = [];
     const ordersList = root.querySelector('.orders-list');
     const refreshCards = () => {
@@ -130,6 +131,7 @@
 
     const labels = {
       all: 'Todos',
+      action: 'Aguardando você',
       pending: 'Aguardando resposta',
       conversation: 'Pedido aceito',
       responded: 'Propostas',
@@ -138,10 +140,11 @@
     };
 
     const normalize = (value) => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    const counts = { all: 0, pending: 0, conversation: 0, responded: 0, completed: 0, cancelled: 0 };
+    const counts = { all: 0, action: 0, pending: 0, conversation: 0, responded: 0, completed: 0, cancelled: 0 };
 
     const recountCards = () => {
       counts.all = root.querySelectorAll('.order-card').length;
+      counts.action = root.querySelectorAll('.order-card[data-needs-you="true"]').length;
       counts.pending = root.querySelectorAll('.order-card[data-status="pending"]').length;
       counts.conversation = root.querySelectorAll('.order-card[data-status="accepted"], .order-card[data-status="conversation"]').length;
       counts.responded = root.querySelectorAll('.order-card[data-status="responded"], .order-card[data-status="quoted"], .order-card[data-status="in_progress"]').length;
@@ -158,6 +161,8 @@
         if (node) node.textContent = String(counts[key] ?? 0);
       });
 
+      syncQuickFilters();
+
       filterButtons.forEach((button) => {
         const filter = button.dataset.filter;
         const labelNode = button.childNodes[0];
@@ -167,17 +172,31 @@
       });
     };
 
+    const syncQuickFilters = () => {
+      const active = root.dataset.activeFilter || 'all';
+      quickFilterButtons.forEach((button) => {
+        const filter = button.dataset.filter;
+        const count = counts[filter] ?? 0;
+        const countNode = button.querySelector('[data-orders-quick-count]');
+        if (countNode) countNode.textContent = count ? String(count) : '';
+        button.disabled = filter !== 'all' && filter !== active && !count;
+        button.title = button.disabled ? 'Nenhum pedido aqui por enquanto' : '';
+        button.setAttribute('aria-pressed', String(filter === active));
+      });
+    };
+
     const syncActiveChip = () => {
       const active = root.dataset.activeFilter || 'all';
+      const shownByQuickFilter = quickFilterButtons.some((button) => button.dataset.filter === active);
       const hasOpenPanels = Boolean(
         (popover && !popover.hidden)
         || (selectPanel && !selectPanel.hidden)
       );
       if (activeChip) {
         activeChip.textContent = `${labels[active]} ${counts[active] ?? 0}`;
-        activeChip.hidden = active === 'all';
+        activeChip.hidden = shownByQuickFilter;
       }
-      if (clearFilterButton) clearFilterButton.hidden = selecting || (active === 'all' && !hasOpenPanels);
+      if (clearFilterButton) clearFilterButton.hidden = selecting || (shownByQuickFilter && !hasOpenPanels);
       syncHeaderControls();
     };
 
@@ -226,7 +245,8 @@
       refreshCards().forEach((card) => {
         const cardStatus = card.dataset.status || '';
         const filterStatuses = groupedStatuses[active] || [active];
-        const matchesFilter = active === 'all' || filterStatuses.includes(cardStatus);
+        const matchesFilter = active === 'all'
+          || (active === 'action' ? card.dataset.needsYou === 'true' : filterStatuses.includes(cardStatus));
         const matchesSearch = !query || normalize(card.textContent || '').includes(query);
         const visible = matchesFilter && matchesSearch;
         card.hidden = !visible;
@@ -516,9 +536,9 @@
 
     filterButtons.forEach((button) => {
       button.addEventListener('click', () => {
-        filterButtons.forEach((item) => item.classList.remove('is-active'));
-        button.classList.add('is-active');
         root.dataset.activeFilter = button.dataset.filter || 'all';
+        filterButtons.forEach((item) => item.classList.toggle('is-active', item.dataset.filter === root.dataset.activeFilter));
+        syncQuickFilters();
         applyFilters();
         syncHeaderControls();
       });

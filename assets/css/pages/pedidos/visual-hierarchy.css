@@ -22,12 +22,6 @@ body.orders-page-shell :is(
 }
 
 /* Compact summary cards use the same subtle elevation as order cards. */
-body.orders-page-shell .orders-command-summary__card {
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
 
 /* Clickable order cards are the only local surfaces that elevate. */
 body.orders-page-shell .orders-list .order-card {
@@ -167,7 +161,6 @@ body.orders-page-shell .orders-sidepanel__header {
 }
 
 body.orders-page-shell :is(
-  .orders-command-summary__card h2,
   .orders-page-header__hero-name,
   .orders-sidepanel__header h2
 ) {
@@ -196,7 +189,6 @@ body.orders-page-shell :is(
   }
 }
 
-
 /* Nested empty result belongs to the orders workspace, not a second elevated layer. */
 body.orders-page-shell .orders-empty__card {
   border: 0;
@@ -208,27 +200,6 @@ body.orders-page-shell .orders-empty__card {
  * Keep compact cards compact by default. More detail is disclosed only when
  * the order explicitly needs action or carries high operational risk.
  */
-body.orders-page-shell .orders-command-summary__value {
-  font-size: var(--k-text-title);
-  letter-spacing: var(--doke-type-tracking-display, -0.04em);
-}
-
-body.orders-page-shell .orders-command-summary__label {
-  margin-top: var(--doke-space-1, 4px);
-  font-size: var(--k-text-small);
-}
-
-body.orders-page-shell .orders-command-summary__hint {
-  margin-top: var(--doke-space-1, 4px);
-  font-size: 0.74rem;
-  line-height: 1.4;
-}
-
-body.orders-page-shell[data-orders-audience="professional"]
-  .orders-command-summary__card:has([data-orders-command-value="action"])
-  .orders-command-summary__value {
-  color: var(--color-primary-strong, #0b4f86);
-}
 
 body.orders-page-shell .orders-list .order-card:is(
   [data-requires-action="true"],
@@ -339,38 +310,10 @@ body.orders-page-shell .orders-detail-actions__button--primary {
   }
 }
 
-
 /* PD-ORDERS-001 — role-aware transaction decision hierarchy.
  * Preserve runtime authority; only hierarchy and composition change.
  * Order of attention: summary -> orders/next action -> planner -> insights.
  */
-body.orders-page-shell[data-pd-orders-contract="decision-v1"] .orders-command-summary {
-  align-items: stretch;
-}
-
-body.orders-page-shell[data-pd-orders-contract="decision-v1"] .orders-command-summary__card {
-  min-width: 0;
-}
-
-body.orders-page-shell[data-pd-orders-contract="decision-v1"][data-orders-audience="professional"]
-  .orders-command-summary__card--attention {
-  order: 1;
-}
-
-body.orders-page-shell[data-pd-orders-contract="decision-v1"][data-orders-audience="professional"]
-  .orders-command-summary__card--risk {
-  order: 2;
-}
-
-body.orders-page-shell[data-pd-orders-contract="decision-v1"][data-orders-audience="professional"]
-  .orders-command-summary__card--today {
-  order: 3;
-}
-
-body.orders-page-shell[data-pd-orders-contract="decision-v1"][data-orders-audience="professional"]
-  .orders-command-summary__card--budget {
-  order: 4;
-}
 
 body.orders-page-shell[data-pd-orders-contract="decision-v1"] .orders-list {
   position: relative;
@@ -425,10 +368,6 @@ body.orders-page-shell[data-pd-orders-contract="decision-v1"] .orders-command-in
 }
 
 @media (max-width: 760px) {
-  body.orders-page-shell[data-pd-orders-contract="decision-v1"] .orders-command-summary__card {
-    flex: 0 0 min(78vw, 300px);
-  }
-
   body.orders-page-shell[data-pd-orders-contract="decision-v1"] .orders-planner,
   body.orders-page-shell[data-pd-orders-contract="decision-v1"] .orders-command-insights {
     padding-top: var(--doke-space-4, 16px);
@@ -444,7 +383,6 @@ body.orders-page-shell[data-pd-orders-contract="decision-v1"] .orders-command-in
     transform: none;
   }
 }
-
 
 @media (min-width: 761px) and (max-width: 1180px) {
   body[data-page="pedidos"] .orders-list .order-card__actions > .order-card__button {

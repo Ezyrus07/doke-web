@@ -478,7 +478,7 @@
         openCharge: state.openCharges.length > 0,
         paid: state.paid.length > 0
       });
-      if (state.paid.length) scheduleRender({ force: true });
+      if (state.paid.length || state.openCharges.length) scheduleRender({ force: true });
     }).catch(function (error) { console.warn('[DokePedidos:completion]', error); });
     return null;
   }
@@ -509,6 +509,15 @@
     }
     if (!professionalView) return '';
     return '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-complete="' + escapeHtml(order.id) + '"' + (state.openCharge ? ' disabled title="Há uma cobrança em aberto"' : '') + '><span>' + (state.openCharge ? 'Cobrança em aberto' : 'Marcar como concluído') + '</span></button>';
+  }
+
+  // "Aguardando você": pedidos em que o próximo passo é de quem está olhando.
+  function needsViewer(status, professionalView, completion, completionStatus) {
+    if (status === 'pending' || status === 'accepted' || status === 'conversation') return professionalView;
+    if (status === 'quoted' || status === 'responded') return !professionalView;
+    if (status !== 'in_progress') return false;
+    var waitingClient = completionStatus === 'requested' || Boolean(completion && (completion.completion || completion.openCharge));
+    return professionalView ? !waitingClient : waitingClient;
   }
 
   var PATH_STEPS = ['Pedido', 'Proposta', 'Pago', 'Feito', 'Aprovado'];
@@ -587,6 +596,7 @@
     var completion = normalizedOrderStatus === 'in_progress' ? getCompletionState(order) : null;
     var pathStep = disputePresentation ? -1 : getPathStep(normalizedOrderStatus, Boolean(completion && completion.completion));
     var cardValue = /\d/.test(String(order.budget || '')) ? escapeHtml(order.budget) : '';
+    var viewerTurn = !disputePresentation && needsViewer(normalizedOrderStatus, professionalView, completion, normalizeStatusToken(order.completionStatus || ''));
     var dotClass = 'order-card__status-dot--' + getDisputeStatusClass(disputePresentation, order.status);
 
     var article = document.createElement('article');
@@ -596,6 +606,7 @@
     article.dataset.localOrder = 'true';
     article.dataset.domainCard = 'order';
     article.dataset.status = order.status || 'pending';
+    article.dataset.needsYou = String(viewerTurn);
     article.dataset.detailStatus = disputePresentation ? disputePresentation.label : order.statusLabel || 'Aguardando resposta';
     if (disputePresentation) {
       article.dataset.disputeState = disputePresentation.state;

@@ -1194,7 +1194,6 @@ body {
   }
 }
 
-
 /*
   Doke Shell Contract v6 — HEADER PARITY + TOP OFFSET + SCROLL HARD LOCK
   Responsabilidade: alinhar visualmente o header desktop entre home, pedidos e
@@ -1387,7 +1386,6 @@ body {
   }
 }
 
-
 /*
   Doke Shell Contract v7 — HOME HEADER PROFILE NORMALIZATION
   Responsabilidade: neutralizar overrides locais do index que colavam o botão de
@@ -1462,7 +1460,6 @@ body {
     background: var(--doke-header-control-bg);
   }
 }
-
 
 /*
   Doke Shell Contract v8 — HEADER TOP LOCK + PROFILE CARD SINGLE CONTRACT
@@ -1586,7 +1583,6 @@ body {
   }
 }
 
-
 /*
   Doke Shell Contract v9 — TOP LIFT + PROFILE CARET REMOVAL
   Responsabilidade: colocar o header desktop novamente mais próximo do topo,
@@ -1686,7 +1682,6 @@ body {
     pointer-events: auto;
   }
 }
-
 
 /*
   Doke Shell Contract v10 — HEADER HARD TOP LOCK + PROFILE SINGLE PILL
@@ -1805,7 +1800,6 @@ body {
   }
 }
 
-
 /*
   Doke Shell Contract v11 — TOP BALANCE + ORDERS AGENDA REPAIR
   Corrige o excesso de lift do v10, mantém o header próximo do topo sem cortar
@@ -1891,7 +1885,6 @@ body {
     padding-bottom: 0;
   }
 }
-
 
 /*
   Doke Shell Contract v12 — COLLAPSED SIDEBAR GEOMETRY REPAIR
@@ -2010,7 +2003,6 @@ body {
     scroll-behavior: auto;
   }
 }
-
 
 /* Stage 12 — real toolbar geometry override
    Este contrato fica no doke-shell-contract porque ele é carregado depois dos
@@ -2159,7 +2151,6 @@ body {
     justify-content: stretch;
   }
 }
-
 
 /* Stage 13 — pedidos/notificacoes page rhythm correction
    Corrige o que o print mostrou: espaço vertical excessivo entre toolbar e conteúdo,
@@ -2312,7 +2303,6 @@ body {
   }
 }
 
-
 /* Doke Shell Contract — soft surface header controls
    Responsabilidade: alinhar o header ao padrão global soft-surface.
    O contorno fica quase invisível; a separação vem de fundo branco + elevação leve.
@@ -2406,7 +2396,6 @@ body {
     transform: none;
   }
 }
-
 
 /*
   Doke Shell Contract v13 — EARLY SIDEBAR WIDTH PARITY
@@ -2618,7 +2607,6 @@ body {
   }
 }
 
-
 /*
   Doke Shell Contract v17 — INDEX RAIL MICRO PARITY
   A home estava usando gutter max 48px, enquanto as páginas internas usam o
@@ -2640,7 +2628,6 @@ body {
     padding-right: var(--doke-home-desktop-gutter);
   }
 }
-
 
 /*
   Doke Shell Contract v18 — INDEX HEADER RAIL PARITY
@@ -2676,7 +2663,6 @@ body {
     box-sizing: border-box;
   }
 }
-
 
 /* Doke Shell Contract v19 — INTERNAL HEADER/CONTENT SAME RAIL
    Camada final porque este arquivo carrega depois de app-header.css.
@@ -4146,8 +4132,6 @@ body {
   }
 }
 
-
-
 /* Tablet app shell parity v66.
    Contract extracted from the approved index/detail tablet behavior:
    tablet = desktop content without sidebar + tablet header/content rail.
@@ -4394,8 +4378,6 @@ body {
   }
 }
 
-
-
 /* Tablet app-header parity v69.
    Standardizes internal app-header pages with the approved index tablet pattern:
    [menu] [search/location/context] ... [secondary actions] [profile].
@@ -4597,8 +4579,6 @@ body[data-page] .home-side-meta__tablet-menu {
   }
 }
 
-
-
 /* Tablet header actions canonical v77.
    Final canonical contract:
    [menu] [search] [page actions] ... [profile]
@@ -4719,7 +4699,6 @@ body[data-page] .home-side-meta__tablet-menu {
   }
 }
 
-
 /* Tablet header action visual polish v78.
    Fixes inconsistent radius and clipping on tablet page-action buttons. */
 @media (min-width: 561px) and (max-width: 1180px) {
@@ -4766,7 +4745,6 @@ body[data-page] .home-side-meta__tablet-menu {
   }
 }
 
-
 /* Tablet header action style cleanup v79.
    Make tablet page-action buttons match the menu/search controls: no visible border line,
    same rounded shape, more vertical breathing room, and no clipping. */
@@ -4800,8 +4778,6 @@ body[data-page] .home-side-meta__tablet-menu {
     border: 0;
   }
 }
-
-
 
 /* Tablet header action shape canonical v80.
    Corrects v79 escaped selector issue and removes the outlined/bordered button style.
@@ -4866,8 +4842,6 @@ body[data-page] .home-side-meta__tablet-menu {
     box-shadow: 0 12px 28px rgba(31, 95, 159, 0.18);
   }
 }
-
-
 
 /* Tablet header actions flat surface v81.
    Final visual decision: page actions use the same white surface language as menu/search.
@@ -5652,9 +5626,6 @@ body[data-page] .home-side-meta__tablet-menu {
     display: none;
   }
 
-  body[data-page="pedidos"] .orders-command-summary {
-    margin-top: 0;
-  }
 }
 
 /* 2026-05-24 - Shared tablet header origin
@@ -5927,7 +5898,6 @@ body[data-page] .home-side-meta__tablet-menu {
 }
 
 }
-
 
 /* 2026-06-21 - Profile rail parity guard
    Profile pages must not use a narrower local rail than sibling shell pages.

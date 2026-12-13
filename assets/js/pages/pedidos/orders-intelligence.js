@@ -164,8 +164,6 @@
       statusConfig,
       audience,
       requiresAction,
-      awaitingProfessional: audience === 'client' && ['pending', 'accepted', 'conversation'].includes(order.status),
-      active: !['completed', 'cancelled'].includes(order.status),
       openBudget: !['completed', 'cancelled'].includes(order.status),
       atRisk: risk.level === 'high',
       smartStatus: statusConfig.summary,
@@ -173,20 +171,12 @@
     };
   };
 
-  const summarize = (orders, todayEventsCount = 0) => {
-    const classified = orders.map(classifyOrder);
-    return {
-      total: classified.length,
-      action: classified.filter((order) => order.requiresAction).length,
-      today: todayEventsCount,
-      risk: classified.filter((order) => order.atRisk).length,
-      budget: classified.filter((order) => order.openBudget).length,
-      byStatus: classified.reduce((acc, order) => {
-        acc[order.status] = (acc[order.status] || 0) + 1;
-        return acc;
-      }, { all: classified.length })
-    };
-  };
+  const summarize = (orders) => ({
+    byStatus: orders.reduce((acc, order) => {
+      acc[order.status] = (acc[order.status] || 0) + 1;
+      return acc;
+    }, { all: orders.length })
+  });
 
   const getInsights = (orders) => {
     const classified = orders.map(classifyOrder).sort((a, b) => b.priorityScore - a.priorityScore);
