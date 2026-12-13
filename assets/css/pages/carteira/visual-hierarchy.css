@@ -67,7 +67,6 @@ body[data-page="carteira"] :is(
   .wallet-kpi,
   .wallet-analytics-insight,
   .wallet-comparison-insight,
-  .wallet-hero-stat,
   .wallet-bank-status__item,
   .wallet-stats-dialog__item,
   .wallet-history-metric,
@@ -146,7 +145,6 @@ body[data-page="carteira"] :is(
 body[data-page="carteira"] :is(
   .wallet-tab,
   .wallet-filter-chip,
-  .wallet-filter-more__summary,
   .wallet-analytics-period__button,
   .wallet-statement-export,
   .wallet-receivables-status,
@@ -166,7 +164,6 @@ body[data-page="carteira"] :is(
 body[data-page="carteira"] :is(
   .wallet-tab,
   .wallet-filter-chip,
-  .wallet-filter-more__summary,
   .wallet-analytics-period__button,
   .wallet-statement-export,
   .wallet-toast__close
@@ -179,7 +176,6 @@ body[data-page="carteira"] :is(
 body[data-page="carteira"] :is(
   .wallet-tab,
   .wallet-filter-chip,
-  .wallet-filter-more__summary,
   .wallet-analytics-period__button,
   .wallet-statement-export,
   .wallet-toast__close
@@ -197,12 +193,6 @@ body[data-page="carteira"] :is(
   background: var(--doke-flat-active-bg);
   color: var(--doke-primary, #2a5f90);
   box-shadow: none;
-}
-
-/* Overlay menus and modal shells own the highest elevation. */
-body[data-page="carteira"] .wallet-filter-more__menu {
-  border: 0;
-  box-shadow: var(--doke-overlay-shadow);
 }
 
 body[data-page="carteira"] :is(
@@ -248,13 +238,6 @@ body[data-page="carteira"] :is(
 body[data-page="carteira"] .wallet-toast {
   border: 0;
   box-shadow: var(--doke-overlay-shadow);
-}
-
-@media (max-width: 900px) {
-  body[data-page="carteira"] .wallet-filter-more__menu {
-    background: var(--wallet-muted-bg);
-    box-shadow: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

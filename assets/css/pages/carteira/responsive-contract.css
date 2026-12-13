@@ -479,100 +479,6 @@ body[data-page="carteira"] .wallet-hydration-skeleton__hero {
     letter-spacing: var(--doke-type-tracking-display, -0.04em);
   }
 
-  body[data-page="carteira"] .wallet-hero__copy {
-    margin: 0;
-    color: var(--doke-text-secondary, #315d82);
-    font-size: clamp(0.82rem, 2.3vw, 0.95rem);
-    font-weight: 600;
-  }
-
-  body[data-page="carteira"] .wallet-hero .wallet-hero__meta {
-    display: grid;
-    color: var(--doke-text, #12385f);
-  }
-
-  body[data-page="carteira"] .wallet-hero .wallet-hero__meta,
-body[data-page="carteira"] .wallet-hydration-skeleton__hero .wallet-hydration-skeleton__hero-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(8px, 2vw, 12px);
-  }
-
-  body[data-page="carteira"] .wallet-hero-stat {
-    display: grid;
-    grid-template-columns: 34px minmax(0, 1fr);
-    gap: 9px;
-    align-items: center;
-    min-height: 56px;
-    padding: 10px 12px;
-    border: 1px solid transparent;
-    border-radius: var(--radius-base);
-    background: rgba(248, 252, 255, 0.86);
-    box-shadow: none;
-  }
-
-  body[data-page="carteira"] .wallet-hero-stat--escrow {
-    border-color: transparent;
-    background: rgba(255, 248, 235, 0.92);
-  }
-
-  body[data-page="carteira"] .wallet-hero-stat--payout {
-    border-color: transparent;
-    background: rgba(245, 250, 255, 0.94);
-  }
-
-  body[data-page="carteira"] .wallet-hero-stat--status {
-    border-color: transparent;
-    background: rgba(239, 251, 248, 0.94);
-  }
-
-  body[data-page="carteira"] .wallet-hero-stat__icon {
-    width: 34px;
-    height: 34px;
-    border-radius: var(--radius-compact);
-    background: rgba(42, 95, 144, 0.10);
-    color: var(--doke-primary, #1f5f99);
-  }
-
-  body[data-page="carteira"] .wallet-hero-stat--escrow .wallet-hero-stat__icon {
-    background: rgba(245, 158, 11, 0.15);
-    color: #b7791f;
-  }
-
-  body[data-page="carteira"] .wallet-hero-stat--status .wallet-hero-stat__icon {
-    background: rgba(41, 143, 127, 0.14);
-    color: var(--doke-accent-strong, #05756f);
-  }
-
-  body[data-page="carteira"] .wallet-hero-stat__icon svg {
-    width: 16px;
-    height: 16px;
-    stroke: currentColor;
-    fill: none;
-  }
-
-  body[data-page="carteira"] .wallet-hero-stat__content {
-    display: grid;
-    gap: 1px;
-  }
-
-  body[data-page="carteira"] .wallet-hero-stat__content span {
-    color: var(--doke-text-secondary, #315d82);
-    font-size: 0.72rem;
-    font-weight: 800;
-  }
-
-  body[data-page="carteira"] .wallet-hero-stat__content strong {
-    color: var(--doke-primary-strong, #164b7a);
-    font-size: 0.88rem;
-    line-height: 1.1;
-  }
-
-  body[data-page="carteira"] .wallet-hero-stat__content small {
-    color: var(--doke-text-secondary, #315d82);
-    font-size: 0.7rem;
-    font-weight: 600;
-  }
-
   body[data-page="carteira"] .wallet-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: clamp(10px, 2vw, 12px);
@@ -611,22 +517,12 @@ body[data-page="carteira"] .wallet-hydration-skeleton__hero .wallet-hydration-sk
   }
 }
 
-@media (min-width: 761px) and (max-width: 900px) {
-  body[data-page="carteira"] .wallet-hero .wallet-hero__meta {
-  }
-  body[data-page="carteira"] .wallet-hero .wallet-hero__meta,
-body[data-page="carteira"] .wallet-hydration-skeleton__hero .wallet-hydration-skeleton__hero-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 760px) {
-  body[data-page="carteira"] .wallet-hero .wallet-hero__meta,
+
   body[data-page="carteira"] .wallet-kpis {
   }
-  body[data-page="carteira"] .wallet-hero .wallet-hero__meta,
-  body[data-page="carteira"] .wallet-kpis,
-body[data-page="carteira"] .wallet-hydration-skeleton__hero .wallet-hydration-skeleton__hero-stats {
+
+  body[data-page="carteira"] .wallet-kpis {
     grid-template-columns: 1fr;
   }
 
@@ -643,7 +539,7 @@ body[data-page="carteira"] .wallet-hydration-skeleton__hero {
     font-size: clamp(2.05rem, 12vw, 2.9rem);
   }
 
-  body[data-page="carteira"] .wallet-hero-stat,
+
   body[data-page="carteira"] .wallet-kpi {
     min-height: 58px;
   }
@@ -1557,7 +1453,7 @@ body[data-page="carteira"] :is(.wallet-tab.doke-tab-pill.is-active, .wallet-tab.
 }
 
 /* Responsive wallet solid icons remain borderless. */
-body[data-page="carteira"] :is(.wallet-kpi__icon, .wallet-transaction__icon, .wallet-hero-stat__icon),
-body[data-page="carteira"] :is(.wallet-kpi__icon, .wallet-transaction__icon, .wallet-hero-stat__icon):where(:hover, :focus-visible, .is-active, [aria-pressed="true"]) {
+body[data-page="carteira"] :is(.wallet-kpi__icon, .wallet-transaction__icon),
+body[data-page="carteira"] :is(.wallet-kpi__icon, .wallet-transaction__icon):where(:hover, :focus-visible, .is-active, [aria-pressed="true"]) {
   border-color: transparent;
 }

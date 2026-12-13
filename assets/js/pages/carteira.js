@@ -125,7 +125,7 @@
       note: document.querySelector('[data-wallet-receipt-note]')
     };
     const transactionFilterControls = document.querySelector('.wallet-tabs');
-    const filterMoreDisclosure = document.querySelector('.wallet-filter-more');
+    const filtersSummary = document.querySelector('.wallet-filters__summary');
     const statementPeriodSelect = document.querySelector('[data-wallet-statement-period]');
     const statementSearchInput = document.querySelector('[data-wallet-statement-search]');
     const statementExportButton = document.querySelector('[data-wallet-export-statement]');
@@ -146,9 +146,6 @@
     const walletFields = {
       available: document.querySelector('[data-wallet-balance-available]'),
       held: document.querySelector('[data-wallet-balance-held]'),
-      balanceCopy: document.querySelector('[data-wallet-balance-copy]'),
-      heldCopy: document.querySelector('[data-wallet-held-copy]'),
-      nextPayout: document.querySelector('[data-wallet-next-payout]'),
       monthlyIncome: document.querySelector('[data-wallet-kpi="monthly-income"]'),
       heldBalance: document.querySelector('[data-wallet-kpi="held-balance"]'),
       withdrawals: document.querySelector('[data-wallet-kpi="withdrawals"]'),
@@ -978,12 +975,6 @@
       const next = nextSchedule.next || null;
       const hasItems = items.length > 0;
 
-      if (walletFields.nextPayout) {
-        walletFields.nextPayout.textContent = next
-          ? formatCurrency(next.netAmount || 0) + ' · ' + (next.releaseReason || next.statusReason || getReceivableStatusLabel(next))
-          : 'Após saldo';
-      }
-
       if (receivablesNodes.panel) receivablesNodes.panel.dataset.walletReceivablesState = hasItems ? 'ready' : 'empty';
       if (receivablesNodes.status) {
         receivablesNodes.status.textContent = hasItems
@@ -1067,7 +1058,6 @@
 
       if (!hasAccount) {
         setAccountText('withdrawDestination', 'Conta não cadastrada');
-        setAccountText('nextPayout', 'Após saldo');
         setAccountText('bankNextPayout', 'Após liberação');
         const status = document.querySelector('[data-wallet-account-status]');
         if (status) status.textContent = 'Sem conta cadastrada';
@@ -1086,7 +1076,6 @@
       setAccountText('holderName', account.holderName || 'Titular verificado');
       setAccountText('bankNextPayout', account.nextPayout || 'Repasse automático após liberação');
       setAccountText('withdrawDestination', destination);
-      setAccountText('nextPayout', 'Repasse automático');
       const status = document.querySelector('[data-wallet-account-status]');
       if (status) status.textContent = 'Conta cadastrada · Regular';
     };
@@ -1150,8 +1139,6 @@
       setText(walletFields.withdrawals, formatCurrency(wallet.withdrawals || dashboard.withdrawals || 0));
       setText(walletFields.fees, formatCurrency(wallet.fees || dashboard.fees || 0));
       syncMonthlyDashboard(dashboard);
-      if (walletFields.balanceCopy) walletFields.balanceCopy.textContent = wallet.localTransactions?.length ? 'Saldo atualizado pelos pedidos concluídos' : 'Sem saldo liberado no momento';
-      if (walletFields.heldCopy) walletFields.heldCopy.textContent = wallet.pendingBalance > 0 ? 'Liberado após confirmação' : 'Sem valores pendentes';
     };
 
     const renderWalletTransactions = (wallet) => {
@@ -1642,6 +1629,11 @@
       if (headerSearchInput && source !== headerSearchInput) headerSearchInput.value = nextValue;
     };
 
+    // Com os filtros fechados, o botão avisa que a lista não está completa.
+    const markActiveFilters = () => {
+      filtersSummary?.classList.toggle('is-filtered', activeStatementFilter !== 'all' || activeStatementPeriod !== 'all');
+    };
+
     const setTransactionFilter = (filter, options = {}) => {
       const validFilters = ['all', 'income', 'withdraw', 'held', 'available', 'processing', 'completed'];
       const nextFilter = validFilters.includes(filter) ? filter : 'all';
@@ -1654,6 +1646,7 @@
         button.setAttribute('aria-pressed', String(isActiveButton));
       });
 
+      markActiveFilters();
       updateTransactionEmptyState();
       if (!options.skipRender) refreshStatementTransactions();
     };
@@ -1664,6 +1657,7 @@
       if (statementPeriodSelect && statementPeriodSelect.value !== activeStatementPeriod) {
         statementPeriodSelect.value = activeStatementPeriod;
       }
+      markActiveFilters();
       updateTransactionEmptyState();
       if (!options.skipRender) refreshStatementTransactions();
     };
@@ -1686,9 +1680,6 @@
     filterButtons.forEach((button) => {
       button.addEventListener('click', () => {
         setTransactionFilter(button.dataset.walletFilter);
-        if (filterMoreDisclosure && button.closest('.wallet-filter-more')) {
-          filterMoreDisclosure.open = false;
-        }
       });
     });
 

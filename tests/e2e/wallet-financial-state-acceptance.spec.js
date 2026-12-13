@@ -229,7 +229,6 @@ test.describe('UX-VISUAL-016 wallet financial state acceptance', () => {
 
     await expect(page.locator('[data-wallet-balance-available]')).toContainText('0,00');
     await expect(page.locator('[data-wallet-balance-held]')).toContainText('0,00');
-    await expect(page.locator('[data-wallet-next-payout]')).toHaveText('Após saldo');
 
     await expect(page.locator('[data-wallet-empty-state="transactions"]')).toBeVisible();
     await expect(page.locator('[data-wallet-transaction-list] [data-wallet-type]')).toHaveCount(0);
@@ -265,7 +264,6 @@ test.describe('UX-VISUAL-016 wallet financial state acceptance', () => {
 
         await expect(page.locator('[data-wallet-balance-available]')).toContainText('700,00');
         await expect(page.locator('[data-wallet-balance-held]')).toContainText('475,00');
-        await expect(page.locator('[data-wallet-next-payout]')).toContainText('475,00');
 
         const ledger = page.locator('[data-wallet-transaction-list] [data-wallet-type]');
         await expect(ledger).toHaveCount(5);

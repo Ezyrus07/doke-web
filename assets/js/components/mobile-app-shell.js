@@ -792,6 +792,8 @@
         if (clickFirst('[data-wallet-view-toggle="overview"]')) {
           window.setTimeout(function () {
             var input = document.querySelector('[data-wallet-statement-search]');
+            var filters = input && input.closest('details');
+            if (filters) filters.open = true;
             input && input.focus && input.focus({ preventScroll: true });
             document.getElementById('wallet-statement-title')?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
           }, 0);
