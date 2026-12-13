@@ -112,6 +112,7 @@
     };
 
     let longPressTimer = null;
+    let pointerKind = 'mouse';
 
     const labels = {
       all: 'Todos',
@@ -696,13 +697,22 @@
           syncSelectedActions();
         });
 
+        // Botão direito do mouse seleciona; o toque longo continua abrindo o menu do pedido.
         card.addEventListener('contextmenu', (event) => {
           event.preventDefault();
-          openContextMenu(card);
+          if (pointerKind !== 'mouse') {
+            openContextMenu(card);
+            return;
+          }
+          closeContextMenu();
+          toggleCardSelected(card);
+          selecting = refreshCards().some((item) => item.classList.contains('is-selected'));
+          syncSelectState();
         });
 
         card.addEventListener('pointerdown', (event) => {
-          if (event.pointerType === 'mouse' && event.button !== 0) return;
+          pointerKind = event.pointerType;
+          if (event.pointerType === 'mouse') return;
           longPressTimer = window.setTimeout(() => {
             openContextMenu(card);
           }, 450);

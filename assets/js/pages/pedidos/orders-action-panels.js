@@ -114,6 +114,8 @@
       if (!controls.isConnected || controls.hidden) return;
       if (event.target.closest(SELECTORS.selectToggle + ', [data-shell-select]')) return;
       if (event.target.closest(SELECTORS.controls)) return;
+      // Marcar um pedido não é clicar fora: a seleção continua.
+      if (event.target.closest('.orders-list .order-card')) return;
       hide();
     }, { signal });
   };

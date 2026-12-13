@@ -848,3 +848,8 @@ body.orders-page-shell .order-card__context-actions .order-card__support-action-
 body.orders-page-shell .order-card__context-actions .order-card__support-action--warning svg {
   stroke: var(--color-warning-strong);
 }
+
+/* Selecionando: a caixa de marcar ocupa o lugar do menu do pedido. */
+body.orders-page-shell .orders-is-selecting .order-card__more {
+  visibility: hidden;
+}
