@@ -154,14 +154,15 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"])
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"])
   :is(.message-bubble__audio-play, .community-room-message__audio-play) {
+  position: relative;
   display: inline-grid;
   place-items: center;
-  inline-size: var(--k-touch);
-  width: var(--k-touch);
-  min-width: var(--k-touch);
-  block-size: var(--k-touch);
-  height: var(--k-touch);
-  min-height: var(--k-touch);
+  inline-size: 32px;
+  width: 32px;
+  min-width: 32px;
+  block-size: 32px;
+  height: 32px;
+  min-height: 32px;
   padding: 0;
   border-radius: 50%;
   background: #2a5f90;
@@ -170,8 +171,8 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"])
 }
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .message-bubble__audio-play svg {
-  width: 18px;
-  height: 18px;
+  width: 14px;
+  height: 14px;
   fill: currentColor;
   stroke: none;
 }
@@ -218,6 +219,24 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"])
   font: inherit;
   font-size: var(--k-text-caption);
   font-weight: var(--k-bold);
+}
+
+/* Os botões do áudio são pequenos na tela, mas a área de toque continua com 44. */
+body:is([data-page="mensagens"], [data-page="comunidade-interna"])
+  :is(.message-bubble__audio-play, .message-bubble__audio-speed, .community-room-message__audio-play) {
+  position: relative;
+  overflow: visible;
+}
+
+body:is([data-page="mensagens"], [data-page="comunidade-interna"])
+  :is(.message-bubble__audio-play, .message-bubble__audio-speed, .community-room-message__audio-play)::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: var(--k-touch);
+  block-size: var(--k-touch);
+  transform: translate(-50%, -50%);
 }
 
 @media (max-width: 760px) {

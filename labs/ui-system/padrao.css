@@ -88,8 +88,9 @@ section { display: grid; gap: 12px; }
   transform: translateY(2px) rotate(225deg);
 }
 
-.play { display: grid; place-items: center; width: var(--k-touch); height: var(--k-touch); padding: 0; border: 0; border-radius: 50%; background: var(--color-primary-strong); color: var(--color-white); cursor: pointer; }
-.play svg { width: 18px; height: 18px; fill: currentColor; }
+.play { position: relative; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: var(--color-primary-strong); color: var(--color-white); cursor: pointer; }
+.play::after { content: ""; position: absolute; inset: -6px; }
+.play svg { width: 14px; height: 14px; fill: currentColor; }
 
 .talk { display: grid; gap: 8px; max-width: 420px; }
 .bubble { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; justify-self: start; max-width: 85%; padding: 10px 14px; border-radius: var(--k-radius-card); background: var(--color-white); box-shadow: var(--k-shadow-card); font-size: var(--k-text-small); }
