@@ -1534,7 +1534,7 @@
       all: "Tudo",
       unread: "Não lidas",
       orders: "Pedidos",
-      contacts: "Conversas",
+      contacts: "Sem pedido",
       archived: "Arquivadas"
     };
 

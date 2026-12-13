@@ -115,6 +115,8 @@ section { display: grid; gap: 12px; }
 .menu .c-pin { stroke: var(--color-accent); }
 .menu .c-wait { stroke: var(--color-warning-strong); }
 .menu .danger { color: var(--color-danger-strong); }
+.menu button[aria-pressed="true"] { background: var(--color-primary-soft, #e9eff7); }
+.menu button[aria-pressed="true"]::after { content: ""; width: 7px; height: 12px; margin-inline-start: auto; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg) translateY(-2px); }
 
 .dialog { display: grid; gap: 12px; max-width: 420px; padding: 20px; }
 .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

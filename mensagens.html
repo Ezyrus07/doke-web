@@ -11,7 +11,7 @@
  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
    <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2" defer></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
-  <link rel="stylesheet" href="assets/css/pages/messaging-foundation.css?v=20261213-detalhe-simples-v1">
+  <link rel="stylesheet" href="assets/css/pages/messaging-foundation.css?v=20261213-menu-filtro-v1">
   <link rel="stylesheet" href="assets/css/components/search/workspace-search.css?v=20261204-workspace-anatomy-v1">
 
 
@@ -197,14 +197,15 @@
         <button class="messages-sidebar-tools__filter doke-action-button doke-icon-btn doke-icon-btn--flat" type="button" aria-label="Filtrar conversas" data-messages-filter-toggle aria-controls="messages-conversation-filters" aria-expanded="false">
          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14"></path><path d="M5 12h14"></path><path d="M5 17.5h14"></path><circle cx="9" cy="6.5" r="1.75"></circle><circle cx="15" cy="12" r="1.75"></circle><circle cx="11" cy="17.5" r="1.75"></circle></svg>
         </button>
-       </div>
 
        <div class="messages-sidebar-panel messages-sidebar-panel--filters doke-message-card" id="messages-conversation-filters" data-messages-desktop-filters-panel role="group" aria-label="Filtros de conversa" hidden>
         <button class="doke-filter-pill" type="button" data-messages-filter="all">Tudo</button>
         <button class="doke-filter-pill" type="button" data-messages-filter="unread">Não lidas</button>
-<button class="doke-filter-pill" type="button" data-messages-filter="contacts">Conversas</button>
+<button class="doke-filter-pill" type="button" data-messages-filter="contacts">Sem pedido</button>
         <button class="doke-filter-pill" type="button" data-messages-filter="archived">Arquivadas</button>
        </div>
+       </div>
+
 
        <div class="chat-sidebar-scroll-region" data-chat-sidebar-scroll>
 <section class="messages-block messages-block--orders doke-page-section" data-messages-orders-block>
@@ -475,7 +476,7 @@
 <script src="assets/js/components/chat-message-menu.js?v=20261212-conversation-menu-v1" defer></script>
 <script src="assets/js/components/chat-audio-player.js?v=20261213-audio-button-v1" defer></script>
 <script src="assets/js/services/conversation-preferences.js?v=20261212-conversation-menu-v1" defer></script>
-<script src="assets/js/pages/mensagens.js?v=20261213-detalhe-simples-v1" defer></script>
+<script src="assets/js/pages/mensagens.js?v=20261213-menu-filtro-v1" defer></script>
   <script src="assets/js/features/chat-realtime-presence.js?v=20260802-msg-a06-v1" defer></script>
   <script src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture" defer></script>
   <script src="assets/js/ui/mobile-drawer.js" defer></script>

@@ -603,19 +603,32 @@ body[data-page="mensagens"].messages-page-shell .message-item__status {
 }
 
 /* Conversation filters: a flat list with one clearly selected option. */
+body[data-page="mensagens"].messages-page-shell .messages-sidebar-tools {
+  position: relative;
+}
+
 body[data-page="mensagens"].messages-page-shell .messages-sidebar-panel--filters {
+  position: absolute;
+  inset-block-start: calc(100% + 6px);
+  inset-inline-end: 0;
+  z-index: 20;
+  flex-direction: column;
+  flex-wrap: nowrap;
   gap: 2px;
-  padding: 6px;
+  inline-size: 220px;
+  margin: 0;
+  padding: 8px;
+  box-shadow: var(--doke-elevation-surface);
 }
 
 body[data-page="mensagens"].messages-page-shell .messages-sidebar-panel--filters .doke-filter-pill {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 40px;
+  min-height: var(--k-touch);
   padding: 0 12px;
   border: 0;
-  border-radius: var(--k-radius-card);
+  border-radius: var(--k-radius-control);
   background: transparent;
   color: var(--messages-text, #143b68);
   font-size: var(--k-text-small);
