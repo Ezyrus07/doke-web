@@ -3133,40 +3133,6 @@ body.orders-page-shell .orders-list .order-card.is-context-open {
   z-index: 2;
 }
 
-/* Sprint 8C.2 preferred order action stack
-   Responsibility: keep primary actions readable and move issue reporting to a secondary row. */
-body.orders-page-shell .orders-list .order-card__actions--preferred {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(188, 207, 226, 0.54);
-}
-
-body.orders-page-shell .orders-list .order-card__actions--preferred .order-card__button {
-  width: 100%;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-@media (max-width: 760px) {
-  body.orders-page-shell .orders-list .order-card__actions--preferred {
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-top: 12px;
-    padding-top: 12px;
-  }
-
-  body.orders-page-shell .orders-list .order-card__actions--preferred .order-card__button {
-    min-height: var(--control-height-md);
-    padding-inline: 12px;
-    font-size: 0.82rem;
-  }
-}
-
 /* Orders list card alignment contract — image-2 parity */
 body.orders-page-shell .orders-list .order-card__body {
   border-top: 1px solid rgba(188, 207, 226, 0.48);

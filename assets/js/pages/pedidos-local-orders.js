@@ -168,19 +168,6 @@
     return 'carteira.html?transaction=' + encodeURIComponent(transaction.id) + '&receipt=1';
   }
 
-  function canReportProblem(order, professionalView, disputePresentation, transaction) {
-    if (professionalView || disputePresentation || !transaction) return false;
-    var status = normalizeStatusToken(order && order.status || '');
-    var paymentStatus = normalizeStatusToken(order && order.paymentStatus || '');
-    var completionStatus = normalizeStatusToken(order && order.completionStatus || '');
-    var transactionStatus = normalizeStatusToken(transaction.status || transaction.releaseStatus || '');
-    return status === 'in_progress'
-      && paymentStatus === 'held'
-      && completionStatus !== 'confirmed'
-      && transaction.type === 'receivable'
-      && (transactionStatus === 'held' || transactionStatus === 'pending');
-  }
-
   function getOrderDisputePresentation(dispute, order) {
     var explicit = normalizeStatusToken(order && order.disputeStatus || '');
     var status = normalizeStatusToken(dispute && dispute.status || explicit);
@@ -565,7 +552,6 @@
     var disputeResponseText = disputePresentation ? String(dispute && (dispute.responseText || dispute.professionalResponse) || order.disputeResponseText || '').trim() : '';
     var disputeResponseAt = disputePresentation ? String(dispute && (dispute.responseAt || dispute.professionalResponseAt) || order.disputeResponseAt || '').trim() : '';
     var disputeRespondedBy = disputePresentation ? String(dispute && (dispute.respondedBy || dispute.professionalResponseBy) || order.disputeRespondedBy || '').trim() : '';
-    var reportProblemAllowed = canReportProblem(order, professionalView, disputePresentation, walletTransaction);
     var actionsMenuId = 'order-actions-menu-' + createDomId(id);
     var statusLabel = escapeHtml(disputePresentation ? disputePresentation.label : order.statusLabel || 'Aguardando resposta');
     var peerNameRaw = professionalView
@@ -710,7 +696,7 @@
           <span>${escapeHtml(disputePresentation.text)}</span>
         </div>` : ``}
       </div>
-      ${actions ? `<div class="order-card__actions${reportProblemAllowed ? ' order-card__actions--preferred' : ''}">${actions}</div>` : ''}
+      ${actions ? `<div class="order-card__actions">${actions}</div>` : ''}
       ${(walletTransaction && walletTransaction.id) || canCancelBeforePayment || canRemoveFromList ? `
       <div class="order-card__support-actions" aria-label="Ações secundárias do pedido">
         ${canCancelBeforePayment ? `<button class="order-card__support-action order-card__support-action--warning" type="button" data-order-cancel-before-payment="${id}">
@@ -720,10 +706,6 @@
         ${canRemoveFromList ? `<button class="order-card__support-action order-card__support-action--warning" type="button" data-order-remove="${id}">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12"></path></svg>
           <span>Remover da minha lista</span>
-        </button>` : ``}
-        ${reportProblemAllowed && !disputePresentation ? `<button class="order-card__support-action order-card__support-action--warning" type="button" data-order-report-issue="${id}" data-order-transaction="${escapeHtml(walletTransaction.id || '')}">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 20h18.4z"></path><path d="M12 10v4M12 17h.01"></path></svg>
-          <span>Relatar problema</span>
         </button>` : ``}
         ${walletTransaction && walletTransaction.id ? `<a class="order-card__support-action" href="${escapeHtml(getReceiptUrl(walletTransaction))}" data-order-receipt>
           ${CARD_ICONS.receipt}
@@ -914,55 +896,6 @@
   }
 
 
-  function showIssueFeedback(orderId, result) {
-    var targetUrl = 'mensagens.html?order=' + encodeURIComponent(orderId || '');
-    if (Doke.operationalEventToast && typeof Doke.operationalEventToast.notify === 'function') {
-      Doke.operationalEventToast.notify({
-        category: 'orders',
-        type: 'order_dispute_opened',
-        title: 'Relato enviado',
-        body: 'O pedido entrou em contestação e o repasse ficará pausado até a análise.',
-        targetUrl: targetUrl,
-        actionLabel: 'Abrir conversa',
-        orderId: orderId || '',
-        conversationId: result && result.dispute && result.dispute.conversationId || '',
-        eventKey: ['issue_report_feedback', orderId || '', Date.now().toString(36)].join(':')
-      });
-      return;
-    }
-    window.DokeDialog.alert('Relato enviado. O pedido entrou em contestação.');
-  }
-
-  function requestIssueReport(orderId, trigger) {
-    var card = trigger && trigger.closest ? trigger.closest('.order-card') : null;
-    var orderTitle = card && card.querySelector ? card.querySelector('.order-card__body h2')?.textContent : '';
-    if (window.DokeIssueReportDialog && typeof window.DokeIssueReportDialog.request === 'function') {
-      return window.DokeIssueReportDialog.request({
-        trigger: trigger,
-        orderTitle: orderTitle,
-        title: 'Relatar problema',
-        text: 'Conte o que aconteceu. O repasse ficará pausado enquanto o pedido é analisado.',
-        submitLabel: 'Enviar relato'
-      });
-    }
-    window.DokeDialog.alert('Não foi possível abrir o relato. Recarregue a página e tente novamente.');
-    return Promise.resolve(null);
-  }
-
-  function submitIssueReport(orderId, transactionId, report, trigger) {
-    var wallet = Doke.services && Doke.services.wallet;
-    if (!wallet || typeof wallet.openDispute !== 'function') return Promise.reject(new Error('Contestação indisponível.'));
-    var user = getCurrentUser() || {};
-    return wallet.openDispute({
-      orderId: orderId,
-      transactionId: transactionId || '',
-      reason: report.reason,
-      reasonCode: report.reasonCode,
-      openedBy: 'client',
-      clientId: user.id || ''
-    });
-  }
-
   function requestDeclineReason(kind) {
     if (window.DokeDeclineReasonDialog) return window.DokeDeclineReasonDialog.request({ kind: kind });
     window.DokeDialog.alert('Não foi possível abrir a justificativa. Recarregue a página e tente novamente.');
@@ -1073,34 +1006,6 @@
       document.querySelectorAll('.orders-list .order-card.is-selected'),
       function (card) { return card.querySelector('[data-order-remove]'); }
     ).filter(Boolean).map(function (button) { return button.dataset.orderRemove; }));
-  });
-
-  document.addEventListener('click', function (event) {
-    var reportButton = event.target && event.target.closest && event.target.closest('[data-order-report-issue]');
-    if (!reportButton) return;
-
-    var orderId = reportButton.dataset.orderReportIssue || '';
-    var transactionId = reportButton.dataset.orderTransaction || reportButton.closest('.order-card')?.dataset.walletTransactionId || '';
-    if (!orderId) return;
-
-    event.preventDefault();
-    event.stopPropagation();
-    closeOrderActionMenus();
-
-    requestIssueReport(orderId, reportButton).then(function (report) {
-      if (!report) return;
-      reportButton.disabled = true;
-      reportButton.textContent = 'Enviando...';
-      submitIssueReport(orderId, transactionId, report, reportButton).then(function (result) {
-        showIssueFeedback(orderId, result);
-        scheduleRender({ force: true });
-      }).catch(function (error) {
-        window.DokeDialog.alert(error && error.message ? error.message : 'Não foi possível enviar o relato.');
-      }).finally(function () {
-        reportButton.disabled = false;
-        reportButton.textContent = 'Relatar problema';
-      });
-    });
   });
 
   function getOrderForTransition(orderId) {
