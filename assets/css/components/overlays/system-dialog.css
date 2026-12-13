@@ -24,7 +24,7 @@
   display: grid;
   gap: var(--space-3);
   box-sizing: border-box;
-  inline-size: min(100%, 420px);
+  inline-size: min(100%, var(--doke-system-dialog-width, 420px));
   max-block-size: calc(100dvh - 24px);
   overflow-y: auto;
   padding: var(--space-4);

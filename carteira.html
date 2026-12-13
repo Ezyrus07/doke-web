@@ -17,7 +17,7 @@
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
   <meta name="application-name" content="Kontrat">
   <meta property="og:site_name" content="Kontrat">
-<link rel="stylesheet" href="assets/css/pages/carteira/window.css?v=20261213-carjanela-v3">
+<link rel="stylesheet" href="assets/css/pages/carteira/window.css?v=20261213-carlarga-v1">
 </head>
 <body class="doke-app-shell-page app-shell-page internal-shell-page wallet-page-shell doke-flow doke-wallet-flow has-global-header" data-page="carteira">
   <section class="doke-document-preloader" data-doke-document-preloader aria-label="Carregando Kontrat" aria-hidden="false">
@@ -415,7 +415,7 @@
 </form>
 </section>
 </div>
-<div class="doke-system-dialog wallet-window" data-wallet-bank-modal="" hidden="">
+<div class="doke-system-dialog wallet-window wallet-window--wide" data-wallet-bank-modal="" hidden="">
 <div class="doke-system-dialog__backdrop" data-wallet-close-bank-account=""></div>
 <section aria-labelledby="wallet-bank-modal-title" aria-modal="true" class="doke-system-dialog__surface" role="dialog">
 <header class="doke-system-dialog__header">
@@ -424,6 +424,7 @@
 </header>
 <p class="doke-system-dialog__message" data-wallet-bank-modal-copy="">Recebe seus repasses e saques.</p>
 <form class="wallet-window__form" data-wallet-bank-form="">
+<div class="wallet-window__grid">
 <label class="doke-system-dialog__field">
 <span>Banco</span>
 <input class="doke-input" data-wallet-bank-input="bankName" autocomplete="organization" placeholder="Ex.: Nubank" required="" type="text"/>
@@ -453,6 +454,7 @@
 <span>Chave Pix</span>
 <input class="doke-input" data-wallet-bank-input="pixKey" placeholder="CPF, e-mail, telefone ou chave aleatória" required="" type="text"/>
 </label>
+</div>
 <p class="wallet-window__error" data-wallet-bank-error="" hidden="">Preencha todos os dados da conta para continuar.</p>
 <footer class="doke-system-dialog__actions">
 <button class="doke-btn doke-btn--secondary" data-wallet-close-bank-account="" type="button">Cancelar</button>

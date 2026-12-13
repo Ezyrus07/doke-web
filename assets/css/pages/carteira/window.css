@@ -1,9 +1,24 @@
 /* Janelas da Carteira: o diálogo do sistema, mais o que só o dinheiro precisa. */
-@import url("../../components/overlays/system-dialog.css?v=20261213-dialogo-v1");
+@import url("../../components/overlays/system-dialog.css?v=20261213-carlarga-v1");
 
 .wallet-window__form {
   display: grid;
   gap: var(--space-3);
+}
+
+.wallet-window--wide {
+  --doke-system-dialog-width: 640px;
+}
+
+.wallet-window__grid {
+  display: grid;
+  gap: var(--space-3);
+}
+
+@media (min-width: 761px) {
+  .wallet-window__grid {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 .wallet-window__amount {
