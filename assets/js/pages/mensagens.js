@@ -1625,18 +1625,9 @@
     const normalize = (value) => String(value || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
     const getLatestChargeMessage = (conversationId) => getActualChargeMessage(conversations[conversationId]);
 
-    const requestDeclineReason = (orderId, trigger, options = {}) => {
-      const conversation = conversations[activeId];
-      const orderTitle = conversation?.order?.title || conversation?.order?.serviceTitle || "";
-      if (window.DokeDeclineReasonDialog && typeof window.DokeDeclineReasonDialog.request === "function") {
-        return window.DokeDeclineReasonDialog.request({
-          trigger,
-          orderTitle,
-          title: options.title || "Recusar pedido",
-          text: options.text || "Explique ao cliente por que este pedido não poderá ser atendido."
-        });
-      }
-      showCopyToast("Não foi possível abrir o modal de justificativa. Recarregue a página e tente novamente.");
+    const requestDeclineReason = (kind) => {
+      if (window.DokeDeclineReasonDialog) return window.DokeDeclineReasonDialog.request({ kind });
+      showCopyToast("Não foi possível abrir a justificativa. Recarregue a página e tente novamente.");
       return Promise.resolve(null);
     };
 
@@ -2468,10 +2459,7 @@
         return Promise.resolve(null);
       }
 
-      return requestDeclineReason(orderId, trigger, {
-        title: "Recusar proposta",
-        text: "Explique ao profissional por que a proposta não será aprovada."
-      }).then((reason) => {
+      return requestDeclineReason("reject").then((reason) => {
         if (!reason || !reason.trim()) return null;
         if (trigger) {
           trigger.disabled = true;
@@ -2509,10 +2497,7 @@
         return Promise.resolve(null);
       }
 
-      return requestDeclineReason(orderId, trigger, {
-        title: 'Cancelar pedido',
-        text: 'Explique por que o pedido será encerrado antes da confirmação do pagamento.'
-      }).then((reason) => {
+      return requestDeclineReason("cancel").then((reason) => {
         if (!reason || !reason.trim()) return null;
         if (trigger) {
           trigger.disabled = true;
@@ -4448,10 +4433,7 @@
         }
 
         const proposalRejection = !isProfessionalConversationView(conversation) && getOrderStatus(conversation) === 'quoted';
-        requestDeclineReason(orderId, declineOrderButton, proposalRejection ? {
-          title: "Recusar proposta",
-          text: "Explique ao profissional por que a proposta não será aprovada."
-        } : {}).then((reason) => {
+        requestDeclineReason(proposalRejection ? "reject" : "decline").then((reason) => {
           if (!reason || !reason.trim()) return;
           if (!canTransitionConversationOrder(conversation, "cancelled")) {
             renderThread(activeId, { scrollTo: "preserve" });

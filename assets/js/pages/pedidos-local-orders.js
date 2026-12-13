@@ -963,19 +963,9 @@
     });
   }
 
-  function requestDeclineReason(orderId, trigger, options) {
-    options = options || {};
-    var card = trigger && trigger.closest ? trigger.closest('.order-card') : null;
-    var orderTitle = card && card.querySelector ? card.querySelector('.order-card__body h2')?.textContent : '';
-    if (window.DokeDeclineReasonDialog && typeof window.DokeDeclineReasonDialog.request === 'function') {
-      return window.DokeDeclineReasonDialog.request({
-        trigger: trigger,
-        orderTitle: orderTitle,
-        title: options.title || 'Recusar pedido',
-        text: options.text || 'Explique ao cliente por que este pedido não poderá ser atendido.'
-      });
-    }
-    window.DokeDialog.alert('Não foi possível abrir o modal de justificativa. Recarregue a página e tente novamente.');
+  function requestDeclineReason(kind) {
+    if (window.DokeDeclineReasonDialog) return window.DokeDeclineReasonDialog.request({ kind: kind });
+    window.DokeDialog.alert('Não foi possível abrir a justificativa. Recarregue a página e tente novamente.');
     return Promise.resolve(null);
   }
 
@@ -1033,10 +1023,7 @@
         window.DokeDialog.alert('Este pedido já não pode ser cancelado por este fluxo.');
         return null;
       }
-      return requestDeclineReason(orderId, cancelButton, {
-        title: 'Cancelar pedido',
-        text: 'Explique por que o pedido será encerrado antes da confirmação do pagamento.'
-      });
+      return requestDeclineReason('cancel');
     }).then(function (reason) {
       if (!reason || !reason.trim()) return null;
       cancelButton.disabled = true;
@@ -1186,10 +1173,7 @@
       }
 
       if (typeof ordersService.rejectProposal !== 'function') throw new Error('Recusa de proposta indisponível.');
-      return requestDeclineReason(orderId, rejectButton, {
-        title: 'Recusar proposta',
-        text: 'Explique ao profissional por que a proposta não será aprovada.'
-      }).then(function (reason) {
+      return requestDeclineReason('reject').then(function (reason) {
         if (!reason || !reason.trim()) return;
         return getOrderForTransition(orderId).then(function (currentOrder) {
           if (!currentOrder || !canTransitionOrder(currentOrder, 'cancelled')) {
@@ -1273,7 +1257,7 @@
         return;
       }
 
-      requestDeclineReason(orderId, declineButton).then(function (reason) {
+      requestDeclineReason('decline').then(function (reason) {
         if (!reason || !reason.trim()) return;
         return getOrderForTransition(orderId).then(function (currentOrder) {
           if (!currentOrder || !canTransitionOrder(currentOrder, 'cancelled')) {

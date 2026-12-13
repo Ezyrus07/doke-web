@@ -1,4 +1,4 @@
-/* System dialog placement and prompt content. Shared modal classes own the surface. */
+/* Diálogo do sistema: aviso, confirmação e pergunta, no mesmo desenho do comprovante. */
 .doke-system-dialog[hidden],
 .doke-system-dialog [hidden] {
   display: none;
@@ -16,19 +16,41 @@
 .doke-system-dialog__backdrop {
   position: absolute;
   inset: 0;
+  background: rgba(17, 36, 59, 0.45);
 }
 
 .doke-system-dialog__surface {
-  --doke-modal-visual-width: 480px;
-  --doke-modal-title-size: clamp(1.45rem, 4vw, 1.9rem);
+  position: relative;
+  display: grid;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  inline-size: min(100%, 420px);
+  max-block-size: calc(100dvh - 24px);
+  overflow-y: auto;
+  padding: var(--space-4);
+  border-radius: var(--doke-radius-modal);
+  background: #fff;
 }
 
-.doke-system-dialog__surface .doke-modal-title {
+.doke-system-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.doke-system-dialog__title {
+  margin: 0;
+  color: var(--color-heading);
+  font-size: var(--k-text-title);
+  font-weight: var(--k-bold);
   overflow-wrap: anywhere;
 }
 
 .doke-system-dialog__message {
   margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--k-text-small);
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
@@ -36,6 +58,31 @@
 .doke-system-dialog__field {
   display: grid;
   gap: var(--space-2);
+  color: var(--color-heading);
+  font-size: var(--k-text-label);
+  font-weight: var(--k-semibold);
+}
+
+.doke-system-dialog__input {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 88px;
+  padding: 10px 14px;
+  border: var(--k-line);
+  border-radius: var(--k-radius-control);
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  font: 500 1rem/1.4 Poppins, system-ui, sans-serif;
+  resize: vertical;
+}
+
+.doke-system-dialog__actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.doke-system-dialog__actions > * {
+  flex: 1;
 }
 
 body.doke-system-dialog-open {
