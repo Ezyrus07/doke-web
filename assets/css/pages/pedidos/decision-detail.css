@@ -14,24 +14,6 @@ body.orders-page-shell {
 /* Financial certainty: keep money facts in the existing information region,
  * but make the value pair easier to verify before acting.
  */
-body.orders-page-shell .orders-detail-row:has([data-detail-budget]) {
-  margin-top: var(--doke-space-2, 8px);
-  padding-top: var(--doke-space-3, 12px);
-  border-top: 1px solid var(--orders-decision-line);
-}
-
-body.orders-page-shell .orders-detail-row:has([data-detail-payment]) {
-  padding-bottom: var(--doke-space-3, 12px);
-  border-bottom: 1px solid var(--orders-decision-line);
-}
-
-body.orders-page-shell :is(
-  [data-detail-budget],
-  [data-detail-payment]
-) {
-  color: var(--color-primary-strong, #0b4f86);
-  font-weight: var(--doke-type-weight-display, 800);
-}
 
 body.orders-page-shell [data-detail-deadline] {
   font-weight: var(--k-bold);

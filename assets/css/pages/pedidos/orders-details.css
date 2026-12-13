@@ -85,37 +85,6 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__subtitl
   line-height: 1.45;
 }
 
-body:is(.orders-page-shell, .messages-page-shell) .orders-detail-statusbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-body:is(.orders-page-shell, .messages-page-shell) .orders-detail-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: var(--control-height-xs);
-  padding: 0 12px;
-  border: 1px solid var(--orders-detail-border-soft);
-  border-radius: var(--k-radius-pill);
-  background: var(--color-bg-soft);
-  color: #31516f;
-  font-size: var(--k-text-caption);
-  font-weight: var(--k-bold);
-}
-
-body:is(.orders-page-shell, .messages-page-shell) .orders-detail-pill::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: var(--k-radius-pill);
-  background: var(--border-color-selected);
-}
-
-body:is(.orders-page-shell, .messages-page-shell) .orders-detail-pill[data-tone="risk"]::before { background: #bc6414; }
-body:is(.orders-page-shell, .messages-page-shell) .orders-detail-pill[data-tone="success"]::before { background: #1f8e5f; }
-
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__body {
   overflow: auto;
 }
@@ -162,15 +131,15 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-row {
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-row dt {
   color: #8093aa;
   font-size: var(--k-text-caption);
-  font-weight: var(--k-bold);
+  font-weight: var(--k-semibold);
   line-height: 1.25;
 }
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-row dd {
   margin: 0;
   color: var(--color-primary-deep);
-  font-size: var(--k-text-body);
-  font-weight: var(--k-bold);
+  font-size: var(--k-text-small);
+  font-weight: var(--k-regular);
   line-height: 1.45;
 }
 
@@ -325,16 +294,6 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__title {
     font-size: var(--k-text-caption);
   }
 
-  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-statusbar {
-    gap: 6px;
-  }
-
-  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-pill {
-    min-height: 30px;
-    padding: 0 10px;
-    font-size: var(--k-text-caption);
-  }
-
   body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__body {
   }
 
@@ -370,19 +329,6 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__title {
     font-size: var(--k-text-body);
   }
 
-  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-statusbar {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-pill {
-    justify-content: center;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
   body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__body {
   }
 
@@ -411,43 +357,37 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer {
 }
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__header {
-  gap: 12px;
-  padding: 24px 24px 18px;
-  background:
-    radial-gradient(circle at 10% 0%, rgba(42, 95, 144, 0.1), transparent 38%),
-    rgba(255, 255, 255, 0.92);
+  gap: 4px;
+  padding: 24px 64px 12px 24px;
+  background: var(--color-white);
 }
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__body {
   display: grid;
-  gap: 14px;
-  padding: 16px 20px 18px;
-  background: var(--orders-detail-surface-soft);
+  gap: 0;
+  padding: 0 24px 18px;
+  background: var(--color-white);
 }
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-section {
   margin: 0;
-  padding: 16px;
-  border: 1px solid rgba(24, 75, 118, 0.08);
-  border-radius: var(--k-radius-card);
-  background: var(--orders-detail-card-bg);
-  box-shadow: var(--doke-elevation-surface);
+  padding: 16px 0;
 }
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-section + .orders-detail-section {
   margin-top: 0;
   padding-top: 16px;
-  border-top: 1px solid rgba(24, 75, 118, 0.08);
+  border-top: 1px solid rgba(24, 75, 118, 0.1);
 }
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-list {
-  gap: 8px;
+  gap: 0;
 }
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-row {
   grid-template-columns: 118px minmax(0, 1fr);
   gap: 12px;
-  padding: 10px 12px;
+  padding: 7px 0;
 }
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-row + .orders-detail-row {
@@ -519,11 +459,6 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-actions {
 @media (max-width: 760px) {
   body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__body {
     padding: 14px 14px 16px;
-  }
-
-  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-section {
-    padding: 14px;
-    border-radius: var(--k-radius-control);
   }
 
   body:is(.orders-page-shell, .messages-page-shell) .orders-detail-row,
@@ -1150,7 +1085,7 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-modal {
   min-block-size: 0;
   overflow: hidden;
   border-radius: var(--k-radius-card);
-  background: var(--orders-detail-surface-soft);
+  background: var(--color-white);
   box-shadow: var(--orders-detail-shadow);
 }
 
@@ -1165,19 +1100,26 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-content {
   min-block-size: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  outline: none;
 }
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-page__body {
   display: grid;
   min-width: 0;
   gap: var(--space-3);
-  padding: var(--space-4);
+  padding: 0 24px var(--space-4);
 }
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-page__actions:where(:not([hidden])) {
+  position: sticky;
+  bottom: 0;
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: var(--space-3, 12px);
+  padding: var(--space-3) 24px;
+  border-top: 1px solid rgba(24, 75, 118, 0.1);
+  background: var(--color-white);
 }
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-page .orders-route-feedback {

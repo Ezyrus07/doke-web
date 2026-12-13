@@ -88,8 +88,6 @@
             <h2 class="orders-detail-drawer__title" id="orders-detail-title" data-detail-title ${page ? 'tabindex="-1"' : ''}></h2>
             <p class="orders-detail-drawer__subtitle" data-detail-subtitle></p>
           </div>
-          <div class="orders-detail-statusbar" data-detail-statusbar></div>
-          ${page ? actions : ''}
         </header>
 
         ${page ? '<p class="orders-route-feedback" data-detail-page-feedback role="status" hidden></p>' : ''}
@@ -184,7 +182,7 @@
 
         </div>
 
-        ${page ? '' : actions}
+        ${actions}
       </section>
       ${page ? '</div>' : ''}
     `;
@@ -229,11 +227,6 @@
     return intelligence.classifyOrder(data.readOrderCard(card));
   };
 
-  const renderStatusbar = (layer, order) => {
-    const target = layer.querySelector('[data-detail-statusbar]');
-    if (!target) return;
-    target.innerHTML = `<span class="orders-detail-pill">${order.statusConfig.label}</span>`;
-  };
 
   const FILE_ICON = '<span class="orders-detail-attachment__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></svg></span>';
 
@@ -481,7 +474,7 @@
     activeOrder = order;
     setText(layer, '[data-detail-title]', order.title);
     const peerLabel = order.peerRoleLabel || (order.viewerRole === 'professional' ? 'Cliente' : 'Profissional');
-    const subtitle = order.address ? `${order.company} • ${order.address}` : order.company;
+    const subtitle = [order.company, order.address, order.statusConfig.label].filter(Boolean).join(' • ');
     setText(layer, '[data-detail-subtitle]', subtitle);
     setText(layer, '[data-detail-action-title]', order.nextAction.title);
     setText(layer, '[data-detail-action-note]', order.nextAction.note);
@@ -513,6 +506,13 @@
     setText(layer, '[data-detail-payment]', order.payment);
     setText(layer, '[data-detail-deadline]', order.timeline || order.deadlineLabel);
     setText(layer, '[data-detail-materials]', order.materials);
+    // Campo sem informação não ocupa linha.
+    layer.querySelectorAll('.orders-detail-row dd').forEach((value) => {
+      const empty = /^(—|a definir.*|pagamento a combinar|não informad.*)$/i.test(value.textContent.trim());
+      const row = value.parentElement;
+      if (empty) row.hidden = true;
+      else if (!row.hasAttribute('data-detail-schedule-row')) row.hidden = false;
+    });
     renderDispute(layer, order);
 
     const receiptButton = layer.querySelector('[data-detail-receipt]');
@@ -529,7 +529,6 @@
       action.dataset.status = order.status;
     }
 
-    renderStatusbar(layer, order);
     renderAttachments(layer, order);
     renderTimeline(layer, order);
   };
@@ -557,7 +556,6 @@
     } else {
       setText(layer, '[data-detail-title]', 'Pedido não disponível');
       setText(layer, '[data-detail-subtitle]', 'Este pedido não está disponível nesta conta.');
-      layer.querySelector('[data-detail-statusbar]').replaceChildren();
       layer.querySelector('[data-detail-receipt]').hidden = true;
       feedback.textContent = 'Volte aos pedidos para consultar os itens disponíveis.';
     }

@@ -1675,12 +1675,6 @@
               <h2 class="orders-detail-drawer__title" id="messages-order-detail-title" data-detail-title></h2>
               <p class="orders-detail-drawer__subtitle" data-detail-subtitle></p>
             </div>
-            <div class="orders-detail-statusbar" data-detail-statusbar></div>
-            <div class="orders-detail-page__actions" role="group" aria-label="Ações do pedido">
-              <button class="orders-detail-actions__button orders-detail-actions__button--primary doke-btn doke-btn--primary" type="button" data-messages-order-detail-close>
-                ${orderDetailIcons.chat}<span>Voltar para conversa</span>
-              </button>
-            </div>
           </header>
 
           <div class="orders-detail-page__body">
@@ -1735,6 +1729,11 @@
               <div class="orders-detail-timeline" data-detail-timeline></div>
             </section>
           </div>
+            <div class="orders-detail-page__actions" role="group" aria-label="Ações do pedido">
+              <button class="orders-detail-actions__button orders-detail-actions__button--primary doke-btn doke-btn--primary" type="button" data-messages-order-detail-close>
+                ${orderDetailIcons.chat}<span>Voltar para conversa</span>
+              </button>
+            </div>
 
         </section>
         </div>
@@ -2080,7 +2079,7 @@
 
     const renderMessagesOrderDetail = (layer, details, conversation) => {
       setOrderDetailText(layer, "[data-detail-title]", details.title);
-      setOrderDetailText(layer, "[data-detail-subtitle]", details.subtitle);
+      setOrderDetailText(layer, "[data-detail-subtitle]", [details.subtitle, details.statusLabel].filter(Boolean).join(" • "));
       setOrderDetailText(layer, "[data-detail-action-title]", details.actionTitle);
       setOrderDetailText(layer, "[data-detail-action-note]", details.actionNote);
       setOrderDetailText(layer, "[data-detail-peer-label]", details.peerLabel);
@@ -2091,6 +2090,13 @@
       setOrderDetailText(layer, "[data-detail-payment]", details.payment);
       setOrderDetailText(layer, "[data-detail-deadline]", details.deadline);
       setOrderDetailText(layer, "[data-detail-materials]", details.materials);
+      // Campo sem informação não ocupa linha.
+      layer.querySelectorAll(".orders-detail-row dd").forEach((value) => {
+        const empty = /^(—|a definir.*|pagamento a combinar|não informad.*)$/i.test(value.textContent.trim());
+        const row = value.parentElement;
+        if (empty) row.hidden = true;
+        else if (!row.hasAttribute("data-detail-schedule-row")) row.hidden = false;
+      });
 
       const action = layer.querySelector("[data-detail-action]");
       if (action) {
@@ -2143,10 +2149,6 @@
         }).join("");
       }
 
-      const statusbar = layer.querySelector("[data-detail-statusbar]");
-      if (statusbar) {
-        statusbar.innerHTML = `<span class="orders-detail-pill">${escapeHtml(details.statusLabel)}</span>`;
-      }
 
       const timeline = layer.querySelector("[data-detail-timeline]");
       if (timeline) {
