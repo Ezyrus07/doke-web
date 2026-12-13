@@ -63,7 +63,7 @@ for (const overrides of [
 }
 const enabled = runtime(flag);
 assert.equal(enabled.api.config.hasServiceClientConfig, false);
-for (const other of listRoutes().filter(item => !decisions.includes(item))) {
+for (const other of listRoutes().filter(item => !decisions.includes(item) && item.name !== 'orders.removeFromList')) {
   for (const actor of [client, professional]) assert.equal(enabled.api.createServiceSupabaseClient(other, actor), null);
 }
 for (const decision of decisions) {

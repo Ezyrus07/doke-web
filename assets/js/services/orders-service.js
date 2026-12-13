@@ -1305,6 +1305,14 @@ function extractIdempotencyKey(payload, options) {
     });
   }
 
+  // Só esconde da própria lista; o servidor confere participante e status cancelado.
+  function removeFromList(orderId) {
+    var key = 'order-remove:' + (window.crypto && window.crypto.randomUUID
+      ? window.crypto.randomUUID()
+      : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2));
+    return ordersWriteCanaryRequest('/orders/' + encodeURIComponent(normalizeText(orderId)) + '/remove-from-list', {}, key);
+  }
+
   var cancellationTasks = Object.create(null);
 
   function canCancelBeforePayment(order, actor) {
@@ -2182,6 +2190,7 @@ function extractIdempotencyKey(payload, options) {
     getById: getById,
     accept: accept,
     decline: decline,
+    removeFromList: removeFromList,
     canCancelBeforePayment: canCancelBeforePayment,
     cancelBeforePayment: cancelBeforePayment,
     quote: quote,

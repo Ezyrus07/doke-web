@@ -556,6 +556,7 @@
       && !canDeclineOrder
       && !canRejectProposal
     );
+    var canRemoveFromList = Boolean(normalizedOrderStatus === 'cancelled' && ordersService && ordersService.removeFromList);
     var dispute = getWalletDisputeForOrder(order);
     var disputePresentation = getOrderDisputePresentation(dispute, order);
     var walletTransaction = getWalletTransactionForOrder(order);
@@ -710,11 +711,15 @@
         </div>` : ``}
       </div>
       ${actions ? `<div class="order-card__actions${reportProblemAllowed ? ' order-card__actions--preferred' : ''}">${actions}</div>` : ''}
-      ${(walletTransaction && walletTransaction.id) || canCancelBeforePayment ? `
+      ${(walletTransaction && walletTransaction.id) || canCancelBeforePayment || canRemoveFromList ? `
       <div class="order-card__support-actions" aria-label="Ações secundárias do pedido">
         ${canCancelBeforePayment ? `<button class="order-card__support-action order-card__support-action--warning" type="button" data-order-cancel-before-payment="${id}">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m9 9 6 6M15 9l-6 6"></path></svg>
           <span>Cancelar pedido</span>
+        </button>` : ``}
+        ${canRemoveFromList ? `<button class="order-card__support-action order-card__support-action--warning" type="button" data-order-remove="${id}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12"></path></svg>
+          <span>Remover da minha lista</span>
         </button>` : ``}
         ${reportProblemAllowed && !disputePresentation ? `<button class="order-card__support-action order-card__support-action--warning" type="button" data-order-report-issue="${id}" data-order-transaction="${escapeHtml(walletTransaction.id || '')}">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 20h18.4z"></path><path d="M12 10v4M12 17h.01"></path></svg>
@@ -1045,6 +1050,42 @@
       cancelButton.disabled = false;
       cancelButton.removeAttribute('aria-busy');
     });
+  });
+
+  function removeOrdersFromList(orderIds) {
+    var service = Doke.services && Doke.services.orders;
+    if (!orderIds.length || !service || !service.removeFromList) return;
+    window.DokeDialog.confirm(
+      'Some só para você. A outra pessoa continua vendo e o registro fica guardado.',
+      { title: 'Remover da minha lista?', confirmText: 'Remover', danger: true }
+    ).then(function (confirmed) {
+      if (!confirmed) return null;
+      return Promise.all(orderIds.map(function (id) { return service.removeFromList(id); })).then(function () {
+        scheduleRender({ force: true });
+      });
+    }).catch(function () {
+      window.DokeDialog.alert('Não foi possível remover. Tente de novo.');
+    });
+  }
+
+  document.addEventListener('click', function (event) {
+    var removeButton = event.target && event.target.closest && event.target.closest('[data-order-remove]');
+    if (!removeButton) return;
+    event.preventDefault();
+    event.stopPropagation();
+    closeOrderActionMenus();
+    removeOrdersFromList([removeButton.dataset.orderRemove]);
+  });
+
+  // Na seleção, o botão só libera quando todos os marcados estão cancelados.
+  document.addEventListener('click', function (event) {
+    var bulk = event.target && event.target.closest && event.target.closest('[data-orders-remove-selected]');
+    if (!bulk || bulk.disabled) return;
+    event.preventDefault();
+    removeOrdersFromList(Array.prototype.map.call(
+      document.querySelectorAll('.orders-list .order-card.is-selected'),
+      function (card) { return card.querySelector('[data-order-remove]'); }
+    ).filter(Boolean).map(function (button) { return button.dataset.orderRemove; }));
   });
 
   document.addEventListener('click', function (event) {

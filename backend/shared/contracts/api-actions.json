@@ -26,6 +26,15 @@
       "auditRequired": true
     },
     {
+      "name": "orders.removeFromList",
+      "method": "POST",
+      "path": "/orders/:id/remove-from-list",
+      "allowedRoles": ["client", "professional"],
+      "scope": "order_participant",
+      "idempotencyRequired": true,
+      "auditRequired": true
+    },
+    {
       "name": "messages.send",
       "method": "POST",
       "path": "/conversations/:id/messages",

@@ -15,7 +15,7 @@ const FORWARDED_HEADERS = [
 ];
 // Text conversations only: attachments, removal and order relinking stay closed.
 const COMMANDS = [
-  'orders.create', 'orders.accept', 'orders.decline', 'orders.quote',
+  'orders.create', 'orders.accept', 'orders.decline', 'orders.quote', 'orders.removeFromList',
   'conversations.createForOrder', 'messages.send', 'messages.markRead'
 ];
 const ALLOWED_ROUTES = listRoutes().filter(route =>

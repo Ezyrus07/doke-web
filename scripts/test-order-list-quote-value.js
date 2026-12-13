@@ -7,7 +7,10 @@ const service = require('../backend/modules/orders/orders-service');
 
 const rows = [{ id: 'o1', status: 'quoted', metadata: { budget: 'A definir' } }, { id: 'o2', status: 'requested', metadata: {} }];
 const budgets = [{ id: 'b1', order_id: 'o1', amount_cents: 28000, status: 'sent' }, { id: 'b0', order_id: 'o1', amount_cents: 100, status: 'sent' }];
-const fake = (budgetError) => ({ from(table) {
+const fake = (budgetError) => ({ from(name) {
+  // Ninguém removeu pedido da lista neste cenário.
+  const table = name === 'order_list_removals' ? 'none' : name;
+  if (table === 'none') { const empty = { select: () => empty, eq: () => empty, then: (ok, no) => Promise.resolve({ data: [] }).then(ok, no) }; return empty; }
   const result = table === 'orders' ? { data: rows } : budgetError ? { error: new Error('recusado') } : { data: budgets };
   const query = { select: () => query, eq: () => query, in: () => query, order: () => query, limit: () => query, then: (ok, no) => Promise.resolve(result).then(ok, no) };
   return query;

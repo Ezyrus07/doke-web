@@ -152,9 +152,36 @@ async function listOrders(context, actor) {
   if (limit && typeof query.limit === 'function') query = query.limit(limit);
   const response = await query;
   if (response && response.error) throw response.error;
-  const rows = Array.isArray(response && response.data) ? response.data : [];
+  const removed = await readRemovedOrderIds(supabase, safeActor.id);
+  const rows = (Array.isArray(response && response.data) ? response.data : []).filter((row) => !removed.has(row.id));
   const budgets = await readBudgetsByOrder(supabase, rows.map((row) => row.id)).catch(() => new Map());
   return { orders: rows.map((row) => normalizeOrder(row, { budget: budgets.get(row.id) })), count: rows.length };
+}
+
+// Pedidos que esta pessoa tirou da própria lista. Sem a tabela (migration não aplicada), nada some.
+async function readRemovedOrderIds(supabase, userId) {
+  try {
+    const response = await supabase.from('order_list_removals').select('order_id').eq('user_id', userId);
+    if (response.error) return new Set();
+    return new Set((response.data || []).map((row) => row.order_id));
+  } catch {
+    return new Set();
+  }
+}
+
+// Só participante e só pedido cancelado. A mesma regra está na política da tabela.
+async function removeOrderFromList(context, actor, orderId) {
+  const supabase = requireSupabase(context);
+  const safeActor = requireActor(actor);
+  const order = await readOrderRow(supabase, orderId);
+  if (order.client_id !== safeActor.id && order.professional_id !== safeActor.id) {
+    throw forbidden('Order is outside the current user scope.');
+  }
+  if (normalizeStatus(order.status) !== 'cancelled') throw conflict('Only cancelled orders can be removed from the list.');
+  const response = await supabase.from('order_list_removals').insert({ order_id: order.id, user_id: safeActor.id });
+  // 23505: já tinha sido removido; repetir o pedido dá o mesmo resultado.
+  if (response.error && response.error.code !== '23505') throw response.error;
+  return { order: normalizeOrder(order), removed: true };
 }
 
 async function getOrder(context, actor, orderId) {
@@ -539,6 +566,7 @@ module.exports = Object.freeze({
   createOrder,
   acceptOrder,
   declineOrder,
+  removeOrderFromList,
   sendQuote,
   sendCharge,
   startOrder,

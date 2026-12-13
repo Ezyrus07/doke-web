@@ -8,6 +8,7 @@ const {
   createOrder,
   acceptOrder,
   declineOrder,
+  removeOrderFromList,
   sendQuote,
   sendCharge,
   startOrder,
@@ -50,6 +51,12 @@ handlers.acceptOrder = createActionHandler(routeByName('orders.accept'), {
 handlers.declineOrder = createActionHandler(routeByName('orders.decline'), {
   async execute({ context, actor }) {
     return declineOrder(context, actor, context.params && context.params.id);
+  }
+});
+
+handlers.removeOrderFromList = createActionHandler(routeByName('orders.removeFromList'), {
+  async execute({ context, actor }) {
+    return removeOrderFromList(context, actor, context.params && context.params.id);
   }
 });
 

@@ -57,6 +57,7 @@
     const selectToggles = Array.from(root.querySelectorAll('[data-orders-select-toggle]'));
     const selectPanel = root.querySelector('[data-orders-select-panel]');
     const clearSelectedButton = root.querySelector('[data-orders-clear-selected]');
+    const removeSelectedButton = root.querySelector('[data-orders-remove-selected]');
     const openSelectedButton = root.querySelector('[data-orders-open-selected]');
     const openChatSelectedButton = root.querySelector('[data-orders-open-chat-selected]');
     const selectSummary = root.querySelector('[data-orders-select-summary]');
@@ -603,6 +604,7 @@
       if (openSelectedButton) openSelectedButton.disabled = count !== 1;
       if (openChatSelectedButton) openChatSelectedButton.disabled = count !== 1;
       if (clearSelectedButton) clearSelectedButton.disabled = count === 0;
+      if (removeSelectedButton) removeSelectedButton.hidden = count === 0 || !selected.every((card) => card.querySelector('[data-order-remove]'));
     };
 
     const closeSelectPanel = () => {
