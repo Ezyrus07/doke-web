@@ -592,6 +592,16 @@ body[data-page="mensagens"].messages-page-shell .message-item__time {
   font-weight: var(--k-regular);
 }
 
+body[data-page="mensagens"].messages-page-shell .message-item__service {
+  overflow: hidden;
+  color: var(--messages-text, #143b68);
+  font-size: var(--k-text-small);
+  font-weight: var(--k-semibold);
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 body[data-page="mensagens"].messages-page-shell .message-item__preview {
   font-size: var(--k-text-small);
   font-weight: var(--k-regular);

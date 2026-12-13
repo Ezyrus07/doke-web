@@ -901,7 +901,12 @@
     return String(message.text || "");
   };
 
+  const getConversationServiceLabel = (conversation) => [conversation?.order?.title, conversation?.order?.serviceTitle, conversation?.orderTitle]
+    .map((value) => String(value || "").trim())
+    .find((value) => value && value !== "Pedido de serviço") || "";
+
   const renderLocalConversationItem = (id, conversation) => {
+    const serviceLabel = getConversationServiceLabel(conversation);
     const lastMessage = conversation.messages[conversation.messages.length - 1];
     const disputePresentation = getConversationDisputePresentation(conversation);
     const statusLabel = disputePresentation ? disputePresentation.label : conversation.order?.statusLabel || "Aguardando resposta";
@@ -910,6 +915,7 @@
         <span class="message-item__avatar doke-avatar"${profileLinkAttributes(getPeerProfileUrl(conversation), conversation.name)}>${conversation.avatarUrl ? `<img src="${escapeHtml(conversation.avatarUrl)}" alt="" loading="lazy" decoding="async">` : escapeHtml(conversation.avatar || getConversationInitials(conversation.name))}</span>
         <span class="message-item__content">
           <span class="message-item__line"><strong>${escapeHtml(conversation.name)}</strong><span class="message-item__time">${escapeHtml(lastMessage?.time || "agora")}</span></span>
+          ${serviceLabel ? `<span class="message-item__service">${escapeHtml(serviceLabel)}</span>` : ""}
           <span class="message-item__deal-status doke-badge ${getStatusToneClass(statusLabel)}">${escapeHtml(statusLabel)}</span>
           <span class="message-item__preview">${escapeHtml(getMessagePreview(lastMessage, conversation) || "Sem mensagens ainda.")}</span>
           <span class="message-item__status">${escapeHtml(conversation.lastSeen || "Conversa do pedido")}</span>
