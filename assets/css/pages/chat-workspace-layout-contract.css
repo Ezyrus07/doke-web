@@ -92,7 +92,7 @@ body[data-page="comunidade-interna"] .community-room-layout {
 .messages-sidebar-tools__filter,
 .community-room-sidebar__filter,
 .messages-sidebar-search__icon,
-.messages-sidebar-search__close,
+.messages-sidebar-search__close:where(:not([hidden])),
 .community-room-search__clear,
 .messages-thread__back,
 .community-room-thread__back,

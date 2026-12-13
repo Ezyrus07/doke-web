@@ -1113,7 +1113,6 @@
   const clearMessagesRouteState = () => {
     document.body?.classList.remove(
       "messages-thread-is-open",
-      "is-messages-header-search-open",
       "messages-chat-is-focused",
       "chat-room-mobile-open",
       "is-media-lightbox-open",
@@ -1124,7 +1123,6 @@
     );
     document.documentElement?.classList.remove(
       "messages-thread-is-open",
-      "is-messages-header-search-open",
       "messages-chat-is-focused",
       "chat-room-mobile-open",
       "is-media-lightbox-open"
@@ -4141,12 +4139,27 @@
       syncVisibility();
     }));
 
+    // O "X" só existe quando há texto para limpar.
+    const searchClearButtons = Array.from(root.querySelectorAll("[data-messages-search-clear]"));
+    const syncSearchClear = () => {
+      const empty = !searchInputs.some((input) => input.value);
+      searchClearButtons.forEach((button) => { button.hidden = empty; });
+    };
+
     searchInputs.forEach((input) => input.addEventListener("input", () => {
       const value = input.value;
       searchInputs.forEach((node) => {
         if (node !== input) node.value = value;
       });
+      syncSearchClear();
       syncVisibility();
+    }));
+
+    searchClearButtons.forEach((button) => button.addEventListener("click", () => {
+      searchInputs.forEach((node) => { node.value = ""; });
+      syncSearchClear();
+      syncVisibility();
+      button.closest("form")?.querySelector("[data-messages-search-input]")?.focus();
     }));
 
     searchCloseButtons.forEach((button) => button.addEventListener("click", () => {
@@ -4285,6 +4298,7 @@
 
     resetSearchButton?.addEventListener("click", () => {
       searchInputs.forEach((node) => { node.value = ""; });
+      syncSearchClear();
       selectedFilterKeys.clear();
       syncFilterButtons();
       syncVisibility();
@@ -5821,9 +5835,7 @@
     if (!pageRoot || !body || body.dataset.messagesHeaderParityReady === 'true') return;
     body.dataset.messagesHeaderParityReady = 'true';
 
-    const searchToggle = document.querySelector('[data-messages-header-search-toggle]');
     const filterToggle = document.querySelector('[data-messages-header-filter-toggle]');
-    const searchInput = pageRoot.querySelector('[data-messages-search-input]');
     const filterPanel = pageRoot.querySelector('[data-messages-desktop-filters-panel]');
     const internalFilterToggle = pageRoot.querySelector('[data-messages-filter-toggle]');
 
@@ -5832,20 +5844,6 @@
         toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
       });
     };
-
-    searchToggle?.addEventListener('click', () => {
-      const willOpen = !body.classList.contains('is-messages-header-search-open');
-      body.classList.toggle('is-messages-header-search-open', willOpen);
-      searchToggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-      if (willOpen) window.requestAnimationFrame(() => searchInput?.focus());
-    });
-
-    pageRoot.querySelectorAll('.messages-sidebar-search__close').forEach((button) => {
-      button.addEventListener('click', () => {
-        body.classList.remove('is-messages-header-search-open');
-        searchToggle?.setAttribute('aria-expanded', 'false');
-      });
-    });
 
     filterToggle?.addEventListener('click', (event) => {
       if (!filterPanel) return;

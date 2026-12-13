@@ -139,7 +139,7 @@
   [data-community-search-clear],
   [data-settings-search-clear],
   button[aria-label*="busca" i]
-) {
+):where(:not([hidden])) {
   appearance: none;
   -webkit-appearance: none;
   display: inline-grid;
