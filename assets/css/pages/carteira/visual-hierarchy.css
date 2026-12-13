@@ -88,12 +88,10 @@ body[data-page="carteira"] :is(
   .wallet-transaction-detail-card,
   .wallet-transaction-detail-modal__amount-card,
   .wallet-withdraw-track-card,
-  .wallet-transaction-receipt-card,
   .wallet-bank-detail,
   .wallet-monthly-row,
   .wallet-distribution__item,
   .wallet-transaction-detail-grid article,
-  .wallet-transaction-receipt-grid article,
   .wallet-history-action,
   .wallet-comparison-trend,
   .wallet-release-timeline,
@@ -211,8 +209,7 @@ body[data-page="carteira"] :is(
   .wallet-dialog,
   .wallet-bank-modal__surface,
   .wallet-transaction-detail-modal__surface,
-  .wallet-withdraw-track-modal__surface,
-  .wallet-transaction-receipt-modal__surface
+  .wallet-withdraw-track-modal__surface
 ) {
   border: 0;
   box-shadow: var(--doke-overlay-shadow);
@@ -222,8 +219,7 @@ body[data-page="carteira"] :is(
   .wallet-dialog-error,
   .wallet-bank-modal__error,
   .wallet-transaction-detail-note,
-  .wallet-withdraw-track-note,
-  .wallet-transaction-receipt-note
+  .wallet-withdraw-track-note
 ) {
   border: 0;
   box-shadow: none;
@@ -231,7 +227,6 @@ body[data-page="carteira"] :is(
 
 body[data-page="carteira"] :is(
   .wallet-transaction-detail-modal__footer,
-  .wallet-transaction-receipt-modal__footer,
   .wallet-withdraw-track-modal__footer,
   .wallet-analytics-toolbar
 ) {

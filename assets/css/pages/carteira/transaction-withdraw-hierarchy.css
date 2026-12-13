@@ -17,15 +17,13 @@ body[data-page="carteira"] {
 /* Transaction detail is a reconciliation surface: amount and state first,
  * then financial composition, provenance and optional follow-up actions. */
 body[data-page="carteira"] .wallet-transaction-detail-modal__surface,
-body[data-page="carteira"] .wallet-withdraw-track-modal__surface,
-body[data-page="carteira"] .wallet-transaction-receipt-modal__surface {
+body[data-page="carteira"] .wallet-withdraw-track-modal__surface {
   width: min(100%, 680px);
 }
 
 body[data-page="carteira"] :is(
   .wallet-transaction-detail-modal__header,
-  .wallet-withdraw-track-modal__header,
-  .wallet-transaction-receipt-modal__header
+  .wallet-withdraw-track-modal__header
 ) {
   align-items: flex-start;
   gap: var(--doke-space-4, 16px);
@@ -33,8 +31,7 @@ body[data-page="carteira"] :is(
 
 body[data-page="carteira"] :is(
   .wallet-transaction-detail-modal__copy,
-  .wallet-withdraw-track-modal__copy,
-  .wallet-transaction-receipt-modal__copy
+  .wallet-withdraw-track-modal__copy
 ) {
   display: grid;
   gap: 5px;
@@ -43,8 +40,7 @@ body[data-page="carteira"] :is(
 
 body[data-page="carteira"] :is(
   .wallet-transaction-detail-modal__eyebrow,
-  .wallet-withdraw-track-modal__eyebrow,
-  .wallet-transaction-receipt-modal__eyebrow
+  .wallet-withdraw-track-modal__eyebrow
 ) {
   color: var(--wallet-detail-muted);
   font-size: 0.72rem;
@@ -54,8 +50,7 @@ body[data-page="carteira"] :is(
 
 body[data-page="carteira"] :is(
   .wallet-transaction-detail-modal__title,
-  .wallet-withdraw-track-modal__title,
-  .wallet-transaction-receipt-modal__title
+  .wallet-withdraw-track-modal__title
 ) {
   color: #123b68;
   font-weight: 900;
@@ -64,8 +59,7 @@ body[data-page="carteira"] :is(
 
 body[data-page="carteira"] :is(
   .wallet-transaction-detail-modal__description,
-  .wallet-withdraw-track-modal__description,
-  .wallet-transaction-receipt-modal__description
+  .wallet-withdraw-track-modal__description
 ) {
   max-width: 62ch;
   margin: 0;
@@ -76,8 +70,7 @@ body[data-page="carteira"] :is(
 
 body[data-page="carteira"] :is(
   .wallet-transaction-detail-modal__body,
-  .wallet-withdraw-track-modal__body,
-  .wallet-transaction-receipt-modal__body
+  .wallet-withdraw-track-modal__body
 ) {
   display: grid;
   gap: var(--doke-space-4, 16px);
@@ -85,8 +78,7 @@ body[data-page="carteira"] :is(
 
 body[data-page="carteira"] :is(
   .wallet-transaction-detail-modal__amount-card,
-  .wallet-withdraw-track-card,
-  .wallet-transaction-receipt-card
+  .wallet-withdraw-track-card
 ) {
   display: grid;
   gap: 5px;
@@ -98,8 +90,7 @@ body[data-page="carteira"] :is(
 }
 
 body[data-page="carteira"] :is(
-  .wallet-transaction-detail-modal__amount-card,
-  .wallet-transaction-receipt-card
+  .wallet-transaction-detail-modal__amount-card
 ) > span,
 body[data-page="carteira"] .wallet-withdraw-track-card > span {
   color: var(--wallet-detail-muted);
@@ -112,8 +103,7 @@ body[data-page="carteira"] .wallet-withdraw-track-card > span {
 
 body[data-page="carteira"] :is(
   .wallet-transaction-detail-modal__amount-card,
-  .wallet-withdraw-track-card,
-  .wallet-transaction-receipt-card
+  .wallet-withdraw-track-card
 ) > strong {
   color: var(--wallet-detail-current);
   font-size: clamp(1.85rem, 4vw, 2.45rem);
@@ -124,8 +114,7 @@ body[data-page="carteira"] :is(
 }
 
 body[data-page="carteira"] :is(
-  .wallet-transaction-detail-modal__amount-card,
-  .wallet-transaction-receipt-card
+  .wallet-transaction-detail-modal__amount-card
 ) > small,
 body[data-page="carteira"] .wallet-withdraw-track-card > small {
   justify-self: start;
@@ -142,8 +131,7 @@ body[data-page="carteira"] .wallet-withdraw-track-card > small {
 
 /* Financial composition is one common region, not a grid of promotional cards. */
 body[data-page="carteira"] :is(
-  .wallet-transaction-detail-grid,
-  .wallet-transaction-receipt-grid
+  .wallet-transaction-detail-grid
 ) {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -155,8 +143,7 @@ body[data-page="carteira"] :is(
 }
 
 body[data-page="carteira"] :is(
-  .wallet-transaction-detail-grid,
-  .wallet-transaction-receipt-grid
+  .wallet-transaction-detail-grid
 ) article {
   display: grid;
   gap: 4px;
@@ -169,22 +156,19 @@ body[data-page="carteira"] :is(
 }
 
 body[data-page="carteira"] :is(
-  .wallet-transaction-detail-grid,
-  .wallet-transaction-receipt-grid
+  .wallet-transaction-detail-grid
 ) article:nth-child(odd) {
   border-inline-end: 1px solid var(--wallet-detail-divider);
 }
 
 body[data-page="carteira"] :is(
-  .wallet-transaction-detail-grid,
-  .wallet-transaction-receipt-grid
+  .wallet-transaction-detail-grid
 ) article:nth-last-child(-n + 2) {
   border-bottom: 0;
 }
 
 body[data-page="carteira"] :is(
-  .wallet-transaction-detail-grid,
-  .wallet-transaction-receipt-grid
+  .wallet-transaction-detail-grid
 ) article > span {
   color: #7b8fa4;
   font-size: 0.7rem;
@@ -193,8 +177,7 @@ body[data-page="carteira"] :is(
 }
 
 body[data-page="carteira"] :is(
-  .wallet-transaction-detail-grid,
-  .wallet-transaction-receipt-grid
+  .wallet-transaction-detail-grid
 ) article > strong {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -223,7 +206,6 @@ body[data-page="carteira"] :is(
 
 body[data-page="carteira"] :is(
   .wallet-transaction-detail-note,
-  .wallet-transaction-receipt-note,
   .wallet-withdraw-track-note
 ) {
   margin: 0;
@@ -546,16 +528,14 @@ body[data-page="carteira"] .wallet-dialog--withdraw .wallet-dialog-btn.doke-btn-
 
 /* Tracking and receipts are evidence/status surfaces, not new transaction CTAs. */
 body[data-page="carteira"] .wallet-withdraw-track-modal__footer,
-body[data-page="carteira"] .wallet-transaction-detail-modal__footer,
-body[data-page="carteira"] .wallet-transaction-receipt-modal__footer {
+body[data-page="carteira"] .wallet-transaction-detail-modal__footer {
   gap: var(--doke-space-2, 8px);
   box-shadow: none;
 }
 
 body[data-page="carteira"] :is(
   .wallet-transaction-detail-modal__secondary,
-  .wallet-withdraw-track-modal__secondary,
-  .wallet-transaction-receipt-modal__secondary
+  .wallet-withdraw-track-modal__secondary
 ) {
   min-height: var(--doke-control-height-md, 46px);
   background: #fff;
@@ -575,7 +555,6 @@ body[data-page="carteira"] :is(
 body[data-page="carteira"] :is(
   .wallet-transaction-detail-modal__secondary,
   .wallet-withdraw-track-modal__secondary,
-  .wallet-transaction-receipt-modal__secondary,
   .wallet-transaction-detail-modal__primary,
   .wallet-withdraw-track-modal__primary,
   .wallet-dialog-btn,
@@ -588,31 +567,26 @@ body[data-page="carteira"] :is(
 @media (max-width: 640px) {
   body[data-page="carteira"] :is(
     .wallet-transaction-detail-grid,
-    .wallet-transaction-receipt-grid,
     .wallet-dialog-summary--withdraw
   ) {
     grid-template-columns: 1fr;
   }
 
   body[data-page="carteira"] :is(
-    .wallet-transaction-detail-grid,
-    .wallet-transaction-receipt-grid
+    .wallet-transaction-detail-grid
   ) article,
-  body[data-page="carteira"] :is(
-    .wallet-transaction-detail-grid,
-    .wallet-transaction-receipt-grid
+body[data-page="carteira"] :is(
+    .wallet-transaction-detail-grid
   ) article:nth-child(odd),
-  body[data-page="carteira"] :is(
-    .wallet-transaction-detail-grid,
-    .wallet-transaction-receipt-grid
+body[data-page="carteira"] :is(
+    .wallet-transaction-detail-grid
   ) article:nth-last-child(-n + 2) {
     border-inline-end: 0;
     border-bottom: 1px solid var(--wallet-detail-divider);
   }
 
   body[data-page="carteira"] :is(
-    .wallet-transaction-detail-grid,
-    .wallet-transaction-receipt-grid
+    .wallet-transaction-detail-grid
   ) article:last-child {
     border-bottom: 0;
   }
@@ -623,10 +597,9 @@ body[data-page="carteira"] :is(
   }
 
   body[data-page="carteira"] .wallet-dialog--withdraw .wallet-dialog__footer,
-  body[data-page="carteira"] :is(
+body[data-page="carteira"] :is(
     .wallet-transaction-detail-modal__footer,
-    .wallet-withdraw-track-modal__footer,
-    .wallet-transaction-receipt-modal__footer
+    .wallet-withdraw-track-modal__footer
   ) {
     grid-template-columns: 1fr;
   }
@@ -634,7 +607,6 @@ body[data-page="carteira"] :is(
   body[data-page="carteira"] :is(
     .wallet-transaction-detail-modal__secondary,
     .wallet-withdraw-track-modal__secondary,
-    .wallet-transaction-receipt-modal__secondary,
     .wallet-transaction-detail-modal__primary,
     .wallet-withdraw-track-modal__primary,
     .wallet-dialog-btn
@@ -652,7 +624,6 @@ body[data-page="carteira"] :is(
   body[data-page="carteira"] :is(
     .wallet-transaction-detail-modal__secondary,
     .wallet-withdraw-track-modal__secondary,
-    .wallet-transaction-receipt-modal__secondary,
     .wallet-transaction-detail-modal__primary,
     .wallet-withdraw-track-modal__primary,
     .wallet-dialog-btn

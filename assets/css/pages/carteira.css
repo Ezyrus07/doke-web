@@ -2727,162 +2727,6 @@ body[data-page="carteira"] .wallet-hydration-skeleton__layout > .wallet-hydratio
  * Responsibility: provide a mock financial receipt from the existing
  * transaction detail data without changing the global overlay contract.
  */
-.wallet-transaction-receipt-modal.is-active {
-  display: flex;
-}
-
-.wallet-transaction-receipt-modal__surface.doke-modal-surface.doke-overlay__surface {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  width: min(calc(100vw - 32px), 620px);
-  height: min(84dvh, 680px);
-  max-height: calc(100dvh - 32px);
-  overflow: hidden;
-}
-
-.wallet-transaction-receipt-modal__header {
-  align-items: flex-start;
-  padding: 26px 28px 18px;
-}
-
-.wallet-transaction-receipt-modal__copy {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-}
-
-.wallet-transaction-receipt-modal__title {
-  margin: 0;
-  color: var(--doke-primary-strong, #164b7a);
-  font-size: clamp(1.65rem, 2.8vw, 2.2rem);
-  line-height: 1;
-  letter-spacing: var(--doke-type-tracking-display);
-}
-
-.wallet-transaction-receipt-modal__description {
-  margin: 0;
-  max-width: 52ch;
-  color: var(--doke-text-secondary, #607894);
-  font-size: 0.96rem;
-  font-weight: var(--doke-type-weight-emphasis);
-  line-height: 1.5;
-}
-
-.wallet-transaction-receipt-modal__body.doke-modal-body.doke-overlay__body {
-  display: grid;
-  gap: 16px;
-  min-height: 0;
-  padding: 0 28px 20px;
-  overflow-y: auto;
-  overflow-x: hidden;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
-  scrollbar-gutter: stable;
-}
-
-.wallet-transaction-receipt-card {
-  display: grid;
-  gap: 5px;
-  padding: 18px;
-  border: 1px solid rgba(41, 143, 127, 0.14);
-  border-radius: var(--radius-exact-20);
-  background: linear-gradient(180deg, rgba(240, 252, 249, 0.96), rgba(247, 251, 255, 0.92));
-}
-
-.wallet-transaction-receipt-card span,
-.wallet-transaction-receipt-card small,
-.wallet-transaction-receipt-grid span {
-  color: var(--doke-text-muted, #64748b);
-  font-size: 0.82rem;
-  font-weight: 800;
-}
-
-.wallet-transaction-receipt-card strong {
-  color: var(--doke-primary-strong, #164b7a);
-  font-size: clamp(1.8rem, 4vw, 2.45rem);
-  line-height: 1;
-  letter-spacing: var(--doke-type-tracking-display);
-}
-
-.wallet-transaction-receipt-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.wallet-transaction-receipt-grid article {
-  display: grid;
-  gap: 5px;
-  min-width: 0;
-  padding: 13px 14px;
-  border: 1px solid rgba(24, 75, 118, 0.08);
-  border-radius: var(--radius-base);
-  background: #f8fbfe;
-}
-
-.wallet-transaction-receipt-grid strong {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  color: var(--doke-primary-strong, #164b7a);
-  font-size: 0.95rem;
-  font-weight: var(--doke-type-weight-display);
-  line-height: 1.25;
-}
-
-.wallet-transaction-receipt-note {
-  margin: 0;
-  padding: 14px 16px;
-  border-radius: var(--radius-md);
-  background: rgba(42, 95, 144, 0.07);
-  color: var(--doke-text-secondary, #607894);
-  font-size: 0.92rem;
-  font-weight: var(--doke-type-weight-emphasis);
-  line-height: 1.5;
-}
-
-.wallet-transaction-receipt-modal__footer {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  padding: 18px 28px 28px;
-  border-top: 1px solid rgba(24, 75, 118, 0.10);
-  background: linear-gradient(180deg, rgba(248, 251, 255, 0), rgba(248, 251, 255, 0.92));
-}
-
-.wallet-transaction-receipt-modal__footer .doke-btn {
-  width: 100%;
-  min-width: 0;
-}
-
-@media (max-width: 640px) {
-  .wallet-transaction-receipt-modal {
-    align-items: flex-end;
-    padding: 0;
-  }
-
-  .wallet-transaction-receipt-modal__surface.doke-modal-surface.doke-overlay__surface {
-    width: 100%;
-    height: min(90dvh, 760px);
-    max-height: 90dvh;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  }
-
-  .wallet-transaction-receipt-modal__header {
-    padding: 22px 18px 16px;
-  }
-
-  .wallet-transaction-receipt-modal__body.doke-modal-body.doke-overlay__body {
-    padding: 0 18px 16px;
-  }
-
-  .wallet-transaction-receipt-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .wallet-transaction-receipt-modal__footer {
-    padding: 16px 18px max(18px, env(safe-area-inset-bottom));
-  }
-}
 
 /* Withdraw tracking modal.
  * Responsibility: expose a lightweight timeline for withdraw movements using
@@ -3122,8 +2966,7 @@ body[data-page="carteira"] .wallet-hydration-skeleton__layout > .wallet-hydratio
  * Responsibility: keep receipt/withdraw tracking navigable back to the
  * transaction-detail context without introducing a new modal contract.
  */
-.wallet-withdraw-track-modal__footer,
-.wallet-transaction-receipt-modal__footer {
+.wallet-withdraw-track-modal__footer {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
@@ -3132,8 +2975,7 @@ body[data-page="carteira"] .wallet-hydration-skeleton__layout > .wallet-hydratio
 }
 
 @media (max-width: 640px) {
-  .wallet-withdraw-track-modal__footer,
-  .wallet-transaction-receipt-modal__footer {
+  .wallet-withdraw-track-modal__footer {
     grid-template-columns: 1fr;
   }
 }
@@ -3848,7 +3690,6 @@ body[data-page="carteira"] :is(
   .wallet-dialog--withdraw.doke-financial-modal__surface,
   .wallet-bank-modal__surface.doke-modal-surface.doke-overlay__surface,
   .wallet-transaction-detail-modal__surface.doke-modal-surface.doke-overlay__surface,
-  .wallet-transaction-receipt-modal__surface.doke-modal-surface.doke-overlay__surface,
   .wallet-withdraw-track-modal__surface.doke-modal-surface.doke-overlay__surface
 ) {
   min-height: 0;
@@ -3859,7 +3700,6 @@ body[data-page="carteira"] :is(
   .wallet-dialog__footer.doke-modal-actions,
   .wallet-bank-modal__actions.doke-modal-actions,
   .wallet-transaction-detail-modal__footer.doke-modal-actions,
-  .wallet-transaction-receipt-modal__footer.doke-modal-actions,
   .wallet-withdraw-track-modal__footer.doke-modal-actions
 ) {
   position: relative;
@@ -3870,19 +3710,16 @@ body[data-page="carteira"] :is(
   .wallet-dialog__footer.doke-modal-actions,
   .wallet-bank-modal__actions.doke-modal-actions,
   .wallet-transaction-detail-modal__footer.doke-modal-actions,
-  .wallet-transaction-receipt-modal__footer.doke-modal-actions,
   .wallet-withdraw-track-modal__footer.doke-modal-actions
 ) .doke-btn {
   min-width: 0;
 }
 
 body[data-page="carteira"] :is(
-  .wallet-transaction-detail-grid,
-  .wallet-transaction-receipt-grid
+  .wallet-transaction-detail-grid
 ) article,
 body[data-page="carteira"] :is(
   .wallet-transaction-detail-note,
-  .wallet-transaction-receipt-note,
   .wallet-withdraw-track-note
 ) {
   box-shadow: none;
@@ -3903,7 +3740,6 @@ body[data-page="carteira"] .wallet-bank-modal__error:not([hidden]) {
     .wallet-dialog--withdraw.doke-financial-modal__surface,
     .wallet-bank-modal__surface.doke-modal-surface.doke-overlay__surface,
     .wallet-transaction-detail-modal__surface.doke-modal-surface.doke-overlay__surface,
-    .wallet-transaction-receipt-modal__surface.doke-modal-surface.doke-overlay__surface,
     .wallet-withdraw-track-modal__surface.doke-modal-surface.doke-overlay__surface
   ) {
   }
@@ -3912,7 +3748,6 @@ body[data-page="carteira"] .wallet-bank-modal__error:not([hidden]) {
     .wallet-dialog--withdraw .wallet-dialog__scroll,
     .wallet-bank-modal__body,
     .wallet-transaction-detail-modal__body.doke-modal-body.doke-overlay__body,
-    .wallet-transaction-receipt-modal__body.doke-modal-body.doke-overlay__body,
     .wallet-withdraw-track-modal__body.doke-modal-body.doke-overlay__body
   ) {
     min-height: 0;
@@ -3926,7 +3761,6 @@ body[data-page="carteira"] .wallet-bank-modal__error:not([hidden]) {
     .wallet-dialog__footer.doke-modal-actions,
     .wallet-bank-modal__actions.doke-modal-actions,
     .wallet-transaction-detail-modal__footer.doke-modal-actions,
-    .wallet-transaction-receipt-modal__footer.doke-modal-actions,
     .wallet-withdraw-track-modal__footer.doke-modal-actions
   ) {
     padding-bottom: max(14px, env(safe-area-inset-bottom));
@@ -3934,7 +3768,6 @@ body[data-page="carteira"] .wallet-bank-modal__error:not([hidden]) {
 
   body[data-page="carteira"] :is(
     .wallet-transaction-detail-modal__amount-card,
-    .wallet-transaction-receipt-card,
     .wallet-withdraw-track-card
   ) {
     padding: 16px;
@@ -3943,14 +3776,12 @@ body[data-page="carteira"] .wallet-bank-modal__error:not([hidden]) {
 
   body[data-page="carteira"] :is(
     .wallet-transaction-detail-modal__amount-card strong,
-    .wallet-transaction-receipt-card strong,
     .wallet-withdraw-track-card strong
   ) {
   }
 
   body[data-page="carteira"] :is(
-    .wallet-transaction-detail-grid article,
-    .wallet-transaction-receipt-grid article
+    .wallet-transaction-detail-grid article
   ) {
     padding: 12px 13px;
     border-radius: var(--radius-exact-15);
@@ -3966,7 +3797,6 @@ body[data-page="carteira"] .wallet-bank-modal__error:not([hidden]) {
     .wallet-dialog__footer.doke-modal-actions,
     .wallet-bank-modal__actions.doke-modal-actions,
     .wallet-transaction-detail-modal__footer.doke-modal-actions,
-    .wallet-transaction-receipt-modal__footer.doke-modal-actions,
     .wallet-withdraw-track-modal__footer.doke-modal-actions
   ) .doke-btn {
     min-height: 48px;
@@ -4021,7 +3851,6 @@ body[data-page="carteira"] .wallet-modal.is-active {
     .wallet-dialog--withdraw.doke-financial-modal__surface,
     .wallet-bank-modal__surface.doke-modal-surface.doke-overlay__surface,
     .wallet-transaction-detail-modal__surface.doke-modal-surface.doke-overlay__surface,
-    .wallet-transaction-receipt-modal__surface.doke-modal-surface.doke-overlay__surface,
     .wallet-withdraw-track-modal__surface.doke-modal-surface.doke-overlay__surface
   ) {
     display: grid;
@@ -4046,7 +3875,6 @@ body[data-page="carteira"] .wallet-modal.is-active {
     .wallet-dialog--withdraw .wallet-dialog__header.doke-financial-modal__header,
     .wallet-bank-modal__header,
     .wallet-transaction-detail-modal__header,
-    .wallet-transaction-receipt-modal__header,
     .wallet-withdraw-track-modal__header
   ) {
     padding: 18px 18px 10px;
@@ -4056,7 +3884,6 @@ body[data-page="carteira"] .wallet-modal.is-active {
   body[data-page="carteira"] :is(
     .wallet-bank-modal__title,
     .wallet-transaction-detail-modal__title,
-    .wallet-transaction-receipt-modal__title,
     .wallet-withdraw-track-modal__title
   ) {
     font-size: clamp(1.45rem, 7vw, 1.9rem);
@@ -4067,7 +3894,6 @@ body[data-page="carteira"] .wallet-modal.is-active {
   body[data-page="carteira"] :is(
     .wallet-bank-modal__description,
     .wallet-transaction-detail-modal__description,
-    .wallet-transaction-receipt-modal__description,
     .wallet-withdraw-track-modal__description
   ) {
     max-width: none;
@@ -4079,7 +3905,6 @@ body[data-page="carteira"] .wallet-modal.is-active {
     .wallet-dialog--withdraw .wallet-dialog__body,
     .wallet-bank-modal__body,
     .wallet-transaction-detail-modal__body.doke-modal-body.doke-overlay__body,
-    .wallet-transaction-receipt-modal__body.doke-modal-body.doke-overlay__body,
     .wallet-withdraw-track-modal__body.doke-modal-body.doke-overlay__body
   ) {
     gap: 10px;
@@ -4094,7 +3919,6 @@ body[data-page="carteira"] .wallet-modal.is-active {
     .wallet-dialog--withdraw .wallet-dialog__scroll,
     .wallet-bank-modal__body,
     .wallet-transaction-detail-modal__body.doke-modal-body.doke-overlay__body,
-    .wallet-transaction-receipt-modal__body.doke-modal-body.doke-overlay__body,
     .wallet-withdraw-track-modal__body.doke-modal-body.doke-overlay__body
   )::-webkit-scrollbar {
     width: 0;
@@ -4110,13 +3934,10 @@ body[data-page="carteira"] .wallet-modal.is-active {
   }
 
   body[data-page="carteira"] .wallet-bank-modal__field > span,
-  body[data-page="carteira"] :is(
+body[data-page="carteira"] :is(
     .wallet-transaction-detail-modal__amount-card span,
     .wallet-transaction-detail-modal__amount-card small,
     .wallet-transaction-detail-grid span,
-    .wallet-transaction-receipt-card span,
-    .wallet-transaction-receipt-card small,
-    .wallet-transaction-receipt-grid span,
     .wallet-withdraw-track-card span,
     .wallet-withdraw-track-card small
   ) {
@@ -4134,10 +3955,8 @@ body[data-page="carteira"] .wallet-modal.is-active {
 
   body[data-page="carteira"] :is(
     .wallet-transaction-detail-modal__amount-card,
-    .wallet-transaction-receipt-card,
     .wallet-withdraw-track-card,
-    .wallet-transaction-detail-grid article,
-    .wallet-transaction-receipt-grid article
+    .wallet-transaction-detail-grid article
   ) {
     padding: 12px 13px;
     border-radius: var(--radius-exact-15);
@@ -4145,22 +3964,19 @@ body[data-page="carteira"] .wallet-modal.is-active {
 
   body[data-page="carteira"] :is(
     .wallet-transaction-detail-modal__amount-card strong,
-    .wallet-transaction-receipt-card strong,
     .wallet-withdraw-track-card strong
   ) {
     font-size: clamp(1.35rem, 7vw, 1.85rem);
   }
 
   body[data-page="carteira"] :is(
-    .wallet-transaction-detail-grid,
-    .wallet-transaction-receipt-grid
+    .wallet-transaction-detail-grid
   ) {
     gap: 8px;
   }
 
   body[data-page="carteira"] :is(
     .wallet-transaction-detail-note,
-    .wallet-transaction-receipt-note,
     .wallet-withdraw-track-note
   ) {
     padding: 12px 13px;
@@ -4173,7 +3989,6 @@ body[data-page="carteira"] .wallet-modal.is-active {
     .wallet-dialog__footer.doke-modal-actions,
     .wallet-bank-modal__actions.doke-modal-actions,
     .wallet-transaction-detail-modal__footer.doke-modal-actions,
-    .wallet-transaction-receipt-modal__footer.doke-modal-actions,
     .wallet-withdraw-track-modal__footer.doke-modal-actions
   ) {
     display: grid;
@@ -4189,7 +4004,6 @@ body[data-page="carteira"] .wallet-modal.is-active {
     .wallet-dialog__footer.doke-modal-actions,
     .wallet-bank-modal__actions.doke-modal-actions,
     .wallet-transaction-detail-modal__footer.doke-modal-actions,
-    .wallet-transaction-receipt-modal__footer.doke-modal-actions,
     .wallet-withdraw-track-modal__footer.doke-modal-actions
   ) .doke-btn {
     width: 100%;
@@ -4208,7 +4022,6 @@ body[data-page="carteira"] .wallet-modal.is-active {
     .wallet-dialog--withdraw.doke-financial-modal__surface,
     .wallet-bank-modal__surface.doke-modal-surface.doke-overlay__surface,
     .wallet-transaction-detail-modal__surface.doke-modal-surface.doke-overlay__surface,
-    .wallet-transaction-receipt-modal__surface.doke-modal-surface.doke-overlay__surface,
     .wallet-withdraw-track-modal__surface.doke-modal-surface.doke-overlay__surface
   ) {
     max-width: calc(100vw - 20px);
@@ -4219,7 +4032,6 @@ body[data-page="carteira"] .wallet-modal.is-active {
     .wallet-dialog--withdraw .wallet-dialog__header.doke-financial-modal__header,
     .wallet-bank-modal__header,
     .wallet-transaction-detail-modal__header,
-    .wallet-transaction-receipt-modal__header,
     .wallet-withdraw-track-modal__header
   ) {
     padding-inline: 14px;
@@ -4229,12 +4041,10 @@ body[data-page="carteira"] .wallet-modal.is-active {
     .wallet-dialog--withdraw .wallet-dialog__body,
     .wallet-bank-modal__body,
     .wallet-transaction-detail-modal__body.doke-modal-body.doke-overlay__body,
-    .wallet-transaction-receipt-modal__body.doke-modal-body.doke-overlay__body,
     .wallet-withdraw-track-modal__body.doke-modal-body.doke-overlay__body,
     .wallet-dialog__footer.doke-modal-actions,
     .wallet-bank-modal__actions.doke-modal-actions,
     .wallet-transaction-detail-modal__footer.doke-modal-actions,
-    .wallet-transaction-receipt-modal__footer.doke-modal-actions,
     .wallet-withdraw-track-modal__footer.doke-modal-actions
   ) {
     padding-inline: 14px;

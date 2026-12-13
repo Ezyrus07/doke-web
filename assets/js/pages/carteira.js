@@ -435,18 +435,6 @@
       return 'Comprovante de recebimento';
     };
 
-    const getReceiptDescription = (type, transaction) => {
-      if (type === 'withdraw') {
-        if (transaction?.status === 'completed') return 'Registro mockado do saque enviado para a conta cadastrada.';
-        if (transaction?.status === 'declined' || transaction?.status === 'rejected') return 'Registro mockado da recusa do saque pelo suporte.';
-        return 'Registro mockado da solicitação de saque em processamento.';
-      }
-      if (type === 'held') return 'Registro mockado do pagamento confirmado e mantido em garantia.';
-      if (type === 'refund') return 'Registro mockado do valor devolvido ao cliente após disputa.';
-      if (type === 'fee') return 'Registro mockado da taxa aplicada à movimentação.';
-      return 'Registro mockado do valor liberado na carteira.';
-    };
-
     const getReceiptCode = (transaction) => {
       const base = transaction?.reference || transaction?.id || 'DOKE';
       return String(base).toUpperCase().replace(/[^A-Z0-9-]+/g, '').slice(0, 24) || 'DOKE-RECIBO';
@@ -490,7 +478,6 @@
       element.dataset.transactionFee = receiptFee;
       element.dataset.transactionDate = receiptDate;
       element.dataset.transactionReceiptTitle = getReceiptTitle(type, transaction);
-      element.dataset.transactionReceiptDescription = getReceiptDescription(type, transaction);
       element.dataset.transactionReceiptCode = getReceiptCode(transaction);
       element.dataset.transactionReceiptAmount = receiptAmount;
       element.dataset.transactionReceiptNet = receiptNet;
@@ -1429,8 +1416,6 @@
       activeTransactionDetailId = transactionId || activeTransactionDetailId;
       transactionReceiptModal.dataset.walletReceiptTransactionId = transactionId;
       setTransactionReceiptText('title', transactionElement.dataset.transactionReceiptTitle || 'Comprovante da movimentação');
-      setTransactionReceiptText('description', transactionElement.dataset.transactionReceiptDescription || 'Registro mockado da movimentação financeira.');
-      setTransactionReceiptText('kind', transactionElement.dataset.transactionKind || 'Comprovante');
       setTransactionReceiptText('amount', transactionElement.dataset.transactionReceiptAmount || transactionElement.dataset.transactionAmount || 'R$ 0,00');
       setTransactionReceiptText('status', transactionElement.dataset.transactionStatus || 'Status');
       setTransactionReceiptText('code', transactionElement.dataset.transactionReceiptCode || transactionElement.dataset.walletTransactionId || 'DOKE-RECIBO');
@@ -1441,7 +1426,20 @@
       setTransactionReceiptText('method', transactionElement.dataset.transactionMethod || 'Carteira Doke');
       setTransactionReceiptText('date', transactionElement.dataset.transactionDate || 'Agora');
       setTransactionReceiptText('destination', transactionElement.dataset.transactionDestination || 'Carteira Doke');
-      setTransactionReceiptText('note', transactionElement.dataset.transactionNote || 'Comprovante mockado para conferência. A versão final poderá ser emitida pelo backend financeiro.');
+      setTransactionReceiptText('note', transactionElement.dataset.transactionNote || '');
+      // Só aparece o que acrescenta algo: sem referência repetida nem taxa zerada.
+      const receiptData = transactionElement.dataset;
+      const hasFee = /[1-9]/.test(receiptData.transactionFee || '');
+      const hidden = {
+        reference: !receiptData.transactionReference || receiptData.transactionReference === receiptData.transactionReceiptCode,
+        gross: !hasFee,
+        fee: !hasFee,
+        net: !hasFee
+      };
+      Object.entries(hidden).forEach(([field, value]) => {
+        transactionReceiptModal.querySelector(`[data-wallet-receipt-${field}]`).parentElement.hidden = value;
+      });
+      transactionReceiptModal.querySelector('[data-wallet-receipt-note]').hidden = !receiptData.transactionNote;
 
       if (transactionDetailPanel && !transactionDetailPanel.hidden) {
         transactionDetailPanel.hidden = true;
