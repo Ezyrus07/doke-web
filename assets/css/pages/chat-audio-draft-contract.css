@@ -156,16 +156,24 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"])
   :is(.message-bubble__audio-play, .community-room-message__audio-play) {
   display: inline-grid;
   place-items: center;
-  inline-size: 30px;
-  width: 30px;
-  block-size: 30px;
-  height: 30px;
-  border-radius: var(--radius-pill);
+  inline-size: var(--k-touch);
+  width: var(--k-touch);
+  min-width: var(--k-touch);
+  block-size: var(--k-touch);
+  height: var(--k-touch);
+  min-height: var(--k-touch);
+  padding: 0;
+  border-radius: 50%;
   background: #2a5f90;
   color: #fff;
-  font-size: 0.74rem;
-  font-weight: 900;
   line-height: 1;
+}
+
+body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .message-bubble__audio-play svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+  stroke: none;
 }
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"])

@@ -87,3 +87,6 @@ section { display: grid; gap: 12px; }
 .fold[open] summary b::after {
   transform: translateY(2px) rotate(225deg);
 }
+
+.play { display: grid; place-items: center; width: var(--k-touch); height: var(--k-touch); padding: 0; border: 0; border-radius: 50%; background: var(--color-primary-strong); color: var(--color-white); cursor: pointer; }
+.play svg { width: 18px; height: 18px; fill: currentColor; }

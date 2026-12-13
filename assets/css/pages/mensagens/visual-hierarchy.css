@@ -905,12 +905,8 @@ body.messages-page-shell button.message-bubble__audio-play:disabled {
 
 /* Cartão de áudio compacto, com largura fixa: trocar a velocidade não muda o tamanho. */
 body.messages-page-shell .message-bubble__audio {
-  grid-template-columns: 32px 64px auto 40px;
+  grid-template-columns: var(--k-touch) 64px auto 40px;
   gap: 8px;
-}
-
-body.messages-page-shell .message-bubble__audio-play {
-  width: 32px;
 }
 
 body.messages-page-shell .message-bubble__audio-meta {

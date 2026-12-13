@@ -7,12 +7,16 @@
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]
   ));
   const SPEEDS = ['1x', '1.5x', '2x'];
+  // Ícones desenhados: os caracteres de tocar e pausar viram emoji no iPhone.
+  const icon = (path) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"></path></svg>`;
+  const PLAY_ICON = icon('M8 5v14l11-7z');
+  const PAUSE_ICON = icon('M7 5h4v14H7zM13 5h4v14h-4z');
 
   // hasSource: o arquivo existe (anexo salvo); ready: já há link para tocar.
   const markup = ({ key = '', hasSource = false, ready = false, url = '', seconds = 0, durationLabel = '00:00', speed = '1x' }) => `
     <div class="message-bubble__audio"${ready ? ' data-audio-ready' : ''} data-audio-key="${escapeHtml(key)}" data-audio-seconds="${Number(seconds) || 0}">
       ${hasSource ? `<audio preload="none" data-audio-element src="${escapeHtml(url)}"></audio>` : ''}
-      ${hasSource ? `<button class="message-bubble__audio-play" type="button" data-audio-play aria-label="Ouvir áudio"${ready ? '' : ' disabled'}>▶</button>` : '<span class="message-bubble__audio-play">▶</span>'}
+      ${hasSource ? `<button class="message-bubble__audio-play" type="button" data-audio-play aria-label="Ouvir áudio"${ready ? '' : ' disabled'}>${PLAY_ICON}</button>` : `<span class="message-bubble__audio-play">${PLAY_ICON}</span>`}
       <span class="message-bubble__audio-track" data-audio-track role="slider" tabindex="0" aria-label="Posição do áudio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span>
       <span class="message-bubble__audio-meta"><span data-audio-time data-audio-total="${escapeHtml(durationLabel)}">${escapeHtml(durationLabel)}</span></span>
       <button class="message-bubble__audio-speed doke-btn doke-btn--ghost doke-btn--sm" type="button" data-audio-speed>${escapeHtml(speed)}</button>
@@ -30,7 +34,10 @@
     box.dataset.audioBound = '1';
     const timeLabel = box.querySelector('[data-audio-time]');
     const track = box.querySelector('[data-audio-track]');
-    const sync = () => { button.textContent = audio.paused ? '▶' : '⏸'; };
+    const sync = () => {
+      button.innerHTML = audio.paused ? PLAY_ICON : PAUSE_ICON;
+      button.setAttribute('aria-label', audio.paused ? 'Ouvir áudio' : 'Pausar áudio');
+    };
     // Gravações do navegador chegam sem duração no arquivo (Infinity): usa a duração informada no envio.
     const totalSeconds = () => (Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : Number(box.dataset.audioSeconds) || 0);
     const paint = () => {
