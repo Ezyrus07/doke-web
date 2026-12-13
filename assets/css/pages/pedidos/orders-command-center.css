@@ -3582,8 +3582,9 @@ body[data-page="pedidos"] [data-orders-planner] :is([data-orders-agenda-empty], 
 /* Filtros rápidos: os números que importam, tocáveis. */
 body.orders-page-shell .orders-quick-filters {
   display: flex;
-  flex-wrap: wrap;
   gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 body.orders-page-shell .orders-quick-filters[hidden] {
@@ -3591,6 +3592,7 @@ body.orders-page-shell .orders-quick-filters[hidden] {
 }
 
 body.orders-page-shell .orders-quick-filters__chip {
+  flex: none;
   min-block-size: var(--k-touch);
   padding-inline: 12px;
   border: var(--k-line);
