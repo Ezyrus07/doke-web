@@ -565,6 +565,7 @@ body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__c
 
 body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__more .order-card__context-actions {
   inset: calc(100% + var(--space-2)) 0 auto auto;
+  inline-size: max-content;
   min-inline-size: 10rem;
   max-inline-size: min(17rem, calc(100vw - 4rem));
   padding: var(--space-2);

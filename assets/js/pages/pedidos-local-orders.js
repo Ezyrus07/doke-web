@@ -574,6 +574,8 @@
     var peerRoleLabel = professionalView ? 'Cliente' : 'Profissional';
     var provider = escapeHtml(peerNameRaw);
     var initials = escapeHtml(professionalView ? order.clientInitials || getInitials(peerNameRaw) : order.providerInitials || getInitials(peerNameRaw));
+    var peerPhoto = String((professionalView ? order.clientAvatarUrl : order.providerAvatarUrl) || '');
+    var avatarContent = /^https:\/\//.test(peerPhoto) ? '<img src="' + escapeHtml(peerPhoto) + '" alt="" loading="lazy" decoding="async">' : initials;
     var title = escapeHtml(formatCardTitle(order.serviceTitle || order.service || order.title || 'Serviço solicitado'));
     var serviceImage = getServiceImage(order);
     var schedulePresentation = getSchedulePresentation(order);
@@ -695,7 +697,7 @@
           </div>
         </div>
         <div class="order-card__identity">
-          <span class="order-card__avatar doke-avatar">${initials}</span>
+          <span class="order-card__avatar doke-avatar">${avatarContent}</span>
           <span class="order-card__identity-copy">
             <p class="order-card__subtitle"><strong>${provider}</strong></p>
             ${location ? `<span class="order-card__location">${location}</span>` : ''}

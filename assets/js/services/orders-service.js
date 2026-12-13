@@ -571,18 +571,18 @@ function extractIdempotencyKey(payload, options) {
     return clone(order);
   }
 
-  // Nas telas aparece o @usuário (curto) no lugar do nome completo; sem @usuário, o nome continua.
+  // Do perfil público vêm o @usuário (no lugar do nome completo) e a foto; sem eles, ficam o nome e a inicial.
   var partyHandleCache = {};
-  function readPartyHandle(userId) {
+  function readPartyProfile(userId) {
     var id = normalizeText(userId);
     var profileService = services && services.profile;
-    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) || !profileService || typeof profileService.getById !== 'function') return Promise.resolve('');
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) || !profileService || typeof profileService.getById !== 'function') return Promise.resolve({});
     var cached = partyHandleCache[id];
     if (cached && Date.now() - cached.at < 300000) return cached.task;
     var task = Promise.resolve(profileService.getById(id)).then(function (profile) {
       var handle = normalizeText(profile && (profile.handle || profile.username)).replace(/^@+/, '');
-      return handle ? '@' + handle : '';
-    }).catch(function () { return ''; });
+      return { handle: handle ? '@' + handle : '', avatarUrl: normalizeText(profile && profile.avatarUrl) };
+    }).catch(function () { return {}; });
     partyHandleCache[id] = { at: Date.now(), task: task };
     return task;
   }
@@ -594,12 +594,15 @@ function extractIdempotencyKey(payload, options) {
     return Promise.all(orders.map(function (order) {
       if (!order || typeof order !== 'object') return order;
       return Promise.all([
-        readPartyHandle(order.professionalId || order.providerId),
-        readPartyHandle(order.clientId)
-      ]).then(function (handles) {
+        readPartyProfile(order.professionalId || order.providerId),
+        readPartyProfile(order.clientId)
+      ]).then(function (parties) {
         var next = Object.assign({}, order);
-        if (handles[0]) { next.providerName = handles[0]; next.provider = handles[0]; next.professionalName = handles[0]; }
-        if (handles[1]) { next.clientName = handles[1]; }
+        var pro = parties[0], client = parties[1];
+        if (pro.handle) { next.providerName = pro.handle; next.provider = pro.handle; next.professionalName = pro.handle; }
+        if (client.handle) { next.clientName = client.handle; }
+        if (pro.avatarUrl) next.providerAvatarUrl = pro.avatarUrl;
+        if (client.avatarUrl) next.clientAvatarUrl = client.avatarUrl;
         return next;
       });
     })).then(function (result) { return many ? result : result[0]; });
