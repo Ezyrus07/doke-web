@@ -525,7 +525,6 @@
     const summary = root.querySelectorAll('.provider-card__summary .provider-card__stat');
     if (summary[0]) summary[0].textContent = `${formatRating(service.rating)} avaliação`;
     if (summary[1]) summary[1].textContent = service.reviews || `${service.reviewsCount || 0} avaliações`;
-    if (summary[2]) summary[2].textContent = service.responseTime ? `Responde ${service.responseTime.replace(/^em\s+/i, '')}` : 'Tempo de resposta ainda não calculado';
 
     const cta = root.querySelector('.provider-card__cta');
     if (cta) cta.href = service.providerId ? `perfil.html?id=${encodeURIComponent(service.providerId)}` : 'perfil.html';

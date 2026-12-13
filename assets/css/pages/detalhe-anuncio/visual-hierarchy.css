@@ -43,7 +43,6 @@ body[data-page="detalhe-anuncio"] :is(
   .detail-spec,
   .ad-detail-stats li,
   .ad-action-card__meta > div,
-  .provider-card__stat,
   .ad-action-card__trust,
   .doke-review-metric,
   .doke-review-item,
@@ -59,7 +58,6 @@ body[data-page="detalhe-anuncio"] :is(
   .detail-spec,
   .ad-detail-stats li,
   .ad-action-card__meta > div,
-  .provider-card__stat,
   .ad-action-card__trust,
   .doke-review-metric,
   .location-card__map
@@ -69,7 +67,6 @@ body[data-page="detalhe-anuncio"] :is(
 
 body[data-page="detalhe-anuncio"] :is(
   .doke-reviews-divider,
-  .provider-card__summary,
   .ad-action-card__meta,
   .doke-review-item + .doke-review-item
 ) {
@@ -332,31 +329,6 @@ body[data-page="detalhe-anuncio"] .provider-card h2 {
   font-size: 1.08rem;
 }
 
-body[data-page="detalhe-anuncio"] .provider-card__summary {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  padding: 10px;
-  border-radius: var(--radius-base);
-  background: var(--doke-surface-subtle, #f7fafd);
-}
-
-body[data-page="detalhe-anuncio"] .provider-card__stat {
-  min-width: 0;
-  padding: 9px 8px;
-  border-radius: calc(var(--radius-base) - 2px);
-  background: #fff;
-  color: var(--color-text-soft, #5f7390);
-  font-size: 0.73rem;
-  font-weight: 700;
-  line-height: 1.35;
-  text-align: center;
-}
-
-body[data-page="detalhe-anuncio"] .provider-card__stat strong {
-  color: var(--color-heading, #08234a);
-}
-
 body[data-page="detalhe-anuncio"] .provider-card__cta {
   min-height: 46px;
 }
@@ -377,16 +349,6 @@ body[data-page="detalhe-anuncio"] .provider-card__cta {
 
   body[data-page="detalhe-anuncio"] .ad-detail-stats li {
     min-width: 0;
-  }
-}
-
-@media (max-width: 520px) {
-  body[data-page="detalhe-anuncio"] .provider-card__summary {
-    grid-template-columns: 1fr;
-  }
-
-  body[data-page="detalhe-anuncio"] .provider-card__stat {
-    text-align: left;
   }
 }
 
@@ -418,11 +380,6 @@ body[data-page="detalhe-anuncio"] .ad-detail-stats li {
 }
 
 /* Provider evidence is one confidence cluster, not three cards inside a card. */
-body[data-page="detalhe-anuncio"] .provider-card__stat {
-  padding: 8px 6px;
-  border-radius: 0;
-  background: transparent;
-}
 
 /* Hidden media must be signposted explicitly; the existing +N control becomes a truncation tile. */
 body[data-page="detalhe-anuncio"] .ad-gallery__more {
@@ -754,4 +711,18 @@ body[data-page="detalhe-anuncio"] .ad-detail-title-block {
 body[data-page="detalhe-anuncio"] .provider-card__header {
   align-items: flex-start;
   gap: var(--space-3, 12px);
+}
+
+/* Nota do prestador: uma linha de texto, sem caixas. */
+body[data-page="detalhe-anuncio"] .provider-card__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--color-text-soft, #5f7390);
+  font-size: var(--k-text-small);
+}
+
+body[data-page="detalhe-anuncio"] .provider-card__stat--rating {
+  color: var(--color-heading, #08234a);
+  font-weight: var(--k-bold);
 }

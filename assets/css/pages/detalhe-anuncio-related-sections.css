@@ -59,8 +59,6 @@ body[data-page="detalhe-anuncio"] :is(
   font-size: var(--doke-section-title-size, clamp(1.05rem, 1.55vw, 1.45rem));
   font-weight: var(--doke-section-title-weight, 800);
   line-height: var(--doke-section-title-line, 1.16);
-  letter-spacing: var(--doke-section-title-letter, 0);
-  text-transform: uppercase;
   text-wrap: balance;
 }
 
@@ -116,12 +114,10 @@ body[data-page="detalhe-anuncio"] :is(
   .detail-section--ad-publications,
   .detail-section--similar-ads
 ) .detail-related-section-heading .section-heading__title.home-section-title {
-  color: #2f5f94;
-  font-size: 0.92rem;
-  font-weight: 800;
+  color: var(--color-heading, #08234a);
+  font-size: var(--k-text-body);
+  font-weight: var(--k-bold);
   line-height: 1.1;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
 }
 
 /* Do not redefine .section-heading__link here; section action sizing, color, radius,
@@ -264,11 +260,10 @@ body[data-page="detalhe-anuncio"] :is(
     .detail-section--ad-publications,
     .detail-section--similar-ads
   ) .detail-related-section-heading .section-heading__title.home-section-title {
-    font-size: 13px;
+    font-size: var(--k-text-body);
     line-height: 1.15;
-    font-weight: 850;
-    letter-spacing: 0.06em;
-    color: #315a82;
+    font-weight: var(--k-bold);
+    color: var(--color-heading, #08234a);
   }
 }
 
@@ -277,11 +272,11 @@ body[data-page="detalhe-anuncio"] :is(
    internal section titles with the same compact section-heading language used
    by the index. */
 body[data-page="detalhe-anuncio"] {
-  --detail-section-title-color: #2f5f94;
-  --detail-section-title-size: 0.92rem;
+  --detail-section-title-color: var(--color-heading, #08234a);
+  --detail-section-title-size: var(--k-text-body);
   --detail-section-title-weight: 800;
   --detail-section-title-line: 1.1;
-  --detail-section-title-letter: 0.11em;
+  --detail-section-title-letter: 0;
 }
 
 body[data-page="detalhe-anuncio"] :is(
@@ -317,8 +312,6 @@ body[data-page="detalhe-anuncio"] :is(.detail-section__header, .detail-section__
   font-size: var(--detail-section-title-size);
   font-weight: var(--detail-section-title-weight);
   line-height: var(--detail-section-title-line);
-  letter-spacing: var(--detail-section-title-letter);
-  text-transform: uppercase;
   text-wrap: balance;
 }
 
@@ -328,11 +321,9 @@ body[data-page="detalhe-anuncio"] :is(
 ) .detail-eyebrow {
   margin: 0 0 0.32rem;
   color: #526b89;
-  font-size: 0.78rem;
-  font-weight: 900;
+  font-size: var(--k-text-caption);
+  font-weight: var(--k-bold);
   line-height: 1.1;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 body[data-page="detalhe-anuncio"] .doke-reviews-title {
@@ -340,8 +331,6 @@ body[data-page="detalhe-anuncio"] .doke-reviews-title {
   font-size: var(--detail-section-title-size);
   font-weight: var(--detail-section-title-weight);
   line-height: var(--detail-section-title-line);
-  letter-spacing: var(--detail-section-title-letter);
-  text-transform: uppercase;
 }
 
 body[data-page="detalhe-anuncio"] .ad-detail-title-block h1,
@@ -354,11 +343,8 @@ body[data-page="detalhe-anuncio"] .location-card h2 {
 
 @media (max-width: 760px) {
   body[data-page="detalhe-anuncio"] {
-    --detail-section-title-size: 13px;
     --detail-section-title-weight: 850;
     --detail-section-title-line: 1.15;
-    --detail-section-title-letter: 0.06em;
-    --detail-section-title-color: #315a82;
   }
 
   body[data-page="detalhe-anuncio"] :is(.detail-section__header, .detail-section__header--row) {
@@ -538,11 +524,9 @@ body[data-page="detalhe-anuncio"] .detail-related-workers .video-card--four {
   body[data-page="detalhe-anuncio"] .ad-detail-title-block .detail-eyebrow {
     margin: 0 0 5px;
     color: #2f5f94;
-    font-size: 0.76rem;
-    font-weight: 900;
+    font-size: var(--k-text-caption);
+    font-weight: var(--k-bold);
     line-height: 1.1;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
   }
 
   body[data-page="detalhe-anuncio"] .ad-detail-title-block h1 {
@@ -800,22 +784,6 @@ body[data-page="detalhe-anuncio"] .detail-related-workers .video-card--four {
     border-radius: var(--radius-base);
   }
 
-  body[data-page="detalhe-anuncio"] .provider-card__summary {
-    display: flex;
-    flex-flow: row nowrap;
-    gap: 8px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  body[data-page="detalhe-anuncio"] .provider-card__summary::-webkit-scrollbar {
-    display: none;
-  }
-
-  body[data-page="detalhe-anuncio"] .provider-card__summary .provider-card__stat {
-    flex: 0 0 auto;
-  }
-
   body[data-page="detalhe-anuncio"] .provider-card__cta {
     justify-self: start;
     min-height: 42px;
@@ -833,16 +801,12 @@ body[data-page="detalhe-anuncio"] .detail-related-workers .video-card--four {
 }
 
 @media (max-width: 390px) {
-  body[data-page="detalhe-anuncio"] .provider-card__summary {
-    flex-wrap: wrap;
-  }
 
   body[data-page="detalhe-anuncio"] .provider-card__cta {
     justify-self: stretch;
     width: 100%;
   }
 }
-
 
 /* Detail anuncio — narrow content parity correction.
    Root cause: old mobile refinement blocks in detalhe-anuncio.css still hid
@@ -872,11 +836,9 @@ body[data-page="detalhe-anuncio"] .detail-related-workers .video-card--four {
   body[data-page="detalhe-anuncio"] .detail-section--service-details .detail-eyebrow {
     margin: 0;
     color: var(--color-text-muted, #70819a);
-    font-size: 0.72rem;
-    font-weight: 900;
+    font-size: var(--k-text-caption);
+    font-weight: var(--k-bold);
     line-height: 1.1;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
   }
 
   body[data-page="detalhe-anuncio"] .detail-section--description h2,
@@ -886,10 +848,9 @@ body[data-page="detalhe-anuncio"] .detail-related-workers .video-card--four {
     display: block;
     margin: 0;
     color: var(--color-heading, #08234a);
-    font-size: clamp(1.02rem, 3.4vw, 1.16rem);
-    font-weight: 900;
+    font-size: var(--k-text-body);
+    font-weight: var(--k-bold);
     line-height: 1.18;
-    letter-spacing: -0.03em;
   }
 
   body[data-page="detalhe-anuncio"] #descricao-title + p,
@@ -952,18 +913,16 @@ body[data-page="detalhe-anuncio"] .detail-related-workers .video-card--four {
     display: block;
     margin-bottom: 6px;
     color: var(--color-text-soft, #5f7390);
-    font-size: 0.68rem;
-    font-weight: 900;
+    font-size: var(--k-text-caption);
+    font-weight: var(--k-bold);
     line-height: 1.1;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
   }
 
   body[data-page="detalhe-anuncio"] .detail-spec strong {
     display: block;
     color: var(--color-heading, #08234a);
-    font-size: 0.88rem;
-    font-weight: 900;
+    font-size: var(--k-text-small);
+    font-weight: var(--k-bold);
     line-height: 1.2;
   }
 }
