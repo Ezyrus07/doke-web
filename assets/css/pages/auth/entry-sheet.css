@@ -70,9 +70,9 @@ body:is(.auth-page--login, .auth-page--signup) .auth-copy h1 {
 body:is(.auth-page--login, .auth-page--signup) .auth-form {
   position: relative;
   align-content: start;
-  gap: 12px;
+  gap: 16px;
   margin-top: -40px;
-  padding: 32px 24px 28px;
+  padding: 32px 28px 28px;
   border-radius: 40px;
   background: var(--color-white);
 }
@@ -88,9 +88,13 @@ body:is(.auth-page--login, .auth-page--signup) .auth-providers {
 }
 
 body:is(.auth-page--login, .auth-page--signup) .auth-provider {
-  display: grid;
-  place-content: center;
-  min-height: 54px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  align-content: center;
+  column-gap: 6px;
+  min-height: 48px;
   border: 1px solid var(--auth-product-border-strong);
   border-radius: var(--k-radius-pill);
   color: var(--color-text-muted);
@@ -155,6 +159,7 @@ body.auth-page--signup .auth-button {
     padding: 0;
   }
 
+  /* A cor fica só na faixa de cima: atrás do formulário é branco, sem faixa sobrando embaixo. */
   body:is(.auth-page--login, .auth-page--signup) .auth-card {
     display: flex;
     flex-direction: column;
@@ -162,11 +167,14 @@ body.auth-page--signup .auth-button {
     max-width: none;
     padding: 0;
     border-radius: 0;
+    background: var(--color-white);
   }
 
   body:is(.auth-page--login, .auth-page--signup) .auth-copy {
     flex: none;
+    height: 170px;
     margin: 0;
+    background: var(--auth-accent);
   }
 
   body:is(.auth-page--login, .auth-page--signup) .auth-form {
@@ -178,6 +186,18 @@ body.auth-page--signup .auth-button {
 
 @media (max-width: 390px) {
   body:is(.auth-page--login, .auth-page--signup) .auth-card {
+    padding-inline: 0;
+  }
+}
+
+/* Telas muito estreitas: margem menor para "Lembrar de mim" e "Esqueci a senha" ficarem na mesma linha. */
+@media (max-width: 340px) {
+  body:is(.auth-page--login, .auth-page--signup) .auth-form {
+    padding-inline: 16px;
+  }
+
+  body:is(.auth-page--login, .auth-page--signup) .auth-meta-row {
+    gap: 8px;
     padding-inline: 0;
   }
 }
