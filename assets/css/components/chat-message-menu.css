@@ -65,7 +65,7 @@
   justify-content: flex-start;
   gap: 12px;
   inline-size: 100%;
-  min-block-size: 40px;
+  min-block-size: var(--k-touch);
   padding: 0 12px;
   border: 0;
   border-radius: 10px;
@@ -76,6 +76,7 @@
   font-size: 14px;
   font-weight: 600;
   text-align: start;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -94,6 +95,35 @@
   stroke-linejoin: round;
 }
 
+/* Cada ação tem a sua cor no ícone; o que apaga fica vermelho por inteiro. */
+.doke-chat-menu__item:is([data-chat-menu-action="profile"], [data-chat-menu-action="search"]) svg {
+  stroke: var(--color-primary);
+}
+
+.doke-chat-menu__item[data-chat-menu-action="pin"] svg {
+  stroke: var(--color-accent);
+}
+
+.doke-chat-menu__item[data-chat-menu-action="mute"] svg {
+  stroke: var(--color-warning-strong);
+}
+
+.doke-chat-menu__item[data-chat-menu-action="unread"] svg {
+  stroke: var(--color-secondary);
+}
+
+.doke-chat-menu__item[data-chat-menu-action="archive"] svg {
+  stroke: var(--color-text-muted);
+}
+
+.doke-chat-menu__item:is([data-chat-menu-action="hide"], [data-chat-menu-action="remove"]) {
+  color: var(--color-danger-strong);
+}
+
+.doke-chat-menu__item:is([data-chat-menu-action="hide"], [data-chat-menu-action="remove"]) svg {
+  stroke: var(--color-danger-strong);
+}
+
 .doke-chat-menu__item:is(:hover, :focus-visible) {
   background: rgba(36, 95, 150, 0.08);
   outline: 0;
@@ -101,6 +131,10 @@
 
 .doke-chat-menu__item:active {
   background: rgba(36, 95, 150, 0.14);
+}
+
+.doke-chat-menu__item:is([data-chat-menu-action="hide"], [data-chat-menu-action="remove"]):is(:hover, :focus-visible, :active) {
+  background: var(--color-danger-soft);
 }
 
 /* Seta no canto da bolha: aparece com o mouse em cima; no toque, o toque longo abre o menu. */

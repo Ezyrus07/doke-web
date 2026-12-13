@@ -106,3 +106,11 @@ section { display: grid; gap: 12px; }
 .line span:not(.avatar) { display: grid; }
 .line b { color: var(--color-heading); font-size: var(--k-text-small); font-weight: var(--k-bold); }
 .line small { color: var(--color-text-muted); font-size: var(--k-text-small); }
+
+.menu { display: grid; max-width: 260px; padding: 8px; }
+.menu button { display: flex; align-items: center; gap: 12px; min-height: var(--k-touch); padding: 0 12px; border: 0; border-radius: var(--k-radius-control); background: transparent; color: var(--color-text); font: var(--k-semibold) var(--k-text-small) Poppins, system-ui, sans-serif; text-align: start; cursor: pointer; }
+.menu svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.menu .c-primary { stroke: var(--color-primary); }
+.menu .c-pin { stroke: var(--color-accent); }
+.menu .c-wait { stroke: var(--color-warning-strong); }
+.menu .danger { color: var(--color-danger-strong); }
