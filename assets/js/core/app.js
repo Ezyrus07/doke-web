@@ -1030,6 +1030,19 @@ const ensureHeaderSearchDisclosure = (trigger) => {
     form.setAttribute("data-header-search-disclosure", "");
   }
 
+  if (!form.querySelector(".home-side-meta__search-close")) {
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "home-side-meta__search-close doke-close-button doke-icon-btn doke-icon-btn--flat";
+    close.setAttribute("aria-label", "Fechar busca");
+    close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>';
+    close.addEventListener("click", () => clearHeaderSearch(form));
+    form.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") clearHeaderSearch(form);
+    });
+    form.append(close);
+  }
+
   if (!form.getAttribute("action") && !form.querySelector("[data-notifications-search], [data-community-search]")) {
     form.setAttribute("action", "resultados.html");
   }
@@ -1045,6 +1058,16 @@ const setHeaderSearchExpanded = (form, expanded) => {
   form.toggleAttribute("data-search-expanded", expanded);
   header?.classList.toggle("is-search-expanded", expanded);
   trigger?.setAttribute("aria-expanded", expanded ? "true" : "false");
+};
+
+// Limpa o texto (avisando a lista que filtra por ele) e fecha o campo.
+const clearHeaderSearch = (form) => {
+  const input = form.querySelector("input[type='search'], input[type='text']");
+  if (input?.value) {
+    input.value = "";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  setHeaderSearchExpanded(form, false);
 };
 
 const closeHeaderSearchDisclosures = (except = null) => {

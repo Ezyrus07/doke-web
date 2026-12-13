@@ -412,7 +412,6 @@
     // A lupa do topo abre um campo que filtra a própria lista.
     const setHeaderSearchExpanded = (expanded) => {
       // As mesmas classes que o cabeçalho padrão usa para abrir o campo.
-      headerSearchForm?.classList.toggle('is-open', expanded);
       headerSearchForm?.classList.toggle('is-expanded', expanded);
       headerSearchTrigger?.setAttribute('aria-expanded', expanded ? 'true' : 'false');
       if (expanded) window.setTimeout(() => headerSearchInput?.focus(), 0);
