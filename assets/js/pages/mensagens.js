@@ -3523,8 +3523,7 @@
           </div>
         </section>
       ` : "") + renderedMessages.map((message) => `
-        <article class="message-row has-author-avatar${message.mine ? " message-row--me" : ""}${isFinancialMessage(conversation, message) ? " message-row--charge" : ""}${message.groupStart ? " is-message-group-start" : " is-message-group-continuation"}" data-message-index="${message.originalIndex}">
-          ${renderMessageAuthorAvatar(message.resolvedAuthor, message.mine ? "" : getPeerProfileUrl(conversation))}
+        <article class="message-row${message.mine ? " message-row--me" : ""}${isFinancialMessage(conversation, message) ? " message-row--charge" : ""}${message.groupStart ? " is-message-group-start" : " is-message-group-continuation"}" data-message-index="${message.originalIndex}">
           <div class="message-bubble doke-selectable-card${message.mine ? " message-bubble--me" : ""}${message.type === "image" ? " message-bubble--image-only" : ""}${isFinancialMessage(conversation, message) ? " message-bubble--charge" : ""}${message.pinned ? " is-message-pinned" : ""}${selectedMessageIndexes.has(message.originalIndex) ? " is-selected" : ""}" data-message-bubble data-message-index="${message.originalIndex}" role="${message.deliveryState ? 'group' : 'option'}" tabindex="0" ${message.deliveryState ? 'aria-label="Mensagem enviada por você"' : `aria-selected="${selectedMessageIndexes.has(message.originalIndex) ? "true" : "false"}"`}>
             ${window.DokeChatMenu.triggerMarkup()}
             <div class="message-bubble__meta">
@@ -3538,7 +3537,7 @@
               <span>${escapeHtml(String(message.replyTo.text || "").slice(0, 72))}</span>
             </div>` : ""}
             ${message.forwardedFrom ? `<div class="message-bubble__forwarded">Encaminhada de ${escapeHtml(message.forwardedFrom)}</div>` : ""}
-            ${message.type === "audio" ? window.DokeChatAudio.markup({ key: message.originalIndex, hasSource: Boolean(message.attachment?.path), ready: Boolean(message.attachment?.url), url: message.attachment?.url || "", seconds: Number(message.attachment?.duration) || 0, durationLabel: message.duration || "00:00", speed: message.speed || "1x" }) : message.type === "image" ? renderMessageImageAttachment(message) : message.type === "attachment" ? renderMessageFileAttachment(message) : `<p>${escapeHtml(message.text)}</p>`}
+            ${message.type === "audio" ? `<div class="message-bubble__voice">${renderMessageAuthorAvatar(message.resolvedAuthor, message.mine ? "" : getPeerProfileUrl(conversation))}${window.DokeChatAudio.markup({ key: message.originalIndex, hasSource: Boolean(message.attachment?.path), ready: Boolean(message.attachment?.url), url: message.attachment?.url || "", seconds: Number(message.attachment?.duration) || 0, durationLabel: message.duration || "00:00", speed: message.speed || "1x" })}</div>` : message.type === "image" ? renderMessageImageAttachment(message) : message.type === "attachment" ? renderMessageFileAttachment(message) : `<p>${escapeHtml(message.text)}</p>`}
             ${renderMessageDelivery(message)}
             ${(message.pinned || message.editedAt) ? `<div class="message-bubble__flags">${message.pinned ? `<span class="message-bubble__flag"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg>Fixada</span>` : ""}${message.editedAt ? `<span class="message-bubble__flag">Editada</span>` : ""}</div>` : ""}
             ${renderMessageReactions(message, message.originalIndex)}

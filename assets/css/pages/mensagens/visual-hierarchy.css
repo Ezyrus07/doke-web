@@ -919,7 +919,7 @@ body.messages-page-shell button.message-bubble__audio-play:disabled {
 /* Cartão de áudio compacto, com largura fixa: trocar a velocidade não muda o tamanho. */
 body.messages-page-shell .message-bubble__audio {
   grid-template-columns: 32px minmax(64px, 1fr) auto 32px;
-  min-inline-size: min(230px, 100%);
+  min-inline-size: 0;
   gap: 8px;
 }
 
