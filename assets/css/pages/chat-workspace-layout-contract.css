@@ -438,8 +438,7 @@ body[data-page="comunidade-interna"] .community-room-layout {
   font-weight: var(--k-bold);
 }
 
-.messages-order-card,
-.messages-selection-bar {
+.messages-order-card{
   margin: 16px 22px 0;
   padding: 16px;
   border: 1px solid var(--chat-border);
@@ -447,8 +446,7 @@ body[data-page="comunidade-interna"] .community-room-layout {
   background: #f8fbff;
 }
 
-.messages-order-card__head,
-.messages-selection-bar {
+.messages-order-card__head{
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -474,8 +472,7 @@ body[data-page="comunidade-interna"] .community-room-layout {
 .messages-thread-empty[hidden],
 .messages-reply-preview[hidden],
 .messages-audio-draft[hidden],
-.messages-image-draft[hidden],
-.messages-selection-bar[hidden] {
+.messages-image-draft[hidden]{
   display: none;
 }
 
@@ -688,7 +685,6 @@ body[data-page="comunidade-interna"] .community-room-layout {
   box-shadow: var(--chat-shadow);
 }
 
-
 @media (max-width: 1023px) {
   body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .messages-shell-content,
   body[data-page="comunidade-interna"] .community-room-shell {
@@ -765,8 +761,7 @@ body[data-page="comunidade-interna"] .community-room-layout {
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
 
-  .messages-order-card,
-  .messages-selection-bar {
+  .messages-order-card{
     margin-inline: 14px;
   }
 
@@ -798,7 +793,6 @@ body[data-page="comunidade-interna"] .community-room-layout {
     display: none;
   }
 }
-
 
 /* Chat workspace visual base v2.
  * Scope: mensagens.html and comunidade-interna.html after legacy boot removal.
@@ -1008,7 +1002,6 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages
   }
 }
 
-
 /* Chat visual base v3 — keep state announcers out of the split grid.
  * The loading/empty/error live region is semantic only; as a direct child of
  * .messages-app it was occupying the first grid column and pushing the real
@@ -1054,7 +1047,6 @@ body[data-page="mensagens"] .messages-app > [data-state-region] {
     grid-row: 1;
   }
 }
-
 
 /* Chat workspace desktop composition and scroll ownership.
  * Keep the new chat foundation, but make the desktop app feel intentional:
@@ -1126,7 +1118,6 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
     overflow: auto;
   }
 }
-
 
 /* Chat visual composition v5 — sidebar flow stabilization.
  * Keep chat-workspace-layout-contract focused on layout: the sidebar becomes a normal
@@ -1460,8 +1451,6 @@ body[data-page="mensagens"] .messages-order-card__button--ghost {
     border-radius: var(--k-radius-card);
   }
 
-
-
   body[data-page="mensagens"] .messages-order-card__facts {
     grid-template-columns: 1fr;
     gap: 10px;
@@ -1474,7 +1463,6 @@ body[data-page="mensagens"] .messages-order-card__button--ghost {
     text-align: left;
   }
 }
-
 
 /* Contrast-first composer: the input rail uses fill contrast, not inset stroke. */
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-composer__field, .community-room-composer__field),

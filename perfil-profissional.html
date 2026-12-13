@@ -24,7 +24,7 @@
     />
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
     <link
-      href="assets/css/pages/professional-profile-editor.css?v=20261213-busca-v2"
+      href="assets/css/pages/professional-profile-editor.css?v=20261213-selbar-v2"
       rel="stylesheet"
     />
     <link
@@ -790,30 +790,24 @@
                   </div>
                 </section>
                 <div
-                  class="profile-service-selection-bar"
+                  class="doke-selection-bar"
                   data-profile-service-selection-bar
                   hidden
                   aria-live="polite"
                 >
-                  <strong data-profile-service-selection-count
+                  <strong class="doke-selection-bar__count" data-profile-service-selection-count
                     >0 selecionados</strong
                   >
-                  <div class="profile-service-selection-bar__actions">
+                  <div class="doke-selection-bar__actions">
                     <button
-                      class="doke-btn doke-btn--danger doke-btn--sm"
+                      class="doke-btn doke-btn--danger"
                       type="button"
                       data-profile-service-bulk-archive
                     >
-                      Arquivar selecionados
-                    </button>
-                    <button
-                      class="doke-btn doke-btn--ghost doke-btn--sm"
-                      type="button"
-                      data-profile-service-selection-cancel
-                    >
-                      Cancelar
+                      Arquivar
                     </button>
                   </div>
+                  <button class="doke-selection-bar__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-profile-service-selection-cancel aria-label="Fechar seleção"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
                 </div>
                 <div
                   aria-label="Serviços publicados"

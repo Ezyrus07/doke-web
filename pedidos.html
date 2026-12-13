@@ -15,7 +15,7 @@
   />
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2" defer></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
-  <link rel="stylesheet" href="assets/css/pages/pedidos-foundation.css?v=20261213-busca-v2">
+  <link rel="stylesheet" href="assets/css/pages/pedidos-foundation.css?v=20261213-selbar-v2">
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3" defer></script>
   <script src="assets/js/ui/system-dialog.js?v=20261213-dialogo-v1" defer></script>
@@ -229,15 +229,15 @@
         </div>
        </section>
 
-               <div class="orders-selection-bar" id="orders-selection-bar" data-orders-selection-bar role="region" aria-label="Pedidos selecionados" hidden>
-        <strong class="orders-selection-bar__count" data-orders-select-summary aria-live="polite">Toque nos pedidos</strong>
-        <div class="orders-selection-bar__actions">
+               <div class="doke-selection-bar" id="orders-selection-bar" data-orders-selection-bar role="region" aria-label="Pedidos selecionados" hidden>
+        <strong class="doke-selection-bar__count" data-orders-select-summary aria-live="polite">Toque nos pedidos</strong>
+        <div class="doke-selection-bar__actions">
          <button class="doke-btn doke-btn--ghost" type="button" data-orders-select-all>Marcar todos</button>
          <button class="doke-btn doke-btn--primary" type="button" data-orders-open-selected hidden>Ver pedido</button>
          <button class="doke-btn doke-btn--tonal" type="button" data-orders-open-chat-selected hidden>Conversa</button>
          <button class="doke-btn doke-btn--tonal" type="button" data-orders-remove-selected hidden>Remover</button>
         </div>
-        <button class="orders-selection-bar__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-doke-panel-close aria-label="Fechar seleção">
+        <button class="doke-selection-bar__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-doke-panel-close aria-label="Fechar seleção">
          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
        </div>

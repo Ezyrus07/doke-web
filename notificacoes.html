@@ -11,7 +11,7 @@
  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
    <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2" defer></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
-  <link rel="stylesheet" href="assets/css/pages/notificacoes-foundation.css?v=20261213-busca-v2">
+  <link rel="stylesheet" href="assets/css/pages/notificacoes-foundation.css?v=20261213-selbar-v2">
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <link rel="stylesheet" href="assets/css/components/domain/doke-domain-cards.css?v=20261213-pedidos-foto-v1">
   <link rel="stylesheet" href="assets/css/components/flows/doke-product-flows.css?v=20261210-a90149881bf0">
@@ -67,7 +67,7 @@
           </svg>
           <span>Filtros</span>
          </button>
-         <button class="page-header-context__action doke-btn doke-btn--ghost doke-btn--sm" type="button" data-notifications-select-toggle aria-expanded="false" aria-controls="notifications-select-panel">
+         <button class="page-header-context__action doke-btn doke-btn--ghost doke-btn--sm" type="button" data-notifications-select-toggle aria-expanded="false" aria-controls="notifications-selection-bar">
           <svg viewBox="0 0 24 24" aria-hidden="true">
            <rect x="4" y="4" width="16" height="16" rx="3"></rect>
            <path d="m8.5 12 2.5 2.5 4.5-5"></path>
@@ -180,31 +180,18 @@
          </div>
          </div>
 
-        <div class="doke-mobile-action-panel doke-mobile-action-panel--select doke-overlay-panel" id="notifications-select-panel" data-notifications-select-panel hidden>
-         <span class="doke-mobile-action-panel__handle" aria-hidden="true"></span>
-         <div class="doke-mobile-action-panel__head">
-          <div>
-           <span class="doke-mobile-action-panel__eyebrow">Selecionar</span>
-           <strong data-notifications-select-summary>0 selecionados</strong>
-           <p>Use seleção em lote sem alterar o layout da lista.</p>
-          </div>
-          <button class="doke-mobile-action-panel__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-doke-panel-close aria-label="Fechar seleção">
-           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-          </button>
-         </div>
-         <div class="doke-mobile-selection-stack" role="group" aria-label="Ações de seleção de notificações">
-          <button class="doke-mobile-selection-action doke-btn" type="button" data-notifications-select-mode="manual" aria-pressed="false"><span>Manual</span><strong>Selecionar tocando nos cards</strong></button>
-          <button class="doke-mobile-selection-action doke-btn" type="button" data-notifications-select-mode="all" aria-pressed="false"><span>Rápido</span><strong>Selecionar visíveis</strong></button>
-         </div>
-         <div class="doke-mobile-action-panel__footer">
-          <button class="doke-mobile-panel-button doke-mobile-panel-button--primary doke-btn doke-btn--primary" type="button" data-notifications-open-selected disabled>Abrir item</button>
-          <button class="doke-mobile-panel-button doke-btn doke-btn--ghost" type="button" data-notifications-open-chat-selected disabled>Abrir chat</button>
-          <button class="doke-mobile-panel-button doke-mobile-panel-button--ghost doke-btn doke-btn--ghost" type="button" data-notifications-clear-selected disabled>Limpar</button>
-         </div>
-        </div>
 
        </div>
       </section>
+        <div class="doke-selection-bar" id="notifications-selection-bar" data-notifications-selection-bar role="region" aria-label="Notificações selecionadas" hidden>
+         <strong class="doke-selection-bar__count" data-notifications-select-summary aria-live="polite">Toque nas notificações</strong>
+         <div class="doke-selection-bar__actions">
+          <button class="doke-btn doke-btn--ghost" type="button" data-notifications-select-all>Marcar todas</button>
+          <button class="doke-btn doke-btn--primary" type="button" data-notifications-open-selected hidden>Abrir</button>
+          <button class="doke-btn doke-btn--tonal" type="button" data-notifications-open-chat-selected hidden>Conversa</button>
+         </div>
+         <button class="doke-selection-bar__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-doke-panel-close aria-label="Fechar seleção"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
 
 
        <section class="notifications-settings-panel doke-notification-card" id="notifications-settings-panel" data-notifications-settings-panel hidden aria-label="Preferências de notificações">
@@ -304,7 +291,7 @@
   <script src="assets/js/core/notification-center.js?v=20261212-conversation-menu-v1" defer></script>
   <script src="assets/js/services/auth-service.js?v=20260622-auth-surface-ready-v1" defer></script>
 <script src="assets/js/services/account-access-service.js?v=20260719-auth-fast-guard-v1" defer></script>
-<script src="assets/js/pages/notificacoes.js?v=20261213-menu-padrao-v1" defer></script>
+<script src="assets/js/pages/notificacoes.js?v=20261213-selbar-v1" defer></script>
   <script src="assets/js/services/mock-data-service.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/services/profile-service.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/services/search-service.js?v=20260501-stage31-domain-services" defer></script>

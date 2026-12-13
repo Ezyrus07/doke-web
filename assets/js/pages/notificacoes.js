@@ -61,12 +61,11 @@
     let filtersReturnFocus = null;
     const headerControls = root.querySelector('.notifications-page-header__controls');
     const selectToggles = [...document.querySelectorAll('[data-notifications-select-toggle]')];
-    const selectPanel = root.querySelector('[data-notifications-select-panel]');
+    const selectionBar = root.querySelector('[data-notifications-selection-bar]');
     const selectSummary = root.querySelector('[data-notifications-select-summary]');
-    const selectModeButtons = [...root.querySelectorAll('[data-notifications-select-mode]')];
+    const selectAllButton = root.querySelector('[data-notifications-select-all]');
     const openSelectedButton = root.querySelector('[data-notifications-open-selected]');
     const openChatSelectedButton = root.querySelector('[data-notifications-open-chat-selected]');
-    const clearSelectedButton = root.querySelector('[data-notifications-clear-selected]');
     const settingsToggle = root.querySelector('[data-notifications-settings-toggle]');
     const settingsPanel = root.querySelector('[data-notifications-settings-panel]');
     const settingsClose = root.querySelector('[data-notifications-settings-close]');
@@ -657,7 +656,7 @@
 
     const syncContextPanelHost = () => {
       if (!headerControls) return;
-      [filtersPanel, selectPanel].filter(Boolean).forEach((panel) => {
+      [filtersPanel].filter(Boolean).forEach((panel) => {
         if (panel.parentElement !== headerControls) headerControls.appendChild(panel);
       });
     };
@@ -741,26 +740,22 @@
     };
 
     const closeSelectPanel = () => {
-      if (!selectPanel) return;
-      selectPanel.hidden = true;
-      selectPanel.setAttribute('hidden', '');
+      if (!selectionBar) return;
+      selectionBar.hidden = true;
+      selectionBar.setAttribute('hidden', '');
       setToggleExpanded(selectToggles, false);
       if (selectionEnabled) setSelectionEnabled(false);
       syncHeaderControls();
     };
 
     const openSelectPanel = () => {
-      if (!selectPanel) return;
-      syncContextPanelHost();
-      if (headerControls) headerControls.hidden = false;
-      selectPanel.hidden = false;
-      selectPanel.removeAttribute('hidden');
+      if (!selectionBar) return;
+      selectionBar.hidden = false;
       setToggleExpanded(selectToggles, true);
       closeFiltersPanel();
-      if (headerControls) headerControls.hidden = false;
       setSelectionEnabled(true);
       syncHeaderControls();
-      revealContextPanel();
+      syncSelectedActions();
     };
 
     const clearSelection = () => {
@@ -781,10 +776,11 @@
       const selected = selectedCards();
       const count = selected.length;
       const hasConversation = selected.some((card) => (card.dataset.catégory || '').split(/\s+/).includes('messages'));
-      if (selectSummary) selectSummary.textContent = `${count} selecionado${count === 1 ? '' : 's'}`;
-      if (openSelectedButton) openSelectedButton.disabled = count === 0;
-      if (openChatSelectedButton) openChatSelectedButton.disabled = count === 0 || !hasConversation;
-      if (clearSelectedButton) clearSelectedButton.disabled = count === 0;
+      const visible = refreshCards().filter((card) => !card.hidden && card.dataset.dismissed !== 'true').length;
+      if (selectSummary) selectSummary.textContent = count ? `${count} selecionada${count === 1 ? '' : 's'}` : 'Toque nas notificações';
+      if (selectAllButton) selectAllButton.hidden = count >= visible;
+      if (openSelectedButton) openSelectedButton.hidden = count === 0;
+      if (openChatSelectedButton) openChatSelectedButton.hidden = count === 0 || !hasConversation;
     };
 
     const setSelectionEnabled = (enabled) => {
@@ -891,7 +887,6 @@
       if (filterStatusStack) filterStatusStack.hidden = !showStatusStack && (!filtersPanel || filtersPanel.hidden);
       const hasOpenPanel = Boolean(
         (filtersPanel && !filtersPanel.hidden)
-        || (selectPanel && !selectPanel.hidden)
       );
       const showControls = Boolean(hasOpenPanel || showStatusStack);
       if (headerControls) headerControls.hidden = !showControls;
@@ -908,7 +903,7 @@
     };
 
     const toggleSelectPanel = () => {
-      const willOpen = !selectPanel || selectPanel.hidden;
+      const willOpen = !selectionBar || selectionBar.hidden;
       closeFiltersPanel();
       if (willOpen) {
         openSelectPanel();
@@ -1025,18 +1020,12 @@
       });
     });
 
-    selectModeButtons.forEach((button) => button.addEventListener('click', () => {
-      const mode = button.dataset.notificationsSelectMode || 'single';
-      setSelectionEnabled(true);
-      clearSelection();
-      if (mode === 'all') {
-        refreshCards().forEach((card) => {
-          if (card.dataset.dismissed !== 'true' && !card.hidden) setCardSelected(card, true);
-        });
-      }
+    selectAllButton?.addEventListener('click', () => {
+      refreshCards().forEach((card) => {
+        if (card.dataset.dismissed !== 'true' && !card.hidden) setCardSelected(card, true);
+      });
       syncSelectedActions();
-      openSelectPanel();
-    }));
+    });
 
     settingsToggle?.addEventListener('click', () => {
       if (!settingsPanel) return;
@@ -1171,10 +1160,6 @@
       openSelectedCard('messages');
     });
 
-    clearSelectedButton?.addEventListener('click', () => {
-      clearSelection();
-      syncSelectedActions();
-    });
 
     let notificationMenuSequence = 0;
     const bindContextActions = (card) => {
@@ -1287,8 +1272,8 @@
         if (!clickedInsideFilters && !clickedFiltersToggle) closeFiltersPanel();
       }
 
-      if (selectPanel && !selectPanel.hidden) {
-        const clickedInsideSelect = target.closest('[data-notifications-select-panel]');
+      if (selectionBar && !selectionBar.hidden) {
+        const clickedInsideSelect = target.closest('[data-notifications-selection-bar]');
         const clickedSelectToggle = target.closest('[data-notifications-select-toggle], [data-shell-select]');
         if (!clickedInsideSelect && !clickedSelectToggle && !target.closest('.notification-card')) {
           closeSelectPanel();

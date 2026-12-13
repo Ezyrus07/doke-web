@@ -36,39 +36,7 @@
  * card controls and topbar actions remain governed by their original components.
  */
 @media (max-width:760px){
-  :where(
-    button,
-    .button,
-    .btn,
-    .results-button,
-    .detail-button,
-    .budget-button,
-    .home-address-modal__button,
-    .home-order-feedback__button,
-    .community-action-modal__button,
-    .community-card-v2__button,
-    .community-request-form__button,
-    .order-card__button,
-    .orders-empty__button,
-    .messages-selection-bar__button,
-    .payment-primary-button,
-    .payment-secondary-button,
-    .profile-edit-media__button,
-    .profile-edit-modal__action,
-    .filter-action,
-    .communities-load-more__button,
-    .detail-offer-button,
-    .auth-button
-  ){
-    min-height:var(--doke-action-mobile-height);
-    border-radius:var(--doke-action-mobile-radius);
-    font-size:.88rem;
-    line-height:1;
-    font-weight:700;
-    max-width:100%;
-    white-space:nowrap;
-    -webkit-tap-highlight-color:transparent;
-  }
+
 
   :where(
     .button--small,

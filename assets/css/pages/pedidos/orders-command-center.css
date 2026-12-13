@@ -2206,67 +2206,6 @@ body.orders-page-shell .orders-card-skeleton {
   }
 }
 
-/* Barra de seleção: aparece só enquanto há seleção e não empurra a lista. */
-body.orders-page-shell .orders-selection-bar {
-  position: fixed;
-  z-index: 40;
-  left: 50%;
-  bottom: calc(24px + env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  width: max-content;
-  max-width: calc(100vw - 24px);
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
-  border-radius: var(--doke-radius-panel);
-  background: var(--color-surface, #fff);
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
-}
-
-body.orders-page-shell .orders-selection-bar[hidden],
-body.orders-page-shell .orders-selection-bar [hidden] {
-  display: none;
-}
-
-body.orders-page-shell .orders-selection-bar__count {
-  white-space: nowrap;
-}
-
-body.orders-page-shell .orders-selection-bar__actions {
-  display: flex;
-  gap: var(--space-2);
-}
-
-body.orders-page-shell .orders-is-selecting .orders-list {
-  padding-bottom: 140px;
-}
-
-@media (max-width: 760px) {
-  body.orders-page-shell .orders-selection-bar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    width: calc(100vw - 24px);
-    bottom: calc(var(--bottom-nav-height) + 12px + env(safe-area-inset-bottom));
-  }
-
-  body.orders-page-shell .orders-selection-bar[hidden] {
-    display: none;
-  }
-
-  body.orders-page-shell .orders-selection-bar__actions {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-
-  body.orders-page-shell .orders-selection-bar__actions > .doke-btn {
-    flex: 1 1 0;
-    min-width: 0;
-    padding-inline: 8px;
-    white-space: nowrap;
-  }
-}
-
 /* Context action panel placement contract
    pedidos.html owns only the anchor/position of header utility panels.
    Anatomy, density and shared arrow remain in components/internal/action-panel-standard.css. */

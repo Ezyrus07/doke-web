@@ -9,5 +9,5 @@ assert.doesNotMatch(js, /data-orders-select-panel/);
 assert.match(js, /closest\('\[data-orders-selection-bar\]'\)/);
 assert.match(js, /details\?\.open\(card\.querySelector/);
 assert.match(read('assets/js/pages/pedidos/orders-details.js'), /closest\('\.orders-is-selecting'\) \|\| \(!detailButton/);
-assert.match(read('assets/css/pages/pedidos/orders-command-center.css'), /\.orders-selection-bar \{[^}]*position: fixed/);
+assert.match(read('assets/css/components/cards/selectable-card.css'), /\.doke-selection-bar \{[^}]*position: fixed/);
 console.log('PASS pedidos selection bar');

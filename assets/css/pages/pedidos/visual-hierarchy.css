@@ -82,41 +82,6 @@ body.orders-page-shell :is(
 }
 
 /* Flat controls: navigation, filters, chips, icons and in-card actions. */
-body.orders-page-shell :is(
-  .orders-planner__month-nav,
-  .orders-active-filter-chip,
-  .orders-active-filter-clear,
-  .doke-mobile-selection-action,
-  .orders-list .order-card__button--secondary,
-  .orders-list .order-card__smart-badge,
-  .orders-empty__badge,
-  .orders-kpi,
-  .orders-empty-state__eyebrow
-) {
-  border: 0;
-  box-shadow: none;
-  transform: none;
-}
-
-body.orders-page-shell :is(
-  .orders-planner__month-nav,
-  .orders-active-filter-clear,
-  .doke-mobile-selection-action,
-  .orders-list .order-card__button--secondary
-):not(:disabled):hover {
-  background: var(--doke-flat-hover-bg);
-  box-shadow: none;
-  transform: none;
-}
-
-body.orders-page-shell :is(
-  .orders-planner__month-nav,
-  .orders-active-filter-clear,
-  .doke-mobile-selection-action
-):focus-visible {
-  outline: 0;
-  box-shadow: var(--doke-white-control-shadow-focus);
-}
 
 /* Calendar events are selectable state objects, not elevated controls. */
 body.orders-page-shell .orders-planner__event {

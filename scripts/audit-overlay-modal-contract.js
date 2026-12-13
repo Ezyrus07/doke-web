@@ -133,9 +133,6 @@ const expectations = {
     ['orders-sidepanel__header', ['doke-overlay__header']],
     ['orders-sidepanel__body', ['doke-overlay__body']],
   ],
-  'notificacoes.html': [
-    ['doke-mobile-action-panel', ['doke-overlay-panel']],
-  ],
 };
 
 for (const [file, rules] of Object.entries(expectations)) {

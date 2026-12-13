@@ -20,8 +20,6 @@
     --doke-action-panel-z: 1200;
   }
 
-
-
   body.app-shell-page :is(.orders-page-header, .notifications-mobile-header) {
     margin-bottom: var(--doke-mobile-header-after);
   }
@@ -47,10 +45,6 @@
   body.app-shell-page :is(.orders-active-filter-row, .orders-filter-status-stack, .notifications-filter-stack) {
     display: none;
   }
-
-
-
-
 
   /* Shared search surface: same component on pedidos and notificações. */
   body.app-shell-page :is(.orders-page, .notifications-page) .orders-header-search {
@@ -311,12 +305,8 @@
     box-shadow: var(--doke-elevation-control);
   }
 
-  .doke-mobile-selection-stack {
-    display: grid;
-    gap: 10px;
-  }
 
-  .doke-mobile-selection-action,
+
   .doke-mobile-panel-button {
     appearance: none;
     width: 100%;
@@ -328,32 +318,11 @@
     box-shadow: var(--doke-elevation-control);
   }
 
-  .doke-mobile-selection-action {
-    display: grid;
-    grid-template-columns: 66px minmax(0, 1fr);
-    align-items: center;
-    gap: 10px;
-    min-height: 50px;
-    padding: 8px 10px;
-    text-align: left;
-  }
 
-  .doke-mobile-selection-action span {
-    display: inline-grid;
-    place-items: center;
-    height: 30px;
-    border-radius: var(--radius-pill);
-    background: #edf5fc;
-    color: var(--doke-action-blue);
-    font: 850 10px/1 Poppins, system-ui, sans-serif;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
 
-  .doke-mobile-selection-action strong {
-    font: 850 13px/1.15 Poppins, system-ui, sans-serif;
-    letter-spacing: -0.025em;
-  }
+
+
+
 
   .doke-mobile-action-panel__footer {
     position: relative;

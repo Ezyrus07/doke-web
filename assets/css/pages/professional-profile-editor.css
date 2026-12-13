@@ -3,7 +3,8 @@
  * Responsibility: professional-owner composition and service management only.
  * Shared profile anatomy, owner controls and editor forms live in components/profile.
  */
-@import url("./profile-foundation.css?v=20261213-busca-v2");
+@import url("../components/cards/selectable-card.css?v=20261213-selbar-v2");
+@import url("./profile-foundation.css?v=20261213-selbar-v2");
 @import url("../components/profile/profile-owner-controls.css?v=20261208-visual-contract-v3");
 @import url("../components/profile/profile-editor-form.css?v=20261213-janela-padrao-v3");
 @import url("../components/cards/profile-service-owner-card.css?v=20261204-owner-card-v2");
@@ -165,7 +166,6 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-s
   color: var(--color-primary-strong, #184a76);
 }
 
-
 @media (max-width: 600px) {
   body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management .profile-service-filters > [data-doke-select-root] {
     flex: 1 1 0;
@@ -173,7 +173,6 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-s
     max-width: none;
   }
 }
-
 
 /* v15 — custom select wrapper is structural; only its trigger is visible. */
 body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management .profile-service-filters > [data-doke-select-root].doke-select {
@@ -236,48 +235,3 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-a
 }
 
 /* v34 — bulk-selection command bar for owned ads */
-body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-selection-bar {
-  position: sticky;
-  top: calc(var(--app-header-height, 72px) + 10px);
-  z-index: 18;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin: 0 0 16px;
-  padding: 12px 14px;
-  border: 0;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 12px 32px rgba(24, 75, 118, 0.14);
-  backdrop-filter: blur(14px);
-}
-
-body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-selection-bar[hidden] {
-  display: none;
-}
-
-body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-selection-bar > strong {
-  color: var(--color-primary-strong, #184a76);
-  font-size: 0.86rem;
-  font-weight: 700;
-}
-
-body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-selection-bar__actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-@media (max-width: 600px) {
-  body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-selection-bar {
-    top: 10px;
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-selection-bar__actions {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-}
