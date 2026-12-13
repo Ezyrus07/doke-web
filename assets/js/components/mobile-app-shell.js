@@ -39,7 +39,7 @@
   /* Fallback-only presentation map. The navigation registry is the canonical runtime owner. */
   var FALLBACK_SHELL_PRESENTATION = {
     resultados: { leading: 'profile', actions: ['search', 'filters'], inlineSearch: 'results' },
-    pedidos: { leading: 'profile', actions: ['search'] },
+    pedidos: { leading: 'profile', actions: ['search'], inlineSearch: 'orders' },
     mensagens: { leading: 'profile', actions: ['search', 'notifications'] },
     notificacoes: { leading: 'profile', actions: ['search', 'filters'], inlineSearch: 'notifications' },
     comunidade: { leading: 'profile', actions: ['search', 'community-code', 'community-create'] },
@@ -372,7 +372,7 @@
     var inlineSearchMode = presentation && presentation.inlineSearch ? presentation.inlineSearch : '';
     if (!inlineSearchMode && (!cfg || !cfg.compactSearchButton || presentation)) return '';
     var modeAttr = inlineSearchMode ? ' data-shell-inline-search-mode="' + inlineSearchMode + '"' : '';
-    var placeholder = inlineSearchMode === 'notifications' ? 'Buscar notificação' : 'Buscar';
+    var placeholder = { notifications: 'Buscar notificação', orders: 'Buscar pedido' }[inlineSearchMode] || 'Buscar';
     return [
       '<form id="doke-shell-inline-search" class="doke-mobile-shell__inline-search" action="resultados.html" role="search" data-shell-inline-search' + modeAttr + ' autocomplete="off" hidden>',
       '  <label class="doke-mobile-shell__inline-field" for="doke-shell-inline-search-input">',
@@ -611,9 +611,12 @@
     var shellSearchButton = shell.querySelector('[data-shell-search-trigger]');
     var shellInlineSearchMode = shellInlineSearch ? (shellInlineSearch.getAttribute('data-shell-inline-search-mode') || '') : '';
 
-    function syncNotificationsInlineSearch() {
-      if (shellInlineSearchMode !== 'notifications' || !shellInlineSearchInput) return false;
-      var target = document.querySelector('[data-notifications-search]');
+    // Notificações e Pedidos filtram a própria lista: o campo do topo repete o texto no campo da página.
+    var pageSearchSelector = { notifications: '[data-notifications-search]', orders: '#orders-mobile-search' }[shellInlineSearchMode];
+
+    function syncPageInlineSearch() {
+      if (!pageSearchSelector || !shellInlineSearchInput) return false;
+      var target = document.querySelector(pageSearchSelector);
       if (!target) return false;
       if (target.value !== shellInlineSearchInput.value) target.value = shellInlineSearchInput.value;
       try {
@@ -681,9 +684,9 @@
         }
         var isOpen = shellInlineSearch.classList.contains('is-expanded');
         var value = shellInlineSearchInput.value.trim();
-        if (shellInlineSearchMode === 'notifications') {
+        if (pageSearchSelector) {
           if (!isOpen) setShellInlineSearchExpanded(true);
-          else syncNotificationsInlineSearch();
+          else syncPageInlineSearch();
           return;
         }
         if (shellInlineSearchMode === 'results') {
@@ -706,17 +709,17 @@
     }
 
     if (shellInlineSearch && shellInlineSearchInput) {
-      if (shellInlineSearchMode === 'notifications') {
-        var notificationsSearchInput = document.querySelector('[data-notifications-search]');
-        shellInlineSearchInput.value = notificationsSearchInput ? notificationsSearchInput.value : '';
-        shellInlineSearchInput.addEventListener('input', syncNotificationsInlineSearch);
+      if (pageSearchSelector) {
+        var pageSearchInput = document.querySelector(pageSearchSelector);
+        shellInlineSearchInput.value = pageSearchInput ? pageSearchInput.value : '';
+        shellInlineSearchInput.addEventListener('input', syncPageInlineSearch);
       } else {
         shellInlineSearchInput.value = queryValue();
       }
       shellInlineSearch.addEventListener('submit', function (event) {
         event.preventDefault();
-        if (shellInlineSearchMode === 'notifications') {
-          syncNotificationsInlineSearch();
+        if (pageSearchSelector) {
+          syncPageInlineSearch();
           return;
         }
         var value = shellInlineSearchInput.value.trim();

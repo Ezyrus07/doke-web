@@ -403,27 +403,30 @@
     };
 
     const mobileSearchQuery = window.matchMedia('(max-width: 640px)');
-    const mobileHeaderSearchQuery = window.matchMedia('(max-width: 560px)');
     const ordersHeader = document.querySelector('.app-header--orders');
     const headerSearchTrigger = ordersHeader?.querySelector('[data-orders-header-search-open]');
     const headerSearchForm = ordersHeader?.querySelector('[data-orders-header-search]');
     const headerSearchInput = headerSearchForm?.querySelector('.home-side-meta__search-input');
     const headerSearchClose = headerSearchForm?.querySelector('[data-orders-header-search-close]');
 
+    // A lupa do topo abre um campo que filtra a própria lista.
     const setHeaderSearchExpanded = (expanded) => {
-      const shouldExpand = Boolean(expanded && mobileHeaderSearchQuery.matches);
-      if (shouldExpand) document.body.setAttribute('data-orders-header-search-expanded', 'true');
-      else document.body.removeAttribute('data-orders-header-search-expanded');
-      if (headerSearchTrigger) headerSearchTrigger.setAttribute('aria-expanded', shouldExpand ? 'true' : 'false');
-      if (shouldExpand) {
-        window.setTimeout(() => headerSearchInput?.focus(), 0);
-      } else {
-        headerSearchInput?.blur();
-      }
+      // As mesmas classes que o cabeçalho padrão usa para abrir o campo.
+      headerSearchForm?.classList.toggle('is-open', expanded);
+      headerSearchForm?.classList.toggle('is-expanded', expanded);
+      headerSearchTrigger?.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      if (expanded) window.setTimeout(() => headerSearchInput?.focus(), 0);
+      else headerSearchInput?.blur();
     };
 
-    const closeHeaderSearch = ({ clear = false } = {}) => {
-      if (clear && headerSearchInput) headerSearchInput.value = '';
+    const filterFromHeader = () => {
+      if (searchInput) searchInput.value = headerSearchInput?.value || '';
+      applyFilters();
+    };
+
+    const closeHeaderSearch = () => {
+      if (headerSearchInput) headerSearchInput.value = '';
+      filterFromHeader();
       setHeaderSearchExpanded(false);
     };
 
@@ -532,7 +535,6 @@
     });
 
     headerSearchTrigger?.addEventListener('click', (event) => {
-      if (!mobileHeaderSearchQuery.matches) return;
       event.preventDefault();
       event.stopPropagation();
       setHeaderSearchExpanded(true);
@@ -544,22 +546,13 @@
       closeHeaderSearch();
     });
 
-    headerSearchForm?.addEventListener('submit', (event) => {
-      if (!mobileHeaderSearchQuery.matches) return;
-      if (!document.body.hasAttribute('data-orders-header-search-expanded')) {
-        event.preventDefault();
-        setHeaderSearchExpanded(true);
-      }
-    });
+    headerSearchInput?.addEventListener('input', filterFromHeader);
+    headerSearchForm?.addEventListener('submit', (event) => event.preventDefault());
 
     headerSearchForm?.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape') return;
       event.preventDefault();
       closeHeaderSearch();
-    });
-
-    mobileHeaderSearchQuery.addEventListener?.('change', (event) => {
-      if (!event.matches) closeHeaderSearch();
     });
 
     let selecting = false;

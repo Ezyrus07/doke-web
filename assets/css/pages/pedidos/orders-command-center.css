@@ -1309,15 +1309,6 @@ body.orders-page-shell .orders-card-skeleton {
     gap: 12px;
   }
 
-  body.orders-page-shell .home-side-meta__search-form {
-    display: none;
-    flex: 0 0 0;
-    width: 0;
-    min-width: 0;
-    max-width: 0;
-    overflow: hidden;
-  }
-
   body.orders-page-shell .orders-page-actions {
     margin-left: 0;
   }
@@ -1677,14 +1668,6 @@ body.orders-page-shell .orders-card-skeleton {
 
   body.orders-page-shell .app-header--orders .orders-page-actions {
     display: none;
-  }
-
-  body.orders-page-shell .app-header--orders .home-side-meta__search-form {
-    display: none;
-    width: 0;
-    max-width: 0;
-    min-width: 0;
-    overflow: hidden;
   }
 
   body.orders-page-shell .app-header--orders .home-side-meta__search {
@@ -3182,4 +3165,45 @@ body.orders-page-shell .orders-quick-filters__skeleton {
   --doke-skeleton-line-width: 112px;
   --doke-skeleton-line-height: var(--k-touch);
   border-radius: var(--k-radius-pill);
+}
+
+/* Busca do topo aberta: lupa, texto e fechar formam um campo só. */
+body.orders-page-shell .app-header--orders:has(.home-side-meta__search-form.is-expanded) .home-side-meta__search {
+  display: none;
+}
+
+body.orders-page-shell .app-header--orders .home-side-meta__search-form.is-expanded {
+  width: min(320px, 40vw);
+  max-width: min(320px, 40vw);
+  gap: var(--space-2);
+  padding: 0 0 0 14px;
+  border: var(--doke-header-border);
+  border-radius: var(--doke-header-control-radius, var(--radius-base));
+  background: var(--doke-header-bg, #fff);
+}
+
+body.orders-page-shell .app-header--orders .orders-header-field__icon {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--doke-header-ink, #0b335d);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+body.orders-page-shell .app-header--orders .home-side-meta__search-form.is-expanded :is(.home-side-meta__search-input, .home-side-meta__search-close) {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+body.orders-page-shell .app-header--orders .home-side-meta__search-form.is-expanded .home-side-meta__search-input {
+  min-width: 0;
+  padding: 0;
+}
+
+/* Fechada, a lupa do campo não aparece sozinha. */
+body.orders-page-shell .app-header--orders .home-side-meta__search-form:not(.is-expanded) .orders-header-field__icon {
+  display: none;
 }
