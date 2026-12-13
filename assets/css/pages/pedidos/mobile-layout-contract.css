@@ -54,7 +54,7 @@
 
   body.orders-page-shell .orders-page-header__hero-name {
     font-weight: var(--doke-type-weight-display);
-    color: #173d63;
+    color: var(--color-primary-deep);
   }
 
   body.orders-page-shell .orders-page-header__hero-strip {
@@ -80,7 +80,7 @@
     min-height: 48px;
     border-radius: var(--radius-md);
     border: 1px solid var(--doke-surface-border, var(--border-color-muted));
-    background: #fff;
+    background: var(--color-white);
     box-shadow: var(--doke-elevation-surface);
   }
 
@@ -95,7 +95,7 @@
   body.orders-page-shell .orders-select-panel__heading {
     width: auto;
     padding: 0;
-    color: #173d63;
+    color: var(--color-primary-deep);
     font-size: 0.92rem;
     font-weight: var(--doke-type-weight-display);
     cursor: default;
@@ -288,7 +288,7 @@
   body.orders-page-shell [data-orders-agenda-toggle][aria-expanded="true"] {
     background: #18a88d;
     border-color: transparent;
-    color: #fff;
+    color: var(--color-white);
     box-shadow: var(--shadow-action-secondary);
   }
 

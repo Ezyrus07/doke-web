@@ -39,7 +39,7 @@
     max-width: 100%;
     margin: 0;
     padding: var(--doke-page-top-gap, 16px) 0 var(--doke-page-bottom-gap, 56px);
-    background: #eef5fb;
+    background: var(--color-info-soft);
     overflow: visible;
   }
 
@@ -288,7 +288,7 @@
   body.orders-page-shell.has-global-header .app-header.app-header--orders .orders-page-actions [data-orders-agenda-toggle][aria-expanded="true"] {
     border-color: transparent;
     background: #12937f;
-    color: #fff;
+    color: var(--color-white);
     box-shadow: 0 10px 24px rgba(18, 147, 127, 0.18);
   }
 

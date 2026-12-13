@@ -226,7 +226,7 @@ body.orders-page-shell .orders-command-summary__hint {
 
 body.orders-page-shell[data-orders-audience="professional"]
   .orders-command-summary__card:has([data-orders-command-value="action"]) {
-  background: linear-gradient(135deg, rgba(42, 95, 144, 0.08), #fff 72%);
+  background: linear-gradient(135deg, rgba(42, 95, 144, 0.08), var(--color-white) 72%);
 }
 
 body.orders-page-shell[data-orders-audience="professional"]
@@ -364,32 +364,32 @@ body.orders-page-shell[data-pd-orders-contract="decision-v1"] .orders-command-su
 body.orders-page-shell[data-pd-orders-contract="decision-v1"][data-orders-audience="professional"]
   .orders-command-summary__card--attention {
   order: 1;
-  background: linear-gradient(135deg, rgba(42, 95, 144, 0.10), #fff 72%);
+  background: linear-gradient(135deg, rgba(42, 95, 144, 0.10), var(--color-white) 72%);
 }
 
 body.orders-page-shell[data-pd-orders-contract="decision-v1"][data-orders-audience="professional"]
   .orders-command-summary__card--risk {
   order: 2;
-  background: linear-gradient(135deg, rgba(192, 102, 19, 0.08), #fff 74%);
+  background: linear-gradient(135deg, rgba(192, 102, 19, 0.08), var(--color-white) 74%);
 }
 
 body.orders-page-shell[data-pd-orders-contract="decision-v1"][data-orders-audience="professional"]
   .orders-command-summary__card--today {
   order: 3;
-  background: linear-gradient(135deg, rgba(42, 95, 144, 0.07), #fff 76%);
+  background: linear-gradient(135deg, rgba(42, 95, 144, 0.07), var(--color-white) 76%);
 }
 
 body.orders-page-shell[data-pd-orders-contract="decision-v1"][data-orders-audience="professional"]
   .orders-command-summary__card--budget {
   order: 4;
-  background: linear-gradient(135deg, rgba(31, 142, 95, 0.10), #fff 74%);
+  background: linear-gradient(135deg, rgba(31, 142, 95, 0.10), var(--color-white) 74%);
 }
 
 body.orders-page-shell[data-pd-orders-contract="decision-v1"][data-orders-audience="client"]
   .orders-command-summary__card--attention,
 body.orders-page-shell[data-pd-orders-contract="decision-v1"][data-orders-audience="client"]
   .orders-command-summary__card--today {
-  background: linear-gradient(135deg, rgba(42, 95, 144, 0.07), #fff 76%);
+  background: linear-gradient(135deg, rgba(42, 95, 144, 0.07), var(--color-white) 76%);
 }
 
 body.orders-page-shell[data-pd-orders-contract="decision-v1"] .orders-list {
