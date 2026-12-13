@@ -1,0 +1,63 @@
+/* Pagamento de teste: usa o diálogo do sistema; aqui fica só o que é do pagamento. */
+.doke-test-payment__amount {
+  display: block;
+  color: var(--color-heading);
+  font-size: 1.9rem;
+  font-weight: var(--k-bold);
+}
+
+.doke-test-payment__methods:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.doke-test-payment__methods label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border: var(--k-line);
+  border-radius: var(--k-radius-control);
+  cursor: pointer;
+}
+
+.doke-test-payment__methods label:has(input:checked) {
+  border-color: var(--color-heading);
+  background: var(--color-surface-muted);
+}
+
+.doke-test-payment__points:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.doke-test-payment__points > span {
+  display: grid;
+}
+
+.doke-test-payment__points small {
+  color: var(--color-text-muted);
+}
+
+.doke-test-payment__status {
+  margin: 0;
+  color: var(--color-heading);
+  font-size: var(--k-text-small);
+}
+
+.doke-test-payment__status:empty {
+  display: none;
+}
+
+/* O foco inicial vai para a folha, que não é um controle. */
+.doke-test-payment .doke-system-dialog__surface:focus {
+  outline: none;
+}

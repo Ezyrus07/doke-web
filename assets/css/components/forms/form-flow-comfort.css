@@ -214,8 +214,7 @@ body.doke-form-comfort-ready .doke-form-page-side-card :is(li, p, span) {
   line-height: 1.45;
 }
 
-/* --inline: num cartão curto o botão já está à vista, sem moldura flutuante. */
-body.doke-form-comfort-ready .doke-form-actions:not(:where(.doke-form-actions--inline)) {
+body.doke-form-comfort-ready .doke-form-actions {
   position: sticky;
   bottom: 12px;
   z-index: 12;
@@ -264,7 +263,7 @@ body.doke-form-comfort-ready [data-form-comfort-complete="true"] :is(.doke-input
     flex: 0 0 auto;
   }
 
-  body.doke-form-comfort-ready .doke-form-actions:not(:where(.doke-form-actions--inline)) {
+  body.doke-form-comfort-ready .doke-form-actions {
     bottom: calc(72px + env(safe-area-inset-bottom, 0px));
     margin-inline: -4px;
   }

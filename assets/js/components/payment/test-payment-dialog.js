@@ -1,0 +1,183 @@
+// Pagamento de teste da proposta e da cobrança, num modal sobre a conversa.
+// Valor, situação e permissão vêm do servidor; a tela só mostra e envia a forma escolhida.
+(function () {
+  'use strict';
+
+  var METHODS = [['pix', 'Pix'], ['credit_card', 'Crédito']];
+  var current = null;
+
+  function money(cents) {
+    return (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+
+  function errorText(error) {
+    var code = String(error && (error.message || error.code) || '');
+    if (code.indexOf('CLIENT_REQUIRED') >= 0) return 'Só o cliente deste pedido pode pagar.';
+    if (code.indexOf('QUOTE_CHANGED') >= 0) return 'O valor mudou. Feche e abra o pagamento de novo.';
+    if (code.indexOf('QUOTE_EXPIRED') >= 0) return 'Esta proposta venceu.';
+    if (navigator.onLine === false) return 'Sem conexão. Tente de novo quando voltar.';
+    return 'Não foi possível concluir. Tente de novo.';
+  }
+
+  function markup() {
+    var close = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>';
+    var methods = METHODS.map(function (method, index) {
+      return '<label><input class="doke-radio" type="radio" name="test-payment-method" value="' + method[0] + '"' + (index ? '' : ' checked') + '><span>' + method[1] + '</span></label>';
+    }).join('');
+    return [
+      '<div class="doke-system-dialog__backdrop doke-overlay__backdrop" data-payment-dialog-close aria-hidden="true"></div>',
+      '<section class="doke-system-dialog__surface" role="dialog" aria-modal="true" aria-labelledby="test-payment-title" tabindex="-1">',
+      '<header class="doke-system-dialog__header"><h2 class="doke-system-dialog__title" id="test-payment-title">Pagamento</h2>',
+      '<button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-payment-dialog-close aria-label="Fechar">' + close + '</button></header>',
+      '<p class="doke-system-dialog__message" data-payment-dialog-service></p>',
+      '<div data-payment-dialog-ready hidden>',
+      '<strong class="doke-test-payment__amount" data-payment-dialog-amount></strong>',
+      '<p class="doke-system-dialog__message" data-payment-dialog-note></p>',
+      '<fieldset class="doke-test-payment__methods" data-payment-dialog-methods><legend class="sr-only">Forma de pagamento</legend>' + methods + '</fieldset>',
+      '<div class="doke-test-payment__points" data-payment-dialog-points><span><strong id="test-payment-points">Usar pontos Kontrat</strong><small id="test-payment-points-note">Em breve</small></span>',
+      '<label class="doke-switch"><input class="doke-switch__input" type="checkbox" disabled aria-labelledby="test-payment-points" aria-describedby="test-payment-points-note"><span class="doke-switch__track" aria-hidden="true"></span></label></div>',
+      '</div>',
+      '<p class="doke-test-payment__status" data-payment-dialog-status role="status"></p>',
+      '<footer class="doke-system-dialog__actions"><button class="doke-btn doke-btn--primary" type="button" data-payment-dialog-action></button></footer>',
+      '<p class="doke-system-dialog__message" data-payment-dialog-terms>O valor fica retido até você aprovar o serviço. Ao confirmar, você aceita os termos de pagamento.</p>',
+      '</section>'
+    ].join('');
+  }
+
+  // request: { kind: 'quote' | 'charge', orderId, chargeId, provider, service, onPaid }
+  function open(request) {
+    if (current) current.close(true);
+    var isCharge = request.kind === 'charge';
+    var root = document.createElement('div');
+    root.className = 'doke-system-dialog doke-test-payment';
+    root.dataset.testPaymentDialog = '';
+    root.innerHTML = markup();
+    var find = function (name) { return root.querySelector('[data-payment-dialog-' + name + ']'); };
+    var surface = root.querySelector('.doke-system-dialog__surface');
+    var button = find('action');
+    var status = find('status');
+    var previousFocus = document.activeElement;
+    var cents = 0;
+    var installments = 1;
+    var state = 'loading';
+
+    function method() {
+      return root.querySelector('[name="test-payment-method"]:checked').value;
+    }
+
+    function note() {
+      var split = method() === 'credit_card' && installments > 1;
+      find('note').textContent = split ? 'Teste em ' + installments + 'x sem juros, nada é cobrado' : 'Pagamento de teste, nada é cobrado';
+    }
+
+    function render(next, message) {
+      state = next;
+      var ready = next === 'ready' || next === 'paying';
+      find('ready').hidden = !(ready || next === 'paid');
+      find('methods').hidden = !ready;
+      find('points').hidden = !ready;
+      find('terms').hidden = !ready;
+      root.querySelectorAll('[name="test-payment-method"]').forEach(function (input) { input.disabled = next !== 'ready'; });
+      status.textContent = message || (next === 'loading' ? 'Carregando...' : '');
+      button.disabled = next === 'loading' || next === 'paying';
+      button.setAttribute('aria-busy', String(next === 'paying'));
+      button.textContent = next === 'paying' ? 'Confirmando pagamento…'
+        : next === 'paid' ? 'Voltar para a conversa'
+          : next === 'failed' ? 'Tentar novamente'
+            : next === 'blocked' ? 'Fechar' : 'Confirmar pagamento';
+    }
+
+    function close(force) {
+      // Enquanto o pagamento está no ar, fechar deixaria a pessoa sem saber o resultado.
+      if (!force && state === 'paying') return;
+      document.removeEventListener('keydown', onKeydown, true);
+      root.remove();
+      document.body.classList.remove('doke-system-dialog-open');
+      if (current && current.root === root) current = null;
+      if (previousFocus && previousFocus.isConnected) previousFocus.focus({ preventScroll: true });
+    }
+
+    function load() {
+      var finance = window.Doke && window.Doke.financeRepository;
+      var orders = window.Doke && window.Doke.services && window.Doke.services.orders;
+      render('loading');
+      if (!finance || !orders) return Promise.resolve(render('failed', 'Não foi possível carregar o pagamento.'));
+      return Promise.all([
+        orders.getById(request.orderId),
+        isCharge ? finance.loadCharges([request.chargeId]) : finance.loadPayments({ fresh: true })
+      ]).then(function (results) {
+        var order = results[0];
+        var rows = results[1] || [];
+        var charge = isCharge ? rows[0] : null;
+        var paid = isCharge ? Boolean(charge && charge.status === 'paid') : rows.some(function (payment) {
+          return String(payment.orderId) === String(request.orderId) && payment.syncStatus === 'synced'
+            && ['held', 'released'].indexOf(String(payment.status || '').trim()) >= 0;
+        });
+        cents = Number(isCharge ? charge && charge.amount_cents : order && order.amountCents) || 0;
+        installments = Number(charge && charge.installments) || 1;
+        var payable = order && cents > 0 && String(order.status || '') === (isCharge ? 'in_progress' : 'quoted');
+        if (!paid && !payable) return render('blocked', 'Não há nada a pagar aqui.');
+        find('amount').textContent = money(cents);
+        note();
+        render(paid ? 'paid' : 'ready', paid ? 'Este pagamento já foi feito.' : '');
+      }).catch(function (error) {
+        console.warn('[DokeTestPayment:load]', error);
+        render('failed', 'Não foi possível carregar o pagamento.');
+      });
+    }
+
+    function pay() {
+      var finance = window.Doke.financeRepository;
+      var chosen = method();
+      render('paying');
+      var command = isCharge
+        ? finance.payChargeSandbox(request.chargeId, cents, chosen)
+        : finance.payQuoteSandbox(request.orderId, cents, chosen);
+      return command.then(function () {
+        render('paid', 'Pagamento confirmado.');
+        button.focus();
+        if (request.onPaid) request.onPaid();
+      }).catch(function (error) {
+        console.warn('[DokeTestPayment:pay]', error);
+        render('ready', errorText(error));
+      });
+    }
+
+    function onKeydown(event) {
+      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(); return; }
+      if (event.key !== 'Tab') return;
+      var controls = Array.from(surface.querySelectorAll('button, input')).filter(function (control) {
+        return !control.disabled && !control.closest('[hidden]');
+      });
+      if (!controls.length) return;
+      var first = controls[0];
+      var last = controls[controls.length - 1];
+      if (!surface.contains(document.activeElement) || document.activeElement === (event.shiftKey ? first : last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+    }
+
+    find('service').textContent = [request.provider, request.service].filter(Boolean).join(' · ');
+    root.addEventListener('click', function (event) {
+      if (event.target.closest('[data-payment-dialog-close]')) close();
+    });
+    find('methods').addEventListener('change', function () { note(); status.textContent = ''; });
+    button.addEventListener('click', function () {
+      if (state === 'ready') pay();
+      else if (state === 'failed') load();
+      else if (state === 'paid' || state === 'blocked') close();
+    });
+    document.addEventListener('keydown', onKeydown, true);
+    document.body.appendChild(root);
+    document.body.classList.add('doke-system-dialog-open');
+    current = { root: root, close: close };
+    surface.focus({ preventScroll: true });
+    return load();
+  }
+
+  window.DokeTestPayment = Object.freeze({
+    open: open,
+    close: function () { if (current) current.close(); }
+  });
+})();

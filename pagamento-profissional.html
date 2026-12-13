@@ -13,7 +13,7 @@
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3" defer></script>
 
-  <link rel="stylesheet" href="assets/css/pages/pagamento-profissional-foundation.css?v=20261213-pagpontos-v1">
+  <link rel="stylesheet" href="assets/css/pages/pagamento-profissional-foundation.css?v=20261213-pagmodal-v3">
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
  <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20261213-janela-padrao-v3">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
@@ -84,7 +84,7 @@
           </div>
           <section class="payment-hydration-skeleton" data-payment-hydration-skeleton aria-label="Carregando dados do pagamento" aria-hidden="true">
             <div class="payment-hydration-skeleton__layout">
-              <div class="payment-hydration-skeleton__main" data-payment-full>
+              <div class="payment-hydration-skeleton__main">
                 <section class="payment-hydration-skeleton__card payment-hydration-skeleton__card--method">
                   <div class="payment-hydration-skeleton__section-head">
                     <span class="payment-hydration-skeleton__number doke-skeleton-line"></span>
@@ -109,21 +109,21 @@
                 </section>
               </div>
               <aside class="payment-hydration-skeleton__summary">
-                <div class="payment-hydration-skeleton__summary-heading" data-payment-full><span class="payment-hydration-skeleton__eyebrow doke-skeleton-line"></span><span class="payment-hydration-skeleton__badge doke-skeleton-line"></span></div>
-                <span class="payment-hydration-skeleton__heading payment-hydration-skeleton__heading--summary doke-skeleton-line" data-payment-full></span>
+                <div class="payment-hydration-skeleton__summary-heading"><span class="payment-hydration-skeleton__eyebrow doke-skeleton-line"></span><span class="payment-hydration-skeleton__badge doke-skeleton-line"></span></div>
+                <span class="payment-hydration-skeleton__heading payment-hydration-skeleton__heading--summary doke-skeleton-line"></span>
                 <div class="payment-hydration-skeleton__provider"><span class="payment-hydration-skeleton__avatar doke-skeleton-line"></span><div><span class="doke-skeleton-line"></span><span class="doke-skeleton-line"></span></div></div>
-                <div class="payment-hydration-skeleton__rows" data-payment-full><span class="payment-hydration-skeleton__row doke-skeleton-line"></span><span class="payment-hydration-skeleton__row doke-skeleton-line"></span><span class="payment-hydration-skeleton__row doke-skeleton-line"></span></div>
+                <div class="payment-hydration-skeleton__rows"><span class="payment-hydration-skeleton__row doke-skeleton-line"></span><span class="payment-hydration-skeleton__row doke-skeleton-line"></span><span class="payment-hydration-skeleton__row doke-skeleton-line"></span></div>
                 <span class="payment-hydration-skeleton__total doke-skeleton-line"></span>
                 <span class="payment-hydration-skeleton__button doke-skeleton-line"></span>
                 <span class="payment-hydration-skeleton__microcopy doke-skeleton-line"></span>
-                <div class="payment-hydration-skeleton__links" data-payment-full><span class="doke-skeleton-line"></span><span class="doke-skeleton-line"></span></div>
+                <div class="payment-hydration-skeleton__links"><span class="doke-skeleton-line"></span><span class="doke-skeleton-line"></span></div>
               </aside>
             </div>
           </section>
           <h1 class="sr-only" data-payment-hydration-ready hidden>Pagamento</h1>
 
           <div class="payment-layout doke-form-page-grid" data-payment-checkout data-payment-hydration-ready hidden>
-            <div class="payment-main-column" data-payment-full>
+            <div class="payment-main-column">
               <section class="payment-card payment-method-card" aria-labelledby="method-title">
                 <div class="payment-card__header payment-card__header--compact">
                   <div>
@@ -217,12 +217,14 @@
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8 19 7v5.2c0 4-2.7 7.2-7 8-4.3-.8-7-4-7-8V7l7-3.2Z"></path><path d="m8.5 12 2.2 2.2 4.8-5"></path></svg>
                   <span>O pagamento fica registrado no pedido. Nunca envie senha ou código do cartão pelo chat.</span>
                 </div>
+
+                <p class="payment-error" data-payment-error hidden>Não foi possível confirmar o pagamento. Verifique os dados e tente novamente.</p>
               </section>
             </div>
 
-            <aside class="payment-summary" aria-label="Resumo do pagamento">
+            <aside class="payment-summary" aria-labelledby="summary-title">
               <div class="payment-summary__card payment-card">
-                <div class="payment-summary__heading" data-payment-full>
+                <div class="payment-summary__heading">
                   <div class="payment-summary__eyebrow-row">
                     <span class="payment-eyebrow">Seu pedido</span>
                     <span class="payment-badge payment-badge--warning" data-payment-status-text>Aguardando</span>
@@ -238,7 +240,7 @@
                   </div>
                 </div>
 
-                <dl class="payment-summary-list" data-payment-full>
+                <dl class="payment-summary-list">
                   <div><dt>Pedido</dt><dd data-payment-order-code>#DK-2048</dd></div>
                   <div><dt>Método</dt><dd data-summary-method>Pix</dd></div>
                   <div><dt>Subtotal</dt><dd data-summary-subtotal data-payment-amount>R$ 280,00</dd></div>
@@ -246,33 +248,19 @@
                 </dl>
 
                 <div class="payment-summary__amount">
-                  <div data-payment-full><small>Total</small><span data-payment-installments>À vista</span></div>
+                  <div><small>Total</small><span data-payment-installments>À vista</span></div>
                   <strong data-summary-total>R$ 280,00</strong>
                 </div>
-                <p class="payment-summary__test" data-payment-test-note hidden></p>
-                <fieldset class="payment-summary__methods" data-payment-test-methods hidden>
-                  <legend class="sr-only">Forma de pagamento</legend>
-                  <label><input class="doke-radio" type="radio" name="payment-test-method" value="pix" checked><span>Pix</span></label>
-                  <label><input class="doke-radio" type="radio" name="payment-test-method" value="credit_card"><span>Crédito</span></label>
-                </fieldset>
-                <div class="payment-summary__points" data-payment-test-points hidden>
-                  <span><strong id="payment-points-label">Usar pontos Kontrat</strong><small id="payment-points-note">Em breve</small></span>
-                  <label class="doke-switch">
-                    <input class="doke-switch__input" type="checkbox" disabled aria-labelledby="payment-points-label" aria-describedby="payment-points-note">
-                    <span class="doke-switch__track" aria-hidden="true"></span>
-                  </label>
-                </div>
 
-                <div class="doke-form-actions doke-form-actions--inline payment-summary__actions">
+                <div class="doke-form-actions payment-summary__actions">
                   <button class="doke-btn doke-btn--primary payment-summary__submit" type="button" data-payment-submit data-action-state="idle" data-action-loading-label="Confirmando pagamento" aria-busy="false" disabled>Confirmar pagamento</button>
                 </div>
-                <p class="payment-error" data-payment-error hidden>Não foi possível confirmar o pagamento. Verifique os dados e tente novamente.</p>
                 <div class="payment-security-note">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8 19 7v5.2c0 4-2.7 7.2-7 8-4.3-.8-7-4-7-8V7l7-3.2Z"></path><path d="m8.5 12 2.2 2.2 4.8-5"></path></svg>
-                  <span>O valor fica retido até você aprovar o serviço. Ao confirmar, você aceita os termos de pagamento.</span>
+                  <span><strong>Pagamento protegido.</strong> O valor não vai direto para o profissional: fica retido na Kontrat e só é liberado depois que você confirmar a conclusão do serviço.</span>
                 </div>
 
-                <nav class="payment-summary__links" aria-label="Ações do pagamento" data-payment-full>
+                <nav class="payment-summary__links" aria-label="Ações do pagamento">
                   <a class="doke-btn doke-btn--tonal doke-btn--sm" href="pedidos.html" data-payment-order-link>Ver pedido</a>
                   <a class="doke-btn doke-btn--tonal doke-btn--sm" href="mensagens.html" data-payment-conversation-link>Abrir conversa</a>
                 </nav>
@@ -427,7 +415,7 @@
   <script src="assets/js/core/view-state.js?v=20260707" defer></script>
   <script src="assets/js/core/page-bootstrap.js?v=20260707" defer></script>
   <script src="assets/js/controllers/page-controller-registry.js?v=20260707" defer></script>
-  <script src="assets/js/pages/pagamento-profissional.js?v=20261213-pagpontos-v1" defer></script>
+  <script src="assets/js/pages/pagamento-profissional.js?v=20261213-pagmodal-v1" defer></script>
   <script src="assets/js/controllers/controller-bootstrap.js?v=20260707" defer></script>
   <script src="assets/js/components/mobile-app-shell.js?v=20261213-lupa-v1" defer></script>
   <script src="assets/js/core/ipad-safari-scroll-guard.js?v=20260602-v1" defer></script>

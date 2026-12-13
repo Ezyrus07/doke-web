@@ -2441,7 +2441,7 @@
     }) || null;
     const payActiveProposal = () => {
       const quoteMessage = getPayableQuote(conversations[activeId]);
-      if (quoteMessage) openPaymentPageForCharge(quoteMessage, "quote");
+      if (quoteMessage) openPaymentDialog(quoteMessage, "quote");
       else showCopyToast("Não foi possível localizar a proposta. Recarregue a conversa.");
     };
 
@@ -2518,6 +2518,36 @@
           showCopyToast(error?.message || 'Não foi possível cancelar o pedido.');
           return null;
         });
+      });
+    };
+
+    // Proposta e cobrança são pagas num modal, sem sair da conversa.
+    const openPaymentDialog = (message, kind) => {
+      const conversationId = activeId;
+      const conversation = conversations[conversationId];
+      const orderId = conversation?.order?.id || conversation?.orderId || "";
+      if (!message || !orderId || !window.DokeTestPayment) {
+        showCopyToast("Não foi possível abrir o pagamento. Recarregue a conversa.");
+        return;
+      }
+      const chargeId = message.chargeId || "";
+      window.DokeTestPayment.open({
+        kind,
+        orderId,
+        chargeId,
+        provider: conversation?.name || "",
+        service: conversation?.order?.title || "",
+        onPaid: () => {
+          if (kind === "charge") chargeRows.set(chargeId, { ...(chargeRows.get(chargeId) || {}), status: "paid" });
+          else proposalOrders.forEach((known, key) => {
+            if (key.startsWith(`${orderId}:`)) proposalOrders.set(key, { ...known, paid: true });
+          });
+          ["orders:", "messages:", "notifications:", "wallet:"].forEach((prefix) => {
+            window.Doke?.experience?.cache?.invalidate?.(prefix, { prefix: true });
+          });
+          refreshAuthorizedConversationSurface({ preferRequested: true });
+          if (activeId === conversationId) renderThread(conversationId, { scrollTo: "preserve" });
+        }
       });
     };
 
@@ -5078,7 +5108,7 @@
       if (payQuoteButton) {
         event.preventDefault();
         const quoteMessage = conversations[activeId]?.messages?.[Number(bubble?.dataset.messageIndex ?? -1)];
-        if (quoteMessage?.[VERIFIED_QUOTE]) openPaymentPageForCharge(quoteMessage, quoteMessage[VERIFIED_QUOTE].charge ? "charge" : "quote");
+        if (quoteMessage?.[VERIFIED_QUOTE]) openPaymentDialog(quoteMessage, quoteMessage[VERIFIED_QUOTE].charge ? "charge" : "quote");
         return;
       }
 

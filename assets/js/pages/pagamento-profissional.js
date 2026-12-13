@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const PAYMENT_CONTROLLER_VERSION = '20261212-charge-checkout-v1';
+  const PAYMENT_CONTROLLER_VERSION = '20261213-dialog-checkout-v1';
   const Doke = window.Doke || (window.Doke = {});
 
   let latestPaymentState = {
@@ -67,17 +67,6 @@
   let baseTotal = 280;
   const POINTS_DISCOUNT = 23;
 
-  const pageParams = new URLSearchParams(window.location.search || '');
-  // Proposta paga em modo de teste: não há cobrança no chat, e o valor vem do orçamento do pedido.
-  const isChargeCheckout = pageParams.get('source') === 'charge';
-  // Proposta e cobrança extra usam a mesma tela de pagamento de teste.
-  const isQuoteCheckout = isChargeCheckout || pageParams.get('source') === 'quote';
-  // O pagamento de teste é um cartão só: o que é da cobrança completa sai antes de qualquer leitura da tela.
-  if (isQuoteCheckout) {
-    root.classList.add('payment-screen--compact');
-    root.querySelectorAll('[data-payment-full]').forEach((node) => node.remove());
-  }
-
   const methodButtons = Array.from(root.querySelectorAll('[data-payment-method]'));
   const cardFields = root.querySelector('[data-card-fields]');
   const cardEmpty = root.querySelector('[data-card-empty]');
@@ -108,6 +97,7 @@
   let walletBalance = null;
   let walletBalanceLoaded = false;
 
+  const pageParams = new URLSearchParams(window.location.search || '');
   const paymentContext = {
     orderId: pageParams.get('order') || pageParams.get('orderId') || '',
     conversationId: pageParams.get('conversation') || pageParams.get('conversationId') || '',
@@ -121,7 +111,6 @@
   let currentOrder = null;
   let currentConversation = null;
   let currentCharge = null;
-  let quoteCents = 0;
   let paymentRegistered = false;
   let paymentTask = null;
   let completionRegistered = false;
@@ -358,64 +347,6 @@
     return Object.freeze({ valid: true, reason: 'ready' });
   }
 
-  function chosenTestMethod() {
-    return root.querySelector('[data-payment-test-methods] input:checked')?.value || 'pix';
-  }
-
-  function applyQuoteRestrictions() {
-    // O comprovante da página é de demonstração; a proposta paga não mostra comprovante inventado.
-    modal?.querySelector('[data-payment-receipt]')?.remove();
-    modal?.querySelector('[data-modal-panel="success"] .payment-badge')?.remove();
-    const avatar = root.querySelector('.payment-avatar');
-    const provider = normalizeText(currentOrder?.providerName || currentOrder?.professionalName).replace(/^@/, '');
-    if (avatar && provider) avatar.textContent = provider.slice(0, 2).toUpperCase();
-    const note = root.querySelector('[data-payment-test-note]');
-    const methods = root.querySelector('[data-payment-test-methods]');
-    if (methods) methods.hidden = Boolean(currentCharge?.paid);
-    const points = root.querySelector('[data-payment-test-points]');
-    if (points) points.hidden = Boolean(currentCharge?.paid);
-    const installments = chosenTestMethod() === 'credit_card' ? Number(currentCharge?.installmentCount) || 1 : 1;
-    if (note) {
-      note.textContent = installments > 1 ? `Teste em ${installments}x sem juros, nada é cobrado` : 'Pagamento de teste, nada é cobrado';
-      note.hidden = false;
-    }
-  }
-
-  function loadQuoteContext() {
-    const ordersService = getOrdersService();
-    const finance = window.Doke?.financeRepository;
-    if (!paymentContext.orderId || !ordersService?.getById || !finance?.payQuoteSandbox || !finance?.payChargeSandbox) {
-      return Promise.resolve(settleEmptyPaymentContext('quote_unavailable'));
-    }
-    return Promise.all([
-      ordersService.getById(paymentContext.orderId),
-      isChargeCheckout ? finance.loadCharges([paymentContext.messageId]) : finance.loadPayments({ fresh: true })
-    ]).then(([order, rows]) => {
-      const charge = isChargeCheckout ? (rows || [])[0] : null;
-      const paid = isChargeCheckout ? charge?.status === 'paid' : (rows || []).some((payment) => (
-        String(payment.orderId) === String(paymentContext.orderId) && payment.syncStatus === 'synced'
-        && ['held', 'released'].includes(normalizeText(payment.status))
-      ));
-      const cents = Number(isChargeCheckout ? charge?.amount_cents : order?.amountCents) || 0;
-      const payableStatus = isChargeCheckout ? 'in_progress' : 'quoted';
-      if (!order || !(cents > 0) || !(paid || normalizeText(order.status) === payableStatus)) {
-        return settleEmptyPaymentContext('quote_not_payable');
-      }
-      currentOrder = order;
-      quoteCents = cents;
-      currentCharge = {
-        amount: formatCurrency(cents / 100),
-        installmentCount: charge?.installments || 1,
-        paid
-      };
-      paymentContextResolved = true;
-      applyPaymentContext();
-      applyQuoteRestrictions();
-      updateSubmitState();
-      return Object.freeze({ empty: false, reason: 'ready' });
-    });
-  }
-
   function settleEmptyPaymentContext(reason) {
     paymentContextResolved = false;
     currentOrder = null;
@@ -434,15 +365,9 @@
     if (!hasRequestedPaymentContext()) {
       return Promise.resolve(settleEmptyPaymentContext('route_context_missing'));
     }
-    if (isQuoteCheckout) {
-      return loadQuoteContext().catch((error) => {
-        paymentContextResolved = false;
-        publishLatestPaymentState({
-          status: 'context-error',
-          error: error && error.message ? error.message : 'Não foi possível carregar a proposta.'
-        });
-        throw error;
-      });
+    // Proposta e cobrança são pagas no modal da conversa; um endereço antigo cai aqui.
+    if (['quote', 'charge'].includes(pageParams.get('source'))) {
+      return Promise.resolve(settleEmptyPaymentContext('paid_in_conversation'));
     }
     const orderRepository = getOrderRepository();
     const messagesRepository = getMessagesRepository();
@@ -485,41 +410,8 @@
   }
 
 
-  function registerQuotePayment() {
-    const finance = window.Doke?.financeRepository;
-    const orderId = paymentContext.orderId;
-    if (!orderId || !(quoteCents > 0) || currentCharge?.paid || !finance?.payQuoteSandbox) {
-      return Promise.reject(new Error('Esta proposta não está disponível para pagamento.'));
-    }
-    paymentRegistered = true;
-    setPaymentOperationState('submitting', { action: 'confirm-payment' });
-    setPaymentActionPending(true);
-    const payment = isChargeCheckout
-      ? finance.payChargeSandbox(paymentContext.messageId, quoteCents, chosenTestMethod())
-      : finance.payQuoteSandbox(orderId, quoteCents, chosenTestMethod());
-    paymentTask = payment.then(() => {
-      currentCharge = Object.assign({}, currentCharge, { paid: true });
-      invalidatePaymentDomains();
-      applyPaymentContext();
-      applyQuoteRestrictions();
-      setPaymentOperationState('success', { action: 'confirm-payment' });
-      return currentOrder;
-    }).catch((error) => {
-      console.warn('[DokePayment:quote]', error);
-      setPaymentOperationState(navigator.onLine === false ? 'offline' : 'error', { action: 'confirm-payment' });
-      throw new Error('Não foi possível pagar. Volte à conversa, recarregue e tente novamente.');
-    }).finally(() => {
-      paymentRegistered = false;
-      paymentTask = null;
-      setPaymentActionPending(false);
-    });
-    return paymentTask;
-  }
-
   function registerPayment() {
     if (paymentTask) return paymentTask;
-    if (isQuoteCheckout) return registerQuotePayment();
-
     const paymentService = getPaymentService();
     const orderId = paymentContext.orderId || currentOrder?.id || currentConversation?.orderId;
     if (!orderId || !paymentService?.confirmChargePayment) {
@@ -835,9 +727,7 @@
     modal.setAttribute('aria-hidden', 'false');
     document.body.classList.add('payment-modal-open');
     clearModalError();
-
-    // A proposta não tem Pix de verdade, então não mostra QR Code nem "Já paguei".
-    if (selectedMethod === 'Pix' && !isQuoteCheckout) {
+    if (selectedMethod === 'Pix') {
       showPanel('pix');
       return;
     }
@@ -867,9 +757,7 @@
 
   function updateSubmitState() {
     if (!submitButton) return;
-    const canSubmit = (confirmInput ? confirmInput.checked : isQuoteCheckout)
-      && !(isQuoteCheckout && (!(quoteCents > 0) || currentCharge?.paid));
-    if (isQuoteCheckout && currentCharge?.paid) submitButton.textContent = 'Pagamento já feito';
+    const canSubmit = Boolean(confirmInput && confirmInput.checked);
     submitButton.disabled = !canSubmit;
     submitButton.setAttribute('aria-disabled', String(!canSubmit));
   }
@@ -902,11 +790,6 @@
       clearError();
     });
   }
-
-  root.querySelector('[data-payment-test-methods]')?.addEventListener('change', () => {
-    applyQuoteRestrictions();
-    clearError();
-  });
 
   if (confirmInput) {
     confirmInput.addEventListener('change', () => {

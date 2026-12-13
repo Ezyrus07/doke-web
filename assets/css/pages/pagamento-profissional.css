@@ -563,6 +563,9 @@ body.payment-finish-modal-open {
 .payment-summary__amount {
   display: grid;
   gap: 7px;
+  padding: 16px;
+  border-radius: var(--form-control-surface-radius, var(--radius-sm));
+  background: #eef6fc;
 }
 
 .payment-summary__amount div {
@@ -592,7 +595,6 @@ body.payment-finish-modal-open {
 }
 
 .payment-summary__actions {
-  display: grid;
   grid-template-columns: 1fr;
   gap: 0;
 }
