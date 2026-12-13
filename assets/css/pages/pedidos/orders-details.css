@@ -603,6 +603,7 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-attachment {
   border: 1px solid rgba(24, 75, 118, 0.1);
   border-radius: var(--radius-base);
   background: var(--color-white);
+  text-decoration: none;
 }
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-attachment--image img {
@@ -614,7 +615,9 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-attachment--ima
 }
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-attachment figcaption,
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-attachment--image > span:not(.orders-detail-attachment__icon),
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-attachment--file {
+  display: block;
   padding: 10px 12px;
   color: #183f68;
   font-size: 0.8rem;

@@ -592,14 +592,6 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
     const detailsCount = form.querySelector("[data-details-count]");
     const filesInput = form.querySelector('input[type="file"]');
     const filesList = form.querySelector("[data-files-list]");
-    // O vínculo do anexo com o pedido ainda só existe no modo local; no servidor o envio falharia
-    // depois de o pedido já ter sido criado. Fica desativado e explicado até o servidor aceitar.
-    if (filesInput && window.Doke?.services?.orders?.getOrdersProviderStatus?.().mockDevelopmentActive !== true) {
-      filesInput.disabled = true;
-      filesInput.hidden = true;
-      const hint = filesInput.closest("label")?.querySelector(":scope > small");
-      if (hint) hint.textContent = "Envio de fotos ainda não disponível. Descreva os detalhes no texto acima.";
-    }
     const choiceGroups = [...form.querySelectorAll("[data-choice-group]")];
     const addressRequiredInput = form.querySelector("[data-address-required]");
     const addressTitle = form.querySelector("[data-address-title]");
@@ -762,6 +754,9 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
     const validateSelectedAttachments = (files) => {
       const repository = window.Doke?.repositories?.attachments;
       if (!files?.length || !repository?.validateFiles) return files || [];
+      if (files.some((file) => String(file.type || "").startsWith("video/"))) {
+        throw new Error("Vídeo ainda não é aceito. Envie fotos ou PDF.");
+      }
       return repository.validateFiles(files, { maxFiles: 8 });
     };
 
@@ -1038,7 +1033,7 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
         if (typeof ordersService?.create !== "function") {
           throw new Error("O serviço de pedidos não está disponível. Tente novamente em instantes.");
         }
-        if (attachmentFiles.length && (typeof attachmentsRepository?.uploadOrderFiles !== "function" || typeof ordersService.updateAttachments !== "function")) {
+        if (attachmentFiles.length && (typeof attachmentsRepository?.uploadOrderFiles !== "function")) {
           throw new Error("O serviço de anexos não está disponível. Tente novamente em instantes.");
         }
         const latestService = await window.Doke?.services?.services?.getById?.(serviceId);
@@ -1047,11 +1042,10 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
         }
         const signature = JSON.stringify({
           actorId: window.Doke?.session?.getCurrentUser?.()?.id || '',
-          ...payload, createdAt: null, creatédAt: null, updatedAt: null,
-          attachments: attachmentFiles.map((file) => [file.name, file.size, file.lastModified, file.type])
+          ...payload, createdAt: null, creatédAt: null, updatedAt: null
         });
         if (!submissionIntent || submissionIntent.signature !== signature) {
-          submissionIntent = { signature, payload: { ...payload, idempotencyKey: createMetricToken("quote-command") }, order: null };
+          submissionIntent = { signature, payload: { ...payload, idempotencyKey: createMetricToken("quote-command") }, order: null, sent: new Map() };
         }
         let savedOrder = submissionIntent.order || await ordersService.create(submissionIntent.payload);
         if (!savedOrder?.id) {
@@ -1063,12 +1057,25 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
           if (!attachmentsRepository?.uploadOrderFiles) {
             throw new Error("O serviço de anexos não está disponível. Recarregue a página e tente novamente.");
           }
-          const uploadedAttachments = await attachmentsRepository.uploadOrderFiles(savedOrder.id, attachmentFiles, { maxFiles: 8 });
-          const updatedOrder = await ordersService.updateAttachments(savedOrder.id, uploadedAttachments);
-          if (!updatedOrder?.id || updatedOrder.id !== savedOrder.id) {
-            throw new Error("Não foi possível confirmar os anexos do pedido. Tente novamente.");
+          // Um arquivo por vez: ao tentar de novo, o que já foi enviado não é repetido.
+          try {
+            for (const file of attachmentFiles) {
+              const key = [file.name, file.size, file.lastModified].join("|");
+              if (submissionIntent.sent.has(key)) continue;
+              const [uploaded] = await attachmentsRepository.uploadOrderFiles(savedOrder.id, [file]);
+              submissionIntent.sent.set(key, uploaded);
+            }
+          } catch (error) {
+            throw new Error("Seu pedido foi criado, mas uma foto não foi enviada. Tente novamente ou remova o arquivo.");
           }
-          savedOrder = updatedOrder;
+          // Só o modo local guarda a lista dentro do pedido; no servidor os detalhes leem a pasta.
+          if (ordersService.getOrdersProviderStatus?.().mockDevelopmentActive === true) {
+            const updatedOrder = await ordersService.updateAttachments(savedOrder.id, [...submissionIntent.sent.values()]);
+            if (!updatedOrder?.id || updatedOrder.id !== savedOrder.id) {
+              throw new Error("Não foi possível confirmar os anexos do pedido. Tente novamente.");
+            }
+            savedOrder = updatedOrder;
+          }
         }
 
         recordQuoteSubmitted(savedOrder);

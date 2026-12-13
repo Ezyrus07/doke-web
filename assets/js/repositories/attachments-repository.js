@@ -466,21 +466,23 @@
   // Conversas: o arquivo vai direto ao armazenamento privado, no caminho
   // conversations/<conversa>/<usuário>/<id>.<ext>, que a política do bucket já limita aos
   // participantes. O servidor confere caminho, tipo e tamanho reais ao receber a mensagem.
-  function uploadConversationFilesDirect(conversationId, files) {
+  // Sem o lifecycle, o arquivo vai direto para a pasta do recurso e de quem envia; a política do
+  // bucket só aceita participantes. Vale para a conversa e para o pedido.
+  function uploadFilesDirect(source, resourceId, files) {
     var user = getSessionUser();
     var actor = user && isUuid(user.id) ? normalizeText(user.id).toLowerCase() : '';
     var client = getSupabaseClient();
-    if (!actor || !isUuid(conversationId) || !client || !client.storage) {
+    if (!actor || !isUuid(resourceId) || !client || !client.storage) {
       return Promise.reject(createAuthorityError());
     }
     var scope = observeSigningAccount();
-    var folder = 'conversations/' + normalizeText(conversationId).toLowerCase() + '/' + actor;
+    var folder = source + 's/' + normalizeText(resourceId).toLowerCase() + '/' + actor;
     var bucket = client.storage.from(BUCKET);
     return files.reduce(function (chain, file) {
       return chain.then(function (done) {
         var contentType = normalizeText(file.type).split(';')[0];
         var extension = DIRECT_EXTENSION_BY_TYPE[contentType];
-        if (!extension) throw new Error('Envie uma foto (JPG, PNG, WebP ou GIF), um PDF ou um áudio.');
+        if (!extension) throw new Error('Envie uma foto (JPG, PNG, WebP ou GIF)' + (source === 'order' ? ' ou um PDF.' : ', um PDF ou um áudio.'));
         var objectPath = folder + '/' + createObjectId() + '.' + extension;
         return Promise.resolve(bucket.upload(objectPath, file, {
           contentType: contentType,
@@ -494,8 +496,8 @@
             size: file.size,
             bucket: BUCKET,
             path: objectPath,
-            source: 'conversation',
-            resourceId: conversationId,
+            source: source,
+            resourceId: resourceId,
             uploadedBy: actor,
             syncStatus: 'synced'
           }), null, scope);
@@ -525,10 +527,48 @@
     }
     var normalizedSource = normalizeSource(source);
     var config = root.DOKE_SUPABASE_CONFIG || {};
-    if (normalizedSource === 'conversation' && config.attachmentLifecycleEnabled !== true) {
-      return uploadConversationFilesDirect(resourceId, list);
+    if (config.attachmentLifecycleEnabled !== true) {
+      return uploadFilesDirect(normalizedSource, resourceId, list);
     }
     return uploadRemoteFiles(normalizedSource, resourceId, list);
+  }
+
+  // Fotos do pedido: uma subpasta por quem enviou. O servidor só devolve o que a pessoa pode ver.
+  function listOrderFiles(orderId) {
+    var id = normalizeText(orderId).toLowerCase();
+    if (!isUuid(id) || getAuthorityMode() === 'fixture-memory') return Promise.resolve([]);
+    var client = getSupabaseClient();
+    if (!client || !client.storage) return Promise.reject(createAuthorityError());
+    var bucket = client.storage.from(BUCKET);
+    var scope = observeSigningAccount();
+    var list = function (folder) {
+      return Promise.resolve(bucket.list(folder, { limit: 100, sortBy: { column: 'created_at', order: 'asc' } })).then(function (result) {
+        if (result && result.error) throw result.error;
+        return result && result.data || [];
+      });
+    };
+    return verifySigningSession(client, scope).then(function () {
+      return list('orders/' + id);
+    }).then(function (folders) {
+      return Promise.all(folders.filter(function (entry) { return !entry.id; }).map(function (entry) {
+        var folder = 'orders/' + id + '/' + entry.name;
+        return list(folder).then(function (files) {
+          return files.filter(function (file) { return file.id; }).map(function (file) {
+            return { path: folder + '/' + file.name, type: file.metadata && file.metadata.mimetype, size: file.metadata && file.metadata.size, uploadedBy: entry.name };
+          });
+        });
+      }));
+    }).then(function (groups) {
+      return Promise.all([].concat.apply([], groups).map(function (file, index) {
+        return createSignedUrls(client, normalizeAttachment(Object.assign(file, {
+          name: (isImageType(file.type) ? 'Foto ' : 'Documento ') + (index + 1),
+          bucket: BUCKET, source: 'order', resourceId: id
+        })), null, scope);
+      }));
+    }).catch(function (error) {
+      recordRemoteError(error, 'list-order');
+      throw error;
+    });
   }
 
   function syncPending(source, resourceId, attachments) {
@@ -588,6 +628,7 @@
     toPersistedMetadata: toPersistedMetadata,
     validateFiles: validateFiles,
     uploadOrderFiles: function (orderId, files, options) { return uploadFiles('order', orderId, files, options); },
+    listOrderFiles: listOrderFiles,
     uploadConversationFiles: function (conversationId, files, options) { return uploadFiles('conversation', conversationId, files, options); },
     syncPendingOrder: function (orderId, attachments) { return syncPending('order', orderId, attachments); },
     syncPendingConversation: function (conversationId, attachments) { return syncPending('conversation', conversationId, attachments); },

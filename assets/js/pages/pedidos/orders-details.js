@@ -264,12 +264,13 @@
     `;
   };
 
-  const renderAttachments = (layer, order) => {
+  const FILE_ICON = '<span class="orders-detail-attachment__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></svg></span>';
+
+  const renderAttachmentItems = (layer, attachments) => {
     const section = layer.querySelector('[data-detail-attachments-section]');
     const target = layer.querySelector('[data-detail-attachments]');
     if (!section || !target) return;
 
-    const attachments = Array.isArray(order.attachments) ? order.attachments : [];
     section.hidden = attachments.length === 0;
     if (!attachments.length) {
       target.innerHTML = '';
@@ -285,6 +286,17 @@
           ? '<span class="orders-detail-attachment__status">Prévia indisponível</span>'
           : '';
 
+      if (url && /^https:\/\//.test(url)) {
+        const image = /^image\//.test(attachment.type || '');
+        const preview = image ? `<img src="${escapeHtml(url)}" alt="${name}" loading="lazy">` : FILE_ICON;
+        return `
+          <a class="orders-detail-attachment orders-detail-attachment--${image ? 'image' : 'file'}" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">
+            ${preview}
+            <span>${name}</span>
+          </a>
+        `;
+      }
+
       if (url && /^data:image\//.test(url)) {
         return `
           <figure class="orders-detail-attachment orders-detail-attachment--image">
@@ -296,11 +308,32 @@
 
       return `
         <article class="orders-detail-attachment orders-detail-attachment--file">
-          <span class="orders-detail-attachment__icon" aria-hidden="true">📎</span>
+          ${FILE_ICON}
           <span><strong>${name}</strong>${status}</span>
         </article>
       `;
     }).join('');
+  };
+
+  // No servidor a lista não fica no pedido: vem da pasta privada dele.
+  const renderAttachments = (layer, order) => {
+    const target = layer.querySelector('[data-detail-attachments]');
+    if (!target) return;
+    const saved = Array.isArray(order.attachments) ? order.attachments : [];
+    const orderId = String(order.id || '');
+    target.dataset.orderId = orderId;
+    renderAttachmentItems(layer, saved);
+    const repository = window.Doke?.repositories?.attachments;
+    if (saved.length || !repository?.listOrderFiles) return;
+    // O painel pode ter passado para outro pedido enquanto a lista carregava.
+    const current = () => target.dataset.orderId === orderId;
+    repository.listOrderFiles(orderId).then((files) => {
+      if (current()) renderAttachmentItems(layer, files);
+    }).catch(() => {
+      if (!current()) return;
+      layer.querySelector('[data-detail-attachments-section]').hidden = false;
+      target.innerHTML = '<p class="orders-detail-attachment__status">Não foi possível carregar os anexos. Feche e abra o pedido de novo.</p>';
+    });
   };
 
   const getFallbackTimeline = (order) => {
