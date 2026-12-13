@@ -21,4 +21,11 @@ providers.forEach((button) => assert.match(button, /type="button" disabled/));
 assert.match(read('assets/css/pages/auth-foundation.css'), /auth\/entry-sheet\.css\?v=/);
 assert.doesNotMatch(read('assets/css/pages/auth/entry-sheet.css'), /!important/);
 
+const signup = read('auth/cadastro.html');
+['data-auth-signup', 'id="usuario-cadastro"', 'id="nome-cadastro"', 'id="email-cadastro"', 'id="senha-cadastro"',
+  'data-username-hint', 'data-password-strength', 'data-strength-label', 'data-confirmation-panel',
+  'data-auth-feedback', 'data-auth-submit'].forEach((hook) => assert.ok(signup.includes(hook), `cadastro sem ${hook}`));
+assert.strictEqual((signup.match(/data-strength-bar/g) || []).length, 4);
+assert.strictEqual((signup.match(/class="auth-provider [^>]*type="button" disabled/g) || []).length, 2);
+
 console.log('auth login layout: ok');

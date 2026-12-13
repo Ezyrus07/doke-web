@@ -228,7 +228,7 @@ if (authService && signupForm) {
     const password = passwordInput ? passwordInput.value : "";
 
     if (!handle || !name || !email || !password) {
-      setFeedback(feedback, "error", "Preencha usuário, nome de exibição, e-mail e senha.");
+      setFeedback(feedback, "error", "Preencha nome de usuário, nome que aparece, e-mail e senha.");
       return;
     }
 

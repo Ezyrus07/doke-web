@@ -1,24 +1,32 @@
-/* Auth — entrar em "folha": faixa colorida no topo e formulário por cima.
- * Vale só para o login; cadastro e recuperação de senha mantêm o cartão.
+/* Auth — entrar e criar conta em "folha": faixa colorida no topo e formulário por cima.
+ * A cor da faixa é o --auth-accent de cada tela; a recuperação de senha mantém o cartão.
  * Autenticação, validação e sessão continuam em auth.js.
  */
 
-body.auth-page--login {
+body:is(.auth-page--login, .auth-page--signup) {
   --auth-product-control-radius: var(--k-radius-pill);
   --auth-product-control-height: 54px;
   --doke-choice-size: 20px;
   --doke-choice-radius: 7px;
 }
 
-body.auth-page--login .auth-card {
+body.auth-page--login {
+  --auth-sheet-circle: var(--color-secondary);
+}
+
+body.auth-page--signup {
+  --auth-sheet-circle: var(--color-primary);
+}
+
+body:is(.auth-page--login, .auth-page--signup) .auth-card {
   width: min(100%, 420px);
   max-width: 420px;
   padding: 0;
   border-radius: 40px;
-  background: var(--color-primary);
+  background: var(--auth-accent);
 }
 
-body.auth-page--login .auth-copy {
+body:is(.auth-page--login, .auth-page--signup) .auth-copy {
   position: relative;
   place-content: center;
   height: 190px;
@@ -28,30 +36,30 @@ body.auth-page--login .auth-copy {
   overflow: hidden;
 }
 
-body.auth-page--login .auth-copy::before,
-body.auth-page--login .auth-copy::after {
+body:is(.auth-page--login, .auth-page--signup) .auth-copy::before,
+body:is(.auth-page--login, .auth-page--signup) .auth-copy::after {
   content: "";
   position: absolute;
   border-radius: 50%;
 }
 
-body.auth-page--login .auth-copy::before {
+body:is(.auth-page--login, .auth-page--signup) .auth-copy::before {
   width: 190px;
   height: 190px;
   left: -80px;
   top: 56px;
-  background: var(--color-secondary);
+  background: var(--auth-sheet-circle);
 }
 
-body.auth-page--login .auth-copy::after {
+body:is(.auth-page--login, .auth-page--signup) .auth-copy::after {
   width: 220px;
   height: 220px;
   right: -110px;
   bottom: -96px;
-  background: color-mix(in srgb, var(--color-primary) 70%, var(--color-white));
+  background: color-mix(in srgb, var(--auth-accent) 70%, var(--color-white));
 }
 
-body.auth-page--login .auth-copy h1 {
+body:is(.auth-page--login, .auth-page--signup) .auth-copy h1 {
   position: relative;
   z-index: 1;
   color: var(--color-white);
@@ -59,7 +67,7 @@ body.auth-page--login .auth-copy h1 {
   text-align: center;
 }
 
-body.auth-page--login .auth-form {
+body:is(.auth-page--login, .auth-page--signup) .auth-form {
   position: relative;
   align-content: start;
   gap: 12px;
@@ -69,17 +77,17 @@ body.auth-page--login .auth-form {
   background: var(--color-white);
 }
 
-body.auth-page--login :is(.auth-input, .auth-password) .doke-input {
+body:is(.auth-page--login, .auth-page--signup) :is(.auth-input, .auth-password) .doke-input {
   padding-inline: 22px;
 }
 
-body.auth-page--login .auth-providers {
+body:is(.auth-page--login, .auth-page--signup) .auth-providers {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
-body.auth-page--login .auth-provider {
+body:is(.auth-page--login, .auth-page--signup) .auth-provider {
   display: grid;
   place-content: center;
   min-height: 54px;
@@ -89,18 +97,18 @@ body.auth-page--login .auth-provider {
   line-height: 1.2;
 }
 
-body.auth-page--login .auth-provider small {
+body:is(.auth-page--login, .auth-page--signup) .auth-provider small {
   font-size: var(--k-text-caption);
   font-weight: var(--k-regular);
 }
 
-body.auth-page--login .auth-divider {
+body:is(.auth-page--login, .auth-page--signup) .auth-divider {
   margin: 0;
   font-size: var(--k-text-small);
   letter-spacing: normal;
 }
 
-body.auth-page--login .auth-meta-row {
+body:is(.auth-page--login, .auth-page--signup) .auth-meta-row {
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
@@ -108,17 +116,34 @@ body.auth-page--login .auth-meta-row {
   padding-inline: 6px;
 }
 
-body.auth-page--login .auth-check {
+body:is(.auth-page--login, .auth-page--signup) .auth-check {
   min-height: var(--k-touch);
 }
 
+/* Regras de usuário e senha só quando o campo está em uso ou há resposta do servidor. */
+body.auth-page--signup .auth-field-hint {
+  padding-inline: 22px;
+}
+
+body.auth-page--signup .auth-field:not(:focus-within) .auth-field-hint:not(.is-success, .is-error) {
+  display: none;
+}
+
+body.auth-page--signup :is(.auth-password-strength, .auth-strength-label).is-empty {
+  display: none;
+}
+
+body.auth-page--signup .auth-button {
+  background: linear-gradient(135deg, var(--color-secondary), var(--color-secondary-strong));
+}
+
 @media (max-width: 560px) {
-  body.auth-page--login .auth-shell {
+  body:is(.auth-page--login, .auth-page--signup) .auth-shell {
     align-items: stretch;
     padding: 0;
   }
 
-  body.auth-page--login .auth-card {
+  body:is(.auth-page--login, .auth-page--signup) .auth-card {
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -127,12 +152,12 @@ body.auth-page--login .auth-check {
     border-radius: 0;
   }
 
-  body.auth-page--login .auth-copy {
+  body:is(.auth-page--login, .auth-page--signup) .auth-copy {
     flex: none;
     margin: 0;
   }
 
-  body.auth-page--login .auth-form {
+  body:is(.auth-page--login, .auth-page--signup) .auth-form {
     flex: 1;
     padding-bottom: max(28px, env(safe-area-inset-bottom));
     border-radius: 40px 40px 0 0;
@@ -140,7 +165,7 @@ body.auth-page--login .auth-check {
 }
 
 @media (max-width: 390px) {
-  body.auth-page--login .auth-card {
+  body:is(.auth-page--login, .auth-page--signup) .auth-card {
     padding-inline: 0;
   }
 }

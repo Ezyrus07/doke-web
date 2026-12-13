@@ -12,7 +12,7 @@
     />
     <link
       rel="stylesheet"
-      href="../assets/css/pages/auth-foundation.css?v=20261212-login-sheet-v1"
+      href="../assets/css/pages/auth-foundation.css?v=20261212-signup-sheet-v1"
     />
     <link
       rel="stylesheet"
@@ -49,71 +49,70 @@
     </section>
     <main class="auth-shell">
       <section class="auth-card">
-        <span class="auth-mark" aria-hidden="true"
-          ><img src="../assets/img/kontrat-logo-lockup.png" alt=""
-        /></span>
-
         <header class="auth-copy">
-          <h1>Criar uma conta</h1>
+          <h1>Criar conta</h1>
         </header>
 
         <form class="auth-form" data-auth-signup>
-          <div class="auth-grid-2">
+          <div class="auth-providers">
+            <button class="auth-provider doke-btn doke-btn--ghost" type="button" disabled>Apple <small>em breve</small></button>
+            <button class="auth-provider doke-btn doke-btn--ghost" type="button" disabled>Google <small>em breve</small></button>
+          </div>
+          <p class="auth-divider">ou</p>
+
             <label class="auth-field">
-              <span>Usuário</span>
+              <span class="sr-only">Nome de usuário</span>
               <div class="auth-input">
                 <input
                   class="doke-input"
                   id="usuario-cadastro"
                   type="text"
-                  placeholder="@seu.usuario"
+                  placeholder="Nome de usuário"
                   autocomplete="username"
                   data-handle-input
                   maxlength="30"
                 />
               </div>
               <small class="auth-field-hint" data-username-hint
-                >Use de 3 a 30 caracteres: letras, números, ponto ou
-                underline.</small
+                >3 a 30 caracteres: letras, números, ponto ou _</small
               >
             </label>
 
             <label class="auth-field">
-              <span>Nome de exibição</span>
+              <span class="sr-only">Nome que aparece</span>
               <div class="auth-input">
                 <input
                   class="doke-input"
                   id="nome-cadastro"
                   type="text"
-                  placeholder="Como você quer aparecer"
+                  placeholder="Nome que aparece"
                   autocomplete="name"
                   maxlength="80"
                 />
               </div>
             </label>
-          </div>
 
           <label class="auth-field">
-            <span>E-mail</span>
+            <span class="sr-only">E-mail</span>
             <div class="auth-input">
               <input
                 class="doke-input"
                 id="email-cadastro"
                 type="email"
-                placeholder="Seu e-mail"
+                placeholder="E-mail"
                 autocomplete="email"
               />
             </div>
           </label>
 
           <label class="auth-field">
-            <span>Senha</span>
+            <span class="sr-only">Senha</span>
             <div class="auth-password">
               <input
                 class="doke-input"
                 id="senha-cadastro"
                 type="password"
-                placeholder="Crie uma senha"
+                placeholder="Senha"
                 autocomplete="new-password"
                 data-password-strength
               />
@@ -131,6 +130,7 @@
                 </svg>
               </button>
             </div>
+            <small class="auth-field-hint">8 ou mais, com maiúscula, minúscula, número e símbolo</small>
           </label>
 
           <div class="auth-password-strength" aria-hidden="true">
@@ -141,19 +141,6 @@
           </div>
 
           <p class="auth-strength-label" data-strength-label></p>
-
-          <p class="auth-note">
-            Use pelo menos 8 caracteres com letras maiúsculas, minúsculas,
-            número e símbolo.
-          </p>
-
-          <div class="auth-account-note">
-            <strong>Conta pessoal primeiro</strong>
-            <span
-              >Todo cadastro começa como cliente. Para oferecer serviços, você
-              poderá enviar uma candidatura profissional depois.</span
-            >
-          </div>
 
           <div
             class="auth-feedback is-hidden"
@@ -179,6 +166,8 @@
           >
             Criar conta
           </button>
+
+          <p class="auth-footer">Para oferecer serviços, candidate-se depois.</p>
 
           <p class="auth-footer">
             Já tem conta?
@@ -218,7 +207,7 @@
       defer
     ></script>
     <script
-      src="../assets/js/pages/auth.js?v=20260719-auth-redirect-v1"
+      src="../assets/js/pages/auth.js?v=20261212-signup-sheet-v1"
       defer
     ></script>
     <script
