@@ -4,7 +4,7 @@
   Regra: páginas como comunidade, mensagens e notificações não devem depender de pedidos.css.
   Observação: este arquivo contém apenas shell/header/filtros; agenda/planner e cards específicos continuam em pedidos.css.
 */
-@import url("../components/internal/list-page-toolbar.css?v=20261213-no-hover-shadow-v1");
+@import url("../components/internal/list-page-toolbar.css?v=20261213-barra-v1");
 @import url("../components/internal/surface-contract.css");
 @import url("../components/internal/list-page-aliases.css");
 
@@ -646,16 +646,6 @@ body.orders-page-shell .orders-page {
   font-size: 0.96rem;
 }
 
-.orders-page-header__controls {
-  display: grid;
-  gap: var(--toolbar-gap);
-  padding: 20px 22px;
-  border: var(--border-soft);
-  border-radius: var(--radius-xl);
-  background: rgba(255, 255, 255, 0.84);
-  box-shadow: var(--doke-elevation-surface-hover);
-}
-
 /* Shared internal header menu + accessibility helpers.
    Moved out of pedidos.css so list-like internal screens do not inherit page-specific debt. */
 .home-side-meta__search-label {
@@ -674,15 +664,6 @@ body.orders-page-shell .orders-page {
   position: relative;
   display: inline-flex;
   align-items: center;
-}
-
-.orders-page-header__controls[hidden] {
-  display: none;
-}
-
-.orders-page-header__controls .orders-filters-popover {
-  position: relative;
-  z-index: 4;
 }
 
 .orders-page-header__menu .orders-select-panel {
@@ -720,10 +701,7 @@ body.orders-page-shell .orders-page {
 }
 
 @media (max-width: 760px) {
-  .orders-page-header__controls {
-    padding: 14px;
-    border-radius: var(--radius-exact-20);
-  }
+
 
   .orders-page-header__menu .orders-select-panel {
     top: calc(100% + 8px);

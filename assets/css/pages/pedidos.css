@@ -2,22 +2,11 @@
 /* 2026-04-26 anti-flash: panels marked hidden must never paint before JS hydrates. */
 .orders-panel-scrim[hidden],
 .orders-sidepanel[hidden],
-.orders-empty[hidden],
-.orders-page-header__controls[hidden] {
+.orders-empty[hidden]{
   display: none;
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
-}
-
-body.orders-page-shell .orders-page-header__controls:not([hidden]) {
-  display: grid;
-  gap: 12px;
-  padding: 20px 22px;
-  border: var(--border-soft);
-  border-radius: var(--radius-xl);
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 18px 38px rgba(28, 63, 102, 0.05);
 }
 
 /*
@@ -1478,38 +1467,6 @@ body.orders-page-shell .home-side-meta {
   margin-inline: auto;
 }
 
-@media (min-width: 761px) {
-  body.orders-page-shell .orders-page-header__controls:not([hidden]) {
-    display: grid;
-    justify-items: start;
-    gap: 14px;
-    width: 100%;
-    min-width: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-  }
-
-  body.orders-page-shell .orders-page-header__controls:not([hidden]) .orders-filter-status-stack,
-  body.orders-page-shell .orders-page-header__controls:not([hidden]) .orders-active-filter-row {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    flex-wrap: wrap;
-    gap: 10px;
-    width: auto;
-    max-width: 100%;
-    min-width: 0;
-  }
-
-  body.orders-page-shell .orders-page-header__controls:not([hidden]) .orders-active-filter-clear:not([hidden]) {
-    display: inline-flex;
-  }
-
-}
-
 /* 2026-04-18 modal centering + compact filter state cleanup */
 body.orders-overlay-open {
   overflow: hidden;
@@ -1642,9 +1599,7 @@ body.orders-overlay-open {
     flex-wrap: wrap;
   }
 
-  body.orders-page-shell .orders-page-header__controls:not([hidden]) {
-    grid-template-columns: minmax(0, 1fr);
-  }
+
 
   body.orders-page-shell .order-card {
     grid-template-columns: minmax(0, 1fr);
@@ -1952,29 +1907,9 @@ body.orders-overlay-open {
     opacity: 1;
   }
 
-  body.orders-page-shell .orders-page-header__controls:not([hidden]) {
-    display: grid;
-    gap: 10px;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    box-sizing: border-box;
-    overflow: visible;
-  }
 
-  body.orders-page-shell .orders-page-header__controls:not([hidden]) .orders-filter-status-stack,
-  body.orders-page-shell .orders-page-header__controls:not([hidden]) .orders-active-filter-row {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    flex-wrap: wrap;
-    overflow: visible;
-  }
+
+
 
   body.orders-page-shell .orders-planner {
     margin-top: 0;

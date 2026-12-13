@@ -10,15 +10,6 @@ body.orders-page-shell {
 }
 
 /* Structural surfaces: static modules do not react on hover. */
-body.orders-page-shell :is(
-  .orders-page-header__controls:not([hidden]),
-  .orders-planner,
-  .orders-sidepanel
-) {
-  border: 0;
-  background: var(--orders-surface-bg);
-  box-shadow: var(--doke-surface-shadow);
-}
 
 /* Compact summary cards use the same subtle elevation as order cards. */
 
@@ -155,16 +146,6 @@ body.orders-page-shell :is(
   .orders-sidepanel__header h2
 ) {
   color: var(--doke-color-primary, #2a5f90);
-}
-
-@media (max-width: 760px) {
-  body.orders-page-shell :is(
-    .orders-planner,
-    .orders-page-header__controls:not([hidden]),
-    .orders-sidepanel
-  ) {
-    box-shadow: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

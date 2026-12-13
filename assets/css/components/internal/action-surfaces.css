@@ -16,7 +16,6 @@ body.messages-page-shell {
   --action-control-radius: var(--radius-compact, 12px);
 }
 
-body.orders-page-shell .orders-page-header__controls,
 body.notifications-page-shell .notifications-page-header__controls,
 body.messages-page-shell .messages-header-controls {
   display: grid;
@@ -217,7 +216,6 @@ body.messages-page-shell .orders-select-option:disabled {
 }
 
 @media (min-width: 761px) {
-  body.orders-page-shell .orders-page-header__controls,
   body.notifications-page-shell .notifications-page-header__controls,
   body.messages-page-shell .messages-header-controls {
     align-items: start;
@@ -225,7 +223,6 @@ body.messages-page-shell .orders-select-option:disabled {
 }
 
 @media (max-width: 760px) {
-  body.orders-page-shell .orders-page-header__controls:not([hidden]),
   body.notifications-page-shell .notifications-page-header__controls:not([hidden]),
   body.messages-page-shell .messages-header-controls:not([hidden]) {
     gap: 12px;

@@ -20,15 +20,13 @@
     --doke-action-panel-z: 1200;
   }
 
-  body.app-shell-page:has(:is([data-orders-filters-popover], [data-orders-select-panel], [data-notifications-filters-panel], [data-notifications-select-panel]):not([hidden])) {
-    overflow-x: hidden;
-  }
+
 
   body.app-shell-page :is(.orders-page-header, .notifications-mobile-header) {
     margin-bottom: var(--doke-mobile-header-after);
   }
 
-  body.app-shell-page :is(.orders-page-header__controls, .notifications-page-header__controls) {
+  body.app-shell-page .notifications-page-header__controls {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
@@ -42,7 +40,7 @@
     box-shadow: none;
   }
 
-  body.app-shell-page :is(.orders-page-header__controls, .notifications-page-header__controls)[hidden] {
+  body.app-shell-page .notifications-page-header__controls[hidden] {
     display: none;
   }
 
@@ -50,13 +48,9 @@
     display: none;
   }
 
-  body.app-shell-page :is([data-orders-filters-popover], [data-orders-select-panel], [data-notifications-filters-panel], [data-notifications-select-panel]) {
-    display: none;
-  }
 
-  body.app-shell-page :is([data-orders-filters-popover], [data-orders-select-panel], [data-notifications-filters-panel], [data-notifications-select-panel]):not([hidden]) {
-    display: flex;
-  }
+
+
 
   /* Shared search surface: same component on pedidos and notificações. */
   body.app-shell-page :is(.orders-page, .notifications-page) .orders-header-search {

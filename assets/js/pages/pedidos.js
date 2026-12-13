@@ -20,7 +20,6 @@
     const searchForm = searchInput?.closest('form');
     const searchTrigger = root.querySelector('[data-orders-mobile-search-toggle]') || searchForm?.querySelector('.orders-header-search__icon');
     const searchClose = searchForm?.querySelector('.orders-header-search__close');
-    const headerControls = root.querySelector('.orders-page-header__controls');
     const emptyStaté = root.querySelector('[data-orders-empty]');
     const emptyText = root.querySelector('[data-orders-empty-text]');
     const resetEmptyButton = root.querySelector('[data-orders-reset-empty]');
@@ -55,12 +54,12 @@
       completed: root.querySelector('[data-orders-stat="completed"]')
     };
     const selectToggles = Array.from(root.querySelectorAll('[data-orders-select-toggle]'));
-    const selectPanel = root.querySelector('[data-orders-select-panel]');
-    const clearSelectedButton = root.querySelector('[data-orders-clear-selected]');
+    const selectionBar = root.querySelector('[data-orders-selection-bar]');
     const removeSelectedButton = root.querySelector('[data-orders-remove-selected]');
     const openSelectedButton = root.querySelector('[data-orders-open-selected]');
     const openChatSelectedButton = root.querySelector('[data-orders-open-chat-selected]');
     const selectSummary = root.querySelector('[data-orders-select-summary]');
+    const selectAllButton = root.querySelector('[data-orders-select-all]');
     const agendaToggles = Array.from(document.querySelectorAll('[data-orders-agenda-toggle]'));
     const panelScrim = root.querySelector('.orders-panel-scrim');
     const sidePanels = Array.from(root.querySelectorAll('.orders-sidepanel'));
@@ -169,10 +168,6 @@
       });
     };
 
-    const syncHeaderControls = () => {
-      if (headerControls) headerControls.hidden = !(selectPanel && !selectPanel.hidden);
-    };
-
     const syncOrdersEmptyState = (visibleCount = 0, hasQuery = false) => {
       if (!emptyStaté) return;
       const hasAnyVisibleCard = Array.from(root.querySelectorAll('.orders-list .order-card[data-status]'))
@@ -211,7 +206,6 @@
         if (visible) visibleCount += 1;
       });
       syncOrdersEmptyState(visibleCount, Boolean(query));
-      syncHeaderControls();
     };
 
     const closeContextMenu = ({ restoreFocus = false } = {}) => {
@@ -466,7 +460,6 @@
         filterButtons.forEach((item) => item.classList.toggle('is-active', item.dataset.filter === root.dataset.activeFilter));
         syncQuickFilters();
         applyFilters();
-        syncHeaderControls();
       });
     });
 
@@ -484,8 +477,8 @@
         if (!clickedInsideHeaderSearch && !(headerSearchInput?.value || '').trim()) closeHeaderSearch();
       }
 
-      if (selectPanel && !selectPanel.hidden) {
-        const clickedInsideSelect = target.closest('[data-orders-select-panel]');
+      if (selectionBar && !selectionBar.hidden) {
+        const clickedInsideSelect = target.closest('[data-orders-selection-bar]');
         const clickedSelectToggle = target.closest('[data-orders-select-toggle], [data-shell-select]');
         if (!clickedInsideSelect && !clickedSelectToggle && !target.closest(".orders-list .order-card")) {
           selecting = false;
@@ -600,24 +593,22 @@
 
       const selected = selectedCards();
       const count = selected.length;
-      if (selectSummary) selectSummary.textContent = `${count} selecionado${count === 1 ? '' : 's'}`;
-      if (openSelectedButton) openSelectedButton.disabled = count !== 1;
-      if (openChatSelectedButton) openChatSelectedButton.disabled = count !== 1;
-      if (clearSelectedButton) clearSelectedButton.disabled = count === 0;
+      const visible = refreshCards().filter((card) => !card.hidden).length;
+      if (selectSummary) selectSummary.textContent = count ? `${count} selecionado${count === 1 ? '' : 's'}` : 'Toque nos pedidos';
+      if (selectAllButton) selectAllButton.hidden = count >= visible;
+      if (openSelectedButton) openSelectedButton.hidden = count !== 1;
+      if (openChatSelectedButton) openChatSelectedButton.hidden = count !== 1;
       if (removeSelectedButton) removeSelectedButton.hidden = count === 0 || !selected.every((card) => card.querySelector('[data-order-remove]'));
     };
 
     const closeSelectPanel = () => {
-      if (selectPanel) selectPanel.hidden = true;
+      if (selectionBar) selectionBar.hidden = true;
       selectToggles.forEach((toggle) => toggle.setAttribute('aria-expanded', 'false'));
-      syncHeaderControls();
     };
 
     const openSelectPanel = () => {
-      if (headerControls) headerControls.hidden = false;
-      if (selectPanel) selectPanel.hidden = false;
+      if (selectionBar) selectionBar.hidden = false;
       selectToggles.forEach((toggle) => toggle.setAttribute('aria-expanded', 'true'));
-      syncHeaderControls();
     };
 
     const syncSelectState = () => {
@@ -743,7 +734,7 @@
       toggle.addEventListener('click', (event) => {
         event.preventDefault();
         event.stopPropagation();
-        const willOpen = !selectPanel || selectPanel.hidden;
+        const willOpen = !selectionBar || selectionBar.hidden;
         selecting = willOpen;
         syncSelectState();
       });
@@ -813,22 +804,8 @@
       setCalendarExpanded(!root.classList.contains('is-calendar-expanded'));
     });
 
-    root.querySelectorAll('[data-orders-select-mode]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const mode = button.dataset.ordersSelectMode;
-        selecting = true;
-        syncSelectState();
-        clearSelectedCards();
-        if (mode === 'all') {
-          refreshCards().filter((card) => !card.hidden).forEach((card) => setCardSelected(card, true));
-        }
-        syncSelectedActions();
-        syncHeaderControls();
-      });
-    });
-
-    clearSelectedButton?.addEventListener('click', () => {
-      clearSelectedCards();
+    selectAllButton?.addEventListener('click', () => {
+      refreshCards().filter((card) => !card.hidden).forEach((card) => setCardSelected(card, true));
       syncSelectedActions();
     });
 
@@ -836,7 +813,10 @@
       const selected = selectedCards();
       const card = selected.length === 1 ? selected[0] : null;
       if (!card) return;
-      openPanel('details', card);
+      // A mesma janela de detalhes do cartão; a seleção sai antes.
+      selecting = false;
+      syncSelectState();
+      window.DokeOrders?.details?.open(card.querySelector('[data-order-open="details"]') || card);
     });
 
     openChatSelectedButton?.addEventListener('click', () => {
@@ -918,7 +898,6 @@
     syncSelectState();
     setAgendaExpanded(true);
     refreshOrdersSurface();
-    syncHeaderControls();
     hydration?.mark('dom');
     const lifecycleController = new AbortController();
     const lifecycleSignal = lifecycleController.signal;

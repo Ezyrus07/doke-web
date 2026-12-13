@@ -128,7 +128,6 @@ const expectations = {
     ['charge-modal__actions', ['doke-overlay__actions']],
   ],
   'pedidos.html': [
-    ['doke-mobile-action-panel', ['doke-overlay-panel']],
     ['orders-panel-scrim', ['doke-overlay__backdrop']],
     ['orders-sidepanel', ['doke-overlay__surface']],
     ['orders-sidepanel__header', ['doke-overlay__header']],

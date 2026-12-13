@@ -359,14 +359,7 @@
     margin: 0;
   }
 
-  body.app-shell-page :is(.notifications-page-header--auxiliary, .orders-page-header__controls) {
-    display: contents;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-  }
+
 
   body.app-shell-page :is(
     .orders-page,
@@ -416,8 +409,6 @@
     display: none;
   }
 }
-
-
 
 /* Large mobile rail expansion: use more of the available width on wider phones,
    without changing the compact-phone rhythm. */

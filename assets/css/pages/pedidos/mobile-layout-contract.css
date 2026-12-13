@@ -84,13 +84,7 @@
     box-shadow: var(--doke-elevation-surface);
   }
 
-  body.orders-page-shell .orders-page-header__controls:not([hidden]) {
-    padding: 16px;
-    border: 1px solid var(--doke-surface-border, var(--border-color-muted));
-    border-radius: var(--radius-lg);
-    background: rgba(255, 255, 255, 0.98);
-    box-shadow: var(--doke-elevation-surface);
-  }
+
 
   body.orders-page-shell .orders-select-panel__heading {
     width: auto;
@@ -375,8 +369,6 @@
   }
 }
 
-
-
 /* Agenda calendar navigation touch target normalization.
    Scope: pedidos agenda only. */
 @media (max-width: 760px) {
@@ -400,8 +392,6 @@
   }
 }
 
-
-
 /* Agenda arrow icon standardization v2.
    Keeps touch target usable while returning icons to the site's visual scale. */
 @media (max-width: 760px) {
@@ -416,8 +406,6 @@
   body.orders-page-shell .orders-planner__month-nav svg {
   }
 }
-
-
 
 /* FINAL AGENDA ARROW STANDARD v4 */
 @media (max-width: 760px) {

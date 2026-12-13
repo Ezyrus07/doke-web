@@ -1638,312 +1638,28 @@ body.orders-page-shell .orders-card-skeleton {
 }
 
 /* Pedidos Selection Panel standard integration */
-.orders-page-shell [data-orders-select-panel] {
-}
-
-.orders-page-shell [data-orders-select-panel] .doke-mobile-action-panel__head {
-  margin-bottom: 14px;
-}
-
-.orders-page-shell [data-orders-select-panel] .doke-mobile-action-panel__footer {
-}
-
-@media (min-width: 1024px) {
-  .orders-page-shell [data-orders-select-panel] {
-    max-width: 100%;
-  }
-}
 
 /* Pedidos Selection Panel Compact integration v2 */
-.orders-page-shell [data-orders-select-panel] {
-}
-
-.orders-page-shell .orders-page-header__controls:not([hidden]) {
-}
 
 /* Pedidos Selection Panel Polish integration v3
    Removes the oversized parent surface; only the selection panel should look like a card. */
-.orders-page-shell .orders-page-header__controls:not([hidden]) {
-}
-
-.orders-page-shell .orders-page-header__controls .orders-filter-status-stack {
-}
-
-.orders-page-shell [data-orders-select-panel] {
-  margin-top: 0;
-  max-width: 540px;
-}
-
-.orders-page-shell [data-orders-select-panel]:not([hidden]) {
-  display: block;
-}
-
-.orders-page-shell [data-orders-select-panel] .doke-mobile-action-panel__footer {
-  align-items: stretch;
-}
 
 /* Selection surface flatten v4
    Remove the nested card feeling by rendering filter/select controls outside
    of the hero section, as a single lightweight inline utility panel. */
-.orders-page-shell .orders-page-header__controls {
-  width: min(100%, 560px);
-  margin-top: 16px;
-}
-
-.orders-page-shell .orders-page-header__controls[hidden] {
-  display: none;
-}
-
-.orders-page-shell .orders-page-header__controls:not([hidden]) {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
-  gap: 10px;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.orders-page-shell .orders-page-header__controls .orders-filter-status-stack {
-  display: flex;
-  align-items: center;
-  min-height: 0;
-}
-
-.orders-page-shell .orders-page-header__controls .orders-active-filter-row {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.orders-page-shell .orders-page-header__controls .orders-active-filter-chip,
-.orders-page-shell .orders-page-header__controls .orders-active-filter-clear {
-  box-shadow: none;
-}
-
-.orders-page-shell [data-orders-select-panel],
-.orders-page-shell [data-orders-filters-popover] {
-  margin-top: 0;
-  max-width: 560px;
-}
-
-.orders-page-shell [data-orders-select-panel]:not([hidden]),
-.orders-page-shell [data-orders-filters-popover]:not([hidden]) {
-  display: block;
-}
 
 /* Selection surface flat v5
    Forces the controls area to be structural only. The panel itself is the only visual surface. */
-body.orders-page-shell .orders-page .orders-page-header__controls {
-  width: min(100%, 560px);
-  max-width: 560px;
-  margin: 14px 0 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-body.orders-page-shell .orders-page .orders-page-header__controls[hidden] {
-  display: none;
-}
-
-body.orders-page-shell .orders-page .orders-page-header__controls:not([hidden]) {
-  flex-direction: column;
-  justify-content: flex-start;
-  min-height: 0;
-}
-
-body.orders-page-shell .orders-page .orders-page-header__controls .orders-filter-status-stack {
-  display: flex;
-  align-items: center;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-body.orders-page-shell .orders-page .orders-page-header__controls .orders-active-filter-row {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-body.orders-page-shell .orders-page .orders-page-header__controls .orders-active-filter-chip,
-body.orders-page-shell .orders-page .orders-page-header__controls .orders-active-filter-clear {
-  box-shadow: none;
-}
-
-body.orders-page-shell .orders-page [data-orders-select-panel],
-body.orders-page-shell .orders-page [data-orders-filters-popover] {
-  margin: 0;
-}
-
-body.orders-page-shell .orders-page [data-orders-select-panel]:not([hidden]),
-body.orders-page-shell .orders-page [data-orders-filters-popover]:not([hidden]) {
-  display: block;
-}
 
 /* Selection panel contract v6
    Keep the utility panel visually attached to the header controls,
    remove the oversized host area, and make the opened panel denser. */
-body.orders-page-shell .orders-page .orders-page-header__controls {
-  width: fit-content;
-  max-width: min(100%, 508px);
-  margin-top: 8px;
-}
-
-body.orders-page-shell .orders-page .orders-page-header__controls:not([hidden]) {
-  display: inline-flex;
-  width: fit-content;
-  max-width: min(100%, 508px);
-  gap: 8px;
-  align-items: flex-start;
-}
-
-body.orders-page-shell .orders-page .orders-page-header__controls .orders-filter-status-stack {
-  width: auto;
-}
-
-body.orders-page-shell .orders-page .orders-page-header__controls .orders-active-filter-row {
-  gap: 8px;
-}
-
-body.orders-page-shell .orders-page [data-orders-select-panel],
-body.orders-page-shell .orders-page [data-orders-filters-popover] {
-  width: min(100%, 508px);
-  max-width: 508px;
-}
-
-body.orders-page-shell .orders-page [data-orders-select-panel] {
-  position: relative;
-}
-
-body.orders-page-shell .orders-page [data-orders-select-panel]::before {
-  content: '';
-  position: absolute;
-  top: -7px;
-  left: 28px;
-  width: 14px;
-  height: 14px;
-  border-top: var(--border-soft);
-  border-left: var(--border-soft);
-  background: var(--color-white);
-  transform: rotate(45deg);
-  border-top-left-radius: 3px;
-}
-
-body.orders-page-shell .orders-page [data-orders-select-panel] .doke-mobile-action-panel__head {
-  margin-bottom: 12px;
-}
-
-body.orders-page-shell .orders-page [data-orders-select-panel] .doke-mobile-action-panel__head p {
-  max-width: 40ch;
-}
-
-body.orders-page-shell .orders-page [data-orders-select-panel] .doke-mobile-selection-stack {
-  gap: 8px;
-}
-
-body.orders-page-shell .orders-page [data-orders-select-panel] .doke-mobile-selection-action {
-  min-height: 58px;
-  padding: 12px;
-}
-
-body.orders-page-shell .orders-page [data-orders-select-panel] .doke-mobile-action-panel__footer {
-  gap: 8px;
-  margin-top: 12px;
-  padding-top: 12px;
-}
-
-@media (max-width: 900px) {
-  body.orders-page-shell .orders-page .orders-page-header__controls,
-  body.orders-page-shell .orders-page .orders-page-header__controls:not([hidden]),
-  body.orders-page-shell .orders-page [data-orders-select-panel],
-  body.orders-page-shell .orders-page [data-orders-filters-popover] {
-    width: 100%;
-    max-width: 100%;
-  }
-
-  body.orders-page-shell .orders-page [data-orders-select-panel]::before {
-    left: 24px;
-  }
-}
 
 /* Filter panel contract v1
    Same anchoring and density used by the selection panel. */
-body.orders-page-shell .orders-page [data-orders-filters-popover] {
-  position: relative;
-  width: min(100%, 508px);
-  max-width: 508px;
-}
-
-body.orders-page-shell .orders-page [data-orders-filters-popover]::before {
-  content: '';
-  position: absolute;
-  top: -7px;
-  left: 28px;
-  width: 14px;
-  height: 14px;
-  border-top: var(--border-soft);
-  border-left: var(--border-soft);
-  border-top-left-radius: 3px;
-  background: var(--color-white);
-  transform: rotate(45deg);
-}
-
-@media (max-width: 900px) {
-  body.orders-page-shell .orders-page [data-orders-filters-popover] {
-    width: 100%;
-    max-width: 100%;
-  }
-
-  body.orders-page-shell .orders-page [data-orders-filters-popover]::before {
-    left: 24px;
-  }
-}
 
 /* Filter/selection panel visibility v3
    The JS controls hidden attributes; CSS only defines visible layout. */
-body.orders-page-shell .orders-page #orders-action-controls:not([hidden]) {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
-  width: fit-content;
-  max-width: min(100%, 508px);
-  margin-top: 8px;
-  gap: 8px;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-body.orders-page-shell .orders-page #orders-action-controls[hidden],
-body.orders-page-shell .orders-page #orders-action-controls [hidden] {
-  display: none;
-}
-
-body.orders-page-shell .orders-page #orders-action-controls [data-orders-filters-popover]:not([hidden]),
-body.orders-page-shell .orders-page #orders-action-controls [data-orders-select-panel]:not([hidden]) {
-  display: block;
-  visibility: visible;
-  opacity: 1;
-}
-
-body.orders-page-shell .orders-page #orders-action-controls[data-active-panel="filters"] [data-orders-filters-popover],
-body.orders-page-shell .orders-page #orders-action-controls[data-active-panel="select"] [data-orders-select-panel] {
-  display: block;
-}
 
 /* 2026-05-20 mobile cycle 2: tablet containment for the orders list.
    Objective fix: at 768px the 2-column command layout clipped the second card because the content area is narrower than two 280px cards. */
@@ -2507,60 +2223,70 @@ body.orders-page-shell .orders-page #orders-action-controls[data-active-panel="s
   }
 }
 
+/* Barra de seleção: aparece só enquanto há seleção e não empurra a lista. */
+body.orders-page-shell .orders-selection-bar {
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-radius: var(--doke-radius-panel);
+  background: var(--color-surface, #fff);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+}
+
+body.orders-page-shell .orders-selection-bar[hidden],
+body.orders-page-shell .orders-selection-bar [hidden] {
+  display: none;
+}
+
+body.orders-page-shell .orders-selection-bar__count {
+  white-space: nowrap;
+}
+
+body.orders-page-shell .orders-selection-bar__actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+body.orders-page-shell .orders-is-selecting .orders-list {
+  padding-bottom: 140px;
+}
+
+@media (max-width: 760px) {
+  body.orders-page-shell .orders-selection-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    width: calc(100vw - 24px);
+    bottom: calc(var(--bottom-nav-height) + 12px + env(safe-area-inset-bottom));
+  }
+
+  body.orders-page-shell .orders-selection-bar[hidden] {
+    display: none;
+  }
+
+  body.orders-page-shell .orders-selection-bar__actions {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  body.orders-page-shell .orders-selection-bar__actions > .doke-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 8px;
+    white-space: nowrap;
+  }
+}
+
 /* Context action panel placement contract
    pedidos.html owns only the anchor/position of header utility panels.
    Anatomy, density and shared arrow remain in components/internal/action-panel-standard.css. */
-body.orders-page-shell .orders-page #orders-action-controls:not([hidden]) {
-  display: inline-grid;
-  grid-template-columns: minmax(0, 1fr);
-  width: min(100%, var(--doke-action-panel-width, 480px));
-  max-width: var(--doke-action-panel-width, 480px);
-  margin-top: 10px;
-  gap: 10px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-body.orders-page-shell .orders-page [data-orders-filters-popover],
-body.orders-page-shell .orders-page [data-orders-select-panel] {
-  width: min(100%, var(--doke-action-panel-width, 480px));
-  max-width: var(--doke-action-panel-width, 480px);
-  position: relative;
-  transform-origin: top left;
-}
-
-body.orders-page-shell .orders-page [data-orders-filters-popover] .doke-mobile-action-panel__footer,
-body.orders-page-shell .orders-page [data-orders-select-panel] .doke-mobile-action-panel__footer {
-  margin-top: 16px;
-  padding-top: 14px;
-}
-
-@media (max-width: 900px) {
-  body.orders-page-shell .orders-page #orders-action-controls:not([hidden]),
-  body.orders-page-shell .orders-page [data-orders-filters-popover],
-  body.orders-page-shell .orders-page [data-orders-select-panel] {
-    width: 100%;
-    max-width: 100%;
-  }
-}
-
-@media (max-width: 560px) {
-  body.orders-page-shell.doke-mobile-shell-mounted .orders-page #orders-action-controls:not([hidden]) {
-    --doke-phone-action-panel-rail: var(--doke-mobile-shell-large-rail, min(448px, calc(100vw - 36px)));
-    width: min(100%, var(--doke-phone-action-panel-rail));
-    max-width: var(--doke-phone-action-panel-rail);
-    margin-right: auto;
-    margin-left: auto;
-  }
-
-  body.orders-page-shell.doke-mobile-shell-mounted .orders-page [data-orders-filters-popover],
-  body.orders-page-shell.doke-mobile-shell-mounted .orders-page [data-orders-select-panel] {
-    width: 100%;
-    max-width: 100%;
-  }
-}
 
 /* Orders planner desktop/tablet convergence.
    Authority: pedidos page composition owns the agenda block; this keeps the

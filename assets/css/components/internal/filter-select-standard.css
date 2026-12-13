@@ -87,7 +87,7 @@ body.search-results-body .doke-results-search__mobile-filter {
   padding: 0;
 }
 
-body.orders-page-shell :is(.orders-page-header__controls, .notifications-page-header__controls):not([hidden]),
+body.orders-page-shell .notifications-page-header__controls:not([hidden]),
 body.notifications-page-shell .notifications-page-header__controls:not([hidden]),
 body.messages-page-shell .messages-header-controls:not([hidden]) {
   display: flex;
@@ -395,7 +395,6 @@ body.home-index-shell .more-filters__cep {
 }
 
 /* Global hardening: filtros e selecionar devem usar a mesma superfície/card. */
-body.orders-page-shell .orders-page-header__controls:not([hidden]) > :is(.orders-filters-popover, .orders-select-panel),
 body.orders-page-shell .orders-filters-popover.orders-filters-panel:not([hidden]),
 body.orders-page-shell .orders-select-panel:not([hidden]),
 body.notifications-page-shell .notifications-page-header__controls:not([hidden]) :is(.orders-filters-popover, .orders-select-panel),
@@ -441,13 +440,11 @@ body.messages-page-shell .messages-header-controls {
 }
 
 @media (max-width: 520px) {
-  body.orders-page-shell .orders-page-header__controls:not([hidden]),
   body.notifications-page-shell .notifications-page-header__controls:not([hidden]),
   body.messages-page-shell .messages-header-controls:not([hidden]) {
     margin-top: 10px;
   }
 
-  body.orders-page-shell .orders-page-header__controls:not([hidden]) > :is(.orders-filters-popover, .orders-select-panel),
   body.orders-page-shell .orders-filters-popover.orders-filters-panel:not([hidden]),
   body.orders-page-shell .orders-select-panel:not([hidden]),
   body.notifications-page-shell .orders-filters-popover.notifications-filters-panel:not([hidden]),
@@ -525,7 +522,7 @@ body.notifications-page-shell .page-header-context__action[aria-label="Agenda"] 
   box-shadow: var(--doke-action-solid-shadow);
 }
 
-body.orders-page-shell :is(.orders-page-header__controls, .notifications-page-header__controls):not([hidden]),
+body.orders-page-shell .notifications-page-header__controls:not([hidden]),
 body.notifications-page-shell .notifications-page-header__controls:not([hidden]),
 body.messages-page-shell .messages-header-controls:not([hidden]) {
   margin-top: 14px;
@@ -607,7 +604,6 @@ body.messages-page-shell .orders-select-option:not(:disabled):hover {
     min-height: 44px;
   }
 
-  body.orders-page-shell .orders-page-header__controls:not([hidden]),
   body.notifications-page-shell .notifications-page-header__controls:not([hidden]),
   body.messages-page-shell .messages-header-controls:not([hidden]) {
     padding: 16px;

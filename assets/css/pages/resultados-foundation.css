@@ -2,8 +2,8 @@
    Visual Recovery 02.2: keep resultados.html behind one manifest and make
    layout/page rail + header the final authority after search-results page rules.
    No page-specific visual overrides live here. */
-@import url("./marketplace-foundation.css?v=20261213-menu-padrao-v1");
-@import url("./internal-shell.css?v=20261213-no-hover-shadow-v1");
+@import url("./marketplace-foundation.css?v=20261213-barra-v1");
+@import url("./internal-shell.css?v=20261213-barra-v1");
 
 /* Pilot contract adoption for resultados.html.
    Shared layout/shell stability contracts are loaded before the page CSS so
@@ -13,7 +13,7 @@
 @import url("../components/shell/desktop-base-stability.css?v=20260501-desktop-base-stability-v1");
 @import url("../components/shell/mobile-base-stability.css?v=20261212-mobile-post-v1");
 
-@import url("./search-results.css?v=20261213-pedidos-foto-v1");
+@import url("./search-results.css?v=20261213-barra-v1");
 @import url("../layout/page-rail-authority.css?v=20261212-orders-bottom-v2");
 @import url("../layout/header.css?v=20261213-no-hover-shadow-v1");
 @import url("../components/footer/public-footer.css?v=20260621-public-footer-v1");

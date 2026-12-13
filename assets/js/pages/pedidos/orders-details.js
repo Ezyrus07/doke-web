@@ -904,7 +904,8 @@
       const detailButton = event.target.closest('[data-order-open="details"]');
       const card = event.target.closest('.order-card');
       const onControl = event.target.closest('a, button, input, label, select, textarea, [role="menu"]');
-      if (!detailButton && (!card || onControl || event.target.closest('.orders-is-selecting'))) return;
+      // Selecionando, o toque marca o pedido, inclusive no título.
+      if (event.target.closest('.orders-is-selecting') || (!detailButton && (!card || onControl))) return;
       if (detailButton && !detailButton.closest('.order-card')) return;
       event.preventDefault();
       event.stopPropagation();
