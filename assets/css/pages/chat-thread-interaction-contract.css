@@ -93,11 +93,19 @@ body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__m
 }
 
 body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__more::after {
-  content: " ▾";
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-inline-start: 8px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform .16s ease;
 }
 
 body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__details[open] .messages-order-card__more::after {
-  content: " ▴";
+  transform: translateY(2px) rotate(225deg);
 }
 
 body[data-page="mensagens"] .messages-order-card--inline .messages-order-card__details[open] > .messages-order-card__body {

@@ -72,5 +72,18 @@ section { display: grid; gap: 12px; }
 .fold summary span { display: grid; justify-items: start; gap: 4px; }
 .fold summary .chip { display: inline-flex; align-items: center; min-height: 28px; font-style: normal; cursor: inherit; }
 .fold summary b { flex: none; color: var(--color-primary-strong); font-weight: var(--k-semibold); }
-.fold summary b::after { content: " ▾"; }
-.fold[open] summary b::after { content: " ▴"; }
+.fold summary b::after {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-inline-start: 8px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform .16s ease;
+}
+
+.fold[open] summary b::after {
+  transform: translateY(2px) rotate(225deg);
+}
