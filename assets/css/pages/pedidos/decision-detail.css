@@ -34,7 +34,7 @@ body.orders-page-shell :is(
 }
 
 body.orders-page-shell [data-detail-deadline] {
-  font-weight: 750;
+  font-weight: var(--k-bold);
 }
 
 /* Receipt is supporting financial evidence, not the primary workflow action. */
@@ -64,10 +64,10 @@ body.orders-page-shell .orders-detail-dispute__status {
   align-items: center;
   min-height: var(--control-height-xs, 32px);
   padding-inline: var(--doke-space-3, 12px);
-  border-radius: var(--radius-pill);
+  border-radius: var(--k-radius-pill);
   background: rgba(192, 102, 19, 0.1);
   color: #8b4a0f;
-  font-size: 0.76rem;
+  font-size: var(--k-text-caption);
   font-weight: var(--doke-type-weight-display, 800);
 }
 
