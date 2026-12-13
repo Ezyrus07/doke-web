@@ -521,7 +521,8 @@
   }
 
   function renderOrderPath(step) {
-    if (step < 0) return '';
+    // Concluído já é dito pelo status: o histórico fica sem o caminho.
+    if (step < 0 || step >= PATH_STEPS.length - 1) return '';
     return '<ol class="order-card__path" aria-label="Etapas do pedido">' + PATH_STEPS.map(function (label, index) {
       var state = index < step ? 'done' : index === step ? 'current' : 'next';
       return '<li data-step="' + state + '"' + (state === 'current' ? ' aria-current="step"' : '') + '>' + label + '</li>';
@@ -569,7 +570,10 @@
     var serviceSchedule = escapeHtml(schedulePresentation.label);
     var attachmentsCount = getAttachmentsCount(order);
     var serviceHref = order.serviceId ? 'detalhe-anuncio.html?id=' + encodeURIComponent(order.serviceId) : '';
-    var location = escapeHtml(formatCardLocation(order.location || order.locationTitle || 'Endereço a confirmar'));
+    // O cartão só mostra endereço e data que alguém informou de verdade.
+    var rawLocation = order.location || order.locationTitle || '';
+    var location = /^(|Endereço a confirmar)$/.test(rawLocation) ? '' : escapeHtml(formatCardLocation(rawLocation));
+    var showSchedule = !/(Agenda a combinar|Flexível)$/i.test(schedulePresentation.label);
     var cardBadge = escapeHtml(getCardBadgeLabel(order));
     var scope = escapeHtml(order.scope || order.details || order.description || 'Escopo enviado pelo orçamento');
     var timeline = escapeHtml(schedulePresentation.detail || order.urgency || order.desiredDate || 'Aguardando retorno do profissional');
@@ -579,7 +583,6 @@
     var requestType = escapeHtml(order.requestType || 'Orçamento para execução');
     var detailFlow = escapeHtml(disputePresentation ? disputePresentation.text : order.detailFlow || getDetailFlow(order, professionalView));
     var attachments = serializeAttachments(order.attachments || []);
-    var createdLabel = escapeHtml(formatCreatedAt(order.createdAt || order.creatédAt));
     var progressDate = escapeHtml(getProgressDate(order.createdAt || order.creatédAt));
     var completion = normalizedOrderStatus === 'in_progress' ? getCompletionState(order) : null;
     var pathStep = disputePresentation ? -1 : getPathStep(normalizedOrderStatus, Boolean(completion && completion.completion));
@@ -637,6 +640,7 @@
     article.dataset.shift = order.shift || '';
     article.dataset.professionalId = order.professionalId || order.providerId || '';
     article.dataset.professionalProfileId = order.professionalProfileId || '';
+    article.dataset.createdLabel = formatCreatedAt(order.createdAt || order.creatédAt);
     article.dataset.viewerRole = professionalView ? 'professional' : 'client';
     article.dataset.peerRole = peerRole;
     article.dataset.peerRoleLabel = peerRoleLabel;
@@ -651,7 +655,6 @@
           <span class="order-card__status-dot ${dotClass}"></span>
           <span class="order-card__status-text">${statusLabel}</span>
         </div>
-        <span class="order-card__time"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>${createdLabel}</span>
         <span class="order-card__smart-badge doke-badge">${cardBadge}</span>
       </div>
       <div class="order-card__body">
@@ -661,7 +664,7 @@
             <h2>${title}</h2>
             ${cardValue ? `<p class="order-card__value">${cardValue}</p>` : ''}
             <div class="order-card__facts" aria-label="Resumo do pedido">
-              <span data-order-schedule-authority="${escapeHtml(schedulePresentation.authority)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4m10-4v4M3 10h18"></path></svg>${serviceSchedule}</span>
+              ${showSchedule ? `<span data-order-schedule-authority="${escapeHtml(schedulePresentation.authority)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4m10-4v4M3 10h18"></path></svg>${serviceSchedule}</span>` : ''}
               ${attachmentsCount ? `<span>${attachmentsCount} ${attachmentsCount === 1 ? 'anexo' : 'anexos'}</span>` : ''}
             </div>
           </div>
@@ -670,7 +673,7 @@
           <span class="order-card__avatar doke-avatar">${initials}</span>
           <span class="order-card__identity-copy">
             <p class="order-card__subtitle"><strong>${provider}</strong></p>
-            <span class="order-card__location">${location}</span>
+            ${location ? `<span class="order-card__location">${location}</span>` : ''}
           </span>
         </div>
         ${renderOrderPath(pathStep)}

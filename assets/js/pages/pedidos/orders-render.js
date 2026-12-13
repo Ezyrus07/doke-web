@@ -175,9 +175,9 @@
     if (icon) icon.innerHTML = ICONS[order.statusConfig.icon] || ICONS.document;
     if (aiInsight) aiInsight.textContent = getAiInsight(order);
     if (title) title.textContent = order.nextAction.title;
-    // A pending card already says it is waiting and shows its own buttons.
+    // Pending and quoted client cards already say it in the status line and buttons.
     const nextActionBlock = data.qs('.order-card__next-action', card);
-    if (nextActionBlock && card.dataset.localOrder === 'true') nextActionBlock.hidden = order.status === 'pending';
+    if (nextActionBlock && card.dataset.localOrder === 'true') nextActionBlock.hidden = order.status === 'pending' || (order.status === 'quoted' && card.dataset.viewerRole === 'client');
     if (note) note.textContent = order.nextAction.note;
     if (button) button.setAttribute('aria-label', order.nextAction.cta);
   };

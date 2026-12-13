@@ -86,29 +86,6 @@
 
 .order-card__status-text--completed { color: #173250; }
 
-.order-card__time {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: #75869d;
-  font-size: .88rem;
-  font-weight: 600;
-  text-align: right;
-  white-space: nowrap;
-}
-
-.order-card__time::before {
-  content: "";
-  width: var(--doke-icon-size-sm);
-  height: var(--doke-icon-size-sm);
-  flex: 0 0 auto;
-  border: 1.8px solid #a9b8c9;
-  border-radius: var(--radius-pill);
-  background:
-    linear-gradient(#a9b8c9, #a9b8c9) center 4px / 1.6px 5px no-repeat,
-    linear-gradient(#a9b8c9, #a9b8c9) calc(50% + 3px) calc(50% + 2px) / 5px 1.6px no-repeat;
-}
-
 .order-card__progress {
   --progress-blue: var(--order-accent);
   --progress-muted: #d9e1ea;
@@ -497,7 +474,7 @@ body.orders-page-shell .orders-list .order-card[data-local-order]:is(:hover, :fo
 body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__top {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
-  grid-template-areas: "status badge more" "time badge more";
+  grid-template-areas: "status badge more";
   gap: var(--space-1) var(--space-2);
   align-items: center;
   margin: 0;
@@ -532,21 +509,6 @@ body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__s
   box-shadow: none;
 }
 
-body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__time {
-  grid-area: time;
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  margin: 0;
-  padding: 0;
-  color: var(--color-text-muted);
-  font-size: var(--k-text-small);
-  line-height: 1.25;
-  white-space: normal;
-  font-weight: var(--k-regular);
-}
-
-body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__time::before,
 body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__button::before {
   content: none;
 }
@@ -675,7 +637,7 @@ body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__f
   overflow-wrap: anywhere;
 }
 
-body.orders-page-shell .orders-list .order-card[data-local-order] :is(.order-card__time, .order-card__facts, .order-card__button) svg {
+body.orders-page-shell .orders-list .order-card[data-local-order] :is(.order-card__facts, .order-card__button) svg {
   inline-size: 1em;
   block-size: 1em;
   flex: 0 0 1em;
@@ -922,12 +884,6 @@ body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__s
 
 body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__service-media--empty {
   display: none;
-}
-
-body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__time {
-  max-inline-size: none;
-  white-space: nowrap;
-  text-align: start;
 }
 
 body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__facts span {

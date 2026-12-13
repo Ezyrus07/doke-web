@@ -11,5 +11,6 @@ assert.equal(path.getPathStep('in_progress', true), 3);
 assert.equal(path.getPathStep('completed'), 4);
 for (const status of ['cancelled', 'disputed', 'desconhecido', 'constructor']) assert.equal(path.getPathStep(status), -1);
 assert.equal(path.renderOrderPath(-1), '');
+assert.equal(path.renderOrderPath(4), '');
 assert.match(path.renderOrderPath(1), /data-step="done">Pedido<\/li><li data-step="current" aria-current="step">Proposta/);
 console.log('Pedidos order path: PASS');

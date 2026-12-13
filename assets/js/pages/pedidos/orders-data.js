@@ -184,7 +184,7 @@
         respondedBy: clean(card.dataset.disputeRespondedBy)
       },
       attachments: parseAttachments(card.dataset.attachments),
-      updatedLabel: clean(qs('.order-card__time', card)?.textContent),
+      updatedLabel: clean(card.dataset.createdLabel),
       deadlineLabel: clean(qs('.order-card__footer', card)?.textContent),
       progress: readProgress(card),
       card
