@@ -43,13 +43,13 @@ body.orders-page-shell .orders-command-summary__content {
 
 body.orders-page-shell .orders-command-summary__value {
   color: var(--color-primary-deep);
-  font-weight: var(--doke-type-weight-display);
+  font-weight: var(--k-bold);
   line-height: 1;
 }
 
 body.orders-page-shell .orders-command-summary__label {
   color: var(--color-heading-soft);
-  font-weight: var(--doke-type-weight-display);
+  font-weight: var(--k-semibold);
   line-height: 1.1;
 }
 
@@ -642,7 +642,7 @@ body.orders-page-shell .orders-command-summary__card {
   gap: 12px;
   min-height: 86px;
   padding: 14px;
-  border-radius: var(--radius-exact-20);
+  border-radius: var(--k-radius-card);
 }
 
 body.orders-page-shell .orders-command-summary__icon {
@@ -911,7 +911,7 @@ body.orders-page-shell .orders-list .order-card__button {
     gap: 9px;
     min-height: 70px;
     padding: 10px;
-    border-radius: var(--radius-md);
+    border-radius: var(--k-radius-card);
   }
 
   body.orders-page-shell .orders-command-summary__icon {
@@ -1200,7 +1200,7 @@ body.orders-page-shell .orders-card-skeleton {
     grid-template-columns: 34px minmax(0, 1fr);
     gap: 10px;
     padding: 12px;
-    border-radius: var(--radius-md);
+    border-radius: var(--k-radius-card);
   }
 
   body.orders-page-shell .orders-command-summary__icon {
@@ -4224,7 +4224,7 @@ body.orders-page-shell .orders-page .orders-command-summary__hint {
 @media (max-width: 760px) {
   body.orders-page-shell .orders-page .orders-command-summary:not([hidden]) {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
     overflow: visible;
     padding: 0;
@@ -4235,7 +4235,7 @@ body.orders-page-shell .orders-page .orders-command-summary__hint {
     justify-items: center;
     align-content: start;
     min-width: 0;
-    padding: 10px 4px;
+    padding: 12px 8px;
     text-align: center;
   }
 
@@ -4248,7 +4248,7 @@ body.orders-page-shell .orders-page .orders-command-summary__hint {
   }
 
   body.orders-page-shell .orders-page .orders-command-summary__label {
-    font-size: 0.66rem;
+    font-size: var(--k-text-small);
     line-height: 1.2;
   }
 

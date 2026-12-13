@@ -25,7 +25,7 @@ body.orders-page-shell :is(
 body.orders-page-shell .orders-command-summary__card {
   border: 0;
   background: var(--orders-surface-bg);
-  box-shadow: none;
+  box-shadow: var(--k-shadow-card);
 }
 
 /* Clickable order cards are the only local surfaces that elevate. */
@@ -209,13 +209,13 @@ body.orders-page-shell .orders-empty__card {
  * the order explicitly needs action or carries high operational risk.
  */
 body.orders-page-shell .orders-command-summary__value {
-  font-size: clamp(1.55rem, 2.4vw, 2rem);
+  font-size: var(--k-text-title);
   letter-spacing: var(--doke-type-tracking-display, -0.04em);
 }
 
 body.orders-page-shell .orders-command-summary__label {
   margin-top: var(--doke-space-1, 4px);
-  font-size: 0.86rem;
+  font-size: var(--k-text-small);
 }
 
 body.orders-page-shell .orders-command-summary__hint {
@@ -330,10 +330,6 @@ body.orders-page-shell .orders-detail-actions__button--primary {
 }
 
 @media (max-width: 760px) {
-  body.orders-page-shell .orders-command-summary__value {
-    font-size: 1.5rem;
-  }
-
   body.orders-page-shell .orders-list .order-card:is(
     [data-requires-action="true"],
     [data-smart-risk="high"]
@@ -383,13 +379,6 @@ body.orders-page-shell[data-pd-orders-contract="decision-v1"][data-orders-audien
   .orders-command-summary__card--budget {
   order: 4;
   background: linear-gradient(135deg, rgba(31, 142, 95, 0.10), var(--color-white) 74%);
-}
-
-body.orders-page-shell[data-pd-orders-contract="decision-v1"][data-orders-audience="client"]
-  .orders-command-summary__card--attention,
-body.orders-page-shell[data-pd-orders-contract="decision-v1"][data-orders-audience="client"]
-  .orders-command-summary__card--today {
-  background: linear-gradient(135deg, rgba(42, 95, 144, 0.07), var(--color-white) 76%);
 }
 
 body.orders-page-shell[data-pd-orders-contract="decision-v1"] .orders-list {
