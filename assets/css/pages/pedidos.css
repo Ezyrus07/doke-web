@@ -20,12 +20,6 @@ body.orders-page-shell .orders-page-header__controls:not([hidden]) {
   box-shadow: 0 18px 38px rgba(28, 63, 102, 0.05);
 }
 
-
-
-
-
-
-
 /*
 
   Pagina: Pedidos
@@ -210,13 +204,29 @@ html[data-auth-guard="authorized"]:not([data-auth-route-decision]) body.orders-p
   box-shadow: 0 18px 34px var(--border-color-strong);
 }
 
+.orders-planner__calendar[hidden],
+.orders-planner__agenda[hidden] {
+  display: none;
+}
+
+.orders-page:not(.is-calendar-expanded) .orders-planner__agenda {
+  grid-column: 1 / -1;
+}
+
+.orders-planner__skeleton-line {
+  --doke-skeleton-line-width: 100%;
+  --doke-skeleton-line-height: 56px;
+  grid-column: 1 / -1;
+}
 
 .orders-planner__calendar-grid:not([hidden]) {
   display: contents;
 }
 
 .orders-planner__mobile-summary {
-  display: none;
+  display: flex;
+  grid-column: 1 / -1;
+  width: 100%;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -261,8 +271,8 @@ html[data-auth-guard="authorized"]:not([data-auth-route-decision]) body.orders-p
   border-radius: var(--radius-pill);
   border: 0;
   background: rgba(236, 244, 251, 0.92);
-  color: var(--border-color-selected);
-  font-size: 0.78rem;
+  color: var(--color-primary-strong);
+  font-size: var(--k-text-small);
   font-weight: 800;
   white-space: nowrap;
   box-shadow: none;
@@ -455,35 +465,6 @@ html[data-auth-guard="authorized"]:not([data-auth-route-decision]) body.orders-p
   white-space: nowrap;
 }
 
-.orders-planner__empty[hidden] {
-  display: none;
-}
-
-.orders-planner__empty {
-  display: grid;
-  gap: 6px;
-  align-content: center;
-  min-height: 220px;
-  padding: 0;
-  border-radius: 0;
-  background: transparent;
-}
-
-.orders-planner__empty h4,
-.orders-planner__empty p {
-  margin: 0;
-}
-
-.orders-planner__empty h4 {
-  color: #17375d;
-  font-size: 1rem;
-}
-
-.orders-planner__empty p {
-  color: var(--color-text-muted);
-  line-height: 1.45;
-}
-
 .orders-planner__agenda-meta {
   display: inline-flex;
   align-items: center;
@@ -673,7 +654,6 @@ html[data-auth-guard="authorized"]:not([data-auth-route-decision]) body.orders-p
   font-size: 1.18rem;
   line-height: 1.1;
 }
-
 
 .orders-sidepanel__body {
   padding: 16px 20px 20px;
@@ -1535,7 +1515,6 @@ body.orders-overlay-open {
   overflow: hidden;
 }
 
-
 .orders-sidepanel--details {
   width: min(720px, calc(100vw - 48px));
   max-width: 720px;
@@ -1997,7 +1976,6 @@ body.orders-overlay-open {
     overflow: visible;
   }
 
-
   body.orders-page-shell .orders-planner {
     margin-top: 0;
   }
@@ -2021,7 +1999,6 @@ body.orders-overlay-open {
     right: 12px;
   }
 }
-
 
 /* Route highlight for "Ver pedido" after quote submission. */
 body[data-page="pedidos"] .order-card.is-route-highlighted {
@@ -2048,27 +2025,6 @@ body[data-page="pedidos"][data-orders-audience="client"] [data-orders-hydration-
 
 /* Pedidos mobile empty states: keep one surface only and prevent nested card outlines. */
 @media (max-width: 760px) {
-  body.orders-page-shell .orders-planner__empty.doke-empty-state {
-    min-height: 164px;
-    padding: 10px 12px 12px;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    text-align: center;
-  }
-
-  body.orders-page-shell .orders-planner__empty.doke-empty-state h4 {
-    font-size: 1.02rem;
-    line-height: 1.18;
-  }
-
-  body.orders-page-shell .orders-planner__empty.doke-empty-state p {
-    max-width: 28ch;
-    margin-inline: auto;
-    font-size: 0.92rem;
-    line-height: 1.38;
-  }
 
   body.orders-page-shell .orders-empty.doke-empty-state {
     padding: 0;
@@ -2117,8 +2073,6 @@ body[data-page="pedidos"][data-orders-audience="client"] [data-orders-hydration-
     white-space: nowrap;
   }
 }
-
-
 
 /* Mobile orders header search overlay.
    The header search is a temporary header state, not another compressed action. */
@@ -2249,7 +2203,6 @@ body[data-page="pedidos"][data-orders-audience="client"] [data-orders-hydration-
     display: none;
   }
 }
-
 
 /* Pedido real vinculado ao anúncio — card horizontal informativo */
 .order-card__service {

@@ -31,10 +31,10 @@
       node.hidden = clientView;
       node.setAttribute('aria-hidden', String(clientView));
     });
-    data.qsa('[data-orders-hydration-ready="planner"], [data-orders-hydration-ready="insights"]').forEach((node) => {
+    data.qsa('[data-orders-hydration-ready="planner"]').forEach((node) => {
       if (clientView) node.hidden = true;
     });
-    data.qsa('[data-orders-hydration-skeleton="planner"], [data-orders-hydration-skeleton="insights"]').forEach((node) => {
+    data.qsa('[data-orders-hydration-skeleton="planner"]').forEach((node) => {
       if (clientView) node.hidden = true;
     });
   };
@@ -172,17 +172,6 @@
     return summary;
   };
 
-  const updateInsights = (orders) => {
-    const insights = ns.intelligence.getInsights(orders);
-
-    Object.entries(insights).forEach(([key, insight]) => {
-      const title = data.qs(`[data-orders-insight-title="${key}"]`);
-      const text = data.qs(`[data-orders-insight-text="${key}"]`);
-      if (title) title.textContent = insight.title;
-      if (text) text.textContent = insight.text;
-    });
-  };
-
   const updateActiveFilter = (filter, visibleCount) => {
     data.qsa('[data-filter]').forEach((button) => {
       const active = button.dataset.filter === filter;
@@ -243,7 +232,6 @@
     }
 
     updateSummary(all);
-    updateInsights(all);
     updateActiveFilter(snapshot.filter, visible.length);
     document.documentElement.dataset.ordersCommandCenter = 'v2';
   };
@@ -251,7 +239,6 @@
   ns.render = Object.freeze({
     decorateOrder,
     updateSummary,
-    updateInsights,
     render
   });
 })();

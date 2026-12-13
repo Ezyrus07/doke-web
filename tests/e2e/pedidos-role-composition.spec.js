@@ -37,7 +37,6 @@ test('client orders derive summary from cards and hide professional operations',
   const waiting = await page.locator('.orders-list .order-card[data-needs-you="true"]').count();
   await expect(action.locator('[data-orders-quick-count]')).toHaveText(waiting ? String(waiting) : '');
   expect(await page.locator('[data-orders-hydration-ready="planner"]').isVisible()).toBe(false);
-  expect(await page.locator('[data-orders-hydration-ready="insights"]').isVisible()).toBe(false);
   expect(await page.evaluate(() => (
     [...document.querySelectorAll('[data-orders-agenda-toggle]')].every((node) => (
       node.hidden && getComputedStyle(node).display === 'none'

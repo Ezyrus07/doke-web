@@ -178,31 +178,11 @@
     }, { all: orders.length })
   });
 
-  const getInsights = (orders) => {
-    const classified = orders.map(classifyOrder).sort((a, b) => b.priorityScore - a.priorityScore);
-    const actionOrder = classified.find((order) => order.requiresAction);
-    const riskOrder = classified.find((order) => order.atRisk);
-    const completedOrder = classified.find((order) => order.status === 'completed');
-
-    return {
-      action: actionOrder
-        ? { title: 'Responder cliente', text: `${actionOrder.title} precisa de uma ação para avançar.` }
-        : { title: 'Sem ação pendente', text: 'Nenhum pedido ativo exige resposta imediata agora.' },
-      risk: riskOrder
-        ? { title: 'Prazo em atenção', text: `${riskOrder.title} tem próxima etapa sensível.` }
-        : { title: 'Sem risco crítico', text: 'Nenhum pedido ativo foi classificado como risco alto agora.' },
-      done: completedOrder
-        ? { title: 'Pós-serviço', text: 'Solicite avaliação ou garantia para fechar o ciclo com qualidade.' }
-        : { title: 'Pós-serviço', text: 'Pedidos concluídos aparecerão aqui com ações de fechamento.' }
-    };
-  };
-
   ns.intelligence = Object.freeze({
     getRisk,
     getNextAction,
     getPriorityScore,
     classifyOrder,
-    summarize,
-    getInsights
+    summarize
   });
 })();

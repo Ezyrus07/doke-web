@@ -93,7 +93,6 @@
     const plannerEvents = Array.from(root.querySelectorAll('[data-orders-event-daté]'));
     const plannerAgendaTitle = root.querySelector('[data-orders-agenda-title]');
     const plannerAgendaSubtitle = root.querySelector('[data-orders-agenda-subtitle]');
-    const plannerAgendaEmpty = root.querySelector('[data-orders-agenda-empty]');
     const plannerCalendarDays = root.querySelector('[data-orders-calendar-days]');
     const plannerCalendarGrid = root.querySelector('#orders-calendar-grid');
     const plannerCalendar = plannerCalendarGrid?.closest('.orders-planner__calendar');
@@ -126,7 +125,6 @@
       mobileMenuToggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
     };
 
-    const mobileCalendarQuery = window.matchMedia('(max-width: 760px)');
     let longPressTimer = null;
 
     const labels = {
@@ -361,11 +359,11 @@
     };
 
     const setCalendarExpanded = (expanded) => {
-      const focusWithinGrid = plannerCalendarGrid?.contains(document.activeElement);
+      const focusWithinCalendar = plannerCalendar?.contains(document.activeElement);
       root.classList.toggle('is-calendar-expanded', expanded);
-      if (plannerCalendarGrid) plannerCalendarGrid.hidden = !expanded;
+      if (plannerCalendar) plannerCalendar.hidden = !expanded;
       plannerCalendarSummary?.setAttribute('aria-expanded', String(expanded));
-      if (!expanded && focusWithinGrid) plannerCalendarSummary?.focus();
+      if (!expanded && focusWithinCalendar) plannerCalendarSummary?.focus();
       if (plannerCalendarSummaryAction) {
         plannerCalendarSummaryAction.textContent = expanded ? 'Fechar calendário' : 'Ver calendário';
       }
@@ -374,31 +372,14 @@
     const syncCalendarSummary = () => {
       if (!plannerCalendarSummaryLabel) return;
       const total = getPlannerVisibleEventsCount(currentPlannerDaté);
-      plannerCalendarSummaryLabel.textContent = `${formatPlannerSummaryDaté(currentPlannerDaté)} • ${total} compromisso${total === 1 ? '' : 's'}`;
+      const isToday = currentPlannerDaté === plannerLocalDateKey(new Date());
+      const day = isToday ? 'hoje' : `em ${formatPlannerSummaryDaté(currentPlannerDaté)}`;
+      plannerCalendarSummaryLabel.textContent = total
+        ? `${total} compromisso${total === 1 ? '' : 's'} ${day}`
+        : `Sem compromisso ${day}`;
       if (plannerCalendarSummaryAction) {
         plannerCalendarSummaryAction.textContent = root.classList.contains('is-calendar-expanded') ? 'Fechar calendário' : 'Ver calendário';
       }
-    };
-
-    const syncCalendarPresentation = () => {
-      const mobile = mobileCalendarQuery.matches;
-      const first = mobile ? plannerAgenda : plannerCalendar;
-      const second = mobile ? plannerCalendar : plannerAgenda;
-      if (first && second && first.nextElementSibling !== second) {
-        const focused = first.contains(document.activeElement) ? document.activeElement : null;
-        first.parentNode.insertBefore(first, second);
-        focused?.focus({ preventScroll: true });
-      }
-      if (mobile) {
-        if (!root.dataset.calendarMobileReady) {
-          setCalendarExpanded(false);
-          root.dataset.calendarMobileReady = 'true';
-        }
-      } else {
-        setCalendarExpanded(true);
-        delete root.dataset.calendarMobileReady;
-      }
-      syncCalendarSummary();
     };
 
     const renderPlannerCalendar = () => {
@@ -478,7 +459,7 @@
           : '';
         plannerAgendaSubtitle.hidden = visibleEvents === 0;
       }
-      if (plannerAgendaEmpty) plannerAgendaEmpty.hidden = visibleEvents !== 0;
+      if (plannerAgenda) plannerAgenda.hidden = visibleEvents === 0;
       syncCalendarSummary();
     };
 
@@ -936,7 +917,6 @@
     };
 
     plannerCalendarSummary?.addEventListener('click', () => {
-      if (!mobileCalendarQuery.matches) return;
       setCalendarExpanded(!root.classList.contains('is-calendar-expanded'));
     });
 
@@ -1039,15 +1019,6 @@
       });
     });
 
-    const handleCalendarQueryChange = () => {
-      syncCalendarPresentation();
-    };
-
-    if (typeof mobileCalendarQuery.addEventListener === 'function') {
-      mobileCalendarQuery.addEventListener('change', handleCalendarQueryChange);
-    } else if (typeof mobileCalendarQuery.addListener === 'function') {
-      mobileCalendarQuery.addListener(handleCalendarQueryChange);
-    }
 
 
     root.dataset.activeFilter = 'all';
@@ -1134,10 +1105,9 @@
       }
     }, { signal: lifecycleSignal });
     if (planner) {
-      root.classList.add('is-calendar-expanded');
       renderPlannerCalendar();
       syncPlannerDay(currentPlannerDaté);
-      syncCalendarPresentation();
+      setCalendarExpanded(false);
     }
 
     document.addEventListener('click', (event) => {

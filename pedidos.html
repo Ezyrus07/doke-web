@@ -15,7 +15,7 @@
   />
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2" defer></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
-  <link rel="stylesheet" href="assets/css/pages/pedidos-foundation.css?v=20261212-quick-filters-v2">
+  <link rel="stylesheet" href="assets/css/pages/pedidos-foundation.css?v=20261212-orders-bottom-v2">
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3" defer></script>
   <script src="assets/js/ui/system-dialog.js?v=20260713-v2" defer></script>
@@ -426,76 +426,8 @@
        </section>
 
        <section class="orders-planner orders-planner--skeleton doke-page-section" data-orders-hydration-skeleton="planner" aria-label="Carregando agenda de pedidos">
-        <div class="orders-planner__calendar">
-         <div class="orders-planner__card surface-card doke-card doke-order-card orders-planner__card--skeleton" aria-hidden="true">
-          <div class="orders-planner__card-header orders-planner__card-header--calendar">
-           <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--eyebrow"></span>
-           <div class="orders-planner__month-controls orders-planner__month-controls--skeleton">
-            <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--nav"></span>
-            <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--month"></span>
-            <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--nav"></span>
-           </div>
-          </div>
-          <div class="orders-planner__weekdays orders-planner__weekdays--skeleton" aria-hidden="true">
-           <span class="doke-skeleton-line orders-skeleton-line"></span>
-           <span class="doke-skeleton-line orders-skeleton-line"></span>
-           <span class="doke-skeleton-line orders-skeleton-line"></span>
-           <span class="doke-skeleton-line orders-skeleton-line"></span>
-           <span class="doke-skeleton-line orders-skeleton-line"></span>
-           <span class="doke-skeleton-line orders-skeleton-line"></span>
-           <span class="doke-skeleton-line orders-skeleton-line"></span>
-          </div>
-          <div class="orders-planner__skeleton-grid" aria-hidden="true">
-           <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--day"></span>
-           <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--day"></span>
-           <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--day"></span>
-           <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--day"></span>
-           <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--day"></span>
-           <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--day"></span>
-           <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--day"></span>
-           <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--day"></span>
-           <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--day"></span>
-           <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--day"></span>
-           <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--day"></span>
-           <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--day"></span>
-          </div>
-         </div>
-        </div>
-        <div class="orders-planner__agenda">
-         <div class="orders-planner__card surface-card doke-card doke-order-card orders-planner__card--skeleton" aria-hidden="true">
-          <div class="orders-planner__card-header orders-planner__card-header--agenda">
-           <div>
-            <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--eyebrow"></span>
-            <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--title"></span>
-           </div>
-           <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--meta"></span>
-          </div>
-          <div class="orders-planner__skeleton-events" aria-hidden="true">
-           <div class="orders-planner__skeleton-event">
-            <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--time"></span>
-            <span>
-             <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--event-title"></span>
-             <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--event-copy"></span>
-            </span>
-           </div>
-           <div class="orders-planner__skeleton-event">
-            <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--time"></span>
-            <span>
-             <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--event-title"></span>
-             <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--event-copy"></span>
-            </span>
-           </div>
-           <div class="orders-planner__skeleton-event">
-            <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--time"></span>
-            <span>
-             <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--event-title"></span>
-             <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--event-copy"></span>
-            </span>
-           </div>
-          </div>
-         </div>
-        </div>
-       </section>
+         <span class="doke-skeleton-line orders-planner__skeleton-line" aria-hidden="true"></span>
+        </section>
 
        <section
         class="orders-planner doke-page-section"
@@ -506,27 +438,27 @@
         data-orders-hydration-ready="planner"
         hidden
        >
-        <div class="orders-planner__calendar">
-         <div class="orders-planner__card surface-card doke-card doke-order-card">
-          <button
-           class="orders-planner__mobile-summary doke-order-card doke-stat-card doke-card"
-           type="button"
-           data-orders-calendar-summary
-           aria-controls="orders-calendar-grid"
-           aria-expanded="false"
-          >
-           <span
-            class="orders-planner__mobile-summary-label doke-label"
-            data-orders-calendar-summary-label
-            >Calendário</span
-           >
-           <span
-            class="orders-planner__mobile-summary-action"
-            data-orders-calendar-summary-action
-            >Ver calendário</span
-           >
-          </button>
+        <button
+         class="orders-planner__mobile-summary doke-order-card doke-stat-card doke-card"
+         type="button"
+         data-orders-calendar-summary
+         aria-controls="orders-calendar-grid"
+         aria-expanded="false"
+        >
+         <span
+          class="orders-planner__mobile-summary-label doke-label"
+          data-orders-calendar-summary-label
+          >Calendário</span
+         >
+         <span
+          class="orders-planner__mobile-summary-action"
+          data-orders-calendar-summary-action
+          >Ver calendário</span
+         >
+        </button>
 
+        <div class="orders-planner__calendar" hidden>
+         <div class="orders-planner__card surface-card doke-card doke-order-card">
           <div class="orders-planner__calendar-grid" id="orders-calendar-grid">
            <div class="orders-planner__card-header orders-planner__card-header--calendar">
             <span class="orders-planner__eyebrow">Agenda</span>
@@ -610,74 +542,10 @@
 
 
           </div>
-
-          <div
-           class="orders-planner__empty doke-empty-state"
-           data-orders-agenda-empty hidden
-          >
-           <h4>Nenhum compromisso neste dia</h4>
-           <p>
-            Quando um pedido tiver visita, retorno ou vistoria
-            marcada, ele aparece aqui.
-           </p>
-          </div>
          </div>
         </div>
        </section>
 
-       <section class="orders-command-insights orders-command-insights--skeleton doke-page-section" data-orders-hydration-skeleton="insights" aria-label="Carregando insights dos pedidos">
-        <article class="orders-command-insight orders-command-insight--skeleton" aria-hidden="true">
-         <span class="orders-command-insight__icon orders-command-insight__icon--skeleton"><span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--insight-icon"></span></span>
-         <span>
-          <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--insight-title"></span>
-          <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--insight-copy"></span>
-          <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--insight-link"></span>
-         </span>
-        </article>
-        <article class="orders-command-insight orders-command-insight--skeleton" aria-hidden="true">
-         <span class="orders-command-insight__icon orders-command-insight__icon--skeleton"><span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--insight-icon"></span></span>
-         <span>
-          <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--insight-title"></span>
-          <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--insight-copy"></span>
-          <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--insight-link"></span>
-         </span>
-        </article>
-        <article class="orders-command-insight orders-command-insight--skeleton" aria-hidden="true">
-         <span class="orders-command-insight__icon orders-command-insight__icon--skeleton"><span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--insight-icon"></span></span>
-         <span>
-          <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--insight-title"></span>
-          <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--insight-copy"></span>
-          <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--insight-link"></span>
-         </span>
-        </article>
-       </section>
-
-       <section class="orders-command-insights doke-page-section" data-pd-orders-secondary-region="insights" data-orders-hydration-ready="insights" aria-label="Insights inteligentes dos pedidos" hidden>
-        <article class="orders-command-insight">
-         <span class="orders-command-insight__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6.5h16v10H8.2L4 20V6.5Z"></path><path d="M8 10h8"></path><path d="M8 13h5"></path></svg></span>
-         <span>
-          <strong data-orders-insight-title="action">Responder cliente</strong>
-          <p data-orders-insight-text="action">Pedidos que precisam de retorno aparecem aqui.</p>
-          <a class="orders-command-insight__link" href="#orders-action-controls">Ver ações ›</a>
-         </span>
-        </article>
-        <article class="orders-command-insight">
-         <span class="orders-command-insight__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="3"></rect><path d="M8 3.5v4"></path><path d="M16 3.5v4"></path><path d="M4 10h16"></path></svg></span>
-         <span>
-          <strong data-orders-insight-title="risk">Prazo em atenção</strong>
-          <p data-orders-insight-text="risk">O sistema destaca pedidos com etapa próxima.</p>
-          <a class="orders-command-insight__link" href="#orders-planner" data-orders-professional-agenda>Ver agenda ›</a>
-         </span>
-        </article>
-        <article class="orders-command-insight">
-         <span class="orders-command-insight__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></svg></span>
-         <span>
-          <strong data-orders-insight-title="done">Pós-serviço</strong>
-          <p data-orders-insight-text="done">Concluídos podem gerar avaliação, garantia ou recompra.</p>
-          <a class="orders-command-insight__link" href="#orders-list">Ver pedidos ›</a>
-         </span>
-        </article>
-       </section>
 
        <div
         class="orders-panel-scrim doke-order-card doke-card doke-overlay__backdrop"

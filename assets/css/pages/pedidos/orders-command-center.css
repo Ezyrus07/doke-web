@@ -2,69 +2,6 @@
    Page-specific intelligent orders layer.
    Responsibility: pedidos.html summary, insight cards and next-action surfaces only. */
 
-body.orders-page-shell .orders-command-insights {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  width: 100%;
-}
-
-body.orders-page-shell .orders-command-insight {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  align-items: start;
-  min-height: 92px;
-  padding: 14px;
-}
-
-body.orders-page-shell .orders-command-insight__icon {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: var(--control-height-md);
-  border-radius: var(--radius-exact-15);
-  background: var(--doke-visual-muted-bg);
-  color: var(--border-color-selected);
-}
-
-body.orders-page-shell .orders-command-insight__icon svg {
-  width: 21px;
-  height: 21px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-body.orders-page-shell .orders-command-insight strong {
-  display: block;
-  color: var(--color-heading-soft);
-  font-size: 0.88rem;
-  font-weight: var(--doke-type-weight-display);
-  line-height: 1.15;
-}
-
-body.orders-page-shell .orders-command-insight p {
-  margin: 4px 0 0;
-  color: var(--color-text-muted);
-  font-size: 0.78rem;
-  font-weight: 600;
-  line-height: 1.32;
-}
-
-body.orders-page-shell .orders-command-insight__link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 6px;
-  color: var(--border-color-selected);
-  font-size: 0.76rem;
-  font-weight: var(--doke-type-weight-display);
-  text-decoration: none;
-}
-
 body.orders-page-shell .order-card[data-command-enhanced="true"] {
   align-content: start;
 }
@@ -174,20 +111,7 @@ body.orders-page-shell .order-card[data-smart-status="completed"] .order-card__n
 body.orders-page-shell .order-card[data-smart-status="completed"] .order-card__smart-badge {
 }
 
-@media (max-width: 960px) {
-  body.orders-page-shell .orders-command-insights {
-    grid-template-columns: 1fr;
-  }
-}
-
 @media (max-width: 760px) {
-  body.orders-page-shell .orders-command-insights {
-  }
-
-  body.orders-page-shell .orders-command-insight {
-    padding: 12px;
-    border-radius: var(--radius-md);
-  }
 
   body.orders-page-shell .order-card__top {
     gap: 8px;
@@ -261,15 +185,10 @@ body.orders-page-shell {
   --orders-info-bg-soft: linear-gradient(135deg, rgba(244, 249, 255, 0.94), rgba(255, 255, 255, 0.94));
 }
 
-body.orders-page-shell .orders-command-insight,
 body.orders-page-shell .orders-planner__card,
 body.orders-page-shell .order-card {
   border-color: var(--orders-surface-border-soft);
   box-shadow: var(--orders-surface-shadow-card);
-}
-
-body.orders-page-shell .orders-command-insight {
-  background: rgba(255, 255, 255, 0.92);
 }
 
 body.orders-page-shell .order-card {
@@ -314,13 +233,11 @@ body.orders-page-shell .order-card[data-smart-status="completed"] .order-card__s
   color: #1f8e5f;
   background: rgba(31, 142, 95, 0.095);
 }
-body.orders-page-shell .orders-command-insight__icon,
 body.orders-page-shell .order-card__next-action-icon {
   box-shadow: none;
 }
 
 @media (max-width: 760px) {
-  body.orders-page-shell .orders-command-insight,
   body.orders-page-shell .orders-planner__card,
   body.orders-page-shell .order-card {
     box-shadow: var(--doke-elevation-surface);
@@ -742,10 +659,6 @@ body.orders-page-shell .orders-list .order-card__button {
     gap: 12px;
   }
 
-  body.orders-page-shell .orders-planner--skeleton .orders-planner__calendar {
-    display: none;
-  }
-
   body.orders-page-shell .orders-planner__card {
     border-radius: var(--radius-surface);
   }
@@ -768,30 +681,6 @@ body.orders-page-shell .orders-list .order-card__button {
   }
 
   /* Insights should not dominate mobile. */
-  body.orders-page-shell .orders-command-insights {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-
-  body.orders-page-shell .orders-command-insight {
-    grid-template-columns: 36px minmax(0, 1fr);
-    padding: 12px;
-    border-radius: var(--radius-md);
-  }
-
-  body.orders-page-shell .orders-command-insight__icon {
-    width: 36px;
-    height: 36px;
-    border-radius: var(--radius-exact-13);
-  }
-
-  body.orders-page-shell .orders-command-insight p {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-  }
 
   /* Cards: one per row, lower height, no horizontal overflow. */
   body.orders-page-shell .orders-list {
@@ -2877,64 +2766,12 @@ body.orders-page-shell .orders-skeleton-line--hint {
   --doke-skeleton-line-height: 10px;
 }
 
-body.orders-page-shell .orders-skeleton-line--eyebrow {
-  --doke-skeleton-line-width: 82px;
-  --doke-skeleton-line-height: 11px;
-}
-
-body.orders-page-shell .orders-skeleton-line--month {
-  --doke-skeleton-line-width: 132px;
-  --doke-skeleton-line-height: 18px;
-}
-
-body.orders-page-shell .orders-skeleton-line--title {
-  --doke-skeleton-line-width: 118px;
-  --doke-skeleton-line-height: 22px;
-}
-
-body.orders-page-shell .orders-skeleton-line--meta {
-  --doke-skeleton-line-width: 184px;
-  --doke-skeleton-line-height: 14px;
-}
-
-body.orders-page-shell .orders-skeleton-line--time {
-  --doke-skeleton-line-width: 66px;
-  --doke-skeleton-line-height: 16px;
-}
-
-body.orders-page-shell .orders-skeleton-line--event-title {
-  --doke-skeleton-line-width: 148px;
-  --doke-skeleton-line-height: 14px;
-  margin-bottom: 8px;
-}
-
-body.orders-page-shell .orders-skeleton-line--event-copy {
-  --doke-skeleton-line-width: 220px;
-  --doke-skeleton-line-height: 11px;
-}
-
-body.orders-page-shell .orders-skeleton-line--insight-title {
-  --doke-skeleton-line-width: 44%;
-  --doke-skeleton-line-height: 13px;
-}
-
-body.orders-page-shell .orders-skeleton-line--insight-copy {
-  --doke-skeleton-line-width: 82%;
-  --doke-skeleton-line-height: 11px;
-}
-
-body.orders-page-shell .orders-skeleton-line--insight-link {
-  --doke-skeleton-line-width: 62px;
-  --doke-skeleton-line-height: 10px;
-}
-
 body.orders-page-shell .orders-skeleton-block {
   display: block;
   border-radius: var(--radius-md);
 }
 
-body.orders-page-shell .orders-skeleton-block--icon,
-body.orders-page-shell .orders-skeleton-block--insight-icon {
+body.orders-page-shell .orders-skeleton-block--icon {
   inline-size: 100%;
   block-size: 100%;
   --doke-skeleton-line-width: 100%;
@@ -2942,77 +2779,8 @@ body.orders-page-shell .orders-skeleton-block--insight-icon {
   border-radius: inherit;
 }
 
-body.orders-page-shell .orders-skeleton-block--nav {
-  inline-size: 32px;
-  block-size: 32px;
-  --doke-skeleton-line-width: 32px;
-  --doke-skeleton-line-height: 32px;
-  border-radius: var(--radius-compact);
-}
-
-body.orders-page-shell .orders-skeleton-block--day {
-  inline-size: 100%;
-  min-height: 42px;
-  --doke-skeleton-line-width: 100%;
-  --doke-skeleton-line-height: 42px;
-  border-radius: var(--radius-sm);
-}
-
-body.orders-page-shell .orders-planner--skeleton .orders-planner__card,
-body.orders-page-shell .orders-command-insights--skeleton .orders-command-insight,
 body.orders-page-shell .orders-card-skeleton {
   pointer-events: none;
-}
-body.orders-page-shell .orders-command-insight--skeleton .orders-command-insight__icon {
-  background: rgba(235, 243, 251, 0.96);
-  color: transparent;
-}
-
-body.orders-page-shell .orders-command-insight--skeleton > span:last-child {
-  display: grid;
-  gap: 9px;
-  min-width: 0;
-}
-
-body.orders-page-shell .orders-planner__month-controls--skeleton {
-  gap: 12px;
-}
-
-body.orders-page-shell .orders-planner__weekdays--skeleton span {
-  display: block;
-  --doke-skeleton-line-width: 100%;
-  --doke-skeleton-line-height: 12px;
-}
-
-body.orders-page-shell .orders-planner__skeleton-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 18px;
-}
-
-body.orders-page-shell .orders-planner__skeleton-events {
-  display: grid;
-  gap: 12px;
-  margin-top: 20px;
-}
-
-body.orders-page-shell .orders-planner__skeleton-event {
-  display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
-  gap: 14px;
-  align-items: start;
-  padding: 14px 0;
-  border-top: 1px solid rgba(225, 234, 243, 0.78);
-}
-
-body.orders-page-shell .orders-planner__skeleton-event:first-child {
-  padding-top: 0;
-  border-top: 0;
-}
-
-body.orders-page-shell .orders-planner__skeleton-event > span:last-child {
-  display: block;
 }
 
 body.orders-page-shell .orders-card-skeleton-grid {
@@ -3180,14 +2948,6 @@ body.orders-page-shell .orders-card-skeleton .orders-skeleton-block--button {
   --doke-skeleton-line-width: 101px;
   --doke-skeleton-line-height: 38px;
   border-radius: var(--radius-control);
-}
-
-@media (max-width: 760px) {
-  body.orders-page-shell .orders-page:not(.is-calendar-expanded) .orders-planner--skeleton .orders-planner__weekdays--skeleton,
-  body.orders-page-shell .orders-page:not(.is-calendar-expanded) .orders-planner--skeleton .orders-planner__skeleton-grid {
-    display: none;
-  }
-
 }
 
 @media (max-width: 760px) {
@@ -3669,32 +3429,6 @@ body.orders-page-shell .orders-list .order-card__support-more {
     --orders-mobile-primary-card-inline: min(100%, clamp(320px, 75vw, 468px));
   }
 
-  body.orders-page-shell .orders-command-insights {
-    display: flex;
-    grid-template-columns: none;
-    gap: 16px;
-    width: 100%;
-    max-width: 100%;
-    margin-inline: 0;
-    padding: 0 0 8px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
-  }
-
-  body.orders-page-shell .orders-command-insights::-webkit-scrollbar {
-    display: none;
-  }
-
-  body.orders-page-shell .orders-command-insight {
-    flex: 0 0 var(--orders-mobile-primary-card-inline);
-    width: var(--orders-mobile-primary-card-inline);
-    max-width: var(--orders-mobile-primary-card-inline);
-    min-height: 112px;
-    scroll-snap-align: start;
-  }
-
   body.orders-page-shell .orders-list {
   }
 
@@ -3813,11 +3547,6 @@ body[data-page="pedidos"] [data-orders-planner] .orders-planner__day[aria-presse
 body[data-page="pedidos"] [data-orders-planner] :is(.orders-planner__day, .orders-planner__month-nav, .orders-planner__month-button):focus-visible {
   outline: 2px solid var(--color-primary-deep);
   outline-offset: 2px;
-}
-
-body[data-page="pedidos"] [data-orders-planner] .orders-planner__empty {
-  background: transparent;
-  box-shadow: none;
 }
 
 body[data-page="pedidos"] [data-orders-planner] :is([data-orders-agenda-empty], [data-orders-agenda-subtitle])[hidden] {

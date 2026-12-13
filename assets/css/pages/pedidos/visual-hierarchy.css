@@ -13,7 +13,6 @@ body.orders-page-shell {
 body.orders-page-shell :is(
   .orders-page-header__controls:not([hidden]),
   .orders-planner,
-  .orders-command-insight,
   .orders-sidepanel
 ) {
   border: 0;
@@ -39,7 +38,6 @@ body.orders-page-shell .orders-list .order-card:is(:hover, :focus-within) {
 /* Nested structural regions stay flat inside their parent surface. */
 body.orders-page-shell :is(
   .orders-command-center,
-  .orders-command-insights,
   .orders-planner__calendar,
   .orders-planner__card,
   .orders-planner__day,
@@ -58,7 +56,7 @@ body.orders-page-shell :is(
   box-shadow: none;
 }
 
-body.orders-page-shell :is(.order-card__next-action, .orders-planner__empty) {
+body.orders-page-shell :is(.order-card__next-action) {
   border: 0;
   background: var(--orders-muted-bg);
   box-shadow: none;
@@ -352,24 +350,8 @@ body.orders-page-shell[data-pd-orders-contract="decision-v1"] .orders-planner {
   box-shadow: none;
 }
 
-body.orders-page-shell[data-pd-orders-contract="decision-v1"] .orders-command-insights {
-  margin-top: var(--doke-space-1, 4px);
-  padding-top: var(--doke-space-4, 16px);
-  border-top: 1px solid var(--surface-divider, rgba(15, 45, 75, 0.08));
-}
-
-body.orders-page-shell[data-pd-orders-contract="decision-v1"] .orders-command-insight {
-  background: var(--doke-surface-subtle, #f7fafd);
-  box-shadow: none;
-}
-
-body.orders-page-shell[data-pd-orders-contract="decision-v1"] .orders-command-insight__link {
-  color: var(--color-text-muted, #50647c);
-}
-
 @media (max-width: 760px) {
-  body.orders-page-shell[data-pd-orders-contract="decision-v1"] .orders-planner,
-  body.orders-page-shell[data-pd-orders-contract="decision-v1"] .orders-command-insights {
+  body.orders-page-shell[data-pd-orders-contract="decision-v1"] .orders-planner {
     padding-top: var(--doke-space-4, 16px);
   }
 
