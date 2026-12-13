@@ -533,10 +533,10 @@
     return uploadRemoteFiles(normalizedSource, resourceId, list);
   }
 
-  // Fotos do pedido: uma subpasta por quem enviou. O servidor só devolve o que a pessoa pode ver.
-  function listOrderFiles(orderId) {
+  // Arquivos do pedido: uma subpasta por quem enviou. O servidor só devolve o que a pessoa pode ver.
+  function listOrderEntries(orderId) {
     var id = normalizeText(orderId).toLowerCase();
-    if (!isUuid(id) || getAuthorityMode() === 'fixture-memory') return Promise.resolve([]);
+    if (!isUuid(id) || getAuthorityMode() === 'fixture-memory') return Promise.resolve({ items: [] });
     var client = getSupabaseClient();
     if (!client || !client.storage) return Promise.reject(createAuthorityError());
     var bucket = client.storage.from(BUCKET);
@@ -559,15 +559,26 @@
         });
       }));
     }).then(function (groups) {
-      return Promise.all([].concat.apply([], groups).map(function (file, index) {
-        return createSignedUrls(client, normalizeAttachment(Object.assign(file, {
-          name: (isImageType(file.type) ? 'Foto ' : 'Documento ') + (index + 1),
-          bucket: BUCKET, source: 'order', resourceId: id
-        })), null, scope);
-      }));
+      return { items: [].concat.apply([], groups), client: client, scope: scope, id: id };
     }).catch(function (error) {
       recordRemoteError(error, 'list-order');
       throw error;
+    });
+  }
+
+  // Só a contagem, para o card: não assina endereços.
+  function countOrderFiles(orderId) {
+    return listOrderEntries(orderId).then(function (found) { return found.items.length; });
+  }
+
+  function listOrderFiles(orderId) {
+    return listOrderEntries(orderId).then(function (found) {
+      return Promise.all(found.items.map(function (file, index) {
+        return createSignedUrls(found.client, normalizeAttachment(Object.assign(file, {
+          name: (isImageType(file.type) ? 'Foto ' : 'Documento ') + (index + 1),
+          bucket: BUCKET, source: 'order', resourceId: found.id
+        })), null, found.scope);
+      }));
     });
   }
 
@@ -629,6 +640,7 @@
     validateFiles: validateFiles,
     uploadOrderFiles: function (orderId, files, options) { return uploadFiles('order', orderId, files, options); },
     listOrderFiles: listOrderFiles,
+    countOrderFiles: countOrderFiles,
     uploadConversationFiles: function (conversationId, files, options) { return uploadFiles('conversation', conversationId, files, options); },
     syncPendingOrder: function (orderId, attachments) { return syncPending('order', orderId, attachments); },
     syncPendingConversation: function (conversationId, attachments) { return syncPending('conversation', conversationId, attachments); },

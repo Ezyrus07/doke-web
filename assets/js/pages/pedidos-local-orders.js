@@ -538,6 +538,25 @@
     }).join('') + '</ol>';
   }
 
+  // No servidor o pedido não guarda a lista: a contagem vem da pasta, uma vez por carregamento.
+  var fileCounts = new Map();
+  function showFileCount(card, order) {
+    var repository = Doke.repositories && Doke.repositories.attachments;
+    if (getAttachmentsCount(order) || !repository || !repository.countOrderFiles) return;
+    var id = String(order.id);
+    if (!fileCounts.has(id)) fileCounts.set(id, repository.countOrderFiles(id));
+    fileCounts.get(id).then(function (count) {
+      var facts = card.querySelector('.order-card__facts');
+      if (!count || !facts) return;
+      var fact = document.createElement('span');
+      fact.textContent = count + (count === 1 ? ' anexo' : ' anexos');
+      facts.appendChild(fact);
+    }).catch(function () {
+      // Sem a contagem o card continua válido; os detalhes mostram o erro.
+      fileCounts.delete(id);
+    });
+  }
+
   function createOrderCard(order) {
     var id = escapeHtml(order.id);
     var status = escapeHtml(order.status || 'pending');
@@ -811,6 +830,7 @@
         card.querySelectorAll('button').forEach(function (button) { button.disabled = true; });
       }
       list.insertBefore(card, list.firstElementChild);
+      showFileCount(card, order);
     });
 
     renderedAuthority = presentationAuthority(user);
