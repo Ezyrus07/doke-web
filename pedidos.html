@@ -15,7 +15,7 @@
   />
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2" defer></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
-  <link rel="stylesheet" href="assets/css/pages/pedidos-foundation.css?v=20261212-readable-v1">
+  <link rel="stylesheet" href="assets/css/pages/pedidos-foundation.css?v=20261212-stat-strip-v1">
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3" defer></script>
   <script src="assets/js/ui/system-dialog.js?v=20260713-v2" defer></script>
@@ -320,7 +320,6 @@
       <section class="orders-command-summary orders-command-summary--skeleton doke-page-section" data-orders-hydration-skeleton="summary" aria-label="Carregando resumo dos pedidos">
         <span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--filter-entry" aria-hidden="true"></span>
         <article class="orders-command-summary__card orders-command-summary__card--skeleton" aria-hidden="true">
-         <span class="orders-command-summary__icon orders-command-summary__icon--skeleton"><span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--icon"></span></span>
          <span class="orders-command-summary__content">
           <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--value"></span>
           <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--label"></span>
@@ -328,7 +327,6 @@
          </span>
         </article>
         <article class="orders-command-summary__card orders-command-summary__card--skeleton" aria-hidden="true">
-         <span class="orders-command-summary__icon orders-command-summary__icon--skeleton"><span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--icon"></span></span>
          <span class="orders-command-summary__content">
           <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--value"></span>
           <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--label"></span>
@@ -336,7 +334,6 @@
          </span>
         </article>
         <article class="orders-command-summary__card orders-command-summary__card--skeleton" aria-hidden="true">
-         <span class="orders-command-summary__icon orders-command-summary__icon--skeleton"><span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--icon"></span></span>
          <span class="orders-command-summary__content">
           <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--value"></span>
           <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--label"></span>
@@ -344,7 +341,6 @@
          </span>
         </article>
         <article class="orders-command-summary__card orders-command-summary__card--skeleton" aria-hidden="true">
-         <span class="orders-command-summary__icon orders-command-summary__icon--skeleton"><span class="doke-skeleton-line orders-skeleton-block orders-skeleton-block--icon"></span></span>
          <span class="orders-command-summary__content">
           <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--value"></span>
           <span class="doke-skeleton-line orders-skeleton-line orders-skeleton-line--label"></span>
@@ -355,9 +351,6 @@
 
 <section class="orders-command-summary doke-page-section" data-orders-hydration-ready="summary" aria-label="Resumo inteligente dos pedidos" hidden>
         <article class="orders-command-summary__card orders-command-summary__card--attention">
-         <span class="orders-command-summary__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v5"></path><path d="M12 16h.01"></path></svg>
-         </span>
          <span class="orders-command-summary__content">
           <strong class="orders-command-summary__value" data-orders-command-value="action">0</strong>
           <span class="orders-command-summary__label">Aguardando você</span>
@@ -365,9 +358,6 @@
          </span>
         </article>
         <article class="orders-command-summary__card orders-command-summary__card--today">
-         <span class="orders-command-summary__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="3"></rect><path d="M8 3.5v4"></path><path d="M16 3.5v4"></path><path d="M4 10h16"></path></svg>
-         </span>
          <span class="orders-command-summary__content">
           <strong class="orders-command-summary__value" data-orders-command-value="today">0</strong>
           <span class="orders-command-summary__label">Compromissos hoje</span>
@@ -375,9 +365,6 @@
          </span>
         </article>
         <article class="orders-command-summary__card orders-command-summary__card--risk">
-         <span class="orders-command-summary__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="m12 3 9 16H3L12 3Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
-         </span>
          <span class="orders-command-summary__content">
           <strong class="orders-command-summary__value" data-orders-command-value="risk">0</strong>
           <span class="orders-command-summary__label">Em risco</span>
@@ -385,9 +372,6 @@
          </span>
         </article>
         <article class="orders-command-summary__card orders-command-summary__card--budget">
-         <span class="orders-command-summary__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V20H7V3.5Z"></path><path d="M14 3.5V8h4"></path><path d="M9.5 12h5"></path><path d="M9.5 15.5h5"></path></svg>
-         </span>
          <span class="orders-command-summary__content">
           <strong class="orders-command-summary__value" data-orders-command-value="budget">0</strong>
           <span class="orders-command-summary__label">Orçamentos abertos</span>
