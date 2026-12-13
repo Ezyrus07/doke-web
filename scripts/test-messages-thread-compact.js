@@ -24,6 +24,9 @@ assert(card.includes("!primaryAttrs.includes('disabled')"), 'botão sem ação n
 assert(!page.includes('data-thread-search-toggle'), 'a lupa repetida saiu do topo');
 assert(script.includes('{ id: "search", label: "Buscar na conversa" }'), 'a busca continua no menu');
 
+assert(!page.includes('messages-thread__action--order'), 'o "Ver pedido" repetido saiu do topo');
+assert(details.includes('data-messages-open-order-detail'), 'a página do pedido continua acessível pelo cartão');
+
 const charge = script.slice(script.indexOf('if (message[VERIFIED_QUOTE]?.charge) {'), script.indexOf('if (message[VERIFIED_QUOTE]?.paid) {'));
 assert(charge.includes('label: ""') && charge.includes('details: []'), 'a cobrança mostra um status só');
 assert(charge.includes('data-message-pay-quote'), 'o cliente continua podendo pagar');

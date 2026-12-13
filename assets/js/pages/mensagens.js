@@ -1290,7 +1290,6 @@
     const composerInput = root.querySelector("[data-messages-composer-input]");
     const backButton = root.querySelector("[data-messages-back]");
     const threadActions = root.querySelector(".messages-thread__actions");
-    const threadOrderAction = root.querySelector(".messages-thread__action--order");
     const chargeButton = root.querySelector("[data-messages-charge]");
     const threadCallToggle = root.querySelector("[data-thread-call-toggle]");
     const threadVideoCallButton = root.querySelector("[data-thread-video-call]");
@@ -2894,7 +2893,6 @@
       setAvailable(threadCallToggle, false);
       setAvailable(threadVideoCallButton, false);
       setAvailable(threadMoreToggle, hasMore);
-      setAvailable(threadOrderAction, hasOrderContext);
       if (!hasMore && threadMoreMenu) closeThreadMoreMenu();
       if (threadActions) {
         const visible = hasOrderContext || hasMore || canUseChargeAction(conversation);

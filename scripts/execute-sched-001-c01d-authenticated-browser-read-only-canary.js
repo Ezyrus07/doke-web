@@ -688,7 +688,8 @@ async function inspectMessages(clientContext, professionalContext, orderCase) {
   check(surface, 'messages_summary.legacy_agenda_anuncio_absent', !/Agenda do anúncio/i.test(summary.text));
   check(surface, 'messages_summary.no_schedule_command_controls', summary.forbiddenControls === 0);
 
-  await page.locator('[data-messages-open-order-detail]').click();
+  await page.locator('[data-messages-order-details] > summary').click();
+  await page.locator('[data-messages-order-details] [data-messages-open-order-detail]').click();
   const detailSection = page.locator('[data-messages-order-detail-layer]:not([hidden]) [data-detail-schedule-section]');
   await detailSection.waitFor({ state: 'attached', timeout: 10_000 });
   const detail = await detailSection.evaluate((node) => ({
