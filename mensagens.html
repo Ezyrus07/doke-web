@@ -11,7 +11,7 @@
  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
    <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2" defer></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
-  <link rel="stylesheet" href="assets/css/pages/messaging-foundation.css?v=20261213-audio-button-v1">
+  <link rel="stylesheet" href="assets/css/pages/messaging-foundation.css?v=20261213-skeleton-v1">
   <link rel="stylesheet" href="assets/css/components/search/workspace-search.css?v=20261204-workspace-anatomy-v1">
 
 
@@ -89,17 +89,11 @@
        <section class="messages-hydration-skeleton" data-messages-hydration-skeleton aria-label="Carregando conversas">
         <div class="messages-hydration-skeleton__sidebar">
          <div class="messages-hydration-skeleton__brand" aria-hidden="true">
-          <span class="messages-hydration-skeleton__menu doke-skeleton-line"></span>
           <span class="messages-hydration-skeleton__title doke-skeleton-line"></span>
          </div>
          <div class="messages-hydration-skeleton__tools" aria-hidden="true">
           <span class="messages-hydration-skeleton__search doke-skeleton-line"></span>
           <span class="messages-hydration-skeleton__filter doke-skeleton-line"></span>
-         </div>
-         <div class="messages-hydration-skeleton__filter-strip" aria-hidden="true">
-          <span class="messages-hydration-skeleton__chip doke-skeleton-line"></span>
-          <span class="messages-hydration-skeleton__chip messages-hydration-skeleton__chip--short doke-skeleton-line"></span>
-          <span class="messages-hydration-skeleton__chip doke-skeleton-line"></span>
          </div>
          <div class="messages-hydration-skeleton__list" aria-hidden="true">
           <div class="messages-hydration-skeleton__group">
@@ -114,9 +108,7 @@
              <span class="messages-hydration-skeleton__time doke-skeleton-line"></span>
             </span>
             <span class="messages-hydration-skeleton__line--preview doke-skeleton-line"></span>
-            <span class="messages-hydration-skeleton__line--status doke-skeleton-line"></span>
            </span>
-           <span class="messages-hydration-skeleton__counter doke-skeleton-line"></span>
           </article>
           <article class="messages-hydration-skeleton__item">
            <span class="messages-hydration-skeleton__avatar doke-skeleton-line"></span>
@@ -126,9 +118,7 @@
              <span class="messages-hydration-skeleton__time doke-skeleton-line"></span>
             </span>
             <span class="messages-hydration-skeleton__line--preview doke-skeleton-line"></span>
-            <span class="messages-hydration-skeleton__line--status doke-skeleton-line"></span>
            </span>
-           <span class="messages-hydration-skeleton__counter messages-hydration-skeleton__counter--muted doke-skeleton-line"></span>
           </article>
           <article class="messages-hydration-skeleton__item messages-hydration-skeleton__item--compact">
            <span class="messages-hydration-skeleton__avatar doke-skeleton-line"></span>
@@ -139,7 +129,6 @@
             </span>
             <span class="messages-hydration-skeleton__line--preview doke-skeleton-line"></span>
            </span>
-           <span class="messages-hydration-skeleton__counter messages-hydration-skeleton__counter--muted doke-skeleton-line"></span>
           </article>
          </div>
         </div>
@@ -153,27 +142,16 @@
            </span>
           </span>
           <span class="messages-hydration-skeleton__action-row">
-           <span class="messages-hydration-skeleton__action messages-hydration-skeleton__action--pill doke-skeleton-line"></span>
-           <span class="messages-hydration-skeleton__action messages-hydration-skeleton__action--charge doke-skeleton-line"></span>
            <span class="messages-hydration-skeleton__action messages-hydration-skeleton__action--icon doke-skeleton-line"></span>
           </span>
          </div>
          <div class="messages-hydration-skeleton__thread-body">
           <span class="messages-hydration-skeleton__order-card">
            <span class="messages-hydration-skeleton__order-head">
+            <span class="messages-hydration-skeleton__order-title doke-skeleton-line"></span>
             <span class="messages-hydration-skeleton__order-tag doke-skeleton-line"></span>
-            <span class="messages-hydration-skeleton__order-id doke-skeleton-line"></span>
            </span>
-           <span class="messages-hydration-skeleton__order-title doke-skeleton-line"></span>
-           <span class="messages-hydration-skeleton__order-facts">
-            <span class="doke-skeleton-line"></span>
-            <span class="doke-skeleton-line"></span>
-            <span class="doke-skeleton-line"></span>
-           </span>
-           <span class="messages-hydration-skeleton__order-actions">
-            <span class="doke-skeleton-line"></span>
-            <span class="doke-skeleton-line"></span>
-           </span>
+           <span class="messages-hydration-skeleton__order-toggle doke-skeleton-line"></span>
           </span>
           <span class="messages-hydration-skeleton__message-row messages-hydration-skeleton__message-row--incoming">
            <span class="messages-hydration-skeleton__mini-avatar doke-skeleton-line"></span>
@@ -187,6 +165,7 @@
             <span class="doke-skeleton-line"></span>
             <span class="doke-skeleton-line"></span>
            </span>
+           <span class="messages-hydration-skeleton__mini-avatar doke-skeleton-line"></span>
           </span>
          </div>
          <div class="messages-hydration-skeleton__composer">

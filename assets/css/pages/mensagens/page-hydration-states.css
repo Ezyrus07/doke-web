@@ -61,7 +61,7 @@ body.messages-page-shell .messages-hydration-skeleton__sidebar {
   --messages-hydration-line: var(--messages-hydration-sidebar-line);
   --messages-hydration-shine: var(--messages-hydration-sidebar-shine);
   display: grid;
-  grid-template-rows: auto auto auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
   gap: 14px;
   min-inline-size: 0;
   min-block-size: 0;
@@ -79,12 +79,6 @@ body.messages-page-shell .messages-hydration-skeleton__brand {
   gap: 12px;
   min-inline-size: 0;
   padding-inline: 2px;
-}
-
-body.messages-page-shell .messages-hydration-skeleton__menu {
-  inline-size: 42px;
-  block-size: 42px;
-  border-radius: var(--radius-sm);
 }
 
 body.messages-page-shell .messages-hydration-skeleton__title {
@@ -118,22 +112,6 @@ body.messages-page-shell .messages-hydration-skeleton__filter {
   background:
     linear-gradient(90deg, #eef6fd 0%, #ffffff 48%, #eef6fd 100%);
   background-size: 220% 100%;
-}
-
-body.messages-page-shell .messages-hydration-skeleton__filter-strip {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-inline-size: 0;
-}
-
-body.messages-page-shell .messages-hydration-skeleton__chip {
-  inline-size: 92px;
-  block-size: 32px;
-}
-
-body.messages-page-shell .messages-hydration-skeleton__chip--short {
-  inline-size: 68px;
 }
 
 body.messages-page-shell .messages-hydration-skeleton__list {
@@ -171,7 +149,7 @@ body.messages-page-shell .messages-hydration-skeleton__group-count {
 
 body.messages-page-shell .messages-hydration-skeleton__item {
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) 30px;
+  grid-template-columns: 52px minmax(0, 1fr);
   gap: 12px;
   align-items: center;
   min-inline-size: 0;
@@ -230,26 +208,6 @@ body.messages-page-shell .messages-hydration-skeleton__line--preview {
   block-size: 12px;
 }
 
-body.messages-page-shell .messages-hydration-skeleton__line--status {
-  inline-size: 58%;
-  block-size: 11px;
-}
-
-body.messages-page-shell .messages-hydration-skeleton__counter {
-  inline-size: 30px;
-  block-size: 30px;
-  border-radius: var(--radius-pill);
-  background:
-    linear-gradient(90deg, #0c5fa8 0%, #4e93cf 48%, #0c5fa8 100%);
-  background-size: 220% 100%;
-}
-
-body.messages-page-shell .messages-hydration-skeleton__counter--muted {
-  background:
-    linear-gradient(90deg, rgba(235, 244, 251, 0.74) 0%, rgba(255, 255, 255, 0.92) 48%, rgba(235, 244, 251, 0.74) 100%);
-  background-size: 220% 100%;
-}
-
 body.messages-page-shell .messages-hydration-skeleton__thread {
   --messages-hydration-line: var(--messages-hydration-panel-line);
   --messages-hydration-shine: var(--messages-hydration-panel-shine);
@@ -282,10 +240,6 @@ body.messages-page-shell .messages-hydration-skeleton__profile {
   min-inline-size: 0;
 }
 
-body.messages-page-shell .messages-hydration-skeleton__avatar--thread {
-  border-radius: var(--radius-base);
-}
-
 body.messages-page-shell .messages-hydration-skeleton__line--thread-name {
   inline-size: 178px;
   max-inline-size: 100%;
@@ -309,17 +263,6 @@ body.messages-page-shell .messages-hydration-skeleton__action {
   border-radius: var(--radius-pill);
 }
 
-body.messages-page-shell .messages-hydration-skeleton__action--pill {
-  inline-size: 112px;
-}
-
-body.messages-page-shell .messages-hydration-skeleton__action--charge {
-  inline-size: 104px;
-  background:
-    linear-gradient(90deg, rgba(209, 245, 239, 0.9) 0%, rgba(238, 255, 252, 0.98) 48%, rgba(209, 245, 239, 0.9) 100%);
-  background-size: 220% 100%;
-}
-
 body.messages-page-shell .messages-hydration-skeleton__action--icon {
   inline-size: 46px;
   border-radius: var(--radius-base);
@@ -337,8 +280,10 @@ body.messages-page-shell .messages-hydration-skeleton__thread-body {
 }
 
 body.messages-page-shell .messages-hydration-skeleton__order-card {
-  display: grid;
-  gap: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   inline-size: min(100%, 760px);
   margin-inline: auto;
   padding: 16px;
@@ -349,48 +294,27 @@ body.messages-page-shell .messages-hydration-skeleton__order-card {
 }
 
 body.messages-page-shell .messages-hydration-skeleton__order-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  flex: 1;
   min-inline-size: 0;
 }
 
 body.messages-page-shell .messages-hydration-skeleton__order-tag {
-  inline-size: 90px;
-  block-size: 22px;
+  inline-size: 96px;
+  block-size: 28px;
 }
 
-body.messages-page-shell .messages-hydration-skeleton__order-id {
-  inline-size: 74px;
-  block-size: 12px;
+body.messages-page-shell .messages-hydration-skeleton__order-toggle {
+  flex: none;
+  inline-size: 96px;
+  block-size: 14px;
 }
 
 body.messages-page-shell .messages-hydration-skeleton__order-title {
-  inline-size: min(58%, 360px);
+  inline-size: min(80%, 420px);
   block-size: 18px;
-}
-
-body.messages-page-shell .messages-hydration-skeleton__order-facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
-body.messages-page-shell .messages-hydration-skeleton__order-facts .doke-skeleton-line {
-  block-size: 34px;
-  border-radius: var(--radius-sm);
-}
-
-body.messages-page-shell .messages-hydration-skeleton__order-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-body.messages-page-shell .messages-hydration-skeleton__order-actions .doke-skeleton-line {
-  block-size: 34px;
-  border-radius: var(--radius-pill);
 }
 
 body.messages-page-shell .messages-hydration-skeleton__message-row {
@@ -412,7 +336,7 @@ body.messages-page-shell .messages-hydration-skeleton__mini-avatar {
   flex: 0 0 38px;
   inline-size: 38px;
   block-size: 38px;
-  border-radius: var(--radius-compact);
+  border-radius: 50%;
 }
 
 body.messages-page-shell .messages-hydration-skeleton__bubble {
@@ -445,7 +369,7 @@ body.messages-page-shell .messages-hydration-skeleton__bubble--outgoing {
   max-inline-size: 100%;
   border-color: transparent;
   border-radius: var(--radius-md) var(--radius-md) var(--radius-exact-7) var(--radius-md);
-  background: linear-gradient(135deg, rgba(44, 174, 158, 0.78) 0%, rgba(50, 156, 163, 0.78) 100%);
+  background: var(--color-primary-soft);
 }
 
 body.messages-page-shell .messages-hydration-skeleton__composer {
@@ -476,7 +400,7 @@ body.messages-page-shell .messages-hydration-skeleton__composer-input {
 body.messages-page-shell .messages-hydration-skeleton__composer-send {
   inline-size: 46px;
   background:
-    linear-gradient(90deg, rgba(44, 174, 158, 0.74) 0%, rgba(111, 225, 209, 0.88) 48%, rgba(44, 174, 158, 0.74) 100%);
+    linear-gradient(90deg, #2a6fab 0%, #5b95c9 48%, #2a6fab 100%);
   background-size: 220% 100%;
 }
 
@@ -512,7 +436,7 @@ body.messages-page-shell .messages-hydration-skeleton__composer-send {
     padding: 0 0 96px;
     background: transparent;
     scrollbar-gutter: auto;
-  }body.messages-page-shell .messages-hydration-skeleton__brand, body.messages-page-shell .messages-hydration-skeleton__tools, body.messages-page-shell .messages-hydration-skeleton__filter-strip { display:none; }
+  }body.messages-page-shell .messages-hydration-skeleton__brand, body.messages-page-shell .messages-hydration-skeleton__tools { display:none; }
 body.messages-page-shell .messages-hydration-skeleton__sidebar { grid-template-rows: minmax(0,1fr); }
 }
 
@@ -522,7 +446,7 @@ body.messages-page-shell .messages-hydration-skeleton__sidebar { grid-template-r
   }
 
   body.messages-page-shell .messages-hydration-skeleton__item {
-    grid-template-columns: 48px minmax(0, 1fr) 28px;
+    grid-template-columns: 48px minmax(0, 1fr);
     min-block-size: 74px;
     padding: 11px;
   }
