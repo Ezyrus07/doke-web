@@ -1,0 +1,146 @@
+/* Auth — entrar em "folha": faixa colorida no topo e formulário por cima.
+ * Vale só para o login; cadastro e recuperação de senha mantêm o cartão.
+ * Autenticação, validação e sessão continuam em auth.js.
+ */
+
+body.auth-page--login {
+  --auth-product-control-radius: var(--k-radius-pill);
+  --auth-product-control-height: 54px;
+  --doke-choice-size: 20px;
+  --doke-choice-radius: 7px;
+}
+
+body.auth-page--login .auth-card {
+  width: min(100%, 420px);
+  max-width: 420px;
+  padding: 0;
+  border-radius: 40px;
+  background: var(--color-primary);
+}
+
+body.auth-page--login .auth-copy {
+  position: relative;
+  place-content: center;
+  height: 190px;
+  margin: 0;
+  padding-bottom: 28px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+body.auth-page--login .auth-copy::before,
+body.auth-page--login .auth-copy::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+
+body.auth-page--login .auth-copy::before {
+  width: 190px;
+  height: 190px;
+  left: -80px;
+  top: 56px;
+  background: var(--color-secondary);
+}
+
+body.auth-page--login .auth-copy::after {
+  width: 220px;
+  height: 220px;
+  right: -110px;
+  bottom: -96px;
+  background: color-mix(in srgb, var(--color-primary) 70%, var(--color-white));
+}
+
+body.auth-page--login .auth-copy h1 {
+  position: relative;
+  z-index: 1;
+  color: var(--color-white);
+  letter-spacing: normal;
+  text-align: center;
+}
+
+body.auth-page--login .auth-form {
+  position: relative;
+  align-content: start;
+  gap: 12px;
+  margin-top: -40px;
+  padding: 32px 24px 28px;
+  border-radius: 40px;
+  background: var(--color-white);
+}
+
+body.auth-page--login :is(.auth-input, .auth-password) .doke-input {
+  padding-inline: 22px;
+}
+
+body.auth-page--login .auth-providers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+body.auth-page--login .auth-provider {
+  display: grid;
+  place-content: center;
+  min-height: 54px;
+  border: 1px solid var(--auth-product-border-strong);
+  border-radius: var(--k-radius-pill);
+  color: var(--color-text-muted);
+  line-height: 1.2;
+}
+
+body.auth-page--login .auth-provider small {
+  font-size: var(--k-text-caption);
+  font-weight: var(--k-regular);
+}
+
+body.auth-page--login .auth-divider {
+  margin: 0;
+  font-size: var(--k-text-small);
+  letter-spacing: normal;
+}
+
+body.auth-page--login .auth-meta-row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--k-touch);
+  padding-inline: 6px;
+}
+
+body.auth-page--login .auth-check {
+  min-height: var(--k-touch);
+}
+
+@media (max-width: 560px) {
+  body.auth-page--login .auth-shell {
+    align-items: stretch;
+    padding: 0;
+  }
+
+  body.auth-page--login .auth-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    border-radius: 0;
+  }
+
+  body.auth-page--login .auth-copy {
+    flex: none;
+    margin: 0;
+  }
+
+  body.auth-page--login .auth-form {
+    flex: 1;
+    padding-bottom: max(28px, env(safe-area-inset-bottom));
+    border-radius: 40px 40px 0 0;
+  }
+}
+
+@media (max-width: 390px) {
+  body.auth-page--login .auth-card {
+    padding-inline: 0;
+  }
+}

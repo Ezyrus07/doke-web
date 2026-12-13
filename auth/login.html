@@ -12,7 +12,7 @@
     />
     <link
       rel="stylesheet"
-      href="../assets/css/pages/auth-foundation.css?v=20261212-orders-bottom-v2"
+      href="../assets/css/pages/auth-foundation.css?v=20261212-login-sheet-v1"
     />
     <link
       rel="stylesheet"
@@ -49,43 +49,42 @@
     </section>
     <main class="auth-shell">
       <section class="auth-card">
-        <span class="auth-mark" aria-hidden="true"
-          ><img src="../assets/img/kontrat-logo-lockup.png" alt=""
-        /></span>
-
         <header class="auth-copy">
-          <h1>Entrar na conta</h1>
+          <h1>Entrar</h1>
         </header>
 
         <form class="auth-form" data-auth-login>
+          <div class="auth-providers">
+            <button class="auth-provider doke-btn doke-btn--ghost" type="button" disabled>Apple <small>em breve</small></button>
+            <button class="auth-provider doke-btn doke-btn--ghost" type="button" disabled>Google <small>em breve</small></button>
+          </div>
+          <p class="auth-divider">ou</p>
+
           <label class="auth-field">
-            <span>E-mail</span>
+            <span class="sr-only">E-mail</span>
             <div class="auth-input">
               <input
                 class="doke-input"
                 id="email-login"
                 type="email"
                 inputmode="email"
-                placeholder="voce@email.com"
+                placeholder="E-mail"
                 autocomplete="username"
                 autocapitalize="off"
                 autocorrect="off"
                 spellcheck="false"
               />
             </div>
-            <small class="auth-field-hint"
-              >Use o e-mail cadastrado na sua conta.</small
-            >
           </label>
 
           <label class="auth-field">
-            <span>Senha</span>
+            <span class="sr-only">Senha</span>
             <div class="auth-password">
               <input
                 class="doke-input"
                 id="senha-login"
                 type="password"
-                placeholder="Digite sua senha"
+                placeholder="Senha"
                 autocomplete="current-password"
               />
               <button
@@ -114,7 +113,7 @@
               <span>Lembrar de mim</span>
             </label>
             <a class="auth-link" href="esqueci-senha.html"
-              >Esqueci minha senha</a
+              >Esqueci a senha</a
             >
           </div>
 
@@ -134,8 +133,8 @@
           </button>
 
           <p class="auth-footer">
-            Ainda não tem conta?
-            <a class="auth-switch-link" href="cadastro.html">Criar cadastro</a>
+            Novo por aqui?
+            <a class="auth-switch-link" href="cadastro.html">Criar conta</a>
           </p>
         </form>
       </section>
