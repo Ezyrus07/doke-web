@@ -63,17 +63,9 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__header 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__header-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 16px;
 }
-
-body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__eyebrow {
-  color: #8093aa;
-  font-size: var(--k-text-caption);
-  font-weight: var(--k-bold);
-}
-
-
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__title {
   margin: 0;
@@ -142,45 +134,6 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-section__eyebro
   font-weight: var(--k-bold);
 }
 
-body:is(.orders-page-shell, .messages-page-shell) .orders-detail-action {
-  display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
-  gap: 14px;
-  align-items: start;
-  padding: 16px;
-  border: 1px solid var(--orders-detail-border-soft);
-  border-radius: var(--k-radius-card);
-  background: linear-gradient(135deg, rgba(244, 249, 255, 0.96), rgba(255,255,255,0.96));
-}
-
-body:is(.orders-page-shell, .messages-page-shell) .orders-detail-action[data-risk="high"] {
-  background: linear-gradient(135deg, rgba(255, 248, 240, 0.96), rgba(255,255,255,0.96));
-}
-
-body:is(.orders-page-shell, .messages-page-shell) .orders-detail-action[data-status="completed"] {
-  background: linear-gradient(135deg, rgba(242, 252, 247, 0.96), rgba(255,255,255,0.96));
-}
-
-body:is(.orders-page-shell, .messages-page-shell) .orders-detail-action__icon {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--k-radius-control);
-  color: var(--border-color-selected);
-  background: var(--border-color-soft);
-}
-
-body:is(.orders-page-shell, .messages-page-shell) .orders-detail-action[data-risk="high"] .orders-detail-action__icon {
-  color: #bc6414;
-  background: rgba(255, 147, 64, 0.12);
-}
-
-body:is(.orders-page-shell, .messages-page-shell) .orders-detail-action[data-status="completed"] .orders-detail-action__icon {
-  color: #1f8e5f;
-  background: rgba(31, 142, 95, 0.1);
-}
-
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-action__title {
   margin: 2px 0 0;
   color: var(--color-primary-deep);
@@ -219,13 +172,6 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-row dd {
   font-size: var(--k-text-body);
   font-weight: var(--k-bold);
   line-height: 1.45;
-}
-
-body:is(.orders-page-shell, .messages-page-shell) .orders-detail-flow {
-  color: #617994;
-  font-size: var(--k-text-body);
-  font-weight: var(--k-semibold);
-  line-height: 1.55;
 }
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-timeline {
@@ -328,7 +274,6 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-actions__button
   }
 }
 
-
 /* Pedidos Detail Drawer Footer Buttons v4 */
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-actions {
@@ -344,7 +289,6 @@ body:is(.orders-page-shell, .messages-page-shell) {
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer {
 }
-
 
 /* Pedidos Detail -> Chat Handoff v7
    Prevent overlap and make the transition feel intentional. */
@@ -363,57 +307,7 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-layer.is-handov
   transition-duration: 160ms;
 }
 
-
 /* Pedidos Detail AI Analysis v2 */
-body:is(.orders-page-shell, .messages-page-shell) .orders-detail-ai__box {
-  display: grid;
-  grid-template-columns: 46px minmax(0, 1fr);
-  gap: 13px;
-  align-items: start;
-  padding: 15px;
-  border: 1px solid rgba(32, 199, 166, 0.15);
-  border-radius: var(--k-radius-card);
-  background:
-    radial-gradient(circle at 8% 0%, rgba(32, 199, 166, 0.12), transparent 42%),
-    linear-gradient(135deg, rgba(247, 252, 255, 0.98), rgba(255, 255, 255, 0.98));
-}
-
-body:is(.orders-page-shell, .messages-page-shell) .orders-detail-ai__icon {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: var(--control-height-lg);
-  border-radius: var(--k-radius-control);
-  background: rgba(32, 199, 166, 0.11);
-  color: var(--color-secondary);
-}
-
-body:is(.orders-page-shell, .messages-page-shell) .orders-detail-ai__icon svg {
-  width: 21px;
-  height: 21px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.15;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-body:is(.orders-page-shell, .messages-page-shell) .orders-detail-ai__title {
-  display: block;
-  color: var(--color-primary-deep);
-  font-size: var(--k-text-body);
-  font-weight: var(--k-bold);
-  line-height: 1.22;
-}
-
-body:is(.orders-page-shell, .messages-page-shell) .orders-detail-ai__text {
-  margin: 6px 0 0;
-  color: #647b96;
-  font-size: var(--k-text-small);
-  font-weight: var(--k-semibold);
-  line-height: 1.45;
-}
-
 
 /* Pedidos Detail Responsive Pass v1 */
 @media (max-width: 760px) {
@@ -449,26 +343,10 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__title {
     padding-top: 18px;
   }
 
-  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-action,
-  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-ai__box {
-    grid-template-columns: 40px minmax(0, 1fr);
-    gap: 11px;
-    padding: 13px;
-    border-radius: var(--k-radius-card);
-  }
-
-  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-action__icon,
-  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-ai__icon {
-    width: 40px;
-    height: 40px;
-    border-radius: var(--k-radius-control);
-  }
-
   body:is(.orders-page-shell, .messages-page-shell) .orders-detail-actions {
     padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px));
   }
 }
-
 
 /* Pedidos Detail Mobile Polish v2 */
 @media (max-width: 760px) {
@@ -508,10 +386,6 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__title {
   body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__body {
   }
 
-  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-ai__box {
-    max-height: none;
-  }
-
   body:is(.orders-page-shell, .messages-page-shell) .orders-detail-row dd {
     font-size: var(--k-text-small);
     line-height: 1.35;
@@ -523,7 +397,6 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__title {
   body:is(.orders-page-shell, .messages-page-shell) .orders-detail-actions__button {
   }
 }
-
 
 /* Orders detail drawer product-flow refinement.
    Authority: pedidos page owns pedido-specific detail composition. */
@@ -552,8 +425,7 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__body {
   background: var(--orders-detail-surface-soft);
 }
 
-body:is(.orders-page-shell, .messages-page-shell) .orders-detail-section,
-body:is(.orders-page-shell, .messages-page-shell) .orders-detail-ai {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-section {
   margin: 0;
   padding: 16px;
   border: 1px solid rgba(24, 75, 118, 0.08);
@@ -562,9 +434,7 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-ai {
   box-shadow: var(--doke-elevation-surface);
 }
 
-body:is(.orders-page-shell, .messages-page-shell) .orders-detail-section + .orders-detail-section,
-body:is(.orders-page-shell, .messages-page-shell) .orders-detail-ai + .orders-detail-section,
-body:is(.orders-page-shell, .messages-page-shell) .orders-detail-section + .orders-detail-ai {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-section + .orders-detail-section {
   margin-top: 0;
   padding-top: 16px;
   border-top: 1px solid rgba(24, 75, 118, 0.08);
@@ -651,8 +521,7 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-actions {
     padding: 14px 14px 16px;
   }
 
-  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-section,
-  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-ai {
+  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-section {
     padding: 14px;
     border-radius: var(--k-radius-control);
   }
@@ -732,7 +601,6 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__close {
   box-shadow: none;
 }
 
-body:is(.orders-page-shell, .messages-page-shell) .orders-detail-action__icon svg,
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-actions__button svg,
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-timeline__bullet svg {
   width: 19px;
@@ -1320,15 +1188,6 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-page .orders-ro
   body:is(.orders-page-shell, .messages-page-shell) .orders-detail-page__actions > button {
     flex: 0 1 auto;
     inline-size: auto;
-  }
-
-  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-page__body {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-  }
-
-  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-page__body > :is([data-detail-overview], [data-detail-dispute-section], [data-detail-attachments-section]) {
-    grid-column: 1 / -1;
   }
 }
 

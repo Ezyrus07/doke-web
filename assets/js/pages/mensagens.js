@@ -1652,7 +1652,6 @@
       action: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16v10H8.2L4 20V6.5Z"></path><path d="M8 10h8"></path><path d="M8 13h5"></path></svg>',
       check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>',
       chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16v10H8.2L4 20V6.5Z"></path><path d="M8 10h8"></path><path d="M8 13h5"></path></svg>',
-      spark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6L12 3Z"></path><path d="M19 15l.9 2.6L22 18l-2.1.4L19 21l-.9-2.6L16 18l2.1-.4L19 15Z"></path></svg>'
     };
 
     const createMessagesOrderDetailLayer = () => {
@@ -1672,9 +1671,6 @@
         <button class="orders-detail-drawer__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-messages-order-detail-close aria-label="Fechar detalhes do pedido">${orderDetailIcons.close}</button>
         <section class="orders-detail-content" role="region" aria-labelledby="messages-order-detail-title" tabindex="-1">
           <header class="orders-detail-drawer__header">
-            <div class="orders-detail-drawer__header-top">
-              <span class="orders-detail-drawer__eyebrow">Detalhes do pedido</span>
-            </div>
             <div>
               <h2 class="orders-detail-drawer__title" id="messages-order-detail-title" data-detail-title></h2>
               <p class="orders-detail-drawer__subtitle" data-detail-subtitle></p>
@@ -1691,21 +1687,9 @@
             <section class="orders-detail-section">
               <span class="orders-detail-section__eyebrow">Próxima ação</span>
               <div class="orders-detail-action" data-detail-action>
-                <span class="orders-detail-action__icon" data-detail-action-icon aria-hidden="true">${orderDetailIcons.action}</span>
                 <div>
                   <strong class="orders-detail-action__title" data-detail-action-title></strong>
                   <p class="orders-detail-action__text" data-detail-action-note></p>
-                </div>
-              </div>
-            </section>
-
-            <section class="orders-detail-section orders-detail-ai" aria-label="Análise IA do pedido">
-              <span class="orders-detail-section__eyebrow">Análise IA</span>
-              <div class="orders-detail-ai__box">
-                <span class="orders-detail-ai__icon" aria-hidden="true">${orderDetailIcons.spark}</span>
-                <div>
-                  <strong class="orders-detail-ai__title" data-detail-ai-title></strong>
-                  <p class="orders-detail-ai__text" data-detail-ai-text></p>
                 </div>
               </div>
             </section>
@@ -1744,11 +1728,6 @@
                 <span class="orders-detail-section__counter" data-detail-attachments-count></span>
               </div>
               <div class="orders-detail-attachments" data-detail-attachments></div>
-            </section>
-
-            <section class="orders-detail-section">
-              <span class="orders-detail-section__eyebrow">Contexto do pedido</span>
-              <p class="orders-detail-flow" data-detail-flow></p>
             </section>
 
             <section class="orders-detail-section">
@@ -1987,108 +1966,80 @@
           smartBadge: professionalView ? "Ação pendente" : "Aguardando retorno",
           riskLabel: "Médio",
           riskTone: "risk",
-          flow: order.flow || "O pedido foi criado e ainda depende do aceite do profissional para liberar a conversa e avançar no atendimento.",
           actionTitle: professionalView ? "Responder pedido" : "Aguardando aceite",
           actionNote: professionalView
             ? "Revise o escopo e aceite ou recuse este pedido para liberar o próximo passo."
             : "O profissional ainda precisa responder ao pedido antes de enviar proposta.",
-          aiTitle: "Etapa inicial do fluxo",
-          aiText: "Este pedido ainda está no começo. A decisão do profissional libera a negociação e evita atraso no atendimento."
         },
         accepted: {
           statusLabel: order.statusLabel || "Pedido aceito",
           smartBadge: "Conversa liberada",
           riskLabel: "Baixo",
           riskTone: "info",
-          flow: order.flow || "O pedido foi aceito e a conversa já pode ser usada para alinhar escopo, prazo e detalhes da proposta.",
           actionTitle: professionalView ? "Enviar proposta" : "Acompanhar proposta",
           actionNote: professionalView
             ? "Use a conversa para enviar a proposta e formalizar o próximo passo do atendimento."
             : "A proposta do profissional deve chegar por esta conversa antes do pagamento.",
-          aiTitle: "Negociação liberada",
-          aiText: "A conversa já está destravada. O foco agora é transformar o alinhamento em proposta objetiva."
         },
         conversation: {
           statusLabel: order.statusLabel || "Pedido aceito",
           smartBadge: "Conversa liberada",
           riskLabel: "Baixo",
           riskTone: "info",
-          flow: order.flow || "O pedido foi aceito e a conversa já pode ser usada para alinhar escopo, prazo e detalhes da proposta.",
           actionTitle: professionalView ? "Enviar proposta" : "Acompanhar proposta",
           actionNote: professionalView
             ? "Use a conversa para enviar a proposta e formalizar o próximo passo do atendimento."
             : "A proposta do profissional deve chegar por esta conversa antes do pagamento.",
-          aiTitle: "Negociação liberada",
-          aiText: "A conversa já está destravada. O foco agora é transformar o alinhamento em proposta objetiva."
         },
         responded: {
           statusLabel: order.statusLabel || "Respondido",
           smartBadge: "Negociação ativa",
           riskLabel: "Baixo",
           riskTone: "info",
-          flow: order.flow || "O pedido já teve retorno e está em negociação. Use a conversa para alinhar escopo e próximos passos.",
           actionTitle: professionalView ? "Enviar proposta" : "Acompanhar resposta",
           actionNote: professionalView
             ? "Formalize a proposta para registrar valor, prazo e condições antes da decisão do cliente."
             : "Acompanhe a negociação e confirme os detalhes antes do pagamento.",
-          aiTitle: "Fluxo em negociação",
-          aiText: "O histórico da conversa já existe; agora o importante é consolidar proposta, valor e prazo."
         },
         quoted: {
           statusLabel: order.statusLabel || "Proposta enviada",
           smartBadge: "Aguardando decisão",
           riskLabel: "Médio",
           riskTone: "risk",
-          flow: order.flow || "A proposta foi enviada e o cliente deve aprovar ou recusar antes do atendimento.",
           actionTitle: professionalView ? "Acompanhar proposta" : "Decidir proposta",
           actionNote: professionalView
             ? "Aguarde a decisão do cliente e mantenha a conversa pronta para iniciar o atendimento."
             : "Revise valores, prazo e escopo antes de aprovar ou recusar.",
-          aiTitle: "Proposta formalizada",
-          aiText: "A negociação já virou proposta. O próximo passo obrigatório é a decisão do cliente."
         },
         in_progress: {
           statusLabel: order.statusLabel || "Em andamento",
           smartBadge: charge?.paid ? "Pagamento confirmado" : charge ? "Cobrança enviada" : "Proposta aprovada",
           riskLabel: "Baixo",
           riskTone: "success",
-          flow: order.flow || "A proposta foi aprovada e o atendimento está em andamento.",
           actionTitle: professionalView ? "Atualizar atendimento" : "Acompanhar atendimento",
           actionNote: professionalView
             ? "Mantenha o cliente atualizado na conversa enquanto executa o serviço."
             : "Use a conversa para acompanhar o andamento e receber atualizações do profissional.",
-          aiTitle: "Atendimento iniciado",
-          aiText: charge?.paid
-            ? "Pagamento confirmado e pedido em andamento. A conversa deve servir para acompanhamento e execução."
-            : charge
-              ? "Cobrança enviada e pedido em andamento. O pagamento ainda não foi confirmado."
-              : "Proposta aprovada e pedido em andamento. A cobrança ainda precisa ser emitida pelo profissional."
         },
         completed: {
           statusLabel: order.statusLabel || "Concluído",
           smartBadge: "Serviço concluído",
           riskLabel: "Baixo",
           riskTone: "success",
-          flow: order.flow || "O atendimento foi concluído. O próximo passo será encerrar a experiência com avaliação e pós-serviço.",
           actionTitle: professionalView ? "Solicitar avaliação" : "Avaliar profissional",
           actionNote: professionalView
             ? "Feche o ciclo pedindo avaliação e registrando a conclusão do atendimento."
             : "Registre sua avaliação para concluir a experiência após o serviço.",
-          aiTitle: "Fluxo concluído",
-          aiText: "O pedido já foi executado. O próximo ganho de produto está em conclusão formal e avaliação."
         },
         cancelled: {
           statusLabel: order.statusLabel || "Pedido recusado",
           smartBadge: "Fluxo encerrado",
           riskLabel: "Baixo",
           riskTone: "info",
-          flow: order.flow || "Este pedido foi recusado e não seguirá para proposta ou atendimento.",
           actionTitle: "Fluxo encerrado",
           actionNote: professionalView
             ? "Use o histórico para consultar o motivo da recusa."
             : "O atendimento não foi aceito pelo profissional.",
-          aiTitle: "Pedido arquivado",
-          aiText: "Este fluxo foi encerrado e não exige novas ações operacionais dentro da conversa."
         }
       };
 
@@ -2116,11 +2067,8 @@
         scheduleItems: getOrderScheduleItems(order),
         scheduleAuthority: getCanonicalSchedulePresentation(order).authority,
         attachments: getOrderAttachmentItems(order),
-        flow: config.flow,
         actionTitle: config.actionTitle,
         actionNote: config.actionNote,
-        aiTitle: config.aiTitle,
-        aiText: config.aiText,
         timeline: getOrderStatusHistory(status, order, charge)
       };
     };
@@ -2143,17 +2091,12 @@
       setOrderDetailText(layer, "[data-detail-payment]", details.payment);
       setOrderDetailText(layer, "[data-detail-deadline]", details.deadline);
       setOrderDetailText(layer, "[data-detail-materials]", details.materials);
-      setOrderDetailText(layer, "[data-detail-flow]", details.flow);
-      setOrderDetailText(layer, "[data-detail-ai-title]", details.aiTitle);
-      setOrderDetailText(layer, "[data-detail-ai-text]", details.aiText);
 
       const action = layer.querySelector("[data-detail-action]");
-      const icon = layer.querySelector("[data-detail-action-icon]");
       if (action) {
         action.dataset.risk = details.riskTone === "risk" ? "high" : "low";
         action.dataset.status = details.status;
       }
-      if (icon) icon.innerHTML = details.status === "completed" ? orderDetailIcons.check : orderDetailIcons.action;
 
       const addressSection = layer.querySelector("[data-detail-address-section]");
       const addressNode = layer.querySelector("[data-detail-address]");
@@ -2202,16 +2145,7 @@
 
       const statusbar = layer.querySelector("[data-detail-statusbar]");
       if (statusbar) {
-        const secondaryBadge = details.smartBadge && details.smartBadge !== details.statusLabel
-          ? details.smartBadge
-          : details.status === "in_progress"
-            ? "Proposta aprovada"
-            : "Conversa ativa";
-        statusbar.innerHTML = `
-          <span class="orders-detail-pill">${escapeHtml(details.statusLabel)}</span>
-          <span class="orders-detail-pill" data-tone="${escapeHtml(details.riskTone || "info")}">${escapeHtml(secondaryBadge)}</span>
-          <span class="orders-detail-pill" data-tone="${escapeHtml(details.riskTone || "info")}">Risco ${escapeHtml(details.riskLabel || "Baixo")}</span>
-        `;
+        statusbar.innerHTML = `<span class="orders-detail-pill">${escapeHtml(details.statusLabel)}</span>`;
       }
 
       const timeline = layer.querySelector("[data-detail-timeline]");

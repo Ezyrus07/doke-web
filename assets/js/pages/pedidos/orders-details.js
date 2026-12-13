@@ -10,7 +10,6 @@
     action: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16v10H8.2L4 20V6.5Z"></path><path d="M8 10h8"></path><path d="M8 13h5"></path></svg>',
     check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>',
     chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16v10H8.2L4 20V6.5Z"></path><path d="M8 10h8"></path><path d="M8 13h5"></path></svg>',
-    spark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6L12 3Z"></path><path d="M19 15l.9 2.6L22 18l-2.1.4L19 21l-.9-2.6L16 18l2.1-.4L19 15Z"></path></svg>'
   };
 
   let activeTrigger = null;
@@ -84,10 +83,7 @@
       ${page ? `<div class="orders-detail-modal">${closeButton}` : ''}
       <section class="${page ? 'orders-detail-content' : 'orders-detail-drawer'}" role="${page ? 'region' : 'dialog'}" ${page ? '' : 'aria-modal="true"'} aria-labelledby="orders-detail-title" tabindex="-1">
         <header class="orders-detail-drawer__header">
-          <div class="orders-detail-drawer__header-top">
-            <span class="orders-detail-drawer__eyebrow">Detalhes do pedido</span>
-            ${page ? '' : closeButton}
-          </div>
+          ${page ? '' : '<div class="orders-detail-drawer__header-top">' + closeButton + '</div>'}
           <div>
             <h2 class="orders-detail-drawer__title" id="orders-detail-title" data-detail-title ${page ? 'tabindex="-1"' : ''}></h2>
             <p class="orders-detail-drawer__subtitle" data-detail-subtitle></p>
@@ -101,21 +97,9 @@
           <section class="orders-detail-section">
             <span class="orders-detail-section__eyebrow">Próxima ação</span>
             <div class="orders-detail-action" data-detail-action>
-              <span class="orders-detail-action__icon" data-detail-action-icon aria-hidden="true">${ICONS.action}</span>
               <div>
                 <strong class="orders-detail-action__title" data-detail-action-title></strong>
                 <p class="orders-detail-action__text" data-detail-action-note></p>
-              </div>
-            </div>
-          </section>
-
-          <section class="orders-detail-section orders-detail-ai" aria-label="Análise IA do pedido">
-            <span class="orders-detail-section__eyebrow">Análise IA</span>
-            <div class="orders-detail-ai__box">
-              <span class="orders-detail-ai__icon" aria-hidden="true">${ICONS.spark}</span>
-              <div>
-                <strong class="orders-detail-ai__title" data-detail-ai-title></strong>
-                <p class="orders-detail-ai__text" data-detail-ai-text></p>
               </div>
             </div>
           </section>
@@ -132,11 +116,6 @@
               <div class="orders-detail-row"><dt>Prazo</dt><dd data-detail-deadline></dd></div>
               <div class="orders-detail-row"><dt>Materiais</dt><dd data-detail-materials></dd></div>
             </dl>
-          </section>
-
-          <section class="orders-detail-section">
-            <span class="orders-detail-section__eyebrow">Contexto do pedido</span>
-            <p class="orders-detail-flow" data-detail-flow></p>
           </section>
 
           <section class="orders-detail-section orders-detail-dispute" data-detail-dispute-section hidden>
@@ -253,15 +232,7 @@
   const renderStatusbar = (layer, order) => {
     const target = layer.querySelector('[data-detail-statusbar]');
     if (!target) return;
-    const tone = order.status === 'completed' ? 'success' : (order.risk.level === 'high' ? 'risk' : 'info');
-    const secondaryBadge = clean(order.smartBadge) && clean(order.smartBadge) !== clean(order.statusConfig.label)
-      ? order.smartBadge
-      : order.smartStatus || order.nextAction?.cta || 'Conversa ativa';
-    target.innerHTML = `
-      <span class="orders-detail-pill">${order.statusConfig.label}</span>
-      <span class="orders-detail-pill" data-tone="${tone}">${secondaryBadge}</span>
-      <span class="orders-detail-pill" data-tone="${tone}">Risco ${order.risk.label}</span>
-    `;
+    target.innerHTML = `<span class="orders-detail-pill">${order.statusConfig.label}</span>`;
   };
 
   const FILE_ICON = '<span class="orders-detail-attachment__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></svg></span>';
@@ -506,34 +477,6 @@
     }
   };
 
-  const getAiAnalysis = (order) => {
-    if (order.status === 'completed') {
-      return {
-        title: 'Pós-serviço recomendado',
-        text: 'Este pedido já foi concluído. A melhor ação agora é solicitar avaliação, registrar garantia e manter relacionamento para futuras oportunidades.'
-      };
-    }
-
-    if (order.risk.level === 'high') {
-      return {
-        title: 'Risco operacional detectado',
-        text: 'O pedido tem sinais de prazo sensível. Recomenda-se confirmar escopo, prazo e responsável pela próxima etapa ainda hoje.'
-      };
-    }
-
-    if (order.requiresAction) {
-      return {
-        title: 'Ação necessária para avançar',
-        text: 'A IA recomenda enviar uma resposta objetiva para remover bloqueio e manter o pedido em movimento.'
-      };
-    }
-
-    return {
-      title: 'Fluxo dentro do esperado',
-      text: 'Não há risco crítico detectado. Acompanhe a próxima atualização e mantenha o histórico do pedido organizado.'
-    };
-  };
-
   const render = (layer, order) => {
     activeOrder = order;
     setText(layer, '[data-detail-title]', order.title);
@@ -570,7 +513,6 @@
     setText(layer, '[data-detail-payment]', order.payment);
     setText(layer, '[data-detail-deadline]', order.timeline || order.deadlineLabel);
     setText(layer, '[data-detail-materials]', order.materials);
-    setText(layer, '[data-detail-flow]', order.flow);
     renderDispute(layer, order);
 
     const receiptButton = layer.querySelector('[data-detail-receipt]');
@@ -580,17 +522,12 @@
       receiptButton.dataset.detailReceiptUrl = receiptUrl;
     }
 
-    const aiAnalysis = getAiAnalysis(order);
-    setText(layer, '[data-detail-ai-title]', aiAnalysis.title);
-    setText(layer, '[data-detail-ai-text]', aiAnalysis.text);
 
     const action = layer.querySelector('[data-detail-action]');
-    const icon = layer.querySelector('[data-detail-action-icon]');
     if (action) {
       action.dataset.risk = order.risk.level;
       action.dataset.status = order.status;
     }
-    if (icon) icon.innerHTML = order.status === 'completed' ? ICONS.check : ICONS.action;
 
     renderStatusbar(layer, order);
     renderAttachments(layer, order);
