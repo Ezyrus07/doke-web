@@ -646,9 +646,9 @@
         const secondary = card.querySelector('.order-card__support-actions');
         if (secondary) {
           const actions = document.createElement('div');
-          actions.className = 'order-card__context-actions';
+          actions.className = 'order-card__context-actions doke-menu-surface';
           for (const action of [...secondary.children]) {
-            action.classList.add('order-card__context-button');
+            action.classList.add('order-card__context-button', 'doke-chat-menu__item');
             actions.appendChild(action);
           }
           secondary.remove();

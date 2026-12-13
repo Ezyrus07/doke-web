@@ -52,6 +52,7 @@ const CANONICAL_TOKENS = new Set([
   'doke-chat-composer__send',
   'doke-favorite-button',
   'doke-popover',
+  'doke-chat-menu__item',
   'doke-select__trigger',
 ]);
 

@@ -1,0 +1,12 @@
+'use strict';
+// Menus suspensos seguem o menu das mensagens: sem contorno, canto 16 e a mesma sombra.
+const fs = require('fs'), assert = require('node:assert/strict');
+const read = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+const tokens = read('assets/css/core/tokens.css');
+assert.match(tokens, /--dropdown-border: 0;/);
+assert.match(tokens, /--dropdown-radius: 16px;/);
+for (const file of ['pedidos.html', 'index.html', 'notificacoes.html']) assert.ok(read(file).includes('chat-message-menu.css'), file);
+assert.match(read('assets/js/pages/pedidos.js'), /doke-menu-surface/);
+assert.match(read('assets/js/pages/notificacoes.js'), /doke-chat-menu__item/);
+assert.doesNotMatch(read('index.html'), /home-location-popover__(header|eyebrow|close)/);
+console.log('PASS standard menu');

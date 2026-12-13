@@ -403,10 +403,10 @@
   right: 0;
   width: 248px;
   overflow: hidden;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--doke-color-line);
-  background: var(--color-surface, #fff);
-  box-shadow: var(--shadow-surface);
+  border-radius: var(--dropdown-radius);
+  border: var(--dropdown-border);
+  background: var(--dropdown-bg);
+  box-shadow: var(--dropdown-shadow);
   z-index: 80;
 }
 
@@ -479,7 +479,7 @@
   padding: 8px 6px;
   min-height: 44px;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--dropdown-item-radius);
   background: transparent;
   color: var(--color-heading, #172033);
   font-size: 0.875rem;
@@ -489,7 +489,7 @@
 }
 
 .profile-dropdown__item:hover {
-  background: rgba(42, 95, 144, 0.06);
+  background: var(--dropdown-item-hover-bg);
 }
 
 .profile-dropdown__icon {

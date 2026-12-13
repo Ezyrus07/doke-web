@@ -3152,61 +3152,6 @@ body.orders-page-shell .orders-list .order-card__actions--preferred .order-card_
   text-overflow: ellipsis;
 }
 
-body.orders-page-shell .orders-list .order-card__support-actions {
-}
-
-body.orders-page-shell .orders-list .order-card__support-action,
-body.orders-page-shell .orders-list .order-card__support-more {
-  min-height: var(--control-height-md);
-  border: 1px solid rgba(188, 207, 226, 0.78);
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.96);
-  font: inherit;
-  font-weight: var(--doke-type-weight-display);
-  cursor: pointer;
-}
-
-body.orders-page-shell .orders-list .order-card__support-action {
-  justify-content: start;
-  padding: 0 14px;
-}
-
-body.orders-page-shell .orders-list .order-card__support-action--warning {
-  border-color: transparent;
-  background: transparent;
-  color: #8a4f13;
-}
-
-body.orders-page-shell .orders-list .order-card__support-action--warning:is(:hover, :focus-visible) {
-  outline: 0;
-  background: #fff4e6;
-  color: #6f3d0f;
-}
-
-body.orders-page-shell .orders-list .order-card__support-icon {
-  display: inline-grid;
-  place-items: center;
-  border-radius: var(--radius-pill);
-  font-size: 0.78rem;
-  line-height: 1;
-}
-
-body.orders-page-shell .orders-list .order-card__support-more {
-  display: grid;
-  padding: 0;
-  place-items: center;
-  color: var(--color-text-strong);
-  line-height: 1;
-  letter-spacing: var(--doke-type-tracking-label, 0.08em);
-}
-
-body.orders-page-shell .orders-list .order-card__support-more:is(:hover, :focus-visible) {
-  outline: 0;
-  border-color: rgba(42, 95, 144, 0.24);
-  background: rgba(42, 95, 144, 0.06);
-  color: var(--border-color-selected);
-}
-
 @media (max-width: 760px) {
   body.orders-page-shell .orders-list .order-card__actions--preferred {
     grid-template-columns: 1fr 1fr;
@@ -3219,21 +3164,6 @@ body.orders-page-shell .orders-list .order-card__support-more:is(:hover, :focus-
     min-height: var(--control-height-md);
     padding-inline: 12px;
     font-size: 0.82rem;
-  }
-
-  body.orders-page-shell .orders-list .order-card__support-actions {
-  }
-
-  body.orders-page-shell .orders-list .order-card__support-action {
-  }
-
-  body.orders-page-shell .orders-list .order-card__support-icon {
-    width: 22px;
-    height: 22px;
-    font-size: 0.72rem;
-  }
-
-  body.orders-page-shell .orders-list .order-card__support-more {
   }
 }
 
@@ -3314,47 +3244,6 @@ body.orders-page-shell .orders-list .order-card__button--primary {
 body.orders-page-shell .orders-list .order-card__button--secondary {
 }
 
-body.orders-page-shell .orders-list .order-card__support-actions {
-  display: grid;
-  align-items: center;
-  border-top: 1px solid rgba(188, 207, 226, 0.48);
-}
-
-body.orders-page-shell .orders-list .order-card__support-action {
-  display: inline-flex;
-  width: fit-content;
-  max-width: 100%;
-  align-items: center;
-  gap: 10px;
-  border-radius: var(--radius-pill);
-}
-
-body.orders-page-shell .orders-list .order-card__support-action span:last-child {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-body.orders-page-shell .orders-list .order-card__support-icon {
-  width: 20px;
-  height: 20px;
-  border: 0;
-}
-
-body.orders-page-shell .orders-list .order-card__support-icon svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-body.orders-page-shell .orders-list .order-card__support-more {
-  border-radius: var(--radius-pill);
-}
-
 @media (max-width: 760px) {
   body.orders-page-shell .orders-list .order-card {
   }
@@ -3391,15 +3280,6 @@ body.orders-page-shell .orders-list .order-card__support-more {
 
   body.orders-page-shell .orders-list .order-card__button svg {
   }
-
-  body.orders-page-shell .orders-list .order-card__support-actions {
-  }
-
-  body.orders-page-shell .orders-list .order-card__support-action {
-  }
-
-  body.orders-page-shell .orders-list .order-card__support-more {
-  }
 }
 
 @media (max-width: 390px) {
@@ -3415,11 +3295,6 @@ body.orders-page-shell .orders-list .order-card__support-more {
   }
 
   body.orders-page-shell .orders-list .order-card__button {
-  }
-
-  body.orders-page-shell .orders-list .order-card__support-action {
-    padding-inline: 12px;
-    font-size: 0.8rem;
   }
 }
 
@@ -3478,16 +3353,6 @@ body.orders-page-shell .orders-card-skeleton-grid {
   }
 
   body.orders-page-shell .orders-list .order-card__button svg {
-  }
-
-  body.orders-page-shell .orders-list .order-card__support-actions {
-    gap: 10px;
-  }
-
-  body.orders-page-shell .orders-list .order-card__support-action {
-  }
-
-  body.orders-page-shell .orders-list .order-card__support-more {
   }
 }
 

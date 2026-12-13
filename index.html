@@ -15,12 +15,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
-  <link rel="stylesheet" href="assets/css/core/index.css?v=20261213-fechar-padrao-v1">
+  <link rel="stylesheet" href="assets/css/core/index.css?v=20261213-menu-padrao-v1">
   <link rel="stylesheet" href="assets/css/pages/app-shell.css?v=20261213-no-hover-shadow-v1">
-  <link rel="stylesheet" href="assets/css/pages/home.css?v=20261213-pedidos-foto-v1">
+  <link rel="stylesheet" href="assets/css/pages/home.css?v=20261213-menu-padrao-v1">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
   <meta name="application-name" content="Kontrat">
   <meta property="og:site_name" content="Kontrat">
+<link rel="stylesheet" href="assets/css/components/chat-message-menu.css?v=20261213-menu-padrao-v1">
 </head>
 <body data-page="home" data-page-key="index" class="doke-app-shell-page app-shell-page internal-shell-page shell-home home-index-shell doke-flow doke-search-flow has-global-header">
   <section class="doke-document-preloader" data-doke-document-preloader data-home-document-preloader aria-label="Carregando Kontrat" aria-hidden="false">
@@ -762,22 +763,10 @@
 
 
   <div class="home-location-popover doke-popover" data-home-location-menu hidden>
-    <div class="home-location-popover__panel doke-popover">
-      <div class="home-location-popover__header doke-popover">
-        <div>
-          <span class="home-location-popover__eyebrow doke-popover">Localização</span>
-          <strong>Endereços salvos</strong>
-        </div>
-        <button class="home-location-popover__close doke-popover doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-home-location-close aria-label="Fechar seleção de endereço">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6 6l12 12"></path>
-            <path d="M18 6 6 18"></path>
-          </svg>
-        </button>
-      </div>
+    <div class="home-location-popover__panel doke-popover doke-menu-surface" role="group" aria-label="Endereços salvos">
       <div class="home-location-popover__content doke-popover" data-home-location-content></div>
       <div class="home-location-popover__footer doke-popover" data-home-location-footer>
-        <button class="home-location-popover__action doke-popover doke-btn" type="button" data-home-location-add>
+        <button class="home-location-popover__action doke-popover doke-chat-menu__item" type="button" data-home-location-add>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 5v14"></path>
             <path d="M5 12h14"></path>
@@ -1155,7 +1144,7 @@
   <script src="assets/js/pages/home/workers.js?v=20260628-route-scroll-v1"></script>
   <script src="assets/js/pages/home/rail-scroll-state.js?v=20260807-ux-home-003-v1"></script>
   <script src="assets/js/pages/home/rail-scroll-controller.js?v=20260807-ux-home-003-v1"></script>
-  <script src="assets/js/pages/home.js?v=20261212-no-default-city"></script>
+  <script src="assets/js/pages/home.js?v=20261213-menu-padrao-v1"></script>
   <script src="assets/js/services/mock-data-boundary.js?v=20260511-data-ready-v1" defer></script>
   <script src="assets/js/services/repository-boundary.js?v=20260511-data-ready-v1" defer></script>
   <script src="assets/js/services/mock-repository-provider.js?v=20260511-data-ready-v1" defer></script>

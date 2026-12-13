@@ -713,15 +713,15 @@
       ${(walletTransaction && walletTransaction.id) || canCancelBeforePayment ? `
       <div class="order-card__support-actions" aria-label="Ações secundárias do pedido">
         ${canCancelBeforePayment ? `<button class="order-card__support-action order-card__support-action--warning" type="button" data-order-cancel-before-payment="${id}">
-          <span class="order-card__support-icon" aria-hidden="true">×</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m9 9 6 6M15 9l-6 6"></path></svg>
           <span>Cancelar pedido</span>
         </button>` : ``}
         ${reportProblemAllowed && !disputePresentation ? `<button class="order-card__support-action order-card__support-action--warning" type="button" data-order-report-issue="${id}" data-order-transaction="${escapeHtml(walletTransaction.id || '')}">
-          <span class="order-card__support-icon" aria-hidden="true">!</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 20h18.4z"></path><path d="M12 10v4M12 17h.01"></path></svg>
           <span>Relatar problema</span>
         </button>` : ``}
         ${walletTransaction && walletTransaction.id ? `<a class="order-card__support-action" href="${escapeHtml(getReceiptUrl(walletTransaction))}" data-order-receipt>
-          <span class="order-card__support-icon" aria-hidden="true">${CARD_ICONS.receipt}</span>
+          ${CARD_ICONS.receipt}
           <span>Comprovante</span>
         </a>
 ` : ``}

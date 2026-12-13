@@ -1,16 +1,20 @@
-/* Menu de ações da mensagem (assets/js/components/chat-message-menu.js). Superfície sem contorno, sombra suave. */
+/* Menu padrão do site: superfície sem contorno e linhas com ícone. Nasceu no menu das mensagens
+   (assets/js/components/chat-message-menu.js). */
+.doke-menu-surface {
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+  border: var(--dropdown-border);
+  border-radius: var(--dropdown-radius);
+  background: var(--dropdown-bg);
+  box-shadow: var(--dropdown-shadow);
+}
+
 .doke-chat-menu {
   position: fixed;
   z-index: 2600;
-  display: grid;
-  gap: 2px;
   inline-size: 220px;
   max-inline-size: calc(100vw - 16px);
-  padding: 6px;
-  border: 0;
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 12px 32px rgba(24, 75, 118, 0.16);
   transform-origin: top left;
   animation: doke-chat-menu-in 0.12s ease-out;
 }

@@ -46,7 +46,6 @@ body.orders-page-shell :is(
   .orders-sidepanel__section,
   .orders-list .order-card__body,
   .orders-list .order-card__actions,
-  .orders-list .order-card__support-actions,
   .order-card__progress-summary,
   .order-card__meta,
   .orders-chat-demo,
@@ -98,8 +97,6 @@ body.orders-page-shell :is(
   .orders-active-filter-clear,
   .doke-mobile-selection-action,
   .orders-list .order-card__button--secondary,
-  .orders-list .order-card__support-action,
-  .orders-list .order-card__support-more,
   .orders-list .order-card__smart-badge,
   .orders-empty__badge,
   .orders-kpi,
@@ -114,9 +111,7 @@ body.orders-page-shell :is(
   .orders-planner__month-nav,
   .orders-active-filter-clear,
   .doke-mobile-selection-action,
-  .orders-list .order-card__button--secondary,
-  .orders-list .order-card__support-action,
-  .orders-list .order-card__support-more
+  .orders-list .order-card__button--secondary
 ):not(:disabled):hover {
   background: var(--doke-flat-hover-bg);
   box-shadow: none;
@@ -126,9 +121,7 @@ body.orders-page-shell :is(
 body.orders-page-shell :is(
   .orders-planner__month-nav,
   .orders-active-filter-clear,
-  .doke-mobile-selection-action,
-  .orders-list .order-card__support-action,
-  .orders-list .order-card__support-more
+  .doke-mobile-selection-action
 ):focus-visible {
   outline: 0;
   box-shadow: var(--doke-white-control-shadow-focus);

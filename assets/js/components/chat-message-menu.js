@@ -34,7 +34,7 @@
     document.querySelector(`[data-doke-chat-menu="${id}"]`)?.remove();
 
     const menu = document.createElement('div');
-    menu.className = 'doke-chat-menu';
+    menu.className = 'doke-chat-menu doke-menu-surface';
     menu.dataset.dokeChatMenu = id;
     menu.hidden = true;
     menu.setAttribute('role', 'menu');

@@ -283,7 +283,6 @@ const locationTriggers = [
 ].filter(Boolean);
 const locationMenu = document.querySelector("[data-home-location-menu]");
 const locationMenuContent = document.querySelector("[data-home-location-content]");
-const locationMenuClose = document.querySelector("[data-home-location-close]");
 const locationMenuAdd = document.querySelector("[data-home-location-add]");
 const locationMenuFooter = document.querySelector("[data-home-location-footer]");
 const addressModal = document.querySelector("[data-home-address-modal]");
@@ -474,7 +473,7 @@ const renderLocationMenu = () => {
   savedLocations.forEach((item) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "home-location-option";
+    button.className = "home-location-option doke-chat-menu__item";
     if (defaultLocation && normalizeLocation(defaultLocation).id === item.id) {
       button.classList.add("is-active");
     }
@@ -614,10 +613,6 @@ locationTriggers.forEach((trigger) => {
     openLocationMenu(trigger);
   }, { signal });
 });
-
-locationMenuClose?.addEventListener("click", () => {
-  closeLocationMenu();
-}, { signal });
 
 locationMenuAdd?.addEventListener("click", () => {
   closeLocationMenu();

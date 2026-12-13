@@ -706,12 +706,13 @@
   --dropdown-max-width: 420px;
   --dropdown-padding: 10px;
   --dropdown-gap: 10px;
-  --dropdown-radius: var(--radius-card-sm);
-  --dropdown-border: var(--border-soft);
+  --dropdown-radius: 16px;
+  --dropdown-border: 0;
   --dropdown-bg: var(--color-surface);
-  --dropdown-shadow: var(--shadow-surface-popover, var(--shadow-surface-strong));
+  --dropdown-shadow: 0 12px 32px rgba(24, 75, 118, 0.16);
   --dropdown-item-height: 40px;
-  --dropdown-item-radius: var(--radius-compact);
+  --dropdown-item-radius: 10px;
+  --dropdown-item-hover-bg: rgba(36, 95, 150, 0.08);
 
   /* Empty, loading and skeleton states ----------------------------------- */
   --state-surface-bg: var(--color-surface);

@@ -1180,13 +1180,13 @@
     const bindContextActions = (card) => {
       if (!card.querySelector('.notification-card__context-actions')) {
         const actions = document.createElement('div');
-        actions.className = 'notification-card__context-actions doke-menu';
+        actions.className = 'notification-card__context-actions doke-menu doke-menu-surface';
         actions.id = `notification-actions-${++notificationMenuSequence}`;
         actions.hidden = true;
         actions.innerHTML = `
-          <button class="doke-menu__item" type="button" data-mark-read>Marcar como lida</button>
-          <button class="doke-menu__item" type="button" data-context-action="select">Selecionar</button>
-          <button class="doke-menu__item doke-menu__item--danger" type="button" data-context-action="delete">Dispensar</button>
+          <button class="doke-menu__item doke-chat-menu__item" type="button" data-chat-menu-action="unread" data-mark-read><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.2 17 19 7.5"></path></svg><span>Marcar como lida</span></button>
+          <button class="doke-menu__item doke-chat-menu__item" type="button" data-chat-menu-action="profile" data-context-action="select"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"></rect><path d="m8.5 12 2.5 2.5 4.5-5"></path></svg><span>Selecionar</span></button>
+          <button class="doke-menu__item doke-chat-menu__item doke-menu__item--danger" type="button" data-chat-menu-action="remove" data-context-action="delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12"></path></svg><span>Dispensar</span></button>
         `;
 
         const toggle = document.createElement('button');
