@@ -11,4 +11,9 @@ assert.match(read('assets/js/pages/notificacoes.js'), /doke-chat-menu__item/);
 assert.doesNotMatch(read('index.html'), /home-location-popover__(header|eyebrow|close)/);
 // A superfície não pode definir display: isso abria todos os menus fechados.
 assert.doesNotMatch(read('assets/css/components/chat-message-menu.css').match(/\.doke-menu-surface \{[^}]*\}/)[0], /display:/);
+// Um "$&" solto no lugar de </head> aparece como texto no topo da página.
+for (const page of require('node:fs').readdirSync('.').filter((name) => name.endsWith('.html'))) {
+  const html = require('node:fs').readFileSync(page, 'utf8');
+  require('node:assert/strict').ok(!/^\$&\s*$/m.test(html), page);
+}
 console.log('PASS standard menu');
