@@ -27,7 +27,7 @@ const ROUTES = Object.freeze([
   route('orders.create', 'POST', '/orders', 'orders', 'createOrder', ['client'], 'order_client', true, true, false, true),
   route('orders.get', 'GET', '/orders/:id', 'orders', 'getOrder', ['client', 'professional', 'support', 'admin'], 'order_participant_or_support', false, false),
   route('orders.accept', 'POST', '/orders/:id/accept', 'orders', 'acceptOrder', ['professional'], 'order_professional', true, true, false, true),
-  route('orders.decline', 'POST', '/orders/:id/decline', 'orders', 'declineOrder', ['professional'], 'order_professional', true, true, false, true),
+  route('orders.decline', 'POST', '/orders/:id/decline', 'orders', 'declineOrder', ['client', 'professional'], 'order_participant', true, true, false, true),
   route('orders.removeFromList', 'POST', '/orders/:id/remove-from-list', 'orders', 'removeOrderFromList', ['client', 'professional'], 'order_participant', true, true, false, true),
   route('orders.quote', 'POST', '/orders/:id/quote', 'orders', 'sendQuote', ['professional'], 'order_professional', true, true, false, true),
   route('orders.charge', 'POST', '/orders/:id/charge', 'orders', 'sendCharge', ['professional'], 'order_professional', true, true, false, true),

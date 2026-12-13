@@ -47,7 +47,7 @@ assert.deepEqual(keys, []);
 assert.equal(api.createServiceSupabaseClient(route, client).key, 'service-test');
 assert.deepEqual(keys, ['service-test']);
 
-const decisions = ['orders.accept', 'orders.decline', 'orders.quote'].map(name => listRoutes().find(item => item.name === name));
+const decisions = ['orders.accept', 'orders.quote'].map(name => listRoutes().find(item => item.name === name));
 const professional = { ...client, role: 'professional' };
 const flag = { DOKE_ENABLE_ORDER_DECISION_SERVICE_ROLE: '1' };
 for (const overrides of [
@@ -63,7 +63,7 @@ for (const overrides of [
 }
 const enabled = runtime(flag);
 assert.equal(enabled.api.config.hasServiceClientConfig, false);
-for (const other of listRoutes().filter(item => !decisions.includes(item) && item.name !== 'orders.removeFromList')) {
+for (const other of listRoutes().filter(item => !decisions.includes(item) && !['orders.decline', 'orders.removeFromList'].includes(item.name))) {
   for (const actor of [client, professional]) assert.equal(enabled.api.createServiceSupabaseClient(other, actor), null);
 }
 for (const decision of decisions) {
@@ -72,6 +72,10 @@ for (const decision of decisions) {
   }
   assert.equal(enabled.api.createServiceSupabaseClient(decision, professional).key, 'service-test');
 }
+
+const decline = listRoutes().find(item => item.name === 'orders.decline');
+for (const actor of [client, professional]) assert.equal(enabled.api.createServiceSupabaseClient(decline, actor).key, 'service-test');
+assert.equal(enabled.api.createServiceSupabaseClient(decline, { ...client, status: 'suspended' }), null);
 
 const messaging = ['conversations.createForOrder', 'messages.send', 'messages.markRead']
   .map(name => listRoutes().find(item => item.name === name));

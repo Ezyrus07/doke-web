@@ -49,7 +49,7 @@ const ACTION_RULES = Object.freeze({
     allowSameStatus: false
   }),
   decline: Object.freeze({
-    roles: Object.freeze(['professional']),
+    roles: Object.freeze(['professional', 'client']),
     from: Object.freeze(['requested', 'accepted', 'quoted', 'scheduled', 'in_progress']),
     to: 'cancelled',
     allowSameStatus: false

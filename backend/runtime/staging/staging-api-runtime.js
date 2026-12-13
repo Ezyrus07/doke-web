@@ -27,14 +27,14 @@ function createStagingApiRuntime(options) {
     const orderCreateAllowed = config.hasOrderCreateServiceClientConfig
       && route && route.name === 'orders.create'
       && actor && actor.authenticated === true && actor.role === 'client' && actor.status === 'active';
-    // Accept, decline and quote only need the service client for idempotency and audit;
+    // Accept and quote only need the service client for idempotency and audit;
     // the order itself still changes through the user's own session.
     const orderDecisionAllowed = config.hasOrderDecisionServiceClientConfig
-      && route && ['orders.accept', 'orders.decline', 'orders.quote'].includes(route.name)
+      && route && ['orders.accept', 'orders.quote'].includes(route.name)
       && actor && actor.authenticated === true && actor.role === 'professional' && actor.status === 'active';
-    // Tirar da própria lista: mesma regra, para os dois participantes.
+    // Recusar/cancelar e tirar da própria lista: mesma regra, para os dois participantes.
     const orderRemovalAllowed = config.hasOrderDecisionServiceClientConfig
-      && route && route.name === 'orders.removeFromList'
+      && route && ['orders.decline', 'orders.removeFromList'].includes(route.name)
       && actor && actor.authenticated === true && ['client', 'professional'].includes(actor.role) && actor.status === 'active';
     // Same rule for text messaging: conversations and messages are written with
     // the user's session, so row-level security still decides who may do it.

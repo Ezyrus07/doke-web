@@ -359,6 +359,13 @@ function extractIdempotencyKey(payload, options) {
     return normalizeText(options.idempotencyKey || options.idempotency_key || payload.idempotencyKey || payload.idempotency_key || '');
   }
 
+  // O servidor recusa comando sem chave de repetição.
+  function createCommandKey(prefix) {
+    return prefix + ':' + (window.crypto && window.crypto.randomUUID
+      ? window.crypto.randomUUID()
+      : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2));
+  }
+
   function stripCanaryPayloadMetadata(payload) {
     var body = Object.assign({}, payload || {});
     delete body.idempotencyKey;
@@ -1166,6 +1173,7 @@ function extractIdempotencyKey(payload, options) {
         actorId: actor.id || '',
         actorRole: actor.role || 'guest'
       });
+      apiPayload.idempotencyKey = extractIdempotencyKey(apiPayload) || createCommandKey('order-' + getApiActionForStatus(normalizedStatus));
 
       // The server derives client/professional capability from the order relationship.
       // The browser must not deny a valid command based only on the account's primary role.
@@ -1307,9 +1315,7 @@ function extractIdempotencyKey(payload, options) {
 
   // Só esconde da própria lista; o servidor confere participante e status cancelado.
   function removeFromList(orderId) {
-    var key = 'order-remove:' + (window.crypto && window.crypto.randomUUID
-      ? window.crypto.randomUUID()
-      : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2));
+    var key = createCommandKey('order-remove');
     var id = normalizeText(orderId);
     if (shouldUseOrdersApi()) return ordersBoundaryAction('removeFromList', { id: id, orderId: id, idempotencyKey: key });
     return ordersWriteCanaryRequest('/orders/' + encodeURIComponent(id) + '/remove-from-list', {}, key);

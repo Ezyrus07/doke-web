@@ -246,9 +246,15 @@ async function acceptOrder(context, actor, orderId) {
 async function declineOrder(context, actor, orderId) {
   const supabase = requireSupabase(context);
   const order = await readOrderRow(supabase, orderId);
-  assertProfessionalOrderAccess(order, actor);
+  // O cliente dono também encerra o pedido (recusar a proposta ou cancelar), só antes de pagar.
+  const byClient = order.client_id === requireActor(actor).id;
+  if (!byClient) assertProfessionalOrderAccess(order, actor);
+  else if (!['requested', 'accepted', 'quoted'].includes(normalizeBackendStatus(order.status))) {
+    throw conflict('The client can only cancel an order before payment.');
+  }
   assertGenericCancellationAllowed(order);
-  const note = sanitizeText(context.body && (context.body.reason || context.body.note) || 'Pedido recusado pelo profissional.', 500);
+  const fallback = byClient ? 'Pedido cancelado pelo cliente.' : 'Pedido recusado pelo profissional.';
+  const note = sanitizeText(context.body && (context.body.reason || context.body.note) || fallback, 500);
   return transitionOrder(supabase, order, actor, 'cancelled', note, 'decline');
 }
 
@@ -433,6 +439,11 @@ function mapOrderDatabaseError(error) {
   const message = String(source.message || source.details || '');
   if (message.includes('DOKE_ORDER_CONFLICT') || source.code === '40001') {
     return conflict('Order changed while this transition was being processed.');
+  }
+  if (message.includes('DOKE_ORDER_PAYMENT_HELD')) {
+    const mapped = conflict('This order has a held payment and cannot be cancelled.');
+    mapped.code = 'DOKE_ORDER_PAYMENT_HELD';
+    return mapped;
   }
   if (message.includes('DOKE_ORDER_TRANSITION_INVALID')) {
     const mapped = conflict('Order transition is not allowed.');
