@@ -67,6 +67,17 @@
   let baseTotal = 280;
   const POINTS_DISCOUNT = 23;
 
+  const pageParams = new URLSearchParams(window.location.search || '');
+  // Proposta paga em modo de teste: não há cobrança no chat, e o valor vem do orçamento do pedido.
+  const isChargeCheckout = pageParams.get('source') === 'charge';
+  // Proposta e cobrança extra usam a mesma tela de pagamento de teste.
+  const isQuoteCheckout = isChargeCheckout || pageParams.get('source') === 'quote';
+  // O pagamento de teste é um cartão só: o que é da cobrança completa sai antes de qualquer leitura da tela.
+  if (isQuoteCheckout) {
+    root.classList.add('payment-screen--compact');
+    root.querySelectorAll('[data-payment-full]').forEach((node) => node.remove());
+  }
+
   const methodButtons = Array.from(root.querySelectorAll('[data-payment-method]'));
   const cardFields = root.querySelector('[data-card-fields]');
   const cardEmpty = root.querySelector('[data-card-empty]');
@@ -97,7 +108,6 @@
   let walletBalance = null;
   let walletBalanceLoaded = false;
 
-  const pageParams = new URLSearchParams(window.location.search || '');
   const paymentContext = {
     orderId: pageParams.get('order') || pageParams.get('orderId') || '',
     conversationId: pageParams.get('conversation') || pageParams.get('conversationId') || '',
@@ -111,10 +121,6 @@
   let currentOrder = null;
   let currentConversation = null;
   let currentCharge = null;
-  // Proposta paga em modo de teste: não há cobrança no chat, e o valor vem do orçamento do pedido.
-  const isChargeCheckout = pageParams.get('source') === 'charge';
-  // Proposta e cobrança extra usam a mesma tela de pagamento de teste.
-  const isQuoteCheckout = isChargeCheckout || pageParams.get('source') === 'quote';
   let quoteCents = 0;
   let paymentRegistered = false;
   let paymentTask = null;
@@ -352,29 +358,18 @@
     return Object.freeze({ valid: true, reason: 'ready' });
   }
 
-  // Só Pix simulado existe para a proposta; o resto fica desativado e explicado.
   function applyQuoteRestrictions() {
-    methodButtons.forEach((button) => {
-      if (button.dataset.paymentMethod === 'Pix') return;
-      const input = button.querySelector('input[type="radio"]');
-      const note = button.querySelector('small');
-      if (input) input.disabled = true;
-      if (note) note.textContent = 'Indisponível';
-    });
-    if (pointsInput) {
-      pointsInput.checked = false;
-      pointsInput.disabled = true;
-      const note = root.querySelector('.payment-points__content small');
-      if (note) note.textContent = 'Indisponível no modo de teste.';
-    }
     // O comprovante da página é de demonstração; a proposta paga não mostra comprovante inventado.
     modal?.querySelector('[data-payment-receipt]')?.remove();
     modal?.querySelector('[data-modal-panel="success"] .payment-badge')?.remove();
     const avatar = root.querySelector('.payment-avatar');
     const provider = normalizeText(currentOrder?.providerName || currentOrder?.professionalName).replace(/^@/, '');
     if (avatar && provider) avatar.textContent = provider.slice(0, 2).toUpperCase();
-    if (methodTitle) methodTitle.textContent = 'Pagamento de teste';
-    if (methodCopy) methodCopy.textContent = 'Nenhum Pix é gerado e nenhum valor real é cobrado.';
+    const note = root.querySelector('[data-payment-test-note]');
+    if (note) {
+      note.textContent = currentCharge?.testNote || '';
+      note.hidden = !currentCharge?.testNote;
+    }
   }
 
   function loadQuoteContext() {
@@ -401,7 +396,7 @@
       quoteCents = cents;
       currentCharge = {
         amount: formatCurrency(cents / 100),
-        installments: charge?.installments > 1 ? `${charge.installments}x sem juros (teste)` : 'Pagamento único (teste)',
+        testNote: charge?.installments > 1 ? `Teste em ${charge.installments}x sem juros, nada é cobrado` : 'Pix de teste, nada é cobrado',
         paid
       };
       paymentContextResolved = true;
@@ -863,8 +858,9 @@
 
   function updateSubmitState() {
     if (!submitButton) return;
-    const canSubmit = Boolean(confirmInput && confirmInput.checked)
+    const canSubmit = (confirmInput ? confirmInput.checked : isQuoteCheckout)
       && !(isQuoteCheckout && (!(quoteCents > 0) || currentCharge?.paid));
+    if (isQuoteCheckout && currentCharge?.paid) submitButton.textContent = 'Pagamento já feito';
     submitButton.disabled = !canSubmit;
     submitButton.setAttribute('aria-disabled', String(!canSubmit));
   }
