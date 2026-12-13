@@ -279,7 +279,13 @@ body[data-page="carteira"] .wallet-bank-modal__field .ui-select__trigger {
 }
 
 body[data-page="carteira"] .wallet-bank-modal__control:is(:hover, :focus, :focus-visible),
-body[data-page="carteira"] .wallet-bank-modal__field .ui-select__trigger:is(:hover, :focus-visible),
+body[data-page="carteira"] .wallet-bank-modal__field .ui-select__trigger:is(:hover, :focus-visible) {
+  border-color: rgba(42, 95, 144, 0.34);
+  outline: 0;
+}
+
+body[data-page="carteira"] .wallet-bank-modal__control:is(:focus, :focus-visible),
+body[data-page="carteira"] .wallet-bank-modal__field .ui-select__trigger:is(:focus-visible),
 body[data-page="carteira"] .wallet-bank-modal__field .ui-select.is-open .ui-select__trigger {
   border-color: rgba(42, 95, 144, 0.34);
   outline: 0;

@@ -129,7 +129,6 @@ body.post-service-page-shell svg {
   font-size: .84rem;
 }
 
-
 .post-service-step-panel[hidden],
 .post-service-field[data-price-field][hidden] {
   display: none;
@@ -634,7 +633,6 @@ body.post-service-page-shell svg {
   }
 }
 
-
 /* Flow progress contract adoption - anunciar serviço.
    Keeps the service publishing progress anatomy aligned with the shared form flow pattern. */
 .post-service-steps.doke-flow-steps {
@@ -670,7 +668,6 @@ body.post-service-page-shell svg {
   box-shadow: var(--doke-interaction-shadow-card, 0 16px 34px rgba(19, 48, 82, 0.12));
 }
 
-
 @media (max-width: 1180px) {
   .post-service-steps.doke-flow-steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -682,7 +679,6 @@ body.post-service-page-shell svg {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-
 
 /* Professional access gate: fail closed until the canonical policy resolves. */
 html:not([data-professional-access-state="allowed"]) body[data-page="anunciar-servico"] [data-post-service-guard-ready] {
@@ -708,22 +704,6 @@ html[data-professional-access-state="allowed"] body[data-page="anunciar-servico"
 [data-post-service-guard-ready][hidden] {
   display: none;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 .post-service-guard-error {
   display: grid;
@@ -753,10 +733,6 @@ html[data-professional-access-state="allowed"] body[data-page="anunciar-servico"
   gap: 10px;
   margin-top: 6px;
 }
-
-
-
-
 
 /* 2026-07-17 service flow v2: weekly availability and faithful review. */
 body[data-page="anunciar-servico"] .post-service-availability {
@@ -1031,7 +1007,6 @@ body[data-page="anunciar-servico"] :is(input, select, textarea)[aria-invalid="tr
   border-color: rgba(180, 35, 24, 0.52);
 }
 
-
 /* Existing service media manager: edit-mode composition only. */
 body[data-page="anunciar-servico"] .post-service-existing-media {
   display: grid;
@@ -1196,7 +1171,6 @@ body[data-page="anunciar-servico"] .post-service-availability__row.is-active {
 .quote-builder__question-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.quote-builder__actions{display:flex;gap:6px}.quote-builder__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.quote-builder__wide,.quote-builder__options{grid-column:1/-1}.quote-builder__options{display:grid;gap:8px}.quote-builder-preview{display:grid;gap:10px;padding:16px;border-radius:var(--radius-md);background:#fff}.quote-builder-preview__item{display:flex;justify-content:space-between;gap:12px;padding-block:8px;border-bottom:var(--doke-card-border-line-subtle)}.quote-builder-preview__item:last-child{border-bottom:0}.quote-builder-preview__item small{color:var(--color-text-muted)}
 @media(max-width:760px){.quote-builder{padding:16px}.quote-builder__head{align-items:stretch;flex-direction:column}.quote-builder__grid{grid-template-columns:1fr}.quote-builder-preview__item{align-items:flex-start;flex-direction:column}.quote-builder__actions{flex-wrap:wrap}}
 
-
 /* Service quote mode and moderation submission step. */
 body[data-page="anunciar-servico"] .post-service-quote-modes {
   display: grid;
@@ -1226,7 +1200,6 @@ body[data-page="anunciar-servico"] .post-service-quote-mode {
 
 body[data-page="anunciar-servico"] .post-service-quote-mode:hover {
   transform: translateY(-1px);
-  box-shadow: var(--doke-interaction-shadow-card, 0 16px 34px rgba(19, 48, 82, 0.12));
 }
 
 body[data-page="anunciar-servico"] .post-service-quote-mode:focus-visible {
@@ -1480,7 +1453,6 @@ body[data-page="anunciar-servico"] .quote-template-card {
 
 body[data-page="anunciar-servico"] .quote-template-card:hover {
   transform: translateY(-1px);
-  box-shadow: var(--doke-interaction-shadow-card, 0 16px 34px rgba(19, 48, 82, 0.12));
 }
 
 body[data-page="anunciar-servico"] .quote-template-card.is-active {
@@ -1809,7 +1781,6 @@ body[data-page="anunciar-servico"] .quote-personal-template-card {
 
 body[data-page="anunciar-servico"] .quote-personal-template-card:hover {
   transform: translateY(-1px);
-  box-shadow: var(--doke-interaction-shadow-card, 0 16px 34px rgba(19, 48, 82, 0.12));
 }
 
 body[data-page="anunciar-servico"] .quote-personal-template-card.is-active {

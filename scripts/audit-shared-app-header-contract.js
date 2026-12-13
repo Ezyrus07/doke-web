@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const HEADER_IMPORT_VERSION = 'layout/header.css?v=20260715-control-elevation-scope-v1';
+const HEADER_IMPORT_VERSION = 'layout/header.css?v=20261213-no-hover-shadow-v1';
 const pageContracts = {
   'admin.html': { variant: 'contextual', context: true },
   'admin-verificacao.html': { variant: 'contextual', context: true },

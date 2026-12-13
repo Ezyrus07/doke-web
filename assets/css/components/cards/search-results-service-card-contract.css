@@ -13,7 +13,10 @@
   box-shadow: var(--doke-elevation-surface);
 }
 
-.search-results-body .results-layout[data-results-mode="services"] :is(.results-grid, .results-empty__grid) .service-card--result:hover,
+.search-results-body .results-layout[data-results-mode="services"] :is(.results-grid, .results-empty__grid) .service-card--result:hover {
+  transform: translateY(-2px);
+}
+
 .search-results-body .results-layout[data-results-mode="services"] :is(.results-grid, .results-empty__grid) .service-card--result:focus-within {
   transform: translateY(-2px);
   box-shadow: var(--doke-elevation-surface-hover);
@@ -134,7 +137,6 @@
   gap: 8px;
   overflow: hidden;
 }
-
 
 .search-results-body .results-layout[data-results-mode="services"] :is(.results-grid, .results-empty__grid) .service-card--result .service-card__tags span:nth-child(n + 3) {
   display: none;

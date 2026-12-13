@@ -195,7 +195,13 @@ body.notifications-page-shell .notifications-page-header__search--hero {
   }
 }
 
-.notifications-page-header__search:hover,
+.notifications-page-header__search:hover {
+  width: 320px;
+  min-width: 320px;
+  max-width: 320px;
+  border-color: var(--border-color-soft);
+}
+
 .notifications-page-header__search:focus-within {
   width: 320px;
   min-width: 320px;

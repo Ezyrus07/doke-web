@@ -279,6 +279,12 @@
   outline: 0;
   background: var(--modal-close-bg-hover);
   border-color: transparent;
+}
+
+.doke-modal-surface .doke-close-button:is(:focus-visible) {
+  outline: 0;
+  background: var(--modal-close-bg-hover);
+  border-color: transparent;
   box-shadow: var(--doke-white-control-shadow-focus);
 }
 
@@ -409,7 +415,6 @@
   background-color: #ffffff;
   box-shadow: var(--doke-white-control-shadow-focus);
 }
-
 
 /* Canonical field states must remain visible on borderless tonal surfaces. */
 .doke-modal-surface :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea, .ui-select__trigger, .doke-select__trigger):not([type="checkbox"]):not([type="radio"]):focus-visible {
@@ -814,7 +819,6 @@
     overflow: hidden;
   }
 
-
   :where(dialog.doke-native-overlay[open], dialog.charge-modal[open], dialog.address-modal[open], dialog.home-address-modal[open], dialog.budget-success-modal[open]) {
     padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
   }
@@ -1049,7 +1053,6 @@
   display: none;
 }
 
-
 /* Doke clean modal elevation contract — 2026-07-15
    Normal state has no visible stroke or simulated 1px ring. */
 :where(
@@ -1104,38 +1107,6 @@
 ) {
   border: 0;
   box-shadow: none;
-}
-
-:where(
-  .doke-modal-surface,
-  .doke-overlay__surface,
-  .doke-modal__surface,
-  .doke-action-modal__surface,
-  .doke-financial-modal__surface,
-  .ui-modal__dialog,
-  .wallet-modal__card,
-  .wallet-dialog,
-  .wallet-bank-modal__dialog,
-  .address-modal__dialog,
-  .news-detail-modal__panel
-) :where(
-  .doke-input,
-  .doke-select,
-  .doke-textarea,
-  .ui-select__trigger,
-  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
-  select,
-  textarea,
-  .doke-modal__control,
-  .doke-modal__select,
-  .doke-modal__textarea,
-  .doke-modal__money-field,
-  .doke-action-modal__money-field,
-  .charge-modal__money-field,
-  .wallet-dialog-money-field,
-  .wallet-dialog-control
-):not(:disabled):hover {
-  box-shadow: var(--modal-control-shadow-hover);
 }
 
 :where(

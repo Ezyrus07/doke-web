@@ -930,7 +930,6 @@ body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:is(
 .ad-gallery__nav:hover {
   transform: translateY(-50%) scale(1.03);
   background: rgba(255, 255, 255, 0.96);
-  box-shadow: var(--doke-interaction-shadow-surface);
 }
 
 .ad-gallery__favorite:where(:not(:disabled, [aria-disabled="true"])):hover {
@@ -1014,14 +1013,6 @@ body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:is(
   box-shadow: 0 14px 28px rgba(8, 125, 113, 0.13);
 }
 
-.detail-btn--primary:hover {
-  box-shadow: var(--shadow-action-secondary-strong);
-}
-
-.detail-btn--outline:hover {
-  box-shadow: var(--doke-interaction-shadow-surface);
-}
-
 .ad-action-card__meta {
   margin: 14px 0 0;
   padding: 0;
@@ -1100,7 +1091,6 @@ body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:is(
 .detail-index-header__location:hover,
 .detail-index-header__profile:hover {
   border-color: rgba(15, 45, 75, 0.045);
-  box-shadow: var(--doke-interaction-shadow-surface);
   transform: var(--doke-interaction-lift-control);
 }
 
@@ -1184,7 +1174,6 @@ body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:is(
   .detail-index-header__location:hover,
   .detail-index-header__profile:hover {
     border-color: var(--detail-header-control-border);
-    box-shadow: var(--doke-header-control-shadow-hover, 0 12px 28px rgba(22, 52, 86, 0.07));
   }
 }
 
@@ -1290,14 +1279,12 @@ body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:is(
   body[data-page="detalhe-anuncio"] .detail-index-header__location:hover,
   body[data-page="detalhe-anuncio"] .detail-index-header__profile:hover {
     border-color: var(--surface-border-subtle, rgba(15, 45, 75, 0.045));
-    box-shadow: var(--doke-header-control-shadow-hover, 0 12px 28px rgba(22, 52, 86, 0.07));
   }
 
   body[data-page="detalhe-anuncio"] .ad-detail-shell {
     padding-top: 0;
   }
 }
-
 
 /* Detail anuncio stability + component alignment fixes.
    Scope: detail page only. Keeps the gallery, provider card and save action aligned with global contracts. */
@@ -1344,7 +1331,6 @@ body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button {
 body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:where(:not(:disabled, [aria-disabled="true"])):hover {
   transform: none;
   background: #fff;
-  box-shadow: var(--doke-control-shadow-hover, var(--doke-clean-control-shadow-hover));
 }
 
 body[data-page="detalhe-anuncio"] .provider-card {
@@ -1494,7 +1480,6 @@ body[data-page="detalhe-anuncio"] .provider-card__facts strong {
   body[data-page="detalhe-anuncio"] .detail-index-header__profile:hover {
     transform: var(--doke-interaction-lift-control);
     border-color: var(--surface-border-subtle, rgba(15, 45, 75, 0.045));
-    box-shadow: var(--internal-surface-shadow-hover, 0 12px 28px rgba(22, 52, 86, 0.07));
   }
 }
 
@@ -1564,7 +1549,6 @@ body[data-page="detalhe-anuncio"] .provider-card--compact .detail-btn {
   body[data-page="detalhe-anuncio"] .ad-gallery__nav--next {
   }
 }
-
 
 /* Detail anuncio stability pass — 20260513
    Root cause: detalhe-anuncio had its own rail/header and the gallery controls could sit on the unsafe edge.
@@ -1669,7 +1653,6 @@ body[data-page="detalhe-anuncio"] .provider-card--compact .detail-btn {
   body[data-page="detalhe-anuncio"] .ad-gallery__nav--next { right: 14px; }
   body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button { top: 14px; right: 14px; }
 }
-
 
 /* Detail anuncio structural reset — single source for header rail and gallery controls.
    Uses the same topbar component contract as the internal pages; the old page-cloned header is disabled. */
@@ -1944,13 +1927,11 @@ body[data-page="detalhe-anuncio"] .provider-card__cta {
   }
 }
 
-
 /* Detail page interaction refinement — hover alignment with Doke surfaces */
 @media (hover: hover) and (pointer: fine) {
 
   body[data-page="detalhe-anuncio"] .detail-section:hover {
     border-color: rgba(31, 95, 159, 0.10);
-    box-shadow: var(--doke-interaction-shadow-surface);
   }
 
   body[data-page="detalhe-anuncio"] .ad-detail-breadcrumb a,
@@ -1983,20 +1964,14 @@ body[data-page="detalhe-anuncio"] .provider-card__cta {
     text-decoration-color: rgba(11, 130, 119, 0.36);
   }
 
-  body[data-page="detalhe-anuncio"] .ad-gallery__stage:hover {
-    box-shadow: var(--doke-interaction-shadow-card);
-  }
-
   body[data-page="detalhe-anuncio"] .ad-gallery__stage:hover .ad-gallery__badge {
     transform: var(--doke-interaction-lift-control);
-    box-shadow: var(--doke-interaction-shadow-surface);
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__thumb:hover,
   body[data-page="detalhe-anuncio"] .ad-gallery__more:hover {
     transform: var(--doke-interaction-lift-card);
     border-color: var(--doke-interaction-border);
-    box-shadow: var(--doke-interaction-shadow-surface);
     opacity: 1;
   }
 
@@ -2008,7 +1983,6 @@ body[data-page="detalhe-anuncio"] .provider-card__cta {
   body[data-page="detalhe-anuncio"] .ad-gallery__nav:hover {
     transform: translateY(-50%) scale(1.018);
     border-color: var(--doke-interaction-border);
-    box-shadow: var(--doke-interaction-shadow-control);
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__favorite:where(:not(:disabled, [aria-disabled="true"])):hover {
@@ -2040,7 +2014,6 @@ body[data-page="detalhe-anuncio"] .provider-card__cta {
   body[data-page="detalhe-anuncio"] .location-card__map:hover {
     transform: var(--doke-interaction-lift-control);
     filter: var(--doke-interaction-media-filter);
-    box-shadow: var(--doke-interaction-shadow-surface);
   }
 
   body[data-page="detalhe-anuncio"] .detail-btn:hover {
@@ -2049,13 +2022,11 @@ body[data-page="detalhe-anuncio"] .provider-card__cta {
 
   body[data-page="detalhe-anuncio"] .detail-btn--primary:hover {
     filter: saturate(1.02);
-    box-shadow: var(--shadow-action-secondary-strong);
   }
 
   body[data-page="detalhe-anuncio"] .detail-btn--outline:hover {
     background: var(--doke-interaction-bg);
     border-color: var(--doke-interaction-border);
-    box-shadow: var(--doke-interaction-shadow-surface);
   }
 }
 
@@ -2096,7 +2067,6 @@ body[data-page="detalhe-anuncio"] .provider-card__cta {
   body[data-page="detalhe-anuncio"] .detail-related-card:hover {
     transform: var(--doke-interaction-lift-card);
     border-color: var(--doke-interaction-border);
-    box-shadow: var(--doke-interaction-shadow-card);
   }
 
   body[data-page="detalhe-anuncio"] .detail-related-card:hover img {
@@ -2121,12 +2091,10 @@ body[data-page="detalhe-anuncio"] .provider-card__cta {
     transform: var(--doke-interaction-lift-card);
     border-color: var(--control-outline-soft-secondary-hover);
     background: var(--color-surface);
-    box-shadow: var(--doke-interaction-shadow-card);
   }
 
   body[data-page="detalhe-anuncio"] .doke-review-item:hover .doke-review-rating {
     transform: var(--doke-interaction-lift-control);
-    box-shadow: var(--doke-interaction-shadow-control);
   }
 
   body[data-page="detalhe-anuncio"] .doke-review-item:hover .doke-review-verified {
@@ -2143,11 +2111,9 @@ body[data-page="detalhe-anuncio"] .provider-card__cta {
     color: var(--doke-interaction-text-secondary);
     border-color: var(--control-outline-soft-secondary-hover);
     background: var(--control-bg-soft-secondary-hover);
-    box-shadow: var(--doke-interaction-shadow-surface);
     transform: var(--doke-interaction-lift-control);
   }
 }
-
 
 /* Detail anuncio responsive contract — 20260514
    Page-only layer. Goal: preserve the approved desktop visual while making the detail page
@@ -2545,7 +2511,6 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
   }
 }
 
-
 /* Detail anuncio mobile header reset — 2026-05-15
    Remove the local/custom header attempt and let the canonical mobile-app-shell
    render the same header/search used by index.html. */
@@ -2565,7 +2530,6 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
     padding-top: 0;
   }
 }
-
 
 /* Detail anuncio mobile top-content correction — 2026-05-15
    Scope: detalhe-anuncio only. Keeps the mobile shell/header intact and cleans the
@@ -3141,7 +3105,6 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
   }
 }
 
-
 /* Detail anuncio mobile refinement v22 — refines approved mobile architecture without changing desktop.
    Scope: detalhe-anuncio mobile only. Fixes CTA overlap, gallery action proportions, metric readability,
    description weight, review density and intentional horizontal carousels. */
@@ -3343,14 +3306,12 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
   }
 }
 
-
 /* Detail anuncio mobile refinement v26 — provider card alignment without title clipping.
    Scope: detalhe-anuncio mobile only; keeps the card inside the existing mobile architecture. */
 
 /* Detail anuncio mobile provider card v27 — verified chip gets its own grid area.
    Root cause: the chip lived inside the same narrow text column as the name while the CTA occupied the right column.
    Keep the component compact without clipping the verification state. */
-
 
 /* Detail anuncio related rails are owned by detalhe-anuncio-related-sections.css. */
 
@@ -3463,7 +3424,6 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
   }
 }
 
-
 /* Detail anuncio v62 — safe tablet shell/content alignment.
    Rebuilt from dokee-web(105). Scope: detalhe-anuncio only.
    Does not affect desktop or horizontal tablet shell (>=1025px). Tablet portrait/narrow uses a single rail and disables old
@@ -3482,7 +3442,6 @@ body[data-page="detalhe-anuncio"] .detail-tablet-shell__menu {
     overflow-x: clip;
     background: var(--doke-app-bg, #eef6fb);
   }
-
 
   body[data-page="detalhe-anuncio"] .app-shell,
   body[data-page="detalhe-anuncio"] .page,
@@ -3853,7 +3812,6 @@ body[data-page="detalhe-anuncio"] .detail-tablet-shell__menu {
     border-bottom: 0;
   }
 }
-
 
 /* Real service detail: availability, scope and terminal listing status. */
 body[data-page="detalhe-anuncio"] .detail-availability-grid {

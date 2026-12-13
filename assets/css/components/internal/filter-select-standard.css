@@ -460,7 +460,6 @@ body.messages-page-shell .messages-header-controls {
   }
 }
 
-
 /* --- Doke unified action standard ---
    Shared trigger/panel language for pedidos, notificacoes and mensagens. */
 :root {
@@ -624,11 +623,9 @@ body.messages-page-shell .orders-select-option:not(:disabled):hover {
 }
 
 .mini-tab.is-active,
-.filter-toggle:hover,
 .filter-toggle[aria-expanded="true"] {
   box-shadow: var(--toolbar-shadow-hover);
 }
-
 
 /* Home filter/tabs visual contract.
    Owner: components/internal/filter-select-standard.css.
@@ -645,7 +642,6 @@ body.messages-page-shell .orders-select-option:not(:disabled):hover {
   border-color: transparent;
   background: #eef4f9;
   color: #244d7b;
-  box-shadow: var(--doke-elevation-control);
 }
 
 .more-filters--section .filter-chip.is-active {
@@ -803,7 +799,12 @@ body.home-index-shell .more-services__tabs-track > .filter-toggle.filter-toggle-
   box-shadow: var(--doke-elevation-control);
 }
 
-body.home-index-shell .more-services__tabs-track > .filter-toggle.filter-toggle--icon-only:hover,
+body.home-index-shell .more-services__tabs-track > .filter-toggle.filter-toggle--icon-only:hover {
+  border-color: transparent;
+  background: linear-gradient(180deg, #ffffff 0%, #eef7ff 100%);
+  color: #164f84;
+}
+
 body.home-index-shell .more-services__tabs-track > .filter-toggle.filter-toggle--icon-only[aria-expanded="true"] {
   border-color: transparent;
   background: linear-gradient(180deg, #ffffff 0%, #eef7ff 100%);
@@ -834,6 +835,5 @@ body.home-index-shell .more-services__tabs-track > .filter-toggle.filter-toggle-
   body.home-index-shell .mini-tab:hover,
   body.home-index-shell .filter-toggle:hover {
     transform: translateY(-2px);
-    box-shadow: var(--toolbar-shadow-hover);
   }
 }

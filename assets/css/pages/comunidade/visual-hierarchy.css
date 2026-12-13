@@ -75,6 +75,17 @@ body[data-page="comunidade"] :is(
   .community-action-form .ui-select__trigger
 ):is(:hover, :focus-within) {
   background: #fff;
+}
+
+body[data-page="comunidade"] :is(
+  .communities-v2-search,
+  #community-code,
+  .community-action-form .doke-input,
+  .community-action-form .doke-select,
+  .community-action-form .doke-textarea,
+  .community-action-form .ui-select__trigger
+):is(:focus-within) {
+  background: #fff;
   box-shadow: var(--doke-clean-control-shadow-hover);
 }
 

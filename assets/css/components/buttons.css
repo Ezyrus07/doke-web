@@ -57,7 +57,6 @@
     opacity 160ms ease;
 }
 
-
 :is(.doke-btn, .doke-button):focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
@@ -250,7 +249,6 @@
   box-shadow: none;
 }
 
-
 :where(.doke-icon-btn--elevated, .doke-action-button--elevated) {
   background: var(--doke-white-control-bg);
   box-shadow: var(--doke-white-control-shadow);
@@ -259,7 +257,6 @@
 @media (hover: hover) and (pointer: fine) {
   :where(.doke-icon-btn--elevated, .doke-action-button--elevated):where(:not(:disabled, [aria-disabled="true"])):hover {
     transform: var(--doke-interaction-lift-control);
-    box-shadow: var(--doke-white-control-shadow-hover);
   }
 }
 
@@ -289,7 +286,6 @@
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
-
 
 :where(.doke-more-button) {
   display: inline-flex;
@@ -331,7 +327,6 @@
   height: 18px;
 }
 
-
 /* Soft and flat controls remain borderless; surface and elevation carry hierarchy. */
 :where(.doke-icon-btn--flat, .doke-action-button--flat),
 :where(.doke-icon-btn--flat, .doke-action-button--flat):where(:not(:disabled, [aria-disabled="true"])):where(:hover, :focus-visible, [aria-expanded="true"]) {
@@ -349,9 +344,6 @@
   border-color: transparent;
 }
 
-:is(.doke-btn--primary, .doke-button--primary, .doke-btn--success, .doke-button--success):where(:not(:disabled, [aria-disabled="true"])):where(:hover) {
-  box-shadow: var(--shadow-action-primary);
-}
 @media (prefers-reduced-motion: reduce) {
   body.doke-app-shell-page :is(.doke-btn--ghost, .doke-icon-btn, .doke-tab-pill, .doke-chip) {
     transform: none;

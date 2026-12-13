@@ -67,7 +67,6 @@
 .order-card__select:hover {
   border-color: rgba(var(--doke-selection-accent-rgb), 0.42);
   background: #fff;
-  box-shadow: var(--doke-elevation-surface);
   transform: translateY(-1px);
 }
 
@@ -161,7 +160,6 @@
 .notifications-page.is-selection-mode .notification-card:hover,
 .messages-app.is-selection-mode .message-item:hover {
   border-color: rgba(var(--doke-selection-accent-rgb), 0.24);
-  box-shadow: var(--doke-elevation-surface);
 }
 
 :is(
@@ -269,7 +267,6 @@ body[data-page="comunidade-interna"] .community-room-layout.is-selection-mode .c
 
 body[data-page="comunidade-interna"] .community-room-layout.is-selection-mode .community-room-channel:hover {
   border-color: rgba(var(--doke-selection-accent-rgb), 0.24);
-  box-shadow: var(--doke-elevation-surface);
 }
 
 body[data-page="comunidade-interna"] .community-room-layout.is-selection-mode .community-room-channel.is-selected {

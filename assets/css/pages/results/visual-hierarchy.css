@@ -36,7 +36,6 @@ body.search-results-body .search-scope__filter-toggle {
 
 body.search-results-body .search-scope__filter-toggle:not(:disabled):hover {
   background-color: var(--results-control-bg-hover);
-  box-shadow: var(--results-micro-shadow-hover);
 }
 
 body.search-results-body .search-scope__filter-toggle:focus {
@@ -167,7 +166,6 @@ body.search-results-body .results-filters {
   border: 0;
 }
 
-
 /* Results-owned filter shell and scope controls. */
 body[data-page="resultados"] :is(
   .search-scope,
@@ -182,7 +180,6 @@ body[data-page="resultados"] :is(
 body[data-page="resultados"] :is(.search-scope .doke-tab-pill, .results-filters__actions .doke-btn, .results-filters__close) {
   box-shadow: none;
 }
-
 
 /* Result filter chips and panel actions are flat semantic selectors. */
 body.search-results-body :is(
@@ -217,7 +214,6 @@ body.search-results-body :is(
   box-shadow: var(--doke-white-control-shadow-focus);
 }
 
-
 /* Lote 13 — hierarchy alignment with the Home. */
 body.search-results-body .results-main .results-summary {
   border: var(--doke-surface-border);
@@ -226,7 +222,6 @@ body.search-results-body .results-main .results-summary {
 
 body.search-results-body .results-main .results-summary:hover {
   transform: none;
-  box-shadow: var(--doke-surface-shadow);
 }
 
 body.search-results-body .results-summary__stats {
@@ -243,7 +238,6 @@ body.search-results-body :is(.results-category-chip span, .search-scope .doke-ta
   box-shadow: none;
   transform: none;
 }
-
 
 body.search-results-body .doke-results-search__scope {
   padding-top: 12px;

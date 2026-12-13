@@ -4,7 +4,7 @@
   Regra: páginas como comunidade, mensagens e notificações não devem depender de pedidos.css.
   Observação: este arquivo contém apenas shell/header/filtros; agenda/planner e cards específicos continuam em pedidos.css.
 */
-@import url("../components/internal/list-page-toolbar.css?v=20260613-shared-context-actions-v1");
+@import url("../components/internal/list-page-toolbar.css?v=20261213-no-hover-shadow-v1");
 @import url("../components/internal/surface-contract.css");
 @import url("../components/internal/list-page-aliases.css");
 
@@ -115,8 +115,14 @@ body.orders-page-shell .orders-page {
     box-shadow var(--transition-fast);
 }
 
+.orders-page-header__search:hover {
+  width: var(--toolbar-search-width-wide);
+  min-width: var(--toolbar-search-width-wide);
+  max-width: var(--toolbar-search-width-wide);
+  border-color: var(--toolbar-border-color-hover);
+}
+
 .orders-page.is-search-open .orders-page-header__search,
-.orders-page-header__search:hover,
 .orders-page-header__search:focus-within {
   width: var(--toolbar-search-width-wide);
   min-width: var(--toolbar-search-width-wide);
@@ -621,7 +627,13 @@ body.orders-page-shell .orders-page {
   flex-wrap: wrap;
 }
 
-.orders-page-header__search:hover,
+.orders-page-header__search:hover {
+  width: 320px;
+  min-width: 320px;
+  max-width: 320px;
+  border-color: var(--border-color-interactive);
+}
+
 .orders-page-header__search:focus-within {
   width: 320px;
   min-width: 320px;
@@ -634,7 +646,6 @@ body.orders-page-shell .orders-page {
   font-size: 0.96rem;
 }
 
-
 .orders-page-header__controls {
   display: grid;
   gap: var(--toolbar-gap);
@@ -644,7 +655,6 @@ body.orders-page-shell .orders-page {
   background: rgba(255, 255, 255, 0.84);
   box-shadow: var(--doke-elevation-surface-hover);
 }
-
 
 /* Shared internal header menu + accessibility helpers.
    Moved out of pedidos.css so list-like internal screens do not inherit page-specific debt. */

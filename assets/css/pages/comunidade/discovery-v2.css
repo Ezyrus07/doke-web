@@ -100,7 +100,10 @@
   box-shadow: 0 16px 30px rgba(35, 136, 103, .2);
 }
 
-.communities-v2-action--ghost:hover,
+.communities-v2-action--ghost:hover {
+  border-color: rgba(33, 104, 183, .35);
+}
+
 .communities-v2-action--ghost:focus-visible {
   border-color: rgba(33, 104, 183, .35);
   box-shadow: var(--doke-elevation-surface-hover);
@@ -192,7 +195,10 @@
   transition: transform .2s ease, box-shadow .2s ease;
 }
 
-.community-continue-card:hover,
+.community-continue-card:hover {
+  transform: var(--doke-interaction-lift-card);
+}
+
 .community-continue-card:focus-within {
   transform: var(--doke-interaction-lift-card);
   box-shadow: var(--community-card-shadow-hover);
@@ -306,7 +312,10 @@
   transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
 }
 
-.community-open-button:hover,
+.community-open-button:hover {
+  border-color: rgba(33, 104, 183, .34);
+}
+
 .community-open-button:focus-visible {
   border-color: rgba(33, 104, 183, .34);
   box-shadow: var(--doke-elevation-surface);
@@ -366,7 +375,10 @@
   transition: transform .2s ease, box-shadow .2s ease;
 }
 
-.communities-discovery-v2 .community-card-v2:hover,
+.communities-discovery-v2 .community-card-v2:hover {
+  transform: var(--doke-interaction-lift-card);
+}
+
 .communities-discovery-v2 .community-card-v2:focus-within {
   transform: var(--doke-interaction-lift-card);
   box-shadow: var(--community-card-shadow-hover);
@@ -441,7 +453,10 @@
 .community-card-v2__button--purple { background: #eee2ff; color: #6b42c8; }
 .community-card-v2__button--orange { background: #ffead9; color: #c45d0e; }
 
-.community-card-v2__button:hover,
+.community-card-v2__button:hover {
+  filter: saturate(1.06);
+}
+
 .community-card-v2__button:focus-visible {
   filter: saturate(1.06);
   box-shadow: var(--doke-elevation-surface);

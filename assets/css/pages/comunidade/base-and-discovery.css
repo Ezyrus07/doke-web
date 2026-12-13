@@ -77,7 +77,10 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
   transition: transform .18s ease, box-shadow .18s ease, background .18s ease, color .18s ease;
 }
 
-.communities-filter:hover,
+.communities-filter:hover {
+  transform: translateY(-1px);
+}
+
 .communities-filter:focus-visible {
   transform: translateY(-1px);
   box-shadow: var(--doke-elevation-surface-hover);
@@ -116,13 +119,19 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
   isolation: isolate;
 }
 
-.community-card:hover,
+.community-card:hover {
+  transform: var(--doke-interaction-lift-card);
+}
+
 .community-card:focus-within {
   transform: var(--doke-interaction-lift-card);
   box-shadow: var(--doke-interaction-shadow-card);
 }
 
-.community-side-card:hover,
+.community-side-card:hover {
+  transform: translateY(-2px);
+}
+
 .community-side-card:focus-within {
   transform: translateY(-2px);
   box-shadow: var(--doke-elevation-surface-hover);
@@ -307,7 +316,10 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
   transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
 }
 
-.community-card__action:hover,
+.community-card__action:hover {
+  transform: translateY(-1px);
+}
+
 .community-card__action:focus-visible {
   transform: translateY(-1px);
   box-shadow: 0 16px 28px rgba(31, 78, 132, 0.24);
@@ -439,7 +451,11 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
   transition: box-shadow .18s ease, background .18s ease;
 }
 
-.community-code-form input:hover,
+.community-code-form input:hover {
+  background: #fff;
+  outline: 0;
+}
+
 .community-code-form input:focus {
   background: #fff;
   outline: 0;
@@ -458,7 +474,11 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
   transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
 }
 
-.community-code-form button:hover,
+.community-code-form button:hover {
+  transform: translateY(-1px);
+  filter: saturate(1.08);
+}
+
 .community-code-form button:focus-visible {
   transform: translateY(-1px);
   filter: saturate(1.08);
@@ -1037,7 +1057,6 @@ body.communities-page-shell[data-data-state="error"] [data-community-hydration-s
     padding: 20px;
   }
 }
-
 
 /* Structural loading surface for community discovery. */
 body[data-page="comunidade"][data-data-state="loading"] [data-community-hydration-skeleton]:not([hidden]) {

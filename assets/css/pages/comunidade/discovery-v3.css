@@ -374,7 +374,10 @@
   transition: transform .18s ease, box-shadow .18s ease;
 }
 
-.community-card-v2:hover,
+.community-card-v2:hover {
+  transform: var(--doke-interaction-lift-card);
+}
+
 .community-card-v2:focus-within {
   transform: var(--doke-interaction-lift-card);
   box-shadow: var(--doke-elevation-surface-hover);

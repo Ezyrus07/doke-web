@@ -144,7 +144,6 @@
   pointer-events: none;
 }
 
-
 .doke-media-lightbox__nav--prev { left: 0; }
 .doke-media-lightbox__nav--next { right: 0; }
 
@@ -348,7 +347,6 @@
   body[data-page="detalhe-anuncio"] .doke-media-lightbox__nav--next { right: 8px; }
 }
 
-
 /* Detail anuncio mobile lightbox contract v26 — hard viewport containment.
    Prevents the right white strip on iOS and keeps the gallery controls inside the visible image rail. */
 @media (max-width: 760px) {
@@ -500,7 +498,6 @@
     padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
   }
 }
-
 
 /* Detail anuncio lightbox control parity v28.
    Uses the shared overlay tone and Doke circular action controls instead of dark page-local controls. */

@@ -47,12 +47,7 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__subtit
   font-weight: 650;
 }
 
-
-
 /* Search is a utility control, not a floating card. */
-
-
-
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-search-icon {
   color: #6e86a0;
@@ -87,7 +82,6 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__item {
   transition: background-color 150ms ease, color 150ms ease;
 }
 
-
 body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__item svg {
   width: 17px;
   height: 17px;
@@ -108,7 +102,6 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__item:i
   font-weight: 800;
   box-shadow: none;
 }
-
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__item:focus-visible,
 body[data-page="configuracoes"].doke-settings-redesign .settings-panel-back:focus-visible {
@@ -481,6 +474,11 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-danger-zone .do
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-danger-zone .doke-btn--danger:is(:hover, :focus-visible) {
   background: #fff1ef;
+  transform: none;
+}
+
+body[data-page="configuracoes"].doke-settings-redesign .settings-danger-zone .doke-btn--danger:is(:focus-visible) {
+  background: #fff1ef;
   box-shadow: inset 0 0 0 1px rgba(169, 54, 43, 0.30);
   transform: none;
 }
@@ -580,7 +578,6 @@ body[data-page="configuracoes"].doke-settings-redesign .verification-card:focus-
   body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar__title {
     font-size: 1.45rem;
   }
-
 
   body[data-page="configuracoes"].doke-settings-redesign .settings-card {
     border-radius: 18px;
@@ -725,7 +722,6 @@ body[data-page="configuracoes"].doke-settings-redesign .verification-card:focus-
   }
 }
 
-
 body[data-page="configuracoes"].doke-settings-redesign :is(.settings-media-editor, .settings-avatar-upload, .settings-cover-upload) {
   border-color: transparent;
   box-shadow: none;
@@ -775,7 +771,6 @@ body[data-page="configuracoes"].doke-settings-redesign [data-settings-search-for
   min-height: 0;
   padding-block: 0;
 }
-
 
 /* Narrow navigation uses one surface with in-flow category and row separators. */
 @media (max-width: 1180px) {

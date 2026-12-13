@@ -45,7 +45,6 @@ body[data-page="configuracoes"].doke-settings-redesign :is(
   .settings-card .ui-select__trigger
 ):where(:not(:disabled, [aria-disabled="true"])):hover {
   background: #fff;
-  box-shadow: var(--doke-clean-control-shadow-hover);
 }
 
 body[data-page="configuracoes"].doke-settings-redesign :is(
@@ -54,7 +53,6 @@ body[data-page="configuracoes"].doke-settings-redesign :is(
   .settings-card .doke-textarea,
   .settings-card .ui-select__trigger
 ):is(:focus, :focus-visible),
-
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-card .ui-select__menu {
   border: 0;
@@ -111,7 +109,6 @@ body[data-page="configuracoes"].doke-settings-redesign :is(
 ):hover {
   border: 0;
   background: var(--settings-muted-bg-hover);
-  box-shadow: var(--doke-shadow-nested-soft);
 }
 
 body[data-page="configuracoes"].doke-settings-redesign :is(

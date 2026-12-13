@@ -12,6 +12,12 @@ body.news-page-shell :is(.news-feature, .news-card, .news-important-card) {
 body.news-page-shell :is(.news-feature, .news-card, .news-important-card):is(:hover, :focus-visible) {
   --content-surface-bg: #fff;
   border: 0;
+  transform: translateY(-2px);
+}
+
+body.news-page-shell :is(.news-feature, .news-card, .news-important-card):is(:focus-visible) {
+  --content-surface-bg: #fff;
+  border: 0;
   box-shadow: var(--doke-surface-shadow-hover);
   transform: translateY(-2px);
 }
@@ -27,7 +33,6 @@ body.news-page-shell .news-sidebar {
 }
 
 body.news-page-shell .news-sidebar:hover {
-  box-shadow: var(--doke-surface-shadow);
   transform: none;
 }
 

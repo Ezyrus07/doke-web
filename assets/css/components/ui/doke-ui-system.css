@@ -96,7 +96,8 @@
     transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease, border-color .18s ease, color .18s ease;
   }
 
-  .doke-btn:hover { transform: translateY(-1px); box-shadow: var(--doke-shadow-sm); }
+  .doke-btn:hover { transform: translateY(-1px);
+  }
   .doke-btn:active { transform: translateY(0); box-shadow: var(--doke-shadow-xs); }
   .doke-btn:focus-visible,
   .doke-icon-btn:focus-visible,
@@ -212,7 +213,6 @@
   .doke-select[aria-invalid="true"],
   .doke-textarea[aria-invalid="true"] { border-color: rgba(224, 49, 49, .55); box-shadow: 0 0 0 4px rgba(224, 49, 49, .08); }
 
-
   .doke-form-grid {
     display: grid;
     gap: var(--doke-space-4);
@@ -271,7 +271,8 @@
   .doke-card { padding: var(--doke-space-5); }
   .doke-card--compact { padding: var(--doke-space-4); border-radius: var(--doke-radius-lg); }
   .doke-card--interactive { cursor: pointer; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
-  .doke-card--interactive:hover { transform: translateY(-2px); box-shadow: var(--doke-shadow-md); border-color: rgba(23, 109, 181, .2); }
+  .doke-card--interactive:hover { transform: translateY(-2px); border-color: rgba(23, 109, 181, .2);
+  }
   .doke-card__title { margin: 0; color: var(--doke-color-ink); font-size: 16px; font-weight: var(--doke-type-weight-display); letter-spacing: var(--doke-type-tracking-display); line-height: 1.18; }
   .doke-card__text { margin: 6px 0 0; color: var(--doke-color-muted); font-size: 13px; line-height: 1.45; }
 
@@ -519,7 +520,6 @@
 }
 
 }
-
 
 /* Form/Button Contract v1
    Authority: shared UI system owns button/action geometry.

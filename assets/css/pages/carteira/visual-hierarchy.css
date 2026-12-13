@@ -49,6 +49,17 @@ body[data-page="carteira"] :is(
   .wallet-receivable-row
 ):is(:hover, :focus-within) {
   transform: translateY(-2px);
+}
+
+body[data-page="carteira"] :is(
+  .wallet-transaction,
+  .wallet-bank-card,
+  .wallet-monthly-card,
+  .wallet-receivable-next,
+  .wallet-history-row,
+  .wallet-receivable-row
+):is(:focus-within) {
+  transform: translateY(-2px);
   box-shadow: var(--doke-surface-shadow-hover);
 }
 
@@ -267,7 +278,6 @@ body[data-page="carteira"] .wallet-toast {
   }
 }
 
-
 /* Wallet static modules use calm separation; nested empty/account content stays flat. */
 body[data-page="carteira"] :is(
   .wallet-hero,
@@ -292,7 +302,6 @@ body[data-page="carteira"] :is(
   border: 0;
   box-shadow: none;
 }
-
 
 /* Statement area: flat structural cards and distinct, compact empty surfaces. */
 

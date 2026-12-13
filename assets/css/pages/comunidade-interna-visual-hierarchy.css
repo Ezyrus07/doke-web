@@ -53,17 +53,6 @@ body[data-page="comunidade-interna"] :is(
   box-shadow: var(--community-control-shadow);
 }
 
-body[data-page="comunidade-interna"] :is(
-  .community-settings-search,
-  .community-room-search,
-  .community-room-layout.is-settings-mode .community-settings-panel .doke-input,
-  .community-room-layout.is-settings-mode .community-settings-panel .doke-select,
-  .community-room-layout.is-settings-mode .community-settings-panel .doke-textarea,
-  .community-room-layout.is-settings-mode .community-settings-panel .ui-select__trigger
-):hover {
-  box-shadow: var(--community-control-shadow-hover);
-}
-
 body[data-page="comunidade-interna"] :is(.community-settings-search, .community-room-search):focus-within,
 body[data-page="comunidade-interna"] .community-room-layout.is-settings-mode .community-settings-panel :is(.doke-input, .doke-select, .doke-textarea):is(:focus, :focus-visible),
 body[data-page="comunidade-interna"] .community-room-layout.is-settings-mode .community-settings-panel .ui-select__trigger:focus-visible,

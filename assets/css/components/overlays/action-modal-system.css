@@ -157,6 +157,12 @@
   background: var(--modal-close-bg-hover);
   border-color: transparent;
   outline: 0;
+}
+
+.doke-action-modal__close:is(:focus-visible) {
+  background: var(--modal-close-bg-hover);
+  border-color: transparent;
+  outline: 0;
   box-shadow: var(--doke-visual-focus-ring);
 }
 
@@ -437,7 +443,6 @@ body.doke-action-modal-open {
     height: 50px;
   }
 }
-
 
 /* v2 — compact control contract
    Root cause: controls were visually heavier than the modal chrome. The border,

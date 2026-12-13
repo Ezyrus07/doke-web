@@ -37,7 +37,6 @@ body[data-page="anunciar-servico"] :is(
   .post-service-field .ui-select__trigger
 ):not(:disabled, [aria-disabled="true"]):hover {
   background: #fff;
-  box-shadow: var(--post-service-control-shadow-hover);
 }
 
 body[data-page="anunciar-servico"] :is(
@@ -126,7 +125,6 @@ body[data-page="anunciar-servico"] .post-service-actions .doke-btn--ghost:focus-
   box-shadow: var(--post-service-control-shadow-focus);
 }
 
-
 /* 20260721 — Form builder simplification, batch 2.
    The page remains functionally complete, but secondary tools use progressive
    disclosure and the question editor becomes the clear primary workspace. */
@@ -145,7 +143,6 @@ body[data-page="anunciar-servico"] .post-service-intro {
   max-width: 860px;
   gap: 6px;
 }
-
 
 body[data-page="anunciar-servico"] .doke-form-page-description {
   max-width: 760px;
@@ -166,7 +163,6 @@ body[data-page="anunciar-servico"] .post-service-tips-card.doke-form-page-side-c
   background: rgba(255, 255, 255, .97);
   box-shadow: var(--post-service-surface-shadow);
 }
-
 
 body[data-page="anunciar-servico"] .post-service-tips-card.doke-form-page-side-card {
   position: sticky;
@@ -1305,7 +1301,6 @@ body[data-page="anunciar-servico"] .post-service-actions .doke-btn--ghost:hover 
   body[data-page="anunciar-servico"] .quote-builder__options-grid {
     grid-template-columns: 1fr;
   }
-
 
   body[data-page="anunciar-servico"] .quote-ai-supervision__toggle {
     grid-template-columns: auto minmax(0, 1fr);

@@ -304,7 +304,6 @@ body.doke-settings-redesign svg {
   --doke-textarea-padding: 14px 16px;
 }
 
-
 .settings-stack {
   display: grid;
   gap: 16px;
@@ -328,7 +327,6 @@ body.doke-settings-redesign svg {
 .settings-page-shell {
   --doke-switch-active: var(--settings-primary);
 }
-
 
 @media (min-width: 1440px) {
   .settings-layout {
@@ -760,7 +758,6 @@ body.doke-settings-redesign svg {
   font-weight: 500;
 }
 
-
 .professional-onboarding {
   display: grid;
   gap: var(--doke-settings-grid-gap-y, 18px) var(--doke-settings-grid-gap-x, 18px);
@@ -800,7 +797,6 @@ body.doke-settings-redesign svg {
   gap: 10px;
 }
 
-
 .verification-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -827,7 +823,6 @@ body.doke-settings-redesign svg {
 .settings-list-item--clickable:hover {
   border-color: var(--border-color-hover);
   background: var(--doke-visual-surface);
-  box-shadow: var(--doke-interaction-shadow-control);
   transform: var(--doke-interaction-lift-control);
 }
 
@@ -903,13 +898,11 @@ body.doke-settings-redesign svg {
 
 @import url("./configuracoes/mobile-settings-index.css?v=20260523-mobile-settings-index-v1");
 
-
 /* Contrast-first settings card: tinted CTA surface separates by fill, not stroke. */
 .settings-pro-cta,
 .settings-pro-cta:where(:hover, :focus-within) {
   border-color: transparent;
 }
-
 
 /* 20260713 — profile content convergence.
  * Authority: semantic section rhythm for account settings, aligned with the
@@ -1037,7 +1030,6 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .
   }
 }
 
-
 /* Settings semantic sections — shared hierarchy with community administration. */
 body[data-page="configuracoes"].doke-settings-redesign .settings-content-section {
   width: min(100%, var(--doke-settings-content-max, 1080px));
@@ -1160,7 +1152,6 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-inline-note--st
   }
 }
 
-
 /* 2026-07-13 — profile visual parity with community settings.
  * Corrects the residual nested search control, removes the content inset and
  * makes profile sections consume the same contextual two-column rhythm.
@@ -1175,9 +1166,6 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-content {
   border-left: 0;
   background: var(--doke-settings-surface, #fff);
 }
-
-
-
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-card__body {
   padding-block: 0;

@@ -204,7 +204,10 @@
   transition: transform .18s ease, box-shadow .18s ease;
 }
 
-.communities-discovery-v2 .community-card-v2:hover,
+.communities-discovery-v2 .community-card-v2:hover {
+  transform: translateY(-2px);
+}
+
 .communities-discovery-v2 .community-card-v2:focus-within {
   transform: translateY(-2px);
   box-shadow: var(--community-photo-shadow-strong);
@@ -930,7 +933,6 @@
 .communities-discovery-v2 :is(.communities-v2-section__heading a, .community-side-card-v2__footer-link, .community-card-v2__button) {
   border-color: transparent;
 }
-
 
 /* Local community cards: uploaded covers must remain inside the canonical media slot. */
 .communities-discovery-v2 .community-discover-card {

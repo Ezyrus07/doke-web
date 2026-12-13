@@ -639,7 +639,6 @@ body[data-page].has-global-header .app-header .home-side-meta__profile-caret-but
   }
 }
 
-
 /* Visual Recovery 02.2 — header parity refinements.
    Keeps the shared app-header visually aligned with the page rail across home,
    marketplace, profile and internal pages. */
@@ -875,6 +874,13 @@ body[data-page].has-global-header .app-header .home-side-meta__tablet-menu {
   .app-header.home-side-meta .page-header-context__action:is(:hover, :focus-visible) {
     border-color: rgba(24, 75, 118, 0.12);
     background: rgba(255, 255, 255, 0.98);
+    transform: translateY(-1px);
+  }
+
+  body:is(.orders-page-shell, .notifications-page-shell).has-global-header
+  .app-header.home-side-meta .page-header-context__action:is(:focus-visible) {
+    border-color: rgba(24, 75, 118, 0.12);
+    background: rgba(255, 255, 255, 0.98);
     box-shadow: var(--doke-header-shadow-hover);
     transform: translateY(-1px);
   }
@@ -990,6 +996,11 @@ body[data-page].has-global-header {
   }
 
   body[data-page].has-global-header .app-header .home-side-meta__location:is(:hover, :focus-visible) {
+    border-color: rgba(24, 75, 118, 0.12);
+    background: rgba(255, 255, 255, 0.98);
+  }
+
+  body[data-page].has-global-header .app-header .home-side-meta__location:is(:focus-visible) {
     border-color: rgba(24, 75, 118, 0.12);
     background: rgba(255, 255, 255, 0.98);
     box-shadow: var(--doke-header-shadow-hover, var(--doke-header-shadow));
@@ -1464,7 +1475,6 @@ body[data-page].has-global-header .app-header .home-side-meta__profile-caret-but
     --doke-header-profile-height: 46px;
   }
 }
-
 
 /* Header profile presence lock
    The profile slot must never disappear while auth hydration is pending.

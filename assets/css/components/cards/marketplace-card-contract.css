@@ -85,6 +85,11 @@
   :where(.doke-ad-card, .service-card, .publication-card, .video-card[data-worker-trigger], .video-card.doke-worker-card, .doke-worker-card):where(:hover, :focus-within) {
     transform: translateY(-1px);
     border-color: transparent;
+  }
+
+  :where(.doke-ad-card, .service-card, .publication-card, .video-card[data-worker-trigger], .video-card.doke-worker-card, .doke-worker-card):where(:focus-within) {
+    transform: translateY(-1px);
+    border-color: transparent;
     box-shadow: var(--doke-card-shadow-hover);
   }
 }
@@ -538,7 +543,6 @@ html body :is(.doke-ad-card.doke-ad-card, .service-card.service-card) :is(.doke-
   font-size: var(--doke-ad-cta-font-size, 0.76rem);
 }
 
-
 html body :is(.video-card[data-worker-trigger].video-card, .video-card.doke-worker-card, .doke-worker-card.doke-worker-card, .worker-card.worker-card) {
   aspect-ratio: var(--doke-worker-aspect);
   height: auto;
@@ -567,7 +571,6 @@ html body :is(.video-card[data-worker-trigger].video-card, .video-card.doke-work
   html body :is(.doke-ad-card.doke-ad-card, .service-card.service-card) > :is(.doke-ad-card__body.doke-ad-card__body, .service-card__body.service-card__body) {
     padding: var(--doke-ad-padding-mobile);
   }
-
 
   html body :is(.video-card[data-worker-trigger].video-card, .video-card.doke-worker-card, .doke-worker-card.doke-worker-card, .worker-card.worker-card) {
     aspect-ratio: var(--doke-worker-mobile-aspect);

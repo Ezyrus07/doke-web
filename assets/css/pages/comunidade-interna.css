@@ -18,7 +18,6 @@ body[data-page="comunidade-interna"] {
   --community-room-row-radius: 14px;
 }
 
-
 body[data-page="comunidade-interna"] .community-room-access-pending {
   min-height: min(620px, calc(100dvh - 150px));
   display: grid;
@@ -61,7 +60,6 @@ body[data-page="comunidade-interna"] .community-room-access-pending__copy span {
 body[data-page="comunidade-interna"] .community-room-access-pending[hidden] {
   display: none;
 }
-
 
 body[data-page="comunidade-interna"] .community-room-access-pending__placeholder {
   flex: 0 0 42px;
@@ -240,8 +238,6 @@ body[data-page="comunidade-interna"] .community-room-layout .chat-sidebar-scroll
     border-radius: var(--radius-sm);
   }
 }
-
-
 
 /* Community room mobile return refinement v2.
  * Responsibility: on compact list mode, keep the return affordance inside the
@@ -429,7 +425,6 @@ body[data-page="comunidade-interna"] .community-room-sidebar__eyebrow {
   }
 }
 
-
 /* Main community room visual authority.
  * Responsibility: room shell, local navigation, filters and active-channel header.
  * Administrative settings remain owned by comunidade-interna-settings.css.
@@ -469,6 +464,11 @@ body[data-page="comunidade-interna"] .community-room-search {
 }
 
 body[data-page="comunidade-interna"] .community-room-search:is(:focus-within, :hover) {
+  border-color: rgba(42, 95, 144, 0.28);
+  background: #ffffff;
+}
+
+body[data-page="comunidade-interna"] .community-room-search:is(:focus-within) {
   border-color: rgba(42, 95, 144, 0.28);
   background: #ffffff;
   box-shadow: 0 0 0 3px rgba(42, 95, 144, 0.06);
@@ -751,7 +751,6 @@ body[data-page="comunidade-interna"] .community-room-layout > .community-room-pa
   position: relative;
 }
 
-
 body[data-page="comunidade-interna"] .community-room-layout > .community-room-panel .community-room-panel__search {
   display: grid;
   gap: 10px;
@@ -932,7 +931,6 @@ body[data-page="comunidade-interna"] .community-room-panel-empty p {
 
 body[data-page="comunidade-interna"] .community-room-panel-empty {
 }
-
 
 /* Community channel feed composition.
  * Messages behave as a shared-channel timeline rather than private chat bubbles.
@@ -1305,7 +1303,6 @@ body[data-page="comunidade-interna"] .community-room-member__remove {
   }
 }
 
-
 /* Community room real-state refinements.
  * Responsibility: keep empty states compact and ensure locally sent messages
  * render on the correct edge after shell route swaps.
@@ -1425,7 +1422,6 @@ body[data-page="comunidade-interna"] .community-room-invite-card p {
   font-weight: 700;
   line-height: 1.45;
 }
-
 
 body[data-page="comunidade-interna"] .community-room-roles-overview {
   display: grid;
@@ -1659,7 +1655,6 @@ body[data-page="comunidade-interna"] .community-room-channel__avatar {
   background: linear-gradient(135deg, var(--community-room-accent, #168f7d), #2167ae);
 }
 
-
 body[data-page="comunidade-interna"] .community-room-role-form input[type="color"],
 body[data-page="comunidade-interna"] .community-room-theme-field input[type="color"] {
   min-height: 48px;
@@ -1768,7 +1763,6 @@ body[data-page="comunidade-interna"] .community-room-file-card__copy span {
     max-height: 240px;
   }
 }
-
 
 /* Community message context menu.
  * Compact action sheet with grouped reactions and explicit destructive action.
@@ -2116,7 +2110,6 @@ body[data-page="comunidade-interna"] .community-room-request-actions .doke-btn {
   }
 }
 
-
 body[data-page="comunidade-interna"] .community-room-member__presence.is-online {
   display: inline-flex;
   align-items: center;
@@ -2202,7 +2195,6 @@ body[data-page="comunidade-interna"] .community-room-request-actions .doke-btn {
     grid-template-columns: 1fr 1fr;
   }
 }
-
 
 /* Community members v2: isolated anatomy rebuilt without legacy member-card selectors. */
 body[data-page="comunidade-interna"] .community-member-card-v2 {
@@ -2656,7 +2648,6 @@ body[data-page="comunidade-interna"] .community-member-directory__role-empty {
   background: #f8fbff;
 }
 
-
 /* Community member role checklist — canonical checkbox layout */
 body[data-page="comunidade-interna"] .community-member-directory__role-list {
   display: grid;
@@ -2946,7 +2937,6 @@ body[data-page="comunidade-interna"] .community-room-channel__mute[aria-pressed=
   }
 }
 
-
 /* Community mentions */
 
 body[data-page="comunidade-interna"] .community-mention-picker {
@@ -3039,7 +3029,6 @@ body[data-page="comunidade-interna"] .community-room-message--self .community-me
     inset-inline: 8px;
   }
 }
-
 
 /* Community moderation audit */
 body[data-page="comunidade-interna"] .community-audit-list { display: grid; gap: 10px; }
@@ -3824,7 +3813,6 @@ body[data-page="comunidade-interna"] .community-event-role-option {
   }
 }
 
-
 /* Community event calendar, editing and participants. */
 body[data-page="comunidade-interna"] .community-event-calendar {
   display: grid;
@@ -4145,6 +4133,11 @@ body[data-page="comunidade-interna"] .community-events-panel .community-event-fo
 body[data-page="comunidade-interna"] .community-events-panel .community-event-form :is(.doke-input, .doke-select, .doke-textarea):is(:hover, :focus, :focus-visible) {
   border-color: rgba(31, 93, 145, 0.55);
   background: #fff;
+}
+
+body[data-page="comunidade-interna"] .community-events-panel .community-event-form :is(.doke-input, .doke-select, .doke-textarea):is(:focus, :focus-visible) {
+  border-color: rgba(31, 93, 145, 0.55);
+  background: #fff;
   box-shadow: 0 0 0 4px rgba(31, 93, 145, 0.08);
 }
 
@@ -4253,7 +4246,6 @@ body[data-page="comunidade-interna"] .community-room-layout > .community-room-pa
     display: none;
   }
 }
-
 
 /* V3 validation fixes: auxiliary drawers must override the generic 420px panel. */
 body[data-page="comunidade-interna"] .community-room-layout > .community-room-panel.community-events-panel .community-room-panel__surface {

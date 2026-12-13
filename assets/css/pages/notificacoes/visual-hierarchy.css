@@ -24,7 +24,6 @@ body.notifications-page-shell :is(
   .notifications-empty,
   .notifications-hydration-state__surface
 ):hover {
-  box-shadow: var(--doke-surface-shadow);
   transform: none;
 }
 
@@ -60,7 +59,6 @@ body.notifications-page-shell .notifications-settings-panel :is(.doke-select, se
 body.notifications-page-shell .notifications-settings-panel :is(.doke-select, select):hover {
   border: 0;
   background-color: #fff;
-  box-shadow: var(--doke-white-control-shadow-hover);
 }
 
 body.notifications-page-shell .notifications-settings-panel :is(.doke-select, select):focus-visible {

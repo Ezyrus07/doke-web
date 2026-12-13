@@ -207,7 +207,6 @@ body.orders-page-shell .orders-page-header__controls[hidden] {
     transform: var(--doke-interaction-lift-control);
     border-color: var(--toolbar-border-color-hover);
     background: var(--toolbar-bg-hover);
-    box-shadow: var(--toolbar-shadow-hover);
   }
 
   body.orders-page-shell .home-side-meta__search:hover svg,
@@ -262,9 +261,13 @@ body.orders-page-shell .orders-page-header__controls[hidden] {
 
   body.orders-page-shell .home-side-meta__search-input:hover,
   body.notifications-page-shell .home-side-meta__search-input:hover,
+  body.wallet-page-shell .home-side-meta__search-input:hover {
+    border-color: var(--toolbar-border-color-hover);
+    background: var(--toolbar-bg-hover);
+  }
+
   body.orders-page-shell .home-side-meta__search-input:focus-visible,
   body.notifications-page-shell .home-side-meta__search-input:focus-visible,
-  body.wallet-page-shell .home-side-meta__search-input:hover,
   body.wallet-page-shell .home-side-meta__search-input:focus-visible {
     border-color: var(--toolbar-border-color-hover);
     background: var(--toolbar-bg-hover);
@@ -293,7 +296,6 @@ body.orders-page-shell .orders-page-header__controls[hidden] {
     transform: var(--doke-interaction-lift-control);
     border-color: var(--toolbar-border-color-hover);
     background: var(--toolbar-bg-hover);
-    box-shadow: var(--toolbar-shadow-hover);
   }
 
   body.orders-page-shell .home-side-meta__location-text,
@@ -364,7 +366,6 @@ body.orders-page-shell .orders-page-header__controls[hidden] {
     transform: var(--doke-interaction-lift-control);
     border-color: var(--toolbar-border-color-hover);
     background: var(--toolbar-bg-hover);
-    box-shadow: var(--toolbar-shadow-hover);
   }
 
   body.orders-page-shell .home-side-meta__avatar,
@@ -420,7 +421,6 @@ body.orders-page-shell .orders-page-header__controls[hidden] {
   }
 }
 
-
 /* Stage 10 — action toolbar hit-area fix
    Buttons de filtros/selecionar/agenda não podem herdar a semântica de localização.
    O visual fica no contrato de action toolbar; localização fica isolada ao seu próprio trigger. */
@@ -468,7 +468,6 @@ body.orders-page-shell .orders-page-header__controls[hidden] {
     z-index: 1;
   }
 }
-
 
 /* Stage 11 — compact balanced action toolbar
    Corrige distribuição com excesso de espaço entre grupos em pedidos/notificações.

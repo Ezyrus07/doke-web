@@ -494,7 +494,6 @@
   gap: 12px;
 }
 
-
 .wallet-dialog-field,
 .wallet-dialog-money-field,
 .doke-financial-modal__field,
@@ -515,14 +514,12 @@
   margin-top: 16px;
 }
 
-
 .wallet-toast-region {
   position: fixed;
   z-index: 90;
   display: grid;
   gap: 10px;
 }
-
 
 /* Carteira desktop visual contract v29.
  * Responsibility: make the wallet top area a compact operational summary,
@@ -1223,7 +1220,6 @@ body[data-page="carteira"] .wallet-hydration-skeleton__layout > .wallet-hydratio
   }
 }
 
-
 /* Carteira modal visibility contract v37.
  * Responsibility: keep wallet overlays and dialog surfaces in sync with the
  * hidden/aria-hidden state used by carteira.js. The page owns wallet-specific
@@ -1385,7 +1381,6 @@ body[data-page="carteira"] .wallet-hydration-skeleton__layout > .wallet-hydratio
     justify-content: stretch;
   }
 }
-
 
 /* Carteira statistics and withdraw modal contract v38.
  * Responsibility: statistics is an in-page view with charts, while withdraw
@@ -1977,7 +1972,6 @@ body[data-page="carteira"] .wallet-hydration-skeleton__layout > .wallet-hydratio
   }
 }
 
-
 /* Bank-account modal composition.
  * The shared overlay contract owns the backdrop, surface, header, body, footer
  * and close button. This page layer only owns the banking form layout.
@@ -2076,7 +2070,6 @@ body[data-page="carteira"] .wallet-hydration-skeleton__layout > .wallet-hydratio
   background: #fff;
 }
 
-
 .wallet-bank-modal__error {
   margin: 0;
   padding: 10px 12px;
@@ -2142,7 +2135,6 @@ body[data-page="carteira"] .wallet-hydration-skeleton__layout > .wallet-hydratio
     min-width: 0;
   }
 }
-
 
 /* Wallet bank panel cleanup v2.
  * Root cause: the empty state display rule overrode the hidden state, so the
@@ -2339,7 +2331,6 @@ body[data-page="carteira"] .wallet-hydration-skeleton__layout > .wallet-hydratio
   word-break: normal;
 }
 
-
 /* v2 — withdraw modal compact page rhythm
    Root cause: carteira still had page-level withdraw spacing that re-expanded
    the shared financial modal. This keeps the wallet-specific wrapper aligned
@@ -2370,7 +2361,6 @@ body[data-page="carteira"] .wallet-hydration-skeleton__layout > .wallet-hydratio
     padding-inline: 22px;
   }
 }
-
 
 /* Wallet bank select: keep DokeLiteSelect wrapper visual-neutral.
  * The wrapper uses the .doke-select class for component state, but the global
@@ -2694,7 +2684,6 @@ body[data-page="carteira"] .wallet-hydration-skeleton__layout > .wallet-hydratio
     padding: 16px 18px max(18px, env(safe-area-inset-bottom));
   }
 }
-
 
 /* Transaction detail modal scroll authority v2.
  * Root cause: the shared modal visual contract has a higher-specificity
@@ -3129,7 +3118,6 @@ body[data-page="carteira"] .wallet-hydration-skeleton__layout > .wallet-hydratio
   }
 }
 
-
 /* Wallet financial child modals return action.
  * Responsibility: keep receipt/withdraw tracking navigable back to the
  * transaction-detail context without introducing a new modal contract.
@@ -3201,7 +3189,10 @@ body[data-page="carteira"] .wallet-hydration-skeleton__layout > .wallet-hydratio
   border-radius: var(--radius-base);
 }
 
-.wallet-statement-field .ui-select__trigger:hover,
+.wallet-statement-field .ui-select__trigger:hover {
+  border-color: transparent;
+}
+
 .wallet-statement-field .ui-select.is-open .ui-select__trigger,
 .wallet-statement-field .ui-select__trigger:focus-visible,
 .wallet-statement-search:focus-visible,
@@ -3241,7 +3232,6 @@ body[data-page="carteira"] .wallet-hydration-skeleton__layout > .wallet-hydratio
 .wallet-statement-export:hover {
   border-color: var(--doke-context-action-hover-border, rgba(151, 180, 214, 0.9));
   background: var(--doke-context-action-hover-bg, #fff);
-  box-shadow: var(--doke-context-action-hover-shadow, 0 14px 28px rgba(39, 58, 86, 0.10));
 }
 
 .wallet-statement-export:focus-visible {
@@ -3460,7 +3450,12 @@ body[data-page="carteira"] .wallet-analytics-period__button {
   transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
 }
 
-body[data-page="carteira"] .wallet-analytics-period__button:hover,
+body[data-page="carteira"] .wallet-analytics-period__button:hover {
+  border-color: rgba(42, 95, 144, 0.24);
+  background: #fff;
+  outline: 0;
+}
+
 body[data-page="carteira"] .wallet-analytics-period__button:focus-visible {
   border-color: rgba(42, 95, 144, 0.24);
   background: #fff;
@@ -4406,7 +4401,6 @@ body[data-page="carteira"] .wallet-history-action {
 body[data-page="carteira"] .wallet-history-action:hover {
   border-color: rgba(151, 180, 214, 0.9);
   background: #fff;
-  box-shadow: var(--doke-elevation-surface);
 }
 
 body[data-page="carteira"] .wallet-empty-state--history {
@@ -4612,7 +4606,6 @@ body[data-page="carteira"] .wallet-history-badge--neutral {
     padding: 12px;
   }
 }
-
 
 /* Wallet repasse timeline
    Responsibility: minimal release-state timeline inside transaction detail modal. */
@@ -4829,7 +4822,12 @@ body[data-page="carteira"] .wallet-receivable-row {
   transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }
 
-body[data-page="carteira"] .wallet-receivable-row:hover,
+body[data-page="carteira"] .wallet-receivable-row:hover {
+  border-color: rgba(42, 95, 144, 0.24);
+  transform: translateY(-1px);
+  outline: 0;
+}
+
 body[data-page="carteira"] .wallet-receivable-row:focus-visible {
   border-color: rgba(42, 95, 144, 0.24);
   box-shadow: var(--doke-elevation-surface);
@@ -4911,7 +4909,6 @@ body[data-page="carteira"] .wallet-empty-state--receivables {
   body[data-page="carteira"] .wallet-receivable-row {
   }
 }
-
 
 /* Wallet right rail spacing
    Responsibility: keep carteira.html side panels visually separated without changing card contracts. */
@@ -5126,7 +5123,6 @@ body[data-page="carteira"] .wallet-receivable-status--reembolsado {
   background: #fff4e6;
   color: #8a4b17;
 }
-
 
 /* Wallet pill/status contract: soft statuses keep a light outline; filled active tabs stay borderless. */
 body[data-page="carteira"] :is(

@@ -2,7 +2,6 @@
    Responsibility: reusable publication cards for photo, video and before/after media.
    Page/rail placement is owned by patterns/home-media-rails.css or page-specific patterns. */
 
-
 .publication-card {
   --publication-radius: var(--card-radius-lg);
   position: relative;
@@ -28,7 +27,11 @@
   transition: var(--card-transition);
 }
 
-.publication-card:hover,
+.publication-card:hover {
+  border-color: transparent;
+  transform: translateY(-1px);
+}
+
 .publication-card:focus-within {
   border-color: transparent;
   box-shadow: var(--shadow-surface);
@@ -60,7 +63,6 @@
   pointer-events: none;
   background: linear-gradient(180deg, rgba(9, 22, 36, 0.02) 0%, rgba(9, 22, 36, 0.01) 52%, rgba(5, 16, 29, 0.22) 100%);
 }
-
 
 .publication-card__poster,
 .publication-card__preview {
@@ -262,8 +264,6 @@
   flex: 0 0 13px;
 }
 
-
-
 @media (max-width: 760px) {
   .publication-card {
     min-height: 310px;
@@ -342,7 +342,6 @@
   }
 }
 
-
 /* Publication card interaction parity.
    Ownership: reusable publication-card hover/focus contract.
    Matches the elevation language used by announcement cards without changing
@@ -387,8 +386,6 @@
   body.search-results-body .publication-card:focus-within .publication-card__half {
   }
 }
-
-
 
 /* Mobile publication card compact profile.
    Component owns density only; page owns rail/grid placement. */
@@ -435,7 +432,6 @@
   }
 }
 
-
 /* Mobile publication card frame contract v19.
    Component-level rule: the media must not create a thick white inner frame. */
 @media (max-width: 760px) {
@@ -461,8 +457,6 @@
     padding: 11px 13px 13px;
   }
 }
-
-
 
 /* 2026-06-07 - Stage 03A canonical publication-card anatomy.
    Owner: components/cards/publication-card.css.
@@ -661,6 +655,11 @@
   }
 
   .publication-card.publication-card:is(:hover, :focus-within) {
+    transform: var(--doke-interaction-lift-card);
+    border-color: transparent;
+  }
+
+  .publication-card.publication-card:is(:focus-within) {
     transform: var(--doke-interaction-lift-card);
     border-color: transparent;
     box-shadow: var(--doke-publication-card-shadow-hover);

@@ -56,15 +56,6 @@ body[data-page="mensagens"].messages-page-shell :is(
   .messages-search,
   .messages-composer__field,
   .doke-financial-modal__select-button
-):hover {
-  box-shadow: var(--messages-control-shadow-hover);
-}
-
-body[data-page="mensagens"].messages-page-shell :is(
-  .messages-sidebar-search,
-  .messages-search,
-  .messages-composer__field,
-  .doke-financial-modal__select-button
 ):focus-within,
 body[data-page="mensagens"].messages-page-shell .doke-financial-modal__select-button:focus-visible {
   outline: 0;
@@ -195,7 +186,6 @@ body[data-page="mensagens"].messages-page-shell .messages-thread-replies > :is(h
     transform: none;
   }
 }
-
 
 /* Search/list empty state is nested in the sidebar and stays flat. */
 body[data-page="mensagens"].messages-page-shell .messages-empty__card {

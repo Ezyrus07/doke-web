@@ -26,7 +26,6 @@ body[data-page="ajuda"] :where(
   .help-support-card,
   .help-status-summary
 ):hover {
-  box-shadow: var(--help-surface-shadow);
   transform: none;
 }
 
@@ -79,7 +78,6 @@ body[data-page="ajuda"] :is(.help-topic-card, .help-faq, .help-support-card) {
 
 body[data-page="ajuda"] .help-topic-card:hover {
   transform: none;
-  box-shadow: var(--shadow-surface-xs);
 }
 
 body[data-page="ajuda"] .help-center-search.doke-search-pill:focus-within {

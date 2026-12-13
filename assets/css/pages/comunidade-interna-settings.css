@@ -142,6 +142,12 @@ body[data-page="comunidade-interna"] .community-settings-search__input.doke-inpu
   border-color: rgba(31, 93, 145, 0.24);
   outline: 0;
   background: #fff;
+}
+
+body[data-page="comunidade-interna"] .community-settings-search__input.doke-input:is(:focus, :focus-visible) {
+  border-color: rgba(31, 93, 145, 0.24);
+  outline: 0;
+  background: #fff;
   box-shadow: 0 0 0 4px rgba(31, 93, 145, 0.08);
 }
 
@@ -402,11 +408,16 @@ body[data-page="comunidade-interna"] .community-room-layout.is-settings-mode .co
   resize: vertical;
 }
 
-
 body[data-page="comunidade-interna"] .community-room-layout.is-settings-mode .community-settings-panel textarea.doke-textarea[rows="3"] {
 }
 
 body[data-page="comunidade-interna"] .community-room-layout.is-settings-mode .community-settings-panel :is(.doke-input, .doke-select, .doke-textarea):is(:hover, :focus, :focus-visible) {
+  border-color: rgba(31, 93, 145, 0.55);
+  outline: 0;
+  background: #fff;
+}
+
+body[data-page="comunidade-interna"] .community-room-layout.is-settings-mode .community-settings-panel :is(.doke-input, .doke-select, .doke-textarea):is(:focus, :focus-visible) {
   border-color: rgba(31, 93, 145, 0.55);
   outline: 0;
   background: #fff;
@@ -1123,6 +1134,11 @@ body[data-page="comunidade-interna"] .community-room-layout.is-settings-mode .co
 }
 
 body[data-page="comunidade-interna"] .community-room-layout.is-settings-mode .community-settings-danger-card .doke-btn--danger:is(:hover, :focus-visible) {
+  border-color: #ad3030;
+  background: #ad3030;
+}
+
+body[data-page="comunidade-interna"] .community-room-layout.is-settings-mode .community-settings-danger-card .doke-btn--danger:is(:focus-visible) {
   border-color: #ad3030;
   background: #ad3030;
   box-shadow: 0 10px 22px rgba(198, 61, 61, 0.2);
@@ -1926,7 +1942,6 @@ body[data-page="comunidade-interna"] .community-room-layout.is-settings-mode [da
   }
 }
 
-
 /* Final account/community visual parity.
  * The community keeps domain-specific content while sharing the exact shell metrics.
  */
@@ -1939,10 +1954,6 @@ body[data-page="comunidade-interna"] .community-room-layout.is-settings-mode {
 body[data-page="comunidade-interna"] .community-room-layout.is-settings-mode > .community-settings-sidebar {
   padding: 12px 8px;
 }
-
-
-
-
 
 body[data-page="comunidade-interna"] .community-room-layout.is-settings-mode .community-settings-panel .community-room-panel__header {
   min-height: var(--doke-settings-header-min-height, 104px);

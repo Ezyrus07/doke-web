@@ -382,7 +382,6 @@
   }
 }
 
-
 /* Comunidade mobile v36 — refinamento integral da tela mobile.
    Escopo: somente comunidade.html. Mantém shell/header/bottom-nav globais e corrige
    hierarquia, densidade, cards e área descoberta sem alterar componentes compartilhados. */
@@ -782,8 +781,6 @@
   }
 }
 
-
-
 /* Comunidade v71 — tablet local toolbar + desktop-like content density.
    Tablet keeps the approved global header and renders local actions in the page toolbar.
    Scope: comunidade.html only. */
@@ -944,8 +941,6 @@
   }
 }
 
-
-
 /* Comunidade v73 — actions in tablet header, lower toolbar removed. */
 @media (min-width: 561px) and (max-width: 1180px) {
   body.communities-page-shell .communities-mobile-header.orders-page-header {
@@ -955,8 +950,6 @@
     gap: 18px;
   }
 }
-
-
 
 /* Comunidade v75 — force tablet header actions.
    Page-specific last layer: comunidade.html lacks data-page and its mobile tablet rules
@@ -1036,8 +1029,6 @@
     font-size: 0.8rem;
   }
 }
-
-
 
 /* Comunidade v76 — force tablet header actions visible.
    comunidade.html lacks data-page, so this page-level rule is required. */
@@ -1460,7 +1451,6 @@
     white-space: nowrap;
   }
 }
-
 
 /* Comunidade v81 — mobile header actions contract.
    Objetivo: no mobile, Código e Criar pertencem ao app-header como ações rápidas
@@ -2093,7 +2083,10 @@
     transition: transform .18s ease, box-shadow .18s ease;
   }
 
-  body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 .community-card-v2:hover,
+  body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 .community-card-v2:hover {
+    transform: translateY(-2px);
+  }
+
   body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 .community-card-v2:focus-within {
     transform: translateY(-2px);
     box-shadow: var(--community-card-v86-shadow-strong);
@@ -2478,7 +2471,6 @@
   }
 }
 
-
 /* Comunidade — ações contrastadas sem stroke redundante.
    Botões/links brancos sobre fundo azulado/cinza já têm contraste e sombra. */
 body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 :is(.communities-v2-section__heading a, .community-side-card-v2__footer-link, .community-open-button, .community-card-v2__button) {
@@ -2553,8 +2545,6 @@ body[data-page="comunidade"].communities-page-shell .app-header.app-header--comm
     color: #fff;
   }
 }
-
-
 
 /* Comunidade v91 — action/filter component parity.
    Responsibility: keep community category filters and community action buttons
@@ -2697,7 +2687,6 @@ body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 .c
     font-size: .68rem;
   }
 }
-
 
 /* Comunidade v92 — compact responsive header actions.
    Responsibility: remove secondary global shortcuts from comunidade.html on

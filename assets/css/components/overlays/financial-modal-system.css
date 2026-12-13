@@ -222,10 +222,6 @@
 :is(.charge-modal__button:not(.charge-modal__button--ghost), .wallet-dialog-btn--primary) {
 }
 
-:is(.charge-modal__button:not(.charge-modal__button--ghost), .wallet-dialog-btn--primary):hover {
-  box-shadow: var(--shadow-action-primary);
-}
-
 :is(.charge-modal__button--ghost, .wallet-dialog-btn--secondary) {
 }
 
@@ -925,7 +921,6 @@
   }
 }
 
-
 /* v5 — Money field seam fix
    O campo monetário é uma peça única: a borda e o radius pertencem ao wrapper;
    prefixo e input internos não podem desenhar borda/radius próprios. */
@@ -1172,7 +1167,6 @@ html body .charge-modal .doke-financial-modal__select-menu button {
 html body .charge-modal .doke-financial-modal__select-menu button[aria-selected="true"] {
   background: #eef5fc;
 }
-
 
 /* v7 — compact financial modal rhythm
    Root cause: charge/withdraw fields were stacking page-level and component-level

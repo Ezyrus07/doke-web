@@ -39,7 +39,10 @@ button.doke-event-toast {
   cursor: pointer;
 }
 
-button.doke-event-toast:hover,
+button.doke-event-toast:hover {
+  border-color: var(--control-outline-soft-primary-active);
+}
+
 button.doke-event-toast:focus-visible {
   border-color: var(--control-outline-soft-primary-active);
   box-shadow: 0 20px 48px rgba(18, 55, 95, 0.16), 0 8px 18px rgba(18, 55, 95, 0.10);

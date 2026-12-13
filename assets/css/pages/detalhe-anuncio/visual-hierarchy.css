@@ -35,7 +35,6 @@ body[data-page="detalhe-anuncio"] :is(
   .ad-action-card,
   .location-card
 ):hover {
-  box-shadow: var(--detail-surface-shadow);
   transform: none;
 }
 
@@ -469,7 +468,6 @@ body[data-page="detalhe-anuncio"] :is(
   .ad-gallery__nav
 ):where(:not(:disabled, [aria-disabled="true"])):hover {
   background: #fff;
-  box-shadow: var(--detail-control-shadow-hover);
 }
 
 /* Keep the primary conversion action dominant and quiet its sibling action. */
@@ -552,7 +550,6 @@ body[data-page="detalhe-anuncio"] .doke-review-filter:hover {
     transform: none;
   }
 }
-
 
 /* PD-DETAIL-001 — compact decision hierarchy.
  * Narrow layouts surface canonical commercial facts before long-form description.

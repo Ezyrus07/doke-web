@@ -43,8 +43,13 @@ html.home-index-root {
 }
 
 .worker-preview__close--fixed:hover,
+.before-after-preview__close--fixed:hover {
+  transform: translateY(-1px);
+  background: #fff;
+  outline: 0;
+}
+
 .worker-preview__close--fixed:focus-visible,
-.before-after-preview__close--fixed:hover,
 .before-after-preview__close--fixed:focus-visible {
   transform: translateY(-1px);
   background: #fff;

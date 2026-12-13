@@ -142,10 +142,14 @@
   color: #6d7f99;
 }
 
-.doke-help-drawer__search:focus-within,
 .doke-help-drawer__search:hover,
-.doke-help-drawer__search input:focus,
 .doke-help-drawer__search input:hover {
+  outline: 0;
+  border-color: rgba(109, 132, 160, 0.24);
+}
+
+.doke-help-drawer__search:focus-within,
+.doke-help-drawer__search input:focus {
   outline: 0;
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.8);
   border-color: rgba(109, 132, 160, 0.24);
@@ -187,7 +191,6 @@
 .doke-help-drawer__item:hover {
   transform: translateY(-1px);
   border-color: rgba(36, 121, 216, 0.2);
-  box-shadow: var(--doke-elevation-surface);
 }
 
 .doke-help-drawer__item-icon,
