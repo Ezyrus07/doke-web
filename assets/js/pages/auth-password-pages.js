@@ -75,7 +75,7 @@
       } catch (error) {
         setFeedback(feedback, 'error', error?.message || 'Não foi possível enviar o link de recuperação.');
       } finally {
-        setLoading(submit, false, 'Enviar link seguro');
+        setLoading(submit, false, 'Enviar link');
       }
     });
   }
@@ -169,7 +169,7 @@
         setFeedback(feedback, 'error', error?.message || 'Não foi possível redefinir a senha.');
       } finally {
         submitting = false;
-        setLoading(submit, false, 'Salvar nova senha');
+        setLoading(submit, false, 'Salvar senha');
       }
     });
 

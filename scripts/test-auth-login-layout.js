@@ -28,4 +28,11 @@ const signup = read('auth/cadastro.html');
 assert.strictEqual((signup.match(/data-strength-bar/g) || []).length, 4);
 assert.strictEqual((signup.match(/class="auth-provider [^>]*type="button" disabled/g) || []).length, 2);
 
+// Recuperação usa o mesmo desenho: sem logo nem texto extra dentro da faixa.
+const recovery = read('auth/esqueci-senha.html');
+['data-auth-password-recovery', 'id="recovery-email"', 'data-auth-password-reset', 'id="reset-password"',
+  'id="reset-password-confirmation"', 'data-auth-reset-fields', 'data-auth-reset-invalid']
+  .forEach((hook) => assert.ok(recovery.includes(hook), `recuperação sem ${hook}`));
+assert.doesNotMatch(recovery, /auth-mark|auth-eyebrow/);
+
 console.log('auth login layout: ok');

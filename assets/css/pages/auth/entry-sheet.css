@@ -1,5 +1,5 @@
-/* Auth — entrar e criar conta em "folha": faixa colorida no topo e formulário por cima.
- * A cor da faixa é o --auth-accent de cada tela; a recuperação de senha mantém o cartão.
+/* Auth — entrar, criar conta e recuperar senha em "folha": faixa colorida no topo e formulário por cima.
+ * A cor da faixa é o --auth-accent de cada tela; a recuperação usa o azul do login.
  * Autenticação, validação e sessão continuam em auth.js.
  */
 
@@ -118,6 +118,18 @@ body:is(.auth-page--login, .auth-page--signup) .auth-meta-row {
 
 body:is(.auth-page--login, .auth-page--signup) .auth-check {
   min-height: var(--k-touch);
+}
+
+body:is(.auth-page--login, .auth-page--signup) .auth-lead {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--k-text-small);
+  text-align: center;
+}
+
+body:is(.auth-page--login, .auth-page--signup) .auth-note {
+  margin: 0;
+  padding-inline: 22px;
 }
 
 /* Regras de usuário e senha só quando o campo está em uso ou há resposta do servidor. */

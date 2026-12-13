@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/pages/auth-foundation.css?v=20261212-feedback-v1">
+  <link rel="stylesheet" href="../assets/css/pages/auth-foundation.css?v=20261212-recovery-sheet-v1">
   <link rel="stylesheet" href="../assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
   <link rel="stylesheet" href="../assets/css/components/ui-surface/close-button-authority.css?v=20260713-global-v1">
   <link rel="icon" type="image/png" href="../assets/img/kontrat-favicon.png" sizes="64x64">
@@ -24,49 +24,43 @@
 
   <main class="auth-shell">
     <section class="auth-card" data-auth-recovery-request-view>
-      <span class="auth-mark" aria-hidden="true"><img src="../assets/img/kontrat-logo-lockup.png" alt=""></span>
-
       <header class="auth-copy">
-        <span class="auth-eyebrow">Recuperação segura</span>
-        <h1>Recuperar acesso</h1>
-        <p>Informe o e-mail da conta. A Kontrat enviará um link de uso único para você escolher uma nova senha.</p>
+        <h1>Recuperar senha</h1>
       </header>
 
       <form class="auth-form" data-auth-password-recovery>
+        <p class="auth-lead">Enviaremos um link para o seu e-mail.</p>
+
         <label class="auth-field" for="recovery-email">
-          <span>E-mail cadastrado</span>
+          <span class="sr-only">E-mail</span>
           <div class="auth-input">
-            <input class="doke-input" id="recovery-email" type="email" placeholder="voce@email.com" autocomplete="email" required>
+            <input class="doke-input" id="recovery-email" type="email" placeholder="E-mail" autocomplete="email" required>
           </div>
         </label>
 
         <div class="auth-feedback is-hidden" data-auth-feedback role="status" aria-live="polite"></div>
 
-        <p class="auth-note">Por segurança, a mensagem de confirmação é a mesma mesmo quando o e-mail não está cadastrado.</p>
+        <button class="auth-button doke-btn doke-btn--block doke-btn--primary" type="submit" data-auth-submit aria-busy="false">Enviar link</button>
 
-        <button class="auth-button doke-btn doke-btn--block doke-btn--primary" type="submit" data-auth-submit aria-busy="false">Enviar link seguro</button>
-
-        <p class="auth-footer">Lembrou da senha? <a class="auth-switch-link" href="login.html">Voltar para entrar</a></p>
+        <p class="auth-footer"><a class="auth-switch-link" href="login.html">Voltar para entrar</a></p>
       </form>
     </section>
 
     <section class="auth-card" data-auth-recovery-reset-view hidden>
-      <span class="auth-mark" aria-hidden="true"><img src="../assets/img/kontrat-logo-lockup.png" alt=""></span>
-
       <header class="auth-copy">
-        <span class="auth-eyebrow">Nova senha</span>
-        <h1>Redefinir senha</h1>
-        <p>Escolha uma senha forte. Os campos só são liberados quando o link de recuperação é validado pelo Supabase.</p>
+        <h1>Nova senha</h1>
       </header>
 
       <form class="auth-form" data-auth-password-reset>
         <div class="auth-feedback" data-auth-feedback role="status" aria-live="polite">Validando seu link de recuperação...</div>
 
         <div data-auth-reset-fields hidden>
+          <p class="auth-lead">Escolha uma senha nova.</p>
+
           <label class="auth-field" for="reset-password">
-            <span>Nova senha</span>
+            <span class="sr-only">Nova senha</span>
             <div class="auth-password">
-              <input class="doke-input" id="reset-password" type="password" placeholder="Crie uma nova senha" autocomplete="new-password" required>
+              <input class="doke-input" id="reset-password" type="password" placeholder="Nova senha" autocomplete="new-password" required>
               <button class="auth-password-toggle doke-icon-btn doke-icon-btn--flat" type="button" data-toggle-password="reset-password" aria-label="Mostrar senha">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
               </button>
@@ -74,7 +68,7 @@
           </label>
 
           <label class="auth-field" for="reset-password-confirmation">
-            <span>Confirmar nova senha</span>
+            <span class="sr-only">Repita a nova senha</span>
             <div class="auth-password">
               <input class="doke-input" id="reset-password-confirmation" type="password" placeholder="Repita a nova senha" autocomplete="new-password" required>
               <button class="auth-password-toggle doke-icon-btn doke-icon-btn--flat" type="button" data-toggle-password="reset-password-confirmation" aria-label="Mostrar senha">
@@ -83,14 +77,14 @@
             </div>
           </label>
 
-          <p class="auth-note">Use ao menos 8 caracteres, com letras maiúsculas e minúsculas, número e símbolo.</p>
+          <p class="auth-note">8 ou mais, com maiúscula, minúscula, número e símbolo</p>
         </div>
 
-        <button class="auth-button doke-btn doke-btn--block doke-btn--primary" type="submit" data-auth-submit aria-busy="false" hidden>Salvar nova senha</button>
+        <button class="auth-button doke-btn doke-btn--block doke-btn--primary" type="submit" data-auth-submit aria-busy="false" hidden>Salvar senha</button>
 
         <section class="auth-recovery-reset" data-auth-reset-invalid hidden>
           <p class="auth-note">O link pode ter expirado, já ter sido usado ou não pertencer a uma recuperação válida.</p>
-          <a class="auth-button auth-button--secondary doke-btn doke-btn--block doke-btn--secondary" href="esqueci-senha.html">Solicitar outro link</a>
+          <a class="auth-button doke-btn doke-btn--block doke-btn--primary" href="esqueci-senha.html">Solicitar outro link</a>
         </section>
 
         <p class="auth-footer"><a class="auth-switch-link" href="login.html">Voltar para entrar</a></p>
@@ -106,7 +100,7 @@
   <script src="../assets/js/services/auth-service.js?v=20260724-auth-a02-v1" defer></script>
   <script src="../assets/js/services/auth-session-authority.js?v=20260724-auth-a06-v1" defer></script>
   <script src="../assets/js/services/auth-password-authority.js?v=20260724-auth-a05-v1" defer></script>
-  <script src="../assets/js/pages/auth-password-pages.js?v=20260724-auth-a05-v1" defer></script>
+  <script src="../assets/js/pages/auth-password-pages.js?v=20261212-recovery-sheet-v1" defer></script>
   <script src="../assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture" defer></script>
   <script src="../assets/js/core/document-preloader.js?v=20260712-global-document-boot-v1" defer></script>
 </body>
