@@ -783,6 +783,11 @@ body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__n
   box-shadow: none;
 }
 
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__next-action-icon.doke-loading-spinner {
+  --doke-loading-thickness: 2px;
+  border-radius: 50%;
+}
+
 body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__next-action-icon svg {
   inline-size: 1em;
   block-size: 1em;

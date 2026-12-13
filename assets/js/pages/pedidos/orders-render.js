@@ -134,7 +134,12 @@
     const button = data.qs('.order-card__next-action-button', card);
     const aiInsight = data.qs('.order-card__ai-insight-text', card);
 
-    if (icon) icon.innerHTML = ICONS[order.statusConfig.icon] || ICONS.document;
+    // Esperando a outra pessoa: o ícone dá lugar ao carregamento padrão do site.
+    const waiting = order.nextAction.waiting === true;
+    if (icon) {
+      icon.classList.toggle('doke-loading-spinner', waiting);
+      icon.innerHTML = waiting ? '' : ICONS[order.statusConfig.icon] || ICONS.document;
+    }
     if (aiInsight) aiInsight.textContent = getAiInsight(order);
     if (title) title.textContent = order.nextAction.title;
     // Pending and quoted client cards already say it in the status line and buttons.

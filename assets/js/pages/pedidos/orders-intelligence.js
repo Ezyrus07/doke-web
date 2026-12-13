@@ -64,6 +64,7 @@
     if (audience === 'client' && order.status === 'pending') {
       return {
         type: 'waiting',
+        waiting: true,
         title: 'Aguardar resposta do profissional',
         note: 'O pedido foi enviado e ainda não exige uma ação sua.',
         cta: 'Ver pedido'
@@ -82,6 +83,7 @@
     if (order.status === 'accepted' || order.status === 'conversation') {
       return {
         type: 'priority',
+        waiting: audience !== 'professional',
         title: audience === 'professional' ? 'Envie a proposta ao cliente' : 'Aguarde a proposta do profissional',
         note: audience === 'professional' ? 'O pedido foi aceito e ainda não tem proposta.' : 'O profissional aceitou o pedido.',
         cta: 'Ver pedido'
@@ -100,6 +102,7 @@
     if (order.status === 'quoted') {
       return {
         type: 'follow-up',
+        waiting: true,
         title: 'Aguardando o cliente pagar',
         note: 'Proposta enviada. O serviço começa depois do pagamento.',
         cta: 'Acompanhar proposta'
