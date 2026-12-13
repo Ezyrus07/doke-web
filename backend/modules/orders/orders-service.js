@@ -153,7 +153,8 @@ async function listOrders(context, actor) {
   const response = await query;
   if (response && response.error) throw response.error;
   const rows = Array.isArray(response && response.data) ? response.data : [];
-  return { orders: rows.map((row) => normalizeOrder(row)), count: rows.length };
+  const budgets = await readBudgetsByOrder(supabase, rows.map((row) => row.id)).catch(() => new Map());
+  return { orders: rows.map((row) => normalizeOrder(row, { budget: budgets.get(row.id) })), count: rows.length };
 }
 
 async function getOrder(context, actor, orderId) {
@@ -320,6 +321,16 @@ async function readLatestBudget(supabase, orderId) {
   if (response && response.error) throw response.error;
   const rows = Array.isArray(response && response.data) ? response.data : [];
   return rows[0] || null;
+}
+
+// O orçamento mais recente de cada pedido da lista, numa consulta só; a RLS limita ao participante.
+async function readBudgetsByOrder(supabase, orderIds) {
+  const latest = new Map();
+  if (!orderIds.length) return latest;
+  const response = await supabase.from('budgets').select(BUDGET_SELECT).in('order_id', orderIds).order('created_at', { ascending: false });
+  if (response && response.error) throw response.error;
+  (response && response.data || []).forEach((row) => { if (!latest.has(row.order_id)) latest.set(row.order_id, row); });
+  return latest;
 }
 
 async function readServiceRow(supabase, serviceRef) {

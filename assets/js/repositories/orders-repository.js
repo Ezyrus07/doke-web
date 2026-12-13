@@ -308,7 +308,10 @@
     var service = raw.serviceTitle || raw.service || raw.title || 'Serviço solicitado';
     var location = raw.location || raw.address || raw.detailAddress || '';
     var statusLabel = raw.statusLabel || getStatusLabel(status);
-    var budgetLabel = raw.budget || raw.detailBudget || raw.budgetLabel || (raw.budgetAmount ? toCurrencyLabel(raw.budgetAmount) : 'A definir');
+    // A API manda o valor em centavos e o orçamento como registro; o texto da tela sai do valor.
+    var serverAmount = toCurrencyLabel(Number(raw.amountCents || 0) / 100);
+    var budgetText = typeof raw.budget === 'string' ? raw.budget : '';
+    var budgetLabel = serverAmount || budgetText || raw.detailBudget || raw.budgetLabel || (raw.budgetAmount ? toCurrencyLabel(raw.budgetAmount) : 'A definir');
     var serviceSnapshot = raw.serviceSnapshot && typeof raw.serviceSnapshot === 'object' ? clone(raw.serviceSnapshot) : null;
     var snapshotImages = serviceSnapshot && Array.isArray(serviceSnapshot.images)
       ? serviceSnapshot.images.filter(Boolean).slice(0, 3)
@@ -375,7 +378,7 @@
       shift: raw.shift || 'Flexível',
       attachments: normalizeAttachments(raw.attachments),
       budget: budgetLabel,
-      detailBudget: raw.detailBudget || budgetLabel,
+      detailBudget: serverAmount || raw.detailBudget || budgetLabel,
       nextAction: raw.nextAction || 'Acompanhar pedido',
       source: raw.source || 'budget'
     });
