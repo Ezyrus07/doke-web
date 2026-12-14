@@ -3,7 +3,7 @@
  * Responsibility: client-specific composition shared by public and owner surfaces.
  * Shared profile anatomy and owner controls remain outside this page file.
  */
-@import url("./profile-foundation.css?v=20261214-endereco-v3");
+@import url("./profile-foundation.css?v=20261214-perfil-v3");
 
 body[data-client-profile-contract] .profile-hero__cover,
 body[data-client-profile-contract] .profile-skel-geom-profile-hero__cover {
@@ -39,19 +39,12 @@ body[data-profile-mode="client-edit"] .profile-media-feedback[data-state="error"
   color: var(--color-danger-strong, #9f2f3f);
 }
 
-body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract] .profile-tabs__item[href="#profile-favorites"],
-body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-favorites:target) .profile-tabs__item[href="#profile-favorites"],
-body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract] .profile-tabs__item[href="#profile-favorites"],
-body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-favorites:target) .profile-tabs__item[href="#profile-favorites"],
+/* Uma aba marcada por vez: "Sobre" ao abrir, depois a escolhida. */
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract] .profile-tabs__item[href="#profile-about"],
-body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-achievements:target) .profile-tabs__item[href="#profile-achievements"],
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-favorites:target) .profile-tabs__item[href="#profile-favorites"],
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-about:target) .profile-tabs__item[href="#profile-about"],
-body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract] .profile-skel-geom-profile-tabs__item[href="#profile-favorites"],
-body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-favorites:target) .profile-skel-geom-profile-tabs__item[href="#profile-favorites"],
-body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract] .profile-skel-geom-profile-tabs__item[href="#profile-favorites"],
-body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-favorites:target) .profile-skel-geom-profile-tabs__item[href="#profile-favorites"],
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract] .profile-skel-geom-profile-tabs__item[href="#profile-about"],
-body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-achievements:target) .profile-skel-geom-profile-tabs__item[href="#profile-achievements"],
+body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-favorites:target) .profile-skel-geom-profile-tabs__item[href="#profile-favorites"],
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-about:target) .profile-skel-geom-profile-tabs__item[href="#profile-about"] {
   border: 0;
   background: var(--color-primary-soft, #e5f0f8);
@@ -68,14 +61,9 @@ body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-c
 }
 
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract] .profile-area--favorites {
-  display: grid;
-}
-
-body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract] .profile-area--achievements {
   display: none;
 }
 
-/* Ao abrir o perfil, "Sobre" aparece primeiro; "Conquistas" só quando a aba é escolhida. */
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract] .profile-area--about {
   display: grid;
 }
@@ -85,8 +73,6 @@ body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-c
 }
 
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-favorites:target) #profile-favorites,
-body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-favorites:target) #profile-favorites,
-body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-achievements:target) #profile-achievements,
 body[data-page="perfil"][data-profile-contract="clean-v1"][data-client-profile-contract]:has(#profile-about:target) #profile-about {
   display: grid;
 }

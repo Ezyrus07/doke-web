@@ -135,6 +135,12 @@
     return Promise.resolve(true);
   }
 
+  // Só quem ainda não começou o perfil profissional vê o convite; depois o cartão de próximo passo assume.
+  function setProfessionalOffer(visible) {
+    var offer = document.querySelector('[data-professional-offer]');
+    if (offer) offer.hidden = !visible;
+  }
+
   function renderProfessionalNextStep(professionalProfile, verification) {
     var card = document.querySelector('[data-professional-next-step]');
     if (!card) return;
@@ -194,6 +200,7 @@
     return Promise.resolve().then(function () {
       return setupService.getCurrentProfileSetup();
     }).then(function (professionalProfile) {
+      setProfessionalOffer(!professionalProfile);
       if (!professionalProfile) {
         hideProfessionalNextStep();
         return { professionalProfile: null, verification: null, redirected: false };
@@ -331,12 +338,16 @@
     return Promise.race([refresh, timeout]);
   }
 
+  var mediaFeedbackTimer = 0;
+
   function setMediaFeedback(message, isError) {
     var feedback = document.querySelector('[data-profile-media-feedback]');
     if (!feedback) return;
     feedback.hidden = !message;
     feedback.textContent = message || '';
     feedback.dataset.state = isError ? 'error' : 'success';
+    window.clearTimeout(mediaFeedbackTimer);
+    if (message && !isError) mediaFeedbackTimer = window.setTimeout(function () { feedback.hidden = true; }, 4000);
   }
 
   function bindMediaEditing() {

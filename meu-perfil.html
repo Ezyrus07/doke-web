@@ -14,7 +14,7 @@
       rel="stylesheet"
     />
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
-    <link rel="stylesheet" href="assets/css/pages/client-profile.css?v=20261214-endereco-v3" />
+    <link rel="stylesheet" href="assets/css/pages/client-profile.css?v=20261214-perfil-v3" />
     <link rel="stylesheet" href="assets/css/pages/client-profile-editor.css?v=20261214-endereco-v3" />
     <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
     <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20261213-janela-padrao-v3">
@@ -143,7 +143,6 @@
                   <p class="profile-skel-geom-profile-heading__meta"><span class="profile-loading-text"><span class="profile-loading-sizing">@perfil · Salvador, BA</span><span class="doke-page-hydration-skeleton__block profile-loading-label"></span></span></p>
                   <div class="profile-skel-geom-profile-badges">
 
-                    <span class="doke-badge profile-skel-geom-profile-owner-badge profile-loading-control">Modo edição<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
                   </div>
                 </div>
 
@@ -155,11 +154,10 @@
               </div>
 
               <span class="profile-skel-geom-profile-tabs profile-skel-geom-client-profile-tabs">
-                <span class="profile-skel-geom-profile-tabs__item doke-tab-pill profile-loading-control">Favoritos<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
-                <span class="profile-skel-geom-profile-tabs__item doke-tab-pill profile-loading-control">Conquistas<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
                 <span class="profile-skel-geom-profile-tabs__item doke-tab-pill profile-loading-control">Sobre<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+                <span class="profile-skel-geom-profile-tabs__item doke-tab-pill profile-loading-control">Favoritos<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
               </span>
-            </section><div class="profile-loading-feed"><div class="profile-skel-geom-profile-owner-section-tools profile-skel-geom-profile-owner-section-tools--island"><span><span class="profile-loading-text"><span class="profile-loading-sizing">Favoritos 0</span><span class="doke-page-hydration-skeleton__block profile-loading-label"></span></span></span><span class="profile-skel-geom-profile-owner-mini-action doke-btn doke-btn--tonal doke-btn--sm profile-loading-control">Buscar serviços<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span></div><div class="content-surface profile-loading-content"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span></div></div></section>
+            </section><div class="profile-loading-feed"><div class="profile-skel-geom-profile-owner-section-tools profile-skel-geom-profile-owner-section-tools--island"><span><span class="profile-loading-text"><span class="profile-loading-sizing">Sobre</span><span class="doke-page-hydration-skeleton__block profile-loading-label"></span></span></span><span class="profile-skel-geom-profile-owner-mini-action doke-btn doke-btn--tonal doke-btn--sm profile-loading-control">Buscar serviços<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span></div><div class="content-surface profile-loading-content"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span></div></div></section>
             <section class="profile-hero client-profile-hero" data-profile-hydration-ready hidden aria-labelledby="profile-title">
               <div class="profile-hero__cover">
                 <img class="profile-hero__cover-image" data-profile-cover-image alt="" hidden />
@@ -180,21 +178,20 @@
                   <p class="profile-heading__meta" data-profile-meta></p>
                   <div class="profile-badges" aria-label="Selos do perfil">
                     <span class="doke-badge doke-badge--verified" data-profile-verified hidden>Identidade verificada</span>
-                    <span class="doke-badge profile-owner-badge">Modo edição</span>
                   </div>
                 </div>
 
                 <div class="profile-actions" aria-label="Ações do perfil cliente">
                   <button class="doke-btn doke-btn--primary profile-action" data-client-edit-action type="button">Editar perfil</button>
+                  <a class="doke-btn doke-btn--tonal profile-action" data-professional-offer href="tornar-profissional.html" hidden>Oferecer meus serviços</a>
                   <a class="doke-btn doke-btn--ghost profile-action" data-owner-public-profile-link href="perfil-cliente.html">Ver perfil público</a>
                 </div>
                 <p class="profile-media-feedback" data-profile-media-feedback role="status" aria-live="polite" hidden></p>
               </div>
 
               <nav class="profile-tabs client-profile-tabs" aria-label="Seções do perfil">
-                <a class="profile-tabs__item doke-tab-pill" href="#profile-favorites" aria-controls="profile-favorites">Favoritos</a>
-                <a class="profile-tabs__item doke-tab-pill" href="#profile-achievements" aria-controls="profile-achievements">Conquistas</a>
                 <a class="profile-tabs__item doke-tab-pill" href="#profile-about" aria-controls="profile-about">Sobre</a>
+                <a class="profile-tabs__item doke-tab-pill" href="#profile-favorites" aria-controls="profile-favorites">Favoritos</a>
               </nav>
             </section>
 
@@ -217,16 +214,6 @@
                 <div class="profile-favorites-grid" data-profile-favorites-grid hidden></div>
                 <div class="profile-favorites-empty doke-empty-state" data-profile-favorites-empty hidden><strong>Nenhum serviço salvo</strong><p>Use o coração nos anúncios para reunir aqui os serviços que deseja acompanhar.</p><a class="doke-btn doke-btn--primary" href="resultados.html">Explorar serviços</a></div>
                 <p class="doke-error-state" data-profile-favorites-error hidden>Não foi possível carregar seus favoritos agora.</p>
-              </section>
-
-              <section id="profile-achievements" class="profile-area profile-area--achievements doke-page-section" aria-label="Conquistas do cliente">
-                <div class="profile-owner-section-tools profile-owner-section-tools--island"><span>Conquistas</span><div><button class="profile-owner-mini-action doke-btn doke-btn--tonal doke-btn--sm" type="button">Adicionar conquista</button><button class="profile-owner-mini-action doke-btn doke-btn--tonal doke-btn--sm" type="button">Gerenciar</button></div></div>
-                <div class="profile-chip-grid" aria-label="Conquistas do perfil">
-                  <article class="profile-chip-card">
-                    <span class="profile-chip-card__icon" aria-hidden="true">＋</span>
-                    <div><strong>Nenhuma conquista ainda</strong><p>As conquistas reais aparecerão aqui conforme sua atividade na Kontrat.</p></div>
-                  </article>
-                </div>
               </section>
 
               <section id="profile-about" class="profile-area profile-area--about doke-page-section" aria-label="Sobre o cliente">
@@ -339,7 +326,7 @@
     <script src="assets/js/pages/profile/profile-media-readiness.js?v=20260721-profile-media-v2" defer></script>
     <script src="assets/js/pages/profile/profile-presentation.js?v=20260719-profile-family-v1" defer></script>
     <script src="assets/js/pages/profile/client-profile-editor.js?v=20260717-shared-client-profile-editor-v1" defer></script>
-    <script src="assets/js/pages/owner-profile-experience.js?v=20261205-owner-first-paint-r1" defer></script>
+    <script src="assets/js/pages/owner-profile-experience.js?v=20261214-perfil-v1" defer></script>
     <script src="assets/js/core/ipad-safari-scroll-guard.js?v=20260602-v1" defer></script>
     <script src="assets/js/core/document-preloader.js?v=20260712-global-document-boot-v1" defer></script>
 </body>

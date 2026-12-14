@@ -47,10 +47,13 @@
     });
   }
 
-  // Trabalhos vem do banco; Seguidores e Seguindo ficam em 0 até existir o recurso de seguir.
+  // Só aparece quando há trabalho concluído no banco.
   function renderStats(stats) {
     var jobs = document.querySelector('[data-public-stat="jobs"] dd');
-    if (jobs) jobs.textContent = String(stats && typeof stats.completedOrders === 'number' ? stats.completedOrders : 0);
+    var total = stats && typeof stats.completedOrders === 'number' ? stats.completedOrders : 0;
+    if (!jobs) return;
+    jobs.textContent = String(total);
+    jobs.closest('dl').hidden = !total;
   }
 
   // Usa o primeiro anúncio ativo que aceita orçamento; sem anúncio, avisa em vez de abrir um formulário vazio.
