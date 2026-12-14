@@ -49,7 +49,7 @@ section { display: grid; gap: 12px; }
 .top { display: flex; align-items: center; gap: 12px; }
 .top h3 { flex: 1; }
 .avatar { display: grid; place-items: center; width: var(--k-touch); height: var(--k-touch); border-radius: 50%; color: var(--color-white); font-weight: var(--k-bold); background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); }
-.icon-btn { width: var(--k-touch); height: var(--k-touch); border: 0; border-radius: var(--k-radius-control); background: var(--color-white); color: var(--color-primary); box-shadow: var(--k-shadow-card); }
+.icon-btn { width: var(--k-touch); height: var(--k-touch); border: 0; border-radius: var(--k-radius-control); background: var(--color-white); color: var(--color-primary); box-shadow: var(--k-shadow-card); font-size: 1.4rem; }
 .modal { max-width: 420px; box-shadow: var(--k-shadow-raised); }
 .empty { text-align: center; justify-items: center; }
 .shape { height: 72px; background: var(--color-white); box-shadow: var(--k-shadow-card); display: grid; place-items: center; font-size: var(--k-text-small); }
@@ -118,11 +118,14 @@ section { display: grid; gap: 12px; }
 .menu button[aria-pressed="true"] { background: var(--color-primary-soft, #e9eff7); }
 .menu button[aria-pressed="true"]::after { content: ""; width: 7px; height: 12px; margin-inline-start: auto; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg) translateY(-2px); }
 
-.dialog { display: grid; gap: 12px; max-width: 420px; padding: 20px; }
-.dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.dialog-head b { color: var(--color-heading); font-size: var(--k-text-title); font-weight: var(--k-bold); }
-.dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.dialog-actions .btn { flex: 1; }
+.doke-system-dialog__surface { box-shadow: var(--k-shadow-raised); }
+
+.t-handle { color: var(--color-heading); font-size: 2rem; font-weight: var(--k-bold); line-height: 1.2; }
+.counts { display: flex; flex-wrap: wrap; gap: 6px 22px; color: var(--color-text-muted); font-size: var(--k-text-small); font-weight: var(--k-semibold); }
+.counts b { color: var(--color-heading); font-weight: var(--k-bold); }
+.tabs { display: flex; gap: 4px; overflow-x: auto; }
+.tabs a { display: inline-flex; align-items: center; min-height: var(--k-touch); padding: 0 16px; border-radius: var(--k-radius-pill); color: var(--color-text-muted); font-size: var(--k-text-small); font-weight: var(--k-bold); text-decoration: none; }
+.tabs a.is-active { background: var(--color-primary-soft); color: var(--color-primary-strong); }
 
 /* Barra de seleção, como no site (components/cards/selectable-card.css). */
 .selection-bar {

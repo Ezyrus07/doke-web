@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap">
   <link rel="stylesheet" href="../../assets/css/core/tokens.css">
   <link rel="stylesheet" href="../../assets/css/components/forms/form-controls.css">
+  <link rel="stylesheet" href="../../assets/css/components/overlays/system-dialog.css">
   <link rel="stylesheet" href="padrao.css">
 </head>
 <body>
@@ -132,15 +133,7 @@
   </section>
 
   <section>
-    <h2>Modal e tela vazia</h2>
-    <div class="card modal">
-      <h3>Cancelar este pedido?</h3>
-      <p class="t-small">O profissional será avisado. Não dá para desfazer.</p>
-      <div class="row">
-        <button class="btn btn-primary" type="button">Cancelar pedido</button>
-        <button class="btn btn-secondary" type="button">Voltar</button>
-      </div>
-    </div>
+    <h2>Tela vazia</h2>
     <div class="card empty">
       <h3>Você ainda não tem conversas</h3>
       <p class="t-small">Elas aparecem aqui quando um pedido é aceito.</p>
@@ -211,13 +204,48 @@
 
   <section>
     <h2>Janela</h2>
-    <div class="card dialog" role="dialog" aria-label="Nova proposta">
-      <div class="dialog-head"><b>Nova proposta</b><button class="icon-btn" type="button" aria-label="Fechar">×</button></div>
-      <p class="note">Formalize o valor para aprovação do cliente.</p>
-      <input class="search" type="text" value="280,00" aria-label="Valor">
-      <div class="dialog-actions"><button class="btn btn-secondary" type="button">Cancelar</button><button class="btn btn-primary" type="button">Enviar proposta</button></div>
+    <p class="note">Aviso e confirmação</p>
+    <div class="doke-system-dialog__surface" role="group" aria-label="Exemplo de confirmação">
+      <header class="doke-system-dialog__header"><h3 class="doke-system-dialog__title">Cancelar este pedido?</h3><button class="icon-btn" type="button" aria-label="Fechar">×</button></header>
+      <p class="doke-system-dialog__message">O profissional será avisado. Não dá para desfazer.</p>
+      <footer class="doke-system-dialog__actions"><button class="btn btn-secondary" type="button">Voltar</button><button class="btn btn-primary" type="button">Cancelar pedido</button></footer>
     </div>
-    <p class="note">Título 20, sem etiqueta em cima. Janela 16, campo 12, botões redondos com 44.</p>
+    <p class="note">Formulário</p>
+    <div class="doke-system-dialog__surface doke-system-dialog__surface--wide" role="group" aria-label="Exemplo de formulário">
+      <header class="doke-system-dialog__header"><h3 class="doke-system-dialog__title">Editar perfil</h3><button class="icon-btn" type="button" aria-label="Fechar">×</button></header>
+      <div class="doke-system-dialog__row">
+        <label class="doke-system-dialog__field doke-field"><span>Nome</span><input class="doke-input" type="text" value="Ana Souza"></label>
+        <label class="doke-system-dialog__field doke-field"><span>Usuário</span><input class="doke-input" type="text" value="ana.limpezas"></label>
+      </div>
+        <label class="doke-system-dialog__field doke-field"><span>Interesses</span><input class="doke-input" type="text" value="" placeholder="Separe por vírgulas"></label>
+      <p class="doke-system-dialog__message" data-state="error">Escreva pelo menos 10 letras sobre você.</p>
+      <footer class="doke-system-dialog__actions"><button class="btn btn-secondary" type="button">Cancelar</button><button class="btn btn-primary" type="button">Salvar alterações</button></footer>
+    </div>
+    <p class="note">É a peça do site (<code>doke-system-dialog</code>). Título sem etiqueta em cima, fechar no canto, dois botões do mesmo tamanho; no celular sobe de baixo. Formulário usa a versão larga, com campos lado a lado.</p>
+  </section>
+
+  <section>
+    <h2>Topo do perfil</h2>
+    <div class="card">
+      <div><p class="t-handle">@ana.limpezas</p><p class="t-small">Ana Souza · Salvador, BA</p></div>
+      <p class="counts"><span><b>0</b> Seguidores</span><span><b>0</b> Seguindo</span><span><b>0</b> Trabalhos</span></p>
+      <div class="row">
+        <button class="btn btn-primary" type="button">Solicitar orçamento</button>
+        <button class="btn btn-secondary" type="button" disabled>Seguir (em breve)</button>
+      </div>
+      <nav class="tabs" aria-label="Exemplo de abas"><a class="is-active" href="#">Anúncios</a><a href="#">Avaliações</a><a href="#">Sobre</a></nav>
+    </div>
+    <p class="note">O @ é o título, numa linha; o nome completo vai embaixo. Contadores numa linha, sem caixas. Uma aba marcada por vez.</p>
+  </section>
+
+  <section>
+    <h2>Em breve</h2>
+    <div class="card empty">
+      <h3>Nenhum Worker publicado</h3>
+      <p class="t-small">Em breve. Os vídeos curtos aparecerão aqui.</p>
+      <button class="btn btn-secondary" type="button" disabled>Novo worker</button>
+    </div>
+    <p class="note">O que ainda vamos construir continua na tela, para não esquecer: botão desativado e o texto começa com "Em breve".</p>
   </section>
 
   <section>
