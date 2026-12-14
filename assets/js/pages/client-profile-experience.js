@@ -77,12 +77,14 @@
     profile = profile || {};
     var name = clean(profile.name) || 'Perfil não preenchido';
     var place = [clean(profile.city), clean(profile.state)].filter(Boolean).join(', ');
-    if (Doke.profilePresentation && typeof Doke.profilePresentation.setDisplayName === 'function') {
+    var username = clean(profile.handle).replace(/^@+/, '');
+    if (username) set('[data-profile-name]', '@' + username);
+    else if (Doke.profilePresentation && typeof Doke.profilePresentation.setDisplayName === 'function') {
       Doke.profilePresentation.setDisplayName('[data-profile-name]', name, 'Perfil não preenchido');
     } else {
       set('[data-profile-name]', name);
     }
-    set('[data-profile-meta]', [profile.handle ? '@' + clean(profile.handle) : '', place].filter(Boolean).join(' · '), 'Informações públicas não preenchidas');
+    set('[data-profile-meta]', [username ? name : '', place].filter(Boolean).join(' · '), 'Informações públicas não preenchidas');
     set('[data-profile-avatar-initials]', initials(profile.name));
     var mediaReady = renderMedia(profile, name);
     set('[data-profile-about-title]', profile.name ? 'Sobre ' + clean(profile.name).split(' ')[0] : 'Sobre');

@@ -13,7 +13,7 @@
       rel="stylesheet"
     />
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
-    <link rel="stylesheet" href="assets/css/pages/client-profile.css?v=20261214-perfil-v3" />
+    <link rel="stylesheet" href="assets/css/pages/client-profile.css?v=20261214-arroba-v1" />
     <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
   <meta name="application-name" content="Kontrat">
@@ -143,6 +143,11 @@
 
                 </div>
               </div>
+
+              <span class="profile-skel-geom-profile-tabs profile-skel-geom-client-profile-tabs">
+                <span class="profile-skel-geom-profile-tabs__item doke-tab-pill profile-loading-control">Sobre<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+                <span class="profile-skel-geom-profile-tabs__item doke-tab-pill profile-loading-control">Conquistas<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+              </span>
             </section><div class="profile-loading-feed"><div class="profile-skel-geom-profile-owner-section-tools profile-skel-geom-profile-owner-section-tools--island"><span><span class="profile-loading-text"><span class="profile-loading-sizing">Favoritos 0</span><span class="doke-page-hydration-skeleton__block profile-loading-label"></span></span></span><span class="profile-skel-geom-profile-owner-mini-action doke-btn doke-btn--ghost doke-btn--sm profile-loading-control">Buscar serviços<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span></div><div class="content-surface profile-loading-content"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span></div></div></section>
             <section class="profile-hero client-profile-hero" data-profile-hydration-ready hidden aria-labelledby="profile-title">
               <div class="profile-hero__cover" aria-hidden="true">
@@ -167,9 +172,19 @@
                   <a class="doke-btn doke-btn--primary profile-action" data-client-owner-public-action href="meu-perfil.html" hidden>Gerenciar perfil</a>
                 </div>
               </div>
+
+              <nav class="profile-tabs client-profile-tabs" aria-label="Seções do perfil">
+                <a class="profile-tabs__item doke-tab-pill" href="#profile-about" aria-controls="profile-about">Sobre</a>
+                <a class="profile-tabs__item doke-tab-pill" href="#profile-achievements" aria-controls="profile-achievements">Conquistas</a>
+              </nav>
             </section>
 
             <section class="profile-feed client-profile-feed" data-profile-hydration-ready hidden aria-label="Áreas do perfil cliente">
+              <section id="profile-achievements" class="profile-area profile-area--achievements doke-page-section" aria-label="Conquistas do cliente">
+                <div class="profile-chip-grid" aria-label="Conquistas do perfil">
+                  <article class="profile-chip-card"><span class="profile-chip-card__icon" aria-hidden="true">＋</span><div><strong>Nenhuma conquista ainda</strong><p>Em breve. As conquistas reais aparecerão conforme a atividade deste usuário.</p></div></article>
+                </div>
+              </section>
 
               <section id="profile-about" class="profile-area profile-area--about doke-page-section" aria-label="Sobre o cliente">
                 <div class="profile-info-grid">
@@ -290,7 +305,7 @@
     <script src="assets/js/pages/profile/profile-experience-core.js?v=20260711-profile-core-v1" defer></script>
     <script src="assets/js/pages/profile/profile-media-readiness.js?v=20260721-profile-media-v2" defer></script>
     <script src="assets/js/pages/profile/profile-presentation.js?v=20260719-profile-family-v1" defer></script>
-    <script src="assets/js/pages/client-profile-experience.js?v=20261212-profile-init-v1" defer></script>
+    <script src="assets/js/pages/client-profile-experience.js?v=20261214-arroba-v1" defer></script>
     <script src="assets/js/controllers/controller-bootstrap.js?v=20260501-stage32-runtime-flags" defer></script>
     <script src="assets/js/core/ipad-safari-scroll-guard.js?v=20260602-v1" defer></script>
     <script src="assets/js/core/document-preloader.js?v=20260712-global-document-boot-v1" defer></script>

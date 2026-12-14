@@ -18,6 +18,7 @@ const required = [
   'data-list-region="profile-services"',
   'data-list-kind="services"',
   'data-profile-panel="workers"',
+  'data-list-region="profile-workers"',
   'data-list-kind="workers"',
   'data-profile-panel="beforeAfter"',
   'data-list-region="profile-publications"',
@@ -27,6 +28,9 @@ const required = [
   'data-list-kind="reviews"',
   'data-profile-data-region="about"',
   'data-list-region="profile-portfolio"',
+  'data-list-region="profile-achievements"',
+  'data-list-region="profile-certificates"',
+  'data-list-region="profile-faq"',
 ];
 
 const missing = required.filter((token) => !html.includes(token));

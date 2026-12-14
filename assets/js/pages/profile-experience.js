@@ -47,13 +47,10 @@
     });
   }
 
-  // Só aparece quando há trabalho concluído no banco.
+  // Trabalhos vem do banco; Seguidores e Seguindo ficam em 0 até existir o recurso de seguir.
   function renderStats(stats) {
     var jobs = document.querySelector('[data-public-stat="jobs"] dd');
-    var total = stats && typeof stats.completedOrders === 'number' ? stats.completedOrders : 0;
-    if (!jobs) return;
-    jobs.textContent = String(total);
-    jobs.closest('dl').hidden = !total;
+    if (jobs) jobs.textContent = String(stats && typeof stats.completedOrders === 'number' ? stats.completedOrders : 0);
   }
 
   // Usa o primeiro anúncio ativo que aceita orçamento; sem anúncio, avisa em vez de abrir um formulário vazio.
@@ -99,12 +96,14 @@
     var handle = clean(profile.handle);
     var place = [clean(profile.city), clean(profile.state)].filter(Boolean).join(', ');
 
-    if (Doke.profilePresentation && typeof Doke.profilePresentation.setDisplayName === 'function') {
+    var username = handle.replace(/^@+/, '');
+    if (username) setText('[data-public-professional-name]', '@' + username);
+    else if (Doke.profilePresentation && typeof Doke.profilePresentation.setDisplayName === 'function') {
       Doke.profilePresentation.setDisplayName('[data-public-professional-name]', name, 'Perfil profissional');
     } else {
       setText('[data-public-professional-name]', name);
     }
-    setText('[data-public-professional-meta]', [handle ? '@' + handle.replace(/^@+/, '') : '', place].filter(Boolean).join(' · '), 'Perfil profissional ativo');
+    setText('[data-public-professional-meta]', [username ? name : '', place].filter(Boolean).join(' · '), 'Perfil profissional ativo');
     setText('[data-public-professional-about-title]', 'Sobre ' + name);
     setText('[data-public-professional-bio]', fields.shortBio || profile.bio, 'Apresentação ainda não informada.');
     renderFacts(fields);

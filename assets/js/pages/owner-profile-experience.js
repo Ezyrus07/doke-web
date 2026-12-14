@@ -233,12 +233,14 @@
     var name = text(profile.name) || 'Meu perfil';
     var handle = text(profile.handle);
     var place = location(profile);
-    if (Doke.profilePresentation && typeof Doke.profilePresentation.setDisplayName === 'function') {
+    var username = handle.replace(/^@+/, '');
+    if (username) set('[data-profile-name]', '@' + username);
+    else if (Doke.profilePresentation && typeof Doke.profilePresentation.setDisplayName === 'function') {
       Doke.profilePresentation.setDisplayName('[data-profile-name]', name, 'Meu perfil');
     } else {
       set('[data-profile-name]', name);
     }
-    set('[data-profile-meta]', [handle ? '@' + handle : '', place].filter(Boolean).join(' · '));
+    set('[data-profile-meta]', [username ? name : '', place].filter(Boolean).join(' · '));
     set('[data-profile-avatar-initials]', initials(profile.name));
     var mediaReady = renderMedia(profile);
     set('[data-profile-about-title]', profile.name ? 'Sobre ' + text(profile.name).split(' ')[0] : 'Sobre você');

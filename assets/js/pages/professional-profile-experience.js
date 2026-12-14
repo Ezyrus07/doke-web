@@ -45,13 +45,15 @@
     var city = clean(userProfile.city || sessionUser.city);
     var state = clean(userProfile.state || sessionUser.state);
     var location = [city, state].filter(Boolean).join(', ');
-    var meta = (handle ? '@' + handle.replace(/^@+/, '') : '') + (location ? (handle ? ' · ' : '') + location : '');
 
-    if (Doke.profilePresentation && typeof Doke.profilePresentation.setDisplayName === 'function') {
+    var username = handle.replace(/^@+/, '');
+    if (username) setText('[data-professional-name]', '@' + username);
+    else if (Doke.profilePresentation && typeof Doke.profilePresentation.setDisplayName === 'function') {
       Doke.profilePresentation.setDisplayName('[data-professional-name]', name, 'Perfil profissional');
     } else {
       setText('[data-professional-name]', name);
     }
+    var meta = [username ? name : '', location].filter(Boolean).join(' · ');
     setText('[data-professional-meta]', meta || 'Perfil profissional ativo');
     setText('[data-professional-avatar]', clean(userProfile.initials || sessionUser.initials) || initialsFromName(name));
     setText('[data-professional-bio]', clean(fields.shortBio || userProfile.bio) || 'Complete sua apresentação profissional para contar aos clientes o que você faz.');
