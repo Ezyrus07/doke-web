@@ -87,22 +87,7 @@ body[data-page="carteira"] .wallet-tabs {
   gap: var(--doke-space-2, 8px);
 }
 
-body[data-page="carteira"] .wallet-tab {
-  min-height: 38px;
-  padding-inline: 12px;
-  background: transparent;
-  color: #667e98;
-  font-size: 0.78rem;
-  font-weight: 750;
-}
 
-body[data-page="carteira"] .wallet-tab:is(.is-active, [aria-pressed="true"], [aria-selected="true"]) {
-  background: var(--wallet-available-soft);
-  color: var(--wallet-available-strong);
-  font-weight: 850;
-}
-
-body[data-page="carteira"] .wallet-tab:focus-visible,
 body[data-page="carteira"] .wallet-transaction:focus-visible,
 body[data-page="carteira"] .wallet-receivable-row:focus-visible {
   outline: 2px solid var(--doke-primary, #2a5f90);
@@ -301,11 +286,6 @@ body[data-page="carteira"] .wallet-receivable-row__amount strong {
   body[data-page="carteira"] .wallet-tabs::-webkit-scrollbar {
     display: none;
   }
-
-  body[data-page="carteira"] .wallet-tab {
-    flex: 0 0 auto;
-    min-height: 40px;
-  }
 }
 
 @media (max-width: 560px) {
@@ -331,7 +311,6 @@ body[data-page="carteira"] .wallet-hydration-skeleton__layout > .wallet-hydratio
   body[data-page="carteira"] :is(
     .wallet-transaction,
     .wallet-receivable-row,
-    .wallet-tab,
     [data-wallet-open-withdraw]
   ) {
     transition: none;

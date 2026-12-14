@@ -11,7 +11,7 @@
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/> <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
 <script defer="" src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
-<link rel="stylesheet" href="assets/css/pages/carteira-foundation.css?v=20261213-carperiodo-v2"/>
+<link rel="stylesheet" href="assets/css/pages/carteira-foundation.css?v=20261213-filtropadrao-v2"/>
 <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
 <script defer="" src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
@@ -161,13 +161,13 @@
 <details class="wallet-filters">
 <summary class="wallet-filters__summary doke-btn doke-btn--secondary doke-btn--sm">Filtrar</summary>
 <div aria-label="Filtrar extrato" class="wallet-tabs" role="group">
-<button class="wallet-tab is-active doke-tab-pill" data-wallet-filter="all" type="button" aria-pressed="true">Todos</button>
-<button class="wallet-tab doke-tab-pill" data-wallet-filter="income" type="button" aria-pressed="false">Entradas</button>
-<button class="wallet-tab doke-tab-pill" data-wallet-filter="withdraw" type="button" aria-pressed="false">Saques</button>
-<button class="wallet-tab doke-tab-pill" data-wallet-filter="held" type="button" aria-pressed="false">Em garantia</button>
-<button class="wallet-tab doke-tab-pill" data-wallet-filter="available" type="button" aria-pressed="false">Liberados</button>
-<button class="wallet-tab doke-tab-pill" data-wallet-filter="processing" type="button" aria-pressed="false">Em processamento</button>
-<button class="wallet-tab doke-tab-pill" data-wallet-filter="completed" type="button" aria-pressed="false">Concluídos</button>
+<button class="wallet-tab doke-filter-chip doke-chip doke-btn is-active" data-wallet-filter="all" type="button" aria-pressed="true">Todos</button>
+<button class="wallet-tab doke-filter-chip doke-chip doke-btn" data-wallet-filter="income" type="button" aria-pressed="false">Entradas</button>
+<button class="wallet-tab doke-filter-chip doke-chip doke-btn" data-wallet-filter="withdraw" type="button" aria-pressed="false">Saques</button>
+<button class="wallet-tab doke-filter-chip doke-chip doke-btn" data-wallet-filter="held" type="button" aria-pressed="false">Em garantia</button>
+<button class="wallet-tab doke-filter-chip doke-chip doke-btn" data-wallet-filter="available" type="button" aria-pressed="false">Liberados</button>
+<button class="wallet-tab doke-filter-chip doke-chip doke-btn" data-wallet-filter="processing" type="button" aria-pressed="false">Em processamento</button>
+<button class="wallet-tab doke-filter-chip doke-chip doke-btn" data-wallet-filter="completed" type="button" aria-pressed="false">Concluídos</button>
 </div>
 <div class="wallet-statement-tools" aria-label="Refinar extrato">
 <label class="wallet-statement-field wallet-statement-field--period" for="wallet-statement-period">
@@ -184,7 +184,7 @@
 <span>Buscar</span>
 <input autocomplete="off" class="wallet-statement-search doke-input" id="wallet-statement-search" data-wallet-statement-search="" placeholder="Buscar no extrato" type="search"/>
 </label>
-<button class="wallet-statement-export doke-btn doke-btn--ghost doke-btn--sm" data-wallet-export-statement="" type="button">
+<button class="wallet-statement-export doke-btn doke-btn--secondary" data-wallet-export-statement="" type="button">
 <svg aria-hidden="true" viewBox="0 0 24 24">
 <path d="M12 4v10"></path>
 <path d="m8 10 4 4 4-4"></path>
@@ -197,7 +197,6 @@
 </div>
 <div class="wallet-list doke-list" data-wallet-transaction-list=""></div>
 <article class="wallet-empty-state doke-empty-state" data-wallet-empty-state="transactions">
-<span class="wallet-empty-state__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h4"/></svg></span>
 <strong>Nenhuma movimentação encontrada</strong>
 <p>Entradas, saques, taxas e valores em garantia aparecerão aqui.</p>
 </article>
@@ -586,7 +585,7 @@
 <script defer="" src="assets/js/core/session.js?v=20260501-auth-session-v1"></script>
 <script defer="" src="assets/js/services/auth-service.js?v=20260622-auth-surface-ready-v1"></script>
 <script defer src="assets/js/services/account-access-service.js?v=20260719-auth-fast-guard-v1"></script>
-<script defer src="assets/js/pages/carteira.js?v=20261213-carvazia-v1"></script>
+<script defer src="assets/js/pages/carteira.js?v=20261213-filtropadrao-v2"></script>
 <script defer="" src="assets/js/services/mock-data-service.js?v=20260501-stage31-domain-services"></script>
 <script defer="" src="assets/js/services/profile-service.js?v=20260501-stage31-domain-services"></script>
 <script defer="" src="assets/js/services/search-service.js?v=20260501-stage31-domain-services"></script>

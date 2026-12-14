@@ -3070,36 +3070,6 @@ body.orders-page-shell .orders-quick-filters[hidden] {
   display: none;
 }
 
-body.orders-page-shell .orders-quick-filters__chip {
-  flex: none;
-  min-block-size: var(--k-touch);
-  padding-inline: 12px;
-  border: var(--k-line);
-  border-radius: var(--k-radius-pill);
-  background: var(--color-white);
-  color: var(--color-heading);
-  font-size: var(--k-text-small);
-  font-weight: var(--k-semibold);
-}
-
-body.orders-page-shell .orders-quick-filters__chip[hidden] {
-  display: none;
-}
-
-body.orders-page-shell .orders-quick-filters__chip.is-active {
-  border-color: transparent;
-  background: var(--color-primary-strong);
-  color: var(--color-white);
-}
-
-body.orders-page-shell .orders-quick-filters__chip:disabled {
-  opacity: 0.5;
-}
-
-body.orders-page-shell .orders-quick-filters__chip strong {
-  font-weight: var(--k-bold);
-}
-
 body.orders-page-shell .orders-quick-filters__skeleton {
   --doke-skeleton-line-width: 112px;
   --doke-skeleton-line-height: var(--k-touch);

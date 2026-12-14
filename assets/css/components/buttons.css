@@ -349,3 +349,34 @@
     transform: none;
   }
 }
+
+/* Filtro em pílula (padrão aprovado no Pedidos; usado também na Carteira). */
+body.doke-app-shell-page .doke-filter-chip {
+  flex: none;
+  min-block-size: var(--k-touch);
+  padding-inline: 12px;
+  border: var(--k-line);
+  border-radius: var(--k-radius-pill);
+  background: var(--color-white);
+  color: var(--color-heading);
+  font-size: var(--k-text-small);
+  font-weight: var(--k-semibold);
+}
+
+body.doke-app-shell-page .doke-filter-chip[hidden] {
+  display: none;
+}
+
+body.doke-app-shell-page .doke-filter-chip.is-active {
+  border-color: transparent;
+  background: var(--color-primary-strong);
+  color: var(--color-white);
+}
+
+body.doke-app-shell-page .doke-filter-chip:disabled {
+  opacity: 0.5;
+}
+
+body.doke-app-shell-page .doke-filter-chip strong {
+  font-weight: var(--k-bold);
+}

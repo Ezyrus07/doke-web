@@ -93,8 +93,6 @@ body[data-page="carteira"] :is(
 
 /* Standalone form controls and white secondary actions. */
 body[data-page="carteira"] :is(
-  .wallet-statement-search,
-  .wallet-statement-select,
   .wallet-statement-field input,
   .wallet-statement-field select) {
   border: 0;
@@ -113,8 +111,6 @@ body[data-page="carteira"] :is(
 }
 
 body[data-page="carteira"] :is(
-  .wallet-statement-search,
-  .wallet-statement-select,
   .wallet-statement-field input,
   .wallet-statement-field select,
   .wallet-bank-manage,
@@ -126,10 +122,8 @@ body[data-page="carteira"] :is(
 
 /* Flat controls and metadata. */
 body[data-page="carteira"] :is(
-  .wallet-tab,
   .wallet-filter-chip,
   .wallet-analytics-period__button,
-  .wallet-statement-export,
   .wallet-receivables-status,
   .wallet-receivable-status,
   .wallet-analytics-eyebrow,
@@ -142,10 +136,8 @@ body[data-page="carteira"] :is(
 }
 
 body[data-page="carteira"] :is(
-  .wallet-tab,
   .wallet-filter-chip,
   .wallet-analytics-period__button,
-  .wallet-statement-export,
   .wallet-toast__close
 ):not(:disabled):hover {
   background: var(--doke-flat-hover-bg);
@@ -154,10 +146,8 @@ body[data-page="carteira"] :is(
 }
 
 body[data-page="carteira"] :is(
-  .wallet-tab,
   .wallet-filter-chip,
   .wallet-analytics-period__button,
-  .wallet-statement-export,
   .wallet-toast__close
 ):focus-visible {
   outline: 0;
@@ -165,8 +155,6 @@ body[data-page="carteira"] :is(
 }
 
 body[data-page="carteira"] :is(
-  .wallet-tab.is-active,
-  .wallet-tab[aria-selected="true"],
   .wallet-filter-chip.is-active,
   .wallet-analytics-period__button.is-active
 ) {
@@ -289,24 +277,17 @@ body[data-page="carteira"] .wallet-statement-field--search {
   flex: 1 1 170px;
 }
 
-body[data-page="carteira"] .wallet-statement-tools :is(.wallet-statement-search, .wallet-statement-select, .ui-select__trigger, .wallet-statement-export) {
-  min-height: 44px;
-  border: 1px solid var(--doke-visual-border);
+/* Campos do extrato com a medida do padrão: mesma altura, canto e borda. */
+body[data-page="carteira"] .wallet-statement-tools :is(.ui-select__trigger, .wallet-statement-search, .wallet-statement-export) {
+  height: var(--k-touch);
+  min-height: var(--k-touch);
+  border-radius: var(--k-radius-control);
   box-shadow: none;
 }
 
-body[data-page="carteira"] .wallet-statement-tools :is(.wallet-statement-search, .wallet-statement-select, .ui-select__trigger) {
-  background: var(--wallet-muted-bg);
-}
-
-body[data-page="carteira"] .wallet-statement-tools :is(.wallet-statement-search, .wallet-statement-select, .ui-select__trigger, .wallet-statement-export):focus-visible {
-  outline: 2px solid var(--doke-primary-strong, #164b7a);
-  outline-offset: 2px;
-}
-
-body[data-page="carteira"] .wallet-statement-export {
-  min-width: 0;
-  padding-inline: 12px;
+body[data-page="carteira"] .wallet-statement-tools :is(.ui-select__trigger, .wallet-statement-search) {
+  border: var(--k-line);
+  background: var(--color-surface-muted);
 }
 
 @media (max-width: 560px) {

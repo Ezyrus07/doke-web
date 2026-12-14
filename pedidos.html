@@ -15,7 +15,7 @@
   />
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2" defer></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
-  <link rel="stylesheet" href="assets/css/pages/pedidos-foundation.css?v=20261213-carvazia-v3">
+  <link rel="stylesheet" href="assets/css/pages/pedidos-foundation.css?v=20261213-filtropadrao-v2">
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3" defer></script>
   <script src="assets/js/ui/system-dialog.js?v=20261213-dialogo-v1" defer></script>
@@ -248,10 +248,10 @@
        </div>
 
 <div class="orders-quick-filters doke-page-section" data-orders-quick-filters data-orders-hydration-ready="summary" role="group" aria-label="Filtrar pedidos" hidden>
-        <button class="orders-quick-filters__chip doke-chip doke-btn is-active" type="button" data-filter="all" aria-pressed="true"><span>Todos</span></button>
-        <button class="orders-quick-filters__chip doke-chip doke-btn" type="button" data-filter="action" aria-pressed="false"><span>Aguardando você</span> <strong data-orders-quick-count></strong></button>
-        <button class="orders-quick-filters__chip doke-chip doke-btn" type="button" data-filter="completed" aria-pressed="false"><span>Concluídos</span></button>
-        <button class="orders-quick-filters__chip doke-chip doke-btn" type="button" data-filter="cancelled" aria-pressed="false" hidden><span>Cancelados</span></button>
+        <button class="orders-quick-filters__chip doke-filter-chip doke-chip doke-btn is-active" type="button" data-filter="all" aria-pressed="true"><span>Todos</span></button>
+        <button class="orders-quick-filters__chip doke-filter-chip doke-chip doke-btn" type="button" data-filter="action" aria-pressed="false"><span>Aguardando você</span> <strong data-orders-quick-count></strong></button>
+        <button class="orders-quick-filters__chip doke-filter-chip doke-chip doke-btn" type="button" data-filter="completed" aria-pressed="false"><span>Concluídos</span></button>
+        <button class="orders-quick-filters__chip doke-filter-chip doke-chip doke-btn" type="button" data-filter="cancelled" aria-pressed="false" hidden><span>Cancelados</span></button>
        </div>
 
        <section class="orders-card-skeleton-grid doke-page-section" data-orders-hydration-skeleton="list" aria-label="Carregando pedidos">

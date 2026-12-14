@@ -1242,9 +1242,8 @@
       transactionEmptyState.hidden = visibleTransactions.length > 0;
       if (title) title.textContent = hasRefinement ? 'Nenhuma movimentação encontrada para este filtro' : 'Nenhuma movimentação encontrada';
       if (copy) {
-        const periodLabel = activeStatementMonthKey ? getMonthLabel(activeStatementMonthKey) : getPeriodLabel(activeStatementPeriod);
         copy.textContent = hasRefinement
-          ? `Ajuste o filtro ${getFilterLabel(activeStatementFilter).toLowerCase()}, o período ${periodLabel.toLowerCase()} ou a busca para ver outros resultados.`
+          ? 'Troque o filtro, o período ou a busca.'
           : 'Entradas, saques, taxas e valores em garantia aparecerão aqui.';
       }
     };

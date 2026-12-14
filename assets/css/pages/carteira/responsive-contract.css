@@ -272,10 +272,6 @@
     width: 100%;
   }
 
-  body[data-page="carteira"] .wallet-tab {
-    flex: 1 0 auto;
-  }
-
   body[data-page="carteira"] .wallet-transaction {
     align-items: flex-start;
     gap: var(--toolbar-gap);
@@ -1082,10 +1078,6 @@ body[data-page="carteira"] .wallet-hydration-skeleton__hero {
     overflow: visible;
     padding-bottom: 2px;
   }
-
-  body[data-page="carteira"] .wallet-panel--statement .wallet-tab {
-    flex: 0 0 auto;
-  }
 }
 
 @media (max-width: 760px) {
@@ -1111,14 +1103,6 @@ body[data-page="carteira"] .wallet-hydration-skeleton__hero {
     row-gap: var(--toolbar-gap-compact);
   }
 
-  body[data-page="carteira"] .wallet-tab {
-    --doke-tab-pill-height: 34px;
-    --doke-tab-pill-padding-inline: 12px;
-    --doke-tab-pill-font-size: 0.76rem;
-    flex: 0 0 auto;
-    min-width: 0;
-  }
-
   body[data-page="carteira"] .wallet-statement-tools {
     gap: var(--toolbar-gap-compact);
     margin-top: 2px;
@@ -1126,18 +1110,6 @@ body[data-page="carteira"] .wallet-hydration-skeleton__hero {
 
   body[data-page="carteira"] .wallet-statement-field {
     gap: 5px;
-  }
-
-  body[data-page="carteira"] .wallet-statement-field span {
-    font-size: 0.66rem;
-  }
-
-  body[data-page="carteira"] .wallet-statement-field .ui-select__trigger,
-  body[data-page="carteira"] .wallet-statement-search,
-  body[data-page="carteira"] .wallet-statement-export {
-    min-height: 42px;
-    border-color: transparent;
-    border-radius: var(--radius-sm);
   }
 
   body[data-page="carteira"] .wallet-list {
@@ -1403,10 +1375,6 @@ body[data-page="carteira"] .wallet-hydration-skeleton__hero {
 body[data-page="carteira"] :is(.wallet-receivables-status, .wallet-receivable-status, .wallet-filter-chip, .wallet-panel__badge) {
   border-width: var(--border-width);
   border-style: var(--border-style);
-}
-
-body[data-page="carteira"] :is(.wallet-tab.doke-tab-pill.is-active, .wallet-tab.doke-tab-pill[aria-pressed="true"], .wallet-tab.doke-tab-pill[aria-selected="true"]) {
-  border-color: transparent;
 }
 
 /* Responsive wallet solid icons remain borderless. */
