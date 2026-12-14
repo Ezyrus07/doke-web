@@ -1235,7 +1235,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   "/detalhe-anuncio.html": ["assets/js/pages/detalhe-anuncio.js"],
   "/orcamento.html": ["assets/js/pages/orcamento.js"],
   "/tornar-profissional.html": ["assets/js/pages/tornar-profissional.js?v=20261214-profissional-v1"],
-  "/verificacao-profissional.html": ["assets/js/pages/verificacao-profissional.js"]
+  "/verificacao-profissional.html": ["assets/js/pages/verificacao-profissional.js?v=20261214-cep-v1"]
 };
 
 const preloadedScriptHrefs = new Set();

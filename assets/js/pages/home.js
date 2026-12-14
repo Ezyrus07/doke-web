@@ -127,34 +127,22 @@ function initAccountOnboarding(signal) {
     }
 
     const version = ++lookupVersion;
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 5000);
     setLookupBusy(true);
     if (!silent) setFeedback('Buscando sua cidade...', 'progress');
 
     try {
-      const response = await fetch(`https://viacep.com.br/ws/${cep}/json/`, {
-        signal: controller.signal,
-        headers: { Accept: 'application/json' }
-      });
-      if (!response.ok) throw new Error('Não foi possível consultar o CEP.');
-      const result = await response.json();
-      if (result?.erro || !result?.localidade || !result?.uf) throw new Error('CEP não encontrado. Revise os números.');
+      const address = await window.Doke.services.postalCode.lookup(cep);
       if (version !== lookupVersion || signal.aborted) return false;
       postalInput.value = formatPostalCode(cep);
-      setLocation(result.localidade, result.uf);
+      setLocation(address.city, address.state);
       setFeedback('', '');
       return true;
     } catch (error) {
       if (version !== lookupVersion || signal.aborted) return false;
       clearLocation();
-      const message = error?.name === 'AbortError'
-        ? 'A consulta demorou mais que o esperado. Tente novamente.'
-        : error?.message || 'Não foi possível consultar o CEP.';
-      setFeedback(message, 'error');
+      setFeedback(error?.message || 'Não foi possível consultar o CEP.', 'error');
       return false;
     } finally {
-      window.clearTimeout(timeoutId);
       if (version === lookupVersion) setLookupBusy(false);
     }
   };

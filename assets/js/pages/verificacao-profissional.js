@@ -123,6 +123,26 @@
       });
     }
 
+    // O CEP preenche o endereço; o que não vier fica para a pessoa digitar.
+    var lastPostalCode = '';
+    function fillAddress() {
+      var input = form.elements.namedItem('postalCode');
+      var cep = String(input && input.value || '').replace(/\D/g, '');
+      var service = window.Doke && window.Doke.services && window.Doke.services.postalCode;
+      if (cep.length !== 8 || cep === lastPostalCode || !service) return;
+      lastPostalCode = cep;
+      service.lookup(cep).then(function (address) {
+        if (cep !== lastPostalCode) return;
+        Object.keys(address).forEach(function (name) {
+          var control = form.elements.namedItem(name === 'neighborhood' ? 'district' : name);
+          if (control) control.value = address[name];
+        });
+        form.dispatchEvent(new Event('input', { bubbles: true }));
+        var number = form.elements.namedItem('number');
+        if (document.activeElement === input && number) number.focus();
+      }).catch(function () { lastPostalCode = ''; });
+    }
+
     function syncConditionalFields() {
       var business = String(verificationType && verificationType.value || 'individual') === 'business';
       var birthInput = form && form.elements.namedItem('birthDate');
@@ -356,7 +376,11 @@
       scheduleDraft();
     });
 
-    form && form.addEventListener('input', function () { updateReview(); scheduleDraft(); });
+    form && form.addEventListener('input', function (event) {
+      if (event.target.name === 'postalCode') fillAddress();
+      updateReview();
+      scheduleDraft();
+    });
     form && form.addEventListener('change', function () { updateReview(); scheduleDraft(); });
 
     root.querySelectorAll('.professional-verification-upload-card').forEach(function (card) {
