@@ -518,12 +518,6 @@ body[data-page="verificacao-profissional"] .professional-verification-status__ac
 }
 
 /* Submission is process feedback; success confirmation is evidence of receipt, not verification approval. */
-body[data-page="verificacao-profissional"] .professional-verification-submission-overlay__content {
-  max-width: 440px;
-  padding: 26px;
-  text-align: center;
-}
-
 @media (max-width: 960px) {
   body[data-page="verificacao-profissional"] .professional-verification-layout {
     grid-template-columns: minmax(0, 1fr);
