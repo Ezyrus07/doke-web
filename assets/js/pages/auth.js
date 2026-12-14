@@ -232,13 +232,6 @@ if (authService && signupForm) {
       return;
     }
 
-    const usernameCheck = await authService.checkUsernameAvailability(handle);
-    if (!usernameCheck.available) {
-      setFeedback(feedback, "error", usernameCheck.reason || "Escolha outro usuário.");
-      usernameInput?.focus();
-      return;
-    }
-
     if (!authService.isEmail(email)) {
       setFeedback(feedback, "error", "Digite um e-mail valido para continuar.");
       return;
@@ -252,6 +245,13 @@ if (authService && signupForm) {
     try {
       setButtonLoading(submitButton, true, "Criando conta...");
       setFeedback(feedback, "success", "Preparando seu acesso na Kontrat...");
+      // A consulta do usuário fica depois do "Criando conta...": ela pode demorar.
+      const usernameCheck = await authService.checkUsernameAvailability(handle);
+      if (!usernameCheck.available) {
+        setFeedback(feedback, "error", usernameCheck.reason || "Escolha outro usuário.");
+        usernameInput?.focus();
+        return;
+      }
       const user = await authService.register({ name, handle: usernameCheck.handle, email, password, role: "client" });
       if (user.pendingConfirmation) {
         setFeedback(feedback, "success", "Conta criada. Agora confirme o e-mail para liberar o acesso.");

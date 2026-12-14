@@ -101,9 +101,11 @@
     if (!client || typeof client.rpc !== 'function') return authorityUnavailableResult(local);
 
     try {
-      const { data, error } = await client.rpc('check_username_availability', {
+      const query = client.rpc('check_username_availability', {
         p_username: local.username
       });
+      // Sem prazo, um banco lento deixaria o cadastro esperando indefinidamente.
+      const { data, error } = await (query.abortSignal ? query.abortSignal(AbortSignal.timeout(12000)) : query);
       if (error) throw error;
       return normalizeRpcResult(data, local.username);
     } catch (error) {
