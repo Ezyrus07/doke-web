@@ -120,6 +120,7 @@
 
   function formatTaxId(value) {
     var digits = String(value || '').replace(/\D/g, '');
+    if (digits.length === 4) return 'Final ' + digits;
     if (digits.length === 11) return digits.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
     if (digits.length === 14) return digits.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5');
     return value || 'Não informado';
@@ -206,7 +207,7 @@
     q('[data-admin-review-identity]').innerHTML = [
       field(business ? 'Razão social' : 'Nome legal', payload.legalName),
       field(business ? 'CNPJ' : 'CPF', formatTaxId(payload.taxId || payload.taxIdLast4)),
-      business ? field('Responsável legal', payload.representativeName) : field('Nascimento', payload.birthDate),
+      business ? field('Responsável legal', payload.representativeName) : field('Nascimento', String(payload.birthDate || '').split('-').reverse().join('/')),
       field('Tipo de documento', payload.documentType)
     ].join('');
 
@@ -233,7 +234,7 @@
     if (!persistedEvidence) {
       notice.textContent = 'Este envio não possui todos os caminhos dos arquivos no Storage. Solicite um novo envio antes de aprovar.';
     } else if (!reviewableEvidence) {
-      notice.textContent = 'Os arquivos foram enviados corretamente, mas o suporte não conseguiu abrir ' + previewFailures.length + ' evidência(s). Revise as policies do bucket professional-verification-media e tente novamente.';
+      notice.textContent = 'Não foi possível abrir ' + previewFailures.length + ' arquivo(s). Atualize a página antes de aprovar.';
     } else {
       notice.textContent = '';
     }

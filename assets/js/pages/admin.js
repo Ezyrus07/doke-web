@@ -301,7 +301,7 @@
   }
 
   function empty(label) {
-    return '<p class="admin-empty">' + escapeHtml(label) + '</p>';
+    return '<div class="doke-empty-state doke-empty-state--compact"><p>' + escapeHtml(label) + '</p></div>';
   }
 
   function renderDispute(dispute, transaction, order) {
@@ -327,7 +327,7 @@
           '<a class="doke-btn doke-btn--ghost doke-btn--sm" href="' + escapeHtml(orderUrl) + '">Ver pedido</a>',
           '<a class="doke-btn doke-btn--ghost doke-btn--sm" href="' + escapeHtml(conversationUrl) + '">Abrir conversa</a>',
           receipt ? '<a class="doke-btn doke-btn--ghost doke-btn--sm" href="' + escapeHtml(receipt) + '">Ver comprovante</a>' : '',
-          canResolve ? '<span class="admin-support-label">Ação mock de suporte</span>' : '',
+          canResolve ? '<span class="admin-support-label">Modo de teste</span>' : '',
           canResolve ? '<button class="doke-btn doke-btn--primary doke-btn--sm" type="button" data-admin-dispute-resolve="profissional" data-dispute-id="' + escapeHtml(dispute.id) + '">Liberar repasse</button>' : '',
           canResolve ? '<button class="doke-btn doke-btn--danger doke-btn--sm" type="button" data-admin-dispute-resolve="cliente" data-dispute-id="' + escapeHtml(dispute.id) + '">Reembolsar cliente</button>' : '',
         '</div>',
@@ -634,7 +634,7 @@
         var amount = formatCurrency(transaction.amount || transaction.netAmount);
         var statusText = statusLabel(status);
         var supportActions = pending ? [
-          '<span class="admin-support-label">Ação mock de suporte</span>',
+          '<span class="admin-support-label">Modo de teste</span>',
           '<button class="doke-btn doke-btn--primary doke-btn--sm" type="button" data-admin-withdraw-resolve="approve" data-transaction-id="' + escapeHtml(transaction.id) + '">Aprovar saque</button>',
           '<button class="doke-btn doke-btn--danger doke-btn--sm" type="button" data-admin-withdraw-resolve="decline" data-transaction-id="' + escapeHtml(transaction.id) + '">Recusar saque</button>'
         ].join('') : '';
@@ -770,8 +770,8 @@
     var isDecline = action === 'decline';
     if (withdrawModalTitle) withdrawModalTitle.textContent = isDecline ? 'Recusar saque' : 'Aprovar saque';
     if (withdrawModalCopy) withdrawModalCopy.textContent = isDecline
-      ? 'Informe um motivo curto para registrar a recusa no histórico administrativo mock.'
-      : 'Confirme a aprovação mock para concluir o saque, atualizar carteira, notificação, comprovante e auditoria.';
+      ? 'Informe um motivo curto para registrar a recusa no histórico.'
+      : 'Modo de teste: aprovar conclui o saque sem movimentar dinheiro.';
     if (withdrawReasonInput) {
       withdrawReasonInput.required = isDecline;
       withdrawReasonInput.placeholder = isDecline ? 'Ex.: Dados bancários inconsistentes.' : 'Observação opcional para auditoria.';

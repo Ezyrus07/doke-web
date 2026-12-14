@@ -67,17 +67,8 @@
   margin-bottom: 20px;
 }
 
-.admin-review-card header span {
-  display: block;
-  color: var(--doke-color-primary, #245f91);
-  font-size: 0.76rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
 .admin-review-card h2 {
-  margin: 4px 0 0;
+  margin: 0;
   color: var(--doke-text, #173e60);
   font-size: 1.25rem;
 }
@@ -85,13 +76,7 @@
 .admin-review-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.admin-review-field {
-  padding: 16px;
-  border-radius: var(--doke-radius-control-lg);
-  background: var(--admin-review-muted-surface);
+  gap: 18px 24px;
 }
 
 .admin-review-field span {

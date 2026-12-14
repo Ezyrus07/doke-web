@@ -10,9 +10,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script defer src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
-  <link href="assets/css/pages/admin-foundation.css?v=20261214-botao-v1" rel="stylesheet">
-  <link href="assets/css/pages/admin-verificacao.css?v=20261213-no-hover-shadow-v1" rel="stylesheet">
-  <link href="assets/css/pages/admin-verificacao/visual-hierarchy.css?v=20261213-no-hover-shadow-v1" rel="stylesheet">
+  <link href="assets/css/pages/admin-foundation.css?v=20261214-admin-v1" rel="stylesheet">
+  <link href="assets/css/pages/admin-verificacao.css?v=20261214-admin-v1" rel="stylesheet">
+  <link href="assets/css/pages/admin-verificacao/visual-hierarchy.css?v=20261214-admin-v1" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
   <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20261213-janela-padrao-v3">
 </head>
@@ -59,16 +59,16 @@
             </section>
             <div data-admin-review-content data-admin-review-ready hidden>
               <header class="admin-review-page-top" aria-labelledby="admin-review-page-title">
-                <h1 id="admin-review-page-title">ANÁLISE DE IDENTIDADE</h1>
+                <h1 id="admin-review-page-title">Análise de identidade</h1>
               </header>
               <div class="admin-review-layout">
                 <div class="admin-review-main">
-                  <section class="admin-review-card"><header><span>Identificação</span><h2>Dados do titular</h2></header><div class="admin-review-fields" data-admin-review-identity></div></section>
-                  <section class="admin-review-card"><header><span>Endereço</span><h2>Residência ou sede</h2></header><div class="admin-review-fields" data-admin-review-address></div></section>
-                  <section class="admin-review-card"><header><span>Documentos</span><h2>Evidências enviadas</h2></header><div data-admin-review-notice hidden></div><div class="admin-review-evidence-grid" data-admin-review-evidence></div></section>
+                  <section class="admin-review-card"><header><h2>Dados do titular</h2></header><div class="admin-review-fields" data-admin-review-identity></div></section>
+                  <section class="admin-review-card"><header><h2>Residência ou sede</h2></header><div class="admin-review-fields" data-admin-review-address></div></section>
+                  <section class="admin-review-card"><header><h2>Evidências enviadas</h2></header><div data-admin-review-notice hidden></div><div class="admin-review-evidence-grid" data-admin-review-evidence></div></section>
                 </div>
                 <aside class="admin-review-aside">
-                  <section class="admin-review-card admin-review-summary"><header><span>Decisão</span><h2>Resumo da análise</h2></header><dl data-admin-review-summary></dl><div class="admin-review-actions" data-admin-review-actions><button class="doke-btn doke-btn--danger" type="button" data-admin-review-reject>Rejeitar</button><button class="doke-btn doke-btn--primary" type="button" data-admin-review-approve>Aprovar e ativar</button></div></section>
+                  <section class="admin-review-card admin-review-summary"><header><h2>Resumo da análise</h2></header><dl data-admin-review-summary></dl><div class="admin-review-actions" data-admin-review-actions><button class="doke-btn doke-btn--danger" type="button" data-admin-review-reject>Rejeitar</button><button class="doke-btn doke-btn--primary" type="button" data-admin-review-approve>Aprovar e ativar</button></div></section>
                 </aside>
               </div>
             </div>
@@ -77,7 +77,20 @@
       </main>
     </div>
   </div>
-  <dialog class="doke-native-overlay" data-admin-review-reject-dialog aria-labelledby="admin-review-reject-title"><section class="doke-modal-surface doke-modal-surface--compact doke-overlay__surface"><header class="doke-modal-header doke-overlay__header"><h2 class="doke-modal-title doke-overlay__title" id="admin-review-reject-title">Rejeitar verificação</h2><p class="doke-modal-description doke-overlay__text">Explique claramente o que precisa ser corrigido.</p><button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-admin-review-reject-close aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></header><div class="doke-modal-body doke-overlay__body"><label class="doke-label" for="admin-review-reason">Motivo da rejeição</label><textarea class="doke-textarea" id="admin-review-reason" rows="5" minlength="10" maxlength="500" data-admin-review-reason></textarea></div><footer class="doke-modal-actions doke-overlay__actions"><button class="doke-btn doke-btn--ghost" type="button" data-admin-review-reject-close>Cancelar</button><button class="doke-btn doke-btn--danger" type="button" data-admin-review-reject-confirm>Confirmar rejeição</button></footer></section></dialog>
+  <dialog class="doke-system-dialog" data-admin-review-reject-dialog aria-labelledby="admin-review-reject-title">
+    <div class="doke-system-dialog__surface">
+      <header class="doke-system-dialog__header">
+        <h2 class="doke-system-dialog__title" id="admin-review-reject-title">Rejeitar verificação</h2>
+        <button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-admin-review-reject-close aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg></button>
+      </header>
+      <p class="doke-system-dialog__message">A pessoa verá o motivo no próprio perfil.</p>
+      <label class="doke-system-dialog__field doke-field doke-modal-field"><span>O que precisa ser corrigido</span><textarea class="doke-textarea" id="admin-review-reason" data-admin-review-reason rows="4" minlength="10" maxlength="500" placeholder="Ex.: o documento está ilegível."></textarea></label>
+      <footer class="doke-system-dialog__actions">
+        <button class="doke-btn doke-btn--tonal" type="button" data-admin-review-reject-close>Cancelar</button>
+        <button class="doke-btn doke-btn--danger" type="button" data-admin-review-reject-confirm>Rejeitar</button>
+      </footer>
+    </div>
+  </dialog>
   <dialog class="admin-review-viewer" data-admin-review-viewer><header><strong data-admin-review-viewer-title>Documento</strong><button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-admin-review-viewer-close aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></header><div data-admin-review-viewer-body></div></dialog>
   <div class="admin-toast" data-admin-review-toast role="status" aria-live="polite" hidden></div>
 
@@ -117,7 +130,7 @@
   <script defer src="assets/js/repositories/professional-verification-evidence-repository.js?v=20260713-evidence-v1"></script>
   <script defer src="assets/js/repositories/professional-identity-verifications-repository.js?v=20260713-admin-verification-v1"></script>
   <script defer src="assets/js/services/professional-identity-verification-service.js?v=30"></script>
-  <script defer src="assets/js/pages/admin-verificacao.js?v=30-admin-decision-feedback-v3"></script>
+  <script defer src="assets/js/pages/admin-verificacao.js?v=20261214-admin-v1"></script>
   <script defer src="assets/js/ui/mobile-drawer-standard.js?v=20261212-old-review-removed-v1"></script>
   <script defer src="assets/js/components/mobile-app-shell.js?v=20261213-carteira-v1"></script>
   <script defer src="assets/js/core/document-preloader.js?v=20260712-global-document-boot-v1"></script>

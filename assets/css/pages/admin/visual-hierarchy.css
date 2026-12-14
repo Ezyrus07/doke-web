@@ -52,14 +52,13 @@ body[data-page="admin"] :is(
   .admin-verification-details,
   .admin-verification-review__field,
   .admin-verification-review__section,
-  .admin-empty,
   .admin-table-wrap
 ) {
   border: 0;
   box-shadow: none;
 }
 
-body[data-page="admin"] :is(.admin-verification-details, .admin-verification-review__field, .admin-empty) {
+body[data-page="admin"] :is(.admin-verification-details, .admin-verification-review__field) {
   background: var(--admin-surface-muted);
 }
 

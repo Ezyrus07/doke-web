@@ -1227,7 +1227,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   "/novidades.html": ["assets/js/pages/novidades.js"],
   "/ajuda.html": ["assets/js/pages/ajuda.js"],
   "/carteira.html": ["assets/js/pages/carteira.js"],
-  "/admin.html": ["assets/js/pages/admin.js"],
+  "/admin.html": ["assets/js/pages/admin.js?v=20261214-admin-v1"],
   "/admin-pedidos-operacao.html": ["assets/js/repositories/order-event-operations-repository.js", "assets/js/pages/admin-order-operations.js"],
   "/comunidade.html": ["assets/js/pages/comunidade.js"],
   "/comunidade-interna.html": ["assets/js/pages/comunidade-interna.js"],
