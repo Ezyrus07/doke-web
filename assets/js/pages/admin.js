@@ -81,6 +81,10 @@
     accessErrorMessage = document.querySelector('[data-admin-access-error-message]');
   }
 
+  function onAdminResize() {
+    showAdminView();
+  }
+
   function setAccessSurface(state, detail) {
     var next = String(state || 'guard-pending');
     var busy = ['guard-pending', 'loading', 'redirecting'].indexOf(next) >= 0;
@@ -93,6 +97,10 @@
     if (accessPendingTitle) accessPendingTitle.textContent = next === 'loading' ? 'Preparando o painel administrativo' : next === 'redirecting' ? 'Redirecionando com segurança' : 'Validando acesso administrativo';
     if (accessPendingMessage) accessPendingMessage.textContent = next === 'loading' ? 'Acesso confirmado. Carregando os dados operacionais.' : next === 'redirecting' ? 'Sua conta não possui acesso a esta área.' : 'Confirmando sua sessão e permissões de suporte.';
     if (dashboard) dashboard.hidden = next !== 'ready';
+    if (next === 'ready') {
+      showAdminView();
+      window.addEventListener('resize', onAdminResize);
+    }
     if (locked) locked.hidden = next !== 'blocked';
     if (accessError) accessError.hidden = next !== 'error';
     if (accessErrorMessage && detail && detail.message) accessErrorMessage.textContent = detail.message;
@@ -297,7 +305,27 @@
 
   function setStat(name, value) {
     var node = document.querySelector('[data-admin-stat="' + name + '"]');
-    if (node) node.textContent = String(value || 0);
+    if (!node) return;
+    node.textContent = String(value || 0);
+    node.hidden = !value;
+  }
+
+  var currentAdminView = 'services';
+
+  // Sem as abas na tela (celular), todas as listas continuam empilhadas.
+  function showAdminView(view) {
+    currentAdminView = view || currentAdminView;
+    view = currentAdminView;
+    var firstTab = document.querySelector('[data-admin-tab]');
+    var paged = Boolean(firstTab && firstTab.getClientRects().length);
+    document.querySelectorAll('[data-admin-view]').forEach(function (panel) {
+      panel.hidden = paged && panel.dataset.adminView !== view;
+    });
+    document.querySelectorAll('[data-admin-tab]').forEach(function (tab) {
+      var active = tab.dataset.adminTab === view;
+      tab.classList.toggle('is-view-active', active);
+      tab.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
   }
 
   function empty(label) {
@@ -378,24 +406,14 @@
     var status = clean(item && item.status);
     var canStart = status === 'submitted';
     var canDecide = status === 'submitted' || status === 'under_review';
+    var summary = [[payload.city, payload.state].filter(Boolean).join(', '), formatDate(item.submittedAt || item.updatedAt)].filter(Boolean).join(' · ');
+    var href = 'admin-verificacao.html?id=' + encodeURIComponent(item.id);
     return [
       '<article class="admin-list-item admin-list-item--verification" data-admin-verification-card data-verification-id="' + escapeHtml(item.id) + '">',
-        '<div class="admin-list-item__top">',
-          '<div><h3 class="admin-list-item__title">' + escapeHtml(verificationTypeLabel(payload.verificationType)) + '</h3><p class="admin-list-item__copy">Usuário: ' + escapeHtml(item.userId) + '</p></div>',
-          '<span class="' + statusClass(status) + '">' + escapeHtml(statusLabel(status)) + '</span>',
-        '</div>',
-        '<div class="admin-verification-details">',
-          '<span>Documento final <strong>' + escapeHtml(payload.taxIdLast4 ? '•••• ' + payload.taxIdLast4 : 'não informado') + '</strong></span>',
-          '<span>Localidade <strong>' + escapeHtml([payload.city, payload.state].filter(Boolean).join(', ') || 'não informada') + '</strong></span>',
-          '<span>Arquivos <strong>' + escapeHtml(fileCount(payload)) + '</strong></span>',
-          '<span>Enviada <strong>' + escapeHtml(formatDate(item.submittedAt || item.updatedAt)) + '</strong></span>',
-        '</div>',
-        item.rejectionReason ? '<p class="admin-list-item__copy">Motivo: ' + escapeHtml(item.rejectionReason) + '</p>' : '',
-        '<div class="admin-list-item__actions">',
-          canStart ? '<button class="doke-btn doke-btn--primary doke-btn--sm" type="button" data-admin-verification-action="start" data-verification-id="' + escapeHtml(item.id) + '">Iniciar análise</button>' : '',
-          canDecide && !canStart ? '<a class="doke-btn doke-btn--primary doke-btn--sm" href="admin-verificacao.html?id=' + encodeURIComponent(item.id) + '">Abrir análise</a>' : '',
-          !canDecide ? '<a class="doke-btn doke-btn--ghost doke-btn--sm" href="admin-verificacao.html?id=' + encodeURIComponent(item.id) + '">Ver detalhes</a>' : '',
-        '</div>',
+        '<div><h3 class="admin-list-item__title">' + escapeHtml(verificationTypeLabel(payload.verificationType)) + '</h3><p class="admin-list-item__copy">' + escapeHtml(summary) + '</p></div>',
+        '<span class="' + statusClass(status) + '">' + escapeHtml(statusLabel(status)) + '</span>',
+        canStart ? '<button class="doke-btn doke-btn--primary doke-btn--sm" type="button" data-admin-verification-action="start" data-verification-id="' + escapeHtml(item.id) + '">Iniciar análise</button>'
+          : '<a class="doke-btn doke-btn--' + (canDecide ? 'primary' : 'ghost') + ' doke-btn--sm" href="' + href + '">' + (canDecide ? 'Abrir' : 'Ver') + '</a>',
       '</article>'
     ].join('');
   }
@@ -1159,11 +1177,10 @@
         return;
       }
 
-      var scrollButton = event.target.closest('[data-admin-scroll-to]');
-      if (scrollButton) {
+      var tab = event.target.closest('[data-admin-tab]');
+      if (tab) {
         event.preventDefault();
-        var target = document.getElementById(scrollButton.dataset.adminScrollTo || '');
-        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        showAdminView(tab.dataset.adminTab);
       }
     });
 

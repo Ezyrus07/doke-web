@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
   <script defer src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
-  <link href="assets/css/pages/admin-foundation.css?v=20261214-admin-v1" rel="stylesheet" />
+  <link href="assets/css/pages/admin-foundation.css?v=20261214-admin-v3" rel="stylesheet" />
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script defer src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
@@ -39,28 +39,22 @@
               <input autocomplete="off" class="home-side-meta__search-input doke-input" id="admin-search-input" placeholder="Buscar no admin" type="search" data-admin-search />
             </form>
             <div aria-label="Atalhos administrativos" class="page-header-context" data-header-context role="toolbar">
-              <button class="page-header-context__action doke-btn is-view-active" data-admin-scroll-to="admin-service-reviews-title" type="button" aria-pressed="true">
-                <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M5 4h14v16H5z"></path><path d="M8 8h8"></path><path d="M8 12h8"></path><path d="m9 16 2 2 4-4"></path></svg>
-                <span>Anúncios</span>
+              <button class="page-header-context__action doke-btn is-view-active" data-admin-tab="services" type="button" aria-pressed="true">
+                <span>Anúncios</span><strong class="admin-panel__count" data-admin-stat="service-reviews" hidden>0</strong>
               </button>
-              <button class="page-header-context__action doke-btn" data-admin-scroll-to="admin-verifications-title" type="button" aria-pressed="false">
-                <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3.5 18 6v5.2c0 4.4-2.6 7.3-6 9.3-3.4-2-6-4.9-6-9.3V6l6-2.5Z"></path><path d="M9 12h6"></path></svg>
-                <span>Verificações</span>
+              <button class="page-header-context__action doke-btn" data-admin-tab="verifications" type="button" aria-pressed="false">
+                <span>Verificações</span><strong class="admin-panel__count" data-admin-stat="verifications" hidden>0</strong>
               </button>
-              <button class="page-header-context__action doke-btn" data-admin-scroll-to="admin-disputes-title" type="button" aria-pressed="false">
-                <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3.5 18 6v5.2c0 4.4-2.6 7.3-6 9.3-3.4-2-6-4.9-6-9.3V6l6-2.5Z"></path><path d="M9 12h6"></path></svg>
-                <span>Contestações</span>
+              <button class="page-header-context__action doke-btn" data-admin-tab="disputes" type="button" aria-pressed="false">
+                <span>Contestações</span><strong class="admin-panel__count" data-admin-stat="disputes" hidden>0</strong>
               </button>
-              <button class="page-header-context__action doke-btn" data-admin-scroll-to="admin-payments-title" type="button" aria-pressed="false">
-                <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><rect height="14" rx="2" width="16" x="4" y="5.5"></rect><path d="M8 10h8"></path><path d="M8 14h5"></path></svg>
-                <span>Pagamentos</span>
+              <button class="page-header-context__action doke-btn" data-admin-tab="payments" type="button" aria-pressed="false">
+                <span>Pagamentos</span><strong class="admin-panel__count" data-admin-stat="withdraws" hidden>0</strong>
               </button>
-              <button class="page-header-context__action doke-btn" data-admin-scroll-to="admin-audit-title" type="button" aria-pressed="false">
-                <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M7 5.5h10"></path><path d="M7 9.5h10"></path><path d="M7 13.5h6"></path><path d="M5 4h14v16H5z"></path></svg>
+              <button class="page-header-context__action doke-btn" data-admin-tab="audit" type="button" aria-pressed="false">
                 <span>Auditoria</span>
               </button>
               <button class="page-header-context__action doke-btn" data-header-nav="admin-pedidos-operacao.html" type="button" aria-pressed="false">
-                <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"></path><path d="M4 5v14"></path></svg>
                 <span>Operação</span>
               </button>
             </div>
@@ -120,66 +114,38 @@
             </section>
 
             <div data-admin-dashboard data-admin-access-ready hidden>
-              <section class="admin-grid" aria-label="Resumo administrativo">
-                <article class="admin-card">
-                  <span class="admin-card__icon admin-card__icon--info" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"></path><path d="M8 8h8"></path><path d="M8 12h8"></path><path d="m9 16 2 2 4-4"></path></svg></span>
-                  <div class="admin-card__content"><strong class="admin-card__value" data-admin-stat="service-reviews">0</strong><span class="admin-card__label">Anúncios em análise</span><p class="admin-card__copy">Novos anúncios e versões aguardando decisão.</p></div>
-                </article>
-                <article class="admin-card">
-                  <span class="admin-card__icon admin-card__icon--info" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 18 6v5.2c0 4.4-2.6 7.3-6 9.3-3.4-2-6-4.9-6-9.3V6l6-2.5Z"></path><path d="M9 12h6"></path></svg></span>
-                  <div class="admin-card__content"><strong class="admin-card__value" data-admin-stat="verifications">0</strong><span class="admin-card__label">Verificações pendentes</span><p class="admin-card__copy">Identidades aguardando análise.</p></div>
-                </article>
-                <article class="admin-card">
-                  <span class="admin-card__icon admin-card__icon--warning" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4 20 19H4L12 4Z"></path><path d="M12 9v4"></path><path d="M12 16h.01"></path></svg></span>
-                  <div class="admin-card__content"><strong class="admin-card__value" data-admin-stat="disputes">0</strong><span class="admin-card__label">Contestações abertas</span><p class="admin-card__copy">Aguardando resposta ou decisão.</p></div>
-                </article>
-                <article class="admin-card">
-                  <span class="admin-card__icon admin-card__icon--neutral" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="13" rx="2"></rect><path d="M8 10h8"></path><path d="M8 14h5"></path></svg></span>
-                  <div class="admin-card__content"><strong class="admin-card__value" data-admin-stat="held">0</strong><span class="admin-card__label">Pagamentos em garantia</span><p class="admin-card__copy">Valores ainda não liberados.</p></div>
-                </article>
-                <article class="admin-card">
-                  <span class="admin-card__icon admin-card__icon--success" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4h12v16H6z"></path><path d="M9 8h6"></path><path d="M9 12h6"></path><path d="M9 16h4"></path></svg></span>
-                  <div class="admin-card__content"><strong class="admin-card__value" data-admin-stat="blocked">0</strong><span class="admin-card__label">Recebíveis bloqueados</span><p class="admin-card__copy">Repasses pausados por contestação.</p></div>
-                </article>
-              </section>
-
-              <div class="admin-layout">
-                <div class="admin-main">
-                  <section class="admin-panel admin-panel--service-reviews" aria-labelledby="admin-service-reviews-title">
+              <div class="admin-main">
+                  <section class="admin-panel admin-panel--service-reviews" aria-labelledby="admin-service-reviews-title" data-admin-view="services">
                     <div class="admin-panel__header">
                       <div>
-                        <div class="admin-panel__title-row"><h2 class="admin-panel__title" id="admin-service-reviews-title">Anúncios aguardando análise</h2><strong class="admin-panel__count" data-admin-stat="service-reviews">0</strong></div>
-                        <p class="admin-panel__copy">Compare a nova versão, aprove o conteúdo ou explique quais ajustes o profissional deve fazer.</p>
+                        <div class="admin-panel__title-row"><h2 class="admin-panel__title" id="admin-service-reviews-title">Anúncios aguardando análise</h2></div>
                       </div>
                     </div>
                     <div class="admin-service-review-list" data-admin-service-reviews aria-live="polite"></div>
                   </section>
 
-                  <section class="admin-panel" aria-labelledby="admin-verifications-title">
+                  <section class="admin-panel" aria-labelledby="admin-verifications-title" data-admin-view="verifications">
                     <div class="admin-panel__header">
                       <div>
                         <h2 class="admin-panel__title" id="admin-verifications-title">Verificações pendentes</h2>
-                        <p class="admin-panel__copy">Analise somente registros enviados. Aprovar ativa o perfil e o papel profissional; rejeitar exige motivo.</p>
                       </div>
                     </div>
                     <div class="admin-list" data-admin-verifications></div>
                   </section>
 
-                  <section class="admin-panel" aria-labelledby="admin-disputes-title">
+                  <section class="admin-panel" aria-labelledby="admin-disputes-title" data-admin-view="disputes">
                     <div class="admin-panel__header">
                       <div>
                         <h2 class="admin-panel__title" id="admin-disputes-title">Contestações</h2>
-                        <p class="admin-panel__copy">Priorize casos que aguardam resposta ou decisão administrativa.</p>
                       </div>
                     </div>
                     <div class="admin-list" data-admin-disputes></div>
                   </section>
 
-                  <section class="admin-panel" aria-labelledby="admin-payments-title">
+                  <section class="admin-panel" aria-labelledby="admin-payments-title" data-admin-view="payments">
                     <div class="admin-panel__header">
                       <div>
                         <h2 class="admin-panel__title" id="admin-payments-title">Mapa financeiro</h2>
-                        <p class="admin-panel__copy">O que entrou, está em garantia ou foi liberado.</p>
                       </div>
                     </div>
                     <div class="admin-table-wrap">
@@ -189,30 +155,24 @@
                       </table>
                     </div>
                   </section>
-                </div>
-
-                <aside class="admin-side" aria-label="Operação administrativa complementar">
-                  <section class="admin-panel" aria-labelledby="admin-withdraws-title">
+                  <section class="admin-panel" aria-labelledby="admin-withdraws-title" data-admin-view="payments">
                     <div class="admin-panel__header">
                       <div>
-                        <div class="admin-panel__title-row"><h2 class="admin-panel__title" id="admin-withdraws-title">Saques pendentes</h2><strong class="admin-panel__count" data-admin-stat="withdraws">0</strong></div>
-                        <p class="admin-panel__copy">Aprove ou recuse os pedidos de saque. Modo de teste.</p>
+                        <div class="admin-panel__title-row"><h2 class="admin-panel__title" id="admin-withdraws-title">Saques pendentes</h2></div>
                       </div>
                     </div>
                     <div class="admin-list" data-admin-withdraws></div>
                   </section>
 
-                  <section class="admin-panel" aria-labelledby="admin-audit-title">
+                  <section class="admin-panel" aria-labelledby="admin-audit-title" data-admin-view="audit">
                     <div class="admin-panel__header">
                       <div>
-                        <h2 class="admin-panel__title" id="admin-audit-title">Eventos recentes</h2>
-                        <p class="admin-panel__copy">Rastro operacional de moderação de anúncios, notificações e decisões financeiras.</p>
+                        <h2 class="admin-panel__title" id="admin-audit-title">Eventos recentes</h2><p class="admin-panel__copy">Registro de moderação de anúncios, avisos e pagamentos.</p>
                       </div>
                     </div>
                     <div class="admin-list" data-admin-audit></div>
                   </section>
-                </aside>
-              </div>
+                </div>
             </div>
           </section>
         </div>
@@ -318,8 +278,8 @@
   <script defer src="assets/js/services/wallet-service.js?v=20261214-marca-v2"></script>
   <script defer src="assets/js/services/notification-service.js?v=20261214-marca-v2"></script>
   <script defer src="assets/js/pages/admin-experience.js?v=20260714-admin-lifecycle-v1"></script>
-  <script defer src="assets/js/pages/admin-service-moderation.js?v=20261214-marca-v2"></script>
-  <script defer src="assets/js/pages/admin.js?v=20261214-marca-v2"></script>
+  <script defer src="assets/js/pages/admin-service-moderation.js?v=20261214-admin-v3"></script>
+  <script defer src="assets/js/pages/admin.js?v=20261214-admin-v3"></script>
   <script defer src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
   <script defer src="assets/js/ui/mobile-drawer-standard.js?v=20261212-old-review-removed-v1"></script>
   <script defer src="assets/js/ui/mobile-interaction-standard.js?v=20260428-v1"></script>

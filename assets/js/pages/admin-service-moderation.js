@@ -129,7 +129,7 @@
     if (!list) return;
     queueItems = Array.isArray(items) ? items : [];
     list.replaceChildren();
-    countNodes.forEach(function (node) { node.textContent = String(queueItems.length); });
+    countNodes.forEach(function (node) { node.textContent = String(queueItems.length); node.hidden = !queueItems.length; });
     if (!queueItems.length) {
       var empty = document.createElement('div');
       empty.className = 'admin-service-review__empty';

@@ -49,7 +49,6 @@ body[data-page="admin"] :is(
 }
 
 body[data-page="admin"] :is(
-  .admin-verification-details,
   .admin-verification-review__field,
   .admin-verification-review__section,
   .admin-table-wrap
@@ -58,7 +57,7 @@ body[data-page="admin"] :is(
   box-shadow: none;
 }
 
-body[data-page="admin"] :is(.admin-verification-details, .admin-verification-review__field) {
+body[data-page="admin"] :is(.admin-verification-review__field) {
   background: var(--admin-surface-muted);
 }
 
