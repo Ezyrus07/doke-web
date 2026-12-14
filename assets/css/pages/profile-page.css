@@ -92,7 +92,7 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-hero__cover-m
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-hero__identity,
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-hero__identity {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) fit-content(420px);
   gap: clamp(12px, 1.8vw, 22px);
   align-items: end;
   padding: 0 clamp(18px, 3vw, 34px) clamp(16px, 2.2vw, 26px);
@@ -191,6 +191,7 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-pro
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-actions,
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-skel-geom-profile-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
