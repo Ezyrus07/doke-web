@@ -1,23 +1,25 @@
--- Staging only. Uses one existing quoted order and rolls everything back.
+-- Staging only. Builds a quoted order from a requested one and rolls everything back.
 begin;
 
 do $test$
 declare
   v_order public.orders%rowtype;
-  v_amount integer;
+  v_amount integer := 12345;
   v_outsider uuid;
   v_result jsonb;
   v_actor uuid;
 begin
-  select o.* into v_order
-  from public.orders o
-  join public.budgets b on b.order_id = o.id and b.status = 'sent'
-  where o.status = 'quoted' and (b.valid_until is null or b.valid_until > now())
+  -- Fixture, undone by the rollback: one requested order gets a sent budget.
+  select o.* into v_order from public.orders o
+  join public.users u on u.id = o.client_id and u.status = 'active'
+  where o.status = 'requested' and o.professional_id is not null
+    and not exists (select 1 from public.budgets b where b.order_id = o.id)
+    and not exists (select 1 from public.payments p where p.order_id = o.id)
   limit 1;
-  if v_order.id is null then raise exception 'TEST_FIXTURE: no quoted order with a sent budget'; end if;
-
-  select amount_cents into v_amount from public.budgets
-  where order_id = v_order.id order by created_at desc limit 1;
+  if v_order.id is null then raise exception 'TEST_FIXTURE: no requested order'; end if;
+  insert into public.budgets (order_id, professional_id, amount_cents, status)
+  values (v_order.id, v_order.professional_id, v_amount, 'sent');
+  update public.orders set status = 'quoted' where id = v_order.id;
 
   select id into v_outsider from public.users
   where status = 'active' and id not in (v_order.client_id, v_order.professional_id) limit 1;
