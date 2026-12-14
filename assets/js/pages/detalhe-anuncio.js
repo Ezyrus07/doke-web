@@ -4,10 +4,6 @@
     return Number(value).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   };
 
-  const formatId = (value) => {
-    const id = String(value || '').replace(/^service[-_]?/i, '').replace(/[-_]/g, '').slice(0, 8).toUpperCase();
-    return id ? `ID: #${id}` : 'ID: #DOKE';
-  };
 
   const firstCount = (...values) => {
     for (const value of values) {
@@ -205,7 +201,13 @@
   const updateStats = (root, service) => {
     const stats = root.querySelectorAll('.ad-detail-stats li .ad-detail-stat-copy strong');
     const values = [service.views, service.likes, service.messages, service.saves].map((value) => Number(value) || 0);
-    stats.forEach((node, index) => { node.textContent = String(values[index] || 0); });
+    stats.forEach((node, index) => {
+      const value = values[index] || 0;
+      node.textContent = String(value);
+      node.closest('li').hidden = value === 0;
+    });
+    const list = root.querySelector('.ad-detail-stats');
+    if (list) list.hidden = !values.slice(0, stats.length).some(Boolean);
   };
 
   const updateDescription = (root, service) => {
@@ -226,21 +228,24 @@
     }
   };
 
+  const isInformed = (value) => !['', 'sob orçamento', 'não informado', 'não informada'].includes(String(value || '').trim().toLowerCase());
+
   const updateSpecs = (root, service) => {
     const specs = root.querySelector('.detail-spec-grid');
     if (!specs) return;
 
     const rows = Object.assign({
-      Categoria: service.category || 'Serviço',
-      'Materiais inclusos': service.specs?.['Materiais inclusos'] || 'Sob orçamento',
-      'Tipo de serviço': service.specs?.['Tipo de serviço'] || service.category || 'Serviço',
-      Garantia: service.specs?.Garantia || service.guarantee || 'Sob orçamento',
-      'Prazo médio': service.specs?.['Prazo médio'] || 'Sob orçamento',
-      Atendimento: service.specs?.Atendimento || service.location || 'Local a combinar'
+      'Materiais inclusos': '',
+      Garantia: service.guarantee || '',
+      'Prazo médio': ''
     }, service.specs || {});
+    // Categoria e cidade já aparecem no título e em Localização.
+    const informed = Object.entries(rows).filter(([label, value]) => !['Categoria', 'Tipo de serviço', 'Atendimento'].includes(label) && isInformed(value));
+    const section = specs.closest('.detail-section');
+    if (section) section.hidden = informed.length === 0;
 
     specs.textContent = '';
-    Object.entries(rows).slice(0, 6).forEach(([label, value]) => {
+    informed.slice(0, 6).forEach(([label, value]) => {
       const item = document.createElement('div');
       item.className = 'detail-spec';
       const labelNode = document.createElement('span');
@@ -273,13 +278,27 @@
     return String(value || '').split(/\n|;|,/).map((item) => item.trim()).filter(Boolean);
   };
 
+  const WEEK = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+  const groupSchedule = (schedule) => schedule.reduce((groups, item) => {
+    const day = WEEK.indexOf(item.day);
+    const name = item.label || item.day || 'Dia';
+    const last = groups[groups.length - 1];
+    if (last && day > 0 && day === last.lastDay + 1 && item.start === last.start && item.end === last.end) {
+      last.lastDay = day;
+      last.label = last.firstDay === 0 && day === 6 ? 'Todos os dias' : `${last.firstName} a ${name.toLowerCase()}`;
+    } else {
+      groups.push({ label: name, firstName: name, firstDay: day, lastDay: day, start: item.start, end: item.end });
+    }
+    return groups;
+  }, []);
+
   const updateAvailability = (root, service) => {
     const section = root.querySelector('[data-detail-availability-section]');
     const list = root.querySelector('[data-detail-availability-list]');
     if (!section || !list) return;
     const schedule = Array.isArray(service.availabilitySchedule) ? service.availabilitySchedule.filter((item) => item && item.start && item.end) : [];
     list.textContent = '';
-    schedule.forEach((item) => {
+    groupSchedule(schedule).forEach((item) => {
       const row = document.createElement('div');
       row.className = 'detail-availability-item';
       const day = document.createElement('strong');
@@ -501,9 +520,14 @@
     const compactMessageCta = root.querySelector('[data-detail-decision-message-cta]');
     if (compactMessageCta) compactMessageCta.href = getMessageHref(service);
 
-    const meta = root.querySelectorAll('.ad-action-card__meta dd');
-    if (meta[0]) meta[0].textContent = responseLabel;
-    if (meta[1]) meta[1].textContent = guaranteeLabel;
+    const meta = root.querySelector('.ad-action-card__meta');
+    if (meta) {
+      meta.querySelectorAll('dd').forEach((node, index) => {
+        const value = index === 0 ? responseLabel : guaranteeLabel;
+        node.textContent = value;
+        node.parentElement.hidden = !isInformed(value);
+      });
+    }
     updateOwnerDashboard(root, service);
   };
 
@@ -522,6 +546,8 @@
 
     setText(root, '.provider-card__identity p', service.verified ? 'Profissional verificado' : 'Profissional Doke');
 
+    const summaryBox = root.querySelector('.provider-card__summary');
+    if (summaryBox) summaryBox.hidden = !service.reviews && !Number(service.reviewsCount);
     const summary = root.querySelectorAll('.provider-card__summary .provider-card__stat');
     if (summary[0]) summary[0].textContent = `${formatRating(service.rating)} avaliação`;
     if (summary[1]) summary[1].textContent = service.reviews || `${service.reviewsCount || 0} avaliações`;
@@ -619,7 +645,6 @@
     setText(root, '.ad-detail-breadcrumb span:last-child', service.category || 'Detalhe do anúncio');
     setText(root, '.ad-detail-title-block .detail-eyebrow', service.category || 'Serviço Doke');
     setText(root, '#ad-detail-title', service.detailTitle || service.title || 'Serviço Doke');
-    setText(root, '.ad-detail-id', formatId(service.id));
     updateProviderLine(root, service);
     updateStats(root, service);
     document.title = `Kontrat | ${service.title || 'Detalhe do serviço'}`;

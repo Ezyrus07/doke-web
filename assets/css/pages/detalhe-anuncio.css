@@ -361,13 +361,6 @@ body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:is(
   text-decoration: none;
 }
 
-.ad-detail-id {
-  color: var(--color-text-muted, #70819a);
-  font-size: 0.82rem;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
 .ad-detail-stats {
   margin: 0;
   padding: 14px clamp(18px, 2vw, 24px) clamp(20px, 2vw, 24px);
@@ -803,10 +796,6 @@ body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:is(
   .ad-detail-stats {
     display: grid;
     align-items: start;
-  }
-
-  .ad-detail-id {
-    white-space: normal;
   }
 
   .detail-spec-grid,
@@ -2186,9 +2175,6 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
   body[data-page="detalhe-anuncio"] .ad-detail-provider-line {
   }
 
-  body[data-page="detalhe-anuncio"] .ad-detail-id {
-  }
-
   body[data-page="detalhe-anuncio"] .ad-detail-stats {
     font-size: 0.78rem;
   }
@@ -2703,18 +2689,6 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
     font-size: .82rem;
     line-height: 1.35;
     font-weight: 750;
-  }
-
-  body[data-page="detalhe-anuncio"] .ad-detail-id {
-    display: inline-flex;
-    width: auto;
-    margin-top: 8px;
-    padding: 4px 8px;
-    border-radius: var(--radius-pill);
-    background: rgba(29,100,177,.08);
-    color: var(--color-text-soft, #5f7390);
-    font-size: .76rem;
-    font-weight: var(--doke-type-weight-display);
   }
 
   body[data-page="detalhe-anuncio"] .ad-detail-stats {

@@ -204,15 +204,6 @@ body[data-page="detalhe-anuncio"] .ad-detail-provider-line {
   font-size: 0.9rem;
 }
 
-body[data-page="detalhe-anuncio"] .ad-detail-id {
-  justify-self: start;
-  padding: 7px 10px;
-  border-radius: var(--radius-pill);
-  background: #fff;
-  color: var(--color-primary-strong, #0b4f86);
-  box-shadow: var(--detail-control-shadow);
-}
-
 body[data-page="detalhe-anuncio"] .ad-detail-stats {
   padding: 14px clamp(20px, 2.4vw, 30px) clamp(22px, 2.5vw, 30px);
   border-top: 0;
@@ -292,6 +283,11 @@ body[data-page="detalhe-anuncio"] .ad-action-card__meta {
   background: var(--doke-surface-subtle, #f7fafd);
 }
 
+/* Sem nenhum item informado, a lista some (o hidden dela é usado pela visão do dono). */
+body[data-page="detalhe-anuncio"] .ad-action-card__meta:not(:has(> div:not([hidden]))) {
+  display: none;
+}
+
 body[data-page="detalhe-anuncio"] .ad-action-card__meta > div {
   padding: 10px 12px;
   border-radius: calc(var(--radius-base) - 2px);
@@ -336,10 +332,6 @@ body[data-page="detalhe-anuncio"] .provider-card__cta {
 @media (max-width: 760px) {
   body[data-page="detalhe-anuncio"] .ad-detail-title-block {
     gap: 12px;
-  }
-
-  body[data-page="detalhe-anuncio"] .ad-detail-id {
-    justify-self: start;
   }
 
   body[data-page="detalhe-anuncio"] .ad-detail-stats {
