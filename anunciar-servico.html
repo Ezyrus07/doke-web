@@ -13,7 +13,7 @@
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
 
-  <link rel="stylesheet" href="assets/css/pages/anunciar-servico-foundation.css?v=20261214-formularios-v3">
+  <link rel="stylesheet" href="assets/css/pages/anunciar-servico-foundation.css?v=20261214-anuncio-v1">
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
  <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20261213-janela-padrao-v3">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
@@ -77,7 +77,7 @@
             </section>
 
             <header class="post-service-intro doke-form-page-top" data-post-service-guard-ready hidden>
-              <h1 class="doke-form-page-title">ANUNCIAR SERVIÇO</h1>
+              <h1 class="doke-form-page-title">Anunciar serviço</h1>
               <p class="doke-form-page-description">Preencha os dados do serviço e envie seu anúncio para análise.</p>
             </header>
 
@@ -149,13 +149,13 @@
                       </label>
                       <fieldset class="post-service-field post-service-field--full post-service-availability doke-field" data-service-availability>
                         <legend>Disponibilidade semanal</legend>
-                        <p class="doke-form-hint">Informe os dias e intervalos em que normalmente aceita novos atendimentos. Você poderá ajustar a agenda depois.</p>
-                        <div class="post-service-availability__toolbar" aria-label="Aplicar horário em vários dias">
-                          <label><span class="doke-label">Início padrão</span><input class="doke-input" type="time" value="08:00" data-availability-template-start></label>
-                          <label><span class="doke-label">Fim padrão</span><input class="doke-input" type="time" value="18:00" data-availability-template-end></label>
-                          <button class="doke-btn doke-btn--ghost doke-btn--sm" type="button" data-availability-apply="weekdays">Aplicar de seg. a sex.</button>
-                          <button class="doke-btn doke-btn--primary doke-btn--sm" type="button" data-availability-apply="all">Aplicar em todos</button>
+                        <p class="doke-form-hint">Marque os dias em que você atende.</p>
+                        <div class="post-service-availability__toolbar" aria-label="Horário de atendimento">
+                          <label><span class="doke-label">Atendo das</span><input class="doke-input" type="time" value="08:00" data-availability-template-start></label>
+                          <label><span class="doke-label">Até</span><input class="doke-input" type="time" value="18:00" data-availability-template-end></label>
+                          <button class="doke-btn doke-btn--ghost doke-btn--sm" type="button" data-availability-apply="weekdays">Marcar seg. a sex.</button>
                         </div>
+                        <label class="post-service-availability__custom"><input class="doke-checkbox" type="checkbox" data-availability-custom><span>Horários diferentes por dia</span></label>
                         <div class="post-service-availability__list">
                           <div class="post-service-availability__row" data-availability-row>
                             <label class="post-service-availability__day"><input class="doke-checkbox" type="checkbox" name="availabilityDay" value="monday" data-availability-day><span>Segunda</span></label>
@@ -560,7 +560,7 @@
   <script src="assets/js/services/quote-template-ai-service.js?v=20260721-quote-template-ai-v1" defer></script>
   <script src="assets/js/pages/service-quote-template-builder.js?v=20260721-form-builder-controls-v5" defer></script>
   <script src="assets/js/pages/service-quote-template-ai.js?v=20260721-form-builder-controls-v5" defer></script>
-  <script src="assets/js/pages/service-form-experience.js?v=20260721-quote-template-ai-v1" defer></script>
+  <script src="assets/js/pages/service-form-experience.js?v=20261214-anuncio-v1" defer></script>
   <script defer src="assets/js/components/forms/form-guided-progress.js?v=20261206-guided-forms-r1"></script>
   <script src="assets/js/pages/anunciar-servico.js?v=20261206-guided-forms-r1" defer></script>
   <script src="assets/js/services/mock-data-service.js?v=20260501-stage31-domain-services" defer></script>

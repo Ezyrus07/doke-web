@@ -81,6 +81,11 @@ body[data-page="anunciar-servico"] .post-service-field--currency b { left: 11px;
 
 /* Availability is schedule data, not a stack of promotional cards. */
 body[data-page="anunciar-servico"] .post-service-availability { display: grid; gap: 12px; padding-top: 4px; }
+body[data-page="anunciar-servico"] .post-service-availability__custom { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 0.86rem; cursor: pointer; }
+/* Horário único: os dias ficam lado a lado, sem os campos por dia. */
+body[data-page="anunciar-servico"] .post-service-availability:not(:has([data-availability-custom]:checked)) .post-service-availability__list { display: flex; flex-wrap: wrap; gap: 8px; border: 0; border-radius: 0; background: transparent; }
+body[data-page="anunciar-servico"] .post-service-availability:not(:has([data-availability-custom]:checked)) .post-service-availability__row { display: flex; align-items: center; padding: 0 14px; border: var(--border-interactive); border-radius: 13px; }
+body[data-page="anunciar-servico"] .post-service-availability:not(:has([data-availability-custom]:checked)) .post-service-availability__row > label:not(.post-service-availability__day) { display: none; }
 body[data-page="anunciar-servico"] .post-service-availability__list { display: grid; gap: 0; border: 1px solid var(--listing-divider); border-radius: 14px; overflow: hidden; background: #fff; }
 body[data-page="anunciar-servico"] .post-service-availability__row { display: grid; grid-template-columns: minmax(130px, 0.8fr) repeat(2, minmax(118px, 0.55fr)); align-items: end; gap: 12px; padding: 12px 14px; border-radius: 0; background: #fff; }
 body[data-page="anunciar-servico"] .post-service-availability__row + .post-service-availability__row { border-top: 1px solid var(--listing-divider); }

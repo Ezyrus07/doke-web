@@ -310,12 +310,11 @@ body:is(
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ) :is(.become-pro-intro h1, .professional-verification-intro h1, .budget-intro h1, .news-page__intro h1, .help-center__intro h1, .post-service-intro h1) {
-  color: #2164a5;
+  color: var(--color-heading, #10233a);
   font-size: clamp(1.18rem, 1.36vw, 1.42rem);
   line-height: 1.08;
   letter-spacing: -0.035em;
   font-weight: 900;
-  text-transform: uppercase;
 }
 
 body:is(

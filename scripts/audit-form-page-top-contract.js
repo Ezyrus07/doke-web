@@ -43,8 +43,8 @@ for (const file of targets) {
   }
   titleMatches.forEach((match) => {
     const title = String(match[1] || '').trim();
-    if (title && title !== title.toLocaleUpperCase('pt-BR')) {
-      violations.push(`${file}: form page title must be uppercase`);
+    if (title && title === title.toLocaleUpperCase('pt-BR')) {
+      violations.push(`${file}: form page title must use sentence case`);
     }
   });
 

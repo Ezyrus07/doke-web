@@ -211,7 +211,7 @@ function createStorage() {
   const router = fs.readFileSync('assets/js/core/stable-shell-router.js', 'utf8');
   const hydration = fs.readFileSync('assets/js/core/page-hydration.js', 'utf8');
 
-  assert(html.includes('VERIFICAÇÃO DE IDENTIDADE'));
+  assert(html.includes('Verificação de identidade'));
   assert(html.includes('name="taxId"'));
   assert(html.includes('name="documentFront"'));
   assert(html.includes('name="selfieDocument"'));

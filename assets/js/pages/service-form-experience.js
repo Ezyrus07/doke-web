@@ -156,23 +156,63 @@
       root.dataset.priceMode = quoteOnly ? 'quote' : 'priced';
     };
 
-    const applyAvailabilityTemplate = (mode) => {
-      const start = root.querySelector('[data-availability-template-start]')?.value || '08:00';
-      const end = root.querySelector('[data-availability-template-end]')?.value || '18:00';
-      if (!start || !end || start >= end) throw new Error('Revise o intervalo padrão da disponibilidade.');
-      const weekdays = new Set(['monday', 'tuesday', 'wednesday', 'thursday', 'friday']);
+    // Um horário vale para todos os dias, salvo com "Horários diferentes por dia".
+    const customHours = () => root.querySelector('[data-availability-custom]');
+    const templateHours = () => [
+      root.querySelector('[data-availability-template-start]'),
+      root.querySelector('[data-availability-template-end]')
+    ];
+    const rowTimes = (checkbox) => [...(checkbox.closest('[data-availability-row]')?.querySelectorAll('[data-availability-time]') || [])];
+
+    const syncAvailabilityHours = () => {
+      if (customHours()?.checked) return;
+      const [start, end] = templateHours().map((input) => input?.value || '');
       root.querySelectorAll('[data-availability-day]').forEach((checkbox) => {
-        const shouldApply = mode === 'all' || weekdays.has(checkbox.value);
-        if (!shouldApply) return;
-        checkbox.checked = true;
-        const row = checkbox.closest('[data-availability-row]');
-        const times = row ? [...row.querySelectorAll('[data-availability-time]')] : [];
+        const times = rowTimes(checkbox);
         if (times[0]) times[0].value = start;
         if (times[1]) times[1].value = end;
-        syncAvailabilityRow(checkbox);
       });
-      store.schedule(serialize, 0);
-      window.dispatchEvent(new CustomEvent('doke:service-availability-applied', { detail: { mode, start, end } }));
+    };
+
+    // Ao reabrir um anúncio ou rascunho, mostra por dia só se os horários forem diferentes.
+    const readAvailabilityHours = () => {
+      const hours = [...root.querySelectorAll('[data-availability-day]:checked')].map((checkbox) => rowTimes(checkbox).map((input) => input.value));
+      if (!hours.length) return syncAvailabilityHours();
+      const differs = hours.some((pair) => pair.join() !== hours[0].join());
+      if (customHours()) customHours().checked = differs;
+      if (!differs) templateHours().forEach((input, index) => { if (input) input.value = hours[0][index] || ''; });
+      syncAvailabilityHours();
+    };
+
+    const markWeekdays = () => {
+      const weekdays = new Set(['monday', 'tuesday', 'wednesday', 'thursday', 'friday']);
+      root.querySelectorAll('[data-availability-day]').forEach((checkbox) => {
+        if (!weekdays.has(checkbox.value)) return;
+        checkbox.checked = true;
+        syncAvailabilityRow(checkbox);
+        checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    };
+
+    // Anúncio novo começa com o que o profissional já informou no perfil.
+    const prefillFromProfile = () => {
+      const repository = Doke.repositories?.professionalProfiles;
+      const userId = Doke.session?.getCurrentUser?.()?.id;
+      if (!userId || typeof repository?.getByUserId !== 'function') return;
+      Promise.resolve(repository.getByUserId(userId)).then((record) => {
+        const fields = record?.payload || {};
+        const values = {
+          category: fields.mainCategory,
+          specialty: String(fields.specialties || '').split(',')[0].trim().slice(0, 60),
+          serviceRegion: String(fields.serviceRegion || '').trim().slice(0, 80)
+        };
+        Object.entries(values).forEach(([name, value]) => {
+          const field = form.elements.namedItem(name);
+          if (!value || !field || field.value) return;
+          if (field.options && ![...field.options].some((option) => option.value === value)) return;
+          setNamedValue(name, value);
+        });
+      }).catch(() => {});
     };
 
     const restore = () => {
@@ -325,6 +365,7 @@
       existingImagesResolved = true;
       renderExistingMedia();
       root.querySelectorAll('[data-availability-day]').forEach((checkbox) => syncAvailabilityRow(checkbox));
+      syncAvailabilityHours();
       root.querySelectorAll('[data-post-check]').forEach((button) => {
         const active = button.dataset.defaultActive === 'true';
         button.classList.toggle('is-active', active);
@@ -425,6 +466,7 @@
         if (entry && times[1]) times[1].value = entry.end || '';
         syncAvailabilityRow(checkbox);
       });
+      readAvailabilityHours();
       managedExistingImages = Array.isArray(service.images)
         ? service.images.filter(Boolean).slice(0, 3)
         : (service.image ? [service.image] : []);
@@ -454,6 +496,7 @@
     form.addEventListener('input', () => store.schedule(serialize, 180));
     form.addEventListener('change', (event) => {
       if (event.target.matches('[data-availability-day]')) syncAvailabilityRow(event.target);
+      if (event.target.matches('[data-availability-day], [data-availability-custom], [data-availability-template-start], [data-availability-template-end]')) syncAvailabilityHours();
       if (event.target.matches('[name="priceType"]')) syncPriceMode();
       store.schedule(serialize, 180);
     });
@@ -477,11 +520,7 @@
         }
         return;
       }
-      const applyButton = event.target.closest('[data-availability-apply]');
-      if (applyButton) {
-        try { applyAvailabilityTemplate(applyButton.dataset.availabilityApply); }
-        catch (error) { window.dispatchEvent(new CustomEvent('doke:service-submit-error', { detail: { error } })); }
-      }
+      if (event.target.closest('[data-availability-apply]')) markWeekdays();
       if (event.target.closest('[data-post-check], [data-segment], [data-step-target], [data-step-next], [data-step-back]')) store.schedule(serialize, 180);
       if (event.target.closest('[data-segment="priceType"]')) window.setTimeout(syncPriceMode, 0);
     });
@@ -489,6 +528,10 @@
 
     root.querySelectorAll('[data-availability-day]').forEach((checkbox) => syncAvailabilityRow(checkbox));
     const draft = editMode ? null : restore();
+    if (!editMode) {
+      readAvailabilityHours();
+      prefillFromProfile();
+    }
     syncPriceMode();
     renderExistingMedia();
     setState('ready');
