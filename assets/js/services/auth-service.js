@@ -39,7 +39,7 @@
     if (!user) return null;
     const metadata = user.user_metadata || {};
     const appMetadata = user.app_metadata || {};
-    const name = normalizeText(metadata.name || metadata.full_name || user.email || 'Conta Doke');
+    const name = normalizeText(metadata.name || metadata.full_name || user.email || 'Conta Kontrat');
     const role = roleFromMetadata(user);
     const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join('') || 'DK';
     return {
@@ -358,7 +358,7 @@
   const updateAccountSurfaces = () => {
     const user = getCurrentUser();
     const authenticated = Boolean(user);
-    const displayName = authenticated ? getFirstName(user.name || user.email || 'Conta Doke') : 'Entrar';
+    const displayName = authenticated ? getFirstName(user.name || user.email || 'Conta Kontrat') : 'Entrar';
     const initials = authenticated ? user?.initials || user?.avatarInitials || 'DK' : 'DK';
     const avatarUrl = authenticated ? user?.profile?.avatarUrl || user?.avatarUrl || user?.avatar || '' : '';
     const roleLabel = authenticated ? getRoleLabel(user) : 'Conta';
@@ -373,7 +373,7 @@
 
     document.querySelectorAll('.home-side-meta__profile').forEach((element) => {
       element.hidden = false;
-      element.setAttribute('aria-label', authenticated ? 'Abrir menu da conta' : 'Entrar na Doke');
+      element.setAttribute('aria-label', authenticated ? 'Abrir menu da conta' : 'Entrar na Kontrat');
       element.dataset.authenticated = String(authenticated);
     });
 

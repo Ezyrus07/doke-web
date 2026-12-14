@@ -159,7 +159,7 @@
     await loadCoreScript('auth-route-map.js', function () {
       return Boolean(auth.routes && typeof auth.routes.getRoutePolicy === 'function');
     });
-    await loadCoreScript('route-guard.js', function () {
+    await loadCoreScript('route-guard.js?v=20261214-marca-v2', function () {
       return Boolean(auth.guard && typeof auth.guard.evaluate === 'function');
     });
     return auth.guard && typeof auth.guard.evaluate === 'function'
@@ -190,7 +190,7 @@
 
   async function ensureCardExperience() {
     ensureStyle('assets/css/core/card-experience.css', 'card-experience-style');
-    await loadCoreScript('card-experience.js', function () {
+    await loadCoreScript('card-experience.js?v=20261214-marca-v2', function () {
       return Boolean(
         Doke.cardExperience
         && Doke.cardExperience.version === CARD_EXPERIENCE_VERSION

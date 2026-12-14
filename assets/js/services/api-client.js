@@ -1,4 +1,4 @@
-import { createHttpClient } from './http-client.js';
+import { createHttpClient } from './http-client.js?v=20261214-marca-v2';
 import { getRuntimeFlags } from '../config/runtime-flags.js';
 
 export function createApiClient({ httpClient = createHttpClient(), flags = getRuntimeFlags() } = {}) {

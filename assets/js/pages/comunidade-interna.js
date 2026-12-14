@@ -651,7 +651,7 @@
     var title = String(raw.title || raw.name || '').trim();
     var id = String(raw.id || raw.community || raw.communityId || '').trim();
     if (!title && id) title = id.replace(/[-_]+/g, ' ').replace(/\b\w/g, function (letter) { return letter.toUpperCase(); });
-    if (!title) title = 'Comunidade Doke';
+    if (!title) title = 'Comunidade Kontrat';
     return {
       id: id || slugifyCommunity(title),
       title: title,
@@ -1311,7 +1311,7 @@
     if (!nextRecord) return null;
     var context = currentCommunityContext || getCommunityContextFromLocation();
     var id = String(nextRecord.id || context.id || slugifyCommunity(nextRecord.title || context.title)).trim();
-    var title = String(nextRecord.title || nextRecord.name || context.title || 'Comunidade Doke').trim();
+    var title = String(nextRecord.title || nextRecord.name || context.title || 'Comunidade Kontrat').trim();
     var communities = readLocalCommunities();
     var index = communities.findIndex(function (item) {
       return String(item.id || item.community || '').trim() === id;
@@ -2938,7 +2938,7 @@
 
   function applySavedCommunityRecord(record) {
     if (!record) return;
-    var nextTitle = String(record.title || record.name || currentChannelName || 'Comunidade Doke').trim();
+    var nextTitle = String(record.title || record.name || currentChannelName || 'Comunidade Kontrat').trim();
     currentChannelName = nextTitle;
     root.dataset.communityTitle = nextTitle;
     if (channelTitle) channelTitle.textContent = nextTitle;
@@ -3162,7 +3162,7 @@
   async function notifyAnnouncementChannel(messageRecord, channel) {
     if (!messageRecord || !channel || channel.type !== 'announcements') return;
     var currentKey = getCurrentAccountKey();
-    var communityTitle = String(messageRecord.communityTitle || root.dataset.communityTitle || 'Comunidade Doke');
+    var communityTitle = String(messageRecord.communityTitle || root.dataset.communityTitle || 'Comunidade Kontrat');
     var members = getCommunityMembers();
     await Promise.all(members.filter(function (member) {
       var accountKey = getMemberAccountKey(member);
@@ -3631,7 +3631,7 @@
   async function notifyMessageMentions(messageRecord, channel) {
     if (!messageRecord || !channel || !Array.isArray(messageRecord.mentions) || !messageRecord.mentions.length) return;
     var recipients = getMentionRecipients(messageRecord, channel);
-    var communityTitle = String(messageRecord.communityTitle || root.dataset.communityTitle || 'Comunidade Doke');
+    var communityTitle = String(messageRecord.communityTitle || root.dataset.communityTitle || 'Comunidade Kontrat');
     await Promise.all(recipients.map(function (member) {
       var accountKey = getMemberAccountKey(member);
       return createCommunityNotification({
@@ -3689,7 +3689,7 @@
       operationId: operationId,
       schemaVersion: 2,
       communityId: getCurrentCommunityId(),
-      communityTitle: root.dataset.communityTitle || (currentCommunityContext && currentCommunityContext.title) || 'Comunidade Doke',
+      communityTitle: root.dataset.communityTitle || (currentCommunityContext && currentCommunityContext.title) || 'Comunidade Kontrat',
       channelId: currentChannelId || 'geral',
       channelName: currentChannelName || 'Comunidade',
       type: type,
@@ -5874,7 +5874,7 @@ function clearRenderedLocalMessages() {
       event.preventDefault();
       if (!canCommunity('editCommunity')) return;
       var record = ensureCurrentCommunityRecord() || {};
-      var title = String(manageName && manageName.value || record.title || currentChannelName || 'Comunidade Doke').trim();
+      var title = String(manageName && manageName.value || record.title || currentChannelName || 'Comunidade Kontrat').trim();
       if (!title) {
         setPanelFeedback(manageFeedback, 'Informe um nome válido para a comunidade.');
         return;

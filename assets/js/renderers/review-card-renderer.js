@@ -21,7 +21,7 @@
     if (!dom) throw new Error('Doke.dom is required before review-card-renderer.js');
     review = review || {};
 
-    var author = review.authorName || review.author || 'Cliente Doke';
+    var author = review.authorName || review.author || 'Cliente Kontrat';
     var value = ratingValue(review.rating);
 
     return dom.create('article', {
@@ -69,7 +69,7 @@
         dom.create('div', {
           className: 'profile-review-card__footer',
           children: [
-            dom.create('span', { text: review.serviceTitle || 'Serviço Doke', attrs: { 'data-review-service-title': '' } }),
+            dom.create('span', { text: review.serviceTitle || 'Serviço Kontrat', attrs: { 'data-review-service-title': '' } }),
             dom.create('span', { text: review.dateLabel || review.createdAt || '', attrs: { 'data-review-date': '' } })
           ]
         })

@@ -265,7 +265,7 @@
       status: normalizeText(notification.status || ''),
       category: category,
       title: normalizeText(notification.title || (category === 'messages' ? 'Nova mensagem' : category === 'orders' ? 'Atualização de pedido' : 'Nova notificação')),
-      body: normalizeText(notification.body || notification.description || 'Há uma nova atualização no Doke.'),
+      body: normalizeText(notification.body || notification.description || 'Há uma nova atualização no Kontrat.'),
       orderId: normalizeText(notification.orderId || ''),
       conversationId: normalizeText(notification.conversationId || ''),
       messageId: normalizeText(notification.messageId || ''),
@@ -311,7 +311,7 @@
       var paymentHeld = ['paid', 'confirmed', 'held', 'released'].indexOf(paymentStatus) !== -1;
       title = paymentHeld ? 'Pagamento em garantia' : 'Proposta aprovada';
       body = paymentHeld
-        ? 'O pagamento de "' + (order.serviceTitle || order.title || 'Pedido') + '" foi confirmado e está protegido pela Doke.'
+        ? 'O pagamento de "' + (order.serviceTitle || order.title || 'Pedido') + '" foi confirmado e está protegido pela Kontrat.'
         : 'A proposta de "' + (order.serviceTitle || order.title || 'Pedido') + '" foi aprovada. O pagamento continua pendente.';
       targetUrl = 'mensagens.html?order=' + encodeURIComponent(order.id || '');
       actionLabel = 'Abrir conversa';
@@ -504,7 +504,7 @@
     title.textContent = event.title || 'Nova atualização';
 
     var body = documentRef.createElement('span');
-    body.textContent = event.body || 'Há uma nova atualização no Doke.';
+    body.textContent = event.body || 'Há uma nova atualização no Kontrat.';
 
     copy.append(title, body);
 

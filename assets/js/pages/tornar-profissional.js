@@ -274,7 +274,7 @@
           if (!saved) return;
         }
         const navigate = window.Doke?.navigation?.go || window.DokeNavigate;
-        if (typeof navigate !== 'function') throw new Error('Doke navigation lifecycle is unavailable.');
+        if (typeof navigate !== 'function') throw new Error('Kontrat navigation lifecycle is unavailable.');
         await navigate(target, { source: 'tornar-profissional-exit' });
       } finally {
         exitButton.removeAttribute('aria-busy');

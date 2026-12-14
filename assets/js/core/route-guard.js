@@ -92,13 +92,13 @@
       suspended: {
         eyebrow: 'Conta suspensa',
         title: 'O acesso à conta está temporariamente bloqueado',
-        description: 'Consulte o suporte da Doke para entender o status da sua conta.',
+        description: 'Consulte o suporte da Kontrat para entender o status da sua conta.',
         primaryHref: redirects.help,
         primaryLabel: 'Abrir ajuda'
       },
       disabled: {
         eyebrow: 'Conta desativada',
-        title: 'Esta conta não pode acessar a Doke',
+        title: 'Esta conta não pode acessar a Kontrat',
         description: 'Consulte o suporte caso acredite que isso seja um engano.',
         primaryHref: redirects.help,
         primaryLabel: 'Abrir ajuda'

@@ -133,7 +133,7 @@
       payload: {
         mainCategory: 'Pintura e acabamento',
         specialties: 'Pintura residencial, acabamento e pequenos reparos',
-        shortBio: 'Profissional Doke especializado em pintura residencial.',
+        shortBio: 'Profissional Kontrat especializado em pintura residencial.',
         serviceRegion: 'Salvador e região',
         experienceYears: '5+',
         truthConfirmed: true,

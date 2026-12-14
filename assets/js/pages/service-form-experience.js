@@ -310,7 +310,7 @@
         })(),
         professionalId: core.normalize(currentUser?.id || currentUser?.userId),
         providerId: core.normalize(currentUser?.id || currentUser?.userId),
-        providerName: core.normalize(currentUser?.name || currentUser?.displayName) || 'Profissional Doke',
+        providerName: core.normalize(currentUser?.name || currentUser?.displayName) || 'Profissional Kontrat',
         status: existingService?.status || 'draft',
         moderationStatus: existingService?.approvedVersionId ? 'changes_pending_review' : 'pending_review',
         createdAt: existingService?.createdAt || new Date().toISOString()

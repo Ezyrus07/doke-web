@@ -13,12 +13,12 @@
   var CATALOG_MODULES = [
     {
       key: 'services-repository',
-      src: 'assets/js/repositories/services-repository.js?v=20261212-mobile-adcard-v1',
+      src: 'assets/js/repositories/services-repository.js?v=20261214-marca-v2',
       ready: function () { return Boolean(Doke.repositories && Doke.repositories.services); }
     },
     {
       key: 'services-service',
-      src: 'assets/js/services/services-service.js?v=20260720-moderation-flow-v1',
+      src: 'assets/js/services/services-service.js?v=20261214-marca-v2',
       ready: function () { return Boolean(Doke.services && Doke.services.services); }
     }
   ];

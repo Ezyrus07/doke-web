@@ -87,7 +87,7 @@
       channelUpdates: true
     }),
     support: Object.freeze({
-      preferredChannel: 'Chat Doke',
+      preferredChannel: 'Chat Kontrat',
       topic: 'Pedido ou orçamento',
       contactEmail: '',
       message: '',

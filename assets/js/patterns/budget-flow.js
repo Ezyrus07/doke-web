@@ -470,7 +470,7 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
       }
 
       selectedService = serviceItem;
-      provider = serviceItem.providerName || serviceItem.professionalName || "Profissional Doke";
+      provider = serviceItem.providerName || serviceItem.professionalName || "Profissional Kontrat";
       service = normalizeBudgetLabel(serviceItem.title || serviceItem.detailTitle || serviceItem.category || "Serviço selecionado");
       professionalId = serviceItem.professionalId || serviceItem.providerId || serviceItem.ownerId || professionalId;
       professionalProfileId = serviceItem.professionalProfileId || serviceItem.profileId || "";

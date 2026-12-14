@@ -101,7 +101,7 @@
   function navigateTo(href, options) {
     var navigation = Doke.navigation && Doke.navigation.go || window.DokeNavigate;
     if (typeof navigation !== 'function') {
-      throw new Error('Doke navigation lifecycle is unavailable.');
+      throw new Error('Kontrat navigation lifecycle is unavailable.');
     }
     return navigation(href, Object.assign({ source: 'mobile-app-shell' }, options || {}));
   }

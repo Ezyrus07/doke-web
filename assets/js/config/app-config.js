@@ -1,5 +1,5 @@
 export const appConfig = Object.freeze({
-  appName: 'Doke',
+  appName: 'Kontrat',
   environment: 'static',
   apiBaseUrl: '',
   dataProvider: 'mock',

@@ -57,7 +57,7 @@
   const getOwnerSyncPresentation = (service) => {
     const syncStatus = String(service?.syncStatus || '').trim().toLowerCase();
     if (syncStatus === 'synced' || service?.remoteId) {
-      return { label: 'Sincronizado', tone: 'success', detail: 'O anúncio está salvo no catálogo compartilhado da Doke.' };
+      return { label: 'Sincronizado', tone: 'success', detail: 'O anúncio está salvo no catálogo compartilhado da Kontrat.' };
     }
     if (syncStatus === 'pending' || service?.syncError) {
       return {
@@ -193,7 +193,7 @@
 
     const link = document.createElement('a');
     link.href = service.providerId ? `perfil.html?id=${encodeURIComponent(service.providerId)}` : 'perfil.html';
-    link.textContent = service.providerName || 'Profissional Doke';
+    link.textContent = service.providerName || 'Profissional Kontrat';
 
     replaceChildrenText(line, ['Por ', link]);
   };
@@ -362,7 +362,7 @@
       : moderation === 'changes_pending_review'
         ? 'As alterações estão em análise. A última versão aprovada continua pública.'
         : moderation === 'changes_required'
-          ? `A Doke solicitou ajustes${service.reviewReason ? `: ${service.reviewReason}` : '.'}`
+          ? `A Kontrat solicitou ajustes${service.reviewReason ? `: ${service.reviewReason}` : '.'}`
           : moderation === 'rejected'
             ? `Este anúncio não foi aprovado${service.reviewReason ? `: ${service.reviewReason}` : '.'}`
             : status === 'archived'
@@ -541,10 +541,10 @@
     const title = root.querySelector('#provider-card-title');
     if (title) {
       const verified = service.verified ? ' ✓' : '';
-      title.textContent = `${service.providerName || 'Profissional Doke'}${verified}`;
+      title.textContent = `${service.providerName || 'Profissional Kontrat'}${verified}`;
     }
 
-    setText(root, '.provider-card__identity p', service.verified ? 'Profissional verificado' : 'Profissional Doke');
+    setText(root, '.provider-card__identity p', service.verified ? 'Profissional verificado' : 'Profissional Kontrat');
 
     const summaryBox = root.querySelector('.provider-card__summary');
     if (summaryBox) summaryBox.hidden = !service.reviews && !Number(service.reviewsCount);
@@ -643,8 +643,8 @@
     root.dataset.serviceId = service.id || '';
     updateGallery(root, service);
     setText(root, '.ad-detail-breadcrumb span:last-child', service.category || 'Detalhe do anúncio');
-    setText(root, '.ad-detail-title-block .detail-eyebrow', service.category || 'Serviço Doke');
-    setText(root, '#ad-detail-title', service.detailTitle || service.title || 'Serviço Doke');
+    setText(root, '.ad-detail-title-block .detail-eyebrow', service.category || 'Serviço Kontrat');
+    setText(root, '#ad-detail-title', service.detailTitle || service.title || 'Serviço Kontrat');
     updateProviderLine(root, service);
     updateStats(root, service);
     document.title = `Kontrat | ${service.title || 'Detalhe do serviço'}`;

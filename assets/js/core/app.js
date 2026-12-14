@@ -108,7 +108,7 @@ const getSavedProfessionalIdentity = () => {
   return {
     name,
     baseCity,
-    handle: normalizeIdentityText(profile.handle || user.handle) || handleFromIdentityName(name || "Doke Pro"),
+    handle: normalizeIdentityText(profile.handle || user.handle) || handleFromIdentityName(name || "Kontrat Pro"),
     initials: normalizeIdentityText(profile.initials || user.initials) || initialsFromIdentityName(name)
   };
 };
@@ -1219,22 +1219,22 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/search-data.js",
     "assets/js/pages/home/before-after.js",
     "assets/js/pages/home/workers.js",
-    "assets/js/pages/search-results.js"
+    "assets/js/pages/search-results.js?v=20261214-marca-v2"
   ],
   "/pedidos.html": ["assets/js/pages/pedidos.js"],
-  "/mensagens.html": ["assets/js/pages/mensagens.js"],
+  "/mensagens.html": ["assets/js/pages/mensagens.js?v=20261214-marca-v2"],
   "/notificacoes.html": ["assets/js/pages/notificacoes.js"],
   "/novidades.html": ["assets/js/pages/novidades.js"],
   "/ajuda.html": ["assets/js/pages/ajuda.js"],
-  "/carteira.html": ["assets/js/pages/carteira.js"],
-  "/admin.html": ["assets/js/pages/admin.js?v=20261214-admin-v1"],
-  "/admin-pedidos-operacao.html": ["assets/js/repositories/order-event-operations-repository.js", "assets/js/pages/admin-order-operations.js"],
-  "/comunidade.html": ["assets/js/pages/comunidade.js"],
-  "/comunidade-interna.html": ["assets/js/pages/comunidade-interna.js"],
+  "/carteira.html": ["assets/js/pages/carteira.js?v=20261214-marca-v2"],
+  "/admin.html": ["assets/js/pages/admin.js?v=20261214-marca-v2"],
+  "/admin-pedidos-operacao.html": ["assets/js/repositories/order-event-operations-repository.js", "assets/js/pages/admin-order-operations.js?v=20261214-marca-v2"],
+  "/comunidade.html": ["assets/js/pages/comunidade.js?v=20261214-marca-v2"],
+  "/comunidade-interna.html": ["assets/js/pages/comunidade-interna.js?v=20261214-marca-v2"],
   "/perfil.html": ["assets/js/controllers/perfil-controller.js"],
-  "/detalhe-anuncio.html": ["assets/js/pages/detalhe-anuncio.js?v=20261214-marca-v1"],
-  "/orcamento.html": ["assets/js/pages/orcamento.js"],
-  "/tornar-profissional.html": ["assets/js/pages/tornar-profissional.js?v=20261214-endereco-v1"],
+  "/detalhe-anuncio.html": ["assets/js/pages/detalhe-anuncio.js?v=20261214-marca-v2"],
+  "/orcamento.html": ["assets/js/pages/orcamento.js?v=20261214-marca-v2"],
+  "/tornar-profissional.html": ["assets/js/pages/tornar-profissional.js?v=20261214-marca-v2"],
   "/verificacao-profissional.html": ["assets/js/pages/verificacao-profissional.js?v=20261214-endereco-v1"]
 };
 

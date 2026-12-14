@@ -35,7 +35,7 @@
   };
 
   const reasonMessage = (reason) => {
-    if (reason === 'reserved') return 'Esse usuário é reservado pela Doke. Escolha outro.';
+    if (reason === 'reserved') return 'Esse usuário é reservado pela Kontrat. Escolha outro.';
     if (reason === 'taken') return 'Esse usuário já está em uso. Escolha outro.';
     if (reason === 'authority_unavailable') return 'Não foi possível verificar o usuário agora. Aguarde um instante e tente novamente.';
     return 'Use de 3 a 30 caracteres: letras, números, ponto ou underline.';

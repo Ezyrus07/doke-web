@@ -261,7 +261,7 @@
       action: row.action || metadata.action || '',
       actorId: row.actor_id || metadata.actorId || '',
       actorRole: row.actor_role || metadata.actorRole || '',
-      actorName: metadata.actorName || 'Suporte Doke',
+      actorName: metadata.actorName || 'Suporte Kontrat',
       transactionId: metadata.transactionId || '',
       disputeId: metadata.disputeId || '',
       orderId: metadata.orderId || '',

@@ -112,7 +112,7 @@
     var role = normalizePublicProfileRole(roleRow && roleRow.role);
     if (!userId || userId !== roleUserId || !role) return null;
 
-    var name = normalizeText(profileRow.display_name, 80) || 'Perfil Doke';
+    var name = normalizeText(profileRow.display_name, 80) || 'Perfil Kontrat';
     var handle = normalizeHandle(profileRow.username || '');
     return Object.freeze({
       id: userId,

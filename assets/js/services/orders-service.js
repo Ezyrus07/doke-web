@@ -751,7 +751,7 @@ function extractIdempotencyKey(payload, options) {
   }
 
   function getInitials(value) {
-    return String(value || 'Doke')
+    return String(value || 'Kontrat')
       .trim()
       .split(/\s+/)
       .filter(Boolean)
@@ -886,8 +886,8 @@ function extractIdempotencyKey(payload, options) {
     var createdAt = nowIso();
     return Object.assign({}, payload, {
       clientId: user.id,
-      clientName: user.name || 'Cliente Doke',
-      clientInitials: user.initials || user.avatarInitials || getInitials(user.name || 'Cliente Doke'),
+      clientName: user.name || 'Cliente Kontrat',
+      clientInitials: user.initials || user.avatarInitials || getInitials(user.name || 'Cliente Kontrat'),
       status: payload.status || 'pending',
       statusLabel: payload.statusLabel || 'Aguardando resposta',
       nextAction: payload.nextAction || 'Acompanhar pedido',
@@ -953,8 +953,8 @@ function extractIdempotencyKey(payload, options) {
     var order = repository.normalize(Object.assign({}, payload, {
       id: payload.id || createOrderId(),
       clientId: user.id,
-      clientName: user.name || 'Cliente Doke',
-      clientInitials: user.initials || user.avatarInitials || getInitials(user.name || 'Cliente Doke'),
+      clientName: user.name || 'Cliente Kontrat',
+      clientInitials: user.initials || user.avatarInitials || getInitials(user.name || 'Cliente Kontrat'),
       status: 'pending',
       statusLabel: 'Aguardando resposta',
       nextAction: 'Acompanhar pedido',
@@ -1699,8 +1699,8 @@ function extractIdempotencyKey(payload, options) {
           chargeStatus: 'pending',
           chargeCreatedAt: chargeCreatedAt,
           paymentStatus: 'pending',
-          body: normalizeText(payload.messageText || '') || 'Cobrança enviada. Realize o pagamento pela Doke para registrar a transação com segurança.',
-          text: normalizeText(payload.messageText || '') || 'Cobrança enviada. Realize o pagamento pela Doke para registrar a transação com segurança.',
+          body: normalizeText(payload.messageText || '') || 'Cobrança enviada. Realize o pagamento pela Kontrat para registrar a transação com segurança.',
+          text: normalizeText(payload.messageText || '') || 'Cobrança enviada. Realize o pagamento pela Kontrat para registrar a transação com segurança.',
           amount: approvedAmount,
           installments: installments,
           paid: false,
@@ -1789,7 +1789,7 @@ function extractIdempotencyKey(payload, options) {
       idempotencyKey: extractIdempotencyKey(payload),
       amount: normalizeText(payload.amount || payload.budget || ''),
       budget: normalizeText(payload.amount || payload.budget || ''),
-      payment: payload.installments || 'Pagamento seguro pela Doke',
+      payment: payload.installments || 'Pagamento seguro pela Kontrat',
       installments: payload.installments || '',
       proposalMessageId: normalizeText(payload.proposalMessageId || ''),
       proposalCreatedAt: normalizeText(payload.proposalCreatedAt || ''),
@@ -1959,7 +1959,7 @@ function extractIdempotencyKey(payload, options) {
         paymentConfirmedAt: order.paymentConfirmedAt || confirmedAt,
         paymentConfirmedBy: actor.id,
         walletTransactionId: normalizeText(payload.walletTransactionId || order.walletTransactionId || ''),
-        detailFlow: payload.detailFlow || 'Pagamento confirmado e mantido em garantia pela Doke enquanto o serviço está em andamento.',
+        detailFlow: payload.detailFlow || 'Pagamento confirmado e mantido em garantia pela Kontrat enquanto o serviço está em andamento.',
         nextAction: payload.nextAction || 'Acompanhar atendimento',
         updatedAt: confirmedAt
       });

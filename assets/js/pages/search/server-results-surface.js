@@ -161,7 +161,7 @@
       canonical: !fixture,
       label: fixture
         ? 'Anúncios disponíveis no catálogo deste ambiente.'
-        : 'Anúncios carregados do catálogo oficial da Doke.'
+        : 'Anúncios carregados do catálogo oficial da Kontrat.'
     });
   }
 

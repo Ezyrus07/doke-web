@@ -295,7 +295,7 @@
     const order = currentOrder || {};
     const conversation = currentConversation || {};
     const charge = currentCharge || {};
-    const providerName = order.providerName || order.professionalName || conversation.peerName || conversation.name || 'Profissional Doke';
+    const providerName = order.providerName || order.professionalName || conversation.peerName || conversation.name || 'Profissional Kontrat';
     const serviceTitle = order.serviceTitle || order.title || conversation.order?.title || 'Pedido de serviço';
     const amount = charge.amount || order.proposalAmount || order.budget || 'R$ 280,00';
     const installments = charge.installments || order.proposalInstallments || order.payment || 'À vista';
@@ -553,7 +553,7 @@
     if (modalTotal) modalTotal.textContent = formattedTotal;
     if (receiptTotal) receiptTotal.textContent = formattedTotal;
     if (pixCode) {
-      const orderCode = getOrderCode(currentOrder || {}).replace(/[^A-Z0-9]/gi, '').toUpperCase() || 'DOKE';
+      const orderCode = getOrderCode(currentOrder || {}).replace(/[^A-Z0-9]/gi, '').toUpperCase() || 'KONTRAT';
       pixCode.textContent = `DOKE-PIX-${orderCode}-${total.toFixed(2)}`;
     }
     updateWalletMethodCopy();
@@ -588,9 +588,9 @@
         title: 'Débito em uma única cobrança',
         copy: 'Adicione um cartão para concluir o pagamento à vista.'
       },
-      'Saldo Doke': {
+      'Saldo Kontrat': {
         title: 'Use o saldo da sua carteira',
-        copy: 'O valor será debitado do seu saldo Doke após a confirmação.'
+        copy: 'O valor será debitado do seu saldo Kontrat após a confirmação.'
       }
     };
     const detail = methodDetails[method] || methodDetails.Pix;
@@ -613,7 +613,7 @@
   }
 
   function updateWalletMethodCopy() {
-    if (selectedMethod !== 'Saldo Doke' || !methodCopy) return;
+    if (selectedMethod !== 'Saldo Kontrat' || !methodCopy) return;
     const total = getCurrentTotal();
     if (!walletBalanceLoaded) {
       methodCopy.textContent = 'Validando saldo disponível na sua carteira.';
@@ -649,7 +649,7 @@
   }
 
   function validateSelectedMethod() {
-    if (!isCardMethod(selectedMethod) && selectedMethod !== 'Saldo Doke') return true;
+    if (!isCardMethod(selectedMethod) && selectedMethod !== 'Saldo Kontrat') return true;
 
     if (isCardMethod(selectedMethod) && !cardFormOpen) {
       showError('Adicione um cartão para continuar com essa forma de pagamento.');
@@ -657,15 +657,15 @@
       return false;
     }
 
-    if (selectedMethod === 'Saldo Doke') {
+    if (selectedMethod === 'Saldo Kontrat') {
       const total = getCurrentTotal();
       if (!walletBalanceLoaded) {
-        showError('Ainda estamos validando seu saldo Doke. Tente novamente em alguns segundos.');
+        showError('Ainda estamos validando seu saldo Kontrat. Tente novamente em alguns segundos.');
         loadWalletBalance();
         return false;
       }
       if (walletBalance < total) {
-        showError(`Saldo Doke insuficiente. Disponível: ${formatCurrency(walletBalance || 0)}. Total: ${formatCurrency(total)}.`);
+        showError(`Saldo Kontrat insuficiente. Disponível: ${formatCurrency(walletBalance || 0)}. Total: ${formatCurrency(total)}.`);
         return false;
       }
     }

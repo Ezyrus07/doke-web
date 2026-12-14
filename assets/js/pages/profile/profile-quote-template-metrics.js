@@ -56,9 +56,9 @@
 
     function sourceLabel(metric) {
       var map = {
-        preset: 'Modelo da Doke',
-        preset_customized: 'Modelo Doke personalizado',
-        preset_ai_customized: 'Modelo Doke otimizado com IA',
+        preset: 'Modelo da Kontrat',
+        preset_customized: 'Modelo Kontrat personalizado',
+        preset_ai_customized: 'Modelo Kontrat otimizado com IA',
         personal_template: 'Modelo pessoal',
         personal_template_customized: 'Modelo pessoal personalizado',
         personal_template_ai_customized: 'Modelo pessoal otimizado com IA',

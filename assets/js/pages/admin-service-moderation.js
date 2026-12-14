@@ -36,7 +36,7 @@
     var mode = clean(snapshot && snapshot.quoteMode).toLowerCase();
     if (mode === 'custom') return 'Formulário personalizado';
     if (mode === 'disabled') return 'Somente conversa';
-    return 'Modelo Doke';
+    return 'Modelo Kontrat';
   }
 
   function changeClassLabel(value) {
@@ -90,7 +90,7 @@
     var heading = document.createElement('div');
     appendText(heading, 'span', 'admin-service-review__eyebrow', sourceLabel(item.source) + ' · versão ' + clean(item.versionNumber));
     appendText(heading, 'h3', 'admin-service-review__title', snapshot.title || item.currentTitle || 'Anúncio sem título');
-    appendText(heading, 'p', 'admin-service-review__professional', (item.professionalName || 'Profissional Doke') + (item.professionalEmail ? ' · ' + item.professionalEmail : ''));
+    appendText(heading, 'p', 'admin-service-review__professional', (item.professionalName || 'Profissional Kontrat') + (item.professionalEmail ? ' · ' + item.professionalEmail : ''));
     var badge = appendText(header, 'span', 'admin-service-review__badge', changeClassLabel(item.changeClass));
     badge.dataset.tone = clean(item.changeClass) || 'major';
     header.insertBefore(heading, badge);

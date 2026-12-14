@@ -398,7 +398,7 @@
 
     const getTransactionCardContext = (type, transaction) => {
       if (type === 'withdraw') return transaction.status === 'completed' ? 'Saque concluído' : transaction.status === 'declined' || transaction.status === 'rejected' ? 'Saque recusado' : 'Saque solicitado';
-      if (type === 'fee') return 'Taxa Doke aplicada';
+      if (type === 'fee') return 'Taxa Kontrat aplicada';
       if (type === 'refund') return 'Reembolso registrado';
       if (type === 'held') return 'Pagamento em garantia';
       return 'Pedido concluído';
@@ -428,7 +428,7 @@
     };
 
     const getReceiptCode = (transaction) => {
-      const base = transaction?.reference || transaction?.id || 'DOKE';
+      const base = transaction?.reference || transaction?.id || 'KONTRAT';
       return String(base).toUpperCase().replace(/[^A-Z0-9-]+/g, '').slice(0, 24) || 'DOKE-RECIBO';
     };
 
@@ -475,9 +475,9 @@
       element.dataset.transactionReceiptUrl = receiptUrl;
       element.dataset.transactionKind = type === 'income' ? 'Entrada' : type === 'held' ? 'Saldo em garantia' : type === 'fee' ? 'Taxa' : type === 'refund' ? 'Reembolso' : 'Saque';
       element.dataset.transactionKindDetail = type === 'withdraw' ? 'Saque para conta bancária' : type === 'held' ? 'Recebível em garantia' : type === 'fee' ? 'Taxa de serviço' : type === 'refund' ? 'Devolução ao cliente' : 'Recebível liberado';
-      element.dataset.transactionMethod = transaction.method || (type === 'withdraw' ? 'Transferência bancária mockada' : 'Recebimento pela Doke');
+      element.dataset.transactionMethod = transaction.method || (type === 'withdraw' ? 'Transferência bancária mockada' : 'Recebimento pela Kontrat');
       element.dataset.transactionReference = transaction.reference || transaction.orderId || transaction.id || '';
-      element.dataset.transactionDestination = type === 'withdraw' ? (transaction.destination || transaction.method || getBankDestination(currentBankAccount)) : type === 'refund' ? 'Cliente' : (transaction.orderId ? 'Pedido ' + transaction.orderId : 'Carteira Doke');
+      element.dataset.transactionDestination = type === 'withdraw' ? (transaction.destination || transaction.method || getBankDestination(currentBankAccount)) : type === 'refund' ? 'Cliente' : (transaction.orderId ? 'Pedido ' + transaction.orderId : 'Carteira Kontrat');
       element.dataset.transactionNote = transaction.note || transaction.releaseReason || (type === 'withdraw' ? 'Transferência vinculada à conta de recebimento cadastrada.' : 'Valor vinculado a pedido, pagamento e avaliação do atendimento.');
       element.dataset.transactionReleaseReason = transaction.releaseReason || transaction.statusReason || '';
       element.dataset.transactionReleaseLabel = transaction.releaseLabel || transaction.statusLabel || '';
@@ -905,7 +905,7 @@
         amount: item?.netAmount ?? transaction.amount ?? 0,
         orderId: item?.orderId || transaction.orderId || '',
         reference: item?.reference || transaction.reference || '',
-        method: transaction.method || 'Recebimento pela Doke',
+        method: transaction.method || 'Recebimento pela Kontrat',
         note: item?.statusDetail || item?.releaseReason || transaction.note || 'Recebível vinculado ao fluxo de repasse.',
         releaseState: item?.releaseState || item?.status || transaction.releaseState || '',
         releaseLabel: item?.releaseLabel || item?.statusLabel || transaction.releaseLabel || '',
@@ -1375,9 +1375,9 @@
       setTransactionReceiptText('gross', transactionElement.dataset.transactionGross || 'R$ 0,00');
       setTransactionReceiptText('fee', transactionElement.dataset.transactionFee || 'R$ 0,00');
       setTransactionReceiptText('net', transactionElement.dataset.transactionReceiptNet || transactionElement.dataset.transactionReceiptAmount || 'R$ 0,00');
-      setTransactionReceiptText('method', transactionElement.dataset.transactionMethod || 'Carteira Doke');
+      setTransactionReceiptText('method', transactionElement.dataset.transactionMethod || 'Carteira Kontrat');
       setTransactionReceiptText('date', transactionElement.dataset.transactionDate || 'Agora');
-      setTransactionReceiptText('destination', transactionElement.dataset.transactionDestination || 'Carteira Doke');
+      setTransactionReceiptText('destination', transactionElement.dataset.transactionDestination || 'Carteira Kontrat');
       setTransactionReceiptText('note', transactionElement.dataset.transactionNote || '');
       // Só aparece o que acrescenta algo: sem referência repetida nem taxa zerada.
       const receiptData = transactionElement.dataset;
@@ -1466,13 +1466,13 @@
       setTransactionDetailText('statusDetail', transactionElement.dataset.transactionStatus || 'Status atual');
       setTransactionDetailText('kind', transactionElement.dataset.transactionKind || 'Movimentação');
       setTransactionDetailText('kindDetail', transactionElement.dataset.transactionKindDetail || transactionElement.dataset.transactionKind || 'Movimentação');
-      setTransactionDetailText('method', transactionElement.dataset.transactionMethod || 'Carteira Doke');
+      setTransactionDetailText('method', transactionElement.dataset.transactionMethod || 'Carteira Kontrat');
       setTransactionDetailText('reference', transactionElement.dataset.transactionReference || '—');
       setTransactionDetailText('note', transactionElement.dataset.transactionNote || 'Detalhe da movimentação.');
       setTransactionDetailText('date', transactionElement.dataset.transactionDate || 'Agora');
       setTransactionDetailText('gross', transactionElement.dataset.transactionGross || transactionElement.dataset.transactionAmount || 'R$ 0,00');
       setTransactionDetailText('fee', transactionElement.dataset.transactionFee || 'R$ 0,00');
-      setTransactionDetailText('destination', transactionElement.dataset.transactionDestination || 'Carteira Doke');
+      setTransactionDetailText('destination', transactionElement.dataset.transactionDestination || 'Carteira Kontrat');
       renderTransactionReleaseTimeline(transactionElement);
       syncDisputeActions(transactionElement);
 
@@ -1662,7 +1662,7 @@
         return summary;
       }, { income: 0, withdrawals: 0, fees: 0, finalBalance: 0 });
 
-      rows.push(['Extrato Doke']);
+      rows.push(['Extrato Kontrat']);
       rows.push(['Filtro', metadata.filterLabel || getFilterLabel(activeStatementFilter)]);
       rows.push(['Período', metadata.periodLabel || getPeriodLabel(getStatementPeriodFilter())]);
       rows.push(['Busca', activeStatementQuery || 'Sem busca']);
@@ -1673,7 +1673,7 @@
       rows.push(['Taxas', formatCurrency(totals.fees)]);
       rows.push(['Saldo final do filtro', formatCurrency(totals.finalBalance)]);
       rows.push([]);
-      rows.push(['Data', 'Tipo', 'Status', 'Serviço/descrição', 'Referência', 'Método/Destino', 'Valor bruto', 'Taxa Doke', 'Valor líquido']);
+      rows.push(['Data', 'Tipo', 'Status', 'Serviço/descrição', 'Referência', 'Método/Destino', 'Valor bruto', 'Taxa Kontrat', 'Valor líquido']);
 
       exportedTransactions.forEach((transaction) => {
         rows.push([

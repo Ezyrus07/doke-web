@@ -261,7 +261,7 @@
       title: normalizeText(raw.title || 'Pedido concluído'),
       description: normalizeText(raw.description || 'Pedido concluído e avaliado'),
       reference: normalizeText(raw.reference || (orderId ? 'PED-' + orderId.toUpperCase().replace(/[^A-Z0-9]+/g, '').slice(-6) : 'PED-DOKE')),
-      method: normalizeText(raw.method || 'Recebimento pela Doke'),
+      method: normalizeText(raw.method || 'Recebimento pela Kontrat'),
       note: normalizeText(raw.note || 'Valor liberado após conclusão e avaliação do atendimento.'),
       targetUrl: normalizeText(raw.targetUrl || (raw.conversationId ? 'mensagens.html?conversation=' + encodeURIComponent(raw.conversationId) : 'pedidos.html')),
       actionLabel: normalizeText(raw.actionLabel || 'Ver pedido'),
@@ -321,7 +321,7 @@
       action: normalizeText(raw.action || ''),
       actorId: normalizeText(raw.actorId || ''),
       actorRole: normalizeText(raw.actorRole || ''),
-      actorName: normalizeText(raw.actorName || 'Suporte Doke'),
+      actorName: normalizeText(raw.actorName || 'Suporte Kontrat'),
       transactionId: normalizeText(raw.transactionId || ''),
       disputeId: normalizeText(raw.disputeId || ''),
       orderId: normalizeText(raw.orderId || ''),
@@ -904,7 +904,7 @@
     var paidOrders = Number(summary.paidOrders || 0);
     var feeRate = summary.grossIncome > 0 ? Math.round((summary.fees / summary.grossIncome) * 100) : 0;
     var base = 'Você recebeu R$ ' + net.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' líquido em ' + (paidOrders === 1 ? '1 pedido pago' : paidOrders + ' pedidos pagos') + '.';
-    var fee = summary.fees > 0 ? ' A taxa Doke ficou em ' + feeRate + '% do bruto.' : '';
+    var fee = summary.fees > 0 ? ' A taxa Kontrat ficou em ' + feeRate + '% do bruto.' : '';
     var withdrawals = summary.withdrawals > 0 ? ' Saques no período somaram R$ ' + roundCurrency(summary.withdrawals).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '.' : ' Nenhum saque foi feito no período.';
 
     if (!summary.transactionsCount) return 'Ainda não há movimentações nesse mês para comparar.';
@@ -1264,7 +1264,7 @@
       status: 'available',
       releaseStatus: 'liberado',
       description: 'Pedido concluído e saldo liberado',
-      note: 'Valor líquido liberado após confirmação do cliente e taxa Doke mockada de 5%.',
+      note: 'Valor líquido liberado após confirmação do cliente e taxa Kontrat mockada de 5%.',
       availableAt: transaction.availableAt && transaction.availableAt !== transaction.createdAt ? transaction.availableAt : releasedAt,
       releasedAt: transaction.releasedAt || releasedAt,
       updatedAt: releasedAt
@@ -1437,7 +1437,7 @@
       category: 'orders',
       userId: clientId,
       actorId: normalizeProfessionalId(dispute.professionalId || transaction.professionalId || transaction.userId || ''),
-      actorName: 'Doke Financeiro',
+      actorName: 'Kontrat Financeiro',
       orderId: dispute.orderId || transaction.orderId || '',
       conversationId: dispute.conversationId || transaction.conversationId || '',
       messageId: dispute.messageId || transaction.messageId || '',
@@ -1486,7 +1486,7 @@
       category: 'orders',
       userId: userId || DEMO_PROFESSIONAL_ID,
       actorId: dispute.clientId || transaction.clientId || '',
-      actorName: 'Doke Financeiro',
+      actorName: 'Kontrat Financeiro',
       orderId: dispute.orderId || transaction.orderId || '',
       conversationId: dispute.conversationId || transaction.conversationId || '',
       messageId: dispute.messageId || transaction.messageId || '',
@@ -1513,7 +1513,7 @@
         category: 'orders',
         userId: clientId,
         actorId: userId || DEMO_PROFESSIONAL_ID,
-        actorName: 'Doke Financeiro',
+        actorName: 'Kontrat Financeiro',
         orderId: dispute.orderId || transaction.orderId || '',
         conversationId: dispute.conversationId || transaction.conversationId || '',
         messageId: dispute.messageId || transaction.messageId || '',
@@ -1727,7 +1727,7 @@
       action: resolvedForClient ? 'refund_client' : 'release_professional',
       actorId: normalizeText(payload.actorId || (getCurrentUser() || {}).id || ''),
       actorRole: normalizeText(payload.actorRole || (getCurrentUser() || {}).role || 'support'),
-      actorName: normalizeText(payload.actorName || (getCurrentUser() || {}).name || 'Suporte Doke'),
+      actorName: normalizeText(payload.actorName || (getCurrentUser() || {}).name || 'Suporte Kontrat'),
       transactionId: updatedTransaction.id,
       disputeId: updatedDispute.id,
       orderId: updatedTransaction.orderId || updatedDispute.orderId,
@@ -1922,7 +1922,7 @@
       action: isReject ? 'decline_withdraw' : 'approve_withdraw',
       actorId: normalizeText(payload.actorId || user.id || ''),
       actorRole: normalizeText(payload.actorRole || user.role || 'support'),
-      actorName: normalizeText(payload.actorName || user.name || 'Suporte Doke'),
+      actorName: normalizeText(payload.actorName || user.name || 'Suporte Kontrat'),
       transactionId: updated.id,
       title: isReject ? 'Saque recusado pelo suporte' : 'Saque aprovado pelo suporte',
       body: updated.note,

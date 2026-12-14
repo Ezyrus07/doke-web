@@ -478,7 +478,7 @@ const initBudgetPage = () => {
       }
 
       selectedService = serviceItem;
-      provider = serviceItem.providerName || serviceItem.professionalName || "Profissional Doke";
+      provider = serviceItem.providerName || serviceItem.professionalName || "Profissional Kontrat";
       service = normalizeBudgetLabel(serviceItem.title || serviceItem.detailTitle || serviceItem.category || "Serviço selecionado");
       professionalId = serviceItem.professionalId || serviceItem.providerId || serviceItem.ownerId || professionalId;
       professionalProfileId = serviceItem.professionalProfileId || serviceItem.profileId || "";
@@ -1181,7 +1181,7 @@ const initBudgetPage = () => {
       list.innerHTML = filtered.map((order) => {
         const status = order.status || "pending";
         const serviceName = order.service || "Serviço solicitado";
-        const providerName = order.provider || "Profissional Doke";
+        const providerName = order.provider || "Profissional Kontrat";
         const summary = order.details || "Seu pedido foi registrado e está pronto para seguir por aqui.";
         const location = order.locationTitle || order.location || "A definir";
         const urgency = order.urgency || "Sem pressa";
@@ -1218,7 +1218,7 @@ const initBudgetPage = () => {
               </div>
               <div class="orders-card__timeline">
                 <strong>Próximo passo</strong>
-                <p>${nextAction} dentro do Doke.</p>
+                <p>${nextAction} dentro do Kontrat.</p>
               </div>
             </div>
 
@@ -1277,7 +1277,7 @@ const initBudgetPage = () => {
       list.innerHTML = searched.map((order) => {
         const status = order.status || "pending";
         const serviceName = order.service || "Serviço solicitado";
-        const providerName = order.provider || "Profissional Doke";
+        const providerName = order.provider || "Profissional Kontrat";
         const summary = order.details || "Seu pedido foi registrado e está pronto para seguir por aqui.";
         const location = order.locationTitle || order.location || "A definir";
         const urgency = order.urgency || "Sem pressa";
@@ -1314,7 +1314,7 @@ const initBudgetPage = () => {
               </div>
               <div class="orders-card__timeline">
                 <strong>Próximo passo</strong>
-                <p>${nextAction} dentro do Doke.</p>
+                <p>${nextAction} dentro do Kontrat.</p>
               </div>
             </div>
 

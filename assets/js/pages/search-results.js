@@ -672,7 +672,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     const category = item.category || item.catégory || '';
     const mediaClass = String(item.mediaClass || '').replace(/service-card__media/g, 'doke-ad-card__media');
 
-    const providerName = item.providerName || item.professionalName || 'Profissional Doke';
+    const providerName = item.providerName || item.professionalName || 'Profissional Kontrat';
     const providerInitials = item.providerInitials || providerName.split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join('').toUpperCase() || 'DK';
     const providerAvatar = item.providerAvatar || item.providerAvatarUrl || item.avatarUrl || '';
     const avatarMarkup = providerAvatar
@@ -751,7 +751,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
       <div class="professional-showcase-card__identity">
         <h3 class="professional-showcase-card__name">${item.name || ''}</h3>
         <p class="professional-showcase-card__summary"><strong>(${rating})</strong> · ${reviews} avaliações</p>
-        <p class="professional-showcase-card__role">${item.role || item.profession || 'Profissional Doke'}</p>
+        <p class="professional-showcase-card__role">${item.role || item.profession || 'Profissional Kontrat'}</p>
       </div>
       <div class="professional-showcase-card__actions">
         <a class="professional-showcase-card__cta doke-btn doke-btn--primary" aria-disabled="true" tabindex="-1" title="Perfil sem vínculo de identidade">Perfil indisponível</a>

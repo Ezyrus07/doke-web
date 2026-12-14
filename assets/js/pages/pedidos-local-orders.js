@@ -85,7 +85,7 @@
   }
 
   function getInitials(value) {
-    return String(value || 'Doke')
+    return String(value || 'Kontrat')
       .trim()
       .replace(/^@+/, '')
       .split(/\s+/)
@@ -555,8 +555,8 @@
     var actionsMenuId = 'order-actions-menu-' + createDomId(id);
     var statusLabel = escapeHtml(disputePresentation ? disputePresentation.label : order.statusLabel || 'Aguardando resposta');
     var peerNameRaw = professionalView
-      ? order.clientName || 'Cliente Doke'
-      : order.providerName || order.provider || 'Profissional Doke';
+      ? order.clientName || 'Cliente Kontrat'
+      : order.providerName || order.provider || 'Profissional Kontrat';
     var peerRole = professionalView ? 'client' : 'professional';
     var peerRoleLabel = professionalView ? 'Cliente' : 'Profissional';
     var provider = escapeHtml(peerNameRaw);
@@ -656,8 +656,8 @@
     article.dataset.viewerRole = professionalView ? 'professional' : 'client';
     article.dataset.peerRole = peerRole;
     article.dataset.peerRoleLabel = peerRoleLabel;
-    article.dataset.clientName = order.clientName || 'Cliente Doke';
-    article.dataset.professionalName = order.providerName || order.provider || 'Profissional Doke';
+    article.dataset.clientName = order.clientName || 'Cliente Kontrat';
+    article.dataset.professionalName = order.providerName || order.provider || 'Profissional Kontrat';
     article.dataset.attachments = attachments;
     article.dataset.pathStep = String(pathStep);
     article.dataset.pathLabels = PATH_STEPS.join('|');

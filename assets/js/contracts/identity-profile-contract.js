@@ -65,7 +65,7 @@
       type: type,
       role: type,
       status: normalizeProfileStatus(profile.status || profile.profileStatus),
-      name: String(profile.name || profile.displayName || (user && user.name) || 'Perfil Doke').trim(),
+      name: String(profile.name || profile.displayName || (user && user.name) || 'Perfil Kontrat').trim(),
       handle: profile.handle || profile.username || (user && user.handle) || '',
       avatarUrl: profile.avatarUrl || profile.avatar || (user && (user.avatarUrl || user.avatar)) || '',
       coverUrl: profile.coverUrl || profile.cover || (user && user.coverUrl) || '',

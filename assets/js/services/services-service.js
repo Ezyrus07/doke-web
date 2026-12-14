@@ -180,7 +180,7 @@
         professionalId: actor.id || '',
         providerId: actor.id || '',
         professionalProfileId: professionalProfile.id || payload && payload.professionalProfileId || '',
-        providerName: actor.name || actor.displayName || payload && payload.providerName || 'Profissional Doke',
+        providerName: actor.name || actor.displayName || payload && payload.providerName || 'Profissional Kontrat',
         providerHandle: actor.handle || actor.username || payload && (payload.providerHandle || payload.providerUsername) || '',
         providerUsername: actor.handle || actor.username || payload && (payload.providerUsername || payload.providerHandle) || '',
         providerInitials: actor.initials || actor.avatarInitials || payload && payload.providerInitials || 'DK',

@@ -163,7 +163,7 @@
     } else {
       appendText(surface, 'strong', '', reviewStatusLabel(item.reviewStatus));
       var decisionCopy = item.reviewedAt
-        ? 'Decisão registrada em ' + formatDate(item.reviewedAt) + ' por ' + clean(item.reviewedByName || 'Equipe Doke') + '.'
+        ? 'Decisão registrada em ' + formatDate(item.reviewedAt) + ' por ' + clean(item.reviewedByName || 'Equipe Kontrat') + '.'
         : 'Esta versão já não está pendente de decisão.';
       appendText(surface, 'p', '', decisionCopy);
       if (clean(item.reviewReason)) appendText(surface, 'p', 'admin-ad-review__decision-reason', item.reviewReason);
@@ -181,7 +181,7 @@
     var mode = clean(snapshot && snapshot.quoteMode).toLowerCase();
     if (mode === 'custom') return 'Formulário personalizado';
     if (mode === 'disabled') return 'Somente conversa';
-    return 'Modelo Doke';
+    return 'Modelo Kontrat';
   }
 
   function setSurface(state, message) {
@@ -473,7 +473,7 @@
 
       var meta = document.createElement('p');
       meta.className = 'admin-ad-review__timeline-meta';
-      meta.textContent = 'Responsável: ' + clean(event.actorName || 'Sistema Doke')
+      meta.textContent = 'Responsável: ' + clean(event.actorName || 'Sistema Kontrat')
         + (event.reviewDurationSeconds != null ? ' · Tempo em análise: ' + formatDuration(event.reviewDurationSeconds) : '');
       body.appendChild(meta);
 
@@ -542,7 +542,7 @@
 
     var identity = q('[data-admin-ad-review-identity]');
     identity.replaceChildren(
-      identityItem('Profissional', item.professionalName || 'Profissional Doke'),
+      identityItem('Profissional', item.professionalName || 'Profissional Kontrat'),
       identityItem('E-mail', item.professionalEmail || 'Não informado'),
       identityItem('Versões', approved
         ? 'Base ' + clean(item.approvedVersionNumber || '—') + ' → enviada ' + clean(item.versionNumber)
@@ -585,7 +585,7 @@
     appendSummaryRow(summary, 'Versão enviada', String(item.versionNumber || '1'));
     appendSummaryRow(summary, 'Versão-base', approved ? String(item.approvedVersionNumber || 'Aprovada') : 'Nenhuma');
     appendSummaryRow(summary, 'Tempo em análise', formatDuration(item.reviewDurationSeconds));
-    if (!isPending) appendSummaryRow(summary, 'Responsável', item.reviewedByName || 'Equipe Doke');
+    if (!isPending) appendSummaryRow(summary, 'Responsável', item.reviewedByName || 'Equipe Kontrat');
 
     var actions = q('[data-admin-ad-review-actions]');
     if (actions) actions.hidden = !isPending;
@@ -693,7 +693,7 @@
       deniedRedirect: 'pedidos.html',
       loginRedirect: 'auth/login.html'
     }), REVIEW_TIMEOUT_MS, 'A validação de acesso demorou mais do que o esperado.').then(function (result) {
-      if (!result || result.allowed !== true) throw new Error('Acesso restrito ao suporte Doke.');
+      if (!result || result.allowed !== true) throw new Error('Acesso restrito ao suporte Kontrat.');
       setSurface('loading');
       var versionId = new URLSearchParams(window.location.search).get('version') || clean(root && root.dataset.versionId);
       var repo = repository();

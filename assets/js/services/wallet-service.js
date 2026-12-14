@@ -184,7 +184,7 @@
     var security = getSecurity();
     actor = actor || getCurrentUser() || {};
     if (security && typeof security.assertAdminAction === 'function') return security.assertAdminAction(action, payload || {}, actor);
-    if (!canAccessAdmin(actor)) throw new Error('Ação restrita ao suporte Doke.');
+    if (!canAccessAdmin(actor)) throw new Error('Ação restrita ao suporte Kontrat.');
     return true;
   }
 
@@ -499,7 +499,7 @@
       category: 'wallet',
       userId: userId,
       actorId: transaction.clientId || '',
-      actorName: payload.clientName || 'Cliente Doke',
+      actorName: payload.clientName || 'Cliente Kontrat',
       orderId: transaction.orderId || '',
       conversationId: transaction.conversationId || '',
       messageId: transaction.messageId || '',
@@ -524,7 +524,7 @@
       category: 'wallet',
       userId: userId,
       actorId: userId,
-      actorName: 'Carteira Doke',
+      actorName: 'Carteira Kontrat',
       title: 'Saque solicitado',
       body: 'Seu saque de ' + formatCurrency(transaction.netAmount || transaction.amount || 0) + ' foi solicitado para a conta cadastrada.',
       targetUrl: 'carteira.html?transaction=' + encodeURIComponent(transaction.id || '') + '&receipt=1',
@@ -546,7 +546,7 @@
       category: 'wallet',
       userId: userId,
       actorId: userId,
-      actorName: 'Carteira Doke',
+      actorName: 'Carteira Kontrat',
       title: 'Saque concluído',
       body: 'Seu saque de ' + formatCurrency(transaction.netAmount || transaction.amount || 0) + ' foi enviado para a conta cadastrada.',
       targetUrl: 'carteira.html?transaction=' + encodeURIComponent(transaction.id || '') + '&receipt=1',
@@ -568,7 +568,7 @@
       category: 'wallet',
       userId: userId,
       actorId: userId,
-      actorName: 'Suporte Doke',
+      actorName: 'Suporte Kontrat',
       title: 'Saque recusado',
       body: 'Seu saque de ' + formatCurrency(transaction.netAmount || transaction.amount || 0) + ' foi recusado no mock de suporte. ' + (transaction.adminReason || 'Revise os dados bancários e solicite novamente.'),
       targetUrl: 'carteira.html?transaction=' + encodeURIComponent(transaction.id || '') + '&receipt=1',
@@ -614,10 +614,10 @@
       title: title,
       description: available ? 'Pedido concluído e saldo liberado' : 'Pagamento confirmado em garantia',
       reference: order.code || order.number || (orderId ? 'PED-' + orderId.toUpperCase().replace(/[^A-Z0-9]+/g, '').slice(-6) : ''),
-      method: 'Recebimento pela Doke',
+      method: 'Recebimento pela Kontrat',
       note: available
-        ? 'Valor líquido liberado após taxa Doke mockada de 5%.'
-        : 'Valor bruto em garantia; o líquido será liberado após conclusão do serviço e taxa Doke mockada de 5%.',
+        ? 'Valor líquido liberado após taxa Kontrat mockada de 5%.'
+        : 'Valor bruto em garantia; o líquido será liberado após conclusão do serviço e taxa Kontrat mockada de 5%.',
       targetUrl: conversationId ? 'mensagens.html?conversation=' + encodeURIComponent(conversationId) + (orderId ? '&order=' + encodeURIComponent(orderId) : '') : 'pedidos.html?order=' + encodeURIComponent(orderId),
       actionLabel: 'Ver pedido',
       context: { order: order, conversation: conversation, charge: charge, payload: payload }
@@ -654,7 +654,7 @@
       var conversation = context.conversation || {};
       var originalPayload = context.payload || {};
       return createWalletNotification(result.transaction, {
-        clientName: order.clientName || conversation.clientName || originalPayload.clientName || 'Cliente Doke'
+        clientName: order.clientName || conversation.clientName || originalPayload.clientName || 'Cliente Kontrat'
       }).then(function () { return result; });
     });
   }
@@ -690,7 +690,7 @@
     return repository.releaseHeldReceivable(releasePayload).then(function (result) {
       if (!result || !result.transaction) return result;
       return createWalletNotification(result.transaction, {
-        clientName: order.clientName || payload.clientName || 'Cliente Doke'
+        clientName: order.clientName || payload.clientName || 'Cliente Kontrat'
       }).then(function (notification) {
         return Object.assign({}, result, { notification: notification });
       });

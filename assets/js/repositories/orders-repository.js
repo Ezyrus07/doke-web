@@ -303,7 +303,7 @@
     var status = normalizeStatus(rawStatus);
     var createdAt = raw.createdAt || raw.creatédAt || nowIso();
     var updatedAt = raw.updatedAt || createdAt;
-    var provider = raw.providerName || raw.provider || raw.professionalName || 'Profissional Doke';
+    var provider = raw.providerName || raw.provider || raw.professionalName || 'Profissional Kontrat';
     var service = raw.serviceTitle || raw.service || raw.title || 'Serviço solicitado';
     var location = raw.location || raw.address || raw.detailAddress || '';
     var statusLabel = raw.statusLabel || getStatusLabel(status);
@@ -326,7 +326,7 @@
     return Object.assign({}, raw, {
       id: normalizeText(raw.id) || makeId(),
       clientId: raw.clientId || '',
-      clientName: raw.clientName || raw.customerName || 'Cliente Doke',
+      clientName: raw.clientName || raw.customerName || 'Cliente Kontrat',
       clientInitials: raw.clientInitials || raw.customerInitials || '',
       professionalId: raw.professionalId || raw.providerId || '',
       providerId: raw.providerId || raw.professionalId || '',

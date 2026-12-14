@@ -480,7 +480,7 @@
       if (presetBrowser) presetBrowser.hidden = hasPreset && !catalogExpanded;
       if (selectionTitle) selectionTitle.textContent = selectedPreset.title || '';
       if (selectionMeta) {
-        const ownerLabel = selectedPreset.kind === 'personal' ? 'Seu modelo salvo' : 'Modelo da Doke';
+        const ownerLabel = selectedPreset.kind === 'personal' ? 'Seu modelo salvo' : 'Modelo da Kontrat';
         selectionMeta.textContent = hasPreset
           ? `${questions.length} perguntas · ${presetCustomized ? `${ownerLabel} personalizado neste anúncio` : ownerLabel}`
           : '';

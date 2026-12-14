@@ -793,7 +793,7 @@
       top.className = 'admin-ops-prevention-item__top';
       var copy = document.createElement('div');
       appendText(copy, 'strong', '', item.title);
-      appendText(copy, 'span', '', (item.ownerName || 'Operador Doke') + ' · ' + (item.dueAt ? 'prazo ' + new Date(item.dueAt + 'T12:00:00').toLocaleDateString('pt-BR') : 'sem prazo'));
+      appendText(copy, 'span', '', (item.ownerName || 'Operador Kontrat') + ' · ' + (item.dueAt ? 'prazo ' + new Date(item.dueAt + 'T12:00:00').toLocaleDateString('pt-BR') : 'sem prazo'));
       top.appendChild(copy);
       var badge = appendText(top, 'span', 'admin-ops-prevention-status', overdue ? 'Vencida' : statusLabel(item.status));
       badge.dataset.status = overdue ? 'overdue' : clean(item.status);
@@ -963,7 +963,7 @@
           row.appendChild(top);
           appendText(row, 'span', 'admin-ops-code', item.externalKey);
           if (item.reason) appendText(row, 'p', '', item.reason);
-          appendText(row, 'span', '', (item.actorName || 'Automação Doke') + ' · ' + protectionStateLabel(item.protectionState));
+          appendText(row, 'span', '', (item.actorName || 'Automação Kontrat') + ' · ' + protectionStateLabel(item.protectionState));
           decisionsNode.appendChild(row);
         });
       }
@@ -1592,7 +1592,7 @@
         top.className = 'admin-ops-prevention-item__top';
         var copy = document.createElement('div');
         appendText(copy, 'strong', '', item.title);
-        appendText(copy, 'span', '', (item.ownerName || 'Operador Doke') + ' · ' + (item.dueAt ? new Date(item.dueAt + 'T12:00:00').toLocaleDateString('pt-BR') : 'sem prazo'));
+        appendText(copy, 'span', '', (item.ownerName || 'Operador Kontrat') + ' · ' + (item.dueAt ? new Date(item.dueAt + 'T12:00:00').toLocaleDateString('pt-BR') : 'sem prazo'));
         top.appendChild(copy);
         appendText(top, 'span', 'admin-ops-prevention-status', statusLabel(item.status)).dataset.status = clean(item.status);
         card.appendChild(top);

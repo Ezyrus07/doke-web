@@ -103,7 +103,7 @@
   const normalizeProfile = (profile, user) => {
     if (!profile || typeof profile !== 'object') return null;
     const role = normalizeRole(profile.role || profile.type || user?.role || user?.type);
-    const name = normalizeText(profile.name || profile.displayName || user?.name || 'Perfil Doke');
+    const name = normalizeText(profile.name || profile.displayName || user?.name || 'Perfil Kontrat');
     const initials = profile.initials || profile.avatarInitials || user?.initials || user?.avatarInitials || getInitials(name);
 
     return {
@@ -138,7 +138,7 @@
     if (!rawUser || typeof rawUser !== 'object') return null;
     const user = withoutCredentials(rawUser);
     const role = normalizeRole(user.role || user.type);
-    const name = normalizeText(user.name || user.displayName || user.email || 'Usuário Doke');
+    const name = normalizeText(user.name || user.displayName || user.email || 'Usuário Kontrat');
     const initials = user.initials || user.avatarInitials || getInitials(name);
 
     const profileSource = user.profile || user.activeProfile || (user.id && (user.handle || user.city || user.state || user.bio || user.interests || user.avatarUrl || user.coverUrl)

@@ -91,7 +91,7 @@
   }
 
   function getInitials(value) {
-    return normalizeText(value || 'Doke')
+    return normalizeText(value || 'Kontrat')
       .replace(/^@+/, '')
       .split(/\s+/)
       .filter(Boolean)
@@ -107,7 +107,7 @@
     var viewingAsProfessional = Boolean(user && user.id && String(user.id) === String(professionalId));
 
     if (viewingAsProfessional) {
-      var clientName = raw.clientName || order.clientName || order.customerName || 'Cliente Doke';
+      var clientName = raw.clientName || order.clientName || order.customerName || 'Cliente Kontrat';
       return {
         name: clientName,
         initials: raw.clientInitials || order.clientInitials || order.customerInitials || getInitials(clientName),
@@ -116,7 +116,7 @@
       };
     }
 
-    var professionalName = raw.peerName || raw.name || raw.professionalName || raw.providerName || order.providerName || order.provider || 'Profissional Doke';
+    var professionalName = raw.peerName || raw.name || raw.professionalName || raw.providerName || order.providerName || order.provider || 'Profissional Kontrat';
     return {
       name: professionalName,
       initials: raw.peerInitials || raw.avatar || raw.providerInitials || order.providerInitials || getInitials(professionalName),
@@ -153,7 +153,7 @@
       id: normalizeText(raw.id) || createMessageId(),
       conversationId: conversationId,
       senderId: senderId,
-      author: raw.author || (currentUser && senderId === currentUser.id ? 'Você' : conversation && conversation.peerName || 'Doke'),
+      author: raw.author || (currentUser && senderId === currentUser.id ? 'Você' : conversation && conversation.peerName || 'Kontrat'),
       text: raw.text || raw.body || '',
       body: raw.body || raw.text || '',
       type: resolvedType,
@@ -189,8 +189,8 @@
       peerName: peerName,
       peerRole: peer.role,
       peerId: peer.id,
-      clientName: raw.clientName || order.clientName || order.customerName || 'Cliente Doke',
-      clientInitials: raw.clientInitials || order.clientInitials || order.customerInitials || getInitials(raw.clientName || order.clientName || 'Cliente Doke'),
+      clientName: raw.clientName || order.clientName || order.customerName || 'Cliente Kontrat',
+      clientInitials: raw.clientInitials || order.clientInitials || order.customerInitials || getInitials(raw.clientName || order.clientName || 'Cliente Kontrat'),
       avatar: peerInitials,
       peerInitials: peerInitials,
       group: raw.group || 'orders',
@@ -200,10 +200,10 @@
       order: Object.assign({}, order, {
         id: raw.orderId || order.id || '',
         clientId: raw.clientId || order.clientId || '',
-        clientName: raw.clientName || order.clientName || order.customerName || 'Cliente Doke',
-        clientInitials: raw.clientInitials || order.clientInitials || order.customerInitials || getInitials(raw.clientName || order.clientName || 'Cliente Doke'),
+        clientName: raw.clientName || order.clientName || order.customerName || 'Cliente Kontrat',
+        clientInitials: raw.clientInitials || order.clientInitials || order.customerInitials || getInitials(raw.clientName || order.clientName || 'Cliente Kontrat'),
         professionalId: raw.professionalId || raw.providerId || order.professionalId || order.providerId || '',
-        providerName: raw.professionalName || raw.providerName || order.providerName || order.provider || 'Profissional Doke',
+        providerName: raw.professionalName || raw.providerName || order.providerName || order.provider || 'Profissional Kontrat',
         title: order.title || raw.orderTitle || raw.serviceTitle || 'Pedido de serviço',
         serviceTitle: order.serviceTitle || raw.serviceTitle || raw.orderTitle || 'Pedido de serviço',
         status: order.status || raw.status || 'pending',
@@ -646,8 +646,8 @@
     var existing = readLocal().find(function (item) { return item.orderId && String(item.orderId) === String(order.id); });
     if (existing) return Promise.resolve(clone(existing));
     var currentUser = getSessionUser();
-    var professionalName = order.providerName || order.provider || order.professionalName || 'Profissional Doke';
-    var clientName = order.clientName || currentUser && currentUser.name || 'Cliente Doke';
+    var professionalName = order.providerName || order.provider || order.professionalName || 'Profissional Kontrat';
+    var clientName = order.clientName || currentUser && currentUser.name || 'Cliente Kontrat';
     var createdAt = nowIso();
     return save({
       id: options.id || createConversationId(order), type: 'order', orderId: order.id, serviceId: order.serviceId,

@@ -304,14 +304,14 @@
 
     if (cancelled) {
       return [
-        { label: 'Pedido recebido', date: order.updatedLabel || 'Registrado na Doke', done: true, current: false },
+        { label: 'Pedido recebido', date: order.updatedLabel || 'Registrado na Kontrat', done: true, current: false },
         { label: 'Pedido recusado', date: 'Fluxo encerrado', done: false, current: true },
         { label: 'Conversa bloqueada', date: 'Chat indisponível', done: false, current: false }
       ];
     }
 
     return [
-      { label: 'Pedido recebido', date: order.updatedLabel || 'Registrado na Doke', done: true, current: false },
+      { label: 'Pedido recebido', date: order.updatedLabel || 'Registrado na Kontrat', done: true, current: false },
       { label: 'Aceite do profissional', date: accepted ? 'Pedido aceito' : 'Aguardando resposta', done: accepted, current: !accepted },
       { label: 'Proposta e pagamento', date: quoted ? 'Proposta enviada' : 'Próxima etapa', done: quoted, current: accepted && !quoted },
       { label: 'Atendimento', date: completed ? 'Concluído' : 'Após confirmação', done: completed, current: quoted && !completed }

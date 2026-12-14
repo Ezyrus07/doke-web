@@ -492,7 +492,7 @@
     if (!ownerId && ownerMembers[0]) ownerId = String(ownerMembers[0].id || ownerMembers[0].identityKeys[0] || '').trim();
 
     next.id = String(next.id || next.community || '').trim();
-    next.title = String(next.title || next.name || 'Comunidade Doke').trim() || 'Comunidade Doke';
+    next.title = String(next.title || next.name || 'Comunidade Kontrat').trim() || 'Comunidade Kontrat';
     next.ownerId = ownerId;
     var canonicalOwner = ownerMembers.find(function (member) { return identitiesIntersect(getMemberIdentityKeys(member), ownerIdentityKeys); });
     next.ownerAccountKey = normalizeIdentityKey(canonicalOwner && canonicalOwner.accountKey || ownerId || ownerIdentityKeys[0] || next.ownerAccountKey || '');

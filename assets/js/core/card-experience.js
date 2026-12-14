@@ -476,7 +476,7 @@
     badge.dataset.dokeCardBadgeKind = 'identity_verification';
     badge.dataset.dokeCardBadgeProvenance = identity.provenance;
     badge.setAttribute('aria-label', 'Identidade verificada');
-    badge.setAttribute('title', 'Identidade verificada pela Doke');
+    badge.setAttribute('title', 'Identidade verificada pela Kontrat');
     badge.textContent = 'Identidade verificada';
     return badge;
   }

@@ -653,7 +653,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   };
 
   const normalizeCommunityRecord = (record) => {
-    const title = String(record?.title || record?.name || 'Comunidade Doke').trim() || 'Comunidade Doke';
+    const title = String(record?.title || record?.name || 'Comunidade Kontrat').trim() || 'Comunidade Kontrat';
     const id = String(record?.id || record?.community || slugifyCommunity(title)).trim() || slugifyCommunity(title);
     const category = String(record?.category || record?.type || '').trim();
     const now = new Date().toISOString();
@@ -800,7 +800,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const title = card?.dataset.title
       || card?.querySelector('h3, strong')?.textContent?.trim()
       || button.textContent?.trim()
-      || 'Comunidade Doke';
+      || 'Comunidade Kontrat';
     const id = card?.dataset.communityId || slugifyCommunity(title);
     const record = readLocalCommunities().find((item) => String(item?.id || '') === String(id));
     const cover = record?.coverDataUrl || card?.querySelector('img')?.getAttribute('src') || '';
@@ -1215,7 +1215,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const url = buildCommunityRoomUrl(context);
     window.Doke?.communityTransition?.prefetch(url, [
       'assets/css/pages/comunidade-interna-foundation.css',
-      'assets/js/pages/comunidade-interna.js'
+      'assets/js/pages/comunidade-interna.js?v=20261214-marca-v2'
     ]);
   };
 
@@ -1782,7 +1782,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
 
   const updateCreateReview = () => {
     const parts = getCreateFormParts();
-    const name = createForm?.querySelector('input[name="communityName"]')?.value.trim() || 'Comunidade Doke';
+    const name = createForm?.querySelector('input[name="communityName"]')?.value.trim() || 'Comunidade Kontrat';
     const type = createForm?.querySelector('select[name="communityType"]')?.value || 'Condomínio';
     const selectedCount = selectedCreateMemberIds.size;
     const description = createForm?.querySelector('textarea[name="communityDescription"]')?.value.trim() || '';

@@ -135,7 +135,7 @@
 
   const normalizeProfile = (profile, user) => {
     if (!profile || typeof profile !== 'object') return null;
-    const baseName = user?.name || profile.name || profile.displayName || 'Perfil Doke';
+    const baseName = user?.name || profile.name || profile.displayName || 'Perfil Kontrat';
     const role = normalizeRole(profile.role || profile.type || user?.role || user?.type);
     return {
       id: profile.id || profile.profileId || profile.providerProfileId || user?.providerProfileId || user?.id || '',
@@ -168,7 +168,7 @@
   const normalizeUser = (user) => {
     if (!user || typeof user !== 'object') return null;
     const role = normalizeRole(user.role || user.type);
-    const name = String(user.name || user.displayName || user.email || 'Usuário Doke').trim();
+    const name = String(user.name || user.displayName || user.email || 'Usuário Kontrat').trim();
 
     const sourceProfile = user.profile || user.activeProfile || user.publicProfile || user.professionalProfile || user.clientProfile || null;
     const profile = normalizeProfile(sourceProfile, { ...user, name, role });

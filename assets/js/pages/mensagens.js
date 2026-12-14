@@ -411,7 +411,7 @@
           state: "reviewed",
           kicker: "Atendimento avaliado",
           text: message.text || "O cliente concluiu o fluxo e registrou a avaliação do atendimento.",
-          details: ["Recebimento pela Doke", message.installments || "À vista"],
+          details: ["Recebimento pela Kontrat", message.installments || "À vista"],
           note: "Fluxo encerrado com avaliação registrada.",
           actionHtml: '<span class="message-bubble__charge-meta">Concluído</span>' + getChargeReceiptActionHtml(conversation, message),
           passive: true
@@ -424,7 +424,7 @@
           state: "completed",
           kicker: "Atendimento finalizado",
           text: message.text || "O cliente confirmou a conclusão e o pagamento em garantia foi liberado.",
-          details: ["Recebimento pela Doke", message.installments || "À vista"],
+          details: ["Recebimento pela Kontrat", message.installments || "À vista"],
           note: "Pedido encerrado. A avaliação do cliente pode chegar a qualquer momento.",
           actionHtml: '<span class="message-bubble__charge-meta">Saldo liberado</span>' + getChargeReceiptActionHtml(conversation, message),
           passive: true
@@ -1456,7 +1456,7 @@
         method: message?.paymentMethod || transaction.paymentMethod || "Pagamento pela Kontrat",
         date: formatReceiptDate(transaction.updatedAt || transaction.createdAt || message?.paidAt || order.updatedAt || order.createdAt),
         transactionId: transactionId || "Comprovante local",
-        source: transactionId ? "Transação Doke" : "Comprovante local do pedido"
+        source: transactionId ? "Transação Kontrat" : "Comprovante local do pedido"
       };
     };
 

@@ -306,8 +306,8 @@
 
   function renderDispute(dispute, transaction, order) {
     var title = clean(order && order.title) || clean(transaction && transaction.title) || 'Pedido em análise';
-    var peer = clean(order && (order.clientName || order.customerName)) || clean(dispute.clientName) || 'Cliente Doke';
-    var pro = clean(order && (order.professionalName || order.companyName)) || clean(dispute.professionalName) || 'Profissional Doke';
+    var peer = clean(order && (order.clientName || order.customerName)) || clean(dispute.clientName) || 'Cliente Kontrat';
+    var pro = clean(order && (order.professionalName || order.companyName)) || clean(dispute.professionalName) || 'Profissional Kontrat';
     var amount = transaction ? formatCurrency(transaction.grossAmount || transaction.netAmount || transaction.amount) : '—';
     var conversationUrl = dispute.conversationId ? 'mensagens.html?conversation=' + encodeURIComponent(dispute.conversationId) : 'mensagens.html';
     var orderUrl = dispute.orderId ? 'pedidos.html?order=' + encodeURIComponent(dispute.orderId) : 'pedidos.html';
@@ -677,7 +677,7 @@
       events.push({
         title: moderationEventLabel(event.eventType),
         body: [
-          event.serviceTitle || 'Anúncio Doke',
+          event.serviceTitle || 'Anúncio Kontrat',
           event.professionalName ? 'Profissional: ' + event.professionalName : '',
           event.actorName ? 'Responsável: ' + event.actorName : '',
           event.reason ? 'Motivo: ' + event.reason : ''
@@ -746,7 +746,7 @@
     return {
       actorId: clean(user.id || ''),
       actorRole: clean(user.role || user.type || 'support'),
-      actorName: clean(user.name || user.displayName || user.firstName || 'Suporte Doke')
+      actorName: clean(user.name || user.displayName || user.firstName || 'Suporte Kontrat')
     };
   }
 

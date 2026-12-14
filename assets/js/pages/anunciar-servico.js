@@ -68,7 +68,7 @@
       : 'default';
 
     const quoteModeLabel = (mode) => ({
-      default: 'Modelo recomendado pela Doke',
+      default: 'Modelo recomendado pela Kontrat',
       custom: 'Formulário personalizado',
       disabled: 'Somente conversa — sem pedidos de orçamento'
     })[normalizeQuoteMode(mode)];
@@ -255,7 +255,7 @@
             const template = window.DokeServiceQuoteTemplateBuilder?.validate?.();
             if (!template?.questions?.length) {
               if (advanced) advanced.open = true;
-              return failStep(step, 'Adicione pelo menos uma pergunta ou escolha o modelo recomendado da Doke.', root.querySelector('[data-quote-question-add]'));
+              return failStep(step, 'Adicione pelo menos uma pergunta ou escolha o modelo recomendado da Kontrat.', root.querySelector('[data-quote-question-add]'));
             }
           } catch (error) {
             if (advanced) advanced.open = true;
@@ -556,7 +556,7 @@
         root.querySelector('.post-service-form-card')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
       } else {
         const back = window.Doke?.navigation?.back;
-        if (typeof back !== 'function') throw new Error('Doke navigation lifecycle is unavailable.');
+        if (typeof back !== 'function') throw new Error('Kontrat navigation lifecycle is unavailable.');
         back('perfil.html?mode=owner&panel=services', { source: 'anunciar-servico-back' });
       }
     });

@@ -222,7 +222,7 @@
     } else {
       const name = document.createElement('strong');
       name.className = 'doke-ad-card__seller-name';
-      name.textContent = provider || 'Profissional Doke';
+      name.textContent = provider || 'Profissional Kontrat';
       copy.appendChild(name);
     }
 

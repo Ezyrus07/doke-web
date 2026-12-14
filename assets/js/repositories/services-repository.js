@@ -265,7 +265,7 @@
       providerId: providerId,
       professionalId: providerId,
       professionalProfileId: professionalProfileId,
-      providerName: service.providerName || service.professionalName || 'Profissional Doke',
+      providerName: service.providerName || service.professionalName || 'Profissional Kontrat',
       providerHandle: service.providerHandle || service.providerUsername || service.professionalHandle || service.professionalUsername || service.handle || service.username || '',
       providerUsername: service.providerUsername || service.providerHandle || service.professionalUsername || service.professionalHandle || service.username || service.handle || '',
       providerInitials: service.providerInitials || service.avatar || 'DK',
@@ -501,9 +501,9 @@
     return {
       external_id: normalized.id,
       professional_id: userId,
-      title: normalized.title || 'Serviço Doke',
+      title: normalized.title || 'Serviço Kontrat',
       slug: slugify(normalized.title) + (suffix ? '-' + suffix : ''),
-      description: normalized.fullDescription || normalized.description || normalized.shortDescription || normalized.title || 'Serviço publicado na Doke.',
+      description: normalized.fullDescription || normalized.description || normalized.shortDescription || normalized.title || 'Serviço publicado na Kontrat.',
       price_mode: toRemotePriceMode(normalized.priceMode || normalized.pricingMode || normalized.priceType),
       price_cents: toPriceCents(normalized),
       currency: normalized.currency || 'BRL',
@@ -526,7 +526,7 @@
           media_type: 'image',
           url: url,
           thumbnail_url: url,
-          alt_text: (service.title || 'Serviço Doke') + ' — imagem ' + (index + 1),
+          alt_text: (service.title || 'Serviço Kontrat') + ' — imagem ' + (index + 1),
           sort_order: index
         };
       });

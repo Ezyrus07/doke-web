@@ -331,7 +331,7 @@
     }
     var message = 'Nenhum anúncio corresponde aos filtros aplicados.';
     if (snapshot.resultState === 'unavailable') {
-      message = 'A aba Seguindo ficará disponível quando a Doke tiver uma fonte canônica de profissionais seguidos.';
+      message = 'A aba Seguindo ficará disponível quando a Kontrat tiver uma fonte canônica de profissionais seguidos.';
     }
     Doke.listState.setListState(region, 'empty', { message: message });
   }

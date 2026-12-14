@@ -387,7 +387,7 @@
       if (!activeRoot.isConnected || document.querySelector('[data-admin-review-root]') !== activeRoot) return null;
       root = activeRoot;
       if (!result || result.allowed !== true) {
-        setSurface(result && result.redirecting ? 'redirecting' : 'error', 'Acesso restrito ao suporte Doke.');
+        setSurface(result && result.redirecting ? 'redirecting' : 'error', 'Acesso restrito ao suporte Kontrat.');
         return null;
       }
 
