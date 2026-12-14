@@ -12,7 +12,7 @@
     />
     <link
       rel="stylesheet"
-      href="../assets/css/pages/auth-foundation.css?v=20261213-filtropadrao-v2"
+      href="../assets/css/pages/auth-foundation.css?v=20261213-confirmacao-v2"
     />
     <link
       rel="stylesheet"
@@ -150,13 +150,13 @@
           ></div>
 
           <div
-            class="auth-feedback auth-feedback--success is-hidden"
+            class="auth-feedback auth-feedback--success auth-confirmation is-hidden"
             data-confirmation-panel
           >
-            Confirme seu e-mail e depois volte por aqui.
-            <a class="auth-switch-link" href="login.html"
-              >Já confirmei meu e-mail</a
-            >
+            <span>Enviamos um link para <strong data-confirmation-email></strong>. Clique nele e volte aqui para entrar. Se você já tinha conta com esse e-mail, nenhum link chega: é só entrar.</span>
+            <a class="auth-switch-link" href="login.html">Entrar</a>
+            <button class="doke-btn doke-btn--ghost doke-btn--sm" type="button" data-confirmation-resend>Reenviar e-mail</button>
+            <span data-confirmation-status role="status"></span>
           </div>
 
           <button
@@ -195,7 +195,7 @@
       defer
     ></script>
     <script
-      src="../assets/js/services/auth-service.js?v=20261213-cadastro-v1"
+      src="../assets/js/services/auth-service.js?v=20261213-confirmacao-v1"
       defer
     ></script>
     <script
@@ -207,7 +207,7 @@
       defer
     ></script>
     <script
-      src="../assets/js/pages/auth.js?v=20261213-cadastro-v2"
+      src="../assets/js/pages/auth.js?v=20261213-confirmacao-v1"
       defer
     ></script>
     <script

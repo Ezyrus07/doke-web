@@ -224,6 +224,18 @@
     throw new Error('Autenticação real indisponível. O login local/demo está desativado.');
   };
 
+  // O link do e-mail volta para o login; fora da lista permitida o Supabase usa o endereço padrão.
+  const confirmationRedirectUrl = () => new URL(`${resolveUrlForCurrentPage(DEFAULT_LOGIN_URL).split('?')[0]}?confirmed=1`, root.location.href).href;
+
+  const resendConfirmation = async (value) => {
+    const client = getSupabaseClient();
+    if (!client) throw new Error('O Supabase ainda não foi carregado. Recarregue a página e tente novamente.');
+    const { error } = await client.auth.resend({ type: 'signup', email: normalizeEmail(value), options: { emailRedirectTo: confirmationRedirectUrl() } });
+    if (!error) return;
+    if (error.status === 429) throw new Error('Espere um minuto antes de pedir outro e-mail.');
+    throw new Error('Não foi possível reenviar agora. Tente de novo em alguns minutos.');
+  };
+
   const register = async (payload = {}) => {
     const name = normalizeText(payload.name);
     const email = normalizeEmail(payload.email);
@@ -240,7 +252,7 @@
       const { data, error } = await client.auth.signUp({
         email,
         password,
-        options: { data: { name, handle, ...(phone ? { display_phone: phone } : {}) } }
+        options: { emailRedirectTo: confirmationRedirectUrl(), data: { name, handle, ...(phone ? { display_phone: phone } : {}) } }
       });
       if (error) {
         if (error.status >= 500 || error.name === 'AuthRetryableFetchError') throw new Error('O servidor de cadastro não respondeu. Espere alguns minutos e tente de novo.');
@@ -466,6 +478,7 @@
     login,
     signIn,
     register,
+    resendConfirmation,
     logout,
     signOut,
     getSession,

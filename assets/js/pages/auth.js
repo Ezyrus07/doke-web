@@ -254,7 +254,10 @@ if (authService && signupForm) {
       }
       const user = await authService.register({ name, handle: usernameCheck.handle, email, password, role: "client" });
       if (user.pendingConfirmation) {
-        setFeedback(feedback, "success", "Conta criada. Agora confirme o e-mail para liberar o acesso.");
+        // O Supabase responde igual para e-mail novo e já cadastrado; o texto vale para os dois.
+        feedback?.classList.add("is-hidden");
+        const target = confirmationPanel?.querySelector("[data-confirmation-email]");
+        if (target) target.textContent = email;
         confirmationPanel?.classList.remove("is-hidden");
       } else {
         confirmationPanel?.classList.add("is-hidden");
@@ -272,6 +275,30 @@ if (authService && signupForm) {
   });
 }
 
+
+const resendButton = signupForm?.querySelector("[data-confirmation-resend]");
+resendButton?.addEventListener("click", async () => {
+  const status = signupForm.querySelector("[data-confirmation-status]");
+  resendButton.disabled = true;
+  try {
+    await authService.resendConfirmation(signupForm.querySelector("[data-confirmation-email]").textContent);
+    status.textContent = "Pedido enviado. Use sempre o link mais recente.";
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    resendButton.disabled = false;
+  }
+});
+
+// Volta do link de confirmação enviado por e-mail.
+if (loginForm) {
+  const feedback = loginForm.querySelector("[data-auth-feedback]");
+  if (/[#&]error_code=/.test(window.location.hash)) {
+    setFeedback(feedback, "error", "Esse link já foi usado ou venceu. Se você já confirmou o e-mail, é só entrar.");
+  } else if (new URLSearchParams(window.location.search).get("confirmed") === "1") {
+    setFeedback(feedback, "success", "E-mail confirmado. Entre com a sua senha.");
+  }
+}
 
 const usernameInput = document.getElementById("usuario-cadastro");
 const usernameHint = document.querySelector("[data-username-hint]");
