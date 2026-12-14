@@ -1232,7 +1232,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   "/comunidade.html": ["assets/js/pages/comunidade.js"],
   "/comunidade-interna.html": ["assets/js/pages/comunidade-interna.js"],
   "/perfil.html": ["assets/js/controllers/perfil-controller.js"],
-  "/detalhe-anuncio.html": ["assets/js/pages/detalhe-anuncio.js"],
+  "/detalhe-anuncio.html": ["assets/js/pages/detalhe-anuncio.js?v=20261214-marca-v1"],
   "/orcamento.html": ["assets/js/pages/orcamento.js"],
   "/tornar-profissional.html": ["assets/js/pages/tornar-profissional.js?v=20261214-endereco-v1"],
   "/verificacao-profissional.html": ["assets/js/pages/verificacao-profissional.js?v=20261214-endereco-v1"]

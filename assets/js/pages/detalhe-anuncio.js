@@ -160,7 +160,7 @@
 
   const firstImage = (service) => {
     const images = Array.isArray(service?.images) && service.images.length ? service.images : [];
-    return images[0] || service?.image || 'assets/img/doke-logo-lockup.png';
+    return images[0] || service?.image || 'assets/img/kontrat-logo-lockup.png';
   };
 
   const updateGallery = (root, service) => {
