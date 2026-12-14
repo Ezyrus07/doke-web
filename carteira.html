@@ -11,7 +11,7 @@
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/> <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
 <script defer="" src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
-<link rel="stylesheet" href="assets/css/pages/carteira-foundation.css?v=20261213-carjanela-v3"/>
+<link rel="stylesheet" href="assets/css/pages/carteira-foundation.css?v=20261213-carvazia-v3"/>
 <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
 <script defer="" src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
@@ -150,7 +150,7 @@
 <p class="wallet-hero__held">Em garantia <strong data-wallet-balance-held="">R$ 0,00</strong></p>
 </div>
 <nav class="wallet-view-navigation" aria-label="Visualização da carteira">
-<button class="doke-btn doke-btn--ghost doke-btn--sm" data-wallet-view-toggle="statistics" type="button">Estatísticas</button>
+<button class="doke-btn doke-btn--secondary doke-btn--sm" data-wallet-view-toggle="statistics" type="button">Estatísticas</button>
 </nav>
 </section>
 
@@ -159,7 +159,7 @@
 <div class="wallet-panel__header">
 <h2 id="wallet-statement-title">Movimentações</h2>
 <details class="wallet-filters">
-<summary class="wallet-filters__summary doke-tab-pill">Filtrar</summary>
+<summary class="wallet-filters__summary doke-btn doke-btn--secondary doke-btn--sm">Filtrar</summary>
 <div aria-label="Filtrar extrato" class="wallet-tabs" role="group">
 <button class="wallet-tab is-active doke-tab-pill" data-wallet-filter="all" type="button" aria-pressed="true">Todos</button>
 <button class="wallet-tab doke-tab-pill" data-wallet-filter="income" type="button" aria-pressed="false">Entradas</button>
@@ -221,17 +221,17 @@
 <div class="wallet-bank-card__content">
 <strong data-wallet-account-field="bankName">Banco cadastrado</strong>
 <p data-wallet-account-field="bankSummary">Conta cadastrada para repasses</p>
-<small data-wallet-account-field="pixKey">PIX verificado</small>
+<small data-wallet-account-field="pixKey">Sem chave Pix</small>
 </div>
 </article>
 
 <div class="wallet-bank-details" data-wallet-bank-details="" hidden="">
 <article class="wallet-bank-detail"><span>Tipo</span><strong data-wallet-account-field="accountType">Conta corrente</strong></article>
-<article class="wallet-bank-detail"><span>Titular</span><strong data-wallet-account-field="holderName">Titular verificado</strong></article>
+<article class="wallet-bank-detail"><span>Titular</span><strong data-wallet-account-field="holderName">Não informado</strong></article>
 <article class="wallet-bank-detail"><span>Próximo envio</span><strong data-wallet-account-field="bankNextPayout">Após liberação</strong></article>
 </div>
 </section>
-<section aria-labelledby="wallet-receivables-title" class="wallet-panel wallet-receivables-panel doke-wallet-card doke-card doke-page-section" data-wallet-receivables-panel="">
+<section aria-labelledby="wallet-receivables-title" class="wallet-panel wallet-receivables-panel doke-wallet-card doke-card doke-page-section" data-wallet-receivables-panel="" hidden="">
 <div class="wallet-panel__header wallet-panel__header--overview wallet-receivables-panel__header">
 <div>
 <h2 id="wallet-receivables-title">Próximos repasses</h2>
@@ -244,17 +244,12 @@
 <p data-wallet-receivable-next-copy="">Sem valores em garantia no momento.</p>
 </article>
 <div class="wallet-receivables-list" data-wallet-receivables-list=""></div>
-<article class="wallet-empty-state wallet-empty-state--receivables doke-empty-state" data-wallet-receivables-empty="">
-<span class="wallet-empty-state__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m9 4H8"/></svg></span>
-<strong>Sem repasses previstos</strong>
-<p>Pagamentos em garantia aparecerão aqui automaticamente.</p>
-</article>
 </section>
 </aside>
 </section>
 </div>
 <section aria-label="Estatísticas da carteira" class="wallet-analytics wallet-analytics--focused doke-page-section" data-wallet-view-panel="statistics" hidden="">
-<button class="wallet-statistics-return__button doke-btn doke-btn--ghost doke-btn--sm" data-wallet-view-toggle="overview" type="button">Voltar ao extrato</button>
+<button class="wallet-statistics-return__button doke-btn doke-btn--secondary doke-btn--sm" data-wallet-view-toggle="overview" type="button">Voltar ao extrato</button>
 <section aria-label="Dashboard analítico da carteira" class="wallet-analytics-dashboard" data-wallet-monthly-dashboard>
 <div aria-label="Período das estatísticas" class="wallet-analytics-period" role="group">
 <button class="wallet-analytics-period__button doke-tab-pill" data-wallet-analytics-period="7-days" type="button">7 dias</button>
@@ -262,6 +257,7 @@
 <button aria-pressed="true" class="wallet-analytics-period__button doke-tab-pill is-active" data-wallet-analytics-period="current-month" type="button">Mês atual</button>
 </div>
 <p class="wallet-analytics-feedback" data-wallet-analytics-feedback role="status" hidden></p>
+<p class="wallet-analytics-empty">Sem movimentações neste período.</p>
 <section aria-label="Indicadores financeiros do período" class="wallet-analytics-kpis">
 <article class="wallet-monthly-card wallet-monthly-card--net wallet-monthly-card--primary doke-wallet-card">
 <span>Recebido líquido</span>
@@ -276,7 +272,7 @@
 <strong data-wallet-monthly-metric="fees">R$ 0,00</strong>
 </article>
 <article class="wallet-monthly-card wallet-monthly-card--ticket doke-wallet-card">
-<span>Ticket médio</span>
+<span>Média por pedido</span>
 <strong data-wallet-monthly-metric="ticket-average">R$ 0,00</strong>
 </article>
 </section>
@@ -368,7 +364,7 @@
 <div class="wallet-comparison-grid" data-wallet-comparison-metrics></div>
 </section>
 </div>
-<section aria-labelledby="wallet-history-title" class="wallet-panel wallet-panel--history doke-wallet-card doke-card" data-wallet-monthly-history>
+<section aria-labelledby="wallet-history-title" class="wallet-panel wallet-panel--history doke-wallet-card doke-card" data-wallet-monthly-history hidden="">
 <div class="wallet-panel__header wallet-panel__header--history">
 <div>
 <h2 id="wallet-history-title">Histórico mensal</h2>
@@ -376,12 +372,6 @@
 </div>
 <p class="wallet-analytics-feedback" data-wallet-history-feedback role="status" hidden></p>
 <div class="wallet-history-list" data-wallet-monthly-history-list></div>
-<div data-wallet-monthly-history-empty hidden>
-<article class="wallet-empty-state wallet-empty-state--history doke-empty-state doke-empty-state--compact">
-<strong>Nenhum mês com movimentações</strong>
-<p>Quando houver pagamentos, saques ou taxas, o histórico mensal aparecerá aqui.</p>
-</article>
-</div>
 </section>
 </section>
 </section>
@@ -513,7 +503,6 @@
 <p class="doke-system-dialog__message" data-wallet-withdraw-track-note="">Saque simulado: nenhum dinheiro é movido.</p>
 <footer class="doke-system-dialog__actions">
 <button class="doke-btn doke-btn--secondary" data-wallet-withdraw-track-return="" type="button">Voltar</button>
-<button class="doke-btn doke-btn--primary" data-wallet-withdraw-track-complete="" hidden="" type="button">Concluir saque</button>
 </footer>
 </section>
 </div>
@@ -594,7 +583,7 @@
 <script defer="" src="assets/js/core/session.js?v=20260501-auth-session-v1"></script>
 <script defer="" src="assets/js/services/auth-service.js?v=20260622-auth-surface-ready-v1"></script>
 <script defer src="assets/js/services/account-access-service.js?v=20260719-auth-fast-guard-v1"></script>
-<script defer src="assets/js/pages/carteira.js?v=20261213-carjanela-v3"></script>
+<script defer src="assets/js/pages/carteira.js?v=20261213-carvazia-v1"></script>
 <script defer="" src="assets/js/services/mock-data-service.js?v=20260501-stage31-domain-services"></script>
 <script defer="" src="assets/js/services/profile-service.js?v=20260501-stage31-domain-services"></script>
 <script defer="" src="assets/js/services/search-service.js?v=20260501-stage31-domain-services"></script>

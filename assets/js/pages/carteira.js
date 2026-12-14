@@ -101,8 +101,7 @@
       status: document.querySelector('[data-wallet-withdraw-track-status]'),
       destination: document.querySelector('[data-wallet-withdraw-track-destination]'),
       note: document.querySelector('[data-wallet-withdraw-track-note]'),
-      timeline: document.querySelector('[data-wallet-withdraw-timeline]'),
-      completeAction: document.querySelector('[data-wallet-withdraw-track-complete]')
+      timeline: document.querySelector('[data-wallet-withdraw-timeline]')
     };
     const transactionReceiptModal = document.querySelector('[data-wallet-transaction-receipt-modal]');
     const transactionReceiptCloseButtons = Array.from(document.querySelectorAll('[data-wallet-transaction-receipt-close]'));
@@ -179,7 +178,7 @@
       progressProcessing: document.querySelector('[data-wallet-progress="processing"]')
     };
     const monthlyHistoryList = document.querySelector('[data-wallet-monthly-history-list]');
-    const monthlyHistoryEmpty = document.querySelector('[data-wallet-monthly-history-empty]');
+    const monthlyHistoryPanel = document.querySelector('[data-wallet-monthly-history]');
     const monthlyComparisonPanel = document.querySelector('[data-wallet-monthly-comparison]');
     const monthlyComparisonFields = {
       title: document.querySelector('[data-wallet-comparison-title]'),
@@ -195,8 +194,7 @@
       nextCard: document.querySelector('[data-wallet-receivable-next-card]'),
       nextAmount: document.querySelector('[data-wallet-receivable-next-amount]'),
       nextCopy: document.querySelector('[data-wallet-receivable-next-copy]'),
-      list: document.querySelector('[data-wallet-receivables-list]'),
-      empty: document.querySelector('[data-wallet-receivables-empty]')
+      list: document.querySelector('[data-wallet-receivables-list]')
     };
 
     const getWalletService = () => window.Doke?.services?.wallet || null;
@@ -455,7 +453,6 @@
       const receiptNet = formatCurrency(receiptNetAmount);
       const receiptDate = formatTransactionDate(transaction.completedAt || transaction.availableAt || transaction.updatedAt || transaction.createdAt);
       const receiptUrl = `carteira.html?transaction=${encodeURIComponent(transaction.id || '')}&receipt=1`;
-      const canCompleteWithdraw = type === 'withdraw' && (transaction.status || '') === 'processing';
       const element = document.createElement('article');
       element.className = 'wallet-transaction';
       element.dataset.walletType = type;
@@ -489,7 +486,7 @@
       element.dataset.transactionDisputeReason = transaction.disputeReason || transaction.releaseReason || transaction.note || '';
       element.dataset.transactionDisputeOrderUrl = transaction.targetUrl || (transaction.orderId ? 'pedidos.html?order=' + encodeURIComponent(transaction.orderId) : 'pedidos.html');
       element.dataset.transactionDisputeConversationUrl = transaction.conversationId ? 'mensagens.html?conversation=' + encodeURIComponent(transaction.conversationId) : '';
-      element.dataset.transactionRelatedAction = transaction.actionLabel || (canCompleteWithdraw ? 'Concluir saque' : type === 'withdraw' ? 'Ver carteira' : 'Ver pedido');
+      element.dataset.transactionRelatedAction = transaction.actionLabel || (type === 'withdraw' ? 'Ver carteira' : 'Ver pedido');
       element.dataset.walletTargetUrl = transaction.targetUrl || (type === 'withdraw' ? 'carteira.html' : 'pedidos.html');
       element.dataset.walletReceiptUrl = receiptUrl;
       element.setAttribute('tabindex', '0');
@@ -508,7 +505,6 @@
           <p class="wallet-transaction__context"><span>${escapeHtml(cardContextLabel)}</span><span aria-hidden="true">•</span><span class="wallet-transaction__date">${escapeHtml(transactionDateLabel)}</span></p>
           <div class="wallet-transaction__footerline">
             <small class="wallet-transaction__status">${escapeHtml(status)}</small>
-            ${canCompleteWithdraw ? '<button class="wallet-transaction__complete doke-btn doke-btn--ghost" type="button" data-wallet-complete-withdraw>Concluir saque</button>' : ''}
           </div>
         </div>
         <span aria-hidden="true" class="wallet-transaction__chevron"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"></path></svg></span>
@@ -835,7 +831,7 @@
           <span class="wallet-history-metric"><span>Bruto</span><strong>${escapeHtml(formatCurrency(item.grossIncome || 0))}</strong></span>
           <span class="wallet-history-metric"><span>Taxa</span><strong>${escapeHtml(formatCurrency(item.fees || 0))}</strong></span>
           <span class="wallet-history-metric"><span>Saques</span><strong>${escapeHtml(formatCurrency(item.withdrawals || 0))}</strong></span>
-          <span class="wallet-history-metric"><span>Ticket médio</span><strong>${escapeHtml(formatCurrency(item.ticketAverage || 0))}</strong></span>
+          <span class="wallet-history-metric"><span>Média por pedido</span><strong>${escapeHtml(formatCurrency(item.ticketAverage || 0))}</strong></span>
         </div>
         <div class="wallet-history-row__actions">
           <button class="wallet-history-action doke-btn doke-btn--ghost" type="button" data-wallet-history-view="${escapeHtml(item.monthKey || '')}">Ver no extrato</button>
@@ -890,7 +886,7 @@
       const months = Array.isArray(history) ? history : [];
       renderMonthlyComparison(months);
       months.forEach((item) => monthlyHistoryList.appendChild(createMonthlyHistoryRow(item || {})));
-      if (monthlyHistoryEmpty) monthlyHistoryEmpty.hidden = months.length > 0;
+      if (monthlyHistoryPanel) monthlyHistoryPanel.hidden = months.length === 0;
     };
 
     const getReceivableStatusLabel = (item) => item?.statusLabel || 'Recebível';
@@ -972,7 +968,10 @@
       const next = nextSchedule.next || null;
       const hasItems = items.length > 0;
 
-      if (receivablesNodes.panel) receivablesNodes.panel.dataset.walletReceivablesState = hasItems ? 'ready' : 'empty';
+      if (receivablesNodes.panel) {
+        receivablesNodes.panel.hidden = !hasItems;
+        receivablesNodes.panel.dataset.walletReceivablesState = hasItems ? 'ready' : 'empty';
+      }
       if (receivablesNodes.status) {
         receivablesNodes.status.textContent = hasItems
           ? String(items.length) + ' ' + (items.length === 1 ? 'repasse' : 'repasses')
@@ -987,7 +986,6 @@
 
       clearNode(receivablesNodes.list);
       items.slice(0, 3).forEach((item) => receivablesNodes.list?.appendChild(createReceivableRow(item || {})));
-      if (receivablesNodes.empty) receivablesNodes.empty.hidden = hasItems;
       if (receivablesNodes.list) receivablesNodes.list.hidden = !hasItems;
     };
 
@@ -1006,7 +1004,7 @@
         return history;
       }).catch(() => {
         if (request !== historyRequest) return null;
-        if (monthlyHistoryEmpty) monthlyHistoryEmpty.hidden = true;
+        if (monthlyHistoryPanel) monthlyHistoryPanel.hidden = false;
         showFeedback(historyFeedback, 'Não foi possível atualizar o histórico. Informações anteriores, quando disponíveis, foram mantidas.');
         return null;
       });
@@ -1068,13 +1066,13 @@
 
       setAccountText('bankName', account.bankName || 'Banco cadastrado');
       setAccountText('bankSummary', `${account.accountType || 'Conta corrente'} · ${maskAccountNumber(account.accountNumber)}`);
-      setAccountText('pixKey', account.pixKey ? `PIX ${account.pixKey}` : 'PIX verificado');
+      setAccountText('pixKey', account.pixKey ? `PIX ${account.pixKey}` : 'Sem chave Pix');
       setAccountText('accountType', account.accountType || 'Conta corrente');
-      setAccountText('holderName', account.holderName || 'Titular verificado');
+      setAccountText('holderName', account.holderName || 'Não informado');
       setAccountText('bankNextPayout', account.nextPayout || 'Repasse automático após liberação');
       setAccountText('withdrawDestination', destination);
       const status = document.querySelector('[data-wallet-account-status]');
-      if (status) status.textContent = 'Conta cadastrada · Regular';
+      if (status) status.textContent = 'Conta cadastrada';
     };
 
     const syncMonthlyDashboard = (dashboard) => {
@@ -1344,13 +1342,6 @@
         : 'Saque simulado: nenhum dinheiro é movido.');
       renderWithdrawTimeline(transactionElement);
 
-      if (withdrawTrackFields.completeAction) {
-        withdrawTrackFields.completeAction.hidden = isCompleted;
-        withdrawTrackFields.completeAction.dataset.walletTrackTransactionId = transactionId;
-        withdrawTrackFields.completeAction.setAttribute('aria-busy', 'false');
-        withdrawTrackFields.completeAction.disabled = false;
-      }
-
       if (transactionDetailPanel && !transactionDetailPanel.hidden) {
         transactionDetailPanel.hidden = true;
         transactionDetailPanel.classList.remove('is-active');
@@ -1534,43 +1525,6 @@
       }, 40);
     };
 
-    const completeWithdrawTransaction = (transactionElement, actionButton) => {
-      const transactionId = transactionElement?.dataset.walletTransactionId || '';
-      const service = getWalletService();
-
-      if (!transactionId || !service?.completeWithdraw) {
-        showWalletToast('Não foi possível concluir o saque agora.', 'error');
-        return;
-      }
-
-      if (actionButton) {
-        actionButton.disabled = true;
-        actionButton.setAttribute('aria-busy', 'true');
-      }
-
-      service.completeWithdraw({ transactionId })
-        .then(() => loadWalletState())
-        .then(() => {
-          const refreshedTransaction = findTransactionElementById(transactionId);
-          if (refreshedTransaction && withdrawTrackModal && !withdrawTrackModal.hidden) {
-            openWithdrawTrack(refreshedTransaction);
-          }
-          if (refreshedTransaction && transactionDetailPanel && !transactionDetailPanel.hidden) {
-            openTransactionDetail(refreshedTransaction);
-          }
-          showWalletToast('Saque concluído.');
-        })
-        .catch((error) => {
-          showWalletToast(error?.message || 'Não foi possível concluir o saque.', 'error');
-        })
-        .finally(() => {
-          if (actionButton) {
-            actionButton.disabled = false;
-            actionButton.setAttribute('aria-busy', 'false');
-          }
-        });
-    };
-
     const bindTransactionItem = (transaction) => {
       if (!transaction || transaction.dataset.walletDetailBound === 'true') return;
       transaction.dataset.walletDetailBound = 'true';
@@ -1579,12 +1533,6 @@
         if (event.key !== 'Enter' && event.key !== ' ') return;
         event.preventDefault();
         openTransactionDetail(transaction);
-      });
-      const completeButton = transaction.querySelector('[data-wallet-complete-withdraw]');
-      completeButton?.addEventListener('click', (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        completeWithdrawTransaction(transaction, completeButton);
       });
     };
 
@@ -1920,14 +1868,6 @@
       const escapedId = window.CSS?.escape ? CSS.escape(transactionId) : transactionId.replace(/"/g, '\"');
       const target = transactionList?.querySelector(`[data-wallet-transaction-id="${escapedId}"]`);
       openWithdrawTrack(target);
-    });
-
-    withdrawTrackFields.completeAction?.addEventListener('click', () => {
-      const transactionId = withdrawTrackFields.completeAction?.dataset.walletTrackTransactionId || '';
-      const escapedId = window.CSS?.escape ? CSS.escape(transactionId) : transactionId.replace(/"/g, '\"');
-      const target = transactionList?.querySelector(`[data-wallet-transaction-id="${escapedId}"]`);
-      completeWithdrawTransaction(target, withdrawTrackFields.completeAction);
-      closeWithdrawTrack();
     });
 
     analyticsPeriodButtons.forEach((button) => {

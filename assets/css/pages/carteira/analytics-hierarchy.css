@@ -373,7 +373,7 @@ body[data-page="carteira"] .wallet-monthly-list--compact .wallet-monthly-row--hi
 /* Month-over-month comparison is a question-answer surface: direction first,
  * supporting metrics second. */
 body[data-page="carteira"] .wallet-panel--monthly-comparison,
-body[data-page="carteira"] .wallet-panel--history {
+body[data-page="carteira"] .wallet-panel--history:where(:not([hidden])) {
   display: grid;
   gap: 12px;
   padding: 16px;
@@ -656,6 +656,21 @@ body[data-page="carteira"] .wallet-view-navigation {
   display: none;
 }
 
+/* Sem movimento no período, um aviso só no lugar dos quadros zerados. */
+body[data-page="carteira"] .wallet-analytics-empty {
+  display: none;
+}
+
+body[data-page="carteira"] [data-wallet-analytics-state="empty"] .wallet-analytics-empty {
+  display: block;
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+body[data-page="carteira"] [data-wallet-analytics-state="empty"] :is(.wallet-analytics-kpis, .wallet-statistics-grid--charts) {
+  display: none;
+}
+
 @media (min-width: 761px) {
   body[data-page="carteira"] .wallet-statistics-return__button {
     display: none;
@@ -682,9 +697,5 @@ body[data-page="carteira"] .wallet-panel--chart[data-wallet-chart-state]:not([da
 @media (max-width: 760px) {
   body[data-page="carteira"] .wallet-view-navigation {
     display: flex;
-  }
-
-  body[data-page="carteira"] [data-wallet-analytics-state="empty"] .wallet-analytics-kpis {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

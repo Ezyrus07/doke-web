@@ -104,7 +104,6 @@ body[data-page="carteira"] .wallet-tab:is(.is-active, [aria-pressed="true"], [ar
 
 body[data-page="carteira"] .wallet-tab:focus-visible,
 body[data-page="carteira"] .wallet-transaction:focus-visible,
-body[data-page="carteira"] .wallet-transaction__complete:focus-visible,
 body[data-page="carteira"] .wallet-receivable-row:focus-visible {
   outline: 2px solid var(--doke-primary, #2a5f90);
   outline-offset: 2px;
@@ -197,14 +196,6 @@ body[data-page="carteira"] .wallet-transaction[data-wallet-type="fee"] .wallet-t
   border-color: rgba(79, 105, 132, 0.12);
   background: var(--wallet-neutral-soft);
   color: var(--wallet-neutral-strong);
-}
-
-body[data-page="carteira"] .wallet-transaction__complete {
-  min-height: 38px;
-  border-color: rgba(23, 79, 125, 0.16);
-  background: #fff;
-  color: var(--wallet-available-strong);
-  box-shadow: none;
 }
 
 body[data-page="carteira"] .wallet-transaction__chevron {

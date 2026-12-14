@@ -156,7 +156,7 @@
   color: var(--doke-primary, #2a5f90);
 }
 
-.wallet-panel,
+.wallet-panel:where(:not([hidden])),
 .wallet-analytics,
 .wallet-bank-panel {
   display: grid;
@@ -1706,19 +1706,6 @@ body[data-page="carteira"] .wallet-hydration-skeleton__layout > .wallet-hydratio
   min-width: 0;
 }
 
-.wallet-transaction__complete {
-  min-height: var(--doke-btn-height-sm);
-  padding-inline: var(--btn-padding-x-sm);
-  border-radius: var(--doke-btn-radius-pill);
-  font-size: var(--control-font-size-sm);
-  white-space: nowrap;
-}
-
-.wallet-transaction__complete[aria-busy="true"] {
-  opacity: 0.72;
-  cursor: progress;
-}
-
 @media (min-width: 901px) {
   body[data-page="carteira"] .wallet-transaction {
     grid-template-columns: 40px minmax(0, 1fr) auto;
@@ -2542,7 +2529,7 @@ body[data-page="carteira"] .wallet-transaction__meta {
 
 /* Wallet monthly history
    Responsibility: carteira.html analytics composition only. */
-body[data-page="carteira"] .wallet-panel--history {
+body[data-page="carteira"] .wallet-panel--history:where(:not([hidden])) {
   display: grid;
   gap: 14px;
 }
@@ -2647,11 +2634,6 @@ body[data-page="carteira"] .wallet-history-action {
 body[data-page="carteira"] .wallet-history-action:hover {
   border-color: rgba(151, 180, 214, 0.9);
   background: #fff;
-}
-
-body[data-page="carteira"] .wallet-empty-state--history {
-  padding: var(--state-surface-padding-compact, 18px);
-  border-radius: var(--state-surface-radius-compact, var(--radius-md));
 }
 
 @media (max-width: 980px) {
@@ -2945,7 +2927,7 @@ body[data-page="carteira"] .wallet-release-timeline__item[data-state="pending"] 
 
 /* Wallet receivables calendar
    Responsibility: carteira.html receivables schedule composition only. */
-body[data-page="carteira"] .wallet-receivables-panel {
+body[data-page="carteira"] .wallet-receivables-panel:where(:not([hidden])) {
   display: grid;
   gap: 12px;
 }
@@ -3132,10 +3114,6 @@ body[data-page="carteira"] .wallet-receivable-row__content p {
   white-space: nowrap;
 }
 
-body[data-page="carteira"] .wallet-empty-state--receivables {
-  border-radius: var(--radius-base);
-}
-
 @media (max-width: 1120px) {
   body[data-page="carteira"] .wallet-receivable-row {
   }
@@ -3260,20 +3238,6 @@ body[data-page="carteira"] .wallet-receivable-row__amount {
 
 body[data-page="carteira"] .wallet-receivable-row__amount strong {
   font-size: 0.78rem;
-}
-
-body[data-page="carteira"] .wallet-empty-state--receivables {
-  padding: var(--space-4, 14px);
-}
-
-body[data-page="carteira"] .wallet-empty-state--receivables strong {
-  font-size: var(--state-title-size-compact, 0.88rem);
-}
-
-body[data-page="carteira"] .wallet-empty-state--receivables p {
-  max-width: 24ch;
-  font-size: var(--font-size-xs, 0.76rem);
-  line-height: var(--line-height-snug, 1.3);
 }
 
 @media (max-width: 1120px) {

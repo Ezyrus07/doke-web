@@ -236,8 +236,7 @@ test.describe('UX-VISUAL-016 wallet financial state acceptance', () => {
     await expect(page.locator('[data-wallet-empty-state="bank-account"]')).toBeVisible();
     await expect(page.locator('[data-wallet-bank-account-card]')).toBeHidden();
 
-    await expect(page.locator('[data-wallet-receivables-status]')).toHaveText('Sem repasses');
-    await expect(page.locator('[data-wallet-receivables-empty]')).toBeVisible();
+    await expect(page.locator('[data-wallet-receivables-panel]')).toBeHidden();
     await expect(page.locator('[data-wallet-receivables-list] .wallet-receivable-row')).toHaveCount(0);
     await expect(page.locator('[data-wallet-receivable-next-amount]')).toContainText('0,00');
 
@@ -283,7 +282,6 @@ test.describe('UX-VISUAL-016 wallet financial state acceptance', () => {
         await expect(page.locator('[data-wallet-receivables-status]')).toHaveText('2 repasses');
         await expect(page.locator('[data-wallet-receivable-next-amount]')).toContainText('475,00');
         await expect(page.locator('[data-wallet-receivables-list] .wallet-receivable-row')).toHaveCount(2);
-        await expect(page.locator('[data-wallet-receivables-empty]')).toBeHidden();
 
         await attachWalletScreenshot(page, testInfo, 'wallet-rich-' + viewport.name);
 
