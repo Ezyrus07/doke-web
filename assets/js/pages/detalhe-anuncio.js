@@ -211,9 +211,9 @@
   const updateDescription = (root, service) => {
     setText(root, '#descricao-title', service.descriptionTitle || `Detalhes de ${service.title || 'serviço'}`);
 
-    const descriptionSection = root.querySelector('.detail-section--description');
+    const descriptionSection = root.querySelector('.detail-section--description:not(.detail-hydration-skeleton__section)');
     const description = descriptionSection?.querySelector('.detail-section__header + p');
-    if (description && service.description) description.textContent = service.description;
+    if (description) description.textContent = service.description || 'O profissional ainda não escreveu uma descrição.';
 
     const checklist = descriptionSection?.querySelector('.detail-checklist');
     if (checklist && Array.isArray(service.checklist)) {
