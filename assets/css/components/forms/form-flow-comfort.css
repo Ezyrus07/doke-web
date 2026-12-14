@@ -216,15 +216,15 @@ body.doke-form-comfort-ready .doke-form-page-side-card :is(li, p, span) {
 
 body.doke-form-comfort-ready .doke-form-actions {
   position: sticky;
-  bottom: 12px;
+  bottom: 0;
   z-index: 12;
   margin-top: 18px;
-  padding: 10px;
+  padding: 12px 16px;
   border: 0;
-  border-radius: 15px;
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 14px 34px rgba(13, 47, 89, 0.12), 0 3px 10px rgba(13, 47, 89, 0.05);
-  backdrop-filter: blur(14px);
+  border-top: 1px solid var(--surface-divider, #e5ebf1);
+  border-radius: 0;
+  background: var(--color-white, #fff);
+  box-shadow: none;
 }
 
 body.doke-form-comfort-ready .doke-form-actions :is(.doke-btn, .budget-button, .become-pro-btn, .post-service-btn) {

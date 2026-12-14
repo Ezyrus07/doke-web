@@ -464,6 +464,21 @@
   padding-inline: var(--doke-form-control-padding-inline, 16px);
 }
 
+/* A lista de escolha do sistema tem a mesma borda dos campos. */
+.doke-field .ui-select__trigger,
+.doke-modal-field .ui-select__trigger {
+  min-height: var(--doke-form-control-min-height, 48px);
+  border: var(--border-interactive);
+  border-radius: var(--doke-form-control-radius, var(--radius-sm));
+  background-color: var(--doke-form-control-bg, var(--doke-white-control-bg));
+  box-shadow: none;
+}
+
+.doke-field .ui-select__trigger:is(:focus-visible),
+.doke-field .ui-select.is-open .ui-select__trigger {
+  border-color: var(--border-color-focus);
+}
+
 .doke-field > .doke-textarea,
 .doke-modal-field > .doke-textarea {
   min-height: var(--doke-textarea-min-height, 108px);
