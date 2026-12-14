@@ -662,9 +662,8 @@ body[data-page="carteira"] .wallet-analytics-empty {
 }
 
 body[data-page="carteira"] [data-wallet-analytics-state="empty"] .wallet-analytics-empty {
-  display: block;
-  margin: 0;
-  color: var(--color-text-muted);
+  display: grid;
+  align-content: center;
 }
 
 body[data-page="carteira"] [data-wallet-analytics-state="empty"] :is(.wallet-analytics-kpis, .wallet-statistics-grid--charts) {
