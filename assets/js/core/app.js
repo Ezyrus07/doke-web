@@ -1213,7 +1213,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/search-data.js",
     "assets/js/pages/home/filters.js",
     "assets/js/pages/home/search.js",
-    "assets/js/pages/home.js?v=20261213-endereco-v2"
+    "assets/js/pages/home.js?v=20261214-endereco-v1"
   ],
   "/resultados.html": [
     "assets/js/pages/search-data.js",
@@ -1234,8 +1234,8 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   "/perfil.html": ["assets/js/controllers/perfil-controller.js"],
   "/detalhe-anuncio.html": ["assets/js/pages/detalhe-anuncio.js"],
   "/orcamento.html": ["assets/js/pages/orcamento.js"],
-  "/tornar-profissional.html": ["assets/js/pages/tornar-profissional.js?v=20261214-profissional-v1"],
-  "/verificacao-profissional.html": ["assets/js/pages/verificacao-profissional.js?v=20261214-continuar-v2"]
+  "/tornar-profissional.html": ["assets/js/pages/tornar-profissional.js?v=20261214-endereco-v1"],
+  "/verificacao-profissional.html": ["assets/js/pages/verificacao-profissional.js?v=20261214-endereco-v1"]
 };
 
 const preloadedScriptHrefs = new Set();

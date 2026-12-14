@@ -143,6 +143,19 @@
       }).catch(function () { lastPostalCode = ''; });
     }
 
+    function applySavedAddress() {
+      var service = window.Doke && window.Doke.services && window.Doke.services.postalCode;
+      var postalCode = form && form.elements.namedItem('postalCode');
+      if (!service || !postalCode || postalCode.value) return;
+      var address = service.savedAddress();
+      Object.keys(address).forEach(function (name) {
+        var control = form.elements.namedItem(name);
+        if (control && !control.value) control.value = address[name] || '';
+      });
+      var street = form.elements.namedItem('street');
+      if (street && !street.value) fillAddress();
+    }
+
     function syncConditionalFields() {
       var business = String(verificationType && verificationType.value || 'individual') === 'business';
       var birthInput = form && form.elements.namedItem('birthDate');
@@ -464,7 +477,8 @@
       var destination = resolveProfileDestination(context);
       if (await navigateToDestination(destination)) return;
       if (currentVerification) hydrate(currentVerification);
-      else {
+      applySavedAddress();
+      if (!currentVerification) {
         var user = context.user || {};
         var profile = user.profile || {};
         var cityInput = form && form.elements.namedItem('city');

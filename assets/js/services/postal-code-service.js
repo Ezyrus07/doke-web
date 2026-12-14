@@ -29,7 +29,29 @@
     }
   };
 
+  // Endereço que a pessoa já informou no menu ou no primeiro acesso.
+  const read = (key) => {
+    try { return window.localStorage.getItem(key) || ''; } catch { return ''; }
+  };
+  const rememberCep = (value) => {
+    const cep = String(value || '').replace(/\D/g, '');
+    try { if (cep.length === 8) window.localStorage.setItem('doke.profileCep', cep); } catch {}
+  };
+  const savedAddress = () => {
+    let saved = null;
+    try { saved = JSON.parse(read('doke.defaultServiceLocation') || 'null'); } catch {}
+    if (saved?.cidade) {
+      return {
+        postalCode: saved.cep || '', street: saved.rua || '', number: saved.numero || '',
+        district: saved.bairro || '', complement: saved.complemento || '',
+        city: saved.cidade, state: saved.uf || ''
+      };
+    }
+    const [city = '', state = ''] = read('doke.profileLocation').split(',').map((part) => part.trim());
+    return { postalCode: read('doke.profileCep'), city, state };
+  };
+
   window.Doke = window.Doke || {};
   window.Doke.services = window.Doke.services || {};
-  window.Doke.services.postalCode = Object.freeze({ lookup });
+  window.Doke.services.postalCode = Object.freeze({ lookup, rememberCep, savedAddress });
 })();

@@ -198,13 +198,15 @@
     const prefillFromProfile = () => {
       const repository = Doke.repositories?.professionalProfiles;
       const userId = Doke.session?.getCurrentUser?.()?.id;
+      const saved = Doke.services?.postalCode?.savedAddress?.() || {};
+      const savedRegion = [saved.city, saved.state].filter(Boolean).join(', ');
       if (!userId || typeof repository?.getByUserId !== 'function') return;
       Promise.resolve(repository.getByUserId(userId)).then((record) => {
         const fields = record?.payload || {};
         const values = {
           category: fields.mainCategory,
           specialty: String(fields.specialties || '').split(',')[0].trim().slice(0, 60),
-          serviceRegion: String(fields.serviceRegion || '').trim().slice(0, 80)
+          serviceRegion: String(fields.serviceRegion || savedRegion).trim().slice(0, 80)
         };
         Object.entries(values).forEach(([name, value]) => {
           const field = form.elements.namedItem(name);

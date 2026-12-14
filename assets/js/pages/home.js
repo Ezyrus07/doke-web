@@ -174,6 +174,7 @@ function initAccountOnboarding(signal) {
         ? await service.skipOptional(payloadFromForm(true))
         : await service.complete(payloadFromForm(false));
       rememberCity(saved?.profile);
+      window.Doke.services.postalCode.rememberCep(postalInput?.value);
       setOpen(false);
       setFeedback('', '');
     } catch (error) {
@@ -396,6 +397,7 @@ const buildLocationId = (item) => [
 const normalizeLocation = (item = {}) => ({
   id: item.id || buildLocationId(item),
   titulo: String(item.titulo || "").trim(),
+  cep: String(item.cep || "").trim(),
   rua: String(item.rua || "").trim(),
   numero: String(item.numero || "").trim(),
   bairro: String(item.bairro || "").trim(),
@@ -642,12 +644,27 @@ addressModal?.addEventListener("click", (event) => {
 
 addressModal?.addEventListener("close", unlockAddressViewport, { signal });
 
+addressForm?.elements.namedItem("cep")?.addEventListener("input", (event) => {
+  const input = event.target;
+  const cep = input.value.replace(/\D/g, "");
+  if (cep.length !== 8) return;
+  window.Doke.services.postalCode.lookup(cep).then((address) => {
+    if (input.value.replace(/\D/g, "") !== cep) return;
+    const names = { rua: address.street, bairro: address.neighborhood, cidade: address.city, uf: address.state };
+    Object.entries(names).forEach(([name, value]) => {
+      const field = addressForm.elements.namedItem(name);
+      if (field && value) field.value = value;
+    });
+  }).catch(() => {});
+}, { signal });
+
 addressForm?.addEventListener("submit", (event) => {
   event.preventDefault();
   if (!addressForm.reportValidity()) return;
   const data = new FormData(addressForm);
   const nextLocation = {
     titulo: data.get("titulo"),
+    cep: data.get("cep"),
     rua: data.get("rua"),
     numero: data.get("numero"),
     bairro: data.get("bairro"),

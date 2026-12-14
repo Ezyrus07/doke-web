@@ -300,6 +300,9 @@
         syncOtherCategoryField();
       }
       syncOtherCategoryField();
+      const region = form?.elements?.namedItem('serviceRegion');
+      const saved = window.Doke?.services?.postalCode?.savedAddress?.() || {};
+      if (region && !region.value) region.value = [saved.city, saved.state].filter(Boolean).join(', ');
       updateCount();
       experience?.setState?.('ready');
       hydration?.ready({ hasItems: true });
