@@ -105,6 +105,14 @@ dialog.doke-system-dialog::backdrop {
 }
 
 /* Formulários */
+.doke-system-dialog__surface [data-state="error"] {
+  color: var(--color-danger-strong);
+}
+
+.doke-system-dialog__message:empty {
+  display: none;
+}
+
 .doke-system-dialog__surface--wide {
   --doke-system-dialog-width: 560px;
 }

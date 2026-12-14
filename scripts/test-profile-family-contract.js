@@ -84,27 +84,20 @@ requireTerm('profile-presentation.js', presentation, "node.setAttribute('title',
 const clientEditorCss = read('assets/css/pages/client-profile-editor.css');
 forbidTerm('client-profile-editor.css', clientEditorCss, '@import url("./profile-foundation.css', 'editor não deve importar novamente a fundação');
 requireTerm('client-profile-editor.css', clientEditorCss, 'profile-owner-controls.css', 'controles owner devem consumir o componente compartilhado');
-requireTerm('client-profile-editor.css', clientEditorCss, 'profile-editor-form.css', 'formulário owner deve consumir o componente compartilhado');
+requireTerm('client-profile-editor.css', clientEditorCss, 'system-dialog.css', 'o editor deve usar a janela do sistema');
 
 const professionalEditorCss = read('assets/css/pages/professional-profile-editor.css');
 requireTerm('professional-profile-editor.css', professionalEditorCss, 'profile-owner-controls.css', 'editor profissional deve consumir os controles owner compartilhados');
-requireTerm('professional-profile-editor.css', professionalEditorCss, 'profile-editor-form.css', 'editor profissional deve consumir o formulário compartilhado');
+requireTerm('professional-profile-editor.css', professionalEditorCss, 'system-dialog.css', 'o editor deve usar a janela do sistema');
 
 const ownerControls = read('assets/css/components/profile/profile-owner-controls.css');
 requireTerm('profile-owner-controls.css', ownerControls, 'body[data-profile-mode=\"owner-edit\"]', 'modo owner profissional ausente do componente');
 requireTerm('profile-owner-controls.css', ownerControls, 'body[data-profile-mode=\"client-edit\"]', 'modo owner cliente ausente do componente');
 
-const editorForm = read('assets/css/components/profile/profile-editor-form.css');
-requireTerm('profile-editor-form.css', editorForm, '.profile-editor-form__grid', 'grid compartilhado do editor ausente');
-requireTerm('profile-editor-form.css', editorForm, 'doke-modal-system.css', 'dependência canônica de modal ausente');
-requireTerm('profile-editor-form.css', editorForm, 'form-controls.css', 'dependência canônica de formulário ausente');
 
 for (const file of ['perfil-profissional.html', 'meu-perfil.html']) {
   const html = read(file);
-  requireTerm(file, html, 'profile-editor-dialog__surface', 'surface compartilhada do editor ausente');
-  requireTerm(file, html, 'profile-editor-form__grid', 'grid compartilhado do editor ausente');
-  requireTerm(file, html, 'profile-editor-form__field', 'campo compartilhado do editor ausente');
-  requireTerm(file, html, 'profile-editor-form__status', 'status compartilhado do editor ausente');
+  requireTerm(file, html, 'doke-system-dialog__surface', 'o editor deve ser a janela do sistema');
 }
 
 requireTerm('meu-perfil.html', ownerClient, 'profile-owner-section-tools profile-owner-section-tools--island', 'seções owner do cliente devem consumir a ilha compartilhada');

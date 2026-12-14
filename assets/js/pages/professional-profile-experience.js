@@ -226,19 +226,14 @@
     setEditorStatus('', '');
   }
 
-  function openEditor(focusTarget) {
+  function openEditor() {
     var dialog = editorDialog();
     if (!dialog) return;
     populateEditor();
     if (typeof dialog.showModal === 'function') dialog.showModal();
     else dialog.setAttribute('open', '');
-    var selector = focusTarget === 'avatar'
-      ? '[data-professional-editor-file="avatar"]'
-      : focusTarget === 'cover'
-        ? '[data-professional-editor-file="cover"]'
-        : '[data-professional-editor-field="name"]';
     window.setTimeout(function () {
-      var target = dialog.querySelector(selector);
+      var target = dialog.querySelector('[data-professional-editor-field="name"]');
       if (target) target.focus();
     }, 0);
   }
@@ -248,19 +243,6 @@
     if (!dialog) return;
     if (typeof dialog.close === 'function') dialog.close();
     else dialog.removeAttribute('open');
-  }
-
-  function prepareEditorImage(file, key) {
-    var service = Doke.services && Doke.services.profile;
-    if (!file || !service || typeof service.prepareLocalImage !== 'function') return Promise.resolve();
-    setEditorStatus('Processando imagem…', 'loading');
-    return service.prepareLocalImage(file).then(function (url) {
-      professionalEditorState[key] = url;
-      setEditorStatus('Imagem pronta para salvar.', 'success');
-    }).catch(function (error) {
-      setEditorStatus(error && error.message || 'Não foi possível processar a imagem.', 'error');
-      throw error;
-    });
   }
 
   function collectEditorPayload() {
@@ -423,14 +405,6 @@
     });
     var form = dialog.querySelector('[data-professional-profile-editor-form]');
     if (form) form.addEventListener('submit', saveEditor);
-    var avatarInput = dialog.querySelector('[data-professional-editor-file="avatar"]');
-    var coverInput = dialog.querySelector('[data-professional-editor-file="cover"]');
-    if (avatarInput) avatarInput.addEventListener('change', function () {
-      prepareEditorImage(avatarInput.files && avatarInput.files[0], 'avatarUrl').catch(function () {});
-    });
-    if (coverInput) coverInput.addEventListener('change', function () {
-      prepareEditorImage(coverInput.files && coverInput.files[0], 'coverUrl').catch(function () {});
-    });
     var quickAvatarInput = quickFileInput('avatar');
     var quickCoverInput = quickFileInput('cover');
     if (quickAvatarInput) quickAvatarInput.addEventListener('change', function () {
