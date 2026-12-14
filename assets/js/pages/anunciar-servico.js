@@ -248,18 +248,21 @@
       }
 
       if (step === 4) {
+        const advanced = root.querySelector('[data-quote-advanced]');
         const mode = syncQuoteMode(quoteModeInput?.value, { emit: false });
         if (mode === 'custom') {
           try {
             const template = window.DokeServiceQuoteTemplateBuilder?.validate?.();
-            if (!template?.questions?.length) return failStep(step, 'Adicione pelo menos uma pergunta ou escolha o modelo recomendado da Doke.', root.querySelector('[data-quote-question-add]'));
+            if (!template?.questions?.length) {
+              if (advanced) advanced.open = true;
+              return failStep(step, 'Adicione pelo menos uma pergunta ou escolha o modelo recomendado da Doke.', root.querySelector('[data-quote-question-add]'));
+            }
           } catch (error) {
+            if (advanced) advanced.open = true;
             return failStep(step, error?.message || 'Revise as perguntas personalizadas.', root.querySelector('[data-quote-template-builder]'));
           }
         }
-      }
 
-      if (step === 5) {
         const confirmations = [...root.querySelectorAll('.post-service-confirm [data-post-check]')];
         const unchecked = confirmations.find((button) => !button.classList.contains('is-active'));
         if (unchecked) return failStep(step, 'Confirme as informações e aceite as regras para enviar para análise.', unchecked);

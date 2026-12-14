@@ -13,7 +13,7 @@
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
 
-  <link rel="stylesheet" href="assets/css/pages/anunciar-servico-foundation.css?v=20261214-anuncio-v1">
+  <link rel="stylesheet" href="assets/css/pages/anunciar-servico-foundation.css?v=20261214-anuncio-v2">
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
  <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20261213-janela-padrao-v3">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
@@ -83,7 +83,7 @@
 
             <div class="post-service-layout doke-form-page-grid doke-guided-layout" data-post-service-guard-ready hidden>
               <section class="post-service-form-card doke-form-page-card doke-guided-content" aria-labelledby="post-service-title">
-                <div class="doke-guided-progress"><div class="doke-guided-progress__meta"><span data-guided-count>1 de 5</span></div><progress data-guided-progress max="5" value="1" aria-label="Progresso das etapas"></progress></div>
+                <div class="doke-guided-progress"><div class="doke-guided-progress__meta"><span data-guided-count>1 de 4</span></div><progress data-guided-progress max="4" value="1" aria-label="Progresso das etapas"></progress></div>
 
                 <form class="post-service-form" action="#" autocomplete="off">
                   <div class="post-service-step-panel is-active" data-step-panel="1">
@@ -239,10 +239,47 @@
 
                   <div class="post-service-step-panel" data-step-panel="4" hidden>
                     <div class="post-service-section-head">
-                      <h2>Formulário de orçamento</h2>
-                      <p>Defina como o cliente poderá solicitar este serviço. A Kontrat mantém os campos essenciais de segurança e contexto.</p>
+                      <h2>Revisão e envio para análise</h2>
+                      <p>Confira os dados antes de enviar. Novos anúncios só ficam públicos após aprovação. Em edições, a versão aprovada continua pública.</p>
                     </div>
                     <p class="post-service-step-error" data-step-error="4" role="alert" aria-live="polite" hidden></p>
+                    <section class="post-service-review-preview" aria-label="Prévia do anúncio">
+                      <div class="post-service-review-preview__media" data-review-media>
+                        <span data-review-media-placeholder>Prévia da imagem principal</span>
+                        <img data-review-image alt="" hidden>
+                      </div>
+                      <div class="post-service-review-preview__body">
+                        <span class="post-service-review-preview__category" data-review-category>Categoria não informada</span>
+                        <h3 data-review-title>Informe o título do anúncio</h3>
+                        <p data-review-short>A descrição curta aparecerá aqui.</p>
+                        <div class="post-service-review-preview__facts">
+                          <span data-review-price>Preço não informado</span>
+                          <span data-review-region>Região não informada</span>
+                          <span data-review-mode>Forma de atendimento não informada</span>
+                        </div>
+                      </div>
+                    </section>
+                    <dl class="post-service-review-list">
+                      <div><dt>Especialidade</dt><dd data-review-specialty></dd></div>
+                      <div><dt>Descrição completa</dt><dd data-review-description></dd></div>
+                      <div><dt>Inclui</dt><dd data-review-included></dd></div>
+                      <div><dt>Não inclui</dt><dd data-review-excluded></dd></div>
+                      <div><dt>Unidade de cobrança</dt><dd data-review-billing></dd></div>
+                      <div><dt>Disponibilidade</dt><dd data-review-availability>Nenhum horário informado</dd></div>
+                      <div><dt>Fotos</dt><dd data-review-images>Nenhuma imagem selecionada</dd></div>
+                      <div><dt>Diferenciais</dt><dd data-review-tags>Nenhum diferencial selecionado</dd></div>
+                      <div><dt>Orçamento</dt><dd data-review-quote-mode>Modelo recomendado pela Kontrat</dd></div>
+                      <div><dt>Análise</dt><dd data-review-moderation-copy>O anúncio será enviado para análise antes de aparecer para os clientes.</dd></div>
+                    </dl>
+                    <details class="post-service-advanced" data-quote-advanced>
+                      <summary class="post-service-advanced__summary">
+                        <span class="post-service-advanced__copy">
+                          <strong>Avançado: formulário de orçamento</strong>
+                          <small>Já vem com o modelo recomendado.</small>
+                        </span>
+                        <span class="quote-disclosure-action">Alterar</span>
+                      </summary>
+                      <div class="post-service-advanced__body">
                     <input type="hidden" name="quoteMode" value="default" data-quote-mode-input>
                     <div class="post-service-quote-modes" role="radiogroup" aria-label="Como receber solicitações de orçamento">
                       <button class="post-service-quote-mode doke-choice-button is-active" type="button" role="radio" aria-checked="true" data-quote-mode-option="default">
@@ -435,42 +472,8 @@
                         <p>Use esta opção apenas quando o serviço precisar começar por uma conversa. O botão “Conversar” continuará disponível para visitantes autenticados.</p>
                       </div>
                     </section>
-                  </div>
-
-                  <div class="post-service-step-panel" data-step-panel="5" hidden>
-                    <div class="post-service-section-head">
-                      <h2>Revisão e envio para análise</h2>
-                      <p>Confira os dados antes de enviar. Novos anúncios só ficam públicos após aprovação. Em edições, a versão aprovada continua pública.</p>
-                    </div>
-                    <p class="post-service-step-error" data-step-error="5" role="alert" aria-live="polite" hidden></p>
-                    <section class="post-service-review-preview" aria-label="Prévia do anúncio">
-                      <div class="post-service-review-preview__media" data-review-media>
-                        <span data-review-media-placeholder>Prévia da imagem principal</span>
-                        <img data-review-image alt="" hidden>
                       </div>
-                      <div class="post-service-review-preview__body">
-                        <span class="post-service-review-preview__category" data-review-category>Categoria não informada</span>
-                        <h3 data-review-title>Informe o título do anúncio</h3>
-                        <p data-review-short>A descrição curta aparecerá aqui.</p>
-                        <div class="post-service-review-preview__facts">
-                          <span data-review-price>Preço não informado</span>
-                          <span data-review-region>Região não informada</span>
-                          <span data-review-mode>Forma de atendimento não informada</span>
-                        </div>
-                      </div>
-                    </section>
-                    <dl class="post-service-review-list">
-                      <div><dt>Especialidade</dt><dd data-review-specialty></dd></div>
-                      <div><dt>Descrição completa</dt><dd data-review-description></dd></div>
-                      <div><dt>Inclui</dt><dd data-review-included></dd></div>
-                      <div><dt>Não inclui</dt><dd data-review-excluded></dd></div>
-                      <div><dt>Unidade de cobrança</dt><dd data-review-billing></dd></div>
-                      <div><dt>Disponibilidade</dt><dd data-review-availability>Nenhum horário informado</dd></div>
-                      <div><dt>Fotos</dt><dd data-review-images>Nenhuma imagem selecionada</dd></div>
-                      <div><dt>Diferenciais</dt><dd data-review-tags>Nenhum diferencial selecionado</dd></div>
-                      <div><dt>Orçamento</dt><dd data-review-quote-mode>Modelo recomendado pela Kontrat</dd></div>
-                      <div><dt>Análise</dt><dd data-review-moderation-copy>O anúncio será enviado para análise antes de aparecer para os clientes.</dd></div>
-                    </dl>
+                    </details>
                     <div class="post-service-confirm">
                       <button class="post-service-confirm-check is-active doke-choice-button" type="button" aria-pressed="true" data-post-check><span></span>Confirmo que as informações do anúncio são verdadeiras e atualizadas.</button>
                       <button class="post-service-confirm-check is-active doke-choice-button" type="button" aria-pressed="true" data-post-check><span></span>Aceito as regras de publicação e análise da Doke.</button>
@@ -562,7 +565,7 @@
   <script src="assets/js/pages/service-quote-template-ai.js?v=20260721-form-builder-controls-v5" defer></script>
   <script src="assets/js/pages/service-form-experience.js?v=20261214-anuncio-v1" defer></script>
   <script defer src="assets/js/components/forms/form-guided-progress.js?v=20261206-guided-forms-r1"></script>
-  <script src="assets/js/pages/anunciar-servico.js?v=20261206-guided-forms-r1" defer></script>
+  <script src="assets/js/pages/anunciar-servico.js?v=20261214-anuncio-v2" defer></script>
   <script src="assets/js/services/mock-data-service.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/services/profile-service.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/services/search-service.js?v=20260501-stage31-domain-services" defer></script>
