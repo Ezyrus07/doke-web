@@ -220,94 +220,11 @@ body[data-page="tornar-profissional"] [data-count-value] {
   font-variant-numeric: tabular-nums;
 }
 
-/* Review is a compact verification ledger, not a second set of cards. */
-body[data-page="tornar-profissional"] .become-pro-review-summary {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0;
-  overflow: hidden;
-  border: 1px solid var(--pro-divider);
-  border-radius: 16px;
-  background: #fff;
-}
-
-body[data-page="tornar-profissional"] .become-pro-review-summary > div {
-  min-width: 0;
-  display: grid;
-  gap: 4px;
-  padding: 15px 16px;
-  border-bottom: 1px solid var(--pro-divider);
-  background: #fff;
-}
-
-body[data-page="tornar-profissional"] .become-pro-review-summary > div:nth-child(odd):not(.become-pro-review-summary__wide) {
-  border-inline-end: 1px solid var(--pro-divider);
-}
-
-body[data-page="tornar-profissional"] .become-pro-review-summary__wide {
-  grid-column: 1 / -1;
-}
-
-body[data-page="tornar-profissional"] .become-pro-review-summary dt {
-  color: #7c91a4;
-  font-size: 0.68rem;
-  line-height: 1.3;
-  font-weight: 800;
-  letter-spacing: 0.035em;
-  text-transform: uppercase;
-}
-
-body[data-page="tornar-profissional"] .become-pro-review-summary dd {
-  margin: 0;
-  color: var(--pro-ink);
-  font-size: 0.83rem;
-  line-height: 1.5;
-  font-weight: 680;
-  overflow-wrap: anywhere;
-}
-
 /* Consequence before confirmation. */
 body[data-page="tornar-profissional"] .become-pro-confirm {
   display: grid;
   gap: 18px;
   margin-top: 22px;
-}
-
-body[data-page="tornar-profissional"] .become-pro-confirm__notice {
-  display: grid;
-  gap: 5px;
-  padding: 14px 16px;
-  border-inline-start: 3px solid rgba(138, 100, 31, 0.42);
-  border-radius: 12px;
-  background: var(--pro-warning-soft);
-}
-
-body[data-page="tornar-profissional"] .become-pro-confirm__notice strong {
-  color: #6f531b;
-  font-size: 0.78rem;
-  font-weight: 850;
-}
-
-body[data-page="tornar-profissional"] .become-pro-confirm__notice span {
-  color: #715f3b;
-  font-size: 0.78rem;
-  line-height: 1.5;
-  font-weight: 600;
-}
-
-body[data-page="tornar-profissional"] .become-pro-confirm__heading h3 {
-  margin: 0;
-  color: var(--pro-ink);
-  font-size: 0.96rem;
-  line-height: 1.3;
-  font-weight: 850;
-}
-
-body[data-page="tornar-profissional"] .become-pro-confirm__heading p {
-  margin: 4px 0 0;
-  color: var(--pro-muted);
-  font-size: 0.8rem;
-  line-height: 1.5;
 }
 
 body[data-page="tornar-profissional"] .become-pro-confirm-checks {
@@ -501,13 +418,8 @@ body[data-page="tornar-profissional"] .become-pro-application-status__actions {
     padding: 24px 18px;
   }
 
-  body[data-page="tornar-profissional"] .become-pro-grid,
-  body[data-page="tornar-profissional"] .become-pro-review-summary {
+  body[data-page="tornar-profissional"] .become-pro-grid {
     grid-template-columns: 1fr;
-  }
-
-  body[data-page="tornar-profissional"] .become-pro-review-summary > div:nth-child(odd):not(.become-pro-review-summary__wide) {
-    border-inline-end: 0;
   }
 
   body[data-page="tornar-profissional"] .become-pro-form-feedback:not([hidden]) {
@@ -553,29 +465,9 @@ body[data-page="tornar-profissional"] .become-pro-application-status__actions {
     transform: none;
   }
 }
-.doke-form-composition .become-pro-review-summary {
-  display: grid;
-  gap: var(--space-3);
-  margin: 0;
-}
-.doke-form-composition .become-pro-review-summary > div + div {
-  padding-block-start: var(--space-3);
-  border-block-start: 1px solid var(--surface-divider);
-}
-.doke-form-composition .become-pro-review-summary dd {
-  margin-inline: 0;
-  overflow-wrap: anywhere;
-}
 .doke-form-composition .become-pro-confirm {
   display: grid;
   gap: var(--space-3);
-}
-.doke-form-composition .become-pro-confirm__notice {
-  display: grid;
-  gap: var(--space-2);
-  padding: var(--space-3);
-  background: var(--form-helper-surface-bg);
-  border-radius: var(--form-helper-surface-radius);
 }
 .doke-form-composition .become-pro-confirm-checks { display: grid; gap: var(--space-3); }
 .doke-form-composition .become-pro-form-feedback { color: var(--color-danger, #963d3d); }

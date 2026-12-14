@@ -13,7 +13,7 @@
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
 
-  <link rel="stylesheet" href="assets/css/pages/tornar-profissional-foundation.css?v=20261214-anuncio-v1">
+  <link rel="stylesheet" href="assets/css/pages/tornar-profissional-foundation.css?v=20261214-profissional-v1">
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
   <meta name="application-name" content="Kontrat">
@@ -87,7 +87,6 @@
             <div class="become-pro-layout doke-form-page-grid doke-form-composition__layout doke-form-composition__layout--guided doke-guided-layout" data-professional-profile-form-layout data-professional-onboarding-hydration-ready hidden>
 
               <section class="become-pro-form-card doke-form-page-card doke-form-composition__surface doke-guided-content" aria-labelledby="become-pro-title">
-                <div class="doke-guided-progress"><div class="doke-guided-progress__meta"><span data-guided-count>1 de 2</span></div><progress data-guided-progress max="2" value="1" aria-label="Progresso das etapas"></progress></div>
 
                 <form class="become-pro-form doke-form-composition__form" action="#" autocomplete="off">
                   <div class="become-pro-step-panel is-active doke-form-composition__panel" data-step-panel="1">
@@ -123,44 +122,17 @@
                       <label class="become-pro-field become-pro-field--full doke-field doke-form-composition__full"><span>Apresentação profissional</span><textarea name="shortBio" minlength="20" maxlength="350" placeholder="Conte brevemente o que você faz, sua experiência e como costuma atender." data-count-source class="doke-textarea" required></textarea><small class="doke-form-hint"><span data-count-value>0</span>/350</small></label>
                       <label class="become-pro-field become-pro-field--full doke-field doke-form-composition__full"><span>Região ou modalidade de atendimento</span><input type="text" name="serviceRegion" placeholder="Ex.: Salvador ou remoto" class="doke-input" maxlength="140" required></label>
                     </div>
-                  </div>
-
-                  <div class="become-pro-step-panel doke-form-composition__panel" data-step-panel="2" hidden>
-                    <div class="become-pro-section-head doke-form-composition__heading">
-                      <h2>Revise seu perfil profissional</h2>
-                      <p>Confira as informações que serão usadas para criar seu perfil. Você poderá alterá-las depois.</p>
-                    </div>
-
-                    <dl class="become-pro-review-summary" aria-label="Resumo do perfil profissional">
-                      <div><dt>Categoria</dt><dd data-review-category>Não informada</dd></div>
-                      <div><dt>Experiência</dt><dd data-review-experience>Não informada</dd></div>
-                      <div><dt>Serviços</dt><dd data-review-specialties>Não informados</dd></div>
-                      <div><dt>Atendimento</dt><dd data-review-region>Não informado</dd></div>
-                      <div class="become-pro-review-summary__wide"><dt>Apresentação</dt><dd data-review-bio>Não informada</dd></div>
-                    </dl>
-
-                    <div class="become-pro-confirm">
-                      <div class="become-pro-confirm__notice">
-                        <strong>Próximo passo</strong>
-                        <span>Seu perfil ficará salvo como pendente de verificação. Sua conta continua como cliente até a identidade ser confirmada.</span>
-                      </div>
-                      <div class="become-pro-confirm__heading">
-                        <h3>Antes de criar</h3>
-                        <p>Confirme os dois itens abaixo para criar seu perfil profissional.</p>
-                      </div>
-                      <div class="become-pro-confirm-checks">
+                    <div class="become-pro-confirm-checks">
                         <label><input class="doke-checkbox" type="checkbox" name="truthConfirmed" required> Confirmo que as informações do meu perfil são verdadeiras.</label>
                         <label><input class="doke-checkbox" type="checkbox" name="termsAccepted" required> Li e aceito os Termos para Profissionais e o Código de Conduta.</label>
                       </div>
-                    </div>
                   </div>
 
                   <p class="become-pro-form-feedback doke-form-composition__feedback" data-professional-profile-feedback role="alert" hidden></p>
 
                   <div class="become-pro-actions doke-form-actions doke-form-composition__actions doke-form-actions--guided doke-guided-actions">
                     <a class="become-pro-btn doke-btn doke-btn--ghost" href="meu-perfil.html" data-step-exit>Salvar e sair</a>
-                    <button class="become-pro-btn doke-btn doke-btn--ghost" type="button" data-step-back hidden>Voltar</button>
-                    <button class="become-pro-btn doke-btn doke-btn--primary" type="button" data-step-next>Continuar</button>
+                    <button class="become-pro-btn doke-btn doke-btn--primary" type="button" data-step-next>Criar perfil profissional</button>
                   </div>
                 </form>
               </section>
@@ -213,8 +185,7 @@
   <script src="assets/js/repositories/professional-profiles-repository.js?v=20260713-professional-verification-v1" defer></script>
   <script src="assets/js/services/professional-profile-setup-service.js?v=20261213-cadastro-v1" defer></script>
   <script src="assets/js/pages/professional-onboarding-experience.js?v=20261213-cadastro-v1" defer></script>
-  <script defer src="assets/js/components/forms/form-guided-progress.js?v=20261206-guided-forms-r1"></script>
-  <script src="assets/js/pages/tornar-profissional.js?v=20261213-cadastro-v1" defer></script>
+  <script src="assets/js/pages/tornar-profissional.js?v=20261214-profissional-v1" defer></script>
   <script src="assets/js/components/help/help-drawer.js?v=20260518-help-drawer-v1" defer></script>
   <script src="assets/js/ui/mobile-drawer-standard.js?v=20261212-old-review-removed-v1" defer></script>
   <script src="assets/js/ui/mobile-interaction-standard.js?v=20260428-v1" defer></script>

@@ -46,17 +46,11 @@ body[data-page="tornar-profissional"] :is(.become-pro-toggle.is-active, .become-
 }
 
 body[data-page="tornar-profissional"] :is(
-  .become-pro-review-summary > div,
-  .become-pro-confirm__notice,
   .become-pro-application-status__reason,
   .become-pro-form-feedback
 ) {
   border: 0;
   box-shadow: none;
-}
-
-body[data-page="tornar-profissional"] :is(.become-pro-review-summary > div, .become-pro-confirm__notice) {
-  background: var(--doke-flat-hover-bg, #f7fafe);
 }
 
 body[data-page="tornar-profissional"] :is(.become-pro-preferences, .become-pro-benefits-card__note) {

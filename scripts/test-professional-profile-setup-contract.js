@@ -203,7 +203,7 @@ function installSelfServiceHarness(targetWindow, getSessionUser) {
   const setupService = fs.readFileSync('assets/js/services/professional-profile-setup-service.js', 'utf8');
   const legacyService = fs.readFileSync('assets/js/services/professional-application-service.js', 'utf8');
 
-  assert(html.includes('Revise seu perfil profissional'));
+  assert(!html.includes('data-step-panel="2"'), 'O perfil profissional é criado em uma tela só.');
   assert(html.includes('Criar perfil profissional') || page.includes('Criar perfil profissional'));
   assert(html.includes('Perfil profissional criado'));
   assert(/<dialog[^>]+become-pro-submit-state[^>]+doke-native-overlay/.test(html), 'O sucesso deve usar dialog nativo para cobrir todo o shell.');

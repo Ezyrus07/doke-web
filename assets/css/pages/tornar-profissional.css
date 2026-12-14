@@ -218,36 +218,6 @@ body[data-page="tornar-profissional"] .become-pro-intro .doke-form-page-descript
   font-weight: 500;
 }
 
-.become-pro-confirm__notice {
-  display: grid;
-  gap: 4px;
-  padding: 14px 16px;
-  border: 1px solid rgba(38, 116, 217, .13);
-  border-radius: var(--radius-sm);
-  background: rgba(38, 116, 217, .055);
-}
-
-.become-pro-confirm__notice strong,
-.become-pro-confirm__heading h3 {
-  margin: 0;
-  color: var(--pro-blue-dark);
-  font-size: .9rem;
-  font-weight: 700;
-}
-
-.become-pro-confirm__notice span,
-.become-pro-confirm__heading p {
-  margin: 0;
-  color: var(--pro-muted);
-  font-size: .84rem;
-  line-height: 1.45;
-}
-
-.become-pro-confirm__heading {
-  display: grid;
-  gap: 3px;
-}
-
 .become-pro-confirm label {
   display: flex;
   align-items: center;
@@ -329,44 +299,6 @@ body[data-page="tornar-profissional"] .become-pro-intro .doke-form-page-descript
   border-color: rgba(38, 116, 217, .42);
   background: var(--control-bg-soft-primary, #eef6ff);
   box-shadow: none;
-}
-
-.become-pro-review-summary {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin: 0 0 18px;
-}
-
-.become-pro-review-summary > div {
-  min-width: 0;
-  padding: 14px 16px;
-  border: 1px solid rgba(24, 75, 118, 0.1);
-  border-radius: var(--radius-sm);
-  background: var(--pro-surface-soft);
-}
-
-.become-pro-review-summary__wide {
-  grid-column: 1 / -1;
-}
-
-.become-pro-review-summary dt {
-  margin: 0 0 5px;
-  color: var(--pro-muted);
-  font-size: .76rem;
-  line-height: 1.2;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .045em;
-}
-
-.become-pro-review-summary dd {
-  margin: 0;
-  color: var(--pro-blue-dark);
-  font-size: .9rem;
-  line-height: 1.45;
-  font-weight: 650;
-  overflow-wrap: anywhere;
 }
 
 .become-pro-confirm-checks {
@@ -484,14 +416,6 @@ body[data-page="tornar-profissional"] .become-pro-intro .doke-form-page-descript
   .become-pro-toggles,
   .become-pro-actions {
     grid-template-columns: 1fr;
-  }
-
-  .become-pro-review-summary {
-    grid-template-columns: 1fr;
-  }
-
-  .become-pro-review-summary__wide {
-    grid-column: auto;
   }
 
   .become-pro-toggle {

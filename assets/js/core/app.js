@@ -1234,7 +1234,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   "/perfil.html": ["assets/js/controllers/perfil-controller.js"],
   "/detalhe-anuncio.html": ["assets/js/pages/detalhe-anuncio.js"],
   "/orcamento.html": ["assets/js/pages/orcamento.js"],
-  "/tornar-profissional.html": ["assets/js/pages/tornar-profissional.js?v=20261213-cadastro-v1"],
+  "/tornar-profissional.html": ["assets/js/pages/tornar-profissional.js?v=20261214-profissional-v1"],
   "/verificacao-profissional.html": ["assets/js/pages/verificacao-profissional.js"]
 };
 
