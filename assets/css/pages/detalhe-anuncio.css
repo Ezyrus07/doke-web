@@ -8,9 +8,9 @@ body.detalhe-shell-page {
   --detail-sidebar-width: clamp(300px, 26vw, 360px);
   --detail-surface-bg: rgba(255, 255, 255, 0.96);
   --detail-surface-border: var(--card-border, 1px solid rgba(15, 45, 75, 0.06));
-  --detail-surface-shadow: var(--card-shadow, 0 10px 30px rgba(15, 45, 75, 0.055));
+  --detail-surface-shadow: var(--k-shadow-card);
   --detail-surface-shadow-hover: var(--doke-interaction-shadow-surface);
-  --detail-radius: var(--card-radius-lg, 24px);
+  --detail-radius: var(--k-radius-card);
   background: var(--shell-content-bg, var(--color-background, #eef7fb));
 }
 
@@ -417,7 +417,7 @@ body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:is(
 .detail-section p {
   margin: 0;
   color: var(--color-text-soft, #5f7390);
-  font-size: 0.95rem;
+  font-size: var(--k-text-body);
   line-height: 1.75;
 }
 
@@ -530,7 +530,6 @@ body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:is(
 .ad-action-card__price {
   margin: 0;
   color: var(--color-heading, #08234a);
-  font-size: clamp(2rem, 3vw, 2.7rem);
   line-height: 1;
   font-weight: var(--doke-type-weight-display);
 }
@@ -545,7 +544,7 @@ body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:is(
 }
 
 .detail-btn {
-  border-radius: var(--radius-base);
+  border-radius: var(--k-radius-pill);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -657,7 +656,7 @@ body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:is(
 .trust-card h2,
 .location-card h2 {
   margin-bottom: 18px;
-  font-size: 1.05rem;
+  font-size: var(--k-text-body);
 }
 
 .trust-card ul {
@@ -970,7 +969,7 @@ body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:is(
 }
 
 .detail-btn {
-  min-height: 50px;
+  min-height: var(--k-touch);
   border-color: rgba(15, 45, 75, 0.055);
   box-shadow: none;
 }
@@ -1721,7 +1720,6 @@ body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button {
 body[data-page="detalhe-anuncio"] .provider-card--compact {
   padding: 20px;
   gap: 14px;
-  border-radius: var(--radius-lg);
 }
 
 body[data-page="detalhe-anuncio"] .provider-card--compact .provider-card__header {
@@ -2228,7 +2226,6 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
   }
 
   body[data-page="detalhe-anuncio"] .ad-action-card__price {
-    font-size: clamp(1.9rem, 10vw, 2.6rem);
   }
 
   body[data-page="detalhe-anuncio"] .detail-related-grid {

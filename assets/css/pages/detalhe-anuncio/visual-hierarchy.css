@@ -2,7 +2,7 @@
  * Static panels do not hover; only clickable cards elevate; nested controls remain flat.
  */
 body[data-page="detalhe-anuncio"] {
-  --detail-surface-shadow: var(--doke-surface-shadow);
+  --detail-surface-shadow: var(--k-shadow-card);
   --detail-surface-shadow-hover: var(--doke-surface-shadow-hover);
   --detail-control-shadow: var(--doke-control-shadow, var(--doke-clean-control-shadow));
   --detail-control-shadow-hover: var(--doke-control-shadow-hover, var(--doke-clean-control-shadow-hover));
@@ -195,7 +195,7 @@ body[data-page="detalhe-anuncio"] .ad-detail-title-block .detail-eyebrow {
 
 body[data-page="detalhe-anuncio"] .ad-detail-title-block h1 {
   max-width: 760px;
-  font-size: var(--doke-type-size-page-title);
+  font-size: var(--k-text-title);
   line-height: var(--doke-type-line-title);
 }
 
@@ -247,7 +247,7 @@ body[data-page="detalhe-anuncio"] .ad-detail-stat-copy span {
 
 body[data-page="detalhe-anuncio"] .detail-section__header h2 {
   max-width: 760px;
-  font-size: clamp(1.2rem, 1.7vw, 1.52rem);
+  font-size: var(--k-text-body);
 }
 
 body[data-page="detalhe-anuncio"] .ad-action-card {
@@ -267,7 +267,7 @@ body[data-page="detalhe-anuncio"] .ad-action-card::before {
 
 body[data-page="detalhe-anuncio"] .ad-action-card__price {
   color: var(--color-heading, #08234a);
-  font-size: clamp(2.45rem, 3.4vw, 3rem);
+  font-size: var(--k-text-title);
   letter-spacing: -0.04em;
 }
 
