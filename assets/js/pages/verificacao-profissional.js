@@ -357,7 +357,7 @@
       window.clearTimeout(saveTimer);
       var saved = await persistDraft();
       if (!saved && form) return;
-      var target = 'tornar-profissional.html';
+      var target = 'meu-perfil.html';
       if (typeof window.DokeNavigate === 'function') window.DokeNavigate(target);
       else window.location.href = target;
     });

@@ -121,7 +121,8 @@
   }
 
   function navigateToProfileDestination(destination) {
-    if (!destination || !destination.href || destination.href === 'meu-perfil.html' || shouldKeepPersonalProfile()) {
+    // Só o profissional já ativo sai daqui; com cadastro ou verificação pendente, o cartão mostra o que falta.
+    if (!destination || destination.state !== 'professional_active' || shouldKeepPersonalProfile()) {
       return Promise.resolve(false);
     }
     var navigate = Doke.navigation && Doke.navigation.go || window.DokeNavigate;
@@ -177,7 +178,16 @@
           ? 'Corrigir verificação'
           : (verificationStatus === 'submitted' || verificationStatus === 'under_review'
             ? 'Acompanhar verificação'
-            : 'Iniciar verificação');
+            : (verification ? 'Continuar verificação' : 'Iniciar verificação'));
+      }
+      if (verificationStatus === 'not_started') {
+        presentation = {
+          label: 'Perfil profissional criado',
+          title: 'Falta verificar sua identidade',
+          description: verification
+            ? 'O que você preencheu está salvo. CPF e documentos são pedidos de novo.'
+            : 'Faça quando puder. Depois da aprovação, você já pode anunciar.'
+        };
       }
     }
 
