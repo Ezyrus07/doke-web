@@ -80,6 +80,26 @@
 
   const nowIso = () => new Date().toISOString();
 
+  // Endereços de atendimento pertencem à conta, não ao navegador. As chaves que as
+  // páginas leem guardam só os de quem está ativo; os demais ficam separados por dono.
+  const ADDRESS_KEYS = Object.freeze(['doke.defaultServiceLocation', 'doke.savedServiceLocations']);
+  const ADDRESS_OWNER_KEY = 'doke.address-owner.v1';
+
+  const scopeAddresses = (accountId) => {
+    const storage = root.localStorage;
+    const owner = storage.getItem(ADDRESS_OWNER_KEY) || '';
+    if (owner === accountId) return;
+    const put = (key, value) => (value === null ? storage.removeItem(key) : storage.setItem(key, value));
+    ADDRESS_KEYS.forEach((key) => {
+      put(`${key}:${owner || 'visitante'}`, storage.getItem(key));
+      const nextKey = `${key}:${accountId || 'visitante'}`;
+      put(key, storage.getItem(nextKey));
+      storage.removeItem(nextKey);
+    });
+    put(ADDRESS_OWNER_KEY, accountId || null);
+    document.dispatchEvent(new CustomEvent('doke:service-location-change'));
+  };
+
   const normalizeSessionProvider = (provider) => {
     const value = String(provider || '').trim().toLowerCase();
     if (value === 'supabase') return 'supabase';
@@ -286,6 +306,7 @@
     const nextAccountId = sessionAccountId(session);
     const previousAccountId = activeAccountId;
     activeAccountId = nextAccountId;
+    scopeAddresses(nextAccountId);
     coordinateAccountStorage(previousAccountId, nextAccountId, 'session-change');
 
     syncAppState(session);
@@ -393,6 +414,8 @@
     listeners.add(listener);
     return () => listeners.delete(listener);
   };
+
+  scopeAddresses(sessionAccountId(read()));
 
   root.addEventListener('storage', (event) => {
     if (event.key !== STORAGE_KEY && !LEGACY_KEYS.includes(event.key)) return;

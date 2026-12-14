@@ -45,6 +45,7 @@ async function setup(page) {
     localStorage.setItem('doke.auth.session.v1', JSON.stringify({provider:'mock',sessionStatus:'active',accountStatus:'active',user:actor}));
     if (!localStorage.getItem('demo.initialized')) {
       localStorage.setItem('doke.defaultServiceLocation', JSON.stringify({titulo:'Casa demonstração',rua:'Rua Exemplo',numero:'10',bairro:'Centro',cidade:'Belo Horizonte',uf:'MG'}));
+      localStorage.setItem('doke.address-owner.v1', actor.id);
       localStorage.setItem('demo.initialized','1');
     }
     for (const name of ['doke:order-created','doke:order-status-changed','doke:message-sent']) {

@@ -946,6 +946,8 @@ const syncHeaderLocation = () => {
   });
 };
 
+document.addEventListener("doke:service-location-change", syncHeaderLocation);
+
 const closeProfileMenu = () => {
   const profileMenu = document.querySelector("[data-profile-menu]");
   const profileMenuToggle = document.querySelector("[data-profile-menu-toggle]");

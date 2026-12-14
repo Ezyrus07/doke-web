@@ -27,6 +27,8 @@ async function boot(page) {
         name: professional ? 'Profissional Teste' : 'Cliente Teste',
         role: professional ? 'professional' : 'client', accountStatus: 'active' }
     }));
+    // O endereço pertence à conta ativa.
+    localStorage.setItem('doke.address-owner.v1', professional ? 'professional_journey' : 'client_journey');
     localStorage.setItem('doke.defaultServiceLocation', JSON.stringify({ titulo: 'Casa', rua: 'Rua Teste', numero: '10', bairro: 'Centro', cidade: 'Salvador', uf: 'BA' }));
   });
   await page.route('**/assets/js/repositories/services-repository.js*', async route => {
