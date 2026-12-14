@@ -45,37 +45,6 @@ body[data-page="tornar-profissional"] :is(.become-pro-toggle.is-active, .become-
   box-shadow: var(--doke-selection-ring);
 }
 
-/* Upload zones keep a dashed semantic boundary. */
-body[data-page="tornar-profissional"] .become-pro-upload-card {
-  border: 1px dashed rgba(42, 95, 144, 0.28);
-  background: var(--doke-clean-input-bg, #f8fbfe);
-  box-shadow: none;
-  transition: border-color .16s ease, background-color .16s ease;
-}
-
-body[data-page="tornar-profissional"] .become-pro-upload-card:hover {
-  border-color: var(--doke-selection-border-hover);
-  background: #fff;
-  box-shadow: none;
-  transform: none;
-}
-
-body[data-page="tornar-profissional"] .become-pro-upload-card:has(input:focus-visible) {
-  box-shadow: var(--become-pro-control-shadow-focus);
-}
-
-body[data-page="tornar-profissional"] .become-pro-upload-card.has-file {
-  border-color: var(--doke-state-success-border-emphasis);
-  background: var(--doke-state-success-bg-emphasis);
-  box-shadow: none;
-}
-
-body[data-page="tornar-profissional"] .become-pro-upload-card__action {
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
 body[data-page="tornar-profissional"] :is(
   .become-pro-review-summary > div,
   .become-pro-confirm__notice,

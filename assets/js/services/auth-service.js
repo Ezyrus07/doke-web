@@ -243,6 +243,7 @@
         options: { data: { name, handle, ...(phone ? { display_phone: phone } : {}) } }
       });
       if (error) {
+        if (error.status >= 500 || error.name === 'AuthRetryableFetchError') throw new Error('O servidor de cadastro não respondeu. Espere alguns minutos e tente de novo.');
         const message = String(error.message || '').toLowerCase();
         if (message.includes('already registered') || message.includes('already been registered')) throw new Error('Já existe uma conta com esse e-mail.');
         throw new Error(error.message || 'Não foi possível criar a conta.');

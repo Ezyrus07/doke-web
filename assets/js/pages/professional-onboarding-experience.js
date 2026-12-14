@@ -18,29 +18,9 @@
     const fields = {};
 
     new FormData(form).forEach((value, key) => {
-      if (value instanceof File) {
-        if (value.name) {
-          fields[key] = {
-            fileName: value.name,
-            size: value.size,
-            type: value.type
-          };
-        }
-        return;
-      }
-
       if (fields[key] === undefined) fields[key] = value;
       else if (Array.isArray(fields[key])) fields[key].push(value);
       else fields[key] = [fields[key], value];
-    });
-
-    form.querySelectorAll('input[type="file"][name]').forEach((control) => {
-      if (fields[control.name] || !control.dataset.persistedFileName) return;
-      fields[control.name] = {
-        fileName: control.dataset.persistedFileName,
-        size: Number(control.dataset.persistedFileSize || 0),
-        type: control.dataset.persistedFileType || ''
-      };
     });
 
     form.querySelectorAll('[data-profile-setup-field]').forEach((control) => {
@@ -73,21 +53,6 @@
       }
 
       form.querySelectorAll(`[name="${CSS.escape(name)}"]`).forEach((control) => {
-        if (control.type === 'file') {
-          if (value?.fileName) {
-            control.dataset.persistedFileName = value.fileName;
-            control.dataset.persistedFileSize = String(value.size || 0);
-            control.dataset.persistedFileType = value.type || '';
-            const card = control.closest('.become-pro-upload-card');
-            card?.classList.add('has-file');
-            const label = card?.querySelector('[data-upload-label]');
-            const action = card?.querySelector('[data-upload-action]');
-            if (label) label.textContent = value.fileName;
-            if (action) action.textContent = 'Trocar arquivo';
-          }
-          return;
-        }
-
         if (control.type === 'radio') {
           control.checked = String(control.value) === String(value);
           return;

@@ -220,94 +220,6 @@ body[data-page="tornar-profissional"] [data-count-value] {
   font-variant-numeric: tabular-nums;
 }
 
-/* Optional evidence is clearly optional, subordinate to required profile data. */
-body[data-page="tornar-profissional"] .become-pro-upload-grid {
-  margin-top: 24px;
-}
-
-body[data-page="tornar-profissional"] .become-pro-upload-card {
-  min-height: 76px;
-  display: grid;
-  grid-template-columns: 42px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 14px;
-  padding: 16px;
-  border: 1px dashed rgba(35, 99, 146, 0.28);
-  border-radius: 14px;
-  background: var(--pro-subtle);
-  box-shadow: none;
-}
-
-body[data-page="tornar-profissional"] .become-pro-upload-card:hover {
-  border-color: rgba(35, 99, 146, 0.48);
-  background: #fff;
-}
-
-body[data-page="tornar-profissional"] .become-pro-upload-card:has(input:focus-visible) {
-  outline: 2px solid var(--pro-accent);
-  outline-offset: 2px;
-}
-
-body[data-page="tornar-profissional"] .become-pro-upload-card__icon {
-  width: 42px;
-  height: 42px;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  background: var(--pro-accent-soft);
-  color: var(--pro-accent);
-}
-
-body[data-page="tornar-profissional"] .become-pro-upload-card__icon svg {
-  width: 20px;
-  height: 20px;
-}
-
-body[data-page="tornar-profissional"] .become-pro-upload-card__body {
-  min-width: 0;
-  display: grid;
-  gap: 3px;
-}
-
-body[data-page="tornar-profissional"] .become-pro-upload-card__body strong {
-  color: var(--pro-ink);
-  font-size: 0.83rem;
-  line-height: 1.35;
-  font-weight: 820;
-}
-
-body[data-page="tornar-profissional"] .become-pro-upload-card__body em {
-  color: #758da2;
-  font-style: normal;
-  font-weight: 650;
-}
-
-body[data-page="tornar-profissional"] .become-pro-upload-card__body small {
-  color: var(--pro-muted);
-  font-size: 0.71rem;
-  line-height: 1.45;
-  font-weight: 560;
-}
-
-body[data-page="tornar-profissional"] .become-pro-upload-card__action {
-  min-height: 38px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding-inline: 12px;
-  border-radius: 10px;
-  background: #fff;
-  color: var(--pro-accent);
-  font-size: 0.75rem;
-  font-weight: 800;
-}
-
-body[data-page="tornar-profissional"] .become-pro-upload-card.has-file {
-  border-style: solid;
-  border-color: rgba(22, 116, 95, 0.26);
-  background: var(--pro-success-soft);
-}
-
 /* Review is a compact verification ledger, not a second set of cards. */
 body[data-page="tornar-profissional"] .become-pro-review-summary {
   display: grid;
@@ -598,16 +510,6 @@ body[data-page="tornar-profissional"] .become-pro-application-status__actions {
     border-inline-end: 0;
   }
 
-  body[data-page="tornar-profissional"] .become-pro-upload-card {
-    grid-template-columns: 38px minmax(0, 1fr);
-  }
-
-  body[data-page="tornar-profissional"] .become-pro-upload-card__action {
-    grid-column: 1 / -1;
-    width: 100%;
-    border: 1px solid var(--pro-divider);
-  }
-
   body[data-page="tornar-profissional"] .become-pro-form-feedback:not([hidden]) {
     margin-inline: 18px;
   }
@@ -641,7 +543,6 @@ body[data-page="tornar-profissional"] .become-pro-application-status__actions {
 @media (prefers-reduced-motion: reduce) {
   body[data-page="tornar-profissional"] :is(
     .become-pro-step,
-    .become-pro-upload-card,
     .doke-input,
     .doke-select,
     .doke-textarea,
@@ -651,44 +552,6 @@ body[data-page="tornar-profissional"] .become-pro-application-status__actions {
     transition: none;
     transform: none;
   }
-}
-
-/* Domain adapters for optional evidence and the onboarding review. */
-.doke-form-composition .become-pro-upload-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: var(--space-3);
-  row-gap: var(--space-2);
-  align-items: center;
-  position: relative;
-  padding: var(--space-3);
-  border: var(--form-upload-border);
-  border-radius: var(--form-upload-radius);
-  background: var(--form-upload-bg);
-}
-
-.doke-form-composition .become-pro-upload-card__icon { display: none; }
-.doke-form-composition .become-pro-upload-card__body {
-  display: grid;
-  gap: var(--space-2);
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
-}
-.doke-form-composition .become-pro-upload-card__action {
-  white-space: normal;
-  max-inline-size: 12ch;
-  color: var(--color-primary);
-  text-align: end;
-}
-.doke-form-composition .become-pro-upload-card input[type="file"] {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  opacity: 0;
-}
-.doke-form-composition .become-pro-upload-card:has(:focus-visible) {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
 }
 .doke-form-composition .become-pro-review-summary {
   display: grid;

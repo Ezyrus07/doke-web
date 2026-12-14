@@ -331,108 +331,6 @@ body[data-page="tornar-profissional"] .become-pro-intro .doke-form-page-descript
   box-shadow: none;
 }
 
-.become-pro-upload-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
-  margin-top: 16px;
-}
-
-.become-pro-upload-card {
-  min-height: 88px;
-  display: grid;
-  grid-template-columns: 46px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 16px;
-  border: var(--form-upload-border, 1px dashed rgba(38, 116, 217, .32));
-  border-radius: var(--form-control-surface-radius, var(--radius-sm));
-  background: var(--form-upload-bg, #fbfdff);
-  color: var(--pro-muted);
-  cursor: pointer;
-  transition: border-color .16s ease, background-color .16s ease, box-shadow .16s ease;
-}
-
-.become-pro-upload-card:hover {
-  border-color: rgba(38, 116, 217, .5);
-  background: #fff;
-}
-
-.become-pro-upload-card:has(input:focus-visible) {
-  border-color: var(--doke-form-control-focus-border);
-  box-shadow: var(--doke-form-control-focus-ring);
-}
-
-.become-pro-upload-card input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.become-pro-upload-card__icon {
-  width: 46px;
-  height: 46px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius-sm);
-  background: rgba(42, 95, 144, 0.08);
-  color: var(--pro-blue-strong);
-}
-
-.become-pro-upload-card__icon svg {
-  width: 22px;
-  height: 22px;
-}
-
-.become-pro-upload-card__body {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-}
-
-.become-pro-upload-card__body strong {
-  overflow: hidden;
-  color: var(--pro-blue-dark);
-  font-size: .9rem;
-  font-weight: 700;
-  line-height: 1.3;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.become-pro-upload-card__body strong em {
-  color: var(--pro-muted);
-  font-size: .76rem;
-  font-style: normal;
-  font-weight: 600;
-}
-
-.become-pro-upload-card__body small {
-  color: #6a809d;
-  font-size: .8rem;
-  line-height: 1.4;
-  font-weight: 600;
-}
-
-.become-pro-upload-card__action {
-  min-height: 34px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding-inline: 12px;
-  border: 1px solid rgba(42, 95, 144, 0.14);
-  border-radius: var(--radius-pill);
-  background: #fff;
-  color: var(--pro-blue-strong);
-  font-size: .78rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
 .become-pro-review-summary {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -583,7 +481,6 @@ body[data-page="tornar-profissional"] .become-pro-intro .doke-form-page-descript
 @media (max-width: 760px) {
   .become-pro-grid,
   .become-pro-account-choice,
-  .become-pro-upload-grid,
   .become-pro-toggles,
   .become-pro-actions {
     grid-template-columns: 1fr;
@@ -730,22 +627,6 @@ body[data-page="tornar-profissional"] .become-pro-intro .doke-form-page-descript
   color: #0b715f;
 }
 
-.become-pro-upload-card.has-file {
-  border-style: solid;
-  border-color: rgba(13, 143, 119, 0.28);
-  background: rgba(236, 253, 245, 0.72);
-}
-
-.become-pro-upload-card.has-file .become-pro-upload-card__icon {
-  background: rgba(13, 143, 119, 0.1);
-  color: var(--pro-green-dark);
-}
-
-.become-pro-upload-card.has-file .become-pro-upload-card__action {
-  border-color: rgba(13, 143, 119, 0.18);
-  color: var(--pro-green-dark);
-}
-
 .become-pro-step[disabled] {
   cursor: not-allowed;
   opacity: 0.56;
@@ -758,17 +639,6 @@ body[data-page="tornar-profissional"] .become-pro-intro .doke-form-page-descript
   }
 
   .become-pro-application-status__actions .doke-btn {
-    width: 100%;
-  }
-}
-
-@media (max-width: 760px) {
-  .become-pro-upload-card {
-    grid-template-columns: 42px minmax(0, 1fr);
-  }
-
-  .become-pro-upload-card__action {
-    grid-column: 1 / -1;
     width: 100%;
   }
 }

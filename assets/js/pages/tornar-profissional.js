@@ -110,9 +110,8 @@
     const focusField = (fieldName) => {
       if (!fieldName || !form) return;
       const control = form.querySelector(`[name="${CSS.escape(fieldName)}"], [data-profile-setup-field="${CSS.escape(fieldName)}"]`);
-      const target = control?.closest('.become-pro-upload-card') || control;
-      target?.focus?.({ preventScroll: true });
-      target?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+      control?.focus?.({ preventScroll: true });
+      control?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
     };
 
     const handleError = (error) => {
@@ -373,24 +372,6 @@
         if (typeof back !== 'function') throw new Error('Doke navigation lifecycle is unavailable.');
         back('meu-perfil.html', { source: 'tornar-profissional-back' });
       }
-    });
-
-    root.querySelectorAll('.become-pro-upload-card input[type="file"]').forEach((input) => {
-      input.addEventListener('change', () => {
-        const file = input.files?.[0];
-        const card = input.closest('.become-pro-upload-card');
-        const label = card?.querySelector('[data-upload-label]');
-        const action = card?.querySelector('[data-upload-action]');
-        if (file) {
-          input.dataset.persistedFileName = file.name;
-          input.dataset.persistedFileSize = String(file.size || 0);
-          input.dataset.persistedFileType = file.type || '';
-          card?.classList.add('has-file');
-          if (label) label.textContent = file.name;
-          if (action) action.textContent = 'Trocar arquivo';
-        }
-        scheduleDraft();
-      });
     });
 
     categorySelect?.addEventListener('change', () => {
