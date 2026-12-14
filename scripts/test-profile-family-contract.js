@@ -61,7 +61,7 @@ forbidTerm('perfil-cliente.html', publicClient, 'doke-page-hydration-skeleton__m
 
 const ownerClient = read('meu-perfil.html');
 requireTerm('meu-perfil.html', ownerClient, 'data-state-scope="meu-perfil"', 'scope da região de estado deve coincidir com a boundary');
-requireTerm('meu-perfil.html', ownerClient, 'data-owner-public-profile-link', 'ação Ver perfil público ausente');
+forbidTerm('meu-perfil.html', ownerClient, 'Ver perfil público', 'o perfil owner não mostra o botão de perfil público');
 requireTerm('meu-perfil.html', ownerClient, 'data-profile-media-trigger="cover"', 'capa deve usar botão canônico de mídia');
 requireTerm('meu-perfil.html', ownerClient, 'data-profile-media-trigger="avatar"', 'avatar deve usar botão canônico de mídia');
 requireTerm('meu-perfil.html', ownerClient, 'close-button-authority.css', 'modal owner deve carregar a autoridade canônica de fechar');

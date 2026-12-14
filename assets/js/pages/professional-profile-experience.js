@@ -85,9 +85,6 @@
     var verifiedBadge = document.querySelector('[data-professional-verified-badge]');
     if (verifiedBadge) verifiedBadge.hidden = professionalProfile.verificationStatus !== 'verified';
 
-    var publicLink = document.querySelector('[data-professional-public-profile-link]');
-    if (publicLink && sessionUser.id) publicLink.href = 'perfil.html?id=' + encodeURIComponent(sessionUser.id);
-
     if (Doke.professionalServicesSection && typeof Doke.professionalServicesSection.render === 'function') {
       Doke.professionalServicesSection.render({
         services: Array.isArray(payload.services) ? payload.services : [],

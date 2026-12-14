@@ -252,10 +252,6 @@
     var profileId = profile.userId || profile.id || '';
     var boundary = document.querySelector('[data-state-boundary="meu-perfil"]');
     if (boundary) boundary.dataset.profileId = profileId;
-    var publicLink = document.querySelector('[data-owner-public-profile-link]');
-    if (publicLink) publicLink.href = profileId
-      ? 'perfil-cliente.html?id=' + encodeURIComponent(profileId)
-      : 'perfil-cliente.html';
     return mediaReady;
   }
 
