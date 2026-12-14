@@ -13,7 +13,7 @@
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
 
-  <link rel="stylesheet" href="assets/css/pages/tornar-profissional-foundation.css?v=20261214-profissional-v1">
+  <link rel="stylesheet" href="assets/css/pages/tornar-profissional-foundation.css?v=20261214-janela-v1">
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
   <meta name="application-name" content="Kontrat">
@@ -140,25 +140,17 @@
 
             </div>
 
-            <dialog class="become-pro-submit-state doke-native-overlay" data-submit-state hidden aria-labelledby="professional-profile-success-title" aria-describedby="professional-profile-success-description">
-              <div class="become-pro-submit-state__card doke-modal__surface doke-overlay__surface doke-modal-surface doke-modal-surface--feedback">
-                <button class="become-pro-submit-state__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" aria-label="Fechar confirmação" data-submit-close>
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>
-                </button>
-                <div class="become-pro-submit-state__body doke-overlay__body doke-modal-body">
-
-                  <span class="become-pro-submit-state__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"></path></svg></span>
-                  <h2 class="doke-modal-title" id="professional-profile-success-title">Perfil profissional criado</h2>
-                  <p class="doke-modal-description" id="professional-profile-success-description">Seu perfil foi salvo. Confirme sua identidade para liberar os recursos profissionais.</p>
-                  <div class="become-pro-submit-state__summary doke-modal-summary-card">
-                    <span>Próximo passo</span>
-                    <strong>Verificação de identidade</strong>
-                  </div>
-                </div>
-                <div class="become-pro-submit-state__actions doke-overlay__actions doke-modal-actions">
-                  <button class="doke-btn doke-btn--ghost" type="button" data-submit-close>Agora não</button>
+            <dialog class="doke-system-dialog" data-submit-state hidden aria-labelledby="professional-profile-success-title" aria-describedby="professional-profile-success-description">
+              <div class="doke-system-dialog__surface">
+                <header class="doke-system-dialog__header">
+                  <h2 class="doke-system-dialog__title" id="professional-profile-success-title">Perfil profissional criado</h2>
+                  <button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" aria-label="Fechar" data-submit-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+                </header>
+                <p class="doke-system-dialog__message" id="professional-profile-success-description">Falta confirmar sua identidade para liberar os recursos profissionais.</p>
+                <footer class="doke-system-dialog__actions">
+                  <button class="doke-btn doke-btn--tonal" type="button" data-submit-close>Agora não</button>
                   <a class="doke-btn doke-btn--primary" href="verificacao-profissional.html" data-submit-verification>Iniciar verificação</a>
-                </div>
+                </footer>
               </div>
             </dialog>
           </section>

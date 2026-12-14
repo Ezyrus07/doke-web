@@ -30,7 +30,7 @@
 }
 
 /* Root/backdrop --------------------------------------------------------- */
-:where(.doke-overlay:not([hidden]), .doke-action-modal:not([hidden]), .wallet-modal:not([hidden]), .news-detail-modal:not([hidden]), .payment-submit-state:not([hidden]), .payment-finish-modal:not([hidden]), .pro-review-success:not([hidden]), .post-service-submit-state:not([hidden]), .become-pro-submit-state:not([hidden])) {
+:where(.doke-overlay:not([hidden]), .doke-action-modal:not([hidden]), .wallet-modal:not([hidden]), .news-detail-modal:not([hidden]), .payment-submit-state:not([hidden]), .payment-finish-modal:not([hidden]), .pro-review-success:not([hidden]), .post-service-submit-state:not([hidden])) {
   position: fixed;
   inset: 0;
   display: grid;
@@ -63,7 +63,7 @@
   box-sizing: border-box;
 }
 
-:where(.doke-overlay__backdrop, .doke-action-modal__scrim, .wallet-modal__scrim, .wallet-dialog__scrim, .wallet-bank-modal__backdrop, .news-detail-modal__backdrop, .payment-submit-state__backdrop, .payment-finish-modal__backdrop, .pro-review-success__backdrop, .post-service-submit-state__backdrop, .become-pro-submit-state__backdrop) {
+:where(.doke-overlay__backdrop, .doke-action-modal__scrim, .wallet-modal__scrim, .wallet-dialog__scrim, .wallet-bank-modal__backdrop, .news-detail-modal__backdrop, .payment-submit-state__backdrop, .payment-finish-modal__backdrop, .pro-review-success__backdrop, .post-service-submit-state__backdrop) {
   background: var(--modal-backdrop-bg);
   -webkit-backdrop-filter: var(--modal-backdrop-blur);
   backdrop-filter: var(--modal-backdrop-blur);
@@ -511,8 +511,7 @@
 .doke-modal-actions.news-detail-modal__actions,
 .doke-modal-actions.payment-finish-actions,
 .doke-modal-actions.pro-review-success__actions,
-.doke-modal-actions.post-service-submit-state__actions,
-.doke-modal-actions.become-pro-submit-state__actions {
+.doke-modal-actions.post-service-submit-state__actions {
   width: 100%;
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.15fr);
@@ -580,7 +579,7 @@
     --doke-modal-visual-pad-x-compact: 22px;
   }
 
-  :where(.doke-overlay:not([hidden]), .doke-action-modal:not([hidden]), .wallet-modal:not([hidden]), .news-detail-modal:not([hidden]), .payment-submit-state:not([hidden]), .payment-finish-modal:not([hidden]), .pro-review-success:not([hidden]), .post-service-submit-state:not([hidden]), .become-pro-submit-state:not([hidden])) {
+  :where(.doke-overlay:not([hidden]), .doke-action-modal:not([hidden]), .wallet-modal:not([hidden]), .news-detail-modal:not([hidden]), .payment-submit-state:not([hidden]), .payment-finish-modal:not([hidden]), .pro-review-success:not([hidden]), .post-service-submit-state:not([hidden])) {
     align-items: end;
     padding: 12px;
   }
@@ -647,8 +646,7 @@
   .doke-modal-actions.news-detail-modal__actions,
   .doke-modal-actions.payment-finish-actions,
   .doke-modal-actions.pro-review-success__actions,
-  .doke-modal-actions.post-service-submit-state__actions,
-  .doke-modal-actions.become-pro-submit-state__actions {
+  .doke-modal-actions.post-service-submit-state__actions {
     grid-template-columns: 1fr;
   }
 
@@ -671,8 +669,7 @@
   .doke-modal-actions.news-detail-modal__actions,
   .doke-modal-actions.payment-finish-actions,
   .doke-modal-actions.pro-review-success__actions,
-  .doke-modal-actions.post-service-submit-state__actions,
-  .doke-modal-actions.become-pro-submit-state__actions {
+  .doke-modal-actions.post-service-submit-state__actions {
     padding-top: 18px;
     padding-bottom: max(22px, env(safe-area-inset-bottom));
   }
@@ -778,7 +775,6 @@
     .payment-finish-modal:not([hidden]),
     .pro-review-success:not([hidden]),
     .post-service-submit-state:not([hidden]),
-    .become-pro-submit-state:not([hidden]),
     dialog[open]
   ) .doke-modal-surface) {
     overflow: hidden;
@@ -794,7 +790,6 @@
     .payment-finish-modal:not([hidden]),
     .pro-review-success:not([hidden]),
     .post-service-submit-state:not([hidden]),
-    .become-pro-submit-state:not([hidden]),
     dialog[open]
   ) .doke-modal-surface) :is(.bottom-nav, .doke-bottom-nav, .doke-mobile-bottom-nav, [data-bottom-nav], [data-mobile-bottom-nav]) {
     opacity: 0;
@@ -810,8 +805,7 @@
     .payment-submit-state:not([hidden]),
     .payment-finish-modal:not([hidden]),
     .pro-review-success:not([hidden]),
-    .post-service-submit-state:not([hidden]),
-    .become-pro-submit-state:not([hidden])
+    .post-service-submit-state:not([hidden])
   ) {
     align-items: center;
     justify-items: center;
@@ -912,9 +906,7 @@
     .doke-modal-actions.news-detail-modal__actions,
     .doke-modal-actions.payment-finish-actions,
     .doke-modal-actions.pro-review-success__actions,
-    .doke-modal-actions.post-service-submit-state__actions,
-    .doke-modal-actions.become-pro-submit-state__actions
-  ) {
+    .doke-modal-actions.post-service-submit-state__actions) {
     display: grid;
     grid-template-columns: 1fr;
     gap: 8px;
@@ -989,9 +981,7 @@
     .doke-modal-actions.news-detail-modal__actions,
     .doke-modal-actions.payment-finish-actions,
     .doke-modal-actions.pro-review-success__actions,
-    .doke-modal-actions.post-service-submit-state__actions,
-    .doke-modal-actions.become-pro-submit-state__actions
-  ) {
+    .doke-modal-actions.post-service-submit-state__actions) {
     padding-inline: 14px;
   }
 }
@@ -1070,8 +1060,7 @@
   .payment-submit-state__panel,
   .payment-finish-modal__panel,
   .pro-review-success__panel,
-  .post-service-submit-state__panel,
-  .become-pro-submit-state__panel
+  .post-service-submit-state__panel
 ) {
   border: 0;
 }

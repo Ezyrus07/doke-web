@@ -138,10 +138,10 @@ const expectations = {
     ['post-service-submit-state__actions', ['doke-modal-actions']]
   ],
   'tornar-profissional.html': [
-    ['become-pro-submit-state__card', ['doke-modal-surface', 'doke-modal-surface--feedback']]
+    ['doke-system-dialog', ['doke-system-dialog']]
   ],
   'verificacao-profissional.html': [
-    ['professional-verification-submit-state__card', ['doke-modal-surface', 'doke-modal-surface--feedback']]
+    ['doke-system-dialog', ['doke-system-dialog']]
   ],
   'pedidos.html': [
     ['orders-sidepanel', ['doke-modal-surface', 'doke-modal-surface--detail']]

@@ -524,34 +524,6 @@ body[data-page="verificacao-profissional"] .professional-verification-submission
   text-align: center;
 }
 
-body[data-page="verificacao-profissional"] .professional-verification-success-modal__dialog {
-  border: 0;
-  border-radius: 22px;
-  box-shadow: var(--doke-overlay-shadow);
-}
-
-body[data-page="verificacao-profissional"] .professional-verification-success__summary {
-  display: grid;
-  gap: 5px;
-  padding: 14px 16px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--verification-trust-accent-soft);
-  box-shadow: none;
-}
-
-body[data-page="verificacao-profissional"] .professional-verification-success__summary span {
-  color: #6d8398;
-  font-size: 0.72rem;
-  font-weight: 700;
-}
-
-body[data-page="verificacao-profissional"] .professional-verification-success__summary strong {
-  color: var(--verification-trust-ink);
-  font-size: 0.94rem;
-  font-weight: 850;
-}
-
 @media (max-width: 960px) {
   body[data-page="verificacao-profissional"] .professional-verification-layout {
     grid-template-columns: minmax(0, 1fr);

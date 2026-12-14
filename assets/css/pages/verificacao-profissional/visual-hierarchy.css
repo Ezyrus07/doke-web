@@ -15,7 +15,6 @@ body[data-page="verificacao-profissional"] :is(
 body[data-page="verificacao-profissional"] :is(
   .professional-verification-review > div,
   .professional-verification-summary,
-  .professional-verification-success__summary,
   .professional-verification-note,
   .professional-verification-security
 ) {
@@ -30,16 +29,11 @@ body[data-page="verificacao-profissional"] :is(.professional-verification-badge,
   box-shadow: none;
 }
 
-body[data-page="verificacao-profissional"] .professional-verification-success-modal__dialog {
-  border: 0;
-  box-shadow: var(--doke-overlay-shadow);
-}
-
-body[data-page="verificacao-profissional"] :is(.professional-verification-actions, .professional-verification-success__actions) .doke-btn--ghost,
-body[data-page="verificacao-profissional"] :is(.professional-verification-actions, .professional-verification-success__actions) .doke-btn--ghost:hover {
+body[data-page="verificacao-profissional"] :is(.professional-verification-actions) .doke-btn--ghost,
+body[data-page="verificacao-profissional"] :is(.professional-verification-actions) .doke-btn--ghost:hover {
   box-shadow: none;
   transform: none;
 }
-body[data-page="verificacao-profissional"] :is(.professional-verification-actions, .professional-verification-success__actions) .doke-btn--ghost:focus-visible {
+body[data-page="verificacao-profissional"] :is(.professional-verification-actions) .doke-btn--ghost:focus-visible {
   box-shadow: var(--doke-white-control-shadow-focus);
 }

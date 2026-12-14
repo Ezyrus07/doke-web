@@ -229,7 +229,7 @@ function createStorage() {
   assert(!html.includes('data-verification-exit'), 'Salvar e sair e Voltar devem compartilhar o mesmo controle.');
   assert(html.includes('data-professional-verification-loading'), 'O loading canônico de submissão deve existir.');
   assert(html.includes('doke-loading-spinner doke-loading-spinner--lg'), 'O loading deve reutilizar o spinner canônico do orçamento.');
-  assert(html.includes('professional-verification-success-modal__dialog'), 'O sucesso deve usar uma superfície compacta e canônica.');
+  assert(html.includes('doke-system-dialog__surface'), 'O sucesso deve usar a janela do sistema.');
   assert(!page.includes('var minimumLoading'), 'O envio não deve impor duração mínima artificial ao feedback.');
   assert(page.includes('currentVerification = await service.submit({ payload: submissionPayload });'), 'O feedback deve durar exatamente a operação real de envio.');
   assert(html.includes('class="professional-verification-content" data-professional-verification-hydration-ready'), 'A hidratação deve revelar um wrapper neutro, não o formulário diretamente.');

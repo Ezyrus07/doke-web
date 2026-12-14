@@ -206,8 +206,7 @@ function installSelfServiceHarness(targetWindow, getSessionUser) {
   assert(!html.includes('data-step-panel="2"'), 'O perfil profissional é criado em uma tela só.');
   assert(html.includes('Criar perfil profissional') || page.includes('Criar perfil profissional'));
   assert(html.includes('Perfil profissional criado'));
-  assert(/<dialog[^>]+become-pro-submit-state[^>]+doke-native-overlay/.test(html), 'O sucesso deve usar dialog nativo para cobrir todo o shell.');
-  assert(html.includes('doke-modal-surface--feedback'));
+  assert(/<dialog[^>]+doke-system-dialog[^>]+data-submit-state/.test(html), 'O sucesso deve usar a janela do sistema, em dialog nativo.');
   assert(html.includes('data-submit-verification'));
   assert(html.includes('Iniciar verificação'));
   assert(page.includes('submitState.showModal()'));

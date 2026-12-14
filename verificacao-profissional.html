@@ -13,7 +13,7 @@
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
 
-  <link rel="stylesheet" href="assets/css/pages/verificacao-profissional-foundation.css?v=20261214-anuncio-v1">
+  <link rel="stylesheet" href="assets/css/pages/verificacao-profissional-foundation.css?v=20261214-janela-v1">
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
   <meta name="application-name" content="Kontrat">
@@ -182,23 +182,17 @@
               </div>
             </dialog>
 
-            <dialog aria-labelledby="professional-verification-success-title" class="professional-verification-success-modal professional-verification-submit-state doke-overlay doke-overlay--feedback doke-native-overlay" data-professional-verification-submit-state hidden>
-              <div class="professional-verification-success-modal__dialog professional-verification-submit-state__card doke-modal__surface doke-card doke-overlay__surface doke-modal-surface doke-modal-surface--feedback">
-                <button aria-label="Fechar confirmação" class="professional-verification-success-modal__close doke-modal__close modal-close doke-close-button doke-icon-btn doke-icon-btn--flat" data-professional-verification-submit-close data-modal-close type="button">
-                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>
-                </button>
-                <span class="doke-modal-eyebrow">Envio concluído</span>
-                <div class="professional-verification-success__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m7 12 3 3 7-7"></path></svg></div>
-                <h2 class="doke-modal-title" id="professional-verification-success-title">Sua verificação foi enviada</h2>
-                <p class="doke-modal-description">Recebemos seus dados com segurança. Acompanhe a análise diretamente pelo seu perfil.</p>
-                <div class="professional-verification-success__summary doke-modal-summary-card">
-                  <span>Status da verificação</span>
-                  <strong>Em análise</strong>
-                </div>
-                <div class="professional-verification-success__actions doke-form-actions doke-overlay__actions doke-modal-actions">
-                  <button class="doke-btn doke-btn--ghost" type="button" data-professional-verification-submit-close>Fechar</button>
+            <dialog class="doke-system-dialog" data-professional-verification-submit-state hidden aria-labelledby="professional-verification-success-title" aria-describedby="professional-verification-success-description">
+              <div class="doke-system-dialog__surface">
+                <header class="doke-system-dialog__header">
+                  <h2 class="doke-system-dialog__title" id="professional-verification-success-title">Verificação enviada</h2>
+                  <button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" aria-label="Fechar" data-professional-verification-submit-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+                </header>
+                <p class="doke-system-dialog__message" id="professional-verification-success-description">Seus dados estão em análise. Acompanhe pelo seu perfil.</p>
+                <footer class="doke-system-dialog__actions">
+                  <button class="doke-btn doke-btn--tonal" type="button" data-professional-verification-submit-close>Fechar</button>
                   <a class="doke-btn doke-btn--primary" href="meu-perfil.html">Ir para meu perfil</a>
-                </div>
+                </footer>
               </div>
             </dialog>
           </section>
