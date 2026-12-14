@@ -44,6 +44,13 @@ function initAccountOnboarding(signal) {
     setLocation('', '');
   };
 
+  // A cidade salva no perfil aparece no cabeçalho enquanto não há endereço cadastrado.
+  const rememberCity = (profile) => {
+    if (!profile?.city || !profile?.state) return;
+    window.localStorage.setItem('doke.profileLocation', `${profile.city}, ${profile.state}`);
+    document.dispatchEvent(new CustomEvent('doke:service-location-change'));
+  };
+
   const setPending = () => {
     overlay.dataset.onboardingVisibility = 'pending';
     overlay.hidden = true;
@@ -101,6 +108,7 @@ function initAccountOnboarding(signal) {
     try {
       const state = await service.resolveState();
       if (version !== refreshVersion || signal.aborted) return;
+      rememberCity(state.profile);
       if (state.shouldShow) populate(state);
       setOpen(Boolean(state.shouldShow));
     } catch (error) {
@@ -174,8 +182,10 @@ function initAccountOnboarding(signal) {
     setBusy(true);
     setFeedback('Salvando seu perfil...', 'progress');
     try {
-      if (withoutOptional && service.skipOptional) await service.skipOptional(payloadFromForm(true));
-      else await service.complete(payloadFromForm(false));
+      const saved = withoutOptional && service.skipOptional
+        ? await service.skipOptional(payloadFromForm(true))
+        : await service.complete(payloadFromForm(false));
+      rememberCity(saved?.profile);
       setOpen(false);
       setFeedback('', '');
     } catch (error) {
@@ -437,7 +447,7 @@ const formatLocationTriggerValue = (item) => {
 
 const syncTopbarLocationValues = () => {
   const currentLocation = readDefaultLocation();
-  const value = formatLocationTriggerValue(currentLocation);
+  const value = formatLocationTriggerValue(currentLocation) || window.localStorage.getItem("doke.profileLocation") || "";
   topbarLocationValues.forEach((node) => {
     const fallback = node.dataset.locationFallback || node.textContent.trim() || "Adicionar endereço";
     node.textContent = value || fallback;
@@ -597,6 +607,7 @@ const activatéLocationById = (locationId) => {
 
 syncTopbarLocationValues();
 ensureLocationCollection();
+document.addEventListener("doke:service-location-change", syncTopbarLocationValues, { signal });
 
 desktopLocationTrigger?.setAttribute("data-location-trigger", "");
 
@@ -635,7 +646,7 @@ addressCloseButtons.forEach((button) => {
 });
 
 addressModal?.addEventListener("click", (event) => {
-  const dialog = addressModal.querySelector(".home-address-modal__dialog");
+  const dialog = addressModal.querySelector(".doke-system-dialog__surface");
   if (dialog && !dialog.contains(event.target)) {
     closeAddressModal();
   }

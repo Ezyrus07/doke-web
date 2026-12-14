@@ -940,6 +940,7 @@ const syncHeaderLocation = () => {
       const data = JSON.parse(raw);
       value = data?.cidade && data?.uf ? `${data.cidade}, ${data.uf}` : data?.titulo || data?.rua || value;
     }
+    value = value || window.localStorage.getItem("doke.profileLocation") || "";
   } catch {}
   document.querySelectorAll("[data-topbar-location-value]").forEach((node) => {
     node.textContent = value || node.dataset.locationFallback || node.textContent.trim() || "Adicionar endereço";
@@ -1212,7 +1213,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/search-data.js",
     "assets/js/pages/home/filters.js",
     "assets/js/pages/home/search.js",
-    "assets/js/pages/home.js"
+    "assets/js/pages/home.js?v=20261213-endereco-v2"
   ],
   "/resultados.html": [
     "assets/js/pages/search-data.js",

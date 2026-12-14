@@ -12,7 +12,7 @@
 
    Do not add page-level fixes here to beat component or layout contracts.
 */
-@import url("./home-runtime.css?v=20261213-filtropadrao-v2");
+@import url("./home-runtime.css?v=20261214-endereco-v3");
 @import url("../layout/page-rail.css?v=20261210-6e5cfa435100");
 @import url("./stable-desktop-rail.css?v=20260605-tablet-landscape-arrow-contract-v1");
 @import url("../components/cards/professional-showcase-card.css?v=20261208-gallery-pro-card-v1");
@@ -28,32 +28,14 @@
    Kept in the page manifest so index.html has only the canonical three CSS entries. */
 @import url("../components/ui-surface/close-button-authority.css?v=20261213-janela-padrao-v3");
 
+@import url("../components/overlays/system-dialog.css?v=20261214-endereco-v3");
+
 /* Onboarding must never paint before the remote account state is authoritative. */
 .account-onboarding:not([data-onboarding-visibility="open"]) {
   display: none;
 }
 
 /* Account onboarding — CEP-first, one-minute completion. */
-.account-onboarding__surface {
-  width: min(620px, calc(100vw - 32px));
-  max-width: 620px;
-}
-
-.account-onboarding__header {
-  display: block;
-  padding-bottom: 18px;
-}
-
-.account-onboarding__header .doke-modal-title {
-  margin-top: 8px;
-  font-size: clamp(1.7rem, 4vw, 2.25rem);
-}
-
-.account-onboarding__header .doke-modal-description {
-  max-width: 48ch;
-  margin-top: 8px;
-}
-
 .account-onboarding__body {
   display: block;
 }
@@ -63,15 +45,6 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 12px;
   align-items: end;
-}
-
-.account-onboarding__postal-field {
-  margin: 0;
-}
-
-.account-onboarding__postal-field .doke-input {
-  font-size: 1.05rem;
-  letter-spacing: 0.04em;
 }
 
 .account-onboarding__postal-action {
@@ -185,11 +158,6 @@
   padding-top: 14px;
 }
 
-.account-onboarding__optional-fields .doke-textarea {
-  min-height: 96px;
-  resize: vertical;
-}
-
 .account-onboarding__feedback {
   margin-top: 14px;
 }
@@ -199,13 +167,6 @@
 }
 
 @media (max-width: 620px) {
-  .account-onboarding__surface {
-    width: 100%;
-    max-width: none;
-    max-height: min(92dvh, 760px);
-    border-radius: 24px 24px 0 0;
-  }
-
   .account-onboarding__postal-row {
     grid-template-columns: 1fr;
   }

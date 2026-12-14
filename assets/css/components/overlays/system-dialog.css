@@ -85,6 +85,44 @@
   flex: 1;
 }
 
+/* Quando a janela é um <dialog> nativo, ele ocupa a tela e o fundo é o ::backdrop. */
+dialog.doke-system-dialog {
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+
+dialog.doke-system-dialog:not([open]) {
+  display: none;
+}
+
+dialog.doke-system-dialog::backdrop {
+  background: rgba(17, 36, 59, 0.45);
+}
+
+/* Formulários */
+.doke-system-dialog__surface--wide {
+  --doke-system-dialog-width: 560px;
+}
+
+.doke-system-dialog__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-2);
+}
+
+.doke-system-dialog__check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--k-touch);
+  font-size: var(--k-text-small);
+}
+
 body.doke-system-dialog-open {
   overflow: hidden;
 }

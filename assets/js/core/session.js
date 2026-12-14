@@ -82,7 +82,7 @@
 
   // Endereços de atendimento pertencem à conta, não ao navegador. As chaves que as
   // páginas leem guardam só os de quem está ativo; os demais ficam separados por dono.
-  const ADDRESS_KEYS = Object.freeze(['doke.defaultServiceLocation', 'doke.savedServiceLocations']);
+  const ADDRESS_KEYS = Object.freeze(['doke.defaultServiceLocation', 'doke.savedServiceLocations', 'doke.profileLocation']);
   const ADDRESS_OWNER_KEY = 'doke.address-owner.v1';
 
   const scopeAddresses = (accountId) => {

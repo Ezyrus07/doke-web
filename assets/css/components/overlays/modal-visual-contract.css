@@ -40,7 +40,7 @@
   box-sizing: border-box;
 }
 
-:where(dialog.doke-native-overlay, dialog.charge-modal, dialog.address-modal, dialog.home-address-modal, dialog.budget-success-modal) {
+:where(dialog.doke-native-overlay, dialog.charge-modal, dialog.address-modal, dialog.budget-success-modal) {
   max-width: none;
   padding: 0;
   border: 0;
@@ -48,7 +48,7 @@
   overflow: visible;
 }
 
-:where(dialog.doke-native-overlay[open], dialog.charge-modal[open], dialog.address-modal[open], dialog.home-address-modal[open], dialog.budget-success-modal[open]) {
+:where(dialog.doke-native-overlay[open], dialog.charge-modal[open], dialog.address-modal[open], dialog.budget-success-modal[open]) {
   position: fixed;
   inset: 0;
   width: 100vw;
@@ -71,7 +71,7 @@
 
 /* Native dialogs use the same scrim. Element-level specificity keeps any
    component backdrop in charge. */
-:where(dialog.doke-native-overlay, dialog.charge-modal, dialog.address-modal, dialog.home-address-modal, dialog.budget-success-modal)::backdrop {
+:where(dialog.doke-native-overlay, dialog.charge-modal, dialog.address-modal, dialog.budget-success-modal)::backdrop {
   background: var(--modal-backdrop-bg);
   -webkit-backdrop-filter: var(--modal-backdrop-blur);
   backdrop-filter: var(--modal-backdrop-blur);
@@ -819,7 +819,7 @@
     overflow: hidden;
   }
 
-  :where(dialog.doke-native-overlay[open], dialog.charge-modal[open], dialog.address-modal[open], dialog.home-address-modal[open], dialog.budget-success-modal[open]) {
+  :where(dialog.doke-native-overlay[open], dialog.charge-modal[open], dialog.address-modal[open], dialog.budget-success-modal[open]) {
     padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
   }
 

@@ -11,7 +11,7 @@
   --doke-close-button-hover-bg: var(--modal-close-bg-hover);
 }
 
-:is(.home-address-modal__head, .address-modal__head, .community-request-modal__header, .community-action-modal__header, .charge-modal__header, .profile-edit-modal__head, .detail-budget-modal__topbar, .ui-modal__header) {
+:is( .address-modal__head, .community-request-modal__header, .community-action-modal__header, .charge-modal__header, .profile-edit-modal__head, .detail-budget-modal__topbar, .ui-modal__header) {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -60,7 +60,7 @@
   stroke-width: 2.2;
 }
 
-:is(.wallet-eyebrow, .wallet-withdraw-eyebrow, .ui-modal__eyebrow, .home-address-modal__eyebrow, .address-modal__eyebrow, .community-request-modal__eyebrow, .community-action-modal__eyebrow, .payment-overlay__eyebrow, .detail-modal__eyebrow, .charge-modal__eyebrow, .detail-budget-modal__eyebrow, .surface-contract-eyebrow, .budget-progress__meta strong, .filter-chip, .panel-chip):where(:not([hidden])) {
+:is(.wallet-eyebrow, .wallet-withdraw-eyebrow, .ui-modal__eyebrow, .address-modal__eyebrow, .community-request-modal__eyebrow, .community-action-modal__eyebrow, .payment-overlay__eyebrow, .detail-modal__eyebrow, .charge-modal__eyebrow, .detail-budget-modal__eyebrow, .surface-contract-eyebrow, .budget-progress__meta strong, .filter-chip, .panel-chip):where(:not([hidden])) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -78,7 +78,7 @@
   text-transform: uppercase;
 }
 
-:is(.wallet-modal__card h2, .ui-modal__title, .home-address-modal__head h2, .address-modal__head h2, .community-request-modal__dialog h2, .community-action-modal__header h2, .payment-overlay__dialog h2, .detail-modal__card h2, .profile-followers-modal__dialog h2, .profile-edit-modal__head h2, .detail-budget-modal__title h1, .charge-modal__header strong, .surface-contract-title) {
+:is(.wallet-modal__card h2, .ui-modal__title, .address-modal__head h2, .community-request-modal__dialog h2, .community-action-modal__header h2, .payment-overlay__dialog h2, .detail-modal__card h2, .profile-followers-modal__dialog h2, .profile-edit-modal__head h2, .detail-budget-modal__title h1, .charge-modal__header strong, .surface-contract-title) {
   margin: 0;
   color: var(--doke-ui-blue-800, #18314f);
   font-size: clamp(1.6rem, 3vw, 2.6rem);
@@ -87,7 +87,7 @@
   letter-spacing: -0.035em;
 }
 
-:is(.wallet-modal__card p, .ui-modal__description, .home-address-modal__head p, .address-modal__head p, .community-request-modal__dialog p, .community-action-modal__header p, .payment-overlay__dialog p, .detail-modal__card p, .profile-edit-modal__head p, .detail-budget-modal__title p, .budget-quick-note, .charge-modal__header p) {
+:is(.wallet-modal__card p, .ui-modal__description, .address-modal__head p, .community-request-modal__dialog p, .community-action-modal__header p, .payment-overlay__dialog p, .detail-modal__card p, .profile-edit-modal__head p, .detail-budget-modal__title p, .budget-quick-note, .charge-modal__header p) {
   margin: 0;
   max-width: 70ch;
   color: var(--doke-ui-muted, #6f8198);
@@ -96,7 +96,7 @@
   font-weight: 500;
 }
 
-:is(.doke-close-button, .modal-close, .ui-modal__close, .surface-modal__close, .detail-modal__close, .detail-lightbox__close, .profile-edit-modal__close, .profile-followers-modal__close, .community-action-modal__close, .community-request-modal__close, .home-address-modal__close, .address-modal__close, .payment-overlay__close, .charge-modal__close, .wallet-dialog__close, .wallet-modal__close, .payment-submit-state__close, .payment-finish-modal__close, .pro-review-success__close, .news-detail-modal__close, .doke-ai-panel__close, .doke-help-drawer__close, .doke-media-lightbox__close, .image-lightbox__close, .orders-sidepanel__close, .orders-chat-panel__close, .orders-detail-drawer__close, .community-room-panel__close, .home-location-popover__close, .before-after-preview__close, .worker-preview__close, .more-filters__dismiss, .doke-mobile-action-panel__close) {
+:is(.doke-close-button, .modal-close, .ui-modal__close, .surface-modal__close, .detail-modal__close, .detail-lightbox__close, .profile-edit-modal__close, .profile-followers-modal__close, .community-action-modal__close, .community-request-modal__close, .address-modal__close, .payment-overlay__close, .charge-modal__close, .wallet-dialog__close, .wallet-modal__close, .payment-submit-state__close, .payment-finish-modal__close, .pro-review-success__close, .news-detail-modal__close, .doke-ai-panel__close, .doke-help-drawer__close, .doke-media-lightbox__close, .image-lightbox__close, .orders-sidepanel__close, .orders-chat-panel__close, .orders-detail-drawer__close, .community-room-panel__close, .home-location-popover__close, .before-after-preview__close, .worker-preview__close, .more-filters__dismiss, .doke-mobile-action-panel__close) {
   appearance: none;
   -webkit-appearance: none;
   display: inline-flex;
@@ -113,15 +113,15 @@
   transition: background-color var(--transition-fast, 160ms ease), transform var(--transition-fast, 160ms ease), border-color var(--transition-fast, 160ms ease);
 }
 
-:is(.doke-close-button, .modal-close, .ui-modal__close, .surface-modal__close, .detail-modal__close, .detail-lightbox__close, .profile-edit-modal__close, .profile-followers-modal__close, .community-action-modal__close, .community-request-modal__close, .home-address-modal__close, .address-modal__close, .payment-overlay__close, .charge-modal__close, .wallet-dialog__close, .wallet-modal__close, .payment-submit-state__close, .payment-finish-modal__close, .pro-review-success__close, .news-detail-modal__close, .doke-ai-panel__close, .doke-help-drawer__close, .doke-media-lightbox__close, .image-lightbox__close, .orders-sidepanel__close, .orders-chat-panel__close, .orders-detail-drawer__close, .community-room-panel__close, .home-location-popover__close, .before-after-preview__close, .worker-preview__close, .more-filters__dismiss, .doke-mobile-action-panel__close):where(:not(:disabled, [aria-disabled="true"])):hover,
-:is(.doke-close-button, .modal-close, .ui-modal__close, .surface-modal__close, .detail-modal__close, .detail-lightbox__close, .profile-edit-modal__close, .profile-followers-modal__close, .community-action-modal__close, .community-request-modal__close, .home-address-modal__close, .address-modal__close, .payment-overlay__close, .charge-modal__close, .wallet-dialog__close, .wallet-modal__close, .payment-submit-state__close, .payment-finish-modal__close, .pro-review-success__close, .news-detail-modal__close, .doke-ai-panel__close, .doke-help-drawer__close, .doke-media-lightbox__close, .image-lightbox__close, .orders-sidepanel__close, .orders-chat-panel__close, .orders-detail-drawer__close, .community-room-panel__close, .home-location-popover__close, .before-after-preview__close, .worker-preview__close, .more-filters__dismiss, .doke-mobile-action-panel__close):focus-visible {
+:is(.doke-close-button, .modal-close, .ui-modal__close, .surface-modal__close, .detail-modal__close, .detail-lightbox__close, .profile-edit-modal__close, .profile-followers-modal__close, .community-action-modal__close, .community-request-modal__close, .address-modal__close, .payment-overlay__close, .charge-modal__close, .wallet-dialog__close, .wallet-modal__close, .payment-submit-state__close, .payment-finish-modal__close, .pro-review-success__close, .news-detail-modal__close, .doke-ai-panel__close, .doke-help-drawer__close, .doke-media-lightbox__close, .image-lightbox__close, .orders-sidepanel__close, .orders-chat-panel__close, .orders-detail-drawer__close, .community-room-panel__close, .home-location-popover__close, .before-after-preview__close, .worker-preview__close, .more-filters__dismiss, .doke-mobile-action-panel__close):where(:not(:disabled, [aria-disabled="true"])):hover,
+:is(.doke-close-button, .modal-close, .ui-modal__close, .surface-modal__close, .detail-modal__close, .detail-lightbox__close, .profile-edit-modal__close, .profile-followers-modal__close, .community-action-modal__close, .community-request-modal__close, .address-modal__close, .payment-overlay__close, .charge-modal__close, .wallet-dialog__close, .wallet-modal__close, .payment-submit-state__close, .payment-finish-modal__close, .pro-review-success__close, .news-detail-modal__close, .doke-ai-panel__close, .doke-help-drawer__close, .doke-media-lightbox__close, .image-lightbox__close, .orders-sidepanel__close, .orders-chat-panel__close, .orders-detail-drawer__close, .community-room-panel__close, .home-location-popover__close, .before-after-preview__close, .worker-preview__close, .more-filters__dismiss, .doke-mobile-action-panel__close):focus-visible {
   border-color: transparent;
   background: var(--doke-close-button-hover-bg);
   outline: 0;
   transform: none;
 }
 
-:is(.doke-close-button, .modal-close, .ui-modal__close, .surface-modal__close, .detail-modal__close, .detail-lightbox__close, .profile-edit-modal__close, .profile-followers-modal__close, .community-action-modal__close, .community-request-modal__close, .home-address-modal__close, .address-modal__close, .payment-overlay__close, .charge-modal__close, .wallet-dialog__close, .wallet-modal__close, .payment-submit-state__close, .payment-finish-modal__close, .pro-review-success__close, .news-detail-modal__close, .doke-ai-panel__close, .doke-help-drawer__close, .doke-media-lightbox__close, .image-lightbox__close, .orders-sidepanel__close, .orders-chat-panel__close, .orders-detail-drawer__close, .community-room-panel__close, .home-location-popover__close, .before-after-preview__close, .worker-preview__close, .more-filters__dismiss, .doke-mobile-action-panel__close) :is(svg, img) {
+:is(.doke-close-button, .modal-close, .ui-modal__close, .surface-modal__close, .detail-modal__close, .detail-lightbox__close, .profile-edit-modal__close, .profile-followers-modal__close, .community-action-modal__close, .community-request-modal__close, .address-modal__close, .payment-overlay__close, .charge-modal__close, .wallet-dialog__close, .wallet-modal__close, .payment-submit-state__close, .payment-finish-modal__close, .pro-review-success__close, .news-detail-modal__close, .doke-ai-panel__close, .doke-help-drawer__close, .doke-media-lightbox__close, .image-lightbox__close, .orders-sidepanel__close, .orders-chat-panel__close, .orders-detail-drawer__close, .community-room-panel__close, .home-location-popover__close, .before-after-preview__close, .worker-preview__close, .more-filters__dismiss, .doke-mobile-action-panel__close) :is(svg, img) {
   display: block;
   width: 18px;
   height: 18px;
@@ -136,12 +136,11 @@
 @media (max-width: 560px) {
   :root { --doke-close-button-size: 38px; }
 
-  :is(.home-address-modal__head, .address-modal__head, .community-request-modal__header, .community-action-modal__header, .charge-modal__header, .profile-edit-modal__head, .detail-budget-modal__topbar, .ui-modal__header) {
+  :is( .address-modal__head, .community-request-modal__header, .community-action-modal__header, .charge-modal__header, .profile-edit-modal__head, .detail-budget-modal__topbar, .ui-modal__header) {
     gap: 12px;
     margin-bottom: 16px;
   }
 }
-
 
 .doke-close-button__label {
   position: absolute;
@@ -155,22 +154,21 @@
   border: 0;
 }
 
-
 /* Close controls live on their own contrasting fill and should stay borderless. */
-:is(.doke-close-button, .modal-close, .ui-modal__close, .surface-modal__close, .detail-modal__close, .detail-lightbox__close, .profile-edit-modal__close, .profile-followers-modal__close, .community-action-modal__close, .community-request-modal__close, .home-address-modal__close, .address-modal__close, .payment-overlay__close, .charge-modal__close, .wallet-dialog__close, .wallet-modal__close, .payment-submit-state__close, .payment-finish-modal__close, .pro-review-success__close, .news-detail-modal__close, .doke-ai-panel__close, .doke-help-drawer__close, .doke-media-lightbox__close, .image-lightbox__close, .orders-sidepanel__close, .orders-chat-panel__close, .orders-detail-drawer__close, .community-room-panel__close, .home-location-popover__close, .before-after-preview__close, .worker-preview__close, .more-filters__dismiss, .doke-mobile-action-panel__close) {
+:is(.doke-close-button, .modal-close, .ui-modal__close, .surface-modal__close, .detail-modal__close, .detail-lightbox__close, .profile-edit-modal__close, .profile-followers-modal__close, .community-action-modal__close, .community-request-modal__close, .address-modal__close, .payment-overlay__close, .charge-modal__close, .wallet-dialog__close, .wallet-modal__close, .payment-submit-state__close, .payment-finish-modal__close, .pro-review-success__close, .news-detail-modal__close, .doke-ai-panel__close, .doke-help-drawer__close, .doke-media-lightbox__close, .image-lightbox__close, .orders-sidepanel__close, .orders-chat-panel__close, .orders-detail-drawer__close, .community-room-panel__close, .home-location-popover__close, .before-after-preview__close, .worker-preview__close, .more-filters__dismiss, .doke-mobile-action-panel__close) {
   border-color: transparent;
 }
 
 /* Close controls are embedded surface actions, never standalone elevation planes. */
-:is(.doke-close-button, .modal-close, .ui-modal__close, .surface-modal__close, .detail-modal__close, .detail-lightbox__close, .profile-edit-modal__close, .profile-followers-modal__close, .community-action-modal__close, .community-request-modal__close, .home-address-modal__close, .address-modal__close, .payment-overlay__close, .charge-modal__close, .wallet-dialog__close, .wallet-modal__close, .payment-submit-state__close, .payment-finish-modal__close, .pro-review-success__close, .news-detail-modal__close, .doke-ai-panel__close, .doke-help-drawer__close, .doke-media-lightbox__close, .image-lightbox__close, .orders-sidepanel__close, .orders-chat-panel__close, .orders-detail-drawer__close, .community-room-panel__close, .home-location-popover__close, .before-after-preview__close, .worker-preview__close, .more-filters__dismiss, .doke-mobile-action-panel__close) {
+:is(.doke-close-button, .modal-close, .ui-modal__close, .surface-modal__close, .detail-modal__close, .detail-lightbox__close, .profile-edit-modal__close, .profile-followers-modal__close, .community-action-modal__close, .community-request-modal__close, .address-modal__close, .payment-overlay__close, .charge-modal__close, .wallet-dialog__close, .wallet-modal__close, .payment-submit-state__close, .payment-finish-modal__close, .pro-review-success__close, .news-detail-modal__close, .doke-ai-panel__close, .doke-help-drawer__close, .doke-media-lightbox__close, .image-lightbox__close, .orders-sidepanel__close, .orders-chat-panel__close, .orders-detail-drawer__close, .community-room-panel__close, .home-location-popover__close, .before-after-preview__close, .worker-preview__close, .more-filters__dismiss, .doke-mobile-action-panel__close) {
   border: 0;
   box-shadow: none;
 }
 
-:is(.doke-close-button, .modal-close, .ui-modal__close, .surface-modal__close, .detail-modal__close, .detail-lightbox__close, .profile-edit-modal__close, .profile-followers-modal__close, .community-action-modal__close, .community-request-modal__close, .home-address-modal__close, .address-modal__close, .payment-overlay__close, .charge-modal__close, .wallet-dialog__close, .wallet-modal__close, .payment-submit-state__close, .payment-finish-modal__close, .pro-review-success__close, .news-detail-modal__close, .doke-ai-panel__close, .doke-help-drawer__close, .doke-media-lightbox__close, .image-lightbox__close, .orders-sidepanel__close, .orders-chat-panel__close, .orders-detail-drawer__close, .community-room-panel__close, .home-location-popover__close, .before-after-preview__close, .worker-preview__close, .more-filters__dismiss, .doke-mobile-action-panel__close):where(:not(:disabled, [aria-disabled="true"])):hover {
+:is(.doke-close-button, .modal-close, .ui-modal__close, .surface-modal__close, .detail-modal__close, .detail-lightbox__close, .profile-edit-modal__close, .profile-followers-modal__close, .community-action-modal__close, .community-request-modal__close, .address-modal__close, .payment-overlay__close, .charge-modal__close, .wallet-dialog__close, .wallet-modal__close, .payment-submit-state__close, .payment-finish-modal__close, .pro-review-success__close, .news-detail-modal__close, .doke-ai-panel__close, .doke-help-drawer__close, .doke-media-lightbox__close, .image-lightbox__close, .orders-sidepanel__close, .orders-chat-panel__close, .orders-detail-drawer__close, .community-room-panel__close, .home-location-popover__close, .before-after-preview__close, .worker-preview__close, .more-filters__dismiss, .doke-mobile-action-panel__close):where(:not(:disabled, [aria-disabled="true"])):hover {
   box-shadow: none;
 }
 
-:is(.doke-close-button, .modal-close, .ui-modal__close, .surface-modal__close, .detail-modal__close, .detail-lightbox__close, .profile-edit-modal__close, .profile-followers-modal__close, .community-action-modal__close, .community-request-modal__close, .home-address-modal__close, .address-modal__close, .payment-overlay__close, .charge-modal__close, .wallet-dialog__close, .wallet-modal__close, .payment-submit-state__close, .payment-finish-modal__close, .pro-review-success__close, .news-detail-modal__close, .doke-ai-panel__close, .doke-help-drawer__close, .doke-media-lightbox__close, .image-lightbox__close, .orders-sidepanel__close, .orders-chat-panel__close, .orders-detail-drawer__close, .community-room-panel__close, .home-location-popover__close, .before-after-preview__close, .worker-preview__close, .more-filters__dismiss, .doke-mobile-action-panel__close):focus-visible {
+:is(.doke-close-button, .modal-close, .ui-modal__close, .surface-modal__close, .detail-modal__close, .detail-lightbox__close, .profile-edit-modal__close, .profile-followers-modal__close, .community-action-modal__close, .community-request-modal__close, .address-modal__close, .payment-overlay__close, .charge-modal__close, .wallet-dialog__close, .wallet-modal__close, .payment-submit-state__close, .payment-finish-modal__close, .pro-review-success__close, .news-detail-modal__close, .doke-ai-panel__close, .doke-help-drawer__close, .doke-media-lightbox__close, .image-lightbox__close, .orders-sidepanel__close, .orders-chat-panel__close, .orders-detail-drawer__close, .community-room-panel__close, .home-location-popover__close, .before-after-preview__close, .worker-preview__close, .more-filters__dismiss, .doke-mobile-action-panel__close):focus-visible {
   box-shadow: var(--doke-white-control-shadow-focus);
 }

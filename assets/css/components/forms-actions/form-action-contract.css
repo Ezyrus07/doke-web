@@ -37,7 +37,6 @@
  */
 @media (max-width:760px){
 
-
   :where(
     .button--small,
     .budget-button--sm,
@@ -96,7 +95,6 @@
     .payment-field input,
     .payment-field select,
     .charge-modal__field input,
-    .home-address-modal__field input,
     .post-service-field input,
     .post-service-field textarea,
     .community-chat-composer__field,
@@ -104,7 +102,7 @@
     .messages-composer__field,
     .before-after-preview__comment-input,
     .profile-followers-modal__search input
-  ){
+  ) {
     min-height:44px;
     max-width:100%;
     font-size:16px; /* avoids iOS input zoom */
@@ -117,7 +115,7 @@
     resize:vertical;
   }
 
-  :where(.form-group,.auth-field,.budget-field,.filter-field,.results-field,.payment-field,.profile-edit-field,.home-address-modal__field,.charge-modal__field,.post-service-field){
+  :where(.form-group,.auth-field,.budget-field,.filter-field,.results-field,.payment-field,.profile-edit-field,.charge-modal__field,.post-service-field) {
     min-width:0;
   }
 

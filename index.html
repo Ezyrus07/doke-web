@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
   <link rel="stylesheet" href="assets/css/core/index.css?v=20261213-filtropadrao-v2">
   <link rel="stylesheet" href="assets/css/pages/app-shell.css?v=20261213-barra-v1">
-  <link rel="stylesheet" href="assets/css/pages/home.css?v=20261213-filtropadrao-v2">
+  <link rel="stylesheet" href="assets/css/pages/home.css?v=20261214-endereco-v3">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
   <meta name="application-name" content="Kontrat">
   <meta property="og:site_name" content="Kontrat">
@@ -795,84 +795,34 @@
       </div>
     </div>
   </div>
-<dialog class="home-address-modal doke-native-overlay" data-home-address-modal>
-    <form class="home-address-modal__dialog doke-modal doke-overlay__surface doke-modal-surface doke-modal-surface--form" method="dialog" data-home-address-form>
-      <div class="home-address-modal__head surface-modal__hero doke-overlay__header doke-modal-header">
-        <div class="surface-modal__intro">
-          <span class="home-address-modal__eyebrow">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 21s7-6.6 7-12a7 7 0 1 0-14 0c0 5.4 7 12 7 12Z"></path>
-              <circle cx="12" cy="9" r="2.4"></circle>
-            </svg>
-            <span>Localização</span>
-          </span>
-          <h2>Seu endereço</h2>
-          <p>Cadastre o endereço usado nas buscas e nos próximos fluxos da Kontrat.</p>
-        </div>
-        <button class="home-address-modal__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-home-address-close aria-label="Fechar">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>
-        </button>
+<dialog class="doke-system-dialog" data-home-address-modal aria-labelledby="home-address-title">
+    <form class="doke-system-dialog__surface doke-system-dialog__surface--wide" method="dialog" data-home-address-form>
+      <header class="doke-system-dialog__header">
+        <h2 class="doke-system-dialog__title" id="home-address-title">Seu endereço</h2>
+        <button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-home-address-close aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg></button>
+      </header>
+      <p class="doke-system-dialog__message">Usado nas buscas e nos seus pedidos.</p>
+      <div class="doke-system-dialog__row">
+        <label class="doke-system-dialog__field doke-field doke-modal-field"><span>Título do endereço</span><input class="doke-input" type="text" name="titulo" placeholder="Ex: Casa, escritório, loja" required></label>
+        <label class="doke-system-dialog__field doke-field doke-modal-field"><span>Número</span><input class="doke-input" type="text" name="numero" placeholder="Ex: 120" required></label>
       </div>
-
-      <div class="home-address-modal__body doke-overlay__body doke-modal-body">
-        <div class="home-address-modal__grid home-address-modal__grid--2 doke-grid">
-          <label class="home-address-modal__field doke-field doke-modal-field">
-            <span>Título do endereço</span>
-            <input class="doke-input" type="text" name="titulo" placeholder="Ex: Casa, escritório, loja" required>
-          </label>
-          <label class="home-address-modal__field home-address-modal__field--sm doke-field doke-modal-field">
-            <span>Número</span>
-            <input class="doke-input" type="text" name="numero" placeholder="Ex: 120" required>
-          </label>
-        </div>
-
-        <div class="home-address-modal__grid home-address-modal__grid--2 doke-grid">
-          <label class="home-address-modal__field doke-field doke-modal-field">
-            <span>Rua ou avenida</span>
-            <input class="doke-input" type="text" name="rua" placeholder="Ex: Rua das Acácias" required>
-          </label>
-          <label class="home-address-modal__field doke-field doke-modal-field">
-            <span>Bairro</span>
-            <input class="doke-input" type="text" name="bairro" placeholder="Ex: Savassi" required>
-          </label>
-        </div>
-
-        <div class="home-address-modal__grid home-address-modal__grid--3 doke-grid">
-          <label class="home-address-modal__field doke-field doke-modal-field">
-            <span>Cidade</span>
-            <input class="doke-input" type="text" name="cidade" placeholder="Ex: Belo Horizonte" required>
-          </label>
-          <label class="home-address-modal__field home-address-modal__field--sm doke-field doke-modal-field">
-            <span>UF</span>
-            <input class="doke-input" type="text" name="uf" placeholder="MG" maxlength="2" required>
-          </label>
-          <label class="home-address-modal__field doke-field doke-modal-field">
-            <span>Complemento</span>
-            <input class="doke-input" type="text" name="complemento" placeholder="Apto, sala, bloco, portaria">
-          </label>
-        </div>
-
-        <div class="home-address-modal__grid home-address-modal__grid--2 doke-grid">
-          <label class="home-address-modal__field doke-field doke-modal-field">
-            <span>Ponto de referência</span>
-            <input class="doke-input" type="text" name="referencia" placeholder="Ex: próximo à praça">
-          </label>
-          <label class="home-address-modal__check">
-            <input class="doke-checkbox" type="checkbox" name="padrao" checked>
-            <span class="home-address-modal__checkmark" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <path d="M5 12.5 9.2 17 19 7.5"></path>
-              </svg>
-            </span>
-            <span>Usar como padrão</span>
-          </label>
-        </div>
+      <div class="doke-system-dialog__row">
+        <label class="doke-system-dialog__field doke-field doke-modal-field"><span>Rua ou avenida</span><input class="doke-input" type="text" name="rua" placeholder="Ex: Rua das Acácias" required></label>
+        <label class="doke-system-dialog__field doke-field doke-modal-field"><span>Bairro</span><input class="doke-input" type="text" name="bairro" placeholder="Ex: Savassi" required></label>
       </div>
-
-      <div class="home-address-modal__actions doke-overlay__actions doke-modal-actions">
-        <button class="home-address-modal__button home-address-modal__button--ghost doke-btn doke-btn--ghost" type="button" data-home-address-close>Cancelar</button>
-        <button class="home-address-modal__button home-address-modal__button--primary doke-btn doke-btn--primary" type="submit" data-action-state="idle" data-action-loading-label="Salvando endereço...">Salvar endereço</button>
+      <div class="doke-system-dialog__row">
+        <label class="doke-system-dialog__field doke-field doke-modal-field"><span>Cidade</span><input class="doke-input" type="text" name="cidade" placeholder="Ex: Belo Horizonte" required></label>
+        <label class="doke-system-dialog__field doke-field doke-modal-field"><span>UF</span><input class="doke-input" type="text" name="uf" placeholder="MG" maxlength="2" required></label>
       </div>
+      <div class="doke-system-dialog__row">
+        <label class="doke-system-dialog__field doke-field doke-modal-field"><span>Complemento</span><input class="doke-input" type="text" name="complemento" placeholder="Apto, sala, bloco"></label>
+        <label class="doke-system-dialog__field doke-field doke-modal-field"><span>Ponto de referência</span><input class="doke-input" type="text" name="referencia" placeholder="Ex: próximo à praça"></label>
+      </div>
+      <label class="doke-system-dialog__check"><input class="doke-checkbox" type="checkbox" name="padrao" checked><span>Usar como padrão</span></label>
+      <footer class="doke-system-dialog__actions">
+        <button class="doke-btn doke-btn--secondary" type="button" data-home-address-close>Cancelar</button>
+        <button class="doke-btn doke-btn--primary" type="submit" data-action-state="idle" data-action-loading-label="Salvando endereço...">Salvar endereço</button>
+      </footer>
     </form>
   </dialog>
 
@@ -1048,17 +998,14 @@
     </div>
   </section>
 
-  <section class="doke-overlay account-onboarding" data-account-onboarding data-onboarding-visibility="pending" hidden aria-hidden="true">
-    <div class="doke-overlay__backdrop" aria-hidden="true"></div>
-    <form class="doke-overlay__surface doke-modal-surface doke-modal-surface--form account-onboarding__surface" data-account-onboarding-form role="dialog" aria-modal="true" aria-labelledby="account-onboarding-title">
-      <header class="doke-overlay__header doke-modal-header account-onboarding__header">
-        <span class="doke-overlay__eyebrow doke-modal-eyebrow">Configuração rápida</span>
-        <h2 class="doke-overlay__title doke-modal-title" id="account-onboarding-title">Onde você está?</h2>
-        <p class="doke-overlay__text doke-modal-description">Informe seu CEP e preenchemos sua cidade automaticamente. Leva poucos segundos.</p>
-      </header>
-      <div class="doke-overlay__body doke-modal-body account-onboarding__body">
+  <section class="doke-system-dialog account-onboarding" data-account-onboarding data-onboarding-visibility="pending" hidden aria-hidden="true">
+    <div class="doke-system-dialog__backdrop" aria-hidden="true"></div>
+    <form class="doke-system-dialog__surface doke-system-dialog__surface--wide" data-account-onboarding-form role="dialog" aria-modal="true" aria-labelledby="account-onboarding-title">
+      <header class="doke-system-dialog__header"><h2 class="doke-system-dialog__title" id="account-onboarding-title">Onde você está?</h2></header>
+      <p class="doke-system-dialog__message">Informe seu CEP para preencher sua cidade.</p>
+      <div class="account-onboarding__body">
         <div class="account-onboarding__postal-row">
-          <label class="doke-modal-field account-onboarding__postal-field">
+          <label class="doke-system-dialog__field doke-field doke-modal-field">
             <span>CEP</span>
             <input class="doke-input" name="postalCode" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" aria-describedby="account-onboarding-postal-help" required>
           </label>
@@ -1077,14 +1024,14 @@
         <details class="account-onboarding__optional" data-account-onboarding-optional>
           <summary>Adicionar bio e interesses <span>opcional</span></summary>
           <div class="account-onboarding__optional-fields">
-            <label class="doke-modal-field doke-modal-field--wide"><span>Sobre você</span><textarea class="doke-textarea" name="bio" rows="3" maxlength="500" placeholder="Conte algo breve sobre você"></textarea></label>
-            <label class="doke-modal-field doke-modal-field--wide"><span>Interesses</span><input class="doke-input" name="interests" type="text" placeholder="Ex.: tecnologia, casa, design"></label>
+            <label class="doke-system-dialog__field doke-field doke-modal-field doke-system-dialog__field--wide"><span>Sobre você</span><textarea class="doke-textarea" name="bio" rows="3" maxlength="500" placeholder="Conte algo breve sobre você"></textarea></label>
+            <label class="doke-system-dialog__field doke-field doke-modal-field doke-system-dialog__field--wide"><span>Interesses</span><input class="doke-input" name="interests" type="text" placeholder="Ex.: tecnologia, casa, design"></label>
           </div>
         </details>
 
         <p class="doke-state-region account-onboarding__feedback" data-account-onboarding-feedback role="status" aria-live="polite" hidden></p>
       </div>
-      <footer class="doke-overlay__actions doke-modal-actions account-onboarding__actions">
+      <footer class="doke-system-dialog__actions account-onboarding__actions">
         <button class="doke-btn doke-btn--tonal" type="button" data-account-onboarding-skip>Concluir sem extras</button>
         <button class="doke-btn doke-btn--primary" type="submit" data-account-onboarding-submit>Salvar e continuar</button>
       </footer>
@@ -1126,7 +1073,7 @@
 
   <script src="assets/js/core/navigation-registry.js?v=20261213-lupa-v1"></script>
   <script src="assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1" defer></script>
-  <script src="assets/js/core/app.js?v=20261213-endereco-v1" defer></script>
+  <script src="assets/js/core/app.js?v=20261213-endereco-v2" defer></script>
   <script src="assets/js/components/operational-event-toast.js?v=20261213-pedidos-limpo-v1" defer></script>
   <script src="assets/js/core/page-hydration.js?v=20261212-old-review-removed-v1" defer></script>
   <script src="assets/js/core/stable-shell-router.js?v=20261212-route-css-v1" defer></script>
@@ -1144,7 +1091,7 @@
   <script src="assets/js/pages/home/workers.js?v=20260628-route-scroll-v1"></script>
   <script src="assets/js/pages/home/rail-scroll-state.js?v=20260807-ux-home-003-v1"></script>
   <script src="assets/js/pages/home/rail-scroll-controller.js?v=20260807-ux-home-003-v1"></script>
-  <script src="assets/js/pages/home.js?v=20261213-menu-padrao-v1"></script>
+  <script src="assets/js/pages/home.js?v=20261213-endereco-v2"></script>
   <script src="assets/js/services/mock-data-boundary.js?v=20260511-data-ready-v1" defer></script>
   <script src="assets/js/services/repository-boundary.js?v=20260511-data-ready-v1" defer></script>
   <script src="assets/js/services/mock-repository-provider.js?v=20260511-data-ready-v1" defer></script>
@@ -1168,7 +1115,7 @@
   <script src="assets/js/core/app-state.js?v=20260501-auth-session-v1" defer></script>
   <script src="assets/js/state/state-contracts.js?v=20260512-state-contracts-v1" defer></script>
   <script src="assets/js/core/permissions.js?v=20260501-auth-session-v1" defer></script>
-  <script src="assets/js/core/session.js?v=20261213-endereco-v1" defer></script>
+  <script src="assets/js/core/session.js?v=20261213-endereco-v2" defer></script>
   <script src="assets/js/repositories/users-repository.js?v=20260717-professional-activation-v2" defer></script>
   <script src="assets/js/services/auth-service.js?v=20261213-confirmacao-v1" defer></script>
   <script src="assets/js/services/mock-data-service.js?v=20260628-swr-v1" defer></script>
