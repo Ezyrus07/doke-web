@@ -43,7 +43,6 @@ body.search-results-body .search-scope__filter-toggle:focus {
 }
 
 body.search-results-body .results-filters :is(
-  .results-location-group__cep-input,
   .results-field select,
   .doke-input,
   .doke-select,
@@ -55,7 +54,6 @@ body.search-results-body .results-filters :is(
 }
 
 body.search-results-body .results-filters :is(
-  .results-location-group__cep-input,
   .results-field select,
   .doke-input,
   .doke-select,
@@ -68,7 +66,6 @@ body.search-results-body .results-filters .ui-select.is-open .ui-select__trigger
 
 body.search-results-body :is(
   .search-scope__filter-toggle,
-  .results-filters .results-location-group__cep-input,
   .results-filters .results-field select,
   .results-filters .doke-input,
   .results-filters .doke-select,
@@ -78,7 +75,7 @@ body.search-results-body :is(
   outline-offset: 2px;
 }
 
-body.search-results-body .results-filters :is(.doke-input, .doke-select, .results-location-group__cep-input)[aria-invalid="true"] {
+body.search-results-body .results-filters :is(.doke-input, .doke-select)[aria-invalid="true"] {
   border-color: var(--doke-state-danger-text-form);
 }
 

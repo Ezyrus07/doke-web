@@ -847,8 +847,7 @@ html.home-index-root body.home-index-shell .more-services__filters-host{
     display: contents;
   }
 
-  html.home-index-root body.home-index-shell .home-search-hero__filters-host .more-filters.more-filters--section[data-more-filters-panel],
-html.home-index-root body.home-index-shell .more-services__filters-host .more-filters.more-filters--section[data-more-filters-panel]{
+  html.home-index-root body.home-index-shell.home-filter-sheet-open [data-more-filters-panel].is-open:not([hidden]){
     position: fixed;
     inset: 0;
     z-index: 2147483000;

@@ -471,80 +471,6 @@ body.post-service-page-shell svg {
   font-weight: 500;
 }
 
-.post-service-submit-state {
-  position: fixed;
-  inset: 0;
-  z-index: 99999;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  background: rgba(8, 42, 85, .28);
-  backdrop-filter: blur(16px) saturate(1.08);
-  -webkit-backdrop-filter: blur(16px) saturate(1.08);
-}
-
-.post-service-submit-state[hidden] {
-  display: none;
-}
-
-.post-service-submit-state__card {
-  width: min(100%, 460px);
-  display: grid;
-  justify-items: center;
-  gap: 14px;
-  padding: 34px 30px 28px;
-  border: 1px solid rgba(13, 47, 89, .08);
-  border-radius: var(--radius-exact-26);
-  background: #fff;
-  color: var(--post-service-text);
-  text-align: center;
-  box-shadow: 0 28px 80px rgba(13, 47, 89, .18);
-  transform: translateY(10px) scale(.98);
-  opacity: 0;
-  animation: post-service-submit-pop .24s ease forwards;
-}
-
-.post-service-submit-state__icon {
-  width: 72px;
-  height: 72px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--post-service-green), var(--post-service-blue));
-  color: #fff;
-  box-shadow: 0 18px 36px rgba(22, 184, 149, .24);
-}
-
-.post-service-submit-state__icon svg {
-  width: 38px;
-  height: 38px;
-  stroke-width: 3;
-}
-
-.post-service-submit-state h2 {
-  margin: 6px 0 0;
-  color: var(--post-service-blue-dark);
-  font-size: 1.45rem;
-  line-height: 1.12;
-  font-weight: 800;
-  letter-spacing: -0.035em;
-}
-
-.post-service-submit-state p {
-  margin: 0;
-  color: var(--post-service-muted);
-  font-size: .96rem;
-  line-height: 1.5;
-  font-weight: 600;
-}
-
-@keyframes post-service-submit-pop {
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
 @media (max-width: 1180px) {
   .post-service-tips-card {
     display: none;
@@ -604,8 +530,7 @@ body.post-service-page-shell svg {
   body[data-page="anunciar-servico"].post-service-page-shell .post-service-upload-layout,
   body[data-page="anunciar-servico"].post-service-page-shell .post-service-upload-list,
   body[data-page="anunciar-servico"].post-service-page-shell .post-service-review-list,
-  body[data-page="anunciar-servico"].post-service-page-shell .post-service-actions,
-  body[data-page="anunciar-servico"].post-service-page-shell .post-service-submit-state__actions {
+  body[data-page="anunciar-servico"].post-service-page-shell .post-service-actions {
     max-width: 100%;
     min-width: 0;
     box-sizing: border-box;
@@ -961,10 +886,6 @@ body[data-page="anunciar-servico"] [data-price-dependent].is-disabled {
 
 body[data-page="anunciar-servico"] [data-price-dependent].is-disabled :is(input, select) {
   cursor: not-allowed;
-}
-
-body[data-page="anunciar-servico"] .post-service-submit-state__icon.is-pending svg {
-  display: none;
 }
 
 @media (max-width: 860px) {
@@ -1860,30 +1781,6 @@ body[data-page="anunciar-servico"] .quote-personal-template-card__actions {
 
 body[data-page="anunciar-servico"] .quote-personal-template-card__actions > div {
   justify-content: flex-end;
-}
-
-body[data-page="anunciar-servico"] .quote-template-name-dialog {
-  width: min(92vw, 520px);
-  max-width: 520px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-
-body[data-page="anunciar-servico"] .quote-template-name-dialog::backdrop {
-  background: var(--overlay-backdrop, rgba(10, 24, 39, 0.56));
-  backdrop-filter: blur(4px);
-}
-
-body[data-page="anunciar-servico"] .quote-template-name-dialog__surface {
-  width: 100%;
-}
-
-body[data-page="anunciar-servico"] .quote-template-name-dialog__error {
-  margin: 10px 0 0;
-  color: var(--color-danger-strong, #8b2f2f);
-  font-size: 0.82rem;
-  font-weight: 700;
 }
 
 @media (max-width: 980px) {

@@ -63,9 +63,8 @@
 
   function createMeta(label, value) {
     var item = document.createElement('div');
-    item.className = 'admin-service-review__meta-item';
-    appendText(item, 'span', '', label);
-    appendText(item, 'strong', '', value || 'Não informado');
+    appendText(item, 'dt', '', label);
+    appendText(item, 'dd', '', value || 'Não informado');
     return item;
   }
 
@@ -85,42 +84,44 @@
     card.dataset.adminServiceReviewCard = '';
     card.dataset.versionId = clean(item.versionId);
 
-    var header = document.createElement('header');
-    header.className = 'admin-service-review__header';
-    var heading = document.createElement('div');
-    appendText(heading, 'span', 'admin-service-review__eyebrow', sourceLabel(item.source) + ' · versão ' + clean(item.versionNumber));
-    appendText(heading, 'h3', 'admin-service-review__title', snapshot.title || item.currentTitle || 'Anúncio sem título');
-    appendText(heading, 'p', 'admin-service-review__professional', (item.professionalName || 'Profissional Kontrat') + (item.professionalEmail ? ' · ' + item.professionalEmail : ''));
-    var badge = appendText(header, 'span', 'admin-service-review__badge', changeClassLabel(item.changeClass));
-    badge.dataset.tone = clean(item.changeClass) || 'major';
-    header.insertBefore(heading, badge);
+    var details = document.createElement('div');
+    details.className = 'admin-service-review__details';
+    appendText(details, 'h3', 'admin-service-review__title', snapshot.title || item.currentTitle || 'Anúncio sem título');
 
-    var meta = document.createElement('div');
+    var name = clean(item.professionalName);
+    var email = clean(item.professionalEmail);
+    var identity = name || email || 'Profissional Kontrat';
+    if (name && email && name.toLowerCase() !== email.toLowerCase()) identity += ' · ' + email;
+
+    var version = clean(item.versionNumber);
+    var origin = sourceLabel(item.source);
+    var revision = version && origin === 'Nova versão' ? 'Versão ' + version : origin;
+    if (version && origin !== 'Nova versão') revision += ' · v' + version;
+    appendText(details, 'p', 'admin-service-review__professional', identity + ' · ' + revision);
+
+    var meta = document.createElement('dl');
     meta.className = 'admin-service-review__meta';
     meta.appendChild(createMeta('Categoria', snapshot.category));
     meta.appendChild(createMeta('Preço', snapshot.priceLabel || snapshot.priceValue || 'Sob orçamento'));
     meta.appendChild(createMeta('Orçamento', quoteModeLabel(snapshot)));
     meta.appendChild(createMeta('Imagens', Array.isArray(snapshot.images) ? String(snapshot.images.length) : '0'));
     meta.appendChild(createMeta('Enviado', formatDate(item.submittedAt)));
+    details.appendChild(meta);
 
-    var description = appendText(card, 'p', 'admin-service-review__description', snapshot.shortDescription || snapshot.description || 'Sem descrição resumida.');
-    description.title = description.textContent;
+    var summary = clean(snapshot.shortDescription || snapshot.description);
+    if (summary) appendText(details, 'p', 'admin-service-review__description', summary);
 
     if (clean(item.currentTitle) && clean(item.currentTitle) !== clean(snapshot.title)) {
-      var comparison = document.createElement('div');
-      comparison.className = 'admin-service-review__comparison';
-      appendText(comparison, 'span', '', 'Versão pública atual');
-      appendText(comparison, 'strong', '', item.currentTitle);
-      card.appendChild(comparison);
+      appendText(details, 'p', 'admin-service-review__comparison', 'Título publicado: ' + clean(item.currentTitle));
     }
 
     var actions = document.createElement('div');
     actions.className = 'admin-service-review__actions';
-    actions.appendChild(createButton('Analisar anúncio', 'details', 'doke-btn--primary'));
+    var badge = appendText(actions, 'span', 'admin-service-review__badge', changeClassLabel(item.changeClass));
+    badge.dataset.tone = clean(item.changeClass) || 'major';
+    actions.appendChild(createButton('Analisar anúncio', 'details', 'doke-btn--outline'));
 
-    card.appendChild(header);
-    card.appendChild(meta);
-    card.appendChild(description);
+    card.appendChild(details);
     card.appendChild(actions);
     return card;
   }
@@ -145,10 +146,15 @@
     if (!list) return;
     list.replaceChildren();
     var loading = document.createElement('div');
-    loading.className = 'admin-service-review__empty';
     loading.setAttribute('role', 'status');
-    appendText(loading, 'strong', '', 'Carregando anúncios em análise');
-    appendText(loading, 'span', '', 'Consultando a fila de moderação segura.');
+    appendText(loading, 'span', 'admin-hydration__status', 'Carregando anúncios em análise');
+    var panel = document.createElement('div');
+    panel.className = 'admin-hydration__panel';
+    panel.setAttribute('aria-hidden', 'true');
+    for (var index = 0; index < 3; index += 1) {
+      appendText(panel, 'span', 'doke-skeleton-line', '');
+    }
+    loading.appendChild(panel);
     list.appendChild(loading);
   }
 

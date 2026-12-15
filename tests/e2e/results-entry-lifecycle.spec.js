@@ -58,6 +58,11 @@ const installCanonicalSearchHarness = async (page) => {
     __qaResultsLifecycleHarness: true,
     queryPage: function (request) {
       request = request || {};
+      var retryQa = window.__qaResultsRetry;
+      if (retryQa && request.query === "${READY_QUERY}") {
+        retryQa.calls += 1;
+        if (retryQa.calls === 1) return Promise.reject(new Error("Temporary search failure"));
+      }
       // Opt-in deterministic UX-RESULTS-002 fixture. Previous lifecycle
       // scenarios retain their original READY/EMPTY responses.
       var cacheQa = window.__qaResultsCacheState;
@@ -518,4 +523,22 @@ test.describe('UX-RESULTS-002 cache lifetime and pagination', () => {
     await waitForResultsState(page, 'ready');
     expect((await readCacheCalls(page))).toHaveLength(2);
   });
+});
+
+test('recovers a transient search failure without remounting Resultados at 608 px', async ({ page }) => {
+  await page.setViewportSize({ width: 608, height: 926 });
+  await page.addInitScript(() => {
+    window.__qaResultsRetry = { calls: 0 };
+  });
+  await page.goto(`/resultados.html?q=${READY_QUERY}&type=services`);
+  await waitForResultsState(page, 'error');
+  await waitForRouteHydration(page, 'error');
+  const root = await page.locator('[data-results-layout]').elementHandle();
+  const retry = page.getByRole('button', { name: 'Tentar novamente', exact: true });
+  await retry.focus();
+  await page.keyboard.press('Enter');
+  await expectReadyResults(page);
+  expect(await root.evaluate((node) => node.isConnected)).toBe(true);
+  expect(await page.evaluate(() => window.__qaResultsRetry.calls)).toBe(2);
+  await expect(retry).toBeHidden();
 });

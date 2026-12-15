@@ -56,44 +56,8 @@ body[data-page="comunidade"] .communities-v2-filters {
   margin-block: 0 var(--doke-space-2, 8px);
 }
 
-body[data-page="comunidade"] .communities-discovery-v2 .communities-filter {
-  min-height: 44px;
-  padding-inline: var(--doke-space-4, 16px);
-  border: 1px solid rgba(36, 95, 146, 0.10);
-  border-radius: var(--radius-pill, 999px);
-  background: #fff;
-  color: #405f7d;
-  box-shadow: none;
-  font-size: 0.78rem;
-  font-weight: 750;
-  transform: none;
-}
-
-body[data-page="comunidade"] .communities-discovery-v2 .communities-filter::before {
-  display: none;
-  content: none;
-}
-
-body[data-page="comunidade"] .communities-discovery-v2 .communities-filter:is(:hover, :focus-visible) {
-  border-color: rgba(36, 95, 146, 0.20);
-  background: var(--community-discovery-soft);
-  color: var(--community-discovery-primary-strong);
-  box-shadow: none;
-  transform: none;
-}
-
-body[data-page="comunidade"] .communities-discovery-v2 .communities-filter.is-active,
-body[data-page="comunidade"] .communities-discovery-v2 .communities-filter[aria-pressed="true"] {
-  border-color: rgba(36, 95, 146, 0.18);
-  background: var(--community-discovery-soft-strong);
-  color: var(--community-discovery-primary-strong);
-  box-shadow: none;
-  font-weight: 850;
-}
-
-body[data-page="comunidade"] .communities-discovery-v2 .communities-filter:focus-visible {
-  outline: 2px solid var(--community-discovery-primary);
-  outline-offset: 2px;
+.communities-v2-filters > [data-community-filter] {
+  scroll-snap-align: start;
 }
 
 /* Live runtime discovery cards. `comunidade.js` renders `.community-discover-card`;
@@ -399,12 +363,6 @@ body[data-page="comunidade"] .community-continue-card .community-open-button:foc
     display: none;
   }
 
-  body[data-page="comunidade"] .communities-discovery-v2 .communities-filter {
-    flex: 0 0 auto;
-    min-height: 42px;
-    scroll-snap-align: start;
-  }
-
   body[data-page="comunidade"] .communities-v2-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--doke-space-3, 12px);
@@ -486,8 +444,7 @@ body[data-page="comunidade"] .community-continue-card .community-open-button:foc
     .community-discover-card,
     .community-continue-card,
     .community-card__action,
-    .community-open-button,
-    .communities-filter
+    .community-open-button
   ) {
     transition: none;
     transform: none;

@@ -598,10 +598,7 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
     const addressSummary = form.querySelector("[data-address-summary]");
     const addressLine = form.querySelector("[data-address-line]");
     const addressMeta = form.querySelector("[data-address-meta]");
-    const addressModal = pageRoot.querySelector("[data-address-modal]");
-    const addressForm = addressModal?.querySelector("[data-address-form]");
-    const openAddressButtons = [...pageRoot.querySelectorAll("[data-open-address-modal]")];
-    const closeAddressButtons = [...(addressModal?.querySelectorAll("[data-close-address-modal]") || [])];
+
 
     const panels = [...form.querySelectorAll("[data-step-panel]")];
     const indicators = [...pageRoot.querySelectorAll("[data-step-target]")];
@@ -675,61 +672,13 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
 
     applySavedLocation(readStoredLocation());
 
-    const lockViewport = () => {};
-    const unlockViewport = () => {};
-    const openAddressModal = () => {
-      if (!addressModal || !addressForm) return;
-      if (savedLocation) {
-        Object.entries(savedLocation).forEach(([key, value]) => {
-          const field = addressForm.elements.namedItem(key);
-          if (field && "value" in field) field.value = value || "";
-        });
-        const checkedField = addressForm.elements.namedItem("padrao");
-        if (checkedField && "checked" in checkedField) checkedField.checked = true;
-      } else {
-        addressForm.reset();
-        const city = addressForm.elements.namedItem("cidade");
-        const uf = addressForm.elements.namedItem("uf");
-        const padrao = addressForm.elements.namedItem("padrao");
-        if (city) city.value = "";
-        if (uf) uf.value = "";
-        if (padrao) padrao.checked = true;
+    const { open: openAddressModal } = window.KontratBudgetAddress.mount(pageRoot, {
+      read: () => savedLocation,
+      onSubmit: () => recordQuoteStarted(currentStep),
+      save(address, asDefault) {
+        if (asDefault) { try { window.localStorage.setItem(defaultLocationKey, JSON.stringify(address)); } catch {} }
+        applySavedLocation(address);
       }
-      lockViewport();
-      addressModal.showModal();
-      window.requestAnimationFrame(() => {
-        const firstField = addressForm.querySelector('input:not([type="checkbox"]), textarea');
-        if (firstField && window.innerWidth <= 760) firstField.focus({ preventScroll: true });
-      });
-    };
-
-    const closeAddressModal = () => addressModal?.close();
-    openAddressButtons.forEach((button) => button.addEventListener("click", openAddressModal));
-    closeAddressButtons.forEach((button) => button.addEventListener("click", closeAddressModal));
-    // Deliberately avoid closing the address modal on backdrop click.
-    // This prevents accidental exits while selecting fields on mobile.
-    addressModal?.addEventListener("close", unlockViewport);
-
-    addressForm?.addEventListener("submit", (event) => {
-      event.preventDefault();
-      recordQuoteStarted(currentStep);
-      if (!addressForm.reportValidity()) return;
-      const data = new FormData(addressForm);
-      const payload = {
-        titulo: String(data.get("titulo") || "Endereço salvo"),
-        rua: String(data.get("rua") || ""),
-        numero: String(data.get("numero") || ""),
-        bairro: String(data.get("bairro") || ""),
-        cidade: String(data.get("cidade") || "Salvador"),
-        uf: String(data.get("uf") || "BA").toUpperCase(),
-        complemento: String(data.get("complemento") || ""),
-        referencia: String(data.get("referencia") || "")
-      };
-      if (data.get("padrao")) {
-        try { window.localStorage.setItem(defaultLocationKey, JSON.stringify(payload)); } catch {}
-      }
-      applySavedLocation(payload);
-      closeAddressModal();
     });
 
     const syncCount = () => {

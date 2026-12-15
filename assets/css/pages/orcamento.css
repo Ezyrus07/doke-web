@@ -362,75 +362,10 @@ body[data-page="orcamento"] .budget-actions.become-pro-actions.doke-form-actions
   display: contents;
 }
 
-body[data-page="orcamento"] .address-modal {
-  width: min(760px, calc(100vw - 24px));
-  border: 0;
-  padding: 0;
-  border-radius: var(--radius-xl);
-  background: transparent;
-}
-
-body[data-page="orcamento"] .address-modal[open] {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  max-width: none;
-  height: 100dvh;
-  max-height: none;
-  display: grid;
-  place-items: center;
-  margin: 0;
-  padding: max(18px, env(safe-area-inset-top)) clamp(18px, 3vw, 32px) max(18px, env(safe-area-inset-bottom));
-  overflow: hidden;
-  box-sizing: border-box;
-}
-
-body[data-page="orcamento"] .address-modal::backdrop,
 body[data-page="orcamento"] .budget-success-modal::backdrop,
 body[data-page="orcamento"] .budget-submission-overlay::backdrop {
   background: rgba(8, 42, 85, 0.24);
   backdrop-filter: blur(8px);
-}
-
-body[data-page="orcamento"] .address-modal__dialog {
-  width: min(760px, calc(100vw - 48px));
-  max-width: 100%;
-  max-height: calc(100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  display: grid;
-  grid-template-rows: none;
-  grid-template-columns: minmax(0, 1fr);
-  overflow-wrap: anywhere;
-  box-sizing: border-box;
-  gap: 16px;
-  padding: clamp(22px, 2.4vw, 32px);
-  overflow-y: auto;
-  border: var(--border-width) solid var(--modal-surface-border-color);
-  border-radius: var(--doke-modal-visual-radius);
-  background: var(--form-choice-bg, #fff);
-  box-shadow: var(--pro-shadow, 0 18px 42px rgba(13, 47, 89, 0.06));
-}
-
-body[data-page="orcamento"] .address-modal__head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-body[data-page="orcamento"] .address-modal__head h2 {
-  margin: 0;
-  color: var(--pro-blue-dark, #0f376f);
-  font-size: 1.25rem;
-  line-height: 1.1;
-  letter-spacing: -0.035em;
-  font-weight: 800;
-}
-
-body[data-page="orcamento"] .address-modal__head p {
-  margin: 6px 0 0;
-  color: var(--budget-muted);
-  font-weight: 600;
-  line-height: 1.45;
 }
 
 body[data-page="orcamento"] .budget-success-modal {
@@ -601,28 +536,20 @@ body.budget-modal-open {
   }
 
   body[data-page="orcamento"] .budget-grid--2.become-pro-grid,
-  body[data-page="orcamento"] .budget-grid--3.become-pro-grid,
-  body[data-page="orcamento"] .address-modal__actions.become-pro-actions.doke-form-actions {
+  body[data-page="orcamento"] .budget-grid--3.become-pro-grid {
     grid-template-columns: 1fr;
   }
 
   body[data-page="orcamento"] .budget-address-card__head,
-  body[data-page="orcamento"] .budget-address-card__meta:not([hidden]),
-  body[data-page="orcamento"] .address-modal__head {
+  body[data-page="orcamento"] .budget-address-card__meta:not([hidden]) {
     align-items: stretch;
     flex-direction: column;
   }
 
-  body[data-page="orcamento"] .address-modal {
-    width: calc(100vw - 24px);
-  }
-
-  body[data-page="orcamento"] .address-modal[open],
   body[data-page="orcamento"] .budget-success-modal[open] {
     padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
   }
 
-  body[data-page="orcamento"] .address-modal__dialog,
   body[data-page="orcamento"] .budget-success-modal__dialog {
     max-height: calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     overflow-y: auto;

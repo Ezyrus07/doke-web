@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
   <link rel="stylesheet" href="assets/css/core/index.css?v=20261214-botao-v1">
   <link rel="stylesheet" href="assets/css/pages/app-shell.css?v=20261213-barra-v1">
-  <link rel="stylesheet" href="assets/css/pages/home.css?v=20261214-editar-v2">
+  <link rel="stylesheet" href="assets/css/pages/home.css?v=20261214-cep-v1">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
   <meta name="application-name" content="Kontrat">
   <meta property="og:site_name" content="Kontrat">
@@ -85,7 +85,7 @@
                 </button>
                 <div class="home-side-meta__profile-wrap">
                   <button class="home-side-meta__profile" type="button" data-mobile-home-menu-open data-home-profile-menu-toggle aria-label="Abrir menu da conta" aria-expanded="false" aria-haspopup="true">
-                    <span class="home-side-meta__avatar doke-avatar" data-mobile-home-menu-open role="button" tabindex="0">K</span>
+                    <span class="home-side-meta__avatar doke-avatar" data-mobile-home-menu-open>K</span>
                     <span class="home-side-meta__identity">
                       <strong>Entrar</strong>
                       <span>Conta Kontrat</span>
@@ -581,7 +581,7 @@
                     <div class="more-filters__location-card">
                       <div class="more-filters__location-top">
                         <span class="filter-field__label doke-label">Localização</span>
-                        <button class="more-filters__cep doke-btn doke-btn--ghost doke-btn--sm" type="button" data-home-cep-fill>Inserir CEP</button>
+                        <button class="more-filters__cep doke-btn doke-btn--ghost doke-btn--sm" type="button" data-home-cep-fill aria-haspopup="dialog" aria-expanded="false">Inserir CEP</button>
                       </div>
                       <div class="more-filters__location-grid doke-grid">
                         <label class="filter-field filter-field--compact doke-field" aria-label="Estado">
@@ -777,24 +777,6 @@
     </div>
   </div>
 
-  <div class="ui-modal doke-overlay doke-overlay--modal" data-ui-modal hidden>
-    <div class="ui-modal__backdrop doke-overlay__backdrop" data-ui-modal-close></div>
-    <div class="ui-modal__dialog doke-modal doke-overlay__surface doke-modal-surface doke-modal-surface--compact" role="dialog" aria-modal="true" aria-labelledby="ui-modal-title">
-      <div class="ui-modal__header doke-overlay__header doke-modal-header">
-        <span class="ui-modal__eyebrow doke-modal-eyebrow">Localização</span>
-<h3 class="ui-modal__title doke-modal-title" id="ui-modal-title" data-ui-modal-title>Inserir CEP</h3>
-        <p class="ui-modal__text doke-modal-description" data-ui-modal-text>Digite o CEP para preencher estado, cidade e bairro automaticamente.</p>
-      </div>
-      <label class="ui-modal__field doke-field doke-modal-field" data-ui-modal-field>
-        <span class="ui-modal__label doke-label" data-ui-modal-label>CEP</span>
-        <input class="ui-modal__input doke-input" type="text" inputmode="numeric" placeholder="30140-071" data-ui-modal-input>
-      </label>
-      <div class="ui-modal__actions doke-overlay__actions doke-modal-actions">
-        <button class="ui-modal__button doke-btn" type="button" data-ui-modal-cancel>Cancelar</button>
-        <button class="ui-modal__button ui-modal__button--primary doke-btn doke-btn--primary" type="button" data-ui-modal-confirm data-action-state="idle" data-action-loading-label="Confirmando" aria-busy="false">Confirmar</button>
-      </div>
-    </div>
-  </div>
 <dialog class="doke-system-dialog" data-home-address-modal aria-labelledby="home-address-title">
     <form class="doke-system-dialog__surface doke-system-dialog__surface--wide" method="dialog" data-home-address-form>
       <header class="doke-system-dialog__header">
@@ -1085,14 +1067,15 @@
   <script src="assets/js/components/service-favorites-controller.js?v=20260728-search-a03-v1"></script>
   <script src="assets/js/components/public-service-card.js?v=20261212-mobile-adcard-v1"></script>
   <script src="assets/js/pages/home/public-services.js?v=20261208-favorites-visibility-v1"></script>
-  <script src="assets/js/pages/search-data.js?v=20260505-publications-home-v2"></script>
-<script src="assets/js/pages/home/filters.js?v=20260506-home-filters-v23"></script>
+  <script src="assets/js/pages/search-data.js?v=20261214-cep-v1"></script>
+<script src="assets/js/pages/home/filters.js?v=20261214-cep-v1"></script>
   <script src="assets/js/pages/home/search.js"></script>
   <script src="assets/js/pages/home/before-after.js?v=20260628-route-scroll-v1"></script>
   <script src="assets/js/pages/home/workers.js?v=20260628-route-scroll-v1"></script>
   <script src="assets/js/pages/home/rail-scroll-state.js?v=20260807-ux-home-003-v1"></script>
   <script src="assets/js/pages/home/rail-scroll-controller.js?v=20260807-ux-home-003-v1"></script>
-  <script src="assets/js/pages/home.js?v=20261214-endereco-v1"></script>
+  <script src="assets/js/components/cep-dialog.js?v=20261214-cep-v1"></script>
+  <script src="assets/js/pages/home.js?v=20261214-cep-v1"></script>
   <script src="assets/js/services/mock-data-boundary.js?v=20260511-data-ready-v1" defer></script>
   <script src="assets/js/services/repository-boundary.js?v=20260511-data-ready-v1" defer></script>
   <script src="assets/js/services/mock-repository-provider.js?v=20260511-data-ready-v1" defer></script>
@@ -1104,7 +1087,6 @@
   <script src="assets/js/core/navigation-prefetch.js?v=20260711-marketplace-v1" defer></script>
   <script src="assets/js/pages/marketplace-experience.js?v=20260711-marketplace-v1" defer></script>
   <script src="assets/js/pages/home/rail-state.js?v=20260806-ux-home-001-v1" defer></script>
-  <script src="assets/js/pages/search-results.js?v=20261214-marca-v2"></script>
   <script src="assets/js/pages/home/filter-route.js?v=20260427-v26-filter-route"></script>
   <script src="assets/js/ui/responsive-interaction-guard.js?v=20260531-tablet-runtime-cutoff-v1"></script>
   <script>window.lucide?.createIcons();</script>
@@ -1141,7 +1123,7 @@
   <script src="assets/js/controllers/controller-bootstrap.js?v=20260501-stage32-runtime-flags" defer></script>
   <script src="assets/js/components/mobile-app-shell.js?v=20261214-marca-v2" defer></script>
     <script src="assets/js/components/ad-card-interactions.js?v=20261214-marca-v2" defer></script>
-  <script src="assets/js/pages/home/mobile-interaction-contract.js?v=20260506-v23"></script>
+  <script src="assets/js/pages/home/mobile-interaction-contract.js?v=20261214-cep-v1"></script>
   <script src="assets/js/core/ipad-safari-scroll-guard.js?v=20260602-v1" defer></script>
   <script src="assets/js/core/document-preloader.js?v=20260712-global-document-boot-v1" defer></script>
 </body>

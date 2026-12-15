@@ -17,10 +17,6 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
   align-items: flex-start;
   justify-content: space-between;
   gap: 18px;
-  padding: 20px;
-  border-radius: var(--doke-visual-radius-lg);
-  background: var(--admin-surface);
-  box-shadow: var(--admin-shadow-surface);
 }
 
 .admin-ops-hero__copy {
@@ -29,27 +25,11 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
   min-width: 0;
 }
 
-.admin-ops-hero__eyebrow {
-  color: #58708b;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.admin-ops-hero__title {
-  margin: 0;
-  color: #0f4778;
-  font-size: clamp(1.25rem, 2.6vw, 1.75rem);
-  line-height: 1.15;
-  letter-spacing: -0.03em;
-}
-
 .admin-ops-hero__description,
 .admin-ops-hero__updated {
   margin: 0;
-  color: #6f8197;
-  font-size: 0.74rem;
+  color: var(--color-text-muted);
+  font-size: var(--k-text-small);
   line-height: 1.5;
 }
 
@@ -72,7 +52,6 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
   height: 9px;
   border-radius: 50%;
   background: currentColor;
-  box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 14%, transparent);
 }
 
 .admin-ops-health[data-status="healthy"] {
@@ -102,6 +81,9 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
 
 .admin-ops-grid {
   grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin-block-end: 16px;
+  gap: 8px;
+  padding: 8px;
 }
 
 .admin-ops-layout {
@@ -384,12 +366,6 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
   background: #298f7f;
 }
 
-@media (max-width: 1120px) {
-  .admin-ops-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 
 .admin-ops-change-summary {
   display: grid;
@@ -583,6 +559,12 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
   line-height: 1.5;
 }
 
+@media (max-width: 1199px) {
+  .admin-ops-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 900px) {
   .admin-ops-layout {
     grid-template-columns: 1fr;
@@ -597,14 +579,12 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
   .admin-ops-hero {
     align-items: stretch;
     flex-direction: column;
-    padding: 16px;
   }
 
   .admin-ops-health {
     width: fit-content;
   }
 
-  .admin-ops-grid,
   .admin-ops-side {
     grid-template-columns: 1fr;
   }
@@ -620,6 +600,10 @@ body[data-page="admin"][data-admin-view="order-operations"] .admin-page {
 }
 
 @media (max-width: 520px) {
+  .admin-ops-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .admin-ops-panel-actions,
   .admin-ops-inline-actions {
     align-items: stretch;

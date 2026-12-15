@@ -161,7 +161,13 @@ for (const page of migratedPages) {
   const pageManifest = manifestPages[page];
 
   if (pageManifest) {
-    const expectedLinks = ['assets/css/components/feedback/document-preloader.css', 'assets/css/core/index.css', 'assets/css/pages/app-shell.css', pageManifest];
+    const expectedLinks = [
+      'assets/css/components/feedback/document-preloader.css',
+      'assets/css/core/index.css',
+      ...(page === 'resultados.html' ? ['assets/css/layout/page-rail-authority.css'] : []),
+      'assets/css/pages/app-shell.css',
+      pageManifest,
+    ];
     const matchesManifestContract = directCssLinks.length === expectedLinks.length
       && expectedLinks.every((link, index) => directCssLinks[index] === link);
 

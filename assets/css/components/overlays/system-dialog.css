@@ -30,6 +30,7 @@
   padding: var(--space-4);
   border-radius: var(--doke-radius-modal);
   background: #fff;
+  box-shadow: var(--k-shadow-raised);
 }
 
 .doke-system-dialog__header {
@@ -77,8 +78,11 @@
 }
 
 .doke-system-dialog__actions {
+  --control-font-weight: var(--k-bold);
   display: flex;
   gap: var(--space-2);
+  font-size: var(--k-text-body);
+  font-weight: var(--control-font-weight);
 }
 
 .doke-system-dialog__actions > * {
@@ -115,6 +119,21 @@ dialog.doke-system-dialog::backdrop {
 
 .doke-system-dialog__surface--wide {
   --doke-system-dialog-width: 560px;
+}
+
+.doke-system-dialog__surface--scrollable {
+  display: flex;
+  flex-direction: column;
+}
+
+.doke-system-dialog__surface--scrollable > :not(.doke-system-dialog__body) {
+  flex-shrink: 0;
+}
+
+.doke-system-dialog__surface--scrollable > .doke-system-dialog__body {
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 
 .doke-system-dialog__row {

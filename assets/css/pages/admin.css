@@ -15,22 +15,15 @@
 .admin-page [hidden],
 .admin-page-shell [hidden] { display: none; }
 
-body[data-page="admin"] {
-  --admin-surface: #fff;
-  --admin-surface-muted: #f7fafe;
-  --admin-surface-muted-hover: #f1f7fc;
-  --admin-shadow-surface:
-    0 0 0 1px rgba(24, 75, 118, 0.028),
-    0 10px 30px rgba(24, 75, 118, 0.065);
+.admin-page-shell {
+  --admin-surface: var(--color-white);
+  --admin-surface-muted: var(--color-surface-muted);
   --admin-shadow-control: var(--doke-white-control-shadow);
   --admin-shadow-control-hover: var(--doke-white-control-shadow-hover);
-  --admin-shadow-warning:
-    0 0 0 1px rgba(185, 112, 16, 0.028),
-    0 4px 14px rgba(145, 87, 12, 0.05);
-  --admin-radius-list-item: 12px;
+  --admin-radius-list-item: var(--k-radius-control);
   --admin-radius-details: 10px;
   --admin-radius-empty-state: 12px;
-  --admin-radius-table-wrap: 12px;
+  --admin-radius-table-wrap: var(--k-radius-control);
   --admin-radius-locked-icon: 13px;
   --admin-radius-review-field: 11px;
   --admin-radius-review-notice: 11px;
@@ -56,86 +49,36 @@ body[data-page="admin"] {
   gap: 14px;
 }
 
-.admin-card,
-.admin-panel,
-.admin-locked {
-  border: 0;
-  border-radius: var(--doke-visual-radius-lg);
-  background: var(--admin-surface);
-}
-
 .admin-card {
-  box-shadow: var(--admin-shadow-control);
-  transition: transform 160ms var(--doke-motion-ease-out), box-shadow 160ms ease;
+  min-width: 0;
+  padding: 12px;
+  border-radius: var(--k-radius-control);
+  background: var(--admin-surface-muted);
 }
-
-.admin-panel,
-.admin-locked {
-  box-shadow: var(--admin-shadow-surface);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .admin-card:hover {
-    transform: translateY(-1px);
-  }
-}
-
-.admin-card {
-  display: grid;
-  grid-template-columns: 38px minmax(0, 1fr);
-  gap: 10px;
-  align-items: center;
-  min-height: 82px;
-  padding: 14px 16px;
-}
-
-.admin-card__icon {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: var(--doke-radius-action-item);
-  color: #2a5f90;
-  background: #edf5fc;
-}
-
-.admin-card__icon svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.admin-card__icon--warning { color: #bc6414; background: rgba(255, 147, 64, 0.12); }
-.admin-card__icon--neutral { color: #5a7da0; background: #edf3f9; }
-.admin-card__icon--success { color: #298f7f; background: rgba(41, 143, 127, 0.11); }
 
 .admin-card__content { min-width: 0; }
 
 .admin-card__value {
   display: block;
-  color: #123f6b;
-  font-size: 1.3rem;
-  font-weight: 800;
+  color: var(--color-heading);
+  font-size: var(--k-text-title);
+  font-weight: var(--k-bold);
   line-height: 1;
 }
 
 .admin-card__label {
   display: block;
   margin-top: 2px;
-  color: #173f67;
-  font-size: 0.76rem;
-  font-weight: 700;
+  color: var(--color-heading);
+  font-size: var(--k-text-small);
+  font-weight: var(--k-semibold);
   line-height: 1.25;
 }
 
 .admin-card__copy {
   margin: 2px 0 0;
-  color: #71839a;
-  font-size: 0.66rem;
+  color: var(--color-text-muted);
+  font-size: var(--k-text-caption);
   line-height: 1.35;
 }
 
@@ -173,15 +116,6 @@ body[data-page="admin"] {
   gap: 8px;
 }
 
-.admin-panel__title {
-  margin: 2px 0 0;
-  color: #0f4778;
-  font-size: 1.08rem;
-  line-height: 1.2;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
 .admin-panel__count[hidden] {
   display: none;
 }
@@ -207,24 +141,18 @@ body[data-page="admin"] {
   line-height: 1.45;
 }
 
-.admin-list { display: grid; gap: 10px; }
+.admin-list {
+  display: grid;
+}
 
 .admin-list-item {
   display: grid;
-  gap: 10px;
-  padding: 14px;
-  border: 0;
-  border-radius: var(--admin-radius-list-item);
-  background: var(--admin-surface-muted);
-  box-shadow: var(--admin-shadow-control);
-  transition: background-color 160ms ease, box-shadow 160ms ease, transform 160ms var(--doke-motion-ease-out);
+  gap: 8px;
+  padding-block: 12px;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .admin-list-item:hover {
-    background: var(--admin-surface-muted-hover);
-    transform: translateY(-1px);
-  }
+.admin-list-item + .admin-list-item {
+  border-top: 1px solid var(--color-border-soft);
 }
 
 .admin-list-item__top,
@@ -323,7 +251,6 @@ body[data-page="admin"] {
   .admin-grid,
   .admin-layout { grid-template-columns: 1fr; }
   .admin-side { grid-template-columns: 1fr; }
-  .admin-card { min-height: 76px; }
   .admin-panel { padding: 15px; }
 }
 
@@ -438,7 +365,7 @@ body[data-page="admin"] {
   border-radius: var(--admin-radius-review-notice);
   color: #7c520d;
   background: #fff8e8;
-  box-shadow: var(--admin-shadow-warning);
+  box-shadow: none;
   font-size: 0.75rem;
   line-height: 1.5;
 }
@@ -572,46 +499,65 @@ body[data-page="admin"] {
 }
 
 /* Navigation lifecycle stage 04: administrative guard and hydration surfaces. */
-.admin-access-pending,
-.admin-lifecycle-error {
-  width: 100%;
+/* Shared Admin hydration layout, displayed only after access is confirmed. */
+.admin-hydration {
+  display: none;
 }
 
-.admin-access-pending {
-  min-height: clamp(260px, 42vh, 420px);
+[data-view-state="loading"] .admin-hydration {
   display: grid;
-  place-items: center;
-  padding: 24px;
-}
-
-.admin-access-pending__surface {
-  width: min(100%, 520px);
-  display: flex;
-  align-items: center;
   gap: 16px;
-  padding: 20px 22px;
-  border: 1px solid rgba(31, 95, 174, 0.10);
-  border-radius: var(--doke-visual-radius-lg);
-  background: var(--admin-surface);
-  box-shadow: var(--admin-shadow-surface);
 }
 
-.admin-access-pending__copy {
-  min-width: 0;
+.admin-hydration__status {
   display: grid;
-  gap: 4px;
+  gap: 3px;
+  padding: 12px 0;
+  color: var(--color-text-muted);
+  font-size: var(--k-text-small);
 }
 
-.admin-access-pending__copy strong {
-  color: var(--admin-text);
-  font-size: 0.98rem;
-  line-height: 1.35;
+.admin-hydration__title {
+  width: min(240px, 70%);
+  height: var(--k-text-title);
 }
 
-.admin-access-pending__copy span {
-  color: var(--admin-muted);
-  font-size: 0.86rem;
-  line-height: 1.55;
+.admin-hydration__layout,
+.admin-hydration__metrics {
+  display: grid;
+  gap: 12px;
+}
+
+.admin-hydration__metrics {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+}
+
+.admin-hydration__metrics > span {
+  height: 82px;
+  border-radius: var(--k-radius-control);
+}
+
+.admin-hydration__panel {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  padding: 16px;
+  border-radius: var(--k-radius-card);
+}
+
+.admin-hydration__panel > span {
+  height: 16px;
+  width: 82%;
+}
+
+.admin-hydration__panel > span:nth-child(even) {
+  width: 58%;
+}
+
+@media (min-width: 1025px) {
+  .admin-hydration--review .admin-hydration__layout {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
 }
 
 .admin-lifecycle-error {
@@ -637,16 +583,6 @@ body[data-page="admin"] {
 }
 
 @media (max-width: 520px) {
-  .admin-access-pending {
-    min-height: 240px;
-    padding-inline: 0;
-  }
-
-  .admin-access-pending__surface {
-    align-items: flex-start;
-    padding: 18px;
-  }
-
   .admin-lifecycle-error__actions,
   .admin-lifecycle-error__actions .doke-btn {
     width: 100%;
@@ -683,7 +619,7 @@ body[data-page="admin"] .admin-page .doke-btn--ghost:is(:focus, :focus-visible) 
     animation: none;
   }
 
-  body[data-page="admin"] :is(.admin-page, .admin-access-pending__surface, .admin-lifecycle-error) {
+  body[data-page="admin"] :is(.admin-page, .admin-lifecycle-error) {
     transition: none;
   }
 }
@@ -691,143 +627,101 @@ body[data-page="admin"] .admin-page .doke-btn--ghost:is(:focus, :focus-visible) 
 /* Service listing moderation queue */
 .admin-service-review-list {
   display: grid;
-  gap: 14px;
+  gap: 8px;
 }
 
 .admin-service-review {
   display: grid;
-  gap: 14px;
-  padding: 18px;
-  border: 1px solid rgba(24, 75, 118, 0.09);
-  border-radius: 18px;
-  background: #fff;
-  box-shadow: 0 10px 28px rgba(24, 75, 118, 0.08);
-}
-
-.admin-service-review__header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 16px;
-  min-width: 0;
+  align-items: start;
+  padding: 12px;
+  border-radius: var(--k-radius-control);
+  background: var(--color-surface-muted);
 }
 
-.admin-service-review__header > div {
+.admin-service-review__details {
+  display: grid;
+  gap: 6px;
   min-width: 0;
-}
-
-.admin-service-review__eyebrow {
-  color: #6b7f98;
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
 }
 
 .admin-service-review__title {
-  margin: 4px 0 2px;
-  color: #173b5d;
-  font-size: 1rem;
-  line-height: 1.25;
+  margin: 0;
+  color: var(--color-heading);
+  font-size: var(--k-text-body);
+  font-weight: var(--k-bold);
+  line-height: 1.3;
   overflow-wrap: anywhere;
 }
 
-.admin-service-review__professional {
+.admin-service-review__professional,
+.admin-service-review__description,
+.admin-service-review__comparison {
   margin: 0;
-  color: #6d7e94;
-  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  font-size: var(--k-text-small);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.admin-service-review__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 2px 0;
+  font-size: var(--k-text-caption);
+}
+
+.admin-service-review__meta > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 4px;
+  min-width: 0;
+}
+
+.admin-service-review__meta dt {
+  color: var(--color-text-muted);
+}
+
+.admin-service-review__meta dd {
+  margin: 0;
+  color: var(--color-heading);
+  font-weight: var(--k-semibold);
   overflow-wrap: anywhere;
 }
 
 .admin-service-review__badge {
-  flex: 0 0 auto;
-  padding: 6px 9px;
-  border-radius: 999px;
-  background: rgba(42, 95, 144, 0.09);
-  color: #234f78;
-  font-size: 0.68rem;
-  font-weight: 800;
-  white-space: nowrap;
+  padding: 4px 12px;
+  border-radius: var(--k-radius-pill);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+  font-size: var(--k-text-caption);
+  font-weight: var(--k-semibold);
 }
 
 .admin-service-review__badge[data-tone="critical"] {
-  background: rgba(180, 35, 43, 0.09);
-  color: #a4232c;
+  background: var(--color-danger-soft);
+  color: var(--color-danger-strong);
 }
 
 .admin-service-review__badge[data-tone="minor"] {
-  background: rgba(19, 143, 124, 0.1);
-  color: #087f67;
-}
-
-.admin-service-review__meta {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.admin-service-review__meta-item {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-  padding: 9px 10px;
-  border-radius: 12px;
-  background: #f5f8fb;
-}
-
-.admin-service-review__meta-item span {
-  color: #7a899c;
-  font-size: 0.64rem;
-  font-weight: 700;
-}
-
-.admin-service-review__meta-item strong {
-  color: #234f78;
-  font-size: 0.72rem;
-  overflow-wrap: anywhere;
+  background: var(--color-secondary-soft);
+  color: var(--color-secondary-strong);
 }
 
 .admin-service-review__description {
   display: -webkit-box;
-  margin: 0;
   overflow: hidden;
-  color: #536981;
-  font-size: 0.78rem;
-  line-height: 1.5;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-}
-
-.admin-service-review__comparison {
-  display: grid;
-  gap: 2px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: rgba(214, 133, 20, 0.08);
-  color: #795000;
-}
-
-.admin-service-review__comparison span {
-  font-size: 0.65rem;
-  font-weight: 700;
-}
-
-.admin-service-review__comparison strong {
-  font-size: 0.76rem;
-  overflow-wrap: anywhere;
+  -webkit-line-clamp: 2;
 }
 
 .admin-service-review__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  display: grid;
   gap: 8px;
-}
-
-.admin-service-review__actions .doke-btn {
-  min-height: 40px;
-  padding-inline: 14px;
-  font-size: 0.72rem;
+  justify-items: end;
 }
 
 .admin-service-review__empty {
@@ -851,34 +745,16 @@ body[data-page="admin"] .admin-page .doke-btn--ghost:is(:focus, :focus-visible) 
   font-size: 0.74rem;
 }
 
-@media (max-width: 1024px) {
-  .admin-service-review__meta {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 640px) {
   .admin-service-review {
-    padding: 14px;
-  }
-
-  .admin-service-review__header {
-    display: grid;
-  }
-
-  .admin-service-review__badge {
-    justify-self: start;
-  }
-
-  .admin-service-review__meta {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
 
   .admin-service-review__actions {
     display: flex;
-  }
-
-  .admin-service-review__actions .doke-btn {
-    width: 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
   }
 }

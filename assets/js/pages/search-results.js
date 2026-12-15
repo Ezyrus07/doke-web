@@ -47,9 +47,9 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     stateSelect: queryAny('[data-results-state-select]', '[data-results-staté-select]'),
     citySelect: queryAny('[data-results-city-select]'),
     neighborhoodSelect: queryAny('[data-results-neighborhood-select]'),
-    cepFillButton: queryAny('[data-results-cep-fill]'),
-    cepRow: queryAny('[data-results-cep-row]'),
-    cepInput: queryAny('[data-results-cep-input]'),
+
+
+
     loadingState: queryAny('[data-results-loading]'),
     resultsGrid: queryAny('[data-results-grid]'),
     resultsPagination: queryAny('[data-results-pagination]'),
@@ -69,16 +69,16 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     resultsTitle: queryAny('[data-results-title]'),
     resultsDescription: queryAny('[data-results-description]'),
     resultsCount: queryAny('[data-results-count]'),
-    uiModal: queryAny('[data-ui-modal]'),
-    uiModalClose: queryAny('[data-ui-modal-close]'),
-    uiModalEyebrow: queryAny('[data-ui-modal-eyebrow]'),
-    uiModalTitle: queryAny('[data-ui-modal-title]'),
-    uiModalText: queryAny('[data-ui-modal-text]'),
-    uiModalField: queryAny('[data-ui-modal-field]'),
-    uiModalLabel: queryAny('[data-ui-modal-label]'),
-    uiModalInput: queryAny('[data-ui-modal-input]'),
-    uiModalCancel: queryAny('[data-ui-modal-cancel]'),
-    uiModalConfirm: queryAny('[data-ui-modal-confirm]'),
+
+
+
+
+
+
+
+
+
+
     stateHosts: queryAllAny('[data-results-state]')
   };
 
@@ -110,6 +110,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
       waitFor: ['dom', 'render'],
       minDuration: 0,
       maxDuration: 8000,
+      onRetry: () => retryResults(),
       // The page shell remains useful when a search has zero cards; the
       // inline empty state inside the results layout owns that condition.
       hasItems: () => true
@@ -154,9 +155,9 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
   const states = locationOptions.states || locationOptions.statés || [];
   const citiesByState = locationOptions.citiesByState || locationOptions.citiesByStaté || {};
   const neighborhoodsByCity = locationOptions.neighborhoodsByCity || {};
-  const cepLookup = locationOptions.cepLookup || {};
 
-  let activeModalResolver = null;
+
+
   let activeSearchIndex = -1;
   let activeSearchMode = 'services';
   let previewController = null;
@@ -180,8 +181,6 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     serverResultsSurface?.cancel?.();
     resultsPresentationAdapter?.cleanup?.();
     closeResultsSearchDropdown();
-    closeModal(false);
-    closeInlineCep(false);
   };
 
 
@@ -663,7 +662,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
   const formatCount = (value) => String(Math.max(0, Number(value) || 0));
 
   const createServiceCard = (item) => {
-    if (window.Doke?.publicServiceCard?.create) return window.Doke.publicServiceCard.create(item, { results: true });
+    if (window.Doke?.publicServiceCard?.create) return window.Doke.publicServiceCard.create(item, { searchResult: true });
     const article = document.createElement('article');
     const rating = (Number(item.rating) || 0).toFixed(1).replace('.', ',');
     const reviews = item.reviews || '0 avaliações';
@@ -1012,6 +1011,14 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     });
   };
 
+  const retryResults = () => {
+    if (signal.aborted || !resultsHydration?.restart()) return;
+    initialResultsHydrationSettled = false;
+    resultsHydration.mark('dom');
+    const request = serverResultsSurface?.retry ? serverResultsSurface.retry() : renderResults();
+    Promise.resolve(request).catch(failResultsHydration);
+  };
+
   const loadResults = (fresh = false) => {
     void fresh;
     return Promise.resolve(renderResults()).catch((error) => {
@@ -1020,109 +1027,6 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
       console.error('[resultados] Falha ao carregar os resultados.', error);
       return [];
     });
-  };
-
-  const openCepModal = () => {
-    if (!els.uiModal || !els.uiModalInput) return Promise.resolve(null);
-
-    els.uiModal.hidden = false;
-    document.body.classList.add('ui-modal-open');
-    if (els.uiModalEyebrow) els.uiModalEyebrow.textContent = 'Localização';
-    if (els.uiModalTitle) els.uiModalTitle.textContent = 'Inserir CEP';
-    if (els.uiModalText) els.uiModalText.textContent = 'Digite o CEP para preencher estado, cidade e bairro automaticamente.';
-    if (els.uiModalLabel) els.uiModalLabel.textContent = 'CEP';
-    els.uiModalInput.value = '';
-    window.requestAnimationFrame(() => els.uiModalInput.focus());
-
-    return new Promise((resolve) => {
-      activeModalResolver = resolve;
-    });
-  };
-
-  const closeModal = (value = null) => {
-    if (!els.uiModal) return;
-    els.uiModal.hidden = true;
-    document.body.classList.remove('ui-modal-open');
-    if (activeModalResolver) activeModalResolver(value);
-    activeModalResolver = null;
-  };
-
-  const formatCepInputValue = (value = '') => {
-    const cleanValue = String(value || '').replace(/\D/g, '').slice(0, 8);
-    if (cleanValue.length <= 5) return cleanValue;
-    return `${cleanValue.slice(0, 5)}-${cleanValue.slice(5)}`;
-  };
-
-  const openInlineCep = () => {
-    if (!els.cepInput) return;
-    els.cepRow?.classList.add('is-editing');
-    if (els.cepFillButton) els.cepFillButton.hidden = true;
-    els.cepInput.hidden = false;
-    els.cepInput.removeAttribute('aria-invalid');
-    window.requestAnimationFrame(() => {
-      els.cepInput.focus();
-      els.cepInput.select?.();
-    });
-  };
-
-  const closeInlineCep = (clearValue = false) => {
-    if (!els.cepInput) return;
-    els.cepRow?.classList.remove('is-editing');
-    els.cepInput.hidden = true;
-    if (els.cepFillButton) els.cepFillButton.hidden = false;
-    if (clearValue) {
-      els.cepInput.value = '';
-      els.cepInput.removeAttribute('aria-invalid');
-    }
-  };
-
-  const applyCepValue = (cep) => {
-    const cleanCep = String(cep || '').replace(/\D/g, '');
-    const formattedCep = cleanCep.length === 8 ? `${cleanCep.slice(0, 5)}-${cleanCep.slice(5)}` : cep;
-    const cepData = cepLookup[formattedCep] || cepLookup[cleanCep];
-    if (!cepData) {
-      els.cepInput?.setAttribute('aria-invalid', 'true');
-      return false;
-    }
-
-    if (els.stateSelect) {
-      els.stateSelect.value = cepData.state || cepData.staté || '';
-      uiSelectApi?.refresh(els.stateSelect);
-    }
-    fillSelectOptions(els.citySelect, citiesByState[els.stateSelect?.value || ''] || [], 'Qualquer cidade');
-    if (els.citySelect) {
-      els.citySelect.value = cepData.city || '';
-      uiSelectApi?.refresh(els.citySelect);
-    }
-    fillSelectOptions(els.neighborhoodSelect, neighborhoodsByCity[els.citySelect?.value || ''] || [], 'Qualquer bairro');
-    if (els.neighborhoodSelect) {
-      els.neighborhoodSelect.value = cepData.neighborhood || '';
-      uiSelectApi?.refresh(els.neighborhoodSelect);
-    }
-
-    loadResults();
-    return true;
-  };
-
-  const applyCep = async () => {
-    const cep = await openCepModal();
-    if (!cep) return;
-    applyCepValue(cep);
-  };
-
-  const applyInlineCep = () => {
-    if (!els.cepInput) return;
-    const cleanCep = String(els.cepInput.value || '').replace(/\D/g, '');
-    if (!cleanCep) {
-      closeInlineCep(true);
-      return;
-    }
-    if (cleanCep.length < 8) return;
-    const applied = applyCepValue(els.cepInput.value);
-    if (applied) {
-      if (els.cepFillButton) els.cepFillButton.textContent = formatCepInputValue(els.cepInput.value);
-      closeInlineCep(false);
-    }
   };
 
   const handleSearchSubmit = (event, sourceInput) => {
@@ -1231,34 +1135,6 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
       syncFilterUi(true);
     }
   }, { signal });
-  els.cepFillButton?.addEventListener('click', () => {
-    openInlineCep();
-  }, { signal });
-
-  els.cepInput?.addEventListener('input', () => {
-    els.cepInput.value = formatCepInputValue(els.cepInput.value);
-    els.cepInput.removeAttribute('aria-invalid');
-    if (String(els.cepInput.value || '').replace(/\D/g, '').length === 8) {
-      applyInlineCep();
-    }
-  }, { signal });
-
-  els.cepInput?.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      closeInlineCep(true);
-      return;
-    }
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      applyInlineCep();
-    }
-  }, { signal });
-
-  els.cepInput?.addEventListener('blur', () => {
-    applyInlineCep();
-  }, { signal });
-
   els.filtersForm.addEventListener('submit', (event) => {
     event.preventDefault();
     loadResults();
@@ -1284,20 +1160,6 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
       loadResults();
     }, { signal });
   });
-
-  els.uiModalClose?.addEventListener('click', () => closeModal(null), { signal });
-  els.uiModalCancel?.addEventListener('click', () => closeModal(null), { signal });
-  els.uiModalConfirm?.addEventListener('click', () => closeModal(els.uiModalInput?.value || ''), { signal });
-  els.uiModalInput?.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      closeModal(els.uiModalInput?.value || '');
-    }
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      closeModal(null);
-    }
-  }, { signal });
 
   els.resultsLoadMore?.addEventListener('click', () => {
     serverResultsSurface?.loadMore?.().catch((error) => {

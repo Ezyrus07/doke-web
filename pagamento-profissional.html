@@ -13,7 +13,7 @@
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3" defer></script>
 
-  <link rel="stylesheet" href="assets/css/pages/pagamento-profissional-foundation.css?v=20261214-botao-v1">
+  <link rel="stylesheet" href="assets/css/pages/pagamento-profissional-foundation.css?v=20261214-janela-v1">
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
  <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20261213-janela-padrao-v3">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
@@ -272,51 +272,50 @@
     </div>
   </div>
 
-  <div class="payment-submit-state doke-overlay doke-overlay--feedback" data-payment-modal hidden aria-hidden="true">
-    <div class="payment-submit-state__backdrop doke-overlay__backdrop" data-payment-close></div>
-    <section class="payment-submit-state__card doke-overlay__surface doke-modal-surface doke-modal-surface--feedback" role="dialog" aria-modal="true" aria-labelledby="payment-modal-title" aria-describedby="payment-modal-description">
-      <button class="payment-submit-state__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" aria-label="Fechar" data-payment-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg></button>
+  <dialog class="doke-system-dialog" data-payment-modal aria-labelledby="payment-modal-title" aria-describedby="payment-modal-description">
+    <section class="doke-system-dialog__surface">
+      <button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" aria-label="Fechar" data-payment-dialog-close data-payment-close hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg></button>
 
-      <div class="payment-submit-state__panel is-active doke-overlay__body doke-modal-body" data-modal-panel="processing">
+      <div class="payment-submit-state__panel is-active" data-modal-panel="processing" role="status">
         <span class="payment-submit-state__spinner doke-loading-spinner doke-loading-spinner--sm" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg></span>
-        <h2 class="doke-modal-title" id="payment-modal-title">Confirmando pagamento</h2>
-        <p class="doke-modal-description" id="payment-modal-description" data-payment-modal-description>Está quase lá...</p>
+        <h2 class="doke-system-dialog__title" tabindex="-1" id="payment-modal-title">Confirmando pagamento</h2>
+        <p class="doke-system-dialog__message" id="payment-modal-description" data-payment-modal-description>Está quase lá...</p>
       </div>
 
-      <div class="payment-submit-state__panel doke-overlay__body doke-modal-body" data-modal-panel="pix" hidden>
+      <div class="payment-submit-state__panel" data-modal-panel="pix" hidden>
         <span class="payment-submit-state__icon payment-submit-state__icon--pix" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.5 4.5 4.5 7.5l3 3 3-3-3-3Z"></path><path d="m16.5 4.5-3 3 3 3 3-3-3-3Z"></path><path d="m7.5 13.5-3 3 3 3 3-3-3-3Z"></path><path d="m16.5 13.5-3 3 3 3 3-3-3-3Z"></path></svg></span>
-        <h2 class="doke-modal-title" id="payment-modal-pix-title">Pagamento via Pix</h2>
-        <p id="payment-modal-pix-description" class="doke-modal-description">Use o QR Code ou copie o código Pix para pagar com segurança.</p>
+        <header class="doke-system-dialog__header"><h2 class="doke-system-dialog__title" tabindex="-1" id="payment-modal-pix-title">Pagamento via Pix</h2></header>
+        <p id="payment-modal-pix-description" class="doke-system-dialog__message">Use o QR Code ou copie o código Pix para pagar com segurança.</p>
         <div class="payment-pix-box" aria-label="QR Code Pix ilustrativo"><span></span><span></span><span></span><span></span></div>
         <div class="payment-pix-code"><code data-pix-code>00020126580014BR.GOV.BCB.PIX0136DOKE-STUDIO-AQUARELA-2805204000053039865406280.005802BR5920STUDIO AQUARELA6009BELO HORIZONTE</code></div>
-        <div class="payment-submit-state__actions doke-overlay__actions doke-modal-actions">
-          <button class="doke-btn doke-btn--ghost" type="button" data-copy-pix>Copiar código Pix</button>
-          <button class="doke-btn doke-btn--primary" type="button" data-pix-paid>Já paguei</button>
+        <div class="doke-system-dialog__actions">
+          <button class="doke-btn doke-btn--outline" type="button" data-copy-pix>Copiar código Pix</button>
+          <button class="doke-btn doke-btn--primary doke-btn--pill" type="button" data-pix-paid>Já paguei</button>
         </div>
       </div>
 
-      <div class="payment-submit-state__panel doke-overlay__body doke-modal-body" data-modal-panel="error" hidden>
+      <div class="payment-submit-state__panel" data-modal-panel="error" hidden>
         <span class="payment-submit-state__icon payment-submit-state__icon--error" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg></span>
-        <h2 class="doke-modal-title" id="payment-modal-error-title">Pagamento não confirmado</h2>
-        <p id="payment-modal-error-description" class="doke-modal-description payment-submit-state__error" data-payment-modal-error role="alert" hidden></p>
-        <div class="payment-submit-state__actions doke-overlay__actions doke-modal-actions"><button class="doke-btn doke-btn--primary" type="button" data-payment-close>Voltar à cobrança</button></div>
+        <header class="doke-system-dialog__header"><h2 class="doke-system-dialog__title" tabindex="-1" id="payment-modal-error-title">Pagamento não confirmado</h2></header>
+        <p id="payment-modal-error-description" class="doke-system-dialog__message payment-submit-state__error" data-payment-modal-error role="alert" hidden></p>
+        <div class="doke-system-dialog__actions"><button class="doke-btn doke-btn--primary doke-btn--pill" type="button" data-payment-close>Voltar à cobrança</button></div>
       </div>
-      <div class="payment-submit-state__panel doke-overlay__body doke-modal-body" data-modal-panel="success" hidden>
+      <div class="payment-submit-state__panel" data-modal-panel="success" hidden>
         <span class="payment-submit-state__icon payment-approval-motion" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="payment-approval-track" cx="50" cy="50" r="43"/><circle class="payment-approval-ring" cx="50" cy="50" r="43"/><circle class="payment-approval-fill" cx="50" cy="50" r="35"/><path class="payment-approval-check" d="M32 50l12 12 24-25"/></svg></span>
-        <h2 class="doke-modal-title" id="payment-modal-success-title">Pagamento confirmado</h2>
-        <p id="payment-modal-success-description" class="doke-modal-description" data-payment-success-copy>Seu pagamento de <span data-modal-total>R$ 280,00</span> para Studio Aquarela foi registrado no pedido.</p>
+        <header class="doke-system-dialog__header"><h2 class="doke-system-dialog__title" tabindex="-1" id="payment-modal-success-title">Pagamento confirmado</h2></header>
+        <p id="payment-modal-success-description" class="doke-system-dialog__message" data-payment-success-copy>Seu pagamento de <span data-modal-total>R$ 280,00</span> para Studio Aquarela foi registrado no pedido.</p>
         <span class="payment-badge payment-badge--success doke-badge doke-badge--success">Comprovante disponível</span>
         <article class="payment-receipt" data-payment-receipt hidden>
           <strong>Comprovante mockado</strong>
           <span><span data-payment-order-code>Pedido #DK-2048</span> · <span data-payment-provider-name>Studio Aquarela</span> · <span data-receipt-total>R$ 280,00</span></span>
           <small>Registro visual para futura integração com backend.</small>
         </article>
-        <div class="payment-submit-state__actions payment-submit-state__actions--success doke-overlay__actions doke-modal-actions">
-          <a class="doke-btn doke-btn--primary" href="mensagens.html" data-payment-success-conversation-link>Voltar para conversa</a>
+        <div class="doke-system-dialog__actions">
+          <a class="doke-btn doke-btn--primary doke-btn--pill" href="mensagens.html" data-payment-success-conversation-link>Voltar para conversa</a>
         </div>
       </div>
     </section>
-  </div>
+  </dialog>
 
 
   <div class="payment-finish-modal doke-overlay doke-overlay--feedback" data-finish-order-modal hidden aria-hidden="true">
@@ -415,7 +414,7 @@
   <script src="assets/js/core/view-state.js?v=20260707" defer></script>
   <script src="assets/js/core/page-bootstrap.js?v=20261214-marca-v2" defer></script>
   <script src="assets/js/controllers/page-controller-registry.js?v=20261214-marca-v2" defer></script>
-  <script src="assets/js/pages/pagamento-profissional.js?v=20261214-marca-v2" defer></script>
+  <script src="assets/js/pages/pagamento-profissional.js?v=20261214-janela-v1" defer></script>
   <script src="assets/js/controllers/controller-bootstrap.js?v=20260707" defer></script>
   <script src="assets/js/components/mobile-app-shell.js?v=20261214-marca-v2" defer></script>
   <script src="assets/js/core/ipad-safari-scroll-guard.js?v=20260602-v1" defer></script>

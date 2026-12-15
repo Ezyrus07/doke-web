@@ -216,11 +216,12 @@
     }
 
     async function persistDraft() {
-      if (!service || !service.saveDraft || !form) return null;
+      if (submitting || !service || !service.saveDraft || !form) return null;
       if (currentVerification && ['submitted', 'under_review', 'verified'].indexOf(currentVerification.status) >= 0) return currentVerification;
       try {
-        currentVerification = await service.saveDraft({ currentStep: currentStep, payload: serialize() });
-        return currentVerification;
+        var draft = await service.saveDraft({ currentStep: currentStep, payload: serialize() });
+        if (!submitting && (!currentVerification || currentVerification.status === 'not_started')) currentVerification = draft;
+        return draft;
       } catch (error) {
         if (!submitting) handleError(error);
         return null;
@@ -344,21 +345,30 @@
       }
 
       var submissionPayload = serialize();
+      window.clearTimeout(saveTimer);
       setSubmitting(true);
       openDialog(loadingState);
       try {
         currentVerification = await service.submit({ payload: submissionPayload });
-        clearSensitiveForm();
-        closeDialog(loadingState);
-        openDialog(submitState);
-        var successFocus = submitState && (submitState.querySelector('.doke-btn--primary') || submitState.querySelector('[data-professional-verification-submit-close]'));
-        successFocus && successFocus.focus({ preventScroll: true });
       } catch (error) {
         closeDialog(loadingState);
-        handleError(error);
-      } finally {
         setSubmitting(false);
+        var invalidField = error && error.field && form.elements.namedItem(error.field);
+        var invalidPanel = invalidField && invalidField.closest('[data-verification-step-panel]');
+        if (invalidPanel && invalidPanel.hidden) {
+          setStep(Number(invalidPanel.dataset.verificationStepPanel), { skipSave: true });
+        }
+        handleError(error);
+        if (!invalidField) nextButton.focus({ preventScroll: true });
+        return;
       }
+      closeDialog(loadingState);
+      clearSensitiveForm();
+      setSubmitting(false);
+      renderStatus(currentVerification);
+      openDialog(submitState);
+      var successFocus = submitState && (submitState.querySelector('.doke-btn--primary') || submitCloseButtons[0]);
+      successFocus && successFocus.focus({ preventScroll: true });
     });
 
     secondaryButton && secondaryButton.addEventListener('click', async function () {
@@ -416,18 +426,15 @@
     });
 
     submitCloseButtons.forEach(function (button) {
-      button.addEventListener('click', function () {
-        closeDialog(submitState);
-        renderStatus(currentVerification);
-        statusCard && statusCard.focus({ preventScroll: true });
-      });
+      button.addEventListener('click', function () { closeDialog(submitState); });
     });
 
     submitState && submitState.addEventListener('click', function (event) {
-      if (event.target === submitState) {
-        closeDialog(submitState);
-        renderStatus(currentVerification);
-      }
+      if (event.target === submitState) closeDialog(submitState);
+    });
+    submitState && submitState.addEventListener('close', function () {
+      submitState.hidden = true;
+      statusCard && statusCard.focus({ preventScroll: true });
     });
 
     loadingState && loadingState.addEventListener('cancel', function (event) {

@@ -30,11 +30,6 @@ function hasClassInElement(html, token, required) {
 
 const expectations = {
   'index.html': [
-    ['ui-modal', ['doke-overlay']],
-    ['ui-modal__backdrop', ['doke-overlay__backdrop']],
-    ['ui-modal__dialog', ['doke-overlay__surface']],
-    ['ui-modal__header', ['doke-overlay__header']],
-    ['ui-modal__actions', ['doke-overlay__actions']],
     ['before-after-preview', ['doke-overlay']],
     ['before-after-preview__scrim', ['doke-overlay__backdrop']],
     ['before-after-preview__dialog', ['doke-overlay__surface']],
@@ -49,11 +44,6 @@ const expectations = {
     ['worker-preview', ['doke-overlay']],
     ['worker-preview__scrim', ['doke-overlay__backdrop']],
     ['worker-preview__stage', ['doke-overlay__surface']],
-    ['ui-modal', ['doke-overlay']],
-    ['ui-modal__backdrop', ['doke-overlay__backdrop']],
-    ['ui-modal__dialog', ['doke-overlay__surface']],
-    ['ui-modal__header', ['doke-overlay__header']],
-    ['ui-modal__actions', ['doke-overlay__actions']],
   ],
   'novidades.html': [
     ['news-detail-modal', ['doke-overlay']],
@@ -64,11 +54,8 @@ const expectations = {
     ['news-detail-modal__actions', ['doke-overlay__actions']],
   ],
   'pagamento-profissional.html': [
-    ['payment-submit-state', ['doke-overlay']],
-    ['payment-submit-state__backdrop', ['doke-overlay__backdrop']],
-    ['payment-submit-state__card', ['doke-overlay__surface']],
-    ['payment-submit-state__panel', ['doke-overlay__body']],
-    ['payment-submit-state__actions', ['doke-overlay__actions']],
+    ['doke-system-dialog', ['doke-system-dialog']],
+    ['doke-system-dialog__surface', ['doke-system-dialog__surface']],
     ['payment-finish-modal', ['doke-overlay']],
     ['payment-finish-modal__backdrop', ['doke-overlay__backdrop']],
     ['payment-finish-modal__card', ['doke-overlay__surface']],
@@ -76,9 +63,9 @@ const expectations = {
     ['payment-finish-actions', ['doke-overlay__actions']],
   ],
   'anunciar-servico.html': [
-    ['post-service-submit-state', ['doke-overlay']],
-    ['post-service-submit-state__card', ['doke-overlay__surface']],
-    ['post-service-submit-state__actions', ['doke-overlay__actions']],
+    ['doke-system-dialog', ['doke-system-dialog']],
+    ['doke-system-dialog__surface', ['doke-system-dialog__surface']],
+    ['doke-system-dialog__actions', ['doke-system-dialog__actions']],
   ],
   'tornar-profissional.html': [
     ['doke-system-dialog', ['doke-system-dialog']],
@@ -103,10 +90,6 @@ const expectations = {
   'orcamento.html': [
     ['budget-success-modal', ['doke-native-overlay']],
     ['budget-success-modal__dialog', ['doke-overlay__surface']],
-    ['address-modal', ['doke-native-overlay']],
-    ['address-modal__dialog', ['doke-overlay__surface']],
-    ['address-modal__head', ['doke-overlay__header']],
-    ['address-modal__actions', ['doke-overlay__actions']],
   ],
   'mensagens.html': [
     ['charge-modal', ['doke-native-overlay']],
@@ -128,6 +111,31 @@ for (const [file, rules] of Object.entries(expectations)) {
   for (const [token, required] of rules) {
     hasClassInElement(html, token, required);
   }
+}
+
+const budgetAddress = 'assets/js/patterns/budget-address.js';
+for (const file of ['orcamento.html', 'detalhe-anuncio.html', 'perfil.html']) {
+  const html = read(file);
+  const entry = file === 'orcamento.html' ? 'assets/js/pages/orcamento.js' : 'assets/js/patterns/budget-flow.js';
+  if (!html.includes(budgetAddress) || html.indexOf(budgetAddress) > html.indexOf(entry)) {
+    failures.push(`${file}: carregar o diálogo de endereço antes do controlador de orçamento`);
+  }
+}
+for (const token of ['createElement("dialog")', 'doke-system-dialog__surface--wide', 'doke-system-dialog__actions']) {
+  if (!read(budgetAddress).includes(token)) failures.push(`${budgetAddress}: contrato de diálogo sem ${token}`);
+}
+
+const cepComponent = 'assets/js/components/cep-dialog.js';
+for (const [file, trigger] of [['index.html', 'data-home-cep-fill'], ['resultados.html', 'data-results-cep-fill']]) {
+  const html = read(file);
+  if (!html.includes(cepComponent)) failures.push(`${file}: componente compartilhado de CEP ausente`);
+  if (!new RegExp(`<button[^>]*${trigger}[^>]*aria-haspopup="dialog"[^>]*>`).test(html)) {
+    failures.push(`${file}: acionador de CEP sem semântica de diálogo`);
+  }
+}
+const cepDialog = read(cepComponent);
+for (const token of ["createElement('dialog')", 'doke-system-dialog__surface', 'doke-system-dialog__header', 'doke-system-dialog__actions']) {
+  if (!cepDialog.includes(token)) failures.push(`${cepComponent}: contrato de diálogo sem ${token}`);
 }
 
 const modalCss = read('assets/css/components/overlays/modal.css');

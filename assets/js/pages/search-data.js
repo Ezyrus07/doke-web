@@ -402,7 +402,6 @@ window.DokeSearchData = (() => {
   var EMPTY_RESET_SELECTOR = '[data-results-empty-reset]';
   var SEARCH_SUBMIT_SELECTOR = '[data-results-search-form], [data-results-topbar-search], [data-global-topbar-search]';
   var SEARCH_SUGGESTION_SELECTOR = '.search-suggestion, .search-chip';
-  var CEP_INPUT_SELECTOR = '[data-results-cep-input]';
   var SEARCH_TYPES = Object.freeze(['services', 'users', 'workers', 'before-after']);
   var BOOLEAN_KEYS = Object.freeze(['guaranteed', 'emergency', 'online', 'availableToday']);
   var SCALAR_KEYS = Object.freeze(['state', 'city', 'neighborhood', 'minRating']);
@@ -950,26 +949,21 @@ window.DokeSearchData = (() => {
       }
     }
 
-    function resolveCep(input) {
-      if (!ensure() || !input) return false;
-      var digits = cleanText(input.value).replace(/\D/g, '').slice(0, 8);
-      input.value = digits.length > 5 ? digits.slice(0, 5) + '-' + digits.slice(5) : digits;
-      if (!digits) {
-        input.removeAttribute('aria-invalid');
-        return false;
-      }
-      if (digits.length < 8) {
-        input.setAttribute('aria-invalid', 'true');
-        return false;
-      }
-      var formatted = digits.slice(0, 5) + '-' + digits.slice(5);
-      var data = locationData();
-      var match = data.cepLookup[formatted] || data.cepLookup[digits];
-      if (!match) {
-        input.setAttribute('aria-invalid', 'true');
-        return false;
-      }
+    async function openCep(trigger) {
+      if (!ensure()) return;
+      var result = await root.DokeCepDialog?.open({
+        trigger,
+        signal,
+        autoApply: true,
+        lookup: function (digits) {
+          var formatted = digits.slice(0, 5) + '-' + digits.slice(5);
+          var lookup = locationData().cepLookup;
+          return lookup[formatted] || lookup[digits];
+        }
+      });
+      if (!result || signal.aborted || !ensure()) return;
 
+      var match = result.address;
       var draft = controller.getSnapshot().draft;
       controller.replaceDraft(Object.assign({}, draft, {
         state: match.state || match.staté || '',
@@ -977,12 +971,8 @@ window.DokeSearchData = (() => {
         neighborhood: match.neighborhood || ''
       }));
       writeForm(form, controller.getSnapshot().draft);
-      input.value = formatted;
-      input.removeAttribute('aria-invalid');
-      var button = root.document.querySelector('[data-results-cep-fill]');
-      if (button) button.textContent = formatted;
+      trigger.textContent = result.postalCode;
       announceFromSnapshot();
-      return true;
     }
 
     function beginEditing() {
@@ -1049,29 +1039,16 @@ window.DokeSearchData = (() => {
       updateDraftFromForm();
     }
 
-    function onInput(event) {
-      if (!armed) return;
-      var input = safeClosest(event.target, CEP_INPUT_SELECTOR);
-      if (!input) return;
-      event.stopImmediatePropagation();
-      var digits = cleanText(input.value).replace(/\D/g, '').slice(0, 8);
-      input.value = digits.length > 5 ? digits.slice(0, 5) + '-' + digits.slice(5) : digits;
-      input.removeAttribute('aria-invalid');
-      if (digits.length === 8) resolveCep(input);
-    }
-
-    function onFocusOut(event) {
-      if (!armed) return;
-      var input = safeClosest(event.target, CEP_INPUT_SELECTOR);
-      if (!input) return;
-      event.stopImmediatePropagation();
-      var digits = cleanText(input.value).replace(/\D/g, '');
-      if (digits && digits.length !== 8) input.setAttribute('aria-invalid', 'true');
-    }
-
     function onClick(event) {
       if (!armed) return;
       var target = event.target;
+      var cepTrigger = safeClosest(target, '[data-results-cep-fill]');
+      if (cepTrigger) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        void openCep(cepTrigger);
+        return;
+      }
       var reset = safeClosest(target, FILTER_RESET_SELECTOR);
       if (reset) {
         event.preventDefault();
@@ -1107,26 +1084,7 @@ window.DokeSearchData = (() => {
       if (!armed) return;
       var topOverlay = root.Doke && root.Doke.overlayExperience && root.Doke.overlayExperience.top();
       if (topOverlay && topOverlay.id !== 'results-touch-filters') return;
-      var input = safeClosest(event.target, CEP_INPUT_SELECTOR);
-      if (input && event.key === 'Enter') {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        resolveCep(input);
-        return;
-      }
-      if (input && event.key === 'Escape') {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        input.value = '';
-        input.removeAttribute('aria-invalid');
-        var row = safeClosest(input, '[data-results-cep-row]');
-        row && row.classList.remove('is-editing');
-        input.hidden = true;
-        var button = root.document.querySelector('[data-results-cep-fill]');
-        if (button) button.hidden = false;
-        return;
-      }
-      if (event.key !== 'Escape') return;
+      if (event.key !== 'Escape' || event.defaultPrevented || root.document.querySelector('[data-cep-dialog][open]')) return;
       var panel = root.document.querySelector(FILTER_FORM_SELECTOR);
       var expanded = Array.prototype.some.call(root.document.querySelectorAll(FILTER_OPEN_SELECTOR), function (button) {
         return button.getAttribute('aria-expanded') === 'true';
@@ -1157,8 +1115,6 @@ window.DokeSearchData = (() => {
 
     root.document.addEventListener('submit', onSubmit, { capture: true, signal: signal });
     root.document.addEventListener('change', onChange, { capture: true, signal: signal });
-    root.document.addEventListener('input', onInput, { capture: true, signal: signal });
-    root.document.addEventListener('focusout', onFocusOut, { capture: true, signal: signal });
     root.document.addEventListener('click', onClick, { capture: true, signal: signal });
     root.document.addEventListener('keydown', onKeydown, { capture: true, signal: signal });
     root.document.addEventListener('doke:service-created', preserveDraftForRefresh, { capture: true, signal: signal });

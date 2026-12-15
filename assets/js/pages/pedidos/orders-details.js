@@ -15,6 +15,7 @@
   let activeTrigger = null;
   let activeCard = null;
   let activeOrder = null;
+  let pageOverlay = null;
   const TRANSITION_MS = 180;
 
   const clean = (value) => String(value || '').replace(/\s+/g, ' ').trim();
@@ -55,43 +56,53 @@
     if (layer) return layer;
 
     layer = document.createElement(page ? 'dialog' : 'aside');
-    layer.className = page ? 'orders-detail-page doke-native-overlay' : 'orders-detail-layer';
+    layer.className = page ? 'doke-system-dialog' : 'orders-detail-layer';
     if (page) layer.dataset.ordersDetailPage = '';
     layer.dataset.ordersDetailLayer = 'true';
     layer.hidden = true;
     layer.setAttribute('aria-hidden', 'true');
     if (page) {
       layer.setAttribute('aria-labelledby', 'orders-detail-title');
-      // Escape is handled below so the address bar leaves the detail view too.
-      layer.addEventListener('cancel', (event) => event.preventDefault());
+      layer.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        close();
+      });
+      let pressedBackdrop = false;
+      layer.addEventListener('pointerdown', (event) => {
+        pressedBackdrop = event.target === layer;
+      });
+      layer.addEventListener('click', (event) => {
+        if (pressedBackdrop && event.target === layer) close();
+        pressedBackdrop = false;
+      });
     }
 
-    const closeButton = `<button class="orders-detail-drawer__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-orders-detail-close aria-label="${page ? 'Fechar detalhes do pedido' : 'Fechar'}">${ICONS.close}</button>`;
+    const closeButton = `<button class="doke-close-button doke-icon-btn doke-icon-btn--flat${page ? '' : ' orders-detail-drawer__close'}" type="button" data-orders-detail-close aria-label="${page ? 'Fechar detalhes do pedido' : 'Fechar'}">${ICONS.close}</button>`;
 
     const actions = `
-      <${page ? 'div' : 'footer'} class="${page ? 'orders-detail-page__actions' : 'orders-detail-actions'}" ${page ? 'role="group" aria-label="Ações do pedido"' : ''}>
-          <button class="orders-detail-actions__button orders-detail-actions__button--primary doke-btn doke-btn--primary" type="button" data-detail-chat>
+      <footer class="${page ? 'doke-system-dialog__actions' : 'orders-detail-actions'}" data-detail-actions>
+          <button class="${page ? 'doke-btn doke-btn--primary doke-btn--pill' : 'orders-detail-actions__button orders-detail-actions__button--primary doke-btn doke-btn--primary'}" type="button" data-detail-chat>
             ${ICONS.chat}<span>Abrir conversa</span>
           </button>
-          <button class="orders-detail-actions__button orders-detail-actions__button--secondary doke-btn doke-btn--ghost" type="button" data-detail-receipt hidden>Ver comprovante</button>
+          <button class="${page ? 'doke-btn doke-btn--outline' : 'orders-detail-actions__button orders-detail-actions__button--secondary doke-btn doke-btn--ghost'}" type="button" data-detail-receipt hidden>Ver comprovante</button>
           ${page ? '' : '<button class="orders-detail-actions__button orders-detail-actions__button--secondary doke-btn doke-btn--ghost" type="button" data-orders-detail-close>Fechar</button>'}
-        </${page ? 'div' : 'footer'}>
+        </footer>
     `;
 
     layer.innerHTML = `
       ${page ? '' : '<button class="orders-detail-backdrop" type="button" data-orders-detail-close aria-label="Fechar detalhes do pedido"></button>'}
-      ${page ? `<div class="orders-detail-modal">${closeButton}` : ''}
-      <section class="${page ? 'orders-detail-content' : 'orders-detail-drawer'}" role="${page ? 'region' : 'dialog'}" ${page ? '' : 'aria-modal="true"'} aria-labelledby="orders-detail-title" tabindex="-1">
-        <header class="orders-detail-drawer__header">
+      <section class="${page ? 'doke-system-dialog__surface doke-system-dialog__surface--wide doke-system-dialog__surface--scrollable' : 'orders-detail-drawer'}" ${page ? '' : 'role="dialog" aria-modal="true" aria-labelledby="orders-detail-title" tabindex="-1"'}>
+        <header class="${page ? 'doke-system-dialog__header' : 'orders-detail-drawer__header'}">
           ${page ? '' : '<div class="orders-detail-drawer__header-top">' + closeButton + '</div>'}
           <div>
-            <h2 class="orders-detail-drawer__title" id="orders-detail-title" data-detail-title ${page ? 'tabindex="-1"' : ''}></h2>
-            <p class="orders-detail-drawer__subtitle" data-detail-subtitle></p>
+            <h2 class="${page ? 'doke-system-dialog__title' : 'orders-detail-drawer__title'}" id="orders-detail-title" data-detail-title ${page ? 'tabindex="-1"' : ''}></h2>
+            <p class="${page ? 'doke-system-dialog__message' : 'orders-detail-drawer__subtitle'}" data-detail-subtitle></p>
           </div>
+          ${page ? closeButton : ''}
         </header>
 
-        ${page ? '<p class="orders-route-feedback" data-detail-page-feedback role="status" hidden></p>' : ''}
-        <div class="${page ? 'orders-detail-page__body' : 'orders-detail-drawer__body'}">
+        ${page ? '<p class="doke-system-dialog__message" data-detail-page-feedback role="status" hidden></p>' : ''}
+        <div class="${page ? 'doke-system-dialog__body' : 'orders-detail-drawer__body'}" ${page ? 'role="region" aria-label="Informações do pedido" tabindex="0"' : ''}>
           <section class="orders-detail-section orders-detail-glance">
             <p class="orders-detail-glance__value" data-detail-budget></p>
             <p class="orders-detail-glance__status" data-detail-action>
@@ -179,7 +190,6 @@
 
         ${actions}
       </section>
-      ${page ? '</div>' : ''}
     `;
 
     if (page) {
@@ -542,10 +552,10 @@
     activeCard = card;
     activeOrder = order;
     presentedCard = card;
-    const body = layer.querySelector('.orders-detail-page__body');
+    const body = layer.querySelector('.doke-system-dialog__body');
     const feedback = layer.querySelector('[data-detail-page-feedback]');
     body.hidden = !order;
-    layer.querySelector('.orders-detail-page__actions').hidden = !order;
+    layer.querySelector('[data-detail-actions]').hidden = !order;
     feedback.hidden = Boolean(order);
     layer.querySelectorAll('[data-detail-chat]').forEach((button) => {
       button.hidden = !order;
@@ -563,7 +573,22 @@
     layer.hidden = false;
     layer.removeAttribute('aria-hidden');
     document.body.classList.add('orders-page-detail-mode', 'orders-detail-open');
-    if (!layer.open) layer.showModal();
+    if (!layer.open) {
+      layer.showModal();
+      const title = layer.querySelector('[data-detail-title]');
+      const overlay = window.Doke?.overlayExperience;
+      pageOverlay = overlay?.open({
+        id: 'orders-detail-view',
+        root: layer,
+        surface: layer.querySelector('.doke-system-dialog__surface'),
+        initialFocus: title,
+        returnFocus: false,
+        onRequestClose: ({ reason }) => {
+          if (reason !== overlay.closeReasons.ROUTE_CHANGE) close();
+        }
+      });
+      title?.focus({ preventScroll: true });
+    }
     return layer;
   };
 
@@ -573,6 +598,8 @@
       if (layer.open) layer.close();
       layer.hidden = true;
     }
+    pageOverlay?.close({ restoreFocus: false });
+    pageOverlay = null;
     if (document.body.classList.contains('orders-page-detail-mode')) {
       document.body.classList.remove('orders-page-detail-mode', 'orders-detail-open');
     }
@@ -860,7 +887,7 @@
   const bind = () => {
     document.addEventListener('click', (event) => {
       const closeButton = event.target.closest('[data-orders-detail-close]');
-      if (closeButton || event.target.matches?.('dialog[data-orders-detail-page]')) {
+      if (closeButton) {
         event.preventDefault();
         close();
         return;
@@ -921,7 +948,7 @@
     }, true);
 
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && !event.target.closest?.('[data-doke-ai-context]')) close();
+      if (event.key === 'Escape' && !ns.detailRoute?.isActive() && !event.target.closest?.('[data-doke-ai-context]')) close();
     }, true);
   };
 

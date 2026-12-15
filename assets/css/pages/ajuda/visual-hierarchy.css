@@ -8,7 +8,6 @@ body[data-page="ajuda"] {
   --help-surface-shadow-hover: var(--doke-surface-shadow-hover);
   --help-control-shadow: var(--doke-white-control-shadow);
   --help-control-shadow-hover: var(--doke-white-control-shadow-hover);
-  --help-overlay-shadow: var(--doke-overlay-shadow);
 }
 
 /* Structural surfaces: static unless the whole surface is actionable. */
@@ -31,7 +30,6 @@ body[data-page="ajuda"] :where(
 
 /* Tabs, disclosure rows and internal actions remain flat. */
 body[data-page="ajuda"] :where(
-  .help-tab,
   .help-faq__item,
   .help-status-details summary,
   .help-topic-card__arrow,
@@ -41,19 +39,8 @@ body[data-page="ajuda"] :where(
   transform: none;
 }
 
-body[data-page="ajuda"] :where(.help-tab, .help-faq__item):hover {
+body[data-page="ajuda"] .help-faq__item:hover {
   background: var(--doke-flat-hover-bg);
-}
-
-body[data-page="ajuda"] .help-tab.is-active {
-  background: var(--doke-flat-active-bg);
-  color: var(--doke-flat-active-color, var(--color-primary));
-}
-
-/* Modal is the only overlay layer on this page. */
-body[data-page="ajuda"] .doke-modal-surface {
-  border: 0;
-  box-shadow: var(--help-overlay-shadow);
 }
 
 /* Internal icons and status metadata do not create nested elevation. */
@@ -85,7 +72,7 @@ body[data-page="ajuda"] .help-center-search.doke-search-pill:focus-within {
   outline-offset: 2px;
 }
 
-body[data-page="ajuda"] :is(.help-tab, .content-disclosure__summary):focus-visible {
+body[data-page="ajuda"] .content-disclosure__summary:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }

@@ -12,12 +12,12 @@
 
    Do not add page-level fixes here to beat component or layout contracts.
 */
-@import url("./home-runtime.css?v=20261214-endereco-v3");
+@import url("./home-runtime.css?v=20261214-cep-v1");
 @import url("../layout/page-rail.css?v=20261210-6e5cfa435100");
 @import url("./stable-desktop-rail.css?v=20260605-tablet-landscape-arrow-contract-v1");
 @import url("../components/cards/professional-showcase-card.css?v=20261208-gallery-pro-card-v1");
 @import url("./home/publications-no-arrows.css?v=20260604-publication-rail-contract-v1");
-@import url("../layout/page-rail-authority.css?v=20261212-orders-bottom-v2");
+@import url("../layout/page-rail-authority.css?v=20261212-orders-bottom-v3");
 @import url("../layout/header.css?v=20261213-busca-v2");
 @import url("../components/feedback/document-preloader.css?v=20261212-preloader-top-v1");
 
@@ -28,7 +28,7 @@
    Kept in the page manifest so index.html has only the canonical three CSS entries. */
 @import url("../components/ui-surface/close-button-authority.css?v=20261213-janela-padrao-v3");
 
-@import url("../components/overlays/system-dialog.css?v=20261214-editar-v2");
+@import url("../components/overlays/system-dialog.css?v=20261214-cep-v1");
 
 /* Onboarding must never paint before the remote account state is authoritative. */
 .account-onboarding:not([data-onboarding-visibility="open"]) {

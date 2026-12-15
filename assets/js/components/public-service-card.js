@@ -105,8 +105,9 @@
   function create(service, options) {
     service = service || {};
     options = options || {};
-    var expanded = options.expanded === true, article = document.createElement('article');
-    article.className = 'doke-ad-card doke-ad-card--featured ' + (expanded ? 'doke-ad-card--expanded' : 'doke-ad-card--compact') + (options.results ? ' doke-ad-card--results' : '') + (options.similar ? ' doke-ad-card--similar' : '') + (options.favoritePreview ? ' doke-ad-card--favorite-preview' : '');
+    var expanded = options.expanded === true, searchResult = options.searchResult === true;
+    var article = document.createElement('article');
+    article.className = 'doke-ad-card doke-ad-card--featured ' + (expanded ? 'doke-ad-card--expanded' : 'doke-ad-card--compact') + ((options.results || searchResult) ? ' doke-ad-card--results' : '') + (searchResult ? ' doke-ad-card--search-result' : '') + (options.similar ? ' doke-ad-card--similar' : '') + (options.favoritePreview ? ' doke-ad-card--favorite-preview' : '');
     var providerName = clean(service.providerName) || clean(service.professionalName);
     var canonicalId = canonicalServiceId(service), publicId = publicServiceId(service), name = providerName || 'Profissional', category = clean(service.category || 'Serviço'), location = clean(service.location || [
         service.city,
@@ -123,17 +124,19 @@
     article.dataset.adLocation = location;
     var media = document.createElement('div');
     media.className = 'doke-ad-card__media';
-    var imageUrl = firstImage(service);
+    var imageUrl = firstImage(service), img;
     function showMediaFallback() {
       media.classList.add('is-empty');
       article.classList.add('is-no-photo');
       var note = document.createElement('span');
       note.className = 'doke-ad-card__media-note';
       note.textContent = 'Sem fotografia do serviço';
-      media.replaceChildren(categoryIllustration(category), note);
+      var illustration = categoryIllustration(category);
+      if (img) img.replaceWith(illustration, note);
+      else media.append(illustration, note);
     }
     if (imageUrl) {
-      var img = document.createElement('img');
+      img = document.createElement('img');
       img.alt = 'Imagem de ' + clean(service.title || 'serviço');
       img.loading = 'lazy';
       img.addEventListener('error', showMediaFallback, { once: true });
@@ -143,8 +146,9 @@
       showMediaFallback();
     }
     var badge = document.createElement('span');
-    badge.className = 'doke-ad-card__badge doke-ad-card__category';
+    badge.className = searchResult ? 'doke-ad-card__category' : 'doke-ad-card__badge doke-ad-card__category';
     badge.textContent = category;
+    if (searchResult) badge.title = category;
     if (clean(service.badge))
       badge.title = clean(service.badge);
     var favoriteState = initialFavoriteState(canonicalId), favorite = document.createElement('button');
@@ -238,7 +242,7 @@
       tagWrap.appendChild(tag);
     });
     context.appendChild(tagWrap);
-    if (options.results) {
+    if (options.results || searchResult) {
       var signals = resultsDecisionSignals(service);
       if (signals.length) {
         var facts = document.createElement('div');
@@ -264,7 +268,8 @@
     price.title = priceLabel(service);
     var value = document.createElement('span');
     value.textContent = priceLabel(service);
-    price.append(svg('M3 4h8l10 10-7 7L3 10V4ZM7 8h.01'), value);
+    if (!searchResult) price.appendChild(svg('M3 4h8l10 10-7 7L3 10V4ZM7 8h.01'));
+    price.appendChild(value);
     var cta = document.createElement('a');
     cta.className = 'doke-ad-card__cta doke-btn doke-btn--success';
     if (canonicalId) cta.href = 'detalhe-anuncio.html?id=' + encodeURIComponent(canonicalId);
@@ -274,10 +279,15 @@
     }
     cta.textContent = canonicalId ? 'Ver serviço' : 'Serviço indisponível';
     cta.setAttribute('aria-label', canonicalId ? 'Ver serviço: ' + title.textContent : 'Serviço indisponível');
-    cta.appendChild(svg('M5 12h14m-6-6 6 6-6 6'));
+    if (!searchResult) cta.appendChild(svg('M5 12h14m-6-6 6 6-6 6'));
     footer.append(price, cta);
+    if (searchResult) {
+      media.appendChild(favorite);
+      body.appendChild(badge);
+    }
     body.append(title, identity, context, footer);
-    article.append(media, body, badge, favorite);
+    article.append(media, body);
+    if (!searchResult) article.append(badge, favorite);
     return article;
   }
 

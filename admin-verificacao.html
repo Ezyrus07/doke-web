@@ -10,9 +10,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script defer src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
-  <link href="assets/css/pages/admin-foundation.css?v=20261214-admin-v3" rel="stylesheet">
-  <link href="assets/css/pages/admin-verificacao.css?v=20261214-admin-v1" rel="stylesheet">
-  <link href="assets/css/pages/admin-verificacao/visual-hierarchy.css?v=20261214-admin-v1" rel="stylesheet">
+  <link href="assets/css/pages/admin-foundation.css?v=20261215-admin-skeleton-v1" rel="stylesheet">
+  <link href="assets/css/pages/admin-verificacao.css?v=20261215-admin-skeleton-v1" rel="stylesheet">
+  <link href="assets/css/pages/admin-verificacao/visual-hierarchy.css?v=20261215-admin-v1" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
   <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20261213-janela-padrao-v3">
 </head>
@@ -24,8 +24,6 @@
       <header class="app-header app-header--admin home-side-meta" data-app-header data-header-contract="app-header" data-header-variant="contextual" data-header-family="contextual">
         <div class="app-header__inner" data-header-inner>
           <div class="home-side-meta__group home-side-meta__group--primary app-header__group app-header__group--primary" data-header-slot="primary">
-            <button aria-label="Abrir menu lateral" class="home-side-meta__tablet-menu" data-mobile-home-menu-open type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
-            <button aria-label="Buscar no painel admin" class="home-side-meta__search" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="5.75"></circle><path d="m16 16 4 4"></path></svg></button>
             <div class="page-header-context" data-header-context role="toolbar" aria-label="Navegação da análise">
               <a class="home-side-meta__alert admin-review-topbar-back doke-icon-btn doke-icon-btn--soft" href="admin.html" aria-label="Voltar ao painel" data-admin-review-back>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
@@ -33,19 +31,31 @@
             </div>
           </div>
           <div class="home-side-meta__group home-side-meta__group--secondary app-header__group app-header__group--secondary" data-header-slot="actions">
-            <div class="home-side-meta__profile-wrap"><button class="home-side-meta__profile" data-home-profile-menu-toggle type="button"><span class="home-side-meta__avatar doke-avatar">DK</span><span class="home-side-meta__identity"><strong>Entrar</strong><span>Conta</span></span></button></div>
+            <button class="doke-btn doke-btn--ghost" type="button" data-auth-logout>Sair</button>
           </div>
         </div>
       </header>
       <main class="page__content doke-page">
         <div class="page__content-inner container app-shell-page__workspace app-shell-page__workspace--clean doke-page-shell doke-page-stack">
           <section class="admin-review-page" data-admin-review-root data-state-boundary="admin-verificacao" data-view-state="guard-pending" aria-busy="true">
-            <section class="admin-review-pending doke-state-region--pending" data-admin-review-pending role="status" aria-live="polite">
-              <div class="admin-review-pending__surface">
-                <span class="doke-loading-spinner doke-loading-spinner--sm" aria-hidden="true"></span>
-                <div class="admin-review-pending__copy">
-                  <strong data-admin-review-pending-title>Validando acesso à análise</strong>
-                  <span data-admin-review-pending-message>Confirmando sua sessão e permissões administrativas.</span>
+            <section class="admin-review-pending doke-state-region--pending" data-admin-review-pending>
+              <div class="admin-hydration__status" role="status">
+                <strong data-admin-review-pending-title>Validando acesso à análise</strong>
+                <span data-admin-review-pending-message>Confirmando sua sessão e permissões administrativas.</span>
+              </div>
+              <div class="admin-hydration admin-hydration--review" data-admin-review-skeleton aria-hidden="true">
+                <span class="doke-skeleton-line admin-hydration__title"></span>
+                <div class="admin-hydration__layout">
+                  <div class="admin-hydration__panel" data-doke-skeleton-surface>
+                    <span class="doke-skeleton-line"></span>
+                    <span class="doke-skeleton-line"></span>
+                    <span class="doke-skeleton-line"></span>
+                    <span class="doke-skeleton-line"></span>
+                  </div>
+                  <div class="admin-hydration__panel" data-doke-skeleton-surface>
+                    <span class="doke-skeleton-line"></span>
+                    <span class="doke-skeleton-line"></span>
+                  </div>
                 </div>
               </div>
             </section>
@@ -58,8 +68,8 @@
               </div>
             </section>
             <div data-admin-review-content data-admin-review-ready hidden>
-              <header class="admin-review-page-top" aria-labelledby="admin-review-page-title">
-                <h1 id="admin-review-page-title">Análise de identidade</h1>
+              <header class="admin-review-page-top admin-workspace-heading" aria-labelledby="admin-review-page-title">
+                <h1 class="admin-workspace-title" id="admin-review-page-title">Análise de identidade</h1>
               </header>
               <div class="admin-review-layout">
                 <div class="admin-review-main">

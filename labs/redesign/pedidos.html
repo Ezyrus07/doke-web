@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kontrat · direções para Pedidos (rascunho)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&family=Schibsted+Grotesk:wght@400;500;700&family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+/* Cada direção define só estas variáveis. A estrutura é comum. */
+body[data-d="a"]{--bg:#fff;--surface:#fff;--ink:#0f2440;--muted:#566579;--line:#e3e8ef;--brand:#1559a8;--on-brand:#fff;--soft:#eef4fc;--ok:#146c4e;--head:#fff;--on-head:#0f2440;--r:10px;--r-btn:10px;--f:"Figtree";--h:"Figtree"}
+body[data-d="b"]{--bg:#f1f3f4;--surface:#fff;--ink:#12262b;--muted:#4f6469;--line:#d8dfe1;--brand:#0c4a57;--on-brand:#fff;--soft:#e3eef0;--ok:#146c4e;--head:#0c4a57;--on-head:#fff;--accent:#ffcf33;--r:16px;--r-btn:999px;--f:"Instrument Sans";--h:"Bricolage Grotesque"}
+body[data-d="c"]{--bg:#f4f6fb;--surface:#fff;--ink:#171b2e;--muted:#59607a;--line:#e1e4ef;--brand:#2f46c8;--on-brand:#fff;--soft:#ebedfb;--ok:#0f7a55;--head:#f4f6fb;--on-head:#171b2e;--r:14px;--r-btn:12px;--f:"Schibsted Grotesk";--h:"Schibsted Grotesk"}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--f),sans-serif}
+h1,h2,p{margin:0}
+h1,h2{font-family:var(--h),sans-serif;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:24px;font-weight:700}
+h2{font-size:17px;font-weight:700;line-height:1.3}
+button{font:500 15px var(--f),sans-serif;border-radius:var(--r-btn);min-height:44px;padding:0 18px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+button.primary{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+button.icon{width:44px;padding:0;display:grid;place-items:center}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+header{background:var(--head);color:var(--on-head);padding:14px 16px;display:flex;align-items:center;gap:10px}
+header h1{flex:1}
+header button{background:transparent;border-color:transparent;color:inherit}
+main{max-width:1080px;margin:0 auto;padding:0 16px 40px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:12px 0}
+nav button{min-height:36px;padding:0 14px;border-color:transparent;background:transparent;color:var(--muted);white-space:nowrap}
+nav button[aria-current]{background:var(--soft);color:var(--brand)}
+.status{font-weight:500;color:var(--brand)}
+.status.done{color:var(--ok)}
+.meta{color:var(--muted);font-size:13px}
+.value{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.list{display:grid;gap:12px}
+article{display:grid;gap:10px}
+
+/* A: lista limpa, separada por linhas, sem cartões */
+[data-d="a"] header{border-bottom:1px solid var(--line)}
+[data-d="a"] .list{gap:0}
+[data-d="a"] article{padding:18px 0;border-bottom:1px solid var(--line)}
+[data-d="a"] .steps{display:none}
+@media(min-width:800px){[data-d="a"] article{grid-template-columns:minmax(0,1fr) 140px 260px;align-items:center}[data-d="a"] article .value{text-align:right}[data-d="a"] article .actions{justify-content:flex-end}}
+
+/* B: cabeçalho escuro, o que pede sua ação vem em destaque */
+[data-d="b"] nav button[aria-current]{background:var(--brand);color:#fff}
+[data-d="b"] article{background:var(--surface);border-radius:var(--r);padding:18px}
+[data-d="b"] article.now{background:var(--brand);color:#fff}
+[data-d="b"] article.now :is(.meta,.status){color:#fff}
+[data-d="b"] article.now button.primary{background:var(--accent);border-color:var(--accent);color:#12262b}
+[data-d="b"] article.now button:not(.primary){background:transparent;border-color:#ffffff55;color:#fff}
+[data-d="b"] .steps{display:none}
+@media(min-width:800px){[data-d="b"] .list{grid-template-columns:1fr 1fr}[data-d="b"] article.now{grid-column:1/-1}}
+
+/* C: o caminho do pedido aparece em cada item */
+[data-d="c"] article{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;gap:14px}
+[data-d="c"] .status{display:none}
+[data-d="c"] .value{font-variant-numeric:normal}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);font-size:12px;color:var(--muted)}
+.steps li{position:relative;padding-top:20px;text-align:center}
+.steps li::before{content:"";position:absolute;top:4px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--line);z-index:1}
+.steps li+li::after{content:"";position:absolute;top:8px;right:50%;width:100%;height:2px;background:var(--line)}
+.steps li.on{color:var(--ink)}
+.steps li.on::before,.steps li.on::after{background:var(--brand)}
+.steps li.cur{font-weight:700;color:var(--brand)}
+.steps li.cur::before{box-shadow:0 0 0 4px var(--soft)}
+@media(min-width:800px){[data-d="c"] .list{grid-template-columns:1fr 1fr}}
+
+/* K: caminho do pedido (C) com a identidade atual. Valores dos tokens que o site já tem. */
+body[data-d="k"]{--bg:#f2f6fb;--surface:#fff;--ink:#10233a;--muted:#50647c;--line:rgba(36,88,135,.14);--brand:#245f96;--on-brand:#fff;--deep:#103b63;--teal:#168c7d;--soft:#e5f0f8;--head:#f2f6fb;--on-head:#10233a;--r:20px;--r-btn:12px;--f:"Poppins";--h:"Poppins";font-size:14px}
+[data-d="k"] h1{font-size:20px;letter-spacing:0}
+[data-d="k"] h2{font-size:15px;font-weight:600;letter-spacing:0}
+[data-d="k"] .value{font-size:16px;font-variant-numeric:normal}
+[data-d="k"] header button{background:var(--surface);color:var(--brand);box-shadow:0 8px 24px rgba(16,59,99,.07)}
+[data-d="k"] .avatar{display:grid}
+[data-d="k"] button.primary{background:linear-gradient(135deg,var(--brand),var(--deep));border:0}
+[data-d="k"] nav button[aria-current]{background:var(--soft)}
+[data-d="k"] article{background:var(--surface);border-radius:var(--r);padding:18px;gap:14px;box-shadow:0 10px 30px rgba(16,59,99,.07)}
+[data-d="k"] .row .status{background:var(--soft);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;white-space:nowrap}
+[data-d="k"] .steps li.on::before,[data-d="k"] .steps li.on::after{background:var(--teal)}
+[data-d="k"] .steps li.cur{color:var(--teal);font-weight:600}
+.avatar{display:none;width:44px;height:44px;border-radius:50%;place-items:center;color:#fff;font-weight:700;background:linear-gradient(135deg,#2b5f94,#137d74)}
+@media(min-width:800px){[data-d="k"] .list{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body data-d="a">
+<header>
+  <span class="avatar" aria-hidden="true">GA</span>
+  <h1>Pedidos</h1>
+  <button class="icon" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2"/></svg></button>
+  <button class="icon" aria-label="Filtros"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button>
+</header>
+<main>
+  <nav aria-label="Situação"><button aria-current="page">Ativos 3</button><button>Concluídos 12</button><button>Cancelados</button></nav>
+  <div class="list" id="list"></div>
+</main>
+<script>
+// Dados fictícios, só para o desenho.
+const steps = ['Pedido', 'Proposta', 'Pago', 'Feito', 'Aprovado'];
+const orders = [
+  { title: 'Limpeza residencial completa', who: '@ana.limpezas', when: 'Sex, 18/12 às 09:00', value: 'R$ 280,00', step: 3, status: 'Confirme o serviço', note: 'Seu dinheiro está guardado até você aprovar.', main: 'Aprovar serviço', other: 'Contestar', now: true },
+  { title: 'Troca de torneira da cozinha', who: '@joao.reparos', when: 'Proposta recebida hoje', value: 'R$ 140,00', step: 1, status: 'Proposta para pagar', note: '', main: 'Pagar', other: 'Conversar' },
+  { title: 'Pintura de um quarto', who: '@cor.viva', when: 'Enviado há 2 horas', value: 'A definir', step: 0, status: 'Aguardando resposta', note: '', main: '', other: 'Ver pedido' }
+];
+const d = new URLSearchParams(location.search).get('d') || 'a';
+document.body.dataset.d = d;
+document.getElementById('list').innerHTML = orders.map((o) => `
+  <article class="${o.now ? 'now' : ''}">
+    <div>
+      ${d === 'k' ? '' : `<p class="status">${o.status}</p>`}
+      <h2>${o.title}</h2>
+      <p class="meta">${o.who}, ${o.when}</p>
+    </div>
+    ${d === 'k' ? `<div class="row"><p class="value">${o.value}</p><span class="status">${o.status}</span></div>` : `<p class="value">${o.value}</p>`}
+    <ol class="steps">${steps.map((s, i) => `<li class="${i <= o.step ? 'on' : ''} ${i === o.step ? 'cur' : ''}">${s}</li>`).join('')}</ol>
+    ${o.note && d !== 'a' ? `<p class="meta">${o.note}</p>` : ''}
+    <div class="actions">${o.main ? `<button class="primary">${o.main}</button>` : ''}<button>${o.other}</button></div>
+  </article>`).join('');
+</script>
+</body>
+</html>

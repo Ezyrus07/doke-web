@@ -23,6 +23,7 @@ const clientSession = Object.freeze({
 const viewports = [
   { name: 'mobile-390', width: 390, height: 844, isMobile: true, hasTouch: true },
   { name: 'tablet-608', width: 608, height: 926, isMobile: false, hasTouch: true },
+  { name: 'tablet-810', width: 810, height: 1080, isMobile: false, hasTouch: true },
   { name: 'tablet-820', width: 820, height: 1180, isMobile: false, hasTouch: true },
   { name: 'tablet-1024', width: 1024, height: 768, isMobile: false, hasTouch: true },
   { name: 'desktop-1366', width: 1366, height: 768, isMobile: false, hasTouch: false },
@@ -292,21 +293,26 @@ async function expectOrderActionForViewport(page) {
   const callAction = page.locator('[data-thread-call-toggle]');
   const moreAction = page.locator('[data-thread-more-toggle]');
 
+  let detailAction = orderAction;
   if (phoneThread) {
     await expect(orderAction).toBeHidden();
     await expect(chargeAction).toBeHidden();
     await expect(callAction).toBeHidden();
     await expect(moreAction).toBeEnabled();
-    const detailAction = page.locator('[data-messages-order-context] [data-messages-open-order-detail]');
-    await expect(detailAction).toBeVisible();
-    await detailAction.click();
-    await expect(page.locator('dialog[data-messages-order-detail-layer] .orders-detail-modal')).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(page.locator('dialog[data-messages-order-detail-layer] .orders-detail-modal')).toBeHidden();
-    return;
+    await expect(page.locator('[data-messages-order-details]')).not.toHaveAttribute('open', '');
+    detailAction = page.locator('[data-messages-order-context] [data-messages-open-order-detail]');
   }
 
-  await expect(orderAction).toBeVisible();
+  const layer = page.locator('dialog[data-messages-order-detail-layer]');
+  await expect(detailAction).toBeVisible();
+  await detailAction.focus();
+  await page.keyboard.press('Enter');
+  await expect(layer).toBeVisible();
+  await expect(layer.locator('.doke-system-dialog__surface--wide')).toBeVisible();
+  await expect(layer.getByRole('heading', { level: 2 })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(layer).toBeHidden();
+  await expect(detailAction).toBeFocused();
 }
 
 async function expectEmptyThreadAuthority(page) {

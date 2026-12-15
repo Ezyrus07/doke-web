@@ -328,24 +328,6 @@
   order: -1;
 }
 
-.communities-discovery-v2 .communities-filter {
-  min-height: 48px;
-  padding: 0 22px;
-  border-radius: var(--radius-exact-15);
-  background: #fff;
-  color: #263c56;
-  border: 1px solid transparent;
-  box-shadow: var(--doke-elevation-surface);
-  font-size: .9rem;
-}
-
-.communities-discovery-v2 .communities-filter.is-active {
-  background: linear-gradient(135deg, #2d7fcb, #1f63ae);
-  color: #fff;
-  border-color: transparent;
-  box-shadow: 0 14px 28px rgba(32, 101, 179, .22);
-}
-
 .communities-filter--more::after {
   content: "";
   width: 7px;
@@ -710,12 +692,6 @@
     flex-wrap: nowrap;
     overflow-x: auto;
     padding-bottom: 4px;
-  }
-
-  .communities-discovery-v2 .communities-filter {
-    flex: 0 0 auto;
-    min-height: 44px;
-    padding-inline: 18px;
   }
 
   .community-continue-card__meta {

@@ -3,6 +3,7 @@ const { test, expect } = require('@playwright/test');
 const viewports = [
   { name: 'desktop', width: 1366, height: 768, isMobile: false, hasTouch: false },
   { name: 'tablet-820', width: 820, height: 1180, isMobile: false, hasTouch: true },
+  { name: 'tablet-810', width: 810, height: 1080, isMobile: false, hasTouch: true },
   { name: 'tablet-608', width: 608, height: 926, isMobile: false, hasTouch: true },
   { name: 'mobile', width: 390, height: 844, isMobile: true, hasTouch: true },
 ];
@@ -155,7 +156,7 @@ for (const viewport of viewports) {
           location: 'Salvador, BA',
           priceValue: 600,
           tags: ['eventos', 'marcas'],
-        }, { results: true });
+        }, { searchResult: true });
 
         const bare = window.Doke.publicServiceCard.create({
           id: 'pd-results-bare',
@@ -164,7 +165,7 @@ for (const viewport of viewports) {
           providerName: 'Profissional Doke',
           location: 'Salvador, BA',
           priceValue: 300,
-        }, { results: true });
+        }, { searchResult: true });
 
         grid.append(primary, bare);
 
@@ -186,6 +187,12 @@ for (const viewport of viewports) {
           titleIndex,
           facts: facts.map((node) => node.textContent.trim()),
           visibleFactCount: visibleFacts.length,
+          captionSizes: [...primary.querySelectorAll('.doke-ad-card__rating, .doke-ad-card__location, .doke-ad-card__category, [data-results-decision-fact]')]
+            .filter((node) => node.getClientRects().length)
+            .map((node) => Number.parseFloat(getComputedStyle(node).fontSize)),
+          categoryInBody: Boolean(body.querySelector('.doke-ad-card__category')),
+          favoriteInMedia: Boolean(primary.querySelector('.doke-ad-card__media .doke-ad-card__favorite')),
+          actionHeight: primary.querySelector('.doke-ad-card__cta').getBoundingClientRect().height,
           bareHasFacts: Boolean(bare.querySelector('.doke-ad-card__results-facts')),
           cardDisplay: cardStyle.display,
           titleClamp: titleStyle.webkitLineClamp,
@@ -200,7 +207,11 @@ for (const viewport of viewports) {
       expect(evidence.sellerIndex).toBeGreaterThanOrEqual(0);
       expect(evidence.titleIndex).toBeGreaterThanOrEqual(0);
       expect(evidence.sellerIndex).toBeGreaterThan(evidence.titleIndex);
-      expect(evidence.sellerName).toBe('André Foto');
+      expect(evidence.sellerName).toBe('@andrefoto');
+      expect(Math.min(...evidence.captionSizes)).toBeGreaterThanOrEqual(12);
+      expect(evidence.categoryInBody).toBe(true);
+      expect(evidence.favoriteInMedia).toBe(true);
+      expect(evidence.actionHeight).toBeGreaterThanOrEqual(44);
       expect(evidence.facts).toEqual(['Responde 35 min', 'Disponível hoje']);
       expect(evidence.bareHasFacts).toBe(false);
       expect(evidence.emptyCopy).toBe('Tente ampliar a categoria ou remover alguns filtros.');
@@ -215,7 +226,7 @@ for (const viewport of viewports) {
         expect(evidence.titleClamp).toBe('2');
         expect(evidence.visibleFactCount).toBe(1);
       }
-      if (viewport.name === 'tablet-820') {
+      if (viewport.name.startsWith('tablet-8')) {
         expect(evidence.gridColumns).toBe(2);
       }
       if (viewport.name === 'desktop') {

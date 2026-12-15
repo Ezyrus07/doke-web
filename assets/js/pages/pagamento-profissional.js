@@ -82,6 +82,10 @@
   const confirmInput = root.querySelector('[data-payment-confirm-input]');
   const errorMessage = root.querySelector('[data-payment-error]');
   const modal = document.querySelector('[data-payment-modal]');
+  let paymentOverlay = null;
+  let modalLifecycle = null;
+  let leavingPaymentRoute = false;
+  const modalCloseButton = modal?.querySelector("[data-payment-dialog-close]");
   const modalError = modal ? modal.querySelector('[data-payment-modal-error]') : null;
   const panels = modal ? Array.from(modal.querySelectorAll('[data-modal-panel]')) : [];
   const pixPaidButton = modal ? modal.querySelector('[data-pix-paid]') : null;
@@ -679,14 +683,17 @@
       const isActive = panel.dataset.modalPanel === name;
       panel.hidden = !isActive;
       panel.classList.toggle('is-active', isActive);
-      panel.style.display = isActive ? '' : 'none';
-      if (isActive) {
-        const dialog = modal?.querySelector('[role="dialog"]');
-        const title = panel.querySelector('.doke-modal-title[id]');
-        const description = panel.querySelector('.doke-modal-description[id]');
-        if (title) dialog?.setAttribute('aria-labelledby', title.id);
-        if (description) dialog?.setAttribute('aria-describedby', description.id);
+      if (!isActive) return;
+      const title = panel.querySelector('.doke-system-dialog__title');
+      const description = panel.querySelector('.doke-system-dialog__message');
+      const header = panel.querySelector('.doke-system-dialog__header');
+      if (title?.id) modal.setAttribute('aria-labelledby', title.id);
+      if (description?.id) modal.setAttribute('aria-describedby', description.id);
+      if (header && modalCloseButton) {
+        header.appendChild(modalCloseButton);
+        modalCloseButton.hidden = false;
       }
+      if (modal.open) title?.focus({ preventScroll: true });
     });
   }
 
@@ -721,26 +728,34 @@
   }
 
   function openModal() {
-    if (!modal) return;
+    if (!modal || modal.open) return;
     publishLatestPaymentState({ modalOpen: true, status: 'modal-open', error: '' });
-    modal.hidden = false;
-    modal.setAttribute('aria-hidden', 'false');
-    document.body.classList.add('payment-modal-open');
     clearModalError();
-    if (selectedMethod === 'Pix') {
-      showPanel('pix');
-      return;
-    }
-
-    confirmPaymentFlow();
+    const isPix = selectedMethod === 'Pix';
+    showPanel(isPix ? 'pix' : 'processing');
+    leavingPaymentRoute = false;
+    modalLifecycle = new AbortController();
+    document.addEventListener('doke:route-leaving', () => {
+      leavingPaymentRoute = true;
+      if (modal.open) modal.close();
+    }, { once: true, signal: modalLifecycle.signal });
+    modal.showModal();
+    document.body.classList.add('payment-modal-open');
+    const activeTitle = () => modal.querySelector('[data-modal-panel].is-active h2');
+    paymentOverlay = Doke.overlayExperience?.open({
+      id: 'professional-payment',
+      root: modal,
+      surface: modal.querySelector('.doke-system-dialog__surface'),
+      trigger: submitButton,
+      initialFocus: activeTitle,
+      onRequestClose: closeModal
+    });
+    activeTitle()?.focus({ preventScroll: true });
+    if (!isPix) confirmPaymentFlow();
   }
 
   function closeModal() {
-    if (!modal || paymentTask) return;
-    publishLatestPaymentState({ modalOpen: false });
-    modal.hidden = true;
-    modal.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('payment-modal-open');
+    if (!paymentTask && modal?.open) modal.close();
   }
 
   function showError(message) {
@@ -847,17 +862,28 @@
   }
 
   if (modal) {
+    let pressedBackdrop = false;
+    modal.addEventListener('pointerdown', (event) => {
+      pressedBackdrop = event.target === modal;
+    });
     modal.addEventListener('click', (event) => {
       const closeTrigger = event.target.closest('[data-payment-close]');
-      if (closeTrigger) closeModal();
+      if (closeTrigger || (pressedBackdrop && event.target === modal)) closeModal();
+      pressedBackdrop = false;
+    });
+    modal.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      closeModal();
+    });
+    modal.addEventListener('close', () => {
+      modalLifecycle?.abort();
+      paymentOverlay?.close({ restoreFocus: false });
+      paymentOverlay = null;
+      publishLatestPaymentState({ modalOpen: false });
+      document.body.classList.remove('payment-modal-open');
+      if (!leavingPaymentRoute && submitButton?.isConnected) submitButton.focus({ preventScroll: true });
     });
   }
-
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && modal && !modal.hidden) {
-      closeModal();
-    }
-  });
 
   setPaymentOperationState('idle');
   setSelectedMethod(selectedMethod);

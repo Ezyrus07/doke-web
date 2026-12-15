@@ -4,19 +4,8 @@
  */
 
 .admin-review-page {
-  --admin-review-surface-shadow:
-    0 0 0 1px rgba(24, 75, 118, 0.025),
-    0 10px 30px rgba(24, 75, 118, 0.07);
-  --admin-review-surface-shadow-hover:
-    0 0 0 1px rgba(24, 75, 118, 0.03),
-    0 14px 34px rgba(24, 75, 118, 0.09);
-  --admin-review-control-shadow:
-    0 0 0 1px rgba(24, 75, 118, 0.025),
-    0 3px 10px rgba(24, 75, 118, 0.05);
-  --admin-review-card-radius: 24px;
-  --admin-review-card-radius-compact: var(--doke-radius-panel-compact);
-  --admin-review-evidence-radius: 18px;
-  --admin-review-muted-surface: #f6f9fc;
+  --admin-review-evidence-radius: var(--k-radius-control);
+  --admin-review-muted-surface: var(--color-surface-muted);
   width: 100%;
   padding: 18px 0 48px;
 }
@@ -27,16 +16,7 @@
 }
 
 .admin-review-page-top {
-  padding: 0 0 18px;
-}
-
-.admin-review-page-top h1 {
-  margin: 0;
-  color: var(--doke-color-primary, #245f91);
-  font-size: 1.5rem;
-  line-height: 1.2;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  margin-bottom: 14px;
 }
 
 .admin-review-layout {
@@ -51,26 +31,12 @@
   gap: 20px;
 }
 
-.admin-review-card,
-.admin-review-state {
-  border: 0;
-  border-radius: var(--admin-review-card-radius);
-  background: var(--doke-surface, #fff);
-  box-shadow: var(--admin-review-surface-shadow);
-}
-
 .admin-review-card {
-  padding: 24px;
+  padding: 16px;
 }
 
 .admin-review-card header {
-  margin-bottom: 20px;
-}
-
-.admin-review-card h2 {
-  margin: 0;
-  color: var(--doke-text, #173e60);
-  font-size: 1.25rem;
+  margin-bottom: 12px;
 }
 
 .admin-review-fields {
@@ -104,7 +70,7 @@
   border: 0;
   border-radius: var(--admin-review-evidence-radius);
   background: #fff;
-  box-shadow: var(--admin-review-control-shadow);
+  box-shadow: var(--doke-white-control-shadow);
   transition: transform 160ms ease, box-shadow 160ms ease;
 }
 
@@ -406,44 +372,6 @@ body.admin-decision-success-open {
   animation: admin-decision-success-progress 280ms cubic-bezier(0.45, 0, 0.2, 1) forwards;
 }
 
-/* Protected review guard and data preparation. */
-.admin-review-pending {
-  display: grid;
-  min-height: clamp(220px, 42vh, 420px);
-  place-items: center;
-  width: 100%;
-}
-
-.admin-review-pending__surface {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: min(100%, 460px);
-  padding: 18px 20px;
-  border: 1px solid rgba(42, 95, 144, 0.1);
-  border-radius: var(--admin-review-card-radius);
-  background: #fff;
-  box-shadow: var(--admin-review-surface-shadow);
-}
-
-.admin-review-pending__copy {
-  display: grid;
-  gap: 3px;
-  min-width: 0;
-}
-
-.admin-review-pending__copy strong {
-  color: var(--doke-text, #162536);
-  font-size: 0.96rem;
-  font-weight: 700;
-}
-
-.admin-review-pending__copy span {
-  color: var(--doke-text-muted, #64748b);
-  font-size: 0.84rem;
-  line-height: 1.5;
-}
-
 .admin-review-pending[hidden],
 .admin-review-state--error[hidden],
 [data-admin-review-content][hidden] {
@@ -484,19 +412,6 @@ body.admin-decision-success-open {
 @media (max-width: 520px) {
   .admin-review-page {
     padding-top: 14px;
-  }
-
-  .admin-review-page-top {
-    padding-bottom: 14px;
-  }
-
-  .admin-review-card {
-    min-height: 180px;
-    border-radius: var(--admin-review-card-radius-compact);
-  }
-
-  .admin-review-card {
-    padding: 18px;
   }
 
   .admin-review-actions .doke-btn,

@@ -247,9 +247,9 @@
     return true;
   }
 
-  function dispatchShellAction(name) {
+  function dispatchShellAction(name, trigger) {
     document.dispatchEvent(new CustomEvent('doke:mobile-shell-action', {
-      detail: { action: name }
+      detail: { action: name, trigger: trigger }
     }));
   }
 
@@ -392,8 +392,8 @@
     if (name === 'search-link') return '<a class="doke-mobile-shell__quick-action" href="resultados.html" aria-label="Buscar">' + ICONS.search + '</a>';
     if (name === 'notifications') return '<a class="doke-mobile-shell__quick-action" href="notificacoes.html" aria-label="Notificações">' + ICONS.bell + '</a>';
     if (name === 'filters') return '<button class="doke-mobile-shell__quick-action" type="button" data-shell-filter aria-label="Abrir filtros">' + ICONS.sliders + '</button>';
-    if (name === 'community-code') return '<button class="doke-mobile-shell__quick-action" type="button" data-community-code-shell aria-label="Entrar por código">' + ICONS.communityCode + '</button>';
-    if (name === 'community-create') return '<button class="doke-mobile-shell__quick-action" type="button" data-community-create-shell aria-label="Criar comunidade">' + ICONS.plus + '</button>';
+    if (name === 'community-code') return '<button class="doke-mobile-shell__quick-action" type="button" data-community-code-shell aria-controls="community-code-modal" aria-expanded="false" aria-haspopup="dialog" aria-label="Entrar por código">' + ICONS.communityCode + '</button>';
+    if (name === 'community-create') return '<button class="doke-mobile-shell__quick-action" type="button" data-community-create-shell aria-controls="community-create-view" aria-expanded="false" aria-haspopup="dialog" aria-label="Criar comunidade">' + ICONS.plus + '</button>';
     if (name === 'wallet-search') return '<button class="doke-mobile-shell__quick-action" type="button" data-wallet-shell-search aria-label="Buscar no extrato">' + ICONS.search + '</button>';
     if (name === 'wallet-withdraw') return '<button class="doke-mobile-shell__quick-action" type="button" data-wallet-shell-withdraw aria-label="Sacar saldo">' + ICONS.withdraw + '</button>';
     return '';
@@ -772,16 +772,14 @@
     var communityCodeButton = shell.querySelector('[data-community-code-shell]');
     if (communityCodeButton) {
       communityCodeButton.addEventListener('click', function () {
-        if (clickFirst('[data-community-code-trigger]')) return;
-        dispatchShellAction('community-code');
+        dispatchShellAction('community-code', communityCodeButton);
       });
     }
 
     var communityCreateButton = shell.querySelector('[data-community-create-shell]');
     if (communityCreateButton) {
       communityCreateButton.addEventListener('click', function () {
-        if (clickFirst('[data-community-create]')) return;
-        dispatchShellAction('community-create');
+        dispatchShellAction('community-create', communityCreateButton);
       });
     }
 

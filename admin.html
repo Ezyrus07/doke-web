@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
   <script defer src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
-  <link href="assets/css/pages/admin-foundation.css?v=20261214-admin-v3" rel="stylesheet" />
+  <link href="assets/css/pages/admin-foundation.css?v=20261215-admin-skeleton-v1" rel="stylesheet" />
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script defer src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
@@ -28,9 +28,6 @@
       <header aria-label="Atalhos e contexto do admin" class="app-header app-header--admin home-side-meta" data-app-header data-header-contract="app-header" data-header-variant="contextual" data-header-family="contextual">
         <div class="app-header__inner" data-header-inner>
           <div class="home-side-meta__group home-side-meta__group--primary app-header__group app-header__group--primary" data-header-slot="primary">
-            <button aria-expanded="false" aria-haspopup="dialog" aria-label="Abrir menu lateral" class="home-side-meta__tablet-menu" data-mobile-home-menu-open type="button">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16"></path><path d="M4 12h16"></path><path d="M4 17h16"></path></svg>
-            </button>
             <button aria-label="Buscar no painel admin" class="home-side-meta__search" type="button">
               <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="5.75"></circle><path d="m16 16 4 4"></path></svg>
             </button>
@@ -54,27 +51,11 @@
               <button class="page-header-context__action doke-btn" data-admin-tab="audit" type="button" aria-pressed="false">
                 <span>Auditoria</span>
               </button>
-              <button class="page-header-context__action doke-btn" data-header-nav="admin-pedidos-operacao.html" type="button" aria-pressed="false">
-                <span>Operação</span>
-              </button>
             </div>
           </div>
           <div class="home-side-meta__group home-side-meta__group--secondary app-header__group app-header__group--secondary" data-header-slot="actions">
-            <button aria-label="Pedidos" class="home-side-meta__alert" data-header-nav="pedidos.html" type="button">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 5.5h12v13H6z"></path><path d="M9 9h6"></path><path d="M9 12h6"></path><path d="M9 15h4"></path></svg>
-            </button>
-            <button aria-label="Carteira" class="home-side-meta__alert" data-header-nav="carteira.html" type="button">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3.8" y="6.5" width="16.4" height="11" rx="2.4"></rect><path d="M6 9.5h12"></path><path d="M15.2 13.2h2"></path></svg>
-            </button>
-            <button aria-label="Notificações" class="home-side-meta__alert" data-header-nav="notificacoes.html" type="button">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4.75a4 4 0 0 0-4 4v2.1c0 .7-.24 1.38-.68 1.92L5.9 14.5h12.2l-1.42-1.73a3 3 0 0 1-.68-1.92v-2.1a4 4 0 0 0-4-4Z"></path><path d="M10 17.2a2.3 2.3 0 0 0 4 0"></path></svg>
-            </button>
-            <div class="home-side-meta__profile-wrap">
-              <button aria-expanded="false" aria-haspopup="true" aria-label="Abrir menu da conta" class="home-side-meta__profile" data-home-profile-menu-toggle type="button">
-                <span class="home-side-meta__avatar doke-avatar">DK</span>
-                <span class="home-side-meta__identity"><strong>Entrar</strong><span>Conta</span></span>
-              </button>
-            </div>
+            <button class="doke-btn doke-btn--secondary" data-header-nav="admin-pedidos-operacao.html" type="button">Operação</button>
+            <button class="doke-btn doke-btn--ghost" type="button" data-auth-logout>Sair</button>
           </div>
         </div>
       </header>
@@ -82,12 +63,20 @@
       <main class="page__content doke-page">
         <div class="page__content-inner container app-shell-page__workspace app-shell-page__workspace--clean admin-shell-content doke-page-shell doke-page-stack">
           <section class="admin-page doke-page-section" aria-label="Painel administrativo" data-admin-root data-state-boundary="admin" data-view-state="guard-pending" aria-busy="true">
-            <section class="admin-access-pending doke-state-region--pending" data-admin-access-pending role="status" aria-live="polite">
-              <div class="admin-access-pending__surface">
-                <span class="doke-loading-spinner doke-loading-spinner--sm" aria-hidden="true"></span>
-                <div class="admin-access-pending__copy">
-                  <strong data-admin-access-pending-title>Validando acesso administrativo</strong>
-                  <span data-admin-access-pending-message>Confirmando sua sessão e permissões de suporte.</span>
+            <section class="admin-access-pending doke-state-region--pending" data-admin-access-pending>
+              <div class="admin-hydration__status" role="status">
+                <strong data-admin-access-pending-title>Validando acesso administrativo</strong>
+                <span data-admin-access-pending-message>Confirmando sua sessão e permissões de suporte.</span>
+              </div>
+              <div class="admin-hydration admin-hydration--queue" data-admin-access-skeleton aria-hidden="true">
+                <span class="doke-skeleton-line admin-hydration__title"></span>
+                <div class="admin-hydration__layout">
+                  <div class="admin-hydration__panel" data-doke-skeleton-surface>
+                    <span class="doke-skeleton-line"></span>
+                    <span class="doke-skeleton-line"></span>
+                    <span class="doke-skeleton-line"></span>
+                    <span class="doke-skeleton-line"></span>
+                  </div>
                 </div>
               </div>
             </section>
@@ -114,6 +103,7 @@
             </section>
 
             <div data-admin-dashboard data-admin-access-ready hidden>
+              <header class="admin-workspace-heading"><h1 class="admin-workspace-title">Painel administrativo</h1></header>
               <div class="admin-main">
                   <section class="admin-panel admin-panel--service-reviews" aria-labelledby="admin-service-reviews-title" data-admin-view="services">
                     <div class="admin-panel__header">
@@ -278,7 +268,7 @@
   <script defer src="assets/js/services/wallet-service.js?v=20261214-marca-v2"></script>
   <script defer src="assets/js/services/notification-service.js?v=20261214-marca-v2"></script>
   <script defer src="assets/js/pages/admin-experience.js?v=20260714-admin-lifecycle-v1"></script>
-  <script defer src="assets/js/pages/admin-service-moderation.js?v=20261214-admin-v3"></script>
+  <script defer src="assets/js/pages/admin-service-moderation.js?v=20261215-admin-skeleton-v1"></script>
   <script defer src="assets/js/pages/admin.js?v=20261214-admin-v3"></script>
   <script defer src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
   <script defer src="assets/js/ui/mobile-drawer-standard.js?v=20261212-old-review-removed-v1"></script>

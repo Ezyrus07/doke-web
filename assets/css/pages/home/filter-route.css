@@ -1,8 +1,4 @@
-/* v26: filters from home route to the results page. Keep the home clean; filtering happens in resultados.html. */
+/* Home filter triggers open the panel controlled by home/filters.js. */
 body.home-index-shell :is([data-more-filters-toggle], .filter-toggle, .btn-toggle-filtros) {
   cursor: pointer;
-}
-
-body.home-index-shell .more-filters.more-filters--section[data-more-filters-panel] {
-  display: none;
 }

@@ -109,17 +109,14 @@ const expectations = {
     ['charge-modal__actions', ['doke-modal-actions']]
   ],
   'comunidade.html': [
-    ['community-action-modal__dialog--code', ['doke-modal-surface', 'doke-modal-surface--compact']],
+    ['community-entry-dialog', ['doke-system-dialog']],
     ['community-action-modal__header', ['doke-modal-header']],
     ['community-action-modal__actions', ['doke-modal-actions']]
   ],
   'orcamento.html': [
-    ['address-modal__dialog', ['doke-modal-surface', 'doke-modal-surface--form']],
-    ['budget-success-modal__dialog', ['doke-modal-surface', 'doke-modal-surface--feedback']],
-    ['address-modal__actions', ['doke-modal-actions']]
+    ['budget-success-modal__dialog', ['doke-modal-surface', 'doke-modal-surface--feedback']]
   ],
   'resultados.html': [
-    ['ui-modal__dialog', ['doke-modal-surface', 'doke-modal-surface--compact']],
     ['before-after-preview__dialog', ['doke-modal-surface', 'doke-modal-surface--media']],
     ['worker-preview__stage', ['doke-modal-surface', 'doke-modal-surface--media']]
   ],
@@ -129,13 +126,14 @@ const expectations = {
     ['news-detail-modal__actions', ['doke-modal-actions']]
   ],
   'pagamento-profissional.html': [
-    ['payment-submit-state__card', ['doke-modal-surface', 'doke-modal-surface--feedback']],
+    ['doke-system-dialog', ['doke-system-dialog']],
     ['payment-finish-modal__card', ['doke-modal-surface', 'doke-modal-surface--feedback']],
     ['payment-finish-actions', ['doke-modal-actions']]
   ],
   'anunciar-servico.html': [
-    ['post-service-submit-state__card', ['doke-modal-surface', 'doke-modal-surface--feedback']],
-    ['post-service-submit-state__actions', ['doke-modal-actions']]
+    ['doke-system-dialog__surface', ['doke-system-dialog__surface']],
+    ['doke-system-dialog__title', ['doke-system-dialog__title']],
+    ['doke-system-dialog__actions', ['doke-system-dialog__actions']]
   ],
   'tornar-profissional.html': [
     ['doke-system-dialog', ['doke-system-dialog']]

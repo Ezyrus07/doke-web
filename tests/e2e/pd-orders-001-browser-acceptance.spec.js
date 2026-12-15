@@ -3,6 +3,7 @@ const { test, expect } = require('@playwright/test');
 const viewports = [
   { name: 'desktop', width: 1366, height: 768, isMobile: false, hasTouch: false },
   { name: 'tablet-820', width: 820, height: 1180, isMobile: false, hasTouch: true },
+  { name: 'tablet-810', width: 810, height: 1080, isMobile: false, hasTouch: true },
   { name: 'tablet-608', width: 608, height: 926, isMobile: false, hasTouch: true },
   { name: 'mobile', width: 390, height: 844, isMobile: true, hasTouch: true },
 ];
@@ -40,8 +41,19 @@ function fixtureFor(role) {
   };
 }
 
-async function bootOrders(page, role) {
+async function bootOrders(page, role, { withCancelled = false } = {}) {
   const fixture = fixtureFor(role);
+  if (withCancelled) {
+    const [pending] = fixture.orders;
+    if (role === 'client') pending.status = 'quoted';
+    fixture.orders.push({
+      ...pending,
+      id: `pd_orders_${role}_cancelled`,
+      serviceTitle: 'Instalação cancelada',
+      status: 'cancelled',
+      cancelledAt: '2026-10-02T12:00:00.000Z',
+    });
+  }
   await page.addInitScript(({ user, orders }) => {
     localStorage.setItem('doke.auth.session.v1', JSON.stringify({ user }));
     localStorage.setItem('doke.orders.local.v1', JSON.stringify(orders));
@@ -71,6 +83,7 @@ async function readState(page) {
       && getComputedStyle(node).visibility !== 'hidden';
 
     const quickFilters = [...document.querySelectorAll('[data-orders-quick-filters] [data-filter]')]
+      .filter(visible)
       .map((button) => button.querySelector('span')?.textContent?.trim() || '');
 
     return {
@@ -116,8 +129,40 @@ for (const viewport of viewports) {
         expect(state.overflow).toBeLessThanOrEqual(1);
 
         expect(state.quickFilters).toEqual(['Todos', 'Aguardando você', 'Concluídos']);
+        await expect(page.locator('[data-orders-quick-filters] [data-filter="cancelled"]')).toBeHidden();
         expect(state.plannerVisible).toBe(false);
         expect(state.agendaVisible).toBe(false);
+      });
+
+      test('only shows Cancelados when applicable and filters without losing keyboard focus', async ({ page }) => {
+        await bootOrders(page, role, { withCancelled: true });
+        const filters = page.locator('[data-orders-quick-filters]');
+        const visibleCards = page.locator('.orders-list .order-card:not([hidden])');
+        const cancelled = filters.locator('[data-filter="cancelled"]');
+        await expect(cancelled).toBeVisible();
+        await expect(cancelled).toBeEnabled();
+        await expect(visibleCards).toHaveCount(3);
+
+        await cancelled.focus();
+        await page.keyboard.press('Enter');
+        await expect(cancelled).toBeFocused();
+        await expect(cancelled).toHaveAttribute('aria-pressed', 'true');
+        await expect(visibleCards).toHaveCount(1);
+        await expect(visibleCards).toHaveAttribute('data-status', 'cancelled');
+
+        await filters.locator('[data-filter="completed"]').click();
+        await expect(cancelled).toHaveAttribute('aria-pressed', 'false');
+        await expect(visibleCards).toHaveCount(1);
+        await expect(visibleCards).toHaveAttribute('data-status', 'completed');
+
+        await filters.locator('[data-filter="action"]').click();
+        await expect(visibleCards).toHaveCount(1);
+        await expect(visibleCards).toHaveAttribute('data-needs-you', 'true');
+        await expect(visibleCards).toHaveAttribute('data-status', role === 'client' ? 'quoted' : 'pending');
+
+        await filters.locator('[data-filter="all"]').click();
+        await expect(visibleCards).toHaveCount(3);
+        await expect(filters.locator('[aria-pressed="true"]')).toHaveAttribute('data-filter', 'all');
       });
     });
   }

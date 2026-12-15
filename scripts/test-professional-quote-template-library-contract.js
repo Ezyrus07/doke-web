@@ -54,7 +54,9 @@ check(accessFixMigration.includes("u.role = 'professional'") && accessFixMigrati
 check(!accessFixMigration.includes('create or replace function public.is_active_verified_professional'), 'helper de autorização não pode ser exposto no schema público');
 
 check(css.includes('.quote-personal-templates') && css.includes('.quote-personal-template-card'), 'contrato visual da biblioteca pessoal ausente');
-check(css.includes('.quote-template-name-dialog'), 'contrato visual do modal de nome ausente');
+const nameDialog = html.match(/<dialog\b[^>]*data-personal-template-dialog(?=[\s>])[^>]*>[\s\S]*?<\/dialog>/)?.[0] || '';
+check(nameDialog.includes('class="doke-system-dialog"'), 'modal de nome deve usar a janela do sistema');
+check(nameDialog.includes('doke-system-dialog__surface--wide') && nameDialog.includes('doke-system-dialog__actions'), 'modal de nome deve usar o formulário e o rodapé do sistema');
 
 if (failures.length) {
   console.error('[professional-quote-template-library-contract] falhou');

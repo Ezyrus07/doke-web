@@ -1162,11 +1162,7 @@
       document.documentElement?.style.removeProperty(property);
       document.body?.style.removeProperty(property);
     });
-    document.querySelectorAll("[data-message-completion-modal]").forEach((modal) => {
-      modal.hidden = true;
-      modal.setAttribute("aria-hidden", "true");
-    });
-    document.querySelectorAll("[data-charge-modal][open], [data-image-lightbox][open]").forEach((dialog) => {
+    document.querySelectorAll("[data-charge-modal][open], [data-image-lightbox][open], [data-message-completion-modal][open]").forEach((dialog) => {
       try { dialog.close(); } catch (error) { dialog.removeAttribute("open"); }
     });
   };
@@ -1317,6 +1313,7 @@
     const composerInput = root.querySelector("[data-messages-composer-input]");
     const backButton = root.querySelector("[data-messages-back]");
     const threadActions = root.querySelector(".messages-thread__actions");
+    const threadOrderDetail = root.querySelector("[data-messages-thread-order-detail]");
     const chargeButton = root.querySelector("[data-messages-charge]");
     const threadCallToggle = root.querySelector("[data-thread-call-toggle]");
     const threadVideoCallButton = root.querySelector("[data-thread-video-call]");
@@ -1378,7 +1375,7 @@
     const completionReview = document.querySelector("[data-message-completion-review]");
     const completionError = document.querySelector("[data-message-completion-error]");
     const completionNote = document.querySelector("[data-message-completion-note]");
-    const completionIssueLink = document.querySelector("[data-message-completion-issue]");
+    const completionIssueButton = document.querySelector("[data-message-completion-issue]");
     const mobileControls = root.querySelector("[data-messages-mobile-controls]") || root.querySelector(".messages-header-controls:not(.messages-header-controls--desktop)");
     const desktopControls = root.querySelector("[data-messages-desktop-controls]");
     const mobileFiltersPanel = root.querySelector("[data-messages-filters-panel]");
@@ -1537,6 +1534,7 @@
     };
 
     let pendingCompletion = null;
+    let completionOverlay = null;
 
     messagesList?.setAttribute("role", "listbox");
     messagesList?.setAttribute("aria-multiselectable", "false");
@@ -1631,7 +1629,7 @@
       return Promise.resolve(null);
     };
 
-    const requestIssueReport = (conversation, trigger) => {
+    const requestIssueReport = (conversation, message, trigger, signal) => {
       const orderTitle = conversation?.order?.title || conversation?.order?.serviceTitle || conversation?.orderTitle || "";
       if (window.DokeIssueReportDialog && typeof window.DokeIssueReportDialog.request === "function") {
         return window.DokeIssueReportDialog.request({
@@ -1639,7 +1637,9 @@
           orderTitle,
           title: "Relatar problema",
           text: "Conte o que aconteceu. O repasse ficará pausado enquanto o pedido é analisado.",
-          submitLabel: "Enviar relato"
+          submitLabel: "Enviar relato",
+          signal,
+          onSubmit: (report) => submitIssueReport(conversation, message, report)
         });
       }
       showCopyToast("Não foi possível abrir o relato. Recarregue a página e tente novamente.");
@@ -1664,11 +1664,11 @@
       });
     };
 
-    let activeOrderDetailTrigger = null;
+    let activeOrderDetail = null;
+    let orderDetailOverlay = null;
 
     const orderDetailIcons = {
       close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>',
-      action: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16v10H8.2L4 20V6.5Z"></path><path d="M8 10h8"></path><path d="M8 13h5"></path></svg>',
       check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>',
       chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16v10H8.2L4 20V6.5Z"></path><path d="M8 10h8"></path><path d="M8 13h5"></path></svg>',
     };
@@ -1677,26 +1677,34 @@
       let layer = document.querySelector("[data-messages-order-detail-layer]");
       if (layer) return layer;
 
-      // Mesmo desenho dos detalhes em Pedidos: janela modal sobre a página, com o fundo do contrato de modal.
       layer = document.createElement("dialog");
-      layer.className = "orders-detail-page doke-native-overlay";
-      layer.addEventListener("cancel", (event) => event.preventDefault());
+      layer.className = "doke-system-dialog";
+      layer.addEventListener("cancel", (event) => {
+        event.preventDefault();
+        closeMessagesOrderDetail();
+      }, { signal: drawerController.signal });
+      let pressedBackdrop = false;
+      layer.addEventListener("pointerdown", (event) => {
+        pressedBackdrop = event.target === layer;
+      }, { signal: drawerController.signal });
+      layer.addEventListener("click", (event) => {
+        if (event.target.closest("[data-messages-order-detail-close]") || (pressedBackdrop && event.target === layer)) {
+          closeMessagesOrderDetail();
+        }
+        pressedBackdrop = false;
+      }, { signal: drawerController.signal });
       layer.dataset.messagesOrderDetailLayer = "true";
-      layer.hidden = true;
-      layer.setAttribute("aria-hidden", "true");
       layer.setAttribute("aria-labelledby", "messages-order-detail-title");
+      layer.setAttribute("aria-describedby", "messages-order-detail-description");
       layer.innerHTML = `
-        <div class="orders-detail-modal">
-        <button class="orders-detail-drawer__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-messages-order-detail-close aria-label="Fechar detalhes do pedido">${orderDetailIcons.close}</button>
-        <section class="orders-detail-content" role="region" aria-labelledby="messages-order-detail-title" tabindex="-1">
-          <header class="orders-detail-drawer__header">
-            <div>
-              <h2 class="orders-detail-drawer__title" id="messages-order-detail-title" data-detail-title></h2>
-              <p class="orders-detail-drawer__subtitle" data-detail-subtitle></p>
-            </div>
+        <section class="doke-system-dialog__surface doke-system-dialog__surface--wide doke-system-dialog__surface--scrollable">
+          <header class="doke-system-dialog__header">
+            <h2 class="doke-system-dialog__title" id="messages-order-detail-title" tabindex="-1" data-detail-title></h2>
+            <button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-messages-order-detail-close aria-label="Fechar detalhes do pedido">${orderDetailIcons.close}</button>
           </header>
+          <p class="doke-system-dialog__message" id="messages-order-detail-description" data-detail-subtitle></p>
 
-          <div class="orders-detail-page__body">
+          <div class="doke-system-dialog__body" role="region" aria-label="Informações do pedido" tabindex="0">
             <section class="orders-detail-section">
               <span class="orders-detail-section__eyebrow">Próxima ação</span>
               <div class="orders-detail-action" data-detail-action>
@@ -1748,14 +1756,12 @@
               <div class="orders-detail-timeline" data-detail-timeline></div>
             </section>
           </div>
-            <div class="orders-detail-page__actions" role="group" aria-label="Ações do pedido">
-              <button class="orders-detail-actions__button orders-detail-actions__button--primary doke-btn doke-btn--primary" type="button" data-messages-order-detail-close>
-                ${orderDetailIcons.chat}<span>Voltar para conversa</span>
-              </button>
-            </div>
-
+          <footer class="doke-system-dialog__actions">
+            <button class="doke-btn doke-btn--outline" type="button" data-messages-order-detail-close>
+              ${orderDetailIcons.chat}<span>Voltar para conversa</span>
+            </button>
+          </footer>
         </section>
-        </div>
       `;
 
       document.body.appendChild(layer);
@@ -2186,27 +2192,43 @@
 
     const openMessagesOrderDetail = (trigger) => {
       const conversation = conversations[activeId];
-      if (!conversation) return;
+      if (!conversation?.order?.id && !conversation?.orderId) return;
       const layer = createMessagesOrderDetailLayer();
-      const content = layer.querySelector(".orders-detail-content");
-      activeOrderDetailTrigger = trigger || null;
+      if (layer.open) return;
+      const title = layer.querySelector("[data-detail-title]");
+      activeOrderDetail = { trigger, conversationId: activeId };
       renderMessagesOrderDetail(layer, getMessagesOrderDetails(conversation), conversation);
-      layer.hidden = false;
       layer.removeAttribute("aria-hidden");
       document.body.classList.add("orders-detail-open");
-      if (!layer.open) layer.showModal();
-      content?.focus({ preventScroll: true });
+      layer.showModal();
+      const overlay = window.Doke?.overlayExperience;
+      orderDetailOverlay = overlay?.open({
+        id: "messages-order-detail",
+        root: layer,
+        surface: layer.querySelector(".doke-system-dialog__surface"),
+        trigger,
+        initialFocus: title,
+        onRequestClose: ({ reason }) => closeMessagesOrderDetail({
+          restoreFocus: reason !== overlay.closeReasons.ROUTE_CHANGE
+        })
+      });
+      title?.focus({ preventScroll: true });
     };
 
-    const closeMessagesOrderDetail = () => {
+    const closeMessagesOrderDetail = ({ restoreFocus = true } = {}) => {
       const layer = document.querySelector("[data-messages-order-detail-layer]");
-      if (!layer) return;
-      if (layer.open) layer.close();
-      layer.hidden = true;
-      layer.setAttribute("aria-hidden", "true");
+      if (!layer?.open) return;
+      const opened = activeOrderDetail;
+      activeOrderDetail = null;
+      layer.close();
+      orderDetailOverlay?.close({ restoreFocus: false });
+      orderDetailOverlay = null;
       document.body.classList.remove("orders-detail-open");
-      activeOrderDetailTrigger?.focus?.({ preventScroll: true });
-      activeOrderDetailTrigger = null;
+      if (!restoreFocus || opened?.conversationId !== activeId) return;
+      const isVisible = (node) => node?.isConnected && !node.disabled && node.getClientRects().length > 0;
+      const inlineAction = threadBody?.querySelector("[data-messages-order-context] [data-messages-open-order-detail]");
+      const target = [opened.trigger, threadOrderDetail, inlineAction, threadContact].find(isVisible);
+      target?.focus({ preventScroll: true });
     };
 
     const renderDisputeTimelineEvent = (conversation) => {
@@ -2391,12 +2413,13 @@
               ${attachmentCount ? `<div><dt>Anexos</dt><dd>${attachmentCount} arquivo${attachmentCount === 1 ? '' : 's'}</dd></div>` : ``}
             </dl>
             ${included.length ? `<div class="messages-order-card__included"><strong>Incluído no serviço</strong><span>${included.map(escapeHtml).join(' • ')}</span></div>` : ``}
-            <div class="messages-order-card__actions doke-order-card__actions">
-              <button class="messages-order-card__button messages-order-card__button--ghost doke-btn doke-btn--ghost" type="button" data-messages-open-order-detail>Ver detalhes</button>
-              ${canCancelBeforePayment ? `<button class="messages-order-card__button doke-btn doke-btn--ghost" type="button" data-messages-cancel-order>Cancelar pedido</button>` : ""}
-            </div>
+            ${canCancelBeforePayment ? `<div class="messages-order-card__actions doke-order-card__actions"><button class="messages-order-card__button doke-btn doke-btn--ghost" type="button" data-messages-cancel-order>Cancelar pedido</button></div>` : ""}
           </div>
         </details>
+        ${order.id || conversation.orderId ? `
+        <div class="messages-order-card__actions messages-order-card__detail-actions doke-order-card__actions">
+          <button class="messages-order-card__button messages-order-card__button--ghost doke-btn doke-btn--ghost" type="button" data-messages-open-order-detail aria-haspopup="dialog">Ver detalhes</button>
+        </div>` : ""}
         ${pendingNotice ? `<p class="messages-order-card__notice">${escapeHtml(pendingNotice)}</p>` : ``}
         ${disputePresentation ? `
         <div class="messages-dispute-notice" data-messages-dispute-state="${escapeHtml(disputePresentation.state)}">
@@ -2881,6 +2904,7 @@
       setAvailable(threadCallToggle, false);
       setAvailable(threadVideoCallButton, false);
       setAvailable(threadMoreToggle, hasMore);
+      setAvailable(threadOrderDetail, hasOrderContext && !isMobileRoomViewport());
       if (!hasMore && threadMoreMenu) closeThreadMoreMenu();
       if (threadActions) {
         const visible = hasOrderContext || hasMore || canUseChargeAction(conversation);
@@ -3956,12 +3980,15 @@
 
 
     const setCompletionPanel = (panelName) => {
-      if (completionModal) completionModal.dataset.completionState = panelName;
       completionPanels.forEach((panel) => {
-        const active = panel.dataset.messageCompletionPanel === panelName;
-        panel.hidden = !active;
-        panel.classList.toggle('is-active', active);
+        panel.hidden = panel.dataset.messageCompletionPanel !== panelName;
       });
+      const success = panelName === 'success';
+      const title = completionModal.querySelector('#messages-completion-title');
+      title.textContent = success ? 'Pedido finalizado' : 'Confirmar conclusão';
+      completionModal.setAttribute('aria-describedby', success
+        ? 'messages-completion-success-description' : 'messages-completion-description');
+      if (success && completionModal.open) title.focus({ preventScroll: true });
     };
 
     const setCompletionText = (selector, value) => {
@@ -3988,10 +4015,6 @@
       setCompletionText('[data-completion-provider-name]', providerName);
       setCompletionText('[data-completion-amount]', amount);
       setCompletionText('[data-completion-order-code]', orderCode);
-      if (completionIssueLink) {
-        const orderId = order.id || conversation?.orderId || '';
-        completionIssueLink.href = orderId ? `pedidos.html?order=${encodeURIComponent(orderId)}&action=report_problem` : activeId ? `mensagens.html?conversation=${encodeURIComponent(activeId)}` : 'mensagens.html';
-      }
       if (completionNote) completionNote.value = '';
       if (completionConfirm) completionConfirm.checked = true;
       if (completionError) {
@@ -4000,25 +4023,62 @@
       }
     };
 
-    const openCompletionModal = (index, message) => {
+    const showCompletionSurface = (focusTarget) => {
+      completionModal.showModal();
+      document.body.classList.add('messages-completion-modal-open');
+      completionOverlay = window.Doke?.overlayExperience?.open({
+        id: 'messages-order-completion',
+        root: completionModal,
+        surface: completionModal.querySelector('.doke-system-dialog__surface'),
+        trigger: pendingCompletion?.trigger,
+        initialFocus: () => focusTarget,
+        onRequestClose: () => closeCompletionModal()
+      });
+      focusTarget?.focus({ preventScroll: true });
+    };
+
+    const hideCompletionSurface = () => {
+      if (completionModal?.open) completionModal.close();
+      completionOverlay?.close({ restoreFocus: false });
+      completionOverlay = null;
+      document.body.classList.remove('messages-completion-modal-open');
+    };
+
+    const restoreCompletionFocus = (context) => {
+      if (!context || drawerController.signal.aborted || context.conversationId !== activeId || !root.isConnected) return;
+      if (context.trigger?.isConnected && !context.trigger.disabled && context.trigger.getClientRects().length) {
+        context.trigger.focus({ preventScroll: true });
+        return;
+      }
+      const messages = conversations[activeId]?.messages || [];
+      const index = messages.findIndex((message) => (message.id || message.messageId) === context.messageId);
+      const bubble = index < 0 ? null : threadBody?.querySelector(`[data-message-bubble][data-message-index="${index}"]`);
+      const target = bubble?.querySelector('[data-message-complete], [data-message-review]') || bubble || threadContact;
+      target?.focus({ preventScroll: true });
+    };
+
+    const openCompletionModal = (index, message, trigger) => {
       const conversation = conversations[activeId];
       if (!completionModal || !conversation || !message) return false;
-      pendingCompletion = { conversationId: activeId, messageIndex: index };
+      if (pendingCompletion) return true;
+      pendingCompletion = { conversationId: activeId, messageIndex: index, messageId: message.id || message.messageId, trigger };
       populateCompletionModal(conversation, message);
       setCompletionPanel('confirm');
-      completionModal.hidden = false;
-      completionModal.setAttribute('aria-hidden', 'false');
-      document.body.classList.add('messages-completion-modal-open');
-      completionConfirm?.focus?.({ preventScroll: true });
+      showCompletionSurface(completionConfirm);
       return true;
     };
 
     const closeCompletionModal = () => {
-      if (!completionModal) return;
-      completionModal.hidden = true;
-      completionModal.setAttribute('aria-hidden', 'true');
-      document.body.classList.remove('messages-completion-modal-open');
+      if (!pendingCompletion || completionSubmit?.disabled) return;
+      const context = pendingCompletion;
+      pendingCompletion = null;
+      hideCompletionSurface();
+      restoreCompletionFocus(context);
     };
+    addRouteCleanup(() => {
+      pendingCompletion = null;
+      hideCompletionSurface();
+    });
 
     const requestChargeCompletion = (conversationId, messageIndex) => {
       const conversation = conversations[conversationId];
@@ -4502,23 +4562,9 @@
     root.addEventListener("click", handleOrderActionClick);
     addRouteCleanup(() => root.removeEventListener("click", handleOrderActionClick));
 
-    const handleOrderDetailDocumentClick = (event) => {
-      const closeButton = event.target.closest("[data-messages-order-detail-close]");
-      if (!closeButton && !event.target.matches?.("dialog[data-messages-order-detail-layer]")) return;
-      event.preventDefault();
-      closeMessagesOrderDetail();
-    };
-
-    const handleOrderDetailKeydown = (event) => {
-      if (event.key === "Escape") closeMessagesOrderDetail();
-    };
-
-    document.addEventListener("click", handleOrderDetailDocumentClick);
-    document.addEventListener("keydown", handleOrderDetailKeydown);
     addRouteCleanup(() => {
-      document.removeEventListener("click", handleOrderDetailDocumentClick);
-      document.removeEventListener("keydown", handleOrderDetailKeydown);
-      closeMessagesOrderDetail();
+      closeMessagesOrderDetail({ restoreFocus: false });
+      document.querySelector("[data-messages-order-detail-layer]")?.remove();
     });
 
     const toggleConversationSelectedByItem = (item) => {
@@ -5160,7 +5206,7 @@
         const currentMessage = conversation?.messages?.[index];
         if (!currentMessage || !isChargeMessage(conversation, currentMessage)) return;
 
-        if (!openCompletionModal(index, currentMessage)) {
+        if (!openCompletionModal(index, currentMessage, completeButton)) {
           completeButton.disabled = true;
           completeButton.setAttribute('aria-busy', 'true');
           completeButton.textContent = 'Finalizando...';
@@ -5608,16 +5654,17 @@
 
 
     completionCloseButtons.forEach((button) => {
-      button.addEventListener('click', closeCompletionModal);
+      button.addEventListener('click', closeCompletionModal, { signal: drawerController.signal });
     });
 
     completionConfirm?.addEventListener('change', () => {
       if (completionError) completionError.hidden = true;
-    });
+    }, { signal: drawerController.signal });
 
-    completionIssueLink?.addEventListener('click', (event) => {
-      event.preventDefault();
-      const contextId = pendingCompletion?.conversationId || activeId;
+    completionIssueButton?.addEventListener('click', async () => {
+      const context = pendingCompletion;
+      if (!context || completionSubmit?.disabled) return;
+      const contextId = context.conversationId;
       const conversation = conversations[contextId];
       const message = pendingCompletion?.message || conversation?.messages?.[pendingCompletion?.messageIndex ?? -1] || getLatestChargeMessage(contextId);
       if (!conversation) {
@@ -5625,29 +5672,35 @@
         return;
       }
 
-      requestIssueReport(conversation, completionIssueLink).then((report) => {
-        if (!report) return;
-        completionIssueLink.setAttribute('aria-busy', 'true');
-        completionIssueLink.textContent = 'Enviando...';
-        submitIssueReport(conversation, message, report)
-          .then(() => {
-            closeCompletionModal();
-            refreshAuthorizedConversationSurface({ preferRequested: true });
-            if (contextId && conversations[contextId]) renderThread(contextId, { scrollTo: 'start', openOnMobile: true });
-            showCopyToast('Relato enviado. O pedido entrou em contestação.');
-          })
-          .catch((error) => showCopyToast(error?.message || 'Não foi possível enviar o relato.'))
-          .finally(() => {
-            completionIssueLink.removeAttribute('aria-busy');
-            completionIssueLink.textContent = 'Tenho um problema';
-          });
-      });
-    });
+      hideCompletionSurface();
+      try {
+        const report = await requestIssueReport(conversation, message, context.trigger, drawerController.signal);
+        if (!report || pendingCompletion !== context) return;
+        pendingCompletion = null;
+        await refreshAuthorizedConversationSurface({ preferRequested: true });
+        if (!drawerController.signal.aborted && activeId === contextId && conversations[contextId]) {
+          renderThread(contextId, { scrollTo: 'start', openOnMobile: true });
+        }
+        restoreCompletionFocus(context);
+        showCopyToast('Relato enviado. O pedido entrou em contestação.');
+      } catch (error) {
+        if (pendingCompletion === context) showCopyToast(error?.message || 'Não foi possível enviar o relato.');
+      } finally {
+        if (!drawerController.signal.aborted && pendingCompletion === context) {
+          if (activeId === contextId) showCompletionSurface(completionIssueButton);
+          else pendingCompletion = null;
+        }
+      }
+    }, { signal: drawerController.signal });
 
     completionSubmit?.addEventListener('click', () => {
-      if (!pendingCompletion) return;
+      const context = pendingCompletion;
+      if (!context || completionSubmit.disabled) return;
       if (completionConfirm && !completionConfirm.checked) {
-        if (completionError) completionError.hidden = false;
+        if (completionError) {
+          completionError.textContent = 'Confirme que o serviço foi concluído para continuar.';
+          completionError.hidden = false;
+        }
         completionConfirm.focus();
         return;
       }
@@ -5656,13 +5709,14 @@
       completionSubmit.setAttribute('aria-busy', 'true');
       completionSubmit.textContent = 'Confirmando...';
 
-      completeChargeMessage(pendingCompletion.conversationId, pendingCompletion.messageIndex)
+      completeChargeMessage(context.conversationId, context.messageIndex)
         .then((message) => {
+          if (pendingCompletion !== context) return;
           setCompletionPanel('success');
-          pendingCompletion.message = message;
+          context.message = message;
         })
         .catch((error) => {
-          if (completionError) {
+          if (completionError && pendingCompletion === context) {
             completionError.textContent = error?.message || 'Não foi possível finalizar o pedido.';
             completionError.hidden = false;
           }
@@ -5672,22 +5726,33 @@
           completionSubmit.removeAttribute('aria-busy');
           completionSubmit.textContent = 'Confirmar conclusão';
         });
-    });
+    }, { signal: drawerController.signal });
 
-    completionReview?.addEventListener('click', () => {
+    completionReview?.addEventListener('click', async () => {
+      const context = pendingCompletion;
       const currentMessage = pendingCompletion?.message
         || conversations[pendingCompletion?.conversationId || activeId]?.messages?.[pendingCompletion?.messageIndex ?? -1];
       const conversationId = pendingCompletion?.conversationId || activeId;
-      if (currentMessage) reviewOrder(conversations[conversationId]?.order?.id || conversations[conversationId]?.orderId);
-    });
+      const orderId = conversations[conversationId]?.order?.id || conversations[conversationId]?.orderId;
+      if (currentMessage && orderId && window.DokeReview) {
+        closeCompletionModal();
+        await reviewOrder(orderId);
+        restoreCompletionFocus(context);
+      }
+    }, { signal: drawerController.signal });
 
+    let completionBackdropPressed = false;
+    completionModal?.addEventListener('pointerdown', (event) => {
+      completionBackdropPressed = event.target === completionModal;
+    }, { signal: drawerController.signal });
     completionModal?.addEventListener('click', (event) => {
-      if (event.target.closest('[data-message-completion-close]')) closeCompletionModal();
-    });
-
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && completionModal && !completionModal.hidden) closeCompletionModal();
-    });
+      if (completionBackdropPressed && event.target === completionModal) closeCompletionModal();
+      completionBackdropPressed = false;
+    }, { signal: drawerController.signal });
+    completionModal?.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      closeCompletionModal();
+    }, { signal: drawerController.signal });
 
     composer?.addEventListener("click", (event) => {
       const closeButton = event.target.closest("[data-messages-reply-close]");
@@ -5806,6 +5871,7 @@
       }
       syncComposerPlaceholder();
       setCompactThreadOpen(root.dataset.messagesMode === "thread");
+      syncThreadActionAvailability(conversations[activeId]);
       closeFiltersPanel();
       if (selectionMode) {
         openSelectPanel();

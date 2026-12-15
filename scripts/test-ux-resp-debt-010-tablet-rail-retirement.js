@@ -38,7 +38,7 @@ assert.ok(messages.includes('layout/page-rail-authority.css'), 'Messages must do
 assert.ok(messages.includes('layout/header.css'), 'Messages must document canonical app-header authority');
 
 const internalFoundation = read('assets/css/pages/internal-foundation.css');
-assert.ok(internalFoundation.includes('@import url("../layout/page-rail-authority.css'), 'internal foundation must load canonical page rail authority');
+assert.ok(!internalFoundation.includes('layout/page-rail-authority.css'), 'internal foundation must leave the canonical rail import to the route');
 assert.ok(internalFoundation.includes('@import url("../layout/header.css'), 'internal foundation must load canonical header authority');
 
 const reportPath = path.join(root, 'reports', 'responsive-contract-test-report.json');

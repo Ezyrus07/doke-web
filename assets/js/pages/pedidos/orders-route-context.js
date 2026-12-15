@@ -151,7 +151,7 @@
     search: rootForPage()?.querySelector('.orders-header-search input')?.value || ''
   });
 
-  const restoreListContext = async (href) => {
+  const restoreListContext = async () => {
     const context = listContext;
     const root = rootForPage();
     if (!root) return;
@@ -166,7 +166,7 @@
       if (headerSearch) headerSearch.value = context.search;
       context.list = root.querySelector('.orders-list');
     }
-    const restored = await lifecycle.scroll.restore(context?.href || href || window.location.href);
+    const restored = await lifecycle.scroll.restore(context?.href || window.location.href);
     if (listContext !== context || !root.isConnected || isDetailRoute()) return;
     const card = Array.from(root.querySelectorAll('.order-card[data-id]'))
       .find((candidate) => candidate.dataset.id === (context?.id || detailOrderId));
@@ -208,6 +208,9 @@
       if (toDetail && !wasDetail && !listContext) {
         listContext = captureListContext(options.source === 'popstate' ? listHref() : window.location.href, document.activeElement, new URL(href).searchParams.get('order'));
       }
+      if (!toDetail && wasDetail && !listContext) {
+        listContext = captureListContext(href, null, detailOrderId);
+      }
       if (!options.skipHistory) {
         const state = Object.assign({}, window.history.state, {
           dokeOrdersDetailFromList: toDetail && (wasDetail ? window.history.state?.dokeOrdersDetailFromList === true : true)
@@ -219,8 +222,6 @@
       if (toDetail) {
         // The detail is a dialog over the list, so the list keeps its scroll.
         document.querySelector('[data-orders-detail-page] [data-detail-title]')?.focus({ preventScroll: true });
-      } else {
-        await restoreListContext(href);
       }
       lifecycle.route.ready(options.lifecycleRouteId, { to: '/pedidos.html', state: 'ready' });
       return true;
@@ -260,6 +261,7 @@
     if (detail.to !== '/pedidos.html' || !['ready', 'empty'].includes(detail.state)) return;
     if (!isDetailRoute() && listContext) {
       const context = listContext;
+      // Restore the card after the shared navigation focus has settled.
       window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
         if (listContext === context && rootForPage() && !isDetailRoute()) {
           restoreListContext().catch((error) => console.error('[DokeOrdersDetail:restore]', error));

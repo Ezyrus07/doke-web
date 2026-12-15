@@ -1,42 +1,39 @@
 /* Admin — visual hierarchy authority. */
-body[data-page="admin"] {
-  --admin-shadow-surface: var(--doke-surface-shadow);
-  --admin-shadow-surface-hover: var(--doke-surface-shadow-hover);
-  --admin-shadow-control: var(--doke-white-control-shadow);
-  --admin-shadow-control-hover: var(--doke-white-control-shadow-hover);
-  --admin-shadow-warning: none;
+.admin-page-shell {
+  --admin-shadow-surface: var(--k-shadow-card);
 }
 
-/* Dashboard metrics are static information, not clickable cards. */
-body[data-page="admin"] .admin-card {
+.admin-workspace-heading {
+  min-width: 0;
+  padding-block: 4px;
+}
+
+.admin-workspace-title,
+.admin-panel__title,
+.admin-review-card h2,
+.admin-ad-review__section-header h2,
+.admin-ad-review__decision-card h2 {
+  margin: 0;
+  color: var(--color-heading);
+  font-size: var(--k-text-title);
+  font-weight: var(--k-bold);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.admin-panel,
+.admin-locked,
+.admin-lifecycle-error,
+.admin-review-card,
+.admin-review-state,
+.admin-ad-review__error,
+.admin-ad-review__section,
+.admin-ad-review__decision-card,
+.admin-ops-grid {
   border: 0;
-  box-shadow: none;
-  background: var(--admin-surface-muted);
-  transform: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  body[data-page="admin"] .admin-card:hover {
-    box-shadow: none;
-    transform: none;
-  }
-}
-
-body[data-page="admin"] :is(.admin-panel, .admin-locked, .admin-lifecycle-error) {
-  border: 0;
+  border-radius: var(--k-radius-card);
+  background: var(--admin-surface);
   box-shadow: var(--admin-shadow-surface);
-}
-
-/* Queue rows are clickable and may elevate as a complete unit. */
-body[data-page="admin"] .admin-list-item {
-  border: 0;
-  box-shadow: var(--admin-shadow-control);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  body[data-page="admin"] .admin-list-item:hover {
-    transform: translateY(-1px);
-  }
 }
 
 body[data-page="admin"] :is(

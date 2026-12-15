@@ -38,7 +38,7 @@ body[data-page="pagamento-profissional"] :is(.payment-success, .payment-submit-s
   box-shadow: none;
 }
 
-body[data-page="pagamento-profissional"] :is(.payment-submit-state__card, .payment-finish-modal__card) {
+body[data-page="pagamento-profissional"] .payment-finish-modal__card {
   border: 0;
   box-shadow: var(--doke-overlay-shadow);
 }

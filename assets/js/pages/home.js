@@ -242,16 +242,16 @@ const homeStatéSelect = document.querySelector("[data-home-staté-select]");
 const homeCitySelect = document.querySelector("[data-home-city-select]");
 const homeNeighborhoodSelect = document.querySelector("[data-home-neighborhood-select]");
 const homeCepFillButton = document.querySelector("[data-home-cep-fill]");
-const uiModal = document.querySelector("[data-ui-modal]");
-const uiModalClose = document.querySelector("[data-ui-modal-close]");
-const uiModalEyebrow = document.querySelector("[data-ui-modal-eyebrow]");
-const uiModalTitle = document.querySelector("[data-ui-modal-title]");
-const uiModalText = document.querySelector("[data-ui-modal-text]");
-const uiModalField = document.querySelector("[data-ui-modal-field]");
-const uiModalLabel = document.querySelector("[data-ui-modal-label]");
-const uiModalInput = document.querySelector("[data-ui-modal-input]");
-const uiModalCancel = document.querySelector("[data-ui-modal-cancel]");
-const uiModalConfirm = document.querySelector("[data-ui-modal-confirm]");
+
+
+
+
+
+
+
+
+
+
 const orderFeedback = document.querySelector("[data-order-feedback]");
 const orderFeedbackLoading = document.querySelector("[data-order-feedback-loading]");
 const orderFeedbackSuccess = document.querySelector("[data-order-feedback-success]");
@@ -260,7 +260,6 @@ const orderFeedbackProvider = document.querySelector("[data-order-feedback-provi
 const orderFeedbackLocation = document.querySelector("[data-order-feedback-location]");
 const orderFeedbackUrgency = document.querySelector("[data-order-feedback-urgency]");
 const uiSelectApi = window.DokeUiSelect;
-let activeModalResolver = null;
 
 const initMobileHomeDrawer = window.DokeHomeDrawer?.create({ signal }) || (() => {});
 const initHomeSearch = window.DokeHomeSearch?.create({ signal }) || (() => {});
@@ -799,87 +798,13 @@ const bootstrapHomeLocationSelects = () => {
   syncHomeLocationSelects();
 };
 
-const closeUiModal = (payload = null) => {
-  if (!uiModal) return;
-  uiModal.hidden = true;
-  document.body.classList.remove("has-modal-open");
-  if (activeModalResolver) {
-    activeModalResolver(payload);
-    activeModalResolver = null;
-  }
-};
-
-const openUiModal = ({
-  eyebrow = "Aviso",
-  title = "Mensagem",
-  text = "",
-  label = "Valor",
-  value = "",
-  placeholder = "",
-  confirmLabel = "Confirmar",
-  cancelLabel = "Cancelar",
-  mode = "input"
-} = {}) => {
-  if (!uiModal || !uiModalTitle || !uiModalText || !uiModalConfirm || !uiModalCancel || !uiModalInput || !uiModalField) {
-    return Promise.resolve(null);
-  }
-
-  uiModalEyebrow.textContent = eyebrow;
-  uiModalTitle.textContent = title;
-  uiModalText.textContent = text;
-  uiModalLabel.textContent = label;
-  uiModalInput.value = value;
-  uiModalInput.placeholder = placeholder;
-  uiModalConfirm.textContent = confirmLabel;
-  uiModalCancel.textContent = cancelLabel;
-  uiModalField.hidden = mode !== "input";
-  uiModalCancel.hidden = mode === "notice";
-  uiModal.hidden = false;
-  document.body.classList.add("has-modal-open");
-
-  window.setTimeout(() => {
-    if (mode === "input") {
-      uiModalInput.focus();
-      uiModalInput.select();
-    } else {
-      uiModalConfirm.focus();
-    }
-  }, 0);
-
-  return new Promise((resolve) => {
-    activeModalResolver = resolve;
-  });
-};
-
-const promptCepValue = () => openUiModal({
-  eyebrow: "Localização",
-  title: "Inserir CEP",
-  text: "Digite o CEP para preencher estado, cidade e bairro automaticamente.",
-  label: "CEP",
-  value: "30140-071",
-  placeholder: "30140-071",
-  confirmLabel: "Preencher",
-  cancelLabel: "Cancelar",
-  mode: "input"
-});
-
-const showNotice = (title, text) => openUiModal({
-  eyebrow: "Localização",
-  title,
-  text,
-  confirmLabel: "Entendi",
-  mode: "notice"
-});
-
-const fetchCepData = async (cep) => {
-  const cleanCep = String(cep || "").replace(/\D/g, "");
-  if (cleanCep.length !== 8) return null;
+const fetchCepData = async (cleanCep, lookupSignal) => {
 
   const formattedCep = `${cleanCep.slice(0, 5)}-${cleanCep.slice(5)}`;
   const localCep = locationOptions.cepLookup?.[cleanCep] || locationOptions.cepLookup?.[formattedCep];
   if (localCep) return localCep;
 
-  const response = await fetch(`https://viacep.com.br/ws/${cleanCep}/json/`);
+  const response = await fetch(`https://viacep.com.br/ws/${cleanCep}/json/`, { signal: lookupSignal });
   if (!response.ok) return null;
 
   const data = await response.json();
@@ -892,17 +817,15 @@ const fetchCepData = async (cep) => {
   };
 };
 
-const applyHomeCepPreset = async () => {
-  const sampleCep = await promptCepValue();
-  if (!sampleCep || !sampleCep.confirmed) return;
-
-  const normalizedCep = String(sampleCep.value || "").trim();
-  const cepData = await fetchCepData(normalizedCep);
-
-  if (!cepData) {
-    await showNotice("CEP não encontrado", "Não conseguimos localizar esse CEP. Confira o número digitado e tente novamente.");
-    return;
-  }
+const applyHomeCepPreset = async (event) => {
+  const result = await window.DokeCepDialog?.open({
+    trigger: event.currentTarget,
+    signal,
+    initialValue: "30140-071",
+    lookup: fetchCepData
+  });
+  if (!result || signal.aborted) return;
+  const cepData = result.address;
 
   extendLocationOptions(cepData);
   bootstrapHomeLocationSelects();
@@ -924,12 +847,7 @@ homeCitySelect?.addEventListener("change", () => {
   syncHomeLocationSelects("city");
 });
 
-homeCepFillButton?.addEventListener("click", applyHomeCepPreset);
-uiModalClose?.addEventListener("click", () => closeUiModal({ confirmed: false }));
-uiModalCancel?.addEventListener("click", () => closeUiModal({ confirmed: false }));
-uiModalConfirm?.addEventListener("click", () => {
-  closeUiModal({ confirmed: true, value: uiModalInput?.value || "" });
-});
+homeCepFillButton?.addEventListener("click", applyHomeCepPreset, { signal });
 
 document.querySelectorAll("[data-chip-group]").forEach((group) => {
   group.addEventListener("click", (event) => {
@@ -1008,18 +926,6 @@ const openMoreFilters = (source = "tabs") => {
   homeFiltersApi.open(source);
 };
 const closeMoreFilters = homeFiltersApi.close;
-
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && uiModal && !uiModal.hidden) {
-    closeUiModal({ confirmed: false });
-  }
-
-  if (event.key === "Enter" && uiModal && !uiModal.hidden && document.activeElement === uiModalInput) {
-    event.preventDefault();
-    closeUiModal({ confirmed: true, value: uiModalInput?.value || "" });
-  }
-}, { signal });
-
 
 const initMoreServicesProgressiveReveal = () => {
   const grid = document.querySelector("[data-more-services-grid]");

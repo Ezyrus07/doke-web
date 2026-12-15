@@ -651,8 +651,6 @@ body.payment-finish-modal-open {
   outline-offset: 2px;
 }
 
-/* Modal de pagamento: usa superfície compacta e o ritmo do feedback padrão do Doke. */
-.payment-submit-state,
 .payment-finish-modal {
   position: fixed;
   inset: 0;
@@ -662,15 +660,12 @@ body.payment-finish-modal-open {
   padding: 18px;
 }
 
-.payment-submit-state[hidden],
 .payment-finish-modal[hidden],
-.payment-submit-state__panel[hidden],
 .payment-finish-panel[hidden],
 .payment-receipt[hidden] {
   display: none;
 }
 
-.payment-submit-state__backdrop,
 .payment-finish-modal__backdrop {
   position: absolute;
   inset: 0;
@@ -678,27 +673,13 @@ body.payment-finish-modal-open {
   backdrop-filter: blur(8px) saturate(1.04);
 }
 
-.payment-submit-state__card,
 .payment-finish-modal__card {
   position: relative;
   z-index: 1;
-  width: min(100%, 420px);
   max-height: calc(100vh - 36px);
-  overflow: auto;
-  padding: 24px;
   border: 1px solid rgba(213, 226, 239, 0.95);
-  border-radius: var(--radius-surface);
   background: #fff;
   box-shadow: 0 24px 68px rgba(7, 34, 61, 0.22);
-}
-
-.payment-submit-state[data-payment-panel="pix"] .payment-submit-state__card {
-  width: min(100%, 500px);
-}
-
-.payment-submit-state[data-payment-panel="success"] .payment-submit-state__card,
-.payment-finish-modal__card {
-  width: min(100%, 500px);
 }
 
 /* Payment processing overlay.
@@ -706,16 +687,16 @@ body.payment-finish-modal-open {
    surface, while orçamento uses the lightweight full-screen processing state.
    Only the transient processing panel adopts that contract; Pix and success
    remain normal confirmation modals. */
-.payment-submit-state[data-payment-panel="processing"] {
+[data-payment-modal][data-payment-panel="processing"] {
   padding: 0;
 }
 
-.payment-submit-state[data-payment-panel="processing"] .payment-submit-state__backdrop {
+[data-payment-modal][data-payment-panel="processing"]::backdrop {
   background: rgba(9, 33, 53, 0.34);
   backdrop-filter: blur(8px) saturate(1.04);
 }
 
-.payment-submit-state[data-payment-panel="processing"] .payment-submit-state__card {
+[data-payment-modal][data-payment-panel="processing"] .doke-system-dialog__surface {
   width: 100vw;
   max-width: none;
   height: 100dvh;
@@ -728,11 +709,11 @@ body.payment-finish-modal-open {
   box-shadow: none;
 }
 
-.payment-submit-state[data-payment-panel="processing"] .payment-submit-state__close {
+[data-payment-modal][data-payment-panel="processing"] [data-payment-dialog-close] {
   display: none;
 }
 
-.payment-submit-state[data-payment-panel="processing"] .payment-submit-state__panel[data-modal-panel="processing"] {
+[data-payment-modal][data-payment-panel="processing"] .payment-submit-state__panel[data-modal-panel="processing"] {
   position: fixed;
   inset: 0;
   display: grid;
@@ -744,7 +725,7 @@ body.payment-finish-modal-open {
   pointer-events: none;
 }
 
-.payment-submit-state[data-payment-panel="processing"] .payment-submit-state__spinner {
+[data-payment-modal][data-payment-panel="processing"] .payment-submit-state__spinner {
   --doke-loading-size: clamp(84px, 12vw, 102px);
   --doke-loading-thickness: clamp(6px, 0.7vw, 8px);
   width: var(--doke-loading-size);
@@ -753,12 +734,12 @@ body.payment-finish-modal-open {
   filter: drop-shadow(0 18px 34px rgba(16, 58, 100, 0.14));
 }
 
-.payment-submit-state[data-payment-panel="processing"] .payment-submit-state__spinner svg {
+[data-payment-modal][data-payment-panel="processing"] .payment-submit-state__spinner svg {
   width: 40%;
   height: 40%;
 }
 
-.payment-submit-state[data-payment-panel="processing"] .payment-submit-state__panel h2 {
+[data-payment-modal][data-payment-panel="processing"] .payment-submit-state__panel h2 {
   max-width: 18ch;
   margin: 0;
   color: var(--doke-financial-title, #0b3778);
@@ -770,7 +751,7 @@ body.payment-finish-modal-open {
   text-shadow: 0 12px 44px rgba(255, 255, 255, 0.78);
 }
 
-.payment-submit-state[data-payment-panel="processing"] .payment-submit-state__panel p {
+[data-payment-modal][data-payment-panel="processing"] .payment-submit-state__panel p {
   max-width: 26ch;
   margin: 0;
   color: rgba(13, 47, 89, 0.68);
@@ -781,7 +762,6 @@ body.payment-finish-modal-open {
   text-shadow: 0 10px 34px rgba(255, 255, 255, 0.9);
 }
 
-.payment-submit-state__close,
 .payment-finish-modal__close {
   position: absolute;
   top: 14px;
@@ -795,7 +775,6 @@ body.payment-finish-modal-open {
   box-shadow: none;
 }
 
-.payment-submit-state__close svg,
 .payment-finish-modal__close svg {
   width: 18px;
   height: 18px;
@@ -808,9 +787,13 @@ body.payment-finish-modal-open {
 }
 
 .payment-submit-state__panel {
-  justify-items: center;
+  justify-items: stretch;
   padding: 8px 6px 0;
   text-align: center;
+}
+
+.payment-submit-state__panel > .payment-submit-state__icon {
+  justify-self: center;
 }
 
 .payment-submit-state__panel--pix {
@@ -844,7 +827,6 @@ body.payment-finish-modal-open {
   color: #087d6d;
 }
 
-.payment-submit-state__panel h2,
 .payment-finish-panel h2 {
   margin: 0;
   color: var(--payment-blue-dark);
@@ -854,7 +836,6 @@ body.payment-finish-modal-open {
   font-weight: var(--doke-type-weight-display, 800);
 }
 
-.payment-submit-state__panel p,
 .payment-finish-panel p {
   margin: 0;
   max-width: 390px;
@@ -964,7 +945,6 @@ body.payment-finish-modal-open {
   white-space: nowrap;
 }
 
-.payment-submit-state__actions,
 .payment-finish-actions,
 .payment-finish-badges {
   display: flex;
@@ -973,24 +953,6 @@ body.payment-finish-modal-open {
   gap: 10px;
   width: 100%;
   margin-top: 2px;
-}
-
-.payment-submit-state__actions--success {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  justify-content: center;
-  justify-items: center;
-  width: min(100%, 280px);
-  margin: 8px auto 0;
-  padding-top: 14px;
-}
-
-.payment-submit-state__panel--pix .payment-submit-state__actions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
-  justify-content: stretch;
-  gap: 14px;
 }
 
 .payment-receipt {
@@ -1123,57 +1085,46 @@ body.payment-finish-modal-open {
     grid-column: auto;
   }
 
-  .payment-submit-state,
   .payment-finish-modal {
     align-items: end;
     padding: 10px 10px calc(env(safe-area-inset-bottom, 0px) + 18px);
   }
 
-  .payment-submit-state[data-payment-panel="processing"] {
+  [data-payment-modal][data-payment-panel="processing"] {
     align-items: center;
     padding: 0;
   }
 
-  .payment-submit-state[data-payment-panel="processing"] .payment-submit-state__spinner {
+  [data-payment-modal][data-payment-panel="processing"] .payment-submit-state__spinner {
     --doke-loading-size: 82px;
     --doke-loading-thickness: 6px;
   }
 
-  .payment-submit-state[data-payment-panel="processing"] .payment-submit-state__panel h2 {
+  [data-payment-modal][data-payment-panel="processing"] .payment-submit-state__panel h2 {
     font-size: clamp(1.32rem, 6vw, 1.66rem);
   }
 
-  .payment-submit-state[data-payment-panel="processing"] .payment-submit-state__panel p {
+  [data-payment-modal][data-payment-panel="processing"] .payment-submit-state__panel p {
     font-size: 0.9rem;
   }
 
-  .payment-submit-state__card,
   .payment-finish-modal__card {
     width: 100%;
     max-height: calc(100vh - 20px);
     border-radius: var(--radius-exact-20);
   }
 
-  .payment-submit-state[data-payment-panel="processing"] .payment-submit-state__card {
+  [data-payment-modal][data-payment-panel="processing"] .doke-system-dialog__surface {
     width: 100vw;
     max-height: none;
     border-radius: 0;
   }
 
-  .payment-submit-state__actions,
   .payment-finish-actions {
     display: grid;
     grid-template-columns: 1fr;
   }
 
-  .payment-submit-state__actions--success {
-    width: 100%;
-    max-width: none;
-    padding-top: 16px;
-  }
-
-  .payment-submit-state__actions .doke-btn,
-  .payment-submit-state__actions a.doke-btn,
   .payment-finish-actions .doke-btn {
     width: 100%;
   }
@@ -1181,8 +1132,8 @@ body.payment-finish-modal-open {
 
 
 @media (prefers-reduced-motion: reduce) {
-  .payment-submit-state[data-payment-panel="processing"] .payment-submit-state__panel h2,
-  .payment-submit-state[data-payment-panel="processing"] .payment-submit-state__panel p {
+  [data-payment-modal][data-payment-panel="processing"] .payment-submit-state__panel h2,
+  [data-payment-modal][data-payment-panel="processing"] .payment-submit-state__panel p {
     text-shadow: none;
   }
 }

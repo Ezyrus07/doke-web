@@ -17,18 +17,16 @@
     const exitButton = root.querySelector('[data-step-exit]');
     const actions = root.querySelector('.post-service-actions');
     const submitState = root.querySelector('[data-submit-state]');
-    if (submitState && submitState.parentElement !== document.body) document.body.appendChild(submitState);
     const submitStateTitle = submitState?.querySelector('[data-submit-state-title]');
     const submitStateMessage = submitState?.querySelector('[data-submit-state-message]');
     const submitStateActions = submitState?.querySelector('[data-submit-state-actions]');
-    const submitStateIcon = submitState?.querySelector('[data-submit-state-icon]');
+    const submitStateSpinner = submitState?.querySelector('[data-submit-state-spinner]');
+    const submitStateClose = submitState?.querySelector('[data-submit-state-close]');
 
-    const showSubmitState = (phase, detail) => {
-      if (!submitState) return;
+    const showSubmitState = (phase) => {
+      if (!submitState?.isConnected) return;
       const isPending = phase === 'pending';
       submitState.dataset.phase = phase;
-      submitState.hidden = false;
-      submitState.classList.add('is-visible');
       const editing = root.dataset.serviceEditMode === 'true';
       if (submitStateTitle) submitStateTitle.textContent = isPending
         ? (editing ? 'Enviando alterações para análise' : 'Enviando anúncio para análise')
@@ -40,19 +38,34 @@
         : (editing
           ? 'A versão pública anterior permanece disponível enquanto as alterações são analisadas.'
           : 'Seu anúncio ficará visível para os clientes somente depois da aprovação.');
-      if (submitStateActions) submitStateActions.hidden = isPending;
-      if (submitStateIcon) submitStateIcon.classList.toggle('is-pending', isPending);
-      if (!isPending) submitState?.querySelector('a, button')?.focus({ preventScroll: true });
+      submitStateActions.hidden = isPending;
+      submitStateClose.hidden = isPending;
+      submitStateSpinner.hidden = !isPending;
+      if (!submitState.open) {
+        submitState.removeAttribute('aria-hidden');
+        submitState.showModal();
+      }
+      const focusTarget = isPending ? submitStateTitle : submitStateActions.querySelector('a');
+      focusTarget?.focus({ preventScroll: true });
     };
 
     const hideSubmitState = () => {
-      if (!submitState) return;
-      submitState.hidden = true;
-      submitState.classList.remove('is-visible');
+      if (!submitState?.open) return;
+      submitState.close();
       delete submitState.dataset.phase;
-      if (submitStateActions) submitStateActions.hidden = false;
-      if (submitStateIcon) submitStateIcon.classList.remove('is-pending');
     };
+
+    const dismissSubmitState = () => {
+      if (submitState.dataset.phase !== 'success') return;
+      hideSubmitState();
+      nextButton?.focus();
+    };
+
+    submitStateClose?.addEventListener('click', dismissSubmitState);
+    submitState?.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      dismissSubmitState();
+    });
     const totalSteps = Math.max(1, panels.length);
     const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
     const ALLOWED_UPLOAD_TYPES = /^(?:image\/png|image\/jpeg|image\/webp|image\/gif)$/i;
@@ -505,6 +518,7 @@
     window.addEventListener('doke:service-media-changed', updateReview);
 
     nextButton?.addEventListener('click', () => {
+      if (nextButton.disabled) return;
       if (currentStep < totalSteps) {
         if (!validateStep(currentStep)) return;
         setStep(currentStep + 1);

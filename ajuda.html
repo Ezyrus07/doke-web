@@ -102,13 +102,13 @@
               </button>
             </form>
 
-            <div class="help-tabs" role="tablist" aria-label="Categorias de ajuda">
-              <button class="help-tab is-active doke-tab-pill" type="button" data-help-filter="all" aria-pressed="true"><span>Todos</span></button>
-              <button class="help-tab doke-tab-pill" type="button" data-help-filter="conta" aria-pressed="false"><span>Conta</span></button>
-              <button class="help-tab doke-tab-pill" type="button" data-help-filter="pagamentos" aria-pressed="false"><span>Pagamentos</span></button>
-              <button class="help-tab doke-tab-pill" type="button" data-help-filter="servicos" aria-pressed="false"><span>Serviços</span></button>
-              <button class="help-tab doke-tab-pill" type="button" data-help-filter="comunidades" aria-pressed="false"><span>Comunidades</span></button>
-              <button class="help-tab doke-tab-pill" type="button" data-help-filter="seguranca" aria-pressed="false"><span>Segurança</span></button>
+            <div class="help-tabs" role="group" aria-label="Categorias de ajuda">
+              <button class="help-tab is-active doke-btn doke-filter-chip" type="button" data-help-filter="all" aria-pressed="true"><span>Todos</span></button>
+              <button class="help-tab doke-btn doke-filter-chip" type="button" data-help-filter="conta" aria-pressed="false"><span>Conta</span></button>
+              <button class="help-tab doke-btn doke-filter-chip" type="button" data-help-filter="pagamentos" aria-pressed="false"><span>Pagamentos</span></button>
+              <button class="help-tab doke-btn doke-filter-chip" type="button" data-help-filter="servicos" aria-pressed="false"><span>Serviços</span></button>
+              <button class="help-tab doke-btn doke-filter-chip" type="button" data-help-filter="comunidades" aria-pressed="false"><span>Comunidades</span></button>
+              <button class="help-tab doke-btn doke-filter-chip" type="button" data-help-filter="seguranca" aria-pressed="false"><span>Segurança</span></button>
             </div>
 
             <section class="help-topics" aria-labelledby="help-topics-title">
@@ -195,7 +195,7 @@
                       <p>Abra um chamado ou acompanhe uma solicitação existente.</p>
                     </div>
                     <div class="help-support-card__actions">
-                      <button type="button" class="help-support-card__primary doke-btn doke-btn--primary doke-btn--block" data-help-open-ticket>Abrir chamado</button>
+                      <button type="button" class="help-support-card__primary doke-btn doke-btn--primary doke-btn--block" data-help-open-ticket aria-controls="help-ticket-dialog" aria-haspopup="dialog" aria-expanded="false">Abrir chamado</button>
                       <button type="button" class="help-support-card__secondary doke-btn doke-btn--tonal doke-btn--block" data-help-list-tickets>Meus chamados</button>
                     </div>
                   </div>
@@ -209,26 +209,22 @@
       </main>
 
 
-  <div class="doke-overlay doke-overlay--modal" data-help-ticket-modal hidden aria-hidden="true">
-    <button class="doke-overlay__backdrop" type="button" data-help-ticket-close aria-label="Fechar chamado"></button>
-    <section class="doke-overlay__surface doke-modal-surface doke-modal-surface--form" role="dialog" aria-modal="true" aria-labelledby="help-ticket-title">
-      <header class="doke-overlay__header doke-modal-header">
-        <div>
-          <span class="doke-modal-eyebrow">Suporte Kontrat</span>
-          <h2 class="doke-modal-title" id="help-ticket-title">Abrir chamado</h2>
-          <p class="doke-modal-description">Descreva o problema. O envio só será confirmado quando a solicitação for persistida.</p>
-        </div>
+  <dialog id="help-ticket-dialog" class="doke-system-dialog" data-help-ticket-modal aria-labelledby="help-ticket-title" aria-describedby="help-ticket-description">
+    <form class="doke-system-dialog__surface doke-system-dialog__surface--wide" data-help-ticket-form novalidate>
+      <header class="doke-system-dialog__header">
+        <h2 class="doke-system-dialog__title" id="help-ticket-title">Abrir chamado</h2>
         <button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-help-ticket-close aria-label="Fechar">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>
         </button>
       </header>
-      <form class="doke-overlay__body doke-modal-body" data-help-ticket-form novalidate>
-        <label class="doke-field">
-          <span class="doke-field__label">Assunto</span>
-          <input class="doke-input" type="text" name="subject" maxlength="120" required autocomplete="off">
+      <p class="doke-system-dialog__message" id="help-ticket-description">Descreva o problema. O envio só será confirmado quando a solicitação for persistida.</p>
+      <div class="doke-system-dialog__row">
+        <label class="doke-system-dialog__field doke-field">
+          <span>Assunto</span>
+          <input class="doke-input" type="text" name="subject" maxlength="120" required autocomplete="off" autofocus>
         </label>
-        <label class="doke-field">
-          <span class="doke-field__label">Categoria</span>
+        <label class="doke-system-dialog__field doke-field">
+          <span>Categoria</span>
           <select class="doke-select" name="category" required>
             <option value="">Selecione</option>
             <option value="account">Conta</option>
@@ -238,18 +234,18 @@
             <option value="other">Outro</option>
           </select>
         </label>
-        <label class="doke-field">
-          <span class="doke-field__label">Descrição</span>
-          <textarea class="doke-textarea" name="message" rows="6" maxlength="2000" required></textarea>
-        </label>
-        <p class="doke-form-feedback" data-help-ticket-feedback role="status" aria-live="polite"></p>
-        <footer class="doke-overlay__actions doke-modal-actions">
-          <button class="doke-btn doke-btn--ghost" type="button" data-help-ticket-close>Cancelar</button>
-          <button class="doke-btn doke-btn--primary" type="submit" data-help-ticket-submit>Enviar chamado</button>
-        </footer>
-      </form>
-    </section>
-  </div>
+      </div>
+      <label class="doke-system-dialog__field doke-field">
+        <span>Descrição</span>
+        <textarea class="doke-system-dialog__input doke-textarea" name="message" rows="6" maxlength="2000" required></textarea>
+      </label>
+      <p class="doke-system-dialog__message" id="help-ticket-feedback" data-help-ticket-feedback role="status" aria-live="polite"></p>
+      <footer class="doke-system-dialog__actions">
+        <button class="doke-btn doke-btn--outline" type="button" data-help-ticket-close>Cancelar</button>
+        <button class="doke-btn doke-btn--primary doke-btn--pill" type="submit" data-help-ticket-submit>Enviar chamado</button>
+      </footer>
+    </form>
+  </dialog>
 
       <nav class="bottom-nav" aria-label="Navegação principal mobile">
         <a class="bottom-nav__item bottom-nav__item--home" href="index.html"><span class="bottom-nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5.5 9.5V20h13V9.5"></path></svg></span><span>Início</span></a>

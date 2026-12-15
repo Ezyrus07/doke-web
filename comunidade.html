@@ -244,12 +244,12 @@
 <button class="doke-search-pill__button" type="submit" aria-label="Buscar comunidades" ><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="m20 20-4.2-4.2"></path></svg></button>
 </form>
 <div aria-label="Categorias da comunidade" class="communities-v2-filters" role="group">
-<button aria-pressed="true" class="communities-filter is-active doke-tab-pill" data-community-filter="all" type="button">Todas</button>
-<button aria-pressed="false" class="communities-filter doke-tab-pill" data-community-filter="condominios" type="button">Condomínios</button>
-<button aria-pressed="false" class="communities-filter doke-tab-pill" data-community-filter="reforma" type="button">Reformas</button>
-<button aria-pressed="false" class="communities-filter doke-tab-pill" data-community-filter="servicos" type="button">Serviços</button>
-<button aria-pressed="false" class="communities-filter doke-tab-pill" data-community-filter="tecnologia" type="button">Tecnologia</button>
-<button aria-pressed="false" class="communities-filter doke-tab-pill" data-community-filter="dicas" type="button">Dicas</button>
+<button aria-pressed="true" class="communities-filter is-active doke-btn doke-filter-chip" data-community-filter="all" type="button">Todas</button>
+<button aria-pressed="false" class="communities-filter doke-btn doke-filter-chip" data-community-filter="condominios" type="button">Condomínios</button>
+<button aria-pressed="false" class="communities-filter doke-btn doke-filter-chip" data-community-filter="reforma" type="button">Reformas</button>
+<button aria-pressed="false" class="communities-filter doke-btn doke-filter-chip" data-community-filter="servicos" type="button">Serviços</button>
+<button aria-pressed="false" class="communities-filter doke-btn doke-filter-chip" data-community-filter="tecnologia" type="button">Tecnologia</button>
+<button aria-pressed="false" class="communities-filter doke-btn doke-filter-chip" data-community-filter="dicas" type="button">Dicas</button>
 </div>
 <div class="communities-v2-grid doke-grid" data-community-grid="" data-list="communities-discover" data-list-kind="communities">
 </div>
@@ -311,15 +311,15 @@
 </form>
 </section>
 </div>
-<dialog class="community-entry-dialog doke-native-overlay" data-community-create-view id="community-create-view" aria-labelledby="community-create-title">
-<form class="community-entry-surface doke-overlay__surface doke-modal-surface doke-modal-surface--form" data-community-create-form data-modal-control-style="outline" novalidate>
-<header class="doke-overlay__header doke-modal-header">
-<h2 class="doke-modal-title" id="community-create-title">Criar comunidade</h2>
+<dialog class="community-entry-dialog doke-system-dialog" data-community-create-view id="community-create-view" aria-labelledby="community-create-title">
+<form class="doke-system-dialog__surface doke-system-dialog__surface--wide" data-community-create-form novalidate>
+<header class="doke-system-dialog__header">
+<h2 class="doke-system-dialog__title" id="community-create-title">Criar comunidade</h2>
 <button aria-label="Fechar" class="doke-close-button doke-icon-btn doke-icon-btn--flat" data-community-action-close type="button">
 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg>
 </button>
 </header>
-<div class="doke-overlay__body doke-modal-body community-entry-body">
+<div class="community-entry-body">
 <nav aria-label="Etapas para criar comunidade" class="doke-stepper">
   <ol class="doke-stepper__list" role="list">
     <li class="doke-stepper__item">
@@ -349,11 +349,12 @@
   </ol>
 </nav>
 <section aria-label="Dados da comunidade" class="community-create-step is-active" data-community-create-step="details">
-<label class="doke-action-modal__field doke-modal-field" for="community-action-name-input">
+<div class="doke-system-dialog__row">
+<label class="doke-system-dialog__field doke-field" for="community-action-name-input">
 <span>Nome da comunidade</span>
 <input aria-describedby="community-create-feedback" autofocus class="doke-input" id="community-action-name-input" name="communityName" placeholder="Digite o nome da comunidade" required="" type="text"/>
 </label>
-<label class="community-action-form__select-field doke-action-modal__field doke-modal-field" for="community-action-type-select">
+<label class="doke-system-dialog__field doke-field" for="community-action-type-select">
 <span id="community-action-type-label">Tipo</span>
 <select class="doke-select" id="community-action-type-select" name="communityType">
 <option selected="" value="Condomínio">Condomínio</option>
@@ -362,9 +363,10 @@
 <option value="Comunidade privada">Comunidade privada</option>
 </select>
 </label>
-<label class="doke-action-modal__field doke-modal-field" for="community-action-description-input">
+</div>
+<label class="doke-system-dialog__field doke-field" for="community-action-description-input">
 <span>Descrição</span>
-<textarea class="doke-textarea" id="community-action-description-input" name="communityDescription" placeholder="Explique o objetivo da comunidade." rows="3"></textarea>
+<textarea class="doke-system-dialog__input doke-textarea" id="community-action-description-input" name="communityDescription" placeholder="Explique o objetivo da comunidade." rows="3"></textarea>
 </label>
 </section>
 <section aria-label="Adicionar pessoas das mensagens" class="community-create-step" data-community-create-step="members" hidden="">
@@ -372,7 +374,7 @@
 <strong>Adicionar pessoas das mensagens</strong>
 <span>Escolha contatos recentes das mensagens ou continue sem adicionar pessoas.</span>
 </div>
-<label class="doke-action-modal__field doke-modal-field" for="community-action-member-search">
+<label class="doke-system-dialog__field doke-field" for="community-action-member-search">
 <span>Buscar contato</span>
 <input autocomplete="off" class="doke-input" data-community-member-search="" id="community-action-member-search" placeholder="Buscar nas mensagens" type="search"/>
 </label>
@@ -389,35 +391,35 @@
 <div data-community-review-cover-row hidden><dt>Capa</dt><dd class="community-entry-cover" data-community-review-cover></dd></div>
 </dl>
 </section>
-<p aria-live="polite" class="community-entry-feedback" id="community-create-feedback" data-community-action-feedback hidden></p>
+<p aria-live="polite" class="doke-system-dialog__message" id="community-create-feedback" data-community-action-feedback hidden></p>
 </div>
-<footer class="doke-overlay__actions doke-modal-actions">
-<button class="doke-btn doke-btn--ghost" data-community-create-cancel data-community-action-close type="button">Cancelar</button>
-<button class="doke-btn doke-btn--ghost" data-community-create-prev hidden type="button">Voltar</button>
-<button class="doke-btn doke-btn--primary" data-community-create-next type="button">Continuar</button>
-<button class="doke-btn doke-btn--primary" data-community-create-submit hidden type="submit">Criar comunidade</button>
+<footer class="doke-system-dialog__actions">
+<button class="doke-btn doke-btn--outline" data-community-create-cancel data-community-action-close type="button">Cancelar</button>
+<button class="doke-btn doke-btn--outline" data-community-create-prev hidden type="button">Voltar</button>
+<button class="doke-btn doke-btn--primary doke-btn--pill" data-community-create-next type="button">Continuar</button>
+<button class="doke-btn doke-btn--primary doke-btn--pill" data-community-create-submit hidden type="submit">Criar comunidade</button>
 </footer>
 </form>
 </dialog>
-<dialog class="community-entry-dialog doke-native-overlay" data-community-code-modal id="community-code-modal" aria-labelledby="community-code-modal-title">
-<form class="community-entry-surface community-action-modal__dialog--code doke-overlay__surface doke-modal-surface doke-modal-surface--compact" data-community-code-modal-form data-modal-control-style="outline" novalidate>
-<header class="doke-overlay__header doke-modal-header">
-<h2 class="doke-modal-title" id="community-code-modal-title">Entrar por código</h2>
+<dialog class="community-entry-dialog doke-system-dialog" data-community-code-modal id="community-code-modal" aria-labelledby="community-code-modal-title">
+<form class="doke-system-dialog__surface" data-community-code-modal-form novalidate>
+<header class="doke-system-dialog__header">
+<h2 class="doke-system-dialog__title" id="community-code-modal-title">Entrar por código</h2>
 <button aria-label="Fechar" class="doke-close-button doke-icon-btn doke-icon-btn--flat" data-community-action-close type="button">
 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg>
 </button>
 </header>
-<div class="doke-overlay__body doke-modal-body community-entry-body">
-<p class="doke-modal-description">Use o código de convite que você recebeu.</p>
-<label class="doke-modal-field" for="community-action-code-input">
+<div class="community-entry-body">
+<p class="doke-system-dialog__message">Use o código de convite que você recebeu.</p>
+<label class="doke-system-dialog__field doke-field" for="community-action-code-input">
 <span>Código da comunidade</span>
 <input aria-describedby="community-code-modal-feedback" autocomplete="off" autofocus class="doke-input" id="community-action-code-input" maxlength="18" name="communityCode" required type="text">
 </label>
-<p aria-live="polite" class="community-entry-feedback" id="community-code-modal-feedback" data-community-action-feedback hidden></p>
+<p aria-live="polite" class="doke-system-dialog__message" id="community-code-modal-feedback" data-community-action-feedback hidden></p>
 </div>
-<footer class="doke-overlay__actions doke-modal-actions">
-<button class="doke-btn doke-btn--ghost" data-community-action-close type="button">Cancelar</button>
-<button class="doke-btn doke-btn--primary" type="submit">Entrar</button>
+<footer class="doke-system-dialog__actions">
+<button class="doke-btn doke-btn--outline" data-community-action-close type="button">Cancelar</button>
+<button class="doke-btn doke-btn--primary doke-btn--pill" type="submit">Entrar</button>
 </footer>
 </form>
 </dialog>

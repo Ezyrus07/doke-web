@@ -309,22 +309,6 @@
     display: none;
   }
 
-  body.communities-page-shell .communities-filter {
-    flex: 0 0 auto;
-    background: #fff;
-    border: 1px solid transparent;
-    color: #56708c;
-    box-shadow: var(--doke-elevation-control);
-    font-weight: var(--doke-type-weight-display);
-  }
-
-  body.communities-page-shell .communities-filter.is-active {
-    color: #fff;
-    border-color: transparent;
-    background: #1767a6;
-    box-shadow: 0 12px 22px rgba(23, 103, 166, .18);
-  }
-
   body.communities-page-shell .communities-v2-grid {
     display: grid;
   }
@@ -631,14 +615,6 @@
     -webkit-overflow-scrolling: touch;
   }
 
-  body.communities-page-shell .communities-filter {
-    min-height: 36px;
-    padding-inline: 13px;
-    border-radius: var(--radius-pill);
-    scroll-snap-align: start;
-    font-size: .74rem;
-  }
-
   body.communities-page-shell .communities-v2-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
@@ -914,10 +890,6 @@
 
   body.communities-page-shell .communities-v2-filters::-webkit-scrollbar {
     display: none;
-  }
-
-  body.communities-page-shell .communities-filter {
-    flex: 0 0 auto;
   }
 }
 
@@ -1266,12 +1238,6 @@
 
   body.communities-page-shell .communities-v2-filters::-webkit-scrollbar {
     display: none;
-  }
-
-  body.communities-page-shell .communities-filter {
-    min-height: 38px;
-    padding-inline: 14px;
-    white-space: nowrap;
   }
 
   body.communities-page-shell .communities-v2-continue-grid {
@@ -2566,50 +2532,6 @@ body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 .c
   display: none;
 }
 
-body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 .communities-filter,
-body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 .communities-filter.doke-btn {
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  gap: 7px;
-  min-inline-size: max-content;
-  min-width: max-content;
-  min-block-size: 36px;
-  min-height: 36px;
-  margin: 0;
-  padding: 0 14px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-pill);
-  background: #fff;
-  color: #174d82;
-  box-shadow: none;
-  font-size: .76rem;
-  line-height: 1;
-  font-weight: var(--doke-type-weight-display);
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  scroll-snap-align: start;
-}
-
-body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 .communities-filter::before {
-  inline-size: 14px;
-  width: 14px;
-  block-size: 14px;
-  height: 14px;
-  flex: 0 0 14px;
-  margin: 0;
-}
-
-body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 .communities-filter.is-active,
-body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 .communities-filter.doke-btn.is-active {
-  border-color: transparent;
-  background: linear-gradient(135deg, #2d7fcb 0%, #1f63ae 100%);
-  color: #fff;
-  box-shadow: none;
-}
-
 body[data-page="comunidade"].communities-page-shell :is(.community-open-button, .community-card-v2__button),
 body[data-page="comunidade"].communities-page-shell :is(.community-open-button, .community-card-v2__button).doke-btn,
 body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 :is(.community-open-button, .community-card-v2__button),
@@ -2751,7 +2673,6 @@ body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 :i
   .community-card-v2,
   .communities-empty-v2,
   .community-side-card-v2,
-  .communities-filter,
   .community-open-button,
   .community-card-v2__button,
   .communities-v2-section__heading a,

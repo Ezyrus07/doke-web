@@ -251,7 +251,7 @@
     const revealReadyOnEmpty = options.revealReadyOnEmpty !== false;
     const waitFor = new Set(toArray(options.waitFor || ['dom']));
     const readySources = new Set();
-    const startedAt = Date.now();
+    let startedAt = Date.now();
     const minDuration = policy.routeVisualMode === 'direct'
       ? 0
       : Number.isFinite(Number(options.minDuration))
@@ -337,7 +337,7 @@
       if (!node || node.querySelector('[data-page-hydration-retry]')) return;
       const retry = document.createElement('button');
       retry.type = 'button';
-      retry.className = 'doke-btn doke-btn--secondary';
+      retry.className = 'doke-btn doke-btn--outline';
       retry.dataset.pageHydrationRetry = 'true';
       retry.textContent = 'Tentar novamente';
       retry.addEventListener('click', () => {
@@ -490,6 +490,18 @@
       return api;
     };
 
+    const restart = () => {
+      if (state !== 'error' || !ownsCurrentDocument()) return false;
+      readySources.clear();
+      if (root) delete root.dataset.pageHydrationSources;
+      startedAt = Date.now();
+      skeletonShownAt = 0;
+      lastError = null;
+      state = 'idle';
+      start();
+      return true;
+    };
+
     const ready = ({ hasItems } = {}) => {
       lastHasItems = readHasItems(hasItems);
       waitFor.forEach((source) => readySources.add(source));
@@ -524,6 +536,7 @@
 
     const api = Object.freeze({
       start,
+      restart,
       mark,
       ready,
       error,
@@ -628,7 +641,7 @@
       if (!errorNode.querySelector('[data-page-hydration-retry]')) {
         const retry = document.createElement('button');
         retry.type = 'button';
-        retry.className = 'doke-btn doke-btn--secondary';
+        retry.className = 'doke-btn doke-btn--outline';
         retry.dataset.pageHydrationRetry = 'true';
         retry.textContent = 'Tentar novamente';
         retry.addEventListener('click', () => {

@@ -9,7 +9,7 @@ const ROOT = process.cwd();
 const targets = [
   {
     file: 'orcamento.html',
-    containers: ['budget-actions', 'address-modal__actions', 'budget-success__actions']
+    containers: ['budget-actions', 'budget-success__actions']
   },
   {
     file: 'tornar-profissional.html',
@@ -87,8 +87,8 @@ for (const target of targets) {
     const pattern = new RegExp(`<(?:button|a)[^>]*>${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}|<(?:button|a)[^>]*>[^<]*${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'g');
     const snippets = html.match(pattern) || [];
     for (const snippet of snippets) {
-      if (!/\bdoke-btn--(?:ghost|secondary|tonal)\b/.test(snippet)) {
-        violations.push(`${target.file}: secondary action "${label}" must include secondary/ghost/tonal button class`);
+      if (!/\bdoke-btn--(?:ghost|secondary|tonal|outline)\b/.test(snippet)) {
+        violations.push(`${target.file}: secondary action "${label}" must include secondary/ghost/tonal/outline button class`);
       }
     }
   }

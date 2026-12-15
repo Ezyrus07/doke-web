@@ -16,8 +16,9 @@
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
   <link rel="stylesheet" href="assets/css/core/index.css?v=20261214-botao-v1">
+  <link rel="stylesheet" href="assets/css/layout/page-rail-authority.css?v=20261212-orders-bottom-v3">
   <link rel="stylesheet" href="assets/css/pages/app-shell.css?v=20261213-barra-v1">
-  <link rel="stylesheet" href="assets/css/pages/search-results.css?v=20261214-endereco-v3">
+  <link rel="stylesheet" href="assets/css/pages/search-results.css?v=20261214-leitura-v1">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
   <meta name="application-name" content="Kontrat">
   <meta property="og:site_name" content="Kontrat">
@@ -82,7 +83,7 @@
               </button>
               <div class="home-side-meta__profile-wrap">
                 <button class="home-side-meta__profile" type="button" data-mobile-home-menu-open data-home-profile-menu-toggle aria-label="Abrir menu da conta" aria-expanded="false" aria-haspopup="true">
-                  <span class="home-side-meta__avatar doke-avatar" data-mobile-home-menu-open role="button" tabindex="0">K</span>
+                  <span class="home-side-meta__avatar doke-avatar" data-mobile-home-menu-open>K</span>
                   <span class="home-side-meta__identity">
                     <strong>Entrar</strong>
                     <span>Conta Kontrat</span>
@@ -113,11 +114,6 @@
             class="page__content-inner container app-shell-page__workspace search-results-workspace search-results-workspace--internal doke-page-shell doke-page-stack"
             data-state-boundary="resultados" data-state-scope="resultados" data-view-state="loading" aria-busy="true"
           >
-            <div class="doke-state-region" data-state-region data-state-scope="resultados" aria-live="polite">
-              <p data-state-loading hidden class="doke-loading-state">Carregando resultados...</p>
-              <p data-state-empty hidden class="doke-empty-state">Nenhum resultado encontrado.</p>
-              <p data-state-error hidden class="doke-error-state">Não foi possível carregar os resultados.</p>
-            </div>
             <section class="results-searchbar doke-page-section" data-results-searchbox aria-label="Buscar resultados">
               <div class="results-searchbar__panel">
                 <div class="results-searchbar__card">
@@ -195,6 +191,11 @@
                 </div>
               </div>
             </section>
+            <div class="doke-state-region" data-state-region hidden data-state-scope="resultados" aria-live="polite">
+              <p data-state-loading hidden class="doke-loading-state">Carregando resultados...</p>
+              <p data-state-empty hidden class="doke-empty-state">Nenhum resultado encontrado.</p>
+              <p data-state-error hidden class="doke-error-state">Não foi possível carregar os resultados.</p>
+            </div>
             <div class="results-hydration-skeleton doke-page-hydration-skeleton" data-results-hydration-skeleton aria-hidden="true">
               <div class="results-hydration-skeleton__layout results-layout" data-results-mode="services">
                 <aside class="results-hydration-skeleton__filters doke-card">
@@ -258,25 +259,16 @@
                       <div class="results-location-group__top">
                         <span class="results-field__label doke-label">Localização</span>
                       </div>
-                      <div class="results-location-group__cep-row" data-results-cep-row>
+                      <div class="results-location-group__cep-row">
                         <button
                           class="results-location-group__cep doke-btn doke-btn--tonal doke-btn--sm"
                           type="button"
                           data-results-cep-fill
+                          aria-haspopup="dialog"
+                          aria-expanded="false"
                         >
                           Inserir CEP
                         </button>
-                        <input
-                          class="results-location-group__cep-input doke-input"
-                          type="text"
-                          inputmode="numeric"
-                          autocomplete="postal-code"
-                          placeholder="Digite o CEP"
-                          maxlength="9"
-                          aria-label="CEP"
-                          data-results-cep-input
-                          hidden
-                        >
                       </div>
                       <label class="results-field doke-field">
                         <span class="results-field__label doke-label">Estado</span>
@@ -370,7 +362,6 @@
               <section class="results-main doke-page-section" data-results-pane="content" data-results-state="ready">
                 <div class="results-summary doke-stat-card doke-card" data-results-summary role="status" aria-live="polite">
                   <div class="results-summary__content">
-                    <span class="results-panel__eyebrow">Resultados</span>
                     <h2 data-results-title>Buscando...</h2>
                     <p data-results-description>
                       Preparando os melhores anúncios para a sua busca.
@@ -572,25 +563,6 @@
       </div>
     </section>
 
-    <div class="ui-modal doke-overlay doke-overlay--modal" data-ui-modal hidden>
-      <div class="ui-modal__backdrop doke-overlay__backdrop" data-ui-modal-close></div>
-      <div class="ui-modal__dialog doke-modal doke-overlay__surface doke-modal-surface doke-modal-surface--compact" role="dialog" aria-modal="true" aria-labelledby="ui-modal-title">
-        <div class="ui-modal__header doke-overlay__header doke-modal-header">
-          <span class="ui-modal__eyebrow doke-modal-eyebrow">Localização</span>
-          <h3 class="ui-modal__title doke-modal-title" id="ui-modal-title" data-ui-modal-title>Inserir CEP</h3>
-          <p class="ui-modal__text doke-modal-description" data-ui-modal-text>Digite o CEP para preencher estado, cidade e bairro automaticamente.</p>
-        </div>
-        <label class="ui-modal__field doke-field doke-modal-field" data-ui-modal-field>
-          <span class="ui-modal__label doke-label" data-ui-modal-label>CEP</span>
-          <input class="ui-modal__input doke-input" type="text" inputmode="numeric" placeholder="30140-071" data-ui-modal-input />
-        </label>
-        <div class="ui-modal__actions doke-overlay__actions doke-modal-actions">
-          <button class="ui-modal__button doke-btn" type="button" data-ui-modal-cancel>Cancelar</button>
-          <button class="ui-modal__button ui-modal__button--primary doke-btn doke-btn--primary" type="button" data-ui-modal-confirm data-action-state="idle" data-action-loading-label="Confirmando" aria-busy="false">Confirmar</button>
-        </div>
-      </div>
-    </div>
-
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="assets/js/core/supabase-config.js?v=20260719-singleton-client-v1"></script>
     <script src="assets/js/core/runtime-config.js?v=20260531-stable-smooth-v1" defer></script>
@@ -608,17 +580,18 @@
     <script src="assets/js/repositories/favorites-repository.js?v=20260728-search-a03-v1"></script>
     <script src="assets/js/services/favorites-service.js?v=20260728-search-a03-v1"></script>
     <script src="assets/js/components/service-favorites-controller.js?v=20260728-search-a03-v1"></script>
-    <script src="assets/js/components/public-service-card.js?v=20261212-mobile-adcard-v1"></script>
+    <script src="assets/js/components/public-service-card.js?v=20261214-leitura-v1"></script>
     <script src="assets/js/repositories/search-repository.js?v=20260728-search-a05-v1"></script>
     <script src="assets/js/services/search-service.js?v=20260728-search-a05-v1"></script>
     <script src="assets/js/pages/search-results-presentation.js?v=20260805-ux-results-001-v1"></script>
     <script src="assets/js/pages/search/server-results-surface.js?v=20261214-marca-v2"></script>
-    <script src="assets/js/pages/search-data.js?v=20260505-publications-3up-v2"></script>
+    <script src="assets/js/components/cep-dialog.js?v=20261214-cep-v1"></script>
+    <script src="assets/js/pages/search-data.js?v=20261214-cep-v1"></script>
     <script src="assets/js/pages/search-filter-presentation.js?v=20260805-ux-filters-002-v1"></script>
     <script src="assets/js/pages/search-results-dom-adapter.js?v=20260805-ux-results-001-dom-v1"></script>
   <script src="assets/js/pages/home/before-after.js?v=20260628-route-scroll-v1"></script>
   <script src="assets/js/pages/home/workers.js?v=20260628-route-scroll-v1"></script>
-    <script src="assets/js/pages/search-results.js?v=20261214-marca-v2"></script>
+    <script src="assets/js/pages/search-results.js?v=20261214-leitura-v1"></script>
     <script src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
   <script src="assets/js/ui/mobile-drawer-standard.js?v=20261212-old-review-removed-v1"></script>
   <script src="assets/js/core/app-state.js?v=20260501-auth-session-v1" defer></script>

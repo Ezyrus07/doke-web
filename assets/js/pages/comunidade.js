@@ -237,15 +237,15 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const openActionModal = (modal, trigger = null) => {
     if (!modal || modal.open || entryDialogs.some((dialog) => dialog.open)) return;
     if (requestModal && !requestModal.hidden) closeRequestModal();
-    const shellTrigger = document.activeElement?.closest('[data-community-create-shell], [data-community-code-shell]');
-    modalTriggers.set(modal, shellTrigger || trigger);
+    modalTriggers.set(modal, trigger);
     resetActionModalFeedback(modal);
     if (modal === createView) resetCreateWizard();
     else codeForm?.elements.communityCode?.removeAttribute('aria-invalid');
     modal.showModal();
+    document.body.classList.add('doke-system-dialog-open');
     setActionTriggersExpanded(modal, true);
     modal.querySelector('[autofocus]')?.focus();
-    modal.querySelector('.community-entry-body').scrollTop = 0;
+    modal.querySelector('.doke-system-dialog__surface').scrollTop = 0;
   };
 
   entryDialogs.forEach((modal) => {
@@ -268,7 +268,12 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       const opener = modalTriggers.get(modal);
       modalTriggers.delete(modal);
       if (modal === createView) resetCreateWizard();
-      if (page.isConnected && !entryDialogs.some((dialog) => dialog.open)) opener?.focus();
+      if (!entryDialogs.some((dialog) => dialog.open)) {
+        if (!document.querySelector('.doke-system-dialog:not(dialog):not([hidden])')) {
+          document.body.classList.remove('doke-system-dialog-open');
+        }
+        if (page.isConnected && opener?.isConnected) opener.focus({ preventScroll: true });
+      }
     });
   });
 
@@ -1312,8 +1317,8 @@ window.DokeInitCommunity = function DokeInitCommunity() {
 
   document.addEventListener('doke:mobile-shell-action', (event) => {
     if (!page.isConnected) return;
-    if (event.detail?.action === 'community-code') openActionModal(codeModal);
-    if (event.detail?.action === 'community-create') openActionModal(createView);
+    if (event.detail?.action === 'community-code') openActionModal(codeModal, event.detail.trigger);
+    if (event.detail?.action === 'community-create') openActionModal(createView, event.detail.trigger);
   });
   document.addEventListener('doke:route-leaving', () => {
     if (page.isConnected) entryDialogs.forEach((dialog) => { if (dialog.open) dialog.close(); });
@@ -1714,11 +1719,11 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const ensureCreateCoverControls = () => {
     if (!createForm || createForm.querySelector('[data-community-cover-field]')) return;
     const detailsStep = createForm.querySelector('[data-community-create-step="details"]');
-    const descriptionField = detailsStep?.querySelector('#community-action-description-input')?.closest('.doke-modal-field, .doke-action-modal__field');
+    const descriptionField = detailsStep?.querySelector('#community-action-description-input')?.closest('.doke-system-dialog__field');
     if (!detailsStep || !descriptionField) return;
 
     const field = document.createElement('div');
-    field.className = 'community-create-cover-upload doke-modal-field';
+    field.className = 'community-create-cover-upload doke-system-dialog__field';
     field.dataset.communityCoverField = '';
     field.innerHTML = `
       <span>Capa da comunidade</span>
@@ -1835,7 +1840,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     updateCreateReview();
 
     if (focus && createView?.open) {
-      createForm.querySelector('.community-entry-body').scrollTop = 0;
+      createForm.scrollTop = 0;
       const activeStep = parts.steps.find((step) => step.dataset.communityCreateStep === activeKey);
       activeStep?.querySelector('[data-community-review-heading], input, select, textarea')?.focus();
     }

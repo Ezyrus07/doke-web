@@ -11,7 +11,7 @@
  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
    <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2" defer></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
-  <link rel="stylesheet" href="assets/css/pages/messaging-foundation.css?v=20261214-botao-v1">
+  <link rel="stylesheet" href="assets/css/pages/messaging-foundation.css?v=20261214-detalhes-janela-v1">
   <link rel="stylesheet" href="assets/css/components/search/workspace-search.css?v=20261204-workspace-anatomy-v1">
 
 
@@ -243,6 +243,10 @@
          </div>
         </div>
         <div class="messages-thread__actions" role="toolbar" aria-label="Ações da conversa">
+         <button class="messages-thread__action messages-thread__action--order doke-btn doke-btn--tonal doke-btn--sm" type="button" data-messages-thread-order-detail data-messages-open-order-detail aria-haspopup="dialog" aria-label="Ver detalhes do pedido" hidden disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7m-7 4h7"></path></svg>
+          <span>Pedido</span>
+         </button>
          <button class="messages-thread__action messages-thread__action--charge doke-btn" type="button" data-messages-charge hidden aria-label="Enviar cobrança">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3"></rect><path d="M8 9h8"></path><path d="M8 13h5"></path><path d="M16 13.5c0 1.2-.9 2-2.2 2H12"></path></svg>
           <span>Cobrança</span>
@@ -381,21 +385,17 @@
   </form>
  </dialog>
 
- <div class="messages-completion-modal doke-overlay doke-overlay--action" data-message-completion-modal hidden aria-hidden="true">
-  <span class="messages-completion-modal__backdrop doke-overlay__backdrop" data-message-completion-close aria-hidden="true"></span>
-  <section class="messages-completion-modal__card doke-overlay__surface doke-modal-surface doke-modal-surface--compact" role="dialog" aria-modal="true" aria-labelledby="messages-completion-title" aria-describedby="messages-completion-description" tabindex="-1">
-   <div class="messages-completion-header doke-overlay__header doke-modal-header">
-    <div class="messages-completion-intro">
-     <span class="messages-completion-eyebrow doke-modal-eyebrow">Finalizar pedido</span>
-     <h2 class="doke-modal-title" id="messages-completion-title">Confirmar conclusão</h2>
-     <p class="doke-modal-description" id="messages-completion-description">Confirme apenas se o serviço foi entregue conforme combinado.</p>
-    </div>
-    <button class="messages-completion-modal__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" aria-label="Fechar" data-message-completion-close>
+ <dialog class="doke-system-dialog" data-message-completion-modal aria-labelledby="messages-completion-title" aria-describedby="messages-completion-description">
+  <section class="doke-system-dialog__surface">
+   <header class="doke-system-dialog__header">
+    <h2 class="doke-system-dialog__title" id="messages-completion-title" tabindex="-1">Confirmar conclusão</h2>
+    <button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" aria-label="Fechar" data-message-completion-close>
      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>
     </button>
-   </div>
+   </header>
 
-   <div class="messages-completion-panel is-active doke-overlay__body doke-modal-body" data-message-completion-panel="confirm">
+   <div class="messages-completion-panel is-active" data-message-completion-panel="confirm">
+    <p class="doke-system-dialog__message" id="messages-completion-description">Confirme apenas se o serviço foi entregue conforme combinado.</p>
     <dl class="messages-completion-summary doke-modal-summary-card" aria-label="Resumo do pedido">
      <div><dt>Serviço</dt><dd data-completion-service-title>Pedido de serviço</dd></div>
      <div><dt>Profissional</dt><dd data-completion-provider-name>Profissional Kontrat</dd></div>
@@ -403,34 +403,29 @@
      <div><dt>Pedido</dt><dd data-completion-order-code>#DK</dd></div>
     </dl>
 
-    <label class="messages-completion-check doke-modal-check">
+    <label class="doke-system-dialog__check">
      <input class="doke-checkbox" type="checkbox" checked data-message-completion-confirm>
      <span>Confirmo que o serviço foi concluído.</span>
     </label>
 
-    <p class="messages-completion-error" data-message-completion-error hidden>Confirme que o serviço foi concluído para continuar.</p>
+    <p class="doke-system-dialog__message" data-state="error" role="alert" data-message-completion-error hidden>Confirme que o serviço foi concluído para continuar.</p>
 
-    <div class="messages-completion-actions doke-overlay__actions doke-modal-actions">
-     <a class="messages-completion-button messages-completion-button--soft doke-btn doke-btn--ghost" href="mensagens.html" data-message-completion-issue>Tenho um problema</a>
-     <button class="messages-completion-button messages-completion-button--primary doke-btn doke-btn--primary" type="button" data-message-completion-submit>Confirmar conclusão</button>
+    <div class="doke-system-dialog__actions">
+     <button class="doke-btn doke-btn--outline" type="button" data-message-completion-issue>Tenho um problema</button>
+     <button class="doke-btn doke-btn--primary doke-btn--pill" type="button" data-message-completion-submit>Confirmar conclusão</button>
     </div>
    </div>
 
-   <div class="messages-completion-panel messages-completion-panel--success doke-overlay__body doke-modal-body" data-message-completion-panel="success" hidden>
+   <div class="messages-completion-panel messages-completion-panel--success" data-message-completion-panel="success" hidden>
     <span class="messages-completion-success-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"></path></svg></span>
-    <h2 class="doke-modal-title">Pedido finalizado</h2>
-    <p class="doke-modal-description">O atendimento foi marcado como concluído. A avaliação já está liberada na conversa do pedido.</p>
-    <div class="messages-completion-badges" aria-label="Status da finalização">
-     <span class="messages-completion-badge messages-completion-badge--success">Pedido concluído</span>
-     <span class="messages-completion-badge messages-completion-badge--blue">Avaliação pendente</span>
-    </div>
-    <div class="messages-completion-actions doke-overlay__actions doke-modal-actions">
-     <button class="messages-completion-button messages-completion-button--soft doke-btn doke-btn--ghost" type="button" data-message-completion-close>Fechar</button>
-     <button class="messages-completion-button messages-completion-button--primary doke-btn doke-btn--primary" type="button" data-message-completion-review>Avaliar profissional</button>
+    <p class="doke-system-dialog__message" id="messages-completion-success-description">O atendimento foi marcado como concluído. A avaliação já está liberada na conversa do pedido.</p>
+    <div class="doke-system-dialog__actions">
+     <button class="doke-btn doke-btn--outline" type="button" data-message-completion-close>Fechar</button>
+     <button class="doke-btn doke-btn--primary doke-btn--pill" type="button" data-message-completion-review>Avaliar profissional</button>
     </div>
    </div>
   </section>
- </div>
+ </dialog>
   <script src="assets/js/core/runtime-config.js?v=20261005-staging-browser-write-v1" defer></script>
   <script src="assets/js/services/repository-boundary.js?v=20260703-orders-api-provider-v1" defer></script>
   <script src="assets/js/services/mock-repository-provider.js?v=20260703-orders-api-provider-v1" defer></script>
@@ -468,13 +463,13 @@
 <script src="assets/js/patterns/order-schedule-presentation.js?v=20261205-schedule-date-r1" defer></script>
  <script src="assets/js/components/decline-reason-dialog.js?v=20261213-dialogo-v1" defer></script>
  <script src="assets/js/components/doke-lite-select.js?v=20261213-carjanela-v1" defer></script>
-<script src="assets/js/components/issue-report-dialog.js?v=20260702-issue-report-select-v2" defer></script>
+<script src="assets/js/components/issue-report-dialog.js?v=20261214-relato-janela-v1" defer></script>
    <script src="assets/js/components/message-author.js?v=20260711-message-author-v1" defer></script>
 <script src="assets/js/components/chat-dialog.js?v=20261212-review-polish-v1" defer></script>
 <script src="assets/js/components/chat-message-menu.js?v=20261213-menu-padrao-v1" defer></script>
 <script src="assets/js/components/chat-audio-player.js?v=20261213-audio-button-v1" defer></script>
 <script src="assets/js/services/conversation-preferences.js?v=20261212-conversation-menu-v1" defer></script>
-<script src="assets/js/pages/mensagens.js?v=20261214-marca-v2" defer></script>
+<script src="assets/js/pages/mensagens.js?v=20261214-relato-janela-v1" defer></script>
   <script src="assets/js/features/chat-realtime-presence.js?v=20260802-msg-a06-v1" defer></script>
   <script src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture" defer></script>
   <script src="assets/js/ui/mobile-drawer.js" defer></script>

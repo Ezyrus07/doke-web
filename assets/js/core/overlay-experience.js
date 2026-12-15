@@ -101,7 +101,7 @@
 
   function isHidden(node) {
     if (!isElement(node)) return true;
-    if (node.hidden === true) return true;
+    if (node.hidden === true || node.closest && node.closest('[hidden]')) return true;
     if (node.getAttribute && node.getAttribute('aria-hidden') === 'true') return true;
     try {
       var style = root.getComputedStyle ? root.getComputedStyle(node) : null;

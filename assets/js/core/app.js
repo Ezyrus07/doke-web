@@ -1210,16 +1210,18 @@ const preloadedStyleHrefs = new Set();
 
 const INTERNAL_VIEW_SCRIPT_HINTS = {
   "/index.html": [
-    "assets/js/pages/search-data.js",
-    "assets/js/pages/home/filters.js",
+    "assets/js/pages/search-data.js?v=20261214-cep-v1",
+    "assets/js/pages/home/filters.js?v=20261214-cep-v1",
     "assets/js/pages/home/search.js",
-    "assets/js/pages/home.js?v=20261214-endereco-v1"
+    "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
+    "assets/js/pages/home.js?v=20261214-cep-v1"
   ],
   "/resultados.html": [
-    "assets/js/pages/search-data.js",
+    "assets/js/pages/search-data.js?v=20261214-cep-v1",
     "assets/js/pages/home/before-after.js",
     "assets/js/pages/home/workers.js",
-    "assets/js/pages/search-results.js?v=20261214-marca-v2"
+    "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
+    "assets/js/pages/search-results.js?v=20261214-cep-v1"
   ],
   "/pedidos.html": ["assets/js/pages/pedidos.js"],
   "/mensagens.html": ["assets/js/pages/mensagens.js?v=20261214-marca-v2"],

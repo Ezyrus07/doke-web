@@ -1,5 +1,6 @@
 /* Community request modal compatibility and entry-dialog composition. */
 @import url("../../components/overlays/action-modal-system.css?v=20261213-no-hover-shadow-v1");
+@import url("../../components/overlays/system-dialog.css?v=20261214-editar-v2");
 
 body.community-modal-open {
   overflow: hidden;
@@ -162,58 +163,15 @@ body[data-page="comunidade"] .orders-page-header__hero-chip[data-community-creat
   color: #fff;
 }
 
-/* Creation and invite entry share the native overlay and modal surface. */
-body:has(.community-entry-dialog[open]) {
-  overflow: hidden;
-}
-
-.community-entry-dialog::backdrop {
-  background: var(--modal-backdrop-bg, rgba(17, 36, 59, 0.58));
-  backdrop-filter: var(--modal-backdrop-blur, blur(14px) saturate(115%));
-}
-
-.community-entry-dialog[open] .community-entry-surface {
-  --modal-footer-shadow: none;
+.community-entry-body {
   display: grid;
-  padding-inline: 0;
-  max-inline-size: 620px;
-}
-
-.community-entry-dialog[data-community-create-view][open] .community-entry-surface {
-  max-inline-size: var(--doke-modal-visual-detail);
-}
-
-.community-entry-dialog[data-community-code-modal] .community-entry-surface {
-  max-inline-size: 460px;
-}
-
-.community-entry-dialog .community-entry-surface .doke-modal-header .doke-modal-title {
-  font-size: clamp(1.35rem, 3vw, 1.8rem);
-}
-
-.community-entry-dialog .community-entry-surface .doke-modal-field {
-  background: transparent;
-  box-shadow: none;
-}
-
-.community-entry-dialog .doke-modal-description {
-  margin: 0;
-  font-size: .9rem;
-  font-weight: 400;
-}
-
-.community-entry-dialog .community-entry-body {
   align-content: start;
-  gap: var(--space-3, 12px);
+  gap: var(--space-3);
+  min-inline-size: 0;
 }
 
-.community-entry-dialog .doke-modal-surface[data-modal-control-style="outline"] .doke-modal-field [aria-invalid="true"] {
-  border-color: var(--color-danger, #a93d3d);
-}
-
-.community-entry-dialog .community-entry-surface :is(input, select, textarea, button):focus-visible,
-.community-entry-dialog [data-community-cover-input]:focus-visible + label {
-  outline: 2px solid var(--color-primary, #2a5f90);
+.community-create-cover-upload__controls [data-community-cover-input]:focus-visible + label {
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
@@ -222,18 +180,6 @@ body:has(.community-entry-dialog[open]) {
   min-inline-size: 0;
   display: grid;
   gap: var(--space-3, 12px);
-}
-
-/* Compose the existing creation fields without additional surfaces. */
-@media (min-width: 561px) {
-  .community-entry-body [data-community-create-step="details"]:not([hidden]) {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    column-gap: var(--space-4);
-    row-gap: var(--space-4);
-  }
-  .community-entry-body [data-community-create-step="details"] label:has(textarea) {
-    grid-column: 1 / -1;
-  }
 }
 
 .community-entry-body :is(h3, p, dd) {
@@ -301,7 +247,7 @@ body:has(.community-entry-dialog[open]) {
   position: relative;
 }
 
-.community-entry-dialog .community-entry-surface .community-create-cover-upload__controls .sr-only[data-community-cover-input] {
+.community-create-cover-upload__controls .sr-only[data-community-cover-input] {
   inline-size: 1px;
   block-size: 1px;
   min-inline-size: 0;
@@ -349,36 +295,8 @@ body:has(.community-entry-dialog[open]) {
   color: var(--doke-state-success-text-status, #22634e);
 }
 
-.community-entry-dialog .doke-modal-actions > [hidden],
-.community-entry-dialog [data-community-cover-remove][hidden] {
-  display: none;
-}
-
 @media (max-width: 560px) {
   .communities-v2-sidebar .community-side-card--code {
     display: none;
-  }
-
-  .community-entry-dialog[open] {
-    border-radius: 0;
-    padding: 0;
-  }
-
-  .community-entry-dialog[open] .community-entry-surface {
-    --doke-modal-visual-radius: 0;
-    --doke-modal-visual-radius-mobile: 0;
-    width: 100%;
-    max-width: none;
-    height: 100%;
-    max-height: 100%;
-    border-radius: 0;
-  }
-
-  .community-entry-dialog .doke-modal-header {
-    padding-block-start: max(18px, env(safe-area-inset-top));
-  }
-
-  .community-entry-dialog .doke-modal-actions {
-    padding-block-end: max(16px, env(safe-area-inset-bottom));
   }
 }

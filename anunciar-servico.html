@@ -13,7 +13,7 @@
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
 
-  <link rel="stylesheet" href="assets/css/pages/anunciar-servico-foundation.css?v=20261214-botao-v1">
+  <link rel="stylesheet" href="assets/css/pages/anunciar-servico-foundation.css?v=20261214-nome-modelo-v1">
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
  <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20261213-janela-padrao-v3">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
@@ -491,37 +491,58 @@
 
             </div>
 
-            <dialog class="quote-template-name-dialog doke-native-overlay" data-personal-template-dialog aria-labelledby="quote-template-name-dialog-title">
-              <form class="quote-template-name-dialog__surface doke-overlay__surface doke-modal-surface doke-modal-surface--compact" method="dialog" data-personal-template-form>
-                <header class="doke-overlay__header doke-modal-header">
-                  <span class="doke-modal-eyebrow">Modelo reutilizável</span>
-                  <h2 class="doke-modal-title" id="quote-template-name-dialog-title" data-personal-template-dialog-title>Salvar como meu modelo</h2>
-                  <p class="doke-modal-description" data-personal-template-dialog-description>Dê um nome fácil de reconhecer. O modelo ficará disponível somente para sua conta.</p>
+            <dialog class="doke-system-dialog" data-personal-template-dialog aria-labelledby="quote-template-name-dialog-title" aria-describedby="quote-template-name-description">
+              <form class="doke-system-dialog__surface doke-system-dialog__surface--wide" method="dialog" data-personal-template-form novalidate>
+                <header class="doke-system-dialog__header">
+                  <h2 class="doke-system-dialog__title" id="quote-template-name-dialog-title" data-personal-template-dialog-title>Salvar como meu modelo</h2>
+                  <button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" aria-label="Fechar" data-personal-template-dialog-cancel>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+                  </button>
                 </header>
-                <div class="doke-overlay__body doke-modal-body">
-                  <label class="doke-field">
-                    <span>Nome do modelo</span>
-                    <input class="doke-input" name="personalTemplateName" maxlength="60" autocomplete="off" placeholder="Ex.: Limpeza completa para apartamentos" data-personal-template-name required>
-                  </label>
-                  <p class="quote-template-name-dialog__error" data-personal-template-dialog-error role="alert" hidden></p>
-                </div>
-                <footer class="doke-overlay__actions doke-modal-actions">
-                  <button class="doke-btn doke-btn--ghost" type="button" data-personal-template-dialog-cancel>Cancelar</button>
-                  <button class="doke-btn doke-btn--primary" type="submit" data-personal-template-dialog-submit>Salvar modelo</button>
+                <p class="doke-system-dialog__message" id="quote-template-name-description" data-personal-template-dialog-description>Dê um nome fácil de reconhecer. O modelo ficará disponível somente para sua conta.</p>
+                <label class="doke-system-dialog__field doke-field">
+                  <span>Nome do modelo</span>
+                  <input class="doke-input" name="personalTemplateName" minlength="3" maxlength="60" autocomplete="off" placeholder="Ex.: Limpeza completa para apartamentos" data-personal-template-name required autofocus>
+                </label>
+                <p class="doke-system-dialog__message" id="quote-template-name-error" data-state="error" data-personal-template-dialog-error role="alert" hidden></p>
+                <footer class="doke-system-dialog__actions">
+                  <button class="doke-btn doke-btn--outline" type="button" data-personal-template-dialog-cancel>Cancelar</button>
+                  <button class="doke-btn doke-btn--primary doke-btn--pill" type="submit" data-personal-template-dialog-submit>Salvar modelo</button>
                 </footer>
               </form>
             </dialog>
 
-            <div class="post-service-submit-state doke-overlay doke-overlay--feedback" data-submit-state hidden aria-live="polite" aria-modal="true" role="dialog">
-              <div class="post-service-submit-state__card doke-overlay__surface doke-modal-surface doke-modal-surface--feedback">
-                <span class="post-service-submit-state__icon" data-submit-state-icon aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"></path></svg></span>
-                <h2 class="doke-modal-title" data-submit-state-title>Anúncio enviado para análise</h2>
-                <p class="doke-modal-description" data-submit-state-message>A equipe da Kontrat analisará as informações antes de liberar a nova versão para os clientes.</p>
-                <div class="post-service-submit-state__actions doke-overlay__actions post-service-submit-state__actions--single doke-modal-actions doke-modal-actions--single" data-submit-state-actions>
-                  <a class="doke-btn doke-btn--primary" href="perfil.html?mode=owner&panel=services">Acompanhar no perfil</a>
-                </div>
+            <dialog class="doke-system-dialog" data-quote-confirmation aria-labelledby="quote-confirmation-title" aria-describedby="quote-confirmation-description">
+              <form class="doke-system-dialog__surface" method="dialog">
+                <header class="doke-system-dialog__header">
+                  <h2 class="doke-system-dialog__title" id="quote-confirmation-title"></h2>
+                  <button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="submit" value="cancel" aria-label="Fechar">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+                  </button>
+                </header>
+                <p class="doke-system-dialog__message" id="quote-confirmation-description"></p>
+                <footer class="doke-system-dialog__actions">
+                  <button class="doke-btn doke-btn--outline" type="submit" value="cancel" autofocus>Cancelar</button>
+                  <button class="doke-btn doke-btn--primary doke-btn--pill" type="submit" value="confirm" data-quote-confirm-action></button>
+                </footer>
+              </form>
+            </dialog>
+
+            <dialog class="doke-system-dialog" data-submit-state aria-labelledby="post-service-submit-title" aria-describedby="post-service-submit-message">
+              <div class="doke-system-dialog__surface">
+                <header class="doke-system-dialog__header">
+                  <h2 class="doke-system-dialog__title" id="post-service-submit-title" data-submit-state-title tabindex="-1">Anúncio enviado para análise</h2>
+                  <button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" aria-label="Fechar" data-submit-state-close hidden>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+                  </button>
+                </header>
+                <span class="doke-loading-spinner" data-submit-state-spinner aria-hidden="true" hidden></span>
+                <p class="doke-system-dialog__message" id="post-service-submit-message" data-submit-state-message>Seu anúncio ficará visível para os clientes somente depois da aprovação.</p>
+                <footer class="doke-system-dialog__actions" data-submit-state-actions hidden>
+                  <a class="doke-btn doke-btn--primary doke-btn--pill" href="perfil.html?mode=owner&amp;panel=services">Acompanhar no perfil</a>
+                </footer>
               </div>
-            </div>
+            </dialog>
           </section>
         </div>
       </main>
@@ -562,11 +583,11 @@
   <script src="assets/js/services/professional-quote-templates-service.js?v=20260720-personal-quote-templates-v1" defer></script>
   <script src="assets/js/repositories/quote-template-ai-repository.js?v=20260721-quote-template-ai-v1" defer></script>
   <script src="assets/js/services/quote-template-ai-service.js?v=20260721-quote-template-ai-v1" defer></script>
-  <script src="assets/js/pages/service-quote-template-builder.js?v=20261214-marca-v2" defer></script>
+  <script src="assets/js/pages/service-quote-template-builder.js?v=20261214-nome-modelo-v1" defer></script>
   <script src="assets/js/pages/service-quote-template-ai.js?v=20261214-marca-v2" defer></script>
   <script src="assets/js/pages/service-form-experience.js?v=20261214-marca-v2" defer></script>
   <script defer src="assets/js/components/forms/form-guided-progress.js?v=20261206-guided-forms-r1"></script>
-  <script src="assets/js/pages/anunciar-servico.js?v=20261214-marca-v2" defer></script>
+  <script src="assets/js/pages/anunciar-servico.js?v=20261214-analise-v1" defer></script>
   <script src="assets/js/services/mock-data-service.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/services/profile-service.js?v=20261214-marca-v2" defer></script>
   <script src="assets/js/services/search-service.js?v=20260501-stage31-domain-services" defer></script>
