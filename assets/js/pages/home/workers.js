@@ -19,7 +19,7 @@ window.DokeHomeWorkers = (() => {
   // Nomes e fotos dos autores; sem resposta, o cartão sai com "Profissional".
   async function people(posts) {
     try {
-      return await window.DokePublicationComments.people([...new Set(posts.map(post => post.professional_id))]);
+      return await window.DokePublicationCommentsRepository.people([...new Set(posts.map(post => post.professional_id))]);
     } catch {
       return new Map();
     }
@@ -199,7 +199,7 @@ window.DokeHomeWorkers = (() => {
     }
     function mountComments() {
       const post = posts[active];
-      const repository = window.DokePublicationComments;
+      const repository = window.DokePublicationCommentsRepository;
       const source = {
         ownerId: post.professional_id, viewerId: '',
         load: async () => {

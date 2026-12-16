@@ -205,7 +205,7 @@
 
   // Curtir, orçamento e denúncia, para o visualizador de vídeos.
   function mountActions(container, post) {
-    const repository = root.DokePublicationComments;
+    const repository = root.DokePublicationCommentsRepository;
     const [like, quote, report] = [element('div'), element('div'), element('div')];
     container.append(like, quote, report);
     return Promise.allSettled([
