@@ -745,49 +745,6 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     return article;
   };
 
-  const createVideoCard = (item) => {
-    const article = document.createElement('article');
-    const meta = searchData.getWorkerCardMeta ? searchData.getWorkerCardMeta(item) : item;
-    article.className = `video-card doke-card doke-worker-card doke-media-card ${item.mediaClass || ''}`;
-    article.dataset.workerTrigger = '';
-    article.dataset.workerId = item.id || '';
-    article.setAttribute('role', 'button');
-    article.setAttribute('tabindex', '0');
-    article.setAttribute('aria-haspopup', 'dialog');
-    article.setAttribute('aria-label', `Abrir worker: ${item.title || 'vídeo'}`);
-    article.innerHTML = `
-      <div class="video-card__header">
-        <span class="video-card__badge">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="3"></rect><path d="m10 9 4 3-4 3Z"></path></svg>
-          <span>${meta.badgeLabel}</span>
-        </span>
-        <span class="video-card__save" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M6.5 4.5h11A1.5 1.5 0 0 1 19 6v14l-7-4-7 4V6a1.5 1.5 0 0 1 1.5-1.5Z"></path></svg>
-        </span>
-      </div>
-      <div class="video-card__content">
-        <div class="video-card__identity">
-          <span class="video-card__avatar" aria-hidden="true">${meta.avatarInitials}</span>
-          <div class="video-card__text">
-            <strong>${meta.author}</strong>
-            <span>${meta.description}</span>
-          </div>
-        </div>
-        <div class="video-card__meta">
-          <span class="video-card__stat">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-            ${meta.views}
-          </span>
-          <span class="video-card__stat">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg>
-            ${meta.durationShort}
-          </span>
-        </div>
-      </div>
-    `;
-    return article;
-  };
-
   let publicationsRequest = 0;
 
   // Publicações reais, filtradas pela descrição.
@@ -800,7 +757,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     let posts = [];
     let failed = false;
     try {
-      posts = await publications.load(24);
+      posts = await publications.load(24, undefined, { video: false });
     } catch {
       failed = true;
     }
@@ -819,6 +776,40 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
       else els.resultsDescription.textContent = found.length
         ? 'Trabalhos publicados por profissionais.'
         : 'Não encontramos publicações com esse termo.';
+    }
+    renderActiveChips(query, filters, found.length);
+    settleResultsHydration();
+  };
+
+  const renderWorkers = async (query, filters) => {
+    const request = ++publicationsRequest;
+    const stale = () => request !== publicationsRequest || getSearchMode() !== 'workers' || !els.resultsGrid.isConnected;
+    els.resultsGrid.replaceChildren(...Array.from({ length: 4 }, window.DokeProfessionalPortfolio.renderSkeleton));
+    setResultsState('loading');
+    let posts = [];
+    let authors = new Map();
+    let failed = false;
+    try {
+      posts = await window.KontratPublications.load(24, undefined, { video: true });
+      authors = await window.DokeHomeWorkers.people(posts);
+    } catch {
+      failed = true;
+    }
+    if (stale()) return;
+    const wanted = normalize(query).replace(/workers?|videos?/g, '').trim();
+    const found = wanted ? posts.filter((post) => normalize(post.description).includes(wanted)) : posts;
+    els.resultsGrid.replaceChildren(...found.map((post) => window.DokeHomeWorkers.card(post, found, authors)));
+    const presented = presentLocalResults({ mode: 'workers', query, count: found.length, filters });
+    if (!presented) {
+      if (els.resultsTitle) els.resultsTitle.textContent = query ? `Workers para "${query}"` : 'Workers em destaque';
+      if (els.resultsCount) els.resultsCount.textContent = formatCount(found.length);
+      setResultsState(found.length ? 'results' : 'empty');
+    }
+    if (els.resultsDescription) {
+      if (failed) els.resultsDescription.textContent = 'Não foi possível carregar os vídeos.';
+      else els.resultsDescription.textContent = found.length
+        ? 'Vídeos curtos publicados por profissionais.'
+        : 'Não encontramos workers com esse termo.';
     }
     renderActiveChips(query, filters, found.length);
     settleResultsHydration();
@@ -902,23 +893,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     }
 
     if (isWorkerSearch) {
-      const workerResults = query ? getShortVideoMatches(query) : (searchData.shortVideoPool || []);
-      els.resultsGrid.innerHTML = '';
-      workerResults.slice(0, 8).forEach((item) => els.resultsGrid.appendChild(createVideoCard(item)));
-      const presented = presentLocalResults({ mode: 'workers', query, count: workerResults.length, filters });
-      if (!presented) {
-        if (els.resultsTitle) els.resultsTitle.textContent = query ? `Workers para "${query}"` : 'Workers em destaque';
-        if (els.resultsDescription) {
-          els.resultsDescription.textContent = workerResults.length
-            ? 'Vídeos curtos de profissionais relacionados ao que você pesquisou.'
-            : 'Não encontramos workers com esse termo.';
-        }
-        if (els.resultsCount) els.resultsCount.textContent = formatCount(workerResults.length);
-        setResultsState(workerResults.length ? 'results' : 'empty');
-      }
-      renderActiveChips(query, filters, workerResults.length);
-      settleResultsHydration();
-      refreshResultPreviews();
+      renderWorkers(query, filters);
       return;
     }
 

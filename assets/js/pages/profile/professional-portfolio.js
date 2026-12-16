@@ -98,6 +98,9 @@
     const retry = section.querySelector('[data-portfolio-retry]');
     const opener = section.querySelector('[data-portfolio-open]');
     const dialog = document.querySelector('[data-portfolio-dialog]');
+    const workers = document.getElementById('profile-workers');
+    const workerList = workers?.querySelector('[data-worker-list]');
+    const workerOpener = workers?.querySelector('[data-worker-open]');
     const controller = new AbortController();
     const options = { signal: controller.signal };
     let version = 0;
@@ -126,6 +129,8 @@
     function setPermission(allowed) {
       canPublish = allowed;
       if (opener) opener.disabled = !allowed;
+      if (workerOpener) workerOpener.disabled = !allowed;
+      workers?.toggleAttribute('data-portfolio-owner', allowed);
       section.toggleAttribute('data-portfolio-owner', allowed);
     }
 
@@ -139,9 +144,11 @@
       try {
         const posts = await repository.list(ownerId);
         if (request !== version || !section.isConnected) return;
-        list.replaceChildren(...posts.map(post => renderPost(post)));
+        const photos = posts.filter(post => !post.video);
+        list.replaceChildren(...photos.map(post => renderPost(post)));
+        renderWorkers(posts.filter(post => post.video));
         current = posts;
-        empty.hidden = posts.length !== 0;
+        empty.hidden = photos.length !== 0;
         list.removeAttribute('aria-busy');
       } catch {
         if (request !== version || !section.isConnected) return;
@@ -150,6 +157,15 @@
         status.textContent = 'Não foi possível carregar as publicações.';
         retry.hidden = false;
       }
+    }
+
+    // Os vídeos ficam na aba Workers, com o mesmo menu de editar e apagar.
+    function renderWorkers(videos) {
+      if (!workerList) return;
+      workerList.replaceChildren(...videos.map(post => renderPost(post)));
+      const count = workers.querySelector('[data-worker-count]');
+      if (count) count.textContent = videos.length === 1 ? '1 Worker publicado' : videos.length + ' Workers publicados';
+      workers.querySelector('[data-profile-empty-state]').hidden = videos.length !== 0;
     }
 
     const observer = new IntersectionObserver(entries => {
@@ -168,7 +184,7 @@
     list.replaceChildren(renderSkeleton(), renderSkeleton(), renderSkeleton());
     empty.hidden = true;
     setPermission(canPublish);
-    list.addEventListener('click', event => {
+    const onAction = event => {
       const button = event.target.closest('[data-portfolio-action]');
       if (!button || !canPublish) return;
       const card = button.closest('[data-portfolio-id]');
@@ -177,11 +193,15 @@
       if (post) manage(button.dataset.portfolioAction, post).catch(() => {
         status.textContent = 'Não foi possível salvar a mudança. Tente novamente.';
       });
-    }, options);
+    };
+    list.addEventListener('click', onAction, options);
+    workerList?.addEventListener('click', onAction, options);
+    workerOpener?.addEventListener('click', () => opener.click(), options);
     document.addEventListener('click', event => {
       list.querySelectorAll('details[open]').forEach(menu => { if (!menu.contains(event.target)) menu.open = false; });
     }, options);
     observer.observe(section);
+    if (workers) observer.observe(workers);
     retry.addEventListener('click', refresh, options);
     if (!dialog || !opener) return;
 

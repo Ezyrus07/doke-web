@@ -41,10 +41,12 @@
   }
 
   // Página inicial: as publicações mais novas de todos os profissionais.
-  async function listRecent(limit = 8, id) {
+  // video: true traz só os workers, false só as fotos; sem isso, tudo.
+  async function listRecent(limit = 8, id, { video } = {}) {
     const api = client();
     let query = api.from(table).select(fields);
     if (id) query = query.eq('id', id);
+    if (video !== undefined) query = query.eq('has_video', video);
     const { data, error } = await query
       .order('published_at', { ascending: false }).order('id', { ascending: false }).limit(limit);
     if (error) throw error;

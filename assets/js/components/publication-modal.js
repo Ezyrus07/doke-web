@@ -203,5 +203,17 @@
     slot.append(button);
   }
 
-  root.DokePublicationModal = Object.freeze({ open });
+  // Curtir, orçamento e denúncia, para o visualizador de vídeos.
+  function mountActions(container, post) {
+    const repository = root.DokePublicationComments;
+    const [like, quote, report] = [element('div'), element('div'), element('div')];
+    container.append(like, quote, report);
+    return Promise.allSettled([
+      showLike(like, repository, post.id),
+      showQuote(quote, repository, post.professional_id),
+      showReport(report, repository, post.id, post.professional_id)
+    ]);
+  }
+
+  root.DokePublicationModal = Object.freeze({ open, mountActions });
 })(window);

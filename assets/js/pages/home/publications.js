@@ -11,7 +11,7 @@
     section.removeAttribute('data-home-posts-empty');
     list.replaceChildren(...Array.from({ length: 4 }, portfolio.renderSkeleton));
     try {
-      const posts = await load(8);
+      const posts = await load(8, undefined, { video: false });
       if (!list.isConnected) return;
       list.replaceChildren(...posts.map(card));
       section.toggleAttribute('data-home-posts-empty', !posts.length);
@@ -25,9 +25,9 @@
     }
   }
 
-  async function load(limit, id) {
+  async function load(limit, id, filter) {
     await clientReady();
-    return root.DokeProfessionalPortfolioRepository.listRecent(limit, id);
+    return root.DokeProfessionalPortfolioRepository.listRecent(limit, id, filter);
   }
 
   // O aviso de comentário traz para cá com a publicação já aberta.
