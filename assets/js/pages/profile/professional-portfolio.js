@@ -56,9 +56,8 @@
     if (post.photos?.length > 1) {
       cover.append(element('span', 'profile-portfolio-post__badge',
         post.before_after ? 'Antes e depois' : post.photos.length + ' fotos'));
-    } else if (post.video) {
-      cover.append(element('span', 'profile-portfolio-post__badge', 'Vídeo'));
     }
+    if (post.video) card.classList.add('profile-portfolio-post--video');
     cover.addEventListener('click', () => root.DokePublicationModal.open(post, { ownerId: post.professional_id, trigger: cover }));
     const info = element('div', 'profile-portfolio-post__info');
     info.append(element('p', 'profile-portfolio-post__text', post.description));
