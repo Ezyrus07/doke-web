@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="assets/css/core/index.css?v=20261217-worker-card-v1">
   <link rel="stylesheet" href="assets/css/layout/page-rail-authority.css?v=20261212-orders-bottom-v3">
   <link rel="stylesheet" href="assets/css/pages/app-shell.css?v=20261213-barra-v1">
-  <link rel="stylesheet" href="assets/css/pages/search-results.css?v=20261217-worker-card-v1">
+  <link rel="stylesheet" href="assets/css/pages/search-results.css?v=20261217-worker-viewer-v2">
   <link rel="stylesheet" href="assets/css/components/portfolio-post.css?v=20261217-worker-card-v1">
   <link rel="stylesheet" href="assets/css/components/chat-composer.css?v=20261216-resultados-publicacoes-v1">
   <link rel="stylesheet" href="assets/css/components/publication-modal.css?v=20261216-compositor-v1">
@@ -536,36 +536,6 @@
       <div class="before-after-preview__dialog doke-overlay__surface doke-modal-surface doke-modal-surface--media" role="dialog" aria-modal="true" aria-label="Detalhes da publicação"></div>
     </section>
 
-    <section class="worker-preview worker-preview--centered doke-overlay doke-overlay--media" data-worker-preview hidden aria-hidden="true">
-      <div class="worker-preview__scrim doke-overlay__backdrop"></div>
-
-      <button class="worker-preview__close worker-preview__close--fixed doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-worker-preview-close aria-label="Fechar workers">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M6 6l12 12M18 6 6 18"></path>
-        </svg>
-      </button>
-
-      <div class="worker-preview__stage doke-overlay__surface doke-modal-surface doke-modal-surface--media" role="dialog" aria-modal="true" aria-label="Workers em vídeo">
-        <aside class="worker-preview__comments" id="worker-preview-comments-panel" data-worker-preview-comments aria-label="Comentários do worker">
-          <div class="worker-preview__comments-head">
-            <span class="worker-preview__comments-count" data-worker-preview-comment-count>255 comentários</span>
-            <button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-worker-preview-comments-toggle aria-label="Ocultar comentários" aria-expanded="true" aria-controls="worker-preview-comments-panel">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
-            </button>
-          </div>
-
-          <div class="worker-preview__comments-list doke-list" data-worker-preview-comments-list tabindex="0"></div>
-
-          <div class="worker-preview__comment-input">
-
-            <input class="doke-input" type="text" placeholder="Adicionar comentário..." aria-label="Adicionar comentário">
-          </div>
-        </aside>
-
-        <div class="worker-preview__feed" data-worker-preview-feed aria-label="Feed vertical de workers"></div>
-
-      </div>
-    </section>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="assets/js/core/supabase-config.js?v=20260719-singleton-client-v1"></script>
@@ -595,7 +565,7 @@
     <script src="assets/js/pages/search-results-dom-adapter.js?v=20260805-ux-results-001-dom-v1"></script>
   <script src="assets/js/components/publication-viewer.js?v=20261215-modal-v1"></script>
   <script src="assets/js/pages/home/before-after.js?v=20261215-modal-v1"></script>
-  <script src="assets/js/pages/home/workers.js?v=20261217-workers-v1"></script>
+  <script src="assets/js/pages/home/workers.js?v=20261217-worker-viewer-v1"></script>
     <script src="assets/js/ui/system-dialog.js?v=20261216-resultados-publicacoes-v1"></script>
     <script src="assets/js/repositories/publication-comments-repository.js?v=20261216-modal-foto-livre-v1"></script>
     <script src="assets/js/components/comment-panel.js?v=20261216-modal-skeleton-v1"></script>

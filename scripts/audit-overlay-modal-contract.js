@@ -33,17 +33,11 @@ const expectations = {
     ['before-after-preview', ['doke-overlay']],
     ['before-after-preview__scrim', ['doke-overlay__backdrop']],
     ['before-after-preview__dialog', ['doke-overlay__surface']],
-    ['worker-preview', ['doke-overlay']],
-    ['worker-preview__scrim', ['doke-overlay__backdrop']],
-    ['worker-preview__stage', ['doke-overlay__surface']],
   ],
   'resultados.html': [
     ['before-after-preview', ['doke-overlay']],
     ['before-after-preview__scrim', ['doke-overlay__backdrop']],
     ['before-after-preview__dialog', ['doke-overlay__surface']],
-    ['worker-preview', ['doke-overlay']],
-    ['worker-preview__scrim', ['doke-overlay__backdrop']],
-    ['worker-preview__stage', ['doke-overlay__surface']],
   ],
   'novidades.html': [
     ['news-detail-modal', ['doke-overlay']],
@@ -136,6 +130,12 @@ for (const [file, trigger] of [['index.html', 'data-home-cep-fill'], ['resultado
 const cepDialog = read(cepComponent);
 for (const token of ["createElement('dialog')", 'doke-system-dialog__surface', 'doke-system-dialog__header', 'doke-system-dialog__actions']) {
   if (!cepDialog.includes(token)) failures.push(`${cepComponent}: contrato de diálogo sem ${token}`);
+}
+
+// O visualizador de Workers é um só, montado pelo componente, como o diálogo de CEP.
+const workerViewer = 'assets/js/pages/home/workers.js';
+for (const token of ['worker-preview worker-preview--centered doke-overlay', 'worker-preview__scrim doke-overlay__backdrop', 'worker-preview__stage doke-overlay__surface']) {
+  if (!read(workerViewer).includes(token)) failures.push(`${workerViewer}: contrato de overlay sem ${token}`);
 }
 
 const modalCss = read('assets/css/components/overlays/modal.css');

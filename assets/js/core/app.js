@@ -1030,7 +1030,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/search-data.js?v=20261214-cep-v1",
     "assets/js/components/publication-viewer.js?v=20261215-modal-v1",
     "assets/js/pages/home/before-after.js?v=20261215-modal-v1",
-    "assets/js/pages/home/workers.js?v=20261217-workers-v1",
+    "assets/js/pages/home/workers.js?v=20261217-worker-viewer-v1",
     "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
     "assets/js/pages/search-results.js?v=20261217-workers-v1"
   ],

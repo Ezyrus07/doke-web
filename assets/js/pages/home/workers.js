@@ -158,15 +158,29 @@ window.DokeHomeWorkers = (() => {
     return item;
   }
 
+  // O visualizador é um só para todas as páginas, montado na primeira abertura.
+  function viewer() {
+    let root = document.querySelector('[data-worker-preview]');
+    if (root) return root;
+    root = element('section', 'worker-preview worker-preview--centered doke-overlay doke-overlay--media');
+    root.setAttribute('data-worker-preview', '');
+    root.setAttribute('aria-hidden', 'true');
+    root.hidden = true;
+    root.innerHTML = '<div class="worker-preview__scrim doke-overlay__backdrop"></div>'
+      + '<button class="worker-preview__close worker-preview__close--fixed doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-worker-preview-close aria-label="Fechar workers">'
+      + icon('<path d="M6 6l12 12M18 6 6 18"></path>') + '</button>'
+      + '<div class="worker-preview__stage doke-overlay__surface doke-modal-surface doke-modal-surface--media" role="dialog" aria-modal="true" aria-label="Vídeos de profissionais">'
+      + '<aside class="worker-preview__comments" id="worker-preview-comments-panel" data-worker-preview-comments aria-label="Comentários do worker"></aside>'
+      + '<div class="worker-preview__feed" data-worker-preview-feed aria-label="Feed vertical de workers"></div>'
+      + '</div>';
+    document.body.append(root);
+    return root;
+  }
+
   function open(posts, id, trigger, authors = new Map()) {
-    const root = document.querySelector('[data-worker-preview]');
     const start = posts.findIndex(post => post.id === id);
     if (start < 0) return;
-    // Páginas sem o visualizador vertical abrem o vídeo na janela de publicação.
-    if (!root) {
-      window.DokePublicationModal.open(posts[start], { ownerId: posts[start].professional_id, trigger });
-      return;
-    }
+    const root = viewer();
     closeViewer();
     const feed = root.querySelector('[data-worker-preview-feed]');
     const panel = root.querySelector('[data-worker-preview-comments]');

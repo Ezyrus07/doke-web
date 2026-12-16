@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
   <link rel="stylesheet" href="assets/css/core/index.css?v=20261217-worker-card-v1">
   <link rel="stylesheet" href="assets/css/pages/app-shell.css?v=20261213-barra-v1">
-  <link rel="stylesheet" href="assets/css/pages/home.css?v=20261217-worker-card-v1">
+  <link rel="stylesheet" href="assets/css/pages/home.css?v=20261217-worker-viewer-v2">
   <link rel="stylesheet" href="assets/css/components/portfolio-post.css?v=20261217-worker-card-v1">
   <link rel="stylesheet" href="assets/css/components/chat-composer.css?v=20261216-comentarios-v1">
   <link rel="stylesheet" href="assets/css/components/publication-modal.css?v=20261216-compositor-v1">
@@ -872,36 +872,6 @@
     </div>
   </section>
 
-  <section class="worker-preview worker-preview--centered doke-overlay doke-overlay--media" data-worker-preview hidden aria-hidden="true">
-    <div class="worker-preview__scrim doke-overlay__backdrop"></div>
-
-    <button class="worker-preview__close worker-preview__close--fixed doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-worker-preview-close aria-label="Fechar workers">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M6 6l12 12M18 6 6 18"></path>
-      </svg>
-    </button>
-
-    <div class="worker-preview__stage doke-overlay__surface doke-modal-surface doke-modal-surface--media" role="dialog" aria-modal="true" aria-label="Vídeos de profissionais">
-      <aside class="worker-preview__comments" id="worker-preview-comments-panel" data-worker-preview-comments aria-label="Comentários do worker">
-        <div class="worker-preview__comments-head">
-          <span class="worker-preview__comments-count" data-worker-preview-comment-count>255 comentários</span>
-          <button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-worker-preview-comments-toggle aria-label="Ocultar comentários" aria-expanded="true" aria-controls="worker-preview-comments-panel">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
-          </button>
-        </div>
-
-        <div class="worker-preview__comments-list doke-list" data-worker-preview-comments-list tabindex="0"></div>
-
-        <div class="worker-preview__comment-input">
-
-          <input class="doke-input" type="text" placeholder="Adicionar comentário..." aria-label="Adicionar comentário">
-        </div>
-      </aside>
-
-      <div class="worker-preview__feed" data-worker-preview-feed aria-label="Feed vertical de workers"></div>
-
-    </div>
-  </section>
 
   <dialog class="doke-system-dialog" data-professional-welcome aria-labelledby="professional-welcome-title" aria-describedby="professional-welcome-message">
     <form class="doke-system-dialog__surface" method="dialog">
@@ -1014,7 +984,7 @@
   <script defer src="assets/js/pages/profile/professional-portfolio.js?v=20261217-worker-card-v1"></script>
   <script defer src="assets/js/pages/home/publications.js?v=20261217-workers-v1"></script>
   <script src="assets/js/pages/home/before-after.js?v=20261215-modal-v1"></script>
-  <script src="assets/js/pages/home/workers.js?v=20261217-workers-v1"></script>
+  <script src="assets/js/pages/home/workers.js?v=20261217-worker-viewer-v1"></script>
   <script src="assets/js/pages/home/rail-scroll-state.js?v=20260807-ux-home-003-v1"></script>
   <script src="assets/js/pages/home/rail-scroll-controller.js?v=20260807-ux-home-003-v1"></script>
   <script src="assets/js/components/cep-dialog.js?v=20261214-cep-v1"></script>

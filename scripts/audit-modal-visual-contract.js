@@ -117,8 +117,7 @@ const expectations = {
     ['budget-success-modal__dialog', ['doke-modal-surface', 'doke-modal-surface--feedback']]
   ],
   'resultados.html': [
-    ['before-after-preview__dialog', ['doke-modal-surface', 'doke-modal-surface--media']],
-    ['worker-preview__stage', ['doke-modal-surface', 'doke-modal-surface--media']]
+    ['before-after-preview__dialog', ['doke-modal-surface', 'doke-modal-surface--media']]
   ],
   'novidades.html': [
     ['news-detail-modal__panel', ['doke-modal-surface', 'doke-modal-surface--detail']],
@@ -169,6 +168,11 @@ for (const [file, marker] of [
 
 if (!read('orcamento.html').includes('assets/css/pages/orcamento-foundation.css')) {
   failures.push('orcamento.html deve carregar orcamento-foundation.css para manter contrato de modal em ordem final');
+}
+
+// A superfície do visualizador de Workers é montada pelo componente.
+if (!read('assets/js/pages/home/workers.js').includes('doke-modal-surface doke-modal-surface--media')) {
+  failures.push('assets/js/pages/home/workers.js: visualizador sem doke-modal-surface--media');
 }
 
 if (failures.length) {
