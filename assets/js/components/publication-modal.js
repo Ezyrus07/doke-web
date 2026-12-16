@@ -40,9 +40,9 @@
     const media = element('figure', 'doke-publication-modal__media');
     if (post.photo) {
       const image = element('img');
-      image.src = post.photo;
       image.alt = 'Foto do trabalho publicado';
       media.append(image);
+      root.DokeProfessionalPortfolio.showWhenLoaded(image, post.photo, 'doke-publication-modal__loading');
       if (post.photos?.length > 1) media.append(photoTabs(image, post));
     }
     const caption = element('figcaption', 'doke-publication-modal__caption');

@@ -8,6 +8,7 @@
 }
 
 .profile-portfolio-post__cover {
+  position: relative;
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
@@ -29,6 +30,13 @@
   color: #fff;
   font-size: .75rem;
   font-weight: 700;
+}
+
+.profile-portfolio-post__loading {
+  position: absolute;
+  inset: 0;
+  block-size: 100%;
+  border-radius: 0;
 }
 
 .profile-portfolio-post__cover img {

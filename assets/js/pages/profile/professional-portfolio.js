@@ -28,6 +28,18 @@
     return menu;
   }
 
+  // Esqueleto no lugar da foto até ela chegar inteira, em vez de aparecer em faixas.
+  function showWhenLoaded(image, url, className) {
+    const placeholder = element('span', 'doke-skeleton-line ' + className);
+    placeholder.setAttribute('aria-hidden', 'true');
+    image.style.opacity = '0';
+    const done = () => { image.style.opacity = ''; placeholder.remove(); };
+    image.addEventListener('load', done);
+    image.addEventListener('error', done);
+    image.after(placeholder);
+    image.src = url;
+  }
+
   function renderPost(post, { menu = true } = {}) {
     const card = element('article', 'profile-portfolio-post');
     card.dataset.portfolioId = post.id;
@@ -37,10 +49,10 @@
     cover.setAttribute('aria-haspopup', 'dialog');
     if (post.photo) {
       const image = element('img');
-      image.src = post.photo;
       image.alt = 'Foto do trabalho publicado';
       image.loading = 'lazy';
       cover.append(image);
+      showWhenLoaded(image, post.photo, 'profile-portfolio-post__loading');
     }
     if (post.photos?.length > 1) {
       cover.append(element('span', 'profile-portfolio-post__badge',
@@ -233,11 +245,41 @@
       canvas.getContext('2d').drawImage(previewImage, left, top, cropWidth, cropHeight, 0, 0, canvas.width, canvas.height);
     }
 
+    // WebP quando o navegador sabe gravar; o Safari devolve PNG, então cai para JPEG.
+    async function encode(source, name) {
+      const toBlob = type => new Promise(resolve => source.toBlob(resolve, type, 0.82));
+      let blob = await toBlob('image/webp');
+      if (blob?.type !== 'image/webp') {
+        const context = source.getContext('2d');
+        context.globalCompositeOperation = 'destination-over';
+        context.fillStyle = '#fff';
+        context.fillRect(0, 0, source.width, source.height);
+        context.globalCompositeOperation = 'source-over';
+        blob = await toBlob('image/jpeg');
+      }
+      if (!blob || blob.size > 5 * 1024 * 1024) throw new Error('Não foi possível preparar a foto.');
+      return new File([blob], name + (blob.type === 'image/webp' ? '.webp' : '.jpg'), { type: blob.type });
+    }
+
+    // Toda foto sobe reduzida (até 1600 px) e comprimida; a original só fica se já for menor.
     async function adjustedFile(file) {
-      if (!canvas || (cropFormat.value === 'original' && Number(cropZoom.value) === 1)) return file;
-      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.9));
-      if (!blob || blob.size > 5 * 1024 * 1024) throw new Error('Não foi possível preparar a foto ajustada.');
-      return new File([blob], 'foto-ajustada.' + (blob.type === 'image/webp' ? 'webp' : 'png'), { type: blob.type });
+      if (!canvas) return file;
+      const untouched = cropFormat.value === 'original' && Number(cropZoom.value) === 1
+        && Math.max(previewImage.naturalWidth, previewImage.naturalHeight) <= 1600;
+      const small = await encode(canvas, 'foto');
+      return untouched && file.size <= small.size ? file : small;
+    }
+
+    async function compressed(file) {
+      const bitmap = await root.createImageBitmap(file);
+      const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+      const target = document.createElement('canvas');
+      target.width = Math.max(1, Math.round(bitmap.width * scale));
+      target.height = Math.max(1, Math.round(bitmap.height * scale));
+      target.getContext('2d').drawImage(bitmap, 0, 0, target.width, target.height);
+      bitmap.close();
+      const small = await encode(target, 'foto');
+      return scale === 1 && file.size <= small.size ? file : small;
     }
 
     async function updatePreview() {
@@ -406,7 +448,7 @@
         if (draft?.original !== file || draft.framing !== framing) {
           draft = { id: crypto.randomUUID(), original: file, framing, file: await adjustedFile(file) };
         }
-        Object.assign(draft, { description, extras, beforeAfter });
+        Object.assign(draft, { description, extras: await Promise.all(extras.map(compressed)), beforeAfter });
         await repository.publish(ownerId, draft);
         dialog.close();
         await refresh();
@@ -420,5 +462,5 @@
     }, options);
   }
 
-  root.DokeProfessionalPortfolio = Object.freeze({ setProfile, renderPost, renderSkeleton });
+  root.DokeProfessionalPortfolio = Object.freeze({ setProfile, renderPost, renderSkeleton, showWhenLoaded });
 })(window);
