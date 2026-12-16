@@ -57,7 +57,6 @@
       cover.append(element('span', 'profile-portfolio-post__badge',
         post.before_after ? 'Antes e depois' : post.photos.length + ' fotos'));
     }
-    if (post.video) card.classList.add('profile-portfolio-post--video');
     cover.addEventListener('click', () => root.DokePublicationModal.open(post, { ownerId: post.professional_id, trigger: cover }));
     const info = element('div', 'profile-portfolio-post__info');
     info.append(element('p', 'profile-portfolio-post__text', post.description));
@@ -70,6 +69,14 @@
     card.append(cover, info);
     if (menu) card.append(renderMenu());
     return card;
+  }
+
+  // Na aba Workers o cartão é o mesmo da tela inicial; o dono só ganha o menu.
+  function renderWorker(post, videos, authors) {
+    const item = element('div', 'profile-portfolio-post profile-portfolio-post--video');
+    item.dataset.portfolioId = post.id;
+    item.append(root.DokeHomeWorkers.card(post, videos, authors), renderMenu());
+    return item;
   }
 
   function renderSkeleton() {
@@ -145,7 +152,10 @@
         if (request !== version || !section.isConnected) return;
         const photos = posts.filter(post => !post.video);
         list.replaceChildren(...photos.map(post => renderPost(post)));
-        renderWorkers(posts.filter(post => post.video));
+        const videos = posts.filter(post => post.video);
+        const authors = videos.length ? await root.DokeHomeWorkers.people(videos) : new Map();
+        if (request !== version || !section.isConnected) return;
+        renderWorkers(videos, authors);
         current = posts;
         empty.hidden = photos.length !== 0;
         list.removeAttribute('aria-busy');
@@ -159,9 +169,9 @@
     }
 
     // Os vídeos ficam na aba Workers, com o mesmo menu de editar e apagar.
-    function renderWorkers(videos) {
+    function renderWorkers(videos, authors) {
       if (!workerList) return;
-      workerList.replaceChildren(...videos.map(post => renderPost(post)));
+      workerList.replaceChildren(...videos.map(post => renderWorker(post, videos, authors)));
       const count = workers.querySelector('[data-worker-count]');
       if (count) count.textContent = videos.length === 1 ? '1 Worker publicado' : videos.length + ' Workers publicados';
       workers.querySelector('[data-profile-empty-state]').hidden = videos.length !== 0;

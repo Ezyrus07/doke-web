@@ -5,7 +5,7 @@
 
 :root {
   --doke-worker-card-width: clamp(168px, 14vw, 220px);
-  --doke-worker-card-radius: var(--card-radius-lg, 22px);
+  --doke-worker-card-radius: 28px;
   --doke-worker-card-bg: #15314a;
   --doke-worker-card-shadow: none;
   --doke-worker-card-aspect: 9 / 16;
@@ -105,7 +105,7 @@ body.home-index-shell .short-videos .doke-worker-card {
 @media (max-width: 760px) {
   :root {
     --doke-worker-card-width: min(46vw, 180px);
-    --doke-worker-card-radius: var(--card-radius, 18px);
+    --doke-worker-card-radius: 22px;
   }
 
   body.home-index-shell .short-videos .video-card,

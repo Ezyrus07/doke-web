@@ -373,7 +373,7 @@
   padding: 0;
   overflow: hidden;
   border: 0;
-  border-radius: var(--doke-card-radius);
+  border-radius: var(--doke-worker-card-radius, var(--doke-card-radius));
   background-color: #15314a;
   background-position: center;
   background-size: cover;
@@ -471,6 +471,7 @@
 
   :where(.video-card[data-worker-trigger], .video-card.doke-worker-card, .doke-worker-card, .worker-card) {
     aspect-ratio: var(--doke-worker-mobile-aspect);
+    border-radius: var(--doke-worker-card-radius, var(--doke-card-radius-sm));
   }
 }
 
@@ -551,7 +552,7 @@ html body :is(.video-card[data-worker-trigger].video-card, .video-card.doke-work
   padding: 0;
   overflow: hidden;
   border: 0;
-  border-radius: var(--doke-card-radius);
+  border-radius: var(--doke-worker-card-radius, var(--doke-card-radius));
   background-position: center;
   background-size: cover;
   box-shadow: var(--doke-worker-card-shadow, none);
@@ -574,7 +575,7 @@ html body :is(.video-card[data-worker-trigger].video-card, .video-card.doke-work
 
   html body :is(.video-card[data-worker-trigger].video-card, .video-card.doke-worker-card, .doke-worker-card.doke-worker-card, .worker-card.worker-card) {
     aspect-ratio: var(--doke-worker-mobile-aspect);
-    border-radius: var(--doke-card-radius-sm);
+    border-radius: var(--doke-worker-card-radius, var(--doke-card-radius-sm));
   }
 }
 
