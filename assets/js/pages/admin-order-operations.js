@@ -86,8 +86,8 @@
         if (title) title.textContent = 'Validando acesso operacional';
         if (copy) copy.textContent = 'Confirmando sua sessão e as permissões de suporte.';
       } else if (state === 'loading') {
-        if (title) title.textContent = 'Carregando saúde do worker';
-        if (copy) copy.textContent = 'Consultando fila, tentativas, dead-letters e execuções recentes.';
+        if (title) title.textContent = 'Carregando a operação';
+        if (copy) copy.textContent = 'Consultando a fila e as execuções recentes.';
       }
     }
 
@@ -192,10 +192,10 @@
   function statusLabel(value) {
     var labels = {
       ready: 'Pronto',
-      failed: 'Retry',
+      failed: 'Nova tentativa',
       processing: 'Processando',
       completed: 'Concluído',
-      dead_letter: 'Dead-letter',
+      dead_letter: 'Travado',
       running: 'Executando',
       partial: 'Parcial',
       healthy: 'Saudável',
@@ -311,7 +311,6 @@
   function renderSummary(data) {
     var summary = data.summary || {};
     var health = data.health || {};
-    setStat('health', statusLabel(health.status));
     setStat('ready', number(summary.ready));
     setStat('failed', number(summary.failed));
     setStat('dead-letter', number(summary.deadLetter));
@@ -325,8 +324,6 @@
       if (label) label.textContent = statusLabel(health.status);
     }
 
-    var description = q('[data-admin-ops-health-message]', root);
-    if (description) description.textContent = clean(health.message) || 'Saúde operacional indisponível.';
     var updated = q('[data-admin-ops-updated]', root);
     if (updated) updated.textContent = 'Atualizado em ' + formatDate(data.generatedAt);
 
@@ -338,7 +335,7 @@
       ['Última execução do cron', health.cronLastRunAt ? formatDate(health.cronLastRunAt) : 'Ainda não registrada'],
       ['Último status do cron', health.cronLastStatus ? statusLabel(health.cronLastStatus) : 'Não informado'],
       ['Entregáveis agora', String(number(summary.deliverable))],
-      ['Claims possivelmente travados', String(number(summary.staleProcessing))],
+      ['Processamentos presos', String(number(summary.staleProcessing))],
       ['Latência média em 24 h', formatDurationMs(summary.averageLatencyMs24h)],
       ['Última avaliação de alertas', ((data.operationalAlerts || {}).lastEvaluation || {}).evaluatedAt ? formatDate(data.operationalAlerts.lastEvaluation.evaluatedAt) : 'Ainda não registrada']
     ].forEach(function (item) {
@@ -377,7 +374,7 @@
       var cell = document.createElement('td');
       cell.colSpan = 6;
       var empty = document.createElement('p');
-      empty.className = 'admin-empty admin-ops-empty';
+      empty.className = 'doke-empty-state doke-empty-state--compact';
       empty.textContent = searchTerm || activeFilter !== 'all'
         ? 'Nenhum evento corresponde ao filtro atual.'
         : 'A fila operacional está vazia.';
@@ -420,9 +417,9 @@
       var dateValue = item.deadLetteredAt || item.claimedAt || item.availableAt;
       appendText(availabilityCell, 'strong', '', formatDate(dateValue));
       appendText(availabilityCell, 'span', 'admin-ops-event-meta', item.deliveryStatus === 'dead_letter'
-        ? 'Entrada em dead-letter'
+        ? 'Evento travado'
         : item.deliveryStatus === 'processing'
-          ? 'Claim do worker'
+          ? 'Retirada pelo processador'
           : 'Próxima disponibilidade');
       row.appendChild(availabilityCell);
 
@@ -453,7 +450,7 @@
       var row = document.createElement('tr');
       var cell = document.createElement('td');
       cell.colSpan = 7;
-      appendText(cell, 'p', 'admin-empty admin-ops-empty', 'Nenhuma execução do worker foi registrada.');
+      appendText(cell, 'p', 'doke-empty-state doke-empty-state--compact', 'Nenhuma execução registrada.');
       row.appendChild(cell);
       body.appendChild(row);
       return;
@@ -494,7 +491,7 @@
       var row = document.createElement('tr');
       var cell = document.createElement('td');
       cell.colSpan = 4;
-      appendText(cell, 'p', 'admin-empty admin-ops-empty', 'Nenhuma entrega concluída foi registrada.');
+      appendText(cell, 'p', 'doke-empty-state doke-empty-state--compact', 'Nenhuma entrega concluída foi registrada.');
       row.appendChild(cell);
       body.appendChild(row);
       return;
@@ -529,7 +526,7 @@
     if (count) count.textContent = String(items.length);
 
     if (!items.length) {
-      appendText(list, 'p', 'admin-empty', 'Nenhum incidente operacional está ativo.');
+      appendText(list, 'p', 'doke-empty-state doke-empty-state--compact', 'Nenhum incidente operacional está ativo.');
       return;
     }
 
@@ -545,13 +542,13 @@
       appendText(top, 'span', 'admin-ops-alert-item__severity', statusLabel(item.severity));
       card.appendChild(top);
 
-      appendText(card, 'p', 'admin-ops-alert-item__body', item.body || 'A saúde do worker exige acompanhamento.');
+      appendText(card, 'p', 'admin-ops-alert-item__body', item.body || 'A operação exige acompanhamento.');
 
       var runbookDescriptor = runbookByAlert[clean(item.id)] || {};
       if (runbookDescriptor.id) {
         var runbookInfo = document.createElement('div');
         runbookInfo.className = 'admin-ops-alert-item__runbook';
-        appendText(runbookInfo, 'strong', '', runbookDescriptor.title || 'Runbook operacional');
+        appendText(runbookInfo, 'strong', '', runbookDescriptor.title || 'Procedimento operacional');
         appendText(runbookInfo, 'span', '', (runbookDescriptor.summary || 'Diagnóstico e ação segura disponíveis.') + ' · ' + statusLabel(runbookDescriptor.riskLevel));
         card.appendChild(runbookInfo);
       }
@@ -602,7 +599,7 @@
         runbook.type = 'button';
         runbook.className = 'doke-btn doke-btn--secondary doke-btn--sm';
         runbook.dataset.adminOpsRunbook = item.id;
-        runbook.textContent = runbookDescriptor.actionLabel || 'Ver runbook';
+        runbook.textContent = runbookDescriptor.actionLabel || 'Ver procedimento';
         actions.appendChild(runbook);
       }
       card.appendChild(actions);
@@ -616,7 +613,7 @@
     list.replaceChildren();
     var items = Array.isArray(data.errors) ? data.errors : [];
     if (!items.length) {
-      appendText(list, 'p', 'admin-empty', 'Nenhum código de falha está ativo na fila.');
+      appendText(list, 'p', 'doke-empty-state doke-empty-state--compact', 'Nenhum código de falha está ativo na fila.');
       return;
     }
     items.forEach(function (item) {
@@ -638,7 +635,7 @@
     list.replaceChildren();
     var items = Array.isArray(data.cacheTags) ? data.cacheTags : [];
     if (!items.length) {
-      appendText(list, 'p', 'admin-empty', 'Nenhuma tag de cache foi versionada ainda.');
+      appendText(list, 'p', 'doke-empty-state doke-empty-state--compact', 'Nenhuma versão de cache registrada.');
       return;
     }
     items.forEach(function (item) {
@@ -678,7 +675,7 @@
     if (list) {
       list.replaceChildren();
       if (!targets.length) {
-        appendText(list, 'p', 'admin-empty', 'Ainda não há dados suficientes para calcular os SLOs.');
+        appendText(list, 'p', 'doke-empty-state doke-empty-state--compact', 'Ainda não há dados suficientes para calcular as metas.');
       } else {
         targets.forEach(function (item) {
           var card = document.createElement('article');
@@ -705,7 +702,7 @@
       report.replaceChildren();
       var reports = Array.isArray(projection.reports) ? projection.reports.slice(0, 2) : [];
       if (!reports.length) {
-        appendText(report, 'p', 'admin-empty', 'O primeiro relatório diário ainda não foi gerado.');
+        appendText(report, 'p', 'doke-empty-state doke-empty-state--compact', 'O primeiro relatório diário ainda não foi gerado.');
       } else {
         reports.forEach(function (item) {
           var row = document.createElement('article');
@@ -732,7 +729,7 @@
     if (!list) return;
     list.replaceChildren();
     if (!reviews.length) {
-      appendText(list, 'p', 'admin-empty', 'Nenhum incidente resolvido exige análise neste momento.');
+      appendText(list, 'p', 'doke-empty-state doke-empty-state--compact', 'Nenhum incidente resolvido exige análise neste momento.');
       return;
     }
     reviews.forEach(function (item) {
@@ -782,7 +779,7 @@
     if (!list) return;
     list.replaceChildren();
     if (!items.length) {
-      appendText(list, 'p', 'admin-empty', 'Nenhuma ação preventiva foi registrada.');
+      appendText(list, 'p', 'doke-empty-state doke-empty-state--compact', 'Nenhuma ação preventiva foi registrada.');
       return;
     }
     items.slice(0, 12).forEach(function (item) {
@@ -884,7 +881,7 @@
       changesNode.replaceChildren();
       var changes = Array.isArray(projection.changes) ? projection.changes : [];
       if (!changes.length) {
-        appendText(changesNode, 'p', 'admin-empty', 'Nenhuma mudança foi registrada no gate de confiabilidade.');
+        appendText(changesNode, 'p', 'doke-empty-state doke-empty-state--compact', 'Nenhuma mudança foi registrada no controle de mudanças.');
       } else {
         changes.forEach(function (item) {
           var card = document.createElement('article');
@@ -950,7 +947,7 @@
       decisionsNode.replaceChildren();
       var decisions = Array.isArray(projection.decisions) ? projection.decisions.slice(0, 12) : [];
       if (!decisions.length) {
-        appendText(decisionsNode, 'p', 'admin-empty', 'O histórico de decisões aparecerá após a primeira mudança.');
+        appendText(decisionsNode, 'p', 'doke-empty-state doke-empty-state--compact', 'O histórico de decisões aparecerá após a primeira mudança.');
       } else {
         appendText(decisionsNode, 'strong', '', 'Histórico imutável de decisões');
         decisions.forEach(function (item) {
@@ -996,12 +993,12 @@
       return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
     }).slice(0, 20);
     if (!items.length) {
-      appendText(list, 'p', 'admin-empty', 'Nenhuma ação operacional foi registrada.');
+      appendText(list, 'p', 'doke-empty-state doke-empty-state--compact', 'Nenhuma ação operacional foi registrada.');
       return;
     }
     var actionLabels = {
       requeue: 'Evento reprocessado',
-      run_now: 'Worker executado manualmente',
+      run_now: 'Execução manual',
       opened_auto: 'Incidente aberto automaticamente',
       reopened_auto: 'Incidente reaberto automaticamente',
       acknowledge: 'Incidente assumido',
@@ -1009,10 +1006,10 @@
       note: 'Observação registrada',
       escalate_auto: 'Incidente escalonado',
       resolved_auto: 'Incidente resolvido automaticamente',
-      runbook_succeeded: 'Runbook concluído',
-      runbook_verification_failed: 'Runbook executado com verificação pendente',
-      runbook_failed: 'Runbook falhou',
-      runbook_expired: 'Prévia de runbook expirada',
+      runbook_succeeded: 'Procedimento concluído',
+      runbook_verification_failed: 'Procedimento com verificação pendente',
+      runbook_failed: 'Procedimento falhou',
+      runbook_expired: 'Prévia de procedimento expirada',
       created_auto: 'Análise pós-incidente criada',
       saved: 'Análise pós-incidente salva',
       completed: 'Análise pós-incidente concluída',
@@ -1040,6 +1037,7 @@
 
   function render(data) {
     dashboard = data || {};
+    if (window.Doke && window.Doke.ui && window.Doke.ui.adminViews) window.Doke.ui.adminViews.show();
     renderSummary(dashboard);
     renderQueue();
     renderRuns(dashboard);
@@ -1093,7 +1091,7 @@
         throw new Error('O repositório operacional de pedidos não está disponível.');
       }
       setSurface(hasData ? 'refreshing' : 'loading');
-      return withTimeout(repo.getDashboard({ eventLimit: 70, runLimit: 20 }), 'O carregamento da saúde do worker demorou mais do que o esperado.');
+      return withTimeout(repo.getDashboard({ eventLimit: 70, runLimit: 20 }), 'O carregamento da operação demorou mais do que o esperado.');
     }).then(function (data) {
       if (!data) return null;
       render(data);
@@ -1164,7 +1162,7 @@
     return withTimeout(repo.requeue(eventKey, note), 'O reprocessamento demorou mais do que o esperado.').then(function (result) {
       closeRequeueDialog();
       showToast(result && result.workerRequested
-        ? 'Evento recolocado na fila e worker acionado.'
+        ? 'Evento recolocado na fila e processamento iniciado.'
         : 'Evento recolocado na fila. O cron fará o processamento.', 'success');
       return new Promise(function (resolve) { window.setTimeout(resolve, 700); });
     }).then(function () {
@@ -1307,7 +1305,7 @@
       state.dataset.tone = 'success';
     }
     if (overview) overview.hidden = false;
-    if (name) name.textContent = descriptor.title || 'Runbook operacional';
+    if (name) name.textContent = descriptor.title || 'Procedimento operacional';
     if (summary) summary.textContent = descriptor.summary || 'Remediação segura disponível.';
     if (risk) {
       risk.textContent = statusLabel(descriptor.riskLevel);
@@ -1324,8 +1322,8 @@
       appendImpactItem(impact, 'Impacto atual', String(number(preview.impactCount)) + ' item(ns)');
       appendImpactItem(impact, 'Aprovação', descriptor.requiresAdminApproval ? 'Administrador obrigatório' : 'Suporte ou administrador');
       var before = preview.before || {};
-      if (before.deadLetter !== undefined) appendImpactItem(impact, 'Dead-letters', String(number(before.deadLetter)));
-      if (before.staleProcessing !== undefined) appendImpactItem(impact, 'Claims travados', String(number(before.staleProcessing)));
+      if (before.deadLetter !== undefined) appendImpactItem(impact, 'Travados', String(number(before.deadLetter)));
+      if (before.staleProcessing !== undefined) appendImpactItem(impact, 'Processamentos presos', String(number(before.staleProcessing)));
       if (before.retryCount !== undefined) appendImpactItem(impact, 'Retries', String(number(before.retryCount)));
       if (before.deliverable !== undefined) appendImpactItem(impact, 'Entregáveis', String(number(before.deliverable)));
       if (before.claimed24h !== undefined) appendImpactItem(impact, 'Reivindicados em 24 h', String(number(before.claimed24h)));
@@ -1359,7 +1357,7 @@
     }
     if (submit) {
       submit.disabled = blocked;
-      submit.textContent = descriptor.requiresAdminApproval ? 'Aprovar e executar' : 'Executar runbook';
+      submit.textContent = descriptor.requiresAdminApproval ? 'Aprovar e executar' : 'Executar procedimento';
     }
   }
 
@@ -1372,7 +1370,7 @@
     var alert = alerts.find(function (item) { return clean(item.id) === clean(alertId); });
     var descriptor = runbookDescriptorForAlert(alertId);
     if (!alert || !descriptor) {
-      showToast('O runbook não está mais disponível para este incidente.', 'warning');
+      showToast('O procedimento não está mais disponível para este incidente.', 'warning');
       return Promise.resolve();
     }
 
@@ -1390,7 +1388,7 @@
     var submit = q('[data-admin-ops-runbook-submit]', dialog);
 
     if (subject) subject.textContent = alert.title || alert.alertKey || 'Incidente operacional';
-    if (title) title.textContent = descriptor.title || 'Preparar runbook';
+    if (title) title.textContent = descriptor.title || 'Preparar procedimento';
     if (state) {
       state.textContent = 'Preparando diagnóstico e impacto...';
       state.dataset.tone = '';
@@ -1405,7 +1403,7 @@
     if (typeof dialog.showModal === 'function') dialog.showModal();
 
     setMutationBusy('runbook-preview', true);
-    return withTimeout(repo.previewRunbook(alertId), 'A prévia do runbook demorou mais do que o esperado.').then(function (result) {
+    return withTimeout(repo.previewRunbook(alertId), 'A prévia do procedimento demorou mais do que o esperado.').then(function (result) {
       renderRunbookPreview(result);
       window.requestAnimationFrame(function () {
         var target = q('[data-admin-ops-runbook-event]', dialog);
@@ -1422,7 +1420,7 @@
         guard.dataset.tone = 'danger';
         guard.textContent = 'Nenhuma alteração foi executada.';
       }
-      showToast(error && error.message || 'Não foi possível preparar o runbook.', 'danger');
+      showToast(error && error.message || 'Não foi possível preparar o procedimento.', 'danger');
     }).finally(function () {
       setMutationBusy('', false);
       if (submit && activeRunbookPreview) submit.disabled = activeRunbookPreview.canExecute !== true || number((activeRunbookPreview.preview || {}).impactCount) <= 0;
@@ -1473,16 +1471,16 @@
       confirmationText: confirmationText,
       note: note,
       selectedEventKey: selectedEventKey
-    }), 'A execução do runbook demorou mais do que o esperado.').then(function (result) {
+    }), 'A execução do procedimento demorou mais do que o esperado.').then(function (result) {
       closeRunbookDialog();
       showToast(result && result.status === 'verification_failed'
-        ? 'Runbook executado, mas a recuperação ainda precisa ser acompanhada.'
-        : 'Runbook executado e verificado com sucesso.', result && result.status === 'verification_failed' ? 'warning' : 'success');
+        ? 'Procedimento executado, mas a recuperação ainda precisa ser acompanhada.'
+        : 'Procedimento executado e verificado com sucesso.', result && result.status === 'verification_failed' ? 'warning' : 'success');
       return new Promise(function (resolve) { window.setTimeout(resolve, 850); });
     }).then(function () {
       return load({ refresh: true, silent: true });
     }).catch(function (error) {
-      showToast(error && error.message || 'Não foi possível executar o runbook.', 'danger');
+      showToast(error && error.message || 'Não foi possível executar o procedimento.', 'danger');
     }).finally(function () {
       setMutationBusy('', false);
     });
@@ -1494,24 +1492,16 @@
     setMutationBusy('run-now', true);
     return withTimeout(repo.runNow('Execução manual solicitada pelo painel operacional.'), 'A solicitação de execução demorou mais do que o esperado.').then(function (result) {
       showToast(result && result.requested
-        ? 'Worker acionado. A fila será atualizada automaticamente.'
+        ? 'Processamento iniciado. A fila será atualizada automaticamente.'
         : 'Não havia eventos entregáveis na fila.', result && result.requested ? 'success' : 'info');
       return new Promise(function (resolve) { window.setTimeout(resolve, 850); });
     }).then(function () {
       return load({ refresh: true, silent: true });
     }).catch(function (error) {
-      showToast(error && error.message || 'Não foi possível executar o worker.', 'danger');
+      showToast(error && error.message || 'Não foi possível iniciar o processamento.', 'danger');
     }).finally(function () {
       setMutationBusy('', false);
     });
-  }
-
-  function navigateBack() {
-    if (typeof window.DokeNavigate === 'function') {
-      return Promise.resolve(window.DokeNavigate('admin.html', { source: 'admin-order-operations-back' }));
-    }
-    window.location.assign('admin.html');
-    return Promise.resolve();
   }
 
   function postIncidentReview(reviewId) {
@@ -1584,7 +1574,7 @@
     if (actionList) {
       actionList.replaceChildren();
       var actions = Array.isArray(review.preventionActions) ? review.preventionActions : [];
-      if (!actions.length) appendText(actionList, 'p', 'admin-empty', 'Nenhuma ação preventiva adicionada.');
+      if (!actions.length) appendText(actionList, 'p', 'doke-empty-state doke-empty-state--compact', 'Nenhuma ação preventiva adicionada.');
       actions.forEach(function (item) {
         var card = document.createElement('article');
         card.className = 'admin-ops-prevention-item';
@@ -1767,7 +1757,7 @@
     setMutationBusy('change-register', true);
     return withTimeout(repo.registerChange(payload), 'A avaliação da mudança demorou mais do que o esperado.').then(function () {
       closeChangeRegisterDialog();
-      showToast('Mudança registrada e avaliada pelo error budget.', 'success');
+      showToast('Mudança registrada e avaliada pelo limite de falhas.', 'success');
       return load({ refresh: true, silent: true });
     }).catch(function (error) {
       showToast(error && error.message || 'Não foi possível registrar a mudança.', 'danger');
@@ -1856,13 +1846,6 @@
     eventsBound = true;
 
     document.addEventListener('click', function (event) {
-      var back = event.target.closest('[data-admin-ops-back]');
-      if (back) {
-        event.preventDefault();
-        navigateBack();
-        return;
-      }
-
       var retry = event.target.closest('[data-admin-ops-retry], [data-admin-ops-refresh]');
       if (retry) {
         event.preventDefault();

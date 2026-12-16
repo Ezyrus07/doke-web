@@ -269,8 +269,23 @@
     }).join('');
   }
 
+  function isAdminWorkspace() {
+    return Boolean(document.querySelector('[data-app-header].app-header--admin'));
+  }
+
+  // Mesmos itens do menu lateral do computador.
+  function renderAdminItems(accountAction) {
+    return [
+      item({ href: 'admin.html', label: 'Painel Admin', icon: 'home', navId: 'admin' }),
+      item({ href: 'admin-pedidos-operacao.html', label: 'Operação de pedidos', icon: 'orders', navId: 'admin-operations' }),
+      accountAction
+    ].join('');
+  }
+
   function markup() {
     var account = accountState();
+    var admin = isAdminWorkspace();
+    if (admin) account.profileHref = 'admin.html';
     var ordersBadge = countBadge(openOrdersCount());
     var messagesBadge = countBadge(unreadMessagesCount());
     var notificationsBadge = countBadge(unreadNotificationsCount());
@@ -295,14 +310,18 @@
           '<button class="home-mobile-drawer__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-mobile-home-menu-close aria-label="Fechar menu lateral">' + ICONS.close + '</button>',
         '</div>',
         '<div class="home-mobile-drawer__content">',
-          '<nav class="home-mobile-drawer__nav" aria-label="Menu principal mobile">',
-            renderDrawerItems('principal', account, badges),
-          '</nav>',
-          '<div class="home-mobile-drawer__divider" aria-hidden="true"></div>',
-          '<nav class="home-mobile-drawer__nav" aria-label="Conta">',
-            renderDrawerItems('account', account, badges),
-            accountAction,
-          '</nav>',
+          admin
+            ? '<nav class="home-mobile-drawer__nav" aria-label="Administração">' + renderAdminItems(accountAction) + '</nav>'
+            : [
+              '<nav class="home-mobile-drawer__nav" aria-label="Menu principal mobile">',
+                renderDrawerItems('principal', account, badges),
+              '</nav>',
+              '<div class="home-mobile-drawer__divider" aria-hidden="true"></div>',
+              '<nav class="home-mobile-drawer__nav" aria-label="Conta">',
+                renderDrawerItems('account', account, badges),
+                accountAction,
+              '</nav>'
+            ].join(''),
         '</div>',
       '</div>'
     ].join('');
@@ -350,7 +369,9 @@
   function syncActive(drawer) {
     var root = drawer || document.querySelector('[data-mobile-drawer-authority="canonical"]');
     if (!root) return;
-    var active = currentRouteGroup();
+    var active = isAdminWorkspace()
+      ? (/admin-pedidos-operacao/.test(window.location.pathname) ? 'admin-operations' : 'admin')
+      : currentRouteGroup();
     Array.prototype.slice.call(root.querySelectorAll('.home-mobile-drawer__item[href]')).forEach(function (link) {
       var target = link.getAttribute('data-nav-id') || routeGroup(link.getAttribute('href'));
       var matched = target === active;

@@ -274,10 +274,10 @@
   }
 
   var sections = [
-    { id: 'review-basic', eyebrow: 'Conteúdo principal', title: 'Identificação do serviço', fields: [['Título', 'title'], ['Categoria', 'category'], ['Descrição curta', 'shortDescription'], ['Descrição completa', 'description']] },
-    { id: 'review-offer', eyebrow: 'Oferta comercial', title: 'Preço e atendimento', fields: [['Preço', 'price'], ['Modalidade', 'serviceMode'], ['Cidade', 'city'], ['Estado', 'state'], ['Área de atendimento', 'serviceArea'], ['Disponibilidade', 'availability']] },
-    { id: 'review-scope', eyebrow: 'Escopo', title: 'Inclusões e diferenciais', fields: [['Itens incluídos', 'includedItems'], ['Diferenciais', 'differentials']] },
-    { id: 'review-quote', eyebrow: 'Conversão', title: 'Formulário de orçamento', fields: [['Modo de orçamento', 'quoteMode'], ['Perguntas personalizadas', 'quoteTemplate']] }
+    { id: 'review-basic', title: 'Identificação do serviço', fields: [['Título', 'title'], ['Categoria', 'category'], ['Descrição curta', 'shortDescription'], ['Descrição completa', 'description']] },
+    { id: 'review-offer', title: 'Preço e atendimento', fields: [['Preço', 'price'], ['Modalidade', 'serviceMode'], ['Cidade', 'city'], ['Estado', 'state'], ['Área de atendimento', 'serviceArea'], ['Disponibilidade', 'availability']] },
+    { id: 'review-scope', title: 'Inclusões e diferenciais', fields: [['Itens incluídos', 'includedItems'], ['Diferenciais', 'differentials']] },
+    { id: 'review-quote', title: 'Formulário de orçamento', fields: [['Modo de orçamento', 'quoteMode'], ['Perguntas personalizadas', 'quoteTemplate']] }
   ];
 
   function createSection(config, approved, pending) {
@@ -287,7 +287,6 @@
     var header = document.createElement('header');
     header.className = 'admin-ad-review__section-header';
     var copy = document.createElement('div');
-    appendText(copy, 'span', '', config.eyebrow);
     appendText(copy, 'h2', '', config.title);
     var rows = document.createElement('div');
     rows.className = 'admin-ad-review__rows';
@@ -317,7 +316,6 @@
     var header = document.createElement('header');
     header.className = 'admin-ad-review__section-header';
     var copy = document.createElement('div');
-    appendText(copy, 'span', '', 'Mídia');
     appendText(copy, 'h2', '', 'Imagens do anúncio');
     if (approved) {
       appendText(header, 'strong', 'admin-ad-review__section-count', changed ? 'Alterado' : 'Sem alteração');
@@ -391,7 +389,6 @@
     var header = document.createElement('header');
     header.className = 'admin-ad-review__section-header';
     var copy = document.createElement('div');
-    appendText(copy, 'span', '', 'Diagnóstico');
     appendText(copy, 'h2', '', 'Perguntas do orçamento');
     if (approved) {
       appendText(header, 'strong', 'admin-ad-review__section-count', changed ? 'Alterado' : 'Sem alteração');
@@ -449,7 +446,6 @@
     var header = document.createElement('header');
     header.className = 'admin-ad-review__section-header';
     var copy = document.createElement('div');
-    appendText(copy, 'span', '', 'Rastro imutável');
     appendText(copy, 'h2', '', 'Histórico e auditoria');
     appendText(header, 'strong', 'admin-ad-review__section-count', events.length + ' evento(s)');
     header.prepend(copy);
@@ -534,14 +530,6 @@
     list.appendChild(row);
   }
 
-  function addNavLink(nav, id, label) {
-    var link = document.createElement('a');
-    link.className = 'admin-ad-review__section-link';
-    link.href = '#' + id;
-    link.textContent = label;
-    nav.appendChild(link);
-  }
-
   function render(item) {
     current = item;
     var pending = item.snapshot || {};
@@ -554,14 +542,6 @@
 
     q('[data-admin-ad-review-eyebrow]').textContent = sourceLabel(item.source) + ' · versão ' + clean(item.versionNumber);
     q('[data-admin-ad-review-title]').textContent = pending.title || 'Anúncio sem título';
-    q('[data-admin-ad-review-description]').textContent = isPending
-      ? (approved
-        ? 'Compare cada alteração com a versão-base antes de tomar uma decisão.'
-        : 'Revise as informações enviadas antes de tomar uma decisão.')
-      : (approved
-        ? 'Consulte a comparação, a decisão registrada e todo o histórico de moderação desta versão.'
-        : 'Consulte as informações enviadas, a decisão registrada e o histórico de moderação.');
-
     var status = q('[data-admin-ad-review-status]');
     status.replaceChildren();
     var badge = appendText(status, 'span', 'admin-ad-review__status-badge', classification.label);
@@ -574,55 +554,41 @@
     var identity = q('[data-admin-ad-review-identity]');
     identity.replaceChildren(
       identityItem('Profissional', item.professionalName || 'Profissional Kontrat'),
-      identityItem('E-mail', item.professionalEmail || 'Não informado'),
-      identityItem('Versões', approved
-        ? 'Base ' + clean(item.approvedVersionNumber || '—') + ' → enviada ' + clean(item.versionNumber)
-        : 'Versão ' + clean(item.versionNumber || '1'))
+      identityItem('E-mail', item.professionalEmail || 'Não informado')
     );
 
     var main = q('[data-admin-ad-review-main]');
-    var nav = q('[data-admin-ad-review-nav]');
     main.replaceChildren();
-    nav.replaceChildren();
     var totalChanged = 0;
 
     sections.forEach(function (config) {
       var section = createSection(config, approved, pending);
       totalChanged += Number(section.dataset.changedCount || 0);
       main.appendChild(section);
-      addNavLink(nav, config.id, config.title);
     });
 
     var media = imageSection(approved, pending);
     totalChanged += Number(media.dataset.changedCount || 0);
     main.appendChild(media);
-    addNavLink(nav, 'review-images', 'Imagens');
 
     var questions = questionSection(approved, pending);
     totalChanged += Number(questions.dataset.changedCount || 0);
     main.appendChild(questions);
-    addNavLink(nav, 'review-questions', 'Perguntas');
 
     var history = historySection(item.history, item.versions, item.versionId);
     main.appendChild(history);
-    addNavLink(nav, 'review-history', 'Histórico');
 
     var summary = q('[data-admin-ad-review-summary]');
     summary.replaceChildren();
-    appendSummaryRow(summary, 'Classificação original', classification.label);
-    appendSummaryRow(summary, 'Impacto original', visibilityLabel(visibility));
-    appendSummaryRow(summary, 'Status da versão', reviewStatusLabel(item.reviewStatus));
     if (approved) appendSummaryRow(summary, 'Campos alterados', String(totalChanged));
-    appendSummaryRow(summary, 'Versão enviada', String(item.versionNumber || '1'));
-    if (approved) appendSummaryRow(summary, 'Versão-base', String(item.approvedVersionNumber || 'Aprovada'));
-    appendSummaryRow(summary, 'Tempo em análise', formatDuration(item.reviewDurationSeconds));
-    if (!isPending) appendSummaryRow(summary, 'Responsável', item.reviewedByName || 'Equipe Kontrat');
+    if (!isPending) {
+      appendSummaryRow(summary, 'Tempo em análise', formatDuration(item.reviewDurationSeconds));
+      appendSummaryRow(summary, 'Responsável', item.reviewedByName || 'Equipe Kontrat');
+    }
 
     var actions = q('[data-admin-ad-review-actions]');
     if (actions) actions.hidden = !isPending;
-    var decisionEyebrow = q('[data-admin-ad-review-decision-eyebrow]');
     var decisionTitle = q('[data-admin-ad-review-decision-title]');
-    if (decisionEyebrow) decisionEyebrow.textContent = isPending ? 'Decisão' : 'Auditoria';
     if (decisionTitle) decisionTitle.textContent = isPending ? 'Resumo da análise' : 'Decisão registrada';
 
     var filter = q('[data-admin-ad-review-changed-only]');

@@ -104,7 +104,7 @@
             <div data-admin-dashboard data-admin-access-ready hidden>
               <header class="admin-workspace-heading"><h1 class="admin-workspace-title">Painel administrativo</h1></header>
               <div class="admin-main">
-                  <section class="admin-panel admin-panel--service-reviews" aria-labelledby="admin-service-reviews-title" data-admin-view="services">
+                  <section class="admin-panel admin-panel--service-reviews" aria-labelledby="admin-service-reviews-title" data-admin-list="services">
                     <div class="admin-panel__header">
                       <div>
                         <div class="admin-panel__title-row"><h2 class="admin-panel__title" id="admin-service-reviews-title">Anúncios aguardando análise</h2></div>
@@ -122,7 +122,7 @@
                     </div>
                   </section>
 
-                  <section class="admin-panel" aria-labelledby="admin-verifications-title" data-admin-view="verifications">
+                  <section class="admin-panel" aria-labelledby="admin-verifications-title" data-admin-list="verifications">
                     <div class="admin-panel__header">
                       <div>
                         <h2 class="admin-panel__title" id="admin-verifications-title">Verificações pendentes</h2>
@@ -131,7 +131,7 @@
                     <div class="admin-list" data-admin-verifications></div>
                   </section>
 
-                  <section class="admin-panel" aria-labelledby="admin-disputes-title" data-admin-view="disputes">
+                  <section class="admin-panel" aria-labelledby="admin-disputes-title" data-admin-list="disputes">
                     <div class="admin-panel__header">
                       <div>
                         <h2 class="admin-panel__title" id="admin-disputes-title">Contestações</h2>
@@ -140,7 +140,7 @@
                     <div class="admin-list" data-admin-disputes></div>
                   </section>
 
-                  <section class="admin-panel" aria-labelledby="admin-payments-title" data-admin-view="payments">
+                  <section class="admin-panel" aria-labelledby="admin-payments-title" data-admin-list="payments">
                     <div class="admin-panel__header">
                       <div>
                         <h2 class="admin-panel__title" id="admin-payments-title">Mapa financeiro</h2>
@@ -153,7 +153,7 @@
                       </table>
                     </div>
                   </section>
-                  <section class="admin-panel" aria-labelledby="admin-withdraws-title" data-admin-view="payments">
+                  <section class="admin-panel" aria-labelledby="admin-withdraws-title" data-admin-list="payments">
                     <div class="admin-panel__header">
                       <div>
                         <div class="admin-panel__title-row"><h2 class="admin-panel__title" id="admin-withdraws-title">Saques pendentes</h2></div>
@@ -162,7 +162,7 @@
                     <div class="admin-list" data-admin-withdraws></div>
                   </section>
 
-                  <section class="admin-panel" aria-labelledby="admin-audit-title" data-admin-view="audit">
+                  <section class="admin-panel" aria-labelledby="admin-audit-title" data-admin-list="audit">
                     <div class="admin-panel__header">
                       <div>
                         <h2 class="admin-panel__title" id="admin-audit-title">Eventos recentes</h2><p class="admin-panel__copy">Registro de moderação de anúncios, avisos e pagamentos.</p>
@@ -278,12 +278,13 @@
   <script defer src="assets/js/pages/admin-experience.js?v=20260714-admin-lifecycle-v1"></script>
   <script defer src="assets/js/renderers/service-review-presentation.js?v=20261215-primeira-publicacao-v1"></script>
   <script defer src="assets/js/pages/admin-service-moderation.js?v=20261215-primeira-publicacao-v1"></script>
+  <script defer src="assets/js/ui/admin-view-tabs.js?v=20261216-admin-operacao-v1"></script>
   <script defer src="assets/js/pages/admin.js?v=20261215-admin-fila-carregamento-v1"></script>
   <script defer src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
-  <script defer src="assets/js/ui/mobile-drawer-standard.js?v=20261212-old-review-removed-v1"></script>
+  <script defer src="assets/js/ui/mobile-drawer-standard.js?v=20261216-admin-celular-v1"></script>
   <script defer src="assets/js/ui/mobile-interaction-standard.js?v=20260428-v1"></script>
   <script defer src="assets/js/ui/mobile-overlay-system.js?v=20260428-v1"></script>
-  <script defer src="assets/js/components/mobile-app-shell.js?v=20261214-marca-v2"></script>
+  <script defer src="assets/js/components/mobile-app-shell.js?v=20261216-admin-celular-v1"></script>
   <script defer src="assets/js/core/ipad-safari-scroll-guard.js?v=20260602-v1"></script>
   <script defer src="assets/js/core/document-preloader.js?v=20260712-global-document-boot-v1"></script>
 </body>

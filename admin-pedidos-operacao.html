@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
   <script defer src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
   <link href="assets/css/pages/admin-foundation.css?v=20261215-admin-proporcao-v1" rel="stylesheet" />
-  <link href="assets/css/pages/admin-order-operations.css?v=20261215-admin-v1" rel="stylesheet" />
+  <link href="assets/css/pages/admin-order-operations.css?v=20261216-admin-operacao-v1" rel="stylesheet" />
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script defer src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
@@ -37,18 +37,21 @@
               <label class="home-side-meta__search-label doke-label" for="admin-order-ops-search">Buscar</label>
               <input autocomplete="off" class="home-side-meta__search-input doke-input" id="admin-order-ops-search" placeholder="Evento, pedido ou erro" type="search" data-admin-ops-search />
             </form>
-            <div aria-label="Ações operacionais" class="page-header-context" data-header-context role="toolbar">
-              <button class="page-header-context__action doke-btn" data-admin-ops-back type="button">
-                <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"></path></svg>
-                <span>Admin</span>
+            <div aria-label="Seções da operação" class="page-header-context" data-header-context role="toolbar">
+              <button class="page-header-context__action doke-btn is-view-active" data-admin-tab="events" type="button" aria-pressed="true">
+                <span>Eventos</span>
               </button>
-              <button class="page-header-context__action doke-btn" data-admin-ops-refresh type="button">
-                <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 5v6h-6"></path></svg>
-                <span>Atualizar</span>
+              <button class="page-header-context__action doke-btn" data-admin-tab="alerts" type="button" aria-pressed="false">
+                <span>Alertas</span>
               </button>
-              <button class="page-header-context__action doke-btn is-view-active" data-admin-ops-run-now type="button">
-                <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"></path></svg>
-                <span>Executar agora</span>
+              <button class="page-header-context__action doke-btn" data-admin-tab="runs" type="button" aria-pressed="false">
+                <span>Execuções</span>
+              </button>
+              <button class="page-header-context__action doke-btn" data-admin-tab="reliability" type="button" aria-pressed="false">
+                <span>Confiabilidade</span>
+              </button>
+              <button class="page-header-context__action doke-btn" data-admin-tab="incidents" type="button" aria-pressed="false">
+                <span>Incidentes</span>
               </button>
             </div>
           </div>
@@ -72,26 +75,9 @@
                   <div class="admin-ops-hero__copy"><span class="doke-skeleton-line admin-hydration__title"></span><span class="doke-skeleton-line admin-hydration__description"></span><span class="doke-skeleton-line admin-hydration__caption"></span></div>
                   <span class="doke-skeleton-line admin-hydration__pill"></span>
                 </div>
-                <div class="admin-grid admin-ops-grid" data-doke-skeleton-surface>
-                  <div class="admin-card admin-hydration__metric"><span class="doke-skeleton-line admin-hydration__figure"></span><span class="doke-skeleton-line"></span><span class="doke-skeleton-line admin-hydration__caption"></span></div>
-                  <div class="admin-card admin-hydration__metric"><span class="doke-skeleton-line admin-hydration__figure"></span><span class="doke-skeleton-line"></span><span class="doke-skeleton-line admin-hydration__caption"></span></div>
-                  <div class="admin-card admin-hydration__metric"><span class="doke-skeleton-line admin-hydration__figure"></span><span class="doke-skeleton-line"></span><span class="doke-skeleton-line admin-hydration__caption"></span></div>
-                  <div class="admin-card admin-hydration__metric"><span class="doke-skeleton-line admin-hydration__figure"></span><span class="doke-skeleton-line"></span><span class="doke-skeleton-line admin-hydration__caption"></span></div>
-                  <div class="admin-card admin-hydration__metric"><span class="doke-skeleton-line admin-hydration__figure"></span><span class="doke-skeleton-line"></span><span class="doke-skeleton-line admin-hydration__caption"></span></div>
-                  <div class="admin-card admin-hydration__metric"><span class="doke-skeleton-line admin-hydration__figure"></span><span class="doke-skeleton-line"></span><span class="doke-skeleton-line admin-hydration__caption"></span></div>
-                </div>
-                <div class="admin-layout admin-ops-layout">
+                <div class="admin-ops-views">
                   <div class="admin-hydration__panel" data-doke-skeleton-surface>
                     <span class="doke-skeleton-line admin-hydration__panel-title"></span>
-                    <span class="doke-skeleton-line"></span>
-                    <span class="doke-skeleton-line"></span>
-                    <span class="doke-skeleton-line"></span>
-                    <span class="doke-skeleton-line"></span>
-                    <span class="doke-skeleton-line"></span>
-                  </div>
-                  <div class="admin-hydration__panel" data-doke-skeleton-surface>
-                    <span class="doke-skeleton-line admin-hydration__panel-title"></span>
-                    <span class="doke-skeleton-line"></span>
                     <span class="doke-skeleton-line"></span>
                     <span class="doke-skeleton-line"></span>
                     <span class="doke-skeleton-line"></span>
@@ -118,55 +104,47 @@
               <section class="admin-ops-hero admin-workspace-heading" aria-labelledby="admin-order-ops-title">
                 <div class="admin-ops-hero__copy">
                   <h1 class="admin-workspace-title" id="admin-order-ops-title">Operação de pedidos</h1>
-                  <p class="admin-ops-hero__description" data-admin-ops-health-message>Monitoramento do worker, retries e entregas dos eventos de pedidos.</p>
                   <p class="admin-ops-hero__updated" data-admin-ops-updated>Atualização ainda não concluída.</p>
                 </div>
-                <div class="admin-ops-health" data-admin-ops-health data-status="idle">
-                  <span class="admin-ops-health__dot" aria-hidden="true"></span>
-                  <span data-admin-ops-health-label>Sem eventos</span>
+                <div class="admin-ops-hero__actions">
+                  <div class="admin-ops-health" data-admin-ops-health data-status="idle">
+                    <span class="admin-ops-health__dot" aria-hidden="true"></span>
+                    <span data-admin-ops-health-label>Sem eventos</span>
+                  </div>
+                  <button class="doke-btn doke-btn--secondary doke-btn--sm" data-admin-ops-refresh type="button">
+                <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 5v6h-6"></path></svg>
+                <span>Atualizar</span>
+              </button>
+                  <button class="doke-btn doke-btn--primary doke-btn--sm" data-admin-ops-run-now type="button">
+                <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"></path></svg>
+                <span>Executar agora</span>
+              </button>
                 </div>
               </section>
 
-              <section class="admin-grid admin-ops-grid" aria-label="Resumo operacional">
-                <article class="admin-card">
-                  <div class="admin-card__content"><strong class="admin-card__value" data-admin-ops-stat="health">—</strong><span class="admin-card__label">Saúde do worker</span><p class="admin-card__copy">Cron, fila e execução mais recente.</p></div>
-                </article>
-                <article class="admin-card">
-                  <div class="admin-card__content"><strong class="admin-card__value" data-admin-ops-stat="ready">0</strong><span class="admin-card__label">Prontos</span><p class="admin-card__copy">Eventos aguardando consumo.</p></div>
-                </article>
-                <article class="admin-card">
-                  <div class="admin-card__content"><strong class="admin-card__value" data-admin-ops-stat="failed">0</strong><span class="admin-card__label">Em retry</span><p class="admin-card__copy">Falhas com nova tentativa prevista.</p></div>
-                </article>
-                <article class="admin-card">
-                  <div class="admin-card__content"><strong class="admin-card__value" data-admin-ops-stat="dead-letter">0</strong><span class="admin-card__label">Dead-letters</span><p class="admin-card__copy">Eventos que exigem inspeção manual.</p></div>
-                </article>
-                <article class="admin-card">
-                  <div class="admin-card__content"><strong class="admin-card__value" data-admin-ops-stat="active-alerts">0</strong><span class="admin-card__label">Alertas ativos</span><p class="admin-card__copy">Incidentes deduplicados e dentro da janela de silêncio.</p></div>
-                </article>
-                <article class="admin-card">
-                  <div class="admin-card__content"><strong class="admin-card__value" data-admin-ops-stat="success-rate">—</strong><span class="admin-card__label">Sucesso em 24 h</span><p class="admin-card__copy">Eventos concluídos por claim.</p></div>
-                </article>
+              <section class="admin-ops-stats" aria-label="Resumo operacional">
+                <span><strong data-admin-ops-stat="ready">0</strong> prontos</span>
+                <span><strong data-admin-ops-stat="failed">0</strong> em nova tentativa</span>
+                <span><strong data-admin-ops-stat="dead-letter">0</strong> travados</span>
+                <span><strong data-admin-ops-stat="active-alerts">0</strong> alertas ativos</span>
+                <span><strong data-admin-ops-stat="success-rate">—</strong> de sucesso em 24 h</span>
               </section>
 
-              <div class="admin-layout admin-ops-layout">
-                <div class="admin-main">
+              <div class="admin-ops-views">
+                <div class="admin-ops-view" data-admin-list="events">
                   <section class="admin-panel" aria-labelledby="admin-ops-queue-title">
                     <div class="admin-panel__header">
                       <div>
                         <div class="admin-panel__title-row"><h2 class="admin-panel__title" id="admin-ops-queue-title">Eventos que exigem acompanhamento</h2><strong class="admin-panel__count" data-admin-ops-event-count>0</strong></div>
-                        <p class="admin-panel__copy">Eventos concluídos não aparecem nesta fila. Retry e dead-letter podem ser reprocessados com justificativa.</p>
-                      </div>
-                      <div class="admin-ops-panel-actions">
-                        <span class="admin-ops-realtime-note">Atualização automática a cada minuto</span>
                       </div>
                     </div>
                     <div class="admin-ops-filter-bar">
                       <div class="admin-ops-filters" aria-label="Filtrar fila" role="group">
                         <button class="doke-btn admin-ops-filter" data-admin-ops-filter="all" aria-pressed="true" type="button">Todos</button>
                         <button class="doke-btn admin-ops-filter" data-admin-ops-filter="ready" aria-pressed="false" type="button">Prontos</button>
-                        <button class="doke-btn admin-ops-filter" data-admin-ops-filter="failed" aria-pressed="false" type="button">Retry</button>
+                        <button class="doke-btn admin-ops-filter" data-admin-ops-filter="failed" aria-pressed="false" type="button">Nova tentativa</button>
                         <button class="doke-btn admin-ops-filter" data-admin-ops-filter="processing" aria-pressed="false" type="button">Processando</button>
-                        <button class="doke-btn admin-ops-filter" data-admin-ops-filter="dead_letter" aria-pressed="false" type="button">Dead-letter</button>
+                        <button class="doke-btn admin-ops-filter" data-admin-ops-filter="dead_letter" aria-pressed="false" type="button">Travados</button>
                       </div>
                       <input class="doke-input admin-ops-search" aria-label="Filtrar eventos por texto" placeholder="Filtrar nesta fila" type="search" data-admin-ops-search />
                     </div>
@@ -178,26 +156,10 @@
                     </div>
                   </section>
 
-                  <section class="admin-panel" aria-labelledby="admin-ops-runs-title">
-                    <div class="admin-panel__header">
-                      <div>
-                        <h2 class="admin-panel__title" id="admin-ops-runs-title">Últimas rodadas do worker</h2>
-                        <p class="admin-panel__copy">Volume processado, resultado e duração de cada invocação.</p>
-                      </div>
-                    </div>
-                    <div class="admin-table-wrap">
-                      <table class="admin-table admin-ops-table">
-                        <thead><tr><th>Início</th><th>Status</th><th>Claims</th><th>Concluídos</th><th>Falhas</th><th>Dead-letter</th><th>Duração</th></tr></thead>
-                        <tbody data-admin-ops-runs></tbody>
-                      </table>
-                    </div>
-                  </section>
-
                   <section class="admin-panel" aria-labelledby="admin-ops-completed-title">
                     <div class="admin-panel__header">
                       <div>
                         <h2 class="admin-panel__title" id="admin-ops-completed-title">Entregas concluídas recentemente</h2>
-                        <p class="admin-panel__copy">Tempo entre a criação do evento e a confirmação de entrega pelo worker.</p>
                       </div>
                     </div>
                     <div class="admin-table-wrap">
@@ -207,13 +169,73 @@
                       </table>
                     </div>
                   </section>
+                </div>
+                <div class="admin-ops-view" data-admin-list="alerts">
+                  <section class="admin-panel" aria-labelledby="admin-ops-alerts-title">
+                    <div class="admin-panel__header">
+                      <div>
+                        <div class="admin-panel__title-row"><h2 class="admin-panel__title" id="admin-ops-alerts-title">Alertas ativos</h2><strong class="admin-panel__count" data-admin-ops-alert-count>0</strong></div>
+                      </div>
+                    </div>
+                    <div class="admin-ops-alert-list" data-admin-ops-alerts></div>
+                  </section>
+                </div>
+                <div class="admin-ops-view" data-admin-list="runs">
+                  <section class="admin-panel" aria-labelledby="admin-ops-runs-title">
+                    <div class="admin-panel__header">
+                      <div>
+                        <h2 class="admin-panel__title" id="admin-ops-runs-title">Últimas execuções</h2>
+                      </div>
+                    </div>
+                    <div class="admin-table-wrap">
+                      <table class="admin-table admin-ops-table">
+                        <thead><tr><th>Início</th><th>Status</th><th>Retirados</th><th>Concluídos</th><th>Falhas</th><th>Travados</th><th>Duração</th></tr></thead>
+                        <tbody data-admin-ops-runs></tbody>
+                      </table>
+                    </div>
+                  </section>
 
+                  <section class="admin-panel" aria-labelledby="admin-ops-health-title">
+                    <div class="admin-panel__header">
+                      <div>
+                        <h2 class="admin-panel__title" id="admin-ops-health-title">Saúde detalhada</h2>
+                      </div>
+                    </div>
+                    <div class="admin-ops-summary-list" data-admin-ops-health-details></div>
+                  </section>
 
+                  <section class="admin-panel" aria-labelledby="admin-ops-errors-title">
+                    <div class="admin-panel__header">
+                      <div>
+                        <h2 class="admin-panel__title" id="admin-ops-errors-title">Códigos de erro</h2>
+                      </div>
+                    </div>
+                    <div class="admin-ops-error-list" data-admin-ops-errors></div>
+                  </section>
+
+                  <section class="admin-panel" aria-labelledby="admin-ops-actions-title">
+                    <div class="admin-panel__header">
+                      <div>
+                        <h2 class="admin-panel__title" id="admin-ops-actions-title">Ações recentes</h2>
+                      </div>
+                    </div>
+                    <div class="admin-ops-action-list" data-admin-ops-actions></div>
+                  </section>
+
+                  <section class="admin-panel" aria-labelledby="admin-ops-cache-title">
+                    <div class="admin-panel__header">
+                      <div>
+                        <h2 class="admin-panel__title" id="admin-ops-cache-title">Versões de cache</h2>
+                      </div>
+                    </div>
+                    <div class="admin-ops-cache-list" data-admin-ops-cache-tags></div>
+                  </section>
+                </div>
+                <div class="admin-ops-view" data-admin-list="reliability">
                   <section class="admin-panel admin-ops-change-panel" aria-labelledby="admin-ops-change-title">
                     <div class="admin-panel__header">
                       <div>
-                        <div class="admin-panel__title-row"><h2 class="admin-panel__title" id="admin-ops-change-title">Error budget e gate de confiabilidade</h2><strong class="admin-panel__count" data-admin-ops-change-state>—</strong></div>
-                        <p class="admin-panel__copy">Deploys, migrations e configurações são avaliados pelo orçamento de erro antes da execução.</p>
+                        <div class="admin-panel__title-row"><h2 class="admin-panel__title" id="admin-ops-change-title">Controle de mudanças</h2><strong class="admin-panel__count" data-admin-ops-change-state>—</strong></div>
                       </div>
                       <div class="admin-ops-panel-actions">
                         <button class="doke-btn doke-btn--secondary doke-btn--sm" type="button" data-admin-ops-change-register>Registrar mudança</button>
@@ -228,64 +250,22 @@
                   <section class="admin-panel admin-ops-slo-panel" aria-labelledby="admin-ops-slo-title">
                     <div class="admin-panel__header">
                       <div>
-                        <div class="admin-panel__title-row"><h2 class="admin-panel__title" id="admin-ops-slo-title">SLOs dos últimos 30 dias</h2><strong class="admin-panel__count" data-admin-ops-slo-status>—</strong></div>
-                        <p class="admin-panel__copy">Disponibilidade, tempo para assumir, tempo para recuperar e disciplina pós-incidente.</p>
+                        <div class="admin-panel__title-row"><h2 class="admin-panel__title" id="admin-ops-slo-title">Metas dos últimos 30 dias</h2><strong class="admin-panel__count" data-admin-ops-slo-status>—</strong></div>
                       </div>
                     </div>
                     <div class="admin-ops-slo-grid" data-admin-ops-slo></div>
                     <div class="admin-ops-slo-report" data-admin-ops-slo-report></div>
                   </section>
-
+                </div>
+                <div class="admin-ops-view" data-admin-list="incidents">
                   <section class="admin-panel" aria-labelledby="admin-ops-post-incident-title">
                     <div class="admin-panel__header">
                       <div>
                         <div class="admin-panel__title-row"><h2 class="admin-panel__title" id="admin-ops-post-incident-title">Análises pós-incidente</h2><strong class="admin-panel__count" data-admin-ops-post-incident-count>0</strong></div>
-                        <p class="admin-panel__copy">Causa raiz, impacto, prevenção de recorrência e responsáveis pelas ações corretivas.</p>
                       </div>
                     </div>
                     <div class="admin-ops-post-incident-list" data-admin-ops-post-incidents></div>
                   </section>
-                </div>
-
-                <aside class="admin-side admin-ops-side" aria-label="Diagnóstico operacional">
-                  <section class="admin-panel" aria-labelledby="admin-ops-health-title">
-                    <div class="admin-panel__header">
-                      <div>
-                        <h2 class="admin-panel__title" id="admin-ops-health-title">Saúde detalhada</h2>
-                      </div>
-                    </div>
-                    <div class="admin-ops-summary-list" data-admin-ops-health-details></div>
-                  </section>
-
-                  <section class="admin-panel" aria-labelledby="admin-ops-alerts-title">
-                    <div class="admin-panel__header">
-                      <div>
-                        <div class="admin-panel__title-row"><h2 class="admin-panel__title" id="admin-ops-alerts-title">Alertas ativos</h2><strong class="admin-panel__count" data-admin-ops-alert-count>0</strong></div>
-                        <p class="admin-panel__copy">Alertas com responsável, prazo operacional, histórico e escalonamento automático.</p>
-                      </div>
-                    </div>
-                    <div class="admin-ops-alert-list" data-admin-ops-alerts></div>
-                  </section>
-
-                  <section class="admin-panel" aria-labelledby="admin-ops-errors-title">
-                    <div class="admin-panel__header">
-                      <div>
-                        <h2 class="admin-panel__title" id="admin-ops-errors-title">Códigos de erro</h2>
-                      </div>
-                    </div>
-                    <div class="admin-ops-error-list" data-admin-ops-errors></div>
-                  </section>
-
-                  <section class="admin-panel" aria-labelledby="admin-ops-cache-title">
-                    <div class="admin-panel__header">
-                      <div>
-                        <h2 class="admin-panel__title" id="admin-ops-cache-title">Tags de cache</h2>
-                      </div>
-                    </div>
-                    <div class="admin-ops-cache-list" data-admin-ops-cache-tags></div>
-                  </section>
-
-
 
                   <section class="admin-panel" aria-labelledby="admin-ops-prevention-title">
                     <div class="admin-panel__header">
@@ -295,16 +275,7 @@
                     </div>
                     <div class="admin-ops-prevention-list" data-admin-ops-prevention-actions></div>
                   </section>
-
-                  <section class="admin-panel" aria-labelledby="admin-ops-actions-title">
-                    <div class="admin-panel__header">
-                      <div>
-                        <h2 class="admin-panel__title" id="admin-ops-actions-title">Ações recentes</h2>
-                      </div>
-                    </div>
-                    <div class="admin-ops-action-list" data-admin-ops-actions></div>
-                  </section>
-                </aside>
+                </div>
               </div>
             </div>
           </section>
@@ -579,12 +550,13 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="assets/js/core/supabase-config.js?v=20260719-singleton-client-v1" defer></script>
   <script defer src="assets/js/repositories/order-event-operations-repository.js?v=20260722-error-budget-v1"></script>
+  <script defer src="assets/js/ui/admin-view-tabs.js?v=20261216-admin-operacao-v1"></script>
   <script defer src="assets/js/pages/admin-order-operations.js?v=20261214-marca-v2"></script>
   <script defer src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
-  <script defer src="assets/js/ui/mobile-drawer-standard.js?v=20261212-old-review-removed-v1"></script>
+  <script defer src="assets/js/ui/mobile-drawer-standard.js?v=20261216-admin-celular-v1"></script>
   <script defer src="assets/js/ui/mobile-interaction-standard.js?v=20260428-v1"></script>
   <script defer src="assets/js/ui/mobile-overlay-system.js?v=20260428-v1"></script>
-  <script defer src="assets/js/components/mobile-app-shell.js?v=20261214-marca-v2"></script>
+  <script defer src="assets/js/components/mobile-app-shell.js?v=20261216-admin-celular-v1"></script>
   <script defer src="assets/js/core/ipad-safari-scroll-guard.js?v=20260602-v1"></script>
   <script defer src="assets/js/core/document-preloader.js?v=20260712-global-document-boot-v1"></script>
 </body>

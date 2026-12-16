@@ -423,9 +423,11 @@
         );
       }
 
-      baseActions.push(
-        '    <a class="doke-mobile-shell__notification" href="notificacoes.html" aria-label="Abrir notificações">' + ICONS.bell + '</a>'
-      );
+      if (!isAdminPage(cfg)) {
+        baseActions.push(
+          '    <a class="doke-mobile-shell__notification" href="notificacoes.html" aria-label="Abrir notificações">' + ICONS.bell + '</a>'
+        );
+      }
 
       return baseActions.join('');
     }
@@ -433,10 +435,14 @@
     return '';
   }
 
+  function isAdminPage(cfg) {
+    return Boolean(cfg && String(cfg.key).indexOf('admin') === 0);
+  }
+
   function shellActionCount(cfg) {
     var presentation = shellPresentation(cfg);
     if (presentation) return presentation.actions.length;
-    if (cfg && cfg.compactSearchButton && cfg.hideLocation && !usesContextActions(cfg)) return 2;
+    if (cfg && cfg.compactSearchButton && cfg.hideLocation && !usesContextActions(cfg)) return isAdminPage(cfg) ? 1 : 2;
     return null;
   }
 

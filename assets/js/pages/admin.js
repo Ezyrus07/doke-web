@@ -310,22 +310,9 @@
     node.hidden = !value;
   }
 
-  var currentAdminView = 'services';
 
-  // Sem as abas na tela (celular), todas as listas continuam empilhadas.
-  function showAdminView(view) {
-    currentAdminView = view || currentAdminView;
-    view = currentAdminView;
-    var firstTab = document.querySelector('[data-admin-tab]');
-    var paged = Boolean(firstTab && firstTab.getClientRects().length);
-    document.querySelectorAll('[data-admin-view]').forEach(function (panel) {
-      panel.hidden = paged && panel.dataset.adminView !== view;
-    });
-    document.querySelectorAll('[data-admin-tab]').forEach(function (tab) {
-      var active = tab.dataset.adminTab === view;
-      tab.classList.toggle('is-view-active', active);
-      tab.setAttribute('aria-pressed', active ? 'true' : 'false');
-    });
+  function showAdminView() {
+    if (window.Doke && window.Doke.ui && window.Doke.ui.adminViews) window.Doke.ui.adminViews.show();
   }
 
   function empty(label) {
@@ -1177,11 +1164,6 @@
         return;
       }
 
-      var tab = event.target.closest('[data-admin-tab]');
-      if (tab) {
-        event.preventDefault();
-        showAdminView(tab.dataset.adminTab);
-      }
     });
 
     document.addEventListener('input', function (event) {
