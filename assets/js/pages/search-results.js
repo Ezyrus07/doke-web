@@ -144,7 +144,6 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
   const resultsPresentationAdapter = window.Doke?.searchResultsDomAdapter?.install?.();
   const getUserMatches = searchData.getUserMatches || (() => []);
   const getShortVideoMatches = searchData.getShortVideoMatches || (() => []);
-  const getBeforeAfterMatches = searchData.getBeforeAfterMatches || (() => []);
   const addSearchHistory = searchData.addSearchHistory || (() => {});
   const getSearchHistory = searchData.getSearchHistory || (() => []);
   const saveSearchHistory = searchData.saveSearchHistory || (() => {});
@@ -363,19 +362,6 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     const previewSignal = previewController.signal;
     window.DokeHomeBeforeAfter?.create({ signal: previewSignal });
     window.DokeHomeWorkers?.create({ signal: previewSignal });
-  };
-
-  const BEFORE_AFTER_PREVIEW_IDS = {
-    'ba-cozinha': 'case-kitchen',
-    'ba-sala': 'case-reforma',
-    'ba-banheiro': 'case-bathroom'
-  };
-
-  const getBeforeAfterPreviewId = (item = {}) => {
-    if (item.previewId) return item.previewId;
-    if (BEFORE_AFTER_PREVIEW_IDS[item.id]) return BEFORE_AFTER_PREVIEW_IDS[item.id];
-    if (String(item.visualClass || '').includes('bathroom')) return 'case-bathroom';
-    return 'case-reforma';
   };
 
   const fillSelectOptions = (select, values, placeholder) => {
@@ -802,57 +788,40 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     return article;
   };
 
-  const createBeforeAfterCard = (item) => {
-    const article = document.createElement('article');
-    const previewId = getBeforeAfterPreviewId(item);
-    const normalizedId = normalize(`${item.id || ''} ${item.title || ''}`);
-    const isBeforeAfter = normalizedId.includes('banheiro') || normalizedId.includes('before') || normalizedId.includes('after') || normalizedId.includes('depois');
-    const isVideo = normalizedId.includes('sala') || normalizedId.includes('tour') || normalizedId.includes('video');
-    const title = isVideo ? 'Tour rápido da reforma' : (item.title || (isBeforeAfter ? 'Banheiro revitalizado sem quebra-quebra' : 'Cozinha com marcenaria sob medida'));
-    const author = item.author || (isVideo || isBeforeAfter ? 'Renato Acabamentos' : 'Studio Casa Viva');
-    const likes = item.likes || (isBeforeAfter ? 176 : isVideo ? 98 : 142);
-    const comments = item.comments || (isBeforeAfter ? 31 : isVideo ? 19 : 28);
-    const saves = item.saves || (isBeforeAfter ? 45 : isVideo ? 22 : 36);
+  let publicationsRequest = 0;
 
-    article.className = `publication-card ${isBeforeAfter ? 'publication-card--before-after' : isVideo ? 'publication-card--video' : 'publication-card--photo'} doke-card`;
-    article.setAttribute('aria-label', `Publicação: ${title}`);
-    article.dataset.beforeAfterTrigger = '';
-    article.dataset.beforeAfterId = previewId;
-    article.dataset.publicationKind = isBeforeAfter ? 'before-after' : isVideo ? 'video' : 'photo';
-    article.setAttribute('role', 'button');
-    article.setAttribute('tabindex', '0');
-    article.setAttribute('aria-haspopup', 'dialog');
-
-    const mediaMarkup = isBeforeAfter
-      ? `<div class="publication-card__media publication-card__comparison">
-          <span class="publication-card__type publication-card__type--comparison">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="6" height="14" rx="1.5"></rect><rect x="14" y="5" width="6" height="14" rx="1.5"></rect></svg>
-            Antes e depois
-          </span>
-          <div class="publication-card__half publication-card__half--before"><span>Antes</span></div>
-          <div class="publication-card__half publication-card__half--after"><span>Depois</span></div>
-        </div>`
-      : `<div class="publication-card__media ${isVideo ? 'publication-card__media--living' : 'publication-card__media--kitchen'}">
-          <span class="publication-card__type">
-            <svg viewBox="0 0 24 24" aria-hidden="true">${isVideo ? '<rect x="4" y="6" width="13" height="12" rx="2"></rect><path d="m17 10 3-2v8l-3-2"></path>' : '<rect x="4" y="7" width="16" height="12" rx="2"></rect><path d="M8 7l1.5-2h5L16 7"></path><circle cx="12" cy="13" r="3"></circle>'}</svg>
-            ${isVideo ? 'Vídeo' : 'Foto'}
-          </span>
-          ${isVideo ? '<span class="publication-card__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 7 8 5-8 5V7Z"></path></svg></span>' : ''}
-        </div>`;
-
-    article.innerHTML = `
-      ${mediaMarkup}
-      <div class="publication-card__content">
-        <h3 class="publication-card__title">${title}</h3>
-        <p class="publication-card__author">Por <a aria-disabled="true" tabindex="-1" title="Perfil indisponível">${author}</a></p>
-        <div class="publication-card__actions" aria-label="Interações da publicação">
-          <span class="publication-card__action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.6c0 5.4-8.8 10.2-8.8 10.2S3.2 14 3.2 8.6A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.4Z"></path></svg>${likes}</span>
-          <span class="publication-card__action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 11.5a7.3 7.3 0 0 1 7.6-7.1 7.3 7.3 0 0 1 7.6 7.1 7.3 7.3 0 0 1-7.6 7.1 8.7 8.7 0 0 1-2.9-.5L5 19.4l1.2-3.2a6.7 6.7 0 0 1-2-4.7Z"></path></svg>${comments}</span>
-          <span class="publication-card__action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h11A1.5 1.5 0 0 1 19 6v14l-7-4-7 4V6a1.5 1.5 0 0 1 1.5-1.5Z"></path></svg>${saves}</span>
-        </div>
-      </div>
-    `;
-    return article;
+  // Publicações reais, filtradas pela descrição.
+  const renderPublications = async (query, filters) => {
+    const request = ++publicationsRequest;
+    const publications = window.KontratPublications;
+    const stale = () => request !== publicationsRequest || getSearchMode() !== 'before-after' || !els.resultsGrid.isConnected;
+    els.resultsGrid.replaceChildren(...Array.from({ length: 4 }, window.DokeProfessionalPortfolio.renderSkeleton));
+    setResultsState('loading');
+    let posts = [];
+    let failed = false;
+    try {
+      posts = await publications.load(24);
+    } catch {
+      failed = true;
+    }
+    if (stale()) return;
+    const wanted = normalize(query).replace(/publicacoes|antes e depois|antes depois/g, '').trim();
+    const found = wanted ? posts.filter((post) => normalize(post.description).includes(wanted)) : posts;
+    els.resultsGrid.replaceChildren(...found.map(publications.card));
+    const presented = presentLocalResults({ mode: 'before-after', query, count: found.length, filters });
+    if (!presented) {
+      if (els.resultsTitle) els.resultsTitle.textContent = query ? `Publicações para "${query}"` : 'Publicações em destaque';
+      if (els.resultsCount) els.resultsCount.textContent = formatCount(found.length);
+      setResultsState(found.length ? 'results' : 'empty');
+    }
+    if (els.resultsDescription) {
+      if (failed) els.resultsDescription.textContent = 'Não foi possível carregar as publicações.';
+      else els.resultsDescription.textContent = found.length
+        ? 'Trabalhos publicados por profissionais.'
+        : 'Não encontramos publicações com esse termo.';
+    }
+    renderActiveChips(query, filters, found.length);
+    settleResultsHydration();
   };
 
   const renderActiveChips = (query, filters, count) => {
@@ -954,23 +923,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     }
 
     if (isBeforeAfterSearch) {
-      const beforeAfterResults = query ? getBeforeAfterMatches(query) : (searchData.beforeAfterPool || []);
-      els.resultsGrid.innerHTML = '';
-      beforeAfterResults.slice(0, 8).forEach((item) => els.resultsGrid.appendChild(createBeforeAfterCard(item)));
-      const presented = presentLocalResults({ mode: 'before-after', query, count: beforeAfterResults.length, filters });
-      if (!presented) {
-        if (els.resultsTitle) els.resultsTitle.textContent = query ? `Publicações para "${query}"` : 'Publicações em destaque';
-        if (els.resultsDescription) {
-          els.resultsDescription.textContent = beforeAfterResults.length
-            ? 'Publicações visuais de profissionais relacionadas ao que você pesquisou.'
-            : 'Não encontramos publicações com esse termo.';
-        }
-        if (els.resultsCount) els.resultsCount.textContent = formatCount(beforeAfterResults.length);
-        setResultsState(beforeAfterResults.length ? 'results' : 'empty');
-      }
-      renderActiveChips(query, filters, beforeAfterResults.length);
-      settleResultsHydration();
-      refreshResultPreviews();
+      renderPublications(query, filters);
       return;
     }
 
@@ -1041,7 +994,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
   };
 
   const initialQuery = String(params.get('q') || '');
-  const initialType = String(params.get('type') || '').trim();
+  const initialType = String(params.get('type') || '').trim().replace(/^publications$/, 'before-after');
   const inferredType = (() => {
     const normalizedQuery = normalize(initialQuery);
     if (initialType) return initialType;

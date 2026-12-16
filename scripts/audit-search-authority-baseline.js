@@ -157,7 +157,7 @@ if (serviceResultsActivated) {
     'serverResultsSurface?.loadMore?.()',
     'displayUsers.slice(0, 6)',
     'workerResults.slice(0, 8)',
-    'beforeAfterResults.slice(0, 8)'
+    'found.map(publications.card)'
   ].forEach((marker) => assert(searchResults.includes(marker), `post-SEARCH-A05 results marker missing: ${marker}`));
   [
     "api.list({ status: 'active', fresh, sort: 'updated_desc' })",

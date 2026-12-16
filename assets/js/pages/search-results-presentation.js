@@ -206,7 +206,7 @@
     descriptions[MODES.SERVICES] = count + ' ' + plural(count, 'anúncio encontrado', 'anúncios encontrados') + '.';
     descriptions[MODES.USERS] = 'Amostra local de perfis relacionados à busca.';
     descriptions[MODES.WORKERS] = 'Amostra editorial local de workers relacionados à busca.';
-    descriptions[MODES.BEFORE_AFTER] = 'Amostra editorial local de publicações relacionadas à busca.';
+    descriptions[MODES.BEFORE_AFTER] = 'Trabalhos publicados por profissionais.';
 
     return freeze({
       title: titles[mode],

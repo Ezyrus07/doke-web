@@ -11,8 +11,7 @@
     section.removeAttribute('data-home-posts-empty');
     list.replaceChildren(...Array.from({ length: 4 }, portfolio.renderSkeleton));
     try {
-      await clientReady();
-      const posts = await repository.listRecent(8);
+      const posts = await load(8);
       if (!list.isConnected) return;
       list.replaceChildren(...posts.map(card));
       section.toggleAttribute('data-home-posts-empty', !posts.length);
@@ -24,6 +23,11 @@
       section.setAttribute('data-home-posts-empty', '');
       delete list.dataset.homePosts;
     }
+  }
+
+  async function load(limit) {
+    await clientReady();
+    return root.DokeProfessionalPortfolioRepository.listRecent(limit);
   }
 
   // O SDK chega depois da página; vindo de outra página pela navegação interna, ninguém o pediu ainda.
@@ -56,6 +60,8 @@
     return node;
   }
 
+  // A página de resultados usa a mesma leitura e o mesmo card.
+  root.KontratPublications = Object.freeze({ load, card });
   document.addEventListener('doke:route-ready', render);
   render();
 })(window);

@@ -147,7 +147,7 @@
           ? 'Amostra local de perfis; pode não representar todos os usuários da plataforma.'
           : normalizedMode === MODES.WORKERS
             ? 'Amostra editorial local de workers; pode não representar todo o conteúdo da plataforma.'
-            : 'Amostra editorial local de publicações; pode não representar todo o conteúdo da plataforma.'
+            : 'Amostra das publicações mais recentes.'
       });
     }
 
