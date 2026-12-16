@@ -26,12 +26,18 @@
     }
   }
 
-  // O SDK do Supabase chega depois da página.
+  // O SDK chega depois da página; vindo de outra página pela navegação interna, ninguém o pediu ainda.
   function clientReady() {
-    if (root.DokeSupabase?.getClient()) return undefined;
+    if (root.supabase) return undefined;
+    let sdk = document.querySelector('script[src*="@supabase/supabase-js"]');
+    if (!sdk) {
+      sdk = document.createElement('script');
+      sdk.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+      document.head.append(sdk);
+    }
     return new Promise(resolve => {
-      document.addEventListener('doke:supabase-sdk-ready', resolve, { once: true });
-      document.addEventListener('doke:supabase-sdk-unavailable', resolve, { once: true });
+      sdk.addEventListener('load', resolve, { once: true });
+      sdk.addEventListener('error', resolve, { once: true });
     });
   }
 
