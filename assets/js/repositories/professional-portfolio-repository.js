@@ -13,7 +13,7 @@
 
   async function list(ownerId) {
     const api = client();
-    const { data, error } = await api.from(table).select('id, description')
+    const { data, error } = await api.from(table).select('id, description, published_at')
       .eq('professional_id', ownerId).order('published_at', { ascending: false })
       .order('id', { ascending: false }).limit(24);
     if (error) throw error;
@@ -41,5 +41,23 @@
     if (result.error && result.error.code !== '23505') throw result.error;
   }
 
-  root.DokeProfessionalPortfolioRepository = Object.freeze({ list, publish });
+  // Sem permissão, o banco não devolve erro: devolve zero linhas.
+  function requireRow(result) {
+    if (result.error) throw result.error;
+    if (!result.data?.length) throw new Error('Publicação não encontrada ou sem permissão.');
+  }
+
+  async function update(ownerId, id, description) {
+    requireRow(await client().from(table).update({ description })
+      .eq('id', id).eq('professional_id', ownerId).select('id'));
+  }
+
+  async function remove(ownerId, id) {
+    const api = client();
+    requireRow(await api.from(table).delete().eq('id', id).eq('professional_id', ownerId).select('id'));
+    // Sem a linha a foto já não é pública; se apagar o arquivo falhar, a publicação continua apagada.
+    await api.storage.from(bucket).remove([pathFor(ownerId, id)]);
+  }
+
+  root.DokeProfessionalPortfolioRepository = Object.freeze({ list, publish, update, remove });
 })(window);

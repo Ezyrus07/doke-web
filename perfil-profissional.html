@@ -1048,13 +1048,13 @@
             <small id="portfolio-pan-hint">Arraste a foto ou use as setas para enquadrar.</small>
             <div class="portfolio-crop-fields">
               <label>Formato
-                <select class="doke-input" name="cropFormat">
+                <select class="doke-select" name="cropFormat">
                   <option value="original">Original</option>
                   <option value="1">Quadrado (1:1)</option>
                   <option value="0.8">Retrato (4:5)</option>
                 </select>
               </label>
-              <label>Zoom <input name="cropZoom" type="range" min="1" max="3" step="0.05" value="1"></label>
+              <label>Zoom <input class="doke-input" name="cropZoom" type="range" min="1" max="3" step="0.05" value="1"></label>
               <input name="cropX" type="hidden" value="50">
               <input name="cropY" type="hidden" value="50">
             </div>
@@ -1083,9 +1083,10 @@
         </footer>
       </form>
     </dialog>
-    <script defer src="assets/js/repositories/professional-portfolio-repository.js"></script>
+    <script defer src="assets/js/ui/system-dialog.js?v=20261213-dialogo-v1"></script>
+    <script defer src="assets/js/repositories/professional-portfolio-repository.js?v=20261216-portfolio-card-v1"></script>
     <script defer src="assets/js/components/publication-viewer.js?v=20261215-modal-v1"></script>
-    <script defer src="assets/js/pages/profile/professional-portfolio.js?v=20261215-portfolio-v11"></script>
+    <script defer src="assets/js/pages/profile/professional-portfolio.js?v=20261216-portfolio-card-v1"></script>
     <dialog class="doke-system-dialog" data-professional-profile-editor="" aria-labelledby="professional-profile-editor-title">
     <form class="doke-system-dialog__surface doke-system-dialog__surface--wide" data-professional-profile-editor-form="" novalidate="">
       <header class="doke-system-dialog__header">

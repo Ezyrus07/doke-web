@@ -14,7 +14,7 @@
       dialog.innerHTML = '<div class="doke-system-dialog__surface doke-publication-viewer__native">' +
         '<header class="doke-system-dialog__header">' +
         '<h2 id="portfolio-reader-title" class="doke-system-dialog__title">Publicação</h2>' +
-        '<form method="dialog"><button type="submit" class="doke-icon-btn doke-close-button" aria-label="Fechar publicação" autofocus>×</button></form>' +
+        '<form method="dialog"><button type="submit" class="doke-icon-btn doke-close-button" aria-label="Fechar publicação" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg></button></form>' +
         '</header>' + root.DokePublicationViewer.layout(
           '<img alt="Foto do trabalho publicado" hidden>',
           '<strong></strong><p data-publication-description></p>'
@@ -36,40 +36,63 @@
     dialog.showModal();
   }
 
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  function menuItem(label, action, danger) {
+    const button = element('button', 'doke-dropdown__item' + (danger ? ' profile-portfolio-post__danger' : ''), label);
+    button.type = 'button';
+    button.dataset.portfolioAction = action;
+    return button;
+  }
+
+  function renderMenu() {
+    const menu = element('details', 'doke-dropdown profile-portfolio-post__menu');
+    const trigger = element('summary', 'doke-dropdown__trigger', '⋯');
+    trigger.setAttribute('aria-label', 'Opções da publicação');
+    const items = element('div', 'doke-dropdown__menu');
+    items.append(menuItem('Editar texto', 'edit'), menuItem('Apagar', 'delete', true));
+    menu.append(trigger, items);
+    return menu;
+  }
+
   function renderPost(post, author, section) {
-    const card = document.createElement('article');
-    card.className = 'profile-portfolio-post';
+    const card = element('article', 'profile-portfolio-post');
+    card.dataset.portfolioId = post.id;
+    const cover = element('button', 'profile-portfolio-post__cover');
+    cover.type = 'button';
+    cover.setAttribute('aria-label', 'Abrir publicação: ' + post.description);
+    cover.setAttribute('aria-haspopup', 'dialog');
     if (post.photo) {
-      const image = document.createElement('img');
+      const image = element('img');
       image.src = post.photo;
       image.alt = 'Foto do trabalho publicado';
       image.loading = 'lazy';
-      const cover = document.createElement('button');
-      cover.className = 'profile-portfolio-post__cover';
-      cover.type = 'button';
-      cover.setAttribute('aria-label', 'Abrir foto da publicação de ' + author);
-      cover.setAttribute('aria-haspopup', 'dialog');
       cover.append(image);
-      cover.addEventListener('click', () => openPost(section, post, author, cover));
-      card.append(cover);
     }
-    const info = document.createElement('div');
-    info.className = 'profile-portfolio-post__info';
-    const avatar = document.createElement('span');
-    avatar.className = 'profile-portfolio-post__avatar';
-    avatar.setAttribute('aria-hidden', 'true');
-    avatar.textContent = author.replace(/^@/, '').slice(0, 2).toUpperCase();
-    const credit = document.createElement('p');
-    credit.className = 'profile-portfolio-post__author';
-    credit.textContent = author;
-    const action = document.createElement('button');
-    action.className = 'doke-btn doke-btn--text doke-btn--sm profile-portfolio-post__action';
-    action.type = 'button';
-    action.textContent = 'Ver publicação';
-    action.setAttribute('aria-haspopup', 'dialog');
-    action.addEventListener('click', () => openPost(section, post, author, action));
-    info.append(avatar, credit, action);
-    card.append(info);
+    cover.addEventListener('click', () => openPost(section, post, author, cover));
+    const info = element('div', 'profile-portfolio-post__info');
+    info.append(element('p', 'profile-portfolio-post__text', post.description));
+    if (post.published_at) {
+      const date = element('time', 'profile-portfolio-post__date',
+        new Date(post.published_at).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' }));
+      date.dateTime = post.published_at;
+      info.append(date);
+    }
+    card.append(cover, info, renderMenu());
+    return card;
+  }
+
+  function renderSkeleton() {
+    const card = element('article', 'profile-portfolio-post profile-portfolio-post--loading');
+    card.setAttribute('aria-hidden', 'true');
+    const info = element('div', 'profile-portfolio-post__info');
+    info.append(element('span', 'doke-skeleton-line'), element('span', 'doke-skeleton-line'), element('span', 'doke-skeleton-line'));
+    card.append(element('span', 'doke-skeleton-line profile-portfolio-post__cover'), info);
     return card;
   }
 
@@ -94,25 +117,52 @@
     let version = 0;
     let busy = false;
     let draft;
+    let current = [];
+
+    async function manage(action, post) {
+      const dialogs = root.DokeDialog;
+      if (action === 'edit') {
+        const text = await dialogs.prompt('', post.description, {
+          title: 'Editar texto', label: 'Descrição do trabalho', maxLength: 500, required: true, confirmText: 'Salvar'
+        });
+        const description = String(text || '').trim();
+        if (!description || description === post.description) return;
+        await repository.update(ownerId, post.id, description);
+      } else {
+        const confirmed = await dialogs.confirm('A foto sai do seu perfil e não dá para desfazer.', {
+          title: 'Apagar publicação?', confirmText: 'Apagar', danger: true
+        });
+        if (!confirmed) return;
+        await repository.remove(ownerId, post.id);
+      }
+      await refresh();
+      if (!status.textContent) status.textContent = action === 'edit' ? 'Texto atualizado.' : 'Publicação apagada.';
+    }
 
     function setPermission(allowed) {
       canPublish = allowed;
       if (opener) opener.disabled = !allowed;
+      section.toggleAttribute('data-portfolio-owner', allowed);
     }
 
     async function refresh() {
       const request = ++version;
       retry.hidden = true;
       empty.hidden = true;
-      status.textContent = 'Carregando publicações…';
+      status.textContent = '';
+      list.setAttribute('aria-busy', 'true');
+      if (!list.querySelector('[data-portfolio-id]')) list.replaceChildren(renderSkeleton(), renderSkeleton(), renderSkeleton());
       try {
         const posts = await repository.list(ownerId);
         if (request !== version || !section.isConnected) return;
         list.replaceChildren(...posts.map(post => renderPost(post, author, section)));
+        current = posts;
         empty.hidden = posts.length !== 0;
-        status.textContent = '';
+        list.removeAttribute('aria-busy');
       } catch {
         if (request !== version || !section.isConnected) return;
+        list.removeAttribute('aria-busy');
+        list.querySelectorAll('.profile-portfolio-post--loading').forEach(card => card.remove());
         status.textContent = 'Não foi possível carregar as publicações.';
         retry.hidden = false;
       }
@@ -131,8 +181,22 @@
         observer.disconnect();
       }
     });
-    list.replaceChildren();
+    list.replaceChildren(renderSkeleton(), renderSkeleton(), renderSkeleton());
+    empty.hidden = true;
     setPermission(canPublish);
+    list.addEventListener('click', event => {
+      const button = event.target.closest('[data-portfolio-action]');
+      if (!button || !canPublish) return;
+      const card = button.closest('[data-portfolio-id]');
+      const post = current.find(item => item.id === card.dataset.portfolioId);
+      button.closest('details').open = false;
+      if (post) manage(button.dataset.portfolioAction, post).catch(() => {
+        status.textContent = 'Não foi possível salvar a mudança. Tente novamente.';
+      });
+    }, options);
+    document.addEventListener('click', event => {
+      list.querySelectorAll('details[open]').forEach(menu => { if (!menu.contains(event.target)) menu.open = false; });
+    }, options);
     observer.observe(section);
     retry.addEventListener('click', refresh, options);
     if (!dialog || !opener) return;
