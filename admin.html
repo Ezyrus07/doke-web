@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
   <script defer src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
-  <link href="assets/css/pages/admin-foundation.css?v=20261215-admin-skeleton-v1" rel="stylesheet" />
+  <link href="assets/css/pages/admin-foundation.css?v=20261215-admin-proporcao-v1" rel="stylesheet" />
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script defer src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
@@ -63,19 +63,18 @@
       <main class="page__content doke-page">
         <div class="page__content-inner container app-shell-page__workspace app-shell-page__workspace--clean admin-shell-content doke-page-shell doke-page-stack">
           <section class="admin-page doke-page-section" aria-label="Painel administrativo" data-admin-root data-state-boundary="admin" data-view-state="guard-pending" aria-busy="true">
-            <section class="admin-access-pending doke-state-region--pending" data-admin-access-pending>
+            <section class="admin-access-pending" data-admin-access-pending>
               <div class="admin-hydration__status" role="status">
                 <strong data-admin-access-pending-title>Validando acesso administrativo</strong>
                 <span data-admin-access-pending-message>Confirmando sua sessão e permissões de suporte.</span>
               </div>
               <div class="admin-hydration admin-hydration--queue" data-admin-access-skeleton aria-hidden="true">
-                <span class="doke-skeleton-line admin-hydration__title"></span>
-                <div class="admin-hydration__layout">
-                  <div class="admin-hydration__panel" data-doke-skeleton-surface>
-                    <span class="doke-skeleton-line"></span>
-                    <span class="doke-skeleton-line"></span>
-                    <span class="doke-skeleton-line"></span>
-                    <span class="doke-skeleton-line"></span>
+                <div class="admin-workspace-heading"><span class="doke-skeleton-line admin-hydration__title"></span></div>
+                <div class="admin-hydration__panel" data-doke-skeleton-surface>
+                  <span class="doke-skeleton-line admin-hydration__panel-title"></span>
+                  <div class="admin-service-review">
+                    <div class="admin-service-review__details"><span class="doke-skeleton-line"></span><span class="doke-skeleton-line admin-hydration__caption"></span><span class="doke-skeleton-line admin-hydration__description"></span></div>
+                    <span class="doke-skeleton-line admin-hydration__action"></span>
                   </div>
                 </div>
               </div>
@@ -111,7 +110,16 @@
                         <div class="admin-panel__title-row"><h2 class="admin-panel__title" id="admin-service-reviews-title">Anúncios aguardando análise</h2></div>
                       </div>
                     </div>
-                    <div class="admin-service-review-list" data-admin-service-reviews aria-live="polite"></div>
+                    <div class="admin-service-review-list" data-admin-service-reviews aria-live="polite">
+                      <div data-admin-service-review-loading role="status">
+                        <span class="admin-hydration__status">Carregando anúncios em análise</span>
+                        <div class="admin-hydration__panel" aria-hidden="true">
+                          <span class="doke-skeleton-line"></span>
+                          <span class="doke-skeleton-line"></span>
+                          <span class="doke-skeleton-line"></span>
+                        </div>
+                      </div>
+                    </div>
                   </section>
 
                   <section class="admin-panel" aria-labelledby="admin-verifications-title" data-admin-view="verifications">
@@ -241,16 +249,16 @@
   <script defer src="assets/js/core/feature-flags.js?v=20260501-stage32-runtime-flags"></script>
   <script defer src="assets/js/core/rollout-guard.js?v=20260501-stage32-runtime-flags"></script>
   <script defer src="assets/js/core/navigation-registry.js?v=20261213-lupa-v1"></script>
-  <script defer src="assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1"></script>
+  <script defer src="assets/js/core/navigation-lifecycle.js?v=20261215-admin-workspace-v1"></script>
   <script defer src="assets/js/core/app-state.js?v=20260501-auth-session-v1"></script>
   <script defer src="assets/js/core/permissions.js?v=20260501-auth-session-v1"></script>
   <script defer src="assets/js/core/session.js?v=20261214-marca-v2"></script>
   <script defer src="assets/js/services/auth-service.js?v=20261214-marca-v2"></script>
-  <script defer src="assets/js/core/page-bootstrap.js?v=20261214-marca-v2"></script>
+  <script defer src="assets/js/core/page-bootstrap.js?v=20261215-admin-workspace-v1"></script>
   <script defer src="assets/js/services/admin-access-service.js?v=20260714-admin-lifecycle-v1"></script>
-  <script defer src="assets/js/core/app.js?v=20261214-marca-v2"></script>
+  <script defer src="assets/js/core/app.js?v=20261215-admin-workspace-v1"></script>
   <script defer src="assets/js/components/operational-event-toast.js?v=20261214-marca-v2"></script>
-  <script defer src="assets/js/core/stable-shell-router.js?v=20261212-route-css-v1"></script>
+  <script defer src="assets/js/core/stable-shell-router.js?v=20261215-admin-workspace-v1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="assets/js/core/supabase-config.js?v=20260719-singleton-client-v1" defer></script>
 <script defer src="assets/js/repositories/service-moderation-repository.js?v=20260720-moderation-audit-v1"></script>
@@ -268,8 +276,9 @@
   <script defer src="assets/js/services/wallet-service.js?v=20261214-marca-v2"></script>
   <script defer src="assets/js/services/notification-service.js?v=20261214-marca-v2"></script>
   <script defer src="assets/js/pages/admin-experience.js?v=20260714-admin-lifecycle-v1"></script>
-  <script defer src="assets/js/pages/admin-service-moderation.js?v=20261215-admin-skeleton-v1"></script>
-  <script defer src="assets/js/pages/admin.js?v=20261214-admin-v3"></script>
+  <script defer src="assets/js/renderers/service-review-presentation.js?v=20261215-primeira-publicacao-v1"></script>
+  <script defer src="assets/js/pages/admin-service-moderation.js?v=20261215-primeira-publicacao-v1"></script>
+  <script defer src="assets/js/pages/admin.js?v=20261215-admin-fila-carregamento-v1"></script>
   <script defer src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
   <script defer src="assets/js/ui/mobile-drawer-standard.js?v=20261212-old-review-removed-v1"></script>
   <script defer src="assets/js/ui/mobile-interaction-standard.js?v=20260428-v1"></script>

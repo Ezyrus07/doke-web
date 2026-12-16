@@ -1,8 +1,8 @@
 # AUTH-001 / AUTH-A08 — Legacy authority retirement and provider-surface truthfulness
 
-**Date:** 2026-07-25  
-**Branch:** `auth/auth-001-baseline-audit`  
-**PR:** #9  
+**Date:** 2026-07-25\
+**Branch:** `auth/auth-001-baseline-audit`\
+**PR:** #9\
 **Status:** `DONE`
 
 ## Objective

@@ -191,8 +191,11 @@
 <section aria-label="Publicações do profissional" class="profile-area profile-area--posts doke-page-section" id="profile-posts">
 <div class="profile-surface-card doke-empty-state" data-profile-empty-state="profile-posts">
 <h3>Nenhuma publicação ainda</h3>
-<p>Em breve. As publicações deste profissional aparecerão aqui.</p>
+<p>Os trabalhos publicados por este profissional aparecerão aqui.</p>
 </div>
+<div class="profile-portfolio-grid" data-portfolio-list></div>
+<p role="status" data-portfolio-status></p>
+<button type="button" class="doke-btn doke-btn--tonal" data-portfolio-retry hidden>Tentar novamente</button>
 </section>
 <section aria-label="Avaliações do profissional" class="profile-area profile-area--reviews doke-page-section profile-panel--reviews doke-profile-card" id="profile-reviews">
 <div class="profile-surface-card doke-empty-state" data-profile-empty-state="profile-reviews">
@@ -295,12 +298,12 @@
 <script defer="" src="assets/js/core/feature-flags.js?v=20260501-stage32-runtime-flags"></script>
 <script defer="" src="assets/js/core/rollout-guard.js?v=20260501-stage32-runtime-flags"></script>
 <script src="assets/js/core/navigation-registry.js?v=20261213-lupa-v1"></script>
-<script defer="" src="assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1"></script>
+<script defer="" src="assets/js/core/navigation-lifecycle.js?v=20261215-admin-workspace-v1"></script>
 <script defer="" src="assets/js/core/app.js?v=20261214-marca-v2"></script>
 <script defer="" src="assets/js/components/operational-event-toast.js?v=20261214-marca-v2"></script>
 <script defer="" src="assets/js/core/page-hydration.js?v=20261212-old-review-removed-v1"></script>
 <script defer="" src="assets/js/core/experience-runtime.js?v=20260711-profile-v1"></script>
-<script defer="" src="assets/js/core/stable-shell-router.js?v=20261212-route-css-v1"></script>
+<script defer="" src="assets/js/core/stable-shell-router.js?v=20261215-admin-workspace-v1"></script>
 <script src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
 <script src="assets/js/ui/mobile-drawer-standard.js?v=20261212-old-review-removed-v1"></script>
 <script defer="" src="assets/js/components/mobile-app-shell.js?v=20261214-marca-v2"></script>
@@ -316,7 +319,10 @@
 <script defer="" src="assets/js/pages/profile/profile-presentation.js?v=20260719-profile-family-v1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="assets/js/core/supabase-config.js?v=20260719-singleton-client-v1" defer></script>
-<script defer="" src="assets/js/repositories/users-repository.js?v=20261214-marca-v2"></script><script defer="" src="assets/js/repositories/professional-profiles-repository.js?v=20261214-marca-v2"></script><script defer="" src="assets/js/repositories/services-repository.js?v=20261214-marca-v2"></script><script defer="" src="assets/js/services/services-service.js?v=20261214-marca-v2"></script><script defer="" src="assets/js/components/public-service-card.js?v=20261212-mobile-adcard-v1"></script><script defer="" src="assets/js/pages/profile/professional-services-section.js?v=20261212-horizontal-v1"></script><script defer="" src="assets/js/pages/profile-experience.js?v=20261214-arroba-v1"></script>
+<script defer src="assets/js/repositories/professional-portfolio-repository.js"></script>
+<script defer src="assets/js/components/publication-viewer.js?v=20261215-modal-v1"></script>
+<script defer src="assets/js/pages/profile/professional-portfolio.js?v=20261215-portfolio-v11"></script>
+<script defer="" src="assets/js/repositories/users-repository.js?v=20261214-marca-v2"></script><script defer="" src="assets/js/repositories/professional-profiles-repository.js?v=20261214-marca-v2"></script><script defer="" src="assets/js/repositories/services-repository.js?v=20261214-marca-v2"></script><script defer="" src="assets/js/services/services-service.js?v=20261214-marca-v2"></script><script defer="" src="assets/js/components/public-service-card.js?v=20261212-mobile-adcard-v1"></script><script defer="" src="assets/js/pages/profile/professional-services-section.js?v=20261212-horizontal-v1"></script><script defer="" src="assets/js/pages/profile-experience.js?v=20261215-portfolio-v2"></script>
 <script defer="" src="assets/js/services/repository-boundary.js?v=20260703-orders-api-provider-v1"></script>
 <script defer="" src="assets/js/services/mock-repository-provider.js?v=20260703-orders-api-provider-v1"></script>
 <script defer="" src="assets/js/services/search-service.js?v=20260501-stage31-domain-services"></script>
@@ -334,15 +340,15 @@
 <script defer="" src="assets/js/core/dom.js?v=20260501-stage31-domain-services"></script>
 <script defer="" src="assets/js/core/events.js?v=20260501-stage31-domain-services"></script>
 <script defer="" src="assets/js/core/view-state.js?v=20260501-stage31-domain-services"></script>
-<script defer="" src="assets/js/core/page-bootstrap.js?v=20261214-marca-v2"></script>
+<script defer="" src="assets/js/core/page-bootstrap.js?v=20261215-admin-workspace-v1"></script>
 <script defer="" src="assets/js/controllers/page-controller-registry.js?v=20261214-marca-v2"></script>
 <script defer="" src="assets/js/controllers/perfil-controller.js?v=20260501-stage31-domain-services"></script>
 <script defer="" src="assets/js/controllers/controller-bootstrap.js?v=20260501-stage32-runtime-flags"></script>
 <script src="assets/js/ui/system-dialog.js?v=20261213-dialogo-v1" defer></script>
 <script src="assets/js/services/api-repository-provider.js?v=20261213-remover-v2" defer></script>
 <script defer src="assets/js/services/account-access-service.js?v=20260719-auth-fast-guard-v1"></script>
-<script defer src="assets/js/repositories/quote-template-metrics-repository.js?v=20261210-metric-insert-r1"></script>
-<script defer src="assets/js/services/quote-template-metrics-service.js?v=20260720-quote-template-metrics-v1"></script>
+<script defer src="assets/js/repositories/quote-template-metrics-repository.js?v=20261215-owner-dashboard-v1"></script>
+<script defer src="assets/js/services/quote-template-metrics-service.js?v=20261215-owner-dashboard-v1"></script>
 <script defer src="assets/js/repositories/attachments-repository.js?v=20261213-card-anexos-v1"></script>
 <script defer src="assets/js/repositories/orders-repository.js?v=20261214-marca-v2"></script>
 <script defer src="assets/js/services/orders-service.js?v=20261214-marca-v2"></script>

@@ -602,7 +602,14 @@
     });
   }
 
+  function adminWorkspaceRedirect(url) {
+    return url.origin === window.location.origin
+      ? window.DokeAuth?.guard?.getAdminWorkspaceRedirect(url.pathname)
+      : '';
+  }
+
   function warm(href, options) {
+    if (adminWorkspaceRedirect(normalizeUrl(href))) return Promise.resolve(false);
     var adapter = resolveAdapter(href, options || {});
     if (!adapter || !adapter.warm) return Promise.resolve(false);
     try {
@@ -647,6 +654,17 @@
       source: 'navigation'
     }, options || {});
     var url = normalizeUrl(href);
+    var adminRedirect = adminWorkspaceRedirect(url);
+    if (adminRedirect) {
+      if (adminRedirect === window.location.href) return Promise.resolve(false);
+      return documentNavigate(normalizeUrl(adminRedirect), Object.assign({}, options, { replace: true }));
+    }
+
+    var routes = window.DokeAuth?.routes;
+    if (routes && url.origin === window.location.origin
+      && routes.isAdminRoute(committedDocumentUrl.pathname) !== routes.isAdminRoute(url.pathname)) {
+      options.forceDocument = true;
+    }
     var adapter = resolveAdapter(url.href, options);
 
     // A busy adapter can decline a request without starting a lifecycle.

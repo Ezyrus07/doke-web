@@ -1,8 +1,8 @@
 # AUTH-001 / AUTH-A06 — Provider-authoritative session and device lifecycle
 
-**Date:** 2026-07-24  
-**Branch:** `auth/auth-001-baseline-audit`  
-**PR:** #9  
+**Date:** 2026-07-24\
+**Branch:** `auth/auth-001-baseline-audit`\
+**PR:** #9\
 **Status:** `DONE`
 
 ## Objective

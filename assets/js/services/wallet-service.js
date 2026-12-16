@@ -775,7 +775,6 @@
 
   function saveOrderDisputeProjection(order, dispute, phase, resolution, actor) {
     var repository = getOrdersRepository();
-    if (!repository || typeof repository.save !== 'function') return Promise.reject(new Error('Pedido indisponível para sincronização da contestação.'));
     var now = new Date().toISOString();
     var metadata = {
       disputeId: dispute.id || order.disputeId || '',
@@ -835,7 +834,14 @@
       });
     }
 
-    return repository.save(Object.assign({}, order, metadata));
+    return repository.saveMock(Object.assign({}, order, metadata));
+  }
+
+  function canSimulateOrderDisputes() {
+    var repository = getOrdersRepository();
+    return Boolean(repository && typeof repository.saveMock === 'function'
+      && typeof repository.getProviderStatus === 'function'
+      && repository.getProviderStatus().mockDevelopmentActive === true);
   }
 
   function syncConversationDisputeProjection(order, dispute, phase, resolution) {
@@ -943,6 +949,7 @@
       return Promise.reject(new Error('Use uma conta de cliente para abrir contestação.'));
     }
     if (shouldUseWalletApi()) return walletBoundaryCreate('disputes', Object.assign({}, payload, { actorId: actor.id || '', actorRole: actor.role || 'guest' }));
+    if (!canSimulateOrderDisputes()) return Promise.reject(new Error('O serviço de contestação do pedido está indisponível.'));
 
     var repository = getRepository();
     if (!repository || typeof repository.openDispute !== 'function') return Promise.reject(new Error('Disputa indisponível.'));
@@ -1019,6 +1026,7 @@
       }));
     }
 
+    if (!canSimulateOrderDisputes()) return Promise.reject(new Error('O serviço de contestação do pedido está indisponível.'));
     var repository = getRepository();
     if (!repository || typeof repository.respondDispute !== 'function') return Promise.reject(new Error('Disputa indisponível.'));
     var dispute = findDisputeForOrder(payload.orderId || '', { activeOnly: true });
@@ -1068,9 +1076,15 @@
     payload = payload || {};
     var actor = getCurrentUser() || {};
     assertAdminAction('resolve_dispute', Object.assign({ resource: 'disputes' }, payload), actor);
+    var normalizedResolution = normalizeText(payload.resolution || payload.action || '').toLowerCase();
+    var clientResolutions = ['cliente', 'client', 'client_refund', 'refund', 'refunded', 'reembolsado'];
+    var professionalResolutions = ['profissional', 'professional', 'release', 'released', 'liberado', 'resolvida_profissional'];
+    var clientResolution = clientResolutions.indexOf(normalizedResolution) !== -1;
+    if (!clientResolution && professionalResolutions.indexOf(normalizedResolution) === -1) {
+      return Promise.reject(new Error('Informe explicitamente se a contestação será resolvida para o cliente ou para o profissional.'));
+    }
     if (shouldUseWalletApi()) {
-      var resolution = normalizeText(payload.resolution || payload.action || '');
-      var actionName = resolution === 'client_refund' || resolution === 'refund' || resolution === 'refunded' ? 'refund' : 'release';
+      var actionName = clientResolution ? 'refund' : 'release';
       return walletBoundaryAction('disputes', actionName, Object.assign({}, payload, {
         id: payload.disputeId || payload.id || '',
         actorId: actor.id || '',
@@ -1078,6 +1092,7 @@
       }));
     }
 
+    if (!canSimulateOrderDisputes()) return Promise.reject(new Error('O serviço de contestação do pedido está indisponível.'));
     var repository = getRepository();
     if (!repository || typeof repository.resolveDispute !== 'function') return Promise.reject(new Error('Disputa indisponível.'));
     var disputeId = normalizeText(payload.disputeId || payload.id || '');
@@ -1089,13 +1104,6 @@
     }) || null;
     if (!dispute) return Promise.reject(new Error('Contestação não encontrada.'));
     var orderId = normalizeText(dispute.orderId || payload.orderId || '');
-    var normalizedResolution = normalizeText(payload.resolution || payload.action || '').toLowerCase();
-    var clientResolutions = ['cliente', 'client', 'client_refund', 'refund', 'refunded', 'reembolsado'];
-    var professionalResolutions = ['profissional', 'professional', 'release', 'released', 'liberado', 'resolvida_profissional'];
-    if (clientResolutions.indexOf(normalizedResolution) === -1 && professionalResolutions.indexOf(normalizedResolution) === -1) {
-      return Promise.reject(new Error('Informe explicitamente se a contestação será resolvida para o cliente ou para o profissional.'));
-    }
-    var clientResolution = clientResolutions.indexOf(normalizedResolution) !== -1;
     var resolution = clientResolution ? 'cliente' : 'profissional';
     return runDisputeTask('resolve:' + (dispute.id || orderId), function () {
       return Promise.all([getOrderForDispute(orderId), getPaymentForDispute(orderId)]).then(function (values) {

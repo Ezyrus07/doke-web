@@ -13,7 +13,6 @@ body[data-page="comunidade-interna"] {
   --community-muted: var(--chat-muted, #6b82a0);
   --community-surface: var(--chat-surface, #ffffff);
   --community-surface-muted: var(--chat-surface-muted, #f6fafe);
-  --chat-sidebar-width-community: clamp(286px, 22vw, 320px);
   --community-room-control-height: 46px;
   --community-room-row-radius: 14px;
 }
@@ -146,7 +145,7 @@ body[data-page="comunidade-interna"] .community-room-preparation__thread > .doke
     align-content: stretch;
   }
   body[data-page="comunidade-interna"] [data-community-room-preparation]:not([hidden]) {
-    grid-template-columns: var(--chat-sidebar-width-community) minmax(0, 1fr);
+    grid-template-columns: var(--chat-sidebar-width-direct) minmax(0, 1fr);
     min-block-size: 0;
     block-size: 100%;
     border-radius: 24px;
@@ -429,19 +428,6 @@ body[data-page="comunidade-interna"] .community-room-sidebar__eyebrow {
  * Responsibility: room shell, local navigation, filters and active-channel header.
  * Administrative settings remain owned by comunidade-interna-settings.css.
  */
-body[data-page="comunidade-interna"] .community-room-layout:not(.is-settings-mode) {
-  gap: 0;
-  border-color: rgba(24, 75, 118, 0.12);
-  border-radius: 24px;
-  background: #ffffff;
-  box-shadow: 0 18px 48px rgba(24, 75, 118, 0.10);
-}
-
-body[data-page="comunidade-interna"] .community-room-layout:not(.is-settings-mode) > .community-room-sidebar {
-  border-right-color: rgba(24, 75, 118, 0.10);
-  background: #f5f9fc;
-}
-
 body[data-page="comunidade-interna"] .community-room-layout:not(.is-settings-mode) > .community-room-sidebar,
 body[data-page="comunidade-interna"] .community-room-preparation__channels {
   gap: 16px;
@@ -3794,22 +3780,6 @@ body[data-page="comunidade-interna"] .community-event-role-option {
 
   body[data-page="comunidade-interna"] .community-event-role-list {
     grid-template-columns: 1fr;
-  }
-}
-
-/* Community chat width balance.
- * Keep the channel directory usable while giving the active conversation the
- * larger share of the desktop workspace.
- */
-@media (min-width: 1181px) {
-  body[data-page="comunidade-interna"] {
-    --chat-sidebar-width-community: clamp(300px, 22vw, 340px);
-  }
-}
-
-@media (min-width: 1024px) and (max-width: 1180px) {
-  body[data-page="comunidade-interna"] {
-    --chat-sidebar-width-community: clamp(290px, 29vw, 330px);
   }
 }
 

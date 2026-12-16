@@ -13,7 +13,7 @@ const service = {
   moderationStatus: 'published', syncStatus: 'fixture-memory'
 };
 
-async function boot(page) {
+async function boot(page, { openQuote = true } = {}) {
   // Isolate local fixtures from remote authentication and data services.
   await page.route('**/assets/js/core/supabase-config.js*', async route => {
     const response = await route.fetch();
@@ -35,6 +35,7 @@ async function boot(page) {
     const response = await route.fetch();
     await route.fulfill({ response, body: (await response.text()) + `\nDoke.repositories.services.save(${JSON.stringify(service)});` });
   });
+  if (!openQuote) return;
   await page.goto('/detalhe-anuncio.html?id=service_journey');
   await page.getByRole('button', { name: 'Solicitar orçamento para ' + service.title, exact: true }).filter({ visible: true }).first().click();
   await expect(page.getByRole('dialog', { name: 'Solicitar orçamento' })).toBeVisible();
@@ -48,9 +49,8 @@ async function boot(page) {
 
 // Test-only API transport. It exercises the real frontend adapters; it does not
 // assert production authentication, database durability or backend authorization.
-async function installJourneyApi(page) {
-  const orders = [];
-  const conversations = [];
+async function installJourneyApi(page, shared = { orders: [], conversations: [] }) {
+  const { orders, conversations } = shared;
   // Configure the actual provider boundary in the synthetic browser only.
   await page.route('**/assets/js/services/api-repository-provider.js*', async route => {
     const response = await route.fetch();
@@ -240,7 +240,7 @@ test('attachment retry uses the confirmed order instead of creating another', as
 });
 
 for (const viewport of [{ width: 1366, height: 768 }, { width: 820, height: 1180 }, { width: 390, height: 844 }]) {
-  test(`frontend journey with API fixture: request, accept, reply and follow-up (${viewport.width})`, async ({ page }) => {
+  test(`frontend journey with API fixture: request, accept, reply and follow-up (${viewport.width})`, async ({ page, browser }, testInfo) => {
     await page.setViewportSize(viewport);
     const api = await installJourneyApi(page);
     await boot(page);
@@ -255,27 +255,41 @@ for (const viewport of [{ width: 1366, height: 768 }, { width: 820, height: 1180
     await page.locator('[data-budget-success-order-link]').click();
     await expect(page.locator(`.order-card[data-id="${order.id}"]`)).toBeVisible();
     await page.screenshot({ path: test.info().outputPath('client-order.png'), fullPage: true });
-    // Switch fixture identities; shared state lives in the test API, not the browser.
-    await page.evaluate(() => sessionStorage.setItem('journey-test-role', 'professional'));
-    await page.reload();
-    await page.locator(`[data-order-accept="${order.id}"]`).click();
-    await expect(page).toHaveURL(/mensagens\.html/);
-    const composer = page.locator('[data-messages-composer-input]');
-    await expect(composer).toBeEnabled();
-    await composer.fill('Olá! Posso avaliar a pintura amanhã pela manhã.');
-    await page.locator('[data-messages-composer] button[type="submit"]').click();
-    await expect(page.locator('.message-bubble').getByText('Olá! Posso avaliar a pintura amanhã pela manhã.', { exact: true })).toBeVisible();
-    await page.reload();
-    await expect(page.locator('.message-bubble').getByText('Olá! Posso avaliar a pintura amanhã pela manhã.', { exact: true })).toBeVisible();
-    await page.evaluate(() => sessionStorage.setItem('journey-test-role', 'client'));
-    await page.reload();
-    await expect(page.locator('.message-bubble').getByText('Olá! Posso avaliar a pintura amanhã pela manhã.', { exact: true })).toBeVisible();
-    const receivedBubble = page.locator('.message-bubble').filter({ hasText: 'Olá! Posso avaliar a pintura amanhã pela manhã.' });
-    await expect(receivedBubble).not.toHaveClass(/message-bubble--me/);
-    await expect(receivedBubble).toContainText('Profissional Teste');
-    await page.locator('.message-bubble').getByText('Olá! Posso avaliar a pintura amanhã pela manhã.', { exact: true }).scrollIntoViewIfNeeded();
-    await page.screenshot({ path: test.info().outputPath('client-response.png'), fullPage: true });
-    expect(api.orders).toHaveLength(1);
-    expect(api.conversations[0].messages).toHaveLength(1);
+    const professionalContext = await browser.newContext({ baseURL: testInfo.project.use.baseURL, viewport });
+    try {
+      const professionalPage = await professionalContext.newPage();
+      await professionalPage.route('**/*', route => {
+        const host = new URL(route.request().url()).hostname;
+        return host === '127.0.0.1' || host === 'localhost' ? route.continue() : route.abort();
+      });
+      await professionalPage.addInitScript(() => {
+        sessionStorage.setItem('journey-test-role', 'professional');
+        sessionStorage.setItem('journey-api-enabled', '1');
+      });
+      await installJourneyApi(professionalPage, api);
+      await boot(professionalPage, { openQuote: false });
+      await professionalPage.goto('/pedidos.html');
+      await professionalPage.locator(`[data-order-accept="${order.id}"]`).click();
+      await expect(professionalPage).toHaveURL(/mensagens\.html/);
+      const conversationUrl = professionalPage.url();
+      const composer = professionalPage.locator('[data-messages-composer-input]');
+      await expect(composer).toBeEnabled();
+      await composer.fill('Olá! Posso avaliar a pintura amanhã pela manhã.');
+      await professionalPage.locator('[data-messages-composer] button[type="submit"]').click();
+      await expect(professionalPage.locator('.message-bubble').getByText('Olá! Posso avaliar a pintura amanhã pela manhã.', { exact: true })).toBeVisible();
+      await professionalPage.reload();
+      await expect(professionalPage.locator('.message-bubble').getByText('Olá! Posso avaliar a pintura amanhã pela manhã.', { exact: true })).toBeVisible();
+      await page.goto(conversationUrl);
+      await expect(page.locator('.message-bubble').getByText('Olá! Posso avaliar a pintura amanhã pela manhã.', { exact: true })).toBeVisible();
+      const receivedBubble = page.locator('.message-bubble').filter({ hasText: 'Olá! Posso avaliar a pintura amanhã pela manhã.' });
+      await expect(receivedBubble).not.toHaveClass(/message-bubble--me/);
+      await expect(receivedBubble).toContainText('Profissional Teste');
+      await page.locator('.message-bubble').getByText('Olá! Posso avaliar a pintura amanhã pela manhã.', { exact: true }).scrollIntoViewIfNeeded();
+      await page.screenshot({ path: test.info().outputPath('client-response.png'), fullPage: true });
+      expect(api.orders).toHaveLength(1);
+      expect(api.conversations[0].messages).toHaveLength(1);
+    } finally {
+      await professionalContext.close();
+    }
   });
 }

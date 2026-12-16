@@ -93,7 +93,7 @@ assert.strictEqual(boundary.adapter.productionAllowed, false);
   'produção proibida'
 ].forEach((fragment) => assert(docs.includes(fragment), `Documentation missing: ${fragment}`));
 
-assert(workflow.includes('permissions:\n  contents: read'));
+assert.match(workflow, /^permissions:\r?\n  contents: read\r?$/m);
 assert(workflow.includes('node scripts/test-ord-001-a09b0-provider-adapter-conformance.js'));
 assert(workflow.includes('node scripts/audit-ord-001-a09b0-provider-adapter-conformance.js'));
 assert(!workflow.includes('contents: write'));
@@ -101,14 +101,6 @@ assert(!workflow.includes('curl '));
 assert(!workflow.includes('railway '));
 assert(!workflow.includes('--execute'));
 
-[
-  'railway.json',
-  'railway.toml',
-  'fly.toml',
-  'render.yaml',
-  'vercel.json'
-].forEach((manifest) => {
-  assert(!fs.existsSync(manifest), `Provider manifest must remain absent: ${manifest}`);
-});
+require('./fixtures/assert-provider-selection-boundary')();
 
 console.log('ORD-A09B0 provider adapter conformance audit passed.');

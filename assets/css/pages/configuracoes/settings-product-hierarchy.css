@@ -120,9 +120,9 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-card__header {
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-card__header h1 {
   color: var(--settings-product-ink);
-  font-size: var(--font-size-xl);
-  line-height: 1.1;
-  font-weight: var(--font-weight-bold);
+  font-size: var(--k-text-title);
+  line-height: 1.3;
+  font-weight: var(--k-bold);
   letter-spacing: -0.025em;
 }
 
@@ -130,9 +130,9 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-card__header p 
   max-width: 70ch;
   margin-top: 6px;
   color: var(--settings-product-muted);
-  font-size: 0.84rem;
+  font-size: var(--k-text-small);
   line-height: 1.5;
-  font-weight: 600;
+  font-weight: var(--k-regular);
 }
 
 /* Navigation links in a pane header are contextual, never a competing save CTA. */
@@ -252,9 +252,9 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-list-item > div
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-list-item h2 {
   color: var(--settings-product-ink);
-  font-size: 0.9rem;
+  font-size: var(--k-text-body);
   line-height: 1.3;
-  font-weight: 800;
+  font-weight: var(--k-bold);
   letter-spacing: -0.01em;
 }
 
@@ -262,9 +262,9 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-list-item p {
   max-width: 64ch;
   margin-top: 3px;
   color: var(--settings-product-muted);
-  font-size: 0.77rem;
+  font-size: var(--k-text-small);
   line-height: 1.45;
-  font-weight: 600;
+  font-weight: var(--k-regular);
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-list-item .doke-switch {
@@ -545,10 +545,6 @@ body[data-page="configuracoes"].doke-settings-redesign .verification-card:focus-
     box-shadow: none;
   }
 
-  body[data-page="configuracoes"].doke-settings-redesign .settings-card__header h1 {
-    font-size: 1.38rem;
-  }
-
   body[data-page="configuracoes"].doke-settings-redesign .settings-card__body {
     padding-block: 24px 30px;
   }
@@ -588,14 +584,6 @@ body[data-page="configuracoes"].doke-settings-redesign .verification-card:focus-
   body[data-page="configuracoes"].doke-settings-redesign .settings-card__header {
     gap: 12px;
     padding: 20px 18px 18px;
-  }
-
-  body[data-page="configuracoes"].doke-settings-redesign .settings-card__header h1 {
-    font-size: 1.32rem;
-  }
-
-  body[data-page="configuracoes"].doke-settings-redesign .settings-card__header p {
-    font-size: 0.8rem;
   }
 
   body[data-page="configuracoes"].doke-settings-redesign [data-settings-panel="payments"] .settings-card__header .settings-action,

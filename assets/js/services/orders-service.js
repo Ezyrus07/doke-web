@@ -635,7 +635,7 @@ function extractIdempotencyKey(payload, options) {
   function ordersBoundaryGetById(orderId) {
     var boundary = getRepositoryBoundary();
     if (!boundary || typeof boundary.getById !== 'function') return Promise.reject(new Error('Orders API boundary indisponível.'));
-    return boundary.getById('orders', orderId).then(function (response) {
+    return boundary.getById('orders', orderId, { includeProposalDecision: canApproveProposalVersion() }).then(function (response) {
       return normalizeOrderFromProvider(response && response.order || response);
     }).then(withPartyHandles);
   }
@@ -1820,6 +1820,20 @@ function extractIdempotencyKey(payload, options) {
 
     if (!normalizedOrderId) return Promise.reject(new Error('Pedido inválido para aprovação da proposta.'));
 
+    if (shouldUseOrdersApi() || shouldUseOrdersWriteCanary()) {
+      if (!canApproveProposalVersion()) return Promise.reject(new Error('Aprovação por versão indisponível neste ambiente.'));
+      var budgetId = normalizeText(options.budgetId).toLowerCase();
+      if (!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/.test(budgetId)) {
+        return Promise.reject(new Error('Recarregue e confira a versão da proposta antes de aprovar.'));
+      }
+      var boundary = getRepositoryBoundary();
+      return boundary.action('orders', 'approveProposal', getApiCommandPayload({
+        id: normalizedOrderId,
+        budgetId: budgetId,
+        idempotencyKey: 'proposal-approval:' + normalizedOrderId + ':' + budgetId
+      }));
+    }
+
     return runProposalDecision(normalizedOrderId, function () {
       return getById(normalizedOrderId).then(function (order) {
         if (!order) throw new Error('Pedido não encontrado.');
@@ -1850,6 +1864,19 @@ function extractIdempotencyKey(payload, options) {
         }));
       });
     });
+  }
+
+  function canApproveProposalVersion() {
+    var config = getRuntimeConfig();
+    if (config.environment !== 'local' || config.proposalApprovalLocal !== true || !shouldUseOrdersApi()) return false;
+    try {
+      var loopback = ['localhost', '127.0.0.1', '[::1]'];
+      var url = new URL(config.apiBaseUrl, root.location.href);
+      return Boolean(config.apiBaseUrl) && loopback.indexOf(root.location.hostname) !== -1
+        && loopback.indexOf(url.hostname) !== -1 && /^https?:$/.test(url.protocol);
+    } catch (_) {
+      return false;
+    }
   }
 
   function rejectProposal(orderId, reason, options) {
@@ -2206,6 +2233,7 @@ function extractIdempotencyKey(payload, options) {
     createCharge: createCharge,
     canCreateCharge: canCreateCharge,
     approveProposal: approveProposal,
+    canApproveProposalVersion: canApproveProposalVersion,
     rejectProposal: rejectProposal,
     start: start,
     recordPaymentHold: recordPaymentHold,

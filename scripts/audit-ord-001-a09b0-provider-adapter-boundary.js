@@ -83,7 +83,7 @@ assert(test.includes("error.code === 'DOKE_PROVIDER_ADAPTER_NOT_BOUND'"));
   'autorização operacional separada'
 ].forEach((fragment) => assert(docs.includes(fragment), `Documentation missing: ${fragment}`));
 
-assert(workflow.includes('permissions:\n  contents: read'));
+assert.match(workflow, /^permissions:\r?\n  contents: read\r?$/m);
 assert(workflow.includes('node scripts/test-ord-001-a09b0-provider-adapter-contract.js'));
 assert(workflow.includes('node scripts/audit-ord-001-a09b0-provider-adapter-boundary.js'));
 assert(workflow.includes('node scripts/plan-ord-001-a09b0-provider-adapter.js --dry-run'));
@@ -91,9 +91,7 @@ assert(!workflow.includes('contents: write'));
 assert(!workflow.includes('--check-env'));
 assert(!workflow.includes('--execute'));
 
-['railway.json', 'railway.toml', 'render.yaml', 'fly.toml', 'vercel.json'].forEach((manifest) => {
-  assert(!fs.existsSync(manifest), `Provider manifest must not exist before explicit selection: ${manifest}`);
-});
+require('./fixtures/assert-provider-selection-boundary')();
 
 const scripts = pkg.scripts || {};
 assert.strictEqual(scripts['audit:ord-001-a09b0-provider-adapter-boundary'], 'node scripts/audit-ord-001-a09b0-provider-adapter-boundary.js');

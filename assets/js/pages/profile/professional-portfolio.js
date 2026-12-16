@@ -1,0 +1,369 @@
+(function (root) {
+  'use strict';
+
+  const bindings = new WeakMap();
+  const imageTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
+  function openPost(section, post, author, trigger) {
+    let dialog = section.querySelector('[data-portfolio-reader]');
+    if (!dialog) {
+      dialog = document.createElement('dialog');
+      dialog.className = 'doke-system-dialog';
+      dialog.dataset.portfolioReader = '';
+      dialog.setAttribute('aria-labelledby', 'portfolio-reader-title');
+      dialog.innerHTML = '<div class="doke-system-dialog__surface doke-publication-viewer__native">' +
+        '<header class="doke-system-dialog__header">' +
+        '<h2 id="portfolio-reader-title" class="doke-system-dialog__title">Publicação</h2>' +
+        '<form method="dialog"><button type="submit" class="doke-icon-btn doke-close-button" aria-label="Fechar publicação" autofocus>×</button></form>' +
+        '</header>' + root.DokePublicationViewer.layout(
+          '<img alt="Foto do trabalho publicado" hidden>',
+          '<strong></strong><p data-publication-description></p>'
+        ) + '</div>';
+      section.append(dialog);
+    }
+    if (dialog.open) return;
+    const image = dialog.querySelector('img');
+    image.hidden = !post.photo;
+    if (post.photo) image.src = post.photo;
+    else image.removeAttribute('src');
+    dialog.querySelector('strong').textContent = author;
+    dialog.querySelector('p').textContent = post.description;
+    dialog.addEventListener('close', () => {
+      trigger.focus({ preventScroll: true });
+      dialog.querySelector('p').textContent = '';
+      image.removeAttribute('src');
+    }, { once: true });
+    dialog.showModal();
+  }
+
+  function renderPost(post, author, section) {
+    const card = document.createElement('article');
+    card.className = 'profile-portfolio-post';
+    if (post.photo) {
+      const image = document.createElement('img');
+      image.src = post.photo;
+      image.alt = 'Foto do trabalho publicado';
+      image.loading = 'lazy';
+      const cover = document.createElement('button');
+      cover.className = 'profile-portfolio-post__cover';
+      cover.type = 'button';
+      cover.setAttribute('aria-label', 'Abrir foto da publicação de ' + author);
+      cover.setAttribute('aria-haspopup', 'dialog');
+      cover.append(image);
+      cover.addEventListener('click', () => openPost(section, post, author, cover));
+      card.append(cover);
+    }
+    const info = document.createElement('div');
+    info.className = 'profile-portfolio-post__info';
+    const avatar = document.createElement('span');
+    avatar.className = 'profile-portfolio-post__avatar';
+    avatar.setAttribute('aria-hidden', 'true');
+    avatar.textContent = author.replace(/^@/, '').slice(0, 2).toUpperCase();
+    const credit = document.createElement('p');
+    credit.className = 'profile-portfolio-post__author';
+    credit.textContent = author;
+    const action = document.createElement('button');
+    action.className = 'doke-btn doke-btn--text doke-btn--sm profile-portfolio-post__action';
+    action.type = 'button';
+    action.textContent = 'Ver publicação';
+    action.setAttribute('aria-haspopup', 'dialog');
+    action.addEventListener('click', () => openPost(section, post, author, action));
+    info.append(avatar, credit, action);
+    card.append(info);
+    return card;
+  }
+
+  function setProfile(ownerId, { canPublish = false, author = 'Profissional' } = {}) {
+    const section = document.getElementById('profile-posts');
+    const list = section?.querySelector('[data-portfolio-list]');
+    if (!list || !ownerId) return;
+    const prior = bindings.get(section);
+    if (prior?.ownerId === ownerId) {
+      prior.setPermission(canPublish);
+      return;
+    }
+    prior?.dispose();
+    const repository = root.DokeProfessionalPortfolioRepository;
+    const status = section.querySelector('[data-portfolio-status]');
+    const empty = section.querySelector('[data-profile-empty-state]');
+    const retry = section.querySelector('[data-portfolio-retry]');
+    const opener = section.querySelector('[data-portfolio-open]');
+    const dialog = document.querySelector('[data-portfolio-dialog]');
+    const controller = new AbortController();
+    const options = { signal: controller.signal };
+    let version = 0;
+    let busy = false;
+    let draft;
+
+    function setPermission(allowed) {
+      canPublish = allowed;
+      if (opener) opener.disabled = !allowed;
+    }
+
+    async function refresh() {
+      const request = ++version;
+      retry.hidden = true;
+      empty.hidden = true;
+      status.textContent = 'Carregando publicações…';
+      try {
+        const posts = await repository.list(ownerId);
+        if (request !== version || !section.isConnected) return;
+        list.replaceChildren(...posts.map(post => renderPost(post, author, section)));
+        empty.hidden = posts.length !== 0;
+        status.textContent = '';
+      } catch {
+        if (request !== version || !section.isConnected) return;
+        status.textContent = 'Não foi possível carregar as publicações.';
+        retry.hidden = false;
+      }
+    }
+
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      refresh();
+    });
+    bindings.set(section, {
+      ownerId, setPermission,
+      dispose() {
+        version++;
+        controller.abort();
+        observer.disconnect();
+      }
+    });
+    list.replaceChildren();
+    setPermission(canPublish);
+    observer.observe(section);
+    retry.addEventListener('click', refresh, options);
+    if (!dialog || !opener) return;
+
+    const form = dialog.querySelector('form');
+    const photo = form.elements.photo;
+    const descriptionField = form.elements.description;
+    const preview = form.querySelector('[data-portfolio-preview]');
+    const previewImage = preview?.querySelector('img');
+    const canvas = preview?.querySelector('canvas');
+    const crop = preview?.querySelector('[data-portfolio-crop]');
+    const { cropFormat, cropZoom, cropX, cropY } = form.elements;
+    const picker = form.querySelector('[data-portfolio-picker]');
+    const choose = form.querySelector('[data-portfolio-choose]');
+    const pickerLabel = form.querySelector('[data-portfolio-picker-label]');
+    const descriptionStep = form.querySelector('[data-portfolio-description]');
+    const next = form.querySelector('[data-portfolio-next]');
+    const count = form.querySelector('#portfolio-description-count');
+    const message = form.querySelector('[data-portfolio-form-status]');
+    const submit = form.querySelector('[type="submit"]');
+    const cancel = form.querySelector('[data-portfolio-cancel]');
+    let previewUrl;
+    let writing = false;
+    let pan;
+    let panScale;
+
+    function showStep(describing) {
+      writing = describing;
+      form.dataset.portfolioStep = describing ? 'description' : 'photo';
+      picker.hidden = describing;
+      next.hidden = describing;
+      descriptionStep.hidden = !describing;
+      submit.hidden = !describing;
+      cancel.textContent = describing ? 'Voltar' : 'Cancelar';
+      message.textContent = '';
+    }
+
+    function validPhoto(file) {
+      return file && imageTypes.has(file.type) && file.size > 0 && file.size <= 5 * 1024 * 1024;
+    }
+
+    function drawCrop() {
+      const width = previewImage.naturalWidth;
+      const height = previewImage.naturalHeight;
+      if (!width || !height) return;
+      const ratio = Number(cropFormat.value) || width / height;
+      const cropWidth = Math.min(width, height * ratio) / Number(cropZoom.value);
+      const cropHeight = cropWidth / ratio;
+      const availableX = Math.max(0, width - cropWidth);
+      const availableY = Math.max(0, height - cropHeight);
+      panScale = {
+        x: availableX > 0.01 ? cropWidth * 100 / availableX : 0,
+        y: availableY > 0.01 ? cropHeight * 100 / availableY : 0
+      };
+      canvas.toggleAttribute('data-can-pan', !writing && Boolean(panScale.x || panScale.y));
+      const left = (width - cropWidth) * Number(cropX.value) / 100;
+      const top = (height - cropHeight) * Number(cropY.value) / 100;
+      const scale = Math.min(1, 1600 / Math.max(cropWidth, cropHeight));
+      canvas.width = Math.max(1, Math.round(cropWidth * scale));
+      canvas.height = Math.max(1, Math.round(cropHeight * scale));
+      canvas.getContext('2d').drawImage(previewImage, left, top, cropWidth, cropHeight, 0, 0, canvas.width, canvas.height);
+    }
+
+    async function adjustedFile(file) {
+      if (!canvas || (cropFormat.value === 'original' && Number(cropZoom.value) === 1)) return file;
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.9));
+      if (!blob || blob.size > 5 * 1024 * 1024) throw new Error('Não foi possível preparar a foto ajustada.');
+      return new File([blob], 'foto-ajustada.' + (blob.type === 'image/webp' ? 'webp' : 'png'), { type: blob.type });
+    }
+
+    async function updatePreview() {
+      if (!previewImage) return;
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      const file = photo.files[0];
+      previewUrl = validPhoto(file) ? URL.createObjectURL(file) : undefined;
+      const loadingUrl = previewUrl;
+      preview.hidden = true;
+      next.disabled = true;
+      cropFormat.value = 'original';
+      cropZoom.value = '1';
+      cropX.value = cropY.value = '50';
+      pickerLabel.hidden = Boolean(previewUrl);
+      choose.textContent = previewUrl ? 'Trocar foto' : 'Selecionar foto';
+      if (!loadingUrl) {
+        previewImage.removeAttribute('src');
+        return;
+      }
+      previewImage.src = loadingUrl;
+      try {
+        await previewImage.decode();
+        if (options.signal.aborted || previewUrl !== loadingUrl) return;
+        drawCrop();
+        preview.hidden = false;
+        next.disabled = false;
+      } catch {
+        if (previewUrl === loadingUrl) message.textContent = 'Não foi possível abrir a foto. Escolha outra imagem.';
+      }
+    }
+
+    function updateCount() {
+      if (count) count.textContent = descriptionField.value.length + ' / ' + descriptionField.maxLength;
+    }
+
+    options.signal.addEventListener('abort', () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    }, { once: true });
+    function onPhotoChange() {
+      updatePreview();
+      message.textContent = photo.files.length && !validPhoto(photo.files[0])
+        ? 'Escolha uma foto JPG, PNG ou WebP de até 5 MB.' : '';
+    }
+    photo.addEventListener('change', onPhotoChange, options);
+    crop?.addEventListener('input', drawCrop, options);
+    function position(field, value) {
+      field.value = String(Math.max(0, Math.min(100, value)));
+    }
+    canvas?.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || !canvas.hasAttribute('data-can-pan') || pan) return;
+      const bounds = canvas.getBoundingClientRect();
+      pan = {
+        id: event.pointerId, x: event.clientX, y: event.clientY,
+        startX: Number(cropX.value), startY: Number(cropY.value),
+        scaleX: panScale.x / bounds.width, scaleY: panScale.y / bounds.height
+      };
+      canvas.setPointerCapture(event.pointerId);
+    }, options);
+    canvas?.addEventListener('pointermove', event => {
+      if (pan?.id !== event.pointerId || writing) return;
+      position(cropX, pan.startX - (event.clientX - pan.x) * pan.scaleX);
+      position(cropY, pan.startY - (event.clientY - pan.y) * pan.scaleY);
+      drawCrop();
+    }, options);
+    canvas?.addEventListener('lostpointercapture', event => {
+      if (pan?.id === event.pointerId) pan = undefined;
+    }, options);
+    canvas?.addEventListener('keydown', event => {
+      if (writing || !canvas.hasAttribute('data-can-pan')) return;
+      const movements = { ArrowLeft: [5, 0], ArrowRight: [-5, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] };
+      const movement = movements[event.key];
+      if (!movement) return;
+      event.preventDefault();
+      if (panScale.x) position(cropX, Number(cropX.value) + movement[0]);
+      if (panScale.y) position(cropY, Number(cropY.value) + movement[1]);
+      drawCrop();
+    }, options);
+    choose.addEventListener('click', () => photo.click(), options);
+    picker.addEventListener('dragover', event => event.preventDefault(), options);
+    picker.addEventListener('drop', event => {
+      event.preventDefault();
+      const files = event.dataTransfer.files;
+      if (files.length !== 1 || !validPhoto(files[0])) {
+        message.textContent = 'Selecione uma foto JPG, PNG ou WebP de até 5 MB.';
+        return;
+      }
+      photo.files = files;
+      onPhotoChange();
+      next.focus();
+    }, options);
+    next.addEventListener('click', () => {
+      if (!validPhoto(photo.files[0])) return;
+      showStep(true);
+      drawCrop();
+      descriptionField.focus();
+    }, options);
+    descriptionField.addEventListener('input', updateCount, options);
+    opener.addEventListener('click', () => {
+      if (!canPublish || dialog.open) return;
+      const left = window.scrollX;
+      const top = window.scrollY;
+      // Stop pending smooth scroll before native dialog focus moves to the modal.
+      window.scrollTo({ left, top, behavior: 'instant' });
+      dialog.showModal();
+      if (window.scrollX !== left || window.scrollY !== top) {
+        window.scrollTo({ left, top, behavior: 'instant' });
+      }
+    }, options);
+    cancel.addEventListener('click', () => {
+      if (!writing) return dialog.close();
+      showStep(false);
+      drawCrop();
+      choose.focus();
+    }, options);
+    dialog.addEventListener('cancel', event => {
+      if (busy) event.preventDefault();
+    }, options);
+    dialog.addEventListener('close', () => {
+      form.reset();
+      showStep(false);
+      updatePreview();
+      updateCount();
+      message.textContent = '';
+      draft = undefined;
+      opener.focus({ preventScroll: true });
+    }, options);
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (busy || !canPublish || !writing) return;
+      const file = photo.files[0];
+      const description = form.elements.description.value.trim();
+      if (!validPhoto(file)) {
+        showStep(false);
+        message.textContent = 'Escolha uma foto JPG, PNG ou WebP de até 5 MB.';
+        choose.focus();
+        return;
+      }
+      if (!description || description.length > 500) {
+        message.textContent = 'Escreva uma descrição de até 500 caracteres.';
+        form.elements.description.focus();
+        return;
+      }
+      const framing = [cropFormat, cropZoom, cropX, cropY].map(field => field.value).join('/');
+      busy = submit.disabled = cancel.disabled = true;
+      photo.disabled = descriptionField.disabled = true;
+      message.textContent = 'Publicando…';
+      try {
+        if (draft?.original !== file || draft.framing !== framing) {
+          draft = { id: crypto.randomUUID(), original: file, framing, file: await adjustedFile(file) };
+        }
+        draft.description = description;
+        await repository.publish(ownerId, draft);
+        dialog.close();
+        await refresh();
+        if (!status.textContent) status.textContent = 'Publicação adicionada ao seu perfil.';
+      } catch {
+        message.textContent = 'Não foi possível publicar. Confira sua conexão e tente novamente.';
+      } finally {
+        busy = submit.disabled = cancel.disabled = false;
+        photo.disabled = descriptionField.disabled = false;
+      }
+    }, options);
+  }
+
+  root.DokeProfessionalPortfolio = Object.freeze({ setProfile });
+})(window);

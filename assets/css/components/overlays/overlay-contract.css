@@ -25,7 +25,7 @@
   --doke-overlay-action-h: 44px;
 }
 
-html:has(dialog[open]),
+html:has(dialog[open]:not(.doke-system-dialog:modal)),
 body:has(.doke-overlay:not([hidden])),
 body:has(.ui-modal:not([hidden])),
 body:has(.wallet-modal:not([hidden])),

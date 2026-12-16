@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script defer src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
-  <link href="assets/css/pages/admin-foundation.css?v=20261215-admin-skeleton-v1" rel="stylesheet">
+  <link href="assets/css/pages/admin-foundation.css?v=20261215-admin-proporcao-v1" rel="stylesheet">
   <link href="assets/css/pages/admin-verificacao.css?v=20261215-admin-skeleton-v1" rel="stylesheet">
   <link href="assets/css/pages/admin-verificacao/visual-hierarchy.css?v=20261215-admin-v1" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
@@ -38,21 +38,30 @@
       <main class="page__content doke-page">
         <div class="page__content-inner container app-shell-page__workspace app-shell-page__workspace--clean doke-page-shell doke-page-stack">
           <section class="admin-review-page" data-admin-review-root data-state-boundary="admin-verificacao" data-view-state="guard-pending" aria-busy="true">
-            <section class="admin-review-pending doke-state-region--pending" data-admin-review-pending>
+            <section class="admin-review-pending" data-admin-review-pending>
               <div class="admin-hydration__status" role="status">
                 <strong data-admin-review-pending-title>Validando acesso à análise</strong>
                 <span data-admin-review-pending-message>Confirmando sua sessão e permissões administrativas.</span>
               </div>
               <div class="admin-hydration admin-hydration--review" data-admin-review-skeleton aria-hidden="true">
-                <span class="doke-skeleton-line admin-hydration__title"></span>
-                <div class="admin-hydration__layout">
+                <div class="admin-workspace-heading"><span class="doke-skeleton-line admin-hydration__title"></span></div>
+                <div class="admin-review-layout">
+                  <div class="admin-hydration__stack">
                   <div class="admin-hydration__panel" data-doke-skeleton-surface>
-                    <span class="doke-skeleton-line"></span>
+                    <span class="doke-skeleton-line admin-hydration__panel-title"></span>
                     <span class="doke-skeleton-line"></span>
                     <span class="doke-skeleton-line"></span>
                     <span class="doke-skeleton-line"></span>
                   </div>
                   <div class="admin-hydration__panel" data-doke-skeleton-surface>
+                    <span class="doke-skeleton-line admin-hydration__panel-title"></span>
+                    <span class="doke-skeleton-line"></span>
+                    <span class="doke-skeleton-line"></span>
+                  </div>
+                  </div>
+                  <div class="admin-hydration__panel" data-doke-skeleton-surface>
+                    <span class="doke-skeleton-line admin-hydration__panel-title"></span>
+                    <span class="doke-skeleton-line"></span>
                     <span class="doke-skeleton-line"></span>
                     <span class="doke-skeleton-line"></span>
                   </div>
@@ -106,12 +115,12 @@
 
   <dialog class="admin-decision-success doke-native-overlay" data-admin-decision-success aria-labelledby="admin-decision-success-title" hidden>
     <section class="admin-decision-success__surface doke-overlay__surface doke-modal-surface doke-modal-surface--feedback" role="status" aria-live="polite">
-      <span class="admin-decision-success__eyebrow doke-modal-eyebrow" data-admin-decision-success-eyebrow>Decisão concluída</span>
+      <span class="admin-decision-success__eyebrow doke-modal-eyebrow">Verificação rejeitada</span>
       <div class="admin-decision-success__mark" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path d="m7 12 3 3 7-7"></path></svg>
       </div>
-      <h2 class="doke-modal-title" id="admin-decision-success-title" data-admin-decision-success-title>Verificação atualizada</h2>
-      <p class="doke-modal-description" data-admin-decision-success-message>Retornando ao painel administrativo.</p>
+      <h2 class="doke-modal-title" id="admin-decision-success-title">Rejeição concluída</h2>
+      <p class="doke-modal-description">O motivo foi registrado. Retornando ao painel administrativo.</p>
       <div class="admin-decision-success__progress" aria-hidden="true"><span></span></div>
     </section>
   </dialog>
@@ -125,22 +134,23 @@
   <script defer src="assets/js/core/feature-flags.js?v=20260501-stage32-runtime-flags"></script>
   <script defer src="assets/js/core/rollout-guard.js?v=20260501-stage32-runtime-flags"></script>
   <script defer src="assets/js/core/navigation-registry.js?v=20261213-lupa-v1"></script>
-  <script defer src="assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1"></script>
+  <script defer src="assets/js/core/navigation-lifecycle.js?v=20261215-admin-workspace-v1"></script>
   <script defer src="assets/js/core/app-state.js?v=20260501-auth-session-v1"></script>
   <script defer src="assets/js/core/permissions.js?v=20260501-auth-session-v1"></script>
   <script defer src="assets/js/core/session.js?v=20261214-marca-v2"></script>
   <script defer src="assets/js/services/auth-service.js?v=20261214-marca-v2"></script>
-  <script defer src="assets/js/core/page-bootstrap.js?v=20261214-marca-v2"></script>
+  <script defer src="assets/js/core/page-bootstrap.js?v=20261215-admin-workspace-v1"></script>
   <script defer src="assets/js/services/admin-access-service.js?v=20260714-admin-lifecycle-v1"></script>
-  <script defer src="assets/js/core/app.js?v=20261214-marca-v2"></script>
+  <script defer src="assets/js/core/app.js?v=20261215-admin-workspace-v1"></script>
   <script defer src="assets/js/components/operational-event-toast.js?v=20261214-marca-v2"></script>
-  <script defer src="assets/js/core/stable-shell-router.js?v=20261212-route-css-v1"></script>
+  <script defer src="assets/js/core/stable-shell-router.js?v=20261215-admin-workspace-v1"></script>
   <script defer src="assets/js/repositories/users-repository.js?v=20261214-marca-v2"></script>
   <script defer src="assets/js/repositories/professional-profiles-repository.js?v=20261214-marca-v2"></script>
   <script defer src="assets/js/repositories/professional-verification-evidence-repository.js?v=20260713-evidence-v1"></script>
   <script defer src="assets/js/repositories/professional-identity-verifications-repository.js?v=20260713-admin-verification-v1"></script>
   <script defer src="assets/js/services/professional-identity-verification-service.js?v=30"></script>
-  <script defer src="assets/js/pages/admin-verificacao.js?v=20261214-marca-v2"></script>
+  <script defer src="assets/js/ui/system-dialog.js?v=20261213-dialogo-v1"></script>
+  <script defer src="assets/js/pages/admin-verificacao.js?v=20261215-dialogo-aprovacao-v2"></script>
   <script defer src="assets/js/ui/mobile-drawer-standard.js?v=20261212-old-review-removed-v1"></script>
   <script defer src="assets/js/components/mobile-app-shell.js?v=20261214-marca-v2"></script>
   <script defer src="assets/js/core/document-preloader.js?v=20260712-global-document-boot-v1"></script>

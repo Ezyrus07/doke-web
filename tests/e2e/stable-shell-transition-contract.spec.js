@@ -52,6 +52,46 @@ test.describe('stable shell transition contract', () => {
     expect(result.overflow).toBeLessThanOrEqual(1);
   });
 
+  test('keeps the selected address when the professional profile shell commits', async ({ page }) => {
+    const selectedLocation = 'Lauro de Freitas, BA';
+    await page.route('**/assets/js/services/professional-access-service.js*', async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({
+        response,
+        body: (await response.text()) + '\nDoke.services.professionalAccess = { ...Doke.services.professionalAccess, guardPage: async () => ({ allowed: true }) };',
+      });
+    });
+    await page.addInitScript((session) => {
+      const user = { ...session.user, role: 'professional', type: 'professional' };
+      localStorage.setItem('doke.auth.session.v1', JSON.stringify({ ...session, user }));
+      localStorage.setItem('doke.address-owner.v1', user.id);
+      localStorage.setItem('doke.defaultServiceLocation', JSON.stringify({ cidade: 'Lauro de Freitas', uf: 'BA' }));
+      window.__DOKE_DISABLE_ROUTE_WARMUP__ = true;
+    }, authenticatedSession);
+    await page.goto('/index.html');
+    await expect.poll(() => page.evaluate(() => typeof window.DokeStableShellRouter?.navigate)).toBe('function');
+    const label = page.locator('[data-topbar-location-value]').first();
+    await expect(label).toHaveText(selectedLocation);
+
+    const commits = await page.evaluate(async () => {
+      const labels = [];
+      function recordCommit(event) {
+        if (!['skeleton-commit', 'direct-commit'].includes(event.detail.state)) return;
+        if (event.detail.to !== '/perfil-profissional.html') return;
+        labels.push(document.querySelector('[data-topbar-location-value]')?.textContent.trim());
+      }
+      document.addEventListener('doke:route-transition-state', recordCommit);
+      try {
+        await window.DokeStableShellRouter.navigate('/perfil-profissional.html');
+        return labels;
+      } finally {
+        document.removeEventListener('doke:route-transition-state', recordCommit);
+      }
+    });
+
+    expect(commits).toEqual([selectedLocation]);
+  });
+
   test('slow data route preserves the previous page until direct hydration can commit', async ({ page }) => {
     await page.addInitScript(() => { window.__DOKE_DISABLE_ROUTE_WARMUP__ = true; });
     let releaseAsset;

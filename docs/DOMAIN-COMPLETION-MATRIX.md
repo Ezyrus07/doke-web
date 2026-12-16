@@ -125,7 +125,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 4/6; UI hybrid; servidor canonical; staging staging operational; segurança partial; produção candidate.
 
-**Evidência estática observada:** 1355 arquivos no escopo; 358 referências a localStorage; 85 a sessionStorage; 613 referências mock; 291 referências de rede/Supabase; 39 marcadores de implementação pendente.
+**Evidência estática observada:** 1361 arquivos no escopo; 355 referências a localStorage; 85 a sessionStorage; 616 referências mock; 294 referências de rede/Supabase; 39 marcadores de implementação pendente.
 
 **Evidências:**
 - The machine-readable domain completion matrix and generated living document are active and drift-audited.
@@ -151,7 +151,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 4/6; UI hybrid; servidor canonical; staging staging operational; segurança partial; produção blocked.
 
-**Evidência estática observada:** 258 arquivos no escopo; 0 referências a localStorage; 0 a sessionStorage; 0 referências mock; 5 referências de rede/Supabase; 9 marcadores de implementação pendente.
+**Evidência estática observada:** 263 arquivos no escopo; 0 referências a localStorage; 0 a sessionStorage; 0 referências mock; 5 referências de rede/Supabase; 9 marcadores de implementação pendente.
 
 **Tabelas/autoridades de dados:** `users`, `user_profiles`, `client_profiles`, `audit_logs`, `availability_slots`, `budgets`, `communities`, `community_members`, `community_posts`, `favorites`, `message_attachments`, `reports`, `reviews`, `service_categories`, `verification_events`.
 
@@ -159,6 +159,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Evidências:**
 - Private operational tables are not readable by anon or authenticated.
+- No PostgreSQL descartável, a view pública real de perfil profissional retornou somente o perfil profissional ativo publicado, sem campo privado, perfil rascunho, inativo ou cliente. Duas sessões autenticadas e anon leram a mesma projeção pública. A fixture permitiu leitura da tabela privada apenas ao titular. O RPC real de métricas rejeitou anon e devolveu, em cada uma das quatro projeções sintéticas, somente registros do usuário autenticado. A aprovação de proposta, a transição de pedidos e a liquidação administrativa também tiveram checagens de autorização em banco local. Isso não altera o advisor remoto nem certifica todos os RPCs.
 - users now exposes only the authenticated caller own account row; anon has no table access.
 - user_profiles is explicitly public-read and has no browser DML grants.
 - Forged user_metadata role claims are ignored, stripped and replaced by app_metadata projected from public.users.
@@ -263,7 +264,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 4/6; UI remote; servidor canonical; staging staging operational; segurança blocked; produção blocked.
 
-**Evidência estática observada:** 20 arquivos no escopo; 0 referências a localStorage; 0 a sessionStorage; 0 referências mock; 30 referências de rede/Supabase; 1 marcadores de implementação pendente.
+**Evidência estática observada:** 22 arquivos no escopo; 0 referências a localStorage; 0 a sessionStorage; 0 referências mock; 34 referências de rede/Supabase; 1 marcadores de implementação pendente.
 
 **Páginas:** `meu-perfil.html`, `perfil.html`, `perfil-cliente.html`, `perfil-profissional.html`, `tornar-profissional.html`, `verificacao-profissional.html`, `admin-verificacao.html`.
 
@@ -313,6 +314,8 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 **Edge Functions:** `quote-template-ai`, `service-moderation-operations`, `self-service-operations`.
 
 **Evidências:**
+- Reconstrução de 2026-12-16 em uma segunda instância descartável, com zero tabelas no schema public no início. A cadeia chegou a 130 após antecipar somente a definição existente de 096 para a dependência de 032. Das cinco assinaturas exigidas por 130, quatro existiam e faltava `public.list_service_moderation_history(uuid,text)`. Os commits locais 470cd1b1, 81ee8918 e d0ae2657 e os arquivos históricos acessíveis confirmam chamadas ou alterações, sem localizar a definição. O manifesto SEC-001 referencia o ZIP histórico `doke-web-security-public-data-authority-changed(1).zip`, ausente das localizações pesquisadas. Reconstrução integral bloqueada.
+- Em instância Supabase isolada com PostgreSQL 17, a reaplicação do histórico encontrou a dependência de 032 de um helper definido em 096. Aplicar 096 primeiro permitiu avançar até 130, que exige `public.list_service_moderation_history(uuid,text)`. Nenhuma migração no checkout b5fee317 cria essa assinatura. Chrome autenticou cliente e profissional em contextos separados. A busca em Resultados não foi validada com anúncio persistido.
 - Supabase service repository, version moderation and admin review exist.
 - AI template generation is isolated behind an Edge Function.
 - service_categories is RLS-protected and public reads expose active rows only.
@@ -348,7 +351,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 4/6; UI hybrid; servidor canonical; staging staging operational; segurança partial; produção blocked.
 
-**Evidência estática observada:** 261 arquivos no escopo; 0 referências a localStorage; 0 a sessionStorage; 3 referências mock; 22 referências de rede/Supabase; 11 marcadores de implementação pendente.
+**Evidência estática observada:** 266 arquivos no escopo; 0 referências a localStorage; 0 a sessionStorage; 3 referências mock; 22 referências de rede/Supabase; 11 marcadores de implementação pendente.
 
 **Páginas:** `index.html`, `resultados.html`, `detalhe-anuncio.html`.
 
@@ -391,7 +394,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 4/6; UI hybrid; servidor canonical; staging staging operational; segurança partial; produção blocked.
 
-**Evidência estática observada:** 25 arquivos no escopo; 11 referências a localStorage; 0 a sessionStorage; 72 referências mock; 27 referências de rede/Supabase; 2 marcadores de implementação pendente.
+**Evidência estática observada:** 25 arquivos no escopo; 11 referências a localStorage; 0 a sessionStorage; 72 referências mock; 29 referências de rede/Supabase; 2 marcadores de implementação pendente.
 
 **Páginas:** `orcamento.html`, `pedidos.html`, `mensagens.html`, `pagamento-profissional.html`, `admin-pedidos-operacao.html`.
 
@@ -401,6 +404,16 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 **Crons:** `doke-order-event-worker`, `doke-order-operational-alerts`, `doke-order-incident-escalation`, `doke-order-change-protection`.
 
 **Evidências:**
+- Chrome autenticou cliente e profissional em contextos independentes na segunda instância local. A tentativa `resultados.html?type=services&q=limpeza` parou na descoberta com HTTP 401 na busca, 404 na projeção de perfil e falhas de self-service. Em ensaio distinto, um orçamento sintético percorreu o pagamento e a conclusão via Auth, Edge Functions e PostgreSQL reais. Nenhuma aprovação, conclusão ou avaliação foi atribuída à jornada contínua do navegador.
+- Jornada contínua com serviços reais locais em Chrome, parada na descoberta após Auth real em dois contextos. Orçamento, aceite, Mensagens no fluxo completo, pagamento, conclusão e avaliação ficaram não executados nessa rodada. Os testes de contrato do marketplace passaram.
+- **FLOW-06 · Aprovação por versão · evidência local em 2026-12-15.** O comando dedicado recebe o ID da proposta exibida, trava o pedido e grava um recibo com a versão e seus termos. A mesma decisão pode ser repetida; uma versão substituída retorna conflito mesmo que o valor seja igual. A aprovação conserva `quoted` e não aciona Agenda, pagamento ou início. Mensagens expõe a ação apenas com `proposalApprovalLocal` habilitado, API de Orders ativa e página/API em loopback. A rota de escrita não foi acrescentada à lista do gateway de staging.
+- O roteiro local `work/test-proposal-version-local.cjs` exerceu o serviço do navegador, HTTP de teste e o comando real em PostgreSQL 17 descartável com esquema mínimo. Duas abas no Chrome testaram proposta substituída de mesmo preço, aprovação simultânea e retentativa com recibo único; também passaram negação ao profissional, expiração e bloqueio de nova versão após decisão.
+- O roteiro `work/test-proposal-messages-local.cjs` abriu a página real de Mensagens em duas abas com sessão sintética e tráfego restrito a localhost. O serviço real de leitura e decisão consultou o PostgreSQL descartável por meio do adaptador de teste. A aba que exibia a versão antiga recebeu conflito, a resposta perdida levou à retentativa com a mesma chave e a conversa reaberta leu o recibo persistido. O teste confirmou leitura vedada a terceiros, um único evento `order.proposal_approved` em `ready` com o ID e o valor da versão aprovada, estado `quoted` preservado e rollback do recibo quando a inserção do evento é rejeitada.
+- Os contratos do worker e de eventos transacionais passaram localmente. O cenário de Mensagens não inclui login Supabase nem transporte do gateway. FLOW-06 mantém a classificação híbrida, e PAY-001 mantém os bloqueios existentes. Nenhuma migração remota foi aplicada.
+- Validação local do MVP. O gate `test:marketplace-stabilization-contract` passou, incluindo a integração de catálogo à API de Orders com contas UUID sintéticas, os oito contratos transacionais e o contrato de Mensagens. Uma falha simulada ao abrir a conversa após o aceite conservou o pedido aceito. Duas retentativas recuperaram uma única conversa pelo servidor, sem escrita no mock de Orders.
+- A suíte PostgreSQL descartável executou criação canônica a partir do catálogo, retenção do snapshot da versão pública aprovada, RLS de participantes, aceite concorrente, submissão e aprovação de proposta e conclusão no mesmo pedido. Duas conexões do cliente repetiram a criação e a conclusão sem duplicação. A versão em revisão e o arquivamento posterior não alteraram o histórico. A conversa e o pagamento já retido foram dados sintéticos nessa suíte; abertura de conversa e avaliação têm evidência local em contratos complementares. Faltam sessão autenticada no navegador, etapa de pagamento antes da retenção e validação com PSP.
+- **Retentativa do evento de aprovação · evidência local.** `work/test-proposal-worker-local.cjs` executou o entrypoint do worker com adaptador de transporte local, SQL real de claim/falha/conclusão e PostgreSQL descartável. O evento de aprovação real foi enviado por HTTP assinado a um receptor em loopback. O receptor gravou o efeito e respondeu 503 para simular perda da confirmação. A fila registrou falha e bloqueou a retentativa imediata durante o backoff. Após adiantar o vencimento do backoff apenas na fixture, duas invocações concorrentes reivindicaram o evento uma única vez. A retentativa usou o mesmo `X-Doke-Event-Id`, o receptor idempotente gravou um único efeito, a fila encerrou em `completed` com duas tentativas e as versões de cache avançaram uma vez. Uma invocação posterior não reenviou. Essa validação prova que o contrato permite deduplicação por chave no receptor testado; não certifica entrega exatamente uma vez para receptores que não deduplicam, nem o runtime hospedado, Vault ou cron.
+- **Separação dos estados em Mensagens · evidência local.** No piloto de aprovação por versão, o histórico lê o recibo verificado e mantém pagamento pendente até confirmação financeira, sem inferir aprovação pelo estado do atendimento. `work/test-proposal-messages-local.cjs` validou o recibo em sessões sintéticas separadas de cliente e profissional, além das duas abas do cliente. O histórico exibiu proposta aprovada e pagamento ainda não confirmado; as ações de reenviar proposta, cobrar ou concluir não apareceram no cenário aprovado e sem pagamento. A regressão de substituição, resposta perdida e retentativa continuou passando. O teste não efetua pagamento ou liberação, nem promove o piloto a staging.
 - Canonical state machine, transaction events, outbox worker and operational controls are active in staging.
 - Backend real local and staging E2E reports cover order writes.
 - ORD-A03 revoked authenticated direct DML on orders and budgets, made submitted creation and quote submission RPC-authoritative, preserved expected-state concurrency and proved zero-residue rollback canaries.
@@ -545,7 +558,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 3/6; UI local; servidor partial; staging staging canary; segurança partial; produção blocked.
 
-**Evidência estática observada:** 1282 arquivos no escopo; 285 referências a localStorage; 75 a sessionStorage; 352 referências mock; 291 referências de rede/Supabase; 19 marcadores de implementação pendente.
+**Evidência estática observada:** 1293 arquivos no escopo; 282 referências a localStorage; 75 a sessionStorage; 355 referências mock; 294 referências de rede/Supabase; 19 marcadores de implementação pendente.
 
 **Páginas:** `anunciar-servico.html`, `pedidos.html`, `orcamento.html`.
 
@@ -626,13 +639,16 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 3/6; UI hybrid; servidor partial; staging staging canary; segurança partial; produção blocked.
 
-**Evidência estática observada:** 7 arquivos no escopo; 8 referências a localStorage; 0 a sessionStorage; 5 referências mock; 54 referências de rede/Supabase; 2 marcadores de implementação pendente.
+**Evidência estática observada:** 7 arquivos no escopo; 8 referências a localStorage; 0 a sessionStorage; 5 referências mock; 53 referências de rede/Supabase; 2 marcadores de implementação pendente.
 
 **Páginas:** `mensagens.html`, `pedidos.html`, `comunidade-interna.html`.
 
 **Tabelas/autoridades de dados:** `conversations`, `messages`, `message_attachments`.
 
 **Evidências:**
+- Anexos privados novamente validados com Auth, Edge Functions, Storage e PostgreSQL reais na segunda instância loopback. Upload assinado, isolamento da terceira conta, rollback de confirmação parcial, idempotência de confirmação, expiração efetiva de download e coleta concorrente de órfão passaram. Esse ensaio começou em conversa sintética independente do fluxo de descoberta.
+- No Storage e Edge reais em loopback, três identidades de Auth verificaram upload assinado, isolamento, limite de 10 MB e tipo na reserva, rollback do lote incompleto e confirmação concorrente idempotente. Os dois participantes baixaram o arquivo antes do vencimento, e ambos receberam InvalidJWT pelo Storage após o TTL de 2 s. A terceira conta não conseguiu obter link. Um processo auxiliar do mesmo Storage real com TTL de upload de 3 s aceitou PUT antes do vencimento e recusou após o vencimento com InvalidJWT, sem criar objeto na segunda chave. A coleta concorrente removeu um órfão uma vez e preservou o objeto da mensagem. Corrigido o SQLSTATE da intenção vencida de 40001 para P0001, com confirmação retornando HTTP 409 no teste real.
+- Mensagens em Chrome a 390, 820 e 1366 px reproduziu 3/3 falhas no contrato de cor do estado pendente. A sondagem funcional isolada com transporte sintético avançou por resposta perdida, timeout, retentativa manual e conflito. Também expôs duas divergências do teste em relação à interface atual, que usa recibo acessível para `confirmed` e oferece interrupção apenas em `recoverable`. O teste original e o visual seguem preservados. A jornada com os serviços reais tem validação separada.
 - Backend handlers and staging multi-domain messaging flow exist.
 - Messages repository uses remote tables but retains localStorage and mock fallbacks.
 - Only notifications is currently published to Supabase Realtime.
@@ -644,6 +660,9 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 - MSG-A03 repository-only server-owned command boundary: authenticated UUID commands require the dedicated API provider and direct browser Supabase DML is blocked.
 - MSG-A04 repository-only participant-scoped Realtime publication/subscription contract: conversations and messages are prepared for RLS-authorized INSERT/UPDATE invalidation signals, feature-flagged off until explicit staging application and canaries.
 - MSG-A05 repository-only attachment lifecycle contract: authenticated uploads use server-owned signed intents, direct browser deletes and local pending fallback are removed, and cleanup/retention are frozen without staging activation.
+- A validação local posterior removeu o desvio para upload direto do repositório. Com o lifecycle habilitado na fixture, a sessão UUID usa apenas intenção assinada e confirmação no servidor. Testes JavaScript passaram com limite de tipo e tamanho, conta divergente, resposta perdida de confirmação sem novo upload e falha de assinatura de leitura sem apagar o arquivo confirmado. O cliente solicitou TTL de 300 segundos do adaptador. Nenhuma configuração hospedada foi alterada.
+- Em PostgreSQL descartável, a migração 20261215235000 conferiu dono, tipo e tamanho do objeto, reverteu a confirmação parcial, aceitou retentativa da mesma intenção, bloqueou confirmação expirada e vinculou anexo confirmado à mensagem em uma única transação. Dois participantes leram o objeto de teste e um terceiro foi bloqueado por RLS. Duas coletas concorrentes reivindicaram o órfão uma vez, e arquivos vinculados a pedido ou mensagem ficaram fora da coleta. Os objetos de Storage foram sintéticos. A expiração dos links HTTP e a execução do coletor no serviço Storage ficaram pendentes naquele ensaio.
+- Chrome local com duas sessões sintéticas em contextos independentes passou em 390, 820 e 1366 px para anúncio → solicitação → aceite → mensagem e releitura da outra conta. A API da jornada era sintética. Os cenários separados de entrada no pagamento também passaram. O fluxo único de navegador com upload assinado real, pagamento, conclusão e avaliação permanece pendente. Três verificações de recuperação de mensagens pararam na asserção existente de cor do indicador de entrega.
 - MSG-A06 retires localStorage presence, typing and read-receipt authority and prepares private participant-scoped Presence/Broadcast channels behind a disabled feature flag.
 - MSG-A07 requires one commandId across bounded retries, validates server acknowledgements, replays through the persistent idempotency store and consumes browser side effects once.
 - MSG-A08 freezes a repository-only, fail-closed staging activation order for command reliability, attachments, message Realtime and private Presence without executing remote effects.
@@ -717,6 +736,13 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 **Edge Functions:** `financial-operations`.
 
 **Evidências:**
+- Em instância Supabase descartável com ingressos limitados a loopback, a Edge distribuída recusou o ambiente local. Uma cópia estritamente local da Edge, com origem loopback e autorização do PostgREST privado verificada no banco, permitiu testar `pay_quote`, conclusão e liberação com identidades sintéticas emitidas pelo Auth real e orçamento sintético. Anônimo, terceira conta, profissional e origem fora de loopback foram recusados para pagamento. Duas tentativas concorrentes produziram uma cobrança e uma liberação. Banco confirmou pedido concluído, pagamento liberado e uma transação. As guardas versionadas de staging e produção permaneceram intactas.
+- Na reconstrução anterior, o pagamento simulado na jornada contínua ficou não executado. O bootstrap parou antes das migrações financeiras. A guarda distribuída continua exigindo staging.
+- FLOW-08 e FLOW-09, regressão sintética local em 2026-12-15. Os contratos completos `test-order-completion-release-contract.js` e `test-order-cancellation-dispute-contract.js` passaram. A projeção de contestação usa agora a escrita de pedidos restrita ao mock explícito. Contas canônicas sem autoridade de API não gravam efeitos locais. Decisões administrativas inválidas não chamam a API e a escolha cliente/profissional aciona explicitamente reembolso/liberação.
+- `scripts/test-order-completion-postgres.js <porta> <diretório-do-cluster>` passou em PostgreSQL 17.10, em banco descartável e conexões independentes de loopback. A partir de pagamento retido sintético, o comando SQL real de conclusão liberou uma vez, preservando um recebível, um crédito e uma notificação. Foram verificadas duas confirmações simultâneas, retentativa posterior e reversão integral quando a gravação da notificação falhou.
+- O mesmo teste PostgreSQL validou a restrição de execução do comando privilegiado, o papel de cada participante e a recusa de valor desatualizado. A contestação manteve pagamento retido e recebível bloqueado, aceitou resposta do profissional e liberou uma única vez em dois encerramentos concorrentes pelo cliente. O teste carrega as rotinas SQL do sandbox sobre esquema reduzido com Vault sintético local.
+- Webhook sintético no PostgreSQL 17.10. O verificador e o ledger do backend usaram a tabela real de idempotência via adaptador de teste. Assinatura inválida não criou registro. Concorrência e reenvio do mesmo evento produziram um único efeito sintético. Reuso do ID com outro conteúdo foi rejeitado. Falhas antes do efeito e na gravação do sucesso no ledger permaneceram em estado failed, exigiram conciliação e não repetiram o efeito. O callback financeiro foi sintético e não há evidência de PSP, endpoint hospedado ou movimentação real.
+- Conciliação sintética no PostgreSQL 17.10. O comparador real distinguiu paridade de diferença crítica de valor. As tabelas privadas das quatro migrações PAY-A08 foram aplicadas apenas no banco descartável. No adaptador SQL de teste, inserções concorrentes e retentativa mantiveram um caso por chave, uma única revisão e uma entrada de auditoria, sem alterar o saldo. Essa evidência não valida um worker, agendador, integração com PSP ou conciliação hospedada. PAY-001 mantém os bloqueios existentes.
 - Financial contracts, ledger-like tables and local beta-launch E2E exist.
 - No real PSP, signed webhook, reconciliation job or production card tokenization is connected.
 - Browser sessions can no longer create payment rows, receivables or escrow releases through legacy RPCs; remote payment materialization now fails closed until signed PSP authority exists.
@@ -832,6 +858,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 - Real chargeback/provider dispute integration is absent.
 - Client dispute opening and professional response remain authenticated self-service operations with linked-order validation.
 - Refund/release decisions are service-role-only behind financial-operations, revalidate an active support/admin actor and write audit events; positive and negative staging canaries passed under rollback.
+- Decisão administrativa sintética em PostgreSQL 17.10 com a migração 20261215234500. A RPC revalida o operador, bloqueia o pedido antes do ledger e grava em uma transação o resultado financeiro e o estado do pedido. Liberação conclui o pedido e reembolso o encerra como cancelado. Duas conexões concorrentes e uma repetição com decisão oposta preservaram um resultado financeiro, um evento terminal de pedido, um evento de disputa e um registro administrativo. Falha induzida na transição reverteu saldo, pagamento, recebível e auditoria. Uma retentativa autorizada também recuperou um pedido histórico em disputed com liquidação já compatível, sem movimentar saldo. Outro pagamento pendente bloqueou o encerramento. A evidência local não cobre a Edge Function hospedada, decisão com PSP real ou reconciliação em massa de registros históricos.
 
 **Bloqueadores:**
 - **DSP-B01 · CRITICAL · legal_policy:** Cancellation, refund, evidence and appeal policies are not approved. _(Fase 2)_
@@ -863,6 +890,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 **Tabelas/autoridades de dados:** `reviews`, `orders`, `professional_profiles`.
 
 **Evidências:**
+- No mesmo ensaio HTTP do pagamento local, a avaliação anônima persistiu após a conclusão e a restrição de unicidade recusou a duplicata. RLS recusou a terceira conta como autora e ocultou a linha anônima na leitura direta. A RPC pública devolveu uma avaliação como Anônimo, sem IDs do autor e do pedido. A jornada contínua de avaliação em navegador permanece pendente.
 - Review contracts and UI exist.
 - Reviews repository is localStorage-first and reviews has RLS disabled.
 - reviews now exposes published rows publicly and permits insertion only by the opposite participant of a completed order; self-review and open-order review canaries are denied.
@@ -1027,7 +1055,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 2/6; UI hybrid; servidor partial; staging local e2e; segurança partial; produção blocked.
 
-**Evidência estática observada:** 4 arquivos no escopo; 0 referências a localStorage; 0 a sessionStorage; 0 referências mock; 7 referências de rede/Supabase; 0 marcadores de implementação pendente.
+**Evidência estática observada:** 4 arquivos no escopo; 0 referências a localStorage; 0 a sessionStorage; 0 referências mock; 4 referências de rede/Supabase; 0 marcadores de implementação pendente.
 
 **Tabelas/autoridades de dados:** `service_metric_events`, `quote_template_application_events`, `quote_template_funnel_events`, `private.order_metric_events`.
 
@@ -1088,7 +1116,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 3/6; UI hybrid; servidor partial; staging local e2e; segurança partial; produção blocked.
 
-**Evidência estática observada:** 927 arquivos no escopo; 264 referências a localStorage; 94 a sessionStorage; 251 referências mock; 315 referências de rede/Supabase; 10 marcadores de implementação pendente.
+**Evidência estática observada:** 932 arquivos no escopo; 266 referências a localStorage; 94 a sessionStorage; 250 referências mock; 312 referências de rede/Supabase; 10 marcadores de implementação pendente.
 
 **Páginas:** `index.html`, `resultados.html`, `detalhe-anuncio.html`, `pedidos.html`, `mensagens.html`, `notificacoes.html`, `carteira.html`, `perfil.html`, `comunidade.html`.
 
@@ -1119,7 +1147,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 0/6; UI local; servidor none; staging absent; segurança blocked; produção blocked.
 
-**Evidência estática observada:** 2982 arquivos no escopo; 686 referências a localStorage; 197 a sessionStorage; 949 referências mock; 809 referências de rede/Supabase; 94 marcadores de implementação pendente.
+**Evidência estática observada:** 3000 arquivos no escopo; 685 referências a localStorage; 197 a sessionStorage; 952 referências mock; 811 referências de rede/Supabase; 92 marcadores de implementação pendente.
 
 **Evidências:**
 - The repository contains responsive web and mobile shell work, but no native/cross-platform app project.

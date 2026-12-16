@@ -10,7 +10,6 @@ const vm = require('vm');
 
 const projectRoot = path.resolve(__dirname, '..');
 const storage = Object.create(null);
-let storageWriteHook = null;
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -23,6 +22,7 @@ async function assertRejects(task, message) {
 }
 
 function createRuntime(user) {
+  const conversations = createRuntime.previous?.repositories.messages.readLocal() || [];
   const listeners = Object.create(null);
   const context = {
     console, Date, Intl, Math, JSON, Promise, setTimeout, clearTimeout,
@@ -30,10 +30,7 @@ function createRuntime(user) {
     fetch: () => Promise.resolve({ ok: true, json: () => Promise.resolve([]) }),
     localStorage: {
       getItem: (key) => Object.prototype.hasOwnProperty.call(storage, key) ? storage[key] : null,
-      setItem: (key, value) => {
-        storage[key] = String(value);
-        if (typeof storageWriteHook === 'function') storageWriteHook(key, String(value));
-      },
+      setItem: (key, value) => { storage[key] = String(value); },
       removeItem: (key) => { delete storage[key]; }
     },
     CustomEvent: function CustomEvent(type, options) {
@@ -51,6 +48,7 @@ function createRuntime(user) {
     },
     location: { search: '', href: 'http://localhost:4173/mensagens.html' },
     Doke: {
+      runtimeConfig: { environment: 'local', ordersReadProvider: 'mock', ordersMockDevelopment: true },
       mockData: { load: () => Promise.resolve([]) },
       session: { getCurrentUser: () => user }
     }
@@ -70,6 +68,8 @@ function createRuntime(user) {
     vm.runInContext(fs.readFileSync(filename, 'utf8'), sandbox, { filename: relativePath });
   });
 
+  conversations.forEach(conversation => sandbox.Doke.repositories.messages.save(conversation));
+  createRuntime.previous = sandbox.Doke;
   return { Doke: sandbox.Doke, context };
 }
 
@@ -123,6 +123,7 @@ async function createApprovedOrder(client, professional, suffix, amount) {
 function assertSourceContracts() {
   const serviceSource = fs.readFileSync(path.join(projectRoot, 'assets/js/services/orders-service.js'), 'utf8');
   const messagesSource = fs.readFileSync(path.join(projectRoot, 'assets/js/pages/mensagens.js'), 'utf8');
+  const financeSource = fs.readFileSync(path.join(projectRoot, 'assets/js/repositories/finance-repository.js'), 'utf8');
   const paymentSource = fs.readFileSync(path.join(projectRoot, 'assets/js/pages/pagamento-profissional.js'), 'utf8');
   const reviewServiceSource = fs.readFileSync(path.join(projectRoot, 'assets/js/services/review-service.js'), 'utf8');
 
@@ -130,7 +131,10 @@ function assertSourceContracts() {
   assert(serviceSource.includes("financialKind: 'charge'"), 'Service deve identificar cobrança real explicitamente.');
   assert(serviceSource.includes('function createCharge(orderId, payload)'), 'Service deve expor comando canônico de cobrança.');
   assert(messagesSource.includes('data-messages-charge-action'), 'Chat deve expor ação contextual de cobrança.');
-  assert(messagesSource.includes('ordersService?.createCharge'), 'Chat deve usar o comando canônico de cobrança.');
+  assert(messagesSource.includes('isChargeAction ? finance?.createChargeSandbox : ordersService?.submitProposal')
+    && messagesSource.includes('finance.createChargeSandbox(orderId,')
+    && financeSource.includes("callFinanceSandbox('create_charge',"),
+  'Chat deve distinguir propostas de cobranças e enviar cobranças ao comando financeiro do sandbox.');
   assert(paymentSource.includes('isActualChargeMessage'), 'Pagamento deve rejeitar mensagens que sejam apenas propostas.');
   assert(reviewServiceSource.includes('function isActualCharge(conversation, message)'), 'Avaliação deve localizar somente cobrança real no serviço canônico.');
 }
@@ -242,30 +246,25 @@ async function main() {
   });
 
   let injectCancellation = true;
-  storageWriteHook = (key, value) => {
-    if (!injectCancellation || key !== 'doke.conversations.local.v1') return;
-    const conversations = JSON.parse(value || '[]');
-    const hasProvisionalCharge = conversations.some((item) => (
-      String(item.orderId || '') === String(raceOrder.orderId)
-      && financialMessages(item, isCharge).length > 0
-    ));
-    if (!hasProvisionalCharge) return;
-    injectCancellation = false;
-    const orders = JSON.parse(storage['doke.orders.local.v1'] || '[]');
-    const target = orders.find((item) => String(item.id || '') === String(raceOrder.orderId));
-    if (target) {
-      target.status = 'cancelled';
-      target.statusLabel = 'Pedido cancelado em outra sessão';
-      target.updatedAt = new Date().toISOString();
-      raceRuntime.repositories.orders.writeLocal(orders);
+  const originalMessages = raceRuntime.services.messages;
+  raceRuntime.services.messages = Object.assign({}, originalMessages, {
+    async sendMessage(...args) {
+      const message = await originalMessages.sendMessage(...args);
+      if (injectCancellation && String(message.orderId) === String(raceOrder.orderId) && isCharge(message)) {
+        injectCancellation = false;
+        const target = await raceRuntime.repositories.orders.getById(raceOrder.orderId);
+        await raceRuntime.repositories.orders.saveMock({ ...target, status: 'cancelled', statusLabel: 'Pedido cancelado em outra sessão' });
+      }
+      return message;
     }
-  };
+  });
 
   await assertRejects(
     raceRuntime.services.orders.createCharge(raceOrder.orderId, { amount: raceOrder.amount }),
     'Mudança concorrente do pedido deve impedir o commit da cobrança.'
   );
-  storageWriteHook = null;
+  raceRuntime.services.messages = originalMessages;
+  assert(!injectCancellation, 'O teste deve cancelar o pedido depois da cobrança provisória.');
   const raceReload = createRuntime(professional).Doke;
   const racePersistedOrder = await raceReload.services.orders.getById(raceOrder.orderId);
   const raceConversation = findConversation(raceReload, raceOrder.orderId);
@@ -289,7 +288,6 @@ async function main() {
 }
 
 main().catch((error) => {
-  storageWriteHook = null;
   console.error('Order charge creation contract: FAIL');
   console.error(error && error.stack || error);
   process.exitCode = 1;

@@ -31,6 +31,8 @@
     'admin-pedidos-operacao.html'
   ]);
 
+  const ADMIN_HOME = ADMIN_ROUTES[0];
+
   const PRIVATE_ROUTES = Object.freeze([
     'pedidos.html',
     'mensagens.html',
@@ -97,6 +99,11 @@
   const isPublicRoute = (path) => getRouteType(path) === 'public';
   const isAdminRoute = (path) => ADMIN_ROUTES.includes(normalizePath(path));
 
+  const restrictAdminDestination = (path, context) =>
+    context?.authenticated === true && context.canAccessAdmin === true && !isAdminRoute(path)
+      ? ADMIN_HOME
+      : '';
+
   ns.routes = Object.freeze({
     PUBLIC_ROUTES,
     AUTH_ONLY_ROUTES,
@@ -110,6 +117,7 @@
     isAuthRoute,
     isPrivateRoute,
     isPublicRoute,
-    isAdminRoute
+    isAdminRoute,
+    restrictAdminDestination
   });
 })();

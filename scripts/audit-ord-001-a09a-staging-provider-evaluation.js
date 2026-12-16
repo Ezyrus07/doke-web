@@ -65,7 +65,7 @@ assert.strictEqual(evidence.decisionBoundary.productionChanged, false);
   'não executa deploy'
 ].forEach((fragment) => assert(docs.includes(fragment), `Documentation missing: ${fragment}`));
 
-assert(workflow.includes('permissions:\n  contents: read'));
+assert.match(workflow, /^permissions:\r?\n  contents: read\r?$/m);
 assert(workflow.includes('node scripts/audit-ord-001-a09a-staging-provider-evaluation.js'));
 assert(!workflow.includes('contents: write'));
 assert(!workflow.includes('railway up'));
@@ -73,14 +73,6 @@ assert(!workflow.includes('fly deploy'));
 assert(!workflow.includes('render deploy'));
 assert(!workflow.includes('vercel deploy'));
 
-[
-  'railway.json',
-  'railway.toml',
-  'render.yaml',
-  'fly.toml',
-  'vercel.json'
-].forEach((manifest) => {
-  assert(!fs.existsSync(manifest), `Provider manifest must not exist before explicit selection: ${manifest}`);
-});
+require('./fixtures/assert-provider-selection-boundary')();
 
 console.log('ORD-A09A staging provider evaluation audit passed.');

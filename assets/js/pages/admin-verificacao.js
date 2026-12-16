@@ -13,6 +13,7 @@
   var REVIEW_TIMEOUT_MS = 9000;
   var eventsBound = false;
   var decisionInFlight = false;
+  var approvalPending = false;
 
   function q(selector) {
     return document.querySelector(selector);
@@ -294,14 +295,15 @@
   }
 
   function showDecisionSuccess(kind) {
+    if (kind === 'approved') {
+      return window.DokeDialog.alert('A identidade foi aprovada e o perfil profissional já está ativo.', {
+        title: 'Aprovação concluída',
+        confirmText: 'Voltar ao painel'
+      });
+    }
+
     var dialog = q('[data-admin-decision-success]');
     if (!dialog) return Promise.resolve();
-    var approved = kind === 'approved';
-    q('[data-admin-decision-success-eyebrow]').textContent = approved ? 'Perfil profissional ativado' : 'Verificação rejeitada';
-    q('[data-admin-decision-success-title]').textContent = approved ? 'Aprovação concluída' : 'Rejeição concluída';
-    q('[data-admin-decision-success-message]').textContent = approved
-      ? 'O perfil foi ativado. Retornando ao painel administrativo.'
-      : 'O motivo foi registrado. Retornando ao painel administrativo.';
     dialog.hidden = false;
     document.body.classList.add('admin-decision-success-open');
     if (typeof dialog.showModal === 'function' && !dialog.open) dialog.showModal();
@@ -473,13 +475,24 @@
       }
 
       if (event.target.closest('[data-admin-review-approve]')) {
-        if (!current || !window.confirm('Aprovar esta identidade e ativar o perfil profissional?')) return;
+        if (!current || approvalPending || decisionInFlight) return;
         var approveService = verificationService();
-        if (!approveService || typeof approveService.approve !== 'function') {
+        if (!window.DokeDialog?.confirm || !window.DokeDialog?.alert || !approveService || typeof approveService.approve !== 'function') {
           showToast('O serviço de aprovação não está disponível.');
           return;
         }
-        handleDecision(function () { return approveService.approve(current.id); }, 'approved', 'Falha ao aprovar.');
+        var selectedReview = current;
+        var reviewRoot = root;
+        approvalPending = true;
+        window.DokeDialog.confirm('A aprovação desta identidade ativa o perfil profissional.', {
+          title: 'Aprovar verificação?',
+          confirmText: 'Aprovar e ativar'
+        }).then(function (confirmed) {
+          if (!confirmed || !reviewRoot.isConnected || root !== reviewRoot || current !== selectedReview) return;
+          return handleDecision(function () { return approveService.approve(selectedReview.id); }, 'approved', 'Falha ao aprovar.');
+        }).finally(function () {
+          approvalPending = false;
+        });
         return;
       }
 

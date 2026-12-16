@@ -93,6 +93,7 @@
       decline: '/orders/:id/decline',
       removeFromList: '/orders/:id/remove-from-list',
       quote: '/orders/:id/quote',
+      approveProposal: '/orders/:id/proposal/approve',
       charge: '/orders/:id/charge',
       start: '/orders/:id/start',
       requestCompletion: '/orders/:id/completion-request',
@@ -347,7 +348,11 @@
       assertClient(client);
       var id = getId(payload);
       if (!id) return Promise.resolve(null);
-      return Promise.resolve(client.get(getEndpoint(resourceName).endpoint + '/' + id)).then(clone);
+      var path = getEndpoint(resourceName).endpoint + '/' + id;
+      if (resourceName === 'orders' && payload?.includeProposalDecision === true) {
+        path = appendQuery(path, { includeProposalDecision: 'true' });
+      }
+      return Promise.resolve(client.get(path)).then(clone);
     }
 
     function create(resourceName, payload) {

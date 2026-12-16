@@ -38,7 +38,7 @@
   margin-inline: auto;
 }
 
-.admin-page [data-admin-dashboard] {
+.admin-page [data-admin-dashboard]:not([hidden]) {
   display: grid;
   gap: 18px;
 }
@@ -502,6 +502,7 @@ body[data-page="admin"] {
 /* Shared Admin hydration layout, displayed only after access is confirmed. */
 .admin-hydration {
   display: none;
+  --doke-skeleton-shine: var(--color-primary-soft);
 }
 
 [data-view-state="loading"] .admin-hydration {
@@ -517,47 +518,96 @@ body[data-page="admin"] {
   font-size: var(--k-text-small);
 }
 
+/* Keep the live message for assistive technology during visual hydration. */
+[data-view-state="loading"] > :not([hidden]) > .admin-hydration__status {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 .admin-hydration__title {
-  width: min(240px, 70%);
-  height: var(--k-text-title);
+  inline-size: min(250px, 100%);
+  block-size: var(--k-text-title);
 }
 
-.admin-hydration__layout,
-.admin-hydration__metrics {
+.admin-hydration__description {
+  inline-size: min(360px, 100%);
+  block-size: 14px;
+}
+
+.admin-hydration__caption {
+  inline-size: min(165px, 80%);
+  block-size: 12px;
+}
+
+.admin-hydration__pill {
+  inline-size: 96px;
+  block-size: 36px;
+}
+
+.admin-hydration__action {
+  inline-size: 144px;
+  block-size: var(--k-touch);
+}
+
+.admin-hydration__stack,
+.admin-hydration__panel {
   display: grid;
-  gap: 12px;
-}
-
-.admin-hydration__metrics {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
-}
-
-.admin-hydration__metrics > span {
-  height: 82px;
-  border-radius: var(--k-radius-control);
+  gap: 16px;
+  min-inline-size: 0;
 }
 
 .admin-hydration__panel {
-  display: grid;
   gap: 12px;
   align-content: start;
   padding: 16px;
   border-radius: var(--k-radius-card);
 }
 
-.admin-hydration__panel > span {
-  height: 16px;
-  width: 82%;
+.admin-hydration__panel > .doke-skeleton-line,
+.admin-hydration .admin-service-review__details > .doke-skeleton-line {
+  block-size: 14px;
+  max-inline-size: 82%;
 }
 
-.admin-hydration__panel > span:nth-child(even) {
-  width: 58%;
+.admin-hydration__panel > .doke-skeleton-line:nth-child(even) {
+  max-inline-size: 58%;
 }
 
-@media (min-width: 1025px) {
-  .admin-hydration--review .admin-hydration__layout {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  }
+.admin-hydration__panel > .admin-hydration__panel-title {
+  inline-size: min(260px, 82%);
+  block-size: var(--k-text-title);
+}
+
+[data-view-state="loading"] .admin-hydration--metrics {
+  row-gap: 0;
+}
+
+.admin-hydration .admin-ops-hero__copy {
+  inline-size: min(360px, 100%);
+}
+
+.admin-hydration .admin-ops-grid {
+  border-radius: var(--k-radius-card);
+}
+
+.admin-hydration__metric {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-block-size: 96px;
+}
+
+.admin-hydration__metric > span {
+  block-size: 14px;
+}
+
+.admin-hydration__metric > .admin-hydration__figure {
+  inline-size: 36%;
+  block-size: var(--k-text-title);
 }
 
 .admin-lifecycle-error {

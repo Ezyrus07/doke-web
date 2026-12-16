@@ -189,7 +189,12 @@ async function getOrder(context, actor, orderId) {
   const row = await readOrderRow(supabase, orderId);
   assertOrderAccess(row, actor);
   const budget = await readLatestBudget(supabase, orderId).catch(() => null);
-  return { order: normalizeOrder(row, { budget }) };
+  const order = normalizeOrder(row, { budget });
+  if (context.query?.includeProposalDecision !== 'true' || isInternal(actor)) return { order };
+  if (typeof supabase.rpc !== 'function') throw unavailable('Recibo da proposta indisponível.');
+  const { data, error } = await supabase.rpc('read_order_proposal_decision', { p_order_id: row.id });
+  if (error) throw mapOrderDatabaseError(error);
+  return { order: { ...order, proposalDecision: data || null } };
 }
 
 async function createOrder(context, actor) {
@@ -240,7 +245,16 @@ async function acceptOrder(context, actor, orderId) {
   const supabase = requireSupabase(context);
   const order = await readOrderRow(supabase, orderId);
   assertProfessionalOrderAccess(order, actor);
-  return transitionOrder(supabase, order, actor, 'accepted', 'Pedido aceito pelo profissional.', 'accept');
+  if (order.status === 'accepted') return { order: normalizeOrder(order), status: 'accepted', previousStatus: 'accepted' };
+  try {
+    return await transitionOrder(supabase, order, actor, 'accepted', 'Pedido aceito pelo profissional.', 'accept');
+  } catch (error) {
+    if (error.code !== 'DOKE_ORDER_CONFLICT') throw error;
+    const latest = await readOrderRow(supabase, orderId);
+    assertProfessionalOrderAccess(latest, actor);
+    if (latest.status !== 'accepted') throw error;
+    return { order: normalizeOrder(latest), status: 'accepted', previousStatus: 'accepted' };
+  }
 }
 
 async function declineOrder(context, actor, orderId) {
@@ -306,6 +320,24 @@ async function sendCharge(context, actor, orderId) {
   return { ...update, charge: { orderId: order.id, status: 'sent', note } };
 }
 
+async function approveOrderProposal(context, actor, orderId) {
+  const supabase = requireSupabase(context);
+  const budgetId = sanitizeReference(context.body && context.body.budgetId);
+  if (!isUuid(budgetId)) throw badRequest('A versão da proposta deve ser informada.');
+  const order = await readOrderRow(supabase, orderId);
+  if (!actor || order.client_id !== actor.id) throw forbidden('Somente o cliente deste pedido pode aprovar a proposta.');
+  if (typeof supabase.rpc !== 'function') throw unavailable('Comando de aprovação indisponível.');
+  const { data, error } = await supabase.rpc('approve_order_proposal_command', {
+    p_order_id: order.id,
+    p_budget_id: budgetId
+  });
+  if (error) throw mapOrderDatabaseError(error);
+  if (!data?.order || !data?.budget || data.decision?.budgetId !== budgetId) {
+    throw conflict('A aprovação não retornou a versão solicitada.');
+  }
+  return { order: normalizeOrder(data.order, { budget: data.budget }), decision: data.decision };
+}
+
 async function startOrder(context, actor, orderId) {
   const supabase = requireSupabase(context);
   const order = await readOrderRow(supabase, orderId);
@@ -349,6 +381,7 @@ async function readLatestBudget(supabase, orderId) {
     .select(BUDGET_SELECT)
     .eq('order_id', orderId);
   if (typeof query.order === 'function') query = query.order('created_at', { ascending: false });
+  if (typeof query.order === 'function') query = query.order('id', { ascending: false });
   if (typeof query.limit === 'function') query = query.limit(1);
   const response = await query;
   if (response && response.error) throw response.error;
@@ -437,8 +470,22 @@ function normalizeRpcOrderRow(value) {
 function mapOrderDatabaseError(error) {
   const source = error || {};
   const message = String(source.message || source.details || '');
+  const proposalErrors = {
+    DOKE_PROPOSAL_CHANGED: 'A proposta mudou. Recarregue e confira a versão atual.',
+    DOKE_PROPOSAL_UNAVAILABLE: 'Esta proposta não está mais disponível para aprovação.',
+    DOKE_PROPOSAL_ALREADY_APPROVED: 'O cliente já aprovou uma versão deste pedido.'
+  };
+  for (const [code, description] of Object.entries(proposalErrors)) {
+    if (message.includes(code)) {
+      const mapped = conflict(description);
+      mapped.code = code;
+      return mapped;
+    }
+  }
   if (message.includes('DOKE_ORDER_CONFLICT') || source.code === '40001') {
-    return conflict('Order changed while this transition was being processed.');
+    const mapped = conflict('Order changed while this transition was being processed.');
+    mapped.code = 'DOKE_ORDER_CONFLICT';
+    return mapped;
   }
   if (message.includes('DOKE_ORDER_PAYMENT_HELD')) {
     const mapped = conflict('This order has a held payment and cannot be cancelled.');
@@ -579,6 +626,7 @@ module.exports = Object.freeze({
   declineOrder,
   removeOrderFromList,
   sendQuote,
+  approveOrderProposal,
   sendCharge,
   startOrder,
   completeOrder,

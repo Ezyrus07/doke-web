@@ -261,6 +261,25 @@ async function main() {
   await guard.evaluate();
   assert.strictEqual(runtime.document.documentElement.dataset.authRouteDecision, 'authorized');
 
+  for (const role of ['admin', 'support']) {
+    const staff = activeContext({ role, user: { id: 'staff-1', role }, canAccessAdmin: true });
+    for (const pathname of ['/index.html', '/mensagens.html', '/resultados.html']) {
+      runtime.setRoute(pathname);
+      runtime.setContext(staff);
+      assert.strictEqual(guard.getAdminWorkspaceRedirect(pathname), 'https://doke.test/admin.html');
+      await guard.evaluate();
+      assert.strictEqual(runtime.document.documentElement.dataset.authRouteDecision, 'redirecting');
+      assert.strictEqual(runtime.redirects[0].value, 'https://doke.test/admin.html');
+    }
+
+    runtime.setRoute('/admin-anuncio-revisao.html', '?version=5');
+    runtime.setContext(staff);
+    assert.strictEqual(guard.getAdminWorkspaceRedirect('/admin-anuncio-revisao.html'), '');
+    await guard.evaluate();
+    assert.strictEqual(runtime.document.documentElement.dataset.authRouteDecision, 'authorized');
+    assert.strictEqual(runtime.redirects.length, 0);
+  }
+
   runtime.setRoute('/index.html');
   runtime.setContext({
     authenticated: false,

@@ -853,7 +853,8 @@ function replaceShell(nextDoc, path) {
       '.nav-link--communities': normalized === '/comunidade.html' || normalized === '/comunidade-interna.html',
       '.nav-link--profile': PROFILE_ACTIVE_PATHS.has(normalized),
       '.nav-link--wallet': normalized === '/carteira.html',
-      '.nav-link--admin': normalized === '/admin.html' || normalized === '/admin-verificacao.html' || normalized === '/admin-anuncio-revisao.html' || normalized === '/admin-pedidos-operacao.html',
+      '.nav-link--admin': normalized === '/admin.html' || normalized === '/admin-verificacao.html' || normalized === '/admin-anuncio-revisao.html',
+      '.nav-link--admin-operations': normalized === '/admin-pedidos-operacao.html',
       '.nav-link--settings': normalized === '/configuracoes.html'
     };
 
@@ -1112,6 +1113,7 @@ function replaceShell(nextDoc, path) {
       prepareRouteDocument(nextDoc, path, visualMode);
       setRouteVisualMode(visualMode);
       replaceShell(nextDoc, path);
+      Doke.syncHeaderLocation?.();
       mountedPath = path;
       setBusy(true);
       setRouteVisualMode(visualMode);

@@ -209,10 +209,12 @@
     return callProvider('list', resourceName, query || {});
   }
 
-  function getById(resourceName, id) {
+  function getById(resourceName, id, options) {
     var normalizedId = normalizeId(id);
     if (!normalizedId) return Promise.resolve(null);
-    return callProvider('getById', resourceName, { id: normalizedId });
+    var payload = { id: normalizedId };
+    if (resourceName === 'orders' && options?.includeProposalDecision === true) payload.includeProposalDecision = true;
+    return callProvider('getById', resourceName, payload);
   }
 
   function create(resourceName, payload) {

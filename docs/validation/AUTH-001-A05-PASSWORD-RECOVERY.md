@@ -1,7 +1,7 @@
 # AUTH-001 / AUTH-A05 — Password recovery, reset and reauthentication
 
-**Date:** 2026-07-24  
-**Branch:** `auth/auth-001-baseline-audit`  
+**Date:** 2026-07-24\
+**Branch:** `auth/auth-001-baseline-audit`\
 **Status:** `DONE`
 
 ## Objective

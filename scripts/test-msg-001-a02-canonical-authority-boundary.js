@@ -46,7 +46,8 @@ function boot(user, options) {
     repository: root.Doke.repositories.messages,
     getReads: function () { return reads; },
     getWrites: function () { return writes; },
-    attributes
+    attributes,
+    setUser(nextUser) { user = nextUser; }
   };
 }
 
@@ -91,6 +92,11 @@ function boot(user, options) {
   assert.strictEqual(remoteStatus.fallbackActive, false);
   assert.strictEqual(remote.repository.getAuthorityStatus().persistentLocalAuthority, false);
   assert.strictEqual(remote.repository.getAuthorityStatus().pendingSynchronization, false);
+  remote.setUser(null);
+  assert.strictEqual(remote.repository.getProviderStatus().authority, 'remote-only');
+  assert.strictEqual(remote.repository.listLocal({ currentUser: false }).length, 0);
+  await assert.rejects(remote.repository.load({ fresh: true }), { code: 'DOKE_MESSAGES_REMOTE_AUTHORITY_UNAVAILABLE' });
+  assert.strictEqual(remote.getWrites(), 0, 'Losing a canonical session must never activate local fixtures.');
 
   console.log('MSG-A02 canonical authority boundary runtime test passed.');
 }()).catch(function (error) {

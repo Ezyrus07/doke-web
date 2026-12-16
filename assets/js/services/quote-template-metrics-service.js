@@ -5,6 +5,7 @@
   Doke.services = Doke.services || {};
 
   var CACHE_TTL_MS = 60000;
+  var dashboardOwnerId = null;
   var dashboardCache = null;
   var dashboardCacheAt = 0;
   var dashboardRequest = null;
@@ -43,36 +44,34 @@
     return repository().recordFunnelEvent(input);
   }
 
-  function loadDashboard() {
-    return Promise.all([
-      repository().listOwnerMetrics(),
-      repository().listOwnerDropoff(),
-      repository().listOwnerRecommendations(),
-      repository().listOwnerBenchmarks()
-    ]).then(function (values) {
-      return {
-        metrics: values[0] || [],
-        dropoff: values[1] || [],
-        recommendations: values[2] || [],
-        benchmarks: values[3] || []
-      };
-    });
-  }
-
   function getOwnerDashboard(options) {
-    options = options || {};
-    var fresh = dashboardCache && (Date.now() - dashboardCacheAt) < CACHE_TTL_MS;
-    if (!options.force && fresh) return Promise.resolve(dashboardCache);
-    if (!options.force && dashboardRequest) return dashboardRequest;
+    var ownerId = Doke.session?.getCurrentUser?.()?.id;
+    if (!ownerId) return Promise.reject(new Error('Faça login para acessar as métricas dos formulários.'));
+    if (dashboardOwnerId !== ownerId) {
+      invalidateDashboard();
+      dashboardOwnerId = ownerId;
+    }
+    if (dashboardRequest) return dashboardRequest;
+    if (!options?.force && dashboardCache && (Date.now() - dashboardCacheAt) < CACHE_TTL_MS) {
+      return Promise.resolve(dashboardCache);
+    }
 
-    dashboardRequest = assertProfessionalAccess().then(loadDashboard).then(function (data) {
-      dashboardCache = data;
-      dashboardCacheAt = Date.now();
+    var pending = assertProfessionalAccess().then(function () {
+      return repository().getOwnerDashboard();
+    }).then(function (data) {
+      if (Doke.session?.getCurrentUser?.()?.id !== ownerId || data.ownerId !== ownerId) {
+        throw new Error('A conta ativa mudou durante a consulta de métricas.');
+      }
+      if (dashboardRequest === pending) {
+        dashboardCache = data;
+        dashboardCacheAt = Date.now();
+      }
       return data;
     }).finally(function () {
-      dashboardRequest = null;
+      if (dashboardRequest === pending) dashboardRequest = null;
     });
-    return dashboardRequest;
+    dashboardRequest = pending;
+    return pending;
   }
 
   function normalize(value) {
@@ -114,6 +113,10 @@
       };
     });
   }
+
+  document.addEventListener('doke:auth-session-change', function () {
+    if (Doke.session?.getCurrentUser?.()?.id !== dashboardOwnerId) invalidateDashboard();
+  });
 
   Doke.services.quoteTemplateMetrics = Object.freeze({
     recordApplication: recordApplication,

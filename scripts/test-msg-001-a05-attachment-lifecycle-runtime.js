@@ -20,6 +20,7 @@ function buildSandbox(user, options = {}) {
     },
     createSignedUrl(path, ttl, extra) {
       signed.push({ path, ttl, extra });
+      if (options.failSigning) return Promise.resolve({ error: new Error('synthetic signing failure') });
       return Promise.resolve({ data: { signedUrl: 'https://signed.example/' + path }, error: null });
     },
     remove() {
@@ -29,7 +30,10 @@ function buildSandbox(user, options = {}) {
       throw new Error('Direct browser upload must not be called.');
     }
   };
-  const client = { storage: { from() { return bucket; } } };
+  const client = {
+    auth: { getSession: async () => ({ data: { session: { user: options.authUser || user } } }) },
+    storage: { from() { return bucket; } }
+  };
   const sandbox = {
     console,
     Date,
@@ -66,7 +70,7 @@ function buildSandbox(user, options = {}) {
   };
   sandbox.DokeSupabase = {
     getClient() { return client; },
-    invokeSelfService(action) {
+    invokeSelfService(action, params) {
       actions.push(action);
       if (options.failPrepare && action === 'prepare_transaction_attachment_uploads') {
         return Promise.reject(new Error('prepare failed'));
@@ -77,7 +81,7 @@ function buildSandbox(user, options = {}) {
             attachmentId: '10000000-0000-4000-8000-000000000001',
             bucket: 'transaction-attachments',
             path: 'conversations/' + resourceId + '/' + uuid + '/10000000-0000-4000-8000-000000000001.png',
-            token: 'signed-token',
+            token: options.failUpload ? '' : 'signed-token',
             name: 'foto.png',
             type: 'image/png',
             size: 100
@@ -85,6 +89,10 @@ function buildSandbox(user, options = {}) {
         });
       }
       if (action === 'confirm_transaction_attachment_uploads') {
+        assert.deepStrictEqual(Array.from(params.p_attachment_ids), ['10000000-0000-4000-8000-000000000001']);
+        if (options.failFirstConfirmation && actions.filter(value => value === action).length === 1) {
+          return Promise.reject(new Error('synthetic response lost'));
+        }
         return Promise.resolve({
           items: [{
             attachmentId: '10000000-0000-4000-8000-000000000001',
@@ -119,6 +127,7 @@ function buildSandbox(user, options = {}) {
     'confirm_transaction_attachment_uploads'
   ]);
   assert(remote.signed.length >= 2);
+  assert(remote.signed.every(item => item.ttl === 300));
   await remote.repository.remove(uploaded[0]);
   assert(remote.actions.includes('remove_transaction_attachment'));
 
@@ -128,6 +137,29 @@ function buildSandbox(user, options = {}) {
     /prepare failed/
   );
   assert.strictEqual(failure.uploads.length, 0);
+
+  const replay = buildSandbox({ id: uuid }, { failFirstConfirmation: true });
+  assert.strictEqual((await replay.repository.uploadConversationFiles(resourceId, [file])).length, 1);
+  assert.strictEqual(replay.uploads.length, 1);
+  assert.strictEqual(replay.actions.filter(action => action === 'confirm_transaction_attachment_uploads').length, 2);
+
+  const invalidIntent = buildSandbox({ id: uuid }, { failUpload: true });
+  await assert.rejects(invalidIntent.repository.uploadConversationFiles(resourceId, [file]),
+    { code: 'DOKE_ATTACHMENTS_SIGNED_UPLOAD_INVALID' });
+  assert.deepStrictEqual(invalidIntent.actions, ['prepare_transaction_attachment_uploads', 'remove_transaction_attachment']);
+
+  const signing = buildSandbox({ id: uuid }, { failSigning: true });
+  assert.strictEqual((await signing.repository.uploadConversationFiles(resourceId, [file]))[0].url, '');
+  assert(!signing.actions.includes('remove_transaction_attachment'), 'Failure to sign a read URL must preserve a confirmed file.');
+
+  const wrongAccount = buildSandbox({ id: uuid }, { authUser: { id: resourceId } });
+  await assert.rejects(wrongAccount.repository.uploadConversationFiles(resourceId, [file]),
+    { code: 'DOKE_ATTACHMENTS_SESSION_MISMATCH' });
+  assert.strictEqual(wrongAccount.actions.length, 0);
+  for (const rejected of [{ ...file, size: 0 }, { ...file, size: 10 * 1024 * 1024 + 1 }, { ...file, type: 'text/html' }]) {
+    await assert.rejects(wrongAccount.repository.uploadConversationFiles(resourceId, [rejected]));
+  }
+  assert.strictEqual(wrongAccount.actions.length, 0);
 
   const disabled = buildSandbox({ id: uuid }, { lifecycle: false });
   await assert.rejects(

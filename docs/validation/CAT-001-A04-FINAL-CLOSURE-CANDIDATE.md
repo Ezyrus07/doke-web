@@ -61,7 +61,7 @@ Os dois gates já estão registrados no agregador permanente `audit:quality-pipe
 
 ## Staging revalidado
 
-Projeto: `doke-web-staging`  
+Projeto: `doke-web-staging`\
 Project ref: `zwkczgewzbsorbrjuzpb`
 
 Estado observado após o corte no frontend:

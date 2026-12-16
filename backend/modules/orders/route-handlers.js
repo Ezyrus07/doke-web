@@ -10,6 +10,7 @@ const {
   declineOrder,
   removeOrderFromList,
   sendQuote,
+  approveOrderProposal,
   sendCharge,
   startOrder,
   completeOrder,
@@ -69,6 +70,12 @@ handlers.sendQuote = createActionHandler(routeByName('orders.quote'), {
 handlers.sendCharge = createActionHandler(routeByName('orders.charge'), {
   async execute({ context, actor }) {
     return sendCharge(context, actor, context.params && context.params.id);
+  }
+});
+
+handlers.approveOrderProposal = createActionHandler(routeByName('orders.approveProposal'), {
+  async execute({ context, actor }) {
+    return approveOrderProposal(context, actor, context.params && context.params.id);
   }
 });
 

@@ -193,7 +193,7 @@ window.DokeHomeBeforeAfter = (() => {
     if (document.querySelector('link[href*="before-after-workers-preview.css"]')) return;
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = `${href}?v=20260505-publication-modal-v2`;
+    link.href = `${href}?v=20261215-publication-viewer-v1`;
     document.head.appendChild(link);
   };
 
@@ -260,12 +260,8 @@ window.DokeHomeBeforeAfter = (() => {
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
       </button>
 
-      <article class="before-after-post" role="dialog" aria-modal="true" aria-label="Publicação antes e depois">
-        <section class="before-after-post__viewer" aria-label="Mídia do antes e depois">
-          <div class="before-after-post__media" data-before-after-preview-media></div>
-        </section>
-
-        <aside class="before-after-post__sidebar" aria-label="Comentários do antes e depois">
+      ${window.DokePublicationViewer.layout(
+        '<div class="before-after-post__media" data-before-after-preview-media></div>', `
           <header class="before-after-post__header">
             <a class="before-after-post__author" data-before-after-preview-profile aria-disabled="true" tabindex="-1" title="Perfil indisponível">
               <span class="before-after-post__avatar" data-before-after-preview-avatar>DK</span>
@@ -343,8 +339,7 @@ window.DokeHomeBeforeAfter = (() => {
 <div class="doke-chat-composer__field"><textarea class="doke-chat-composer__input doke-textarea" rows="1" data-before-after-comment-input placeholder="Adicione um comentário..." aria-label="Adicionar comentário" maxlength="220"></textarea><button class="doke-chat-composer__emoji doke-icon-btn doke-icon-btn--flat" type="button" data-publication-emoji aria-label="Inserir emoji" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M9 10h.01"></path><path d="M15 10h.01"></path><path d="M8.5 14.2c1 1.2 2.3 1.8 3.5 1.8s2.5-.6 3.5-1.8"></path></svg></button></div>
 <button class="doke-chat-composer__send doke-icon-btn" type="submit" data-before-after-comment-submit aria-label="Publicar comentário" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4 14 20 11 13 4 12z"></path></svg></button></form>
           </footer>
-        </aside>
-      </article>
+        `, { legacyDialog: true })}
     `;
   };
 

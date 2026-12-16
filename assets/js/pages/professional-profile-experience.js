@@ -45,8 +45,13 @@
     var city = clean(userProfile.city || sessionUser.city);
     var state = clean(userProfile.state || sessionUser.state);
     var location = [city, state].filter(Boolean).join(', ');
+    Doke.setHeaderProfileLocation?.(sessionUser.id, { city: city, state: state });
 
     var username = handle.replace(/^@+/, '');
+    window.DokeProfessionalPortfolio?.setProfile(sessionUser.id, {
+      canPublish: professionalProfile.status === 'active' && professionalProfile.verificationStatus === 'verified',
+      author: username ? '@' + username : name
+    });
     if (username) setText('[data-professional-name]', '@' + username);
     else if (Doke.profilePresentation && typeof Doke.profilePresentation.setDisplayName === 'function') {
       Doke.profilePresentation.setDisplayName('[data-professional-name]', name, 'Perfil profissional');
@@ -94,6 +99,9 @@
         countSelector: '[data-professional-services-count]'
       });
     }
+    window.DokeInitProfileQuoteTemplateMetrics?.((payload.services || []).filter(function (service) {
+      return service.status !== 'draft';
+    }));
     return mediaReady;
   }
 
@@ -116,7 +124,7 @@
     var user = Doke.session && typeof Doke.session.getCurrentUser === 'function' ? Doke.session.getCurrentUser() : null;
     var servicesApi = Doke.services && Doke.services.services;
     var servicesPromise = servicesApi && typeof servicesApi.listByProfessional === 'function'
-      ? Promise.resolve(servicesApi.listByProfessional(profileId, { status: ['active', 'inactive', 'archived'], sort: 'updated_desc' }))
+      ? Promise.resolve(servicesApi.listByProfessional(profileId, { status: ['active', 'inactive', 'draft', 'archived'], sort: 'updated_desc' }))
       : Promise.resolve([]);
 
     return Promise.all([profilePromise, professionalPromise, servicesPromise]).then(function (results) {

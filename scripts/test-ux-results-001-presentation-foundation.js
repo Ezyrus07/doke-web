@@ -144,7 +144,8 @@ const pendingA = controller.begin({
   query: 'A'
 });
 assert.equal(pendingA.state, api.states.LOADING);
-assert.equal(pendingA.previousCount, 5);
+assert.equal(pendingA.previousCount, 0, 'A different intent must never preserve the previous cards.');
+assert.equal(pendingA.count, 0);
 
 const pendingB = controller.begin({
   generation: 3,
@@ -154,7 +155,8 @@ const pendingB = controller.begin({
   query: 'B'
 });
 assert.equal(pendingB.searchFingerprint, 'intent-b');
-assert.equal(pendingB.previousCount, 5, 'Consecutive searches must preserve the last accepted count.');
+assert.equal(pendingB.previousCount, 0, 'A second distinct intent must also clear stale cards.');
+assert.equal(pendingB.count, 0);
 assert.equal(controller.getAcceptedSnapshot().count, 5);
 
 const staleReceipt = controller.commit({
@@ -216,8 +218,12 @@ assert.equal(pageAccepted.snapshot.count, 18);
 
 const rapidA = controller.begin({ generation: 5, searchFingerprint: 'rapid-a', mode: 'services', operation: 'initial', query: 'A' });
 const rapidB = controller.begin({ generation: 6, searchFingerprint: 'rapid-b', mode: 'services', operation: 'initial', query: 'B' });
-assert.equal(rapidA.previousCount, 18);
-assert.equal(rapidB.previousCount, 18, 'Loading generations must not replace the accepted checkpoint.');
+assert.equal(rapidA.previousCount, 0);
+assert.equal(rapidB.previousCount, 0);
+assert.equal(controller.getAcceptedSnapshot().count, 18, 'Loading generations must not replace the accepted checkpoint.');
+const sameIntent = controller.begin({ generation: 7, searchFingerprint: 'intent-b', mode: 'services', operation: 'initial' });
+assert.equal(sameIntent.previousCount, 18, 'Reloading the accepted intent must preserve its count.');
+assert.equal(sameIntent.count, 18);
 const restoredAfterCancel = controller.cancel('rapid-cancelled');
 assert.equal(restoredAfterCancel.snapshot.count, 18);
 assert.equal(restoredAfterCancel.snapshot.state, api.states.READY);

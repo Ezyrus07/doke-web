@@ -182,7 +182,6 @@
       if (description) description.textContent = 'Crie uma nova versão para análise sem substituir imediatamente o anúncio aprovado.';
       if (exitButton) {
         exitButton.textContent = 'Cancelar edição';
-        exitButton.href = 'perfil-profissional.html#profile-ads';
       }
     };
 
@@ -571,7 +570,7 @@
       } else {
         const back = window.Doke?.navigation?.back;
         if (typeof back !== 'function') throw new Error('Kontrat navigation lifecycle is unavailable.');
-        back('perfil.html?mode=owner&panel=services', { source: 'anunciar-servico-back' });
+        back('perfil-profissional.html#profile-ads', { source: 'anunciar-servico-back' });
       }
     });
 

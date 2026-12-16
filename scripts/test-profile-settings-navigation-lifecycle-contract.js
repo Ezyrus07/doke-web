@@ -85,7 +85,7 @@ assert(/data-settings-professional-only hidden/.test(settingsHtml), 'itens profi
 assert(/data-settings-professional-panel[^>]*hidden/.test(settingsHtml), 'painéis profissionais e agenda devem iniciar ocultos.');
 assert(/pendingSelectors:\s*'\[data-settings-hydration-pending\]'/.test(settingsJs), 'configurações deve registrar sua superfície pending.');
 assert(/skeletonMode:\s*'never'/.test(settingsJs), 'configurações não deve usar skeleton para bootstrap/guard.');
-assert(/accountAccess/.test(settingsJs) && /access\.guardPage/.test(settingsJs), 'configurações deve executar guard autenticado.');
+assert(/accountAccess/.test(settingsJs) && /access(?:\?|)\.guardPage/.test(settingsJs), 'configurações deve executar guard autenticado.');
 assert(/applyAccountSurface/.test(settingsJs), 'configurações deve projetar superfícies por papel da conta.');
 assert(/dataset\.settingsAccess\s*=\s*isProfessional\s*\?\s*'allowed'\s*:\s*'denied'/.test(settingsJs), 'agenda e painéis profissionais devem ser indisponíveis para cliente.');
 assert(/activeInitializationRoot/.test(settingsJs), 'configurações deve evitar inicializações concorrentes na mesma boundary.');
@@ -118,7 +118,8 @@ async function accountAccessRuntime() {
         return Promise.resolve(options.refreshResult || null);
       } } },
       [storageName]: { getItem() { calls.storage += 1; return options.cachedUser === false ? null : JSON.stringify({ user: { id: 'legacy-only' } }); } },
-      setTimeout(callback) { timers.push(callback); },
+      setTimeout(callback) { return timers.push(callback) - 1; },
+      clearTimeout(id) { timers[id] = null; },
       location: { pathname: '/configuracoes.html', search: '?tab=account', replace(target) { calls.navigation.push({ target, documentFallback: true }); } }
     };
     window.DokeNavigationLifecycle = {

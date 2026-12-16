@@ -99,7 +99,7 @@
   const getFinancialActionKind = (conversation) => {
     const user = getCurrentUser();
     if (!conversation || !user?.id || !isProfessionalConversationView(conversation)) return "";
-    if (canTransitionConversationOrder(conversation, "quoted")) return "proposal";
+    if (canTransitionConversationOrder(conversation, "quoted") && !getVerifiedProposalDecision(conversation)) return "proposal";
     const order = getConversationOrder(conversation);
     if (normalizeStatusToken(order.status) !== "in_progress") return "";
     if (!window.Doke?.financeRepository?.createChargeSandbox) return "";
@@ -193,6 +193,10 @@
   // Valor e pagamento conferidos no servidor. Símbolo: os metadados da mensagem, escritos por quem a
   // envia, não conseguem criar essa chave.
   const VERIFIED_QUOTE = Symbol("verifiedQuote");
+  const usesVersionedProposalApproval = () => window.Doke?.services?.orders?.canApproveProposalVersion?.() === true;
+  const getVerifiedProposalDecision = (conversation) => usesVersionedProposalApproval()
+    ? (conversation?.messages || []).find(message => message[VERIFIED_QUOTE]?.decision?.budgetId)?.[VERIFIED_QUOTE]?.decision || null
+    : null;
   // Aceita "1.234,56", "1234,56" e "50.00".
   const parseAmountCents = (value) => {
     const digits = String(value).replace(/[^\d.,]/g, "");
@@ -205,7 +209,8 @@
     const professionalView = isProfessionalConversationView(conversation);
     const orderStatus = getOrderStatus(conversation);
     const rejected = orderStatus === "cancelled" && conversation?.order?.cancellationType === "proposal_rejected";
-    const approved = Boolean(conversation?.order?.proposalApprovedAt) || ["in_progress", "completed"].includes(orderStatus);
+    const approved = !usesVersionedProposalApproval()
+      && (Boolean(conversation?.order?.proposalApprovedAt) || ["in_progress", "completed"].includes(orderStatus));
 
     if (message[VERIFIED_QUOTE]?.completion) {
       const { approved, contested, loading, cents, photoUrl, responsePhotoUrl, dispute, rating } = message[VERIFIED_QUOTE];
@@ -291,6 +296,19 @@
       };
     }
 
+    const decision = message[VERIFIED_QUOTE]?.decision;
+    if (message.serverProposal && decision?.budgetId) {
+      const time = new Date(decision.approvedAt);
+      const when = Number.isFinite(time.getTime()) ? time.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "";
+      return {
+        label: "Proposta aprovada", status: "Decisão registrada", state: "approved",
+        kicker: "Recibo de aprovação", text: "A aprovação desta versão foi registrada.",
+        details: [`Versão ${decision.budgetId.slice(0, 8)}`, when].filter(Boolean),
+        note: "A aprovação não confirma pagamento.",
+        actionHtml: "", passive: true
+      };
+    }
+
     if (professionalView) {
       if (rejected) {
         return {
@@ -363,18 +381,20 @@
       };
     }
     if (message.serverProposal) {
-      const payable = message[VERIFIED_QUOTE]?.cents > 0;
+      const quote = message[VERIFIED_QUOTE];
+      const versioned = usesVersionedProposalApproval();
+      const payable = quote?.cents > 0 && (!versioned || Boolean(quote.budgetId));
       return {
         label: "Proposta recebida",
-        status: "Aguardando pagamento",
+        status: versioned ? "Aguardando aprovação" : "Aguardando pagamento",
         state: "pending",
         kicker: "Proposta do profissional",
         text: "Revise o valor proposto para este pedido.",
         details: ["Valor proposto", message.installments || "À vista"],
-        note: payable
+        note: versioned ? "Aprovar esta versão não realiza pagamento." : payable
           ? "Pagamento em modo de teste: nenhum valor real é cobrado."
           : "Aguarde o valor da proposta para pagar.",
-        actionHtml: `<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-pay-quote${payable ? "" : " disabled"}>Pagar</button>`,
+        actionHtml: `<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-pay-quote${payable ? "" : " disabled"}>${versioned ? "Aprovar proposta" : "Pagar"}</button>`,
         passive: false
       };
     }
@@ -1770,9 +1790,11 @@
 
     const getConversationChargeMessage = (conversation) => getActualChargeMessage(conversation);
 
-    const getMessagesOrderTimeline = (status, order, charge) => {
+    const getMessagesOrderTimeline = (status, order, charge, decision) => {
       const accepted = ["accepted", "conversation", "responded", "quoted", "in_progress", "completed"].includes(status);
-      const proposalApproved = Boolean(order?.proposalApprovedAt) || ["in_progress", "completed"].includes(status);
+      const proposalApproved = usesVersionedProposalApproval()
+        ? Boolean(decision)
+        : Boolean(order?.proposalApprovedAt) || ["in_progress", "completed"].includes(status);
       const completed = status === "completed";
 
       if (status === "cancelled") {
@@ -1795,7 +1817,7 @@
               ? "Aguardando decisão do cliente"
               : "Próxima etapa",
           done: proposalApproved,
-          current: status === "quoted"
+          current: status === "quoted" && !proposalApproved
         },
         {
           label: "Atendimento",
@@ -1936,7 +1958,7 @@
       `;
     };
 
-    const getOrderStatusHistory = (status, order, charge) => {
+    const getOrderStatusHistory = (status, order, charge, decision, verifiedPaid) => {
       const events = [];
       const add = (label, value, note = "") => {
         if (!value) return;
@@ -1945,21 +1967,27 @@
       add("Pedido criado", order?.createdAt, "Solicitação enviada pelo cliente");
       add("Pedido aceito", order?.acceptedAt, "Conversa transacional liberada");
       add("Proposta enviada", order?.proposalCreatedAt, order?.proposalAmount ? `Valor: ${order.proposalAmount}` : "");
-      add("Proposta aprovada", order?.proposalApprovedAt, "Atendimento autorizado pelo cliente");
+      if (usesVersionedProposalApproval()) {
+        add("Proposta aprovada", decision?.approvedAt, decision ? `Versão ${decision.budgetId.slice(0, 8)}` : "");
+      } else {
+        add("Proposta aprovada", order?.proposalApprovedAt, "Atendimento autorizado pelo cliente");
+      }
       add("Proposta recusada", order?.proposalRejectedAt, order?.proposalRejectionReason || "");
       add("Cobrança enviada", order?.chargeCreatedAt || charge?.createdAt, charge?.amount || "");
-      add("Pagamento confirmado", order?.paidAt || charge?.paidAt, "Pagamento protegido pela Kontrat");
+      if (!usesVersionedProposalApproval() || verifiedPaid) {
+        add("Pagamento confirmado", order?.paidAt || charge?.paidAt, "Pagamento protegido pela Kontrat");
+      }
       add("Conclusão solicitada", order?.completionRequestedAt, "Aguardando confirmação do cliente");
       add("Serviço concluído", order?.completedAt, "Ciclo operacional concluído");
       add("Pedido cancelado", order?.cancelledAt, order?.refusalReason || order?.cancellationReason || "");
       const sorted = events.sort((a, b) => a.timestamp - b.timestamp);
-      if (!sorted.length) return getMessagesOrderTimeline(status, order, charge);
+      if (!sorted.length) return getMessagesOrderTimeline(status, order, charge, decision);
       const currentLabel = {
         pending: "Aguardando aceite do profissional",
         accepted: "Aguardando proposta",
         conversation: "Aguardando proposta",
         responded: "Negociação em andamento",
-        quoted: "Aguardando decisão da proposta",
+        quoted: decision ? (verifiedPaid ? "Pagamento confirmado" : "Pagamento ainda não confirmado") : "Aguardando decisão da proposta",
         in_progress: "Atendimento em andamento",
         completed: "Pedido concluído",
         cancelled: "Fluxo encerrado"
@@ -2093,7 +2121,8 @@
         attachments: getOrderAttachmentItems(order),
         actionTitle: config.actionTitle,
         actionNote: config.actionNote,
-        timeline: getOrderStatusHistory(status, order, charge)
+        timeline: getOrderStatusHistory(status, order, charge, getVerifiedProposalDecision(conversation),
+          (conversation.messages || []).some(message => message[VERIFIED_QUOTE]?.paid === true))
       };
     };
 
@@ -2318,15 +2347,16 @@
       const statusLabel = disputePresentation ? disputePresentation.label : order.statusLabel || 'Em negociação';
       const isDeclined = isOrderDeclined(conversation);
       const canAccept = canTransitionConversationOrder(conversation, 'accepted');
+      const proposalDecision = getVerifiedProposalDecision(conversation);
       const canDeclineRequest = professionalView && orderStatus === 'pending' && canTransitionConversationOrder(conversation, 'cancelled');
-      const canRejectProposal = !professionalView && orderStatus === 'quoted' && canTransitionConversationOrder(conversation, 'cancelled');
+      const canRejectProposal = !proposalDecision && !professionalView && orderStatus === 'quoted' && canTransitionConversationOrder(conversation, 'cancelled');
       const canDecline = canDeclineRequest || canRejectProposal;
       const ordersService = window.Doke?.services?.orders;
       const canCancelBeforePayment = Boolean(
         ordersService?.canCancelBeforePayment?.(order, getCurrentUser())
         && !canDecline
       );
-      const canQuote = canTransitionConversationOrder(conversation, 'quoted');
+      const canQuote = !proposalDecision && canTransitionConversationOrder(conversation, 'quoted');
       const canApproveProposal = canTransitionConversationOrder(conversation, 'in_progress');
       // Só o profissional de um pedido pago e sem conclusão pedida vê o botão de concluir.
       const canComplete = professionalView && orderStatus === 'in_progress' && !getCompletionNotice(conversation)
@@ -2364,7 +2394,7 @@
         primaryClass = 'doke-btn--primary';
         primaryAttrs = 'data-messages-charge-action';
       } else if (canApproveProposal && getPayableQuote(conversation)) {
-        primaryLabel = 'Pagar proposta';
+        primaryLabel = usesVersionedProposalApproval() ? 'Aprovar proposta' : 'Pagar proposta';
         primaryClass = 'doke-btn--primary';
         primaryAttrs = 'data-messages-approve-proposal';
       } else if (orderStatus === 'accepted' || orderStatus === 'conversation' || orderStatus === 'responded') {
@@ -2460,12 +2490,41 @@
     // Aprovar uma proposta é pagar por ela: o pedido só começa com o valor retido.
     const getPayableQuote = (conversation) => (conversation?.messages || []).find((message) => {
       const quote = message[VERIFIED_QUOTE];
-      return quote && !quote.charge && !quote.completion && !quote.paid;
+      return quote && !quote.charge && !quote.completion && !quote.paid && !quote.approved;
     }) || null;
     const payActiveProposal = () => {
       const quoteMessage = getPayableQuote(conversations[activeId]);
-      if (quoteMessage) openPaymentDialog(quoteMessage, "quote");
+      if (quoteMessage) decideOrPayQuote(quoteMessage);
       else showCopyToast("Não foi possível localizar a proposta. Recarregue a conversa.");
+    };
+
+    const decideOrPayQuote = async (message) => {
+      const orders = window.Doke?.services?.orders;
+      if (!orders?.canApproveProposalVersion?.()) return openPaymentDialog(message, "quote");
+      const id = activeId;
+      const conversation = conversations[id];
+      const orderId = conversation?.order?.id || conversation?.orderId;
+      const quote = message?.[VERIFIED_QUOTE];
+      if (!orderId || !quote?.budgetId || quote.approved || quote.approving) return;
+      quote.approving = true;
+      const key = `${orderId}:${getOrderStatus(conversation)}`;
+      try {
+        const result = await orders.approveProposal(orderId, { budgetId: quote.budgetId });
+        if (result?.decision?.budgetId !== quote.budgetId) throw new Error("Não foi possível confirmar a versão aprovada.");
+        if (proposalOrders.get(key)?.budgetId === quote.budgetId) {
+          proposalOrders.set(key, { ...proposalOrders.get(key), decision: result.decision });
+        }
+        if (activeId === id) showCopyToast("Proposta aprovada. Nenhum pagamento foi realizado.");
+      } catch (error) {
+        const replaced = (error?.serverCode || error?.code) === 'DOKE_PROPOSAL_CHANGED';
+        if (replaced && proposalOrders.get(key)?.budgetId === quote.budgetId) proposalOrders.delete(key);
+        if (activeId === id) showCopyToast(replaced
+          ? "A proposta mudou. Confira o novo valor antes de aprovar."
+          : error?.message || "Não foi possível aprovar esta proposta.");
+      } finally {
+        quote.approving = false;
+        if (activeId === id) renderThread(id, { scrollTo: "preserve" });
+      }
     };
 
     const rejectActiveProposal = (trigger) => {
@@ -2476,7 +2535,7 @@
         showCopyToast("Não foi possível localizar a proposta vinculada.");
         return Promise.resolve(null);
       }
-      if (!canTransitionConversationOrder(conversation, 'cancelled')) {
+      if (getVerifiedProposalDecision(conversation) || !canTransitionConversationOrder(conversation, 'cancelled')) {
         renderThread(activeId, { scrollTo: "preserve" });
         showCopyToast("Esta proposta já não pode ser recusada.");
         return Promise.resolve(null);
@@ -3158,7 +3217,7 @@
       const cents = Number(known?.cents) || 0;
       const paid = Boolean(known?.paid);
       // Fora de "quoted" o aviso só vira cartão quando o servidor confirma que houve pagamento.
-      if (status === "quoted" || paid) {
+      if (status === "quoted" || paid || known?.decision) {
         if (!notice.serverProposal) {
           const installments = String(notice.text).match(/\(([^)]+)\)\.?$/);
           Object.assign(notice, {
@@ -3170,7 +3229,7 @@
           });
         }
         // Enquanto o valor não chega, o cartão já aparece; assim a mensagem não pisca como texto.
-        notice[VERIFIED_QUOTE] = { cents, paid };
+        notice[VERIFIED_QUOTE] = { cents, paid, budgetId: known?.budgetId, decision: known?.decision, approved: Boolean(known?.decision) };
         notice.proposalLoading = !(cents > 0);
         notice.amount = cents > 0
           ? (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
@@ -3188,7 +3247,11 @@
           String(payment.orderId) === String(orderId) && payment.syncStatus === "synced"
           && ["held", "released"].includes(normalizeStatusToken(payment.status))
         ));
-        proposalOrders.set(key, { cents: Number(fresh?.amountCents) || 0, paid });
+        const decision = fresh?.proposalDecision || null;
+        proposalOrders.set(key, {
+          cents: Number(decision?.amountCents ?? fresh?.amountCents) || 0, paid,
+          budgetId: decision?.budgetId || fresh?.budget?.id || fresh?.budgetId, decision
+        });
         if (activeId === id) renderThread(id, { scrollTo: "preserve" });
       }).catch((error) => {
         proposalOrders.delete(key);
@@ -5154,7 +5217,8 @@
       if (payQuoteButton) {
         event.preventDefault();
         const quoteMessage = conversations[activeId]?.messages?.[Number(bubble?.dataset.messageIndex ?? -1)];
-        if (quoteMessage?.[VERIFIED_QUOTE]) openPaymentDialog(quoteMessage, quoteMessage[VERIFIED_QUOTE].charge ? "charge" : "quote");
+        if (quoteMessage?.[VERIFIED_QUOTE]?.charge) openPaymentDialog(quoteMessage, "charge");
+        else if (quoteMessage?.[VERIFIED_QUOTE]) decideOrPayQuote(quoteMessage);
         return;
       }
 

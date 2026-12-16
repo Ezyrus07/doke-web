@@ -1,8 +1,8 @@
 # AUTH-001 / AUTH-A07 — Secure verified contact change plan
 
-**Date:** 2026-07-24  
-**Branch:** `auth/auth-001-baseline-audit`  
-**PR:** #9  
+**Date:** 2026-07-24\
+**Branch:** `auth/auth-001-baseline-audit`\
+**PR:** #9\
 **Status:** `PLANNED / BLOCKED BY MAIL-001`
 
 ## Objective

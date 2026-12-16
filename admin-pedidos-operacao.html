@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
   <script defer src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
-  <link href="assets/css/pages/admin-foundation.css?v=20261215-admin-skeleton-v1" rel="stylesheet" />
+  <link href="assets/css/pages/admin-foundation.css?v=20261215-admin-proporcao-v1" rel="stylesheet" />
   <link href="assets/css/pages/admin-order-operations.css?v=20261215-admin-v1" rel="stylesheet" />
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script defer src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
@@ -62,23 +62,37 @@
       <main class="page__content doke-page">
         <div class="page__content-inner container app-shell-page__workspace app-shell-page__workspace--clean admin-shell-content doke-page-shell doke-page-stack">
           <section class="admin-page doke-page-section" aria-label="Operação de eventos de pedidos" data-admin-ops-root data-state-boundary="admin-order-operations" data-view-state="guard-pending" aria-busy="true">
-            <section class="admin-access-pending doke-state-region--pending" data-admin-ops-pending>
+            <section class="admin-access-pending" data-admin-ops-pending>
               <div class="admin-hydration__status" role="status">
                 <strong data-admin-ops-pending-title>Validando acesso operacional</strong>
                 <span data-admin-ops-pending-message>Confirmando sua sessão e as permissões de suporte.</span>
               </div>
               <div class="admin-hydration admin-hydration--metrics" data-admin-ops-skeleton aria-hidden="true">
-                <span class="doke-skeleton-line admin-hydration__title"></span>
-                <div class="admin-hydration__metrics">
-                  <span data-doke-skeleton></span>
-                  <span data-doke-skeleton></span>
-                  <span data-doke-skeleton></span>
-                  <span data-doke-skeleton></span>
-                  <span data-doke-skeleton></span>
-                  <span data-doke-skeleton></span>
+                <div class="admin-workspace-heading admin-ops-hero">
+                  <div class="admin-ops-hero__copy"><span class="doke-skeleton-line admin-hydration__title"></span><span class="doke-skeleton-line admin-hydration__description"></span><span class="doke-skeleton-line admin-hydration__caption"></span></div>
+                  <span class="doke-skeleton-line admin-hydration__pill"></span>
                 </div>
-                <div class="admin-hydration__layout">
+                <div class="admin-grid admin-ops-grid" data-doke-skeleton-surface>
+                  <div class="admin-card admin-hydration__metric"><span class="doke-skeleton-line admin-hydration__figure"></span><span class="doke-skeleton-line"></span><span class="doke-skeleton-line admin-hydration__caption"></span></div>
+                  <div class="admin-card admin-hydration__metric"><span class="doke-skeleton-line admin-hydration__figure"></span><span class="doke-skeleton-line"></span><span class="doke-skeleton-line admin-hydration__caption"></span></div>
+                  <div class="admin-card admin-hydration__metric"><span class="doke-skeleton-line admin-hydration__figure"></span><span class="doke-skeleton-line"></span><span class="doke-skeleton-line admin-hydration__caption"></span></div>
+                  <div class="admin-card admin-hydration__metric"><span class="doke-skeleton-line admin-hydration__figure"></span><span class="doke-skeleton-line"></span><span class="doke-skeleton-line admin-hydration__caption"></span></div>
+                  <div class="admin-card admin-hydration__metric"><span class="doke-skeleton-line admin-hydration__figure"></span><span class="doke-skeleton-line"></span><span class="doke-skeleton-line admin-hydration__caption"></span></div>
+                  <div class="admin-card admin-hydration__metric"><span class="doke-skeleton-line admin-hydration__figure"></span><span class="doke-skeleton-line"></span><span class="doke-skeleton-line admin-hydration__caption"></span></div>
+                </div>
+                <div class="admin-layout admin-ops-layout">
                   <div class="admin-hydration__panel" data-doke-skeleton-surface>
+                    <span class="doke-skeleton-line admin-hydration__panel-title"></span>
+                    <span class="doke-skeleton-line"></span>
+                    <span class="doke-skeleton-line"></span>
+                    <span class="doke-skeleton-line"></span>
+                    <span class="doke-skeleton-line"></span>
+                    <span class="doke-skeleton-line"></span>
+                  </div>
+                  <div class="admin-hydration__panel" data-doke-skeleton-surface>
+                    <span class="doke-skeleton-line admin-hydration__panel-title"></span>
+                    <span class="doke-skeleton-line"></span>
+                    <span class="doke-skeleton-line"></span>
                     <span class="doke-skeleton-line"></span>
                     <span class="doke-skeleton-line"></span>
                     <span class="doke-skeleton-line"></span>
@@ -552,16 +566,16 @@
   <script defer src="assets/js/core/feature-flags.js?v=20260501-stage32-runtime-flags"></script>
   <script defer src="assets/js/core/rollout-guard.js?v=20260501-stage32-runtime-flags"></script>
   <script defer src="assets/js/core/navigation-registry.js?v=20261213-lupa-v1"></script>
-  <script defer src="assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1"></script>
+  <script defer src="assets/js/core/navigation-lifecycle.js?v=20261215-admin-workspace-v1"></script>
   <script defer src="assets/js/core/app-state.js?v=20260501-auth-session-v1"></script>
   <script defer src="assets/js/core/permissions.js?v=20260501-auth-session-v1"></script>
   <script defer src="assets/js/core/session.js?v=20261214-marca-v2"></script>
   <script defer src="assets/js/services/auth-service.js?v=20261214-marca-v2"></script>
-  <script defer src="assets/js/core/page-bootstrap.js?v=20261214-marca-v2"></script>
+  <script defer src="assets/js/core/page-bootstrap.js?v=20261215-admin-workspace-v1"></script>
   <script defer src="assets/js/services/admin-access-service.js?v=20260714-admin-lifecycle-v1"></script>
-  <script defer src="assets/js/core/app.js?v=20261214-marca-v2"></script>
+  <script defer src="assets/js/core/app.js?v=20261215-admin-workspace-v1"></script>
   <script defer src="assets/js/components/operational-event-toast.js?v=20261214-marca-v2"></script>
-  <script defer src="assets/js/core/stable-shell-router.js?v=20261212-route-css-v1"></script>
+  <script defer src="assets/js/core/stable-shell-router.js?v=20261215-admin-workspace-v1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="assets/js/core/supabase-config.js?v=20260719-singleton-client-v1" defer></script>
   <script defer src="assets/js/repositories/order-event-operations-repository.js?v=20260722-error-budget-v1"></script>

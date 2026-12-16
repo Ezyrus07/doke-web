@@ -93,7 +93,7 @@ Ele comprovou:
 
 ## Staging após o teste
 
-Projeto: `doke-web-staging`  
+Projeto: `doke-web-staging`\
 Project ref: `zwkczgewzbsorbrjuzpb`
 
 Estado verificado:

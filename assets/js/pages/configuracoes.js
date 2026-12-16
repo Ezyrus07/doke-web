@@ -35,11 +35,6 @@
   const securitySessionSummary = document.querySelector('[data-settings-session-summary]');
   const securitySessionMeta = document.querySelector('[data-settings-session-meta]');
   const securitySignOutButtons = Array.from(document.querySelectorAll('[data-settings-sign-out]'));
-  const paymentSummary = document.querySelector('[data-settings-payment-summary]');
-  const pixSummary = document.querySelector('[data-settings-pix-summary]');
-  const focusFieldButtons = Array.from(document.querySelectorAll('[data-settings-focus-field]'));
-  const availabilitySummaries = Array.from(document.querySelectorAll('[data-settings-availability-summary]'));
-  const supportSummary = document.querySelector('[data-settings-support-summary]');
   const supportDraftSummary = document.querySelector('[data-settings-support-draft-summary]');
   const profileForm = document.querySelector('[data-settings-profile-form]');
   const profileFields = Array.from(document.querySelectorAll('[data-profile-field]'));
@@ -139,31 +134,39 @@
 
   let settingsState = cloneSettings(DEFAULT_SETTINGS);
 
-  const saveSettings = () => {
-    const request = window.Doke?.services?.profile?.updateCurrentSettings?.(cloneSettings(settingsState));
-    if (!request || typeof request.then !== 'function') return Promise.reject(new Error('Persistência das preferências indisponível.'));
-    return request;
-  };
+  let pendingSettingsWrite = Promise.resolve();
 
   const getSettingValue = (path) => {
     if (!path) return undefined;
     return String(path).split('.').reduce((acc, key) => (isPlainObject(acc) ? acc[key] : undefined), settingsState);
   };
 
-  const setSettingValue = (path, value) => {
-    const keys = String(path || '').split('.').filter(Boolean);
-    if (!keys.length) return false;
+  const saveSettings = (fields) => {
+    const actor = workspaceUserId;
+    const write = pendingSettingsWrite.then(async () => {
+      if (!actor || signal.aborted || actor !== sessionUserId()) throw new Error('Sessão alterada.');
+      const patch = {};
+      fields.forEach(({ path, value }) => {
+        if (getSettingValue(path) === value) return;
+        const [section, key] = path.split('.');
+        patch[section] ||= cloneSettings(settingsState[section] || {});
+        patch[section][key] = value;
+      });
+      const sections = Object.keys(patch);
+      if (!sections.length) return false;
 
-    let cursor = settingsState;
-    keys.slice(0, -1).forEach((key) => {
-      if (!isPlainObject(cursor[key])) cursor[key] = {};
-      cursor = cursor[key];
+      const service = window.Doke?.services?.profile;
+      if (!service?.updateCurrentSettings) throw new Error('Persistência das preferências indisponível.');
+      const saved = await service.updateCurrentSettings(patch);
+      if (signal.aborted || actor !== sessionUserId()) throw new Error('Sessão alterada.');
+      if (!sections.every((section) => isPlainObject(saved?.[section]))) {
+        throw new Error('O servidor não confirmou o salvamento.');
+      }
+      settingsState = mergeSettings(DEFAULT_SETTINGS, saved);
+      return true;
     });
-
-    const lastKey = keys[keys.length - 1];
-    if (cursor[lastKey] === value) return false;
-    cursor[lastKey] = value;
-    return true;
+    pendingSettingsWrite = write.catch(() => {});
+    return write;
   };
 
   const getInputValue = (input) => {
@@ -181,7 +184,6 @@
     input.value = value == null ? '' : String(value);
   };
 
-  const preferenceInputs = Array.from(document.querySelectorAll('[data-settings-preference]'));
   const settingsFieldInputs = Array.from(document.querySelectorAll('[data-settings-field]'));
   const settingsSaveButtons = Array.from(document.querySelectorAll('[data-settings-save-panel]'));
   const settingsResetButtons = Array.from(document.querySelectorAll('[data-settings-reset-panel]'));
@@ -189,6 +191,53 @@
 
   const isMobileSettings = () => window.innerWidth <= 760;
   const isNarrowSettings = () => window.innerWidth <= narrowBreakpoint;
+
+  const verificationCopy = settingsRoot.querySelector('[data-settings-verification-copy]');
+  const verificationBadge = settingsRoot.querySelector('[data-settings-verification-badge]');
+  const verificationLink = settingsRoot.querySelector('[data-settings-verification-link]');
+  let verificationRequest = null;
+
+  const setVerificationStatus = (status) => {
+    const presentation = {
+      loading: ['Consultando o status da verificação…', ''],
+      not_started: ['Envie seus documentos para iniciar a análise.', 'Iniciar verificação'],
+      submitted: ['Seus documentos foram enviados e aguardam análise.', 'Acompanhar verificação'],
+      under_review: ['Seus documentos estão em análise.', 'Acompanhar verificação'],
+      verified: ['Sua identidade foi confirmada. A análise dos documentos foi concluída.', ''],
+      rejected: ['A análise solicitou ajustes nos dados ou documentos.', 'Revisar verificação'],
+      unavailable: ['Não foi possível consultar o status aqui.', 'Consultar verificação']
+    };
+    const [copy, label] = presentation[status] || presentation.unavailable;
+    verificationCopy.textContent = copy;
+    verificationBadge.hidden = status !== 'verified';
+    verificationLink.hidden = !label;
+    if (label) verificationLink.textContent = label;
+  };
+
+  const loadVerificationStatus = () => {
+    if (!verificationCopy || !verificationBadge || !verificationLink || !workspaceUserId) return;
+    const actor = workspaceUserId;
+    const requestGeneration = generation;
+    if (verificationRequest?.actor === actor && verificationRequest.generation === requestGeneration) return;
+    const repository = window.Doke?.repositories?.professionalProfiles;
+    setVerificationStatus('loading');
+    const request = { actor, generation: requestGeneration };
+    verificationRequest = request;
+    const isCurrent = () => !signal.aborted && settingsRoot.isConnected
+      && verificationRequest === request && generation === requestGeneration && sessionUserId() === actor;
+
+    Promise.resolve().then(() => {
+      if (!repository?.getByUserId) throw new Error('Perfil profissional indisponível.');
+      return repository.getByUserId(actor);
+    }).then((profile) => {
+      if (!isCurrent()) return;
+      setVerificationStatus(profile?.userId === actor ? profile.verificationStatus : 'unavailable');
+    }).catch(() => {
+      if (isCurrent()) setVerificationStatus('unavailable');
+    }).finally(() => {
+      if (verificationRequest === request) verificationRequest = null;
+    });
+  };
 
   const getAvailablePanelNames = () => new Set(panels.filter((panel) => panel.dataset.settingsAccess !== 'denied').map((panel) => panel.dataset.settingsPanel).filter(Boolean));
 
@@ -199,8 +248,68 @@
     return role;
   };
 
+  const syncBrowserPermission = () => {
+    const copy = settingsRoot.querySelector('[data-settings-browser-alerts]');
+    if (!copy) return;
+    const status = typeof window.Notification === 'function' ? window.Notification.permission : 'unsupported';
+    copy.textContent = ({
+      granted: 'Este navegador permite notificações da Kontrat.',
+      denied: 'Este navegador bloqueia as notificações da Kontrat.',
+      default: 'A permissão de notificações ainda não foi definida neste navegador.',
+      unsupported: 'Este navegador não disponibiliza notificações para o site.'
+    })[status] || '';
+  };
+
+  let availabilityRequest = null;
+  const loadAvailability = () => {
+    const copy = settingsRoot.querySelector('[data-settings-availability-copy]');
+    const link = settingsRoot.querySelector('[data-settings-availability-link]');
+    const actor = workspaceUserId;
+    const version = generation;
+    if (!copy || !link || !actor || availabilityRequest?.version === version) return;
+    const request = { version };
+    availabilityRequest = request;
+    const isCurrent = () => !signal.aborted && settingsRoot.isConnected
+      && availabilityRequest === request && generation === version && sessionUserId() === actor;
+
+    link.href = 'perfil-profissional.html#profile-ads';
+    link.textContent = 'Gerenciar anúncios';
+    copy.textContent = 'Consultando seus anúncios…';
+    Promise.resolve().then(async () => {
+      if (!window.Doke?.repositories?.services && !window.Doke?.services?.services) {
+        await import('../repositories/services-repository.js?v=20261214-marca-v2');
+      }
+      if (!window.Doke?.services?.services) {
+        await import('../services/services-service.js?v=20261214-marca-v2');
+      }
+      if (!isCurrent()) return null;
+      return window.Doke.services.services.listByProfessional(actor, { status: ['active', 'inactive', 'draft'] });
+    }).then((items) => {
+      if (!isCurrent()) return;
+      if (!Array.isArray(items)) throw new Error("Lista de anúncios indisponível.");
+      const count = items.length;
+      if (!count) {
+        copy.textContent = 'Você ainda não tem anúncios. Defina seus horários ao criar o primeiro.';
+        link.href = 'anunciar-servico.html';
+        link.textContent = 'Criar primeiro anúncio';
+      } else {
+        copy.textContent = count === 1
+          ? 'Você tem 1 anúncio. Edite os horários no próprio anúncio.'
+          : `Você tem ${count} anúncios. Edite os horários de cada um na lista.`;
+      }
+    }).catch(() => {
+      if (isCurrent()) copy.textContent = 'Não foi possível consultar seus anúncios aqui. Confira a lista no perfil.';
+    }).finally(() => {
+      if (availabilityRequest === request) availabilityRequest = null;
+    });
+  };
+
   const applyAccountSurface = (user) => {
     const isProfessional = normalizeRole(user?.role || user?.type) === 'professional';
+    const walletCopy = settingsRoot.querySelector('[data-settings-wallet-copy]');
+    if (walletCopy) walletCopy.textContent = isProfessional
+      ? 'Veja movimentações e comprovantes e gerencie sua conta de recebimento.'
+      : 'Veja suas movimentações e comprovantes na Carteira.';
     professionalOnlyItems.forEach((item) => {
       item.hidden = !isProfessional;
       item.setAttribute('aria-hidden', String(!isProfessional));
@@ -304,6 +413,10 @@
       panel.hidden = !isActive;
     });
 
+    if (normalizedPanelName === 'professional') loadVerificationStatus();
+    if (normalizedPanelName === 'availability') loadAvailability();
+    if (normalizedPanelName === 'notifications') syncBrowserPermission();
+
     if (updateLocation) syncLocationPanel(normalizedPanelName, { fromMenu });
 
     if (isNarrowSettings()) {
@@ -405,19 +518,18 @@
 
     const session = getCurrentSession();
     const user = session?.user || null;
-    const provider = session?.provider || 'mock';
-    const issuedAt = formatDateTime(session?.issuedAt || session?.updatedAt);
-    const userLabel = user?.email || user?.name || 'Usuário local';
+    const issuedAt = formatDateTime(session?.issuedAt);
+    const userLabel = user?.email || user?.name || '';
 
     if (securitySessionSummary) {
       securitySessionSummary.textContent = user
-        ? `Sessão ativa para ${userLabel}.`
+        ? (userLabel ? `Sessão ativa para ${userLabel}.` : 'Sessão ativa neste dispositivo.')
         : 'Nenhuma sessão autenticada neste dispositivo.';
     }
 
     if (securitySessionMeta) {
       securitySessionMeta.textContent = user
-        ? `Provedor ${provider}${issuedAt ? ` · iniciada em ${issuedAt}` : ''}.`
+        ? (issuedAt ? `Sessão iniciada em ${issuedAt}.` : '')
         : 'Entre novamente para acessar pedidos, mensagens e carteira.';
     }
 
@@ -522,6 +634,10 @@
   const renderProfileMedia = (profile = {}) => {
     const avatarUrl = String(profile.avatarUrl || '').trim();
     const coverUrl = String(profile.coverUrl || '').trim();
+    const avatarAction = settingsRoot.querySelector('[data-settings-avatar-action]');
+    const coverAction = settingsRoot.querySelector('[data-settings-cover-action]');
+    if (avatarAction) avatarAction.textContent = avatarUrl ? 'Alterar foto' : 'Adicionar foto';
+    if (coverAction) coverAction.textContent = coverUrl ? 'Alterar capa' : 'Adicionar capa';
     if (profileAvatar) {
       profileAvatar.hidden = !avatarUrl;
       if (avatarUrl) profileAvatar.src = avatarUrl;
@@ -608,15 +724,6 @@
     }
   };
 
-  const syncPreferenceInputs = () => {
-    preferenceInputs.forEach((input) => {
-      const value = getSettingValue(input.dataset.settingsPreference);
-      if (typeof value !== 'boolean') return;
-      input.checked = value;
-      input.closest('.settings-list-item')?.classList.toggle('is-disabled', !value);
-    });
-  };
-
   const syncSettingsFieldInputs = () => {
     settingsFieldInputs.forEach((input) => {
       const value = getSettingValue(input.dataset.settingsField);
@@ -625,82 +732,22 @@
     });
   };
 
-  const maskPaymentKey = (value) => {
-    const raw = String(value || '').trim();
-    if (!raw) return 'Chave PIX não configurada.';
-    if (raw.length <= 6) return raw;
-    return `${raw.slice(0, 3)}•••${raw.slice(-3)}`;
-  };
-
-  const syncPaymentsSurface = () => {
-    const payments = settingsState.payments || {};
-    if (paymentSummary) {
-      const method = payments.preferredMethod || 'Cartão principal';
-      const receiptLabel = payments.autoReceipts ? 'comprovantes automáticos' : 'comprovantes manuais';
-      paymentSummary.textContent = `${method} · ${receiptLabel}`;
-    }
-    if (pixSummary) {
-      pixSummary.textContent = maskPaymentKey(payments.pixKey);
-    }
-  };
-
-  const syncAvailabilitySurface = () => {
-    const professional = settingsState.professional || {};
-    availabilitySummaries.forEach((summary) => {
-      const type = summary.dataset.settingsAvailabilitySummary;
-      if (type === 'receiveOrders') {
-        summary.textContent = professional.receiveOrders
-          ? 'Seu perfil aparece como disponível para orçamentos.'
-          : 'Seu perfil fica pausado para novas solicitações.';
-      }
-      if (type === 'urgentAvailability') {
-        summary.textContent = professional.urgentAvailability
-          ? 'Você aparece disponível para pedidos com prazo curto.'
-          : 'Pedidos urgentes ficam ocultos do seu perfil.';
-      }
-    });
-  };
-
   const syncSupportSurface = () => {
     const support = settingsState.support || {};
-    const channel = support.preferredChannel || DEFAULT_SETTINGS.support.preferredChannel;
-    const channelLabel = channel === DEFAULT_SETTINGS.support.preferredChannel ? 'Chat Kontrat' : channel;
     const topic = support.topic || 'Pedido ou orçamento';
     const hasMessage = Boolean(String(support.message || '').trim());
-
-    if (supportSummary) {
-      supportSummary.textContent = `${channelLabel} · ${topic}`;
-    }
 
     if (supportDraftSummary) {
       supportDraftSummary.textContent = hasMessage
         ? `Rascunho salvo para ${topic.toLowerCase()}.`
-        : 'Nenhum pedido de suporte salvo neste dispositivo.';
+        : 'Nenhum rascunho salvo.';
     }
-  };
-
-  const focusSettingsField = (path) => {
-    const target = settingsFieldInputs.find((input) => input.dataset.settingsField === path);
-    if (!target) return;
-    const panel = target.closest('[data-settings-panel]');
-    if (panel?.dataset.settingsPanel) activateTab(panel.dataset.settingsPanel, { scroll: false });
-    target.focus({ preventScroll: false });
   };
 
   const getPanelFields = (panelName) => {
     const panel = document.querySelector(`[data-settings-panel="${panelName}"]`);
     if (!panel) return [];
     return settingsFieldInputs.filter((input) => panel.contains(input));
-  };
-
-  const collectPanelFields = (panelName) => {
-    let changed = false;
-    getPanelFields(panelName).forEach((input) => {
-      const fieldPath = input.dataset.settingsField;
-      if (!fieldPath) return;
-      changed = setSettingValue(fieldPath, getInputValue(input)) || changed;
-    });
-    return changed;
   };
 
   const markPanelDirty = (input) => {
@@ -735,29 +782,38 @@
     else button.setAttribute('aria-label', originalAriaLabel);
   };
 
-  const setButtonSavedFeedback = (button) => {
+  const setButtonSavedFeedback = (button, label = 'Salvo') => {
     if (!button) return;
     restoreButtonPendingLabel(button);
     const originalLabel = button.dataset.settingsOriginalLabel || button.textContent.trim();
     button.dataset.settingsOriginalLabel = originalLabel;
-    button.textContent = 'Salvo';
+    button.textContent = label;
     button.setAttribute('data-action-state', 'success');
     button.setAttribute('aria-busy', 'false');
     window.setTimeout(() => {
+      if (button.dataset.actionState !== 'success' || button.textContent !== label) return;
       button.textContent = originalLabel;
       button.setAttribute('data-action-state', 'idle');
     }, 1200);
   };
 
   const savePanelSettings = async (panelName, button) => {
-    const changed = collectPanelFields(panelName);
-    const panel = document.querySelector(`[data-settings-panel="${panelName}"]`);
-    if (changed) await saveSettings();
-    panel?.setAttribute('data-settings-dirty', 'false');
-    syncPaymentsSurface();
-    syncAvailabilitySurface();
+    const fields = getPanelFields(panelName).map((input) => ({
+      input,
+      path: input.dataset.settingsField,
+      value: getInputValue(input)
+    }));
+    const panel = button.closest('[data-settings-panel]');
+    const saved = await saveSettings(fields);
+    let hasDraft = false;
+    fields.forEach(({ input, path, value }) => {
+      if (getInputValue(input) !== value) hasDraft = true;
+      else setInputValue(input, getSettingValue(path));
+    });
+    panel?.setAttribute('data-settings-dirty', String(hasDraft));
     syncSupportSurface();
-    setButtonSavedFeedback(button);
+    setButtonSavedFeedback(button, saved ? 'Salvo' : 'Sem alterações');
+    if (!saved) return;
     document.dispatchEvent(new CustomEvent('doke:settings-updated', {
       detail: {
         section: panelName,
@@ -779,38 +835,9 @@
       if (value === undefined) return;
       setInputValue(input, value);
     });
-    syncPaymentsSurface();
-    syncAvailabilitySurface();
     syncSupportSurface();
     document.querySelector(`[data-settings-panel="${panelName}"]`)?.setAttribute('data-settings-dirty', 'false');
   };
-
-  preferenceInputs.forEach((input) => {
-    input.addEventListener('change', async () => {
-      const preferencePath = input.dataset.settingsPreference;
-      if (!preferencePath) return;
-      const previousValue = getSettingValue(preferencePath);
-      const changed = setSettingValue(preferencePath, Boolean(input.checked));
-      input.closest('.settings-list-item')?.classList.toggle('is-disabled', !input.checked);
-      if (!changed) return;
-      try {
-        await saveSettings();
-      } catch (error) {
-        setSettingValue(preferencePath, previousValue);
-        input.checked = Boolean(previousValue);
-        input.closest('.settings-list-item')?.classList.toggle('is-disabled', !input.checked);
-        console.warn('[Doke] Não foi possível salvar a preferência.', error);
-        return;
-      }
-      document.dispatchEvent(new CustomEvent('doke:settings-updated', {
-        detail: {
-          path: preferencePath,
-          value: Boolean(input.checked),
-          settings: cloneSettings(settingsState)
-        }
-      }));
-    }, { signal });
-  });
 
   settingsFieldInputs.forEach((input) => {
     input.addEventListener('input', () => markPanelDirty(input), { signal });
@@ -822,6 +849,7 @@
       event.preventDefault();
       const panelName = normalizePanelName(button.dataset.settingsSavePanel);
       if (!panelName) return;
+      button.dataset.settingsOriginalLabel ||= button.textContent.trim();
       if (button.hasAttribute('data-action-state')) {
         setButtonSubmittingFeedback(button);
       } else {
@@ -832,6 +860,7 @@
         await savePanelSettings(panelName, button);
       } catch (error) {
         restoreButtonPendingLabel(button);
+        button.textContent = 'Tentar novamente';
         button.setAttribute('data-action-state', 'error');
         button.setAttribute('aria-busy', 'false');
         console.warn('[Doke] Não foi possível salvar a seção.', error);
@@ -847,13 +876,6 @@
       const panelName = normalizePanelName(button.dataset.settingsResetPanel);
       if (!panelName) return;
       resetPanelFields(panelName);
-    }, { signal });
-  });
-
-  focusFieldButtons.forEach((button) => {
-    button.addEventListener('click', (event) => {
-      event.preventDefault();
-      focusSettingsField(button.dataset.settingsFocusField);
     }, { signal });
   });
 
@@ -941,7 +963,6 @@
 
   const syncWorkspaceSettings = (settings, preserveDrafts) => {
     settingsState = mergeSettings(DEFAULT_SETTINGS, settings);
-    syncPreferenceInputs();
     if (preserveDrafts) {
       settingsFieldInputs.forEach((input) => {
         if (input.closest('[data-settings-dirty="true"]')) return;
@@ -950,8 +971,6 @@
     } else {
       syncSettingsFieldInputs();
     }
-    syncPaymentsSurface();
-    syncAvailabilitySurface();
     syncSupportSurface();
     syncSecuritySessionSurface();
   };
@@ -1095,6 +1114,8 @@
 
   let wasNarrow = isNarrowSettings();
   let resizeRaf = null;
+  window.addEventListener('focus', syncBrowserPermission, { signal });
+
   window.addEventListener('popstate', () => {
     const panelFromLocation = getPanelFromLocation();
     if (panelFromLocation) activateTab(panelFromLocation, { scroll: false, updateLocation: false });

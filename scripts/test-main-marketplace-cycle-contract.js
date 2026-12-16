@@ -75,6 +75,7 @@ const context = {
     href: 'http://localhost:4173/index.html'
   },
   Doke: {
+    runtimeConfig: { environment: 'local', ordersReadProvider: 'mock', ordersMockDevelopment: true },
     mockData: { load: () => Promise.resolve([]) }
   }
 };
@@ -118,6 +119,7 @@ function createReloadedDoke(user) {
     },
     location: context.location,
     Doke: {
+      runtimeConfig: context.Doke.runtimeConfig,
       mockData: { load: () => Promise.resolve([]) },
       session: { getCurrentUser: () => user }
     }
@@ -138,6 +140,7 @@ function createReloadedDoke(user) {
     const filename = path.join(projectRoot, relativePath);
     vm.runInContext(fs.readFileSync(filename, 'utf8'), reloadSandbox, { filename: relativePath });
   });
+  context.Doke.repositories.messages.readLocal().forEach(conversation => reloadSandbox.Doke.repositories.messages.save(conversation));
   return reloadSandbox.Doke;
 }
 
@@ -395,31 +398,26 @@ async function main() {
     if (String(event.detail && event.detail.message && event.detail.message.orderId || '') === String(raceOrder.id)) raceMessageSentEvents += 1;
   });
 
-  const originalSetItem = context.localStorage.setItem;
+  const originalMessages = Doke.services.messages;
   let injectConcurrentCancellation = true;
-  context.localStorage.setItem = (key, value) => {
-    originalSetItem(key, value);
-    if (!injectConcurrentCancellation || key !== 'doke.conversations.local.v1') return;
-    const persistedConversations = JSON.parse(String(value || '[]'));
-    const hasRaceProposal = persistedConversations.some((item) => String(item.orderId || '') === String(raceOrder.id)
-      && (item.messages || []).some((message) => isProposalMessage(message)));
-    if (!hasRaceProposal) return;
-    injectConcurrentCancellation = false;
-    const persistedOrders = JSON.parse(storage['doke.orders.local.v1'] || '[]');
-    const target = persistedOrders.find((item) => String(item.id || '') === String(raceOrder.id));
-    if (target) {
-      target.status = 'cancelled';
-      target.statusLabel = 'Pedido cancelado em outra sessão';
-      target.updatedAt = new Date().toISOString();
-      Doke.repositories.orders.writeLocal(persistedOrders);
+  Doke.services.messages = Object.assign({}, originalMessages, {
+    async sendMessage(...args) {
+      const message = await originalMessages.sendMessage(...args);
+      if (injectConcurrentCancellation && String(message.orderId) === String(raceOrder.id) && isProposalMessage(message)) {
+        injectConcurrentCancellation = false;
+        const target = await Doke.repositories.orders.getById(raceOrder.id);
+        await Doke.repositories.orders.saveMock({ ...target, status: 'cancelled', statusLabel: 'Pedido cancelado em outra sessão' });
+      }
+      return message;
     }
-  };
+  });
 
   await assertRejects(
     Doke.services.orders.submitProposal(raceOrder.id, { amount: 'R$ 190,00', installments: 'À vista' }),
     'Mudança concorrente de estado deveria impedir a conclusão da proposta.'
   );
-  context.localStorage.setItem = originalSetItem;
+  Doke.services.messages = originalMessages;
+  assert(!injectConcurrentCancellation, 'O teste deve executar a mudança concorrente antes da confirmação.');
   const raceConversationAfterRollback = getConversationByOrder(Doke, raceOrder.id);
   assert(!getProposal(raceConversationAfterRollback), 'Falha concorrente deveria remover a mensagem provisória da proposta.');
   assert(!getCharge(raceConversationAfterRollback), 'Rollback da proposta não deveria criar cobrança.');

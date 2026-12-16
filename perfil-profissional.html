@@ -24,7 +24,7 @@
     />
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
     <link
-      href="assets/css/pages/professional-profile-editor.css?v=20261214-botao-v1"
+      href="assets/css/pages/professional-profile-editor.css?v=20261215-barra-v1"
       rel="stylesheet"
     />
     <link
@@ -336,8 +336,8 @@
                   <span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
                 </div>
                 <div class="profile-skel-geom-profile-heading">
-                  <div class="profile-loading-heading-title"><span class="profile-loading-text"><span class="profile-loading-sizing">Nome profissional</span><span class="doke-page-hydration-skeleton__block profile-loading-label"></span></span></div>
                   <p class="profile-skel-geom-profile-heading__meta"><span class="profile-loading-text"><span class="profile-loading-sizing">@perfil · Salvador, BA</span><span class="doke-page-hydration-skeleton__block profile-loading-label"></span></span></p>
+                  <div class="profile-loading-heading-title"><span class="profile-loading-text"><span class="profile-loading-sizing">Nome profissional</span><span class="doke-page-hydration-skeleton__block profile-loading-label"></span></span></div>
                   <div class="profile-skel-geom-profile-badges">
                   </div>
                 </div>
@@ -432,12 +432,12 @@
                   </button>
                 </div>
                 <div class="profile-heading">
-                  <h1 data-professional-name="" id="profile-title">
-                    Perfil profissional
-                  </h1>
                   <p class="profile-heading__meta" data-professional-meta="">
                     Carregando informações…
                   </p>
+                  <h1 data-professional-name="" id="profile-title">
+                    Perfil profissional
+                  </h1>
                   <div aria-label="Selos do perfil" class="profile-badges">
                     <span
                       class="doke-badge doke-badge--verified"
@@ -612,6 +612,14 @@
                         </button>
                       </div>
                     </div>
+                    <button
+                      class="profile-service-management__statistics doke-btn doke-btn--tonal doke-btn--sm"
+                      type="button"
+                      data-quote-metrics-toggle
+                      aria-controls="profile-ad-statistics"
+                      aria-expanded="false"
+                      hidden
+                    >Estatísticas</button>
                     <a
                       class="profile-service-management__create doke-btn doke-btn--primary doke-btn--sm"
                       href="anunciar-servico.html"
@@ -620,32 +628,13 @@
                   </div>
                 </div>
                 <section
+                  id="profile-ad-statistics"
                   class="quote-template-metrics"
                   data-quote-template-metrics
                   hidden
                   aria-labelledby="quote-template-metrics-title"
                 >
-                  <header class="quote-template-metrics__header">
-                    <div class="quote-template-metrics__header-copy">
-                      <span class="quote-template-metrics__eyebrow"
-                        >Desempenho dos formulários</span
-                      >
-                      <h3 id="quote-template-metrics-title">
-                        Conversão por modelo
-                      </h3>
-                      <p>
-                        Acompanhe aplicações, formulários iniciados, conclusões
-                        e pedidos enviados sem expor as respostas dos clientes.
-                      </p>
-                    </div>
-                    <button
-                      class="doke-btn doke-btn--tonal doke-btn--sm"
-                      type="button"
-                      data-quote-metrics-refresh
-                    >
-                      Atualizar
-                    </button>
-                  </header>
+                  <h3 class="quote-template-metrics__title" id="quote-template-metrics-title">Estatísticas</h3>
                   <div
                     class="quote-template-metrics__state"
                     data-quote-metrics-loading
@@ -721,42 +710,30 @@
                       data-quote-metrics-sample
                       >Amostra inicial</span
                     >
+                    <div
+                      class="quote-template-metrics__list"
+                      data-quote-metrics-list
+                    ></div>
                     <section
                       class="quote-template-insights"
                       data-quote-smart-insights
                       hidden
                       aria-labelledby="quote-smart-insights-title"
                     >
-                      <header class="quote-template-insights__header">
-                        <div>
-                          <span class="quote-template-metrics__eyebrow"
-                            >Baseado nos seus dados</span
-                          >
-                          <h4 id="quote-smart-insights-title">
-                            Sugestões inteligentes
-                          </h4>
-                        </div>
-                        <span
-                          class="quote-template-insights__count"
-                          data-quote-smart-insights-count
-                          >0 oportunidades</span
-                        >
-                      </header>
-                      <p class="quote-template-insights__intro">
-                        As recomendações usam conversão, abandono e comparação
-                        entre seus formulários. Nenhuma mudança é aplicada
-                        automaticamente.
-                      </p>
-                      <div
-                        class="quote-template-insights__list"
-                        data-quote-smart-insights-list
-                      ></div>
+                      <h4 id="quote-smart-insights-title">Sugestões para seus formulários</h4>
+                      <p class="quote-template-insights__intro">Nenhuma mudança é aplicada automaticamente.</p>
+                      <div class="quote-template-insights__list" data-quote-smart-insights-list></div>
                     </section>
-                    <div
-                      class="quote-template-metrics__list"
-                      data-quote-metrics-list
-                    ></div>
                   </div>
+                  <footer class="quote-template-metrics__footer">
+                    <button
+                      class="doke-btn doke-btn--tonal doke-btn--sm"
+                      type="button"
+                      data-quote-metrics-refresh
+                    >
+                      Atualizar
+                    </button>
+                  </footer>
                 </section>
                 <div
                   class="doke-selection-bar"
@@ -843,18 +820,13 @@
                   aria-label="Gestão de publicações"
                   class="profile-owner-section-tools profile-owner-section-tools--island"
                 >
-                  <span>0 publicações</span>
+                  <span>Seu portfólio</span>
                   <div>
-                    <button disabled title="Em breve"
+                    <button data-portfolio-open disabled
                       class="profile-owner-mini-action doke-btn doke-btn--primary doke-btn--sm"
                       type="button"
                     >
-                      <span aria-hidden="true">+</span> Nova publicação</button
-                    ><button disabled title="Em breve"
-                      class="profile-owner-mini-action doke-btn doke-btn--tonal doke-btn--sm"
-                      type="button"
-                    >
-                      Gerenciar
+                      <span aria-hidden="true">+</span> Nova publicação
                     </button>
                   </div>
                 </div>
@@ -863,8 +835,11 @@
                   data-profile-empty-state="profile-posts"
                 >
                   <h3>Nenhuma publicação ainda</h3>
-                  <p>Em breve. Suas publicações profissionais aparecerão aqui.</p>
+                  <p>Publique uma foto de um trabalho para montar seu portfólio.</p>
                 </div>
+                <div class="profile-portfolio-grid" data-portfolio-list></div>
+                <p role="status" data-portfolio-status></p>
+                <button type="button" class="doke-btn doke-btn--tonal" data-portfolio-retry hidden>Tentar novamente</button>
               </section>
               <section
                 aria-label="Avaliações do profissional"
@@ -1058,6 +1033,59 @@
       hidden=""
       type="file"
     />
+    <dialog class="doke-system-dialog" data-portfolio-dialog aria-labelledby="portfolio-dialog-title">
+      <form class="doke-system-dialog__surface" novalidate>
+        <header class="doke-system-dialog__header">
+          <h2 class="doke-system-dialog__title" id="portfolio-dialog-title">Nova publicação</h2>
+        </header>
+        <input name="photo" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+        <div class="portfolio-preview" data-portfolio-preview hidden>
+          <img alt="" hidden>
+          <div class="portfolio-photo-stage">
+            <canvas role="img" aria-label="Prévia da foto selecionada"></canvas>
+          </div>
+          <div data-portfolio-crop hidden>
+            <small id="portfolio-pan-hint">Arraste a foto ou use as setas para enquadrar.</small>
+            <div class="portfolio-crop-fields">
+              <label>Formato
+                <select class="doke-input" name="cropFormat">
+                  <option value="original">Original</option>
+                  <option value="1">Quadrado (1:1)</option>
+                  <option value="0.8">Retrato (4:5)</option>
+                </select>
+              </label>
+              <label>Zoom <input name="cropZoom" type="range" min="1" max="3" step="0.05" value="1"></label>
+              <input name="cropX" type="hidden" value="50">
+              <input name="cropY" type="hidden" value="50">
+            </div>
+          </div>
+        </div>
+        <div class="portfolio-picker" data-portfolio-picker>
+          <span data-portfolio-picker-label>Arraste uma foto do trabalho aqui</span>
+          <button type="button" class="doke-btn doke-btn--tonal doke-btn--sm" data-portfolio-choose aria-describedby="portfolio-photo-hint">Selecionar foto</button>
+          <small id="portfolio-photo-hint">JPG, PNG ou WebP · até 5 MB</small>
+        </div>
+        <div data-portfolio-description hidden>
+        <label class="doke-system-dialog__field doke-field">
+          <span>Descrição do trabalho</span>
+          <textarea class="doke-textarea" name="description" rows="3" maxlength="500" aria-describedby="portfolio-description-count portfolio-visibility" placeholder="Conte o que você fez e qual foi o resultado." required></textarea>
+        </label>
+        <div class="portfolio-description-meta">
+          <small id="portfolio-visibility">Visível no perfil público.</small>
+          <small id="portfolio-description-count">0 / 500</small>
+        </div>
+        </div>
+        <p class="doke-system-dialog__message" role="status" data-portfolio-form-status></p>
+        <footer class="doke-system-dialog__actions">
+          <button type="button" class="doke-btn doke-btn--tonal" data-portfolio-cancel>Cancelar</button>
+          <button type="button" class="doke-btn doke-btn--primary" data-portfolio-next disabled>Avançar</button>
+          <button type="submit" class="doke-btn doke-btn--primary" hidden>Publicar</button>
+        </footer>
+      </form>
+    </dialog>
+    <script defer src="assets/js/repositories/professional-portfolio-repository.js"></script>
+    <script defer src="assets/js/components/publication-viewer.js?v=20261215-modal-v1"></script>
+    <script defer src="assets/js/pages/profile/professional-portfolio.js?v=20261215-portfolio-v11"></script>
     <dialog class="doke-system-dialog" data-professional-profile-editor="" aria-labelledby="professional-profile-editor-title">
     <form class="doke-system-dialog__surface doke-system-dialog__surface--wide" data-professional-profile-editor-form="" novalidate="">
       <header class="doke-system-dialog__header">
@@ -1066,14 +1094,16 @@
               <path d="M6 6l12 12M18 6 6 18"></path>
             </svg></button>
       </header>
-      <div class="doke-system-dialog__row">
+      <div class="doke-system-dialog__row professional-profile-editor__identity">
         <label class="doke-system-dialog__field doke-field doke-modal-field"><span>Nome profissional</span><input class="doke-input" type="text" data-professional-editor-field="name" maxlength="80" required></label>
         <label class="doke-system-dialog__field doke-field doke-modal-field"><span>Usuário</span><input class="doke-input" type="text" data-professional-editor-field="handle" maxlength="30" required></label>
         <label class="doke-system-dialog__field doke-field doke-modal-field"><span>Cidade</span><input class="doke-input" type="text" data-professional-editor-field="city" maxlength="60"></label>
         <label class="doke-system-dialog__field doke-field doke-modal-field"><span>Estado</span><input class="doke-input" type="text" data-professional-editor-field="state" maxlength="2" placeholder="BA"></label>
       </div>
+      <div class="doke-system-dialog__row professional-profile-editor__classification">
         <label class="doke-system-dialog__field doke-field doke-modal-field"><span>Categoria profissional</span><input class="doke-input" type="text" data-professional-editor-field="mainCategory" maxlength="80" required></label>
         <label class="doke-system-dialog__field doke-field doke-modal-field"><span>Especialidades</span><input class="doke-input" type="text" data-professional-editor-field="specialties" maxlength="180" required placeholder="Separe por vírgulas"></label>
+      </div>
         <label class="doke-system-dialog__field doke-field doke-modal-field"><span>Apresentação profissional</span><textarea class="doke-textarea" data-professional-editor-field="shortBio" maxlength="350" minlength="20" required rows="3"></textarea></label>
       <div class="doke-system-dialog__row">
         <label class="doke-system-dialog__field doke-field doke-modal-field"><span>Região de atendimento</span><input class="doke-input" type="text" data-professional-editor-field="serviceRegion" maxlength="140" required></label>
@@ -1101,7 +1131,7 @@
     <script src="assets/js/core/navigation-registry.js?v=20261213-lupa-v1"></script>
     <script
       defer=""
-      src="assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1"
+      src="assets/js/core/navigation-lifecycle.js?v=20261215-admin-workspace-v1"
     ></script>
     <script
       defer=""
@@ -1117,7 +1147,7 @@
     ></script>
     <script
       defer=""
-      src="assets/js/core/stable-shell-router.js?v=20261212-route-css-v1"
+      src="assets/js/core/stable-shell-router.js?v=20261215-admin-workspace-v1"
     ></script>
     <script
       defer=""
@@ -1236,7 +1266,7 @@
     ></script>
     <script
       defer=""
-      src="assets/js/core/page-bootstrap.js?v=20261214-marca-v2"
+      src="assets/js/core/page-bootstrap.js?v=20261215-admin-workspace-v1"
     ></script>
     <script
       defer=""
@@ -1280,23 +1310,23 @@
     ></script>
     <script
       defer
-      src="assets/js/repositories/quote-template-metrics-repository.js?v=20261210-metric-insert-r1"
+      src="assets/js/repositories/quote-template-metrics-repository.js?v=20261215-owner-dashboard-v1"
     ></script>
     <script
       defer
-      src="assets/js/services/quote-template-metrics-service.js?v=20260720-quote-template-smart-guidance-v1"
+      src="assets/js/services/quote-template-metrics-service.js?v=20261215-owner-dashboard-v1"
     ></script>
     <script
       defer=""
-      src="assets/js/pages/profile/professional-services-section.js?v=20261204-owner-card-v2"
+      src="assets/js/pages/profile/professional-services-section.js?v=20261215-status-anuncios-v1"
     ></script>
     <script
       defer
-      src="assets/js/pages/profile/profile-quote-template-metrics.js?v=20261214-marca-v2"
+      src="assets/js/pages/profile/profile-quote-template-metrics.js?v=20261215-estatisticas-v1"
     ></script>
     <script
       defer=""
-      src="assets/js/pages/professional-profile-experience.js?v=20261214-arroba-v1"
+      src="assets/js/pages/professional-profile-experience.js?v=20261215-portfolio-v2"
     ></script>
     <script
       defer=""

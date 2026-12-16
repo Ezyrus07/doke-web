@@ -458,10 +458,10 @@ body[data-page="comunidade-interna"] > .app-shell > .page > .chat-list-app-heade
 
   body[data-page="mensagens"]:not(.messages-thread-is-open) .messages-shell-content,
   body[data-page="comunidade-interna"]:not(.community-room-thread-is-open) .community-room-shell {
-    inline-size: var(--doke-page-rail, min(calc(100vw - 40px), 560px));
-    width: var(--doke-page-rail, min(calc(100vw - 40px), 560px));
-    max-inline-size: var(--doke-page-rail, min(calc(100vw - 40px), 560px));
-    max-width: var(--doke-page-rail, min(calc(100vw - 40px), 560px));
+    inline-size: 100%;
+    width: 100%;
+    max-inline-size: 100%;
+    max-width: 100%;
     block-size: auto;
     height: auto;
     min-block-size: calc(100dvh - var(--doke-header-height, 70px) - var(--mobile-bottom-nav-height, 78px));
@@ -518,10 +518,6 @@ body[data-page="comunidade-interna"] > .app-shell > .page > .chat-list-app-heade
    Scope: only the list/canal states on tablet portrait. The conversation/thread
    states remain owned by the chat workspace contract. */
 @media (min-width: 561px) and (max-width: 760px) {
-  body:is([data-page="mensagens"], [data-page="comunidade-interna"]):not(.messages-thread-is-open):not(.community-room-thread-is-open).has-global-header {
-    --doke-chat-list-rail: var(--doke-current-page-rail, var(--doke-page-rail));
-  }
-
   body:is([data-page="mensagens"], [data-page="comunidade-interna"]):not(.messages-thread-is-open):not(.community-room-thread-is-open).has-global-header
   > .app-shell > .page > .chat-list-app-header .page-header-context {
     display: inline-flex;
@@ -597,10 +593,6 @@ body[data-page="comunidade-interna"] > .app-shell > .page > .chat-list-app-heade
 
   body[data-page="mensagens"]:not(.messages-thread-is-open) .messages-shell-content,
   body[data-page="comunidade-interna"]:not(.community-room-thread-is-open) .community-room-shell {
-    inline-size: var(--doke-chat-list-rail, var(--doke-page-rail));
-    width: var(--doke-chat-list-rail, var(--doke-page-rail));
-    max-inline-size: var(--doke-chat-list-rail, var(--doke-page-rail));
-    max-width: var(--doke-chat-list-rail, var(--doke-page-rail));
     block-size: auto;
     height: auto;
     min-block-size: 0;

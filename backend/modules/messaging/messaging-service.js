@@ -178,6 +178,10 @@ async function createConversationForOrder(context, actor, orderId) {
     .insert(payload)
     .select(CONVERSATION_SELECT)
     .maybeSingle();
+  if (response && response.error && response.error.code === '23505') {
+    const concurrent = await readConversationByOrderId(supabase, order.id);
+    if (concurrent) return { conversation: normalizeConversation(concurrent), status: 'existing' };
+  }
   if (response && response.error) throw response.error;
   const conversation = response && response.data;
 

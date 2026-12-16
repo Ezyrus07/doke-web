@@ -4,11 +4,36 @@
  * Shared profile anatomy, owner controls live in components/profile; the editor is the system dialog.
  */
 @import url("../components/cards/selectable-card.css?v=20261213-selbar-v2");
-@import url("./profile-foundation.css?v=20261214-botao-v1");
+@import url("./profile-foundation.css?v=20261215-barra-v1");
 @import url("../components/profile/profile-owner-controls.css?v=20261208-visual-contract-v3");
-@import url("../components/overlays/system-dialog.css?v=20261214-editar-v2");
+@import url("../components/overlays/system-dialog.css?v=20261215-barra-v1");
 @import url("../components/cards/profile-service-owner-card.css?v=20261204-owner-card-v2");
-@import url("../components/quote-template-metrics.css?v=20261208-surface-contract-v4");
+@import url("../components/quote-template-metrics.css?v=20261215-estatisticas-v1");
+
+/* Keep related fields in one row when the editor has desktop space. */
+.professional-profile-editor__classification {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--space-3);
+}
+
+@media (min-width: 1024px) {
+  [data-professional-profile-editor] {
+    overflow: clip;
+  }
+
+  [data-professional-profile-editor-form] {
+    --doke-system-dialog-width: 820px;
+    scrollbar-width: none;
+  }
+
+  [data-professional-profile-editor-form] > .professional-profile-editor__identity {
+    grid-template-columns: minmax(0, 1.2fr) repeat(2, minmax(0, 1fr)) minmax(64px, .45fr);
+  }
+
+  [data-professional-profile-editor-form] > .professional-profile-editor__classification {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 
 /* First-paint authorization boundary. */
 html body[data-page="perfil-profissional"][data-profile-mode="owner-edit"]
@@ -93,6 +118,15 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-s
   margin-left: 0;
 }
 
+body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management__statistics {
+  flex: 0 0 auto;
+  min-height: var(--control-height-sm, 40px);
+}
+
+body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management__statistics[hidden] {
+  display: none;
+}
+
 body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management__create {
   flex: 0 0 auto;
   min-height: var(--control-height-sm, 40px);
@@ -113,6 +147,7 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-s
 
   body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management__actions {
     justify-content: space-between;
+    flex-wrap: wrap;
   }
 }
 
@@ -220,6 +255,11 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-a
     width: 100%;
   }
 
+  body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management__statistics {
+    margin-top: 8px;
+    min-height: 36px;
+  }
+
   body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management__create {
     position: absolute;
     top: 13px;
@@ -235,3 +275,132 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-a
 }
 
 /* v34 — bulk-selection command bar for owned ads */
+[data-portfolio-dialog] > form {
+  --doke-system-dialog-width: 560px;
+}
+
+.portfolio-picker:not([hidden]):has([data-portfolio-picker-label]:not([hidden])) {
+  display: grid;
+  justify-items: center;
+  gap: var(--doke-space-2, 8px);
+  padding: var(--doke-space-4, 16px);
+  text-align: center;
+  border: 1px dashed var(--color-border, #c8d7e6);
+  background: var(--color-surface-muted, #edf3f8);
+  border-radius: var(--k-radius-control, 10px);
+}
+
+.portfolio-picker:has([data-portfolio-picker-label]:not([hidden])) {
+  min-height: 160px;
+  align-content: center;
+}
+
+.portfolio-preview:not([hidden]) {
+  display: grid;
+  min-width: 0;
+  gap: var(--doke-space-2, 8px);
+}
+
+.portfolio-photo-stage {
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  background: var(--color-surface-muted, #edf3f8);
+  border-radius: var(--k-radius-control, 10px);
+}
+
+.portfolio-photo-stage canvas {
+  display: block;
+  max-width: 100%;
+  max-height: min(42dvh, 340px);
+  width: auto;
+  height: auto;
+  border-radius: 6px;
+}
+
+.portfolio-photo-stage canvas[data-can-pan] {
+  cursor: grab;
+  touch-action: none;
+}
+
+.portfolio-photo-stage canvas[data-can-pan]:active {
+  cursor: grabbing;
+}
+
+.portfolio-picker:has([data-portfolio-picker-label][hidden]) small {
+  display: none;
+}
+
+.portfolio-crop-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--doke-space-2, 8px);
+  margin-block-start: var(--doke-space-2, 8px);
+}
+
+.portfolio-crop-fields label {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.portfolio-crop-fields input[type="range"] {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--color-primary, #225788);
+}
+
+.portfolio-description-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+[data-portfolio-step="description"] .portfolio-photo-stage canvas {
+  max-height: min(30dvh, 250px);
+}
+
+[data-portfolio-step="description"] [data-portfolio-description] {
+  min-width: 0;
+}
+
+[data-portfolio-step="description"] .portfolio-description-meta {
+  margin-block-start: var(--doke-space-2, 8px);
+  color: var(--color-text-muted, #50647c);
+}
+
+@media (min-width: 761px) {
+  [data-portfolio-dialog] > [data-portfolio-step="description"] {
+    --doke-system-dialog-width: 960px;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    column-gap: var(--doke-space-4, 16px);
+  }
+
+  [data-portfolio-step="description"] > :is(.doke-system-dialog__header, .doke-system-dialog__message, .doke-system-dialog__actions) {
+    grid-column: 1 / -1;
+  }
+
+  [data-portfolio-step="description"] .portfolio-photo-stage {
+    --portfolio-stage-height: clamp(240px, 52dvh, 440px);
+    min-height: var(--portfolio-stage-height);
+    box-sizing: border-box;
+  }
+
+  [data-portfolio-step="description"] .portfolio-photo-stage canvas {
+    max-height: calc(var(--portfolio-stage-height) - 16px);
+  }
+
+  [data-portfolio-step="description"] textarea {
+    min-height: 9rem;
+  }
+
+  [data-portfolio-step="description"] > .doke-system-dialog__actions {
+    justify-content: flex-end;
+  }
+
+  [data-portfolio-step="description"] > .doke-system-dialog__actions > button {
+    flex: 0 1 auto;
+  }
+}

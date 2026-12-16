@@ -1209,6 +1209,7 @@
   function init() {
     refreshNodes();
     if (!root) return;
+    Doke.initAdminServiceModeration?.();
     if (!eventsBound) {
       bind();
       eventsBound = true;

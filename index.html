@@ -981,6 +981,19 @@
     </div>
   </section>
 
+  <dialog class="doke-system-dialog" data-professional-welcome aria-labelledby="professional-welcome-title" aria-describedby="professional-welcome-message">
+    <form class="doke-system-dialog__surface" method="dialog">
+      <header class="doke-system-dialog__header">
+        <h2 class="doke-system-dialog__title" id="professional-welcome-title">Parabéns! Você já é profissional na Kontrat</h2>
+        <button class="doke-close-button doke-icon-btn doke-icon-btn--flat" value="dismiss" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+      </header>
+      <p class="doke-system-dialog__message" id="professional-welcome-message">Sua verificação foi aprovada. Agora você pode publicar seus serviços.</p>
+      <footer class="doke-system-dialog__actions">
+        <button class="doke-btn doke-btn--tonal" value="dismiss" autofocus>Agora não</button>
+        <button class="doke-btn doke-btn--primary" value="publish">Anunciar meu serviço</button>
+      </footer>
+    </form>
+  </dialog>
   <section class="doke-system-dialog account-onboarding" data-account-onboarding data-onboarding-visibility="pending" hidden aria-hidden="true">
     <div class="doke-system-dialog__backdrop" aria-hidden="true"></div>
     <form class="doke-system-dialog__surface doke-system-dialog__surface--wide" data-account-onboarding-form role="dialog" aria-modal="true" aria-labelledby="account-onboarding-title">
@@ -1055,11 +1068,11 @@
   <script src="assets/js/core/rollout-guard.js?v=20260501-stage32-runtime-flags" defer></script>
 
   <script src="assets/js/core/navigation-registry.js?v=20261213-lupa-v1"></script>
-  <script src="assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1" defer></script>
+  <script src="assets/js/core/navigation-lifecycle.js?v=20261215-admin-workspace-v1" defer></script>
   <script src="assets/js/core/app.js?v=20261214-marca-v2" defer></script>
   <script src="assets/js/components/operational-event-toast.js?v=20261214-marca-v2" defer></script>
   <script src="assets/js/core/page-hydration.js?v=20261212-old-review-removed-v1" defer></script>
-  <script src="assets/js/core/stable-shell-router.js?v=20261212-route-css-v1" defer></script>
+  <script src="assets/js/core/stable-shell-router.js?v=20261215-admin-workspace-v1" defer></script>
   <script src="assets/js/repositories/services-repository.js?v=20261214-marca-v2"></script>
   <script src="assets/js/services/services-service.js?v=20261214-marca-v2"></script>
   <script src="assets/js/repositories/favorites-repository.js?v=20260728-search-a03-v1"></script>
@@ -1070,12 +1083,13 @@
   <script src="assets/js/pages/search-data.js?v=20261214-cep-v1"></script>
 <script src="assets/js/pages/home/filters.js?v=20261214-cep-v1"></script>
   <script src="assets/js/pages/home/search.js"></script>
-  <script src="assets/js/pages/home/before-after.js?v=20260628-route-scroll-v1"></script>
+  <script src="assets/js/components/publication-viewer.js?v=20261215-modal-v1"></script>
+  <script src="assets/js/pages/home/before-after.js?v=20261215-modal-v1"></script>
   <script src="assets/js/pages/home/workers.js?v=20260628-route-scroll-v1"></script>
   <script src="assets/js/pages/home/rail-scroll-state.js?v=20260807-ux-home-003-v1"></script>
   <script src="assets/js/pages/home/rail-scroll-controller.js?v=20260807-ux-home-003-v1"></script>
   <script src="assets/js/components/cep-dialog.js?v=20261214-cep-v1"></script>
-  <script src="assets/js/pages/home.js?v=20261214-cep-v1"></script>
+  <script src="assets/js/pages/home.js?v=20261215-boas-vindas-home-v1"></script>
   <script src="assets/js/services/mock-data-boundary.js?v=20260511-data-ready-v1" defer></script>
   <script src="assets/js/services/repository-boundary.js?v=20260511-data-ready-v1" defer></script>
   <script src="assets/js/services/mock-repository-provider.js?v=20260511-data-ready-v1" defer></script>
@@ -1116,7 +1130,7 @@
   <script src="assets/js/core/dom.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/core/events.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/core/view-state.js?v=20260501-stage31-domain-services" defer></script>
-  <script src="assets/js/core/page-bootstrap.js?v=20261214-marca-v2" defer></script>
+  <script src="assets/js/core/page-bootstrap.js?v=20261215-admin-workspace-v1" defer></script>
   <script src="assets/js/pages/index-data-controller.js?v=20261205-home-results-loading-r1" defer></script>
   <script src="assets/js/controllers/page-controller-registry.js?v=20261214-marca-v2" defer></script>
   <script src="assets/js/controllers/index-controller.js?v=20260501-stage31-domain-services" defer></script>

@@ -730,11 +730,13 @@
       var inactiveCount = countSource.filter(function (item) { return item.status === 'inactive'; }).length;
       var archivedCount = countSource.filter(function (item) { return item.status === 'archived'; }).length;
       if (options.owner) {
+        var unpublishedCount = countSource.length - activeCount - inactiveCount - archivedCount;
         count.textContent = countSource.length + (countSource.length === 1 ? ' anúncio' : ' anúncios');
         count.setAttribute('aria-label', [
           activeCount + (activeCount === 1 ? ' anúncio ativo' : ' anúncios ativos'),
           inactiveCount + (inactiveCount === 1 ? ' inativo' : ' inativos'),
-          archivedCount + (archivedCount === 1 ? ' arquivado' : ' arquivados')
+          archivedCount + (archivedCount === 1 ? ' arquivado' : ' arquivados'),
+          unpublishedCount + (unpublishedCount === 1 ? ' não publicado' : ' não publicados')
         ].join(', '));
       } else {
         count.textContent = activeCount + (activeCount === 1 ? ' anúncio ativo' : ' anúncios ativos');

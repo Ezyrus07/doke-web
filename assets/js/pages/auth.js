@@ -140,19 +140,23 @@ function resolvePostAuthTarget() {
   try {
     target = new URL(getPostAuthRedirect(), window.location.href);
   } catch (error) {
-    return fallback.href;
+    target = fallback;
   }
 
-  if (target.origin !== window.location.origin) return fallback.href;
+  if (target.origin !== window.location.origin) target = fallback;
 
   const pathname = target.pathname.toLowerCase();
   if (pathname.endsWith("/auth/login.html") ||
       pathname.endsWith("/auth/cadastro.html") ||
       pathname.endsWith("/auth/esqueci-senha.html")) {
-    return fallback.href;
+    target = fallback;
   }
 
-  return target.href;
+  const adminRoute = window.DokeAuth?.routes?.restrictAdminDestination(
+    target.pathname,
+    authService?.getAuthContext?.()
+  );
+  return adminRoute ? new URL(adminRoute, fallback).href : target.href;
 }
 
 function redirectAfterAuth() {

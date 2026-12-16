@@ -43,8 +43,8 @@ const productionPages = [
 for (const file of productionPages) {
   const html = read(file);
   const prefix = file.startsWith('auth/') ? '../' : '';
-  const lifecycleTag = `${prefix}assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1`;
-  const count = (html.match(/assets\/js\/core\/navigation-lifecycle\.js\?v=20260713-navigation-lifecycle-v1/g) || []).length;
+  const lifecycleTag = `${prefix}assets/js/core/navigation-lifecycle.js?v=20261215-admin-workspace-v1`;
+  const count = (html.match(/assets\/js\/core\/navigation-lifecycle\.js\?v=20261215-admin-workspace-v1/g) || []).length;
   if (count !== 1) errors.push(`${file}: expected exactly one lifecycle facade script, found ${count}`);
   if (!html.includes(lifecycleTag)) errors.push(`${file}: lifecycle facade path is invalid`);
 

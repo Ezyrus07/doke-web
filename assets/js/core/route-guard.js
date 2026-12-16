@@ -241,6 +241,14 @@
     root.location.replace(href);
   };
 
+  const getAdminWorkspaceRedirect = (path, context = getAuthContext()) => {
+    if (normalizeAccessState(context) !== 'active') return '';
+    const destination = ns.routes?.restrictAdminDestination(path, context);
+    if (!destination) return '';
+    const app = sameOriginUrl(getRedirects().app, 'index.html');
+    return new URL(destination, app).href;
+  };
+
   const evaluate = async (options = {}) => {
     if (!ns.routes || !ns.service) {
       return setDecision('pending', {
@@ -281,6 +289,13 @@
       sessionStatus: context.sessionStatus || 'anonymous',
       role: context.role || 'guest'
     };
+
+    const adminRedirect = getAdminWorkspaceRedirect(policy.route, context);
+    if (adminRedirect) {
+      setDecision('redirecting', Object.assign({}, detail, { reason: 'admin_workspace_required' }));
+      root.location.replace(adminRedirect);
+      return null;
+    }
 
     if (policy.type === 'public') return setDecision('authorized', detail);
 
@@ -327,6 +342,7 @@
     bind,
     getMode,
     getAuthContext,
+    getAdminWorkspaceRedirect,
     normalizeAccessState,
     renderAccessState,
     buildLoginUrl

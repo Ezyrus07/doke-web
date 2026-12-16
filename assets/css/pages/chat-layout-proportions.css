@@ -6,7 +6,6 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
   --chat-layout-rail: min(var(--doke-page-rail, 1360px), calc(100vw - 72px));
   --chat-layout-height: clamp(640px, calc(100dvh - 72px), 820px);
   --chat-sidebar-width-direct: clamp(370px, 28vw, 420px);
-  --chat-sidebar-width-community: clamp(350px, 26vw, 400px);
   --chat-panel-radius: 26px;
   --chat-panel-shadow: var(--doke-elevation-surface-hover);
   --chat-column-divider: rgba(31, 95, 174, 0.12);
@@ -42,10 +41,6 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .messages-app
   border-radius: var(--chat-panel-radius);
   background: #fff;
   box-shadow: var(--chat-panel-shadow);
-}
-
-body[data-page="comunidade-interna"] .community-room-layout {
-  grid-template-columns: var(--chat-sidebar-width-community) minmax(0, 1fr);
 }
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .messages-app > .messages-sidebar,
@@ -183,7 +178,6 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .messages-app
     --chat-layout-rail: min(var(--doke-page-rail, 1040px), calc(100vw - 44px));
     --chat-layout-height: clamp(620px, calc(100dvh - 72px), 790px);
     --chat-sidebar-width-direct: clamp(330px, 32vw, 390px);
-    --chat-sidebar-width-community: clamp(320px, 31vw, 380px);
   }
 }
 

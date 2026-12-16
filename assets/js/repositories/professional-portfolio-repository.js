@@ -1,0 +1,45 @@
+(function (root) {
+  'use strict';
+
+  function client() {
+    const api = root.DokeSupabase?.getClient();
+    if (!api) throw new Error('Serviço de publicações indisponível.');
+    return api;
+  }
+
+  const table = 'professional_portfolio_posts';
+  const bucket = 'professional-portfolio';
+  const pathFor = (ownerId, id) => ownerId + '/' + id;
+
+  async function list(ownerId) {
+    const api = client();
+    const { data, error } = await api.from(table).select('id, description')
+      .eq('professional_id', ownerId).order('published_at', { ascending: false })
+      .order('id', { ascending: false }).limit(24);
+    if (error) throw error;
+    if (!data.length) return [];
+    const paths = data.map(post => pathFor(ownerId, post.id));
+    const signed = await api.storage.from(bucket).createSignedUrls(paths, 3600);
+    if (signed.error) throw signed.error;
+    const urls = new Map(signed.data.map(photo => [photo.path, photo.signedUrl]));
+    return data.map(post => ({ ...post, photo: urls.get(pathFor(ownerId, post.id)) }));
+  }
+
+  async function publish(ownerId, draft) {
+    const api = client();
+    const { data, error } = await api.auth.getUser();
+    if (error || data.user?.id !== ownerId) throw new Error('Sessão profissional indisponível.');
+    const path = pathFor(ownerId, draft.id);
+    if (!draft.uploaded) {
+      const result = await api.storage.from(bucket).upload(path, draft.file, { contentType: draft.file.type });
+      if (result.error && String(result.error.statusCode) !== '409') throw result.error;
+      draft.uploaded = true;
+    }
+    const result = await api.from(table).insert({
+      id: draft.id, professional_id: ownerId, description: draft.description
+    });
+    if (result.error && result.error.code !== '23505') throw result.error;
+  }
+
+  root.DokeProfessionalPortfolioRepository = Object.freeze({ list, publish });
+})(window);

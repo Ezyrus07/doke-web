@@ -1,0 +1,40 @@
+/* Shared media-and-details layout used by the Home and profile viewers. */
+:where(.doke-publication-viewer) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+:where(.doke-publication-viewer__media, .doke-publication-viewer__content) {
+  min-width: 0;
+}
+
+@media (min-width: 761px) {
+  :where(.doke-publication-viewer) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+.doke-publication-viewer__native {
+  --doke-system-dialog-width: 880px;
+}
+
+.doke-publication-viewer__native .doke-publication-viewer {
+  gap: var(--doke-space-4, 16px);
+  align-items: start;
+}
+
+.doke-publication-viewer__native img:not([hidden]) {
+  display: block;
+  width: 100%;
+  max-height: 60dvh;
+  object-fit: contain;
+  border-radius: var(--doke-radius-card, 16px);
+  background: var(--color-surface-muted);
+}
+
+.doke-publication-viewer__native [data-publication-description] {
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

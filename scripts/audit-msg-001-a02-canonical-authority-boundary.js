@@ -37,14 +37,14 @@ assert.strictEqual(config.authorityClasses.realSessionPendingWriteAllowed, false
 Object.values(config.effects).forEach(function (value) { assert(value === 0 || value === false); });
 
 [
-  "return user && isUuid(user.id) ? 'remote-only' : 'fixture-memory'",
+  "return sawRemoteUser ? 'remote-only' : 'fixture-memory'",
   "error.code = 'DOKE_MESSAGES_REMOTE_AUTHORITY_UNAVAILABLE'",
   "if (authority === 'fixture-memory')",
-  "cacheAuthority = 'remote-only'",
   "return saveLocal(normalized, 'memory-only')",
   'persistentLocalAuthority: false',
   'pendingSynchronization: false'
 ].forEach(function (fragment) { assert(repository.includes(fragment), 'Repository missing MSG-A02 fragment: ' + fragment); });
+assert.match(repository, /cacheAuthority = ['"]remote-only['"]/);
 [
   'var local = readLocal();',
   "remote.forEach(function (item) { saveLocal(item, 'synced'); });",
@@ -85,7 +85,7 @@ assert.strictEqual(pkg.scripts['test:msg-001-a02-canonical-authority-boundary'],
   'staging reads: 0',
   'production changes: 0'
 ].forEach(function (fragment) { assert(docs.includes(fragment), 'MSG-A02 docs missing ' + fragment); });
-assert(workflow.includes('permissions:\n  contents: read'));
+assert.match(workflow, /^permissions:\r?\n  contents: read\r?$/m);
 assert(workflow.includes('npm run audit:msg-001-a02-canonical-authority-boundary'));
 assert(workflow.includes('npm run test:msg-001-a02-canonical-authority-boundary'));
 ['contents: write', 'secrets.', 'SUPABASE_ACCESS_TOKEN', 'SUPABASE_DB_PASSWORD', 'psql ', 'curl ', 'git push'].forEach(function (fragment) {

@@ -112,6 +112,7 @@
     if (avatarShell) avatarShell.setAttribute('aria-label', 'Avatar de ' + name);
     var quoteLink = document.querySelector('[data-profile-primary-action]');
     var ownerId = clean(profile.id || professionalProfile.userId);
+    window.DokeProfessionalPortfolio?.setProfile(ownerId, { author: username ? '@' + username : name });
     var reviewsSection = document.getElementById('profile-reviews');
     if (reviewsSection) {
       reviewsSection.dataset.professionalId = ownerId;

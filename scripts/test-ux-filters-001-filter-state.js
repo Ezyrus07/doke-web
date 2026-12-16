@@ -137,13 +137,18 @@ assert(
   searchDataSource.includes("source: 'empty-reset'"),
   'Draft clear and explicit applied reset must remain distinct operations.'
 );
-assert(
-  searchDataSource.includes('resolveCep(input)') &&
-  !searchDataSource.includes("createElement('script')") &&
-  !searchDataSource.includes('new Function') &&
-  !searchDataSource.includes('eval('),
-  'CEP must remain a local draft mutation and the authority must not introduce dynamic execution.'
-);
+const cepPath = require.resolve('../assets/js/components/cep-dialog.js');
+const cepDialogSource = fs.readFileSync(cepPath, 'utf8');
+const cepHandler = searchDataSource.match(/async function openCep\(trigger\) \{[\s\S]*?\n {4}\}/)?.[0] || '';
+assert.match(cepHandler, /DokeCepDialog\?\.open\(/);
+assert.match(cepHandler, /if \(!result \|\| signal\.aborted \|\| !ensure\(\)\) return;/);
+assert.match(cepHandler, /controller\.replaceDraft\(/);
+assert.doesNotMatch(cepHandler, /controller\.apply\(|dispatchSingleSearchCommit\(|loadResults\(/,
+  'The CEP dialog may update the draft, while only Apply may run a search.');
+for (const source of [searchDataSource, cepDialogSource]) {
+  assert.doesNotMatch(source, /createElement\(\s*['"]script['"]|new Function|\beval\s*\(/,
+    'Neither the filter authority nor the shared CEP dialog may execute dynamic code.');
+}
 assert(
   searchDataSource.includes('function scheduleArm()') &&
   searchDataSource.includes('root.setTimeout(arm, 0)') &&

@@ -19,6 +19,16 @@
   background: rgba(17, 36, 59, 0.45);
 }
 
+/* Keep the document scrollbar visible while containing gestures in the dialog. */
+.doke-system-dialog:modal,
+.doke-system-dialog:modal > .doke-system-dialog__surface {
+  overscroll-behavior: contain;
+}
+
+.doke-system-dialog:modal {
+  overflow: hidden;
+}
+
 .doke-system-dialog__surface {
   position: relative;
   display: grid;

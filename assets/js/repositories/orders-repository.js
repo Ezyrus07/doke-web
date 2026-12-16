@@ -377,6 +377,7 @@
       shift: raw.shift || 'Flexível',
       attachments: normalizeAttachments(raw.attachments),
       budget: budgetLabel,
+      budgetId: normalizeText(raw.budgetId || (raw.budget && typeof raw.budget === 'object' && raw.budget.id) || ''),
       detailBudget: serverAmount || raw.detailBudget || budgetLabel,
       nextAction: raw.nextAction || 'Acompanhar pedido',
       source: raw.source || 'budget'

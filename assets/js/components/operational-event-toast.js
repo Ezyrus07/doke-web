@@ -189,25 +189,6 @@
     try { root.sessionStorage.setItem(SESSION_DIGEST_KEY, signature); } catch (error) {}
   }
 
-  function shouldRenderSessionDigestInSidebar() {
-    try {
-      if (!root.matchMedia || !root.matchMedia('(min-width: 1025px)').matches) return false;
-      return Boolean(documentRef.querySelector('.app-shell > .sidebar [data-sidebar-quick-panel]'));
-    } catch (error) {
-      return false;
-    }
-  }
-
-  function shouldUseSidebarQuickAlert(event) {
-    try {
-      if (!event || ['orders', 'messages', 'notifications'].indexOf(event.category) === -1) return false;
-      if (!root.matchMedia || !root.matchMedia('(min-width: 1025px)').matches) return false;
-      return Boolean(documentRef.querySelector('.app-shell > .sidebar [data-sidebar-quick-chip]:not([hidden])'));
-    } catch (error) {
-      return false;
-    }
-  }
-
   function showSessionDigest() {
     var user = getCurrentUser();
     if (!isProfessionalSessionUser(user)) return null;
@@ -222,7 +203,6 @@
     if (getStoredSessionDigestSignature() === signature) return null;
     setStoredSessionDigestSignature(signature);
 
-    if (shouldRenderSessionDigestInSidebar()) return null;
     return renderToast(event);
   }
 
@@ -478,7 +458,6 @@
     markSeen(event);
 
     if (typeof Doke.syncOperationalBadges === 'function') Doke.syncOperationalBadges();
-    if (shouldUseSidebarQuickAlert(event)) return null;
 
     var region = ensureRegion();
     var toast = documentRef.createElement(event.targetUrl ? 'button' : 'div');

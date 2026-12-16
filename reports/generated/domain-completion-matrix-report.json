@@ -29,9 +29,9 @@
       "critical": 12
     },
     "activeHtmlPages": 29,
-    "repositories": 27,
+    "repositories": 28,
     "backendModules": 15,
-    "migrations": 206,
+    "migrations": 211,
     "packageScripts": 1033,
     "staging": {
       "publicTotal": 45,
@@ -221,7 +221,7 @@
       "id": "GOV-001",
       "name": "Governança, arquitetura e comando central",
       "maturity": 4,
-      "filesMatched": 1355,
+      "filesMatched": 1361,
       "sampleFiles": [
         "docs/ACTIVE-CONTRACTS-INDEX.md",
         "docs/API-ADAPTER-CONTRACT.md",
@@ -251,11 +251,11 @@
       ],
       "missingRequiredPaths": [],
       "signals": {
-        "localStorage": 358,
+        "localStorage": 355,
         "sessionStorage": 85,
-        "mock": 613,
-        "network": 291,
-        "directSupabase": 218,
+        "mock": 616,
+        "network": 294,
+        "directSupabase": 221,
         "todo": 39
       },
       "signalFiles": {
@@ -586,7 +586,7 @@
           },
           {
             "file": "scripts/test-main-marketplace-cycle-contract.js",
-            "count": 6
+            "count": 3
           },
           {
             "file": "scripts/test-messages-thread-order-context.js",
@@ -1530,7 +1530,7 @@
           },
           {
             "file": "scripts/test-main-marketplace-cycle-contract.js",
-            "count": 3
+            "count": 4
           },
           {
             "file": "scripts/test-msg-001-a03-server-command-boundary.js",
@@ -1546,11 +1546,11 @@
           },
           {
             "file": "scripts/test-order-cancellation-dispute-contract.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "scripts/test-order-charge-creation-contract.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "scripts/test-order-command-boundary-runtime.js",
@@ -1558,11 +1558,11 @@
           },
           {
             "file": "scripts/test-order-completion-release-contract.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "scripts/test-order-payment-hold-contract.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "scripts/test-order-proposal-approval-contract.js",
@@ -1574,11 +1574,11 @@
           },
           {
             "file": "scripts/test-order-review-contract.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "scripts/test-orders-role-reload-contract.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "scripts/test-pay-001-a01-authority-baseline.js",
@@ -1610,7 +1610,7 @@
           },
           {
             "file": "scripts/test-service-order-integration-contract.js",
-            "count": 5
+            "count": 1
           },
           {
             "file": "scripts/test-staging-frontend-authority-policy.js",
@@ -2100,7 +2100,7 @@
           },
           {
             "file": "scripts/test-msg-001-a05-attachment-lifecycle-runtime.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "scripts/test-msg-001-a07-command-reliability-runtime.js",
@@ -2185,6 +2185,14 @@
           {
             "file": "scripts/test-profile-write-contract.js",
             "count": 2
+          },
+          {
+            "file": "scripts/test-quote-template-conversion-metrics-contract.js",
+            "count": 1
+          },
+          {
+            "file": "scripts/test-quote-template-smart-recommendations-contract.js",
+            "count": 1
           },
           {
             "file": "scripts/test-real-auth-only-contract.js",
@@ -2638,7 +2646,7 @@
           },
           {
             "file": "scripts/test-msg-001-a05-attachment-lifecycle-runtime.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "scripts/test-msg-command-http-runtime.js",
@@ -2707,6 +2715,14 @@
           {
             "file": "scripts/test-profile-write-contract.js",
             "count": 2
+          },
+          {
+            "file": "scripts/test-quote-template-conversion-metrics-contract.js",
+            "count": 1
+          },
+          {
+            "file": "scripts/test-quote-template-smart-recommendations-contract.js",
+            "count": 1
           },
           {
             "file": "scripts/test-real-auth-only-contract.js",
@@ -2968,7 +2984,7 @@
       "id": "SEC-001",
       "name": "Segurança, RLS, grants e autoridade dos dados",
       "maturity": 4,
-      "filesMatched": 258,
+      "filesMatched": 263,
       "sampleFiles": [
         "backend/shared/auth/supabase-actor-resolver.js",
         "backend/shared/security/audit-event-contract.js",
@@ -3350,10 +3366,11 @@
       "id": "PROF-001",
       "name": "Perfis, onboarding profissional e KYC",
       "maturity": 4,
-      "filesMatched": 20,
+      "filesMatched": 22,
       "sampleFiles": [
         "assets/js/pages/profile/client-profile-editor.js",
         "assets/js/pages/profile/favorites-surface.js",
+        "assets/js/pages/profile/professional-portfolio.js",
         "assets/js/pages/profile/professional-services-section.js",
         "assets/js/pages/profile/profile-experience-core.js",
         "assets/js/pages/profile/profile-media-readiness.js",
@@ -3363,6 +3380,7 @@
         "assets/js/pages/verificacao-profissional.js",
         "assets/js/repositories/professional-applications-repository.js",
         "assets/js/repositories/professional-identity-verifications-repository.js",
+        "assets/js/repositories/professional-portfolio-repository.js",
         "assets/js/repositories/professional-profiles-repository.js",
         "assets/js/repositories/professional-quote-templates-repository.js",
         "assets/js/repositories/professional-verification-evidence-repository.js",
@@ -3378,8 +3396,8 @@
         "localStorage": 0,
         "sessionStorage": 0,
         "mock": 0,
-        "network": 30,
-        "directSupabase": 29,
+        "network": 34,
+        "directSupabase": 33,
         "todo": 1
       },
       "signalFiles": {
@@ -3402,6 +3420,10 @@
           {
             "file": "assets/js/repositories/professional-identity-verifications-repository.js",
             "count": 2
+          },
+          {
+            "file": "assets/js/repositories/professional-portfolio-repository.js",
+            "count": 4
           },
           {
             "file": "assets/js/repositories/professional-profiles-repository.js",
@@ -3440,6 +3462,10 @@
           {
             "file": "assets/js/repositories/professional-identity-verifications-repository.js",
             "count": 2
+          },
+          {
+            "file": "assets/js/repositories/professional-portfolio-repository.js",
+            "count": 4
           },
           {
             "file": "assets/js/repositories/professional-profiles-repository.js",
@@ -3642,7 +3668,7 @@
       "id": "SEARCH-001",
       "name": "Busca, descoberta, favoritos e ranking",
       "maturity": 4,
-      "filesMatched": 261,
+      "filesMatched": 266,
       "sampleFiles": [
         "assets/js/components/service-favorites-controller.js",
         "assets/js/pages/resultados-data-controller.js",
@@ -3804,8 +3830,8 @@
         "localStorage": 11,
         "sessionStorage": 0,
         "mock": 72,
-        "network": 27,
-        "directSupabase": 25,
+        "network": 29,
+        "directSupabase": 27,
         "todo": 2
       },
       "signalFiles": {
@@ -3889,7 +3915,7 @@
           },
           {
             "file": "backend/modules/orders/orders-service.js",
-            "count": 10
+            "count": 12
           }
         ],
         "directSupabase": [
@@ -3923,7 +3949,7 @@
           },
           {
             "file": "backend/modules/orders/orders-service.js",
-            "count": 10
+            "count": 12
           }
         ],
         "todo": [
@@ -4038,7 +4064,7 @@
       "id": "SCHED-001",
       "name": "Agenda, disponibilidade e execução do serviço",
       "maturity": 3,
-      "filesMatched": 1282,
+      "filesMatched": 1293,
       "sampleFiles": [
         "assets/js/pages/anunciar-servico.js",
         "assets/js/pages/pedidos/orders-action-panels.js",
@@ -4068,11 +4094,11 @@
       ],
       "missingRequiredPaths": [],
       "signals": {
-        "localStorage": 285,
+        "localStorage": 282,
         "sessionStorage": 75,
-        "mock": 352,
-        "network": 291,
-        "directSupabase": 225,
+        "mock": 355,
+        "network": 294,
+        "directSupabase": 228,
         "todo": 19
       },
       "signalFiles": {
@@ -4283,7 +4309,7 @@
           },
           {
             "file": "scripts/test-main-marketplace-cycle-contract.js",
-            "count": 6
+            "count": 3
           },
           {
             "file": "scripts/test-messages-thread-order-context.js",
@@ -4975,7 +5001,7 @@
           },
           {
             "file": "scripts/test-main-marketplace-cycle-contract.js",
-            "count": 3
+            "count": 4
           },
           {
             "file": "scripts/test-msg-001-a03-server-command-boundary.js",
@@ -4991,11 +5017,11 @@
           },
           {
             "file": "scripts/test-order-cancellation-dispute-contract.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "scripts/test-order-charge-creation-contract.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "scripts/test-order-command-boundary-runtime.js",
@@ -5003,11 +5029,11 @@
           },
           {
             "file": "scripts/test-order-completion-release-contract.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "scripts/test-order-payment-hold-contract.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "scripts/test-order-proposal-approval-contract.js",
@@ -5019,11 +5045,11 @@
           },
           {
             "file": "scripts/test-order-review-contract.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "scripts/test-orders-role-reload-contract.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "scripts/test-pay-001-a01-authority-baseline.js",
@@ -5055,7 +5081,7 @@
           },
           {
             "file": "scripts/test-service-order-integration-contract.js",
-            "count": 5
+            "count": 1
           },
           {
             "file": "scripts/test-staging-frontend-authority-policy.js",
@@ -5541,7 +5567,7 @@
           },
           {
             "file": "scripts/test-msg-001-a05-attachment-lifecycle-runtime.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "scripts/test-msg-001-a07-command-reliability-runtime.js",
@@ -5626,6 +5652,14 @@
           {
             "file": "scripts/test-profile-write-contract.js",
             "count": 2
+          },
+          {
+            "file": "scripts/test-quote-template-conversion-metrics-contract.js",
+            "count": 1
+          },
+          {
+            "file": "scripts/test-quote-template-smart-recommendations-contract.js",
+            "count": 1
           },
           {
             "file": "scripts/test-real-auth-only-contract.js",
@@ -6095,7 +6129,7 @@
           },
           {
             "file": "scripts/test-msg-001-a05-attachment-lifecycle-runtime.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "scripts/test-msg-command-http-runtime.js",
@@ -6164,6 +6198,14 @@
           {
             "file": "scripts/test-profile-write-contract.js",
             "count": 2
+          },
+          {
+            "file": "scripts/test-quote-template-conversion-metrics-contract.js",
+            "count": 1
+          },
+          {
+            "file": "scripts/test-quote-template-smart-recommendations-contract.js",
+            "count": 1
           },
           {
             "file": "scripts/test-real-auth-only-contract.js",
@@ -6387,8 +6429,8 @@
         "localStorage": 8,
         "sessionStorage": 0,
         "mock": 5,
-        "network": 54,
-        "directSupabase": 53,
+        "network": 53,
+        "directSupabase": 52,
         "todo": 2
       },
       "signalFiles": {
@@ -6424,7 +6466,7 @@
           },
           {
             "file": "assets/js/repositories/attachments-repository.js",
-            "count": 5
+            "count": 4
           },
           {
             "file": "assets/js/repositories/messages-repository.js",
@@ -6446,7 +6488,7 @@
           },
           {
             "file": "assets/js/repositories/attachments-repository.js",
-            "count": 5
+            "count": 4
           },
           {
             "file": "assets/js/repositories/messages-repository.js",
@@ -7501,8 +7543,8 @@
         "localStorage": 0,
         "sessionStorage": 0,
         "mock": 0,
-        "network": 7,
-        "directSupabase": 7,
+        "network": 4,
+        "directSupabase": 4,
         "todo": 0
       },
       "signalFiles": {
@@ -7512,13 +7554,13 @@
         "network": [
           {
             "file": "assets/js/repositories/quote-template-metrics-repository.js",
-            "count": 7
+            "count": 4
           }
         ],
         "directSupabase": [
           {
             "file": "assets/js/repositories/quote-template-metrics-repository.js",
-            "count": 7
+            "count": 4
           }
         ],
         "todo": []
@@ -8150,7 +8192,7 @@
       "id": "WEB-001",
       "name": "Fechamento do web, acessibilidade e performance",
       "maturity": 3,
-      "filesMatched": 927,
+      "filesMatched": 932,
       "sampleFiles": [
         "assets/css/components/README.md",
         "assets/css/components/actions/action-button.css",
@@ -8180,11 +8222,11 @@
       ],
       "missingRequiredPaths": [],
       "signals": {
-        "localStorage": 264,
+        "localStorage": 266,
         "sessionStorage": 94,
-        "mock": 251,
-        "network": 315,
-        "directSupabase": 291,
+        "mock": 250,
+        "network": 312,
+        "directSupabase": 288,
         "todo": 10
       },
       "signalFiles": {
@@ -8275,7 +8317,7 @@
           },
           {
             "file": "assets/js/pages/home.js",
-            "count": 7
+            "count": 6
           },
           {
             "file": "assets/js/pages/home/before-after.js",
@@ -8443,7 +8485,7 @@
           },
           {
             "file": "tests/e2e/stable-shell-transition-contract.spec.js",
-            "count": 1
+            "count": 4
           },
           {
             "file": "tests/e2e/wallet-financial-state-acceptance.spec.js",
@@ -8659,10 +8701,6 @@
           },
           {
             "file": "assets/js/pages/comunidade.js",
-            "count": 1
-          },
-          {
-            "file": "assets/js/pages/configuracoes.js",
             "count": 1
           },
           {
@@ -8933,7 +8971,7 @@
           },
           {
             "file": "assets/js/pages/configuracoes.js",
-            "count": 19
+            "count": 16
           },
           {
             "file": "assets/js/pages/detalhe-anuncio.js",
@@ -9045,7 +9083,7 @@
           },
           {
             "file": "assets/js/repositories/attachments-repository.js",
-            "count": 5
+            "count": 4
           },
           {
             "file": "assets/js/repositories/favorites-repository.js",
@@ -9076,6 +9114,10 @@
             "count": 2
           },
           {
+            "file": "assets/js/repositories/professional-portfolio-repository.js",
+            "count": 4
+          },
+          {
             "file": "assets/js/repositories/professional-profiles-repository.js",
             "count": 4
           },
@@ -9089,7 +9131,7 @@
           },
           {
             "file": "assets/js/repositories/quote-template-metrics-repository.js",
-            "count": 7
+            "count": 4
           },
           {
             "file": "assets/js/repositories/reviews-repository.js",
@@ -9327,7 +9369,7 @@
           },
           {
             "file": "assets/js/pages/configuracoes.js",
-            "count": 19
+            "count": 16
           },
           {
             "file": "assets/js/pages/detalhe-anuncio.js",
@@ -9439,7 +9481,7 @@
           },
           {
             "file": "assets/js/repositories/attachments-repository.js",
-            "count": 5
+            "count": 4
           },
           {
             "file": "assets/js/repositories/favorites-repository.js",
@@ -9466,6 +9508,10 @@
             "count": 2
           },
           {
+            "file": "assets/js/repositories/professional-portfolio-repository.js",
+            "count": 4
+          },
+          {
             "file": "assets/js/repositories/professional-profiles-repository.js",
             "count": 4
           },
@@ -9475,7 +9521,7 @@
           },
           {
             "file": "assets/js/repositories/quote-template-metrics-repository.js",
-            "count": 7
+            "count": 4
           },
           {
             "file": "assets/js/repositories/reviews-repository.js",
@@ -9631,7 +9677,7 @@
       "id": "APP-001",
       "name": "Aplicativos Android e iOS",
       "maturity": 0,
-      "filesMatched": 2982,
+      "filesMatched": 3000,
       "sampleFiles": [
         ".agents/skills/animation-vocabulary/SKILL.md",
         ".agents/skills/apple-design/SKILL.md",
@@ -9661,12 +9707,12 @@
       ],
       "missingRequiredPaths": [],
       "signals": {
-        "localStorage": 686,
+        "localStorage": 685,
         "sessionStorage": 197,
-        "mock": 949,
-        "network": 809,
-        "directSupabase": 687,
-        "todo": 94
+        "mock": 952,
+        "network": 811,
+        "directSupabase": 689,
+        "todo": 92
       },
       "signalFiles": {
         "localStorage": [
@@ -9780,7 +9826,7 @@
           },
           {
             "file": "assets/js/pages/home.js",
-            "count": 7
+            "count": 6
           },
           {
             "file": "assets/js/pages/home/before-after.js",
@@ -10232,7 +10278,7 @@
           },
           {
             "file": "scripts/test-main-marketplace-cycle-contract.js",
-            "count": 6
+            "count": 3
           },
           {
             "file": "scripts/test-messages-thread-order-context.js",
@@ -10556,7 +10602,7 @@
           },
           {
             "file": "tests/e2e/stable-shell-transition-contract.spec.js",
-            "count": 1
+            "count": 4
           },
           {
             "file": "tests/e2e/wallet-financial-state-acceptance.spec.js",
@@ -11043,10 +11089,6 @@
             "count": 1
           },
           {
-            "file": "assets/js/pages/configuracoes.js",
-            "count": 1
-          },
-          {
             "file": "assets/js/pages/pedidos/orders-details.js",
             "count": 13
           },
@@ -11172,7 +11214,7 @@
           },
           {
             "file": "config/domain-completion-matrix.json",
-            "count": 11
+            "count": 13
           },
           {
             "file": "config/e2e-lanes.json",
@@ -11188,7 +11230,7 @@
           },
           {
             "file": "configuracoes.html",
-            "count": 2
+            "count": 1
           },
           {
             "file": "detalhe-anuncio.html",
@@ -11732,7 +11774,7 @@
           },
           {
             "file": "scripts/test-main-marketplace-cycle-contract.js",
-            "count": 3
+            "count": 4
           },
           {
             "file": "scripts/test-msg-001-a03-server-command-boundary.js",
@@ -11748,11 +11790,11 @@
           },
           {
             "file": "scripts/test-order-cancellation-dispute-contract.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "scripts/test-order-charge-creation-contract.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "scripts/test-order-command-boundary-runtime.js",
@@ -11760,11 +11802,11 @@
           },
           {
             "file": "scripts/test-order-completion-release-contract.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "scripts/test-order-payment-hold-contract.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "scripts/test-order-proposal-approval-contract.js",
@@ -11776,11 +11818,11 @@
           },
           {
             "file": "scripts/test-order-review-contract.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "scripts/test-orders-role-reload-contract.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "scripts/test-pay-001-a01-authority-baseline.js",
@@ -11812,7 +11854,7 @@
           },
           {
             "file": "scripts/test-service-order-integration-contract.js",
-            "count": 5
+            "count": 1
           },
           {
             "file": "scripts/test-staging-frontend-authority-policy.js",
@@ -12102,7 +12144,7 @@
           },
           {
             "file": "assets/js/pages/configuracoes.js",
-            "count": 19
+            "count": 16
           },
           {
             "file": "assets/js/pages/detalhe-anuncio.js",
@@ -12214,7 +12256,7 @@
           },
           {
             "file": "assets/js/repositories/attachments-repository.js",
-            "count": 5
+            "count": 4
           },
           {
             "file": "assets/js/repositories/favorites-repository.js",
@@ -12245,6 +12287,10 @@
             "count": 2
           },
           {
+            "file": "assets/js/repositories/professional-portfolio-repository.js",
+            "count": 4
+          },
+          {
             "file": "assets/js/repositories/professional-profiles-repository.js",
             "count": 4
           },
@@ -12258,7 +12304,7 @@
           },
           {
             "file": "assets/js/repositories/quote-template-metrics-repository.js",
-            "count": 7
+            "count": 4
           },
           {
             "file": "assets/js/repositories/reviews-repository.js",
@@ -12362,7 +12408,7 @@
           },
           {
             "file": "backend/modules/orders/orders-service.js",
-            "count": 10
+            "count": 12
           },
           {
             "file": "backend/modules/payments/payment-reconciliation-executor-trust.js",
@@ -12830,7 +12876,7 @@
           },
           {
             "file": "scripts/test-msg-001-a05-attachment-lifecycle-runtime.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "scripts/test-msg-001-a07-command-reliability-runtime.js",
@@ -12915,6 +12961,14 @@
           {
             "file": "scripts/test-profile-write-contract.js",
             "count": 2
+          },
+          {
+            "file": "scripts/test-quote-template-conversion-metrics-contract.js",
+            "count": 1
+          },
+          {
+            "file": "scripts/test-quote-template-smart-recommendations-contract.js",
+            "count": 1
           },
           {
             "file": "scripts/test-real-auth-only-contract.js",
@@ -13352,7 +13406,7 @@
           },
           {
             "file": "assets/js/pages/configuracoes.js",
-            "count": 19
+            "count": 16
           },
           {
             "file": "assets/js/pages/detalhe-anuncio.js",
@@ -13464,7 +13518,7 @@
           },
           {
             "file": "assets/js/repositories/attachments-repository.js",
-            "count": 5
+            "count": 4
           },
           {
             "file": "assets/js/repositories/favorites-repository.js",
@@ -13491,6 +13545,10 @@
             "count": 2
           },
           {
+            "file": "assets/js/repositories/professional-portfolio-repository.js",
+            "count": 4
+          },
+          {
             "file": "assets/js/repositories/professional-profiles-repository.js",
             "count": 4
           },
@@ -13500,7 +13558,7 @@
           },
           {
             "file": "assets/js/repositories/quote-template-metrics-repository.js",
-            "count": 7
+            "count": 4
           },
           {
             "file": "assets/js/repositories/reviews-repository.js",
@@ -13576,7 +13634,7 @@
           },
           {
             "file": "backend/modules/orders/orders-service.js",
-            "count": 10
+            "count": 12
           },
           {
             "file": "backend/modules/payments/payment-reconciliation-executor-trust.js",
@@ -13908,7 +13966,7 @@
           },
           {
             "file": "scripts/test-msg-001-a05-attachment-lifecycle-runtime.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "scripts/test-msg-command-http-runtime.js",
@@ -13977,6 +14035,14 @@
           {
             "file": "scripts/test-profile-write-contract.js",
             "count": 2
+          },
+          {
+            "file": "scripts/test-quote-template-conversion-metrics-contract.js",
+            "count": 1
+          },
+          {
+            "file": "scripts/test-quote-template-smart-recommendations-contract.js",
+            "count": 1
           },
           {
             "file": "scripts/test-real-auth-only-contract.js",
@@ -14287,10 +14353,6 @@
           {
             "file": "config/domain-completion-matrix.json",
             "count": 1
-          },
-          {
-            "file": "configuracoes.html",
-            "count": 2
           },
           {
             "file": "docs/API-ADAPTER-CONTRACT.md",

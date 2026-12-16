@@ -240,7 +240,8 @@
     if (list.length > maxFiles) throw new Error('Envie no máximo ' + maxFiles + ' arquivos por vez.');
     list.forEach(function (file) {
       if (!file) throw new Error('Um dos anexos selecionados é inválido.');
-      if (Number(file.size || 0) > MAX_FILE_SIZE) throw new Error('O arquivo “' + (file.name || 'anexo') + '” ultrapassa o limite de 10 MB.');
+      if (!Number.isSafeInteger(file.size) || file.size <= 0) throw new Error('Um dos anexos selecionados está vazio ou é inválido.');
+      if (file.size > MAX_FILE_SIZE) throw new Error('O arquivo “' + (file.name || 'anexo') + '” ultrapassa o limite de 10 MB.');
       var type = normalizeText(file.type).split(';')[0];
       if (options.allowAudio === true && AUDIO_TYPES.indexOf(type) !== -1) return;
       if (ALLOWED_TYPES.indexOf(type) === -1) throw new Error('O formato de “' + (file.name || 'anexo') + '” não é permitido.');
@@ -305,7 +306,9 @@
   function createSignedUrls(client, attachment, options, scope) {
     var normalized = normalizeAttachment(attachment);
     if (!normalized || !normalized.path || !client || !client.storage) return Promise.resolve(normalized);
-    var ttl = Number(options && options.expiresIn) || signedUrlTtl();
+    var requestedTtl = Number(options && options.expiresIn);
+    var ttl = Number.isInteger(requestedTtl) && requestedTtl >= 60 && requestedTtl <= 900
+      ? requestedTtl : signedUrlTtl();
     var task;
     if (scope) {
       assertSigningAccount(scope);
@@ -355,14 +358,16 @@
       p_files: files.map(function (file) {
         return {
           name: normalizeText(file.name),
-          type: normalizeText(file.type),
+          type: normalizeText(file.type).split(';')[0],
           size: Number(file.size || 0)
         };
       })
     }).then(function (result) {
       var uploads = result && Array.isArray(result.uploads) ? result.uploads : [];
       if (uploads.length !== files.length) {
-        throw createAuthorityError('DOKE_ATTACHMENTS_UPLOAD_INTENT_INCOMPLETE', 'O servidor não preparou todos os anexos.');
+        return abandonPreparedUploads(uploads).then(function () {
+          throw createAuthorityError('DOKE_ATTACHMENTS_UPLOAD_INTENT_INCOMPLETE', 'O servidor não preparou todos os anexos.');
+        });
       }
       return uploads;
     });
@@ -385,10 +390,15 @@
     catch (error) { return Promise.reject(error); }
 
     var prepared = [];
-    return prepareRemoteUploads(source, resourceId, files).then(function (uploads) {
+    var confirmed = false;
+    var scope = observeSigningAccount();
+    return verifySigningSession(client, scope).then(function () {
+      return prepareRemoteUploads(source, resourceId, files);
+    }).then(function (uploads) {
       prepared = uploads;
       return uploads.reduce(function (chain, upload, index) {
         return chain.then(function (completed) {
+          assertSigningAccount(scope);
           var file = files[index];
           var bucketName = normalizeText(upload.bucket) || BUCKET;
           var objectPath = normalizeText(upload.path);
@@ -399,7 +409,7 @@
             throw createAuthorityError('DOKE_ATTACHMENTS_SIGNED_UPLOAD_UNAVAILABLE');
           }
           return Promise.resolve(bucket.uploadToSignedUrl(objectPath, token, file, {
-            contentType: normalizeText(file.type),
+            contentType: normalizeText(file.type).split(';')[0],
             cacheControl: '3600'
           })).then(function (result) {
             if (result && result.error) throw result.error;
@@ -409,18 +419,27 @@
         });
       }, Promise.resolve([]));
     }).then(function () {
-      return invokeAttachmentAction('confirm_transaction_attachment_uploads', {
+      assertSigningAccount(scope);
+      var params = {
         p_attachment_ids: prepared.map(function (item) {
           return normalizeText(item.attachmentId || item.lifecycleId || item.id);
         })
+      };
+      return invokeAttachmentAction('confirm_transaction_attachment_uploads', params).catch(function (error) {
+        var status = Number(error && (error.status || error.statusCode || error.context && error.context.status));
+        if (status > 0 && status < 500) throw error;
+        assertSigningAccount(scope);
+        return invokeAttachmentAction('confirm_transaction_attachment_uploads', params);
       });
     }).then(function (result) {
       var items = result && Array.isArray(result.items) ? result.items : [];
       if (items.length !== files.length) {
         throw createAuthorityError('DOKE_ATTACHMENTS_CONFIRMATION_INCOMPLETE');
       }
+      confirmed = true;
+      assertSigningAccount(scope);
       return Promise.all(items.map(function (item) {
-        return createSignedUrls(client, normalizeAttachment({
+        var attachment = normalizeAttachment({
           id: item.attachmentId || item.id,
           lifecycleId: item.attachmentId || item.id,
           name: item.name,
@@ -433,7 +452,11 @@
           uploadedBy: item.uploadedBy,
           retentionState: item.status || 'uploaded',
           syncStatus: 'synced'
-        }));
+        });
+        return createSignedUrls(client, attachment, null, scope).catch(function () {
+          assertSigningAccount(scope);
+          return attachment;
+        });
       }));
     }).then(function (items) {
       lastRemoteError = null;
@@ -441,80 +464,12 @@
       return items;
     }).catch(function (error) {
       recordRemoteError(error, 'upload');
+      if (confirmed || observeSigningAccount().revision !== scope.revision) throw error;
       return abandonPreparedUploads(prepared).then(function () { throw error; });
     });
   }
 
-  var DIRECT_EXTENSION_BY_TYPE = Object.freeze({
-    'image/jpeg': 'jpg',
-    'image/png': 'png',
-    'image/webp': 'webp',
-    'image/gif': 'gif',
-    'application/pdf': 'pdf',
-    'audio/webm': 'webm',
-    'audio/mp4': 'm4a',
-    'audio/ogg': 'ogg',
-    'audio/mpeg': 'mp3'
-  });
   var AUDIO_TYPES = Object.freeze(['audio/webm', 'audio/mp4', 'audio/ogg', 'audio/mpeg']);
-
-  function createObjectId() {
-    if (root.crypto && typeof root.crypto.randomUUID === 'function') return root.crypto.randomUUID();
-    return 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, function () { return Math.floor(Math.random() * 16).toString(16); });
-  }
-
-  // Conversas: o arquivo vai direto ao armazenamento privado, no caminho
-  // conversations/<conversa>/<usuário>/<id>.<ext>, que a política do bucket já limita aos
-  // participantes. O servidor confere caminho, tipo e tamanho reais ao receber a mensagem.
-  // Sem o lifecycle, o arquivo vai direto para a pasta do recurso e de quem envia; a política do
-  // bucket só aceita participantes. Vale para a conversa e para o pedido.
-  function uploadFilesDirect(source, resourceId, files) {
-    var user = getSessionUser();
-    var actor = user && isUuid(user.id) ? normalizeText(user.id).toLowerCase() : '';
-    var client = getSupabaseClient();
-    if (!actor || !isUuid(resourceId) || !client || !client.storage) {
-      return Promise.reject(createAuthorityError());
-    }
-    var scope = observeSigningAccount();
-    var folder = source + 's/' + normalizeText(resourceId).toLowerCase() + '/' + actor;
-    var bucket = client.storage.from(BUCKET);
-    return files.reduce(function (chain, file) {
-      return chain.then(function (done) {
-        var contentType = normalizeText(file.type).split(';')[0];
-        var extension = DIRECT_EXTENSION_BY_TYPE[contentType];
-        if (!extension) throw new Error('Envie uma foto (JPG, PNG, WebP ou GIF)' + (source === 'order' ? ' ou um PDF.' : ', um PDF ou um áudio.'));
-        var objectPath = folder + '/' + createObjectId() + '.' + extension;
-        return Promise.resolve(bucket.upload(objectPath, file, {
-          contentType: contentType,
-          cacheControl: '3600',
-          upsert: false
-        })).then(function (result) {
-          if (result && result.error) throw new Error('Não foi possível enviar o arquivo. Tente novamente.');
-          return createSignedUrls(client, normalizeAttachment({
-            name: file.name,
-            type: contentType,
-            size: file.size,
-            bucket: BUCKET,
-            path: objectPath,
-            source: source,
-            resourceId: resourceId,
-            uploadedBy: actor,
-            syncStatus: 'synced'
-          }), null, scope);
-        }).then(function (item) {
-          done.push(item);
-          return done;
-        });
-      });
-    }, Promise.resolve([])).then(function (items) {
-      lastRemoteError = null;
-      setProviderState('supabase-private');
-      return items;
-    }).catch(function (error) {
-      recordRemoteError(error, 'upload');
-      throw error;
-    });
-  }
 
   function uploadFiles(source, resourceId, files, options) {
     var list;
@@ -525,12 +480,7 @@
       setProviderState('fixture-memory');
       return createFixtureAttachments(list, source, resourceId);
     }
-    var normalizedSource = normalizeSource(source);
-    var config = root.DOKE_SUPABASE_CONFIG || {};
-    if (config.attachmentLifecycleEnabled !== true) {
-      return uploadFilesDirect(normalizedSource, resourceId, list);
-    }
-    return uploadRemoteFiles(normalizedSource, resourceId, list);
+    return uploadRemoteFiles(normalizeSource(source), resourceId, list);
   }
 
   // Arquivos do pedido: uma subpasta por quem enviou. O servidor só devolve o que a pessoa pode ver.

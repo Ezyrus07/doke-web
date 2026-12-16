@@ -2,7 +2,9 @@
   'use strict';
 
   var Doke = window.Doke || (window.Doke = {});
-  var root = null;
+  var loading = null;
+  var dashboard = null;
+  var eventsBound = false;
   var list = null;
   var countNodes = [];
   var queueItems = [];
@@ -37,13 +39,6 @@
     if (mode === 'custom') return 'Formulário personalizado';
     if (mode === 'disabled') return 'Somente conversa';
     return 'Modelo Kontrat';
-  }
-
-  function changeClassLabel(value) {
-    var key = clean(value).toLowerCase();
-    if (key === 'critical') return 'Alteração crítica';
-    if (key === 'minor') return 'Alteração menor';
-    return 'Alteração relevante';
   }
 
   function sourceLabel(value) {
@@ -117,8 +112,11 @@
 
     var actions = document.createElement('div');
     actions.className = 'admin-service-review__actions';
-    var badge = appendText(actions, 'span', 'admin-service-review__badge', changeClassLabel(item.changeClass));
-    badge.dataset.tone = clean(item.changeClass) || 'major';
+    var classification = Doke.serviceReviewPresentation.describe(item);
+    if (!classification.firstPublication) {
+      var badge = appendText(actions, 'span', 'admin-service-review__badge', classification.label);
+      badge.dataset.tone = classification.tone;
+    }
     actions.appendChild(createButton('Analisar anúncio', 'details', 'doke-btn--outline'));
 
     card.appendChild(details);
@@ -142,39 +140,34 @@
     queueItems.forEach(function (item) { list.appendChild(createCard(item)); });
   }
 
-  function renderLoading() {
-    if (!list) return;
-    list.replaceChildren();
-    var loading = document.createElement('div');
-    loading.setAttribute('role', 'status');
-    appendText(loading, 'span', 'admin-hydration__status', 'Carregando anúncios em análise');
-    var panel = document.createElement('div');
-    panel.className = 'admin-hydration__panel';
-    panel.setAttribute('aria-hidden', 'true');
-    for (var index = 0; index < 3; index += 1) {
-      appendText(panel, 'span', 'doke-skeleton-line', '');
-    }
-    loading.appendChild(panel);
-    list.appendChild(loading);
+  function renderError() {
+    var error = document.createElement('div');
+    error.className = 'admin-service-review__empty';
+    appendText(error, 'strong', '', 'Não foi possível carregar os anúncios');
+    error.appendChild(createButton('Tentar novamente', 'retry', 'doke-btn--secondary'));
+    list.replaceChildren(error);
   }
 
   function load(force) {
+    if (!list || !list.isConnected || !dashboard || dashboard.hidden) return Promise.resolve();
     if (loadPromise && !force) return loadPromise;
     var repo = repository();
-    if (!repo || typeof repo.listQueue !== 'function') {
-      render([]);
-      return Promise.reject(new Error('A autoridade de moderação de anúncios não está disponível.'));
-    }
-    renderLoading();
-    loadPromise = Promise.resolve(repo.listQueue()).then(function (items) {
-      render(Array.isArray(items) ? items : []);
-      return items;
-    }).catch(function (error) {
-      render([]);
-      showToast(error && error.message || 'Não foi possível carregar os anúncios em análise.');
-      throw error;
-    }).finally(function () { loadPromise = null; });
-    return loadPromise;
+    list.replaceChildren(loading);
+    var target = list;
+    var request = Promise.resolve().then(function () {
+      if (!repo || typeof repo.listQueue !== 'function') {
+        throw new Error('A autoridade de moderação de anúncios não está disponível.');
+      }
+      return repo.listQueue();
+    }).then(function (items) {
+      if (target === list && target.isConnected && !dashboard.hidden && loadPromise === request) render(items);
+    }).catch(function () {
+      if (target === list && target.isConnected && !dashboard.hidden && loadPromise === request) renderError();
+    }).finally(function () {
+      if (loadPromise === request) loadPromise = null;
+    });
+    loadPromise = request;
+    return request;
   }
 
   function reviewDetailUrl(versionId) {
@@ -199,6 +192,10 @@
         var card = actionButton.closest('[data-version-id]');
         var versionId = clean(card && card.dataset.versionId);
         var action = clean(actionButton.dataset.adminServiceReviewAction);
+        if (action === 'retry') {
+          load();
+          return;
+        }
         if (!versionId) return;
         if (action === 'details') {
           openReviewPage(versionId).catch(function (error) { showToast(error && error.message || 'Não foi possível abrir a análise.'); });
@@ -207,28 +204,30 @@
       }
     });
 
-    document.addEventListener('doke:service-review-submitted', function () { load(true).catch(function () {}); });
-  }
-
-  function observeDashboard() {
-    var dashboard = document.querySelector('[data-admin-dashboard]');
-    if (!dashboard) return;
-    function sync() {
-      if (!dashboard.hidden) load().catch(function () {});
-    }
-    observer = new MutationObserver(sync);
-    observer.observe(dashboard, { attributes: true, attributeFilter: ['hidden'] });
-    sync();
+    document.addEventListener('doke:service-review-submitted', function () { load(true); });
   }
 
   function init() {
-    root = document.querySelector('[data-admin-service-reviews]');
-    list = root;
+    var nextList = document.querySelector('[data-admin-service-reviews]');
+    if (nextList === list) return;
+    if (observer) observer.disconnect();
+    list = nextList;
+    loadPromise = null;
+    dashboard = list && list.closest('[data-admin-dashboard]');
+    loading = list && list.querySelector('[data-admin-service-review-loading]');
+    if (!dashboard || !loading) return;
+
     countNodes = Array.prototype.slice.call(document.querySelectorAll('[data-admin-stat="service-reviews"]'));
-    if (!root) return;
-    bind();
-    observeDashboard();
+    if (!eventsBound) {
+      bind();
+      eventsBound = true;
+    }
+    observer = new MutationObserver(function () { load(); });
+    observer.observe(dashboard, { attributes: true, attributeFilter: ['hidden'] });
+    load();
   }
+
+  Doke.initAdminServiceModeration = init;
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
   else init();

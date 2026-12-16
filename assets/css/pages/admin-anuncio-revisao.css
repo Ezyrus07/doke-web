@@ -56,6 +56,7 @@
 .admin-ad-review__value { min-width: 0; padding: 13px; border-radius: 13px; background: var(--color-surface-muted); }
 .admin-ad-review__value--new { background: rgba(42,95,144,.08); }
 .admin-ad-review__value span { display: block; margin-bottom: 5px; color: #73869d; font-size: .65rem; font-weight: 800; text-transform: uppercase; }
+.admin-ad-review__row > p,
 .admin-ad-review__value p { margin: 0; color: #284d70; font-size: .78rem; line-height: 1.58; overflow-wrap: anywhere; white-space: pre-wrap; }
 .admin-ad-review__media-columns,
 .admin-ad-review__question-columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
@@ -91,6 +92,7 @@
 .admin-ad-review__decision-card dt { color: #6d7e90; font-size: .74rem; }
 .admin-ad-review__decision-card dd { margin: 0; color: #234f78; font-size: .74rem; font-weight: 700; text-align: right; }
 .admin-ad-review__changes-filter { display: flex; align-items: center; gap: 9px; margin: 16px 0; color: #456783; font-size: .74rem; font-weight: 600; cursor: pointer; }
+.admin-ad-review__changes-filter[hidden] { display: none; }
 .admin-ad-review__actions { display: grid; gap: 9px; }
 .admin-ad-review__reason-dialog .doke-modal-surface { width: min(540px,calc(100vw - 32px)); }
 @media (max-width: 1024px) {

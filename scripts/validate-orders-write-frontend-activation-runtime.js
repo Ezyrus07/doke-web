@@ -126,7 +126,8 @@ async function validateCanonicalOrdersListPayload() {
     },
     list(resource, filters) {
       assertEqual(resource, 'orders', 'Canonical orders list must request the orders resource.');
-      assert(filters && filters.currentUser === true, 'Canonical orders list must preserve currentUser scoping.');
+      assert(filters && filters.actorId === 'user_client_1' && filters.currentUser === undefined,
+        'Canonical orders list must use the active actor and leave participant scoping to server RLS.');
       return Promise.resolve({
         orders: [{
           id: 'order_api_read_1',

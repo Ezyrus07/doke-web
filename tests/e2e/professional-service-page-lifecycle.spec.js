@@ -368,7 +368,7 @@ test.describe('professional service page lifecycle', () => {
     expect(submitted.image).toMatch(/^data:image\/png;base64,/);
     await expect(dialog).toHaveAccessibleName('Anúncio enviado para análise');
     const profile = dialog.getByRole('link', { name: 'Acompanhar no perfil' });
-    await expect(profile).toHaveAttribute('href', 'perfil.html?mode=owner&panel=services');
+    await expect(profile).toHaveAttribute('href', 'perfil-profissional.html#profile-ads');
     await expect(profile).toBeFocused();
     const layout = await dialog.evaluate((el) => {
       const surface = el.querySelector('.doke-system-dialog__surface');

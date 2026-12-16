@@ -48,6 +48,7 @@ function initAccountOnboarding(signal) {
   const rememberCity = (profile) => {
     if (!profile?.city || !profile?.state) return;
     window.localStorage.setItem('doke.profileLocation', `${profile.city}, ${profile.state}`);
+    window.Doke?.setHeaderProfileLocation?.(window.Doke.session?.getCurrentUser?.()?.id, profile);
     document.dispatchEvent(new CustomEvent('doke:service-location-change'));
   };
 
@@ -211,6 +212,66 @@ function initAccountOnboarding(signal) {
   refresh();
 }
 
+function initProfessionalWelcome(signal) {
+  const dialog = document.querySelector('[data-professional-welcome]');
+  const onboarding = document.querySelector('[data-account-onboarding]');
+  const preloader = document.querySelector('[data-doke-document-preloader]');
+  if (!dialog || typeof dialog.showModal !== 'function') return;
+  const getUser = () => window.Doke?.session?.getCurrentUser?.();
+  let checkedAccount;
+
+  const check = async () => {
+    const user = getUser();
+    const repository = window.Doke?.repositories?.notifications;
+    if (signal.aborted || user?.role !== 'professional' || !user.id || !repository ||
+        checkedAccount === user.id || (preloader && !preloader.hidden) ||
+        (onboarding && onboarding.dataset.onboardingVisibility !== 'closed')) return;
+    checkedAccount = user.id;
+
+    const show = async () => {
+      const items = await repository.list({
+        currentUser: true, type: 'professional_verification_approved', read: false, dismissed: false
+      });
+      const approval = items.find((item) => item.userId === user.id && item.remoteId && item.id);
+      if (!approval || signal.aborted || getUser()?.id !== user.id || !dialog.isConnected) return;
+
+      dialog.returnValue = '';
+      await new Promise((resolve) => {
+        dialog.showModal();
+        dialog.addEventListener('close', resolve, { once: true });
+      });
+      if (signal.aborted || getUser()?.id !== user.id) return;
+      await repository.markAsRead(approval.id).catch((error) => {
+        console.warn('[Doke] Não foi possível registrar a leitura das boas-vindas.', error);
+      });
+      if (dialog.returnValue === 'publish' && !signal.aborted && getUser()?.id === user.id) {
+        if (typeof window.DokeNavigate === 'function') await window.DokeNavigate('anunciar-servico.html');
+        else window.location.assign('anunciar-servico.html');
+      }
+    };
+    try {
+      if (navigator.locks?.request) {
+        await navigator.locks.request('doke-professional-welcome:' + user.id, { ifAvailable: true },
+          (lock) => lock ? show() : undefined);
+      } else await show();
+    } catch (error) {
+      console.warn('[Doke] Não foi possível concluir as boas-vindas profissionais.', error);
+    }
+  };
+
+  const observer = new MutationObserver(check);
+  if (onboarding) observer.observe(onboarding, { attributes: true, attributeFilter: ['data-onboarding-visibility'] });
+  if (preloader) observer.observe(preloader, { attributes: true, attributeFilter: ['hidden'] });
+  for (const event of ['DOMContentLoaded', 'doke:auth-surface-ready', 'doke:auth-session-change', 'doke:page-bootstrap-ready']) {
+    document.addEventListener(event, check, { signal });
+  }
+  signal.addEventListener('abort', () => {
+    observer.disconnect();
+    if (dialog.open) dialog.close();
+  }, { once: true });
+  check();
+}
+
 window.DokeInitHome = function DokeInitHome() {
 const routeController = new AbortController();
 window.DokeHomeCleanup?.();
@@ -225,6 +286,7 @@ window.DokeHomeCleanup = () => {
 };
 const { signal } = routeController;
 initAccountOnboarding(signal);
+initProfessionalWelcome(signal);
 /* Home page interactions: filters, location, tabs and rails. */
 const searchData = window.DokeSearchData || {};
 const locationOptions = searchData.locationOptions || { statés: [], citiesByStaté: {}, neighborhoodsByCity: {}, cepLookup: {} };
@@ -286,7 +348,6 @@ const locationMenuFooter = document.querySelector("[data-home-location-footer]")
 const addressModal = document.querySelector("[data-home-address-modal]");
 const addressForm = document.querySelector("[data-home-address-form]");
 const addressCloseButtons = document.querySelectorAll("[data-home-address-close]");
-const topbarLocationValues = document.querySelectorAll("[data-topbar-location-value]");
 const defaultServiceLocationKey = "doke.defaultServiceLocation";
 const savedServiceLocationsKey = "doke.savedServiceLocations";
 let activeLocationTrigger = null;
@@ -434,14 +495,7 @@ const formatLocationTriggerValue = (item) => {
   return item.titulo || item.rua || "";
 };
 
-const syncTopbarLocationValues = () => {
-  const currentLocation = readDefaultLocation();
-  const value = formatLocationTriggerValue(currentLocation) || window.localStorage.getItem("doke.profileLocation") || "";
-  topbarLocationValues.forEach((node) => {
-    const fallback = node.dataset.locationFallback || node.textContent.trim() || "Adicionar endereço";
-    node.textContent = value || fallback;
-  });
-};
+const syncTopbarLocationValues = () => window.Doke?.syncHeaderLocation?.();
 
 const closeLocationMenu = () => {
   if (!locationMenu) return;
@@ -596,7 +650,6 @@ const activatéLocationById = (locationId) => {
 
 syncTopbarLocationValues();
 ensureLocationCollection();
-document.addEventListener("doke:service-location-change", syncTopbarLocationValues, { signal });
 
 desktopLocationTrigger?.setAttribute("data-location-trigger", "");
 
