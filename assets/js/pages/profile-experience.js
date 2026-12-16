@@ -216,9 +216,26 @@
 
   // O carregamento do script e o roteador chamam esta função quase juntos; a segunda chamada reusa a primeira.
   var publicProfileInitInFlight = null;
+
+  // Esta página é o perfil visto por outra pessoa. O dono vai para a página dele, venha de onde vier.
+  function ownerPage() {
+    var user = Doke.session && Doke.session.getCurrentUser && Doke.session.getCurrentUser();
+    if (!user || !user.id) return '';
+    var params = new URLSearchParams(window.location.search);
+    var asked = params.get('id') || params.get('userId') || params.get('profile');
+    if (asked && asked !== String(user.id)) return '';
+    var role = String(user.role || user.type || '').trim().toLowerCase();
+    return role === 'professional' ? 'perfil-profissional.html' : 'meu-perfil.html';
+  }
+
   window.DokeInitProfile = function DokeInitProfile() {
     var boundary = document.querySelector('[data-state-boundary="perfil"]');
     if (!boundary) return Promise.resolve(null);
+    var own = ownerPage();
+    if (own) {
+      window.location.replace(own + window.location.hash);
+      return Promise.resolve(null);
+    }
     if (publicProfileInitInFlight) return publicProfileInitInFlight;
 
     var hydration = ensurePublicProfileHydration();
