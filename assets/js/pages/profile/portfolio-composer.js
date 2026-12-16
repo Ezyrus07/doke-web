@@ -180,6 +180,8 @@
         cropFormat.value = item.format;
         cropZoom.value = String(item.zoom);
       }
+      // Mudar o valor por código não redesenha o seletor padrão; reaplicar atualiza o texto.
+      root.DokeLiteSelect?.enhance(cropFormat);
       const nodes = items.map(thumbnail);
       if (items.length && !isVideo() && items.length < limits.photos) {
         const add = element('button', 'portfolio-thumb portfolio-thumb--add', '+');
@@ -303,6 +305,7 @@
     }, options);
     next.addEventListener('click', () => {
       if (!items.length) return;
+      root.DokeLiteSelect?.closeMenu();
       writing = true;
       selected = 0;
       message.textContent = '';
@@ -317,7 +320,7 @@
       paint();
     }, options);
     dialog.addEventListener('cancel', event => { event.preventDefault(); leave(); }, options);
-    dialog.addEventListener('close', () => { reset(); opener.focus({ preventScroll: true }); }, options);
+    dialog.addEventListener('close', () => { root.DokeLiteSelect?.closeMenu(); reset(); opener.focus({ preventScroll: true }); }, options);
     signal.addEventListener('abort', () => items.forEach(item => URL.revokeObjectURL(item.url)), { once: true });
     form.addEventListener('submit', async event => {
       event.preventDefault();
