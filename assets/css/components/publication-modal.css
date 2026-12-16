@@ -133,6 +133,49 @@
   font-weight: 700;
 }
 
+.doke-publication-modal__actions {
+  display: grid;
+  gap: 12px;
+}
+
+.doke-publication-modal__actions > div {
+  display: contents;
+}
+
+.doke-publication-modal__actions[aria-busy] > div {
+  display: none;
+}
+
+.doke-publication-modal__actions:not([aria-busy]) > .doke-publication-modal__skeleton-action {
+  display: none;
+}
+
+.doke-publication-modal__skeleton-avatar {
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 999px;
+  opacity: .35;
+}
+
+.doke-publication-modal__skeleton-name {
+  inline-size: 140px;
+  block-size: 14px;
+  opacity: .35;
+}
+
+.doke-publication-modal__skeleton-action {
+  inline-size: 84px;
+  block-size: 32px;
+  border-radius: 999px;
+  opacity: .35;
+}
+
+.doke-comment-panel__skeleton-name {
+  display: block;
+  inline-size: 40%;
+  margin-block-end: 8px;
+}
+
 .doke-publication-modal__like {
   justify-self: start;
   display: inline-flex;

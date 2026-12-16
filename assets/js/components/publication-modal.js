@@ -9,6 +9,12 @@
     return node;
   }
 
+  function skeleton(className) {
+    const node = element('span', 'doke-skeleton-line ' + className);
+    node.setAttribute('aria-hidden', 'true');
+    return node;
+  }
+
   function photoTabs(image, post) {
     const tabs = element('div', 'doke-publication-modal__photos');
     post.photos.forEach((url, index) => {
@@ -50,7 +56,15 @@
       more.textContent = expanded ? 'ver menos' : 'ver mais';
       more.setAttribute('aria-expanded', String(expanded));
     });
-    caption.append(text, more, author);
+    // Cada bloco que vem do banco tem o seu lugar já reservado, com esqueleto até chegar.
+    author.append(skeleton('doke-publication-modal__skeleton-avatar'), skeleton('doke-publication-modal__skeleton-name'));
+    const actions = element('div', 'doke-publication-modal__actions');
+    const likeSlot = element('div');
+    const quoteSlot = element('div');
+    const reportSlot = element('div');
+    actions.setAttribute('aria-busy', 'true');
+    actions.append(skeleton('doke-publication-modal__skeleton-action'), likeSlot, quoteSlot, reportSlot);
+    caption.append(text, more, author, actions);
     media.append(caption);
 
     const panel = element('aside', 'doke-publication-modal__comments');
@@ -66,15 +80,23 @@
     more.hidden = text.scrollHeight <= text.clientHeight;
 
     showAuthor(author, repository, post, ownerId);
-    showQuote(caption, repository, ownerId);
-    showLike(caption, author, repository, post.id);
-    showReport(caption, repository, post.id, ownerId);
-    repository.viewerId().catch(() => '').then(viewerId => root.DokeCommentPanel.mount(panel, {
-      viewerId, ownerId,
-      load: () => repository.list(post.id),
+    // As ações aparecem juntas, sempre na mesma ordem.
+    Promise.allSettled([
+      showLike(likeSlot, repository, post.id),
+      showQuote(quoteSlot, repository, ownerId),
+      showReport(reportSlot, repository, post.id, ownerId)
+    ]).then(() => actions.removeAttribute('aria-busy'));
+    // O painel aparece na hora; quem está vendo é descoberto junto com os comentários.
+    const source = {
+      ownerId, viewerId: '',
+      load: async () => {
+        source.viewerId = await repository.viewerId().catch(() => '');
+        return repository.list(post.id);
+      },
       add: text => repository.add(post.id, text),
       remove: id => repository.remove(id)
-    }, { onClose: () => dialog.close() }));
+    };
+    root.DokeCommentPanel.mount(panel, source, { onClose: () => dialog.close() });
   }
 
   async function showAuthor(node, repository, post, ownerId) {
@@ -85,7 +107,7 @@
     if (post.published_at) {
       copy.append(element('span', '', new Date(post.published_at).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' })));
     }
-    node.append(root.DokeCommentPanel.avatar(person || { name: 'Profissional' }), copy);
+    node.replaceChildren(root.DokeCommentPanel.avatar(person || { name: 'Profissional' }), copy);
     // No próprio perfil o link não leva a lugar nenhum.
     if (!/\/perfil(-profissional)?\.html$/.test(root.location.pathname)) {
       const link = element('a', 'doke-publication-modal__profile', 'Ver perfil');
@@ -95,7 +117,7 @@
   }
 
   // Sem anúncio publicado não há o que orçar, e o próprio dono não pede a si mesmo.
-  async function showQuote(caption, repository, ownerId) {
+  async function showQuote(slot, repository, ownerId) {
     let serviceId = '';
     try {
       if (await repository.viewerId() !== ownerId) serviceId = await repository.quotableService(ownerId);
@@ -103,11 +125,11 @@
     if (!serviceId) return;
     const link = element('a', 'doke-btn doke-btn--primary doke-publication-modal__quote', 'Pedir orçamento');
     link.href = 'detalhe-anuncio.html?id=' + encodeURIComponent(serviceId) + '&orcamento=1';
-    caption.append(link);
+    slot.append(link);
   }
 
   // Fica escondido até o total chegar; se o banco não responder, não aparece.
-  async function showLike(caption, author, repository, postId) {
+  async function showLike(slot, repository, postId) {
     let state;
     try { state = await repository.likes(postId); } catch { return; }
     const button = element('button', 'doke-publication-modal__like');
@@ -134,10 +156,10 @@
       button.disabled = false;
     });
     paint();
-    author.after(button);
+    slot.append(button);
   }
 
-  async function showReport(caption, repository, postId, ownerId) {
+  async function showReport(slot, repository, postId, ownerId) {
     if (await repository.viewerId().catch(() => ownerId) === ownerId) return;
     const button = element('button', 'doke-publication-modal__report', 'Denunciar');
     button.type = 'button';
@@ -159,7 +181,7 @@
         root.DokeToast?.error?.('Não foi possível denunciar. Tente novamente.');
       }
     });
-    caption.append(button);
+    slot.append(button);
   }
 
   root.DokePublicationModal = Object.freeze({ open });

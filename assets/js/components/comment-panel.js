@@ -43,6 +43,15 @@
     return node;
   }
 
+  function skeletonItem() {
+    const node = element('div', 'doke-comment-panel__item');
+    node.setAttribute('aria-hidden', 'true');
+    const body = element('div', 'doke-comment-panel__body');
+    body.append(element('span', 'doke-skeleton-line doke-comment-panel__skeleton-name'), element('span', 'doke-skeleton-line'));
+    node.append(element('span', 'doke-skeleton-line doke-comment-panel__avatar'), body);
+    return node;
+  }
+
   function ago(value) {
     const minutes = Math.floor((Date.now() - new Date(value).getTime()) / 60000);
     if (minutes < 1) return 'agora';
@@ -102,7 +111,7 @@
 
     async function refresh() {
       list.setAttribute('aria-busy', 'true');
-      if (!list.childElementCount) list.replaceChildren(...Array.from({ length: 3 }, () => element('span', 'doke-skeleton-line')));
+      if (!list.childElementCount) list.replaceChildren(...Array.from({ length: 3 }, skeletonItem));
       try {
         const { total, comments } = await source.load();
         title.textContent = total === 1 ? '1 comentário' : total + ' comentários';
