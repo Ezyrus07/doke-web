@@ -319,6 +319,7 @@
       message.textContent = '';
       paint();
     }, options);
+    find('[data-portfolio-close]').addEventListener('click', leave, options);
     dialog.addEventListener('cancel', event => { event.preventDefault(); leave(); }, options);
     dialog.addEventListener('close', () => { root.DokeLiteSelect?.closeMenu(); reset(); opener.focus({ preventScroll: true }); }, options);
     signal.addEventListener('abort', () => items.forEach(item => URL.revokeObjectURL(item.url)), { once: true });
