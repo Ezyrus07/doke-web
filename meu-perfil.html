@@ -14,6 +14,10 @@
       rel="stylesheet"
     />
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
+  <link rel="stylesheet" href="assets/css/components/portfolio-post.css?v=20261217-worker-card-v1">
+  <link rel="stylesheet" href="assets/css/components/publication-modal.css?v=20261216-compositor-v1">
+  <link rel="stylesheet" href="assets/css/components/overlays/system-dialog.css?v=20261214-cep-v1">
+  <link rel="stylesheet" href="assets/css/components/before-after-workers-preview.css?v=20261217-worker-viewer-v3">
     <link rel="stylesheet" href="assets/css/pages/client-profile.css?v=20261217-worker-card-v1" />
     <link rel="stylesheet" href="assets/css/pages/client-profile-editor.css?v=20261214-editar-v2" />
     <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
@@ -208,12 +212,20 @@
             </section>
 
             <section class="profile-feed client-profile-feed" data-profile-hydration-ready hidden aria-label="Áreas do meu perfil">
-              <section id="profile-favorites" class="profile-area profile-area--favorites doke-page-section" data-profile-favorites-surface data-favorites-state="loading" aria-label="Serviços favoritos">
-                <div class="profile-owner-section-tools profile-owner-section-tools--island"><span>Favoritos <strong data-profile-favorites-count hidden></strong></span><a class="profile-owner-mini-action doke-btn doke-btn--tonal doke-btn--sm" href="resultados.html">Buscar serviços</a></div>
+              <section id="profile-favorites" class="profile-area profile-area--favorites doke-page-section" data-profile-favorites-surface data-favorites-state="loading" aria-label="Favoritos">
+                <div class="profile-owner-section-tools profile-owner-section-tools--island"><div role="group" aria-label="Tipo de favorito"><button class="doke-filter-chip doke-chip doke-btn is-active" type="button" data-favorites-filter="services" aria-pressed="true">Serviços <strong data-profile-favorites-count hidden></strong></button><button class="doke-filter-chip doke-chip doke-btn" type="button" data-favorites-filter="publications" aria-pressed="false">Publicações</button></div><a class="profile-owner-mini-action doke-btn doke-btn--tonal doke-btn--sm" href="resultados.html" data-favorites-view="services">Buscar serviços</a></div>
+                <div data-favorites-view="services">
                 <p class="doke-loading-state" data-profile-favorites-loading>Carregando seus favoritos...</p>
                 <div class="profile-favorites-grid" data-profile-favorites-grid hidden></div>
                 <div class="profile-favorites-empty doke-empty-state" data-profile-favorites-empty hidden><strong>Nenhum serviço salvo</strong><p>Use o coração nos anúncios para reunir aqui os serviços que deseja acompanhar.</p><a class="doke-btn doke-btn--primary" href="resultados.html">Explorar serviços</a></div>
                 <p class="doke-error-state" data-profile-favorites-error hidden>Não foi possível carregar seus favoritos agora.</p>
+                </div>
+                <div data-favorites-view="publications" hidden>
+                  <p class="doke-loading-state" data-liked-loading hidden>Carregando suas curtidas...</p>
+                  <div class="profile-favorites-grid" data-liked-grid hidden></div>
+                  <div class="profile-favorites-empty doke-empty-state" data-liked-empty hidden><strong>Nenhuma publicação curtida</strong><p>Curta fotos e vídeos para reuni-los aqui.</p><a class="doke-btn doke-btn--primary" href="index.html">Ver publicações</a></div>
+                  <p class="doke-error-state" data-liked-error hidden>Não foi possível carregar suas curtidas agora.</p>
+                </div>
               </section>
 
               <section id="profile-achievements" class="profile-area profile-area--achievements doke-page-section" aria-label="Conquistas do cliente">
@@ -300,6 +312,14 @@
     <script src="assets/js/components/service-favorites-controller.js?v=20260728-search-a03-v1" defer></script>
     <script src="assets/js/components/public-service-card.js?v=20261212-mobile-adcard-v1" defer></script>
     <script src="assets/js/components/ad-card-interactions.js?v=20261214-marca-v2" defer></script>
+    <script defer src="assets/js/components/publication-viewer.js?v=20261215-modal-v1"></script>
+    <script defer src="assets/js/repositories/professional-portfolio-repository.js?v=20261217-curtidos-v1"></script>
+    <script defer src="assets/js/repositories/publication-comments-repository.js?v=20261217-curtidos-v1"></script>
+    <script defer src="assets/js/components/comment-panel.js?v=20261216-modal-skeleton-v1"></script>
+    <script defer src="assets/js/components/publication-modal.js?v=20261217-worker-autor-v1"></script>
+    <script defer src="assets/js/pages/profile/professional-portfolio.js?v=20261217-worker-card-v1"></script>
+    <script defer src="assets/js/ui/system-dialog.js?v=20261216-comentarios-v1"></script>
+    <script src="assets/js/pages/profile/liked-publications.js?v=20261217-curtidos-v1" defer></script>
     <script src="assets/js/pages/profile/favorites-surface.js?v=20261205-owner-first-paint-r1" defer></script>
     <script src="assets/js/services/mock-data-service.js?v=20260501-stage31-domain-services" defer></script>
     <script src="assets/js/services/profile-service.js?v=20261214-marca-v2" defer></script>

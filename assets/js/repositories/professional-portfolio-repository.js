@@ -53,6 +53,20 @@
     return withPhotos(api, data);
   }
 
+  // As publicações que quem está vendo curtiu, da curtida mais nova para a mais antiga.
+  // A regra do banco só entrega as curtidas da própria pessoa.
+  async function listLiked() {
+    const api = client();
+    const likes = await api.from('professional_portfolio_likes').select('post_id')
+      .order('created_at', { ascending: false }).limit(24);
+    if (likes.error) throw likes.error;
+    const ids = likes.data.map(like => like.post_id);
+    if (!ids.length) return [];
+    const { data, error } = await api.from(table).select(fields).in('id', ids);
+    if (error) throw error;
+    return withPhotos(api, ids.map(id => data.find(post => post.id === id)).filter(Boolean));
+  }
+
   async function publish(ownerId, draft) {
     const api = client();
     const { data, error } = await api.auth.getUser();
@@ -94,5 +108,5 @@
     await api.storage.from(bucket).remove(pathsOf({ professional_id: ownerId, id, photo_count: 4 }));
   }
 
-  root.DokeProfessionalPortfolioRepository = Object.freeze({ list, listRecent, publish, update, remove });
+  root.DokeProfessionalPortfolioRepository = Object.freeze({ list, listRecent, listLiked, publish, update, remove });
 })(window);

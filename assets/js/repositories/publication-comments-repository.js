@@ -49,6 +49,7 @@
     const { error } = liked ? await likesTable.insert({ post_id: postId }) : await likesTable.delete().eq('post_id', postId);
     // Curtir duas vezes (outra aba) não é erro.
     if (error && error.code !== '23505') throw error;
+    document.dispatchEvent(new CustomEvent('doke:portfolio-like-changed'));
   }
 
   async function report(postId, reason) {
