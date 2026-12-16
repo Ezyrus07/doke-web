@@ -107,6 +107,33 @@
   font-weight: 700;
 }
 
+.doke-publication-modal__like {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .16);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.doke-publication-modal__like svg {
+  inline-size: 18px;
+  block-size: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.doke-publication-modal__like[aria-pressed="true"] svg {
+  fill: #ff5a6e;
+  stroke: #ff5a6e;
+}
+
 .doke-comment-panel {
   display: flex;
   flex-direction: column;

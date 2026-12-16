@@ -33,6 +33,22 @@
     return data[0]?.id || '';
   }
 
+  async function likes(postId) {
+    const total = await client().rpc('portfolio_like_count', { p_post: postId });
+    if (total.error) throw total.error;
+    if (!await viewerId()) return { total: total.data, liked: false };
+    const own = await client().from('professional_portfolio_likes').select('post_id').eq('post_id', postId);
+    if (own.error) throw own.error;
+    return { total: total.data, liked: own.data.length > 0 };
+  }
+
+  async function setLike(postId, liked) {
+    const likesTable = client().from('professional_portfolio_likes');
+    const { error } = liked ? await likesTable.insert({ post_id: postId }) : await likesTable.delete().eq('post_id', postId);
+    // Curtir duas vezes (outra aba) não é erro.
+    if (error && error.code !== '23505') throw error;
+  }
+
   async function list(postId) {
     // Os 100 mais novos, mostrados do mais antigo para o mais novo.
     const { data, error, count } = await client().from(table)
@@ -58,5 +74,5 @@
     if (!data?.length) throw new Error('Comentário não encontrado ou sem permissão.');
   }
 
-  root.DokePublicationCommentsRepository = Object.freeze({ list, add, remove, people, viewerId, quotableService });
+  root.DokePublicationCommentsRepository = Object.freeze({ list, add, remove, people, viewerId, quotableService, likes, setLike });
 })(window);

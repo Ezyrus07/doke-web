@@ -50,6 +50,7 @@
 
     showAuthor(author, repository, post, ownerId);
     showQuote(caption, repository, ownerId);
+    showLike(caption, author, repository, post.id);
     repository.viewerId().catch(() => '').then(viewerId => root.DokeCommentPanel.mount(panel, {
       viewerId, ownerId,
       load: () => repository.list(post.id),
@@ -85,6 +86,37 @@
     const link = element('a', 'doke-btn doke-btn--primary doke-publication-modal__quote', 'Pedir orçamento');
     link.href = 'detalhe-anuncio.html?id=' + encodeURIComponent(serviceId) + '&orcamento=1';
     caption.append(link);
+  }
+
+  // Fica escondido até o total chegar; se o banco não responder, não aparece.
+  async function showLike(caption, author, repository, postId) {
+    let state;
+    try { state = await repository.likes(postId); } catch { return; }
+    const button = element('button', 'doke-publication-modal__like');
+    button.type = 'button';
+    const total = element('span');
+    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.6c0 5.4-8.8 10.2-8.8 10.2S3.2 14 3.2 8.6A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.4Z"></path></svg>';
+    button.append(total);
+    const paint = () => {
+      total.textContent = state.total;
+      button.setAttribute('aria-pressed', String(state.liked));
+      button.setAttribute('aria-label', (state.liked ? 'Descurtir' : 'Curtir') + ', ' + state.total + ' no total');
+    };
+    button.addEventListener('click', async () => {
+      if (!await repository.viewerId()) {
+        root.location.assign('auth/login.html?next=' + encodeURIComponent(root.location.pathname + root.location.search));
+        return;
+      }
+      button.disabled = true;
+      try {
+        await repository.setLike(postId, !state.liked);
+        state = await repository.likes(postId);
+        paint();
+      } catch { /* mantém o que o banco confirmou por último */ }
+      button.disabled = false;
+    });
+    paint();
+    author.after(button);
   }
 
   root.DokePublicationModal = Object.freeze({ open });
