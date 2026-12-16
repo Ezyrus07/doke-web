@@ -14,7 +14,10 @@ grant insert (post_id) on public.professional_portfolio_likes to authenticated;
 create policy portfolio_likes_own_read on public.professional_portfolio_likes
   for select to authenticated using (user_id = (select auth.uid()));
 create policy portfolio_likes_own_add on public.professional_portfolio_likes
-  for insert to authenticated with check (user_id = (select auth.uid()));
+  for insert to authenticated with check (
+    user_id = (select auth.uid())
+    and exists (select 1 from public.users u where u.id = (select auth.uid()) and u.status = 'active')
+  );
 create policy portfolio_likes_own_remove on public.professional_portfolio_likes
   for delete to authenticated using (user_id = (select auth.uid()));
 

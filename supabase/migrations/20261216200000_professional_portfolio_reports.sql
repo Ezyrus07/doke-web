@@ -13,9 +13,17 @@ create table public.professional_portfolio_reports (
   reporter_id uuid not null default auth.uid() references public.users(id) on delete cascade,
   reason text not null check (char_length(btrim(reason)) between 3 and 300),
   created_at timestamptz not null default now(),
-  resolved_at timestamptz,
-  unique (post_id, reporter_id)
+  resolved_at timestamptz
 );
+
+-- Uma denúncia em aberto por pessoa; depois de resolvida, dá para denunciar de novo.
+create unique index portfolio_reports_open on public.professional_portfolio_reports (post_id, reporter_id)
+  where resolved_at is null;
+
+-- Ocultada, a publicação não pode ser apagada pelo dono: senão voltaria com o mesmo id, sem as denúncias.
+drop policy portfolio_posts_delete on public.professional_portfolio_posts;
+create policy portfolio_posts_delete on public.professional_portfolio_posts for delete to authenticated
+  using (professional_id = (select auth.uid()) and hidden_at is null);
 
 alter table public.professional_portfolio_reports enable row level security;
 revoke all on public.professional_portfolio_reports from anon, authenticated;
@@ -26,6 +34,7 @@ create policy portfolio_reports_read on public.professional_portfolio_reports fo
   using (reporter_id = (select auth.uid()) or (select public.is_admin_or_moderator()));
 create policy portfolio_reports_add on public.professional_portfolio_reports for insert to authenticated
   with check (reporter_id = (select auth.uid())
+    and exists (select 1 from public.users u where u.id = (select auth.uid()) and u.status = 'active')
     and exists (select 1 from public.professional_portfolio_posts p
                  where p.id = post_id and p.professional_id <> (select auth.uid())));
 

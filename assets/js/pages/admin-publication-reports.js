@@ -37,7 +37,7 @@
       if (reports.error) throw reports.error;
       if (!reports.data.length) return empty(list, 'Nenhuma denúncia em aberto.');
       const byPost = Map.groupBy(reports.data, (report) => report.post_id);
-      const posts = await client.from('professional_portfolio_posts').select('id, professional_id, description')
+      const posts = await client.from('professional_portfolio_posts').select('id, professional_id, description, photo_count')
         .in('id', [...byPost.keys()]);
       if (posts.error) throw posts.error;
       const cards = await Promise.all(posts.data.map(async (post) => {
@@ -48,15 +48,18 @@
           ...reasons.map((report) => node('p', 'admin-list-item__copy', 'Motivo: ' + report.reason))
         );
         const actions = node('div', 'admin-list-item__actions');
-        const photo = await client.storage.from('professional-portfolio')
-          .createSignedUrl(post.professional_id + '/' + post.id, 3600);
-        if (photo.data) {
-          const link = node('a', 'doke-btn doke-btn--ghost doke-btn--sm', 'Ver foto');
-          link.href = photo.data.signedUrl;
+        // Todas as fotos: a que motivou a denúncia pode não ser a primeira.
+        const base = post.professional_id + '/' + post.id;
+        const photos = await client.storage.from('professional-portfolio').createSignedUrls(
+          Array.from({ length: post.photo_count }, (_, index) => base + (index ? '-' + (index + 1) : '')), 3600);
+        (photos.data || []).filter((photo) => photo.signedUrl).forEach((photo, index) => {
+          const link = node('a', 'doke-btn doke-btn--ghost doke-btn--sm',
+            post.photo_count > 1 ? 'Ver foto ' + (index + 1) : 'Ver foto');
+          link.href = photo.signedUrl;
           link.target = '_blank';
           link.rel = 'noopener';
           actions.append(link);
-        }
+        });
         for (const [label, hide, style] of [['Ocultar publicação', true, 'danger'], ['Ignorar denúncia', false, 'tonal']]) {
           const button = node('button', 'doke-btn doke-btn--sm doke-btn--' + style, label);
           button.type = 'button';

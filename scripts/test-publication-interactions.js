@@ -49,6 +49,8 @@ function load({ user = 'u1', result = {} } = {}) {
   assert(likes.includes('grant insert (post_id) '), 'quem curte vem do login');
   const reports = read('supabase/migrations/20261216200000_professional_portfolio_reports.sql');
   assert(reports.includes('grant insert (post_id, reason)'));
+  assert(reports.includes('and hidden_at is null);'), 'dono não apaga publicação ocultada');
+  assert(reports.includes('where resolved_at is null;'), 'denúncia resolvida pode ser refeita');
   assert(reports.includes("raise exception 'not_allowed'"), 'só a equipe resolve');
   assert(!/grant update/.test(reports), 'ninguém altera a publicação direto');
 
