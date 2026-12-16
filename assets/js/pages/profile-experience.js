@@ -47,7 +47,7 @@
     });
   }
 
-  // Trabalhos vem do banco; Seguidores e Seguindo ficam em 0 até existir o recurso de seguir.
+  // Trabalhos vem do banco; Seguidores e Seguindo são preenchidos pelo botão Seguir.
   function renderStats(stats) {
     var jobs = document.querySelector('[data-public-stat="jobs"] dd');
     if (jobs) jobs.textContent = String(stats && typeof stats.completedOrders === 'number' ? stats.completedOrders : 0);
@@ -112,6 +112,7 @@
     if (avatarShell) avatarShell.setAttribute('aria-label', 'Avatar de ' + name);
     var quoteLink = document.querySelector('[data-profile-primary-action]');
     var ownerId = clean(profile.id || professionalProfile.userId);
+    window.DokeFollowButton?.show(ownerId);
     window.DokeProfessionalPortfolio?.setProfile(ownerId, { author: username ? '@' + username : name });
     var reviewsSection = document.getElementById('profile-reviews');
     if (reviewsSection) {

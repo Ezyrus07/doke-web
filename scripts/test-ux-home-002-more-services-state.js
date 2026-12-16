@@ -294,3 +294,14 @@ delete global.window;
 
 console.log('ux-home-002-more-services-state: ok');
 console.log('- intents, draft/applied filters, fail-closed following, progressive reveal and sanitized events validated');
+
+// Seguindo: só os anúncios de quem a pessoa segue; sem sessão continua indisponível.
+{
+  const root = {};
+  new Function('window', require('fs').readFileSync(require('path').join(__dirname, '..', 'assets/js/pages/home/more-services-state.js'), 'utf8'))(root);
+  const controller = root.Doke.homeMoreServicesState.createController({ items: [{ professionalId: 'a' }, { ownerId: 'b' }], intent: 'following' });
+  require('assert').strictEqual(controller.getSnapshot().resultState, 'unavailable');
+  require('assert').strictEqual(controller.setFollowing([]).resultState, 'empty');
+  require('assert').strictEqual(controller.setFollowing(['b']).resultCount, 1);
+  require('assert').strictEqual(controller.setFollowing(null).resultState, 'unavailable');
+}

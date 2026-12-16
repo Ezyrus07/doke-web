@@ -341,7 +341,7 @@ assert.equal(snapshot.intent, 'following');
 assert.equal(snapshot.resultState, 'unavailable');
 assert.equal(grid.children.length, 0);
 assert.equal(region.dataset.state, 'empty');
-assert.match(emptyMessage.textContent, /Seguindo/);
+assert.match(emptyMessage.textContent, /Entre na sua conta/);
 assert.equal(region.dataset.moreServicesAvailability, 'unavailable');
 
 click(tabs[0]);

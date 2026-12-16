@@ -31,16 +31,16 @@ assert(
 );
 
 const listState = html.indexOf('assets/js/core/list-state.js?v=20260511-data-ready-v1');
-const state = html.indexOf('assets/js/pages/home/more-services-state.js?v=20260807-ux-home-002-v1');
-const surface = html.indexOf('assets/js/pages/home/more-services-surface.js?v=20260807-ux-home-002-v1');
-const controller = html.indexOf('assets/js/pages/index-data-controller.js?v=20260806-ux-home-001-v1');
+const state = html.indexOf('assets/js/pages/home/more-services-state.js?v=20261217-seguir-v1');
+const surface = html.indexOf('assets/js/pages/home/more-services-surface.js?v=20261217-seguir-v1');
+const controller = html.indexOf('assets/js/pages/index-data-controller.js?v=20261205-home-results-loading-r1');
 
 assert(listState >= 0, 'Canonical list-state must remain loaded.');
 assert(state > listState, 'More-services state must load after list-state.');
 assert(surface > state, 'More-services surface must load after its state authority.');
 assert(controller > surface, 'Index data controller must execute after the more-services presentation boundary is registered.');
-assert.equal((html.match(/assets\/js\/pages\/home\/more-services-state\.js\?v=20260807-ux-home-002-v1/g) || []).length, 1);
-assert.equal((html.match(/assets\/js\/pages\/home\/more-services-surface\.js\?v=20260807-ux-home-002-v1/g) || []).length, 1);
+assert.equal((html.match(/assets\/js\/pages\/home\/more-services-state\.js\?v=20261217-seguir-v1/g) || []).length, 1);
+assert.equal((html.match(/assets\/js\/pages\/home\/more-services-surface\.js\?v=20261217-seguir-v1/g) || []).length, 1);
 
 console.log('ux-home-002-index-contract: ok');
 console.log('- stable intents, initial ARIA state, no fake filter and canonical script order validated');

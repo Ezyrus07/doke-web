@@ -140,11 +140,14 @@
     throw error;
   }
 
-  function applyIntent(items, intent) {
+  // following: ids que a pessoa segue; null quando não há como saber (sem sessão).
+  // skip: anúncios já mostrados nos destaques; não vale para Seguindo, que olha todos.
+  function applyIntent(items, intent, following, skip) {
     var source = Array.isArray(items) ? items.slice() : [];
     intent = validateIntent(intent);
+    if (intent !== INTENTS.FOLLOWING) source = source.slice(skip || 0);
 
-    if (intent === INTENTS.FOLLOWING) {
+    if (intent === INTENTS.FOLLOWING && !Array.isArray(following)) {
       return Object.freeze({
         availabilityState: 'unavailable',
         unavailableReason: 'following-authority-unavailable',
@@ -152,7 +155,11 @@
       });
     }
 
-    if (intent === INTENTS.TOP_RATED) {
+    if (intent === INTENTS.FOLLOWING) {
+      source = source.filter(function (item) {
+        return following.includes(item?.professionalId || item?.ownerId || item?.providerId);
+      });
+    } else if (intent === INTENTS.TOP_RATED) {
       source = source
         .map(function (item, index) { return { item: item, index: index, rating: resolveRating(item) }; })
         .filter(function (entry) { return entry.rating > 0; })
@@ -177,8 +184,8 @@
     });
   }
 
-  function derive(items, intent, filters) {
-    var intentResult = applyIntent(items, intent);
+  function derive(items, intent, filters, following, skip) {
+    var intentResult = applyIntent(items, intent, following, skip);
     if (intentResult.availabilityState !== 'available') return intentResult;
     return Object.freeze({
       availabilityState: 'available',
@@ -220,9 +227,10 @@
     var step = positiveInteger(options.step, 3);
     var visibleLimit = initialLimit;
     var generation = 1;
+    var following = null;
 
     function snapshot() {
-      var result = derive(source, intent, appliedFilters);
+      var result = derive(source, intent, appliedFilters, following, options.skip);
       var resultCount = result.items.length;
       var visibleCount = Math.min(resultCount, visibleLimit);
       var resultState = 'empty';
@@ -272,6 +280,12 @@
       return publish();
     }
 
+    function setFollowing(ids) {
+      following = Array.isArray(ids) ? ids.slice() : null;
+      generation += 1;
+      return publish();
+    }
+
     function setDraft(next) {
       if (!next) return draftFilters;
       draftFilters = freezeFilters({ ...draftFilters, ...next });
@@ -317,6 +331,7 @@
       getSnapshot: snapshot,
       setSource: setSource,
       setIntent: setIntent,
+      setFollowing: setFollowing,
       setDraft: setDraft,
       replaceDraft: replaceDraft,
       cancelDraft: cancelDraft,

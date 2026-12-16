@@ -59,10 +59,6 @@
     });
   }
 
-  function moreServices(items) {
-    return activeServices(items).slice(6);
-  }
-
   function freshRail(region) {
     if (!region?.dataset) return false;
     return region.dataset.homeRailFreshnessState === 'fresh'
@@ -73,7 +69,7 @@
     var region = getRegion(scope);
     if (!freshRail(region)) return null;
     var services = payload?.data?.services;
-    return Array.isArray(services) ? moreServices(services) : null;
+    return Array.isArray(services) ? activeServices(services) : null;
   }
 
   function optionByText(select, label) {
@@ -165,10 +161,6 @@
       tab.dataset.moreServicesIntent = intent;
       tab.setAttribute('role', 'tab');
       tab.setAttribute('aria-selected', String(intent === intents.FOR_YOU));
-      if (intent === intents.FOLLOWING) {
-        tab.dataset.moreServicesAvailability = 'unavailable';
-        tab.title = 'Em breve: depende da autoridade canônica de profissionais seguidos.';
-      }
     });
   }
 
@@ -331,13 +323,15 @@
     }
     var message = 'Nenhum anúncio corresponde aos filtros aplicados.';
     if (snapshot.resultState === 'unavailable') {
-      message = 'A aba Seguindo ficará disponível quando a Kontrat tiver uma fonte canônica de profissionais seguidos.';
+      message = 'Entre na sua conta para ver quem você segue.';
+    } else if (snapshot.intent === 'following' && !snapshot.activeFilterCount) {
+      message = 'Siga profissionais pelo perfil deles para ver os anúncios aqui.';
     }
     Doke.listState.setListState(region, 'empty', { message: message });
   }
 
   function resultFeedback(snapshot) {
-    if (snapshot.resultState === 'unavailable') return 'Seguindo ainda não está disponível.';
+    if (snapshot.resultState === 'unavailable') return 'Entre na sua conta para ver quem você segue.';
     var suffix = snapshot.resultCount === 1 ? ' anúncio encontrado.' : ' anúncios encontrados.';
     return snapshot.resultCount + suffix;
   }
@@ -383,6 +377,17 @@
     return target?.closest?.(selector) || null;
   }
 
+  // Relê a cada abertura da aba: a pessoa pode ter seguido alguém há pouco.
+  function loadFollowing(binding) {
+    var repository = root.DokeFollowsRepository;
+    if (!repository) return;
+    repository.listFollowing().then(function (ids) {
+      render(binding, binding.controller.setFollowing(ids));
+    }).catch(function (error) {
+      console.warn('[DokeHome:following]', error);
+    });
+  }
+
   function handleRegionClick(binding, event) {
     if (!binding || !currentRoot(binding.root)) return;
     var target = event.target;
@@ -391,6 +396,7 @@
       event.preventDefault();
       event.stopPropagation();
       render(binding, binding.controller.setIntent(tab.dataset.moreServicesIntent));
+      if (tab.dataset.moreServicesIntent === 'following') loadFollowing(binding);
       return;
     }
 
@@ -458,6 +464,8 @@
     var abortController = new AbortController();
     var controller = stateApi.createController({
       items: [],
+      // os seis primeiros ficam nos destaques
+      skip: 6,
       initialLimit: Number.parseInt(grid.dataset.moreServicesLimit || '', 10) || INITIAL_LIMIT,
       step: Number.parseInt(grid.dataset.moreServicesStep || '', 10) || REVEAL_STEP
     });
