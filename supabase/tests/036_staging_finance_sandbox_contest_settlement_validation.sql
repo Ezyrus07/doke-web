@@ -92,6 +92,11 @@ begin
   if (select balance_cents from public.wallets where user_id = v_order.professional_id) <> v_before + v_net then
     raise exception 'TEST_FAILED: wallet balance';
   end if;
+  -- The client withdrawing the contest is not a Kontrat decision.
+  if exists (select 1 from public.messages m join public.conversations c on c.id = m.conversation_id
+      where c.order_id = v_order.id and m.message_type = 'dispute_decision') then
+    raise exception 'TEST_FAILED: withdrawal announced as a decision';
+  end if;
 end;
 $test$;
 

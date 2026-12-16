@@ -82,6 +82,15 @@ begin
       raise exception 'TEST_FAILED: wallet';
     end if;
 
+    -- Both sides hear about it once, even after the repeated call.
+    if (select count(*) from public.messages m join public.conversations c on c.id = m.conversation_id
+        where c.order_id = v_order.id and m.message_type = 'dispute_decision') <> 1 then
+      raise exception 'TEST_FAILED: decision message';
+    end if;
+    if (select count(*) from public.notifications where event_key like 'dispute_resolved:' || v_dispute::text || ':%') <> 2 then
+      raise exception 'TEST_FAILED: decision notifications';
+    end if;
+
     -- The client reviews only when the order was completed.
     perform private.finance_sandbox_set_actor(v_order.client_id);
     set local role authenticated;
