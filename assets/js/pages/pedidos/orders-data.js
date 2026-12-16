@@ -140,6 +140,7 @@
       subtitle: clean(qs('.order-card__subtitle', card)?.textContent),
       company: clean(qs('.order-card__subtitle strong', card)?.textContent),
       viewerRole: clean(card.dataset.viewerRole),
+      completionSent: card.dataset.pathStep === '3',
       peerRole: clean(card.dataset.peerRole),
       peerRoleLabel: clean(card.dataset.peerRoleLabel),
       clientName: clean(card.dataset.clientName),

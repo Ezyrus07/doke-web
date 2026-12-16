@@ -286,9 +286,7 @@
         status: "Pago (teste)",
         state: "approved",
         kicker: professionalView ? "Pagamento do cliente" : "Pagamento confirmado",
-        text: professionalView
-          ? "O cliente pagou a proposta. O atendimento pode começar."
-          : "Você pagou a proposta. O profissional já pode iniciar o atendimento.",
+        text: professionalView ? "O cliente pagou a proposta." : "Você pagou a proposta.",
         details: ["Valor pago", message.installments || "À vista"],
         note: "Pagamento de teste: nenhum valor real foi cobrado.",
         actionHtml: '<span class="message-bubble__charge-meta">Valor retido na Kontrat</span>',
@@ -3196,7 +3194,7 @@
     // e o pagamento do pedido relido (nunca os do texto) e vale só para o aviso enviado pelo profissional.
     // Guardado por pedido, fora da conversa: a lista é recarregada e os objetos são trocados.
     const proposalOrders = new Map();
-    const PROPOSAL_CARD_STATUSES = new Set(["quoted", "in_progress", "completed"]);
+    const PROPOSAL_CARD_STATUSES = new Set(["quoted", "in_progress", "completed", "disputed"]);
     const showServerProposalCard = (id, conversation) => {
       const order = conversation?.order;
       const status = getOrderStatus(conversation);

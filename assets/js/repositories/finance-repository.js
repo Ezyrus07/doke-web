@@ -415,10 +415,29 @@
         disputes: (results[3].data || []).map(mapRemoteDispute),
         auditEvents: (results[4].data || []).map(mapRemoteAuditEvent)
       };
-      saveRemoteWalletProjection(projection);
-      setProviderState('supabase');
-      return projection;
+      return (support ? nameDisputeParties(client, projection.disputes) : Promise.resolve()).then(function () {
+        saveRemoteWalletProjection(projection);
+        setProviderState('supabase');
+        return projection;
+      });
     });
+  }
+
+  // O operador não participa do pedido: os nomes vêm do perfil público de cada parte.
+  function nameDisputeParties(client, disputes) {
+    var ids = [];
+    disputes.forEach(function (dispute) {
+      [dispute.clientId, dispute.professionalId].forEach(function (id) { if (isUuid(id) && ids.indexOf(id) < 0) ids.push(id); });
+    });
+    if (!ids.length) return Promise.resolve();
+    return client.from('user_profiles').select('user_id,display_name').in('user_id', ids).then(function (result) {
+      if (result.error) throw result.error;
+      var names = new Map((result.data || []).map(function (row) { return [row.user_id, normalizeText(row.display_name)]; }));
+      disputes.forEach(function (dispute) {
+        if (names.get(dispute.clientId)) dispute.clientName = names.get(dispute.clientId);
+        if (names.get(dispute.professionalId)) dispute.professionalName = names.get(dispute.professionalId);
+      });
+    }).catch(function (error) { warnRemote(error, 'nomes da contestação'); });
   }
 
   function loadWallet(options) {

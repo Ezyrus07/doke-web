@@ -109,6 +109,12 @@
       };
     }
 
+    if (order.status === 'in_progress' && order.completionSent) {
+      return audience === 'professional'
+        ? { type: 'follow-up', waiting: true, title: 'Aguardando o cliente aprovar', note: 'Conclusão enviada. O valor é liberado quando o cliente aprovar.', cta: 'Abrir conversa' }
+        : { type: 'priority', title: 'Aprove ou conteste o serviço', note: 'O profissional informou a conclusão.', cta: 'Abrir conversa' };
+    }
+
     if (order.status === 'in_progress') {
       return {
         type: 'follow-up',

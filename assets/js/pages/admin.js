@@ -329,7 +329,7 @@
   }
 
   function renderDispute(dispute, transaction, order, total) {
-    var title = clean(order && order.title) || clean(transaction && transaction.title) || 'Pedido em análise';
+    var title = clean(order && order.title) || clean(dispute.serviceTitle) || clean(transaction && transaction.title) || 'Pedido em análise';
     var peer = clean(order && (order.clientName || order.customerName)) || clean(dispute.clientName) || 'Cliente Kontrat';
     var pro = clean(order && (order.professionalName || order.companyName)) || clean(dispute.professionalName) || 'Profissional Kontrat';
     var amount = total ? formatCurrency(total) : '—';
@@ -341,7 +341,7 @@
     return [
       '<article class="admin-list-item" data-admin-dispute-card data-dispute-id="' + escapeHtml(dispute.id) + '">',
         '<div class="admin-list-item__top">',
-          '<div><h3 class="admin-list-item__title">' + escapeHtml(title) + '</h3><p class="admin-list-item__copy">' + escapeHtml(clean(dispute.reason) || 'Contestação financeira') + '</p></div>',
+          '<div><h3 class="admin-list-item__title">' + escapeHtml(title) + '</h3><p class="admin-list-item__copy">' + escapeHtml([clean(dispute.reason) || 'Contestação financeira', clean(dispute.reasonCode)].filter(Boolean).join(': ')) + '</p></div>',
           '<span class="' + statusClass(dispute.status, dispute.resolution) + '">' + escapeHtml(statusLabel(dispute.status, dispute.resolution)) + '</span>',
         '</div>',
         '<div class="admin-list-item__meta"><span>Cliente: <strong>' + escapeHtml(peer) + '</strong></span><span>Profissional: <strong>' + escapeHtml(pro) + '</strong></span></div>',
