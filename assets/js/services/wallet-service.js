@@ -1092,10 +1092,21 @@
       }));
     }
 
-    if (!canSimulateOrderDisputes()) return Promise.reject(new Error('O serviço de contestação do pedido está indisponível.'));
     var repository = getRepository();
-    if (!repository || typeof repository.resolveDispute !== 'function') return Promise.reject(new Error('Disputa indisponível.'));
     var disputeId = normalizeText(payload.disputeId || payload.id || '');
+    // Conta real: quem decide é o servidor, que confere o operador, move o valor e encerra o pedido.
+    if (!canSimulateOrderDisputes()) {
+      var authority = repository && typeof repository.getProviderStatus === 'function' ? repository.getProviderStatus() : null;
+      if (!authority || authority.remoteMutationRequired !== true || typeof repository.resolveDispute !== 'function') {
+        return Promise.reject(new Error('O serviço de contestação do pedido está indisponível.'));
+      }
+      return repository.resolveDispute({
+        disputeId: disputeId,
+        resolution: clientResolution ? 'cliente' : 'profissional',
+        reason: normalizeText(payload.reason || '')
+      });
+    }
+    if (!repository || typeof repository.resolveDispute !== 'function') return Promise.reject(new Error('Disputa indisponível.'));
     var disputes = repository.listDisputes({ currentUser: false }) || [];
     var dispute = disputes.find(function (item) {
       if (disputeId && String(item.id || '') === String(disputeId)) return true;

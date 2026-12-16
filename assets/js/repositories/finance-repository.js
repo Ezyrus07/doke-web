@@ -318,6 +318,13 @@
     return next;
   }
 
+  // O que veio do banco substitui a cópia local de mesmo id. Só tirar os registros de quem
+  // está logado não basta: o admin recebe os de outras pessoas e eles se acumulavam.
+  function replaceProjection(items, remote, isOwn) {
+    var ids = new Set(remote.map(function (item) { return String(item.id); }));
+    return (items || []).filter(function (item) { return !isOwn(item) && !ids.has(String(item.id)); }).concat(remote);
+  }
+
   function saveRemoteWalletProjection(payload) {
     var wallet = localWallet.readWallet();
     var userId = normalizeText(payload.userId || '');
@@ -326,15 +333,15 @@
     var remoteDisputes = Array.isArray(payload.disputes) ? payload.disputes : [];
     var remoteAudit = Array.isArray(payload.auditEvents) ? payload.auditEvents : [];
 
-    wallet.transactions = (wallet.transactions || []).filter(function (item) {
-      return String(item.professionalId || item.userId || '') !== userId;
-    }).concat(remoteTransactions);
-    wallet.bankAccounts = (wallet.bankAccounts || []).filter(function (item) {
-      return String(item.ownerId || item.userId || '') !== userId;
-    }).concat(remoteAccounts);
-    wallet.disputes = (wallet.disputes || []).filter(function (item) {
-      return String(item.professionalId || '') !== userId && String(item.clientId || '') !== userId;
-    }).concat(remoteDisputes);
+    wallet.transactions = replaceProjection(wallet.transactions, remoteTransactions, function (item) {
+      return String(item.professionalId || item.userId || '') === userId;
+    });
+    wallet.bankAccounts = replaceProjection(wallet.bankAccounts, remoteAccounts, function (item) {
+      return String(item.ownerId || item.userId || '') === userId;
+    });
+    wallet.disputes = replaceProjection(wallet.disputes, remoteDisputes, function (item) {
+      return String(item.professionalId || '') === userId || String(item.clientId || '') === userId;
+    });
     if (remoteAudit.length) wallet.auditEvents = remoteAudit;
     wallet.updatedAt = nowIso();
     return localWallet.writeWallet(wallet);
