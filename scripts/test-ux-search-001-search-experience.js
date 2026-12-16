@@ -80,7 +80,11 @@ async function testEnumsAndAuthorityDisclosure() {
   assert.strictEqual(fixture.authority, api.authorities.FIXTURE_CATALOG);
   assert.strictEqual(fixture.canonical, false);
 
-  ['users', 'workers', 'before-after'].forEach((mode) => {
+  const users = api.describeMode('users', {});
+  assert.strictEqual(users.canonical, true);
+  assert.strictEqual(users.label, '');
+
+  ['workers', 'before-after'].forEach((mode) => {
     const descriptor = api.describeMode(mode, {});
     assert.strictEqual(descriptor.authority, api.authorities.LOCAL_EDITORIAL);
     assert.strictEqual(descriptor.coverage, api.coverage.EDITORIAL_SAMPLE);

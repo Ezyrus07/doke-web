@@ -143,7 +143,6 @@ const searchData = read(files.searchData);
   'doke.search.history',
   'window.localStorage.getItem(SEARCH_HISTORY_STORAGE_KEY)',
   'window.localStorage.setItem(',
-  'const userPool = [',
   'const shortVideoPool = [',
   'const beforeAfterPool = [',
   'const locationOptions = {',
@@ -155,7 +154,7 @@ if (serviceResultsActivated) {
     'const serverResultsSurface = window.Doke?.searchResultsServerSurface',
     'serverResultsSurface.render({',
     'serverResultsSurface?.loadMore?.()',
-    'displayUsers.slice(0, 6)',
+    'searchProfessionals(query)',
     'workerResults.slice(0, 8)',
     'found.map(publications.card)'
   ].forEach((marker) => assert(searchResults.includes(marker), `post-SEARCH-A05 results marker missing: ${marker}`));

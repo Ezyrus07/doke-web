@@ -22,52 +22,6 @@ window.DokeSearchData = (() => {
 
   const servicePool = [];
 
-  const userPool = [
-    {
-      id: "usr-carlos",
-      name: "Carlos Andrade",
-      handle: "@carlospintura",
-      role: "Pintor residencial",
-      location: "Centro, Belo Horizonte, MG",
-      rating: 4.9,
-      jobs: 128,
-      avatarClass: "service-card__avatar--carlos",
-      keywords: ["carlos", "pintor", "pintura", "acabamento", "residencial"]
-    },
-    {
-      id: "usr-marcos",
-      name: "Marcos Luz",
-      handle: "@marcos24h",
-      role: "Eletricista 24h",
-      location: "Savassi, Belo Horizonte, MG",
-      rating: 4.8,
-      jobs: 96,
-      avatarClass: "service-card__avatar--marcos",
-      keywords: ["marcos", "eletricista", "eletrica", "24h", "manutencao"]
-    },
-    {
-      id: "usr-elaine",
-      name: "Elaine Santos",
-      handle: "@elainepremium",
-      role: "Diarista premium",
-      location: "Funcionarios, Belo Horizonte, MG",
-      rating: 4.9,
-      jobs: 74,
-      avatarClass: "service-card__avatar--elaine",
-      keywords: ["elaine", "diarista", "limpeza", "casa", "faxina"]
-    },
-    {
-      id: "usr-renata",
-      name: "Renata Alves",
-      handle: "@renataensina",
-      role: "Professora particular",
-      location: "Sion, Belo Horizonte, MG",
-      rating: 4.9,
-      jobs: 52,
-      avatarClass: "service-card__avatar--renata",
-      keywords: ["renata", "professora", "aulas", "reforco", "particular"]
-    }
-  ];
 
   const shortVideoPool = [
     {
@@ -245,16 +199,6 @@ window.DokeSearchData = (() => {
       .filter((item) => normalize(`${item.label} ${item.meta} ${item.value}`).includes(normalizedQuery))
       .slice(0, 3);
 
-    const userMatches = userPool
-      .filter((item) => normalize(`${item.name} ${item.handle} ${item.role} ${item.location} ${item.keywords.join(" ")}`).includes(normalizedQuery))
-      .slice(0, 2)
-      .map((item) => ({
-        label: item.name,
-        meta: `${item.role} • ${item.location}`,
-        badge: "Usuario",
-        value: item.name
-      }));
-
     const workerMatches = shortVideoPool
       .filter((item) => normalize(`${item.title} ${item.author} ${item.keywords.join(" ")}`).includes(normalizedQuery))
       .slice(0, 2)
@@ -265,16 +209,7 @@ window.DokeSearchData = (() => {
         value: item.title
       }));
 
-    return [...baseMatches, ...workerMatches, ...userMatches].slice(0, 6);
-  };
-
-  const getUserMatches = (query = "") => {
-    const normalizedQuery = normalize(query.trim());
-    if (!normalizedQuery) return [];
-
-    return userPool.filter((item) => normalize(
-      `${item.name} ${item.handle} ${item.role} ${item.location} ${item.keywords.join(" ")}`
-    ).includes(normalizedQuery));
+    return [...baseMatches, ...workerMatches].slice(0, 6);
   };
 
   const getShortVideoMatches = (query = "") => {
@@ -366,7 +301,6 @@ window.DokeSearchData = (() => {
     locationOptions,
     suggestionPool,
     servicePool,
-    userPool,
     shortVideoPool,
     beforeAfterPool,
     quickFilters,
@@ -376,7 +310,6 @@ window.DokeSearchData = (() => {
     addSearchHistory,
     getSuggestionMatches,
     getServiceMatches,
-    getUserMatches,
     getShortVideoMatches,
     getBeforeAfterMatches,
     getWorkerCardMeta

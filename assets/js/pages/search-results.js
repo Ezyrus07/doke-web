@@ -142,7 +142,6 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
   const normalize = searchData.normalize || ((value = '') => String(value || '').toLowerCase());
   const serverResultsSurface = window.Doke?.searchResultsServerSurface;
   const resultsPresentationAdapter = window.Doke?.searchResultsDomAdapter?.install?.();
-  const getUserMatches = searchData.getUserMatches || (() => []);
   const getShortVideoMatches = searchData.getShortVideoMatches || (() => []);
   const addSearchHistory = searchData.addSearchHistory || (() => {});
   const getSearchHistory = searchData.getSearchHistory || (() => []);
@@ -710,39 +709,60 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     return article;
   };
 
-  const createUserCard = (item) => {
+  const createUserCard = (person) => {
     const article = document.createElement('article');
-    const rating = (Number(item.rating) || 0).toFixed(1).replace('.', ',');
-    const reviews = item.jobs || item.reviews || 0;
-    const normalizedText = normalize(`${item.id || ''} ${item.name || ''} ${item.role || ''}`);
-    const avatarMap = {
-      carlos: 'https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=240',
-      marcos: 'https://images.pexels.com/photos/614810/pexels-photo-614810.jpeg?auto=compress&cs=tinysrgb&w=240',
-      elaine: 'https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=240',
-      renata: 'https://images.pexels.com/photos/5212339/pexels-photo-5212339.jpeg?auto=compress&cs=tinysrgb&w=240',
-      rafael: 'https://images.pexels.com/photos/8961438/pexels-photo-8961438.jpeg?auto=compress&cs=tinysrgb&w=240'
-    };
-    let avatarSrc = avatarMap.carlos;
-    if (normalizedText.includes('marcos') || normalizedText.includes('eletricista')) avatarSrc = avatarMap.marcos;
-    if (normalizedText.includes('elaine') || normalizedText.includes('diarista')) avatarSrc = avatarMap.elaine;
-    if (normalizedText.includes('renata') || normalizedText.includes('professora')) avatarSrc = avatarMap.renata;
-    if (normalizedText.includes('rafael') || normalizedText.includes('encanador')) avatarSrc = avatarMap.rafael;
-
     article.className = 'professional-showcase-card professional-showcase-card--results results-user-card';
+    const name = person.username ? `@${person.username}` : person.display_name;
     article.innerHTML = `
-      <div class="professional-showcase-card__avatar-wrap">
-        <img class="professional-showcase-card__avatar" src="${avatarSrc}" alt="${item.name || 'Profissional'}">
-      </div>
+      <div class="professional-showcase-card__avatar-wrap"><img class="professional-showcase-card__avatar" alt=""></div>
       <div class="professional-showcase-card__identity">
-        <h3 class="professional-showcase-card__name">${item.name || ''}</h3>
-        <p class="professional-showcase-card__summary"><strong>(${rating})</strong> · ${reviews} avaliações</p>
-        <p class="professional-showcase-card__role">${item.role || item.profession || 'Profissional Kontrat'}</p>
+        <h3 class="professional-showcase-card__name"></h3>
+        <p class="professional-showcase-card__summary"></p>
+        <p class="professional-showcase-card__role"></p>
       </div>
       <div class="professional-showcase-card__actions">
-        <a class="professional-showcase-card__cta doke-btn doke-btn--primary" aria-disabled="true" tabindex="-1" title="Perfil sem vínculo de identidade">Perfil indisponível</a>
+        <a class="professional-showcase-card__cta doke-btn doke-btn--primary">Ver perfil</a>
       </div>
     `;
+    const avatar = article.querySelector('img');
+    if (person.avatar_url) avatar.src = person.avatar_url;
+    else avatar.replaceWith(Object.assign(document.createElement('span'), { className: 'professional-showcase-card__avatar', textContent: String(person.display_name || name).charAt(0).toUpperCase() }));
+    article.querySelector('h3').textContent = name;
+    article.querySelector('.professional-showcase-card__summary').textContent = person.display_name;
+    article.querySelector('.professional-showcase-card__role').textContent = [person.city, person.state].filter(Boolean).join(', ');
+    article.querySelector('a').href = `perfil.html?id=${encodeURIComponent(person.user_id)}`;
     return article;
+  };
+
+  // Perfis reais de profissionais.
+  const renderUsers = async (query, filters) => {
+    const request = ++publicationsRequest;
+    const stale = () => request !== publicationsRequest || getSearchMode() !== 'users' || !els.resultsGrid.isConnected;
+    els.resultsGrid.replaceChildren();
+    setResultsState('loading');
+    let people = [];
+    let failed = false;
+    try {
+      people = await window.DokeFollowsRepository.searchProfessionals(query);
+    } catch {
+      failed = true;
+    }
+    if (stale()) return;
+    els.resultsGrid.replaceChildren(...people.map(createUserCard));
+    const presented = presentLocalResults({ mode: 'users', query, count: people.length, filters });
+    if (!presented) {
+      if (els.resultsTitle) els.resultsTitle.textContent = query ? `Usuários para "${query}"` : 'Usuários em destaque';
+      if (els.resultsCount) els.resultsCount.textContent = formatCount(people.length);
+      setResultsState(people.length ? 'results' : 'empty');
+    }
+    if (els.resultsDescription) {
+      if (failed) els.resultsDescription.textContent = 'Não foi possível carregar os perfis.';
+      else els.resultsDescription.textContent = people.length
+        ? 'Profissionais da Kontrat.'
+        : 'Não encontramos profissionais com esse nome.';
+    }
+    renderActiveChips(query, filters, people.length);
+    settleResultsHydration();
   };
 
   let publicationsRequest = 0;
@@ -857,7 +877,6 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     persistFiltersToParams(filters);
     window.history.replaceState({}, '', `${window.location.pathname}?${params.toString()}`);
 
-    const userResults = getUserMatches(query);
     const isUserSearch = filters.searchType === 'users';
     const isWorkerSearch = filters.searchType === 'workers';
     const isBeforeAfterSearch = filters.searchType === 'before-after';
@@ -872,23 +891,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     }
 
     if (isUserSearch) {
-      const displayUsers = query ? userResults : (searchData.userPool || []);
-      els.resultsGrid.innerHTML = '';
-      displayUsers.slice(0, 6).forEach((item) => els.resultsGrid.appendChild(createUserCard(item)));
-      const presented = presentLocalResults({ mode: 'users', query, count: displayUsers.length, filters });
-      if (!presented) {
-        if (els.resultsTitle) els.resultsTitle.textContent = query ? `Usuários para "${query}"` : 'Usuários em destaque';
-        if (els.resultsDescription) {
-          els.resultsDescription.textContent = displayUsers.length
-            ? 'Perfis relacionados ao que você digitou.'
-            : 'Não encontramos usuários com esse nome ou termo.';
-        }
-        if (els.resultsCount) els.resultsCount.textContent = formatCount(displayUsers.length);
-        setResultsState(displayUsers.length ? 'results' : 'empty');
-      }
-      renderActiveChips(query, filters, displayUsers.length);
-      settleResultsHydration();
-      refreshResultPreviews();
+      renderUsers(query, filters);
       return;
     }
 

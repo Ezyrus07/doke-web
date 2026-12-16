@@ -137,15 +137,17 @@
   function describeMode(mode, contract) {
     var normalizedMode = modeValue(mode);
     contract = contract || {};
+    // Usuários vêm dos perfis reais: não há amostra a avisar.
+    if (normalizedMode === MODES.USERS) {
+      return freeze({ mode: normalizedMode, authority: AUTHORITIES.REMOTE_CATALOG, coverage: COVERAGE.CATALOG, canonical: true, label: '' });
+    }
     if (normalizedMode !== MODES.SERVICES) {
       return freeze({
         mode: normalizedMode,
         authority: AUTHORITIES.LOCAL_EDITORIAL,
         coverage: COVERAGE.EDITORIAL_SAMPLE,
         canonical: false,
-        label: normalizedMode === MODES.USERS
-          ? 'Amostra local de perfis; pode não representar todos os usuários da plataforma.'
-          : normalizedMode === MODES.WORKERS
+        label: normalizedMode === MODES.WORKERS
             ? 'Amostra editorial local de workers; pode não representar todo o conteúdo da plataforma.'
             : 'Amostra das publicações mais recentes.'
       });

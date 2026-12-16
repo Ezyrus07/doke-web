@@ -170,7 +170,7 @@
     if (state === STATES.EMPTY) {
       var emptyByMode = {};
       emptyByMode[MODES.SERVICES] = 'Nenhum anúncio aprovado corresponde a esta busca.';
-      emptyByMode[MODES.USERS] = 'Não encontramos usuários com este termo.';
+      emptyByMode[MODES.USERS] = 'Não encontramos profissionais com esse nome.';
       emptyByMode[MODES.WORKERS] = 'Não encontramos workers com este termo.';
       emptyByMode[MODES.BEFORE_AFTER] = 'Não encontramos publicações com este termo.';
       return freeze({
@@ -204,7 +204,7 @@
 
     var descriptions = {};
     descriptions[MODES.SERVICES] = count + ' ' + plural(count, 'anúncio encontrado', 'anúncios encontrados') + '.';
-    descriptions[MODES.USERS] = 'Amostra local de perfis relacionados à busca.';
+    descriptions[MODES.USERS] = 'Profissionais da Kontrat.';
     descriptions[MODES.WORKERS] = 'Amostra editorial local de workers relacionados à busca.';
     descriptions[MODES.BEFORE_AFTER] = 'Trabalhos publicados por profissionais.';
 
