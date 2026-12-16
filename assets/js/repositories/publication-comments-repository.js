@@ -49,6 +49,12 @@
     if (error && error.code !== '23505') throw error;
   }
 
+  async function report(postId, reason) {
+    const { error } = await client().from('professional_portfolio_reports').insert({ post_id: postId, reason });
+    // Denunciar de novo a mesma publicação não é erro para quem denuncia.
+    if (error && error.code !== '23505') throw error;
+  }
+
   async function list(postId) {
     // Os 100 mais novos, mostrados do mais antigo para o mais novo.
     const { data, error, count } = await client().from(table)
@@ -74,5 +80,5 @@
     if (!data?.length) throw new Error('Comentário não encontrado ou sem permissão.');
   }
 
-  root.DokePublicationCommentsRepository = Object.freeze({ list, add, remove, people, viewerId, quotableService, likes, setLike });
+  root.DokePublicationCommentsRepository = Object.freeze({ list, add, remove, people, viewerId, quotableService, likes, setLike, report });
 })(window);

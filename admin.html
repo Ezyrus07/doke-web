@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
   <script defer src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
   <link href="assets/css/pages/admin-foundation.css?v=20261215-admin-proporcao-v1" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/components/overlays/system-dialog.css?v=20261216-denunciar-v1">
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script defer src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
@@ -50,6 +51,9 @@
               </button>
               <button class="page-header-context__action doke-btn" data-admin-tab="audit" type="button" aria-pressed="false">
                 <span>Auditoria</span>
+              </button>
+              <button class="page-header-context__action doke-btn" data-admin-tab="reports" type="button" aria-pressed="false">
+                <span>Denúncias</span>
               </button>
             </div>
           </div>
@@ -160,6 +164,15 @@
                       </div>
                     </div>
                     <div class="admin-list" data-admin-withdraws></div>
+                  </section>
+
+                  <section class="admin-panel" aria-labelledby="admin-reports-title" data-admin-list="reports">
+                    <div class="admin-panel__header">
+                      <div>
+                        <h2 class="admin-panel__title" id="admin-reports-title">Publicações denunciadas</h2>
+                      </div>
+                    </div>
+                    <div class="admin-list" data-admin-reports aria-live="polite"></div>
                   </section>
 
                   <section class="admin-panel" aria-labelledby="admin-audit-title" data-admin-list="audit">
@@ -279,6 +292,8 @@
   <script defer src="assets/js/renderers/service-review-presentation.js?v=20261215-primeira-publicacao-v1"></script>
   <script defer src="assets/js/pages/admin-service-moderation.js?v=20261215-primeira-publicacao-v1"></script>
   <script defer src="assets/js/ui/admin-view-tabs.js?v=20261216-admin-operacao-v1"></script>
+  <script defer src="assets/js/ui/system-dialog.js?v=20261216-comentarios-v1"></script>
+  <script defer src="assets/js/pages/admin-publication-reports.js?v=20261216-denunciar-v1"></script>
   <script defer src="assets/js/pages/admin.js?v=20261215-admin-fila-carregamento-v1"></script>
   <script defer src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
   <script defer src="assets/js/ui/mobile-drawer-standard.js?v=20261216-admin-celular-v1"></script>

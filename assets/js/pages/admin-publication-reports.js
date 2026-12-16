@@ -1,0 +1,91 @@
+// Fila de publicações denunciadas. Quem decide o que a pessoa pode ver e fazer é o banco.
+(function (root) {
+  'use strict';
+  if (root.KontratAdminPublicationReports) return;
+
+  const node = (tag, className, text) => {
+    const el = document.createElement(tag);
+    el.className = className;
+    if (text) el.textContent = text;
+    return el;
+  };
+  const empty = (list, text) => {
+    const box = node('div', 'doke-empty-state doke-empty-state--compact');
+    box.append(node('p', '', text));
+    list.replaceChildren(box);
+  };
+
+  // Vindo pela navegação interna o SDK pode ainda estar chegando.
+  async function supabase() {
+    const sdk = document.querySelector('script[src*="@supabase/supabase-js"]');
+    if (!root.supabase && sdk) await new Promise((done) => {
+      sdk.addEventListener('load', done, { once: true });
+      sdk.addEventListener('error', done, { once: true });
+    });
+    const client = root.DokeSupabase?.getClient();
+    if (!client) throw new Error('Autoridade indisponível.');
+    return client;
+  }
+
+  async function render() {
+    const list = document.querySelector('[data-admin-reports]');
+    if (!list) return;
+    try {
+      const client = await supabase();
+      const reports = await client.from('professional_portfolio_reports').select('post_id, reason, created_at')
+        .is('resolved_at', null).order('created_at').limit(50);
+      if (reports.error) throw reports.error;
+      if (!reports.data.length) return empty(list, 'Nenhuma denúncia em aberto.');
+      const byPost = Map.groupBy(reports.data, (report) => report.post_id);
+      const posts = await client.from('professional_portfolio_posts').select('id, professional_id, description')
+        .in('id', [...byPost.keys()]);
+      if (posts.error) throw posts.error;
+      const cards = await Promise.all(posts.data.map(async (post) => {
+        const card = node('article', 'admin-list-item');
+        const reasons = byPost.get(post.id);
+        card.append(
+          node('h3', 'admin-list-item__title', post.description || 'Publicação sem descrição'),
+          ...reasons.map((report) => node('p', 'admin-list-item__copy', 'Motivo: ' + report.reason))
+        );
+        const actions = node('div', 'admin-list-item__actions');
+        const photo = await client.storage.from('professional-portfolio')
+          .createSignedUrl(post.professional_id + '/' + post.id, 3600);
+        if (photo.data) {
+          const link = node('a', 'doke-btn doke-btn--ghost doke-btn--sm', 'Ver foto');
+          link.href = photo.data.signedUrl;
+          link.target = '_blank';
+          link.rel = 'noopener';
+          actions.append(link);
+        }
+        for (const [label, hide, style] of [['Ocultar publicação', true, 'danger'], ['Ignorar denúncia', false, 'tonal']]) {
+          const button = node('button', 'doke-btn doke-btn--sm doke-btn--' + style, label);
+          button.type = 'button';
+          button.addEventListener('click', () => resolve(client, post.id, hide, button));
+          actions.append(button);
+        }
+        card.append(actions);
+        return card;
+      }));
+      list.replaceChildren(...cards);
+    } catch {
+      empty(list, 'Não foi possível carregar as denúncias.');
+    }
+  }
+
+  async function resolve(client, postId, hide, button) {
+    if (hide && !await root.DokeDialog.confirm('Ela deixa de aparecer para o público e o profissional é avisado.',
+      { title: 'Ocultar publicação?', confirmText: 'Ocultar', danger: true })) return;
+    button.disabled = true;
+    const { error } = await client.rpc('resolve_portfolio_report', { p_post: postId, p_hide: hide });
+    if (error) {
+      button.disabled = false;
+      root.DokeToast?.error?.('Não foi possível concluir. Tente novamente.');
+      return;
+    }
+    render();
+  }
+
+  root.KontratAdminPublicationReports = Object.freeze({ render });
+  document.addEventListener('doke:route-ready', render);
+  render();
+})(window);

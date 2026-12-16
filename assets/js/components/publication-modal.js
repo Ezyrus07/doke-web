@@ -51,6 +51,7 @@
     showAuthor(author, repository, post, ownerId);
     showQuote(caption, repository, ownerId);
     showLike(caption, author, repository, post.id);
+    showReport(caption, repository, post.id, ownerId);
     repository.viewerId().catch(() => '').then(viewerId => root.DokeCommentPanel.mount(panel, {
       viewerId, ownerId,
       load: () => repository.list(post.id),
@@ -117,6 +118,31 @@
     });
     paint();
     author.after(button);
+  }
+
+  async function showReport(caption, repository, postId, ownerId) {
+    if (await repository.viewerId().catch(() => ownerId) === ownerId) return;
+    const button = element('button', 'doke-publication-modal__report', 'Denunciar');
+    button.type = 'button';
+    button.addEventListener('click', async () => {
+      if (!await repository.viewerId()) {
+        root.location.assign('auth/login.html?next=' + encodeURIComponent(root.location.pathname + root.location.search));
+        return;
+      }
+      const reason = await root.DokeDialog.prompt('A equipe da Kontrat vai analisar.', '', {
+        title: 'Denunciar publicação', label: 'Motivo', required: true, maxLength: 300, confirmText: 'Enviar'
+      });
+      if (!reason) return;
+      if (reason.trim().length < 3) { root.DokeToast?.error?.('Escreva o motivo.'); return; }
+      try {
+        await repository.report(postId, reason.trim());
+        button.textContent = 'Denúncia enviada';
+        button.disabled = true;
+      } catch {
+        root.DokeToast?.error?.('Não foi possível denunciar. Tente novamente.');
+      }
+    });
+    caption.append(button);
   }
 
   root.DokePublicationModal = Object.freeze({ open });
