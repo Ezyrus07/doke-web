@@ -15,6 +15,23 @@
     return node;
   }
 
+  // O enquadramento escolhido é aplicado na exibição; o arquivo não é recortado.
+  function player(post) {
+    const video = element('video', 'doke-publication-modal__video');
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = 'metadata';
+    video.poster = post.photo || '';
+    video.src = post.video;
+    const [format, x, y] = String(post.video_frame || '').split('/');
+    if (Number(format)) {
+      video.setAttribute('data-framed', '');
+      video.style.aspectRatio = format;
+      video.style.objectPosition = x + '% ' + y + '%';
+    }
+    return video;
+  }
+
   function photoTabs(image, post) {
     const tabs = element('div', 'doke-publication-modal__photos');
     post.photos.forEach((url, index) => {
@@ -38,7 +55,9 @@
     dialog.setAttribute('aria-label', 'Publicação');
 
     const media = element('figure', 'doke-publication-modal__media');
-    if (post.photo) {
+    if (post.video) {
+      media.append(player(post));
+    } else if (post.photo) {
       const image = element('img');
       image.alt = 'Foto do trabalho publicado';
       media.append(image);

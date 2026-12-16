@@ -24,7 +24,7 @@
     />
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
     <link
-      href="assets/css/pages/professional-profile-editor.css?v=20261216-fotos-v1"
+      href="assets/css/pages/professional-profile-editor.css?v=20261216-compositor-v1"
       rel="stylesheet"
     />
     <link
@@ -1038,32 +1038,32 @@
         <header class="doke-system-dialog__header">
           <h2 class="doke-system-dialog__title" id="portfolio-dialog-title">Nova publicação</h2>
         </header>
-        <input name="photo" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-        <div class="portfolio-preview" data-portfolio-preview hidden>
-          <img alt="" hidden>
-          <div class="portfolio-photo-stage">
-            <canvas role="img" aria-label="Prévia da foto selecionada"></canvas>
-          </div>
-          <div data-portfolio-crop hidden>
-            <small id="portfolio-pan-hint">Arraste a foto ou use as setas para enquadrar.</small>
-            <div class="portfolio-crop-fields">
-              <label>Formato
-                <select class="doke-select" name="cropFormat">
-                  <option value="original">Original</option>
-                  <option value="1">Quadrado (1:1)</option>
-                  <option value="0.8">Retrato (4:5)</option>
-                </select>
-              </label>
-              <label>Zoom <input class="doke-input" name="cropZoom" type="range" min="1" max="3" step="0.05" value="1"></label>
-              <input name="cropX" type="hidden" value="50">
-              <input name="cropY" type="hidden" value="50">
-            </div>
-          </div>
-        </div>
+        <input name="media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" multiple hidden>
         <div class="portfolio-picker" data-portfolio-picker>
-          <span data-portfolio-picker-label>Arraste uma foto do trabalho aqui</span>
-          <button type="button" class="doke-btn doke-btn--tonal doke-btn--sm" data-portfolio-choose aria-describedby="portfolio-photo-hint">Selecionar foto</button>
-          <small id="portfolio-photo-hint">JPG, PNG ou WebP · até 5 MB</small>
+          <span>Arraste fotos ou um vídeo do trabalho aqui</span>
+          <button type="button" class="doke-btn doke-btn--tonal doke-btn--sm" data-portfolio-choose aria-describedby="portfolio-media-hint">Selecionar arquivos</button>
+          <small id="portfolio-media-hint">Até 4 fotos de 20 MB, ou 1 vídeo de 60 segundos e 50 MB</small>
+        </div>
+        <div class="portfolio-editor" data-portfolio-editor hidden>
+          <div class="portfolio-stage" data-portfolio-stage tabindex="0" aria-label="Prévia. Arraste ou use as setas para enquadrar.">
+            <canvas></canvas>
+          </div>
+          <div class="portfolio-controls" data-portfolio-controls>
+            <label>Formato
+              <select class="doke-select" name="cropFormat">
+                <option value="original">Original</option>
+                <option value="1">Quadrado (1:1)</option>
+                <option value="0.8">Retrato (4:5)</option>
+                <option value="1.7778">Paisagem (16:9)</option>
+              </select>
+            </label>
+            <label data-portfolio-zoom>Zoom <input class="doke-input" name="cropZoom" type="range" min="1" max="3" step="0.05" value="1"></label>
+          </div>
+          <div class="portfolio-strip" data-portfolio-strip></div>
+          <div class="portfolio-pair" data-portfolio-pair hidden>
+            <label><input class="doke-checkbox" type="checkbox" name="beforeAfter"><span>Antes e depois</span></label>
+            <button type="button" class="doke-btn doke-btn--tonal doke-btn--sm" data-portfolio-swap>Inverter</button>
+          </div>
         </div>
         <div data-portfolio-description hidden>
         <label class="doke-system-dialog__field doke-field">
@@ -1074,15 +1074,6 @@
           <small id="portfolio-visibility">Visível no perfil público.</small>
           <small id="portfolio-description-count">0 / 500</small>
         </div>
-        <div class="portfolio-extra-photos">
-          <input type="file" name="extraPhotos" accept="image/jpeg,image/png,image/webp" multiple hidden>
-          <button type="button" class="doke-btn doke-btn--tonal doke-btn--sm" data-portfolio-more>Adicionar mais fotos</button>
-          <small data-portfolio-more-count>Opcional, até 3</small>
-        </div>
-        <label class="portfolio-before-after" data-portfolio-before-after hidden>
-          <input class="doke-checkbox" type="checkbox" name="beforeAfter">
-          <span>Antes e depois (a primeira foto é o antes)</span>
-        </label>
         </div>
         <p class="doke-system-dialog__message" role="status" data-portfolio-form-status></p>
         <footer class="doke-system-dialog__actions">
@@ -1093,11 +1084,12 @@
       </form>
     </dialog>
     <script defer src="assets/js/ui/system-dialog.js?v=20261216-comentarios-v1"></script>
-    <script defer src="assets/js/repositories/professional-portfolio-repository.js?v=20261216-fotos-v1"></script>
+    <script defer src="assets/js/repositories/professional-portfolio-repository.js?v=20261216-compositor-v1"></script>
     <script defer src="assets/js/repositories/publication-comments-repository.js?v=20261216-modal-foto-livre-v1"></script>
     <script defer src="assets/js/components/comment-panel.js?v=20261216-modal-skeleton-v1"></script>
-    <script defer src="assets/js/components/publication-modal.js?v=20261216-fotos-leves-v1"></script>
-    <script defer src="assets/js/pages/profile/professional-portfolio.js?v=20261216-fotos-leves-v1"></script>
+    <script defer src="assets/js/components/publication-modal.js?v=20261216-compositor-v1"></script>
+    <script defer src="assets/js/pages/profile/portfolio-composer.js?v=20261216-compositor-v1"></script>
+    <script defer src="assets/js/pages/profile/professional-portfolio.js?v=20261216-compositor-v1"></script>
     <dialog class="doke-system-dialog" data-professional-profile-editor="" aria-labelledby="professional-profile-editor-title">
     <form class="doke-system-dialog__surface doke-system-dialog__surface--wide" data-professional-profile-editor-form="" novalidate="">
       <header class="doke-system-dialog__header">

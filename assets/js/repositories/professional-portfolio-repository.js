@@ -11,9 +11,11 @@
   const bucket = 'professional-portfolio';
   const pathFor = (ownerId, id) => ownerId + '/' + id;
 
-  const fields = 'id, professional_id, description, published_at, photo_count, before_after';
+  // Todas as colunas: a lista continua abrindo enquanto a coluna de vídeo não existir no banco.
+  const fields = '*';
   const pathsOf = (post) => Array.from({ length: post.photo_count || 1 }, (_, index) =>
-    pathFor(post.professional_id, post.id) + (index ? '-' + (index + 1) : ''));
+    pathFor(post.professional_id, post.id) + (index ? '-' + (index + 1) : ''))
+    .concat(post.has_video ? pathFor(post.professional_id, post.id) + '-2' : []);
 
   // Um endereço temporário para cada foto de cada publicação.
   async function withPhotos(api, posts) {
@@ -22,8 +24,10 @@
     if (signed.error) throw signed.error;
     const urls = new Map(signed.data.map(photo => [photo.path, photo.signedUrl]));
     return posts.map(post => {
-      const photos = pathsOf(post).map(path => urls.get(path)).filter(Boolean);
-      return { ...post, photos, photo: photos[0] };
+      const found = pathsOf(post).map(path => urls.get(path));
+      const video = post.has_video ? found.pop() : undefined;
+      const photos = found.filter(Boolean);
+      return { ...post, photos, photo: photos[0], video };
     });
   }
 
@@ -52,7 +56,7 @@
     const { data, error } = await api.auth.getUser();
     if (error || data.user?.id !== ownerId) throw new Error('Sessão profissional indisponível.');
     const path = pathFor(ownerId, draft.id);
-    const files = [draft.file, ...(draft.extras || [])];
+    const files = [draft.file, ...(draft.video ? [draft.video] : draft.extras || [])];
     if (!draft.uploaded) {
       for (const [index, file] of files.entries()) {
         const result = await api.storage.from(bucket)
@@ -63,7 +67,9 @@
     }
     const result = await api.from(table).insert({
       id: draft.id, professional_id: ownerId, description: draft.description,
-      ...(files.length > 1 && { photo_count: files.length, before_after: Boolean(draft.beforeAfter) && files.length === 2 })
+      ...(draft.video
+        ? { has_video: true, video_frame: draft.videoFrame }
+        : files.length > 1 && { photo_count: files.length, before_after: Boolean(draft.beforeAfter) && files.length === 2 })
     });
     if (result.error && result.error.code !== '23505') throw result.error;
   }

@@ -37,7 +37,7 @@
       if (reports.error) throw reports.error;
       if (!reports.data.length) return empty(list, 'Nenhuma denúncia em aberto.');
       const byPost = Map.groupBy(reports.data, (report) => report.post_id);
-      const posts = await client.from('professional_portfolio_posts').select('id, professional_id, description, photo_count')
+      const posts = await client.from('professional_portfolio_posts').select('*')
         .in('id', [...byPost.keys()]);
       if (posts.error) throw posts.error;
       const cards = await Promise.all(posts.data.map(async (post) => {
@@ -65,6 +65,16 @@
           button.type = 'button';
           button.addEventListener('click', () => resolve(client, post.id, hide, button));
           actions.append(button);
+        }
+        if (post.has_video) {
+          const video = await client.storage.from('professional-portfolio').createSignedUrl(base + '-2', 3600);
+          if (video.data) {
+            const link = node('a', 'doke-btn doke-btn--ghost doke-btn--sm', 'Ver vídeo');
+            link.href = video.data.signedUrl;
+            link.target = '_blank';
+            link.rel = 'noopener';
+            actions.append(link);
+          }
         }
         card.append(actions);
         return card;
