@@ -56,8 +56,11 @@ const context = vm.createContext({ window, localStorage, console, setTimeout, cl
   assert(page.includes('window.Doke?.financeRepository'), 'Chat must use the exposed finance repository.');
 
   const checkout = read('assets/js/components/payment/test-payment-dialog.js');
-  assert(page.includes('quoteMessage[VERIFIED_QUOTE].charge ? "charge" : "quote"'), 'Pay must open the payment page.');
-  assert(read('assets/js/pages/mensagens.js').includes('openPaymentDialog(quoteMessage, "quote")'), 'Chat must open the quote payment dialog.');
+  assert(page.includes('if (quoteMessage?.[VERIFIED_QUOTE]?.charge) openPaymentDialog(quoteMessage, "charge");'), 'Pay must open the charge payment dialog.');
+  assert(page.includes('else if (quoteMessage?.[VERIFIED_QUOTE]) decideOrPayQuote(quoteMessage);'), 'Quote button must go through decide-or-pay.');
+  // Aprovação por versão só existe no ambiente local; fora dele o botão continua pagando.
+  assert(page.includes('if (!orders?.canApproveProposalVersion?.()) return openPaymentDialog(message, "quote");'), 'Chat must open the quote payment dialog.');
+  assert(read('assets/js/services/orders-service.js').includes("config.environment !== 'local' || config.proposalApprovalLocal !== true"), 'Versioned approval must stay local-only.');
   assert(checkout.includes('finance.payQuoteSandbox(request.orderId, cents, chosen)'), 'Payment dialog must pay the stored quote.');
   assert(checkout.includes('finance.payChargeSandbox(request.chargeId, cents, chosen)'), 'Payment dialog must pay the stored charge.');
   assert(page.includes('finance.createChargeSandbox(orderId,'), 'Charge must be created by the server.');

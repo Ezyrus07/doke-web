@@ -178,7 +178,7 @@ function pagesLoading(scriptName) {
 
 const expectedLoads = {
   'professional-profiles-repository.js': [
-    'admin-verificacao.html', 'admin.html', 'anunciar-servico.html', 'meu-perfil.html',
+    'admin-verificacao.html', 'admin.html', 'anunciar-servico.html', 'configuracoes.html', 'meu-perfil.html',
     'perfil-profissional.html', 'perfil.html', 'tornar-profissional.html', 'verificacao-profissional.html'
   ],
   'professional-identity-verifications-repository.js': [
