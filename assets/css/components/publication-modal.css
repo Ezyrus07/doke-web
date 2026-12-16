@@ -55,9 +55,33 @@
 }
 
 .doke-publication-modal__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   margin: 0;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+
+.doke-publication-modal__text[data-expanded] {
+  display: block;
+}
+
+.doke-publication-modal__more {
+  justify-self: start;
+  margin-block-start: -8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font-size: .8125rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.doke-publication-modal__more[hidden] {
+  display: none;
 }
 
 .doke-publication-modal__author {

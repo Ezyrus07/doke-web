@@ -24,7 +24,16 @@
     }
     const caption = element('figcaption', 'doke-publication-modal__caption');
     const author = element('div', 'doke-publication-modal__author');
-    caption.append(element('p', 'doke-publication-modal__text', post.description), author);
+    const text = element('p', 'doke-publication-modal__text', post.description);
+    const more = element('button', 'doke-publication-modal__more', 'ver mais');
+    more.type = 'button';
+    more.setAttribute('aria-expanded', 'false');
+    more.addEventListener('click', () => {
+      const expanded = text.toggleAttribute('data-expanded');
+      more.textContent = expanded ? 'ver menos' : 'ver mais';
+      more.setAttribute('aria-expanded', String(expanded));
+    });
+    caption.append(text, more, author);
     media.append(caption);
 
     const panel = element('aside', 'doke-publication-modal__comments');
@@ -36,6 +45,8 @@
       trigger?.focus({ preventScroll: true });
     }, { once: true });
     dialog.showModal();
+    // Só oferece “ver mais” quando o texto foi mesmo cortado; a medida exige a janela aberta.
+    more.hidden = text.scrollHeight <= text.clientHeight;
 
     showAuthor(author, repository, post, ownerId);
     repository.viewerId().catch(() => '').then(viewerId => root.DokeCommentPanel.mount(panel, {
