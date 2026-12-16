@@ -42,6 +42,10 @@
       image.loading = 'lazy';
       cover.append(image);
     }
+    if (post.photos?.length > 1) {
+      cover.append(element('span', 'profile-portfolio-post__badge',
+        post.before_after ? 'Antes e depois' : post.photos.length + ' fotos'));
+    }
     cover.addEventListener('click', () => root.DokePublicationModal.open(post, { ownerId: post.professional_id, trigger: cover }));
     const info = element('div', 'profile-portfolio-post__info');
     info.append(element('p', 'profile-portfolio-post__text', post.description));
@@ -272,6 +276,15 @@
     options.signal.addEventListener('abort', () => {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
     }, { once: true });
+    form.querySelector('[data-portfolio-more]').addEventListener('click', () => form.elements.extraPhotos.click(), options);
+    // “Antes e depois” só existe com exatamente duas fotos.
+    form.elements.extraPhotos.addEventListener('change', () => {
+      const total = form.elements.extraPhotos.files.length;
+      const single = total === 1;
+      form.querySelector('[data-portfolio-more-count]').textContent = total ? total + (single ? ' foto a mais' : ' fotos a mais') : 'Opcional, até 3';
+      form.querySelector('[data-portfolio-before-after]').hidden = !single;
+      if (!single) form.elements.beforeAfter.checked = false;
+    }, options);
     function onPhotoChange() {
       updatePreview();
       message.textContent = photo.files.length && !validPhoto(photo.files[0])
@@ -353,6 +366,8 @@
     }, options);
     dialog.addEventListener('close', () => {
       form.reset();
+      form.querySelector('[data-portfolio-before-after]').hidden = true;
+      form.querySelector('[data-portfolio-more-count]').textContent = 'Opcional, até 3';
       showStep(false);
       updatePreview();
       updateCount();
@@ -376,7 +391,14 @@
         form.elements.description.focus();
         return;
       }
-      const framing = [cropFormat, cropZoom, cropX, cropY].map(field => field.value).join('/');
+      const extras = Array.from(form.elements.extraPhotos.files);
+      if (extras.length > 3 || !extras.every(validPhoto)) {
+        message.textContent = 'Escolha até 3 fotos a mais, em JPG, PNG ou WebP de até 5 MB cada.';
+        return;
+      }
+      const beforeAfter = extras.length === 1 && form.elements.beforeAfter.checked;
+      const framing = [cropFormat, cropZoom, cropX, cropY].map(field => field.value)
+        .concat(extras.map(extra => extra.name + extra.size)).join('/');
       busy = submit.disabled = cancel.disabled = true;
       photo.disabled = descriptionField.disabled = true;
       message.textContent = 'Publicando…';
@@ -384,7 +406,7 @@
         if (draft?.original !== file || draft.framing !== framing) {
           draft = { id: crypto.randomUUID(), original: file, framing, file: await adjustedFile(file) };
         }
-        draft.description = description;
+        Object.assign(draft, { description, extras, beforeAfter });
         await repository.publish(ownerId, draft);
         dialog.close();
         await refresh();

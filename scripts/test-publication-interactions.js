@@ -54,3 +54,22 @@ function load({ user = 'u1', result = {} } = {}) {
 
   console.log('[publication-interactions] ok');
 })().catch(error => { console.error(error); process.exit(1); });
+
+// Várias fotos: cada uma no seu caminho, e a contagem vai para o banco.
+(async () => {
+  const paths = [];
+  let row;
+  const window = { DokeSupabase: { getClient: () => ({
+    auth: { getUser: async () => ({ data: { user: { id: 'dono' } } }) },
+    storage: { from: () => ({ upload: async target => { paths.push(target); return {}; } }) },
+    from: () => ({ insert: async value => { row = value; return {}; } })
+  }) } };
+  vm.runInNewContext(read('assets/js/repositories/professional-portfolio-repository.js'), { window });
+  await window.DokeProfessionalPortfolioRepository.publish('dono', {
+    id: 'p1', description: 'antes e depois', beforeAfter: true, file: { type: 'image/png' }, extras: [{ type: 'image/png' }]
+  });
+  assert.strictEqual(paths.join(), 'dono/p1,dono/p1-2');
+  assert.strictEqual(row.photo_count, 2);
+  assert.strictEqual(row.before_after, true);
+  console.log('[publication-photos] ok');
+})().catch(error => { console.error(error); process.exit(1); });

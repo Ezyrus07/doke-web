@@ -24,7 +24,7 @@
     />
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
     <link
-      href="assets/css/pages/professional-profile-editor.css?v=20261215-barra-v1"
+      href="assets/css/pages/professional-profile-editor.css?v=20261216-fotos-v1"
       rel="stylesheet"
     />
     <link
@@ -1074,6 +1074,15 @@
           <small id="portfolio-visibility">Visível no perfil público.</small>
           <small id="portfolio-description-count">0 / 500</small>
         </div>
+        <div class="portfolio-extra-photos">
+          <input type="file" name="extraPhotos" accept="image/jpeg,image/png,image/webp" multiple hidden>
+          <button type="button" class="doke-btn doke-btn--tonal doke-btn--sm" data-portfolio-more>Adicionar mais fotos</button>
+          <small data-portfolio-more-count>Opcional, até 3</small>
+        </div>
+        <label class="portfolio-before-after" data-portfolio-before-after hidden>
+          <input type="checkbox" name="beforeAfter">
+          <span>Antes e depois (a primeira foto é o antes)</span>
+        </label>
         </div>
         <p class="doke-system-dialog__message" role="status" data-portfolio-form-status></p>
         <footer class="doke-system-dialog__actions">
@@ -1084,11 +1093,11 @@
       </form>
     </dialog>
     <script defer src="assets/js/ui/system-dialog.js?v=20261216-comentarios-v1"></script>
-    <script defer src="assets/js/repositories/professional-portfolio-repository.js?v=20261216-aviso-v1"></script>
+    <script defer src="assets/js/repositories/professional-portfolio-repository.js?v=20261216-fotos-v1"></script>
     <script defer src="assets/js/repositories/publication-comments-repository.js?v=20261216-denunciar-v1"></script>
     <script defer src="assets/js/components/comment-panel.js?v=20261216-comentarios-v1"></script>
-    <script defer src="assets/js/components/publication-modal.js?v=20261216-denunciar-v1"></script>
-    <script defer src="assets/js/pages/profile/professional-portfolio.js?v=20261216-comentarios-v1"></script>
+    <script defer src="assets/js/components/publication-modal.js?v=20261216-fotos-v1"></script>
+    <script defer src="assets/js/pages/profile/professional-portfolio.js?v=20261216-fotos-v1"></script>
     <dialog class="doke-system-dialog" data-professional-profile-editor="" aria-labelledby="professional-profile-editor-title">
     <form class="doke-system-dialog__surface doke-system-dialog__surface--wide" data-professional-profile-editor-form="" novalidate="">
       <header class="doke-system-dialog__header">

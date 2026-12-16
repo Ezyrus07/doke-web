@@ -9,6 +9,22 @@
     return node;
   }
 
+  function photoTabs(image, post) {
+    const tabs = element('div', 'doke-publication-modal__photos');
+    post.photos.forEach((url, index) => {
+      const tab = element('button', '', post.before_after ? ['Antes', 'Depois'][index] : String(index + 1));
+      tab.type = 'button';
+      tab.setAttribute('aria-label', post.before_after ? tab.textContent : 'Foto ' + (index + 1));
+      tab.setAttribute('aria-pressed', String(index === 0));
+      tab.addEventListener('click', () => {
+        image.src = url;
+        [...tabs.children].forEach(other => other.setAttribute('aria-pressed', String(other === tab)));
+      });
+      tabs.append(tab);
+    });
+    return tabs;
+  }
+
   function open(post, { ownerId, trigger } = {}) {
     if (document.querySelector('.doke-publication-modal[open]')) return;
     const repository = root.DokePublicationCommentsRepository;
@@ -21,6 +37,7 @@
       image.src = post.photo;
       image.alt = 'Foto do trabalho publicado';
       media.append(image);
+      if (post.photos?.length > 1) media.append(photoTabs(image, post));
     }
     const caption = element('figcaption', 'doke-publication-modal__caption');
     const author = element('div', 'doke-publication-modal__author');

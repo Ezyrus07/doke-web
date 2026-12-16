@@ -41,6 +41,32 @@
   object-fit: contain;
 }
 
+.doke-publication-modal__photos {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.doke-publication-modal__photos button {
+  min-width: 36px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .55);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.doke-publication-modal__photos button[aria-pressed="true"] {
+  background: #fff;
+  color: #111;
+}
+
 .doke-publication-modal__caption {
   position: absolute;
   inset-inline: 0;

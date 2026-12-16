@@ -36,7 +36,7 @@ function load(result) {
 
   run = load({ data: [{ id: 'p1' }] });
   await run.repository.remove('dono', 'p1');
-  assert.strictEqual(run.calls.at(-1).join(), 'storage.remove,dono/p1');
+  assert.strictEqual(run.calls.at(-1).join(), 'storage.remove,dono/p1,dono/p1-2,dono/p1-3,dono/p1-4');
 
   // Sem permissão o banco devolve zero linhas: tem de falhar e não tocar na foto.
   run = load({ data: [] });

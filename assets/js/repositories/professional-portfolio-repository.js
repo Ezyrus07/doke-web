@@ -11,34 +11,40 @@
   const bucket = 'professional-portfolio';
   const pathFor = (ownerId, id) => ownerId + '/' + id;
 
+  const fields = 'id, professional_id, description, published_at, photo_count, before_after';
+  const pathsOf = (post) => Array.from({ length: post.photo_count || 1 }, (_, index) =>
+    pathFor(post.professional_id, post.id) + (index ? '-' + (index + 1) : ''));
+
+  // Um endereço temporário para cada foto de cada publicação.
+  async function withPhotos(api, posts) {
+    if (!posts.length) return [];
+    const signed = await api.storage.from(bucket).createSignedUrls(posts.flatMap(pathsOf), 3600);
+    if (signed.error) throw signed.error;
+    const urls = new Map(signed.data.map(photo => [photo.path, photo.signedUrl]));
+    return posts.map(post => {
+      const photos = pathsOf(post).map(path => urls.get(path)).filter(Boolean);
+      return { ...post, photos, photo: photos[0] };
+    });
+  }
+
   async function list(ownerId) {
     const api = client();
-    const { data, error } = await api.from(table).select('id, description, published_at')
+    const { data, error } = await api.from(table).select(fields)
       .eq('professional_id', ownerId).order('published_at', { ascending: false })
       .order('id', { ascending: false }).limit(24);
     if (error) throw error;
-    if (!data.length) return [];
-    const paths = data.map(post => pathFor(ownerId, post.id));
-    const signed = await api.storage.from(bucket).createSignedUrls(paths, 3600);
-    if (signed.error) throw signed.error;
-    const urls = new Map(signed.data.map(photo => [photo.path, photo.signedUrl]));
-    return data.map(post => ({ ...post, professional_id: ownerId, photo: urls.get(pathFor(ownerId, post.id)) }));
+    return withPhotos(api, data);
   }
 
   // Página inicial: as publicações mais novas de todos os profissionais.
   async function listRecent(limit = 8, id) {
     const api = client();
-    let query = api.from(table).select('id, professional_id, description, published_at');
+    let query = api.from(table).select(fields);
     if (id) query = query.eq('id', id);
     const { data, error } = await query
       .order('published_at', { ascending: false }).order('id', { ascending: false }).limit(limit);
     if (error) throw error;
-    if (!data.length) return [];
-    const paths = data.map(post => pathFor(post.professional_id, post.id));
-    const signed = await api.storage.from(bucket).createSignedUrls(paths, 3600);
-    if (signed.error) throw signed.error;
-    const urls = new Map(signed.data.map(photo => [photo.path, photo.signedUrl]));
-    return data.map(post => ({ ...post, photo: urls.get(pathFor(post.professional_id, post.id)) }));
+    return withPhotos(api, data);
   }
 
   async function publish(ownerId, draft) {
@@ -46,13 +52,18 @@
     const { data, error } = await api.auth.getUser();
     if (error || data.user?.id !== ownerId) throw new Error('Sessão profissional indisponível.');
     const path = pathFor(ownerId, draft.id);
+    const files = [draft.file, ...(draft.extras || [])];
     if (!draft.uploaded) {
-      const result = await api.storage.from(bucket).upload(path, draft.file, { contentType: draft.file.type });
-      if (result.error && String(result.error.statusCode) !== '409') throw result.error;
+      for (const [index, file] of files.entries()) {
+        const result = await api.storage.from(bucket)
+          .upload(path + (index ? '-' + (index + 1) : ''), file, { contentType: file.type });
+        if (result.error && String(result.error.statusCode) !== '409') throw result.error;
+      }
       draft.uploaded = true;
     }
     const result = await api.from(table).insert({
-      id: draft.id, professional_id: ownerId, description: draft.description
+      id: draft.id, professional_id: ownerId, description: draft.description,
+      ...(files.length > 1 && { photo_count: files.length, before_after: Boolean(draft.beforeAfter) && files.length === 2 })
     });
     if (result.error && result.error.code !== '23505') throw result.error;
   }
@@ -72,7 +83,7 @@
     const api = client();
     requireRow(await api.from(table).delete().eq('id', id).eq('professional_id', ownerId).select('id'));
     // Sem a linha a foto já não é pública; se apagar o arquivo falhar, a publicação continua apagada.
-    await api.storage.from(bucket).remove([pathFor(ownerId, id)]);
+    await api.storage.from(bucket).remove(pathsOf({ professional_id: ownerId, id, photo_count: 4 }));
   }
 
   root.DokeProfessionalPortfolioRepository = Object.freeze({ list, listRecent, publish, update, remove });
