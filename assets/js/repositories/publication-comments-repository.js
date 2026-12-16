@@ -25,6 +25,14 @@
     return data?.session?.user?.id || '';
   }
 
+  // Primeiro anúncio publicado do profissional: é por ele que se pede orçamento.
+  async function quotableService(ownerId) {
+    const { data, error } = await client().from('services').select('id')
+      .eq('professional_id', ownerId).eq('status', 'published').order('created_at').limit(1);
+    if (error) throw error;
+    return data[0]?.id || '';
+  }
+
   async function list(postId) {
     // Os 100 mais novos, mostrados do mais antigo para o mais novo.
     const { data, error, count } = await client().from(table)
@@ -50,5 +58,5 @@
     if (!data?.length) throw new Error('Comentário não encontrado ou sem permissão.');
   }
 
-  root.DokePublicationCommentsRepository = Object.freeze({ list, add, remove, people, viewerId });
+  root.DokePublicationCommentsRepository = Object.freeze({ list, add, remove, people, viewerId, quotableService });
 })(window);

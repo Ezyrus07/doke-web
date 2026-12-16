@@ -593,6 +593,7 @@
   };
 
   let lastHydratedService = null;
+  let requestedBudgetOpened = false;
   let lastTrackedViewServiceId = '';
   let ownerMetricsRequestKey = '';
 
@@ -640,6 +641,11 @@
     if (!root || !service) return;
 
     lastHydratedService = service;
+    // Quem veio de “Pedir orçamento” numa publicação já chega com o formulário aberto.
+    if (!requestedBudgetOpened && new URLSearchParams(window.location.search).get('orcamento') === '1') {
+      requestedBudgetOpened = true;
+      window.setTimeout(() => document.querySelector('[data-budget-cta]')?.click(), 0);
+    }
     root.dataset.serviceId = service.id || '';
     updateGallery(root, service);
     setText(root, '.ad-detail-breadcrumb span:last-child', service.category || 'Detalhe do anúncio');

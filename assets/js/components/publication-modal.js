@@ -49,6 +49,7 @@
     more.hidden = text.scrollHeight <= text.clientHeight;
 
     showAuthor(author, repository, post, ownerId);
+    showQuote(caption, repository, ownerId);
     repository.viewerId().catch(() => '').then(viewerId => root.DokeCommentPanel.mount(panel, {
       viewerId, ownerId,
       load: () => repository.list(post.id),
@@ -72,6 +73,18 @@
       link.href = 'perfil.html?id=' + encodeURIComponent(ownerId);
       node.append(link);
     }
+  }
+
+  // Sem anúncio publicado não há o que orçar, e o próprio dono não pede a si mesmo.
+  async function showQuote(caption, repository, ownerId) {
+    let serviceId = '';
+    try {
+      if (await repository.viewerId() !== ownerId) serviceId = await repository.quotableService(ownerId);
+    } catch { return; }
+    if (!serviceId) return;
+    const link = element('a', 'doke-btn doke-btn--primary doke-publication-modal__quote', 'Pedir orçamento');
+    link.href = 'detalhe-anuncio.html?id=' + encodeURIComponent(serviceId) + '&orcamento=1';
+    caption.append(link);
   }
 
   root.DokePublicationModal = Object.freeze({ open });
