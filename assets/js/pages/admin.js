@@ -266,6 +266,15 @@
     }) || null;
   }
 
+  // A decisão vale para o pedido inteiro: proposta e cobranças extras somadas.
+  function disputeTotal(dispute, transactions) {
+    return (transactions || []).reduce(function (total, item) {
+      var sameOrder = dispute.orderId && String(item.orderId || '') === String(dispute.orderId);
+      if (!sameOrder || item.type === 'withdraw' || item.type === 'fee') return total;
+      return total + Math.abs(Number(item.grossAmount || item.netAmount || item.amount) || 0);
+    }, 0);
+  }
+
   function orderByDispute(dispute, orders) {
     return (orders || []).find(function (order) {
       return String(order.id || '') === String(dispute.orderId || '');
@@ -319,11 +328,11 @@
     return '<div class="doke-empty-state doke-empty-state--compact"><p>' + escapeHtml(label) + '</p></div>';
   }
 
-  function renderDispute(dispute, transaction, order) {
+  function renderDispute(dispute, transaction, order, total) {
     var title = clean(order && order.title) || clean(transaction && transaction.title) || 'Pedido em análise';
     var peer = clean(order && (order.clientName || order.customerName)) || clean(dispute.clientName) || 'Cliente Kontrat';
     var pro = clean(order && (order.professionalName || order.companyName)) || clean(dispute.professionalName) || 'Profissional Kontrat';
-    var amount = transaction ? formatCurrency(transaction.grossAmount || transaction.netAmount || transaction.amount) : '—';
+    var amount = total ? formatCurrency(total) : '—';
     var conversationUrl = dispute.conversationId ? 'mensagens.html?conversation=' + encodeURIComponent(dispute.conversationId) : 'mensagens.html';
     var orderUrl = dispute.orderId ? 'pedidos.html?order=' + encodeURIComponent(dispute.orderId) : 'pedidos.html';
     var canResolve = isActiveDispute(dispute);
@@ -369,7 +378,7 @@
       ]);
     });
     list.innerHTML = filtered.length
-      ? filtered.map(function (dispute) { return renderDispute(dispute, transactionByDispute(dispute, transactions), orderByDispute(dispute, orders)); }).join('')
+      ? filtered.map(function (dispute) { return renderDispute(dispute, transactionByDispute(dispute, transactions), orderByDispute(dispute, orders), disputeTotal(dispute, transactions)); }).join('')
       : empty('Nenhuma contestação encontrada para este filtro.');
   }
 
