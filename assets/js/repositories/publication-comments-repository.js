@@ -34,10 +34,12 @@
   }
 
   async function likes(postId) {
-    const total = await client().rpc('portfolio_like_count', { p_post: postId });
+    // O total e a curtida de quem está vendo são pedidos juntos.
+    const [total, own] = await Promise.all([
+      client().rpc('portfolio_like_count', { p_post: postId }),
+      viewerId().then(id => id ? client().from('professional_portfolio_likes').select('post_id').eq('post_id', postId) : { data: [] })
+    ]);
     if (total.error) throw total.error;
-    if (!await viewerId()) return { total: total.data, liked: false };
-    const own = await client().from('professional_portfolio_likes').select('post_id').eq('post_id', postId);
     if (own.error) throw own.error;
     return { total: total.data, liked: own.data.length > 0 };
   }
