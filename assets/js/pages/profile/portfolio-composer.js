@@ -95,6 +95,7 @@
     const canvas = stage.querySelector('canvas');
     const controls = find('[data-portfolio-controls]');
     const zoomField = find('[data-portfolio-zoom]');
+    const play = find('[data-portfolio-play]');
     const strip = find('[data-portfolio-strip]');
     const pair = find('[data-portfolio-pair]');
     const swap = find('[data-portfolio-swap]');
@@ -118,14 +119,19 @@
       const item = current();
       stage.querySelector('video')?.remove();
       canvas.hidden = !item || item.kind === 'video';
+      play.hidden = writing || item?.kind !== 'video';
+      play.textContent = 'Tocar vídeo';
       if (!item) return;
       if (item.kind === 'video') {
         const video = item.media;
         video.controls = writing;
         frameVideo(video, item);
-        stage.append(video);
+        video.onplay = () => { play.textContent = 'Pausar'; };
+        video.onpause = () => { play.textContent = 'Tocar vídeo'; };
+        stage.prepend(video);
       } else draw(item, canvas);
-      stage.toggleAttribute('data-can-pan', !writing);
+      // Só há o que arrastar quando o formato ou o zoom cortam a imagem.
+      stage.toggleAttribute('data-can-pan', !writing && (Boolean(Number(item.format)) || item.zoom > 1));
     }
 
     function frameVideo(video, item) {
@@ -175,7 +181,7 @@
       details.hidden = submit.hidden = !writing;
       next.hidden = writing;
       next.disabled = !items.length;
-      cancel.textContent = writing ? 'Voltar' : 'Cancelar';
+      cancel.hidden = !writing;
       if (item) {
         cropFormat.value = item.format;
         cropZoom.value = String(item.zoom);
@@ -285,7 +291,7 @@
     beforeAfter.addEventListener('change', paint, options);
     swap.addEventListener('click', () => { items.reverse(); selected = 1 - selected; paint(); }, options);
     stage.addEventListener('pointerdown', event => {
-      if (writing || event.button !== 0 || !current()) return;
+      if (!stage.hasAttribute('data-can-pan') || event.button !== 0 || event.target.closest('button')) return;
       const bounds = event.target.getBoundingClientRect();
       drag = { id: event.pointerId, x: event.clientX, y: event.clientY, startX: current().x, startY: current().y, bounds };
       stage.setPointerCapture(event.pointerId);
@@ -299,7 +305,7 @@
     stage.addEventListener('lostpointercapture', () => { drag = undefined; }, options);
     stage.addEventListener('keydown', event => {
       const step = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, -5], ArrowDown: [0, 5] }[event.key];
-      if (writing || !step || !current()) return;
+      if (!step || !stage.hasAttribute('data-can-pan')) return;
       event.preventDefault();
       move(current().x + step[0], current().y + step[1]);
     }, options);
@@ -313,8 +319,12 @@
       description.focus();
     }, options);
     description.addEventListener('input', () => { count.textContent = description.value.length + ' / ' + description.maxLength; }, options);
+    play.addEventListener('click', () => {
+      const video = current().media;
+      if (video.paused) video.play().catch(() => { message.textContent = 'Não foi possível tocar o vídeo.'; });
+      else video.pause();
+    }, options);
     cancel.addEventListener('click', () => {
-      if (!writing) return leave();
       writing = false;
       message.textContent = '';
       paint();

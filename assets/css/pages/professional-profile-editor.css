@@ -323,6 +323,10 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-a
   touch-action: none;
 }
 
+.portfolio-stage__play:not([hidden]) {
+  margin-block-start: var(--doke-space-2, 8px);
+}
+
 .portfolio-controls:not([hidden]) {
   display: flex;
   flex-wrap: wrap;

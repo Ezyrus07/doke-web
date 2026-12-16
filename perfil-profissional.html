@@ -24,7 +24,7 @@
     />
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
     <link
-      href="assets/css/pages/professional-profile-editor.css?v=20261216-compositor-v1"
+      href="assets/css/pages/professional-profile-editor.css?v=20261216-ajustes-v1"
       rel="stylesheet"
     />
     <link
@@ -1048,9 +1048,10 @@
         <div class="portfolio-editor" data-portfolio-editor hidden>
           <div class="portfolio-stage" data-portfolio-stage tabindex="0" aria-label="Prévia. Arraste ou use as setas para enquadrar.">
             <canvas></canvas>
+            <button type="button" class="doke-btn doke-btn--tonal doke-btn--sm portfolio-stage__play" data-portfolio-play hidden>Tocar vídeo</button>
           </div>
           <div class="portfolio-controls" data-portfolio-controls>
-            <label>Formato
+            <label class="doke-system-dialog__field doke-field"><span>Formato</span>
               <select class="doke-select" name="cropFormat" data-doke-select>
                 <option value="original">Original</option>
                 <option value="1">Quadrado (1:1)</option>
@@ -1058,7 +1059,7 @@
                 <option value="1.7778">Paisagem (16:9)</option>
               </select>
             </label>
-            <label data-portfolio-zoom>Zoom <input class="doke-input" name="cropZoom" type="range" min="1" max="3" step="0.05" value="1"></label>
+            <label class="doke-system-dialog__field doke-field" data-portfolio-zoom><span>Zoom</span> <input class="doke-input" name="cropZoom" type="range" min="1" max="3" step="0.05" value="1"></label>
           </div>
           <div class="portfolio-strip" data-portfolio-strip></div>
           <div class="portfolio-pair" data-portfolio-pair hidden>
@@ -1078,7 +1079,7 @@
         </div>
         <p class="doke-system-dialog__message" role="status" data-portfolio-form-status></p>
         <footer class="doke-system-dialog__actions">
-          <button type="button" class="doke-btn doke-btn--tonal" data-portfolio-cancel>Cancelar</button>
+          <button type="button" class="doke-btn doke-btn--tonal" data-portfolio-cancel hidden>Voltar</button>
           <button type="button" class="doke-btn doke-btn--primary" data-portfolio-next disabled>Avançar</button>
           <button type="submit" class="doke-btn doke-btn--primary" hidden>Publicar</button>
         </footer>
@@ -1089,7 +1090,7 @@
     <script defer src="assets/js/repositories/publication-comments-repository.js?v=20261216-modal-foto-livre-v1"></script>
     <script defer src="assets/js/components/comment-panel.js?v=20261216-modal-skeleton-v1"></script>
     <script defer src="assets/js/components/publication-modal.js?v=20261216-compositor-v1"></script>
-    <script defer src="assets/js/pages/profile/portfolio-composer.js?v=20261216-fechar-v1"></script>
+    <script defer src="assets/js/pages/profile/portfolio-composer.js?v=20261216-ajustes-v1"></script>
     <script defer src="assets/js/pages/profile/professional-portfolio.js?v=20261216-compositor-v1"></script>
     <dialog class="doke-system-dialog" data-professional-profile-editor="" aria-labelledby="professional-profile-editor-title">
     <form class="doke-system-dialog__surface doke-system-dialog__surface--wide" data-professional-profile-editor-form="" novalidate="">
