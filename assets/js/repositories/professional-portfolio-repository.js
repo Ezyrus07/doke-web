@@ -26,9 +26,11 @@
   }
 
   // Página inicial: as publicações mais novas de todos os profissionais.
-  async function listRecent(limit = 8) {
+  async function listRecent(limit = 8, id) {
     const api = client();
-    const { data, error } = await api.from(table).select('id, professional_id, description, published_at')
+    let query = api.from(table).select('id, professional_id, description, published_at');
+    if (id) query = query.eq('id', id);
+    const { data, error } = await query
       .order('published_at', { ascending: false }).order('id', { ascending: false }).limit(limit);
     if (error) throw error;
     if (!data.length) return [];

@@ -25,9 +25,23 @@
     }
   }
 
-  async function load(limit) {
+  async function load(limit, id) {
     await clientReady();
-    return root.DokeProfessionalPortfolioRepository.listRecent(limit);
+    return root.DokeProfessionalPortfolioRepository.listRecent(limit, id);
+  }
+
+  // O aviso de comentário traz para cá com a publicação já aberta.
+  let openedLink = '';
+  async function openLinked() {
+    const id = new URLSearchParams(root.location.search).get('publicacao');
+    if (!id || openedLink === id || !document.getElementById('home-publications-track')) return;
+    openedLink = id;
+    try {
+      const [post] = await load(1, id);
+      if (post) root.DokePublicationModal?.open(post, { ownerId: post.professional_id });
+    } catch {
+      openedLink = '';
+    }
   }
 
   // O SDK chega depois da página; vindo de outra página pela navegação interna, ninguém o pediu ainda.
@@ -63,5 +77,7 @@
   // A página de resultados usa a mesma leitura e o mesmo card.
   root.KontratPublications = Object.freeze({ load, card });
   document.addEventListener('doke:route-ready', render);
+  document.addEventListener('doke:route-ready', openLinked);
+  openLinked();
   render();
 })(window);
