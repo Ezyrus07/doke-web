@@ -469,7 +469,74 @@
     });
   }
 
+  var DIRECT_EXTENSION_BY_TYPE = Object.freeze({
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp',
+    'image/gif': 'gif',
+    'application/pdf': 'pdf',
+    'audio/webm': 'webm',
+    'audio/mp4': 'm4a',
+    'audio/ogg': 'ogg',
+    'audio/mpeg': 'mp3'
+  });
   var AUDIO_TYPES = Object.freeze(['audio/webm', 'audio/mp4', 'audio/ogg', 'audio/mpeg']);
+
+  function createObjectId() {
+    if (root.crypto && typeof root.crypto.randomUUID === 'function') return root.crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, function () { return Math.floor(Math.random() * 16).toString(16); });
+  }
+
+  // Sem o lifecycle, o arquivo vai direto para a pasta do recurso e de quem envia; a política do
+  // bucket só aceita participantes. Vale para a conversa e para o pedido.
+  // A migration 20261215235000 remove essa política: aplique-a junto com attachmentLifecycleEnabled.
+  function uploadFilesDirect(source, resourceId, files) {
+    var user = getSessionUser();
+    var actor = user && isUuid(user.id) ? normalizeText(user.id).toLowerCase() : '';
+    var client = getSupabaseClient();
+    if (!actor || !isUuid(resourceId) || !client || !client.storage) {
+      return Promise.reject(createAuthorityError());
+    }
+    var scope = observeSigningAccount();
+    var folder = source + 's/' + normalizeText(resourceId).toLowerCase() + '/' + actor;
+    var bucket = client.storage.from(BUCKET);
+    return files.reduce(function (chain, file) {
+      return chain.then(function (done) {
+        var contentType = normalizeText(file.type).split(';')[0];
+        var extension = DIRECT_EXTENSION_BY_TYPE[contentType];
+        if (!extension) throw new Error('Envie uma foto (JPG, PNG, WebP ou GIF)' + (source === 'order' ? ' ou um PDF.' : ', um PDF ou um áudio.'));
+        var objectPath = folder + '/' + createObjectId() + '.' + extension;
+        return Promise.resolve(bucket.upload(objectPath, file, {
+          contentType: contentType,
+          cacheControl: '3600',
+          upsert: false
+        })).then(function (result) {
+          if (result && result.error) throw new Error('Não foi possível enviar o arquivo. Tente novamente.');
+          return createSignedUrls(client, normalizeAttachment({
+            name: file.name,
+            type: contentType,
+            size: file.size,
+            bucket: BUCKET,
+            path: objectPath,
+            source: source,
+            resourceId: resourceId,
+            uploadedBy: actor,
+            syncStatus: 'synced'
+          }), null, scope);
+        }).then(function (item) {
+          done.push(item);
+          return done;
+        });
+      });
+    }, Promise.resolve([])).then(function (items) {
+      lastRemoteError = null;
+      setProviderState('supabase-private');
+      return items;
+    }).catch(function (error) {
+      recordRemoteError(error, 'upload');
+      throw error;
+    });
+  }
 
   function uploadFiles(source, resourceId, files, options) {
     var list;
@@ -480,7 +547,12 @@
       setProviderState('fixture-memory');
       return createFixtureAttachments(list, source, resourceId);
     }
-    return uploadRemoteFiles(normalizeSource(source), resourceId, list);
+    var normalizedSource = normalizeSource(source);
+    var config = root.DOKE_SUPABASE_CONFIG || {};
+    if (config.attachmentLifecycleEnabled !== true) {
+      return uploadFilesDirect(normalizedSource, resourceId, list);
+    }
+    return uploadRemoteFiles(normalizedSource, resourceId, list);
   }
 
   // Arquivos do pedido: uma subpasta por quem enviou. O servidor só devolve o que a pessoa pode ver.

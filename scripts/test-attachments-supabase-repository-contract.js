@@ -44,7 +44,11 @@ if (fs.existsSync('config/msg-001-a05-attachment-lifecycle.json')) {
   assert(repository.includes('confirm_transaction_attachment_uploads'));
   assert(repository.includes('remove_transaction_attachment'));
   assert(repository.includes('DOKE_ATTACHMENTS_PENDING_SYNC_FORBIDDEN'));
-  assert(!repository.includes('.upload(objectPath'));
+  // Envio direto só enquanto o lifecycle está desligado; ligado, todo envio passa pela intenção do servidor.
+  const directGate = /if \(config\.attachmentLifecycleEnabled !== true\) \{\s*return uploadFilesDirect\(/;
+  assert(directGate.test(repository));
+  assert.strictEqual(repository.split('.upload(objectPath').length, 2);
+  assert.strictEqual(repository.split('uploadFilesDirect(').length, 3);
   assert(!repository.includes('.remove([item.path])'));
   assert(!repository.includes("syncStatus: 'pending'"));
   assert(config.includes('attachmentLifecycleEnabled: false'));

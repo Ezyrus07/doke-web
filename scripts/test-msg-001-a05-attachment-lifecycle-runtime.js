@@ -162,10 +162,10 @@ function buildSandbox(user, options = {}) {
   assert.strictEqual(wrongAccount.actions.length, 0);
 
   const disabled = buildSandbox({ id: uuid }, { lifecycle: false });
-  await assert.rejects(
-    disabled.repository.uploadConversationFiles(resourceId, [file]),
-    (error) => error && error.code === 'DOKE_ATTACHMENTS_LIFECYCLE_NOT_ACTIVATED'
-  );
+  // Lifecycle desligado: envio direto para a pasta de quem envia, sem as ações do servidor.
+  // O armazenamento falso só tem o envio assinado, então o direto falha sem criar intenção.
+  await assert.rejects(disabled.repository.uploadConversationFiles(resourceId, [file]));
+  assert.strictEqual(disabled.actions.length, 0);
 
   const fixture = buildSandbox({ id: 'fixture-user' }, { enabled: false, lifecycle: false });
   const fixtureItems = await fixture.repository.uploadConversationFiles('conv_fixture', [file]);

@@ -32,11 +32,16 @@ Object.values(config.effects).forEach((value) => assert(value === 0 || value ===
 ].forEach((fragment) => assert(repository.includes(fragment), 'Attachment repository missing: ' + fragment));
 
 [
-  '.upload(objectPath',
   '.remove([item.path])',
   "setProviderState('local-fallback')",
   "syncStatus: 'pending'"
 ].forEach((fragment) => assert(!repository.includes(fragment), 'Attachment repository retained unsafe path: ' + fragment));
+
+// Envio direto só enquanto o lifecycle está desligado; ligado, todo envio passa pela intenção do servidor.
+const directGate = /if \(config\.attachmentLifecycleEnabled !== true\) \{\s*return uploadFilesDirect\(/;
+assert(directGate.test(repository), 'Direct upload must stay gated by the disabled lifecycle');
+assert.strictEqual(repository.split('.upload(objectPath').length, 2, 'Direct upload must stay gated by the disabled lifecycle');
+assert.strictEqual(repository.split('uploadFilesDirect(').length, 3, 'Direct upload must stay gated by the disabled lifecycle');
 
 [
   'private.transaction_attachment_lifecycle',
