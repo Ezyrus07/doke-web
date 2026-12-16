@@ -1,0 +1,251 @@
+/* Publicação aberta e painel de comentários. */
+.doke-publication-modal {
+  width: min(960px, calc(100vw - 32px));
+  max-width: none;
+  height: min(760px, calc(100dvh - 48px));
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.doke-publication-modal[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.doke-publication-modal::backdrop {
+  background: rgba(15, 34, 57, .45);
+  backdrop-filter: blur(10px);
+}
+
+.doke-publication-modal__media {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  border-radius: 24px;
+  background: #0f2239;
+  overflow: hidden;
+}
+
+.doke-publication-modal__media > img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.doke-publication-modal__caption {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: grid;
+  gap: 12px;
+  max-height: 60%;
+  overflow-y: auto;
+  padding: 48px 20px 20px;
+  background: linear-gradient(transparent, rgba(8, 20, 36, .85));
+  color: #fff;
+}
+
+.doke-publication-modal__text {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.doke-publication-modal__author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+}
+
+.doke-publication-modal__author-copy {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  font-size: .8125rem;
+}
+
+.doke-publication-modal__profile {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #fff;
+  color: #173d6c;
+  font-size: .8125rem;
+  font-weight: 700;
+}
+
+.doke-comment-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 24px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.doke-comment-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-block-end: var(--border-muted);
+}
+
+.doke-comment-panel__title {
+  margin: 0;
+  color: var(--color-heading);
+  font-size: 1rem;
+}
+
+.doke-comment-panel__list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 20px;
+}
+
+.doke-comment-panel__item {
+  display: flex;
+  gap: 12px;
+}
+
+.doke-comment-panel__avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 50%;
+  background: #eaf2fb;
+  color: #205289;
+  font-size: .8125rem;
+  font-weight: 700;
+  overflow: hidden;
+}
+
+.doke-comment-panel__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.doke-comment-panel__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.doke-comment-panel__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--color-heading);
+  font-size: .875rem;
+}
+
+.doke-comment-panel__time {
+  flex: none;
+  color: var(--color-text-muted);
+  font-size: .75rem;
+}
+
+.doke-comment-panel__text {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-size: .875rem;
+}
+
+.doke-comment-panel__remove {
+  margin-block-start: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: .75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.doke-comment-panel__empty,
+.doke-comment-panel__status {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: .8125rem;
+}
+
+.doke-comment-panel__status {
+  padding-inline: 20px;
+}
+
+.doke-comment-panel__status:empty {
+  display: none;
+}
+
+.doke-comment-panel__composer {
+  position: relative;
+}
+
+/* Sem botões de anexo, o campo ocupa também a primeira coluna da caixa do chat. */
+.doke-comment-panel__composer > .doke-chat-composer__field {
+  grid-column: 1 / 3;
+}
+
+.doke-comment-panel__composer .doke-chat-composer__input.doke-textarea {
+  border: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.doke-comment-panel__emojis {
+  position: absolute;
+  inset-inline: 12px;
+  inset-block-end: 100%;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--color-surface, #fff);
+  box-shadow: 0 8px 24px rgba(15, 34, 57, .14);
+}
+
+.doke-comment-panel__emojis[hidden] {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .doke-publication-modal {
+    width: 100vw;
+    height: 100dvh;
+    margin: 0;
+  }
+
+  .doke-publication-modal[open] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 45fr) minmax(0, 55fr);
+    gap: 0;
+  }
+
+  .doke-publication-modal__media {
+    border-radius: 0;
+  }
+
+  .doke-comment-panel {
+    border-radius: 24px 24px 0 0;
+  }
+}

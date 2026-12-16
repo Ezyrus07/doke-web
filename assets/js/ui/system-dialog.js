@@ -25,6 +25,9 @@
   function open(options) {
     return new Promise(function (resolve) {
       var root = ensureRoot();
+      // Um <dialog> modal aberto fica acima de tudo: a confirmação precisa entrar nele.
+      var modals = document.querySelectorAll('dialog:modal');
+      (modals[modals.length - 1] || document.body).appendChild(root);
       var surface = root.querySelector('.doke-system-dialog__surface');
       var backdrop = root.querySelector('.doke-system-dialog__backdrop');
       var title = root.querySelector('[data-doke-dialog-title]');

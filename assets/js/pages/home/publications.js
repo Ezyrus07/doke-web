@@ -14,7 +14,7 @@
       await clientReady();
       const posts = await repository.listRecent(8);
       if (!list.isConnected) return;
-      list.replaceChildren(...posts.map(post => card(post, section)));
+      list.replaceChildren(...posts.map(card));
       section.toggleAttribute('data-home-posts-empty', !posts.length);
       list.dataset.homePosts = 'ready';
     } catch {
@@ -41,8 +41,8 @@
     });
   }
 
-  function card(post, section) {
-    const node = root.DokeProfessionalPortfolio.renderPost(post, 'Publicação de um profissional', section, { menu: false });
+  function card(post) {
+    const node = root.DokeProfessionalPortfolio.renderPost(post, { menu: false });
     const meta = document.createElement('div');
     meta.className = 'profile-portfolio-post__meta';
     const link = document.createElement('a');

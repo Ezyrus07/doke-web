@@ -22,7 +22,7 @@
     const signed = await api.storage.from(bucket).createSignedUrls(paths, 3600);
     if (signed.error) throw signed.error;
     const urls = new Map(signed.data.map(photo => [photo.path, photo.signedUrl]));
-    return data.map(post => ({ ...post, photo: urls.get(pathFor(ownerId, post.id)) }));
+    return data.map(post => ({ ...post, professional_id: ownerId, photo: urls.get(pathFor(ownerId, post.id)) }));
   }
 
   // Página inicial: as publicações mais novas de todos os profissionais.

@@ -4,38 +4,6 @@
   const bindings = new WeakMap();
   const imageTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
-  function openPost(section, post, author, trigger) {
-    let dialog = section.querySelector('[data-portfolio-reader]');
-    if (!dialog) {
-      dialog = document.createElement('dialog');
-      dialog.className = 'doke-system-dialog';
-      dialog.dataset.portfolioReader = '';
-      dialog.setAttribute('aria-labelledby', 'portfolio-reader-title');
-      dialog.innerHTML = '<div class="doke-system-dialog__surface doke-publication-viewer__native">' +
-        '<header class="doke-system-dialog__header">' +
-        '<h2 id="portfolio-reader-title" class="doke-system-dialog__title">Publicação</h2>' +
-        '<form method="dialog"><button type="submit" class="doke-icon-btn doke-close-button" aria-label="Fechar publicação" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg></button></form>' +
-        '</header>' + root.DokePublicationViewer.layout(
-          '<img alt="Foto do trabalho publicado" hidden>',
-          '<strong></strong><p data-publication-description></p>'
-        ) + '</div>';
-      section.append(dialog);
-    }
-    if (dialog.open) return;
-    const image = dialog.querySelector('img');
-    image.hidden = !post.photo;
-    if (post.photo) image.src = post.photo;
-    else image.removeAttribute('src');
-    dialog.querySelector('strong').textContent = author;
-    dialog.querySelector('p').textContent = post.description;
-    dialog.addEventListener('close', () => {
-      trigger.focus({ preventScroll: true });
-      dialog.querySelector('p').textContent = '';
-      image.removeAttribute('src');
-    }, { once: true });
-    dialog.showModal();
-  }
-
   function element(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -60,7 +28,7 @@
     return menu;
   }
 
-  function renderPost(post, author, section, { menu = true } = {}) {
+  function renderPost(post, { menu = true } = {}) {
     const card = element('article', 'profile-portfolio-post');
     card.dataset.portfolioId = post.id;
     const cover = element('button', 'profile-portfolio-post__cover');
@@ -74,7 +42,7 @@
       image.loading = 'lazy';
       cover.append(image);
     }
-    cover.addEventListener('click', () => openPost(section, post, author, cover));
+    cover.addEventListener('click', () => root.DokePublicationModal.open(post, { ownerId: post.professional_id, trigger: cover }));
     const info = element('div', 'profile-portfolio-post__info');
     info.append(element('p', 'profile-portfolio-post__text', post.description));
     if (post.published_at) {
@@ -97,7 +65,7 @@
     return card;
   }
 
-  function setProfile(ownerId, { canPublish = false, author = 'Profissional' } = {}) {
+  function setProfile(ownerId, { canPublish = false } = {}) {
     const section = document.getElementById('profile-posts');
     const list = section?.querySelector('[data-portfolio-list]');
     if (!list || !ownerId) return;
@@ -156,7 +124,7 @@
       try {
         const posts = await repository.list(ownerId);
         if (request !== version || !section.isConnected) return;
-        list.replaceChildren(...posts.map(post => renderPost(post, author, section)));
+        list.replaceChildren(...posts.map(post => renderPost(post)));
         current = posts;
         empty.hidden = posts.length !== 0;
         list.removeAttribute('aria-busy');
