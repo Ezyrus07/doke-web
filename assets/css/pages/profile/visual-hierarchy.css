@@ -322,7 +322,47 @@ body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .p
 body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-actions .profile-skel-geom-profile-action.doke-btn--ghost {
   min-height: var(--doke-control-height-md, 46px);
   padding-inline: var(--doke-space-5, 20px);
+  /* "Seguir" e "Seguindo" ocupam o mesmo espaço: o clique não desloca nada. */
+  min-width: 10rem;
   color: var(--color-primary-strong, #0b4f86);
+}
+
+/* Seguir: o visto aparece, o botão dá um salto e o número de seguidores sobe. */
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] [data-profile-social-action][aria-pressed="true"]::before {
+  content: "";
+  display: inline-block;
+  width: 0.34em;
+  height: 0.64em;
+  margin-right: 0.6em;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-0.06em) rotate(45deg);
+}
+
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] [data-profile-social-action].is-celebrating {
+  animation: profile-follow-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] [data-public-stat="followers"] dd.is-bumping {
+  display: inline-block;
+  animation: profile-follow-count 420ms ease-out;
+}
+
+@keyframes profile-follow-pop {
+  0% { transform: scale(0.92); box-shadow: 0 0 0 0 rgba(11, 79, 134, 0.35); }
+  55% { transform: scale(1.06); }
+  100% { transform: scale(1); box-shadow: 0 0 0 16px rgba(11, 79, 134, 0); }
+}
+
+@keyframes profile-follow-count {
+  from { opacity: 0; transform: translateY(0.7em); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] :is([data-profile-social-action].is-celebrating, [data-public-stat="followers"] dd.is-bumping) {
+    animation: none;
+  }
 }
 
 body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-action-icon,
@@ -390,8 +430,8 @@ body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .p
 
   body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-actions .profile-action.doke-btn--ghost,
 body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-skel-geom-profile-actions .profile-skel-geom-profile-action.doke-btn--ghost {
-    grid-column: 1;
-    justify-self: start;
+    grid-column: 1 / -1;
+    width: 100%;
   }
 
   body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-action-icon,

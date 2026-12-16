@@ -15,6 +15,15 @@
     });
   }
 
+  // Reinicia a animação mesmo em cliques seguidos.
+  function play(node, name) {
+    if (!node) return;
+    node.classList.remove(name);
+    void node.offsetWidth;
+    node.classList.add(name);
+    node.addEventListener('animationend', () => node.classList.remove(name), { once: true });
+  }
+
   function paint(button, following) {
     button.textContent = following ? 'Seguindo' : 'Seguir';
     button.setAttribute('aria-pressed', String(following));
@@ -33,19 +42,25 @@
       paint(button, Boolean(following?.includes(ownerId)));
       button.disabled = false;
       button.removeAttribute('title');
+      let saving = false;
       button.onclick = async () => {
         if (!viewer) return toast('Entre na sua conta para seguir.');
+        if (saving) return;
+        saving = true;
+        // Muda na hora e volta atrás se o servidor recusar; desativar o botão fazia ele piscar.
         const next = button.getAttribute('aria-pressed') !== 'true';
-        button.disabled = true;
+        paint(button, next);
+        if (next) play(button, 'is-celebrating');
         try {
           await repository.setFollowing(ownerId, next);
-          paint(button, next);
           await paintCounts(ownerId);
+          play(find('[data-public-stat="followers"] dd'), 'is-bumping');
         } catch (error) {
           console.warn('[DokeFollow]', error);
+          paint(button, !next);
           toast('Não foi possível salvar agora. Tente novamente.');
         } finally {
-          button.disabled = false;
+          saving = false;
         }
       };
     } catch (error) {
