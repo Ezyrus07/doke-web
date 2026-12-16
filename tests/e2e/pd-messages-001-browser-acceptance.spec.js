@@ -293,17 +293,18 @@ async function expectOrderActionForViewport(page) {
   const callAction = page.locator('[data-thread-call-toggle]');
   const moreAction = page.locator('[data-thread-more-toggle]');
 
-  let detailAction = orderAction;
+  // Os detalhes abrem só pelo cartão do pedido; o topo não repete o botão.
+  await expect(orderAction).toHaveCount(0);
+  const detailAction = page.locator('[data-messages-order-context] [data-messages-open-order-detail]');
   if (phoneThread) {
-    await expect(orderAction).toBeHidden();
     await expect(chargeAction).toBeHidden();
     await expect(callAction).toBeHidden();
     await expect(moreAction).toBeEnabled();
-    await expect(page.locator('[data-messages-order-details]')).not.toHaveAttribute('open', '');
-    detailAction = page.locator('[data-messages-order-context] [data-messages-open-order-detail]');
   }
 
   const layer = page.locator('dialog[data-messages-order-detail-layer]');
+  await expect(page.locator('[data-messages-order-details]')).not.toHaveAttribute('open', '');
+  await page.locator('[data-messages-order-details] > summary').click();
   await expect(detailAction).toBeVisible();
   await detailAction.focus();
   await page.keyboard.press('Enter');
@@ -319,7 +320,7 @@ async function expectEmptyThreadAuthority(page) {
   await expect(page.locator('[data-thread-name]')).toHaveText('Mensagens');
   await expect(page.locator('[data-messages-thread-empty]')).toContainText('Selecione uma conversa');
   await expect(page.locator('.messages-thread__actions')).toBeHidden();
-  await expect(page.locator('.messages-thread__action--order')).toBeHidden();
+  await expect(page.locator('.messages-thread__action--order')).toHaveCount(0);
   await expect(page.locator('[data-thread-call-toggle]')).toBeDisabled();
   await expect(page.locator('[data-thread-more-toggle]')).toBeDisabled();
   await expect(page.locator('[data-messages-composer-input]')).toBeDisabled();
@@ -335,7 +336,7 @@ async function exerciseConversationDecisionHierarchy(page) {
 
   await openConversation(page, 'pd_messages_contact');
   // Uma conversa comum não tem ação de pedido nem ligação, mas sempre tem o menu da conversa (perfil, silenciar, arquivar...).
-  await expect(page.locator('.messages-thread__action--order')).toBeHidden();
+  await expect(page.locator('.messages-thread__action--order')).toHaveCount(0);
   await expect(page.locator('[data-thread-call-toggle]')).toBeDisabled();
   await expect(page.locator('[data-thread-more-toggle]')).toBeEnabled();
   await expect(page.locator('[data-messages-composer-input]')).toBeEnabled();

@@ -1333,7 +1333,6 @@
     const composerInput = root.querySelector("[data-messages-composer-input]");
     const backButton = root.querySelector("[data-messages-back]");
     const threadActions = root.querySelector(".messages-thread__actions");
-    const threadOrderDetail = root.querySelector("[data-messages-thread-order-detail]");
     const chargeButton = root.querySelector("[data-messages-charge]");
     const threadCallToggle = root.querySelector("[data-thread-call-toggle]");
     const threadVideoCallButton = root.querySelector("[data-thread-video-call]");
@@ -2256,7 +2255,7 @@
       if (!restoreFocus || opened?.conversationId !== activeId) return;
       const isVisible = (node) => node?.isConnected && !node.disabled && node.getClientRects().length > 0;
       const inlineAction = threadBody?.querySelector("[data-messages-order-context] [data-messages-open-order-detail]");
-      const target = [opened.trigger, threadOrderDetail, inlineAction, threadContact].find(isVisible);
+      const target = [opened.trigger, inlineAction, threadContact].find(isVisible);
       target?.focus({ preventScroll: true });
     };
 
@@ -2443,13 +2442,12 @@
               ${attachmentCount ? `<div><dt>Anexos</dt><dd>${attachmentCount} arquivo${attachmentCount === 1 ? '' : 's'}</dd></div>` : ``}
             </dl>
             ${included.length ? `<div class="messages-order-card__included"><strong>Incluído no serviço</strong><span>${included.map(escapeHtml).join(' • ')}</span></div>` : ``}
-            ${canCancelBeforePayment ? `<div class="messages-order-card__actions doke-order-card__actions"><button class="messages-order-card__button doke-btn doke-btn--ghost" type="button" data-messages-cancel-order>Cancelar pedido</button></div>` : ""}
+            <div class="messages-order-card__actions doke-order-card__actions">
+              ${order.id || conversation.orderId ? `<button class="messages-order-card__button messages-order-card__button--ghost doke-btn doke-btn--ghost" type="button" data-messages-open-order-detail aria-haspopup="dialog">Ver detalhes</button>` : ""}
+              ${canCancelBeforePayment ? `<button class="messages-order-card__button doke-btn doke-btn--ghost" type="button" data-messages-cancel-order>Cancelar pedido</button>` : ""}
+            </div>
           </div>
         </details>
-        ${order.id || conversation.orderId ? `
-        <div class="messages-order-card__actions messages-order-card__detail-actions doke-order-card__actions">
-          <button class="messages-order-card__button messages-order-card__button--ghost doke-btn doke-btn--ghost" type="button" data-messages-open-order-detail aria-haspopup="dialog">Ver detalhes</button>
-        </div>` : ""}
         ${pendingNotice ? `<p class="messages-order-card__notice">${escapeHtml(pendingNotice)}</p>` : ``}
         ${disputePresentation ? `
         <div class="messages-dispute-notice" data-messages-dispute-state="${escapeHtml(disputePresentation.state)}">
@@ -2963,7 +2961,6 @@
       setAvailable(threadCallToggle, false);
       setAvailable(threadVideoCallButton, false);
       setAvailable(threadMoreToggle, hasMore);
-      setAvailable(threadOrderDetail, hasOrderContext && !isMobileRoomViewport());
       if (!hasMore && threadMoreMenu) closeThreadMoreMenu();
       if (threadActions) {
         const visible = hasOrderContext || hasMore || canUseChargeAction(conversation);
