@@ -25,6 +25,20 @@
     return data.map(post => ({ ...post, photo: urls.get(pathFor(ownerId, post.id)) }));
   }
 
+  // Página inicial: as publicações mais novas de todos os profissionais.
+  async function listRecent(limit = 8) {
+    const api = client();
+    const { data, error } = await api.from(table).select('id, professional_id, description, published_at')
+      .order('published_at', { ascending: false }).order('id', { ascending: false }).limit(limit);
+    if (error) throw error;
+    if (!data.length) return [];
+    const paths = data.map(post => pathFor(post.professional_id, post.id));
+    const signed = await api.storage.from(bucket).createSignedUrls(paths, 3600);
+    if (signed.error) throw signed.error;
+    const urls = new Map(signed.data.map(photo => [photo.path, photo.signedUrl]));
+    return data.map(post => ({ ...post, photo: urls.get(pathFor(post.professional_id, post.id)) }));
+  }
+
   async function publish(ownerId, draft) {
     const api = client();
     const { data, error } = await api.auth.getUser();
@@ -59,5 +73,5 @@
     await api.storage.from(bucket).remove([pathFor(ownerId, id)]);
   }
 
-  root.DokeProfessionalPortfolioRepository = Object.freeze({ list, publish, update, remove });
+  root.DokeProfessionalPortfolioRepository = Object.freeze({ list, listRecent, publish, update, remove });
 })(window);

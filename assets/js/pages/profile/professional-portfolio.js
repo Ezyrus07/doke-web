@@ -60,7 +60,7 @@
     return menu;
   }
 
-  function renderPost(post, author, section) {
+  function renderPost(post, author, section, { menu = true } = {}) {
     const card = element('article', 'profile-portfolio-post');
     card.dataset.portfolioId = post.id;
     const cover = element('button', 'profile-portfolio-post__cover');
@@ -83,7 +83,8 @@
       date.dateTime = post.published_at;
       info.append(date);
     }
-    card.append(cover, info, renderMenu());
+    card.append(cover, info);
+    if (menu) card.append(renderMenu());
     return card;
   }
 
@@ -429,5 +430,5 @@
     }, options);
   }
 
-  root.DokeProfessionalPortfolio = Object.freeze({ setProfile });
+  root.DokeProfessionalPortfolio = Object.freeze({ setProfile, renderPost, renderSkeleton });
 })(window);

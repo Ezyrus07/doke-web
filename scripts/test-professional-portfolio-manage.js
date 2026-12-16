@@ -47,6 +47,16 @@ function load(result) {
   run = load({ error: new Error('falha do banco') });
   await assert.rejects(run.repository.remove('dono', 'p1'), /falha do banco/);
 
+  // Página inicial: erro do banco chega a quem chamou; sem publicações, lista vazia.
+  const chain = result => ({ select() { return this; }, order() { return this; }, limit: async () => result });
+  for (const result of [{ data: [] }, { error: new Error('falha do banco') }]) {
+    const window = { DokeSupabase: { getClient: () => ({ from: () => chain(result) }) } };
+    vm.runInNewContext(read('assets/js/repositories/professional-portfolio-repository.js'), { window });
+    const call = window.DokeProfessionalPortfolioRepository.listRecent();
+    if (result.error) await assert.rejects(call, /falha do banco/);
+    else assert.strictEqual((await call).length, 0);
+  }
+
   const sql = read('supabase/migrations/20261216170000_professional_portfolio_edit_delete.sql');
   assert(sql.includes('grant update (description)'), 'só o texto pode ser editado');
   assert.strictEqual((sql.match(/\(select auth\.uid\(\)\)/g) || []).length, 4, 'toda regra limita ao dono');
