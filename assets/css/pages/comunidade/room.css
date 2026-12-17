@@ -88,7 +88,6 @@ body[data-page="comunidade"] .community-room__actions .doke-more-button {
 }
 
 body[data-page="comunidade"] .community-room__panes {
-  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   flex: 1;
@@ -347,7 +346,7 @@ body[data-page="comunidade"] .community-room__channel {
 }
 
 @media (max-width: 1023px) {
-  /* Em tela pequena os detalhes cobrem a sala em vez de dividir a largura. */
+  /* Em tela pequena os detalhes cobrem a sala inteira, cabeçalho incluído, em vez de dividir a largura. */
   body[data-page="comunidade"] .community-room__details {
     position: absolute;
     inset-block: 0;
