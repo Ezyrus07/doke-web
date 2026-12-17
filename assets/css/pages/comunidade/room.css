@@ -1,7 +1,7 @@
 /* Comunidade no padrão do Mensagens: lista ao lado da sala, cabeçalho enxuto, publicações em sequência e campo de escrever fixo embaixo.
    Em tela larga (1024px ou mais) as duas colunas ficam juntas; abaixo disso a lista e a sala trocam de lugar. */
 body[data-page="comunidade"] .community-app {
-  --community-sidebar-width: clamp(370px, 28vw, 420px);
+  --community-sidebar-width: clamp(260px, 22vw, 320px);
   --community-panel-radius: 26px;
   --community-divider: rgba(31, 95, 174, 0.12);
   display: block;
@@ -180,52 +180,11 @@ body[data-page="comunidade"] .community-room__members {
   gap: 12px;
 }
 
-/* Lista lateral (só em tela larga). */
+/* Coluna da comunidade (só em tela larga): quem é a comunidade e as salas dela, como um servidor no Discord. */
 body[data-page="comunidade"] .community-sidebar__header {
   display: flex;
   align-items: center;
   gap: 6px;
-}
-
-body[data-page="comunidade"] .community-sidebar__actions {
-  display: flex;
-  margin-inline-start: auto;
-  gap: 6px;
-}
-
-body[data-page="comunidade"] .community-sidebar__search {
-  display: flex;
-  align-items: center;
-  block-size: 44px;
-  border-radius: 17px;
-  background: rgba(255, 255, 255, 0.92);
-}
-
-body[data-page="comunidade"] .community-sidebar__search-icon {
-  flex: none;
-  inline-size: 34px;
-  block-size: 34px;
-  margin-inline-start: 4px;
-  color: #2167ae;
-}
-
-body[data-page="comunidade"] .community-sidebar__search-icon svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-body[data-page="comunidade"] .community-sidebar__search .doke-input {
-  flex: 1;
-  min-inline-size: 0;
-  block-size: 100%;
-  padding-inline: 0 12px;
-  border: 0;
-  background: transparent;
-  color: #073264;
-  font-size: .82rem;
 }
 
 body[data-page="comunidade"] .community-sidebar__back {
@@ -242,104 +201,8 @@ body[data-page="comunidade"] .community-sidebar__back svg {
   stroke-linejoin: round;
 }
 
-body[data-page="comunidade"] .community-sidebar__title {
-  margin: 0;
-  min-inline-size: 0;
-  overflow: hidden;
-  color: #2164a5;
-  font-size: 1.25rem;
-  font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-body[data-page="comunidade"] .community-sidebar__filters {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding-block-end: 2px;
-  scrollbar-width: none;
-}
-
-body[data-page="comunidade"] .community-sidebar__filters .doke-filter-chip {
+body[data-page="comunidade"] .community-sidebar__avatar {
   flex: none;
-}
-
-body[data-page="comunidade"] .community-sidebar__scroll {
-  display: grid;
-  align-content: start;
-  gap: 18px;
-  min-block-size: 0;
-  overflow-y: auto;
-  scrollbar-width: thin;
-}
-
-body[data-page="comunidade"] .community-sidebar__block {
-  display: grid;
-  gap: 8px;
-}
-
-body[data-page="comunidade"] .community-sidebar__block[hidden] {
-  display: none;
-}
-
-body[data-page="comunidade"] .community-sidebar__block-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-inline: 2px;
-  color: #2167ae;
-  font-size: .75rem;
-  font-weight: 800;
-}
-
-body[data-page="comunidade"] .community-sidebar__block-header h3 {
-  margin: 0;
-  color: #073264;
-  font-size: .78rem;
-  font-weight: 800;
-}
-
-body[data-page="comunidade"] .community-sidebar__block-header span {
-  min-inline-size: 26px;
-  padding-inline: 8px;
-  border-radius: 999px;
-  background: #eaf3ff;
-  text-align: center;
-}
-
-body[data-page="comunidade"] .community-sidebar__list {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-body[data-page="comunidade"] .community-row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  inline-size: 100%;
-  padding: 12px 14px;
-  border: 0;
-  border-radius: 16px;
-  background: #fff;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-
-body[data-page="comunidade"] .community-row:hover {
-  background: #f2f8ff;
-}
-
-body[data-page="comunidade"] .community-row[aria-current="true"] {
-  background: rgba(36, 95, 150, 0.08);
-}
-
-body[data-page="comunidade"] .community-row__avatar {
   inline-size: 42px;
   block-size: 42px;
   min-inline-size: 0;
@@ -348,37 +211,96 @@ body[data-page="comunidade"] .community-row__avatar {
   border-radius: 50%;
 }
 
-body[data-page="comunidade"] .community-row__text {
-  display: grid;
+body[data-page="comunidade"] .community-sidebar__identity {
   min-inline-size: 0;
 }
 
-body[data-page="comunidade"] .community-row__text strong {
-  color: #073264;
-  font-size: 1rem;
-  font-weight: 800;
-}
-
-body[data-page="comunidade"] .community-row__text strong,
-body[data-page="comunidade"] .community-row__text span {
+body[data-page="comunidade"] .community-sidebar__title,
+body[data-page="comunidade"] .community-sidebar__meta {
+  margin: 0;
+  min-inline-size: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-body[data-page="comunidade"] .community-row__text span {
-  color: #5f7691;
-  font-size: .875rem;
+body[data-page="comunidade"] .community-sidebar__title {
+  color: #143b68;
+  font-size: 1rem;
+  font-weight: 800;
 }
 
-body[data-page="comunidade"] .community-sidebar__empty {
+body[data-page="comunidade"] .community-sidebar__meta {
+  color: #6c84a0;
+  font-size: .75rem;
+}
+
+body[data-page="comunidade"] .community-sidebar__label {
+  margin: 0 0 8px;
+  padding-inline: 2px;
+  color: #073264;
+  font-size: .78rem;
+  font-weight: 800;
+}
+
+body[data-page="comunidade"] .community-sidebar__room-list {
+  display: grid;
+  gap: 4px;
   margin: 0;
-  color: var(--community-muted, #5b6472);
-  font-size: .875rem;
+  padding: 0;
+  list-style: none;
 }
 
-body[data-page="comunidade"] .community-sidebar__more {
-  justify-self: center;
+body[data-page="comunidade"] .community-room-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  inline-size: 100%;
+  block-size: 44px;
+  padding-inline: 14px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #143b68;
+  font: inherit;
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+}
+
+body[data-page="comunidade"] .community-room-link span {
+  inline-size: 14px;
+  color: #6c84a0;
+  text-align: center;
+}
+
+body[data-page="comunidade"] .community-room-link small {
+  margin-inline-start: auto;
+  color: #6c84a0;
+  font-size: .6875rem;
+  font-weight: 600;
+}
+
+body[data-page="comunidade"] .community-room-link:hover:not(:disabled) {
+  background: #f2f8ff;
+}
+
+body[data-page="comunidade"] .community-room-link[aria-current="page"] {
+  background: rgba(36, 95, 150, 0.08);
+  color: #073264;
+  font-weight: 800;
+}
+
+body[data-page="comunidade"] .community-room-link:disabled {
+  cursor: default;
+  opacity: .6;
+}
+
+body[data-page="comunidade"] .community-room__channel {
+  display: none;
+  color: #143b68;
+  font-size: 1rem;
+  font-weight: 800;
 }
 
 @media (min-width: 1024px) {
@@ -394,7 +316,7 @@ body[data-page="comunidade"] .community-sidebar__more {
 
   body[data-page="comunidade"] .community-sidebar {
     display: grid;
-    grid-template-rows: auto auto auto minmax(0, 1fr);
+    align-content: start;
     gap: 14px;
     min-block-size: 0;
     padding: 24px;
@@ -406,21 +328,21 @@ body[data-page="comunidade"] .community-sidebar__more {
     overflow: hidden;
   }
 
-  body[data-page="comunidade"] .community-room__back {
+  body[data-page="comunidade"] .community-room__back,
+  body[data-page="comunidade"] .community-room__avatar-main,
+  body[data-page="comunidade"] .community-room__title h1,
+  body[data-page="comunidade"] .community-room__meta {
     display: none;
   }
 
+  body[data-page="comunidade"] .community-room__channel {
+    display: block;
+  }
+
   body[data-page="comunidade"] .community-room__header {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
-}
-
-@media (min-width: 1024px) and (max-width: 1180px) {
-  /* A lista fica mais estreita: o título encolhe para caber ao lado de Código e Criar. */
-  body[data-page="comunidade"] .community-sidebar__title {
-    font-size: 1rem;
-  }
 }
 
 @media (max-width: 1023px) {

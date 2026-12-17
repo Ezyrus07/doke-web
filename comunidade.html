@@ -10,13 +10,13 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/> <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
-<link href="assets/css/pages/comunidade-foundation.css?v=20261217-comunidades-v34" rel="stylesheet"/>
+<link href="assets/css/pages/comunidade-foundation.css?v=20261217-comunidades-v37" rel="stylesheet"/>
 <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
 <script defer="" src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
 <link href="assets/css/pages/comunidade-ui-foundation.css?v=20261213-no-hover-shadow-v1" rel="stylesheet"/>
 <script defer="" src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
 <!-- Comunidade post-shell manifest preserves the previous late page-specific CSS order without adding new visual rules. -->
-<link href="assets/css/pages/comunidade-post-shell-foundation.css?v=20261217-comunidades-v34" rel="stylesheet"/>
+<link href="assets/css/pages/comunidade-post-shell-foundation.css?v=20261217-comunidades-v37" rel="stylesheet"/>
  <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20261213-janela-padrao-v3">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
   <meta name="application-name" content="Kontrat">
@@ -212,45 +212,31 @@
 </div>
 </section>
 <div class="community-app" data-community-app data-community-hydration-content hidden>
-<aside aria-label="Comunidades" class="community-sidebar" data-community-sidebar>
+<aside aria-label="Salas da comunidade" class="community-sidebar" data-community-sidebar>
 <header class="community-sidebar__header">
 <button aria-label="Todas as comunidades" class="community-sidebar__back doke-icon-btn doke-icon-btn--flat" data-community-sidebar-back title="Todas as comunidades" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"></path></svg></button>
-<h2 class="community-sidebar__title">Comunidades</h2>
-<div class="community-sidebar__actions">
-<button aria-controls="community-code-modal" aria-expanded="false" aria-haspopup="dialog" class="doke-btn doke-btn--ghost doke-btn--sm" data-community-code-trigger type="button">Código</button>
-<button aria-controls="community-create-view" aria-expanded="false" aria-haspopup="dialog" class="doke-btn doke-btn--primary doke-btn--sm" data-community-create type="button">Criar</button>
+<span class="community-sidebar__avatar doke-avatar" aria-hidden="true" data-community-sidebar-avatar></span>
+<div class="community-sidebar__identity">
+<h2 class="community-sidebar__title" data-community-sidebar-name></h2>
+<p class="community-sidebar__meta" data-community-sidebar-meta></p>
 </div>
 </header>
-<form class="community-sidebar__search doke-search-field" role="search" aria-label="Buscar comunidades" data-community-sidebar-search autocomplete="off">
-<button aria-label="Pesquisar" class="community-sidebar__search-icon doke-search-field__icon doke-icon-btn doke-icon-btn--flat" type="submit"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="5.75"></circle><path d="m16 16 4 4"></path></svg></button>
-<input class="doke-search-field__input doke-input" type="search" name="q" placeholder="Buscar comunidades" data-community-search aria-label="Buscar comunidades" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
-</form>
-<div aria-label="Categorias da comunidade" class="community-sidebar__filters" role="group">
-<button aria-pressed="true" class="is-active doke-btn doke-filter-chip" data-community-filter="all" type="button">Todas</button>
-<button aria-pressed="false" class="doke-btn doke-filter-chip" data-community-filter="condominios" type="button">Condomínios</button>
-<button aria-pressed="false" class="doke-btn doke-filter-chip" data-community-filter="reforma" type="button">Reformas</button>
-<button aria-pressed="false" class="doke-btn doke-filter-chip" data-community-filter="servicos" type="button">Serviços</button>
-<button aria-pressed="false" class="doke-btn doke-filter-chip" data-community-filter="tecnologia" type="button">Tecnologia</button>
-<button aria-pressed="false" class="doke-btn doke-filter-chip" data-community-filter="dicas" type="button">Dicas</button>
-</div>
-<div class="community-sidebar__scroll">
-<section aria-label="Minhas comunidades" class="community-sidebar__block" data-community-sidebar-mine hidden>
-<div class="community-sidebar__block-header"><h3>Minhas</h3><span data-community-sidebar-mine-count>0</span></div>
-<ul class="community-sidebar__list" data-community-sidebar-mine-list></ul>
-</section>
-<section aria-label="Descobrir comunidades" class="community-sidebar__block">
-<div class="community-sidebar__block-header"><h3>Descobrir</h3><span data-community-sidebar-discover-count>0</span></div>
-<ul class="community-sidebar__list" data-community-sidebar-discover-list></ul>
-<button class="doke-btn doke-btn--ghost community-sidebar__more" data-community-sidebar-more hidden type="button">Ver mais</button>
-</section>
-<p class="community-sidebar__empty" data-community-sidebar-empty hidden>Nenhuma comunidade encontrada.</p>
-</div>
+<nav aria-label="Salas" class="community-sidebar__rooms">
+<h3 class="community-sidebar__label">Salas</h3>
+<ul class="community-sidebar__room-list">
+<li><button aria-current="page" class="community-room-link" type="button"><span aria-hidden="true">#</span>Publicações</button></li>
+<li><button class="community-room-link" data-community-sidebar-members type="button"><span aria-hidden="true">@</span>Membros</button></li>
+<li><button class="community-room-link" disabled type="button"><span aria-hidden="true">#</span>Regras<small>em breve</small></button></li>
+<li><button class="community-room-link" disabled type="button"><span aria-hidden="true">#</span>Eventos<small>em breve</small></button></li>
+</ul>
+</nav>
 </aside>
 <section aria-label="Comunidade" class="community-room doke-page-section" data-community-room hidden>
 <header class="community-room__header">
 <button class="community-room__back doke-btn doke-btn--link" data-community-room-back type="button">Voltar às comunidades</button>
 <span class="community-room__avatar-main doke-avatar" aria-hidden="true" data-community-room-avatar></span>
 <div class="community-room__title">
+<span class="community-room__channel">Publicações</span>
 <h1 data-community-room-title></h1>
 <p class="community-room__meta" data-community-room-meta></p>
 </div>
@@ -543,7 +529,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="assets/js/core/supabase-config.js?v=20260719-singleton-client-v1" defer></script>
 <script defer="" src="assets/js/repositories/community-server-repository.js?v=20261217-comunidades-v6"></script>
-<script defer="" src="assets/js/pages/comunidade.js?v=20261217-comunidades-v34"></script>
+<script defer="" src="assets/js/pages/comunidade.js?v=20261217-comunidades-v37"></script>
 <script defer="" src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
 <script defer="" src="assets/js/ui/mobile-drawer.js"></script>
 <script defer="" src="assets/js/ui/mobile-drawer-standard.js?v=20261216-admin-celular-v1"></script>
