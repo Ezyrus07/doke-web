@@ -120,6 +120,14 @@ const noticeTest = read('supabase/tests/052_community_notifications_validation.s
 check(!/grant execute/.test(noticeMigration), 'função de aviso com grant');
 ['avisou quem comentou', 'aviso de ocultar errado', 'aviso de transferencia errado', 'aviso de remocao errado', 'excluir comunidade gerou aviso'].forEach((phrase) => check(noticeTest.includes(phrase), `teste 052 sem o caso: ${phrase}`));
 
+// Revisão de segurança: publicar direto só aceita as colunas do cliente.
+const columnsMigration = read('supabase/migrations/20261217250000_community_posts_insert_columns.sql');
+check(columnsMigration.includes('revoke insert on public.community_posts from authenticated'), 'INSERT de publicações ainda amplo');
+check(/grant insert \(community_id, author_id, body, title, status\)/.test(columnsMigration), 'colunas liberadas no INSERT mudaram');
+check(!/pinned_at|created_at/.test(columnsMigration.match(/grant insert \([^)]*\)/)[0]), 'INSERT libera pinned_at ou created_at');
+check(/insert\(\{\s*community_id: communityId, author_id: await viewerId\(\), body: [^}]*status: 'published'\s*\}\)/.test(repositoryCode), 'publicar envia colunas fora da lista liberada');
+check(read('supabase/tests/053_community_posts_insert_columns_validation.sql').includes('membro fixou ao publicar'), 'teste 053 sem o caso de fixar ao publicar');
+
 if (failures.length) {
   console.error('Community moderation contract failed:\n- ' + failures.join('\n- '));
   process.exit(1);
