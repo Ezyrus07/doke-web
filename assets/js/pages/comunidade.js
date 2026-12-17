@@ -31,7 +31,9 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const codeForm = codeModal?.querySelector('[data-community-code-modal-form]');
   const createForm = createView?.querySelector('[data-community-create-form]');
   const manageModal = document.querySelector('[data-community-manage-modal]');
-  const entryDialogs = [createView, codeModal, manageModal].filter(Boolean);
+  const editModal = document.querySelector('[data-community-edit-modal]');
+  const editForm = editModal?.querySelector('[data-community-edit-form]');
+  const entryDialogs = [createView, codeModal, manageModal, editModal].filter(Boolean);
   const retryButton = find('[data-community-retry]');
   const communitySkeleton = find('[data-community-hydration-skeleton]');
   const documentPreloader = document.documentElement.classList.contains('doke-community-document-reload')
@@ -407,6 +409,8 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     about.hidden = !item.description;
     roomNode('[data-community-room-join]').hidden = mine;
     roomNode('[data-community-room-leave]').hidden = !mine || item.my_role === 'owner';
+    roomNode('[data-community-room-edit]').hidden = item.my_role !== 'owner';
+    roomNode('[data-community-room-delete]').hidden = item.my_role !== 'owner';
     roomNode('[data-community-post-form]').hidden = !mine;
     const codeRow = roomNode('[data-community-room-code-row]');
     codeRow.hidden = !code;
@@ -577,6 +581,50 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     try {
       await repository.rotateCode(state.room.id);
       await reloadRoom();
+    } catch (error) {
+      console.warn('[DokeCommunity]', error);
+      setRoomFeedback(friendlyError(error));
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  roomNode('[data-community-room-edit]').addEventListener('click', (event) => {
+    openDialog(editModal, event.currentTarget);
+    editForm.elements.communityName.value = state.room.name;
+    editForm.elements.communityDescription.value = state.room.description || '';
+    editForm.elements.communityCategory.value = state.room.category;
+    editForm.elements.communityCategory.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  editForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const nameField = editForm.elements.communityName;
+    if (nameField.value.trim().length < 3) {
+      nameField.setAttribute('aria-invalid', 'true');
+      setFeedback(editForm, 'O nome precisa ter pelo menos 3 caracteres.', 'error');
+      nameField.focus();
+      return;
+    }
+    submitting(editForm, 'Salvando…', async () => {
+      await repository.update(state.room.id, {
+        name: nameField.value.trim(),
+        description: editForm.elements.communityDescription.value,
+        category: editForm.elements.communityCategory.value
+      });
+      editModal.close();
+      await reloadRoom();
+      await refreshListing();
+    });
+  });
+  roomNode('[data-community-room-delete]').addEventListener('click', async (event) => {
+    const confirmed = await window.DokeDialog?.confirm('A comunidade, as publicações e a lista de membros somem para todos e não dá para desfazer.', { title: 'Excluir comunidade?', confirmText: 'Excluir', danger: true });
+    if (!confirmed) return;
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      await repository.remove(state.room.id);
+      closeRoom();
+      await refreshListing();
     } catch (error) {
       console.warn('[DokeCommunity]', error);
       setRoomFeedback(friendlyError(error));

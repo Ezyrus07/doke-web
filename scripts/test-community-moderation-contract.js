@@ -10,6 +10,8 @@ const repository = read('assets/js/repositories/community-server-repository.js')
 const html = read('comunidade.html');
 const migration = read('supabase/migrations/20261217180000_communities_moderation.sql');
 const dbTest = read('supabase/tests/046_communities_moderation_validation.sql');
+const editMigration = read('supabase/migrations/20261217190000_communities_edit_delete.sql');
+const editTest = read('supabase/tests/047_communities_edit_delete_validation.sql');
 const failures = [];
 const check = (condition, message) => { if (!condition) failures.push(message); };
 
@@ -37,6 +39,16 @@ check(/state\.room\.my_role !== 'owner'/.test(page), 'só o dono vê a troca de 
 // Banco: o teste cobre dono, moderador, membro, banido e código antigo.
 ['membro se promoveu', 'moderador removeu moderador', 'removeu o dono', 'banido voltou', 'banido entrou pelo codigo', 'codigo antigo aceito', 'nao-gestor desbaniu']
   .forEach((phrase) => check(dbTest.includes(phrase), `teste do banco sem o caso: ${phrase}`));
+
+// Editar e excluir: só o dono, pelo banco; a tela só mostra os botões ao dono.
+['update_community', 'delete_community'].forEach((name) => {
+  check(editMigration.includes(`function public.${name}`), `migração sem ${name}`);
+  check(repository.includes(`'${name}'`), `repositório sem ${name}`);
+  check(new RegExp(`grant execute on function public\\.${name}\\(`).test(editMigration), `${name} sem grant`);
+});
+check((editMigration.match(/is_community_owner_or_staff/g) || []).length >= 2, 'editar e excluir sem checagem de dono');
+check(page.includes("[data-community-room-edit]').hidden = item.my_role !== 'owner'") && page.includes("[data-community-room-delete]').hidden = item.my_role !== 'owner'"), 'botões de editar/excluir visíveis a quem não é dono');
+['membro editou', 'membro excluiu', 'estranho editou', 'estranho excluiu', 'publicacoes ficaram orfas'].forEach((phrase) => check(editTest.includes(phrase), `teste 047 sem o caso: ${phrase}`));
 
 if (failures.length) {
   console.error('Community moderation contract failed:\n- ' + failures.join('\n- '));

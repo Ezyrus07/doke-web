@@ -67,8 +67,11 @@
   const bans = (communityId) => call('list_community_bans', { p_community_id: communityId });
   const unban = (communityId, userId) => call('unban_community_member', { p_community_id: communityId, p_user_id: userId });
 
+  const update = (communityId, { name, description = '', category }) => call('update_community', { p_community_id: communityId, p_name: name, p_description: description, p_category: category });
+  const remove = (communityId) => call('delete_community', { p_community_id: communityId });
+
   root.DokeCommunityRepository = Object.freeze({
     viewerId, list, create, joinByCode, joinOpen, leave, members, posts, publish, removePost, inviteCode,
-    removeMember, setRole, rotateCode, bans, unban
+    removeMember, setRole, rotateCode, bans, unban, update, remove
   });
 })(window);
