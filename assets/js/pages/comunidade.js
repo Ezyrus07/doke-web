@@ -40,7 +40,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     ? document.querySelector('[data-community-document-preloader]')
     : null;
 
-  const state = { filter: 'all', search: '', offset: 0, discover: [], mine: [], hasMore: false, viewer: '', room: null, members: [], token: 0 };
+  const state = { filter: 'all', search: '', offset: 0, discover: [], mine: [], hasMore: false, viewer: '', room: null, members: [], posts: [], token: 0 };
   const lifecycleController = new AbortController();
   const { signal } = lifecycleController;
   document.addEventListener('doke:route-leaving', () => lifecycleController.abort(), { once: true });
@@ -447,7 +447,10 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       </li>`).join('');
   };
 
-  const paintPosts = (rows, item) => {
+  const POSTS_PAGE = 30;
+  const paintPosts = (rows, item, { more = rows.length >= POSTS_PAGE } = {}) => {
+    state.posts = rows;
+    roomNode('[data-community-room-posts-more]').hidden = !more;
     const canModerate = item.my_role === 'owner' || item.my_role === 'moderator';
     roomNode('[data-community-room-posts]').innerHTML = rows.map((row) => `
       <article class="community-room__post" data-community-post-id="${escapeHtml(row.id)}">
@@ -537,6 +540,22 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const id = new URLSearchParams(window.location.search).get('c');
     if (id) openRoom(id, { push: false }); else showListing();
   }, { signal });
+
+  roomNode('[data-community-room-posts-more]').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    const oldest = state.posts[state.posts.length - 1];
+    if (!oldest || !state.room) return;
+    button.disabled = true;
+    try {
+      const older = await repository.posts(state.room.id, oldest.created_at);
+      paintPosts(state.posts.concat(older), state.room, { more: older.length >= POSTS_PAGE });
+    } catch (error) {
+      console.warn('[DokeCommunity]', error);
+      setRoomFeedback('Não foi possível carregar mais publicações.');
+    } finally {
+      button.disabled = false;
+    }
+  });
 
   const reloadRoom = async () => {
     if (!state.room) return;
