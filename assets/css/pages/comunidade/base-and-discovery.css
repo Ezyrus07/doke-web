@@ -1032,14 +1032,20 @@ body[data-page="comunidade"] .communities-hydration-skeleton__section-heading {
 }
 
 body[data-page="comunidade"] .communities-hydration-skeleton__heading {
-  inline-size: 52%;
+  inline-size: min(52%, 220px);
   block-size: 18px;
   border-radius: 999px;
 }
 
-body[data-page="comunidade"] .communities-hydration-skeleton__view-all {
-  inline-size: 72px;
-  block-size: 14px;
+body[data-page="comunidade"] .communities-hydration-skeleton__pill {
+  inline-size: 84px;
+  block-size: 22px;
+  border-radius: 999px;
+}
+
+body[data-page="comunidade"] .communities-hydration-skeleton__search {
+  inline-size: 100%;
+  block-size: 52px;
   border-radius: 999px;
 }
 
@@ -1097,36 +1103,14 @@ body[data-page="comunidade"] .communities-hydration-skeleton__media > .doke-skel
   border-radius: 0;
 }
 
-body[data-page="comunidade"] .communities-hydration-skeleton__code {
-  display: grid;
-  align-content: start;
-  gap: var(--space-3);
-  padding: var(--space-4);
-}
-
 body[data-page="comunidade"] .communities-hydration-skeleton__card {
   min-inline-size: 0;
 }
 body[data-page="comunidade"] .communities-hydration-skeleton__card--discover .communities-hydration-skeleton__button {
   max-inline-size: 100%;
 }
-body[data-page="comunidade"] .communities-hydration-skeleton__code-title {
-  block-size: 20px;
-  inline-size: 75%;
-}
-body[data-page="comunidade"] .communities-hydration-skeleton__code-text {
-  block-size: 12px;
-}
-body[data-page="comunidade"] .communities-hydration-skeleton__code-button {
-  block-size: 40px;
-}
 @media (min-width: 1181px) {
   body[data-page="comunidade"][data-data-state="loading"] [data-community-hydration-skeleton]:not([hidden]) {
     align-items: start;
-  }
-}
-@media (max-width: 1180px) {
-  body[data-page="comunidade"] .communities-hydration-skeleton__code {
-    display: none;
   }
 }
