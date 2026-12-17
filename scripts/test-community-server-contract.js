@@ -42,7 +42,9 @@ check(/alter table public\.community_invite_codes enable row level security|comm
 check(!/grant (select|insert|update|delete)[^;]*community_invite_codes[^;]*to (anon|public)/i.test(migration), 'código de convite fechado para visitantes');
 
 // Sem botão que parece funcionar e falha.
-check(!/disabled title="Em breve"/.test(html) && !/em breve/i.test(html), 'comunidade.html não tem botão "em breve" que já funciona');
+// O que ainda não existe fica desativado e explicado: todo botão "em breve" precisa estar disabled.
+const soonButtons = html.match(/<button[^>]*>(?:(?!<\/button>)[\s\S])*em breve(?:(?!<\/button>)[\s\S])*<\/button>/gi) || [];
+check(soonButtons.every((button) => /<button[^>]*\sdisabled[\s>]/.test(button)) && !/em breve/i.test(html.replace(/<button[\s\S]*?<\/button>/gi, '')), 'comunidade.html tem botão "em breve" que parece funcionar');
 ['data-community-create-form', 'data-community-code-modal-form', 'data-community-room', 'data-community-post-form'].forEach((hook) => check(html.includes(hook), `comunidade.html sem ${hook}`));
 
 if (failures.length) {
