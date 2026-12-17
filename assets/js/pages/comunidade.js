@@ -416,7 +416,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       <li class="community-room__member">
         <span class="community-room__avatar doke-avatar" aria-hidden="true">${row.avatar_url ? `<img alt="" loading="lazy" src="${escapeHtml(row.avatar_url)}">` : escapeHtml(initials(personName(row)))}</span>
         <span class="community-room__member-name">${escapeHtml(personName(row))}</span>
-        <span class="community-room__member-role">${escapeHtml(ROLE_LABELS[row.role] || '')}</span>
+        ${row.role === 'member' ? '' : `<span class="community-room__member-role doke-chip">${escapeHtml(ROLE_LABELS[row.role] || '')}</span>`}
       </li>`).join('');
   };
 
@@ -554,6 +554,14 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   });
 
   const postForm = roomNode('[data-community-post-form]');
+  // O campo começa com uma linha, cresce ao escrever e só então mostra Publicar.
+  const syncComposer = () => {
+    const field = postForm.elements.body;
+    field.style.blockSize = 'auto';
+    field.style.blockSize = `${field.scrollHeight}px`;
+    postForm.querySelector('[type="submit"]').hidden = !field.value.trim();
+  };
+  postForm.elements.body.addEventListener('input', syncComposer);
   postForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     const field = postForm.elements.body;
@@ -564,6 +572,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     try {
       await repository.publish(state.room.id, body);
       field.value = '';
+      syncComposer();
       await reloadRoom();
     } catch (error) {
       console.warn('[DokeCommunity]', error);

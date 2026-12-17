@@ -11,28 +11,19 @@ body[data-page="comunidade"] .community-room[hidden] {
 
 body[data-page="comunidade"] .community-room__header {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
   gap: 12px;
 }
 
-body[data-page="comunidade"] .community-room__title h1 {
-  margin: 0;
-  font-size: clamp(1.25rem, 2vw, 1.625rem);
-  line-height: 1.2;
-  overflow-wrap: anywhere;
+body[data-page="comunidade"] .community-room__title {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  min-inline-size: 0;
 }
 
-body[data-page="comunidade"] .community-room__title p,
-body[data-page="comunidade"] .community-room__about,
-body[data-page="comunidade"] .community-room__code,
-body[data-page="comunidade"] .community-room__empty {
-  margin: 0;
-  color: var(--community-muted, #5b6472);
-}
-
-body[data-page="comunidade"] .community-room__title p {
-  margin-block-start: 4px;
+body[data-page="comunidade"] .community-room__meta {
   font-size: .875rem;
 }
 
@@ -55,7 +46,7 @@ body[data-page="comunidade"] .community-room__code strong {
 
 body[data-page="comunidade"] .community-room__body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 300px);
   gap: var(--doke-card-gap, 16px);
   align-items: start;
 }
@@ -89,6 +80,11 @@ body[data-page="comunidade"] .community-room__composer {
   display: grid;
   gap: 8px;
   justify-items: end;
+}
+
+body[data-page="comunidade"] .community-room__composer textarea {
+  min-block-size: 0;
+  resize: none;
 }
 
 body[data-page="comunidade"] .community-room__composer textarea {
@@ -144,13 +140,17 @@ body[data-page="comunidade"] .community-room__member-name {
 }
 
 body[data-page="comunidade"] .community-room__member-role {
+  flex: none;
   margin-inline-start: auto;
+  white-space: nowrap;
 }
 
 body[data-page="comunidade"] .community-room__avatar {
   flex: none;
   inline-size: 32px;
   block-size: 32px;
+  aspect-ratio: 1;
+  border-radius: 50%;
   overflow: hidden;
 }
 
@@ -163,6 +163,10 @@ body[data-page="comunidade"] .community-room__avatar img {
 @media (max-width: 760px) {
   body[data-page="comunidade"] .community-room__header {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  body[data-page="comunidade"] .community-room__actions .doke-btn {
+    inline-size: 100%;
   }
 
   body[data-page="comunidade"] .community-room__body {
