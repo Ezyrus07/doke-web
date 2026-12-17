@@ -480,8 +480,8 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const commentLabel = (row) => (row.comment_count ? `Comentar · ${row.comment_count}` : 'Comentar');
   // Quem não é membro só lê: sem botões, só a contagem.
   const postActions = (row, item) => (item.is_member
-    ? `<button class="doke-btn doke-btn--ghost doke-btn--sm" aria-pressed="${row.liked_by_me ? 'true' : 'false'}" data-community-post-like type="button">${likeLabel(row)}</button>
-       <button class="doke-btn doke-btn--ghost doke-btn--sm" data-community-post-comments type="button">${commentLabel(row)}</button>`
+    ? `<button class="doke-btn doke-btn--link" aria-pressed="${row.liked_by_me ? 'true' : 'false'}" data-community-post-like type="button">${likeLabel(row)}</button>
+       <button class="doke-btn doke-btn--link" data-community-post-comments type="button">${commentLabel(row)}</button>`
     : `<span>${row.like_count || 0} curtidas</span><span>${row.comment_count || 0} comentários</span>`);
 
   const commentHtml = (row, item) => `
@@ -529,9 +529,9 @@ window.DokeInitCommunity = function DokeInitCommunity() {
         <footer class="community-room__post-actions">
           ${postActions(row, item)}
           <span class="community-room__post-manage">
-            ${(row.author_id === state.viewer || canModerate) ? '<button class="doke-btn doke-btn--ghost doke-btn--sm" data-community-post-remove type="button">Apagar</button>' : ''}
-            ${canModerate ? `<button class="doke-btn doke-btn--ghost doke-btn--sm" data-community-post-pin type="button">${row.pinned ? 'Desafixar' : 'Fixar'}</button>` : ''}
-            ${(state.viewer && row.author_id !== state.viewer) ? '<button class="doke-btn doke-btn--ghost doke-btn--sm" data-community-post-report type="button">Denunciar</button>' : ''}
+            ${(row.author_id === state.viewer || canModerate) ? '<button class="doke-btn doke-btn--link" data-community-post-remove type="button">Apagar</button>' : ''}
+            ${canModerate ? `<button class="doke-btn doke-btn--link" data-community-post-pin type="button">${row.pinned ? 'Desafixar' : 'Fixar'}</button>` : ''}
+            ${(state.viewer && row.author_id !== state.viewer) ? '<button class="doke-btn doke-btn--link" data-community-post-report type="button">Denunciar</button>' : ''}
           </span>
         </footer>
         <div class="community-room__comments" data-community-comments hidden></div>

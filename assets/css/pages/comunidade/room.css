@@ -422,36 +422,31 @@ body[data-page="comunidade"] .community-room__posts {
   gap: 12px;
 }
 
-/* Cada publicação é uma bolha como no Mensagens: avatar ao lado, autor e hora no topo, texto e ações dentro. */
+/* Cada publicação é um balão como no Mensagens: avatar ao lado, autor e hora no topo, texto e ações dentro. */
 body[data-page="comunidade"] .community-room__post {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, min(760px, 82%));
+  justify-content: start;
   align-items: start;
   gap: 10px;
 }
 
 body[data-page="comunidade"] .community-room__bubble {
   display: grid;
-  gap: 4px;
-  min-inline-size: 0;
-  padding: 10px 14px;
+  gap: 5px;
+  justify-self: start;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  min-inline-size: min(240px, 100%);
+  padding: 8px 12px;
   border-radius: 20px;
-  background: #fff;
+  background: #f7fafc;
   color: #073264;
-}
-
-body[data-page="comunidade"] .community-room__post .doke-btn--ghost {
-  background: transparent;
-  color: #2167ae;
-}
-
-body[data-page="comunidade"] .community-room__post .doke-btn--ghost:hover {
-  background: #f2f8ff;
 }
 
 body[data-page="comunidade"] .community-room__post header strong {
   color: #143b68;
-  font-size: .875rem;
+  font-size: .75rem;
   font-weight: 800;
 }
 
@@ -463,7 +458,13 @@ body[data-page="comunidade"] .community-room__member {
   min-inline-size: 0;
 }
 
-body[data-page="comunidade"] .community-room__post time,
+body[data-page="comunidade"] .community-room__post time {
+  margin-inline-start: auto;
+  color: #6c84a0;
+  font-size: .75rem;
+  font-weight: 600;
+}
+
 body[data-page="comunidade"] .community-room__member-role {
   color: #5f7691;
   font-size: .75rem;
@@ -478,6 +479,9 @@ body[data-page="comunidade"] .community-room__post-manage {
 
 body[data-page="comunidade"] .community-room__post p {
   margin: 0;
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -558,10 +562,15 @@ body[data-page="comunidade"] .community-room__post-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-block-start: 8px;
+  gap: 16px;
+  margin-block-start: 2px;
   color: var(--community-muted, #5b6472);
-  font-size: .8125rem;
+  font-size: .75rem;
+}
+
+body[data-page="comunidade"] .community-room__post-actions .doke-btn {
+  font-size: inherit;
+  font-weight: 700;
 }
 
 body[data-page="comunidade"] .community-room__post-actions [aria-pressed="true"] {
