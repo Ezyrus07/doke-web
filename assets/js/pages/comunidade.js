@@ -170,10 +170,12 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     setCommunityPageState('loading');
     try {
       state.viewer = await repository.viewerId();
+      // Endereço com ?c=: a sala abre primeiro e a lista carrega por trás, para o menu não aparecer antes da sala ao recarregar.
+      await openRoomFromUrl();
+      if (state.room) setCommunityPageState('hydrated');
       await fetchListing();
       page.dataset.communityHydrated = 'true';
       setCommunityPageState('hydrated');
-      await openRoomFromUrl();
     } catch (error) {
       console.warn('[DokeCommunity] Listing failed.', error);
       setCommunityPageState('error');
@@ -572,7 +574,20 @@ window.DokeInitCommunity = function DokeInitCommunity() {
 
   const ROOM_RELOAD_RETRY_DELAYS = [800, 1600];
 
-  async function openRoom(id, { push = true } = {}) {
+  // A mesma sala nunca abre duas vezes ao mesmo tempo (o evento de sessão pode disparar várias vezes durante o carregamento).
+  let roomOpeningId = null;
+
+  async function openRoom(id, options) {
+    if (!id || roomOpeningId === id) return;
+    roomOpeningId = id;
+    try {
+      await openRoomNow(id, options);
+    } finally {
+      roomOpeningId = null;
+    }
+  }
+
+  async function openRoomNow(id, { push = true } = {}) {
     if (!id || !isCurrent()) return;
     setRoomFeedback('');
     let data = null;
@@ -1050,10 +1065,12 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   retryButton?.addEventListener('click', loadListing);
   document.addEventListener('doke:auth-session-change', () => {
     repository.viewerId().then((viewer) => {
+      // O evento dispara várias vezes por carga; só recarrega quando a pessoa logada mudou de fato.
+      if (viewer === state.viewer) return;
       state.viewer = viewer;
       refreshListing();
       // Sessão que chega depois do carregamento: se o endereço aponta para uma sala que não abriu, abre agora.
-      if (viewer && roomView.hidden && new URLSearchParams(window.location.search).has('c')) openRoomFromUrl();
+      if (viewer && page.dataset.communityHydrated === 'true' && roomView.hidden && new URLSearchParams(window.location.search).has('c')) openRoomFromUrl();
     });
   }, { signal });
   loadListing();
