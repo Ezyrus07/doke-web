@@ -25,7 +25,6 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const searchInputs = [...new Set([...page.querySelectorAll('[data-community-search], [data-community-search-mobile]'), quickSearchInput].filter(Boolean))];
   const listingSections = [...page.querySelectorAll('[data-community-list-view], .communities-mobile-header')];
   const roomView = find('[data-community-room]');
-  const roomPlaceholder = find('[data-community-room-placeholder]');
   const sidebarMore = find('[data-community-sidebar-more]');
   const detailsPanel = find('[data-community-room-details]');
   const detailsToggle = find('[data-community-room-details-toggle]');
@@ -461,7 +460,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const showListing = () => {
     state.room = null;
     roomView.hidden = true;
-    if (roomPlaceholder) roomPlaceholder.hidden = false;
+    page.dataset.communityView = 'list';
     setDetails(false);
     markActiveRow();
     page.querySelectorAll('[data-community-hydration-content]').forEach((node) => {
@@ -624,7 +623,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     listingSections.forEach((node) => { node.hidden = true; });
     state.room = data.item;
     roomView.hidden = false;
-    if (roomPlaceholder) roomPlaceholder.hidden = true;
+    page.dataset.communityView = 'room';
     setDetails(false);
     paintRoom(data);
     markActiveRow();
@@ -673,6 +672,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     }
   });
 
+  find('[data-community-sidebar-back]')?.addEventListener('click', () => closeRoom(), { signal });
   detailsToggle?.addEventListener('click', () => setDetails(detailsPanel.hidden), { signal });
   find('[data-community-room-details-close]')?.addEventListener('click', () => setDetails(false), { signal });
   roomView.addEventListener('keydown', (event) => {

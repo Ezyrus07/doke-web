@@ -130,12 +130,13 @@ check(read('supabase/tests/053_community_posts_insert_columns_validation.sql').i
 
 // Sala no padrão do Mensagens: lista ao lado, detalhes em painel, campo de escrever embaixo.
 const roomHtml = read('comunidade.html');
-['data-community-sidebar', 'data-community-room-placeholder', 'data-community-room-details-toggle', 'data-community-room-details', 'community-room__panes']
+['data-community-sidebar', 'data-community-sidebar-back', 'data-community-view="list"', 'data-community-room-details-toggle', 'data-community-room-details', 'community-room__panes']
   .forEach((hook) => check(roomHtml.includes(hook), `comunidade.html sem ${hook}`));
 check(roomHtml.indexOf('data-community-room-edit') > roomHtml.indexOf('data-community-room-details'), 'Editar fora do painel de detalhes');
 check(roomHtml.indexOf('data-community-post-form') > roomHtml.indexOf('community-room__stream'), 'campo de escrever antes das publicações');
 check(/community-sidebar__actions[\s\S]*data-community-code-trigger[\s\S]*data-community-create/.test(roomHtml), 'lista lateral sem Código e Criar');
 check(/community-sidebar__filters[\s\S]*data-community-filter="dicas"/.test(roomHtml), 'lista lateral sem filtros de categoria');
+check(page.includes("communityView = 'room'") && page.includes("communityView = 'list'"), 'comunidade.js não alterna menu e sala');
 check(page.includes('renderSidebar') && page.includes('markActiveRow') && page.includes('setDetails'), 'comunidade.js sem lista lateral ou detalhes');
 
 if (failures.length) {
