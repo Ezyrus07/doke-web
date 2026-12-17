@@ -13,7 +13,10 @@ begin
   perform set_config('request.jwt.claim.sub', owner_u::text, true);
   set local role authenticated;
   pub := public.create_community('Fixadas', null, 'public', 'dicas', null, null);
+  -- A data antiga só o banco define (o INSERT do navegador não aceita created_at).
+  reset role;
   insert into public.community_posts(community_id, author_id, body, created_at) values (pub, owner_u, 'antiga', now() - interval '2 days') returning id into p1;
+  set local role authenticated;
   insert into public.community_posts(community_id, author_id, body) values (pub, owner_u, 'nova') returning id into p2;
   select id into first_id from public.list_community_posts(pub) limit 1;
   if first_id <> p2 then raise exception 'ordem padrao errada'; end if;
