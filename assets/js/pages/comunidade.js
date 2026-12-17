@@ -592,12 +592,12 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     }
   });
   roomNode('[data-community-room-leave]').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
     const confirmed = await window.DokeDialog?.confirm(
       state.room.visibility === 'public' ? 'Você pode entrar de novo quando quiser.' : 'Para voltar, você vai precisar do código de convite de novo.',
       { title: 'Sair da comunidade?', confirmText: 'Sair', danger: true }
     );
     if (!confirmed) return;
-    const button = event.currentTarget;
     button.disabled = true;
     try {
       await repository.leave(state.room.id);
@@ -610,9 +610,9 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     }
   });
   roomNode('[data-community-room-code-rotate]').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
     const confirmed = await window.DokeDialog?.confirm('O código atual deixa de valer. Quem já entrou continua na comunidade.', { title: 'Gerar um novo código?', confirmText: 'Gerar novo' });
     if (!confirmed) return;
-    const button = event.currentTarget;
     button.disabled = true;
     try {
       await repository.rotateCode(state.room.id);
@@ -653,9 +653,9 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     });
   });
   roomNode('[data-community-room-delete]').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
     const confirmed = await window.DokeDialog?.confirm('A comunidade, as publicações e a lista de membros somem para todos e não dá para desfazer.', { title: 'Excluir comunidade?', confirmText: 'Excluir', danger: true });
     if (!confirmed) return;
-    const button = event.currentTarget;
     button.disabled = true;
     try {
       await repository.remove(state.room.id);
@@ -729,11 +729,12 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     }
   });
   roomNode('[data-community-room-code-copy]').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
     const code = roomNode('[data-community-room-code]').textContent;
     try {
       await navigator.clipboard.writeText(code);
-      event.currentTarget.textContent = 'Copiado';
-      window.setTimeout(() => { event.currentTarget.textContent = 'Copiar'; }, 1600);
+      button.textContent = 'Copiado';
+      window.setTimeout(() => { button.textContent = 'Copiar'; }, 1600);
     } catch (error) {
       setRoomFeedback('Não foi possível copiar. Selecione o código e copie.');
     }

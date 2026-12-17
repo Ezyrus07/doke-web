@@ -64,6 +64,14 @@ check(!/DokeToast/.test(page), 'a página usa um toast que não existe');
 ['denunciou a propria', 'denunciou post de privada sem ser membro', 'denuncia duplicada aceita', 'nao-dono transferiu', 'transferiu para quem nao e membro', 'antigo dono transferiu de novo']
   .forEach((phrase) => check(reportTest.includes(phrase), `teste 048 sem o caso: ${phrase}`));
 
+// event.currentTarget some depois de um await: o botão precisa ser guardado antes.
+page.split("addEventListener('click', async (event) =>").slice(1).forEach((segment, index) => {
+  const body = segment.split(/\n  \}\);\n/)[0];
+  const target = body.indexOf('event.currentTarget');
+  const wait = body.indexOf('await ');
+  check(target === -1 || wait === -1 || target < wait, `manipulador assíncrono #${index + 1} lê event.currentTarget depois de um await`);
+});
+
 if (failures.length) {
   console.error('Community moderation contract failed:\n- ' + failures.join('\n- '));
   process.exit(1);
