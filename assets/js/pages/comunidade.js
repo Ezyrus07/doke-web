@@ -507,13 +507,15 @@ window.DokeInitCommunity = function DokeInitCommunity() {
           <span class="community-room__avatar doke-avatar" aria-hidden="true">${row.author_avatar ? `<img alt="" loading="lazy" src="${escapeHtml(row.author_avatar)}">` : escapeHtml(initials(personName(row)))}</span>
           <strong>${escapeHtml(personName(row))}</strong>
           <time datetime="${escapeHtml(row.created_at)}">${escapeHtml(formatDate(row.created_at))}</time>
-          ${(row.author_id === state.viewer || canModerate) ? '<button class="doke-btn doke-btn--ghost" data-community-post-remove type="button">Apagar</button>' : ''}
-          ${canModerate ? `<button class="doke-btn doke-btn--ghost" data-community-post-pin type="button">${row.pinned ? 'Desafixar' : 'Fixar'}</button>` : ''}
-          ${(state.viewer && row.author_id !== state.viewer) ? '<button class="doke-btn doke-btn--ghost" data-community-post-report type="button">Denunciar</button>' : ''}
         </header>
         <p>${escapeHtml(row.body)}</p>
         <footer class="community-room__post-actions">
           ${postActions(row, item)}
+          <span class="community-room__post-manage">
+            ${(row.author_id === state.viewer || canModerate) ? '<button class="doke-btn doke-btn--ghost" data-community-post-remove type="button">Apagar</button>' : ''}
+            ${canModerate ? `<button class="doke-btn doke-btn--ghost" data-community-post-pin type="button">${row.pinned ? 'Desafixar' : 'Fixar'}</button>` : ''}
+            ${(state.viewer && row.author_id !== state.viewer) ? '<button class="doke-btn doke-btn--ghost" data-community-post-report type="button">Denunciar</button>' : ''}
+          </span>
         </footer>
         <div class="community-room__comments" data-community-comments hidden></div>
       </article>`).join('');
