@@ -331,3 +331,25 @@ body[data-page="comunidade"] .orders-page-header__hero-chip[data-community-creat
 .community-cover-field > small {
   color: #5f7691;
 }
+
+/* Editar comunidade no computador: janela mais larga e baixa, campos de um lado e a capa do outro, sem rolagem. */
+@media (min-width: 900px) {
+  .community-edit-surface {
+    --doke-system-dialog-width: 760px;
+  }
+
+  .community-edit-surface .community-entry-body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-5, 24px);
+    align-items: start;
+  }
+
+  .community-edit-surface .community-cover-field {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+
+  .community-edit-surface [data-community-action-feedback] {
+    grid-column: 1 / -1;
+  }
+}
