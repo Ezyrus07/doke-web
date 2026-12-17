@@ -1,5 +1,5 @@
-/* Sala de comunidade no celular e no tablet: caixa de escrever fixa acima do menu de baixo, ações com área de toque
-   de 44px e nada de position: sticky (o overflow-x global em html e body impede o sticky de grudar). */
+/* Sala de comunidade no celular e no tablet: caixa de escrever fixa acima do menu de baixo no celular, sala do tamanho da tela
+   no tablet, ações com área de toque de 44px e nada de position: sticky (o overflow-x global em html e body impede o sticky de grudar). */
 const fs = require('fs');
 const path = require('path');
 
@@ -29,6 +29,8 @@ check(!/position:\s*sticky/.test(css.replace(/\/\*[\s\S]*?\*\//g, '')), 'sticky 
 check(/community-room__panes:has\(\.community-room__details:not\(\[hidden\]\)\) \.community-room__composer \{\s*display: none;/.test(phone), 'com os detalhes abertos a caixa de escrever não aparece por baixo da gaveta');
 check(/\.community-room__post \{\s*grid-template-columns: auto minmax\(0, 1fr\);/.test(phone), 'no celular o balão usa a largura toda ao lado do avatar');
 check(/\.community-room__post-actions \.doke-btn \{\s*min-block-size: 44px;/.test(touch), 'Curtir, Comentar, Apagar e Fixar têm 44px de área de toque abaixo de 1024px');
+const tablet = css.slice(css.indexOf('Tablet (761 a 1023px)'), css.indexOf('Celular: a caixa de escrever fica fixa'));
+check(/min-width: 761px\) and \(max-width: 1023px\)/.test(tablet) && /block-size: max\(480px, calc\(100dvh - 114px - max\(16px, 1\.8vw\) - 5vw\)\)/.test(tablet) && /overflow: hidden/.test(tablet), 'no tablet a sala ocupa a tela (100dvh menos o que a página gasta) e a lista rola por dentro');
 check(!/!important/.test(phone + touch), 'sem !important');
 
 const tag = (html.match(/comunidade-foundation\.css\?v=([\w-]+)/) || [])[1];

@@ -630,6 +630,16 @@ body[data-page="comunidade"] .community-room__pinned {
   }
 }
 
+/* Tablet (761 a 1023px): a sala ocupa a tela como no computador. A lista rola por dentro e a caixa de escrever fica embaixo.
+   Altura = tela menos o que a página gasta em volta da sala: em cima 70px da barra mais máx(16px, 1.8vw) de respiro,
+   embaixo 44px mais 5vw (medido em 768, 820 e 1023px). */
+@media (min-width: 761px) and (max-width: 1023px) {
+  body[data-page="comunidade"] .community-room {
+    block-size: max(480px, calc(100dvh - 114px - max(16px, 1.8vw) - 5vw));
+    overflow: hidden;
+  }
+}
+
 /* Celular: a caixa de escrever fica fixa logo acima do menu de baixo, também com muitas publicações.
    Não dá para usar position: sticky: o CSS global põe overflow-x: hidden em html e body (responsive-foundation.css),
    o body vira o contêiner de rolagem e o sticky nunca gruda. A altura do menu vem de --bottom-nav-height;
