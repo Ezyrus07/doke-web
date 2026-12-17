@@ -278,3 +278,11 @@ body[data-page="comunidade"] .community-room__comment-form {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
 }
+
+body[data-page="comunidade"] .community-room__pinned {
+  display: inline-block;
+  margin-block-end: 4px;
+  color: var(--color-primary, #1d4f8c);
+  font-size: .75rem;
+  font-weight: 700;
+}

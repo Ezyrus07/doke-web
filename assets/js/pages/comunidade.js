@@ -501,12 +501,14 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     roomNode('[data-community-room-posts-more]').hidden = !more;
     const canModerate = item.my_role === 'owner' || item.my_role === 'moderator';
     roomNode('[data-community-room-posts]').innerHTML = rows.map((row) => `
-      <article class="community-room__post" data-community-post-id="${escapeHtml(row.id)}">
+      <article class="community-room__post" data-community-post-id="${escapeHtml(row.id)}"${row.pinned ? ' data-pinned="true"' : ''}>
+        ${row.pinned ? '<span class="community-room__pinned">Fixada</span>' : ''}
         <header>
           <span class="community-room__avatar doke-avatar" aria-hidden="true">${row.author_avatar ? `<img alt="" loading="lazy" src="${escapeHtml(row.author_avatar)}">` : escapeHtml(initials(personName(row)))}</span>
           <strong>${escapeHtml(personName(row))}</strong>
           <time datetime="${escapeHtml(row.created_at)}">${escapeHtml(formatDate(row.created_at))}</time>
           ${(row.author_id === state.viewer || canModerate) ? '<button class="doke-btn doke-btn--ghost" data-community-post-remove type="button">Apagar</button>' : ''}
+          ${canModerate ? `<button class="doke-btn doke-btn--ghost" data-community-post-pin type="button">${row.pinned ? 'Desafixar' : 'Fixar'}</button>` : ''}
           ${(state.viewer && row.author_id !== state.viewer) ? '<button class="doke-btn doke-btn--ghost" data-community-post-report type="button">Denunciar</button>' : ''}
         </header>
         <p>${escapeHtml(row.body)}</p>
@@ -813,6 +815,19 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const post = event.target.closest('[data-community-post-id]');
     if (!post) return;
     const postId = post.dataset.communityPostId;
+    const pin = event.target.closest('[data-community-post-pin]');
+    if (pin) {
+      pin.disabled = true;
+      try {
+        await repository.pinPost(postId, post.dataset.pinned !== 'true');
+        await reloadRoom();
+      } catch (error) {
+        console.warn('[DokeCommunity]', error);
+        setRoomFeedback(friendlyError(error));
+        pin.disabled = false;
+      }
+      return;
+    }
     const like = event.target.closest('[data-community-post-like]');
     if (like) {
       like.disabled = true;

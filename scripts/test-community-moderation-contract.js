@@ -101,6 +101,15 @@ check(/revoke all on public\.community_post_comments from anon, authenticated/.t
 check(page.includes('data-community-post-like') && page.includes('data-community-comment-form'), 'tela sem curtir e comentar');
 check(page.includes('item.is_member'), 'tela mostra botões a quem não é membro');
 
+// Fixar publicação: só gestor, uma por comunidade, pelo banco.
+const pinMigration = read('supabase/migrations/20261217230000_community_pin_post.sql');
+const pinTest = read('supabase/tests/051_community_pin_post_validation.sql');
+check(pinMigration.includes('function public.pin_community_post') && /private\.is_community_manager\(v_community, uid\)/.test(pinMigration), 'fixar sem checagem de gestor');
+check(pinMigration.includes('uq_community_posts_one_pinned'), 'fixar sem limite de uma por comunidade');
+check(/grant execute on function public\.pin_community_post/.test(pinMigration), 'fixar sem grant');
+['membro fixou', 'mais de uma fixada', 'fixada repetiu nas paginas seguintes', 'desafixar nao desafixou'].forEach((phrase) => check(pinTest.includes(phrase), `teste 051 sem o caso: ${phrase}`));
+check(repositoryCode.includes("'pin_community_post'") && page.includes('data-community-post-pin'), 'tela ou repositório sem fixar');
+
 if (failures.length) {
   console.error('Community moderation contract failed:\n- ' + failures.join('\n- '));
   process.exit(1);

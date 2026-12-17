@@ -73,6 +73,7 @@
   const reportPost = (postId, reason) => call('report_community_post', { p_post_id: postId, p_reason: reason });
   const transfer = (communityId, userId) => call('transfer_community_ownership', { p_community_id: communityId, p_user_id: userId });
 
+  const pinPost = (postId, pinned) => call('pin_community_post', { p_post_id: postId, p_pinned: pinned });
   const toggleLike = (postId) => call('toggle_community_post_like', { p_post_id: postId });
   const addComment = (postId, body) => call('add_community_comment', { p_post_id: postId, p_body: body });
   const comments = (postId) => call('list_community_comments', { p_post_id: postId, p_limit: 50 });
@@ -80,6 +81,6 @@
 
   root.DokeCommunityRepository = Object.freeze({
     viewerId, list, create, joinByCode, joinOpen, leave, members, posts, publish, removePost, inviteCode,
-    removeMember, setRole, rotateCode, bans, unban, update, remove, reportPost, transfer, toggleLike, addComment, comments, removeComment
+    removeMember, setRole, rotateCode, bans, unban, update, remove, reportPost, transfer, pinPost, toggleLike, addComment, comments, removeComment
   });
 })(window);
