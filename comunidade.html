@@ -10,13 +10,13 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/> <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
-<link href="assets/css/pages/comunidade-foundation.css?v=20261217-comunidades-v21" rel="stylesheet"/>
+<link href="assets/css/pages/comunidade-foundation.css?v=20261217-comunidades-v24" rel="stylesheet"/>
 <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
 <script defer="" src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
 <link href="assets/css/pages/comunidade-ui-foundation.css?v=20261213-no-hover-shadow-v1" rel="stylesheet"/>
 <script defer="" src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
 <!-- Comunidade post-shell manifest preserves the previous late page-specific CSS order without adding new visual rules. -->
-<link href="assets/css/pages/comunidade-post-shell-foundation.css?v=20261217-comunidades-v21" rel="stylesheet"/>
+<link href="assets/css/pages/comunidade-post-shell-foundation.css?v=20261217-comunidades-v24" rel="stylesheet"/>
  <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20261213-janela-padrao-v3">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
   <meta name="application-name" content="Kontrat">
@@ -211,44 +211,74 @@
 
 </div>
 </section>
+<div class="community-app" data-community-app data-community-hydration-content hidden>
+<aside aria-label="Comunidades" class="community-sidebar" data-community-sidebar>
+<h2 class="community-sidebar__title">Comunidades</h2>
+<form class="community-sidebar__search doke-search-field" role="search" aria-label="Buscar comunidades" data-community-sidebar-search autocomplete="off">
+<input class="doke-search-field__input doke-input" type="search" name="q" placeholder="Buscar comunidades" data-community-search aria-label="Buscar comunidades" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+</form>
+<div class="community-sidebar__scroll">
+<section aria-label="Minhas comunidades" class="community-sidebar__block" data-community-sidebar-mine hidden>
+<div class="community-sidebar__block-header"><h3>Minhas</h3><span data-community-sidebar-mine-count>0</span></div>
+<ul class="community-sidebar__list" data-community-sidebar-mine-list></ul>
+</section>
+<section aria-label="Descobrir comunidades" class="community-sidebar__block">
+<div class="community-sidebar__block-header"><h3>Descobrir</h3><span data-community-sidebar-discover-count>0</span></div>
+<ul class="community-sidebar__list" data-community-sidebar-discover-list></ul>
+<button class="doke-btn doke-btn--ghost community-sidebar__more" data-community-sidebar-more hidden type="button">Ver mais</button>
+</section>
+<p class="community-sidebar__empty" data-community-sidebar-empty hidden>Nenhuma comunidade encontrada.</p>
+</div>
+</aside>
 <section aria-label="Comunidade" class="community-room doke-page-section" data-community-room hidden>
-<header class="community-room__header doke-card">
-<div class="community-room__title">
+<header class="community-room__header">
 <button class="community-room__back doke-btn doke-btn--link" data-community-room-back type="button">Voltar às comunidades</button>
+<span class="community-room__avatar-main doke-avatar" aria-hidden="true" data-community-room-avatar></span>
+<div class="community-room__title">
 <h1 data-community-room-title></h1>
-<div class="community-room__meta" data-community-room-meta></div>
-<p class="community-room__about" data-community-room-description hidden></p>
-<p class="community-room__code" data-community-room-code-row hidden><span>Código de convite</span> <strong data-community-room-code></strong> <button class="community-room__copy doke-btn doke-btn--link" data-community-room-code-copy type="button">Copiar</button> <button class="community-room__copy doke-btn doke-btn--link" data-community-room-code-rotate type="button">Gerar novo</button></p>
+<p class="community-room__meta" data-community-room-meta></p>
 </div>
 <div class="community-room__actions">
 <button class="doke-btn doke-btn--primary" data-community-room-join hidden type="button">Participar</button>
-<button class="doke-btn doke-btn--outline" data-community-room-edit hidden type="button">Editar</button>
-<button class="doke-btn doke-btn--outline" data-community-room-delete hidden type="button">Excluir</button>
-<button class="doke-btn doke-btn--outline" data-community-room-leave hidden type="button">Sair da comunidade</button>
+<button aria-controls="community-room-details" aria-expanded="false" class="doke-btn doke-btn--ghost" data-community-room-details-toggle type="button">Detalhes</button>
 </div>
 </header>
 <p class="community-entry-feedback" data-community-room-feedback hidden role="status"></p>
-<div class="community-room__body">
-<section aria-label="Publicações" class="community-room__feed doke-card">
+<div class="community-room__panes">
+<div class="community-room__main">
+<div class="community-room__stream">
+<div class="community-room__posts" data-community-room-posts></div>
+<button class="doke-btn doke-btn--outline community-room__more" data-community-room-posts-more hidden type="button">Ver publicações mais antigas</button>
+<div class="doke-empty-state doke-empty-state--compact community-room__empty" data-community-room-posts-empty hidden><strong>Ainda não há publicações</strong><span>Seja a primeira pessoa a publicar.</span></div>
+</div>
 <form class="community-room__composer" data-community-post-form hidden novalidate>
 <label class="sr-only" for="community-post-body">Escreva uma publicação</label>
 <textarea class="doke-textarea" id="community-post-body" maxlength="2000" name="body" placeholder="Escreva algo para a comunidade" rows="1"></textarea>
 <button class="doke-btn doke-btn--primary doke-btn--pill" hidden type="submit">Publicar</button>
 </form>
-<div class="community-room__posts" data-community-room-posts></div>
-<button class="doke-btn doke-btn--outline community-room__more" data-community-room-posts-more hidden type="button">Ver publicações mais antigas</button>
-<div class="doke-empty-state doke-empty-state--compact community-room__empty" data-community-room-posts-empty hidden><strong>Ainda não há publicações</strong><span>Seja a primeira pessoa a publicar.</span></div>
-</section>
-<aside aria-label="Membros" class="community-room__members doke-card">
-<h2>Membros</h2>
+</div>
+<aside aria-label="Detalhes da comunidade" class="community-room__details" data-community-room-details id="community-room-details" hidden>
+<div class="community-room__details-header"><h2>Detalhes</h2><button class="doke-btn doke-btn--link" data-community-room-details-close type="button">Fechar</button></div>
+<p class="community-room__about" data-community-room-description hidden></p>
+<p class="community-room__code" data-community-room-code-row hidden><span>Código de convite</span> <strong data-community-room-code></strong> <button class="community-room__copy doke-btn doke-btn--link" data-community-room-code-copy type="button">Copiar</button> <button class="community-room__copy doke-btn doke-btn--link" data-community-room-code-rotate type="button">Gerar novo</button></p>
+<section class="community-room__members" aria-label="Membros">
+<h3>Membros</h3>
 <ul data-community-room-members></ul>
 <section class="community-room__bans" data-community-room-bans hidden>
 <h3>Pessoas banidas</h3>
 <ul data-community-room-bans-list></ul>
 </section>
+</section>
+<div class="community-room__details-actions">
+<button class="doke-btn doke-btn--outline" data-community-room-edit hidden type="button">Editar</button>
+<button class="doke-btn doke-btn--outline" data-community-room-delete hidden type="button">Excluir</button>
+<button class="doke-btn doke-btn--outline" data-community-room-leave hidden type="button">Sair da comunidade</button>
+</div>
 </aside>
 </div>
 </section>
+<div class="community-app__placeholder doke-empty-state" data-community-room-placeholder><strong>Escolha uma comunidade</strong><span>Abra uma da lista ao lado para ver as publicações.</span></div>
+</div>
 <section aria-label="Explorar comunidades" class="communities-discovery communities-discovery-v2 doke-page-section" data-community-discovery="" data-community-hydration-content="" data-community-list-view="" data-list-kind="communities" data-list-region="communities-discovery" data-state="loading">
 <div class="communities-v2-shell">
 <div class="communities-v2-main">
@@ -489,7 +519,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="assets/js/core/supabase-config.js?v=20260719-singleton-client-v1" defer></script>
 <script defer="" src="assets/js/repositories/community-server-repository.js?v=20261217-comunidades-v6"></script>
-<script defer="" src="assets/js/pages/comunidade.js?v=20261217-comunidades-v21"></script>
+<script defer="" src="assets/js/pages/comunidade.js?v=20261217-comunidades-v24"></script>
 <script defer="" src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
 <script defer="" src="assets/js/ui/mobile-drawer.js"></script>
 <script defer="" src="assets/js/ui/mobile-drawer-standard.js?v=20261216-admin-celular-v1"></script>

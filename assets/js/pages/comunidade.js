@@ -25,6 +25,12 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const searchInputs = [...new Set([...page.querySelectorAll('[data-community-search], [data-community-search-mobile]'), quickSearchInput].filter(Boolean))];
   const listingSections = [...page.querySelectorAll('[data-community-list-view], .communities-mobile-header')];
   const roomView = find('[data-community-room]');
+  const roomPlaceholder = find('[data-community-room-placeholder]');
+  const sidebarMore = find('[data-community-sidebar-more]');
+  const detailsPanel = find('[data-community-room-details]');
+  const detailsToggle = find('[data-community-room-details-toggle]');
+  // Em tela larga a lista fica ao lado da sala; em tela pequena uma troca de lugar com a outra.
+  const splitView = window.matchMedia('(min-width: 1024px)');
   const codeFeedback = find('[data-community-code-feedback]');
   const codeModal = document.querySelector('[data-community-code-modal]');
   const createView = document.querySelector('[data-community-create-view]');
@@ -118,6 +124,36 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       <button class="community-open-button doke-btn" data-community-open type="button">Abrir</button>
     </article>`;
 
+  // Lista lateral: uma linha por comunidade, como a lista de conversas do Mensagens.
+  const rowHtml = (item) => `
+    <li>
+      <button class="community-row" data-community-card data-community-open data-community-id="${escapeHtml(item.id)}"${state.room?.id === item.id ? ' aria-current="true"' : ''} type="button">
+        <span class="community-row__avatar doke-avatar" aria-hidden="true">${escapeHtml(initials(item.name))}</span>
+        <span class="community-row__text">
+          <strong>${escapeHtml(item.name)}</strong>
+          <span>${escapeHtml([CATEGORY_LABELS[item.category], memberLabel(item.member_count)].filter(Boolean).join(' · '))}</span>
+        </span>
+      </button>
+    </li>`;
+
+  const renderSidebar = () => {
+    const query = state.search.toLowerCase();
+    const mine = query ? state.mine.filter((item) => item.name.toLowerCase().includes(query)) : state.mine;
+    const mineBlock = find('[data-community-sidebar-mine]');
+    if (mineBlock) mineBlock.hidden = mine.length === 0;
+    const mineNode = find('[data-community-sidebar-mine-list]');
+    if (mineNode) mineNode.innerHTML = mine.map(rowHtml).join('');
+    find('[data-community-sidebar-mine-count]')?.replaceChildren(String(mine.length));
+    const discoverNode = find('[data-community-sidebar-discover-list]');
+    if (discoverNode) discoverNode.innerHTML = state.discover.map(rowHtml).join('');
+    find('[data-community-sidebar-discover-count]')?.replaceChildren(String(state.discover.length));
+    const discoverBlock = find('[data-community-sidebar-discover-list]')?.closest('.community-sidebar__block');
+    if (discoverBlock) discoverBlock.hidden = state.discover.length === 0;
+    const empty = find('[data-community-sidebar-empty]');
+    if (empty) empty.hidden = state.discover.length > 0 || mine.length > 0;
+    if (sidebarMore) sidebarMore.hidden = !state.hasMore;
+  };
+
   const describeEmpty = () => {
     const untouched = !state.search && state.filter === 'all';
     const title = emptyState?.querySelector('.communities-empty-v2__copy strong');
@@ -131,6 +167,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   };
 
   const renderListing = () => {
+    renderSidebar();
     if (mineSection) mineSection.hidden = state.mine.length === 0;
     if (mineList) mineList.innerHTML = state.mine.map(mineCard).join('');
     if (grid) grid.innerHTML = state.discover.map(discoverCard).join('');
@@ -218,12 +255,13 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       refreshListing();
     });
   });
-  loadMoreButton?.addEventListener('click', () => {
-    loadMoreButton.disabled = true;
+  [loadMoreButton, sidebarMore].filter(Boolean).forEach((button) => button.addEventListener('click', () => {
+    button.disabled = true;
     fetchListing({ append: true })
       .catch(() => toast('Não foi possível carregar mais comunidades.'))
-      .finally(() => { loadMoreButton.disabled = false; });
-  });
+      .finally(() => { button.disabled = false; });
+  }, { signal }));
+  find('[data-community-sidebar-search]')?.addEventListener('submit', (event) => event.preventDefault(), { signal });
   page.querySelectorAll('[data-community-focus-search]').forEach((trigger) => {
     trigger.addEventListener('click', () => {
       const target = discoverySearchInput || searchInputs[0];
@@ -407,9 +445,25 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     return handle ? `@${handle}` : (row.display_name || row.author_name || 'Usuário');
   };
 
+  const markActiveRow = () => {
+    page.querySelectorAll('.community-row').forEach((row) => {
+      if (state.room && row.dataset.communityId === state.room.id) row.setAttribute('aria-current', 'true');
+      else row.removeAttribute('aria-current');
+    });
+  };
+
+  const setDetails = (open) => {
+    if (!detailsPanel || !detailsToggle) return;
+    detailsPanel.hidden = !open;
+    detailsToggle.setAttribute('aria-expanded', String(open));
+  };
+
   const showListing = () => {
     state.room = null;
     roomView.hidden = true;
+    if (roomPlaceholder) roomPlaceholder.hidden = false;
+    setDetails(false);
+    markActiveRow();
     page.querySelectorAll('[data-community-hydration-content]').forEach((node) => {
       node.hidden = page.dataset.state !== 'hydrated';
       node.setAttribute('aria-hidden', String(node.hidden));
@@ -420,7 +474,8 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const paintRoomHeader = (item, code) => {
     const mine = item.is_member;
     roomNode('[data-community-room-title]').textContent = item.name;
-    roomNode('[data-community-room-meta]').innerHTML = [CATEGORY_LABELS[item.category], visibilityLabel(item), memberLabel(item.member_count)].filter(Boolean).map((label) => `<span class="doke-chip">${escapeHtml(label)}</span>`).join('');
+    roomNode('[data-community-room-meta]').textContent = [CATEGORY_LABELS[item.category], visibilityLabel(item), memberLabel(item.member_count)].filter(Boolean).join(' · ');
+    roomNode('[data-community-room-avatar]').textContent = initials(item.name);
     const about = roomNode('[data-community-room-description]');
     about.textContent = item.description || '';
     about.hidden = !item.description;
@@ -569,13 +624,16 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     listingSections.forEach((node) => { node.hidden = true; });
     state.room = data.item;
     roomView.hidden = false;
+    if (roomPlaceholder) roomPlaceholder.hidden = true;
+    setDetails(false);
     paintRoom(data);
+    markActiveRow();
     if (push) {
       const url = new URL(window.location.href);
       url.searchParams.set('c', id);
       window.history.pushState({ community: id }, '', `${url.pathname}${url.search}${url.hash}`);
     }
-    roomView.scrollIntoView?.({ block: 'start' });
+    if (!splitView.matches) roomView.scrollIntoView?.({ block: 'start' });
   }
 
   function closeRoom({ push = true, replace = false } = {}) {
@@ -614,6 +672,12 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       button.disabled = false;
     }
   });
+
+  detailsToggle?.addEventListener('click', () => setDetails(detailsPanel.hidden), { signal });
+  find('[data-community-room-details-close]')?.addEventListener('click', () => setDetails(false), { signal });
+  roomView.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && detailsPanel && !detailsPanel.hidden) setDetails(false);
+  }, { signal });
 
   const reloadRoom = async () => {
     if (!state.room) return;

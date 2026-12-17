@@ -128,6 +128,14 @@ check(!/pinned_at|created_at/.test(columnsMigration.match(/grant insert \([^)]*\
 check(/insert\(\{\s*community_id: communityId, author_id: await viewerId\(\), body: [^}]*status: 'published'\s*\}\)/.test(repositoryCode), 'publicar envia colunas fora da lista liberada');
 check(read('supabase/tests/053_community_posts_insert_columns_validation.sql').includes('membro fixou ao publicar'), 'teste 053 sem o caso de fixar ao publicar');
 
+// Sala no padrão do Mensagens: lista ao lado, detalhes em painel, campo de escrever embaixo.
+const roomHtml = read('comunidade.html');
+['data-community-sidebar', 'data-community-room-placeholder', 'data-community-room-details-toggle', 'data-community-room-details', 'community-room__panes']
+  .forEach((hook) => check(roomHtml.includes(hook), `comunidade.html sem ${hook}`));
+check(roomHtml.indexOf('data-community-room-edit') > roomHtml.indexOf('data-community-room-details'), 'Editar fora do painel de detalhes');
+check(roomHtml.indexOf('data-community-post-form') > roomHtml.indexOf('community-room__stream'), 'campo de escrever antes das publicações');
+check(page.includes('renderSidebar') && page.includes('markActiveRow') && page.includes('setDetails'), 'comunidade.js sem lista lateral ou detalhes');
+
 if (failures.length) {
   console.error('Community moderation contract failed:\n- ' + failures.join('\n- '));
   process.exit(1);
