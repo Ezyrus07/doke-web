@@ -477,10 +477,6 @@
     info.appendChild(ownerElement('h3', 'profile-service-card__name', title));
     var summary = clean(service.shortDescription || service.description);
     if (summary) info.appendChild(ownerElement('p', 'profile-service-card__excerpt', summary));
-    var tags = (Array.isArray(service.tags) ? service.tags : []).filter(Boolean).slice(0, 2).map(function (tag) {
-      return '#' + clean(tag).replace(/^#+/, '');
-    });
-    if (tags.length) info.appendChild(ownerElement('p', 'profile-service-card__tags', tags.join(' · ')));
     main.appendChild(info);
     article.appendChild(main);
 
