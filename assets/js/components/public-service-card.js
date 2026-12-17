@@ -269,7 +269,6 @@
     }
     cta.textContent = canonicalId ? 'Ver serviço' : 'Serviço indisponível';
     cta.setAttribute('aria-label', canonicalId ? 'Ver serviço: ' + title.textContent : 'Serviço indisponível');
-    if (!searchResult) cta.appendChild(svg('M5 12h14m-6-6 6 6-6 6'));
     footer.append(price, cta);
     if (searchResult) {
       media.appendChild(favorite);

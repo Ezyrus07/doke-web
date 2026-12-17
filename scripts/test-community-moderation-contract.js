@@ -1,0 +1,45 @@
+/* Moderação de comunidades: remover, banir, papéis e novo código passam só por funções do servidor,
+   cada recusa tem frase clara e a tela só mostra o botão a quem pode usá-lo. */
+const fs = require('fs');
+const path = require('path');
+
+const root = path.resolve(__dirname, '..');
+const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+const page = read('assets/js/pages/comunidade.js');
+const repository = read('assets/js/repositories/community-server-repository.js');
+const html = read('comunidade.html');
+const migration = read('supabase/migrations/20261217180000_communities_moderation.sql');
+const dbTest = read('supabase/tests/046_communities_moderation_validation.sql');
+const failures = [];
+const check = (condition, message) => { if (!condition) failures.push(message); };
+
+// Sucesso: cada ação tem função no banco, chamada no repositório e botão na tela.
+['remove_community_member', 'set_community_member_role', 'rotate_community_code', 'list_community_bans', 'unban_community_member'].forEach((name) => {
+  check(migration.includes(`function public.${name}`), `migração sem ${name}`);
+  check(repository.includes(`'${name}'`), `repositório sem ${name}`);
+  check(new RegExp(`grant execute on function public\\.${name}\\(`).test(migration), `${name} sem grant para authenticated`);
+  check(new RegExp(`revoke all on function public\\.${name}\\(`).test(migration), `${name} sem revoke para anon`);
+});
+['data-community-manage-role', 'data-community-manage-remove', 'data-community-manage-ban', 'data-community-room-code-rotate', 'data-community-unban']
+  .forEach((hook) => check(html.includes(hook) || page.includes(hook), `tela sem ${hook}`));
+
+// Sem permissão: escrita direta na tabela de membros fica só para entrar e sair; o banido não volta.
+check(!/community_members_manager_update/.test(migration.replace(/drop policy if exists community_members_manager_update[^;]*;/, '')), 'política de update direto ainda existe');
+check(/is_community_banned/.test(migration) && /DOKE_COMMUNITY_BANNED/.test(migration), 'banimento não bloqueia a entrada');
+check(/security definer set search_path = ''/.test(migration), 'funções sem search_path fixo');
+check(/is_community_owner_or_staff/.test(migration), 'papéis sem checagem de dono');
+
+// Erro: mensagens claras e o botão só aparece para quem pode.
+['DOKE_COMMUNITY_BANNED', 'DOKE_COMMUNITY_INVALID_TARGET'].forEach((code) => check(page.includes(code), `erro ${code} sem mensagem`));
+check(/canManageMember/.test(page) && /viewerRole === 'moderator' && row\.role === 'member'/.test(page), 'moderador pode mexer em moderador na tela');
+check(/state\.room\.my_role !== 'owner'/.test(page), 'só o dono vê a troca de moderador');
+
+// Banco: o teste cobre dono, moderador, membro, banido e código antigo.
+['membro se promoveu', 'moderador removeu moderador', 'removeu o dono', 'banido voltou', 'banido entrou pelo codigo', 'codigo antigo aceito', 'nao-gestor desbaniu']
+  .forEach((phrase) => check(dbTest.includes(phrase), `teste do banco sem o caso: ${phrase}`));
+
+if (failures.length) {
+  console.error('Community moderation contract failed:\n- ' + failures.join('\n- '));
+  process.exit(1);
+}
+console.log('Community moderation contract passed.');

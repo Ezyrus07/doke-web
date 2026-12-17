@@ -61,7 +61,14 @@
     return data?.code || '';
   }
 
+  const removeMember = (communityId, userId, ban = false) => call('remove_community_member', { p_community_id: communityId, p_user_id: userId, p_ban: ban });
+  const setRole = (communityId, userId, role) => call('set_community_member_role', { p_community_id: communityId, p_user_id: userId, p_role: role });
+  const rotateCode = (communityId) => call('rotate_community_code', { p_community_id: communityId });
+  const bans = (communityId) => call('list_community_bans', { p_community_id: communityId });
+  const unban = (communityId, userId) => call('unban_community_member', { p_community_id: communityId, p_user_id: userId });
+
   root.DokeCommunityRepository = Object.freeze({
-    viewerId, list, create, joinByCode, joinOpen, leave, members, posts, publish, removePost, inviteCode
+    viewerId, list, create, joinByCode, joinOpen, leave, members, posts, publish, removePost, inviteCode,
+    removeMember, setRole, rotateCode, bans, unban
   });
 })(window);

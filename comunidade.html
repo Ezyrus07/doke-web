@@ -10,13 +10,13 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/> <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
-<link href="assets/css/pages/comunidade-foundation.css?v=20261217-comunidades-v11" rel="stylesheet"/>
+<link href="assets/css/pages/comunidade-foundation.css?v=20261217-card-sem-seta-v1" rel="stylesheet"/>
 <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
 <script defer="" src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
 <link href="assets/css/pages/comunidade-ui-foundation.css?v=20261213-no-hover-shadow-v1" rel="stylesheet"/>
 <script defer="" src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
 <!-- Comunidade post-shell manifest preserves the previous late page-specific CSS order without adding new visual rules. -->
-<link href="assets/css/pages/comunidade-post-shell-foundation.css?v=20261217-comunidades-v11" rel="stylesheet"/>
+<link href="assets/css/pages/comunidade-post-shell-foundation.css?v=20261217-comunidades-v12" rel="stylesheet"/>
  <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20261213-janela-padrao-v3">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
   <meta name="application-name" content="Kontrat">
@@ -220,11 +220,11 @@
 <section aria-label="Comunidade" class="community-room doke-page-section" data-community-room hidden>
 <header class="community-room__header doke-card">
 <div class="community-room__title">
-<button class="community-room__back doke-btn doke-btn--link" data-community-room-back type="button">← Comunidades</button>
+<button class="community-room__back doke-btn doke-btn--link" data-community-room-back type="button">Voltar às comunidades</button>
 <h1 data-community-room-title></h1>
 <div class="community-room__meta" data-community-room-meta></div>
 <p class="community-room__about" data-community-room-description hidden></p>
-<p class="community-room__code" data-community-room-code-row hidden><span>Código de convite</span> <strong data-community-room-code></strong> <button class="community-room__copy doke-btn doke-btn--link" data-community-room-code-copy type="button">Copiar</button></p>
+<p class="community-room__code" data-community-room-code-row hidden><span>Código de convite</span> <strong data-community-room-code></strong> <button class="community-room__copy doke-btn doke-btn--link" data-community-room-code-copy type="button">Copiar</button> <button class="community-room__copy doke-btn doke-btn--link" data-community-room-code-rotate type="button">Gerar novo</button></p>
 </div>
 <div class="community-room__actions">
 <button class="doke-btn doke-btn--primary" data-community-room-join hidden type="button">Participar</button>
@@ -245,6 +245,10 @@
 <aside aria-label="Membros" class="community-room__members doke-card">
 <h2>Membros</h2>
 <ul data-community-room-members></ul>
+<section class="community-room__bans" data-community-room-bans hidden>
+<h3>Pessoas banidas</h3>
+<ul data-community-room-bans-list></ul>
+</section>
 </aside>
 </div>
 </section>
@@ -375,6 +379,25 @@
 </footer>
 </form>
 </dialog>
+<dialog class="community-entry-dialog doke-system-dialog" data-community-manage-modal id="community-manage-modal" aria-labelledby="community-manage-modal-title">
+<form class="doke-system-dialog__surface" novalidate>
+<header class="doke-system-dialog__header">
+<h2 class="doke-system-dialog__title" id="community-manage-modal-title" data-community-manage-title>Gerenciar membro</h2>
+<button aria-label="Fechar" class="doke-close-button doke-icon-btn doke-icon-btn--flat" data-community-action-close type="button">
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+</button>
+</header>
+<div class="community-entry-body community-manage-actions">
+<button class="doke-btn doke-btn--outline" data-community-manage-role type="button">Tornar moderador</button>
+<button class="doke-btn doke-btn--outline" data-community-manage-remove type="button">Remover da comunidade</button>
+<button class="doke-btn doke-btn--outline" data-community-manage-ban type="button">Remover e banir</button>
+<p aria-live="polite" class="doke-system-dialog__message" data-community-action-feedback hidden></p>
+</div>
+<footer class="doke-system-dialog__actions">
+<button class="doke-btn doke-btn--outline" data-community-action-close type="button">Fechar</button>
+</footer>
+</form>
+</dialog>
 <dialog class="community-entry-dialog doke-system-dialog" data-community-code-modal id="community-code-modal" aria-labelledby="community-code-modal-title">
 <form class="doke-system-dialog__surface" data-community-code-modal-form novalidate>
 <header class="doke-system-dialog__header">
@@ -411,8 +434,8 @@
 <script defer="" src="assets/js/pages/community-experience.js?v=20260711-community-experience-v1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="assets/js/core/supabase-config.js?v=20260719-singleton-client-v1" defer></script>
-<script defer="" src="assets/js/repositories/community-server-repository.js?v=20261217-comunidades-v1"></script>
-<script defer="" src="assets/js/pages/comunidade.js?v=20261217-comunidades-v11"></script>
+<script defer="" src="assets/js/repositories/community-server-repository.js?v=20261217-comunidades-v2"></script>
+<script defer="" src="assets/js/pages/comunidade.js?v=20261217-comunidades-v12"></script>
 <script defer="" src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
 <script defer="" src="assets/js/ui/mobile-drawer.js"></script>
 <script defer="" src="assets/js/ui/mobile-drawer-standard.js?v=20261216-admin-celular-v1"></script>

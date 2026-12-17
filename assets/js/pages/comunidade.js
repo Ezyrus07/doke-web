@@ -30,14 +30,15 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const createView = document.querySelector('[data-community-create-view]');
   const codeForm = codeModal?.querySelector('[data-community-code-modal-form]');
   const createForm = createView?.querySelector('[data-community-create-form]');
-  const entryDialogs = [createView, codeModal].filter(Boolean);
+  const manageModal = document.querySelector('[data-community-manage-modal]');
+  const entryDialogs = [createView, codeModal, manageModal].filter(Boolean);
   const retryButton = find('[data-community-retry]');
   const communitySkeleton = find('[data-community-hydration-skeleton]');
   const documentPreloader = document.documentElement.classList.contains('doke-community-document-reload')
     ? document.querySelector('[data-community-document-preloader]')
     : null;
 
-  const state = { filter: 'all', search: '', offset: 0, discover: [], mine: [], hasMore: false, viewer: '', room: null, token: 0 };
+  const state = { filter: 'all', search: '', offset: 0, discover: [], mine: [], hasMore: false, viewer: '', room: null, members: [], token: 0 };
   const lifecycleController = new AbortController();
   const { signal } = lifecycleController;
   document.addEventListener('doke:route-leaving', () => lifecycleController.abort(), { once: true });
@@ -311,6 +312,8 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     if (/DOKE_COMMUNITY_CODE_INVALID|P0002/.test(text)) return 'Não encontramos uma comunidade com esse código.';
     if (/DOKE_COMMUNITY_LIMIT|54000/.test(text)) return 'Você já criou 5 comunidades. Esse é o limite por enquanto.';
     if (/DOKE_COMMUNITY_INVALID_NAME/.test(text)) return 'O nome precisa ter entre 3 e 60 caracteres.';
+    if (/DOKE_COMMUNITY_BANNED/.test(text)) return 'Você não pode entrar nesta comunidade.';
+    if (/DOKE_COMMUNITY_INVALID_TARGET|DOKE_COMMUNITY_INVALID_ROLE/.test(text)) return 'Essa ação não vale para essa pessoa.';
     if (/DOKE_AUTH_REQUIRED|DOKE_COMMUNITY_NOT_ALLOWED|42501|28000/.test(text)) return 'Entre na sua conta para fazer isso.';
     return 'Não foi possível concluir. Tente novamente.';
   }
@@ -407,16 +410,32 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     roomNode('[data-community-post-form]').hidden = !mine;
     const codeRow = roomNode('[data-community-room-code-row]');
     codeRow.hidden = !code;
+    roomNode('[data-community-room-code-rotate]').hidden = !code;
     roomNode('[data-community-room-code]').textContent = code || '';
     document.title = `${item.name} · Kontrat`;
   };
 
-  const paintMembers = (rows) => {
+  // Dono mexe em qualquer pessoa; moderador só em membros comuns; ninguém mexe em si nem no dono.
+  const canManageMember = (row, viewerRole) => row.user_id !== state.viewer && row.role !== 'owner'
+    && (viewerRole === 'owner' || (viewerRole === 'moderator' && row.role === 'member'));
+
+  const paintMembers = (rows, viewerRole) => {
+    state.members = rows;
     roomNode('[data-community-room-members]').innerHTML = rows.map((row) => `
       <li class="community-room__member">
         <span class="community-room__avatar doke-avatar" aria-hidden="true">${row.avatar_url ? `<img alt="" loading="lazy" src="${escapeHtml(row.avatar_url)}">` : escapeHtml(initials(personName(row)))}</span>
         <span class="community-room__member-name">${escapeHtml(personName(row))}</span>
         ${row.role === 'member' ? '' : `<span class="community-room__member-role doke-chip">${escapeHtml(ROLE_LABELS[row.role] || '')}</span>`}
+        ${canManageMember(row, viewerRole) ? `<button class="doke-btn doke-btn--ghost doke-btn--sm" data-community-manage data-community-user="${escapeHtml(row.user_id)}" type="button">Gerenciar</button>` : ''}
+      </li>`).join('');
+  };
+
+  const paintBans = (rows) => {
+    roomNode('[data-community-room-bans]').hidden = !rows.length;
+    roomNode('[data-community-room-bans-list]').innerHTML = rows.map((row) => `
+      <li class="community-room__member" data-community-ban-user="${escapeHtml(row.user_id)}">
+        <span class="community-room__member-name">${escapeHtml(personName(row))}</span>
+        <button class="doke-btn doke-btn--ghost doke-btn--sm" data-community-unban type="button">Desbanir</button>
       </li>`).join('');
   };
 
@@ -438,18 +457,21 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const loadRoom = async (id) => {
     const [item] = await repository.list({ id, limit: 1 });
     if (!item) return null;
-    const [code, members, posts] = await Promise.all([
+    const manager = item.my_role === 'owner' || item.my_role === 'moderator';
+    const [code, members, posts, bans] = await Promise.all([
       item.my_role === 'owner' || item.my_role === 'moderator' ? repository.inviteCode(id).catch(() => '') : '',
       item.is_member ? repository.members(id) : [],
-      repository.posts(id)
+      repository.posts(id),
+      manager ? repository.bans(id).catch(() => []) : []
     ]);
-    return { item, code, members, posts };
+    return { item, code, members, posts, bans };
   };
 
   const paintRoom = (data) => {
     state.room = data.item;
     paintRoomHeader(data.item, data.code);
-    paintMembers(data.members);
+    paintMembers(data.members, data.item.my_role);
+    paintBans(data.bans || []);
     paintPosts(data.posts, data.item);
     roomNode('.community-room__members').hidden = !data.item.is_member;
   };
@@ -524,7 +546,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       await reloadRoom();
     } catch (error) {
       console.warn('[DokeCommunity]', error);
-      setRoomFeedback('Só dá para entrar nesta comunidade com o código de convite.');
+      setRoomFeedback('Não foi possível entrar nesta comunidade. Se ela for privada, use o código de convite.');
     } finally {
       button.disabled = false;
     }
@@ -544,6 +566,65 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       console.warn('[DokeCommunity]', error);
       setRoomFeedback('Não foi possível sair agora. Tente novamente.');
     } finally {
+      button.disabled = false;
+    }
+  });
+  roomNode('[data-community-room-code-rotate]').addEventListener('click', async (event) => {
+    const confirmed = await window.DokeDialog?.confirm('O código atual deixa de valer. Quem já entrou continua na comunidade.', { title: 'Gerar um novo código?', confirmText: 'Gerar novo' });
+    if (!confirmed) return;
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      await repository.rotateCode(state.room.id);
+      await reloadRoom();
+    } catch (error) {
+      console.warn('[DokeCommunity]', error);
+      setRoomFeedback(friendlyError(error));
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  let managed = null;
+  roomNode('[data-community-room-members]').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-community-manage]');
+    if (!button || !manageModal) return;
+    managed = state.members.find((row) => row.user_id === button.dataset.communityUser);
+    if (!managed) return;
+    manageModal.querySelector('[data-community-manage-title]').textContent = personName(managed);
+    const roleButton = manageModal.querySelector('[data-community-manage-role]');
+    roleButton.hidden = state.room.my_role !== 'owner';
+    roleButton.textContent = managed.role === 'moderator' ? 'Tirar de moderador' : 'Tornar moderador';
+    openDialog(manageModal, button);
+  });
+  const runManage = async (action) => {
+    if (!managed) return;
+    const target = managed;
+    manageModal.querySelectorAll('button').forEach((node) => { node.disabled = true; });
+    try {
+      await action(target);
+      manageModal.close();
+      await reloadRoom();
+    } catch (error) {
+      console.warn('[DokeCommunity]', error);
+      setFeedback(manageModal.querySelector('form'), friendlyError(error), 'error');
+    } finally {
+      manageModal.querySelectorAll('button').forEach((node) => { node.disabled = false; });
+    }
+  };
+  manageModal?.querySelector('[data-community-manage-role]').addEventListener('click', () => runManage((row) => repository.setRole(state.room.id, row.user_id, row.role === 'moderator' ? 'member' : 'moderator')));
+  manageModal?.querySelector('[data-community-manage-remove]').addEventListener('click', () => runManage((row) => repository.removeMember(state.room.id, row.user_id, false)));
+  manageModal?.querySelector('[data-community-manage-ban]').addEventListener('click', () => runManage((row) => repository.removeMember(state.room.id, row.user_id, true)));
+  roomNode('[data-community-room-bans-list]').addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-community-unban]');
+    if (!button) return;
+    button.disabled = true;
+    try {
+      await repository.unban(state.room.id, button.closest('[data-community-ban-user]').dataset.communityBanUser);
+      await reloadRoom();
+    } catch (error) {
+      console.warn('[DokeCommunity]', error);
+      setRoomFeedback(friendlyError(error));
       button.disabled = false;
     }
   });

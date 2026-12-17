@@ -209,3 +209,29 @@ body[data-page="comunidade"] [data-community-list-view][hidden],
 body[data-page="comunidade"] .communities-mobile-header[hidden] {
   display: none;
 }
+
+body[data-page="comunidade"] .community-manage-actions {
+  display: grid;
+  gap: 8px;
+}
+
+body[data-page="comunidade"] .community-room__bans {
+  display: grid;
+  gap: 8px;
+  margin-block-start: 16px;
+  padding-block-start: 16px;
+  border-block-start: 1px solid var(--community-border, #e2e8f0);
+}
+
+body[data-page="comunidade"] .community-room__bans h3 {
+  margin: 0;
+  font-size: .875rem;
+}
+
+body[data-page="comunidade"] .community-room__bans ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
