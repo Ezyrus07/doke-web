@@ -19,8 +19,11 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', mem_u, 'role', 'authenticated')::text, true);
   perform set_config('request.jwt.claim.sub', mem_u::text, true);
   other_pub := public.create_community('Outra publica', null, 'public', 'dicas', null, null);
+  -- Os membros entram como administrador do teste: a RLS exige o código de convite para entrar sozinho numa privada.
+  reset role;
   insert into public.community_members(community_id, user_id, role) values (pub, mem_u, 'member');
   insert into public.community_members(community_id, user_id, role) values (priv, mem_u, 'member');
+  set local role authenticated;
 
   f_pub := pub::text || '/' || gen_random_uuid()::text;
   f_priv := priv::text || '/' || gen_random_uuid()::text;
@@ -78,16 +81,12 @@ begin
   select count(*) into n from storage.objects where bucket_id = 'community-covers' and name = f_priv;
   if n <> 1 then raise exception 'membro nao viu capa de comunidade privada'; end if;
 
-  -- Membro não apaga o arquivo; o dono remove a capa e apaga o arquivo antigo.
-  delete from storage.objects where bucket_id = 'community-covers' and name = f_pub;
-  select count(*) into n from storage.objects where bucket_id = 'community-covers' and name = f_pub;
-  if n <> 1 then raise exception 'membro apagou a capa'; end if;
+  -- Remover a capa devolve o caminho antigo (o app apaga o arquivo pela API de Storage: o Supabase proíbe delete direto em storage.objects).
   perform set_config('request.jwt.claims', json_build_object('sub', owner_u, 'role', 'authenticated')::text, true);
   perform set_config('request.jwt.claim.sub', owner_u::text, true);
   old := public.set_community_cover(pub, null);
   if old is distinct from f_pub then raise exception 'remover nao devolveu o caminho antigo'; end if;
-  delete from storage.objects where bucket_id = 'community-covers' and name = old;
-  select count(*) into n from storage.objects where bucket_id = 'community-covers' and name = f_pub;
-  if n <> 0 then raise exception 'dono nao apagou o arquivo antigo'; end if;
+  if (select cover_path from public.list_communities(null, null, 'all', pub) limit 1) is not null then
+    raise exception 'capa removida continua na lista'; end if;
 end $t$;
 rollback;

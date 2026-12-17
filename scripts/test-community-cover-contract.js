@@ -37,8 +37,13 @@ check(/grant execute on function public\.list_communities\(text, text, text, uui
 
 // Teste do banco: sucesso, erro e sem permissão.
 ['membro enviou capa', 'membro gravou capa', 'capa de outra pasta aceita', 'arquivo inexistente aceito', 'update direto aceitou pasta alheia',
-  'visitante viu capa de comunidade privada', 'estranho viu capa de comunidade privada', 'membro apagou a capa', 'dono enviou na pasta alheia']
+  'visitante viu capa de comunidade privada', 'estranho viu capa de comunidade privada', 'remover nao devolveu o caminho antigo', 'dono enviou na pasta alheia']
   .forEach((phrase) => check(dbTest.includes(phrase), `teste do banco sem o caso: ${phrase}`));
+
+// Correção do defeito achado pelo teste 054: o nome do arquivo precisa ser qualificado dentro da subconsulta.
+const fix = read('supabase/migrations/20261218100100_community_cover_policy_name_fix.sql');
+check(/foldername\(objects\.name\)/.test(fix) && !/foldername\(name\)/.test(fix), 'a migração de correção qualifica objects.name nas políticas de leitura');
+check(/drop policy community_covers_read_public/.test(fix) && /drop policy community_covers_read_member/.test(fix), 'a correção recria as duas políticas de leitura');
 
 // Repositório: valida antes de enviar, assina em lote, limpa o arquivo se o banco recusar, sem chave secreta.
 check(/COVER_TYPES = \['image\/jpeg', 'image\/png', 'image\/webp'\]/.test(repository) && /COVER_TYPES\.includes\(file\.type\)/.test(repository), 'repositório valida o tipo');
