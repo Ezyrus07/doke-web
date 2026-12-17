@@ -27,7 +27,7 @@ begin
   exception when sqlstate '42501' then null; end;
   select count(*) into n from public.list_community_comments(p2);
   if n <> 0 then raise exception 'comentarios da privada vazaram'; end if;
-  begin select count(*) into n from public.community_post_comments; raise exception 'tabela de comentarios legivel'; 
+  begin select count(*) into n from public.community_post_comments; raise exception 'tabela de comentarios legivel';
   exception when insufficient_privilege then null; end;
 
   -- membro: curte, descurte, comenta, valida tamanho
