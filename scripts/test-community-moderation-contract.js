@@ -110,6 +110,16 @@ check(/grant execute on function public\.pin_community_post/.test(pinMigration),
 ['membro fixou', 'mais de uma fixada', 'fixada repetiu nas paginas seguintes', 'desafixar nao desafixou'].forEach((phrase) => check(pinTest.includes(phrase), `teste 051 sem o caso: ${phrase}`));
 check(repositoryCode.includes("'pin_community_post'") && page.includes('data-community-post-pin'), 'tela ou repositório sem fixar');
 
+// Avisos da comunidade: só triggers, sem função chamável pelo navegador.
+const noticeMigration = read('supabase/migrations/20261217240000_community_notifications.sql');
+const noticeTest = read('supabase/tests/052_community_notifications_validation.sql');
+['community_comment', 'community_post_hidden', 'community_owner', 'community_removal'].forEach((type) => {
+  check(noticeMigration.includes(`'${type}'`), `migração sem o aviso ${type}`);
+  check(noticeMigration.includes(`create trigger ${type}_notification`), `aviso ${type} sem trigger`);
+});
+check(!/grant execute/.test(noticeMigration), 'função de aviso com grant');
+['avisou quem comentou', 'aviso de ocultar errado', 'aviso de transferencia errado', 'aviso de remocao errado', 'excluir comunidade gerou aviso'].forEach((phrase) => check(noticeTest.includes(phrase), `teste 052 sem o caso: ${phrase}`));
+
 if (failures.length) {
   console.error('Community moderation contract failed:\n- ' + failures.join('\n- '));
   process.exit(1);
