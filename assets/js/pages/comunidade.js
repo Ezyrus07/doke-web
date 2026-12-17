@@ -850,12 +850,12 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   });
 
   const postForm = roomNode('[data-community-post-form]');
-  // O campo começa com uma linha, cresce ao escrever e só então mostra Publicar.
+  // O campo começa com uma linha, cresce ao escrever e só então libera Publicar.
   const syncComposer = () => {
     const field = postForm.elements.body;
     field.style.blockSize = 'auto';
     field.style.blockSize = `${field.scrollHeight}px`;
-    postForm.querySelector('[type="submit"]').hidden = !field.value.trim();
+    postForm.querySelector('[type="submit"]').disabled = !field.value.trim();
   };
   postForm.elements.body.addEventListener('input', syncComposer);
   postForm.addEventListener('submit', async (event) => {
@@ -874,7 +874,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       console.warn('[DokeCommunity]', error);
       setRoomFeedback('Não foi possível publicar. Tente novamente.');
     } finally {
-      submit.disabled = false;
+      syncComposer();
     }
   });
   roomNode('[data-community-room-posts]').addEventListener('click', async (event) => {

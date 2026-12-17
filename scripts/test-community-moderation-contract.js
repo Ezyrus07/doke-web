@@ -137,6 +137,7 @@ check(roomHtml.indexOf('data-community-post-form') > roomHtml.indexOf('community
 check(/community-sidebar__actions[\s\S]*data-community-code-trigger[\s\S]*data-community-create/.test(roomHtml), 'lista lateral sem Código e Criar');
 check(/community-sidebar__filters[\s\S]*data-community-filter="dicas"/.test(roomHtml), 'lista lateral sem filtros de categoria');
 check(page.includes("communityView = 'room'") && page.includes("communityView = 'list'"), 'comunidade.js não alterna menu e sala');
+check(/doke-chat-composer__send[\s\S]*disabled/.test(roomHtml) && !/community-room__composer[^>]*>[\s\S]{0,400}hidden type="submit"/.test(roomHtml), 'campo de escrever não usa o componente padrão do chat');
 check(page.includes('renderSidebar') && page.includes('markActiveRow') && page.includes('setDetails'), 'comunidade.js sem lista lateral ou detalhes');
 
 if (failures.length) {
