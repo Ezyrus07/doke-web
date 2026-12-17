@@ -709,62 +709,6 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     return article;
   };
 
-  const createUserCard = (person) => {
-    const article = document.createElement('article');
-    article.className = 'professional-showcase-card professional-showcase-card--results results-user-card';
-    const name = person.username ? `@${person.username}` : person.display_name;
-    article.innerHTML = `
-      <div class="professional-showcase-card__avatar-wrap"><img class="professional-showcase-card__avatar" alt=""></div>
-      <div class="professional-showcase-card__identity">
-        <h3 class="professional-showcase-card__name"></h3>
-        <p class="professional-showcase-card__summary"></p>
-        <p class="professional-showcase-card__role"></p>
-      </div>
-      <div class="professional-showcase-card__actions">
-        <a class="professional-showcase-card__cta doke-btn doke-btn--primary">Ver perfil</a>
-      </div>
-    `;
-    const avatar = article.querySelector('img');
-    if (person.avatar_url) avatar.src = person.avatar_url;
-    else avatar.replaceWith(Object.assign(document.createElement('span'), { className: 'professional-showcase-card__avatar', textContent: String(person.display_name || name).charAt(0).toUpperCase() }));
-    article.querySelector('h3').textContent = name;
-    article.querySelector('.professional-showcase-card__summary').textContent = person.display_name;
-    article.querySelector('.professional-showcase-card__role').textContent = [person.city, person.state].filter(Boolean).join(', ');
-    article.querySelector('a').href = `perfil.html?id=${encodeURIComponent(person.user_id)}`;
-    return article;
-  };
-
-  // Perfis reais de profissionais.
-  const renderUsers = async (query, filters) => {
-    const request = ++publicationsRequest;
-    const stale = () => request !== publicationsRequest || getSearchMode() !== 'users' || !els.resultsGrid.isConnected;
-    els.resultsGrid.replaceChildren();
-    setResultsState('loading');
-    let people = [];
-    let failed = false;
-    try {
-      people = await window.DokeFollowsRepository.searchProfessionals(query);
-    } catch {
-      failed = true;
-    }
-    if (stale()) return;
-    els.resultsGrid.replaceChildren(...people.map(createUserCard));
-    const presented = presentLocalResults({ mode: 'users', query, count: people.length, filters });
-    if (!presented) {
-      if (els.resultsTitle) els.resultsTitle.textContent = query ? `Usuários para "${query}"` : 'Usuários em destaque';
-      if (els.resultsCount) els.resultsCount.textContent = formatCount(people.length);
-      setResultsState(people.length ? 'results' : 'empty');
-    }
-    if (els.resultsDescription) {
-      if (failed) els.resultsDescription.textContent = 'Não foi possível carregar os perfis.';
-      else els.resultsDescription.textContent = people.length
-        ? 'Profissionais da Kontrat.'
-        : 'Não encontramos profissionais com esse nome.';
-    }
-    renderActiveChips(query, filters, people.length);
-    settleResultsHydration();
-  };
-
   let publicationsRequest = 0;
 
   // Publicações reais, filtradas pela descrição.
@@ -835,6 +779,41 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     settleResultsHydration();
   };
 
+  // Perfis reais de profissionais.
+  const renderUsers = async (query, filters) => {
+    const request = ++publicationsRequest;
+    const stale = () => request !== publicationsRequest || getSearchMode() !== 'users' || !els.resultsGrid.isConnected;
+    els.resultsGrid.replaceChildren();
+    setResultsState('loading');
+    let people = [];
+    let failed = false;
+    try {
+      people = await window.DokeFollowsRepository.searchProfessionals(query);
+    } catch {
+      failed = true;
+    }
+    if (stale()) return;
+    els.resultsGrid.replaceChildren(...people.map((person) => {
+      const card = window.DokeProfessionalCard.create(person);
+      card.classList.add('professional-showcase-card--results', 'results-user-card');
+      return card;
+    }));
+    const presented = presentLocalResults({ mode: 'users', query, count: people.length, filters });
+    if (!presented) {
+      if (els.resultsTitle) els.resultsTitle.textContent = query ? `Usuários para "${query}"` : 'Usuários em destaque';
+      if (els.resultsCount) els.resultsCount.textContent = formatCount(people.length);
+      setResultsState(people.length ? 'results' : 'empty');
+    }
+    if (els.resultsDescription) {
+      if (failed) els.resultsDescription.textContent = 'Não foi possível carregar os perfis.';
+      else els.resultsDescription.textContent = people.length
+        ? 'Profissionais da Kontrat.'
+        : 'Não encontramos profissionais com esse nome.';
+    }
+    renderActiveChips(query, filters, people.length);
+    settleResultsHydration();
+  };
+
   const renderActiveChips = (query, filters, count) => {
     if (!els.resultsActiveChips) return;
 
@@ -852,7 +831,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     if (filters.minRating) chips.push(`Nota mínima ${String(filters.minRating).replace('.', ',')}`);
 
     els.resultsActiveChips.hidden = !chips.length;
-    els.resultsActiveChips.innerHTML = chips.map((chip) => `<span class="results-active-chip">${chip}</span>`).join('');
+    els.resultsActiveChips.replaceChildren(...chips.map((chip) => Object.assign(document.createElement('span'), { className: 'results-active-chip', textContent: chip })));
   };
 
   const renderRelatedSections = () => {
