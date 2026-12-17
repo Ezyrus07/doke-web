@@ -107,14 +107,24 @@
 
   <section>
     <h2>Sala de comunidade</h2>
-    <article class="card">
-      <a href="#" class="t-small">Voltar às comunidades</a>
-      <h3>Reformas em Salvador</h3>
-      <p class="t-small">Reformas · Só com código · 12 membros</p>
-      <div class="between"><span>Gabriel Antônio</span><span class="status">Criador</span></div>
-      <div class="between"><span>Cliente</span></div>
-      <textarea rows="1" placeholder="Escreva algo para a comunidade" aria-label="Escreva uma publicação"></textarea>
-      <p class="t-small">Ainda não há publicações. Seja a primeira pessoa a publicar.</p>
+    <p>Como o Mensagens: as salas ficam numa coluna à esquerda, as publicações no meio e o campo de escrever fixo embaixo. Os detalhes abrem sobre a sala inteira. A publicação usa o mesmo balão da conversa.</p>
+    <div class="talk">
+      <p class="bubble"><b>@gabriel</b><time>16 de dez.</time><span>Reunião do condomínio na quinta, às 19h.</span></p>
+      <div class="composer">
+        <input type="text" placeholder="Escreva uma publicação" aria-label="Escreva uma publicação">
+        <button class="icon-btn send" type="button" aria-label="Publicar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10.500 13.500M21 3l-6.500 18-4-7.500L3 9.500 21 3Z"/></svg></button>
+      </div>
+    </div>
+    <p class="note">Curtir, Comentar e Apagar são botões de texto, sem moldura. Sala que ainda não existe fica apagada e diz "em breve", e não some.</p>
+  </section>
+
+  <section>
+    <h2>Cartão de comunidade</h2>
+    <p>Uma linha só: miniatura de 64, nome e dados, e o botão à direita. Sem capa, a miniatura não aparece. Na tela do celular o botão desce para uma segunda linha, na largura toda.</p>
+    <article class="card line">
+      <span class="thumb" role="img" aria-label="Capa da comunidade"></span>
+      <span><b>Reformas em Salvador</b><small>Criada por você · 12 membros</small></span>
+      <button class="btn btn-secondary" type="button">Abrir</button>
     </article>
   </section>
 

@@ -820,6 +820,8 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     if (!confirmed) return;
     button.disabled = true;
     try {
+      // O banco não apaga arquivos do Storage: tirar a capa antes remove o arquivo e evita deixá-lo órfão.
+      if (state.room.cover_url) await repository.setCover(state.room.id, null).catch((error) => console.warn('[DokeCommunity] Cover cleanup failed.', error));
       await repository.remove(state.room.id);
       closeRoom();
       await refreshListing();

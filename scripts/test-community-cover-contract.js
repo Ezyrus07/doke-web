@@ -61,6 +61,7 @@ check(/DOKE_COMMUNITY_INVALID_COVER/.test(page), 'recusa de capa vira frase clar
 check((page.match(/coverImage\(item\)/g) || []).length === 2 && /cover_url/.test(page), 'capa aparece nos cartões');
 check(/escapeHtml\(item\.cover_url\)/.test(page), 'link da capa passa por escapeHtml');
 check(/URL\.revokeObjectURL/.test(page), 'prévia local é liberada');
+check(/setCover\(state\.room\.id, null\)[\s\S]{0,200}repository\.remove\(state\.room\.id\)/.test(page), 'a capa é removida antes de excluir a comunidade, para não deixar arquivo órfão');
 
 // Cadeia de versões: HTML, app.js e CSS apontam para a mesma etiqueta.
 const tag = (html.match(/comunidade-foundation\.css\?v=([\w-]+)/) || [])[1];

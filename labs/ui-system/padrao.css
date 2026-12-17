@@ -107,6 +107,7 @@ section { display: grid; gap: 12px; }
 .line span:not(.avatar) { display: grid; }
 .line b { color: var(--color-heading); font-size: var(--k-text-small); font-weight: var(--k-bold); }
 .line small { color: var(--color-text-muted); font-size: var(--k-text-small); }
+.thumb { width: 64px; height: 64px; border-radius: var(--k-radius-control); background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); }
 
 .menu { display: grid; max-width: 260px; padding: 8px; }
 .menu button { display: flex; align-items: center; gap: 12px; min-height: var(--k-touch); padding: 0 12px; border: 0; border-radius: var(--k-radius-control); background: transparent; color: var(--color-text); font: var(--k-semibold) var(--k-text-small) Poppins, system-ui, sans-serif; text-align: start; cursor: pointer; }
