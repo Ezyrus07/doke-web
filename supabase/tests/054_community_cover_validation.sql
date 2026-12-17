@@ -81,6 +81,17 @@ begin
   select count(*) into n from storage.objects where bucket_id = 'community-covers' and name = f_priv;
   if n <> 1 then raise exception 'membro nao viu capa de comunidade privada'; end if;
 
+  -- Só o dono: moderação da plataforma (role moderator) também não envia nem grava capa.
+  reset role;
+  update public.users set role = 'moderator' where id = out_u;
+  set local role authenticated;
+  perform set_config('request.jwt.claims', json_build_object('sub', out_u, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claim.sub', out_u::text, true);
+  begin insert into storage.objects(bucket_id, name) values ('community-covers', pub::text || '/' || gen_random_uuid()::text); raise exception 'moderacao enviou capa';
+  exception when insufficient_privilege then null; end;
+  begin perform public.set_community_cover(pub, f_pub); raise exception 'moderacao gravou capa';
+  exception when others then if sqlerrm <> 'DOKE_COMMUNITY_NOT_ALLOWED' then raise; end if; end;
+
   -- Remover a capa devolve o caminho antigo (o app apaga o arquivo pela API de Storage: o Supabase proíbe delete direto em storage.objects).
   perform set_config('request.jwt.claims', json_build_object('sub', owner_u, 'role', 'authenticated')::text, true);
   perform set_config('request.jwt.claim.sub', owner_u::text, true);

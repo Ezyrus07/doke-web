@@ -23,7 +23,9 @@ check(!/'community-covers', 'community-covers', true/.test(migration), 'bucket n
   .forEach((name) => check(migration.includes(`create policy ${name} on storage.objects`), `migração sem a política ${name}`));
 check(!/create policy[^;]*on storage\.objects\s+for update/i.test(migration), 'sem política de UPDATE no storage');
 check(/community_covers_read_public[\s\S]*?to anon, authenticated[\s\S]*?visibility = 'public'/.test(migration), 'visitante só lê capa de comunidade pública');
-check(/community_covers_upload[\s\S]*?can_manage_community_cover/.test(migration) && /community_covers_delete[\s\S]*?can_manage_community_cover/.test(migration), 'enviar e apagar exigem dono ou moderação');
+const owner = read('supabase/migrations/20261218100200_community_cover_owner_only.sql');
+check(/owner_id = auth\.uid\(\)/.test(owner) && /owner_id = uid/.test(owner) && !/is_community_owner_or_staff/.test(owner.replace(/^--.*$/gm, '')), 'a capa é só do dono: nem a função das políticas nem set_community_cover aceitam a moderação da plataforma');
+check(/community_covers_upload[\s\S]*?can_manage_community_cover/.test(migration) && /community_covers_delete[\s\S]*?can_manage_community_cover/.test(migration), 'enviar e apagar passam por can_manage_community_cover');
 check(/p_folder ~ '\^\[0-9a-f\]\{8\}/.test(migration), 'a pasta é validada como uuid antes do cast');
 
 // Banco: função e coluna.
