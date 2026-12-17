@@ -275,6 +275,8 @@ body[data-page="comunidade"] .communities-v2-continue-grid > .community-continue
 
 body[data-page="comunidade"] .community-continue-card:not(:has(> img)) {
   grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "content action";
+  align-items: center;
   padding-inline-start: var(--doke-space-4, 16px);
 }
 
@@ -388,6 +390,7 @@ body[data-page="comunidade"] .community-continue-card .community-open-button:foc
 
   body[data-page="comunidade"] .community-continue-card:not(:has(> img)) {
     grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "content action";
   }
 
   body[data-page="comunidade"] .community-continue-card .community-open-button {

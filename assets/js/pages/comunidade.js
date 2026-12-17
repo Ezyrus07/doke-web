@@ -398,7 +398,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const paintRoomHeader = (item, code) => {
     const mine = item.is_member;
     roomNode('[data-community-room-title]').textContent = item.name;
-    roomNode('[data-community-room-meta]').textContent = [CATEGORY_LABELS[item.category], visibilityLabel(item), memberLabel(item.member_count)].filter(Boolean).join(' · ');
+    roomNode('[data-community-room-meta]').innerHTML = [CATEGORY_LABELS[item.category], visibilityLabel(item), memberLabel(item.member_count)].filter(Boolean).map((label) => `<span class="doke-chip">${escapeHtml(label)}</span>`).join('');
     const about = roomNode('[data-community-room-description]');
     about.textContent = item.description || '';
     about.hidden = !item.description;
@@ -460,6 +460,11 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     let data;
     try {
       data = await loadRoom(id);
+      // Ao abrir direto pelo endereço, a sessão pode chegar um instante depois: uma segunda tentativa evita dizer que a comunidade não existe.
+      if (!data && state.viewer && !push) {
+        await new Promise((resolve) => window.setTimeout(resolve, 800));
+        data = await loadRoom(id);
+      }
     } catch (error) {
       console.warn('[DokeCommunity] Room failed.', error);
       toast('Não foi possível abrir a comunidade.');
