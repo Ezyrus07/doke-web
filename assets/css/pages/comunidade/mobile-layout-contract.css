@@ -2141,15 +2141,12 @@
 
   body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 .community-continue-card:has(> img) {
     display: grid;
-    grid-template-columns: clamp(76px, 7vw, 92px) minmax(0, 1fr);
-    grid-template-areas:
-      "media content"
-      "action action";
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    grid-template-areas: "media content action";
     align-items: center;
-    min-height: 128px;
-    padding: 16px;
+    min-height: 0;
+    padding: 12px 16px;
     column-gap: 14px;
-    row-gap: 12px;
     overflow: hidden;
     border: 1px solid rgba(205, 221, 237, .82);
     border-radius: var(--radius-surface);
@@ -2160,11 +2157,19 @@
   body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 .community-continue-card img {
     grid-area: media;
     align-self: center;
-    width: clamp(76px, 7vw, 92px);
-    height: clamp(66px, 6.4vw, 82px);
+    width: 64px;
+    height: 64px;
     min-height: 0;
     border-radius: var(--radius-base);
     object-fit: cover;
+  }
+
+  body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 .community-continue-card:has(> img) .community-open-button {
+    grid-area: action;
+    inline-size: auto;
+    width: auto;
+    justify-self: end;
+    padding-inline: 28px;
   }
 
   body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 .community-continue-card__content {
@@ -2219,23 +2224,6 @@
     flex-wrap: wrap;
     gap: 4px 8px;
     min-width: 0;
-  }
-}
-
-/* Em telas intermediárias com rail estreito, preservar o mesmo padrão sem esmagar texto. */
-@media (min-width: 761px) and (max-width: 980px) {
-  body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 .community-continue-card:has(> img) {
-    grid-template-columns: 78px minmax(0, 1fr);
-    padding: 14px;
-    column-gap: 12px;
-    row-gap: 10px;
-    min-height: 122px;
-  }
-
-  body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 .community-continue-card img {
-    width: 78px;
-    height: 68px;
-    border-radius: var(--radius-exact-15);
   }
 }
 
