@@ -324,6 +324,9 @@
     var message = 'Nenhum anúncio corresponde aos filtros aplicados.';
     if (snapshot.resultState === 'unavailable') {
       message = 'Entre na sua conta para ver quem você segue.';
+    } else if (snapshot.intent === 'for-you' && !snapshot.activeFilterCount) {
+      // com poucos anúncios, todos já estão nos destaques: não há filtro para culpar
+      message = 'Você já viu todos os anúncios nos destaques acima.';
     } else if (snapshot.intent === 'following' && !snapshot.activeFilterCount) {
       message = 'Siga profissionais pelo perfil deles para ver os anúncios aqui.';
     }
