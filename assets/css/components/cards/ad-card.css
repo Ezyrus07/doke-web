@@ -721,17 +721,15 @@
   background-size: cover;
 }
 
-/* Shared component rule: long labels keep the complete tag visible. */
+/* Uma linha só, para todos os cards terem a mesma altura: a etiqueta que não cabe inteira some. */
 .doke-ad-card .doke-ad-card__tags {
   flex-wrap: wrap;
-  overflow: visible;
+  block-size: 22px;
   min-inline-size: 0;
 }
 .doke-ad-card .doke-ad-card__tags > span {
   min-inline-size: 0;
   max-inline-size: 100%;
-  white-space: normal;
-  overflow-wrap: anywhere;
 }
 
 .doke-ad-card--compact:not(.profile-service-card) .doke-ad-card__context {

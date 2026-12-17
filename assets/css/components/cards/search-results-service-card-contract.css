@@ -302,8 +302,9 @@
   align-self: stretch;
 }
 
-.doke-ad-card--search-result .doke-ad-card__tags:empty {
-  display: none;
+/* Título sempre ocupa três linhas, para as fileiras terem a mesma altura. */
+.doke-ad-card--search-result .doke-ad-card__title {
+  min-block-size: 3lh;
 }
 
 .doke-ad-card--search-result .doke-ad-card__tags > span {

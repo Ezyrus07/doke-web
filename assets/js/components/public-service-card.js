@@ -140,6 +140,8 @@
       img.alt = 'Imagem de ' + clean(service.title || 'serviço');
       img.loading = 'lazy';
       img.addEventListener('error', showMediaFallback, { once: true });
+      // Arquivo de 1 pixel carrega sem erro, mas na tela é um espaço em branco.
+      img.addEventListener('load', function () { if (img.naturalWidth < 2) showMediaFallback(); }, { once: true });
       img.src = imageUrl;
       media.appendChild(img);
     } else {

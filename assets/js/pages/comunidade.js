@@ -144,6 +144,18 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     loadMoreButton.hidden = !hasMore;
   };
 
+  // Sem busca nem filtro não há o que "buscar de novo": simplesmente ainda não existe comunidade.
+  const describeEmptyState = (isUntouched) => {
+    const title = emptyState.querySelector('.communities-empty-v2__copy strong');
+    const text = emptyState.querySelector('.communities-empty-v2__copy span');
+    const retry = emptyState.querySelector('[data-community-focus-search]');
+    if (title) title.textContent = isUntouched ? 'Ainda não há comunidades' : 'Não encontrou o que procurava?';
+    if (text) text.textContent = isUntouched
+      ? 'Quando surgirem comunidades, elas aparecem aqui.'
+      : 'Tente ajustar os filtros ou buscar por outro termo.';
+    if (retry) retry.hidden = isUntouched;
+  };
+
   const applyFilters = () => {
     const query = getSearchTerm();
     let visibleCount = 0;
@@ -165,7 +177,10 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       if (isVisible) visibleCount += 1;
     });
 
-    if (emptyState) emptyState.hidden = visibleCount > 0 || matchingExtras.length > 0;
+    if (emptyState) {
+      emptyState.hidden = visibleCount > 0 || matchingExtras.length > 0;
+      describeEmptyState(!query && currentFilter === 'all');
+    }
     updateLoadMoreState();
   };
 
