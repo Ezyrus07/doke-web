@@ -387,8 +387,12 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
   };
-  const initials = (name) => String(name || '?').trim().charAt(0).toUpperCase() || '?';
-  const personName = (row) => row.display_name || row.author_name || (row.username ? `@${row.username}` : 'Usuário');
+  const initials = (name) => String(name || '?').trim().replace(/^@/, '').charAt(0).toUpperCase() || '?';
+  // O @ identifica a pessoa; o nome completo só aparece quando ela não tem @.
+  const personName = (row) => {
+    const handle = row.username || row.author_username;
+    return handle ? `@${handle}` : (row.display_name || row.author_name || 'Usuário');
+  };
 
   const showListing = () => {
     state.room = null;
