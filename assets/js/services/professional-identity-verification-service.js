@@ -424,7 +424,7 @@
       ]).then(function(items){
         if(items[0].error) throw items[0].error;
         var row=items[0].data;
-        if(!row) throw new Error('Crie seu perfil profissional antes de iniciar a verificação.');
+        if(!row) throw Object.assign(new Error('Crie seu perfil profissional antes de iniciar a verificação.'),{code:'DOKE_PROFESSIONAL_PROFILE_REQUIRED'});
         if(['pending_verification','active'].indexOf(row.setup_status)===-1) throw new Error('Seu perfil profissional não está pronto para verificação.');
         return {user:user,professionalProfile:{id:row.id||('professional_profile_'+user.id),userId:user.id,status:row.setup_status,payload:row.setup_payload||{},verificationStatus:row.verification_status||'not_started',documentStatus:row.document_status||'not_started'},verification:items[1]};
       });

@@ -100,6 +100,12 @@ body.home-index-shell .page__content-inner.shell-home__workspace--clean {
   color: #cceff0;
 }
 
+/* Ainda não existe: aparece, mas sem parecer clicável. */
+.home-footer__link[aria-disabled="true"] {
+  color: rgba(255, 255, 255, 0.45);
+  cursor: default;
+}
+
 .home-footer__bottom {
   margin-top: 26px;
   padding-top: 18px;

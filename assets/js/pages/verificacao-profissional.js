@@ -500,6 +500,11 @@
       renderStatus(currentVerification);
       hydration && hydration.ready({ hasItems: true });
     } catch (error) {
+      // Sem perfil profissional não há o que tentar de novo: leva ao primeiro passo.
+      if (error.code === 'DOKE_PROFESSIONAL_PROFILE_REQUIRED') {
+        window.location.replace('tornar-profissional.html');
+        return;
+      }
       hydration && hydration.error(error);
       handleError(error);
       if (formLayout) formLayout.hidden = true;

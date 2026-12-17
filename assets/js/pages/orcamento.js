@@ -24,6 +24,11 @@ const initBudgetPage = () => {
   const query = new URLSearchParams(window.location.search);
   const serviceId = query.get("serviceId") || query.get("id") || query.get("servico") || "";
   const requestedProfessionalId = query.get("professionalId") || query.get("providerId") || "";
+  // Sem anúncio não há o que orçar, e "tentar de novo" não resolveria.
+  if (!serviceId && !query.get("success")) {
+    window.location.replace("resultados.html");
+    return;
+  }
   const successUrl = pageRoot.dataset.budgetSuccessUrl || "pedidos.html";
   const loadingScreen = pageRoot.querySelector("[data-budget-loading]");
   const successScreen = pageRoot.querySelector("[data-budget-success]");
