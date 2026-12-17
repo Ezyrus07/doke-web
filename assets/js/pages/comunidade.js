@@ -33,7 +33,9 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const manageModal = document.querySelector('[data-community-manage-modal]');
   const editModal = document.querySelector('[data-community-edit-modal]');
   const editForm = editModal?.querySelector('[data-community-edit-form]');
-  const entryDialogs = [createView, codeModal, manageModal, editModal].filter(Boolean);
+  const reportModal = document.querySelector('[data-community-report-modal]');
+  const reportForm = reportModal?.querySelector('[data-community-report-form]');
+  const entryDialogs = [createView, codeModal, manageModal, editModal, reportModal].filter(Boolean);
   const retryButton = find('[data-community-retry]');
   const communitySkeleton = find('[data-community-hydration-skeleton]');
   const documentPreloader = document.documentElement.classList.contains('doke-community-document-reload')
@@ -47,7 +49,11 @@ window.DokeInitCommunity = function DokeInitCommunity() {
 
   const escapeHtml = (value) => String(value ?? '')
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
-  const toast = (message) => window.DokeToast?.error?.(message);
+  // Não há toast global nesta página: avisos aparecem na própria sala ou num aviso padrão do sistema.
+  const toast = (message) => {
+    if (roomView && !roomView.hidden) { setRoomFeedback(message); return; }
+    window.DokeDialog?.alert?.(message, { title: 'Comunidades' });
+  };
   const isCurrent = () => page.isConnected && document.querySelector('[data-communities-page]') === page;
 
   /* ---------- estado da página (carregando, pronta, erro) ---------- */
@@ -314,6 +320,8 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     if (/DOKE_COMMUNITY_CODE_INVALID|P0002/.test(text)) return 'Não encontramos uma comunidade com esse código.';
     if (/DOKE_COMMUNITY_LIMIT|54000/.test(text)) return 'Você já criou 5 comunidades. Esse é o limite por enquanto.';
     if (/DOKE_COMMUNITY_INVALID_NAME/.test(text)) return 'O nome precisa ter entre 3 e 60 caracteres.';
+    if (/DOKE_COMMUNITY_ALREADY_REPORTED/.test(text)) return 'Você já denunciou essa publicação. Estamos analisando.';
+    if (/DOKE_COMMUNITY_INVALID_REASON/.test(text)) return 'Conte o motivo em pelo menos 5 letras.';
     if (/DOKE_COMMUNITY_BANNED/.test(text)) return 'Você não pode entrar nesta comunidade.';
     if (/DOKE_COMMUNITY_INVALID_TARGET|DOKE_COMMUNITY_INVALID_ROLE/.test(text)) return 'Essa ação não vale para essa pessoa.';
     if (/DOKE_AUTH_REQUIRED|DOKE_COMMUNITY_NOT_ALLOWED|42501|28000/.test(text)) return 'Entre na sua conta para fazer isso.';
@@ -361,6 +369,10 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       nameField.setAttribute('aria-invalid', 'true');
       setFeedback(createForm, 'O nome precisa ter pelo menos 3 caracteres.', 'error');
       nameField.focus();
+      return;
+    }
+    if (state.mine.filter((item) => item.my_role === 'owner').length >= 5) {
+      setFeedback(createForm, 'Você já criou 5 comunidades. Esse é o limite por enquanto.', 'error');
       return;
     }
     submitting(createForm, 'Criando comunidade…', async () => {
@@ -459,6 +471,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
           <strong>${escapeHtml(personName(row))}</strong>
           <time datetime="${escapeHtml(row.created_at)}">${escapeHtml(formatDate(row.created_at))}</time>
           ${(row.author_id === state.viewer || canModerate) ? '<button class="doke-btn doke-btn--ghost" data-community-post-remove type="button">Apagar</button>' : ''}
+          ${(state.viewer && row.author_id !== state.viewer) ? '<button class="doke-btn doke-btn--ghost" data-community-post-report type="button">Denunciar</button>' : ''}
         </header>
         <p>${escapeHtml(row.body)}</p>
       </article>`).join('');
@@ -665,6 +678,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     manageModal.querySelector('[data-community-manage-title]').textContent = personName(managed);
     const roleButton = manageModal.querySelector('[data-community-manage-role]');
     roleButton.hidden = state.room.my_role !== 'owner';
+    manageModal.querySelector('[data-community-manage-owner]').hidden = state.room.my_role !== 'owner';
     roleButton.textContent = managed.role === 'moderator' ? 'Tirar de moderador' : 'Tornar moderador';
     openDialog(manageModal, button);
   });
@@ -684,6 +698,21 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     }
   };
   manageModal?.querySelector('[data-community-manage-role]').addEventListener('click', () => runManage((row) => repository.setRole(state.room.id, row.user_id, row.role === 'moderator' ? 'member' : 'moderator')));
+  manageModal?.querySelector('[data-community-manage-owner]').addEventListener('click', async () => {
+    const target = managed;
+    if (!target) return;
+    manageModal.close();
+    const confirmed = await window.DokeDialog?.confirm(`${personName(target)} vira a pessoa responsável e você passa a ser moderador. Só ela poderá desfazer.`, { title: 'Transferir a comunidade?', confirmText: 'Transferir', danger: true });
+    if (!confirmed) return;
+    try {
+      await repository.transfer(state.room.id, target.user_id);
+      await reloadRoom();
+      await refreshListing();
+    } catch (error) {
+      console.warn('[DokeCommunity]', error);
+      setRoomFeedback(friendlyError(error));
+    }
+  });
   manageModal?.querySelector('[data-community-manage-remove]').addEventListener('click', () => runManage((row) => repository.removeMember(state.room.id, row.user_id, false)));
   manageModal?.querySelector('[data-community-manage-ban]').addEventListener('click', () => runManage((row) => repository.removeMember(state.room.id, row.user_id, true)));
   roomNode('[data-community-room-bans-list]').addEventListener('click', async (event) => {
@@ -738,7 +767,28 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       submit.disabled = false;
     }
   });
+  let reportedPost = null;
+  reportForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const reason = reportForm.elements.reason.value.trim();
+    if (reason.length < 5) {
+      reportForm.elements.reason.setAttribute('aria-invalid', 'true');
+      setFeedback(reportForm, 'Conte o motivo em pelo menos 5 letras.', 'error');
+      return;
+    }
+    submitting(reportForm, 'Enviando…', async () => {
+      await repository.reportPost(reportedPost, reason);
+      reportModal.close();
+      setRoomFeedback('Denúncia enviada. Obrigado por avisar.');
+    });
+  });
   roomNode('[data-community-room-posts]').addEventListener('click', async (event) => {
+    const reportButton = event.target.closest('[data-community-post-report]');
+    if (reportButton && reportModal) {
+      reportedPost = reportButton.closest('[data-community-post-id]').dataset.communityPostId;
+      openDialog(reportModal, reportButton);
+      return;
+    }
     const button = event.target.closest('[data-community-post-remove]');
     if (!button) return;
     const post = button.closest('[data-community-post-id]');

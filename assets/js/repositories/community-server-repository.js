@@ -70,8 +70,11 @@
   const update = (communityId, { name, description = '', category }) => call('update_community', { p_community_id: communityId, p_name: name, p_description: description, p_category: category });
   const remove = (communityId) => call('delete_community', { p_community_id: communityId });
 
+  const reportPost = (postId, reason) => call('report_community_post', { p_post_id: postId, p_reason: reason });
+  const transfer = (communityId, userId) => call('transfer_community_ownership', { p_community_id: communityId, p_user_id: userId });
+
   root.DokeCommunityRepository = Object.freeze({
     viewerId, list, create, joinByCode, joinOpen, leave, members, posts, publish, removePost, inviteCode,
-    removeMember, setRole, rotateCode, bans, unban, update, remove
+    removeMember, setRole, rotateCode, bans, unban, update, remove, reportPost, transfer
   });
 })(window);

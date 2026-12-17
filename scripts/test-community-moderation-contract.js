@@ -12,6 +12,8 @@ const migration = read('supabase/migrations/20261217180000_communities_moderatio
 const dbTest = read('supabase/tests/046_communities_moderation_validation.sql');
 const editMigration = read('supabase/migrations/20261217190000_communities_edit_delete.sql');
 const editTest = read('supabase/tests/047_communities_edit_delete_validation.sql');
+const reportMigration = read('supabase/migrations/20261217200000_communities_report_transfer.sql');
+const reportTest = read('supabase/tests/048_communities_report_transfer_validation.sql');
 const failures = [];
 const check = (condition, message) => { if (!condition) failures.push(message); };
 
@@ -49,6 +51,18 @@ check(/state\.room\.my_role !== 'owner'/.test(page), 'só o dono vê a troca de 
 check((editMigration.match(/is_community_owner_or_staff/g) || []).length >= 2, 'editar e excluir sem checagem de dono');
 check(page.includes("[data-community-room-edit]').hidden = item.my_role !== 'owner'") && page.includes("[data-community-room-delete]').hidden = item.my_role !== 'owner'"), 'botões de editar/excluir visíveis a quem não é dono');
 ['membro editou', 'membro excluiu', 'estranho editou', 'estranho excluiu', 'publicacoes ficaram orfas'].forEach((phrase) => check(editTest.includes(phrase), `teste 047 sem o caso: ${phrase}`));
+
+// Denunciar e transferir: pelo banco, com recusas claras e sem toast fantasma.
+['report_community_post', 'transfer_community_ownership'].forEach((name) => {
+  check(reportMigration.includes(`function public.${name}`), `migração sem ${name}`);
+  check(repository.includes(`'${name}'`), `repositório sem ${name}`);
+  check(new RegExp(`grant execute on function public\\.${name}\\(`).test(reportMigration), `${name} sem grant`);
+});
+['data-community-post-report', 'data-community-manage-owner', 'data-community-report-form'].forEach((hook) => check(html.includes(hook) || page.includes(hook), `tela sem ${hook}`));
+['DOKE_COMMUNITY_ALREADY_REPORTED', 'DOKE_COMMUNITY_INVALID_REASON'].forEach((code) => check(page.includes(code) && reportMigration.includes(code), `erro ${code} sem mensagem`));
+check(!/DokeToast/.test(page), 'a página usa um toast que não existe');
+['denunciou a propria', 'denunciou post de privada sem ser membro', 'denuncia duplicada aceita', 'nao-dono transferiu', 'transferiu para quem nao e membro', 'antigo dono transferiu de novo']
+  .forEach((phrase) => check(reportTest.includes(phrase), `teste 048 sem o caso: ${phrase}`));
 
 if (failures.length) {
   console.error('Community moderation contract failed:\n- ' + failures.join('\n- '));
