@@ -1032,7 +1032,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/home/before-after.js?v=20261215-modal-v1",
     "assets/js/pages/home/workers.js?v=20261217-worker-autor-v1",
     "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
-    "assets/js/pages/search-results.js?v=20261217-destaques-v2"
+    "assets/js/pages/search-results.js?v=20261217-card-limpo-v1"
   ],
   "/pedidos.html": ["assets/js/pages/pedidos.js"],
   "/mensagens.html": ["assets/js/pages/mensagens.js?v=20261217-tres-visuais-v1"],
@@ -1042,7 +1042,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   "/carteira.html": ["assets/js/pages/carteira.js?v=20261214-marca-v2"],
   "/admin.html": ["assets/js/ui/admin-view-tabs.js?v=20261216-admin-operacao-v1", "assets/js/ui/system-dialog.js?v=20261216-comentarios-v1", "assets/js/pages/admin-publication-reports.js?v=20261216-compositor-v1", "assets/js/pages/admin.js?v=20261217-tres-visuais-v1"],
   "/admin-pedidos-operacao.html": ["assets/js/repositories/order-event-operations-repository.js", "assets/js/ui/admin-view-tabs.js?v=20261216-admin-operacao-v1", "assets/js/pages/admin-order-operations.js?v=20261214-marca-v2"],
-  "/comunidade.html": ["assets/js/pages/comunidade.js?v=20261217-vazio-v1"],
+  "/comunidade.html": ["assets/js/pages/comunidade.js?v=20261217-card-limpo-v1"],
   "/comunidade-interna.html": ["assets/js/pages/comunidade-interna.js?v=20261214-marca-v2"],
   "/perfil.html": ["assets/js/controllers/perfil-controller.js"],
   "/detalhe-anuncio.html": ["assets/js/pages/detalhe-anuncio.js?v=20261216-orcamento-v1"],

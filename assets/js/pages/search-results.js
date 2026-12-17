@@ -651,7 +651,6 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     const article = document.createElement('article');
     const rating = (Number(item.rating) || 0).toFixed(1).replace('.', ',');
     const reviews = item.reviews || '0 avaliações';
-    const tags = (item.tags || []).slice(0, 2);
     const detailHref = item.href || (item.id ? `detalhe-anuncio.html?id=${encodeURIComponent(item.id)}` : 'detalhe-anuncio.html');
     const category = item.category || item.catégory || '';
     const mediaClass = String(item.mediaClass || '').replace(/service-card__media/g, 'doke-ad-card__media');
@@ -690,10 +689,6 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
               </span>
             </span>
           </span>
-        </div>
-
-        <div class="doke-ad-card__tags" aria-label="Tags do anúncio">
-          ${tags.map((tag) => `<span>${tag}</span>`).join('')}
         </div>
 
         <div class="doke-ad-card__location">

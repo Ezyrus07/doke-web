@@ -392,8 +392,8 @@
     if (name === 'search-link') return '<a class="doke-mobile-shell__quick-action" href="resultados.html" aria-label="Buscar">' + ICONS.search + '</a>';
     if (name === 'notifications') return '<a class="doke-mobile-shell__quick-action" href="notificacoes.html" aria-label="Notificações">' + ICONS.bell + '</a>';
     if (name === 'filters') return '<button class="doke-mobile-shell__quick-action" type="button" data-shell-filter aria-label="Abrir filtros">' + ICONS.sliders + '</button>';
-    if (name === 'community-code') return '<button class="doke-mobile-shell__quick-action" type="button" data-community-code-shell aria-controls="community-code-modal" aria-expanded="false" aria-haspopup="dialog" aria-label="Entrar por código">' + ICONS.communityCode + '</button>';
-    if (name === 'community-create') return '<button class="doke-mobile-shell__quick-action" type="button" data-community-create-shell aria-controls="community-create-view" aria-expanded="false" aria-haspopup="dialog" aria-label="Criar comunidade">' + ICONS.plus + '</button>';
+    if (name === 'community-code') return '<button class="doke-mobile-shell__quick-action" type="button" data-community-code-shell disabled title="Em breve" aria-controls="community-code-modal" aria-expanded="false" aria-haspopup="dialog" aria-label="Entrar por código (em breve)">' + ICONS.communityCode + '</button>';
+    if (name === 'community-create') return '<button class="doke-mobile-shell__quick-action" type="button" data-community-create-shell disabled title="Em breve" aria-controls="community-create-view" aria-expanded="false" aria-haspopup="dialog" aria-label="Criar comunidade (em breve)">' + ICONS.plus + '</button>';
     if (name === 'wallet-search') return '<button class="doke-mobile-shell__quick-action" type="button" data-wallet-shell-search aria-label="Buscar no extrato">' + ICONS.search + '</button>';
     if (name === 'wallet-withdraw') return '<button class="doke-mobile-shell__quick-action" type="button" data-wallet-shell-withdraw aria-label="Sacar saldo">' + ICONS.withdraw + '</button>';
     return '';

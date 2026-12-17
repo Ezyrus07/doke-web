@@ -641,15 +641,6 @@
     summary.className = 'profile-service-card__summary';
     summary.textContent = clean(service.shortDescription || service.description);
 
-    var tags = document.createElement('div');
-    tags.className = 'doke-ad-card__tags';
-    var tagItems = Array.isArray(service.tags) ? service.tags.filter(Boolean).slice(0, 2) : [];
-    tagItems.forEach(function (tag) {
-      var item = document.createElement('span');
-      item.textContent = '#' + clean(tag).replace(/^#+/, '');
-      tags.appendChild(item);
-    });
-
     var location = document.createElement('div');
     location.className = 'doke-ad-card__location';
     var locationText = document.createElement('span');
@@ -664,7 +655,6 @@
     if (title.textContent) body.appendChild(title);
     body.appendChild(seller);
     if (summary.textContent) body.appendChild(summary);
-    if (tagItems.length) body.appendChild(tags);
     if (locationLabel.textContent) body.appendChild(location);
 
     var footer = document.createElement('div');

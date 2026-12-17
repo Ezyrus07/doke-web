@@ -10,7 +10,6 @@
   body.communities-page-shell .communities-discovery,
   body.communities-page-shell .communities-v2-shell,
   body.communities-page-shell .communities-v2-main,
-  body.communities-page-shell .communities-v2-sidebar,
   body.communities-page-shell .communities-v2-section,
   body.communities-page-shell .communities-v2-continue-grid,
   body.communities-page-shell .communities-v2-grid {
@@ -27,7 +26,6 @@
 
   body.communities-page-shell .communities-v2-shell,
   body.communities-page-shell .communities-v2-main,
-  body.communities-page-shell .communities-v2-sidebar,
   body.communities-page-shell .communities-v2-section {
     width: 100%;
     display: grid;
@@ -1177,7 +1175,6 @@
   body.communities-page-shell .communities-discovery,
   body.communities-page-shell .communities-v2-shell,
   body.communities-page-shell .communities-v2-main,
-  body.communities-page-shell .communities-v2-sidebar,
   body.communities-page-shell .communities-v2-section {
     width: 100%;
     max-width: 100%;
@@ -1193,8 +1190,7 @@
 
   body.communities-page-shell .communities-page,
   body.communities-page-shell .communities-v2-shell,
-  body.communities-page-shell .communities-v2-main,
-  body.communities-page-shell .communities-v2-sidebar {
+  body.communities-page-shell .communities-v2-main {
     gap: 22px;
   }
 
@@ -1324,10 +1320,6 @@
     width: 100%;
     padding: 16px;
     border-radius: var(--radius-exact-20);
-  }
-
-  body.communities-page-shell .communities-v2-sidebar {
-    position: static;
   }
 
   body.communities-page-shell .community-side-card-v2 {
@@ -1792,39 +1784,6 @@
    Corrige cards "Entrar por código" e "Comunidades em alta" que estavam com
    conteúdo colado na borda no mobile. Escopo local: comunidade.html mobile. */
 @media (max-width: 560px) {
-  body[data-page="comunidade"].communities-page-shell .communities-v2-sidebar {
-    display: grid;
-    gap: 16px;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    margin: 0;
-    padding: 0 0 12px;
-    box-sizing: border-box;
-  }
-
-  body[data-page="comunidade"].communities-page-shell .communities-v2-sidebar .community-side-card-v2 {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    margin: 0;
-    padding: 20px;
-    border-radius: var(--radius-surface);
-    border: 0;
-    background: rgba(255, 255, 255, .96);
-    box-shadow: none;
-    box-sizing: border-box;
-    overflow: hidden;
-  }
-
-  body[data-page="comunidade"].communities-page-shell .communities-v2-sidebar .community-side-card-v2 > :not(.community-side-card-v2__footer-link),
-  body[data-page="comunidade"].communities-page-shell .communities-v2-sidebar .community-side-card-v2__footer-link {
-    width: 100%;
-    max-width: 100%;
-    margin-left: 0;
-    margin-right: 0;
-    box-sizing: border-box;
-  }
 
   body[data-page="comunidade"].communities-page-shell .community-side-card__header {
     display: flex;
@@ -1850,14 +1809,6 @@
     font-size: .76rem;
     line-height: 1;
     font-weight: var(--doke-type-weight-display);
-  }
-
-  body[data-page="comunidade"].communities-page-shell .community-side-card--code p {
-    max-width: 28ch;
-    margin: 0 0 16px;
-    color: #647a96;
-    font-size: .9rem;
-    line-height: 1.48;
   }
 
   body[data-page="comunidade"].communities-page-shell .community-code-form {
@@ -1975,9 +1926,6 @@
 }
 
 @media (max-width: 374px) {
-  body[data-page="comunidade"].communities-page-shell .communities-v2-sidebar .community-side-card-v2 {
-    padding: 18px;
-  }
 
   body[data-page="comunidade"].communities-page-shell .community-ranking-v2 li {
     grid-template-columns: 26px 38px minmax(0, 1fr);

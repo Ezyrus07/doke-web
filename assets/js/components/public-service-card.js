@@ -233,17 +233,6 @@
       loc.appendChild(locText);
     }
     context.appendChild(loc);
-    var tags = (Array.isArray(service.tags) ? service.tags : []).filter(Boolean).slice(0, 2), tagWrap = document.createElement('div');
-    tagWrap.className = 'doke-ad-card__tags';
-    tagWrap.setAttribute('role', 'group');
-    tagWrap.setAttribute('aria-label', 'Tags do anúncio');
-    tags.forEach(function (t) {
-      var tag = document.createElement('span');
-      tag.textContent = clean(t).startsWith('#') ? clean(t) : '#' + clean(t);
-      tag.title = tag.textContent;
-      tagWrap.appendChild(tag);
-    });
-    context.appendChild(tagWrap);
     if (options.results || searchResult) {
       var signals = resultsDecisionSignals(service);
       if (signals.length) {
@@ -270,7 +259,6 @@
     price.title = priceLabel(service);
     var value = document.createElement('span');
     value.textContent = priceLabel(service);
-    if (!searchResult) price.appendChild(svg('M3 4h8l10 10-7 7L3 10V4ZM7 8h.01'));
     price.appendChild(value);
     var cta = document.createElement('a');
     cta.className = 'doke-ad-card__cta doke-btn doke-btn--success';

@@ -3,7 +3,7 @@
  * Responsibility: client-specific composition shared by public and owner surfaces.
  * Shared profile anatomy and owner controls remain outside this page file.
  */
-@import url("./profile-foundation.css?v=20261217-seguir-v3");
+@import url("./profile-foundation.css?v=20261217-card-limpo-v1");
 
 body[data-client-profile-contract] .profile-hero__cover,
 body[data-client-profile-contract] .profile-skel-geom-profile-hero__cover {
@@ -11,7 +11,6 @@ body[data-client-profile-contract] .profile-skel-geom-profile-hero__cover {
     radial-gradient(circle at 18% 18%, rgba(255, 255, 255, 0.42), transparent 28%),
     linear-gradient(135deg, rgba(42, 95, 144, 0.96) 0%, rgba(41, 143, 127, 0.9) 100%);
 }
-
 
 body[data-profile-mode="client-edit"] .profile-media-feedback {
   grid-column: 3;
@@ -151,9 +150,6 @@ body[data-profile-mode="client-edit"] .profile-professional-next__action {
     display: none;
   }
 }
-
-
-
 
 body[data-profile-mode="client-edit"] .profile-favorites-grid {
   display: grid;

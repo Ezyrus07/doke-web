@@ -251,7 +251,7 @@
   color: var(--doke-card-accent);
 }
 
-:where(.service-card) :is(.doke-ad-card__tags, .service-card__tags) {
+:where(.service-card) :is(.service-card__tags) {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
@@ -264,7 +264,7 @@
   overflow: hidden;
 }
 
-:where(.service-card) :is(.doke-ad-card__tags, .service-card__tags) span {
+:where(.service-card) :is(.service-card__tags) span {
   display: inline-flex;
   align-items: center;
   min-height: 22px;

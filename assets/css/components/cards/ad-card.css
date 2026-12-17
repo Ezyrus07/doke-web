@@ -30,7 +30,7 @@
   --doke-ad-title-font-size: 19px;
   --doke-ad-title-line-height: 1.26;
   --doke-ad-title-white-space: normal;
-  --doke-ad-title-lines: 3;
+  --doke-ad-title-lines: 2;
   --doke-ad-footer-display: grid;
   --doke-ad-footer-margin-top: 0px;
   --doke-ad-cta-display: flex;
@@ -180,7 +180,7 @@
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: var(--doke-ad-title-lines);
-  block-size: var(--doke-ad-title-block-size, calc(3 * 1lh));
+  block-size: var(--doke-ad-title-block-size, calc(2 * 1lh));
   min-height: 0;
   margin: 0;
   overflow: hidden;
@@ -303,35 +303,6 @@
   text-overflow: ellipsis;
 }
 
-.doke-ad-card__tags {
-  display: flex;
-  gap: 5px;
-  min-width: 0;
-  min-height: 22px;
-  margin: 0;
-  overflow: hidden;
-}
-
-.doke-ad-card__tags span {
-  display: inline-flex;
-  align-items: center;
-  min-width: 0;
-  min-height: 22px;
-  max-width: 100%;
-  overflow: hidden;
-  box-sizing: border-box;
-  padding: 2px 7px;
-  border-radius: var(--doke-radius-pill);
-  background: #edf8f6;
-  color: #21695b;
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 1.4;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  cursor: pointer;
-}
-
 .doke-ad-card__footer {
   grid-row: 4;
   grid-template-columns: minmax(0,1fr) minmax(0,1fr);
@@ -344,16 +315,14 @@
 .doke-ad-card__price {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 5px;
   box-sizing: border-box;
   min-width: 0;
   min-height: 34px;
   margin: 0;
-  padding: 7px 6px;
+  padding: 0;
   overflow: hidden;
-  border-radius: var(--doke-radius-pill);
-  background: #e7f7f3;
   color: #123d63;
   font-size: 11px;
   font-weight: 800;
@@ -365,17 +334,6 @@
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.doke-ad-card__price svg {
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
-  fill: none;
-  stroke: #078270;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .doke-ad-card .doke-ad-card__cta {
@@ -719,17 +677,6 @@
   background-image: url("https://images.pexels.com/photos/6474343/pexels-photo-6474343.jpeg?auto=compress&cs=tinysrgb&w=1200");
   background-position: center;
   background-size: cover;
-}
-
-/* Uma linha só, para todos os cards terem a mesma altura: a etiqueta que não cabe inteira some. */
-.doke-ad-card .doke-ad-card__tags {
-  flex-wrap: wrap;
-  block-size: 22px;
-  min-inline-size: 0;
-}
-.doke-ad-card .doke-ad-card__tags > span {
-  min-inline-size: 0;
-  max-inline-size: 100%;
 }
 
 .doke-ad-card--compact:not(.profile-service-card) .doke-ad-card__context {

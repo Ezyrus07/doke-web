@@ -302,22 +302,9 @@
   align-self: stretch;
 }
 
-/* Título sempre ocupa três linhas, para as fileiras terem a mesma altura. */
+/* Título sempre ocupa duas linhas, para as fileiras terem a mesma altura. */
 .doke-ad-card--search-result .doke-ad-card__title {
-  min-block-size: 3lh;
-}
-
-.doke-ad-card--search-result .doke-ad-card__tags > span {
-  min-height: 0;
-  padding: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--color-primary-strong);
-  font-size: var(--k-text-caption);
-}
-
-.doke-ad-card--search-result .doke-ad-card__tags > span:hover {
-  text-decoration: underline;
+  min-block-size: 2lh;
 }
 
 .doke-ad-card--search-result .doke-ad-card__results-facts {
@@ -394,8 +381,7 @@
     margin: 0;
   }
 
-  .doke-ad-card--search-result .doke-ad-card__result-fact:nth-child(n + 2),
-  .doke-ad-card--search-result .doke-ad-card__tags {
+  .doke-ad-card--search-result .doke-ad-card__result-fact:nth-child(n + 2) {
     display: none;
   }
 

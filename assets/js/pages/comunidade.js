@@ -151,7 +151,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const retry = emptyState.querySelector('[data-community-focus-search]');
     if (title) title.textContent = isUntouched ? 'Ainda não há comunidades' : 'Não encontrou o que procurava?';
     if (text) text.textContent = isUntouched
-      ? 'Quando surgirem comunidades, elas aparecem aqui.'
+      ? 'Criar e entrar em comunidades chega em breve.'
       : 'Tente ajustar os filtros ou buscar por outro termo.';
     if (retry) retry.hidden = isUntouched;
   };

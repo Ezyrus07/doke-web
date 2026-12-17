@@ -150,7 +150,7 @@ html body .publication-card .publication-card__title {
     line-height: 1;
   }
 
-  html body :is(.doke-ad-card, .service-card) :is(.doke-ad-card__tags, .service-card__tags) {
+  html body :is(.doke-ad-card, .service-card) :is(.service-card__tags) {
     display: none;
   }
 
@@ -296,10 +296,6 @@ html body .publication-card .publication-card__title {
     margin: -1px 0 0;
     font-size: 0.74rem;
     line-height: 1;
-  }
-
-  html body[data-page="detalhe-anuncio"] .detalhe-anuncio-page .detail-section--similar-ads .detail-related-grid--ads > article.doke-ad-card.doke-ad-card.doke-ad-card--similar .doke-ad-card__tags {
-    display: none;
   }
 
   html body[data-page="detalhe-anuncio"] .detalhe-anuncio-page .detail-section--similar-ads .detail-related-grid--ads > article.doke-ad-card.doke-ad-card.doke-ad-card--similar .doke-ad-card__location {

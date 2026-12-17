@@ -15,7 +15,7 @@
 }
 
 .communities-v2-shell {
-  grid-template-columns: minmax(0, 1fr) minmax(292px, 330px);
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(22px, 2.2vw, 34px);
 }
 
@@ -386,14 +386,6 @@
   color: #168267;
 }
 
-/* Sidebar local */
-.communities-v2-sidebar .community-side-card-v2 {
-  border: 0;
-  border-radius: var(--radius-surface);
-  background: rgba(255, 255, 255, .94);
-  box-shadow: var(--community-photo-shadow);
-}
-
 .community-ranking-v2 { display: grid; gap: 14px; }
 
 .community-ranking-v2 li {
@@ -413,16 +405,11 @@
 @media (max-width: 1180px) {
   .communities-v2-shell { grid-template-columns: 1fr; }
 
-  .communities-v2-sidebar {
-    position: static;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 @media (max-width: 860px) {
   .communities-v2-continue-grid,
-  .communities-v2-grid,
-  .communities-v2-sidebar { grid-template-columns: 1fr; }
+  .communities-v2-grid { grid-template-columns: 1fr; }
 
   .communities-v2-section--discover .communities-v2-section__heading--stack > div { padding-left: 0; }
   .communities-v2-section--discover .communities-v2-section__heading--stack > div::before { display: none; }

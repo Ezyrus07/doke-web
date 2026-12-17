@@ -32,8 +32,7 @@ body[data-page] :is(
   line-height: 1.15;
   flex-shrink: 0;
 }
-body[data-page] :is(
-  .home-side-meta__identity,
+body[data-page] :is(.home-side-meta__identity,
   .home-side-meta__identity-text,
   .home-side-meta__profile-copy,
   .home-side-meta__location span,
@@ -49,7 +48,6 @@ body[data-page] :is(
   .doke-ad-card__location,
   .doke-ad-card__footer,
   .doke-ad-card__price,
-  .doke-ad-card__tags,
   .service-card__body,
   .service-card__category,
   .service-card__title,
@@ -65,8 +63,7 @@ body[data-page] :is(
   .doke-review-card,
   .doke-review-card *,
   .review-card,
-  .review-card *
-) {
+  .review-card *) {
   min-width: 0;
   max-width: 100%;
   box-sizing: border-box;
@@ -670,7 +667,7 @@ html body :is(.doke-ad-card, .service-card) :is(.doke-ad-card__rating, .service-
 }
 }
 @media (min-width: 761px) and (max-width: 900px) {
-html body :is(.doke-ad-card, .service-card) :is(.doke-ad-card__tags, .service-card__tags) {
+html body :is(.doke-ad-card, .service-card) :is(.service-card__tags) {
     display: flex;
     flex-wrap: nowrap;
     min-height: 20px;
@@ -816,11 +813,6 @@ html body[data-page="detalhe-anuncio"] .detalhe-anuncio-page .detail-section--si
 }
 }
 @media (min-width: 761px) and (max-width: 900px) {
-html body[data-page="detalhe-anuncio"] .detalhe-anuncio-page .detail-section--similar-ads .detail-related-grid--ads > article.doke-ad-card.doke-ad-card.doke-ad-card--similar .doke-ad-card__tags {
-    display: none;
-}
-}
-@media (min-width: 761px) and (max-width: 900px) {
 html body[data-page="detalhe-anuncio"] .detalhe-anuncio-page .detail-section--similar-ads .detail-related-grid--ads > article.doke-ad-card.doke-ad-card.doke-ad-card--similar .doke-ad-card__location {
     display: flex;
     align-items: center;
@@ -957,7 +949,7 @@ body.home-index-shell :is(.doke-ad-card, .service-card) :is(.doke-ad-card__ratin
 }
 }
 @media (max-width: 560px) {
-body.home-index-shell :is(.doke-ad-card, .service-card) :is(.doke-ad-card__tags, .service-card__tags) {
+body.home-index-shell :is(.doke-ad-card, .service-card) :is(.service-card__tags) {
     display: flex;
     flex-wrap: nowrap;
     min-height: 20px;

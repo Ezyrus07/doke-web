@@ -41,20 +41,13 @@
 
 .communities-v2-shell {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
+  grid-template-columns: minmax(0, 1fr);
   gap: 28px;
   align-items: start;
 }
 
 .communities-v2-main {
   min-width: 0;
-}
-
-.communities-v2-sidebar {
-  display: grid;
-  gap: 20px;
-  position: sticky;
-  top: 92px;
 }
 
 .communities-v2-hero {
@@ -469,11 +462,6 @@
   font-size: 1.06rem;
   line-height: 1.2;
   font-weight: 800;
-}
-
-.community-side-card--code p {
-  color: var(--community-muted);
-  font-size: .93rem;
 }
 
 .community-code-form input {

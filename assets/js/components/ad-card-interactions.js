@@ -58,7 +58,6 @@
     const provider = card.dataset.adProvider || textOf(card, '.doke-ad-card__seller-name') || textOf(card, '.doke-ad-card__seller .doke-ad-card__title') || textOf(card, '.doke-ad-card__title');
     const category = card.dataset.adCategory || textOf(card, '.doke-ad-card__category');
     const locationText = card.dataset.adLocation || textOf(card, '.doke-ad-card__location-text span') || textOf(card, '.doke-ad-card__location');
-    const firstTag = textOf(card, '.doke-ad-card__tags span');
     const slugBase = [provider, category].filter(Boolean).join(' ');
     const ad = card.dataset.adSlug || slugify(slugBase || 'anuncio');
 
@@ -66,7 +65,6 @@
       provider,
       category,
       locationText,
-      firstTag,
       ad,
       serviceId: getCardServiceId(card),
       providerUserId: isUuid(card.dataset.providerUserId) ? card.dataset.providerUserId.trim() : ''
@@ -256,7 +254,7 @@
 
     const currentInteractive = event.target.closest('a, button, input, select, textarea, [role="button"]');
     const clickedCta = event.target.closest('.doke-ad-card__cta');
-    const semanticCardControl = event.target.closest('.doke-ad-card__seller, .doke-ad-card__seller-name, .doke-ad-card__avatar, .doke-ad-card__rating, .doke-ad-card__location, .doke-ad-card__tags span');
+    const semanticCardControl = event.target.closest('.doke-ad-card__seller, .doke-ad-card__seller-name, .doke-ad-card__avatar, .doke-ad-card__rating, .doke-ad-card__location');
     if (currentInteractive && !clickedCta && !semanticCardControl) return;
 
     const context = buildCardContext(card);
@@ -285,18 +283,6 @@
       return;
     }
 
-    const tag = event.target.closest('.doke-ad-card__tags span, .doke-ad-card__tags a, .doke-ad-card__tag');
-    if (tag) {
-      event.preventDefault();
-      const cleanTag = String(tag.textContent || '').replace('#', '').trim();
-      go(withParams(RESULTS_PAGE, {
-        q: cleanTag ? `#${cleanTag}` : context.firstTag,
-        tag: cleanTag,
-        tipo: 'anuncios'
-      }));
-      return;
-    }
-
     if (clickedCta) return;
 
     event.preventDefault();
@@ -305,7 +291,7 @@
 
   const handleAdCardKeydown = (event) => {
     if (event.defaultPrevented || (event.key !== 'Enter' && event.key !== ' ')) return;
-    const target = event.target.closest('.doke-ad-card__seller, .doke-ad-card__seller-name, .doke-ad-card__avatar, .doke-ad-card__rating, .doke-ad-card__location, .doke-ad-card__tags span');
+    const target = event.target.closest('.doke-ad-card__seller, .doke-ad-card__seller-name, .doke-ad-card__avatar, .doke-ad-card__rating, .doke-ad-card__location');
     if (!target) return;
     event.preventDefault();
     target.click?.();
@@ -345,13 +331,6 @@
         node.setAttribute('role', 'button');
         node.setAttribute('tabindex', '0');
         node.setAttribute('aria-label', label);
-      });
-
-      card.querySelectorAll('.doke-ad-card__tags span').forEach((tag) => {
-        const cleanTag = String(tag.textContent || '').trim();
-        tag.setAttribute('role', 'button');
-        tag.setAttribute('tabindex', '0');
-        tag.setAttribute('aria-label', `Buscar por ${cleanTag}`);
       });
 
       if (favorite) {
