@@ -172,6 +172,18 @@ body[data-page="comunidade"] .community-sidebar__title {
   font-size: 1.25rem;
 }
 
+body[data-page="comunidade"] .community-sidebar__filters {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-block-end: 2px;
+  scrollbar-width: none;
+}
+
+body[data-page="comunidade"] .community-sidebar__filters .doke-filter-chip {
+  flex: none;
+}
+
 body[data-page="comunidade"] .community-sidebar__scroll {
   display: grid;
   align-content: start;
@@ -281,7 +293,7 @@ body[data-page="comunidade"] .community-sidebar__more {
 
   body[data-page="comunidade"] .community-sidebar {
     display: grid;
-    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
     gap: 14px;
     min-block-size: 0;
     padding: clamp(18px, 1.8vw, 24px);

@@ -135,6 +135,7 @@ const roomHtml = read('comunidade.html');
 check(roomHtml.indexOf('data-community-room-edit') > roomHtml.indexOf('data-community-room-details'), 'Editar fora do painel de detalhes');
 check(roomHtml.indexOf('data-community-post-form') > roomHtml.indexOf('community-room__stream'), 'campo de escrever antes das publicações');
 check(/community-sidebar__actions[\s\S]*data-community-code-trigger[\s\S]*data-community-create/.test(roomHtml), 'lista lateral sem Código e Criar');
+check(/community-sidebar__filters[\s\S]*data-community-filter="dicas"/.test(roomHtml), 'lista lateral sem filtros de categoria');
 check(page.includes('renderSidebar') && page.includes('markActiveRow') && page.includes('setDetails'), 'comunidade.js sem lista lateral ou detalhes');
 
 if (failures.length) {
