@@ -147,6 +147,18 @@ body[data-page="comunidade"] .community-room__members {
 }
 
 /* Lista lateral (só em tela larga). */
+body[data-page="comunidade"] .community-sidebar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+body[data-page="comunidade"] .community-sidebar__actions {
+  display: flex;
+  gap: 6px;
+}
+
 body[data-page="comunidade"] .community-sidebar__search .doke-input {
   inline-size: 100%;
   border: 1px solid var(--community-divider, rgba(31, 95, 174, 0.12));
@@ -297,6 +309,13 @@ body[data-page="comunidade"] .community-sidebar__more {
 
   body[data-page="comunidade"] .community-room__header {
     grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  /* As ações do topo (busca, Entrar por código e Criar) passam a morar na lista lateral. */
+  body[data-page="comunidade"] .app-header--communities .home-side-meta__search,
+  body[data-page="comunidade"] .app-header--communities .home-side-meta__search-form,
+  body[data-page="comunidade"] .app-header--communities .page-header-context {
+    display: none;
   }
 
   /* A lista e o cabeçalho antigos viram a lista lateral. */
@@ -529,4 +548,11 @@ body[data-page="comunidade"] .community-room__pinned {
   color: var(--color-primary, #1d4f8c);
   font-size: .75rem;
   font-weight: 700;
+}
+
+/* Como no Mensagens: em tela larga a barra do topo some e a página é só a lista com a sala. */
+@media (min-width: 1181px) {
+  body[data-page="comunidade"] .app-header--communities {
+    display: none;
+  }
 }
