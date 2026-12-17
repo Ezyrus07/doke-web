@@ -14,6 +14,9 @@ const editMigration = read('supabase/migrations/20261217190000_communities_edit_
 const editTest = read('supabase/tests/047_communities_edit_delete_validation.sql');
 const reportMigration = read('supabase/migrations/20261217200000_communities_report_transfer.sql');
 const reportTest = read('supabase/tests/048_communities_report_transfer_validation.sql');
+const reviewMigration = read('supabase/migrations/20261217210000_community_report_review.sql');
+const reviewTest = read('supabase/tests/049_community_report_review_validation.sql');
+const adminReports = read('assets/js/pages/admin-publication-reports.js');
 const failures = [];
 const check = (condition, message) => { if (!condition) failures.push(message); };
 
@@ -71,6 +74,16 @@ page.split("addEventListener('click', async (event) =>").slice(1).forEach((segme
   const wait = body.indexOf('await ');
   check(target === -1 || wait === -1 || target < wait, `manipulador assíncrono #${index + 1} lê event.currentTarget depois de um await`);
 });
+
+// Admin: só a equipe lista e decide as denúncias de comunidade, pelo banco.
+['list_community_post_reports', 'resolve_community_post_report'].forEach((name) => {
+  check(reviewMigration.includes(`function public.${name}`), `migração sem ${name}`);
+  check(adminReports.includes(`'${name}'`), `admin sem ${name}`);
+  check(new RegExp(`grant execute on function public\\.${name}\\(`).test(reviewMigration), `${name} sem grant`);
+});
+check((reviewMigration.match(/is_site_staff\(auth\.uid\(\)\)/g) || []).length >= 2, 'funções do admin sem checagem de equipe');
+['nao-equipe listou denuncias', 'nao-equipe decidiu', 'ignorar escondeu a publicacao', 'decidiu duas vezes', 'publicacao oculta ainda aparece na sala']
+  .forEach((phrase) => check(reviewTest.includes(phrase), `teste 049 sem o caso: ${phrase}`));
 
 if (failures.length) {
   console.error('Community moderation contract failed:\n- ' + failures.join('\n- '));

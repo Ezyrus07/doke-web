@@ -35,11 +35,15 @@
       const reports = await client.from('professional_portfolio_reports').select('post_id, reason, created_at')
         .is('resolved_at', null).order('created_at').limit(50);
       if (reports.error) throw reports.error;
-      if (!reports.data.length) return empty(list, 'Nenhuma denúncia em aberto.');
+      const community = await client.rpc('list_community_post_reports');
+      if (community.error) throw community.error;
+      if (!reports.data.length && !community.data.length) return empty(list, 'Nenhuma denúncia em aberto.');
       const byPost = Map.groupBy(reports.data, (report) => report.post_id);
-      const posts = await client.from('professional_portfolio_posts').select('*')
-        .in('id', [...byPost.keys()]);
+      const posts = reports.data.length
+        ? await client.from('professional_portfolio_posts').select('*').in('id', [...byPost.keys()])
+        : { data: [] };
       if (posts.error) throw posts.error;
+      const communityCards = community.data.map((report) => communityCard(client, report));
       const cards = await Promise.all(posts.data.map(async (post) => {
         const card = node('article', 'admin-list-item');
         const reasons = byPost.get(post.id);
@@ -79,10 +83,42 @@
         card.append(actions);
         return card;
       }));
-      list.replaceChildren(...cards);
+      list.replaceChildren(...communityCards, ...cards);
     } catch {
       empty(list, 'Não foi possível carregar as denúncias.');
     }
+  }
+
+  // Denúncia de publicação de comunidade: texto, autor e motivo bastam para decidir.
+  function communityCard(client, report) {
+    const card = node('article', 'admin-list-item');
+    card.append(
+      node('h3', 'admin-list-item__title', report.body),
+      node('p', 'admin-list-item__copy', 'Comunidade: ' + report.community_name + (report.author_username ? ' · autor @' + report.author_username : '')),
+      node('p', 'admin-list-item__copy', 'Motivo: ' + report.reason)
+    );
+    const actions = node('div', 'admin-list-item__actions');
+    for (const [label, hide, style] of [['Ocultar publicação', true, 'danger'], ['Ignorar denúncia', false, 'tonal']]) {
+      const button = node('button', 'doke-btn doke-btn--sm doke-btn--' + style, label);
+      button.type = 'button';
+      button.addEventListener('click', () => resolveCommunity(client, report.report_id, hide, button));
+      actions.append(button);
+    }
+    card.append(actions);
+    return card;
+  }
+
+  async function resolveCommunity(client, reportId, hide, button) {
+    if (hide && !await root.DokeDialog.confirm('Ela deixa de aparecer na comunidade.',
+      { title: 'Ocultar publicação?', confirmText: 'Ocultar', danger: true })) return;
+    button.disabled = true;
+    const { error } = await client.rpc('resolve_community_post_report', { p_report_id: reportId, p_hide: hide });
+    if (error) {
+      button.disabled = false;
+      root.DokeDialog?.alert?.('Não foi possível concluir. Tente novamente.', { title: 'Denúncias' });
+      return;
+    }
+    render();
   }
 
   async function resolve(client, postId, hide, button) {
