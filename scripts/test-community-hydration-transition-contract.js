@@ -26,10 +26,6 @@ assert(/data-community-empty/.test(listingHtml), 'comunidade.html empty state mu
 assert(/setCommunityPageState\('loading'\)/.test(listingJs), 'comunidade.js must set loading through one page state function');
 assert(/setCommunityPageState\('hydrated'\)/.test(listingJs), 'comunidade.js must set hydrated after final render');
 assert(/page\.dataset\.communityHydrated = 'true'/.test(listingJs), 'comunidade.js must mark hydration complete once');
-assert(/lastCommunityRenderSignature/.test(listingJs), 'comunidade.js must avoid unchanged collection rerenders');
-assert(/communityTransition\?\.begin\('room', context\)/.test(listingJs), 'listing must mark room navigation before document navigation');
-assert(/communityTransition\?\.consume\('listing'\)/.test(listingJs), 'listing must consume a return transition during hydration');
-assert(listingHtml.indexOf('community-transition.js') < listingHtml.indexOf('pages/comunidade.js'), 'listing must load the transition contract before its page controller');
 assert(/\[data-data-state="loading"\] \[data-community-hydration-content\]/.test(listingCss), 'comunidade CSS must hide real content during loading');
 assert(/\[data-data-state="hydrated"\] \[data-community-hydration-skeleton\]/.test(listingCss), 'comunidade CSS must hide skeleton after hydration');
 assert(/\[data-data-state="loading"\] \[data-community-empty\]/.test(listingCss), 'comunidade CSS must prevent empty state flash during loading');

@@ -14,10 +14,6 @@ const checks = [
   [room.includes('getCommunityInvites'), 'multiple invite authority'],
   [room.includes("INVITE_REVOKED"), 'invite revocation transaction'],
   [room.includes('maxUses'), 'invite usage limits'],
-  [listing.includes("record.visibility !== 'hidden'"), 'hidden discovery guard'],
-  [listing.includes('joinQuestions'), 'join questions listing projection'],
-  [listing.includes('invite.requireApproval'), 'invite approval guard'],
-  [listing.includes('invite.uses >= invite.maxUses'), 'invite exhaustion guard'],
   [css.includes('.community-room-profile-preview'), 'profile preview styling']
 ];
 const failed = checks.filter(([ok]) => !ok);

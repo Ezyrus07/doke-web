@@ -1,0 +1,178 @@
+/* Sala de comunidade: título, ações, publicações e membros. Usa o cartão e os botões padrão. */
+body[data-page="comunidade"] .community-room {
+  display: grid;
+  gap: var(--doke-card-gap, 16px);
+  min-inline-size: 0;
+}
+
+body[data-page="comunidade"] .community-room[hidden] {
+  display: none;
+}
+
+body[data-page="comunidade"] .community-room__header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+body[data-page="comunidade"] .community-room__title h1 {
+  margin: 0;
+  font-size: clamp(1.25rem, 2vw, 1.625rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+body[data-page="comunidade"] .community-room__title p,
+body[data-page="comunidade"] .community-room__about,
+body[data-page="comunidade"] .community-room__code,
+body[data-page="comunidade"] .community-room__empty {
+  margin: 0;
+  color: var(--community-muted, #5b6472);
+}
+
+body[data-page="comunidade"] .community-room__title p {
+  margin-block-start: 4px;
+  font-size: .875rem;
+}
+
+body[data-page="comunidade"] .community-room__about {
+  overflow-wrap: anywhere;
+}
+
+body[data-page="comunidade"] .community-room__code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+body[data-page="comunidade"] .community-room__code strong {
+  color: var(--community-ink, #0f172a);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .12em;
+}
+
+body[data-page="comunidade"] .community-room__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
+  gap: var(--doke-card-gap, 16px);
+  align-items: start;
+}
+
+body[data-page="comunidade"] .community-room__feed,
+body[data-page="comunidade"] .community-room__members {
+  display: grid;
+  gap: 12px;
+  padding: var(--doke-card-padding, 16px);
+  min-inline-size: 0;
+}
+
+body[data-page="comunidade"] .community-room__members[hidden] {
+  display: none;
+}
+
+body[data-page="comunidade"] .community-room__members h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+body[data-page="comunidade"] .community-room__members ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+body[data-page="comunidade"] .community-room__composer {
+  display: grid;
+  gap: 8px;
+  justify-items: end;
+}
+
+body[data-page="comunidade"] .community-room__composer textarea {
+  inline-size: 100%;
+}
+
+body[data-page="comunidade"] .community-room__posts {
+  display: grid;
+  gap: 12px;
+}
+
+body[data-page="comunidade"] .community-room__post {
+  display: grid;
+  gap: 6px;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--community-border, #e2e8f0);
+}
+
+body[data-page="comunidade"] .community-room__post:first-child {
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+body[data-page="comunidade"] .community-room__post header,
+body[data-page="comunidade"] .community-room__member {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+body[data-page="comunidade"] .community-room__post time,
+body[data-page="comunidade"] .community-room__member-role {
+  color: var(--community-muted, #5b6472);
+  font-size: .8125rem;
+}
+
+body[data-page="comunidade"] .community-room__post header .doke-btn {
+  margin-inline-start: auto;
+}
+
+body[data-page="comunidade"] .community-room__post p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+body[data-page="comunidade"] .community-room__member-name {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body[data-page="comunidade"] .community-room__member-role {
+  margin-inline-start: auto;
+}
+
+body[data-page="comunidade"] .community-room__avatar {
+  flex: none;
+  inline-size: 32px;
+  block-size: 32px;
+  overflow: hidden;
+}
+
+body[data-page="comunidade"] .community-room__avatar img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 760px) {
+  body[data-page="comunidade"] .community-room__header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body[data-page="comunidade"] .community-room__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Quem tem display próprio não pode ignorar o atributo hidden: a sala troca de lugar com a lista. */
+body[data-page="comunidade"] .community-room [hidden],
+body[data-page="comunidade"] [data-community-list-view][hidden],
+body[data-page="comunidade"] .communities-mobile-header[hidden] {
+  display: none;
+}

@@ -1,0 +1,67 @@
+/* Comunidades. A autoridade é o servidor: lista, criação, entrada por código e publicações passam pelas
+   funções public.list_communities, create_community, join_community_by_code, list_community_members e
+   list_community_posts; entrar numa aberta, sair e publicar usam as tabelas, protegidas por RLS. */
+(function (root) {
+  'use strict';
+
+  const client = () => root.DokeSupabase.getClient();
+
+  async function viewerId() {
+    const api = root.DokeSupabase?.getClient();
+    if (!api) return '';
+    const { data } = await api.auth.getSession();
+    return data?.session?.user?.id || '';
+  }
+
+  async function call(name, args) {
+    const { data, error } = await client().rpc(name, args);
+    if (error) throw error;
+    return data;
+  }
+
+  const list = ({ search = '', category = '', scope = 'all', id = null, limit = 24, offset = 0 } = {}) => call('list_communities', {
+    p_search: search || null, p_category: category || null, p_scope: scope, p_id: id, p_limit: limit, p_offset: offset
+  });
+
+  const create = ({ name, description = '', visibility, category }) => call('create_community', {
+    p_name: name, p_description: description, p_visibility: visibility, p_category: category, p_city: null, p_state: null
+  });
+
+  const joinByCode = (code) => call('join_community_by_code', { p_code: code });
+  const members = (communityId) => call('list_community_members', { p_community_id: communityId, p_limit: 50 });
+  const posts = (communityId, before = null) => call('list_community_posts', { p_community_id: communityId, p_limit: 30, p_before: before });
+
+  async function joinOpen(communityId) {
+    const { error } = await client().from('community_members').insert({ community_id: communityId, user_id: await viewerId(), role: 'member' });
+    // Já ser membro (outra aba) não é erro.
+    if (error && error.code !== '23505') throw error;
+  }
+
+  async function leave(communityId) {
+    const { error } = await client().from('community_members').delete().eq('community_id', communityId).eq('user_id', await viewerId());
+    if (error) throw error;
+  }
+
+  async function publish(communityId, body) {
+    const { error } = await client().from('community_posts').insert({
+      community_id: communityId, author_id: await viewerId(), body: String(body || '').trim(), status: 'published'
+    });
+    if (error) throw error;
+  }
+
+  async function removePost(postId) {
+    const { error } = await client().from('community_posts').delete().eq('id', postId);
+    if (error) throw error;
+  }
+
+  // Só dono e moderadores enxergam o código (RLS em community_invite_codes).
+  async function inviteCode(communityId) {
+    const { data, error } = await client().from('community_invite_codes').select('code').eq('community_id', communityId).maybeSingle();
+    if (error) throw error;
+    return data?.code || '';
+  }
+
+  root.DokeCommunityRepository = Object.freeze({
+    viewerId, list, create, joinByCode, joinOpen, leave, members, posts, publish, removePost, inviteCode
+  });
+})(window);
