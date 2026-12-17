@@ -556,9 +556,10 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const canModerate = item.my_role === 'owner' || item.my_role === 'moderator';
     roomNode('[data-community-room-posts]').innerHTML = rows.map((row) => `
       <article class="community-room__post" data-community-post-id="${escapeHtml(row.id)}"${row.pinned ? ' data-pinned="true"' : ''}>
+        <span class="community-room__avatar doke-avatar" aria-hidden="true">${row.author_avatar ? `<img alt="" loading="lazy" src="${escapeHtml(row.author_avatar)}">` : escapeHtml(initials(personName(row)))}</span>
+        <div class="community-room__bubble">
         ${row.pinned ? '<span class="community-room__pinned">Fixada</span>' : ''}
         <header>
-          <span class="community-room__avatar doke-avatar" aria-hidden="true">${row.author_avatar ? `<img alt="" loading="lazy" src="${escapeHtml(row.author_avatar)}">` : escapeHtml(initials(personName(row)))}</span>
           <strong>${escapeHtml(personName(row))}</strong>
           <time datetime="${escapeHtml(row.created_at)}">${escapeHtml(formatDate(row.created_at))}</time>
         </header>
@@ -566,12 +567,13 @@ window.DokeInitCommunity = function DokeInitCommunity() {
         <footer class="community-room__post-actions">
           ${postActions(row, item)}
           <span class="community-room__post-manage">
-            ${(row.author_id === state.viewer || canModerate) ? '<button class="doke-btn doke-btn--ghost" data-community-post-remove type="button">Apagar</button>' : ''}
-            ${canModerate ? `<button class="doke-btn doke-btn--ghost" data-community-post-pin type="button">${row.pinned ? 'Desafixar' : 'Fixar'}</button>` : ''}
-            ${(state.viewer && row.author_id !== state.viewer) ? '<button class="doke-btn doke-btn--ghost" data-community-post-report type="button">Denunciar</button>' : ''}
+            ${(row.author_id === state.viewer || canModerate) ? '<button class="doke-btn doke-btn--ghost doke-btn--sm" data-community-post-remove type="button">Apagar</button>' : ''}
+            ${canModerate ? `<button class="doke-btn doke-btn--ghost doke-btn--sm" data-community-post-pin type="button">${row.pinned ? 'Desafixar' : 'Fixar'}</button>` : ''}
+            ${(state.viewer && row.author_id !== state.viewer) ? '<button class="doke-btn doke-btn--ghost doke-btn--sm" data-community-post-report type="button">Denunciar</button>' : ''}
           </span>
         </footer>
         <div class="community-room__comments" data-community-comments hidden></div>
+        </div>
       </article>`).join('');
     state.openComments.forEach((postId) => { if (rows.some((row) => row.id === postId)) loadComments(postId); });
     roomNode('[data-community-room-posts-empty]').hidden = rows.length > 0;

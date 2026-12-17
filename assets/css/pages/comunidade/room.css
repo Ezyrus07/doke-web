@@ -158,7 +158,16 @@ body[data-page="comunidade"] .community-room__details-header {
 
 body[data-page="comunidade"] .community-room__details-header h2 {
   margin: 0;
-  font-size: 1rem;
+  color: #2164a5;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+body[data-page="comunidade"] .community-room__details-header .doke-close-button svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 
 body[data-page="comunidade"] .community-room__details-actions {
@@ -445,21 +454,25 @@ body[data-page="comunidade"] .community-room__code {
 }
 
 body[data-page="comunidade"] .community-room__code {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 6px 6px 12px;
-  border: 1px solid var(--community-border, #e2e8f0);
-  border-radius: var(--radius-pill, 999px);
-  font-size: .8125rem;
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #f2f8ff;
+  font-size: .75rem;
 }
 
 body[data-page="comunidade"] .community-room__code strong {
-  color: var(--community-ink, #10233f);
-  font-size: .9375rem;
+  color: #073264;
+  font-size: 1.125rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: .12em;
+}
+
+body[data-page="comunidade"] .community-room__code-actions {
+  display: flex;
+  gap: 6px;
+  margin-inline-start: -10px;
 }
 
 body[data-page="comunidade"] .community-room__empty {
@@ -468,7 +481,9 @@ body[data-page="comunidade"] .community-room__empty {
 
 body[data-page="comunidade"] .community-room__members h3 {
   margin: 0;
-  font-size: 1rem;
+  color: #073264;
+  font-size: .78rem;
+  font-weight: 800;
 }
 
 body[data-page="comunidade"] .community-room__members ul {
@@ -484,16 +499,37 @@ body[data-page="comunidade"] .community-room__posts {
   gap: 12px;
 }
 
+/* Cada publicação é uma bolha como no Mensagens: avatar ao lado, autor e hora no topo, texto e ações dentro. */
+body[data-page="comunidade"] .community-room__post {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+}
+
+body[data-page="comunidade"] .community-room__bubble {
+  display: grid;
+  gap: 4px;
+  min-inline-size: 0;
+  padding: 10px 14px;
+  border-radius: 20px;
+  background: #fff;
+  color: #073264;
+}
+
 body[data-page="comunidade"] .community-room__post .doke-btn--ghost {
+  background: transparent;
+  color: #2167ae;
+}
+
+body[data-page="comunidade"] .community-room__post .doke-btn--ghost:hover {
   background: #f2f8ff;
 }
 
-body[data-page="comunidade"] .community-room__post {
-  display: grid;
-  gap: 8px;
-  padding: 14px 16px;
-  border-radius: 20px;
-  background: #fff;
+body[data-page="comunidade"] .community-room__post header strong {
+  color: #143b68;
+  font-size: .875rem;
+  font-weight: 800;
 }
 
 body[data-page="comunidade"] .community-room__post header,
@@ -506,8 +542,8 @@ body[data-page="comunidade"] .community-room__member {
 
 body[data-page="comunidade"] .community-room__post time,
 body[data-page="comunidade"] .community-room__member-role {
-  color: var(--community-muted, #5b6472);
-  font-size: .8125rem;
+  color: #5f7691;
+  font-size: .75rem;
 }
 
 body[data-page="comunidade"] .community-room__post-manage {
@@ -524,7 +560,11 @@ body[data-page="comunidade"] .community-room__post p {
 }
 
 body[data-page="comunidade"] .community-room__member-name {
+  flex: 1;
   min-inline-size: 0;
+  color: #143b68;
+  font-size: .875rem;
+  font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -532,7 +572,6 @@ body[data-page="comunidade"] .community-room__member-name {
 
 body[data-page="comunidade"] .community-room__member-role {
   flex: none;
-  margin-inline-start: auto;
   white-space: nowrap;
 }
 
