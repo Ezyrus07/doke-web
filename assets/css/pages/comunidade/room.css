@@ -629,3 +629,44 @@ body[data-page="comunidade"] .community-room__pinned {
     display: none;
   }
 }
+
+/* Celular: a caixa de escrever fica fixa logo acima do menu de baixo, também com muitas publicações.
+   Não dá para usar position: sticky: o CSS global põe overflow-x: hidden em html e body (responsive-foundation.css),
+   o body vira o contêiner de rolagem e o sticky nunca gruda. A altura do menu vem de --bottom-nav-height;
+   o espaço no fim da lista já existe: o contêiner da página deixa 200px livres abaixo da sala. */
+@media (max-width: 760px) {
+  body[data-page="comunidade"] .community-room__composer {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: calc(var(--bottom-nav-height, 66px) + 8px + env(safe-area-inset-bottom, 0px));
+    z-index: 1;
+    padding-inline: 14px;
+  }
+
+  /* Com a gaveta de detalhes aberta ela cobre a sala; a caixa de escrever não pode aparecer por baixo. */
+  body[data-page="comunidade"] .community-room__panes:has(.community-room__details:not([hidden])) .community-room__composer {
+    display: none;
+  }
+
+  /* Com 82% da largura as quatro ações quebravam em duas linhas; no celular o balão usa o que sobra ao lado do avatar. */
+  body[data-page="comunidade"] .community-room__post {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+}
+
+/* Celular e tablet são de toque: Curtir, Comentar, Apagar e Fixar mantêm o texto pequeno, com área de toque de 44px. */
+@media (max-width: 1023px) {
+  body[data-page="comunidade"] .community-room__post-actions {
+    gap: 4px;
+  }
+
+  body[data-page="comunidade"] .community-room__post-manage {
+    gap: 0;
+  }
+
+  body[data-page="comunidade"] .community-room__post-actions .doke-btn {
+    min-block-size: 44px;
+    padding-inline: 8px;
+  }
+}
