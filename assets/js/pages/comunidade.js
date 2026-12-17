@@ -570,19 +570,28 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     roomNode('.community-room__members').hidden = !data.item.is_member;
   };
 
+  const ROOM_RELOAD_RETRY_DELAYS = [800, 1600];
+
   async function openRoom(id, { push = true } = {}) {
     if (!id || !isCurrent()) return;
     setRoomFeedback('');
-    let data;
-    try {
-      data = await loadRoom(id);
-      // Ao abrir direto pelo endereço, a sessão pode chegar um instante depois: uma segunda tentativa evita dizer que a comunidade não existe.
-      if (!data && state.viewer && !push) {
-        await new Promise((resolve) => window.setTimeout(resolve, 800));
+    let data = null;
+    let failed = false;
+    // Ao recarregar a página a sessão pode chegar um instante depois e o servidor pode falhar uma vez:
+    // tentar de novo evita cair no menu ou dizer que a comunidade não existe. Abrir pelo clique tenta uma vez só.
+    const retries = push ? [] : ROOM_RELOAD_RETRY_DELAYS;
+    for (let attempt = 0; attempt <= retries.length && !data; attempt += 1) {
+      if (attempt) await new Promise((resolve) => window.setTimeout(resolve, retries[attempt - 1]));
+      if (!isCurrent()) return;
+      try {
         data = await loadRoom(id);
+        failed = false;
+      } catch (error) {
+        failed = true;
+        console.warn('[DokeCommunity] Room failed.', error);
       }
-    } catch (error) {
-      console.warn('[DokeCommunity] Room failed.', error);
+    }
+    if (failed) {
       toast('Não foi possível abrir a comunidade.');
       return;
     }
@@ -1040,7 +1049,12 @@ window.DokeInitCommunity = function DokeInitCommunity() {
 
   retryButton?.addEventListener('click', loadListing);
   document.addEventListener('doke:auth-session-change', () => {
-    repository.viewerId().then((viewer) => { state.viewer = viewer; refreshListing(); });
+    repository.viewerId().then((viewer) => {
+      state.viewer = viewer;
+      refreshListing();
+      // Sessão que chega depois do carregamento: se o endereço aponta para uma sala que não abriu, abre agora.
+      if (viewer && roomView.hidden && new URLSearchParams(window.location.search).has('c')) openRoomFromUrl();
+    });
   }, { signal });
   loadListing();
 };
