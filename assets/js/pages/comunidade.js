@@ -42,7 +42,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     ? document.querySelector('[data-community-document-preloader]')
     : null;
 
-  const state = { filter: 'all', search: '', offset: 0, discover: [], mine: [], hasMore: false, viewer: '', room: null, members: [], posts: [], token: 0 };
+  const state = { filter: 'all', search: '', offset: 0, discover: [], mine: [], hasMore: false, viewer: '', room: null, members: [], posts: [], openComments: new Set(), token: 0 };
   const lifecycleController = new AbortController();
   const { signal } = lifecycleController;
   document.addEventListener('doke:route-leaving', () => lifecycleController.abort(), { once: true });
@@ -321,6 +321,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     if (/DOKE_COMMUNITY_LIMIT|54000/.test(text)) return 'Você já criou 5 comunidades. Esse é o limite por enquanto.';
     if (/DOKE_COMMUNITY_INVALID_NAME/.test(text)) return 'O nome precisa ter entre 3 e 60 caracteres.';
     if (/DOKE_COMMUNITY_ALREADY_REPORTED/.test(text)) return 'Você já denunciou essa publicação. Estamos analisando.';
+    if (/DOKE_COMMUNITY_INVALID_COMMENT/.test(text)) return 'O comentário precisa ter entre 1 e 500 caracteres.';
     if (/DOKE_COMMUNITY_INVALID_REASON/.test(text)) return 'Conte o motivo em pelo menos 5 letras.';
     if (/DOKE_COMMUNITY_BANNED/.test(text)) return 'Você não pode entrar nesta comunidade.';
     if (/DOKE_COMMUNITY_INVALID_TARGET|DOKE_COMMUNITY_INVALID_ROLE/.test(text)) return 'Essa ação não vale para essa pessoa.';
@@ -459,6 +460,41 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       </li>`).join('');
   };
 
+  const likeLabel = (row) => (row.like_count ? `Curtir · ${row.like_count}` : 'Curtir');
+  const commentLabel = (row) => (row.comment_count ? `Comentar · ${row.comment_count}` : 'Comentar');
+  // Quem não é membro só lê: sem botões, só a contagem.
+  const postActions = (row, item) => (item.is_member
+    ? `<button class="doke-btn doke-btn--ghost doke-btn--sm" aria-pressed="${row.liked_by_me ? 'true' : 'false'}" data-community-post-like type="button">${likeLabel(row)}</button>
+       <button class="doke-btn doke-btn--ghost doke-btn--sm" data-community-post-comments type="button">${commentLabel(row)}</button>`
+    : `<span>${row.like_count || 0} curtidas</span><span>${row.comment_count || 0} comentários</span>`);
+
+  const commentHtml = (row, item) => `
+    <div class="community-room__comment" data-community-comment-id="${escapeHtml(row.id)}">
+      <strong>${escapeHtml(personName(row))}</strong>
+      <span>${escapeHtml(row.body)}</span>
+      ${(row.author_id === state.viewer || item.my_role === 'owner' || item.my_role === 'moderator') ? '<button class="doke-btn doke-btn--link" data-community-comment-remove type="button">Apagar</button>' : ''}
+    </div>`;
+
+  async function loadComments(postId) {
+    const post = roomNode(`[data-community-post-id="${postId}"]`);
+    if (!post || !state.room) return;
+    const box = post.querySelector('[data-community-comments]');
+    let rows = [];
+    try { rows = await repository.comments(postId); } catch (error) { console.warn('[DokeCommunity]', error); return; }
+    box.innerHTML = rows.map((row) => commentHtml(row, state.room)).join('') + (state.room.is_member
+      ? `<form class="community-room__comment-form" data-community-comment-form novalidate>
+          <label class="sr-only" for="comment-${escapeHtml(postId)}">Escreva um comentário</label>
+          <input class="doke-input" id="comment-${escapeHtml(postId)}" maxlength="500" name="body" placeholder="Escreva um comentário" autocomplete="off" type="text">
+          <button class="doke-btn doke-btn--primary doke-btn--sm" type="submit">Enviar</button>
+        </form>` : '');
+    box.hidden = false;
+    const mine = state.posts.find((row) => row.id === postId);
+    if (mine) {
+      mine.comment_count = rows.length;
+      post.querySelector('[data-community-post-comments]')?.replaceChildren(commentLabel(mine));
+    }
+  }
+
   const POSTS_PAGE = 30;
   const paintPosts = (rows, item, { more = rows.length >= POSTS_PAGE } = {}) => {
     state.posts = rows;
@@ -474,7 +510,12 @@ window.DokeInitCommunity = function DokeInitCommunity() {
           ${(state.viewer && row.author_id !== state.viewer) ? '<button class="doke-btn doke-btn--ghost" data-community-post-report type="button">Denunciar</button>' : ''}
         </header>
         <p>${escapeHtml(row.body)}</p>
+        <footer class="community-room__post-actions">
+          ${postActions(row, item)}
+        </footer>
+        <div class="community-room__comments" data-community-comments hidden></div>
       </article>`).join('');
+    state.openComments.forEach((postId) => { if (rows.some((row) => row.id === postId)) loadComments(postId); });
     roomNode('[data-community-room-posts-empty]').hidden = rows.length > 0;
   };
 
@@ -768,6 +809,66 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       submit.disabled = false;
     }
   });
+  roomNode('[data-community-room-posts]').addEventListener('click', async (event) => {
+    const post = event.target.closest('[data-community-post-id]');
+    if (!post) return;
+    const postId = post.dataset.communityPostId;
+    const like = event.target.closest('[data-community-post-like]');
+    if (like) {
+      like.disabled = true;
+      try {
+        const liked = await repository.toggleLike(postId);
+        const row = state.posts.find((item) => item.id === postId);
+        row.liked_by_me = liked;
+        row.like_count = Math.max(0, row.like_count + (liked ? 1 : -1));
+        like.setAttribute('aria-pressed', String(liked));
+        like.textContent = likeLabel(row);
+      } catch (error) {
+        console.warn('[DokeCommunity]', error);
+        setRoomFeedback(friendlyError(error));
+      } finally {
+        like.disabled = false;
+      }
+      return;
+    }
+    if (event.target.closest('[data-community-post-comments]')) {
+      const box = post.querySelector('[data-community-comments]');
+      if (!box.hidden) { box.hidden = true; state.openComments.delete(postId); return; }
+      state.openComments.add(postId);
+      await loadComments(postId);
+      return;
+    }
+    const removeComment = event.target.closest('[data-community-comment-remove]');
+    if (removeComment) {
+      removeComment.disabled = true;
+      try {
+        await repository.removeComment(removeComment.closest('[data-community-comment-id]').dataset.communityCommentId);
+        await loadComments(postId);
+      } catch (error) {
+        console.warn('[DokeCommunity]', error);
+        setRoomFeedback(friendlyError(error));
+        removeComment.disabled = false;
+      }
+    }
+  });
+  roomNode('[data-community-room-posts]').addEventListener('submit', async (event) => {
+    const form = event.target.closest('[data-community-comment-form]');
+    if (!form) return;
+    event.preventDefault();
+    const body = form.elements.body.value.trim();
+    if (!body) return;
+    const postId = form.closest('[data-community-post-id]').dataset.communityPostId;
+    form.querySelector('[type="submit"]').disabled = true;
+    try {
+      await repository.addComment(postId, body);
+      await loadComments(postId);
+    } catch (error) {
+      console.warn('[DokeCommunity]', error);
+      setRoomFeedback(friendlyError(error));
+      form.querySelector('[type="submit"]').disabled = false;
+    }
+  });
+
   let reportedPost = null;
   reportForm?.addEventListener('submit', (event) => {
     event.preventDefault();

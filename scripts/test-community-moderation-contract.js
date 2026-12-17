@@ -17,6 +17,9 @@ const reportTest = read('supabase/tests/048_communities_report_transfer_validati
 const reviewMigration = read('supabase/migrations/20261217210000_community_report_review.sql');
 const reviewTest = read('supabase/tests/049_community_report_review_validation.sql');
 const adminReports = read('assets/js/pages/admin-publication-reports.js');
+const socialMigration = read('supabase/migrations/20261217220000_community_comments_likes.sql');
+const socialTest = read('supabase/tests/050_community_comments_likes_validation.sql');
+const repositoryCode = read('assets/js/repositories/community-server-repository.js');
 const failures = [];
 const check = (condition, message) => { if (!condition) failures.push(message); };
 
@@ -84,6 +87,19 @@ page.split("addEventListener('click', async (event) =>").slice(1).forEach((segme
 check((reviewMigration.match(/is_site_staff\(auth\.uid\(\)\)/g) || []).length >= 2, 'funções do admin sem checagem de equipe');
 ['nao-equipe listou denuncias', 'nao-equipe decidiu', 'ignorar escondeu a publicacao', 'decidiu duas vezes', 'publicacao oculta ainda aparece na sala']
   .forEach((phrase) => check(reviewTest.includes(phrase), `teste 049 sem o caso: ${phrase}`));
+
+// Comentários e curtidas: tabelas sem acesso direto, tudo por funções que conferem quem é membro.
+check(/alter table public\.community_post_comments enable row level security/.test(socialMigration), 'comentários sem RLS');
+check(/alter table public\.community_post_likes enable row level security/.test(socialMigration), 'curtidas sem RLS');
+check(/revoke all on public\.community_post_comments from anon, authenticated/.test(socialMigration), 'comentários com acesso direto');
+['toggle_community_post_like', 'add_community_comment', 'list_community_comments', 'delete_community_comment'].forEach((name) => {
+  check(socialMigration.includes(`function public.${name}`), `migração sem ${name}`);
+  check(new RegExp(`'${name}'`).test(repositoryCode), `repositório sem ${name}`);
+});
+['estranho curtiu', 'estranho comentou', 'comentarios da privada vazaram', 'comentario vazio aceito', 'comentario longo aceito', 'estranho apagou comentario', 'gestor nao apagou']
+  .forEach((phrase) => check(socialTest.includes(phrase), `teste 050 sem o caso: ${phrase}`));
+check(page.includes('data-community-post-like') && page.includes('data-community-comment-form'), 'tela sem curtir e comentar');
+check(page.includes('item.is_member'), 'tela mostra botões a quem não é membro');
 
 if (failures.length) {
   console.error('Community moderation contract failed:\n- ' + failures.join('\n- '));

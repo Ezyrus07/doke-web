@@ -240,3 +240,41 @@ body[data-page="comunidade"] .community-room__more {
   justify-self: center;
   margin-block-start: 12px;
 }
+
+body[data-page="comunidade"] .community-room__post-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-block-start: 8px;
+  color: var(--community-muted, #5b6472);
+  font-size: .8125rem;
+}
+
+body[data-page="comunidade"] .community-room__post-actions [aria-pressed="true"] {
+  color: var(--color-primary, #1d4f8c);
+  font-weight: 700;
+}
+
+body[data-page="comunidade"] .community-room__comments {
+  display: grid;
+  gap: 8px;
+  margin-block-start: 8px;
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid var(--community-border, #e2e8f0);
+}
+
+body[data-page="comunidade"] .community-room__comment {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+
+body[data-page="comunidade"] .community-room__comment-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
