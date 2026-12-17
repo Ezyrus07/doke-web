@@ -1,6 +1,7 @@
 /* Comunidades. A autoridade é o servidor: lista, criação, entrada por código e publicações passam pelas
    funções public.list_communities, create_community, join_community_by_code, list_community_members e
-   list_community_posts; entrar numa aberta, sair e publicar usam as tabelas, protegidas por RLS. */
+   list_community_posts; entrar numa aberta, sair e publicar usam as tabelas, protegidas por RLS.
+   A capa fica no bucket privado community-covers; a lista devolve cover_url (link assinado temporário). */
 (function (root) {
   'use strict';
 
@@ -19,9 +20,58 @@
     return data;
   }
 
-  const list = ({ search = '', category = '', scope = 'all', id = null, limit = 24, offset = 0 } = {}) => call('list_communities', {
+  const COVER_BUCKET = 'community-covers';
+  const COVER_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+  const COVER_MAX_BYTES = 5 * 1024 * 1024;
+  const COVER_URL_SECONDS = 3600;
+
+  // Um único pedido assina todas as capas da página; se falhar, a comunidade só fica sem capa.
+  async function withCoverUrls(items) {
+    const paths = [...new Set((items || []).map((item) => item.cover_path).filter(Boolean))];
+    if (!paths.length) return items;
+    const urls = new Map();
+    try {
+      const { data } = await client().storage.from(COVER_BUCKET).createSignedUrls(paths, COVER_URL_SECONDS);
+      (data || []).forEach((entry) => { if (entry.signedUrl && entry.path) urls.set(entry.path, entry.signedUrl); });
+    } catch (error) {
+      console.warn('[DokeCommunity] capa indisponível', error);
+    }
+    return items.map((item) => ({ ...item, cover_url: urls.get(item.cover_path) || '' }));
+  }
+
+  const list = async ({ search = '', category = '', scope = 'all', id = null, limit = 24, offset = 0 } = {}) => withCoverUrls(await call('list_communities', {
     p_search: search || null, p_category: category || null, p_scope: scope, p_id: id, p_limit: limit, p_offset: offset
-  });
+  }));
+
+  // Devolve o motivo da recusa em português, ou '' se o arquivo serve como capa.
+  const coverProblem = (file) => {
+    if (!file) return 'Escolha uma imagem.';
+    if (!COVER_TYPES.includes(file.type)) return 'Use uma imagem JPG, PNG ou WebP.';
+    if (file.size > COVER_MAX_BYTES) return 'A imagem pode ter no máximo 5 MB.';
+    return '';
+  };
+
+  // file = arquivo novo; file = null remove a capa. O arquivo antigo é apagado depois que o banco troca o caminho.
+  async function setCover(communityId, file) {
+    const bucket = client().storage.from(COVER_BUCKET);
+    let path = null;
+    if (file) {
+      const problem = coverProblem(file);
+      if (problem) throw new Error('DOKE_COMMUNITY_INVALID_COVER ' + problem);
+      path = communityId + '/' + root.crypto.randomUUID();
+      const { error } = await bucket.upload(path, file, { contentType: file.type, upsert: false });
+      if (error) throw error;
+    }
+    let previous = null;
+    try {
+      previous = await call('set_community_cover', { p_community_id: communityId, p_path: path });
+    } catch (error) {
+      if (path) await bucket.remove([path]).catch(() => {});
+      throw error;
+    }
+    if (previous && previous !== path) await bucket.remove([previous]).catch(() => {});
+    return path;
+  }
 
   const create = ({ name, description = '', visibility, category }) => call('create_community', {
     p_name: name, p_description: description, p_visibility: visibility, p_category: category, p_city: null, p_state: null
@@ -80,7 +130,7 @@
   const removeComment = (commentId) => call('delete_community_comment', { p_comment_id: commentId });
 
   root.DokeCommunityRepository = Object.freeze({
-    viewerId, list, create, joinByCode, joinOpen, leave, members, posts, publish, removePost, inviteCode,
+    viewerId, list, coverProblem, setCover, create, joinByCode, joinOpen, leave, members, posts, publish, removePost, inviteCode,
     removeMember, setRole, rotateCode, bans, unban, update, remove, reportPost, transfer, pinPost, toggleLike, addComment, comments, removeComment
   });
 })(window);

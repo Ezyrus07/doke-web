@@ -98,10 +98,11 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   /* ---------- lista ---------- */
   const memberLabel = (count) => `${count} ${Number(count) === 1 ? 'membro' : 'membros'}`;
   const visibilityLabel = (item) => (item.visibility === 'public' ? 'Aberta' : 'Só com código');
+  const coverImage = (item) => (item.cover_url ? `<img alt="" loading="lazy" src="${escapeHtml(item.cover_url)}">` : '');
 
   const discoverCard = (item) => `
     <article class="community-card community-discover-card doke-card doke-community-card" data-community-discover-card data-community-card data-community-id="${escapeHtml(item.id)}">
-      <div class="community-card__cover"><span class="community-card__cover-badge">${escapeHtml(CATEGORY_LABELS[item.category] || 'Comunidade')}</span></div>
+      <div class="community-card__cover">${coverImage(item)}<span class="community-card__cover-badge">${escapeHtml(CATEGORY_LABELS[item.category] || 'Comunidade')}</span></div>
       <div class="community-card__body">
         <div class="community-card__head"><h2>${escapeHtml(item.name)}</h2></div>
         <p>${escapeHtml(item.description || 'Comunidade aberta para novos participantes.')}</p>
@@ -113,6 +114,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
 
   const mineCard = (item) => `
     <article class="community-continue-card doke-card doke-community-card" data-community-card data-community-id="${escapeHtml(item.id)}" data-card-kind="community">
+      ${coverImage(item)}
       <div class="community-continue-card__content">
         <span class="community-pill doke-chip">${escapeHtml(CATEGORY_LABELS[item.category] || 'Comunidade')}</span>
         <h3>${escapeHtml(item.name)}</h3>
@@ -324,6 +326,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     if (/DOKE_COMMUNITY_CODE_INVALID|P0002/.test(text)) return 'Não encontramos uma comunidade com esse código.';
     if (/DOKE_COMMUNITY_LIMIT|54000/.test(text)) return 'Você já criou 5 comunidades. Esse é o limite por enquanto.';
     if (/DOKE_COMMUNITY_INVALID_NAME/.test(text)) return 'O nome precisa ter entre 3 e 60 caracteres.';
+    if (/DOKE_COMMUNITY_INVALID_COVER|maximum allowed size|mime type|payload too large/i.test(text)) return 'Essa imagem não pode ser a capa. Use JPG, PNG ou WebP de até 5 MB.';
     if (/DOKE_COMMUNITY_ALREADY_REPORTED/.test(text)) return 'Você já denunciou essa publicação. Estamos analisando.';
     if (/DOKE_COMMUNITY_INVALID_COMMENT/.test(text)) return 'O comentário precisa ter entre 1 e 500 caracteres.';
     if (/DOKE_COMMUNITY_INVALID_REASON/.test(text)) return 'Conte o motivo em pelo menos 5 letras.';
@@ -437,6 +440,10 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     find('[data-community-sidebar-name]').textContent = item.name;
     find('[data-community-sidebar-meta]').textContent = memberLabel(item.member_count);
     find('[data-community-sidebar-avatar]').textContent = initials(item.name);
+    const sidebarCover = find('[data-community-sidebar-cover]');
+    const sidebarCoverImage = find('[data-community-sidebar-cover-image]');
+    sidebarCover.hidden = !item.cover_url;
+    if (item.cover_url) sidebarCoverImage.src = item.cover_url; else sidebarCoverImage.removeAttribute('src');
     const about = roomNode('[data-community-room-description]');
     about.textContent = item.description || '';
     about.hidden = !item.description;
@@ -698,12 +705,60 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     }
   });
 
+  // Capa: a escolha só vale ao salvar; Cancelar descarta.
+  const coverImageNode = editForm?.querySelector('[data-community-cover-image]');
+  const coverEmpty = editForm?.querySelector('[data-community-cover-empty]');
+  const coverInput = editForm?.querySelector('[data-community-cover-input]');
+  const coverAction = editForm?.querySelector('[data-community-cover-action]');
+  const coverRemove = editForm?.querySelector('[data-community-cover-remove]');
+  let coverChange = null;
+  let coverPreview = '';
+  const paintCoverField = (url) => {
+    coverImageNode.hidden = !url;
+    if (url) coverImageNode.src = url; else coverImageNode.removeAttribute('src');
+    coverEmpty.hidden = Boolean(url);
+    coverRemove.hidden = !url;
+    coverAction.textContent = url ? 'Trocar imagem' : 'Escolher imagem';
+  };
+  const releaseCoverPreview = () => {
+    if (coverPreview) URL.revokeObjectURL(coverPreview);
+    coverPreview = '';
+  };
+  const resetCoverField = () => {
+    releaseCoverPreview();
+    coverChange = null;
+    paintCoverField(state.room?.cover_url || '');
+  };
+
   roomNode('[data-community-room-edit]').addEventListener('click', (event) => {
     openDialog(editModal, event.currentTarget);
     editForm.elements.communityName.value = state.room.name;
     editForm.elements.communityDescription.value = state.room.description || '';
     editForm.elements.communityCategory.value = state.room.category;
     editForm.elements.communityCategory.dispatchEvent(new Event('change', { bubbles: true }));
+    resetCoverField();
+  });
+  editModal?.addEventListener('close', releaseCoverPreview);
+  coverInput?.addEventListener('change', () => {
+    const file = coverInput.files?.[0];
+    if (!file) return;
+    const problem = repository.coverProblem(file);
+    coverInput.value = '';
+    if (problem) {
+      setFeedback(editForm, problem, 'error');
+      return;
+    }
+    setFeedback(editForm, '');
+    releaseCoverPreview();
+    coverPreview = URL.createObjectURL(file);
+    coverChange = { file };
+    paintCoverField(coverPreview);
+  });
+  coverRemove?.addEventListener('click', () => {
+    releaseCoverPreview();
+    coverInput.value = '';
+    coverChange = state.room.cover_path ? { remove: true } : null;
+    paintCoverField('');
   });
   editForm?.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -720,6 +775,16 @@ window.DokeInitCommunity = function DokeInitCommunity() {
         description: editForm.elements.communityDescription.value,
         category: editForm.elements.communityCategory.value
       });
+      if (coverChange) {
+        try {
+          await repository.setCover(state.room.id, coverChange.remove ? null : coverChange.file);
+        } catch (error) {
+          // O texto já foi salvo: mostra o que mudou e deixa a pessoa tentar a capa de novo.
+          await reloadRoom();
+          await refreshListing();
+          throw error;
+        }
+      }
       editModal.close();
       await reloadRoom();
       await refreshListing();

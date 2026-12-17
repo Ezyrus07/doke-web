@@ -294,3 +294,40 @@ body[data-page="comunidade"] .orders-page-header__hero-chip[data-community-creat
   background: var(--doke-state-success-bg-muted, #edf8f4);
   color: var(--doke-state-success-text-status, #22634e);
 }
+
+/* Campo "Capa" do editor da comunidade: prévia na proporção da faixa, ações logo abaixo. */
+.community-cover-field {
+  display: grid;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+.community-cover-field__preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 1;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #eaf3ff;
+  color: #5f7691;
+  font-size: .875rem;
+}
+
+.community-cover-field__preview > img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.community-cover-field__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.community-cover-field > small {
+  color: #5f7691;
+}
