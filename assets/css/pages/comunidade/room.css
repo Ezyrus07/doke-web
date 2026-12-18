@@ -730,7 +730,7 @@ body[data-page="comunidade"] .community-room__pinned {
 }
 
 /* Regras da comunidade: o painel ocupa o lugar da lista de publicações enquanto a sala Regras está aberta. */
-body[data-page="comunidade"] :is(.community-room__rules, .community-room__channels, .community-room__roles) {
+body[data-page="comunidade"] :is(.community-room__rules, .community-room__channels, .community-room__roles, .community-room__reports) {
   display: none;
   min-block-size: 0;
   min-inline-size: 0;
@@ -739,11 +739,12 @@ body[data-page="comunidade"] :is(.community-room__rules, .community-room__channe
 
 body[data-page="comunidade"] .community-room[data-community-room-pane="rules"] .community-room__rules,
 body[data-page="comunidade"] .community-room[data-community-room-pane="channels"] .community-room__channels,
-body[data-page="comunidade"] .community-room[data-community-room-pane="roles"] .community-room__roles {
+body[data-page="comunidade"] .community-room[data-community-room-pane="roles"] .community-room__roles,
+body[data-page="comunidade"] .community-room[data-community-room-pane="reports"] .community-room__reports {
   display: block;
 }
 
-body[data-page="comunidade"] .community-room:is([data-community-room-pane="rules"], [data-community-room-pane="channels"], [data-community-room-pane="roles"]) .community-room__main {
+body[data-page="comunidade"] .community-room:is([data-community-room-pane="rules"], [data-community-room-pane="channels"], [data-community-room-pane="roles"], [data-community-room-pane="reports"]) .community-room__main {
   display: none;
 }
 
@@ -855,11 +856,12 @@ body[data-page="comunidade"] .community-room__rules-link {
   body[data-page="comunidade"] .community-rules__back,
   body[data-page="comunidade"] .community-channels__back,
   body[data-page="comunidade"] .community-roles__back,
+  body[data-page="comunidade"] .community-reports__back,
   body[data-page="comunidade"] .community-room__rules-link {
     display: none;
   }
 
-  body[data-page="comunidade"] :is(.community-rules__title, .community-channels__title, .community-roles__title) {
+  body[data-page="comunidade"] :is(.community-rules__title, .community-channels__title, .community-roles__title, .community-reports__title) {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
@@ -877,20 +879,20 @@ body[data-page="comunidade"] .community-room__rules-link {
 }
 
 /* Canais: o painel de gerenciamento ocupa o lugar da lista de publicações, como o das regras. */
-body[data-page="comunidade"] :is(.community-channels, .community-roles) {
+body[data-page="comunidade"] :is(.community-channels, .community-roles, .community-reports) {
   display: grid;
   gap: 16px;
   max-inline-size: 720px;
   padding: clamp(14px, 2vw, 24px);
 }
 
-body[data-page="comunidade"] :is(.community-channels__title, .community-roles__title) {
+body[data-page="comunidade"] :is(.community-channels__title, .community-roles__title, .community-reports__title) {
   margin: 0;
   color: #143b68;
   font-size: 1.125rem;
 }
 
-body[data-page="comunidade"] :is(.community-channels__list, .community-roles__list) {
+body[data-page="comunidade"] :is(.community-channels__list, .community-roles__list, .community-reports__list) {
   display: grid;
   gap: 10px;
   margin: 0;
@@ -898,7 +900,7 @@ body[data-page="comunidade"] :is(.community-channels__list, .community-roles__li
   list-style: none;
 }
 
-body[data-page="comunidade"] :is(.community-channels__row, .community-roles__row) {
+body[data-page="comunidade"] :is(.community-channels__row, .community-roles__row, .community-reports__row) {
   display: grid;
   gap: 10px;
   padding: 14px 16px;
@@ -914,13 +916,13 @@ body[data-page="comunidade"] :is(.community-channels__check, .community-roles__c
   font-size: .9375rem;
 }
 
-body[data-page="comunidade"] :is(.community-channels__hint, .community-roles__hint) {
+body[data-page="comunidade"] :is(.community-channels__hint, .community-roles__hint, .community-reports__hint) {
   color: var(--community-muted, #5b6472);
   font-size: .8125rem;
   line-height: 1.4;
 }
 
-body[data-page="comunidade"] :is(.community-channels__actions, .community-roles__actions) {
+body[data-page="comunidade"] :is(.community-channels__actions, .community-roles__actions, .community-reports__actions) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -962,7 +964,7 @@ body[data-page="comunidade"] .community-room__drawer-channels ul {
 }
 
 @media (max-width: 1023px) {
-  body[data-page="comunidade"] :is(.community-channels__actions, .community-roles__actions) .doke-btn {
+  body[data-page="comunidade"] :is(.community-channels__actions, .community-roles__actions, .community-reports__actions) .doke-btn {
     min-block-size: 44px;
   }
 }
@@ -971,4 +973,41 @@ body[data-page="comunidade"] .community-room__drawer-channels ul {
 body[data-page="comunidade"] .community-roles__perms {
   display: grid;
   gap: 8px;
+}
+
+/* Denúncias: cada denúncia é um cartão com a publicação citada, o motivo e as duas decisões. */
+body[data-page="comunidade"] .community-reports__author {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  color: #143b68;
+  font-weight: 600;
+}
+
+body[data-page="comunidade"] .community-reports__author time {
+  color: var(--community-muted, #5b6472);
+  font-size: .8125rem;
+  font-weight: 400;
+}
+
+body[data-page="comunidade"] .community-reports__post {
+  margin: 0;
+  padding: 10px 12px;
+  border-inline-start: 3px solid #c9d6e6;
+  color: #143b68;
+  overflow-wrap: anywhere;
+}
+
+body[data-page="comunidade"] .community-reports__reason {
+  margin: 0;
+  color: var(--community-muted, #5b6472);
+  font-size: .9375rem;
+  overflow-wrap: anywhere;
+}
+
+body[data-page="comunidade"] .community-reports__empty {
+  margin: 0;
+  color: var(--community-muted, #5b6472);
 }

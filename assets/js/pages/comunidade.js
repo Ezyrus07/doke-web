@@ -46,7 +46,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     ? document.querySelector('[data-community-document-preloader]')
     : null;
 
-  const state = { filter: 'all', search: '', offset: 0, discover: [], mine: [], hasMore: false, viewer: '', room: null, members: [], posts: [], channels: [], channelId: null, permissions: [], roles: [], openComments: new Set(), token: 0 };
+  const state = { filter: 'all', search: '', offset: 0, discover: [], mine: [], hasMore: false, viewer: '', room: null, members: [], posts: [], channels: [], channelId: null, permissions: [], roles: [], reports: [], openComments: new Set(), token: 0 };
   const lifecycleController = new AbortController();
   const { signal } = lifecycleController;
   document.addEventListener('doke:route-leaving', () => lifecycleController.abort(), { once: true });
@@ -574,19 +574,21 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       item.my_role === 'owner' ? repository.roles(id).catch(() => []) : []
     ]);
     const channel = channels.find((row) => row.id === state.channelId) || channels.find((row) => row.is_default) || null;
-    const [code, members, posts, bans] = await Promise.all([
+    const [code, members, posts, bans, reports] = await Promise.all([
       item.my_role === 'owner' || item.my_role === 'moderator' ? repository.inviteCode(id).catch(() => '') : '',
       item.is_member ? repository.members(id) : [],
       repository.posts(id, null, channel?.id || null),
-      permissions.includes('manage_members') ? repository.bans(id).catch(() => []) : []
+      permissions.includes('manage_members') ? repository.bans(id).catch(() => []) : [],
+      permissions.includes('moderate_posts') ? repository.reports(id).catch(() => []) : []
     ]);
-    return { item, code, members, posts, bans, channels, channel, permissions, roles };
+    return { item, code, members, posts, bans, channels, channel, permissions, roles, reports };
   };
 
   const paintRoom = (data) => {
     state.room = data.item;
     state.permissions = data.permissions || [];
     state.roles = data.roles || [];
+    state.reports = data.reports || [];
     paintRoomHeader(data.item, data.code);
     paintMembers(data.members, data.item.my_role);
     paintBans(data.bans || []);
@@ -721,6 +723,13 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     ['manage_members', 'Remover, banir e desbanir membros'],
     ['post_read_only', 'Publicar em canais só leitura']
   ];
+  const reportsManageItem = find('[data-community-reports-manage-item]');
+  const sidebarReports = find('[data-community-sidebar-reports]');
+  const drawerReportsButton = find('[data-community-open-reports]');
+  const reportsCount = find('[data-community-reports-count]');
+  const reportsList = roomNode('[data-community-reports-list]');
+  const reportsEmpty = roomNode('[data-community-reports-empty]');
+  const reportsFeedback = roomNode('[data-community-reports-feedback]');
   const channelsManageItem = find('[data-community-channels-manage-item]');
   const sidebarChannels = find('[data-community-sidebar-channels]');
   const drawerChannels = find('[data-community-drawer-channels]');
@@ -828,22 +837,48 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     drawerChannels.hidden = state.channels.length === 0;
     channelsManageItem.hidden = !manager;
     rolesManageItem.hidden = !isOwner;
+    const moderator = can('moderate_posts');
+    reportsManageItem.hidden = !moderator;
+    drawerReportsButton.hidden = !moderator;
+    reportsCount.hidden = !state.reports.length;
+    reportsCount.textContent = state.reports.length >= 50 ? '50+' : String(state.reports.length);
+    sidebarReports?.setAttribute('aria-current', pane === 'reports' ? 'page' : 'false');
     drawerRolesButton.hidden = !isOwner;
     sidebarRoles?.setAttribute('aria-current', pane === 'roles' ? 'page' : 'false');
     drawerChannelsButton.hidden = !manager;
     sidebarChannels?.setAttribute('aria-current', pane === 'channels' ? 'page' : 'false');
     const channel = currentChannel();
-    channelLabel.textContent = pane === 'rules' ? 'Regras' : pane === 'channels' ? 'Canais' : pane === 'roles' ? 'Cargos' : (channel?.name || 'Publicações');
+    channelLabel.textContent = pane === 'rules' ? 'Regras' : pane === 'channels' ? 'Canais' : pane === 'roles' ? 'Cargos' : pane === 'reports' ? 'Denúncias' : (channel?.name || 'Publicações');
     // Só leitura: quem não gerencia vê o aviso no lugar da caixa de escrever. O servidor também recusa.
     const member = !!state.room?.is_member;
     const locked = !!channel?.read_only && !can('post_read_only');
     postForm.hidden = !member || locked;
     readOnlyNote.hidden = !(member && locked);
     if (pane === 'roles') paintRoles();
+    if (pane === 'reports') paintReports();
     if (pane === 'channels') {
       channelsList.innerHTML = state.channels.map(channelRowHtml).join('');
       channelNewForm.querySelector('[type="submit"]').disabled = state.channels.length >= CHANNELS_MAX;
     }
+  }
+
+  // Denúncias: quem pode moderar publicações vê e decide as da própria comunidade; o servidor confere de novo.
+  const setReportsFeedback = (message) => {
+    reportsFeedback.textContent = message || '';
+    reportsFeedback.hidden = !message;
+  };
+  function paintReports() {
+    reportsEmpty.hidden = state.reports.length > 0;
+    reportsList.innerHTML = state.reports.map((row) => `
+      <li class="community-reports__row" data-report-id="${escapeHtml(row.report_id)}">
+        <p class="community-reports__author">${escapeHtml(personName({ display_name: row.author_name, username: row.author_username }))}<time datetime="${escapeHtml(row.reported_at)}">${escapeHtml(formatDate(row.reported_at))}</time></p>
+        <blockquote class="community-reports__post">${escapeHtml(row.body)}</blockquote>
+        <p class="community-reports__reason"><strong>Motivo:</strong> ${escapeHtml(row.reason)}</p>
+        <div class="community-reports__actions">
+          <button class="doke-btn doke-btn--primary" data-report-hide type="button">Ocultar publicação</button>
+          <button class="doke-btn doke-btn--outline" data-report-ignore type="button">Ignorar</button>
+        </div>
+      </li>`).join('');
   }
 
   // Cargos: só o dono cria e dá cargos (o servidor confere em create/update/delete/assign_community_role).
@@ -879,6 +914,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     if (!rules) { rulesToken += 1; }
     if (pane === 'channels') { setDetails(false); setRoomFeedback(''); setChannelsFeedback(''); }
     if (pane === 'roles') { setDetails(false); setRoomFeedback(''); setRolesFeedback(''); }
+    if (pane === 'reports') { setDetails(false); setRoomFeedback(''); setReportsFeedback(''); }
     if (!rules) return;
     setDetails(false);
     setRoomFeedback('');
@@ -920,6 +956,29 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   sidebarList.addEventListener('click', onChannelClick, { signal });
   drawerChannelList.addEventListener('click', onChannelClick, { signal });
   sidebarChannels?.addEventListener('click', () => setRoomPane('channels'), { signal });
+  sidebarReports?.addEventListener('click', () => setRoomPane('reports'), { signal });
+  drawerReportsButton?.addEventListener('click', () => setRoomPane('reports'), { signal });
+  roomNode('[data-community-reports-back]')?.addEventListener('click', () => setRoomPane('posts'), { signal });
+  reportsList.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-report-hide], [data-report-ignore]');
+    const row = button?.closest('[data-report-id]');
+    if (!row) return;
+    const hide = button.matches('[data-report-hide]');
+    if (hide) {
+      const confirmed = await window.DokeDialog?.confirm('A publicação some para todos e o autor é avisado. As outras denúncias dela são encerradas.', { title: 'Ocultar esta publicação?', confirmText: 'Ocultar', danger: true });
+      if (!confirmed) return;
+    }
+    row.querySelectorAll('button').forEach((node) => { node.disabled = true; });
+    try {
+      await repository.resolveReport(row.dataset.reportId, hide);
+      await reloadRoom();
+      setReportsFeedback(hide ? 'Publicação ocultada.' : 'Denúncia ignorada.');
+    } catch (error) {
+      console.warn('[DokeCommunity] denúncia', error);
+      setReportsFeedback(friendlyError(error));
+      row.querySelectorAll('button').forEach((node) => { node.disabled = false; });
+    }
+  }, { signal });
   sidebarRoles?.addEventListener('click', () => setRoomPane('roles'), { signal });
   drawerRolesButton?.addEventListener('click', () => setRoomPane('roles'), { signal });
   roomNode('[data-community-roles-back]')?.addEventListener('click', () => setRoomPane('posts'), { signal });
