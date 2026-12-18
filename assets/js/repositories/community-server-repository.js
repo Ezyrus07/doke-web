@@ -79,7 +79,11 @@
 
   const joinByCode = (code) => call('join_community_by_code', { p_code: code });
   const members = (communityId) => call('list_community_members', { p_community_id: communityId, p_limit: 50 });
-  const posts = (communityId, before = null) => call('list_community_posts', { p_community_id: communityId, p_limit: 30, p_before: before });
+  const posts = (communityId, before = null, channelId = null) => call('list_community_posts', { p_community_id: communityId, p_limit: 30, p_before: before, p_channel_id: channelId });
+  const channels = (communityId) => call('list_community_channels', { p_community_id: communityId });
+  const createChannel = (communityId, name, readOnly) => call('create_community_channel', { p_community_id: communityId, p_name: name, p_read_only: !!readOnly });
+  const updateChannel = (channelId, name, readOnly) => call('update_community_channel', { p_channel_id: channelId, p_name: name, p_read_only: !!readOnly });
+  const deleteChannel = (channelId) => call('delete_community_channel', { p_channel_id: channelId });
 
   async function joinOpen(communityId) {
     const { error } = await client().from('community_members').insert({ community_id: communityId, user_id: await viewerId(), role: 'member' });
@@ -92,9 +96,10 @@
     if (error) throw error;
   }
 
-  async function publish(communityId, body) {
+  async function publish(communityId, body, channelId = null) {
     const { error } = await client().from('community_posts').insert({
-      community_id: communityId, author_id: await viewerId(), body: String(body || '').trim(), status: 'published'
+      community_id: communityId, author_id: await viewerId(), body: String(body || '').trim(), status: 'published',
+      ...(channelId ? { channel_id: channelId } : {})
     });
     if (error) throw error;
   }
@@ -133,7 +138,7 @@
   const removeComment = (commentId) => call('delete_community_comment', { p_comment_id: commentId });
 
   root.DokeCommunityRepository = Object.freeze({
-    viewerId, list, coverProblem, setCover, create, joinByCode, joinOpen, leave, members, posts, publish, removePost, inviteCode,
+    viewerId, list, coverProblem, setCover, create, joinByCode, joinOpen, leave, members, posts, channels, createChannel, updateChannel, deleteChannel, publish, removePost, inviteCode,
     removeMember, setRole, rotateCode, bans, unban, update, remove, reportPost, transfer, pinPost, toggleLike, addComment, comments, removeComment,
     rules, saveRules
   });

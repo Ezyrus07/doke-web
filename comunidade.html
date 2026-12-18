@@ -10,13 +10,13 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/> <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
-<link href="assets/css/pages/comunidade-foundation.css?v=20261217-comunidades-v69" rel="stylesheet"/>
+<link href="assets/css/pages/comunidade-foundation.css?v=20261217-comunidades-v71" rel="stylesheet"/>
 <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
 <script defer="" src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
 <link href="assets/css/pages/comunidade-ui-foundation.css?v=20261213-no-hover-shadow-v1" rel="stylesheet"/>
 <script defer="" src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
 <!-- Comunidade post-shell manifest preserves the previous late page-specific CSS order without adding new visual rules. -->
-<link href="assets/css/pages/comunidade-post-shell-foundation.css?v=20261217-comunidades-v69" rel="stylesheet"/>
+<link href="assets/css/pages/comunidade-post-shell-foundation.css?v=20261217-comunidades-v71" rel="stylesheet"/>
  <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20261213-janela-padrao-v3">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
   <meta name="application-name" content="Kontrat">
@@ -225,7 +225,7 @@
 <nav aria-label="Salas" class="community-sidebar__rooms">
 <h3 class="community-sidebar__label">Salas</h3>
 <ul class="community-sidebar__room-list">
-<li><button aria-current="page" class="community-room-link doke-btn doke-btn--ghost" data-community-sidebar-posts type="button"><span aria-hidden="true">#</span>Publicações</button></li>
+<li data-community-channels-manage-item hidden><button class="community-room-link doke-btn doke-btn--ghost" data-community-sidebar-channels type="button"><span aria-hidden="true">+</span>Gerenciar canais</button></li>
 <li><button class="community-room-link doke-btn doke-btn--ghost" data-community-sidebar-members type="button"><span aria-hidden="true">@</span>Membros</button></li>
 <li><button class="community-room-link doke-btn doke-btn--ghost" data-community-sidebar-rules type="button"><span aria-hidden="true">#</span>Regras</button></li>
 <li><button class="community-room-link doke-btn doke-btn--ghost" disabled type="button"><span aria-hidden="true">#</span>Eventos<small>em breve</small></button></li>
@@ -254,6 +254,7 @@
 <button class="doke-btn doke-btn--outline community-room__more" data-community-room-posts-more hidden type="button">Ver publicações mais antigas</button>
 <div class="doke-empty-state doke-empty-state--compact community-room__empty" data-community-room-posts-empty hidden><strong>Ainda não há publicações</strong><span>Seja a primeira pessoa a publicar.</span></div>
 </div>
+<p class="community-room__readonly" data-community-room-readonly hidden>Este canal é só leitura. Só quem cuida da comunidade publica nele.</p>
 <form class="community-room__composer doke-chat-composer" data-community-post-form hidden novalidate>
 <label class="community-room__composer-field doke-chat-composer__field doke-field" for="community-post-body">
 <span class="sr-only">Escreva uma publicação</span>
@@ -283,9 +284,30 @@
 </div>
 </form>
 </section>
+<section class="community-room__channels" data-community-room-channels>
+<div class="community-channels">
+<h2 class="community-channels__title">Canais</h2>
+<ul class="community-channels__list" data-community-channels-list></ul>
+<form class="community-channels__row" data-community-channel-new novalidate>
+<label class="doke-field"><span>Novo canal</span>
+<input autocomplete="off" class="doke-input" maxlength="30" name="name" placeholder="Ex.: Avisos" type="text"></label>
+<label class="community-channels__check"><input class="doke-checkbox" name="read_only" type="checkbox"><span>Só leitura: só quem cuida da comunidade publica</span></label>
+<p class="community-entry-feedback" data-community-channels-feedback hidden role="alert"></p>
+<div class="community-channels__actions">
+<button class="doke-btn doke-btn--primary" data-community-channel-create type="submit">Criar canal</button>
+<button class="doke-btn doke-btn--ghost community-channels__back" data-community-channels-back type="button">Voltar às publicações</button>
+</div>
+</form>
+</div>
+</section>
 <aside aria-label="Detalhes da comunidade" class="community-room__details" data-community-room-details id="community-room-details" hidden>
 <div class="community-room__details-header"><h2>Detalhes</h2><button aria-label="Fechar detalhes" class="doke-close-button doke-icon-btn doke-icon-btn--flat" data-community-room-details-close type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg></button></div>
 <p class="community-room__about" data-community-room-description hidden></p>
+<nav aria-label="Canais" class="community-room__drawer-channels" data-community-drawer-channels hidden>
+<h3>Canais</h3>
+<ul data-community-drawer-channel-list></ul>
+<button class="community-room__rules-link doke-btn doke-btn--outline" data-community-open-channels hidden type="button">Gerenciar canais</button>
+</nav>
 <button class="community-room__rules-link doke-btn doke-btn--outline" data-community-open-rules type="button">Ver regras</button>
 <div class="community-room__code" data-community-room-code-row hidden>
 <span>Código de convite</span>
@@ -563,8 +585,8 @@
 <script defer="" src="assets/js/pages/community-experience.js?v=20260711-community-experience-v1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="assets/js/core/supabase-config.js?v=20260719-singleton-client-v1" defer></script>
-<script defer="" src="assets/js/repositories/community-server-repository.js?v=20261218-comunidades-v8"></script>
-<script defer="" src="assets/js/pages/comunidade.js?v=20261217-comunidades-v69"></script>
+<script defer="" src="assets/js/repositories/community-server-repository.js?v=20261218-comunidades-v9"></script>
+<script defer="" src="assets/js/pages/comunidade.js?v=20261217-comunidades-v71"></script>
 <script defer="" src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
 <script defer="" src="assets/js/ui/mobile-drawer.js"></script>
 <script defer="" src="assets/js/ui/mobile-drawer-standard.js?v=20261216-admin-celular-v1"></script>

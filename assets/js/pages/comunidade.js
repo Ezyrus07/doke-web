@@ -46,7 +46,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     ? document.querySelector('[data-community-document-preloader]')
     : null;
 
-  const state = { filter: 'all', search: '', offset: 0, discover: [], mine: [], hasMore: false, viewer: '', room: null, members: [], posts: [], openComments: new Set(), token: 0 };
+  const state = { filter: 'all', search: '', offset: 0, discover: [], mine: [], hasMore: false, viewer: '', room: null, members: [], posts: [], channels: [], channelId: null, openComments: new Set(), token: 0 };
   const lifecycleController = new AbortController();
   const { signal } = lifecycleController;
   document.addEventListener('doke:route-leaving', () => lifecycleController.abort(), { once: true });
@@ -325,6 +325,10 @@ window.DokeInitCommunity = function DokeInitCommunity() {
 
   function friendlyError(error) {
     const text = `${error?.message || ''} ${error?.code || ''}`;
+    if (/DOKE_COMMUNITY_CHANNEL_LIMIT/.test(text)) return 'Cada comunidade pode ter até 10 canais.';
+    if (/DOKE_COMMUNITY_CHANNEL_EXISTS/.test(text)) return 'Já existe um canal com esse nome.';
+    if (/DOKE_COMMUNITY_CHANNEL_READ_ONLY/.test(text)) return 'Este canal é só leitura. Só quem cuida da comunidade publica nele.';
+    if (/DOKE_COMMUNITY_INVALID_CHANNEL/.test(text)) return 'O nome do canal precisa ter de 2 a 30 letras.';
     if (/DOKE_COMMUNITY_CODE_INVALID|P0002/.test(text)) return 'Não encontramos uma comunidade com esse código.';
     if (/DOKE_COMMUNITY_LIMIT|54000/.test(text)) return 'Você já criou 5 comunidades. Esse é o limite por enquanto.';
     if (/DOKE_COMMUNITY_INVALID_NAME/.test(text)) return 'O nome precisa ter entre 3 e 60 caracteres.';
@@ -556,13 +560,16 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const [item] = await repository.list({ id, limit: 1 });
     if (!item) return null;
     const manager = item.my_role === 'owner' || item.my_role === 'moderator';
+    // Sem os canais (falha na leitura) a sala ainda abre, com todas as publicações juntas.
+    const channels = await repository.channels(id).catch(() => []);
+    const channel = channels.find((row) => row.id === state.channelId) || channels.find((row) => row.is_default) || null;
     const [code, members, posts, bans] = await Promise.all([
       item.my_role === 'owner' || item.my_role === 'moderator' ? repository.inviteCode(id).catch(() => '') : '',
       item.is_member ? repository.members(id) : [],
-      repository.posts(id),
+      repository.posts(id, null, channel?.id || null),
       manager ? repository.bans(id).catch(() => []) : []
     ]);
-    return { item, code, members, posts, bans };
+    return { item, code, members, posts, bans, channels, channel };
   };
 
   const paintRoom = (data) => {
@@ -570,7 +577,10 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     paintRoomHeader(data.item, data.code);
     paintMembers(data.members, data.item.my_role);
     paintBans(data.bans || []);
+    state.channels = data.channels || [];
+    state.channelId = data.channel?.id || null;
     paintPosts(data.posts, data.item);
+    paintChannels();
     roomNode('.community-room__members').hidden = !data.item.is_member;
   };
 
@@ -659,7 +669,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     if (!oldest || !state.room) return;
     button.disabled = true;
     try {
-      const older = await repository.posts(state.room.id, oldest.created_at);
+      const older = await repository.posts(state.room.id, oldest.created_at, state.channelId);
       paintPosts(state.posts.concat(older), state.room, { more: older.length >= POSTS_PAGE });
     } catch (error) {
       console.warn('[DokeCommunity]', error);
@@ -681,7 +691,18 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const rulesAddButton = roomNode('[data-community-rules-add]');
   const rulesSaveButton = rulesForm.querySelector('[type="submit"]');
   const channelLabel = roomNode('[data-community-room-channel]');
-  const sidebarPosts = find('[data-community-sidebar-posts]');
+  const sidebarList = find('[data-community-sidebar]').querySelector('.community-sidebar__room-list');
+  const postForm = roomNode('[data-community-post-form]');
+  const channelsManageItem = find('[data-community-channels-manage-item]');
+  const sidebarChannels = find('[data-community-sidebar-channels]');
+  const drawerChannels = find('[data-community-drawer-channels]');
+  const drawerChannelList = find('[data-community-drawer-channel-list]');
+  const drawerChannelsButton = find('[data-community-open-channels]');
+  const channelsList = roomNode('[data-community-channels-list]');
+  const channelNewForm = roomNode('[data-community-channel-new]');
+  const channelsFeedback = roomNode('[data-community-channels-feedback]');
+  const readOnlyNote = roomNode('[data-community-room-readonly]');
+  const CHANNELS_MAX = 10;
   const sidebarRules = find('[data-community-sidebar-rules]');
   let rulesRows = [];
   let rulesToken = 0;
@@ -747,13 +768,59 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     }
   }
 
+  // Canais: todos que veem a comunidade escolhem o canal; dono, moderador e equipe criam, renomeiam, fecham (só leitura) e excluem.
+  // Quem confere a permissão é o servidor (create/update/delete_community_channel e o gatilho de publicação).
+  const canManageChannels = () => state.room?.my_role === 'owner' || state.room?.my_role === 'moderator' || state.room?.my_role === 'staff';
+  const currentChannel = () => state.channels.find((row) => row.id === state.channelId) || state.channels.find((row) => row.is_default) || null;
+  const channelItemHtml = (row, attribute) => `<li ${attribute}><button ${row.id === state.channelId && roomView.dataset.communityRoomPane === 'posts' ? 'aria-current="page"' : ''} class="community-room-link doke-btn doke-btn--ghost" data-channel-id="${row.id}" type="button"><span aria-hidden="true">#</span>${escapeHtml(row.name)}${row.read_only ? '<small>só leitura</small>' : ''}</button></li>`;
+  const setChannelsFeedback = (message) => {
+    channelsFeedback.textContent = message || '';
+    channelsFeedback.hidden = !message;
+  };
+
+  const channelRowHtml = (row) => `
+    <li class="community-channels__row" data-channel-row="${row.id}">
+      <label class="doke-field"><span>Nome do canal</span>
+        <input autocomplete="off" class="doke-input" data-channel-name maxlength="30" type="text" value="${escapeHtml(row.name)}"></label>
+      <label class="community-channels__check"><input class="doke-checkbox" data-channel-readonly type="checkbox" ${row.read_only ? 'checked' : ''} ${row.is_default ? 'disabled' : ''}><span>Só leitura: só quem cuida da comunidade publica</span></label>
+      ${row.is_default ? '<small class="community-channels__hint">Canal padrão: recebe as publicações dos canais excluídos. Pode mudar de nome, mas não fica só leitura.</small>' : ''}
+      <div class="community-channels__actions">
+        <button class="doke-btn doke-btn--outline" data-channel-save type="button">Salvar</button>
+        ${row.is_default ? '' : '<button class="doke-btn doke-btn--ghost" data-channel-delete type="button">Excluir</button>'}
+      </div>
+    </li>`;
+
+  function paintChannels() {
+    const pane = roomView.dataset.communityRoomPane;
+    const manager = canManageChannels();
+    sidebarList.querySelectorAll('[data-community-channel-item]').forEach((node) => node.remove());
+    channelsManageItem.insertAdjacentHTML('beforebegin', state.channels.map((row) => channelItemHtml(row, 'data-community-channel-item')).join(''));
+    drawerChannelList.innerHTML = state.channels.map((row) => channelItemHtml(row, '')).join('');
+    drawerChannels.hidden = state.channels.length === 0;
+    channelsManageItem.hidden = !manager;
+    drawerChannelsButton.hidden = !manager;
+    sidebarChannels?.setAttribute('aria-current', pane === 'channels' ? 'page' : 'false');
+    const channel = currentChannel();
+    channelLabel.textContent = pane === 'rules' ? 'Regras' : pane === 'channels' ? 'Canais' : (channel?.name || 'Publicações');
+    // Só leitura: quem não gerencia vê o aviso no lugar da caixa de escrever. O servidor também recusa.
+    const member = !!state.room?.is_member;
+    const locked = !!channel?.read_only && !manager;
+    postForm.hidden = !member || locked;
+    readOnlyNote.hidden = !(member && locked);
+    if (pane === 'channels') {
+      channelsList.innerHTML = state.channels.map(channelRowHtml).join('');
+      channelNewForm.querySelector('[type="submit"]').disabled = state.channels.length >= CHANNELS_MAX;
+    }
+  }
+
   function setRoomPane(pane) {
     const rules = pane === 'rules';
     roomView.dataset.communityRoomPane = pane;
-    channelLabel.textContent = rules ? 'Regras' : 'Publicações';
-    sidebarPosts?.setAttribute('aria-current', rules ? 'false' : 'page');
     sidebarRules?.setAttribute('aria-current', rules ? 'page' : 'false');
-    if (!rules) { rulesToken += 1; return; }
+    paintChannels();
+    if (!rules) { rulesToken += 1; }
+    if (pane === 'channels') { setDetails(false); setRoomFeedback(''); setChannelsFeedback(''); }
+    if (!rules) return;
     setDetails(false);
     setRoomFeedback('');
     showRulesForm(false);
@@ -762,7 +829,85 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     loadRules();
   }
 
-  sidebarPosts?.addEventListener('click', () => setRoomPane('posts'), { signal });
+  let channelPostsToken = 0;
+  async function openChannel(channelId) {
+    const room = state.room;
+    if (!room) return;
+    state.channelId = channelId;
+    setDetails(false);
+    setRoomFeedback('');
+    setRoomPane('posts');
+    const token = ++channelPostsToken;
+    try {
+      const rows = await repository.posts(room.id, null, channelId);
+      if (token !== channelPostsToken || state.room?.id !== room.id || state.channelId !== channelId) return;
+      paintPosts(rows, room);
+    } catch (error) {
+      console.warn('[DokeCommunity] canal', error);
+      if (token === channelPostsToken) setRoomFeedback('Não foi possível carregar este canal.');
+    }
+  }
+
+  const refreshChannels = async (message) => {
+    await reloadRoom();
+    setChannelsFeedback(message || '');
+  };
+
+
+  const onChannelClick = (event) => {
+    const button = event.target.closest('[data-channel-id]');
+    if (button) openChannel(button.dataset.channelId);
+  };
+  sidebarList.addEventListener('click', onChannelClick, { signal });
+  drawerChannelList.addEventListener('click', onChannelClick, { signal });
+  sidebarChannels?.addEventListener('click', () => setRoomPane('channels'), { signal });
+  drawerChannelsButton?.addEventListener('click', () => setRoomPane('channels'), { signal });
+  roomNode('[data-community-channels-back]')?.addEventListener('click', () => setRoomPane('posts'), { signal });
+
+  channelNewForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const name = channelNewForm.elements.name.value.trim();
+    if (name.length < 2) { setChannelsFeedback('O nome do canal precisa ter de 2 a 30 letras.'); channelNewForm.elements.name.focus(); return; }
+    const submit = channelNewForm.querySelector('[type="submit"]');
+    submit.disabled = true;
+    try {
+      await repository.createChannel(state.room.id, name, channelNewForm.elements.read_only.checked);
+      channelNewForm.reset();
+      await refreshChannels('Canal criado.');
+    } catch (error) {
+      console.warn('[DokeCommunity] criar canal', error);
+      setChannelsFeedback(friendlyError(error));
+      submit.disabled = state.channels.length >= CHANNELS_MAX;
+    }
+  }, { signal });
+
+  channelsList.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-channel-save], [data-channel-delete]');
+    const row = button?.closest('[data-channel-row]');
+    if (!row) return;
+    const channelId = row.dataset.channelRow;
+    const channel = state.channels.find((item) => item.id === channelId);
+    if (!channel) return;
+    button.disabled = true;
+    try {
+      if (button.matches('[data-channel-save]')) {
+        const name = row.querySelector('[data-channel-name]').value.trim();
+        if (name.length < 2) { setChannelsFeedback('O nome do canal precisa ter de 2 a 30 letras.'); return; }
+        await repository.updateChannel(channelId, name, channel.is_default ? false : row.querySelector('[data-channel-readonly]').checked);
+        await refreshChannels('Canal salvo.');
+      } else {
+        const confirmed = await window.DokeDialog?.confirm('As publicações deste canal passam para o canal padrão. Nada se perde.', { title: `Excluir o canal ${channel.name}?`, confirmText: 'Excluir', danger: true });
+        if (!confirmed) return;
+        await repository.deleteChannel(channelId);
+        await refreshChannels('Canal excluído.');
+      }
+    } catch (error) {
+      console.warn('[DokeCommunity] canal', error);
+      setChannelsFeedback(friendlyError(error));
+    } finally {
+      button.disabled = false;
+    }
+  }, { signal });
   sidebarRules?.addEventListener('click', () => setRoomPane('rules'), { signal });
   find('[data-community-open-rules]')?.addEventListener('click', () => setRoomPane('rules'), { signal });
   roomNode('[data-community-rules-back]')?.addEventListener('click', () => setRoomPane('posts'), { signal });
@@ -1057,7 +1202,6 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     }
   });
 
-  const postForm = roomNode('[data-community-post-form]');
   // O campo começa com uma linha, cresce ao escrever e só então libera Publicar.
   const syncComposer = () => {
     const field = postForm.elements.body;
@@ -1074,13 +1218,13 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const submit = postForm.querySelector('[type="submit"]');
     submit.disabled = true;
     try {
-      await repository.publish(state.room.id, body);
+      await repository.publish(state.room.id, body, state.channelId);
       field.value = '';
       syncComposer();
       await reloadRoom();
     } catch (error) {
       console.warn('[DokeCommunity]', error);
-      setRoomFeedback('Não foi possível publicar. Tente novamente.');
+      setRoomFeedback(/CHANNEL_READ_ONLY|CHANNEL/.test(`${error?.message} ${error?.code}`) ? friendlyError(error) : 'Não foi possível publicar. Tente novamente.');
     } finally {
       syncComposer();
     }

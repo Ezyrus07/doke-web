@@ -730,18 +730,19 @@ body[data-page="comunidade"] .community-room__pinned {
 }
 
 /* Regras da comunidade: o painel ocupa o lugar da lista de publicações enquanto a sala Regras está aberta. */
-body[data-page="comunidade"] .community-room__rules {
+body[data-page="comunidade"] :is(.community-room__rules, .community-room__channels) {
   display: none;
   min-block-size: 0;
   min-inline-size: 0;
   overflow-y: auto;
 }
 
-body[data-page="comunidade"] .community-room[data-community-room-pane="rules"] .community-room__rules {
+body[data-page="comunidade"] .community-room[data-community-room-pane="rules"] .community-room__rules,
+body[data-page="comunidade"] .community-room[data-community-room-pane="channels"] .community-room__channels {
   display: block;
 }
 
-body[data-page="comunidade"] .community-room[data-community-room-pane="rules"] .community-room__main {
+body[data-page="comunidade"] .community-room:is([data-community-room-pane="rules"], [data-community-room-pane="channels"]) .community-room__main {
   display: none;
 }
 
@@ -851,11 +852,12 @@ body[data-page="comunidade"] .community-room__rules-link {
 /* O título do painel e o botão de voltar só existem onde a lista de salas não aparece ao lado. */
 @media (min-width: 1024px) {
   body[data-page="comunidade"] .community-rules__back,
+  body[data-page="comunidade"] .community-channels__back,
   body[data-page="comunidade"] .community-room__rules-link {
     display: none;
   }
 
-  body[data-page="comunidade"] .community-rules__title {
+  body[data-page="comunidade"] :is(.community-rules__title, .community-channels__title) {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
@@ -868,6 +870,97 @@ body[data-page="comunidade"] .community-room__rules-link {
 @media (max-width: 1023px) {
   body[data-page="comunidade"] .community-rules__row-actions .doke-btn,
   body[data-page="comunidade"] .community-rules__actions .doke-btn {
+    min-block-size: 44px;
+  }
+}
+
+/* Canais: o painel de gerenciamento ocupa o lugar da lista de publicações, como o das regras. */
+body[data-page="comunidade"] .community-channels {
+  display: grid;
+  gap: 16px;
+  max-inline-size: 720px;
+  padding: clamp(14px, 2vw, 24px);
+}
+
+body[data-page="comunidade"] .community-channels__title {
+  margin: 0;
+  color: #143b68;
+  font-size: 1.125rem;
+}
+
+body[data-page="comunidade"] .community-channels__list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+body[data-page="comunidade"] .community-channels__row {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #fff;
+}
+
+body[data-page="comunidade"] .community-channels__check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #143b68;
+  font-size: .9375rem;
+}
+
+body[data-page="comunidade"] .community-channels__hint {
+  color: var(--community-muted, #5b6472);
+  font-size: .8125rem;
+  line-height: 1.4;
+}
+
+body[data-page="comunidade"] .community-channels__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+body[data-page="comunidade"] .community-room__readonly {
+  margin: 0;
+  padding: 14px clamp(16px, 1.7vw, 24px);
+  color: var(--community-muted, #5b6472);
+  font-size: .9375rem;
+  text-align: center;
+}
+
+/* Detalhes: abaixo de 1024px a lista de salas some, então os canais aparecem aqui. */
+body[data-page="comunidade"] .community-room__drawer-channels {
+  display: grid;
+  gap: 6px;
+}
+
+body[data-page="comunidade"] .community-room__drawer-channels h3 {
+  margin: 0;
+  color: #143b68;
+  font-size: 1rem;
+}
+
+body[data-page="comunidade"] .community-room__drawer-channels ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 1024px) {
+  body[data-page="comunidade"] .community-room__drawer-channels {
+    display: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  body[data-page="comunidade"] .community-channels__actions .doke-btn {
     min-block-size: 44px;
   }
 }
