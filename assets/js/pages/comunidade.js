@@ -332,6 +332,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     if (/DOKE_COMMUNITY_ALREADY_REPORTED/.test(text)) return 'Você já denunciou essa publicação. Estamos analisando.';
     if (/DOKE_COMMUNITY_INVALID_COMMENT/.test(text)) return 'O comentário precisa ter entre 1 e 500 caracteres.';
     if (/DOKE_COMMUNITY_INVALID_REASON/.test(text)) return 'Conte o motivo em pelo menos 5 letras.';
+    if (/DOKE_COMMUNITY_INVALID_RULES/.test(text)) return 'As regras precisam de título de 3 a 80 letras, texto de até 500 e no máximo 15 regras.';
     if (/DOKE_COMMUNITY_BANNED/.test(text)) return 'Você não pode entrar nesta comunidade.';
     if (/DOKE_COMMUNITY_INVALID_TARGET|DOKE_COMMUNITY_INVALID_ROLE/.test(text)) return 'Essa ação não vale para essa pessoa.';
     if (/DOKE_AUTH_REQUIRED|DOKE_COMMUNITY_NOT_ALLOWED|42501|28000/.test(text)) return 'Entre na sua conta para fazer isso.';
@@ -427,6 +428,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     roomView.hidden = true;
     page.dataset.communityView = 'list';
     setDetails(false);
+    setRoomPane('posts');
     page.querySelectorAll('[data-community-hydration-content]').forEach((node) => {
       node.hidden = page.dataset.state !== 'hydrated';
       node.setAttribute('aria-hidden', String(node.hidden));
@@ -620,6 +622,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     roomView.hidden = false;
     page.dataset.communityView = 'room';
     setDetails(false);
+    setRoomPane('posts');
     paintRoom(data);
     if (push) {
       const url = new URL(window.location.href);
@@ -665,6 +668,156 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       button.disabled = false;
     }
   });
+
+  // Regras: todos que veem a comunidade leem; dono e moderador editam. Quem confere a permissão é o servidor (save_community_rules).
+  const RULES_MAX = 15;
+  const rulesView = roomNode('[data-community-rules-view]');
+  const rulesList = roomNode('[data-community-rules-list]');
+  const rulesEmpty = roomNode('[data-community-rules-empty]');
+  const rulesForm = roomNode('[data-community-rules-form]');
+  const rulesEditor = roomNode('[data-community-rules-editor]');
+  const rulesFeedback = roomNode('[data-community-rules-feedback]');
+  const rulesEditButton = roomNode('[data-community-rules-edit]');
+  const rulesAddButton = roomNode('[data-community-rules-add]');
+  const rulesSaveButton = rulesForm.querySelector('[type="submit"]');
+  const channelLabel = roomNode('[data-community-room-channel]');
+  const sidebarPosts = find('[data-community-sidebar-posts]');
+  const sidebarRules = find('[data-community-sidebar-rules]');
+  let rulesRows = [];
+  let rulesToken = 0;
+
+  const canEditRules = () => state.room?.my_role === 'owner' || state.room?.my_role === 'moderator';
+  const setRulesFeedback = (message) => {
+    rulesFeedback.textContent = message || '';
+    rulesFeedback.hidden = !message;
+  };
+
+  const paintRules = () => {
+    rulesList.innerHTML = rulesRows.map((rule) => `
+      <li class="community-rules__item">
+        <strong>${escapeHtml(rule.title)}</strong>
+        ${rule.body ? `<p>${escapeHtml(rule.body)}</p>` : ''}
+      </li>`).join('');
+    rulesEmpty.hidden = rulesRows.length > 0;
+    roomNode('[data-community-rules-empty-text]').textContent = canEditRules()
+      ? 'Escreva as regras para quem entrar saber como a comunidade funciona.'
+      : 'Quem cuida da comunidade ainda não escreveu as regras.';
+    rulesEditButton.hidden = !canEditRules();
+  };
+
+  const showRulesForm = (editing) => {
+    rulesView.hidden = editing;
+    rulesForm.hidden = !editing;
+    setRulesFeedback('');
+  };
+
+  const ruleRowHtml = (rule) => `
+    <li class="community-rules__row" data-community-rule-row>
+      <label class="doke-field"><span>Título da regra</span>
+        <input autocomplete="off" class="doke-input" data-rule-title maxlength="80" type="text" value="${escapeHtml(rule?.title || '')}"></label>
+      <label class="doke-field"><span>Explicação (opcional)</span>
+        <textarea class="doke-textarea" data-rule-body maxlength="500" rows="2">${escapeHtml(rule?.body || '')}</textarea></label>
+      <div class="community-rules__row-actions">
+        <button class="doke-btn doke-btn--link" data-rule-up type="button">Subir</button>
+        <button class="doke-btn doke-btn--link" data-rule-down type="button">Descer</button>
+        <button class="doke-btn doke-btn--link" data-rule-remove type="button">Remover</button>
+      </div>
+    </li>`;
+
+  const syncRulesEditor = () => {
+    rulesAddButton.disabled = rulesEditor.children.length >= RULES_MAX;
+    [...rulesEditor.children].forEach((row, index, rows) => {
+      row.querySelector('[data-rule-up]').disabled = index === 0;
+      row.querySelector('[data-rule-down]').disabled = index === rows.length - 1;
+    });
+  };
+
+  async function loadRules() {
+    const communityId = state.room?.id;
+    if (!communityId) return;
+    const token = ++rulesToken;
+    try {
+      const rows = await repository.rules(communityId);
+      if (token !== rulesToken || state.room?.id !== communityId) return;
+      rulesRows = rows || [];
+      paintRules();
+    } catch (error) {
+      console.warn('[DokeCommunity] regras', error);
+      if (token === rulesToken) setRoomFeedback('Não foi possível carregar as regras.');
+    }
+  }
+
+  function setRoomPane(pane) {
+    const rules = pane === 'rules';
+    roomView.dataset.communityRoomPane = pane;
+    channelLabel.textContent = rules ? 'Regras' : 'Publicações';
+    sidebarPosts?.setAttribute('aria-current', rules ? 'false' : 'page');
+    sidebarRules?.setAttribute('aria-current', rules ? 'page' : 'false');
+    if (!rules) { rulesToken += 1; return; }
+    setDetails(false);
+    setRoomFeedback('');
+    showRulesForm(false);
+    rulesRows = [];
+    paintRules();
+    loadRules();
+  }
+
+  sidebarPosts?.addEventListener('click', () => setRoomPane('posts'), { signal });
+  sidebarRules?.addEventListener('click', () => setRoomPane('rules'), { signal });
+  find('[data-community-open-rules]')?.addEventListener('click', () => setRoomPane('rules'), { signal });
+  roomNode('[data-community-rules-back]')?.addEventListener('click', () => setRoomPane('posts'), { signal });
+
+  rulesEditButton.addEventListener('click', () => {
+    rulesEditor.innerHTML = (rulesRows.length ? rulesRows : [null]).map(ruleRowHtml).join('');
+    showRulesForm(true);
+    syncRulesEditor();
+    rulesEditor.querySelector('[data-rule-title]')?.focus();
+  }, { signal });
+  roomNode('[data-community-rules-cancel]').addEventListener('click', () => showRulesForm(false), { signal });
+  rulesAddButton.addEventListener('click', () => {
+    if (rulesEditor.children.length >= RULES_MAX) return;
+    rulesEditor.insertAdjacentHTML('beforeend', ruleRowHtml(null));
+    syncRulesEditor();
+    rulesEditor.lastElementChild.querySelector('[data-rule-title]').focus();
+  }, { signal });
+  rulesEditor.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    const row = button?.closest('[data-community-rule-row]');
+    if (!row) return;
+    if (button.matches('[data-rule-remove]')) row.remove();
+    else if (button.matches('[data-rule-up]') && row.previousElementSibling) row.previousElementSibling.before(row);
+    else if (button.matches('[data-rule-down]') && row.nextElementSibling) row.nextElementSibling.after(row);
+    syncRulesEditor();
+    if (!button.disabled && button.isConnected) button.focus();
+  }, { signal });
+  rulesEditor.addEventListener('input', () => setRulesFeedback(''), { signal });
+
+  rulesForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const communityId = state.room?.id;
+    if (!communityId || rulesSaveButton.disabled) return;
+    // Linhas totalmente vazias são ignoradas; o resto precisa de título com 3 a 80 letras.
+    const rules = [...rulesEditor.children].map((row) => ({
+      title: row.querySelector('[data-rule-title]').value.trim(),
+      body: row.querySelector('[data-rule-body]').value.trim()
+    })).filter((rule) => rule.title || rule.body);
+    if (rules.some((rule) => rule.title.length < 3)) {
+      setRulesFeedback('Cada regra precisa de um título com pelo menos 3 letras.');
+      return;
+    }
+    rulesSaveButton.disabled = true;
+    try {
+      await repository.saveRules(communityId, rules.map((rule) => ({ title: rule.title, body: rule.body || null })));
+      showRulesForm(false);
+      await loadRules();
+      setRoomFeedback('Regras salvas.');
+    } catch (error) {
+      console.warn('[DokeCommunity] salvar regras', error);
+      setRulesFeedback(friendlyError(error));
+    } finally {
+      rulesSaveButton.disabled = false;
+    }
+  }, { signal });
 
   find('[data-community-sidebar-back]')?.addEventListener('click', () => closeRoom(), { signal });
   find('[data-community-sidebar-members]')?.addEventListener('click', () => setDetails(true), { signal });

@@ -2497,6 +2497,14 @@ body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 :i
   white-space: nowrap;
 }
 
+/* Celular e tablet são de toque: Abrir e os botões dos cartões têm 44px de altura; no computador ficam com 36px. */
+@media (max-width: 1023px) {
+  body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 :is(.community-open-button, .community-card-v2__button).doke-btn {
+    min-block-size: 44px;
+    min-height: 44px;
+  }
+}
+
 body[data-page="comunidade"].communities-page-shell .community-continue-card:has(> img) {
   grid-template-columns: 86px minmax(0, 1fr);
   grid-template-areas:
