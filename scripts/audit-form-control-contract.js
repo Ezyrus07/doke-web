@@ -118,7 +118,7 @@ for (const [file, required] of Object.entries({
     'class="doke-input" id="reset-password-confirmation" type="password"',
   ],
   'carteira.html': ['class="doke-input" data-wallet-withdraw-amount'],
-  'comunidade.html': ['id="community-action-code-input"', 'class="doke-input"', 'class="doke-textarea"'],
+  'comunidade.html': ['id="community-action-code-input"', 'class="doke-input"', 'doke-system-dialog__input doke-textarea"'],
   'index.html': ['doke-system-dialog__field doke-field doke-modal-field', 'name="titulo"', 'class="doke-input" type="text" name="titulo"', 'data-account-onboarding-form', 'textarea class="doke-textarea" name="bio"'],
   'mensagens.html': ['class="doke-input" type="text" inputmode="decimal"', 'class="doke-select" data-doke-select data-charge-installments'],
   'pagamento-profissional.html': ['class="doke-switch__input" type="checkbox" data-points-input'],

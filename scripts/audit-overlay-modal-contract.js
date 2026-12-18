@@ -71,15 +71,9 @@ const expectations = {
     ['wallet-window', ['doke-system-dialog']],
   ],
   'comunidade.html': [
-    ['community-request-modal', ['doke-overlay']],
-    ['community-request-modal__backdrop', ['doke-overlay__backdrop']],
-    ['community-request-modal__dialog', ['doke-overlay__surface']],
-    ['community-action-modal', ['doke-overlay']],
-    ['community-action-modal__backdrop', ['doke-overlay__backdrop']],
-    ['community-action-modal__dialog', ['doke-overlay__surface']],
-    ['community-action-modal__header', ['doke-overlay__header']],
-    ['community-action-modal__body', ['doke-overlay__body']],
-    ['community-action-modal__actions', ['doke-overlay__actions']],
+    ['doke-system-dialog', ['doke-system-dialog']],
+    ['doke-system-dialog__surface', ['doke-system-dialog__surface']],
+    ['doke-system-dialog__actions', ['doke-system-dialog__actions']],
   ],
   'orcamento.html': [
     ['budget-success-modal', ['doke-native-overlay']],

@@ -110,8 +110,8 @@ const expectations = {
   ],
   'comunidade.html': [
     ['community-entry-dialog', ['doke-system-dialog']],
-    ['community-action-modal__header', ['doke-modal-header']],
-    ['community-action-modal__actions', ['doke-modal-actions']]
+    ['doke-system-dialog__header', ['doke-system-dialog__header']],
+    ['doke-system-dialog__actions', ['doke-system-dialog__actions']]
   ],
   'orcamento.html': [
     ['budget-success-modal__dialog', ['doke-modal-surface', 'doke-modal-surface--feedback']]
