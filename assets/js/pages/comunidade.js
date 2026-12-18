@@ -46,7 +46,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     ? document.querySelector('[data-community-document-preloader]')
     : null;
 
-  const state = { filter: 'all', search: '', offset: 0, discover: [], mine: [], hasMore: false, viewer: '', room: null, members: [], posts: [], channels: [], channelId: null, openComments: new Set(), token: 0 };
+  const state = { filter: 'all', search: '', offset: 0, discover: [], mine: [], hasMore: false, viewer: '', room: null, members: [], posts: [], channels: [], channelId: null, permissions: [], roles: [], openComments: new Set(), token: 0 };
   const lifecycleController = new AbortController();
   const { signal } = lifecycleController;
   document.addEventListener('doke:route-leaving', () => lifecycleController.abort(), { once: true });
@@ -325,6 +325,9 @@ window.DokeInitCommunity = function DokeInitCommunity() {
 
   function friendlyError(error) {
     const text = `${error?.message || ''} ${error?.code || ''}`;
+    if (/DOKE_COMMUNITY_ROLE_LIMIT/.test(text)) return 'Cada comunidade pode ter até 10 cargos.';
+    if (/DOKE_COMMUNITY_ROLE_EXISTS/.test(text)) return 'Já existe um cargo com esse nome.';
+    if (/DOKE_COMMUNITY_INVALID_ROLE_DATA/.test(text)) return 'O nome do cargo precisa ter de 2 a 24 letras.';
     if (/DOKE_COMMUNITY_CHANNEL_LIMIT/.test(text)) return 'Cada comunidade pode ter até 10 canais.';
     if (/DOKE_COMMUNITY_CHANNEL_EXISTS/.test(text)) return 'Já existe um canal com esse nome.';
     if (/DOKE_COMMUNITY_CHANNEL_READ_ONLY/.test(text)) return 'Este canal é só leitura. Só quem cuida da comunidade publica nele.';
@@ -468,8 +471,11 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   };
 
   // Dono mexe em qualquer pessoa; moderador só em membros comuns; ninguém mexe em si nem no dono.
+  // O servidor decide; a tela só esconde o que a pessoa não pode usar. Dono e moderador têm todas; membro com cargo, só as do cargo.
+  const can = (permission) => state.permissions.includes(permission);
+  const ALL_PERMISSIONS = ['manage_channels', 'manage_rules', 'moderate_posts', 'manage_members', 'post_read_only'];
   const canManageMember = (row, viewerRole) => row.user_id !== state.viewer && row.role !== 'owner'
-    && (viewerRole === 'owner' || (viewerRole === 'moderator' && row.role === 'member'));
+    && (viewerRole === 'owner' || (row.role === 'member' && (viewerRole === 'moderator' || can('manage_members'))));
 
   const paintMembers = (rows, viewerRole) => {
     state.members = rows;
@@ -477,7 +483,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       <li class="community-room__member">
         <span class="community-room__avatar doke-avatar" aria-hidden="true">${row.avatar_url ? `<img alt="" loading="lazy" src="${escapeHtml(row.avatar_url)}">` : escapeHtml(initials(personName(row)))}</span>
         <span class="community-room__member-name">${escapeHtml(personName(row))}</span>
-        ${row.role === 'member' ? '' : `<span class="community-room__member-role doke-chip">${escapeHtml(ROLE_LABELS[row.role] || '')}</span>`}
+        ${row.role === 'member' ? (row.role_name ? `<span class="community-room__member-role doke-chip">${escapeHtml(row.role_name)}</span>` : '') : `<span class="community-room__member-role doke-chip">${escapeHtml(ROLE_LABELS[row.role] || '')}</span>`}
         ${canManageMember(row, viewerRole) ? `<button class="doke-btn doke-btn--ghost doke-btn--sm" data-community-manage data-community-user="${escapeHtml(row.user_id)}" type="button">Gerenciar</button>` : ''}
       </li>`).join('');
   };
@@ -503,7 +509,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     <div class="community-room__comment" data-community-comment-id="${escapeHtml(row.id)}">
       <strong>${escapeHtml(personName(row))}</strong>
       <span>${escapeHtml(row.body)}</span>
-      ${(row.author_id === state.viewer || item.my_role === 'owner' || item.my_role === 'moderator') ? '<button class="doke-btn doke-btn--link" data-community-comment-remove type="button">Apagar</button>' : ''}
+      ${(row.author_id === state.viewer || can('moderate_posts')) ? '<button class="doke-btn doke-btn--link" data-community-comment-remove type="button">Apagar</button>' : ''}
     </div>`;
 
   async function loadComments(postId) {
@@ -530,7 +536,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const paintPosts = (rows, item, { more = rows.length >= POSTS_PAGE } = {}) => {
     state.posts = rows;
     roomNode('[data-community-room-posts-more]').hidden = !more;
-    const canModerate = item.my_role === 'owner' || item.my_role === 'moderator';
+    const canModerate = can('moderate_posts');
     roomNode('[data-community-room-posts]').innerHTML = rows.map((row) => `
       <article class="community-room__post" data-community-post-id="${escapeHtml(row.id)}"${row.pinned ? ' data-pinned="true"' : ''}>
         <span class="community-room__avatar doke-avatar" aria-hidden="true">${row.author_avatar ? `<img alt="" loading="lazy" src="${escapeHtml(row.author_avatar)}">` : escapeHtml(initials(personName(row)))}</span>
@@ -559,21 +565,28 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const loadRoom = async (id) => {
     const [item] = await repository.list({ id, limit: 1 });
     if (!item) return null;
-    const manager = item.my_role === 'owner' || item.my_role === 'moderator';
+    const leader = item.my_role === 'owner' || item.my_role === 'moderator';
     // Sem os canais (falha na leitura) a sala ainda abre, com todas as publicações juntas.
-    const channels = await repository.channels(id).catch(() => []);
+    // Se a leitura das permissões falhar, dono e moderador seguem com as cinco; membro comum, com nenhuma (o servidor decide de qualquer jeito).
+    const [channels, permissions, roles] = await Promise.all([
+      repository.channels(id).catch(() => []),
+      item.is_member ? repository.myPermissions(id).catch(() => (leader ? ALL_PERMISSIONS : [])) : [],
+      item.my_role === 'owner' ? repository.roles(id).catch(() => []) : []
+    ]);
     const channel = channels.find((row) => row.id === state.channelId) || channels.find((row) => row.is_default) || null;
     const [code, members, posts, bans] = await Promise.all([
       item.my_role === 'owner' || item.my_role === 'moderator' ? repository.inviteCode(id).catch(() => '') : '',
       item.is_member ? repository.members(id) : [],
       repository.posts(id, null, channel?.id || null),
-      manager ? repository.bans(id).catch(() => []) : []
+      permissions.includes('manage_members') ? repository.bans(id).catch(() => []) : []
     ]);
-    return { item, code, members, posts, bans, channels, channel };
+    return { item, code, members, posts, bans, channels, channel, permissions, roles };
   };
 
   const paintRoom = (data) => {
     state.room = data.item;
+    state.permissions = data.permissions || [];
+    state.roles = data.roles || [];
     paintRoomHeader(data.item, data.code);
     paintMembers(data.members, data.item.my_role);
     paintBans(data.bans || []);
@@ -693,6 +706,21 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const channelLabel = roomNode('[data-community-room-channel]');
   const sidebarList = find('[data-community-sidebar]').querySelector('.community-sidebar__room-list');
   const postForm = roomNode('[data-community-post-form]');
+  const rolesManageItem = find('[data-community-roles-manage-item]');
+  const sidebarRoles = find('[data-community-sidebar-roles]');
+  const drawerRolesButton = find('[data-community-open-roles]');
+  const rolesList = roomNode('[data-community-roles-list]');
+  const roleNewForm = roomNode('[data-community-role-new]');
+  const roleNewPerms = roomNode('[data-community-role-new-perms]');
+  const rolesFeedback = roomNode('[data-community-roles-feedback]');
+  const ROLES_MAX = 10;
+  const PERMISSION_LABELS = [
+    ['manage_channels', 'Gerenciar canais'],
+    ['manage_rules', 'Editar as regras'],
+    ['moderate_posts', 'Fixar e apagar publicações e comentários'],
+    ['manage_members', 'Remover, banir e desbanir membros'],
+    ['post_read_only', 'Publicar em canais só leitura']
+  ];
   const channelsManageItem = find('[data-community-channels-manage-item]');
   const sidebarChannels = find('[data-community-sidebar-channels]');
   const drawerChannels = find('[data-community-drawer-channels]');
@@ -707,7 +735,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   let rulesRows = [];
   let rulesToken = 0;
 
-  const canEditRules = () => state.room?.my_role === 'owner' || state.room?.my_role === 'moderator';
+  const canEditRules = () => can('manage_rules');
   const setRulesFeedback = (message) => {
     rulesFeedback.textContent = message || '';
     rulesFeedback.hidden = !message;
@@ -770,7 +798,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
 
   // Canais: todos que veem a comunidade escolhem o canal; dono, moderador e equipe criam, renomeiam, fecham (só leitura) e excluem.
   // Quem confere a permissão é o servidor (create/update/delete_community_channel e o gatilho de publicação).
-  const canManageChannels = () => state.room?.my_role === 'owner' || state.room?.my_role === 'moderator' || state.room?.my_role === 'staff';
+  const canManageChannels = () => can('manage_channels');
   const currentChannel = () => state.channels.find((row) => row.id === state.channelId) || state.channels.find((row) => row.is_default) || null;
   const channelItemHtml = (row, attribute) => `<li ${attribute}><button ${row.id === state.channelId && roomView.dataset.communityRoomPane === 'posts' ? 'aria-current="page"' : ''} class="community-room-link doke-btn doke-btn--ghost" data-channel-id="${row.id}" type="button"><span aria-hidden="true">#</span>${escapeHtml(row.name)}${row.read_only ? '<small>só leitura</small>' : ''}</button></li>`;
   const setChannelsFeedback = (message) => {
@@ -793,24 +821,54 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   function paintChannels() {
     const pane = roomView.dataset.communityRoomPane;
     const manager = canManageChannels();
+    const isOwner = state.room?.my_role === 'owner';
     sidebarList.querySelectorAll('[data-community-channel-item]').forEach((node) => node.remove());
     channelsManageItem.insertAdjacentHTML('beforebegin', state.channels.map((row) => channelItemHtml(row, 'data-community-channel-item')).join(''));
     drawerChannelList.innerHTML = state.channels.map((row) => channelItemHtml(row, '')).join('');
     drawerChannels.hidden = state.channels.length === 0;
     channelsManageItem.hidden = !manager;
+    rolesManageItem.hidden = !isOwner;
+    drawerRolesButton.hidden = !isOwner;
+    sidebarRoles?.setAttribute('aria-current', pane === 'roles' ? 'page' : 'false');
     drawerChannelsButton.hidden = !manager;
     sidebarChannels?.setAttribute('aria-current', pane === 'channels' ? 'page' : 'false');
     const channel = currentChannel();
-    channelLabel.textContent = pane === 'rules' ? 'Regras' : pane === 'channels' ? 'Canais' : (channel?.name || 'Publicações');
+    channelLabel.textContent = pane === 'rules' ? 'Regras' : pane === 'channels' ? 'Canais' : pane === 'roles' ? 'Cargos' : (channel?.name || 'Publicações');
     // Só leitura: quem não gerencia vê o aviso no lugar da caixa de escrever. O servidor também recusa.
     const member = !!state.room?.is_member;
-    const locked = !!channel?.read_only && !manager;
+    const locked = !!channel?.read_only && !can('post_read_only');
     postForm.hidden = !member || locked;
     readOnlyNote.hidden = !(member && locked);
+    if (pane === 'roles') paintRoles();
     if (pane === 'channels') {
       channelsList.innerHTML = state.channels.map(channelRowHtml).join('');
       channelNewForm.querySelector('[type="submit"]').disabled = state.channels.length >= CHANNELS_MAX;
     }
+  }
+
+  // Cargos: só o dono cria e dá cargos (o servidor confere em create/update/delete/assign_community_role).
+  const setRolesFeedback = (message) => {
+    rolesFeedback.textContent = message || '';
+    rolesFeedback.hidden = !message;
+  };
+  const permissionChecks = (selected = []) => PERMISSION_LABELS.map(([key, label]) => `
+      <label class="community-roles__check"><input class="doke-checkbox" data-role-permission="${key}" type="checkbox" ${selected.includes(key) ? 'checked' : ''}><span>${label}</span></label>`).join('');
+  const checkedPermissions = (scope) => [...scope.querySelectorAll('[data-role-permission]')].filter((box) => box.checked).map((box) => box.dataset.rolePermission);
+
+  function paintRoles() {
+    rolesList.innerHTML = state.roles.map((role) => `
+      <li class="community-roles__row" data-role-row="${role.id}">
+        <label class="doke-field"><span>Nome do cargo</span>
+          <input autocomplete="off" class="doke-input" data-role-name maxlength="24" type="text" value="${escapeHtml(role.name)}"></label>
+        <div class="community-roles__perms">${permissionChecks(role.permissions || [])}</div>
+        <small class="community-roles__hint">${role.member_count ? `${role.member_count} ${role.member_count === 1 ? 'membro tem' : 'membros têm'} este cargo.` : 'Ninguém tem este cargo ainda.'}</small>
+        <div class="community-roles__actions">
+          <button class="doke-btn doke-btn--outline" data-role-save type="button">Salvar</button>
+          <button class="doke-btn doke-btn--ghost" data-role-delete type="button">Excluir</button>
+        </div>
+      </li>`).join('');
+    roleNewPerms.innerHTML = roleNewPerms.children.length ? roleNewPerms.innerHTML : permissionChecks();
+    roleNewForm.querySelector('[type="submit"]').disabled = state.roles.length >= ROLES_MAX;
   }
 
   function setRoomPane(pane) {
@@ -820,6 +878,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     paintChannels();
     if (!rules) { rulesToken += 1; }
     if (pane === 'channels') { setDetails(false); setRoomFeedback(''); setChannelsFeedback(''); }
+    if (pane === 'roles') { setDetails(false); setRoomFeedback(''); setRolesFeedback(''); }
     if (!rules) return;
     setDetails(false);
     setRoomFeedback('');
@@ -861,6 +920,55 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   sidebarList.addEventListener('click', onChannelClick, { signal });
   drawerChannelList.addEventListener('click', onChannelClick, { signal });
   sidebarChannels?.addEventListener('click', () => setRoomPane('channels'), { signal });
+  sidebarRoles?.addEventListener('click', () => setRoomPane('roles'), { signal });
+  drawerRolesButton?.addEventListener('click', () => setRoomPane('roles'), { signal });
+  roomNode('[data-community-roles-back]')?.addEventListener('click', () => setRoomPane('posts'), { signal });
+
+  roleNewForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const name = roleNewForm.elements.name.value.trim();
+    if (name.length < 2) { setRolesFeedback('O nome do cargo precisa ter de 2 a 24 letras.'); roleNewForm.elements.name.focus(); return; }
+    const submit = roleNewForm.querySelector('[type="submit"]');
+    submit.disabled = true;
+    try {
+      await repository.createRole(state.room.id, name, checkedPermissions(roleNewForm));
+      roleNewForm.reset();
+      await reloadRoom();
+      setRolesFeedback('Cargo criado.');
+    } catch (error) {
+      console.warn('[DokeCommunity] criar cargo', error);
+      setRolesFeedback(friendlyError(error));
+      submit.disabled = state.roles.length >= ROLES_MAX;
+    }
+  }, { signal });
+
+  rolesList.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-role-save], [data-role-delete]');
+    const row = button?.closest('[data-role-row]');
+    const role = row && state.roles.find((item) => item.id === row.dataset.roleRow);
+    if (!role) return;
+    button.disabled = true;
+    try {
+      if (button.matches('[data-role-save]')) {
+        const name = row.querySelector('[data-role-name]').value.trim();
+        if (name.length < 2) { setRolesFeedback('O nome do cargo precisa ter de 2 a 24 letras.'); return; }
+        await repository.updateRole(role.id, name, checkedPermissions(row));
+        await reloadRoom();
+        setRolesFeedback('Cargo salvo.');
+      } else {
+        const confirmed = await window.DokeDialog?.confirm('Quem tem este cargo continua na comunidade, só perde o cargo.', { title: `Excluir o cargo ${role.name}?`, confirmText: 'Excluir', danger: true });
+        if (!confirmed) return;
+        await repository.deleteRole(role.id);
+        await reloadRoom();
+        setRolesFeedback('Cargo excluído.');
+      }
+    } catch (error) {
+      console.warn('[DokeCommunity] cargo', error);
+      setRolesFeedback(friendlyError(error));
+    } finally {
+      button.disabled = false;
+    }
+  }, { signal });
   drawerChannelsButton?.addEventListener('click', () => setRoomPane('channels'), { signal });
   roomNode('[data-community-channels-back]')?.addEventListener('click', () => setRoomPane('posts'), { signal });
 
@@ -1132,6 +1240,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   });
 
   let managed = null;
+  let cargoSyncing = false;
   roomNode('[data-community-room-members]').addEventListener('click', (event) => {
     const button = event.target.closest('[data-community-manage]');
     if (!button || !manageModal) return;
@@ -1142,6 +1251,19 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     roleButton.hidden = state.room.my_role !== 'owner';
     manageModal.querySelector('[data-community-manage-owner]').hidden = state.room.my_role !== 'owner';
     roleButton.textContent = managed.role === 'moderator' ? 'Tirar de moderador' : 'Tornar moderador';
+    const cargoField = manageModal.querySelector('[data-community-manage-cargo-field]');
+    const cargoSelect = manageModal.querySelector('[data-community-manage-cargo]');
+    cargoField.hidden = !(state.room.my_role === 'owner' && managed.role === 'member' && state.roles.length);
+    if (!cargoField.hidden) {
+      cargoSelect.innerHTML = '<option value="">Sem cargo</option>' + state.roles.map((role) => `<option value="${escapeHtml(role.id)}">${escapeHtml(role.name)}</option>`).join('');
+      cargoSelect.value = managed.role_id || '';
+      window.DokeLiteSelect?.enhance(cargoSelect);
+      cargoSyncing = true;
+      cargoSelect.dispatchEvent(new Event('change'));
+      cargoSyncing = false;
+    }
+    manageModal.querySelector('[data-community-manage-remove]').hidden = !(can('manage_members') || state.room.my_role === 'owner');
+    manageModal.querySelector('[data-community-manage-ban]').hidden = !(can('manage_members') || state.room.my_role === 'owner');
     openDialog(manageModal, button);
   });
   const runManage = async (action) => {
@@ -1159,6 +1281,11 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       manageModal.querySelectorAll('button').forEach((node) => { node.disabled = false; });
     }
   };
+  manageModal?.querySelector('[data-community-manage-cargo]').addEventListener('change', (event) => {
+    if (cargoSyncing) return;
+    const roleId = event.target.value || null;
+    runManage((row) => repository.assignRole(state.room.id, row.user_id, roleId));
+  });
   manageModal?.querySelector('[data-community-manage-role]').addEventListener('click', () => runManage((row) => repository.setRole(state.room.id, row.user_id, row.role === 'moderator' ? 'member' : 'moderator')));
   manageModal?.querySelector('[data-community-manage-owner]').addEventListener('click', async () => {
     const target = managed;

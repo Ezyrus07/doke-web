@@ -41,7 +41,7 @@ check(/is_community_owner_or_staff/.test(migration), 'papéis sem checagem de do
 
 // Erro: mensagens claras e o botão só aparece para quem pode.
 ['DOKE_COMMUNITY_BANNED', 'DOKE_COMMUNITY_INVALID_TARGET'].forEach((code) => check(page.includes(code), `erro ${code} sem mensagem`));
-check(/canManageMember/.test(page) && /viewerRole === 'moderator' && row\.role === 'member'/.test(page), 'moderador pode mexer em moderador na tela');
+check(/canManageMember/.test(page) && /row\.role === 'member' && \(viewerRole === 'moderator' \|\| can\('manage_members'\)\)/.test(page), 'moderador e quem tem cargo de membros só mexem em membro comum na tela');
 check(/state\.room\.my_role !== 'owner'/.test(page), 'só o dono vê a troca de moderador');
 
 // Banco: o teste cobre dono, moderador, membro, banido e código antigo.

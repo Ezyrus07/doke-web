@@ -730,7 +730,7 @@ body[data-page="comunidade"] .community-room__pinned {
 }
 
 /* Regras da comunidade: o painel ocupa o lugar da lista de publicações enquanto a sala Regras está aberta. */
-body[data-page="comunidade"] :is(.community-room__rules, .community-room__channels) {
+body[data-page="comunidade"] :is(.community-room__rules, .community-room__channels, .community-room__roles) {
   display: none;
   min-block-size: 0;
   min-inline-size: 0;
@@ -738,11 +738,12 @@ body[data-page="comunidade"] :is(.community-room__rules, .community-room__channe
 }
 
 body[data-page="comunidade"] .community-room[data-community-room-pane="rules"] .community-room__rules,
-body[data-page="comunidade"] .community-room[data-community-room-pane="channels"] .community-room__channels {
+body[data-page="comunidade"] .community-room[data-community-room-pane="channels"] .community-room__channels,
+body[data-page="comunidade"] .community-room[data-community-room-pane="roles"] .community-room__roles {
   display: block;
 }
 
-body[data-page="comunidade"] .community-room:is([data-community-room-pane="rules"], [data-community-room-pane="channels"]) .community-room__main {
+body[data-page="comunidade"] .community-room:is([data-community-room-pane="rules"], [data-community-room-pane="channels"], [data-community-room-pane="roles"]) .community-room__main {
   display: none;
 }
 
@@ -853,11 +854,12 @@ body[data-page="comunidade"] .community-room__rules-link {
 @media (min-width: 1024px) {
   body[data-page="comunidade"] .community-rules__back,
   body[data-page="comunidade"] .community-channels__back,
+  body[data-page="comunidade"] .community-roles__back,
   body[data-page="comunidade"] .community-room__rules-link {
     display: none;
   }
 
-  body[data-page="comunidade"] :is(.community-rules__title, .community-channels__title) {
+  body[data-page="comunidade"] :is(.community-rules__title, .community-channels__title, .community-roles__title) {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
@@ -875,20 +877,20 @@ body[data-page="comunidade"] .community-room__rules-link {
 }
 
 /* Canais: o painel de gerenciamento ocupa o lugar da lista de publicações, como o das regras. */
-body[data-page="comunidade"] .community-channels {
+body[data-page="comunidade"] :is(.community-channels, .community-roles) {
   display: grid;
   gap: 16px;
   max-inline-size: 720px;
   padding: clamp(14px, 2vw, 24px);
 }
 
-body[data-page="comunidade"] .community-channels__title {
+body[data-page="comunidade"] :is(.community-channels__title, .community-roles__title) {
   margin: 0;
   color: #143b68;
   font-size: 1.125rem;
 }
 
-body[data-page="comunidade"] .community-channels__list {
+body[data-page="comunidade"] :is(.community-channels__list, .community-roles__list) {
   display: grid;
   gap: 10px;
   margin: 0;
@@ -896,7 +898,7 @@ body[data-page="comunidade"] .community-channels__list {
   list-style: none;
 }
 
-body[data-page="comunidade"] .community-channels__row {
+body[data-page="comunidade"] :is(.community-channels__row, .community-roles__row) {
   display: grid;
   gap: 10px;
   padding: 14px 16px;
@@ -904,7 +906,7 @@ body[data-page="comunidade"] .community-channels__row {
   background: #fff;
 }
 
-body[data-page="comunidade"] .community-channels__check {
+body[data-page="comunidade"] :is(.community-channels__check, .community-roles__check) {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -912,13 +914,13 @@ body[data-page="comunidade"] .community-channels__check {
   font-size: .9375rem;
 }
 
-body[data-page="comunidade"] .community-channels__hint {
+body[data-page="comunidade"] :is(.community-channels__hint, .community-roles__hint) {
   color: var(--community-muted, #5b6472);
   font-size: .8125rem;
   line-height: 1.4;
 }
 
-body[data-page="comunidade"] .community-channels__actions {
+body[data-page="comunidade"] :is(.community-channels__actions, .community-roles__actions) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -960,7 +962,13 @@ body[data-page="comunidade"] .community-room__drawer-channels ul {
 }
 
 @media (max-width: 1023px) {
-  body[data-page="comunidade"] .community-channels__actions .doke-btn {
+  body[data-page="comunidade"] :is(.community-channels__actions, .community-roles__actions) .doke-btn {
     min-block-size: 44px;
   }
+}
+
+/* Cargos: cada permissão é uma linha com caixa de marcar; a lista de cargos reaproveita o desenho dos canais. */
+body[data-page="comunidade"] .community-roles__perms {
+  display: grid;
+  gap: 8px;
 }
