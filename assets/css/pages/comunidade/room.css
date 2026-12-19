@@ -440,6 +440,13 @@ body[data-page="comunidade"] .community-room__empty {
   margin: 0;
 }
 
+body[data-page="comunidade"] .community-room__load:not([hidden]) {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
 body[data-page="comunidade"] .community-room__members h3 {
   margin: 0;
   color: #073264;

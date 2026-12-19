@@ -38,7 +38,7 @@ check(!/→|←/.test(html.slice(html.indexOf('data-community-room-rules'), html
 
 // CSS.
 const css2 = css.replace(/\/\*[\s\S]*?\*\//g, '');
-check(/\.community-room:is\(\[data-community-room-pane="rules"\], \[data-community-room-pane="channels"\], \[data-community-room-pane="roles"\], \[data-community-room-pane="reports"\]) \.community-room__main \{\s*display: none;/.test(css2), 'com as regras abertas a lista de publicações e a caixa de escrever saem');
+check(/\.community-room:is\(\[data-community-room-pane="rules"\], \[data-community-room-pane="channels"\], \[data-community-room-pane="roles"\], \[data-community-room-pane="reports"\]\) \.community-room__main \{\s*display: none;/.test(css2), 'com as regras abertas a lista de publicações e a caixa de escrever saem');
 check(/\.community-room__rules-link/.test(css2) && /@media \(min-width: 1024px\)[\s\S]*community-rules__back/.test(css2), 'Voltar e Ver regras só existem onde o menu de salas não aparece');
 check(!/!important/.test(css2), 'sem !important');
 

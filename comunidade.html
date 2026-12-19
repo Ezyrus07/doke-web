@@ -10,13 +10,13 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/> <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
-<link href="assets/css/pages/comunidade-foundation.css?v=20261217-comunidades-v75" rel="stylesheet"/>
+<link href="assets/css/pages/comunidade-foundation.css?v=20261217-comunidades-v76" rel="stylesheet"/>
 <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
 <script defer="" src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
 <link href="assets/css/pages/comunidade-ui-foundation.css?v=20261213-no-hover-shadow-v1" rel="stylesheet"/>
 <script defer="" src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
 <!-- Comunidade post-shell manifest preserves the previous late page-specific CSS order without adding new visual rules. -->
-<link href="assets/css/pages/comunidade-post-shell-foundation.css?v=20261217-comunidades-v75" rel="stylesheet"/>
+<link href="assets/css/pages/comunidade-post-shell-foundation.css?v=20261217-comunidades-v76" rel="stylesheet"/>
  <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20261213-janela-padrao-v3">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
   <meta name="application-name" content="Kontrat">
@@ -253,6 +253,7 @@
 <div class="community-room__main">
 <div class="community-room__stream">
 <div class="community-room__posts" data-community-room-posts></div>
+<div class="community-room__load" data-community-load="posts" hidden></div>
 <button class="doke-btn doke-btn--outline community-room__more" data-community-room-posts-more hidden type="button">Ver publicações mais antigas</button>
 <div class="doke-empty-state doke-empty-state--compact community-room__empty" data-community-room-posts-empty hidden><strong>Ainda não há publicações</strong><span>Seja a primeira pessoa a publicar.</span></div>
 </div>
@@ -270,6 +271,7 @@
 <div class="community-rules" data-community-rules-view>
 <h2 class="community-rules__title">Regras da comunidade</h2>
 <ol class="community-rules__list" data-community-rules-list></ol>
+<div class="community-room__load" data-community-load="rules" hidden></div>
 <div class="doke-empty-state doke-empty-state--compact" data-community-rules-empty hidden><strong>Ainda não há regras</strong><span data-community-rules-empty-text></span></div>
 <div class="community-rules__actions">
 <button class="doke-btn doke-btn--outline" data-community-rules-edit hidden type="button">Editar regras</button>
@@ -308,6 +310,7 @@
 <h2 class="community-roles__title">Cargos</h2>
 <p class="community-roles__hint">Um cargo libera só o que você marcar. Dono e moderadores já podem tudo.</p>
 <ul class="community-roles__list" data-community-roles-list></ul>
+<div class="community-room__load" data-community-load="roles" hidden></div>
 <form class="community-roles__row" data-community-role-new novalidate>
 <label class="doke-field"><span>Novo cargo</span>
 <input autocomplete="off" class="doke-input" maxlength="24" name="name" placeholder="Ex.: Ajudante" type="text"></label>
@@ -325,6 +328,7 @@
 <h2 class="community-reports__title">Denúncias</h2>
 <p class="community-reports__hint">Ocultar esconde a publicação de todos e avisa o autor. Ignorar mantém a publicação.</p>
 <ul class="community-reports__list" data-community-reports-list></ul>
+<div class="community-room__load" data-community-load="reports" hidden></div>
 <p class="community-reports__empty" data-community-reports-empty hidden>Nenhuma denúncia aberta. Quando alguém denunciar uma publicação, ela aparece aqui.</p>
 <p class="community-entry-feedback" data-community-reports-feedback hidden role="alert"></p>
 <div class="community-reports__actions">
@@ -586,7 +590,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="assets/js/core/supabase-config.js?v=20260719-singleton-client-v1" defer></script>
 <script defer="" src="assets/js/repositories/community-server-repository.js?v=20261218-comunidades-v11"></script>
-<script defer="" src="assets/js/pages/comunidade.js?v=20261217-comunidades-v75"></script>
+<script defer="" src="assets/js/pages/comunidade.js?v=20261217-comunidades-v76"></script>
 <script defer="" src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
 <script defer="" src="assets/js/ui/mobile-drawer.js"></script>
 <script defer="" src="assets/js/ui/mobile-drawer-standard.js?v=20261216-admin-celular-v1"></script>

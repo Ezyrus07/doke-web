@@ -21,7 +21,7 @@ check(/data-community-reports-manage-item hidden/.test(html) && /data-community-
 check(/data-community-reports-empty hidden/.test(html), 'existe o aviso de fila vazia');
 check(!/→|←/.test(html.slice(html.indexOf('data-community-room-reports'), html.indexOf('data-community-room-details'))), 'sem setas de texto nos botões');
 
-check(/permissions\.includes\('moderate_posts'\) \? repository\.reports\(id\)\.catch\(\(\) => \[\]\) : \[\]/.test(js), 'só quem pode moderar pede a fila, e a sala abre mesmo se ela falhar');
+check(/permissions\.includes\('moderate_posts'\) \? repository\.reports\(id\)\.catch\(\(\) => null\) : \[\]/.test(js), 'só quem pode moderar pede a fila, e a sala abre mesmo se ela falhar');
 check(/const moderator = can\('moderate_posts'\)[\s\S]{0,80}reportsManageItem\.hidden = !moderator/.test(js), 'o menu depende da permissão que o servidor devolve');
 check(/DokeDialog\?\.confirm\([^)]*Ocultar esta publicação\?/.test(js) && /danger: true/.test(js.slice(js.indexOf('Ocultar esta publicação?'), js.indexOf('Ocultar esta publicação?') + 200)), 'ocultar pede confirmação');
 check(/repository\.resolveReport\(row\.dataset\.reportId, hide\)/.test(js), 'ocultar e ignorar usam a mesma chamada do servidor');

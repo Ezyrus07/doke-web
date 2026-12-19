@@ -534,7 +534,24 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   }
 
   const POSTS_PAGE = 30;
+  // Carregando ou falhou, dentro da própria área: sem isso a sala mostraria "não há nada" (ou o conteúdo anterior) no lugar.
+  const showLoad = (name, status = null, message = '') => {
+    const node = roomNode(`[data-community-load="${name}"]`);
+    node.hidden = !status;
+    node.innerHTML = status === 'loading' ? '<p class="doke-loading-state">Carregando...</p>'
+      : status === 'error' ? `<p class="doke-error-state">${escapeHtml(message)}</p><button class="doke-btn doke-btn--outline" data-load-retry type="button">Tentar novamente</button>`
+        : '';
+  };
+
+  // A sala vazia só convida a publicar quem realmente pode.
+  const emptyPostsText = (item) => {
+    if (!item.is_member) return state.banned ? '' : 'Entre na comunidade para publicar.';
+    const channel = state.channels.find((row) => row.id === state.channelId);
+    return channel?.read_only && !can('post_read_only') ? 'Só quem cuida da comunidade publica neste canal.' : 'Seja a primeira pessoa a publicar.';
+  };
+
   const paintPosts = (rows, item, { more = rows.length >= POSTS_PAGE } = {}) => {
+    showLoad('posts');
     state.posts = rows;
     roomNode('[data-community-room-posts-more]').hidden = !more;
     const canModerate = can('moderate_posts');
@@ -561,6 +578,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       </article>`).join('');
     state.openComments.forEach((postId) => { if (rows.some((row) => row.id === postId)) loadComments(postId); });
     roomNode('[data-community-room-posts-empty]').hidden = rows.length > 0;
+    roomNode('[data-community-room-posts-empty] span').textContent = emptyPostsText(item);
   };
 
   const loadRoom = async (id) => {
@@ -572,7 +590,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const [channels, permissions, roles] = await Promise.all([
       repository.channels(id).catch(() => []),
       item.is_member ? repository.myPermissions(id).catch(() => (leader ? ALL_PERMISSIONS : [])) : [],
-      item.my_role === 'owner' ? repository.roles(id).catch(() => []) : []
+      item.my_role === 'owner' ? repository.roles(id).catch(() => null) : []
     ]);
     const channel = channels.find((row) => row.id === state.channelId) || channels.find((row) => row.is_default) || null;
     const [code, members, posts, bans, reports, banned] = await Promise.all([
@@ -580,7 +598,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       item.is_member ? repository.members(id) : [],
       repository.posts(id, null, channel?.id || null),
       permissions.includes('manage_members') ? repository.bans(id).catch(() => []) : [],
-      permissions.includes('moderate_posts') ? repository.reports(id).catch(() => []) : [],
+      permissions.includes('moderate_posts') ? repository.reports(id).catch(() => null) : [],
       // Só quem não é membro pode estar banido; visitante sem login não pergunta.
       !item.is_member && state.viewer ? repository.myBan(id).catch(() => false) : false
     ]);
@@ -591,6 +609,9 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     state.room = data.item;
     state.permissions = data.permissions || [];
     state.banned = data.banned === true;
+    // null = a leitura falhou; a tela diz isso em vez de "nenhum".
+    state.rolesFailed = data.roles === null;
+    state.reportsFailed = data.reports === null;
     state.roles = data.roles || [];
     state.reports = data.reports || [];
     paintRoomHeader(data.item, data.code);
@@ -746,6 +767,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const CHANNELS_MAX = 10;
   const sidebarRules = find('[data-community-sidebar-rules]');
   let rulesRows = [];
+  let rulesLoaded = false;
   let rulesToken = 0;
 
   const canEditRules = () => can('manage_rules');
@@ -760,11 +782,12 @@ window.DokeInitCommunity = function DokeInitCommunity() {
         <strong>${escapeHtml(rule.title)}</strong>
         ${rule.body ? `<p>${escapeHtml(rule.body)}</p>` : ''}
       </li>`).join('');
-    rulesEmpty.hidden = rulesRows.length > 0;
+    rulesEmpty.hidden = !rulesLoaded || rulesRows.length > 0;
     roomNode('[data-community-rules-empty-text]').textContent = canEditRules()
       ? 'Escreva as regras para quem entrar saber como a comunidade funciona.'
       : 'Quem cuida da comunidade ainda não escreveu as regras.';
-    rulesEditButton.hidden = !canEditRules();
+    // Editar sem ter lido as regras abriria o editor vazio e salvar apagaria as que existem.
+    rulesEditButton.hidden = !rulesLoaded || !canEditRules();
   };
 
   const showRulesForm = (editing) => {
@@ -798,14 +821,20 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const communityId = state.room?.id;
     if (!communityId) return;
     const token = ++rulesToken;
+    rulesRows = [];
+    rulesLoaded = false;
+    paintRules();
+    showLoad('rules', 'loading');
     try {
       const rows = await repository.rules(communityId);
       if (token !== rulesToken || state.room?.id !== communityId) return;
       rulesRows = rows || [];
+      rulesLoaded = true;
+      showLoad('rules');
       paintRules();
     } catch (error) {
       console.warn('[DokeCommunity] regras', error);
-      if (token === rulesToken) setRoomFeedback('Não foi possível carregar as regras.');
+      if (token === rulesToken) showLoad('rules', 'error', 'Não foi possível carregar as regras.');
     }
   }
 
@@ -872,7 +901,8 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     reportsFeedback.hidden = !message;
   };
   function paintReports() {
-    reportsEmpty.hidden = state.reports.length > 0;
+    showLoad('reports', state.reportsFailed ? 'error' : null, 'Não foi possível carregar as denúncias.');
+    reportsEmpty.hidden = state.reportsFailed || state.reports.length > 0;
     reportsList.innerHTML = state.reports.map((row) => `
       <li class="community-reports__row" data-report-id="${escapeHtml(row.report_id)}">
         <p class="community-reports__author">${escapeHtml(personName({ display_name: row.author_name, username: row.author_username }))}<time datetime="${escapeHtml(row.reported_at)}">${escapeHtml(formatDate(row.reported_at))}</time></p>
@@ -895,6 +925,8 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const checkedPermissions = (scope) => [...scope.querySelectorAll('[data-role-permission]')].filter((box) => box.checked).map((box) => box.dataset.rolePermission);
 
   function paintRoles() {
+    showLoad('roles', state.rolesFailed ? 'error' : null, 'Não foi possível carregar os cargos.');
+    roleNewForm.hidden = state.rolesFailed;
     rolesList.innerHTML = state.roles.map((role) => `
       <li class="community-roles__row" data-role-row="${role.id}">
         <label class="doke-field"><span>Nome do cargo</span>
@@ -923,8 +955,6 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     setDetails(false);
     setRoomFeedback('');
     showRulesForm(false);
-    rulesRows = [];
-    paintRules();
     loadRules();
   }
 
@@ -937,13 +967,17 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     setRoomFeedback('');
     setRoomPane('posts');
     const token = ++channelPostsToken;
+    // As publicações do canal anterior saem já: não podem ficar sob o nome do canal novo.
+    paintPosts([], room);
+    roomNode('[data-community-room-posts-empty]').hidden = true;
+    showLoad('posts', 'loading');
     try {
       const rows = await repository.posts(room.id, null, channelId);
       if (token !== channelPostsToken || state.room?.id !== room.id || state.channelId !== channelId) return;
       paintPosts(rows, room);
     } catch (error) {
       console.warn('[DokeCommunity] canal', error);
-      if (token === channelPostsToken) setRoomFeedback('Não foi possível carregar este canal.');
+      if (token === channelPostsToken) showLoad('posts', 'error', 'Não foi possível carregar este canal.');
     }
   }
 
@@ -1149,6 +1183,23 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     if (data) paintRoom(data);
   };
 
+  const retryLoad = {
+    posts: () => openChannel(state.channelId),
+    rules: () => loadRules(),
+    reports: () => reloadRoom(),
+    roles: () => reloadRoom()
+  };
+  roomView.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-load-retry]');
+    if (!button) return;
+    button.disabled = true;
+    try {
+      await retryLoad[button.closest('[data-community-load]').dataset.communityLoad]();
+    } catch (error) {
+      console.warn('[DokeCommunity]', error);
+      button.disabled = false;
+    }
+  }, { signal });
   roomNode('[data-community-room-back]').addEventListener('click', () => closeRoom());
   roomNode('[data-community-room-join]').addEventListener('click', async (event) => {
     if (!requireViewer()) return;
