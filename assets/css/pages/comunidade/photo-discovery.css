@@ -832,26 +832,6 @@
   border-color: transparent;
 }
 
-/* Local community cards: uploaded covers must remain inside the canonical media slot. */
-.communities-discovery-v2 .community-discover-card {
-  grid-template-rows: 154px minmax(0, 1fr);
-}
-
-.communities-discovery-v2 .community-discover-card .community-card__cover {
-  min-height: 0;
-  height: 154px;
-  overflow: hidden;
-}
-
-.communities-discovery-v2 .community-discover-card .community-card__cover > img {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  object-fit: cover;
-  object-position: center 35%;
-}
-
 .communities-discovery-v2 .community-continue-card > img {
   object-position: center 35%;
 }

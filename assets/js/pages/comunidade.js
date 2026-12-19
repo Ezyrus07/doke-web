@@ -101,14 +101,16 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const coverImage = (item) => (item.cover_url ? `<img alt="" loading="lazy" src="${escapeHtml(item.cover_url)}">` : '');
 
   const discoverCard = (item) => `
-    <article class="community-card community-discover-card doke-card doke-community-card" data-community-discover-card data-community-card data-community-id="${escapeHtml(item.id)}">
-      <div class="community-card__cover">${coverImage(item)}<span class="community-card__cover-badge">${escapeHtml(CATEGORY_LABELS[item.category] || 'Comunidade')}</span></div>
-      <div class="community-card__body">
-        <div class="community-card__head"><h2>${escapeHtml(item.name)}</h2></div>
+    <article class="community-find doke-card" data-community-discover-card data-community-card data-community-id="${escapeHtml(item.id)}">
+      <div class="community-find__cover">${coverImage(item)}<span class="community-find__tag doke-chip">${escapeHtml(CATEGORY_LABELS[item.category] || 'Comunidade')}</span></div>
+      <div class="community-find__body">
+        <h2>${escapeHtml(item.name)}</h2>
         <p>${escapeHtml(item.description || 'Comunidade aberta para novos participantes.')}</p>
-        <div class="community-card__meta"><span>${escapeHtml(memberLabel(item.member_count))}</span></div>
-        <button class="community-card__action doke-btn doke-btn--primary" data-community-public-join type="button">Participar</button>
-        <button class="community-card__action doke-btn doke-btn--ghost" data-community-open type="button">Ver</button>
+        <div class="community-find__footer">
+          <span>${escapeHtml(memberLabel(item.member_count))}</span>
+          <button class="doke-btn doke-btn--ghost doke-btn--sm" data-community-open type="button">Ver</button>
+          <button class="doke-btn doke-btn--primary doke-btn--sm" data-community-public-join type="button">Participar</button>
+        </div>
       </div>
     </article>`;
 

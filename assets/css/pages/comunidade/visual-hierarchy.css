@@ -23,21 +23,13 @@ body[data-page="comunidade"] :is(
 }
 
 /* Clickable content cards may elevate on hover. */
-body[data-page="comunidade"] :is(
-  .community-card,
-  .community-continue-card,
-  .community-create-contact
-) {
+body[data-page="comunidade"] :is(.community-continue-card, .community-create-contact) {
   border: 0;
   box-shadow: none;
   transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
 }
 
-body[data-page="comunidade"] :is(
-  .community-card,
-  .community-continue-card,
-  .community-create-contact
-):is(:hover, :focus-within) {
+body[data-page="comunidade"] :is(.community-continue-card, .community-create-contact):is(:hover, :focus-within) {
   transform: translateY(-2px);
   box-shadow: none;
 }
@@ -107,28 +99,13 @@ body[data-page="comunidade"] .community-action-form .ui-select__menu {
 }
 
 /* Tabs, chips, badges, filters and icon actions are flat controls. */
-body[data-page="comunidade"] :is(
-  .doke-tab-pill,
-  .doke-chip,
-  .doke-badge,
-  .community-card__badge,
-  .community-status-badge,
-  .community-filter-chip,
-  .community-card__action,
-  .community-action-modal .doke-close-button
-) {
+body[data-page="comunidade"] :is(.doke-tab-pill, .doke-chip, .doke-badge, .community-status-badge, .community-filter-chip, .community-action-modal .doke-close-button) {
   border: 0;
   box-shadow: none;
   transform: none;
 }
 
-body[data-page="comunidade"] :is(
-  .doke-tab-pill,
-  .doke-chip,
-  .community-filter-chip,
-  .community-card__action,
-  .community-action-modal .doke-close-button
-):is(:hover, :focus-visible) {
+body[data-page="comunidade"] :is(.doke-tab-pill, .doke-chip, .community-filter-chip, .community-action-modal .doke-close-button):is(:hover, :focus-visible) {
   background: var(--doke-flat-hover-bg);
   box-shadow: none;
   transform: none;
@@ -209,11 +186,7 @@ body[data-page="comunidade"] .communities-load-more__button {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body[data-page="comunidade"] :is(
-    .community-card,
-    .community-continue-card,
-    .community-create-contact
-  ) {
+  body[data-page="comunidade"] :is(.community-continue-card, .community-create-contact) {
     transition: none;
     transform: none;
   }
@@ -224,8 +197,4 @@ body[data-page="comunidade"] .community-discovery-search {
   margin-block: 12px;
   min-inline-size: 0;
   max-inline-size: 100%;
-}
-/* Filtered cards must honor their native hidden state. */
-body[data-page="comunidade"] .communities-v2-grid > .community-discover-card[hidden] {
-  display: none;
 }
