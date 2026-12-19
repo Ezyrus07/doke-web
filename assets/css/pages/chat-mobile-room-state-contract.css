@@ -118,17 +118,23 @@
     border: 0;
     background: transparent;
     box-shadow: none;
+    color: #13263f;
+  }
+
+  html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-thread__back, .community-room-thread__back) svg {
+    inline-size: 20px;
+    block-size: 20px;
   }
 
   html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-thread__avatar, .community-room-thread__avatar) {
-    inline-size: 36px;
-    width: 36px;
-    min-inline-size: 36px;
-    min-width: 36px;
-    block-size: 36px;
-    height: 36px;
-    min-block-size: 36px;
-    min-height: 36px;
+    inline-size: 42px;
+    width: 42px;
+    min-inline-size: 42px;
+    min-width: 42px;
+    block-size: 42px;
+    height: 42px;
+    min-block-size: 42px;
+    min-height: 42px;
     border: 0;
     box-shadow: none;
   }
@@ -137,6 +143,26 @@
     min-inline-size: 0;
     min-width: 0;
     overflow: hidden;
+  }
+
+  html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-thread__profile, .community-room-thread__profile) > div {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  /* Nome e linha de baixo com as letras do cabeçalho da sala. */
+  html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-thread__profile, .community-room-thread__profile) strong {
+    line-height: 1.2;
+  }
+
+  html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-thread__profile, .community-room-thread__profile) p {
+    overflow: hidden;
+    margin-block-start: 4px;
+    font-size: .75rem;
+    font-weight: 400;
+    line-height: 1.5;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-thread__actions, .community-room-thread__actions) {
