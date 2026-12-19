@@ -1038,7 +1038,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   "/mensagens.html": ["assets/js/components/chat-composer-tools.js?v=20261219-mais-v1", "assets/js/pages/mensagens.js?v=20261219-perfil-v1"],
   "/notificacoes.html": ["assets/js/pages/notificacoes.js"],
   "/novidades.html": ["assets/js/pages/novidades.js"],
-  "/ajuda.html": ["assets/js/ui/system-dialog.js?v=20261216-comentarios-v1", "assets/js/components/support-tickets.js?v=20261219-chamados-v1", "assets/js/pages/ajuda.js?v=20261219-chamados-v1"],
+  "/ajuda.html": ["assets/js/ui/system-dialog.js?v=20261216-comentarios-v1", "assets/js/components/support-tickets.js?v=20261219-chamados-v1", "assets/js/pages/ajuda.js?v=20261219-chamados-v2"],
   "/carteira.html": ["assets/js/pages/carteira.js?v=20261214-marca-v2"],
   "/admin.html": ["assets/js/ui/admin-view-tabs.js?v=20261216-admin-operacao-v1", "assets/js/ui/system-dialog.js?v=20261216-comentarios-v1", "assets/js/pages/admin-publication-reports.js?v=20261217-denuncias-comunidade-v1", "assets/js/components/support-tickets.js?v=20261219-chamados-v1", "assets/js/pages/admin-support-tickets.js?v=20261219-chamados-v1", "assets/js/pages/admin.js?v=20261217-tres-visuais-v1"],
   "/admin-pedidos-operacao.html": ["assets/js/repositories/order-event-operations-repository.js", "assets/js/ui/admin-view-tabs.js?v=20261216-admin-operacao-v1", "assets/js/pages/admin-order-operations.js?v=20261214-marca-v2"],

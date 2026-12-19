@@ -256,7 +256,14 @@
     supportExperience?.init?.();
 
     // O aviso de resposta do suporte abre direto o chamado.
-    const ticketId = new URLSearchParams(window.location.search).get('chamado');
+    const params = new URLSearchParams(window.location.search);
+    // Vindo de Configurações, o pedido de exclusão já abre preenchido.
+    if (params.get('pedido') === 'excluir-conta' && ticketForm && openTicketButtons[0]) {
+      openTicketButtons[0].click();
+      ticketForm.elements.subject.value = 'Excluir minha conta';
+      ticketForm.elements.category.value = 'account';
+    }
+    const ticketId = params.get('chamado');
     if (ticketId) window.KontratSupportTickets?.open(ticketId).catch(window.KontratSupportTickets.showError);
 
     applyFilter();

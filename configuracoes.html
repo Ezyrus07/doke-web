@@ -294,37 +294,10 @@
                   <header class="settings-card__header doke-settings-surface__header">
                     <div>
                       <h1 id="settings-support-title">Suporte</h1>
-                      <p>Guarde um rascunho na sua conta ou abra a Central de Ajuda.</p>
+                      <p>Abra um chamado e acompanhe as respostas na Central de Ajuda.</p>
                     </div>
                     <a class="settings-action settings-action--secondary doke-btn doke-btn--tonal" href="ajuda.html">Abrir central de ajuda</a>
                   </header>
-                  <div class="settings-card__body settings-card__body--compact doke-settings-surface__body">
-                    <section class="settings-content-section" aria-labelledby="settings-support-request-title">
-                      <header class="settings-content-section__header">
-                        <h2 id="settings-support-request-title">Rascunho do pedido</h2>
-                        <p>Guarde um rascunho antes de buscar atendimento.</p>
-                      </header>
-                      <div class="settings-form-grid" aria-label="Rascunho de atendimento">
-                        <label class="settings-field doke-field"><span>Assunto principal</span><select class="doke-select" data-ui-select name="supportTopic" data-settings-field="support.topic"><option>Pedido ou orçamento</option><option>Pagamento ou carteira</option><option>Perfil profissional</option><option>Conta e segurança</option><option>Comunidade</option><option>Outro assunto</option></select></label>
-                        <label class="settings-field settings-field--full doke-field"><span>Resumo do pedido</span><textarea class="doke-textarea" name="supportMessage" rows="4" placeholder="Descreva rapidamente o que aconteceu para facilitar o atendimento." data-settings-field="support.message"></textarea></label>
-                      </div>
-                    </section>
-
-                    <section class="settings-content-section" aria-labelledby="settings-support-draft-title">
-                      <header class="settings-content-section__header">
-                        <h2 id="settings-support-draft-title">Rascunho de atendimento</h2>
-                        <p>Salve o texto para consultar depois. Abra a Central de Ajuda quando quiser registrar um chamado.</p>
-                      </header>
-                      <div class="settings-inline-note settings-inline-note--standalone">
-                        <div><h2>Rascunho na conta</h2><p data-settings-support-draft-summary>Nenhum rascunho salvo.</p></div>
-                        <a class="settings-action settings-action--secondary doke-btn doke-btn--ghost" href="ajuda.html">Ver ajuda</a>
-                      </div>
-                    </section>
-                  </div>
-                  <footer class="settings-card__footer doke-settings-surface__footer">
-                    <button class="settings-action settings-action--secondary doke-btn doke-btn--ghost" type="button" data-settings-reset-panel="support">Cancelar</button>
-                    <button class="settings-action settings-action--primary doke-btn doke-btn--primary" type="button" data-settings-save-panel="support" data-action-state="idle" data-action-loading-label="Salvando suporte" aria-busy="false">Salvar rascunho</button>
-                  </footer>
                 </article>
               </section>
 
@@ -371,8 +344,8 @@
                       <div class="settings-list-item"><div><h2>Mostrar telefone</h2><p>A alteração dessa preferência ainda está indisponível.</p></div></div>
                     </section>
                     <section class="settings-danger-zone" aria-labelledby="settings-danger-title">
-                      <div><h2 id="settings-danger-title">Exclusão da conta</h2><p>A exclusão por Configurações ainda está indisponível. Consulte a Central de Ajuda para obter atendimento.</p></div>
-                      <a class="settings-action settings-action--secondary doke-btn doke-btn--ghost" href="ajuda.html">Central de Ajuda</a>
+                      <div><h2 id="settings-danger-title">Exclusão da conta</h2><p>Peça por um chamado: a equipe confirma com você antes de excluir.</p></div>
+                      <a class="settings-action settings-action--secondary doke-btn doke-btn--ghost" href="ajuda.html?pedido=excluir-conta">Pedir exclusão</a>
                     </section>
                   </div>
                 </article>
@@ -410,7 +383,7 @@
     <script src="assets/js/repositories/users-repository.js?v=20261214-marca-v2" defer></script>
     <script src="assets/js/services/profile-service.js?v=20261214-marca-v2" defer></script>
     <script src="assets/js/repositories/professional-profiles-repository.js?v=20261214-marca-v2" defer></script>
-    <script src="assets/js/pages/configuracoes.js?v=20261215-contexto-conta-v1" defer></script>
+    <script src="assets/js/pages/configuracoes.js?v=20261219-chamados-v1" defer></script>
     <script src="assets/js/services/search-service.js?v=20260501-stage31-domain-services" defer></script>
     <script src="assets/js/services/order-service.js?v=20260501-stage31-domain-services" defer></script>
     <script src="assets/js/services/message-command-executor.js?v=20260802-msg-a07-v1"></script>

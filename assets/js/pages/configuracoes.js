@@ -35,7 +35,6 @@
   const securitySessionSummary = document.querySelector('[data-settings-session-summary]');
   const securitySessionMeta = document.querySelector('[data-settings-session-meta]');
   const securitySignOutButtons = Array.from(document.querySelectorAll('[data-settings-sign-out]'));
-  const supportDraftSummary = document.querySelector('[data-settings-support-draft-summary]');
   const profileForm = document.querySelector('[data-settings-profile-form]');
   const profileFields = Array.from(document.querySelectorAll('[data-profile-field]'));
   const profileSaveButton = document.querySelector('[data-settings-save-profile]');
@@ -49,124 +48,9 @@
   let persistedProfile = null;
 
 
-  const DEFAULT_SETTINGS = Object.freeze({
-    account: Object.freeze({ fullName: '', displayName: '', document: '', phone: '', email: '' }),
-    professional: Object.freeze({
-      professionalName: '',
-      professionalType: '',
-      professionalDescription: '',
-      mainCategory: '',
-      experience: '',
-      baseCity: '',
-      serviceRadius: '',
-      neighborhoods: '',
-      receiveOrders: true,
-      urgentAvailability: false
-    }),
-    payments: Object.freeze({
-      preferredMethod: 'Cartão principal',
-      pixKey: '',
-      payoutSchedule: 'Após conclusão do pedido',
-      receiptDisplayName: '',
-      autoReceipts: true,
-      preferPix: false
-    }),
-    availability: Object.freeze({
-      responseTime: 'Até 2 horas úteis',
-      serviceDays: 'Segunda a sexta',
-      serviceStart: '08:00',
-      serviceEnd: '18:00',
-      availabilityNote: '',
-      channelChat: true,
-      channelOrders: true,
-      channelUpdates: true
-    }),
-    support: Object.freeze({
-      preferredChannel: 'Chat Kontrat',
-      topic: 'Pedido ou orçamento',
-      contactEmail: '',
-      message: '',
-      attachDiagnostics: true,
-      allowWhatsApp: false
-    }),
-    notifications: Object.freeze({
-      messages: true,
-      orders: true,
-      budgets: true,
-      payments: true,
-      community: false
-    }),
-    security: Object.freeze({
-      twoFactor: false,
-      loginAlerts: true
-    }),
-    privacy: Object.freeze({
-      publicProfile: true,
-      showPhone: false,
-      searchable: true
-    })
-  });
-
-  const cloneSettings = (value) => JSON.parse(JSON.stringify(value));
-
-  const isPlainObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
-
-  const isSupportedSettingValue = (value) => {
-    if (['boolean', 'string', 'number'].includes(typeof value)) return true;
-    if (value === null) return true;
-    return false;
-  };
-
-  const mergeSettings = (base, override) => {
-    const next = cloneSettings(base || {});
-    if (!isPlainObject(override)) return next;
-
-    Object.keys(override).forEach((key) => {
-      if (isPlainObject(next[key]) && isPlainObject(override[key])) {
-        next[key] = mergeSettings(next[key], override[key]);
-        return;
-      }
-      if (isSupportedSettingValue(override[key])) next[key] = override[key];
-    });
-
-    return next;
-  };
-
-  let settingsState = cloneSettings(DEFAULT_SETTINGS);
-
-  let pendingSettingsWrite = Promise.resolve();
-
-  const getSettingValue = (path) => {
-    if (!path) return undefined;
-    return String(path).split('.').reduce((acc, key) => (isPlainObject(acc) ? acc[key] : undefined), settingsState);
-  };
-
-  const saveSettings = (fields) => {
-    const actor = workspaceUserId;
-    const write = pendingSettingsWrite.then(async () => {
-      if (!actor || signal.aborted || actor !== sessionUserId()) throw new Error('Sessão alterada.');
-      const patch = {};
-      fields.forEach(({ path, value }) => {
-        if (getSettingValue(path) === value) return;
-        const [section, key] = path.split('.');
-        patch[section] ||= cloneSettings(settingsState[section] || {});
-        patch[section][key] = value;
-      });
-      const sections = Object.keys(patch);
-      if (!sections.length) return false;
-
-      const service = window.Doke?.services?.profile;
-      if (!service?.updateCurrentSettings) throw new Error('Persistência das preferências indisponível.');
-      const saved = await service.updateCurrentSettings(patch);
-      if (signal.aborted || actor !== sessionUserId()) throw new Error('Sessão alterada.');
-      if (!sections.every((section) => isPlainObject(saved?.[section]))) {
-        throw new Error('O servidor não confirmou o salvamento.');
-      }
-      settingsState = mergeSettings(DEFAULT_SETTINGS, saved);
-      return true;
-    });
-    pendingSettingsWrite = write.catch(() => {});
-    return write;
+  const setInputValue = (input, value) => {
+    if (!input) return;
+    input.value = value == null ? '' : String(value);
   };
 
   const getInputValue = (input) => {
@@ -175,18 +59,6 @@
     return String(input.value || '').trim();
   };
 
-  const setInputValue = (input, value) => {
-    if (!input) return;
-    if (input.type === 'checkbox') {
-      input.checked = Boolean(value);
-      return;
-    }
-    input.value = value == null ? '' : String(value);
-  };
-
-  const settingsFieldInputs = Array.from(document.querySelectorAll('[data-settings-field]'));
-  const settingsSaveButtons = Array.from(document.querySelectorAll('[data-settings-save-panel]'));
-  const settingsResetButtons = Array.from(document.querySelectorAll('[data-settings-reset-panel]'));
   const narrowBreakpoint = 1180;
 
   const isMobileSettings = () => window.innerWidth <= 760;
@@ -724,37 +596,6 @@
     }
   };
 
-  const syncSettingsFieldInputs = () => {
-    settingsFieldInputs.forEach((input) => {
-      const value = getSettingValue(input.dataset.settingsField);
-      if (value === undefined) return;
-      setInputValue(input, value);
-    });
-  };
-
-  const syncSupportSurface = () => {
-    const support = settingsState.support || {};
-    const topic = support.topic || 'Pedido ou orçamento';
-    const hasMessage = Boolean(String(support.message || '').trim());
-
-    if (supportDraftSummary) {
-      supportDraftSummary.textContent = hasMessage
-        ? `Rascunho salvo para ${topic.toLowerCase()}.`
-        : 'Nenhum rascunho salvo.';
-    }
-  };
-
-  const getPanelFields = (panelName) => {
-    const panel = document.querySelector(`[data-settings-panel="${panelName}"]`);
-    if (!panel) return [];
-    return settingsFieldInputs.filter((input) => panel.contains(input));
-  };
-
-  const markPanelDirty = (input) => {
-    const panel = input.closest('[data-settings-panel]');
-    panel?.setAttribute('data-settings-dirty', 'true');
-  };
-
   const pendingActionLabels = new WeakMap();
 
   const setButtonSubmittingFeedback = (button) => {
@@ -796,88 +637,6 @@
       button.setAttribute('data-action-state', 'idle');
     }, 1200);
   };
-
-  const savePanelSettings = async (panelName, button) => {
-    const fields = getPanelFields(panelName).map((input) => ({
-      input,
-      path: input.dataset.settingsField,
-      value: getInputValue(input)
-    }));
-    const panel = button.closest('[data-settings-panel]');
-    const saved = await saveSettings(fields);
-    let hasDraft = false;
-    fields.forEach(({ input, path, value }) => {
-      if (getInputValue(input) !== value) hasDraft = true;
-      else setInputValue(input, getSettingValue(path));
-    });
-    panel?.setAttribute('data-settings-dirty', String(hasDraft));
-    syncSupportSurface();
-    setButtonSavedFeedback(button, saved ? 'Salvo' : 'Sem alterações');
-    if (!saved) return;
-    document.dispatchEvent(new CustomEvent('doke:settings-updated', {
-      detail: {
-        section: panelName,
-        settings: cloneSettings(settingsState)
-      }
-    }));
-    document.dispatchEvent(new CustomEvent('doke:settings-profile-updated', {
-      detail: {
-        section: panelName,
-        account: cloneSettings(settingsState.account || {}),
-        professional: cloneSettings(settingsState.professional || {})
-      }
-    }));
-  };
-
-  const resetPanelFields = (panelName) => {
-    getPanelFields(panelName).forEach((input) => {
-      const value = getSettingValue(input.dataset.settingsField);
-      if (value === undefined) return;
-      setInputValue(input, value);
-    });
-    syncSupportSurface();
-    document.querySelector(`[data-settings-panel="${panelName}"]`)?.setAttribute('data-settings-dirty', 'false');
-  };
-
-  settingsFieldInputs.forEach((input) => {
-    input.addEventListener('input', () => markPanelDirty(input), { signal });
-    input.addEventListener('change', () => markPanelDirty(input), { signal });
-  });
-
-  settingsSaveButtons.forEach((button) => {
-    button.addEventListener('click', async (event) => {
-      event.preventDefault();
-      const panelName = normalizePanelName(button.dataset.settingsSavePanel);
-      if (!panelName) return;
-      button.dataset.settingsOriginalLabel ||= button.textContent.trim();
-      if (button.hasAttribute('data-action-state')) {
-        setButtonSubmittingFeedback(button);
-      } else {
-        button.disabled = true;
-        button.setAttribute('aria-busy', 'true');
-      }
-      try {
-        await savePanelSettings(panelName, button);
-      } catch (error) {
-        restoreButtonPendingLabel(button);
-        button.textContent = 'Tentar novamente';
-        button.setAttribute('data-action-state', 'error');
-        button.setAttribute('aria-busy', 'false');
-        console.warn('[Doke] Não foi possível salvar a seção.', error);
-      } finally {
-        button.disabled = false;
-      }
-    }, { signal });
-  });
-
-  settingsResetButtons.forEach((button) => {
-    button.addEventListener('click', (event) => {
-      event.preventDefault();
-      const panelName = normalizePanelName(button.dataset.settingsResetPanel);
-      if (!panelName) return;
-      resetPanelFields(panelName);
-    }, { signal });
-  });
 
   profileSaveButton?.addEventListener('click', (event) => {
     event.preventDefault();
@@ -961,20 +720,6 @@
     filterSettings(searchInputs[0]?.value);
   };
 
-  const syncWorkspaceSettings = (settings, preserveDrafts) => {
-    settingsState = mergeSettings(DEFAULT_SETTINGS, settings);
-    if (preserveDrafts) {
-      settingsFieldInputs.forEach((input) => {
-        if (input.closest('[data-settings-dirty="true"]')) return;
-        setInputValue(input, getSettingValue(input.dataset.settingsField));
-      });
-    } else {
-      syncSettingsFieldInputs();
-    }
-    syncSupportSurface();
-    syncSecuritySessionSurface();
-  };
-
   const loadWorkspace = () => {
     if (readInFlight) return readInFlight;
     const thisRead = generation;
@@ -1041,7 +786,7 @@
       if (!snapshot || snapshot.userId !== workspaceUserId || sessionUserId() !== workspaceUserId) {
         throw new Error('Sessão alterada.');
       }
-      syncWorkspaceSettings(snapshot.settings, confirmed);
+      syncSecuritySessionSurface();
       renderWorkspaceProfile(snapshot.profile, confirmed);
       confirmed = true;
       showStatus('ready', 'Configurações carregadas.');
