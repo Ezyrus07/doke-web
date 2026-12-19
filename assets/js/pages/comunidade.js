@@ -1126,7 +1126,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     drawerLogButton.hidden = !seesLog;
     reportsCount.hidden = !state.reports.length;
     reportsCount.textContent = state.reports.length >= 50 ? '50+' : String(state.reports.length);
-    drawerReportsButton.textContent = state.reports.length ? `Ver denúncias (${reportsCount.textContent})` : 'Ver denúncias';
+    drawerReportsButton.textContent = state.reports.length ? `Denúncias (${reportsCount.textContent})` : 'Denúncias';
     find('[data-community-admin]').hidden = !(isOwner || moderator || seesLog);
     drawerRolesButton.hidden = !isOwner;
     drawerChannelsButton.hidden = !manager;

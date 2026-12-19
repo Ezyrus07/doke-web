@@ -300,7 +300,9 @@ body[data-page="comunidade"] .community-room__details-header .doke-close-button 
 
 body[data-page="comunidade"] .community-room__details-actions {
   display: grid;
-  gap: 8px;
+  gap: 2px;
+  padding-block-start: 10px;
+  border-block-start: 1px solid var(--community-divider, rgba(31, 95, 174, 0.12));
 }
 
 body[data-page="comunidade"] .community-room__members {
@@ -399,7 +401,7 @@ body[data-page="comunidade"] .community-sidebar__add {
 
 body[data-page="comunidade"] .community-room__details-group {
   display: grid;
-  gap: 8px;
+  gap: 2px;
 }
 
 body[data-page="comunidade"] .community-room__details-group[hidden] {
@@ -408,6 +410,10 @@ body[data-page="comunidade"] .community-room__details-group[hidden] {
 
 body[data-page="comunidade"] .community-room__details-group h3 {
   margin: 0;
+  padding-inline: 10px;
+  color: #6c84a0;
+  font-size: .78rem;
+  font-weight: 700;
 }
 
 body[data-page="comunidade"] [data-community-room-details-toggle] {
@@ -596,8 +602,13 @@ body[data-page="comunidade"] .community-room__code strong {
 body[data-page="comunidade"] .community-room__code-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-inline-start: -10px;
+  gap: 2px;
+  margin-inline-start: -8px;
+}
+
+body[data-page="comunidade"] .community-room__code-actions .community-room__copy {
+  padding-inline: 8px;
+  background: transparent;
 }
 
 body[data-page="comunidade"] .community-room__empty {
@@ -1161,8 +1172,26 @@ body[data-page="comunidade"] form.community-rules .community-rules__actions {
   box-shadow: 0 -10px 12px #edf4fb;
 }
 
+/* Itens do painel: linhas de menu, sem moldura. */
 body[data-page="comunidade"] :is(.community-room__rules-link, .community-room__service-link) {
+  justify-content: flex-start;
   inline-size: 100%;
+  min-block-size: 40px;
+  padding-inline: 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+  color: #073264;
+  font-weight: 600;
+}
+
+body[data-page="comunidade"] :is(.community-room__rules-link, .community-room__service-link):hover:not(:disabled) {
+  background: #f2f8ff;
+}
+
+body[data-page="comunidade"] :is(.community-room__rules-link, .community-room__service-link)[hidden] {
+  display: none;
 }
 
 /* Ao lado da lista de salas o título do painel repete o cabeçalho; o botão de voltar fica. */
