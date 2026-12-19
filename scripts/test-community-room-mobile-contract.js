@@ -30,7 +30,7 @@ const withoutRulesActions = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/form\.
 check(!/position:\s*sticky/.test(withoutRulesActions), 'sticky não funciona nesta página: html e body têm overflow-x: hidden (só vale dentro do painel das regras)');
 check(/community-room__panes:has\(\.community-room__details:not\(\[hidden\]\)\) \.community-room__composer \{\s*display: none;/.test(phone), 'com os detalhes abertos a caixa de escrever não aparece por baixo da gaveta');
 check(/\.community-room__post \{\s*grid-template-columns: auto minmax\(0, 1fr\);/.test(phone), 'no celular o balão usa a largura toda ao lado do avatar');
-check(/\.community-room__post-actions \.doke-btn \{\s*min-block-size: 44px;/.test(touch), 'Curtir, Comentar, Apagar e Fixar têm 44px de área de toque abaixo de 1024px');
+check(/\.community-room__post-actions \.doke-btn,\s*body\[data-page="comunidade"\] \.community-room__comment \.doke-btn \{\s*min-block-size: 44px;/.test(touch), 'as ações da publicação e do comentário têm 44px de área de toque abaixo de 1024px');
 const tablet = css.slice(css.indexOf('Tablet (761 a 1023px)'), css.indexOf('Celular: a caixa de escrever fica fixa'));
 check(/min-width: 761px\) and \(max-width: 1023px\)/.test(tablet) && /block-size: max\(480px, calc\(100dvh - var\(--community-page-chrome\)\)\)/.test(tablet) && /overflow: hidden/.test(tablet), 'no tablet a sala ocupa a tela (100dvh menos o que a página gasta) e a lista rola por dentro');
 const roomCss = css.replace(/\r\n/g, '\n');
