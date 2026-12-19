@@ -383,62 +383,9 @@ body[data-page="comunidade"] .community-continue-card .community-open-button:foc
     padding: 14px;
   }
 
-  body[data-page="comunidade"] .communities-v2-continue-grid > .community-continue-card {
-    grid-template-columns: 74px minmax(0, 1fr) auto;
-    gap: 10px;
-  }
-
-  body[data-page="comunidade"] .community-continue-card:not(:has(> img)) {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "content action";
-  }
-
   body[data-page="comunidade"] .community-continue-card .community-open-button {
     min-height: 40px;
     padding-inline: 12px;
-  }
-}
-
-@media (max-width: 480px) {
-  body[data-page="comunidade"] .communities-v2-continue-grid > .community-continue-card:has(> img) {
-    grid-template-columns: 64px minmax(0, 1fr);
-    grid-template-areas:
-      "media content"
-      "action action";
-    padding: 10px;
-  }
-
-  body[data-page="comunidade"] .communities-v2-continue-grid > .community-continue-card:has(> img) > img {
-    grid-area: media;
-    width: 64px;
-    height: 64px;
-    border-radius: 12px;
-  }
-
-  body[data-page="comunidade"] .communities-v2-continue-grid > .community-continue-card:has(> img) .community-continue-card__content {
-    grid-area: content;
-  }
-
-  body[data-page="comunidade"] .communities-v2-continue-grid > .community-continue-card:has(> img) .community-open-button {
-    grid-area: action;
-    width: 100%;
-  }
-
-  body[data-page="comunidade"] .community-continue-card:not(:has(> img)) {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "content"
-      "action";
-    padding: 10px;
-  }
-
-  body[data-page="comunidade"] .community-continue-card:not(:has(> img)) .community-continue-card__content {
-    grid-area: content;
-  }
-
-  body[data-page="comunidade"] .community-continue-card:not(:has(> img)) .community-open-button {
-    grid-area: action;
-    width: 100%;
   }
 }
 

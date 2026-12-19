@@ -118,8 +118,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       <div class="community-continue-card__content">
         <span class="community-pill doke-chip">${escapeHtml(CATEGORY_LABELS[item.category] || 'Comunidade')}</span>
         <h3>${escapeHtml(item.name)}</h3>
-        <span class="community-activity">${item.my_role === 'owner' ? 'Criada por você' : visibilityLabel(item)}</span>
-        <div class="community-continue-card__meta"><span>${escapeHtml(memberLabel(item.member_count))}</span></div>
+        <span class="community-activity">${item.my_role === 'owner' ? 'Criada por você' : visibilityLabel(item)} · ${escapeHtml(memberLabel(item.member_count))}</span>
       </div>
       <button class="community-open-button doke-btn" data-community-open type="button">Abrir</button>
     </article>`;
