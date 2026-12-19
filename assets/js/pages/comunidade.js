@@ -679,12 +679,29 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     post.querySelector('[data-community-post-edit]')?.focus();
   };
 
-  const paintPosts = (rows, item, { more = rows.length >= POSTS_PAGE } = {}) => {
+  // Como no Mensagens: a conversa abre no fim, com a publicação mais recente junto da caixa de escrever.
+  // No computador rola a própria conversa; no celular, a área da página.
+  const scroller = () => {
+    for (let node = roomNode('.community-room__stream'); node; node = node.parentElement) {
+      if (node.scrollHeight > node.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(node).overflowY)) return node;
+    }
+    return document.scrollingElement;
+  };
+  const scrollToEnd = () => {
+    const target = scroller();
+    target.scrollTo({ top: target.scrollHeight, behavior: 'instant' });
+  };
+  const postTop = (id) => roomNode(`[data-community-post-id="${id}"]`)?.getBoundingClientRect().top;
+  // O servidor entrega fixadas e depois as recentes primeiro; na tela as recentes descem.
+  const ranked = () => ['likes', 'comments'].includes(state.query?.sort);
+  const screenOrder = (rows) => (ranked() ? rows : [...rows.filter((row) => row.pinned), ...rows.filter((row) => !row.pinned).reverse()]);
+
+  const paintPosts = (rows, item, { more = rows.length >= POSTS_PAGE, toEnd = false } = {}) => {
     showLoad('posts');
     state.posts = rows;
     roomNode('[data-community-room-posts-more]').hidden = !more;
     const canModerate = can('moderate_posts');
-    roomNode('[data-community-room-posts]').innerHTML = rows.map((row) => `
+    roomNode('[data-community-room-posts]').innerHTML = screenOrder(rows).map((row) => `
       <article class="community-room__post" data-community-post-id="${escapeHtml(row.id)}"${row.pinned ? ' data-pinned="true"' : ''}${state.viewer && row.author_id === state.viewer ? ' data-mine="true"' : ''}>
         <span class="community-room__avatar doke-avatar" aria-hidden="true">${row.author_avatar ? `<img alt="" loading="lazy" src="${escapeHtml(row.author_avatar)}">` : escapeHtml(initials(personName(row)))}</span>
         <div class="community-room__bubble">
@@ -710,6 +727,13 @@ window.DokeInitCommunity = function DokeInitCommunity() {
         <div class="community-room__comments" data-community-comments hidden></div>
         </div>
       </article>`).join('');
+    roomNode('.community-room__stream').toggleAttribute('data-ranked', ranked());
+    if (toEnd && !ranked()) {
+      // Depois do quadro: a sala ainda está sendo montada (cabeçalho, caixa de escrever, salas).
+      window.requestAnimationFrame(() => window.requestAnimationFrame(scrollToEnd));
+      // Imagem só ganha altura depois de carregar.
+      roomNode('[data-community-room-posts]').querySelectorAll('img').forEach((img) => { if (!img.complete) img.addEventListener('load', scrollToEnd, { once: true, signal }); });
+    }
     state.openComments.forEach((postId) => { if (rows.some((row) => row.id === postId)) loadComments(postId); });
     roomNode('[data-community-room-posts-empty]').hidden = rows.length > 0;
     roomNode('[data-community-room-posts-empty] strong').textContent = state.query.search ? 'Nada encontrado' : 'Ainda não há publicações';
@@ -756,7 +780,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     paintBans(data.bans || []);
     state.channels = data.channels || [];
     state.channelId = data.channel?.id || null;
-    paintPosts(data.posts, data.item);
+    paintPosts(data.posts, data.item, { toEnd: true });
     paintChannels();
     roomNode('.community-room__members').hidden = !data.item.is_member;
   };
@@ -852,7 +876,11 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       const byDate = state.query.sort === 'recent';
       const older = await repository.posts(state.room.id, byDate ? oldest.created_at : null, state.channelId, { ...state.query, offset: state.posts.length });
       const shown = new Set(state.posts.map((row) => row.id));
+      // As antigas entram por cima: a tela fica onde a pessoa estava.
+      const anchor = screenOrder(state.posts).find((row) => !row.pinned)?.id;
+      const before = postTop(anchor);
       paintPosts(state.posts.concat(older.filter((row) => !shown.has(row.id))), state.room, { more: older.length >= POSTS_PAGE });
+      if (!ranked()) scroller().scrollBy({ top: postTop(anchor) - before, behavior: 'instant' });
     } catch (error) {
       console.warn('[DokeCommunity]', error);
       setRoomFeedback('Não foi possível carregar mais publicações.');
@@ -1349,7 +1377,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     try {
       const rows = await repository.posts(room.id, null, channelId, query);
       if (token !== postsToken || state.room?.id !== room.id || state.channelId !== channelId) return;
-      paintPosts(rows, room);
+      paintPosts(rows, room, { toEnd: true });
     } catch (error) {
       console.warn('[DokeCommunity] publicações', error);
       if (token === postsToken) showLoad('posts', 'error', 'Não foi possível carregar as publicações.');

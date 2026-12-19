@@ -164,6 +164,11 @@ body[data-page="comunidade"] .community-room__stream {
   background: radial-gradient(circle at 20% 8%, rgba(33, 103, 174, 0.06), transparent 26%), linear-gradient(#f8fbff 0%, #edf7fd 100%);
 }
 
+/* Por curtidas ou comentários as primeiras ficam em cima, e o restante carrega por baixo. */
+body[data-page="comunidade"] .community-room__stream[data-ranked] > .community-room__more {
+  order: 1;
+}
+
 body[data-page="comunidade"] .community-room__composer {
   --chat-composer-columns: auto minmax(0, 1fr) auto;
   align-items: center;
