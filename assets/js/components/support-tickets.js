@@ -73,14 +73,26 @@
   function showList(tickets) {
     const body = dialog('Meus chamados');
     if (!tickets.length) return body.append(node('p', 'doke-system-dialog__message', 'Você ainda não abriu nenhum chamado.'));
-    body.append(...tickets.map((ticket) => {
-      const item = node('button', 'support-tickets__item');
-      item.type = 'button';
-      item.append(node('strong', '', ticket.subject),
-        node('span', '', `${STATUS[ticket.status]} · ${protocol(ticket.id)} · ${when(ticket.updated_at)}`));
-      item.addEventListener('click', () => open(ticket.id).catch(alert_));
-      return item;
-    }));
+    body.append(...tickets.map(ticketItem));
+  }
+
+  function ticketItem(ticket) {
+    const item = node('button', 'support-tickets__item');
+    item.type = 'button';
+    item.append(node('strong', '', ticket.subject),
+      node('span', '', `${STATUS[ticket.status]} · ${protocol(ticket.id)} · ${when(ticket.updated_at)}`));
+    item.addEventListener('click', () => open(ticket.id).catch(alert_));
+    return item;
+  }
+
+  // Os chamados em aberto ficam à vista na Ajuda, sem precisar abrir a lista.
+  async function renderOpen() {
+    const box = document.querySelector('[data-help-open-tickets]');
+    if (!box) return;
+    let tickets = [];
+    // Sem conta ou sem conexão não há o que mostrar; o botão "Meus chamados" explica o erro.
+    try { tickets = await call('list_my_support_tickets'); } catch {}
+    box.replaceChildren(...tickets.filter((ticket) => ticket.status !== 'closed').map(ticketItem));
   }
 
   const alert_ = (error) => root.DokeDialog?.alert ? root.DokeDialog.alert(error.message, { title: 'Chamados' }) : root.alert(error.message);
@@ -116,6 +128,7 @@
       try {
         await action();
         onChange?.();
+        renderOpen();
         await done();
       } catch (error) {
         feedback.textContent = error.message;
@@ -144,10 +157,11 @@
   Doke.services.support = Object.freeze({
     createTicket: async ({ category, subject, message }) => {
       const id = await call('open_support_ticket', { p_category: category, p_subject: subject, p_message: message });
+      renderOpen();
       return { id, protocol: protocol(id) };
     },
     listTickets: () => call('list_my_support_tickets'),
     listQueue: () => call('list_support_ticket_queue')
   });
-  root.KontratSupportTickets = Object.freeze({ showList, open, showError: alert_ });
+  root.KontratSupportTickets = Object.freeze({ showList, renderOpen, open, showError: alert_ });
 })(window);

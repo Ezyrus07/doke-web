@@ -258,6 +258,7 @@
     }, { once: true });
 
     supportExperience?.init?.();
+    window.KontratSupportTickets?.renderOpen();
 
     // O aviso de resposta do suporte abre direto o chamado.
     const params = new URLSearchParams(window.location.search);
