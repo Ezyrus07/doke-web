@@ -84,21 +84,18 @@ body[data-page="comunidade"] .community-room__meta {
   font-size: .75rem;
 }
 
+/* O campo flutua sobre o começo da conversa, igual ao do Mensagens: a margem negativa devolve o espaço que ele ocuparia. */
 body[data-page="comunidade"] .community-room__search:not([hidden]) {
+  position: relative;
+  z-index: 16;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
+  margin-block-end: calc(-1 * (var(--form-choice-height) + 8px));
+  padding: 8px 16px 0;
 }
 
-/* A ordem das publicações acompanha o campo: mesma altura, sem borda e com a mesma sombra. */
-body[data-page="comunidade"] .community-room__search > .doke-select {
-  min-block-size: var(--form-choice-height);
-  block-size: var(--form-choice-height);
-  border: 0;
-  border-radius: var(--radius-exact-17);
-  box-shadow: 0 3px 12px rgba(24, 75, 118, 0.067);
+body[data-page="comunidade"] .community-room__search .community-room__search-field {
+  background: #fff;
+  box-shadow: 0 18px 40px rgba(20, 58, 104, 0.16);
 }
 
 /* Lupa, campo e fechar vêm da busca padrão (workspace-search), a mesma do Mensagens. */
@@ -111,9 +108,6 @@ body[data-page="comunidade"] .community-room__search-field svg {
 
 /* No celular o campo ocupa a linha inteira; ordem e fechar ficam embaixo. */
 @media (max-width: 600px) {
-  body[data-page="comunidade"] .community-room__search:not([hidden]) {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 /* Busca só existe na sala de publicações. */
@@ -169,11 +163,6 @@ body[data-page="comunidade"] .community-room__stream {
   padding: clamp(14px, 1.8vw, 23px) clamp(14px, 2.2vw, 28px);
   overflow-y: auto;
   background: radial-gradient(circle at 20% 8%, rgba(33, 103, 174, 0.06), transparent 26%), linear-gradient(#f8fbff 0%, #edf7fd 100%);
-}
-
-/* Por curtidas ou comentários as primeiras ficam em cima, e o restante carrega por baixo. */
-body[data-page="comunidade"] .community-room__stream[data-ranked] > .community-room__more {
-  order: 1;
 }
 
 body[data-page="comunidade"] .community-room__composer {

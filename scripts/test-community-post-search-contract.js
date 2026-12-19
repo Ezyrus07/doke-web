@@ -19,7 +19,7 @@ check(/data-community-room-search hidden/.test(html), 'a busca começa fechada')
 check(/if \(state\.room\?\.id !== data\.item\.id\) \{ setDraftImage\(null\); closePostSearch\(\); \}/.test(js), 'a busca não passa de uma comunidade para outra');
 check(/function openChannel\(channelId\) \{[\s\S]{0,120}closePostSearch\(\);/.test(js), 'trocar de canal limpa a busca');
 check(/if \(token !== postsToken/.test(js), 'resposta atrasada não sobrescreve a busca nova');
-check(/byDate \? oldest\.created_at : null/.test(js), 'paginação correta em cada ordem');
+check(/repository\.posts\(state\.room\.id, oldest\.created_at,/.test(js), 'mensagens antigas seguem a partir da mais antiga mostrada');
 
 if (failures.length) {
   console.error('Community post search contract: FAILED');

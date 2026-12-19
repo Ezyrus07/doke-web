@@ -719,8 +719,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   };
   const postTop = (id) => roomNode(`[data-community-post-id="${id}"]`)?.getBoundingClientRect().top;
   // O servidor entrega fixadas e depois as recentes primeiro; na tela as recentes descem.
-  const ranked = () => ['likes', 'comments'].includes(state.query?.sort);
-  const screenOrder = (rows) => (ranked() ? rows : [...rows.filter((row) => row.pinned), ...rows.filter((row) => !row.pinned).reverse()]);
+  const screenOrder = (rows) => [...rows.filter((row) => row.pinned), ...rows.filter((row) => !row.pinned).reverse()];
 
   // A resposta em preparo vale só na sala e no canal em que começou.
   const replyScope = () => `${state.room?.id}:${state.channelId}`;
@@ -779,8 +778,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
         </div>
       </article>`).join('');
     window.DokeChatAudio?.restoreState(roomNode('[data-community-room-posts]'), playing);
-    roomNode('.community-room__stream').toggleAttribute('data-ranked', ranked());
-    if (toEnd && !ranked()) {
+    if (toEnd) {
       // Depois do quadro: a sala ainda está sendo montada (cabeçalho, caixa de escrever, salas).
       window.requestAnimationFrame(() => window.requestAnimationFrame(scrollToEnd));
       // Imagem só ganha altura depois de carregar.
@@ -929,15 +927,14 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     if (!oldest || !state.room) return;
     button.disabled = true;
     try {
-      // Por data segue do mais antigo mostrado; nas outras ordens, da posição.
-      const byDate = state.query.sort === 'recent';
-      const older = await repository.posts(state.room.id, byDate ? oldest.created_at : null, state.channelId, { ...state.query, offset: state.posts.length });
+      // Segue do mais antigo mostrado.
+      const older = await repository.posts(state.room.id, oldest.created_at, state.channelId, { ...state.query, offset: state.posts.length });
       const shown = new Set(state.posts.map((row) => row.id));
       // As antigas entram por cima: a tela fica onde a pessoa estava.
       const anchor = screenOrder(state.posts).find((row) => !row.pinned)?.id;
       const before = postTop(anchor);
       paintPosts(state.posts.concat(older.filter((row) => !shown.has(row.id))), state.room, { more: older.length >= POSTS_PAGE });
-      if (!ranked()) scroller().scrollBy({ top: postTop(anchor) - before, behavior: 'instant' });
+      scroller().scrollBy({ top: postTop(anchor) - before, behavior: 'instant' });
     } catch (error) {
       console.warn('[DokeCommunity]', error);
       setRoomFeedback('Não foi possível carregar mais publicações.');
@@ -1620,15 +1617,13 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     postSearchForm.hidden = true;
     postSearchToggle.setAttribute('aria-expanded', 'false');
     postSearchForm.reset();
-    postSearchForm.elements.sort.dispatchEvent(new Event('change'));
     return active;
   }
   const applyPostSearch = () => {
     window.clearTimeout(postSearchTimer);
     const search = postSearchForm.elements.search.value.trim();
-    const sort = postSearchForm.elements.sort.value;
-    const next = search || sort !== 'recent' ? { search, sort } : DEFAULT_QUERY;
-    if ((next.search === state.query.search && next.sort === state.query.sort)) return;
+    const next = search ? { ...DEFAULT_QUERY, search } : DEFAULT_QUERY;
+    if (next.search === state.query.search) return;
     state.query = next;
     refreshPosts();
   };
@@ -1640,14 +1635,12 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     if (!postSearchForm.hidden) { dismissPostSearch(); return; }
     postSearchForm.hidden = false;
     postSearchToggle.setAttribute('aria-expanded', 'true');
-    window.DokeLiteSelect?.enhance(postSearchForm.elements.sort);
     postSearchForm.elements.search.focus();
   }, { signal });
   postSearchForm.elements.search.addEventListener('input', () => {
     window.clearTimeout(postSearchTimer);
     postSearchTimer = window.setTimeout(applyPostSearch, 350);
   }, { signal });
-  postSearchForm.elements.sort.addEventListener('change', () => { if (!postSearchForm.hidden) applyPostSearch(); }, { signal });
   postSearchForm.addEventListener('submit', (event) => { event.preventDefault(); applyPostSearch(); }, { signal });
   postSearchForm.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
