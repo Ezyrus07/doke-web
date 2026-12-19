@@ -88,6 +88,8 @@
     p_community_id: communityId, p_limit: 30, p_before: before, p_channel_id: channelId,
     ...(search ? { p_search: search } : {}), ...(sort !== 'recent' ? { p_sort: sort, p_offset: offset } : {})
   }));
+  // option nulo retira o voto.
+  const vote = (postId, option) => call('vote_community_poll', { p_post_id: postId, p_option: option });
   const myPermissions = (communityId) => call('my_community_permissions', { p_community_id: communityId });
   const myBan = (communityId) => call('my_community_ban', { p_community_id: communityId });
   const reports = async (communityId) => withImageUrls(await call('list_community_reports', { p_community_id: communityId }));
@@ -115,7 +117,7 @@
   }
 
   // Com imagem: sobe o arquivo na pasta de quem publica e só então grava; se a gravação falhar, o arquivo sai.
-  async function publish(communityId, body, channelId = null, file = null) {
+  async function publish(communityId, body, channelId = null, file = null, pollOptions = null) {
     const authorId = await viewerId();
     const bucket = client().storage.from(IMAGE_BUCKET);
     let path = null;
@@ -128,7 +130,7 @@
     }
     const { error } = await client().from('community_posts').insert({
       community_id: communityId, author_id: authorId, body: String(body || '').trim(), status: 'published',
-      ...(channelId ? { channel_id: channelId } : {}), ...(path ? { image_path: path } : {})
+      ...(channelId ? { channel_id: channelId } : {}), ...(path ? { image_path: path } : {}), ...(pollOptions ? { poll_options: pollOptions } : {})
     });
     if (error) {
       if (path) await bucket.remove([path]).catch(() => {});
@@ -181,7 +183,7 @@
   const removeComment = (commentId) => call('delete_community_comment', { p_comment_id: commentId });
 
   root.DokeCommunityRepository = Object.freeze({
-    viewerId, list, coverProblem, setCover, create, joinByCode, joinOpen, leave, members, posts, myPermissions, myBan, reports, resolveReport, modLog, roles, createRole, updateRole, deleteRole, assignRole, channels, createChannel, updateChannel, deleteChannel, publish, setPreference, editPost, removePost, inviteCode,
+    viewerId, list, coverProblem, setCover, create, joinByCode, joinOpen, leave, members, posts, myPermissions, myBan, reports, resolveReport, modLog, roles, createRole, updateRole, deleteRole, assignRole, channels, createChannel, updateChannel, deleteChannel, publish, vote, setPreference, editPost, removePost, inviteCode,
     removeMember, setRole, rotateCode, bans, unban, update, remove, reportPost, transfer, pinPost, toggleLike, addComment, comments, removeComment,
     rules, saveRules
   });

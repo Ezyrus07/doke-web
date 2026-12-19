@@ -197,6 +197,57 @@ body[data-page="comunidade"] .community-room__draft img {
   object-fit: cover;
 }
 
+body[data-page="comunidade"] .community-room__poll-draft:not([hidden]) {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  justify-content: start;
+  gap: 8px 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--community-muted, #5b6472);
+  font-size: .8rem;
+}
+
+body[data-page="comunidade"] .community-room__poll-draft :is(legend, input, [data-community-poll-hint]) {
+  grid-column: 1 / -1;
+}
+
+body[data-page="comunidade"] .community-room__poll-draft input {
+  inline-size: min(100vw, 360px);
+  max-inline-size: 100%;
+}
+
+body[data-page="comunidade"] .community-room__poll-draft [data-community-poll-hint]:empty {
+  display: none;
+}
+
+body[data-page="comunidade"] .community-room__poll {
+  display: grid;
+  gap: 6px;
+  margin-block-start: 8px;
+}
+
+body[data-page="comunidade"] .community-room__option {
+  justify-content: space-between;
+  gap: 12px;
+  inline-size: 100%;
+  background-image: linear-gradient(to right, #dbe8f7 var(--community-poll-share), transparent var(--community-poll-share));
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+body[data-page="comunidade"] .community-room__option[aria-pressed="true"] {
+  border-color: #1d5d99;
+}
+
+body[data-page="comunidade"] .community-room__poll-total {
+  color: var(--community-muted, #5b6472);
+  font-size: .8125rem;
+}
+
 body[data-page="comunidade"] .community-room__image img {
   display: block;
   max-inline-size: 100%;
@@ -877,7 +928,7 @@ body[data-page="comunidade"] .community-room__pinned {
 }
 
 /* Regras da comunidade: o painel ocupa o lugar da lista de publicações enquanto a sala Regras está aberta. */
-body[data-page="comunidade"] :is(.community-room__rules, .community-room__channels, .community-room__roles, .community-room__reports) {
+body[data-page="comunidade"] :is(.community-room__rules, .community-room__channels, .community-room__roles, .community-room__reports, .community-room__log) {
   display: none;
   min-block-size: 0;
   min-inline-size: 0;

@@ -328,6 +328,8 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     if (/DOKE_COMMUNITY_ROLE_LIMIT/.test(text)) return 'Cada comunidade pode ter até 10 cargos.';
     if (/DOKE_COMMUNITY_ROLE_EXISTS/.test(text)) return 'Já existe um cargo com esse nome.';
     if (/DOKE_COMMUNITY_INVALID_ROLE_DATA/.test(text)) return 'O nome do cargo precisa ter de 2 a 24 letras.';
+    if (/DOKE_COMMUNITY_INVALID_POLL/.test(text)) return 'A enquete precisa de 2 a 4 opções diferentes, com até 60 letras cada.';
+    if (/DOKE_COMMUNITY_POLL_LOCKED/.test(text)) return 'Essa enquete já tem votos, então a pergunta não muda mais.';
     if (/DOKE_COMMUNITY_CHANNEL_LIMIT/.test(text)) return 'Cada comunidade pode ter até 10 canais.';
     if (/DOKE_COMMUNITY_CHANNEL_EXISTS/.test(text)) return 'Já existe um canal com esse nome.';
     if (/DOKE_COMMUNITY_CHANNEL_READ_ONLY/.test(text)) return 'Este canal é só leitura. Só quem cuida da comunidade publica nele.';
@@ -632,7 +634,22 @@ window.DokeInitCommunity = function DokeInitCommunity() {
 
   // Só o autor, ainda membro; em canal que virou só leitura, só quem publica nele. O servidor confere de novo.
   const canEditPost = (row, item) => !!state.viewer && row.author_id === state.viewer && !!item.is_member
+    // Enquete com voto não muda de pergunta (o banco também recusa).
+    && !(row.poll_votes || []).some(Boolean)
     && !(state.channels.find((channel) => channel.id === row.channel_id)?.read_only && !can('post_read_only'));
+
+  // Os percentuais aparecem depois do voto; quem não é membro não vota e vê o resultado.
+  const pollHtml = (row, item) => {
+    if (!row.poll_options) return '';
+    const counts = row.poll_votes || [];
+    const total = counts.reduce((sum, count) => sum + count, 0);
+    const voted = row.my_vote !== null && row.my_vote !== undefined;
+    const results = voted || !item.is_member;
+    return `<div class="community-room__poll" data-community-poll>${row.poll_options.map((label, index) => {
+      const share = results && total ? Math.round(((counts[index] || 0) / total) * 100) : 0;
+      return `<button class="community-room__option doke-btn doke-btn--outline" aria-pressed="${row.my_vote === index ? 'true' : 'false'}" data-poll-option="${index}" style="--community-poll-share: ${share}%" type="button"${item.is_member ? '' : ' disabled'}><span>${escapeHtml(label)}</span>${results ? `<span>${share}%</span>` : ''}</button>`;
+    }).join('')}<span class="community-room__poll-total">${total} ${total === 1 ? 'voto' : 'votos'}</span></div>`;
+  };
 
   const postImageHtml = (row) => (row.image_url
     ? `<a class="community-room__image" href="${escapeHtml(row.image_url)}" rel="noopener" target="_blank"><img alt="Imagem da publicação" loading="lazy" src="${escapeHtml(row.image_url)}"></a>`
@@ -661,6 +678,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
           ${row.edited_at ? '<span class="community-room__edited">editada</span>' : ''}
         </header>
         <p data-community-post-body>${mentionHtml(row.body)}</p>
+        ${pollHtml(row, item)}
         ${postImageHtml(row)}
         <footer class="community-room__post-actions">
           ${postActions(row, item)}
@@ -1020,6 +1038,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       <li class="community-reports__row" data-report-id="${escapeHtml(row.report_id)}">
         <p class="community-reports__author">${escapeHtml(personName({ display_name: row.author_name, username: row.author_username }))}<time datetime="${escapeHtml(row.reported_at)}">${escapeHtml(formatDate(row.reported_at))}</time></p>
         <blockquote class="community-reports__post">${escapeHtml(row.body)}</blockquote>
+        ${row.poll_options ? `<p class="community-reports__reason"><strong>Enquete:</strong> ${escapeHtml(row.poll_options.join(' · '))}</p>` : ''}
         ${postImageHtml(row)}
         <p class="community-reports__reason"><strong>Motivo:</strong> ${escapeHtml(row.reason)}</p>
         <div class="community-reports__actions">
@@ -1770,9 +1789,39 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const field = postForm.elements.body;
     field.style.blockSize = 'auto';
     field.style.blockSize = `${field.scrollHeight}px`;
-    postForm.querySelector('[type="submit"]').disabled = !field.value.trim();
+    const incomplete = !pollDraft.hidden && pollValues().length < 2;
+    postForm.querySelector('[type="submit"]').disabled = !field.value.trim() || incomplete;
+    pollHint.textContent = incomplete || (!pollDraft.hidden && !field.value.trim()) ? 'Escreva a pergunta e pelo menos duas opções.' : '';
     draftHint.textContent = draftImage && !field.value.trim() ? 'Escreva um texto para publicar.' : '';
   };
+
+  // Enquete em montagem: o texto da publicação é a pergunta.
+  const pollDraft = postForm.querySelector('[data-community-poll-draft]');
+  const pollInputs = [...pollDraft.querySelectorAll('[data-community-poll-input]')];
+  const pollHint = pollDraft.querySelector('[data-community-poll-hint]');
+  const pollAdd = pollDraft.querySelector('[data-community-poll-add]');
+  const pollToggle = postForm.querySelector('[data-community-poll-toggle]');
+  const pollValues = () => pollInputs.map((input) => input.value.trim()).filter(Boolean);
+  const setPollDraft = (open) => {
+    pollDraft.hidden = !open;
+    pollToggle.setAttribute('aria-pressed', open ? 'true' : 'false');
+    pollInputs.forEach((input, index) => { input.value = ''; input.hidden = index > 1; });
+    pollAdd.hidden = false;
+    syncComposer();
+  };
+  pollToggle.addEventListener('click', () => {
+    setPollDraft(pollDraft.hidden);
+    if (!pollDraft.hidden) postForm.elements.body.focus();
+  }, { signal });
+  pollDraft.querySelector('[data-community-poll-remove]').addEventListener('click', () => setPollDraft(false), { signal });
+  pollAdd.addEventListener('click', () => {
+    const next = pollInputs.find((input) => input.hidden);
+    if (!next) return;
+    next.hidden = false;
+    next.focus();
+    pollAdd.hidden = pollInputs.every((input) => !input.hidden);
+  }, { signal });
+  pollDraft.addEventListener('input', () => syncComposer(), { signal });
 
   // Imagem escolhida e ainda não publicada.
   const imageInput = postForm.querySelector('[data-community-post-image]');
@@ -1805,17 +1854,20 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const field = postForm.elements.body;
     const body = field.value.trim();
     if (!body) { field.focus(); return; }
+    const poll = pollDraft.hidden ? null : pollValues();
+    if (poll && poll.length < 2) return;
     const submit = postForm.querySelector('[type="submit"]');
     submit.disabled = true;
     try {
-      await repository.publish(state.room.id, body, state.channelId, draftImage);
+      await repository.publish(state.room.id, body, state.channelId, draftImage, poll);
       field.value = '';
+      setPollDraft(false);
       setDraftImage(null);
       closePostSearch(); // a publicação nova não pode ficar escondida pelo filtro
       await reloadRoom();
     } catch (error) {
       console.warn('[DokeCommunity]', error);
-      setRoomFeedback(/CHANNEL_READ_ONLY|CHANNEL/.test(`${error?.message} ${error?.code}`) ? friendlyError(error) : 'Não foi possível publicar. Tente novamente.');
+      setRoomFeedback(/CHANNEL|INVALID_POLL/.test(`${error?.message} ${error?.code}`) ? friendlyError(error) : 'Não foi possível publicar. Tente novamente.');
     } finally {
       syncComposer();
     }
@@ -1824,6 +1876,29 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const post = event.target.closest('[data-community-post-id]');
     if (!post) return;
     const postId = post.dataset.communityPostId;
+    const option = event.target.closest('[data-poll-option]');
+    if (option) {
+      const row = state.posts.find((item) => item.id === postId);
+      if (!row) return;
+      const chosen = Number(option.dataset.pollOption);
+      const next = row.my_vote === chosen ? null : chosen; // tocar de novo retira o voto
+      const poll = post.querySelector('[data-community-poll]');
+      poll.querySelectorAll('button').forEach((button) => { button.disabled = true; });
+      try {
+        await repository.vote(postId, next);
+        if (row.my_vote !== null && row.my_vote !== undefined) row.poll_votes[row.my_vote] -= 1;
+        if (next !== null) row.poll_votes[next] += 1;
+        row.my_vote = next;
+        const editButton = post.querySelector('[data-community-post-edit]');
+        if (editButton) editButton.hidden = row.poll_votes.some(Boolean);
+      } catch (error) {
+        console.warn('[DokeCommunity]', error);
+        setRoomFeedback(friendlyError(error));
+      }
+      poll.outerHTML = pollHtml(row, state.room);
+      post.querySelector(`[data-poll-option="${chosen}"]`)?.focus();
+      return;
+    }
     const pin = event.target.closest('[data-community-post-pin]');
     if (pin) {
       pin.disabled = true;

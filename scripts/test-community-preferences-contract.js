@@ -14,7 +14,7 @@ check(/where community_id = p_community_id and user_id = uid;/.test(sql), 'cada 
 check(/revoke all on function public\.set_community_preference\(uuid, boolean, boolean\) from public, anon/.test(sql), 'visitante não chama');
 check(/when \(new\.type in \('community_comment', 'community_reply', 'community_mention'\)\)/.test(sql), 'só os avisos de conversa são calados');
 check(/order by mine\.pinned_at desc nulls last, c\.created_at desc/.test(sql), 'fixadas sobem na lista');
-check(/publish, setPreference, /.test(repository), 'o repositório expõe a preferência');
+check(/publish, vote, setPreference, /.test(repository), 'o repositório expõe a preferência');
 check(/pinButton\.hidden = !mine;/.test(js) && /muteButton\.hidden = !mine;/.test(js), 'só membro vê os botões');
 
 if (failures.length) {
