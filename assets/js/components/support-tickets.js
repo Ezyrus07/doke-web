@@ -73,26 +73,14 @@
   function showList(tickets) {
     const body = dialog('Meus chamados');
     if (!tickets.length) return body.append(node('p', 'doke-system-dialog__message', 'Você ainda não abriu nenhum chamado.'));
-    body.append(...tickets.map(ticketItem));
-  }
-
-  function ticketItem(ticket) {
-    const item = node('button', 'support-tickets__item');
-    item.type = 'button';
-    item.append(node('strong', '', ticket.subject),
-      node('span', '', `${STATUS[ticket.status]} · ${protocol(ticket.id)} · ${when(ticket.updated_at)}`));
-    item.addEventListener('click', () => open(ticket.id).catch(alert_));
-    return item;
-  }
-
-  // Os chamados em aberto ficam à vista na Ajuda, sem precisar abrir a lista.
-  async function renderOpen() {
-    const box = document.querySelector('[data-help-open-tickets]');
-    if (!box) return;
-    let tickets = [];
-    // Sem conta ou sem conexão não há o que mostrar; o botão "Meus chamados" explica o erro.
-    try { tickets = await call('list_my_support_tickets'); } catch {}
-    box.replaceChildren(...tickets.filter((ticket) => ticket.status !== 'closed').map(ticketItem));
+    body.append(...tickets.map((ticket) => {
+      const item = node('button', 'support-tickets__item');
+      item.type = 'button';
+      item.append(node('strong', '', ticket.subject),
+        node('span', '', `${STATUS[ticket.status]} · ${protocol(ticket.id)} · ${when(ticket.updated_at)}`));
+      item.addEventListener('click', () => open(ticket.id).catch(alert_));
+      return item;
+    }));
   }
 
   const alert_ = (error) => root.DokeDialog?.alert ? root.DokeDialog.alert(error.message, { title: 'Chamados' }) : root.alert(error.message);
@@ -117,8 +105,10 @@
     input.rows = 3;
     input.maxLength = 2000;
     input.required = true;
-    input.placeholder = 'Escreva sua resposta';
-    input.setAttribute('aria-label', 'Resposta');
+    // O texto diz o que se espera de quem está lendo: o suporte responde; quem abriu completa ou responde de volta.
+    const waiting = ticket.mine && ticket.status === 'open';
+    input.placeholder = !ticket.mine ? 'Escreva a resposta' : waiting ? 'Quer acrescentar alguma informação? (opcional)' : 'Responder ao suporte';
+    input.setAttribute('aria-label', input.placeholder);
     const feedback = node('p', 'doke-system-dialog__message');
     feedback.setAttribute('role', 'status');
     const actions = node('footer', 'doke-system-dialog__actions');
@@ -128,7 +118,6 @@
       try {
         await action();
         onChange?.();
-        renderOpen();
         await done();
       } catch (error) {
         feedback.textContent = error.message;
@@ -140,7 +129,7 @@
       if (!await root.DokeDialog.confirm('Ninguém mais poderá responder.', { title: 'Encerrar chamado?', confirmText: 'Encerrar' })) return;
       run(control, () => call('close_support_ticket', { p_ticket_id: id }), () => body.closest('dialog').close());
     }));
-    const send = node('button', 'doke-btn doke-btn--primary', 'Responder');
+    const send = node('button', 'doke-btn doke-btn--' + (waiting ? 'tonal' : 'primary'), waiting ? 'Enviar informação' : 'Responder');
     send.type = 'submit';
     actions.append(send);
     form.append(input, feedback, actions);
@@ -149,6 +138,7 @@
       if (!input.value.trim()) return input.focus();
       run(send, () => call('reply_support_ticket', { p_ticket_id: id, p_message: input.value }), () => open(id, { staff, onChange }));
     });
+    if (waiting) body.append(node('p', 'doke-system-dialog__message', 'Aguardando a resposta do suporte. Você recebe uma notificação.'));
     body.append(form);
   }
 
@@ -157,11 +147,10 @@
   Doke.services.support = Object.freeze({
     createTicket: async ({ category, subject, message }) => {
       const id = await call('open_support_ticket', { p_category: category, p_subject: subject, p_message: message });
-      renderOpen();
       return { id, protocol: protocol(id) };
     },
     listTickets: () => call('list_my_support_tickets'),
     listQueue: () => call('list_support_ticket_queue')
   });
-  root.KontratSupportTickets = Object.freeze({ showList, renderOpen, open, showError: alert_ });
+  root.KontratSupportTickets = Object.freeze({ showList, open, showError: alert_ });
 })(window);

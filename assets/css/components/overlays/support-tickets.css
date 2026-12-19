@@ -44,16 +44,3 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-
-/* No cartão da Ajuda o bloco só ocupa espaço quando há chamado. */
-.help-support-card__tickets {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  grid-column: 1 / -1;
-  width: 100%;
-}
-
-.help-support-card__tickets:empty {
-  display: none;
-}
