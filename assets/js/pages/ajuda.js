@@ -115,6 +115,9 @@
       };
     };
 
+    // O seletor padrão só atualiza o texto quando o campo avisa que mudou.
+    const syncCategory = () => ticketForm?.elements.namedItem('category')?.dispatchEvent(new Event('change'));
+
     const restoreTicketDraft = () => {
       const draft = supportExperience?.readDraft?.();
       if (!draft || !ticketForm) return;
@@ -146,6 +149,8 @@
         if (!ticketModal || ticketModal.open) return;
         lastTicketTrigger = button;
         restoreTicketDraft();
+        window.DokeLiteSelect?.enhanceAll(ticketForm);
+        syncCategory();
         ticketModal.showModal();
         document.body.classList.add('doke-system-dialog-open');
         button.setAttribute('aria-expanded', 'true');
@@ -218,7 +223,7 @@
         if (requiredField && ticketModal?.open) {
           requiredField.setAttribute('aria-invalid', 'true');
           requiredField.setAttribute('aria-describedby', ticketFeedback.id);
-          requiredField.focus();
+          (requiredField.closest('[data-doke-select-root]')?.querySelector('.doke-select__trigger') || requiredField).focus();
         }
         notifySupport('Chamado não enviado', message);
       } finally {
@@ -261,6 +266,7 @@
       openTicketButtons[0].click();
       ticketForm.elements.subject.value = 'Excluir minha conta';
       ticketForm.elements.category.value = 'account';
+      syncCategory();
     }
     const ticketId = params.get('chamado');
     if (ticketId) window.KontratSupportTickets?.open(ticketId).catch(window.KontratSupportTickets.showError);
