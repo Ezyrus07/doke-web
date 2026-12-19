@@ -93,10 +93,12 @@
     grid-template-columns: auto auto minmax(0, 1fr) auto;
     min-block-size: 58px;
     min-height: 58px;
-    padding: 8px 10px;
-    gap: 8px;
+    /* O mesmo cabeçalho da sala da Comunidade: faixa branca com divisória, seta sem caixa e foto sem anel. */
+    padding: 8px 4px;
+    gap: 6px;
     border: 0;
-    background: transparent;
+    border-block-end: 1px solid rgba(31, 95, 174, 0.12);
+    background: rgba(255, 255, 255, 0.96);
     box-shadow: none;
   }
 
@@ -113,17 +115,22 @@
     height: var(--k-touch);
     min-block-size: var(--k-touch);
     min-height: var(--k-touch);
+    border: 0;
+    background: transparent;
+    box-shadow: none;
   }
 
   html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-thread__avatar, .community-room-thread__avatar) {
-    inline-size: 38px;
-    width: 38px;
-    min-inline-size: 38px;
-    min-width: 38px;
-    block-size: 38px;
-    height: 38px;
-    min-block-size: 38px;
-    min-height: 38px;
+    inline-size: 36px;
+    width: 36px;
+    min-inline-size: 36px;
+    min-width: 36px;
+    block-size: 36px;
+    height: 36px;
+    min-block-size: 36px;
+    min-height: 36px;
+    border: 0;
+    box-shadow: none;
   }
 
   html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-thread__profile, .community-room-thread__profile) {
