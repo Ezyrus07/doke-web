@@ -84,6 +84,48 @@ body[data-page="comunidade"] .community-room__meta {
   font-size: .75rem;
 }
 
+body[data-page="comunidade"] .community-room__search:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px clamp(14px, 1.7vw, 24px);
+  border-block-end: 1px solid var(--community-divider, rgba(31, 95, 174, 0.12));
+}
+
+/* No celular o campo ocupa a linha inteira; ordem e fechar ficam embaixo. */
+@media (max-width: 600px) {
+  body[data-page="comunidade"] .community-room__search:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  body[data-page="comunidade"] .community-room__search > .doke-input {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Busca só existe na sala de publicações. */
+body[data-page="comunidade"] .community-room:not([data-community-room-pane="posts"]) :is(.community-room__search, [data-community-room-search-toggle]) {
+  display: none;
+}
+
+body[data-page="comunidade"] .community-room__actions [data-community-room-search-toggle],
+body[data-page="comunidade"] .community-room__search .doke-icon-btn {
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 12px;
+  color: #2167ae;
+}
+
+body[data-page="comunidade"] :is([data-community-room-search-toggle], .community-room__search .doke-icon-btn) svg {
+  inline-size: 20px;
+  block-size: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
 body[data-page="comunidade"] .community-room__actions {
   display: flex;
   align-items: center;

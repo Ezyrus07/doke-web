@@ -18,7 +18,7 @@ check(!/for update to authenticated[\s\S]{0,200}community-post-images/.test(sql)
 check(/if \(error\) \{\s*if \(path\) await bucket\.remove\(\[path\]\)/.test(repository), 'publicação recusada não deixa arquivo');
 check(/if \(imagePath && data\?\.length\)/.test(repository), 'a imagem só é apagada se a publicação foi apagada');
 check(/repository\.coverProblem\(file\)/.test(js), 'a tela recusa formato ou tamanho errado antes de enviar');
-check(/if \(state\.room\?\.id !== data\.item\.id\) setDraftImage\(null\);/.test(js), 'a imagem escolhida não vai para outra comunidade');
+check(/if \(state\.room\?\.id !== data\.item\.id\) \{ setDraftImage\(null\);/.test(js), 'a imagem escolhida não vai para outra comunidade');
 check(/\$\{postImageHtml\(row\)\}[\s\S]*community-reports__reason|community-reports__post[^\n]*\n\s*\$\{postImageHtml\(row\)\}/.test(js), 'quem decide a denúncia vê a imagem');
 
 if (failures.length) {

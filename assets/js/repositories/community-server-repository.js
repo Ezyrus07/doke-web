@@ -81,7 +81,11 @@
 
   const joinByCode = (code) => call('join_community_by_code', { p_code: code });
   const members = (communityId) => call('list_community_members', { p_community_id: communityId, p_limit: 50 });
-  const posts = async (communityId, before = null, channelId = null) => withImageUrls(await call('list_community_posts', { p_community_id: communityId, p_limit: 30, p_before: before, p_channel_id: channelId }));
+  // Busca e ordem só vão no pedido quando usadas.
+  const posts = async (communityId, before = null, channelId = null, { search = '', sort = 'recent', offset = 0 } = {}) => withImageUrls(await call('list_community_posts', {
+    p_community_id: communityId, p_limit: 30, p_before: before, p_channel_id: channelId,
+    ...(search ? { p_search: search } : {}), ...(sort !== 'recent' ? { p_sort: sort, p_offset: offset } : {})
+  }));
   const myPermissions = (communityId) => call('my_community_permissions', { p_community_id: communityId });
   const myBan = (communityId) => call('my_community_ban', { p_community_id: communityId });
   const reports = async (communityId) => withImageUrls(await call('list_community_reports', { p_community_id: communityId }));

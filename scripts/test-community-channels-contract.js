@@ -32,7 +32,7 @@ check(!/→|←/.test(html.slice(html.indexOf('data-community-room-channels'), h
 check(/const CHANNELS_MAX = 10/.test(js), 'a tela limita a 10 canais');
 check(/canManageChannels = \(\) => can\('manage_channels'\)/.test(js), 'gerenciar canais depende da permissão que o servidor devolve (dono, moderador, equipe ou cargo)');
 check(/const locked = !!channel\?\.read_only && !can\('post_read_only'\)/.test(js) && /postForm\.hidden = !member \|\| locked/.test(js), 'em canal só leitura quem não gerencia não vê a caixa de escrever');
-check(/p_channel_id|repository\.posts\(id, null, channel\?\.id \|\| null\)/.test(js), 'abrir a sala carrega as publicações do canal padrão');
+check(/repository\.posts\(id, null, channel\?\.id \|\| null,/.test(js), 'abrir a sala carrega as publicações do canal padrão');
 check(/repository\.channels\(id\)\.catch\(\(\) => \[\]\)/.test(js), 'a sala ainda abre se a leitura dos canais falhar');
 check(/DOKE_COMMUNITY_CHANNEL_LIMIT[\s\S]*DOKE_COMMUNITY_CODE_INVALID/.test(js), 'os erros de canal vêm antes das mensagens genéricas (54000 e 42501 se repetem)');
 check(/DOKE_COMMUNITY_CHANNEL_EXISTS/.test(js) && /DOKE_COMMUNITY_CHANNEL_READ_ONLY/.test(js) && /DOKE_COMMUNITY_INVALID_CHANNEL/.test(js), 'cada erro de canal tem mensagem em português');

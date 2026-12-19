@@ -561,6 +561,9 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   }
 
   const POSTS_PAGE = 30;
+  // Busca e ordem valem para a sala e o canal abertos.
+  const DEFAULT_QUERY = Object.freeze({ search: '', sort: 'recent' });
+  state.query = DEFAULT_QUERY;
   // Carregando ou falhou, dentro da própria área: sem isso a sala mostraria "não há nada" (ou o conteúdo anterior) no lugar.
   const showLoad = (name, status = null, message = '') => {
     const node = roomNode(`[data-community-load="${name}"]`);
@@ -623,7 +626,8 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       </article>`).join('');
     state.openComments.forEach((postId) => { if (rows.some((row) => row.id === postId)) loadComments(postId); });
     roomNode('[data-community-room-posts-empty]').hidden = rows.length > 0;
-    roomNode('[data-community-room-posts-empty] span').textContent = emptyPostsText(item);
+    roomNode('[data-community-room-posts-empty] strong').textContent = state.query.search ? 'Nada encontrado' : 'Ainda não há publicações';
+    roomNode('[data-community-room-posts-empty] span').textContent = state.query.search ? 'Tente outras palavras.' : emptyPostsText(item);
   };
 
   const loadRoom = async (id) => {
@@ -641,7 +645,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const [code, members, posts, bans, reports, banned] = await Promise.all([
       item.my_role === 'owner' || item.my_role === 'moderator' ? repository.inviteCode(id).catch(() => '') : '',
       item.is_member ? repository.members(id) : [],
-      repository.posts(id, null, channel?.id || null),
+      repository.posts(id, null, channel?.id || null, state.room?.id === id ? state.query : DEFAULT_QUERY),
       permissions.includes('manage_members') ? repository.bans(id).catch(() => []) : [],
       permissions.includes('moderate_posts') ? repository.reports(id).catch(() => null) : [],
       // Só quem não é membro pode estar banido; visitante sem login não pergunta.
@@ -714,7 +718,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     }
     listingSections.forEach((node) => { node.hidden = true; });
     // A imagem escolhida não passa de uma comunidade para outra.
-    if (state.room?.id !== data.item.id) setDraftImage(null);
+    if (state.room?.id !== data.item.id) { setDraftImage(null); closePostSearch(); }
     state.room = data.item;
     roomView.hidden = false;
     page.dataset.communityView = 'room';
@@ -756,8 +760,11 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     if (!oldest || !state.room) return;
     button.disabled = true;
     try {
-      const older = await repository.posts(state.room.id, oldest.created_at, state.channelId);
-      paintPosts(state.posts.concat(older), state.room, { more: older.length >= POSTS_PAGE });
+      // Por data segue do mais antigo mostrado; nas outras ordens, da posição.
+      const byDate = state.query.sort === 'recent';
+      const older = await repository.posts(state.room.id, byDate ? oldest.created_at : null, state.channelId, { ...state.query, offset: state.posts.length });
+      const shown = new Set(state.posts.map((row) => row.id));
+      paintPosts(state.posts.concat(older.filter((row) => !shown.has(row.id))), state.room, { more: older.length >= POSTS_PAGE });
     } catch (error) {
       console.warn('[DokeCommunity]', error);
       setRoomFeedback('Não foi possível carregar mais publicações.');
@@ -1006,28 +1013,83 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     loadRules();
   }
 
-  let channelPostsToken = 0;
-  async function openChannel(channelId) {
+  let postsToken = 0;
+  async function refreshPosts() {
     const room = state.room;
     if (!room) return;
-    state.channelId = channelId;
-    setDetails(false);
-    setRoomFeedback('');
-    setRoomPane('posts');
-    const token = ++channelPostsToken;
-    // As publicações do canal anterior saem já: não podem ficar sob o nome do canal novo.
+    const channelId = state.channelId;
+    const query = state.query;
+    const token = ++postsToken;
+    // As publicações anteriores saem já: não podem ficar sob o nome do canal ou da busca nova.
     paintPosts([], room);
     roomNode('[data-community-room-posts-empty]').hidden = true;
     showLoad('posts', 'loading');
     try {
-      const rows = await repository.posts(room.id, null, channelId);
-      if (token !== channelPostsToken || state.room?.id !== room.id || state.channelId !== channelId) return;
+      const rows = await repository.posts(room.id, null, channelId, query);
+      if (token !== postsToken || state.room?.id !== room.id || state.channelId !== channelId) return;
       paintPosts(rows, room);
     } catch (error) {
-      console.warn('[DokeCommunity] canal', error);
-      if (token === channelPostsToken) showLoad('posts', 'error', 'Não foi possível carregar este canal.');
+      console.warn('[DokeCommunity] publicações', error);
+      if (token === postsToken) showLoad('posts', 'error', 'Não foi possível carregar as publicações.');
     }
   }
+
+  function openChannel(channelId) {
+    if (!state.room) return undefined;
+    state.channelId = channelId;
+    closePostSearch();
+    setDetails(false);
+    setRoomFeedback('');
+    setRoomPane('posts');
+    return refreshPosts();
+  }
+
+  const postSearchForm = find('[data-community-room-search]');
+  const postSearchToggle = find('[data-community-room-search-toggle]');
+  let postSearchTimer = 0;
+  // Fecha e zera; devolve se a lista estava filtrada ou reordenada.
+  function closePostSearch() {
+    const active = state.query !== DEFAULT_QUERY;
+    window.clearTimeout(postSearchTimer);
+    state.query = DEFAULT_QUERY;
+    postSearchForm.hidden = true;
+    postSearchToggle.setAttribute('aria-expanded', 'false');
+    postSearchForm.reset();
+    postSearchForm.elements.sort.dispatchEvent(new Event('change'));
+    return active;
+  }
+  const applyPostSearch = () => {
+    window.clearTimeout(postSearchTimer);
+    const search = postSearchForm.elements.search.value.trim();
+    const sort = postSearchForm.elements.sort.value;
+    const next = search || sort !== 'recent' ? { search, sort } : DEFAULT_QUERY;
+    if ((next.search === state.query.search && next.sort === state.query.sort)) return;
+    state.query = next;
+    refreshPosts();
+  };
+  const dismissPostSearch = () => {
+    if (closePostSearch()) refreshPosts();
+    postSearchToggle.focus();
+  };
+  postSearchToggle.addEventListener('click', () => {
+    if (!postSearchForm.hidden) { dismissPostSearch(); return; }
+    postSearchForm.hidden = false;
+    postSearchToggle.setAttribute('aria-expanded', 'true');
+    window.DokeLiteSelect?.enhance(postSearchForm.elements.sort);
+    postSearchForm.elements.search.focus();
+  }, { signal });
+  postSearchForm.elements.search.addEventListener('input', () => {
+    window.clearTimeout(postSearchTimer);
+    postSearchTimer = window.setTimeout(applyPostSearch, 350);
+  }, { signal });
+  postSearchForm.elements.sort.addEventListener('change', () => { if (!postSearchForm.hidden) applyPostSearch(); }, { signal });
+  postSearchForm.addEventListener('submit', (event) => { event.preventDefault(); applyPostSearch(); }, { signal });
+  postSearchForm.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    event.stopPropagation();
+    dismissPostSearch();
+  }, { signal });
+  postSearchForm.querySelector('[data-community-room-search-close]').addEventListener('click', dismissPostSearch, { signal });
 
   const refreshChannels = async (message) => {
     await reloadRoom();
@@ -1293,7 +1355,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   };
 
   const retryLoad = {
-    posts: () => openChannel(state.channelId),
+    posts: () => refreshPosts(),
     rules: () => loadRules(),
     reports: () => reloadRoom(),
     roles: () => reloadRoom()
@@ -1600,6 +1662,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       await repository.publish(state.room.id, body, state.channelId, draftImage);
       field.value = '';
       setDraftImage(null);
+      closePostSearch(); // a publicação nova não pode ficar escondida pelo filtro
       await reloadRoom();
     } catch (error) {
       console.warn('[DokeCommunity]', error);
