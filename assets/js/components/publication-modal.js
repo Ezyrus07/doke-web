@@ -87,8 +87,9 @@
     toggle.type = 'button';
     toggle.addEventListener('click', () => dialog.setAttribute('data-comments', ''));
     actions.append(toggle);
-    const close = element('button', 'doke-publication-modal__close doke-close-button doke-icon-btn', '✕');
+    const close = element('button', 'doke-publication-modal__close doke-close-button doke-icon-btn');
     close.type = 'button';
+    close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>';
     close.autofocus = true;
     close.setAttribute('aria-label', 'Fechar');
     close.addEventListener('click', () => dialog.close());
