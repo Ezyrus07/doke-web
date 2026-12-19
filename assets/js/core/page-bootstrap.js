@@ -138,7 +138,7 @@
   async function ensureSettingsPasswordAuthority() {
     if (pageName() !== 'configuracoes') return null;
 
-    ensureStyle('assets/css/components/auth/password-dialog.css', 'settings-password-style');
+    ensureStyle('assets/css/components/auth/password-dialog.css?v=20261219-atalhos-v1', 'settings-password-style');
     await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', function () {
       return Boolean(root.supabase && typeof root.supabase.createClient === 'function');
     }, 'supabase-sdk');
@@ -148,7 +148,7 @@
     await loadScript(assetUrl('assets/js/services/auth-password-authority.js'), function () {
       return auth.passwordAuthority && auth.passwordAuthority.version === 'AUTH-A05';
     }, 'password-authority');
-    await loadScript(assetUrl('assets/js/pages/settings-password.js'), function () {
+    await loadScript(assetUrl('assets/js/pages/settings-password.js?v=20261219-atalhos-v1'), function () {
       return Boolean(root.DokeSettingsPassword && typeof root.DokeSettingsPassword.bind === 'function');
     }, 'settings-password');
     root.DokeSettingsPassword.bind();

@@ -13,54 +13,43 @@
 
     const dialog = document.createElement('dialog');
     dialog.id = PASSWORD_DIALOG_ID;
-    dialog.className = 'doke-password-dialog';
+    dialog.className = 'doke-system-dialog';
     dialog.setAttribute('aria-labelledby', `${PASSWORD_DIALOG_ID}-title`);
     dialog.innerHTML = `
-      <form class="doke-password-dialog__form" method="dialog" data-password-change-form>
-        <header class="doke-password-dialog__header">
-          <div>
-            <span class="doke-password-dialog__eyebrow">Segurança da conta</span>
-            <h2 class="doke-password-dialog__title" id="${PASSWORD_DIALOG_ID}-title">Alterar senha</h2>
-            <p class="doke-password-dialog__description">Confirme sua senha atual antes de definir uma nova.</p>
-          </div>
-          <button class="doke-close-button doke-icon-btn doke-icon-btn--soft" type="button" data-password-dialog-close aria-label="Fechar">
+      <form class="doke-system-dialog__surface" method="dialog" data-password-change-form>
+        <header class="doke-system-dialog__header">
+          <h2 class="doke-system-dialog__title" id="${PASSWORD_DIALOG_ID}-title">Alterar senha</h2>
+          <button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-password-dialog-close aria-label="Fechar">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"></path></svg>
           </button>
         </header>
-
-        <div class="doke-password-dialog__fields">
-          <label class="doke-password-dialog__field" for="settings-current-password">
-            <span>Senha atual</span>
-            <div class="doke-password-dialog__input-wrap">
-              <input class="doke-input" id="settings-current-password" type="password" autocomplete="current-password" required>
-              <button class="doke-password-dialog__toggle doke-icon-btn doke-icon-btn--flat" type="button" data-password-toggle="settings-current-password" aria-label="Mostrar senha">${eyeIcon}</button>
-            </div>
-          </label>
-
-          <label class="doke-password-dialog__field" for="settings-new-password">
-            <span>Nova senha</span>
-            <div class="doke-password-dialog__input-wrap">
-              <input class="doke-input" id="settings-new-password" type="password" autocomplete="new-password" required>
-              <button class="doke-password-dialog__toggle doke-icon-btn doke-icon-btn--flat" type="button" data-password-toggle="settings-new-password" aria-label="Mostrar senha">${eyeIcon}</button>
-            </div>
-          </label>
-
-          <label class="doke-password-dialog__field" for="settings-new-password-confirmation">
-            <span>Confirmar nova senha</span>
-            <div class="doke-password-dialog__input-wrap">
-              <input class="doke-input" id="settings-new-password-confirmation" type="password" autocomplete="new-password" required>
-              <button class="doke-password-dialog__toggle doke-icon-btn doke-icon-btn--flat" type="button" data-password-toggle="settings-new-password-confirmation" aria-label="Mostrar senha">${eyeIcon}</button>
-            </div>
-          </label>
-        </div>
-
-        <p class="doke-password-dialog__note">Use ao menos 8 caracteres, letras maiúsculas e minúsculas, número e símbolo. As outras sessões serão encerradas.</p>
-        <p class="doke-password-dialog__feedback" data-password-feedback role="status" aria-live="polite" hidden></p>
-
-        <div class="doke-password-dialog__actions">
-          <button class="doke-btn doke-btn--ghost" type="button" data-password-dialog-close>Cancelar</button>
+        <label class="doke-system-dialog__field doke-field" for="settings-current-password">
+          <span>Senha atual</span>
+          <span class="doke-password-field">
+            <input class="doke-input" id="settings-current-password" type="password" autocomplete="current-password" required>
+            <button class="doke-password-field__toggle doke-icon-btn doke-icon-btn--flat" type="button" data-password-toggle="settings-current-password" aria-label="Mostrar senha">${eyeIcon}</button>
+          </span>
+        </label>
+        <label class="doke-system-dialog__field doke-field" for="settings-new-password">
+          <span>Nova senha</span>
+          <span class="doke-password-field">
+            <input class="doke-input" id="settings-new-password" type="password" autocomplete="new-password" required>
+            <button class="doke-password-field__toggle doke-icon-btn doke-icon-btn--flat" type="button" data-password-toggle="settings-new-password" aria-label="Mostrar senha">${eyeIcon}</button>
+          </span>
+        </label>
+        <label class="doke-system-dialog__field doke-field" for="settings-new-password-confirmation">
+          <span>Confirmar nova senha</span>
+          <span class="doke-password-field">
+            <input class="doke-input" id="settings-new-password-confirmation" type="password" autocomplete="new-password" required>
+            <button class="doke-password-field__toggle doke-icon-btn doke-icon-btn--flat" type="button" data-password-toggle="settings-new-password-confirmation" aria-label="Mostrar senha">${eyeIcon}</button>
+          </span>
+        </label>
+        <p class="doke-system-dialog__message">Use ao menos 8 caracteres, letras maiúsculas e minúsculas, número e símbolo. As outras sessões serão encerradas.</p>
+        <p class="doke-system-dialog__message" data-password-feedback role="status" aria-live="polite" hidden></p>
+        <footer class="doke-system-dialog__actions">
+          <button class="doke-btn doke-btn--tonal" type="button" data-password-dialog-close>Cancelar</button>
           <button class="doke-btn doke-btn--primary" type="submit" data-password-change-submit aria-busy="false">Alterar senha</button>
-        </div>
+        </footer>
       </form>
     `;
 
@@ -77,7 +66,7 @@
       form.reset();
       feedback.hidden = true;
       feedback.textContent = '';
-      feedback.removeAttribute('data-tone');
+      feedback.removeAttribute('data-state');
       submit.disabled = false;
       submit.setAttribute('aria-busy', 'false');
       submit.textContent = 'Alterar senha';
@@ -87,8 +76,8 @@
     const setFeedback = (tone, message) => {
       feedback.hidden = !message;
       feedback.textContent = message || '';
-      if (message) feedback.dataset.tone = tone;
-      else feedback.removeAttribute('data-tone');
+      if (message) feedback.dataset.state = tone;
+      else feedback.removeAttribute('data-state');
     };
 
     dialog.querySelectorAll('[data-password-dialog-close]').forEach((button) => {
@@ -264,25 +253,21 @@
 
     const dialog = document.createElement('dialog');
     dialog.id = GLOBAL_LOGOUT_DIALOG_ID;
-    dialog.className = 'doke-password-dialog';
+    dialog.className = 'doke-system-dialog';
     dialog.setAttribute('aria-labelledby', `${GLOBAL_LOGOUT_DIALOG_ID}-title`);
     dialog.innerHTML = `
-      <section class="doke-password-dialog__form">
-        <header class="doke-password-dialog__header">
-          <div>
-            <span class="doke-password-dialog__eyebrow">Ação de segurança</span>
-            <h2 class="doke-password-dialog__title" id="${GLOBAL_LOGOUT_DIALOG_ID}-title">Encerrar todas as sessões?</h2>
-            <p class="doke-password-dialog__description">Este dispositivo também será desconectado. Você precisará entrar novamente onde a conta estiver aberta.</p>
-          </div>
-          <button class="doke-close-button doke-icon-btn doke-icon-btn--soft" type="button" data-global-logout-cancel aria-label="Fechar">
+      <section class="doke-system-dialog__surface">
+        <header class="doke-system-dialog__header">
+          <h2 class="doke-system-dialog__title" id="${GLOBAL_LOGOUT_DIALOG_ID}-title">Encerrar todas as sessões?</h2>
+          <button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-global-logout-cancel aria-label="Fechar">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"></path></svg>
           </button>
         </header>
-        <p class="doke-password-dialog__note">A revogação impede novas renovações das sessões existentes. Tokens de acesso já emitidos podem permanecer válidos até a expiração definida pelo provedor.</p>
-        <div class="doke-password-dialog__actions">
-          <button class="doke-btn doke-btn--ghost" type="button" data-global-logout-cancel>Cancelar</button>
+        <p class="doke-system-dialog__message">Este dispositivo também será desconectado. Um acesso já aberto em outro lugar pode durar mais alguns minutos até expirar.</p>
+        <footer class="doke-system-dialog__actions">
+          <button class="doke-btn doke-btn--tonal" type="button" data-global-logout-cancel>Cancelar</button>
           <button class="doke-btn doke-btn--danger" type="button" data-global-logout-confirm aria-busy="false">Encerrar todas</button>
-        </div>
+        </footer>
       </section>
     `;
     document.body.appendChild(dialog);

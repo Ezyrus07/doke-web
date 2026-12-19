@@ -210,7 +210,9 @@
 
   const getRequestedPanelName = () => {
     const params = new URLSearchParams(window.location.search);
-    return String(params.get('tab') || params.get('settings') || window.location.hash || '').trim().replace(/^#/, '');
+    const name = String(params.get('tab') || params.get('settings') || window.location.hash || '').trim().replace(/^#/, '');
+    // Os três atalhos tinham cada um a sua aba; os endereços antigos continuam valendo.
+    return ['payments', 'notifications', 'support'].includes(name) ? 'shortcuts' : name;
   };
 
   const getPanelFromLocation = () => normalizePanelName(getRequestedPanelName());
@@ -287,7 +289,7 @@
 
     if (normalizedPanelName === 'professional') loadVerificationStatus();
     if (normalizedPanelName === 'availability') loadAvailability();
-    if (normalizedPanelName === 'notifications') syncBrowserPermission();
+    if (normalizedPanelName === 'shortcuts') syncBrowserPermission();
 
     if (updateLocation) syncLocationPanel(normalizedPanelName, { fromMenu });
 
@@ -314,7 +316,7 @@
     const query = String(rawQuery || '').trim().toLowerCase();
 
     sidebarItems.forEach((item) => {
-      const label = item.textContent.toLowerCase();
+      const label = `${item.textContent} ${item.dataset.settingsKeywords || ''}`.toLowerCase();
       const excludedByAccount = item.getAttribute('aria-hidden') === 'true';
       item.hidden = excludedByAccount || (Boolean(query) && !label.includes(query));
     });
@@ -637,6 +639,39 @@
       button.setAttribute('data-action-state', 'idle');
     }, 1200);
   };
+
+  // Sair com o perfil editado e não salvo pede confirmação, em vez de perder o que foi digitado.
+  const savedValue = (key) => {
+    const value = persistedProfile?.[key];
+    return String(Array.isArray(value) ? value.join(', ') : value || '').trim();
+  };
+  const hasUnsavedProfile = () => settingsRoot.isConnected && profileFields.some((field) =>
+    field.hasAttribute('data-settings-profile-dirty') && getInputValue(field) !== savedValue(field.dataset.profileField));
+
+  window.addEventListener('beforeunload', (event) => {
+    if (!hasUnsavedProfile()) return;
+    event.preventDefault();
+    event.returnValue = '';
+  }, { signal });
+
+  // Navegação dentro do site não dispara beforeunload: o clique é segurado antes do roteador.
+  let leaveConfirmed = false;
+  window.addEventListener('click', async (event) => {
+    const link = event.target.closest?.('a[href], [data-header-nav], [data-profile-logout]');
+    if (!link || leaveConfirmed || !hasUnsavedProfile() || !window.DokeDialog) return;
+    const href = link.getAttribute('data-header-nav') || link.getAttribute('href') || '';
+    if (link.target === '_blank' || href.startsWith('#')) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const leave = await window.DokeDialog.confirm('As alterações do perfil ainda não foram salvas.', {
+      title: 'Sair sem salvar?', confirmText: 'Sair sem salvar', cancelText: 'Voltar'
+    });
+    if (!leave) return;
+    leaveConfirmed = true;
+    profileFields.forEach((field) => field.removeAttribute('data-settings-profile-dirty'));
+    link.click();
+    leaveConfirmed = false;
+  }, { signal, capture: true });
 
   profileSaveButton?.addEventListener('click', (event) => {
     event.preventDefault();
