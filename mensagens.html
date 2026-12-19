@@ -305,11 +305,14 @@
          <button class="messages-image-draft__cancel doke-composer-draft__cancel doke-btn doke-btn--ghost doke-btn--sm" type="button" data-messages-image-cancel>Cancelar</button>
         </div>
         <div class="messages-composer__tools doke-chat-composer__tools">
+         <button aria-expanded="false" aria-label="Anexo e áudio" class="doke-chat-composer__more doke-chat-composer__tool doke-icon-btn doke-icon-btn--flat" data-composer-more type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></button>
+         <div class="doke-chat-composer__tools-extra" data-composer-extra>
          <label class="messages-composer__tool doke-chat-composer__tool doke-icon-btn doke-icon-btn--flat" aria-label="Anexar imagem ou PDF">
           <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" data-messages-image-input hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 12 4-4a3 3 0 1 1 4.2 4.2l-6.4 6.4a4.5 4.5 0 1 1-6.4-6.4L12 5.8"></path></svg>
          </label>
          <button class="messages-composer__tool doke-chat-composer__tool doke-icon-btn doke-icon-btn--flat" type="button" data-messages-audio aria-label="Gravar áudio"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="4.5" width="6" height="10" rx="3"></rect><path d="M7 11.5a5 5 0 0 0 10 0"></path><path d="M12 16.5v3"></path><path d="M9 19.5h6"></path></svg></button>
+         </div>
         </div>
         <label class="messages-composer__field doke-chat-composer__field doke-field" aria-label="Mensagem">
          <textarea rows="1" placeholder="Mensagem" data-messages-composer-input class="doke-chat-composer__input doke-textarea"></textarea>
@@ -465,6 +468,7 @@
 <script src="assets/js/components/chat-message-menu.js?v=20261219-menu-reagir-v1" defer></script>
 <script src="assets/js/components/chat-audio-player.js?v=20261213-audio-button-v1" defer></script>
 <script src="assets/js/services/conversation-preferences.js?v=20261212-conversation-menu-v1" defer></script>
+<script src="assets/js/components/chat-composer-tools.js?v=20261219-mais-v1" defer></script>
 <script src="assets/js/pages/mensagens.js?v=20261219-perfil-v1" defer></script>
   <script src="assets/js/features/chat-realtime-presence.js?v=20260802-msg-a06-v1" defer></script>
   <script src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture" defer></script>

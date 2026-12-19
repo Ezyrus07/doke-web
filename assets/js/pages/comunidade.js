@@ -2316,18 +2316,6 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     postForm.elements.body.placeholder = open ? 'Pergunta' : 'Publicação';
     syncComposer();
   };
-  // No celular enquete, anexo e áudio ficam atrás do botão +.
-  const toolsMore = postForm.querySelector('[data-community-tools-more]');
-  const toolsExtra = postForm.querySelector('[data-community-tools-extra]');
-  const setTools = (open) => {
-    toolsExtra.toggleAttribute('data-open', open);
-    toolsMore.setAttribute('aria-expanded', String(open));
-  };
-  toolsMore.addEventListener('click', () => setTools(!toolsExtra.hasAttribute('data-open')), { signal });
-  // Depois do toque na ferramenta, para o seletor de arquivo abrir antes de o menu sumir.
-  toolsExtra.addEventListener('click', () => window.setTimeout(() => setTools(false), 0), { signal });
-  document.addEventListener('pointerdown', (event) => { if (!toolsMore.contains(event.target) && !toolsExtra.contains(event.target)) setTools(false); }, { signal });
-  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setTools(false); }, { signal });
   pollToggle.addEventListener('click', () => {
     if (pollDraft.hidden && draftImage && !draftImage.type.startsWith('image/')) setDraftImage(null);
     setPollDraft(pollDraft.hidden);

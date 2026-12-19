@@ -47,8 +47,7 @@ body[data-page="comunidade"] .community-room__header {
   font-family: inherit;
 }
 
-body[data-page="comunidade"] .community-room__back svg,
-body[data-page="comunidade"] .community-room__tools-more svg {
+body[data-page="comunidade"] .community-room__back svg {
   inline-size: 20px;
   block-size: 20px;
   fill: none;
@@ -56,14 +55,6 @@ body[data-page="comunidade"] .community-room__tools-more svg {
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-body[data-page="comunidade"] .community-room__tools-extra {
-  display: contents;
-}
-
-body[data-page="comunidade"] .community-room__tools-more {
-  display: none;
 }
 
 /* Celular e tablet: seta, foto, nome e ações na mesma linha. */
@@ -88,34 +79,6 @@ body[data-page="comunidade"] .community-room__tools-more {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-}
-
-/* Celular: um botão + no lugar das três ferramentas, para o campo ficar largo. */
-@media (max-width: 760px) {
-  body[data-page="comunidade"] .community-room__composer .doke-chat-composer__tools {
-    position: relative;
-  }
-
-  body[data-page="comunidade"] .community-room__tools-more {
-    display: inline-grid;
-  }
-
-  body[data-page="comunidade"] .community-room__tools-extra {
-    position: absolute;
-    inset-block-end: calc(100% + 10px);
-    inset-inline-start: 0;
-    z-index: 3;
-    display: none;
-    gap: 6px;
-    padding: 6px;
-    border-radius: 16px;
-    background: #fff;
-    box-shadow: 0 12px 30px rgba(20, 58, 104, 0.18);
-  }
-
-  body[data-page="comunidade"] .community-room__tools-extra[data-open] {
-    display: flex;
   }
 }
 
