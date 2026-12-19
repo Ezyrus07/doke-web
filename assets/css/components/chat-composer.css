@@ -339,6 +339,10 @@ body:is(.messages-page-shell, .community-room-shell)
   min-block-size: 50px;
   padding: 9px 42px 9px 14px;
   line-height: 1.45;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 :is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-chat-composer__send {
