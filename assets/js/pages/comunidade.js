@@ -2532,6 +2532,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
         await repository.joinOpen(id);
         await refreshListing();
         await openRoom(id);
+        welcomeOnEntry(id);
       } catch (error) {
         console.warn('[DokeCommunity]', error);
         toast('Não foi possível entrar agora. Tente novamente.');
