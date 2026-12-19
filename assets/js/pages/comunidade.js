@@ -685,7 +685,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     roomNode('[data-community-room-posts-more]').hidden = !more;
     const canModerate = can('moderate_posts');
     roomNode('[data-community-room-posts]').innerHTML = rows.map((row) => `
-      <article class="community-room__post" data-community-post-id="${escapeHtml(row.id)}"${row.pinned ? ' data-pinned="true"' : ''}>
+      <article class="community-room__post" data-community-post-id="${escapeHtml(row.id)}"${row.pinned ? ' data-pinned="true"' : ''}${state.viewer && row.author_id === state.viewer ? ' data-mine="true"' : ''}>
         <span class="community-room__avatar doke-avatar" aria-hidden="true">${row.author_avatar ? `<img alt="" loading="lazy" src="${escapeHtml(row.author_avatar)}">` : escapeHtml(initials(personName(row)))}</span>
         <div class="community-room__bubble">
         ${item.is_member || (state.viewer && row.author_id !== state.viewer) || canModerate || row.author_id === state.viewer ? '<button aria-haspopup="menu" aria-label="Opções da publicação" class="doke-chat-menu__trigger" data-chat-menu-trigger type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"></path></svg></button>' : ''}

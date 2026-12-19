@@ -39,9 +39,9 @@ body[data-page="comunidade"] .community-room__header {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px 12px;
-  min-block-size: 72px;
-  padding: 15px clamp(18px, 1.7vw, 24px);
+  gap: 8px;
+  min-block-size: 58px;
+  padding: 8px clamp(18px, 1.55vw, 24px);
   border-block-end: 1px solid var(--community-divider, rgba(31, 95, 174, 0.12));
   background: rgba(255, 255, 255, 0.96);
   font-family: inherit;
@@ -157,10 +157,11 @@ body[data-page="comunidade"] .community-room__main {
 body[data-page="comunidade"] .community-room__stream {
   display: grid;
   align-content: start;
-  gap: 12px;
+  gap: 14px;
   min-block-size: 0;
-  padding: clamp(14px, 2vw, 24px);
+  padding: clamp(14px, 1.8vw, 23px) clamp(14px, 2.2vw, 28px);
   overflow-y: auto;
+  background: radial-gradient(circle at 20% 8%, rgba(33, 103, 174, 0.06), transparent 26%), linear-gradient(#f8fbff 0%, #edf7fd 100%);
 }
 
 body[data-page="comunidade"] .community-room__composer {
@@ -384,12 +385,12 @@ body[data-page="comunidade"] .community-room-link {
   justify-content: flex-start;
   gap: 10px;
   inline-size: 100%;
-  block-size: 44px;
+  block-size: 52px;
   padding-inline: 14px;
   border: 0;
-  border-radius: 12px;
-  background: transparent;
-  color: #143b68;
+  border-radius: 16px;
+  background: #fff;
+  color: #073264;
   font: inherit;
   font-weight: 700;
   text-align: start;
@@ -592,6 +593,22 @@ body[data-page="comunidade"] .community-room__bubble {
   color: #073264;
 }
 
+/* Como no Mensagens: o que é seu fica à direita, em azul, sem avatar nem o próprio nome. */
+body[data-page="comunidade"] .community-room__post[data-mine] {
+  grid-template-columns: minmax(0, min(760px, 82%));
+  justify-content: end;
+}
+
+body[data-page="comunidade"] .community-room__post[data-mine] > .community-room__avatar,
+body[data-page="comunidade"] .community-room__post[data-mine] .community-room__bubble header strong {
+  display: none;
+}
+
+body[data-page="comunidade"] .community-room__post[data-mine] .community-room__bubble {
+  justify-self: end;
+  background: #e4f0fd;
+}
+
 /* Editando, o balão ocupa a coluna: o campo não pode encolher junto com o texto. */
 body[data-page="comunidade"] .community-room__bubble:has(.community-room__post-edit) {
   inline-size: 100%;
@@ -603,7 +620,12 @@ body[data-page="comunidade"] .community-room__post header strong {
   font-weight: 800;
 }
 
-body[data-page="comunidade"] .community-room__post header,
+body[data-page="comunidade"] .community-room__post header {
+  color: #6c84a0;
+  font-size: .75rem;
+  font-weight: 600;
+}
+
 body[data-page="comunidade"] .community-room__member-none {
   color: var(--community-muted, #5b6472);
   font-size: .8rem;
