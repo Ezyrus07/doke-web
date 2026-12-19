@@ -71,24 +71,24 @@ window.DokeHomeWorkers = (() => {
     return article;
   }
 
-  function actionButton(label, glyph, action) {
+  function actionButton(label, glyph) {
     const button = element('button', 'worker-preview__action');
     button.type = 'button';
     button.setAttribute('aria-label', label);
     const holder = element('span', 'worker-preview__action-icon');
     holder.setAttribute('aria-hidden', 'true');
     holder.innerHTML = glyph;
-    button.append(holder, element('strong', '', action));
+    button.append(holder);
     return button;
   }
 
-  async function share(post, button) {
+  async function share(post) {
     const url = new URL('index.html?publicacao=' + encodeURIComponent(post.id), window.location.href).href;
     try {
       if (navigator.share) await navigator.share({ url });
       else {
         await navigator.clipboard.writeText(url);
-        button.querySelector('strong').textContent = 'Link copiado';
+        window.DokeToast?.success?.('Link copiado');
       }
     } catch { /* quem cancela o compartilhamento não vê erro */ }
   }
@@ -138,10 +138,10 @@ window.DokeHomeWorkers = (() => {
 
     const side = element('aside', 'worker-preview__actions');
     side.setAttribute('aria-label', 'Ações do vídeo');
-    const comments = actionButton('Abrir comentários', icons.comment, 'Comentar');
+    const comments = actionButton('Abrir comentários', icons.comment);
     comments.addEventListener('click', onComments);
-    const send = actionButton('Compartilhar', icons.share, 'Enviar');
-    send.addEventListener('click', () => share(post, send));
+    const send = actionButton('Compartilhar', icons.share);
+    send.addEventListener('click', () => share(post));
     const like = element('div', 'worker-preview__like');
     side.append(like, comments, send);
     item.append(reel, side);
