@@ -40,7 +40,7 @@ check(!/→|←/.test(html.slice(html.indexOf('data-community-room-rules'), html
 
 // CSS.
 const css2 = css.replace(/\/\*[\s\S]*?\*\//g, '');
-check(html.includes('data-community-pane-modal') && /paneModal\.hidden = !open/.test(js), 'as regras abrem num modal sobre a conversa');
+check(html.includes('data-community-pane-modal') && /paneModal\.showModal\(\)/.test(js), 'as regras abrem num modal sobre a conversa');
 check(!/community-room__rules-link[^{}]*\{\s*display: none;\s*\}\s*\}/.test(css2), 'Ver regras e Voltar aparecem em qualquer largura');
 check(!/!important/.test(css2), 'sem !important');
 

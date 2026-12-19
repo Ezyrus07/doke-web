@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/> <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
-<link href="assets/css/pages/comunidade-foundation.css?v=20261217-comunidades-v132" rel="stylesheet"/>
+<link href="assets/css/pages/comunidade-foundation.css?v=20261217-comunidades-v133" rel="stylesheet"/>
 <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
 <script defer="" src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
 <link href="assets/css/pages/comunidade-ui-foundation.css?v=20261213-no-hover-shadow-v1" rel="stylesheet"/>
@@ -321,11 +321,15 @@
 <button aria-label="Publicar" class="doke-chat-composer__send doke-icon-btn doke-icon-btn--primary" disabled title="Publicar" type="submit"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12 20 4 14 20 11 13 4 12z"></path></svg></button>
 </form>
 </div>
-<div class="doke-chat-dialog doke-overlay community-pane-modal" data-community-pane-modal hidden>
-<button aria-label="Fechar" class="doke-chat-dialog__backdrop doke-overlay__backdrop" data-community-pane-close tabindex="-1" type="button"></button>
-<section aria-labelledby="community-pane-title" aria-modal="true" class="doke-chat-dialog__panel doke-overlay__surface doke-modal-surface doke-modal-surface--detail" role="dialog">
-<header class="doke-overlay__header doke-modal-header"><h2 class="doke-overlay__title doke-modal-title" id="community-pane-title" data-community-pane-title></h2><button aria-label="Fechar" class="doke-close-button doke-icon-btn doke-icon-btn--flat" data-community-pane-close type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></header>
-<div class="doke-chat-dialog__body doke-overlay__body doke-modal-body" data-community-pane-body>
+<dialog class="community-entry-dialog doke-system-dialog community-pane-modal" data-community-pane-modal aria-labelledby="community-pane-title">
+<div class="doke-system-dialog__surface">
+<header class="doke-system-dialog__header">
+<h2 class="doke-system-dialog__title" id="community-pane-title" data-community-pane-title></h2>
+<button aria-label="Fechar" class="doke-close-button doke-icon-btn doke-icon-btn--flat" data-community-pane-close type="button">
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+</button>
+</header>
+<div class="community-entry-body" data-community-pane-body>
 <section aria-label="Regras da comunidade" class="community-room__rules" data-community-room-rules>
 <div class="community-rules" data-community-rules-view>
 <ol class="community-rules__list" data-community-rules-list></ol>
@@ -445,8 +449,8 @@
 </div>
 </section>
 </div>
-</section>
 </div>
+</dialog>
 <aside aria-label="Detalhes da comunidade" class="community-room__details" data-community-room-details id="community-room-details" hidden>
 <div class="community-room__details-header"><h2>Detalhes</h2><button aria-label="Fechar detalhes" class="doke-close-button doke-icon-btn doke-icon-btn--flat" data-community-room-details-close type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg></button></div>
 <p class="community-room__about" data-community-room-description hidden></p>
@@ -765,7 +769,7 @@
 <script defer="" src="assets/js/components/chat-dialog.js?v=20261219-editar-v1"></script>
 <script defer="" src="assets/js/components/chat-message-menu.js?v=20261219-menu-reagir-v1"></script>
 <script defer="" src="assets/js/repositories/community-server-repository.js?v=20261219-comunidades-v27"></script>
-<script defer="" src="assets/js/pages/comunidade.js?v=20261217-comunidades-v132"></script>
+<script defer="" src="assets/js/pages/comunidade.js?v=20261217-comunidades-v133"></script>
 <script defer="" src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
 <script defer="" src="assets/js/ui/mobile-drawer.js"></script>
 <script defer="" src="assets/js/ui/mobile-drawer-standard.js?v=20261216-admin-celular-v1"></script>

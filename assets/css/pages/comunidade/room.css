@@ -1054,17 +1054,33 @@ body[data-page="comunidade"] .community-room__pinned {
 
 /* Telas da comunidade (regras, cargos, eventos...) dentro do modal; só a escolhida aparece. */
 body[data-page="comunidade"] .community-pane-modal {
-  z-index: 1300;
-}
-
-body[data-page="comunidade"] .community-pane-modal[hidden] {
-  display: none;
+  --doke-system-dialog-width: 640px;
 }
 
 /* O modal já tem margem: as telas não somam outra. */
 body[data-page="comunidade"] .community-pane-modal :is(.community-rules, .community-channels, .community-roles, .community-reports, .community-log, .community-events, .community-neighbors) {
   max-inline-size: none;
   padding: 0;
+}
+
+/* Dentro do modal as linhas alinham com o título, sem cartão dentro de cartão. */
+body[data-page="comunidade"] .community-pane-modal :is(.community-channels__row, .community-roles__row, .community-reports__row, .community-log__row, .community-events__row, .community-neighbors__row) {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+body[data-page="comunidade"] .community-pane-modal li + li:is(.community-channels__row, .community-roles__row, .community-reports__row, .community-log__row, .community-events__row, .community-neighbors__row) {
+  padding-block-start: 14px;
+  border-block-start: 1px solid var(--community-divider, rgba(31, 95, 174, 0.12));
+}
+
+body[data-page="comunidade"] :is(.community-roles__colors, .community-manage-roles) legend {
+  margin-block-end: 6px;
+  padding: 0;
+  color: #143b68;
+  font-size: .8125rem;
+  font-weight: 700;
 }
 body[data-page="comunidade"] :is(.community-room__rules, .community-room__channels, .community-room__roles, .community-room__reports, .community-room__log, .community-room__events, .community-room__neighbors) {
   display: none;

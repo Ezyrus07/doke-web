@@ -1525,20 +1525,23 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   let paneReturnFocus = null;
   const paintPaneModal = (pane) => {
     const open = pane !== 'posts';
-    if (open && paneModal.hidden) paneReturnFocus = document.activeElement;
     paneModal.querySelector('[data-community-pane-title]').textContent = PANE_TITLES[pane] || '';
-    const wasOpen = !paneModal.hidden;
-    paneModal.hidden = !open;
-    if (open && !wasOpen) paneModal.querySelector('[data-community-pane-body]').scrollTop = 0;
-    if (open) paneModal.querySelector('.doke-close-button').focus({ preventScroll: true });
-    else if (wasOpen && paneReturnFocus?.isConnected) paneReturnFocus.focus({ preventScroll: true });
+    if (open && !paneModal.open) {
+      paneReturnFocus = document.activeElement;
+      paneModal.showModal();
+      document.body.classList.add('doke-system-dialog-open');
+      paneModal.querySelector('[data-community-pane-body]').scrollTop = 0;
+    } else if (!open && paneModal.open) {
+      paneModal.close();
+      if (!entryDialogs.some((dialog) => dialog.open)) document.body.classList.remove('doke-system-dialog-open');
+      if (paneReturnFocus?.isConnected) paneReturnFocus.focus({ preventScroll: true });
+    }
   };
-  paneModal.addEventListener('click', (event) => { if (event.target.closest('[data-community-pane-close]')) setRoomPane('posts'); }, { signal });
-  paneModal.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || event.defaultPrevented) return;
-    event.stopPropagation();
-    setRoomPane('posts');
+  paneModal.addEventListener('click', (event) => {
+    if (event.target === paneModal || event.target.closest('[data-community-pane-close]')) setRoomPane('posts');
   }, { signal });
+  paneModal.addEventListener('cancel', (event) => { event.preventDefault(); setRoomPane('posts'); }, { signal });
+  signal.addEventListener('abort', () => { if (paneModal.open) paneModal.close(); document.body.classList.remove('doke-system-dialog-open'); }, { once: true });
 
   function setRoomPane(pane) {
     const rules = pane === 'rules';
