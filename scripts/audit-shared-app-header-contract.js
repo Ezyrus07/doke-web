@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const HEADER_IMPORT_VERSION = 'layout/header.css?v=20261219-aviso-v1';
+const HEADER_IMPORT_VERSION = 'layout/header.css?v=20261219-aviso-v2';
 const pageContracts = {
   'admin.html': { variant: 'contextual', context: false },
   'admin-verificacao.html': { variant: 'contextual', context: true, search: false },
