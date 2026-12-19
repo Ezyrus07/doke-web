@@ -1047,7 +1047,7 @@ body[data-page="comunidade"] form.community-rules .community-rules__actions {
   box-shadow: 0 -10px 12px #edf4fb;
 }
 
-body[data-page="comunidade"] .community-room__rules-link {
+body[data-page="comunidade"] :is(.community-room__rules-link, .community-room__service-link) {
   inline-size: 100%;
 }
 

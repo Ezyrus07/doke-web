@@ -112,7 +112,7 @@ window.DokeSearchData = (() => {
     "Perto de mim"
   ];
   const catégories = [
-    "Eletricista",
+    "Elétrica",
     "Encanador",
     "Pintura",
     "Limpeza",
@@ -120,7 +120,7 @@ window.DokeSearchData = (() => {
     "Tecnologia",
     "Aulas",
     "Beleza",
-    "Reforma",
+    "Reformas",
     "Montagem"
   ];
 

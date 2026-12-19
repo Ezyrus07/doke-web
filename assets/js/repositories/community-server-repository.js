@@ -93,6 +93,8 @@
   const myPermissions = (communityId) => call('my_community_permissions', { p_community_id: communityId });
   const myBan = (communityId) => call('my_community_ban', { p_community_id: communityId });
   const reports = async (communityId) => withImageUrls(await call('list_community_reports', { p_community_id: communityId }));
+  const serviceCategory = async (communityId) => (await call('community_service_category', { p_community_id: communityId })) || '';
+  const setServiceCategory = (communityId, category) => call('set_community_service_category', { p_community_id: communityId, p_category: category || null });
   const events = async (communityId) => (await call('list_community_events', { p_community_id: communityId })) || [];
   const saveEvent = (communityId, eventId, { title, startsAt, place, description }) => call('save_community_event', {
     p_community_id: communityId, p_event_id: eventId || null, p_title: title, p_starts_at: startsAt, p_place: place, p_description: description
@@ -191,7 +193,7 @@
   const removeComment = (commentId) => call('delete_community_comment', { p_comment_id: commentId });
 
   root.DokeCommunityRepository = Object.freeze({
-    viewerId, list, coverProblem, setCover, create, joinByCode, joinOpen, leave, members, posts, myPermissions, myBan, reports, resolveReport, modLog, events, saveEvent, deleteEvent, attendEvent, roles, createRole, updateRole, deleteRole, assignRole, channels, createChannel, updateChannel, deleteChannel, publish, vote, setPreference, editPost, removePost, inviteCode,
+    viewerId, list, coverProblem, setCover, create, joinByCode, joinOpen, leave, members, posts, myPermissions, myBan, reports, resolveReport, modLog, events, serviceCategory, setServiceCategory, saveEvent, deleteEvent, attendEvent, roles, createRole, updateRole, deleteRole, assignRole, channels, createChannel, updateChannel, deleteChannel, publish, vote, setPreference, editPost, removePost, inviteCode,
     removeMember, setRole, rotateCode, bans, unban, update, remove, reportPost, transfer, pinPost, toggleLike, addComment, comments, removeComment,
     rules, saveRules, filters, saveFilters
   });

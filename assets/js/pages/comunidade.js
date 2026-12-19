@@ -429,9 +429,13 @@ window.DokeInitCommunity = function DokeInitCommunity() {
         visibility: createForm.elements.communityVisibility.value,
         category: createForm.elements.communityCategory.value
       });
+      // A comunidade já existe: se só a categoria falhar, a sala abre e a pessoa tenta de novo em Editar.
+      const service = createForm.elements.communityServiceCategory.value;
+      const serviceFailed = service ? await repository.setServiceCategory(id, service).then(() => false, () => true) : false;
       createView.close();
       await refreshListing();
       await openRoom(id);
+      if (serviceFailed) setRoomFeedback('A comunidade foi criada, mas a categoria de serviço não foi salva. Tente em Editar.');
     });
   });
 
@@ -499,6 +503,13 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     roomNode('[data-community-room-edit]').hidden = item.my_role !== 'owner';
     roomNode('[data-community-room-delete]').hidden = item.my_role !== 'owner';
     roomNode('[data-community-post-form]').hidden = !mine;
+    // Só aparece quando o dono ligou a comunidade a uma categoria de anúncio.
+    const serviceLink = roomNode('[data-community-service-link]');
+    serviceLink.hidden = !item.service_category;
+    if (item.service_category) {
+      serviceLink.href = `resultados.html?category=${encodeURIComponent(item.service_category)}`;
+      serviceLink.textContent = `Ver anúncios de ${item.service_category}`;
+    }
     const codeRow = roomNode('[data-community-room-code-row]');
     codeRow.hidden = !code;
     roomNode('[data-community-room-code-rotate]').hidden = !code;
@@ -710,11 +721,13 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const leader = item.my_role === 'owner' || item.my_role === 'moderator';
     // Sem os canais (falha na leitura) a sala ainda abre, com todas as publicações juntas.
     // Se a leitura das permissões falhar, dono e moderador seguem com as cinco; membro comum, com nenhuma (o servidor decide de qualquer jeito).
-    const [channels, permissions, roles] = await Promise.all([
+    const [channels, permissions, roles, serviceCategory] = await Promise.all([
       repository.channels(id).catch(() => []),
       item.is_member ? repository.myPermissions(id).catch(() => (leader ? ALL_PERMISSIONS : [])) : [],
-      item.my_role === 'owner' ? repository.roles(id).catch(() => null) : []
+      item.my_role === 'owner' ? repository.roles(id).catch(() => null) : [],
+      repository.serviceCategory(id).catch(() => '')
     ]);
+    item.service_category = serviceCategory;
     const channel = channels.find((row) => row.id === state.channelId) || channels.find((row) => row.is_default) || null;
     const [code, members, posts, bans, reports, banned] = await Promise.all([
       item.my_role === 'owner' || item.my_role === 'moderator' ? repository.inviteCode(id).catch(() => '') : '',
@@ -1793,6 +1806,8 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     editForm.elements.communityDescription.value = state.room.description || '';
     editForm.elements.communityCategory.value = state.room.category;
     editForm.elements.communityCategory.dispatchEvent(new Event('change', { bubbles: true }));
+    editForm.elements.communityServiceCategory.value = state.room.service_category || '';
+    editForm.elements.communityServiceCategory.dispatchEvent(new Event('change', { bubbles: true }));
     resetCoverField();
   });
   editModal?.addEventListener('close', releaseCoverPreview);
@@ -1832,6 +1847,8 @@ window.DokeInitCommunity = function DokeInitCommunity() {
         description: editForm.elements.communityDescription.value,
         category: editForm.elements.communityCategory.value
       });
+      const service = editForm.elements.communityServiceCategory.value;
+      if (service !== (state.room.service_category || '')) await repository.setServiceCategory(state.room.id, service);
       if (coverChange) {
         try {
           await repository.setCover(state.room.id, coverChange.remove ? null : coverChange.file);
