@@ -1377,3 +1377,80 @@ body[data-page="comunidade"] :is(.community-reports__empty, .community-log__empt
   margin: 0;
   color: var(--community-muted, #5b6472);
 }
+
+/* Cor do cargo no nome; sem cargo, a cor de sempre. */
+body[data-page="comunidade"] .community-room__name {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--community-role-color, #143b68);
+  font: inherit;
+  cursor: pointer;
+}
+
+body[data-page="comunidade"] .community-person {
+  position: fixed;
+  z-index: 1200;
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  min-inline-size: 200px;
+  max-inline-size: min(280px, calc(100vw - 16px));
+  max-block-size: calc(100vh - 16px);
+  overflow-y: auto;
+  padding: 12px;
+  color: #143b68;
+}
+
+body[data-page="comunidade"] .community-person__role {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+body[data-page="comunidade"] .community-roles__dot {
+  flex: none;
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 50%;
+  background: var(--community-role-color, #9aabc2);
+}
+
+body[data-page="comunidade"] :is(.community-roles__colors, .community-manage-roles) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+body[data-page="comunidade"] .community-manage-roles[hidden] {
+  display: none;
+}
+
+body[data-page="comunidade"] .community-roles__colors label {
+  display: grid;
+  cursor: pointer;
+}
+
+body[data-page="comunidade"] .community-roles__colors input {
+  position: absolute;
+  opacity: 0;
+}
+
+body[data-page="comunidade"] .community-roles__colors span {
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  background: var(--community-role-color, #9aabc2);
+}
+
+body[data-page="comunidade"] .community-roles__colors input:checked + span {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px #143b68;
+}
+
+body[data-page="comunidade"] .community-roles__colors input:focus-visible + span {
+  outline: 2px solid #1f5f99;
+  outline-offset: 4px;
+}

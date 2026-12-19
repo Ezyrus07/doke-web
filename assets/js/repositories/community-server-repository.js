@@ -106,10 +106,11 @@
   const modLog = async (communityId) => (await call('list_community_mod_log', { p_community_id: communityId })) || [];
   const resolveReport = (reportId, hide) => call('resolve_community_report', { p_report_id: reportId, p_hide: hide });
   const roles = (communityId) => call('list_community_roles', { p_community_id: communityId });
-  const createRole = (communityId, name, permissions) => call('create_community_role', { p_community_id: communityId, p_name: name, p_permissions: permissions });
-  const updateRole = (roleId, name, permissions) => call('update_community_role', { p_role_id: roleId, p_name: name, p_permissions: permissions });
+  const createRole = (communityId, name, permissions, color) => call('create_community_role', { p_community_id: communityId, p_name: name, p_permissions: permissions, p_color: color || null });
+  const updateRole = (roleId, name, permissions, color) => call('update_community_role', { p_role_id: roleId, p_name: name, p_permissions: permissions, p_color: color || null });
   const deleteRole = (roleId) => call('delete_community_role', { p_role_id: roleId });
-  const assignRole = (communityId, userId, roleId = null) => call('assign_community_role', { p_community_id: communityId, p_user_id: userId, p_role_id: roleId });
+  const assignRole = (communityId, userId, roleId = null, remove = false) => call('assign_community_role', { p_community_id: communityId, p_user_id: userId, p_role_id: roleId, p_remove: remove });
+  const memberRoles = async (communityId) => (await call('list_community_member_roles', { p_community_id: communityId })) || [];
   const channels = (communityId) => call('list_community_channels', { p_community_id: communityId });
   const createChannel = (communityId, name, readOnly) => call('create_community_channel', { p_community_id: communityId, p_name: name, p_read_only: !!readOnly });
   const updateChannel = (channelId, name, readOnly) => call('update_community_channel', { p_channel_id: channelId, p_name: name, p_read_only: !!readOnly });
@@ -212,7 +213,7 @@
   const removeComment = (commentId) => call('delete_community_comment', { p_comment_id: commentId });
 
   root.DokeCommunityRepository = Object.freeze({
-    viewerId, list, coverProblem, setCover, create, joinByCode, joinOpen, leave, members, posts, myPermissions, myBan, reports, resolveReport, modLog, recommendations, removeRecommendation, events, serviceCategory, setServiceCategory, saveEvent, deleteEvent, attendEvent, roles, createRole, updateRole, deleteRole, assignRole, channels, createChannel, updateChannel, deleteChannel, fileProblem, publish, vote, setPreference, editPost, removePost, inviteCode,
+    viewerId, list, coverProblem, setCover, create, joinByCode, joinOpen, leave, members, posts, myPermissions, myBan, reports, resolveReport, modLog, recommendations, removeRecommendation, events, serviceCategory, setServiceCategory, saveEvent, deleteEvent, attendEvent, roles, createRole, updateRole, deleteRole, assignRole, memberRoles, channels, createChannel, updateChannel, deleteChannel, fileProblem, publish, vote, setPreference, editPost, removePost, inviteCode,
     removeMember, setRole, rotateCode, bans, unban, update, remove, reportPost, transfer, pinPost, react, addComment, comments, removeComment,
     welcome, saveWelcome, rules, saveRules, filters, saveFilters
   });

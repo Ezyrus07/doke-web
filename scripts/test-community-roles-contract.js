@@ -21,7 +21,7 @@ check(!/from\('community_roles'\)|from\('community_member_roles'\)/.test(repo + 
 
 // HTML: o que é só do dono nasce escondido; o seletor é o padrão do site.
 check(/data-community-open-roles hidden/.test(html), 'Gerenciar cargos nasce escondido e só aparece ao dono');
-check(/data-community-manage-cargo-field hidden/.test(html) && /<select class="doke-select" data-community-manage-cargo data-doke-select>/.test(html), 'o cargo do membro usa o seletor padrão e nasce escondido');
+check(/data-community-manage-cargo-field hidden/.test(html) && /<div data-community-manage-cargo>/.test(html), 'os cargos do membro são caixas e nascem escondidas');
 check(/maxlength="24"/.test(html), 'o nome do cargo tem no máximo 24 letras');
 check(!/→|←/.test(html.slice(html.indexOf('data-community-room-roles'), html.indexOf('data-community-room-details'))), 'sem setas de texto nos botões');
 
