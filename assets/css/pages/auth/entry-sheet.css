@@ -81,6 +81,12 @@ body:is(.auth-page--login, .auth-page--signup) :is(.auth-input, .auth-password) 
   padding-inline: 22px;
 }
 
+/* Bolinhas menores pela fonte do aparelho; encolher a letra faria o iPhone dar zoom no campo. */
+body:is(.auth-page--login, .auth-page--signup) .auth-password .doke-input[type="password"]:not(:placeholder-shown) {
+  font-family: -apple-system, "Segoe UI", Arial, sans-serif;
+  font-weight: 400;
+}
+
 body:is(.auth-page--login, .auth-page--signup) .auth-providers {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
