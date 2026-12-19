@@ -79,6 +79,8 @@
     p_name: name, p_description: description, p_visibility: visibility, p_category: category, p_city: null, p_state: null
   });
 
+  // Vale só para quem está logado; o campo ausente fica como está.
+  const setPreference = (communityId, { muted = null, pinned = null }) => call('set_community_preference', { p_community_id: communityId, p_muted: muted, p_pinned: pinned });
   const joinByCode = (code) => call('join_community_by_code', { p_code: code });
   const members = (communityId, search = '') => call('list_community_members', { p_community_id: communityId, p_limit: 50, ...(search ? { p_search: search } : {}) });
   // Busca e ordem só vão no pedido quando usadas.
@@ -178,7 +180,7 @@
   const removeComment = (commentId) => call('delete_community_comment', { p_comment_id: commentId });
 
   root.DokeCommunityRepository = Object.freeze({
-    viewerId, list, coverProblem, setCover, create, joinByCode, joinOpen, leave, members, posts, myPermissions, myBan, reports, resolveReport, roles, createRole, updateRole, deleteRole, assignRole, channels, createChannel, updateChannel, deleteChannel, publish, editPost, removePost, inviteCode,
+    viewerId, list, coverProblem, setCover, create, joinByCode, joinOpen, leave, members, posts, myPermissions, myBan, reports, resolveReport, roles, createRole, updateRole, deleteRole, assignRole, channels, createChannel, updateChannel, deleteChannel, publish, setPreference, editPost, removePost, inviteCode,
     removeMember, setRole, rotateCode, bans, unban, update, remove, reportPost, transfer, pinPost, toggleLike, addComment, comments, removeComment,
     rules, saveRules
   });

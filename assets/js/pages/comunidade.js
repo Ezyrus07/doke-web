@@ -464,6 +464,12 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     roomNode('[data-community-room-join]').hidden = mine || state.banned;
     roomNode('[data-community-room-banned]').hidden = !state.banned;
     roomNode('[data-community-room-leave]').hidden = !mine || item.my_role === 'owner';
+    const pinButton = roomNode('[data-community-room-preference="pinned"]');
+    pinButton.hidden = !mine;
+    pinButton.textContent = item.is_pinned ? 'Desafixar' : 'Fixar no topo';
+    const muteButton = roomNode('[data-community-room-preference="muted"]');
+    muteButton.hidden = !mine;
+    muteButton.textContent = item.is_muted ? 'Reativar avisos' : 'Silenciar avisos';
     roomNode('[data-community-room-edit]').hidden = item.my_role !== 'owner';
     roomNode('[data-community-room-delete]').hidden = item.my_role !== 'owner';
     roomNode('[data-community-post-form]').hidden = !mine;
@@ -1418,6 +1424,26 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       button.disabled = false;
     }
   });
+  roomView.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-community-room-preference]');
+    if (!button || !state.room) return;
+    const key = button.dataset.communityRoomPreference;
+    const next = !(key === 'muted' ? state.room.is_muted : state.room.is_pinned);
+    button.disabled = true;
+    try {
+      await repository.setPreference(state.room.id, { [key]: next });
+      await reloadRoom();
+      setRoomFeedback(key === 'muted'
+        ? (next ? 'Comentários, respostas e menções daqui não geram mais avisos para você.' : 'Avisos reativados.')
+        : (next ? 'Fixada no topo da sua lista.' : 'Desafixada.'));
+    } catch (error) {
+      console.warn('[DokeCommunity]', error);
+      setRoomFeedback('Não foi possível salvar. Tente novamente.');
+    } finally {
+      button.disabled = false;
+    }
+  }, { signal });
+
   roomNode('[data-community-room-leave]').addEventListener('click', async (event) => {
     const button = event.currentTarget;
     const confirmed = await window.DokeDialog?.confirm(
