@@ -553,8 +553,10 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     roomNode('[data-community-room-members]').innerHTML = rows.map((row) => `
       <li class="community-room__member">
         <span class="community-room__avatar doke-avatar" aria-hidden="true">${row.avatar_url ? `<img alt="" loading="lazy" src="${escapeHtml(row.avatar_url)}">` : escapeHtml(initials(personName(row)))}</span>
-        <span class="community-room__member-name">${nameHtml(row.user_id, personName(row))}</span>
-        ${row.role === 'member' ? (row.role_name ? `<span class="community-room__member-role doke-chip">${escapeHtml(row.role_name)}</span>` : '') : `<span class="community-room__member-role doke-chip">${escapeHtml(ROLE_LABELS[row.role] || '')}</span>`}
+        <span class="community-room__member-info">
+          <span class="community-room__member-name">${nameHtml(row.user_id, personName(row))}</span>
+          ${row.role === 'member' ? (row.role_name ? `<span class="community-room__member-role">${escapeHtml(row.role_name)}</span>` : '') : `<span class="community-room__member-role">${escapeHtml(ROLE_LABELS[row.role] || '')}</span>`}
+        </span>
         ${canManageMember(row, viewerRole) ? `<button class="doke-btn doke-btn--ghost doke-btn--sm" data-community-manage data-community-user="${escapeHtml(row.user_id)}" type="button">Gerenciar</button>` : ''}
       </li>`).join('') || '<li class="community-room__member-none">Ninguém encontrado.</li>';
   };

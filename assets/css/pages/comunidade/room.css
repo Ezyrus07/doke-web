@@ -762,8 +762,16 @@ body[data-page="comunidade"] .community-room__member-name {
   white-space: nowrap;
 }
 
+/* Nome inteiro em cima e o cargo em letra pequena embaixo: lado a lado, o cargo cortava o nome. */
+body[data-page="comunidade"] .community-room__member-info {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+}
+
 body[data-page="comunidade"] .community-room__member-role {
-  flex: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
