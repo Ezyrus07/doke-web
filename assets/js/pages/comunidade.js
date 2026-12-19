@@ -1351,6 +1351,11 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const fields = eventForm.elements;
     const title = fields.title.value.trim();
     const starts = new Date(fields.starts_at.value);
+    // Sem a hora o campo do navegador volta vazio, mesmo com a data preenchida.
+    if (!fields.starts_at.value) {
+      setEventsFeedback('Preencha a data e a hora do evento.');
+      return;
+    }
     if (title.length < 3 || Number.isNaN(starts.getTime()) || starts <= new Date()) {
       setEventsFeedback(friendlyError(new Error('DOKE_COMMUNITY_INVALID_EVENT')));
       return;

@@ -37,12 +37,21 @@
   border-color: var(--border-color-selected);
 }
 
-:where(.doke-input, .doke-select, .doke-textarea):where(:focus, :focus-visible) {
+/* Campo de texto em foco não ganha borda nem contorno azul (o navegador o mostraria a cada clique): fica o cursor e o fundo.
+   A lista de escolha é um botão e mantém o aviso de foco para o teclado. */
+:where(.doke-select):where(:focus, :focus-visible) {
   border-color: var(--border-color-focus);
+}
+
+:where(.doke-input, .doke-select, .doke-textarea):where(:focus, :focus-visible) {
   background-color: var(--doke-form-control-focus-bg, var(--input-bg-focus));
 }
 
-:is(.doke-input, .doke-select, .doke-textarea):focus-visible {
+:is(.doke-input, .doke-textarea):focus-visible {
+  outline: 0;
+}
+
+:is(.doke-select):focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
@@ -501,13 +510,18 @@
 
 .doke-field > :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea):is(:focus, :focus-visible),
 .doke-modal-field > :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea):is(:focus, :focus-visible) {
-  border-color: var(--border-color-focus);
   background-color: var(--doke-form-control-focus-bg, var(--doke-white-control-bg));
   box-shadow: var(--doke-form-control-focus-ring, none);
 }
 
-.doke-field > :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea):focus-visible,
-.doke-modal-field > :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), .doke-textarea):focus-visible {
+.doke-field > :is(.doke-input, .doke-textarea):focus-visible,
+.doke-modal-field > :is(.doke-input, .doke-textarea):focus-visible {
+  outline: 0;
+}
+
+.doke-field > .doke-select:not(:where([data-doke-select-root])):focus-visible,
+.doke-modal-field > .doke-select:not(:where([data-doke-select-root])):focus-visible {
+  border-color: var(--border-color-focus);
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
