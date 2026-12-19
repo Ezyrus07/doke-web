@@ -1,5 +1,7 @@
 (() => {
-  const SELECTOR = '[data-media-lightbox], .message-bubble__image img, .community-message__image img, [data-gallery-main]';
+  // O roteador pode carregar o script de novo; os ouvintes ficam ligados uma vez só.
+  if (window.DokeMediaLightbox) return;
+  const SELECTOR = '[data-media-lightbox], .message-bubble__image img, .community-message__image img, .community-room__image img, [data-gallery-main]';
   let root;
   let image;
   let thumbs;

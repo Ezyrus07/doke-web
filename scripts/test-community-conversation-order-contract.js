@@ -17,3 +17,10 @@ if (failures.length) {
   process.exit(1);
 }
 console.log('Community conversation order contract: OK');
+
+// A foto abre na própria tela, pelo mesmo visualizador do Mensagens.
+const lightbox = read('assets/js/components/media-lightbox.js');
+if (!lightbox.includes('.community-room__image img') || !html.includes('components/media-lightbox.js') || !read('assets/css/pages/comunidade-foundation.css').includes('components/media-lightbox.css')) {
+  console.error('Community image viewer contract: FAILED');
+  process.exit(1);
+}
