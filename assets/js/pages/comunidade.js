@@ -1956,6 +1956,12 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     if (event.target === mentionField && !mentionList.contains(event.relatedTarget)) closeMentions();
   }, { signal });
   roomView.addEventListener('submit', closeMentions, { capture: true, signal });
+  // O iPhone desloca a página para mostrar o campo e não a devolve quando o teclado fecha.
+  roomView.addEventListener('focusout', () => {
+    window.setTimeout(() => {
+      if (window.matchMedia('(max-width: 760px)').matches && !document.activeElement?.matches('input, textarea')) window.scrollTo(0, 0);
+    }, 60);
+  }, { signal });
 
   const reloadRoom = async () => {
     if (!state.room) return;

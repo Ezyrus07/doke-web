@@ -175,13 +175,15 @@ body[data-page="comunidade"] .community-room__actions .doke-more-button {
 body[data-page="comunidade"] .community-room__panes {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
+  /* A linha tem a altura da sala, não a da conversa: senão o Safari estica e nada rola. */
+  grid-template-rows: minmax(0, 1fr);
   flex: 1;
   min-block-size: 0;
 }
 
 body[data-page="comunidade"] .community-room__main {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  display: flex;
+  flex-direction: column;
   min-block-size: 0;
   min-inline-size: 0;
 }
@@ -191,8 +193,11 @@ body[data-page="comunidade"] .community-room__stream {
   align-content: start;
   gap: 14px;
   min-block-size: 0;
+  flex: 1 1 0;
   padding: clamp(14px, 1.8vw, 23px) clamp(14px, 2.2vw, 28px);
   overflow-y: auto;
+  /* O dedo rola só a conversa, não a página por trás. */
+  overscroll-behavior: contain;
   background: radial-gradient(circle at 20% 8%, rgba(33, 103, 174, 0.06), transparent 26%), linear-gradient(#f8fbff 0%, #edf7fd 100%);
 }
 
@@ -1066,6 +1071,12 @@ body[data-page="comunidade"] .community-room__pinned {
   /* As mesmas barras que o Mensagens esconde com a conversa aberta. */
   body[data-page="comunidade"]:has(.communities-page[data-community-view="room"]) :is(.bottom-nav, .doke-mobile-shell, .doke-mobile-bottom-nav) {
     display: none;
+  }
+
+  /* Com a sala aberta a página por trás não rola: o teclado do iPhone a deslocava e a conversa parava de responder. */
+  html:has(.communities-page[data-community-view="room"]),
+  body[data-page="comunidade"]:has(.communities-page[data-community-view="room"]) {
+    overflow: hidden;
   }
 
   body[data-page="comunidade"] .communities-page[data-community-view="room"] .community-room {
