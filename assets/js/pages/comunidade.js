@@ -46,7 +46,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     ? document.querySelector('[data-community-document-preloader]')
     : null;
 
-  const state = { filter: 'all', search: '', offset: 0, discover: [], mine: [], hasMore: false, viewer: '', room: null, members: [], posts: [], channels: [], channelId: null, permissions: [], roles: [], reports: [], openComments: new Set(), token: 0 };
+  const state = { filter: 'all', search: '', offset: 0, discover: [], mine: [], hasMore: false, viewer: '', room: null, members: [], posts: [], channels: [], channelId: null, permissions: [], roles: [], reports: [], banned: false, openComments: new Set(), token: 0 };
   const lifecycleController = new AbortController();
   const { signal } = lifecycleController;
   document.addEventListener('doke:route-leaving', () => lifecycleController.abort(), { once: true });
@@ -340,7 +340,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     if (/DOKE_COMMUNITY_INVALID_COMMENT/.test(text)) return 'O comentário precisa ter entre 1 e 500 caracteres.';
     if (/DOKE_COMMUNITY_INVALID_REASON/.test(text)) return 'Conte o motivo em pelo menos 5 letras.';
     if (/DOKE_COMMUNITY_INVALID_RULES/.test(text)) return 'As regras precisam de título de 3 a 80 letras, texto de até 500 e no máximo 15 regras.';
-    if (/DOKE_COMMUNITY_BANNED/.test(text)) return 'Você não pode entrar nesta comunidade.';
+    if (/DOKE_COMMUNITY_BANNED/.test(text)) return 'Você foi banido desta comunidade.';
     if (/DOKE_COMMUNITY_INVALID_TARGET|DOKE_COMMUNITY_INVALID_ROLE/.test(text)) return 'Essa ação não vale para essa pessoa.';
     if (/DOKE_AUTH_REQUIRED|DOKE_COMMUNITY_NOT_ALLOWED|42501|28000/.test(text)) return 'Entre na sua conta para fazer isso.';
     return 'Não foi possível concluir. Tente novamente.';
@@ -458,7 +458,8 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const about = roomNode('[data-community-room-description]');
     about.textContent = item.description || '';
     about.hidden = !item.description;
-    roomNode('[data-community-room-join]').hidden = mine;
+    roomNode('[data-community-room-join]').hidden = mine || state.banned;
+    roomNode('[data-community-room-banned]').hidden = !state.banned;
     roomNode('[data-community-room-leave]').hidden = !mine || item.my_role === 'owner';
     roomNode('[data-community-room-edit]').hidden = item.my_role !== 'owner';
     roomNode('[data-community-room-delete]').hidden = item.my_role !== 'owner';
@@ -574,19 +575,22 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       item.my_role === 'owner' ? repository.roles(id).catch(() => []) : []
     ]);
     const channel = channels.find((row) => row.id === state.channelId) || channels.find((row) => row.is_default) || null;
-    const [code, members, posts, bans, reports] = await Promise.all([
+    const [code, members, posts, bans, reports, banned] = await Promise.all([
       item.my_role === 'owner' || item.my_role === 'moderator' ? repository.inviteCode(id).catch(() => '') : '',
       item.is_member ? repository.members(id) : [],
       repository.posts(id, null, channel?.id || null),
       permissions.includes('manage_members') ? repository.bans(id).catch(() => []) : [],
-      permissions.includes('moderate_posts') ? repository.reports(id).catch(() => []) : []
+      permissions.includes('moderate_posts') ? repository.reports(id).catch(() => []) : [],
+      // Só quem não é membro pode estar banido; visitante sem login não pergunta.
+      !item.is_member && state.viewer ? repository.myBan(id).catch(() => false) : false
     ]);
-    return { item, code, members, posts, bans, channels, channel, permissions, roles, reports };
+    return { item, code, members, posts, bans, channels, channel, permissions, roles, reports, banned };
   };
 
   const paintRoom = (data) => {
     state.room = data.item;
     state.permissions = data.permissions || [];
+    state.banned = data.banned === true;
     state.roles = data.roles || [];
     state.reports = data.reports || [];
     paintRoomHeader(data.item, data.code);
@@ -1155,7 +1159,9 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       await reloadRoom();
     } catch (error) {
       console.warn('[DokeCommunity]', error);
-      setRoomFeedback('Não foi possível entrar nesta comunidade. Se ela for privada, use o código de convite.');
+      // Banimento feito com a sala já aberta: recarregar mostra o aviso no lugar do botão.
+      await reloadRoom().catch(() => {});
+      if (!state.banned) setRoomFeedback('Não foi possível entrar nesta comunidade. Se ela for privada, use o código de convite.');
     } finally {
       button.disabled = false;
     }
