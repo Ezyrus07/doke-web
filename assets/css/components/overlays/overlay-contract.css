@@ -249,7 +249,7 @@ body:has(.worker-preview:not([hidden])) {
    Form controls inside overlays
    ============================= */
 :where(
-  .doke-overlay__body :is(input, select, textarea),
+  .doke-overlay__body :is(input:not([type="checkbox"], [type="radio"]), select, textarea),
   .ui-modal__input,
   .profile-edit-modal__input,
   .profile-edit-modal__textarea,
@@ -447,7 +447,7 @@ body:has(.worker-preview:not([hidden])) {
 }
 
 :where(
-  .doke-overlay__body :is(input, select, textarea),
+  .doke-overlay__body :is(input:not([type="checkbox"], [type="radio"]), select, textarea),
   .ui-modal__input,
   .profile-edit-modal__input,
   .profile-edit-modal__textarea,
