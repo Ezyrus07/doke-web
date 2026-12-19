@@ -7,8 +7,7 @@
     window.DokeHomeDrawer?.create?.()();
 
     const filters = [...root.querySelectorAll('[data-help-filter]')];
-    const cardsGrid = root.querySelector('[data-help-cards]');
-    const cards = [...root.querySelectorAll('[data-help-card]')];
+    const faqList = root.querySelector('.help-faq__list');
     const search = root.querySelector('[data-help-search]');
     const faqItems = [...root.querySelectorAll('[data-help-faq]')];
     const empty = document.createElement('div');
@@ -18,7 +17,7 @@
     empty.dataset.listState = 'empty';
     empty.setAttribute('role', 'status');
     empty.setAttribute('aria-live', 'polite');
-    cardsGrid?.appendChild(empty);
+    faqList?.appendChild(empty);
 
     let activeCategory = 'all';
 
@@ -32,7 +31,7 @@
       const term = normalize(search?.value);
       let visibleCount = 0;
 
-      cards.forEach((card) => {
+      faqItems.forEach((card) => {
         const category = card.dataset.helpCategory || 'all';
         const text = normalize(card.textContent);
         const matchesCategory = activeCategory === 'all' || category === activeCategory;

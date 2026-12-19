@@ -132,7 +132,6 @@ body:is(
   }
 }
 
-
 /* Flow pages v2 — single-scroll and comunidade title parity.
  * The previous pass made the document the intended scroll owner, but legacy
  * shell containers could still expose their own scrollbar in desktop/tablet.
@@ -345,7 +344,6 @@ body:is(
   }
 }
 
-
 /* Flow pages v6 — root-edge single scroll.
  * Keep only one vertical scrollbar and place it on the viewport edge, matching
  * index.html. The document/root is the scroll owner; app shell wrappers remain
@@ -460,7 +458,6 @@ body:is(
 ).has-global-header > .app-shell > .page {
   min-height: 100dvh;
 }
-
 
 /* Flow pages v7 — mobile header-title deduplication.
  * On mobile, the global header already names these pages. Hide only the

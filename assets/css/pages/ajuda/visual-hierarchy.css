@@ -13,26 +13,20 @@ body[data-page="ajuda"] {
 /* Structural surfaces: static unless the whole surface is actionable. */
 body[data-page="ajuda"] :where(
   .help-faq,
-  .help-support-card,
-  .help-status-summary
-) {
+  .help-support-card) {
   border: 0;
   box-shadow: var(--help-surface-shadow);
 }
 
 body[data-page="ajuda"] :where(
   .help-faq,
-  .help-support-card,
-  .help-status-summary
-):hover {
+  .help-support-card):hover {
   transform: none;
 }
 
 /* Tabs, disclosure rows and internal actions remain flat. */
 body[data-page="ajuda"] :where(
   .help-faq__item,
-  .help-status-details summary,
-  .help-topic-card__arrow,
   .doke-close-button
 ) {
   box-shadow: none;
@@ -46,8 +40,6 @@ body[data-page="ajuda"] .help-faq__item:hover {
 /* Internal icons and status metadata do not create nested elevation. */
 body[data-page="ajuda"] :where(
   .content-surface-icon,
-  .help-status-details li,
-  .help-status-summary__heading,
   .help-support-card__actions
 ) {
   box-shadow: none;
@@ -58,13 +50,9 @@ body[data-page="ajuda"] .help-center__intro h1 {
   line-height: 1.2;
 }
 
-body[data-page="ajuda"] :is(.help-topic-card, .help-faq, .help-support-card) {
+body[data-page="ajuda"] :is( .help-faq, .help-support-card) {
   border: 0;
   box-shadow: var(--shadow-surface-xs);
-}
-
-body[data-page="ajuda"] .help-topic-card:hover {
-  transform: none;
 }
 
 body[data-page="ajuda"] .help-center-search.doke-search-pill:focus-within {
@@ -77,12 +65,4 @@ body[data-page="ajuda"] .content-disclosure__summary:focus-visible {
   outline-offset: 2px;
 }
 
-body[data-page="ajuda"] .help-status-unavailable {
-  color: var(--color-text-muted);
-  margin-block-start: var(--space-4);
-}
-
 /* The controller sets hidden for both category and text filters. */
-body[data-page="ajuda"] .help-topic-list > .help-topic-card[hidden] {
-  display: none;
-}

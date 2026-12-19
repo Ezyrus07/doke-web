@@ -34,7 +34,7 @@ const classAttrContains = (html, baseClass, requiredClasses, file) => {
 const ajudaHtml = read('ajuda.html');
 const novidadesHtml = read('novidades.html');
 
-['help-topic-card', 'help-faq', 'help-support-card', 'help-status-card'].forEach((baseClass) => {
+['help-faq', 'help-support-card'].forEach((baseClass) => {
   classAttrContains(ajudaHtml, baseClass, ['content-surface'], 'ajuda.html');
 });
 
@@ -49,10 +49,8 @@ requireIncludes('assets/css/components/internal/surface-contract.css', '.content
 requireIncludes('assets/css/components/internal/surface-contract.css', '.content-surface--interactive', 'Internal surface contract must define interactive content surface behavior');
 
 const rootSurfaceSelectors = new Set([
-  '.help-topic-card',
   '.help-faq',
   '.help-support-card',
-  '.help-status-card',
   '.help-empty-state',
   '.news-feature',
   '.news-card',

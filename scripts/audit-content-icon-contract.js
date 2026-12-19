@@ -128,7 +128,6 @@ function assertImport() {
   }
 }
 
-assertClassConsumers('ajuda.html', 'help-topic-card__icon', ['content-surface-icon', 'content-surface-icon--topic'], 6);
 assertClassConsumers('ajuda.html', 'help-support-card__icon', ['content-surface-icon', 'content-surface-icon--support'], 1);
 assertClassConsumers('novidades.html', 'news-feature__floating-icon', ['content-surface-icon', 'content-surface-icon--floating'], 1);
 assertClassConsumers('novidades.html', 'news-important-card__icon', ['content-surface-icon', 'content-surface-icon--compact'], 3);
@@ -141,7 +140,6 @@ assertClassConsumers('novidades.html', 'content-surface-icon--cover-success', ['
 assertClassConsumers('novidades.html', 'content-surface-icon--cover-announcement', ['news-card__cover-icon'], 2);
 
 assertPageCssDoesNotOwnIconAnatomy('assets/css/pages/ajuda.css', [
-  'help-topic-card__icon',
   'help-support-card__icon',
 ]);
 
