@@ -250,11 +250,21 @@ body[data-page="comunidade"] .community-room__poll-total {
   font-size: .8125rem;
 }
 
+/* A mesma miniatura do Mensagens. */
 body[data-page="comunidade"] .community-room__image img {
   display: block;
+  inline-size: 220px;
   max-inline-size: 100%;
-  max-block-size: 360px;
-  border-radius: 12px;
+  max-block-size: 260px;
+  object-fit: cover;
+  border-radius: var(--k-radius-card);
+}
+
+@media (max-width: 640px) {
+  body[data-page="comunidade"] .community-room__image img {
+    inline-size: 190px;
+    max-block-size: 230px;
+  }
 }
 
 body[data-page="comunidade"] .community-room__details {
