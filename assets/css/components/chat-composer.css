@@ -365,7 +365,7 @@ body:is(.messages-page-shell, .community-room-shell)
   opacity: 0.48;
 }
 
-:is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-composer-draft--image:not([hidden]) {
+:is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer :is(.doke-composer-draft--image, .doke-composer-draft--reply):not([hidden]) {
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -389,13 +389,13 @@ body:is(.messages-page-shell, .community-room-shell)
   background: #eef5fc;
 }
 
-:is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-composer-draft--image .doke-composer-draft__meta {
+:is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer :is(.doke-composer-draft--image, .doke-composer-draft--reply) .doke-composer-draft__meta {
   display: grid;
   gap: 3px;
   min-inline-size: 0;
 }
 
-:is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-composer-draft--image .doke-composer-draft__meta strong {
+:is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer :is(.doke-composer-draft--image, .doke-composer-draft--reply) .doke-composer-draft__meta strong {
   overflow: hidden;
   color: #123b68;
   font-size: var(--k-text-small);
@@ -405,7 +405,7 @@ body:is(.messages-page-shell, .community-room-shell)
   white-space: nowrap;
 }
 
-:is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-composer-draft--image .doke-composer-draft__meta span {
+:is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer :is(.doke-composer-draft--image, .doke-composer-draft--reply) .doke-composer-draft__meta span {
   display: block;
   color: #6d83a0;
   font-size: var(--k-text-caption);
@@ -413,7 +413,7 @@ body:is(.messages-page-shell, .community-room-shell)
   line-height: 1.25;
 }
 
-:is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-composer-draft--image .doke-composer-draft__cancel {
+:is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer :is(.doke-composer-draft--image, .doke-composer-draft--reply) .doke-composer-draft__cancel {
   min-block-size: 36px;
   padding-inline: 13px;
   border: 0;
@@ -426,7 +426,7 @@ body:is(.messages-page-shell, .community-room-shell)
 }
 
 @media (max-width: 760px) {
-  :is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-composer-draft--image:not([hidden]) {
+  :is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer :is(.doke-composer-draft--image, .doke-composer-draft--reply):not([hidden]) {
     gap: 10px;
     min-block-size: 56px;
     padding: 8px 10px;
@@ -436,4 +436,9 @@ body:is(.messages-page-shell, .community-room-shell)
     inline-size: 40px;
     block-size: 40px;
   }
+}
+
+/* Prévia de resposta: o mesmo cartão, sem miniatura. */
+:is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-composer-draft--reply:not([hidden]) {
+  grid-template-columns: minmax(0, 1fr) auto;
 }

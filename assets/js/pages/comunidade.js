@@ -569,13 +569,21 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       </li>`).join('');
   };
 
-  const likeLabel = (row) => (row.like_count ? `Curtir · ${row.like_count}` : 'Curtir');
+  // Os mesmos emojis do Mensagens. Uma reação por pessoa; tocar na própria retira.
+  const REACTIONS = ['👍', '❤️', '😂', '😮', '🙏'];
+  const reactionsHtml = (row, member) => REACTIONS.filter((emoji) => row.reactions?.[emoji]).map((emoji) => (member
+    ? `<button class="community-room__reaction" aria-label="Reagir com ${emoji}" aria-pressed="${row.my_reaction === emoji}" data-community-reaction="${emoji}" type="button">${emoji} ${row.reactions[emoji]}</button>`
+    : `<span class="community-room__reaction">${emoji} ${row.reactions[emoji]}</span>`)).join('');
+  // Trecho da publicação respondida; tocar leva até ela.
+  const quoteHtml = (row) => (row.reply_to_id
+    ? `<button class="community-room__quote" data-community-quote="${escapeHtml(row.reply_to_id)}" type="button"><strong>${escapeHtml(row.reply_author_name || 'Membro')}</strong><span>${escapeHtml(row.reply_body || (row.reply_has_image ? 'Imagem' : ''))}</span></button>`
+    : '');
   const commentLabel = (row) => (row.comment_count ? `Comentar · ${row.comment_count}` : 'Comentar');
   // Quem não é membro só lê: sem botões, só a contagem.
-  const postActions = (row, item) => (item.is_member
-    ? `<button class="doke-btn doke-btn--link" aria-pressed="${row.liked_by_me ? 'true' : 'false'}" data-community-post-like type="button"${row.like_count ? '' : ' hidden'}>${likeLabel(row)}</button>
+  const postActions = (row, item) => `<span class="community-room__reactions" data-community-reactions>${reactionsHtml(row, item.is_member)}</span>` + (item.is_member
+    ? `<button data-community-post-reply type="button" hidden></button>
        <button class="doke-btn doke-btn--link" data-community-post-comments type="button"${row.comment_count ? '' : ' hidden'}>${commentLabel(row)}</button>`
-    : `<span>${row.like_count || 0} curtidas</span><span>${row.comment_count || 0} comentários</span>`);
+    : `<span>${row.comment_count || 0} comentários</span>`);
 
   // Só é destacado o @ de quem está na lista de membros: é quem o banco avisa.
   const mentionHtml = (text) => escapeHtml(text).replace(/(^|[^a-z0-9._@])@([a-z0-9][a-z0-9._]{1,28}[a-z0-9])/gi, (found, before, handle) => (
@@ -697,8 +705,20 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const ranked = () => ['likes', 'comments'].includes(state.query?.sort);
   const screenOrder = (rows) => (ranked() ? rows : [...rows.filter((row) => row.pinned), ...rows.filter((row) => !row.pinned).reverse()]);
 
+  // A resposta em preparo vale só na sala e no canal em que começou.
+  const replyScope = () => `${state.room?.id}:${state.channelId}`;
+  const setReply = (row) => {
+    state.reply = row ? { id: row.id, scope: replyScope() } : null;
+    const box = roomNode('[data-community-post-reply-preview]');
+    box.hidden = !row;
+    if (!row) return;
+    box.querySelector('strong').textContent = `Respondendo ${personName(row)}`;
+    box.querySelector('span').textContent = row.body || 'Imagem';
+  };
+
   const paintPosts = (rows, item, { more = rows.length >= POSTS_PAGE, toEnd = false } = {}) => {
     showLoad('posts');
+    if (state.reply && state.reply.scope !== replyScope()) setReply(null);
     state.posts = rows;
     roomNode('[data-community-room-posts-more]').hidden = !more;
     const canModerate = can('moderate_posts');
@@ -713,6 +733,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
           <time datetime="${escapeHtml(row.created_at)}">${escapeHtml(formatDate(row.created_at))}</time>
           ${row.edited_at ? '<span class="community-room__edited">editada</span>' : ''}
         </header>
+        ${quoteHtml(row)}
         <p data-community-post-body>${mentionHtml(row.body)}</p>
         ${pollHtml(row, item)}
         ${postImageHtml(row)}
@@ -2060,6 +2081,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const imageInput = postForm.querySelector('[data-community-post-image]');
   const draft = postForm.querySelector('[data-community-post-draft]');
   const draftPreview = draft.querySelector('[data-community-post-preview]');
+  roomNode('[data-community-post-reply-cancel]').addEventListener('click', () => { setReply(null); postForm.elements.body.focus(); }, { signal });
   const draftHint = draft.querySelector('[data-community-post-draft-hint]');
   let draftImage = null;
   const setDraftImage = (file) => {
@@ -2099,8 +2121,9 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const submit = postForm.querySelector('[type="submit"]');
     submit.disabled = true;
     try {
-      await repository.publish(state.room.id, body, state.channelId, draftImage, poll);
+      await repository.publish(state.room.id, body, state.channelId, draftImage, poll, state.reply?.scope === replyScope() ? state.reply.id : null);
       field.value = '';
+      setReply(null);
       setPollDraft(false);
       setDraftImage(null);
       closePostSearch(); // a publicação nova não pode ficar escondida pelo filtro
@@ -2152,23 +2175,21 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       }
       return;
     }
-    const like = event.target.closest('[data-community-post-like]');
-    if (like) {
-      like.disabled = true;
-      try {
-        const liked = await repository.toggleLike(postId);
-        const row = state.posts.find((item) => item.id === postId);
-        row.liked_by_me = liked;
-        row.like_count = Math.max(0, row.like_count + (liked ? 1 : -1));
-        like.setAttribute('aria-pressed', String(liked));
-        like.textContent = likeLabel(row);
-        like.hidden = !row.like_count;
-      } catch (error) {
-        console.warn('[DokeCommunity]', error);
-        setRoomFeedback(friendlyError(error));
-      } finally {
-        like.disabled = false;
-      }
+    const reaction = event.target.closest('[data-community-reaction]');
+    if (reaction) {
+      await react(post, reaction.dataset.communityReaction);
+      return;
+    }
+    if (event.target.closest('[data-community-post-reply]')) {
+      setReply(state.posts.find((item) => item.id === postId));
+      postForm.elements.body.focus();
+      return;
+    }
+    const quote = event.target.closest('[data-community-quote]');
+    if (quote) {
+      const original = roomNode(`[data-community-post-id="${quote.dataset.communityQuote}"]`);
+      if (original) original.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      else setRoomFeedback('A publicação respondida é mais antiga. Carregue as anteriores para vê-la.');
       return;
     }
     if (event.target.closest('[data-community-post-comments]')) {
@@ -2196,8 +2217,28 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   });
   // Ações da publicação no mesmo menu das mensagens: botão direito, seta ou toque longo.
   // O menu aciona os botões da própria publicação, então permissão e comportamento ficam num lugar só.
+  const react = async (post, emoji) => {
+    const row = state.posts.find((item) => item.id === post.dataset.communityPostId);
+    if (!row) return;
+    const next = row.my_reaction === emoji ? null : emoji;
+    try {
+      await repository.react(row.id, next);
+      const counts = { ...row.reactions };
+      if (row.my_reaction) counts[row.my_reaction] -= 1;
+      if (next) counts[next] = (counts[next] || 0) + 1;
+      row.reactions = counts;
+      row.my_reaction = next;
+      row.like_count = Object.values(counts).reduce((sum, total) => sum + total, 0);
+      post.querySelector('[data-community-reactions]')?.replaceChildren();
+      post.querySelector('[data-community-reactions]')?.insertAdjacentHTML('beforeend', reactionsHtml(row, true));
+    } catch (error) {
+      console.warn('[DokeCommunity]', error);
+      setRoomFeedback(friendlyError(error));
+    }
+  };
+
   const POST_ACTIONS = [
-    { id: 'like', label: 'Curtir', button: 'like' },
+    { id: 'reply', label: 'Responder', button: 'reply' },
     { id: 'comment', label: 'Comentar', button: 'comments', icon: 'thread' },
     { id: 'download', label: 'Baixar imagem', button: 'download' },
     { id: 'edit', label: 'Editar', button: 'edit' },
@@ -2208,16 +2249,20 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const postButton = (post, id) => post.querySelector(`[data-community-post-${POST_ACTIONS.find((action) => action.id === id).button}]`);
   // Curtir, Comentar e Baixar ficam escondidos no balão, mas continuam valendo no menu.
   const postCan = (post, id) => {
+    // Só responde quem pode publicar aqui.
+    if (id === 'reply' && postForm.hidden) return false;
     const button = postButton(post, id);
-    return !!button && !button.disabled && (['like', 'comment', 'download'].includes(id) || !button.hidden);
+    return !!button && !button.disabled && (['reply', 'comment', 'download'].includes(id) || !button.hidden);
   };
   const postMenu = window.DokeChatMenu?.create({
     id: 'community-post',
     actions: POST_ACTIONS,
+    reactions: REACTIONS,
+    onReaction: (emoji, { post }) => react(post, emoji),
     describe: ({ post }) => ({
+      noReactions: !state.room?.is_member,
       hidden: POST_ACTIONS.filter((action) => !postCan(post, action.id)).map((action) => action.id),
       labels: {
-        like: postButton(post, 'like')?.getAttribute('aria-pressed') === 'true' ? 'Descurtir' : 'Curtir',
         pin: post.dataset.pinned === 'true' ? 'Desafixar' : 'Fixar'
       }
     }),

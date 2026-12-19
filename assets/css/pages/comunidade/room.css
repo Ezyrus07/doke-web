@@ -775,6 +775,63 @@ body[data-page="comunidade"] .community-room__post-actions [aria-pressed="true"]
   font-weight: 700;
 }
 
+body[data-page="comunidade"] .community-room__reactions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+body[data-page="comunidade"] .community-room__reactions:empty {
+  display: none;
+}
+
+body[data-page="comunidade"] .community-room__reaction {
+  min-block-size: 30px;
+  padding: 2px 8px;
+  border: 1px solid #dbe7f3;
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+}
+
+body[data-page="comunidade"] button.community-room__reaction {
+  cursor: pointer;
+}
+
+body[data-page="comunidade"] button.community-room__reaction[aria-pressed="true"] {
+  border-color: var(--color-primary, #1d4f8c);
+  background: #e4f0fd;
+}
+
+body[data-page="comunidade"] .community-room__quote {
+  display: grid;
+  gap: 2px;
+  inline-size: 100%;
+  padding: 6px 10px;
+  border: 0;
+  border-inline-start: 3px solid var(--color-primary, #1d4f8c);
+  border-radius: 8px;
+  background: rgb(29 79 140 / 7%);
+  text-align: start;
+  font: inherit;
+  font-size: .75rem;
+  color: var(--community-muted, #5b6472);
+  cursor: pointer;
+}
+
+body[data-page="comunidade"] .community-room__quote span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+body[data-page="comunidade"] .community-room__reply .doke-composer-draft__meta span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 body[data-page="comunidade"] .community-room__edited {
   color: var(--community-muted, #5b6472);
   font-size: .72rem;

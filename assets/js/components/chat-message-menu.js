@@ -73,6 +73,8 @@
         const original = actions.find((action) => action.id === actionId)?.label || '';
         if (label) label.textContent = labels[actionId] || original;
       });
+      const quick = menu.querySelector('.doke-chat-menu__reactions');
+      if (quick) quick.hidden = !!state.noReactions;
       context = ctx;
       menu.hidden = false;
       menu.style.visibility = 'hidden';

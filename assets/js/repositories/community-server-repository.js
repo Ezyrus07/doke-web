@@ -125,7 +125,7 @@
   }
 
   // Com imagem: sobe o arquivo na pasta de quem publica e só então grava; se a gravação falhar, o arquivo sai.
-  async function publish(communityId, body, channelId = null, file = null, pollOptions = null) {
+  async function publish(communityId, body, channelId = null, file = null, pollOptions = null, replyTo = null) {
     const authorId = await viewerId();
     const bucket = client().storage.from(IMAGE_BUCKET);
     let path = null;
@@ -138,7 +138,8 @@
     }
     const { error } = await client().from('community_posts').insert({
       community_id: communityId, author_id: authorId, body: String(body || '').trim(), status: 'published',
-      ...(channelId ? { channel_id: channelId } : {}), ...(path ? { image_path: path } : {}), ...(pollOptions ? { poll_options: pollOptions } : {})
+      ...(channelId ? { channel_id: channelId } : {}), ...(path ? { image_path: path } : {}), ...(pollOptions ? { poll_options: pollOptions } : {}),
+      ...(replyTo ? { reply_to_id: replyTo } : {})
     });
     if (error) {
       if (path) await bucket.remove([path]).catch(() => {});
@@ -180,7 +181,8 @@
   const transfer = (communityId, userId) => call('transfer_community_ownership', { p_community_id: communityId, p_user_id: userId });
 
   const pinPost = (postId, pinned) => call('pin_community_post', { p_post_id: postId, p_pinned: pinned });
-  const toggleLike = (postId) => call('toggle_community_post_like', { p_post_id: postId });
+  // p_reaction nulo retira a reação de quem está logado.
+  const react = (postId, reaction) => call('react_community_post', { p_post_id: postId, p_reaction: reaction });
   const addComment = (postId, body, parentId = null) => call('add_community_comment', {
     p_post_id: postId, p_body: body, ...(parentId ? { p_parent_id: parentId } : {})
   });
@@ -194,7 +196,7 @@
 
   root.DokeCommunityRepository = Object.freeze({
     viewerId, list, coverProblem, setCover, create, joinByCode, joinOpen, leave, members, posts, myPermissions, myBan, reports, resolveReport, modLog, events, serviceCategory, setServiceCategory, saveEvent, deleteEvent, attendEvent, roles, createRole, updateRole, deleteRole, assignRole, channels, createChannel, updateChannel, deleteChannel, publish, vote, setPreference, editPost, removePost, inviteCode,
-    removeMember, setRole, rotateCode, bans, unban, update, remove, reportPost, transfer, pinPost, toggleLike, addComment, comments, removeComment,
+    removeMember, setRole, rotateCode, bans, unban, update, remove, reportPost, transfer, pinPost, react, addComment, comments, removeComment,
     rules, saveRules, filters, saveFilters
   });
 })(window);

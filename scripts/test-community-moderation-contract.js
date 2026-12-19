@@ -94,11 +94,13 @@ check(/alter table public\.community_post_likes enable row level security/.test(
 check(/revoke all on public\.community_post_comments from anon, authenticated/.test(socialMigration), 'comentários com acesso direto');
 ['toggle_community_post_like', 'add_community_comment', 'list_community_comments', 'delete_community_comment'].forEach((name) => {
   check(socialMigration.includes(`function public.${name}`), `migração sem ${name}`);
-  check(new RegExp(`'${name}'`).test(repositoryCode), `repositório sem ${name}`);
+  // Curtir virou reagir (20261219150000): a tela chama react_community_post.
+  if (name !== 'toggle_community_post_like') check(new RegExp(`'${name}'`).test(repositoryCode), `repositório sem ${name}`);
 });
 ['estranho curtiu', 'estranho comentou', 'comentarios da privada vazaram', 'comentario vazio aceito', 'comentario longo aceito', 'estranho apagou comentario', 'gestor nao apagou']
   .forEach((phrase) => check(socialTest.includes(phrase), `teste 050 sem o caso: ${phrase}`));
-check(page.includes('data-community-post-like') && page.includes('data-community-comment-form'), 'tela sem curtir e comentar');
+check(page.includes('data-community-reaction') && page.includes('data-community-comment-form'), 'tela sem reagir e comentar');
+check(/'react_community_post'/.test(repositoryCode), 'repositório sem react_community_post');
 check(page.includes('item.is_member'), 'tela mostra botões a quem não é membro');
 
 // Fixar publicação: só gestor, uma por comunidade, pelo banco.
@@ -125,8 +127,8 @@ const columnsMigration = read('supabase/migrations/20261217250000_community_post
 check(columnsMigration.includes('revoke insert on public.community_posts from authenticated'), 'INSERT de publicações ainda amplo');
 check(/grant insert \(community_id, author_id, body, title, status\)/.test(columnsMigration), 'colunas liberadas no INSERT mudaram');
 check(!/pinned_at|created_at/.test(columnsMigration.match(/grant insert \([^)]*\)/)[0]), 'INSERT libera pinned_at ou created_at');
-// channel_id (20261218120000), image_path (20261218190000) e poll_options (20261219100000) são liberados no INSERT e só entram quando há canal, imagem ou enquete.
-check(/insert\(\{\s*community_id: communityId, author_id: authorId, body: [^}]*status: 'published',\s*\.\.\.\(channelId \? \{ channel_id: channelId \} : \{\}\), \.\.\.\(path \? \{ image_path: path \} : \{\}\), \.\.\.\(pollOptions \? \{ poll_options: pollOptions \} : \{\}\)\s*\}\)/.test(repositoryCode), 'publicar envia colunas fora da lista liberada');
+// channel_id (20261218120000), image_path (20261218190000) , poll_options (20261219100000) e reply_to_id (20261219150000) são liberados no INSERT e só entram quando há canal, imagem, enquete ou resposta.
+check(/insert\(\{\s*community_id: communityId, author_id: authorId, body: [^}]*status: 'published',\s*\.\.\.\(channelId \? \{ channel_id: channelId \} : \{\}\), \.\.\.\(path \? \{ image_path: path \} : \{\}\), \.\.\.\(pollOptions \? \{ poll_options: pollOptions \} : \{\}\),\s*\.\.\.\(replyTo \? \{ reply_to_id: replyTo \} : \{\}\)\s*\}\)/.test(repositoryCode), 'publicar envia colunas fora da lista liberada');
 check(read('supabase/tests/053_community_posts_insert_columns_validation.sql').includes('membro fixou ao publicar'), 'teste 053 sem o caso de fixar ao publicar');
 
 // Sala no padrão do Mensagens: lista ao lado, detalhes em painel, campo de escrever embaixo.
