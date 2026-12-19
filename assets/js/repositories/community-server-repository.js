@@ -1,7 +1,7 @@
 /* Comunidades. A autoridade é o servidor: lista, criação, entrada por código e publicações passam pelas
    funções public.list_communities, create_community, join_community_by_code, list_community_members e
    list_community_posts; entrar numa aberta, sair e publicar usam as tabelas, protegidas por RLS.
-   A capa fica no bucket privado community-covers; a lista devolve cover_url (link assinado temporário). */
+   Capas e imagens de publicação ficam em buckets privados; as listas devolvem links assinados temporários. */
 (function (root) {
   'use strict';
 
@@ -21,27 +21,29 @@
   }
 
   const COVER_BUCKET = 'community-covers';
+  const IMAGE_BUCKET = 'community-post-images';
   const COVER_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
   const COVER_MAX_BYTES = 5 * 1024 * 1024;
-  const COVER_URL_SECONDS = 3600;
+  const SIGNED_URL_SECONDS = 3600;
 
-  // Um único pedido assina todas as capas da página; se falhar, a comunidade só fica sem capa.
-  async function withCoverUrls(items) {
-    const paths = [...new Set((items || []).map((item) => item.cover_path).filter(Boolean))];
+  // Um único pedido assina todos os arquivos da lista; se falhar, a tela só fica sem a imagem.
+  async function withSignedUrls(items, bucket, pathKey, urlKey) {
+    const paths = [...new Set((items || []).map((item) => item[pathKey]).filter(Boolean))];
     if (!paths.length) return items;
     const urls = new Map();
     try {
-      const { data } = await client().storage.from(COVER_BUCKET).createSignedUrls(paths, COVER_URL_SECONDS);
+      const { data } = await client().storage.from(bucket).createSignedUrls(paths, SIGNED_URL_SECONDS);
       (data || []).forEach((entry) => { if (entry.signedUrl && entry.path) urls.set(entry.path, entry.signedUrl); });
     } catch (error) {
-      console.warn('[DokeCommunity] capa indisponível', error);
+      console.warn('[DokeCommunity] imagem indisponível', error);
     }
-    return items.map((item) => ({ ...item, cover_url: urls.get(item.cover_path) || '' }));
+    return items.map((item) => ({ ...item, [urlKey]: urls.get(item[pathKey]) || '' }));
   }
+  const withImageUrls = (items) => withSignedUrls(items, IMAGE_BUCKET, 'image_path', 'image_url');
 
-  const list = async ({ search = '', category = '', scope = 'all', id = null, limit = 24, offset = 0 } = {}) => withCoverUrls(await call('list_communities', {
+  const list = async ({ search = '', category = '', scope = 'all', id = null, limit = 24, offset = 0 } = {}) => withSignedUrls(await call('list_communities', {
     p_search: search || null, p_category: category || null, p_scope: scope, p_id: id, p_limit: limit, p_offset: offset
-  }));
+  }), COVER_BUCKET, 'cover_path', 'cover_url');
 
   // Devolve o motivo da recusa em português, ou '' se o arquivo serve como capa.
   const coverProblem = (file) => {
@@ -79,10 +81,10 @@
 
   const joinByCode = (code) => call('join_community_by_code', { p_code: code });
   const members = (communityId) => call('list_community_members', { p_community_id: communityId, p_limit: 50 });
-  const posts = (communityId, before = null, channelId = null) => call('list_community_posts', { p_community_id: communityId, p_limit: 30, p_before: before, p_channel_id: channelId });
+  const posts = async (communityId, before = null, channelId = null) => withImageUrls(await call('list_community_posts', { p_community_id: communityId, p_limit: 30, p_before: before, p_channel_id: channelId }));
   const myPermissions = (communityId) => call('my_community_permissions', { p_community_id: communityId });
   const myBan = (communityId) => call('my_community_ban', { p_community_id: communityId });
-  const reports = (communityId) => call('list_community_reports', { p_community_id: communityId });
+  const reports = async (communityId) => withImageUrls(await call('list_community_reports', { p_community_id: communityId }));
   const resolveReport = (reportId, hide) => call('resolve_community_report', { p_report_id: reportId, p_hide: hide });
   const roles = (communityId) => call('list_community_roles', { p_community_id: communityId });
   const createRole = (communityId, name, permissions) => call('create_community_role', { p_community_id: communityId, p_name: name, p_permissions: permissions });
@@ -105,12 +107,26 @@
     if (error) throw error;
   }
 
-  async function publish(communityId, body, channelId = null) {
+  // Com imagem: sobe o arquivo na pasta de quem publica e só então grava; se a gravação falhar, o arquivo sai.
+  async function publish(communityId, body, channelId = null, file = null) {
+    const authorId = await viewerId();
+    const bucket = client().storage.from(IMAGE_BUCKET);
+    let path = null;
+    if (file) {
+      const problem = coverProblem(file);
+      if (problem) throw new Error('DOKE_COMMUNITY_INVALID_IMAGE ' + problem);
+      path = communityId + '/' + authorId + '/' + root.crypto.randomUUID();
+      const { error } = await bucket.upload(path, file, { contentType: file.type, upsert: false });
+      if (error) throw error;
+    }
     const { error } = await client().from('community_posts').insert({
-      community_id: communityId, author_id: await viewerId(), body: String(body || '').trim(), status: 'published',
-      ...(channelId ? { channel_id: channelId } : {})
+      community_id: communityId, author_id: authorId, body: String(body || '').trim(), status: 'published',
+      ...(channelId ? { channel_id: channelId } : {}), ...(path ? { image_path: path } : {})
     });
-    if (error) throw error;
+    if (error) {
+      if (path) await bucket.remove([path]).catch(() => {});
+      throw error;
+    }
   }
 
   // A política do banco só deixa o autor, ainda membro, editar; sem linha devolvida, nada foi salvo.
@@ -120,9 +136,11 @@
     if (!data?.length) throw new Error('DOKE_COMMUNITY_EDIT_NOT_ALLOWED');
   }
 
-  async function removePost(postId) {
-    const { error } = await client().from('community_posts').delete().eq('id', postId);
+  // A imagem só sai se a publicação saiu mesmo: o banco pode recusar sem devolver erro.
+  async function removePost(postId, imagePath = '') {
+    const { data, error } = await client().from('community_posts').delete().eq('id', postId).select('id');
     if (error) throw error;
+    if (imagePath && data?.length) await client().storage.from(IMAGE_BUCKET).remove([imagePath]).catch(() => {});
   }
 
   // Só dono e moderadores enxergam o código (RLS em community_invite_codes).

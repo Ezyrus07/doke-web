@@ -342,6 +342,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     if (/DOKE_COMMUNITY_INVALID_RULES/.test(text)) return 'As regras precisam de título de 3 a 80 letras, texto de até 500 e no máximo 15 regras.';
     if (/DOKE_COMMUNITY_BANNED/.test(text)) return 'Você foi banido desta comunidade.';
     if (/DOKE_COMMUNITY_EDIT_NOT_ALLOWED/.test(text)) return 'Você não pode mais editar essa publicação.';
+    if (/DOKE_COMMUNITY_INVALID_IMAGE/.test(text)) return 'Use uma imagem JPG, PNG ou WebP de até 5 MB.';
     if (/DOKE_COMMUNITY_COMMENT_GONE/.test(text)) return 'Esse comentário foi apagado. Atualize a conversa.';
     if (/DOKE_COMMUNITY_INVALID_TARGET|DOKE_COMMUNITY_INVALID_ROLE/.test(text)) return 'Essa ação não vale para essa pessoa.';
     if (/DOKE_AUTH_REQUIRED|DOKE_COMMUNITY_NOT_ALLOWED|42501|28000/.test(text)) return 'Entre na sua conta para fazer isso.';
@@ -574,6 +575,10 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const canEditPost = (row, item) => !!state.viewer && row.author_id === state.viewer && !!item.is_member
     && !(state.channels.find((channel) => channel.id === row.channel_id)?.read_only && !can('post_read_only'));
 
+  const postImageHtml = (row) => (row.image_url
+    ? `<a class="community-room__image" href="${escapeHtml(row.image_url)}" rel="noopener" target="_blank"><img alt="Imagem da publicação" loading="lazy" src="${escapeHtml(row.image_url)}"></a>`
+    : '');
+
   const closePostEdit = (form) => {
     const post = form.closest('[data-community-post-id]');
     form.remove();
@@ -597,6 +602,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
           ${row.edited_at ? '<span class="community-room__edited">editada</span>' : ''}
         </header>
         <p data-community-post-body>${escapeHtml(row.body)}</p>
+        ${postImageHtml(row)}
         <footer class="community-room__post-actions">
           ${postActions(row, item)}
           <span class="community-room__post-manage">
@@ -701,6 +707,8 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       return;
     }
     listingSections.forEach((node) => { node.hidden = true; });
+    // A imagem escolhida não passa de uma comunidade para outra.
+    if (state.room?.id !== data.item.id) setDraftImage(null);
     state.room = data.item;
     roomView.hidden = false;
     page.dataset.communityView = 'room';
@@ -940,6 +948,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       <li class="community-reports__row" data-report-id="${escapeHtml(row.report_id)}">
         <p class="community-reports__author">${escapeHtml(personName({ display_name: row.author_name, username: row.author_username }))}<time datetime="${escapeHtml(row.reported_at)}">${escapeHtml(formatDate(row.reported_at))}</time></p>
         <blockquote class="community-reports__post">${escapeHtml(row.body)}</blockquote>
+        ${postImageHtml(row)}
         <p class="community-reports__reason"><strong>Motivo:</strong> ${escapeHtml(row.reason)}</p>
         <div class="community-reports__actions">
           <button class="doke-btn doke-btn--primary" data-report-hide type="button">Ocultar publicação</button>
@@ -1484,7 +1493,34 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     field.style.blockSize = 'auto';
     field.style.blockSize = `${field.scrollHeight}px`;
     postForm.querySelector('[type="submit"]').disabled = !field.value.trim();
+    draftHint.textContent = draftImage && !field.value.trim() ? 'Escreva um texto para publicar.' : '';
   };
+
+  // Imagem escolhida e ainda não publicada.
+  const imageInput = postForm.querySelector('[data-community-post-image]');
+  const draft = postForm.querySelector('[data-community-post-draft]');
+  const draftPreview = draft.querySelector('[data-community-post-preview]');
+  const draftHint = draft.querySelector('[data-community-post-draft-hint]');
+  let draftImage = null;
+  const setDraftImage = (file) => {
+    if (draftImage) URL.revokeObjectURL(draftPreview.src);
+    draftImage = file || null;
+    imageInput.value = '';
+    draft.hidden = !draftImage;
+    if (draftImage) draftPreview.src = URL.createObjectURL(draftImage);
+    else draftPreview.removeAttribute('src');
+    syncComposer();
+  };
+  imageInput.addEventListener('change', () => {
+    const file = imageInput.files?.[0];
+    if (!file) return;
+    const problem = repository.coverProblem(file);
+    if (problem) { imageInput.value = ''; setRoomFeedback(problem); return; }
+    setRoomFeedback('');
+    setDraftImage(file);
+    postForm.elements.body.focus();
+  }, { signal });
+  draft.querySelector('[data-community-post-draft-remove]').addEventListener('click', () => setDraftImage(null), { signal });
   postForm.elements.body.addEventListener('input', syncComposer);
   postForm.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -1494,9 +1530,9 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const submit = postForm.querySelector('[type="submit"]');
     submit.disabled = true;
     try {
-      await repository.publish(state.room.id, body, state.channelId);
+      await repository.publish(state.room.id, body, state.channelId, draftImage);
       field.value = '';
-      syncComposer();
+      setDraftImage(null);
       await reloadRoom();
     } catch (error) {
       console.warn('[DokeCommunity]', error);
@@ -1690,7 +1726,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const confirmed = await window.DokeDialog?.confirm('A publicação some para todos e não dá para desfazer.', { title: 'Apagar publicação?', confirmText: 'Apagar', danger: true });
     if (!confirmed) return;
     try {
-      await repository.removePost(post.dataset.communityPostId);
+      await repository.removePost(post.dataset.communityPostId, state.posts.find((row) => row.id === post.dataset.communityPostId)?.image_path);
       await reloadRoom();
     } catch (error) {
       console.warn('[DokeCommunity]', error);

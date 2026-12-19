@@ -10,13 +10,13 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/> <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
-<link href="assets/css/pages/comunidade-foundation.css?v=20261217-comunidades-v78" rel="stylesheet"/>
+<link href="assets/css/pages/comunidade-foundation.css?v=20261217-comunidades-v79" rel="stylesheet"/>
 <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
 <script defer="" src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
 <link href="assets/css/pages/comunidade-ui-foundation.css?v=20261213-no-hover-shadow-v1" rel="stylesheet"/>
 <script defer="" src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
 <!-- Comunidade post-shell manifest preserves the previous late page-specific CSS order without adding new visual rules. -->
-<link href="assets/css/pages/comunidade-post-shell-foundation.css?v=20261217-comunidades-v78" rel="stylesheet"/>
+<link href="assets/css/pages/comunidade-post-shell-foundation.css?v=20261217-comunidades-v79" rel="stylesheet"/>
  <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20261213-janela-padrao-v3">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
   <meta name="application-name" content="Kontrat">
@@ -260,6 +260,17 @@
 <p class="community-room__readonly" data-community-room-readonly hidden>Este canal é só leitura. Só quem cuida da comunidade publica nele.</p>
 <p class="community-room__readonly" data-community-room-banned hidden>Você foi banido desta comunidade e não pode entrar nem publicar.</p>
 <form class="community-room__composer doke-chat-composer" data-community-post-form hidden novalidate>
+<div class="community-room__draft" data-community-post-draft hidden>
+<img alt="Imagem que vai na publicação" data-community-post-preview>
+<span data-community-post-draft-hint></span>
+<button class="doke-btn doke-btn--link" data-community-post-draft-remove type="button">Remover imagem</button>
+</div>
+<div class="doke-chat-composer__tools">
+<label aria-label="Anexar imagem" class="doke-chat-composer__tool doke-icon-btn doke-icon-btn--flat" title="Anexar imagem">
+<input accept="image/jpeg,image/png,image/webp" data-community-post-image hidden type="file">
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 12 4-4a3 3 0 1 1 4.2 4.2l-6.4 6.4a4.5 4.5 0 1 1-6.4-6.4L12 5.8"></path></svg>
+</label>
+</div>
 <label class="community-room__composer-field doke-chat-composer__field doke-field" for="community-post-body">
 <span class="sr-only">Escreva uma publicação</span>
 <textarea class="doke-chat-composer__input doke-textarea" id="community-post-body" maxlength="2000" name="body" placeholder="Escreva uma publicação" rows="1"></textarea>
@@ -589,8 +600,8 @@
 <script defer="" src="assets/js/pages/community-experience.js?v=20260711-community-experience-v1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="assets/js/core/supabase-config.js?v=20260719-singleton-client-v1" defer></script>
-<script defer="" src="assets/js/repositories/community-server-repository.js?v=20261218-comunidades-v13"></script>
-<script defer="" src="assets/js/pages/comunidade.js?v=20261217-comunidades-v78"></script>
+<script defer="" src="assets/js/repositories/community-server-repository.js?v=20261218-comunidades-v14"></script>
+<script defer="" src="assets/js/pages/comunidade.js?v=20261217-comunidades-v79"></script>
 <script defer="" src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
 <script defer="" src="assets/js/ui/mobile-drawer.js"></script>
 <script defer="" src="assets/js/ui/mobile-drawer-standard.js?v=20261216-admin-celular-v1"></script>

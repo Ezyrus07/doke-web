@@ -50,7 +50,7 @@ check(/drop policy community_covers_read_public/.test(fix) && /drop policy commu
 // Repositório: valida antes de enviar, assina em lote, limpa o arquivo se o banco recusar, sem chave secreta.
 check(/COVER_TYPES = \['image\/jpeg', 'image\/png', 'image\/webp'\]/.test(repository) && /COVER_TYPES\.includes\(file\.type\)/.test(repository), 'repositório valida o tipo');
 check(/5 \* 1024 \* 1024/.test(repository), 'repositório valida o tamanho');
-check(/createSignedUrls\(paths, COVER_URL_SECONDS\)/.test(repository), 'capas assinadas em um pedido só');
+check(/createSignedUrls\(paths, SIGNED_URL_SECONDS\)/.test(repository), 'capas assinadas em um pedido só');
 check(/set_community_cover/.test(repository) && /bucket\.remove\(\[path\]\)/.test(repository), 'arquivo novo é apagado se o banco recusar');
 check(/bucket\.remove\(\[previous\]\)/.test(repository), 'arquivo antigo é apagado depois da troca');
 check(!/service_role|SERVICE_ROLE/.test(repository + page), 'nenhuma chave secreta no navegador');
