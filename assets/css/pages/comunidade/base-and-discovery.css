@@ -1019,48 +1019,34 @@ body[data-page="comunidade"][data-data-state="loading"] [data-community-hydratio
   display: block;
 }
 
-body[data-page="comunidade"] .communities-hydration-skeleton__section {
-  display: grid;
-  gap: 12px;
-}
-
-body[data-page="comunidade"] .communities-hydration-skeleton__section-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
+/* As barras ficam dentro das mesmas seções, título, cartão e filtros da tela pronta, para nada pular ao carregar. */
 body[data-page="comunidade"] .communities-hydration-skeleton__heading {
-  inline-size: min(52%, 220px);
-  block-size: 18px;
-  border-radius: 999px;
+  display: block;
+  inline-size: 220px;
+  block-size: 21px;
+  border-radius: var(--radius-pill);
+}
+
+body[data-page="comunidade"] .communities-hydration-skeleton__subtitle {
+  display: block;
+  inline-size: min(70vw, 460px);
+  block-size: 14px;
+  margin-block: 3px 2px;
+  border-radius: var(--radius-pill);
 }
 
 body[data-page="comunidade"] .communities-hydration-skeleton__pill {
+  display: block;
   inline-size: 84px;
-  block-size: 22px;
-  border-radius: 999px;
-}
-
-body[data-page="comunidade"] .communities-hydration-skeleton__search {
-  inline-size: 100%;
-  block-size: 52px;
-  border-radius: 999px;
-}
-
-body[data-page="comunidade"] .communities-hydration-skeleton__compact-copy {
-  display: grid;
-  align-content: center;
-  gap: 8px;
-  min-inline-size: 0;
+  block-size: 18px;
+  border-radius: var(--radius-pill);
 }
 
 body[data-page="comunidade"] .communities-hydration-skeleton__line {
   display: block;
   inline-size: 100%;
   block-size: 11px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
 body[data-page="comunidade"] .communities-hydration-skeleton__line--title {
@@ -1072,29 +1058,60 @@ body[data-page="comunidade"] .communities-hydration-skeleton__line--short {
   inline-size: 48%;
 }
 
-body[data-page="comunidade"] .communities-hydration-skeleton__compact-action,
+body[data-page="comunidade"] .communities-hydration-skeleton__compact-action {
+  inline-size: 74px;
+  block-size: 36px;
+  border-radius: var(--radius-pill);
+}
+
 body[data-page="comunidade"] .communities-hydration-skeleton__button {
   inline-size: 104px;
   block-size: 32px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
-body[data-page="comunidade"] .communities-hydration-skeleton__subtitle {
-  inline-size: 68%;
-  block-size: 11px;
-  border-radius: 999px;
+body[data-page="comunidade"] .communities-hydration-skeleton__search {
+  display: block;
+  inline-size: 100%;
+  block-size: 52px;
+  border-radius: var(--radius-pill);
 }
 
 body[data-page="comunidade"] .communities-hydration-skeleton__filters {
-  display: flex;
-  gap: 8px;
   overflow: hidden;
 }
 
 body[data-page="comunidade"] .communities-hydration-skeleton__filters > span {
   flex: 0 0 88px;
-  block-size: 34px;
-  border-radius: 999px;
+  block-size: 44px;
+  border-radius: var(--radius-pill);
+}
+
+body[data-page="comunidade"] .communities-hydration-skeleton__filters > span:first-child {
+  flex-basis: 70px;
+}
+
+body[data-page="comunidade"] .communities-hydration-skeleton__filters > span:nth-child(2) {
+  flex-basis: 122px;
+}
+
+body[data-page="comunidade"] .communities-hydration-skeleton__card--discover {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 12px;
+}
+
+body[data-page="comunidade"] .communities-hydration-skeleton__media {
+  block-size: 132px;
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+body[data-page="comunidade"] .communities-hydration-skeleton__body {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
 }
 
 body[data-page="comunidade"] .communities-hydration-skeleton__media > .doke-skeleton-line {
