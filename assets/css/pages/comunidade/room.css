@@ -386,6 +386,52 @@ body[data-page="comunidade"] .community-sidebar__label {
   font-weight: 800;
 }
 
+body[data-page="comunidade"] .community-sidebar__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+body[data-page="comunidade"] .community-sidebar__add {
+  font-size: 1.1rem;
+}
+
+body[data-page="comunidade"] .community-room__details-group {
+  display: grid;
+  gap: 8px;
+}
+
+body[data-page="comunidade"] .community-room__details-group[hidden] {
+  display: none;
+}
+
+body[data-page="comunidade"] .community-room__details-group h3 {
+  margin: 0;
+}
+
+body[data-page="comunidade"] [data-community-room-details-toggle] {
+  position: relative;
+}
+
+body[data-page="comunidade"] .community-room__alert {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  min-inline-size: 16px;
+  padding-inline: 4px;
+  border-radius: var(--radius-pill);
+  background: #c0392b;
+  color: #fff;
+  font-size: .625rem;
+  font-weight: 700;
+  line-height: 16px;
+}
+
+body[data-page="comunidade"] .community-room__alert[hidden] {
+  display: none;
+}
+
 body[data-page="comunidade"] .community-sidebar__room-list {
   display: grid;
   gap: 4px;
@@ -1119,18 +1165,8 @@ body[data-page="comunidade"] :is(.community-room__rules-link, .community-room__s
   inline-size: 100%;
 }
 
-/* O título do painel e o botão de voltar só existem onde a lista de salas não aparece ao lado. */
+/* Ao lado da lista de salas o título do painel repete o cabeçalho; o botão de voltar fica. */
 @media (min-width: 1024px) {
-  body[data-page="comunidade"] .community-rules__back,
-  body[data-page="comunidade"] .community-channels__back,
-  body[data-page="comunidade"] .community-roles__back,
-  body[data-page="comunidade"] .community-reports__back,
-  body[data-page="comunidade"] .community-log__back,
-  body[data-page="comunidade"] .community-events__back,
-  body[data-page="comunidade"] .community-room__rules-link {
-    display: none;
-  }
-
   body[data-page="comunidade"] :is(.community-rules__title, .community-channels__title, .community-roles__title, .community-reports__title, .community-log__title, .community-events__title) {
     position: absolute;
     inline-size: 1px;

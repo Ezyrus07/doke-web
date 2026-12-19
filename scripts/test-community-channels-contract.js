@@ -21,11 +21,11 @@ check(/channel_id: channelId/.test(repo), 'publicar manda o canal escolhido');
 check(!/from\('community_channels'\)/.test(repo + js), 'nenhum acesso direto à tabela community_channels');
 
 // HTML.
-check(/data-community-channels-manage-item hidden/.test(html), 'Gerenciar canais nasce escondido e só aparece a quem pode');
+check(/data-community-sidebar-channels hidden/.test(html), 'Gerenciar canais nasce escondido e só aparece a quem pode');
 check(/data-community-open-channels hidden/.test(html), 'celular e tablet gerenciam canais pelos detalhes, escondido por padrão');
 check(/data-community-room-readonly hidden/.test(html), 'existe o aviso de canal só leitura');
 check(/data-community-channel-new/.test(html) && /maxlength="30"/.test(html), 'o nome do canal tem no máximo 30 letras');
-check(/data-community-sidebar-events/.test(html), 'Eventos tem sala própria');
+check(/data-community-open-events/.test(html), 'Eventos fica no painel da comunidade');
 check(!/→|←/.test(html.slice(html.indexOf('data-community-room-channels'), html.indexOf('data-community-room-details'))), 'sem setas de texto nos botões');
 
 // Tela.

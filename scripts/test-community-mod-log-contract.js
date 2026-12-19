@@ -25,7 +25,7 @@ check(/call\('list_community_mod_log'/.test(repo), 'repositório lê o registro'
 check(/showLoad\('log', 'error'/.test(js) && /log: \(\) => loadLog\(\)/.test(js), 'falha mostra erro e permite tentar de novo');
 const css = read('assets/css/pages/comunidade/room.css');
 check(/:is\([^)]*\.community-room__log\b[^)]*\) \{\s*display: none;/.test(css), 'a sala fica escondida até ser aberta');
-check(/logManageItem\.hidden = !seesLog;/.test(js) && /data-community-log-manage-item hidden/.test(html), 'a sala só aparece para quem modera');
+check(/drawerLogButton\.hidden = !seesLog;/.test(js) && /data-community-open-log hidden/.test(html), 'o registro só aparece para quem modera');
 
 if (failures.length) {
   console.error('Community mod log contract: FAILED');

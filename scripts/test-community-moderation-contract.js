@@ -137,7 +137,7 @@ const roomHtml = read('comunidade.html');
   .forEach((hook) => check(roomHtml.includes(hook), `comunidade.html sem ${hook}`));
 check(roomHtml.indexOf('data-community-room-edit') > roomHtml.indexOf('data-community-room-details'), 'Editar fora do painel de detalhes');
 check(roomHtml.indexOf('data-community-post-form') > roomHtml.indexOf('community-room__stream'), 'campo de escrever antes das publicações');
-check(/data-community-sidebar-members[\s\S]*data-community-sidebar-events/.test(roomHtml), 'coluna da comunidade sem salas');
+check(!/community-sidebar__rooms[\s\S]{0,900}(Regras|Eventos|Membros|Denúncias|Registro|cargos)[\s\S]*?<\/nav>/.test(roomHtml.slice(roomHtml.indexOf('community-sidebar__rooms'), roomHtml.indexOf('</nav>', roomHtml.indexOf('community-sidebar__rooms')) + 6)), '"Salas" mostra só salas');
 check(page.includes("communityView = 'room'") && page.includes("communityView = 'list'"), 'comunidade.js não alterna menu e sala');
 check(/doke-chat-composer__send[\s\S]*disabled/.test(roomHtml) && !/community-room__composer[^>]*>[\s\S]{0,400}hidden type="submit"/.test(roomHtml), 'campo de escrever não usa o componente padrão do chat');
 check(page.includes('data-community-sidebar-name') && page.includes('setDetails'), 'comunidade.js sem lista lateral ou detalhes');

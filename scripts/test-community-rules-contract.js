@@ -16,8 +16,8 @@ const failures = [];
 const check = (condition, message) => { if (!condition) failures.push(message); };
 
 // Menu lateral: Regras abre; Eventos tem a própria sala.
-check(/data-community-sidebar-rules type="button"><span aria-hidden="true">#<\/span>Regras<\/button>/.test(html), 'a sala Regras está ativa no menu lateral');
-check(/data-community-sidebar-events/.test(html), 'Eventos tem sala própria');
+check(/data-community-open-rules type="button">Ver regras<\/button>/.test(html), 'Regras se abre pelo painel da comunidade');
+check(/data-community-open-events/.test(html), 'Eventos fica no painel da comunidade');
 check(/data-community-open-rules/.test(html), 'celular e tablet chegam nas regras pelos detalhes');
 check(/data-community-rules-edit[^>]*hidden/.test(html), 'o botão Editar regras nasce escondido e só aparece a quem pode');
 check(/maxlength="80"/.test(js + html) && /maxlength="500"/.test(js), 'os campos respeitam 80 letras no título e 500 no texto');
@@ -39,7 +39,7 @@ check(!/→|←/.test(html.slice(html.indexOf('data-community-room-rules'), html
 // CSS.
 const css2 = css.replace(/\/\*[\s\S]*?\*\//g, '');
 check(/\.community-room:is\(\[data-community-room-pane="rules"\], \[data-community-room-pane="channels"\], \[data-community-room-pane="roles"\], \[data-community-room-pane="reports"\], \[data-community-room-pane="log"\], \[data-community-room-pane="events"\]\) \.community-room__main \{\s*display: none;/.test(css2), 'com as regras abertas a lista de publicações e a caixa de escrever saem');
-check(/\.community-room__rules-link/.test(css2) && /@media \(min-width: 1024px\)[\s\S]*community-rules__back/.test(css2), 'Voltar e Ver regras só existem onde o menu de salas não aparece');
+check(!/community-room__rules-link[^{}]*\{\s*display: none/.test(css2) && !/community-rules__back[^{}]*\{\s*display: none/.test(css2), 'Ver regras e Voltar aparecem em qualquer largura');
 check(!/!important/.test(css2), 'sem !important');
 
 // Banco: a migration da tela existe e fecha o acesso direto.

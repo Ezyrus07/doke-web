@@ -17,12 +17,12 @@ check(/call\('list_community_reports', \{ p_community_id: communityId \}\)/.test
 check(/call\('resolve_community_report', \{ p_report_id: reportId, p_hide: hide \}\)/.test(repo), 'a decisão passa por resolve_community_report');
 check(!/from\('reports'\)/.test(repo + js), 'nenhum acesso direto à tabela reports');
 
-check(/data-community-reports-manage-item hidden/.test(html) && /data-community-open-reports hidden/.test(html), 'Denúncias nasce escondido e só aparece a quem pode moderar');
+check(/data-community-open-reports hidden/.test(html) && /data-community-reports-count hidden/.test(html), 'Denúncias nasce escondido e só aparece a quem pode moderar');
 check(/data-community-reports-empty hidden/.test(html), 'existe o aviso de fila vazia');
 check(!/→|←/.test(html.slice(html.indexOf('data-community-room-reports'), html.indexOf('data-community-room-details'))), 'sem setas de texto nos botões');
 
 check(/permissions\.includes\('moderate_posts'\) \? repository\.reports\(id\)\.catch\(\(\) => null\) : \[\]/.test(js), 'só quem pode moderar pede a fila, e a sala abre mesmo se ela falhar');
-check(/const moderator = can\('moderate_posts'\)[\s\S]{0,80}reportsManageItem\.hidden = !moderator/.test(js), 'o menu depende da permissão que o servidor devolve');
+check(/const moderator = can\('moderate_posts'\)[\s\S]{0,80}drawerReportsButton\.hidden = !moderator/.test(js), 'o menu depende da permissão que o servidor devolve');
 check(/DokeDialog\?\.confirm\([^)]*Ocultar esta publicação\?/.test(js) && /danger: true/.test(js.slice(js.indexOf('Ocultar esta publicação?'), js.indexOf('Ocultar esta publicação?') + 200)), 'ocultar pede confirmação');
 check(/repository\.resolveReport\(row\.dataset\.reportId, hide\)/.test(js), 'ocultar e ignorar usam a mesma chamada do servidor');
 check(!/reporter/.test(js.slice(js.indexOf('Denúncias: quem pode moderar'), js.indexOf('Cargos: só o dono'))), 'a tela não trata quem denunciou');

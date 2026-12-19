@@ -938,8 +938,6 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const channelLabel = roomNode('[data-community-room-channel]');
   const sidebarList = find('[data-community-sidebar]').querySelector('.community-sidebar__room-list');
   const postForm = roomNode('[data-community-post-form]');
-  const rolesManageItem = find('[data-community-roles-manage-item]');
-  const sidebarRoles = find('[data-community-sidebar-roles]');
   const drawerRolesButton = find('[data-community-open-roles]');
   const rolesList = roomNode('[data-community-roles-list]');
   const roleNewForm = roomNode('[data-community-role-new]');
@@ -953,11 +951,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     ['manage_members', 'Remover, banir e desbanir membros'],
     ['post_read_only', 'Publicar em canais só leitura']
   ];
-  const reportsManageItem = find('[data-community-reports-manage-item]');
-  const sidebarReports = find('[data-community-sidebar-reports]');
   const drawerReportsButton = find('[data-community-open-reports]');
-  const logManageItem = find('[data-community-log-manage-item]');
-  const sidebarLog = find('[data-community-sidebar-log]');
   const drawerLogButton = find('[data-community-open-log]');
   const logList = roomNode('[data-community-log-list]');
   const logEmpty = roomNode('[data-community-log-empty]');
@@ -965,7 +959,6 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const reportsList = roomNode('[data-community-reports-list]');
   const reportsEmpty = roomNode('[data-community-reports-empty]');
   const reportsFeedback = roomNode('[data-community-reports-feedback]');
-  const channelsManageItem = find('[data-community-channels-manage-item]');
   const sidebarChannels = find('[data-community-sidebar-channels]');
   const drawerChannels = find('[data-community-drawer-channels]');
   const drawerChannelList = find('[data-community-drawer-channel-list]');
@@ -975,7 +968,6 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const channelsFeedback = roomNode('[data-community-channels-feedback]');
   const readOnlyNote = roomNode('[data-community-room-readonly]');
   const CHANNELS_MAX = 10;
-  const sidebarRules = find('[data-community-sidebar-rules]');
   let rulesRows = [];
   let rulesLoaded = false;
   let rulesToken = 0;
@@ -1124,24 +1116,19 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const manager = canManageChannels();
     const isOwner = state.room?.my_role === 'owner';
     sidebarList.querySelectorAll('[data-community-channel-item]').forEach((node) => node.remove());
-    channelsManageItem.insertAdjacentHTML('beforebegin', state.channels.map((row) => channelItemHtml(row, 'data-community-channel-item')).join(''));
+    sidebarList.insertAdjacentHTML('beforeend', state.channels.map((row) => channelItemHtml(row, 'data-community-channel-item')).join(''));
     drawerChannelList.innerHTML = state.channels.map((row) => channelItemHtml(row, '')).join('');
     drawerChannels.hidden = state.channels.length === 0;
-    channelsManageItem.hidden = !manager;
-    rolesManageItem.hidden = !isOwner;
+    sidebarChannels.hidden = !manager;
     const moderator = can('moderate_posts');
-    reportsManageItem.hidden = !moderator;
     drawerReportsButton.hidden = !moderator;
     const seesLog = moderator || can('manage_members');
-    logManageItem.hidden = !seesLog;
     drawerLogButton.hidden = !seesLog;
-    sidebarLog?.setAttribute('aria-current', pane === 'log' ? 'page' : 'false');
-    sidebarEvents?.setAttribute('aria-current', pane === 'events' ? 'page' : 'false');
     reportsCount.hidden = !state.reports.length;
     reportsCount.textContent = state.reports.length >= 50 ? '50+' : String(state.reports.length);
-    sidebarReports?.setAttribute('aria-current', pane === 'reports' ? 'page' : 'false');
+    drawerReportsButton.textContent = state.reports.length ? `Ver denúncias (${reportsCount.textContent})` : 'Ver denúncias';
+    find('[data-community-admin]').hidden = !(isOwner || moderator || seesLog);
     drawerRolesButton.hidden = !isOwner;
-    sidebarRoles?.setAttribute('aria-current', pane === 'roles' ? 'page' : 'false');
     drawerChannelsButton.hidden = !manager;
     sidebarChannels?.setAttribute('aria-current', pane === 'channels' ? 'page' : 'false');
     const channel = currentChannel();
@@ -1257,7 +1244,6 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   }
 
   // Eventos: quem modera cria, edita e exclui; membro confirma presença. O banco confere tudo.
-  const sidebarEvents = find('[data-community-sidebar-events]');
   const eventsList = roomNode('[data-community-events-list]');
   const eventsEmpty = roomNode('[data-community-events-empty]');
   const eventsNew = roomNode('[data-community-events-new]');
@@ -1383,7 +1369,6 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   function setRoomPane(pane) {
     const rules = pane === 'rules';
     roomView.dataset.communityRoomPane = pane;
-    sidebarRules?.setAttribute('aria-current', rules ? 'page' : 'false');
     paintChannels();
     if (!rules) { rulesToken += 1; }
     if (pane === 'channels') { setDetails(false); setRoomFeedback(''); setChannelsFeedback(''); }
@@ -1489,12 +1474,9 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   sidebarList.addEventListener('click', onChannelClick, { signal });
   drawerChannelList.addEventListener('click', onChannelClick, { signal });
   sidebarChannels?.addEventListener('click', () => setRoomPane('channels'), { signal });
-  sidebarReports?.addEventListener('click', () => setRoomPane('reports'), { signal });
   drawerReportsButton?.addEventListener('click', () => setRoomPane('reports'), { signal });
-  sidebarEvents?.addEventListener('click', () => setRoomPane('events'), { signal });
   find('[data-community-open-events]')?.addEventListener('click', () => setRoomPane('events'), { signal });
   roomNode('[data-community-events-back]')?.addEventListener('click', () => setRoomPane('posts'), { signal });
-  sidebarLog?.addEventListener('click', () => setRoomPane('log'), { signal });
   drawerLogButton?.addEventListener('click', () => setRoomPane('log'), { signal });
   roomNode('[data-community-log-back]')?.addEventListener('click', () => setRoomPane('posts'), { signal });
   roomNode('[data-community-reports-back]')?.addEventListener('click', () => setRoomPane('posts'), { signal });
@@ -1518,7 +1500,6 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       row.querySelectorAll('button').forEach((node) => { node.disabled = false; });
     }
   }, { signal });
-  sidebarRoles?.addEventListener('click', () => setRoomPane('roles'), { signal });
   drawerRolesButton?.addEventListener('click', () => setRoomPane('roles'), { signal });
   roomNode('[data-community-roles-back]')?.addEventListener('click', () => setRoomPane('posts'), { signal });
 
@@ -1614,7 +1595,6 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       button.disabled = false;
     }
   }, { signal });
-  sidebarRules?.addEventListener('click', () => setRoomPane('rules'), { signal });
   find('[data-community-open-rules]')?.addEventListener('click', () => setRoomPane('rules'), { signal });
   roomNode('[data-community-rules-back]')?.addEventListener('click', () => setRoomPane('posts'), { signal });
 
@@ -1671,7 +1651,6 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   }, { signal });
 
   find('[data-community-sidebar-back]')?.addEventListener('click', () => closeRoom(), { signal });
-  find('[data-community-sidebar-members]')?.addEventListener('click', () => setDetails(true), { signal });
   find('[data-community-member-search]')?.addEventListener('input', () => {
     window.clearTimeout(memberSearchTimer);
     memberSearchTimer = window.setTimeout(searchMembers, 350);

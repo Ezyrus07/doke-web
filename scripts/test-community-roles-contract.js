@@ -20,7 +20,7 @@ for (const fn of ['my_community_permissions', 'list_community_roles', 'create_co
 check(!/from\('community_roles'\)|from\('community_member_roles'\)/.test(repo + js), 'nenhum acesso direto às tabelas de cargos');
 
 // HTML: o que é só do dono nasce escondido; o seletor é o padrão do site.
-check(/data-community-roles-manage-item hidden/.test(html) && /data-community-open-roles hidden/.test(html), 'Gerenciar cargos nasce escondido e só aparece ao dono');
+check(/data-community-open-roles hidden/.test(html), 'Gerenciar cargos nasce escondido e só aparece ao dono');
 check(/data-community-manage-cargo-field hidden/.test(html) && /<select class="doke-select" data-community-manage-cargo data-doke-select>/.test(html), 'o cargo do membro usa o seletor padrão e nasce escondido');
 check(/maxlength="24"/.test(html), 'o nome do cargo tem no máximo 24 letras');
 check(!/→|←/.test(html.slice(html.indexOf('data-community-room-roles'), html.indexOf('data-community-room-details'))), 'sem setas de texto nos botões');
@@ -32,7 +32,7 @@ check(/canEditRules = \(\) => can\('manage_rules'\)/.test(js), 'regras dependem 
 check(/canModerate = can\('moderate_posts'\)/.test(js) && /can\('moderate_posts'\)\) \? '<button class="doke-btn doke-btn--link" data-community-comment-remove/.test(js), 'fixar e apagar dependem de moderate_posts');
 check(/permissions\.includes\('manage_members'\) \? repository\.bans/.test(js), 'banidos só são lidos por quem gerencia membros');
 check(/can\('manage_members'\)/.test(js) && /row\.role === 'member' && \(viewerRole === 'moderator' \|\| can\('manage_members'\)\)/.test(js), 'quem tem cargo só gerencia membros comuns');
-check(/rolesManageItem\.hidden = !isOwner/.test(js) && /cargoField\.hidden = !\(state\.room\.my_role === 'owner'/.test(js), 'só o dono cria cargos e dá cargos');
+check(/drawerRolesButton\.hidden = !isOwner/.test(js) && /cargoField\.hidden = !\(state\.room\.my_role === 'owner'/.test(js), 'só o dono cria cargos e dá cargos');
 check(/const ROLES_MAX = 10/.test(js), 'a tela limita a 10 cargos');
 check(/DokeDialog\?\.confirm\([^)]*só perde o cargo/.test(js), 'excluir cargo pede confirmação e explica que a pessoa fica na comunidade');
 check(/DOKE_COMMUNITY_ROLE_LIMIT[\s\S]*DOKE_COMMUNITY_CODE_INVALID/.test(js), 'os erros de cargo vêm antes das mensagens genéricas (54000 se repete)');
