@@ -171,7 +171,6 @@ body.messages-page-shell .orders-filters-panel__group + .orders-filters-panel__g
 body.orders-page-shell :is(.orders-filters-panel__group > p, .notifications-filters-panel__group > p),
 body.notifications-page-shell :is(.orders-filters-panel__group > p, .notifications-filters-panel__group > p),
 body.messages-page-shell .orders-filters-panel__group > p,
-body.home-index-shell .more-filters__header span,
 body.search-results-body .results-panel__eyebrow {
   margin: 0;
   color: var(--color-text-muted);
@@ -264,7 +263,7 @@ body.notifications-page-shell .orders-select-summary {
 body.orders-page-shell .orders-select-option,
 body.notifications-page-shell .orders-select-option,
 body.messages-page-shell .orders-select-option,
-body.home-index-shell .filter-action,
+body.home-index-shell .filter-action:not(.doke-btn--primary),
 body.search-results-body .results-filters__actions button {
   display: inline-flex;
   align-items: center;

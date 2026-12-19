@@ -891,6 +891,7 @@ html.home-index-root body.home-index-shell .more-filters.more-filters--section[d
     position: relative;
     flex: 0 0 auto;
     min-height: 86px;
+    margin-bottom: 0;
     padding: 20px 18px 16px;
     border-bottom: 1px solid rgba(219, 231, 242, 0.9);
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
@@ -923,15 +924,13 @@ html.home-index-root body.home-index-shell .more-filters.more-filters--section[d
     display: block;
     margin-top: 4px;
     max-width: calc(100% - 54px);
-    font-size: 10px;
-    line-height: 1.25;
-    letter-spacing: .08em;
-    text-transform: uppercase;
+    font-size: 12px;
+    line-height: 1.35;
     white-space: normal;
     overflow: visible;
     text-overflow: clip;
     color: #6f839a;
-    font-weight: var(--doke-type-weight-emphasis, 700);
+    font-weight: 500;
   }
 
   html.home-index-root body.home-index-shell .more-filters__dismiss{
@@ -1050,9 +1049,10 @@ html.home-index-root body.home-index-shell .filter-chip{
     background: #fff;
     box-shadow: 0 8px 18px rgba(18, 45, 75, 0.045);
     color: #244d75;
-    font-size: 11px;
-    letter-spacing: .02em;
-    font-weight: var(--doke-type-weight-display, 800);
+    font-size: 12px;
+    letter-spacing: 0;
+    text-transform: none;
+    font-weight: var(--doke-type-weight-emphasis, 700);
   }
 
   html.home-index-root body.home-index-shell .filter-chip.is-active{
