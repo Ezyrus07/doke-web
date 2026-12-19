@@ -22,9 +22,8 @@ begin
   begin perform public.reply_support_ticket(t, '', t::text || '/' || owner_u::text || '/' || gen_random_uuid()::text);
   exception when insufficient_privilege then blocked := true; end;
   if not blocked then raise exception 'aceitou imagem que nao existe'; end if;
-  reset role;
+  -- Envio do arquivo passando pela política de upload.
   insert into storage.objects (bucket_id, name, owner_id) values ('support-attachments', t::text || '/' || owner_u::text || '/00000000-0000-4000-8000-000000000001', owner_u::text);
-  set local role authenticated;
   perform public.reply_support_ticket(t, '', t::text || '/' || owner_u::text || '/00000000-0000-4000-8000-000000000001');
   j := public.get_support_ticket(t);
   if jsonb_array_length(j->'messages') <> 2 or j->'messages'->1->>'image_path' is null then raise exception 'anexo sumiu'; end if;
