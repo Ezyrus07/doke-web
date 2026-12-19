@@ -349,6 +349,23 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     return 'Não foi possível concluir. Tente novamente.';
   }
 
+  // Quem abre um link de convite vê o código já preenchido e decide se entra. Guardado na aba para sobreviver ao login.
+  const INVITE_KEY = 'kontrat:community-invite';
+  function forgetInvite() { window.sessionStorage.removeItem(INVITE_KEY); }
+  function openInvite() {
+    const fromLink = window.location.hash.match(/^#convite=([A-Za-z0-9-]{4,32})$/);
+    if (fromLink) {
+      window.sessionStorage.setItem(INVITE_KEY, fromLink[1]);
+      window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}`);
+    }
+    const code = window.sessionStorage.getItem(INVITE_KEY);
+    if (!code || !codeForm) return;
+    openDialog(codeModal, null);
+    codeForm.elements.communityCode.value = code;
+  }
+  // Fechar já logado é recusar o convite; sem login, ele espera a pessoa entrar.
+  codeModal?.addEventListener('close', () => { if (state.viewer) forgetInvite(); });
+
   codeForm?.addEventListener('input', (event) => {
     event.target.removeAttribute('aria-invalid');
     setFeedback(codeForm, '');
@@ -367,6 +384,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     submitting(codeForm, 'Verificando o código…', async () => {
       try {
         const id = await repository.joinByCode(code);
+        forgetInvite();
         codeModal.close();
         await refreshListing();
         await openRoom(id);
@@ -1672,6 +1690,19 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     }
   });
 
+  // Link de convite: o código vai depois do "#", que não é enviado ao servidor nem fica em registro de acesso.
+  roomNode('[data-community-room-link-copy]').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    const code = roomNode('[data-community-room-code]').textContent.trim();
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}${window.location.pathname}#convite=${encodeURIComponent(code)}`);
+      button.textContent = 'Link copiado';
+      window.setTimeout(() => { button.textContent = 'Copiar link'; }, 1600);
+    } catch (error) {
+      setRoomFeedback('Não foi possível copiar. Envie o código para a pessoa.');
+    }
+  }, { signal });
+
   // O campo começa com uma linha, cresce ao escrever e só então libera Publicar.
   const syncComposer = () => {
     const field = postForm.elements.body;
@@ -1944,6 +1975,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   });
 
   retryButton?.addEventListener('click', loadListing);
+  window.addEventListener('hashchange', () => { if (isCurrent()) openInvite(); }, { signal });
   document.addEventListener('doke:auth-session-change', () => {
     repository.viewerId().then((viewer) => {
       // O evento dispara várias vezes por carga; só recarrega quando a pessoa logada mudou de fato.
@@ -1955,6 +1987,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     });
   }, { signal });
   loadListing();
+  openInvite();
 };
 
 if (document.readyState === 'loading') {
