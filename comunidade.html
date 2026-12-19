@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/> <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
-<link href="assets/css/pages/comunidade-foundation.css?v=20261217-comunidades-v121" rel="stylesheet"/>
+<link href="assets/css/pages/comunidade-foundation.css?v=20261217-comunidades-v122" rel="stylesheet"/>
 <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
 <script defer="" src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
 <link href="assets/css/pages/comunidade-ui-foundation.css?v=20261213-no-hover-shadow-v1" rel="stylesheet"/>
@@ -538,7 +538,7 @@
 </div>
 </div>
 <dialog class="community-entry-dialog doke-system-dialog" data-community-create-view id="community-create-view" aria-labelledby="community-create-title">
-<form class="doke-system-dialog__surface" data-community-create-form novalidate>
+<form class="doke-system-dialog__surface community-edit-surface" data-community-create-form novalidate>
 <header class="doke-system-dialog__header">
 <h2 class="doke-system-dialog__title" id="community-create-title">Criar comunidade</h2>
 <button aria-label="Fechar" class="doke-close-button doke-icon-btn doke-icon-btn--flat" data-community-action-close type="button">
@@ -588,6 +588,18 @@
 <span>Descrição</span>
 <textarea class="doke-system-dialog__input doke-textarea" id="community-action-description-input" maxlength="500" name="communityDescription" placeholder="Explique o objetivo da comunidade." rows="3"></textarea>
 </label>
+<div class="community-cover-field doke-field" role="group" aria-labelledby="community-create-cover-label">
+<span id="community-create-cover-label">Capa (opcional)</span>
+<div class="community-cover-field__preview">
+<img alt="" data-community-cover-image hidden>
+<span data-community-cover-empty>Sem capa</span>
+</div>
+<div class="community-cover-field__actions">
+<label class="doke-btn doke-btn--ghost"><span data-community-cover-action>Escolher imagem</span><input accept="image/jpeg,image/png,image/webp" class="sr-only" data-community-cover-input type="file"></label>
+<button class="doke-btn doke-btn--ghost" data-community-cover-remove hidden type="button">Remover capa</button>
+</div>
+<small>JPG, PNG ou WebP, até 5 MB. A imagem é cortada para caber.</small>
+</div>
 <p aria-live="polite" class="doke-system-dialog__message" id="community-create-feedback" data-community-action-feedback hidden></p>
 </div>
 <footer class="doke-system-dialog__actions">
@@ -741,7 +753,7 @@
 <script defer="" src="assets/js/components/chat-audio-player.js?v=20261213-audio-button-v1"></script>
 <script defer="" src="assets/js/components/chat-message-menu.js?v=20261219-menu-reagir-v1"></script>
 <script defer="" src="assets/js/repositories/community-server-repository.js?v=20261219-comunidades-v24"></script>
-<script defer="" src="assets/js/pages/comunidade.js?v=20261217-comunidades-v121"></script>
+<script defer="" src="assets/js/pages/comunidade.js?v=20261217-comunidades-v122"></script>
 <script defer="" src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
 <script defer="" src="assets/js/ui/mobile-drawer.js"></script>
 <script defer="" src="assets/js/ui/mobile-drawer-standard.js?v=20261216-admin-celular-v1"></script>

@@ -444,10 +444,13 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       // A comunidade já existe: se só a categoria falhar, a sala abre e a pessoa tenta de novo em Editar.
       const service = createForm.elements.communityServiceCategory.value;
       const serviceFailed = service ? await repository.setServiceCategory(id, service).then(() => false, () => true) : false;
+      const cover = createCover.change()?.file;
+      const coverFailed = cover ? await repository.setCover(id, cover).then(() => false, () => true) : false;
       createView.close();
       await refreshListing();
       await openRoom(id);
-      if (serviceFailed) setRoomFeedback('A comunidade foi criada, mas a categoria de serviço não foi salva. Tente em Editar.');
+      const missing = [serviceFailed && 'a categoria de serviço', coverFailed && 'a capa'].filter(Boolean).join(' e ');
+      if (missing) setRoomFeedback(`A comunidade foi criada, mas não foi possível salvar ${missing}. Tente em Editar.`);
     });
   });
 
@@ -1833,30 +1836,57 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     }
   });
 
-  // Capa: a escolha só vale ao salvar; Cancelar descarta.
-  const coverImageNode = editForm?.querySelector('[data-community-cover-image]');
-  const coverEmpty = editForm?.querySelector('[data-community-cover-empty]');
-  const coverInput = editForm?.querySelector('[data-community-cover-input]');
-  const coverAction = editForm?.querySelector('[data-community-cover-action]');
-  const coverRemove = editForm?.querySelector('[data-community-cover-remove]');
-  let coverChange = null;
-  let coverPreview = '';
-  const paintCoverField = (url) => {
-    coverImageNode.hidden = !url;
-    if (url) coverImageNode.src = url; else coverImageNode.removeAttribute('src');
-    coverEmpty.hidden = Boolean(url);
-    coverRemove.hidden = !url;
-    coverAction.textContent = url ? 'Trocar imagem' : 'Escolher imagem';
+  // Capa, ao criar e ao editar: a escolha só vale ao confirmar; Cancelar descarta. hasStored diz se há capa salva a remover.
+  const coverField = (form, hasStored) => {
+    const image = form?.querySelector('[data-community-cover-image]');
+    const empty = form?.querySelector('[data-community-cover-empty]');
+    const input = form?.querySelector('[data-community-cover-input]');
+    const action = form?.querySelector('[data-community-cover-action]');
+    const remove = form?.querySelector('[data-community-cover-remove]');
+    let change = null;
+    let preview = '';
+    const paint = (url) => {
+      image.hidden = !url;
+      if (url) image.src = url; else image.removeAttribute('src');
+      empty.hidden = Boolean(url);
+      remove.hidden = !url;
+      action.textContent = url ? 'Trocar imagem' : 'Escolher imagem';
+    };
+    const release = () => {
+      if (preview) URL.revokeObjectURL(preview);
+      preview = '';
+    };
+    const reset = (url = '') => {
+      release();
+      change = null;
+      if (image) paint(url);
+    };
+    input?.addEventListener('change', () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      const problem = repository.coverProblem(file);
+      input.value = '';
+      if (problem) {
+        setFeedback(form, problem, 'error');
+        return;
+      }
+      setFeedback(form, '');
+      release();
+      preview = URL.createObjectURL(file);
+      change = { file };
+      paint(preview);
+    });
+    remove?.addEventListener('click', () => {
+      release();
+      input.value = '';
+      change = hasStored() ? { remove: true } : null;
+      paint('');
+    });
+    return { reset, release, change: () => change };
   };
-  const releaseCoverPreview = () => {
-    if (coverPreview) URL.revokeObjectURL(coverPreview);
-    coverPreview = '';
-  };
-  const resetCoverField = () => {
-    releaseCoverPreview();
-    coverChange = null;
-    paintCoverField(state.room?.cover_url || '');
-  };
+  const createCover = coverField(createForm, () => false);
+  const editCover = coverField(editForm, () => Boolean(state.room?.cover_path));
+  createView?.addEventListener('close', () => createCover.reset());
 
   roomNode('[data-community-room-edit]').addEventListener('click', (event) => {
     openDialog(editModal, event.currentTarget);
@@ -1866,30 +1896,9 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     editForm.elements.communityCategory.dispatchEvent(new Event('change', { bubbles: true }));
     editForm.elements.communityServiceCategory.value = state.room.service_category || '';
     editForm.elements.communityServiceCategory.dispatchEvent(new Event('change', { bubbles: true }));
-    resetCoverField();
+    editCover.reset(state.room.cover_url || '');
   });
-  editModal?.addEventListener('close', releaseCoverPreview);
-  coverInput?.addEventListener('change', () => {
-    const file = coverInput.files?.[0];
-    if (!file) return;
-    const problem = repository.coverProblem(file);
-    coverInput.value = '';
-    if (problem) {
-      setFeedback(editForm, problem, 'error');
-      return;
-    }
-    setFeedback(editForm, '');
-    releaseCoverPreview();
-    coverPreview = URL.createObjectURL(file);
-    coverChange = { file };
-    paintCoverField(coverPreview);
-  });
-  coverRemove?.addEventListener('click', () => {
-    releaseCoverPreview();
-    coverInput.value = '';
-    coverChange = state.room.cover_path ? { remove: true } : null;
-    paintCoverField('');
-  });
+  editModal?.addEventListener('close', editCover.release);
   editForm?.addEventListener('submit', (event) => {
     event.preventDefault();
     const nameField = editForm.elements.communityName;
@@ -1907,6 +1916,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       });
       const service = editForm.elements.communityServiceCategory.value;
       if (service !== (state.room.service_category || '')) await repository.setServiceCategory(state.room.id, service);
+      const coverChange = editCover.change();
       if (coverChange) {
         try {
           await repository.setCover(state.room.id, coverChange.remove ? null : coverChange.file);
