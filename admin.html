@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
   <script defer src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
-  <link href="assets/css/pages/admin-foundation.css?v=20261219-imagem-v5" rel="stylesheet" />
+  <link href="assets/css/pages/admin-foundation.css?v=20261219-chamados-v1" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/components/overlays/system-dialog.css?v=20261219-setas-v1">
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script defer src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
@@ -54,6 +54,9 @@
               </button>
               <button class="page-header-context__action doke-btn" data-admin-tab="reports" type="button" aria-pressed="false">
                 <span>Denúncias</span>
+              </button>
+              <button class="page-header-context__action doke-btn" data-admin-tab="support" type="button" aria-pressed="false">
+                <span>Chamados</span>
               </button>
             </div>
           </div>
@@ -175,6 +178,15 @@
                     <div class="admin-list" data-admin-reports aria-live="polite"></div>
                   </section>
 
+                  <section class="admin-panel" aria-labelledby="admin-support-title" data-admin-list="support">
+                    <div class="admin-panel__header">
+                      <div>
+                        <h2 class="admin-panel__title" id="admin-support-title">Chamados de suporte</h2>
+                      </div>
+                    </div>
+                    <div class="admin-list" data-admin-support aria-live="polite"></div>
+                  </section>
+
                   <section class="admin-panel" aria-labelledby="admin-audit-title" data-admin-list="audit">
                     <div class="admin-panel__header">
                       <div>
@@ -294,6 +306,8 @@
   <script defer src="assets/js/ui/admin-view-tabs.js?v=20261216-admin-operacao-v1"></script>
   <script defer src="assets/js/ui/system-dialog.js?v=20261216-comentarios-v1"></script>
   <script defer src="assets/js/pages/admin-publication-reports.js?v=20261217-denuncias-comunidade-v1"></script>
+  <script src="assets/js/components/support-tickets.js?v=20261219-chamados-v1" defer></script>
+  <script src="assets/js/pages/admin-support-tickets.js?v=20261219-chamados-v1" defer></script>
   <script defer src="assets/js/pages/admin.js?v=20261217-tres-visuais-v1"></script>
   <script defer src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
   <script defer src="assets/js/ui/mobile-drawer-standard.js?v=20261216-admin-celular-v1"></script>

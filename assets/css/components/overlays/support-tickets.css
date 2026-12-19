@@ -1,0 +1,46 @@
+/* Chamados de suporte: lista e conversa dentro da janela padrão. */
+.support-tickets__body,
+.support-tickets__thread,
+.support-tickets__reply {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.support-tickets__thread {
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+.support-tickets__item,
+.support-tickets__message {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--doke-border, #dbe5ee);
+  border-radius: var(--radius-sm, 12px);
+  text-align: left;
+}
+
+.support-tickets__item {
+  background: transparent;
+  cursor: pointer;
+}
+
+.support-tickets__item:hover,
+.support-tickets__message.is-staff {
+  background: var(--doke-surface-accent-soft, #eef7fb);
+}
+
+.support-tickets__item span,
+.support-tickets__message span {
+  font-size: 0.75rem;
+  color: var(--doke-text-muted, #5b7188);
+}
+
+.support-tickets__message p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

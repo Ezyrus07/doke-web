@@ -208,7 +208,7 @@
         window.clearTimeout(draftTimer);
         ticketForm.reset();
         closeTicketModal(false);
-        notifySupport('Chamado enviado', `Protocolo ${ticket.id || ticket.ticketId} criado com sucesso.`);
+        notifySupport('Chamado enviado', `Protocolo ${ticket.protocol || ticket.id || ticket.ticketId} criado com sucesso.`);
       } catch (error) {
         const message = error?.message || 'Não foi possível enviar o chamado. Seu rascunho foi preservado.';
         if (ticketFeedback) {
@@ -239,7 +239,7 @@
         try {
           const tickets = await supportExperience.listTickets();
           document.dispatchEvent(new CustomEvent('doke:support-tickets-loaded', { detail: { tickets: Array.isArray(tickets) ? tickets : [] } }));
-          notifySupport('Meus chamados', Array.isArray(tickets) && tickets.length ? `${tickets.length} chamado(s) encontrado(s).` : 'Nenhum chamado encontrado.');
+          window.KontratSupportTickets?.showList(Array.isArray(tickets) ? tickets : []);
         } catch (error) {
           notifySupport('Histórico indisponível', error?.message || 'Não foi possível consultar seus chamados.');
         } finally {
@@ -254,6 +254,10 @@
     }, { once: true });
 
     supportExperience?.init?.();
+
+    // O aviso de resposta do suporte abre direto o chamado.
+    const ticketId = new URLSearchParams(window.location.search).get('chamado');
+    if (ticketId) window.KontratSupportTickets?.open(ticketId).catch(window.KontratSupportTickets.showError);
 
     applyFilter();
   };
