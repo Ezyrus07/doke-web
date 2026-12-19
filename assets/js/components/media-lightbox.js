@@ -36,7 +36,7 @@
     root.setAttribute('aria-hidden', 'true');
     root.innerHTML = `
       <div class="doke-media-lightbox__surface" data-media-lightbox-surface>
-        <button class="doke-media-lightbox__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-media-lightbox-close aria-label="Fechar imagem">${iconClose}</button>
+        <button class="doke-media-lightbox__close doke-close-button doke-icon-btn" type="button" data-media-lightbox-close aria-label="Fechar imagem">${iconClose}</button>
         <div class="doke-media-lightbox__stage">
           <button class="doke-media-lightbox__nav doke-media-lightbox__nav--prev doke-icon-btn doke-icon-btn--soft" type="button" data-media-lightbox-prev aria-label="Imagem anterior">${iconPrev}</button>
           <img class="doke-media-lightbox__image" data-media-lightbox-image src="" alt="Imagem ampliada">

@@ -273,7 +273,7 @@ body.communities-page-shell .community-message-list {
 
 /* 2026-04-26 shared mobile interaction contract: local compatibility layer, values owned by core/mobile-ui-standard.css. */
 @media (max-width: 760px) {
-  :is(.worker-preview__close, .worker-preview__close--fixed, .before-after-preview__close, .before-after-preview__close--fixed, .doke-media-lightbox__close, .wallet-modal__close, .address-modal__close, .service-card__favorite, .favorite-button, .heart-button, .video-card__play) {
+  :is(.worker-preview__close, .worker-preview__close--fixed, .before-after-preview__close, .before-after-preview__close--fixed, .wallet-modal__close, .address-modal__close, .service-card__favorite, .favorite-button, .heart-button, .video-card__play) {
     width: var(--doke-mobile-action-size, 44px);
     height: var(--doke-mobile-action-size, 44px);
     min-width: var(--doke-mobile-action-size, 44px);
@@ -284,7 +284,7 @@ body.communities-page-shell .community-message-list {
     padding: 0;
   }
 
-  :is(.worker-preview__close, .worker-preview__close--fixed, .before-after-preview__close, .before-after-preview__close--fixed, .doke-media-lightbox__close, .wallet-modal__close, .address-modal__close) {
+  :is(.worker-preview__close, .worker-preview__close--fixed, .before-after-preview__close, .before-after-preview__close--fixed, .wallet-modal__close, .address-modal__close) {
     top: max(12px, env(safe-area-inset-top, 0px));
     right: 12px;
   }

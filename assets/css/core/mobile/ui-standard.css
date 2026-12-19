@@ -199,7 +199,6 @@
     .worker-preview__close--fixed,
     .before-after-preview__close,
     .before-after-preview__close--fixed,
-    .doke-media-lightbox__close,
     .wallet-modal__close,
     .address-modal__close
   ) {
@@ -219,7 +218,7 @@
     right: 12px;
   }
 
-  :is(.worker-preview__close, .worker-preview__close--fixed, .before-after-preview__close, .before-after-preview__close--fixed, .doke-media-lightbox__close, .wallet-modal__close, .address-modal__close) {
+  :is(.worker-preview__close, .worker-preview__close--fixed, .before-after-preview__close, .before-after-preview__close--fixed, .wallet-modal__close, .address-modal__close) {
     top: max(12px, env(safe-area-inset-top, 0px));
     right: 12px;
   }
@@ -233,7 +232,6 @@
     .worker-preview__close--fixed,
     .before-after-preview__close,
     .before-after-preview__close--fixed,
-    .doke-media-lightbox__close,
     .wallet-modal__close,
     .address-modal__close
   ) svg {
