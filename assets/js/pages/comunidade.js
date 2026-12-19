@@ -574,8 +574,8 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const commentLabel = (row) => (row.comment_count ? `Comentar · ${row.comment_count}` : 'Comentar');
   // Quem não é membro só lê: sem botões, só a contagem.
   const postActions = (row, item) => (item.is_member
-    ? `<button class="doke-btn doke-btn--link" aria-pressed="${row.liked_by_me ? 'true' : 'false'}" data-community-post-like type="button">${likeLabel(row)}</button>
-       <button class="doke-btn doke-btn--link" data-community-post-comments type="button">${commentLabel(row)}</button>`
+    ? `<button class="doke-btn doke-btn--link" aria-pressed="${row.liked_by_me ? 'true' : 'false'}" data-community-post-like type="button"${row.like_count ? '' : ' hidden'}>${likeLabel(row)}</button>
+       <button class="doke-btn doke-btn--link" data-community-post-comments type="button"${row.comment_count ? '' : ' hidden'}>${commentLabel(row)}</button>`
     : `<span>${row.like_count || 0} curtidas</span><span>${row.comment_count || 0} comentários</span>`);
 
   // Só é destacado o @ de quem está na lista de membros: é quem o banco avisa.
@@ -626,6 +626,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     if (mine) {
       mine.comment_count = rows.length;
       post.querySelector('[data-community-post-comments]')?.replaceChildren(commentLabel(mine));
+      post.querySelector('[data-community-post-comments]')?.toggleAttribute('hidden', !mine.comment_count);
     }
   }
 
@@ -688,6 +689,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       <article class="community-room__post" data-community-post-id="${escapeHtml(row.id)}"${row.pinned ? ' data-pinned="true"' : ''}>
         <span class="community-room__avatar doke-avatar" aria-hidden="true">${row.author_avatar ? `<img alt="" loading="lazy" src="${escapeHtml(row.author_avatar)}">` : escapeHtml(initials(personName(row)))}</span>
         <div class="community-room__bubble">
+        ${item.is_member || (state.viewer && row.author_id !== state.viewer) || canModerate || row.author_id === state.viewer ? '<button aria-haspopup="menu" aria-label="Opções da publicação" class="doke-chat-menu__trigger" data-chat-menu-trigger type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"></path></svg></button>' : ''}
         ${row.pinned ? '<span class="community-room__pinned">Fixada</span>' : ''}
         <header>
           <strong>${escapeHtml(personName(row))}</strong>
@@ -2123,6 +2125,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
         row.like_count = Math.max(0, row.like_count + (liked ? 1 : -1));
         like.setAttribute('aria-pressed', String(liked));
         like.textContent = likeLabel(row);
+        like.hidden = !row.like_count;
       } catch (error) {
         console.warn('[DokeCommunity]', error);
         setRoomFeedback(friendlyError(error));
@@ -2154,6 +2157,46 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       }
     }
   });
+  // Ações da publicação no mesmo menu das mensagens: botão direito, seta ou toque longo.
+  // O menu aciona os botões da própria publicação, então permissão e comportamento ficam num lugar só.
+  const POST_ACTIONS = [
+    { id: 'like', label: 'Curtir', button: 'like' },
+    { id: 'comment', label: 'Comentar', button: 'comments', icon: 'thread' },
+    { id: 'edit', label: 'Editar', button: 'edit' },
+    { id: 'pin', label: 'Fixar', button: 'pin' },
+    { id: 'report', label: 'Denunciar', button: 'report' },
+    { id: 'remove', label: 'Apagar', button: 'remove' }
+  ];
+  const postButton = (post, id) => post.querySelector(`[data-community-post-${POST_ACTIONS.find((action) => action.id === id).button}]`);
+  // Curtir e Comentar ficam escondidos sem contagem, mas continuam valendo no menu.
+  const postCan = (post, id) => {
+    const button = postButton(post, id);
+    return !!button && !button.disabled && (id === 'like' || id === 'comment' || !button.hidden);
+  };
+  const postMenu = window.DokeChatMenu?.create({
+    id: 'community-post',
+    actions: POST_ACTIONS,
+    describe: ({ post }) => ({
+      hidden: POST_ACTIONS.filter((action) => !postCan(post, action.id)).map((action) => action.id),
+      labels: {
+        like: postButton(post, 'like')?.getAttribute('aria-pressed') === 'true' ? 'Descurtir' : 'Curtir',
+        pin: post.dataset.pinned === 'true' ? 'Desafixar' : 'Fixar'
+      }
+    }),
+    onAction: (id, { post }) => postButton(post, id)?.click()
+  });
+  postMenu?.attach({
+    root: roomNode('[data-community-room-posts]'),
+    bubbleSelector: '.community-room__bubble',
+    triggerSelector: '[data-chat-menu-trigger]',
+    ignore: 'input, textarea, a, [data-community-comments]',
+    getContext: (bubble) => {
+      const post = bubble.closest('[data-community-post-id]');
+      return POST_ACTIONS.some((action) => postCan(post, action.id)) ? { key: post.dataset.communityPostId, post } : null;
+    }
+  });
+  signal.addEventListener('abort', () => postMenu?.destroy());
+
   // Responder abre um campo só, embaixo da conversa; clicar de novo ou Esc fecha.
   const closeReplyForm = (form) => {
     const trigger = form.closest('.community-room__thread')?.querySelector(`[data-community-comment-id="${form.dataset.parentId}"] [data-community-comment-reply]`);

@@ -25,6 +25,8 @@
     unmute: svg('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9a4 4 0 0 1 0 6"/>'),
     archive: svg('<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>'),
     unread: svg('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/>'),
+    like: svg('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'),
+    report: svg('<path d="M5 21V4"/><path d="M5 5h12l-2 4 2 4H5"/>'),
     hide: svg('<path d="M3 3l18 18"/><path d="M10.6 6.2A9.7 9.7 0 0 1 12 6c5 0 8.5 4 9.5 6a12 12 0 0 1-2.6 3.3M6.5 7.5A12.6 12.6 0 0 0 2.5 12c1 2 4.5 6 9.5 6 1.4 0 2.7-.3 3.8-.8"/>')
   });
 
@@ -105,7 +107,7 @@
 
     // Liga os três jeitos de abrir dentro de um container de mensagens.
     // getContext(bubble) devolve o contexto da mensagem (com .key) ou null para ignorar.
-    const attach = ({ root, bubbleSelector, triggerSelector, getContext, isMine = () => false, longPressMs = 450 }) => {
+    const attach = ({ root, bubbleSelector, triggerSelector, getContext, isMine = () => false, longPressMs = 450, ignore = '' }) => {
       if (!root) return () => {};
       const openFor = (bubble, event, viaTrigger) => {
         const ctx = getContext(bubble);
@@ -115,7 +117,8 @@
       };
       const onContextMenu = (event) => {
         const bubble = event.target.closest(bubbleSelector);
-        if (!bubble) return;
+        // Nessas áreas vale o menu do navegador (campo de texto, link).
+        if (!bubble || (ignore && event.target.closest(ignore))) return;
         event.preventDefault();
         openFor(bubble, event, false);
       };
@@ -130,7 +133,7 @@
       let pressTimer = null;
       const cancelPress = () => { window.clearTimeout(pressTimer); pressTimer = null; };
       const onPointerDown = (event) => {
-        if (event.pointerType !== 'touch' || event.target.closest('button, a, audio, [role="slider"]')) return;
+        if (event.pointerType !== 'touch' || event.target.closest('button, a, audio, [role="slider"]') || (ignore && event.target.closest(ignore))) return;
         const bubble = event.target.closest(bubbleSelector);
         if (!bubble) return;
         const startX = event.clientX;

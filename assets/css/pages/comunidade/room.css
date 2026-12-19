@@ -611,6 +611,7 @@ body[data-page="comunidade"] .community-room__post {
 }
 
 body[data-page="comunidade"] .community-room__bubble {
+  position: relative;
   display: grid;
   gap: 5px;
   justify-self: start;
@@ -659,11 +660,9 @@ body[data-page="comunidade"] .community-room__member-role {
   font-size: .75rem;
 }
 
+/* Editar, Apagar, Fixar e Denunciar aparecem só no menu da publicação, que aciona estes botões. */
 body[data-page="comunidade"] .community-room__post-manage {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-inline-start: auto;
+  display: none;
 }
 
 body[data-page="comunidade"] .community-room__post p {
@@ -921,10 +920,6 @@ body[data-page="comunidade"] .community-room__pinned {
 @media (max-width: 1023px) {
   body[data-page="comunidade"] .community-room__post-actions {
     gap: 4px;
-  }
-
-  body[data-page="comunidade"] .community-room__post-manage {
-    gap: 0;
   }
 
   body[data-page="comunidade"] .community-room__post-actions .doke-btn,
