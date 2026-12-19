@@ -168,4 +168,10 @@ body.doke-system-dialog-open {
   .doke-system-dialog {
     align-items: end;
   }
+
+  /* Com campo para digitar, a janela fica no alto: embaixo o teclado do celular a cobre. */
+  .doke-system-dialog:has(input:not([type="checkbox"], [type="radio"], [type="file"]), textarea) {
+    align-items: start;
+    padding-block-start: calc(env(safe-area-inset-top, 0px) + 12px);
+  }
 }

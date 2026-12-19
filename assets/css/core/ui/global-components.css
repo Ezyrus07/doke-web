@@ -827,10 +827,18 @@
   position: relative;
 }
 
-.ui-select__native {
+/* Desativado, o nativo continua escondido: senão a seta dele aparece por cima da seta do campo. */
+.ui-select__native,
+.ui-select__native:disabled {
   position: absolute;
   inset: 0;
   opacity: 0;
+  pointer-events: none;
+}
+
+.ui-select__native:disabled ~ .ui-select__trigger {
+  cursor: not-allowed;
+  opacity: 0.55;
   pointer-events: none;
 }
 
