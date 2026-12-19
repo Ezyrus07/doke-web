@@ -1993,14 +1993,12 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     field.style.blockSize = `${field.scrollHeight}px`;
     const incomplete = !pollDraft.hidden && pollValues().length < 2;
     postForm.querySelector('[type="submit"]').disabled = !field.value.trim() || incomplete;
-    pollHint.textContent = incomplete || (!pollDraft.hidden && !field.value.trim()) ? 'Escreva a pergunta e pelo menos duas opções.' : '';
     draftHint.textContent = draftImage && !field.value.trim() ? 'Escreva um texto para publicar.' : '';
   };
 
   // Enquete em montagem: o texto da publicação é a pergunta.
   const pollDraft = postForm.querySelector('[data-community-poll-draft]');
   const pollInputs = [...pollDraft.querySelectorAll('[data-community-poll-input]')];
-  const pollHint = pollDraft.querySelector('[data-community-poll-hint]');
   const pollAdd = pollDraft.querySelector('[data-community-poll-add]');
   const pollToggle = postForm.querySelector('[data-community-poll-toggle]');
   const pollValues = () => pollInputs.map((input) => input.value.trim()).filter(Boolean);
@@ -2009,6 +2007,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     pollToggle.setAttribute('aria-pressed', open ? 'true' : 'false');
     pollInputs.forEach((input, index) => { input.value = ''; input.hidden = index > 1; });
     pollAdd.hidden = false;
+    postForm.elements.body.placeholder = open ? 'Escreva a pergunta' : 'Escreva uma publicação';
     syncComposer();
   };
   pollToggle.addEventListener('click', () => {

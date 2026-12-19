@@ -10,13 +10,13 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/> <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
-<link href="assets/css/pages/comunidade-foundation.css?v=20261217-comunidades-v91" rel="stylesheet"/>
+<link href="assets/css/pages/comunidade-foundation.css?v=20261217-comunidades-v93" rel="stylesheet"/>
 <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
 <script defer="" src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
 <link href="assets/css/pages/comunidade-ui-foundation.css?v=20261213-no-hover-shadow-v1" rel="stylesheet"/>
 <script defer="" src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
 <!-- Comunidade post-shell manifest preserves the previous late page-specific CSS order without adding new visual rules. -->
-<link href="assets/css/pages/comunidade-post-shell-foundation.css?v=20261217-comunidades-v91" rel="stylesheet"/>
+<link href="assets/css/pages/comunidade-post-shell-foundation.css?v=20261217-comunidades-v93" rel="stylesheet"/>
  <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20261213-janela-padrao-v3">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
   <meta name="application-name" content="Kontrat">
@@ -277,14 +277,16 @@
 <button class="doke-btn doke-btn--link" data-community-post-draft-remove type="button">Remover imagem</button>
 </div>
 <fieldset class="community-room__poll-draft" data-community-poll-draft hidden>
-<legend>Opções da enquete</legend>
+<legend class="sr-only">Opções da enquete</legend>
+<div class="community-room__poll-head">
+<strong aria-hidden="true">Enquete</strong>
+<button aria-label="Remover enquete" class="doke-close-button doke-icon-btn doke-icon-btn--flat" data-community-poll-remove title="Remover enquete" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+</div>
 <input aria-label="Opção 1" autocomplete="off" class="doke-input" data-community-poll-input maxlength="60" placeholder="Opção 1" type="text">
 <input aria-label="Opção 2" autocomplete="off" class="doke-input" data-community-poll-input maxlength="60" placeholder="Opção 2" type="text">
 <input aria-label="Opção 3" autocomplete="off" class="doke-input" data-community-poll-input hidden maxlength="60" placeholder="Opção 3" type="text">
 <input aria-label="Opção 4" autocomplete="off" class="doke-input" data-community-poll-input hidden maxlength="60" placeholder="Opção 4" type="text">
-<span data-community-poll-hint></span>
-<button class="doke-btn doke-btn--link" data-community-poll-add type="button">Adicionar opção</button>
-<button class="doke-btn doke-btn--link" data-community-poll-remove type="button">Remover enquete</button>
+<button class="doke-btn doke-btn--link" data-community-poll-add type="button">+ Adicionar opção</button>
 </fieldset>
 <div class="doke-chat-composer__tools">
 <button aria-label="Criar enquete" aria-pressed="false" class="doke-chat-composer__tool doke-icon-btn doke-icon-btn--flat" data-community-poll-toggle title="Criar enquete" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 20v-7"></path><path d="M12 20V5"></path><path d="M19 20v-10"></path></svg></button>
@@ -711,7 +713,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="assets/js/core/supabase-config.js?v=20260719-singleton-client-v1" defer></script>
 <script defer="" src="assets/js/repositories/community-server-repository.js?v=20261218-comunidades-v22"></script>
-<script defer="" src="assets/js/pages/comunidade.js?v=20261217-comunidades-v91"></script>
+<script defer="" src="assets/js/pages/comunidade.js?v=20261217-comunidades-v93"></script>
 <script defer="" src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
 <script defer="" src="assets/js/ui/mobile-drawer.js"></script>
 <script defer="" src="assets/js/ui/mobile-drawer-standard.js?v=20261216-admin-celular-v1"></script>
