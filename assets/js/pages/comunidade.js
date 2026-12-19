@@ -341,6 +341,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     if (/DOKE_COMMUNITY_INVALID_REASON/.test(text)) return 'Conte o motivo em pelo menos 5 letras.';
     if (/DOKE_COMMUNITY_INVALID_RULES/.test(text)) return 'As regras precisam de título de 3 a 80 letras, texto de até 500 e no máximo 15 regras.';
     if (/DOKE_COMMUNITY_BANNED/.test(text)) return 'Você foi banido desta comunidade.';
+    if (/DOKE_COMMUNITY_EDIT_NOT_ALLOWED/.test(text)) return 'Você não pode mais editar essa publicação.';
     if (/DOKE_COMMUNITY_INVALID_TARGET|DOKE_COMMUNITY_INVALID_ROLE/.test(text)) return 'Essa ação não vale para essa pessoa.';
     if (/DOKE_AUTH_REQUIRED|DOKE_COMMUNITY_NOT_ALLOWED|42501|28000/.test(text)) return 'Entre na sua conta para fazer isso.';
     return 'Não foi possível concluir. Tente novamente.';
@@ -550,6 +551,17 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     return channel?.read_only && !can('post_read_only') ? 'Só quem cuida da comunidade publica neste canal.' : 'Seja a primeira pessoa a publicar.';
   };
 
+  // Só o autor, ainda membro; em canal que virou só leitura, só quem publica nele. O servidor confere de novo.
+  const canEditPost = (row, item) => !!state.viewer && row.author_id === state.viewer && !!item.is_member
+    && !(state.channels.find((channel) => channel.id === row.channel_id)?.read_only && !can('post_read_only'));
+
+  const closePostEdit = (form) => {
+    const post = form.closest('[data-community-post-id]');
+    form.remove();
+    post.querySelector('[data-community-post-body]').hidden = false;
+    post.querySelector('[data-community-post-edit]')?.focus();
+  };
+
   const paintPosts = (rows, item, { more = rows.length >= POSTS_PAGE } = {}) => {
     showLoad('posts');
     state.posts = rows;
@@ -563,11 +575,13 @@ window.DokeInitCommunity = function DokeInitCommunity() {
         <header>
           <strong>${escapeHtml(personName(row))}</strong>
           <time datetime="${escapeHtml(row.created_at)}">${escapeHtml(formatDate(row.created_at))}</time>
+          ${row.edited_at ? '<span class="community-room__edited">editada</span>' : ''}
         </header>
-        <p>${escapeHtml(row.body)}</p>
+        <p data-community-post-body>${escapeHtml(row.body)}</p>
         <footer class="community-room__post-actions">
           ${postActions(row, item)}
           <span class="community-room__post-manage">
+            ${canEditPost(row, item) ? '<button class="doke-btn doke-btn--link" data-community-post-edit type="button">Editar</button>' : ''}
             ${(row.author_id === state.viewer || canModerate) ? '<button class="doke-btn doke-btn--link" data-community-post-remove type="button">Apagar</button>' : ''}
             ${canModerate ? `<button class="doke-btn doke-btn--link" data-community-post-pin type="button">${row.pinned ? 'Desafixar' : 'Fixar'}</button>` : ''}
             ${(state.viewer && row.author_id !== state.viewer) ? '<button class="doke-btn doke-btn--link" data-community-post-report type="button">Denunciar</button>' : ''}
@@ -1527,6 +1541,61 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       }
     }
   });
+  // Editar no próprio balão: o texto vira um campo com Salvar e Cancelar.
+  roomNode('[data-community-room-posts]').addEventListener('click', (event) => {
+    const post = event.target.closest('[data-community-post-id]');
+    if (!post) return;
+    const cancel = event.target.closest('[data-community-post-edit-cancel]');
+    if (cancel) { closePostEdit(cancel.closest('form')); return; }
+    if (!event.target.closest('[data-community-post-edit]') || post.querySelector('[data-community-post-edit-form]')) return;
+    const row = state.posts.find((item) => item.id === post.dataset.communityPostId);
+    const body = post.querySelector('[data-community-post-body]');
+    body.insertAdjacentHTML('afterend', `
+      <form class="community-room__post-edit" data-community-post-edit-form novalidate>
+        <textarea aria-label="Texto da publicação" class="doke-textarea" maxlength="2000" name="body" rows="3">${escapeHtml(row.body)}</textarea>
+        <p class="community-entry-feedback" data-community-post-edit-feedback hidden role="alert"></p>
+        <div class="community-room__post-edit-actions">
+          <button class="doke-btn doke-btn--primary" type="submit">Salvar</button>
+          <button class="doke-btn doke-btn--ghost" data-community-post-edit-cancel type="button">Cancelar</button>
+        </div>
+      </form>`);
+    body.hidden = true;
+    const field = post.querySelector('[data-community-post-edit-form] textarea');
+    field.focus();
+    field.setSelectionRange(field.value.length, field.value.length);
+  }, { signal });
+  roomNode('[data-community-room-posts]').addEventListener('keydown', (event) => {
+    const form = event.target.closest('[data-community-post-edit-form]');
+    if (!form || event.key !== 'Escape') return;
+    event.stopPropagation();
+    closePostEdit(form);
+  }, { signal });
+  roomNode('[data-community-room-posts]').addEventListener('submit', async (event) => {
+    const form = event.target.closest('[data-community-post-edit-form]');
+    if (!form) return;
+    event.preventDefault();
+    const post = form.closest('[data-community-post-id]');
+    const row = state.posts.find((item) => item.id === post.dataset.communityPostId);
+    const submit = form.querySelector('[type="submit"]');
+    const feedback = form.querySelector('[data-community-post-edit-feedback]');
+    const body = form.elements.body.value.trim();
+    const fail = (message) => { feedback.textContent = message; feedback.hidden = false; };
+    if (!row || submit.disabled) return;
+    if (body === row.body) { closePostEdit(form); return; }
+    if (!body) { fail('A publicação não pode ficar vazia.'); return; }
+    submit.disabled = true;
+    try {
+      await repository.editPost(row.id, body);
+      row.body = body;
+      row.edited_at = new Date().toISOString();
+      paintPosts(state.posts, state.room, { more: !roomNode('[data-community-room-posts-more]').hidden });
+    } catch (error) {
+      console.warn('[DokeCommunity] editar publicação', error);
+      fail(friendlyError(error));
+      submit.disabled = false;
+    }
+  }, { signal });
+
   roomNode('[data-community-room-posts]').addEventListener('submit', async (event) => {
     const form = event.target.closest('[data-community-comment-form]');
     if (!form) return;

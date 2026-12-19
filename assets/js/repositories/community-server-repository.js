@@ -113,6 +113,13 @@
     if (error) throw error;
   }
 
+  // A política do banco só deixa o autor, ainda membro, editar; sem linha devolvida, nada foi salvo.
+  async function editPost(postId, body) {
+    const { data, error } = await client().from('community_posts').update({ body: String(body || '').trim() }).eq('id', postId).select('id');
+    if (error) throw error;
+    if (!data?.length) throw new Error('DOKE_COMMUNITY_EDIT_NOT_ALLOWED');
+  }
+
   async function removePost(postId) {
     const { error } = await client().from('community_posts').delete().eq('id', postId);
     if (error) throw error;
@@ -147,7 +154,7 @@
   const removeComment = (commentId) => call('delete_community_comment', { p_comment_id: commentId });
 
   root.DokeCommunityRepository = Object.freeze({
-    viewerId, list, coverProblem, setCover, create, joinByCode, joinOpen, leave, members, posts, myPermissions, myBan, reports, resolveReport, roles, createRole, updateRole, deleteRole, assignRole, channels, createChannel, updateChannel, deleteChannel, publish, removePost, inviteCode,
+    viewerId, list, coverProblem, setCover, create, joinByCode, joinOpen, leave, members, posts, myPermissions, myBan, reports, resolveReport, roles, createRole, updateRole, deleteRole, assignRole, channels, createChannel, updateChannel, deleteChannel, publish, editPost, removePost, inviteCode,
     removeMember, setRole, rotateCode, bans, unban, update, remove, reportPost, transfer, pinPost, toggleLike, addComment, comments, removeComment,
     rules, saveRules
   });
