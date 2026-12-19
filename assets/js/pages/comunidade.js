@@ -1987,14 +1987,16 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     }
   }, { signal });
 
+  // Como no Mensagens, a imagem vai sozinha; sem imagem, ou com enquete, precisa de texto.
+  const canPublish = (body) => Boolean(body) || Boolean(draftImage && pollDraft.hidden);
   // O campo começa com uma linha, cresce ao escrever e só então libera Publicar.
   const syncComposer = () => {
     const field = postForm.elements.body;
     field.style.blockSize = 'auto';
     field.style.blockSize = `${field.scrollHeight}px`;
     const incomplete = !pollDraft.hidden && pollValues().length < 2;
-    postForm.querySelector('[type="submit"]').disabled = !field.value.trim() || incomplete;
-    draftHint.textContent = draftImage ? `Imagem • ${Math.max(1, Math.round(draftImage.size / 1024))} KB${field.value.trim() ? '' : ' • escreva um texto para publicar'}` : '';
+    postForm.querySelector('[type="submit"]').disabled = !canPublish(field.value.trim()) || incomplete;
+    draftHint.textContent = draftImage ? `Imagem • ${Math.max(1, Math.round(draftImage.size / 1024))} KB` : '';
   };
 
   // Enquete em montagem: o texto da publicação é a pergunta.
@@ -2062,7 +2064,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     event.preventDefault();
     const field = postForm.elements.body;
     const body = field.value.trim();
-    if (!body) { field.focus(); return; }
+    if (!canPublish(body)) { field.focus(); return; }
     const poll = pollDraft.hidden ? null : pollValues();
     if (poll && poll.length < 2) return;
     const submit = postForm.querySelector('[type="submit"]');

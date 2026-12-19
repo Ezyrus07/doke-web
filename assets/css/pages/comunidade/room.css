@@ -655,6 +655,10 @@ body[data-page="comunidade"] .community-room__post-manage {
   display: none;
 }
 
+body[data-page="comunidade"] .community-room__post p[data-community-post-body]:empty {
+  display: none;
+}
+
 body[data-page="comunidade"] .community-room__post p {
   margin: 0;
   font-size: .875rem;
