@@ -1042,7 +1042,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   "/carteira.html": ["assets/js/pages/carteira.js?v=20261214-marca-v2"],
   "/admin.html": ["assets/js/ui/admin-view-tabs.js?v=20261216-admin-operacao-v1", "assets/js/ui/system-dialog.js?v=20261216-comentarios-v1", "assets/js/pages/admin-publication-reports.js?v=20261217-denuncias-comunidade-v1", "assets/js/pages/admin.js?v=20261217-tres-visuais-v1"],
   "/admin-pedidos-operacao.html": ["assets/js/repositories/order-event-operations-repository.js", "assets/js/ui/admin-view-tabs.js?v=20261216-admin-operacao-v1", "assets/js/pages/admin-order-operations.js?v=20261214-marca-v2"],
-  "/comunidade.html": ["assets/js/components/chat-dialog.js?v=20261219-editar-v1", "assets/js/components/chat-audio-player.js?v=20261213-audio-button-v1", "assets/js/components/media-lightbox.js?v=20261219-lightbox-comunidade-v1", "assets/js/components/chat-message-menu.js?v=20261219-menu-reagir-v1", "assets/js/pages/comunidade.js?v=20261217-comunidades-v142"],
+  "/comunidade.html": ["assets/js/components/chat-dialog.js?v=20261219-editar-v1", "assets/js/components/chat-audio-player.js?v=20261213-audio-button-v1", "assets/js/components/media-lightbox.js?v=20261219-lightbox-comunidade-v1", "assets/js/components/chat-message-menu.js?v=20261219-menu-reagir-v1", "assets/js/pages/comunidade.js?v=20261217-comunidades-v146"],
   "/comunidade-interna.html": ["assets/js/pages/comunidade-interna.js?v=20261214-marca-v2"],
   "/perfil.html": ["assets/js/controllers/perfil-controller.js"],
   "/detalhe-anuncio.html": ["assets/js/pages/detalhe-anuncio.js?v=20261216-orcamento-v1"],

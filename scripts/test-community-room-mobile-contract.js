@@ -1,4 +1,4 @@
-/* Sala de comunidade no celular e no tablet: caixa de escrever fixa acima do menu de baixo no celular, sala do tamanho da tela
+/* Sala de comunidade no celular e no tablet: no celular a sala em tela cheia como a conversa do Mensagens (sem o menu de baixo), sala do tamanho da tela
    no tablet, ações com área de toque de 44px e nada de position: sticky (o overflow-x global em html e body impede o sticky de grudar). */
 const fs = require('fs');
 const path = require('path');
@@ -11,7 +11,7 @@ const failures = [];
 const check = (condition, message) => { if (!condition) failures.push(message); };
 
 const block = (query) => {
-  const start = css.indexOf(`@media (${query}) {`, css.indexOf('Celular: a caixa de escrever fica fixa'));
+  const start = css.indexOf(`@media (${query}) {`, css.indexOf('Celular: dentro de uma comunidade a sala ocupa a tela inteira'));
   if (start < 0) return '';
   let depth = 0;
   for (let i = css.indexOf('{', start); i < css.length; i += 1) {
@@ -23,15 +23,16 @@ const block = (query) => {
 const phone = block('max-width: 760px');
 const touch = css.slice(css.indexOf('Celular e tablet são de toque'));
 
-check(/\.community-room__composer \{[^}]*position: fixed;[^}]*inset-inline: 0;/.test(phone), 'no celular a caixa de escrever é fixa e ocupa a largura toda');
-check(/inset-block-end: calc\(var\(--bottom-nav-height, 66px\)/.test(phone), 'a caixa fica acima do menu de baixo, pela altura que o próprio menu publica');
+check(/\.community-room \{\s*position: fixed;\s*inset: 0;/.test(phone), 'no celular a sala ocupa a tela inteira');
+check(/:is\(\.bottom-nav, \.doke-mobile-shell, \.doke-mobile-bottom-nav\) \{\s*display: none;/.test(phone) && /\.communities-mobile-header \{\s*display: none;/.test(css), 'com a sala aberta as barras de cima e de baixo somem, como no Mensagens');
+check(!/\.community-room__composer \{[^}]*position: fixed/.test(phone), 'a caixa de escrever é a última linha da sala, sem flutuar sobre a conversa');
 // Única exceção: a barra de ações do editor de regras gruda dentro do painel das regras, que é quem rola (não o body).
 const withoutRulesActions = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/form\.community-rules \.community-rules__actions \{[^}]*\}/, '');
 check(!/position:\s*sticky/.test(withoutRulesActions), 'sticky não funciona nesta página: html e body têm overflow-x: hidden (só vale dentro do painel das regras)');
 check(/community-room__panes:has\(\.community-room__details:not\(\[hidden\]\)\) \.community-room__composer \{\s*display: none;/.test(phone), 'com os detalhes abertos a caixa de escrever não aparece por baixo da gaveta');
 check(/\.community-room__post \{\s*grid-template-columns: auto minmax\(0, 1fr\);/.test(phone), 'no celular o balão usa a largura toda ao lado do avatar');
 check(/\.community-room__post-actions \.doke-btn,\s*body\[data-page="comunidade"\] \.community-room__comment \.doke-btn \{\s*min-block-size: 44px;/.test(touch), 'as ações da publicação e do comentário têm 44px de área de toque abaixo de 1024px');
-const tablet = css.slice(css.indexOf('Tablet (761 a 1023px)'), css.indexOf('Celular: a caixa de escrever fica fixa'));
+const tablet = css.slice(css.indexOf('Tablet (761 a 1023px)'), css.indexOf('Celular: dentro de uma comunidade a sala ocupa a tela inteira'));
 check(/min-width: 761px\) and \(max-width: 1023px\)/.test(tablet) && /block-size: max\(480px, calc\(100dvh - var\(--community-page-chrome\)\)\)/.test(tablet) && /overflow: hidden/.test(tablet), 'no tablet a sala ocupa a tela (100dvh menos o que a página gasta) e a lista rola por dentro');
 const roomCss = css.replace(/\r\n/g, '\n');
 check(/--community-page-chrome: calc\(70px \+ max\(16px, 1\.8vw\) \+ 44px \+ min\(5vw, 56px\)\);/.test(roomCss), 'a variável --community-page-chrome soma a barra, o respiro de cima e o de baixo');

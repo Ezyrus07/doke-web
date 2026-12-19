@@ -47,9 +47,76 @@ body[data-page="comunidade"] .community-room__header {
   font-family: inherit;
 }
 
-body[data-page="comunidade"] .community-room__back {
-  grid-column: 1 / -1;
-  justify-self: start;
+body[data-page="comunidade"] .community-room__back svg,
+body[data-page="comunidade"] .community-room__tools-more svg {
+  inline-size: 20px;
+  block-size: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+body[data-page="comunidade"] .community-room__tools-extra {
+  display: contents;
+}
+
+body[data-page="comunidade"] .community-room__tools-more {
+  display: none;
+}
+
+/* Celular e tablet: seta, foto, nome e ações na mesma linha. */
+@media (max-width: 1023px) {
+  body[data-page="comunidade"] .community-room__header {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    gap: 6px;
+    padding-inline: 4px;
+  }
+
+  /* Sobra largura para o nome da comunidade. */
+  body[data-page="comunidade"] .community-room__avatar-main {
+    inline-size: 36px;
+    block-size: 36px;
+  }
+
+  body[data-page="comunidade"] .community-room__actions {
+    gap: 0;
+  }
+
+  body[data-page="comunidade"] .community-room__meta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* Celular: um botão + no lugar das três ferramentas, para o campo ficar largo. */
+@media (max-width: 760px) {
+  body[data-page="comunidade"] .community-room__composer .doke-chat-composer__tools {
+    position: relative;
+  }
+
+  body[data-page="comunidade"] .community-room__tools-more {
+    display: inline-grid;
+  }
+
+  body[data-page="comunidade"] .community-room__tools-extra {
+    position: absolute;
+    inset-block-end: calc(100% + 10px);
+    inset-inline-start: 0;
+    z-index: 3;
+    display: none;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 12px 30px rgba(20, 58, 104, 0.18);
+  }
+
+  body[data-page="comunidade"] .community-room__tools-extra[data-open] {
+    display: flex;
+  }
 }
 
 body[data-page="comunidade"] .community-room__avatar-main {
@@ -109,10 +176,6 @@ body[data-page="comunidade"] .community-room__search-field svg {
   stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
-}
-
-/* No celular o campo ocupa a linha inteira; ordem e fechar ficam embaixo. */
-@media (max-width: 600px) {
 }
 
 /* Busca só existe na sala de publicações. */
@@ -998,6 +1061,13 @@ body[data-page="comunidade"] .community-room__pinned {
   }
 }
 
+/* No celular a barra "Comunidade" também some: o cabeçalho da sala fica no lugar dela, como na conversa do Mensagens. */
+@media (max-width: 760px) {
+  body[data-page="comunidade"]:has(.communities-page[data-community-view="room"]) .communities-mobile-header {
+    display: none;
+  }
+}
+
 /* De 1024 a 1180px a barra do topo continua visível e o respiro e a coluna são os compactos do Mensagens. */
 @media (min-width: 1024px) and (max-width: 1180px) {
   body[data-page="comunidade"] {
@@ -1027,17 +1097,26 @@ body[data-page="comunidade"] .community-room__pinned {
   }
 }
 
-/* Celular: a caixa de escrever fica fixa logo acima do menu de baixo, também com muitas publicações.
-   Não dá para usar position: sticky: o CSS global põe overflow-x: hidden em html e body (responsive-foundation.css),
-   o body vira o contêiner de rolagem e o sticky nunca gruda. A altura do menu vem de --bottom-nav-height;
-   o espaço no fim da lista já existe: o contêiner da página deixa 200px livres abaixo da sala. */
+/* Celular: dentro de uma comunidade a sala ocupa a tela inteira, como a conversa do Mensagens:
+   sem o menu de baixo, o cabeçalho no topo, a caixa de escrever embaixo e só as publicações rolam. */
 @media (max-width: 760px) {
-  body[data-page="comunidade"] .community-room__composer {
+  /* As mesmas barras que o Mensagens esconde com a conversa aberta. */
+  body[data-page="comunidade"]:has(.communities-page[data-community-view="room"]) :is(.bottom-nav, .doke-mobile-shell, .doke-mobile-bottom-nav) {
+    display: none;
+  }
+
+  body[data-page="comunidade"] .communities-page[data-community-view="room"] .community-room {
     position: fixed;
-    inset-inline: 0;
-    inset-block-end: calc(var(--bottom-nav-height, 66px) + 8px + env(safe-area-inset-bottom, 0px));
-    z-index: 1;
+    inset: 0;
+    z-index: 40;
+    border-radius: 0;
+    padding-block-start: env(safe-area-inset-top, 0px);
+    background: #fff;
+  }
+
+  body[data-page="comunidade"] .community-room__composer {
     padding-inline: 12px;
+    padding-block-end: calc(10px + env(safe-area-inset-bottom, 0px));
   }
 
   /* Com a gaveta de detalhes aberta ela cobre a sala; a caixa de escrever não pode aparecer por baixo. */
