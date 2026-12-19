@@ -86,6 +86,23 @@
 
 .app-header .home-side-meta__tablet-menu svg,
 .app-header .home-side-meta__search svg,
+/* Resposta do suporte ainda não lida. */
+.app-header .home-side-meta__alert[data-support-unread] {
+  position: relative;
+}
+
+.app-header .home-side-meta__alert[data-support-unread]::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+  inline-size: 9px;
+  block-size: 9px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--color-danger-strong, #d64545);
+}
+
 .app-header .home-side-meta__alert svg,
 .app-header .detail-standard-topbar__back svg,
 .app-header .topbar-shortcut svg,

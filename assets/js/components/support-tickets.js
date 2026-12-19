@@ -130,6 +130,43 @@
     });
   }
 
+  // Resposta não lida do suporte: bolinha no botão de ajuda do topo, que passa a levar ao chamado.
+  const BUTTON = '.app-header .home-side-meta__alert[data-header-nav^="ajuda.html"]';
+  async function ownReplies() {
+    const supabase = await client();
+    const { data } = await supabase.auth.getSession();
+    const user = data?.session?.user?.id;
+    return user ? { supabase, user } : null;
+  }
+  function paintBadge(url) {
+    document.querySelectorAll(BUTTON).forEach((control) => {
+      control.toggleAttribute('data-support-unread', Boolean(url));
+      control.setAttribute('data-header-nav', url || 'ajuda.html');
+      control.title = url ? 'O suporte respondeu' : '';
+    });
+  }
+  async function refreshBadge() {
+    if (!document.querySelector(BUTTON) || document.hidden) return;
+    try {
+      const own = await ownReplies();
+      if (!own) return paintBadge('');
+      const { data } = await own.supabase.from('notifications').select('target_url')
+        .eq('user_id', own.user).eq('type', 'support_reply').is('read_at', null)
+        .order('created_at', { ascending: false }).limit(1);
+      paintBadge(data?.[0]?.target_url || '');
+    } catch {}
+  }
+  async function markRead(id) {
+    try {
+      const own = await ownReplies();
+      if (!own) return;
+      const now = new Date().toISOString();
+      await own.supabase.from('notifications').update({ read_at: now, updated_at: now })
+        .eq('user_id', own.user).eq('type', 'support_reply').eq('target_url', 'ajuda.html?chamado=' + id).is('read_at', null);
+      await refreshBadge();
+    } catch {}
+  }
+
   // staff: aberto pela fila do admin, com o botão de encerrar. onChange recarrega a fila.
   async function open(id, { staff = false, onChange } = {}) {
     const load = () => call('get_support_ticket', { p_ticket_id: id });
@@ -146,6 +183,7 @@
       if (ticket.messages.length === shown) return;
       shown = ticket.messages.length;
       thread.replaceChildren(...await bubbles(ticket));
+      if (ticket.mine) markRead(id);
       thread.scrollTop = thread.scrollHeight;
       thread.querySelectorAll('img').forEach((picture) => picture.addEventListener('load', () => { thread.scrollTop = thread.scrollHeight; }));
     };
@@ -247,4 +285,8 @@
     listQueue: () => call('list_support_ticket_queue')
   });
   root.KontratSupportTickets = Object.freeze({ showList, open, showError: alert_ });
+  document.addEventListener('doke:route-ready', refreshBadge);
+  document.addEventListener('visibilitychange', refreshBadge);
+  root.setInterval(refreshBadge, 60000);
+  root.setTimeout(refreshBadge, 1500);
 })(window);
