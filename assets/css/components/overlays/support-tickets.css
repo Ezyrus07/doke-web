@@ -7,8 +7,16 @@
   gap: 10px;
 }
 
+/* A conversa rola; o campo de resposta fica preso embaixo. */
+.support-tickets__body {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+}
+
 .support-tickets__thread {
-  max-height: 40vh;
+  flex: 1;
+  min-block-size: 120px;
   overflow-y: auto;
 }
 
@@ -29,7 +37,7 @@
 }
 
 .support-tickets__item:hover,
-.support-tickets__message.is-staff {
+.support-tickets__message.is-own {
   background: var(--doke-surface-accent-soft, #eef7fb);
 }
 
@@ -43,4 +51,20 @@
   margin: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.support-tickets__message {
+  align-self: flex-start;
+  max-inline-size: 85%;
+}
+
+.support-tickets__message.is-own {
+  align-self: flex-end;
+}
+
+.support-tickets__image img {
+  display: block;
+  max-inline-size: 100%;
+  max-block-size: 220px;
+  border-radius: var(--radius-sm, 12px);
 }

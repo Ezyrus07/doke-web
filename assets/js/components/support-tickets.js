@@ -49,10 +49,10 @@
 
   function dialog(title) {
     document.querySelector('[data-support-dialog]')?.remove();
-    const root_ = node('dialog', 'doke-system-dialog');
+    const root_ = node('dialog', 'doke-system-dialog doke-system-dialog--side');
     root_.dataset.supportDialog = '';
     root_.setAttribute('aria-label', title);
-    const surface = node('section', 'doke-system-dialog__surface doke-system-dialog__surface--wide');
+    const surface = node('section', 'doke-system-dialog__surface');
     const header = node('header', 'doke-system-dialog__header');
     const close = node('button', 'doke-close-button doke-icon-btn doke-icon-btn--flat');
     close.type = 'button';
@@ -85,61 +85,155 @@
 
   const alert_ = (error) => root.DokeDialog?.alert ? root.DokeDialog.alert(error.message, { title: 'Chamados' }) : root.alert(error.message);
 
+  const BUCKET = 'support-attachments';
+  const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+  const POLL_MS = 15000;
+
+  // O arquivo fica na pasta do chamado e de quem envia; o banco confere as duas coisas.
+  async function upload(ticketId, file) {
+    const supabase = await client();
+    const { data } = await supabase.auth.getUser();
+    const path = `${ticketId}/${data?.user?.id}/${crypto.randomUUID()}`;
+    const { error } = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type, upsert: false });
+    if (error) throw new Error('Não foi possível enviar a imagem. Tente novamente.');
+    return path;
+  }
+
+  async function signedUrls(messages) {
+    const paths = messages.map((message) => message.image_path).filter(Boolean);
+    if (!paths.length) return {};
+    const { data } = await (await client()).storage.from(BUCKET).createSignedUrls(paths, 3600);
+    return Object.fromEntries((data || []).map((entry) => [entry.path, entry.signedUrl]));
+  }
+
+  async function bubbles(ticket) {
+    const urls = await signedUrls(ticket.messages);
+    return ticket.messages.map((message) => {
+      // À direita ficam as mensagens do lado de quem está lendo.
+      const own = ticket.mine !== message.from_staff;
+      const entry = node('article', 'support-tickets__message' + (own ? ' is-own' : ''));
+      const author = own && ticket.mine ? 'Você' : message.from_staff ? 'Suporte' : 'Quem abriu';
+      entry.append(node('span', '', `${author} · ${when(message.created_at)}`));
+      if (urls[message.image_path]) {
+        const link = node('a', 'support-tickets__image');
+        link.href = urls[message.image_path];
+        link.target = '_blank';
+        link.rel = 'noopener';
+        const picture = node('img');
+        picture.src = link.href;
+        picture.alt = 'Imagem anexada';
+        link.append(picture);
+        entry.append(link);
+      }
+      if (message.body) entry.append(node('p', '', message.body));
+      return entry;
+    });
+  }
+
   // staff: aberto pela fila do admin, com o botão de encerrar. onChange recarrega a fila.
   async function open(id, { staff = false, onChange } = {}) {
-    const ticket = await call('get_support_ticket', { p_ticket_id: id });
+    const load = () => call('get_support_ticket', { p_ticket_id: id });
+    let ticket = await load();
     const body = dialog(ticket.subject);
+    const status = node('p', 'doke-system-dialog__message');
     const thread = node('div', 'support-tickets__thread');
-    thread.append(...ticket.messages.map((message) => {
-      const entry = node('article', 'support-tickets__message' + (message.from_staff ? ' is-staff' : ''));
-      const author = message.from_staff ? 'Suporte' : ticket.mine ? 'Você' : 'Quem abriu';
-      entry.append(node('span', '', `${author} · ${when(message.created_at)}`), node('p', '', message.body));
-      return entry;
-    }));
-    body.append(node('p', 'doke-system-dialog__message', `${STATUS[ticket.status]} · protocolo ${protocol(ticket.id)}`), thread);
-    thread.scrollTop = thread.scrollHeight;
+    let shown = 0;
+    const paint = async () => {
+      // O texto diz o que se espera de quem está lendo.
+      const waiting = ticket.mine && ticket.status === 'open';
+      status.textContent = `${STATUS[ticket.status]} · protocolo ${protocol(ticket.id)}` +
+        (waiting ? '\nAguardando o suporte. Você recebe uma notificação.' : '');
+      if (ticket.messages.length === shown) return;
+      shown = ticket.messages.length;
+      thread.replaceChildren(...await bubbles(ticket));
+      thread.scrollTop = thread.scrollHeight;
+      thread.querySelectorAll('img').forEach((picture) => picture.addEventListener('load', () => { thread.scrollTop = thread.scrollHeight; }));
+    };
+    body.append(status, thread);
+    await paint();
+
+    // Com o painel aberto, a resposta aparece sozinha.
+    const timer = root.setInterval(async () => {
+      if (!body.isConnected) return root.clearInterval(timer);
+      if (document.hidden) return;
+      try { ticket = await load(); await paint(); } catch {}
+    }, POLL_MS);
     if (ticket.status === 'closed') return;
 
     const form = node('form', 'support-tickets__reply');
     const input = node('textarea', 'doke-system-dialog__input doke-textarea');
     input.rows = 3;
     input.maxLength = 2000;
-    input.required = true;
-    // O texto diz o que se espera de quem está lendo: o suporte responde; quem abriu completa ou responde de volta.
-    const waiting = ticket.mine && ticket.status === 'open';
-    input.placeholder = !ticket.mine ? 'Escreva a resposta' : waiting ? 'Quer acrescentar alguma informação? (opcional)' : 'Responder ao suporte';
+    input.placeholder = !ticket.mine ? 'Escreva a resposta' : ticket.status === 'open' ? 'Acrescentar informação (opcional)' : 'Responder ao suporte';
     input.setAttribute('aria-label', input.placeholder);
     const feedback = node('p', 'doke-system-dialog__message');
     feedback.setAttribute('role', 'status');
+
+    const file = node('input');
+    file.type = 'file';
+    file.accept = IMAGE_TYPES.join(',');
+    file.hidden = true;
+    const attach = button('Anexar imagem', 'tonal', () => file.click());
+    const showFile = () => { attach.textContent = file.files[0] ? 'Remover imagem' : 'Anexar imagem'; feedback.textContent = file.files[0]?.name || ''; };
+    attach.addEventListener('click', (event) => {
+      if (!file.files[0]) return;
+      event.stopImmediatePropagation();
+      file.value = '';
+      showFile();
+    }, { capture: true });
+    file.addEventListener('change', () => {
+      const picked = file.files[0];
+      if (picked && (!IMAGE_TYPES.includes(picked.type) || picked.size > 5 * 1024 * 1024)) {
+        file.value = '';
+        showFile();
+        feedback.textContent = 'Envie uma imagem JPG, PNG ou WebP de até 5 MB.';
+        return;
+      }
+      showFile();
+    });
+
     const actions = node('footer', 'doke-system-dialog__actions');
-    const run = async (control, action, done) => {
+    const run = async (control, action) => {
       control.disabled = true;
-      feedback.textContent = '';
       try {
         await action();
         onChange?.();
-        await done();
+        if (!body.isConnected) return;
+        ticket = await load();
+        await paint();
       } catch (error) {
         feedback.textContent = error.message;
-        control.disabled = false;
       }
+      control.disabled = false;
     };
-    if (staff) actions.append(button('Encerrar chamado', 'outline', async (event) => {
-      const control = event.currentTarget;
-      if (!await root.DokeDialog.confirm('Ninguém mais poderá responder.', { title: 'Encerrar chamado?', confirmText: 'Encerrar' })) return;
-      run(control, () => call('close_support_ticket', { p_ticket_id: id }), () => body.closest('dialog').close());
-    }));
-    const send = node('button', 'doke-btn doke-btn--' + (waiting ? 'tonal' : 'primary'), waiting ? 'Enviar informação' : 'Responder');
+    const send = node('button', 'doke-btn doke-btn--primary', 'Enviar');
     send.type = 'submit';
+    // Sem image_path na resposta, o banco ainda não aceita anexo: o botão não aparece.
+    if (ticket.messages.some((message) => 'image_path' in message)) actions.append(attach);
     actions.append(send);
-    form.append(input, feedback, actions);
+    form.append(input, file, feedback, actions);
     form.addEventListener('submit', (event) => {
       event.preventDefault();
-      if (!input.value.trim()) return input.focus();
-      run(send, () => call('reply_support_ticket', { p_ticket_id: id, p_message: input.value }), () => open(id, { staff, onChange }));
+      const picked = file.files[0];
+      if (!input.value.trim() && !picked) return input.focus();
+      run(send, async () => {
+        const args = { p_ticket_id: id, p_message: input.value };
+        if (picked) args.p_image_path = await upload(id, picked);
+        await call('reply_support_ticket', args);
+        input.value = '';
+        file.value = '';
+        showFile();
+      });
     });
-    if (waiting) body.append(node('p', 'doke-system-dialog__message', 'Aguardando a resposta do suporte. Você recebe uma notificação.'));
     body.append(form);
+    if (staff) form.append(button('Encerrar chamado', 'outline', async (event) => {
+      const control = event.currentTarget;
+      if (!await root.DokeDialog.confirm('Ninguém mais poderá responder.', { title: 'Encerrar chamado?', confirmText: 'Encerrar' })) return;
+      run(control, async () => {
+        await call('close_support_ticket', { p_ticket_id: id });
+        body.closest('dialog').close();
+      });
+    }));
   }
 
   const Doke = root.Doke || (root.Doke = {});
