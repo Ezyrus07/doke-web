@@ -45,3 +45,29 @@ begin
   if (select count(*) from storage.objects where bucket_id = 'support-attachments') <> 1 then raise exception 'equipe nao ve o anexo'; end if;
 end $t$;
 rollback;
+
+-- Chamado encerrado não recebe arquivo, nem do dono nem da equipe.
+begin;
+do $t$
+declare owner_u uuid; staff_u uuid; t uuid; blocked boolean; who uuid;
+begin
+  select u.id into owner_u from public.users u where u.status = 'active' and u.role in ('client', 'professional') order by u.id limit 1;
+  select u.id into staff_u from public.users u where u.status = 'active' and u.role in ('admin', 'moderator', 'support') order by u.id limit 1;
+  delete from public.support_tickets where user_id = owner_u;
+  perform set_config('request.jwt.claims', json_build_object('sub', owner_u, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claim.sub', owner_u::text, true);
+  set local role authenticated;
+  t := public.open_support_ticket('account', 'Assunto', 'Descrição');
+  perform set_config('request.jwt.claims', json_build_object('sub', staff_u, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claim.sub', staff_u::text, true);
+  perform public.close_support_ticket(t);
+  foreach who in array array[staff_u, owner_u] loop
+    perform set_config('request.jwt.claims', json_build_object('sub', who, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', who::text, true);
+    blocked := false;
+    begin insert into storage.objects (bucket_id, name, owner_id) values ('support-attachments', t::text || '/' || who::text || '/00000000-0000-4000-8000-000000000004', who::text);
+    exception when insufficient_privilege then blocked := true; end;
+    if not blocked then raise exception 'enviou em chamado encerrado'; end if;
+  end loop;
+end $t$;
+rollback;
