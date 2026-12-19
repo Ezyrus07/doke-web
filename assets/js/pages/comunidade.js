@@ -356,6 +356,14 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     return 'Não foi possível concluir. Tente novamente.';
   }
 
+  // Quem acaba de entrar lê as regras uma vez. Sem regras, ou se não carregarem, nada aparece: elas seguem no painel.
+  async function showRulesOnEntry(communityId) {
+    const rows = await repository.rules(communityId).catch(() => []);
+    if (!rows?.length || state.room?.id !== communityId) return;
+    const text = rows.map((rule, index) => `${index + 1}. ${rule.title}${rule.body ? `\n${rule.body}` : ''}`).join('\n\n');
+    await window.DokeDialog?.alert(text, { title: `Regras de ${state.room.name}` });
+  }
+
   // Quem abre um link de convite vê o código já preenchido e decide se entra. Guardado na aba para sobreviver ao login.
   const INVITE_KEY = 'kontrat:community-invite';
   function forgetInvite() { window.sessionStorage.removeItem(INVITE_KEY); }
@@ -391,10 +399,12 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     submitting(codeForm, 'Verificando o código…', async () => {
       try {
         const id = await repository.joinByCode(code);
+        const alreadyMember = state.mine.some((item) => item.id === id);
         forgetInvite();
         codeModal.close();
         await refreshListing();
         await openRoom(id);
+        if (!alreadyMember) showRulesOnEntry(id);
       } catch (error) {
         field.setAttribute('aria-invalid', 'true');
         throw error;
@@ -1753,8 +1763,10 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const button = event.currentTarget;
     button.disabled = true;
     try {
-      await repository.joinOpen(state.room.id);
+      const communityId = state.room.id;
+      await repository.joinOpen(communityId);
       await reloadRoom();
+      showRulesOnEntry(communityId);
     } catch (error) {
       console.warn('[DokeCommunity]', error);
       // Banimento feito com a sala já aberta: recarregar mostra o aviso no lugar do botão.

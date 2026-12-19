@@ -13,7 +13,7 @@ check(/#convite=\$\{encodeURIComponent\(code\)\}/.test(js), 'o código vai depoi
 check(/window\.history\.replaceState\(window\.history\.state, '', `\$\{window\.location\.pathname\}\$\{window\.location\.search\}`\)/.test(js), 'o código sai da barra de endereço');
 const open = js.slice(js.indexOf('function openInvite()'), js.indexOf("codeModal?.addEventListener('close'"));
 check(open && !/joinByCode/.test(open), 'abrir o link não entra sozinho na comunidade');
-check(/const id = await repository\.joinByCode\(code\);\s*forgetInvite\(\);/.test(js), 'depois de entrar, o convite é esquecido');
+check(/const id = await repository\.joinByCode\(code\);[\s\S]{0,90}forgetInvite\(\);/.test(js), 'depois de entrar, o convite é esquecido');
 check(/if \(state\.viewer\) forgetInvite\(\);/.test(js), 'sem login, o convite espera a pessoa entrar');
 check(/data-community-room-link-copy/.test(html), 'botão de copiar o link');
 

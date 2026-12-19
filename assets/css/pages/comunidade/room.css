@@ -1172,6 +1172,11 @@ body[data-page="comunidade"] form.community-rules .community-rules__actions {
   box-shadow: 0 -10px 12px #edf4fb;
 }
 
+/* Regras mostradas na entrada vêm numeradas, uma por bloco. */
+body[data-page="comunidade"] [data-doke-system-dialog] .doke-system-dialog__message {
+  white-space: pre-line;
+}
+
 /* Itens do painel: linhas de menu, sem moldura. */
 body[data-page="comunidade"] :is(.community-room__rules-link, .community-room__service-link) {
   justify-content: flex-start;

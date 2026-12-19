@@ -33,6 +33,7 @@ check(/canEditRules = \(\) => can\('manage_rules'\)/.test(js), 'só quem tem a p
 check(/const RULES_MAX = 15/.test(js) && /RULES_MAX = 15/.test(js), 'a tela limita a 15 regras');
 check(/DOKE_COMMUNITY_INVALID_RULES/.test(js), 'o erro de regras inválidas tem mensagem em português');
 check(/setRoomPane\('posts'\);\s*\n\s*paintRoom\(data\)/.test(js) && /page\.dataset\.communityView = 'list';\s*\n\s*setDetails\(false\);\s*\n\s*setRoomPane\('posts'\)/.test(js), 'abrir ou fechar a sala volta para as publicações');
+check((js.match(/showRulesOnEntry\((id|communityId)\);/g) || []).length === 2 && /if \(!alreadyMember\) showRulesOnEntry/.test(js), 'as regras aparecem a quem acaba de entrar, pelo botão ou pelo código');
 check(!/localStorage/.test(js.slice(js.indexOf('Regras: todos que veem'), js.indexOf("find('[data-community-sidebar-back]')"))), 'as regras não usam o armazenamento do aparelho');
 check(!/→|←/.test(html.slice(html.indexOf('data-community-room-rules'), html.indexOf('data-community-room-details'))), 'sem setas de texto nos botões');
 
