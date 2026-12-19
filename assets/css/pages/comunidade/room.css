@@ -682,10 +682,6 @@ body[data-page="comunidade"] .community-room__post[data-mine] .community-room__b
 }
 
 /* Editando, o balão ocupa a coluna: o campo não pode encolher junto com o texto. */
-body[data-page="comunidade"] .community-room__bubble:has(.community-room__post-edit) {
-  inline-size: 100%;
-}
-
 body[data-page="comunidade"] .community-room__post header strong {
   color: #143b68;
   font-size: .75rem;
@@ -892,17 +888,6 @@ body[data-page="comunidade"] .community-room__reply .doke-composer-draft__meta s
 body[data-page="comunidade"] .community-room__edited {
   color: var(--community-muted, #5b6472);
   font-size: .72rem;
-}
-
-body[data-page="comunidade"] .community-room__post-edit {
-  display: grid;
-  gap: 8px;
-}
-
-body[data-page="comunidade"] .community-room__post-edit-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 
 body[data-page="comunidade"] .community-room__comments {

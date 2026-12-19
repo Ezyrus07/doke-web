@@ -699,13 +699,6 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     ? `<a class="community-room__image" href="${escapeHtml(row.image_url)}" rel="noopener" target="_blank"><img alt="Imagem da publicação" loading="lazy" src="${escapeHtml(row.image_url)}"></a><a data-community-post-download download hidden href="${escapeHtml(`${row.image_url}${row.image_url.includes('?') ? '&' : '?'}download=imagem`)}"></a>`
     : '');
 
-  const closePostEdit = (form) => {
-    const post = form.closest('[data-community-post-id]');
-    form.remove();
-    post.querySelector('[data-community-post-body]').hidden = false;
-    post.querySelector('[data-community-post-edit]')?.focus();
-  };
-
   // Como no Mensagens: a conversa abre no fim, com a publicação mais recente junto da caixa de escrever.
   // No computador rola a própria conversa; no celular, a área da página.
   const scroller = () => {
@@ -1757,7 +1750,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   }, { signal });
 
   // @menções: ao digitar @ num campo de publicação, edição ou comentário, sugere até cinco membros.
-  const MENTION_FIELDS = '[data-community-post-form] textarea, [data-community-post-edit-form] textarea, [data-community-comment-form] input';
+  const MENTION_FIELDS = '[data-community-post-form] textarea, .doke-chat-dialog__compose textarea, [data-community-comment-form] input';
   const mentionList = document.createElement('div');
   mentionList.className = 'community-room__mentions';
   mentionList.setAttribute('role', 'listbox');
@@ -1785,11 +1778,11 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     field.setSelectionRange(before.length, before.length);
     field.dispatchEvent(new Event('input', { bubbles: true }));
   };
-  roomView.addEventListener('input', (event) => {
+  const onMentionInput = (event) => {
     if (event.target.matches(MENTION_FIELDS)) suggestMentions(event.target);
-  }, { signal });
+  };
   // Na captura: com a lista aberta, Enter, Tab, setas e Esc são dela, não do formulário.
-  roomView.addEventListener('keydown', (event) => {
+  const onMentionKey = (event) => {
     if (!mentionField || event.target !== mentionField) return;
     const options = [...mentionList.children];
     const current = options.findIndex((option) => option.getAttribute('aria-selected') === 'true');
@@ -1805,7 +1798,13 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     }
     event.preventDefault();
     event.stopPropagation();
-  }, { capture: true, signal });
+  };
+  // A sala e a janela de editar (que fica fora dela) usam as mesmas sugestões.
+  function bindMentions(root) {
+    root.addEventListener('input', onMentionInput, { signal });
+    root.addEventListener('keydown', onMentionKey, { capture: true, signal });
+  }
+  bindMentions(roomView);
   // O toque na sugestão não pode tirar o foco (e o teclado do celular) do campo.
   mentionList.addEventListener('pointerdown', (event) => event.preventDefault(), { signal });
   mentionList.addEventListener('click', (event) => {
@@ -2486,59 +2485,29 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     closeReplyForm(form);
   }, { signal });
 
-  // Editar no próprio balão: o texto vira um campo com Salvar e Cancelar.
-  roomNode('[data-community-room-posts]').addEventListener('click', (event) => {
+  // Editar na mesma janela do Mensagens. As @menções valem dentro dela também.
+  roomNode('[data-community-room-posts]').addEventListener('click', async (event) => {
     const post = event.target.closest('[data-community-post-id]');
-    if (!post) return;
-    const cancel = event.target.closest('[data-community-post-edit-cancel]');
-    if (cancel) { closePostEdit(cancel.closest('form')); return; }
-    if (!event.target.closest('[data-community-post-edit]') || post.querySelector('[data-community-post-edit-form]')) return;
+    if (!post || !event.target.closest('[data-community-post-edit]')) return;
     const row = state.posts.find((item) => item.id === post.dataset.communityPostId);
-    const body = post.querySelector('[data-community-post-body]');
-    body.insertAdjacentHTML('afterend', `
-      <form class="community-room__post-edit" data-community-post-edit-form novalidate>
-        <textarea aria-label="Texto da publicação" class="doke-textarea" maxlength="2000" name="body" rows="3">${escapeHtml(row.body)}</textarea>
-        <p class="community-entry-feedback" data-community-post-edit-feedback hidden role="alert"></p>
-        <div class="community-room__post-edit-actions">
-          <button class="doke-btn doke-btn--primary" type="submit">Salvar</button>
-          <button class="doke-btn doke-btn--ghost" data-community-post-edit-cancel type="button">Cancelar</button>
-        </div>
-      </form>`);
-    body.hidden = true;
-    const field = post.querySelector('[data-community-post-edit-form] textarea');
-    field.focus();
-    field.setSelectionRange(field.value.length, field.value.length);
-  }, { signal });
-  roomNode('[data-community-room-posts]').addEventListener('keydown', (event) => {
-    const form = event.target.closest('[data-community-post-edit-form]');
-    if (!form || event.key !== 'Escape') return;
-    event.stopPropagation();
-    closePostEdit(form);
-  }, { signal });
-  roomNode('[data-community-room-posts]').addEventListener('submit', async (event) => {
-    const form = event.target.closest('[data-community-post-edit-form]');
-    if (!form) return;
-    event.preventDefault();
-    const post = form.closest('[data-community-post-id]');
-    const row = state.posts.find((item) => item.id === post.dataset.communityPostId);
-    const submit = form.querySelector('[type="submit"]');
-    const feedback = form.querySelector('[data-community-post-edit-feedback]');
-    const body = form.elements.body.value.trim();
-    const fail = (message) => { feedback.textContent = message; feedback.hidden = false; };
-    if (!row || submit.disabled) return;
-    if (body === row.body) { closePostEdit(form); return; }
-    if (!body) { fail('A publicação não pode ficar vazia.'); return; }
-    submit.disabled = true;
-    try {
-      await repository.editPost(row.id, body);
-      row.body = body;
-      row.edited_at = new Date().toISOString();
-      paintPosts(state.posts, state.room, { more: !roomNode('[data-community-room-posts-more]').hidden });
-    } catch (error) {
-      console.warn('[DokeCommunity] editar publicação', error);
-      fail(friendlyError(error));
-      submit.disabled = false;
-    }
+    if (!row) return;
+    await window.DokeChatDialog.editMessage({
+      value: row.body,
+      time: new Date(row.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+      submit: async (body) => {
+        await repository.editPost(row.id, body);
+        row.body = body;
+        row.edited_at = new Date().toISOString();
+        paintPosts(state.posts, state.room, { more: !roomNode('[data-community-room-posts-more]').hidden });
+        return true;
+      },
+      errorText: friendlyError,
+      onMount: (dialog) => {
+        bindMentions(dialog);
+        signal.addEventListener('abort', () => dialog.remove(), { once: true });
+      }
+    });
+    closeMentions();
   }, { signal });
 
   roomNode('[data-community-room-posts]').addEventListener('submit', async (event) => {

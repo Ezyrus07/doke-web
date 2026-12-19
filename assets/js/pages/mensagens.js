@@ -4901,7 +4901,7 @@
         if (!message) return;
         if (action === 'reply') setReplyPreview(message);
         if (action === 'edit' && message.mine && message.type === 'text') {
-          const nextText = await window.DokeChatDialog.askText({ title: 'Editar mensagem', value: getMessageText(message) });
+          const nextText = await window.DokeChatDialog.editMessage({ value: getMessageText(message), time: message.time || '' });
           if (nextText && nextText.trim() && nextText.trim() !== getMessageText(message)) {
             ensureMessageAdvancedState(message);
             message.editHistory.push({ text: getMessageText(message), editedAt: new Date().toLocaleString('pt-BR') });

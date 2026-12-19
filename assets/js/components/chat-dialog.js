@@ -10,7 +10,7 @@
 
   // Resolve com o valor de collect() ao confirmar, com o id da opção escolhida, ou com null ao fechar.
   // Com submit, a janela fica aberta e ocupada até gravar; se falhar, mostra o erro sem perder o que foi preenchido.
-  const open = ({ title, bodyHtml, confirmText = '', cancelText = 'Cancelar', collect = null, size = 'compact', submit = null, busyText = 'Enviando...', errorText = 'Não foi possível enviar. Tente novamente.' }) => new Promise((resolve) => {
+  const open = ({ title, bodyHtml, confirmText = '', cancelText = 'Cancelar', collect = null, size = 'compact', submit = null, busyText = 'Enviando...', errorText = 'Não foi possível enviar. Tente novamente.', onMount = null }) => new Promise((resolve) => {
     document.querySelector('[data-doke-chat-dialog]')?.remove();
     const previousFocus = document.activeElement;
     const dialog = document.createElement('div');
@@ -34,6 +34,7 @@
     };
     const confirmValue = async () => {
       const value = collect ? collect(dialog) : true;
+      if (dialog.querySelector('[data-dialog-confirm]')?.disabled) return;
       if (!submit) { finish(value); return; }
       const button = dialog.querySelector('[data-dialog-confirm]');
       if (button.disabled) return;
@@ -42,7 +43,9 @@
       error.hidden = true;
       button.disabled = true;
       button.setAttribute('aria-busy', 'true');
-      button.textContent = busyText;
+      // Botão só com ícone continua com o ícone; o texto ocupado é para os botões escritos.
+      const idle = button.innerHTML;
+      if (!button.classList.contains('doke-icon-btn')) button.textContent = busyText;
       try {
         const result = await submit(value);
         busy = false;
@@ -50,11 +53,11 @@
       } catch (failure) {
         console.warn('[DokeChatDialog]', failure);
         busy = false;
-        error.textContent = errorText;
+        error.textContent = typeof errorText === 'function' ? errorText(failure) : errorText;
         error.hidden = false;
         button.disabled = false;
         button.removeAttribute('aria-busy');
-        button.textContent = confirmText;
+        button.innerHTML = idle;
       }
     };
     dialog.addEventListener('click', (event) => {
@@ -67,6 +70,7 @@
     dialog.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') { event.stopPropagation(); if (!busy) finish(null); return; }
       if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && collect) { event.preventDefault(); if (!busy) confirmValue(); return; }
+      if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.target.matches('[data-dialog-enter]')) { event.preventDefault(); if (!busy) confirmValue(); return; }
       if (event.key !== 'Tab') return;
       const focusable = Array.from(dialog.querySelectorAll('button, textarea, input, [tabindex]:not([tabindex="-1"])')).filter((node) => !node.disabled);
       if (!focusable.length) return;
@@ -76,6 +80,7 @@
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     });
     (dialog.querySelector('textarea, input, [data-dialog-option]') || dialog.querySelector('[data-dialog-confirm], [data-dialog-close]'))?.focus({ preventScroll: true });
+    if (onMount) onMount(dialog);
   });
 
   const askText = ({ title, value = '', confirmText = 'Salvar', maxLength = 2000, label = 'Mensagem' }) => open({
@@ -83,6 +88,29 @@
     confirmText,
     bodyHtml: `<textarea class="doke-chat-dialog__text" rows="4" maxlength="${Number(maxLength) || 2000}" aria-label="${escapeHtml(label)}">${escapeHtml(value)}</textarea>`,
     collect: (dialog) => dialog.querySelector('textarea')?.value || ''
+  });
+
+  // Editar mensagem, no Mensagens e nas Comunidades: o balão original em cima, o campo e o ✓ embaixo.
+  // Sem submit, resolve com o texto novo; com submit, grava antes de fechar. Fechar resolve null.
+  const editMessage = ({ value = '', time = '', title = 'Editar mensagem', maxLength = 2000, submit = null, errorText, onMount = null }) => open({
+    title,
+    submit,
+    errorText,
+    bodyHtml: `<div class="doke-chat-dialog__preview"><p class="doke-chat-dialog__bubble">${escapeHtml(value)}${time ? `<time>${escapeHtml(time)}</time>` : ''}</p></div>
+      <form class="doke-chat-dialog__compose" novalidate>
+        <textarea class="doke-chat-dialog__text" data-dialog-enter rows="1" maxlength="${Number(maxLength) || 2000}" aria-label="Mensagem">${escapeHtml(value)}</textarea>
+        <button class="doke-btn doke-btn--primary doke-icon-btn" type="button" data-dialog-confirm aria-label="Salvar" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+      </form>`,
+    collect: (dialog) => dialog.querySelector('textarea').value.trim(),
+    onMount: (dialog) => {
+      const field = dialog.querySelector('textarea');
+      const button = dialog.querySelector('[data-dialog-confirm]');
+      // O ✓ só libera quando há um texto diferente e não vazio.
+      field.addEventListener('input', () => { if (!button.hasAttribute('aria-busy')) button.disabled = !field.value.trim() || field.value.trim() === value.trim(); });
+      dialog.querySelector('form').addEventListener('submit', (event) => event.preventDefault());
+      field.setSelectionRange(field.value.length, field.value.length);
+      if (onMount) onMount(dialog);
+    }
   });
 
   const chooseOne = ({ title, options = [], emptyText = 'Nenhuma opção disponível.' }) => open({
@@ -108,5 +136,5 @@
       : `<p class="doke-chat-dialog__empty">${escapeHtml(emptyText)}</p>`
   });
 
-  window.DokeChatDialog = Object.freeze({ open, askText, chooseOne, confirm, showEntries });
+  window.DokeChatDialog = Object.freeze({ open, askText, chooseOne, confirm, showEntries, editMessage });
 })();
