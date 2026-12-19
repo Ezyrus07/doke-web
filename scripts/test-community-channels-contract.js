@@ -25,7 +25,7 @@ check(/data-community-channels-manage-item hidden/.test(html), 'Gerenciar canais
 check(/data-community-open-channels hidden/.test(html), 'celular e tablet gerenciam canais pelos detalhes, escondido por padrão');
 check(/data-community-room-readonly hidden/.test(html), 'existe o aviso de canal só leitura');
 check(/data-community-channel-new/.test(html) && /maxlength="30"/.test(html), 'o nome do canal tem no máximo 30 letras');
-check(/disabled type="button"><span aria-hidden="true">#<\/span>Eventos<small>em breve<\/small>/.test(html), 'Eventos continua "em breve"');
+check(/data-community-sidebar-events/.test(html), 'Eventos tem sala própria');
 check(!/→|←/.test(html.slice(html.indexOf('data-community-room-channels'), html.indexOf('data-community-room-details'))), 'sem setas de texto nos botões');
 
 // Tela.

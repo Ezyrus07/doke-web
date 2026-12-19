@@ -328,6 +328,9 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     if (/DOKE_COMMUNITY_ROLE_LIMIT/.test(text)) return 'Cada comunidade pode ter até 10 cargos.';
     if (/DOKE_COMMUNITY_ROLE_EXISTS/.test(text)) return 'Já existe um cargo com esse nome.';
     if (/DOKE_COMMUNITY_INVALID_ROLE_DATA/.test(text)) return 'O nome do cargo precisa ter de 2 a 24 letras.';
+    if (/DOKE_COMMUNITY_INVALID_EVENT/.test(text)) return 'Informe um título de 3 a 80 letras e uma data que ainda vai acontecer.';
+    if (/DOKE_COMMUNITY_EVENT_LIMIT/.test(text)) return 'A comunidade já tem 30 eventos marcados.';
+    if (/DOKE_COMMUNITY_EVENT_GONE/.test(text)) return 'Esse evento não está mais disponível.';
     if (/DOKE_COMMUNITY_BLOCKED_LINK/.test(text)) return 'Esta comunidade não aceita links.';
     if (/DOKE_COMMUNITY_BLOCKED_WORD/.test(text)) return 'Seu texto tem uma palavra que esta comunidade não aceita.';
     if (/DOKE_COMMUNITY_INVALID_FILTER/.test(text)) return 'Cada palavra precisa ter de 2 a 40 letras, e a lista vai até 50.';
@@ -1056,6 +1059,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     logManageItem.hidden = !seesLog;
     drawerLogButton.hidden = !seesLog;
     sidebarLog?.setAttribute('aria-current', pane === 'log' ? 'page' : 'false');
+    sidebarEvents?.setAttribute('aria-current', pane === 'events' ? 'page' : 'false');
     reportsCount.hidden = !state.reports.length;
     reportsCount.textContent = state.reports.length >= 50 ? '50+' : String(state.reports.length);
     sidebarReports?.setAttribute('aria-current', pane === 'reports' ? 'page' : 'false');
@@ -1064,7 +1068,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     drawerChannelsButton.hidden = !manager;
     sidebarChannels?.setAttribute('aria-current', pane === 'channels' ? 'page' : 'false');
     const channel = currentChannel();
-    channelLabel.textContent = pane === 'rules' ? 'Regras' : pane === 'channels' ? 'Canais' : pane === 'roles' ? 'Cargos' : pane === 'reports' ? 'Denúncias' : pane === 'log' ? 'Registro' : (channel?.name || 'Publicações');
+    channelLabel.textContent = pane === 'rules' ? 'Regras' : pane === 'channels' ? 'Canais' : pane === 'roles' ? 'Cargos' : pane === 'reports' ? 'Denúncias' : pane === 'log' ? 'Registro' : pane === 'events' ? 'Eventos' : (channel?.name || 'Publicações');
     // Só leitura: quem não gerencia vê o aviso no lugar da caixa de escrever. O servidor também recusa.
     const member = !!state.room?.is_member;
     const locked = !!channel?.read_only && !can('post_read_only');
@@ -1175,6 +1179,130 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     }
   }
 
+  // Eventos: quem modera cria, edita e exclui; membro confirma presença. O banco confere tudo.
+  const sidebarEvents = find('[data-community-sidebar-events]');
+  const eventsList = roomNode('[data-community-events-list]');
+  const eventsEmpty = roomNode('[data-community-events-empty]');
+  const eventsNew = roomNode('[data-community-events-new]');
+  const eventsEditor = roomNode('[data-community-events-editor]');
+  const eventForm = roomNode('[data-community-events-form]');
+  let eventRows = [];
+  let eventsToken = 0;
+  let editingEvent = '';
+  const setEventsFeedback = (message) => {
+    const node = roomNode('[data-community-events-feedback]');
+    node.textContent = message;
+    node.hidden = !message;
+  };
+  const eventWhen = (value) => new Date(value).toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+  // O campo datetime-local trabalha no horário do aparelho.
+  const localInput = (value) => {
+    const date = new Date(value);
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  };
+  const showEventForm = (row = null, open = !!row) => {
+    eventForm.reset();
+    editingEvent = row?.id || '';
+    eventsEditor.hidden = !open;
+    eventsNew.hidden = open || !can('moderate_posts');
+    if (row) {
+      eventForm.elements.title.value = row.title;
+      eventForm.elements.starts_at.value = localInput(row.starts_at);
+      eventForm.elements.place.value = row.place;
+      eventForm.elements.description.value = row.description;
+    }
+    if (open) eventForm.elements.title.focus();
+  };
+  function paintEvents() {
+    const member = !!state.room?.is_member;
+    const manager = can('moderate_posts');
+    eventsList.innerHTML = eventRows.map((row) => `
+      <li class="community-events__row" data-event-id="${escapeHtml(row.id)}">
+        <strong>${escapeHtml(row.title)}</strong>
+        <time datetime="${escapeHtml(row.starts_at)}">${escapeHtml(eventWhen(row.starts_at))}</time>
+        ${row.place ? `<span>${escapeHtml(row.place)}</span>` : ''}
+        ${row.description ? `<p>${escapeHtml(row.description)}</p>` : ''}
+        <small class="community-events__hint">${row.going_count} ${row.going_count === 1 ? 'pessoa vai' : 'pessoas vão'}</small>
+        <div class="community-events__actions">
+          ${member ? `<button class="doke-btn doke-btn--${row.going_by_me ? 'outline' : 'primary'}" aria-pressed="${row.going_by_me ? 'true' : 'false'}" data-event-going type="button">${row.going_by_me ? 'Não vou mais' : 'Vou'}</button>` : ''}
+          ${manager ? '<button class="doke-btn doke-btn--ghost" data-event-edit type="button">Editar</button><button class="doke-btn doke-btn--ghost" data-event-delete type="button">Excluir</button>' : ''}
+        </div>
+      </li>`).join('');
+    eventsEmpty.hidden = eventRows.length > 0;
+  }
+  async function loadEvents({ keep = false } = {}) {
+    const id = state.room?.id;
+    if (!id) return;
+    const token = ++eventsToken;
+    if (!keep) {
+      eventRows = [];
+      eventsList.innerHTML = '';
+      eventsEmpty.hidden = true;
+      setEventsFeedback('');
+      showEventForm();
+      showLoad('events', 'loading');
+    }
+    try {
+      const rows = await repository.events(id);
+      if (token !== eventsToken || state.room?.id !== id) return;
+      eventRows = rows;
+      showLoad('events');
+      paintEvents();
+    } catch (error) {
+      console.warn('[DokeCommunity] eventos', error);
+      if (token === eventsToken && state.room?.id === id) showLoad('events', 'error', 'Não foi possível carregar os eventos.');
+    }
+  }
+  eventsNew.addEventListener('click', () => showEventForm(null, true), { signal });
+  roomNode('[data-community-events-cancel]').addEventListener('click', () => { setEventsFeedback(''); showEventForm(); }, { signal });
+  eventForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const fields = eventForm.elements;
+    const title = fields.title.value.trim();
+    const starts = new Date(fields.starts_at.value);
+    if (title.length < 3 || Number.isNaN(starts.getTime()) || starts <= new Date()) {
+      setEventsFeedback(friendlyError(new Error('DOKE_COMMUNITY_INVALID_EVENT')));
+      return;
+    }
+    const submit = eventForm.querySelector('[type="submit"]');
+    submit.disabled = true;
+    try {
+      await repository.saveEvent(state.room.id, editingEvent, { title, startsAt: starts.toISOString(), place: fields.place.value.trim(), description: fields.description.value.trim() });
+      setEventsFeedback('');
+      showEventForm();
+      await loadEvents({ keep: true });
+    } catch (error) {
+      console.warn('[DokeCommunity] eventos', error);
+      setEventsFeedback(friendlyError(error));
+    } finally {
+      submit.disabled = false;
+    }
+  }, { signal });
+  eventsList.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-event-going], [data-event-edit], [data-event-delete]');
+    const row = eventRows.find((item) => item.id === button?.closest('[data-event-id]')?.dataset.eventId);
+    if (!row) return;
+    if (button.matches('[data-event-edit]')) { setEventsFeedback(''); showEventForm(row); return; }
+    button.disabled = true;
+    try {
+      if (button.matches('[data-event-delete]')) {
+        const confirmed = await window.DokeDialog?.confirm('O evento e as confirmações de presença somem para todos.', { title: 'Excluir este evento?', confirmText: 'Excluir', danger: true });
+        if (!confirmed) return;
+        await repository.deleteEvent(row.id);
+        if (editingEvent === row.id) showEventForm();
+      } else {
+        await repository.attendEvent(row.id, !row.going_by_me);
+      }
+      setEventsFeedback('');
+      await loadEvents({ keep: true });
+    } catch (error) {
+      console.warn('[DokeCommunity] eventos', error);
+      setEventsFeedback(friendlyError(error));
+    } finally {
+      button.disabled = false;
+    }
+  }, { signal });
+
   function setRoomPane(pane) {
     const rules = pane === 'rules';
     roomView.dataset.communityRoomPane = pane;
@@ -1185,6 +1313,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     if (pane === 'roles') { setDetails(false); setRoomFeedback(''); setRolesFeedback(''); }
     if (pane === 'reports') { setDetails(false); setRoomFeedback(''); setReportsFeedback(''); }
     if (pane === 'log') { setDetails(false); setRoomFeedback(''); loadLog(); }
+    if (pane === 'events') { setDetails(false); setRoomFeedback(''); loadEvents(); }
     if (!rules) return;
     setDetails(false);
     setRoomFeedback('');
@@ -1285,6 +1414,9 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   sidebarChannels?.addEventListener('click', () => setRoomPane('channels'), { signal });
   sidebarReports?.addEventListener('click', () => setRoomPane('reports'), { signal });
   drawerReportsButton?.addEventListener('click', () => setRoomPane('reports'), { signal });
+  sidebarEvents?.addEventListener('click', () => setRoomPane('events'), { signal });
+  find('[data-community-open-events]')?.addEventListener('click', () => setRoomPane('events'), { signal });
+  roomNode('[data-community-events-back]')?.addEventListener('click', () => setRoomPane('posts'), { signal });
   sidebarLog?.addEventListener('click', () => setRoomPane('log'), { signal });
   drawerLogButton?.addEventListener('click', () => setRoomPane('log'), { signal });
   roomNode('[data-community-log-back]')?.addEventListener('click', () => setRoomPane('posts'), { signal });
@@ -1545,6 +1677,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     rules: () => loadRules(),
     reports: () => reloadRoom(),
     log: () => loadLog(),
+    events: () => loadEvents(),
     roles: () => reloadRoom()
   };
   roomView.addEventListener('click', async (event) => {

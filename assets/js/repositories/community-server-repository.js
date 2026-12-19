@@ -93,6 +93,12 @@
   const myPermissions = (communityId) => call('my_community_permissions', { p_community_id: communityId });
   const myBan = (communityId) => call('my_community_ban', { p_community_id: communityId });
   const reports = async (communityId) => withImageUrls(await call('list_community_reports', { p_community_id: communityId }));
+  const events = async (communityId) => (await call('list_community_events', { p_community_id: communityId })) || [];
+  const saveEvent = (communityId, eventId, { title, startsAt, place, description }) => call('save_community_event', {
+    p_community_id: communityId, p_event_id: eventId || null, p_title: title, p_starts_at: startsAt, p_place: place, p_description: description
+  });
+  const deleteEvent = (eventId) => call('delete_community_event', { p_event_id: eventId });
+  const attendEvent = (eventId, going) => call('attend_community_event', { p_event_id: eventId, p_going: going });
   const modLog = async (communityId) => (await call('list_community_mod_log', { p_community_id: communityId })) || [];
   const resolveReport = (reportId, hide) => call('resolve_community_report', { p_report_id: reportId, p_hide: hide });
   const roles = (communityId) => call('list_community_roles', { p_community_id: communityId });
@@ -185,7 +191,7 @@
   const removeComment = (commentId) => call('delete_community_comment', { p_comment_id: commentId });
 
   root.DokeCommunityRepository = Object.freeze({
-    viewerId, list, coverProblem, setCover, create, joinByCode, joinOpen, leave, members, posts, myPermissions, myBan, reports, resolveReport, modLog, roles, createRole, updateRole, deleteRole, assignRole, channels, createChannel, updateChannel, deleteChannel, publish, vote, setPreference, editPost, removePost, inviteCode,
+    viewerId, list, coverProblem, setCover, create, joinByCode, joinOpen, leave, members, posts, myPermissions, myBan, reports, resolveReport, modLog, events, saveEvent, deleteEvent, attendEvent, roles, createRole, updateRole, deleteRole, assignRole, channels, createChannel, updateChannel, deleteChannel, publish, vote, setPreference, editPost, removePost, inviteCode,
     removeMember, setRole, rotateCode, bans, unban, update, remove, reportPost, transfer, pinPost, toggleLike, addComment, comments, removeComment,
     rules, saveRules, filters, saveFilters
   });

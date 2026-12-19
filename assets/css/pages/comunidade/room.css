@@ -928,7 +928,7 @@ body[data-page="comunidade"] .community-room__pinned {
 }
 
 /* Regras da comunidade: o painel ocupa o lugar da lista de publicações enquanto a sala Regras está aberta. */
-body[data-page="comunidade"] :is(.community-room__rules, .community-room__channels, .community-room__roles, .community-room__reports, .community-room__log) {
+body[data-page="comunidade"] :is(.community-room__rules, .community-room__channels, .community-room__roles, .community-room__reports, .community-room__log, .community-room__events) {
   display: none;
   min-block-size: 0;
   min-inline-size: 0;
@@ -939,11 +939,12 @@ body[data-page="comunidade"] .community-room[data-community-room-pane="rules"] .
 body[data-page="comunidade"] .community-room[data-community-room-pane="channels"] .community-room__channels,
 body[data-page="comunidade"] .community-room[data-community-room-pane="roles"] .community-room__roles,
 body[data-page="comunidade"] .community-room[data-community-room-pane="reports"] .community-room__reports,
-body[data-page="comunidade"] .community-room[data-community-room-pane="log"] .community-room__log {
+body[data-page="comunidade"] .community-room[data-community-room-pane="log"] .community-room__log,
+body[data-page="comunidade"] .community-room[data-community-room-pane="events"] .community-room__events {
   display: block;
 }
 
-body[data-page="comunidade"] .community-room:is([data-community-room-pane="rules"], [data-community-room-pane="channels"], [data-community-room-pane="roles"], [data-community-room-pane="reports"], [data-community-room-pane="log"]) .community-room__main {
+body[data-page="comunidade"] .community-room:is([data-community-room-pane="rules"], [data-community-room-pane="channels"], [data-community-room-pane="roles"], [data-community-room-pane="reports"], [data-community-room-pane="log"], [data-community-room-pane="events"]) .community-room__main {
   display: none;
 }
 
@@ -1057,11 +1058,12 @@ body[data-page="comunidade"] .community-room__rules-link {
   body[data-page="comunidade"] .community-roles__back,
   body[data-page="comunidade"] .community-reports__back,
   body[data-page="comunidade"] .community-log__back,
+  body[data-page="comunidade"] .community-events__back,
   body[data-page="comunidade"] .community-room__rules-link {
     display: none;
   }
 
-  body[data-page="comunidade"] :is(.community-rules__title, .community-channels__title, .community-roles__title, .community-reports__title, .community-log__title) {
+  body[data-page="comunidade"] :is(.community-rules__title, .community-channels__title, .community-roles__title, .community-reports__title, .community-log__title, .community-events__title) {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
@@ -1079,20 +1081,20 @@ body[data-page="comunidade"] .community-room__rules-link {
 }
 
 /* Canais: o painel de gerenciamento ocupa o lugar da lista de publicações, como o das regras. */
-body[data-page="comunidade"] :is(.community-channels, .community-roles, .community-reports, .community-log, .community-automod) {
+body[data-page="comunidade"] :is(.community-channels, .community-roles, .community-reports, .community-log, .community-automod, .community-events) {
   display: grid;
   gap: 16px;
   max-inline-size: 720px;
   padding: clamp(14px, 2vw, 24px);
 }
 
-body[data-page="comunidade"] :is(.community-channels__title, .community-roles__title, .community-reports__title, .community-log__title, .community-automod__title) {
+body[data-page="comunidade"] :is(.community-channels__title, .community-roles__title, .community-reports__title, .community-log__title, .community-events__title, .community-automod__title) {
   margin: 0;
   color: #143b68;
   font-size: 1.125rem;
 }
 
-body[data-page="comunidade"] :is(.community-channels__list, .community-roles__list, .community-reports__list, .community-log__list) {
+body[data-page="comunidade"] :is(.community-channels__list, .community-roles__list, .community-reports__list, .community-log__list, .community-events__list) {
   display: grid;
   gap: 10px;
   margin: 0;
@@ -1100,7 +1102,7 @@ body[data-page="comunidade"] :is(.community-channels__list, .community-roles__li
   list-style: none;
 }
 
-body[data-page="comunidade"] :is(.community-channels__row, .community-roles__row, .community-reports__row, .community-log__row) {
+body[data-page="comunidade"] :is(.community-channels__row, .community-roles__row, .community-reports__row, .community-log__row, .community-events__row) {
   display: grid;
   gap: 10px;
   padding: 14px 16px;
@@ -1116,18 +1118,33 @@ body[data-page="comunidade"] :is(.community-channels__check, .community-roles__c
   font-size: .9375rem;
 }
 
-body[data-page="comunidade"] :is(.community-channels__hint, .community-roles__hint, .community-reports__hint, .community-log__hint, .community-automod__hint) {
+body[data-page="comunidade"] :is(.community-channels__hint, .community-roles__hint, .community-reports__hint, .community-log__hint, .community-events__hint, .community-automod__hint) {
   margin: 0;
   color: var(--community-muted, #5b6472);
   font-size: .8125rem;
   line-height: 1.4;
 }
 
-body[data-page="comunidade"] :is(.community-channels__actions, .community-roles__actions, .community-reports__actions, .community-log__actions, .community-automod__actions) {
+body[data-page="comunidade"] :is(.community-channels__actions, .community-roles__actions, .community-reports__actions, .community-log__actions, .community-events__actions, .community-automod__actions) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+}
+
+body[data-page="comunidade"] .community-events__row :is(strong, time, span, p) {
+  margin: 0;
+  color: #143b68;
+  overflow-wrap: anywhere;
+}
+
+body[data-page="comunidade"] .community-events__row p {
+  white-space: pre-line;
+}
+
+body[data-page="comunidade"] .community-events__form {
+  display: grid;
+  gap: 12px;
 }
 
 body[data-page="comunidade"] .community-room__readonly {
@@ -1165,7 +1182,7 @@ body[data-page="comunidade"] .community-room__drawer-channels ul {
 }
 
 @media (max-width: 1023px) {
-  body[data-page="comunidade"] :is(.community-channels__actions, .community-roles__actions, .community-reports__actions, .community-log__actions) .doke-btn {
+  body[data-page="comunidade"] :is(.community-channels__actions, .community-roles__actions, .community-reports__actions, .community-log__actions, .community-events__actions) .doke-btn {
     min-block-size: 44px;
   }
 }
@@ -1222,7 +1239,7 @@ body[data-page="comunidade"] .community-reports__reason {
   overflow-wrap: anywhere;
 }
 
-body[data-page="comunidade"] :is(.community-reports__empty, .community-log__empty) {
+body[data-page="comunidade"] :is(.community-reports__empty, .community-log__empty, .community-events__empty) {
   margin: 0;
   color: var(--community-muted, #5b6472);
 }
