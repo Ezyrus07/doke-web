@@ -509,10 +509,16 @@ window.DokeInitCommunity = function DokeInitCommunity() {
        <button class="doke-btn doke-btn--link" data-community-post-comments type="button">${commentLabel(row)}</button>`
     : `<span>${row.like_count || 0} curtidas</span><span>${row.comment_count || 0} comentários</span>`);
 
+  // Só é destacado o @ de quem está na lista de membros: é quem o banco avisa.
+  const mentionHtml = (text) => escapeHtml(text).replace(/(^|[^a-z0-9._@])@([a-z0-9][a-z0-9._]{1,28}[a-z0-9])/gi, (found, before, handle) => (
+    state.members.some((member) => member.username === handle.toLowerCase())
+      ? `${before}<strong class="community-room__mention">@${handle}</strong>`
+      : found));
+
   const commentHtml = (row, item) => `
     <div class="community-room__comment" data-community-comment-id="${escapeHtml(row.id)}">
       <strong>${escapeHtml(personName(row))}</strong>
-      <span>${escapeHtml(row.body)}</span>
+      <span>${mentionHtml(row.body)}</span>
       ${item.is_member ? '<button class="doke-btn doke-btn--link" data-community-comment-reply type="button">Responder</button>' : ''}
       ${(row.author_id === state.viewer || can('moderate_posts')) ? '<button class="doke-btn doke-btn--link" data-community-comment-remove type="button">Apagar</button>' : ''}
     </div>`;
@@ -601,7 +607,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
           <time datetime="${escapeHtml(row.created_at)}">${escapeHtml(formatDate(row.created_at))}</time>
           ${row.edited_at ? '<span class="community-room__edited">editada</span>' : ''}
         </header>
-        <p data-community-post-body>${escapeHtml(row.body)}</p>
+        <p data-community-post-body>${mentionHtml(row.body)}</p>
         ${postImageHtml(row)}
         <footer class="community-room__post-actions">
           ${postActions(row, item)}
@@ -1218,6 +1224,67 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   roomView.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && detailsPanel && !detailsPanel.hidden) setDetails(false);
   }, { signal });
+
+  // @menções: ao digitar @ num campo de publicação, edição ou comentário, sugere até cinco membros.
+  const MENTION_FIELDS = '[data-community-post-form] textarea, [data-community-post-edit-form] textarea, [data-community-comment-form] input';
+  const mentionList = document.createElement('div');
+  mentionList.className = 'community-room__mentions';
+  mentionList.setAttribute('role', 'listbox');
+  mentionList.setAttribute('aria-label', 'Mencionar membro');
+  let mentionField = null;
+  const closeMentions = () => { mentionList.remove(); mentionList.textContent = ''; mentionField = null; };
+  const suggestMentions = (field) => {
+    const typed = field.value.slice(0, field.selectionStart).match(/(?:^|[^a-z0-9._@])@([a-z0-9._]*)$/i);
+    const start = typed ? typed[1].toLowerCase() : '';
+    const found = typed ? state.members.filter((member) => member.username && member.user_id !== state.viewer
+      && member.username.startsWith(start) && member.username !== start).slice(0, 5) : [];
+    if (!found.length) { closeMentions(); return; }
+    mentionField = field;
+    mentionList.innerHTML = found.map((member, index) => `<button aria-selected="${index === 0}" class="community-room__mention-option doke-chip" data-community-mention="${escapeHtml(member.username)}" role="option" type="button">@${escapeHtml(member.username)}</button>`).join('');
+    field.form.prepend(mentionList);
+  };
+  const pickMention = (handle) => {
+    const field = mentionField;
+    if (!field) return;
+    const before = field.value.slice(0, field.selectionStart).replace(/@[a-z0-9._]*$/i, `@${handle} `);
+    const after = field.value.slice(field.selectionStart).replace(/^ /, '');
+    closeMentions();
+    field.value = (before + after).slice(0, field.maxLength);
+    field.focus();
+    field.setSelectionRange(before.length, before.length);
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  roomView.addEventListener('input', (event) => {
+    if (event.target.matches(MENTION_FIELDS)) suggestMentions(event.target);
+  }, { signal });
+  // Na captura: com a lista aberta, Enter, Tab, setas e Esc são dela, não do formulário.
+  roomView.addEventListener('keydown', (event) => {
+    if (!mentionField || event.target !== mentionField) return;
+    const options = [...mentionList.children];
+    const current = options.findIndex((option) => option.getAttribute('aria-selected') === 'true');
+    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+    if (step) {
+      options.forEach((option, index) => option.setAttribute('aria-selected', String(index === (current + step + options.length) % options.length)));
+    } else if (event.key === 'Enter' || (event.key === 'Tab' && !event.shiftKey)) {
+      pickMention(options[current].dataset.communityMention);
+    } else if (event.key === 'Escape') {
+      closeMentions();
+    } else {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+  }, { capture: true, signal });
+  // O toque na sugestão não pode tirar o foco (e o teclado do celular) do campo.
+  mentionList.addEventListener('pointerdown', (event) => event.preventDefault(), { signal });
+  mentionList.addEventListener('click', (event) => {
+    const option = event.target.closest('[data-community-mention]');
+    if (option) pickMention(option.dataset.communityMention);
+  }, { signal });
+  roomView.addEventListener('focusout', (event) => {
+    if (event.target === mentionField && !mentionList.contains(event.relatedTarget)) closeMentions();
+  }, { signal });
+  roomView.addEventListener('submit', closeMentions, { capture: true, signal });
 
   const reloadRoom = async () => {
     if (!state.room) return;

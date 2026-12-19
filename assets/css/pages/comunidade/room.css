@@ -711,6 +711,32 @@ body[data-page="comunidade"] .community-room__comment-form {
   gap: 8px;
 }
 
+body[data-page="comunidade"] .community-room__mention {
+  color: var(--community-accent, #205289);
+  font-weight: 600;
+}
+
+body[data-page="comunidade"] .community-room__mentions {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+body[data-page="comunidade"] .community-room__mention-option {
+  cursor: pointer;
+}
+
+body[data-page="comunidade"] .community-room__mention-option[aria-selected="true"] {
+  outline: 2px solid var(--community-accent, #205289);
+}
+
+@media (max-width: 1023px) {
+  body[data-page="comunidade"] .community-room__mention-option {
+    min-block-size: 44px;
+  }
+}
+
 body[data-page="comunidade"] .community-room__pinned {
   display: inline-block;
   margin-block-end: 4px;
