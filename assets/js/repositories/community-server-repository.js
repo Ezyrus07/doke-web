@@ -146,7 +146,9 @@
 
   const pinPost = (postId, pinned) => call('pin_community_post', { p_post_id: postId, p_pinned: pinned });
   const toggleLike = (postId) => call('toggle_community_post_like', { p_post_id: postId });
-  const addComment = (postId, body) => call('add_community_comment', { p_post_id: postId, p_body: body });
+  const addComment = (postId, body, parentId = null) => call('add_community_comment', {
+    p_post_id: postId, p_body: body, ...(parentId ? { p_parent_id: parentId } : {})
+  });
   const comments = (postId) => call('list_community_comments', { p_post_id: postId, p_limit: 50 });
   const rules = (communityId) => call('list_community_rules', { p_community_id: communityId });
   const saveRules = (communityId, list) => call('save_community_rules', { p_community_id: communityId, p_rules: list });

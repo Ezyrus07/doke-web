@@ -342,6 +342,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     if (/DOKE_COMMUNITY_INVALID_RULES/.test(text)) return 'As regras precisam de título de 3 a 80 letras, texto de até 500 e no máximo 15 regras.';
     if (/DOKE_COMMUNITY_BANNED/.test(text)) return 'Você foi banido desta comunidade.';
     if (/DOKE_COMMUNITY_EDIT_NOT_ALLOWED/.test(text)) return 'Você não pode mais editar essa publicação.';
+    if (/DOKE_COMMUNITY_COMMENT_GONE/.test(text)) return 'Esse comentário foi apagado. Atualize a conversa.';
     if (/DOKE_COMMUNITY_INVALID_TARGET|DOKE_COMMUNITY_INVALID_ROLE/.test(text)) return 'Essa ação não vale para essa pessoa.';
     if (/DOKE_AUTH_REQUIRED|DOKE_COMMUNITY_NOT_ALLOWED|42501|28000/.test(text)) return 'Entre na sua conta para fazer isso.';
     return 'Não foi possível concluir. Tente novamente.';
@@ -511,8 +512,31 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     <div class="community-room__comment" data-community-comment-id="${escapeHtml(row.id)}">
       <strong>${escapeHtml(personName(row))}</strong>
       <span>${escapeHtml(row.body)}</span>
+      ${item.is_member ? '<button class="doke-btn doke-btn--link" data-community-comment-reply type="button">Responder</button>' : ''}
       ${(row.author_id === state.viewer || can('moderate_posts')) ? '<button class="doke-btn doke-btn--link" data-community-comment-remove type="button">Apagar</button>' : ''}
     </div>`;
+
+  // O mesmo campo serve para comentar e para responder; a resposta leva o comentário de origem.
+  const commentFormHtml = (fieldId, label, parentId = '') => `
+    <form class="community-room__comment-form" data-community-comment-form${parentId ? ` data-parent-id="${escapeHtml(parentId)}"` : ''} novalidate>
+      <label class="sr-only" for="${escapeHtml(fieldId)}">${escapeHtml(label)}</label>
+      <input class="doke-input" id="${escapeHtml(fieldId)}" maxlength="500" name="body" placeholder="${escapeHtml(label)}" autocomplete="off" type="text">
+      <button class="doke-btn doke-btn--primary doke-btn--sm" type="submit">Enviar</button>
+    </form>`;
+
+  // Um nível só: cada comentário principal com as respostas dele embaixo.
+  const threadsHtml = (rows, item) => {
+    const ids = new Set(rows.map((row) => row.id));
+    const isReply = (row) => !!row.parent_id && ids.has(row.parent_id);
+    return rows.filter((row) => !isReply(row)).map((row) => {
+      const replies = rows.filter((reply) => reply.parent_id === row.id);
+      return `
+        <div class="community-room__thread">
+          ${commentHtml(row, item)}
+          ${replies.length ? `<div class="community-room__replies">${replies.map((reply) => commentHtml(reply, item)).join('')}</div>` : ''}
+        </div>`;
+    }).join('');
+  };
 
   async function loadComments(postId) {
     const post = roomNode(`[data-community-post-id="${postId}"]`);
@@ -520,12 +544,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const box = post.querySelector('[data-community-comments]');
     let rows = [];
     try { rows = await repository.comments(postId); } catch (error) { console.warn('[DokeCommunity]', error); return; }
-    box.innerHTML = rows.map((row) => commentHtml(row, state.room)).join('') + (state.room.is_member
-      ? `<form class="community-room__comment-form" data-community-comment-form novalidate>
-          <label class="sr-only" for="comment-${escapeHtml(postId)}">Escreva um comentário</label>
-          <input class="doke-input" id="comment-${escapeHtml(postId)}" maxlength="500" name="body" placeholder="Escreva um comentário" autocomplete="off" type="text">
-          <button class="doke-btn doke-btn--primary doke-btn--sm" type="submit">Enviar</button>
-        </form>` : '');
+    box.innerHTML = threadsHtml(rows, state.room) + (state.room.is_member ? commentFormHtml(`comment-${postId}`, 'Escreva um comentário') : '');
     box.hidden = false;
     const mine = state.posts.find((row) => row.id === postId);
     if (mine) {
@@ -1530,6 +1549,9 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     }
     const removeComment = event.target.closest('[data-community-comment-remove]');
     if (removeComment) {
+      const comment = removeComment.closest('[data-community-comment-id]');
+      const hasReplies = !comment.closest('.community-room__replies') && !!comment.parentElement.querySelector('.community-room__replies');
+      if (hasReplies && !(await window.DokeDialog?.confirm('As respostas deste comentário são apagadas junto.', { title: 'Apagar comentário?', confirmText: 'Apagar', danger: true }))) return;
       removeComment.disabled = true;
       try {
         await repository.removeComment(removeComment.closest('[data-community-comment-id]').dataset.communityCommentId);
@@ -1541,6 +1563,32 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       }
     }
   });
+  // Responder abre um campo só, embaixo da conversa; clicar de novo ou Esc fecha.
+  const closeReplyForm = (form) => {
+    const trigger = form.closest('.community-room__thread')?.querySelector(`[data-community-comment-id="${form.dataset.parentId}"] [data-community-comment-reply]`);
+    form.remove();
+    trigger?.focus();
+  };
+  roomNode('[data-community-room-posts]').addEventListener('click', (event) => {
+    const reply = event.target.closest('[data-community-comment-reply]');
+    if (!reply) return;
+    const comment = reply.closest('[data-community-comment-id]');
+    const commentId = comment.dataset.communityCommentId;
+    const open = reply.closest('[data-community-comments]').querySelector('form[data-parent-id]');
+    const same = open?.dataset.parentId === commentId;
+    open?.remove();
+    if (same) return;
+    comment.closest('.community-room__thread').insertAdjacentHTML('beforeend',
+      commentFormHtml(`reply-${commentId}`, `Responder a ${comment.querySelector('strong').textContent}`, commentId));
+    comment.closest('.community-room__thread').querySelector('form[data-parent-id] input').focus();
+  }, { signal });
+  roomNode('[data-community-room-posts]').addEventListener('keydown', (event) => {
+    const form = event.target.closest('form[data-parent-id]');
+    if (!form || event.key !== 'Escape') return;
+    event.stopPropagation();
+    closeReplyForm(form);
+  }, { signal });
+
   // Editar no próprio balão: o texto vira um campo com Salvar e Cancelar.
   roomNode('[data-community-room-posts]').addEventListener('click', (event) => {
     const post = event.target.closest('[data-community-post-id]');
@@ -1605,7 +1653,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const postId = form.closest('[data-community-post-id]').dataset.communityPostId;
     form.querySelector('[type="submit"]').disabled = true;
     try {
-      await repository.addComment(postId, body);
+      await repository.addComment(postId, body, form.dataset.parentId || null);
       await loadComments(postId);
     } catch (error) {
       console.warn('[DokeCommunity]', error);

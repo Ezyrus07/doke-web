@@ -661,6 +661,17 @@ body[data-page="comunidade"] .community-room__comment {
   overflow-wrap: anywhere;
 }
 
+body[data-page="comunidade"] .community-room__thread {
+  display: grid;
+  gap: 8px;
+}
+
+body[data-page="comunidade"] .community-room__replies {
+  display: grid;
+  gap: 8px;
+  padding-inline-start: 16px;
+}
+
 body[data-page="comunidade"] .community-room__comment-form {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -741,7 +752,7 @@ body[data-page="comunidade"] .community-room__pinned {
 
 }
 
-/* Celular e tablet são de toque: Curtir, Comentar, Apagar e Fixar mantêm o texto pequeno, com área de toque de 44px. */
+/* Celular e tablet são de toque: Curtir, Comentar, Responder, Apagar e Fixar mantêm o texto pequeno, com área de toque de 44px. */
 @media (max-width: 1023px) {
   body[data-page="comunidade"] .community-room__post-actions {
     gap: 4px;
@@ -751,7 +762,8 @@ body[data-page="comunidade"] .community-room__pinned {
     gap: 0;
   }
 
-  body[data-page="comunidade"] .community-room__post-actions .doke-btn {
+  body[data-page="comunidade"] .community-room__post-actions .doke-btn,
+  body[data-page="comunidade"] .community-room__comment .doke-btn {
     min-block-size: 44px;
     padding-inline: 8px;
   }
