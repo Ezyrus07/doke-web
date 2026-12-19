@@ -15,12 +15,21 @@
     list.replaceChildren(box);
   };
 
+  const count = (total) => {
+    const badge = document.querySelector('[data-admin-stat="support"]');
+    if (!badge) return;
+    badge.textContent = total;
+    badge.hidden = !total;
+  };
+
   async function render() {
     const list = document.querySelector('[data-admin-support]');
     const tickets = root.KontratSupportTickets;
     if (!list || !tickets) return;
     try {
       const queue = await root.Doke.services.support.listQueue();
+      // Conta só o que espera resposta.
+      count(queue.filter((ticket) => ticket.status === 'open').length);
       if (!queue.length) return empty(list, 'Nenhum chamado em aberto.');
       list.replaceChildren(...queue.map((ticket) => {
         const card = node('article', 'admin-list-item');

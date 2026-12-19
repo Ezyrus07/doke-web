@@ -19,6 +19,7 @@
     tabs.forEach(function (tab) {
       var active = tab.dataset.adminTab === current;
       tab.classList.toggle('is-view-active', active);
+      tab.classList.toggle('is-active', active);
       tab.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
   }

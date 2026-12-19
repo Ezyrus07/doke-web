@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
   <script defer src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
-  <link href="assets/css/pages/admin-foundation.css?v=20261219-ajuda-v2" rel="stylesheet" />
+  <link href="assets/css/pages/admin-foundation.css?v=20261219-abas-v1" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/components/overlays/system-dialog.css?v=20261219-setas-v1">
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script defer src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
@@ -36,29 +36,6 @@
               <label class="home-side-meta__search-label doke-label" for="admin-search-input">Buscar</label>
               <input autocomplete="off" class="home-side-meta__search-input doke-input" id="admin-search-input" placeholder="Buscar no admin" type="search" data-admin-search />
             </form>
-            <div aria-label="Atalhos administrativos" class="page-header-context" data-header-context role="toolbar">
-              <button class="page-header-context__action doke-btn is-view-active" data-admin-tab="services" type="button" aria-pressed="true">
-                <span>Anúncios</span><strong class="admin-panel__count" data-admin-stat="service-reviews" hidden>0</strong>
-              </button>
-              <button class="page-header-context__action doke-btn" data-admin-tab="verifications" type="button" aria-pressed="false">
-                <span>Verificações</span><strong class="admin-panel__count" data-admin-stat="verifications" hidden>0</strong>
-              </button>
-              <button class="page-header-context__action doke-btn" data-admin-tab="disputes" type="button" aria-pressed="false">
-                <span>Contestações</span><strong class="admin-panel__count" data-admin-stat="disputes" hidden>0</strong>
-              </button>
-              <button class="page-header-context__action doke-btn" data-admin-tab="payments" type="button" aria-pressed="false">
-                <span>Pagamentos</span><strong class="admin-panel__count" data-admin-stat="withdraws" hidden>0</strong>
-              </button>
-              <button class="page-header-context__action doke-btn" data-admin-tab="audit" type="button" aria-pressed="false">
-                <span>Auditoria</span>
-              </button>
-              <button class="page-header-context__action doke-btn" data-admin-tab="reports" type="button" aria-pressed="false">
-                <span>Denúncias</span>
-              </button>
-              <button class="page-header-context__action doke-btn" data-admin-tab="support" type="button" aria-pressed="false">
-                <span>Chamados</span>
-              </button>
-            </div>
           </div>
           <div class="home-side-meta__group home-side-meta__group--secondary app-header__group app-header__group--secondary" data-header-slot="actions">
             <button class="doke-btn doke-btn--secondary" data-header-nav="admin-pedidos-operacao.html" type="button">Operação</button>
@@ -110,6 +87,29 @@
 
             <div data-admin-dashboard data-admin-access-ready hidden>
               <header class="admin-workspace-heading"><h1 class="admin-workspace-title">Painel administrativo</h1></header>
+            <div aria-label="Áreas do painel" class="admin-view-tabs" role="group">
+              <button class="doke-btn doke-filter-chip is-view-active is-active" data-admin-tab="services" type="button" aria-pressed="true">
+                <span>Anúncios</span><strong class="admin-panel__count" data-admin-stat="service-reviews" hidden>0</strong>
+              </button>
+              <button class="doke-btn doke-filter-chip" data-admin-tab="verifications" type="button" aria-pressed="false">
+                <span>Verificações</span><strong class="admin-panel__count" data-admin-stat="verifications" hidden>0</strong>
+              </button>
+              <button class="doke-btn doke-filter-chip" data-admin-tab="disputes" type="button" aria-pressed="false">
+                <span>Contestações</span><strong class="admin-panel__count" data-admin-stat="disputes" hidden>0</strong>
+              </button>
+              <button class="doke-btn doke-filter-chip" data-admin-tab="payments" type="button" aria-pressed="false">
+                <span>Pagamentos</span><strong class="admin-panel__count" data-admin-stat="withdraws" hidden>0</strong>
+              </button>
+              <button class="doke-btn doke-filter-chip" data-admin-tab="audit" type="button" aria-pressed="false">
+                <span>Auditoria</span>
+              </button>
+              <button class="doke-btn doke-filter-chip" data-admin-tab="reports" type="button" aria-pressed="false">
+                <span>Denúncias</span><strong class="admin-panel__count" data-admin-stat="reports" hidden>0</strong>
+              </button>
+              <button class="doke-btn doke-filter-chip" data-admin-tab="support" type="button" aria-pressed="false">
+                <span>Chamados</span><strong class="admin-panel__count" data-admin-stat="support" hidden>0</strong>
+              </button>
+            </div>
               <div class="admin-main">
                   <section class="admin-panel admin-panel--service-reviews" aria-labelledby="admin-service-reviews-title" data-admin-list="services">
                     <div class="admin-panel__header">
@@ -303,11 +303,11 @@
   <script defer src="assets/js/pages/admin-experience.js?v=20260714-admin-lifecycle-v1"></script>
   <script defer src="assets/js/renderers/service-review-presentation.js?v=20261215-primeira-publicacao-v1"></script>
   <script defer src="assets/js/pages/admin-service-moderation.js?v=20261215-primeira-publicacao-v1"></script>
-  <script defer src="assets/js/ui/admin-view-tabs.js?v=20261216-admin-operacao-v1"></script>
+  <script defer src="assets/js/ui/admin-view-tabs.js?v=20261219-abas-v1"></script>
   <script defer src="assets/js/ui/system-dialog.js?v=20261216-comentarios-v1"></script>
-  <script defer src="assets/js/pages/admin-publication-reports.js?v=20261217-denuncias-comunidade-v1"></script>
+  <script defer src="assets/js/pages/admin-publication-reports.js?v=20261219-abas-v1"></script>
   <script src="assets/js/components/support-tickets.js?v=20261219-chamados-v4" defer></script>
-  <script src="assets/js/pages/admin-support-tickets.js?v=20261219-chamados-v4" defer></script>
+  <script src="assets/js/pages/admin-support-tickets.js?v=20261219-abas-v1" defer></script>
   <script defer src="assets/js/pages/admin.js?v=20261217-tres-visuais-v1"></script>
   <script defer src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
   <script defer src="assets/js/ui/mobile-drawer-standard.js?v=20261216-admin-celular-v1"></script>

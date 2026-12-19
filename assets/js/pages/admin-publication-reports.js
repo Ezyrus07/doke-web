@@ -37,8 +37,13 @@
       if (reports.error) throw reports.error;
       const community = await client.rpc('list_community_post_reports');
       if (community.error) throw community.error;
-      if (!reports.data.length && !community.data.length) return empty(list, 'Nenhuma denúncia em aberto.');
       const byPost = Map.groupBy(reports.data, (report) => report.post_id);
+      const badge = document.querySelector('[data-admin-stat="reports"]');
+      if (badge) {
+        badge.textContent = byPost.size + community.data.length;
+        badge.hidden = !(byPost.size + community.data.length);
+      }
+      if (!reports.data.length && !community.data.length) return empty(list, 'Nenhuma denúncia em aberto.');
       const posts = reports.data.length
         ? await client.from('professional_portfolio_posts').select('*').in('id', [...byPost.keys()])
         : { data: [] };

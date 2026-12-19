@@ -9,7 +9,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const HEADER_IMPORT_VERSION = 'layout/header.css?v=20261213-busca-v2';
 const pageContracts = {
-  'admin.html': { variant: 'contextual', context: true },
+  'admin.html': { variant: 'contextual', context: false },
   'admin-verificacao.html': { variant: 'contextual', context: true, search: false },
   'admin-anuncio-revisao.html': { variant: 'contextual', context: true, search: false },
   'admin-pedidos-operacao.html': { variant: 'contextual', context: true },
