@@ -179,12 +179,14 @@
   const comments = (postId) => call('list_community_comments', { p_post_id: postId, p_limit: 50 });
   const rules = (communityId) => call('list_community_rules', { p_community_id: communityId });
   const saveRules = (communityId, list) => call('save_community_rules', { p_community_id: communityId, p_rules: list });
+  const filters = async (communityId) => ((await call('get_community_filters', { p_community_id: communityId })) || [])[0] || null;
+  const saveFilters = (communityId, blockLinks, words) => call('set_community_filters', { p_community_id: communityId, p_block_links: blockLinks, p_words: words });
 
   const removeComment = (commentId) => call('delete_community_comment', { p_comment_id: commentId });
 
   root.DokeCommunityRepository = Object.freeze({
     viewerId, list, coverProblem, setCover, create, joinByCode, joinOpen, leave, members, posts, myPermissions, myBan, reports, resolveReport, modLog, roles, createRole, updateRole, deleteRole, assignRole, channels, createChannel, updateChannel, deleteChannel, publish, vote, setPreference, editPost, removePost, inviteCode,
     removeMember, setRole, rotateCode, bans, unban, update, remove, reportPost, transfer, pinPost, toggleLike, addComment, comments, removeComment,
-    rules, saveRules
+    rules, saveRules, filters, saveFilters
   });
 })(window);

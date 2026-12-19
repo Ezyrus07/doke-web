@@ -328,6 +328,9 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     if (/DOKE_COMMUNITY_ROLE_LIMIT/.test(text)) return 'Cada comunidade pode ter até 10 cargos.';
     if (/DOKE_COMMUNITY_ROLE_EXISTS/.test(text)) return 'Já existe um cargo com esse nome.';
     if (/DOKE_COMMUNITY_INVALID_ROLE_DATA/.test(text)) return 'O nome do cargo precisa ter de 2 a 24 letras.';
+    if (/DOKE_COMMUNITY_BLOCKED_LINK/.test(text)) return 'Esta comunidade não aceita links.';
+    if (/DOKE_COMMUNITY_BLOCKED_WORD/.test(text)) return 'Seu texto tem uma palavra que esta comunidade não aceita.';
+    if (/DOKE_COMMUNITY_INVALID_FILTER/.test(text)) return 'Cada palavra precisa ter de 2 a 40 letras, e a lista vai até 50.';
     if (/DOKE_COMMUNITY_INVALID_POLL/.test(text)) return 'A enquete precisa de 2 a 4 opções diferentes, com até 60 letras cada.';
     if (/DOKE_COMMUNITY_POLL_LOCKED/.test(text)) return 'Essa enquete já tem votos, então a pergunta não muda mais.';
     if (/DOKE_COMMUNITY_CHANNEL_LIMIT/.test(text)) return 'Cada comunidade pode ter até 10 canais.';
@@ -896,6 +899,54 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   let rulesRows = [];
   let rulesLoaded = false;
   let rulesToken = 0;
+  // Moderação automática: só o dono vê e muda; quem recusa o texto é o banco.
+  const filtersBox = roomNode('[data-community-filters]');
+  const filtersForm = roomNode('[data-community-filters-form]');
+  let filtersReady = false;
+  const setFiltersFeedback = (message) => {
+    const node = filtersForm.querySelector('[data-community-filters-feedback]');
+    node.textContent = message;
+    node.hidden = !message;
+  };
+  async function loadFilters() {
+    const communityId = state.room?.id;
+    const token = rulesToken;
+    filtersReady = false;
+    filtersBox.hidden = true;
+    filtersForm.reset();
+    setFiltersFeedback('');
+    if (!communityId || state.room.my_role !== 'owner') return;
+    const stale = () => token !== rulesToken || state.room?.id !== communityId;
+    try {
+      const saved = await repository.filters(communityId);
+      if (stale()) return;
+      filtersForm.elements.block_links.checked = !!saved?.block_links;
+      filtersForm.elements.words.value = (saved?.blocked_words || []).join(', ');
+      filtersReady = true;
+      filtersBox.hidden = !rulesForm.hidden;
+    } catch (error) {
+      // Sem a leitura o formulário não aparece: salvar em cima apagaria a lista atual.
+      console.warn('[DokeCommunity] filtros', error);
+      if (!stale()) setRoomFeedback('Não foi possível carregar a moderação automática.');
+    }
+  }
+  filtersForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const submit = filtersForm.querySelector('[type="submit"]');
+    const words = filtersForm.elements.words.value.split(/[,\n]/).map((word) => word.trim()).filter(Boolean);
+    submit.disabled = true;
+    setFiltersFeedback('');
+    try {
+      await repository.saveFilters(state.room.id, filtersForm.elements.block_links.checked, words);
+      submit.textContent = 'Salvo';
+      window.setTimeout(() => { submit.textContent = 'Salvar moderação'; }, 1600);
+    } catch (error) {
+      console.warn('[DokeCommunity] filtros', error);
+      setFiltersFeedback(friendlyError(error));
+    } finally {
+      submit.disabled = false;
+    }
+  }, { signal });
 
   const canEditRules = () => can('manage_rules');
   const setRulesFeedback = (message) => {
@@ -920,6 +971,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const showRulesForm = (editing) => {
     rulesView.hidden = editing;
     rulesForm.hidden = !editing;
+    filtersBox.hidden = editing || !filtersReady;
     setRulesFeedback('');
   };
 
@@ -1137,7 +1189,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     setDetails(false);
     setRoomFeedback('');
     showRulesForm(false);
-    loadRules();
+    loadRules().then(loadFilters);
   }
 
   let postsToken = 0;
@@ -1867,7 +1919,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       await reloadRoom();
     } catch (error) {
       console.warn('[DokeCommunity]', error);
-      setRoomFeedback(/CHANNEL|INVALID_POLL/.test(`${error?.message} ${error?.code}`) ? friendlyError(error) : 'Não foi possível publicar. Tente novamente.');
+      setRoomFeedback(/CHANNEL|INVALID_POLL|BLOCKED_/.test(`${error?.message} ${error?.code}`) ? friendlyError(error) : 'Não foi possível publicar. Tente novamente.');
     } finally {
       syncComposer();
     }

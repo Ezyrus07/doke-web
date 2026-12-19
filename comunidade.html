@@ -10,13 +10,13 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/> <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
-<link href="assets/css/pages/comunidade-foundation.css?v=20261217-comunidades-v86" rel="stylesheet"/>
+<link href="assets/css/pages/comunidade-foundation.css?v=20261217-comunidades-v87" rel="stylesheet"/>
 <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
 <script defer="" src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
 <link href="assets/css/pages/comunidade-ui-foundation.css?v=20261213-no-hover-shadow-v1" rel="stylesheet"/>
 <script defer="" src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
 <!-- Comunidade post-shell manifest preserves the previous late page-specific CSS order without adding new visual rules. -->
-<link href="assets/css/pages/comunidade-post-shell-foundation.css?v=20261217-comunidades-v86" rel="stylesheet"/>
+<link href="assets/css/pages/comunidade-post-shell-foundation.css?v=20261217-comunidades-v87" rel="stylesheet"/>
  <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20261213-janela-padrao-v3">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
   <meta name="application-name" content="Kontrat">
@@ -321,6 +321,19 @@
 <button class="doke-btn doke-btn--primary" type="submit">Salvar regras</button>
 </div>
 </form>
+<div data-community-filters hidden>
+<form class="community-automod" data-community-filters-form novalidate>
+<h3 class="community-automod__title">Moderação automática</h3>
+<p class="community-automod__hint">Vale para quem não modera. O que for bloqueado não chega a ser publicado, e nada antigo é apagado.</p>
+<label class="community-automod__check"><input class="doke-checkbox" name="block_links" type="checkbox"><span>Bloquear links</span></label>
+<label class="doke-field"><span>Palavras proibidas, separadas por vírgula</span>
+<textarea class="doke-textarea" maxlength="2100" name="words" rows="3"></textarea></label>
+<p class="community-entry-feedback" data-community-filters-feedback hidden role="alert"></p>
+<div class="community-automod__actions">
+<button class="doke-btn doke-btn--primary" type="submit">Salvar moderação</button>
+</div>
+</form>
+</div>
 </section>
 <section class="community-room__channels" data-community-room-channels>
 <div class="community-channels">
@@ -639,8 +652,8 @@
 <script defer="" src="assets/js/pages/community-experience.js?v=20260711-community-experience-v1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="assets/js/core/supabase-config.js?v=20260719-singleton-client-v1" defer></script>
-<script defer="" src="assets/js/repositories/community-server-repository.js?v=20261218-comunidades-v19"></script>
-<script defer="" src="assets/js/pages/comunidade.js?v=20261217-comunidades-v86"></script>
+<script defer="" src="assets/js/repositories/community-server-repository.js?v=20261218-comunidades-v20"></script>
+<script defer="" src="assets/js/pages/comunidade.js?v=20261217-comunidades-v87"></script>
 <script defer="" src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
 <script defer="" src="assets/js/ui/mobile-drawer.js"></script>
 <script defer="" src="assets/js/ui/mobile-drawer-standard.js?v=20261216-admin-celular-v1"></script>

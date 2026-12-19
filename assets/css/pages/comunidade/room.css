@@ -1079,14 +1079,14 @@ body[data-page="comunidade"] .community-room__rules-link {
 }
 
 /* Canais: o painel de gerenciamento ocupa o lugar da lista de publicações, como o das regras. */
-body[data-page="comunidade"] :is(.community-channels, .community-roles, .community-reports, .community-log) {
+body[data-page="comunidade"] :is(.community-channels, .community-roles, .community-reports, .community-log, .community-automod) {
   display: grid;
   gap: 16px;
   max-inline-size: 720px;
   padding: clamp(14px, 2vw, 24px);
 }
 
-body[data-page="comunidade"] :is(.community-channels__title, .community-roles__title, .community-reports__title, .community-log__title) {
+body[data-page="comunidade"] :is(.community-channels__title, .community-roles__title, .community-reports__title, .community-log__title, .community-automod__title) {
   margin: 0;
   color: #143b68;
   font-size: 1.125rem;
@@ -1108,7 +1108,7 @@ body[data-page="comunidade"] :is(.community-channels__row, .community-roles__row
   background: #fff;
 }
 
-body[data-page="comunidade"] :is(.community-channels__check, .community-roles__check) {
+body[data-page="comunidade"] :is(.community-channels__check, .community-roles__check, .community-automod__check) {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1116,13 +1116,14 @@ body[data-page="comunidade"] :is(.community-channels__check, .community-roles__c
   font-size: .9375rem;
 }
 
-body[data-page="comunidade"] :is(.community-channels__hint, .community-roles__hint, .community-reports__hint, .community-log__hint) {
+body[data-page="comunidade"] :is(.community-channels__hint, .community-roles__hint, .community-reports__hint, .community-log__hint, .community-automod__hint) {
+  margin: 0;
   color: var(--community-muted, #5b6472);
   font-size: .8125rem;
   line-height: 1.4;
 }
 
-body[data-page="comunidade"] :is(.community-channels__actions, .community-roles__actions, .community-reports__actions, .community-log__actions) {
+body[data-page="comunidade"] :is(.community-channels__actions, .community-roles__actions, .community-reports__actions, .community-log__actions, .community-automod__actions) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
