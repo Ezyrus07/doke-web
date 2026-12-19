@@ -771,7 +771,8 @@ body.worker-preview-open .worker-preview--centered:not(.comments-visible) [data-
 
   body.worker-preview-open .worker-preview--centered .worker-preview__video {
     object-fit: contain;
-    background: var(--color-primary-deep);
+    /* Um fundo só em volta do vídeo: o escuro do próprio item. */
+    background: transparent;
   }
 }
 

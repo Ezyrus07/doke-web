@@ -403,7 +403,8 @@
 @media (max-width: 760px) {
   body.worker-preview-open .worker-preview__actions {
     right: max(18px, calc(env(safe-area-inset-right) + 14px));
-    bottom: calc(max(94px, env(safe-area-inset-bottom)) + 60px);
+    /* Acima do bloco de nome, curtir e orçamento, que usa a largura toda. */
+    bottom: calc(max(24px, env(safe-area-inset-bottom)) + 184px);
     width: 58px;
     gap: 12px;
   }
@@ -429,7 +430,7 @@
   }
 
   body.worker-preview-open .worker-preview__caption {
-    right: 76px;
+    right: 12px;
   }
 
   body.worker-preview-open .worker-preview__close--fixed {
@@ -454,9 +455,5 @@
   body.worker-preview-open .worker-preview__action-icon {
     width: 38px;
     height: var(--control-height-sm);
-  }
-
-  body.worker-preview-open .worker-preview__caption {
-    right: 72px;
   }
 }
