@@ -83,6 +83,16 @@
     const reportSlot = element('div');
     actions.setAttribute('aria-busy', 'true');
     actions.append(skeleton('doke-publication-modal__skeleton-action'), likeSlot, quoteSlot, reportSlot);
+    const toggle = element('button', 'doke-publication-modal__open-comments', 'Comentários');
+    toggle.type = 'button';
+    toggle.addEventListener('click', () => dialog.setAttribute('data-comments', ''));
+    actions.append(toggle);
+    const close = element('button', 'doke-publication-modal__close doke-close-button doke-icon-btn', '✕');
+    close.type = 'button';
+    close.autofocus = true;
+    close.setAttribute('aria-label', 'Fechar');
+    close.addEventListener('click', () => dialog.close());
+    media.append(close);
     caption.append(text, more, author, actions);
     media.append(caption);
 
@@ -115,7 +125,13 @@
       add: text => repository.add(post.id, text),
       remove: id => repository.remove(id)
     };
-    root.DokeCommentPanel.mount(panel, source, { onClose: () => dialog.close() });
+    // No celular o ✕ dos comentários volta para a foto.
+    root.DokeCommentPanel.mount(panel, source, {
+      onClose: () => {
+        if (dialog.hasAttribute('data-comments') && root.matchMedia('(max-width: 760px)').matches) dialog.removeAttribute('data-comments');
+        else dialog.close();
+      }
+    });
   }
 
   async function showAuthor(node, repository, post, ownerId) {
@@ -204,10 +220,12 @@
   }
 
   // Curtir, orçamento e denúncia, para o visualizador de vídeos.
-  function mountActions(container, post) {
+  // Quem tem coluna de botões ao lado passa likeSlot, e o coração vai para lá.
+  function mountActions(container, post, likeSlot) {
     const repository = root.DokePublicationCommentsRepository;
     const [like, quote, report] = [element('div'), element('div'), element('div')];
-    container.append(like, quote, report);
+    (likeSlot || container).append(like);
+    container.append(quote, report);
     return Promise.allSettled([
       showLike(like, repository, post.id),
       showQuote(quote, repository, post.professional_id),

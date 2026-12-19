@@ -142,7 +142,8 @@ window.DokeHomeWorkers = (() => {
     comments.addEventListener('click', onComments);
     const send = actionButton('Compartilhar', icons.share, 'Enviar');
     send.addEventListener('click', () => share(post, send));
-    side.append(comments, send);
+    const like = element('div', 'worker-preview__like');
+    side.append(like, comments, send);
     item.append(reel, side);
 
     // Curtir, orçamento e denúncia são os mesmos da publicação; só chegam quando o vídeo aparece.
@@ -152,7 +153,7 @@ window.DokeHomeWorkers = (() => {
       video.play().catch(() => {});
       if (loaded) return;
       loaded = true;
-      window.DokePublicationModal.mountActions(actions, post);
+      window.DokePublicationModal.mountActions(actions, post, like);
     };
     item.deactivate = () => video.pause();
     return item;

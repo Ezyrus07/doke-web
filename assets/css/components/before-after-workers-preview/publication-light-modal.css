@@ -42,11 +42,16 @@ body.before-after-preview-open .before-after-preview__dialog {
 }
 
 /* Worker controls remain independent from the publication layout. */
-body.worker-preview-open .worker-preview--centered .worker-preview__action strong {
-  color: var(--color-primary-deep);
-  background: var(--color-white);
-  border-radius: var(--radius-sm);
-  padding-inline: var(--space-1);
+/* No celular o rótulo fica direto sobre o vídeo, sem etiqueta. */
+@media (min-width: 761px) {
+  body.worker-preview-open .worker-preview--centered .worker-preview__like span,
+  body.worker-preview-open .worker-preview--centered .worker-preview__action strong {
+    color: var(--color-primary-deep);
+    background: var(--color-white);
+    border-radius: var(--radius-sm);
+    padding-inline: var(--space-1);
+    text-shadow: none;
+  }
 }
 
 body.worker-preview-open .worker-preview--centered .worker-preview__comments-head .doke-close-button {
