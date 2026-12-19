@@ -720,6 +720,34 @@
     filterSettings(searchInputs[0]?.value);
   };
 
+  // "Aparecer na busca" salva na hora; quem esconde os anúncios é a busca no servidor.
+  const searchableInput = document.querySelector('[data-settings-searchable]');
+  const searchableFeedback = document.querySelector('[data-settings-searchable-feedback]');
+  let privacySettings = {};
+
+  const renderSearchVisibility = (settings) => {
+    privacySettings = { ...(settings?.privacy || {}) };
+    if (searchableInput) searchableInput.checked = privacySettings.searchable !== false;
+    if (searchableFeedback) searchableFeedback.textContent = '';
+  };
+
+  searchableInput?.addEventListener('change', async () => {
+    const searchable = searchableInput.checked;
+    searchableInput.disabled = true;
+    searchableFeedback.textContent = 'Salvando…';
+    try {
+      const saved = await window.Doke.services.profile.updateCurrentSettings({ privacy: { ...privacySettings, searchable } });
+      if (saved?.privacy?.searchable !== searchable) throw new Error('O servidor não confirmou o salvamento.');
+      privacySettings = { ...saved.privacy };
+      searchableFeedback.textContent = 'Salvo.';
+    } catch (error) {
+      searchableInput.checked = !searchable;
+      searchableFeedback.textContent = 'Não foi possível salvar. Tente novamente.';
+    } finally {
+      searchableInput.disabled = false;
+    }
+  }, { signal });
+
   const loadWorkspace = () => {
     if (readInFlight) return readInFlight;
     const thisRead = generation;
@@ -787,6 +815,7 @@
         throw new Error('Sessão alterada.');
       }
       syncSecuritySessionSurface();
+      renderSearchVisibility(snapshot.settings);
       renderWorkspaceProfile(snapshot.profile, confirmed);
       confirmed = true;
       showStatus('ready', 'Configurações carregadas.');

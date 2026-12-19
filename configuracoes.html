@@ -322,26 +322,19 @@
                   <header class="settings-card__header doke-settings-surface__header">
                     <div>
                       <h1 id="settings-privacy-title">Privacidade</h1>
-                      <p>Consulte as opções de visibilidade e solicite ajuda com sua conta.</p>
+                      <p>Escolha se você aparece na busca e peça a exclusão da conta.</p>
                     </div>
                   </header>
                   <div class="settings-card__body settings-card__body--compact doke-settings-surface__body">
                     <section class="settings-content-section" aria-labelledby="settings-privacy-visibility-title">
                       <header class="settings-content-section__header">
                         <h2 id="settings-privacy-visibility-title">Descoberta do perfil</h2>
-                        <p>Veja quais controles de visibilidade estão disponíveis.</p>
                       </header>
-                      <div class="settings-rows">
-                        <div class="settings-list-item"><div><h2>Perfil público</h2><p>O controle de visibilidade do perfil ainda está indisponível.</p></div></div>
-                        <div class="settings-list-item"><div><h2>Aparecer na busca</h2><p>O controle de exibição na busca ainda está indisponível.</p></div></div>
+                      <div class="settings-list-item">
+                        <div><h2>Aparecer na busca</h2><p>Desligado, seus anúncios saem da busca e das listas. Pedidos e conversas continuam.</p></div>
+                        <label class="doke-switch"><input type="checkbox" data-settings-searchable aria-label="Aparecer na busca"><span class="doke-switch__track"></span></label>
                       </div>
-                    </section>
-                    <section class="settings-content-section" aria-labelledby="settings-privacy-contact-title">
-                      <header class="settings-content-section__header">
-                        <h2 id="settings-privacy-contact-title">Dados compartilhados</h2>
-                        <p>Consulte a disponibilidade dos controles de contato.</p>
-                      </header>
-                      <div class="settings-list-item"><div><h2>Mostrar telefone</h2><p>A alteração dessa preferência ainda está indisponível.</p></div></div>
+                      <p data-settings-searchable-feedback role="status" aria-live="polite"></p>
                     </section>
                     <section class="settings-danger-zone" aria-labelledby="settings-danger-title">
                       <div><h2 id="settings-danger-title">Exclusão da conta</h2><p>Peça por um chamado: a equipe confirma com você antes de excluir.</p></div>
@@ -383,7 +376,7 @@
     <script src="assets/js/repositories/users-repository.js?v=20261214-marca-v2" defer></script>
     <script src="assets/js/services/profile-service.js?v=20261214-marca-v2" defer></script>
     <script src="assets/js/repositories/professional-profiles-repository.js?v=20261214-marca-v2" defer></script>
-    <script src="assets/js/pages/configuracoes.js?v=20261219-chamados-v1" defer></script>
+    <script src="assets/js/pages/configuracoes.js?v=20261219-busca-v1" defer></script>
     <script src="assets/js/services/search-service.js?v=20260501-stage31-domain-services" defer></script>
     <script src="assets/js/services/order-service.js?v=20260501-stage31-domain-services" defer></script>
     <script src="assets/js/services/message-command-executor.js?v=20260802-msg-a07-v1"></script>
