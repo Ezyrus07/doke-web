@@ -1555,10 +1555,9 @@ body[data-page="comunidade"] .community-room__next-event {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 8px 16px 0;
-  padding: 6px 8px 6px 6px;
-  border-radius: var(--radius-exact-17);
-  background: #fff;
+  padding: 8px 24px;
+  /* A mesma cor do começo da conversa: o aviso não forma uma faixa à parte. */
+  background: #f8fbff;
   color: #143b68;
 }
 
