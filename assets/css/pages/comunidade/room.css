@@ -1519,3 +1519,68 @@ body[data-page="comunidade"] .community-roles__colors input:focus-visible + span
   outline: 2px solid #1f5f99;
   outline-offset: 4px;
 }
+
+/* Evento: a data em destaque ao lado do nome, na lista e no aviso do topo da conversa. */
+body[data-page="comunidade"] .community-events__summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+body[data-page="comunidade"] .community-events__summary > div {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+  font-size: .875rem;
+}
+
+body[data-page="comunidade"] .community-events__date {
+  display: grid;
+  flex: none;
+  place-content: center;
+  justify-items: center;
+  inline-size: 48px;
+  block-size: 48px;
+  border-radius: 12px;
+  background: #e6f0fb;
+  color: #143b68;
+  line-height: 1.1;
+}
+
+body[data-page="comunidade"] .community-events__date small {
+  font-size: .6875rem;
+}
+
+body[data-page="comunidade"] .community-room__next-event.doke-btn {
+  justify-content: flex-start;
+  block-size: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 16px 0;
+  padding: 8px 12px 8px 8px;
+  border: 0;
+  border-radius: var(--radius-exact-17);
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(24, 75, 118, 0.067);
+  color: #143b68;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+body[data-page="comunidade"] .community-room__next-event[hidden] {
+  display: none;
+}
+
+body[data-page="comunidade"] .community-room__next-event > span:last-child {
+  display: grid;
+  min-inline-size: 0;
+  font-size: .875rem;
+}
+
+body[data-page="comunidade"] .community-room__next-event > span:last-child > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

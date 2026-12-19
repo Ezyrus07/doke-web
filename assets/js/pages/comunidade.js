@@ -1288,6 +1288,26 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const date = new Date(value);
     return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
   };
+  const eventDate = (value) => {
+    const date = new Date(value);
+    return `<span class="community-events__date" aria-hidden="true"><strong>${date.getDate()}</strong><small>${date.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}</small></span>`;
+  };
+  // O próximo encontro fica à vista no topo da conversa; tocar nele abre os eventos.
+  const nextEvent = roomNode('[data-community-next-event]');
+  async function refreshNextEvent() {
+    const id = state.room?.id;
+    nextEvent.hidden = true;
+    if (!id || !state.room.is_member) return;
+    try {
+      const [row] = await repository.events(id);
+      if (!row || state.room?.id !== id) return;
+      nextEvent.innerHTML = `${eventDate(row.starts_at)}<span><strong>${escapeHtml(row.title)}</strong><small>${escapeHtml([eventWhen(row.starts_at), row.place].filter(Boolean).join(' · '))}</small></span>`;
+      nextEvent.hidden = false;
+    } catch (error) {
+      console.warn('[DokeCommunity] próximo evento', error);
+    }
+  }
+  nextEvent.addEventListener('click', () => setRoomPane('events'), { signal });
   const showEventForm = (row = null, open = !!row) => {
     eventForm.reset();
     editingEvent = row?.id || '';
@@ -1306,14 +1326,19 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const manager = can('moderate_posts');
     eventsList.innerHTML = eventRows.map((row) => `
       <li class="community-events__row" data-event-id="${escapeHtml(row.id)}">
-        <strong>${escapeHtml(row.title)}</strong>
-        <time datetime="${escapeHtml(row.starts_at)}">${escapeHtml(eventWhen(row.starts_at))}</time>
-        ${row.place ? `<span>${escapeHtml(row.place)}</span>` : ''}
+        <div class="community-events__summary">
+          ${eventDate(row.starts_at)}
+          <div>
+            <strong>${escapeHtml(row.title)}</strong>
+            <time datetime="${escapeHtml(row.starts_at)}">${escapeHtml(eventWhen(row.starts_at))}</time>
+            ${row.place ? `<span>${escapeHtml(row.place)}</span>` : ''}
+            <small class="community-events__hint">${row.going_count ? `${row.going_count} ${row.going_count === 1 ? 'pessoa vai' : 'pessoas vão'}` : 'Ninguém confirmou ainda'}</small>
+          </div>
+        </div>
         ${row.description ? `<p>${escapeHtml(row.description)}</p>` : ''}
-        <small class="community-events__hint">${row.going_count} ${row.going_count === 1 ? 'pessoa vai' : 'pessoas vão'}</small>
         <div class="community-events__actions">
-          ${member ? `<button class="doke-btn doke-btn--${row.going_by_me ? 'outline' : 'primary'}" aria-pressed="${row.going_by_me ? 'true' : 'false'}" data-event-going type="button">${row.going_by_me ? 'Não vou mais' : 'Vou'}</button>` : ''}
-          ${manager ? '<button class="doke-btn doke-btn--ghost" data-event-edit type="button">Editar</button><button class="doke-btn doke-btn--ghost" data-event-delete type="button">Excluir</button>' : ''}
+          ${member ? `<button class="doke-btn doke-btn--${row.going_by_me ? 'outline' : 'primary'} doke-btn--sm" aria-pressed="${row.going_by_me ? 'true' : 'false'}" data-event-going type="button">${row.going_by_me ? 'Não vou mais' : 'Vou'}</button>` : ''}
+          ${manager ? '<button class="doke-btn doke-btn--ghost doke-btn--sm" data-event-edit type="button">Editar</button><button class="doke-btn doke-btn--ghost doke-btn--sm" data-event-delete type="button">Excluir</button>' : ''}
         </div>
       </li>`).join('');
     eventsEmpty.hidden = eventRows.length > 0;
@@ -1560,6 +1585,8 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const rules = pane === 'rules';
     roomView.dataset.communityRoomPane = pane;
     paintPaneModal(pane);
+    // Ao entrar na sala ou fechar uma tela, o aviso do próximo evento é atualizado.
+    if (pane === 'posts' && page.dataset.communityView === 'room') refreshNextEvent();
     paintChannels();
     if (!rules) { rulesToken += 1; }
     if (pane === 'channels') { setDetails(false); setRoomFeedback(''); setChannelsFeedback(''); }
