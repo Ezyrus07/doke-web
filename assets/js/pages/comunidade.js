@@ -1153,7 +1153,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     find('[data-community-open-neighbors]').hidden = !(state.room?.is_member && state.room.category === 'condominios');
     sidebarChannels?.setAttribute('aria-current', pane === 'channels' ? 'page' : 'false');
     const channel = currentChannel();
-    channelLabel.textContent = pane === 'rules' ? 'Regras' : pane === 'channels' ? 'Canais' : pane === 'roles' ? 'Cargos' : pane === 'reports' ? 'Denúncias' : pane === 'log' ? 'Registro' : pane === 'events' ? 'Eventos' : pane === 'neighbors' ? 'Indicados' : (channel?.name || 'Publicações');
+    channelLabel.textContent = channel?.name || 'Publicações';
     // Só leitura: quem não gerencia vê o aviso no lugar da caixa de escrever. O servidor também recusa.
     const member = !!state.room?.is_member;
     const locked = !!channel?.read_only && !can('post_read_only');
@@ -1518,9 +1518,32 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closePerson(); }, { signal });
   signal.addEventListener('abort', closePerson, { once: true });
 
+  // Regras, canais, cargos, denúncias, registro, eventos e indicados abrem num modal sobre a conversa.
+  // A camada fica abaixo das confirmações (system-dialog), que podem abrir por cima dela.
+  const PANE_TITLES = { rules: 'Regras da comunidade', channels: 'Canais', roles: 'Cargos', reports: 'Denúncias', log: 'Registro', events: 'Eventos', neighbors: 'Indicados pelos vizinhos' };
+  const paneModal = roomNode('[data-community-pane-modal]');
+  let paneReturnFocus = null;
+  const paintPaneModal = (pane) => {
+    const open = pane !== 'posts';
+    if (open && paneModal.hidden) paneReturnFocus = document.activeElement;
+    paneModal.querySelector('[data-community-pane-title]').textContent = PANE_TITLES[pane] || '';
+    const wasOpen = !paneModal.hidden;
+    paneModal.hidden = !open;
+    if (open && !wasOpen) paneModal.querySelector('[data-community-pane-body]').scrollTop = 0;
+    if (open) paneModal.querySelector('.doke-close-button').focus({ preventScroll: true });
+    else if (wasOpen && paneReturnFocus?.isConnected) paneReturnFocus.focus({ preventScroll: true });
+  };
+  paneModal.addEventListener('click', (event) => { if (event.target.closest('[data-community-pane-close]')) setRoomPane('posts'); }, { signal });
+  paneModal.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    event.stopPropagation();
+    setRoomPane('posts');
+  }, { signal });
+
   function setRoomPane(pane) {
     const rules = pane === 'rules';
     roomView.dataset.communityRoomPane = pane;
+    paintPaneModal(pane);
     paintChannels();
     if (!rules) { rulesToken += 1; }
     if (pane === 'channels') { setDetails(false); setRoomFeedback(''); setChannelsFeedback(''); }
@@ -1630,11 +1653,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   drawerReportsButton?.addEventListener('click', () => setRoomPane('reports'), { signal });
   find('[data-community-open-events]')?.addEventListener('click', () => setRoomPane('events'), { signal });
   find('[data-community-open-neighbors]').addEventListener('click', () => setRoomPane('neighbors'), { signal });
-  roomNode('[data-community-neighbors-back]').addEventListener('click', () => setRoomPane('posts'), { signal });
-  roomNode('[data-community-events-back]')?.addEventListener('click', () => setRoomPane('posts'), { signal });
   drawerLogButton?.addEventListener('click', () => setRoomPane('log'), { signal });
-  roomNode('[data-community-log-back]')?.addEventListener('click', () => setRoomPane('posts'), { signal });
-  roomNode('[data-community-reports-back]')?.addEventListener('click', () => setRoomPane('posts'), { signal });
   reportsList.addEventListener('click', async (event) => {
     const button = event.target.closest('[data-report-hide], [data-report-ignore]');
     const row = button?.closest('[data-report-id]');
@@ -1656,7 +1675,6 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     }
   }, { signal });
   drawerRolesButton?.addEventListener('click', () => setRoomPane('roles'), { signal });
-  roomNode('[data-community-roles-back]')?.addEventListener('click', () => setRoomPane('posts'), { signal });
 
   roleNewForm.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -1704,7 +1722,6 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     }
   }, { signal });
   drawerChannelsButton?.addEventListener('click', () => setRoomPane('channels'), { signal });
-  roomNode('[data-community-channels-back]')?.addEventListener('click', () => setRoomPane('posts'), { signal });
 
   channelNewForm.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -1751,7 +1768,6 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     }
   }, { signal });
   find('[data-community-open-rules]')?.addEventListener('click', () => setRoomPane('rules'), { signal });
-  roomNode('[data-community-rules-back]')?.addEventListener('click', () => setRoomPane('posts'), { signal });
 
   rulesEditButton.addEventListener('click', () => {
     rulesEditor.innerHTML = (rulesRows.length ? rulesRows : [null]).map(ruleRowHtml).join('');

@@ -105,10 +105,6 @@ body[data-page="comunidade"] .community-room__search:not([hidden]) {
 }
 
 /* Busca só existe na sala de publicações. */
-body[data-page="comunidade"] .community-room:not([data-community-room-pane="posts"]) :is(.community-room__search, [data-community-room-search-toggle]) {
-  display: none;
-}
-
 body[data-page="comunidade"] .community-room__actions [data-community-room-search-toggle],
 body[data-page="comunidade"] .community-room__search .doke-icon-btn {
   inline-size: 44px;
@@ -1037,7 +1033,20 @@ body[data-page="comunidade"] .community-room__pinned {
   }
 }
 
-/* Regras da comunidade: o painel ocupa o lugar da lista de publicações enquanto a sala Regras está aberta. */
+/* Telas da comunidade (regras, cargos, eventos...) dentro do modal; só a escolhida aparece. */
+body[data-page="comunidade"] .community-pane-modal {
+  z-index: 1300;
+}
+
+body[data-page="comunidade"] .community-pane-modal[hidden] {
+  display: none;
+}
+
+/* O modal já tem margem: as telas não somam outra. */
+body[data-page="comunidade"] .community-pane-modal :is(.community-rules, .community-channels, .community-roles, .community-reports, .community-log, .community-events, .community-neighbors) {
+  max-inline-size: none;
+  padding: 0;
+}
 body[data-page="comunidade"] :is(.community-room__rules, .community-room__channels, .community-room__roles, .community-room__reports, .community-room__log, .community-room__events, .community-room__neighbors) {
   display: none;
   min-block-size: 0;
@@ -1053,10 +1062,6 @@ body[data-page="comunidade"] .community-room[data-community-room-pane="log"] .co
 body[data-page="comunidade"] .community-room[data-community-room-pane="events"] .community-room__events,
 body[data-page="comunidade"] .community-room[data-community-room-pane="neighbors"] .community-room__neighbors {
   display: block;
-}
-
-body[data-page="comunidade"] .community-room:is([data-community-room-pane="rules"], [data-community-room-pane="channels"], [data-community-room-pane="roles"], [data-community-room-pane="reports"], [data-community-room-pane="log"], [data-community-room-pane="events"], [data-community-room-pane="neighbors"]) .community-room__main {
-  display: none;
 }
 
 body[data-page="comunidade"] .community-rules {
