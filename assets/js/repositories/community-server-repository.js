@@ -199,6 +199,9 @@
     p_post_id: postId, p_body: body, ...(parentId ? { p_parent_id: parentId } : {})
   });
   const comments = (postId) => call('list_community_comments', { p_post_id: postId, p_limit: 50 });
+  // Vazio volta ao texto padrão.
+  const welcome = async (communityId) => (await call('get_community_welcome', { p_community_id: communityId })) || '';
+  const saveWelcome = (communityId, message) => call('set_community_welcome', { p_community_id: communityId, p_message: message });
   const rules = (communityId) => call('list_community_rules', { p_community_id: communityId });
   const saveRules = (communityId, list) => call('save_community_rules', { p_community_id: communityId, p_rules: list });
   const filters = async (communityId) => ((await call('get_community_filters', { p_community_id: communityId })) || [])[0] || null;
@@ -209,6 +212,6 @@
   root.DokeCommunityRepository = Object.freeze({
     viewerId, list, coverProblem, setCover, create, joinByCode, joinOpen, leave, members, posts, myPermissions, myBan, reports, resolveReport, modLog, events, serviceCategory, setServiceCategory, saveEvent, deleteEvent, attendEvent, roles, createRole, updateRole, deleteRole, assignRole, channels, createChannel, updateChannel, deleteChannel, fileProblem, publish, vote, setPreference, editPost, removePost, inviteCode,
     removeMember, setRole, rotateCode, bans, unban, update, remove, reportPost, transfer, pinPost, react, addComment, comments, removeComment,
-    rules, saveRules, filters, saveFilters
+    welcome, saveWelcome, rules, saveRules, filters, saveFilters
   });
 })(window);

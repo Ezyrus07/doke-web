@@ -360,10 +360,10 @@ window.DokeInitCommunity = function DokeInitCommunity() {
 
   // Quem acaba de entrar recebe as boas-vindas e, se houver, lê as regras uma vez. Sem carregar, elas seguem no painel.
   async function welcomeOnEntry(communityId) {
-    const rows = await repository.rules(communityId).catch(() => []);
+    const [rows, message] = await Promise.all([repository.rules(communityId).catch(() => []), repository.welcome(communityId).catch(() => '')]);
     if (state.room?.id !== communityId) return;
     const name = state.room.name;
-    await window.DokeDialog?.alert('Que bom ter você aqui.', { title: `Bem-vindo à comunidade ${name}`, confirmText: rows?.length ? 'Ver regras' : 'Entendi' });
+    await window.DokeDialog?.alert(message || 'Que bom ter você aqui.', { title: `Bem-vindo à comunidade ${name}`, confirmText: rows?.length ? 'Ver regras' : 'Entendi' });
     if (!rows?.length || state.room?.id !== communityId) return;
     const text = rows.map((rule, index) => `${index + 1}. ${rule.title}${rule.body ? `\n${rule.body}` : ''}`).join('\n\n');
     await window.DokeDialog?.alert(text, { title: `Regras de ${name}` });
@@ -1890,6 +1890,22 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const editCover = coverField(editForm, () => Boolean(state.room?.cover_path));
   createView?.addEventListener('close', () => createCover.reset());
 
+  // O campo só aparece depois de lida a mensagem atual: sem ela, salvar apagaria a que existe.
+  const welcomeField = editForm?.querySelector('[data-community-welcome-field]');
+  let storedWelcome = null;
+  async function loadWelcome() {
+    const communityId = state.room?.id;
+    storedWelcome = null;
+    welcomeField.hidden = true;
+    editForm.elements.communityWelcome.value = '';
+    if (!communityId || state.room.my_role !== 'owner') return;
+    const message = await repository.welcome(communityId).catch(() => null);
+    if (message === null || state.room?.id !== communityId) return;
+    storedWelcome = message;
+    editForm.elements.communityWelcome.value = message;
+    welcomeField.hidden = false;
+  }
+
   roomNode('[data-community-room-edit]').addEventListener('click', (event) => {
     openDialog(editModal, event.currentTarget);
     editForm.elements.communityName.value = state.room.name;
@@ -1899,6 +1915,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     editForm.elements.communityServiceCategory.value = state.room.service_category || '';
     editForm.elements.communityServiceCategory.dispatchEvent(new Event('change', { bubbles: true }));
     editCover.reset(state.room.cover_url || '');
+    loadWelcome();
   });
   editModal?.addEventListener('close', editCover.release);
   editForm?.addEventListener('submit', (event) => {
@@ -1918,6 +1935,8 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       });
       const service = editForm.elements.communityServiceCategory.value;
       if (service !== (state.room.service_category || '')) await repository.setServiceCategory(state.room.id, service);
+      const welcome = editForm.elements.communityWelcome.value.trim();
+      if (storedWelcome !== null && welcome !== storedWelcome) await repository.saveWelcome(state.room.id, welcome);
       const coverChange = editCover.change();
       if (coverChange) {
         try {
