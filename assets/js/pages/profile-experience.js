@@ -162,6 +162,10 @@
         : Promise.resolve([])
     ]).then(function (results) {
       var payload = { profile: results[0] || null, professionalProfile: results[1] || null, services: results[2] || [] };
+      // Link com o id de um cliente: o perfil dele é outra página.
+      if (payload.profile && !payload.professionalProfile && String(payload.profile.role || '').toLowerCase() === 'client') {
+        window.location.replace('perfil-cliente.html?id=' + encodeURIComponent(profileId));
+      }
       return Promise.resolve(render(payload, prepared)).then(function () { return payload; });
     });
   }

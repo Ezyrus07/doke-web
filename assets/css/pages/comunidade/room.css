@@ -1436,6 +1436,18 @@ body[data-page="comunidade"] .community-room__name {
   cursor: pointer;
 }
 
+body[data-page="comunidade"] [data-community-profile] {
+  cursor: pointer;
+}
+
+body[data-page="comunidade"] .community-person__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #143b68;
+  text-decoration: none;
+}
+
 body[data-page="comunidade"] .community-person {
   position: fixed;
   z-index: 1200;

@@ -552,7 +552,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     state.shownMembers = rows;
     roomNode('[data-community-room-members]').innerHTML = rows.map((row) => `
       <li class="community-room__member">
-        <span class="community-room__avatar doke-avatar" aria-hidden="true">${row.avatar_url ? `<img alt="" loading="lazy" src="${escapeHtml(row.avatar_url)}">` : escapeHtml(initials(personName(row)))}</span>
+        <span class="community-room__avatar doke-avatar" data-community-profile="${escapeHtml(row.user_id)}" aria-hidden="true">${row.avatar_url ? `<img alt="" loading="lazy" src="${escapeHtml(row.avatar_url)}">` : escapeHtml(initials(personName(row)))}</span>
         <span class="community-room__member-info">
           <span class="community-room__member-name">${nameHtml(row.user_id, personName(row))}</span>
           ${row.role === 'member' ? (row.role_name ? `<span class="community-room__member-role">${escapeHtml(row.role_name)}</span>` : '') : `<span class="community-room__member-role">${escapeHtml(ROLE_LABELS[row.role] || '')}</span>`}
@@ -752,7 +752,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const canModerate = can('moderate_posts');
     roomNode('[data-community-room-posts]').innerHTML = screenOrder(rows).map((row) => `
       <article class="community-room__post" data-community-post-id="${escapeHtml(row.id)}"${row.pinned ? ' data-pinned="true"' : ''}${state.viewer && row.author_id === state.viewer ? ' data-mine="true"' : ''}>
-        <span class="community-room__avatar doke-avatar" aria-hidden="true">${row.author_avatar ? `<img alt="" loading="lazy" src="${escapeHtml(row.author_avatar)}">` : escapeHtml(initials(personName(row)))}</span>
+        <span class="community-room__avatar doke-avatar" data-community-profile="${escapeHtml(row.author_id || '')}" aria-hidden="true">${row.author_avatar ? `<img alt="" loading="lazy" src="${escapeHtml(row.author_avatar)}">` : escapeHtml(initials(personName(row)))}</span>
         <div class="community-room__bubble">
         ${item.is_member || (state.viewer && row.author_id !== state.viewer) || canModerate || row.author_id === state.viewer ? '<button aria-haspopup="menu" aria-label="Opções da publicação" class="doke-chat-menu__trigger" data-chat-menu-trigger type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"></path></svg></button>' : ''}
         ${row.pinned ? '<span class="community-room__pinned">Fixada</span>' : ''}
@@ -1467,7 +1467,9 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     }
   }, { signal });
 
-  // Cartão da pessoa: clique no nome ou botão direito nele (ou na linha de membro). Dono marca os cargos ali mesmo.
+  // Clique no nome ou na foto abre o perfil. perfil.html leva quem é cliente ao perfil de cliente.
+  const profileUrl = (userId) => `perfil.html?id=${encodeURIComponent(userId)}`;
+  // Cartão da pessoa: botão direito (ou toque longo) no nome, na foto ou na linha de membro. Dono marca os cargos ali mesmo.
   let personCard = null;
   function closePerson() { personCard?.remove(); personCard = null; }
   function openPerson(userId, x, y) {
@@ -1481,7 +1483,9 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     personCard.className = 'community-person doke-menu-surface';
     personCard.setAttribute('role', 'dialog');
     personCard.setAttribute('aria-label', 'Cargos');
-    personCard.innerHTML = `<strong>${escapeHtml(source?.textContent || '')}</strong>${rank ? `<span class="doke-chip">${escapeHtml(rank)}</span>` : ''}
+    const photo = member?.avatar_url || roomView.querySelector(`[data-community-profile="${CSS.escape(userId)}"] img`)?.src || '';
+    const name = source?.textContent || '';
+    personCard.innerHTML = `<a class="community-person__head" href="${profileUrl(userId)}"><span class="community-room__avatar doke-avatar" aria-hidden="true">${photo ? `<img alt="" src="${escapeHtml(photo)}">` : escapeHtml(initials(name))}</span><strong>${escapeHtml(name)}</strong></a>${rank ? `<span class="doke-chip">${escapeHtml(rank)}</span>` : ''}
       ${editable ? roleChecks(userId) : roles.map((row) => `<span class="community-person__role"${roleStyle(row.color)}><span class="community-roles__dot"></span>${escapeHtml(row.name)}</span>`).join('') || (rank ? '' : '<span class="community-roles__hint">Sem cargo.</span>')}`;
     document.body.appendChild(personCard);
     personCard.style.left = `${Math.max(8, Math.min(x, window.innerWidth - personCard.offsetWidth - 8))}px`;
@@ -1501,20 +1505,25 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       }
     });
   }
-  const personOf = (target) => target.closest('[data-community-name]') || target.closest('.community-room__member')?.querySelector('[data-community-name]');
+  const personIdOf = (target) => {
+    const node = target.closest('[data-community-name], [data-community-profile]') || target.closest('.community-room__member')?.querySelector('[data-community-name]');
+    return node?.dataset.communityName || node?.dataset.communityProfile || '';
+  };
   // Na captura: o nome fica dentro do balão, que tem o próprio menu de botão direito.
   roomView.addEventListener('contextmenu', (event) => {
-    const name = personOf(event.target);
-    if (!name?.dataset.communityName || !state.room?.is_member) return;
+    const userId = personIdOf(event.target);
+    if (!userId || !state.room?.is_member) return;
     event.preventDefault();
     event.stopPropagation();
-    openPerson(name.dataset.communityName, event.clientX, event.clientY);
+    openPerson(userId, event.clientX, event.clientY);
   }, { capture: true, signal });
   roomView.addEventListener('click', (event) => {
-    const name = event.target.closest('[data-community-name]');
-    if (!name?.dataset.communityName || !state.room?.is_member) return;
-    const box = name.getBoundingClientRect();
-    openPerson(name.dataset.communityName, box.left, box.bottom + 4);
+    const node = event.target.closest('[data-community-name], [data-community-profile]');
+    const userId = node?.dataset.communityName || node?.dataset.communityProfile;
+    if (!userId) return;
+    closePerson();
+    if (typeof window.DokeNavigate === 'function') window.DokeNavigate(profileUrl(userId));
+    else window.location.assign(profileUrl(userId));
   }, { signal });
   document.addEventListener('pointerdown', (event) => { if (personCard && !personCard.contains(event.target)) closePerson(); }, { signal });
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closePerson(); }, { signal });

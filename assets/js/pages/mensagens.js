@@ -2988,7 +2988,7 @@
         item.removeAttribute("aria-current");
       });
       if (threadAvatar) { threadAvatar.hidden = true; threadAvatar.textContent = ""; delete threadAvatar.dataset.profileUrl; }
-      if (threadName) threadName.textContent = "Mensagens";
+      if (threadName) { threadName.textContent = "Mensagens"; delete threadName.dataset.profileUrl; }
       if (threadLastSeen) threadLastSeen.textContent = "";
       if (requested && root.dataset.messagesReady !== "true") setCompactThreadOpen(true);
       syncThreadActionAvailability(null);
@@ -3584,6 +3584,13 @@
         }
       }
       if (threadName) threadName.textContent = conversation.name;
+      // Foto e nome abrem o perfil; o resto do cabeçalho continua abrindo os dados da conversa.
+      const peerProfileUrl = getPeerProfileUrl(conversation);
+      [threadAvatar, threadName].forEach((node) => {
+        if (!node) return;
+        if (peerProfileUrl) node.dataset.profileUrl = peerProfileUrl;
+        else delete node.dataset.profileUrl;
+      });
       // O serviço diz de qual pedido é a conversa antes de pagar ou aprovar.
       if (threadLastSeen) threadLastSeen.textContent = getConversationServiceLabel(conversation) || conversation.lastSeen;
       syncChargeActionVisibility(conversation);
@@ -3898,8 +3905,8 @@
           </header>
           <section class="orders-detail-content" tabindex="-1">
             <header class="orders-detail-drawer__header messages-contact-panel__identity">
-              <span class="message-author-avatar doke-avatar messages-contact-panel__photo">${photo}</span>
-              <h2 class="orders-detail-drawer__title" id="messages-contact-title">${escapeHtml(conversation.name)}</h2>
+              <span class="message-author-avatar doke-avatar messages-contact-panel__photo"${profileLinkAttributes(profileUrl, conversation.name)}>${photo}</span>
+              <h2 class="orders-detail-drawer__title" id="messages-contact-title"${profileUrl ? ` data-profile-url="${escapeHtml(profileUrl)}"` : ""}>${escapeHtml(conversation.name)}</h2>
               <p class="orders-detail-drawer__subtitle">${conversation.peerRole === "client" ? "Cliente" : "Profissional"}</p>
               ${profileUrl ? `<button class="doke-btn doke-btn--tonal doke-btn--sm" type="button" data-contact-profile>Ver perfil</button>` : ""}
             </header>
