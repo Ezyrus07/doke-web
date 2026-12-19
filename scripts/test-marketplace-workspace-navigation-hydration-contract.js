@@ -27,7 +27,7 @@ const detail = read('assets/js/pages/detalhe-anuncio-data-controller.js');
   assert(source.includes("skeletonMode: 'hard-load'"), `${page}: first-document hard-load skeleton contract is missing`);
   assert(!source.includes("skeletonMode: 'route-and-document'"), `${page}: internal-route skeleton policy is still active`);
 });
-assert(router.includes('hasSkeleton && !shouldCommitHydrationRouteDirect(path)'), 'router: direct hydration bypass is missing');
+assert(router.includes('hasSkeleton && !shouldCommitHydrationRouteDirect(path, url)'), 'router: direct hydration bypass is missing');
 
 if (failures.length) {
   console.error('[marketplace-workspace-navigation-hydration-contract] failed');

@@ -1,30 +1,29 @@
-/* Service card grid/rail pattern.
-   Ownership: layout containers that arrange service-card instances.
-   Do not place service-card internals here; those remain in components/cards/service-card.css. */
+/* Service card grid pattern. Containers own columns and spacing;
+   the individual cards retain their own anatomy. */
+:is(.service-cards-grid, .service-grid, .service-grid--compact) {
+  --doke-service-grid-columns: 3;
+  grid-template-columns: repeat(var(--doke-service-grid-columns), minmax(0, 1fr));
+}
+
 .service-cards-grid,
 .service-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+  gap: var(--doke-service-grid-gap, 18px);
 }
 
 .service-grid--compact {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  --doke-service-grid-columns: 4;
 }
 
 @media (max-width: 1024px) {
-  .service-cards-grid,
-  .service-grid,
-  .service-grid--compact {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  :is(.service-cards-grid, .service-grid, .service-grid--compact) {
+    --doke-service-grid-columns: 2;
   }
 }
 
 @media (max-width: 760px) {
-  .service-cards-grid,
-  .service-grid,
-  .service-grid--compact {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+  :is(.service-cards-grid, .service-grid, .service-grid--compact) {
+    --doke-service-grid-columns: 1;
+    --doke-service-grid-gap: 16px;
   }
 }

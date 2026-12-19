@@ -10,6 +10,7 @@
 
   var STORAGE_KEY = 'doke.wallet.local.v1';
   var DEMO_PROFESSIONAL_ID = 'user_profissional_demo';
+  var UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   var DOKE_FEE_RATE = 0.05;
 
   function clone(value) {
@@ -199,7 +200,7 @@
   function isProviderLikeId(value) {
     var id = normalizeText(value);
     if (!id) return false;
-    if (id === DEMO_PROFESSIONAL_ID) return false;
+    if (id === DEMO_PROFESSIONAL_ID || UUID_PATTERN.test(id)) return false;
     return /^(pro|provider|profissional|renato)[_-]/i.test(id) || id.indexOf('user_') !== 0;
   }
 
@@ -260,7 +261,7 @@
       title: normalizeText(raw.title || 'Pedido concluído'),
       description: normalizeText(raw.description || 'Pedido concluído e avaliado'),
       reference: normalizeText(raw.reference || (orderId ? 'PED-' + orderId.toUpperCase().replace(/[^A-Z0-9]+/g, '').slice(-6) : 'PED-DOKE')),
-      method: normalizeText(raw.method || 'Recebimento pela Doke'),
+      method: normalizeText(raw.method || 'Recebimento pela Kontrat'),
       note: normalizeText(raw.note || 'Valor liberado após conclusão e avaliação do atendimento.'),
       targetUrl: normalizeText(raw.targetUrl || (raw.conversationId ? 'mensagens.html?conversation=' + encodeURIComponent(raw.conversationId) : 'pedidos.html')),
       actionLabel: normalizeText(raw.actionLabel || 'Ver pedido'),
@@ -296,6 +297,9 @@
       conversationId: normalizeText(raw.conversationId || ''),
       professionalId: normalizeProfessionalId(raw.professionalId || raw.providerId || raw.userId || ''),
       clientId: normalizeText(raw.clientId || ''),
+      clientName: normalizeText(raw.clientName || ''),
+      professionalName: normalizeText(raw.professionalName || ''),
+      serviceTitle: normalizeText(raw.serviceTitle || ''),
       reason: normalizeText(raw.reason || raw.note || 'Cliente contestou o pedido.'),
       reasonCode: normalizeText(raw.reasonCode || raw.category || ''),
       openedBy: normalizeText(raw.openedBy || 'cliente'),
@@ -320,7 +324,7 @@
       action: normalizeText(raw.action || ''),
       actorId: normalizeText(raw.actorId || ''),
       actorRole: normalizeText(raw.actorRole || ''),
-      actorName: normalizeText(raw.actorName || 'Suporte Doke'),
+      actorName: normalizeText(raw.actorName || 'Suporte Kontrat'),
       transactionId: normalizeText(raw.transactionId || ''),
       disputeId: normalizeText(raw.disputeId || ''),
       orderId: normalizeText(raw.orderId || ''),
@@ -603,7 +607,7 @@
 
   function getRepasseState(transaction, payoutDate, dispute) {
     transaction = transaction || {};
-    var disputeStatus = normalizeDisputeStatus(dispute && dispute.status);
+    var disputeStatus = dispute ? normalizeDisputeStatus(dispute.status) : '';
     if (disputeStatus === 'contestacao_aberta') return 'contestacao';
     if (disputeStatus === 'em_analise') return 'em_analise';
     if (disputeStatus === 'resolvida_profissional') return 'liberado';
@@ -903,7 +907,7 @@
     var paidOrders = Number(summary.paidOrders || 0);
     var feeRate = summary.grossIncome > 0 ? Math.round((summary.fees / summary.grossIncome) * 100) : 0;
     var base = 'Você recebeu R$ ' + net.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' líquido em ' + (paidOrders === 1 ? '1 pedido pago' : paidOrders + ' pedidos pagos') + '.';
-    var fee = summary.fees > 0 ? ' A taxa Doke ficou em ' + feeRate + '% do bruto.' : '';
+    var fee = summary.fees > 0 ? ' A taxa Kontrat ficou em ' + feeRate + '% do bruto.' : '';
     var withdrawals = summary.withdrawals > 0 ? ' Saques no período somaram R$ ' + roundCurrency(summary.withdrawals).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '.' : ' Nenhum saque foi feito no período.';
 
     if (!summary.transactionsCount) return 'Ainda não há movimentações nesse mês para comparar.';
@@ -1263,7 +1267,7 @@
       status: 'available',
       releaseStatus: 'liberado',
       description: 'Pedido concluído e saldo liberado',
-      note: 'Valor líquido liberado após confirmação do cliente e taxa Doke mockada de 5%.',
+      note: 'Valor líquido liberado após confirmação do cliente e taxa Kontrat mockada de 5%.',
       availableAt: transaction.availableAt && transaction.availableAt !== transaction.createdAt ? transaction.availableAt : releasedAt,
       releasedAt: transaction.releasedAt || releasedAt,
       updatedAt: releasedAt
@@ -1352,6 +1356,26 @@
     return Doke.repositories && Doke.repositories.notifications;
   }
 
+  function canonicalLocalDisputeEnvelope(eventType, dispute, recipientId, revision) {
+    dispute = dispute || {};
+    var normalizedType = normalizeText(eventType).toLowerCase();
+    var eventId = [
+      normalizedType,
+      normalizeText(dispute.id || dispute.orderId || ''),
+      normalizeText(revision || ''),
+      normalizeText(recipientId || '')
+    ].filter(Boolean).join(':');
+    return {
+      eventId: eventId,
+      eventType: normalizedType,
+      eventCategory: 'DISPUTES',
+      sourceDomain: 'DISPUTES',
+      sourceAuthority: 'CANONICAL_LOCAL',
+      dedupeKey: eventId,
+      eventKey: eventId
+    };
+  }
+
   function getDisputeOrderLabel(status, resolution) {
     var normalized = normalizeDisputeStatus(status || '');
     if (normalized === 'em_analise') return 'Em análise';
@@ -1410,17 +1434,17 @@
     if (!notifications || typeof notifications.create !== 'function' || !transaction || !dispute) return Promise.resolve(null);
     var clientId = normalizeText(dispute.clientId || transaction.clientId || '');
     if (!clientId) return Promise.resolve(null);
-    return notifications.create({
+    var revision = normalizeText(dispute.responseAt || dispute.updatedAt || '');
+    return notifications.create(Object.assign({
       type: 'order_dispute_response',
       category: 'orders',
       userId: clientId,
       actorId: normalizeProfessionalId(dispute.professionalId || transaction.professionalId || transaction.userId || ''),
-      actorName: 'Doke Financeiro',
+      actorName: 'Kontrat Financeiro',
       orderId: dispute.orderId || transaction.orderId || '',
       conversationId: dispute.conversationId || transaction.conversationId || '',
       messageId: dispute.messageId || transaction.messageId || '',
       serviceId: transaction.serviceId || '',
-      eventKey: ['order_dispute_response', dispute.id || '', clientId, dispute.responseAt || Date.now().toString(36)].filter(Boolean).join(':'),
       title: 'Resposta enviada pelo profissional',
       body: 'O profissional respondeu à contestação. Acompanhe a conversa até a análise ser concluída.',
       targetUrl: dispute.conversationId || transaction.conversationId
@@ -1428,7 +1452,7 @@
         : 'pedidos.html?order=' + encodeURIComponent(dispute.orderId || transaction.orderId || ''),
       actionLabel: 'Abrir conversa',
       read: false
-    }).catch(function (error) {
+    }, canonicalLocalDisputeEnvelope('dispute_responded', dispute, clientId, revision))).catch(function (error) {
       console.warn('[DokeWallet:disputeResponseNotification]', error);
       return null;
     });
@@ -1458,23 +1482,24 @@
       body = 'Um pedido está em análise financeira. Mantenha a conversa centralizada até a resolução.';
     }
 
-    var notificationsToCreate = [{
+    var professionalEventType = phase === 'resolved' ? 'dispute_resolved' : 'dispute_opened';
+    var professionalRevision = phase === 'resolved' ? dispute.resolvedAt || dispute.updatedAt || '' : dispute.createdAt || '';
+    var notificationsToCreate = [Object.assign({
       type: phase === 'resolved' ? 'order_dispute_resolved' : 'order_dispute_opened',
       category: 'orders',
       userId: userId || DEMO_PROFESSIONAL_ID,
       actorId: dispute.clientId || transaction.clientId || '',
-      actorName: 'Doke Financeiro',
+      actorName: 'Kontrat Financeiro',
       orderId: dispute.orderId || transaction.orderId || '',
       conversationId: dispute.conversationId || transaction.conversationId || '',
       messageId: dispute.messageId || transaction.messageId || '',
       serviceId: transaction.serviceId || '',
-      eventKey: [phase === 'resolved' ? 'order_dispute_resolved' : 'order_dispute_opened', dispute.id || '', userId || DEMO_PROFESSIONAL_ID].filter(Boolean).join(':'),
       title: title,
       body: body,
       targetUrl: targetUrl,
       actionLabel: actionLabel,
       read: false
-    }];
+    }, canonicalLocalDisputeEnvelope(professionalEventType, dispute, userId || DEMO_PROFESSIONAL_ID, professionalRevision))];
 
     var clientId = normalizeText(dispute.clientId || transaction.clientId || '');
     if (clientId) {
@@ -1484,17 +1509,18 @@
           ? 'Contestação encerrada. Cliente reembolsado.'
           : 'Contestação encerrada. Repasse liberado ao profissional.')
         : 'Seu relato foi enviado. O pedido entrou em análise e a conversa ficará centralizada até a resolução.';
-      notificationsToCreate.push({
+      var clientEventType = phase === 'resolved' ? 'dispute_resolved' : 'dispute_reported';
+      var clientRevision = phase === 'resolved' ? dispute.resolvedAt || dispute.updatedAt || '' : dispute.createdAt || '';
+      notificationsToCreate.push(Object.assign({
         type: phase === 'resolved' ? 'order_dispute_resolved' : 'order_dispute_reported',
         category: 'orders',
         userId: clientId,
         actorId: userId || DEMO_PROFESSIONAL_ID,
-        actorName: 'Doke Financeiro',
+        actorName: 'Kontrat Financeiro',
         orderId: dispute.orderId || transaction.orderId || '',
         conversationId: dispute.conversationId || transaction.conversationId || '',
         messageId: dispute.messageId || transaction.messageId || '',
         serviceId: transaction.serviceId || '',
-        eventKey: [phase === 'resolved' ? 'order_dispute_client_resolved' : 'order_dispute_client_reported', dispute.id || '', clientId].filter(Boolean).join(':'),
         title: clientTitle,
         body: clientBody,
         targetUrl: dispute.conversationId || transaction.conversationId
@@ -1502,7 +1528,7 @@
           : 'pedidos.html?order=' + encodeURIComponent(dispute.orderId || transaction.orderId || ''),
         actionLabel: 'Abrir conversa',
         read: false
-      });
+      }, canonicalLocalDisputeEnvelope(clientEventType, dispute, clientId, clientRevision)));
     }
 
     return Promise.all(notificationsToCreate.map(function (notification) {
@@ -1704,7 +1730,7 @@
       action: resolvedForClient ? 'refund_client' : 'release_professional',
       actorId: normalizeText(payload.actorId || (getCurrentUser() || {}).id || ''),
       actorRole: normalizeText(payload.actorRole || (getCurrentUser() || {}).role || 'support'),
-      actorName: normalizeText(payload.actorName || (getCurrentUser() || {}).name || 'Suporte Doke'),
+      actorName: normalizeText(payload.actorName || (getCurrentUser() || {}).name || 'Suporte Kontrat'),
       transactionId: updatedTransaction.id,
       disputeId: updatedDispute.id,
       orderId: updatedTransaction.orderId || updatedDispute.orderId,
@@ -1899,7 +1925,7 @@
       action: isReject ? 'decline_withdraw' : 'approve_withdraw',
       actorId: normalizeText(payload.actorId || user.id || ''),
       actorRole: normalizeText(payload.actorRole || user.role || 'support'),
-      actorName: normalizeText(payload.actorName || user.name || 'Suporte Doke'),
+      actorName: normalizeText(payload.actorName || user.name || 'Suporte Kontrat'),
       transactionId: updated.id,
       title: isReject ? 'Saque recusado pelo suporte' : 'Saque aprovado pelo suporte',
       body: updated.note,

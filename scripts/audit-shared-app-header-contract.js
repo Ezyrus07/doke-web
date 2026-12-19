@@ -7,15 +7,14 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const HEADER_IMPORT_VERSION = 'layout/header.css?v=20260715-control-elevation-scope-v1';
+const HEADER_IMPORT_VERSION = 'layout/header.css?v=20261213-busca-v2';
 const pageContracts = {
   'admin.html': { variant: 'contextual', context: true },
-  'admin-verificacao.html': { variant: 'contextual', context: true },
-  'admin-anuncio-revisao.html': { variant: 'contextual', context: true },
+  'admin-verificacao.html': { variant: 'contextual', context: true, search: false },
+  'admin-anuncio-revisao.html': { variant: 'contextual', context: true, search: false },
   'admin-pedidos-operacao.html': { variant: 'contextual', context: true },
   'ajuda.html': { variant: 'standard', context: false },
   'anunciar-servico.html': { variant: 'standard', context: false },
-  'avaliacao-profissional.html': { variant: 'contextual', context: true },
   'carteira.html': { variant: 'contextual', context: true },
   'comunidade.html': { variant: 'contextual', context: true },
   'comunidade-interna.html': { variant: 'contextual', context: true },
@@ -88,7 +87,7 @@ for (const [file, expected] of Object.entries(pageContracts)) {
   const contextCount = (html.match(/\bdata-header-context\b/gi) || []).length;
   if (expected.context && contextCount !== 1) fail(file, 'contextual variant must expose exactly one data-header-context');
   if (!expected.context && contextCount !== 0) fail(file, 'standard variant must not expose data-header-context');
-  if (!/\bclass=["'][^"']*\bhome-side-meta__search\b/i.test(html)) {
+  if (expected.search !== false && !/\bclass=["'][^"']*\bhome-side-meta__search\b/i.test(html)) {
     fail(file, 'app-header must expose the shared search control');
   }
   const hasLocation = /\bclass=["'][^"']*\bhome-side-meta__location\b/i.test(html);
@@ -98,8 +97,8 @@ for (const [file, expected] of Object.entries(pageContracts)) {
   if (expected.variant === 'contextual' && hasLocation) {
     fail(file, 'contextual app-header must not expose the standard location control');
   }
-  if (expected.variant === 'standard' && (!/\bdata-topbar-location-value\b/i.test(html) || !/\bdata-location-fallback=["']Belo Horizonte, MG["']/i.test(html))) {
-    fail(file, 'standard app-header location must use the shared Belo Horizonte fallback contract');
+  if (expected.variant === 'standard' && (!/\bdata-topbar-location-value\b/i.test(html) || !/\bdata-location-fallback=["']Adicionar endereço["']/i.test(html))) {
+    fail(file, 'standard app-header location must use the shared empty-address fallback contract');
   }
 
   const contextTag = (html.match(/<[^>]+\bdata-header-context\b[^>]*>/i) || [])[0] || '';

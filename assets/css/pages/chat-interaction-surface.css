@@ -80,7 +80,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"])
  */
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
   --chat-sidebar-search-height: 44px;
-  --chat-sidebar-search-control-size: 34px;
+  --chat-sidebar-search-control-size: var(--k-touch);
   --chat-sidebar-search-icon-size: 17px;
 }
 
@@ -101,7 +101,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"])
 }
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"])
-  :is(.messages-sidebar-search__icon, .messages-sidebar-search__close, .community-room-search__icon, .community-room-search__close, .community-room-search__clear) {
+  :is(.messages-sidebar-search__icon, .messages-sidebar-search__close:where(:not([hidden])), .community-room-search__icon, .community-room-search__close, .community-room-search__clear) {
   box-sizing: border-box;
   display: grid;
   place-items: center;
@@ -160,7 +160,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"])
 @media (max-width: 760px) {
   body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
     --chat-sidebar-search-height: 42px;
-    --chat-sidebar-search-control-size: 32px;
+    --chat-sidebar-search-control-size: var(--k-touch);
     --chat-sidebar-search-icon-size: 16px;
   }
 }

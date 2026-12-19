@@ -252,7 +252,6 @@
   }
 }
 
-
 /* 2026-04-21 authoritative compact-tablet pass for index home.
    Prevent hybrid mobile/desktop hero composition between 561px and 760px,
    which made the surface look like one page layered on top of another. */
@@ -441,7 +440,6 @@
 
 }
 
-
 /* 2026-04-22 surface contract: pedidos white cards + border line on home category icons */
 body.home-index-shell .home-catégory__icon {
   background: rgba(255, 255, 255, 0.99);
@@ -449,7 +447,11 @@ body.home-index-shell .home-catégory__icon {
   box-shadow: none;
 }
 
-body.home-index-shell .home-catégory:hover .home-catégory__icon,
+body.home-index-shell .home-catégory:hover .home-catégory__icon {
+  background: var(--color-surface);
+  border-color: var(--doke-interaction-border);
+}
+
 body.home-index-shell .home-catégory:focus-visible .home-catégory__icon {
   background: var(--color-surface);
   border-color: var(--doke-interaction-border);

@@ -41,7 +41,7 @@
   transition: var(--doke-interaction-transition);
 }
 
-:where(.doke-tabs__tab:hover, [data-tab]:hover) {
+:where(.doke-tabs__tab, [data-tab]):where(:not(:disabled, [aria-disabled="true"])):hover {
   background: var(--tab-pill-bg-hover);
   border-color: transparent;
   color: var(--tab-pill-text);
@@ -95,7 +95,7 @@
   stroke-linejoin: round;
 }
 
-.doke-tab-pill:hover {
+.doke-tab-pill:where(:not(:disabled, [aria-disabled="true"])):hover {
   border-color: transparent;
   background: var(--doke-tab-pill-hover-bg, var(--tab-pill-bg-hover));
   box-shadow: none;
@@ -112,10 +112,19 @@
   box-shadow: none;
 }
 
-.doke-tab-pill:focus-visible {
-  outline: 0;
-  border-color: transparent;
-  box-shadow: var(--doke-white-control-shadow-focus);
+:is(.doke-tab-pill, .doke-tabs__tab, [data-tab]):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+:is(.doke-tab-pill, .doke-tabs__tab, [data-tab]):is(:disabled, [aria-disabled="true"]) {
+  cursor: not-allowed;
+  opacity: 0.58;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.doke-tab-pill, .doke-tabs__tab, [data-tab]) { transition: none; }
 }
 
 :where(.doke-tabs__panel[hidden], [data-tab-panel][hidden]) {

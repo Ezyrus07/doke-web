@@ -125,49 +125,79 @@
       });
     };
 
-    const saveTicketDraft = () => {
-      if (!supportExperience || !ticketForm) return;
+    const persistTicketDraft = () => {
       window.clearTimeout(draftTimer);
-      draftTimer = window.setTimeout(() => {
-        try { supportExperience.saveDraft(readTicketPayload()); } catch (error) {}
-      }, 180);
+      if (!supportExperience || !ticketForm) return;
+      try { supportExperience.saveDraft(readTicketPayload()); } catch (error) {}
     };
 
-    const setTicketModalOpen = (open, trigger) => {
-      if (!ticketModal) return;
-      if (open) {
-        lastTicketTrigger = trigger instanceof HTMLElement ? trigger : null;
-        restoreTicketDraft();
-        ticketModal.hidden = false;
-        ticketModal.setAttribute('aria-hidden', 'false');
-        document.body.classList.add('doke-overlay-open');
-        requestAnimationFrame(() => ticketForm?.elements?.namedItem('subject')?.focus?.({ preventScroll: true }));
-      } else {
-        ticketModal.hidden = true;
-        ticketModal.setAttribute('aria-hidden', 'true');
-        document.body.classList.remove('doke-overlay-open');
-        lastTicketTrigger?.focus?.({ preventScroll: true });
-      }
+    const saveTicketDraft = () => {
+      window.clearTimeout(draftTimer);
+      draftTimer = window.setTimeout(persistTicketDraft, 180);
+    };
+
+    const closeTicketModal = (keepDraft = true) => {
+      if (!ticketModal?.open) return;
+      if (keepDraft) persistTicketDraft();
+      ticketModal.close();
     };
 
     openTicketButtons.forEach((button) => {
-      button.addEventListener('click', () => setTicketModalOpen(true, button));
-    });
-
-    closeTicketButtons.forEach((button) => {
       button.addEventListener('click', () => {
-        saveTicketDraft();
-        setTicketModalOpen(false);
+        if (!ticketModal || ticketModal.open) return;
+        lastTicketTrigger = button;
+        restoreTicketDraft();
+        ticketModal.showModal();
+        document.body.classList.add('doke-system-dialog-open');
+        button.setAttribute('aria-expanded', 'true');
+        ticketForm.scrollTop = 0;
       });
     });
 
-    ticketForm?.addEventListener('input', saveTicketDraft);
+    closeTicketButtons.forEach((button) => {
+      button.addEventListener('click', () => closeTicketModal());
+    });
+    ticketModal?.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      closeTicketModal();
+    });
+    let startedOnBackdrop = false;
+    ticketModal?.addEventListener('pointerdown', (event) => {
+      startedOnBackdrop = event.target === ticketModal;
+    });
+    ticketModal?.addEventListener('click', (event) => {
+      if (startedOnBackdrop && event.target === ticketModal) closeTicketModal();
+      startedOnBackdrop = false;
+    });
+    ticketModal?.addEventListener('close', () => {
+      if (ticketModal.open) return;
+      if (!document.querySelector('.doke-system-dialog[open], .doke-system-dialog:not(dialog):not([hidden])')) {
+        document.body.classList.remove('doke-system-dialog-open');
+      }
+      if (lastTicketTrigger?.isConnected) {
+        lastTicketTrigger.setAttribute('aria-expanded', 'false');
+        lastTicketTrigger.focus({ preventScroll: true });
+      }
+      lastTicketTrigger = null;
+    });
+
+    ticketForm?.addEventListener('input', (event) => {
+      if (event.target.getAttribute('aria-invalid') === 'true') {
+        event.target.removeAttribute('aria-invalid');
+        event.target.removeAttribute('aria-describedby');
+      }
+      saveTicketDraft();
+    });
     ticketForm?.addEventListener('change', saveTicketDraft);
     ticketForm?.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (!supportExperience || supportExperience.isSubmitting?.()) return;
       const originalText = ticketSubmit?.textContent || 'Enviar chamado';
-      if (ticketFeedback) ticketFeedback.textContent = '';
+      window.clearTimeout(draftTimer);
+      if (ticketFeedback) {
+        ticketFeedback.textContent = '';
+        delete ticketFeedback.dataset.state;
+      }
       if (ticketSubmit) {
         ticketSubmit.disabled = true;
         ticketSubmit.setAttribute('aria-busy', 'true');
@@ -175,12 +205,22 @@
       }
       try {
         const ticket = await supportExperience.submit(readTicketPayload());
+        window.clearTimeout(draftTimer);
         ticketForm.reset();
-        setTicketModalOpen(false);
+        closeTicketModal(false);
         notifySupport('Chamado enviado', `Protocolo ${ticket.id || ticket.ticketId} criado com sucesso.`);
       } catch (error) {
         const message = error?.message || 'Não foi possível enviar o chamado. Seu rascunho foi preservado.';
-        if (ticketFeedback) ticketFeedback.textContent = message;
+        if (ticketFeedback) {
+          ticketFeedback.dataset.state = 'error';
+          ticketFeedback.textContent = message;
+        }
+        const requiredField = [...ticketForm.querySelectorAll('[required]')].find((field) => !field.value.trim());
+        if (requiredField && ticketModal?.open) {
+          requiredField.setAttribute('aria-invalid', 'true');
+          requiredField.setAttribute('aria-describedby', ticketFeedback.id);
+          requiredField.focus();
+        }
         notifySupport('Chamado não enviado', message);
       } finally {
         if (ticketSubmit) {
@@ -209,12 +249,9 @@
       });
     });
 
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && ticketModal && !ticketModal.hidden) {
-        saveTicketDraft();
-        setTicketModalOpen(false);
-      }
-    });
+    document.addEventListener('doke:route-leaving', () => {
+      if (root.isConnected) closeTicketModal();
+    }, { once: true });
 
     supportExperience?.init?.();
 

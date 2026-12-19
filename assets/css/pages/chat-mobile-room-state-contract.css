@@ -105,14 +105,14 @@
   }
 
   html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-thread__back, .community-room-thread__back) {
-    inline-size: 38px;
-    width: 38px;
-    min-inline-size: 38px;
-    min-width: 38px;
-    block-size: 38px;
-    height: 38px;
-    min-block-size: 38px;
-    min-height: 38px;
+    inline-size: var(--k-touch);
+    width: var(--k-touch);
+    min-inline-size: var(--k-touch);
+    min-width: var(--k-touch);
+    block-size: var(--k-touch);
+    height: var(--k-touch);
+    min-block-size: var(--k-touch);
+    min-height: var(--k-touch);
   }
 
   html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-thread__avatar, .community-room-thread__avatar) {
@@ -143,14 +143,14 @@
   }
 
   html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-thread__action--more, .community-room-thread__action--icon) {
-    inline-size: 38px;
-    width: 38px;
-    min-inline-size: 38px;
-    min-width: 38px;
-    block-size: 38px;
-    height: 38px;
-    min-block-size: 38px;
-    min-height: 38px;
+    inline-size: var(--k-touch);
+    width: var(--k-touch);
+    min-inline-size: var(--k-touch);
+    min-width: var(--k-touch);
+    block-size: var(--k-touch);
+    height: var(--k-touch);
+    min-block-size: var(--k-touch);
+    min-height: var(--k-touch);
     padding: 0;
   }
 
@@ -176,9 +176,9 @@
     max-width: min(100%, calc(100% - 44px));
   }
 
-  html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-composer, .community-room-composer) {
+  html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-composer:not([hidden]), .community-room-composer) {
     display: grid;
-    grid-template-columns: 38px 38px minmax(0, 1fr) 38px;
+    grid-template-columns: var(--k-touch) var(--k-touch) minmax(0, 1fr) var(--k-touch);
     align-items: center;
     gap: 8px;
     min-block-size: 58px;
@@ -190,24 +190,18 @@
   }
 
   html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-composer__button, .community-room-composer__button, .messages-composer__send, .community-room-composer__send) {
-    inline-size: 38px;
-    width: 38px;
-    min-inline-size: 38px;
-    min-width: 38px;
-    block-size: 38px;
-    height: 38px;
-    min-block-size: 38px;
-    min-height: 38px;
+    inline-size: var(--k-touch);
+    width: var(--k-touch);
+    min-inline-size: var(--k-touch);
+    min-width: var(--k-touch);
+    block-size: var(--k-touch);
+    height: var(--k-touch);
+    min-block-size: var(--k-touch);
+    min-height: var(--k-touch);
     padding: 0;
   }
 
   html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-composer__field, .community-room-composer__field) {
-    min-inline-size: 0;
-    min-width: 0;
-    inline-size: 100%;
-    width: 100%;
-    block-size: 40px;
-    height: 40px;
   }
 
   html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-composer__field input, .messages-composer__field textarea, .community-room-composer__field input, .community-room-composer__field textarea) {
@@ -226,7 +220,7 @@
    grid-area inherited from the audio contract so tools, field and send return
    to one stable row after the closeout cleanup. */
 @media (max-width: 560px) {
-  html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-composer, .community-room-composer) {
+  html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-composer:not([hidden]), .community-room-composer) {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas: "tools field send";
@@ -263,14 +257,14 @@
   }
 
   html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-composer__tool, .community-room-composer__tool, .messages-composer__send, .community-room-composer__send) {
-    inline-size: 38px;
-    width: 38px;
-    min-inline-size: 38px;
-    min-width: 38px;
-    block-size: 38px;
-    height: 38px;
-    min-block-size: 38px;
-    min-height: 38px;
+    inline-size: var(--k-touch);
+    width: var(--k-touch);
+    min-inline-size: var(--k-touch);
+    min-width: var(--k-touch);
+    block-size: var(--k-touch);
+    height: var(--k-touch);
+    min-block-size: var(--k-touch);
+    min-height: var(--k-touch);
     padding: 0;
   }
 
@@ -282,10 +276,10 @@
     min-width: 0;
     inline-size: 100%;
     width: 100%;
-    block-size: 40px;
-    height: 40px;
-    min-block-size: 40px;
-    min-height: 40px;
+    block-size: var(--k-touch);
+    height: var(--k-touch);
+    min-block-size: var(--k-touch);
+    min-height: var(--k-touch);
     padding: 0 10px;
     overflow: hidden;
   }

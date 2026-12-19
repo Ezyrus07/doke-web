@@ -651,8 +651,6 @@ body.payment-finish-modal-open {
   outline-offset: 2px;
 }
 
-/* Modal de pagamento: usa superfície compacta e o ritmo do feedback padrão do Doke. */
-.payment-submit-state,
 .payment-finish-modal {
   position: fixed;
   inset: 0;
@@ -662,15 +660,12 @@ body.payment-finish-modal-open {
   padding: 18px;
 }
 
-.payment-submit-state[hidden],
 .payment-finish-modal[hidden],
-.payment-submit-state__panel[hidden],
 .payment-finish-panel[hidden],
 .payment-receipt[hidden] {
   display: none;
 }
 
-.payment-submit-state__backdrop,
 .payment-finish-modal__backdrop {
   position: absolute;
   inset: 0;
@@ -678,27 +673,13 @@ body.payment-finish-modal-open {
   backdrop-filter: blur(8px) saturate(1.04);
 }
 
-.payment-submit-state__card,
 .payment-finish-modal__card {
   position: relative;
   z-index: 1;
-  width: min(100%, 420px);
   max-height: calc(100vh - 36px);
-  overflow: auto;
-  padding: 24px;
   border: 1px solid rgba(213, 226, 239, 0.95);
-  border-radius: var(--radius-surface);
   background: #fff;
   box-shadow: 0 24px 68px rgba(7, 34, 61, 0.22);
-}
-
-.payment-submit-state[data-payment-panel="pix"] .payment-submit-state__card {
-  width: min(100%, 500px);
-}
-
-.payment-submit-state[data-payment-panel="success"] .payment-submit-state__card,
-.payment-finish-modal__card {
-  width: min(100%, 500px);
 }
 
 /* Payment processing overlay.
@@ -706,16 +687,16 @@ body.payment-finish-modal-open {
    surface, while orçamento uses the lightweight full-screen processing state.
    Only the transient processing panel adopts that contract; Pix and success
    remain normal confirmation modals. */
-.payment-submit-state[data-payment-panel="processing"] {
+[data-payment-modal][data-payment-panel="processing"] {
   padding: 0;
 }
 
-.payment-submit-state[data-payment-panel="processing"] .payment-submit-state__backdrop {
+[data-payment-modal][data-payment-panel="processing"]::backdrop {
   background: rgba(9, 33, 53, 0.34);
   backdrop-filter: blur(8px) saturate(1.04);
 }
 
-.payment-submit-state[data-payment-panel="processing"] .payment-submit-state__card {
+[data-payment-modal][data-payment-panel="processing"] .doke-system-dialog__surface {
   width: 100vw;
   max-width: none;
   height: 100dvh;
@@ -728,11 +709,11 @@ body.payment-finish-modal-open {
   box-shadow: none;
 }
 
-.payment-submit-state[data-payment-panel="processing"] .payment-submit-state__close {
+[data-payment-modal][data-payment-panel="processing"] [data-payment-dialog-close] {
   display: none;
 }
 
-.payment-submit-state[data-payment-panel="processing"] .payment-submit-state__panel[data-modal-panel="processing"] {
+[data-payment-modal][data-payment-panel="processing"] .payment-submit-state__panel[data-modal-panel="processing"] {
   position: fixed;
   inset: 0;
   display: grid;
@@ -744,7 +725,7 @@ body.payment-finish-modal-open {
   pointer-events: none;
 }
 
-.payment-submit-state[data-payment-panel="processing"] .payment-submit-state__spinner {
+[data-payment-modal][data-payment-panel="processing"] .payment-submit-state__spinner {
   --doke-loading-size: clamp(84px, 12vw, 102px);
   --doke-loading-thickness: clamp(6px, 0.7vw, 8px);
   width: var(--doke-loading-size);
@@ -753,12 +734,12 @@ body.payment-finish-modal-open {
   filter: drop-shadow(0 18px 34px rgba(16, 58, 100, 0.14));
 }
 
-.payment-submit-state[data-payment-panel="processing"] .payment-submit-state__spinner svg {
+[data-payment-modal][data-payment-panel="processing"] .payment-submit-state__spinner svg {
   width: 40%;
   height: 40%;
 }
 
-.payment-submit-state[data-payment-panel="processing"] .payment-submit-state__panel h2 {
+[data-payment-modal][data-payment-panel="processing"] .payment-submit-state__panel h2 {
   max-width: 18ch;
   margin: 0;
   color: var(--doke-financial-title, #0b3778);
@@ -770,7 +751,7 @@ body.payment-finish-modal-open {
   text-shadow: 0 12px 44px rgba(255, 255, 255, 0.78);
 }
 
-.payment-submit-state[data-payment-panel="processing"] .payment-submit-state__panel p {
+[data-payment-modal][data-payment-panel="processing"] .payment-submit-state__panel p {
   max-width: 26ch;
   margin: 0;
   color: rgba(13, 47, 89, 0.68);
@@ -781,7 +762,6 @@ body.payment-finish-modal-open {
   text-shadow: 0 10px 34px rgba(255, 255, 255, 0.9);
 }
 
-.payment-submit-state__close,
 .payment-finish-modal__close {
   position: absolute;
   top: 14px;
@@ -795,7 +775,6 @@ body.payment-finish-modal-open {
   box-shadow: none;
 }
 
-.payment-submit-state__close svg,
 .payment-finish-modal__close svg {
   width: 18px;
   height: 18px;
@@ -808,9 +787,13 @@ body.payment-finish-modal-open {
 }
 
 .payment-submit-state__panel {
-  justify-items: center;
+  justify-items: stretch;
   padding: 8px 6px 0;
   text-align: center;
+}
+
+.payment-submit-state__panel > .payment-submit-state__icon {
+  justify-self: center;
 }
 
 .payment-submit-state__panel--pix {
@@ -844,7 +827,6 @@ body.payment-finish-modal-open {
   color: #087d6d;
 }
 
-.payment-submit-state__panel h2,
 .payment-finish-panel h2 {
   margin: 0;
   color: var(--payment-blue-dark);
@@ -854,7 +836,6 @@ body.payment-finish-modal-open {
   font-weight: var(--doke-type-weight-display, 800);
 }
 
-.payment-submit-state__panel p,
 .payment-finish-panel p {
   margin: 0;
   max-width: 390px;
@@ -964,7 +945,6 @@ body.payment-finish-modal-open {
   white-space: nowrap;
 }
 
-.payment-submit-state__actions,
 .payment-finish-actions,
 .payment-finish-badges {
   display: flex;
@@ -973,24 +953,6 @@ body.payment-finish-modal-open {
   gap: 10px;
   width: 100%;
   margin-top: 2px;
-}
-
-.payment-submit-state__actions--success {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  justify-content: center;
-  justify-items: center;
-  width: min(100%, 280px);
-  margin: 8px auto 0;
-  padding-top: 14px;
-}
-
-.payment-submit-state__panel--pix .payment-submit-state__actions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
-  justify-content: stretch;
-  gap: 14px;
 }
 
 .payment-receipt {
@@ -1052,14 +1014,8 @@ body.payment-finish-modal-open {
 
 .payment-finish-check {
   display: flex;
-  align-items: flex-start;
-  gap: 11px;
-  padding: 14px;
   border: var(--form-choice-border, 1px solid var(--payment-border));
-  border-radius: var(--form-control-surface-radius, var(--radius-sm));
-  background: #f8fbfe;
   color: var(--payment-text);
-  font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -1129,57 +1085,46 @@ body.payment-finish-modal-open {
     grid-column: auto;
   }
 
-  .payment-submit-state,
   .payment-finish-modal {
     align-items: end;
     padding: 10px 10px calc(env(safe-area-inset-bottom, 0px) + 18px);
   }
 
-  .payment-submit-state[data-payment-panel="processing"] {
+  [data-payment-modal][data-payment-panel="processing"] {
     align-items: center;
     padding: 0;
   }
 
-  .payment-submit-state[data-payment-panel="processing"] .payment-submit-state__spinner {
+  [data-payment-modal][data-payment-panel="processing"] .payment-submit-state__spinner {
     --doke-loading-size: 82px;
     --doke-loading-thickness: 6px;
   }
 
-  .payment-submit-state[data-payment-panel="processing"] .payment-submit-state__panel h2 {
+  [data-payment-modal][data-payment-panel="processing"] .payment-submit-state__panel h2 {
     font-size: clamp(1.32rem, 6vw, 1.66rem);
   }
 
-  .payment-submit-state[data-payment-panel="processing"] .payment-submit-state__panel p {
+  [data-payment-modal][data-payment-panel="processing"] .payment-submit-state__panel p {
     font-size: 0.9rem;
   }
 
-  .payment-submit-state__card,
   .payment-finish-modal__card {
     width: 100%;
     max-height: calc(100vh - 20px);
     border-radius: var(--radius-exact-20);
   }
 
-  .payment-submit-state[data-payment-panel="processing"] .payment-submit-state__card {
+  [data-payment-modal][data-payment-panel="processing"] .doke-system-dialog__surface {
     width: 100vw;
     max-height: none;
     border-radius: 0;
   }
 
-  .payment-submit-state__actions,
   .payment-finish-actions {
     display: grid;
     grid-template-columns: 1fr;
   }
 
-  .payment-submit-state__actions--success {
-    width: 100%;
-    max-width: none;
-    padding-top: 16px;
-  }
-
-  .payment-submit-state__actions .doke-btn,
-  .payment-submit-state__actions a.doke-btn,
   .payment-finish-actions .doke-btn {
     width: 100%;
   }
@@ -1187,8 +1132,8 @@ body.payment-finish-modal-open {
 
 
 @media (prefers-reduced-motion: reduce) {
-  .payment-submit-state[data-payment-panel="processing"] .payment-submit-state__panel h2,
-  .payment-submit-state[data-payment-panel="processing"] .payment-submit-state__panel p {
+  [data-payment-modal][data-payment-panel="processing"] .payment-submit-state__panel h2,
+  [data-payment-modal][data-payment-panel="processing"] .payment-submit-state__panel p {
     text-shadow: none;
   }
 }
@@ -1393,41 +1338,38 @@ body.payment-finish-modal-open {
 }
 
 /* Hard-load skeleton mirrors the checkout sections, methods and sticky summary. */
-.payment-hydration-skeleton:not([hidden]) { display: grid; gap: 24px; width: 100%; }
-.payment-hydration-skeleton__hero { display: grid; gap: 10px; }
-.payment-hydration-skeleton__title { width: min(220px, 58vw); height: 32px; border-radius: 10px; }
-.payment-hydration-skeleton__description { width: min(520px, 88vw); height: 16px; border-radius: 8px; }
+.payment-hydration-skeleton:not([hidden]) { display: grid; gap: inherit; width: 100%; }
 .payment-hydration-skeleton__layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(350px, 380px); gap: 24px; align-items: start; }
-.payment-hydration-skeleton__main { display: grid; gap: 20px; min-width: 0; }
+.payment-hydration-skeleton__main { display: grid; gap: 16px; min-width: 0; }
 .payment-hydration-skeleton__card,
 .payment-hydration-skeleton__summary { display: grid; gap: 16px; min-width: 0; padding: 24px; border: 1px solid var(--payment-border); border-radius: var(--payment-radius); background: var(--payment-surface); box-shadow: var(--payment-shadow); }
 .payment-hydration-skeleton__card--method { min-height: 430px; }
 .payment-hydration-skeleton__card--review { min-height: 220px; }
-.payment-hydration-skeleton__summary { min-height: 560px; }
+.payment-hydration-skeleton__summary { min-height: 560px; gap: 14px; }
 .payment-hydration-skeleton__section-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; }
 .payment-hydration-skeleton__section-head > div { display: grid; gap: 8px; }
-.payment-hydration-skeleton__number { width: 34px; height: 34px; border-radius: 50%; }
+.payment-hydration-skeleton__number { width: 32px; height: 32px; border-radius: 10px; }
 .payment-hydration-skeleton__heading { width: min(260px, 72%); height: 24px; border-radius: 9px; }
 .payment-hydration-skeleton__heading--summary { width: 78%; }
 .payment-hydration-skeleton__copy { width: min(420px, 88%); height: 14px; border-radius: 7px; }
-.payment-hydration-skeleton__methods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.payment-hydration-skeleton__method { width: 100%; height: 82px; border-radius: 14px; }
-.payment-hydration-skeleton__detail { width: 100%; height: 68px; border-radius: 12px; }
-.payment-hydration-skeleton__points { width: 100%; height: 72px; border-radius: 12px; }
-.payment-hydration-skeleton__check { width: 100%; height: 76px; border-radius: 12px; }
-.payment-hydration-skeleton__security { width: 100%; height: 58px; border-radius: 12px; }
+.payment-hydration-skeleton__methods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.payment-hydration-skeleton__method { width: 100%; height: 80px; border-radius: 14px; }
+.payment-hydration-skeleton__detail { width: 100%; height: 60px; border-radius: 12px; }
+.payment-hydration-skeleton__points { width: 100%; height: 62px; border-radius: 12px; }
+.payment-hydration-skeleton__check { width: 100%; height: 72px; border-radius: 12px; }
+.payment-hydration-skeleton__security { width: 100%; height: 18px; border-radius: 12px; }
 .payment-hydration-skeleton__summary-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .payment-hydration-skeleton__eyebrow { width: 88px; height: 11px; }
 .payment-hydration-skeleton__badge { width: 92px; height: 28px; border-radius: var(--doke-radius-pill); }
-.payment-hydration-skeleton__provider { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; padding-block: 6px; }
-.payment-hydration-skeleton__avatar { width: 48px; height: 48px; border-radius: 50%; }
+.payment-hydration-skeleton__provider { min-height: 76px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; padding-block: 6px; }
+.payment-hydration-skeleton__avatar { width: 44px; height: 44px; border-radius: 50%; }
 .payment-hydration-skeleton__provider > div { display: grid; gap: 8px; }
 .payment-hydration-skeleton__provider > div > :first-child { width: 72%; height: 15px; }
 .payment-hydration-skeleton__provider > div > :last-child { width: 54%; height: 12px; }
-.payment-hydration-skeleton__rows { display: grid; gap: 14px; padding-block: 8px; }
+.payment-hydration-skeleton__rows { min-height: 114px; display: grid; gap: 14px; padding-block: 8px; }
 .payment-hydration-skeleton__row { width: 100%; height: 18px; border-radius: 8px; }
-.payment-hydration-skeleton__total { width: 100%; height: 78px; border-radius: 12px; }
-.payment-hydration-skeleton__button { width: 100%; height: 48px; border-radius: 12px; }
+.payment-hydration-skeleton__total { width: 100%; height: 90px; border-radius: 12px; }
+.payment-hydration-skeleton__button { width: 100%; height: 56px; border-radius: 12px; }
 .payment-hydration-skeleton__microcopy { width: 72%; height: 12px; justify-self: center; }
 .payment-hydration-skeleton__links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .payment-hydration-skeleton__links > span { height: 38px; border-radius: var(--doke-radius-control); }
@@ -1435,17 +1377,28 @@ body.payment-finish-modal-open {
   .payment-hydration-skeleton__layout { grid-template-columns: 1fr; }
   .payment-hydration-skeleton__summary { min-height: 470px; }
 }
-@media (max-width: 560px) {
-  .payment-hydration-skeleton { gap: 18px; }
+@media (min-width: 861px) and (max-width: 1100px) {
+  .payment-hydration-skeleton__security { height: 36px; }
+}
+@media (max-width: 760px) {
   .payment-hydration-skeleton__card,
   .payment-hydration-skeleton__summary { padding: 18px; }
   .payment-hydration-skeleton__methods { grid-template-columns: 1fr; }
-  .payment-hydration-skeleton__method { height: 68px; }
+  .payment-hydration-skeleton__method { height: 72px; }
   .payment-hydration-skeleton__links { grid-template-columns: 1fr; }
+}
+@media (max-width: 430px) {
+  .payment-hydration-skeleton__card--method .payment-hydration-skeleton__section-head { min-height: 66px; }
+  .payment-hydration-skeleton__detail,
+  .payment-hydration-skeleton__points { height: 78px; }
+  .payment-hydration-skeleton__check { height: 106px; }
+  .payment-hydration-skeleton__security { height: 35px; }
 }
 @media (prefers-reduced-motion: reduce) { .payment-hydration-skeleton .doke-skeleton-line { animation: none; } }
 
 /* Hydration state exclusivity: checkout surfaces must never overlap. */
+.payment-screen [data-payment-hydration-ready][hidden],
+.payment-screen [data-payment-hydration-skeleton][hidden],
 .payment-screen[data-page-hydration="hydrating"] :is(
   [data-payment-hydration-ready],
   [data-state-region]

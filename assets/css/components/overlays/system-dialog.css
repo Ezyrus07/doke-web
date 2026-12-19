@@ -1,133 +1,171 @@
-/* Doke system dialog
-   Replaces browser alert/confirm/prompt with an accessible in-product modal. */
-.doke-system-dialog[hidden] { display: none; }
+/* Diálogo do sistema: aviso, confirmação e pergunta, no mesmo desenho do comprovante. */
+.doke-system-dialog[hidden],
+.doke-system-dialog [hidden] {
+  display: none;
+}
+
 .doke-system-dialog {
   position: fixed;
   inset: 0;
   z-index: 1400;
   display: grid;
   place-items: center;
-  padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
 }
+
 .doke-system-dialog__backdrop {
   position: absolute;
   inset: 0;
-  border: 0;
-  background: rgba(15, 38, 63, 0.42);
+  background: rgba(17, 36, 59, 0.45);
 }
+
+/* Keep the document scrollbar visible while containing gestures in the dialog. */
+.doke-system-dialog:modal,
+.doke-system-dialog:modal > .doke-system-dialog__surface {
+  overscroll-behavior: contain;
+}
+
+.doke-system-dialog:modal {
+  overflow: hidden;
+}
+
 .doke-system-dialog__surface {
   position: relative;
-  width: min(100%, 480px);
-  overflow: hidden;
-  border: 0;
-  border-radius: var(--doke-radius-sheet);
+  display: grid;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  inline-size: min(100%, var(--doke-system-dialog-width, 420px));
+  max-block-size: calc(100dvh - 24px);
+  overflow-y: auto;
+  padding: var(--space-4);
+  border-radius: var(--doke-radius-modal);
   background: #fff;
-  box-shadow: 0 28px 70px rgba(13, 43, 76, 0.22);
+  box-shadow: var(--k-shadow-raised);
 }
+
 .doke-system-dialog__header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 18px;
-  padding: 24px 24px 14px;
+  gap: var(--space-2);
 }
-.doke-system-dialog__heading { min-width: 0; }
-.doke-system-dialog__eyebrow {
-  display: block;
-  margin-bottom: 5px;
-  color: #2a6da8;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
+
 .doke-system-dialog__title {
   margin: 0;
-  color: #0c3768;
-  font-size: 1.18rem;
-  line-height: 1.25;
+  color: var(--color-heading);
+  font-size: var(--k-text-title);
+  font-weight: var(--k-bold);
+  overflow-wrap: anywhere;
 }
-.doke-system-dialog__close {
-  flex: 0 0 auto;
-}
-.doke-system-dialog__body {
-  display: grid;
-  gap: 16px;
-  padding: 0 24px 22px;
-}
+
 .doke-system-dialog__message {
   margin: 0;
-  color: #657c99;
-  font-size: 0.95rem;
-  line-height: 1.55;
+  color: var(--color-text-muted);
+  font-size: var(--k-text-small);
   white-space: pre-line;
+  overflow-wrap: anywhere;
 }
-.doke-system-dialog__field { display: grid; gap: 8px; }
-.doke-system-dialog__label { color: #173b67; font-size: 0.82rem; font-weight: 700; }
-.doke-system-dialog__input,
-.doke-system-dialog__textarea {
-  width: 100%;
+
+.doke-system-dialog__field {
+  display: grid;
+  gap: var(--space-2);
+  color: var(--color-heading);
+  font-size: var(--k-text-label);
+  font-weight: var(--k-semibold);
+}
+
+.doke-system-dialog__input {
   box-sizing: border-box;
-  min-height: 50px;
-  padding: 12px 14px;
-  border: 0;
-  border-radius: var(--doke-radius-control-comfortable);
-  background: #f7fafe;
-  color: #15385f;
-  font: inherit;
-  outline: none;
+  inline-size: 100%;
+  min-block-size: 88px;
+  padding: 10px 14px;
+  border: var(--k-line);
+  border-radius: var(--k-radius-control);
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  font: 500 1rem/1.4 Poppins, system-ui, sans-serif;
+  resize: vertical;
 }
-.doke-system-dialog__textarea { min-height: 112px; resize: vertical; }
-.doke-system-dialog__input:focus,
-.doke-system-dialog__textarea:focus {
-  border-color: transparent;
-  box-shadow: 0 0 0 3px rgba(35, 111, 199, 0.12);
-}
+
 .doke-system-dialog__actions {
+  --control-font-weight: var(--k-bold);
   display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  padding: 16px 24px 22px;
-  border-top: 0;
-  background: #f8fbfe;
+  gap: var(--space-2);
+  font-size: var(--k-text-body);
+  font-weight: var(--control-font-weight);
 }
-.doke-system-dialog__button {
-  min-height: 44px;
-  padding: 0 18px;
+
+.doke-system-dialog__actions > * {
+  flex: 1;
+}
+
+/* Quando a janela é um <dialog> nativo, ele ocupa a tela e o fundo é o ::backdrop. */
+dialog.doke-system-dialog {
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
   border: 0;
-  border-radius: var(--radius-exact-13);
-  background: #fff;
-  color: #184671;
-  font: inherit;
-  font-size: 0.88rem;
-  font-weight: 700;
-  cursor: pointer;
+  background: transparent;
 }
-.doke-system-dialog__button--primary {
-  border-color: transparent;
-  background: #2269a5;
-  color: #fff;
+
+dialog.doke-system-dialog:not([open]) {
+  display: none;
 }
-.doke-system-dialog__button--danger {
-  border-color: transparent;
-  background: #cf4d49;
-  color: #fff;
+
+dialog.doke-system-dialog::backdrop {
+  background: rgba(17, 36, 59, 0.45);
 }
-.doke-system-dialog__button:focus-visible,
-.doke-system-dialog__close:focus-visible {
-  outline: 3px solid rgba(35, 111, 199, 0.2);
-  outline-offset: 2px;
+
+/* Formulários */
+.doke-system-dialog__surface [data-state="error"] {
+  color: var(--color-danger-strong);
 }
-body.doke-system-dialog-open { overflow: hidden; }
+
+.doke-system-dialog__message:empty {
+  display: none;
+}
+
+.doke-system-dialog__surface--wide {
+  --doke-system-dialog-width: 560px;
+}
+
+.doke-system-dialog__surface--scrollable {
+  display: flex;
+  flex-direction: column;
+}
+
+.doke-system-dialog__surface--scrollable > :not(.doke-system-dialog__body) {
+  flex-shrink: 0;
+}
+
+.doke-system-dialog__surface--scrollable > .doke-system-dialog__body {
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.doke-system-dialog__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-2);
+}
+
+.doke-system-dialog__check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--k-touch);
+  font-size: var(--k-text-small);
+}
+
+body.doke-system-dialog-open {
+  overflow: hidden;
+}
+
 @media (max-width: 560px) {
-  .doke-system-dialog { align-items: end; padding: 12px; }
-  .doke-system-dialog__surface { width: 100%; border-radius: var(--radius-exact-20); }
-  .doke-system-dialog__header { padding: 20px 20px 12px; }
-  .doke-system-dialog__body { padding: 0 20px 20px; }
-  .doke-system-dialog__actions { padding: 14px 20px 20px; }
-  .doke-system-dialog__actions > * { flex: 1; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .doke-system-dialog:not([hidden]) .doke-system-dialog__surface { animation: doke-system-dialog-in 170ms ease-out both; }
-  @keyframes doke-system-dialog-in { from { opacity: 0; transform: translateY(10px) scale(.985); } }
+  .doke-system-dialog {
+    align-items: end;
+  }
 }

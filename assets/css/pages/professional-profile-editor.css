@@ -1,13 +1,39 @@
 /*
  * Doke Web - Professional Profile Editor
  * Responsibility: professional-owner composition and service management only.
- * Shared profile anatomy, owner controls and editor forms live in components/profile.
+ * Shared profile anatomy, owner controls live in components/profile; the editor is the system dialog.
  */
-@import url("./profile-foundation.css?v=20260719-profile-family-v1");
-@import url("../components/profile/profile-owner-controls.css?v=20260719-profile-family-v1");
-@import url("../components/profile/profile-editor-form.css?v=20260719-profile-family-v1");
-@import url("../components/cards/profile-service-owner-card.css?v=20260720-moderation-flow-v1");
-@import url("../components/quote-template-metrics.css?v=20260720-quote-template-smart-guidance-v1");
+@import url("../components/cards/selectable-card.css?v=20261213-selbar-v2");
+@import url("./profile-foundation.css?v=20261217-card-sem-seta-v1");
+@import url("../components/profile/profile-owner-controls.css?v=20261208-visual-contract-v3");
+@import url("../components/overlays/system-dialog.css?v=20261215-barra-v1");
+@import url("../components/cards/profile-service-owner-card.css?v=20261217-card-dono-v1");
+@import url("../components/quote-template-metrics.css?v=20261215-estatisticas-v1");
+
+/* Keep related fields in one row when the editor has desktop space. */
+.professional-profile-editor__classification {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--space-3);
+}
+
+@media (min-width: 1024px) {
+  [data-professional-profile-editor] {
+    overflow: clip;
+  }
+
+  [data-professional-profile-editor-form] {
+    --doke-system-dialog-width: 820px;
+    scrollbar-width: none;
+  }
+
+  [data-professional-profile-editor-form] > .professional-profile-editor__identity {
+    grid-template-columns: minmax(0, 1.2fr) repeat(2, minmax(0, 1fr)) minmax(64px, .45fr);
+  }
+
+  [data-professional-profile-editor-form] > .professional-profile-editor__classification {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 
 /* First-paint authorization boundary. */
 html body[data-page="perfil-profissional"][data-profile-mode="owner-edit"]
@@ -17,12 +43,14 @@ html body[data-page="perfil-profissional"][data-profile-mode="owner-edit"]
 
 /* Professional-only responsive identity composition. */
 @media (max-width: 760px) {
-  body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-owner-avatar-stack {
+  body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-owner-avatar-stack,
+body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-skel-geom-profile-owner-avatar-stack {
     justify-self: start;
     align-self: start;
   }
 
-  body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-hero__identity {
+  body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-hero__identity,
+body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-skel-geom-profile-hero__identity {
     gap: 10px;
   }
 }
@@ -90,6 +118,15 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-s
   margin-left: 0;
 }
 
+body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management__statistics {
+  flex: 0 0 auto;
+  min-height: var(--control-height-sm, 40px);
+}
+
+body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management__statistics[hidden] {
+  display: none;
+}
+
 body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management__create {
   flex: 0 0 auto;
   min-height: var(--control-height-sm, 40px);
@@ -110,12 +147,12 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-s
 
   body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management__actions {
     justify-content: space-between;
+    flex-wrap: wrap;
   }
 }
 
 @media (max-width: 600px) {
   body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management {
-    padding: 16px;
   }
 
   body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management__actions {
@@ -124,7 +161,6 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-s
 
   body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management .profile-service-filters {
     order: 2;
-    width: 100%;
   }
 
   body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management .doke-select {
@@ -137,31 +173,17 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-s
   }
 }
 
-/* Owner service listing: informative management cards with one primary action. */
+/* Columns follow the usable rail, with space for the full card actions. */
 body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-area__rail--ads {
   grid-auto-flow: row;
   grid-auto-columns: auto;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr));
+  align-items: start;
+  gap: var(--space-3);
   overflow: visible;
   padding: 0;
 }
 
-
-/* v6 — 2-up owner cards grid on desktop */
-body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-area__rail--ads {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-}
-
-@media (max-width: 1180px) {
-  body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-area__rail--ads {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-
-/* The native selects are enhanced by doke-lite-select; size the canonical triggers, not browser arrows. */
 body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management .profile-service-filters > [data-doke-select-root] {
   flex: 0 1 auto;
   width: auto;
@@ -179,7 +201,6 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-s
   color: var(--color-primary-strong, #184a76);
 }
 
-
 @media (max-width: 600px) {
   body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management .profile-service-filters > [data-doke-select-root] {
     flex: 1 1 0;
@@ -187,7 +208,6 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-s
     max-width: none;
   }
 }
-
 
 /* v15 — custom select wrapper is structural; only its trigger is visible. */
 body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management .profile-service-filters > [data-doke-select-root].doke-select {
@@ -206,16 +226,6 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-s
 body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-area--ads {
   container-name: owner-ads;
   container-type: inline-size;
-}
-
-body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-area__rail--ads {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-@container owner-ads (min-width: 1260px) {
-  body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-area__rail--ads {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 /* v27 — tighter management island on narrow screens. */
@@ -245,6 +255,11 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-a
     width: 100%;
   }
 
+  body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management__statistics {
+    margin-top: 8px;
+    min-height: 36px;
+  }
+
   body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-management__create {
     position: absolute;
     top: 13px;
@@ -260,48 +275,206 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-a
 }
 
 /* v34 — bulk-selection command bar for owned ads */
-body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-selection-bar {
-  position: sticky;
-  top: calc(var(--app-header-height, 72px) + 10px);
-  z-index: 18;
+[data-portfolio-dialog] > form {
+  --doke-system-dialog-width: 560px;
+}
+
+.portfolio-picker:not([hidden]) {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--doke-space-2, 8px);
+  min-height: 200px;
+  padding: var(--doke-space-4, 16px);
+  text-align: center;
+  border: 1px dashed var(--color-border, #c8d7e6);
+  background: var(--color-surface-muted, #edf3f8);
+  border-radius: var(--k-radius-control, 10px);
+}
+
+.portfolio-editor:not([hidden]) {
+  display: grid;
+  min-width: 0;
+  gap: var(--doke-space-2, 8px);
+}
+
+.portfolio-stage {
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  background: var(--color-surface-muted, #edf3f8);
+  border-radius: var(--k-radius-control, 10px);
+}
+
+.portfolio-stage canvas:not([hidden]),
+.portfolio-stage video {
+  display: block;
+  max-width: 100%;
+  max-height: min(38dvh, 320px);
+  border-radius: 6px;
+}
+
+.portfolio-stage video {
+  height: min(38dvh, 320px);
+}
+
+.portfolio-stage[data-can-pan] :is(canvas, video) {
+  cursor: grab;
+  touch-action: none;
+}
+
+.portfolio-stage__play:not([hidden]) {
+  margin-block-start: var(--doke-space-2, 8px);
+}
+
+.portfolio-controls:not([hidden]) {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin: 0 0 16px;
-  padding: 12px 14px;
-  border: 0;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 12px 32px rgba(24, 75, 118, 0.14);
-  backdrop-filter: blur(14px);
+  flex-wrap: wrap;
+  gap: var(--doke-space-2, 8px);
 }
 
-body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-selection-bar[hidden] {
-  display: none;
+.portfolio-controls label:not([hidden]) {
+  display: grid;
+  flex: 1 1 160px;
+  min-width: 0;
+  gap: 4px;
 }
 
-body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-selection-bar > strong {
-  color: var(--color-primary-strong, #184a76);
-  font-size: 0.86rem;
+.portfolio-controls input[type="range"] {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--color-primary, #225788);
+}
+
+.portfolio-strip:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-block-start: 6px;
+}
+
+.portfolio-thumb {
+  position: relative;
+  inline-size: 64px;
+  block-size: 64px;
+}
+
+.portfolio-thumb__open {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.portfolio-thumb__open[aria-pressed="true"] {
+  border-color: var(--color-primary, #225788);
+}
+
+.portfolio-thumb__open canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.portfolio-thumb__label {
+  position: absolute;
+  inset-inline: 2px;
+  inset-block-end: 2px;
+  border-radius: 0 0 8px 8px;
+  background: rgba(0, 0, 0, .6);
+  color: #fff;
+  font-size: .6875rem;
   font-weight: 700;
 }
 
-body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-selection-bar__actions {
+.portfolio-thumb__remove {
+  position: absolute;
+  inset-block-start: -6px;
+  inset-inline-end: -6px;
+  inline-size: 22px;
+  block-size: 22px;
+  min-block-size: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-heading, #10243e);
+  color: #fff;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Área de toque maior que o desenho. */
+.portfolio-thumb__remove::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+.portfolio-thumb--add {
+  border: 1px dashed var(--color-border, #c8d7e6);
+  border-radius: 10px;
+  background: var(--color-surface-muted, #edf3f8);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.portfolio-pair:not([hidden]),
+.portfolio-pair label {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-@media (max-width: 600px) {
-  body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-selection-bar {
-    top: 10px;
-    align-items: stretch;
-    flex-direction: column;
+.portfolio-pair:not([hidden]) {
+  justify-content: space-between;
+}
+
+.portfolio-description-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-block-start: var(--doke-space-2, 8px);
+  color: var(--color-text-muted, #50647c);
+}
+
+[data-portfolio-step="description"] .portfolio-stage :is(canvas, video) {
+  max-height: min(30dvh, 250px);
+}
+
+@media (min-width: 761px) {
+  [data-portfolio-dialog] > [data-portfolio-step="description"] {
+    --doke-system-dialog-width: 960px;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    column-gap: var(--doke-space-4, 16px);
   }
 
-  body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-service-selection-bar__actions {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+  [data-portfolio-step="description"] > :is(.doke-system-dialog__header, .doke-system-dialog__message, .doke-system-dialog__actions) {
+    grid-column: 1 / -1;
+  }
+
+  [data-portfolio-step="description"] .portfolio-stage {
+    min-height: clamp(240px, 52dvh, 440px);
+    box-sizing: border-box;
+  }
+
+  [data-portfolio-step="description"] .portfolio-stage :is(canvas, video) {
+    max-height: calc(clamp(240px, 52dvh, 440px) - 16px);
+  }
+
+  [data-portfolio-step="description"] textarea {
+    min-height: 9rem;
+  }
+
+  [data-portfolio-step="description"] > .doke-system-dialog__actions {
+    justify-content: flex-end;
+  }
+
+  [data-portfolio-step="description"] > .doke-system-dialog__actions > button {
+    flex: 0 1 auto;
   }
 }

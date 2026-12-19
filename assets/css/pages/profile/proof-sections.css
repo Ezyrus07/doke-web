@@ -1,0 +1,69 @@
+/* UX-VISUAL-005 — public professional profile proof sections.
+ * Scope: evidence and secondary-information sections only.
+ * Principles: quantitative proof before anecdotes, common-region grouping,
+ * progressive disclosure for secondary questions, and no decorative card nesting.
+ */
+
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-area {
+  gap: var(--doke-space-5, 20px);
+}
+
+/* Reviews: keep the quantitative evidence visible before individual comments. */
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-area--reviews .doke-reviews-panel__top {
+  gap: var(--doke-space-6, 24px);
+  padding: var(--doke-space-5, 20px);
+  border-radius: var(--doke-radius-lg, 22px);
+  background: var(--doke-surface-subtle, #f7fafd);
+}
+
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-area--reviews .doke-reviews-bars {
+  gap: var(--doke-space-3, 12px);
+}
+
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-area--reviews .doke-reviews-bar {
+  gap: var(--doke-space-3, 12px);
+}
+
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-area--reviews .doke-reviews-bar__track {
+  height: var(--doke-space-2, 8px);
+}
+
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-area--reviews .doke-reviews-divider {
+  margin-block: var(--doke-space-6, 24px);
+}
+
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-area--reviews .doke-reviews-filter-row {
+  padding-top: var(--doke-space-2, 8px);
+}
+
+/* About: narrative is primary; operational facts are a quieter supporting region. */
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-area--about .profile-surface-card--about h3 {
+  font-size: clamp(1.2rem, 1.7vw, 1.5rem);
+}
+
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-area--about .profile-surface-card--about > p {
+  max-width: 68ch;
+  font-size: 1rem;
+  line-height: 1.72;
+}
+
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-area--about .profile-inline-list {
+  gap: var(--doke-space-2, 8px);
+}
+
+body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-area--about .profile-inline-list li {
+  min-height: var(--doke-control-height-sm, 38px);
+  padding-inline: var(--doke-space-3, 12px);
+  background: var(--color-primary-soft, #e5f0f8);
+}
+
+@media (max-width: 760px) {
+  body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-area--reviews .doke-reviews-panel__top,
+  body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-area--about .profile-surface-card--about {
+    padding: var(--doke-space-4, 16px);
+  }
+
+  body.profile-page-shell[data-page="perfil"][data-profile-contract="clean-v1"] .profile-area--about .profile-surface-card--about > p {
+    font-size: 0.96rem;
+  }
+}

@@ -60,41 +60,25 @@
 }
 
 :where(.doke-list-loading, [data-list-loading]) {
-  display: grid;
   gap: var(--space-3, 12px);
-}
-
-:where(.doke-list-skeleton) {
-  min-height: var(--doke-list-skeleton-height, 88px);
-  border-radius: var(--state-surface-radius, var(--radius-card, var(--radius-exact-20)));
-  background: linear-gradient(90deg, var(--state-loading-surface, rgba(148, 163, 184, 0.14)), var(--state-loading-sheen, rgba(255, 255, 255, 0.72)), var(--state-loading-surface, rgba(148, 163, 184, 0.14)));
-  background-size: 200% 100%;
-  animation: doke-list-skeleton-pulse var(--state-loading-duration) ease-in-out infinite;
-}
-
-@keyframes doke-list-skeleton-pulse {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
-
-:where([data-state="loading"] [data-list], [data-state="empty"] [data-list], [data-state="error"] [data-list]) {
-  display: none;
-}
-
-:where([data-state="loading"] [data-list-loading], [data-state="empty"] [data-list-empty], [data-state="error"] [data-list-error]) {
   display: grid;
 }
 
+/* List feedback is hidden until its region owns the corresponding outcome.
+   Explicit hidden also wins during hydration, even when a state was set. */
 :where([data-list-loading], [data-list-empty], [data-list-error]) {
   display: none;
 }
 
-:where([hidden]) {
-  display: none;
+:where(
+  [data-state="loading"] [data-list-loading]:not([hidden]),
+  [data-state="empty"] [data-list-empty]:not([hidden]),
+  [data-state="error"] [data-list-error]:not([hidden])
+) {
+  display: grid;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :where(.doke-list-skeleton) {
-    animation: none;
-  }
+:where([data-state="loading"] [data-list], [data-state="empty"] [data-list], [data-state="error"] [data-list]),
+:where([hidden]) {
+  display: none;
 }

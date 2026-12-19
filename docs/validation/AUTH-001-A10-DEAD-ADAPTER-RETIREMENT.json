@@ -1,0 +1,41 @@
+{
+  "domain": "AUTH-001",
+  "sublot": "AUTH-A10",
+  "status": "done",
+  "authority": "supabase",
+  "removedBrowserAdapter": true,
+  "cliDiagnosticPreserved": true,
+  "productionChanged": false,
+  "supabaseConfigurationChanged": false,
+  "usersChanged": false,
+  "blockersRemaining": [
+    "MAIL-001",
+    "PAID-001"
+  ],
+  "validatedHead": "b72d3fa414cf91563c13ef73e9f9d241c0b4ce77",
+  "validation": {
+    "qualityGates": {
+      "runNumber": 464,
+      "status": "success"
+    },
+    "staticAudits": "success",
+    "canonicalAuthRuntime": "success",
+    "deadAdapterRetirementRuntime": "success",
+    "blockingE2E": "success",
+    "visualStructuralGuards": {
+      "count": 105,
+      "status": "success"
+    },
+    "stagingEdgeHttpCanary": {
+      "runNumber": 238,
+      "status": "success"
+    },
+    "diagnosticE2E": {
+      "runNumber": 259,
+      "status": "in_progress_at_mandatory_closure",
+      "blocking": false
+    },
+    "domainMatrix": "success",
+    "diffCheck": "success"
+  }
+}

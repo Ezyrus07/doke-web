@@ -6,6 +6,7 @@
   var current = null;
   var activeAction = '';
   var decisionBusy = false;
+  var approvalPending = false;
   var initializedRoot = null;
   var eventsBound = false;
   var REVIEW_TIMEOUT_MS = 9000;
@@ -65,13 +66,6 @@
     if (key === 'create') return 'Novo anúncio';
     if (key === 'resubmit') return 'Reenvio após ajustes';
     return 'Alteração de anúncio';
-  }
-
-  function changeClassLabel(value) {
-    var key = clean(value).toLowerCase();
-    if (key === 'critical') return 'Alteração crítica';
-    if (key === 'minor') return 'Alteração pequena';
-    return 'Alteração relevante';
   }
 
   function visibilityLabel(value) {
@@ -139,14 +133,13 @@
     return node;
   }
 
-  function renderImpact(item) {
+  function renderImpact(item, classification, visibility) {
     var surface = q('[data-admin-ad-review-impact]');
     if (!surface) return;
     surface.replaceChildren();
 
     var pending = clean(item.reviewStatus) === 'pending_review';
-    var visibility = clean(item.visibilityAction) || 'keep_public';
-    surface.dataset.tone = pending ? (clean(item.changeClass) || 'major') : eventTone(
+    surface.dataset.tone = pending ? classification.tone : eventTone(
       item.reviewStatus === 'approved' ? 'version_approved'
         : item.reviewStatus === 'rejected' ? 'version_rejected'
           : item.reviewStatus === 'changes_required' ? 'changes_requested'
@@ -163,13 +156,18 @@
     } else {
       appendText(surface, 'strong', '', reviewStatusLabel(item.reviewStatus));
       var decisionCopy = item.reviewedAt
-        ? 'Decisão registrada em ' + formatDate(item.reviewedAt) + ' por ' + clean(item.reviewedByName || 'Equipe Doke') + '.'
+        ? 'Decisão registrada em ' + formatDate(item.reviewedAt) + ' por ' + clean(item.reviewedByName || 'Equipe Kontrat') + '.'
         : 'Esta versão já não está pendente de decisão.';
       appendText(surface, 'p', '', decisionCopy);
       if (clean(item.reviewReason)) appendText(surface, 'p', 'admin-ad-review__decision-reason', item.reviewReason);
     }
 
     var reasons = Array.isArray(item.classificationReasons) ? item.classificationReasons : [];
+    if (classification.firstPublication) {
+      reasons = reasons.filter(function (reason) {
+        return !['category_changed', 'service_mode_changed', 'state_changed', 'listing_identity_shift'].includes(reason);
+      });
+    }
     if (reasons.length) {
       var list = document.createElement('ul');
       reasons.forEach(function (reason) { appendText(list, 'li', '', reasonLabel(reason)); });
@@ -181,7 +179,7 @@
     var mode = clean(snapshot && snapshot.quoteMode).toLowerCase();
     if (mode === 'custom') return 'Formulário personalizado';
     if (mode === 'disabled') return 'Somente conversa';
-    return 'Modelo Doke';
+    return 'Modelo Kontrat';
   }
 
   function setSurface(state, message) {
@@ -247,20 +245,25 @@
   function valuesEqual(a, b) { return clean(a) === clean(b); }
 
   function comparisonRow(label, key, approved, pending) {
-    var beforeValue = normalizedValue(approved, key);
     var afterValue = normalizedValue(pending, key);
-    var changed = !valuesEqual(beforeValue, afterValue);
     var row = document.createElement('article');
     row.className = 'admin-ad-review__row';
-    row.dataset.changed = changed ? 'true' : 'false';
     appendText(row, 'h3', 'admin-ad-review__field-title', label);
 
+    if (!approved) {
+      appendText(row, 'p', '', afterValue);
+      return row;
+    }
+
+    var beforeValue = normalizedValue(approved, key);
+    var changed = !valuesEqual(beforeValue, afterValue);
+    row.dataset.changed = String(changed);
     var columns = document.createElement('div');
     columns.className = 'admin-ad-review__columns';
     var before = document.createElement('div');
     before.className = 'admin-ad-review__value';
-    appendText(before, 'span', '', approved ? 'Versão-base' : 'Sem versão pública');
-    appendText(before, 'p', '', approved ? beforeValue : 'Novo anúncio');
+    appendText(before, 'span', '', 'Versão-base');
+    appendText(before, 'p', '', beforeValue);
     var after = document.createElement('div');
     after.className = 'admin-ad-review__value admin-ad-review__value--new';
     appendText(after, 'span', '', changed ? 'Versão enviada · alterado' : 'Versão enviada · sem alteração');
@@ -271,10 +274,10 @@
   }
 
   var sections = [
-    { id: 'review-basic', eyebrow: 'Conteúdo principal', title: 'Identificação do serviço', fields: [['Título', 'title'], ['Categoria', 'category'], ['Descrição curta', 'shortDescription'], ['Descrição completa', 'description']] },
-    { id: 'review-offer', eyebrow: 'Oferta comercial', title: 'Preço e atendimento', fields: [['Preço', 'price'], ['Modalidade', 'serviceMode'], ['Cidade', 'city'], ['Estado', 'state'], ['Área de atendimento', 'serviceArea'], ['Disponibilidade', 'availability']] },
-    { id: 'review-scope', eyebrow: 'Escopo', title: 'Inclusões e diferenciais', fields: [['Itens incluídos', 'includedItems'], ['Diferenciais', 'differentials']] },
-    { id: 'review-quote', eyebrow: 'Conversão', title: 'Formulário de orçamento', fields: [['Modo de orçamento', 'quoteMode'], ['Perguntas personalizadas', 'quoteTemplate']] }
+    { id: 'review-basic', title: 'Identificação do serviço', fields: [['Título', 'title'], ['Categoria', 'category'], ['Descrição curta', 'shortDescription'], ['Descrição completa', 'description']] },
+    { id: 'review-offer', title: 'Preço e atendimento', fields: [['Preço', 'price'], ['Modalidade', 'serviceMode'], ['Cidade', 'city'], ['Estado', 'state'], ['Área de atendimento', 'serviceArea'], ['Disponibilidade', 'availability']] },
+    { id: 'review-scope', title: 'Inclusões e diferenciais', fields: [['Itens incluídos', 'includedItems'], ['Diferenciais', 'differentials']] },
+    { id: 'review-quote', title: 'Formulário de orçamento', fields: [['Modo de orçamento', 'quoteMode'], ['Perguntas personalizadas', 'quoteTemplate']] }
   ];
 
   function createSection(config, approved, pending) {
@@ -284,7 +287,6 @@
     var header = document.createElement('header');
     header.className = 'admin-ad-review__section-header';
     var copy = document.createElement('div');
-    appendText(copy, 'span', '', config.eyebrow);
     appendText(copy, 'h2', '', config.title);
     var rows = document.createElement('div');
     rows.className = 'admin-ad-review__rows';
@@ -294,10 +296,12 @@
       if (row.dataset.changed === 'true') changedCount += 1;
       rows.appendChild(row);
     });
-    appendText(header, 'strong', 'admin-ad-review__section-count', changedCount + ' alteração(ões)');
+    if (approved) {
+      appendText(header, 'strong', 'admin-ad-review__section-count', changedCount + (changedCount === 1 ? ' alteração' : ' alterações'));
+      section.dataset.changedCount = String(changedCount);
+    }
     header.prepend(copy);
     section.append(header, rows);
-    section.dataset.changedCount = String(changedCount);
     return section;
   }
 
@@ -307,27 +311,27 @@
     section.id = 'review-images';
     var oldImages = approved && Array.isArray(approved.images) ? approved.images : [];
     var newImages = pending && Array.isArray(pending.images) ? pending.images : [];
-    var changed = JSON.stringify(oldImages) !== JSON.stringify(newImages);
-    section.dataset.changedCount = changed ? '1' : '0';
+    var changed = approved && JSON.stringify(oldImages) !== JSON.stringify(newImages);
 
     var header = document.createElement('header');
     header.className = 'admin-ad-review__section-header';
     var copy = document.createElement('div');
-    appendText(copy, 'span', '', 'Mídia');
     appendText(copy, 'h2', '', 'Imagens do anúncio');
-    appendText(header, 'strong', 'admin-ad-review__section-count', changed ? 'Alterado' : 'Sem alteração');
+    if (approved) {
+      appendText(header, 'strong', 'admin-ad-review__section-count', changed ? 'Alterado' : 'Sem alteração');
+      section.dataset.changedCount = changed ? '1' : '0';
+    }
     header.prepend(copy);
     section.appendChild(header);
 
     var columns = document.createElement('div');
     columns.className = 'admin-ad-review__media-columns';
-    [
-      { label: approved ? 'Versão-base' : 'Sem versão pública', images: oldImages },
-      { label: 'Versão enviada', images: newImages }
-    ].forEach(function (group) {
+    var groups = [{ label: 'Versão enviada', images: newImages }];
+    if (approved) groups.unshift({ label: 'Versão-base', images: oldImages });
+    groups.forEach(function (group) {
       var block = document.createElement('div');
       block.className = 'admin-ad-review__media-group';
-      appendText(block, 'strong', '', group.label);
+      if (approved) appendText(block, 'strong', '', group.label);
       var grid = document.createElement('div');
       grid.className = 'admin-ad-review__media-grid';
       if (!group.images.length) appendText(grid, 'span', 'admin-ad-review__empty-copy', 'Nenhuma imagem');
@@ -342,16 +346,17 @@
         grid.appendChild(figure);
       });
       block.appendChild(grid);
-      columns.appendChild(block);
+      if (approved) columns.appendChild(block);
+      else section.appendChild(block);
     });
-    section.appendChild(columns);
+    if (approved) section.appendChild(columns);
     return section;
   }
 
   function questionGroup(snapshot, label) {
     var block = document.createElement('div');
     block.className = 'admin-ad-review__question-group';
-    appendText(block, 'strong', '', label);
+    if (label) appendText(block, 'strong', '', label);
     var questions = snapshot && snapshot.quoteTemplate && Array.isArray(snapshot.quoteTemplate.questions)
       ? snapshot.quoteTemplate.questions
       : [];
@@ -380,23 +385,27 @@
     var section = document.createElement('section');
     section.className = 'admin-ad-review__section';
     section.id = 'review-questions';
-    var changed = JSON.stringify(oldQuestions) !== JSON.stringify(newQuestions);
-    section.dataset.changedCount = changed ? '1' : '0';
+    var changed = approved && JSON.stringify(oldQuestions) !== JSON.stringify(newQuestions);
     var header = document.createElement('header');
     header.className = 'admin-ad-review__section-header';
     var copy = document.createElement('div');
-    appendText(copy, 'span', '', 'Diagnóstico');
     appendText(copy, 'h2', '', 'Perguntas do orçamento');
-    appendText(header, 'strong', 'admin-ad-review__section-count', changed ? 'Alterado' : 'Sem alteração');
+    if (approved) {
+      appendText(header, 'strong', 'admin-ad-review__section-count', changed ? 'Alterado' : 'Sem alteração');
+      section.dataset.changedCount = changed ? '1' : '0';
+    }
     header.prepend(copy);
     section.appendChild(header);
-    var columns = document.createElement('div');
-    columns.className = 'admin-ad-review__question-columns';
-    columns.append(
-      questionGroup(approved, approved ? 'Versão-base' : 'Sem versão pública'),
-      questionGroup(pending, 'Versão enviada')
-    );
-    section.appendChild(columns);
+
+    var sentQuestions = questionGroup(pending, approved ? 'Versão enviada' : '');
+    if (approved) {
+      var columns = document.createElement('div');
+      columns.className = 'admin-ad-review__question-columns';
+      columns.append(questionGroup(approved, 'Versão-base'), sentQuestions);
+      section.appendChild(columns);
+    } else {
+      section.appendChild(sentQuestions);
+    }
     return section;
   }
 
@@ -426,6 +435,9 @@
 
   function historySection(history, versions, currentVersionId) {
     var events = Array.isArray(history) ? history : [];
+    var versionById = new Map((Array.isArray(versions) ? versions : []).map(function (version) {
+      return [clean(version.versionId), version];
+    }));
     var section = document.createElement('section');
     section.className = 'admin-ad-review__section admin-ad-review__history';
     section.id = 'review-history';
@@ -434,7 +446,6 @@
     var header = document.createElement('header');
     header.className = 'admin-ad-review__section-header';
     var copy = document.createElement('div');
-    appendText(copy, 'span', '', 'Rastro imutável');
     appendText(copy, 'h2', '', 'Histórico e auditoria');
     appendText(header, 'strong', 'admin-ad-review__section-count', events.length + ' evento(s)');
     header.prepend(copy);
@@ -473,7 +484,7 @@
 
       var meta = document.createElement('p');
       meta.className = 'admin-ad-review__timeline-meta';
-      meta.textContent = 'Responsável: ' + clean(event.actorName || 'Sistema Doke')
+      meta.textContent = 'Responsável: ' + clean(event.actorName || 'Sistema Kontrat')
         + (event.reviewDurationSeconds != null ? ' · Tempo em análise: ' + formatDuration(event.reviewDurationSeconds) : '');
       body.appendChild(meta);
 
@@ -481,7 +492,15 @@
 
       var badges = document.createElement('div');
       badges.className = 'admin-ad-review__timeline-badges';
-      if (clean(event.changeClass)) appendText(badges, 'span', '', changeClassLabel(event.changeClass));
+      var version = versionById.get(clean(event.versionId));
+      if (clean(event.changeClass)) {
+        var classification = Doke.serviceReviewPresentation.describe({
+          source: version?.source || event.metadata?.source,
+          visibilityAction: event.visibilityAction || version?.visibilityAction,
+          changeClass: event.changeClass
+        });
+        appendText(badges, 'span', '', classification.label);
+      }
       if (clean(event.visibilityAction)) appendText(badges, 'span', '', visibilityLabel(event.visibilityAction));
       if (clean(event.publicStatusBefore) || clean(event.publicStatusAfter)) {
         appendText(badges, 'span', '', clean(event.publicStatusBefore || '—') + ' → ' + clean(event.publicStatusAfter || '—'));
@@ -511,92 +530,73 @@
     list.appendChild(row);
   }
 
-  function addNavLink(nav, id, label) {
-    var link = document.createElement('a');
-    link.className = 'admin-ad-review__section-link';
-    link.href = '#' + id;
-    link.textContent = label;
-    nav.appendChild(link);
-  }
-
   function render(item) {
     current = item;
     var pending = item.snapshot || {};
-    var approved = item.approvedSnapshot && Object.keys(item.approvedSnapshot).length ? item.approvedSnapshot : null;
+    var classification = Doke.serviceReviewPresentation.describe(item);
+    var approved = !classification.firstPublication && item.approvedSnapshot && Object.keys(item.approvedSnapshot).length
+      ? item.approvedSnapshot
+      : null;
     var isPending = clean(item.reviewStatus) === 'pending_review';
+    var visibility = clean(item.visibilityAction) || (classification.firstPublication ? 'not_public_until_approved' : 'keep_public');
 
     q('[data-admin-ad-review-eyebrow]').textContent = sourceLabel(item.source) + ' · versão ' + clean(item.versionNumber);
     q('[data-admin-ad-review-title]').textContent = pending.title || 'Anúncio sem título';
-    q('[data-admin-ad-review-description]').textContent = isPending
-      ? 'Compare cada alteração com a versão-base antes de tomar uma decisão.'
-      : 'Consulte a comparação, a decisão registrada e todo o histórico de moderação desta versão.';
-
     var status = q('[data-admin-ad-review-status]');
     status.replaceChildren();
-    var badge = appendText(status, 'span', 'admin-ad-review__status-badge', changeClassLabel(item.changeClass));
-    badge.dataset.tone = clean(item.changeClass) || 'major';
+    var badge = appendText(status, 'span', 'admin-ad-review__status-badge', classification.label);
+    badge.dataset.tone = classification.tone;
     appendText(status, 'small', '', reviewStatusLabel(item.reviewStatus));
     appendText(status, 'small', '', isPending ? 'Enviado em ' + formatDate(item.submittedAt) : 'Decidido em ' + formatDate(item.reviewedAt));
 
-    renderImpact(item);
+    renderImpact(item, classification, visibility);
 
     var identity = q('[data-admin-ad-review-identity]');
     identity.replaceChildren(
-      identityItem('Profissional', item.professionalName || 'Profissional Doke'),
-      identityItem('E-mail', item.professionalEmail || 'Não informado'),
-      identityItem('Versões', approved
-        ? 'Base ' + clean(item.approvedVersionNumber || '—') + ' → enviada ' + clean(item.versionNumber)
-        : 'Primeira versão')
+      identityItem('Profissional', item.professionalName || 'Profissional Kontrat'),
+      identityItem('E-mail', item.professionalEmail || 'Não informado')
     );
 
     var main = q('[data-admin-ad-review-main]');
-    var nav = q('[data-admin-ad-review-nav]');
     main.replaceChildren();
-    nav.replaceChildren();
     var totalChanged = 0;
 
     sections.forEach(function (config) {
       var section = createSection(config, approved, pending);
       totalChanged += Number(section.dataset.changedCount || 0);
       main.appendChild(section);
-      addNavLink(nav, config.id, config.title);
     });
 
     var media = imageSection(approved, pending);
     totalChanged += Number(media.dataset.changedCount || 0);
     main.appendChild(media);
-    addNavLink(nav, 'review-images', 'Imagens');
 
     var questions = questionSection(approved, pending);
     totalChanged += Number(questions.dataset.changedCount || 0);
     main.appendChild(questions);
-    addNavLink(nav, 'review-questions', 'Perguntas');
 
     var history = historySection(item.history, item.versions, item.versionId);
     main.appendChild(history);
-    addNavLink(nav, 'review-history', 'Histórico');
 
     var summary = q('[data-admin-ad-review-summary]');
     summary.replaceChildren();
-    appendSummaryRow(summary, 'Classificação original', changeClassLabel(item.changeClass));
-    appendSummaryRow(summary, 'Impacto original', visibilityLabel(item.visibilityAction));
-    appendSummaryRow(summary, 'Status da versão', reviewStatusLabel(item.reviewStatus));
-    appendSummaryRow(summary, 'Campos alterados', String(totalChanged));
-    appendSummaryRow(summary, 'Versão enviada', String(item.versionNumber || '1'));
-    appendSummaryRow(summary, 'Versão-base', approved ? String(item.approvedVersionNumber || 'Aprovada') : 'Nenhuma');
-    appendSummaryRow(summary, 'Tempo em análise', formatDuration(item.reviewDurationSeconds));
-    if (!isPending) appendSummaryRow(summary, 'Responsável', item.reviewedByName || 'Equipe Doke');
+    if (approved) appendSummaryRow(summary, 'Campos alterados', String(totalChanged));
+    if (!isPending) {
+      appendSummaryRow(summary, 'Tempo em análise', formatDuration(item.reviewDurationSeconds));
+      appendSummaryRow(summary, 'Responsável', item.reviewedByName || 'Equipe Kontrat');
+    }
 
     var actions = q('[data-admin-ad-review-actions]');
     if (actions) actions.hidden = !isPending;
-    var decisionEyebrow = q('[data-admin-ad-review-decision-eyebrow]');
     var decisionTitle = q('[data-admin-ad-review-decision-title]');
-    if (decisionEyebrow) decisionEyebrow.textContent = isPending ? 'Decisão' : 'Auditoria';
     if (decisionTitle) decisionTitle.textContent = isPending ? 'Resumo da análise' : 'Decisão registrada';
 
     var filter = q('[data-admin-ad-review-changed-only]');
-    if (filter) filter.checked = true;
-    applyChangedFilter(true);
+    if (filter) {
+      filter.checked = Boolean(approved);
+      filter.closest('label').hidden = !approved;
+    }
+    applyChangedFilter(Boolean(approved));
     setSurface('ready');
     readyPage();
   }
@@ -651,6 +651,30 @@
     window.requestAnimationFrame(function () { q('[data-admin-ad-review-reason]').focus(); });
   }
 
+  function confirmApproval() {
+    if (decisionBusy || approvalPending || clean(current?.reviewStatus) !== 'pending_review') return;
+    if (!window.DokeDialog?.confirm) {
+      showToast('Não foi possível abrir a confirmação de aprovação.');
+      return;
+    }
+
+    var selected = current;
+    var reviewRoot = root;
+    approvalPending = true;
+    window.DokeDialog.confirm('Esta versão será aprovada e ficará visível no catálogo.', {
+      title: 'Aprovar e publicar anúncio?',
+      confirmText: 'Aprovar e publicar'
+    }).then(function (confirmed) {
+      if (confirmed && reviewRoot.isConnected && root === reviewRoot && current === selected) {
+        return resolve('approve');
+      }
+    }).catch(function (error) {
+      showToast(error?.message || 'Não foi possível aprovar o anúncio.');
+    }).finally(function () {
+      approvalPending = false;
+    });
+  }
+
   function resolve(action, reason) {
     if (decisionBusy || !current || clean(current.reviewStatus) !== 'pending_review') return Promise.resolve();
     var repo = repository();
@@ -693,7 +717,7 @@
       deniedRedirect: 'pedidos.html',
       loginRedirect: 'auth/login.html'
     }), REVIEW_TIMEOUT_MS, 'A validação de acesso demorou mais do que o esperado.').then(function (result) {
-      if (!result || result.allowed !== true) throw new Error('Acesso restrito ao suporte Doke.');
+      if (!result || result.allowed !== true) throw new Error('Acesso restrito ao suporte Kontrat.');
       setSurface('loading');
       var versionId = new URLSearchParams(window.location.search).get('version') || clean(root && root.dataset.versionId);
       var repo = repository();
@@ -731,7 +755,7 @@
         event.preventDefault();
         var name = clean(action.dataset.adminAdReviewAction);
         if (name === 'approve') {
-          if (window.confirm('Aprovar esta versão e publicá-la?')) resolve('approve');
+          confirmApproval();
         } else {
           openReasonDialog(name);
         }

@@ -1,19 +1,14 @@
 /* detalhe-anuncio.html hard-load skeleton mirrors the real gallery, content sections and action sidebar. */
 @import url("../../components/states/page-hydration-skeleton.css?v=20260716-skeleton-radius-contract-v1");
 
-body.detalhe-shell-page .detail-hydration-skeleton:not([hidden]) { display: grid; gap: 18px; max-inline-size: 1240px; margin-inline: auto; padding: 18px 24px 42px; }
+body.detalhe-shell-page .detail-hydration-skeleton > .ad-detail-breadcrumb { min-block-size: 1lh; }
 body.detalhe-shell-page .detail-hydration-skeleton__breadcrumb { inline-size: 280px; block-size: 14px; border-radius: var(--doke-skeleton-line-radius-sm); }
-body.detalhe-shell-page .detail-hydration-skeleton__layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 24px; align-items: start; }
-body.detalhe-shell-page .detail-hydration-skeleton__main,
-body.detalhe-shell-page .detail-hydration-skeleton__aside,
 body.detalhe-shell-page .detail-hydration-skeleton__hero,
 body.detalhe-shell-page .detail-hydration-skeleton__section,
 body.detalhe-shell-page .detail-hydration-skeleton__panel { display: grid; gap: 14px; }
-body.detalhe-shell-page .detail-hydration-skeleton__hero,
-body.detalhe-shell-page .detail-hydration-skeleton__section,
 body.detalhe-shell-page .detail-hydration-skeleton__panel { padding: 16px; border-radius: var(--doke-radius-panel-compact); }
+body.detalhe-shell-page .detail-hydration-skeleton__aside > :first-child { grid-column: 1 / -1; }
 body.detalhe-shell-page .detail-hydration-skeleton__gallery-wrap { display: grid; gap: 10px; }
-body.detalhe-shell-page .detail-hydration-skeleton__gallery { inline-size: 100%; aspect-ratio: 16 / 8.5; border-radius: var(--doke-radius-card); }
 body.detalhe-shell-page .detail-hydration-skeleton__thumbs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 body.detalhe-shell-page .detail-hydration-skeleton__thumbs > span { block-size: 64px; border-radius: var(--doke-radius-card-sm); }
 body.detalhe-shell-page .detail-hydration-skeleton__title-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; align-items: end; }
@@ -49,16 +44,7 @@ body.detalhe-shell-page .detail-hydration-skeleton__provider-stats { display: gr
 body.detalhe-shell-page .detail-hydration-skeleton__provider-stats > span { block-size: 42px; border-radius: var(--doke-radius-card-sm); }
 body.detalhe-shell-page .detail-hydration-skeleton__map { block-size: 150px; border-radius: var(--doke-radius-card-sm); }
 
-@media (max-width: 900px) {
-  body.detalhe-shell-page .detail-hydration-skeleton__layout { grid-template-columns: 1fr; }
-  body.detalhe-shell-page .detail-hydration-skeleton__aside { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  body.detalhe-shell-page .detail-hydration-skeleton__aside > :last-child { grid-column: 1 / -1; }
-}
 @media (max-width: 608px) {
-  body.detalhe-shell-page .detail-hydration-skeleton { padding: 14px 16px 32px; }
-  body.detalhe-shell-page .detail-hydration-skeleton__aside { grid-template-columns: 1fr; }
-  body.detalhe-shell-page .detail-hydration-skeleton__aside > :last-child { grid-column: auto; }
-  body.detalhe-shell-page .detail-hydration-skeleton__gallery { aspect-ratio: 4 / 3; }
   body.detalhe-shell-page .detail-hydration-skeleton__thumbs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   body.detalhe-shell-page .detail-hydration-skeleton__thumbs > :last-child { display: none; }
   body.detalhe-shell-page .detail-hydration-skeleton__title-row { grid-template-columns: 1fr; }

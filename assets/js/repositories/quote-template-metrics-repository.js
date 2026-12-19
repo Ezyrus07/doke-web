@@ -6,11 +6,6 @@
 
   var APPLICATIONS_TABLE = 'quote_template_application_events';
   var FUNNEL_EVENTS_TABLE = 'quote_template_funnel_events';
-  var METRICS_VIEW = 'quote_template_conversion_metrics';
-  var DROPOFF_VIEW = 'quote_template_question_dropoff';
-  var RECOMMENDATIONS_VIEW = 'quote_template_smart_recommendations';
-  var BENCHMARKS_VIEW = 'quote_template_category_benchmarks';
-
   function text(value, maxLength) {
     return String(value || '').trim().slice(0, maxLength || 200);
   }
@@ -60,9 +55,14 @@
     }).catch(function () { return null; });
   }
 
-  function unwrap(result, message) {
+  function isDuplicateOf(error, constraint) {
+    return Boolean(constraint) && error.code === '23505'
+      && String(error.message || '').indexOf('constraint "' + constraint + '"') !== -1;
+  }
+
+  function unwrap(result, message, duplicateConstraint) {
     if (result && result.error) {
-      if (result.error.code === '23505') return null;
+      if (isDuplicateOf(result.error, duplicateConstraint)) return null;
       throw new Error(result.error.message || message || 'Não foi possível registrar a métrica.');
     }
     return result ? result.data : null;
@@ -117,7 +117,7 @@
         ignoreDuplicates: true
       }));
     }).then(function (result) {
-      unwrap(result, 'Não foi possível registrar o uso do modelo.');
+      unwrap(result, 'Não foi possível registrar o uso do modelo.', APPLICATIONS_TABLE + '_event_key_key');
       return { recorded: true };
     });
   }
@@ -165,11 +165,9 @@
         order_id: text(input.orderId, 80) || null,
         order_external_id: text(input.orderExternalId, 180) || null
       };
-      return Promise.resolve(client.from(FUNNEL_EVENTS_TABLE).upsert(payload, {
-        onConflict: 'event_key',
-        ignoreDuplicates: true
-      })).then(function (result) {
-        unwrap(result, 'Não foi possível registrar o andamento do formulário.');
+      // Visitors cannot read funnel events, so ON CONFLICT would be rejected by RLS.
+      return Promise.resolve(client.from(FUNNEL_EVENTS_TABLE).insert(payload)).then(function (result) {
+        unwrap(result, 'Não foi possível registrar o andamento do formulário.', FUNNEL_EVENTS_TABLE + '_event_key_key');
         return { recorded: true, eventType: type, serviceId: service.id };
       });
     });
@@ -269,68 +267,25 @@
     };
   }
 
-  function listOwnerMetrics() {
+  async function getOwnerDashboard() {
     var client = getClient();
-    return getRequiredUser(client).then(function (user) {
-      return Promise.resolve(client.from(METRICS_VIEW)
-        .select('*')
-        .eq('professional_id', user.id)
-        .order('requests_submitted', { ascending: false })
-        .order('forms_started', { ascending: false })
-        .limit(50));
-    }).then(function (result) {
-      return (unwrap(result, 'Não foi possível carregar as métricas dos formulários.') || []).map(mapMetric);
-    });
-  }
-
-  function listOwnerDropoff() {
-    var client = getClient();
-    return getRequiredUser(client).then(function (user) {
-      return Promise.resolve(client.from(DROPOFF_VIEW)
-        .select('*')
-        .eq('professional_id', user.id)
-        .order('abandonment_count', { ascending: false })
-        .limit(50));
-    }).then(function (result) {
-      return (unwrap(result, 'Não foi possível carregar os pontos de abandono.') || []).map(mapDropoff);
-    });
-  }
-
-
-  function listOwnerRecommendations() {
-    var client = getClient();
-    return getRequiredUser(client).then(function (user) {
-      return Promise.resolve(client.from(RECOMMENDATIONS_VIEW)
-        .select('*')
-        .eq('professional_id', user.id)
-        .order('priority', { ascending: true })
-        .order('forms_started', { ascending: false })
-        .limit(100));
-    }).then(function (result) {
-      return (unwrap(result, 'Não foi possível carregar as sugestões dos formulários.') || []).map(mapRecommendation);
-    });
-  }
-
-  function listOwnerBenchmarks() {
-    var client = getClient();
-    return getRequiredUser(client).then(function (user) {
-      return Promise.resolve(client.from(BENCHMARKS_VIEW)
-        .select('*')
-        .eq('professional_id', user.id)
-        .order('forms_started', { ascending: false })
-        .limit(50));
-    }).then(function (result) {
-      return (unwrap(result, 'Não foi possível carregar as referências de conversão.') || []).map(mapBenchmark);
-    });
+    if (!client) throw new Error('As métricas estão disponíveis quando a conexão com o Supabase estiver ativa.');
+    var result = await client.rpc('get_owner_quote_template_dashboard');
+    var data = unwrap(result, 'Não foi possível carregar as métricas dos formulários.');
+    if (!data?.ownerId) throw new Error('Não foi possível confirmar a conta das métricas.');
+    return {
+      ownerId: data.ownerId,
+      metrics: data.metrics.map(mapMetric),
+      dropoff: data.dropoff.map(mapDropoff),
+      recommendations: data.recommendations.map(mapRecommendation),
+      benchmarks: data.benchmarks.map(mapBenchmark)
+    };
   }
 
   Doke.repositories.quoteTemplateMetrics = Object.freeze({
     recordApplication: recordApplication,
     recordFunnelEvent: recordFunnelEvent,
-    listOwnerMetrics: listOwnerMetrics,
-    listOwnerDropoff: listOwnerDropoff,
-    listOwnerRecommendations: listOwnerRecommendations,
-    listOwnerBenchmarks: listOwnerBenchmarks,
+    getOwnerDashboard: getOwnerDashboard,
     makeKey: makeKey
   });
 })(window);

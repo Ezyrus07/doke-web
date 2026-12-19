@@ -8,6 +8,7 @@ const root = path.resolve(__dirname, '..');
 const repositorySource = fs.readFileSync(path.join(root, 'assets/js/repositories/services-repository.js'), 'utf8');
 const detailSource = fs.readFileSync(path.join(root, 'assets/js/pages/detalhe-anuncio.js'), 'utf8');
 const migration = fs.readFileSync(path.join(root, 'supabase/migrations/030_service_catalog_sync_metrics.sql'), 'utf8');
+const budgetSource = fs.readFileSync(path.join(root, 'assets/js/patterns/budget-modal.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'detalhe-anuncio.html'), 'utf8');
 const failures = [];
 const expect = (condition, message) => { if (!condition) failures.push(message); };
@@ -23,14 +24,15 @@ expect(/event_type in \('budget', 'message'\)[\s\S]*auth\.uid\(\) is not null/i.
 expect(/syncError:\s*''/.test(repositorySource), 'Successful remote synchronization must clear stale syncError state.');
 expect(/repositories\.serviceMetrics = Object\.freeze/.test(repositorySource), 'Service metrics must be exposed through the repository boundary.');
 expect(/recordBudgetContact/.test(repositorySource) && /recordMessageContact/.test(repositorySource), 'Budget and message contacts must have separate metric events.');
-expect(/ignoreDuplicates:\s*true/.test(repositorySource), 'Metric event writes must be idempotent on their daily unique key.');
 expect(!/Falha ao sincronizar/.test(detailSource), 'Recoverable local fallback must not be labeled as a destructive synchronization failure.');
 expect(/recordVisitorView/.test(detailSource), 'Detail hydration must record visitor views.');
-expect(/recordBudgetContact/.test(detailSource) && /recordMessageContact/.test(detailSource), 'Detail CTAs must record contact intent before navigation.');
-expect(/services-repository\.js\?v=20260719-sync-metrics-v1/.test(html), 'Detail page must bust the stale services repository cache.');
+expect(/recordMessageContact/.test(detailSource), 'Message CTA must record contact intent before navigation.');
+expect(/recordBudgetContact/.test(budgetSource), 'Budget modal must record budget contact intent.');
+expect(/services-repository\.js\?v=20261210-metric-insert-r1/.test(html), 'Detail page must bust the stale services repository cache.');
 
 let currentUser = { id: '11111111-1111-4111-8111-111111111111' };
 const metricWrites = [];
+let nextWriteError = null;
 const sessionStorageMap = new Map();
 const client = {
   auth: {
@@ -41,9 +43,11 @@ const client = {
   from(table) {
     if (table === 'service_metric_events') {
       return {
-        upsert(payload, options) {
-          metricWrites.push({ payload, options });
-          return Promise.resolve({ data: null, error: null });
+        insert(payload) {
+          metricWrites.push({ payload });
+          const error = nextWriteError;
+          nextWriteError = null;
+          return Promise.resolve({ data: null, error });
         }
       };
     }
@@ -117,7 +121,23 @@ vm.runInContext(repositorySource, context);
   const viewResult = await metrics.recordView(visitorService);
   expect(viewResult.recorded === true, 'A non-owner visitor view must be recorded.');
   expect(metricWrites.length === 1 && metricWrites[0].payload.event_type === 'view', 'View event payload must reach the metrics table.');
-  expect(metricWrites[0].options.onConflict === 'service_id,event_type,visitor_key,occurred_on', 'Metric upsert must use the daily unique key.');
+
+  const duplicate = (code, constraint) => ({ code, message: 'violates constraint "' + constraint + '"' });
+  for (const visitor of [currentUser, null]) {
+    currentUser = visitor;
+    nextWriteError = duplicate('23505', 'service_metric_events_daily_unique');
+    expect((await metrics.recordView(visitorService)).recorded === true, 'The daily duplicate must be treated as deduplication.');
+    for (const error of [
+      duplicate('23505', 'service_metric_events_pkey'),
+      duplicate('23503', 'service_metric_events_service_id_fkey'),
+      { code: '42501', message: 'permission denied' }
+    ]) {
+      nextWriteError = error;
+      const rejected = await metrics.recordView(visitorService).then(() => false, () => true);
+      expect(rejected, 'Only the daily unique violation may be swallowed, not ' + error.message);
+    }
+  }
+  metricWrites.length = 1;
 
   currentUser = { id: visitorService.ownerId };
   const ownerViewResult = await metrics.recordView(visitorService);

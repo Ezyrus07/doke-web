@@ -12,6 +12,12 @@ body.news-page-shell :is(.news-feature, .news-card, .news-important-card) {
 body.news-page-shell :is(.news-feature, .news-card, .news-important-card):is(:hover, :focus-visible) {
   --content-surface-bg: #fff;
   border: 0;
+  transform: translateY(-2px);
+}
+
+body.news-page-shell :is(.news-feature, .news-card, .news-important-card):is(:focus-visible) {
+  --content-surface-bg: #fff;
+  border: 0;
   box-shadow: var(--doke-surface-shadow-hover);
   transform: translateY(-2px);
 }
@@ -27,13 +33,11 @@ body.news-page-shell .news-sidebar {
 }
 
 body.news-page-shell .news-sidebar:hover {
-  box-shadow: var(--doke-surface-shadow);
   transform: none;
 }
 
 /* Filtros, chips, pins e ações internas são controles planos. */
 body.news-page-shell :is(
-  .news-filter,
   .news-kicker,
   .news-feature__badge,
   .news-sidebar__pin,
@@ -46,7 +50,6 @@ body.news-page-shell :is(
 }
 
 body.news-page-shell :is(
-  .news-filter,
   .news-sidebar__pin,
   .news-important-card__pin,
   .news-detail-modal__close
@@ -54,15 +57,6 @@ body.news-page-shell :is(
   background: var(--doke-flat-hover-bg);
   box-shadow: none;
   transform: none;
-}
-
-body.news-page-shell .news-filter.is-active,
-body.news-page-shell .news-filter[aria-selected="true"],
-body.news-page-shell .news-filter[aria-pressed="true"] {
-  border: 0;
-  background: var(--doke-flat-active-bg);
-  color: var(--color-primary, #2a5f90);
-  box-shadow: none;
 }
 
 /* Ilustração interna não cria uma segunda superfície concorrente. */

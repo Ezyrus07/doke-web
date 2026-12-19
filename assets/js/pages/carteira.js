@@ -72,7 +72,6 @@
       title: document.querySelector('[data-wallet-transaction-title]'),
       description: document.querySelector('[data-wallet-transaction-description]'),
       amount: document.querySelector('[data-wallet-transaction-amount]'),
-      status: document.querySelector('[data-wallet-transaction-status]'),
       statusDetail: document.querySelector('[data-wallet-transaction-status-detail]'),
       kind: document.querySelector('[data-wallet-transaction-kind]'),
       kindDetail: document.querySelector('[data-wallet-transaction-kind-detail]'),
@@ -102,8 +101,7 @@
       status: document.querySelector('[data-wallet-withdraw-track-status]'),
       destination: document.querySelector('[data-wallet-withdraw-track-destination]'),
       note: document.querySelector('[data-wallet-withdraw-track-note]'),
-      timeline: document.querySelector('[data-wallet-withdraw-timeline]'),
-      completeAction: document.querySelector('[data-wallet-withdraw-track-complete]')
+      timeline: document.querySelector('[data-wallet-withdraw-timeline]')
     };
     const transactionReceiptModal = document.querySelector('[data-wallet-transaction-receipt-modal]');
     const transactionReceiptCloseButtons = Array.from(document.querySelectorAll('[data-wallet-transaction-receipt-close]'));
@@ -125,7 +123,7 @@
       note: document.querySelector('[data-wallet-receipt-note]')
     };
     const transactionFilterControls = document.querySelector('.wallet-tabs');
-    const filterMoreDisclosure = document.querySelector('.wallet-filter-more');
+    const filtersSummary = document.querySelector('.wallet-filters__summary');
     const statementPeriodSelect = document.querySelector('[data-wallet-statement-period]');
     const statementSearchInput = document.querySelector('[data-wallet-statement-search]');
     const statementExportButton = document.querySelector('[data-wallet-export-statement]');
@@ -146,9 +144,6 @@
     const walletFields = {
       available: document.querySelector('[data-wallet-balance-available]'),
       held: document.querySelector('[data-wallet-balance-held]'),
-      balanceCopy: document.querySelector('[data-wallet-balance-copy]'),
-      heldCopy: document.querySelector('[data-wallet-held-copy]'),
-      nextPayout: document.querySelector('[data-wallet-next-payout]'),
       monthlyIncome: document.querySelector('[data-wallet-kpi="monthly-income"]'),
       heldBalance: document.querySelector('[data-wallet-kpi="held-balance"]'),
       withdrawals: document.querySelector('[data-wallet-kpi="withdrawals"]'),
@@ -169,8 +164,6 @@
       distributionTotal: document.querySelector('[data-wallet-monthly-metric="distribution-total"]'),
       largestMovement: document.querySelector('[data-wallet-monthly-metric="largest-movement"]'),
       largestMovementLabel: document.querySelector('[data-wallet-monthly-metric="largest-movement-label"]'),
-      insightTitle: document.querySelector('[data-wallet-monthly-metric="insight-title"]'),
-      insightCopy: document.querySelector('[data-wallet-monthly-metric="insight-copy"]')
     };
 
     const analyticsPeriodButtons = Array.from(document.querySelectorAll('[data-wallet-analytics-period]'));
@@ -185,7 +178,7 @@
       progressProcessing: document.querySelector('[data-wallet-progress="processing"]')
     };
     const monthlyHistoryList = document.querySelector('[data-wallet-monthly-history-list]');
-    const monthlyHistoryEmpty = document.querySelector('[data-wallet-monthly-history-empty]');
+    const monthlyHistoryPanel = document.querySelector('[data-wallet-monthly-history]');
     const monthlyComparisonPanel = document.querySelector('[data-wallet-monthly-comparison]');
     const monthlyComparisonFields = {
       title: document.querySelector('[data-wallet-comparison-title]'),
@@ -201,8 +194,7 @@
       nextCard: document.querySelector('[data-wallet-receivable-next-card]'),
       nextAmount: document.querySelector('[data-wallet-receivable-next-amount]'),
       nextCopy: document.querySelector('[data-wallet-receivable-next-copy]'),
-      list: document.querySelector('[data-wallet-receivables-list]'),
-      empty: document.querySelector('[data-wallet-receivables-empty]')
+      list: document.querySelector('[data-wallet-receivables-list]')
     };
 
     const getWalletService = () => window.Doke?.services?.wallet || null;
@@ -406,7 +398,7 @@
 
     const getTransactionCardContext = (type, transaction) => {
       if (type === 'withdraw') return transaction.status === 'completed' ? 'Saque concluído' : transaction.status === 'declined' || transaction.status === 'rejected' ? 'Saque recusado' : 'Saque solicitado';
-      if (type === 'fee') return 'Taxa Doke aplicada';
+      if (type === 'fee') return 'Taxa Kontrat aplicada';
       if (type === 'refund') return 'Reembolso registrado';
       if (type === 'held') return 'Pagamento em garantia';
       return 'Pedido concluído';
@@ -435,20 +427,8 @@
       return 'Comprovante de recebimento';
     };
 
-    const getReceiptDescription = (type, transaction) => {
-      if (type === 'withdraw') {
-        if (transaction?.status === 'completed') return 'Registro mockado do saque enviado para a conta cadastrada.';
-        if (transaction?.status === 'declined' || transaction?.status === 'rejected') return 'Registro mockado da recusa do saque pelo suporte.';
-        return 'Registro mockado da solicitação de saque em processamento.';
-      }
-      if (type === 'held') return 'Registro mockado do pagamento confirmado e mantido em garantia.';
-      if (type === 'refund') return 'Registro mockado do valor devolvido ao cliente após disputa.';
-      if (type === 'fee') return 'Registro mockado da taxa aplicada à movimentação.';
-      return 'Registro mockado do valor liberado na carteira.';
-    };
-
     const getReceiptCode = (transaction) => {
-      const base = transaction?.reference || transaction?.id || 'DOKE';
+      const base = transaction?.reference || transaction?.id || 'KONTRAT';
       return String(base).toUpperCase().replace(/[^A-Z0-9-]+/g, '').slice(0, 24) || 'DOKE-RECIBO';
     };
 
@@ -473,7 +453,6 @@
       const receiptNet = formatCurrency(receiptNetAmount);
       const receiptDate = formatTransactionDate(transaction.completedAt || transaction.availableAt || transaction.updatedAt || transaction.createdAt);
       const receiptUrl = `carteira.html?transaction=${encodeURIComponent(transaction.id || '')}&receipt=1`;
-      const canCompleteWithdraw = type === 'withdraw' && (transaction.status || '') === 'processing';
       const element = document.createElement('article');
       element.className = 'wallet-transaction';
       element.dataset.walletType = type;
@@ -490,16 +469,15 @@
       element.dataset.transactionFee = receiptFee;
       element.dataset.transactionDate = receiptDate;
       element.dataset.transactionReceiptTitle = getReceiptTitle(type, transaction);
-      element.dataset.transactionReceiptDescription = getReceiptDescription(type, transaction);
       element.dataset.transactionReceiptCode = getReceiptCode(transaction);
       element.dataset.transactionReceiptAmount = receiptAmount;
       element.dataset.transactionReceiptNet = receiptNet;
       element.dataset.transactionReceiptUrl = receiptUrl;
       element.dataset.transactionKind = type === 'income' ? 'Entrada' : type === 'held' ? 'Saldo em garantia' : type === 'fee' ? 'Taxa' : type === 'refund' ? 'Reembolso' : 'Saque';
       element.dataset.transactionKindDetail = type === 'withdraw' ? 'Saque para conta bancária' : type === 'held' ? 'Recebível em garantia' : type === 'fee' ? 'Taxa de serviço' : type === 'refund' ? 'Devolução ao cliente' : 'Recebível liberado';
-      element.dataset.transactionMethod = transaction.method || (type === 'withdraw' ? 'Transferência bancária mockada' : 'Recebimento pela Doke');
+      element.dataset.transactionMethod = transaction.method || (type === 'withdraw' ? 'Transferência bancária mockada' : 'Recebimento pela Kontrat');
       element.dataset.transactionReference = transaction.reference || transaction.orderId || transaction.id || '';
-      element.dataset.transactionDestination = type === 'withdraw' ? (transaction.destination || transaction.method || getBankDestination(currentBankAccount)) : type === 'refund' ? 'Cliente' : (transaction.orderId ? 'Pedido ' + transaction.orderId : 'Carteira Doke');
+      element.dataset.transactionDestination = type === 'withdraw' ? (transaction.destination || transaction.method || getBankDestination(currentBankAccount)) : type === 'refund' ? 'Cliente' : (transaction.orderId ? 'Pedido ' + transaction.orderId : 'Carteira Kontrat');
       element.dataset.transactionNote = transaction.note || transaction.releaseReason || (type === 'withdraw' ? 'Transferência vinculada à conta de recebimento cadastrada.' : 'Valor vinculado a pedido, pagamento e avaliação do atendimento.');
       element.dataset.transactionReleaseReason = transaction.releaseReason || transaction.statusReason || '';
       element.dataset.transactionReleaseLabel = transaction.releaseLabel || transaction.statusLabel || '';
@@ -508,7 +486,7 @@
       element.dataset.transactionDisputeReason = transaction.disputeReason || transaction.releaseReason || transaction.note || '';
       element.dataset.transactionDisputeOrderUrl = transaction.targetUrl || (transaction.orderId ? 'pedidos.html?order=' + encodeURIComponent(transaction.orderId) : 'pedidos.html');
       element.dataset.transactionDisputeConversationUrl = transaction.conversationId ? 'mensagens.html?conversation=' + encodeURIComponent(transaction.conversationId) : '';
-      element.dataset.transactionRelatedAction = transaction.actionLabel || (canCompleteWithdraw ? 'Concluir saque' : type === 'withdraw' ? 'Ver carteira' : 'Ver pedido');
+      element.dataset.transactionRelatedAction = transaction.actionLabel || (type === 'withdraw' ? 'Ver carteira' : 'Ver pedido');
       element.dataset.walletTargetUrl = transaction.targetUrl || (type === 'withdraw' ? 'carteira.html' : 'pedidos.html');
       element.dataset.walletReceiptUrl = receiptUrl;
       element.setAttribute('tabindex', '0');
@@ -527,7 +505,6 @@
           <p class="wallet-transaction__context"><span>${escapeHtml(cardContextLabel)}</span><span aria-hidden="true">•</span><span class="wallet-transaction__date">${escapeHtml(transactionDateLabel)}</span></p>
           <div class="wallet-transaction__footerline">
             <small class="wallet-transaction__status">${escapeHtml(status)}</small>
-            ${canCompleteWithdraw ? '<button class="wallet-transaction__complete doke-btn doke-btn--ghost" type="button" data-wallet-complete-withdraw>Concluir saque</button>' : ''}
           </div>
         </div>
         <span aria-hidden="true" class="wallet-transaction__chevron"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"></path></svg></span>
@@ -577,12 +554,53 @@
       return command + point.x.toFixed(1) + ' ' + point.y.toFixed(1);
     }).join(' ');
 
+    const hasFinancialValue = (value) => (typeof value === 'number' || typeof value === 'string')
+      && String(value).trim() !== '' && Number.isFinite(Number(value));
+    const analyticsFeedback = document.querySelector('[data-wallet-analytics-feedback]');
+    const historyFeedback = document.querySelector('[data-wallet-history-feedback]');
+    let analyticsRequest = 0;
+    let historyRequest = 0;
+    const showFeedback = (node, message) => {
+      if (!node) return;
+      node.textContent = message;
+      node.hidden = !message;
+    };
+    const getChartState = (dashboard, name) => {
+      let values;
+      if (name === 'financial-flow') {
+        const series = dashboard?.chartSeries;
+        const keys = ['grossIncome', 'netIncome', 'withdrawals', 'fees'];
+        if (!Array.isArray(series?.labels) || !series.labels.length
+          || !keys.every((key) => Array.isArray(series[key]) && series[key].length === series.labels.length
+            && series[key].every(hasFinancialValue))) return 'partial';
+        values = keys.flatMap((key) => series[key]);
+        if (Number(dashboard?.paidOrders) > 0 || Number(dashboard?.withdrawalsCount) > 0) return 'ready';
+      } else if (name === 'balance-distribution') {
+        values = [dashboard?.availableBalance, dashboard?.heldBalance, dashboard?.processingWithdrawals];
+      } else {
+        values = [dashboard?.paidOrders, dashboard?.withdrawalsCount, dashboard?.largestMovement?.amount];
+      }
+      if (!values.every(hasFinancialValue)) return 'partial';
+      return values.some((value) => Number(value) !== 0) ? 'ready' : 'empty';
+    };
+    const syncChartState = (dashboard, name) => {
+      const state = getChartState(dashboard, name);
+      const chart = document.querySelector('[data-wallet-chart="' + name + '"]');
+      const panel = chart?.closest('.wallet-panel--chart');
+      if (panel) panel.dataset.walletChartState = state;
+      showFeedback(document.querySelector('[data-wallet-chart-feedback="' + name + '"]'), state === 'partial'
+        ? 'Dados incompletos. O gráfico será exibido quando as informações estiverem disponíveis.'
+        : state === 'empty' ? (name === 'balance-distribution' ? 'Nenhum saldo para distribuir.' : 'Sem movimentações neste período.') : '');
+      return state === 'ready';
+    };
+
     const renderFinancialFlowChart = (dashboard) => {
       const svg = chartNodes.flowSvg;
       if (!svg) return;
       clearNode(svg);
       clearNode(chartNodes.flowLabels);
       clearNode(chartNodes.flowLevels);
+      if (!syncChartState(dashboard, 'financial-flow')) return;
 
       const chart = getChartSeries(dashboard);
       const width = 700;
@@ -659,6 +677,7 @@
       const svg = chartNodes.distributionSvg;
       if (!svg) return;
       clearNode(svg);
+      if (!syncChartState(dashboard, 'balance-distribution')) return;
       const available = Math.max(0, Number(dashboard?.availableBalance || 0));
       const held = Math.max(0, Number(dashboard?.heldBalance || 0));
       const processing = Math.max(0, Number(dashboard?.processingWithdrawals || 0));
@@ -712,6 +731,7 @@
       const svg = chartNodes.activitySvg;
       if (!svg) return;
       clearNode(svg);
+      if (!syncChartState(dashboard, 'activity-bars')) return;
       const paidOrders = Number(dashboard?.paidOrders || 0);
       const withdrawalsCount = Number(dashboard?.withdrawalsCount || 0);
       const largestAmount = Number(dashboard?.largestMovement?.amount || 0);
@@ -811,7 +831,7 @@
           <span class="wallet-history-metric"><span>Bruto</span><strong>${escapeHtml(formatCurrency(item.grossIncome || 0))}</strong></span>
           <span class="wallet-history-metric"><span>Taxa</span><strong>${escapeHtml(formatCurrency(item.fees || 0))}</strong></span>
           <span class="wallet-history-metric"><span>Saques</span><strong>${escapeHtml(formatCurrency(item.withdrawals || 0))}</strong></span>
-          <span class="wallet-history-metric"><span>Ticket médio</span><strong>${escapeHtml(formatCurrency(item.ticketAverage || 0))}</strong></span>
+          <span class="wallet-history-metric"><span>Média por pedido</span><strong>${escapeHtml(formatCurrency(item.ticketAverage || 0))}</strong></span>
         </div>
         <div class="wallet-history-row__actions">
           <button class="wallet-history-action doke-btn doke-btn--ghost" type="button" data-wallet-history-view="${escapeHtml(item.monthKey || '')}">Ver no extrato</button>
@@ -866,7 +886,7 @@
       const months = Array.isArray(history) ? history : [];
       renderMonthlyComparison(months);
       months.forEach((item) => monthlyHistoryList.appendChild(createMonthlyHistoryRow(item || {})));
-      if (monthlyHistoryEmpty) monthlyHistoryEmpty.hidden = months.length > 0;
+      if (monthlyHistoryPanel) monthlyHistoryPanel.hidden = months.length === 0;
     };
 
     const getReceivableStatusLabel = (item) => item?.statusLabel || 'Recebível';
@@ -885,7 +905,7 @@
         amount: item?.netAmount ?? transaction.amount ?? 0,
         orderId: item?.orderId || transaction.orderId || '',
         reference: item?.reference || transaction.reference || '',
-        method: transaction.method || 'Recebimento pela Doke',
+        method: transaction.method || 'Recebimento pela Kontrat',
         note: item?.statusDetail || item?.releaseReason || transaction.note || 'Recebível vinculado ao fluxo de repasse.',
         releaseState: item?.releaseState || item?.status || transaction.releaseState || '',
         releaseLabel: item?.releaseLabel || item?.statusLabel || transaction.releaseLabel || '',
@@ -948,13 +968,10 @@
       const next = nextSchedule.next || null;
       const hasItems = items.length > 0;
 
-      if (walletFields.nextPayout) {
-        walletFields.nextPayout.textContent = next
-          ? formatCurrency(next.netAmount || 0) + ' · ' + (next.releaseReason || next.statusReason || getReceivableStatusLabel(next))
-          : 'Após saldo';
+      if (receivablesNodes.panel) {
+        receivablesNodes.panel.hidden = !hasItems;
+        receivablesNodes.panel.dataset.walletReceivablesState = hasItems ? 'ready' : 'empty';
       }
-
-      if (receivablesNodes.panel) receivablesNodes.panel.dataset.walletReceivablesState = hasItems ? 'ready' : 'empty';
       if (receivablesNodes.status) {
         receivablesNodes.status.textContent = hasItems
           ? String(items.length) + ' ' + (items.length === 1 ? 'repasse' : 'repasses')
@@ -965,40 +982,53 @@
       setText(receivablesNodes.nextCopy, next
         ? (next.payoutFullDateLabel || next.payoutDateLabel || 'Data prevista') + ' · ' + (next.releaseReason || getReceivableStatusLabel(next))
         : 'Sem valores em garantia no momento.');
+      if (receivablesNodes.nextCard) receivablesNodes.nextCard.hidden = !next;
 
       clearNode(receivablesNodes.list);
       items.slice(0, 3).forEach((item) => receivablesNodes.list?.appendChild(createReceivableRow(item || {})));
-      if (receivablesNodes.empty) receivablesNodes.empty.hidden = hasItems;
       if (receivablesNodes.list) receivablesNodes.list.hidden = !hasItems;
     };
 
     const refreshMonthlyHistory = () => {
       const service = getWalletService();
-      if (!service || typeof service.getMonthlyHistory !== 'function') {
-        renderMonthlyHistory([]);
-        return Promise.resolve([]);
-      }
-      return service.getMonthlyHistory({ currentUser: true, limit: 8 })
-        .then((history) => {
-          renderMonthlyHistory(history || []);
-          return history || [];
-        })
-        .catch(() => {
-          renderMonthlyHistory([]);
-          return [];
-        });
+      const request = ++historyRequest;
+      showFeedback(historyFeedback, 'Carregando histórico mensal.');
+      return Promise.resolve().then(() => {
+        if (typeof service?.getMonthlyHistory !== 'function') throw new Error('Histórico indisponível');
+        return service.getMonthlyHistory({ currentUser: true, limit: 8 });
+      }).then((history) => {
+        if (request !== historyRequest) return null;
+        if (!Array.isArray(history)) throw new Error('Histórico incompleto');
+        renderMonthlyHistory(history);
+        showFeedback(historyFeedback, '');
+        return history;
+      }).catch(() => {
+        if (request !== historyRequest) return null;
+        if (monthlyHistoryPanel) monthlyHistoryPanel.hidden = false;
+        showFeedback(historyFeedback, 'Não foi possível atualizar o histórico. Informações anteriores, quando disponíveis, foram mantidas.');
+        return null;
+      });
     };
 
     const refreshAnalyticsDashboard = () => {
       const service = getWalletService();
-      if (!service || typeof service.getMonthlyDashboard !== 'function') return Promise.resolve(null);
+      const request = ++analyticsRequest;
+      showFeedback(analyticsFeedback, 'Atualizando estatísticas.');
       return Promise.all([
-        service.getMonthlyDashboard({ currentUser: true, period: activeAnalyticsPeriod }),
+        Promise.resolve().then(() => {
+          if (typeof service?.getMonthlyDashboard !== 'function') throw new Error('Estatísticas indisponíveis');
+          return service.getMonthlyDashboard({ currentUser: true, period: activeAnalyticsPeriod });
+        }),
         refreshMonthlyHistory()
       ]).then(([dashboard]) => {
-        syncMonthlyDashboard(dashboard || {});
+        if (request !== analyticsRequest) return null;
+        syncMonthlyDashboard(dashboard);
         return dashboard;
-      }).catch(() => null);
+      }).catch(() => {
+        if (request === analyticsRequest) showFeedback(analyticsFeedback,
+          'Não foi possível atualizar as estatísticas. Informações anteriores, quando disponíveis, foram mantidas.');
+        return null;
+      });
     };
 
     const setAccountText = (name, value) => {
@@ -1023,7 +1053,6 @@
 
       if (!hasAccount) {
         setAccountText('withdrawDestination', 'Conta não cadastrada');
-        setAccountText('nextPayout', 'Após saldo');
         setAccountText('bankNextPayout', 'Após liberação');
         const status = document.querySelector('[data-wallet-account-status]');
         if (status) status.textContent = 'Sem conta cadastrada';
@@ -1037,53 +1066,35 @@
 
       setAccountText('bankName', account.bankName || 'Banco cadastrado');
       setAccountText('bankSummary', `${account.accountType || 'Conta corrente'} · ${maskAccountNumber(account.accountNumber)}`);
-      setAccountText('pixKey', account.pixKey ? `PIX ${account.pixKey}` : 'PIX verificado');
+      setAccountText('pixKey', account.pixKey ? `PIX ${account.pixKey}` : 'Sem chave Pix');
       setAccountText('accountType', account.accountType || 'Conta corrente');
-      setAccountText('holderName', account.holderName || 'Titular verificado');
+      setAccountText('holderName', account.holderName || 'Não informado');
       setAccountText('bankNextPayout', account.nextPayout || 'Repasse automático após liberação');
       setAccountText('withdrawDestination', destination);
-      setAccountText('nextPayout', 'Repasse automático');
       const status = document.querySelector('[data-wallet-account-status]');
-      if (status) status.textContent = 'Conta cadastrada · Regular';
-    };
-
-    const buildAnalyticsInsight = (dashboard) => {
-      const grossIncome = Number(dashboard?.grossIncome || 0);
-      const netIncome = Number(dashboard?.netIncome || 0);
-      const fees = Number(dashboard?.fees || 0);
-      const withdrawalsCount = Number(dashboard?.withdrawalsCount || 0);
-      const paidOrders = Number(dashboard?.paidOrders || 0);
-      const feeRate = grossIncome > 0 ? Math.round((fees / grossIncome) * 100) : 0;
-
-      if (!grossIncome && !withdrawalsCount) {
-        return 'Ainda não há movimentações nesse período. Quando um pedido for pago, os gráficos passam a mostrar entrada, taxa e saldo automaticamente.';
-      }
-
-      const paidText = paidOrders === 1 ? '1 pedido pago' : paidOrders + ' pedidos pagos';
-      const feeText = fees > 0 ? ' A taxa Doke representou ' + feeRate + '% do bruto.' : '';
-      const withdrawalText = withdrawalsCount > 0
-        ? ' Houve ' + (withdrawalsCount === 1 ? '1 saque solicitado.' : withdrawalsCount + ' saques solicitados.')
-        : ' Nenhum saque foi solicitado.';
-      return 'Você recebeu ' + formatCurrency(netIncome) + ' líquido em ' + paidText + '.' + feeText + withdrawalText;
+      if (status) status.textContent = 'Conta cadastrada';
     };
 
     const syncMonthlyDashboard = (dashboard) => {
       const nextDashboard = dashboard || {};
       const largestMovement = nextDashboard.largestMovement || {};
       setText(monthlyMetricFields.periodLabel, nextDashboard.periodLabel || getPeriodLabel(activeAnalyticsPeriod));
-      setText(monthlyMetricFields.grossIncome, formatCurrency(nextDashboard.grossIncome || 0));
-      setText(monthlyMetricFields.netIncome, formatCurrency(nextDashboard.netIncome || 0));
-      setText(monthlyMetricFields.fees, formatCurrency(nextDashboard.fees || 0));
-      setText(monthlyMetricFields.ticketAverage, formatCurrency(nextDashboard.ticketAverage || 0));
-      setText(monthlyMetricFields.paidOrders, String(nextDashboard.paidOrders || 0));
-      setText(monthlyMetricFields.withdrawalsCount, String(nextDashboard.withdrawalsCount || 0));
-      setText(monthlyMetricFields.availableBalance, formatCurrency(nextDashboard.availableBalance || 0));
-      setText(monthlyMetricFields.heldBalance, formatCurrency(nextDashboard.heldBalance || 0));
-      setText(monthlyMetricFields.processingWithdrawals, formatCurrency(nextDashboard.processingWithdrawals || 0));
-      setText(monthlyMetricFields.largestMovement, formatCurrency(largestMovement.amount || 0));
-      setText(monthlyMetricFields.largestMovementLabel, largestMovement.title || 'Sem movimentações');
-      setText(monthlyMetricFields.insightTitle, nextDashboard.periodLabel || getPeriodLabel(activeAnalyticsPeriod));
-      setText(monthlyMetricFields.insightCopy, buildAnalyticsInsight(nextDashboard));
+      setText(monthlyMetricFields.grossIncome, hasFinancialValue(nextDashboard.grossIncome) ? formatCurrency(nextDashboard.grossIncome) : '—');
+      setText(monthlyMetricFields.netIncome, hasFinancialValue(nextDashboard.netIncome) ? formatCurrency(nextDashboard.netIncome) : '—');
+      setText(monthlyMetricFields.fees, hasFinancialValue(nextDashboard.fees) ? formatCurrency(nextDashboard.fees) : '—');
+      setText(monthlyMetricFields.ticketAverage, hasFinancialValue(nextDashboard.ticketAverage) ? formatCurrency(nextDashboard.ticketAverage) : '—');
+      setText(monthlyMetricFields.paidOrders, hasFinancialValue(nextDashboard.paidOrders) ? String(nextDashboard.paidOrders) : '—');
+      setText(monthlyMetricFields.withdrawalsCount, hasFinancialValue(nextDashboard.withdrawalsCount) ? String(nextDashboard.withdrawalsCount) : '—');
+      setText(monthlyMetricFields.availableBalance, hasFinancialValue(nextDashboard.availableBalance) ? formatCurrency(nextDashboard.availableBalance) : '—');
+      setText(monthlyMetricFields.heldBalance, hasFinancialValue(nextDashboard.heldBalance) ? formatCurrency(nextDashboard.heldBalance) : '—');
+      setText(monthlyMetricFields.processingWithdrawals, hasFinancialValue(nextDashboard.processingWithdrawals) ? formatCurrency(nextDashboard.processingWithdrawals) : '—');
+      setText(monthlyMetricFields.largestMovement, hasFinancialValue(largestMovement.amount) ? formatCurrency(largestMovement.amount) : '—');
+      setText(monthlyMetricFields.largestMovementLabel, largestMovement.title || (hasFinancialValue(largestMovement.amount) ? 'Sem movimentações' : 'Informação indisponível'));
+      const complete = ['grossIncome', 'netIncome', 'fees', 'ticketAverage', 'paidOrders', 'withdrawalsCount'].every((key) => hasFinancialValue(nextDashboard[key]));
+      showFeedback(analyticsFeedback, complete ? '' : 'Dados parciais. Valores indisponíveis são indicados por um traço.');
+      const dashboardNode = document.querySelector('[data-wallet-monthly-dashboard]');
+      if (dashboardNode) dashboardNode.dataset.walletAnalyticsState = complete
+        && ['financial-flow', 'balance-distribution', 'activity-bars'].every((name) => getChartState(nextDashboard, name) === 'empty') ? 'empty' : 'ready';
       renderAnalyticsCharts(nextDashboard);
       syncAnalyticsPeriodButtons();
     };
@@ -1101,8 +1112,6 @@
       setText(walletFields.withdrawals, formatCurrency(wallet.withdrawals || dashboard.withdrawals || 0));
       setText(walletFields.fees, formatCurrency(wallet.fees || dashboard.fees || 0));
       syncMonthlyDashboard(dashboard);
-      if (walletFields.balanceCopy) walletFields.balanceCopy.textContent = wallet.localTransactions?.length ? 'Saldo atualizado pelos pedidos concluídos' : 'Sem saldo liberado no momento';
-      if (walletFields.heldCopy) walletFields.heldCopy.textContent = wallet.pendingBalance > 0 ? 'Liberado após confirmação' : 'Sem valores pendentes';
     };
 
     const renderWalletTransactions = (wallet) => {
@@ -1177,24 +1186,19 @@
 
       viewPanels.forEach((panel) => {
         const isActivePanel = panel.dataset.walletViewPanel === nextView;
-        panel.hidden = !isActivePanel || !walletAccessAllowed;
-        panel.setAttribute('aria-hidden', String(!isActivePanel));
+        panel.hidden = !isActivePanel || !walletAccessAllowed || !currentWallet;
+        panel.setAttribute('aria-hidden', String(panel.hidden));
       });
 
       viewButtons.forEach((button) => {
         const isActiveButton = button.dataset.walletViewToggle === nextView;
+        button.disabled = !walletAccessAllowed || !currentWallet;
         button.classList.toggle('is-view-active', isActiveButton);
         button.setAttribute('aria-pressed', String(isActiveButton));
       });
 
       document.body.dataset.walletView = nextView;
 
-      document.querySelectorAll('[data-wallet-mobile-view]').forEach((button) => {
-        const isActiveMobileView = button.dataset.walletMobileView === nextView;
-        button.classList.toggle('is-view-active', isActiveMobileView);
-        button.classList.toggle('doke-mobile-shell__quick-action--active', isActiveMobileView);
-        button.setAttribute('aria-pressed', String(isActiveMobileView));
-      });
     };
 
     viewButtons.forEach((button) => {
@@ -1238,9 +1242,8 @@
       transactionEmptyState.hidden = visibleTransactions.length > 0;
       if (title) title.textContent = hasRefinement ? 'Nenhuma movimentação encontrada para este filtro' : 'Nenhuma movimentação encontrada';
       if (copy) {
-        const periodLabel = activeStatementMonthKey ? getMonthLabel(activeStatementMonthKey) : getPeriodLabel(activeStatementPeriod);
         copy.textContent = hasRefinement
-          ? `Ajuste o filtro ${getFilterLabel(activeStatementFilter).toLowerCase()}, o período ${periodLabel.toLowerCase()} ou a busca para ver outros resultados.`
+          ? 'Troque o filtro, o período ou a busca.'
           : 'Entradas, saques, taxas e valores em garantia aparecerão aqui.';
       }
     };
@@ -1328,22 +1331,15 @@
 
       setWithdrawTrackText('title', isCompleted ? 'Saque concluído' : 'Saque em processamento');
       setWithdrawTrackText('description', isCompleted
-        ? 'O repasse foi marcado como concluído no mock local.'
+        ? 'O repasse foi marcado como concluído.'
         : 'Acompanhe as etapas do repasse até a conclusão.');
       setWithdrawTrackText('amount', transactionElement.dataset.transactionReceiptAmount || transactionElement.dataset.transactionAmount || 'R$ 0,00');
       setWithdrawTrackText('status', transactionElement.dataset.transactionStatus || 'Saque em processamento');
       setWithdrawTrackText('destination', transactionElement.dataset.transactionDestination || 'Conta de recebimento');
       setWithdrawTrackText('note', isCompleted
         ? 'Comprovante disponível no detalhe da movimentação.'
-        : 'No mock local, use Concluir saque para simular o envio final ao banco.');
+        : 'Saque simulado: nenhum dinheiro é movido.');
       renderWithdrawTimeline(transactionElement);
-
-      if (withdrawTrackFields.completeAction) {
-        withdrawTrackFields.completeAction.hidden = isCompleted;
-        withdrawTrackFields.completeAction.dataset.walletTrackTransactionId = transactionId;
-        withdrawTrackFields.completeAction.setAttribute('aria-busy', 'false');
-        withdrawTrackFields.completeAction.disabled = false;
-      }
 
       if (transactionDetailPanel && !transactionDetailPanel.hidden) {
         transactionDetailPanel.hidden = true;
@@ -1372,8 +1368,6 @@
       activeTransactionDetailId = transactionId || activeTransactionDetailId;
       transactionReceiptModal.dataset.walletReceiptTransactionId = transactionId;
       setTransactionReceiptText('title', transactionElement.dataset.transactionReceiptTitle || 'Comprovante da movimentação');
-      setTransactionReceiptText('description', transactionElement.dataset.transactionReceiptDescription || 'Registro mockado da movimentação financeira.');
-      setTransactionReceiptText('kind', transactionElement.dataset.transactionKind || 'Comprovante');
       setTransactionReceiptText('amount', transactionElement.dataset.transactionReceiptAmount || transactionElement.dataset.transactionAmount || 'R$ 0,00');
       setTransactionReceiptText('status', transactionElement.dataset.transactionStatus || 'Status');
       setTransactionReceiptText('code', transactionElement.dataset.transactionReceiptCode || transactionElement.dataset.walletTransactionId || 'DOKE-RECIBO');
@@ -1381,10 +1375,23 @@
       setTransactionReceiptText('gross', transactionElement.dataset.transactionGross || 'R$ 0,00');
       setTransactionReceiptText('fee', transactionElement.dataset.transactionFee || 'R$ 0,00');
       setTransactionReceiptText('net', transactionElement.dataset.transactionReceiptNet || transactionElement.dataset.transactionReceiptAmount || 'R$ 0,00');
-      setTransactionReceiptText('method', transactionElement.dataset.transactionMethod || 'Carteira Doke');
+      setTransactionReceiptText('method', transactionElement.dataset.transactionMethod || 'Carteira Kontrat');
       setTransactionReceiptText('date', transactionElement.dataset.transactionDate || 'Agora');
-      setTransactionReceiptText('destination', transactionElement.dataset.transactionDestination || 'Carteira Doke');
-      setTransactionReceiptText('note', transactionElement.dataset.transactionNote || 'Comprovante mockado para conferência. A versão final poderá ser emitida pelo backend financeiro.');
+      setTransactionReceiptText('destination', transactionElement.dataset.transactionDestination || 'Carteira Kontrat');
+      setTransactionReceiptText('note', transactionElement.dataset.transactionNote || '');
+      // Só aparece o que acrescenta algo: sem referência repetida nem taxa zerada.
+      const receiptData = transactionElement.dataset;
+      const hasFee = /[1-9]/.test(receiptData.transactionFee || '');
+      const hidden = {
+        reference: !receiptData.transactionReference || receiptData.transactionReference === receiptData.transactionReceiptCode,
+        gross: !hasFee,
+        fee: !hasFee,
+        net: !hasFee
+      };
+      Object.entries(hidden).forEach(([field, value]) => {
+        transactionReceiptModal.querySelector(`[data-wallet-receipt-${field}]`).parentElement.hidden = value;
+      });
+      transactionReceiptModal.querySelector('[data-wallet-receipt-note]').hidden = !receiptData.transactionNote;
 
       if (transactionDetailPanel && !transactionDetailPanel.hidden) {
         transactionDetailPanel.hidden = true;
@@ -1456,17 +1463,16 @@
       setTransactionDetailText('title', transactionElement.dataset.transactionTitle || 'Detalhe da movimentação');
       setTransactionDetailText('description', transactionElement.dataset.transactionDescription || 'Resumo financeiro da carteira.');
       setTransactionDetailText('amount', transactionElement.dataset.transactionAmount || 'R$ 0,00');
-      setTransactionDetailText('status', transactionElement.dataset.transactionStatus || 'Status');
       setTransactionDetailText('statusDetail', transactionElement.dataset.transactionStatus || 'Status atual');
       setTransactionDetailText('kind', transactionElement.dataset.transactionKind || 'Movimentação');
       setTransactionDetailText('kindDetail', transactionElement.dataset.transactionKindDetail || transactionElement.dataset.transactionKind || 'Movimentação');
-      setTransactionDetailText('method', transactionElement.dataset.transactionMethod || 'Carteira Doke');
+      setTransactionDetailText('method', transactionElement.dataset.transactionMethod || 'Carteira Kontrat');
       setTransactionDetailText('reference', transactionElement.dataset.transactionReference || '—');
       setTransactionDetailText('note', transactionElement.dataset.transactionNote || 'Detalhe da movimentação.');
       setTransactionDetailText('date', transactionElement.dataset.transactionDate || 'Agora');
       setTransactionDetailText('gross', transactionElement.dataset.transactionGross || transactionElement.dataset.transactionAmount || 'R$ 0,00');
       setTransactionDetailText('fee', transactionElement.dataset.transactionFee || 'R$ 0,00');
-      setTransactionDetailText('destination', transactionElement.dataset.transactionDestination || 'Carteira Doke');
+      setTransactionDetailText('destination', transactionElement.dataset.transactionDestination || 'Carteira Kontrat');
       renderTransactionReleaseTimeline(transactionElement);
       syncDisputeActions(transactionElement);
 
@@ -1518,43 +1524,6 @@
       }, 40);
     };
 
-    const completeWithdrawTransaction = (transactionElement, actionButton) => {
-      const transactionId = transactionElement?.dataset.walletTransactionId || '';
-      const service = getWalletService();
-
-      if (!transactionId || !service?.completeWithdraw) {
-        showWalletToast('Não foi possível concluir o saque agora.', 'error');
-        return;
-      }
-
-      if (actionButton) {
-        actionButton.disabled = true;
-        actionButton.setAttribute('aria-busy', 'true');
-      }
-
-      service.completeWithdraw({ transactionId })
-        .then(() => loadWalletState())
-        .then(() => {
-          const refreshedTransaction = findTransactionElementById(transactionId);
-          if (refreshedTransaction && withdrawTrackModal && !withdrawTrackModal.hidden) {
-            openWithdrawTrack(refreshedTransaction);
-          }
-          if (refreshedTransaction && transactionDetailPanel && !transactionDetailPanel.hidden) {
-            openTransactionDetail(refreshedTransaction);
-          }
-          showWalletToast('Saque concluído.');
-        })
-        .catch((error) => {
-          showWalletToast(error?.message || 'Não foi possível concluir o saque.', 'error');
-        })
-        .finally(() => {
-          if (actionButton) {
-            actionButton.disabled = false;
-            actionButton.setAttribute('aria-busy', 'false');
-          }
-        });
-    };
-
     const bindTransactionItem = (transaction) => {
       if (!transaction || transaction.dataset.walletDetailBound === 'true') return;
       transaction.dataset.walletDetailBound = 'true';
@@ -1563,12 +1532,6 @@
         if (event.key !== 'Enter' && event.key !== ' ') return;
         event.preventDefault();
         openTransactionDetail(transaction);
-      });
-      const completeButton = transaction.querySelector('[data-wallet-complete-withdraw]');
-      completeButton?.addEventListener('click', (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        completeWithdrawTransaction(transaction, completeButton);
       });
     };
 
@@ -1587,6 +1550,11 @@
       if (headerSearchInput && source !== headerSearchInput) headerSearchInput.value = nextValue;
     };
 
+    // Com os filtros fechados, o botão avisa que a lista não está completa.
+    const markActiveFilters = () => {
+      filtersSummary?.classList.toggle('is-filtered', activeStatementFilter !== 'all' || activeStatementPeriod !== 'all');
+    };
+
     const setTransactionFilter = (filter, options = {}) => {
       const validFilters = ['all', 'income', 'withdraw', 'held', 'available', 'processing', 'completed'];
       const nextFilter = validFilters.includes(filter) ? filter : 'all';
@@ -1599,6 +1567,7 @@
         button.setAttribute('aria-pressed', String(isActiveButton));
       });
 
+      markActiveFilters();
       updateTransactionEmptyState();
       if (!options.skipRender) refreshStatementTransactions();
     };
@@ -1609,6 +1578,7 @@
       if (statementPeriodSelect && statementPeriodSelect.value !== activeStatementPeriod) {
         statementPeriodSelect.value = activeStatementPeriod;
       }
+      markActiveFilters();
       updateTransactionEmptyState();
       if (!options.skipRender) refreshStatementTransactions();
     };
@@ -1631,9 +1601,6 @@
     filterButtons.forEach((button) => {
       button.addEventListener('click', () => {
         setTransactionFilter(button.dataset.walletFilter);
-        if (filterMoreDisclosure && button.closest('.wallet-filter-more')) {
-          filterMoreDisclosure.open = false;
-        }
       });
     });
 
@@ -1695,7 +1662,7 @@
         return summary;
       }, { income: 0, withdrawals: 0, fees: 0, finalBalance: 0 });
 
-      rows.push(['Extrato Doke']);
+      rows.push(['Extrato Kontrat']);
       rows.push(['Filtro', metadata.filterLabel || getFilterLabel(activeStatementFilter)]);
       rows.push(['Período', metadata.periodLabel || getPeriodLabel(getStatementPeriodFilter())]);
       rows.push(['Busca', activeStatementQuery || 'Sem busca']);
@@ -1706,7 +1673,7 @@
       rows.push(['Taxas', formatCurrency(totals.fees)]);
       rows.push(['Saldo final do filtro', formatCurrency(totals.finalBalance)]);
       rows.push([]);
-      rows.push(['Data', 'Tipo', 'Status', 'Serviço/descrição', 'Referência', 'Método/Destino', 'Valor bruto', 'Taxa Doke', 'Valor líquido']);
+      rows.push(['Data', 'Tipo', 'Status', 'Serviço/descrição', 'Referência', 'Método/Destino', 'Valor bruto', 'Taxa Kontrat', 'Valor líquido']);
 
       exportedTransactions.forEach((transaction) => {
         rows.push([
@@ -1902,14 +1869,6 @@
       openWithdrawTrack(target);
     });
 
-    withdrawTrackFields.completeAction?.addEventListener('click', () => {
-      const transactionId = withdrawTrackFields.completeAction?.dataset.walletTrackTransactionId || '';
-      const escapedId = window.CSS?.escape ? CSS.escape(transactionId) : transactionId.replace(/"/g, '\"');
-      const target = transactionList?.querySelector(`[data-wallet-transaction-id="${escapedId}"]`);
-      completeWithdrawTransaction(target, withdrawTrackFields.completeAction);
-      closeWithdrawTrack();
-    });
-
     analyticsPeriodButtons.forEach((button) => {
       button.addEventListener('click', () => {
         const nextPeriod = button.dataset.walletAnalyticsPeriod || 'current-month';
@@ -2014,7 +1973,7 @@
         script.addEventListener('error', () => resolve(null), { once: true });
 
         if (!existingScript) {
-          script.src = 'assets/js/components/doke-lite-select.js?v=20260628-wallet-bank-select-ready-v1';
+          script.src = 'assets/js/components/doke-lite-select.js?v=20261213-carjanela-v1';
           script.defer = true;
           document.body.appendChild(script);
           return;
@@ -2169,71 +2128,6 @@
     });
 
     bindTransactionItems();
-
-    const syncWalletMobileHeaderActions = () => {
-      const actionGroups = Array.from(document.querySelectorAll('.doke-mobile-page-header__actions, .doke-mobile-shell__actions[data-shell-context-actions]'));
-      if (!actionGroups.length) return;
-
-      actionGroups.forEach((group) => {
-        if (group.dataset.walletMobileActionsReady === 'true') return;
-
-        const isShellActions = group.classList.contains('doke-mobile-shell__actions');
-        const actionClass = isShellActions
-          ? 'doke-mobile-shell__quick-action wallet-mobile-action'
-          : 'doke-mobile-page-header__action wallet-mobile-action doke-btn';
-
-        group.dataset.walletMobileActionsReady = 'true';
-        group.classList.add('wallet-mobile-actions');
-        group.setAttribute('aria-label', 'Ações rápidas da carteira');
-
-        group.innerHTML = `
-          <button class="${actionClass}" type="button" data-wallet-mobile-withdraw aria-label="Sacar saldo">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16"></path><path d="m6 10 6-6 6 6"></path></svg>
-          </button>
-          <button class="${actionClass}" type="button" data-wallet-mobile-view="overview" aria-label="Ver extrato">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5h10"></path><path d="M7 9.5h10"></path><path d="M7 13.5h6"></path><path d="M7 17.5h8"></path></svg>
-          </button>
-          <button class="${actionClass}" type="button" data-wallet-mobile-view="statistics" aria-label="Ver estatísticas">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V9"></path><path d="M12 19V5"></path><path d="M19 19v-7"></path></svg>
-          </button>
-        `;
-
-        const withdrawButton = group.querySelector('[data-wallet-mobile-withdraw]');
-        const mobileViewButtons = Array.from(group.querySelectorAll('[data-wallet-mobile-view]'));
-
-        withdrawButton?.addEventListener('click', openWithdrawModal);
-
-        mobileViewButtons.forEach((button) => {
-          button.addEventListener('click', () => {
-            setView(button.dataset.walletMobileView);
-          });
-        });
-      });
-    };
-
-    const syncWalletMobileHeaderState = () => {
-      const activeView = document.body.dataset.walletView || 'overview';
-      document.querySelectorAll('[data-wallet-mobile-view]').forEach((button) => {
-        button.classList.toggle('is-view-active', button.dataset.walletMobileView === activeView);
-      });
-    };
-
-    const ensureWalletMobileHeader = () => {
-      syncWalletMobileHeaderActions();
-      syncWalletMobileHeaderState();
-    };
-
-    ensureWalletMobileHeader();
-    window.setTimeout(ensureWalletMobileHeader, 80);
-    window.setTimeout(ensureWalletMobileHeader, 300);
-
-    const mobileHeader = document.querySelector('.doke-mobile-page-header');
-    if (mobileHeader) {
-      const mobileHeaderObserver = new MutationObserver(() => {
-        ensureWalletMobileHeader();
-      });
-      mobileHeaderObserver.observe(mobileHeader, { childList: true, subtree: true });
-    }
 
     window.addEventListener('pageshow', () => {
       scheduleWalletStateRefresh(0);

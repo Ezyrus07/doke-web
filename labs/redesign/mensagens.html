@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rascunho: conversa</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="../../assets/css/core/tokens.css">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { height: 100dvh; display: flex; justify-content: center; background: var(--color-bg); font: var(--k-regular) var(--k-text-body)/1.45 Poppins, system-ui, sans-serif; color: var(--color-heading); }
+  main { width: min(100%, 420px); display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
+  button, input { font: inherit; border: 0; }
+  .icon { flex: none; width: var(--k-touch); height: var(--k-touch); border-radius: var(--k-radius-control); background: var(--color-white); color: var(--color-primary); box-shadow: var(--k-shadow-card); font-size: 1.25rem; }
+  .avatar { flex: none; width: var(--k-touch); height: var(--k-touch); border-radius: 50%; display: grid; place-items: center; color: var(--color-white); font-weight: var(--k-bold); background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); }
+  header h1 { flex: 1; font-size: var(--k-text-body); font-weight: var(--k-bold); }
+  .card { background: var(--color-white); border-radius: var(--k-radius-card); box-shadow: var(--k-shadow-card); }
+  details { margin: 0 12px; }
+  summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 12px 16px; min-height: 64px; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  summary div { flex: 1; min-width: 0; }
+  summary strong { display: block; font-size: var(--k-text-small); font-weight: var(--k-bold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .status { font-size: var(--k-text-caption); font-weight: var(--k-semibold); color: var(--color-warning-strong); }
+  .more { font-size: var(--k-text-small); font-weight: var(--k-semibold); color: var(--color-primary-strong); white-space: nowrap; }
+  details[open] .more::after { content: " ▴"; }
+  details:not([open]) .more::after { content: " ▾"; }
+  .inside { padding: 0 16px 16px; display: grid; gap: 12px; font-size: var(--k-text-small); }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; }
+  dt { color: var(--color-text-muted); }
+  dd { text-align: right; font-weight: var(--k-semibold); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .btn { min-height: var(--k-touch); border-radius: var(--k-radius-pill); font-size: var(--k-text-small); font-weight: var(--k-bold); background: var(--color-white); border: var(--k-line); color: var(--color-primary-strong); }
+  .thread { flex: 1; min-height: 0; overflow: auto; padding: 16px 12px; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; }
+  .msg { max-width: 82%; padding: 10px 14px; border-radius: var(--k-radius-card); background: var(--color-white); box-shadow: var(--k-shadow-card); }
+  .msg.mine { align-self: flex-end; background: var(--color-primary-strong); color: var(--color-white); }
+  .msg time { display: block; text-align: right; font-size: var(--k-text-caption); opacity: .7; }
+  .charge { width: 82%; padding: 16px; display: grid; gap: 4px; }
+  .charge b { font-size: 1.75rem; font-weight: var(--k-bold); }
+  .charge span { font-size: var(--k-text-small); color: var(--color-text-muted); }
+  .charge .status { justify-self: start; margin-bottom: 4px; }
+  .charge button:disabled { margin-top: 10px; min-height: var(--k-touch); border-radius: var(--k-radius-pill); background: var(--color-bg); color: var(--color-text-muted); font-size: var(--k-text-small); font-weight: var(--k-bold); }
+  footer { display: flex; gap: 8px; padding: 10px 12px 14px; }
+  footer input { flex: 1; min-width: 0; min-height: var(--k-touch); padding: 0 16px; border-radius: var(--k-radius-pill); background: var(--color-white); }
+  .send { background: var(--color-primary-strong); color: var(--color-white); border-radius: 50%; }
+  footer .icon.send { border-radius: 50%; background: var(--color-primary-strong); color: var(--color-white); }
+  details:not([open]) .more::after, details[open] .more::after { content: none; }
+  .more { display: inline-flex; align-items: center; gap: 4px; }
+  details[open] .more svg { transform: rotate(180deg); }
+  .pill { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: var(--k-radius-pill); background: var(--color-warning-soft); color: var(--color-warning-strong); font-size: var(--k-text-caption); font-weight: var(--k-semibold); }
+  .icon { display: grid; place-items: center; }
+  summary svg { width: 18px; height: 18px; }
+  .btn:first-child { border-color: transparent; background: var(--color-primary-soft); }
+  .btn:last-child { color: var(--color-danger-strong); }
+  .day { align-self: center; font-size: var(--k-text-caption); color: var(--color-text-muted); }
+  .msg { font-size: var(--k-text-small); border-bottom-left-radius: 4px; }
+  .msg.mine { border-bottom-left-radius: var(--k-radius-card); border-bottom-right-radius: 4px; }
+  .charge { gap: 2px; width: 88%; }
+  .top-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .top-line .pill { margin: 0; white-space: nowrap; font-size: var(--k-text-caption); color: var(--color-warning-strong); }
+  .charge small { margin-top: 8px; text-align: center; font-size: var(--k-text-caption); color: var(--color-text-muted); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <button class="icon" aria-label="Voltar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span class="avatar">A</span>
+    <h1>@ana.limpezas</h1>
+    <button class="icon" aria-label="Mais opções: buscar na conversa"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></button>
+  </header>
+  <details class="card">
+    <summary><div><strong>Limpeza residencial completa</strong><span class="pill">Aguardando resposta</span></div><span class="more">Ver pedido <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+    <div class="inside">
+      <dl><dt>Estimativa</dt><dd>A definir</dd><dt>Local</dt><dd>A combinar</dd></dl>
+      <div class="row"><button class="btn">Ver detalhes</button><button class="btn">Cancelar pedido</button></div>
+    </div>
+  </details>
+  <div class="thread">
+    <p class="day">Hoje</p>
+    <p class="msg">Oi! Pode ser na sexta de manhã?<time>09:12</time></p>
+    <p class="msg mine">Pode sim, às 9h.<time>09:15</time></p>
+    <div class="card charge">
+      <div class="top-line"><span>Cobrança</span><span class="pill">Aguardando pagamento</span></div>
+      <b>R$ 50,00</b>
+      <span>Material extra, em 3x sem juros</span>
+      <button type="button" disabled>Pagar (em breve)</button>
+      <small>Pagamento de teste, sem dinheiro real.</small>
+    </div>
+  </div>
+  <footer>
+    <button class="icon" aria-label="Anexar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5 12.2 19a5 5 0 0 1-7-7l8.3-8.2a3.4 3.4 0 0 1 4.8 4.8l-8.2 8.1a1.7 1.7 0 0 1-2.4-2.4l7.4-7.3"/></svg></button>
+    <input placeholder="Mensagem" aria-label="Mensagem">
+    <button class="icon send" aria-label="Enviar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5 21 3Z"/></svg></button>
+  </footer>
+</main>
+</body>
+</html>

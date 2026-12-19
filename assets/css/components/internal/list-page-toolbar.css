@@ -75,23 +75,23 @@ body.orders-page-shell .orders-page-header {
   margin-top: 0;
 }
 
-body.notifications-page-shell .notifications-page-header__controls,
-body.orders-page-shell .orders-page-header__controls {
+body.notifications-page-shell .notifications-page-header__controls{
   margin-top: 0;
 }
 
-body.notifications-page-shell .notifications-page-header__controls[hidden],
-body.orders-page-shell .orders-page-header__controls[hidden] {
+body.notifications-page-shell .notifications-page-header__controls[hidden]{
   display: none;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 560px) {
   body.orders-page-shell .home-side-meta,
   body.notifications-page-shell .home-side-meta,
   body.wallet-page-shell .home-side-meta {
     display: none;
   }
+}
 
+@media (max-width: 760px) {
   .home-side-meta__search-form {
     width: 0;
     max-width: 0;
@@ -133,16 +133,12 @@ body.orders-page-shell .orders-page-header__controls[hidden] {
   body.orders-page-shell .home-side-meta__group--primary,
   body.notifications-page-shell .home-side-meta__group--primary,
   body.wallet-page-shell .home-side-meta__group--primary {
-    gap: 14px;
     min-width: 0;
-    flex: 1 1 auto;
   }
 
   body.orders-page-shell .home-side-meta__group--secondary,
   body.notifications-page-shell .home-side-meta__group--secondary,
   body.wallet-page-shell .home-side-meta__group--secondary {
-    gap: var(--toolbar-gap-compact);
-    flex: 0 0 auto;
   }
 
   body.orders-page-shell .home-side-meta__search,
@@ -209,7 +205,6 @@ body.orders-page-shell .orders-page-header__controls[hidden] {
     transform: var(--doke-interaction-lift-control);
     border-color: var(--toolbar-border-color-hover);
     background: var(--toolbar-bg-hover);
-    box-shadow: var(--toolbar-shadow-hover);
   }
 
   body.orders-page-shell .home-side-meta__search:hover svg,
@@ -264,9 +259,13 @@ body.orders-page-shell .orders-page-header__controls[hidden] {
 
   body.orders-page-shell .home-side-meta__search-input:hover,
   body.notifications-page-shell .home-side-meta__search-input:hover,
+  body.wallet-page-shell .home-side-meta__search-input:hover {
+    border-color: var(--toolbar-border-color-hover);
+    background: var(--toolbar-bg-hover);
+  }
+
   body.orders-page-shell .home-side-meta__search-input:focus-visible,
   body.notifications-page-shell .home-side-meta__search-input:focus-visible,
-  body.wallet-page-shell .home-side-meta__search-input:hover,
   body.wallet-page-shell .home-side-meta__search-input:focus-visible {
     border-color: var(--toolbar-border-color-hover);
     background: var(--toolbar-bg-hover);
@@ -295,7 +294,6 @@ body.orders-page-shell .orders-page-header__controls[hidden] {
     transform: var(--doke-interaction-lift-control);
     border-color: var(--toolbar-border-color-hover);
     background: var(--toolbar-bg-hover);
-    box-shadow: var(--toolbar-shadow-hover);
   }
 
   body.orders-page-shell .home-side-meta__location-text,
@@ -366,7 +364,6 @@ body.orders-page-shell .orders-page-header__controls[hidden] {
     transform: var(--doke-interaction-lift-control);
     border-color: var(--toolbar-border-color-hover);
     background: var(--toolbar-bg-hover);
-    box-shadow: var(--toolbar-shadow-hover);
   }
 
   body.orders-page-shell .home-side-meta__avatar,
@@ -422,7 +419,6 @@ body.orders-page-shell .orders-page-header__controls[hidden] {
   }
 }
 
-
 /* Stage 10 — action toolbar hit-area fix
    Buttons de filtros/selecionar/agenda não podem herdar a semântica de localização.
    O visual fica no contrato de action toolbar; localização fica isolada ao seu próprio trigger. */
@@ -441,19 +437,16 @@ body.orders-page-shell .orders-page-header__controls[hidden] {
   body.orders-page-shell .home-side-meta__group--primary,
   body.notifications-page-shell .home-side-meta__group--primary,
   body.wallet-page-shell .home-side-meta__group--primary {
-    gap: var(--toolbar-gap);
   }
 
   body.orders-page-shell .home-side-meta__group--secondary,
   body.notifications-page-shell .home-side-meta__group--secondary,
   body.wallet-page-shell .home-side-meta__group--secondary {
-    gap: var(--toolbar-gap-compact);
   }
 
   body.orders-page-shell .page-header-context,
   body.notifications-page-shell .page-header-context,
   body.wallet-page-shell .page-header-context {
-    gap: var(--toolbar-gap);
   }
 
   body.orders-page-shell .page-header-context__action,
@@ -473,7 +466,6 @@ body.orders-page-shell .orders-page-header__controls[hidden] {
     z-index: 1;
   }
 }
-
 
 /* Stage 11 — compact balanced action toolbar
    Corrige distribuição com excesso de espaço entre grupos em pedidos/notificações.

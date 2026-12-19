@@ -4,10 +4,6 @@
     return Number(value).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   };
 
-  const formatId = (value) => {
-    const id = String(value || '').replace(/^service[-_]?/i, '').replace(/[-_]/g, '').slice(0, 8).toUpperCase();
-    return id ? `ID: #${id}` : 'ID: #DOKE';
-  };
 
   const firstCount = (...values) => {
     for (const value of values) {
@@ -18,6 +14,18 @@
   };
 
   const formatCount = (value) => firstCount(value).toLocaleString('pt-BR');
+
+  const getReviewLabel = (service) => {
+    const explicit = typeof service?.reviews === 'string' ? service.reviews.trim() : '';
+    if (explicit) return explicit;
+
+    const count = firstCount(
+      service?.reviewCount,
+      service?.reviewsCount,
+      Array.isArray(service?.reviews) ? service.reviews.length : 0
+    );
+    return `${formatCount(count)} ${count === 1 ? 'avaliação' : 'avaliações'}`;
+  };
 
   const formatUpdatedLabel = (value) => {
     const date = value ? new Date(value) : null;
@@ -49,7 +57,7 @@
   const getOwnerSyncPresentation = (service) => {
     const syncStatus = String(service?.syncStatus || '').trim().toLowerCase();
     if (syncStatus === 'synced' || service?.remoteId) {
-      return { label: 'Sincronizado', tone: 'success', detail: 'O anúncio está salvo no catálogo compartilhado da Doke.' };
+      return { label: 'Sincronizado', tone: 'success', detail: 'O anúncio está salvo no catálogo compartilhado da Kontrat.' };
     }
     if (syncStatus === 'pending' || service?.syncError) {
       return {
@@ -72,16 +80,6 @@
     }
 
     return 'Sob orçamento';
-  };
-
-  const getBudgetHref = (service) => {
-    const api = window.Doke?.services?.services;
-    if (api?.getBudgetUrl) return api.getBudgetUrl(service);
-
-    const params = new URLSearchParams();
-    if (service?.id) params.set('serviceId', service.id);
-    if (service?.professionalId) params.set('professionalId', service.professionalId);
-    return `orcamento.html${params.toString() ? `?${params.toString()}` : ''}`;
   };
 
   const getDetailHref = (service) => {
@@ -162,7 +160,7 @@
 
   const firstImage = (service) => {
     const images = Array.isArray(service?.images) && service.images.length ? service.images : [];
-    return images[0] || service?.image || 'assets/img/doke-logo-lockup.png';
+    return images[0] || service?.image || 'assets/img/kontrat-logo-lockup.png';
   };
 
   const updateGallery = (root, service) => {
@@ -195,7 +193,7 @@
 
     const link = document.createElement('a');
     link.href = service.providerId ? `perfil.html?id=${encodeURIComponent(service.providerId)}` : 'perfil.html';
-    link.textContent = service.providerName || 'Profissional Doke';
+    link.textContent = service.providerName || 'Profissional Kontrat';
 
     replaceChildrenText(line, ['Por ', link]);
   };
@@ -203,15 +201,21 @@
   const updateStats = (root, service) => {
     const stats = root.querySelectorAll('.ad-detail-stats li .ad-detail-stat-copy strong');
     const values = [service.views, service.likes, service.messages, service.saves].map((value) => Number(value) || 0);
-    stats.forEach((node, index) => { node.textContent = String(values[index] || 0); });
+    stats.forEach((node, index) => {
+      const value = values[index] || 0;
+      node.textContent = String(value);
+      node.closest('li').hidden = value === 0;
+    });
+    const list = root.querySelector('.ad-detail-stats');
+    if (list) list.hidden = !values.slice(0, stats.length).some(Boolean);
   };
 
   const updateDescription = (root, service) => {
     setText(root, '#descricao-title', service.descriptionTitle || `Detalhes de ${service.title || 'serviço'}`);
 
-    const descriptionSection = root.querySelector('.detail-section--description');
+    const descriptionSection = root.querySelector('.detail-section--description:not(.detail-hydration-skeleton__section)');
     const description = descriptionSection?.querySelector('.detail-section__header + p');
-    if (description && service.description) description.textContent = service.description;
+    if (description) description.textContent = service.description || 'O profissional ainda não escreveu uma descrição.';
 
     const checklist = descriptionSection?.querySelector('.detail-checklist');
     if (checklist && Array.isArray(service.checklist)) {
@@ -224,21 +228,24 @@
     }
   };
 
+  const isInformed = (value) => !['', 'sob orçamento', 'não informado', 'não informada'].includes(String(value || '').trim().toLowerCase());
+
   const updateSpecs = (root, service) => {
     const specs = root.querySelector('.detail-spec-grid');
     if (!specs) return;
 
     const rows = Object.assign({
-      Categoria: service.category || 'Serviço',
-      'Materiais inclusos': service.specs?.['Materiais inclusos'] || 'Sob orçamento',
-      'Tipo de serviço': service.specs?.['Tipo de serviço'] || service.category || 'Serviço',
-      Garantia: service.specs?.Garantia || service.guarantee || 'Sob orçamento',
-      'Prazo médio': service.specs?.['Prazo médio'] || 'Sob orçamento',
-      Atendimento: service.specs?.Atendimento || service.location || 'Local a combinar'
+      'Materiais inclusos': '',
+      Garantia: service.guarantee || '',
+      'Prazo médio': ''
     }, service.specs || {});
+    // Categoria e cidade já aparecem no título e em Localização.
+    const informed = Object.entries(rows).filter(([label, value]) => !['Categoria', 'Tipo de serviço', 'Atendimento'].includes(label) && isInformed(value));
+    const section = specs.closest('.detail-section');
+    if (section) section.hidden = informed.length === 0;
 
     specs.textContent = '';
-    Object.entries(rows).slice(0, 6).forEach(([label, value]) => {
+    informed.slice(0, 6).forEach(([label, value]) => {
       const item = document.createElement('div');
       item.className = 'detail-spec';
       const labelNode = document.createElement('span');
@@ -251,15 +258,19 @@
   };
 
   const updateReviews = (root, service) => {
-    root.querySelectorAll('[data-reviews-scope="service"]').forEach((node) => {
-      node.dataset.serviceId = service.id || '';
-    });
-
-    setText(root, '.doke-reviews-scoreline__score', formatRating(service.rating));
-    setText(root, '.doke-reviews-count', `· ${service.reviews || `${service.reviewsCount || 0} avaliações verificadas`}`);
-
     const ratingStat = root.querySelector('.provider-card__stat--rating strong');
     if (ratingStat) ratingStat.textContent = formatRating(service.rating);
+
+    const section = root.querySelector('[data-professional-reviews]');
+    if (!section) return;
+    const professionalId = service.professionalId || service.providerId || service.ownerId || '';
+    if (section.dataset.professionalId !== professionalId) {
+      // Outro profissional: esconde o bloco anterior até a resposta chegar.
+      section.hidden = true;
+      section.querySelector('[data-profile-reviews]')?.remove();
+      section.dataset.professionalId = professionalId;
+    }
+    window.DokeProfileReviews?.show(section);
   };
 
   const splitItems = (value) => {
@@ -267,13 +278,27 @@
     return String(value || '').split(/\n|;|,/).map((item) => item.trim()).filter(Boolean);
   };
 
+  const WEEK = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+  const groupSchedule = (schedule) => schedule.reduce((groups, item) => {
+    const day = WEEK.indexOf(item.day);
+    const name = item.label || item.day || 'Dia';
+    const last = groups[groups.length - 1];
+    if (last && day > 0 && day === last.lastDay + 1 && item.start === last.start && item.end === last.end) {
+      last.lastDay = day;
+      last.label = last.firstDay === 0 && day === 6 ? 'Todos os dias' : `${last.firstName} a ${name.toLowerCase()}`;
+    } else {
+      groups.push({ label: name, firstName: name, firstDay: day, lastDay: day, start: item.start, end: item.end });
+    }
+    return groups;
+  }, []);
+
   const updateAvailability = (root, service) => {
     const section = root.querySelector('[data-detail-availability-section]');
     const list = root.querySelector('[data-detail-availability-list]');
     if (!section || !list) return;
     const schedule = Array.isArray(service.availabilitySchedule) ? service.availabilitySchedule.filter((item) => item && item.start && item.end) : [];
     list.textContent = '';
-    schedule.forEach((item) => {
+    groupSchedule(schedule).forEach((item) => {
       const row = document.createElement('div');
       row.className = 'detail-availability-item';
       const day = document.createElement('strong');
@@ -309,13 +334,10 @@
   };
 
   const updateRelatedSections = (root, payload) => {
-    const reviews = Array.isArray(payload?.data?.reviews) ? payload.data.reviews : [];
     const workers = Array.isArray(payload?.data?.workers) ? payload.data.workers : [];
     const publications = Array.isArray(payload?.data?.publications) ? payload.data.publications : [];
-    const reviewSection = root.querySelector('[data-reviews-scope="service"]');
     const workerSection = root.querySelector('[data-announcement-related="workers"]');
     const publicationSection = root.querySelector('[data-announcement-related="publications"]');
-    if (reviewSection) reviewSection.hidden = reviews.length === 0 || Number(payload?.data?.service?.reviewsCount || 0) === 0;
     if (workerSection) workerSection.hidden = workers.length === 0;
     if (publicationSection) publicationSection.hidden = publications.length === 0;
   };
@@ -327,34 +349,51 @@
     const owner = root.dataset.viewerRelation === 'owner';
     const quoteEnabled = String(service.quoteMode || 'default').toLowerCase() !== 'disabled';
     const statusNode = root.querySelector('[data-detail-status-message]');
+    const compactStatusNode = root.querySelector('[data-detail-decision-status]');
     const visitorActions = root.querySelector('[data-detail-visitor-actions]');
+    const compactVisitorActions = root.querySelector('[data-detail-decision-visitor-actions]');
     const budget = root.querySelector('[data-budget-cta]');
+    const compactBudget = root.querySelector('[data-detail-decision-budget-cta]');
     const message = root.querySelector('[data-detail-message-cta]');
-    if (statusNode) {
-      const hasMessage = !active || (owner && ['pending_review', 'changes_pending_review', 'changes_required', 'rejected'].includes(moderation));
-      statusNode.hidden = !hasMessage;
-      statusNode.textContent = moderation === 'pending_review'
-        ? 'Este anúncio está em análise e ainda não aparece para os clientes.'
-        : moderation === 'changes_pending_review'
-          ? 'As alterações estão em análise. A última versão aprovada continua pública.'
-          : moderation === 'changes_required'
-            ? `A Doke solicitou ajustes${service.reviewReason ? `: ${service.reviewReason}` : '.'}`
-            : moderation === 'rejected'
-              ? `Este anúncio não foi aprovado${service.reviewReason ? `: ${service.reviewReason}` : '.'}`
-              : status === 'archived'
-                ? 'Este anúncio foi arquivado e está disponível apenas para consulta.'
-                : 'Este anúncio está temporariamente inativo e não aceita novos pedidos.';
-    }
+    const compactMessage = root.querySelector('[data-detail-decision-message-cta]');
+    const hasMessage = !active || (owner && ['pending_review', 'changes_pending_review', 'changes_required', 'rejected'].includes(moderation));
+    const statusMessage = moderation === 'pending_review'
+      ? 'Este anúncio está em análise e ainda não aparece para os clientes.'
+      : moderation === 'changes_pending_review'
+        ? 'As alterações estão em análise. A última versão aprovada continua pública.'
+        : moderation === 'changes_required'
+          ? `A Kontrat solicitou ajustes${service.reviewReason ? `: ${service.reviewReason}` : '.'}`
+          : moderation === 'rejected'
+            ? `Este anúncio não foi aprovado${service.reviewReason ? `: ${service.reviewReason}` : '.'}`
+            : status === 'archived'
+              ? 'Este anúncio foi arquivado e está disponível apenas para consulta.'
+              : 'Este anúncio está temporariamente inativo e não aceita novos pedidos.';
+
+    [statusNode, compactStatusNode].filter(Boolean).forEach((node) => {
+      node.hidden = !hasMessage;
+      node.textContent = statusMessage;
+    });
     if (visitorActions) visitorActions.hidden = owner || !active;
+    if (compactVisitorActions) compactVisitorActions.hidden = owner || !active;
     if (budget) {
       const unavailable = owner || !active || !quoteEnabled;
       budget.hidden = unavailable;
       budget.setAttribute('aria-disabled', unavailable ? 'true' : 'false');
     }
+    if (compactBudget) {
+      const unavailable = owner || !active || !quoteEnabled;
+      compactBudget.hidden = unavailable;
+      compactBudget.setAttribute('aria-disabled', unavailable ? 'true' : 'false');
+    }
     if (message) {
       const unavailable = owner || !active;
       message.hidden = unavailable;
       message.setAttribute('aria-disabled', unavailable ? 'true' : 'false');
+    }
+    if (compactMessage) {
+      const unavailable = owner || !active;
+      compactMessage.hidden = unavailable;
+      compactMessage.setAttribute('aria-disabled', unavailable ? 'true' : 'false');
     }
     root.dataset.listingStatus = status;
     root.dataset.quoteMode = quoteEnabled ? String(service.quoteMode || 'default').toLowerCase() : 'disabled';
@@ -444,27 +483,51 @@
     return owner;
   };
 
+  const syncBudgetCta = (cta, service) => {
+    if (!cta) return;
+    cta.dataset.budgetServiceId = String(service.id || "");
+    const svg = cta.querySelector('svg');
+    cta.textContent = '';
+    if (svg) cta.appendChild(svg);
+    cta.appendChild(document.createTextNode(service.budgetLabel || 'Solicitar orçamento'));
+    cta.setAttribute('aria-label', `Solicitar orçamento para ${service.title || 'serviço'}`);
+  };
+
   const updateActionCard = (root, service) => {
-    setText(root, '.ad-action-card__price', getPriceLabel(service));
+    const priceLabel = getPriceLabel(service);
+    const priceNote = service.paymentLabel || (priceLabel === 'Sob orçamento'
+      ? 'Valor definido após o pedido'
+      : 'Valor informado no anúncio');
+    const responseLabel = service.responseTime || 'Não informado';
+    const guaranteeLabel = service.guarantee || service.specs?.Garantia || 'Não informada';
+
+    setText(root, '.ad-action-card__price', priceLabel);
     setText(root, '.ad-action-card__subtext', service.paymentLabel || 'Valor final após orçamento');
+    setText(root, '[data-detail-decision-price]', priceLabel);
+    setText(root, '[data-detail-decision-price-note]', priceNote);
+    setText(root, '[data-detail-decision-rating]', formatRating(service.rating));
+    setText(root, '[data-detail-decision-reviews]', getReviewLabel(service));
+    setText(root, '[data-detail-decision-response]', responseLabel);
+    setText(root, '[data-detail-decision-guarantee]', guaranteeLabel);
 
     const primary = root.querySelector('[data-budget-cta]');
-    if (primary) {
-      primary.href = getBudgetHref(service);
-      primary.dataset.budgetCta = '';
-      const svg = primary.querySelector('svg');
-      primary.textContent = '';
-      if (svg) primary.appendChild(svg);
-      primary.appendChild(document.createTextNode(service.budgetLabel || 'Solicitar orçamento'));
-      primary.setAttribute('aria-label', `Solicitar orçamento para ${service.title || 'serviço'}`);
-    }
+    if (primary) primary.dataset.budgetCta = '';
+    syncBudgetCta(primary, service);
+    syncBudgetCta(root.querySelector('[data-detail-decision-budget-cta]'), service);
 
     const messageCta = root.querySelector('[data-detail-message-cta]');
     if (messageCta) messageCta.href = getMessageHref(service);
+    const compactMessageCta = root.querySelector('[data-detail-decision-message-cta]');
+    if (compactMessageCta) compactMessageCta.href = getMessageHref(service);
 
-    const meta = root.querySelectorAll('.ad-action-card__meta dd');
-    if (meta[0]) meta[0].textContent = service.responseTime || 'calculada pela Doke';
-    if (meta[1]) meta[1].textContent = service.guarantee || service.specs?.Garantia || 'sob orçamento';
+    const meta = root.querySelector('.ad-action-card__meta');
+    if (meta) {
+      meta.querySelectorAll('dd').forEach((node, index) => {
+        const value = index === 0 ? responseLabel : guaranteeLabel;
+        node.textContent = value;
+        node.parentElement.hidden = !isInformed(value);
+      });
+    }
     updateOwnerDashboard(root, service);
   };
 
@@ -478,15 +541,16 @@
     const title = root.querySelector('#provider-card-title');
     if (title) {
       const verified = service.verified ? ' ✓' : '';
-      title.textContent = `${service.providerName || 'Profissional Doke'}${verified}`;
+      title.textContent = `${service.providerName || 'Profissional Kontrat'}${verified}`;
     }
 
-    setText(root, '.provider-card__identity p', service.verified ? 'Profissional verificado' : 'Profissional Doke');
+    setText(root, '.provider-card__identity p', service.verified ? 'Profissional verificado' : 'Profissional Kontrat');
 
+    const summaryBox = root.querySelector('.provider-card__summary');
+    if (summaryBox) summaryBox.hidden = !service.reviews && !Number(service.reviewsCount);
     const summary = root.querySelectorAll('.provider-card__summary .provider-card__stat');
     if (summary[0]) summary[0].textContent = `${formatRating(service.rating)} avaliação`;
     if (summary[1]) summary[1].textContent = service.reviews || `${service.reviewsCount || 0} avaliações`;
-    if (summary[2]) summary[2].textContent = service.responseTime ? `Responde ${service.responseTime.replace(/^em\s+/i, '')}` : 'Tempo de resposta ainda não calculado';
 
     const cta = root.querySelector('.provider-card__cta');
     if (cta) cta.href = service.providerId ? `perfil.html?id=${encodeURIComponent(service.providerId)}` : 'perfil.html';
@@ -529,6 +593,7 @@
   };
 
   let lastHydratedService = null;
+  let requestedBudgetOpened = false;
   let lastTrackedViewServiceId = '';
   let ownerMetricsRequestKey = '';
 
@@ -576,15 +641,19 @@
     if (!root || !service) return;
 
     lastHydratedService = service;
+    // Quem veio de “Pedir orçamento” numa publicação já chega com o formulário aberto.
+    if (!requestedBudgetOpened && new URLSearchParams(window.location.search).get('orcamento') === '1') {
+      requestedBudgetOpened = true;
+      window.setTimeout(() => document.querySelector('[data-budget-cta]')?.click(), 0);
+    }
     root.dataset.serviceId = service.id || '';
     updateGallery(root, service);
     setText(root, '.ad-detail-breadcrumb span:last-child', service.category || 'Detalhe do anúncio');
-    setText(root, '.ad-detail-title-block .detail-eyebrow', service.category || 'Serviço Doke');
-    setText(root, '#ad-detail-title', service.detailTitle || service.title || 'Serviço Doke');
-    setText(root, '.ad-detail-id', formatId(service.id));
+    setText(root, '.ad-detail-title-block .detail-eyebrow', service.category || 'Serviço Kontrat');
+    setText(root, '#ad-detail-title', service.detailTitle || service.title || 'Serviço Kontrat');
     updateProviderLine(root, service);
     updateStats(root, service);
-    document.title = `Doke | ${service.title || 'Detalhe do serviço'}`;
+    document.title = `Kontrat | ${service.title || 'Detalhe do serviço'}`;
     updateDescription(root, service);
     updateSpecs(root, service);
     updateAvailability(root, service);
@@ -612,7 +681,7 @@
     root.dataset.detailAdReady = 'true';
 
     const mainImage = root.querySelector('[data-gallery-main]');
-    const stage = root.querySelector('.ad-gallery__stage');
+    const stage = root.querySelector('[data-gallery] .ad-gallery__stage[data-lightbox-open]');
     const thumbs = Array.from(root.querySelectorAll('[data-gallery-thumb]'));
     const prevButton = root.querySelector('.ad-gallery__nav--prev');
     const nextButton = root.querySelector('.ad-gallery__nav--next');
@@ -764,7 +833,17 @@
 
     const budgetCta = root.querySelector('[data-budget-cta]');
     const messageCta = root.querySelector('[data-detail-message-cta]');
-    budgetCta?.addEventListener('click', (event) => navigateAfterMetric(event, budgetCta, 'recordBudgetContact'));
+    const openBudget = (event) => {
+      const trigger = event.currentTarget;
+      const service = lastHydratedService;
+      if (!service?.id || root.dataset.viewerRelation !== 'visitor' || trigger.hidden || trigger.getAttribute('aria-disabled') === 'true' || trigger.dataset.budgetServiceId !== String(service.id)) return;
+      if (!window.KontratBudgetModal?.open) {
+        window.DokeToast?.error?.('Formulário indisponível. Tente novamente.');
+        return;
+      }
+      window.KontratBudgetModal.open(trigger, service).catch(error => window.DokeToast?.error?.(error.message));
+    };
+    [budgetCta, root.querySelector('[data-detail-decision-budget-cta]')].filter(Boolean).forEach(trigger => trigger.addEventListener('click', openBudget));
     messageCta?.addEventListener('click', (event) => navigateAfterMetric(event, messageCta, 'recordMessageContact'));
 
     const modal = document.querySelector('[data-worker-modal]');

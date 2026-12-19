@@ -37,14 +37,14 @@
   background: var(--doke-clean-control-bg);
 }
 
-:is(.doke-btn--ghost, .doke-button--ghost):not(:disabled):hover,
-:where(.doke-icon-btn, .doke-action-button):not(:disabled):hover,
-.doke-tab-pill:hover,
+:is(.doke-btn--ghost, .doke-button--ghost):where(:not(:disabled, [aria-disabled="true"])):hover,
+:where(.doke-icon-btn, .doke-action-button):where(:not(:disabled, [aria-disabled="true"])):hover,
+.doke-tab-pill:where(:not(:disabled, [aria-disabled="true"])):hover,
 :is(.doke-chip, .chip, [data-chip]):where(:hover, :focus-visible),
-:where(.doke-input, .doke-select, .doke-textarea):not(:disabled):hover,
-.doke-select__trigger:hover,
-.ui-select__trigger:hover,
-.doke-filter-pill:hover {
+:where(.doke-input, .doke-select, .doke-textarea):where(:not(:disabled, [aria-disabled="true"])):hover,
+.doke-select__trigger:where(:not(:disabled, [aria-disabled="true"])):hover,
+.ui-select__trigger:where(:not(:disabled, [aria-disabled="true"])):hover,
+.doke-filter-pill:where(:not(:disabled, [aria-disabled="true"])):hover {
   border-color: transparent;
   background-color: var(--doke-clean-control-bg-hover);
   box-shadow: var(--doke-clean-micro-shadow-hover);

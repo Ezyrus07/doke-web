@@ -1,0 +1,203 @@
+/* Auth — entrar, criar conta e recuperar senha em "folha": faixa colorida no topo e formulário por cima.
+ * A cor da faixa é o --auth-accent de cada tela; a recuperação usa o azul do login.
+ * Autenticação, validação e sessão continuam em auth.js.
+ */
+
+body:is(.auth-page--login, .auth-page--signup) {
+  --auth-product-control-radius: var(--k-radius-pill);
+  --auth-product-control-height: 54px;
+  --doke-choice-size: 20px;
+  --doke-choice-radius: 7px;
+}
+
+body.auth-page--login {
+  --auth-sheet-circle: var(--color-secondary);
+}
+
+body.auth-page--signup {
+  --auth-sheet-circle: var(--color-primary);
+}
+
+body:is(.auth-page--login, .auth-page--signup) .auth-card {
+  width: min(100%, 420px);
+  max-width: 420px;
+  padding: 0;
+  border-radius: 40px;
+  background: var(--auth-accent);
+}
+
+body:is(.auth-page--login, .auth-page--signup) .auth-copy {
+  position: relative;
+  place-content: center;
+  height: 190px;
+  margin: 0;
+  padding-bottom: 28px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+body:is(.auth-page--login, .auth-page--signup) .auth-copy::before,
+body:is(.auth-page--login, .auth-page--signup) .auth-copy::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+
+body:is(.auth-page--login, .auth-page--signup) .auth-copy::before {
+  width: 190px;
+  height: 190px;
+  left: -80px;
+  top: 56px;
+  background: var(--auth-sheet-circle);
+}
+
+body:is(.auth-page--login, .auth-page--signup) .auth-copy::after {
+  width: 220px;
+  height: 220px;
+  right: -110px;
+  bottom: -96px;
+  background: color-mix(in srgb, var(--auth-accent) 70%, var(--color-white));
+}
+
+body:is(.auth-page--login, .auth-page--signup) .auth-copy h1 {
+  position: relative;
+  z-index: 1;
+  color: var(--color-white);
+  letter-spacing: normal;
+  text-align: center;
+}
+
+body:is(.auth-page--login, .auth-page--signup) .auth-form {
+  position: relative;
+  align-content: start;
+  gap: 16px;
+  margin-top: -40px;
+  padding: 32px 28px 28px;
+  border-radius: 40px;
+  background: var(--color-white);
+}
+
+body:is(.auth-page--login, .auth-page--signup) :is(.auth-input, .auth-password) .doke-input {
+  padding-inline: 22px;
+}
+
+body:is(.auth-page--login, .auth-page--signup) .auth-providers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+body:is(.auth-page--login, .auth-page--signup) .auth-provider {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  align-content: center;
+  column-gap: 6px;
+  min-height: 48px;
+  border: 1px solid var(--auth-product-border-strong);
+  border-radius: var(--k-radius-pill);
+  color: var(--color-text-muted);
+  line-height: 1.2;
+}
+
+body:is(.auth-page--login, .auth-page--signup) .auth-provider small {
+  font-size: var(--k-text-caption);
+  font-weight: var(--k-regular);
+}
+
+body:is(.auth-page--login, .auth-page--signup) .auth-divider {
+  margin: 0;
+  font-size: var(--k-text-small);
+  letter-spacing: normal;
+}
+
+body:is(.auth-page--login, .auth-page--signup) .auth-meta-row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--k-touch);
+  padding-inline: 6px;
+}
+
+body:is(.auth-page--login, .auth-page--signup) .auth-check {
+  min-height: var(--k-touch);
+}
+
+body:is(.auth-page--login, .auth-page--signup) .auth-lead {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--k-text-small);
+  text-align: center;
+}
+
+body:is(.auth-page--login, .auth-page--signup) .auth-note {
+  margin: 0;
+  padding-inline: 22px;
+}
+
+/* Regras de usuário e senha só quando o campo está em uso ou há resposta do servidor. */
+body.auth-page--signup .auth-field-hint {
+  padding-inline: 22px;
+}
+
+body.auth-page--signup .auth-field:not(:focus-within) .auth-field-hint:not(.is-success, .is-error) {
+  display: none;
+}
+
+body.auth-page--signup :is(.auth-password-strength, .auth-strength-label).is-empty {
+  display: none;
+}
+
+body.auth-page--signup .auth-button {
+  background: linear-gradient(135deg, var(--color-secondary), var(--color-secondary-strong));
+}
+
+@media (max-width: 560px) {
+  body:is(.auth-page--login, .auth-page--signup) .auth-shell {
+    align-items: stretch;
+    padding: 0;
+  }
+
+  /* A cor fica só na faixa de cima: atrás do formulário é branco, sem faixa sobrando embaixo. */
+  body:is(.auth-page--login, .auth-page--signup) .auth-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    border-radius: 0;
+    background: var(--color-white);
+  }
+
+  body:is(.auth-page--login, .auth-page--signup) .auth-copy {
+    flex: none;
+    height: 170px;
+    margin: 0;
+    background: var(--auth-accent);
+  }
+
+  body:is(.auth-page--login, .auth-page--signup) .auth-form {
+    flex: 1;
+    padding-bottom: max(28px, env(safe-area-inset-bottom));
+    border-radius: 40px 40px 0 0;
+  }
+}
+
+@media (max-width: 390px) {
+  body:is(.auth-page--login, .auth-page--signup) .auth-card {
+    padding-inline: 0;
+  }
+}
+
+/* Telas muito estreitas: margem menor para "Lembrar de mim" e "Esqueci a senha" ficarem na mesma linha. */
+@media (max-width: 340px) {
+  body:is(.auth-page--login, .auth-page--signup) .auth-form {
+    padding-inline: 16px;
+  }
+
+  body:is(.auth-page--login, .auth-page--signup) .auth-meta-row {
+    gap: 8px;
+    padding-inline: 0;
+  }
+}

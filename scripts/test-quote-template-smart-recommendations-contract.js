@@ -33,9 +33,7 @@ check(migration.includes('recommended_question_count'), 'recommended question co
 check(migration.includes('top_dropoff_share'), 'dropoff concentration is not calculated');
 check(!/answer_(text|value|payload)|response_(text|value|payload)/i.test(migration), 'recommendations must not store or expose answer contents');
 
-check(repository.includes("var RECOMMENDATIONS_VIEW = 'quote_template_smart_recommendations'"), 'repository does not read recommendations');
-check(repository.includes("var BENCHMARKS_VIEW = 'quote_template_category_benchmarks'"), 'repository does not read benchmarks');
-check(repository.includes('listOwnerRecommendations') && repository.includes('listOwnerBenchmarks'), 'repository smart insight boundaries are missing');
+check(repository.includes("client.rpc('get_owner_quote_template_dashboard')"), 'dashboard must use the owner-scoped RPC');
 check(repository.includes('sampleServiceExternalId'), 'recommendations cannot link back to the affected listing');
 check(!repository.includes('localStorage'), 'recommendation authority must not use localStorage');
 
@@ -51,7 +49,7 @@ check(profileController.includes('Nenhuma mudança é aplicada automaticamente')
 check(profileController.includes('recommendationCopy'), 'recommendation explanations are missing');
 check(profileController.includes('confidenceLabel'), 'confidence label is missing');
 check(profileController.includes('Revisar formulário'), 'recommendations are not actionable');
-check(profileController.includes('não prova que a pergunta causou o abandono'), 'dropoff language makes an unsupported causal claim');
+check(profileController.includes('A causa do abandono continua indeterminada'), 'dropoff language makes an unsupported causal claim');
 check(profileCss.includes('.quote-template-insights') && profileCss.includes('.quote-template-insight-card'), 'smart insight visual anatomy is missing');
 check(profileCss.includes('@media (max-width: 600px)'), 'smart insight mobile contract is missing');
 

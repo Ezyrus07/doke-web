@@ -30,35 +30,14 @@ function hasClassInElement(html, token, required) {
 
 const expectations = {
   'index.html': [
-    ['ui-modal', ['doke-overlay']],
-    ['ui-modal__backdrop', ['doke-overlay__backdrop']],
-    ['ui-modal__dialog', ['doke-overlay__surface']],
-    ['ui-modal__header', ['doke-overlay__header']],
-    ['ui-modal__actions', ['doke-overlay__actions']],
-    ['home-address-modal', ['doke-native-overlay']],
-    ['home-address-modal__dialog', ['doke-overlay__surface']],
-    ['home-address-modal__head', ['doke-overlay__header']],
-    ['home-address-modal__body', ['doke-overlay__body']],
-    ['home-address-modal__actions', ['doke-overlay__actions']],
     ['before-after-preview', ['doke-overlay']],
     ['before-after-preview__scrim', ['doke-overlay__backdrop']],
     ['before-after-preview__dialog', ['doke-overlay__surface']],
-    ['worker-preview', ['doke-overlay']],
-    ['worker-preview__scrim', ['doke-overlay__backdrop']],
-    ['worker-preview__stage', ['doke-overlay__surface']],
   ],
   'resultados.html': [
     ['before-after-preview', ['doke-overlay']],
     ['before-after-preview__scrim', ['doke-overlay__backdrop']],
     ['before-after-preview__dialog', ['doke-overlay__surface']],
-    ['worker-preview', ['doke-overlay']],
-    ['worker-preview__scrim', ['doke-overlay__backdrop']],
-    ['worker-preview__stage', ['doke-overlay__surface']],
-    ['ui-modal', ['doke-overlay']],
-    ['ui-modal__backdrop', ['doke-overlay__backdrop']],
-    ['ui-modal__dialog', ['doke-overlay__surface']],
-    ['ui-modal__header', ['doke-overlay__header']],
-    ['ui-modal__actions', ['doke-overlay__actions']],
   ],
   'novidades.html': [
     ['news-detail-modal', ['doke-overlay']],
@@ -69,11 +48,8 @@ const expectations = {
     ['news-detail-modal__actions', ['doke-overlay__actions']],
   ],
   'pagamento-profissional.html': [
-    ['payment-submit-state', ['doke-overlay']],
-    ['payment-submit-state__backdrop', ['doke-overlay__backdrop']],
-    ['payment-submit-state__card', ['doke-overlay__surface']],
-    ['payment-submit-state__panel', ['doke-overlay__body']],
-    ['payment-submit-state__actions', ['doke-overlay__actions']],
+    ['doke-system-dialog', ['doke-system-dialog']],
+    ['doke-system-dialog__surface', ['doke-system-dialog__surface']],
     ['payment-finish-modal', ['doke-overlay']],
     ['payment-finish-modal__backdrop', ['doke-overlay__backdrop']],
     ['payment-finish-modal__card', ['doke-overlay__surface']],
@@ -81,50 +57,27 @@ const expectations = {
     ['payment-finish-actions', ['doke-overlay__actions']],
   ],
   'anunciar-servico.html': [
-    ['post-service-submit-state', ['doke-overlay']],
-    ['post-service-submit-state__card', ['doke-overlay__surface']],
-    ['post-service-submit-state__actions', ['doke-overlay__actions']],
+    ['doke-system-dialog', ['doke-system-dialog']],
+    ['doke-system-dialog__surface', ['doke-system-dialog__surface']],
+    ['doke-system-dialog__actions', ['doke-system-dialog__actions']],
   ],
   'tornar-profissional.html': [
-    ['become-pro-submit-state', ['doke-native-overlay']],
-    ['become-pro-submit-state__card', ['doke-overlay__surface']],
+    ['doke-system-dialog', ['doke-system-dialog']],
   ],
   'verificacao-profissional.html': [
-    ['professional-verification-submit-state', ['doke-overlay']],
-    ['professional-verification-submit-state__card', ['doke-overlay__surface']],
-  ],
-  'avaliacao-profissional.html': [
-    ['pro-review-success', ['doke-overlay']],
-    ['pro-review-success__backdrop', ['doke-overlay__backdrop']],
-    ['pro-review-success__card', ['doke-overlay__surface']],
-    ['pro-review-success__actions', ['doke-overlay__actions']],
+    ['doke-system-dialog', ['doke-system-dialog']],
   ],
   'carteira.html': [
-    ['wallet-modal', ['doke-overlay']],
-    ['wallet-modal__scrim', ['doke-overlay__backdrop']],
-    ['wallet-dialog', ['doke-overlay__surface']],
-    ['wallet-dialog__header', ['doke-overlay__header']],
-    ['wallet-dialog__body', ['doke-overlay__body']],
-    ['wallet-dialog__footer', ['doke-overlay__actions']],
+    ['wallet-window', ['doke-system-dialog']],
   ],
   'comunidade.html': [
-    ['community-request-modal', ['doke-overlay']],
-    ['community-request-modal__backdrop', ['doke-overlay__backdrop']],
-    ['community-request-modal__dialog', ['doke-overlay__surface']],
-    ['community-action-modal', ['doke-overlay']],
-    ['community-action-modal__backdrop', ['doke-overlay__backdrop']],
-    ['community-action-modal__dialog', ['doke-overlay__surface']],
-    ['community-action-modal__header', ['doke-overlay__header']],
-    ['community-action-modal__body', ['doke-overlay__body']],
-    ['community-action-modal__actions', ['doke-overlay__actions']],
+    ['doke-system-dialog', ['doke-system-dialog']],
+    ['doke-system-dialog__surface', ['doke-system-dialog__surface']],
+    ['doke-system-dialog__actions', ['doke-system-dialog__actions']],
   ],
   'orcamento.html': [
     ['budget-success-modal', ['doke-native-overlay']],
     ['budget-success-modal__dialog', ['doke-overlay__surface']],
-    ['address-modal', ['doke-native-overlay']],
-    ['address-modal__dialog', ['doke-overlay__surface']],
-    ['address-modal__head', ['doke-overlay__header']],
-    ['address-modal__actions', ['doke-overlay__actions']],
   ],
   'mensagens.html': [
     ['charge-modal', ['doke-native-overlay']],
@@ -134,14 +87,10 @@ const expectations = {
     ['charge-modal__actions', ['doke-overlay__actions']],
   ],
   'pedidos.html': [
-    ['doke-mobile-action-panel', ['doke-overlay-panel']],
     ['orders-panel-scrim', ['doke-overlay__backdrop']],
     ['orders-sidepanel', ['doke-overlay__surface']],
     ['orders-sidepanel__header', ['doke-overlay__header']],
     ['orders-sidepanel__body', ['doke-overlay__body']],
-  ],
-  'notificacoes.html': [
-    ['doke-mobile-action-panel', ['doke-overlay-panel']],
   ],
 };
 
@@ -150,6 +99,37 @@ for (const [file, rules] of Object.entries(expectations)) {
   for (const [token, required] of rules) {
     hasClassInElement(html, token, required);
   }
+}
+
+const budgetAddress = 'assets/js/patterns/budget-address.js';
+for (const file of ['orcamento.html', 'detalhe-anuncio.html', 'perfil.html']) {
+  const html = read(file);
+  const entry = file === 'orcamento.html' ? 'assets/js/pages/orcamento.js' : 'assets/js/patterns/budget-flow.js';
+  if (!html.includes(budgetAddress) || html.indexOf(budgetAddress) > html.indexOf(entry)) {
+    failures.push(`${file}: carregar o diálogo de endereço antes do controlador de orçamento`);
+  }
+}
+for (const token of ['createElement("dialog")', 'doke-system-dialog__surface--wide', 'doke-system-dialog__actions']) {
+  if (!read(budgetAddress).includes(token)) failures.push(`${budgetAddress}: contrato de diálogo sem ${token}`);
+}
+
+const cepComponent = 'assets/js/components/cep-dialog.js';
+for (const [file, trigger] of [['index.html', 'data-home-cep-fill'], ['resultados.html', 'data-results-cep-fill']]) {
+  const html = read(file);
+  if (!html.includes(cepComponent)) failures.push(`${file}: componente compartilhado de CEP ausente`);
+  if (!new RegExp(`<button[^>]*${trigger}[^>]*aria-haspopup="dialog"[^>]*>`).test(html)) {
+    failures.push(`${file}: acionador de CEP sem semântica de diálogo`);
+  }
+}
+const cepDialog = read(cepComponent);
+for (const token of ["createElement('dialog')", 'doke-system-dialog__surface', 'doke-system-dialog__header', 'doke-system-dialog__actions']) {
+  if (!cepDialog.includes(token)) failures.push(`${cepComponent}: contrato de diálogo sem ${token}`);
+}
+
+// O visualizador de Workers é um só, montado pelo componente, como o diálogo de CEP.
+const workerViewer = 'assets/js/pages/home/workers.js';
+for (const token of ['worker-preview worker-preview--centered doke-overlay', 'worker-preview__scrim doke-overlay__backdrop', 'worker-preview__stage doke-overlay__surface']) {
+  if (!read(workerViewer).includes(token)) failures.push(`${workerViewer}: contrato de overlay sem ${token}`);
 }
 
 const modalCss = read('assets/css/components/overlays/modal.css');

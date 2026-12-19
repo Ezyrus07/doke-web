@@ -7,7 +7,6 @@ const root = path.resolve(__dirname, '..');
 const pendingPages = [
   ['configuracoes.html', 'data-settings-hydration-pending', 'data-settings-hydration-skeleton'],
   ['orcamento.html', 'data-budget-hydration-pending', 'data-budget-hydration-skeleton'],
-  ['avaliacao-profissional.html', 'data-review-hydration-pending', 'data-review-hydration-skeleton'],
   ['tornar-profissional.html', 'data-professional-onboarding-hydration-pending', 'data-professional-onboarding-hydration-skeleton'],
   ['verificacao-profissional.html', 'data-professional-verification-hydration-pending', 'data-professional-verification-hydration-skeleton']
 ];

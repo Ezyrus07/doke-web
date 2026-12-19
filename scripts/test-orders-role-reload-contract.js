@@ -21,6 +21,7 @@ async function assertRejects(task, message) {
 }
 
 function createRuntime(user) {
+  const conversations = createRuntime.previous?.repositories.messages.readLocal() || [];
   const listeners = Object.create(null);
   const context = {
     console,
@@ -54,6 +55,7 @@ function createRuntime(user) {
     },
     location: { search: '', href: 'http://localhost:4173/pedidos.html' },
     Doke: {
+      runtimeConfig: { environment: 'local', ordersReadProvider: 'mock', ordersMockDevelopment: true },
       mockData: { load: () => Promise.resolve([]) },
       session: { getCurrentUser: () => user }
     }
@@ -73,6 +75,8 @@ function createRuntime(user) {
     vm.runInContext(fs.readFileSync(filename, 'utf8'), sandbox, { filename: relativePath });
   });
 
+  conversations.forEach(conversation => sandbox.Doke.repositories.messages.save(conversation));
+  createRuntime.previous = sandbox.Doke;
   return sandbox.Doke;
 }
 

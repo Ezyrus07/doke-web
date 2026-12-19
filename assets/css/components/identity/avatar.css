@@ -8,7 +8,7 @@
   --doke-avatar-xl: 96px;
 }
 
-:where(.doke-avatar, [data-avatar]) {
+:where(.doke-avatar, [data-avatar], .doke-ad-card__avatar, .order-card__avatar) {
   --doke-avatar-size: var(--doke-avatar-md);
   position: relative;
   display: inline-flex;
@@ -20,8 +20,7 @@
   min-height: var(--doke-avatar-size);
   flex: 0 0 auto;
   overflow: hidden;
-  border-radius: 50%;
-  background: var(--doke-avatar-background);
+  border-radius: var(--doke-radius-avatar);
   color: var(--doke-avatar-color);
   border: var(--doke-avatar-border);
   box-shadow: var(--doke-avatar-shadow);
@@ -32,12 +31,17 @@
   text-align: center;
 }
 
+:where(.doke-avatar, [data-avatar], .doke-ad-card__avatar, .order-card__avatar):not(:where(.doke-skeleton-line, [data-skeleton-line])) {
+  background: var(--doke-avatar-background);
+}
+
 :where(.doke-avatar--xs) { --doke-avatar-size: var(--doke-avatar-xs); font-size: 0.68rem; }
 :where(.doke-avatar--sm) { --doke-avatar-size: var(--doke-avatar-sm); font-size: 0.78rem; }
 :where(.doke-avatar--lg) { --doke-avatar-size: var(--doke-avatar-lg); font-size: 1.15rem; }
 :where(.doke-avatar--xl) { --doke-avatar-size: var(--doke-avatar-xl); font-size: 2rem; }
 
-:where(.doke-avatar img, .doke-avatar picture, .doke-avatar svg, [data-avatar] img, [data-avatar] picture, [data-avatar] svg, [data-user-avatar] img, .sidebar__avatar img) {
+:is(.doke-avatar, [data-avatar], .doke-ad-card__avatar) :where(img, picture, svg),
+:where([data-user-avatar] img, .sidebar__avatar img) {
   display: block;
   width: 100%;
   height: 100%;

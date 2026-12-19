@@ -11,6 +11,9 @@
 
   if (Doke.services.accountAccess) return;
 
+  var ACCESS_REFRESH_TIMEOUT = 2500;
+  var pendingRefresh = null;
+
   function lifecycle() {
     return window.DokeNavigationLifecycle || Doke.navigationLifecycle || null;
   }
@@ -19,35 +22,62 @@
     return Doke.session || window.DokeAuth && window.DokeAuth.session || null;
   }
 
+  function authService() {
+    return window.DokeAuth && window.DokeAuth.service || null;
+  }
 
-  function readCachedUser() {
-    var keys = ['doke.auth.session.v1', 'doke.auth.session.v2', 'doke.auth.session'];
-    for (var index = 0; index < keys.length; index += 1) {
-      try {
-        var raw = window.localStorage.getItem(keys[index]);
-        var parsed = raw ? JSON.parse(raw) : null;
-        var user = parsed && (parsed.user || parsed.currentUser);
-        if (user && user.id) return user;
-      } catch (error) {}
-    }
-    return null;
+  function setGuardState(state) {
+    if (document.documentElement) document.documentElement.dataset.authGuard = state;
+    if (document.body) document.body.dataset.authGuard = state;
   }
 
   function getCurrentUser() {
     var session = sessionStore();
     if (!session || typeof session.getCurrentUser !== 'function') return null;
-    return session.getCurrentUser() || readCachedUser() || null;
+    return session.getCurrentUser() || null;
+  }
+
+  function refreshCanonicalSession() {
+    var auth = authService();
+    if (!auth || typeof auth.refreshSession !== 'function') return Promise.resolve(null);
+
+    if (!pendingRefresh || pendingRefresh.auth !== auth) {
+      var task = Promise.resolve()
+        .then(function () { return auth.refreshSession({ silent: true }); })
+        .catch(function () { return null; })
+        .finally(function () {
+          if (pendingRefresh && pendingRefresh.task === task) pendingRefresh = null;
+        });
+      pendingRefresh = { auth: auth, task: task };
+    }
+
+    // Preserve each guard's deadline. A timeout does not restart an SDK
+    // refresh that is still running, or turn it into a cached session result.
+    var timer;
+    var timeout = new Promise(function (resolve) {
+      timer = window.setTimeout(function () { resolve(null); }, ACCESS_REFRESH_TIMEOUT);
+    });
+    return Promise.race([pendingRefresh.task, timeout]).finally(function () {
+      window.clearTimeout(timer);
+    });
+  }
+
+  function buildAccessResult(user) {
+    return Object.freeze({
+      allowed: Boolean(user),
+      authenticated: Boolean(user),
+      user: user || null,
+      reason: user ? 'allowed' : 'auth_required'
+    });
   }
 
   function resolveAccess() {
     return Promise.resolve().then(function () {
-      var session = sessionStore();
-      var user = getCurrentUser() || readCachedUser();
-      return Object.freeze({
-        allowed: Boolean(user),
-        authenticated: Boolean(user),
-        user: user,
-        reason: user ? 'allowed' : 'auth_required'
+      var immediateUser = getCurrentUser();
+      if (immediateUser) return buildAccessResult(immediateUser);
+
+      return refreshCanonicalSession().then(function () {
+        return buildAccessResult(getCurrentUser());
       });
     });
   }
@@ -87,8 +117,10 @@
         })
       : 0;
 
+    setGuardState('pending');
     return resolveAccess().then(function (result) {
       if (result.allowed) {
+        setGuardState('allowed');
         if (api && api.guard) api.guard.allow(guardId, { userId: result.user && result.user.id || '' });
         return result;
       }
@@ -99,13 +131,16 @@
       }
 
       if (options.redirect === false) {
+        setGuardState('denied');
         return Object.freeze(Object.assign({}, result, { target: target, redirecting: false }));
       }
 
+      setGuardState('redirecting');
       return navigate(target, { source: options.source || 'account-access-guard' }).then(function () {
         return Object.freeze(Object.assign({}, result, { target: target, redirecting: true }));
       });
     }).catch(function (error) {
+      setGuardState('error');
       if (api && api.guard) {
         api.guard.fail(guardId, error, { source: options.source || window.location.pathname });
       }
@@ -116,6 +151,7 @@
   Doke.services.accountAccess = Object.freeze({
     getCurrentUser: getCurrentUser,
     resolveAccess: resolveAccess,
+    refreshCanonicalSession: refreshCanonicalSession,
     guardPage: guardPage
   });
 }());

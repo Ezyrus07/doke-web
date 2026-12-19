@@ -123,6 +123,39 @@
       });
     }
 
+    // O CEP preenche o endereço; o que não vier fica para a pessoa digitar.
+    var lastPostalCode = '';
+    function fillAddress() {
+      var input = form.elements.namedItem('postalCode');
+      var cep = String(input && input.value || '').replace(/\D/g, '');
+      var service = window.Doke && window.Doke.services && window.Doke.services.postalCode;
+      if (cep.length !== 8 || cep === lastPostalCode || !service) return;
+      lastPostalCode = cep;
+      service.lookup(cep).then(function (address) {
+        if (cep !== lastPostalCode) return;
+        Object.keys(address).forEach(function (name) {
+          var control = form.elements.namedItem(name === 'neighborhood' ? 'district' : name);
+          if (control) control.value = address[name];
+        });
+        form.dispatchEvent(new Event('input', { bubbles: true }));
+        var number = form.elements.namedItem('number');
+        if (document.activeElement === input && number) number.focus();
+      }).catch(function () { lastPostalCode = ''; });
+    }
+
+    function applySavedAddress() {
+      var service = window.Doke && window.Doke.services && window.Doke.services.postalCode;
+      var postalCode = form && form.elements.namedItem('postalCode');
+      if (!service || !postalCode || postalCode.value) return;
+      var address = service.savedAddress();
+      Object.keys(address).forEach(function (name) {
+        var control = form.elements.namedItem(name);
+        if (control && !control.value) control.value = address[name] || '';
+      });
+      var street = form.elements.namedItem('street');
+      if (street && !street.value) fillAddress();
+    }
+
     function syncConditionalFields() {
       var business = String(verificationType && verificationType.value || 'individual') === 'business';
       var birthInput = form && form.elements.namedItem('birthDate');
@@ -174,6 +207,7 @@
         if (targetStep === currentStep) target.setAttribute('aria-current', 'step');
         else target.removeAttribute('aria-current');
       });
+      window.DokeGuidedProgress?.update(root, currentStep, totalSteps);
       if (secondaryButton) secondaryButton.textContent = currentStep === 1 ? 'Salvar e sair' : 'Voltar';
       if (nextButton) nextButton.textContent = currentStep === totalSteps ? 'Enviar para análise' : 'Continuar';
       if (currentStep === totalSteps) updateReview();
@@ -182,11 +216,12 @@
     }
 
     async function persistDraft() {
-      if (!service || !service.saveDraft || !form) return null;
+      if (submitting || !service || !service.saveDraft || !form) return null;
       if (currentVerification && ['submitted', 'under_review', 'verified'].indexOf(currentVerification.status) >= 0) return currentVerification;
       try {
-        currentVerification = await service.saveDraft({ currentStep: currentStep, payload: serialize() });
-        return currentVerification;
+        var draft = await service.saveDraft({ currentStep: currentStep, payload: serialize() });
+        if (!submitting && (!currentVerification || currentVerification.status === 'not_started')) currentVerification = draft;
+        return draft;
       } catch (error) {
         if (!submitting) handleError(error);
         return null;
@@ -232,6 +267,7 @@
     function renderStatus(verification) {
       currentVerification = verification || null;
       var status = verification && verification.status || 'not_started';
+      root.dataset.professionalVerificationStatus = status;
       var editable = !verification || status === 'not_started';
       if (formLayout) formLayout.hidden = !editable;
       if (statusCard) statusCard.hidden = editable;
@@ -309,21 +345,30 @@
       }
 
       var submissionPayload = serialize();
+      window.clearTimeout(saveTimer);
       setSubmitting(true);
       openDialog(loadingState);
       try {
         currentVerification = await service.submit({ payload: submissionPayload });
-        clearSensitiveForm();
-        closeDialog(loadingState);
-        openDialog(submitState);
-        var successFocus = submitState && (submitState.querySelector('.doke-btn--primary') || submitState.querySelector('[data-professional-verification-submit-close]'));
-        successFocus && successFocus.focus({ preventScroll: true });
       } catch (error) {
         closeDialog(loadingState);
-        handleError(error);
-      } finally {
         setSubmitting(false);
+        var invalidField = error && error.field && form.elements.namedItem(error.field);
+        var invalidPanel = invalidField && invalidField.closest('[data-verification-step-panel]');
+        if (invalidPanel && invalidPanel.hidden) {
+          setStep(Number(invalidPanel.dataset.verificationStepPanel), { skipSave: true });
+        }
+        handleError(error);
+        if (!invalidField) nextButton.focus({ preventScroll: true });
+        return;
       }
+      closeDialog(loadingState);
+      clearSensitiveForm();
+      setSubmitting(false);
+      renderStatus(currentVerification);
+      openDialog(submitState);
+      var successFocus = submitState && (submitState.querySelector('.doke-btn--primary') || submitCloseButtons[0]);
+      successFocus && successFocus.focus({ preventScroll: true });
     });
 
     secondaryButton && secondaryButton.addEventListener('click', async function () {
@@ -335,7 +380,7 @@
       window.clearTimeout(saveTimer);
       var saved = await persistDraft();
       if (!saved && form) return;
-      var target = 'tornar-profissional.html';
+      var target = 'meu-perfil.html';
       if (typeof window.DokeNavigate === 'function') window.DokeNavigate(target);
       else window.location.href = target;
     });
@@ -354,7 +399,11 @@
       scheduleDraft();
     });
 
-    form && form.addEventListener('input', function () { updateReview(); scheduleDraft(); });
+    form && form.addEventListener('input', function (event) {
+      if (event.target.name === 'postalCode') fillAddress();
+      updateReview();
+      scheduleDraft();
+    });
     form && form.addEventListener('change', function () { updateReview(); scheduleDraft(); });
 
     root.querySelectorAll('.professional-verification-upload-card').forEach(function (card) {
@@ -377,18 +426,15 @@
     });
 
     submitCloseButtons.forEach(function (button) {
-      button.addEventListener('click', function () {
-        closeDialog(submitState);
-        renderStatus(currentVerification);
-        statusCard && statusCard.focus({ preventScroll: true });
-      });
+      button.addEventListener('click', function () { closeDialog(submitState); });
     });
 
     submitState && submitState.addEventListener('click', function (event) {
-      if (event.target === submitState) {
-        closeDialog(submitState);
-        renderStatus(currentVerification);
-      }
+      if (event.target === submitState) closeDialog(submitState);
+    });
+    submitState && submitState.addEventListener('close', function () {
+      submitState.hidden = true;
+      statusCard && statusCard.focus({ preventScroll: true });
     });
 
     loadingState && loadingState.addEventListener('cancel', function (event) {
@@ -438,7 +484,8 @@
       var destination = resolveProfileDestination(context);
       if (await navigateToDestination(destination)) return;
       if (currentVerification) hydrate(currentVerification);
-      else {
+      applySavedAddress();
+      if (!currentVerification) {
         var user = context.user || {};
         var profile = user.profile || {};
         var cityInput = form && form.elements.namedItem('city');
@@ -453,6 +500,11 @@
       renderStatus(currentVerification);
       hydration && hydration.ready({ hasItems: true });
     } catch (error) {
+      // Sem perfil profissional não há o que tentar de novo: leva ao primeiro passo.
+      if (error.code === 'DOKE_PROFESSIONAL_PROFILE_REQUIRED') {
+        window.location.replace('tornar-profissional.html');
+        return;
+      }
       hydration && hydration.error(error);
       handleError(error);
       if (formLayout) formLayout.hidden = true;

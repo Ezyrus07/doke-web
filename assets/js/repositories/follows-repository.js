@@ -1,0 +1,62 @@
+/* Seguir profissionais. A autoridade é public.professional_follows: cada um só vê o que segue. */
+(function (root) {
+  'use strict';
+
+  const table = () => root.DokeSupabase.getClient().from('professional_follows');
+
+  async function viewerId() {
+    const api = root.DokeSupabase?.getClient();
+    if (!api) return '';
+    const { data } = await api.auth.getSession();
+    return data?.session?.user?.id || '';
+  }
+
+  async function counts(userId) {
+    const { data, error } = await root.DokeSupabase.getClient().rpc('follow_counts', { p_user: userId });
+    if (error) throw error;
+    return data;
+  }
+
+  // Sem sessão devolve null: é diferente de não seguir ninguém.
+  async function listFollowing() {
+    if (!await viewerId()) return null;
+    const { data, error } = await table().select('professional_id');
+    if (error) throw error;
+    return data.map(row => row.professional_id);
+  }
+
+  async function setFollowing(professionalId, following) {
+    const { error } = following
+      ? await table().insert({ professional_id: professionalId })
+      : await table().delete().eq('professional_id', professionalId);
+    // Seguir duas vezes (outra aba) não é erro.
+    if (error && error.code !== '23505') throw error;
+  }
+
+  // Só profissionais: são quem tem perfil público e pode ser seguido.
+  // Nunca carrega a base inteira: sem termo parte de uma página de profissionais;
+  // com termo, filtra os primeiros 150 nomes que combinam.
+  async function searchProfessionals(query, limit = 24) {
+    const api = root.DokeSupabase.getClient();
+    // Só letras, números, espaço e _ . - : o resto mudaria o sentido do filtro.
+    const term = String(query || '').replace(/[^\p{L}\p{N} _.-]+/gu, '').trim();
+    const profiles = () => api.from('user_profiles')
+      .select('user_id, display_name, username, avatar_url, city, state').order('display_name');
+    const professionals = () => api.from('public_profile_role_projection').select('user_id').eq('role', 'professional');
+    const rows = async (request) => {
+      const { data, error } = await request;
+      if (error) throw error;
+      return data;
+    };
+    if (!term) {
+      const ids = (await rows(professionals().order('updated_at', { ascending: false }).limit(limit))).map(row => row.user_id);
+      return ids.length ? rows(profiles().in('user_id', ids)) : [];
+    }
+    const found = await rows(profiles().or(`username.ilike.%${term}%,display_name.ilike.%${term}%`).limit(150));
+    if (!found.length) return [];
+    const allowed = new Set((await rows(professionals().in('user_id', found.map(row => row.user_id)))).map(row => row.user_id));
+    return found.filter(row => allowed.has(row.user_id)).slice(0, limit);
+  }
+
+  root.DokeFollowsRepository = Object.freeze({ viewerId, counts, listFollowing, setFollowing, searchProfessionals });
+})(window);

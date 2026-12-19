@@ -1,84 +1,146 @@
 (() => {
   const BUS_KEY = 'doke.in-app-notification.bus.v1';
   const ACTION_KEY = 'doke.in-app-notification.action.v1';
-  const CENTER_KEY = 'doke.in-app-notification.center.v1';
-  const PREFS_KEY = 'doke.in-app-notification.preferences.v1';
-  const DIGEST_KEY = 'doke.in-app-notification.digest.v1';
   const TAB_ID = `tab-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-  const DEFAULT_PREFS = { messages: true, reactions: true, mentions: true, events: true, social: true, sound: true, digest: true, dndEnabled: false, dndUntil: 0, priorityMin: 'silent', mutedScopes: [] };
-  const PRIORITY_RANK = { silent: 0, normal: 1, high: 2 };
-  const seen = new Set();
   const pendingActions = new Map();
-  const toastRegistry = new Map();
-  let host = null;
 
   const safeParse = (value, fallback = null) => { try { return JSON.parse(value); } catch (_error) { return fallback; } };
-  const escapeHtml = (value) => String(value || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const getCurrentUser = () => { try { return window.Doke?.session?.getCurrentUser?.() || window.DokeAuth?.service?.getCurrentUser?.() || safeParse(localStorage.getItem('doke.auth.session.v1'), {})?.user || null; } catch (_error) { return null; } };
   const getAccountKeys = () => { const user = getCurrentUser() || {}; return [user.id, user.accountKey, user.email].map((value) => String(value || '').trim().toLowerCase()).filter(Boolean); };
-  const normalizePrefs = (prefs = {}) => ({ ...DEFAULT_PREFS, ...prefs, mutedScopes: Array.isArray(prefs.mutedScopes) ? prefs.mutedScopes : [] });
-  const readPrefs = () => normalizePrefs(safeParse(localStorage.getItem(PREFS_KEY), {}) || {});
-  const writePrefs = (prefs) => { const next = normalizePrefs(prefs); localStorage.setItem(PREFS_KEY, JSON.stringify(next)); document.dispatchEvent(new CustomEvent('doke:notification-preferences-changed', { detail: next })); return next; };
-  const readCenter = () => { const items = safeParse(localStorage.getItem(CENTER_KEY), []); return Array.isArray(items) ? items : []; };
-  const writeCenter = (items) => { try { localStorage.setItem(CENTER_KEY, JSON.stringify(items.slice(0, 250))); } catch (_error) {} document.dispatchEvent(new CustomEvent('doke:notification-center-changed', { detail: { items } })); syncGlobalBadges(items); };
+  const getNotificationCenter = () => window.Doke?.notificationCenter || null;
+  const getNotificationService = () => window.Doke?.services?.notifications || null;
+  const getToastManager = () => window.Doke?.notificationToast || null;
+const getDeliveryManager = () => window.Doke?.notificationDelivery || null;
+let localIdSequence = 0;
+const secureLocalId = (prefix = 'live') => {
+  const cryptoApi = window.crypto;
+  if (typeof cryptoApi?.randomUUID === 'function') return `${prefix}-${cryptoApi.randomUUID()}`;
+  if (typeof cryptoApi?.getRandomValues === 'function') {
+    const values = new Uint32Array(4);
+    cryptoApi.getRandomValues(values);
+    return `${prefix}-${Array.from(values, (value) => value.toString(36)).join('-')}`;
+  }
+  localIdSequence += 1;
+  return `${prefix}-${Date.now().toString(36)}-${localIdSequence.toString(36)}`;
+};
+  const readCenter = () => Array.from(getNotificationCenter()?.getSnapshot?.().items || []);
   const typeGroup = (payload) => { const type = String(payload?.type || '').toLowerCase(); if (type.includes('mention')) return 'mentions'; if (type.includes('reaction')) return 'reactions'; if (type.includes('event')) return 'events'; if (type.includes('message') || payload?.category === 'messages') return 'messages'; return 'social'; };
-  const priorityOf = (payload) => ['silent', 'normal', 'high'].includes(payload?.priority) ? payload.priority : (typeGroup(payload) === 'mentions' || String(payload?.type || '').includes('ban') ? 'high' : 'normal');
+  const priorityOf = (payload) => {
+    const canonical = String(payload?.priority || '').trim().toLowerCase();
+    if (canonical === 'critical') return 'high';
+    if (canonical === 'low') return 'silent';
+    if (['silent', 'normal', 'high'].includes(canonical)) return canonical;
+    return typeGroup(payload) === 'mentions' || String(payload?.type || '').includes('ban') ? 'high' : 'normal';
+  };
   const scopeOf = (payload) => String(payload?.scopeKey || payload?.conversationId || payload?.communityId || payload?.sourceKey || '').trim();
   const isForCurrentUser = (payload) => { const recipient = String(payload?.recipientAccountKey || payload?.userId || '').trim().toLowerCase(); return !recipient || getAccountKeys().includes(recipient); };
   const makeGroupKey = (payload) => String(payload.groupKey || [payload.recipientAccountKey || payload.userId || 'all', typeGroup(payload), payload.type || '', payload.targetUrl || '', payload.title || ''].join('|')).toLowerCase();
-  const isDndActive = (prefs = readPrefs()) => Boolean(prefs.dndEnabled && Number(prefs.dndUntil || 0) > Date.now());
-  const isMuted = (payload, prefs = readPrefs()) => { const scope = scopeOf(payload); return Boolean(scope && prefs.mutedScopes.includes(scope)); };
-  const shouldToast = (payload, prefs = readPrefs()) => prefs[typeGroup(payload)] !== false && !isMuted(payload, prefs) && PRIORITY_RANK[priorityOf(payload)] >= PRIORITY_RANK[prefs.priorityMin || 'silent'];
   const persist = (payload) => {
     if (!isForCurrentUser(payload)) return payload;
-    const items = readCenter(); const now = Date.now(); const groupKey = makeGroupKey(payload);
+    const center = getNotificationCenter();
+    if (!center) return payload;
+    const items = readCenter();
+    const now = Date.now();
+    const groupKey = makeGroupKey(payload);
     const existing = items.find((item) => !item.dismissed && !item.read && item.groupKey === groupKey && now - Date.parse(item.updatedAt || item.createdAt || 0) < 86400000);
-    if (existing) { existing.repeatCount = Number(existing.repeatCount || 1) + 1; existing.updatedAt = payload.createdAt || new Date().toISOString(); existing.createdAt = existing.updatedAt; existing.body = payload.body || payload.message || existing.body; existing.targetUrl = payload.targetUrl || existing.targetUrl; existing.actionLabel = payload.actionLabel || existing.actionLabel; existing.priority = priorityOf(payload); writeCenter(items.sort((a,b)=>Date.parse(b.createdAt||0)-Date.parse(a.createdAt||0))); return existing; }
+    if (existing) {
+      const next = {
+        ...existing,
+        ...payload,
+        id: existing.id,
+        eventKey: existing.eventKey,
+        groupKey,
+        read: existing.read,
+        dismissed: existing.dismissed,
+        repeatCount: Number(existing.repeatCount || 1) + 1,
+        updatedAt: payload.createdAt || new Date().toISOString(),
+        createdAt: payload.createdAt || new Date().toISOString(),
+        body: payload.body || payload.message || existing.body,
+        targetUrl: payload.targetUrl || existing.targetUrl,
+        actionLabel: payload.actionLabel || existing.actionLabel,
+        priority: priorityOf(payload)
+      };
+      const state = center.upsert(next);
+      return state.items.find((item) => item.id === existing.id) || next;
+    }
     const item = { ...payload, priority: priorityOf(payload), groupKey, category: payload.category || (['messages','mentions','reactions'].includes(typeGroup(payload)) ? 'messages' : 'social'), read: false, dismissed: false, repeatCount: 1 };
-    items.unshift(item); writeCenter(items); return item;
+    const state = center.upsert(item);
+    return state.items.find((entry) => entry.id === item.id) || item;
   };
-  const ensureHost = () => { if (host?.isConnected) return host; host = document.createElement('section'); host.className='doke-live-toast-stack'; host.dataset.liveToastStack=''; host.setAttribute('aria-live','polite'); host.setAttribute('aria-label','Notificações recentes'); document.body.appendChild(host); return host; };
   const iconFor = (payload) => ({ mentions: '@', reactions: '♥', events: '◷', messages: '●' }[typeGroup(payload)] || '!');
-  const markAsRead = (id) => { const items=readCenter(); const item=items.find((entry)=>String(entry.id)===String(id)); if(item)item.read=true; writeCenter(items); return item||null; };
-  const dismiss = (id) => { const items=readCenter(); const item=items.find((entry)=>String(entry.id)===String(id)); if(item)item.dismissed=true; writeCenter(items); return item||null; };
-  const syncGlobalBadges = (source=readCenter()) => {
-    const count = source.filter((item) => !item.read && !item.dismissed && isForCurrentUser(item)).length;
-
-    // A sidebar/header already expose the canonical blue notification counter.
-    // Remove the legacy red overlay instead of creating a second authority.
-    document.querySelectorAll('.doke-global-notification-badge').forEach((node) => node.remove());
-    document.querySelectorAll('[data-notifications-unread-count]').forEach((node) => {
-      if (node.classList.contains('doke-global-notification-badge')) {
-        node.remove();
-        return;
-      }
-      node.textContent = String(count);
-      node.hidden = count === 0;
+  const persistPresentationMutation = (id, kind, fence) => {
+    const center = getNotificationCenter();
+    const service = getNotificationService();
+    const mutation = kind === 'dismiss' ? service?.dismiss : service?.markAsRead;
+    if (!center || typeof mutation !== 'function') {
+      center?.resolveMutation?.(id, kind, { status: 'PENDING_SYNC', errorCode: 'service-unavailable' }, fence ? { fence } : {});
+      return;
+    }
+    Promise.resolve(mutation.call(service, id)).then((result) => {
+      const status = String(result?.stateSyncStatus || '').toLowerCase() === 'pending' ? 'PENDING_SYNC' : 'SYNCED';
+      center.resolveMutation?.(id, kind, { status, item: result || null }, fence ? { fence } : {});
+    }).catch(() => {
+      center.resolveMutation?.(id, kind, { status: 'PENDING_SYNC', errorCode: 'persistence-failed' }, fence ? { fence } : {});
     });
-
-    document.documentElement.style.setProperty('--doke-notifications-unread', String(count));
   };
+  const markAsRead = (id) => {
+    const center = getNotificationCenter();
+    if (!center) return null;
+    const item = readCenter().find((entry) => String(entry.id) === String(id)) || null;
+    const fence = center.createFence?.();
+    center.markRead(id, { pendingSync: true });
+    persistPresentationMutation(id, 'read', fence);
+    return item ? { ...item, read: true, readSyncState: 'PENDING_SYNC' } : null;
+  };
+  const dismiss = (id) => {
+    const center = getNotificationCenter();
+    if (!center) return null;
+    const item = readCenter().find((entry) => String(entry.id) === String(id)) || null;
+    const fence = center.createFence?.();
+    center.dismiss(id, { pendingSync: true });
+    persistPresentationMutation(id, 'dismiss', fence);
+    return item ? { ...item, dismissed: true, dismissSyncState: 'PENDING_SYNC' } : null;
+  };
+  const syncGlobalBadges = (_source, scope = document) => getNotificationCenter()?.syncBadges?.(scope) ?? 0;
   const openPayload = (payload) => { markAsRead(payload.id); const target=String(payload.targetUrl||'').trim(); if(target)window.location.href=target; };
-  const playSound = (priority) => { if(priority==='silent'||!readPrefs().sound)return; try { const AudioContext=window.AudioContext||window.webkitAudioContext; if(!AudioContext)return; const ctx=new AudioContext(); const oscillator=ctx.createOscillator(); const gain=ctx.createGain(); oscillator.frequency.value=priority==='high'?760:620; gain.gain.setValueAtTime(.0001,ctx.currentTime); gain.gain.exponentialRampToValueAtTime(.045,ctx.currentTime+.015); gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.14); oscillator.connect(gain).connect(ctx.destination); oscillator.start(); oscillator.stop(ctx.currentTime+.15); } catch(_error){} };
-  const queueDigest = (payload) => { const queue=safeParse(localStorage.getItem(DIGEST_KEY),[]); const items=Array.isArray(queue)?queue:[]; items.push({id:payload.id,title:payload.title,type:typeGroup(payload),createdAt:payload.createdAt}); localStorage.setItem(DIGEST_KEY,JSON.stringify(items.slice(-100))); };
-  const flushDigest = () => { const prefs=readPrefs(); if(isDndActive(prefs)||!prefs.digest)return; const queue=safeParse(localStorage.getItem(DIGEST_KEY),[]); if(!Array.isArray(queue)||!queue.length)return; localStorage.removeItem(DIGEST_KEY); const groups=queue.reduce((acc,item)=>{acc[item.type]=(acc[item.type]||0)+1;return acc;},{}); const body=Object.entries(groups).map(([key,count])=>`${count} ${key}`).join(' · '); show({id:`digest-${Date.now()}`,title:`${queue.length} alertas acumulados`,body,targetUrl:'notificacoes.html',priority:'normal',type:'digest',duration:9000},{skipDigest:true}); };
+  const playSound = (priority) => {
+    if (priority === 'silent' || getDeliveryManager()?.getPreferences?.().sound === false) return;
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      const ctx = new AudioContext();
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+      oscillator.frequency.value = priority === 'high' ? 760 : 620;
+      gain.gain.setValueAtTime(.0001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.045, ctx.currentTime + .015);
+      gain.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + .14);
+      oscillator.connect(gain).connect(ctx.destination);
+      oscillator.start();
+      oscillator.stop(ctx.currentTime + .15);
+    } catch {
+      console.warn('[Doke.inAppNotifications] notification sound failed');
+    }
+  };
 
   const recordActionResult = (notificationId, status, message, undoPayload = null) => {
-    const items = readCenter();
-    const item = items.find((entry) => String(entry.id) === String(notificationId));
-    if (item) {
-      item.read = true;
-      item.actionStatus = status;
-      item.actionMessage = String(message || '');
-      item.actionUpdatedAt = new Date().toISOString();
-      item.undoPayload = undoPayload || null;
-      writeCenter(items);
+    const center = getNotificationCenter();
+    const item = readCenter().find((entry) => String(entry.id) === String(notificationId)) || null;
+    if (center && item) {
+      center.upsert({
+        ...item,
+        read: true,
+        actionStatus: status,
+        actionMessage: String(message || ''),
+        actionUpdatedAt: new Date().toISOString(),
+        undoPayload: undoPayload || null
+      });
     }
     pendingActions.delete(String(notificationId));
     document.dispatchEvent(new CustomEvent('doke:notification-action-result', {
       detail: { notificationId: String(notificationId || ''), status, message: String(message || ''), undoPayload: undoPayload || null }
     }));
-    return item || null;
+    return item ? { ...item, read: true, actionStatus: status, actionMessage: String(message || ''), undoPayload: undoPayload || null } : null;
   };
   const publishAction = (payload) => {
     const command = { ...payload, id: payload.id || `notification-action-${Date.now()}-${Math.random().toString(36).slice(2,8)}`, createdAt: new Date().toISOString(), originTabId: TAB_ID };
@@ -160,51 +222,68 @@
   };
 
   const resolveActions = (payload) => { if(Array.isArray(payload.actions))return payload.actions.slice(0,3); const actions=[]; if(payload.targetUrl)actions.push({label:payload.actionLabel|| (typeGroup(payload)==='events'?'Ver evento':'Abrir'),url:payload.targetUrl}); if(scopeOf(payload))actions.push({label:'Silenciar origem',action:'mute-scope'}); return actions.slice(0,2); };
-  const show = (payload, options={}) => {
-    if(!payload||!isForCurrentUser(payload))return false;
-    const id=String(payload.id||payload.eventKey||`${payload.type||'notification'}:${payload.createdAt||Date.now()}`);
-    const prefs=readPrefs();
-    if(seen.has(id)||!shouldToast(payload,prefs))return false;
-    if(isDndActive(prefs)&&!options.skipDigest){queueDigest(payload);return false;}
-    seen.add(id);
-    const priority=priorityOf(payload);
-    const toast=document.createElement('article');
-    toast.className=`doke-live-toast doke-live-toast--${priority}`;
-    toast.tabIndex=0;
-    toast.dataset.liveToast=id;
-    const repeat=Number(payload.repeatCount||1);
-    const actions=resolveActions(payload);
-    toast.innerHTML=`<span class="doke-live-toast__icon" aria-hidden="true">${iconFor(payload)}</span><span class="doke-live-toast__content"><strong>${escapeHtml(payload.title||'Nova notificação')}${repeat>1?` <em>×${repeat}</em>`:''}</strong><span>${escapeHtml(payload.body||payload.message||'')}</span>${actions.length?`<span class="doke-live-toast__actions">${actions.map((action,index)=>`<button type="button" data-toast-action="${index}">${escapeHtml(action.label)}</button>`).join('')}</span>`:''}<small class="doke-live-toast__status" data-toast-action-status aria-live="polite"></small></span><button class="doke-live-toast__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" aria-label="Fechar notificação"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg></button>`;
-    toastRegistry.set(String(payload.id||id), { toast, payload, actions });
-    let timer = null;
-    const close=()=>{if(timer)window.clearTimeout(timer);toastRegistry.delete(String(payload.id||id));toast.classList.add('is-leaving');window.setTimeout(()=>toast.remove(),180);};
-    const restartTimer=()=>{if(timer)window.clearTimeout(timer);timer=window.setTimeout(close,Number(payload.duration|| (priority==='high'?10000:6500)));};
-    toast.querySelector('.doke-live-toast__close')?.addEventListener('click',(event)=>{event.stopPropagation();close();});
-    toast.querySelectorAll('[data-toast-action]').forEach((button)=>button.addEventListener('click',(event)=>{
-      event.stopPropagation();
-      const action=actions[Number(button.dataset.toastAction)];
-      if(!action)return;
-      if(isActionExpired(payload,action)){button.disabled=true;button.textContent='Expirada';recordActionResult(payload.id,'expired','Esta ação expirou.');return;}
-      if(action.action==='mute-scope'){muteScope(scopeOf(payload),payload.scopeLabel||payload.communityName||payload.conversationName||'Origem');close();return;}
-      if(['quick-reply','event-rsvp','request-decision','undo'].includes(action.action)){runQuickAction(toast,payload,action,close);restartTimer();return;}
-      if(action.url){markAsRead(payload.id);window.location.href=action.url;}
-      else if(action.eventName){document.dispatchEvent(new CustomEvent(action.eventName,{detail:{payload,action}}));close();}
-    }));
-    toast.addEventListener('click',(event)=>{if(event.target.closest('button,input,form'))return;payload.targetUrl?openPayload(payload):close();});
-    toast.addEventListener('keydown',(event)=>{if(event.target.matches('input,button'))return;if(event.key==='Enter'||event.key===' '){event.preventDefault();payload.targetUrl?openPayload(payload):close();}if(event.key==='Escape')close();});
-    ensureHost().prepend(toast);
-    while(host.children.length>4)host.lastElementChild?.remove();
-    playSound(priority);
-    restartTimer();
+  const show = (payload, options = {}) => {
+    const manager = getToastManager();
+    if (!manager || typeof manager.show !== 'function') return false;
+    return manager.show(payload, options);
+  };
+  const publish = (payload = {}) => {
+    const envelope = {
+      ...payload,
+      id: payload.id || payload.eventKey || secureLocalId('live'),
+      createdAt: payload.createdAt || new Date().toISOString(),
+      originTabId: TAB_ID
+    };
+    const stored = persist(envelope);
+    try {
+      localStorage.setItem(BUS_KEY, JSON.stringify(stored));
+    } catch {
+      console.warn('[Doke.inAppNotifications] cross-tab notification publish failed');
+    }
+    document.dispatchEvent(new CustomEvent('doke:in-app-notification', { detail: stored }));
+    return stored;
+  };
+  const getPreferences = () => getDeliveryManager()?.getPreferences?.() || {};
+  const setPreferences = (next = {}) => getDeliveryManager()?.setPreferences?.(next) || getPreferences();
+  const muteScope = (scope, label='Origem') => getDeliveryManager()?.muteScope?.(scope, label) || getPreferences();
+  const unmuteScope = (scope) => getDeliveryManager()?.unmuteScope?.(scope) || getPreferences();
+  const isDndActive = (prefs) => getDeliveryManager()?.isDndActive?.(prefs) === true;
+  const flushDigest = () => {
+  const result = getDeliveryManager()?.flushDigest?.() || null;
+  if (result?.payload) {
+    show(result.payload, { skipDelivery: true });
+  }
+  return result;
+};
+
+  const configureToastManager = () => {
+    const manager = getToastManager();
+    if (!manager || typeof manager.configure !== 'function') return false;
+    manager.configure({
+      getAccountKey: () => getAccountKeys()[0] || 'anonymous',
+      isForCurrentUser,
+      getDeliveryDecision: (payload, options) => getDeliveryManager()?.decide?.(payload, options) || Object.freeze({ outcome: 'SUPPRESS', reason: 'delivery-authority-unavailable' }),
+      onQueueDigest: (payload, decision) => getDeliveryManager()?.enqueueDigest?.(payload, decision),
+      priorityOf,
+      iconFor,
+      resolveActions,
+      scopeOf,
+      onMarkRead: markAsRead,
+      onOpen: openPayload,
+      onMuteScope: muteScope,
+      onQuickAction: runQuickAction,
+      onRecordActionResult: recordActionResult,
+      onPublishAction: publishAction,
+      onPlaySound: playSound,
+      isActionExpired
+    });
     return true;
   };
-  const publish = (payload={}) => { const envelope={...payload,id:payload.id||payload.eventKey||`live-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,createdAt:payload.createdAt||new Date().toISOString(),originTabId:TAB_ID};const stored=persist(envelope);try{localStorage.setItem(BUS_KEY,JSON.stringify(stored));}catch(_error){}document.dispatchEvent(new CustomEvent('doke:in-app-notification',{detail:stored}));return stored; };
-  const muteScope = (scope,label='Origem') => { if(!scope)return readPrefs();const prefs=readPrefs();if(!prefs.mutedScopes.includes(scope))prefs.mutedScopes.push(scope);prefs.mutedScopeLabels={...(prefs.mutedScopeLabels||{}),[scope]:label};return writePrefs(prefs); };
-  const unmuteScope = (scope) => { const prefs=readPrefs();prefs.mutedScopes=prefs.mutedScopes.filter((item)=>item!==scope);if(prefs.mutedScopeLabels)delete prefs.mutedScopeLabels[scope];return writePrefs(prefs); };
+  configureToastManager();
 
   document.addEventListener('doke:notification-action-result', (event) => {
     const detail = event.detail || {};
-    const registered = toastRegistry.get(String(detail.notificationId || ''));
+    const registered = getToastManager()?.getRecord?.(String(detail.notificationId || '')) || null;
     if (!registered) return;
     const status = registered.toast.querySelector('[data-toast-action-status]');
     if (status) { status.textContent = detail.message || ''; status.dataset.status = detail.status || ''; }
@@ -226,7 +305,7 @@
   document.addEventListener('doke:notification-action-error', (event) => {
     const detail = event.detail || {};
     const notificationId = String(detail.notificationId || detail.id || '');
-    const registered = toastRegistry.get(notificationId);
+    const registered = getToastManager()?.getRecord?.(notificationId) || null;
     recordActionResult(notificationId, 'error', detail.message || detail.error || 'Não foi possível concluir a ação.');
     if (!registered) return;
     const status = registered.toast.querySelector('[data-toast-action-status]');
@@ -240,9 +319,93 @@
     }
   });
 
-  window.addEventListener('storage',(event)=>{if(event.key===ACTION_KEY&&event.newValue){const action=safeParse(event.newValue,null);if(action&&action.originTabId!==TAB_ID)document.dispatchEvent(new CustomEvent('doke:notification-action',{detail:action}));}if(event.key===CENTER_KEY)syncGlobalBadges(safeParse(event.newValue,[]));if(event.key===PREFS_KEY)document.dispatchEvent(new CustomEvent('doke:notification-preferences-changed',{detail:readPrefs()}));if(event.key!==BUS_KEY||!event.newValue)return;const payload=safeParse(event.newValue,null);if(!payload||payload.originTabId===TAB_ID)return;show(payload);});
-  document.addEventListener('doke:in-app-notification',(event)=>{const payload=event.detail;if(!payload||payload.originTabId===TAB_ID)return;show(payload);});
-  document.addEventListener('DOMContentLoaded',()=>{syncGlobalBadges();flushDigest();window.setInterval(flushDigest,30000);});
+  const hydrateNotificationCenter = () => {
+    const center = getNotificationCenter();
+    const service = window.Doke?.services?.notifications;
+    if (!center || typeof service?.list !== 'function') {
+      center?.syncBadges?.();
+      return Promise.resolve(center?.getSnapshot?.() || null);
+    }
+    const fence = center.createFence?.();
+    return Promise.resolve(service.list({ dismissed: false, currentUser: true }))
+      .then((items) => center.reconcile((Array.isArray(items) ? items : []).filter(isForCurrentUser), fence ? { fence, completeSnapshot: true } : { completeSnapshot: true }))
+      .catch(() => {
+        center.setBadgeMetadata?.({ freshness: 'DEGRADED', sourceAuthority: 'DERIVED_PRESENTATION' });
+        return center.getSnapshot();
+      });
+  };
+  const applySynchronizedItems = (detail = {}) => {
+    const center = getNotificationCenter();
+    if (!center) return null;
+    const accountId = String(detail.accountId || '').trim().toLowerCase();
+    const currentId = String(getCurrentUser()?.id || '').trim().toLowerCase();
+    if (accountId && currentId && accountId !== currentId) return center.getSnapshot();
+    return center.reconcile((Array.isArray(detail.items) ? detail.items : []).filter(isForCurrentUser), {
+      completeSnapshot: detail.completeSnapshot !== false,
+      freshness: detail.freshness || 'UNKNOWN',
+      sourceAuthority: detail.sourceAuthority || 'DERIVED_PRESENTATION'
+    });
+  };
 
-  window.DokeInAppNotifications={publish,show,publishAction,recordActionResult,list:()=>readCenter().filter((item)=>isForCurrentUser(item)),markAsRead,dismiss,markAllAsRead(){const items=readCenter();items.forEach((item)=>{if(isForCurrentUser(item))item.read=true;});writeCenter(items);},getPreferences:readPrefs,setPreferences(next={}){return writePrefs({...readPrefs(),...next});},muteScope,unmuteScope,isDndActive,flushDigest,syncGlobalBadges};
+  window.addEventListener('storage', (event) => {
+    if (event.key === ACTION_KEY && event.newValue) {
+      const action = safeParse(event.newValue, null);
+      if (action && action.originTabId !== TAB_ID) {
+        document.dispatchEvent(new CustomEvent('doke:notification-action', { detail: action }));
+      }
+    }
+    if (event.key !== BUS_KEY || !event.newValue) return;
+    const payload = safeParse(event.newValue, null);
+    if (!payload || payload.originTabId === TAB_ID) return;
+    const stored = persist(payload);
+    show(stored);
+  });
+  document.addEventListener('doke:in-app-notification', (event) => {
+    const payload = event.detail;
+    if (!payload || payload.originTabId === TAB_ID) return;
+    show(payload);
+  });
+  document.addEventListener('doke:notifications-synced', (event) => {
+    applySynchronizedItems(event.detail || {});
+  });
+  document.addEventListener('doke:auth-session-change', () => {
+    getDeliveryManager()?.refreshAccount?.();
+    getToastManager()?.reset?.(getAccountKeys()[0] || 'anonymous');
+    getNotificationCenter()?.refreshAccount?.();
+    hydrateNotificationCenter();
+  });
+  document.addEventListener('DOMContentLoaded', () => {
+    configureToastManager();
+    hydrateNotificationCenter();
+    syncGlobalBadges();
+    flushDigest();
+    window.setInterval(flushDigest, 30000);
+  });
+
+  window.DokeInAppNotifications = {
+    publish,
+    show,
+    enqueueToast: show,
+    publishAction,
+    recordActionResult,
+    list: () => readCenter().filter((item) => isForCurrentUser(item)),
+    markAsRead,
+    dismiss,
+    markAllAsRead() {
+      const center = getNotificationCenter();
+      if (!center) return null;
+      readCenter()
+        .filter((item) => isForCurrentUser(item) && !item.read)
+        .forEach((item) => center.markRead(item.id));
+      return center.getSnapshot();
+    },
+    getPreferences,
+    setPreferences,
+    muteScope,
+    unmuteScope,
+    isDndActive,
+    flushDigest,
+    syncGlobalBadges,
+    hydrateNotificationCenter
+  };
 })();

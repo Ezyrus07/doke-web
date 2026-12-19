@@ -2,10 +2,10 @@
 <html lang="pt-BR">
 <head>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
-  <script src="assets/js/core/header-auth-surface-early.js?v=20260718-real-auth-only-v1"></script>
+  <script src="assets/js/core/header-auth-surface-early.js?v=20261212-old-review-removed-v1"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Doke | Base do site</title>
+  <title>Kontrat | Base do site</title>
   <script>
     document.documentElement.classList.add("home-index-root");
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
@@ -14,14 +14,22 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
-  <link rel="stylesheet" href="assets/css/core/index.css?v=20260719-full-home-skeleton-v1">
-  <link rel="stylesheet" href="assets/css/pages/app-shell.css?v=20260715-control-elevation-scope-v1">
-  <link rel="stylesheet" href="assets/css/pages/home.css?v=20260719-onboarding-no-flash-fix-v2">
+  <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
+  <link rel="stylesheet" href="assets/css/core/index.css?v=20261217-card-sem-seta-v1">
+  <link rel="stylesheet" href="assets/css/pages/app-shell.css?v=20261213-barra-v1">
+  <link rel="stylesheet" href="assets/css/pages/home.css?v=20261217-card-sem-seta-v1">
+  <link rel="stylesheet" href="assets/css/components/portfolio-post.css?v=20261217-worker-card-v1">
+  <link rel="stylesheet" href="assets/css/components/chat-composer.css?v=20261216-comentarios-v1">
+  <link rel="stylesheet" href="assets/css/components/publication-modal.css?v=20261216-compositor-v1">
+  <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
+  <meta name="application-name" content="Kontrat">
+  <meta property="og:site_name" content="Kontrat">
+<link rel="stylesheet" href="assets/css/components/chat-message-menu.css?v=20261213-menu-fechado-v1">
 </head>
 <body data-page="home" data-page-key="index" class="doke-app-shell-page app-shell-page internal-shell-page shell-home home-index-shell doke-flow doke-search-flow has-global-header">
-  <section class="doke-document-preloader" data-doke-document-preloader data-home-document-preloader aria-label="Carregando Doke" aria-hidden="false">
+  <section class="doke-document-preloader" data-doke-document-preloader data-home-document-preloader aria-label="Carregando Kontrat" aria-hidden="false">
     <div class="doke-document-preloader__mark">
-      <img class="doke-document-preloader__logo" src="assets/img/doke-logo-lockup.png" alt="Doke" decoding="async">
+      <img class="doke-document-preloader__logo" src="assets/img/kontrat-logo-lockup.png" alt="Kontrat" decoding="async">
     </div>
   </section>
   <div class="app-shell" data-shell-contract="app-shell">
@@ -52,7 +60,7 @@
                   <input id="desktop-quick-search" class="home-side-meta__search-input doke-input" type="text" name="q" placeholder="Buscar serviço" autocomplete="off">
                 </form>
                 <button class="home-side-meta__location" type="button" aria-label="Alterar localização">
-                  <span class="home-side-meta__location-text" data-topbar-location-value data-location-fallback="Belo Horizonte, MG">Belo Horizonte, MG</span>
+                  <span class="home-side-meta__location-text" data-topbar-location-value data-location-fallback="Adicionar endereço">Adicionar endereço</span>
                   <span class="home-side-meta__caret" aria-hidden="true"></span>
                 </button>
                 </div>
@@ -80,14 +88,14 @@
                 </button>
                 <div class="home-side-meta__profile-wrap">
                   <button class="home-side-meta__profile" type="button" data-mobile-home-menu-open data-home-profile-menu-toggle aria-label="Abrir menu da conta" aria-expanded="false" aria-haspopup="true">
-                    <span class="home-side-meta__avatar doke-avatar" data-mobile-home-menu-open role="button" tabindex="0">DK</span>
+                    <span class="home-side-meta__avatar doke-avatar" data-mobile-home-menu-open>K</span>
                     <span class="home-side-meta__identity">
                       <strong>Entrar</strong>
-                      <span>Conta Doke</span>
+                      <span>Conta Kontrat</span>
                     </span>
                   </button>
                   <div class="profile-dropdown profile-dropdown--home profile-dropdown--home-main doke-popover doke-menu" data-home-profile-menu hidden>
-                    <div class="profile-dropdown__header doke-popover">Conta Doke</div>
+                    <div class="profile-dropdown__header doke-popover">Conta Kontrat</div>
                     <div class="profile-dropdown__body doke-popover">
                       <a class="profile-dropdown__item doke-popover" href="meu-perfil.html">
                         <span class="profile-dropdown__icon doke-popover" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 19c1.2-3.2 3.7-4.8 7-4.8s5.8 1.6 7 4.8"></path></svg></span>
@@ -343,12 +351,6 @@
             </div>
             <div class="content-rail doke-scroll-rail home-media-rail home-media-rail--workers">
               <div class="short-videos__track" id="short-videos-track" data-rail-track data-list data-home-list="workers" data-list-kind="workers">
-                <article class="video-card video-card--one doke-card doke-worker-card doke-media-card" data-worker-trigger data-worker-id="vid-pintura" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Abrir worker: Dicas rápidas de pintura"></article>
-                <article class="video-card video-card--two doke-card doke-worker-card doke-media-card" data-worker-trigger data-worker-id="vid-cozinha" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Abrir worker: Reforma e marcenaria"></article>
-                <article class="video-card video-card--three doke-card doke-worker-card doke-media-card" data-worker-trigger data-worker-id="vid-eletrica" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Abrir worker: Dicas rápidas de elétrica"></article>
-                <article class="video-card video-card--four doke-card doke-worker-card doke-media-card" data-worker-trigger data-worker-id="vid-limpeza" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Abrir worker: Dicas rápidas de limpeza"></article>
-                <article class="video-card video-card--five doke-card doke-worker-card doke-media-card" data-worker-trigger data-worker-id="vid-manutencao" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Abrir worker: Manutenção rápida antes da vistoria"></article>
-                <article class="video-card video-card--six doke-card doke-worker-card doke-media-card" data-worker-trigger data-worker-id="vid-hidraulica" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Abrir worker: Ajuste hidráulico em bancada compacta"></article>
               </div>
             </div>
           </section>
@@ -358,85 +360,10 @@
               <div>
                 <h2 class="section-heading__title home-section-title" id="home-publications-title">Publicações em destaque</h2>
               </div>
-              <a class="section-heading__link" href="resultados.html?type=publications">Ver todas</a>
             </div>
 
             <div class="content-rail doke-scroll-rail home-media-rail home-media-rail--publications">
               <div class="publication-grid" id="home-publications-track" data-rail-track data-list data-home-list="publications" data-list-kind="publications" aria-label="Publicações em destaque">
-                <article class="publication-card publication-card--photo doke-card" data-before-after-trigger data-before-after-id="case-kitchen" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Abrir publicação: Cozinha com marcenaria sob medida">
-                  <div class="publication-card__media publication-card__media--kitchen">
-                    <span class="publication-card__type">
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8.2A2.2 2.2 0 0 1 6.7 6h2.1l1.1-1.5h4.2L15.2 6h2.1a2.2 2.2 0 0 1 2.2 2.2v8.6a2.2 2.2 0 0 1-2.2 2.2H6.7a2.2 2.2 0 0 1-2.2-2.2V8.2Z"></path><circle cx="12" cy="12.5" r="3.4"></circle></svg>
-                      Foto
-                    </span>
-                  </div>
-                  <div class="publication-card__content">
-                    <h3 class="publication-card__title">Cozinha com marcenaria sob medida</h3>
-                    <p class="publication-card__author">Por <a href="perfil.html">Studio Casa Viva</a></p>
-                    <div class="publication-card__actions" aria-label="Interações da publicação">
-                      <span class="publication-card__action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.6c0 5.4-8.8 10.2-8.8 10.2S3.2 14 3.2 8.6A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.4Z"></path></svg>142</span>
-                      <span class="publication-card__action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 11.5a7.3 7.3 0 0 1 7.6-7.1 7.3 7.3 0 0 1 7.6 7.1 7.3 7.3 0 0 1-7.6 7.1 8.7 8.7 0 0 1-2.9-.5L5 19.4l1.2-3.2a6.7 6.7 0 0 1-2-4.7Z"></path></svg>28</span>
-                      <span class="publication-card__action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h11A1.5 1.5 0 0 1 19 6v14l-7-4-7 4V6a1.5 1.5 0 0 1 1.5-1.5Z"></path></svg>36</span>
-                    </div>
-                  </div>
-                </article>
-
-                <article class="publication-card publication-card--video doke-card" data-before-after-trigger data-before-after-id="case-reforma" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Abrir publicação: Tour rápido da reforma">
-                  <div class="publication-card__media publication-card__media--living">
-                    <span class="publication-card__type">
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="13" height="13" rx="3"></rect><path d="m16.5 10 4-2.5v9l-4-2.5Z"></path></svg>
-                      Vídeo
-                    </span>
-                    <span class="publication-card__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 7 8 5-8 5V7Z"></path></svg></span>
-                  </div>
-                  <div class="publication-card__content">
-                    <h3 class="publication-card__title">Tour rápido da reforma</h3>
-                    <p class="publication-card__author">Por <a href="perfil.html">Renato Acabamentos</a></p>
-                    <div class="publication-card__actions" aria-label="Interações da publicação">
-                      <span class="publication-card__action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.6c0 5.4-8.8 10.2-8.8 10.2S3.2 14 3.2 8.6A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.4Z"></path></svg>98</span>
-                      <span class="publication-card__action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 11.5a7.3 7.3 0 0 1 7.6-7.1 7.3 7.3 0 0 1 7.6 7.1 7.3 7.3 0 0 1-7.6 7.1 8.7 8.7 0 0 1-2.9-.5L5 19.4l1.2-3.2a6.7 6.7 0 0 1-2-4.7Z"></path></svg>19</span>
-                      <span class="publication-card__action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h11A1.5 1.5 0 0 1 19 6v14l-7-4-7 4V6a1.5 1.5 0 0 1 1.5-1.5Z"></path></svg>22</span>
-                    </div>
-                  </div>
-                </article>
-
-                <article class="publication-card publication-card--before-after doke-card doke-media-card" data-before-after-trigger data-before-after-id="case-bathroom" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Abrir publicação: Banheiro revitalizado sem quebra-quebra">
-                  <div class="publication-card__media publication-card__comparison">
-                    <span class="publication-card__type publication-card__type--comparison">
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5h15v13h-15z"></path><path d="M12 5.5v13"></path></svg>
-                      Antes e depois
-                    </span>
-                    <div class="publication-card__half publication-card__half--before"><span>Antes</span></div>
-                    <div class="publication-card__half publication-card__half--after"><span>Depois</span></div>
-                  </div>
-                  <div class="publication-card__content">
-                    <h3 class="publication-card__title">Banheiro revitalizado sem quebra-quebra</h3>
-                    <p class="publication-card__author">Por <a href="perfil.html">Renato Acabamentos</a></p>
-                    <div class="publication-card__actions" aria-label="Interações da publicação">
-                      <span class="publication-card__action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.6c0 5.4-8.8 10.2-8.8 10.2S3.2 14 3.2 8.6A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.4Z"></path></svg>176</span>
-                      <span class="publication-card__action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 11.5a7.3 7.3 0 0 1 7.6-7.1 7.3 7.3 0 0 1 7.6 7.1 7.3 7.3 0 0 1-7.6 7.1 8.7 8.7 0 0 1-2.9-.5L5 19.4l1.2-3.2a6.7 6.7 0 0 1-2-4.7Z"></path></svg>31</span>
-                      <span class="publication-card__action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h11A1.5 1.5 0 0 1 19 6v14l-7-4-7 4V6a1.5 1.5 0 0 1 1.5-1.5Z"></path></svg>45</span>
-                    </div>
-                  </div>
-                </article>
-
-                <article class="publication-card publication-card--photo doke-card" data-before-after-trigger data-before-after-id="case-living-room" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Abrir publicação: Sala integrada com acabamento leve">
-                  <div class="publication-card__media publication-card__media--living">
-                    <span class="publication-card__type">
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8.2A2.2 2.2 0 0 1 6.7 6h2.1l1.1-1.5h4.2L15.2 6h2.1a2.2 2.2 0 0 1 2.2 2.2v8.6a2.2 2.2 0 0 1-2.2 2.2H6.7a2.2 2.2 0 0 1-2.2-2.2V8.2Z"></path><circle cx="12" cy="12.5" r="3.4"></circle></svg>
-                      Foto
-                    </span>
-                  </div>
-                  <div class="publication-card__content">
-                    <h3 class="publication-card__title">Sala integrada com acabamento leve</h3>
-                    <p class="publication-card__author">Por <a href="perfil.html">Studio Casa Viva</a></p>
-                    <div class="publication-card__actions" aria-label="Interações da publicação">
-                      <span class="publication-card__action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.6c0 5.4-8.8 10.2-8.8 10.2S3.2 14 3.2 8.6A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.4Z"></path></svg>121</span>
-                      <span class="publication-card__action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 11.5a7.3 7.3 0 0 1 7.6-7.1 7.3 7.3 0 0 1 7.6 7.1 7.3 7.3 0 0 1-7.6 7.1 8.7 8.7 0 0 1-2.9-.5L5 19.4l1.2-3.2a6.7 6.7 0 0 1-2-4.7Z"></path></svg>24</span>
-                      <span class="publication-card__action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h11A1.5 1.5 0 0 1 19 6v14l-7-4-7 4V6a1.5 1.5 0 0 1 1.5-1.5Z"></path></svg>29</span>
-                    </div>
-                  </div>
-                </article>
               </div>
             </div>
           </section>
@@ -449,12 +376,12 @@
             </div>
             <div class="more-services__controls content-rail more-services__tabs-rail doke-scroll-rail">
               <div class="mini-tabs more-services__tabs-track" id="more-services-tabs-track" role="tablist" aria-label="Mais anúncios" data-chip-track>
-                <button class="mini-tab is-active doke-tab-pill" type="button">Para você</button>
-                <button class="mini-tab doke-tab-pill" type="button">Seguindo</button>
-                <button class="mini-tab doke-tab-pill" type="button">Bem avaliados</button>
-                <button class="mini-tab doke-tab-pill" type="button">Com garantia</button>
-                <button class="mini-tab doke-tab-pill" type="button">Disponíveis hoje</button>
-                <button class="mini-tab doke-tab-pill" type="button">Novos</button>
+                <button class="mini-tab is-active doke-tab-pill" type="button" data-more-services-intent="for-you" role="tab" aria-selected="true" tabindex="0">Para você</button>
+                <button class="mini-tab doke-tab-pill" type="button" data-more-services-intent="following" role="tab" aria-selected="false" tabindex="-1">Seguindo</button>
+                <button class="mini-tab doke-tab-pill" type="button" data-more-services-intent="top-rated" role="tab" aria-selected="false" tabindex="-1">Bem avaliados</button>
+                <button class="mini-tab doke-tab-pill" type="button" data-more-services-intent="guaranteed" role="tab" aria-selected="false" tabindex="-1">Com garantia</button>
+                <button class="mini-tab doke-tab-pill" type="button" data-more-services-intent="available-today" role="tab" aria-selected="false" tabindex="-1">Disponíveis hoje</button>
+                <button class="mini-tab doke-tab-pill" type="button" data-more-services-intent="newest" role="tab" aria-selected="false" tabindex="-1">Novos</button>
                 <button class="filter-toggle filter-toggle--icon-only" type="button" data-more-filters-toggle data-more-filters-source="tabs" aria-label="Abrir filtros" aria-expanded="false" aria-controls="more-filters-panel">
                   <span class="filter-toggle__icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24"><path d="M5 6.5h14"></path><path d="M5 12h14"></path><path d="M5 17.5h14"></path><circle cx="9" cy="6.5" r="1.75"></circle><circle cx="15" cy="12" r="1.75"></circle><circle cx="11" cy="17.5" r="1.75"></circle></svg>
@@ -486,11 +413,11 @@
                 <div class="more-filters__split-content">
                   <section class="more-filters__pane is-active doke-page-section" data-more-filters-section="quick">
                     <div class="more-filters__quick-toggles" data-chip-group data-mode="multi" aria-label="Filtros rápidos clicáveis">
-                      <button class="filter-chip is-active doke-chip" type="button">Com garantia</button>
-                      <button class="filter-chip doke-chip" type="button">Emergência</button>
+                      <button class="filter-chip doke-chip" type="button" aria-pressed="false">Com garantia</button>
+                      <button class="filter-chip doke-chip" type="button">Atendimento emergencial</button>
                       <button class="filter-chip doke-chip" type="button">Pix</button>
-                      <button class="filter-chip doke-chip" type="button">Online</button>
-                      <button class="filter-chip doke-chip" type="button">Hoje</button>
+                      <button class="filter-chip doke-chip" type="button">Online ou remoto</button>
+                      <button class="filter-chip doke-chip" type="button">Disponível hoje</button>
                     </div>
                   </section>
                   <section class="more-filters__pane doke-page-section" data-more-filters-section="service">
@@ -576,7 +503,7 @@
                     <div class="more-filters__location-card">
                       <div class="more-filters__location-top">
                         <span class="filter-field__label doke-label">Localização</span>
-                        <button class="more-filters__cep doke-btn doke-btn--ghost doke-btn--sm" type="button" data-home-cep-fill>Inserir CEP</button>
+                        <button class="more-filters__cep doke-btn doke-btn--ghost doke-btn--sm" type="button" data-home-cep-fill aria-haspopup="dialog" aria-expanded="false">Inserir CEP</button>
                       </div>
                       <div class="more-filters__location-grid doke-grid">
                         <label class="filter-field filter-field--compact doke-field" aria-label="Estado">
@@ -608,12 +535,17 @@
               </div>
             </div>
             </div>
+            <div class="doke-list-state doke-empty-state more-services__empty" data-list-empty hidden>
+              <span class="doke-list-state__icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></span>
+              <strong class="doke-list-state__title">Nenhum anúncio encontrado</strong>
+              <p class="doke-list-state__description" data-list-empty-message></p>
+            </div>
             <div class="content-rail more-services__cards-rail doke-scroll-rail">
             <div class="service-grid service-grid--compact doke-grid" data-more-services-grid data-more-services-limit="6" data-more-services-step="3" data-list data-home-list="more-services" data-list-kind="services-more">
               </div>
             </div>
-            <div class="more-services__load" data-more-services-load-host>
-              <button class="more-services__load-button doke-btn" type="button" data-more-services-load>Carregar mais</button>
+            <div class="more-services__load" data-more-services-load-host hidden>
+              <button class="more-services__load-button doke-btn" type="button" data-more-services-load hidden>Carregar mais</button>
             </div>
           </section>
 
@@ -623,124 +555,68 @@
               <div>
                 <h2 class="section-heading__title home-section-title" id="professional-showcase-title">Profissionais em destaque</h2>
               </div>
-              <a class="section-heading__link professional-showcase__view-all" href="resultados.html?type=professionals">Conhecer mais perfis</a>
+              <a class="section-heading__link professional-showcase__view-all" href="resultados.html?type=users">Conhecer mais perfis</a>
             </div>
 
             <div class="content-rail doke-scroll-rail professional-showcase__rail">
               <div class="professional-showcase__track" id="professional-showcase-track" data-rail-track data-list data-home-list="professionals" data-list-kind="professionals" aria-label="Profissionais em destaque">
-                <article class="professional-showcase-card professional-showcase-card--painter">
-                  <span class="professional-showcase-card__new-badge">Novo</span>
-                  <div class="professional-showcase-card__avatar-wrap">
-                    <img class="professional-showcase-card__avatar" src="https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=240" alt="Carlos Andrade">
-                  </div>
-                  <div class="professional-showcase-card__identity">
-                    <h3 class="professional-showcase-card__name">Carlos Andrade</h3>
-                    <p class="professional-showcase-card__summary"><strong>(4,9)</strong> · 128 avaliações</p>
-                    <p class="professional-showcase-card__role">Pintor residencial</p>
-                  </div>
-                  <div class="professional-showcase-card__actions">
-                    <a class="professional-showcase-card__cta doke-btn doke-btn--primary" href="perfil.html">Ver perfil</a>
-                  </div>
-                </article>
-
-                <article class="professional-showcase-card professional-showcase-card--cleaner">
-                  <div class="professional-showcase-card__avatar-wrap">
-                    <img class="professional-showcase-card__avatar" src="https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=240" alt="Elaine Santos">
-                  </div>
-                  <div class="professional-showcase-card__identity">
-                    <h3 class="professional-showcase-card__name">Elaine Santos</h3>
-                    <p class="professional-showcase-card__summary"><strong>(4,8)</strong> · 96 avaliações</p>
-                    <p class="professional-showcase-card__role">Diarista premium</p>
-                  </div>
-                  <div class="professional-showcase-card__actions">
-                    <a class="professional-showcase-card__cta doke-btn doke-btn--primary" href="perfil.html">Ver perfil</a>
-                  </div>
-                </article>
-
-                <article class="professional-showcase-card professional-showcase-card--electrician">
-                  <div class="professional-showcase-card__avatar-wrap">
-                    <img class="professional-showcase-card__avatar" src="https://images.pexels.com/photos/614810/pexels-photo-614810.jpeg?auto=compress&cs=tinysrgb&w=240" alt="Marcos Luz">
-                  </div>
-                  <div class="professional-showcase-card__identity">
-                    <h3 class="professional-showcase-card__name">Marcos Luz</h3>
-                    <p class="professional-showcase-card__summary"><strong>(4,8)</strong> · 88 avaliações</p>
-                    <p class="professional-showcase-card__role">Eletricista 24h</p>
-                  </div>
-                  <div class="professional-showcase-card__actions">
-                    <a class="professional-showcase-card__cta doke-btn doke-btn--primary" href="perfil.html">Ver perfil</a>
-                  </div>
-                </article>
-
-                <article class="professional-showcase-card professional-showcase-card--handyman">
-                  <div class="professional-showcase-card__avatar-wrap">
-                    <img class="professional-showcase-card__avatar" src="https://images.pexels.com/photos/8961438/pexels-photo-8961438.jpeg?auto=compress&cs=tinysrgb&w=240" alt="Rafael Lima">
-                  </div>
-                  <div class="professional-showcase-card__identity">
-                    <h3 class="professional-showcase-card__name">Rafael Lima</h3>
-                    <p class="professional-showcase-card__summary"><strong>(4,7)</strong> · 63 avaliações</p>
-                    <p class="professional-showcase-card__role">Encanador</p>
-                  </div>
-                  <div class="professional-showcase-card__actions">
-                    <a class="professional-showcase-card__cta doke-btn doke-btn--primary" href="perfil.html">Ver perfil</a>
-                  </div>
-                </article>
                             </div>
             </div>
           </section>
         </div>
 
 
-        <!-- Mobile bottom navigation is injected by assets/js/components/mobile-app-shell.js?v=20260701-navigation-registry-v1. -->
+        <!-- Mobile bottom navigation is injected by assets/js/components/mobile-app-shell.js?v=20261217-comunidades-v1 -->
 
         <footer class="home-footer" aria-labelledby="footer-title">
           <div class="home-footer__grid doke-grid">
             <div class="home-footer__brand">
-              <img class="home-footer__logo" src="assets/img/doke-logo-lockup.png" alt="Doke">
+              <img class="home-footer__logo" src="assets/img/kontrat-logo-lockup.png" alt="Kontrat">
               <p class="home-footer__text" id="footer-title">Conectando pessoas aos profissionais certos com mais confiança, agilidade e prova real de resultado.</p>
-              <a class="home-footer__cta doke-btn" href="#">Anunciar serviço</a>
+              <a class="home-footer__cta doke-btn" href="anunciar-servico.html">Anunciar serviço</a>
             </div>
             <div>
               <h3 class="home-footer__title">Navegação</h3>
               <ul class="home-footer__list doke-list">
-                <li><a class="home-footer__link" href="#">Início</a></li>
-                <li><a class="home-footer__link" href="#">Pedidos</a></li>
-                <li><a class="home-footer__link" href="#">Mensagens</a></li>
-                <li><a class="home-footer__link" href="#">Comunidades</a></li>
+                <li><a class="home-footer__link" href="index.html">Início</a></li>
+                <li><a class="home-footer__link" href="pedidos.html">Pedidos</a></li>
+                <li><a class="home-footer__link" href="mensagens.html">Mensagens</a></li>
+                <li><a class="home-footer__link" href="comunidade.html">Comunidades</a></li>
               </ul>
             </div>
             <div>
               <h3 class="home-footer__title">Suporte</h3>
               <ul class="home-footer__list doke-list">
-                <li><a class="home-footer__link" href="#">Central de ajuda</a></li>
-                <li><a class="home-footer__link" href="#">Como funciona</a></li>
-                <li><a class="home-footer__link" href="#">Segurança</a></li>
-                <li><a class="home-footer__link" href="#">Fale conosco</a></li>
+                <li><a class="home-footer__link" href="ajuda.html">Central de ajuda</a></li>
+                <li><a class="home-footer__link" href="ajuda.html">Como funciona</a></li>
+                <li><a class="home-footer__link" href="ajuda.html">Segurança</a></li>
+                <li><a class="home-footer__link" href="ajuda.html">Fale conosco</a></li>
               </ul>
             </div>
             <div>
               <h3 class="home-footer__title">Profissionais</h3>
               <ul class="home-footer__list doke-list">
-                <li><a class="home-footer__link" href="#">Seja profissional no Doke</a></li>
-                <li><a class="home-footer__link" href="#">Planos</a></li>
-                <li><a class="home-footer__link" href="#">Benefícios</a></li>
-                <li><a class="home-footer__link" href="#">Dicas para vender mais</a></li>
+                <li><a class="home-footer__link" href="tornar-profissional.html">Seja profissional no Kontrat</a></li>
+                <li><span class="home-footer__link" aria-disabled="true" title="Em breve">Planos</span></li>
+                <li><span class="home-footer__link" aria-disabled="true" title="Em breve">Benefícios</span></li>
+                <li><span class="home-footer__link" aria-disabled="true" title="Em breve">Dicas para vender mais</span></li>
               </ul>
             </div>
             <div>
               <h3 class="home-footer__title">Acompanhe</h3>
               <ul class="home-footer__list doke-list">
-                <li><a class="home-footer__link" href="#">Instagram</a></li>
-                <li><a class="home-footer__link" href="#">WhatsApp</a></li>
-                <li><a class="home-footer__link" href="#">E-mail</a></li>
-                <li><a class="home-footer__link" href="#">Privacidade</a></li>
+                <li><span class="home-footer__link" aria-disabled="true" title="Em breve">Instagram</span></li>
+                <li><span class="home-footer__link" aria-disabled="true" title="Em breve">WhatsApp</span></li>
+                <li><span class="home-footer__link" aria-disabled="true" title="Em breve">E-mail</span></li>
+                <li><span class="home-footer__link" aria-disabled="true" title="Em breve">Privacidade</span></li>
               </ul>
             </div>
           </div>
           <div class="home-footer__bottom">
-            <span>© Doke 2026. Todos os direitos reservados.</span>
+            <span>© Kontrat 2026. Todos os direitos reservados.</span>
             <div class="home-footer__bottom-links">
-              <a class="home-footer__link" href="#">Termos de uso</a>
-              <a class="home-footer__link" href="#">Privacidade</a>
+              <span class="home-footer__link" aria-disabled="true" title="Em breve">Termos de uso</span>
+              <span class="home-footer__link" aria-disabled="true" title="Em breve">Privacidade</span>
             </div>
           </div>
         </footer>
@@ -753,128 +629,49 @@
 
 
   <div class="home-location-popover doke-popover" data-home-location-menu hidden>
-    <div class="home-location-popover__panel doke-popover">
-      <div class="home-location-popover__header doke-popover">
-        <div>
-          <span class="home-location-popover__eyebrow doke-popover">Localização</span>
-          <strong>Endereços salvos</strong>
-        </div>
-        <button class="home-location-popover__close doke-popover doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-home-location-close aria-label="Fechar seleção de endereço">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6 6l12 12"></path>
-            <path d="M18 6 6 18"></path>
-          </svg>
-        </button>
-      </div>
+    <div class="home-location-popover__panel doke-popover doke-menu-surface" role="group" aria-label="Endereços salvos">
       <div class="home-location-popover__content doke-popover" data-home-location-content></div>
       <div class="home-location-popover__footer doke-popover" data-home-location-footer>
-        <button class="home-location-popover__action doke-popover doke-btn" type="button" data-home-location-add>
+        <button class="home-location-popover__action doke-popover doke-chat-menu__item" type="button" data-home-location-add>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 5v14"></path>
             <path d="M5 12h14"></path>
           </svg>
-          <span>Belo Horizonte, MG</span>
+          <span>Adicionar endereço</span>
         </button>
       </div>
     </div>
   </div>
 
-  <div class="ui-modal doke-overlay doke-overlay--modal" data-ui-modal hidden>
-    <div class="ui-modal__backdrop doke-overlay__backdrop" data-ui-modal-close></div>
-    <div class="ui-modal__dialog doke-modal doke-overlay__surface doke-modal-surface doke-modal-surface--compact" role="dialog" aria-modal="true" aria-labelledby="ui-modal-title">
-      <div class="ui-modal__header doke-overlay__header doke-modal-header">
-        <span class="ui-modal__eyebrow doke-modal-eyebrow">Localização</span>
-<h3 class="ui-modal__title doke-modal-title" id="ui-modal-title" data-ui-modal-title>Inserir CEP</h3>
-        <p class="ui-modal__text doke-modal-description" data-ui-modal-text>Digite o CEP para preencher estado, cidade e bairro automaticamente.</p>
+<dialog class="doke-system-dialog" data-home-address-modal aria-labelledby="home-address-title">
+    <form class="doke-system-dialog__surface doke-system-dialog__surface--wide" method="dialog" data-home-address-form>
+      <header class="doke-system-dialog__header">
+        <h2 class="doke-system-dialog__title" id="home-address-title">Seu endereço</h2>
+        <button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-home-address-close aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg></button>
+      </header>
+      <p class="doke-system-dialog__message">Usado nas buscas e nos seus pedidos.</p>
+      <label class="doke-system-dialog__field doke-field doke-modal-field"><span>CEP</span><input class="doke-input" type="text" name="cep" inputmode="numeric" maxlength="9" placeholder="Preenche o resto" autocomplete="postal-code"></label>
+      <div class="doke-system-dialog__row">
+        <label class="doke-system-dialog__field doke-field doke-modal-field"><span>Título do endereço</span><input class="doke-input" type="text" name="titulo" placeholder="Ex: Casa, escritório, loja" required></label>
+        <label class="doke-system-dialog__field doke-field doke-modal-field"><span>Número</span><input class="doke-input" type="text" name="numero" placeholder="Ex: 120" required></label>
       </div>
-      <label class="ui-modal__field doke-field doke-modal-field" data-ui-modal-field>
-        <span class="ui-modal__label doke-label" data-ui-modal-label>CEP</span>
-        <input class="ui-modal__input doke-input" type="text" inputmode="numeric" placeholder="30140-071" data-ui-modal-input>
-      </label>
-      <div class="ui-modal__actions doke-overlay__actions doke-modal-actions">
-        <button class="ui-modal__button doke-btn" type="button" data-ui-modal-cancel>Cancelar</button>
-        <button class="ui-modal__button ui-modal__button--primary doke-btn doke-btn--primary" type="button" data-ui-modal-confirm data-action-state="idle" data-action-loading-label="Confirmando" aria-busy="false">Confirmar</button>
+      <div class="doke-system-dialog__row">
+        <label class="doke-system-dialog__field doke-field doke-modal-field"><span>Rua ou avenida</span><input class="doke-input" type="text" name="rua" placeholder="Ex: Rua das Acácias" required></label>
+        <label class="doke-system-dialog__field doke-field doke-modal-field"><span>Bairro</span><input class="doke-input" type="text" name="bairro" placeholder="Ex: Savassi" required></label>
       </div>
-    </div>
-  </div>
-<dialog class="home-address-modal doke-native-overlay" data-home-address-modal>
-    <form class="home-address-modal__dialog doke-modal doke-overlay__surface doke-modal-surface doke-modal-surface--form" method="dialog" data-home-address-form>
-      <div class="home-address-modal__head surface-modal__hero doke-overlay__header doke-modal-header">
-        <div class="surface-modal__intro">
-          <span class="home-address-modal__eyebrow">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 21s7-6.6 7-12a7 7 0 1 0-14 0c0 5.4 7 12 7 12Z"></path>
-              <circle cx="12" cy="9" r="2.4"></circle>
-            </svg>
-            <span>Localização</span>
-          </span>
-          <h2>Belo Horizonte, MG</h2>
-          <p>Cadastre o endereço usado nas buscas e nos próximos fluxos do Doke.</p>
-        </div>
-        <button class="home-address-modal__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-home-address-close aria-label="Fechar">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>
-        </button>
+      <div class="doke-system-dialog__row">
+        <label class="doke-system-dialog__field doke-field doke-modal-field"><span>Cidade</span><input class="doke-input" type="text" name="cidade" placeholder="Ex: Belo Horizonte" required></label>
+        <label class="doke-system-dialog__field doke-field doke-modal-field"><span>UF</span><input class="doke-input" type="text" name="uf" placeholder="MG" maxlength="2" required></label>
       </div>
-
-      <div class="home-address-modal__body doke-overlay__body doke-modal-body">
-        <div class="home-address-modal__grid home-address-modal__grid--2 doke-grid">
-          <label class="home-address-modal__field doke-field doke-modal-field">
-            <span>Título do endereço</span>
-            <input class="doke-input" type="text" name="titulo" placeholder="Ex: Casa, escritório, loja" required>
-          </label>
-          <label class="home-address-modal__field home-address-modal__field--sm doke-field doke-modal-field">
-            <span>Número</span>
-            <input class="doke-input" type="text" name="numero" placeholder="Ex: 120" required>
-          </label>
-        </div>
-
-        <div class="home-address-modal__grid home-address-modal__grid--2 doke-grid">
-          <label class="home-address-modal__field doke-field doke-modal-field">
-            <span>Rua ou avenida</span>
-            <input class="doke-input" type="text" name="rua" placeholder="Ex: Rua das Acácias" required>
-          </label>
-          <label class="home-address-modal__field doke-field doke-modal-field">
-            <span>Bairro</span>
-            <input class="doke-input" type="text" name="bairro" placeholder="Ex: Savassi" required>
-          </label>
-        </div>
-
-        <div class="home-address-modal__grid home-address-modal__grid--3 doke-grid">
-          <label class="home-address-modal__field doke-field doke-modal-field">
-            <span>Cidade</span>
-            <input class="doke-input" type="text" name="cidade" placeholder="Ex: Belo Horizonte" required>
-          </label>
-          <label class="home-address-modal__field home-address-modal__field--sm doke-field doke-modal-field">
-            <span>UF</span>
-            <input class="doke-input" type="text" name="uf" placeholder="MG" maxlength="2" required>
-          </label>
-          <label class="home-address-modal__field doke-field doke-modal-field">
-            <span>Complemento</span>
-            <input class="doke-input" type="text" name="complemento" placeholder="Apto, sala, bloco, portaria">
-          </label>
-        </div>
-
-        <div class="home-address-modal__grid home-address-modal__grid--2 doke-grid">
-          <label class="home-address-modal__field doke-field doke-modal-field">
-            <span>Ponto de referência</span>
-            <input class="doke-input" type="text" name="referencia" placeholder="Ex: próximo à praça">
-          </label>
-          <label class="home-address-modal__check">
-            <input class="doke-checkbox" type="checkbox" name="padrao" checked>
-            <span class="home-address-modal__checkmark" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <path d="M5 12.5 9.2 17 19 7.5"></path>
-              </svg>
-            </span>
-            <span>Usar como padrão</span>
-          </label>
-        </div>
+      <div class="doke-system-dialog__row">
+        <label class="doke-system-dialog__field doke-field doke-modal-field"><span>Complemento</span><input class="doke-input" type="text" name="complemento" placeholder="Apto, sala, bloco"></label>
+        <label class="doke-system-dialog__field doke-field doke-modal-field"><span>Ponto de referência</span><input class="doke-input" type="text" name="referencia" placeholder="Ex: próximo à praça"></label>
       </div>
-
-      <div class="home-address-modal__actions doke-overlay__actions doke-modal-actions">
-        <button class="home-address-modal__button home-address-modal__button--ghost doke-btn doke-btn--ghost" type="button" data-home-address-close>Cancelar</button>
-        <button class="home-address-modal__button home-address-modal__button--primary doke-btn doke-btn--primary" type="submit" data-action-state="idle" data-action-loading-label="Salvando endereço...">Salvar endereço</button>
-      </div>
+      <label class="doke-system-dialog__check"><input class="doke-checkbox" type="checkbox" name="padrao" checked><span>Usar como padrão</span></label>
+      <footer class="doke-system-dialog__actions">
+        <button class="doke-btn doke-btn--secondary" type="button" data-home-address-close>Cancelar</button>
+        <button class="doke-btn doke-btn--primary" type="submit" data-action-state="idle" data-action-loading-label="Salvando endereço...">Salvar endereço</button>
+      </footer>
     </form>
   </dialog>
 
@@ -912,7 +709,7 @@
 
 
 
-  <section class="before-after-preview doke-worker-card doke-media-card doke-card doke-page-section doke-overlay doke-overlay--media" data-before-after-preview hidden aria-hidden="true">
+  <section class="before-after-preview doke-media-card doke-card doke-page-section doke-overlay doke-overlay--media" data-before-after-preview hidden aria-hidden="true">
     <div class="before-after-preview__scrim doke-overlay__backdrop" data-before-after-close></div>
 
     <div class="before-after-preview__dialog doke-overlay__surface doke-modal-surface doke-modal-surface--media" role="dialog" aria-modal="true" aria-label="Detalhes do caso antes e depois">
@@ -1011,7 +808,7 @@
           <div class="before-after-preview__comments-list doke-list" data-before-after-comments-list></div>
 
           <div class="before-after-preview__comment-input">
-            <span class="before-after-preview__mini-avatar doke-avatar">DK</span>
+            <span class="before-after-preview__mini-avatar doke-avatar" aria-hidden="true">K</span>
             <input class="doke-input" type="text" placeholder="Adicionar comentário..." aria-label="Adicionar comentário">
           </div>
         </aside>
@@ -1019,51 +816,28 @@
     </div>
   </section>
 
-  <section class="worker-preview doke-worker-card doke-media-card doke-card doke-page-section doke-overlay doke-overlay--media" data-worker-preview hidden aria-hidden="true">
-    <div class="worker-preview__scrim doke-overlay__backdrop"></div>
 
-    <button class="worker-preview__close worker-preview__close--fixed doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-worker-preview-close aria-label="Fechar workers">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M6 6l12 12M18 6 6 18"></path>
-      </svg>
-    </button>
-
-    <div class="worker-preview__stage doke-overlay__surface doke-modal-surface doke-modal-surface--media" role="dialog" aria-modal="true" aria-label="Vídeos de profissionais">
-      <aside class="worker-preview__comments" id="worker-preview-comments-panel" data-worker-preview-comments aria-label="Comentários do worker">
-        <div class="worker-preview__comments-head">
-          <span class="worker-preview__comments-count" data-worker-preview-comment-count>255 comentários</span>
-          <button class="publication-comments-toggle doke-icon-btn doke-icon-btn--flat" type="button" data-worker-preview-comments-toggle aria-label="Ocultar comentários" aria-expanded="true" aria-controls="worker-preview-comments-panel">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
-          </button>
-        </div>
-
-        <div class="worker-preview__comments-list doke-list" data-worker-preview-comments-list></div>
-
-        <div class="worker-preview__comment-input">
-          <span class="worker-preview__mini-avatar doke-avatar">DK</span>
-          <input class="doke-input" type="text" placeholder="Adicionar comentário..." aria-label="Adicionar comentário">
-        </div>
-      </aside>
-
-      <div class="worker-preview__feed" data-worker-preview-feed aria-label="Feed vertical de workers"></div>
-
-      <div class="worker-preview__scroll-hint" aria-hidden="true">
-        <span>Role para o próximo vídeo</span>
-      </div>
-    </div>
-  </section>
-
-  <section class="doke-overlay account-onboarding" data-account-onboarding data-onboarding-visibility="pending" hidden aria-hidden="true">
-    <div class="doke-overlay__backdrop" aria-hidden="true"></div>
-    <form class="doke-overlay__surface doke-modal-surface doke-modal-surface--form account-onboarding__surface" data-account-onboarding-form role="dialog" aria-modal="true" aria-labelledby="account-onboarding-title">
-      <header class="doke-overlay__header doke-modal-header account-onboarding__header">
-        <span class="doke-overlay__eyebrow doke-modal-eyebrow">Configuração rápida</span>
-        <h2 class="doke-overlay__title doke-modal-title" id="account-onboarding-title">Onde você está?</h2>
-        <p class="doke-overlay__text doke-modal-description">Informe seu CEP e preenchemos sua cidade automaticamente. Leva poucos segundos.</p>
+  <dialog class="doke-system-dialog" data-professional-welcome aria-labelledby="professional-welcome-title" aria-describedby="professional-welcome-message">
+    <form class="doke-system-dialog__surface" method="dialog">
+      <header class="doke-system-dialog__header">
+        <h2 class="doke-system-dialog__title" id="professional-welcome-title">Parabéns! Você já é profissional na Kontrat</h2>
+        <button class="doke-close-button doke-icon-btn doke-icon-btn--flat" value="dismiss" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
       </header>
-      <div class="doke-overlay__body doke-modal-body account-onboarding__body">
+      <p class="doke-system-dialog__message" id="professional-welcome-message">Sua verificação foi aprovada. Agora você pode publicar seus serviços.</p>
+      <footer class="doke-system-dialog__actions">
+        <button class="doke-btn doke-btn--tonal" value="dismiss" autofocus>Agora não</button>
+        <button class="doke-btn doke-btn--primary" value="publish">Anunciar meu serviço</button>
+      </footer>
+    </form>
+  </dialog>
+  <section class="doke-system-dialog account-onboarding" data-account-onboarding data-onboarding-visibility="pending" hidden aria-hidden="true">
+    <div class="doke-system-dialog__backdrop" aria-hidden="true"></div>
+    <form class="doke-system-dialog__surface doke-system-dialog__surface--wide" data-account-onboarding-form role="dialog" aria-modal="true" aria-labelledby="account-onboarding-title">
+      <header class="doke-system-dialog__header"><h2 class="doke-system-dialog__title" id="account-onboarding-title">Onde você está?</h2></header>
+      <p class="doke-system-dialog__message">Informe seu CEP para preencher sua cidade.</p>
+      <div class="account-onboarding__body">
         <div class="account-onboarding__postal-row">
-          <label class="doke-modal-field account-onboarding__postal-field">
+          <label class="doke-system-dialog__field doke-field doke-modal-field">
             <span>CEP</span>
             <input class="doke-input" name="postalCode" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" aria-describedby="account-onboarding-postal-help" required>
           </label>
@@ -1082,21 +856,21 @@
         <details class="account-onboarding__optional" data-account-onboarding-optional>
           <summary>Adicionar bio e interesses <span>opcional</span></summary>
           <div class="account-onboarding__optional-fields">
-            <label class="doke-modal-field doke-modal-field--wide"><span>Sobre você</span><textarea class="doke-textarea" name="bio" rows="3" maxlength="500" placeholder="Conte algo breve sobre você"></textarea></label>
-            <label class="doke-modal-field doke-modal-field--wide"><span>Interesses</span><input class="doke-input" name="interests" type="text" placeholder="Ex.: tecnologia, casa, design"></label>
+            <label class="doke-system-dialog__field doke-field doke-modal-field doke-system-dialog__field--wide"><span>Sobre você</span><textarea class="doke-textarea" name="bio" rows="3" maxlength="500" placeholder="Conte algo breve sobre você"></textarea></label>
+            <label class="doke-system-dialog__field doke-field doke-modal-field doke-system-dialog__field--wide"><span>Interesses</span><input class="doke-input" name="interests" type="text" placeholder="Ex.: tecnologia, casa, design"></label>
           </div>
         </details>
 
         <p class="doke-state-region account-onboarding__feedback" data-account-onboarding-feedback role="status" aria-live="polite" hidden></p>
       </div>
-      <footer class="doke-overlay__actions doke-modal-actions account-onboarding__actions">
-        <button class="doke-btn doke-btn--ghost" type="button" data-account-onboarding-skip>Concluir sem extras</button>
+      <footer class="doke-system-dialog__actions account-onboarding__actions">
+        <button class="doke-btn doke-btn--tonal" type="button" data-account-onboarding-skip>Concluir sem extras</button>
         <button class="doke-btn doke-btn--primary" type="submit" data-account-onboarding-submit>Salvar e continuar</button>
       </footer>
     </form>
   </section>
 
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lucide@latest" data-doke-script="optional" async></script>
   <script>
     window.DokeLoadSupabaseSdk = function DokeLoadSupabaseSdk() {
       if (window.supabase && typeof window.supabase.createClient === 'function') {
@@ -1129,66 +903,87 @@
   <script src="assets/js/core/feature-flags.js?v=20260501-stage32-runtime-flags" defer></script>
   <script src="assets/js/core/rollout-guard.js?v=20260501-stage32-runtime-flags" defer></script>
 
-  <script src="assets/js/core/navigation-registry.js?v=20260701-navigation-registry-v1"></script>
-  <script src="assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1" defer></script>
-  <script src="assets/js/core/app.js?v=20260719-notification-live-sync-v1" defer></script>
-  <script src="assets/js/components/operational-event-toast.js?v=20260702-sidebar-quick-alert-flow-v1" defer></script>
-  <script src="assets/js/core/page-hydration.js?v=20260717-professional-service-lifecycle-v1" defer></script>
-  <script src="assets/js/core/stable-shell-router.js?v=20260721-profile-atomic-route-v1" defer></script>
-  <script src="assets/js/repositories/services-repository.js?v=20260720-moderation-flow-v1"></script>
-  <script src="assets/js/services/services-service.js?v=20260720-moderation-flow-v1"></script>
-  <script src="assets/js/components/public-service-card.js?v=20260719-provider-handle-footer-v1"></script>
-  <script src="assets/js/pages/home/public-services.js?v=20260719-home-render-before-reveal-v1"></script>
-  <script src="assets/js/pages/search-data.js?v=20260505-publications-home-v2"></script>
-<script src="assets/js/pages/home/filters.js?v=20260506-home-filters-v23"></script>
+  <script src="assets/js/core/navigation-registry.js?v=20261213-lupa-v1"></script>
+  <script src="assets/js/core/navigation-lifecycle.js?v=20261215-admin-workspace-v1" defer></script>
+  <script src="assets/js/core/app.js?v=20261217-card-limpo-v1" defer></script>
+  <script src="assets/js/components/operational-event-toast.js?v=20261214-marca-v2" defer></script>
+  <script src="assets/js/core/page-hydration.js?v=20261212-old-review-removed-v1" defer></script>
+  <script src="assets/js/core/stable-shell-router.js?v=20261215-admin-workspace-v1" defer></script>
+  <script src="assets/js/repositories/services-repository.js?v=20261214-marca-v2"></script>
+  <script src="assets/js/services/services-service.js?v=20261214-marca-v2"></script>
+  <script src="assets/js/repositories/favorites-repository.js?v=20260728-search-a03-v1"></script>
+  <script src="assets/js/services/favorites-service.js?v=20260728-search-a03-v1"></script>
+  <script src="assets/js/components/service-favorites-controller.js?v=20260728-search-a03-v1"></script>
+  <script src="assets/js/components/public-service-card.js?v=20261217-card-sem-seta-v1"></script>
+  <script src="assets/js/pages/home/public-services.js?v=20261208-favorites-visibility-v1"></script>
+  <script src="assets/js/pages/search-data.js?v=20261218-busca-v2"></script>
+<script src="assets/js/pages/home/filters.js?v=20261214-cep-v1"></script>
   <script src="assets/js/pages/home/search.js"></script>
-  <script src="assets/js/pages/home/before-after.js?v=20260628-route-scroll-v1"></script>
-  <script src="assets/js/pages/home/workers.js?v=20260628-route-scroll-v1"></script>
-  <script src="assets/js/pages/home.js?v=20260719-onboarding-no-flash-v1"></script>
+  <script src="assets/js/components/publication-viewer.js?v=20261215-modal-v1"></script>
+  <script defer src="assets/js/repositories/professional-portfolio-repository.js?v=20261217-curtidos-v1"></script>
+  <script defer src="assets/js/ui/system-dialog.js?v=20261216-comentarios-v1"></script>
+  <script defer src="assets/js/repositories/publication-comments-repository.js?v=20261217-curtidos-v1"></script>
+  <script defer src="assets/js/components/comment-panel.js?v=20261216-modal-skeleton-v1"></script>
+  <script defer src="assets/js/components/publication-modal.js?v=20261217-worker-autor-v1"></script>
+  <script defer src="assets/js/pages/profile/professional-portfolio.js?v=20261217-worker-card-v1"></script>
+  <script defer src="assets/js/pages/home/publications.js?v=20261217-workers-v1"></script>
+  <script src="assets/js/pages/home/before-after.js?v=20261215-modal-v1"></script>
+  <script src="assets/js/pages/home/workers.js?v=20261217-worker-autor-v1"></script>
+  <script src="assets/js/pages/home/rail-scroll-state.js?v=20260807-ux-home-003-v1"></script>
+  <script src="assets/js/pages/home/rail-scroll-controller.js?v=20260807-ux-home-003-v1"></script>
+  <script src="assets/js/components/cep-dialog.js?v=20261214-cep-v1"></script>
+  <script src="assets/js/pages/home.js?v=20261215-boas-vindas-home-v1"></script>
   <script src="assets/js/services/mock-data-boundary.js?v=20260511-data-ready-v1" defer></script>
   <script src="assets/js/services/repository-boundary.js?v=20260511-data-ready-v1" defer></script>
   <script src="assets/js/services/mock-repository-provider.js?v=20260511-data-ready-v1" defer></script>
   <script src="assets/js/services/page-data-orchestrator.js?v=20260628-swr-v1" defer></script>
   <script src="assets/js/core/list-state.js?v=20260511-data-ready-v1" defer></script>
+  <script src="assets/js/repositories/follows-repository.js?v=20261217-destaques-v1" defer></script>
+  <script src="assets/js/components/professional-card.js?v=20261217-destaques-v1" defer></script>
+  <script src="assets/js/pages/home/featured-professionals.js?v=20261217-destaques-v1" defer></script>
+  <script src="assets/js/pages/home/more-services-state.js?v=20261217-seguir-v1" defer></script>
+  <script src="assets/js/pages/home/more-services-surface.js?v=20261217-destaques-v1" defer></script>
   <script src="assets/js/core/experience-runtime.js?v=20260711-marketplace-v1" defer></script>
   <script src="assets/js/core/navigation-prefetch.js?v=20260711-marketplace-v1" defer></script>
   <script src="assets/js/pages/marketplace-experience.js?v=20260711-marketplace-v1" defer></script>
-  <script src="assets/js/pages/index-data-controller.js?v=20260719-home-render-before-reveal-v1" defer></script>
-  <script src="assets/js/pages/search-results.js?v=20260718-seller-identity-v1"></script>
+  <script src="assets/js/pages/home/rail-state.js?v=20260806-ux-home-001-v1" defer></script>
   <script src="assets/js/pages/home/filter-route.js?v=20260427-v26-filter-route"></script>
   <script src="assets/js/ui/responsive-interaction-guard.js?v=20260531-tablet-runtime-cutoff-v1"></script>
   <script>window.lucide?.createIcons();</script>
 
   <script src="assets/js/ui/mobile-drawer.js" defer></script>
-  <script src="assets/js/ui/mobile-drawer-standard.js?v=20260701-drawer-detail-contract-v1"></script>
+  <script src="assets/js/ui/mobile-drawer-standard.js?v=20261216-admin-celular-v1"></script>
   <script src="assets/js/ui/mobile-interaction-standard.js?v=20260428-v1-runtime"></script>
   <script src="assets/js/ui/mobile-overlay-system.js?v=20260531-tablet-runtime-cutoff-v1"></script>
   <script src="assets/js/core/app-state.js?v=20260501-auth-session-v1" defer></script>
   <script src="assets/js/state/state-contracts.js?v=20260512-state-contracts-v1" defer></script>
   <script src="assets/js/core/permissions.js?v=20260501-auth-session-v1" defer></script>
-  <script src="assets/js/core/session.js?v=20260501-auth-session-v1" defer></script>
-  <script src="assets/js/repositories/users-repository.js?v=20260717-professional-activation-v2" defer></script>
-  <script src="assets/js/services/auth-service.js?v=20260501-auth-session-v1" defer></script>
+  <script src="assets/js/core/session.js?v=20261214-marca-v2" defer></script>
+  <script src="assets/js/repositories/users-repository.js?v=20261214-marca-v2" defer></script>
+  <script src="assets/js/services/auth-service.js?v=20261214-marca-v2" defer></script>
   <script src="assets/js/services/mock-data-service.js?v=20260628-swr-v1" defer></script>
-  <script src="assets/js/services/profile-service.js?v=20260712-account-profile-v1" defer></script>
+  <script src="assets/js/services/profile-service.js?v=20261214-marca-v2" defer></script>
   <script src="assets/js/services/onboarding-service.js?v=20260719-remote-state-v2" defer></script>
+  <script src="assets/js/services/postal-code-service.js?v=20261214-endereco-v1" defer></script>
   <script src="assets/js/services/search-service.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/services/order-service.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/services/community-service.js?v=20260501-stage31-domain-services" defer></script>
-  <script src="assets/js/repositories/notifications-repository.js?v=20260719-live-sync-poll-v1" defer></script>
-  <script src="assets/js/services/notification-service.js?v=20260501-stage31-domain-services" defer></script>
+  <script src="assets/js/core/notification-event.js?v=20260808-ux-notif-002-v1" defer></script>
+  <script src="assets/js/repositories/notifications-repository.js?v=20261210-reference-limit-v1" defer></script>
+  <script src="assets/js/services/notification-service.js?v=20261214-marca-v2" defer></script>
   <script src="assets/js/services/domain-data-service.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/controllers/controller-data.js?v=20260501-stage32-runtime-flags" defer></script>
   <script src="assets/js/core/dom.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/core/events.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/core/view-state.js?v=20260501-stage31-domain-services" defer></script>
-  <script src="assets/js/core/page-bootstrap.js?v=20260501-stage32-runtime-flags" defer></script>
-  <script src="assets/js/controllers/page-controller-registry.js?v=20260501-stage31-domain-services" defer></script>
+  <script src="assets/js/core/page-bootstrap.js?v=20261215-admin-workspace-v1" defer></script>
+  <script src="assets/js/pages/index-data-controller.js?v=20261205-home-results-loading-r1" defer></script>
+  <script src="assets/js/controllers/page-controller-registry.js?v=20261214-marca-v2" defer></script>
   <script src="assets/js/controllers/index-controller.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/controllers/controller-bootstrap.js?v=20260501-stage32-runtime-flags" defer></script>
-  <script src="assets/js/components/mobile-app-shell.js?v=20260701-navigation-registry-v1" defer></script>
-    <script src="assets/js/components/ad-card-interactions.js?v=20260719-canonical-service-route-v1" defer></script>
-  <script src="assets/js/pages/home/mobile-interaction-contract.js?v=20260506-v23"></script>
+  <script src="assets/js/components/mobile-app-shell.js?v=20261217-comunidades-v1" defer></script>
+    <script src="assets/js/components/ad-card-interactions.js?v=20261217-card-limpo-v1" defer></script>
+  <script src="assets/js/pages/home/mobile-interaction-contract.js?v=20261214-cep-v1"></script>
   <script src="assets/js/core/ipad-safari-scroll-guard.js?v=20260602-v1" defer></script>
   <script src="assets/js/core/document-preloader.js?v=20260712-global-document-boot-v1" defer></script>
 </body>

@@ -31,7 +31,7 @@
       group: 'principal',
       badgeKey: 'orders',
       surfaces: ['desktop-sidebar', 'mobile-drawer', 'mobile-bottom'],
-      activePaths: ['/pedidos.html', '/orcamento.html', '/pagamento-profissional.html', '/avaliacao-profissional.html']
+      activePaths: ['/pedidos.html', '/orcamento.html', '/pagamento-profissional.html']
     },
     {
       id: 'messages',
@@ -126,31 +126,30 @@
   var PAGE_CONFIGS = {
     '': { key: 'home', search: true, title: 'Início' },
     'index.html': { key: 'home', search: true, title: 'Início' },
-    'resultados.html': { key: 'resultados', search: true, title: 'Resultados' },
-    'detalhe-anuncio.html': { key: 'detalhe-anuncio', search: false, title: 'Anúncio', compactSearchButton: true, hideSearchBar: true, hideLocation: true },
-    'pedidos.html': { key: 'pedidos', search: false, title: 'Pedidos', hideSearchBar: true },
-    'orcamento.html': { key: 'orcamento', search: false, title: 'Orçamento' },
-    'pagamento-profissional.html': { key: 'pagamento-profissional', search: false, title: 'Pagamento', compactSearchButton: true, hideSearchBar: true, hideLocation: true },
-    'avaliacao-profissional.html': { key: 'avaliacao-profissional', search: false, title: 'Avaliação', compactSearchButton: true, hideSearchBar: true, hideLocation: true },
-    'mensagens.html': { key: 'mensagens', search: false, title: 'Mensagens' },
-    'notificacoes.html': { key: 'notificacoes', search: false, title: 'Notificações', bottomNav: false },
+    'resultados.html': { key: 'resultados', search: true, title: 'Resultados', hideSearchBar: true, mobileShell: { leading: 'profile', actions: ['search', 'filters'], inlineSearch: 'results' } },
+    'detalhe-anuncio.html': { key: 'detalhe-anuncio', search: false, title: 'Anúncio', compactSearchButton: true, hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'back', backHref: 'resultados.html', actions: [] } },
+    'pedidos.html': { key: 'pedidos', search: false, title: 'Pedidos', hideSearchBar: true, mobileShell: { leading: 'profile', actions: ['search'], inlineSearch: 'orders' } },
+    'orcamento.html': { key: 'orcamento', search: false, title: 'Orçamento', mobileShell: { leading: 'back', backHref: 'pedidos.html', actions: [] } },
+    'pagamento-profissional.html': { key: 'pagamento-profissional', search: false, title: 'Pagamento', compactSearchButton: true, hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'back', backHref: 'pedidos.html', actions: [] } },
+    'mensagens.html': { key: 'mensagens', search: false, title: 'Mensagens', mobileShell: { leading: 'profile', actions: ['search', 'notifications'] } },
+    'notificacoes.html': { key: 'notificacoes', search: false, title: 'Notificações', compactSearchButton: true, hideSearchBar: true, bottomNav: false, mobileShell: { leading: 'profile', actions: ['search', 'filters'], inlineSearch: 'notifications' } },
     'novidades.html': { key: 'novidades', search: false, title: 'Novidades', bottomNav: false },
-    'comunidade.html': { key: 'comunidade', search: false, title: 'Comunidade' },
-    'comunidade-interna.html': { key: 'comunidade-interna', search: false, title: 'Comunidade' },
-    'perfil.html': { key: 'perfil', search: false, title: 'Perfil' },
-    'meu-perfil.html': { key: 'meu-perfil', search: false, title: 'Meu perfil' },
+    'comunidade.html': { key: 'comunidade', search: false, title: 'Comunidade', mobileShell: { leading: 'profile', actions: ['search', 'community-code', 'community-create'] } },
+    'comunidade-interna.html': { key: 'comunidade-interna', search: false, title: 'Comunidade', mobileShell: { leading: 'back', backHref: 'comunidade.html', actions: ['search'] } },
+    'perfil.html': { key: 'perfil', search: false, title: 'Perfil', mobileShell: { leading: 'profile', actions: ['search-link', 'notifications'] } },
+    'meu-perfil.html': { key: 'meu-perfil', search: false, title: 'Meu perfil', mobileShell: { leading: 'profile', actions: ['search-link', 'notifications'] } },
     'perfil-cliente.html': { key: 'perfil-cliente', search: false, title: 'Perfil' },
     'perfil-profissional.html': { key: 'perfil-profissional', search: false, title: 'Perfil' },
-    'carteira.html': { key: 'carteira', search: false, title: 'Carteira', hideSearchBar: true, hideLocation: true },
+    'carteira.html': { key: 'carteira', search: false, title: 'Carteira', hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'profile', actions: ['wallet-search', 'wallet-withdraw'] } },
     'admin.html': { key: 'admin', search: false, title: 'Admin', compactSearchButton: true, hideSearchBar: true, hideLocation: true, bottomNav: false },
     'admin-verificacao.html': { key: 'admin-verificacao', search: false, title: 'Análise de identidade', compactSearchButton: true, hideSearchBar: true, hideLocation: true, bottomNav: false },
     'admin-anuncio-revisao.html': { key: 'admin-anuncio-revisao', search: false, title: 'Revisão de anúncio', compactSearchButton: true, hideSearchBar: true, hideLocation: true, bottomNav: false },
     'admin-pedidos-operacao.html': { key: 'admin-pedidos-operacao', search: false, title: 'Operação de pedidos', compactSearchButton: true, hideSearchBar: true, hideLocation: true, bottomNav: false },
-    'configuracoes.html': { key: 'configuracoes', search: false, title: 'Configurações', compactSearchButton: true, hideSearchBar: true, hideLocation: true },
+    'configuracoes.html': { key: 'configuracoes', search: false, title: 'Configurações', compactSearchButton: true, hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'profile', actions: ['search-link'] } },
     'ajuda.html': { key: 'ajuda', search: false, title: 'Ajuda', compactSearchButton: true, hideSearchBar: true, hideLocation: true },
-    'tornar-profissional.html': { key: 'tornar-profissional', search: false, title: 'Tornar-se profissional', compactSearchButton: true, hideSearchBar: true, hideLocation: true },
-    'verificacao-profissional.html': { key: 'verificacao-profissional', search: false, title: 'Verificação profissional', compactSearchButton: true, hideSearchBar: true, hideLocation: true },
-    'anunciar-servico.html': { key: 'anunciar-servico', search: false, title: 'Anunciar serviço', compactSearchButton: true, hideSearchBar: true, hideLocation: true }
+    'tornar-profissional.html': { key: 'tornar-profissional', search: false, title: 'Tornar-se profissional', compactSearchButton: true, hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'back', backHref: 'owner-profile', actions: [] } },
+    'verificacao-profissional.html': { key: 'verificacao-profissional', search: false, title: 'Verificação profissional', compactSearchButton: true, hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'back', backHref: 'owner-profile', actions: [] } },
+    'anunciar-servico.html': { key: 'anunciar-servico', search: false, title: 'Anunciar serviço', compactSearchButton: true, hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'back', backHref: 'owner-profile', actions: [] } }
   };
 
   function clone(value) {
@@ -180,8 +179,26 @@
     return NAV_ITEMS.find(function (item) { return item.id === id; }) || null;
   }
 
+  // Perfil público de outra pessoa não é "Meu perfil": nenhum item do menu fica marcado.
+  function isOtherPersonProfile(path, value) {
+    if (path !== '/perfil.html' && path !== '/perfil-cliente.html') return false;
+    var search = '';
+    try {
+      var url = new URL(String(value || window.location.href), window.location.origin);
+      if (url.pathname === path) search = url.search;
+    } catch (error) { search = ''; }
+    // Sem query no valor recebido: usa a URL da página atual quando ela é o mesmo perfil.
+    if (!search && window.location.pathname === path) search = window.location.search;
+    var match = /[?&]id=([^&#]+)/.exec(search || '');
+    var id = match ? decodeURIComponent(match[1]) : '';
+    if (!id) return false;
+    var user = currentUser();
+    return !user || String(user.id || '') !== String(id);
+  }
+
   function getActiveItem(value) {
     var path = normalizePath(value);
+    if (isOtherPersonProfile(path, value)) return null;
     return NAV_ITEMS.find(function (item) {
       return item.activePaths.indexOf(path) !== -1;
     }) || null;
@@ -347,6 +364,7 @@
     getItemById: getItemById,
     getActiveItem: getActiveItem,
     getActiveId: getActiveId,
+    isOtherPersonProfile: function (value) { return isOtherPersonProfile(normalizePath(value), value); },
     isActive: isActive,
     getItemsForSurface: getItemsForSurface,
     getOwnerProfileUrl: getOwnerProfileUrl,

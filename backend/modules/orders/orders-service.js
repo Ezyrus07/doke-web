@@ -5,9 +5,35 @@ const {
   normalizeStatus,
   assertTransition
 } = require('./order-state-machine');
+const {
+  readScheduleProjection,
+  readSchedulePreference,
+  applySchedulePreference,
+  assertStartScheduleAuthority,
+  assertGenericCancellationAllowed
+} = require('./order-scheduling-authority');
 
-const ORDER_SELECT = 'id,client_id,professional_id,service_id,title,description,status,city,state,scheduled_at,created_at,updated_at';
+const ORDER_SELECT = [
+  'id',
+  'external_id',
+  'client_id',
+  'professional_id',
+  'service_id',
+  'service_version_id',
+  'service_snapshot',
+  'title',
+  'description',
+  'status',
+  'city',
+  'state',
+  'scheduled_at',
+  'schedule_reservation_id',
+  'metadata',
+  'created_at',
+  'updated_at'
+].join(',');
 const BUDGET_SELECT = 'id,order_id,professional_id,amount_cents,currency,description,status,valid_until,created_at,updated_at';
+const SERVICE_SELECT = 'id,external_id,professional_id,status,moderation_status,approved_version_id';
 
 const PUBLIC_ORDER_STATUSES = ORDER_STATUSES;
 
@@ -50,15 +76,33 @@ function requireActor(actor) {
   return actor;
 }
 
+function cloneJson(value) {
+  if (!value || typeof value !== 'object') return value || null;
+  try {
+    return JSON.parse(JSON.stringify(value));
+  } catch (error) {
+    return value;
+  }
+}
+
 function normalizeOrder(row, options) {
   const source = row || {};
+  const metadata = source.metadata && typeof source.metadata === 'object' ? source.metadata : {};
+  const serviceSnapshot = source.service_snapshot && typeof source.service_snapshot === 'object'
+    ? source.service_snapshot
+    : metadata.serviceSnapshot && typeof metadata.serviceSnapshot === 'object'
+      ? metadata.serviceSnapshot
+      : null;
   const budget = options && options.budget || null;
   const amountCents = budget && Number.isFinite(Number(budget.amount_cents)) ? Number(budget.amount_cents) : null;
+  const scheduleProjection = readScheduleProjection(source);
   return Object.freeze({
     id: source.id || '',
     clientId: source.client_id || source.clientId || '',
     professionalId: source.professional_id || source.professionalId || '',
     serviceId: source.service_id || source.serviceId || '',
+    serviceVersionId: source.service_version_id || source.serviceVersionId || metadata.serviceVersionId || '',
+    serviceSnapshot: cloneJson(serviceSnapshot),
     title: source.title || '',
     description: source.description || '',
     status: FRONTEND_STATUS_BY_BACKEND[source.status] || source.status || 'pending',
@@ -66,7 +110,11 @@ function normalizeOrder(row, options) {
     city: source.city || '',
     state: source.state || '',
     location: [source.city, source.state].filter(Boolean).join(', '),
-    scheduledAt: source.scheduled_at || source.scheduledAt || '',
+    scheduleReservationId: scheduleProjection.scheduleReservationId,
+    scheduledAt: scheduleProjection.scheduledAt,
+    scheduleAuthority: scheduleProjection.authority,
+    hasCanonicalSchedule: scheduleProjection.canonical,
+    metadata: cloneJson(metadata) || {},
     createdAt: source.created_at || source.createdAt || '',
     updatedAt: source.updated_at || source.updatedAt || '',
     amountCents,
@@ -94,21 +142,46 @@ async function listOrders(context, actor) {
   const safeActor = requireActor(actor);
   const supabase = chooseOrderSupabase(context, safeActor);
   let query = supabase.from('orders').select(ORDER_SELECT);
-  if (!isInternal(safeActor)) {
-    if (safeActor.role === 'client') query = query.eq('client_id', safeActor.id);
-    if (safeActor.role === 'professional') query = query.eq('professional_id', safeActor.id);
-  }
+  // Participant scoping is owned by RLS. Do not narrow by the account's
+  // primary role because a professional account may also be the client.
   if (context.query && context.query.status) {
-    const backendStatus = normalizeBackendStatus(context.query.status);
-    query = query.eq('status', backendStatus);
+    query = query.eq('status', normalizeBackendStatus(context.query.status));
   }
   if (typeof query.order === 'function') query = query.order('updated_at', { ascending: false });
   const limit = readLimit(context.query && context.query.limit);
   if (limit && typeof query.limit === 'function') query = query.limit(limit);
   const response = await query;
   if (response && response.error) throw response.error;
-  const rows = Array.isArray(response && response.data) ? response.data : [];
-  return { orders: rows.map((row) => normalizeOrder(row)), count: rows.length };
+  const removed = await readRemovedOrderIds(supabase, safeActor.id);
+  const rows = (Array.isArray(response && response.data) ? response.data : []).filter((row) => !removed.has(row.id));
+  const budgets = await readBudgetsByOrder(supabase, rows.map((row) => row.id)).catch(() => new Map());
+  return { orders: rows.map((row) => normalizeOrder(row, { budget: budgets.get(row.id) })), count: rows.length };
+}
+
+// Pedidos que esta pessoa tirou da própria lista. Sem a tabela (migration não aplicada), nada some.
+async function readRemovedOrderIds(supabase, userId) {
+  try {
+    const response = await supabase.from('order_list_removals').select('order_id').eq('user_id', userId);
+    if (response.error) return new Set();
+    return new Set((response.data || []).map((row) => row.order_id));
+  } catch {
+    return new Set();
+  }
+}
+
+// Só participante e só pedido cancelado. A mesma regra está na política da tabela.
+async function removeOrderFromList(context, actor, orderId) {
+  const supabase = requireSupabase(context);
+  const safeActor = requireActor(actor);
+  const order = await readOrderRow(supabase, orderId);
+  if (order.client_id !== safeActor.id && order.professional_id !== safeActor.id) {
+    throw forbidden('Order is outside the current user scope.');
+  }
+  if (normalizeStatus(order.status) !== 'cancelled') throw conflict('Only cancelled orders can be removed from the list.');
+  const response = await supabase.from('order_list_removals').insert({ order_id: order.id, user_id: safeActor.id });
+  // 23505: já tinha sido removido; repetir o pedido dá o mesmo resultado.
+  if (response.error && response.error.code !== '23505') throw response.error;
+  return { order: normalizeOrder(order), removed: true };
 }
 
 async function getOrder(context, actor, orderId) {
@@ -116,39 +189,55 @@ async function getOrder(context, actor, orderId) {
   const row = await readOrderRow(supabase, orderId);
   assertOrderAccess(row, actor);
   const budget = await readLatestBudget(supabase, orderId).catch(() => null);
-  return { order: normalizeOrder(row, { budget }) };
+  const order = normalizeOrder(row, { budget });
+  if (context.query?.includeProposalDecision !== 'true' || isInternal(actor)) return { order };
+  if (typeof supabase.rpc !== 'function') throw unavailable('Recibo da proposta indisponível.');
+  const { data, error } = await supabase.rpc('read_order_proposal_decision', { p_order_id: row.id });
+  if (error) throw mapOrderDatabaseError(error);
+  return { order: { ...order, proposalDecision: data || null } };
 }
 
 async function createOrder(context, actor) {
   const supabase = requireSupabase(context);
   const safeActor = requireActor(actor);
   const body = context.body || {};
+  const schedulePreference = readSchedulePreference(body);
+  const serviceRef = sanitizeReference(body.serviceId || body.service_id);
+  if (!serviceRef) throw badRequest('Service id is required.');
+
+  const service = await readServiceRow(supabase, serviceRef);
+  if (!service) throw notFound('Service not found.');
+  if (!isOrderEligibleService(service)) {
+    const error = conflict('Service is not eligible to receive new orders.');
+    error.code = 'DOKE_ORDER_SERVICE_NOT_ELIGIBLE';
+    throw error;
+  }
+  if (String(service.professional_id) === String(safeActor.id)) {
+    const error = forbidden('You cannot request your own service.');
+    error.code = 'DOKE_ORDER_OWN_SERVICE_FORBIDDEN';
+    throw error;
+  }
+
   const title = sanitizeText(body.title || body.serviceTitle || body.summary, 140);
   if (!title) throw badRequest('Order title is required.');
-  let serviceId = sanitizeNullableUuid(body.serviceId || body.service_id);
-  let professionalId = sanitizeNullableUuid(body.professionalId || body.professional_id || body.providerId || body.provider_id);
-  if (serviceId && !professionalId) {
-    const service = await readServiceRow(supabase, serviceId).catch(() => null);
-    professionalId = service && service.professional_id || '';
+
+  const metadata = sanitizeOrderMetadata(body, schedulePreference);
+  if (typeof supabase.rpc !== 'function') {
+    throw unavailable('Supabase RPC support is required for canonical order creation.');
   }
-  const payload = {
-    client_id: safeActor.id,
-    professional_id: professionalId || null,
-    service_id: serviceId || null,
-    title,
-    description: sanitizeText(body.description || body.details || '', 4000),
-    status: 'requested',
-    city: sanitizeText(body.city || '', 80) || null,
-    state: sanitizeText(body.state || '', 40) || null,
-    scheduled_at: body.scheduledAt || body.scheduled_at || null
-  };
-  const response = await supabase
-    .from('orders')
-    .insert(payload)
-    .select(ORDER_SELECT)
-    .maybeSingle();
-  if (response && response.error) throw response.error;
-  const order = response && response.data;
+  const response = await supabase.rpc('create_order_command', {
+    p_service_ref: serviceRef,
+    p_title: title,
+    p_description: sanitizeText(body.description || body.details || '', 4000) || null,
+    p_city: sanitizeText(body.city || metadata.city || '', 80) || null,
+    p_state: sanitizeText(body.state || metadata.state || '', 40) || null,
+    p_scheduled_at: null,
+    p_metadata: metadata,
+    p_external_id: sanitizeText(body.externalId || body.external_id || body.idempotencyKey || body.idempotency_key || '', 160) || null
+  });
+  if (response && response.error) throw mapOrderDatabaseError(response.error);
+  const order = normalizeRpcOrderRow(response && response.data);
+  if (!order) throw conflict('Order creation did not return a canonical row.');
   return { order: normalizeOrder(order), status: 'created' };
 }
 
@@ -156,14 +245,30 @@ async function acceptOrder(context, actor, orderId) {
   const supabase = requireSupabase(context);
   const order = await readOrderRow(supabase, orderId);
   assertProfessionalOrderAccess(order, actor);
-  return transitionOrder(supabase, order, actor, 'accepted', 'Pedido aceito pelo profissional.', 'accept');
+  if (order.status === 'accepted') return { order: normalizeOrder(order), status: 'accepted', previousStatus: 'accepted' };
+  try {
+    return await transitionOrder(supabase, order, actor, 'accepted', 'Pedido aceito pelo profissional.', 'accept');
+  } catch (error) {
+    if (error.code !== 'DOKE_ORDER_CONFLICT') throw error;
+    const latest = await readOrderRow(supabase, orderId);
+    assertProfessionalOrderAccess(latest, actor);
+    if (latest.status !== 'accepted') throw error;
+    return { order: normalizeOrder(latest), status: 'accepted', previousStatus: 'accepted' };
+  }
 }
 
 async function declineOrder(context, actor, orderId) {
   const supabase = requireSupabase(context);
   const order = await readOrderRow(supabase, orderId);
-  assertProfessionalOrderAccess(order, actor);
-  const note = sanitizeText(context.body && (context.body.reason || context.body.note) || 'Pedido recusado pelo profissional.', 500);
+  // O cliente dono também encerra o pedido (recusar a proposta ou cancelar), só antes de pagar.
+  const byClient = order.client_id === requireActor(actor).id;
+  if (!byClient) assertProfessionalOrderAccess(order, actor);
+  else if (!['requested', 'accepted', 'quoted'].includes(normalizeBackendStatus(order.status))) {
+    throw conflict('The client can only cancel an order before payment.');
+  }
+  assertGenericCancellationAllowed(order);
+  const fallback = byClient ? 'Pedido cancelado pelo cliente.' : 'Pedido recusado pelo profissional.';
+  const note = sanitizeText(context.body && (context.body.reason || context.body.note) || fallback, 500);
   return transitionOrder(supabase, order, actor, 'cancelled', note, 'decline');
 }
 
@@ -182,14 +287,28 @@ async function sendQuote(context, actor, orderId) {
     status: 'sent',
     valid_until: body.validUntil || body.valid_until || null
   };
-  const budgetResponse = await supabase
-    .from('budgets')
-    .insert(payload)
-    .select(BUDGET_SELECT)
-    .maybeSingle();
-  if (budgetResponse && budgetResponse.error) throw budgetResponse.error;
-  const update = await transitionOrder(supabase, order, actor, 'quoted', 'Orçamento enviado pelo profissional.', 'quote');
-  return { ...update, budget: normalizeBudget(budgetResponse && budgetResponse.data) };
+  if (typeof supabase.rpc !== 'function') {
+    throw unavailable('Supabase RPC support is required for atomic quote submission.');
+  }
+  const quoteResponse = await supabase.rpc('submit_order_quote_command', {
+    p_order_id: order.id,
+    p_expected_status: normalizeBackendStatus(order.status),
+    p_amount_cents: payload.amount_cents,
+    p_currency: payload.currency,
+    p_description: payload.description,
+    p_valid_until: payload.valid_until
+  });
+  if (quoteResponse && quoteResponse.error) throw mapOrderDatabaseError(quoteResponse.error);
+  const result = quoteResponse && quoteResponse.data || {};
+  const orderRow = result.order || null;
+  const budgetRow = result.budget || null;
+  if (!orderRow || !budgetRow) throw conflict('Quote command did not return its canonical projections.');
+  return {
+    order: normalizeOrder(orderRow, { budget: budgetRow }),
+    status: 'quoted',
+    previousStatus: normalizeBackendStatus(order.status),
+    budget: normalizeBudget(budgetRow)
+  };
 }
 
 async function sendCharge(context, actor, orderId) {
@@ -201,10 +320,29 @@ async function sendCharge(context, actor, orderId) {
   return { ...update, charge: { orderId: order.id, status: 'sent', note } };
 }
 
+async function approveOrderProposal(context, actor, orderId) {
+  const supabase = requireSupabase(context);
+  const budgetId = sanitizeReference(context.body && context.body.budgetId);
+  if (!isUuid(budgetId)) throw badRequest('A versão da proposta deve ser informada.');
+  const order = await readOrderRow(supabase, orderId);
+  if (!actor || order.client_id !== actor.id) throw forbidden('Somente o cliente deste pedido pode aprovar a proposta.');
+  if (typeof supabase.rpc !== 'function') throw unavailable('Comando de aprovação indisponível.');
+  const { data, error } = await supabase.rpc('approve_order_proposal_command', {
+    p_order_id: order.id,
+    p_budget_id: budgetId
+  });
+  if (error) throw mapOrderDatabaseError(error);
+  if (!data?.order || !data?.budget || data.decision?.budgetId !== budgetId) {
+    throw conflict('A aprovação não retornou a versão solicitada.');
+  }
+  return { order: normalizeOrder(data.order, { budget: data.budget }), decision: data.decision };
+}
+
 async function startOrder(context, actor, orderId) {
   const supabase = requireSupabase(context);
   const order = await readOrderRow(supabase, orderId);
   assertProfessionalOrderAccess(order, actor);
+  await assertStartScheduleAuthority(context, order);
   return transitionOrder(supabase, order, actor, 'in_progress', 'Atendimento iniciado pelo profissional.', 'start');
 }
 
@@ -220,18 +358,18 @@ async function updateOrderStatus(context, actor, orderId) {
   const supabase = chooseOrderSupabase(context, actor);
   const order = await readOrderRow(supabase, orderId);
   const nextStatus = normalizeBackendStatus(context.body && (context.body.status || context.body.nextStatus));
+  if (nextStatus === 'cancelled') assertGenericCancellationAllowed(order);
+  if (nextStatus === 'in_progress') await assertStartScheduleAuthority(context, order);
   const note = sanitizeText(context.body && (context.body.note || context.body.reason) || `Status atualizado para ${nextStatus}.`, 800);
   return transitionOrder(supabase, order, actor, nextStatus, note, 'updateStatus');
 }
 
 async function readOrderRow(supabase, orderId) {
-  const id = sanitizeNullableUuid(orderId);
+  const id = sanitizeReference(orderId);
   if (!id) throw badRequest('Order id is required.');
-  const response = await supabase
-    .from('orders')
-    .select(ORDER_SELECT)
-    .eq('id', id)
-    .maybeSingle();
+  let query = supabase.from('orders').select(ORDER_SELECT);
+  query = isUuid(id) ? query.eq('id', id) : query.eq('external_id', id);
+  const response = await query.maybeSingle();
   if (response && response.error) throw response.error;
   if (!response || !response.data) throw notFound('Order not found.');
   return response.data;
@@ -243,6 +381,7 @@ async function readLatestBudget(supabase, orderId) {
     .select(BUDGET_SELECT)
     .eq('order_id', orderId);
   if (typeof query.order === 'function') query = query.order('created_at', { ascending: false });
+  if (typeof query.order === 'function') query = query.order('id', { ascending: false });
   if (typeof query.limit === 'function') query = query.limit(1);
   const response = await query;
   if (response && response.error) throw response.error;
@@ -250,14 +389,51 @@ async function readLatestBudget(supabase, orderId) {
   return rows[0] || null;
 }
 
-async function readServiceRow(supabase, serviceId) {
-  const response = await supabase
-    .from('services')
-    .select('id,professional_id,status')
-    .eq('id', serviceId)
-    .maybeSingle();
+// O orçamento mais recente de cada pedido da lista, numa consulta só; a RLS limita ao participante.
+async function readBudgetsByOrder(supabase, orderIds) {
+  const latest = new Map();
+  if (!orderIds.length) return latest;
+  const response = await supabase.from('budgets').select(BUDGET_SELECT).in('order_id', orderIds).order('created_at', { ascending: false });
+  if (response && response.error) throw response.error;
+  (response && response.data || []).forEach((row) => { if (!latest.has(row.order_id)) latest.set(row.order_id, row); });
+  return latest;
+}
+
+async function readServiceRow(supabase, serviceRef) {
+  const reference = sanitizeReference(serviceRef);
+  if (!reference) return null;
+  let query = supabase.from('services').select(SERVICE_SELECT);
+  query = isUuid(reference) ? query.eq('id', reference) : query.eq('external_id', reference);
+  const response = await query.maybeSingle();
   if (response && response.error) throw response.error;
   return response && response.data || null;
+}
+
+function isOrderEligibleService(service) {
+  if (!service || service.status !== 'published' || !service.approved_version_id) return false;
+  return ['published', 'changes_pending_review', 'changes_required'].includes(String(service.moderation_status || '').toLowerCase());
+}
+
+function sanitizeOrderMetadata(body, schedulePreference) {
+  const source = body && body.metadata && typeof body.metadata === 'object'
+    ? body.metadata
+    : body && typeof body === 'object'
+      ? body
+      : {};
+  const metadata = cloneJson(source) || {};
+  delete metadata.serviceId;
+  delete metadata.service_id;
+  delete metadata.professionalId;
+  delete metadata.professional_id;
+  delete metadata.providerId;
+  delete metadata.provider_id;
+  delete metadata.serviceSnapshot;
+  delete metadata.service_snapshot;
+  delete metadata.serviceVersionId;
+  delete metadata.service_version_id;
+  delete metadata.serviceSnapshotAuthority;
+  delete metadata.service_snapshot_authority;
+  return applySchedulePreference(metadata, schedulePreference);
 }
 
 async function transitionOrder(supabase, order, actor, nextStatus, note, action) {
@@ -266,7 +442,7 @@ async function transitionOrder(supabase, order, actor, nextStatus, note, action)
   assertTransition({
     currentStatus: oldStatus,
     nextStatus: backendStatus,
-    actorRole: actor && actor.role,
+    actorRole: resolveOrderCapability(order, actor) || actor && actor.role,
     action: action || 'updateStatus'
   });
   if (!supabase || typeof supabase.rpc !== 'function') {
@@ -294,8 +470,27 @@ function normalizeRpcOrderRow(value) {
 function mapOrderDatabaseError(error) {
   const source = error || {};
   const message = String(source.message || source.details || '');
+  const proposalErrors = {
+    DOKE_PROPOSAL_CHANGED: 'A proposta mudou. Recarregue e confira a versão atual.',
+    DOKE_PROPOSAL_UNAVAILABLE: 'Esta proposta não está mais disponível para aprovação.',
+    DOKE_PROPOSAL_ALREADY_APPROVED: 'O cliente já aprovou uma versão deste pedido.'
+  };
+  for (const [code, description] of Object.entries(proposalErrors)) {
+    if (message.includes(code)) {
+      const mapped = conflict(description);
+      mapped.code = code;
+      return mapped;
+    }
+  }
   if (message.includes('DOKE_ORDER_CONFLICT') || source.code === '40001') {
-    return conflict('Order changed while this transition was being processed.');
+    const mapped = conflict('Order changed while this transition was being processed.');
+    mapped.code = 'DOKE_ORDER_CONFLICT';
+    return mapped;
+  }
+  if (message.includes('DOKE_ORDER_PAYMENT_HELD')) {
+    const mapped = conflict('This order has a held payment and cannot be cancelled.');
+    mapped.code = 'DOKE_ORDER_PAYMENT_HELD';
+    return mapped;
   }
   if (message.includes('DOKE_ORDER_TRANSITION_INVALID')) {
     const mapped = conflict('Order transition is not allowed.');
@@ -303,14 +498,34 @@ function mapOrderDatabaseError(error) {
     mapped.details = source.details || null;
     return mapped;
   }
+  if (message.includes('DOKE_ORDER_SERVICE_SNAPSHOT_IMMUTABLE')) {
+    const mapped = conflict('The service snapshot attached to this order is immutable.');
+    mapped.code = 'DOKE_ORDER_SERVICE_SNAPSHOT_IMMUTABLE';
+    return mapped;
+  }
+  if (message.includes('DOKE_ORDER_SERVICE_NOT_ELIGIBLE')) {
+    const mapped = conflict('Service is not eligible to receive new orders.');
+    mapped.code = 'DOKE_ORDER_SERVICE_NOT_ELIGIBLE';
+    return mapped;
+  }
+  if (message.includes('DOKE_ORDER_OWN_SERVICE_FORBIDDEN')) {
+    const mapped = forbidden('You cannot request your own service.');
+    mapped.code = 'DOKE_ORDER_OWN_SERVICE_FORBIDDEN';
+    return mapped;
+  }
   return error;
 }
 
-function assertOrderAccess(order, actor) {
+function resolveOrderCapability(order, actor) {
   const safeActor = requireActor(actor);
-  if (isInternal(safeActor)) return true;
-  if (safeActor.role === 'client' && order.client_id === safeActor.id) return true;
-  if (safeActor.role === 'professional' && order.professional_id === safeActor.id) return true;
+  if (isInternal(safeActor)) return String(safeActor.role || '').toLowerCase();
+  if (String(order && order.client_id || '') === String(safeActor.id)) return 'client';
+  if (String(order && order.professional_id || '') === String(safeActor.id)) return 'professional';
+  return '';
+}
+
+function assertOrderAccess(order, actor) {
+  if (resolveOrderCapability(order, actor)) return true;
   throw forbidden('Order is outside the current user scope.');
 }
 
@@ -331,9 +546,12 @@ function sanitizeText(value, maxLength) {
   return text.length > limit ? text.slice(0, limit) : text;
 }
 
-function sanitizeNullableUuid(value) {
-  const text = String(value || '').trim();
-  return text || '';
+function sanitizeReference(value) {
+  return String(value || '').trim();
+}
+
+function isUuid(value) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(sanitizeReference(value));
 }
 
 function normalizeAmountCents(value) {
@@ -406,7 +624,9 @@ module.exports = Object.freeze({
   createOrder,
   acceptOrder,
   declineOrder,
+  removeOrderFromList,
   sendQuote,
+  approveOrderProposal,
   sendCharge,
   startOrder,
   completeOrder,

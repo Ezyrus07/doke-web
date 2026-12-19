@@ -26,7 +26,6 @@
   var FINANCE_SANDBOX_PROJECT_REF = 'zwkczgewzbsorbrjuzpb';
 
   var supabaseClient = null;
-  var supabaseClientAttempted = false;
   var lastRemoteError = null;
   var walletLoadPromise = null;
   var paymentsLoadPromise = null;
@@ -75,6 +74,20 @@
     }
   }
 
+  function hasAuthenticatedUuidSession() {
+    var user = getSessionUser() || {};
+    return isUuid(user.id);
+  }
+
+  function authenticatedAuthorityError(operation, cause) {
+    var error = financialServerAuthorityError(operation);
+    if (cause) {
+      error.cause = cause;
+      error.remoteCode = normalizeText(cause.code || cause.name || '');
+    }
+    return error;
+  }
+
   function isSupportOrAdmin(user) {
     var role = normalizeText(user && user.role).toLowerCase();
     return role === 'support' || role === 'admin';
@@ -99,8 +112,7 @@
   }
 
   function getSupabaseClient() {
-    if (supabaseClientAttempted) return supabaseClient;
-    supabaseClientAttempted = true;
+    if (supabaseClient) return supabaseClient;
     var config = root.DOKE_SUPABASE_CONFIG || {};
     var sdk = root.supabase;
     if (!config.enabled || config.walletEnabled === false || config.paymentsEnabled === false || !config.url || !config.anonKey || !sdk || typeof sdk.createClient !== 'function') {
@@ -249,7 +261,7 @@
       action: row.action || metadata.action || '',
       actorId: row.actor_id || metadata.actorId || '',
       actorRole: row.actor_role || metadata.actorRole || '',
-      actorName: metadata.actorName || 'Suporte Doke',
+      actorName: metadata.actorName || 'Suporte Kontrat',
       transactionId: metadata.transactionId || '',
       disputeId: metadata.disputeId || '',
       orderId: metadata.orderId || '',
@@ -306,6 +318,13 @@
     return next;
   }
 
+  // O que veio do banco substitui a cópia local de mesmo id. Só tirar os registros de quem
+  // está logado não basta: o admin recebe os de outras pessoas e eles se acumulavam.
+  function replaceProjection(items, remote, isOwn) {
+    var ids = new Set(remote.map(function (item) { return String(item.id); }));
+    return (items || []).filter(function (item) { return !isOwn(item) && !ids.has(String(item.id)); }).concat(remote);
+  }
+
   function saveRemoteWalletProjection(payload) {
     var wallet = localWallet.readWallet();
     var userId = normalizeText(payload.userId || '');
@@ -314,15 +333,15 @@
     var remoteDisputes = Array.isArray(payload.disputes) ? payload.disputes : [];
     var remoteAudit = Array.isArray(payload.auditEvents) ? payload.auditEvents : [];
 
-    wallet.transactions = (wallet.transactions || []).filter(function (item) {
-      return String(item.professionalId || item.userId || '') !== userId;
-    }).concat(remoteTransactions);
-    wallet.bankAccounts = (wallet.bankAccounts || []).filter(function (item) {
-      return String(item.ownerId || item.userId || '') !== userId;
-    }).concat(remoteAccounts);
-    wallet.disputes = (wallet.disputes || []).filter(function (item) {
-      return String(item.professionalId || '') !== userId && String(item.clientId || '') !== userId;
-    }).concat(remoteDisputes);
+    wallet.transactions = replaceProjection(wallet.transactions, remoteTransactions, function (item) {
+      return String(item.professionalId || item.userId || '') === userId;
+    });
+    wallet.bankAccounts = replaceProjection(wallet.bankAccounts, remoteAccounts, function (item) {
+      return String(item.ownerId || item.userId || '') === userId;
+    });
+    wallet.disputes = replaceProjection(wallet.disputes, remoteDisputes, function (item) {
+      return String(item.professionalId || '') === userId || String(item.clientId || '') === userId;
+    });
     if (remoteAudit.length) wallet.auditEvents = remoteAudit;
     wallet.updatedAt = nowIso();
     return localWallet.writeWallet(wallet);
@@ -396,10 +415,29 @@
         disputes: (results[3].data || []).map(mapRemoteDispute),
         auditEvents: (results[4].data || []).map(mapRemoteAuditEvent)
       };
-      saveRemoteWalletProjection(projection);
-      setProviderState('supabase');
-      return projection;
+      return (support ? nameDisputeParties(client, projection.disputes) : Promise.resolve()).then(function () {
+        saveRemoteWalletProjection(projection);
+        setProviderState('supabase');
+        return projection;
+      });
     });
+  }
+
+  // O operador não participa do pedido: os nomes vêm do perfil público de cada parte.
+  function nameDisputeParties(client, disputes) {
+    var ids = [];
+    disputes.forEach(function (dispute) {
+      [dispute.clientId, dispute.professionalId].forEach(function (id) { if (isUuid(id) && ids.indexOf(id) < 0) ids.push(id); });
+    });
+    if (!ids.length) return Promise.resolve();
+    return client.from('user_profiles').select('user_id,display_name').in('user_id', ids).then(function (result) {
+      if (result.error) throw result.error;
+      var names = new Map((result.data || []).map(function (row) { return [row.user_id, normalizeText(row.display_name)]; }));
+      disputes.forEach(function (dispute) {
+        if (names.get(dispute.clientId)) dispute.clientName = names.get(dispute.clientId);
+        if (names.get(dispute.professionalId)) dispute.professionalName = names.get(dispute.professionalId);
+      });
+    }).catch(function (error) { warnRemote(error, 'nomes da contestação'); });
   }
 
   function loadWallet(options) {
@@ -454,6 +492,7 @@
   }
 
   function fallbackWalletAction(method, payload, error) {
+    if (hasAuthenticatedUuidSession()) return Promise.reject(authenticatedAuthorityError(method, error));
     warnRemote(error, method);
     if (!localWallet || typeof localWallet[method] !== 'function') return Promise.reject(error);
     return Promise.resolve(localWallet[method](payload)).then(function (result) {
@@ -575,6 +614,108 @@
     });
   }
 
+  // Sem releitura aqui: se o pagamento foi feito, uma falha ao atualizar a tela não pode parecer recusa.
+  // O valor enviado só serve para o banco recusar se for diferente do orçamento gravado.
+  function payQuoteSandbox(orderId, expectedAmountCents, method) {
+    return callFinanceSandbox('pay_quote', { orderId: orderId, expectedAmountCents: expectedAmountCents, method: method });
+  }
+
+  function createChargeSandbox(orderId, amountCents, description, installments) {
+    return callFinanceSandbox('create_charge', { orderId: orderId, amountCents: amountCents, description: description, installments: installments });
+  }
+
+  function payChargeSandbox(chargeId, expectedAmountCents, method) {
+    return callFinanceSandbox('pay_charge', { chargeId: chargeId, expectedAmountCents: expectedAmountCents, method: method });
+  }
+
+  function loadCharges(ids) {
+    var client = getSupabaseClient();
+    var valid = (ids || []).filter(isUuid);
+    if (!client || !valid.length) return Promise.resolve([]);
+    return client.from('order_charges').select('*').in('id', valid).then(function (result) {
+      if (result.error) throw result.error;
+      return result.data || [];
+    });
+  }
+
+  function requestOrderCompletion(orderId) {
+    return callFinanceSandbox('request_order_completion', { orderId: orderId });
+  }
+
+  function approveOrderCompletion(orderId, expectedAmountCents, photoPath) {
+    return callFinanceSandbox('approve_order_completion', { orderId: orderId, expectedAmountCents: expectedAmountCents, photoPath: photoPath || '' });
+  }
+
+  function contestOrderCompletion(orderId, reason, description, photoPath) {
+    return callFinanceSandbox('contest_order_completion', { orderId: orderId, reason: reason, description: description, photoPath: photoPath || '' });
+  }
+
+  // Foto do resultado: bucket privado, na pasta do pedido e de quem envia.
+  function uploadOrderEvidence(orderId, file) {
+    var client = getSupabaseClient();
+    var extension = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[file && file.type];
+    if (!client || !extension || file.size > 5242880) {
+      return Promise.reject(new Error('Envie uma foto JPG, PNG ou WEBP de até 5 MB.'));
+    }
+    return getCurrentSupabaseUser(client).then(function (user) {
+      var path = orderId + '/' + user.id + '/' + root.crypto.randomUUID() + '.' + extension;
+      return client.storage.from('order-evidence').upload(path, file, { contentType: file.type }).then(function (result) {
+        if (result.error) throw result.error;
+        return path;
+      });
+    });
+  }
+
+  function getOrderEvidenceUrl(path) {
+    var client = getSupabaseClient();
+    if (!client || !path) return Promise.resolve('');
+    return client.storage.from('order-evidence').createSignedUrl(path, 3600).then(function (result) {
+      return result.data && result.data.signedUrl || '';
+    });
+  }
+
+  function loadDispute(orderId) {
+    var client = getSupabaseClient();
+    if (!client || !isUuid(orderId)) return Promise.resolve(null);
+    return client.from(DISPUTES_TABLE).select('status,reason,description,professional_response,metadata').eq('order_id', orderId).order('created_at', { ascending: false }).limit(1).then(function (result) {
+      if (result.error) throw result.error;
+      return result.data && result.data[0] || null;
+    });
+  }
+
+  function respondContest(orderId, response, photoPath) {
+    return callFinanceSandbox('respond_contest', { orderId: orderId, response: response, photoPath: photoPath || '' });
+  }
+
+  function withdrawContest(orderId, expectedAmountCents) {
+    return callFinanceSandbox('withdraw_contest', { orderId: orderId, expectedAmountCents: expectedAmountCents });
+  }
+
+  // Situação dos pedidos em andamento: conclusão pedida e cobrança ainda em aberto.
+  function loadOrderCompletionState(orderIds) {
+    var client = getSupabaseClient();
+    var valid = (orderIds || []).filter(isUuid);
+    if (!client || !valid.length) return Promise.resolve({ completions: [], openCharges: [], paid: [] });
+    return Promise.all([
+      client.from('order_completions').select('order_id,status').in('order_id', valid),
+      client.from('order_charges').select('order_id').eq('status', 'sent').in('order_id', valid),
+      client.from(PAYMENTS_TABLE).select('order_id').eq('status', 'held').in('order_id', valid)
+    ]).then(function (results) {
+      results.forEach(function (result) { if (result.error) throw result.error; });
+      return { completions: results[0].data || [], openCharges: results[1].data || [], paid: results[2].data || [] };
+    });
+  }
+
+  function loadCompletions(messageIds) {
+    var client = getSupabaseClient();
+    var valid = (messageIds || []).filter(isUuid);
+    if (!client || !valid.length) return Promise.resolve([]);
+    return client.from('order_completions').select('order_id,message_id,status,evidence_path').in('message_id', valid).then(function (result) {
+      if (result.error) throw result.error;
+      return result.data || [];
+    });
+  }
+
   function confirmSandboxPayment(payload) {
     return runSandboxOperation('hold_payment', payload);
   }
@@ -610,8 +751,9 @@
   }
 
   function financialServerAuthorityError(operation) {
-    var error = new Error('A operação financeira "' + operation + '" exige autoridade do servidor e confirmação do provedor de pagamento.');
+    var error = new Error('A operação financeira "' + operation + '" exige autoridade do servidor financeiro. Nenhuma simulação local foi executada.');
     error.code = 'DOKE_FINANCIAL_SERVER_AUTHORITY_REQUIRED';
+    error.operation = normalizeText(operation);
     return error;
   }
 
@@ -636,6 +778,7 @@
       document.dispatchEvent(new CustomEvent('doke:wallet-bank-account-saved', { detail: { account: clone(account) } }));
       return { account: clone(account), wallet: localWallet.readWallet() };
     }).catch(function (error) {
+      if (hasAuthenticatedUuidSession()) throw authenticatedAuthorityError('salvar conta bancária', error);
       warnRemote(error, 'salvar conta bancária');
       return localWallet.saveBankAccount(payload).then(function (result) {
         if (result && result.account) result.account.syncStatus = 'local-simulation';
@@ -645,12 +788,18 @@
   }
 
   function registerReceivable(payload) {
-    if (!getSupabaseClient()) return Promise.resolve(localWallet.registerReceivable(payload || {}));
+    if (!getSupabaseClient()) {
+      if (hasAuthenticatedUuidSession()) return Promise.reject(financialServerAuthorityError('materializar recebível'));
+      return Promise.resolve(localWallet.registerReceivable(payload || {}));
+    }
     return Promise.reject(financialServerAuthorityError('materializar recebível'));
   }
 
   function releaseHeldReceivable(payload) {
-    if (!getSupabaseClient()) return Promise.resolve(localWallet.releaseHeldReceivable(payload || {}));
+    if (!getSupabaseClient()) {
+      if (hasAuthenticatedUuidSession()) return Promise.reject(financialServerAuthorityError('liberar recebível'));
+      return Promise.resolve(localWallet.releaseHeldReceivable(payload || {}));
+    }
     return Promise.reject(financialServerAuthorityError('liberar recebível'));
   }
 
@@ -759,6 +908,7 @@
   }
 
   function savePayment(payment) {
+    if (hasAuthenticatedUuidSession()) return Promise.reject(financialServerAuthorityError('gravar pagamento no navegador'));
     var normalized = localPayments.normalize(payment || {});
     var previous = localPayments.readLocal().find(function (item) {
       return String(item.id || '') === String(normalized.id || '') || Boolean(normalized.eventKey && item.eventKey && String(item.eventKey) === String(normalized.eventKey));
@@ -769,7 +919,7 @@
       document.dispatchEvent(new CustomEvent(previous ? 'doke:payment-updated' : 'doke:payment-created', { detail: { payment: clone(remotePayment), previous: clone(previous) } }));
       return { payment: clone(remotePayment), created: !previous, updated: Boolean(previous) };
     }).catch(function (error) {
-      if (shouldFailClosed(error)) throw error;
+      if (shouldFailClosed(error) || hasAuthenticatedUuidSession()) throw authenticatedAuthorityError('gravar pagamento no navegador', error);
       warnRemote(error, 'gravação do pagamento');
       return localPayments.save(Object.assign({}, normalized, { syncStatus: 'local-simulation', financialAuthority: 'local' }));
     });
@@ -799,10 +949,13 @@
     resolveDispute: resolveDispute,
     getProviderStatus: function () {
       return Object.freeze({
-        provider: getSupabaseClient() ? 'supabase' : 'local',
-        fallbackActive: Boolean(lastRemoteError),
+        provider: getSupabaseClient() ? 'supabase' : hasAuthenticatedUuidSession() ? 'unavailable' : 'local',
+        fallbackActive: !hasAuthenticatedUuidSession() && Boolean(lastRemoteError),
         lastError: lastRemoteError ? normalizeText(lastRemoteError.message) : '',
-        localFinancialSimulation: !getSupabaseClient() || Boolean(lastRemoteError)
+        authenticatedUuidSession: hasAuthenticatedUuidSession(),
+        remoteMutationRequired: hasAuthenticatedUuidSession(),
+        localMutationAllowed: !hasAuthenticatedUuidSession(),
+        localFinancialSimulation: !hasAuthenticatedUuidSession() && (!getSupabaseClient() || Boolean(lastRemoteError))
       });
     }
   }));
@@ -817,10 +970,13 @@
     save: savePayment,
     getProviderStatus: function () {
       return Object.freeze({
-        provider: getSupabaseClient() ? 'supabase' : 'local',
-        fallbackActive: Boolean(lastRemoteError),
+        provider: getSupabaseClient() ? 'supabase' : hasAuthenticatedUuidSession() ? 'unavailable' : 'local',
+        fallbackActive: !hasAuthenticatedUuidSession() && Boolean(lastRemoteError),
         lastError: lastRemoteError ? normalizeText(lastRemoteError.message) : '',
-        localFinancialSimulation: !getSupabaseClient() || Boolean(lastRemoteError)
+        authenticatedUuidSession: hasAuthenticatedUuidSession(),
+        remoteMutationRequired: hasAuthenticatedUuidSession(),
+        localMutationAllowed: !hasAuthenticatedUuidSession(),
+        localFinancialSimulation: !hasAuthenticatedUuidSession() && (!getSupabaseClient() || Boolean(lastRemoteError))
       });
     }
   }));
@@ -831,6 +987,20 @@
     loadWallet: loadWallet,
     loadPayments: loadPayments,
     isSandboxEnabled: isFinanceSandboxEnabled,
+    payQuoteSandbox: payQuoteSandbox,
+    createChargeSandbox: createChargeSandbox,
+    payChargeSandbox: payChargeSandbox,
+    loadCharges: loadCharges,
+    requestOrderCompletion: requestOrderCompletion,
+    approveOrderCompletion: approveOrderCompletion,
+    loadCompletions: loadCompletions,
+    contestOrderCompletion: contestOrderCompletion,
+    uploadOrderEvidence: uploadOrderEvidence,
+    getOrderEvidenceUrl: getOrderEvidenceUrl,
+    loadDispute: loadDispute,
+    respondContest: respondContest,
+    withdrawContest: withdrawContest,
+    loadOrderCompletionState: loadOrderCompletionState,
     confirmSandboxPayment: confirmSandboxPayment,
     requestSandboxCompletion: requestSandboxCompletion,
     releaseSandboxPayment: releaseSandboxPayment,

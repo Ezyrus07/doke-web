@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Kontrat: padrão visual</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap">
+  <link rel="stylesheet" href="../../assets/css/core/tokens.css">
+  <link rel="stylesheet" href="../../assets/css/components/forms/form-controls.css">
+  <link rel="stylesheet" href="../../assets/css/components/overlays/system-dialog.css">
+  <link rel="stylesheet" href="padrao.css">
+  <link rel="stylesheet" href="../../assets/css/components/portfolio-post.css">
+  <link rel="stylesheet" href="../../assets/css/components/publication-modal.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Padrão visual da Kontrat</h1>
+    <p class="note">O que mais aparecia no site, reunido em poucas peças. Aprove aqui antes de levar para as telas.</p>
+  </header>
+
+  <section>
+    <h2>Cores</h2>
+    <div class="grid" id="cores"></div>
+  </section>
+
+  <section>
+    <h2>Texto</h2>
+    <div class="card">
+      <p class="t-title">Título de tela, 20 e forte</p>
+      <p class="t-body">Texto comum, 16. Seu pedido foi enviado ao profissional.</p>
+      <p class="t-label">Rótulo de campo, 14 e médio</p>
+      <p class="t-small">Informação de apoio, 14. Sexta, 18/12 às 09:00</p>
+      <p class="t-caption">Legenda, 12, o menor texto. Início, Pedidos, Mensagens</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Botões</h2>
+    <div class="card">
+      <div class="row">
+        <button class="btn btn-primary" type="button">Aprovar serviço</button>
+        <button class="btn btn-secondary" type="button">Contestar</button>
+        <button class="btn btn-text" type="button">Ver detalhes</button>
+        <button class="btn btn-primary" type="button" disabled>Pagar</button>
+      </div>
+      <p class="note">Um botão principal por cartão. Desativado sempre vem com o motivo escrito.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Campos</h2>
+    <div class="card">
+      <label class="field">Título do pedido<input type="text" placeholder="Ex.: troca de torneira"></label>
+      <label class="field">O que você precisa<textarea rows="3"></textarea></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Caixa de marcar</h2>
+    <div class="card">
+      <label class="choice"><input class="doke-checkbox" type="checkbox" checked>Lembrar de mim</label>
+      <label class="choice"><input class="doke-checkbox" type="checkbox">Receber avisos</label>
+      <label class="choice"><input class="doke-checkbox" type="checkbox" disabled>Indisponível por enquanto</label>
+      <p class="note">É a peça <code>doke-checkbox</code>, que o site já tem. A linha inteira é tocável.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Filtros</h2>
+    <div class="row" role="group" aria-label="Exemplo de filtros">
+      <button class="chip is-active" type="button" aria-pressed="true">Todos</button>
+      <button class="chip" type="button" aria-pressed="false">Aguardando você <strong>2</strong></button>
+      <button class="chip" type="button" aria-pressed="false" disabled>Concluídos</button>
+    </div>
+    <p class="note">Já aplicado em Pedidos e Carteira (classe <code>doke-filter-chip</code>). O número aparece só no que pede uma atitude; sem pedidos, o filtro fica apagado.</p>
+  </section>
+
+  <section>
+    <h2>Tela de entrada</h2>
+    <div class="card">
+      <label class="field entry"><input type="email" placeholder="E-mail" aria-label="E-mail"></label>
+      <div class="row">
+        <button class="btn btn-secondary" type="button" disabled>Apple (em breve)</button>
+        <button class="btn btn-secondary" type="button" disabled>Google (em breve)</button>
+      </div>
+      <p class="note">Já aplicado no login e na recuperação de senha (azul) e em criar conta (verde): faixa com o título, formulário branco por cima e campos arredondados. O que ainda não existe fica desativado e escrito "em breve".</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Aviso no formulário</h2>
+    <p class="alert" role="status">Preencha o e-mail e a senha para entrar.</p>
+    <p class="note">Fundo claro e borda fina por igual, sem barra colorida na lateral.</p>
+  </section>
+
+  <section>
+    <h2>Status</h2>
+    <div class="row">
+      <span class="status">Proposta recebida</span>
+      <span class="status wait">Aguardando resposta</span>
+      <span class="status done">Concluído</span>
+      <span class="status stop">Em contestação</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Sala de comunidade</h2>
+    <p>Como o Mensagens: as salas ficam numa coluna à esquerda, as publicações no meio e o campo de escrever fixo embaixo. Os detalhes abrem sobre a sala inteira. A publicação usa o mesmo balão da conversa.</p>
+    <div class="talk">
+      <p class="bubble"><b>@gabriel</b><time>16 de dez.</time><span>Reunião do condomínio na quinta, às 19h.</span></p>
+      <div class="composer">
+        <input type="text" placeholder="Escreva uma publicação" aria-label="Escreva uma publicação">
+        <button class="icon-btn send" type="button" aria-label="Publicar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10.500 13.500M21 3l-6.500 18-4-7.500L3 9.500 21 3Z"/></svg></button>
+      </div>
+    </div>
+    <p class="note">Curtir, Comentar e Apagar são botões de texto, sem moldura. Sala que ainda não existe fica apagada e diz "em breve", e não some.</p>
+  </section>
+
+  <section>
+    <h2>Cartão de comunidade</h2>
+    <p>Uma linha só: miniatura de 64, nome e dados, e o botão à direita. Sem capa, a miniatura não aparece. Na tela do celular o botão desce para uma segunda linha, na largura toda.</p>
+    <article class="card line">
+      <span class="thumb" role="img" aria-label="Capa da comunidade"></span>
+      <span><b>Reformas em Salvador</b><small>Criada por você · 12 membros</small></span>
+      <button class="btn btn-secondary" type="button">Abrir</button>
+    </article>
+  </section>
+
+  <section>
+    <h2>Cartão de pedido</h2>
+    <article class="card">
+      <div class="between"><span class="status">Confira o serviço</span><button class="icon-btn" type="button" aria-label="Mais ações">⋯</button></div>
+      <div>
+        <h3>Limpeza residencial completa</h3>
+        <p class="t-small">@ana.limpezas, sexta, 18/12 às 09:00</p>
+      </div>
+      <p class="t-title">R$ 280,00</p>
+      <ol class="path" aria-label="Etapas do pedido">
+        <li class="on">Pedido</li><li class="on">Proposta</li><li class="on">Pago</li><li class="on now" aria-current="step">Feito</li><li>Aprovado</li>
+      </ol>
+      <div class="row">
+        <button class="btn btn-primary" type="button">Aprovar serviço</button>
+        <button class="btn btn-secondary" type="button">Contestar</button>
+      </div>
+    </article>
+  </section>
+
+  <section>
+    <h2>Topo do celular</h2>
+    <div class="top">
+      <span class="avatar" aria-hidden="true">GA</span>
+      <h3>Pedidos</h3>
+      <button class="icon-btn" type="button" aria-label="Buscar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg></button>
+      <button class="icon-btn" type="button" aria-label="Filtrar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2"/><circle cx="15" cy="16" r="2"/></svg></button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Tela vazia</h2>
+    <div class="card empty">
+      <h3>Você ainda não tem conversas</h3>
+      <p class="t-small">Elas aparecem aqui quando um pedido é aceito.</p>
+      <button class="btn btn-secondary" type="button">Buscar serviços</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cartão que abre</h2>
+    <p>Recolhido mostra o nome e o status. Botão que pede uma decisão fica sempre à vista, fora da parte que abre. Um status só por cartão.</p>
+    <details class="fold">
+      <summary><span><strong>Limpeza residencial</strong><em class="chip">Aguardando resposta</em></span><b>Ver pedido</b></summary>
+      <p>Estimativa: a definir. Local: a combinar.</p>
+    </details>
+  </section>
+
+  <section>
+    <h2>Tocar e pausar</h2>
+    <p>Botão redondo com ícone desenhado. Nunca usar o caractere de pausa, que vira emoji no iPhone.</p>
+    <button type="button" class="play" aria-label="Pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"></path></svg></button>
+  </section>
+
+  <section>
+    <h2>Conversa</h2>
+    <div class="talk">
+      <p class="bubble"><b>Ana</b><time>09:12</time><span>Oi! Pode ser na sexta de manhã?</span></p>
+      <p class="bubble mine"><b>Você</b><time>09:15</time><span>Pode sim, às 9h.</span></p>
+      <div class="composer">
+        <button class="icon-btn" type="button" aria-label="Anexar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20 11.5 12.2 19a5 5 0 0 1-7-7l8.300-8.200a3.400 3.400 0 0 1 4.800 4.800l-8.200 8.100a1.700 1.700 0 0 1-2.400-2.400l7.400-7.300"/></svg></button>
+        <button class="icon-btn" type="button" aria-label="Gravar áudio"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="4.500" width="6" height="10" rx="3"/><path d="M7 11.500a5 5 0 0 0 10 0M12 16.500v3"/></svg></button>
+        <input type="text" placeholder="Mensagem" aria-label="Mensagem">
+        <button class="icon-btn send" type="button" aria-label="Enviar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10.500 13.500M21 3l-6.500 18-4-7.500L3 9.500 21 3Z"/></svg></button>
+      </div>
+    </div>
+    <p class="note">Sua mensagem fica à direita, em azul claro. Todos os botões têm 44.</p>
+  </section>
+
+  <section>
+    <h2>Lista de conversas e busca</h2>
+    <div class="talk">
+      <input class="search" type="search" placeholder="Buscar conversas..." aria-label="Buscar conversas">
+      <div class="card line">
+        <span class="avatar" aria-hidden="true">A</span>
+        <span><b>@ana.limpezas</b><small>Pode sim, às 9h.</small></span>
+        <time>09:15</time>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Menu de filtro</h2>
+    <div class="card menu" role="group" aria-label="Filtro">
+      <button type="button" aria-pressed="true">Tudo</button>
+      <button type="button" aria-pressed="false">Não lidas</button>
+      <button type="button" aria-pressed="false">Arquivadas</button>
+    </div>
+    <p>Abre abaixo do botão de filtro, alinhado à direita. O escolhido leva fundo e check.</p>
+
+    <h2>Menu de ações</h2>
+    <div class="card menu" role="menu">
+      <button type="button" role="menuitem"><svg class="c-primary" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>Ver perfil</button>
+      <button type="button" role="menuitem"><svg class="c-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg>Fixar</button>
+      <button type="button" role="menuitem"><svg class="c-wait" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="m17 9 4 6M21 9l-4 6"/></svg>Silenciar</button>
+      <button type="button" role="menuitem" class="danger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12"/></svg>Excluir</button>
+    </div>
+    <p class="note">A cor fica no ícone. O que apaga fica vermelho por inteiro, por último.</p>
+  </section>
+
+  <section>
+    <h2>Janela</h2>
+    <p class="note">Aviso e confirmação</p>
+    <div class="doke-system-dialog__surface" role="group" aria-label="Exemplo de confirmação">
+      <header class="doke-system-dialog__header"><h3 class="doke-system-dialog__title">Cancelar este pedido?</h3><button class="icon-btn" type="button" aria-label="Fechar">×</button></header>
+      <p class="doke-system-dialog__message">O profissional será avisado. Não dá para desfazer.</p>
+      <footer class="doke-system-dialog__actions"><button class="btn btn-secondary" type="button">Voltar</button><button class="btn btn-primary" type="button">Cancelar pedido</button></footer>
+    </div>
+    <p class="note">Formulário</p>
+    <div class="doke-system-dialog__surface doke-system-dialog__surface--wide" role="group" aria-label="Exemplo de formulário">
+      <header class="doke-system-dialog__header"><h3 class="doke-system-dialog__title">Editar perfil</h3><button class="icon-btn" type="button" aria-label="Fechar">×</button></header>
+      <div class="doke-system-dialog__row">
+        <label class="doke-system-dialog__field doke-field"><span>Nome</span><input class="doke-input" type="text" value="Ana Souza"></label>
+        <label class="doke-system-dialog__field doke-field"><span>Usuário</span><input class="doke-input" type="text" value="ana.limpezas"></label>
+      </div>
+        <label class="doke-system-dialog__field doke-field"><span>Interesses</span><input class="doke-input" type="text" value="" placeholder="Separe por vírgulas"></label>
+      <p class="doke-system-dialog__message" data-state="error">Escreva pelo menos 10 letras sobre você.</p>
+      <footer class="doke-system-dialog__actions"><button class="btn btn-secondary" type="button">Cancelar</button><button class="btn btn-primary" type="button">Salvar alterações</button></footer>
+    </div>
+    <p class="note">É a peça do site (<code>doke-system-dialog</code>). Título sem etiqueta em cima, fechar no canto, dois botões do mesmo tamanho; no celular sobe de baixo. Formulário usa a versão larga, com campos lado a lado.</p>
+  </section>
+
+  <section>
+    <h2>Topo do perfil</h2>
+    <div class="card">
+      <div><p class="t-handle">@ana.limpezas</p><p class="t-small">Ana Souza · Salvador, BA</p></div>
+      <p class="counts"><span><b>0</b> Seguidores</span><span><b>0</b> Seguindo</span><span><b>0</b> Trabalhos</span></p>
+      <div class="row">
+        <button class="btn btn-primary" type="button">Solicitar orçamento</button>
+        <button class="btn btn-secondary" type="button" disabled>Seguir (em breve)</button>
+      </div>
+      <nav class="tabs" aria-label="Exemplo de abas"><a class="is-active" href="#">Anúncios</a><a href="#">Avaliações</a><a href="#">Sobre</a></nav>
+    </div>
+    <p class="note">O @ é o título, numa linha; o nome completo vai embaixo. Contadores numa linha, sem caixas. Uma aba marcada por vez.</p>
+  </section>
+
+  <section>
+    <h2>Em breve</h2>
+    <div class="card empty">
+      <h3>Nenhum Worker publicado</h3>
+      <p class="t-small">Em breve. Os vídeos curtos aparecerão aqui.</p>
+      <button class="btn btn-secondary" type="button" disabled>Novo worker</button>
+    </div>
+    <p class="note">O que ainda vamos construir continua na tela, para não esquecer: botão desativado e o texto começa com "Em breve".</p>
+  </section>
+
+  <section>
+    <h2>Barra de seleção</h2>
+    <div class="selection-bar" role="toolbar" aria-label="Seleção">
+      <b>1 selecionado</b>
+      <button class="btn btn-secondary" type="button">Marcar todos</button>
+      <button class="btn btn-primary" type="button">Ver</button>
+      <button class="icon-btn" type="button" aria-label="Fechar">×</button>
+    </div>
+    <p class="note">Fica embaixo, não empurra a lista e só mostra o que dá para fazer.</p>
+  </section>
+
+  <section>
+    <h2>Card de publicação</h2>
+    <p>Perfis e página inicial. O dono tem o menu ⋯ (editar texto, apagar); a página inicial mostra “Ver perfil”. Enquanto carrega, as três linhas do skeleton.</p>
+      <article class="profile-portfolio-post" style="max-width:300px">
+        <span class="profile-portfolio-post__cover"></span>
+        <div class="profile-portfolio-post__info">
+          <p class="profile-portfolio-post__text">Pintura completa de apartamento, paredes e teto em dois dias, com massa corrida.</p>
+          <div class="profile-portfolio-post__meta"><time class="profile-portfolio-post__date">10 de dez. de 2026</time><a class="profile-portfolio-post__profile" href="#">Ver perfil</a></div>
+        </div>
+      </article>
+  </section>
+
+  <section>
+    <h2>Painel de comentários</h2>
+    <p>Publicações hoje, workers depois. Quem escreveu e o dono da publicação veem “Apagar”; sem login o campo fica desativado.</p>
+    <div class="doke-comment-panel" style="max-width:400px">
+      <header class="doke-comment-panel__head"><h2 class="doke-comment-panel__title">1 comentário</h2></header>
+      <div class="doke-comment-panel__list">
+        <article class="doke-comment-panel__item"><span class="doke-comment-panel__avatar">MP</span><div class="doke-comment-panel__body">
+          <div class="doke-comment-panel__meta"><strong>Marina Prado</strong><time class="doke-comment-panel__time">2 min</time></div>
+          <p class="doke-comment-panel__text">Ficou muito bom!</p><button type="button" class="doke-comment-panel__remove">Apagar</button>
+        </div></article>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cantos e sombra</h2>
+    <p>Passar o mouse não cria nem muda sombra. A borda de foco do teclado continua.</p>
+    <div class="grid">
+      <div class="shape" style="border-radius: var(--k-radius-control)">Campo: 12</div>
+      <div class="shape" style="border-radius: var(--k-radius-card)">Cartão: 16</div>
+      <div class="shape" style="border-radius: var(--k-radius-pill)">Botão: redondo</div>
+    </div>
+  </section>
+</main>
+<script>
+  const estilo = getComputedStyle(document.documentElement);
+  document.getElementById('cores').innerHTML = [['primary', 'Azul principal'], ['primary-strong', 'Azul forte'], ['secondary', 'Verde'], ['heading', 'Títulos'], ['text', 'Texto'], ['text-muted', 'Texto de apoio'], ['bg', 'Fundo'], ['white', 'Cartão'], ['warning-strong', 'Atenção'], ['danger-strong', 'Erro']]
+    .map(([nome, uso]) => `<div class="swatch" style="--swatch: var(--color-${nome})"><i></i><span>${uso}<br>${estilo.getPropertyValue('--color-' + nome).trim()}</span></div>`).join('');
+</script>
+</body>
+</html>

@@ -18,11 +18,14 @@ assert(html.includes('data-detail-hydration-ready hidden'), 'Detail ready surfac
 assert(controller.includes('revealReadyOnEmpty: false'), 'Detail hydration must not reveal ready content in empty state.');
 assert(css.includes('[data-state-boundary="detalhe-anuncio"] [hidden]'), 'Detail CSS must preserve hidden semantics inside the lifecycle boundary.');
 assert(css.includes('display: none;'), 'Detail hidden contract must explicitly remove hidden surfaces from layout.');
-assert(foundation.includes('20260714-detail-state-exclusivity-v1'), 'Detail hydration CSS cache version must be updated.');
+const hydrationImports = [...foundation.matchAll(/@import\s+url\(["']\.\/detalhe-anuncio\/page-hydration-states\.css\?v=(\d{8}-[\w-]+)["']\)/g)];
+assert(hydrationImports.length === 1 && hydrationImports[0][1].slice(0, 8) >= '20260714',
+  'The active foundation must import the hydration authority once and use a version that includes the exclusivity contract.');
 const controllerVersionMatch = html.match(/detalhe-anuncio-data-controller\.js\?v=([^"']+)/);
 const pageVersionMatch = html.match(/detalhe-anuncio\.js\?v=([^"']+)/);
 assert(controllerVersionMatch, 'Detail controller must be cache-versioned.');
 assert(pageVersionMatch, 'Detail page controller must be cache-versioned.');
-assert(controllerVersionMatch[1] === pageVersionMatch[1], 'Detail controllers must share the same active cache version.');
+assert(controllerVersionMatch[1].slice(0, 8) >= '20260714' && pageVersionMatch[1].slice(0, 8) >= '20260714',
+  'Both active scripts must independently retain the version floor for the hydration contract.');
 
 console.log('Detail ad state exclusivity contract: PASS');

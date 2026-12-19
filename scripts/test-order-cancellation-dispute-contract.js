@@ -10,6 +10,7 @@ const vm = require('vm');
 
 const projectRoot = path.resolve(__dirname, '..');
 const storage = Object.create(null);
+let previousRuntime;
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -23,6 +24,7 @@ async function assertRejects(task, message, includes) {
 }
 
 function createRuntime(user) {
+  const conversations = previousRuntime?.repositories.messages.readLocal() || [];
   const listeners = Object.create(null);
   const context = {
     console, Date, Intl, Math, JSON, Promise, setTimeout, clearTimeout,
@@ -48,6 +50,7 @@ function createRuntime(user) {
     },
     location: { search: '', href: 'http://localhost:4173/pedidos.html' },
     Doke: {
+      runtimeConfig: { environment: 'local', ordersReadProvider: 'mock', ordersMockDevelopment: true },
       mockData: { load: () => Promise.resolve([]) },
       session: { getCurrentUser: () => user }
     }
@@ -71,6 +74,8 @@ function createRuntime(user) {
     vm.runInContext(fs.readFileSync(filename, 'utf8'), sandbox, { filename: relativePath });
   });
 
+  conversations.forEach(conversation => sandbox.Doke.repositories.messages.save(conversation));
+  previousRuntime = sandbox.Doke;
   return { Doke: sandbox.Doke, context };
 }
 
@@ -183,6 +188,30 @@ async function main() {
   const professional = { id: 'user_profissional_demo', name: 'Profissional Disputa', role: 'professional', initials: 'PD' };
   const otherProfessional = { id: 'professional_dispute_2', name: 'Outro Profissional', role: 'professional', initials: 'OP' };
   const support = { id: 'support_dispute_1', name: 'Suporte Doke', role: 'support', initials: 'SD' };
+  const accountWithoutApi = createRuntime({ ...client, id: '10000000-0000-4000-8000-000000000001' }).Doke;
+  const beforeUnavailableDispute = JSON.stringify(storage);
+  await assertRejects(
+    accountWithoutApi.services.wallet.openDispute({ orderId: 'unavailable', reason: 'Contestação de teste.' }),
+    'Conta real sem API não pode acionar a simulação.',
+    'indisponível'
+  );
+  assert(JSON.stringify(storage) === beforeUnavailableDispute, 'Conta sem API não deve gravar efeitos locais.');
+
+  const apiRuntime = createRuntime(support).Doke;
+  const apiActions = [];
+  apiRuntime.repositoryBoundary = {
+    getDataProviderStatus: () => ({ activeProvider: 'api', apiReady: true }),
+    action: async (resource, action) => { apiActions.push([resource, action]); }
+  };
+  await assertRejects(
+    apiRuntime.services.wallet.resolveDispute({ disputeId: 'test', resolution: 'unknown' }),
+    'Decisão inválida não deve chamar a API financeira.',
+    'explicitamente'
+  );
+  await apiRuntime.services.wallet.resolveDispute({ disputeId: 'test', resolution: 'cliente' });
+  await apiRuntime.services.wallet.resolveDispute({ disputeId: 'test', resolution: 'profissional' });
+  assert(JSON.stringify(apiActions) === JSON.stringify([['disputes', 'refund'], ['disputes', 'release']]),
+    'As decisões do painel administrativo devem acionar o comando financeiro correspondente.');
 
   assertSourceContracts();
 

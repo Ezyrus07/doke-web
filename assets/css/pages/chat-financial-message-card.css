@@ -56,9 +56,9 @@ body[data-page="mensagens"] .message-bubble__charge-status {
   min-block-size: 28px;
   padding: 0 11px;
   border-radius: var(--radius-pill);
-  font-size: 0.72rem;
+  font-size: var(--k-text-caption);
   line-height: 1;
-  font-weight: 900;
+  font-weight: var(--k-bold);
   white-space: nowrap;
 }
 
@@ -93,7 +93,7 @@ body[data-page="mensagens"] .message-bubble__charge-icon {
   place-items: center;
   inline-size: 44px;
   block-size: 44px;
-  border-radius: var(--radius-base);
+  border-radius: var(--k-radius-card);
   color: #fff;
   background: linear-gradient(135deg, #2167ae 0%, #2a8f7f 100%);
   box-shadow: 0 12px 24px rgba(33, 103, 174, 0.2);
@@ -113,25 +113,25 @@ body[data-page="mensagens"] .message-bubble__charge-content {
 
 body[data-page="mensagens"] .message-bubble__charge-kicker {
   color: #6a82a0;
-  font-size: 0.78rem;
-  font-weight: 850;
+  font-size: var(--k-text-caption);
+  font-weight: var(--k-bold);
 }
 
 body[data-page="mensagens"] .message-bubble__charge-value {
   display: block;
   color: var(--chat-ink, #073264);
-  font-size: clamp(1.42rem, 2.6vw, 1.8rem);
+  font-size: var(--k-text-title);
   line-height: 1.05;
-  font-weight: 950;
+  font-weight: var(--k-bold);
   letter-spacing: -0.045em;
 }
 
 body[data-page="mensagens"] .message-bubble__charge-text {
   margin: 4px 0 0;
   color: #284f78;
-  font-size: 0.9rem;
+  font-size: var(--k-text-small);
   line-height: 1.44;
-  font-weight: 700;
+  font-weight: var(--k-semibold);
 }
 
 body[data-page="mensagens"] .message-bubble__charge-details {
@@ -149,12 +149,13 @@ body[data-page="mensagens"] .message-bubble__charge-details span {
   border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.72);
   color: #49698a;
-  font-size: 0.76rem;
-  font-weight: 850;
+  font-size: var(--k-text-caption);
+  font-weight: var(--k-bold);
 }
 
 body[data-page="mensagens"] .message-bubble__charge-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -164,9 +165,9 @@ body[data-page="mensagens"] .message-bubble__charge-actions {
 
 body[data-page="mensagens"] .message-bubble__charge-note {
   color: #597491;
-  font-size: 0.78rem;
+  font-size: var(--k-text-caption);
   line-height: 1.3;
-  font-weight: 800;
+  font-weight: var(--k-bold);
 }
 
 body[data-page="mensagens"] .message-bubble__charge-actions--passive {
@@ -176,31 +177,25 @@ body[data-page="mensagens"] .message-bubble__charge-actions--passive {
 body[data-page="mensagens"] .message-bubble__charge-meta {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-block-size: 36px;
-  padding: 0 14px;
-  border: 1px solid rgba(33, 103, 174, 0.14);
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.72);
-  color: #49698a;
-  font-size: 0.78rem;
-  font-weight: 900;
-  white-space: nowrap;
+  color: var(--color-text-muted);
+  font-size: var(--k-text-small);
+  font-weight: var(--k-semibold);
 }
 
 body[data-page="mensagens"] .message-bubble__charge-pay {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-block-size: 40px;
+  flex: 0 0 auto;
+  min-block-size: var(--k-touch);
   padding: 0 18px;
   border: 0;
   border-radius: var(--radius-pill);
   background: linear-gradient(135deg, #2167ae 0%, #1a5d9f 100%);
   color: #fff;
   font: inherit;
-  font-size: 0.88rem;
-  font-weight: 900;
+  font-size: var(--k-text-small);
+  font-weight: var(--k-bold);
   white-space: nowrap;
   box-shadow: 0 14px 28px rgba(33, 103, 174, 0.18);
   cursor: pointer;
@@ -208,7 +203,6 @@ body[data-page="mensagens"] .message-bubble__charge-pay {
 
 body[data-page="mensagens"] .message-bubble__charge-pay:hover {
   transform: translateY(-1px);
-  box-shadow: 0 18px 32px rgba(33, 103, 174, 0.22);
 }
 
 body[data-page="mensagens"] .message-bubble__charge-pay:focus-visible {
@@ -250,623 +244,56 @@ body[data-page="mensagens"] .message-bubble__charge-pay.is-done {
   }
 }
 
-/* Chat order completion modal.
- * Authority: mensagens owns completion confirmation launched from a charge card.
- * The payment page has the same flow, but this page cannot depend on payment CSS.
- */
-body.messages-completion-modal-open {
+/* Content specific to the order summary. The system dialog owns the surface and controls. */
+.messages-completion-modal-open {
   overflow: hidden;
 }
 
-body[data-page="mensagens"] .messages-completion-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 95;
+.messages-completion-panel:not([hidden]) {
   display: grid;
-  place-items: center;
-  padding: 18px;
+  gap: var(--space-3);
 }
 
-body[data-page="mensagens"] .messages-completion-modal[hidden],
-body[data-page="mensagens"] .messages-completion-panel[hidden] {
-  display: none;
-}
-
-body[data-page="mensagens"] .messages-completion-modal__backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgba(15, 35, 55, 0.58);
-  backdrop-filter: blur(8px);
-}
-
-body[data-page="mensagens"] .messages-completion-modal__card {
-  position: relative;
-  display: grid;
-  width: min(100%, 640px);
-  max-height: min(88vh, 760px);
-  overflow: auto;
-  border: 1px solid rgba(207, 222, 239, 0.94);
-  border-radius: var(--radius-xl);
-  background: #fff;
-  box-shadow: 0 28px 84px rgba(12, 32, 54, 0.26);
-}
-
-body[data-page="mensagens"] .messages-completion-modal__close {
-  position: absolute;
-  top: 18px;
-  right: 18px;
-  z-index: 2;
-}
-
-body[data-page="mensagens"] .messages-completion-panel {
-  display: grid;
-  gap: 18px;
-  padding: clamp(24px, 4vw, 34px);
-}
-
-body[data-page="mensagens"] .messages-completion-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
-  color: var(--doke-primary, #2a5f90);
-  font-size: 0.78rem;
-  font-weight: 850;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-body[data-page="mensagens"] .messages-completion-panel h2 {
-  margin: 0;
-  max-width: 12ch;
-  color: var(--doke-primary-strong, #164b7a);
-  font-size: clamp(1.8rem, 4vw, 2.35rem);
-  line-height: 1.03;
-  letter-spacing: -0.04em;
-}
-
-body[data-page="mensagens"] .messages-completion-panel p {
-  margin: 0;
-  max-width: 48ch;
-  color: var(--doke-text-secondary, #5b7593);
-  font-size: 1rem;
-  font-weight: 600;
-  line-height: 1.6;
-}
-
-body[data-page="mensagens"] .messages-completion-summary {
+.messages-completion-summary {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--space-2);
   margin: 0;
 }
 
-body[data-page="mensagens"] .messages-completion-summary div {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-  min-height: 80px;
-  padding: 14px 16px;
-  border: 1px solid rgba(42, 95, 144, 0.14);
-  border-radius: var(--radius-base);
-  background: #f7fbff;
+.messages-completion-summary div {
+  padding: var(--space-2);
+  border: var(--k-line);
+  border-radius: var(--k-radius-control);
 }
 
-body[data-page="mensagens"] .messages-completion-summary dt {
-  color: var(--doke-text-muted, #64748b);
-  font-size: 0.78rem;
-  font-weight: 800;
+.messages-completion-summary dt {
+  color: var(--color-text-muted);
+  font-size: var(--k-text-small);
 }
 
-body[data-page="mensagens"] .messages-completion-summary dd {
-  min-width: 0;
+.messages-completion-summary dd {
   margin: 0;
   overflow-wrap: anywhere;
-  color: var(--doke-primary-strong, #164b7a);
-  font-size: 0.98rem;
-  font-weight: 850;
-  line-height: 1.25;
+  color: var(--color-heading);
+  font-size: var(--k-text-label);
+  font-weight: var(--k-semibold);
 }
 
-body[data-page="mensagens"] .messages-completion-check,
-body[data-page="mensagens"] .messages-completion-field {
+.messages-completion-success-icon {
   display: grid;
-  gap: 8px;
-  color: var(--doke-primary-strong, #164b7a);
-  font-weight: 800;
-}
-
-body[data-page="mensagens"] .messages-completion-check {
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  min-height: 54px;
-  padding: 0 14px;
-  border: 1px solid rgba(42, 95, 144, 0.14);
-  border-radius: var(--radius-base);
-  background: #f7fbff;
-}
-
-body[data-page="mensagens"] .messages-completion-field small {
-  color: var(--doke-text-muted, #64748b);
-  font-weight: 700;
-}
-
-body[data-page="mensagens"] .messages-completion-field textarea {
-  width: 100%;
-  min-height: 110px;
-  resize: vertical;
-  border: 1px solid rgba(42, 95, 144, 0.18);
-  border-radius: var(--radius-base);
-  background: #fff;
-  padding: 14px 16px;
-  color: var(--doke-primary-strong, #164b7a);
-  font: inherit;
-  font-weight: 650;
-}
-
-body[data-page="mensagens"] .messages-completion-field textarea:focus {
-  outline: none;
-  border-color: rgba(42, 95, 144, 0.42);
-  box-shadow: 0 0 0 4px rgba(42, 95, 144, 0.10);
-}
-
-body[data-page="mensagens"] .messages-completion-error {
-  margin: 0;
-  padding: 12px 14px;
-  border: 1px solid rgba(200, 63, 75, 0.20);
-  border-radius: var(--radius-sm);
-  background: rgba(200, 63, 75, 0.08);
-  color: #9f2f38;
-  font-size: 0.86rem;
-  font-weight: 800;
-}
-
-body[data-page="mensagens"] .messages-completion-error[hidden] {
-  display: none;
-}
-
-body[data-page="mensagens"] .messages-completion-actions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 12px;
-}
-
-body[data-page="mensagens"] .messages-completion-actions .doke-btn {
-  width: 100%;
-  min-height: 52px;
-  font-weight: 850;
-}
-
-body[data-page="mensagens"] .messages-completion-success-icon {
-  display: inline-grid;
   place-items: center;
-  width: 62px;
-  height: 62px;
-  border-radius: var(--radius-surface);
-  background: rgba(41, 143, 127, 0.12);
-  color: var(--doke-accent, #298f7f);
+  width: var(--k-touch);
+  height: var(--k-touch);
+  border-radius: var(--k-radius-control);
+  background: var(--color-secondary-soft);
+  color: var(--color-secondary-strong);
 }
 
-body[data-page="mensagens"] .messages-completion-success-icon svg {
-  width: 32px;
-  height: 32px;
+.messages-completion-success-icon svg {
+  width: 24px;
+  height: 24px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-body[data-page="mensagens"] .messages-completion-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-body[data-page="mensagens"] .messages-completion-badge {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  padding: 0 12px;
-  border-radius: var(--radius-pill);
-  font-size: 0.78rem;
-  font-weight: 850;
-}
-
-body[data-page="mensagens"] .messages-completion-badge--success {
-  border: 1px solid rgba(41, 143, 127, 0.18);
-  background: rgba(41, 143, 127, 0.10);
-  color: #0f756a;
-}
-
-body[data-page="mensagens"] .messages-completion-badge--blue {
-  border: 1px solid rgba(42, 95, 144, 0.14);
-  background: rgba(42, 95, 144, 0.08);
-  color: var(--doke-primary, #2a5f90);
-}
-
-@media (max-width: 680px) {
-  body[data-page="mensagens"] .messages-completion-modal {
-    align-items: end;
-    padding: 0;
-  }
-
-  body[data-page="mensagens"] .messages-completion-modal__card {
-    width: 100%;
-    max-height: 90vh;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  }
-
-  body[data-page="mensagens"] .messages-completion-panel {
-    padding: 24px 18px 18px;
-  }
-
-  body[data-page="mensagens"] .messages-completion-summary,
-  body[data-page="mensagens"] .messages-completion-actions {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Chat completion modal alignment v2.
- * The chat completion flow now mirrors the compact action modal rhythm used by
- * community private-code dialogs: header, compact body, summary card and clear
- * footer actions. This keeps the flow local to mensagens without depending on
- * pagamento-profissional.css.
- */
-body[data-page="mensagens"] .messages-completion-modal {
-  z-index: 1600;
-  padding: clamp(16px, 3vw, 32px);
-}
-
-body[data-page="mensagens"] .messages-completion-modal__backdrop {
-  border: 0;
-  padding: 0;
-  cursor: default;
-}
-
-body[data-page="mensagens"] .messages-completion-modal__card {
-  width: min(calc(100vw - 48px), 620px);
-  max-height: min(720px, calc(100dvh - 48px));
-  overflow: hidden;
-  border-radius: var(--radius-xl);
-}
-
-body[data-page="mensagens"] .messages-completion-header {
-  align-items: flex-start;
-  padding: clamp(28px, 4vw, 38px) clamp(28px, 4vw, 42px) 16px;
-}
-
-body[data-page="mensagens"] .messages-completion-intro {
-  display: grid;
-  gap: 14px;
-  min-width: 0;
-}
-
-body[data-page="mensagens"] .messages-completion-eyebrow {
-  width: fit-content;
-  min-height: 34px;
-  padding: 0 16px;
-  border: 1px solid rgba(41, 143, 127, 0.20);
-  border-radius: var(--radius-pill);
-  background: rgba(41, 143, 127, 0.10);
-  color: #087d6d;
-  font-size: 0.76rem;
-  letter-spacing: 0.06em;
-}
-
-body[data-page="mensagens"] .messages-completion-panel h2,
-body[data-page="mensagens"] .messages-completion-header h2 {
-  max-width: none;
-  margin: 0;
-  color: var(--doke-primary-strong, #164b7a);
-  font-size: clamp(2.35rem, 4.8vw, 3.35rem);
-  line-height: 0.98;
-  letter-spacing: -0.055em;
-}
-
-body[data-page="mensagens"] .messages-completion-panel p,
-body[data-page="mensagens"] .messages-completion-header p {
-  max-width: 48ch;
-  margin: 0;
-  color: var(--doke-text-secondary, #6b819d);
-  font-size: 1rem;
-  line-height: 1.5;
-}
-
-body[data-page="mensagens"] .messages-completion-modal__close {
-  position: static;
-  width: 54px;
-  height: 54px;
-  flex: 0 0 auto;
-  border-radius: var(--radius-md);
-}
-
-body[data-page="mensagens"] .messages-completion-panel {
-  gap: 16px;
-  padding: 0 clamp(28px, 4vw, 42px) clamp(24px, 3.6vw, 30px);
-  max-height: none;
-  overflow: visible;
-}
-
-body[data-page="mensagens"] .messages-completion-summary {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-
-body[data-page="mensagens"] .messages-completion-summary div {
-  min-height: 64px;
-  padding: 12px 14px;
-  border-radius: var(--radius-base);
-  background: #f7fbff;
-}
-
-body[data-page="mensagens"] .messages-completion-summary dt {
-  font-size: 0.74rem;
-}
-
-body[data-page="mensagens"] .messages-completion-summary dd {
-  font-size: 0.9rem;
-  line-height: 1.2;
-}
-
-body[data-page="mensagens"] .messages-completion-check {
-  --doke-choice-size: 22px;
-  grid-template-columns: auto 1fr;
-  min-height: 52px;
-  padding: 0 14px;
-  border-radius: var(--radius-base);
-  background: #f7fbff;
-  font-size: 0.9rem;
-  line-height: 1.25;
-}
-
-body[data-page="mensagens"] .messages-completion-error {
-  font-size: 0.82rem;
-}
-
-body[data-page="mensagens"] .messages-completion-actions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  gap: 14px;
-  padding-top: 10px;
-  border-top: 1px solid rgba(207, 222, 239, 0.82);
-}
-
-body[data-page="mensagens"] .messages-completion-actions .doke-btn {
-  min-height: 56px;
-  border-radius: var(--radius-md);
-  font-size: 0.96rem;
-}
-
-body[data-page="mensagens"] .messages-completion-panel--success {
-  justify-items: center;
-  text-align: center;
-}
-
-body[data-page="mensagens"] .messages-completion-panel--success .messages-completion-actions {
-  width: 100%;
-}
-
-@media (max-width: 680px) {
-  body[data-page="mensagens"] .messages-completion-modal__card {
-    width: 100%;
-    max-height: 90dvh;
-    overflow: auto;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  }
-
-  body[data-page="mensagens"] .messages-completion-header {
-    padding: 24px 18px 14px;
-  }
-
-  body[data-page="mensagens"] .messages-completion-panel {
-    padding: 0 18px 18px;
-  }
-
-  body[data-page="mensagens"] .messages-completion-panel h2,
-  body[data-page="mensagens"] .messages-completion-header h2 {
-    font-size: clamp(2rem, 11vw, 2.65rem);
-  }
-
-  body[data-page="mensagens"] .messages-completion-summary,
-  body[data-page="mensagens"] .messages-completion-actions {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Chat completion modal alignment v3.
- * Root cause: inherited modal-header flex behavior and older local completion
- * rules left the close button participating in the content flow, while the
- * checkbox picked up oversized local choice sizing. Keep the surface on the
- * same rhythm as the private-code modal: absolute close control, compact body,
- * predictable summary grid and normal checkbox geometry.
- */
-body[data-page="mensagens"] .messages-completion-modal__card {
-  width: min(calc(100vw - 48px), 680px);
-  max-height: min(680px, calc(100dvh - 48px));
-  overflow: auto;
-  scrollbar-gutter: stable;
-}
-
-body[data-page="mensagens"] .messages-completion-header {
-  display: block;
-  padding: clamp(30px, 4vw, 42px) clamp(30px, 4.6vw, 48px) 18px;
-}
-
-body[data-page="mensagens"] .messages-completion-intro {
-  max-width: 520px;
-}
-
-body[data-page="mensagens"] .messages-completion-modal__close {
-  position: absolute;
-  top: 24px;
-  right: 24px;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-exact-17);
-}
-
-body[data-page="mensagens"] .messages-completion-panel h2,
-body[data-page="mensagens"] .messages-completion-header h2 {
-  max-width: 12ch;
-  font-size: clamp(2.45rem, 4.6vw, 3.1rem);
-}
-
-body[data-page="mensagens"] .messages-completion-panel p,
-body[data-page="mensagens"] .messages-completion-header p {
-  max-width: 42ch;
-  font-size: 1rem;
-  font-weight: 650;
-}
-
-body[data-page="mensagens"] .messages-completion-panel {
-  padding: 0 clamp(30px, 4.6vw, 48px) clamp(24px, 3.6vw, 32px);
-}
-
-body[data-page="mensagens"] .messages-completion-summary {
-  gap: 12px;
-}
-
-body[data-page="mensagens"] .messages-completion-summary div {
-  min-height: 70px;
-  padding: 13px 16px;
-}
-
-body[data-page="mensagens"] .messages-completion-check {
-  --doke-choice-size: 20px;
-  --doke-choice-radius: 7px;
-  align-items: center;
-  min-height: 54px;
-  padding: 0 16px;
-}
-
-body[data-page="mensagens"] .messages-completion-check .doke-checkbox {
-  width: 20px;
-  height: 20px;
-  min-width: 20px;
-  min-height: 20px;
-}
-
-body[data-page="mensagens"] .messages-completion-actions {
-  align-items: center;
-  padding-top: 14px;
-}
-
-@media (max-width: 680px) {
-  body[data-page="mensagens"] .messages-completion-modal__card {
-    width: 100%;
-    max-height: 90dvh;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  }
-
-  body[data-page="mensagens"] .messages-completion-header {
-    padding: 24px 18px 14px;
-  }
-
-  body[data-page="mensagens"] .messages-completion-intro {
-    padding-right: 58px;
-  }
-
-  body[data-page="mensagens"] .messages-completion-modal__close {
-    top: 18px;
-    right: 18px;
-    width: 46px;
-    height: 46px;
-  }
-
-  body[data-page="mensagens"] .messages-completion-panel {
-    padding: 0 18px 18px;
-  }
-}
-
-
-/* Chat completion success state alignment v4.
- * Root cause: the confirmation header remained visible after completion,
- * stacking two large headings in the same modal. Keep the close control, hide
- * only the intro copy, and give the success panel a compact feedback rhythm.
- */
-body[data-page="mensagens"] .messages-completion-modal[data-completion-state="success"] .messages-completion-modal__card {
-  width: min(calc(100vw - 48px), 560px);
-  max-height: min(620px, calc(100dvh - 48px));
-  overflow: hidden;
-}
-
-body[data-page="mensagens"] .messages-completion-modal[data-completion-state="success"] .messages-completion-header {
-  min-height: 0;
-  padding: 0;
-}
-
-body[data-page="mensagens"] .messages-completion-modal[data-completion-state="success"] .messages-completion-intro {
-  display: none;
-}
-
-body[data-page="mensagens"] .messages-completion-modal[data-completion-state="success"] .messages-completion-panel--success {
-  display: grid;
-  justify-items: center;
-  gap: 14px;
-  padding: clamp(44px, 6vw, 58px) clamp(28px, 5vw, 42px) clamp(28px, 4vw, 34px);
-  text-align: center;
-}
-
-body[data-page="mensagens"] .messages-completion-modal[data-completion-state="success"] .messages-completion-success-icon {
-  width: 54px;
-  height: 54px;
-  border-radius: var(--radius-md);
-}
-
-body[data-page="mensagens"] .messages-completion-modal[data-completion-state="success"] .messages-completion-success-icon svg {
-  width: 28px;
-  height: 28px;
-}
-
-body[data-page="mensagens"] .messages-completion-modal[data-completion-state="success"] .messages-completion-panel--success h2 {
-  max-width: none;
-  margin: 4px 0 0;
-  font-size: clamp(1.7rem, 4vw, 2.25rem);
-  line-height: 1.05;
-  letter-spacing: -0.045em;
-}
-
-body[data-page="mensagens"] .messages-completion-modal[data-completion-state="success"] .messages-completion-panel--success p {
-  max-width: 34ch;
-  font-size: 0.96rem;
-  line-height: 1.48;
-}
-
-body[data-page="mensagens"] .messages-completion-modal[data-completion-state="success"] .messages-completion-badges {
-  display: none;
-}
-
-body[data-page="mensagens"] .messages-completion-modal[data-completion-state="success"] .messages-completion-panel--success .messages-completion-actions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  gap: 12px;
-  width: 100%;
-  margin-top: 8px;
-  padding-top: 18px;
-  border-top: 1px solid rgba(207, 222, 239, 0.82);
-}
-
-body[data-page="mensagens"] .messages-completion-modal[data-completion-state="success"] .messages-completion-panel--success .doke-btn {
-  min-height: 54px;
-}
-
-@media (max-width: 680px) {
-  body[data-page="mensagens"] .messages-completion-modal[data-completion-state="success"] .messages-completion-modal__card {
-    width: 100%;
-    max-height: 90dvh;
-    overflow: auto;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  }
-
-  body[data-page="mensagens"] .messages-completion-modal[data-completion-state="success"] .messages-completion-panel--success {
-    padding: 54px 18px 18px;
-  }
-
-  body[data-page="mensagens"] .messages-completion-modal[data-completion-state="success"] .messages-completion-panel--success .messages-completion-actions {
-    grid-template-columns: 1fr;
-  }
+  stroke-width: 2;
 }

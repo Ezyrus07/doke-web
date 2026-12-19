@@ -1,0 +1,227 @@
+/* UX-VISUAL-017 — wallet transaction, receipt and withdrawal decision hierarchy.
+ * Narrow late owner for financial detail surfaces only. Runtime remains the
+ * source of amount, status, payout, dispute and withdrawal truth.
+ */
+body[data-page="carteira"] {
+  --wallet-detail-divider: rgba(24, 75, 118, 0.10);
+  --wallet-detail-muted: #6f8499;
+  --wallet-detail-subtle: #f7fafc;
+  --wallet-detail-current: #174f7d;
+  --wallet-detail-current-soft: #eef6fb;
+  --wallet-detail-done: #177663;
+  --wallet-detail-done-soft: #edf9f5;
+  --wallet-detail-pending: #8a641a;
+  --wallet-detail-pending-soft: #fff8e8;
+}
+
+body[data-page="carteira"] :is(
+  [data-wallet-transaction-gross],
+  [data-wallet-transaction-fee],
+  [data-wallet-receipt-gross],
+  [data-wallet-receipt-fee],
+  [data-wallet-receipt-net]
+) {
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-page="carteira"] :is(
+  [data-wallet-transaction-status-detail],
+  [data-wallet-receipt-status]
+) {
+  color: var(--wallet-detail-current);
+}
+
+/* Dispute is consequential context, but the wallet should not imply an outcome.
+ * Actions stay neutral and route the user to the existing order/conversation. */
+body[data-page="carteira"] .wallet-dispute-actions {
+  display: grid;
+  gap: var(--doke-space-2, 8px);
+  padding: var(--doke-space-4, 16px);
+  border: 1px solid rgba(138, 100, 26, 0.16);
+  border-radius: var(--radius-base, 14px);
+  background: var(--wallet-detail-pending-soft);
+  box-shadow: none;
+}
+
+body[data-page="carteira"] .wallet-dispute-actions > strong {
+  color: #6f571e;
+  font-size: 0.88rem;
+  font-weight: 850;
+}
+
+body[data-page="carteira"] .wallet-dispute-actions > p {
+  margin: 0;
+  color: #7b6c4d;
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+body[data-page="carteira"] .wallet-dispute-actions__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--doke-space-2, 8px);
+}
+
+body[data-page="carteira"] .wallet-dispute-actions__controls .doke-btn {
+  min-height: var(--doke-control-height-md, 46px);
+  background: #fff;
+  color: #4f6680;
+  box-shadow: none;
+}
+
+/* Timelines expose current state before completed history and pending future. */
+body[data-page="carteira"] :is(
+  .wallet-release-timeline,
+  .wallet-withdraw-timeline
+) {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+body[data-page="carteira"] :is(
+  .wallet-release-timeline__item,
+  .wallet-withdraw-timeline__item
+) {
+  position: relative;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: var(--doke-space-3, 12px);
+  min-width: 0;
+  padding: 0 0 var(--doke-space-4, 16px);
+  opacity: 1;
+}
+
+body[data-page="carteira"] :is(
+  .wallet-release-timeline__item,
+  .wallet-withdraw-timeline__item
+):last-child {
+  padding-bottom: 0;
+}
+
+body[data-page="carteira"] :is(
+  .wallet-release-timeline__item,
+  .wallet-withdraw-timeline__item
+)::before {
+  content: "";
+  position: absolute;
+  inset-block: 20px 0;
+  inset-inline-start: 11px;
+  width: 2px;
+  background: #dce6ef;
+}
+
+body[data-page="carteira"] :is(
+  .wallet-release-timeline__item,
+  .wallet-withdraw-timeline__item
+):last-child::before {
+  display: none;
+}
+
+body[data-page="carteira"] :is(
+  .wallet-release-timeline__marker,
+  .wallet-withdraw-timeline__marker
+) {
+  position: relative;
+  z-index: 1;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border: 2px solid #c8d6e4;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: none;
+}
+
+body[data-page="carteira"] :is(
+  .wallet-release-timeline__item,
+  .wallet-withdraw-timeline__item
+) > div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+body[data-page="carteira"] :is(
+  .wallet-release-timeline__item,
+  .wallet-withdraw-timeline__item
+) strong {
+  color: #405d78;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  font-weight: 800;
+}
+
+body[data-page="carteira"] :is(
+  .wallet-release-timeline__item,
+  .wallet-withdraw-timeline__item
+) :is(small, p, span:not(.wallet-release-timeline__marker):not(.wallet-withdraw-timeline__marker)) {
+  color: #8193a5;
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+body[data-page="carteira"] :is(
+  .wallet-release-timeline__item,
+  .wallet-withdraw-timeline__item
+)[data-state="done"] :is(.wallet-release-timeline__marker, .wallet-withdraw-timeline__marker) {
+  border-color: var(--wallet-detail-done);
+  background: var(--wallet-detail-done);
+}
+
+body[data-page="carteira"] :is(
+  .wallet-release-timeline__item,
+  .wallet-withdraw-timeline__item
+)[data-state="done"] strong {
+  color: #356b62;
+}
+
+body[data-page="carteira"] :is(
+  .wallet-release-timeline__item,
+  .wallet-withdraw-timeline__item
+)[data-state="current"] {
+  padding: var(--doke-space-3, 12px);
+  margin: 0 0 var(--doke-space-3, 12px);
+  border-radius: var(--radius-base, 14px);
+  background: var(--wallet-detail-current-soft);
+}
+
+body[data-page="carteira"] :is(
+  .wallet-release-timeline__item,
+  .wallet-withdraw-timeline__item
+)[data-state="current"]::before {
+  inset-block-start: 32px;
+}
+
+body[data-page="carteira"] :is(
+  .wallet-release-timeline__item,
+  .wallet-withdraw-timeline__item
+)[data-state="current"] :is(.wallet-release-timeline__marker, .wallet-withdraw-timeline__marker) {
+  border-color: var(--wallet-detail-current);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(23, 79, 125, 0.10);
+}
+
+body[data-page="carteira"] :is(
+  .wallet-release-timeline__item,
+  .wallet-withdraw-timeline__item
+)[data-state="current"] strong {
+  color: var(--wallet-detail-current);
+  font-weight: 900;
+}
+
+body[data-page="carteira"] :is(
+  .wallet-release-timeline__item,
+  .wallet-withdraw-timeline__item
+)[data-state="pending"] {
+  opacity: 0.62;
+}
+
+body[data-page="carteira"] :is(
+  .wallet-dispute-actions__controls .doke-btn
+):focus-visible {
+  outline: 2px solid var(--doke-primary, #2a5f90);
+  outline-offset: 2px;
+}

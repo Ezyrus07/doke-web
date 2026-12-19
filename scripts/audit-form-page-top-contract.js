@@ -5,7 +5,8 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = process.cwd();
-const targets = ['orcamento.html', 'anunciar-servico.html', 'tornar-profissional.html', 'verificacao-profissional.html', 'pagamento-profissional.html'];
+const targets = ['orcamento.html', 'anunciar-servico.html', 'tornar-profissional.html', 'verificacao-profissional.html'];
+// O pagamento não tem título no topo, como Carteira e Notificações (decisão de 2026-12-12).
 const forbiddenTopClasses = ['doke-form-page-eyebrow', 'doke-form-page-meta', 'doke-form-page-chip'];
 const violations = [];
 
@@ -42,8 +43,8 @@ for (const file of targets) {
   }
   titleMatches.forEach((match) => {
     const title = String(match[1] || '').trim();
-    if (title && title !== title.toLocaleUpperCase('pt-BR')) {
-      violations.push(`${file}: form page title must be uppercase`);
+    if (title && title === title.toLocaleUpperCase('pt-BR')) {
+      violations.push(`${file}: form page title must use sentence case`);
     }
   });
 

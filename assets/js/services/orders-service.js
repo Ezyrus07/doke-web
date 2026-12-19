@@ -11,6 +11,7 @@
     enabled: 'doke.canary.ordersWrite.enabled',
     backup: 'doke.canary.ordersWrite.backup.v1',
     ordersProvider: 'doke.ordersProvider',
+    readProvider: 'doke.canary.ordersWrite.readProvider',
     orderWriteActivation: 'doke.orderWriteActivation',
     apiBaseUrl: 'doke.apiBaseUrl',
     ordersApiBaseUrl: 'doke.canary.ordersWrite.apiBaseUrl',
@@ -94,6 +95,22 @@
     return String(config.ordersProvider || (config.canary && config.canary.ordersProvider) || readStorage(ORDERS_WRITE_CANARY_KEYS.ordersProvider) || 'mock').trim().toLowerCase();
   }
 
+  function resolveOrdersReadProvider(config) {
+    config = config || {};
+    var environment = String(config.environment || '').trim().toLowerCase();
+    var nested = config.canary && config.canary.ordersReadProvider;
+    var provider = String(
+      config.ordersReadProvider
+      || nested
+      || readStorage(ORDERS_WRITE_CANARY_KEYS.readProvider)
+      || config.defaultOrdersProvider
+      || (environment === 'local' ? 'mock' : 'supabase-read')
+    ).trim().toLowerCase();
+    if (provider === ORDERS_WRITE_CANARY_PROVIDER) provider = environment === 'local' ? 'mock' : 'supabase-read';
+    if (provider === 'mock' && environment !== 'local') return 'supabase-read';
+    return provider === 'supabase-read' ? 'supabase-read' : 'mock';
+  }
+
   function readOrdersApiBaseUrl(config) {
     return normalizeBaseUrl(
       readQueryParam('dokeOrdersWriteApiBaseUrl') ||
@@ -148,6 +165,7 @@
       values: {
         'doke.canary.ordersWrite.enabled': readStorage(ORDERS_WRITE_CANARY_KEYS.enabled),
         'doke.ordersProvider': readStorage(ORDERS_WRITE_CANARY_KEYS.ordersProvider),
+        'doke.canary.ordersWrite.readProvider': readStorage(ORDERS_WRITE_CANARY_KEYS.readProvider),
         'doke.orderWriteActivation': readStorage(ORDERS_WRITE_CANARY_KEYS.orderWriteActivation),
         'doke.apiBaseUrl': readStorage(ORDERS_WRITE_CANARY_KEYS.apiBaseUrl),
         'doke.canary.ordersWrite.apiBaseUrl': readStorage(ORDERS_WRITE_CANARY_KEYS.ordersApiBaseUrl),
@@ -179,17 +197,27 @@
     var flags = Object.assign({}, getRuntimeFlags(), {
       enableNetworkRequests: readNetworkEnabled(config)
     });
-    var ordersProvider = enabled ? ORDERS_WRITE_CANARY_PROVIDER : readOrdersProvider(config);
+    var ordersReadProvider = resolveOrdersReadProvider(config);
+    var restoredProvider = readOrdersProvider(config);
+    if (!enabled && restoredProvider === ORDERS_WRITE_CANARY_PROVIDER) restoredProvider = ordersReadProvider;
+    var ordersProvider = enabled ? ORDERS_WRITE_CANARY_PROVIDER : restoredProvider;
+    var ordersReadActivation = ordersReadProvider === 'supabase-read';
+    var ordersMockDevelopment = String(config.environment || '').toLowerCase() === 'local' && ordersReadProvider === 'mock';
     Doke.runtimeConfig = Object.freeze(Object.assign({}, config, {
       flags: flags,
       dataProvider: enabled ? 'mock' : (config.dataProvider || 'mock'),
       ordersProvider: ordersProvider,
+      ordersReadProvider: ordersReadProvider,
+      ordersReadActivation: ordersReadActivation,
+      ordersMockDevelopment: ordersMockDevelopment,
       orderWriteActivation: enabled && readOrderWriteActivation(config),
       ordersWriteCanary: enabled,
       apiBaseUrl: readOrdersApiBaseUrl(config) || config.apiBaseUrl || '',
       canary: Object.freeze(Object.assign({}, config.canary || {}, {
         ordersWrite: enabled,
         ordersProvider: ordersProvider,
+        ordersReadProvider: ordersReadProvider,
+        ordersRead: ordersReadActivation,
         forcedDataProvider: enabled ? 'mock' : (config.canary && config.canary.forcedDataProvider || ''),
         orderWriteActivation: enabled && readOrderWriteActivation(config)
       }))
@@ -201,6 +229,7 @@
     var canaryRequested = readOrdersWriteCanaryFlag(config);
     var orderWriteActivation = readOrderWriteActivation(config);
     var ordersProvider = readOrdersProvider(config);
+    var ordersReadProvider = resolveOrdersReadProvider(config);
     var apiBaseUrl = readOrdersApiBaseUrl(config);
     var networkEnabled = readNetworkEnabled(config);
     var dataProvider = String(config.dataProvider || readStorage(ORDERS_WRITE_CANARY_KEYS.dataProvider) || 'mock').trim().toLowerCase();
@@ -221,6 +250,7 @@
       active: blockers.length === 0,
       canaryRequested: canaryRequested,
       ordersProvider: ordersProvider,
+      ordersReadProvider: ordersReadProvider,
       dataProvider: dataProvider,
       orderWriteActivation: orderWriteActivation,
       apiBaseUrlConfigured: Boolean(apiBaseUrl),
@@ -243,6 +273,7 @@
     }
 
     writeStorageValue(ORDERS_WRITE_CANARY_KEYS.enabled, 'true');
+    writeStorageValue(ORDERS_WRITE_CANARY_KEYS.readProvider, resolveOrdersReadProvider(getRuntimeConfig()));
     writeStorageValue(ORDERS_WRITE_CANARY_KEYS.ordersProvider, ORDERS_WRITE_CANARY_PROVIDER);
     writeStorageValue(ORDERS_WRITE_CANARY_KEYS.orderWriteActivation, 'true');
     writeStorageValue(ORDERS_WRITE_CANARY_KEYS.dataProvider, 'mock');
@@ -262,7 +293,8 @@
     if (backup) restoreOrdersWriteCanaryBackup(backup);
     else {
       writeStorageValue(ORDERS_WRITE_CANARY_KEYS.enabled, null);
-      writeStorageValue(ORDERS_WRITE_CANARY_KEYS.ordersProvider, 'mock');
+      writeStorageValue(ORDERS_WRITE_CANARY_KEYS.ordersProvider, null);
+      writeStorageValue(ORDERS_WRITE_CANARY_KEYS.readProvider, null);
       writeStorageValue(ORDERS_WRITE_CANARY_KEYS.orderWriteActivation, null);
       writeStorageValue(ORDERS_WRITE_CANARY_KEYS.ordersApiBaseUrl, null);
       writeStorageValue(ORDERS_WRITE_CANARY_KEYS.marker, null);
@@ -275,22 +307,63 @@
     return getOrdersWriteCanaryStatus().active === true;
   }
 
-  function getSessionToken() {
-    if (Doke.session && typeof Doke.session.getSession === 'function') {
-      var session = Doke.session.getSession();
-      if (session && session.token) return session.token;
+  function normalizeSessionAccessToken(value) {
+  var session = value && value.data && value.data.session
+    ? value.data.session
+    : value && value.session
+      ? value.session
+      : value || {};
+  return normalizeText(session.access_token || session.accessToken || session.token || '');
+}
+
+function getSessionToken() {
+  var canonicalSession = Doke.session && typeof Doke.session.getSession === 'function'
+    ? Doke.session
+    : null;
+  var canonicalToken = Promise.resolve('');
+  if (canonicalSession) {
+    try {
+      canonicalToken = Promise.resolve(canonicalSession.getSession())
+        .then(normalizeSessionAccessToken)
+        .catch(function () { return ''; });
+    } catch (error) {
+      canonicalToken = Promise.resolve('');
     }
-    if (root.DokeAuth && typeof root.DokeAuth.getSession === 'function') {
-      var authSession = root.DokeAuth.getSession();
-      if (authSession && authSession.token) return authSession.token;
-    }
-    return '';
   }
 
-  function extractIdempotencyKey(payload, options) {
+  return canonicalToken.then(function (token) {
+    if (token) return token;
+    if (root.DokeAuth && typeof root.DokeAuth.getAccessToken === 'function') {
+      return Promise.resolve(root.DokeAuth.getAccessToken())
+        .then(function (value) { return normalizeText(value); })
+        .catch(function () { return ''; });
+    }
+    return '';
+  }).then(function (token) {
+    if (token) return token;
+    var client = root.DokeSupabase && typeof root.DokeSupabase.getClient === 'function'
+      ? root.DokeSupabase.getClient()
+      : null;
+    if (client && client.auth && typeof client.auth.getSession === 'function') {
+      return Promise.resolve(client.auth.getSession())
+        .then(normalizeSessionAccessToken)
+        .catch(function () { return ''; });
+    }
+    return '';
+  });
+}
+
+function extractIdempotencyKey(payload, options) {
     payload = payload || {};
     options = options || {};
     return normalizeText(options.idempotencyKey || options.idempotency_key || payload.idempotencyKey || payload.idempotency_key || '');
+  }
+
+  // O servidor recusa comando sem chave de repetição.
+  function createCommandKey(prefix) {
+    return prefix + ':' + (window.crypto && window.crypto.randomUUID
+      ? window.crypto.randomUUID()
+      : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2));
   }
 
   function stripCanaryPayloadMetadata(payload) {
@@ -313,6 +386,28 @@
     return template.replace(':id', id);
   }
 
+
+
+  function createOrdersWriteRequestNonce() {
+    var cryptoApi = root.crypto || root.msCrypto;
+    if (cryptoApi && typeof cryptoApi.randomUUID === 'function') return 'ord-' + cryptoApi.randomUUID();
+    if (cryptoApi && typeof cryptoApi.getRandomValues === 'function') {
+      var bytes = new Uint8Array(16);
+      cryptoApi.getRandomValues(bytes);
+      return 'ord-' + Array.prototype.map.call(bytes, function (value) {
+        return value.toString(16).padStart(2, '0');
+      }).join('');
+    }
+    return 'ord-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+  }
+
+  function createOrdersWriteFreshnessHeaders() {
+    return {
+      issuedAt: new Date().toISOString(),
+      nonce: createOrdersWriteRequestNonce()
+    };
+  }
+
   function ordersWriteCanaryRequest(path, payload, idempotencyKey) {
     assertOrdersWriteIdempotencyKey(idempotencyKey);
     if (!/^\/orders(\/|$)/.test(path)) return Promise.reject(new Error('Orders write API canary blocked non-orders endpoint: ' + path));
@@ -321,19 +416,36 @@
     if (!status.active) return Promise.reject(new Error('Orders write API canary is not active: ' + status.blockers.join(' ')));
 
     var baseUrl = readOrdersApiBaseUrl(getRuntimeConfig());
-    var headers = {
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
-      'x-idempotency-key': idempotencyKey
-    };
-    var token = getSessionToken();
-    if (token) headers.Authorization = 'Bearer ' + token;
+    return getSessionToken().then(function (token) {
+      if (!token) {
+        var authError = new Error('A sessão autenticada é obrigatória para o canário de pedidos.');
+        authError.code = 'DOKE_ORDER_CANARY_AUTH_REQUIRED';
+        document.dispatchEvent(new CustomEvent('doke:order-command-failed', {
+          detail: {
+            command: path,
+            code: authError.code,
+            message: authError.message,
+            provider: ORDERS_WRITE_CANARY_PROVIDER
+          }
+        }));
+        throw authError;
+      }
+      var freshness = createOrdersWriteFreshnessHeaders();
+      var headers = {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        'x-idempotency-key': idempotencyKey,
+        'x-doke-request-issued-at': freshness.issuedAt,
+        'x-doke-request-nonce': freshness.nonce
+      };
+      headers.Authorization = 'Bearer ' + token;
 
-    return root.fetch(baseUrl + path, {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: headers,
-      body: JSON.stringify(stripCanaryPayloadMetadata(payload || {}))
+      return root.fetch(baseUrl + path, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: headers,
+        body: JSON.stringify(stripCanaryPayloadMetadata(payload || {}))
+      });
     }).then(function (response) {
       return response.json().catch(function () { return {}; }).then(function (body) {
         if (!response.ok) {
@@ -391,29 +503,72 @@
 
   function getOrdersProviderStatus() {
     var boundary = getRepositoryBoundary();
-    var status = boundary && typeof boundary.getDataProviderStatus === 'function'
+    var boundaryStatus = boundary && typeof boundary.getDataProviderStatus === 'function'
       ? boundary.getDataProviderStatus()
       : null;
-    var activeProvider = status && status.activeProvider || 'mock';
-    var apiReady = status ? status.apiReady === true : false;
-
+    var config = getRuntimeConfig();
+    var environment = String(config.environment || '').toLowerCase();
+    var configuredProvider = String(config.ordersProvider || 'mock').trim().toLowerCase();
+    var ordersReadProvider = resolveOrdersReadProvider(config);
+    var activeBoundaryProvider = boundary && typeof boundary.getResourceProviderName === 'function'
+      ? boundary.getResourceProviderName('orders')
+      : boundaryStatus && boundaryStatus.activeProvider || 'mock';
+    var apiReady = boundaryStatus ? boundaryStatus.apiReady === true : false;
+    var ordersApiActive = activeBoundaryProvider === 'api' && apiReady;
+    var repository = getRepository();
+    var readStatus = repository && typeof repository.getProviderStatus === 'function' ? repository.getProviderStatus() : null;
+    var ordersRemoteReadActive = readStatus ? readStatus.remoteReadActive : ordersReadProvider === 'supabase-read';
+    var mockDevelopmentActive = readStatus ? readStatus.mockDevelopmentActive : false;
+    if (ordersRemoteReadActive) ordersReadProvider = 'supabase-read';
     var writeCanaryStatus = getOrdersWriteCanaryStatus();
+    var activeProvider = writeCanaryStatus.active
+      ? writeCanaryStatus.ordersProvider
+      : ordersApiActive
+        ? 'api'
+        : ordersRemoteReadActive
+          ? 'supabase-read'
+          : mockDevelopmentActive
+            ? 'mock-development'
+            : 'blocked';
 
     return Object.freeze({
       domain: 'orders',
-      activeProvider: writeCanaryStatus.active ? writeCanaryStatus.ordersProvider : activeProvider,
-      requestedProvider: writeCanaryStatus.canaryRequested ? writeCanaryStatus.ordersProvider : status && status.requestedProvider || activeProvider,
+      activeProvider: activeProvider,
+      requestedProvider: String(config.requestedOrdersProvider || configuredProvider),
+      readProvider: ordersReadProvider,
       apiReady: apiReady || writeCanaryStatus.active,
-      ordersApiActive: activeProvider === 'api' && apiReady,
+      ordersApiActive: ordersApiActive,
+      ordersRemoteReadActive: ordersRemoteReadActive,
+      mockDevelopmentActive: mockDevelopmentActive,
       ordersWriteCanaryActive: writeCanaryStatus.active,
       ordersWriteCanary: writeCanaryStatus,
-      fallbackProvider: 'local-mock'
+      fallbackProvider: mockDevelopmentActive ? 'mock-development' : 'none'
     });
   }
 
   function shouldUseOrdersApi() {
+    return getOrdersProviderStatus().ordersApiActive === true;
+  }
+
+  function shouldUseOrdersRemoteRead() {
+    return getOrdersProviderStatus().ordersRemoteReadActive === true;
+  }
+
+  function shouldUseOrdersMockDevelopment() {
+    return getOrdersProviderStatus().mockDevelopmentActive === true;
+  }
+
+
+  function assertOrderCommandProviderAvailable(command) {
     var status = getOrdersProviderStatus();
-    return status.ordersApiActive === true;
+    if (status.ordersApiActive || (!getRuntimeConfig().localOrderGateway && (status.ordersWriteCanaryActive || status.mockDevelopmentActive))) return status;
+    var error = new Error('O servidor de pedidos está indisponível para alterações. Nenhuma mudança foi salva localmente.');
+    error.code = 'DOKE_ORDER_COMMAND_BOUNDARY_UNAVAILABLE';
+    error.command = command || 'order-command';
+    document.dispatchEvent(new CustomEvent('doke:order-command-failed', {
+      detail: { command: error.command, code: error.code, message: error.message }
+    }));
+    throw error;
   }
 
   function normalizeOrderFromProvider(order) {
@@ -423,31 +578,80 @@
     return clone(order);
   }
 
+  // Do perfil público vêm o @usuário (no lugar do nome completo) e a foto; sem eles, ficam o nome e a inicial.
+  var partyHandleCache = {};
+  function readPartyProfile(userId) {
+    var id = normalizeText(userId);
+    var profileService = services && services.profile;
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) || !profileService || typeof profileService.getById !== 'function') return Promise.resolve({});
+    var cached = partyHandleCache[id];
+    if (cached && Date.now() - cached.at < 300000) return cached.task;
+    var task = Promise.resolve(profileService.getById(id)).then(function (profile) {
+      var handle = normalizeText(profile && (profile.handle || profile.username)).replace(/^@+/, '');
+      return { handle: handle ? '@' + handle : '', avatarUrl: normalizeText(profile && profile.avatarUrl) };
+    }).catch(function () { return {}; });
+    partyHandleCache[id] = { at: Date.now(), task: task };
+    return task;
+  }
+
+  function withPartyHandles(payload) {
+    var many = Array.isArray(payload);
+    if (!payload) return Promise.resolve(payload);
+    var orders = many ? payload : (payload ? [payload] : []);
+    return Promise.all(orders.map(function (order) {
+      if (!order || typeof order !== 'object') return order;
+      return Promise.all([
+        readPartyProfile(order.professionalId || order.providerId),
+        readPartyProfile(order.clientId)
+      ]).then(function (parties) {
+        var next = Object.assign({}, order);
+        var pro = parties[0], client = parties[1];
+        if (pro.handle) { next.providerName = pro.handle; next.provider = pro.handle; next.professionalName = pro.handle; }
+        if (client.handle) { next.clientName = client.handle; }
+        if (pro.avatarUrl) next.providerAvatarUrl = pro.avatarUrl;
+        if (client.avatarUrl) next.clientAvatarUrl = client.avatarUrl;
+        return next;
+      });
+    })).then(function (result) { return many ? result : result[0]; });
+  }
+
   function normalizeOrdersFromProvider(payload) {
     var items = Array.isArray(payload)
       ? payload
-      : payload && Array.isArray(payload.items)
-        ? payload.items
-        : [];
+      : payload && Array.isArray(payload.orders)
+        ? payload.orders
+        : payload && Array.isArray(payload.items)
+          ? payload.items
+          : [];
     return items.map(normalizeOrderFromProvider);
   }
 
   function ordersBoundaryList(filters) {
     var boundary = getRepositoryBoundary();
     if (!boundary || typeof boundary.list !== 'function') return Promise.reject(new Error('Orders API boundary indisponível.'));
-    return boundary.list('orders', scopeApiFilters(filters || {})).then(normalizeOrdersFromProvider);
+    return boundary.list('orders', scopeApiFilters(filters || {})).then(normalizeOrdersFromProvider).then(withPartyHandles);
   }
 
   function ordersBoundaryGetById(orderId) {
     var boundary = getRepositoryBoundary();
     if (!boundary || typeof boundary.getById !== 'function') return Promise.reject(new Error('Orders API boundary indisponível.'));
-    return boundary.getById('orders', orderId).then(normalizeOrderFromProvider);
+    return boundary.getById('orders', orderId, { includeProposalDecision: canApproveProposalVersion() }).then(function (response) {
+      return normalizeOrderFromProvider(response && response.order || response);
+    }).then(withPartyHandles);
+  }
+
+  function getApiCommandPayload(payload) {
+    var command = stripCanaryPayloadMetadata(payload || {});
+    command.__requestMeta = Object.assign({}, payload && payload.__requestMeta || {});
+    var idempotencyKey = extractIdempotencyKey(payload || {});
+    if (idempotencyKey) command.__requestMeta.idempotencyKey = idempotencyKey;
+    return command;
   }
 
   function ordersBoundaryCreate(payload) {
     var boundary = getRepositoryBoundary();
     if (!boundary || typeof boundary.create !== 'function') return Promise.reject(new Error('Orders API boundary indisponível.'));
-    return boundary.create('orders', payload || {}).then(function (response) {
+    return boundary.create('orders', getApiCommandPayload(payload)).then(function (response) {
       return normalizeOrderFromProvider(response && response.order || response);
     });
   }
@@ -455,7 +659,7 @@
   function ordersBoundaryAction(actionName, payload) {
     var boundary = getRepositoryBoundary();
     if (!boundary || typeof boundary.action !== 'function') return Promise.reject(new Error('Orders API boundary indisponível.'));
-    return boundary.action('orders', actionName, payload || {}).then(function (response) {
+    return boundary.action('orders', actionName, getApiCommandPayload(payload)).then(function (response) {
       return normalizeOrderFromProvider(response && response.order || response);
     });
   }
@@ -482,12 +686,17 @@
     }
   }
 
+  function resolveOrderCapability(actor, order) {
+    if (!actor || !actor.id || !order) return '';
+    var role = normalizeText(actor.role || '').toLowerCase();
+    if (role === 'admin' || role === 'support') return role;
+    if (String(order.clientId || order.client_id || '') === String(actor.id)) return 'client';
+    if (String(order.professionalId || order.providerId || order.professional_id || '') === String(actor.id)) return 'professional';
+    return '';
+  }
+
   function canActorReadOrder(actor, order) {
-    if (!actor || !actor.id || !order) return false;
-    if (actor.role === 'admin' || actor.role === 'support') return true;
-    if (actor.role === 'professional') return canProfessionalActOnOrder(actor, order);
-    if (actor.role === 'client') return isOrderClient(actor, order);
-    return false;
+    return Boolean(resolveOrderCapability(actor, order));
   }
 
   function assertOrderAccess(order, action, actor) {
@@ -501,11 +710,14 @@
   }
 
   function assertOrderTransitionAccess(actor, order, nextStatus) {
+    var currentActor = actor || getCurrentUser() || {};
+    var capability = resolveOrderCapability(currentActor, order || {});
+    var scopedActor = Object.assign({}, currentActor, { role: capability || currentActor.role || 'guest' });
     var security = getSecurity();
     if (security && typeof security.assertOrderTransition === 'function') {
-      return security.assertOrderTransition(actor || getCurrentUser() || {}, order || {}, nextStatus || 'pending');
+      return security.assertOrderTransition(scopedActor, order || {}, nextStatus || 'pending');
     }
-    return canActorTransition(actor, order, nextStatus);
+    return canActorTransition(scopedActor, order, nextStatus);
   }
 
   function scopeApiFilters(filters) {
@@ -516,7 +728,12 @@
       auditSecurity('list_all_denied', 'denied', { actor: actor, reason: 'currentUser_false_requires_admin' });
       return Object.assign({}, filters, { currentUser: true, actorId: actor.id || '', actorRole: actor.role || 'guest' });
     }
-    return Object.assign({}, filters, { actorId: actor.id || '', actorRole: actor.role || 'guest' });
+    var query = Object.assign({}, filters, { actorId: actor.id || '', actorRole: actor.role || 'guest' });
+    // Client-only hints. The API ignores them, and sending them made the same
+    // read look different to each consumer, so it was fetched twice.
+    delete query.fresh;
+    delete query.currentUser;
+    return query;
   }
 
   function normalizeText(value) {
@@ -534,7 +751,7 @@
   }
 
   function getInitials(value) {
-    return String(value || 'Doke')
+    return String(value || 'Kontrat')
       .trim()
       .split(/\s+/)
       .filter(Boolean)
@@ -567,6 +784,11 @@
       label: 'Proposta enviada',
       nextAction: 'Aprovar proposta',
       flow: 'O profissional enviou uma proposta. Revise os valores e confirme para liberar o atendimento.'
+    },
+    scheduled: {
+      label: 'Agendado',
+      nextAction: 'Acompanhar agendamento',
+      flow: 'O horário foi confirmado pela autoridade canônica de agenda.'
     },
     in_progress: {
       label: 'Em andamento',
@@ -631,7 +853,7 @@
   function canTransition(order, nextStatus, actor) {
     var currentStatus = normalizeStatusToken(order && order.status || 'pending');
     var targetStatus = normalizeStatusToken(nextStatus);
-    var role = normalizeText(actor && actor.role || '').toLowerCase();
+    var role = resolveOrderCapability(actor || {}, order || {});
     if (!targetStatus || currentStatus === targetStatus) return false;
     var transitions = ORDER_TRANSITIONS[currentStatus] || {};
     if (!Array.isArray(transitions[targetStatus]) || transitions[targetStatus].indexOf(role) === -1) return false;
@@ -641,7 +863,7 @@
   function assertCanonicalTransition(order, nextStatus, actor) {
     if (canTransition(order, nextStatus, actor)) return true;
     var currentStatus = normalizeStatusToken(order && order.status || 'pending');
-    var allowed = getAllowedTransitions(currentStatus, normalizeText(actor && actor.role || '').toLowerCase());
+    var allowed = getAllowedTransitions(currentStatus, resolveOrderCapability(actor || {}, order || {}));
     var detail = allowed.length ? ' Próximos estados permitidos: ' + allowed.join(', ') + '.' : '';
     throw new Error('Transição inválida de ' + currentStatus + ' para ' + normalizeStatusToken(nextStatus) + '.' + detail);
   }
@@ -664,8 +886,8 @@
     var createdAt = nowIso();
     return Object.assign({}, payload, {
       clientId: user.id,
-      clientName: user.name || 'Cliente Doke',
-      clientInitials: user.initials || user.avatarInitials || getInitials(user.name || 'Cliente Doke'),
+      clientName: user.name || 'Cliente Kontrat',
+      clientInitials: user.initials || user.avatarInitials || getInitials(user.name || 'Cliente Kontrat'),
       status: payload.status || 'pending',
       statusLabel: payload.statusLabel || 'Aguardando resposta',
       nextAction: payload.nextAction || 'Acompanhar pedido',
@@ -676,29 +898,6 @@
     });
   }
 
-  var DEMO_PROFESSIONAL_ID = 'user_profissional_demo';
-
-  function routeProfessionalForMock(payload) {
-    payload = payload || {};
-    var originalProfessionalId = normalizeText(payload.professionalId || payload.providerId || '');
-    if (!originalProfessionalId) return payload;
-
-    // Static mock environment rule:
-    // service cards may use provider IDs (pro_001, pro-renato, etc.), while the login
-    // account used for professional testing is user_profissional_demo. Route operational
-    // ownership to that mock account and preserve the provider identity as display data.
-    if (originalProfessionalId !== DEMO_PROFESSIONAL_ID) {
-      return Object.assign({}, payload, {
-        displayProfessionalId: originalProfessionalId,
-        sourceProfessionalId: originalProfessionalId,
-        professionalId: DEMO_PROFESSIONAL_ID,
-        providerId: DEMO_PROFESSIONAL_ID
-      });
-    }
-
-    return payload;
-  }
-
   function buildTitle(payload) {
     var service = normalizeText(payload.serviceTitle || payload.service || payload.title || 'Serviço solicitado');
     var address = normalizeText(payload.locationTitle || payload.location || '');
@@ -707,8 +906,8 @@
 
   function validateCreatePayload(payload, user) {
     if (!user || !user.id) throw new Error('Entre na sua conta para solicitar orçamento.');
-    if (user.role && user.role !== 'client') {
-      throw new Error('Use uma conta de cliente para solicitar orçamento.');
+    if (user.role && ['client', 'professional'].indexOf(user.role) === -1) {
+      throw new Error('Esta conta não possui capacidade de cliente para solicitar serviços.');
     }
     if (!normalizeText(payload.serviceId)) throw new Error('Serviço inválido. Abra o anúncio novamente.');
     if (!normalizeText(payload.professionalId || payload.providerId)) throw new Error('Profissional inválido. Abra o anúncio novamente.');
@@ -748,25 +947,25 @@
       });
     }
 
+    assertOrderCommandProviderAvailable('create');
     var repository = assertRepository();
     var createdAt = nowIso();
-    var routedPayload = routeProfessionalForMock(payload);
-    var order = repository.normalize(Object.assign({}, routedPayload, {
-      id: routedPayload.id || createOrderId(),
+    var order = repository.normalize(Object.assign({}, payload, {
+      id: payload.id || createOrderId(),
       clientId: user.id,
-      clientName: user.name || 'Cliente Doke',
-      clientInitials: user.initials || user.avatarInitials || getInitials(user.name || 'Cliente Doke'),
+      clientName: user.name || 'Cliente Kontrat',
+      clientInitials: user.initials || user.avatarInitials || getInitials(user.name || 'Cliente Kontrat'),
       status: 'pending',
       statusLabel: 'Aguardando resposta',
       nextAction: 'Acompanhar pedido',
-      title: routedPayload.title || buildTitle(routedPayload),
+      title: payload.title || buildTitle(payload),
       source: 'budget',
       createdAt: createdAt,
       creatédAt: createdAt,
       updatedAt: createdAt
     }));
 
-    return repository.save(order).then(function (saved) {
+    return repository.saveMock(order).then(function (saved) {
       var messagesService = services.messages;
       var conversationTask = messagesService && typeof messagesService.createConversationForOrder === 'function'
         ? messagesService.createConversationForOrder(saved).catch(function (error) {
@@ -807,7 +1006,13 @@
     filters = filters || {};
     var actor = getCurrentUser() || {};
     var security = getSecurity();
-    if (shouldUseOrdersApi()) return ordersBoundaryList(filters);
+    var providerStatus = getOrdersProviderStatus();
+    if (providerStatus.ordersApiActive) return ordersBoundaryList(filters);
+    if (!providerStatus.ordersRemoteReadActive && !providerStatus.mockDevelopmentActive) {
+      var unavailable = new Error('A autoridade de leitura de pedidos não está disponível.');
+      unavailable.code = 'DOKE_ORDER_READ_AUTHORITY_UNAVAILABLE';
+      return Promise.reject(unavailable);
+    }
     if (filters.currentUser === false && !(security && typeof security.canAccessAdmin === 'function' && security.canAccessAdmin(actor))) {
       auditSecurity('list_all_denied', 'denied', { actor: actor, reason: 'currentUser_false_requires_admin' });
       return Promise.resolve([]);
@@ -816,7 +1021,7 @@
       if (filters.currentUser === false) return orders;
       if (!security || typeof security.canAccessOrder !== 'function') return orders;
       return (orders || []).filter(function (order) { return security.canAccessOrder(actor, order, 'read_order'); });
-    });
+    }).then(withPartyHandles);
   }
 
   function listLocal(filters) {
@@ -834,18 +1039,35 @@
     return list(Object.assign({}, filters || {}, { currentUser: true }));
   }
 
+  function summary(filters) {
+    return list(filters || {}).then(function (orders) {
+      return (orders || []).reduce(function (result, order) {
+        var status = normalizeStatusToken(order && order.status || 'pending');
+        result.total += 1;
+        result.byStatus[status] = (result.byStatus[status] || 0) + 1;
+        return result;
+      }, { total: 0, byStatus: {} });
+    });
+  }
+
   function getById(orderId) {
     var actor = getCurrentUser() || {};
-    if (shouldUseOrdersApi()) {
+    var providerStatus = getOrdersProviderStatus();
+    if (providerStatus.ordersApiActive) {
       return ordersBoundaryGetById(orderId).then(function (order) {
         if (order) assertOrderAccess(order, 'read_order', actor);
         return order;
       });
     }
+    if (!providerStatus.ordersRemoteReadActive && !providerStatus.mockDevelopmentActive) {
+      var unavailable = new Error('A autoridade de leitura de pedidos não está disponível.');
+      unavailable.code = 'DOKE_ORDER_READ_AUTHORITY_UNAVAILABLE';
+      return Promise.reject(unavailable);
+    }
     return assertRepository().getById(orderId).then(function (order) {
       if (order) assertOrderAccess(order, 'read_order', actor);
       return order;
-    });
+    }).then(withPartyHandles);
   }
 
   function updateLinkedConversation(order, status, options) {
@@ -857,6 +1079,19 @@
     }).catch(function (error) {
       console.warn('[DokeOrders:updateConversationOrder]', error);
       return null;
+    });
+  }
+
+  function ensureAcceptedConversation(order, options) {
+    var messagesService = services.messages;
+    if (!messagesService || typeof messagesService.createConversationForOrder !== 'function') {
+      var unavailable = new Error('O servidor aceitou o pedido, mas a autoridade de conversa não está disponível. Tente novamente.');
+      unavailable.code = 'DOKE_ACCEPTED_CONVERSATION_AUTHORITY_UNAVAILABLE';
+      return Promise.reject(unavailable);
+    }
+    var idempotencyKey = extractIdempotencyKey(options || {});
+    return messagesService.createConversationForOrder(order, {
+      commandId: idempotencyKey ? idempotencyKey + ':conversation' : ''
     });
   }
 
@@ -877,14 +1112,12 @@
   }
 
   function canActorTransition(actor, order, nextStatus) {
-    if (!actor || !actor.id) return false;
-    if (actor.role === 'professional') {
-      if (!canProfessionalActOnOrder(actor, order)) return false;
+    var capability = resolveOrderCapability(actor, order);
+    if (capability === 'professional') {
       return ['accepted', 'quoted', 'in_progress', 'cancelled'].indexOf(normalizeStatusToken(nextStatus)) !== -1;
     }
-    if (actor.role === 'client') {
-      if (!isOrderClient(actor, order)) return false;
-      return ['in_progress', 'completed', 'cancelled'].indexOf(nextStatus) !== -1;
+    if (capability === 'client') {
+      return ['in_progress', 'completed', 'cancelled'].indexOf(normalizeStatusToken(nextStatus)) !== -1;
     }
     return false;
   }
@@ -912,14 +1145,20 @@
         actorRole: actor.role || 'guest'
       });
       return ordersWriteCanaryAction(getApiActionForStatus(canaryStatus), orderId, canaryPayload, options).then(function (saved) {
-        document.dispatchEvent(new CustomEvent('doke:order-status-changed', {
-          detail: {
-            order: saved,
-            status: canaryStatus,
-            provider: ORDERS_WRITE_CANARY_PROVIDER
-          }
-        }));
-        return saved;
+        var conversationTask = canaryStatus === 'accepted'
+          ? ensureAcceptedConversation(saved, options)
+          : Promise.resolve(null);
+        return conversationTask.then(function (conversation) {
+          document.dispatchEvent(new CustomEvent('doke:order-status-changed', {
+            detail: {
+              order: saved,
+              status: canaryStatus,
+              conversation: conversation,
+              provider: ORDERS_WRITE_CANARY_PROVIDER
+            }
+          }));
+          return saved;
+        });
       });
     }
 
@@ -934,31 +1173,39 @@
         actorId: actor.id || '',
         actorRole: actor.role || 'guest'
       });
+      apiPayload.idempotencyKey = extractIdempotencyKey(apiPayload) || createCommandKey('order-' + getApiActionForStatus(normalizedStatus));
 
-      if (!['admin', 'support'].includes(String(actor.role || '').toLowerCase())) {
-        var roleAllowedStatuses = actor.role === 'professional'
-          ? ['accepted', 'conversation', 'quoted', 'in_progress', 'cancelled']
-          : actor.role === 'client'
-            ? ['in_progress', 'completed', 'cancelled']
-            : [];
-        if (roleAllowedStatuses.indexOf(normalizedStatus) === -1) {
-          auditSecurity('api_transition_denied', 'denied', { actor: actor, resourceId: orderId, reason: 'role_status_mismatch' });
-          throw new Error('Você não tem permissão para alterar este pedido.');
-        }
-      }
+      // The server derives client/professional capability from the order relationship.
+      // The browser must not deny a valid command based only on the account's primary role.
 
       return ordersBoundaryAction(getApiActionForStatus(normalizedStatus), apiPayload).then(function (saved) {
-        document.dispatchEvent(new CustomEvent('doke:order-status-changed', {
-          detail: {
-            order: saved,
-            status: normalizedStatus,
-            provider: 'api'
-          }
-        }));
-        return saved;
+        // The order is already saved here. A conversation failure must not be
+        // reported as a failed acceptance.
+        var conversationPending = null;
+        var conversationTask = normalizedStatus === 'accepted'
+          ? ensureAcceptedConversation(saved, options).catch(function (cause) {
+              conversationPending = new Error('Pedido aceito. A conversa com o cliente ainda não está disponível.');
+              conversationPending.code = 'DOKE_ORDER_ACCEPTED_CONVERSATION_PENDING';
+              conversationPending.cause = cause;
+              return null;
+            })
+          : Promise.resolve(null);
+        return conversationTask.then(function (conversation) {
+          document.dispatchEvent(new CustomEvent('doke:order-status-changed', {
+            detail: {
+              order: saved,
+              status: normalizedStatus,
+              conversation: conversation,
+              provider: 'api'
+            }
+          }));
+          if (conversationPending) throw conversationPending;
+          return saved;
+        });
       });
     }
 
+    assertOrderCommandProviderAvailable('transition:' + normalizeStatusToken(nextStatus || 'pending'));
     var repository = assertRepository();
     return repository.getById(orderId).then(function (order) {
       if (!order) throw new Error('Pedido não encontrado.');
@@ -1018,7 +1265,7 @@
         updatedAt: updatedAt
       });
 
-      return repository.save(updated).then(function (saved) {
+      return repository.saveMock(updated).then(function (saved) {
         return updateLinkedConversation(saved, nextStatus, options).then(function (conversation) {
           return notifyStatus(saved, nextStatus, Object.assign({}, options, {
             actor: actor,
@@ -1047,7 +1294,10 @@
     var normalizedReason = normalizeText(reason);
     var actor = getCurrentUser() || {};
     if (!normalizedReason) return Promise.reject(new Error('Informe uma justificativa para recusar o pedido.'));
-    return getById(orderId).then(function (order) {
+    // Only a client declining needs the current status first. For everyone else
+    // the server validates the transition, so the read would only add a round trip.
+    var current = actor.role === 'client' ? getById(orderId) : Promise.resolve(null);
+    return current.then(function (order) {
       var currentStatus = normalizeStatusToken(order && order.status || '');
       if (actor.role === 'client') {
         if (currentStatus === 'quoted') {
@@ -1055,8 +1305,20 @@
         }
         return Promise.reject(new Error('Use o cancelamento do pedido para encerrar uma solicitação própria.'));
       }
-      return saveStatus(orderId, 'cancelled', 'Pedido recusado', { reason: normalizedReason });
+      // The server rejects order commands without an idempotency key.
+      var idempotencyKey = 'order-decline:' + (window.crypto && window.crypto.randomUUID
+        ? window.crypto.randomUUID()
+        : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2));
+      return saveStatus(orderId, 'cancelled', 'Pedido recusado', { reason: normalizedReason, idempotencyKey: idempotencyKey });
     });
+  }
+
+  // Só esconde da própria lista; o servidor confere participante e status cancelado.
+  function removeFromList(orderId) {
+    var key = createCommandKey('order-remove');
+    var id = normalizeText(orderId);
+    if (shouldUseOrdersApi()) return ordersBoundaryAction('removeFromList', { id: id, orderId: id, idempotencyKey: key });
+    return ordersWriteCanaryRequest('/orders/' + encodeURIComponent(id) + '/remove-from-list', {}, key);
   }
 
   var cancellationTasks = Object.create(null);
@@ -1067,7 +1329,7 @@
     var actorLinked = actor.role === 'client' ? isOrderClient(actor, order) : canProfessionalActOnOrder(actor, order);
     if (!actorLinked) return false;
     var status = normalizeStatusToken(order.status || 'pending');
-    if (['pending', 'accepted', 'quoted', 'in_progress'].indexOf(status) === -1) return false;
+    if (['pending', 'accepted', 'quoted'].indexOf(status) === -1) return false;
     var paymentStatus = normalizeText(order.paymentStatus || order.escrowStatus || 'pending').toLowerCase();
     if (normalizeText(order.paymentId || '') || ['held', 'paid', 'confirmed', 'released', 'refunded'].indexOf(paymentStatus) !== -1) return false;
     return !hasActiveDispute(order);
@@ -1167,6 +1429,34 @@
     });
   }
 
+  // No servidor a proposta é o orçamento do pedido; a conversa só grava texto, então o valor vai escrito na mensagem.
+  function submitProposalThroughApi(orderId, amount, installments) {
+    var actor = getCurrentUser() || {};
+    var amountCents = Math.round(parseCurrencyValue(amount) * 100);
+    var summary = 'Proposta enviada: ' + amount + ' (' + installments + ').';
+    var idempotencyKey = 'order-quote:' + (window.crypto && window.crypto.randomUUID
+      ? window.crypto.randomUUID()
+      : Date.now() + ':' + Math.random().toString(36).slice(2));
+    return saveStatus(orderId, 'quoted', 'Proposta enviada', {
+      idempotencyKey: idempotencyKey,
+      amountCents: amountCents,
+      description: summary
+    }).then(function (order) {
+      // A proposta já está gravada: uma falha no aviso da conversa não pode parecer falha no envio.
+      return findConversationForOrder(orderId).then(function (conversation) {
+        if (!conversation || !conversation.id) return { order: order };
+        return services.messages.sendMessage(conversation.id, {
+          type: 'text', body: summary, text: summary, orderId: orderId, senderId: actor.id || '', mine: true, author: 'Você'
+        }).then(function (message) {
+          return { order: order, message: message, conversationId: conversation.id };
+        });
+      }).catch(function (error) {
+        console.warn('[DokeOrders:proposalNotice]', error);
+        return { order: order };
+      });
+    });
+  }
+
   function submitProposal(orderId, payload) {
     payload = payload || {};
     var actor = getCurrentUser() || {};
@@ -1179,6 +1469,7 @@
     if (!messagesService || typeof messagesService.sendMessage !== 'function') {
       return Promise.reject(new Error('Serviço de mensagens indisponível para enviar a proposta.'));
     }
+    if (shouldUseOrdersApi()) return submitProposalThroughApi(orderId, amount, installments);
 
     return getById(orderId).then(function (order) {
       if (!order) throw new Error('Pedido não encontrado.');
@@ -1307,7 +1598,7 @@
       persistence = ordersBoundaryAction('charge', metadata);
     } else {
       var updated = Object.assign({}, order, metadata);
-      persistence = assertRepository().save(updated);
+      persistence = assertRepository().saveMock(updated);
     }
 
     return persistence.then(function (saved) {
@@ -1408,8 +1699,8 @@
           chargeStatus: 'pending',
           chargeCreatedAt: chargeCreatedAt,
           paymentStatus: 'pending',
-          body: normalizeText(payload.messageText || '') || 'Cobrança enviada. Realize o pagamento pela Doke para registrar a transação com segurança.',
-          text: normalizeText(payload.messageText || '') || 'Cobrança enviada. Realize o pagamento pela Doke para registrar a transação com segurança.',
+          body: normalizeText(payload.messageText || '') || 'Cobrança enviada. Realize o pagamento pela Kontrat para registrar a transação com segurança.',
+          text: normalizeText(payload.messageText || '') || 'Cobrança enviada. Realize o pagamento pela Kontrat para registrar a transação com segurança.',
           amount: approvedAmount,
           installments: installments,
           paid: false,
@@ -1495,9 +1786,10 @@
   function quote(orderId, payload) {
     payload = payload || {};
     return saveStatus(orderId, 'quoted', 'Proposta enviada', {
+      idempotencyKey: extractIdempotencyKey(payload),
       amount: normalizeText(payload.amount || payload.budget || ''),
       budget: normalizeText(payload.amount || payload.budget || ''),
-      payment: payload.installments || 'Pagamento seguro pela Doke',
+      payment: payload.installments || 'Pagamento seguro pela Kontrat',
       installments: payload.installments || '',
       proposalMessageId: normalizeText(payload.proposalMessageId || ''),
       proposalCreatedAt: normalizeText(payload.proposalCreatedAt || ''),
@@ -1527,6 +1819,20 @@
     var actor = getCurrentUser() || {};
 
     if (!normalizedOrderId) return Promise.reject(new Error('Pedido inválido para aprovação da proposta.'));
+
+    if (shouldUseOrdersApi() || shouldUseOrdersWriteCanary()) {
+      if (!canApproveProposalVersion()) return Promise.reject(new Error('Aprovação por versão indisponível neste ambiente.'));
+      var budgetId = normalizeText(options.budgetId).toLowerCase();
+      if (!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/.test(budgetId)) {
+        return Promise.reject(new Error('Recarregue e confira a versão da proposta antes de aprovar.'));
+      }
+      var boundary = getRepositoryBoundary();
+      return boundary.action('orders', 'approveProposal', getApiCommandPayload({
+        id: normalizedOrderId,
+        budgetId: budgetId,
+        idempotencyKey: 'proposal-approval:' + normalizedOrderId + ':' + budgetId
+      }));
+    }
 
     return runProposalDecision(normalizedOrderId, function () {
       return getById(normalizedOrderId).then(function (order) {
@@ -1558,6 +1864,19 @@
         }));
       });
     });
+  }
+
+  function canApproveProposalVersion() {
+    var config = getRuntimeConfig();
+    if (config.environment !== 'local' || config.proposalApprovalLocal !== true || !shouldUseOrdersApi()) return false;
+    try {
+      var loopback = ['localhost', '127.0.0.1', '[::1]'];
+      var url = new URL(config.apiBaseUrl, root.location.href);
+      return Boolean(config.apiBaseUrl) && loopback.indexOf(root.location.hostname) !== -1
+        && loopback.indexOf(url.hostname) !== -1 && /^https?:$/.test(url.protocol);
+    } catch (_) {
+      return false;
+    }
   }
 
   function rejectProposal(orderId, reason, options) {
@@ -1667,12 +1986,12 @@
         paymentConfirmedAt: order.paymentConfirmedAt || confirmedAt,
         paymentConfirmedBy: actor.id,
         walletTransactionId: normalizeText(payload.walletTransactionId || order.walletTransactionId || ''),
-        detailFlow: payload.detailFlow || 'Pagamento confirmado e mantido em garantia pela Doke enquanto o serviço está em andamento.',
+        detailFlow: payload.detailFlow || 'Pagamento confirmado e mantido em garantia pela Kontrat enquanto o serviço está em andamento.',
         nextAction: payload.nextAction || 'Acompanhar atendimento',
         updatedAt: confirmedAt
       });
 
-      return assertRepository().save(updated).then(function (saved) {
+      return assertRepository().saveMock(updated).then(function (saved) {
         return updateLinkedConversation(saved, 'in_progress', {
           paymentStatus: 'held',
           paymentConfirmed: true,
@@ -1758,7 +2077,7 @@
         }));
       }
 
-      return assertRepository().save(Object.assign({}, order, metadata));
+      return assertRepository().saveMock(Object.assign({}, order, metadata));
     }).then(function (saved) {
       if (!saved) throw new Error('A solicitação de conclusão não pôde ser registrada.');
       return updateLinkedConversation(saved, saved.status || 'in_progress', {
@@ -1847,7 +2166,7 @@
       }
 
       var reviewedAt = normalizeText(payload.reviewedAt || '') || nowIso();
-      return assertRepository().save(Object.assign({}, order, {
+      return assertRepository().saveMock(Object.assign({}, order, {
         reviewedAt: reviewedAt,
         reviewedBy: actor.id,
         reviewId: payload.reviewId,
@@ -1873,7 +2192,7 @@
       if (!order) throw new Error('Pedido não encontrado para atualizar anexos.');
       assertOrderAccess(order, 'update_order_attachments', actor);
       var updatedAt = nowIso();
-      return assertRepository().save(Object.assign({}, order, {
+      return assertRepository().saveMock(Object.assign({}, order, {
         attachments: normalizedAttachments,
         updatedAt: updatedAt
       }));
@@ -1892,7 +2211,8 @@
   }
 
   services.orders = Object.freeze({
-    provider: 'local-mock',
+    provider: 'canonical-orders-service',
+    isCanonicalOrderService: true,
     getOrdersProviderStatus: getOrdersProviderStatus,
     getOrdersWriteCanaryStatus: getOrdersWriteCanaryStatus,
     configureOrdersWriteCanary: configureOrdersWriteCanary,
@@ -1901,9 +2221,11 @@
     list: list,
     listLocal: listLocal,
     listForCurrentUser: listForCurrentUser,
+    summary: summary,
     getById: getById,
     accept: accept,
     decline: decline,
+    removeFromList: removeFromList,
     canCancelBeforePayment: canCancelBeforePayment,
     cancelBeforePayment: cancelBeforePayment,
     quote: quote,
@@ -1911,6 +2233,7 @@
     createCharge: createCharge,
     canCreateCharge: canCreateCharge,
     approveProposal: approveProposal,
+    canApproveProposalVersion: canApproveProposalVersion,
     rejectProposal: rejectProposal,
     start: start,
     recordPaymentHold: recordPaymentHold,
@@ -1929,4 +2252,8 @@
       getAllowedTransitions: getAllowedTransitions
     })
   });
+
+  document.dispatchEvent(new CustomEvent('doke:orders-service-ready', {
+    detail: { provider: getOrdersProviderStatus() }
+  }));
 })();

@@ -23,7 +23,7 @@
     }
   };
 
-  const getInitials = (value) => clean(value || 'Doke')
+  const getInitials = (value) => clean(value || 'Kontrat')
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
@@ -132,9 +132,7 @@
     return ns.intelligence.classifyOrder(ns.data.readOrderCard(card));
   };
 
-  const getMessagesHref = (order) => order?.id
-    ? `mensagens.html?order=${encodeURIComponent(order.id)}`
-    : 'mensagens.html';
+  const getMessagesHref = (order) => ns.data.getMessagesHref(order);
 
   const navigateToConversation = (order) => {
     const href = getMessagesHref(order);
@@ -169,7 +167,7 @@
       </div>
       <h3>${escapeHtml(order?.title || 'Pedido de serviço')}</h3>
       <dl>
-        <div><dt>${escapeHtml(order?.viewerRole === 'professional' ? 'Cliente' : 'Profissional')}</dt><dd>${escapeHtml(order?.company || 'Doke')}</dd></div>
+        <div><dt>${escapeHtml(order?.viewerRole === 'professional' ? 'Cliente' : 'Profissional')}</dt><dd>${escapeHtml(order?.company || 'Kontrat')}</dd></div>
         <div><dt>Orçamento</dt><dd>${escapeHtml(order?.budget || 'A definir')}</dd></div>
         <div><dt>Local</dt><dd>${escapeHtml(order?.address || 'A combinar')}</dd></div>
       </dl>

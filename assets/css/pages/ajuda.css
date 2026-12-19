@@ -40,7 +40,7 @@
 }
 
 .help-center-search {
-  width: min(100%, 760px);
+  width: 100%;
 }
 
 .help-tabs {
@@ -52,9 +52,9 @@
 
 .help-center__layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(270px, 0.3fr);
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 28%);
   align-items: start;
-  gap: 20px;
+  gap: var(--space-4);
 }
 
 .help-center__main {
@@ -98,8 +98,8 @@
 
 .help-topic-list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
 }
 
 .help-topic-list > .help-topic-card {
@@ -282,7 +282,13 @@
   font-weight: var(--font-weight-bold, 700);
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 1080px) {
+  .help-topic-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 980px) {
   .help-center__layout {
     grid-template-columns: 1fr;
   }
@@ -325,9 +331,19 @@
     flex: 0 0 auto;
   }
 
-  .help-topic-list,
   .help-assistance-card {
     grid-template-columns: 1fr;
+  }
+
+  .help-topic-list > .help-topic-card {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    min-width: 0;
+    padding: var(--space-3);
+  }
+
+  .help-topic-card__arrow {
+    display: none;
   }
 
   .help-topic-card {

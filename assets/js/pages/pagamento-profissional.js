@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const PAYMENT_CONTROLLER_VERSION = '20260714-transaction-lifecycle-v1';
+  const PAYMENT_CONTROLLER_VERSION = '20261213-dialog-checkout-v1';
   const Doke = window.Doke || (window.Doke = {});
 
   let latestPaymentState = {
@@ -82,6 +82,10 @@
   const confirmInput = root.querySelector('[data-payment-confirm-input]');
   const errorMessage = root.querySelector('[data-payment-error]');
   const modal = document.querySelector('[data-payment-modal]');
+  let paymentOverlay = null;
+  let modalLifecycle = null;
+  let leavingPaymentRoute = false;
+  const modalCloseButton = modal?.querySelector("[data-payment-dialog-close]");
   const modalError = modal ? modal.querySelector('[data-payment-modal-error]') : null;
   const panels = modal ? Array.from(modal.querySelectorAll('[data-modal-panel]')) : [];
   const pixPaidButton = modal ? modal.querySelector('[data-pix-paid]') : null;
@@ -163,6 +167,7 @@
     submitButton.disabled = Boolean(isPending) || !(confirmInput && confirmInput.checked);
     submitButton.setAttribute('aria-disabled', String(submitButton.disabled));
     submitButton.textContent = isPending ? 'Confirmando pagamento…' : 'Confirmar pagamento';
+    if (!isPending) updateSubmitState();
   }
 
   function invalidatePaymentDomains() {
@@ -294,7 +299,7 @@
     const order = currentOrder || {};
     const conversation = currentConversation || {};
     const charge = currentCharge || {};
-    const providerName = order.providerName || order.professionalName || conversation.peerName || conversation.name || 'Profissional Doke';
+    const providerName = order.providerName || order.professionalName || conversation.peerName || conversation.name || 'Profissional Kontrat';
     const serviceTitle = order.serviceTitle || order.title || conversation.order?.title || 'Pedido de serviço';
     const amount = charge.amount || order.proposalAmount || order.budget || 'R$ 280,00';
     const installments = charge.installments || order.proposalInstallments || order.payment || 'À vista';
@@ -364,6 +369,10 @@
     if (!hasRequestedPaymentContext()) {
       return Promise.resolve(settleEmptyPaymentContext('route_context_missing'));
     }
+    // Proposta e cobrança são pagas no modal da conversa; um endereço antigo cai aqui.
+    if (['quote', 'charge'].includes(pageParams.get('source'))) {
+      return Promise.resolve(settleEmptyPaymentContext('paid_in_conversation'));
+    }
     const orderRepository = getOrderRepository();
     const messagesRepository = getMessagesRepository();
     const orderTask = paymentContext.orderId && orderRepository?.getById
@@ -407,7 +416,6 @@
 
   function registerPayment() {
     if (paymentTask) return paymentTask;
-
     const paymentService = getPaymentService();
     const orderId = paymentContext.orderId || currentOrder?.id || currentConversation?.orderId;
     if (!orderId || !paymentService?.confirmChargePayment) {
@@ -549,7 +557,7 @@
     if (modalTotal) modalTotal.textContent = formattedTotal;
     if (receiptTotal) receiptTotal.textContent = formattedTotal;
     if (pixCode) {
-      const orderCode = getOrderCode(currentOrder || {}).replace(/[^A-Z0-9]/gi, '').toUpperCase() || 'DOKE';
+      const orderCode = getOrderCode(currentOrder || {}).replace(/[^A-Z0-9]/gi, '').toUpperCase() || 'KONTRAT';
       pixCode.textContent = `DOKE-PIX-${orderCode}-${total.toFixed(2)}`;
     }
     updateWalletMethodCopy();
@@ -584,9 +592,9 @@
         title: 'Débito em uma única cobrança',
         copy: 'Adicione um cartão para concluir o pagamento à vista.'
       },
-      'Saldo Doke': {
+      'Saldo Kontrat': {
         title: 'Use o saldo da sua carteira',
-        copy: 'O valor será debitado do seu saldo Doke após a confirmação.'
+        copy: 'O valor será debitado do seu saldo Kontrat após a confirmação.'
       }
     };
     const detail = methodDetails[method] || methodDetails.Pix;
@@ -609,7 +617,7 @@
   }
 
   function updateWalletMethodCopy() {
-    if (selectedMethod !== 'Saldo Doke' || !methodCopy) return;
+    if (selectedMethod !== 'Saldo Kontrat' || !methodCopy) return;
     const total = getCurrentTotal();
     if (!walletBalanceLoaded) {
       methodCopy.textContent = 'Validando saldo disponível na sua carteira.';
@@ -645,7 +653,7 @@
   }
 
   function validateSelectedMethod() {
-    if (!isCardMethod(selectedMethod) && selectedMethod !== 'Saldo Doke') return true;
+    if (!isCardMethod(selectedMethod) && selectedMethod !== 'Saldo Kontrat') return true;
 
     if (isCardMethod(selectedMethod) && !cardFormOpen) {
       showError('Adicione um cartão para continuar com essa forma de pagamento.');
@@ -653,15 +661,15 @@
       return false;
     }
 
-    if (selectedMethod === 'Saldo Doke') {
+    if (selectedMethod === 'Saldo Kontrat') {
       const total = getCurrentTotal();
       if (!walletBalanceLoaded) {
-        showError('Ainda estamos validando seu saldo Doke. Tente novamente em alguns segundos.');
+        showError('Ainda estamos validando seu saldo Kontrat. Tente novamente em alguns segundos.');
         loadWalletBalance();
         return false;
       }
       if (walletBalance < total) {
-        showError(`Saldo Doke insuficiente. Disponível: ${formatCurrency(walletBalance || 0)}. Total: ${formatCurrency(total)}.`);
+        showError(`Saldo Kontrat insuficiente. Disponível: ${formatCurrency(walletBalance || 0)}. Total: ${formatCurrency(total)}.`);
         return false;
       }
     }
@@ -675,7 +683,17 @@
       const isActive = panel.dataset.modalPanel === name;
       panel.hidden = !isActive;
       panel.classList.toggle('is-active', isActive);
-      panel.style.display = isActive ? '' : 'none';
+      if (!isActive) return;
+      const title = panel.querySelector('.doke-system-dialog__title');
+      const description = panel.querySelector('.doke-system-dialog__message');
+      const header = panel.querySelector('.doke-system-dialog__header');
+      if (title?.id) modal.setAttribute('aria-labelledby', title.id);
+      if (description?.id) modal.setAttribute('aria-describedby', description.id);
+      if (header && modalCloseButton) {
+        header.appendChild(modalCloseButton);
+        modalCloseButton.hidden = false;
+      }
+      if (modal.open) title?.focus({ preventScroll: true });
     });
   }
 
@@ -703,34 +721,41 @@
       })
       .catch((error) => {
         paymentRegistered = false;
-        showPanel('processing');
+        showPanel('error');
         showModalError(error?.message || 'Não foi possível registrar o pagamento no pedido.');
         return null;
       });
   }
 
   function openModal() {
-    if (!modal) return;
+    if (!modal || modal.open) return;
     publishLatestPaymentState({ modalOpen: true, status: 'modal-open', error: '' });
-    modal.hidden = false;
-    modal.setAttribute('aria-hidden', 'false');
-    document.body.classList.add('payment-modal-open');
     clearModalError();
-
-    if (selectedMethod === 'Pix') {
-      showPanel('pix');
-      return;
-    }
-
-    confirmPaymentFlow();
+    const isPix = selectedMethod === 'Pix';
+    showPanel(isPix ? 'pix' : 'processing');
+    leavingPaymentRoute = false;
+    modalLifecycle = new AbortController();
+    document.addEventListener('doke:route-leaving', () => {
+      leavingPaymentRoute = true;
+      if (modal.open) modal.close();
+    }, { once: true, signal: modalLifecycle.signal });
+    modal.showModal();
+    document.body.classList.add('payment-modal-open');
+    const activeTitle = () => modal.querySelector('[data-modal-panel].is-active h2');
+    paymentOverlay = Doke.overlayExperience?.open({
+      id: 'professional-payment',
+      root: modal,
+      surface: modal.querySelector('.doke-system-dialog__surface'),
+      trigger: submitButton,
+      initialFocus: activeTitle,
+      onRequestClose: closeModal
+    });
+    activeTitle()?.focus({ preventScroll: true });
+    if (!isPix) confirmPaymentFlow();
   }
 
   function closeModal() {
-    if (!modal) return;
-    publishLatestPaymentState({ modalOpen: false });
-    modal.hidden = true;
-    modal.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('payment-modal-open');
+    if (!paymentTask && modal?.open) modal.close();
   }
 
   function showError(message) {
@@ -837,17 +862,28 @@
   }
 
   if (modal) {
+    let pressedBackdrop = false;
+    modal.addEventListener('pointerdown', (event) => {
+      pressedBackdrop = event.target === modal;
+    });
     modal.addEventListener('click', (event) => {
       const closeTrigger = event.target.closest('[data-payment-close]');
-      if (closeTrigger) closeModal();
+      if (closeTrigger || (pressedBackdrop && event.target === modal)) closeModal();
+      pressedBackdrop = false;
+    });
+    modal.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      closeModal();
+    });
+    modal.addEventListener('close', () => {
+      modalLifecycle?.abort();
+      paymentOverlay?.close({ restoreFocus: false });
+      paymentOverlay = null;
+      publishLatestPaymentState({ modalOpen: false });
+      document.body.classList.remove('payment-modal-open');
+      if (!leavingPaymentRoute && submitButton?.isConnected) submitButton.focus({ preventScroll: true });
     });
   }
-
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && modal && !modal.hidden) {
-      closeModal();
-    }
-  });
 
   setPaymentOperationState('idle');
   setSelectedMethod(selectedMethod);

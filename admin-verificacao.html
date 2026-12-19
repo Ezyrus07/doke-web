@@ -3,29 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Doke | Análise de identidade</title>
-  <link rel="stylesheet" href="assets/css/core/auth-prepaint-guard.css?v=20260719-auth-prepaint-v1">
-  <script src="assets/js/core/header-auth-surface-early.js?v=20260718-real-auth-only-v1"></script>
+  <title>Kontrat | Análise de identidade</title>
+  <link rel="stylesheet" href="assets/css/core/auth-prepaint-guard.css?v=20261210-8e88ade20a2a">
+  <script src="assets/js/core/header-auth-surface-early.js?v=20261212-old-review-removed-v1"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script defer src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
-  <link href="assets/css/pages/admin-foundation.css?v=20260716-radius-owner-contract-v1" rel="stylesheet">
-  <link href="assets/css/pages/admin-verificacao.css?v=20260716-radius-owner-contract-v1" rel="stylesheet">
-  <link href="assets/css/pages/admin-verificacao/visual-hierarchy.css?v=20260715-visual-hierarchy-v1" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
-  <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20260713-global-v1">
+  <link href="assets/css/pages/admin-foundation.css?v=20261217-card-sem-seta-v1" rel="stylesheet">
+  <link href="assets/css/pages/admin-verificacao.css?v=20261215-admin-skeleton-v1" rel="stylesheet">
+  <link href="assets/css/pages/admin-verificacao/visual-hierarchy.css?v=20261215-admin-v1" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
+  <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20261213-janela-padrao-v3">
 </head>
 <body class="doke-app-shell-page app-shell-page internal-shell-page admin-page-shell doke-flow has-global-header" data-page="admin">
-  <section class="doke-document-preloader" data-doke-document-preloader aria-label="Carregando Doke" aria-hidden="false"><div class="doke-document-preloader__mark"><img class="doke-document-preloader__logo" src="assets/img/doke-logo-lockup.png" alt="Doke"></div></section>
+  <section class="doke-document-preloader" data-doke-document-preloader aria-label="Carregando Kontrat" aria-hidden="false"><div class="doke-document-preloader__mark"><img class="doke-document-preloader__logo" src="assets/img/kontrat-logo-lockup.png" alt="Kontrat"></div></section>
   <div class="app-shell" data-shell-contract="app-shell">
     <aside class="sidebar" data-shell-sidebar data-sidebar-contract="global-sidebar"></aside>
     <div class="page">
       <header class="app-header app-header--admin home-side-meta" data-app-header data-header-contract="app-header" data-header-variant="contextual" data-header-family="contextual">
         <div class="app-header__inner" data-header-inner>
           <div class="home-side-meta__group home-side-meta__group--primary app-header__group app-header__group--primary" data-header-slot="primary">
-            <button aria-label="Abrir menu lateral" class="home-side-meta__tablet-menu" data-mobile-home-menu-open type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
-            <button aria-label="Buscar no painel admin" class="home-side-meta__search" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="5.75"></circle><path d="m16 16 4 4"></path></svg></button>
             <div class="page-header-context" data-header-context role="toolbar" aria-label="Navegação da análise">
               <a class="home-side-meta__alert admin-review-topbar-back doke-icon-btn doke-icon-btn--soft" href="admin.html" aria-label="Voltar ao painel" data-admin-review-back>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
@@ -33,19 +31,40 @@
             </div>
           </div>
           <div class="home-side-meta__group home-side-meta__group--secondary app-header__group app-header__group--secondary" data-header-slot="actions">
-            <div class="home-side-meta__profile-wrap"><button class="home-side-meta__profile" data-home-profile-menu-toggle type="button"><span class="home-side-meta__avatar doke-avatar">DK</span><span class="home-side-meta__identity"><strong>Entrar</strong><span>Conta</span></span></button></div>
+            <button class="doke-btn doke-btn--ghost" type="button" data-auth-logout>Sair</button>
           </div>
         </div>
       </header>
       <main class="page__content doke-page">
         <div class="page__content-inner container app-shell-page__workspace app-shell-page__workspace--clean doke-page-shell doke-page-stack">
           <section class="admin-review-page" data-admin-review-root data-state-boundary="admin-verificacao" data-view-state="guard-pending" aria-busy="true">
-            <section class="admin-review-pending doke-state-region--pending" data-admin-review-pending role="status" aria-live="polite">
-              <div class="admin-review-pending__surface">
-                <span class="doke-loading-spinner doke-loading-spinner--sm" aria-hidden="true"></span>
-                <div class="admin-review-pending__copy">
-                  <strong data-admin-review-pending-title>Validando acesso à análise</strong>
-                  <span data-admin-review-pending-message>Confirmando sua sessão e permissões administrativas.</span>
+            <section class="admin-review-pending" data-admin-review-pending>
+              <div class="admin-hydration__status" role="status">
+                <strong data-admin-review-pending-title>Validando acesso à análise</strong>
+                <span data-admin-review-pending-message>Confirmando sua sessão e permissões administrativas.</span>
+              </div>
+              <div class="admin-hydration admin-hydration--review" data-admin-review-skeleton aria-hidden="true">
+                <div class="admin-workspace-heading"><span class="doke-skeleton-line admin-hydration__title"></span></div>
+                <div class="admin-review-layout">
+                  <div class="admin-hydration__stack">
+                  <div class="admin-hydration__panel" data-doke-skeleton-surface>
+                    <span class="doke-skeleton-line admin-hydration__panel-title"></span>
+                    <span class="doke-skeleton-line"></span>
+                    <span class="doke-skeleton-line"></span>
+                    <span class="doke-skeleton-line"></span>
+                  </div>
+                  <div class="admin-hydration__panel" data-doke-skeleton-surface>
+                    <span class="doke-skeleton-line admin-hydration__panel-title"></span>
+                    <span class="doke-skeleton-line"></span>
+                    <span class="doke-skeleton-line"></span>
+                  </div>
+                  </div>
+                  <div class="admin-hydration__panel" data-doke-skeleton-surface>
+                    <span class="doke-skeleton-line admin-hydration__panel-title"></span>
+                    <span class="doke-skeleton-line"></span>
+                    <span class="doke-skeleton-line"></span>
+                    <span class="doke-skeleton-line"></span>
+                  </div>
                 </div>
               </div>
             </section>
@@ -58,17 +77,17 @@
               </div>
             </section>
             <div data-admin-review-content data-admin-review-ready hidden>
-              <header class="admin-review-page-top" aria-labelledby="admin-review-page-title">
-                <h1 id="admin-review-page-title">ANÁLISE DE IDENTIDADE</h1>
+              <header class="admin-review-page-top admin-workspace-heading" aria-labelledby="admin-review-page-title">
+                <h1 class="admin-workspace-title" id="admin-review-page-title">Análise de identidade</h1>
               </header>
               <div class="admin-review-layout">
                 <div class="admin-review-main">
-                  <section class="admin-review-card"><header><span>Identificação</span><h2>Dados do titular</h2></header><div class="admin-review-fields" data-admin-review-identity></div></section>
-                  <section class="admin-review-card"><header><span>Endereço</span><h2>Residência ou sede</h2></header><div class="admin-review-fields" data-admin-review-address></div></section>
-                  <section class="admin-review-card"><header><span>Documentos</span><h2>Evidências enviadas</h2></header><div data-admin-review-notice hidden></div><div class="admin-review-evidence-grid" data-admin-review-evidence></div></section>
+                  <section class="admin-review-card"><header><h2>Dados do titular</h2></header><div class="admin-review-fields" data-admin-review-identity></div></section>
+                  <section class="admin-review-card"><header><h2>Residência ou sede</h2></header><div class="admin-review-fields" data-admin-review-address></div></section>
+                  <section class="admin-review-card"><header><h2>Evidências enviadas</h2></header><div data-admin-review-notice hidden></div><div class="admin-review-evidence-grid" data-admin-review-evidence></div></section>
                 </div>
                 <aside class="admin-review-aside">
-                  <section class="admin-review-card admin-review-summary"><header><span>Decisão</span><h2>Resumo da análise</h2></header><dl data-admin-review-summary></dl><div class="admin-review-actions" data-admin-review-actions><button class="doke-btn doke-btn--danger" type="button" data-admin-review-reject>Rejeitar</button><button class="doke-btn doke-btn--primary" type="button" data-admin-review-approve>Aprovar e ativar</button></div></section>
+                  <section class="admin-review-card admin-review-summary"><header><h2>Resumo da análise</h2></header><dl data-admin-review-summary></dl><div class="admin-review-actions" data-admin-review-actions><button class="doke-btn doke-btn--danger" type="button" data-admin-review-reject>Rejeitar</button><button class="doke-btn doke-btn--primary" type="button" data-admin-review-approve>Aprovar e ativar</button></div></section>
                 </aside>
               </div>
             </div>
@@ -77,18 +96,31 @@
       </main>
     </div>
   </div>
-  <dialog class="doke-native-overlay" data-admin-review-reject-dialog aria-labelledby="admin-review-reject-title"><section class="doke-modal-surface doke-modal-surface--compact doke-overlay__surface"><header class="doke-modal-header doke-overlay__header"><h2 class="doke-modal-title doke-overlay__title" id="admin-review-reject-title">Rejeitar verificação</h2><p class="doke-modal-description doke-overlay__text">Explique claramente o que precisa ser corrigido.</p><button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-admin-review-reject-close aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></header><div class="doke-modal-body doke-overlay__body"><label class="doke-label" for="admin-review-reason">Motivo da rejeição</label><textarea class="doke-textarea" id="admin-review-reason" rows="5" minlength="10" maxlength="500" data-admin-review-reason></textarea></div><footer class="doke-modal-actions doke-overlay__actions"><button class="doke-btn doke-btn--ghost" type="button" data-admin-review-reject-close>Cancelar</button><button class="doke-btn doke-btn--danger" type="button" data-admin-review-reject-confirm>Confirmar rejeição</button></footer></section></dialog>
+  <dialog class="doke-system-dialog" data-admin-review-reject-dialog aria-labelledby="admin-review-reject-title">
+    <div class="doke-system-dialog__surface">
+      <header class="doke-system-dialog__header">
+        <h2 class="doke-system-dialog__title" id="admin-review-reject-title">Rejeitar verificação</h2>
+        <button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-admin-review-reject-close aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg></button>
+      </header>
+      <p class="doke-system-dialog__message">A pessoa verá o motivo no próprio perfil.</p>
+      <label class="doke-system-dialog__field doke-field doke-modal-field"><span>O que precisa ser corrigido</span><textarea class="doke-textarea" id="admin-review-reason" data-admin-review-reason rows="4" minlength="10" maxlength="500" placeholder="Ex.: o documento está ilegível."></textarea></label>
+      <footer class="doke-system-dialog__actions">
+        <button class="doke-btn doke-btn--tonal" type="button" data-admin-review-reject-close>Cancelar</button>
+        <button class="doke-btn doke-btn--danger" type="button" data-admin-review-reject-confirm>Rejeitar</button>
+      </footer>
+    </div>
+  </dialog>
   <dialog class="admin-review-viewer" data-admin-review-viewer><header><strong data-admin-review-viewer-title>Documento</strong><button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-admin-review-viewer-close aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></header><div data-admin-review-viewer-body></div></dialog>
   <div class="admin-toast" data-admin-review-toast role="status" aria-live="polite" hidden></div>
 
   <dialog class="admin-decision-success doke-native-overlay" data-admin-decision-success aria-labelledby="admin-decision-success-title" hidden>
     <section class="admin-decision-success__surface doke-overlay__surface doke-modal-surface doke-modal-surface--feedback" role="status" aria-live="polite">
-      <span class="admin-decision-success__eyebrow doke-modal-eyebrow" data-admin-decision-success-eyebrow>Decisão concluída</span>
+      <span class="admin-decision-success__eyebrow doke-modal-eyebrow">Verificação rejeitada</span>
       <div class="admin-decision-success__mark" aria-hidden="true">
         <svg viewBox="0 0 24 24"><path d="m7 12 3 3 7-7"></path></svg>
       </div>
-      <h2 class="doke-modal-title" id="admin-decision-success-title" data-admin-decision-success-title>Verificação atualizada</h2>
-      <p class="doke-modal-description" data-admin-decision-success-message>Retornando ao painel administrativo.</p>
+      <h2 class="doke-modal-title" id="admin-decision-success-title">Rejeição concluída</h2>
+      <p class="doke-modal-description">O motivo foi registrado. Retornando ao painel administrativo.</p>
       <div class="admin-decision-success__progress" aria-hidden="true"><span></span></div>
     </section>
   </dialog>
@@ -98,27 +130,29 @@
   <script defer src="assets/js/core/experience-runtime.js?v=20260712-admin-experience-v1"></script>
   <script defer src="assets/js/services/repository-boundary.js?v=20260703-orders-api-provider-v1"></script>
   <script defer src="assets/js/services/mock-repository-provider.js?v=20260703-orders-api-provider-v1"></script>
-  <script defer src="assets/js/services/api-repository-provider.js?v=20260703-orders-api-provider-v1"></script>
+  <script defer src="assets/js/services/api-repository-provider.js?v=20261213-remover-v2"></script>
   <script defer src="assets/js/core/feature-flags.js?v=20260501-stage32-runtime-flags"></script>
   <script defer src="assets/js/core/rollout-guard.js?v=20260501-stage32-runtime-flags"></script>
-  <script defer src="assets/js/core/navigation-registry.js?v=20260703-admin-panel-v1"></script>
-  <script defer src="assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1"></script>
+  <script defer src="assets/js/core/navigation-registry.js?v=20261213-lupa-v1"></script>
+  <script defer src="assets/js/core/navigation-lifecycle.js?v=20261215-admin-workspace-v1"></script>
   <script defer src="assets/js/core/app-state.js?v=20260501-auth-session-v1"></script>
   <script defer src="assets/js/core/permissions.js?v=20260501-auth-session-v1"></script>
-  <script defer src="assets/js/core/session.js?v=20260501-auth-session-v1"></script>
-  <script defer src="assets/js/services/auth-service.js?v=20260622-auth-surface-ready-v1"></script>
+  <script defer src="assets/js/core/session.js?v=20261214-marca-v2"></script>
+  <script defer src="assets/js/services/auth-service.js?v=20261214-marca-v2"></script>
+  <script defer src="assets/js/core/page-bootstrap.js?v=20261215-admin-workspace-v1"></script>
   <script defer src="assets/js/services/admin-access-service.js?v=20260714-admin-lifecycle-v1"></script>
-  <script defer src="assets/js/core/app.js?v=20260719-notification-live-sync-v1"></script>
-  <script defer src="assets/js/components/operational-event-toast.js?v=20260702-sidebar-quick-alert-flow-v1"></script>
-  <script defer src="assets/js/core/stable-shell-router.js?v=20260721-profile-atomic-route-v1"></script>
-  <script defer src="assets/js/repositories/users-repository.js?v=20260717-professional-activation-v2"></script>
-  <script defer src="assets/js/repositories/professional-profiles-repository.js?v=20260713-admin-verification-v1"></script>
+  <script defer src="assets/js/core/app.js?v=20261217-card-limpo-v1"></script>
+  <script defer src="assets/js/components/operational-event-toast.js?v=20261214-marca-v2"></script>
+  <script defer src="assets/js/core/stable-shell-router.js?v=20261215-admin-workspace-v1"></script>
+  <script defer src="assets/js/repositories/users-repository.js?v=20261214-marca-v2"></script>
+  <script defer src="assets/js/repositories/professional-profiles-repository.js?v=20261214-marca-v2"></script>
   <script defer src="assets/js/repositories/professional-verification-evidence-repository.js?v=20260713-evidence-v1"></script>
   <script defer src="assets/js/repositories/professional-identity-verifications-repository.js?v=20260713-admin-verification-v1"></script>
-  <script defer src="assets/js/services/professional-identity-verification-service.js?v=30"></script>
-  <script defer src="assets/js/pages/admin-verificacao.js?v=30-admin-decision-feedback-v3"></script>
-  <script defer src="assets/js/ui/mobile-drawer-standard.js?v=20260701-drawer-detail-contract-v1"></script>
-  <script defer src="assets/js/components/mobile-app-shell.js?v=20260701-navigation-registry-v1"></script>
+  <script defer src="assets/js/services/professional-identity-verification-service.js?v=20261217-varredura-v1"></script>
+  <script defer src="assets/js/ui/system-dialog.js?v=20261216-comentarios-v1"></script>
+  <script defer src="assets/js/pages/admin-verificacao.js?v=20261215-dialogo-aprovacao-v2"></script>
+  <script defer src="assets/js/ui/mobile-drawer-standard.js?v=20261216-admin-celular-v1"></script>
+  <script defer src="assets/js/components/mobile-app-shell.js?v=20261217-comunidades-v1"></script>
   <script defer src="assets/js/core/document-preloader.js?v=20260712-global-document-boot-v1"></script>
 </body>
 </html>

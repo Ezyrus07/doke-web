@@ -174,7 +174,12 @@
   transition: transform var(--transition-fast, 160ms ease), box-shadow var(--transition-fast, 160ms ease), filter var(--transition-fast, 160ms ease), background var(--transition-fast, 160ms ease);
 }
 
-.doke-search-pill__button:hover,
+.doke-search-pill__button:hover {
+  background: var(--doke-search-pill-button-bg-hover);
+  outline: 0;
+  transform: translateY(-50%) var(--doke-interaction-media-scale);
+}
+
 .doke-search-pill__button:focus-visible {
   background: var(--doke-search-pill-button-bg-hover);
   box-shadow: var(--doke-search-pill-button-shadow-hover);
@@ -225,6 +230,16 @@
   }
 }
 
+/* Embedded fields share the parent surface and keep a keyboard focus ring. */
+.doke-search-pill.doke-search-pill--embedded .doke-search-pill__field {
+  box-shadow: none;
+}
+
+.doke-search-pill--embedded .doke-search-pill__field:has(input:focus-visible) {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
 /* Shared CTA used by the index search hero and any equivalent search surface.
    Pages may set width/placement; this component owns the button anatomy. */
 .doke-search-cta {
@@ -264,7 +279,13 @@
   color: #fff;
 }
 
-.doke-search-cta:hover,
+.doke-search-cta:hover {
+  color: #fff;
+  text-decoration: none;
+  transform: translateY(-1px);
+  outline: 0;
+}
+
 .doke-search-cta:focus-visible {
   color: #fff;
   text-decoration: none;

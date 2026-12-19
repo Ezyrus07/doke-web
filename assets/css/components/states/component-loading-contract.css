@@ -66,6 +66,11 @@
   inline-size: var(--doke-skeleton-line-width, 100%);
   block-size: var(--doke-skeleton-line-height, var(--state-skeleton-line-height));
   border-radius: var(--state-skeleton-radius);
+}
+
+:where(.doke-skeleton-line, [data-skeleton-line], .skeleton, .skeleton-circle),
+.doke-ad-card.is-skeleton :is(.doke-ad-card__price, .doke-ad-card__cta)[data-doke-skeleton] {
+  box-shadow: none;
   background:
     linear-gradient(90deg, color-mix(in srgb, var(--doke-loading-surface) 88%, transparent) 0%, var(--doke-loading-sheen) 48%, color-mix(in srgb, var(--doke-loading-surface) 88%, transparent) 100%),
     var(--doke-loading-surface);
@@ -104,7 +109,8 @@
     .professional-showcase-card__avatar,
     .professional-showcase-card__media
   )::before,
-  :where(.doke-skeleton-line, [data-skeleton-line]) {
+  :where(.doke-skeleton-line, [data-skeleton-line], .skeleton, .skeleton-circle),
+  .doke-ad-card.is-skeleton :is(.doke-ad-card__price, .doke-ad-card__cta)[data-doke-skeleton] {
     animation: none;
   }
 }

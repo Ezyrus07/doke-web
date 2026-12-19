@@ -7,15 +7,7 @@ body.app-shell-page {
   --shell-content-bg: #eef4f9;
   --shell-content-bg-flat: #eef4f9;
   --shell-content-bg-mobile: #f2f6fa;
-  --color-bg: #ecedf2;
   --color-surface: rgba(255, 255, 255, 0.86);
-  --color-heading: #13263f;
-  --color-text: #22354d;
-  --color-text-soft: #4a617d;
-  --color-text-muted: #69809d;
-  --color-primary: #1f5d92;
-  --color-primary-strong: #164771;
-  --color-primary-soft: #e7f1fb;
   --color-primary-border: var(--doke-card-border);
   --gradient-button-primary: var(--gradient-button-primary-angle);
   --gradient-page: none;
@@ -118,8 +110,11 @@ body.app-shell-page .nav-link {
   border-radius: var(--radius-md);
 }
 
+body.app-shell-page .nav-link.is-active:hover {
+  color: #fff;
+}
+
 body.app-shell-page .nav-link.is-active,
-body.app-shell-page .nav-link.is-active:hover,
 body.app-shell-page .nav-link.is-active:focus-visible {
   color: #fff;
   box-shadow: var(--shadow-action-primary);
@@ -159,7 +154,6 @@ body.app-shell-page .nav-link__count {
   border-radius: var(--radius-pill);
   flex: 0 0 auto;
 }
-
 
 body.app-shell-page .mobile-header-shortcuts,
 body.app-shell-page .mobile-header-logo {
@@ -214,7 +208,6 @@ body.app-shell-page .bottom-nav__item.is-active {
   color: #1f5f95;
   box-shadow: inset 0 0 0 1px rgba(191, 215, 235, 0.78);
 }
-
 
 .internal-mobile-header .orders-page-header__toolbar,
 .internal-mobile-header .notifications-page-header__toolbar,
@@ -316,7 +309,6 @@ body.app-shell-page .bottom-nav__item.is-active {
     border-radius: var(--radius-base);
   }
 
-  .internal-mobile-header.internal-mobile-header--compact .orders-page-header__controls,
   .internal-mobile-header.internal-mobile-header--compact .orders-page-header__stats,
   .internal-mobile-header.internal-mobile-header--compact .notifications-page-header__controls,
   .internal-mobile-header.internal-mobile-header--compact .notifications-page-header__stats,
@@ -407,4 +399,16 @@ body.shell-home .nav-link--notifications::before,
 body.shell-home .nav-link--notifications::after {
   content: none;
   display: none;
+}
+
+body.app-shell-page > .app-shell > .sidebar > img.sidebar__brand-emblem[hidden] {
+  display: none;
+}
+
+body.app-shell-page > .app-shell > .sidebar > img.sidebar__brand-emblem:not([hidden]) {
+  display: block;
+  object-fit: contain;
+  flex: 0 0 auto;
+  align-self: center;
+  margin-inline: auto;
 }

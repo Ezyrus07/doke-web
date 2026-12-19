@@ -20,8 +20,17 @@
       "name": "orders.decline",
       "method": "POST",
       "path": "/orders/:id/decline",
-      "allowedRoles": ["professional"],
-      "scope": "order_professional",
+      "allowedRoles": ["client", "professional"],
+      "scope": "order_participant",
+      "idempotencyRequired": true,
+      "auditRequired": true
+    },
+    {
+      "name": "orders.removeFromList",
+      "method": "POST",
+      "path": "/orders/:id/remove-from-list",
+      "allowedRoles": ["client", "professional"],
+      "scope": "order_participant",
       "idempotencyRequired": true,
       "auditRequired": true
     },

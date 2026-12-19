@@ -47,11 +47,13 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     stateSelect: queryAny('[data-results-state-select]', '[data-results-staté-select]'),
     citySelect: queryAny('[data-results-city-select]'),
     neighborhoodSelect: queryAny('[data-results-neighborhood-select]'),
-    cepFillButton: queryAny('[data-results-cep-fill]'),
-    cepRow: queryAny('[data-results-cep-row]'),
-    cepInput: queryAny('[data-results-cep-input]'),
+
+
+
     loadingState: queryAny('[data-results-loading]'),
     resultsGrid: queryAny('[data-results-grid]'),
+    resultsPagination: queryAny('[data-results-pagination]'),
+    resultsLoadMore: queryAny('[data-results-load-more]'),
     resultsEmptyTitle: queryAny('[data-results-empty-title]'),
     resultsEmptyText: queryAny('[data-results-empty-text]'),
     resultsInlineEmpty: queryAny('[data-results-inline-empty]'),
@@ -67,16 +69,16 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     resultsTitle: queryAny('[data-results-title]'),
     resultsDescription: queryAny('[data-results-description]'),
     resultsCount: queryAny('[data-results-count]'),
-    uiModal: queryAny('[data-ui-modal]'),
-    uiModalClose: queryAny('[data-ui-modal-close]'),
-    uiModalEyebrow: queryAny('[data-ui-modal-eyebrow]'),
-    uiModalTitle: queryAny('[data-ui-modal-title]'),
-    uiModalText: queryAny('[data-ui-modal-text]'),
-    uiModalField: queryAny('[data-ui-modal-field]'),
-    uiModalLabel: queryAny('[data-ui-modal-label]'),
-    uiModalInput: queryAny('[data-ui-modal-input]'),
-    uiModalCancel: queryAny('[data-ui-modal-cancel]'),
-    uiModalConfirm: queryAny('[data-ui-modal-confirm]'),
+
+
+
+
+
+
+
+
+
+
     stateHosts: queryAllAny('[data-results-state]')
   };
 
@@ -85,6 +87,11 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
   }
 
   const resultsBoundary = queryAny('[data-state-boundary="resultados"]');
+  const queryCards = els.loadingState?.querySelector('[data-results-query-cards]');
+  const initialCards = resultsBoundary?.querySelector('[data-results-hydration-skeleton] .results-hydration-skeleton__cards');
+  if (queryCards && initialCards && !queryCards.childElementCount) {
+    queryCards.replaceChildren(...[...initialCards.children].map((card) => card.cloneNode(true)));
+  }
   const resultsHydration = (() => {
     if (!resultsBoundary || !window.DokePageHydration?.create) return null;
     if (resultsBoundary.__dokeResultsHydration) return resultsBoundary.__dokeResultsHydration;
@@ -103,6 +110,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
       waitFor: ['dom', 'render'],
       minDuration: 0,
       maxDuration: 8000,
+      onRetry: () => retryResults(),
       // The page shell remains useful when a search has zero cards; the
       // inline empty state inside the results layout owns that condition.
       hasItems: () => true
@@ -132,25 +140,9 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
   };
 
   const normalize = searchData.normalize || ((value = '') => String(value || '').toLowerCase());
-  const servicePool = searchData.servicePool || [];
-  let publicServicesPromise = null;
-  const ensurePublicServices = (fresh = false) => {
-    const api = window.Doke?.services?.services;
-    if (!api?.list) return Promise.resolve(servicePool);
-    if (publicServicesPromise && !fresh) return publicServicesPromise;
-    publicServicesPromise = api.list({ status: 'active', fresh, sort: 'updated_desc' }).then((items) => {
-      servicePool.splice(0, servicePool.length, ...(Array.isArray(items) ? items : []));
-      return servicePool;
-    }).catch((error) => {
-      servicePool.splice(0, servicePool.length);
-      throw error;
-    });
-    return publicServicesPromise;
-  };
-  const getServiceMatches = searchData.getServiceMatches || (() => []);
-  const getUserMatches = searchData.getUserMatches || (() => []);
+  const serverResultsSurface = window.Doke?.searchResultsServerSurface;
+  const resultsPresentationAdapter = window.Doke?.searchResultsDomAdapter?.install?.();
   const getShortVideoMatches = searchData.getShortVideoMatches || (() => []);
-  const getBeforeAfterMatches = searchData.getBeforeAfterMatches || (() => []);
   const addSearchHistory = searchData.addSearchHistory || (() => {});
   const getSearchHistory = searchData.getSearchHistory || (() => []);
   const saveSearchHistory = searchData.saveSearchHistory || (() => {});
@@ -161,22 +153,32 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
   const states = locationOptions.states || locationOptions.statés || [];
   const citiesByState = locationOptions.citiesByState || locationOptions.citiesByStaté || {};
   const neighborhoodsByCity = locationOptions.neighborhoodsByCity || {};
-  const cepLookup = locationOptions.cepLookup || {};
 
-  let activeModalResolver = null;
+
+
   let activeSearchIndex = -1;
   let activeSearchMode = 'services';
   let previewController = null;
+  let filtersHandle = null;
+  let filtersPortal = null;
+  let filtersObserver = null;
 
   window.DokeSearchResultsCleanup = () => {
     routeController.abort();
+    filtersObserver?.disconnect();
+    filtersHandle?.close({ reason: 'route-change', restoreFocus: false });
+    restoreFiltersAvailability();
+    shellFilterAttributes.forEach((values, node) => values.forEach(([name, value]) => {
+      if (value == null) node.removeAttribute(name);
+      else node.setAttribute(name, value);
+    }));
     document.body.classList.remove('results-filters-open', 'results-filters-open-from-home');
     document.documentElement.classList.remove('results-filters-open', 'results-filters-open-from-home');
     previewController?.abort();
     previewController = null;
+    serverResultsSurface?.cancel?.();
+    resultsPresentationAdapter?.cleanup?.();
     closeResultsSearchDropdown();
-    closeModal(false);
-    closeInlineCep(false);
   };
 
 
@@ -361,19 +363,6 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     window.DokeHomeWorkers?.create({ signal: previewSignal });
   };
 
-  const BEFORE_AFTER_PREVIEW_IDS = {
-    'ba-cozinha': 'case-kitchen',
-    'ba-sala': 'case-reforma',
-    'ba-banheiro': 'case-bathroom'
-  };
-
-  const getBeforeAfterPreviewId = (item = {}) => {
-    if (item.previewId) return item.previewId;
-    if (BEFORE_AFTER_PREVIEW_IDS[item.id]) return BEFORE_AFTER_PREVIEW_IDS[item.id];
-    if (String(item.visualClass || '').includes('bathroom')) return 'case-bathroom';
-    return 'case-reforma';
-  };
-
   const fillSelectOptions = (select, values, placeholder) => {
     if (!select) return;
     const current = select.value;
@@ -474,6 +463,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
   };
 
   const setResultsState = (state) => {
+    if (resultsPresentationAdapter) return;
     const isLoading = state === 'loading';
     const isEmpty = state === 'empty';
 
@@ -487,12 +477,93 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     if (els.resultsInlineEmpty) els.resultsInlineEmpty.hidden = !isEmpty;
   };
 
+  const presentLocalResults = ({ mode, query, count, filters }) =>
+    resultsPresentationAdapter?.commitLocal?.({ mode, query, count, filters, sections: {} }) || null;
+
   const resultsLayout = queryAny('[data-results-layout]');
   const RESULTS_FILTERS_DESKTOP_MEDIA = '(min-width: 961px)';
   const filtersDesktopMedia = typeof window.matchMedia === 'function'
     ? window.matchMedia(RESULTS_FILTERS_DESKTOP_MEDIA)
     : null;
   const isDesktopFilters = () => filtersDesktopMedia ? filtersDesktopMedia.matches : window.innerWidth > 960;
+  const filtersPanel = queryAny('[data-results-pane="filters"]');
+  let shellFilterButton = null;
+  const shellFilterAttributes = new Map();
+  const filtersAvailability = ['inert', 'aria-hidden'].map((name) => [name, filtersPanel?.getAttribute(name)]);
+  const restoreFiltersAvailability = () => {
+    if (!filtersPanel) return;
+    filtersAvailability.forEach(([name, value]) => {
+      if (value == null) filtersPanel.removeAttribute(name);
+      else filtersPanel.setAttribute(name, value);
+    });
+  };
+
+  const syncFiltersOverlay = () => {
+    const touchOpen = !signal.aborted && !isDesktopFilters() && document.body.classList.contains('results-filters-open');
+    shellFilterButton = queryAny('[data-shell-filter]');
+    if (!signal.aborted && shellFilterButton) {
+      if (!shellFilterAttributes.has(shellFilterButton)) {
+        shellFilterAttributes.set(shellFilterButton, ['aria-expanded', 'aria-controls'].map((name) => [name, shellFilterButton.getAttribute(name)]));
+      }
+      shellFilterButton.setAttribute('aria-expanded', String(touchOpen));
+      if (filtersPanel?.id) shellFilterButton.setAttribute('aria-controls', filtersPanel.id);
+    }
+    if (isDesktopFilters() || signal.aborted) restoreFiltersAvailability();
+    else if (filtersPanel) {
+      filtersPanel.inert = !touchOpen;
+      filtersPanel.setAttribute('aria-hidden', String(!touchOpen));
+    }
+    if (!touchOpen) {
+      filtersHandle?.close({ restoreFocus: !signal.aborted && !isDesktopFilters() });
+      return;
+    }
+    if (filtersHandle || filtersPortal) return;
+    const api = window.Doke?.overlayExperience;
+    const panel = queryAny('[data-results-pane="filters"]');
+    const surface = panel?.querySelector('.results-panel');
+    if (!api || !surface) return;
+    const trigger = [document.activeElement, shellFilterButton, ...els.resultsFiltersOpenButtons].find((node) => {
+      if (!node?.matches?.('[data-shell-filter], [data-results-filters-open]') || !node.isConnected) return false;
+      const rect = node.getBoundingClientRect();
+      const style = getComputedStyle(node);
+      return rect.width > 0 && rect.height > 0 && style.visibility !== 'hidden';
+    });
+    // Keep dialog semantics off the surface: global dialog sizing would change its geometry.
+    const root = document.createElement('div');
+    root.dataset.resultsFiltersOverlay = '';
+    root.setAttribute('role', 'dialog');
+    root.setAttribute('aria-modal', 'true');
+    root.setAttribute('aria-label', panel.getAttribute('aria-label') || 'Filtros da busca');
+    const positions = [panel, els.resultsFiltersBackdrop].filter(Boolean).map((node) => {
+      const marker = document.createComment('results-filters-position');
+      node.before(marker);
+      root.appendChild(node);
+      return { node, marker };
+    });
+    filtersPortal = root;
+    document.body.appendChild(root);
+    const restore = () => {
+      filtersHandle = null;
+      positions.forEach(({ node, marker }) => marker.replaceWith(node));
+      root.remove();
+      filtersPortal = null;
+    };
+    try {
+      filtersHandle = api.open({
+        id: 'results-touch-filters', kind: 'sheet', root, surface, trigger,
+        initialFocus: els.resultsFiltersCloseButton,
+        onRequestClose: () => syncFilterUi(false),
+        onAfterClose: restore,
+      });
+    } catch (error) {
+      restore();
+      syncFilterUi(false);
+      console.error('[resultados] Falha ao registrar filtros acessíveis.', error);
+    }
+  };
+  // search-data owns Escape and can close the UI before the overlay key handler runs.
+  filtersObserver = new MutationObserver(syncFiltersOverlay);
+  filtersObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
   const syncFilterUi = (isOpen) => {
     els.resultsFiltersOpenButtons.forEach((button) => button.setAttribute('aria-expanded', String(isOpen)));
@@ -515,7 +586,9 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
   };
 
   const toggleFilters = () => {
-    const currentlyOpen = els.resultsFiltersOpenButtons.some((button) => button.getAttribute('aria-expanded') === 'true');
+    const currentlyOpen = isDesktopFilters()
+      ? els.resultsFiltersOpenButtons.some((button) => button.getAttribute('aria-expanded') === 'true')
+      : document.body.classList.contains('results-filters-open');
     syncFilterUi(!currentlyOpen);
   };
 
@@ -574,16 +647,15 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
   const formatCount = (value) => String(Math.max(0, Number(value) || 0));
 
   const createServiceCard = (item) => {
-    if (window.Doke?.publicServiceCard?.create) return window.Doke.publicServiceCard.create(item, { results: true });
+    if (window.Doke?.publicServiceCard?.create) return window.Doke.publicServiceCard.create(item, { searchResult: true });
     const article = document.createElement('article');
     const rating = (Number(item.rating) || 0).toFixed(1).replace('.', ',');
     const reviews = item.reviews || '0 avaliações';
-    const tags = (item.tags || []).slice(0, 2);
     const detailHref = item.href || (item.id ? `detalhe-anuncio.html?id=${encodeURIComponent(item.id)}` : 'detalhe-anuncio.html');
     const category = item.category || item.catégory || '';
     const mediaClass = String(item.mediaClass || '').replace(/service-card__media/g, 'doke-ad-card__media');
 
-    const providerName = item.providerName || item.professionalName || 'Profissional Doke';
+    const providerName = item.providerName || item.professionalName || 'Profissional Kontrat';
     const providerInitials = item.providerInitials || providerName.split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join('').toUpperCase() || 'DK';
     const providerAvatar = item.providerAvatar || item.providerAvatarUrl || item.avatarUrl || '';
     const avatarMarkup = providerAvatar
@@ -619,10 +691,6 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
           </span>
         </div>
 
-        <div class="doke-ad-card__tags" aria-label="Tags do anúncio">
-          ${tags.map((tag) => `<span>${tag}</span>`).join('')}
-        </div>
-
         <div class="doke-ad-card__location">
           <span class="doke-ad-card__location-text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.7A2.7 2.7 0 1 1 12 6.3a2.7 2.7 0 0 1 0 5.4Z"></path></svg><span>${item.location || ''}</span></span>
         </div>
@@ -636,186 +704,109 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     return article;
   };
 
-  const createUserCard = (item) => {
-    const article = document.createElement('article');
-    const rating = (Number(item.rating) || 0).toFixed(1).replace('.', ',');
-    const reviews = item.jobs || item.reviews || 0;
-    const normalizedText = normalize(`${item.id || ''} ${item.name || ''} ${item.role || ''}`);
-    const avatarMap = {
-      carlos: 'https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=240',
-      marcos: 'https://images.pexels.com/photos/614810/pexels-photo-614810.jpeg?auto=compress&cs=tinysrgb&w=240',
-      elaine: 'https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=240',
-      renata: 'https://images.pexels.com/photos/5212339/pexels-photo-5212339.jpeg?auto=compress&cs=tinysrgb&w=240',
-      rafael: 'https://images.pexels.com/photos/8961438/pexels-photo-8961438.jpeg?auto=compress&cs=tinysrgb&w=240'
-    };
-    let avatarSrc = avatarMap.carlos;
-    if (normalizedText.includes('marcos') || normalizedText.includes('eletricista')) avatarSrc = avatarMap.marcos;
-    if (normalizedText.includes('elaine') || normalizedText.includes('diarista')) avatarSrc = avatarMap.elaine;
-    if (normalizedText.includes('renata') || normalizedText.includes('professora')) avatarSrc = avatarMap.renata;
-    if (normalizedText.includes('rafael') || normalizedText.includes('encanador')) avatarSrc = avatarMap.rafael;
+  let publicationsRequest = 0;
 
-    article.className = 'professional-showcase-card professional-showcase-card--results results-user-card';
-    article.innerHTML = `
-      <div class="professional-showcase-card__avatar-wrap">
-        <img class="professional-showcase-card__avatar" src="${avatarSrc}" alt="${item.name || 'Profissional'}">
-      </div>
-      <div class="professional-showcase-card__identity">
-        <h3 class="professional-showcase-card__name">${item.name || ''}</h3>
-        <p class="professional-showcase-card__summary"><strong>(${rating})</strong> · ${reviews} avaliações</p>
-        <p class="professional-showcase-card__role">${item.role || item.profession || 'Profissional Doke'}</p>
-      </div>
-      <div class="professional-showcase-card__actions">
-        <a class="professional-showcase-card__cta doke-btn doke-btn--primary" href="perfil.html">Ver perfil</a>
-      </div>
-    `;
-    return article;
+  // Publicações reais, filtradas pela descrição.
+  const renderPublications = async (query, filters) => {
+    const request = ++publicationsRequest;
+    const publications = window.KontratPublications;
+    const stale = () => request !== publicationsRequest || getSearchMode() !== 'before-after' || !els.resultsGrid.isConnected;
+    els.resultsGrid.replaceChildren(...Array.from({ length: 4 }, window.DokeProfessionalPortfolio.renderSkeleton));
+    setResultsState('loading');
+    let posts = [];
+    let failed = false;
+    try {
+      posts = await publications.load(24, undefined, { video: false });
+    } catch {
+      failed = true;
+    }
+    if (stale()) return;
+    const wanted = normalize(query).replace(/publicacoes|antes e depois|antes depois/g, '').trim();
+    const found = wanted ? posts.filter((post) => normalize(post.description).includes(wanted)) : posts;
+    els.resultsGrid.replaceChildren(...found.map(publications.card));
+    const presented = presentLocalResults({ mode: 'before-after', query, count: found.length, filters });
+    if (!presented) {
+      if (els.resultsTitle) els.resultsTitle.textContent = query ? `Publicações para "${query}"` : 'Publicações em destaque';
+      if (els.resultsCount) els.resultsCount.textContent = formatCount(found.length);
+      setResultsState(found.length ? 'results' : 'empty');
+    }
+    if (els.resultsDescription) {
+      if (failed) els.resultsDescription.textContent = 'Não foi possível carregar as publicações.';
+      else els.resultsDescription.textContent = found.length
+        ? 'Trabalhos publicados por profissionais.'
+        : 'Não encontramos publicações com esse termo.';
+    }
+    renderActiveChips(query, filters, found.length);
+    settleResultsHydration();
   };
 
-  const createVideoCard = (item) => {
-    const article = document.createElement('article');
-    const meta = searchData.getWorkerCardMeta ? searchData.getWorkerCardMeta(item) : item;
-    article.className = `video-card doke-card doke-worker-card doke-media-card ${item.mediaClass || ''}`;
-    article.dataset.workerTrigger = '';
-    article.dataset.workerId = item.id || '';
-    article.setAttribute('role', 'button');
-    article.setAttribute('tabindex', '0');
-    article.setAttribute('aria-haspopup', 'dialog');
-    article.setAttribute('aria-label', `Abrir worker: ${item.title || 'vídeo'}`);
-    article.innerHTML = `
-      <div class="video-card__header">
-        <span class="video-card__badge">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="3"></rect><path d="m10 9 4 3-4 3Z"></path></svg>
-          <span>${meta.badgeLabel}</span>
-        </span>
-        <span class="video-card__save" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M6.5 4.5h11A1.5 1.5 0 0 1 19 6v14l-7-4-7 4V6a1.5 1.5 0 0 1 1.5-1.5Z"></path></svg>
-        </span>
-      </div>
-      <div class="video-card__content">
-        <div class="video-card__identity">
-          <span class="video-card__avatar" aria-hidden="true">${meta.avatarInitials}</span>
-          <div class="video-card__text">
-            <strong>${meta.author}</strong>
-            <span>${meta.description}</span>
-          </div>
-        </div>
-        <div class="video-card__meta">
-          <span class="video-card__stat">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-            ${meta.views}
-          </span>
-          <span class="video-card__stat">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg>
-            ${meta.durationShort}
-          </span>
-        </div>
-      </div>
-    `;
-    return article;
+  const renderWorkers = async (query, filters) => {
+    const request = ++publicationsRequest;
+    const stale = () => request !== publicationsRequest || getSearchMode() !== 'workers' || !els.resultsGrid.isConnected;
+    els.resultsGrid.replaceChildren(...Array.from({ length: 4 }, window.DokeProfessionalPortfolio.renderSkeleton));
+    setResultsState('loading');
+    let posts = [];
+    let authors = new Map();
+    let failed = false;
+    try {
+      posts = await window.KontratPublications.load(24, undefined, { video: true });
+      authors = await window.DokeHomeWorkers.people(posts);
+    } catch {
+      failed = true;
+    }
+    if (stale()) return;
+    const wanted = normalize(query).replace(/workers?|videos?/g, '').trim();
+    const found = wanted ? posts.filter((post) => normalize(post.description).includes(wanted)) : posts;
+    els.resultsGrid.replaceChildren(...found.map((post) => window.DokeHomeWorkers.card(post, found, authors)));
+    const presented = presentLocalResults({ mode: 'workers', query, count: found.length, filters });
+    if (!presented) {
+      if (els.resultsTitle) els.resultsTitle.textContent = query ? `Workers para "${query}"` : 'Workers em destaque';
+      if (els.resultsCount) els.resultsCount.textContent = formatCount(found.length);
+      setResultsState(found.length ? 'results' : 'empty');
+    }
+    if (els.resultsDescription) {
+      if (failed) els.resultsDescription.textContent = 'Não foi possível carregar os vídeos.';
+      else els.resultsDescription.textContent = found.length
+        ? 'Vídeos curtos publicados por profissionais.'
+        : 'Não encontramos workers com esse termo.';
+    }
+    renderActiveChips(query, filters, found.length);
+    settleResultsHydration();
   };
 
-  const createBeforeAfterCard = (item) => {
-    const article = document.createElement('article');
-    const previewId = getBeforeAfterPreviewId(item);
-    const normalizedId = normalize(`${item.id || ''} ${item.title || ''}`);
-    const isBeforeAfter = normalizedId.includes('banheiro') || normalizedId.includes('before') || normalizedId.includes('after') || normalizedId.includes('depois');
-    const isVideo = normalizedId.includes('sala') || normalizedId.includes('tour') || normalizedId.includes('video');
-    const title = isVideo ? 'Tour rápido da reforma' : (item.title || (isBeforeAfter ? 'Banheiro revitalizado sem quebra-quebra' : 'Cozinha com marcenaria sob medida'));
-    const author = item.author || (isVideo || isBeforeAfter ? 'Renato Acabamentos' : 'Studio Casa Viva');
-    const likes = item.likes || (isBeforeAfter ? 176 : isVideo ? 98 : 142);
-    const comments = item.comments || (isBeforeAfter ? 31 : isVideo ? 19 : 28);
-    const saves = item.saves || (isBeforeAfter ? 45 : isVideo ? 22 : 36);
-
-    article.className = `publication-card ${isBeforeAfter ? 'publication-card--before-after' : isVideo ? 'publication-card--video' : 'publication-card--photo'} doke-card`;
-    article.setAttribute('aria-label', `Publicação: ${title}`);
-    article.dataset.beforeAfterTrigger = '';
-    article.dataset.beforeAfterId = previewId;
-    article.dataset.publicationKind = isBeforeAfter ? 'before-after' : isVideo ? 'video' : 'photo';
-    article.setAttribute('role', 'button');
-    article.setAttribute('tabindex', '0');
-    article.setAttribute('aria-haspopup', 'dialog');
-
-    const mediaMarkup = isBeforeAfter
-      ? `<div class="publication-card__media publication-card__comparison">
-          <span class="publication-card__type publication-card__type--comparison">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="6" height="14" rx="1.5"></rect><rect x="14" y="5" width="6" height="14" rx="1.5"></rect></svg>
-            Antes e depois
-          </span>
-          <div class="publication-card__half publication-card__half--before"><span>Antes</span></div>
-          <div class="publication-card__half publication-card__half--after"><span>Depois</span></div>
-        </div>`
-      : `<div class="publication-card__media ${isVideo ? 'publication-card__media--living' : 'publication-card__media--kitchen'}">
-          <span class="publication-card__type">
-            <svg viewBox="0 0 24 24" aria-hidden="true">${isVideo ? '<rect x="4" y="6" width="13" height="12" rx="2"></rect><path d="m17 10 3-2v8l-3-2"></path>' : '<rect x="4" y="7" width="16" height="12" rx="2"></rect><path d="M8 7l1.5-2h5L16 7"></path><circle cx="12" cy="13" r="3"></circle>'}</svg>
-            ${isVideo ? 'Vídeo' : 'Foto'}
-          </span>
-          ${isVideo ? '<span class="publication-card__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 7 8 5-8 5V7Z"></path></svg></span>' : ''}
-        </div>`;
-
-    article.innerHTML = `
-      ${mediaMarkup}
-      <div class="publication-card__content">
-        <h3 class="publication-card__title">${title}</h3>
-        <p class="publication-card__author">Por <a href="perfil.html">${author}</a></p>
-        <div class="publication-card__actions" aria-label="Interações da publicação">
-          <span class="publication-card__action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.6c0 5.4-8.8 10.2-8.8 10.2S3.2 14 3.2 8.6A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.4Z"></path></svg>${likes}</span>
-          <span class="publication-card__action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 11.5a7.3 7.3 0 0 1 7.6-7.1 7.3 7.3 0 0 1 7.6 7.1 7.3 7.3 0 0 1-7.6 7.1 8.7 8.7 0 0 1-2.9-.5L5 19.4l1.2-3.2a6.7 6.7 0 0 1-2-4.7Z"></path></svg>${comments}</span>
-          <span class="publication-card__action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h11A1.5 1.5 0 0 1 19 6v14l-7-4-7 4V6a1.5 1.5 0 0 1 1.5-1.5Z"></path></svg>${saves}</span>
-        </div>
-      </div>
-    `;
-    return article;
-  };
-
-  const getQueryTokens = (query = '') =>
-    normalize(query)
-      .split(/[^a-z0-9]+/i)
-      .map((token) => token.trim())
-      .filter((token) => token.length > 2);
-
-  const getRelatedServices = (query, filters, limit = 6) => {
-    const queryTokens = getQueryTokens(query);
-
-    const scored = servicePool
-      .filter((item) => {
-        if (filters.state && normalize(item.state || item.staté) !== normalize(filters.state)) return false;
-        if (filters.city && normalize(item.city) !== normalize(filters.city)) return false;
-        return true;
-      })
-      .map((item) => {
-        const itemText = normalize([
-          item.title,
-          item.category || item.catégory,
-          item.location,
-          item.region,
-          ...(item.tags || []),
-          ...(item.keywords || [])
-        ].join(' '));
-
-        let score = 0;
-        queryTokens.forEach((token) => {
-          if (itemText.includes(token)) score += 3;
-        });
-        if (filters.neighborhood && normalize(item.neighborhood) === normalize(filters.neighborhood)) score += 5;
-        if (filters.state && normalize(item.state || item.staté) === normalize(filters.state)) score += 2;
-        if (filters.categories.length && filters.categories.some((category) => itemText.includes(normalize(category)))) score += 3;
-        if (!queryTokens.length && filters.city && normalize(item.city) === normalize(filters.city)) score += 2;
-        score += Math.max(0, Math.round((Number(item.rating) || 0) * 2));
-        return { item, score };
-      })
-      .filter((entry) => entry.score > 0 || !queryTokens.length)
-      .sort((a, b) => b.score - a.score || (Number(b.item.rating) || 0) - (Number(a.item.rating) || 0))
-      .slice(0, limit)
-      .map((entry) => entry.item);
-
-    if (scored.length >= limit) return scored;
-
-    const fallback = servicePool
-      .filter((item) => !scored.some((existing) => existing.id === item.id))
-      .sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0))
-      .slice(0, Math.max(0, limit - scored.length));
-
-    return [...scored, ...fallback];
+  // Perfis reais de profissionais.
+  const renderUsers = async (query, filters) => {
+    const request = ++publicationsRequest;
+    const stale = () => request !== publicationsRequest || getSearchMode() !== 'users' || !els.resultsGrid.isConnected;
+    els.resultsGrid.replaceChildren();
+    setResultsState('loading');
+    let people = [];
+    let failed = false;
+    try {
+      people = await window.DokeFollowsRepository.searchProfessionals(query);
+    } catch {
+      failed = true;
+    }
+    if (stale()) return;
+    els.resultsGrid.replaceChildren(...people.map((person) => {
+      const card = window.DokeProfessionalCard.create(person);
+      card.classList.add('professional-showcase-card--results', 'results-user-card');
+      return card;
+    }));
+    const presented = presentLocalResults({ mode: 'users', query, count: people.length, filters });
+    if (!presented) {
+      if (els.resultsTitle) els.resultsTitle.textContent = query ? `Usuários para "${query}"` : 'Usuários em destaque';
+      if (els.resultsCount) els.resultsCount.textContent = formatCount(people.length);
+      setResultsState(people.length ? 'results' : 'empty');
+    }
+    if (els.resultsDescription) {
+      if (failed) els.resultsDescription.textContent = 'Não foi possível carregar os perfis.';
+      else els.resultsDescription.textContent = people.length
+        ? 'Profissionais da Kontrat.'
+        : 'Não encontramos profissionais com esse nome.';
+    }
+    renderActiveChips(query, filters, people.length);
+    settleResultsHydration();
   };
 
   const renderActiveChips = (query, filters, count) => {
@@ -835,10 +826,14 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     if (filters.minRating) chips.push(`Nota mínima ${String(filters.minRating).replace('.', ',')}`);
 
     els.resultsActiveChips.hidden = !chips.length;
-    els.resultsActiveChips.innerHTML = chips.map((chip) => `<span class="results-active-chip">${chip}</span>`).join('');
+    els.resultsActiveChips.replaceChildren(...chips.map((chip) => Object.assign(document.createElement('span'), { className: 'results-active-chip', textContent: chip })));
   };
 
-  const renderRelatedSections = (query) => {
+  const renderRelatedSections = () => {
+    if (resultsPresentationAdapter?.clearRelatedSections) {
+      resultsPresentationAdapter.clearRelatedSections();
+      return;
+    }
     const hide = (section, grid) => {
       if (grid) grid.innerHTML = '';
       if (section) section.hidden = true;
@@ -849,25 +844,6 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     hide(els.resultsBeforeAfterSection, els.resultsBeforeAfterGrid);
   };
 
-  const renderEmptySuggestions = (query, filters) => {
-    const relatedServices = getRelatedServices(query, filters, 6);
-    const hasLocation = Boolean(filters.neighborhood || filters.city || filters.state);
-
-    if (els.resultsEmptyTitle) {
-      els.resultsEmptyTitle.textContent = query
-        ? `Não achamos um resultado exato para "${query}".`
-        : 'Nenhum anúncio encaixou nesses filtros.';
-    }
-
-    if (els.resultsEmptyText) {
-      els.resultsEmptyText.textContent = hasLocation
-        ? 'Separamos alternativas próximas da região escolhida para você não sair da busca de mãos vazias.'
-        : 'Separamos alternativas parecidas para você não sair da busca de mãos vazias.';
-    }
-
-    return relatedServices;
-  };
-
   const renderResults = () => {
     const query = String(params.get('q') || '').trim();
     const filters = getFilters();
@@ -875,228 +851,87 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     persistFiltersToParams(filters);
     window.history.replaceState({}, '', `${window.location.pathname}?${params.toString()}`);
 
-    const userResults = getUserMatches(query);
-    const exactServiceResults = getServiceMatches(query, {
-      catégories: filters.categories,
-      categories: filters.categories,
-      staté: filters.state,
-      state: filters.state,
-      city: filters.city,
-      neighborhood: filters.neighborhood,
-      guaranteed: filters.guaranteed,
-      emergency: filters.emergency,
-      online: filters.online,
-      availableToday: filters.availableToday,
-      minRating: filters.minRating
-    });
     const isUserSearch = filters.searchType === 'users';
     const isWorkerSearch = filters.searchType === 'workers';
     const isBeforeAfterSearch = filters.searchType === 'before-after';
 
-    renderRelatedSections(query);
+    renderRelatedSections();
+
+    if (filters.searchType !== 'services') {
+      serverResultsSurface?.deactivate?.({
+        loadMoreButton: els.resultsLoadMore,
+        pagination: els.resultsPagination
+      });
+    }
 
     if (isUserSearch) {
-      const displayUsers = query ? userResults : (searchData.userPool || []);
-      els.resultsGrid.innerHTML = '';
-      displayUsers.slice(0, 6).forEach((item) => els.resultsGrid.appendChild(createUserCard(item)));
-      if (els.resultsTitle) els.resultsTitle.textContent = query ? `Usuários para "${query}"` : 'Usuários em destaque';
-      if (els.resultsDescription) {
-        els.resultsDescription.textContent = displayUsers.length
-          ? 'Perfis relacionados ao que você digitou.'
-          : 'Não encontramos usuários com esse nome ou termo.';
-      }
-      if (els.resultsCount) els.resultsCount.textContent = formatCount(displayUsers.length);
-      renderActiveChips(query, filters, displayUsers.length);
-      setResultsState(displayUsers.length ? 'results' : 'empty');
-      settleResultsHydration();
-      refreshResultPreviews();
+      renderUsers(query, filters);
       return;
     }
 
     if (isWorkerSearch) {
-      const workerResults = query ? getShortVideoMatches(query) : (searchData.shortVideoPool || []);
-      els.resultsGrid.innerHTML = '';
-      workerResults.slice(0, 8).forEach((item) => els.resultsGrid.appendChild(createVideoCard(item)));
-      if (els.resultsTitle) els.resultsTitle.textContent = query ? `Workers para "${query}"` : 'Workers em destaque';
-      if (els.resultsDescription) {
-        els.resultsDescription.textContent = workerResults.length
-          ? 'Vídeos curtos de profissionais relacionados ao que você pesquisou.'
-          : 'Não encontramos workers com esse termo.';
-      }
-      if (els.resultsCount) els.resultsCount.textContent = formatCount(workerResults.length);
-      renderActiveChips(query, filters, workerResults.length);
-      setResultsState(workerResults.length ? 'results' : 'empty');
-      settleResultsHydration();
-      refreshResultPreviews();
+      renderWorkers(query, filters);
       return;
     }
 
     if (isBeforeAfterSearch) {
-      const beforeAfterResults = query ? getBeforeAfterMatches(query) : (searchData.beforeAfterPool || []);
-      els.resultsGrid.innerHTML = '';
-      beforeAfterResults.slice(0, 8).forEach((item) => els.resultsGrid.appendChild(createBeforeAfterCard(item)));
-      if (els.resultsTitle) els.resultsTitle.textContent = query ? `Publicações para "${query}"` : 'Publicações em destaque';
-      if (els.resultsDescription) {
-        els.resultsDescription.textContent = beforeAfterResults.length
-          ? 'Publicações visuais de profissionais relacionadas ao que você pesquisou.'
-          : 'Não encontramos publicações com esse termo.';
+      renderPublications(query, filters);
+      return;
+    }
+
+    if (!serverResultsSurface?.render) {
+      const error = new Error('Autoridade canônica de resultados não carregada.');
+      error.code = 'DOKE_SEARCH_AUTHORITY_UNAVAILABLE';
+      const ticket = resultsPresentationAdapter?.begin?.({ mode: 'services', operation: 'initial', query, filters });
+      if (ticket) {
+        resultsPresentationAdapter.fail(ticket, { mode: 'services', query, errorCode: error.code });
+      } else {
+        setResultsState('error');
       }
-      if (els.resultsCount) els.resultsCount.textContent = formatCount(beforeAfterResults.length);
-      renderActiveChips(query, filters, beforeAfterResults.length);
-      setResultsState(beforeAfterResults.length ? 'results' : 'empty');
-      settleResultsHydration();
-      refreshResultPreviews();
-      return;
+      failResultsHydration(error);
+      console.error('[resultados] Autoridade canônica de busca indisponível.', error);
+      return Promise.reject(error);
     }
 
-    const relatedServices = exactServiceResults.length >= 6
-      ? []
-      : getRelatedServices(query, filters, 6).filter(
-          (item) => !exactServiceResults.some((exact) => exact.id === item.id)
-        );
+    return serverResultsSurface.render({
+      query,
+      filters,
+      grid: els.resultsGrid,
+      loadMoreButton: els.resultsLoadMore,
+      pagination: els.resultsPagination,
+      count: els.resultsCount,
+      title: els.resultsTitle,
+      description: els.resultsDescription,
+      inlineEmpty: els.resultsInlineEmpty,
+      createCard: createServiceCard,
+      setResultsState,
+      settleHydration: settleResultsHydration,
+      failHydration: failResultsHydration,
+      refreshPreviews: refreshResultPreviews,
+      renderActiveChips,
+      presentation: resultsPresentationAdapter
+    }).catch((error) => {
+      console.error('[resultados] Falha ao consultar a busca canônica.', error);
+      return [];
+    });
+  };
 
-    const displayServices = [...exactServiceResults, ...relatedServices].slice(0, 6);
-
-    els.resultsGrid.innerHTML = '';
-    displayServices.forEach((item) => els.resultsGrid.appendChild(createServiceCard(item)));
-
-    if (els.resultsCount) els.resultsCount.textContent = formatCount(displayServices.length);
-    if (els.resultsTitle) els.resultsTitle.textContent = query ? `Resultados para "${query}"` : 'Resultados em destaque';
-    if (els.resultsDescription) {
-      els.resultsDescription.textContent = exactServiceResults.length
-        ? 'Ajuste os filtros laterais para refinar sem sair da busca.'
-        : 'Selecionamos anúncios relacionados para continuar a sua busca.';
-    }
-    renderActiveChips(query, filters, displayServices.length);
-
-    if (displayServices.length) {
-      // Related cards are still useful results. Do not show the inline
-      // "não encontrado" block when the grid has cards to offer.
-      if (els.resultsInlineEmpty) els.resultsInlineEmpty.hidden = true;
-      setResultsState('results');
-      settleResultsHydration();
-      refreshResultPreviews();
-      return;
-    }
-
-    renderEmptySuggestions(query, filters);
-    setResultsState('empty');
-    els.resultsGrid.hidden = false;
-    settleResultsHydration();
-    refreshResultPreviews();
+  const retryResults = () => {
+    if (signal.aborted || !resultsHydration?.restart()) return;
+    initialResultsHydrationSettled = false;
+    resultsHydration.mark('dom');
+    const request = serverResultsSurface?.retry ? serverResultsSurface.retry() : renderResults();
+    Promise.resolve(request).catch(failResultsHydration);
   };
 
   const loadResults = (fresh = false) => {
-    setResultsState('loading');
-    return ensurePublicServices(fresh).then(() => {
-      renderResults();
-    }).catch((error) => {
+    void fresh;
+    return Promise.resolve(renderResults()).catch((error) => {
+      setResultsState('error');
       failResultsHydration(error);
-      console.error('[resultados] Falha ao carregar os anúncios públicos.', error);
+      console.error('[resultados] Falha ao carregar os resultados.', error);
+      return [];
     });
-  };
-
-  const openCepModal = () => {
-    if (!els.uiModal || !els.uiModalInput) return Promise.resolve(null);
-
-    els.uiModal.hidden = false;
-    document.body.classList.add('ui-modal-open');
-    if (els.uiModalEyebrow) els.uiModalEyebrow.textContent = 'Localização';
-    if (els.uiModalTitle) els.uiModalTitle.textContent = 'Inserir CEP';
-    if (els.uiModalText) els.uiModalText.textContent = 'Digite o CEP para preencher estado, cidade e bairro automaticamente.';
-    if (els.uiModalLabel) els.uiModalLabel.textContent = 'CEP';
-    els.uiModalInput.value = '';
-    window.requestAnimationFrame(() => els.uiModalInput.focus());
-
-    return new Promise((resolve) => {
-      activeModalResolver = resolve;
-    });
-  };
-
-  const closeModal = (value = null) => {
-    if (!els.uiModal) return;
-    els.uiModal.hidden = true;
-    document.body.classList.remove('ui-modal-open');
-    if (activeModalResolver) activeModalResolver(value);
-    activeModalResolver = null;
-  };
-
-  const formatCepInputValue = (value = '') => {
-    const cleanValue = String(value || '').replace(/\D/g, '').slice(0, 8);
-    if (cleanValue.length <= 5) return cleanValue;
-    return `${cleanValue.slice(0, 5)}-${cleanValue.slice(5)}`;
-  };
-
-  const openInlineCep = () => {
-    if (!els.cepInput) return;
-    els.cepRow?.classList.add('is-editing');
-    if (els.cepFillButton) els.cepFillButton.hidden = true;
-    els.cepInput.hidden = false;
-    els.cepInput.removeAttribute('aria-invalid');
-    window.requestAnimationFrame(() => {
-      els.cepInput.focus();
-      els.cepInput.select?.();
-    });
-  };
-
-  const closeInlineCep = (clearValue = false) => {
-    if (!els.cepInput) return;
-    els.cepRow?.classList.remove('is-editing');
-    els.cepInput.hidden = true;
-    if (els.cepFillButton) els.cepFillButton.hidden = false;
-    if (clearValue) {
-      els.cepInput.value = '';
-      els.cepInput.removeAttribute('aria-invalid');
-    }
-  };
-
-  const applyCepValue = (cep) => {
-    const cleanCep = String(cep || '').replace(/\D/g, '');
-    const formattedCep = cleanCep.length === 8 ? `${cleanCep.slice(0, 5)}-${cleanCep.slice(5)}` : cep;
-    const cepData = cepLookup[formattedCep] || cepLookup[cleanCep];
-    if (!cepData) {
-      els.cepInput?.setAttribute('aria-invalid', 'true');
-      return false;
-    }
-
-    if (els.stateSelect) {
-      els.stateSelect.value = cepData.state || cepData.staté || '';
-      uiSelectApi?.refresh(els.stateSelect);
-    }
-    fillSelectOptions(els.citySelect, citiesByState[els.stateSelect?.value || ''] || [], 'Qualquer cidade');
-    if (els.citySelect) {
-      els.citySelect.value = cepData.city || '';
-      uiSelectApi?.refresh(els.citySelect);
-    }
-    fillSelectOptions(els.neighborhoodSelect, neighborhoodsByCity[els.citySelect?.value || ''] || [], 'Qualquer bairro');
-    if (els.neighborhoodSelect) {
-      els.neighborhoodSelect.value = cepData.neighborhood || '';
-      uiSelectApi?.refresh(els.neighborhoodSelect);
-    }
-
-    renderResults();
-    return true;
-  };
-
-  const applyCep = async () => {
-    const cep = await openCepModal();
-    if (!cep) return;
-    applyCepValue(cep);
-  };
-
-  const applyInlineCep = () => {
-    if (!els.cepInput) return;
-    const cleanCep = String(els.cepInput.value || '').replace(/\D/g, '');
-    if (!cleanCep) {
-      closeInlineCep(true);
-      return;
-    }
-    if (cleanCep.length < 8) return;
-    const applied = applyCepValue(els.cepInput.value);
-    if (applied) {
-      if (els.cepFillButton) els.cepFillButton.textContent = formatCepInputValue(els.cepInput.value);
-      closeInlineCep(false);
-    }
   };
 
   const handleSearchSubmit = (event, sourceInput) => {
@@ -1111,7 +946,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
   };
 
   const initialQuery = String(params.get('q') || '');
-  const initialType = String(params.get('type') || '').trim();
+  const initialType = String(params.get('type') || '').trim().replace(/^publications$/, 'before-after');
   const inferredType = (() => {
     const normalizedQuery = normalize(initialQuery);
     if (initialType) return initialType;
@@ -1131,6 +966,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
   closeResultsSearchDropdown();
   loadResults();
   syncFilterUi(isDesktopFilters());
+  syncFiltersOverlay();
 
   els.resultsSearchForm.addEventListener('submit', (event) => handleSearchSubmit(event, els.resultsSearchInput), { signal });
   els.topbarSearchForm?.addEventListener('submit', (event) => handleSearchSubmit(event, els.topbarSearchInput), { signal });
@@ -1174,45 +1010,10 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     applySearchSuggestion(action.dataset.value || action.textContent || '');
   }, { signal });
 
-  const isResultsPreviewTrigger = (trigger) => Boolean(
-    trigger?.closest?.('[data-results-grid], [data-results-videos-grid], [data-results-before-after-grid]')
-  );
-
-  const openResultsPreviewTrigger = (trigger, event) => {
-    if (!trigger || !isResultsPreviewTrigger(trigger)) return false;
-
-    const workerTrigger = trigger.closest('[data-worker-trigger]');
-    if (workerTrigger) {
-      event?.preventDefault?.();
-      if (!window.DokeOpenWorkerPreview) refreshResultPreviews();
-      window.DokeOpenWorkerPreview?.(workerTrigger.dataset.workerId || '', workerTrigger);
-      return true;
-    }
-
-    const beforeAfterTrigger = trigger.closest('[data-before-after-trigger]');
-    if (beforeAfterTrigger) {
-      event?.preventDefault?.();
-      if (!window.DokeOpenBeforeAfterPreview) refreshResultPreviews();
-      window.DokeOpenBeforeAfterPreview?.(beforeAfterTrigger.dataset.beforeAfterId || '', beforeAfterTrigger);
-      return true;
-    }
-
-    return false;
-  };
-
   document.addEventListener('click', (event) => {
-    const previewTrigger = event.target.closest('[data-worker-trigger], [data-before-after-trigger]');
-    if (openResultsPreviewTrigger(previewTrigger, event)) return;
-
     if (!event.target.closest('[data-results-searchbox]')) {
       closeResultsSearchDropdown();
     }
-  }, { signal });
-
-  document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
-    const previewTrigger = event.target.closest('[data-worker-trigger], [data-before-after-trigger]');
-    openResultsPreviewTrigger(previewTrigger, event);
   }, { signal });
 
   els.resultsSearchClear?.addEventListener('click', () => {
@@ -1239,37 +1040,9 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
       syncFilterUi(true);
     }
   }, { signal });
-  els.cepFillButton?.addEventListener('click', () => {
-    openInlineCep();
-  }, { signal });
-
-  els.cepInput?.addEventListener('input', () => {
-    els.cepInput.value = formatCepInputValue(els.cepInput.value);
-    els.cepInput.removeAttribute('aria-invalid');
-    if (String(els.cepInput.value || '').replace(/\D/g, '').length === 8) {
-      applyInlineCep();
-    }
-  }, { signal });
-
-  els.cepInput?.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      closeInlineCep(true);
-      return;
-    }
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      applyInlineCep();
-    }
-  }, { signal });
-
-  els.cepInput?.addEventListener('blur', () => {
-    applyInlineCep();
-  }, { signal });
-
   els.filtersForm.addEventListener('submit', (event) => {
     event.preventDefault();
-    renderResults();
+    loadResults();
     closeMobileFilters();
   }, { signal });
 
@@ -1283,31 +1056,23 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
       fillSelectOptions(els.neighborhoodSelect, neighborhoodsByCity[els.citySelect?.value || ''] || [], 'Qualquer bairro');
     }
 
-    renderResults();
+    loadResults();
   }, { signal });
 
   els.searchModeInputs.forEach((input) => {
     input.addEventListener('change', () => {
       params.set('type', getSearchMode());
-      renderResults();
+      loadResults();
     }, { signal });
   });
 
-  els.uiModalClose?.addEventListener('click', () => closeModal(null), { signal });
-  els.uiModalCancel?.addEventListener('click', () => closeModal(null), { signal });
-  els.uiModalConfirm?.addEventListener('click', () => closeModal(els.uiModalInput?.value || ''), { signal });
-  els.uiModalInput?.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      closeModal(els.uiModalInput?.value || '');
-    }
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      closeModal(null);
-    }
+  els.resultsLoadMore?.addEventListener('click', () => {
+    serverResultsSurface?.loadMore?.().catch((error) => {
+      console.error('[resultados] Falha ao carregar a próxima página.', error);
+    });
   }, { signal });
 
-  const refreshPublicServices = () => { publicServicesPromise = null; loadResults(true); };
+  const refreshPublicServices = () => { loadResults(true); };
   document.addEventListener('doke:service-created', refreshPublicServices, { signal });
   document.addEventListener('doke:service-updated', refreshPublicServices, { signal });
 

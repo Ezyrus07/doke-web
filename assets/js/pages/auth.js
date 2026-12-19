@@ -140,19 +140,23 @@ function resolvePostAuthTarget() {
   try {
     target = new URL(getPostAuthRedirect(), window.location.href);
   } catch (error) {
-    return fallback.href;
+    target = fallback;
   }
 
-  if (target.origin !== window.location.origin) return fallback.href;
+  if (target.origin !== window.location.origin) target = fallback;
 
   const pathname = target.pathname.toLowerCase();
   if (pathname.endsWith("/auth/login.html") ||
       pathname.endsWith("/auth/cadastro.html") ||
       pathname.endsWith("/auth/esqueci-senha.html")) {
-    return fallback.href;
+    target = fallback;
   }
 
-  return target.href;
+  const adminRoute = window.DokeAuth?.routes?.restrictAdminDestination(
+    target.pathname,
+    authService?.getAuthContext?.()
+  );
+  return adminRoute ? new URL(adminRoute, fallback).href : target.href;
 }
 
 function redirectAfterAuth() {
@@ -228,14 +232,7 @@ if (authService && signupForm) {
     const password = passwordInput ? passwordInput.value : "";
 
     if (!handle || !name || !email || !password) {
-      setFeedback(feedback, "error", "Preencha usuário, nome de exibição, e-mail e senha.");
-      return;
-    }
-
-    const usernameCheck = await authService.checkUsernameAvailability(handle);
-    if (!usernameCheck.available) {
-      setFeedback(feedback, "error", usernameCheck.reason || "Escolha outro usuário.");
-      usernameInput?.focus();
+      setFeedback(feedback, "error", "Preencha nome de usuário, nome que aparece, e-mail e senha.");
       return;
     }
 
@@ -251,10 +248,20 @@ if (authService && signupForm) {
 
     try {
       setButtonLoading(submitButton, true, "Criando conta...");
-      setFeedback(feedback, "success", "Preparando seu acesso no Doke...");
+      setFeedback(feedback, "success", "Preparando seu acesso na Kontrat...");
+      // A consulta do usuário fica depois do "Criando conta...": ela pode demorar.
+      const usernameCheck = await authService.checkUsernameAvailability(handle);
+      if (!usernameCheck.available) {
+        setFeedback(feedback, "error", usernameCheck.reason || "Escolha outro usuário.");
+        usernameInput?.focus();
+        return;
+      }
       const user = await authService.register({ name, handle: usernameCheck.handle, email, password, role: "client" });
       if (user.pendingConfirmation) {
-        setFeedback(feedback, "success", "Conta criada. Agora confirme o e-mail para liberar o acesso.");
+        // O Supabase responde igual para e-mail novo e já cadastrado; o texto vale para os dois.
+        feedback?.classList.add("is-hidden");
+        const target = confirmationPanel?.querySelector("[data-confirmation-email]");
+        if (target) target.textContent = email;
         confirmationPanel?.classList.remove("is-hidden");
       } else {
         confirmationPanel?.classList.add("is-hidden");
@@ -272,6 +279,30 @@ if (authService && signupForm) {
   });
 }
 
+
+const resendButton = signupForm?.querySelector("[data-confirmation-resend]");
+resendButton?.addEventListener("click", async () => {
+  const status = signupForm.querySelector("[data-confirmation-status]");
+  resendButton.disabled = true;
+  try {
+    await authService.resendConfirmation(signupForm.querySelector("[data-confirmation-email]").textContent);
+    status.textContent = "Pedido enviado. Use sempre o link mais recente.";
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    resendButton.disabled = false;
+  }
+});
+
+// Volta do link de confirmação enviado por e-mail.
+if (loginForm) {
+  const feedback = loginForm.querySelector("[data-auth-feedback]");
+  if (/[#&]error_code=/.test(window.location.hash)) {
+    setFeedback(feedback, "error", "Esse link já foi usado ou venceu. Se você já confirmou o e-mail, é só entrar.");
+  } else if (new URLSearchParams(window.location.search).get("confirmed") === "1") {
+    setFeedback(feedback, "success", "E-mail confirmado. Entre com a sua senha.");
+  }
+}
 
 const usernameInput = document.getElementById("usuario-cadastro");
 const usernameHint = document.querySelector("[data-username-hint]");
@@ -452,8 +483,8 @@ if (quoteText && quoteAuthor && quoteRole && prevButton && nextButton) {
         kicker: "Fluxo centralizado",
         heading: "Pedidos, mensagens e acesso organizados desde a primeira entrada.",
         image: "../assets/img/auth/pintor-cutout.png",
-        imageAlt: "Profissional utilizando a plataforma Doke",
-        quote: "Entre para acompanhar pedidos, mensagens e oportunidades em um fluxo mais organizado dentro do Doke.",
+        imageAlt: "Profissional utilizando a plataforma Kontrat",
+        quote: "Entre para acompanhar pedidos, mensagens e oportunidades em um fluxo mais organizado na Kontrat.",
         author: "Área centralizada",
         role: "Gestão mais clara para quem usa a plataforma",
         cardTitle: "Painel claro",
@@ -465,9 +496,9 @@ if (quoteText && quoteAuthor && quoteRole && prevButton && nextButton) {
         kicker: "Conta segura",
         heading: "Acesso com cara de produto sólido, não de tela improvisada.",
         image: "../assets/img/auth/carpinteira-cutout.png",
-        imageAlt: "Profissional utilizando a plataforma Doke",
-        quote: "Com uma camada de acesso mais clara, o Doke transmite confiança antes mesmo do usuário começar a navegar.",
-        author: "Experiência Doke",
+        imageAlt: "Profissional utilizando a plataforma Kontrat",
+        quote: "Com uma camada de acesso mais clara, o Kontrat transmite confiança antes mesmo do usuário começar a navegar.",
+        author: "Experiência Kontrat",
         role: "Primeira impressão alinhada com a proposta do produto",
         cardTitle: "Leitura rápida",
         cardText: "o usuário entende o que fazer sem procurar demais.",
@@ -478,7 +509,7 @@ if (quoteText && quoteAuthor && quoteRole && prevButton && nextButton) {
         kicker: "Entrada profissional",
         heading: "O login prepara a navegação sem competir com o conteúdo principal.",
         image: "../assets/img/auth/pintor-cutout.png",
-        imageAlt: "Profissional utilizando a plataforma Doke",
+        imageAlt: "Profissional utilizando a plataforma Kontrat",
         quote: "O acesso foi desenhado para abrir caminho ao produto, não para criar mais uma camada visual confusa.",
         author: "Base consistente",
         role: "Fluxo mais limpo para cliente e profissional",
@@ -493,7 +524,7 @@ if (quoteText && quoteAuthor && quoteRole && prevButton && nextButton) {
         kicker: "Entrada profissional",
         heading: "Cadastro simples para começar bem e manter a experiência coerente.",
         image: "../assets/img/auth/carpinteira-cutout.png",
-        imageAlt: "Profissional utilizando a plataforma Doke",
+        imageAlt: "Profissional utilizando a plataforma Kontrat",
         quote: "O cadastro foi pensado para ser direto, profissional e pronto para conectar clientes, profissionais e negócios.",
         author: "Entrada profissional",
         role: "Onboarding alinhado com a identidade do site",
@@ -506,7 +537,7 @@ if (quoteText && quoteAuthor && quoteRole && prevButton && nextButton) {
         kicker: "Base pronta",
         heading: "Primeiro contato enxuto, sem sensação de formulário genérico.",
         image: "../assets/img/auth/pintor-cutout.png",
-        imageAlt: "Profissional utilizando a plataforma Doke",
+        imageAlt: "Profissional utilizando a plataforma Kontrat",
         quote: "Quando o cadastro parece resolvido e bem hierarquizado, o produto já começa transmitindo credibilidade.",
         author: "Percepção de qualidade",
         role: "O design ajuda a reduzir abandono no primeiro passo",
@@ -519,7 +550,7 @@ if (quoteText && quoteAuthor && quoteRole && prevButton && nextButton) {
         kicker: "Produto escalável",
         heading: "Uma tela de cadastro boa precisa ser clara hoje e sustentável amanhã.",
         image: "../assets/img/auth/carpinteira-cutout.png",
-        imageAlt: "Profissional utilizando a plataforma Doke",
+        imageAlt: "Profissional utilizando a plataforma Kontrat",
         quote: "A entrada do produto precisa parecer parte do sistema, não um bloco isolado sem relação com a marca.",
         author: "Coerência visual",
         role: "Base melhor para evolução futura do fluxo de acesso",
@@ -534,8 +565,8 @@ if (quoteText && quoteAuthor && quoteRole && prevButton && nextButton) {
         kicker: "Recuperação segura",
         heading: "Volte para a plataforma sem tornar o fluxo mais pesado do que precisa.",
         image: "../assets/img/auth/carpinteira-cutout.png",
-        imageAlt: "Profissional utilizando a plataforma Doke",
-        quote: "Recupere o acesso de forma simples para voltar aos seus pedidos, mensagens e oportunidades dentro do Doke.",
+        imageAlt: "Profissional utilizando a plataforma Kontrat",
+        quote: "Recupere o acesso de forma simples para voltar aos seus pedidos, mensagens e oportunidades na Kontrat.",
         author: "Retorno rápido",
         role: "Fluxo claro para usuários que precisam voltar à conta",
         cardTitle: "Retorno rápido",
@@ -547,7 +578,7 @@ if (quoteText && quoteAuthor && quoteRole && prevButton && nextButton) {
         kicker: "Sem fricção",
         heading: "Recuperar acesso não pode parecer punição para quem só quer voltar ao produto.",
         image: "../assets/img/auth/pintor-cutout.png",
-        imageAlt: "Profissional utilizando a plataforma Doke",
+        imageAlt: "Profissional utilizando a plataforma Kontrat",
         quote: "Um bom fluxo de recuperação reduz ansiedade porque deixa claro o que acontece agora e o que vem depois.",
         author: "UX funcional",
         role: "Menos atrito em uma etapa sensível do produto",
@@ -560,7 +591,7 @@ if (quoteText && quoteAuthor && quoteRole && prevButton && nextButton) {
         kicker: "Retorno ao uso",
         heading: "A página de recuperação precisa resolver o problema e sair do caminho.",
         image: "../assets/img/auth/carpinteira-cutout.png",
-        imageAlt: "Profissional utilizando a plataforma Doke",
+        imageAlt: "Profissional utilizando a plataforma Kontrat",
         quote: "Fluxos de senha eficientes reforçam confiança porque tratam um momento crítico com objetividade e ordem.",
         author: "Confiança operacional",
         role: "Importante para não quebrar a percepção de qualidade do produto",

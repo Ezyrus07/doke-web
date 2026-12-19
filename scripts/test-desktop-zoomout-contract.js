@@ -42,9 +42,27 @@ expect(
   /@media \(min-width: 1180px\)[\s\S]*results-layout\[data-results-mode="services"\][\s\S]*repeat\(auto-fit, minmax\(min\(100%, var\(--doke-results-card-min\)\), 1fr\)\)/s.test(results),
   'search-results.css must use auto-fit services grid at zoom-out instead of stretched desktop columns.'
 );
+const railFile = 'assets/css/layout/page-rail-authority.css';
+const origin = 'https://kontrat.test/';
+const railImports = (reference, parent, chain = []) => {
+  const url = new URL(reference, origin + parent);
+  if (url.origin !== new URL(origin).origin) return 0;
+  const file = url.pathname.slice(1);
+  if (file === railFile) return 1;
+  if (chain.includes(file)) return 0;
+  const css = read(file).replace(/\/\*[\s\S]*?\*\//g, '');
+  return [...css.matchAll(/@import\s+(?:url\(\s*)?["']([^"']+)/g)]
+    .reduce((total, [, href]) => total + railImports(href, file, [...chain, file]), 0);
+};
+for (const page of fs.readdirSync(root).filter((name) => name.endsWith('.html') && name !== 'doke-ui-standard.html')) {
+  const html = read(page).replace(/<!--[\s\S]*?-->/g, '');
+  const links = [...html.matchAll(/<link\b(?=[^>]*\brel=["']stylesheet["'])[^>]*\bhref=["']([^"']+)/gi)];
+  const total = links.reduce((count, [, href]) => count + railImports(href, page), 0);
+  expect(total === 1, `${page} must consume the canonical rail exactly once (found ${total}).`);
+}
 expect(
-  coreIndex.includes('../layout/page-rail-authority.css?v=20260610-stage66-layout-rail-authority'),
-  'core/index.css must import the canonical layout rail authority after core components.'
+  !coreIndex.includes('../layout/page-rail-authority.css'),
+  'core/index.css must leave the canonical rail to route entry points.'
 );
 expect(
   !components.includes('components/shell/shared-page-width-contract.css') &&

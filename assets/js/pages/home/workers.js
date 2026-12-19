@@ -1,610 +1,324 @@
+// Workers: os vídeos publicados pelos profissionais, em cartões e no visualizador vertical.
 window.DokeHomeWorkers = (() => {
-  const DEMO_VIDEO = "assets/media/workers/worker-demo.mp4";
+  'use strict';
 
-  const WORKERS = [
-    {
-      id: "vid-pintura",
-      title: "Como renovar parede sem sujeira",
-      author: "Carlos Andrade",
-      avatar: "CA",
-      category: "Pintura residencial",
-      duration: "48 segundos",
-      mediaClass: "video-card--one",
-      poster: "https://images.pexels.com/photos/6474475/pexels-photo-6474475.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80",
-      videoSrc: DEMO_VIDEO,
-      likes: "12,4k",
-      saves: "3,8k",
-      commentsCount: "255",
-      commentsLabel: "255 comentários",
-      primaryHref: "detalhe-anuncio.html",
-      secondaryHref: "perfil.html",
-      comments: [
-        { avatar: "MP", name: "Marina Prado", text: "Essa proteção no piso faz muita diferença. Já salvei.", time: "2 min" },
-        { avatar: "RO", name: "Rafael Oliveira", text: "Tem indicação desse material para parede com textura?", time: "8 min" },
-        { avatar: "CA", name: "Carlos Andrade", text: "Para textura eu costumo avaliar antes para não errar o acabamento.", time: "agora" }
-      ]
-    },
-    {
-      id: "vid-cozinha",
-      title: "Antes e depois de cozinha planejada",
-      author: "Studio Casa Viva",
-      avatar: "SC",
-      category: "Marcenaria e reforma",
-      duration: "56 segundos",
-      mediaClass: "video-card--two",
-      poster: "https://images.pexels.com/photos/5824519/pexels-photo-5824519.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80",
-      videoSrc: DEMO_VIDEO,
-      likes: "9,1k",
-      saves: "2,2k",
-      commentsCount: "184",
-      commentsLabel: "184 comentários",
-      primaryHref: "detalhe-anuncio.html",
-      secondaryHref: "perfil.html",
-      comments: [
-        { avatar: "LT", name: "Lucas Torres", text: "A divisão dos armários ficou muito melhor.", time: "4 min" },
-        { avatar: "AM", name: "Amanda Rocha", text: "Queria ver uma solução parecida para cozinha pequena.", time: "16 min" },
-        { avatar: "SC", name: "Studio Casa Viva", text: "Cozinha pequena funciona bem com torre única e bancada limpa.", time: "agora" }
-      ]
-    },
-    {
-      id: "vid-eletrica",
-      title: "5 erros elétricos que custam caro",
-      author: "Marcos Luz",
-      avatar: "ML",
-      category: "Elétrica residencial",
-      duration: "41 segundos",
-      mediaClass: "video-card--three",
-      poster: "https://images.pexels.com/photos/8005397/pexels-photo-8005397.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80",
-      videoSrc: DEMO_VIDEO,
-      likes: "15,7k",
-      saves: "4,6k",
-      commentsCount: "312",
-      commentsLabel: "312 comentários",
-      primaryHref: "detalhe-anuncio.html",
-      secondaryHref: "perfil.html",
-      comments: [
-        { avatar: "JV", name: "João Vitor", text: "Esse erro da tomada eu vejo direto em apartamento antigo.", time: "1 min" },
-        { avatar: "BE", name: "Bruna Esteves", text: "Dá para revisar antes de trocar disjuntor?", time: "7 min" },
-        { avatar: "ML", name: "Marcos Luz", text: "Sim. Primeiro é teste de carga e inspeção do quadro.", time: "agora" }
-      ]
-    },
-    {
-      id: "vid-limpeza",
-      title: "Limpeza pós-obra em 40 segundos",
-      author: "Elaine Santos",
-      avatar: "ES",
-      category: "Limpeza pós-obra",
-      duration: "40 segundos",
-      mediaClass: "video-card--four",
-      poster: "https://images.pexels.com/photos/6197120/pexels-photo-6197120.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80",
-      videoSrc: DEMO_VIDEO,
-      likes: "8,8k",
-      saves: "2,9k",
-      commentsCount: "97",
-      commentsLabel: "97 comentários",
-      primaryHref: "detalhe-anuncio.html",
-      secondaryHref: "perfil.html",
-      comments: [
-        { avatar: "CR", name: "Clara Reis", text: "O pó fino depois da obra é o pior. Boa dica.", time: "5 min" },
-        { avatar: "PH", name: "Pedro Henrique", text: "Esse processo serve para porcelanato fosco?", time: "22 min" },
-        { avatar: "ES", name: "Elaine Santos", text: "Serve, mas o produto precisa ser mais neutro para não manchar.", time: "agora" }
-      ]
-    },
-    {
-      id: "vid-manutencao",
-      title: "Manutenção rápida antes da vistoria",
-      author: "Rafael Gomes",
-      avatar: "RG",
-      category: "Manutenção residencial",
-      duration: "45 segundos",
-      mediaClass: "video-card--five",
-      poster: "https://images.pexels.com/photos/8961065/pexels-photo-8961065.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80",
-      videoSrc: DEMO_VIDEO,
-      likes: "7,4k",
-      saves: "1,9k",
-      commentsCount: "83",
-      commentsLabel: "83 comentários",
-      primaryHref: "detalhe-anuncio.html",
-      secondaryHref: "perfil.html",
-      comments: [
-        { avatar: "TN", name: "Thiago Nunes", text: "Essa revisão antes da entrega evita muita dor de cabeça.", time: "3 min" },
-        { avatar: "LA", name: "Lia Alves", text: "Você também confere vazamento pequeno em sifão?", time: "11 min" },
-        { avatar: "RG", name: "Rafael Gomes", text: "Confiro sim. Normalmente ja resolvo na mesma visita.", time: "agora" }
-      ]
-    },
-    {
-      id: "vid-hidraulica",
-      title: "Ajuste hidráulico em bancada compacta",
-      author: "Nicolas Ribeiro",
-      avatar: "NR",
-      category: "Hidráulica residencial",
-      duration: "43 segundos",
-      mediaClass: "video-card--six",
-      poster: "https://images.pexels.com/photos/5691622/pexels-photo-5691622.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80",
-      videoSrc: DEMO_VIDEO,
-      likes: "6,9k",
-      saves: "1,6k",
-      commentsCount: "71",
-      commentsLabel: "71 comentários",
-      primaryHref: "detalhe-anuncio.html",
-      secondaryHref: "perfil.html",
-      comments: [
-        { avatar: "VM", name: "Victor Martins", text: "Esse tipo de vazamento costuma aparecer só quando usa a pia.", time: "6 min" },
-        { avatar: "BI", name: "Bianca Lima", text: "Dá para fazer esse ajuste sem trocar a bancada?", time: "18 min" },
-        { avatar: "NR", name: "Nicolas Ribeiro", text: "Na maioria dos casos sim. Primeiro eu confiro sifão, vedação e pressão.", time: "agora" }
-      ]
-    }
-  ];
-
-  const WORKERS_BY_ID = Object.fromEntries(WORKERS.map((item, index) => [item.id, { item, index }]));
-  const PREVIEW_HOVER_DELAY = 140;
-  const previewTimes = new Map();
-
-  const getSavedPreviewTime = (id) => Number(previewTimes.get(id) || 0);
-  const setSavedPreviewTime = (id, time) => {
-    if (!id || !Number.isFinite(time)) return;
-    previewTimes.set(id, Math.max(0, time));
+  const icon = paths => '<svg viewBox="0 0 24 24" aria-hidden="true">' + paths + '</svg>';
+  const icons = {
+    comment: icon('<path d="M21 11.5a8.4 8.4 0 0 1-8.7 8.2 9.2 9.2 0 0 1-3.7-.8L3 20l1.4-4.8A8 8 0 0 1 3.6 12a8.4 8.4 0 0 1 8.7-8.2 8.4 8.4 0 0 1 8.7 7.7Z"></path>'),
+    share: icon('<path d="M22 2 11 13"></path><path d="m22 2-7 20-4-9-9-4 20-7Z"></path>')
   };
+  let closeViewer = () => {};
 
-  const iconHeart = '<svg viewBox="0 0 24 24"><path d="M20.8 4.7a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.7 1-1a5.5 5.5 0 0 0 0-7.8Z"></path></svg>';
-  const iconComment = '<svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-8.7 8.2 9.2 9.2 0 0 1-3.7-.8L3 20l1.4-4.8A8 8 0 0 1 3.6 12 8.4 8.4 0 0 1 12.3 3.8 8.4 8.4 0 0 1 21 11.5Z"></path></svg>';
-  const iconSave = '<svg viewBox="0 0 24 24"><path d="M6.5 4.5h11A1.5 1.5 0 0 1 19 6v14l-7-4-7 4V6a1.5 1.5 0 0 1 1.5-1.5Z"></path></svg>';
-  const iconShare = '<svg viewBox="0 0 24 24"><path d="M22 2 11 13"></path><path d="m22 2-7 20-4-9-9-4 20-7Z"></path></svg>';
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
 
-  const createFeedItem = (item, index) => `
-    <article class="worker-preview__item" data-worker-feed-item data-worker-index="${index}" data-worker-id="${item.id}">
-      <div class="worker-preview__reel">
-        <video class="worker-preview__video" data-worker-video muted loop playsinline preload="metadata" poster="${item.poster}"></video>
-        <div class="worker-preview__shade"></div>
+  // Nomes e fotos dos autores; sem resposta, o cartão sai com "Profissional".
+  async function people(posts) {
+    try {
+      return await window.DokePublicationCommentsRepository.people([...new Set(posts.map(post => post.professional_id))]);
+    } catch {
+      return new Map();
+    }
+  }
 
-        <button class="worker-preview__play" type="button" data-worker-play aria-label="Reproduzir vídeo">
-          <span>▶</span>
-        </button>
+  const nameOf = (authors, post) => authors.get(post.professional_id)?.name || 'Profissional';
 
-        <div class="worker-preview__caption">
-          <h3 class="worker-preview__title">${item.title}</h3>
-          <p class="worker-preview__subtitle">${item.category}</p>
-          <div class="worker-preview__creator">
-            <span class="worker-preview__avatar">${item.avatar}</span>
-            <div class="worker-preview__creator-copy">
-              <div class="worker-preview__name-line">
-                <strong>${item.author}</strong>
-                <a href="${item.secondaryHref}">Ver perfil</a>
-              </div>
-              <span>${item.duration}</span>
-              <span>${item.title}</span>
-            </div>
-          </div>
+  function card(post, posts, authors) {
+    const article = element('article', 'video-card doke-card doke-worker-card doke-media-card');
+    article.dataset.workerId = post.id;
+    article.setAttribute('role', 'button');
+    article.setAttribute('tabindex', '0');
+    article.setAttribute('aria-haspopup', 'dialog');
+    article.setAttribute('aria-label', 'Abrir vídeo: ' + post.description);
 
-          <a class="worker-preview__service" href="${item.primaryHref}">Ver serviço</a>
-        </div>
-      </div>
+    const poster = element('img', 'video-card__poster');
+    poster.alt = '';
+    poster.loading = 'lazy';
+    if (post.photo) poster.src = post.photo;
+    const preview = element('video', 'video-card__preview');
+    preview.muted = preview.loop = preview.playsInline = true;
+    preview.preload = 'none';
+    preview.setAttribute('aria-hidden', 'true');
 
-      <aside class="worker-preview__actions" aria-label="Ações do worker">
-        <button class="worker-preview__action" type="button" data-worker-like-button data-like-count="${item.likes}" aria-label="Curtir worker">
-          <span class="worker-preview__action-icon" aria-hidden="true">${iconHeart}</span>
-          <strong>${item.likes}</strong>
-        </button>
-        <button class="worker-preview__action" type="button" data-worker-comments-button aria-label="Abrir comentários">
-          <span class="worker-preview__action-icon" aria-hidden="true">${iconComment}</span>
-          <strong>${item.commentsCount}</strong>
-        </button>
-        <button class="worker-preview__action" type="button" aria-label="Salvar worker">
-          <span class="worker-preview__action-icon" aria-hidden="true">${iconSave}</span>
-          <strong>${item.saves}</strong>
-        </button>
-        <button class="worker-preview__action" type="button" aria-label="Compartilhar worker">
-          <span class="worker-preview__action-icon" aria-hidden="true">${iconShare}</span>
-          <strong>Enviar</strong>
-        </button>
-      </aside>
-    </article>
-  `;
+    const content = element('div', 'video-card__content');
+    const identity = element('div', 'video-card__identity');
+    const text = element('div', 'video-card__text');
+    text.append(element('strong', '', nameOf(authors, post)), element('span', '', post.description));
+    const avatar = window.DokeCommentPanel.avatar(authors.get(post.professional_id) || { name: 'Profissional' });
+    avatar.classList.add('video-card__avatar');
+    identity.append(avatar, text);
+    content.append(identity);
+    article.append(preview, poster, content);
 
-  const hydratePreviewCards = ({ signal } = {}) => {
-    const cards = [...document.querySelectorAll('.video-card[data-worker-trigger]')];
-    const eagerProfilePreview = document.body.classList.contains('profile-page-shell');
-    cards.forEach((card) => {
-      const record = WORKERS_BY_ID[card.dataset.workerId || '']?.item;
-      if (!record || card.dataset.workerPreviewHydrated === '1') return;
-      card.dataset.workerPreviewHydrated = '1';
-      card.style.setProperty('--worker-card-poster', `url("${record.poster}")`);
-
-      const poster = document.createElement('img');
-      poster.className = 'video-card__poster';
-      poster.src = record.poster;
-      poster.alt = '';
-      poster.loading = 'lazy';
-      poster.decoding = 'async';
-      poster.setAttribute('aria-hidden', 'true');
-
-      const video = document.createElement('video');
-      video.className = 'video-card__preview';
-      video.muted = true;
-      video.loop = true;
-      video.playsInline = true;
-      video.preload = 'metadata';
-      video.poster = record.poster;
-      video.setAttribute('aria-hidden', 'true');
-
-      card.prepend(video);
-      card.prepend(poster);
-
-      let hoverTimer = 0;
-
-      const loadVideo = () => {
-        if (!video.getAttribute('src')) {
-          video.setAttribute('src', record.videoSrc);
-          video.load();
-        }
-      };
-
-      if (eagerProfilePreview) {
-        loadVideo();
-      }
-
-      const start = () => {
-        window.clearTimeout(hoverTimer);
-        hoverTimer = window.setTimeout(() => {
-          loadVideo();
-          const savedTime = getSavedPreviewTime(record.id);
-          if (savedTime > 0 && Math.abs(video.currentTime - savedTime) > 0.35) {
-            try { video.currentTime = savedTime; } catch (_) {}
-          }
-          video.muted = true;
-          const playback = video.play();
-          if (playback?.catch) playback.catch(() => {});
-          card.classList.add('is-previewing');
-        }, PREVIEW_HOVER_DELAY);
-      };
-
-      const stop = () => {
-        window.clearTimeout(hoverTimer);
-        if (!video.paused) setSavedPreviewTime(record.id, video.currentTime);
-        video.pause();
-        card.classList.remove('is-previewing');
-      };
-
-      video.addEventListener('timeupdate', () => setSavedPreviewTime(record.id, video.currentTime), { signal });
-      card.addEventListener('mouseenter', start, { signal });
-      card.addEventListener('pointerenter', start, { signal });
-      card.addEventListener('focusin', start, { signal });
-      card.addEventListener('mouseleave', stop, { signal });
-      card.addEventListener('pointerleave', stop, { signal });
-      card.addEventListener('focusout', stop, { signal });
+    const play = () => {
+      if (!preview.src) preview.src = post.video;
+      preview.play().then(() => article.classList.add('is-previewing')).catch(() => {});
+    };
+    const stop = () => { preview.pause(); article.classList.remove('is-previewing'); };
+    article.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') play(); });
+    article.addEventListener('pointerleave', stop);
+    const show = () => { stop(); open(posts, post.id, article, authors); };
+    article.addEventListener('click', show);
+    article.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      show();
     });
-  };
+    return article;
+  }
 
-  return {
-    hydratePreviewCards,
-    getWorker(id) { return WORKERS_BY_ID[id]?.item || null; },
-    create({ signal } = {}) {
-      hydratePreviewCards({ signal });
-      const triggers = [...document.querySelectorAll('[data-worker-trigger]')];
-      const root = document.querySelector('[data-worker-preview]');
-      const feed = root?.querySelector('[data-worker-preview-feed]');
-      if (!triggers.length || !root || !feed) return () => {};
+  function actionButton(label, glyph, action) {
+    const button = element('button', 'worker-preview__action');
+    button.type = 'button';
+    button.setAttribute('aria-label', label);
+    const holder = element('span', 'worker-preview__action-icon');
+    holder.setAttribute('aria-hidden', 'true');
+    holder.innerHTML = glyph;
+    button.append(holder, element('strong', '', action));
+    return button;
+  }
 
-      feed.innerHTML = WORKERS.map(createFeedItem).join("");
+  async function share(post, button) {
+    const url = new URL('index.html?publicacao=' + encodeURIComponent(post.id), window.location.href).href;
+    try {
+      if (navigator.share) await navigator.share({ url });
+      else {
+        await navigator.clipboard.writeText(url);
+        button.querySelector('strong').textContent = 'Link copiado';
+      }
+    } catch { /* quem cancela o compartilhamento não vê erro */ }
+  }
 
-      const items = [...feed.querySelectorAll('[data-worker-feed-item]')];
-      const videos = [...feed.querySelectorAll('[data-worker-video]')];
-      const playButtons = [...feed.querySelectorAll('[data-worker-play]')];
-      const likeButtons = [...feed.querySelectorAll('[data-worker-like-button]')];
-      const commentButtons = [...feed.querySelectorAll('[data-worker-comments-button]')];
-      const commentsPanel = root.querySelector('[data-worker-preview-comments]');
-      const commentsList = root.querySelector('[data-worker-preview-comments-list]');
-      const commentsToggle = root.querySelector('[data-worker-preview-comments-toggle]');
-      const commentCountLabel = root.querySelector('[data-worker-preview-comment-count]');
-      const closeButtons = root.querySelectorAll('[data-worker-preview-close]');
+  function feedItem(post, authors, onComments) {
+    const item = element('article', 'worker-preview__item');
+    item.dataset.workerId = post.id;
+    const reel = element('div', 'worker-preview__reel');
+    const video = element('video', 'worker-preview__video');
+    video.loop = video.playsInline = true;
+    video.preload = 'none';
+    video.poster = post.photo || '';
+    const [format, x, y] = String(post.video_frame || 'original').split('/');
+    video.style.objectFit = Number(format) ? 'cover' : 'contain';
+    if (Number(format)) video.style.objectPosition = x + '% ' + y + '%';
 
+    const play = element('button', 'worker-preview__play');
+    play.type = 'button';
+    const glyph = element('span');
+    play.append(glyph);
+    const paint = () => {
+      play.classList.toggle('is-playing', !video.paused);
+      glyph.textContent = video.paused ? '▶' : '❚❚';
+      play.setAttribute('aria-label', video.paused ? 'Reproduzir vídeo' : 'Pausar vídeo');
+    };
+    const toggle = () => { if (video.paused) video.play().catch(() => {}); else video.pause(); };
+    play.addEventListener('click', toggle);
+    video.addEventListener('click', toggle);
+    video.addEventListener('play', paint);
+    video.addEventListener('pause', paint);
+    paint();
 
-      let lastTrigger = null;
-      let activeIndex = 0;
-      let lockedScrollY = 0;
-      let lockedAnchor = null;
-      let viewportLocked = false;
+    const caption = element('div', 'worker-preview__caption');
+    const creator = element('div', 'worker-preview__creator');
+    const copy = element('div', 'worker-preview__creator-copy');
+    const line = element('div', 'worker-preview__name-line');
+    const profile = element('a', '', 'Ver perfil');
+    profile.href = 'perfil.html?id=' + encodeURIComponent(post.professional_id);
+    line.append(element('strong', '', nameOf(authors, post)), profile);
+    copy.append(line, element('span', '', post.description));
+    const avatar = window.DokeCommentPanel.avatar(authors.get(post.professional_id) || { name: 'Profissional' });
+    avatar.classList.add('worker-preview__avatar');
+    creator.append(avatar, copy);
+    const actions = element('div', 'doke-publication-modal__actions');
+    caption.append(creator, actions);
+    reel.append(video, element('div', 'worker-preview__shade'), play, caption);
 
-      const parseCompactCount = (value) => {
-        if (typeof value === 'number') return value;
-        const normalized = String(value || '0').trim().toLowerCase().replace(/\s+/g, '');
-        if (!normalized) return 0;
-        if (normalized.endsWith('k')) {
-          return Math.round(parseFloat(normalized.replace('k', '').replace(',', '.')) * 1000);
-        }
-        return parseInt(normalized.replace(/\D/g, ''), 10) || 0;
-      };
+    const side = element('aside', 'worker-preview__actions');
+    side.setAttribute('aria-label', 'Ações do vídeo');
+    const comments = actionButton('Abrir comentários', icons.comment, 'Comentar');
+    comments.addEventListener('click', onComments);
+    const send = actionButton('Compartilhar', icons.share, 'Enviar');
+    send.addEventListener('click', () => share(post, send));
+    side.append(comments, send);
+    item.append(reel, side);
 
-      const formatCompactCount = (value) => {
-        if (value >= 1000) {
-          const compact = (value / 1000).toFixed(1).replace('.', ',');
-          return `${compact}k`;
-        }
-        return `${value}`;
-      };
+    // Curtir, orçamento e denúncia são os mesmos da publicação; só chegam quando o vídeo aparece.
+    let loaded = false;
+    item.activate = () => {
+      if (!video.getAttribute('src')) video.src = post.video;
+      video.play().catch(() => {});
+      if (loaded) return;
+      loaded = true;
+      window.DokePublicationModal.mountActions(actions, post);
+    };
+    item.deactivate = () => video.pause();
+    return item;
+  }
 
-      const isMobileCommentsSheet = () => window.matchMedia('(max-width: 760px)').matches;
+  // O visualizador é um só para todas as páginas, montado na primeira abertura.
+  function viewer() {
+    let root = document.querySelector('[data-worker-preview]');
+    if (root) return root;
+    root = element('section', 'worker-preview worker-preview--centered doke-overlay doke-overlay--media');
+    root.setAttribute('data-worker-preview', '');
+    root.setAttribute('aria-hidden', 'true');
+    root.hidden = true;
+    root.innerHTML = '<div class="worker-preview__scrim doke-overlay__backdrop"></div>'
+      + '<button class="worker-preview__close worker-preview__close--fixed doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-worker-preview-close aria-label="Fechar workers">'
+      + icon('<path d="M6 6l12 12M18 6 6 18"></path>') + '</button>'
+      + '<div class="worker-preview__stage doke-overlay__surface doke-modal-surface doke-modal-surface--media" role="dialog" aria-modal="true" aria-label="Vídeos de profissionais">'
+      + '<aside class="worker-preview__comments" id="worker-preview-comments-panel" data-worker-preview-comments aria-label="Comentários do worker"></aside>'
+      + '<div class="worker-preview__feed" data-worker-preview-feed aria-label="Feed vertical de workers"></div>'
+      + '</div>';
+    document.body.append(root);
+    return root;
+  }
 
-      const syncCommentsVisibility = () => {
-        const visible = root.classList.contains('comments-visible');
-        commentsToggle?.setAttribute('aria-label', visible ? 'Ocultar comentários' : 'Mostrar comentários');
-        commentsToggle?.setAttribute('aria-expanded', String(visible));
-        commentButtons.forEach((button, index) => {
-          const isCurrent = index === activeIndex;
-          button.classList.toggle('is-active', visible && isCurrent);
-          button.setAttribute('aria-label', visible && isCurrent ? 'Ocultar comentários' : 'Abrir comentários');
-        });
-      };
+  function open(posts, id, trigger, authors = new Map()) {
+    const start = posts.findIndex(post => post.id === id);
+    if (start < 0) return;
+    const root = viewer();
+    closeViewer();
+    const feed = root.querySelector('[data-worker-preview-feed]');
+    const panel = root.querySelector('[data-worker-preview-comments]');
+    const controller = new AbortController();
+    const options = { signal: controller.signal };
+    const sideComments = window.matchMedia('(min-width: 1330px), (min-width: 1181px) and (max-height: 640px)');
+    let active = -1;
+    let overlay = null;
 
-      const lockViewport = (anchor = null) => {
-        viewportLocked = true;
-        lockedScrollY = window.scrollY || window.pageYOffset || 0;
-        lockedAnchor = anchor ? {
-          node: anchor,
-          top: anchor.getBoundingClientRect().top
-        } : null;
-        document.body.style.top = `-${lockedScrollY}px`;
-        document.body.classList.add('worker-preview-open');
-      };
-
-      const unlockViewport = () => {
-        if (!viewportLocked) return;
-        viewportLocked = false;
-        const top = document.body.style.top;
-        document.body.classList.remove('worker-preview-open');
-        document.body.style.top = '';
-        const nextScrollY = top ? Math.abs(parseInt(top, 10)) || lockedScrollY : lockedScrollY;
-        const restore = () => window.scrollTo({ top: nextScrollY, behavior: 'auto' });
-        const restoreAnchor = () => {
-          if (!lockedAnchor?.node?.isConnected) return;
-          const currentTop = lockedAnchor.node.getBoundingClientRect().top;
-          window.scrollTo({ top: Math.max(0, window.scrollY + currentTop - lockedAnchor.top), behavior: 'auto' });
-        };
-        restore();
-        window.requestAnimationFrame(restore);
-        window.setTimeout(restore, 50);
-        window.setTimeout(() => {
-          restore();
-          restoreAnchor();
-        }, 180);
-        window.setTimeout(() => {
-          restoreAnchor();
-          lockedAnchor = null;
-        }, 420);
-      };
-
-      const renderComments = (item) => {
-        if (!commentsList) return;
-        commentCountLabel.textContent = item.commentsLabel;
-        commentsList.innerHTML = item.comments.map((comment, index) => {
-          const likes = comment.likes || `${(index + 1) * 3} curtidas`;
-          const replies = comment.replies || (index === 0 ? 'Responder' : 'Ver respostas');
-          return `
-            <article class="worker-preview__comment">
-              <span class="worker-preview__comment-avatar">${comment.avatar}</span>
-              <div class="worker-preview__comment-body">
-                <div class="worker-preview__comment-head">
-                  <strong>${comment.name}</strong>
-                  <span>${comment.time}</span>
-                </div>
-                <p>${comment.text}</p>
-                <div class="worker-preview__comment-meta">
-                  <button type="button" class="worker-preview__comment-action" aria-label="Curtir comentário de ${comment.name}">Curtir</button>
-                  <span>${likes}</span>
-                  <button type="button" class="worker-preview__comment-action" aria-label="Responder comentário de ${comment.name}">${replies}</button>
-                </div>
-              </div>
-            </article>
-          `;
-        }).join("");
-      };
-
-      const pauseAll = () => {
-        videos.forEach((video, index) => {
-          video.pause();
-          playButtons[index]?.classList.remove('is-playing');
-          playButtons[index].querySelector('span').textContent = '▶';
-        });
-      };
-
-      const ensureVideoLoaded = (video, item) => {
-        if (!video.getAttribute('src')) {
-          video.setAttribute('src', item.videoSrc);
-          video.load();
-        }
-      };
-
-      const resumeFromPreview = (video, item) => {
-        const savedTime = getSavedPreviewTime(item.id);
-        if (savedTime <= 0) return;
-        try {
-          if (Math.abs(video.currentTime - savedTime) > 0.35) video.currentTime = savedTime;
-        } catch (_) {}
-      };
-
-      const updateActive = (index, { autoplay = false } = {}) => {
-        activeIndex = Math.max(0, Math.min(WORKERS.length - 1, index));
-        const item = WORKERS[activeIndex];
-        items.forEach((node, itemIndex) => node.classList.toggle('is-active', itemIndex === activeIndex));
-        triggers.forEach((trigger) => trigger.classList.toggle('is-active', trigger.dataset.workerId === item.id));
-        renderComments(item);
-        syncCommentsVisibility();
-
-        if (autoplay) {
-          const video = videos[activeIndex];
-          ensureVideoLoaded(video, item);
-          resumeFromPreview(video, item);
-          pauseAll();
-          const playback = video.play();
-          if (playback?.catch) playback.catch(() => {});
-          playButtons[activeIndex]?.classList.add('is-playing');
-          const activeIcon = playButtons[activeIndex]?.querySelector('span');
-          if (activeIcon) activeIcon.textContent = '❚❚';
-        }
-      };
-
-      const togglePlayback = (index) => {
-        const item = WORKERS[index];
-        const video = videos[index];
-        const button = playButtons[index];
-        if (!video || !button) return;
-
-        if (video.paused) {
-          ensureVideoLoaded(video, item);
-          resumeFromPreview(video, item);
-          pauseAll();
-          const playback = video.play();
-          if (playback?.catch) playback.catch(() => {});
-          button.classList.add('is-playing');
-          button.querySelector('span').textContent = '❚❚';
-        } else {
-          video.pause();
-          button.classList.remove('is-playing');
-          button.querySelector('span').textContent = '▶';
-        }
-      };
-
-      const scrollToIndex = (index, { autoplay = false } = {}) => {
-        updateActive(index, { autoplay });
-        items[activeIndex]?.scrollIntoView({ behavior: 'auto', block: 'center' });
-      };
-
-      const open = (id, trigger) => {
-        const match = WORKERS_BY_ID[id];
-        if (!match) return;
-        lastTrigger = trigger || lastTrigger;
-        if (!document.body.classList.contains('worker-preview-open')) {
-          lockViewport(lastTrigger);
-        }
-        root.hidden = false;
-        root.setAttribute('aria-hidden', 'false');
-        root.classList.remove('comments-visible');
-        scrollToIndex(match.index, { autoplay: true });
-        syncCommentsVisibility();
-      };
-
-      window.DokeOpenWorkerPreview = open;
-
-      const close = () => {
-        if (root.hidden) return;
-        pauseAll();
-        root.hidden = true;
-        root.setAttribute('aria-hidden', 'true');
-        root.classList.remove('comments-visible');
-        syncCommentsVisibility();
-        unlockViewport();
-        triggers.forEach((trigger) => trigger.classList.remove('is-active'));
-        if (lastTrigger) lastTrigger.focus({ preventScroll: true });
-      };
-
-      const observer = new IntersectionObserver((entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (!visible) return;
-        const index = Number(visible.target.dataset.workerIndex);
-        if (!root.hidden) updateActive(index, { autoplay: true });
-      }, {
-        root: feed,
-        threshold: [0.35, 0.6, 0.82]
-      });
-
-      items.forEach((item) => observer.observe(item));
-
-      triggers.forEach((trigger) => {
-        const openFromTrigger = () => open(trigger.dataset.workerId, trigger);
-        trigger.addEventListener('click', openFromTrigger, { signal });
-        trigger.addEventListener('keydown', (event) => {
-          if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            openFromTrigger();
-          }
-        }, { signal });
-      });
-
-      playButtons.forEach((button, index) => {
-        button.addEventListener('click', () => togglePlayback(index), { signal });
-      });
-
-      videos.forEach((video, index) => {
-        video.addEventListener('click', () => togglePlayback(index), { signal });
-        video.addEventListener('timeupdate', () => setSavedPreviewTime(WORKERS[index]?.id, video.currentTime), { signal });
-        video.addEventListener('play', () => {
-          playButtons[index]?.classList.add('is-playing');
-          playButtons[index].querySelector('span').textContent = '❚❚';
-        }, { signal });
-        video.addEventListener('pause', () => {
-          playButtons[index]?.classList.remove('is-playing');
-          playButtons[index].querySelector('span').textContent = '▶';
-        }, { signal });
-      });
-
-      likeButtons.forEach((button) => {
-        button.addEventListener('click', () => {
-          const current = parseCompactCount(button.dataset.likeCount);
-          const liked = button.classList.toggle('is-active');
-          const next = liked ? current + 1 : Math.max(0, current - 1);
-          button.dataset.likeCount = `${next}`;
-          const label = formatCompactCount(next);
-          const counter = button.querySelector('strong');
-          if (counter) counter.textContent = label;
-          button.setAttribute('aria-label', liked ? 'Descurtir worker' : 'Curtir worker');
-        }, { signal });
-      });
-
-      commentButtons.forEach((button, index) => {
-        button.addEventListener('click', () => {
-          const wasVisible = root.classList.contains('comments-visible');
-          const wasSameItem = activeIndex === index;
-          updateActive(index);
-          const shouldShow = !(wasVisible && wasSameItem);
-          root.classList.toggle('comments-visible', shouldShow);
-          if (shouldShow && isMobileCommentsSheet()) {
-            window.requestAnimationFrame(() => {
-              commentsPanel?.querySelector('input')?.focus({ preventScroll: true });
-            });
-          }
-          syncCommentsVisibility();
-        }, { signal });
-      });
-
-      commentsToggle?.addEventListener('click', () => {
-        root.classList.remove('comments-visible');
-        syncCommentsVisibility();
-      }, { signal });
-
-      closeButtons.forEach((button) => button.addEventListener('click', close, { signal }));
-
-      document.addEventListener('keydown', (event) => {
-        if (root.hidden) return;
-        if (event.key === 'Escape') {
-          if (root.classList.contains('comments-visible')) {
-            root.classList.remove('comments-visible');
-            syncCommentsVisibility();
-            return;
-          }
-          close();
-        }
-        if (event.key === 'ArrowDown') {
-          event.preventDefault();
-          scrollToIndex(activeIndex + 1);
-        }
-        if (event.key === 'ArrowUp') {
-          event.preventDefault();
-          scrollToIndex(activeIndex - 1);
-        }
-      }, { signal });
-
-      signal?.addEventListener('abort', () => {
-        observer.disconnect();
-        unlockViewport();
-        root.hidden = true;
-        root.classList.remove('comments-visible');
-        syncCommentsVisibility();
-        pauseAll();
-      });
-
-      return close;
+    const commentsVisible = () => root.classList.contains('comments-visible');
+    function syncComments(visible = commentsVisible()) {
+      root.classList.toggle('comments-visible', visible);
+      panel.inert = !visible;
+      panel.setAttribute('aria-hidden', String(!visible));
+      feed.inert = visible && !sideComments.matches;
     }
-  };
+    function mountComments() {
+      const post = posts[active];
+      const repository = window.DokePublicationCommentsRepository;
+      const source = {
+        ownerId: post.professional_id, viewerId: '',
+        load: async () => {
+          source.viewerId = await repository.viewerId().catch(() => '');
+          return repository.list(post.id);
+        },
+        add: text => repository.add(post.id, text),
+        remove: comment => repository.remove(comment)
+      };
+      window.DokeCommentPanel.mount(panel, source, { onClose: () => syncComments(false) });
+    }
+    const items = posts.map((post, index) => feedItem(post, authors, () => {
+      const show = !(commentsVisible() && active === index);
+      activate(index);
+      if (show) mountComments();
+      syncComments(show);
+    }));
+
+    function activate(index) {
+      const next = Math.max(0, Math.min(items.length - 1, index));
+      if (next === active) return;
+      items[active]?.deactivate();
+      active = next;
+      items.forEach((item, position) => item.classList.toggle('is-active', position === active));
+      items[active].activate();
+      if (commentsVisible()) mountComments();
+    }
+    function scrollTo(index) {
+      activate(index);
+      feed.scrollTo({ top: feed.scrollTop + items[active].getBoundingClientRect().top - feed.getBoundingClientRect().top });
+    }
+
+    const scrollY = window.scrollY;
+    const observer = new IntersectionObserver(entries => {
+      const seen = entries.filter(entry => entry.isIntersecting && entry.intersectionRatio >= 0.6)[0];
+      if (seen) activate(items.indexOf(seen.target));
+    }, { root: feed, threshold: [0.6] });
+
+    function close() {
+      closeViewer = () => {};
+      controller.abort();
+      observer.disconnect();
+      overlay?.close({ restoreFocus: false });
+      items.forEach(item => item.deactivate());
+      feed.replaceChildren();
+      syncComments(false);
+      root.hidden = true;
+      root.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('worker-preview-open');
+      document.body.style.top = '';
+      window.scrollTo({ top: scrollY, behavior: 'instant' });
+      trigger?.focus({ preventScroll: true });
+    }
+    closeViewer = close;
+
+    feed.replaceChildren(...items);
+    document.body.style.top = '-' + scrollY + 'px';
+    document.body.classList.add('worker-preview-open');
+    root.hidden = false;
+    root.setAttribute('aria-hidden', 'false');
+    syncComments(false);
+    scrollTo(start);
+    items.forEach(item => observer.observe(item));
+
+    const closer = root.querySelector('[data-worker-preview-close]');
+    closer.addEventListener('click', close, options);
+    root.querySelector('.worker-preview__scrim')?.addEventListener('click', close, options);
+    sideComments.addEventListener('change', () => syncComments(), options);
+    document.addEventListener('keydown', event => {
+      if (event.target.closest?.('input, textarea, select, dialog, [contenteditable]')) return;
+      if (event.key === 'Escape' && !overlay) close();
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        scrollTo(active + (event.key === 'ArrowDown' ? 1 : -1));
+      }
+    }, options);
+    overlay = window.Doke?.overlayExperience?.open({
+      id: 'workers-preview', kind: 'lightbox', root, surface: root,
+      trigger, initialFocus: closer, lockScroll: false, returnFocus: false,
+      onRequestClose: ({ reason }) => {
+        if (reason === 'escape' && commentsVisible()) syncComments(false);
+        else close();
+      }
+    }) || null;
+    closer.focus({ preventScroll: true });
+  }
+
+  // Preenche as fileiras de vídeos da página; sem vídeo nenhum, a seção não aparece.
+  async function render() {
+    const publications = window.KontratPublications;
+    if (!publications) return;
+    for (const list of document.querySelectorAll('[data-list-kind="workers"]')) {
+      if (list.dataset.workerPosts) continue;
+      list.dataset.workerPosts = 'loading';
+      const section = list.closest('section');
+      list.replaceChildren();
+      section.setAttribute('data-home-posts-empty', '');
+      try {
+        const posts = await publications.load(12, undefined, { video: true });
+        const authors = await people(posts);
+        if (!list.isConnected) continue;
+        list.replaceChildren(...posts.map(post => card(post, posts, authors)));
+        section.toggleAttribute('data-home-posts-empty', !posts.length);
+        list.dataset.workerPosts = 'ready';
+      } catch {
+        delete list.dataset.workerPosts;
+      }
+    }
+  }
+
+  function create({ signal } = {}) {
+    render();
+    const close = () => closeViewer();
+    signal?.addEventListener('abort', close, { once: true });
+    return close;
+  }
+
+  document.addEventListener('doke:route-ready', render);
+  document.addEventListener('DOMContentLoaded', render);
+
+  return Object.freeze({ create, card, people, open });
 })();

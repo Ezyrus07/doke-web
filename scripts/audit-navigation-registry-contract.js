@@ -39,7 +39,6 @@ const expectedRoutes = new Map([
   ['/pedidos.html', 'orders'],
   ['/orcamento.html', 'orders'],
   ['/pagamento-profissional.html', 'orders'],
-  ['/avaliacao-profissional.html', 'orders'],
   ['/mensagens.html', 'messages'],
   ['/notificacoes.html', 'notifications'],
   ['/novidades.html', 'notifications'],

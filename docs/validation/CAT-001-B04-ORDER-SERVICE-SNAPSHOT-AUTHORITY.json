@@ -1,0 +1,133 @@
+{
+  "schemaVersion": "1.0.0",
+  "domain": "CAT-001",
+  "sublot": "CAT-B04",
+  "status": "COMPLETE",
+  "title": "Immutable approved service snapshot authority for orders",
+  "recordedAt": "2026-07-28T02:35:00-03:00",
+  "rootCause": [
+    "The browser assembled serviceSnapshot while creating a quote request, but the backend persisted only service and participant identifiers plus basic order fields.",
+    "Direct Supabase order insertion could accept caller-selected professional identity and browser metadata without freezing the approved service version.",
+    "Historical orders could therefore lose the exact title, price, media and provider context that existed when the client requested the service."
+  ],
+  "authority": {
+    "databaseTrigger": "private.canonicalize_order_service_snapshot",
+    "trigger": "trg_orders_service_snapshot_authority",
+    "versionColumn": "public.orders.service_version_id",
+    "snapshotColumn": "public.orders.service_snapshot",
+    "snapshotSource": "public.service_versions.snapshot for public.services.approved_version_id",
+    "compatibilityProjection": "public.orders.metadata.serviceSnapshot",
+    "browserSnapshotTrusted": false,
+    "browserProfessionalTrusted": false,
+    "allRemoteInsertPathsCovered": true
+  },
+  "migrations": [
+    {
+      "file": "supabase/migrations/156_order_service_snapshot_authority.sql",
+      "stagingVersion": "20260728021551"
+    },
+    {
+      "file": "supabase/migrations/157_order_service_snapshot_coalesce_fix.sql",
+      "stagingVersion": "20260728022158",
+      "reason": "COALESCE is SQL syntax and cannot be qualified as pg_catalog.coalesce."
+    }
+  ],
+  "backend": {
+    "file": "backend/modules/orders/orders-service.js",
+    "serviceReference": "UUID or external_id",
+    "eligibleStatus": "published",
+    "eligibleModerationStatuses": [
+      "published",
+      "changes_pending_review",
+      "changes_required"
+    ],
+    "approvedVersionRequired": true,
+    "ownServiceOrderBlocked": true,
+    "callerSnapshotFieldsRemoved": true,
+    "callerProfessionalFieldsIgnored": true
+  },
+  "validation": {
+    "sql": "supabase/tests/021_order_service_snapshot_authority_validation.sql",
+    "sqlResult": "passed_with_rollback",
+    "canonicalProfessionalOverride": "passed",
+    "approvedVersionFreeze": "passed",
+    "historicalVersionPreservationAfterNewApproval": "passed",
+    "dedicatedSnapshotTamperBlock": "passed",
+    "metadataProjectionTamperBlock": "passed",
+    "newOrderUsesNewApprovedVersion": "passed",
+    "ownServiceOrderBlock": "passed",
+    "runtimeContract": "registered_in_quality",
+    "fullCi": "success",
+    "runs": {
+      "quality": {
+        "status": "success",
+        "runId": 30357055694,
+        "runNumber": 1237,
+        "head": "09e77e5236d2bc0c820d73768f0161f326adeefe",
+        "url": "https://github.com/Ezyrus07/doke-web/actions/runs/30357055694"
+      },
+      "blockingE2e": {
+        "status": "success",
+        "runId": 30357055694,
+        "runNumber": 1237,
+        "jobId": 90267805123,
+        "head": "09e77e5236d2bc0c820d73768f0161f326adeefe",
+        "url": "https://github.com/Ezyrus07/doke-web/actions/runs/30357055694/job/90267805123"
+      },
+      "visualStructuralGuards": {
+        "status": "success",
+        "runId": 30357055694,
+        "runNumber": 1237,
+        "jobId": 90267805237,
+        "head": "09e77e5236d2bc0c820d73768f0161f326adeefe",
+        "url": "https://github.com/Ezyrus07/doke-web/actions/runs/30357055694/job/90267805237"
+      },
+      "canary": {
+        "status": "success",
+        "runId": 30357055735,
+        "runNumber": 806,
+        "head": "09e77e5236d2bc0c820d73768f0161f326adeefe",
+        "url": "https://github.com/Ezyrus07/doke-web/actions/runs/30357055735"
+      },
+      "diagnostic": {
+        "status": "success",
+        "runId": 30357055726,
+        "runNumber": 901,
+        "head": "09e77e5236d2bc0c820d73768f0161f326adeefe",
+        "url": "https://github.com/Ezyrus07/doke-web/actions/runs/30357055726"
+      }
+    }
+  },
+  "staging": {
+    "project": "doke-web-staging",
+    "projectRef": "zwkczgewzbsorbrjuzpb",
+    "ordersTotal": 0,
+    "snapshotColumns": 2,
+    "snapshotTriggerCount": 1,
+    "anonCanExecuteTriggerFunction": false,
+    "authenticatedCanExecuteTriggerFunction": false,
+    "qualifiedCoalesceRemaining": false,
+    "persistentSyntheticAuthUsers": 0,
+    "persistentSyntheticPublicUsers": 0,
+    "persistentSyntheticServices": 0,
+    "persistentSyntheticVersions": 0,
+    "persistentSyntheticOrders": 0
+  },
+  "safety": {
+    "productionChanged": false,
+    "realAccountsChanged": false,
+    "realOrdersChanged": false,
+    "persistentSyntheticEntitiesCreated": false,
+    "paidConfigChanged": false,
+    "smsOrOauthChanged": false,
+    "prMerged": false,
+    "prReadyForReview": false
+  },
+  "remaining": [
+    "Keep immutable order snapshot audits cumulative in Quality.",
+    "Production remains blocked by the global security and launch gates.",
+    "Proceed with SEARCH-001 as the next mandatory engineering domain."
+  ],
+  "completedAt": "2026-07-28T09:20:00-03:00",
+  "validatedHead": "09e77e5236d2bc0c820d73768f0161f326adeefe"
+}

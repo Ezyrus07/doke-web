@@ -84,7 +84,7 @@ body[data-page="comunidade-interna"] .community-room-layout {
 .community-room-sidebar__header h1 {
   margin: 0;
   color: var(--chat-ink);
-  font-size: clamp(1.35rem, 1.9vw, 1.8rem);
+  font-size: var(--k-text-title);
   line-height: 1.05;
   font-weight: 900;
   letter-spacing: -0.035em;
@@ -452,8 +452,7 @@ body[data-page="comunidade-interna"] .community-room-layout {
   font-weight: 900;
 }
 
-.messages-order-card,
-.messages-selection-bar {
+.messages-order-card{
   margin: 16px 22px 0;
   padding: 16px;
   border: 1px solid var(--chat-border);
@@ -461,8 +460,7 @@ body[data-page="comunidade-interna"] .community-room-layout {
   background: #f8fbff;
 }
 
-.messages-order-card__head,
-.messages-selection-bar {
+.messages-order-card__head{
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -488,8 +486,7 @@ body[data-page="comunidade-interna"] .community-room-layout {
 .messages-thread-empty[hidden],
 .messages-reply-preview[hidden],
 .messages-audio-draft[hidden],
-.messages-image-draft[hidden],
-.messages-selection-bar[hidden] {
+.messages-image-draft[hidden]{
   display: none;
 }
 
@@ -702,7 +699,6 @@ body[data-page="comunidade-interna"] .community-room-layout {
   box-shadow: var(--chat-shadow);
 }
 
-
 @media (max-width: 1023px) {
   body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .messages-shell-content,
   body[data-page="comunidade-interna"] .community-room-shell {
@@ -783,8 +779,7 @@ body[data-page="comunidade-interna"] .community-room-layout {
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
 
-  .messages-order-card,
-  .messages-selection-bar {
+  .messages-order-card{
     margin-inline: 14px;
   }
 
@@ -816,7 +811,6 @@ body[data-page="comunidade-interna"] .community-room-layout {
     display: none;
   }
 }
-
 
 /* Chat workspace visual base v2.
  * Scope: mensagens.html and comunidade-interna.html after legacy boot removal.
@@ -876,7 +870,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-sidebar-brand h1, .community-room-sidebar__header h1) {
   color: #2164a5;
-  font-size: clamp(1.45rem, 1.55vw, 1.7rem);
+  font-size: var(--k-text-title);
   letter-spacing: -0.035em;
 }
 
@@ -943,7 +937,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-thread__profile h2, .community-room-thread__profile h1, .community-room-thread__profile h2) {
   margin: 0;
   color: #073264;
-  font-size: clamp(1.05rem, 1.3vw, 1.28rem);
+  font-size: var(--k-text-title);
   font-weight: 900;
   line-height: 1.1;
 }
@@ -1030,7 +1024,6 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages
   }
 }
 
-
 /* Chat visual base v3 — keep state announcers out of the split grid.
  * The loading/empty/error live region is semantic only; as a direct child of
  * .messages-app it was occupying the first grid column and pushing the real
@@ -1076,7 +1069,6 @@ body[data-page="mensagens"] .messages-app > [data-state-region] {
     grid-row: 1;
   }
 }
-
 
 /* Chat visual polish v4 — desktop composition and scroll ownership.
  * Keep the new chat foundation, but make the desktop app feel intentional:
@@ -1155,7 +1147,6 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
     overflow: auto;
   }
 }
-
 
 /* Chat visual composition v5 — sidebar flow stabilization.
  * Keep chat-workspace-next focused on layout: the sidebar becomes a normal
@@ -1431,7 +1422,7 @@ body[data-page="mensagens"] .messages-order-card__body {
 body[data-page="mensagens"] .messages-order-card h2 {
   margin: 0;
   color: #0d3563;
-  font-size: clamp(1.02rem, 1.3vw, 1.18rem);
+  font-size: var(--k-text-body);
   line-height: 1.25;
   font-weight: 900;
 }
@@ -1478,7 +1469,7 @@ body[data-page="mensagens"] .messages-order-card__actions {
 }
 
 body[data-page="mensagens"] .messages-order-card__button {
-  min-height: 40px;
+  min-height: var(--k-touch);
   padding-inline: 15px;
   border-radius: var(--radius-sm);
   font-size: 0.84rem;

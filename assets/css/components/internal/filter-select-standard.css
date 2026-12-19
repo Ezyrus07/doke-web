@@ -33,7 +33,7 @@ body.search-results-body .doke-results-search__mobile-filter {
   font-size: 0.92rem;
   font-weight: 700;
   line-height: 1;
-  box-shadow: var(--shadow-control-soft);
+  box-shadow: none;
   transition: var(--doke-interaction-transition);
   white-space: nowrap;
 }
@@ -57,8 +57,8 @@ body.messages-page-shell :is(.orders-page-header__hero-chip, .messages-thread__a
 body.home-index-shell :is(.home-search-hero__leading-filter, .home-search-hero__filter-button, .search-dropdown__filter-button, .filter-toggle, .filter-action):hover,
 body.search-results-body :is(.doke-results-search__mobile-filter, .results-filters__actions button):hover {
   border-color: transparent;
-  box-shadow: var(--doke-interaction-shadow-control);
-  transform: var(--doke-interaction-lift-control);
+  box-shadow: none;
+  transform: none;
 }
 
 body.orders-page-shell :is(.page-header-context__action, .orders-page-header__hero-chip)[aria-expanded="true"],
@@ -78,10 +78,6 @@ body.search-results-body .doke-results-search__mobile-filter[aria-expanded="true
 body.orders-page-shell .page-header-context__action[data-orders-agenda-toggle],
 body.orders-page-shell .orders-page-header__hero-chip[data-orders-agenda-toggle],
 body.notifications-page-shell .page-header-context__action[aria-label="Agenda"] {
-  background: linear-gradient(135deg, #22a06b, #2ac59f);
-  border-color: transparent;
-  color: #fff;
-  box-shadow: var(--shadow-action-secondary-strong);
 }
 
 body.home-index-shell :is(.home-search-hero__leading-filter, .home-search-hero__filter-button, .search-dropdown__filter-button, .filter-toggle),
@@ -91,14 +87,13 @@ body.search-results-body .doke-results-search__mobile-filter {
   padding: 0;
 }
 
-body.orders-page-shell :is(.orders-page-header__controls, .notifications-page-header__controls):not([hidden]),
+body.orders-page-shell .notifications-page-header__controls:not([hidden]),
 body.notifications-page-shell .notifications-page-header__controls:not([hidden]),
 body.messages-page-shell .messages-header-controls:not([hidden]) {
   display: flex;
   flex-direction: column;
   gap: 14px;
   width: 100%;
-  margin-top: 16px;
 }
 
 body.orders-page-shell .orders-active-filter-row,
@@ -116,13 +111,10 @@ body.messages-page-shell .orders-active-filter-chip {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--chip-height);
   padding: 0 var(--control-padding-x-sm);
   border-radius: var(--radius-pill);
   border: 0;
-  background: var(--color-primary-soft);
   box-shadow: var(--shadow-control-soft);
-  color: var(--color-primary-strong);
   font-size: 0.84rem;
   font-weight: 700;
 }
@@ -135,16 +127,12 @@ body.notifications-page-shell .notifications-select-panel__heading {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--chip-height);
   padding: 0 var(--control-padding-x-sm);
   border-radius: var(--radius-pill);
   border: 0;
-  background: var(--color-surface);
-  color: var(--color-text-muted);
   font: inherit;
   font-size: 0.86rem;
   font-weight: 700;
-  box-shadow: var(--shadow-control-soft);
 }
 
 body.orders-page-shell :is(.orders-filters-popover:not([hidden]), .orders-select-panel:not([hidden])),
@@ -352,7 +340,9 @@ body.search-results-body .results-filters__actions {
 
 body.home-index-shell .filter-action--ghost,
 body.search-results-body button[data-results-filters-reset] {
-  background: var(--color-bg-soft);
+  background: var(--doke-flat-hover-bg);
+  border: 0;
+  box-shadow: none;
 }
 
 body.home-index-shell .filter-field__select,
@@ -405,7 +395,6 @@ body.home-index-shell .more-filters__cep {
 }
 
 /* Global hardening: filtros e selecionar devem usar a mesma superfície/card. */
-body.orders-page-shell .orders-page-header__controls:not([hidden]) > :is(.orders-filters-popover, .orders-select-panel),
 body.orders-page-shell .orders-filters-popover.orders-filters-panel:not([hidden]),
 body.orders-page-shell .orders-select-panel:not([hidden]),
 body.notifications-page-shell .notifications-page-header__controls:not([hidden]) :is(.orders-filters-popover, .orders-select-panel),
@@ -451,13 +440,11 @@ body.messages-page-shell .messages-header-controls {
 }
 
 @media (max-width: 520px) {
-  body.orders-page-shell .orders-page-header__controls:not([hidden]),
   body.notifications-page-shell .notifications-page-header__controls:not([hidden]),
   body.messages-page-shell .messages-header-controls:not([hidden]) {
     margin-top: 10px;
   }
 
-  body.orders-page-shell .orders-page-header__controls:not([hidden]) > :is(.orders-filters-popover, .orders-select-panel),
   body.orders-page-shell .orders-filters-popover.orders-filters-panel:not([hidden]),
   body.orders-page-shell .orders-select-panel:not([hidden]),
   body.notifications-page-shell .orders-filters-popover.notifications-filters-panel:not([hidden]),
@@ -469,7 +456,6 @@ body.messages-page-shell .messages-header-controls {
     border-radius: var(--radius-surface);
   }
 }
-
 
 /* --- Doke unified action standard ---
    Shared trigger/panel language for pedidos, notificacoes and mensagens. */
@@ -504,15 +490,15 @@ body.messages-page-shell :is(.orders-page-header__hero-chip, .messages-thread__a
   border-color: transparent;
   background: var(--doke-action-chip-bg);
   color: #173a67;
-  box-shadow: var(--doke-elevation-surface);
+  box-shadow: none;
 }
 
 body.orders-page-shell :is(.page-header-context__action, .orders-page-header__hero-chip):hover,
 body.notifications-page-shell :is(.page-header-context__action, .orders-page-header__hero-chip):hover,
 body.messages-page-shell :is(.orders-page-header__hero-chip, .messages-thread__action[data-messages-filter-toggle], .messages-thread__action[data-messages-select-toggle]):hover {
-  border-color: color-mix(in srgb, var(--color-primary, #4a7de8) 26%, white);
+  border-color: transparent;
   background: #fff;
-  box-shadow: var(--doke-elevation-surface-hover);
+  box-shadow: none;
 }
 
 body.orders-page-shell :is(.page-header-context__action, .orders-page-header__hero-chip)[aria-expanded="true"],
@@ -536,7 +522,7 @@ body.notifications-page-shell .page-header-context__action[aria-label="Agenda"] 
   box-shadow: var(--doke-action-solid-shadow);
 }
 
-body.orders-page-shell :is(.orders-page-header__controls, .notifications-page-header__controls):not([hidden]),
+body.orders-page-shell .notifications-page-header__controls:not([hidden]),
 body.notifications-page-shell .notifications-page-header__controls:not([hidden]),
 body.messages-page-shell .messages-header-controls:not([hidden]) {
   margin-top: 14px;
@@ -618,7 +604,6 @@ body.messages-page-shell .orders-select-option:not(:disabled):hover {
     min-height: 44px;
   }
 
-  body.orders-page-shell .orders-page-header__controls:not([hidden]),
   body.notifications-page-shell .notifications-page-header__controls:not([hidden]),
   body.messages-page-shell .messages-header-controls:not([hidden]) {
     padding: 16px;
@@ -634,11 +619,9 @@ body.messages-page-shell .orders-select-option:not(:disabled):hover {
 }
 
 .mini-tab.is-active,
-.filter-toggle:hover,
 .filter-toggle[aria-expanded="true"] {
   box-shadow: var(--toolbar-shadow-hover);
 }
-
 
 /* Home filter/tabs visual contract.
    Owner: components/internal/filter-select-standard.css.
@@ -655,7 +638,6 @@ body.messages-page-shell .orders-select-option:not(:disabled):hover {
   border-color: transparent;
   background: #eef4f9;
   color: #244d7b;
-  box-shadow: var(--doke-elevation-control);
 }
 
 .more-filters--section .filter-chip.is-active {
@@ -813,7 +795,12 @@ body.home-index-shell .more-services__tabs-track > .filter-toggle.filter-toggle-
   box-shadow: var(--doke-elevation-control);
 }
 
-body.home-index-shell .more-services__tabs-track > .filter-toggle.filter-toggle--icon-only:hover,
+body.home-index-shell .more-services__tabs-track > .filter-toggle.filter-toggle--icon-only:hover {
+  border-color: transparent;
+  background: linear-gradient(180deg, #ffffff 0%, #eef7ff 100%);
+  color: #164f84;
+}
+
 body.home-index-shell .more-services__tabs-track > .filter-toggle.filter-toggle--icon-only[aria-expanded="true"] {
   border-color: transparent;
   background: linear-gradient(180deg, #ffffff 0%, #eef7ff 100%);
@@ -844,6 +831,5 @@ body.home-index-shell .more-services__tabs-track > .filter-toggle.filter-toggle-
   body.home-index-shell .mini-tab:hover,
   body.home-index-shell .filter-toggle:hover {
     transform: translateY(-2px);
-    box-shadow: var(--toolbar-shadow-hover);
   }
 }

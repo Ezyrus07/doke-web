@@ -2,6 +2,13 @@
    This file is the final source of truth for footer layout/bleed on the landing page.
    It intentionally loads after sections.css to override legacy footer drift without touching markup. */
 
+/* Full-bleed footer is the final surface, not a padded content block. */
+@media (min-width: 761px) {
+  body.home-index-shell .page__content:has(> .home-footer) {
+    --doke-page-bottom-gap: 0px;
+  }
+}
+
 body.home-index-shell .page__content-inner.shell-home__workspace--clean {
   padding-bottom: 0;
 }
@@ -62,7 +69,6 @@ body.home-index-shell .page__content-inner.shell-home__workspace--clean {
   transition: filter var(--transition-base), box-shadow var(--transition-base);
 }
 
-.home-footer__cta:hover,
 .home-footer__cta:focus-visible {
   box-shadow: 0 10px 18px rgba(26, 123, 155, 0.16);
 }
@@ -92,6 +98,12 @@ body.home-index-shell .page__content-inner.shell-home__workspace--clean {
 .home-footer__link:hover,
 .home-footer__link:focus-visible {
   color: #cceff0;
+}
+
+/* Ainda não existe: aparece, mas sem parecer clicável. */
+.home-footer__link[aria-disabled="true"] {
+  color: rgba(255, 255, 255, 0.45);
+  cursor: default;
 }
 
 .home-footer__bottom {

@@ -1,0 +1,125 @@
+/* Card de publicação: perfis e página inicial. */
+.profile-portfolio-post {
+  position: relative;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  border-radius: var(--doke-radius-card, 16px);
+  background: var(--color-surface);
+}
+
+.profile-portfolio-post__cover {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border: 0;
+  padding: 0;
+  border-radius: var(--doke-radius-card, 16px) var(--doke-radius-card, 16px) 0 0;
+  background: var(--color-surface-muted);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+/* Worker: o cartão é o de components/cards/worker-card.css; aqui só o lugar do menu. */
+.profile-portfolio-post--video {
+  background: none;
+}
+
+.profile-portfolio-post__badge {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .6);
+  color: #fff;
+  font-size: .75rem;
+  font-weight: 700;
+}
+
+.profile-portfolio-post__loading {
+  position: absolute;
+  inset: 0;
+  block-size: 100%;
+  border-radius: 0;
+}
+
+.profile-portfolio-post__cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-portfolio-post--loading .profile-portfolio-post__cover {
+  height: auto;
+  cursor: default;
+}
+
+.profile-portfolio-post__info {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px 14px;
+}
+
+.profile-portfolio-post__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin: 0;
+  color: var(--color-heading);
+  font-size: .875rem;
+}
+
+.profile-portfolio-post__date {
+  color: var(--color-text-muted);
+  font-size: .75rem;
+}
+
+.profile-portfolio-post .profile-portfolio-post__menu {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+  display: none;
+}
+
+[data-portfolio-owner] .profile-portfolio-post .profile-portfolio-post__menu {
+  display: inline-flex;
+}
+
+.profile-portfolio-post__menu > summary {
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-heading);
+  list-style: none;
+}
+
+.profile-portfolio-post__menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.profile-portfolio-post__menu .profile-portfolio-post__danger {
+  color: var(--color-danger);
+}
+
+.profile-portfolio-post__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.profile-portfolio-post__profile {
+  font-size: .75rem;
+  font-weight: 700;
+}
+
+.short-videos[data-home-posts-empty],
+.home-publications[data-home-posts-empty] {
+  display: none;
+}

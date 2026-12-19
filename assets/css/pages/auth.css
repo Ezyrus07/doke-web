@@ -156,7 +156,6 @@ body.auth-page--signup .auth-card {
   overflow: hidden;
 }
 
-
 .auth-input .doke-input,
 .auth-password .doke-input {
   width: 100%;
@@ -265,10 +264,17 @@ body.auth-page--signup .auth-card {
 }
 
 .auth-check .doke-checkbox {
+  --doke-choice-border: var(--auth-accent-strong);
   flex: 0 0 auto;
 }
 
 .auth-link,
+.auth-confirmation:not(.is-hidden) {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
 .auth-switch-link {
   color: var(--auth-accent-strong);
   text-decoration: none;
@@ -306,14 +312,23 @@ body.auth-page--signup .auth-card {
   display: none;
 }
 
+/* Recovery visibility follows the authority-owned HTML state. */
+body.auth-page .auth-shell [hidden] {
+  display: none;
+}
+
+[data-auth-reset-fields]:not([hidden]) {
+  display: grid;
+  gap: 16px;
+}
+
 .auth-button {
   width: 100%;
   min-height: 54px;
 }
 
-.auth-button:disabled {
+.auth-button[aria-busy="true"] {
   cursor: wait;
-  opacity: 0.8;
 }
 
 .auth-divider {
@@ -359,7 +374,6 @@ body.auth-page--signup .auth-card {
 
 .auth-social-btn:hover {
   background: #fff;
-  box-shadow: var(--doke-white-control-shadow-hover);
   transform: translateY(-1px);
 }
 

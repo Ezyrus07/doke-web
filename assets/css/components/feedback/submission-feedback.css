@@ -101,7 +101,7 @@ body.doke-submission-feedback-open {
   border: 2px solid rgba(42, 95, 144, 0.13);
   border-top-color: var(--doke-submission-feedback-primary);
   border-right-color: rgba(41, 143, 127, 0.65);
-  animation: doke-submission-feedback-spin 0.95s linear infinite;
+  animation: doke-loading-ring-spin 0.95s linear infinite;
 }
 
 .doke-submission-feedback__mark::after {
@@ -191,10 +191,6 @@ body.doke-submission-feedback-open {
   width: 42%;
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.62), transparent);
   animation: doke-submission-feedback-sheen 1.28s cubic-bezier(0.45, 0, 0.2, 1) infinite;
-}
-
-@keyframes doke-submission-feedback-spin {
-  to { transform: rotate(360deg); }
 }
 
 @keyframes doke-submission-feedback-fill {

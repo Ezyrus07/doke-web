@@ -20,35 +20,34 @@ button.doke-close-button.doke-icon-btn.doke-icon-btn--flat {
   max-height: var(--doke-close-button-size, 42px);
   padding: 0;
   border: 1px solid transparent;
-  border-radius: var(--radius-exact-14, 14px);
+  border-radius: var(--doke-close-button-radius, var(--radius-exact-14, 14px));
   background: var(--doke-close-button-bg, #f3f7fb);
   color: var(--doke-close-button-color, #174f82);
   box-shadow: none;
   font: inherit;
   line-height: 1;
-  cursor: pointer;
   transition:
     background-color var(--transition-fast, 160ms ease),
     color var(--transition-fast, 160ms ease),
     transform var(--transition-fast, 160ms ease);
 }
 
-button.doke-close-button.doke-icon-btn.doke-icon-btn--flat:hover {
+button.doke-close-button.doke-icon-btn.doke-icon-btn--flat:where(:not(:disabled, [aria-disabled="true"])):hover {
   border-color: transparent;
   background: var(--doke-close-button-hover-bg, #e8f1f9);
   color: var(--doke-close-button-color, #174f82);
-  transform: translateY(-1px);
+  transform: none;
 }
 
 button.doke-close-button.doke-icon-btn.doke-icon-btn--flat:focus-visible {
   border-color: transparent;
   background: var(--doke-close-button-hover-bg, #e8f1f9);
   color: var(--doke-close-button-color, #174f82);
-  outline: 3px solid rgba(42, 95, 144, 0.18);
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
-button.doke-close-button.doke-icon-btn.doke-icon-btn--flat:active {
+button.doke-close-button.doke-icon-btn.doke-icon-btn--flat:where(:not(:disabled, [aria-disabled="true"])):active {
   transform: translateY(0);
 }
 
@@ -74,7 +73,7 @@ button.doke-close-button.doke-icon-btn.doke-icon-btn--flat > svg {
     min-height: var(--doke-close-button-size-mobile, 38px);
     max-width: var(--doke-close-button-size-mobile, 38px);
     max-height: var(--doke-close-button-size-mobile, 38px);
-    border-radius: var(--radius-exact-13, 13px);
+    border-radius: var(--doke-close-button-radius, var(--radius-exact-13, 13px));
   }
 }
 

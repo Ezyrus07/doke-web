@@ -1,0 +1,1383 @@
+/* Comunidade no padrão do Mensagens: lista ao lado da sala, cabeçalho enxuto, publicações em sequência e campo de escrever fixo embaixo.
+   Em tela larga (1024px ou mais) as duas colunas ficam juntas; abaixo disso a lista e a sala trocam de lugar. */
+body[data-page="comunidade"] {
+  /* Mesmas medidas da superfície do Mensagens (chat-app-surface-fill.css): respiro em volta, raio, borda e fundo. */
+  --community-app-inset: clamp(10px, 1.15vw, 18px);
+  --community-panel-radius: clamp(20px, 1.7vw, 28px);
+  --community-panel-border: rgba(31, 95, 174, 0.14);
+  --community-page-bg: #eef5fb;
+}
+
+body[data-page="comunidade"] .community-app {
+  /* O que a página gasta em volta da sala: a barra (70px) e o respiro de cima e de baixo (tablet e celular).
+     A sala tem a altura da tela menos isso, então a página não rola: só a lista de publicações rola, como no Mensagens. */
+  --community-page-chrome: calc(70px + max(16px, 1.8vw) + 44px + min(5vw, 56px));
+  --community-sidebar-width: clamp(260px, 22vw, 320px);
+  --community-divider: rgba(31, 95, 174, 0.12);
+  display: block;
+  min-inline-size: 0;
+}
+
+body[data-page="comunidade"] .community-sidebar {
+  display: none;
+}
+
+/* A página começa no menu de comunidades; a sala só aparece depois de abrir uma. */
+body[data-page="comunidade"] .communities-page:not([data-community-view="room"]) .community-app {
+  display: none;
+}
+
+body[data-page="comunidade"] .community-room {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  min-inline-size: 0;
+  background: #edf4fb;
+}
+
+body[data-page="comunidade"] .community-room__header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 58px;
+  padding: 8px clamp(18px, 1.55vw, 24px);
+  border-block-end: 1px solid var(--community-divider, rgba(31, 95, 174, 0.12));
+  background: rgba(255, 255, 255, 0.96);
+  font-family: inherit;
+}
+
+body[data-page="comunidade"] .community-room__back {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+body[data-page="comunidade"] .community-room__avatar-main {
+  inline-size: 42px;
+  block-size: 42px;
+  min-inline-size: 0;
+  min-block-size: 0;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+body[data-page="comunidade"] .community-room__title {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+body[data-page="comunidade"] .community-room__title h1 {
+  margin: 0;
+  color: #143b68;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body[data-page="comunidade"] .community-room__meta {
+  margin: 2px 0 0;
+  color: #6c84a0;
+  font-size: .75rem;
+}
+
+body[data-page="comunidade"] .community-room__search:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px clamp(14px, 1.7vw, 24px);
+  border-block-end: 1px solid var(--community-divider, rgba(31, 95, 174, 0.12));
+}
+
+/* No celular o campo ocupa a linha inteira; ordem e fechar ficam embaixo. */
+@media (max-width: 600px) {
+  body[data-page="comunidade"] .community-room__search:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  body[data-page="comunidade"] .community-room__search > .doke-input {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Busca só existe na sala de publicações. */
+body[data-page="comunidade"] .community-room:not([data-community-room-pane="posts"]) :is(.community-room__search, [data-community-room-search-toggle]) {
+  display: none;
+}
+
+body[data-page="comunidade"] .community-room__actions [data-community-room-search-toggle],
+body[data-page="comunidade"] .community-room__search .doke-icon-btn {
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 12px;
+  color: #2167ae;
+}
+
+body[data-page="comunidade"] :is([data-community-room-search-toggle], .community-room__search .doke-icon-btn) svg {
+  inline-size: 20px;
+  block-size: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+body[data-page="comunidade"] .community-room__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+body[data-page="comunidade"] .community-room__actions .doke-more-button {
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 12px;
+  color: #2167ae;
+  font-size: 1rem;
+}
+
+body[data-page="comunidade"] .community-room__panes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  flex: 1;
+  min-block-size: 0;
+}
+
+body[data-page="comunidade"] .community-room__main {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+
+body[data-page="comunidade"] .community-room__stream {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-block-size: 0;
+  padding: clamp(14px, 1.8vw, 23px) clamp(14px, 2.2vw, 28px);
+  overflow-y: auto;
+  background: radial-gradient(circle at 20% 8%, rgba(33, 103, 174, 0.06), transparent 26%), linear-gradient(#f8fbff 0%, #edf7fd 100%);
+}
+
+/* Por curtidas ou comentários as primeiras ficam em cima, e o restante carrega por baixo. */
+body[data-page="comunidade"] .community-room__stream[data-ranked] > .community-room__more {
+  order: 1;
+}
+
+body[data-page="comunidade"] .community-room__composer {
+  --chat-composer-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 76px;
+  padding: 8px 12px;
+  border-block-start: 1px solid rgba(31, 95, 174, 0.12);
+  background: #fff;
+}
+
+@media (min-width: 1024px) {
+  body[data-page="comunidade"] .community-room__composer {
+    padding: 10px clamp(18px, 2.2vw, 28px);
+  }
+}
+
+@media (max-width: 760px) {
+  body[data-page="comunidade"] .community-room__composer {
+    gap: 8px;
+    min-block-size: 64px;
+  }
+}
+
+body[data-page="comunidade"] .community-room__poll-draft:not([hidden]) {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 8px;
+  min-inline-size: 0;
+  max-inline-size: 480px;
+  margin: 0;
+  padding: 8px 12px 12px;
+  border: 1px solid #d6e4f2;
+  border-radius: 14px;
+  background: #f6faff;
+}
+
+body[data-page="comunidade"] .community-room__poll-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #143b68;
+  font-size: .85rem;
+}
+
+body[data-page="comunidade"] .community-room__poll-draft input.doke-input {
+  inline-size: 100%;
+  min-block-size: 42px;
+  block-size: 42px;
+  padding-block: 0;
+  background: #fff;
+}
+
+body[data-page="comunidade"] .community-room__poll-draft [data-community-poll-add] {
+  justify-self: start;
+}
+
+body[data-page="comunidade"] .community-room__poll {
+  display: grid;
+  gap: 6px;
+  margin-block-start: 8px;
+}
+
+body[data-page="comunidade"] .community-room__option {
+  justify-content: space-between;
+  gap: 12px;
+  inline-size: 100%;
+  background-image: linear-gradient(to right, #dbe8f7 var(--community-poll-share), transparent var(--community-poll-share));
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+body[data-page="comunidade"] .community-room__option[aria-pressed="true"] {
+  border-color: #1d5d99;
+}
+
+body[data-page="comunidade"] .community-room__poll-total {
+  color: var(--community-muted, #5b6472);
+  font-size: .8125rem;
+}
+
+/* A mesma miniatura do Mensagens. */
+body[data-page="comunidade"] .community-room__image img {
+  display: block;
+  inline-size: 220px;
+  max-inline-size: 100%;
+  max-block-size: 260px;
+  object-fit: cover;
+  border-radius: var(--k-radius-card);
+}
+
+@media (max-width: 640px) {
+  body[data-page="comunidade"] .community-room__image img {
+    inline-size: 190px;
+    max-block-size: 230px;
+  }
+}
+
+body[data-page="comunidade"] .community-room__details {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  inline-size: 320px;
+  padding: 18px;
+  overflow-y: auto;
+  border-inline-start: 1px solid var(--community-divider, rgba(31, 95, 174, 0.12));
+  background: #fff;
+}
+
+body[data-page="comunidade"] .community-room__details-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+body[data-page="comunidade"] .community-room__details-header h2 {
+  margin: 0;
+  color: #2164a5;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+body[data-page="comunidade"] .community-room__details-header .doke-close-button svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+body[data-page="comunidade"] .community-room__details-actions {
+  display: grid;
+  gap: 2px;
+  padding-block-start: 10px;
+  border-block-start: 1px solid var(--community-divider, rgba(31, 95, 174, 0.12));
+}
+
+body[data-page="comunidade"] .community-room__members {
+  display: grid;
+  gap: 12px;
+}
+
+/* Coluna da comunidade (só em tela larga): quem é a comunidade e as salas dela, como um servidor no Discord. */
+/* Capa da comunidade: faixa no topo da coluna; sem capa, o elemento fica oculto e nada ocupa espaço. */
+body[data-page="comunidade"] .community-sidebar__cover {
+  aspect-ratio: 3 / 1;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #eaf3ff;
+}
+
+body[data-page="comunidade"] .community-sidebar__cover > img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+body[data-page="comunidade"] .community-sidebar__header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+body[data-page="comunidade"] .community-sidebar__back {
+  inline-size: 34px;
+  block-size: 34px;
+  color: #2167ae;
+}
+
+body[data-page="comunidade"] .community-sidebar__back svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+body[data-page="comunidade"] .community-sidebar__avatar {
+  flex: none;
+  inline-size: 42px;
+  block-size: 42px;
+  min-inline-size: 0;
+  min-block-size: 0;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+body[data-page="comunidade"] .community-sidebar__identity {
+  min-inline-size: 0;
+}
+
+body[data-page="comunidade"] .community-sidebar__title,
+body[data-page="comunidade"] .community-sidebar__meta {
+  margin: 0;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body[data-page="comunidade"] .community-sidebar__title {
+  color: #143b68;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+body[data-page="comunidade"] .community-sidebar__meta {
+  color: #6c84a0;
+  font-size: .75rem;
+}
+
+body[data-page="comunidade"] .community-sidebar__label {
+  margin: 0 0 8px;
+  padding-inline: 2px;
+  color: #073264;
+  font-size: .78rem;
+  font-weight: 800;
+}
+
+body[data-page="comunidade"] .community-sidebar__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+body[data-page="comunidade"] .community-sidebar__add {
+  font-size: 1.1rem;
+}
+
+body[data-page="comunidade"] .community-room__details-group {
+  display: grid;
+  gap: 2px;
+}
+
+body[data-page="comunidade"] .community-room__details-group[hidden] {
+  display: none;
+}
+
+body[data-page="comunidade"] .community-room__details-group h3 {
+  margin: 0;
+  padding-inline: 10px;
+  color: #6c84a0;
+  font-size: .78rem;
+  font-weight: 700;
+}
+
+body[data-page="comunidade"] [data-community-room-details-toggle] {
+  position: relative;
+}
+
+body[data-page="comunidade"] .community-room__alert {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  min-inline-size: 16px;
+  padding-inline: 4px;
+  border-radius: var(--radius-pill);
+  background: #c0392b;
+  color: #fff;
+  font-size: .625rem;
+  font-weight: 700;
+  line-height: 16px;
+}
+
+body[data-page="comunidade"] .community-room__alert[hidden] {
+  display: none;
+}
+
+body[data-page="comunidade"] .community-sidebar__room-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+body[data-page="comunidade"] .community-room-link {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  inline-size: 100%;
+  block-size: 52px;
+  padding-inline: 14px;
+  border: 0;
+  border-radius: 16px;
+  background: #fff;
+  color: #073264;
+  font: inherit;
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+}
+
+body[data-page="comunidade"] .community-room-link span {
+  inline-size: 14px;
+  color: #6c84a0;
+  text-align: center;
+}
+
+body[data-page="comunidade"] .community-room-link small {
+  margin-inline-start: auto;
+  color: #6c84a0;
+  font-size: .6875rem;
+  font-weight: 600;
+}
+
+body[data-page="comunidade"] .community-room-link:hover:not(:disabled) {
+  background: #f2f8ff;
+}
+
+body[data-page="comunidade"] .community-room-link[aria-current="page"] {
+  background: rgba(36, 95, 150, 0.08);
+  color: #073264;
+  font-weight: 800;
+}
+
+body[data-page="comunidade"] .community-room-link:disabled {
+  cursor: default;
+  opacity: .6;
+}
+
+body[data-page="comunidade"] .community-room__channel {
+  display: none;
+  color: #143b68;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+@media (min-width: 1024px) {
+  body[data-page="comunidade"] .community-app {
+    display: grid;
+    grid-template-columns: var(--community-sidebar-width) minmax(0, 1fr);
+    block-size: max(480px, calc(100dvh - var(--community-page-chrome)));
+    overflow: hidden;
+    border: 1px solid var(--community-panel-border);
+    border-radius: var(--community-panel-radius);
+    background: #fff;
+    box-shadow: var(--doke-elevation-surface-hover);
+  }
+
+  /* Dentro de uma comunidade a página é uma superfície de app, como o Mensagens: fundo claro, só o respiro em volta e a sala preenche o resto.
+     A largura continua na régua global das páginas (--doke-page-rail), a mesma que o Mensagens obedece. */
+  body[data-page="comunidade"]:has(.communities-page[data-community-view="room"]) > .app-shell > .page > .page__content {
+    padding: var(--community-app-inset);
+    background: var(--community-page-bg);
+  }
+
+  body[data-page="comunidade"]:has(.communities-page[data-community-view="room"]) > .app-shell > .page > .page__content > .page__content-inner {
+    padding: 0;
+  }
+
+  body[data-page="comunidade"] .community-sidebar {
+    display: grid;
+    align-content: start;
+    gap: 14px;
+    min-block-size: 0;
+    padding: 24px;
+    background: linear-gradient(180deg, rgba(249, 252, 255, 0.98) 0%, rgba(237, 247, 253, 0.98) 100%);
+  }
+
+  body[data-page="comunidade"] .community-room {
+    min-block-size: 0;
+    overflow: hidden;
+  }
+
+  body[data-page="comunidade"] .community-room__back,
+  body[data-page="comunidade"] .community-room__avatar-main,
+  body[data-page="comunidade"] .community-room__title h1,
+  body[data-page="comunidade"] .community-room__meta {
+    display: none;
+  }
+
+  body[data-page="comunidade"] .community-room__channel {
+    display: block;
+  }
+
+  body[data-page="comunidade"] .community-room__header {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+}
+
+@media (max-width: 1023px) {
+  /* Em tela pequena os detalhes cobrem a sala inteira, cabeçalho incluído, em vez de dividir a largura. */
+  body[data-page="comunidade"] .community-room__details {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    z-index: 2;
+    inline-size: min(340px, 100%);
+  }
+
+  body[data-page="comunidade"] .community-room {
+    min-block-size: 60dvh;
+  }
+
+  body[data-page="comunidade"] .community-room__actions .doke-btn {
+    flex: 1;
+  }
+}
+
+/* Sala de comunidade: título, ações, publicações e membros. Usa o cartão e os botões padrão. */
+body[data-page="comunidade"] .community-room__about,
+body[data-page="comunidade"] .community-room__code {
+  margin: 0;
+  color: var(--community-muted, #5b6472);
+  font-family: inherit;
+  font-size: .9375rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+body[data-page="comunidade"] .community-room__code {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #f2f8ff;
+  font-size: .75rem;
+}
+
+body[data-page="comunidade"] .community-room__code strong {
+  color: #073264;
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .12em;
+}
+
+body[data-page="comunidade"] .community-room__code-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-inline-start: -8px;
+}
+
+body[data-page="comunidade"] .community-room__code-actions .community-room__copy {
+  padding-inline: 8px;
+  background: transparent;
+}
+
+body[data-page="comunidade"] .community-room__empty {
+  margin: 0;
+}
+
+body[data-page="comunidade"] .community-room__load:not([hidden]) {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+body[data-page="comunidade"] .community-room__members h3 {
+  margin: 0;
+  color: #073264;
+  font-size: .78rem;
+  font-weight: 800;
+}
+
+body[data-page="comunidade"] .community-room__members ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+body[data-page="comunidade"] .community-room__posts {
+  display: grid;
+  gap: 12px;
+}
+
+/* Cada publicação é um balão como no Mensagens: avatar ao lado, autor e hora no topo, texto e ações dentro. */
+body[data-page="comunidade"] .community-room__post {
+  display: grid;
+  grid-template-columns: auto minmax(0, min(760px, 82%));
+  justify-content: start;
+  align-items: start;
+  gap: 10px;
+}
+
+body[data-page="comunidade"] .community-room__bubble {
+  position: relative;
+  display: grid;
+  gap: 5px;
+  justify-self: start;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  min-inline-size: min(240px, 100%);
+  padding: 8px 12px;
+  border-radius: 20px;
+  background: #f7fafc;
+  color: #073264;
+}
+
+/* Como no Mensagens: o que é seu fica à direita, em azul, sem avatar nem o próprio nome. */
+body[data-page="comunidade"] .community-room__post[data-mine] {
+  grid-template-columns: minmax(0, min(760px, 82%));
+  justify-content: end;
+}
+
+body[data-page="comunidade"] .community-room__post[data-mine] > .community-room__avatar,
+body[data-page="comunidade"] .community-room__post[data-mine] .community-room__bubble header strong {
+  display: none;
+}
+
+body[data-page="comunidade"] .community-room__post[data-mine] .community-room__bubble {
+  justify-self: end;
+  background: #e4f0fd;
+}
+
+/* Editando, o balão ocupa a coluna: o campo não pode encolher junto com o texto. */
+body[data-page="comunidade"] .community-room__bubble:has(.community-room__post-edit) {
+  inline-size: 100%;
+}
+
+body[data-page="comunidade"] .community-room__post header strong {
+  color: #143b68;
+  font-size: .75rem;
+  font-weight: 800;
+}
+
+body[data-page="comunidade"] .community-room__post header {
+  color: #6c84a0;
+  font-size: .75rem;
+  font-weight: 600;
+}
+
+body[data-page="comunidade"] .community-room__member-none {
+  color: var(--community-muted, #5b6472);
+  font-size: .8rem;
+}
+
+body[data-page="comunidade"] .community-room__member {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+body[data-page="comunidade"] .community-room__post time {
+  margin-inline-start: auto;
+  color: #6c84a0;
+  font-size: .75rem;
+  font-weight: 600;
+}
+
+body[data-page="comunidade"] .community-room__member-role {
+  color: #5f7691;
+  font-size: .75rem;
+}
+
+/* Editar, Apagar, Fixar e Denunciar aparecem só no menu da publicação, que aciona estes botões. */
+body[data-page="comunidade"] .community-room__post-manage {
+  display: none;
+}
+
+body[data-page="comunidade"] .community-room__post p[data-community-post-body]:empty {
+  display: none;
+}
+
+body[data-page="comunidade"] .community-room__post p {
+  margin: 0;
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+body[data-page="comunidade"] .community-room__member-name {
+  flex: 1;
+  min-inline-size: 0;
+  color: #143b68;
+  font-size: .875rem;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body[data-page="comunidade"] .community-room__member-role {
+  flex: none;
+  white-space: nowrap;
+}
+
+body[data-page="comunidade"] .community-room__avatar {
+  flex: none;
+  inline-size: 32px;
+  block-size: 32px;
+  min-inline-size: 0;
+  min-block-size: 0;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+body[data-page="comunidade"] .community-room__avatar img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* Quem tem display próprio não pode ignorar o atributo hidden: a sala troca de lugar com a lista. */
+body[data-page="comunidade"] .community-room [hidden],
+body[data-page="comunidade"] .community-app[hidden],
+body[data-page="comunidade"] [data-community-list-view][hidden],
+body[data-page="comunidade"] .communities-mobile-header[hidden] {
+  display: none;
+}
+
+body[data-page="comunidade"] .community-manage-actions {
+  display: grid;
+  gap: 8px;
+}
+
+body[data-page="comunidade"] .community-room__bans {
+  display: grid;
+  gap: 8px;
+  margin-block-start: 16px;
+  padding-block-start: 16px;
+  border-block-start: 1px solid var(--community-border, #e2e8f0);
+}
+
+body[data-page="comunidade"] .community-room__bans h3 {
+  margin: 0;
+  font-size: .875rem;
+}
+
+body[data-page="comunidade"] .community-room__bans ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+body[data-page="comunidade"] .community-room__more {
+  justify-self: center;
+  margin-block-start: 12px;
+}
+
+body[data-page="comunidade"] .community-room__post-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-block-start: 2px;
+  color: var(--community-muted, #5b6472);
+  font-size: .75rem;
+}
+
+body[data-page="comunidade"] .community-room__post-actions .doke-btn {
+  font-size: inherit;
+  font-weight: 700;
+}
+
+body[data-page="comunidade"] .community-room__post-actions [aria-pressed="true"] {
+  color: var(--color-primary, #1d4f8c);
+  font-weight: 700;
+}
+
+body[data-page="comunidade"] .community-room__reactions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+body[data-page="comunidade"] .community-room__reactions:empty {
+  display: none;
+}
+
+body[data-page="comunidade"] .community-room__reaction {
+  min-block-size: 30px;
+  padding: 2px 8px;
+  border: 1px solid #dbe7f3;
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+}
+
+body[data-page="comunidade"] button.community-room__reaction {
+  cursor: pointer;
+}
+
+body[data-page="comunidade"] button.community-room__reaction[aria-pressed="true"] {
+  border-color: var(--color-primary, #1d4f8c);
+  background: #e4f0fd;
+}
+
+body[data-page="comunidade"] .community-room__quote {
+  display: grid;
+  gap: 2px;
+  inline-size: 100%;
+  padding: 6px 10px;
+  border: 0;
+  border-inline-start: 3px solid var(--color-primary, #1d4f8c);
+  border-radius: 8px;
+  background: rgb(29 79 140 / 7%);
+  text-align: start;
+  font: inherit;
+  font-size: .75rem;
+  color: var(--community-muted, #5b6472);
+  cursor: pointer;
+}
+
+body[data-page="comunidade"] .community-room__quote span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+body[data-page="comunidade"] .community-room__reply .doke-composer-draft__meta span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+body[data-page="comunidade"] .community-room__edited {
+  color: var(--community-muted, #5b6472);
+  font-size: .72rem;
+}
+
+body[data-page="comunidade"] .community-room__post-edit {
+  display: grid;
+  gap: 8px;
+}
+
+body[data-page="comunidade"] .community-room__post-edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+body[data-page="comunidade"] .community-room__comments {
+  display: grid;
+  gap: 8px;
+  margin-block-start: 8px;
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid var(--community-border, #e2e8f0);
+}
+
+body[data-page="comunidade"] .community-room__comment {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+
+body[data-page="comunidade"] .community-room__thread {
+  display: grid;
+  gap: 8px;
+}
+
+body[data-page="comunidade"] .community-room__replies {
+  display: grid;
+  gap: 8px;
+  padding-inline-start: 16px;
+}
+
+body[data-page="comunidade"] .community-room__comment-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+body[data-page="comunidade"] .community-room__mention {
+  color: var(--community-accent, #205289);
+  font-weight: 600;
+}
+
+body[data-page="comunidade"] .community-room__mentions {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+body[data-page="comunidade"] .community-room__mention-option {
+  cursor: pointer;
+}
+
+body[data-page="comunidade"] .community-room__mention-option[aria-selected="true"] {
+  outline: 2px solid var(--community-accent, #205289);
+}
+
+@media (max-width: 1023px) {
+  body[data-page="comunidade"] .community-room__mention-option {
+    min-block-size: 44px;
+  }
+}
+
+body[data-page="comunidade"] .community-room__pinned {
+  display: inline-block;
+  margin-block-end: 4px;
+  color: var(--color-primary, #1d4f8c);
+  font-size: .75rem;
+  font-weight: 700;
+}
+
+/* Como no Mensagens: dentro de uma comunidade, em tela larga, a barra do topo some. */
+@media (min-width: 1181px) {
+  body[data-page="comunidade"] .community-app {
+    --community-page-chrome: calc(var(--community-app-inset) * 2);
+    --community-sidebar-width: clamp(380px, 28vw, 460px);
+  }
+
+  body[data-page="comunidade"]:has(.communities-page[data-community-view="room"]) .app-header--communities {
+    display: none;
+  }
+}
+
+/* De 1024 a 1180px a barra do topo continua visível e o respiro e a coluna são os compactos do Mensagens. */
+@media (min-width: 1024px) and (max-width: 1180px) {
+  body[data-page="comunidade"] {
+    --community-app-inset: clamp(8px, 1vw, 14px);
+  }
+
+  body[data-page="comunidade"] .community-app {
+    --community-page-chrome: calc(70px + var(--community-app-inset) * 2);
+    --community-sidebar-width: clamp(340px, 33vw, 410px);
+  }
+}
+
+/* De 761 a 1180px a barra do topo continua visível. A área da página pede a altura inteira da tela e a barra soma por cima:
+   sem isto a página rola a altura da barra (70px). A sala já tem a altura exata, então a área só precisa envolvê-la. */
+@media (min-width: 761px) and (max-width: 1180px) {
+  body[data-page="comunidade"]:has(.communities-page[data-community-view="room"]) > .app-shell > .page > .page__content {
+    min-block-size: 0;
+  }
+}
+
+/* Tablet (761 a 1023px): a sala ocupa a tela como no computador. A lista rola por dentro e a caixa de escrever fica embaixo.
+   A altura usa --community-page-chrome (definida em .community-app), medida em 761, 768, 820 e 1023px. */
+@media (min-width: 761px) and (max-width: 1023px) {
+  body[data-page="comunidade"] .community-room {
+    block-size: max(480px, calc(100dvh - var(--community-page-chrome)));
+    overflow: hidden;
+  }
+}
+
+/* Celular: a caixa de escrever fica fixa logo acima do menu de baixo, também com muitas publicações.
+   Não dá para usar position: sticky: o CSS global põe overflow-x: hidden em html e body (responsive-foundation.css),
+   o body vira o contêiner de rolagem e o sticky nunca gruda. A altura do menu vem de --bottom-nav-height;
+   o espaço no fim da lista já existe: o contêiner da página deixa 200px livres abaixo da sala. */
+@media (max-width: 760px) {
+  body[data-page="comunidade"] .community-room__composer {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: calc(var(--bottom-nav-height, 66px) + 8px + env(safe-area-inset-bottom, 0px));
+    z-index: 1;
+    padding-inline: 12px;
+  }
+
+  /* Com a gaveta de detalhes aberta ela cobre a sala; a caixa de escrever não pode aparecer por baixo. */
+  body[data-page="comunidade"] .community-room__panes:has(.community-room__details:not([hidden])) .community-room__composer {
+    display: none;
+  }
+
+  /* Com 82% da largura as quatro ações quebravam em duas linhas; no celular o balão usa o que sobra ao lado do avatar. */
+  body[data-page="comunidade"] .community-room__post {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+}
+
+/* Celular e tablet são de toque: Curtir, Comentar, Responder, Apagar e Fixar mantêm o texto pequeno, com área de toque de 44px. */
+@media (max-width: 1023px) {
+  body[data-page="comunidade"] .community-room__post-actions {
+    gap: 4px;
+  }
+
+  body[data-page="comunidade"] .community-room__post-actions .doke-btn,
+  body[data-page="comunidade"] .community-room__comment .doke-btn {
+    min-block-size: 44px;
+    padding-inline: 8px;
+  }
+}
+
+/* Regras da comunidade: o painel ocupa o lugar da lista de publicações enquanto a sala Regras está aberta. */
+body[data-page="comunidade"] :is(.community-room__rules, .community-room__channels, .community-room__roles, .community-room__reports, .community-room__log, .community-room__events) {
+  display: none;
+  min-block-size: 0;
+  min-inline-size: 0;
+  overflow-y: auto;
+}
+
+body[data-page="comunidade"] .community-room[data-community-room-pane="rules"] .community-room__rules,
+body[data-page="comunidade"] .community-room[data-community-room-pane="channels"] .community-room__channels,
+body[data-page="comunidade"] .community-room[data-community-room-pane="roles"] .community-room__roles,
+body[data-page="comunidade"] .community-room[data-community-room-pane="reports"] .community-room__reports,
+body[data-page="comunidade"] .community-room[data-community-room-pane="log"] .community-room__log,
+body[data-page="comunidade"] .community-room[data-community-room-pane="events"] .community-room__events {
+  display: block;
+}
+
+body[data-page="comunidade"] .community-room:is([data-community-room-pane="rules"], [data-community-room-pane="channels"], [data-community-room-pane="roles"], [data-community-room-pane="reports"], [data-community-room-pane="log"], [data-community-room-pane="events"]) .community-room__main {
+  display: none;
+}
+
+body[data-page="comunidade"] .community-rules {
+  display: grid;
+  gap: 16px;
+  max-inline-size: 720px;
+  padding: clamp(14px, 2vw, 24px);
+}
+
+body[data-page="comunidade"] .community-rules[hidden] {
+  display: none;
+}
+
+body[data-page="comunidade"] .community-rules__title {
+  margin: 0;
+  color: #143b68;
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+body[data-page="comunidade"] .community-rules__list,
+body[data-page="comunidade"] .community-rules__editor {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: community-rule;
+}
+
+body[data-page="comunidade"] .community-rules__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: start;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #fff;
+  counter-increment: community-rule;
+}
+
+body[data-page="comunidade"] .community-rules__item::before {
+  content: counter(community-rule);
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  grid-row: 1 / span 2;
+  border-radius: 50%;
+  background: #e3effb;
+  color: #1f5fae;
+  font-size: .8125rem;
+  font-weight: 800;
+}
+
+body[data-page="comunidade"] .community-rules__item strong {
+  color: #143b68;
+  font-size: 1rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+body[data-page="comunidade"] .community-rules__item p {
+  margin: 4px 0 0;
+  color: var(--community-muted, #5b6472);
+  font-size: .9375rem;
+  line-height: 1.45;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+body[data-page="comunidade"] .community-rules__row {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #fff;
+}
+
+body[data-page="comunidade"] .community-rules__row-actions,
+body[data-page="comunidade"] .community-rules__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+body[data-page="comunidade"] .community-rules__row-actions {
+  gap: 4px;
+}
+
+/* Com muitas regras a barra de ações acompanha a rolagem do painel (o painel é quem rola, então sticky funciona aqui). */
+body[data-page="comunidade"] form.community-rules .community-rules__actions {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
+  padding-block: 12px;
+  background: #edf4fb;
+  box-shadow: 0 -10px 12px #edf4fb;
+}
+
+/* Regras mostradas na entrada vêm numeradas, uma por bloco. */
+body[data-page="comunidade"] [data-doke-system-dialog] .doke-system-dialog__message {
+  white-space: pre-line;
+}
+
+/* Itens do painel: linhas de menu, sem moldura. */
+body[data-page="comunidade"] :is(.community-room__rules-link, .community-room__service-link) {
+  justify-content: flex-start;
+  inline-size: 100%;
+  min-block-size: 40px;
+  padding-inline: 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+  color: #073264;
+  font-weight: 600;
+}
+
+body[data-page="comunidade"] :is(.community-room__rules-link, .community-room__service-link):hover:not(:disabled) {
+  background: #f2f8ff;
+}
+
+body[data-page="comunidade"] :is(.community-room__rules-link, .community-room__service-link)[hidden] {
+  display: none;
+}
+
+/* Ao lado da lista de salas o título do painel repete o cabeçalho; o botão de voltar fica. */
+@media (min-width: 1024px) {
+  body[data-page="comunidade"] :is(.community-rules__title, .community-channels__title, .community-roles__title, .community-reports__title, .community-log__title, .community-events__title) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 1023px) {
+  body[data-page="comunidade"] .community-rules__row-actions .doke-btn,
+  body[data-page="comunidade"] .community-rules__actions .doke-btn {
+    min-block-size: 44px;
+  }
+}
+
+/* Canais: o painel de gerenciamento ocupa o lugar da lista de publicações, como o das regras. */
+body[data-page="comunidade"] :is(.community-channels, .community-roles, .community-reports, .community-log, .community-automod, .community-events) {
+  display: grid;
+  gap: 16px;
+  max-inline-size: 720px;
+  padding: clamp(14px, 2vw, 24px);
+}
+
+body[data-page="comunidade"] :is(.community-channels__title, .community-roles__title, .community-reports__title, .community-log__title, .community-events__title, .community-automod__title) {
+  margin: 0;
+  color: #143b68;
+  font-size: 1.125rem;
+}
+
+body[data-page="comunidade"] :is(.community-channels__list, .community-roles__list, .community-reports__list, .community-log__list, .community-events__list) {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+body[data-page="comunidade"] :is(.community-channels__row, .community-roles__row, .community-reports__row, .community-log__row, .community-events__row) {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #fff;
+}
+
+body[data-page="comunidade"] :is(.community-channels__check, .community-roles__check, .community-automod__check) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #143b68;
+  font-size: .9375rem;
+}
+
+body[data-page="comunidade"] :is(.community-channels__hint, .community-roles__hint, .community-reports__hint, .community-log__hint, .community-events__hint, .community-automod__hint) {
+  margin: 0;
+  color: var(--community-muted, #5b6472);
+  font-size: .8125rem;
+  line-height: 1.4;
+}
+
+body[data-page="comunidade"] :is(.community-channels__actions, .community-roles__actions, .community-reports__actions, .community-log__actions, .community-events__actions, .community-automod__actions) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+body[data-page="comunidade"] .community-events__row :is(strong, time, span, p) {
+  margin: 0;
+  color: #143b68;
+  overflow-wrap: anywhere;
+}
+
+body[data-page="comunidade"] .community-events__row p {
+  white-space: pre-line;
+}
+
+body[data-page="comunidade"] .community-events__form {
+  display: grid;
+  gap: 12px;
+}
+
+body[data-page="comunidade"] .community-room__readonly {
+  margin: 0;
+  padding: 14px clamp(16px, 1.7vw, 24px);
+  color: var(--community-muted, #5b6472);
+  font-size: .9375rem;
+  text-align: center;
+}
+
+/* Detalhes: abaixo de 1024px a lista de salas some, então os canais aparecem aqui. */
+body[data-page="comunidade"] .community-room__drawer-channels {
+  display: grid;
+  gap: 6px;
+}
+
+body[data-page="comunidade"] .community-room__drawer-channels h3 {
+  margin: 0;
+  color: #143b68;
+  font-size: 1rem;
+}
+
+body[data-page="comunidade"] .community-room__drawer-channels ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 1024px) {
+  body[data-page="comunidade"] .community-room__drawer-channels {
+    display: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  body[data-page="comunidade"] :is(.community-channels__actions, .community-roles__actions, .community-reports__actions, .community-log__actions, .community-events__actions) .doke-btn {
+    min-block-size: 44px;
+  }
+}
+
+/* Cargos: cada permissão é uma linha com caixa de marcar; a lista de cargos reaproveita o desenho dos canais. */
+body[data-page="comunidade"] .community-roles__perms {
+  display: grid;
+  gap: 8px;
+}
+
+/* Denúncias: cada denúncia é um cartão com a publicação citada, o motivo e as duas decisões. */
+body[data-page="comunidade"] .community-reports__author {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  color: #143b68;
+  font-weight: 600;
+}
+
+body[data-page="comunidade"] :is(.community-reports__author, .community-log__entry) time {
+  color: var(--community-muted, #5b6472);
+  font-size: .8125rem;
+  font-weight: 400;
+}
+
+body[data-page="comunidade"] :is(.community-reports__post, .community-log__excerpt) {
+  margin: 0;
+  padding: 10px 12px;
+  border-inline-start: 3px solid #c9d6e6;
+  color: #143b68;
+  overflow-wrap: anywhere;
+}
+
+body[data-page="comunidade"] .community-log__entry {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  color: #143b68;
+  overflow-wrap: anywhere;
+}
+
+body[data-page="comunidade"] .community-log__entry time {
+  flex-shrink: 0;
+}
+
+body[data-page="comunidade"] .community-reports__reason {
+  margin: 0;
+  color: var(--community-muted, #5b6472);
+  font-size: .9375rem;
+  overflow-wrap: anywhere;
+}
+
+body[data-page="comunidade"] :is(.community-reports__empty, .community-log__empty, .community-events__empty) {
+  margin: 0;
+  color: var(--community-muted, #5b6472);
+}

@@ -122,3 +122,30 @@
   }
 }
 
+/* Short landscape viewports need room for the publication comments and composer. */
+@media (min-width: 761px) and (max-width: 1080px) and (max-height: 500px) and (orientation: landscape) {
+  body.before-after-preview-open .before-after-post {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 0.85fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  body.before-after-preview-open .before-after-post__sidebar {
+    grid-template-rows: auto auto auto;
+    align-content: start;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  body.before-after-preview-open .before-after-post__comments-sheet {
+    display: block;
+  }
+
+  body.before-after-preview-open .before-after-post__comments-scroll {
+    overflow-y: visible;
+  }
+
+  body.before-after-preview-open .before-after-post__viewer {
+    border-block-end: 0;
+    border-inline-end: var(--border-muted);
+  }
+}

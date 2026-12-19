@@ -1,0 +1,185 @@
+/* Menu padrão do site: superfície sem contorno e linhas com ícone. Nasceu no menu das mensagens
+   (assets/js/components/chat-message-menu.js). */
+/* A superfície é só aparência: quem abre ou fecha é cada menu, então ela não define display. */
+.doke-menu-surface {
+  gap: 2px;
+  padding: 6px;
+  border: var(--dropdown-border);
+  border-radius: var(--dropdown-radius);
+  background: var(--dropdown-bg);
+  box-shadow: var(--dropdown-shadow);
+}
+
+.doke-chat-menu {
+  display: grid;
+  position: fixed;
+  z-index: 2600;
+  inline-size: 220px;
+  max-inline-size: calc(100vw - 16px);
+  transform-origin: top left;
+  animation: doke-chat-menu-in 0.12s ease-out;
+}
+
+.doke-chat-menu[hidden] {
+  display: none;
+}
+
+@keyframes doke-chat-menu-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doke-chat-menu { animation: none; }
+}
+
+.doke-chat-menu__reactions {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+  margin-block-end: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(36, 95, 150, 0.06);
+}
+
+.doke-chat-menu__reactions button {
+  display: grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.doke-chat-menu__reactions button:is(:hover, :focus-visible) {
+  background: #fff;
+  outline: 0;
+}
+
+.doke-chat-menu__item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  inline-size: 100%;
+  min-block-size: var(--k-touch);
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+  color: #1d3750;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.doke-chat-menu__item[hidden] {
+  display: none;
+}
+
+.doke-chat-menu__item svg {
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+  fill: none;
+  stroke: #245f96;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Cada ação tem a sua cor no ícone; o que apaga fica vermelho por inteiro. */
+.doke-chat-menu__item:is([data-chat-menu-action="profile"], [data-chat-menu-action="search"]) svg {
+  stroke: var(--color-primary);
+}
+
+.doke-chat-menu__item[data-chat-menu-action="pin"] svg {
+  stroke: var(--color-accent);
+}
+
+.doke-chat-menu__item[data-chat-menu-action="mute"] svg {
+  stroke: var(--color-warning-strong);
+}
+
+.doke-chat-menu__item[data-chat-menu-action="unread"] svg {
+  stroke: var(--color-secondary);
+}
+
+.doke-chat-menu__item[data-chat-menu-action="archive"] svg {
+  stroke: var(--color-text-muted);
+}
+
+.doke-chat-menu__item:is([data-chat-menu-action="hide"], [data-chat-menu-action="remove"]) {
+  color: var(--color-danger-strong);
+}
+
+.doke-chat-menu__item:is([data-chat-menu-action="hide"], [data-chat-menu-action="remove"]) svg {
+  stroke: var(--color-danger-strong);
+}
+
+.doke-chat-menu__item:is(:hover, :focus-visible) {
+  background: rgba(36, 95, 150, 0.08);
+  outline: 0;
+}
+
+.doke-chat-menu__item:active {
+  background: rgba(36, 95, 150, 0.14);
+}
+
+.doke-chat-menu__item:is([data-chat-menu-action="hide"], [data-chat-menu-action="remove"]):is(:hover, :focus-visible, :active) {
+  background: var(--color-danger-soft);
+}
+
+/* Seta no canto da bolha: aparece com o mouse em cima; no toque, o toque longo abre o menu. */
+.doke-chat-menu__trigger {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  inline-size: 26px;
+  block-size: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 2px 8px rgba(24, 75, 118, 0.14);
+  color: #4d6a86;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+  cursor: pointer;
+}
+
+.doke-chat-menu__trigger svg {
+  inline-size: 16px;
+  block-size: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:is(:hover, :focus-within) > .doke-chat-menu__trigger,
+.doke-chat-menu__trigger:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: none) {
+  .doke-chat-menu__trigger { display: none; }
+}

@@ -104,9 +104,6 @@
   }
 
   .topbar__right {
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
   }
 
   .topbar__center {
@@ -126,11 +123,9 @@
   }
 
   .topbar-action--notifications {
-    order: 3;
   }
 
   .topbar-profile {
-    order: 4;
     margin-left: auto;
   }
 
@@ -147,20 +142,14 @@ body.theme-dark .theme-switch__option.is-active {
 }
 
 .sidebar__group--footer .nav-link--icononly {
-  min-height: 44px;
-  padding: 0;
 }
 
 .sidebar__group--footer .nav-link--icononly .nav-link__icon {
-  background: transparent;
   border: none;
-  width: 28px;
-  height: 28px;
 }
 
 /* Sidebar footer + brand refinements */
 .sidebar__group--footer {
-  gap: 6px;
 }
 
 .sidebar__group--footer .nav-link--theme {
@@ -175,7 +164,6 @@ body.theme-dark .theme-switch__option.is-active {
 
 .sidebar__group--footer .nav-link--theme:hover {
   background: rgba(255, 255, 255, 0.9);
-  box-shadow: var(--shadow-xs);
 }
 
 .sidebar__group--footer .nav-link--theme .nav-link__start {
@@ -219,7 +207,6 @@ body.theme-dark .theme-switch__option.is-active {
 
 .sidebar__group--footer .nav-link--icononly:hover {
   background: rgba(255, 255, 255, 0.9);
-  box-shadow: var(--shadow-xs);
 }
 
 .sidebar__group--footer .nav-link--icononly .nav-link__icon {
@@ -263,7 +250,6 @@ body.sidebar-collapsed .brand-logo img {
 
 .brand-logo img {
   display: block;
-  width: min(168px, 74%);
   height: auto;
   object-fit: contain;
 }
@@ -299,7 +285,6 @@ body.sidebar-collapsed .brand-logo img {
 
 .sidebar-utility:hover {
   transform: none;
-  box-shadow: 0 12px 24px rgba(22, 34, 58, 0.08);
 }
 
 .sidebar-utility__icon {
@@ -328,7 +313,6 @@ body.sidebar-collapsed .brand-logo img {
 
 .sidebar-utility--theme:hover {
   filter: saturate(1.05);
-  box-shadow: 0 18px 34px var(--border-color-interactive);
 }
 
 body.theme-dark .sidebar-utility:not(.sidebar-utility--theme) {
@@ -427,7 +411,6 @@ body.sidebar-collapsed .sidebar__group--footer .nav-link__start {
 
 .sidebar__collapse-button:hover {
   color: var(--color-primary);
-  box-shadow: var(--doke-elevation-surface);
   transform: none;
 }
 
@@ -618,16 +601,12 @@ body,
 }
 
 .topbar-search-wrap {
-  width: min(100%, 680px);
 }
 
 .topbar-search {
   width: min(100%, 680px);
   max-width: 680px;
   min-height: 52px;
-  border-color: rgba(176, 197, 220, 0.96);
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: var(--doke-elevation-surface);
 }
 
 .topbar-search:focus-within {

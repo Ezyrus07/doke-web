@@ -1,28 +1,10 @@
 /* Admin verification — visual hierarchy authority. */
-.admin-review-page {
-  --admin-review-surface-shadow: var(--doke-surface-shadow);
-  --admin-review-control-shadow: var(--doke-white-control-shadow);
-  --admin-review-control-shadow-hover: var(--doke-white-control-shadow-hover);
-}
-
-.admin-review-page :is(.admin-review-card, .admin-review-state) {
-  border: 0;
-  box-shadow: var(--admin-review-surface-shadow);
-}
-
-.admin-review-page .admin-review-field {
-  border: 0;
-  background: var(--doke-flat-hover-bg, #f7fafe);
-  box-shadow: none;
-}
-
 .admin-review-page .admin-review-evidence {
   border: 0;
-  box-shadow: var(--admin-review-control-shadow);
+  box-shadow: var(--doke-white-control-shadow);
 }
 
 .admin-review-page .admin-review-evidence:hover {
-  box-shadow: var(--admin-review-control-shadow-hover);
   transform: translateY(-1px);
 }
 

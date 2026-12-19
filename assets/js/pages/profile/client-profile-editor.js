@@ -27,10 +27,6 @@
     return document.querySelector('[data-client-editor-field="' + name + '"]');
   }
 
-  function fileField(name) {
-    return document.querySelector('[data-client-editor-file="' + name + '"]');
-  }
-
   function clean(value) {
     return String(value == null ? '' : value).trim();
   }
@@ -67,11 +63,6 @@
     Object.keys(values).forEach(function (name) {
       var input = field(name);
       if (input) input.value = values[name];
-    });
-
-    ['avatar', 'cover'].forEach(function (name) {
-      var input = fileField(name);
-      if (input) input.value = '';
     });
   }
 
@@ -110,32 +101,6 @@
     };
   }
 
-  function prepareMedia(nextPayload) {
-    var profileService = service();
-    if (!profileService || typeof profileService.prepareLocalImage !== 'function') {
-      return Promise.resolve(nextPayload);
-    }
-
-    var tasks = [];
-    var avatar = fileField('avatar');
-    var cover = fileField('cover');
-    var avatarFile = avatar && avatar.files ? avatar.files[0] : null;
-    var coverFile = cover && cover.files ? cover.files[0] : null;
-
-    if (avatarFile) {
-      tasks.push(Promise.resolve(profileService.prepareLocalImage(avatarFile)).then(function (url) {
-        nextPayload.avatarUrl = url;
-      }));
-    }
-    if (coverFile) {
-      tasks.push(Promise.resolve(profileService.prepareLocalImage(coverFile)).then(function (url) {
-        nextPayload.coverUrl = url;
-      }));
-    }
-
-    return Promise.all(tasks).then(function () { return nextPayload; });
-  }
-
   function submit(event) {
     event.preventDefault();
     if (submitting || !canEdit()) return;
@@ -152,14 +117,10 @@
       save.disabled = true;
       save.textContent = 'Salvando...';
     }
-    setStatus('Preparando alterações...', '');
+    setStatus('', '');
 
     Promise.resolve()
-      .then(function () { return prepareMedia(payload()); })
-      .then(function (nextPayload) {
-        setStatus('Salvando alterações...', '');
-        return profileService.updateCurrentProfile(nextPayload);
-      })
+      .then(function () { return profileService.updateCurrentProfile(payload()); })
       .then(function (profile) {
         if (context && typeof context.setProfile === 'function') context.setProfile(profile || currentProfile());
         if (context && typeof context.render === 'function') context.render(profile || currentProfile() || {});

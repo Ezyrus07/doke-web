@@ -1,0 +1,190 @@
+/* UX-VISUAL-015 — community discovery hierarchy.
+ * Late page-owned layer for the live discovery renderer. The runtime remains the
+ * source of truth for community identity, visibility, entry mode and request state.
+ */
+body[data-page="comunidade"] .communities-discovery-v2 {
+  --community-discovery-ink: #123b68;
+  --community-discovery-muted: #6f84a0;
+  --community-discovery-soft: #f4f8fc;
+  --community-discovery-soft-strong: #eaf3fa;
+  --community-discovery-primary: #245f92;
+  --community-discovery-primary-strong: #174f7d;
+  --community-discovery-success: #167966;
+  --community-discovery-success-soft: #edf9f6;
+  --community-discovery-warning: #96651d;
+  --community-discovery-warning-soft: #fff8e8;
+}
+
+/* Discovery heading: identity and purpose first; decorative motifs stay out of
+ * the reading path so the section scans like the rest of the Doke product. */
+body[data-page="comunidade"]
+  .communities-v2-section--discover
+  .communities-v2-section__heading--stack > div {
+  min-height: 0;
+  padding-inline-start: 0;
+}
+
+body[data-page="comunidade"]
+  .communities-v2-section--discover
+  .communities-v2-section__heading--stack > div::before {
+  display: none;
+  content: none;
+}
+
+body[data-page="comunidade"]
+  .communities-v2-section--discover
+  .communities-v2-section__heading h2 {
+  color: var(--community-discovery-ink);
+  font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+body[data-page="comunidade"]
+  .communities-v2-section--discover
+  .communities-v2-section__heading span {
+  max-width: 62ch;
+  color: var(--community-discovery-muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+/* Filters are navigation aids, not a second set of primary CTAs. */
+body[data-page="comunidade"] .communities-v2-filters {
+  gap: var(--doke-space-2, 8px);
+  margin-block: 0 var(--doke-space-2, 8px);
+}
+
+.communities-v2-filters > [data-community-filter] {
+  scroll-snap-align: start;
+}
+
+/* Live runtime discovery cards. `comunidade.js` renders `.community-discover-card`;
+ * older `.community-card-v2` rules are intentionally not used as runtime truth. */
+body[data-page="comunidade"] .communities-v2-grid {
+  align-items: stretch;
+}
+
+/* Continue where you left off: category/presence are context; identity and the
+ * return action are the primary scanning anchors. */
+body[data-page="comunidade"] .communities-v2-continue-grid > .community-continue-card {
+  border: 0;
+  background: #fff;
+  box-shadow: none;
+}
+
+body[data-page="comunidade"] .communities-v2-continue-grid > .community-continue-card:is(:hover, :focus-within) {
+  transform: translateY(-1px);
+  box-shadow: none;
+}
+
+body[data-page="comunidade"] .community-continue-card:not(:has(> img)) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "content action";
+  align-items: center;
+  padding-inline-start: var(--doke-space-4, 16px);
+}
+
+body[data-page="comunidade"] .community-continue-card .community-pill {
+  min-height: 22px;
+  padding-inline: 8px;
+  background: #eef4f9;
+  color: #55718d;
+  box-shadow: none;
+  font-size: 0.66rem;
+  font-weight: 750;
+}
+
+body[data-page="comunidade"] .community-continue-card h3 {
+  color: var(--community-discovery-ink);
+  font-size: 0.98rem;
+  line-height: 1.22;
+  font-weight: 850;
+}
+
+body[data-page="comunidade"] .community-continue-card :is(.community-activity, .community-continue-card__meta) {
+  color: #6d839b;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  font-weight: 650;
+}
+
+body[data-page="comunidade"] .community-continue-card .community-open-button {
+  min-height: 42px;
+  padding-inline: 15px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--community-discovery-primary);
+  color: #fff;
+  box-shadow: none;
+  font-size: 0.78rem;
+  font-weight: 850;
+  transform: none;
+}
+
+body[data-page="comunidade"] .community-continue-card .community-open-button:is(:hover, :focus-visible) {
+  background: var(--community-discovery-primary-strong);
+  box-shadow: none;
+  transform: none;
+}
+
+body[data-page="comunidade"] .community-continue-card .community-open-button:disabled {
+  background: #fff4f4;
+  color: #a74848;
+  opacity: 1;
+  cursor: default;
+}
+
+body[data-page="comunidade"] .community-continue-card .community-open-button:focus-visible {
+  outline: 2px solid var(--community-discovery-primary);
+  outline-offset: 2px;
+}
+
+/* Tablet keeps comparison density; mobile becomes a single readable stream. */
+@media (min-width: 761px) and (max-width: 1180px) {
+  body[data-page="comunidade"] .communities-v2-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  body[data-page="comunidade"] .communities-v2-section--discover .communities-v2-section__heading--stack {
+    align-items: flex-start;
+    margin-block: 0;
+  }
+
+  body[data-page="comunidade"] .communities-v2-section--discover .communities-v2-section__heading h2 {
+    font-size: 1.38rem;
+  }
+
+  body[data-page="comunidade"] .communities-v2-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+    padding-block: 2px 4px;
+    scroll-snap-type: inline proximity;
+  }
+
+  body[data-page="comunidade"] .communities-v2-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  body[data-page="comunidade"] .communities-v2-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--doke-space-3, 12px);
+  }
+
+  body[data-page="comunidade"] .community-continue-card .community-open-button {
+    min-height: 40px;
+    padding-inline: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-page="comunidade"] :is(.community-continue-card, .community-open-button) {
+    transition: none;
+    transform: none;
+  }
+}

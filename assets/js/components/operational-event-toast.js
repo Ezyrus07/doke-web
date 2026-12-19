@@ -170,7 +170,7 @@
       status: '',
       category: category,
       title: 'Você tem atualizações pendentes',
-      body: summary.charAt(0).toUpperCase() + summary.slice(1) + ' aguardam sua atenção.',
+      body: summary.charAt(0).toUpperCase() + summary.slice(1) + (counts.orders + counts.messages + counts.notifications === 1 ? ' aguarda sua atenção.' : ' aguardam sua atenção.'),
       orderId: '',
       conversationId: '',
       messageId: '',
@@ -189,28 +189,11 @@
     try { root.sessionStorage.setItem(SESSION_DIGEST_KEY, signature); } catch (error) {}
   }
 
-  function shouldRenderSessionDigestInSidebar() {
-    try {
-      if (!root.matchMedia || !root.matchMedia('(min-width: 1025px)').matches) return false;
-      return Boolean(documentRef.querySelector('.app-shell > .sidebar [data-sidebar-quick-panel]'));
-    } catch (error) {
-      return false;
-    }
-  }
-
-  function shouldUseSidebarQuickAlert(event) {
-    try {
-      if (!event || ['orders', 'messages', 'notifications'].indexOf(event.category) === -1) return false;
-      if (!root.matchMedia || !root.matchMedia('(min-width: 1025px)').matches) return false;
-      return Boolean(documentRef.querySelector('.app-shell > .sidebar [data-sidebar-quick-chip]:not([hidden])'));
-    } catch (error) {
-      return false;
-    }
-  }
-
   function showSessionDigest() {
     var user = getCurrentUser();
     if (!isProfessionalSessionUser(user)) return null;
+    // A própria lista já mostra o que aguarda a pessoa.
+    if (documentRef.body && documentRef.body.dataset.page === 'pedidos') return null;
 
     var counts = getSessionDigestCounts();
     var event = buildSessionDigestEvent(user, counts);
@@ -220,7 +203,6 @@
     if (getStoredSessionDigestSignature() === signature) return null;
     setStoredSessionDigestSignature(signature);
 
-    if (shouldRenderSessionDigestInSidebar()) return null;
     return renderToast(event);
   }
 
@@ -263,7 +245,7 @@
       status: normalizeText(notification.status || ''),
       category: category,
       title: normalizeText(notification.title || (category === 'messages' ? 'Nova mensagem' : category === 'orders' ? 'Atualização de pedido' : 'Nova notificação')),
-      body: normalizeText(notification.body || notification.description || 'Há uma nova atualização no Doke.'),
+      body: normalizeText(notification.body || notification.description || 'Há uma nova atualização no Kontrat.'),
       orderId: normalizeText(notification.orderId || ''),
       conversationId: normalizeText(notification.conversationId || ''),
       messageId: normalizeText(notification.messageId || ''),
@@ -286,8 +268,9 @@
   function normalizeOrderEvent(order, status) {
     if (!order || !matchesOrderUser(order)) return null;
     var userId = getCurrentUserId();
-    if (userId && String(order.clientId || '') === String(userId) && !status) return null;
     var normalizedStatus = normalizeOrderStatus(status || order.status || 'pending');
+    // A pending order is an incoming alert for the provider, not the submitting client.
+    if (normalizedStatus === 'pending' && userId && String(order.clientId || '') === String(userId)) return null;
     var title = normalizedStatus && normalizedStatus !== 'pending' ? 'Status do pedido atualizado' : 'Novo pedido recebido';
     var body = (order.clientName || 'Cliente') + ' solicitou orçamento para ' + (order.serviceTitle || order.title || 'um serviço') + '.';
     var targetUrl = 'pedidos.html?order=' + encodeURIComponent(order.id || '');
@@ -308,7 +291,7 @@
       var paymentHeld = ['paid', 'confirmed', 'held', 'released'].indexOf(paymentStatus) !== -1;
       title = paymentHeld ? 'Pagamento em garantia' : 'Proposta aprovada';
       body = paymentHeld
-        ? 'O pagamento de "' + (order.serviceTitle || order.title || 'Pedido') + '" foi confirmado e está protegido pela Doke.'
+        ? 'O pagamento de "' + (order.serviceTitle || order.title || 'Pedido') + '" foi confirmado e está protegido pela Kontrat.'
         : 'A proposta de "' + (order.serviceTitle || order.title || 'Pedido') + '" foi aprovada. O pagamento continua pendente.';
       targetUrl = 'mensagens.html?order=' + encodeURIComponent(order.id || '');
       actionLabel = 'Abrir conversa';
@@ -475,7 +458,6 @@
     markSeen(event);
 
     if (typeof Doke.syncOperationalBadges === 'function') Doke.syncOperationalBadges();
-    if (shouldUseSidebarQuickAlert(event)) return null;
 
     var region = ensureRegion();
     var toast = documentRef.createElement(event.targetUrl ? 'button' : 'div');
@@ -501,7 +483,7 @@
     title.textContent = event.title || 'Nova atualização';
 
     var body = documentRef.createElement('span');
-    body.textContent = event.body || 'Há uma nova atualização no Doke.';
+    body.textContent = event.body || 'Há uma nova atualização no Kontrat.';
 
     copy.append(title, body);
 

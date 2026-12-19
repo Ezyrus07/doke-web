@@ -81,6 +81,10 @@
     accessErrorMessage = document.querySelector('[data-admin-access-error-message]');
   }
 
+  function onAdminResize() {
+    showAdminView();
+  }
+
   function setAccessSurface(state, detail) {
     var next = String(state || 'guard-pending');
     var busy = ['guard-pending', 'loading', 'redirecting'].indexOf(next) >= 0;
@@ -93,6 +97,10 @@
     if (accessPendingTitle) accessPendingTitle.textContent = next === 'loading' ? 'Preparando o painel administrativo' : next === 'redirecting' ? 'Redirecionando com segurança' : 'Validando acesso administrativo';
     if (accessPendingMessage) accessPendingMessage.textContent = next === 'loading' ? 'Acesso confirmado. Carregando os dados operacionais.' : next === 'redirecting' ? 'Sua conta não possui acesso a esta área.' : 'Confirmando sua sessão e permissões de suporte.';
     if (dashboard) dashboard.hidden = next !== 'ready';
+    if (next === 'ready') {
+      showAdminView();
+      window.addEventListener('resize', onAdminResize);
+    }
     if (locked) locked.hidden = next !== 'blocked';
     if (accessError) accessError.hidden = next !== 'error';
     if (accessErrorMessage && detail && detail.message) accessErrorMessage.textContent = detail.message;
@@ -258,6 +266,15 @@
     }) || null;
   }
 
+  // A decisão vale para o pedido inteiro: proposta e cobranças extras somadas.
+  function disputeTotal(dispute, transactions) {
+    return (transactions || []).reduce(function (total, item) {
+      var sameOrder = dispute.orderId && String(item.orderId || '') === String(dispute.orderId);
+      if (!sameOrder || item.type === 'withdraw' || item.type === 'fee') return total;
+      return total + Math.abs(Number(item.grossAmount || item.netAmount || item.amount) || 0);
+    }, 0);
+  }
+
   function orderByDispute(dispute, orders) {
     return (orders || []).find(function (order) {
       return String(order.id || '') === String(dispute.orderId || '');
@@ -297,18 +314,25 @@
 
   function setStat(name, value) {
     var node = document.querySelector('[data-admin-stat="' + name + '"]');
-    if (node) node.textContent = String(value || 0);
+    if (!node) return;
+    node.textContent = String(value || 0);
+    node.hidden = !value;
+  }
+
+
+  function showAdminView() {
+    if (window.Doke && window.Doke.ui && window.Doke.ui.adminViews) window.Doke.ui.adminViews.show();
   }
 
   function empty(label) {
-    return '<p class="admin-empty">' + escapeHtml(label) + '</p>';
+    return '<div class="doke-empty-state doke-empty-state--compact"><p>' + escapeHtml(label) + '</p></div>';
   }
 
-  function renderDispute(dispute, transaction, order) {
-    var title = clean(order && order.title) || clean(transaction && transaction.title) || 'Pedido em análise';
-    var peer = clean(order && (order.clientName || order.customerName)) || clean(dispute.clientName) || 'Cliente Doke';
-    var pro = clean(order && (order.professionalName || order.companyName)) || clean(dispute.professionalName) || 'Profissional Doke';
-    var amount = transaction ? formatCurrency(transaction.grossAmount || transaction.netAmount || transaction.amount) : '—';
+  function renderDispute(dispute, transaction, order, total) {
+    var title = clean(order && order.title) || clean(dispute.serviceTitle) || clean(transaction && transaction.title) || 'Pedido em análise';
+    var peer = clean(order && (order.clientName || order.customerName)) || clean(dispute.clientName) || 'Cliente Kontrat';
+    var pro = clean(order && (order.professionalName || order.companyName)) || clean(dispute.professionalName) || 'Profissional Kontrat';
+    var amount = total ? formatCurrency(total) : '—';
     var conversationUrl = dispute.conversationId ? 'mensagens.html?conversation=' + encodeURIComponent(dispute.conversationId) : 'mensagens.html';
     var orderUrl = dispute.orderId ? 'pedidos.html?order=' + encodeURIComponent(dispute.orderId) : 'pedidos.html';
     var canResolve = isActiveDispute(dispute);
@@ -317,7 +341,7 @@
     return [
       '<article class="admin-list-item" data-admin-dispute-card data-dispute-id="' + escapeHtml(dispute.id) + '">',
         '<div class="admin-list-item__top">',
-          '<div><h3 class="admin-list-item__title">' + escapeHtml(title) + '</h3><p class="admin-list-item__copy">' + escapeHtml(clean(dispute.reason) || 'Contestação financeira') + '</p></div>',
+          '<div><h3 class="admin-list-item__title">' + escapeHtml(title) + '</h3><p class="admin-list-item__copy">' + escapeHtml([clean(dispute.reason) || 'Contestação financeira', clean(dispute.reasonCode)].filter(Boolean).join(': ')) + '</p></div>',
           '<span class="' + statusClass(dispute.status, dispute.resolution) + '">' + escapeHtml(statusLabel(dispute.status, dispute.resolution)) + '</span>',
         '</div>',
         '<div class="admin-list-item__meta"><span>Cliente: <strong>' + escapeHtml(peer) + '</strong></span><span>Profissional: <strong>' + escapeHtml(pro) + '</strong></span></div>',
@@ -327,7 +351,7 @@
           '<a class="doke-btn doke-btn--ghost doke-btn--sm" href="' + escapeHtml(orderUrl) + '">Ver pedido</a>',
           '<a class="doke-btn doke-btn--ghost doke-btn--sm" href="' + escapeHtml(conversationUrl) + '">Abrir conversa</a>',
           receipt ? '<a class="doke-btn doke-btn--ghost doke-btn--sm" href="' + escapeHtml(receipt) + '">Ver comprovante</a>' : '',
-          canResolve ? '<span class="admin-support-label">Ação mock de suporte</span>' : '',
+          canResolve ? '<span class="admin-support-label">Modo de teste</span>' : '',
           canResolve ? '<button class="doke-btn doke-btn--primary doke-btn--sm" type="button" data-admin-dispute-resolve="profissional" data-dispute-id="' + escapeHtml(dispute.id) + '">Liberar repasse</button>' : '',
           canResolve ? '<button class="doke-btn doke-btn--danger doke-btn--sm" type="button" data-admin-dispute-resolve="cliente" data-dispute-id="' + escapeHtml(dispute.id) + '">Reembolsar cliente</button>' : '',
         '</div>',
@@ -354,7 +378,7 @@
       ]);
     });
     list.innerHTML = filtered.length
-      ? filtered.map(function (dispute) { return renderDispute(dispute, transactionByDispute(dispute, transactions), orderByDispute(dispute, orders)); }).join('')
+      ? filtered.map(function (dispute) { return renderDispute(dispute, transactionByDispute(dispute, transactions), orderByDispute(dispute, orders), disputeTotal(dispute, transactions)); }).join('')
       : empty('Nenhuma contestação encontrada para este filtro.');
   }
 
@@ -378,24 +402,14 @@
     var status = clean(item && item.status);
     var canStart = status === 'submitted';
     var canDecide = status === 'submitted' || status === 'under_review';
+    var summary = [[payload.city, payload.state].filter(Boolean).join(', '), formatDate(item.submittedAt || item.updatedAt)].filter(Boolean).join(' · ');
+    var href = 'admin-verificacao.html?id=' + encodeURIComponent(item.id);
     return [
       '<article class="admin-list-item admin-list-item--verification" data-admin-verification-card data-verification-id="' + escapeHtml(item.id) + '">',
-        '<div class="admin-list-item__top">',
-          '<div><h3 class="admin-list-item__title">' + escapeHtml(verificationTypeLabel(payload.verificationType)) + '</h3><p class="admin-list-item__copy">Usuário: ' + escapeHtml(item.userId) + '</p></div>',
-          '<span class="' + statusClass(status) + '">' + escapeHtml(statusLabel(status)) + '</span>',
-        '</div>',
-        '<div class="admin-verification-details">',
-          '<span>Documento final <strong>' + escapeHtml(payload.taxIdLast4 ? '•••• ' + payload.taxIdLast4 : 'não informado') + '</strong></span>',
-          '<span>Localidade <strong>' + escapeHtml([payload.city, payload.state].filter(Boolean).join(', ') || 'não informada') + '</strong></span>',
-          '<span>Arquivos <strong>' + escapeHtml(fileCount(payload)) + '</strong></span>',
-          '<span>Enviada <strong>' + escapeHtml(formatDate(item.submittedAt || item.updatedAt)) + '</strong></span>',
-        '</div>',
-        item.rejectionReason ? '<p class="admin-list-item__copy">Motivo: ' + escapeHtml(item.rejectionReason) + '</p>' : '',
-        '<div class="admin-list-item__actions">',
-          canStart ? '<button class="doke-btn doke-btn--primary doke-btn--sm" type="button" data-admin-verification-action="start" data-verification-id="' + escapeHtml(item.id) + '">Iniciar análise</button>' : '',
-          canDecide && !canStart ? '<a class="doke-btn doke-btn--primary doke-btn--sm" href="admin-verificacao.html?id=' + encodeURIComponent(item.id) + '">Abrir análise</a>' : '',
-          !canDecide ? '<a class="doke-btn doke-btn--ghost doke-btn--sm" href="admin-verificacao.html?id=' + encodeURIComponent(item.id) + '">Ver detalhes</a>' : '',
-        '</div>',
+        '<div><h3 class="admin-list-item__title">' + escapeHtml(verificationTypeLabel(payload.verificationType)) + '</h3><p class="admin-list-item__copy">' + escapeHtml(summary) + '</p></div>',
+        '<span class="' + statusClass(status) + '">' + escapeHtml(statusLabel(status)) + '</span>',
+        canStart ? '<button class="doke-btn doke-btn--primary doke-btn--sm" type="button" data-admin-verification-action="start" data-verification-id="' + escapeHtml(item.id) + '">Iniciar análise</button>'
+          : '<a class="doke-btn doke-btn--' + (canDecide ? 'primary' : 'ghost') + ' doke-btn--sm" href="' + href + '">' + (canDecide ? 'Abrir' : 'Ver') + '</a>',
       '</article>'
     ].join('');
   }
@@ -634,7 +648,7 @@
         var amount = formatCurrency(transaction.amount || transaction.netAmount);
         var statusText = statusLabel(status);
         var supportActions = pending ? [
-          '<span class="admin-support-label">Ação mock de suporte</span>',
+          '<span class="admin-support-label">Modo de teste</span>',
           '<button class="doke-btn doke-btn--primary doke-btn--sm" type="button" data-admin-withdraw-resolve="approve" data-transaction-id="' + escapeHtml(transaction.id) + '">Aprovar saque</button>',
           '<button class="doke-btn doke-btn--danger doke-btn--sm" type="button" data-admin-withdraw-resolve="decline" data-transaction-id="' + escapeHtml(transaction.id) + '">Recusar saque</button>'
         ].join('') : '';
@@ -677,7 +691,7 @@
       events.push({
         title: moderationEventLabel(event.eventType),
         body: [
-          event.serviceTitle || 'Anúncio Doke',
+          event.serviceTitle || 'Anúncio Kontrat',
           event.professionalName ? 'Profissional: ' + event.professionalName : '',
           event.actorName ? 'Responsável: ' + event.actorName : '',
           event.reason ? 'Motivo: ' + event.reason : ''
@@ -746,7 +760,7 @@
     return {
       actorId: clean(user.id || ''),
       actorRole: clean(user.role || user.type || 'support'),
-      actorName: clean(user.name || user.displayName || user.firstName || 'Suporte Doke')
+      actorName: clean(user.name || user.displayName || user.firstName || 'Suporte Kontrat')
     };
   }
 
@@ -770,8 +784,8 @@
     var isDecline = action === 'decline';
     if (withdrawModalTitle) withdrawModalTitle.textContent = isDecline ? 'Recusar saque' : 'Aprovar saque';
     if (withdrawModalCopy) withdrawModalCopy.textContent = isDecline
-      ? 'Informe um motivo curto para registrar a recusa no histórico administrativo mock.'
-      : 'Confirme a aprovação mock para concluir o saque, atualizar carteira, notificação, comprovante e auditoria.';
+      ? 'Informe um motivo curto para registrar a recusa no histórico.'
+      : 'Modo de teste: aprovar conclui o saque sem movimentar dinheiro.';
     if (withdrawReasonInput) {
       withdrawReasonInput.required = isDecline;
       withdrawReasonInput.placeholder = isDecline ? 'Ex.: Dados bancários inconsistentes.' : 'Observação opcional para auditoria.';
@@ -1159,12 +1173,6 @@
         return;
       }
 
-      var scrollButton = event.target.closest('[data-admin-scroll-to]');
-      if (scrollButton) {
-        event.preventDefault();
-        var target = document.getElementById(scrollButton.dataset.adminScrollTo || '');
-        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
     });
 
     document.addEventListener('input', function (event) {
@@ -1192,6 +1200,7 @@
   function init() {
     refreshNodes();
     if (!root) return;
+    Doke.initAdminServiceModeration?.();
     if (!eventsBound) {
       bind();
       eventsBound = true;

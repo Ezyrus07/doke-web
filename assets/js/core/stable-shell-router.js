@@ -9,7 +9,6 @@
   var SAFE_ROUTES = new Set([
     '/ajuda.html',
     '/anunciar-servico.html',
-    '/avaliacao-profissional.html',
     '/carteira.html',
     '/admin.html',
     '/admin-verificacao.html',
@@ -53,7 +52,6 @@
     '/notificacoes.html',
     '/carteira.html',
     '/orcamento.html',
-    '/avaliacao-profissional.html',
     '/resultados.html',
     '/detalhe-anuncio.html',
     '/meu-perfil.html',
@@ -80,9 +78,8 @@
 
   var ROUTE_INIT = {
     '/index.html': ['DokeInitHome'],
-    '/resultados.html': ['DokeInitSearchResults'],
+    '/resultados.html': ['DokeInitSearchFilterState', 'DokeInitSearchResults'],
     '/detalhe-anuncio.html': ['DokeInitDetailAd'],
-    '/avaliacao-profissional.html': ['DokeInitReview'],
     '/ajuda.html': ['DokeInitHelpCenter'],
     '/novidades.html': ['DokeInitNewsPage'],
     '/pedidos.html': ['DokeInitOrders'],
@@ -177,14 +174,23 @@
     'width'
   ];
 
+  var PERSISTENT_RUNTIME_STYLE_CAPABILITIES = new Set([
+    'card-experience-style',
+    'accessibility-experience-style',
+    'responsive-experience-style'
+  ]);
+
   var CORE_SCRIPT_RE = /assets\/js\/core\/(?:runtime-config|feature-flags|rollout-guard|navigation-lifecycle|app|stable-shell-router|social-page-router)\.js(?:\?.*)?$/i;
   var routeCache = new Map();
   var routeWarmCache = new Map();
-  var loadedScripts = new Set(Array.prototype.map.call(document.querySelectorAll('script[src]'), function (script) {
+  // Folhas pedidas pelo roteador que ainda estão carregando, por endereço.
+  var styleLoads = new Map();
+  var scriptLoads = new Map(Array.prototype.map.call(document.querySelectorAll('script[src]'), function (script) {
     return canonicalAssetUrl(script.getAttribute('src'));
-  }).filter(Boolean));
+  }).filter(Boolean).map(function (key) { return [key, Promise.resolve()]; }));
   var navigating = false;
   var navigationId = 0;
+  var mountedPath = currentPath();
   var transitionLog = window.__dokeRouteTransitions || (window.__dokeRouteTransitions = []);
   var PRIORITY_WARM_ROUTES = [
     '/index.html',
@@ -237,6 +243,8 @@
 
   function isRouteManagedStylesheet(link) {
     if (!link || !link.href) return false;
+    var runtimeCapability = link.getAttribute('data-doke-auth-capability') || '';
+    if (PERSISTENT_RUNTIME_STYLE_CAPABILITIES.has(runtimeCapability)) return false;
     try {
       var url = new URL(link.href, window.location.href);
       if (url.origin === window.location.origin && /\/assets\/css\//i.test(url.pathname)) return true;
@@ -288,7 +296,7 @@
       existingStyles.add(key);
     });
 
-    var existingScripts = new Set(loadedScripts);
+    var existingScripts = new Set(scriptLoads.keys());
     Array.prototype.forEach.call(document.querySelectorAll('link[rel="preload"][as="script"][data-doke-route-preload]'), function (link) {
       var key = canonicalAssetUrl(link.getAttribute('href'));
       if (key) existingScripts.add(key);
@@ -408,7 +416,12 @@
     Array.prototype.forEach.call(nextDoc.querySelectorAll('link[rel="stylesheet"]'), function (nextLink) {
       var href = nextLink.getAttribute('href');
       var key = canonicalAssetUrl(href);
-      if (!href || !key || existing.has(key)) return;
+      if (!href || !key) return;
+      if (existing.has(key)) {
+        // Outra rota já pediu esta folha: esperar, para não trocar a página sem ela.
+        if (styleLoads.has(key)) pending.push(styleLoads.get(key));
+        return;
+      }
 
       var clone = document.createElement('link');
       clone.rel = 'stylesheet';
@@ -420,18 +433,20 @@
         clone.setAttribute('data-doke-route-style-pending', 'true');
       }
 
-      pending.push(new Promise(function (resolve, reject) {
+      var loading = new Promise(function (resolve, reject) {
         var settled = false;
         var done = function () {
           if (settled) return;
           settled = true;
           window.clearTimeout(timer);
+          styleLoads.delete(key);
           resolve();
         };
         var fail = function () {
           if (settled) return;
           settled = true;
           window.clearTimeout(timer);
+          styleLoads.delete(key);
           clone.remove();
           reject(new Error('Falha ao carregar CSS essencial: ' + href));
         };
@@ -440,7 +455,9 @@
         }, 5000);
         clone.addEventListener('load', done, { once: true });
         clone.addEventListener('error', fail, { once: true });
-      }));
+      });
+      styleLoads.set(key, loading);
+      pending.push(loading);
 
       document.head.appendChild(clone);
       existing.add(key);
@@ -449,33 +466,50 @@
     return Promise.all(pending);
   }
 
+  function refreshRouteIcons() {
+    try { window.lucide && window.lucide.createIcons && window.lucide.createIcons(); } catch (error) {}
+  }
+
   function ensureScripts(nextDoc) {
     var scripts = Array.prototype.slice.call(nextDoc.querySelectorAll('script[src]'))
-      .map(function (script) { return script.getAttribute('src'); })
-      .filter(Boolean)
-      .filter(function (src) { return !CORE_SCRIPT_RE.test(src); });
+      .filter(function (script) { return script.getAttribute('src'); })
+      .filter(function (script) { return !CORE_SCRIPT_RE.test(script.getAttribute('src')); });
     var pending = [];
 
-    scripts.forEach(function (src) {
+    scripts.forEach(function (source) {
+      var src = source.getAttribute('src');
+      var optional = source.getAttribute('data-doke-script') === 'optional';
       var key = canonicalAssetUrl(src);
-      if (!key || loadedScripts.has(key)) return;
+      if (!key) return;
+      if (scriptLoads.has(key)) {
+        if (!optional) pending.push(scriptLoads.get(key));
+        return;
+      }
 
-      pending.push(new Promise(function (resolve, reject) {
+      var loading = new Promise(function (resolve, reject) {
         var script = document.createElement('script');
         script.src = src;
-        script.async = false;
+        script.async = optional;
         script.defer = false;
         script.setAttribute('data-doke-stable-route-script', 'true');
         script.setAttribute('data-doke-route-script-src', src);
-        script.addEventListener('load', resolve, { once: true });
+        script.addEventListener('load', function () {
+          if (optional) refreshRouteIcons();
+          resolve();
+        }, { once: true });
         script.addEventListener('error', function () {
-          loadedScripts.delete(key);
+          scriptLoads.delete(key);
           script.remove();
-          reject(new Error('Falha ao carregar script essencial: ' + src));
+          reject(new Error('Falha ao carregar script ' + (optional ? 'opcional: ' : 'essencial: ') + src));
         }, { once: true });
         document.body.appendChild(script);
-        loadedScripts.add(key);
-      }));
+      });
+      scriptLoads.set(key, loading);
+      if (optional) {
+        loading.catch(function (error) { console.warn('[DokeStableShell:optional-script]', error); });
+      } else {
+        pending.push(loading);
+      }
     });
 
     return Promise.all(pending);
@@ -566,6 +600,18 @@
 
   function provisionalMobileShellConfig(nextBody) {
     var page = nextBody && nextBody.getAttribute('data-page') || '';
+    var registry = window.DokeNavigationRegistry;
+    if (registry && typeof registry.getPageConfig === 'function') {
+      var pageName = page === 'home' ? 'index.html' : page + '.html';
+      var pageConfig = registry.getPageConfig(pageName);
+      if (pageConfig && pageConfig.key === page) {
+        return {
+          search: pageConfig.search === true,
+          bottomNav: pageConfig.bottomNav !== false
+        };
+      }
+    }
+
     var searchPages = ['home', 'resultados'];
     var bottomNavDisabledPages = ['notificacoes'];
     return {
@@ -652,7 +698,12 @@
     });
   }
 
-  function replaceShell(nextDoc, path) {
+  function isPersistentPageChromeNode(node) {
+  if (!node || node.nodeType !== 1 || typeof node.matches !== 'function') return false;
+  return node.matches('nav, [role="navigation"]');
+}
+
+function replaceShell(nextDoc, path) {
     var currentShell = document.querySelector('.app-shell');
     var nextShell = nextDoc.querySelector('.app-shell');
     if (!currentShell || !nextShell) {
@@ -680,7 +731,26 @@
       currentHeader.replaceChildren.apply(currentHeader, Array.prototype.map.call(nextHeader.childNodes, function (node) {
         return node.cloneNode(true);
       }));
-      currentContent.replaceWith(nextContent.cloneNode(true));
+      var replacementContent = nextContent.cloneNode(true);
+      currentContent.replaceWith(replacementContent);
+      var persistentPageChrome = Array.prototype.filter.call(currentPage.children, function (node) {
+        return node !== currentHeader && node !== replacementContent && isPersistentPageChromeNode(node);
+      });
+      var replacementPageNodes = Array.prototype.reduce.call(nextPage.childNodes, function (nodes, node) {
+        if (node === nextHeader) {
+          nodes.push(currentHeader);
+          return nodes;
+        }
+        if (node === nextContent) {
+          nodes.push(replacementContent);
+          return nodes;
+        }
+        if (isPersistentPageChromeNode(node)) return nodes;
+        nodes.push(node.cloneNode(true));
+        return nodes;
+      }, []);
+      persistentPageChrome.forEach(function (node) { replacementPageNodes.push(node); });
+      currentPage.replaceChildren.apply(currentPage, replacementPageNodes);
       Array.prototype.slice.call(currentShell.children).forEach(function (node) {
         if (node === currentSidebar || node === currentPage) return;
         node.remove();
@@ -736,7 +806,7 @@
     });
   }
 
-  function restoreScrollWithFallback(href) {
+  function restoreScrollWithFallback(href, routeId) {
     if (!lifecycle || !lifecycle.scroll || typeof lifecycle.scroll.restore !== 'function') {
       return resetScroll();
     }
@@ -751,7 +821,9 @@
       }
       fallbackTimer = window.setTimeout(function () { finishRestore(false); }, 120);
       try {
-        Promise.resolve(lifecycle.scroll.restore(href)).then(
+        Promise.resolve(lifecycle.scroll.restore(href, {
+          isCurrent: function () { return !settled && routeId === navigationId; }
+        })).then(
           function (result) { finishRestore(result); },
           function () { finishRestore(false); }
         );
@@ -781,7 +853,8 @@
       '.nav-link--communities': normalized === '/comunidade.html' || normalized === '/comunidade-interna.html',
       '.nav-link--profile': PROFILE_ACTIVE_PATHS.has(normalized),
       '.nav-link--wallet': normalized === '/carteira.html',
-      '.nav-link--admin': normalized === '/admin.html' || normalized === '/admin-verificacao.html' || normalized === '/admin-anuncio-revisao.html' || normalized === '/admin-pedidos-operacao.html',
+      '.nav-link--admin': normalized === '/admin.html' || normalized === '/admin-verificacao.html' || normalized === '/admin-anuncio-revisao.html',
+      '.nav-link--admin-operations': normalized === '/admin-pedidos-operacao.html',
       '.nav-link--settings': normalized === '/configuracoes.html'
     };
 
@@ -833,7 +906,7 @@
       console.error('[DokeStableShell:init:ui-select]', error);
     }
     try { window.DokeMobileAppShell && window.DokeMobileAppShell.refresh && window.DokeMobileAppShell.refresh(); } catch (error) {}
-    try { window.lucide && window.lucide.createIcons && window.lucide.createIcons(); } catch (error) {}
+    refreshRouteIcons();
     document.dispatchEvent(new CustomEvent('doke:stable-route-ready', { detail: { path: path, router: ROUTER_VERSION } }));
     document.dispatchEvent(new CustomEvent('doke:route-ready', { detail: { path: path, router: ROUTER_VERSION } }));
   }
@@ -937,23 +1010,22 @@
   }
 
   var INTERNAL_DIRECT_HYDRATION_ROUTES = new Set([
-    '/index.html',
-    '/mensagens.html',
-    '/notificacoes.html',
-    '/pedidos.html',
-    '/carteira.html',
-    '/resultados.html',
-    '/detalhe-anuncio.html',
-    '/comunidade.html',
     '/admin.html',
     '/admin-anuncio-revisao.html',
     '/admin-pedidos-operacao.html',
-    '/pagamento-profissional.html',
     '/anunciar-servico.html'
   ]);
 
-  function shouldCommitHydrationRouteDirect(path) {
+  function shouldCommitHydrationRouteDirect(path, url) {
+    if (path === '/index.html') {
+      return Doke.indexDataController?.hasConfirmedCatalogForRoute?.(url.href) === true;
+    }
     return INTERNAL_DIRECT_HYDRATION_ROUTES.has(path);
+  }
+
+  function canStartNavigation(options) {
+    // History has already moved. Its selected entry supersedes an in-flight route.
+    return !navigating || (options.source === 'popstate' && options.skipHistory === true);
   }
 
   async function navigate(href, options) {
@@ -967,10 +1039,10 @@
       return;
     }
 
-    if (navigating) return Promise.resolve(false);
+    if (!canStartNavigation(options)) return false;
     var id = ++navigationId;
     var committed = false;
-    var fromPath = currentPath();
+    var fromPath = mountedPath;
     var startedAt = performance.now();
     var visualMode = 'direct';
     var assetsPromise = null;
@@ -1024,20 +1096,25 @@
       assetsPromise = ensureScripts(nextDoc)
         .then(function () { return prepareEssentialData(path, url); })
         .then(function () { return 'assets-ready'; });
+      // The skeleton can commit before assets settle. Observe rejection now;
+      // the original promise still rejects at its awaited navigation boundary.
+      assetsPromise.catch(function () {});
 
       // Data-driven routes must never commit with both the skeleton and the
       // real surface hidden. Always mount their structural skeleton first;
       // the page hydration authority is responsible for replacing it.
-      if (hasSkeleton && !shouldCommitHydrationRouteDirect(path)) {
+      if (hasSkeleton && !shouldCommitHydrationRouteDirect(path, url)) {
         visualMode = 'skeleton';
       } else {
         await assetsPromise;
-        visualMode = 'direct';
+        visualMode = hasSkeleton && !shouldCommitHydrationRouteDirect(path, url) ? 'skeleton' : 'direct';
       }
       if (id !== navigationId) return;
       prepareRouteDocument(nextDoc, path, visualMode);
       setRouteVisualMode(visualMode);
       replaceShell(nextDoc, path);
+      Doke.syncHeaderLocation?.();
+      mountedPath = path;
       setBusy(true);
       setRouteVisualMode(visualMode);
       activatePendingRouteStyles(nextDoc);
@@ -1061,13 +1138,20 @@
         elapsed: Math.round(performance.now() - startedAt)
       });
 
+      // The Home controller can restore its confirmed rails synchronously.
+      // Populate them before restoring the previous scroll position.
+      var homeHistoryBoot = path === '/index.html'
+        ? bootRouteDataController(path)
+        : null;
+      homeHistoryBoot?.catch(function () {});
       if (options.restoreScroll && lifecycle && lifecycle.scroll) {
-        await restoreScrollWithFallback(url.href);
+        await restoreScrollWithFallback(url.href, id);
       } else {
         await resetScroll();
       }
+      if (id !== navigationId) return false;
       updateSidebar(path);
-      try { window.lucide && window.lucide.createIcons && window.lucide.createIcons(); } catch (error) {}
+      refreshRouteIcons();
       setBusy(false);
 
       await assetsPromise;
@@ -1084,7 +1168,7 @@
         setBusy(false);
       }
 
-      var dataBoot = bootRouteDataController(path);
+      var dataBoot = homeHistoryBoot || bootRouteDataController(path);
       if (path === '/detalhe-anuncio.html') {
         await dataBoot;
       } else {
@@ -1110,6 +1194,7 @@
         });
       }
     } catch (error) {
+      if (id !== navigationId) return false;
       console.error('[DokeStableShell:navigate]', error);
       recordTransition(id, 'error', { to: path, error: error && error.message ? error.message : String(error) });
       if (lifecycleRouteId && lifecycle && lifecycle.route) {
@@ -1120,6 +1205,7 @@
           prepareRouteDocument(nextDoc, path, 'direct');
           setRouteVisualMode('direct');
           replaceShell(nextDoc, path);
+          mountedPath = path;
           setRouteVisualMode('direct');
           activatePendingRouteStyles(nextDoc);
           removeObsoleteRouteStyles(nextDoc);
@@ -1133,12 +1219,18 @@
             window.DokePageHydration.showRouteError(path, error);
           }
         } else {
-          setBusy(false);
-          navigating = false;
-          throw error;
+          // Sem o CSS da rota, o carregamento normal do navegador só mostra a página pronta.
+          console.warn('[DokeStableShell:full-load]', error);
+          if (options.replace || options.skipHistory) window.location.replace(url.href);
+          else window.location.assign(url.href);
         }
       } else if (window.DokePageHydration && typeof window.DokePageHydration.showRouteError === 'function') {
         window.DokePageHydration.showRouteError(path, error);
+      }
+      if (path === '/index.html') {
+        document.querySelectorAll('[data-state-boundary="index"] > .home-search-hero, [data-state-boundary="index"] > .home-catégories').forEach(function (node) {
+          node.hidden = true;
+        });
       }
     } finally {
       // An older settlement may finish after the user has already started a
@@ -1181,12 +1273,18 @@
   }
 
   function warmPriorityRoutes() {
+    if (!isEnabled() || navigating || document.visibilityState === 'hidden') return;
+    var connection = window.navigator && window.navigator.connection;
+    if (connection && (connection.saveData || /(^|\\s)(slow-2g|2g)(\\s|$)/i.test(connection.effectiveType || ''))) return;
     var current = currentPath();
-    PRIORITY_WARM_ROUTES.forEach(function (route, index) {
-      if (route === current) return;
+    PRIORITY_WARM_ROUTES.filter(function (route) {
+      return route !== current && isSafeUrl(projectRouteUrl(route));
+    }).slice(0, 2).forEach(function (route, index) {
       window.setTimeout(function () {
-        warm(projectRouteUrl(route));
-      }, index * 35);
+        if (!isEnabled() || navigating || currentPath() !== current || document.visibilityState === 'hidden') return;
+        // Idle warm-up is document-only. User intent retains full route preparation via warm().
+        fetchDocument(projectRouteUrl(route)).catch(function () {});
+      }, index * 250);
     });
   }
 
@@ -1237,6 +1335,7 @@
       lifecycle.navigation.registerAdapter('stable-shell', {
         navigate: navigate,
         warm: warm,
+        canStart: canStartNavigation,
         canHandle: function (href) {
           return isEnabled() && isSafeUrl(href);
         }
@@ -1253,11 +1352,11 @@
     if (window.__DOKE_DISABLE_ROUTE_WARMUP__ !== true) {
       window.setTimeout(function () {
         if ('requestIdleCallback' in window) {
-          window.requestIdleCallback(warmPriorityRoutes, { timeout: 500 });
+          window.requestIdleCallback(warmPriorityRoutes, { timeout: 2500 });
         } else {
           warmPriorityRoutes();
         }
-      }, 350);
+      }, 1800);
     }
   }
 

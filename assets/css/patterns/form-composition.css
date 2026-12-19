@@ -1,0 +1,166 @@
+/* Form composition consumes the existing fields, actions and responsive tokens. */
+.doke-form-composition {
+  container: form-composition / inline-size;
+}
+
+.doke-form-composition__intro,
+.doke-form-composition__layout {
+  width: min(100%, 66rem);
+  margin-inline: auto;
+}
+
+.doke-form-composition__intro {
+  display: grid;
+  gap: var(--space-2);
+}
+
+
+.doke-form-composition__intro .doke-form-page-description,
+.doke-form-composition__notice {
+  max-inline-size: 62ch;
+  font-size: var(--font-size-sm);
+}
+
+.doke-form-composition__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "form" "guidance";
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.doke-form-composition__surface {
+  --doke-form-card-border: 0;
+  --doke-form-card-shadow: var(--shadow-surface-xs);
+  --form-page-card-padding: 0;
+  --form-page-card-padding-mobile: 0;
+  grid-area: form;
+}
+
+.doke-form-composition__form {
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.doke-form-composition__guidance {
+  grid-area: guidance;
+  min-inline-size: 0;
+  padding: var(--space-4);
+  border-radius: var(--form-helper-surface-radius);
+  background: var(--form-helper-surface-bg);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.doke-form-composition__guidance h2 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  color: var(--form-section-title-color);
+}
+
+.doke-form-composition__guidance p {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.doke-form-composition__guidance ul {
+  margin-block: var(--space-3);
+  padding-inline-start: var(--space-5);
+  font-size: var(--font-size-sm);
+}
+
+.doke-form-composition__guidance li + li {
+  margin-block-start: var(--space-2);
+}
+
+.doke-form-composition__steps.doke-flow-steps {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-block-end: 1px solid var(--surface-divider);
+}
+
+.doke-form-composition__steps .doke-flow-step:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.doke-form-composition__panel:not([hidden]) {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  min-inline-size: 0;
+}
+
+.doke-form-composition__heading h2 {
+  margin: 0;
+  color: var(--form-section-title-color);
+  font-size: var(--form-section-title-size);
+}
+
+.doke-form-composition__heading p {
+  max-inline-size: 62ch;
+  margin: var(--space-2) 0 0;
+  color: var(--form-section-description-color);
+  font-size: var(--font-size-sm);
+}
+
+.doke-form-composition__fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.doke-form-composition__fields > .doke-field {
+  min-inline-size: 0;
+}
+
+.doke-form-composition__fields > .doke-field select {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.doke-form-composition__full {
+  grid-column: 1 / -1;
+}
+
+.doke-form-composition__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5) max(var(--space-3), env(safe-area-inset-bottom, 0px));
+  border-block-start: 1px solid var(--surface-divider);
+}
+
+.doke-form-composition__actions > .doke-btn:not([hidden]) {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-block-size: var(--form-choice-height);
+  white-space: normal;
+}
+
+.doke-form-composition__feedback:not([hidden]) {
+  margin: 0 var(--space-5) var(--space-4);
+}
+
+@container form-composition (min-width: 37rem) {
+  .doke-form-composition__fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .doke-form-composition__panel:not([hidden]) {
+    padding: var(--space-6);
+  }
+}
+
+@container form-composition (min-width: 56rem) {
+  .doke-form-composition__layout {
+    grid-template-columns: minmax(0, 1fr) minmax(14rem, 16rem);
+    grid-template-areas: "form guidance";
+    gap: var(--space-6);
+  }
+}

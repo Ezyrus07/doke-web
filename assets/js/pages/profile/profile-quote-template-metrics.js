@@ -1,10 +1,23 @@
 (function (root) {
   'use strict';
 
-  function mount() {
+  var panels = new WeakMap();
+
+  function mount(services) {
     var panel = document.querySelector('[data-quote-template-metrics]');
-    if (!panel || panel.dataset.metricsInitialized === 'true') return;
-    panel.dataset.metricsInitialized = 'true';
+    var toggle = document.querySelector('[data-quote-metrics-toggle]');
+    if (!panel || !toggle) return;
+    var setServices = panels.get(panel);
+    if (!setServices && Array.isArray(services) && services.length) {
+      setServices = bindPanel(panel, toggle);
+      panels.set(panel, setServices);
+    }
+    if (setServices) setServices(services);
+  }
+
+  function bindPanel(panel, toggle) {
+    var eligible = false;
+    var request = null;
 
     var loading = panel.querySelector('[data-quote-metrics-loading]');
     var error = panel.querySelector('[data-quote-metrics-error]');
@@ -15,7 +28,6 @@
     var sample = panel.querySelector('[data-quote-metrics-sample]');
     var smartHost = panel.querySelector('[data-quote-smart-insights]');
     var smartList = panel.querySelector('[data-quote-smart-insights-list]');
-    var smartCount = panel.querySelector('[data-quote-smart-insights-count]');
 
     var summaryNodes = {
       applications: panel.querySelector('[data-quote-metrics-summary="applications"]'),
@@ -26,6 +38,10 @@
     };
 
     function setState(state, message) {
+      if (state === 'hidden') {
+        delete panel.dataset.metricsState;
+        return;
+      }
       if (loading) loading.hidden = state !== 'loading';
       if (error) {
         error.hidden = state !== 'error';
@@ -34,7 +50,6 @@
       }
       if (empty) empty.hidden = state !== 'empty';
       if (ready) ready.hidden = state !== 'ready';
-      panel.hidden = false;
       panel.dataset.metricsState = state;
     }
 
@@ -56,9 +71,9 @@
 
     function sourceLabel(metric) {
       var map = {
-        preset: 'Modelo da Doke',
-        preset_customized: 'Modelo Doke personalizado',
-        preset_ai_customized: 'Modelo Doke otimizado com IA',
+        preset: 'Modelo da Kontrat',
+        preset_customized: 'Modelo Kontrat personalizado',
+        preset_ai_customized: 'Modelo Kontrat otimizado com IA',
         personal_template: 'Modelo pessoal',
         personal_template_customized: 'Modelo pessoal personalizado',
         personal_template_ai_customized: 'Modelo pessoal otimizado com IA',
@@ -75,11 +90,6 @@
 
     function recommendationCopy(item) {
       var values = {
-        collect_more_data: {
-          title: 'Aguarde uma amostra maior',
-          body: 'Este formulário ainda possui ' + number(item.formsStarted) + ' início(s). Use pelo menos 10 antes de alterar perguntas com base na taxa.',
-          evidence: 'A recomendação ficará mais precisa conforme novos clientes avançarem no formulário.'
-        },
         investigate_dropoff_question: {
           title: 'Revise uma pergunta com saídas concentradas',
           body: 'A pergunta “' + (item.topDropoffQuestionLabel || 'não identificada') + '” foi o último ponto registrado em ' + number(item.topDropoffCount) + ' abandono(s).',
@@ -99,11 +109,6 @@
           title: 'Reduza a hesitação antes do envio',
           body: 'Parte dos clientes chega à revisão, mas não envia o pedido.',
           evidence: percent(item.completedToSubmissionRate) + ' de quem concluiu efetivamente enviou. Deixe perguntas e expectativas mais claras antes da etapa final.'
-        },
-        keep_current: {
-          title: 'Mantenha este formulário',
-          body: 'O desempenho está igual ou acima da referência dos seus formulários da categoria.',
-          evidence: 'Conversão atual: ' + percent(item.submissionRate) + ' · referência: ' + percent(item.benchmarkSubmissionRate) + '.'
         }
       };
       return values[item.code] || {
@@ -113,10 +118,9 @@
       };
     }
 
-    function createMetricCell(label, value, tone) {
+    function createMetricCell(label, value) {
       var cell = document.createElement('div');
       cell.className = 'quote-template-metric-row__metric';
-      if (tone) cell.dataset.tone = tone;
       var title = document.createElement('span');
       title.textContent = label;
       var strong = document.createElement('strong');
@@ -125,7 +129,7 @@
       return cell;
     }
 
-    function createRow(metric, dropoff, recommendation) {
+    function createRow(metric, dropoff, hasSuggestion, showBreakdown) {
       var article = document.createElement('article');
       article.className = 'quote-template-metric-row';
 
@@ -138,47 +142,43 @@
       var title = document.createElement('h4');
       title.textContent = metric.templateLabel;
       copy.append(eyebrow, title);
-      var rate = document.createElement('span');
-      rate.className = 'quote-template-metric-row__rate';
-      rate.textContent = percent(metric.submissionRate);
-      rate.title = 'Pedidos enviados entre os formulários iniciados';
-      identity.append(copy, rate);
+      identity.appendChild(copy);
+      if (showBreakdown) {
+        var rate = document.createElement('span');
+        rate.className = 'quote-template-metric-row__rate';
+        rate.textContent = percent(metric.submissionRate);
+        rate.title = 'Pedidos enviados entre os formulários iniciados';
+        identity.appendChild(rate);
+      }
 
       var grid = document.createElement('div');
       grid.className = 'quote-template-metric-row__grid';
+      grid.appendChild(createMetricCell('Perguntas', number(metric.questionCount)));
+      if (showBreakdown) {
+        grid.append(
+          createMetricCell('Iniciados', number(metric.formsStarted)),
+          createMetricCell('Concluídos', number(metric.formsCompleted)),
+          createMetricCell('Pedidos', number(metric.requestsSubmitted))
+        );
+      }
       grid.append(
-        createMetricCell('Perguntas', number(metric.questionCount)),
-        createMetricCell('Iniciados', number(metric.formsStarted)),
-        createMetricCell('Concluídos', number(metric.formsCompleted)),
-        createMetricCell('Pedidos', number(metric.requestsSubmitted), 'positive'),
-        createMetricCell('Abandonos', number(metric.abandonedCount), metric.abandonedCount ? 'warning' : ''),
+        createMetricCell('Abandonos', number(metric.abandonedCount)),
         createMetricCell('Tempo médio', duration(metric.avgCompletionSeconds))
       );
 
-      var insight = document.createElement('p');
-      insight.className = 'quote-template-metric-row__insight';
-      if (recommendation) {
-        var smartCopy = recommendationCopy(recommendation);
-        insight.textContent = smartCopy.title + ': ' + smartCopy.evidence;
-        insight.dataset.tone = recommendation.tone;
-      } else if (dropoff) {
-        insight.textContent = 'Última pergunta antes de ' + number(dropoff.abandonmentCount) + ' abandono(s): “' + dropoff.lastQuestionLabel + '”. Isso indica o ponto de saída, não prova que a pergunta causou o abandono.';
-      } else if (metric.formsStarted < 5) {
-        insight.textContent = 'Amostra inicial: aguarde mais preenchimentos antes de alterar o formulário com base nesta taxa.';
-      } else if (metric.submissionRate >= 60) {
-        insight.textContent = 'Boa conversão inicial: a maioria das pessoas que começa o formulário envia o pedido.';
-      } else {
-        insight.textContent = 'Há espaço para simplificar o formulário. Compare quantidade de perguntas, abandonos e tempo médio.';
+      article.append(identity, grid);
+      if (dropoff && !hasSuggestion && metric.formsStarted >= 5) {
+        var insight = document.createElement('p');
+        insight.className = 'quote-template-metric-row__insight';
+        insight.textContent = 'Última pergunta antes de ' + number(dropoff.abandonmentCount) + ' abandono(s): “' + dropoff.lastQuestionLabel + '”. A causa do abandono continua indeterminada.';
+        article.appendChild(insight);
       }
-
-      article.append(identity, grid, insight);
       return article;
     }
 
     function createRecommendationCard(item) {
       var card = document.createElement('article');
       card.className = 'quote-template-insight-card';
-      card.dataset.tone = item.tone || 'neutral';
 
       var top = document.createElement('div');
       top.className = 'quote-template-insight-card__top';
@@ -198,7 +198,7 @@
       evidence.textContent = copy.evidence;
 
       card.append(top, title, body, evidence);
-      if (item.sampleServiceExternalId && item.code !== 'collect_more_data' && item.code !== 'keep_current') {
+      if (item.sampleServiceExternalId) {
         var action = document.createElement('a');
         action.className = 'doke-btn doke-btn--soft doke-btn--sm quote-template-insight-card__action';
         action.href = 'anunciar-servico.html?edit=' + encodeURIComponent(item.sampleServiceExternalId) + '#quote-template-builder';
@@ -209,29 +209,21 @@
     }
 
     function renderRecommendations(items) {
-      if (!smartHost || !smartList) return;
-      var all = Array.isArray(items) ? items.slice() : [];
-      var byTemplate = Object.create(null);
-      all.sort(function (a, b) {
+      var visible = [];
+      if (!smartHost || !smartList) return visible;
+      var byTemplate = new Set();
+      items.filter(function (item) { return item.priority <= 2; }).sort(function (a, b) {
         return a.priority - b.priority || b.formsStarted - a.formsStarted;
-      }).forEach(function (item) {
-        if (!byTemplate[item.templateIdentity]) byTemplate[item.templateIdentity] = item;
+      }).some(function (item) {
+        if (!byTemplate.has(item.templateIdentity)) {
+          byTemplate.add(item.templateIdentity);
+          visible.push(item);
+        }
+        return visible.length === 3;
       });
-      var selected = Object.keys(byTemplate).map(function (key) { return byTemplate[key]; });
-      var actionable = selected.filter(function (item) { return item.priority <= 2; });
-      var visible = (actionable.length ? actionable : selected).slice(0, 3);
       smartHost.hidden = !visible.length;
-      if (!visible.length) {
-        smartList.replaceChildren();
-        return;
-      }
-      if (smartCount) {
-        var total = actionable.length;
-        smartCount.textContent = total
-          ? number(total) + (total === 1 ? ' oportunidade' : ' oportunidades')
-          : 'Desempenho estável';
-      }
       smartList.replaceChildren.apply(smartList, visible.map(createRecommendationCard));
+      return visible;
     }
 
     function render(data) {
@@ -261,10 +253,8 @@
       if (summaryNodes.submitted) summaryNodes.submitted.textContent = number(totals.submitted);
       if (summaryNodes.conversion) summaryNodes.conversion.textContent = percent(conversion);
       if (sample) {
-        sample.textContent = totals.started < 20
-          ? 'Amostra inicial · ' + number(totals.started) + ' início(s)'
-          : 'Base consolidada · ' + number(totals.started) + ' início(s)';
-        sample.dataset.tone = totals.started < 20 ? 'neutral' : 'positive';
+        sample.hidden = totals.started >= 20;
+        sample.textContent = 'Amostra inicial. A taxa fica mais representativa com mais formulários iniciados.';
       }
 
       var dropoffByIdentity = dropoffs.reduce(function (map, item) {
@@ -273,45 +263,73 @@
         }
         return map;
       }, Object.create(null));
-      var recommendationByIdentity = recommendations.reduce(function (map, item) {
-        if (!map[item.templateIdentity] || item.priority < map[item.templateIdentity].priority) {
-          map[item.templateIdentity] = item;
-        }
-        return map;
-      }, Object.create(null));
-
-      renderRecommendations(recommendations);
+      var suggestedTemplates = new Set(renderRecommendations(recommendations).map(function (item) {
+        return item.templateIdentity;
+      }));
       rows.replaceChildren.apply(rows, meaningful.map(function (metric) {
-        return createRow(
-          metric,
-          dropoffByIdentity[metric.templateIdentity] || null,
-          recommendationByIdentity[metric.templateIdentity] || null
-        );
+        return createRow(metric, dropoffByIdentity[metric.templateIdentity] || null, suggestedTemplates.has(metric.templateIdentity), meaningful.length > 1);
       }));
       setState('ready');
     }
 
     function load(options) {
+      if (!eligible || panel.hidden || !panel.isConnected) return Promise.resolve();
+      if (request) return request;
       var service = root.Doke && root.Doke.services && root.Doke.services.quoteTemplateMetrics;
       if (!service || typeof service.getOwnerDashboard !== 'function') {
-        setState('error', 'O serviço de métricas ainda não foi carregado. Atualize a página e tente novamente.');
+        setState('error');
         return Promise.resolve();
       }
+
       setState('loading');
       if (refresh) refresh.disabled = true;
-      return service.getOwnerDashboard(options || {}).then(render).catch(function (loadError) {
-        setState('error', loadError && loadError.message || 'Não foi possível carregar as métricas agora.');
+      var pending = Promise.resolve().then(function () {
+        return service.getOwnerDashboard(options || {});
+      }).then(function (data) {
+        if (eligible && panel.isConnected && request === pending) render(data);
+      }).catch(function () {
+        if (eligible && panel.isConnected && request === pending) setState('error');
       }).finally(function () {
+        if (request !== pending) return;
+        request = null;
         if (refresh) refresh.disabled = false;
       });
+      request = pending;
+      return request;
     }
 
+    function setExpanded(expanded) {
+      panel.hidden = !expanded;
+      toggle.setAttribute('aria-expanded', String(expanded));
+    }
+
+    toggle.addEventListener('click', function () {
+      if (!eligible) return;
+      var opening = panel.hidden;
+      setExpanded(opening);
+      if (opening && !panel.dataset.metricsState) load();
+    });
     refresh && refresh.addEventListener('click', function () { load({ force: true }); });
-    document.addEventListener('doke:supabase-sdk-ready', load);
-    root.addEventListener('doke:quote-template-metric-recorded', function () { load({ force: true }); });
-    load();
+
+    function update(services) {
+      var hasAds = Array.isArray(services) && services.length > 0;
+      if (hasAds === eligible) return;
+      eligible = hasAds;
+      toggle.hidden = !eligible;
+      if (!eligible) {
+        setExpanded(false);
+        request = null;
+        setState('hidden');
+      }
+    }
+    update.refresh = function () { return load({ force: true }); };
+    return update;
   }
 
-  document.addEventListener('DOMContentLoaded', mount, { once: true });
+  root.addEventListener('doke:quote-template-metric-recorded', function () {
+    var panel = document.querySelector('[data-quote-template-metrics]');
+    var update = panel && panels.get(panel);
+    if (update) update.refresh();
+  });
   root.DokeInitProfileQuoteTemplateMetrics = mount;
 })(window);
