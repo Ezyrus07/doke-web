@@ -481,15 +481,41 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const canManageMember = (row, viewerRole) => row.user_id !== state.viewer && row.role !== 'owner'
     && (viewerRole === 'owner' || (row.role === 'member' && (viewerRole === 'moderator' || can('manage_members'))));
 
-  const paintMembers = (rows, viewerRole) => {
-    state.members = rows;
+  let memberSearchTimer = 0;
+  let memberSearchToken = 0;
+  // state.members é a lista da sala (menções); shownMembers é o que está na tela, com ou sem busca.
+  const renderMembers = (rows, viewerRole) => {
+    state.shownMembers = rows;
     roomNode('[data-community-room-members]').innerHTML = rows.map((row) => `
       <li class="community-room__member">
         <span class="community-room__avatar doke-avatar" aria-hidden="true">${row.avatar_url ? `<img alt="" loading="lazy" src="${escapeHtml(row.avatar_url)}">` : escapeHtml(initials(personName(row)))}</span>
         <span class="community-room__member-name">${escapeHtml(personName(row))}</span>
         ${row.role === 'member' ? (row.role_name ? `<span class="community-room__member-role doke-chip">${escapeHtml(row.role_name)}</span>` : '') : `<span class="community-room__member-role doke-chip">${escapeHtml(ROLE_LABELS[row.role] || '')}</span>`}
         ${canManageMember(row, viewerRole) ? `<button class="doke-btn doke-btn--ghost doke-btn--sm" data-community-manage data-community-user="${escapeHtml(row.user_id)}" type="button">Gerenciar</button>` : ''}
-      </li>`).join('');
+      </li>`).join('') || '<li class="community-room__member-none">Ninguém encontrado.</li>';
+  };
+
+  const paintMembers = (rows, viewerRole) => {
+    state.members = rows;
+    window.clearTimeout(memberSearchTimer);
+    memberSearchToken += 1;
+    roomNode('[data-community-member-search]').value = '';
+    renderMembers(rows, viewerRole);
+  };
+
+  const searchMembers = async () => {
+    const room = state.room;
+    if (!room) return;
+    const term = roomNode('[data-community-member-search]').value.trim();
+    const token = ++memberSearchToken;
+    try {
+      const rows = term ? await repository.members(room.id, term) : state.members;
+      if (token !== memberSearchToken || state.room?.id !== room.id) return;
+      renderMembers(rows, room.my_role);
+    } catch (error) {
+      console.warn('[DokeCommunity] membros', error);
+      if (token === memberSearchToken) setRoomFeedback('Não foi possível buscar os membros.');
+    }
   };
 
   const paintBans = (rows) => {
@@ -1281,6 +1307,10 @@ window.DokeInitCommunity = function DokeInitCommunity() {
 
   find('[data-community-sidebar-back]')?.addEventListener('click', () => closeRoom(), { signal });
   find('[data-community-sidebar-members]')?.addEventListener('click', () => setDetails(true), { signal });
+  find('[data-community-member-search]')?.addEventListener('input', () => {
+    window.clearTimeout(memberSearchTimer);
+    memberSearchTimer = window.setTimeout(searchMembers, 350);
+  }, { signal });
   detailsToggle?.addEventListener('click', () => setDetails(detailsPanel.hidden), { signal });
   find('[data-community-room-details-close]')?.addEventListener('click', () => setDetails(false), { signal });
   roomView.addEventListener('keydown', (event) => {
@@ -1531,7 +1561,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   roomNode('[data-community-room-members]').addEventListener('click', (event) => {
     const button = event.target.closest('[data-community-manage]');
     if (!button || !manageModal) return;
-    managed = state.members.find((row) => row.user_id === button.dataset.communityUser);
+    managed = state.shownMembers.find((row) => row.user_id === button.dataset.communityUser);
     if (!managed) return;
     manageModal.querySelector('[data-community-manage-title]').textContent = personName(managed);
     const roleButton = manageModal.querySelector('[data-community-manage-role]');

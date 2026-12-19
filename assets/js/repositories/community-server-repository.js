@@ -80,7 +80,7 @@
   });
 
   const joinByCode = (code) => call('join_community_by_code', { p_code: code });
-  const members = (communityId) => call('list_community_members', { p_community_id: communityId, p_limit: 50 });
+  const members = (communityId, search = '') => call('list_community_members', { p_community_id: communityId, p_limit: 50, ...(search ? { p_search: search } : {}) });
   // Busca e ordem só vão no pedido quando usadas.
   const posts = async (communityId, before = null, channelId = null, { search = '', sort = 'recent', offset = 0 } = {}) => withImageUrls(await call('list_community_posts', {
     p_community_id: communityId, p_limit: 30, p_before: before, p_channel_id: channelId,
