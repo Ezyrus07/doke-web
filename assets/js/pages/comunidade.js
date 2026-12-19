@@ -1994,7 +1994,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     field.style.blockSize = `${field.scrollHeight}px`;
     const incomplete = !pollDraft.hidden && pollValues().length < 2;
     postForm.querySelector('[type="submit"]').disabled = !field.value.trim() || incomplete;
-    draftHint.textContent = draftImage && !field.value.trim() ? 'Escreva um texto para publicar.' : '';
+    draftHint.textContent = draftImage ? `Imagem • ${Math.max(1, Math.round(draftImage.size / 1024))} KB${field.value.trim() ? '' : ' • escreva um texto para publicar'}` : '';
   };
 
   // Enquete em montagem: o texto da publicação é a pergunta.
@@ -2008,7 +2008,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     pollToggle.setAttribute('aria-pressed', open ? 'true' : 'false');
     pollInputs.forEach((input, index) => { input.value = ''; input.hidden = index > 1; });
     pollAdd.hidden = false;
-    postForm.elements.body.placeholder = open ? 'Escreva a pergunta' : 'Escreva uma publicação';
+    postForm.elements.body.placeholder = open ? 'Pergunta' : 'Publicação';
     syncComposer();
   };
   pollToggle.addEventListener('click', () => {
@@ -2036,6 +2036,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     draftImage = file || null;
     imageInput.value = '';
     draft.hidden = !draftImage;
+    draft.querySelector('[data-community-post-draft-name]').textContent = draftImage?.name || '';
     if (draftImage) draftPreview.src = URL.createObjectURL(draftImage);
     else draftPreview.removeAttribute('src');
     syncComposer();
@@ -2051,6 +2052,12 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   }, { signal });
   draft.querySelector('[data-community-post-draft-remove]').addEventListener('click', () => setDraftImage(null), { signal });
   postForm.elements.body.addEventListener('input', syncComposer);
+  postForm.querySelector('[data-community-post-emoji]').addEventListener('click', () => {
+    const field = postForm.elements.body;
+    field.value = `${field.value} 🙂`;
+    syncComposer();
+    field.focus();
+  }, { signal });
   postForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     const field = postForm.elements.body;

@@ -165,36 +165,25 @@ body[data-page="comunidade"] .community-room__stream {
 
 body[data-page="comunidade"] .community-room__composer {
   --chat-composer-columns: auto minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 10px;
-  min-block-size: 72px;
-  padding: 12px clamp(16px, 1.7vw, 24px);
-}
-
-body[data-page="comunidade"] .community-room__composer .doke-chat-composer__tool {
-  inline-size: 44px;
-  block-size: 44px;
-  min-inline-size: 44px;
-  min-block-size: 44px;
-  margin-block-end: 3px;
-  border-radius: 12px;
-}
-
-body[data-page="comunidade"] .community-room__draft:not([hidden]) {
-  display: flex;
-  grid-column: 1 / -1;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  color: var(--community-muted, #5b6472);
-  font-size: .8rem;
+  gap: 10px;
+  min-block-size: 76px;
+  padding: 8px 12px;
+  border-block-start: 1px solid rgba(31, 95, 174, 0.12);
+  background: #fff;
 }
 
-body[data-page="comunidade"] .community-room__draft img {
-  inline-size: 56px;
-  block-size: 56px;
-  border-radius: 10px;
-  object-fit: cover;
+@media (min-width: 1024px) {
+  body[data-page="comunidade"] .community-room__composer {
+    padding: 10px clamp(18px, 2.2vw, 28px);
+  }
+}
+
+@media (max-width: 760px) {
+  body[data-page="comunidade"] .community-room__composer {
+    gap: 8px;
+    min-block-size: 64px;
+  }
 }
 
 body[data-page="comunidade"] .community-room__poll-draft:not([hidden]) {
@@ -260,27 +249,6 @@ body[data-page="comunidade"] .community-room__image img {
   max-inline-size: 100%;
   max-block-size: 360px;
   border-radius: 12px;
-}
-
-body[data-page="comunidade"] .community-room__composer .doke-chat-composer__field {
-  border: 0;
-  border-radius: 12px;
-  background: #f8fbfe;
-}
-
-body[data-page="comunidade"] .community-room__composer .doke-chat-composer__input {
-  min-block-size: 50px;
-  padding: 11px 18px;
-}
-
-body[data-page="comunidade"] .community-room__composer .doke-chat-composer__send {
-  inline-size: 44px;
-  block-size: 44px;
-  min-inline-size: 44px;
-  min-block-size: 44px;
-  margin-block-end: 3px;
-  border-radius: 12px;
-  background: #2a6fab;
 }
 
 body[data-page="comunidade"] .community-room__details {
@@ -901,7 +869,7 @@ body[data-page="comunidade"] .community-room__pinned {
     inset-inline: 0;
     inset-block-end: calc(var(--bottom-nav-height, 66px) + 8px + env(safe-area-inset-bottom, 0px));
     z-index: 1;
-    padding-inline: 14px;
+    padding-inline: 12px;
   }
 
   /* Com a gaveta de detalhes aberta ela cobre a sala; a caixa de escrever não pode aparecer por baixo. */

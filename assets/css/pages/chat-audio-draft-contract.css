@@ -325,65 +325,6 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"])
   overflow: hidden;
 }
 
-body.messages-page-shell .messages-composer .messages-image-draft:not([hidden]) {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  min-block-size: 64px;
-  min-height: 64px;
-  padding: 10px 12px;
-  border: 1px solid rgba(190, 211, 232, 0.96);
-  border-radius: var(--k-radius-card);
-  background: #f8fbff;
-  box-shadow: var(--doke-elevation-surface);
-  backdrop-filter: none;
-}
-
-body.messages-page-shell .messages-composer .messages-image-draft__preview,
-body.messages-page-shell .messages-composer .doke-composer-draft__image {
-  inline-size: 48px;
-  width: 48px;
-  block-size: 48px;
-  height: 48px;
-  aspect-ratio: 1;
-  flex: 0 0 auto;
-  object-fit: cover;
-  border: 1px solid rgba(190, 211, 232, 0.96);
-  border-radius: var(--k-radius-card);
-  background: #eef5fc;
-}
-
-body.messages-page-shell .messages-composer .messages-image-draft__meta {
-  min-inline-size: 0;
-  min-width: 0;
-  display: grid;
-  gap: 3px;
-}
-
-body.messages-page-shell .messages-composer .messages-image-draft__meta strong {
-  overflow: hidden;
-  color: #123b68;
-  font-size: var(--k-text-small);
-  line-height: 1.2;
-  font-weight: var(--k-bold);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-body.messages-page-shell .messages-composer .messages-image-draft__meta span {
-  display: block;
-  min-height: 0;
-  padding: 0;
-  border-radius: 0;
-  background: transparent;
-  color: #6d83a0;
-  font-size: var(--k-text-caption);
-  font-weight: var(--k-semibold);
-  line-height: 1.25;
-}
-
-body.messages-page-shell .messages-composer .messages-image-draft__cancel,
 body[data-page="comunidade-interna"] .community-room-composer .community-room-attachment-draft button {
   min-block-size: 36px;
   min-height: 36px;
@@ -555,7 +496,6 @@ body[data-page="comunidade-interna"] .community-room-media-card span {
 }
 
 @media (max-width: 760px) {
-  body.messages-page-shell .messages-composer .messages-image-draft:not([hidden]),
   body[data-page="comunidade-interna"] .community-room-composer .community-room-attachment-draft:not([hidden]) {
     grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 10px;
@@ -565,8 +505,6 @@ body[data-page="comunidade-interna"] .community-room-media-card span {
     border-radius: var(--k-radius-card);
   }
 
-  body.messages-page-shell .messages-composer .messages-image-draft__preview,
-  body.messages-page-shell .messages-composer .doke-composer-draft__image,
   body[data-page="comunidade-interna"] .community-room-composer .community-room-attachment-draft::before {
     inline-size: 40px;
     width: 40px;
@@ -768,24 +706,6 @@ body[data-page="comunidade-interna"]
   border-color: rgba(42, 95, 144, 0.34);
   background: #eef6ff;
   outline: 0;
-}
-
-body.messages-page-shell
-  form.messages-composer.doke-chat-composer.has-composer-draft
-  > .messages-image-draft:not([hidden]) {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  min-block-size: 64px;
-  min-height: 64px;
-  padding: 10px 12px;
-  overflow: visible;
-  border: 1px solid rgba(190, 211, 232, 0.96);
-  border-radius: var(--k-radius-card);
-  background: #f8fbff;
-  box-shadow: var(--doke-elevation-surface);
-  backdrop-filter: none;
 }
 
 body[data-page="comunidade-interna"]

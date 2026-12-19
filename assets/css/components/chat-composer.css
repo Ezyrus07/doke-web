@@ -316,3 +316,120 @@ body:is(.messages-page-shell, .community-room-shell)
 .doke-chat-composer--comment [hidden] {display:none}
 .doke-chat-composer--comment .doke-comment-composer__picker button {font-size:18px}
 @media(max-width:760px){.doke-chat-composer.doke-chat-composer--comment{padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}}
+
+/* Aparência única do compositor: Mensagens e sala da comunidade. */
+:is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-chat-composer__tool {
+  border: 1px solid rgba(31, 95, 174, 0.12);
+  background: #fff;
+}
+
+:is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-chat-composer__field {
+  border: 0;
+  padding: 0 12px;
+  background: #f8fbfe;
+  box-shadow: var(--doke-clean-control-shadow);
+}
+
+:is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-chat-composer__field:focus-within {
+  background: #fff;
+  box-shadow: var(--doke-clean-control-shadow-focus);
+}
+
+:is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-chat-composer__input {
+  min-block-size: 50px;
+  padding: 9px 42px 9px 14px;
+  line-height: 1.45;
+}
+
+:is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-chat-composer__send {
+  border: 1px solid rgba(31, 95, 174, 0.12);
+  background: #2a6fab;
+  color: #fff;
+}
+
+:is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-chat-composer__send:not(:disabled):hover {
+  background: #1f4f7d;
+  transform: none;
+}
+
+:is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-chat-composer__send:focus-visible {
+  outline: 0;
+  box-shadow: var(--doke-clean-control-shadow-focus);
+}
+
+:is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-chat-composer__send:disabled {
+  opacity: 0.48;
+}
+
+:is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-composer-draft--image:not([hidden]) {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  inline-size: 100%;
+  min-block-size: 64px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--k-radius-card);
+  background: rgba(36, 95, 150, 0.07);
+  box-shadow: none;
+}
+
+:is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-composer-draft__image {
+  inline-size: 52px;
+  block-size: 52px;
+  border: 0;
+  border-radius: var(--k-radius-card);
+  object-fit: cover;
+  background: #eef5fc;
+}
+
+:is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-composer-draft--image .doke-composer-draft__meta {
+  display: grid;
+  gap: 3px;
+  min-inline-size: 0;
+}
+
+:is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-composer-draft--image .doke-composer-draft__meta strong {
+  overflow: hidden;
+  color: #123b68;
+  font-size: var(--k-text-small);
+  font-weight: var(--k-bold);
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-composer-draft--image .doke-composer-draft__meta span {
+  display: block;
+  color: #6d83a0;
+  font-size: var(--k-text-caption);
+  font-weight: var(--k-semibold);
+  line-height: 1.25;
+}
+
+:is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-composer-draft--image .doke-composer-draft__cancel {
+  min-block-size: 36px;
+  padding-inline: 13px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: rgba(36, 95, 150, 0.09);
+  color: #174c83;
+  font-size: var(--k-text-caption);
+  font-weight: var(--k-bold);
+  box-shadow: none;
+}
+
+@media (max-width: 760px) {
+  :is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-composer-draft--image:not([hidden]) {
+    gap: 10px;
+    min-block-size: 56px;
+    padding: 8px 10px;
+  }
+
+  :is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-composer-draft__image {
+    inline-size: 40px;
+    block-size: 40px;
+  }
+}

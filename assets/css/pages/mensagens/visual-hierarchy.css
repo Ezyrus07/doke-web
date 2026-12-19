@@ -28,7 +28,6 @@ body[data-page="mensagens"].messages-page-shell .messages-composer {
 body[data-page="mensagens"].messages-page-shell :is(
   .messages-sidebar-search,
   .messages-search,
-  .messages-composer__field,
   .doke-financial-modal__select-button
 ) {
   border: 0;
@@ -38,20 +37,11 @@ body[data-page="mensagens"].messages-page-shell :is(
 body[data-page="mensagens"].messages-page-shell :is(
   .messages-sidebar-search,
   .messages-search,
-  .messages-composer__field,
   .doke-financial-modal__select-button
 ):focus-within,
 body[data-page="mensagens"].messages-page-shell .doke-financial-modal__select-button:focus-visible {
   outline: 0;
   box-shadow: var(--messages-control-shadow-focus);
-}
-
-body[data-page="mensagens"].messages-page-shell .messages-composer__field {
-  background: #f8fbfe;
-}
-
-body[data-page="mensagens"].messages-page-shell .messages-composer__field:focus-within {
-  background: #fff;
 }
 
 /* Conversation rows are selectable list items, not floating cards. */
@@ -249,27 +239,6 @@ body[data-page="mensagens"].messages-page-shell .messages-thread__link:hover {
   background: rgba(36, 95, 150, 0.11);
 }
 
-/* Send is the composer primary action. Attachment, emoji and audio tools remain
- * neutral supporting controls. Existing JS continues to own disabled state. */
-body[data-page="mensagens"].messages-page-shell .messages-composer__send:not(:disabled) {
-  background: var(--messages-accent, #2a6fab);
-  color: #fff;
-}
-
-body[data-page="mensagens"].messages-page-shell .messages-composer__send:not(:disabled):hover {
-  background: var(--messages-accent-strong, #1f4f7d);
-  transform: none;
-}
-
-body[data-page="mensagens"].messages-page-shell .messages-composer__send:focus-visible {
-  outline: 0;
-  box-shadow: var(--messages-control-shadow-focus);
-}
-
-body[data-page="mensagens"].messages-page-shell .messages-composer__send:disabled {
-  opacity: 0.48;
-}
-
 @media (max-width: 760px) {
   body[data-page="mensagens"].messages-page-shell .message-item {
     min-height: 78px;
@@ -418,8 +387,7 @@ body[data-page="mensagens"].messages-page-shell
 /* Draft/reply surfaces support the composer rather than competing with it. */
 body[data-page="mensagens"].messages-page-shell :is(
   .messages-reply-preview,
-  .messages-audio-draft,
-  .messages-image-draft
+  .messages-audio-draft
 ) {
   padding: 10px 12px;
   background: #f6f9fc;
@@ -459,8 +427,7 @@ body[data-page="mensagens"].messages-page-shell .message-bubble--me:focus-visibl
 
   body[data-page="mensagens"].messages-page-shell :is(
     .messages-reply-preview,
-    .messages-audio-draft,
-    .messages-image-draft
+    .messages-audio-draft
   ) {
     padding: 9px 10px;
   }
@@ -725,36 +692,9 @@ body[data-page="mensagens"].messages-page-shell .messages-thread__body > .messag
   transform: none;
 }
 
-/* Bandeja do anexo antes de enviar: superfície simples, sem contorno, numa linha só. */
-body.messages-page-shell form.messages-composer.doke-chat-composer.has-composer-draft > .messages-image-draft:not([hidden]) {
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 12px;
-  padding: 10px 12px;
-  border: 0;
-  border-radius: var(--k-radius-card);
-  background: rgba(36, 95, 150, 0.07);
-  box-shadow: none;
-}
-
 body.messages-page-shell .messages-composer .messages-image-draft [data-messages-file-preview][hidden],
 body.messages-page-shell .messages-composer .messages-image-draft [data-messages-image-preview][hidden] {
   display: none;
-}
-
-body.messages-page-shell .messages-composer .messages-image-draft__preview,
-body.messages-page-shell .messages-composer .doke-composer-draft__image {
-  inline-size: 52px;
-  width: 52px;
-  block-size: 52px;
-  height: 52px;
-  border: 0;
-  border-radius: var(--k-radius-card);
-}
-
-body.messages-page-shell .messages-composer .messages-image-draft__cancel {
-  border: 0;
-  background: rgba(36, 95, 150, 0.09);
-  box-shadow: none;
 }
 
 /* Foto na conversa: tamanho de miniatura, não da tela inteira. */
