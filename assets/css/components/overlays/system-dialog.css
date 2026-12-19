@@ -137,7 +137,7 @@ dialog.doke-system-dialog.doke-system-dialog--side {
   padding: 0;
 }
 
-.doke-system-dialog--side .doke-system-dialog__surface {
+.doke-system-dialog--side > .doke-system-dialog__surface {
   display: flex;
   flex-direction: column;
   inline-size: min(100%, 460px);
@@ -148,7 +148,7 @@ dialog.doke-system-dialog.doke-system-dialog--side {
 }
 
 @media (max-width: 560px) {
-  .doke-system-dialog--side .doke-system-dialog__surface {
+  .doke-system-dialog--side > .doke-system-dialog__surface {
     border-radius: 0;
     padding-block-start: calc(env(safe-area-inset-top, 0px) + var(--space-4));
   }
