@@ -127,8 +127,8 @@ const columnsMigration = read('supabase/migrations/20261217250000_community_post
 check(columnsMigration.includes('revoke insert on public.community_posts from authenticated'), 'INSERT de publicações ainda amplo');
 check(/grant insert \(community_id, author_id, body, title, status\)/.test(columnsMigration), 'colunas liberadas no INSERT mudaram');
 check(!/pinned_at|created_at/.test(columnsMigration.match(/grant insert \([^)]*\)/)[0]), 'INSERT libera pinned_at ou created_at');
-// channel_id (20261218120000), image_path (20261218190000) , poll_options (20261219100000) e reply_to_id (20261219150000) são liberados no INSERT e só entram quando há canal, imagem, enquete ou resposta.
-check(/insert\(\{\s*community_id: communityId, author_id: authorId, body: [^}]*status: 'published',\s*\.\.\.\(channelId \? \{ channel_id: channelId \} : \{\}\), \.\.\.\(path \? \{ image_path: path \} : \{\}\), \.\.\.\(pollOptions \? \{ poll_options: pollOptions \} : \{\}\),\s*\.\.\.\(replyTo \? \{ reply_to_id: replyTo \} : \{\}\)\s*\}\)/.test(repositoryCode), 'publicar envia colunas fora da lista liberada');
+// channel_id (20261218120000), image_path (20261218190000) , poll_options (20261219100000) , reply_to_id (20261219150000) e file_path/name/kind (20261219160000) são liberados no INSERT e só entram quando há canal, imagem, enquete ou resposta.
+check(/insert\(\{\s*community_id: communityId, author_id: authorId, body: [^}]*status: 'published',\s*\.\.\.\(channelId \? \{ channel_id: channelId \} : \{\}\), \.\.\.\(path && image \? \{ image_path: path \} : \{\}\), \.\.\.\(pollOptions \? \{ poll_options: pollOptions \} : \{\}\),\s*\.\.\.\(replyTo \? \{ reply_to_id: replyTo \} : \{\}\),\s*\.\.\.\(path && !image \? \{ file_path: path, file_name: [^}]*file_kind: [^}]*\} : \{\}\)\s*\}\)/.test(repositoryCode), 'publicar envia colunas fora da lista liberada');
 check(read('supabase/tests/053_community_posts_insert_columns_validation.sql').includes('membro fixou ao publicar'), 'teste 053 sem o caso de fixar ao publicar');
 
 // Sala no padrão do Mensagens: lista ao lado, detalhes em painel, campo de escrever embaixo.

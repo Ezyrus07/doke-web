@@ -576,7 +576,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     : `<span class="community-room__reaction">${emoji} ${row.reactions[emoji]}</span>`)).join('');
   // Trecho da publicação respondida; tocar leva até ela.
   const quoteHtml = (row) => (row.reply_to_id
-    ? `<button class="community-room__quote" data-community-quote="${escapeHtml(row.reply_to_id)}" type="button"><strong>${escapeHtml(row.reply_author_name || 'Membro')}</strong><span>${escapeHtml(row.reply_body || (row.reply_has_image ? 'Imagem' : ''))}</span></button>`
+    ? `<button class="community-room__quote" data-community-quote="${escapeHtml(row.reply_to_id)}" type="button"><strong>${escapeHtml(row.reply_author_name || 'Membro')}</strong><span>${escapeHtml(row.reply_body || (row.reply_has_image ? 'Imagem' : 'Anexo'))}</span></button>`
     : '');
   const commentLabel = (row) => (row.comment_count ? `Comentar · ${row.comment_count}` : 'Comentar');
   // Quem não é membro só lê: sem botões, só a contagem.
@@ -713,12 +713,23 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     box.hidden = !row;
     if (!row) return;
     box.querySelector('strong').textContent = `Respondendo ${personName(row)}`;
-    box.querySelector('span').textContent = row.body || 'Imagem';
+    box.querySelector('span').textContent = row.body || row.file_name || 'Imagem';
+  };
+
+  const fileHtml = (row) => {
+    if (!row.file_path) return '';
+    if (row.file_kind === 'audio') return window.DokeChatAudio?.markup({ key: row.id, hasSource: true, ready: !!row.file_url, url: row.file_url, durationLabel: '00:00' }) || '';
+    return `<div class="message-bubble__attachment">
+          <span class="message-bubble__attachment-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3.5h7l4 4v13H7z"></path><path d="M14 3.5v4h4"></path><path d="M9.5 13h5"></path><path d="M9.5 16h5"></path></svg></span>
+          <span class="message-bubble__attachment-copy"><strong>${escapeHtml(row.file_name)}</strong><span>PDF</span></span>
+          ${row.file_url ? `<a class="message-bubble__attachment-action doke-btn doke-btn--ghost doke-btn--sm" href="${escapeHtml(row.file_url)}" rel="noopener" target="_blank">Abrir</a>` : '<span class="message-bubble__attachment-status">Indisponível</span>'}
+        </div>`;
   };
 
   const paintPosts = (rows, item, { more = rows.length >= POSTS_PAGE, toEnd = false } = {}) => {
     showLoad('posts');
     if (state.reply && state.reply.scope !== replyScope()) setReply(null);
+    const playing = window.DokeChatAudio?.captureState(roomNode('[data-community-room-posts]'));
     state.posts = rows;
     roomNode('[data-community-room-posts-more]').hidden = !more;
     const canModerate = can('moderate_posts');
@@ -737,6 +748,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
         <p data-community-post-body>${mentionHtml(row.body)}</p>
         ${pollHtml(row, item)}
         ${postImageHtml(row)}
+        ${fileHtml(row)}
         <footer class="community-room__post-actions">
           ${postActions(row, item)}
           <span class="community-room__post-manage">
@@ -749,6 +761,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
         <div class="community-room__comments" data-community-comments hidden></div>
         </div>
       </article>`).join('');
+    window.DokeChatAudio?.restoreState(roomNode('[data-community-room-posts]'), playing);
     roomNode('.community-room__stream').toggleAttribute('data-ranked', ranked());
     if (toEnd && !ranked()) {
       // Depois do quadro: a sala ainda está sendo montada (cabeçalho, caixa de escrever, salas).
@@ -2046,7 +2059,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     field.style.blockSize = `${field.scrollHeight}px`;
     const incomplete = !pollDraft.hidden && pollValues().length < 2;
     postForm.querySelector('[type="submit"]').disabled = !canPublish(field.value.trim()) || incomplete;
-    draftHint.textContent = draftImage ? `Imagem • ${Math.max(1, Math.round(draftImage.size / 1024))} KB` : '';
+    draftHint.textContent = draftImage ? `${draftImage.type === 'application/pdf' ? 'PDF' : draftImage.type.startsWith('audio/') ? 'Áudio' : 'Imagem'} • ${Math.max(1, Math.round(draftImage.size / 1024))} KB` : '';
   };
 
   // Enquete em montagem: o texto da publicação é a pergunta.
@@ -2064,6 +2077,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     syncComposer();
   };
   pollToggle.addEventListener('click', () => {
+    if (pollDraft.hidden && draftImage && !draftImage.type.startsWith('image/')) setDraftImage(null);
     setPollDraft(pollDraft.hidden);
     if (!pollDraft.hidden) postForm.elements.body.focus();
   }, { signal });
@@ -2090,14 +2104,18 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     imageInput.value = '';
     draft.hidden = !draftImage;
     draft.querySelector('[data-community-post-draft-name]').textContent = draftImage?.name || '';
-    if (draftImage) draftPreview.src = URL.createObjectURL(draftImage);
+    const picture = !!draftImage && draftImage.type.startsWith('image/');
+    draftPreview.hidden = !picture;
+    if (picture) draftPreview.src = URL.createObjectURL(draftImage);
     else draftPreview.removeAttribute('src');
+    // PDF e áudio não vão junto com enquete.
+    if (draftImage && !picture) setPollDraft(false);
     syncComposer();
   };
   imageInput.addEventListener('change', () => {
     const file = imageInput.files?.[0];
     if (!file) return;
-    const problem = repository.coverProblem(file);
+    const problem = file.type.startsWith('image/') ? repository.coverProblem(file) : repository.fileProblem(file);
     if (problem) { imageInput.value = ''; setRoomFeedback(problem); return; }
     setRoomFeedback('');
     setDraftImage(file);
@@ -2111,6 +2129,66 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     syncComposer();
     field.focus();
   }, { signal });
+  // Gravação como no Mensagens: até 5 minutos; "Concluir" deixa o áudio pronto para publicar.
+  const AUDIO_TYPES = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+  const audioDraft = roomNode('[data-community-post-audio-draft]');
+  const audioButton = roomNode('[data-community-post-audio]');
+  let recording = null;
+  const stopRecording = (keep) => {
+    const current = recording;
+    if (!current) return;
+    recording = null;
+    window.clearInterval(current.timer);
+    current.recorder.addEventListener('stop', () => {
+      current.stream.getTracks().forEach((track) => track.stop());
+      const type = String(current.recorder.mimeType || 'audio/webm').split(';')[0];
+      if (keep && current.chunks.length) setDraftImage(new File(current.chunks, `audio.${{ 'audio/mp4': 'm4a', 'audio/ogg': 'ogg' }[type] || 'webm'}`, { type }));
+    }, { once: true });
+    if (current.recorder.state !== 'inactive') current.recorder.stop();
+    audioDraft.hidden = true;
+    audioButton.setAttribute('aria-pressed', 'false');
+  };
+  let askingMicrophone = false;
+  audioButton.addEventListener('click', async () => {
+    if (recording) { stopRecording(true); return; }
+    if (askingMicrophone) return;
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { setRoomFeedback('Este navegador não permite gravar áudio.'); return; }
+    askingMicrophone = true;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mimeType = AUDIO_TYPES.find((type) => window.MediaRecorder.isTypeSupported?.(type)) || '';
+      const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+      const current = { stream, recorder, chunks: [], seconds: 0 };
+      recorder.addEventListener('dataavailable', (event) => { if (event.data?.size) current.chunks.push(event.data); });
+      recorder.start();
+      recording = current;
+      setDraftImage(null);
+      audioDraft.hidden = false;
+      audioButton.setAttribute('aria-pressed', 'true');
+      const time = audioDraft.querySelector('[data-community-post-audio-time]');
+      time.textContent = '00:00';
+      current.timer = window.setInterval(() => {
+        current.seconds += 1;
+        time.textContent = window.DokeChatAudio?.formatClock(current.seconds) || String(current.seconds);
+        if (current.seconds >= 300) stopRecording(true);
+      }, 1000);
+    } catch (error) {
+      console.warn('[DokeCommunity]', error);
+      setRoomFeedback('Não foi possível usar o microfone. Permita o acesso e tente de novo.');
+    } finally {
+      askingMicrophone = false;
+    }
+  }, { signal });
+  audioDraft.querySelector('[data-community-post-audio-done]').addEventListener('click', () => stopRecording(true), { signal });
+  audioDraft.querySelector('[data-community-post-audio-cancel]').addEventListener('click', () => stopRecording(false), { signal });
+  signal.addEventListener('abort', () => stopRecording(false));
+  roomNode('[data-community-room-posts]').addEventListener('click', (event) => {
+    const play = event.target.closest('[data-audio-play]');
+    if (play) window.DokeChatAudio?.toggle(play, { onBlocked: () => setRoomFeedback('Não foi possível tocar o áudio.') });
+    const speed = event.target.closest('[data-audio-speed]');
+    if (speed) window.DokeChatAudio?.cycleSpeed(speed);
+  }, { signal });
+
   postForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     const field = postForm.elements.body;
@@ -2407,7 +2485,8 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const confirmed = await window.DokeDialog?.confirm('A publicação some para todos e não dá para desfazer.', { title: 'Apagar publicação?', confirmText: 'Apagar', danger: true });
     if (!confirmed) return;
     try {
-      await repository.removePost(post.dataset.communityPostId, state.posts.find((row) => row.id === post.dataset.communityPostId)?.image_path);
+      const removed = state.posts.find((row) => row.id === post.dataset.communityPostId);
+      await repository.removePost(post.dataset.communityPostId, removed?.image_path, removed?.file_path);
       await reloadRoom();
     } catch (error) {
       console.warn('[DokeCommunity]', error);

@@ -84,10 +84,10 @@
   const joinByCode = (code) => call('join_community_by_code', { p_code: code });
   const members = (communityId, search = '') => call('list_community_members', { p_community_id: communityId, p_limit: 50, ...(search ? { p_search: search } : {}) });
   // Busca e ordem só vão no pedido quando usadas.
-  const posts = async (communityId, before = null, channelId = null, { search = '', sort = 'recent', offset = 0 } = {}) => withImageUrls(await call('list_community_posts', {
+  const posts = async (communityId, before = null, channelId = null, { search = '', sort = 'recent', offset = 0 } = {}) => withSignedUrls(await withImageUrls(await call('list_community_posts', {
     p_community_id: communityId, p_limit: 30, p_before: before, p_channel_id: channelId,
     ...(search ? { p_search: search } : {}), ...(sort !== 'recent' ? { p_sort: sort, p_offset: offset } : {})
-  }));
+  })), FILE_BUCKET, 'file_path', 'file_url');
   // option nulo retira o voto.
   const vote = (postId, option) => call('vote_community_poll', { p_post_id: postId, p_option: option });
   const myPermissions = (communityId) => call('my_community_permissions', { p_community_id: communityId });
@@ -125,21 +125,32 @@
   }
 
   // Com imagem: sobe o arquivo na pasta de quem publica e só então grava; se a gravação falhar, o arquivo sai.
+  const FILE_BUCKET = 'community-post-files';
+  const FILE_MAX_BYTES = 10 * 1024 * 1024;
+  const FILE_TYPES = ['application/pdf', 'audio/webm', 'audio/mp4', 'audio/ogg', 'audio/mpeg'];
+  // Devolve o motivo da recusa, ou '' se o arquivo pode ir como anexo.
+  const fileProblem = (file) => {
+    if (!file || !FILE_TYPES.includes(file.type)) return 'Envie uma imagem, um PDF ou um áudio.';
+    return file.size > FILE_MAX_BYTES ? 'O arquivo pode ter no máximo 10 MB.' : '';
+  };
+
   async function publish(communityId, body, channelId = null, file = null, pollOptions = null, replyTo = null) {
     const authorId = await viewerId();
-    const bucket = client().storage.from(IMAGE_BUCKET);
+    const image = !!file && file.type.startsWith('image/');
+    const bucket = client().storage.from(image ? IMAGE_BUCKET : FILE_BUCKET);
     let path = null;
     if (file) {
-      const problem = coverProblem(file);
-      if (problem) throw new Error('DOKE_COMMUNITY_INVALID_IMAGE ' + problem);
+      const problem = image ? coverProblem(file) : fileProblem(file);
+      if (problem) throw new Error('DOKE_COMMUNITY_INVALID_FILE ' + problem);
       path = communityId + '/' + authorId + '/' + root.crypto.randomUUID();
       const { error } = await bucket.upload(path, file, { contentType: file.type, upsert: false });
       if (error) throw error;
     }
     const { error } = await client().from('community_posts').insert({
       community_id: communityId, author_id: authorId, body: String(body || '').trim(), status: 'published',
-      ...(channelId ? { channel_id: channelId } : {}), ...(path ? { image_path: path } : {}), ...(pollOptions ? { poll_options: pollOptions } : {}),
-      ...(replyTo ? { reply_to_id: replyTo } : {})
+      ...(channelId ? { channel_id: channelId } : {}), ...(path && image ? { image_path: path } : {}), ...(pollOptions ? { poll_options: pollOptions } : {}),
+      ...(replyTo ? { reply_to_id: replyTo } : {}),
+      ...(path && !image ? { file_path: path, file_name: file.name.slice(-120), file_kind: file.type === 'application/pdf' ? 'pdf' : 'audio' } : {})
     });
     if (error) {
       if (path) await bucket.remove([path]).catch(() => {});
@@ -155,9 +166,10 @@
   }
 
   // A imagem só sai se a publicação saiu mesmo: o banco pode recusar sem devolver erro.
-  async function removePost(postId, imagePath = '') {
+  async function removePost(postId, imagePath = '', filePath = '') {
     const { data, error } = await client().from('community_posts').delete().eq('id', postId).select('id');
     if (error) throw error;
+    if (filePath && data?.length) await client().storage.from(FILE_BUCKET).remove([filePath]).catch(() => {});
     if (imagePath && data?.length) await client().storage.from(IMAGE_BUCKET).remove([imagePath]).catch(() => {});
   }
 
@@ -195,7 +207,7 @@
   const removeComment = (commentId) => call('delete_community_comment', { p_comment_id: commentId });
 
   root.DokeCommunityRepository = Object.freeze({
-    viewerId, list, coverProblem, setCover, create, joinByCode, joinOpen, leave, members, posts, myPermissions, myBan, reports, resolveReport, modLog, events, serviceCategory, setServiceCategory, saveEvent, deleteEvent, attendEvent, roles, createRole, updateRole, deleteRole, assignRole, channels, createChannel, updateChannel, deleteChannel, publish, vote, setPreference, editPost, removePost, inviteCode,
+    viewerId, list, coverProblem, setCover, create, joinByCode, joinOpen, leave, members, posts, myPermissions, myBan, reports, resolveReport, modLog, events, serviceCategory, setServiceCategory, saveEvent, deleteEvent, attendEvent, roles, createRole, updateRole, deleteRole, assignRole, channels, createChannel, updateChannel, deleteChannel, fileProblem, publish, vote, setPreference, editPost, removePost, inviteCode,
     removeMember, setRole, rotateCode, bans, unban, update, remove, reportPost, transfer, pinPost, react, addComment, comments, removeComment,
     rules, saveRules, filters, saveFilters
   });
