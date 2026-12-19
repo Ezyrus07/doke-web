@@ -118,6 +118,8 @@ body:is(.auth-page--login, .auth-page--signup) .auth-meta-row {
   justify-content: space-between;
   min-height: var(--k-touch);
   padding-inline: 6px;
+  /* "Esqueci a senha" herda este tamanho e fica igual a "Lembrar de mim". */
+  font-size: .85rem;
 }
 
 body:is(.auth-page--login, .auth-page--signup) .auth-check {
@@ -154,6 +156,20 @@ body.auth-page--signup .auth-button {
 }
 
 @media (max-width: 560px) {
+  /* As barras do Safari pegam a cor da página: branco embaixo, e a tira fixa dá a cor do topo. */
+  body:is(.auth-page--login, .auth-page--signup) {
+    background: var(--color-white);
+  }
+
+  body:is(.auth-page--login, .auth-page--signup)::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 2;
+    height: 6px;
+    background: var(--auth-accent);
+  }
+
   body:is(.auth-page--login, .auth-page--signup) .auth-shell {
     align-items: stretch;
     padding: 0;
