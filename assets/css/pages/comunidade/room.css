@@ -86,34 +86,45 @@ body[data-page="comunidade"] .community-room__meta {
 
 body[data-page="comunidade"] .community-room__search:not([hidden]) {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
-  padding: 8px clamp(14px, 1.7vw, 24px);
-  border-block-end: 1px solid var(--community-divider, rgba(31, 95, 174, 0.12));
+  padding: 8px 16px;
+}
+
+/* A ordem das publicações acompanha o campo: mesma altura, sem borda e com a mesma sombra. */
+body[data-page="comunidade"] .community-room__search > .doke-select {
+  min-block-size: var(--form-choice-height);
+  block-size: var(--form-choice-height);
+  border: 0;
+  border-radius: var(--radius-exact-17);
+  box-shadow: 0 3px 12px rgba(24, 75, 118, 0.067);
+}
+
+/* Lupa, campo e fechar vêm da busca padrão (workspace-search), a mesma do Mensagens. */
+body[data-page="comunidade"] .community-room__search-field svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 
 /* No celular o campo ocupa a linha inteira; ordem e fechar ficam embaixo. */
 @media (max-width: 600px) {
   body[data-page="comunidade"] .community-room__search:not([hidden]) {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  body[data-page="comunidade"] .community-room__search > .doke-input {
-    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 /* Busca só existe na sala de publicações. */
-body[data-page="comunidade"] .community-room__actions [data-community-room-search-toggle],
-body[data-page="comunidade"] .community-room__search .doke-icon-btn {
+body[data-page="comunidade"] .community-room__actions [data-community-room-search-toggle] {
   inline-size: 44px;
   block-size: 44px;
   border-radius: 12px;
   color: #2167ae;
 }
 
-body[data-page="comunidade"] :is([data-community-room-search-toggle], .community-room__search .doke-icon-btn) svg {
+body[data-page="comunidade"] [data-community-room-search-toggle] svg {
   inline-size: 20px;
   block-size: 20px;
   fill: none;
