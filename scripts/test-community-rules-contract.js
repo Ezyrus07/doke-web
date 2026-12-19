@@ -35,7 +35,8 @@ check(/DOKE_COMMUNITY_INVALID_RULES/.test(js), 'o erro de regras inválidas tem 
 check(/setRoomPane\('posts'\);\s*\n\s*paintRoom\(data\)/.test(js) && /page\.dataset\.communityView = 'list';\s*\n\s*setDetails\(false\);\s*\n\s*setRoomPane\('posts'\)/.test(js), 'abrir ou fechar a sala volta para as publicações');
 check((js.match(/welcomeOnEntry\((id|communityId)\);/g) || []).length === 3 && /if \(!alreadyMember\) welcomeOnEntry/.test(js), 'as boas-vindas e as regras aparecem a quem acaba de entrar, pelo cartão, pelo botão da sala ou pelo código');
 check(/repository\.welcome\(communityId\)/.test(js) && /storedWelcome !== null && welcome !== storedWelcome/.test(js) && /data-community-welcome-field hidden/.test(html), 'a mensagem de boas-vindas do dono é lida e só é salva depois de lida');
-check(!/localStorage/.test(js.slice(js.indexOf('Regras: todos que veem'), js.indexOf("find('[data-community-sidebar-back]')"))), 'as regras não usam o armazenamento do aparelho');
+// Única exceção: lembrar que o aviso do próximo evento foi fechado hoje.
+check(!/localStorage/.test(js.slice(js.indexOf('Regras: todos que veem'), js.indexOf("find('[data-community-sidebar-back]')")).replace(/window\.localStorage\.(getItem|setItem)\(dismissKey\b/g, '')), 'as regras não usam o armazenamento do aparelho');
 check(!/→|←/.test(html.slice(html.indexOf('data-community-room-rules'), html.indexOf('data-community-room-details'))), 'sem setas de texto nos botões');
 
 // CSS.

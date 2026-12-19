@@ -37,7 +37,8 @@ check(/repository\.channels\(id\)\.catch\(\(\) => \[\]\)/.test(js), 'a sala aind
 check(/DOKE_COMMUNITY_CHANNEL_LIMIT[\s\S]*DOKE_COMMUNITY_CODE_INVALID/.test(js), 'os erros de canal vêm antes das mensagens genéricas (54000 e 42501 se repetem)');
 check(/DOKE_COMMUNITY_CHANNEL_EXISTS/.test(js) && /DOKE_COMMUNITY_CHANNEL_READ_ONLY/.test(js) && /DOKE_COMMUNITY_INVALID_CHANNEL/.test(js), 'cada erro de canal tem mensagem em português');
 check(/DokeDialog\?\.confirm\([^)]*passam para o canal padrão/.test(js), 'excluir canal pede confirmação e explica o destino das publicações');
-check(!/localStorage/.test(js.slice(js.indexOf('Canais: todos que veem'), js.indexOf('Regras: todos que veem') > js.indexOf('Canais: todos que veem') ? js.indexOf('Regras: todos que veem') : js.length)), 'canais não usam o armazenamento do aparelho');
+// Única exceção: lembrar que o aviso do próximo evento foi fechado hoje.
+check(!/localStorage/.test(js.slice(js.indexOf('Canais: todos que veem'), js.indexOf('Regras: todos que veem') > js.indexOf('Canais: todos que veem') ? js.indexOf('Regras: todos que veem') : js.length).replace(/window\.localStorage\.(getItem|setItem)\(dismissKey\b/g, '')), 'canais não usam o armazenamento do aparelho');
 
 // CSS.
 check(/community-room__drawer-channels \{\s*display: none;/.test(css.slice(css.indexOf('community-room__drawer-channels h3')) ), 'a lista de canais dos detalhes só aparece abaixo de 1024px (depois da regra base)');

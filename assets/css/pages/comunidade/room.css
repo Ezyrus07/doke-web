@@ -1551,35 +1551,43 @@ body[data-page="comunidade"] .community-events__date small {
   font-size: .6875rem;
 }
 
-body[data-page="comunidade"] .community-room__next-event.doke-btn {
-  justify-content: flex-start;
-  block-size: auto;
+body[data-page="comunidade"] .community-room__next-event {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   margin: 8px 16px 0;
-  padding: 8px 12px 8px 8px;
-  border: 0;
+  padding: 6px 8px 6px 6px;
   border-radius: var(--radius-exact-17);
   background: #fff;
-  box-shadow: 0 3px 12px rgba(24, 75, 118, 0.067);
   color: #143b68;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
 }
 
 body[data-page="comunidade"] .community-room__next-event[hidden] {
   display: none;
 }
 
-body[data-page="comunidade"] .community-room__next-event > span:last-child {
+body[data-page="comunidade"] .community-room__next-event-open.doke-btn {
+  display: flex;
+  flex: 1;
+  justify-content: flex-start;
+  gap: 12px;
+  min-inline-size: 0;
+  block-size: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  text-align: start;
+}
+
+body[data-page="comunidade"] .community-room__next-event-open > span:last-child {
   display: grid;
   min-inline-size: 0;
   font-size: .875rem;
 }
 
-body[data-page="comunidade"] .community-room__next-event > span:last-child > * {
+body[data-page="comunidade"] .community-room__next-event-open > span:last-child > * {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

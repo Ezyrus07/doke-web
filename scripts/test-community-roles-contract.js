@@ -37,7 +37,8 @@ check(/const ROLES_MAX = 10/.test(js), 'a tela limita a 10 cargos');
 check(/DokeDialog\?\.confirm\([^)]*só perde o cargo/.test(js), 'excluir cargo pede confirmação e explica que a pessoa fica na comunidade');
 check(/DOKE_COMMUNITY_ROLE_LIMIT[\s\S]*DOKE_COMMUNITY_CODE_INVALID/.test(js), 'os erros de cargo vêm antes das mensagens genéricas (54000 se repete)');
 check(/DOKE_COMMUNITY_ROLE_EXISTS/.test(js) && /DOKE_COMMUNITY_INVALID_ROLE_DATA/.test(js), 'cada erro de cargo tem mensagem em português');
-check(!/localStorage/.test(js.slice(js.indexOf('Cargos: só o dono'), js.indexOf('function setRoomPane'))), 'cargos não usam o armazenamento do aparelho');
+// Única exceção: lembrar que o aviso do próximo evento foi fechado hoje.
+check(!/localStorage/.test(js.slice(js.indexOf('Cargos: só o dono'), js.indexOf('function setRoomPane')).replace(/window\.localStorage\.(getItem|setItem)\(dismissKey\b/g, '')), 'cargos não usam o armazenamento do aparelho');
 
 // CSS.
 check(/community-room__roles/.test(css) && /data-community-room-pane="roles"/.test(css), 'o painel de cargos ocupa o lugar das publicações');

@@ -22,9 +22,10 @@ const check = (condition, message) => { if (!condition) failures.push(message); 
 check(/DokeCommunityRepository/.test(page), 'a página usa o repositório do servidor');
 check(html.indexOf('community-server-repository.js') > -1 && html.indexOf('community-server-repository.js') < html.indexOf('pages/comunidade.js'), 'repositório carrega antes do controlador');
 
+// (O aviso de evento fechado hoje também fica no aparelho: é preferência de tela.)
 // Nada de comunidade no aparelho: sem localStorage nem modelo local. A única exceção é o código de um convite
 // aberto por link, guardado na aba até a pessoa entrar (sobrevive ao login).
-check(!/localStorage|sessionStorage|communityDomain/.test(page.replace(/window\.sessionStorage\.(getItem|setItem|removeItem)\(INVITE_KEY\b/g, '')), 'a página não guarda comunidades no aparelho');
+check(!/localStorage|sessionStorage|communityDomain/.test(page.replace(/window\.sessionStorage\.(getItem|setItem|removeItem)\(INVITE_KEY\b/g, '').replace(/window\.localStorage\.(getItem|setItem)\(dismissKey\b/g, '')), 'a página não guarda comunidades no aparelho');
 check(!/doke\.communit/.test(page), 'a página não usa chaves locais de comunidade');
 
 // Erro: cada recusa do servidor vira uma frase clara e nada vaza por innerHTML sem escape.

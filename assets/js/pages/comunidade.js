@@ -1294,6 +1294,11 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   };
   // O próximo encontro fica à vista no topo da conversa; tocar nele abre os eventos.
   const nextEvent = roomNode('[data-community-next-event]');
+  const nextEventOpen = roomNode('[data-community-next-event-open]');
+  // Fechado, o aviso daquele evento fica guardado neste aparelho e volta no dia seguinte.
+  const dismissKey = (id) => `doke:community-next-event:${id}`;
+  const dismissMark = (eventId) => `${eventId}:${new Date().toDateString()}`;
+  let nextEventId = '';
   async function refreshNextEvent() {
     const id = state.room?.id;
     nextEvent.hidden = true;
@@ -1301,13 +1306,21 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     try {
       const [row] = await repository.events(id);
       if (!row || state.room?.id !== id) return;
-      nextEvent.innerHTML = `${eventDate(row.starts_at)}<span><strong>${escapeHtml(row.title)}</strong><small>${escapeHtml([eventWhen(row.starts_at), row.place].filter(Boolean).join(' · '))}</small></span>`;
+      let dismissed = '';
+      try { dismissed = window.localStorage.getItem(dismissKey(id)); } catch (_) { /* sem armazenamento o aviso só aparece */ }
+      if (dismissed === dismissMark(row.id)) return;
+      nextEventId = row.id;
+      nextEventOpen.innerHTML = `${eventDate(row.starts_at)}<span><strong>${escapeHtml(row.title)}</strong><small>${escapeHtml([eventWhen(row.starts_at), row.place].filter(Boolean).join(' · '))}</small></span>`;
       nextEvent.hidden = false;
     } catch (error) {
       console.warn('[DokeCommunity] próximo evento', error);
     }
   }
-  nextEvent.addEventListener('click', () => setRoomPane('events'), { signal });
+  nextEventOpen.addEventListener('click', () => setRoomPane('events'), { signal });
+  roomNode('[data-community-next-event-close]').addEventListener('click', () => {
+    nextEvent.hidden = true;
+    try { window.localStorage.setItem(dismissKey(state.room?.id), dismissMark(nextEventId)); } catch (_) { /* volta na próxima visita */ }
+  }, { signal });
   const showEventForm = (row = null, open = !!row) => {
     eventForm.reset();
     editingEvent = row?.id || '';
