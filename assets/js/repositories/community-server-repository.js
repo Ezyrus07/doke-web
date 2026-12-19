@@ -91,6 +91,7 @@
   const myPermissions = (communityId) => call('my_community_permissions', { p_community_id: communityId });
   const myBan = (communityId) => call('my_community_ban', { p_community_id: communityId });
   const reports = async (communityId) => withImageUrls(await call('list_community_reports', { p_community_id: communityId }));
+  const modLog = async (communityId) => (await call('list_community_mod_log', { p_community_id: communityId })) || [];
   const resolveReport = (reportId, hide) => call('resolve_community_report', { p_report_id: reportId, p_hide: hide });
   const roles = (communityId) => call('list_community_roles', { p_community_id: communityId });
   const createRole = (communityId, name, permissions) => call('create_community_role', { p_community_id: communityId, p_name: name, p_permissions: permissions });
@@ -180,7 +181,7 @@
   const removeComment = (commentId) => call('delete_community_comment', { p_comment_id: commentId });
 
   root.DokeCommunityRepository = Object.freeze({
-    viewerId, list, coverProblem, setCover, create, joinByCode, joinOpen, leave, members, posts, myPermissions, myBan, reports, resolveReport, roles, createRole, updateRole, deleteRole, assignRole, channels, createChannel, updateChannel, deleteChannel, publish, setPreference, editPost, removePost, inviteCode,
+    viewerId, list, coverProblem, setCover, create, joinByCode, joinOpen, leave, members, posts, myPermissions, myBan, reports, resolveReport, modLog, roles, createRole, updateRole, deleteRole, assignRole, channels, createChannel, updateChannel, deleteChannel, publish, setPreference, editPost, removePost, inviteCode,
     removeMember, setRole, rotateCode, bans, unban, update, remove, reportPost, transfer, pinPost, toggleLike, addComment, comments, removeComment,
     rules, saveRules
   });

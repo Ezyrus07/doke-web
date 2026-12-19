@@ -855,6 +855,11 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const reportsManageItem = find('[data-community-reports-manage-item]');
   const sidebarReports = find('[data-community-sidebar-reports]');
   const drawerReportsButton = find('[data-community-open-reports]');
+  const logManageItem = find('[data-community-log-manage-item]');
+  const sidebarLog = find('[data-community-sidebar-log]');
+  const drawerLogButton = find('[data-community-open-log]');
+  const logList = roomNode('[data-community-log-list]');
+  const logEmpty = roomNode('[data-community-log-empty]');
   const reportsCount = find('[data-community-reports-count]');
   const reportsList = roomNode('[data-community-reports-list]');
   const reportsEmpty = roomNode('[data-community-reports-empty]');
@@ -977,6 +982,10 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     const moderator = can('moderate_posts');
     reportsManageItem.hidden = !moderator;
     drawerReportsButton.hidden = !moderator;
+    const seesLog = moderator || can('manage_members');
+    logManageItem.hidden = !seesLog;
+    drawerLogButton.hidden = !seesLog;
+    sidebarLog?.setAttribute('aria-current', pane === 'log' ? 'page' : 'false');
     reportsCount.hidden = !state.reports.length;
     reportsCount.textContent = state.reports.length >= 50 ? '50+' : String(state.reports.length);
     sidebarReports?.setAttribute('aria-current', pane === 'reports' ? 'page' : 'false');
@@ -985,7 +994,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     drawerChannelsButton.hidden = !manager;
     sidebarChannels?.setAttribute('aria-current', pane === 'channels' ? 'page' : 'false');
     const channel = currentChannel();
-    channelLabel.textContent = pane === 'rules' ? 'Regras' : pane === 'channels' ? 'Canais' : pane === 'roles' ? 'Cargos' : pane === 'reports' ? 'Denúncias' : (channel?.name || 'Publicações');
+    channelLabel.textContent = pane === 'rules' ? 'Regras' : pane === 'channels' ? 'Canais' : pane === 'roles' ? 'Cargos' : pane === 'reports' ? 'Denúncias' : pane === 'log' ? 'Registro' : (channel?.name || 'Publicações');
     // Só leitura: quem não gerencia vê o aviso no lugar da caixa de escrever. O servidor também recusa.
     const member = !!state.room?.is_member;
     const locked = !!channel?.read_only && !can('post_read_only');
@@ -1047,6 +1056,54 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     roleNewForm.querySelector('[type="submit"]').disabled = state.roles.length >= ROLES_MAX;
   }
 
+  // O servidor manda o código da ação; o texto é montado aqui.
+  const LOG_TEXT = {
+    post_hidden: (who) => `ocultou uma publicação de ${who}`,
+    post_deleted: (who) => `apagou uma publicação de ${who}`,
+    comment_deleted: (who) => `apagou um comentário de ${who}`,
+    report_dismissed: (who) => `ignorou uma denúncia contra ${who}`,
+    member_removed: (who) => `removeu ${who}`,
+    member_banned: (who) => `baniu ${who}`,
+    member_unbanned: (who) => `desbaniu ${who}`,
+    moderator_added: (who) => `deu a moderação a ${who}`,
+    moderator_removed: (who) => `tirou a moderação de ${who}`,
+    ownership_transferred: (who) => `passou a comunidade para ${who}`,
+    cargo_assigned: (who, detail) => `deu o cargo ${detail} a ${who}`,
+    cargo_removed: (who, detail) => `tirou o cargo ${detail} de ${who}`
+  };
+  const LOG_EXCERPT = ['post_hidden', 'post_deleted', 'comment_deleted'];
+  let logToken = 0;
+  function paintLog(rows) {
+    logList.innerHTML = rows.map((row) => {
+      const actor = personName({ display_name: row.actor_name, username: row.actor_username });
+      const target = personName({ display_name: row.target_name, username: row.target_username });
+      const text = LOG_TEXT[row.action]?.(target, row.detail || '') || 'fez uma alteração';
+      return `
+      <li class="community-log__row">
+        <p class="community-log__entry"><span><strong>${escapeHtml(actor)}</strong> ${escapeHtml(text)}</span><time datetime="${escapeHtml(row.created_at)}">${escapeHtml(formatDate(row.created_at))}</time></p>
+        ${LOG_EXCERPT.includes(row.action) && row.detail ? `<blockquote class="community-log__excerpt">${escapeHtml(row.detail)}</blockquote>` : ''}
+      </li>`;
+    }).join('');
+  }
+  async function loadLog() {
+    const id = state.room?.id;
+    if (!id) return;
+    const token = ++logToken;
+    paintLog([]);
+    logEmpty.hidden = true;
+    showLoad('log', 'loading');
+    try {
+      const rows = await repository.modLog(id);
+      if (token !== logToken || state.room?.id !== id) return;
+      showLoad('log');
+      paintLog(rows);
+      logEmpty.hidden = rows.length > 0;
+    } catch (error) {
+      if (token !== logToken || state.room?.id !== id) return;
+      showLoad('log', 'error', 'Não foi possível carregar o registro.');
+    }
+  }
+
   function setRoomPane(pane) {
     const rules = pane === 'rules';
     roomView.dataset.communityRoomPane = pane;
@@ -1056,6 +1113,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     if (pane === 'channels') { setDetails(false); setRoomFeedback(''); setChannelsFeedback(''); }
     if (pane === 'roles') { setDetails(false); setRoomFeedback(''); setRolesFeedback(''); }
     if (pane === 'reports') { setDetails(false); setRoomFeedback(''); setReportsFeedback(''); }
+    if (pane === 'log') { setDetails(false); setRoomFeedback(''); loadLog(); }
     if (!rules) return;
     setDetails(false);
     setRoomFeedback('');
@@ -1156,6 +1214,9 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   sidebarChannels?.addEventListener('click', () => setRoomPane('channels'), { signal });
   sidebarReports?.addEventListener('click', () => setRoomPane('reports'), { signal });
   drawerReportsButton?.addEventListener('click', () => setRoomPane('reports'), { signal });
+  sidebarLog?.addEventListener('click', () => setRoomPane('log'), { signal });
+  drawerLogButton?.addEventListener('click', () => setRoomPane('log'), { signal });
+  roomNode('[data-community-log-back]')?.addEventListener('click', () => setRoomPane('posts'), { signal });
   roomNode('[data-community-reports-back]')?.addEventListener('click', () => setRoomPane('posts'), { signal });
   reportsList.addEventListener('click', async (event) => {
     const button = event.target.closest('[data-report-hide], [data-report-ignore]');
@@ -1412,6 +1473,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     posts: () => refreshPosts(),
     rules: () => loadRules(),
     reports: () => reloadRoom(),
+    log: () => loadLog(),
     roles: () => reloadRoom()
   };
   roomView.addEventListener('click', async (event) => {
