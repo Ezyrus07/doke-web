@@ -47,7 +47,15 @@
   )).join('')}${row ? '</div>' : '</fieldset>'}`;
   };
 
-  const formBody = () => `<div class="doke-chat-dialog__columns"><div>${stars('rating', 'Nota geral')}
+  // Indicar aos vizinhos é escolha da pessoa: vem desmarcado e some quando a avaliação é anônima.
+  const neighborFields = (communities) => communities.map((row) => `<label class="doke-chat-dialog__anonymous" data-review-neighbor><span><strong>Indicar aos vizinhos</strong><small>${escapeText(row.name)}</small></span><span class="doke-switch"><input type="checkbox" name="doke-review-neighbor" value="${escapeText(row.id)}"><span></span></span></label>`).join('');
+  const escapeText = (value) => String(value).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+  const neighborCommunities = async () => {
+    const { data, error } = await client().rpc('recommendable_communities');
+    return error ? [] : data || [];
+  };
+
+  const formBody = (communities) => `<div class="doke-chat-dialog__columns"><div>${stars('rating', 'Nota geral')}
     <p class="doke-chat-dialog__empty" data-review-score-label aria-live="polite">Toque nas estrelas para avaliar</p>
     <p class="doke-chat-dialog__section">Habilidades (opcional)</p>
     ${SKILLS.map(([key, label]) => `<div class="doke-chat-dialog__skill" data-skill="${key}">${stars(key, label, ' doke-chat-dialog__stars--row', '<span class="doke-skill-icon" aria-hidden="true"></span>')}<details><summary>Comentar ${label.toLowerCase()}</summary><input class="doke-input" type="text" maxlength="300" data-review-note="${key}" aria-label="Comentário sobre ${label.toLowerCase()}"></details></div>`).join('')}
@@ -57,6 +65,7 @@
     )).join('')}</div>
     <textarea class="doke-chat-dialog__text" rows="3" maxlength="1000" aria-label="Comentário (opcional)" placeholder="Como foi sua experiência? (opcional)"></textarea>
     <label class="doke-chat-dialog__anonymous"><span><strong>Avaliar como anônimo</strong><small>Seu nome e o serviço não aparecem</small></span><span class="doke-switch"><input type="checkbox" data-review-anonymous><span></span></span></label>
+    ${neighborFields(communities)}
     <p class="doke-chat-dialog__empty">Depois de enviada, não dá para editar.</p></div></div>`;
 
   const score = (dialog, name) => Number(dialog.querySelector(`input[name="doke-review-${name}"]:checked`)?.value) || 0;
@@ -80,18 +89,21 @@
     // 23505: este pedido já foi avaliado em outro aparelho.
     if (error && error.code !== '23505') throw error;
     const rating = error ? (await load([order.id])).get(order.id) || 0 : form.rating;
-    return rating ? { rating, orderId: order.id } : null;
+    // A avaliação já foi gravada; se a indicação falhar, a confirmação avisa em vez de desfazer.
+    const results = error || form.anonymous ? [] : await Promise.all(form.neighbors.map((communityId) => client().rpc('recommend_to_neighbors', { p_order_id: order.id, p_community_id: communityId })));
+    return rating ? { rating, orderId: order.id, recommendFailed: results.some((result) => result.error) } : null;
   };
 
   // Abre a janela, grava e confirma na tela. Resolve com { rating, orderId } ou null se a pessoa fechar.
   const ask = async (orderRef) => {
     if (!window.DokeChatDialog || !client()) return null;
+    const communities = await neighborCommunities().catch(() => []);
     const pending = window.DokeChatDialog.open({
       title: 'Avaliar o serviço',
       confirmText: 'Enviar avaliação',
       cancelText: 'Agora não',
       size: 'detail',
-      bodyHtml: formBody(),
+      bodyHtml: formBody(communities),
       busyText: 'Enviando...',
       errorText: 'Não foi possível enviar a avaliação. Confira a internet e tente novamente.',
       submit: (form) => save(orderRef, form),
@@ -101,7 +113,8 @@
         tags: Array.from(dialog.querySelectorAll('input[name="doke-review-tag"]:checked'), (input) => input.value),
         comment: dialog.querySelector('textarea').value.trim(),
         criteriaComments: Object.fromEntries(Array.from(dialog.querySelectorAll('[data-review-note]'), (input) => [input.dataset.reviewNote, input.value.trim()]).filter(([, value]) => value)),
-        anonymous: dialog.querySelector('[data-review-anonymous]').checked
+        anonymous: dialog.querySelector('[data-review-anonymous]').checked,
+        neighbors: Array.from(dialog.querySelectorAll('input[name="doke-review-neighbor"]:checked'), (input) => input.value)
       })
     });
     // O envio só é liberado depois de escolher a nota geral.
@@ -110,6 +123,8 @@
     const confirm = dialog.querySelector('[data-dialog-confirm]');
     confirm.disabled = true;
     dialog.addEventListener('change', () => {
+      const anonymous = dialog.querySelector('[data-review-anonymous]')?.checked;
+      dialog.querySelectorAll('[data-review-neighbor]').forEach((node) => { node.hidden = !!anonymous; });
       const rating = score(dialog, 'rating');
       if (!confirm.hasAttribute('aria-busy')) confirm.disabled = !rating;
       if (rating) dialog.querySelector('[data-review-score-label]').textContent = SCORE_LABELS[rating];
@@ -121,6 +136,7 @@
         confirmText: 'Fechar',
         cancelText: '',
         bodyHtml: '<p class="doke-chat-dialog__done" role="status"><span aria-hidden="true">✓</span> Obrigado! Sua avaliação já está no perfil do profissional.</p>'
+          + (sent.recommendFailed ? '<p class="doke-chat-dialog__empty" role="alert">A indicação aos vizinhos não foi registrada.</p>' : '')
       });
     }
     return sent;

@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/> <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
-<link href="assets/css/pages/comunidade-foundation.css?v=20261217-comunidades-v126" rel="stylesheet"/>
+<link href="assets/css/pages/comunidade-foundation.css?v=20261217-comunidades-v127" rel="stylesheet"/>
 <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
 <script defer="" src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
 <link href="assets/css/pages/comunidade-ui-foundation.css?v=20261213-no-hover-shadow-v1" rel="stylesheet"/>
@@ -441,6 +441,20 @@
 </div>
 </div>
 </section>
+<section class="community-room__neighbors" data-community-room-neighbors>
+<div class="community-neighbors">
+<h2 class="community-neighbors__title">Indicados pelos vizinhos</h2>
+<p class="community-neighbors__hint">Profissionais que moradores contrataram e escolheram indicar. Quem indicou não aparece.</p>
+<div class="community-neighbors__filters" data-community-neighbors-filters hidden></div>
+<ul class="community-neighbors__list" data-community-neighbors-list></ul>
+<div class="community-room__load" data-community-load="neighbors" hidden></div>
+<p class="community-neighbors__empty" data-community-neighbors-empty hidden>Nenhuma indicação ainda. Ao avaliar um serviço, você pode indicar o profissional aos vizinhos.</p>
+<p class="community-entry-feedback" data-community-neighbors-feedback hidden role="alert"></p>
+<div class="community-neighbors__actions">
+<button class="doke-btn doke-btn--ghost" data-community-neighbors-back type="button">Voltar às publicações</button>
+</div>
+</div>
+</section>
 <aside aria-label="Detalhes da comunidade" class="community-room__details" data-community-room-details id="community-room-details" hidden>
 <div class="community-room__details-header"><h2>Detalhes</h2><button aria-label="Fechar detalhes" class="doke-close-button doke-icon-btn doke-icon-btn--flat" data-community-room-details-close type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg></button></div>
 <p class="community-room__about" data-community-room-description hidden></p>
@@ -453,6 +467,7 @@
 <h3>Comunidade</h3>
 <button class="community-room__rules-link doke-btn doke-btn--ghost" data-community-open-rules type="button">Regras</button>
 <button class="community-room__rules-link doke-btn doke-btn--ghost" data-community-open-events type="button">Eventos</button>
+<button class="community-room__rules-link doke-btn doke-btn--ghost" data-community-open-neighbors hidden type="button">Indicados</button>
 </div>
 <div class="community-room__details-group" data-community-admin hidden>
 <h3>Administração</h3>
@@ -756,8 +771,8 @@
 <script defer="" src="assets/js/components/media-lightbox.js?v=20261219-lightbox-comunidade-v1"></script>
 <script defer="" src="assets/js/components/chat-audio-player.js?v=20261213-audio-button-v1"></script>
 <script defer="" src="assets/js/components/chat-message-menu.js?v=20261219-menu-reagir-v1"></script>
-<script defer="" src="assets/js/repositories/community-server-repository.js?v=20261219-comunidades-v25"></script>
-<script defer="" src="assets/js/pages/comunidade.js?v=20261217-comunidades-v126"></script>
+<script defer="" src="assets/js/repositories/community-server-repository.js?v=20261219-comunidades-v26"></script>
+<script defer="" src="assets/js/pages/comunidade.js?v=20261217-comunidades-v127"></script>
 <script defer="" src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
 <script defer="" src="assets/js/ui/mobile-drawer.js"></script>
 <script defer="" src="assets/js/ui/mobile-drawer-standard.js?v=20261216-admin-celular-v1"></script>

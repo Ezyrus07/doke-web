@@ -40,7 +40,7 @@ check(!/→|←/.test(html.slice(html.indexOf('data-community-room-rules'), html
 
 // CSS.
 const css2 = css.replace(/\/\*[\s\S]*?\*\//g, '');
-check(/\.community-room:is\(\[data-community-room-pane="rules"\], \[data-community-room-pane="channels"\], \[data-community-room-pane="roles"\], \[data-community-room-pane="reports"\], \[data-community-room-pane="log"\], \[data-community-room-pane="events"\]\) \.community-room__main \{\s*display: none;/.test(css2), 'com as regras abertas a lista de publicações e a caixa de escrever saem');
+check(/\.community-room:is\(\[data-community-room-pane="rules"\], \[data-community-room-pane="channels"\], \[data-community-room-pane="roles"\], \[data-community-room-pane="reports"\], \[data-community-room-pane="log"\], \[data-community-room-pane="events"\], \[data-community-room-pane="neighbors"\]\) \.community-room__main \{\s*display: none;/.test(css2), 'com as regras abertas a lista de publicações e a caixa de escrever saem');
 check(!/community-room__rules-link[^{}]*\{\s*display: none;\s*\}\s*\}/.test(css2) && !/community-rules__back[^{}]*\{\s*display: none/.test(css2), 'Ver regras e Voltar aparecem em qualquer largura');
 check(!/!important/.test(css2), 'sem !important');
 

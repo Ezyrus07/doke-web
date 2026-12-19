@@ -19,7 +19,7 @@ check(/private\.is_community_member\(v_community, uid\)/.test(sql), 'só membro 
 ['list_community_events', 'save_community_event', 'delete_community_event', 'attend_community_event'].forEach((name) => check(repo.includes(`call('${name}'`), `repositório sem ${name}`));
 check(/escapeHtml\(row\.title\)/.test(js) && /escapeHtml\(row\.description\)/.test(js), 'texto do evento é escapado');
 check(/window\.DokeDialog\?\.confirm\('O evento/.test(js), 'excluir pede confirmação');
-check(/:is\([^)]*\.community-room__events\) \{\s*display: none;/.test(css), 'a sala fica escondida até ser aberta');
+check(/:is\([^)]*\.community-room__events[^)]*\) \{\s*display: none;/.test(css), 'a sala fica escondida até ser aberta');
 check(!/em breve/.test(html.slice(html.indexOf('data-community-sidebar-events') - 200, html.indexOf('data-community-sidebar-events') + 200)), 'Eventos não diz mais "em breve"');
 
 if (failures.length) {

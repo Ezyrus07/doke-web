@@ -1148,9 +1148,10 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     find('[data-community-admin]').hidden = !(isOwner || moderator || seesLog);
     drawerRolesButton.hidden = !isOwner;
     drawerChannelsButton.hidden = !manager;
+    find('[data-community-open-neighbors]').hidden = !(state.room?.is_member && state.room.category === 'condominios');
     sidebarChannels?.setAttribute('aria-current', pane === 'channels' ? 'page' : 'false');
     const channel = currentChannel();
-    channelLabel.textContent = pane === 'rules' ? 'Regras' : pane === 'channels' ? 'Canais' : pane === 'roles' ? 'Cargos' : pane === 'reports' ? 'Denúncias' : pane === 'log' ? 'Registro' : pane === 'events' ? 'Eventos' : (channel?.name || 'Publicações');
+    channelLabel.textContent = pane === 'rules' ? 'Regras' : pane === 'channels' ? 'Canais' : pane === 'roles' ? 'Cargos' : pane === 'reports' ? 'Denúncias' : pane === 'log' ? 'Registro' : pane === 'events' ? 'Eventos' : pane === 'neighbors' ? 'Indicados' : (channel?.name || 'Publicações');
     // Só leitura: quem não gerencia vê o aviso no lugar da caixa de escrever. O servidor também recusa.
     const member = !!state.room?.is_member;
     const locked = !!channel?.read_only && !can('post_read_only');
@@ -1384,6 +1385,79 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     }
   }, { signal });
 
+  // Indicados pelos vizinhos (condomínio): o banco só entrega a membro e nunca diz quem indicou.
+  const neighborsList = roomNode('[data-community-neighbors-list]');
+  const neighborsEmpty = roomNode('[data-community-neighbors-empty]');
+  const neighborsFilters = roomNode('[data-community-neighbors-filters]');
+  const neighborsFeedback = roomNode('[data-community-neighbors-feedback]');
+  let neighborRows = [];
+  let neighborCategory = '';
+  let neighborsToken = 0;
+  function paintNeighbors() {
+    const categories = [...new Set(neighborRows.map((row) => row.category).filter(Boolean))];
+    if (!categories.includes(neighborCategory)) neighborCategory = '';
+    neighborsFilters.hidden = categories.length < 2;
+    neighborsFilters.innerHTML = ['', ...categories].map((value) => `<button class="doke-btn doke-filter-chip${value === neighborCategory ? ' is-active' : ''}" aria-pressed="${value === neighborCategory}" data-neighbor-filter="${escapeHtml(value)}" type="button">${escapeHtml(value || 'Todos')}</button>`).join('');
+    neighborsList.innerHTML = neighborRows.filter((row) => !neighborCategory || row.category === neighborCategory).map((row) => {
+      const facts = [row.category, row.rating ? `nota ${Number(row.rating).toLocaleString('pt-BR', { minimumFractionDigits: 1 })}` : '', `${row.neighbors} ${Number(row.neighbors) === 1 ? 'vizinho indica' : 'vizinhos indicam'}`].filter(Boolean).join(', ');
+      return `
+      <li class="community-neighbors__row" data-professional-id="${escapeHtml(row.professional_id)}">
+        <strong>${escapeHtml(row.name)}</strong>
+        <span>${escapeHtml(facts)}</span>
+        <div class="community-neighbors__actions">
+          <a class="doke-btn doke-btn--outline" href="perfil.html?id=${encodeURIComponent(row.professional_id)}">Ver perfil</a>
+          ${row.by_me ? '<button class="doke-btn doke-btn--ghost" data-neighbor-remove type="button">Retirar minha indicação</button>' : ''}
+        </div>
+      </li>`;
+    }).join('');
+    neighborsEmpty.hidden = neighborRows.length > 0;
+  }
+  async function loadNeighbors({ keep = false } = {}) {
+    const id = state.room?.id;
+    if (!id) return;
+    const token = ++neighborsToken;
+    if (!keep) {
+      neighborRows = [];
+      neighborCategory = '';
+      neighborsList.innerHTML = '';
+      neighborsFilters.hidden = true;
+      neighborsEmpty.hidden = true;
+      neighborsFeedback.hidden = true;
+      showLoad('neighbors', 'loading');
+    }
+    try {
+      const rows = await repository.recommendations(id);
+      if (token !== neighborsToken || state.room?.id !== id) return;
+      neighborRows = rows;
+      showLoad('neighbors');
+      paintNeighbors();
+    } catch (error) {
+      console.warn('[DokeCommunity] indicados', error);
+      if (token === neighborsToken && state.room?.id === id) showLoad('neighbors', 'error', 'Não foi possível carregar as indicações.');
+    }
+  }
+  neighborsFilters.addEventListener('click', (event) => {
+    const chip = event.target.closest('[data-neighbor-filter]');
+    if (!chip) return;
+    neighborCategory = chip.dataset.neighborFilter;
+    paintNeighbors();
+  }, { signal });
+  neighborsList.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-neighbor-remove]');
+    if (!button) return;
+    button.disabled = true;
+    try {
+      await repository.removeRecommendation(state.room.id, button.closest('[data-professional-id]').dataset.professionalId);
+      neighborsFeedback.hidden = true;
+      await loadNeighbors({ keep: true });
+    } catch (error) {
+      console.warn('[DokeCommunity] indicados', error);
+      neighborsFeedback.textContent = 'Não foi possível retirar agora. Tente novamente.';
+      neighborsFeedback.hidden = false;
+      button.disabled = false;
+    }
+  }, { signal });
+
   function setRoomPane(pane) {
     const rules = pane === 'rules';
     roomView.dataset.communityRoomPane = pane;
@@ -1394,6 +1468,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     if (pane === 'reports') { setDetails(false); setRoomFeedback(''); setReportsFeedback(''); }
     if (pane === 'log') { setDetails(false); setRoomFeedback(''); loadLog(); }
     if (pane === 'events') { setDetails(false); setRoomFeedback(''); loadEvents(); }
+    if (pane === 'neighbors') { setDetails(false); setRoomFeedback(''); loadNeighbors(); }
     if (!rules) return;
     setDetails(false);
     setRoomFeedback('');
@@ -1494,6 +1569,8 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   sidebarChannels?.addEventListener('click', () => setRoomPane('channels'), { signal });
   drawerReportsButton?.addEventListener('click', () => setRoomPane('reports'), { signal });
   find('[data-community-open-events]')?.addEventListener('click', () => setRoomPane('events'), { signal });
+  find('[data-community-open-neighbors]').addEventListener('click', () => setRoomPane('neighbors'), { signal });
+  roomNode('[data-community-neighbors-back]').addEventListener('click', () => setRoomPane('posts'), { signal });
   roomNode('[data-community-events-back]')?.addEventListener('click', () => setRoomPane('posts'), { signal });
   drawerLogButton?.addEventListener('click', () => setRoomPane('log'), { signal });
   roomNode('[data-community-log-back]')?.addEventListener('click', () => setRoomPane('posts'), { signal });
