@@ -1834,6 +1834,12 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   }, { signal });
 
   find('[data-community-sidebar-back]')?.addEventListener('click', () => closeRoom(), { signal });
+  find('[data-community-member-search-clear]')?.addEventListener('click', () => {
+    const input = roomNode('[data-community-member-search]');
+    input.value = '';
+    input.dispatchEvent(new Event('input'));
+    input.focus();
+  }, { signal });
   find('[data-community-member-search]')?.addEventListener('input', () => {
     window.clearTimeout(memberSearchTimer);
     memberSearchTimer = window.setTimeout(searchMembers, 350);

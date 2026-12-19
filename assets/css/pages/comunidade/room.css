@@ -99,6 +99,11 @@ body[data-page="comunidade"] .community-room__search .community-room__search-fie
 }
 
 /* Lupa, campo e fechar vêm da busca padrão (workspace-search), a mesma do Mensagens. */
+/* Nos membros o campo fica sempre à vista: o ✕ só aparece quando há o que limpar. */
+body[data-page="comunidade"] .community-room__members input:placeholder-shown + [data-community-member-search-clear] {
+  visibility: hidden;
+}
+
 body[data-page="comunidade"] .community-room__search-field svg {
   fill: none;
   stroke: currentColor;
