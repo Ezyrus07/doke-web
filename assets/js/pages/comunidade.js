@@ -669,7 +669,8 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   };
 
   const postImageHtml = (row) => (row.image_url
-    ? `<a class="community-room__image" href="${escapeHtml(row.image_url)}" rel="noopener" target="_blank"><img alt="Imagem da publicação" loading="lazy" src="${escapeHtml(row.image_url)}"></a>`
+    // O link escondido é o "Baixar imagem" do menu; o servidor manda o arquivo como download.
+    ? `<a class="community-room__image" href="${escapeHtml(row.image_url)}" rel="noopener" target="_blank"><img alt="Imagem da publicação" loading="lazy" src="${escapeHtml(row.image_url)}"></a><a data-community-post-download download hidden href="${escapeHtml(`${row.image_url}${row.image_url.includes('?') ? '&' : '?'}download=imagem`)}"></a>`
     : '');
 
   const closePostEdit = (form) => {
@@ -2198,16 +2199,17 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const POST_ACTIONS = [
     { id: 'like', label: 'Curtir', button: 'like' },
     { id: 'comment', label: 'Comentar', button: 'comments', icon: 'thread' },
+    { id: 'download', label: 'Baixar imagem', button: 'download' },
     { id: 'edit', label: 'Editar', button: 'edit' },
     { id: 'pin', label: 'Fixar', button: 'pin' },
     { id: 'report', label: 'Denunciar', button: 'report' },
     { id: 'remove', label: 'Apagar', button: 'remove' }
   ];
   const postButton = (post, id) => post.querySelector(`[data-community-post-${POST_ACTIONS.find((action) => action.id === id).button}]`);
-  // Curtir e Comentar ficam escondidos sem contagem, mas continuam valendo no menu.
+  // Curtir, Comentar e Baixar ficam escondidos no balão, mas continuam valendo no menu.
   const postCan = (post, id) => {
     const button = postButton(post, id);
-    return !!button && !button.disabled && (id === 'like' || id === 'comment' || !button.hidden);
+    return !!button && !button.disabled && (['like', 'comment', 'download'].includes(id) || !button.hidden);
   };
   const postMenu = window.DokeChatMenu?.create({
     id: 'community-post',
