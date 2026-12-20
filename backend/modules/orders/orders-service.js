@@ -268,6 +268,22 @@ async function declineOrder(context, actor, orderId) {
   }
   assertGenericCancellationAllowed(order);
   const fallback = byClient ? 'Pedido cancelado pelo cliente.' : 'Pedido recusado pelo profissional.';
+  if (context.body?.cancellationType === 'proposal_rejected') {
+    if (!byClient) throw forbidden('Somente o cliente vinculado pode recusar esta proposta.');
+    const reason = sanitizeText(context.body.reason || context.body.note, 500);
+    if (!reason) throw badRequest('Informe uma justificativa para recusar a proposta.');
+    if (typeof supabase.rpc !== 'function') throw unavailable('Recusa de proposta indisponível.');
+
+    const { data, error } = await supabase.rpc('reject_order_proposal_command', {
+      p_order_id: order.id,
+      p_note: reason
+    });
+    if (error) throw mapOrderDatabaseError(error);
+    const row = normalizeRpcOrderRow(data);
+    if (!row) throw conflict('A recusa da proposta não foi confirmada.');
+    return { order: normalizeOrder(row), status: 'cancelled', previousStatus: 'quoted' };
+  }
+
   const note = sanitizeText(context.body && (context.body.reason || context.body.note) || fallback, 500);
   return transitionOrder(supabase, order, actor, 'cancelled', note, 'decline');
 }

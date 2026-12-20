@@ -158,9 +158,42 @@ async function validateBackendBoundary() {
   );
 }
 
+async function validateProposalRejectionBoundary() {
+  const calls = [];
+  const actor = { id: 'client-proposal', role: 'client' };
+  const order = { id: 'quoted-order', client_id: actor.id, professional_id: 'provider-proposal', status: 'quoted' };
+  let approved = false;
+  const supabase = {
+    from(table) {
+      assert.strictEqual(table, 'orders');
+      return makeQuery({ data: order, error: null }, calls);
+    },
+    async rpc(name, args) {
+      calls.push(['rpc', name, args]);
+      if (name === 'reject_order_proposal_command' && approved) {
+        return { error: { message: 'DOKE_PROPOSAL_ALREADY_APPROVED', code: 'P0001' } };
+      }
+      return { data: { ...order, status: 'cancelled' } };
+    }
+  };
+  const body = { cancellationType: 'proposal_rejected', reason: 'Valor acima do esperado' };
+  const reject = () => backend.declineOrder({ supabase, body }, actor, order.id);
+
+  assert.strictEqual((await reject()).status, 'cancelled');
+  assert.deepStrictEqual(calls.find(([kind]) => kind === 'rpc'),
+    ['rpc', 'reject_order_proposal_command', { p_order_id: order.id, p_note: body.reason }]);
+
+  approved = true;
+  await assert.rejects(reject(), (error) => error.code === 'DOKE_PROPOSAL_ALREADY_APPROVED' && error.status === 409);
+  await backend.declineOrder({ supabase, body: { reason: 'Cancelar pedido' } }, actor, order.id);
+  assert.deepStrictEqual(calls.filter(([kind]) => kind === 'rpc').map(([, command]) => command),
+    ['reject_order_proposal_command', 'reject_order_proposal_command', 'transition_order_status']);
+}
+
 (async () => {
   await validateBrowserRepository();
   await validateBackendBoundary();
+  await validateProposalRejectionBoundary();
   console.log('ORD-A03 command boundary runtime tests passed.');
 })().catch((error) => {
   console.error(error);

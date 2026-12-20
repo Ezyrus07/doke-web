@@ -1906,6 +1906,12 @@ function extractIdempotencyKey(payload, options) {
           throw new Error('Somente o cliente vinculado pode recusar esta proposta.');
         }
 
+        if (order.proposalApprovedAt || order.proposalDecision?.approvedAt) {
+          var error = new Error('O cliente já aprovou uma versão deste pedido.');
+          error.code = 'DOKE_PROPOSAL_ALREADY_APPROVED';
+          throw error;
+        }
+
         return saveStatus(normalizedOrderId, 'cancelled', 'Proposta recusada', Object.assign({}, options, {
           reason: normalizedReason,
           proposalRejectedAt: order.proposalRejectedAt || nowIso(),
