@@ -1149,7 +1149,18 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-page .orders-ro
     column-gap: 24px;
   }
 
-  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__body > [data-detail-attachments-section] {
+  body:is(.orders-page-shell, .messages-page-shell) .doke-system-dialog__surface:has([data-detail-attachments-section]:not([hidden])) {
+    --doke-system-dialog-width: 960px;
+  }
+
+  body:is(.orders-page-shell, .messages-page-shell) .doke-system-dialog__surface:has([data-detail-attachments-section]:not([hidden])) > .doke-system-dialog__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-content: start;
+    column-gap: 24px;
+  }
+
+  body:is(.orders-page-shell, .messages-page-shell) :is(.orders-detail-drawer__body, .doke-system-dialog__body) > [data-detail-attachments-section] {
     grid-column: 2;
     grid-row: 1 / span 3;
     align-self: start;
@@ -1158,6 +1169,7 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-page .orders-ro
 }
 
 /* A foto ampliada aparece sozinha: o detalhe sai da frente e volta ao fechar. */
-html.is-media-lightbox-open [data-orders-detail-layer] {
+html.is-media-lightbox-open .orders-detail-layer,
+html.is-media-lightbox-open [data-orders-detail-page] > .doke-system-dialog__surface {
   visibility: hidden;
 }

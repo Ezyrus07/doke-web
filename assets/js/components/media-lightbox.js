@@ -99,6 +99,8 @@
     if (!items.length) return;
     activeIndex = Math.min(Math.max(Number(payload.index || 0), 0), items.length - 1);
     lastFocused = document.activeElement;
+    // Fora de uma janela modal aberta a foto ficaria por baixo dela e sem receber cliques.
+    ([...document.querySelectorAll('dialog:modal')].pop() || document.body).appendChild(root);
     render();
     root.classList.add('is-open');
     root.setAttribute('aria-hidden', 'false');
@@ -183,12 +185,17 @@
     });
   }, true);
 
-  document.addEventListener('keydown', (event) => {
+  // Antes de todos: o Esc fecha só a foto, não a janela que está atrás.
+  window.addEventListener('keydown', (event) => {
     if (!root?.classList.contains('is-open')) return;
-    if (event.key === 'Escape') close();
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+    }
     if (event.key === 'ArrowLeft') go(-1);
     if (event.key === 'ArrowRight') go(1);
-  });
+  }, true);
 
   window.DokeMediaLightbox = { open, close };
 })();
