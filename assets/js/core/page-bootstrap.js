@@ -148,7 +148,7 @@
     await loadScript(assetUrl('assets/js/services/auth-password-authority.js'), function () {
       return auth.passwordAuthority && auth.passwordAuthority.version === 'AUTH-A05';
     }, 'password-authority');
-    await loadScript(assetUrl('assets/js/pages/settings-password.js?v=20261219-atalhos-v1'), function () {
+    await loadScript(assetUrl('assets/js/pages/settings-password.js?v=20261219-abas-v1'), function () {
       return Boolean(root.DokeSettingsPassword && typeof root.DokeSettingsPassword.bind === 'function');
     }, 'settings-password');
     root.DokeSettingsPassword.bind();

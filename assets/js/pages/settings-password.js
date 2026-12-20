@@ -158,8 +158,6 @@
     if (!button) return [];
 
     button.dataset.settingsChangePassword = '';
-    const description = passwordRow.querySelector('p');
-    if (description) description.textContent = 'Confirme sua senha atual para alterar a credencial e encerrar outras sessões.';
     return [button];
   };
 
@@ -303,7 +301,7 @@
     button.type = 'button';
     button.className = danger
       ? 'settings-action settings-action--danger doke-btn doke-btn--danger'
-      : 'settings-action settings-action--secondary doke-btn doke-btn--ghost';
+      : 'settings-action settings-action--secondary doke-btn doke-btn--tonal';
     button.dataset.settingsSessionAction = scope;
     button.textContent = label;
     row.append(copy, button);

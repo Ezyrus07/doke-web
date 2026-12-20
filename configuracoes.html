@@ -11,7 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2" defer></script>
-  <link rel="stylesheet" href="assets/css/pages/configuracoes-foundation.css?v=20261219-perfil-v1">
+  <link rel="stylesheet" href="assets/css/pages/configuracoes-foundation.css?v=20261219-abas-v1">
   <link rel="stylesheet" href="assets/css/components/search/workspace-search.css?v=20261204-workspace-anatomy-v1">
 <script>document.documentElement.classList.add('doke-mobile-shell-pending');</script>
     <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3" defer></script>
@@ -194,33 +194,26 @@
                   <header class="settings-card__header doke-settings-surface__header">
                     <div>
                       <h1 id="settings-security-title">Segurança</h1>
-                      <p>Proteja sua conta, revise acessos e controle autenticação.</p>
                     </div>
                   </header>
                   <div class="settings-card__body settings-card__body--compact doke-settings-surface__body">
                     <section class="settings-content-section" aria-labelledby="settings-security-access-title">
-                      <header class="settings-content-section__header">
-                        <h2 id="settings-security-access-title">Acesso e autenticação</h2>
-                        <p>Reforce a entrada na conta e acompanhe tentativas de acesso importantes.</p>
-                      </header>
+                      <h2 class="sr-only" id="settings-security-access-title">Acesso e autenticação</h2>
                       <div class="settings-rows" aria-label="Opções de acesso e autenticação">
                         <div class="settings-list-item">
-                          <div><h2>Senha</h2><p>Altere a senha usada para entrar na sua conta.</p></div>
-                          <button class="settings-action settings-action--secondary doke-btn doke-btn--ghost" type="button">Alterar senha</button>
+                          <div><h2>Senha</h2></div>
+                          <button class="settings-action settings-action--secondary doke-btn doke-btn--tonal" type="button">Alterar senha</button>
                         </div>
-                        <div class="settings-list-item"><div><h2>Autenticação em duas etapas</h2><p>A ativação por aqui ainda está indisponível.</p></div></div>
-                        <div class="settings-list-item"><div><h2>Alertas de login</h2><p>Os alertas de novos acessos ainda estão indisponíveis.</p></div></div>
+                        <div class="settings-list-item"><div><h2>Autenticação em duas etapas</h2><p>Ainda indisponível.</p></div></div>
+                        <div class="settings-list-item"><div><h2>Alertas de login</h2><p>Ainda indisponíveis.</p></div></div>
                       </div>
                     </section>
                     <section class="settings-content-section" aria-labelledby="settings-security-session-title">
-                      <header class="settings-content-section__header">
-                        <h2 id="settings-security-session-title">Dispositivo atual</h2>
-                        <p>Revise a sessão ativa e encerre o acesso quando necessário.</p>
-                      </header>
-                      <div class="settings-list-item settings-list-item--emphasis">
+                      <h2 class="sr-only" id="settings-security-session-title">Dispositivo atual</h2>
+                      <div class="settings-rows"><div class="settings-list-item">
                         <div><h2>Sessão atual</h2><p><span data-settings-session-summary>Consultando sua sessão…</span><br><span data-settings-session-meta></span></p></div>
-                        <button class="settings-action settings-action--secondary doke-btn doke-btn--ghost" type="button" data-settings-sign-out>Encerrar sessão</button>
-                      </div>
+                        <button class="settings-action settings-action--secondary doke-btn doke-btn--tonal" type="button" data-settings-sign-out>Encerrar sessão</button>
+                      </div></div>
                     </section>
                   </div>
                 </article>
@@ -230,13 +223,13 @@
               <section class="settings-panel" data-settings-panel="professional" data-settings-professional-panel aria-labelledby="settings-professional-title" hidden>
                 <article class="settings-card doke-settings-surface">
                   <header class="settings-card__header doke-settings-surface__header">
-                    <div><h1 id="settings-professional-title">Perfil profissional</h1><p>Atualize os dados apresentados aos clientes ou acompanhe a verificação da sua identidade.</p></div>
+                    <div><h1 id="settings-professional-title">Perfil profissional</h1></div>
                   </header>
                   <div class="settings-card__body settings-card__body--compact doke-settings-surface__body">
                     <div class="settings-rows">
                       <div class="settings-list-item">
-                        <div><h2>Dados do perfil</h2><p>Edite seu nome, especialidades, apresentação e região de atendimento.</p></div>
-                        <a class="settings-action doke-btn doke-btn--primary" href="perfil-profissional.html">Abrir perfil profissional</a>
+                        <div><h2>Dados do perfil</h2><p>Nome, especialidades, apresentação e região.</p></div>
+                        <a class="settings-action doke-btn doke-btn--tonal" href="perfil-profissional.html">Abrir perfil profissional</a>
                       </div>
                       <div class="settings-list-item">
                         <div><h2>Verificação de identidade</h2><p data-settings-verification-copy role="status">Consultando o status da verificação…</p></div>
@@ -251,13 +244,13 @@
               <section class="settings-panel" data-settings-panel="availability" data-settings-professional-panel aria-labelledby="settings-availability-title" hidden>
                 <article class="settings-card doke-settings-surface">
                   <header class="settings-card__header doke-settings-surface__header">
-                    <div><h1 id="settings-availability-title">Disponibilidade</h1><p>Cada anúncio tem sua própria agenda de atendimento.</p></div>
+                    <div><h1 id="settings-availability-title">Disponibilidade</h1></div>
                   </header>
                   <div class="settings-card__body settings-card__body--compact doke-settings-surface__body">
                     <div class="settings-rows">
                       <div class="settings-list-item">
                         <div><h2>Horários por anúncio</h2><p data-settings-availability-copy role="status">Consultando seus anúncios…</p></div>
-                        <a class="settings-action doke-btn doke-btn--primary" href="perfil-profissional.html#profile-ads" data-settings-availability-link>Gerenciar anúncios</a>
+                        <a class="settings-action doke-btn doke-btn--tonal" href="perfil-profissional.html#profile-ads" data-settings-availability-link>Gerenciar anúncios</a>
                       </div>
                     </div>
                   </div>
@@ -269,7 +262,7 @@
               <section class="settings-panel" data-settings-panel="shortcuts" aria-labelledby="settings-shortcuts-title" hidden>
                 <article class="settings-card doke-settings-surface">
                   <header class="settings-card__header doke-settings-surface__header">
-                    <div><h1 id="settings-shortcuts-title">Atalhos</h1><p>Carteira, alertas e suporte têm página própria.</p></div>
+                    <div><h1 id="settings-shortcuts-title">Atalhos</h1></div>
                   </header>
                   <div class="settings-card__body settings-card__body--compact doke-settings-surface__body">
                     <div class="settings-rows">
@@ -295,14 +288,11 @@
                   <header class="settings-card__header doke-settings-surface__header">
                     <div>
                       <h1 id="settings-privacy-title">Privacidade</h1>
-                      <p>Escolha se você aparece na busca e peça a exclusão da conta.</p>
                     </div>
                   </header>
                   <div class="settings-card__body settings-card__body--compact doke-settings-surface__body">
                     <section class="settings-content-section" aria-labelledby="settings-privacy-visibility-title">
-                      <header class="settings-content-section__header">
-                        <h2 id="settings-privacy-visibility-title">Descoberta do perfil</h2>
-                      </header>
+                      <h2 class="sr-only" id="settings-privacy-visibility-title">Descoberta do perfil</h2>
                       <div class="settings-list-item">
                         <div><h2>Aparecer na busca</h2><p>Desligado, seus anúncios saem da busca e das listas. Pedidos e conversas continuam.</p></div>
                         <label class="doke-switch"><input class="doke-switch__input" type="checkbox" data-settings-searchable aria-label="Aparecer na busca"><span class="doke-switch__track"></span></label>
@@ -311,7 +301,7 @@
                     </section>
                     <section class="settings-danger-zone" aria-labelledby="settings-danger-title">
                       <div><h2 id="settings-danger-title">Exclusão da conta</h2><p>Peça por um chamado: a equipe confirma com você antes de excluir.</p></div>
-                      <a class="settings-action settings-action--secondary doke-btn doke-btn--ghost" href="ajuda.html?pedido=excluir-conta">Pedir exclusão</a>
+                      <a class="settings-action settings-action--secondary doke-btn doke-btn--tonal" href="ajuda.html?pedido=excluir-conta">Pedir exclusão</a>
                     </section>
                   </div>
                 </article>
@@ -364,7 +354,7 @@
     <script src="assets/js/core/dom.js?v=20260501-stage31-domain-services" defer></script>
     <script src="assets/js/core/events.js?v=20260501-stage31-domain-services" defer></script>
     <script src="assets/js/core/view-state.js?v=20260501-stage31-domain-services" defer></script>
-    <script src="assets/js/core/page-bootstrap.js?v=20261219-atalhos-v1" defer></script>
+    <script src="assets/js/core/page-bootstrap.js?v=20261219-abas-v1" defer></script>
     <script src="assets/js/controllers/page-controller-registry.js?v=20261214-marca-v2" defer></script>
     <script src="assets/js/controllers/configuracoes-controller.js?v=20260501-stage31-domain-services" defer></script>
     <script src="assets/js/controllers/controller-bootstrap.js?v=20260501-stage32-runtime-flags" defer></script>

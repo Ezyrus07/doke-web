@@ -992,3 +992,6 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-media-editor .s
 body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-form-grid { align-items: start; }
 body[data-page="configuracoes"].doke-settings-redesign .settings-field .doke-field__hint { font-weight: 400; }
 
+
+/* O botão de excluir não quebra em duas linhas ao lado do texto. */
+body[data-page="configuracoes"].doke-settings-redesign .settings-danger-zone > .settings-action { flex: none; white-space: nowrap; }
