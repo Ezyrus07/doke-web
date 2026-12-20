@@ -121,8 +121,12 @@
       };
     };
 
+    // Na edição, nada é guardado antes de o anúncio carregar: apagaria o rascunho.
+    let draftReady = !editMode;
+    const scheduleSave = () => { if (draftReady && !publishCompleted) store.schedule(serialize, 180); };
+
     const save = () => {
-      if (publishCompleted) return null;
+      if (publishCompleted || !draftReady) return null;
       try { return store.write(serialize()); } catch (_) { return null; }
     };
 
@@ -217,8 +221,28 @@
       }).catch(() => {});
     };
 
-    const restore = () => {
-      const draft = store.read();
+    const showRestoredNotice = () => {
+      if (form.querySelector('[data-draft-restored]')) return;
+      const notice = document.createElement('p');
+      notice.className = 'doke-system-dialog__message';
+      notice.dataset.draftRestored = '';
+      notice.setAttribute('role', 'status');
+      notice.textContent = 'Recuperamos o que você ainda não tinha enviado. Fotos precisam ser escolhidas de novo. ';
+      const discard = document.createElement('button');
+      discard.type = 'button';
+      discard.className = 'doke-btn doke-btn--ghost doke-btn--sm';
+      discard.textContent = 'Descartar';
+      discard.addEventListener('click', () => {
+        publishCompleted = true;
+        store.cancel();
+        store.clear();
+        window.location.reload();
+      });
+      notice.appendChild(discard);
+      form.prepend(notice);
+    };
+
+    const restore = (draft = store.read()) => {
       if (!draft) return null;
       Object.entries(draft.values || {}).forEach(([name, value]) => {
         const fields = [...form.querySelectorAll(`[name="${CSS.escape(name)}"]`)];
@@ -486,7 +510,21 @@
           return services.getOwnedReviewDraft(editId).then((draft) => draft || services.getById?.(editId));
         }
         return services?.getById?.(editId);
-      }).then(populateExisting).catch((error) => {
+      }).then((service) => {
+        // Lido antes de preencher: o preenchimento dispara os eventos de digitação.
+        const pending = store.read();
+        populateExisting(service);
+        const published = JSON.stringify(serialize().values);
+        if (pending && JSON.stringify(pending.values) !== published) {
+          restore(pending);
+          try { window.DokeServiceQuoteTemplateBuilder?.load?.(JSON.parse(pending.values.quoteTemplateJson)); } catch (_) {}
+          readAvailabilityHours();
+          syncPriceMode();
+          showRestoredNotice();
+        }
+        draftReady = true;
+        return service;
+      }).catch((error) => {
         existingImagesResolved = true;
         renderExistingMedia();
         setState('error', { error });
@@ -495,12 +533,12 @@
       });
     }
 
-    form.addEventListener('input', () => store.schedule(serialize, 180));
+    form.addEventListener('input', () => scheduleSave());
     form.addEventListener('change', (event) => {
       if (event.target.matches('[data-availability-day]')) syncAvailabilityRow(event.target);
       if (event.target.matches('[data-availability-day], [data-availability-custom], [data-availability-template-start], [data-availability-template-end]')) syncAvailabilityHours();
       if (event.target.matches('[name="priceType"]')) syncPriceMode();
-      store.schedule(serialize, 180);
+      scheduleSave();
     });
     root.addEventListener('click', (event) => {
       const primaryButton = event.target.closest('[data-existing-media-primary]');
@@ -523,13 +561,14 @@
         return;
       }
       if (event.target.closest('[data-availability-apply]')) markWeekdays();
-      if (event.target.closest('[data-post-check], [data-segment], [data-step-target], [data-step-next], [data-step-back]')) store.schedule(serialize, 180);
+      if (event.target.closest('[data-post-check], [data-segment], [data-step-target], [data-step-next], [data-step-back]')) scheduleSave();
       if (event.target.closest('[data-segment="priceType"]')) window.setTimeout(syncPriceMode, 0);
     });
     window.addEventListener('beforeunload', save);
 
     root.querySelectorAll('[data-availability-day]').forEach((checkbox) => syncAvailabilityRow(checkbox));
     const draft = editMode ? null : restore();
+    if (draft && Object.values(draft.values || {}).some((value) => String(value).trim())) showRestoredNotice();
     if (!editMode) {
       readAvailabilityHours();
       prefillFromProfile();
