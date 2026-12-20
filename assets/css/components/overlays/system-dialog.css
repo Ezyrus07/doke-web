@@ -198,3 +198,12 @@ body.doke-system-dialog-open {
     padding-block-start: calc(env(safe-area-inset-top, 0px) + 12px);
   }
 }
+
+/* Janela esperando: o carregamento e o texto ficam no meio. */
+.doke-system-dialog__surface > .doke-loading-spinner {
+  justify-self: center;
+}
+
+.doke-system-dialog__surface > .doke-loading-spinner:not([hidden]) ~ .doke-system-dialog__message {
+  text-align: center;
+}
