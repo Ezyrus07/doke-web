@@ -1,0 +1,49 @@
+/* Janela de ajuste de imagem (assets/js/components/image-crop.js). */
+.image-crop__stage {
+  display: grid;
+  place-items: center;
+  height: min(46vh, 360px);
+  overflow: hidden;
+  border-radius: 14px;
+  background: #0f172a;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.image-crop__stage.is-moving {
+  cursor: grabbing;
+}
+
+.image-crop__stage canvas {
+  display: block;
+  max-width: 100%;
+  max-height: min(46vh, 360px);
+}
+
+.image-crop__stage--round canvas {
+  border-radius: 50%;
+}
+
+.image-crop__ratios {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.image-crop__ratios [aria-pressed="true"] {
+  background: #1f5d92;
+  color: #fff;
+}
+
+.image-crop__tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.image-crop__tools input[type="range"] {
+  flex: 1;
+  accent-color: #1f5d92;
+}

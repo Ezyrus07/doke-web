@@ -1,4 +1,10 @@
 /* Global shell interactions: sidebar, theme, auth avatar/profile menu and internal routing. */
+// Ajuste de foto e capa: vale em qualquer página, também depois da navegação interna.
+if (!document.querySelector('script[src*="components/image-crop.js"]')) {
+  const cropScript = document.createElement('script');
+  cropScript.src = 'assets/js/components/image-crop.js?v=20261220-recorte-v1';
+  document.head.appendChild(cropScript);
+}
 const body = document.body;
 const navigationLifecycle = window.DokeNavigationLifecycle || window.Doke?.navigationLifecycle || null;
 try {
