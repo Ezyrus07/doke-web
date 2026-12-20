@@ -38,7 +38,6 @@ const novidadesHtml = read('novidades.html');
   classAttrContains(ajudaHtml, baseClass, ['content-surface'], 'ajuda.html');
 });
 
-classAttrContains(novidadesHtml, 'news-card', ['content-surface'], 'novidades.html');
 
 requireIncludes('assets/js/pages/ajuda.js', "help-empty-state content-surface", 'Generated help empty state must consume content-surface');
 requireIncludes('assets/css/pages/internal-shell.css', '../components/internal/surface-contract.css', 'Flow/internal foundation must keep loading the internal surface contract');

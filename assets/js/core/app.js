@@ -1037,7 +1037,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   "/pedidos.html": ["assets/js/pages/pedidos.js"],
   "/mensagens.html": ["assets/js/components/chat-composer-tools.js?v=20261219-mais-v1", "assets/js/pages/mensagens.js?v=20261219-perfil-v1"],
   "/notificacoes.html": ["assets/js/pages/notificacoes.js"],
-  "/novidades.html": ["assets/js/pages/novidades.js"],
+  "/novidades.html": ["assets/js/components/platform-news.js?v=20261219-novidades-v1", "assets/js/pages/novidades.js?v=20261219-novidades-v1"],
   "/ajuda.html": ["assets/js/ui/system-dialog.js?v=20261216-comentarios-v1", "assets/js/components/support-tickets.js?v=20261219-aviso-v1", "assets/js/pages/ajuda.js?v=20261219-ajuda-v3"],
   "/carteira.html": ["assets/js/pages/carteira.js?v=20261214-marca-v2"],
   "/admin.html": ["assets/js/ui/admin-view-tabs.js?v=20261219-abas-v1", "assets/js/ui/system-dialog.js?v=20261216-comentarios-v1", "assets/js/pages/admin-publication-reports.js?v=20261219-abas-v1", "assets/js/components/support-tickets.js?v=20261219-aviso-v1", "assets/js/pages/admin-support-tickets.js?v=20261219-aviso-v1", "assets/js/pages/admin.js?v=20261217-tres-visuais-v1"],

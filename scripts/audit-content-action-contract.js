@@ -89,7 +89,6 @@ if (!/\.\.\/components\/buttons\.css/.test(flowFoundation)) {
 
 requireClasses('ajuda.html', 'help-support-card__primary', ['doke-btn', 'doke-btn--primary', 'doke-btn--block']);
 requireClasses('ajuda.html', 'help-support-card__secondary', ['doke-btn', 'doke-btn--tonal', 'doke-btn--block']);
-requireClasses('novidades.html', 'news-load-more', ['doke-btn', 'doke-btn--ghost', 'doke-btn--pill']);
 
 forbidPageActionAnatomy('assets/css/pages/ajuda.css', [
   '.help-support-card__primary',

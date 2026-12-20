@@ -145,7 +145,6 @@ function assertImports() {
   }
 }
 
-assertConsumers('novidades.html', 'news-kicker', ['doke-chip', 'doke-chip--content'], 9);
 
 
 assertPageCssDoesNotOwnMetaAnatomy('assets/css/pages/novidades.css', [

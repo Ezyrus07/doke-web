@@ -111,6 +111,7 @@
 
 .news-card p {
   margin: 0;
+  white-space: pre-line;
   color: #687d97;
   line-height: 1.55;
   font-size: 0.92rem;
@@ -177,10 +178,6 @@
   }
 
   .news-card p {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
     font-size: 0.88rem;
   }
 }

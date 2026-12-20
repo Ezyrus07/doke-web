@@ -109,6 +109,7 @@
               <button class="doke-btn doke-filter-chip" data-admin-tab="support" type="button" aria-pressed="false">
                 <span>Chamados</span><strong class="admin-panel__count" data-admin-stat="support" hidden>0</strong>
               </button>
+              <button class="doke-btn doke-filter-chip" data-admin-tab="news" type="button" aria-pressed="false" hidden><span>Novidades</span></button>
             </div>
               <div class="admin-main">
                   <section class="admin-panel admin-panel--service-reviews" aria-labelledby="admin-service-reviews-title" data-admin-list="services">
@@ -185,6 +186,16 @@
                       </div>
                     </div>
                     <div class="admin-list" data-admin-support aria-live="polite"></div>
+                  </section>
+
+                  <section class="admin-panel" aria-labelledby="admin-news-title" data-admin-list="news">
+                    <div class="admin-panel__header">
+                      <div>
+                        <h2 class="admin-panel__title" id="admin-news-title">Novidades</h2>
+                      </div>
+                      <button class="doke-btn doke-btn--sm doke-btn--primary" type="button" data-admin-news-create hidden>Nova novidade</button>
+                    </div>
+                    <div class="admin-list" data-admin-news></div>
                   </section>
 
                   <section class="admin-panel" aria-labelledby="admin-audit-title" data-admin-list="audit">
@@ -308,6 +319,9 @@
   <script defer src="assets/js/pages/admin-publication-reports.js?v=20261219-abas-v1"></script>
   <script src="assets/js/components/support-tickets.js?v=20261219-aviso-v1" defer></script>
   <script src="assets/js/pages/admin-support-tickets.js?v=20261219-aviso-v1" defer></script>
+  <script src="assets/js/components/doke-lite-select.js?v=20261219-avisos-v2" defer></script>
+  <script src="assets/js/components/platform-news.js?v=20261219-novidades-v1" defer></script>
+  <script src="assets/js/pages/admin-news.js?v=20261219-novidades-v1" defer></script>
   <script defer src="assets/js/pages/admin.js?v=20261217-tres-visuais-v1"></script>
   <script defer src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
   <script defer src="assets/js/ui/mobile-drawer-standard.js?v=20261216-admin-celular-v1"></script>

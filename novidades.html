@@ -12,7 +12,7 @@
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
 
-  <link rel="stylesheet" href="assets/css/pages/novidades-foundation.css?v=20261219-limpa-v1">
+  <link rel="stylesheet" href="assets/css/pages/novidades-foundation.css?v=20261219-novidades-v1">
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
  <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20261213-janela-padrao-v3">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
@@ -119,84 +119,8 @@
             <div class="news-layout">
               <div class="news-layout__main">
 
-                <div class="news-grid" data-news-grid>
-                  <article class="news-card content-surface news-card--update" data-news-card data-news-category="update">
-                    <div class="news-card__body">
-                      <span class="news-kicker doke-chip doke-chip--content">Atualizações</span>
-                      <h3>Melhorias nos cards de serviços</h3>
-                      <p>Deixamos os cards mais rápidos, intuitivos e com novas informações úteis.</p>
-                      <time datetime="2024-05-15">15 de mai. de 2024</time>
-                    </div>
-                  </article>
-                  <article class="news-card content-surface news-card--community" data-news-card data-news-category="community">
-                    <div class="news-card__body">
-                      <span class="news-kicker doke-chip doke-chip--content">Comunidade</span>
-                      <h3>Nova experiência de comunidade</h3>
-                      <p>Fóruns e grupos com layout renovado para facilitar a troca de ideias e conexões.</p>
-                      <time datetime="2024-05-10">10 de mai. de 2024</time>
-                    </div>
-                  </article>
-                  <article class="news-card content-surface news-card--notifications" data-news-card data-news-category="update">
-                    <div class="news-card__body">
-                      <span class="news-kicker doke-chip doke-chip--content">Atualizações</span>
-                      <h3>Atualização de notificações</h3>
-                      <p>Mais controle para escolher o que e como você deseja ser notificado.</p>
-                      <time datetime="2024-05-08">08 de mai. de 2024</time>
-                    </div>
-                  </article>
-                  <article class="news-card content-surface news-card--security" data-news-card data-news-category="security">
-                    <div class="news-card__body">
-                      <span class="news-kicker news-kicker--security doke-chip doke-chip--content doke-chip--success">Segurança</span>
-                      <h3>Segurança da conta reforçada</h3>
-                      <p>Ativamos novas camadas de proteção para manter seus dados ainda mais seguros.</p>
-                      <time datetime="2024-05-02">02 de mai. de 2024</time>
-                    </div>
-                  </article>
-                  <article class="news-card content-surface news-card--announcement" data-news-card data-news-category="announcement">
-                    <div class="news-card__body">
-                      <span class="news-kicker doke-chip doke-chip--content">Comunicados</span>
-                      <h3>Manutenção programada</h3>
-                      <p>Informamos que no dia 18/05 haverá manutenção das 02h às 06h (BRT).</p>
-                      <time datetime="2024-05-01">01 de mai. de 2024</time>
-                    </div>
-                  </article>
-                  <article class="news-card content-surface news-card--pro" data-news-card data-news-category="update">
-                    <div class="news-card__body">
-                      <span class="news-kicker doke-chip doke-chip--content">Atualizações</span>
-                      <h3>Novos recursos para profissionais</h3>
-                      <p>Ferramentas exclusivas para ajudar você a gerenciar e crescer seu negócio.</p>
-                      <time datetime="2024-04-28">28 de abr. de 2024</time>
-                    </div>
-                  </article>
-                  <article class="news-card content-surface news-card--community is-extra" data-news-card data-news-category="community" hidden>
-                    <div class="news-card__body">
-                      <span class="news-kicker doke-chip doke-chip--content">Comunidade</span>
-                      <h3>Novos guias para boas interações</h3>
-                      <p>Publicamos orientações rápidas para tornar as trocas nas comunidades mais saudáveis.</p>
-                      <time datetime="2024-04-22">22 de abr. de 2024</time>
-                    </div>
-                  </article>
-                  <article class="news-card content-surface news-card--security is-extra" data-news-card data-news-category="security" hidden>
-                    <div class="news-card__body">
-                      <span class="news-kicker news-kicker--security doke-chip doke-chip--content doke-chip--success">Segurança</span>
-                      <h3>Dicas para proteger sua conta</h3>
-                      <p>Ative senha forte, valide seus acessos e revise permissões de dispositivos com frequência.</p>
-                      <time datetime="2024-04-18">18 de abr. de 2024</time>
-                    </div>
-                  </article>
-                  <article class="news-card content-surface news-card--announcement is-extra" data-news-card data-news-category="announcement" hidden>
-                    <div class="news-card__body">
-                      <span class="news-kicker doke-chip doke-chip--content">Comunicados</span>
-                      <h3>Nova página de novidades no ar</h3>
-                      <p>Criamos um espaço central para acompanhar melhorias, comunicados e lançamentos da Kontrat.</p>
-                      <time datetime="2024-04-16">16 de abr. de 2024</time>
-                    </div>
-                  </article>
-                </div>
-
-                <button class="news-load-more doke-btn doke-btn--ghost doke-btn--pill" type="button" data-news-load-more>
-                  <span>Carregar mais</span>
-                </button>
+                <div class="news-grid" data-news-grid></div>
+                <p class="doke-empty-state" data-news-empty role="status" hidden></p>
               </div>
 
             </div>
@@ -226,7 +150,8 @@
   <script src="assets/js/core/stable-shell-router.js?v=20261215-admin-workspace-v1" defer></script>
   <script src="assets/js/core/experience-runtime.js?v=20260712-news-experience-v1" defer></script>
   <script src="assets/js/pages/news-experience.js?v=20260712-news-experience-v1" defer></script>
-  <script src="assets/js/pages/novidades.js?v=20261219-limpa-v1" defer></script>
+  <script src="assets/js/components/platform-news.js?v=20261219-novidades-v1" defer></script>
+  <script src="assets/js/pages/novidades.js?v=20261219-novidades-v1" defer></script>
   <script src="assets/js/ui/mobile-drawer-standard.js?v=20261216-admin-celular-v1" defer></script>
   <script src="assets/js/ui/mobile-interaction-standard.js?v=20260428-v1" defer></script>
   <script src="assets/js/ui/mobile-overlay-system.js?v=20260428-v1" defer></script>
