@@ -259,7 +259,7 @@
         const image = /^image\//.test(attachment.type || '');
         const preview = image ? `<img src="${escapeHtml(url)}" alt="${name}" loading="lazy">` : FILE_ICON;
         return `
-          <a class="orders-detail-attachment orders-detail-attachment--${image ? 'image' : 'file'}" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">
+          <a class="orders-detail-attachment orders-detail-attachment--${image ? 'image' : 'file'}" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"${image ? ` data-media-lightbox data-media-src="${escapeHtml(url)}" data-media-alt="${name}"` : ''}>
             ${preview}
             <span>${name}</span>
           </a>
