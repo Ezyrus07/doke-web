@@ -95,10 +95,15 @@
 
     async function remove(row) {
       if (!await root.DokeDialog.confirm('O certificado e a foto saem do perfil.', { title: 'Apagar certificado?', confirmLabel: 'Apagar' })) return;
-      // A foto primeiro: assim não sobra arquivo sem registro.
-      const file = await api.storage.from(bucket).remove([pathOf(row)]);
-      const result = file.error ? file : await api.from(table).delete().eq('id', row.id);
+      // Retire o registro antes de remover a foto vinculada.
+      const result = await api.from(table).delete().eq('id', row.id);
       if (result.error) { status.textContent = 'Não foi possível apagar. Tente novamente.'; return; }
+      try {
+        const file = await api.storage.from(bucket).remove([pathOf(row)]);
+        if (file.error) console.warn('[DokeCertificates:removeFile]', file.error);
+      } catch (error) {
+        console.warn('[DokeCertificates:removeFile]', error);
+      }
       load();
     }
 
