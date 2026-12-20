@@ -588,11 +588,6 @@
     });
   }
 
-  // Só a contagem, para o card: não assina endereços.
-  function countOrderFiles(orderId) {
-    return listOrderEntries(orderId).then(function (found) { return found.items.length; });
-  }
-
   function listOrderFiles(orderId) {
     return listOrderEntries(orderId).then(function (found) {
       return Promise.all(found.items.map(function (file, index) {
@@ -662,7 +657,6 @@
     validateFiles: validateFiles,
     uploadOrderFiles: function (orderId, files, options) { return uploadFiles('order', orderId, files, options); },
     listOrderFiles: listOrderFiles,
-    countOrderFiles: countOrderFiles,
     uploadConversationFiles: function (conversationId, files, options) { return uploadFiles('conversation', conversationId, files, options); },
     syncPendingOrder: function (orderId, attachments) { return syncPending('order', orderId, attachments); },
     syncPendingConversation: function (conversationId, attachments) { return syncPending('conversation', conversationId, attachments); },

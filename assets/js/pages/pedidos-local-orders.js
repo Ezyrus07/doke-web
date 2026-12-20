@@ -364,11 +364,6 @@
     };
   }
 
-  function getAttachmentsCount(order) {
-    return Array.isArray(order && order.attachments) ? order.attachments.length : 0;
-  }
-
-
   function getCardBadgeLabel(order) {
     var status = normalizeStatusToken(order && order.status || 'pending');
     if (order && order.smartBadge) return order.smartBadge;
@@ -507,25 +502,6 @@
   }
 
 
-  // No servidor o pedido não guarda a lista: a contagem vem da pasta, uma vez por carregamento.
-  var fileCounts = new Map();
-  function showFileCount(card, order) {
-    var repository = Doke.repositories && Doke.repositories.attachments;
-    if (getAttachmentsCount(order) || !repository || !repository.countOrderFiles) return;
-    var id = String(order.id);
-    if (!fileCounts.has(id)) fileCounts.set(id, repository.countOrderFiles(id));
-    fileCounts.get(id).then(function (count) {
-      var facts = card.querySelector('.order-card__facts');
-      if (!count || !facts) return;
-      var fact = document.createElement('span');
-      fact.textContent = count + (count === 1 ? ' anexo' : ' anexos');
-      facts.appendChild(fact);
-    }).catch(function () {
-      // Sem a contagem o card continua válido; os detalhes mostram o erro.
-      fileCounts.delete(id);
-    });
-  }
-
   function createOrderCard(order) {
     var id = escapeHtml(order.id);
     var status = escapeHtml(order.status || 'pending');
@@ -567,7 +543,6 @@
     var serviceImage = getServiceImage(order);
     var schedulePresentation = getSchedulePresentation(order);
     var serviceSchedule = escapeHtml(schedulePresentation.label);
-    var attachmentsCount = getAttachmentsCount(order);
     var serviceHref = order.serviceId ? 'detalhe-anuncio.html?id=' + encodeURIComponent(order.serviceId) : '';
     // O cartão só mostra endereço e data que alguém informou de verdade.
     var rawLocation = order.location || order.locationTitle || '';
@@ -677,24 +652,16 @@
           <div class="order-card__service-copy">
             <h2><button class="order-card__title" type="button" data-order-open="details">${title}</button></h2>
             ${cardValue ? `<p class="order-card__value">${cardValue}</p>` : ''}
-            <div class="order-card__facts" aria-label="Resumo do pedido">
-              ${showSchedule ? `<span data-order-schedule-authority="${escapeHtml(schedulePresentation.authority)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4m10-4v4M3 10h18"></path></svg>${serviceSchedule}</span>` : ''}
-              ${attachmentsCount ? `<span>${attachmentsCount} ${attachmentsCount === 1 ? 'anexo' : 'anexos'}</span>` : ''}
+            ${showSchedule ? `<div class="order-card__facts" aria-label="Resumo do pedido"><span data-order-schedule-authority="${escapeHtml(schedulePresentation.authority)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4m10-4v4M3 10h18"></path></svg>${serviceSchedule}</span></div>` : ''}
+            <div class="order-card__identity">
+              <span class="order-card__avatar doke-avatar">${avatarContent}</span>
+              <span class="order-card__identity-copy">
+                <p class="order-card__subtitle"><strong>${provider}</strong></p>
+                ${location ? `<span class="order-card__location">${location}</span>` : ''}
+              </span>
             </div>
           </div>
         </div>
-        <div class="order-card__identity">
-          <span class="order-card__avatar doke-avatar">${avatarContent}</span>
-          <span class="order-card__identity-copy">
-            <p class="order-card__subtitle"><strong>${provider}</strong></p>
-            ${location ? `<span class="order-card__location">${location}</span>` : ''}
-          </span>
-        </div>
-        ${disputePresentation ? `
-        <div class="order-card__dispute-note" data-order-dispute-state="${escapeHtml(disputePresentation.state)}">
-          <strong>${escapeHtml(disputePresentation.title)}</strong>
-          <span>${escapeHtml(disputePresentation.text)}</span>
-        </div>` : ``}
       </div>
       ${actions ? `<div class="order-card__actions">${actions}</div>` : ''}
       ${(walletTransaction && walletTransaction.id) || canCancelBeforePayment || canRemoveFromList ? `
@@ -796,7 +763,6 @@
         card.querySelectorAll('button').forEach(function (button) { button.disabled = true; });
       }
       list.insertBefore(card, list.firstElementChild);
-      showFileCount(card, order);
     });
 
     renderedAuthority = presentationAuthority(user);

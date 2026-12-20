@@ -2622,54 +2622,6 @@ body.orders-page-shell .order-card__status-dot--disputed {
   box-shadow: 0 0 0 4px rgba(173, 98, 24, 0.12);
 }
 
-body.orders-page-shell .order-card__dispute-note {
-  display: grid;
-  gap: 4px;
-  margin-top: 12px;
-  padding: 12px 14px;
-  border: 1px solid rgba(173, 98, 24, 0.16);
-  border-radius: var(--radius-base);
-  background: var(--color-warning-soft);
-  color: #59350f;
-}
-
-body.orders-page-shell .order-card__dispute-note strong {
-  color: #6d3f12;
-  font-size: 0.84rem;
-  line-height: 1.2;
-}
-
-body.orders-page-shell .order-card__dispute-note span {
-  color: #7b552e;
-  font-size: 0.78rem;
-  line-height: 1.35;
-}
-
-body.orders-page-shell .order-card__dispute-note[data-order-dispute-state="resolvida"] {
-  border-color: rgba(41, 143, 127, 0.16);
-  background: var(--color-bg-soft);
-  color: #205f55;
-}
-
-body.orders-page-shell .order-card__dispute-note[data-order-dispute-state="resolvida"] strong,
-body.orders-page-shell .order-card__dispute-note[data-order-dispute-state="resolvida"] span {
-  color: #205f55;
-}
-
-body.orders-page-shell .order-card__dispute-note[data-order-dispute-state="reembolsado"] {
-  border-color: rgba(132, 74, 44, 0.16);
-  background: var(--color-danger-soft);
-  color: #6b3d27;
-}
-
-@media (max-width: 640px) {
-  body.orders-page-shell .order-card__dispute-note {
-    margin-top: 10px;
-    padding: 10px 12px;
-    border-radius: var(--radius-sm);
-  }
-}
-
 /* Sprint 8C.1 order action overflow
    Responsibility: keep order cards limited to primary/secondary actions; issue reports live under more options. */
 body.orders-page-shell .orders-list .order-card__actions--with-menu {

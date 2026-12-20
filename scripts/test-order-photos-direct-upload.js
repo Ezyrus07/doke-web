@@ -42,8 +42,6 @@ const photo = { name: 'sala.jpg', type: 'image/jpeg', size: 10 };
   assert.strictEqual(listed.map(item => item.name).join(), 'Foto 1,Documento 2');
   assert(listed.every(item => item.url.startsWith('https://x.test/orders/' + ORDER)));
 
-  assert.strictEqual(await load().repo.countOrderFiles(ORDER), 2);
-  assert.strictEqual(await load({ denied: true }).repo.countOrderFiles(ORDER), 0);
   await assert.rejects(load({ failUpload: true }).repo.uploadOrderFiles(ORDER, [photo]), /Não foi possível enviar/);
   await assert.rejects(load().repo.uploadOrderFiles(ORDER, [{ name: 'v.mp4', type: 'video/mp4', size: 10 }]), /foto/);
   await assert.rejects(load().repo.uploadOrderFiles('ped-local', [photo]));
