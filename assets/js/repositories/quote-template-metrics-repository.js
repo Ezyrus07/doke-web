@@ -6,6 +6,8 @@
 
   var APPLICATIONS_TABLE = 'quote_template_application_events';
   var FUNNEL_EVENTS_TABLE = 'quote_template_funnel_events';
+  var UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
   function text(value, maxLength) {
     return String(value || '').trim().slice(0, maxLength || 200);
   }
@@ -71,11 +73,10 @@
   function resolveRemoteService(client, serviceRef) {
     var raw = text(serviceRef, 180);
     if (!client || !raw) return Promise.resolve(null);
-    var uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
     var query = client.from('services')
       .select('id,external_id,professional_id,status,moderation_status')
       .limit(1);
-    query = uuidPattern.test(raw)
+    query = UUID_PATTERN.test(raw)
       ? query.or('id.eq.' + raw + ',external_id.eq.' + raw)
       : query.eq('external_id', raw);
     return Promise.resolve(query.maybeSingle()).then(function (result) {
@@ -144,6 +145,9 @@
       var visitorKey = text(input.visitorKey, 180);
       if (!sessionKey || !visitorKey) return { recorded: false, reason: 'session-missing' };
       var eventKey = text(input.eventKey, 220) || makeKey('quote-' + type);
+      var orderExternalId = text(input.orderExternalId, 180);
+      // The Orders API returns a UUID in the reference also used by older orders.
+      var orderId = text(input.orderId, 80) || (UUID_PATTERN.test(orderExternalId) ? orderExternalId : null);
       var payload = {
         service_id: service.id,
         professional_id: service.professional_id,
@@ -162,8 +166,8 @@
         answered_question_count: integer(input.answeredQuestionCount, 0, 10),
         last_question_id: text(input.lastQuestionId, 100) || null,
         last_question_label: text(input.lastQuestionLabel, 140) || null,
-        order_id: text(input.orderId, 80) || null,
-        order_external_id: text(input.orderExternalId, 180) || null
+        order_id: orderId,
+        order_external_id: orderExternalId || null
       };
       // Visitors cannot read funnel events, so ON CONFLICT would be rejected by RLS.
       return Promise.resolve(client.from(FUNNEL_EVENTS_TABLE).insert(payload)).then(function (result) {

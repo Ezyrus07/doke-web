@@ -1446,7 +1446,9 @@ function extractIdempotencyKey(payload, options) {
       return findConversationForOrder(orderId).then(function (conversation) {
         if (!conversation || !conversation.id) return { order: order };
         return services.messages.sendMessage(conversation.id, {
-          type: 'text', body: summary, text: summary, orderId: orderId, senderId: actor.id || '', mine: true, author: 'Você'
+          // The canonical quoted event already notifies the client.
+          type: 'text', body: summary, text: summary, orderId: orderId, senderId: actor.id || '', mine: true, author: 'Você',
+          deferSideEffects: true
         }).then(function (message) {
           return { order: order, message: message, conversationId: conversation.id };
         });
