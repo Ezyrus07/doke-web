@@ -6,7 +6,7 @@ const cards = read('assets/js/pages/pedidos-local-orders.js');
 const detail = read('assets/js/pages/pedidos/orders-details.js');
 const repo = read('assets/js/repositories/orders-repository.js');
 
-assert.doesNotMatch(cards, /<span>Ver detalhes<\/span>/);
+assert.match(cards, /data-order-open="details"><span>Ver detalhes<\/span>/);
 assert.match(cards, /<h2><button class="order-card__title" type="button" data-order-open="details">/);
 assert.doesNotMatch(cards, /renderOrderPath|Materiais a alinhar|Escopo enviado pelo orçamento/);
 assert.match(cards, /article\.dataset\.pathStep = String\(pathStep\)/);
