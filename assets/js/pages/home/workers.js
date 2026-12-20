@@ -288,7 +288,7 @@ window.DokeHomeWorkers = (() => {
     closer.focus({ preventScroll: true });
   }
 
-  // Preenche as fileiras de vídeos da página; sem vídeo nenhum, a seção não aparece.
+  // Preenche as fileiras de vídeos da página; com menos de dois vídeos, a seção não aparece.
   async function render() {
     const publications = window.KontratPublications;
     if (!publications) return;
@@ -303,7 +303,7 @@ window.DokeHomeWorkers = (() => {
         const authors = await people(posts);
         if (!list.isConnected) continue;
         list.replaceChildren(...posts.map(post => card(post, posts, authors)));
-        section.toggleAttribute('data-home-posts-empty', !posts.length);
+        section.toggleAttribute('data-home-posts-empty', posts.length < 2);
         list.dataset.workerPosts = 'ready';
       } catch {
         delete list.dataset.workerPosts;

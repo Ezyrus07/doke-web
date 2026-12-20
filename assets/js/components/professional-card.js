@@ -28,7 +28,7 @@
     }
     article.querySelector('.professional-showcase-card__avatar-wrap').append(avatar);
     article.querySelector('h3').textContent = name;
-    article.querySelector('.professional-showcase-card__summary').textContent = person.display_name;
+    article.querySelector('.professional-showcase-card__summary').textContent = '';
     article.querySelector('.professional-showcase-card__role').textContent = [person.city, person.state].filter(Boolean).join(', ');
     article.querySelector('a').href = 'perfil.html?id=' + encodeURIComponent(person.user_id);
     return article;
