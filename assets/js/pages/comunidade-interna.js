@@ -549,15 +549,7 @@
       extractPeopleFromPayload(payload, addCandidate);
     });
 
-    var membersList = Array.prototype.slice.call(unique.values());
-    if (!membersList.length && currentIsOwner) {
-      var ownerFallback = normalizeCommunityMember(Object.assign({}, currentProfile, {
-        role: 'owner',
-        source: 'account'
-      }));
-      if (ownerFallback) membersList.push(ownerFallback);
-    }
-    return membersList;
+    return Array.from(unique.values());
   }
 
   function normalizeIdentityKey(value) {
