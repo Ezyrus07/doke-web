@@ -48,7 +48,7 @@
       input.required = true;
       input.minLength = action === 'Perguntar' ? 3 : 1;
       input.maxLength = maxLength;
-      input.rows = 2;
+      input.rows = 1;
       input.value = value || '';
       input.placeholder = label;
       input.setAttribute('aria-label', label);
@@ -65,7 +65,7 @@
     }
 
     function textButton(label, onClick) {
-      const button = node('button', 'doke-btn doke-btn--tonal doke-btn--sm', label);
+      const button = node('button', 'doke-btn doke-btn--ghost doke-btn--sm', label);
       button.type = 'button';
       button.addEventListener('click', onClick);
       return button;
@@ -77,24 +77,35 @@
       catch (error) { status.textContent = error.message; }
     }
 
-    function card(row) {
+    // Foto de quem perguntou, do perfil público; sem foto ficam as iniciais.
+    async function photosOf(rows) {
+      const names = [...new Set(rows.map((row) => row.asker).filter(Boolean))];
+      if (!names.length) return new Map();
+      const { data } = await client.from('user_profiles').select('username, avatar_url').in('username', names);
+      return new Map((data || []).map((person) => [person.username, person.avatar_url]));
+    }
+
+    function card(row, photos) {
       const item = node('article', 'profile-surface-card profile-questions__item');
-      item.append(node('strong', '', row.question),
-        node('small', '', (row.mine ? 'Você' : row.asker ? '@' + row.asker : 'Usuário') + ' · '
-          + new Date(row.created_at).toLocaleDateString('pt-BR')));
-      if (row.answer) item.append(node('p', '', row.answer));
-      else if (!owner) item.append(node('small', 'profile-questions__pending', 'Aguardando resposta'));
+      const body = node('div', 'profile-questions__body');
+      const head = node('div', 'profile-questions__head');
+      head.append(node('small', '', (row.mine ? 'Você' : row.asker ? '@' + row.asker : 'Usuário') + ' · '
+        + new Date(row.created_at).toLocaleDateString('pt-BR')
+        + (!row.answer && !owner ? ' · Aguardando resposta' : '')));
+      body.append(head, node('strong', '', row.question));
+      if (row.answer) body.append(node('p', '', row.answer));
 
       const actions = node('div', 'profile-questions__actions');
       const answerForm = () => composer('Sua resposta', 'Responder', 1000, row.answer,
         (text) => call('answer_profile_question', { p_id: row.id, p_answer: text }));
-      if (owner && !row.answer) item.append(answerForm());
+      if (owner && !row.answer) body.append(answerForm());
       if (owner && row.answer) {
-        const edit = textButton('Editar resposta', () => { edit.remove(); item.insertBefore(answerForm(), actions); });
+        const edit = textButton('Editar', () => { edit.remove(); body.append(answerForm()); });
         actions.append(edit);
       }
       if (owner || (row.mine && !row.answer)) actions.append(textButton('Apagar', () => remove(row)));
-      if (actions.childElementCount) item.append(actions);
+      if (actions.childElementCount) head.append(actions);
+      item.append(root.DokeCommentPanel.avatar({ name: row.asker || 'Usuário', avatar: photos.get(row.asker) }), body);
       return item;
     }
 
@@ -102,7 +113,8 @@
       try {
         const rows = await call('list_profile_questions', { p_professional_id: ownerId }) || [];
         status.textContent = '';
-        list.replaceChildren(...rows.map(card));
+        const photos = await photosOf(rows);
+        list.replaceChildren(...rows.map((row) => card(row, photos)));
         empty.hidden = rows.length > 0;
         empty.replaceChildren(node('h3', '', owner ? 'Nenhuma pergunta recebida' : 'Nenhuma pergunta ainda'),
           node('p', '', owner ? 'Perguntas feitas por clientes aparecem aqui para você responder.'
