@@ -44,9 +44,11 @@ begin
       where u.id = p_professional_id and u.status = 'active' and u.role = 'professional') then
     raise exception 'DOKE_QUESTION_NOT_ALLOWED' using errcode = '42501'; end if;
   -- Uma pessoa não enche o perfil: até 3 perguntas sem resposta por profissional.
+  -- As apagadas no último dia contam, senão apagar e perguntar de novo dispararia avisos sem fim.
   perform pg_advisory_xact_lock(hashtextextended(v_me::text || p_professional_id::text, 0));
   if (select count(*) from public.profile_questions q where q.asker_id = v_me and q.professional_id = p_professional_id
-        and q.answer is null and q.removed_at is null) >= 3 then
+        and q.answer is null
+        and (q.removed_at is null or q.created_at > now() - interval '1 day')) >= 3 then
     raise exception 'DOKE_QUESTION_LIMIT' using errcode = '54000'; end if;
   insert into public.profile_questions (professional_id, asker_id, question)
   values (p_professional_id, v_me, btrim(coalesce(p_question, ''))) returning id into v_id;
