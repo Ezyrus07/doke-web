@@ -1,9 +1,9 @@
 # Meta 1 — Jornada principal
 
-**Validação parcial.** A interface criou o pedido com uma conta de cliente real do Auth local. A tela Pedidos do profissional falhou antes do aceite. O teste SQL de controle passou da criação à avaliação.
+**Bloqueada na criação do pedido pela interface.** Nesta rodada, apliquei apenas as migrations 156, 20260729201000, 20260731123000 e 20261215233000 em um banco local descartável. Confirmei a presença das três colunas que faltavam em Pedidos e o login das duas contas de teste.
 
-- **Interface.** Cliente e profissional entraram em sessões separadas. O cliente solicitou orçamento na página do anúncio e o pedido foi gravado como `requested`. No perfil profissional, `GET /orders` retornou HTTP 500 e PostgreSQL `42703` por falta de `orders.service_version_id`. A consulta também exige `service_snapshot` e `schedule_reservation_id`, ausentes nas duas bases locais inspecionadas. As colunas vêm das migrations `156_order_service_snapshot_authority.sql` e `20260731123000_sched_a03_reservation_authority.sql`, fora do escopo autorizado para esta rodada.
-- **Controle SQL.** Os comandos do banco executaram pedido, aceite, proposta, aprovação, PIX sandbox de R$ 125,00, solicitação de conclusão, aprovação e avaliação publicada de cinco estrelas. A aprovação liberou R$ 118,75 na Carteira após a taxa. O teste inseriu a conversa como dado de apoio e reverteu a transação.
-- **Ambiente.** Somente `20260729201000` e `20261215233000` foram aplicadas à cópia descartável. A interface apontou para Auth, REST e API locais. O transporte de teste ligava a tela financeira ao sandbox interno e restringia a autorização financeira ao banco descartável. A interface parou antes de usar esse transporte. Os serviços temporários e o banco foram removidos.
-- **Pendente.** Validar pela interface o aceite, a proposta, o PIX de teste, a conclusão, a aprovação e a avaliação em uma base compatível com a API. A rodada não inclui integração externa de pagamento nem staging.
-- **Entrega.** Somente este relatório mudou. Nenhum arquivo removido, impacto visual zero e lista para Claude sem itens. `git diff --check` passou. Para desfazer o registro, reverta o commit do relatório.
+Ao enviar a solicitação de orçamento pela interface, a API respondeu HTTP 500. O PostgreSQL registrou `42883` na função de gatilho `private.canonicalize_order_service_snapshot()`, criada pela 156. A declaração chama `pg_catalog.coalesce(text, unknown)`; `COALESCE` é uma expressão SQL e não pode ser chamada com esse prefixo. O banco confirmou zero pedidos e zero pagamentos. A migration 157 já substitui a função e corrige o uso de `COALESCE`; a aplicação dela está pendente de autorização.
+
+Aceite, proposta, PIX de teste, conclusão, aprovação e avaliação ficaram sem execução pela interface. Na rodada anterior, essas etapas passaram no controle SQL com uma conversa sintética. A criação na interface também passou naquela rodada, antes da 156.
+
+O banco e os serviços temporários foram descartados. Somente este relatório foi alterado, sem remoção de arquivos ou impacto visual. `git diff --check` passou. Para rollback do registro, reverta o commit do relatório.
