@@ -51,6 +51,26 @@
   object-fit: cover;
 }
 
+/* Mesmo movimento do cartão de worker: sobe de leve e a imagem aproxima.
+   O cartão de vídeo já vem com o seu; o esqueleto não reage. */
+@media (hover: hover) and (pointer: fine) {
+  .profile-portfolio-post:not(.profile-portfolio-post--video, .profile-portfolio-post--loading) {
+    transition: var(--doke-interaction-transition);
+  }
+
+  .profile-portfolio-post__cover img {
+    transition: transform 260ms ease;
+  }
+
+  .profile-portfolio-post:not(.profile-portfolio-post--video, .profile-portfolio-post--loading):is(:hover, :focus-within) {
+    transform: var(--doke-interaction-lift-card);
+  }
+
+  .profile-portfolio-post:is(:hover, :focus-within) .profile-portfolio-post__cover img {
+    transform: scale(1.05);
+  }
+}
+
 .profile-portfolio-post--loading .profile-portfolio-post__cover {
   height: auto;
   cursor: default;
