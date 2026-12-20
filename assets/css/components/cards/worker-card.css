@@ -53,8 +53,8 @@
   outline-offset: 3px;
 }
 
-.video-card > :not(.video-card__poster):not(.video-card__preview),
-.doke-worker-card > :not(.video-card__poster):not(.video-card__preview) {
+.video-card > :not(.video-card__poster):not(.video-card__preview):not(.video-card__loading),
+.doke-worker-card > :not(.video-card__poster):not(.video-card__preview):not(.video-card__loading) {
   display: none;
 }
 

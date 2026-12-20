@@ -27,6 +27,15 @@ window.DokeHomeWorkers = (() => {
 
   const nameOf = (authors, post) => authors.get(post.professional_id)?.name || 'Profissional';
 
+  const shimmer = () => element('span', 'doke-skeleton-line video-card__loading');
+
+  function skeleton() {
+    const article = element('article', 'video-card doke-card doke-worker-card doke-media-card');
+    article.setAttribute('aria-hidden', 'true');
+    article.append(shimmer());
+    return article;
+  }
+
   function card(post, posts, authors) {
     const article = element('article', 'video-card doke-card doke-worker-card doke-media-card');
     article.dataset.workerId = post.id;
@@ -38,7 +47,15 @@ window.DokeHomeWorkers = (() => {
     const poster = element('img', 'video-card__poster');
     poster.alt = '';
     poster.loading = 'lazy';
-    if (post.photo) poster.src = post.photo;
+    // O carregamento cobre o cartão até a capa chegar (ou falhar).
+    let loading = null;
+    if (post.photo) {
+      loading = shimmer();
+      const reveal = () => loading.remove();
+      poster.addEventListener('load', reveal, { once: true });
+      poster.addEventListener('error', reveal, { once: true });
+      poster.src = post.photo;
+    }
     const preview = element('video', 'video-card__preview');
     preview.muted = preview.loop = preview.playsInline = true;
     preview.preload = 'none';
@@ -53,6 +70,7 @@ window.DokeHomeWorkers = (() => {
     identity.append(avatar, text);
     content.append(identity);
     article.append(preview, poster, content);
+    if (loading) article.append(loading);
 
     const play = () => {
       if (!preview.src) preview.src = post.video;
@@ -296,8 +314,8 @@ window.DokeHomeWorkers = (() => {
       if (list.dataset.workerPosts) continue;
       list.dataset.workerPosts = 'loading';
       const section = list.closest('section');
-      list.replaceChildren();
-      section.setAttribute('data-home-posts-empty', '');
+      list.replaceChildren(...Array.from({ length: 4 }, skeleton));
+      section.removeAttribute('data-home-posts-empty');
       try {
         const posts = await publications.load(12, undefined, { video: true });
         const authors = await people(posts);
@@ -306,6 +324,9 @@ window.DokeHomeWorkers = (() => {
         section.toggleAttribute('data-home-posts-empty', !posts.length);
         list.dataset.workerPosts = 'ready';
       } catch {
+        // Sem resposta do servidor a seção some; a próxima visita tenta de novo.
+        list.replaceChildren();
+        section.setAttribute('data-home-posts-empty', '');
         delete list.dataset.workerPosts;
       }
     }

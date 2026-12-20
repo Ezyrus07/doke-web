@@ -148,6 +148,16 @@
   block-size: 28px;
 }
 
+/* Vídeo carregando: cobre o cartão, no formato dele. */
+.doke-worker-card > .video-card__loading {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: inherit;
+}
+
 .short-videos[data-home-posts-empty],
 .home-publications[data-home-posts-empty] {
   display: none;
