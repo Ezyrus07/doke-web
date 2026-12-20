@@ -291,6 +291,8 @@
     if (!target) return;
     const saved = Array.isArray(order.attachments) ? order.attachments : [];
     const orderId = String(order.id || '');
+    // A lista atualiza e redesenha o mesmo pedido: as fotos já carregadas ficam, sem piscar.
+    if (target.dataset.orderId === orderId && target.querySelector('.orders-detail-attachment')) return;
     target.dataset.orderId = orderId;
     const repository = window.Doke?.repositories?.attachments;
     const loading = !saved.length && Boolean(repository?.listOrderFiles);
@@ -629,7 +631,14 @@
   };
 
   const close = (options = {}) => {
-    if (ns.detailRoute?.isActive()) return ns.detailRoute.back();
+    if (ns.detailRoute?.isActive()) {
+      // A janela some na hora; a volta do endereço termina a limpeza logo depois.
+      const page = document.querySelector('[data-orders-detail-page]');
+      const back = ns.detailRoute.back();
+      if (page?.open) page.close();
+      presentedCard = null;
+      return back;
+    }
     const layer = document.querySelector('[data-orders-detail-layer]');
     if (!layer) return Promise.resolve();
 

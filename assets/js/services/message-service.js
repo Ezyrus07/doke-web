@@ -515,7 +515,9 @@
     options = options || {};
     var actor = options.actor || getCurrentUser();
     var notificationsService = services.notifications;
-    if (!message || !notificationsService || typeof notificationsService.createMessageReceived !== 'function') {
+    // Persisted messages already produce a recipient notification in the database.
+    if (!message || requiresServerOwnedCommands() || shouldUseMessagesApi() ||
+        !notificationsService || typeof notificationsService.createMessageReceived !== 'function') {
       return message ? dispatchMessageSent(conversationId, message) : Promise.resolve(message);
     }
 
