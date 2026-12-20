@@ -57,15 +57,43 @@
   min-width: 0;
 }
 
+/* Janela no meio da tela, com o fundo escurecido. */
 .more-filters.more-filters--section[data-more-filters-panel] {
-  position: absolute;
-  inset-block-start: calc(100% + 10px);
-  inset-inline-end: 0;
-  z-index: 45;
-  width: min(720px, calc(100vw - 48px));
-  max-height: min(72vh, 620px);
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  z-index: 1700;
+  width: min(640px, calc(100vw - 48px));
+  height: fit-content;
+  max-height: min(86vh, 720px);
   overflow: auto;
+  overscroll-behavior: contain;
   box-sizing: border-box;
+  background: #fff;
+  box-shadow: 0 0 0 100vmax rgba(15, 23, 42, 0.45);
+}
+
+.more-filters.more-filters--section[data-more-filters-panel] .more-filters__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px 12px;
+}
+
+/* Filtro que os anúncios ainda não informam fica fora da janela. */
+.more-filters.more-filters--section[data-more-filters-panel] :is(.filter-chip[data-more-services-unsupported], .filter-field:has([data-more-services-unsupported])) {
+  display: none;
+}
+
+.more-filters.more-filters--section[data-more-filters-panel] > .more-filters__actions {
+  position: sticky;
+  inset-block-end: -22px;
+  margin-block-end: -22px;
+  padding-block: 12px 22px;
+  background: #fff;
+}
+
+body.home-index-shell .more-services[data-more-services-nothing-new="true"] {
+  display: none;
 }
 
 @media (max-width: 768px) {

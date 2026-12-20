@@ -349,6 +349,9 @@
     syncTabs(region, snapshot);
     syncDraftUi(binding.filterScope, snapshot.draftFilters);
     updateListState(region, snapshot);
+    // Sem filtro e sem nada além dos destaques, a seção só diria que está vazia.
+    region.dataset.moreServicesNothingNew = String(
+      snapshot.intent === 'for-you' && !snapshot.activeFilterCount && !snapshot.resultCount);
 
     var loadHost = region.querySelector('[data-more-services-load-host]');
     var loadButton = region.querySelector(LOAD_SELECTOR);
