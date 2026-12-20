@@ -564,7 +564,7 @@
     var viewerTurn = !disputePresentation && needsViewer(normalizedOrderStatus, professionalView, completion, normalizeStatusToken(order.completionStatus || ''));
     var dotClass = 'order-card__status-dot--' + getDisputeStatusClass(disputePresentation, order.status);
 
-    // Só aparece botão quando há algo a fazer: o toque no cartão já abre o detalhe.
+    // Ver detalhes sempre aparece; os outros botões só quando há algo a fazer.
     var actions = (disputePresentation
       ? '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-open="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-5 3V11.5A7.5 7.5 0 0 1 10.5 4h3a7.5 7.5 0 0 1 7.5 7.5Z"></path></svg><span>Conversa</span></button>'
       : [
@@ -573,7 +573,8 @@
           canApproveProposal ? '<button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-open="chat"><span>Pagar proposta</span></button>' : '',
           canRejectProposal ? '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-reject-proposal="' + id + '"><span>Recusar</span></button>' : '',
           renderCompletionAction(order, professionalView)
-        ].join(''));
+        ].join('')) +
+      '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-open="details"><span>Ver detalhes</span></button>';
 
     var article = document.createElement('article');
     article.className = 'order-card doke-selectable-card doke-card doke-order-card';
@@ -663,7 +664,7 @@
           </div>
         </div>
       </div>
-      ${actions ? `<div class="order-card__actions">${actions}</div>` : ''}
+      <div class="order-card__actions">${actions}</div>
       ${(walletTransaction && walletTransaction.id) || canCancelBeforePayment || canRemoveFromList ? `
       <div class="order-card__support-actions" aria-label="Ações secundárias do pedido">
         ${canCancelBeforePayment ? `<button class="order-card__support-action order-card__support-action--warning" type="button" data-order-cancel-before-payment="${id}">
