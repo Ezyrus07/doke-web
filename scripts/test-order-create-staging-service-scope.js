@@ -40,12 +40,14 @@ assert.equal(api.config.hasServiceClientConfig, false);
 for (const other of listRoutes().filter(item => item.name !== route.name)) {
   assert.equal(api.createServiceSupabaseClient(other, client), null);
 }
-for (const actor of [undefined, { ...client, authenticated: false }, { ...client, status: 'suspended' }, { ...client, role: 'professional' }]) {
+for (const actor of [undefined, { ...client, authenticated: false }, { ...client, status: 'suspended' }, { ...client, role: 'support' }]) {
   assert.equal(api.createServiceSupabaseClient(route, actor), null);
 }
 assert.deepEqual(keys, []);
 assert.equal(api.createServiceSupabaseClient(route, client).key, 'service-test');
 assert.deepEqual(keys, ['service-test']);
+assert.equal(api.createServiceSupabaseClient(route, { ...client, role: 'professional' }).key, 'service-test');
+assert.deepEqual([...route.allowedRoles], ['client', 'professional']);
 
 const decisions = ['orders.accept', 'orders.quote'].map(name => listRoutes().find(item => item.name === name));
 const professional = { ...client, role: 'professional' };

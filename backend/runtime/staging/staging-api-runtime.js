@@ -26,7 +26,8 @@ function createStagingApiRuntime(options) {
   function createServiceSupabaseClient(route, actor) {
     const orderCreateAllowed = config.hasOrderCreateServiceClientConfig
       && route && route.name === 'orders.create'
-      && actor && actor.authenticated === true && actor.role === 'client' && actor.status === 'active';
+      // Conta profissional também contrata; o banco recusa o pedido no próprio anúncio.
+      && actor && actor.authenticated === true && ['client', 'professional'].includes(actor.role) && actor.status === 'active';
     // Accept and quote only need the service client for idempotency and audit;
     // the order itself still changes through the user's own session.
     const orderDecisionAllowed = config.hasOrderDecisionServiceClientConfig
