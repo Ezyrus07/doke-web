@@ -1973,7 +1973,7 @@
         script.addEventListener('error', () => resolve(null), { once: true });
 
         if (!existingScript) {
-          script.src = 'assets/js/components/doke-lite-select.js?v=20261213-carjanela-v1';
+          script.src = 'assets/js/components/doke-lite-select.js?v=20261219-avisos-v2';
           script.defer = true;
           document.body.appendChild(script);
           return;

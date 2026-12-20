@@ -124,12 +124,12 @@
     const copy = settingsRoot.querySelector('[data-settings-browser-alerts]');
     if (!copy) return;
     const status = typeof window.Notification === 'function' ? window.Notification.permission : 'unsupported';
+    // Com a permissão dada, ou ainda não pedida, não há o que avisar.
     copy.textContent = ({
-      granted: 'Este navegador permite notificações da Kontrat.',
       denied: 'Este navegador bloqueia as notificações da Kontrat.',
-      default: 'A permissão de notificações ainda não foi definida neste navegador.',
       unsupported: 'Este navegador não disponibiliza notificações para o site.'
     })[status] || '';
+    copy.hidden = !copy.textContent;
   };
 
   // Preferências de aviso: a política de entrega guarda por conta, neste aparelho.
@@ -141,10 +141,16 @@
     panel.querySelectorAll('[data-notification-pref]').forEach((input) => { input.checked = prefs[input.dataset.notificationPref] !== false; });
     panel.querySelector('[data-notification-priority-min]').value = prefs.priorityMin || 'silent';
     const active = delivery.isDndActive(prefs);
-    if (!active) panel.querySelector('[data-notification-dnd-duration]').value = '0';
+    const duration = panel.querySelector('[data-notification-dnd-duration]');
+    const remaining = active ? Math.ceil((prefs.dndUntil - Date.now()) / 60000) : 0;
+    duration.value = [...duration.options].find((option) => Number(option.value) >= remaining)?.value || '1440';
     panel.querySelector('[data-notification-dnd-copy]').textContent = active
       ? `Ligado até ${new Date(prefs.dndUntil).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}.`
       : 'Segura os alertas na tela por um tempo.';
+    panel.querySelectorAll('select[data-doke-select]').forEach((select) => {
+      window.DokeLiteSelect?.enhance(select);
+      window.DokeLiteSelect?.sync(select);
+    });
     const scopes = prefs.mutedScopes || [];
     const list = panel.querySelector('[data-notification-muted-scopes-list]');
     panel.querySelector('[data-notification-muted-scopes]').hidden = scopes.length === 0;

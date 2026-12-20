@@ -11,7 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2" defer></script>
-  <link rel="stylesheet" href="assets/css/pages/configuracoes-foundation.css?v=20261219-avisos-v1">
+  <link rel="stylesheet" href="assets/css/pages/configuracoes-foundation.css?v=20261219-avisos-v2">
   <link rel="stylesheet" href="assets/css/components/search/workspace-search.css?v=20261204-workspace-anatomy-v1">
 <script>document.documentElement.classList.add('doke-mobile-shell-pending');</script>
     <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3" defer></script>
@@ -293,7 +293,7 @@
                       </div>
                       <div class="settings-list-item">
                         <div><h2>Não perturbe</h2><p data-notification-dnd-copy>Segura os alertas na tela por um tempo.</p></div>
-                        <select class="doke-select" data-notification-dnd-duration aria-label="Não perturbe"><option value="0">Desligado</option><option value="60">1 hora</option><option value="240">4 horas</option><option value="480">8 horas</option><option value="1440">24 horas</option></select>
+                        <select class="doke-select" data-notification-dnd-duration data-doke-select aria-label="Não perturbe"><option value="0">Desligado</option><option value="60">1 hora</option><option value="240">4 horas</option><option value="480">8 horas</option><option value="1440">24 horas</option></select>
                       </div>
                       <div class="settings-list-item">
                         <div><h2>Resumo acumulado</h2><p>Mostra um resumo quando o Não perturbe acaba.</p></div>
@@ -301,14 +301,14 @@
                       </div>
                       <div class="settings-list-item">
                         <div><h2>Alertas na tela</h2><p>Os demais continuam na página de Notificações.</p></div>
-                        <select class="doke-select" data-notification-priority-min aria-label="Alertas na tela"><option value="silent">Todos</option><option value="normal">Normais e urgentes</option><option value="high">Só urgentes</option></select>
+                        <select class="doke-select" data-notification-priority-min data-doke-select aria-label="Alertas na tela"><option value="silent">Todos</option><option value="normal">Normais e urgentes</option><option value="high">Só urgentes</option></select>
                       </div>
                       <div class="settings-list-item" data-notification-muted-scopes hidden>
                         <div><h2>Origens silenciadas</h2><p>Toque para voltar a receber.</p></div>
                         <div data-notification-muted-scopes-list></div>
                       </div>
                     </div>
-                    <p data-settings-browser-alerts></p>
+                    <p data-settings-browser-alerts hidden></p>
                   </div>
                 </article>
               </section>
@@ -393,7 +393,8 @@
     <script src="assets/js/ui/system-dialog.js?v=20261216-comentarios-v1" defer></script>
     <script src="assets/js/core/account-storage.js?v=20260804-ux-priv-001-v1" defer></script>
     <script src="assets/js/core/notification-delivery.js?v=20260809-ux-notif-007-v1" defer></script>
-    <script src="assets/js/pages/configuracoes.js?v=20261219-avisos-v1" defer></script>
+    <script src="assets/js/components/doke-lite-select.js?v=20261219-avisos-v2" defer></script>
+    <script src="assets/js/pages/configuracoes.js?v=20261219-avisos-v2" defer></script>
     <script src="assets/js/services/search-service.js?v=20260501-stage31-domain-services" defer></script>
     <script src="assets/js/services/order-service.js?v=20260501-stage31-domain-services" defer></script>
     <script src="assets/js/services/message-command-executor.js?v=20260802-msg-a07-v1"></script>

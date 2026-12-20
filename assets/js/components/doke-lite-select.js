@@ -274,7 +274,7 @@
   window.addEventListener("resize", placeMenu, { passive: true });
   window.addEventListener("scroll", placeMenu, { passive: true });
 
-  window.DokeLiteSelect = { enhance, enhanceAll, closeMenu };
+  window.DokeLiteSelect = { enhance, enhanceAll, closeMenu, sync: syncTrigger };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => enhanceAll(), { once: true });

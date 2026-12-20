@@ -999,7 +999,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
   "/mensagens.html": ["assets/css/pages/messaging-foundation.css"],
   "/notificacoes.html": ["assets/css/pages/notificacoes-foundation.css"],
   "/novidades.html": ["assets/css/pages/novidades-foundation.css"],
-  "/ajuda.html": ["assets/js/components/doke-lite-select.js?v=20261213-carjanela-v1", "assets/css/pages/ajuda-foundation.css"],
+  "/ajuda.html": ["assets/js/components/doke-lite-select.js?v=20261219-avisos-v2", "assets/css/pages/ajuda-foundation.css"],
   "/carteira.html": ["assets/css/pages/carteira-foundation.css"],
   "/admin.html": ["assets/css/pages/admin-foundation.css"],
   "/admin-pedidos-operacao.html": ["assets/css/pages/admin-foundation.css", "assets/css/pages/admin-order-operations.css"],

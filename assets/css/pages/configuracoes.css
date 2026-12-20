@@ -244,6 +244,15 @@ body.doke-settings-redesign svg {
   border: 1px solid var(--settings-border);
 }
 
+.settings-list-item[hidden] {
+  display: none;
+}
+
+.settings-list-item > [data-doke-select-root] {
+  width: 220px;
+  align-self: center;
+}
+
 .settings-list-item--danger {
   border-color: #f1d5d5;
   background: #fff8f8;
