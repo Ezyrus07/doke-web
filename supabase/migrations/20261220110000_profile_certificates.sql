@@ -77,9 +77,9 @@ create policy professional_certificate_files_remove on storage.objects
 -- Conferência: só o admin.
 create function public.can_review_certificates() returns boolean
 language sql stable security definer set search_path = ''
-as $
+as $$
   select exists (select 1 from public.users u where u.id = auth.uid() and u.status = 'active' and u.role = 'admin')
-$;
+$$;
 
 create policy professional_certificate_files_review on storage.objects
   for select to authenticated using (bucket_id = 'professional-certificates' and public.can_review_certificates());
@@ -87,17 +87,17 @@ create policy professional_certificate_files_review on storage.objects
 create function public.list_pending_certificates()
 returns table (id uuid, professional_id uuid, username text, title text, issuer text, year smallint, created_at timestamptz)
 language sql stable security definer set search_path = ''
-as $
+as $$
   select c.id, c.professional_id, p.username, c.title, c.issuer, c.year, c.created_at
     from public.professional_certificates c
     left join public.user_profiles p on p.user_id = c.professional_id
    where c.status = 'pending' and public.can_review_certificates()
    order by c.created_at limit 100
-$;
+$$;
 
 create function public.review_certificate(p_id uuid, p_approve boolean) returns void
 language plpgsql volatile security definer set search_path = ''
-as $
+as $$
 declare v_c public.professional_certificates;
 begin
   if not public.can_review_certificates() then raise exception 'DOKE_CERTIFICATE_NOT_ALLOWED' using errcode = '42501'; end if;
@@ -111,12 +111,12 @@ begin
           case when p_approve then '"' || v_c.title || '" já aparece no seu perfil.'
                else '"' || v_c.title || '" não foi aprovado. Confira a foto e os dados e envie de novo.' end,
           'perfil-profissional.html#profile-certificates', 'Ver certificados');
-end $;
+end $$;
 
 -- Avisa o admin de que há certificado esperando (um aviso não lido basta).
 create function private.notify_certificate_pending() returns trigger
 language plpgsql security definer set search_path = ''
-as $
+as $$
 begin
   insert into public.notifications (user_id, actor_id, type, category, title, body, target_url, action_label)
   select u.id, new.professional_id, 'certificate_pending', 'system', 'Certificado para conferir',
@@ -126,7 +126,7 @@ begin
      and not exists (select 1 from public.notifications n
        where n.user_id = u.id and n.type = 'certificate_pending' and n.read_at is null);
   return new;
-end $;
+end $$;
 revoke all on function private.notify_certificate_pending() from public, anon, authenticated;
 create trigger professional_certificates_notify after insert on public.professional_certificates
   for each row execute function private.notify_certificate_pending();
