@@ -366,6 +366,7 @@
         return services.map(function (service) {
           var profile = profiles.get(service.providerId);
           return profile ? Object.assign({}, service, {
+            providerName: profile.username ? '@' + profile.username : service.providerName,
             providerHandle: profile.username || '',
             providerUsername: profile.username || '',
             providerAvatar: profile.avatar_url || ''

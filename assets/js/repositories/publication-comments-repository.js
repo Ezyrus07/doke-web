@@ -15,7 +15,7 @@
       .select('user_id, display_name, username, avatar_url').in('user_id', ids);
     if (error) throw error;
     return new Map(data.map(row => [row.user_id, {
-      name: row.display_name || (row.username ? '@' + row.username : ''),
+      name: row.username ? '@' + row.username : row.display_name || '',
       avatar: row.avatar_url || ''
     }]));
   }

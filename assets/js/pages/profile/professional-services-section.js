@@ -209,7 +209,7 @@
   }
 
   function initialsFromName(value) {
-    var parts = clean(value).split(/\s+/).filter(Boolean).slice(0, 2);
+    var parts = clean(value).replace(/^@+/, '').split(/\s+/).filter(Boolean).slice(0, 2);
     return parts.map(function (part) { return part.charAt(0).toUpperCase(); }).join('') || 'K';
   }
 

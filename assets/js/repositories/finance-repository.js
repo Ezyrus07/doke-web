@@ -430,9 +430,9 @@
       [dispute.clientId, dispute.professionalId].forEach(function (id) { if (isUuid(id) && ids.indexOf(id) < 0) ids.push(id); });
     });
     if (!ids.length) return Promise.resolve();
-    return client.from('user_profiles').select('user_id,display_name').in('user_id', ids).then(function (result) {
+    return client.from('user_profiles').select('user_id,display_name,username').in('user_id', ids).then(function (result) {
       if (result.error) throw result.error;
-      var names = new Map((result.data || []).map(function (row) { return [row.user_id, normalizeText(row.display_name)]; }));
+      var names = new Map((result.data || []).map(function (row) { return [row.user_id, row.username ? '@' + row.username : normalizeText(row.display_name)]; }));
       disputes.forEach(function (dispute) {
         if (names.get(dispute.clientId)) dispute.clientName = names.get(dispute.clientId);
         if (names.get(dispute.professionalId)) dispute.professionalName = names.get(dispute.professionalId);
