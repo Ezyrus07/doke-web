@@ -1138,3 +1138,8 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-page .orders-ro
     flex: 1 1 0;
   }
 }
+
+/* A foto ampliada aparece sozinha: o detalhe sai da frente e volta ao fechar. */
+html.is-media-lightbox-open [data-orders-detail-layer] {
+  visibility: hidden;
+}
