@@ -485,7 +485,23 @@
         cacheCanonicalProfile(nextProfile, user.id);
         dispatchProfileEvent('doke:profile-updated', user, nextProfile);
         return nextProfile;
-      });
+      }).catch(explainProfileError);
+    });
+  }
+
+  // A função do servidor devolve só um código no corpo da resposta; aqui ele vira frase.
+  function explainProfileError(error) {
+    var body = error && error.context && typeof error.context.json === 'function'
+      ? error.context.json().catch(function () { return {}; })
+      : Promise.resolve({ error: error && error.code });
+    return body.then(function (result) {
+      var message = {
+        DOKE_PROFILE_USERNAME_TAKEN: 'Esse @ já está em uso ou reservado.',
+        DOKE_PROFILE_USERNAME_INVALID: 'Esse @ não é permitido.',
+        DOKE_IDENTITY_USERNAME_INVALID: 'Esse @ não é permitido.',
+        DOKE_PROFILE_USERNAME_CHANGE_TOO_SOON: 'O @ só pode ser trocado uma vez por mês.'
+      }[result && result.error];
+      throw message ? reconciliationError(message, result.error) : error;
     });
   }
 

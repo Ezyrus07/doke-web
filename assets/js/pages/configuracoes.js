@@ -575,11 +575,39 @@
     if (profileError) profileError.textContent = '';
   };
 
+  // Quem decide se o @ pode mudar é o banco; a tela só avisa antes.
+  let handleStatus = null;
+  const loadHandleStatus = async () => {
+    const field = getProfileField('handle');
+    const hint = settingsRoot.querySelector('[data-settings-handle-hint]');
+    const client = window.DokeSupabase?.getClient?.();
+    if (!field || !hint || !client?.rpc) return;
+    const { data, error } = await client.rpc('get_username_change_status');
+    if (signal.aborted) return;
+    handleStatus = error ? null : data;
+    const next = handleStatus?.nextChangeAt ? new Date(handleStatus.nextChangeAt) : null;
+    field.readOnly = Boolean(next);
+    hint.hidden = !handleStatus;
+    hint.textContent = next
+      ? `Você pode trocar de novo em ${next.toLocaleDateString('pt-BR')}.`
+      : handleStatus?.freeCorrection ? 'Conta nova: uma correção livre nas primeiras 48 horas.' : 'Pode ser trocado uma vez por mês.';
+  };
+
+  const confirmHandleChange = (handle) => {
+    const current = String(persistedProfile?.handle || '').replace(/^@/, '').toLowerCase();
+    if (!handleStatus || handleStatus.freeCorrection || !window.DokeDialog) return true;
+    if (String(handle || '').trim().replace(/^@/, '').toLowerCase() === current) return true;
+    return window.DokeDialog.confirm('Depois desta troca, você só poderá mudar de novo daqui a um mês. O @ atual fica reservado para você por 90 dias.', {
+      title: 'Trocar o @?', confirmText: 'Trocar', cancelText: 'Voltar'
+    });
+  };
+
   const saveProfile = async (button) => {
     const service = getProfileService();
     if (!service?.updateCurrentProfile || !profileForm) return;
     const payload = Object.fromEntries(new FormData(profileForm).entries());
     if (profileError) profileError.textContent = '';
+    if (!await confirmHandleChange(payload.handle)) return;
     setButtonSubmittingFeedback(button);
     try {
       persistedProfile = await service.updateCurrentProfile(payload);
@@ -588,6 +616,7 @@
       });
       renderProfileMedia(persistedProfile);
       setButtonSavedFeedback(button);
+      loadHandleStatus();
     } catch (error) {
       if (profileError) profileError.textContent = error?.message || 'Não foi possível salvar o perfil.';
       restoreButtonPendingLabel(button);
@@ -852,6 +881,7 @@
       syncSecuritySessionSurface();
       renderSearchVisibility(snapshot.settings);
       renderWorkspaceProfile(snapshot.profile, confirmed);
+      loadHandleStatus().catch(() => {});
       confirmed = true;
       showStatus('ready', 'Configurações carregadas.');
       updateSearchClearState();
