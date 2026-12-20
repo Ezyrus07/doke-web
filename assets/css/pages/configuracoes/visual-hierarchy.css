@@ -14,18 +14,6 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-card__footer {
   box-shadow: none;
 }
 
-body[data-page="configuracoes"].doke-settings-redesign :is(
-  .settings-profile-section,
-  .settings-content-section + .settings-content-section
-) {
-  border: 0;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section + .settings-profile-section {
-  margin-top: 6px;
-  padding-top: var(--space-3);
-}
-
 /* Standalone fields: the outer control owns elevation. */
 body[data-page="configuracoes"].doke-settings-redesign :is(
   .settings-card .doke-input,
@@ -94,37 +82,6 @@ body[data-page="configuracoes"].doke-settings-redesign :is(
 }
 
 /* Upload affordances are selectable/drop targets: border is semantic. */
-body[data-page="configuracoes"].doke-settings-redesign :is(
-  .settings-avatar-upload,
-  .settings-cover-upload
-) {
-  border: 0;
-  background: var(--settings-muted-bg);
-  box-shadow: var(--doke-shadow-nested-soft);
-}
-
-body[data-page="configuracoes"].doke-settings-redesign :is(
-  .settings-avatar-upload,
-  .settings-cover-upload
-):hover {
-  border: 0;
-  background: var(--settings-muted-bg-hover);
-}
-
-body[data-page="configuracoes"].doke-settings-redesign :is(
-  .settings-avatar-upload,
-  .settings-cover-upload
-):focus-within {
-  border: 0;
-  background: var(--settings-muted-bg-hover);
-  box-shadow: var(--doke-white-control-shadow-focus);
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-cover-preview {
-  border: 0;
-  background: var(--settings-muted-bg);
-  box-shadow: none;
-}
 
 /* Informational regions are static and do not react to pointer hover. */
 body[data-page="configuracoes"].doke-settings-redesign :is(

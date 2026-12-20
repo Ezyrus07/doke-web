@@ -148,7 +148,6 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-card__body {
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-content-section,
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section,
 body[data-page="configuracoes"].doke-settings-redesign .settings-pro-cta,
 body[data-page="configuracoes"].doke-settings-redesign .settings-inline-note,
 body[data-page="configuracoes"].doke-settings-redesign .settings-danger-zone {
@@ -163,55 +162,10 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-content-section
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-content-section__header,
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section__header,
 body[data-page="configuracoes"].doke-settings-redesign .settings-section-heading {
   display: grid;
   gap: var(--doke-space-1, 4px);
   margin-bottom: var(--doke-space-3, 12px);
-}
-
-body[data-page="configuracoes"].doke-settings-redesign :is(
-  .settings-content-section__eyebrow,
-  .settings-profile-section__kicker,
-  .settings-pro-cta__eyebrow
-) {
-  color: #7188a0;
-  font-size: 0.65rem;
-  line-height: 1.2;
-  font-weight: 800;
-  letter-spacing: 0.075em;
-  text-transform: uppercase;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign :is(
-  .settings-content-section__header h2,
-  .settings-profile-section__header h2,
-  .settings-section-heading h2
-) {
-  margin: 0;
-  color: var(--settings-product-ink);
-  font-size: clamp(1rem, 1.18vw, 1.12rem);
-  line-height: 1.25;
-  font-weight: 850;
-  letter-spacing: -0.018em;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign :is(
-  .settings-content-section__header p,
-  .settings-profile-section__header p,
-  .settings-section-heading p
-) {
-  max-width: 72ch;
-  margin: 0;
-  color: var(--settings-product-muted);
-  font-size: 0.8rem;
-  line-height: 1.48;
-  font-weight: 600;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section--public .settings-profile-section__header p {
-  text-transform: none;
-  letter-spacing: normal;
 }
 
 /* Preference rows are one grouped region, like mature system settings. */
@@ -374,34 +328,6 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-form-grid + .se
 }
 
 /* Profile media shares one quiet editor surface. */
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--identity {
-  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
-  gap: clamp(24px, 3vw, 48px);
-  align-items: start;
-  padding-bottom: 26px;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-media-editor {
-  gap: var(--space-2);
-  padding: var(--space-2);
-  border-radius: var(--radius-md);
-  background: var(--settings-product-subtle);
-}
-
-body[data-page="configuracoes"].doke-settings-redesign :is(.settings-avatar-upload, .settings-cover-upload) {
-  padding: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-cover-preview {
-  background: #eef4f8;
-  box-shadow: none;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-avatar {
-  box-shadow: none;
-}
 
 /* Contextual notes and onboarding CTAs stay supportive. */
 body[data-page="configuracoes"].doke-settings-redesign .settings-inline-note {
@@ -627,30 +553,15 @@ body[data-page="configuracoes"].doke-settings-redesign .verification-card:focus-
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--identity {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
+  
 
-  body[data-page="configuracoes"].doke-settings-redesign .settings-media-editor {
-    padding: var(--space-2);
-  }
+  
 
-  body[data-page="configuracoes"].doke-settings-redesign .settings-avatar-upload {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-  }
+  
 
-  body[data-page="configuracoes"].doke-settings-redesign .settings-avatar-upload__actions {
-    width: auto;
-  }
+  
 
-  body[data-page="configuracoes"].doke-settings-redesign .settings-cover-upload {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
+  
 
   body[data-page="configuracoes"].doke-settings-redesign .settings-pro-cta,
   body[data-page="configuracoes"].doke-settings-redesign .settings-inline-note,
@@ -710,11 +621,6 @@ body[data-page="configuracoes"].doke-settings-redesign .verification-card:focus-
   }
 }
 
-body[data-page="configuracoes"].doke-settings-redesign :is(.settings-media-editor, .settings-avatar-upload, .settings-cover-upload) {
-  border-color: transparent;
-  box-shadow: none;
-}
-
 body[data-page="configuracoes"].doke-settings-redesign [data-settings-panel="payments"] .settings-form-grid + .settings-rows {
   margin-block-start: var(--space-4);
 }
@@ -731,27 +637,6 @@ body[data-page="configuracoes"].doke-settings-redesign [data-settings-search-cle
 body[data-page="configuracoes"].doke-settings-redesign .settings-search-empty {
   margin: var(--space-2) 0;
   color: var(--color-text-muted);
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section--identity .settings-cover-upload {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-cover-upload .settings-avatar-upload__actions {
-  justify-self: start;
-  width: auto;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-avatar-upload__actions .doke-btn {
-  white-space: nowrap;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-avatar-upload__actions .doke-btn:focus-within {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
 }
 
 body[data-page="configuracoes"].doke-settings-redesign [data-settings-search-form] .doke-search-field__input {
@@ -885,23 +770,3 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-nav-skeleton {
   }
 }
 
-body[data-page="configuracoes"].doke-settings-redesign :is(.settings-card__footer .settings-action, .settings-avatar-upload__actions .doke-btn) {
-  box-shadow: none;
-  white-space: nowrap;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign :is(.settings-card__footer .settings-action, .settings-avatar-upload__actions .doke-btn):is(:focus-visible, :focus-within) {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-card :is(.settings-action--secondary:not(.doke-btn--tonal), .settings-avatar-upload__actions .doke-btn) {
-  border: 0;
-  box-shadow: none;
-  background: var(--doke-flat-hover-bg);
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-card :is(.settings-action--secondary:not(.doke-btn--tonal), .settings-avatar-upload__actions .doke-btn):focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}

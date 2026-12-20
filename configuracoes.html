@@ -11,7 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2" defer></script>
-  <link rel="stylesheet" href="assets/css/pages/configuracoes-foundation.css?v=20261219-atalhos-v1">
+  <link rel="stylesheet" href="assets/css/pages/configuracoes-foundation.css?v=20261219-perfil-v1">
   <link rel="stylesheet" href="assets/css/components/search/workspace-search.css?v=20261204-workspace-anatomy-v1">
 <script>document.documentElement.classList.add('doke-mobile-shell-pending');</script>
     <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3" defer></script>
@@ -143,17 +143,19 @@
                   <header class="settings-card__header doke-settings-surface__header">
                     <div>
                       <h1 id="settings-profile-title" tabindex="-1">Perfil</h1>
-                      <p>Edite as informações públicas usadas no seu perfil e nas áreas transacionais da Kontrat.</p>
                     </div>
                   </header>
 
                   <div class="settings-card__body doke-settings-surface__body">
                     <section class="settings-profile-block settings-profile-section settings-profile-section--identity" aria-labelledby="settings-avatar-title">
-                      <div class="settings-block-copy settings-profile-section__header">
-                        <h2 id="settings-avatar-title">Identidade visual</h2>
-                        <p>Escolha uma imagem PNG, JPG, WebP ou GIF.</p>
-                      </div>
+                      <h2 class="sr-only" id="settings-avatar-title">Foto e capa</h2>
                       <div class="settings-media-editor">
+                        <div class="settings-cover-upload">
+                          <div class="settings-cover-preview" aria-label="Capa do perfil atual"><img data-settings-profile-cover alt="" hidden /><span class="sr-only" data-settings-profile-cover-fallback>Sem capa</span></div>
+                          <div class="settings-avatar-upload__actions">
+                            <label class="doke-btn doke-btn--ghost"><span data-settings-cover-action>Adicionar capa</span><input class="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-settings-profile-media="cover" /></label>
+                          </div>
+                        </div>
                         <div class="settings-avatar-upload">
                           <div class="settings-avatar" aria-label="Foto de perfil atual">
                             <img class="settings-avatar__image" data-settings-profile-avatar alt="" hidden />
@@ -163,25 +165,15 @@
                             <label class="doke-btn doke-btn--ghost"><span data-settings-avatar-action>Adicionar foto</span><input class="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-settings-profile-media="avatar" /></label>
                           </div>
                         </div>
-                        <div class="settings-cover-upload">
-                          <div class="settings-cover-preview" aria-label="Capa do perfil atual"><img data-settings-profile-cover alt="" hidden /><span data-settings-profile-cover-fallback>Sem capa</span></div>
-                          <div class="settings-avatar-upload__actions">
-                            <label class="doke-btn doke-btn--ghost"><span data-settings-cover-action>Adicionar capa</span><input class="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-settings-profile-media="cover" /></label>
-                          </div>
-                        </div>
                         <p class="settings-form-message" data-settings-media-feedback role="status" aria-live="polite" hidden></p>
                       </div>
                     </section>
 
                     <form class="settings-form settings-profile-section settings-profile-section--public" aria-label="Dados públicos do perfil" data-settings-profile-form>
-                      <div class="settings-section-heading settings-profile-section__header">
-                        <h2>Dados públicos</h2>
-                        <p>Essas informações aparecem no seu perfil e identificam você em pedidos, mensagens e publicações.</p>
-                      </div>
 
                       <div class="settings-form-grid">
                         <label class="settings-field doke-field"><span>Nome</span><input class="doke-input" type="text" name="name" autocomplete="name" maxlength="80" data-profile-field="name" /></label>
-                        <label class="settings-field doke-field"><span>Identificador</span><input class="doke-input" type="text" name="handle" autocomplete="nickname" maxlength="32" data-profile-field="handle" /><small class="doke-field__hint" data-settings-handle-hint hidden></small></label>
+                        <label class="settings-field doke-field"><span>@ do perfil</span><input class="doke-input" type="text" name="handle" autocomplete="nickname" maxlength="32" data-profile-field="handle" /><small class="doke-field__hint" data-settings-handle-hint hidden></small></label>
                         <label class="settings-field doke-field"><span>Cidade</span><input class="doke-input" type="text" name="city" autocomplete="address-level2" maxlength="60" data-profile-field="city" /></label>
                         <label class="settings-field doke-field"><span>Estado</span><input class="doke-input" type="text" name="state" autocomplete="address-level1" maxlength="2" data-profile-field="state" /></label>
                         <label class="settings-field settings-field--full doke-field"><span>Sobre você</span><textarea class="doke-textarea" name="bio" maxlength="500" rows="5" data-profile-field="bio"></textarea></label>
