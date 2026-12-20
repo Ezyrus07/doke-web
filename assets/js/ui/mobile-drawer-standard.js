@@ -67,7 +67,6 @@
     comunidade: 'communities',
     'comunidade-interna': 'communities',
     configuracoes: 'settings',
-    ajuda: 'settings',
     perfil: 'profile',
     'meu-perfil': 'profile',
     'perfil-cliente': 'profile',

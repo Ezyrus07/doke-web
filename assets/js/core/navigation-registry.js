@@ -119,7 +119,7 @@
       sidebarClass: 'settings',
       group: 'account',
       surfaces: ['desktop-sidebar', 'mobile-drawer'],
-      activePaths: ['/configuracoes.html', '/ajuda.html']
+      activePaths: ['/configuracoes.html']
     }
   ];
 

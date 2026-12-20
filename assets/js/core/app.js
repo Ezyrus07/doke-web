@@ -608,7 +608,7 @@ const updateSidebarActiveState = (pathOverride = null) => {
     profile: path === INTERNAL_PROFILE_PATH || path === "/meu-perfil.html" || path === "/perfil-cliente.html" || path === "/perfil-profissional.html" || path === "/tornar-profissional.html" || path === "/verificacao-profissional.html" || path === "/anunciar-servico.html",
     wallet: path === "/carteira.html",
     admin: path === "/admin.html" || path === "/admin-verificacao.html" || path === "/admin-anuncio-revisao.html" || path === "/admin-pedidos-operacao.html",
-    settings: path === "/configuracoes.html" || path === "/ajuda.html"
+    settings: path === "/configuracoes.html"
   };
   // Perfil de outra pessoa: nenhum item do menu fica marcado (nem pelo caminho de reserva).
   const viewingOtherProfile = Boolean(NAVIGATION_REGISTRY?.isOtherPersonProfile?.(path));

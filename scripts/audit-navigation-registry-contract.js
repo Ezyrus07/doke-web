@@ -53,7 +53,7 @@ const expectedRoutes = new Map([
   ['/anunciar-servico.html', 'profile'],
   ['/carteira.html', 'wallet'],
   ['/configuracoes.html', 'settings'],
-  ['/ajuda.html', 'settings']
+  ['/ajuda.html', '']
 ]);
 
 if (registry) {
