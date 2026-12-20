@@ -31,7 +31,7 @@
     "activeHtmlPages": 29,
     "repositories": 31,
     "backendModules": 15,
-    "migrations": 267,
+    "migrations": 278,
     "packageScripts": 1033,
     "staging": {
       "publicTotal": 45,
@@ -221,7 +221,7 @@
       "id": "GOV-001",
       "name": "Governança, arquitetura e comando central",
       "maturity": 4,
-      "filesMatched": 1403,
+      "filesMatched": 1407,
       "sampleFiles": [
         "docs/ACTIVE-CONTRACTS-INDEX.md",
         "docs/API-ADAPTER-CONTRACT.md",
@@ -251,11 +251,11 @@
       ],
       "missingRequiredPaths": [],
       "signals": {
-        "localStorage": 365,
+        "localStorage": 366,
         "sessionStorage": 87,
-        "mock": 616,
-        "network": 294,
-        "directSupabase": 221,
+        "mock": 617,
+        "network": 295,
+        "directSupabase": 222,
         "todo": 42
       },
       "signalFiles": {
@@ -623,6 +623,10 @@
           {
             "file": "scripts/test-msg-001-a05-attachment-lifecycle-runtime.js",
             "count": 2
+          },
+          {
+            "file": "scripts/test-notification-preferences-browser.js",
+            "count": 1
           },
           {
             "file": "scripts/test-notification-receipt-browser.js",
@@ -1565,6 +1569,10 @@
             "count": 1
           },
           {
+            "file": "scripts/test-notification-preferences-browser.js",
+            "count": 1
+          },
+          {
             "file": "scripts/test-operational-flow-contract.js",
             "count": 1
           },
@@ -2207,6 +2215,10 @@
             "count": 1
           },
           {
+            "file": "scripts/test-profile-certificate-removal.js",
+            "count": 1
+          },
+          {
             "file": "scripts/test-profile-write-contract.js",
             "count": 2
           },
@@ -2737,6 +2749,10 @@
             "count": 1
           },
           {
+            "file": "scripts/test-profile-certificate-removal.js",
+            "count": 1
+          },
+          {
             "file": "scripts/test-profile-write-contract.js",
             "count": 2
           },
@@ -3020,7 +3036,7 @@
       "id": "SEC-001",
       "name": "Segurança, RLS, grants e autoridade dos dados",
       "maturity": 4,
-      "filesMatched": 362,
+      "filesMatched": 383,
       "sampleFiles": [
         "backend/shared/auth/supabase-actor-resolver.js",
         "backend/shared/security/audit-event-contract.js",
@@ -3609,8 +3625,8 @@
         "localStorage": 2,
         "sessionStorage": 4,
         "mock": 0,
-        "network": 39,
-        "directSupabase": 38,
+        "network": 42,
+        "directSupabase": 41,
         "todo": 0
       },
       "signalFiles": {
@@ -3650,7 +3666,7 @@
           },
           {
             "file": "assets/js/pages/home/publications.js",
-            "count": 1
+            "count": 3
           },
           {
             "file": "assets/js/pages/home/rail-scroll-controller.js",
@@ -3662,6 +3678,10 @@
           },
           {
             "file": "assets/js/pages/home/workers-preview.js",
+            "count": 1
+          },
+          {
+            "file": "assets/js/pages/home/workers.js",
             "count": 1
           },
           {
@@ -3696,7 +3716,7 @@
           },
           {
             "file": "assets/js/pages/home/publications.js",
-            "count": 1
+            "count": 3
           },
           {
             "file": "assets/js/pages/home/rail-scroll-controller.js",
@@ -3708,6 +3728,10 @@
           },
           {
             "file": "assets/js/pages/home/workers-preview.js",
+            "count": 1
+          },
+          {
+            "file": "assets/js/pages/home/workers.js",
             "count": 1
           },
           {
@@ -3729,7 +3753,7 @@
       "id": "SEARCH-001",
       "name": "Busca, descoberta, favoritos e ranking",
       "maturity": 4,
-      "filesMatched": 365,
+      "filesMatched": 386,
       "sampleFiles": [
         "assets/js/components/service-favorites-controller.js",
         "assets/js/pages/resultados-data-controller.js",
@@ -3895,8 +3919,8 @@
         "localStorage": 11,
         "sessionStorage": 0,
         "mock": 72,
-        "network": 29,
-        "directSupabase": 27,
+        "network": 30,
+        "directSupabase": 28,
         "todo": 2
       },
       "signalFiles": {
@@ -3980,7 +4004,7 @@
           },
           {
             "file": "backend/modules/orders/orders-service.js",
-            "count": 12
+            "count": 13
           }
         ],
         "directSupabase": [
@@ -4014,7 +4038,7 @@
           },
           {
             "file": "backend/modules/orders/orders-service.js",
-            "count": 12
+            "count": 13
           }
         ],
         "todo": [
@@ -4129,7 +4153,7 @@
       "id": "SCHED-001",
       "name": "Agenda, disponibilidade e execução do serviço",
       "maturity": 3,
-      "filesMatched": 1391,
+      "filesMatched": 1406,
       "sampleFiles": [
         "assets/js/pages/anunciar-servico.js",
         "assets/js/pages/pedidos/orders-action-panels.js",
@@ -4159,11 +4183,11 @@
       ],
       "missingRequiredPaths": [],
       "signals": {
-        "localStorage": 292,
+        "localStorage": 293,
         "sessionStorage": 77,
-        "mock": 355,
-        "network": 294,
-        "directSupabase": 228,
+        "mock": 356,
+        "network": 295,
+        "directSupabase": 229,
         "todo": 23
       },
       "signalFiles": {
@@ -4411,6 +4435,10 @@
           {
             "file": "scripts/test-msg-001-a05-attachment-lifecycle-runtime.js",
             "count": 2
+          },
+          {
+            "file": "scripts/test-notification-preferences-browser.js",
+            "count": 1
           },
           {
             "file": "scripts/test-notification-receipt-browser.js",
@@ -5101,6 +5129,10 @@
             "count": 1
           },
           {
+            "file": "scripts/test-notification-preferences-browser.js",
+            "count": 1
+          },
+          {
             "file": "scripts/test-operational-flow-contract.js",
             "count": 1
           },
@@ -5739,6 +5771,10 @@
             "count": 1
           },
           {
+            "file": "scripts/test-profile-certificate-removal.js",
+            "count": 1
+          },
+          {
             "file": "scripts/test-profile-write-contract.js",
             "count": 2
           },
@@ -6282,6 +6318,10 @@
           },
           {
             "file": "scripts/test-professional-profile-setup-contract.js",
+            "count": 1
+          },
+          {
+            "file": "scripts/test-profile-certificate-removal.js",
             "count": 1
           },
           {
@@ -7303,8 +7343,8 @@
         "localStorage": 53,
         "sessionStorage": 25,
         "mock": 3,
-        "network": 6,
-        "directSupabase": 6,
+        "network": 7,
+        "directSupabase": 7,
         "todo": 0
       },
       "signalFiles": {
@@ -7349,7 +7389,7 @@
           },
           {
             "file": "assets/js/pages/comunidade-interna.js",
-            "count": 3
+            "count": 4
           }
         ],
         "directSupabase": [
@@ -7359,7 +7399,7 @@
           },
           {
             "file": "assets/js/pages/comunidade-interna.js",
-            "count": 3
+            "count": 4
           }
         ],
         "todo": []
@@ -7411,8 +7451,8 @@
         "localStorage": 0,
         "sessionStorage": 0,
         "mock": 4,
-        "network": 0,
-        "directSupabase": 0,
+        "network": 1,
+        "directSupabase": 1,
         "todo": 0
       },
       "signalFiles": {
@@ -7428,8 +7468,18 @@
             "count": 2
           }
         ],
-        "network": [],
-        "directSupabase": [],
+        "network": [
+          {
+            "file": "assets/js/pages/home/workers.js",
+            "count": 1
+          }
+        ],
+        "directSupabase": [
+          {
+            "file": "assets/js/pages/home/workers.js",
+            "count": 1
+          }
+        ],
         "todo": []
       },
       "blockers": [
@@ -7464,10 +7514,12 @@
       "id": "ADM-001",
       "name": "Administração, suporte e moderação",
       "maturity": 4,
-      "filesMatched": 11,
+      "filesMatched": 13,
       "sampleFiles": [
         "assets/js/pages/admin-anuncio-revisao.js",
+        "assets/js/pages/admin-certificates.js",
         "assets/js/pages/admin-experience.js",
+        "assets/js/pages/admin-news.js",
         "assets/js/pages/admin-order-operations.js",
         "assets/js/pages/admin-publication-reports.js",
         "assets/js/pages/admin-service-moderation.js",
@@ -7483,8 +7535,8 @@
         "localStorage": 0,
         "sessionStorage": 0,
         "mock": 3,
-        "network": 10,
-        "directSupabase": 8,
+        "network": 14,
+        "directSupabase": 12,
         "todo": 5
       },
       "signalFiles": {
@@ -7502,6 +7554,10 @@
         ],
         "network": [
           {
+            "file": "assets/js/pages/admin-certificates.js",
+            "count": 4
+          },
+          {
             "file": "assets/js/pages/admin-publication-reports.js",
             "count": 8
           },
@@ -7515,6 +7571,10 @@
           }
         ],
         "directSupabase": [
+          {
+            "file": "assets/js/pages/admin-certificates.js",
+            "count": 4
+          },
           {
             "file": "assets/js/pages/admin-publication-reports.js",
             "count": 8
@@ -8300,12 +8360,13 @@
       "id": "WEB-001",
       "name": "Fechamento do web, acessibilidade e performance",
       "maturity": 3,
-      "filesMatched": 952,
+      "filesMatched": 964,
       "sampleFiles": [
         "assets/css/components/README.md",
         "assets/css/components/actions/action-button.css",
         "assets/css/components/actions/favorite-action.css",
         "assets/css/components/auth/password-dialog.css",
+        "assets/css/components/auth/password-strength.css",
         "assets/css/components/base/chips-badges.css",
         "assets/css/components/base/forms.css",
         "assets/css/components/base/index.css",
@@ -8325,20 +8386,23 @@
         "assets/css/components/before-after-workers-preview/shared-publication-card.css",
         "assets/css/components/before-after-workers-preview/workers-mobile-fullscreen-contract.css",
         "assets/css/components/before-after-workers-preview/workers-modal.css",
-        "assets/css/components/before-after-workers-preview/workers-viewer-integrated.css",
-        "assets/css/components/before-after-workers-preview/workers-viewer-stable-contract.css"
+        "assets/css/components/before-after-workers-preview/workers-viewer-integrated.css"
       ],
       "missingRequiredPaths": [],
       "signals": {
-        "localStorage": 261,
-        "sessionStorage": 95,
-        "mock": 249,
-        "network": 364,
-        "directSupabase": 340,
+        "localStorage": 272,
+        "sessionStorage": 96,
+        "mock": 251,
+        "network": 390,
+        "directSupabase": 366,
         "todo": 8
       },
       "signalFiles": {
         "localStorage": [
+          {
+            "file": "assets/js/components/form-autosave.js",
+            "count": 3
+          },
           {
             "file": "assets/js/components/mobile-app-shell.js",
             "count": 1
@@ -8552,6 +8616,10 @@
             "count": 3
           },
           {
+            "file": "tests/e2e/community-room-and-session-digest.spec.js",
+            "count": 8
+          },
+          {
             "file": "tests/e2e/global-layout-contract.spec.js",
             "count": 1
           },
@@ -8660,6 +8728,10 @@
           {
             "file": "assets/js/repositories/services-repository.js",
             "count": 4
+          },
+          {
+            "file": "tests/e2e/community-room-and-session-digest.spec.js",
+            "count": 1
           },
           {
             "file": "tests/e2e/professional-service-page-lifecycle.spec.js",
@@ -8912,6 +8984,10 @@
             "count": 3
           },
           {
+            "file": "tests/e2e/community-room-and-session-digest.spec.js",
+            "count": 2
+          },
+          {
             "file": "tests/e2e/global-layout-contract.spec.js",
             "count": 1
           },
@@ -8970,12 +9046,32 @@
             "count": 1
           },
           {
+            "file": "assets/js/components/form-autosave.js",
+            "count": 3
+          },
+          {
             "file": "assets/js/components/help/help-drawer.js",
             "count": 1
           },
           {
+            "file": "assets/js/components/image-crop.js",
+            "count": 2
+          },
+          {
             "file": "assets/js/components/payment/test-payment-dialog.js",
             "count": 1
+          },
+          {
+            "file": "assets/js/components/platform-news.js",
+            "count": 1
+          },
+          {
+            "file": "assets/js/components/profile-certificates.js",
+            "count": 7
+          },
+          {
+            "file": "assets/js/components/profile-questions.js",
+            "count": 2
           },
           {
             "file": "assets/js/components/review-dialog.js",
@@ -9066,6 +9162,10 @@
             "count": 2
           },
           {
+            "file": "assets/js/pages/admin-certificates.js",
+            "count": 4
+          },
+          {
             "file": "assets/js/pages/admin-publication-reports.js",
             "count": 8
           },
@@ -9079,11 +9179,11 @@
           },
           {
             "file": "assets/js/pages/comunidade-interna.js",
-            "count": 3
+            "count": 4
           },
           {
             "file": "assets/js/pages/configuracoes.js",
-            "count": 13
+            "count": 14
           },
           {
             "file": "assets/js/pages/detalhe-anuncio.js",
@@ -9111,7 +9211,7 @@
           },
           {
             "file": "assets/js/pages/home/publications.js",
-            "count": 1
+            "count": 3
           },
           {
             "file": "assets/js/pages/home/rail-scroll-controller.js",
@@ -9123,6 +9223,10 @@
           },
           {
             "file": "assets/js/pages/home/workers-preview.js",
+            "count": 1
+          },
+          {
+            "file": "assets/js/pages/home/workers.js",
             "count": 1
           },
           {
@@ -9199,11 +9303,15 @@
           },
           {
             "file": "assets/js/pages/settings-password.js",
-            "count": 2
+            "count": 3
           },
           {
             "file": "assets/js/pages/verificacao-profissional.js",
             "count": 7
+          },
+          {
+            "file": "assets/js/patterns/budget-flow.js",
+            "count": 1
           },
           {
             "file": "assets/js/repositories/attachments-repository.js",
@@ -9412,12 +9520,32 @@
             "count": 1
           },
           {
+            "file": "assets/js/components/form-autosave.js",
+            "count": 3
+          },
+          {
             "file": "assets/js/components/help/help-drawer.js",
             "count": 1
           },
           {
+            "file": "assets/js/components/image-crop.js",
+            "count": 2
+          },
+          {
             "file": "assets/js/components/payment/test-payment-dialog.js",
             "count": 1
+          },
+          {
+            "file": "assets/js/components/platform-news.js",
+            "count": 1
+          },
+          {
+            "file": "assets/js/components/profile-certificates.js",
+            "count": 7
+          },
+          {
+            "file": "assets/js/components/profile-questions.js",
+            "count": 2
           },
           {
             "file": "assets/js/components/review-dialog.js",
@@ -9500,6 +9628,10 @@
             "count": 2
           },
           {
+            "file": "assets/js/pages/admin-certificates.js",
+            "count": 4
+          },
+          {
             "file": "assets/js/pages/admin-publication-reports.js",
             "count": 8
           },
@@ -9513,11 +9645,11 @@
           },
           {
             "file": "assets/js/pages/comunidade-interna.js",
-            "count": 3
+            "count": 4
           },
           {
             "file": "assets/js/pages/configuracoes.js",
-            "count": 13
+            "count": 14
           },
           {
             "file": "assets/js/pages/detalhe-anuncio.js",
@@ -9545,7 +9677,7 @@
           },
           {
             "file": "assets/js/pages/home/publications.js",
-            "count": 1
+            "count": 3
           },
           {
             "file": "assets/js/pages/home/rail-scroll-controller.js",
@@ -9557,6 +9689,10 @@
           },
           {
             "file": "assets/js/pages/home/workers-preview.js",
+            "count": 1
+          },
+          {
+            "file": "assets/js/pages/home/workers.js",
             "count": 1
           },
           {
@@ -9633,11 +9769,15 @@
           },
           {
             "file": "assets/js/pages/settings-password.js",
-            "count": 2
+            "count": 3
           },
           {
             "file": "assets/js/pages/verificacao-profissional.js",
             "count": 7
+          },
+          {
+            "file": "assets/js/patterns/budget-flow.js",
+            "count": 1
           },
           {
             "file": "assets/js/repositories/attachments-repository.js",
@@ -9845,7 +9985,7 @@
       "id": "APP-001",
       "name": "Aplicativos Android e iOS",
       "maturity": 0,
-      "filesMatched": 3161,
+      "filesMatched": 3139,
       "sampleFiles": [
         ".agents/skills/animation-vocabulary/SKILL.md",
         ".agents/skills/apple-design/SKILL.md",
@@ -9862,40 +10002,28 @@
         ".agents/skills/review-animations/SKILL.md",
         ".agents/skills/review-animations/STANDARDS.md",
         ".agents/skills/web-design-guidelines/SKILL.md",
-        ".claude/skills/impeccable/SKILL.md",
-        ".claude/skills/impeccable/reference/adapt.md",
-        ".claude/skills/impeccable/reference/adapt.native.md",
-        ".claude/skills/impeccable/reference/android.md",
-        ".claude/skills/impeccable/reference/animate.md",
-        ".claude/skills/impeccable/reference/audit.md",
-        ".claude/skills/impeccable/reference/audit.native.md",
-        ".claude/skills/impeccable/reference/bolder.md",
-        ".claude/skills/impeccable/reference/clarify.md",
-        ".claude/skills/impeccable/reference/colorize.md"
+        ".claude/skills/motion-design/SKILL.md",
+        ".claude/skills/motion-design/director/choreography.md",
+        ".claude/skills/motion-design/director/context-adaptation.md",
+        ".claude/skills/motion-design/director/core-philosophy.md",
+        ".claude/skills/motion-design/director/decision-framework.md",
+        ".claude/skills/motion-design/director/disney-principles.md",
+        ".claude/skills/motion-design/director/emotion-mapping.md",
+        ".claude/skills/motion-design/director/motion-personality.md",
+        ".claude/skills/motion-design/director/narrative-structure.md",
+        ".claude/skills/motion-design/patterns/ambient-continuous.md"
       ],
       "missingRequiredPaths": [],
       "signals": {
-        "localStorage": 690,
-        "sessionStorage": 200,
-        "mock": 951,
-        "network": 863,
-        "directSupabase": 741,
-        "todo": 94
+        "localStorage": 679,
+        "sessionStorage": 185,
+        "mock": 952,
+        "network": 853,
+        "directSupabase": 754,
+        "todo": 93
       },
       "signalFiles": {
         "localStorage": [
-          {
-            "file": ".claude/skills/impeccable/reference/onboard.md",
-            "count": 2
-          },
-          {
-            "file": ".claude/skills/impeccable/scripts/live-browser-session.js",
-            "count": 2
-          },
-          {
-            "file": ".claude/skills/impeccable/scripts/live-browser.js",
-            "count": 19
-          },
           {
             "file": "assets/data/README.md",
             "count": 1
@@ -9907,6 +10035,10 @@
           {
             "file": "assets/data/mocks/marketplace/README.md",
             "count": 1
+          },
+          {
+            "file": "assets/js/components/form-autosave.js",
+            "count": 3
           },
           {
             "file": "assets/js/components/mobile-app-shell.js",
@@ -10481,6 +10613,10 @@
             "count": 2
           },
           {
+            "file": "scripts/test-notification-preferences-browser.js",
+            "count": 1
+          },
+          {
             "file": "scripts/test-notification-receipt-browser.js",
             "count": 1
           },
@@ -10749,6 +10885,10 @@
             "count": 3
           },
           {
+            "file": "tests/e2e/community-room-and-session-digest.spec.js",
+            "count": 8
+          },
+          {
             "file": "tests/e2e/global-layout-contract.spec.js",
             "count": 1
           },
@@ -10810,10 +10950,6 @@
           }
         ],
         "sessionStorage": [
-          {
-            "file": ".claude/skills/impeccable/scripts/live-browser.js",
-            "count": 16
-          },
           {
             "file": "assets/js/components/operational-event-toast.js",
             "count": 2
@@ -11087,6 +11223,10 @@
             "count": 1
           },
           {
+            "file": "tests/e2e/community-room-and-session-digest.spec.js",
+            "count": 1
+          },
+          {
             "file": "tests/e2e/professional-service-page-lifecycle.spec.js",
             "count": 14
           },
@@ -11096,10 +11236,6 @@
           }
         ],
         "mock": [
-          {
-            "file": ".claude/skills/impeccable/reference/degraded/asset-producer.md",
-            "count": 2
-          },
           {
             "file": "admin-anuncio-revisao.html",
             "count": 1
@@ -11969,6 +12105,10 @@
             "count": 1
           },
           {
+            "file": "scripts/test-notification-preferences-browser.js",
+            "count": 1
+          },
+          {
             "file": "scripts/test-operational-flow-contract.js",
             "count": 1
           },
@@ -12133,6 +12273,10 @@
             "count": 3
           },
           {
+            "file": "tests/e2e/community-room-and-session-digest.spec.js",
+            "count": 2
+          },
+          {
             "file": "tests/e2e/global-layout-contract.spec.js",
             "count": 1
           },
@@ -12183,22 +12327,6 @@
         ],
         "network": [
           {
-            "file": ".claude/skills/impeccable/scripts/live-browser-dom.js",
-            "count": 1
-          },
-          {
-            "file": ".claude/skills/impeccable/scripts/live-browser-session.js",
-            "count": 1
-          },
-          {
-            "file": ".claude/skills/impeccable/scripts/live-browser.js",
-            "count": 29
-          },
-          {
-            "file": ".claude/skills/impeccable/scripts/modern-screenshot.umd.js",
-            "count": 7
-          },
-          {
             "file": ".claude/skills/reanimate/scripts/gl.ts",
             "count": 2
           },
@@ -12227,12 +12355,32 @@
             "count": 1
           },
           {
+            "file": "assets/js/components/form-autosave.js",
+            "count": 3
+          },
+          {
             "file": "assets/js/components/help/help-drawer.js",
             "count": 1
           },
           {
+            "file": "assets/js/components/image-crop.js",
+            "count": 2
+          },
+          {
             "file": "assets/js/components/payment/test-payment-dialog.js",
             "count": 1
+          },
+          {
+            "file": "assets/js/components/platform-news.js",
+            "count": 1
+          },
+          {
+            "file": "assets/js/components/profile-certificates.js",
+            "count": 7
+          },
+          {
+            "file": "assets/js/components/profile-questions.js",
+            "count": 2
           },
           {
             "file": "assets/js/components/review-dialog.js",
@@ -12323,6 +12471,10 @@
             "count": 2
           },
           {
+            "file": "assets/js/pages/admin-certificates.js",
+            "count": 4
+          },
+          {
             "file": "assets/js/pages/admin-publication-reports.js",
             "count": 8
           },
@@ -12336,11 +12488,11 @@
           },
           {
             "file": "assets/js/pages/comunidade-interna.js",
-            "count": 3
+            "count": 4
           },
           {
             "file": "assets/js/pages/configuracoes.js",
-            "count": 13
+            "count": 14
           },
           {
             "file": "assets/js/pages/detalhe-anuncio.js",
@@ -12368,7 +12520,7 @@
           },
           {
             "file": "assets/js/pages/home/publications.js",
-            "count": 1
+            "count": 3
           },
           {
             "file": "assets/js/pages/home/rail-scroll-controller.js",
@@ -12380,6 +12532,10 @@
           },
           {
             "file": "assets/js/pages/home/workers-preview.js",
+            "count": 1
+          },
+          {
+            "file": "assets/js/pages/home/workers.js",
             "count": 1
           },
           {
@@ -12456,11 +12612,15 @@
           },
           {
             "file": "assets/js/pages/settings-password.js",
-            "count": 2
+            "count": 3
           },
           {
             "file": "assets/js/pages/verificacao-profissional.js",
             "count": 7
+          },
+          {
+            "file": "assets/js/patterns/budget-flow.js",
+            "count": 1
           },
           {
             "file": "assets/js/repositories/attachments-repository.js",
@@ -12628,7 +12788,7 @@
           },
           {
             "file": "backend/modules/orders/orders-service.js",
-            "count": 12
+            "count": 13
           },
           {
             "file": "backend/modules/payments/payment-reconciliation-executor-trust.js",
@@ -13179,6 +13339,10 @@
             "count": 1
           },
           {
+            "file": "scripts/test-profile-certificate-removal.js",
+            "count": 1
+          },
+          {
             "file": "scripts/test-profile-write-contract.js",
             "count": 2
           },
@@ -13489,22 +13653,6 @@
         ],
         "directSupabase": [
           {
-            "file": ".claude/skills/impeccable/scripts/live-browser-dom.js",
-            "count": 1
-          },
-          {
-            "file": ".claude/skills/impeccable/scripts/live-browser-session.js",
-            "count": 1
-          },
-          {
-            "file": ".claude/skills/impeccable/scripts/live-browser.js",
-            "count": 7
-          },
-          {
-            "file": ".claude/skills/impeccable/scripts/modern-screenshot.umd.js",
-            "count": 6
-          },
-          {
             "file": ".claude/skills/reanimate/scripts/gl.ts",
             "count": 2
           },
@@ -13533,12 +13681,32 @@
             "count": 1
           },
           {
+            "file": "assets/js/components/form-autosave.js",
+            "count": 3
+          },
+          {
             "file": "assets/js/components/help/help-drawer.js",
             "count": 1
           },
           {
+            "file": "assets/js/components/image-crop.js",
+            "count": 2
+          },
+          {
             "file": "assets/js/components/payment/test-payment-dialog.js",
             "count": 1
+          },
+          {
+            "file": "assets/js/components/platform-news.js",
+            "count": 1
+          },
+          {
+            "file": "assets/js/components/profile-certificates.js",
+            "count": 7
+          },
+          {
+            "file": "assets/js/components/profile-questions.js",
+            "count": 2
           },
           {
             "file": "assets/js/components/review-dialog.js",
@@ -13621,6 +13789,10 @@
             "count": 2
           },
           {
+            "file": "assets/js/pages/admin-certificates.js",
+            "count": 4
+          },
+          {
             "file": "assets/js/pages/admin-publication-reports.js",
             "count": 8
           },
@@ -13634,11 +13806,11 @@
           },
           {
             "file": "assets/js/pages/comunidade-interna.js",
-            "count": 3
+            "count": 4
           },
           {
             "file": "assets/js/pages/configuracoes.js",
-            "count": 13
+            "count": 14
           },
           {
             "file": "assets/js/pages/detalhe-anuncio.js",
@@ -13666,7 +13838,7 @@
           },
           {
             "file": "assets/js/pages/home/publications.js",
-            "count": 1
+            "count": 3
           },
           {
             "file": "assets/js/pages/home/rail-scroll-controller.js",
@@ -13678,6 +13850,10 @@
           },
           {
             "file": "assets/js/pages/home/workers-preview.js",
+            "count": 1
+          },
+          {
+            "file": "assets/js/pages/home/workers.js",
             "count": 1
           },
           {
@@ -13754,11 +13930,15 @@
           },
           {
             "file": "assets/js/pages/settings-password.js",
-            "count": 2
+            "count": 3
           },
           {
             "file": "assets/js/pages/verificacao-profissional.js",
             "count": 7
+          },
+          {
+            "file": "assets/js/patterns/budget-flow.js",
+            "count": 1
           },
           {
             "file": "assets/js/repositories/attachments-repository.js",
@@ -13890,7 +14070,7 @@
           },
           {
             "file": "backend/modules/orders/orders-service.js",
-            "count": 12
+            "count": 13
           },
           {
             "file": "backend/modules/payments/payment-reconciliation-executor-trust.js",
@@ -14289,6 +14469,10 @@
             "count": 1
           },
           {
+            "file": "scripts/test-profile-certificate-removal.js",
+            "count": 1
+          },
+          {
             "file": "scripts/test-profile-write-contract.js",
             "count": 2
           },
@@ -14532,10 +14716,6 @@
         "todo": [
           {
             "file": ".agents/skills/improve-animations/PLAN-TEMPLATE.md",
-            "count": 1
-          },
-          {
-            "file": ".claude/skills/impeccable/scripts/live-browser.js",
             "count": 1
           },
           {
