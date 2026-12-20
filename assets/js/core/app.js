@@ -126,7 +126,6 @@ const syncProfessionalSettingsIdentity = () => {
   const displayName = identity.name;
   const baseCity = identity.baseCity;
   const handle = identity.handle;
-  const initials = identity.initials;
 
   if (displayName) {
     document.querySelectorAll(".home-side-meta__identity strong, [data-user-name]").forEach((node) => {
@@ -143,29 +142,6 @@ const syncProfessionalSettingsIdentity = () => {
   document.querySelectorAll(".home-side-meta__identity span, [data-user-role]").forEach((node) => {
     node.textContent = baseCity || "Profissional";
   });
-
-  const page = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
-  if (page !== "perfil-profissional.html" && page !== "perfil.html") return;
-
-  const profileName = document.querySelector("#profile-title, [data-profile-name]");
-  if (profileName && displayName) profileName.textContent = displayName;
-
-  const profileMeta = document.querySelector(".profile-heading__meta, [data-profile-username]");
-  if (profileMeta && displayName) {
-    profileMeta.textContent = `@${handle}${baseCity ? ` · ${baseCity}` : ""}`;
-  }
-
-  const profileAvatar = document.querySelector(".profile-avatar span, [data-profile-avatar]");
-  if (profileAvatar && initials) profileAvatar.textContent = initials;
-
-  const profileAvatarWrap = document.querySelector(".profile-avatar");
-  if (profileAvatarWrap && displayName) profileAvatarWrap.setAttribute("aria-label", `Avatar de ${displayName}`);
-
-  document.querySelectorAll("[data-professional-name]").forEach((node) => {
-    if (displayName) node.setAttribute("data-professional-name", displayName);
-  });
-
-  if (displayName) document.title = document.title.replace(/^[^|]+/, displayName + " ");
 };
 
 const REGISTERED_INTERNAL_VIEW_PATHS = Array.isArray(NAVIGATION_REGISTRY?.getInternalPaths?.()) ? NAVIGATION_REGISTRY.getInternalPaths() : [];
