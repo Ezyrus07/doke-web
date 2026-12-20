@@ -235,14 +235,15 @@
 
   const FILE_ICON = '<span class="orders-detail-attachment__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></svg></span>';
 
-  const renderAttachmentItems = (layer, attachments) => {
+  // A coluna dos anexos existe desde a abertura: a janela não muda de tamanho quando as fotos chegam.
+  const renderAttachmentItems = (layer, attachments, emptyText = 'Nenhum anexo enviado.') => {
     const section = layer.querySelector('[data-detail-attachments-section]');
     const target = layer.querySelector('[data-detail-attachments]');
     if (!section || !target) return;
 
-    section.hidden = attachments.length === 0;
+    section.hidden = false;
     if (!attachments.length) {
-      target.innerHTML = '';
+      target.innerHTML = `<p class="orders-detail-attachments__placeholder">${escapeHtml(emptyText)}</p>`;
       return;
     }
 
@@ -291,16 +292,16 @@
     const saved = Array.isArray(order.attachments) ? order.attachments : [];
     const orderId = String(order.id || '');
     target.dataset.orderId = orderId;
-    renderAttachmentItems(layer, saved);
     const repository = window.Doke?.repositories?.attachments;
-    if (saved.length || !repository?.listOrderFiles) return;
+    const loading = !saved.length && Boolean(repository?.listOrderFiles);
+    renderAttachmentItems(layer, saved, loading ? 'Carregando anexos…' : undefined);
+    if (!loading) return;
     // O painel pode ter passado para outro pedido enquanto a lista carregava.
     const current = () => target.dataset.orderId === orderId;
     repository.listOrderFiles(orderId).then((files) => {
       if (current()) renderAttachmentItems(layer, files);
     }).catch(() => {
       if (!current()) return;
-      layer.querySelector('[data-detail-attachments-section]').hidden = false;
       target.innerHTML = '<p class="orders-detail-attachment__status">Não foi possível carregar os anexos. Feche e abra o pedido de novo.</p>';
     });
   };

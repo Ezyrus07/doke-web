@@ -1138,7 +1138,23 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-page .orders-ro
 }
 
 /* Com anexos, no computador os dados ficam à esquerda e as fotos ao lado, sem rolar. */
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-attachments__placeholder {
+  grid-column: 1 / -1;
+  display: grid;
+  place-items: center;
+  min-height: 72px;
+  margin: 0;
+  border-radius: var(--k-radius-control);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font-size: var(--k-text-small);
+}
+
 @media (min-width: 761px) {
+  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-attachments__placeholder {
+    aspect-ratio: 4 / 3;
+  }
+
   body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer:has([data-detail-attachments-section]:not([hidden])) {
     width: min(960px, calc(100vw - 48px));
   }
