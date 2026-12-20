@@ -13,7 +13,7 @@
 
   var ASSETS = [
     'assets/css/components/overlays/system-dialog.css?v=20261219-painel-v4',
-    'assets/css/components/overlays/image-crop.css?v=20261220-recorte-v1'
+    'assets/css/components/overlays/image-crop.css?v=20261220-recorte-v2'
   ];
   var AVATAR = { title: 'Ajustar foto de perfil', ratios: [1], round: true, max: 1024 };
   var COVER = { title: 'Ajustar capa', ratios: [3], max: 2048 };
@@ -32,14 +32,22 @@
   var RATIO_NAMES = ['Original', '1:1', '4:5', '4:3', '16:9'];
   var passing = new WeakSet();
 
-  ASSETS.forEach(function (href) {
-    var path = href.split('?')[0];
-    if (document.querySelector('link[href*="' + path + '"]')) return;
-    var link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = href;
-    document.head.appendChild(link);
-  });
+  // A navegação interna troca os estilos do <head>; por isso confere a cada
+  // abertura, e só mostra a janela com eles carregados.
+  function ensureStyles() {
+    return Promise.all(ASSETS.map(function (href) {
+      var path = href.split('?')[0];
+      var link = document.querySelector('link[href*="' + path + '"]');
+      if (link && link.sheet) return null;
+      return new Promise(function (done) {
+        var next = document.createElement('link');
+        next.rel = 'stylesheet';
+        next.href = href;
+        next.onload = next.onerror = done;
+        document.head.appendChild(next);
+      });
+    }));
+  }
 
   function load(file) {
     return new Promise(function (resolve, reject) {
@@ -75,7 +83,7 @@
   /** Abre o ajuste. Devolve o arquivo recortado, ou null se a pessoa desistir. */
   function open(file, preset) {
     preset = preset || FREE;
-    return load(file).then(function (source) {
+    return ensureStyles().then(function () { return load(file); }).then(function (source) {
       return new Promise(function (resolve) {
         var image = source.image;
         var dialog = document.createElement('dialog');

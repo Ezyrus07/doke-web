@@ -1,4 +1,10 @@
 /* Janela de ajuste de imagem (assets/js/components/image-crop.js). */
+/* A coluna nunca cresce com o tamanho da foto. */
+.image-crop .doke-system-dialog__surface {
+  grid-template-columns: minmax(0, 1fr);
+  overflow-x: hidden;
+}
+
 .image-crop__stage {
   display: grid;
   place-items: center;

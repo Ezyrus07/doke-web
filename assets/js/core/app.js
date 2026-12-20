@@ -2,7 +2,7 @@
 // Ajuste de foto e capa: vale em qualquer página, também depois da navegação interna.
 if (!document.querySelector('script[src*="components/image-crop.js"]')) {
   const cropScript = document.createElement('script');
-  cropScript.src = 'assets/js/components/image-crop.js?v=20261220-recorte-v1';
+  cropScript.src = 'assets/js/components/image-crop.js?v=20261220-recorte-v2';
   document.head.appendChild(cropScript);
 }
 const body = document.body;
