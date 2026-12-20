@@ -264,7 +264,11 @@
     if (!changed || !window.DokeDialog) return Promise.resolve(closeEditor());
     return Promise.resolve(window.DokeDialog.confirm('As alterações do perfil ainda não foram salvas.', {
       title: 'Sair sem salvar?', confirmText: 'Sair sem salvar', cancelText: 'Voltar'
-    })).then(function (leave) { if (leave) closeEditor(); });
+    })).then(function (leave) {
+      if (!leave) return;
+      window.DokeFormAutosave?.clear(document.querySelector('[data-professional-profile-editor-form]'));
+      closeEditor();
+    });
   }
 
   function collectEditorPayload() {
@@ -371,6 +375,7 @@
     }).then(function (payload) {
       professionalLastPayload = payload;
       renderProfessionalProfile(payload);
+      window.DokeFormAutosave?.clear(document.querySelector('[data-professional-profile-editor-form]'));
       setEditorStatus('Perfil atualizado com sucesso.', 'success');
       window.setTimeout(closeEditor, 450);
     }).catch(function (error) {

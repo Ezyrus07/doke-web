@@ -669,6 +669,7 @@
       profileFields.forEach((field) => {
         if (getInputValue(field) === String(payload[field.name] || '').trim()) field.removeAttribute('data-settings-profile-dirty');
       });
+      window.DokeFormAutosave?.clear(profileForm);
       renderProfileMedia(persistedProfile);
       setButtonSavedFeedback(button);
       loadHandleStatus();
@@ -752,6 +753,7 @@
     });
     if (!leave) return;
     leaveConfirmed = true;
+    window.DokeFormAutosave?.clear(profileForm);
     profileFields.forEach((field) => field.removeAttribute('data-settings-profile-dirty'));
     link.click();
     leaveConfirmed = false;

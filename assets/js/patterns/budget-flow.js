@@ -491,6 +491,7 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
   };
 
   const showSuccessScreen = (order) => {
+      window.DokeFormAutosave?.clear(form);
     if (!successScreen || !order) {
       if (typeof window.DokeNavigate === 'function') {
         window.DokeNavigate(`${successUrl}?order=${encodeURIComponent(order?.id || "")}`, { source: 'budget-success' });

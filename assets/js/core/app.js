@@ -5,6 +5,12 @@ if (!document.querySelector('script[src*="components/image-crop.js"]')) {
   cropScript.src = 'assets/js/components/image-crop.js?v=20261220-recorte-v2';
   document.head.appendChild(cropScript);
 }
+// Salvamento automático de orçamento e de edição de perfil.
+if (!document.querySelector('script[src*="components/form-autosave.js"]')) {
+  const autosaveScript = document.createElement('script');
+  autosaveScript.src = 'assets/js/components/form-autosave.js?v=20261220-autosave-v1';
+  document.head.appendChild(autosaveScript);
+}
 const body = document.body;
 const navigationLifecycle = window.DokeNavigationLifecycle || window.Doke?.navigationLifecycle || null;
 try {
@@ -1028,7 +1034,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   "/comunidade-interna.html": ["assets/js/pages/comunidade-interna.js?v=20261214-marca-v2"],
   "/perfil.html": ["assets/js/controllers/perfil-controller.js"],
   "/detalhe-anuncio.html": ["assets/js/pages/detalhe-anuncio.js?v=20261220-anuncio-v1"],
-  "/orcamento.html": ["assets/js/pages/orcamento.js?v=20261220-home-v1"],
+  "/orcamento.html": ["assets/js/pages/orcamento.js?v=20261220-autosave-v1"],
   "/tornar-profissional.html": ["assets/js/pages/tornar-profissional.js?v=20261214-marca-v2"],
   "/verificacao-profissional.html": ["assets/js/pages/verificacao-profissional.js?v=20261217-varredura-v1"]
 };
