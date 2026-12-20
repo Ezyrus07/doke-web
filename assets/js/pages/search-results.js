@@ -656,7 +656,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     const mediaClass = String(item.mediaClass || '').replace(/service-card__media/g, 'doke-ad-card__media');
 
     const providerName = item.providerName || item.professionalName || 'Profissional Kontrat';
-    const providerInitials = item.providerInitials || providerName.split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join('').toUpperCase() || 'DK';
+    const providerInitials = item.providerInitials || providerName.split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join('').toUpperCase() || 'K';
     const providerAvatar = item.providerAvatar || item.providerAvatarUrl || item.avatarUrl || '';
     const avatarMarkup = providerAvatar
       ? `<span class="doke-ad-card__avatar has-image" aria-hidden="true"><img class="doke-ad-card__avatar-image" src="${providerAvatar}" alt="" loading="lazy"></span>`

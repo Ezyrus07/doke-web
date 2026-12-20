@@ -14,7 +14,7 @@
 
   function initials(value) {
     var parts = clean(value).split(/\s+/).filter(Boolean).slice(0, 2);
-    return parts.map(function (part) { return part.charAt(0).toUpperCase(); }).join('') || 'DK';
+    return parts.map(function (part) { return part.charAt(0).toUpperCase(); }).join('') || 'K';
   }
 
   function setText(selector, value, fallback) {

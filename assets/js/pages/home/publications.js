@@ -27,7 +27,18 @@
 
   async function load(limit, id, filter) {
     await clientReady();
-    return root.DokeProfessionalPortfolioRepository.listRecent(limit, id, filter);
+    const posts = await root.DokeProfessionalPortfolioRepository.listRecent(limit, id, filter);
+    const authors = await authorsOf(posts);
+    return posts.map(post => Object.assign(post, { author: authors.get(post.professional_id) }));
+  }
+
+  // @ e foto de quem publicou; sem eles o card continua aparecendo.
+  async function authorsOf(posts) {
+    const client = root.DokeSupabase?.getClient();
+    const ids = Array.from(new Set(posts.map(post => post.professional_id)));
+    if (!client || !ids.length) return new Map();
+    const { data } = await client.from('user_profiles').select('user_id, username, avatar_url').in('user_id', ids);
+    return new Map((data || []).map(row => [row.user_id, row]));
   }
 
   // O aviso de comentário traz para cá com a publicação já aberta.
@@ -66,10 +77,12 @@
     const link = document.createElement('a');
     link.className = 'profile-portfolio-post__profile';
     link.href = 'perfil.html?id=' + encodeURIComponent(post.professional_id);
-    link.textContent = 'Ver perfil';
+    const name = post.author?.username ? '@' + post.author.username : 'Ver perfil';
+    if (post.author) link.append(root.DokeCommentPanel.avatar({ name, avatar: post.author.avatar_url }));
+    link.append(name);
     const date = node.querySelector('time');
-    if (date) meta.append(date);
     meta.append(link);
+    if (date) meta.append(date);
     node.querySelector('.profile-portfolio-post__info').append(meta);
     return node;
   }

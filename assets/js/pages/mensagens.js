@@ -9,7 +9,7 @@
     .filter(Boolean)
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() || "")
-    .join("") || "DK";
+    .join("") || "K";
 
   const escapeHtml = (value) => String(value || "")
     .replace(/&/g, "&amp;")
@@ -646,7 +646,7 @@
     if (author?.url) {
       return `<span class="message-author-avatar doke-avatar"${attributes}><img src="${escapeHtml(author.url)}" alt="" loading="lazy" decoding="async"></span>`;
     }
-    return `<span class="message-author-avatar doke-avatar"${attributes}>${escapeHtml(author?.initials || 'DK')}</span>`;
+    return `<span class="message-author-avatar doke-avatar"${attributes}>${escapeHtml(author?.initials || 'K')}</span>`;
   };
 
   // Links temporários dos anexos guardados: o servidor devolve só o caminho do arquivo.

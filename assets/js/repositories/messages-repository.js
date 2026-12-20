@@ -97,7 +97,7 @@
       .filter(Boolean)
       .slice(0, 2)
       .map(function (part) { return part.charAt(0).toUpperCase(); })
-      .join('') || 'DK';
+      .join('') || 'K';
   }
 
   function resolvePeer(raw, order) {
@@ -655,7 +655,7 @@
       clientInitials: order.clientInitials || currentUser && (currentUser.initials || currentUser.avatarInitials) || getInitials(clientName),
       professionalId: order.professionalId || order.providerId,
       participants: [order.clientId, order.professionalId || order.providerId].filter(Boolean),
-      name: professionalName, peerName: professionalName, avatar: order.providerInitials || 'DK', peerInitials: order.providerInitials || 'DK',
+      name: professionalName, peerName: professionalName, avatar: order.providerInitials || 'K', peerInitials: order.providerInitials || 'K',
       group: 'orders', unread: 0, unreadCount: 0,
       order: Object.assign({}, order, { status: order.status || 'pending', statusLabel: order.statusLabel || 'Aguardando resposta' }),
       messages: [], locked: true, lastMessage: 'Pedido enviado. Aguardando aceite do profissional.',

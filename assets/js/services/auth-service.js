@@ -41,7 +41,7 @@
     const appMetadata = user.app_metadata || {};
     const name = normalizeText(metadata.name || metadata.full_name || user.email || 'Conta Kontrat');
     const role = roleFromMetadata(user);
-    const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join('') || 'DK';
+    const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join('') || 'K';
     return {
       id: user.id,
       name,
@@ -359,7 +359,7 @@
     const user = getCurrentUser();
     const authenticated = Boolean(user);
     const displayName = authenticated ? getFirstName(user.name || user.email || 'Conta Kontrat') : 'Entrar';
-    const initials = authenticated ? user?.initials || user?.avatarInitials || 'DK' : 'DK';
+    const initials = authenticated ? user?.initials || user?.avatarInitials || 'K' : 'K';
     const avatarUrl = authenticated ? user?.profile?.avatarUrl || user?.avatarUrl || user?.avatar || '' : '';
     const roleLabel = authenticated ? getRoleLabel(user) : 'Conta';
 

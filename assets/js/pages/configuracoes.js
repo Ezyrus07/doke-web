@@ -557,7 +557,7 @@
 
   const profileInitialsFromName = (value) => {
     const parts = String(value || '').trim().split(/\s+/).filter(Boolean).slice(0, 2);
-    return parts.length ? parts.map((part) => part.charAt(0).toUpperCase()).join('') : 'DK';
+    return parts.length ? parts.map((part) => part.charAt(0).toUpperCase()).join('') : 'K';
   };
 
   const renderProfileMedia = (profile = {}) => {

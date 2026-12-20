@@ -257,7 +257,7 @@
 
     document.title = profile.pageTitle || document.title;
 
-    root.querySelector('[data-profile-avatar]')?.replaceChildren(document.createTextNode(hero.avatar || 'DK'));
+    root.querySelector('[data-profile-avatar]')?.replaceChildren(document.createTextNode(hero.avatar || 'K'));
     root.querySelector('[data-profile-name]')?.replaceChildren(document.createTextNode(hero.name || 'Perfil'));
     root.querySelector('[data-profile-username]')?.replaceChildren(document.createTextNode(hero.username || '@doke'));
     root.querySelector('[data-profile-location]')?.replaceChildren(document.createTextNode(hero.location || 'Brasil'));

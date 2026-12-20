@@ -1005,13 +1005,13 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   "/resultados.html": [
     "assets/js/pages/search-data.js?v=20261217-busca-v1",
     "assets/js/components/publication-viewer.js?v=20261215-modal-v1",
-    "assets/js/pages/home/before-after.js?v=20261215-modal-v1",
+    "assets/js/pages/home/before-after.js?v=20261220-home-v1",
     "assets/js/pages/home/workers.js?v=20261219-icones-v1",
     "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
-    "assets/js/pages/search-results.js?v=20261217-card-limpo-v1"
+    "assets/js/pages/search-results.js?v=20261220-home-v1"
   ],
   "/pedidos.html": ["assets/js/pages/pedidos.js"],
-  "/mensagens.html": ["assets/js/components/chat-composer-tools.js?v=20261219-mais-v1", "assets/js/pages/mensagens.js?v=20261219-perfil-v1"],
+  "/mensagens.html": ["assets/js/components/chat-composer-tools.js?v=20261219-mais-v1", "assets/js/pages/mensagens.js?v=20261220-home-v1"],
   "/notificacoes.html": ["assets/js/pages/notificacoes.js"],
   "/novidades.html": ["assets/js/components/platform-news.js?v=20261219-novidades-v1", "assets/js/pages/novidades.js?v=20261219-novidades-v1"],
   "/ajuda.html": ["assets/js/ui/system-dialog.js?v=20261216-comentarios-v1", "assets/js/components/support-tickets.js?v=20261219-aviso-v1", "assets/js/pages/ajuda.js?v=20261219-ajuda-v3"],
@@ -1022,7 +1022,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   "/comunidade-interna.html": ["assets/js/pages/comunidade-interna.js?v=20261214-marca-v2"],
   "/perfil.html": ["assets/js/controllers/perfil-controller.js"],
   "/detalhe-anuncio.html": ["assets/js/pages/detalhe-anuncio.js?v=20261220-anuncio-v1"],
-  "/orcamento.html": ["assets/js/pages/orcamento.js?v=20261217-varredura-v1"],
+  "/orcamento.html": ["assets/js/pages/orcamento.js?v=20261220-home-v1"],
   "/tornar-profissional.html": ["assets/js/pages/tornar-profissional.js?v=20261214-marca-v2"],
   "/verificacao-profissional.html": ["assets/js/pages/verificacao-profissional.js?v=20261217-varredura-v1"]
 };

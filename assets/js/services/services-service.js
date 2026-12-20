@@ -183,7 +183,7 @@
         providerName: actor.name || actor.displayName || payload && payload.providerName || 'Profissional Kontrat',
         providerHandle: actor.handle || actor.username || payload && (payload.providerHandle || payload.providerUsername) || '',
         providerUsername: actor.handle || actor.username || payload && (payload.providerUsername || payload.providerHandle) || '',
-        providerInitials: actor.initials || actor.avatarInitials || payload && payload.providerInitials || 'DK',
+        providerInitials: actor.initials || actor.avatarInitials || payload && payload.providerInitials || 'K',
         verified: result.verification && result.verification.status === 'verified',
         status: payload && payload.approvedVersionId ? payload.status || STATUS.ACTIVE : STATUS.DRAFT,
         moderationStatus: payload && payload.approvedVersionId ? MODERATION_STATUS.CHANGES_PENDING_REVIEW : MODERATION_STATUS.PENDING_REVIEW,

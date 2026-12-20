@@ -6,7 +6,7 @@
   function text(value) { return String(value || '').trim(); }
   function initials(name) {
     var parts = text(name).split(/\s+/).filter(Boolean).slice(0, 2);
-    return parts.length ? parts.map(function (part) { return part.charAt(0).toUpperCase(); }).join('') : 'DK';
+    return parts.length ? parts.map(function (part) { return part.charAt(0).toUpperCase(); }).join('') : 'K';
   }
   function location(profile) {
     return [text(profile && profile.city), text(profile && profile.state)].filter(Boolean).join(', ');

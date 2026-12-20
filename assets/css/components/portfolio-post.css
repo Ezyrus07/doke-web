@@ -135,8 +135,17 @@
 }
 
 .profile-portfolio-post__profile {
-  font-size: .75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: .8125rem;
   font-weight: 700;
+}
+
+.profile-portfolio-post__profile .doke-comment-panel__avatar {
+  inline-size: 28px;
+  block-size: 28px;
 }
 
 .short-videos[data-home-posts-empty],

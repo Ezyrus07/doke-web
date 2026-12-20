@@ -76,7 +76,7 @@
 
   const getInitials = (name) => {
     const parts = normalizeText(name).split(' ').filter(Boolean).slice(0, 2);
-    if (!parts.length) return 'DK';
+    if (!parts.length) return 'K';
     return parts.map((part) => part.charAt(0).toUpperCase()).join('');
   };
 

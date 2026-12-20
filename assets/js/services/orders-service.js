@@ -757,7 +757,7 @@ function extractIdempotencyKey(payload, options) {
       .filter(Boolean)
       .slice(0, 2)
       .map(function (part) { return part.charAt(0).toUpperCase(); })
-      .join('') || 'DK';
+      .join('') || 'K';
   }
 
   function createOrderId() {

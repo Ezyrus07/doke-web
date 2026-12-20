@@ -937,7 +937,7 @@ const initBudgetPage = () => {
       const payload = {
         provider,
         providerName: provider,
-        providerInitials: selectedService?.providerInitials || selectedService?.avatar || "DK",
+        providerInitials: selectedService?.providerInitials || selectedService?.avatar || "K",
         professionalId: professionalId || selectedService?.professionalId || selectedService?.providerId || "",
         providerId: professionalId || selectedService?.providerId || selectedService?.professionalId || "",
         professionalProfileId: professionalProfileId || selectedService?.professionalProfileId || "",
@@ -965,7 +965,7 @@ const initBudgetPage = () => {
           providerId: professionalId || selectedService?.professionalId || selectedService?.providerId || "",
           professionalProfileId: professionalProfileId || selectedService?.professionalProfileId || "",
           providerName: provider,
-          providerInitials: selectedService?.providerInitials || selectedService?.avatar || "DK",
+          providerInitials: selectedService?.providerInitials || selectedService?.avatar || "K",
           priceMode: selectedService?.priceMode || selectedService?.priceType || "",
           priceValue: selectedService?.priceValue ?? selectedService?.price ?? null,
           priceLabel: selectedService?.priceLabel || "Sob orçamento",

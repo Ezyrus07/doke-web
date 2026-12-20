@@ -268,7 +268,7 @@
       providerName: service.providerName || service.professionalName || 'Profissional Kontrat',
       providerHandle: service.providerHandle || service.providerUsername || service.professionalHandle || service.professionalUsername || service.handle || service.username || '',
       providerUsername: service.providerUsername || service.providerHandle || service.professionalUsername || service.professionalHandle || service.username || service.handle || '',
-      providerInitials: service.providerInitials || service.avatar || 'DK',
+      providerInitials: service.providerInitials || service.avatar || 'K',
       price: typeof price === 'number' ? price : service.priceValue || price,
       priceValue: service.priceValue || (typeof price === 'number' ? price : null),
       priceLabel: typeof priceLabel === 'string' ? priceLabel : service.priceLabel,

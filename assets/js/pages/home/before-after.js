@@ -141,7 +141,7 @@ window.DokeHomeBeforeAfter = (() => {
 
   const normalizeComment = (comment, index = 0, parentPrefix = 'comment') => ({
     id: comment.id || `${parentPrefix}-${index}`,
-    avatar: comment.avatar || 'DK',
+    avatar: comment.avatar || 'K',
     name: comment.name || 'Usuário',
     time: comment.time || 'agora',
     text: comment.text || '',
@@ -264,7 +264,7 @@ window.DokeHomeBeforeAfter = (() => {
         '<div class="before-after-post__media" data-before-after-preview-media></div>', `
           <header class="before-after-post__header">
             <a class="before-after-post__author" data-before-after-preview-profile aria-disabled="true" tabindex="-1" title="Perfil indisponível">
-              <span class="before-after-post__avatar" data-before-after-preview-avatar>DK</span>
+              <span class="before-after-post__avatar" data-before-after-preview-avatar>K</span>
               <span class="before-after-post__author-copy">
                 <strong data-before-after-preview-provider>—</strong>
                 <small><span class="before-after-post__rating">★ <b data-before-after-preview-rating>—</b></span><span data-before-after-preview-meta>—</span></small>
@@ -286,7 +286,7 @@ window.DokeHomeBeforeAfter = (() => {
 
           <div class="before-after-post__comments-scroll" data-before-after-comments>
             <article class="before-after-post__caption">
-              <span class="before-after-post__avatar before-after-post__avatar--sm" data-before-after-preview-avatar>DK</span>
+              <span class="before-after-post__avatar before-after-post__avatar--sm" data-before-after-preview-avatar>K</span>
               <div class="before-after-post__caption-copy">
                 <p><strong data-before-after-preview-provider>—</strong> <b data-before-after-preview-title>—</b> <span data-before-after-preview-description>—</span></p>
                 <div class="before-after-post__changes">
@@ -870,7 +870,7 @@ window.DokeHomeBeforeAfter = (() => {
 
         const newComment = normalizeComment({
           id: createId(replyTargetId ? 'reply' : 'comment'),
-          avatar: 'DK',
+          avatar: 'K',
           name: 'Você',
           time: 'agora',
           text,

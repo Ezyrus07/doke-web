@@ -10,7 +10,7 @@
   function clean(value) { return String(value || '').trim(); }
   function initials(name) {
     var parts = clean(name).split(/\s+/).filter(Boolean).slice(0, 2);
-    return parts.length ? parts.map(function (part) { return part.charAt(0).toUpperCase(); }).join('') : 'DK';
+    return parts.length ? parts.map(function (part) { return part.charAt(0).toUpperCase(); }).join('') : 'K';
   }
   function set(selector, value, fallback) {
     var node = document.querySelector(selector);
