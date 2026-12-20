@@ -235,15 +235,18 @@
     // A própria lista já mostra o que aguarda a pessoa.
     if (documentRef.body && documentRef.body.dataset.page === 'pedidos') return null;
 
-    var counts = getSessionDigestCounts();
-    var event = buildSessionDigestEvent(user, counts);
-    if (!event) return null;
+    // Só conta o que as preferências deixam avisar, então espera o serviço de entrega.
+    return withDelivery(function (delivery) {
+      var counts = getSessionDigestCounts(delivery);
+      var event = buildSessionDigestEvent(user, counts);
+      if (!event) return null;
 
-    var signature = event.eventKey;
-    if (getStoredSessionDigestSignature() === signature) return null;
-    setStoredSessionDigestSignature(signature);
+      var signature = event.eventKey;
+      if (getStoredSessionDigestSignature() === signature) return null;
+      setStoredSessionDigestSignature(signature);
 
-    return renderToast(event);
+      return renderToast(event);
+    });
   }
 
   function scheduleSessionDigest() {
