@@ -1,9 +1,9 @@
 # Meta 1 — Jornada principal
 
-**Bloqueada na criação do pedido pela interface.** Nesta rodada, apliquei apenas as migrations 156, 20260729201000, 20260731123000 e 20261215233000 em um banco local descartável. Confirmei a presença das três colunas que faltavam em Pedidos e o login das duas contas de teste.
+**Concluída no ambiente local descartável.** Dois perfis autenticados, em sessões separadas no navegador, executaram a jornada inteira da interface. O cliente criou o pedido, o profissional aceitou e enviou a proposta, o cliente pagou via PIX de teste, o profissional solicitou a conclusão e o cliente aprovou e avaliou.
 
-Ao enviar a solicitação de orçamento pela interface, a API respondeu HTTP 500. O PostgreSQL registrou `42883` na função de gatilho `private.canonicalize_order_service_snapshot()`, criada pela 156. A declaração chama `pg_catalog.coalesce(text, unknown)`; `COALESCE` é uma expressão SQL e não pode ser chamada com esse prefixo. O banco confirmou zero pedidos e zero pagamentos. A migration 157 já substitui a função e corrige o uso de `COALESCE`; a aplicação dela está pendente de autorização.
+O banco confirmou, no mesmo pedido, PIX sandbox de R$ 125,00 retido, conclusão aprovada, pagamento liberado, saldo pendente zerado e crédito de R$ 118,75 na Carteira após taxa de R$ 6,25. A avaliação de cinco estrelas ficou publicada.
 
-Aceite, proposta, PIX de teste, conclusão, aprovação e avaliação ficaram sem execução pela interface. Na rodada anterior, essas etapas passaram no controle SQL com uma conversa sintética. A criação na interface também passou naquela rodada, antes da 156.
+Apliquei apenas as migrations 156, 157, 20260729201000, 20260731123000 e 20261215233000 na cópia descartável. A 157 resolveu o erro de criação do pedido observado na rodada anterior. O navegador usou autenticação, API e banco locais e um transporte local que encaminhou o pagamento às funções do sandbox. A interface testada aceitou a proposta no ato do pagamento. A aprovação de versão em ação separada e a função Edge hospedada ficam fora desta certificação.
 
-O banco e os serviços temporários foram descartados. Somente este relatório foi alterado, sem remoção de arquivos ou impacto visual. `git diff --check` passou. Para rollback do registro, reverta o commit do relatório.
+O ambiente reduzido registrou erros em chamadas auxiliares de perfil, notificações e telemetria. A jornada principal terminou apesar desses erros. Serviços e banco temporários foram descartados. Nenhum arquivo removido ou mudança visual. Somente este relatório foi alterado, com `git diff --check` aprovado. Para rollback do registro, reverta o commit do relatório.
