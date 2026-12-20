@@ -755,11 +755,12 @@
     };
 
     stage?.addEventListener('click', (event) => {
-      if (event.target.closest('.ad-gallery__nav') || event.target.closest('.ad-gallery__favorite')) return;
+      if (event.target.closest('button')) return;
       openLightbox();
     });
 
     stage?.addEventListener('keydown', (event) => {
+      if (event.target !== stage) return;
       if (event.key !== 'Enter' && event.key !== ' ') return;
       event.preventDefault();
       openLightbox();

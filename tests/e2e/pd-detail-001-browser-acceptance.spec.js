@@ -222,3 +222,24 @@ test.describe('PD-DETAIL-001 data integrity and owner boundary', () => {
     expect(state.overflow).toBeLessThanOrEqual(1);
   });
 });
+
+test('disabled ad sharing leaves the gallery available through its image and keyboard target', async ({ page }) => {
+  await bootDetail(page);
+  const share = page.locator('[data-share-toggle]');
+  const stage = page.locator('.ad-gallery__stage[data-lightbox-open]');
+  const overlay = page.locator('.doke-media-lightbox');
+  await expect(share).toBeDisabled();
+  await expect(share).toHaveAttribute('title', /compartilhamento.*indisponível|compartilhamento.*não está disponível/);
+
+  // Chromium may bubble clicks from an SVG inside a native disabled button.
+  await share.locator('svg').dispatchEvent('click', { bubbles: true, composed: true });
+  await expect(overlay).toBeHidden();
+
+  await stage.locator('[data-gallery-main]').dispatchEvent('click', { bubbles: true });
+  await expect(overlay).toBeVisible();
+  await overlay.locator('[data-media-lightbox-close]').click();
+  await expect(overlay).toBeHidden();
+
+  await stage.dispatchEvent('keydown', { key: 'Enter', bubbles: true });
+  await expect(overlay).toBeVisible();
+});

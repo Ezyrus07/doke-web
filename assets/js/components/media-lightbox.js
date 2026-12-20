@@ -145,6 +145,7 @@
 
   document.addEventListener('click', (event) => {
     const detailTrigger = event.target.closest('[data-lightbox-open]');
+    if (detailTrigger && event.target.closest('button:disabled')) return;
     if (detailTrigger) {
       const gallery = galleryItems(detailTrigger);
       if (gallery.length) {
