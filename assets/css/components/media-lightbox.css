@@ -80,7 +80,7 @@
   z-index: 2;
   width: var(--doke-lightbox-close-size);
   height: var(--doke-lightbox-close-size);
-  border-radius: var(--doke-lightbox-control-radius);
+  border-radius: var(--doke-close-button-radius);
   font-size: 1.18rem;
   font-weight: 900;
   line-height: 1;
@@ -304,7 +304,6 @@
   body[data-page="detalhe-anuncio"] .doke-media-lightbox__close,
   body[data-page="detalhe-anuncio"] .doke-media-lightbox__nav {
     border: 1px solid var(--doke-lightbox-control-border);
-    border-radius: var(--radius-pill, var(--radius-pill));
     background: var(--doke-lightbox-control-bg);
     color: var(--doke-lightbox-control-color);
     box-shadow: none;
