@@ -158,7 +158,11 @@
     if (shouldUseNotificationsApi() && boundary) {
       var apiFilters = scopeApiFilters(filters);
       delete apiFilters.requireConfirmedList;
-      return boundary.list('notifications', apiFilters);
+      return boundary.list('notifications', apiFilters).then(function (response) {
+        var items = Array.isArray(response) ? response : (response?.data || response)?.notifications;
+        if (!Array.isArray(items)) throw new Error('Resposta de notificações inválida.');
+        return items;
+      });
     }
 
     if (filters.currentUser === false && !(security && typeof security.canAccessAdmin === 'function' && security.canAccessAdmin(actor))) {
@@ -672,8 +676,8 @@
   function unreadCount(userId) {
     var boundary = getBoundary();
     if (shouldUseNotificationsApi() && boundary) {
-      return boundary.list('notifications', { read: false, dismissed: false, userId: userId || '' })
-        .then(function (notifications) { return Array.isArray(notifications) ? notifications.length : Number(notifications && notifications.total || 0); });
+      return list({ read: false, dismissed: false, userId: userId || '' })
+        .then(function (notifications) { return notifications.length; });
     }
 
     var repository = getRepository();
