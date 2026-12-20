@@ -99,6 +99,10 @@
     const strip = find('[data-portfolio-strip]');
     const pair = find('[data-portfolio-pair]');
     const swap = find('[data-portfolio-swap]');
+    const coverField = find('[data-portfolio-cover]');
+    const coverInput = find('[data-portfolio-cover-input]');
+    const coverPreview = find('[data-portfolio-cover-preview]');
+    const coverClear = find('[data-portfolio-cover-clear]');
     const details = find('[data-portfolio-description]');
     const next = find('[data-portfolio-next]');
     const submit = find('[type="submit"]');
@@ -141,6 +145,40 @@
       video.style.objectPosition = item.x + '% ' + item.y + '%';
     }
 
+    // Capa escolhida para o vídeo; sem ela, vale o primeiro quadro.
+    function paintCover() {
+      const cover = isVideo() ? items[0].cover : undefined;
+      coverField.hidden = writing || !isVideo();
+      coverPreview.hidden = coverClear.hidden = !cover;
+      if (cover) coverPreview.src = cover.url;
+      else coverPreview.removeAttribute('src');
+    }
+
+    function dropCover(item) {
+      if (item?.cover) URL.revokeObjectURL(item.cover.url);
+      if (item) delete item.cover;
+    }
+
+    async function chooseCover(file) {
+      message.textContent = '';
+      const item = items[0];
+      if (!file || !isVideo()) return;
+      if (!imageTypes.has(file.type) || file.size > limits.photoBytes) { message.textContent = 'A capa é uma foto JPG, PNG ou WebP de até 20 MB.'; return; }
+      const url = URL.createObjectURL(file);
+      let media;
+      try {
+        media = await loadPhoto(url);
+      } catch {
+        URL.revokeObjectURL(url);
+        message.textContent = 'Não foi possível abrir a foto.';
+        return;
+      }
+      if (signal.aborted || items[0] !== item) { URL.revokeObjectURL(url); return; }
+      dropCover(item);
+      item.cover = { file, url, media };
+      paintCover();
+    }
+
     function thumbnail(item, index) {
       const box = element('div', 'portfolio-thumb');
       const choose = element('button', 'portfolio-thumb__open');
@@ -160,6 +198,7 @@
       remove.setAttribute('aria-label', 'Remover ' + (item.kind === 'video' ? 'vídeo' : 'foto ' + (index + 1)));
       remove.addEventListener('click', () => {
         URL.revokeObjectURL(item.url);
+        dropCover(item);
         items.splice(index, 1);
         selected = Math.max(0, Math.min(selected, items.length - 1));
         paint();
@@ -197,6 +236,7 @@
         nodes.push(add);
       }
       strip.replaceChildren(...nodes);
+      paintCover();
       paintStage();
     }
 
@@ -247,7 +287,7 @@
     }
 
     function reset() {
-      items.forEach(item => URL.revokeObjectURL(item.url));
+      items.forEach(item => { URL.revokeObjectURL(item.url); dropCover(item); });
       items = [];
       selected = 0;
       writing = false;
@@ -281,6 +321,9 @@
     }, options);
     find('[data-portfolio-choose]').addEventListener('click', () => input.click(), options);
     input.addEventListener('change', () => { addFiles(input.files).then(() => { input.value = ''; }); }, options);
+    find('[data-portfolio-cover-choose]').addEventListener('click', () => coverInput.click(), options);
+    coverInput.addEventListener('change', () => { chooseCover(coverInput.files[0]).then(() => { coverInput.value = ''; }); }, options);
+    coverClear.addEventListener('click', () => { dropCover(items[0]); paintCover(); }, options);
     form.addEventListener('dragover', event => event.preventDefault(), options);
     form.addEventListener('drop', event => {
       event.preventDefault();
@@ -332,7 +375,7 @@
     find('[data-portfolio-close]').addEventListener('click', leave, options);
     dialog.addEventListener('cancel', event => { event.preventDefault(); leave(); }, options);
     dialog.addEventListener('close', () => { root.DokeLiteSelect?.closeMenu(); reset(); opener.focus({ preventScroll: true }); }, options);
-    signal.addEventListener('abort', () => items.forEach(item => URL.revokeObjectURL(item.url)), { once: true });
+    signal.addEventListener('abort', () => items.forEach(item => { URL.revokeObjectURL(item.url); dropCover(item); }), { once: true });
     form.addEventListener('submit', async event => {
       event.preventDefault();
       if (busy || !canPublish() || !writing || !items.length) return;
@@ -343,7 +386,7 @@
         return;
       }
       // A mesma escolha reaproveita o envio; qualquer mudança começa outro.
-      const signature = JSON.stringify([beforeAfter.checked, items.map(item => [item.file.name, item.file.size, item.format, item.zoom, item.x, item.y])]);
+      const signature = JSON.stringify([beforeAfter.checked, items.map(item => [item.file.name, item.file.size, item.format, item.zoom, item.x, item.y, item.cover?.file.name, item.cover?.file.size])]);
       busy = submit.disabled = cancel.disabled = description.disabled = true;
       message.textContent = isVideo() ? 'Enviando o vídeo…' : 'Publicando…';
       try {
@@ -352,8 +395,16 @@
           draft = { id: crypto.randomUUID(), signature };
           if (first.kind === 'video') {
             const poster = document.createElement('canvas');
-            draw(first, poster);
-            Object.assign(draft, { file: await encode(poster), video: first.file, videoFrame: [first.format, Math.round(first.x), Math.round(first.y)].join('/') });
+            let file;
+            if (first.cover) {
+              // A capa sai no mesmo formato do vídeo, cortada pelo meio.
+              const { width, height } = size(first.media);
+              file = await preparePhoto({ ...first.cover, format: Number(first.format) || width / height, zoom: 1, x: 50, y: 50 });
+            } else {
+              draw(first, poster);
+              file = await encode(poster);
+            }
+            Object.assign(draft, { file, video: first.file, videoFrame: [first.format, Math.round(first.x), Math.round(first.y)].join('/') });
           } else {
             const [file, ...extras] = await Promise.all(items.map(preparePhoto));
             Object.assign(draft, { file, extras, beforeAfter: beforeAfter.checked });

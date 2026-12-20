@@ -24,7 +24,7 @@
     />
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
     <link
-      href="assets/css/pages/professional-profile-editor.css?v=20261220-compacto-v1"
+      href="assets/css/pages/professional-profile-editor.css?v=20261220-capa-v1"
       rel="stylesheet"
     />
     <link
@@ -1039,6 +1039,12 @@
             </label>
             <label class="doke-system-dialog__field doke-field" data-portfolio-zoom><span>Zoom</span> <input class="doke-input" name="cropZoom" type="range" min="1" max="3" step="0.05" value="1"></label>
           </div>
+          <div class="portfolio-cover" data-portfolio-cover hidden>
+            <img alt="Capa escolhida" data-portfolio-cover-preview hidden>
+            <button type="button" class="doke-btn doke-btn--tonal doke-btn--sm" data-portfolio-cover-choose>Escolher capa</button>
+            <button type="button" class="doke-btn doke-btn--ghost doke-btn--sm" data-portfolio-cover-clear hidden>Usar a do vídeo</button>
+            <input type="file" accept="image/jpeg,image/png,image/webp" data-portfolio-cover-input hidden>
+          </div>
           <div class="portfolio-strip" data-portfolio-strip></div>
           <div class="portfolio-pair" data-portfolio-pair hidden>
             <label><input class="doke-checkbox" type="checkbox" name="beforeAfter"><span>Antes e depois</span></label>
@@ -1068,7 +1074,7 @@
     <script defer src="assets/js/repositories/publication-comments-repository.js?v=20261217-curtidos-v1"></script>
     <script defer src="assets/js/components/comment-panel.js?v=20261216-modal-skeleton-v1"></script>
     <script defer src="assets/js/components/publication-modal.js?v=20261219-fechar-v1"></script>
-    <script defer src="assets/js/pages/profile/portfolio-composer.js?v=20261220-certificados-v1"></script>
+    <script defer src="assets/js/pages/profile/portfolio-composer.js?v=20261220-capa-v1"></script>
     <script defer src="assets/js/pages/home/workers.js?v=20261219-icones-v1"></script>
     <script defer src="assets/js/components/media-lightbox.js?v=20261219-imagem-v5"></script>
     <script defer src="assets/js/components/profile-certificates.js?v=20261220-conferencia-v1"></script>
