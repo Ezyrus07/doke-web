@@ -318,6 +318,7 @@
 
   const api = Object.freeze({
     version: 'AUTH-A05',
+    passwordScore,
     requestPasswordRecovery,
     initializePasswordRecovery,
     getRecoveryState,

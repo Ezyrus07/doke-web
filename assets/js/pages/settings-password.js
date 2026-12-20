@@ -37,6 +37,8 @@
             <button class="doke-password-field__toggle doke-icon-btn doke-icon-btn--flat" type="button" data-password-toggle="settings-new-password" aria-label="Mostrar senha">${eyeIcon}</button>
           </span>
         </label>
+        <div class="auth-password-strength" aria-hidden="true" data-password-strength-meter><span></span><span></span><span></span><span></span></div>
+        <p class="auth-strength-label is-empty" data-password-strength-label role="status"></p>
         <label class="doke-system-dialog__field doke-field" for="settings-new-password-confirmation">
           <span>Confirmar nova senha</span>
           <span class="doke-password-field">
@@ -62,8 +64,20 @@
     const newPassword = dialog.querySelector('#settings-new-password');
     const confirmation = dialog.querySelector('#settings-new-password-confirmation');
 
+    const bars = Array.from(dialog.querySelectorAll('[data-password-strength-meter] span'));
+    const strengthLabel = dialog.querySelector('[data-password-strength-label]');
+    const renderStrength = () => {
+      const value = newPassword.value;
+      const score = value ? window.DokeAuth?.passwordAuthority?.passwordScore?.(value) || 0 : 0;
+      bars.forEach((bar, index) => bar.classList.toggle('is-on', index < score));
+      strengthLabel.classList.toggle('is-empty', !value);
+      strengthLabel.textContent = !value ? '' : score <= 1 ? 'Senha fraca' : score === 2 ? 'Senha moderada' : 'Senha forte';
+    };
+    newPassword.addEventListener('input', renderStrength);
+
     const clear = () => {
       form.reset();
+      renderStrength();
       feedback.hidden = true;
       feedback.textContent = '';
       feedback.removeAttribute('data-state');

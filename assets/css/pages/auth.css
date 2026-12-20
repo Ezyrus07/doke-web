@@ -1,3 +1,4 @@
+@import url("../components/auth/password-strength.css?v=20261219-forca-v1");
 :root {
   --auth-card-bg: rgba(255, 255, 255, 0.96);
   --auth-card-shadow: 0 28px 80px rgba(15, 23, 42, 0.18);
@@ -411,34 +412,6 @@ body.auth-page .auth-shell [hidden] {
   text-align: center;
   color: var(--auth-text);
   font-size: 0.95rem;
-}
-
-.auth-password-strength {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  margin-top: -2px;
-}
-
-.auth-password-strength span {
-  height: 6px;
-  border-radius: var(--radius-pill);
-  background: rgba(148, 163, 184, 0.22);
-}
-
-.auth-password-strength span.is-on {
-  background: var(--auth-accent);
-}
-
-.auth-strength-label {
-  min-height: 20px;
-  margin: -6px 0 0;
-  color: var(--auth-text);
-  font-size: 0.85rem;
-}
-
-.auth-strength-label.is-empty {
-  min-height: 0;
 }
 
 .auth-recovery-options {
