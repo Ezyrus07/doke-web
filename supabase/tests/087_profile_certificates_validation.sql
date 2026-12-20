@@ -33,6 +33,7 @@ begin
   get diagnostics n = row_count;
   if n <> 0 then raise exception 'outra conta apagou'; end if;
   if exists (select 1 from public.professional_certificates x where x.id = c) then raise exception 'outra conta ve pendente'; end if;
+  if exists (select 1 from storage.objects o where o.bucket_id = 'professional-certificates' and o.name = pro::text || '/' || c::text) then raise exception 'outra conta ve a foto pendente'; end if;
   if exists (select 1 from public.list_pending_certificates()) then raise exception 'conta comum ve a fila'; end if;
   blocked := false;
   begin perform public.review_certificate(c, true); exception when insufficient_privilege then blocked := true; end;
@@ -59,6 +60,7 @@ begin
   perform set_config('request.jwt.claim.sub', admin_u::text, true);
   set local role authenticated;
   if not exists (select 1 from public.list_pending_certificates() x where x.id = c) then raise exception 'admin nao ve a fila'; end if;
+  if not exists (select 1 from storage.objects o where o.bucket_id = 'professional-certificates' and o.name = pro::text || '/' || c::text) then raise exception 'admin nao ve a foto'; end if;
   perform public.review_certificate(c, true);
   blocked := false;
   begin perform public.review_certificate(c, false); exception when no_data_found then blocked := true; end;
@@ -69,6 +71,7 @@ begin
   perform set_config('request.jwt.claim.sub', '', true);
   set local role anon;
   if not exists (select 1 from public.professional_certificates x where x.id = c and x.status = 'approved') then raise exception 'visitante nao ve aprovado'; end if;
+  if not exists (select 1 from storage.objects o where o.bucket_id = 'professional-certificates' and o.name = pro::text || '/' || c::text) then raise exception 'visitante nao ve a foto aprovada'; end if;
   blocked := false;
   begin delete from public.professional_certificates where id = c; exception when insufficient_privilege then blocked := true; end;
   if not blocked then raise exception 'visitante apagou'; end if;
