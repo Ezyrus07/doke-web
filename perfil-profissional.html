@@ -24,7 +24,7 @@
     />
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
     <link
-      href="assets/css/pages/professional-profile-editor.css?v=20261219-hover-v1"
+      href="assets/css/pages/professional-profile-editor.css?v=20261220-perguntas-v1"
       rel="stylesheet"
     />
     <link
@@ -988,27 +988,12 @@
                   class="profile-owner-section-tools profile-owner-section-tools--island"
                 >
                   <span>Perguntas do perfil</span>
-                  <div>
-                    <button disabled title="Em breve"
-                      class="profile-owner-mini-action doke-btn doke-btn--primary doke-btn--sm"
-                      type="button"
-                    >
-                      <span aria-hidden="true">+</span> Nova pergunta</button
-                    ><button disabled title="Em breve"
-                      class="profile-owner-mini-action doke-btn doke-btn--tonal doke-btn--sm"
-                      type="button"
-                    >
-                      Responder
-                    </button>
-                  </div>
                 </div>
-                <div
-                  class="profile-surface-card doke-empty-state"
-                  data-profile-empty-state="profile-questions"
-                >
-                  <h3>Nenhuma pergunta recebida</h3>
-                  <p>Em breve. Perguntas feitas por clientes aparecerão aqui para você
-                    responder.</p>
+                <div data-profile-questions>
+                  <div class="profile-surface-card doke-empty-state" data-profile-empty-state="profile-questions">
+                    <h3>Nenhuma pergunta recebida</h3>
+                    <p>Perguntas feitas por clientes aparecem aqui para você responder.</p>
+                  </div>
                 </div>
               </section>
             </section>
@@ -1087,6 +1072,7 @@
     <script defer src="assets/js/components/publication-modal.js?v=20261219-fechar-v1"></script>
     <script defer src="assets/js/pages/profile/portfolio-composer.js?v=20261216-ajustes-v1"></script>
     <script defer src="assets/js/pages/home/workers.js?v=20261219-icones-v1"></script>
+    <script defer src="assets/js/components/profile-questions.js?v=20261220-perguntas-v1"></script>
     <script defer src="assets/js/pages/profile/professional-portfolio.js?v=20261217-worker-card-v1"></script>
     <dialog class="doke-system-dialog" data-professional-profile-editor="" aria-labelledby="professional-profile-editor-title">
     <form class="doke-system-dialog__surface doke-system-dialog__surface--wide" data-professional-profile-editor-form="" novalidate="">
@@ -1329,7 +1315,7 @@
     ></script>
     <script
       defer=""
-      src="assets/js/pages/professional-profile-experience.js?v=20261216-proprio-perfil-v1"
+      src="assets/js/pages/professional-profile-experience.js?v=20261220-perguntas-v1"
     ></script>
     <script
       defer=""

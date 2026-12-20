@@ -1,0 +1,12 @@
+/* Perguntas do perfil: campo de pergunta, lista e respostas. */
+.profile-questions__list { display: grid; gap: 12px; }
+[data-profile-questions] { display: grid; gap: 12px; }
+.profile-questions__status:empty { display: none; }
+.profile-questions__item { display: grid; gap: 6px; padding: 16px 18px; overflow-wrap: anywhere; }
+.profile-questions__item p { margin: 0; white-space: pre-line; }
+.profile-questions__item small { color: var(--color-text-muted); }
+.profile-questions__form { display: grid; gap: 8px; justify-items: end; }
+.profile-questions__form .doke-textarea { width: 100%; resize: vertical; }
+.profile-questions__ask { justify-self: start; }
+.profile-questions__ask.profile-questions__form { justify-self: stretch; padding: 16px 18px; }
+.profile-questions__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
