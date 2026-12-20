@@ -132,6 +132,52 @@
     })[status] || '';
   };
 
+  // Preferências de aviso: a política de entrega guarda por conta, neste aparelho.
+  const syncNotificationPreferences = () => {
+    const panel = settingsRoot.querySelector('[data-settings-panel="notifications"]');
+    const delivery = window.Doke?.notificationDelivery;
+    if (!panel || !delivery) return;
+    const prefs = delivery.getPreferences();
+    panel.querySelectorAll('[data-notification-pref]').forEach((input) => { input.checked = prefs[input.dataset.notificationPref] !== false; });
+    panel.querySelector('[data-notification-priority-min]').value = prefs.priorityMin || 'silent';
+    const active = delivery.isDndActive(prefs);
+    if (!active) panel.querySelector('[data-notification-dnd-duration]').value = '0';
+    panel.querySelector('[data-notification-dnd-copy]').textContent = active
+      ? `Ligado até ${new Date(prefs.dndUntil).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}.`
+      : 'Segura os alertas na tela por um tempo.';
+    const scopes = prefs.mutedScopes || [];
+    const list = panel.querySelector('[data-notification-muted-scopes-list]');
+    panel.querySelector('[data-notification-muted-scopes]').hidden = scopes.length === 0;
+    list.replaceChildren(...scopes.map((scope) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'doke-chip doke-btn';
+      button.dataset.notificationUnmuteScope = scope;
+      button.textContent = `${prefs.mutedScopeLabels?.[scope] || scope} ×`;
+      return button;
+    }));
+  };
+
+  settingsRoot.addEventListener('change', (event) => {
+    const control = event.target;
+    const delivery = window.Doke?.notificationDelivery;
+    if (!delivery) return;
+    if (control.matches('[data-notification-pref]')) delivery.setPreferences({ [control.dataset.notificationPref]: control.checked });
+    else if (control.matches('[data-notification-priority-min]')) delivery.setPreferences({ priorityMin: control.value });
+    else if (control.matches('[data-notification-dnd-duration]')) {
+      const minutes = Number(control.value);
+      delivery.setPreferences({ dndEnabled: minutes > 0, dndUntil: minutes > 0 ? Date.now() + minutes * 60000 : 0 });
+    } else return;
+    syncNotificationPreferences();
+  }, { signal });
+
+  settingsRoot.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-notification-unmute-scope]');
+    if (!button) return;
+    window.Doke?.notificationDelivery?.unmuteScope?.(button.dataset.notificationUnmuteScope);
+    syncNotificationPreferences();
+  }, { signal });
+
   let availabilityRequest = null;
   const loadAvailability = () => {
     const copy = settingsRoot.querySelector('[data-settings-availability-copy]');
@@ -211,8 +257,8 @@
   const getRequestedPanelName = () => {
     const params = new URLSearchParams(window.location.search);
     const name = String(params.get('tab') || params.get('settings') || window.location.hash || '').trim().replace(/^#/, '');
-    // Os três atalhos tinham cada um a sua aba; os endereços antigos continuam valendo.
-    return ['payments', 'notifications', 'support'].includes(name) ? 'shortcuts' : name;
+    // Os atalhos tinham cada um a sua aba; os endereços antigos continuam valendo.
+    return ['payments', 'support'].includes(name) ? 'shortcuts' : name;
   };
 
   const getPanelFromLocation = () => normalizePanelName(getRequestedPanelName());
@@ -289,7 +335,10 @@
 
     if (normalizedPanelName === 'professional') loadVerificationStatus();
     if (normalizedPanelName === 'availability') loadAvailability();
-    if (normalizedPanelName === 'shortcuts') syncBrowserPermission();
+    if (normalizedPanelName === 'notifications') {
+      syncBrowserPermission();
+      syncNotificationPreferences();
+    }
 
     if (updateLocation) syncLocationPanel(normalizedPanelName, { fromMenu });
 

@@ -11,7 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2" defer></script>
-  <link rel="stylesheet" href="assets/css/pages/configuracoes-foundation.css?v=20261219-abas-v1">
+  <link rel="stylesheet" href="assets/css/pages/configuracoes-foundation.css?v=20261219-avisos-v1">
   <link rel="stylesheet" href="assets/css/components/search/workspace-search.css?v=20261204-workspace-anatomy-v1">
 <script>document.documentElement.classList.add('doke-mobile-shell-pending');</script>
     <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3" defer></script>
@@ -110,7 +110,8 @@
 
                 <div class="settings-sidebar__section">
                   <p class="settings-sidebar__label">Preferências</p>
-                  <button class="settings-sidebar__item" type="button" data-settings-tab="shortcuts" data-settings-keywords="pagamentos carteira notificações alertas suporte ajuda chamado" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M9 15l6-6"></path><path d="M11 6.5 13 4.500a4 4 0 0 1 6 6l-2 2"></path><path d="m13 17.500-2 2a4 4 0 0 1-6-6l2-2"></path></svg><span>Atalhos</span></button>
+                  <button class="settings-sidebar__item" type="button" data-settings-tab="notifications" data-settings-keywords="alertas som não perturbe menções" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"></path><path d="M10 21h4"></path></svg><span>Notificações</span></button>
+                  <button class="settings-sidebar__item" type="button" data-settings-tab="shortcuts" data-settings-keywords="pagamentos carteira suporte ajuda chamado" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M9 15l6-6"></path><path d="M11 6.5 13 4.500a4 4 0 0 1 6 6l-2 2"></path><path d="m13 17.500-2 2a4 4 0 0 1-6-6l2-2"></path></svg><span>Atalhos</span></button>
                   <button class="settings-sidebar__item" type="button" data-settings-tab="privacy" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="6" y="10" width="12" height="9" rx="2"></rect><path d="M9 10V7a3 3 0 0 1 6 0v3"></path></svg><span>Privacidade</span></button>
                 </div>
               </div>
@@ -259,6 +260,59 @@
 
 
 
+              <section class="settings-panel" data-settings-panel="notifications" aria-labelledby="settings-notifications-title" hidden>
+                <article class="settings-card doke-settings-surface">
+                  <header class="settings-card__header doke-settings-surface__header">
+                    <div><h1 id="settings-notifications-title">Notificações</h1><p>Salvo na hora, só neste aparelho.</p></div>
+                  </header>
+                  <div class="settings-card__body settings-card__body--compact doke-settings-surface__body">
+                    <div class="settings-rows">
+                      <div class="settings-list-item">
+                        <div><h2>Mensagens</h2><p>Novas mensagens diretas.</p></div>
+                        <label class="doke-switch"><input class="doke-switch__input" type="checkbox" data-notification-pref="messages" aria-label="Mensagens" checked><span class="doke-switch__track"></span></label>
+                      </div>
+                      <div class="settings-list-item">
+                        <div><h2>Menções</h2><p>Quando citarem seu nome.</p></div>
+                        <label class="doke-switch"><input class="doke-switch__input" type="checkbox" data-notification-pref="mentions" aria-label="Menções" checked><span class="doke-switch__track"></span></label>
+                      </div>
+                      <div class="settings-list-item">
+                        <div><h2>Reações</h2><p>Reações às suas mensagens.</p></div>
+                        <label class="doke-switch"><input class="doke-switch__input" type="checkbox" data-notification-pref="reactions" aria-label="Reações" checked><span class="doke-switch__track"></span></label>
+                      </div>
+                      <div class="settings-list-item">
+                        <div><h2>Eventos</h2><p>Convites, mudanças e lembretes.</p></div>
+                        <label class="doke-switch"><input class="doke-switch__input" type="checkbox" data-notification-pref="events" aria-label="Eventos" checked><span class="doke-switch__track"></span></label>
+                      </div>
+                      <div class="settings-list-item">
+                        <div><h2>Alertas sociais</h2><p>Comunidades e atividades gerais.</p></div>
+                        <label class="doke-switch"><input class="doke-switch__input" type="checkbox" data-notification-pref="social" aria-label="Alertas sociais" checked><span class="doke-switch__track"></span></label>
+                      </div>
+                      <div class="settings-list-item">
+                        <div><h2>Som</h2><p>Um toque discreto ao chegar um alerta.</p></div>
+                        <label class="doke-switch"><input class="doke-switch__input" type="checkbox" data-notification-pref="sound" aria-label="Som" checked><span class="doke-switch__track"></span></label>
+                      </div>
+                      <div class="settings-list-item">
+                        <div><h2>Não perturbe</h2><p data-notification-dnd-copy>Segura os alertas na tela por um tempo.</p></div>
+                        <select class="doke-select" data-notification-dnd-duration aria-label="Não perturbe"><option value="0">Desligado</option><option value="60">1 hora</option><option value="240">4 horas</option><option value="480">8 horas</option><option value="1440">24 horas</option></select>
+                      </div>
+                      <div class="settings-list-item">
+                        <div><h2>Resumo acumulado</h2><p>Mostra um resumo quando o Não perturbe acaba.</p></div>
+                        <label class="doke-switch"><input class="doke-switch__input" type="checkbox" data-notification-pref="digest" aria-label="Resumo acumulado" checked><span class="doke-switch__track"></span></label>
+                      </div>
+                      <div class="settings-list-item">
+                        <div><h2>Alertas na tela</h2><p>Os demais continuam na página de Notificações.</p></div>
+                        <select class="doke-select" data-notification-priority-min aria-label="Alertas na tela"><option value="silent">Todos</option><option value="normal">Normais e urgentes</option><option value="high">Só urgentes</option></select>
+                      </div>
+                      <div class="settings-list-item" data-notification-muted-scopes hidden>
+                        <div><h2>Origens silenciadas</h2><p>Toque para voltar a receber.</p></div>
+                        <div data-notification-muted-scopes-list></div>
+                      </div>
+                    </div>
+                    <p data-settings-browser-alerts></p>
+                  </div>
+                </article>
+              </section>
+
               <section class="settings-panel" data-settings-panel="shortcuts" aria-labelledby="settings-shortcuts-title" hidden>
                 <article class="settings-card doke-settings-surface">
                   <header class="settings-card__header doke-settings-surface__header">
@@ -269,10 +323,6 @@
                       <div class="settings-list-item">
                         <div><h2>Carteira</h2><p data-settings-wallet-copy>Veja movimentações e comprovantes.</p></div>
                         <a class="settings-action doke-btn doke-btn--tonal" href="carteira.html">Abrir carteira</a>
-                      </div>
-                      <div class="settings-list-item">
-                        <div><h2>Notificações</h2><p>Som, Não perturbe e categorias de alertas.</p><p data-settings-browser-alerts></p></div>
-                        <a class="settings-action doke-btn doke-btn--tonal" href="notificacoes.html">Abrir notificações</a>
                       </div>
                       <div class="settings-list-item">
                         <div><h2>Suporte</h2><p>Abra um chamado e acompanhe as respostas.</p></div>
@@ -341,7 +391,9 @@
     <script src="assets/js/services/profile-service.js?v=20261219-arroba-v1" defer></script>
     <script src="assets/js/repositories/professional-profiles-repository.js?v=20261214-marca-v2" defer></script>
     <script src="assets/js/ui/system-dialog.js?v=20261216-comentarios-v1" defer></script>
-    <script src="assets/js/pages/configuracoes.js?v=20261219-arroba-v1" defer></script>
+    <script src="assets/js/core/account-storage.js?v=20260804-ux-priv-001-v1" defer></script>
+    <script src="assets/js/core/notification-delivery.js?v=20260809-ux-notif-007-v1" defer></script>
+    <script src="assets/js/pages/configuracoes.js?v=20261219-avisos-v1" defer></script>
     <script src="assets/js/services/search-service.js?v=20260501-stage31-domain-services" defer></script>
     <script src="assets/js/services/order-service.js?v=20260501-stage31-domain-services" defer></script>
     <script src="assets/js/services/message-command-executor.js?v=20260802-msg-a07-v1"></script>

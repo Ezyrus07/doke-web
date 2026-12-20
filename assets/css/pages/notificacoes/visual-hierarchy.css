@@ -7,7 +7,6 @@ body.notifications-page-shell {
 
 /* Painéis e estados são superfícies estáticas: sem hover ou deslocamento. */
 body.notifications-page-shell :is(
-  .notifications-settings-panel,
   .doke-mobile-action-panel,
   .notifications-empty,
   .notifications-hydration-state__surface
@@ -19,7 +18,6 @@ body.notifications-page-shell :is(
 }
 
 body.notifications-page-shell :is(
-  .notifications-settings-panel,
   .doke-mobile-action-panel,
   .notifications-empty,
   .notifications-hydration-state__surface
@@ -28,8 +26,6 @@ body.notifications-page-shell :is(
 }
 
 body.notifications-page-shell :is(
-  .notifications-settings-panel__head,
-  .notifications-settings-panel__footer,
   .notifications-page-header--auxiliary,
   .notifications-list
 ) {
@@ -38,34 +34,7 @@ body.notifications-page-shell :is(
 }
 
 /* Opções internas permanecem na mesma superfície; apenas divisores funcionais. */
-body.notifications-page-shell .notifications-settings-panel__options label,
-body.notifications-page-shell .notifications-settings-panel__muted {
-  border: 0;
-  background: transparent;
-  box-shadow: inset 0 -1px 0 rgba(24, 75, 118, 0.055);
-}
-
-body.notifications-page-shell .notifications-settings-panel__options label:last-child {
-  box-shadow: none;
-}
 
 /* Select standalone conserva elevação de controle. */
-body.notifications-page-shell .notifications-settings-panel :is(.doke-select, select) {
-  border: 0;
-  background-color: var(--notifications-control-bg);
-  box-shadow: var(--doke-white-control-shadow);
-}
-
-body.notifications-page-shell .notifications-settings-panel :is(.doke-select, select):hover {
-  border: 0;
-  background-color: #fff;
-}
-
-body.notifications-page-shell .notifications-settings-panel :is(.doke-select, select):focus-visible {
-  border: 0;
-  outline: 0;
-  background-color: #fff;
-  box-shadow: var(--doke-white-control-shadow-focus);
-}
 
 /* Ferramentas, filtros, chips e ações internas são controles planos. */

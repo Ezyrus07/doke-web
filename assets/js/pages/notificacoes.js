@@ -67,15 +67,6 @@
     const selectAllButton = root.querySelector('[data-notifications-select-all]');
     const openSelectedButton = root.querySelector('[data-notifications-open-selected]');
     const openChatSelectedButton = root.querySelector('[data-notifications-open-chat-selected]');
-    const settingsToggle = document.querySelector('[data-notifications-settings-toggle]');
-    const settingsPanel = root.querySelector('[data-notifications-settings-panel]');
-    const settingsClose = root.querySelector('[data-notifications-settings-close]');
-    const settingsSave = root.querySelector('[data-notifications-settings-save]');
-    const settingsReset = root.querySelector('[data-notifications-settings-reset]');
-    const dndDuration = root.querySelector('[data-notification-dnd-duration]');
-    const priorityMin = root.querySelector('[data-notification-priority-min]');
-    const mutedScopes = root.querySelector('[data-notification-muted-scopes]');
-    const mutedScopesList = root.querySelector('[data-notification-muted-scopes-list]');
     const activeChip = root.querySelector('[data-notifications-active-chip]');
     const filterStatusStack = root.querySelector('.notifications-filter-stack');
     const clearFilterButton = root.querySelector('[data-notifications-clear-filter]');
@@ -813,12 +804,6 @@
       syncHeaderControls();
     };
 
-    const closeSettingsPanel = () => {
-      if (!settingsPanel) return;
-      settingsPanel.hidden = true;
-      settingsToggle?.setAttribute('aria-expanded', 'false');
-    };
-
     const openFiltersPanel = () => {
       if (!filtersPanel) return;
       filtersReturnFocus = [document.activeElement, ...filtersToggles, document.querySelector('[data-shell-filter]')].find((node) => (
@@ -829,24 +814,8 @@
       filtersPanel.hidden = false;
       setToggleExpanded(filtersToggles, true);
       closeSelectPanel();
-      closeSettingsPanel();
       syncHeaderControls();
       revealContextPanel();
-    };
-
-    const openSettingsPanel = () => {
-      if (!settingsPanel) return;
-      settingsPanel.hidden = false;
-      settingsToggle?.setAttribute('aria-expanded', 'true');
-      const prefs = window.DokeInAppNotifications?.getPreferences?.() || {};
-      settingsPanel.querySelectorAll('[data-notification-pref]').forEach((input) => { input.checked = prefs[input.dataset.notificationPref] !== false; });
-      if (priorityMin) priorityMin.value = prefs.priorityMin || 'silent';
-      if (mutedScopes && mutedScopesList) {
-        const scopes = Array.isArray(prefs.mutedScopes) ? prefs.mutedScopes : [];
-        mutedScopes.hidden = scopes.length === 0;
-        mutedScopesList.innerHTML = scopes.map((scope) => `<button class="doke-chip doke-btn" type="button" data-notification-unmute-scope="${escapeHtml(scope)}">${escapeHtml(prefs.mutedScopeLabels?.[scope] || scope)} <span aria-hidden="true">×</span></button>`).join('');
-      }
-      closeFiltersPanel();
     };
 
     const updatéUnread = () => {
@@ -1042,48 +1011,6 @@
       syncSelectedActions();
     });
 
-    settingsToggle?.addEventListener('click', () => {
-      if (!settingsPanel) return;
-      if (settingsPanel.hidden) openSettingsPanel();
-      else closeSettingsPanel();
-    }, { signal });
-
-    settingsClose?.addEventListener('click', closeSettingsPanel);
-
-    settingsReset?.addEventListener('click', () => {
-      settingsPanel?.querySelectorAll('[data-notification-pref]').forEach((input) => { input.checked = !['dndEnabled'].includes(input.dataset.notificationPref); });
-      if (priorityMin) priorityMin.value = 'silent';
-      if (dndDuration) dndDuration.value = '60';
-    });
-
-    settingsSave?.addEventListener('click', () => {
-      if (!settingsPanel) return;
-      const nextPrefs = {};
-      settingsPanel.querySelectorAll('[data-notification-pref]').forEach((input) => { nextPrefs[input.dataset.notificationPref] = input.checked; });
-      nextPrefs.priorityMin = priorityMin?.value || 'silent';
-      if (nextPrefs.dndEnabled) nextPrefs.dndUntil = Date.now() + (Number(dndDuration?.value || 60) * 60000);
-      else nextPrefs.dndUntil = 0;
-      window.DokeInAppNotifications?.setPreferences?.(nextPrefs);
-      const existing = settingsPanel.querySelector('.notifications-settings-feedback');
-      if (existing) existing.remove();
-      const feedback = document.createElement('div');
-      feedback.className = 'notifications-settings-feedback';
-      feedback.textContent = 'Preferências salvas.';
-      settingsPanel.querySelector('.notifications-settings-panel__footer')?.prepend(feedback);
-      window.setTimeout(() => {
-        feedback.remove();
-        closeSettingsPanel();
-      }, 1200);
-    });
-
-    settingsPanel?.addEventListener('click', (event) => {
-      const button = event.target.closest('[data-notification-unmute-scope]');
-      if (!button) return;
-      window.DokeInAppNotifications?.unmuteScope?.(button.dataset.notificationUnmuteScope || '');
-      button.remove();
-      if (mutedScopes && mutedScopesList && !mutedScopesList.children.length) mutedScopes.hidden = true;
-    });
-
     document.addEventListener('doke:notification-center-changed', (event) => {
       if (committingNotificationItems) return;
       const center = getNotificationCenter();
@@ -1275,12 +1202,6 @@
         if (!clickedInsideSearch && !(searchInput?.value || '').trim()) setSearchExpanded(false);
       }
 
-      if (settingsPanel && !settingsPanel.hidden) {
-        const clickedInsideSettings = target.closest('[data-notifications-settings-panel]');
-        const clickedSettingsToggle = target.closest('[data-notifications-settings-toggle]');
-        if (!clickedInsideSettings && !clickedSettingsToggle) closeSettingsPanel();
-      }
-
       if (filtersPanel && !filtersPanel.hidden) {
         const clickedInsideFilters = target.closest('[data-notifications-filters-panel]');
         const clickedFiltersToggle = target.closest('[data-notifications-filters-toggle], [data-shell-filter]');
@@ -1311,7 +1232,6 @@
         return;
       }
       setSearchExpanded(false);
-      closeSettingsPanel();
       closeFiltersPanel();
       closeSelectPanel();
       setSelectionEnabled(false);

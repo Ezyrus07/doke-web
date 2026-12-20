@@ -11,11 +11,11 @@
  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
    <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2" defer></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
-  <link rel="stylesheet" href="assets/css/pages/notificacoes-foundation.css?v=20261219-perfil-v1">
+  <link rel="stylesheet" href="assets/css/pages/notificacoes-foundation.css?v=20261219-avisos-v1">
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <link rel="stylesheet" href="assets/css/components/domain/doke-domain-cards.css?v=20261213-filtropadrao-v2">
   <link rel="stylesheet" href="assets/css/components/flows/doke-product-flows.css?v=20261210-a90149881bf0">
- <link rel="stylesheet" href="assets/css/components/in-app-notifications.css?v=20261219-preferencias-v1">
+ <link rel="stylesheet" href="assets/css/components/in-app-notifications.css?v=20261219-avisos-v1">
  <link rel="stylesheet" href="assets/css/components/community-runtime-stability.css?v=20260716-radius-family-contract-v1">
  <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20261213-janela-padrao-v3">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
@@ -73,10 +73,6 @@
            <path d="m8.5 12 2.5 2.5 4.5-5"></path>
           </svg>
           <span>Selecionar</span>
-         </button>
-         <button class="page-header-context__action doke-btn doke-btn--ghost doke-btn--sm" type="button" data-notifications-settings-toggle aria-expanded="false" aria-controls="notifications-settings-panel">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3"></path><path d="M12 18v3"></path><path d="m4.2 4.2 2.1 2.1"></path><path d="m17.7 17.7 2.1 2.1"></path><path d="M3 12h3"></path><path d="M18 12h3"></path><path d="m4.2 19.8 2.1-2.1"></path><path d="m17.7 6.3 2.1-2.1"></path><circle cx="12" cy="12" r="3.5"></circle></svg>
-          <span>Preferências</span>
          </button>
         </div>
        </div>
@@ -191,30 +187,6 @@
         </div>
 
 
-       <section class="notifications-settings-panel doke-notification-card" id="notifications-settings-panel" data-notifications-settings-panel hidden aria-label="Preferências de notificações">
-        <header class="notifications-settings-panel__head">
-         <div><strong>Preferências de notificações</strong><span>Controle entrega, som e interrupções.</span></div>
-         <button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-notifications-settings-close aria-label="Fechar preferências"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg></button>
-        </header>
-        <div class="notifications-settings-panel__options">
-         <label><span><strong>Mensagens</strong><small>Novas mensagens diretas</small></span><input type="checkbox" class="doke-checkbox" data-notification-pref="messages" checked></label>
-         <label><span><strong>Menções</strong><small>Quando citarem seu nome</small></span><input type="checkbox" class="doke-checkbox" data-notification-pref="mentions" checked></label>
-         <label><span><strong>Reações</strong><small>Reações às suas mensagens</small></span><input type="checkbox" class="doke-checkbox" data-notification-pref="reactions" checked></label>
-         <label><span><strong>Eventos</strong><small>Convites, mudanças e lembretes</small></span><input type="checkbox" class="doke-checkbox" data-notification-pref="events" checked></label>
-         <label><span><strong>Alertas sociais</strong><small>Comunidades e atividades gerais</small></span><input type="checkbox" class="doke-checkbox" data-notification-pref="social" checked></label>
-         <label><span><strong>Som</strong><small>Reproduzir alerta discreto</small></span><input type="checkbox" class="doke-checkbox" data-notification-pref="sound" checked></label>
-         <label><span><strong>Resumo acumulado</strong><small>Exibir resumo após o modo não perturbe</small></span><input type="checkbox" class="doke-checkbox" data-notification-pref="digest" checked></label>
-         <label><span><strong>Não perturbe</strong><small>Ocultar toasts temporariamente</small></span><input type="checkbox" class="doke-checkbox" data-notification-pref="dndEnabled"></label>
-         <label class="notifications-settings-panel__select"><span><strong>Duração do não perturbe</strong><small>Aplicada ao salvar</small></span><select class="doke-select" data-notification-dnd-duration><option value="60">1 hora</option><option value="240">4 horas</option><option value="480">8 horas</option><option value="1440">Até amanhã</option></select></label>
-         <label class="notifications-settings-panel__select"><span><strong>Prioridade mínima</strong><small>Alertas silenciosos continuam na central</small></span><select class="doke-select" data-notification-priority-min><option value="silent">Todas</option><option value="normal">Normal e alta</option><option value="high">Somente alta</option></select></label>
-        </div>
-        <div class="notifications-settings-panel__muted" data-notification-muted-scopes hidden><strong>Origens silenciadas</strong><div data-notification-muted-scopes-list></div></div>
-        <p class="notifications-settings-panel__muted">Estas preferências valem só neste aparelho.</p>
-        <footer class="notifications-settings-panel__footer">
-         <button class="doke-btn doke-btn--tonal" type="button" data-notifications-settings-reset>Restaurar</button>
-         <button class="doke-btn doke-btn--primary" type="button" data-notifications-settings-save>Salvar</button>
-        </footer>
-       </section>
 
       <section class="notifications-list doke-page-section doke-list" aria-label="Lista de notificações">
        <section class="notifications-hydration-state" data-notifications-hydration-skeleton aria-label="Carregando notificações">
@@ -290,7 +262,7 @@
   <script src="assets/js/core/notification-center.js?v=20261212-conversation-menu-v1" defer></script>
   <script src="assets/js/services/auth-service.js?v=20261214-marca-v2" defer></script>
 <script src="assets/js/services/account-access-service.js?v=20260719-auth-fast-guard-v1" defer></script>
-<script src="assets/js/pages/notificacoes.js?v=20261219-preferencias-v1" defer></script>
+<script src="assets/js/pages/notificacoes.js?v=20261219-avisos-v1" defer></script>
   <script src="assets/js/services/mock-data-service.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/services/profile-service.js?v=20261219-arroba-v1" defer></script>
   <script src="assets/js/services/search-service.js?v=20260501-stage31-domain-services" defer></script>
