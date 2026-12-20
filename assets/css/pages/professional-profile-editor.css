@@ -11,6 +11,15 @@
 @import url("../components/cards/profile-service-owner-card.css?v=20261217-card-dono-v1");
 @import url("../components/quote-template-metrics.css?v=20261215-estatisticas-v1");
 
+/* Nome na linha inteira; cidade e estado embaixo, sem cortar o texto. */
+[data-professional-profile-editor-form] > .professional-profile-editor__identity {
+  grid-template-columns: minmax(0, 1fr) 96px;
+}
+
+.professional-profile-editor__name {
+  grid-column: 1 / -1;
+}
+
 /* Keep related fields in one row when the editor has desktop space. */
 .professional-profile-editor__classification {
   grid-template-columns: minmax(0, 1fr);
@@ -25,10 +34,6 @@
   [data-professional-profile-editor-form] {
     --doke-system-dialog-width: 820px;
     scrollbar-width: none;
-  }
-
-  [data-professional-profile-editor-form] > .professional-profile-editor__identity {
-    grid-template-columns: minmax(0, 1.2fr) repeat(2, minmax(0, 1fr)) minmax(64px, .45fr);
   }
 
   [data-professional-profile-editor-form] > .professional-profile-editor__classification {
@@ -492,4 +497,10 @@ body[data-page="perfil-profissional"][data-profile-mode="owner-edit"] .profile-a
   [data-portfolio-step="description"] > .doke-system-dialog__actions > button {
     flex: 0 1 auto;
   }
+}
+
+[data-professional-profile-editor-form] .doke-system-dialog__message a {
+  color: #1f5d92;
+  font-weight: 700;
+  text-decoration: underline;
 }

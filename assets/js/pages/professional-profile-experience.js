@@ -220,7 +220,6 @@
     var user = payload.user || {};
     var values = {
       name: profile.name || user.name || user.displayName || '',
-      handle: profile.handle || user.handle || user.username || '',
       city: profile.city || user.city || '',
       state: profile.state || user.state || '',
       mainCategory: fields.mainCategory || fields.otherCategory || '',
@@ -229,6 +228,7 @@
       serviceRegion: fields.serviceRegion || '',
       experienceYears: fields.experienceYears || ''
     };
+    professionalEditorState.handle = profile.handle || user.handle || user.username || '';
     Object.keys(values).forEach(function (name) {
       var input = editorField(name);
       if (input) input.value = values[name];
@@ -236,6 +236,7 @@
     professionalEditorState.avatarUrl = clean(profile.avatarUrl);
     professionalEditorState.coverUrl = clean(profile.coverUrl);
     setEditorStatus('', '');
+    professionalEditorState.saved = JSON.stringify(collectEditorPayload());
   }
 
   function openEditor() {
@@ -257,6 +258,15 @@
     else dialog.removeAttribute('open');
   }
 
+  // Como em Configurações: sair com algo digitado e não salvo pede confirmação.
+  function requestCloseEditor() {
+    var changed = JSON.stringify(collectEditorPayload()) !== professionalEditorState.saved;
+    if (!changed || !window.DokeDialog) return Promise.resolve(closeEditor());
+    return Promise.resolve(window.DokeDialog.confirm('As alterações do perfil ainda não foram salvas.', {
+      title: 'Sair sem salvar?', confirmText: 'Sair sem salvar', cancelText: 'Voltar'
+    })).then(function (leave) { if (leave) closeEditor(); });
+  }
+
   function collectEditorPayload() {
     function value(name) {
       var input = editorField(name);
@@ -264,9 +274,10 @@
     }
     return {
       name: value('name'),
-      handle: value('handle'),
+      // O @ só muda em Configurações, onde vale o limite de um mês.
+      handle: professionalEditorState.handle,
       city: value('city'),
-      state: value('state'),
+      state: value('state').trim().toUpperCase(),
       mainCategory: value('mainCategory'),
       specialties: value('specialties'),
       shortBio: value('shortBio'),
@@ -313,10 +324,9 @@
     }
 
     var trigger = document.querySelector('[data-professional-edit-focus="' + kind + '"]');
-    var originalText = trigger ? trigger.textContent : '';
     if (trigger) {
       trigger.disabled = true;
-      trigger.textContent = 'Salvando…';
+      trigger.setAttribute('aria-busy', 'true');
     }
 
     return Promise.resolve(profileService.prepareLocalImage(file)).then(function (url) {
@@ -336,7 +346,7 @@
     }).finally(function () {
       if (trigger) {
         trigger.disabled = false;
-        trigger.textContent = originalText;
+        trigger.removeAttribute('aria-busy');
       }
       var input = quickFileInput(kind);
       if (input) input.value = '';
@@ -409,11 +419,20 @@
     if (!dialog || dialog.dataset.bound === 'true') return;
     dialog.dataset.bound = 'true';
     dialog.querySelectorAll('[data-professional-profile-editor-close]').forEach(function (button) {
-      button.addEventListener('click', closeEditor);
+      button.addEventListener('click', function (event) {
+        // O link para Configurações espera a confirmação antes de sair da página.
+        var href = button.getAttribute('href');
+        if (href) { event.preventDefault(); event.stopPropagation(); }
+        requestCloseEditor().then(function () {
+          if (!href || dialog.open) return;
+          if (window.DokeNavigate) window.DokeNavigate(href);
+          else window.location.href = href;
+        });
+      });
     });
     dialog.addEventListener('cancel', function (event) {
       event.preventDefault();
-      closeEditor();
+      requestCloseEditor();
     });
     var form = dialog.querySelector('[data-professional-profile-editor-form]');
     if (form) form.addEventListener('submit', saveEditor);

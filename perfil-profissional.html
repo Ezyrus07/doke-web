@@ -24,7 +24,7 @@
     />
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
     <link
-      href="assets/css/pages/professional-profile-editor.css?v=20261220-menu-v1"
+      href="assets/css/pages/professional-profile-editor.css?v=20261220-editor-v1"
       rel="stylesheet"
     />
     <link
@@ -1089,11 +1089,11 @@
             </svg></button>
       </header>
       <div class="doke-system-dialog__row professional-profile-editor__identity">
-        <label class="doke-system-dialog__field doke-field doke-modal-field"><span>Nome profissional</span><input class="doke-input" type="text" data-professional-editor-field="name" maxlength="80" required></label>
-        <label class="doke-system-dialog__field doke-field doke-modal-field"><span>Usuário</span><input class="doke-input" type="text" data-professional-editor-field="handle" maxlength="30" required></label>
+        <label class="doke-system-dialog__field doke-field doke-modal-field professional-profile-editor__name"><span>Nome profissional</span><input class="doke-input" type="text" data-professional-editor-field="name" maxlength="80" required></label>
         <label class="doke-system-dialog__field doke-field doke-modal-field"><span>Cidade</span><input class="doke-input" type="text" data-professional-editor-field="city" maxlength="60"></label>
         <label class="doke-system-dialog__field doke-field doke-modal-field"><span>Estado</span><input class="doke-input" type="text" data-professional-editor-field="state" maxlength="2" placeholder="BA"></label>
       </div>
+      <p class="doke-system-dialog__message">O @ é trocado em <a href="configuracoes.html" data-professional-profile-editor-close="">Configurações</a>.</p>
       <div class="doke-system-dialog__row professional-profile-editor__classification">
         <label class="doke-system-dialog__field doke-field doke-modal-field"><span>Categoria profissional</span><input class="doke-input" type="text" data-professional-editor-field="mainCategory" maxlength="80" required></label>
         <label class="doke-system-dialog__field doke-field doke-modal-field"><span>Especialidades</span><input class="doke-input" type="text" data-professional-editor-field="specialties" maxlength="180" required placeholder="Separe por vírgulas"></label>
@@ -1321,7 +1321,7 @@
     ></script>
     <script
       defer=""
-      src="assets/js/pages/professional-profile-experience.js?v=20261220-certificados-v1"
+      src="assets/js/pages/professional-profile-experience.js?v=20261220-editor-v1"
     ></script>
     <script
       defer=""
