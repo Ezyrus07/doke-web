@@ -71,7 +71,7 @@ body[data-page="home"] :is(
   .search-dropdown__chips > *,
   .search-refine-chip,
   .filter-chip,
-  [data-more-filters-toggle]
+  [data-more-filters-toggle]:not(:where(.doke-search-pill__button))
 ):hover {
   background: var(--doke-flat-hover-bg);
   box-shadow: none;
