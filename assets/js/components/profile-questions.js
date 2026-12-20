@@ -1,4 +1,4 @@
-// Perguntas do perfil. Quem pode perguntar, responder e apagar é o banco que decide.
+// Perguntas ao profissional (perfil e anúncio). Quem pode perguntar, responder e apagar é o banco que decide.
 (function (root) {
   'use strict';
   if (root.KontratProfileQuestions) return;
@@ -17,8 +17,7 @@
   }
 
   async function mount(ownerId) {
-    const section = document.getElementById('profile-questions');
-    const box = section?.querySelector('[data-profile-questions]');
+    const box = document.querySelector('[data-profile-questions]');
     if (!box || !ownerId || mounted.get(box) === ownerId) return;
     mounted.set(box, ownerId);
 
@@ -120,7 +119,7 @@
         return form;
       }
       const link = node('a', 'profile-questions__ask doke-btn doke-btn--tonal doke-btn--sm', 'Entre para perguntar');
-      link.href = 'auth/login.html?next=' + encodeURIComponent('/perfil.html' + root.location.search);
+      link.href = 'auth/login.html?next=' + encodeURIComponent(root.location.pathname + root.location.search);
       return link;
     }
 

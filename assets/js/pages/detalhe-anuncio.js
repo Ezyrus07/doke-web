@@ -273,6 +273,15 @@
     window.DokeProfileReviews?.show(section);
   };
 
+  // As mesmas perguntas do perfil do profissional.
+  const updateQuestions = (root, service) => {
+    const section = root.querySelector('[data-detail-questions-section]');
+    const professionalId = service.professionalId || service.providerId || service.ownerId || '';
+    if (!section) return;
+    section.hidden = !/^[0-9a-f-]{36}$/i.test(professionalId);
+    if (!section.hidden) window.KontratProfileQuestions?.mount(professionalId);
+  };
+
   const splitItems = (value) => {
     if (Array.isArray(value)) return value.map((item) => String(item || '').trim()).filter(Boolean);
     return String(value || '').split(/\n|;|,/).map((item) => item.trim()).filter(Boolean);
@@ -659,6 +668,7 @@
     updateAvailability(root, service);
     updateScope(root, service);
     updateReviews(root, service);
+    updateQuestions(root, service);
     updateRelatedSections(root, payload);
     updateActionCard(root, service);
     const owner = updateViewerActions(root, service);
