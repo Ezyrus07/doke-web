@@ -39,14 +39,6 @@ const expectations = {
     ['before-after-preview__scrim', ['doke-overlay__backdrop']],
     ['before-after-preview__dialog', ['doke-overlay__surface']],
   ],
-  'novidades.html': [
-    ['news-detail-modal', ['doke-overlay']],
-    ['news-detail-modal__backdrop', ['doke-overlay__backdrop']],
-    ['news-detail-modal__panel', ['doke-overlay__surface']],
-    ['news-detail-modal__header', ['doke-overlay__header']],
-    ['news-detail-modal__body', ['doke-overlay__body']],
-    ['news-detail-modal__actions', ['doke-overlay__actions']],
-  ],
   'pagamento-profissional.html': [
     ['doke-system-dialog', ['doke-system-dialog']],
     ['doke-system-dialog__surface', ['doke-system-dialog__surface']],

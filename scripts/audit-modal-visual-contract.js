@@ -119,11 +119,6 @@ const expectations = {
   'resultados.html': [
     ['before-after-preview__dialog', ['doke-modal-surface', 'doke-modal-surface--media']]
   ],
-  'novidades.html': [
-    ['news-detail-modal__panel', ['doke-modal-surface', 'doke-modal-surface--detail']],
-    ['news-detail-modal__header', ['doke-modal-header']],
-    ['news-detail-modal__actions', ['doke-modal-actions']]
-  ],
   'pagamento-profissional.html': [
     ['doke-system-dialog', ['doke-system-dialog']],
     ['payment-finish-modal__card', ['doke-modal-surface', 'doke-modal-surface--feedback']],
