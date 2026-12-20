@@ -84,3 +84,28 @@ test('API proposal keeps its chat summary without requesting a second notificati
   assert.equal(result.message, message);
   assert.deepEqual(calls, ['quote', 'summary']);
 });
+
+test('server-owned message delivery leaves notification creation to the database', async () => {
+  const calls = [];
+  const conversation = { id: 'conversation', clientId: orderId, professionalId: 'professional' };
+  let actor = { id: orderId, role: 'client' };
+  const window = { Doke: {
+    session: { getCurrentUser: () => actor },
+    repositories: { messages: { async getById() { return conversation; } } },
+    services: { notifications: { async createMessageReceived() { calls.push('local notification'); } } }
+  } };
+  load('assets/js/services/message-service.js', window, {
+    document: { dispatchEvent(event) { calls.push(event.type); } },
+    CustomEvent: class { constructor(type) { this.type = type; } }
+  });
+
+  const service = window.Doke.services.messages;
+  const message = { id: 'message', senderId: orderId, text: 'Mensagem de teste' };
+  assert.equal(await service.commitMessageEffects(conversation.id, message), message);
+  assert.deepEqual(calls, ['doke:message-sent']);
+
+  calls.length = 0;
+  actor = { id: 'professional', role: 'professional' };
+  assert.equal(await service.commitMessageEffects(conversation.id, message), message);
+  assert.deepEqual(calls, ['local notification', 'doke:message-sent']);
+});
