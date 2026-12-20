@@ -9,6 +9,11 @@
   var documentRef = root.document;
   var Doke = root.Doke || (root.Doke = {});
 
+  if (Doke.operationalEventToast) return;
+
+  var deliveryScriptBase = documentRef.currentScript?.src || root.location.href;
+  var deliveryTask = null;
+
   var NOTIFICATION_KEYS = ['doke.notifications.local.v1', 'doke.notifications'];
   var ORDER_KEYS = ['doke.orders.local.v1', 'doke.orders'];
   var MESSAGE_KEYS = ['doke.messages.local.v1', 'doke.messages'];
@@ -20,6 +25,40 @@
 
   var runtimeSeen = new Set();
   var sessionDigestTimer = 0;
+
+  function ensureDelivery() {
+    if (Doke.accountStorage && Doke.notificationDelivery) return Promise.resolve(Doke.notificationDelivery);
+    if (!deliveryTask) {
+      deliveryTask = Promise.resolve(Doke.accountStorage || Doke.session?.ensureAccountStorage?.()).then(function (storage) {
+        if (!storage) return null;
+        if (Doke.notificationDelivery) return Doke.notificationDelivery;
+        return new Promise(function (resolve) {
+          var script = documentRef.createElement('script');
+          script.src = new URL('../core/notification-delivery.js?v=20260809-ux-notif-007-v1', deliveryScriptBase).href;
+          script.onload = function () { resolve(Doke.notificationDelivery || null); };
+          script.onerror = function () { script.remove(); resolve(null); };
+          documentRef.head.appendChild(script);
+        });
+      }).catch(function () { return null; }).finally(function () { deliveryTask = null; });
+    }
+    return deliveryTask;
+  }
+
+  function withDelivery(callback) {
+    if (Doke.accountStorage && Doke.notificationDelivery) return callback(Doke.notificationDelivery);
+    var account = getCurrentUserId();
+    return ensureDelivery().then(function (delivery) {
+      return delivery && getCurrentUserId() === account ? callback(delivery) : null;
+    });
+  }
+
+  function flushScheduledDigest() {
+    if (root.DokeInAppNotifications) return;
+    return withDelivery(function (delivery) {
+      var result = delivery.flushDigest();
+      if (result.payload) renderToast({ ...result.payload, category: 'notifications', actionLabel: 'Ver avisos' });
+    });
+  }
 
   function clone(value) {
     if (value == null) return value;
@@ -122,13 +161,14 @@
     return raw.indexOf('message') !== -1 || raw.indexOf('conversa') !== -1 || raw.indexOf('chat') !== -1;
   }
 
-  function getSessionDigestCounts() {
+  function getSessionDigestCounts(delivery) {
+    function allows(payload) { return delivery.decide(payload).outcome === delivery.outcomes.ALLOW_TOAST; }
     var orders = safeRead('doke.orders.local.v1').filter(function (order) {
-      return isOpenOrder(order) && matchesOrderUser(order);
+      return isOpenOrder(order) && matchesOrderUser(order) && allows({ category: 'orders' });
     }).length;
 
     var notifications = safeRead('doke.notifications.local.v1').filter(function (notification) {
-      return matchesNotificationUser(notification);
+      return matchesNotificationUser(notification) && allows(notification);
     });
 
     var messages = notifications.filter(isMessageNotification).length;
@@ -375,7 +415,7 @@
       aliases.push('order:' + event.type + ':' + (event.status || '') + ':' + event.orderId);
     }
     if (event.messageId) aliases.push('message:' + event.messageId);
-    if (event.conversationId && event.type) aliases.push('conversation:' + event.type + ':' + event.conversationId);
+    if (!aliases.length && event.conversationId && event.type) aliases.push('conversation:' + event.type + ':' + event.conversationId);
     if (!aliases.length) aliases.push('fallback:' + [event.category, event.title, event.body, event.createdAt].join(':'));
     return aliases;
   }
@@ -502,6 +542,20 @@
     return toast;
   }
 
+  function deliverToast(event) {
+    if (!event || hasSeen(event)) return null;
+    return withDelivery(function (delivery) {
+      if (hasSeen(event)) return null;
+      var payload = { ...event, ...(event.raw || {}), id: event.id, eventKey: event.eventKey };
+      var decision = delivery.decide(payload);
+      if (decision.outcome === delivery.outcomes.ALLOW_TOAST) return renderToast(event);
+      markSeen(event);
+      if (typeof Doke.syncOperationalBadges === 'function') Doke.syncOperationalBadges();
+      if (decision.outcome === delivery.outcomes.QUEUE_DIGEST) delivery.enqueueDigest(payload, decision);
+      return null;
+    });
+  }
+
   function itemKey(item) {
     return normalizeText(item && (item.id || item.eventKey || item.createdAt || item.updatedAt || JSON.stringify(item).slice(0, 120)));
   }
@@ -542,14 +596,14 @@
   function handleNotificationStorage(event) {
     getNewItems(event.oldValue, event.newValue).forEach(function (item) {
       var normalized = normalizeNotification(item);
-      if (normalized) renderToast(normalized);
+      if (normalized) deliverToast(normalized);
     });
   }
 
   function handleOrderStorage(event) {
     getNewItems(event.oldValue, event.newValue).forEach(function (order) {
       var normalized = normalizeOrderEvent(order, order && order.status);
-      if (normalized) renderToast(normalized);
+      if (normalized) deliverToast(normalized);
     });
   }
 
@@ -559,7 +613,7 @@
     Object.keys(next).forEach(function (key) {
       if (previous[key]) return;
       var normalized = normalizeMessageEvent(next[key].conversation, next[key].message);
-      if (normalized) renderToast(normalized);
+      if (normalized) deliverToast(normalized);
     });
   }
 
@@ -574,7 +628,7 @@
   function bindDocumentEvent(eventName) {
     documentRef.addEventListener(eventName, function (event) {
       var normalized = normalizeFromDocumentEvent(eventName, event.detail || {});
-      if (normalized) renderToast(normalized);
+      if (normalized) deliverToast(normalized);
     });
   }
 
@@ -588,6 +642,7 @@
       handleStorage(event);
       if (event && (event.key === 'doke.auth.session.v1' || ALL_KEYS.indexOf(event.key) !== -1)) scheduleSessionDigest();
     });
+    root.setInterval(flushScheduledDigest, 30000);
     if (documentRef.readyState === 'loading') {
       documentRef.addEventListener('DOMContentLoaded', scheduleSessionDigest, { once: true });
     } else {
@@ -603,7 +658,7 @@
     },
     notifyEvent: function (eventName, detail) {
       var normalized = normalizeFromDocumentEvent(eventName, detail || {});
-      if (normalized) return renderToast(normalized);
+      if (normalized) return deliverToast(normalized);
       return null;
     },
     syncFromStorage: handleStorage,

@@ -145,6 +145,41 @@ assert.equal(flush.count, 100);
 assert.equal(flush.payload.type, 'digest');
 assert.equal(delivery.getState().digestSize, 0);
 
+const preferenceEvents = {
+  messages: { type: 'message_received', category: 'messages' },
+  mentions: { type: 'community-message-mention', category: 'messages' },
+  reactions: { type: 'message_reaction', category: 'messages' },
+  events: { type: 'community_event_reminder' },
+  social: { type: 'community_request_accepted', category: 'social' }
+};
+for (const [group, payload] of Object.entries(preferenceEvents)) {
+  delivery.setPreferences({ [group]: false });
+  assert.equal(delivery.decide(payload).reason, 'group-disabled:' + group);
+  for (const [otherGroup, otherPayload] of Object.entries(preferenceEvents)) {
+    if (otherGroup !== group) assert.equal(delivery.decide(otherPayload).outcome, 'ALLOW_TOAST', otherGroup);
+  }
+  assert.equal(delivery.decide({ type: 'order_created', category: 'orders' }).outcome, 'ALLOW_TOAST', 'social toggle must not mute orders');
+  delivery.setPreferences({ [group]: true });
+}
+
+delivery.setPreferences({ digest: false, dndEnabled: true, dndUntil: Date.now() + 60_000 });
+assert.equal(delivery.decide(preferenceEvents.messages).reason, 'dnd-digest-disabled');
+assert.equal(delivery.getState().digestSize, 0);
+delivery.setPreferences({ digest: true });
+for (const payload of [
+  { ...preferenceEvents.messages, id: 'queued-message' },
+  { ...preferenceEvents.events, id: 'queued-muted-event', communityId: 'muted-community' },
+  { ...preferenceEvents.reactions, id: 'queued-low-reaction', priority: 'LOW' },
+  { ...preferenceEvents.events, id: 'queued-allowed-event', priority: 'HIGH' }
+]) delivery.enqueueDigest(payload);
+
+delivery.setPreferences({ messages: false, priorityMin: 'normal', dndEnabled: false, dndUntil: 0 });
+delivery.muteScope('muted-community');
+flush = delivery.flushDigest();
+assert.deepEqual(flush.groups, { events: 1 }, 'a digest must honor changed category, origin and priority preferences');
+delivery.unmuteScope('muted-community');
+delivery.setPreferences({ messages: true, priorityMin: 'silent' });
+
 const alphaPrefsKey = accountStorage.makeKey({ domain: 'notification_delivery', key: 'preferences', version: 1 });
 delivery.setPreferences({ social: false, messages: false });
 assert.equal(delivery.getPreferences().social, false);

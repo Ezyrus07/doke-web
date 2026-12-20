@@ -21,7 +21,7 @@
   });
   const PRIORITY_RANK = Object.freeze({ LOW: 0, SILENT: 0, NORMAL: 1, HIGH: 2, CRITICAL: 3 });
   const OPERATIONAL_CATEGORIES = new Set([
-    'ORDERS', 'PROPOSALS', 'PAYMENTS', 'DISPUTES', 'ACCOUNT', 'SECURITY', 'PRODUCT', 'UNKNOWN_OPERATIONAL'
+    'ORDERS', 'PROPOSALS', 'PAYMENTS', 'DISPUTES', 'ACCOUNT', 'SECURITY', 'PRODUCT', 'SYSTEM', 'UNKNOWN_OPERATIONAL'
   ]);
   const DEFAULT_PREFS = Object.freeze({
     messages: true,
@@ -172,7 +172,7 @@
   );
 
   const categoryOf = (payload = {}) => normalizeText(
-    payload.eventCategory || payload.canonicalCategory || ''
+    payload.eventCategory || payload.canonicalCategory || payload.category || ''
   ).toUpperCase();
 
   const groupOf = (payload = {}) => {
@@ -212,6 +212,13 @@
     return (PRIORITY_RANK[priorityOf(payload)] ?? 1) >= thresholdRank;
   };
 
+  const preferenceBlock = (payload, group, prefs) => {
+    if (prefs[group] === false) return `group-disabled:${group}`;
+    if (isMuted(payload, prefs)) return 'scope-muted';
+    if (!thresholdAllows(payload, prefs)) return 'below-priority-threshold';
+    return '';
+  };
+
   const decision = (outcome, reason, payload, prefs) => Object.freeze({
     contract: CONTRACT,
     outcome,
@@ -232,9 +239,8 @@
       return decision(OUTCOMES.ALLOW_TOAST, 'explicit-delivery-bypass', payload, prefs);
     }
     const group = groupOf(payload);
-    if (prefs[group] === false) return decision(OUTCOMES.SUPPRESS, `group-disabled:${group}`, payload, prefs);
-    if (isMuted(payload, prefs)) return decision(OUTCOMES.SUPPRESS, 'scope-muted', payload, prefs);
-    if (!thresholdAllows(payload, prefs)) return decision(OUTCOMES.SUPPRESS, 'below-priority-threshold', payload, prefs);
+    const blocked = preferenceBlock(payload, group, prefs);
+    if (blocked) return decision(OUTCOMES.SUPPRESS, blocked, payload, prefs);
     if (isDndActive(prefs)) {
       if (isUrgent(payload)) return decision(OUTCOMES.ALLOW_TOAST, 'urgent-dnd-bypass', payload, prefs);
       if (prefs.digest === false) return decision(OUTCOMES.SUPPRESS, 'dnd-digest-disabled', payload, prefs);
@@ -260,6 +266,7 @@
       identity,
       group: resolved.group || groupOf(payload),
       priority: resolved.priority || priorityOf(payload),
+      scopeKey: scopeOf(payload),
       createdAt: normalizeText(payload.createdAt) || new Date().toISOString()
     });
     const existingIndex = queue.findIndex((item) => item.identity === identity);
@@ -281,14 +288,16 @@
       removeValue(DIGEST_KEY);
       return Object.freeze({ flushed: false, reason: 'digest-disabled', count: 0, payload: null });
     }
-    const queue = readDigest();
-    if (!queue.length) return Object.freeze({ flushed: false, reason: 'empty', count: 0, payload: null });
+    const queued = readDigest();
+    if (!queued.length) return Object.freeze({ flushed: false, reason: 'empty', count: 0, payload: null });
+    removeValue(DIGEST_KEY);
+    const queue = queued.filter((item) => !preferenceBlock(item, normalizeText(item.group) || 'social', prefs));
+    if (!queue.length) return Object.freeze({ flushed: false, reason: 'preferences-suppressed', count: 0, payload: null });
     const groups = queue.reduce((acc, item) => {
       const key = normalizeText(item.group) || 'social';
       acc[key] = (acc[key] || 0) + 1;
       return acc;
     }, {});
-    removeValue(DIGEST_KEY);
     const digestId = `digest-${Date.now()}`;
     const payload = Object.freeze({
       id: digestId,
