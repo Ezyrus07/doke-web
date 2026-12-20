@@ -165,13 +165,20 @@
   }
 
   // Fica escondido até o total chegar; se o banco não responder, não aparece.
-  async function showLike(slot, repository, postId) {
+  // iconClass: onde a curtida divide a coluna com outros botões, o coração usa o mesmo círculo deles.
+  async function showLike(slot, repository, postId, iconClass) {
     let state;
     try { state = await repository.likes(postId); } catch { return; }
     const button = element('button', 'doke-publication-modal__like');
     button.type = 'button';
     const total = element('span');
     button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.6c0 5.4-8.8 10.2-8.8 10.2S3.2 14 3.2 8.6A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.4Z"></path></svg>';
+    if (iconClass) {
+      const icon = element('span', iconClass);
+      icon.append(button.firstChild);
+      button.classList.add('worker-preview__action');
+      button.append(icon);
+    }
     button.append(total);
     const paint = () => {
       total.textContent = state.total;
@@ -228,7 +235,7 @@
     (likeSlot || container).append(like);
     container.append(quote, report);
     return Promise.allSettled([
-      showLike(like, repository, post.id),
+      showLike(like, repository, post.id, likeSlot && 'worker-preview__action-icon'),
       showQuote(quote, repository, post.professional_id),
       showReport(report, repository, post.id, post.professional_id)
     ]);
