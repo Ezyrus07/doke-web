@@ -52,11 +52,13 @@
 
 .notifications-settings-panel {
   display: block;
-  position: absolute;
+  position: fixed;
   z-index: 80;
-  top: calc(100% + 10px);
+  top: 72px;
   right: 20px;
   width: min(390px, calc(100vw - 32px));
+  max-height: calc(100dvh - 88px);
+  overflow-y: auto;
   padding: 18px;
   border: 1px solid rgba(24,75,118,.12);
   border-radius: var(--doke-radius-panel-compact);
@@ -93,7 +95,7 @@
 .notifications-settings-panel__muted > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .notifications-settings-panel__muted .doke-chip { min-height: 32px; padding: 5px 10px; }
 @media (max-width: 640px) {
-  .notifications-settings-panel { max-height: calc(100vh - 24px); overflow-y: auto; }
+  .notifications-settings-panel { max-height: calc(100dvh - 24px); }
   .notifications-settings-panel__options > .notifications-settings-panel__select { align-items: flex-start; flex-direction: column; }
   .notifications-settings-panel__select select { width: 100%; }
 }

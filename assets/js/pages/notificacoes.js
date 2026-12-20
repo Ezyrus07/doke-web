@@ -51,7 +51,8 @@
     hydration?.mark('dom');
     const countNodes = [...document.querySelectorAll('[data-notifications-hero-count]')];
     const pageTitle = root.querySelector('.notifications-page-header__heading h2');
-    const searchInputs = [...root.querySelectorAll('[data-notifications-search]')];
+    // Busca e Preferências ficam no cabeçalho da página, fora da lista.
+    const searchInputs = [...document.querySelectorAll('[data-notifications-search]')];
     const searchInput = searchInputs[0] || null;
     const searchForms = [...new Set(searchInputs.map((input) => input.closest('form')).filter(Boolean))];
     const searchCloseButtons = [...root.querySelectorAll('.orders-header-search__close')];
@@ -66,7 +67,7 @@
     const selectAllButton = root.querySelector('[data-notifications-select-all]');
     const openSelectedButton = root.querySelector('[data-notifications-open-selected]');
     const openChatSelectedButton = root.querySelector('[data-notifications-open-chat-selected]');
-    const settingsToggle = root.querySelector('[data-notifications-settings-toggle]');
+    const settingsToggle = document.querySelector('[data-notifications-settings-toggle]');
     const settingsPanel = root.querySelector('[data-notifications-settings-panel]');
     const settingsClose = root.querySelector('[data-notifications-settings-close]');
     const settingsSave = root.querySelector('[data-notifications-settings-save]');
@@ -1045,7 +1046,7 @@
       if (!settingsPanel) return;
       if (settingsPanel.hidden) openSettingsPanel();
       else closeSettingsPanel();
-    });
+    }, { signal });
 
     settingsClose?.addEventListener('click', closeSettingsPanel);
 
