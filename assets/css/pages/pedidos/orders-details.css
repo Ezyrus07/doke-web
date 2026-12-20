@@ -1,7 +1,5 @@
 
-/* Pedidos Detail Drawer v2
-   A cleaner inspection experience that opens on the right (desktop)
-   and as a bottom sheet (mobile). */
+/* Detalhe do pedido: janela no centro (computador) e folha de baixo (celular). */
 body:is(.orders-page-shell, .messages-page-shell) {
   --orders-detail-backdrop: rgba(7, 22, 38, 0.28);
   --orders-detail-border: var(--border-color-soft);
@@ -17,7 +15,7 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-layer {
   inset: 0;
   z-index: 19000;
   display: grid;
-  justify-items: end;
+  place-items: center;
   pointer-events: none;
 }
 
@@ -41,17 +39,18 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer {
   z-index: 1;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  height: 100dvh;
-  max-height: 100dvh;
-  border-left: 1px solid var(--orders-detail-border);
+  max-height: min(92dvh, 860px);
+  overflow: hidden;
+  border: 1px solid var(--orders-detail-border);
+  border-radius: var(--k-radius-card);
   box-shadow: var(--orders-detail-shadow);
-  transform: translateX(34px);
+  transform: translateY(12px);
   opacity: 0;
   transition: transform 220ms cubic-bezier(.2,.8,.2,1), opacity 180ms ease;
 }
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-layer.is-open .orders-detail-drawer {
-  transform: translateX(0);
+  transform: translateY(0);
   opacity: 1;
 }
 
@@ -61,14 +60,14 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__header 
 }
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__header-top {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 16px;
+  position: absolute;
+  top: 16px;
+  right: 16px;
 }
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__title {
   margin: 0;
+  max-width: none;
   overflow-wrap: anywhere;
   color: #0b2d52;
   font-size: var(--k-text-title);
@@ -219,8 +218,7 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-actions__button
   }
 
   body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer {
-    border-left: 0;
-    border-top: 1px solid var(--orders-detail-border);
+    border-width: 1px 0 0;
     transform: translateY(32px);
   }
 
@@ -352,13 +350,13 @@ body:is(.orders-page-shell, .messages-page-shell) {
 }
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer {
-  width: min(520px, calc(100vw - 24px));
+  width: min(620px, calc(100vw - 48px));
   background: linear-gradient(180deg, var(--color-surface-muted) 0%, var(--color-white) 42%);
 }
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__header {
   gap: 4px;
-  padding: 24px 64px 12px 24px;
+  padding: 20px 64px 12px 24px;
   background: var(--color-white);
 }
 
@@ -396,7 +394,7 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-row + .orders-d
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-attachments {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 10px;
 }
 
@@ -473,14 +471,14 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-actions {
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.15fr);
   align-items: center;
   gap: 14px;
-  padding: 22px 32px calc(30px + env(safe-area-inset-bottom, 0px));
+  padding: 14px 24px calc(18px + env(safe-area-inset-bottom, 0px));
   background: linear-gradient(180deg, var(--color-white) 0%, var(--color-surface-muted) 100%);
 }
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-actions__button {
   width: 100%;
-  height: 52px;
-  min-height: 52px;
+  height: 46px;
+  min-height: 46px;
   border-radius: var(--k-radius-control);
   font-size: var(--k-text-body);
   font-weight: var(--k-bold);
@@ -1136,6 +1134,26 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-page .orders-ro
 @media (max-width: 760px) {
   body:is(.orders-page-shell, .messages-page-shell) .orders-detail-page__actions > button {
     flex: 1 1 0;
+  }
+}
+
+/* Com anexos, no computador os dados ficam à esquerda e as fotos ao lado, sem rolar. */
+@media (min-width: 761px) {
+  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer:has([data-detail-attachments-section]:not([hidden])) {
+    width: min(960px, calc(100vw - 48px));
+  }
+
+  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__body:has([data-detail-attachments-section]:not([hidden])) {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-content: start;
+    column-gap: 24px;
+  }
+
+  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__body > [data-detail-attachments-section] {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: start;
+    border-top: 0;
   }
 }
 
