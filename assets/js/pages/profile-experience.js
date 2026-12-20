@@ -115,6 +115,7 @@
     window.DokeFollowButton?.show(ownerId);
     window.DokeProfessionalPortfolio?.setProfile(ownerId, { author: username ? '@' + username : name });
     window.KontratProfileQuestions?.mount(ownerId);
+    window.KontratProfileCertificates?.mount(ownerId);
     var reviewsSection = document.getElementById('profile-reviews');
     if (reviewsSection) {
       reviewsSection.dataset.professionalId = ownerId;

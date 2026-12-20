@@ -371,5 +371,15 @@
     paint();
   }
 
-  root.DokePortfolioComposer = Object.freeze({ mount });
+  // A mesma redução de foto, para quem só precisa enviar uma (certificados).
+  async function shrink(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      return await preparePhoto({ media: await loadPhoto(url), file, format: 0, zoom: 1, x: 50, y: 50 });
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  root.DokePortfolioComposer = Object.freeze({ mount, shrink });
 })(window);

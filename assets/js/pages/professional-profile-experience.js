@@ -49,6 +49,7 @@
 
     var username = handle.replace(/^@+/, '');
     window.KontratProfileQuestions?.mount(sessionUser.id);
+    window.KontratProfileCertificates?.mount(sessionUser.id);
     window.DokeProfessionalPortfolio?.setProfile(sessionUser.id, {
       canPublish: professionalProfile.status === 'active' && professionalProfile.verificationStatus === 'verified',
       author: username ? '@' + username : name

@@ -1,0 +1,9 @@
+/* Certificados do perfil: grade de fotos com nome, instituição e ano. */
+[data-profile-certificates] { display: grid; gap: 12px; }
+.profile-certificates__status { margin: 0; color: var(--color-text-muted); font-size: .8125rem; }
+.profile-certificates__status:empty { display: none; }
+.profile-certificates__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.profile-certificates__item { display: grid; gap: 6px; align-content: start; padding: 12px; overflow-wrap: anywhere; }
+.profile-certificates__item img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--doke-radius-card, 16px); cursor: zoom-in; }
+.profile-certificates__item small { color: var(--color-text-muted); }
+.profile-certificates__item button { justify-self: end; }

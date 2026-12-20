@@ -24,7 +24,7 @@
     />
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
     <link
-      href="assets/css/pages/professional-profile-editor.css?v=20261220-perguntas-v1"
+      href="assets/css/pages/professional-profile-editor.css?v=20261220-certificados-v1"
       rel="stylesheet"
     />
     <link
@@ -961,7 +961,7 @@
                 >
                   <span>Certificados públicos</span>
                   <div>
-                    <button disabled title="Em breve"
+                    <button disabled data-certificate-add
                       class="profile-owner-mini-action doke-btn doke-btn--primary doke-btn--sm"
                       type="button"
                     >
@@ -969,13 +969,11 @@
                     </button>
                   </div>
                 </div>
-                <div
-                  class="profile-surface-card doke-empty-state"
-                  data-profile-empty-state="profile-certificates"
-                >
-                  <h3>Nenhum certificado adicionado</h3>
-                  <p>Em breve. Adicione certificados reais para fortalecer a confiança no
-                    seu perfil.</p>
+                <div data-profile-certificates>
+                  <div class="profile-surface-card doke-empty-state" data-profile-empty-state="profile-certificates">
+                    <h3>Nenhum certificado adicionado</h3>
+                    <p>Adicione cursos e certificados para passar mais confiança.</p>
+                  </div>
                 </div>
               </section>
               <section
@@ -1070,8 +1068,10 @@
     <script defer src="assets/js/repositories/publication-comments-repository.js?v=20261217-curtidos-v1"></script>
     <script defer src="assets/js/components/comment-panel.js?v=20261216-modal-skeleton-v1"></script>
     <script defer src="assets/js/components/publication-modal.js?v=20261219-fechar-v1"></script>
-    <script defer src="assets/js/pages/profile/portfolio-composer.js?v=20261216-ajustes-v1"></script>
+    <script defer src="assets/js/pages/profile/portfolio-composer.js?v=20261220-certificados-v1"></script>
     <script defer src="assets/js/pages/home/workers.js?v=20261219-icones-v1"></script>
+    <script defer src="assets/js/components/media-lightbox.js?v=20261219-imagem-v5"></script>
+    <script defer src="assets/js/components/profile-certificates.js?v=20261220-certificados-v1"></script>
     <script defer src="assets/js/components/profile-questions.js?v=20261220-perguntas-v1"></script>
     <script defer src="assets/js/pages/profile/professional-portfolio.js?v=20261217-worker-card-v1"></script>
     <dialog class="doke-system-dialog" data-professional-profile-editor="" aria-labelledby="professional-profile-editor-title">
@@ -1315,7 +1315,7 @@
     ></script>
     <script
       defer=""
-      src="assets/js/pages/professional-profile-experience.js?v=20261220-perguntas-v1"
+      src="assets/js/pages/professional-profile-experience.js?v=20261220-certificados-v1"
     ></script>
     <script
       defer=""
