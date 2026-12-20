@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
   <script defer src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
-  <link href="assets/css/pages/admin-foundation.css?v=20261219-limpa-v1" rel="stylesheet" />
+  <link href="assets/css/pages/admin-foundation.css?v=20261220-conferencia-v1" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/components/overlays/system-dialog.css?v=20261219-painel-v4">
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script defer src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
@@ -110,6 +110,7 @@
                 <span>Chamados</span><strong class="admin-panel__count" data-admin-stat="support" hidden>0</strong>
               </button>
               <button class="doke-btn doke-filter-chip" data-admin-tab="news" type="button" aria-pressed="false" hidden><span>Novidades</span></button>
+              <button class="doke-btn doke-filter-chip" data-admin-tab="certificates" type="button" aria-pressed="false" hidden><span>Certificados</span></button>
             </div>
               <div class="admin-main">
                   <section class="admin-panel admin-panel--service-reviews" aria-labelledby="admin-service-reviews-title" data-admin-list="services">
@@ -196,6 +197,12 @@
                       <button class="doke-btn doke-btn--sm doke-btn--primary" type="button" data-admin-news-create hidden>Nova novidade</button>
                     </div>
                     <div class="admin-list" data-admin-news></div>
+                  </section>
+                  <section class="admin-panel" aria-labelledby="admin-certificates-title" data-admin-list="certificates">
+                    <div class="admin-panel__header">
+                      <h2 class="admin-panel__title" id="admin-certificates-title">Certificados para conferir</h2>
+                    </div>
+                    <div class="admin-list" data-admin-certificates></div>
                   </section>
 
                   <section class="admin-panel" aria-labelledby="admin-audit-title" data-admin-list="audit">
@@ -292,7 +299,7 @@
   <script defer src="assets/js/services/auth-service.js?v=20261214-marca-v2"></script>
   <script defer src="assets/js/core/page-bootstrap.js?v=20261215-admin-workspace-v1"></script>
   <script defer src="assets/js/services/admin-access-service.js?v=20260714-admin-lifecycle-v1"></script>
-  <script defer src="assets/js/core/app.js?v=20261217-card-limpo-v1"></script>
+  <script defer src="assets/js/core/app.js?v=20261220-conferencia-v1"></script>
   <script defer src="assets/js/components/operational-event-toast.js?v=20261214-marca-v2"></script>
   <script defer src="assets/js/core/stable-shell-router.js?v=20261215-admin-workspace-v1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
@@ -322,6 +329,8 @@
   <script src="assets/js/components/doke-lite-select.js?v=20261219-avisos-v2" defer></script>
   <script src="assets/js/components/platform-news.js?v=20261219-novidades-v1" defer></script>
   <script src="assets/js/pages/admin-news.js?v=20261219-novidades-v1" defer></script>
+  <script src="assets/js/components/media-lightbox.js?v=20261219-imagem-v5" defer></script>
+  <script src="assets/js/pages/admin-certificates.js?v=20261220-certificados-v1" defer></script>
   <script defer src="assets/js/pages/admin.js?v=20261217-tres-visuais-v1"></script>
   <script defer src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
   <script defer src="assets/js/ui/mobile-drawer-standard.js?v=20261216-admin-celular-v1"></script>

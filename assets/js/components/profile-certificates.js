@@ -17,7 +17,7 @@
 
   function field(label, attributes) {
     const wrap = node('label', 'doke-system-dialog__field doke-field');
-    const input = node('input', 'doke-input');
+    const input = node('input', attributes.type === 'file' ? 'doke-file-input' : 'doke-input');
     Object.entries(attributes).forEach(([name, value]) => input.setAttribute(name, value));
     input.required = true;
     wrap.append(node('span', '', label), input);
@@ -30,15 +30,14 @@
     const form = node('form', 'doke-system-dialog__surface');
     const header = node('header', 'doke-system-dialog__header');
     header.append(node('h2', 'doke-system-dialog__title', 'Adicionar certificado'));
-    const body = node('div', 'doke-system-dialog__body');
     const title = field('Nome do curso ou certificado', { maxlength: 120 });
     const issuer = field('Instituição', { maxlength: 120 });
     const year = field('Ano', { type: 'number', min: 1950, max: new Date().getFullYear() });
     const photo = field('Foto do certificado', { type: 'file', accept: 'image/jpeg,image/png,image/webp' });
     const status = node('p', 'doke-system-dialog__message');
     status.setAttribute('role', 'status');
-    body.append(title.wrap, issuer.wrap, year.wrap, photo.wrap,
-      node('p', 'doke-system-dialog__message', 'A foto fica pública: cubra CPF, RG e outros dados pessoais antes de enviar.'), status);
+    const fields = [title.wrap, issuer.wrap, year.wrap, photo.wrap,
+      node('p', 'doke-system-dialog__message', 'A foto fica pública: cubra CPF, RG e outros dados pessoais antes de enviar. Ela aparece depois que a Kontrat conferir.'), status];
     const footer = node('footer', 'doke-system-dialog__actions');
     const cancel = node('button', 'doke-btn doke-btn--tonal', 'Cancelar');
     cancel.type = 'button';
@@ -46,7 +45,7 @@
     const submit = node('button', 'doke-btn doke-btn--primary', 'Adicionar');
     submit.type = 'submit';
     footer.append(cancel, submit);
-    form.append(header, body, footer);
+    form.append(header, ...fields, footer);
     dialog.append(form);
     document.body.append(dialog);
     dialog.addEventListener('close', () => { dialog.remove(); opener.focus({ preventScroll: true }); }, { once: true });
@@ -114,6 +113,10 @@
         item.append(image);
       }
       item.append(node('strong', '', row.title), node('small', '', row.issuer + ' · ' + row.year));
+      if (owner && row.status !== 'approved') {
+        item.append(node('small', 'profile-certificates__state',
+          row.status === 'pending' ? 'Em análise. Só você vê.' : 'Recusado. Apague e envie de novo.'));
+      }
       if (owner) {
         const button = node('button', 'doke-btn doke-btn--tonal doke-btn--sm', 'Apagar');
         button.type = 'button';
@@ -124,14 +127,16 @@
     }
 
     async function load() {
-      const { data, error } = await api.from(table).select('id,professional_id,title,issuer,year')
+      const { data, error } = await api.from(table).select('id,professional_id,title,issuer,year,status')
         .eq('professional_id', ownerId).order('year', { ascending: false }).order('created_at', { ascending: false });
       if (error) { status.textContent = 'Não foi possível carregar os certificados.'; return; }
-      const signed = data.length ? await api.storage.from(bucket).createSignedUrls(data.map(pathOf), 3600) : { data: [] };
+      // O admin enxerga os pendentes no banco; no perfil dos outros aparecem só os aprovados.
+      const rows = owner ? data : data.filter((row) => row.status === 'approved');
+      const signed = rows.length ? await api.storage.from(bucket).createSignedUrls(rows.map(pathOf), 3600) : { data: [] };
       const urls = new Map((signed.data || []).map((file) => [file.path, file.signedUrl]));
-      status.textContent = data.length && !owner ? 'Informado pelo profissional. A Kontrat não confere certificados.' : '';
-      list.replaceChildren(...data.map((row) => card(row, urls.get(pathOf(row)))));
-      empty.hidden = data.length > 0;
+      status.textContent = rows.length && !owner ? 'Conferidos pela equipe da Kontrat.' : '';
+      list.replaceChildren(...rows.map((row) => card(row, urls.get(pathOf(row)))));
+      empty.hidden = rows.length > 0;
       empty.replaceChildren(node('h3', '', owner ? 'Nenhum certificado adicionado' : 'Nenhum certificado informado'),
         node('p', '', owner ? 'Adicione cursos e certificados para passar mais confiança.'
           : 'Os certificados deste profissional aparecem aqui.'));
