@@ -213,14 +213,17 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
     if (detailLink) detailLink.href = `detalhe-anuncio.html?id=${encodeURIComponent(serviceItem.id || serviceId)}`;
 
     if (schedule) {
-      const entries = getSchedule(serviceItem).slice(0, 3);
-      schedule.textContent = "";
-      entries.forEach((item) => {
-        const chip = document.createElement("span");
-        chip.textContent = `${item.label || item.day} ${item.start}–${item.end}`;
-        schedule.appendChild(chip);
+      // Dias com o mesmo horário saem juntos, numa frase só.
+      const hours = new Map();
+      getSchedule(serviceItem).forEach((item) => {
+        const range = `${item.start}–${item.end}`;
+        hours.set(range, [...(hours.get(range) || []), String(item.label || item.day).toLowerCase()]);
       });
-      schedule.hidden = !entries.length;
+      const list = new Intl.ListFormat("pt-BR");
+      schedule.textContent = hours.size
+        ? "Atende " + Array.from(hours, ([range, days]) => `${list.format(days)}, ${range}`).join("; ") + "."
+        : "";
+      schedule.hidden = !hours.size;
     }
 
     const exitLink = pageRoot.querySelector("a[data-step-exit]");
@@ -657,7 +660,7 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
       savedLocation = address;
       if (!address) {
         if (addressRequiredInput) addressRequiredInput.value = "";
-        if (addressTitle) addressTitle.textContent = "Você ainda não adicionou um endereço";
+        if (addressTitle) addressTitle.textContent = "Nenhum endereço ainda";
         if (addressSummary) addressSummary.textContent = "";
         if (addressLine) addressLine.textContent = "";
         if (addressMeta) addressMeta.hidden = true;

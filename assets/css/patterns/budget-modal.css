@@ -30,7 +30,6 @@ html:has(.budget-wizard-dialog[open]), body:has(.budget-wizard-dialog[open]) { o
 .budget-wizard__step .budget-check { display:flex; align-items:center; gap:var(--space-2,8px); }
 .budget-wizard__step .budget-check__box { display:none; }
 .budget-wizard__step .budget-check__text { font-size:.9rem; }
-.budget-wizard__step .budget-service-context__schedule:not([hidden]) { display:flex; flex-wrap:wrap; gap:var(--space-2,8px); font-size:.8rem; }
 /* Schedule and location composition. */
 .budget-wizard-dialog [data-step-panel="prazo"] {
   gap: var(--space-4,16px);
@@ -39,19 +38,9 @@ html:has(.budget-wizard-dialog[open]), body:has(.budget-wizard-dialog[open]) { o
   display: grid;
   gap: var(--space-2,8px);
 }
-.budget-wizard-dialog [data-step-panel="prazo"] .budget-service-context__schedule:not([hidden]) {
-  gap: var(--space-2,8px);
-  padding: var(--space-3,12px);
-  border-radius: var(--radius-lg,12px);
-  background: var(--doke-flat-hover-bg);
-}
-.budget-wizard-dialog .budget-service-context__schedule > * {
-  padding: 5px 10px;
-  border-radius: var(--radius-pill,999px);
-  background: var(--color-white,#fff);
+.budget-wizard-dialog .budget-service-context__schedule {
   color: var(--doke-modal-visual-muted);
-  font-weight: 500;
-  font-size: .78rem;
+  font-size: var(--font-size-sm,.875rem);
 }
 .budget-wizard-dialog .budget-choices-wrap {
   display: grid;

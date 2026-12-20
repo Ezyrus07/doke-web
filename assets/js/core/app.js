@@ -8,7 +8,7 @@ if (!document.querySelector('script[src*="components/image-crop.js"]')) {
 // Salvamento automático de orçamento e de edição de perfil.
 if (!document.querySelector('script[src*="components/form-autosave.js"]')) {
   const autosaveScript = document.createElement('script');
-  autosaveScript.src = 'assets/js/components/form-autosave.js?v=20261220-autosave-v1';
+  autosaveScript.src = 'assets/js/components/form-autosave.js?v=20261220-orcamento-v1';
   document.head.appendChild(autosaveScript);
 }
 const body = document.body;

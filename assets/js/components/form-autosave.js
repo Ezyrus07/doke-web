@@ -93,8 +93,11 @@
       clear(form);
     });
     box.appendChild(discard);
+    // Em janelas com etapas o aviso vai dentro da área que rola; solto no formulário ele desmonta a grade.
+    var content = form.querySelector('.doke-guided-modal-content');
     var header = form.querySelector('.doke-system-dialog__header');
-    if (header) header.after(box);
+    if (content) content.prepend(box);
+    else if (header) header.after(box);
     else form.prepend(box);
   }
 
