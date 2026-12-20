@@ -85,6 +85,7 @@
       orders: root.querySelector('[data-notifications-filter-count="orders"]'),
       messages: root.querySelector('[data-notifications-filter-count="messages"]'),
       ads: root.querySelector('[data-notifications-filter-count="ads"]'),
+      payments: root.querySelector('[data-notifications-filter-count="payments"]'),
       social: root.querySelector('[data-notifications-filter-count="social"]')
     };
     const statNodes = {
@@ -224,6 +225,16 @@
       banCountdownTimer = window.setInterval(refreshBanNotificationCountdowns, 1000);
     };
 
+    // Filtros além da categoria gravada: o aviso de anúncio chega como "professional"
+    // e o de pagamento pode vir ligado a um pedido, então o cartão soma o filtro certo.
+    const extraFilterTokens = (notification) => {
+      const type = String(notification.type || '');
+      const category = String(notification.category || '');
+      if (type.startsWith('service_review_')) return ' ads';
+      if (category !== 'payments' && /^(payment|dispute)_/.test(type) || category === 'disputes') return ' payments';
+      return '';
+    };
+
     const renderLocalNotificationCard = (notification) => {
       const category = notification.category || 'social';
       const isRead = Boolean(notification.read);
@@ -237,7 +248,8 @@
       const date = new Date(notification.createdAt || Date.now());
       const dateAttributes = Number.isNaN(date.getTime()) ? ''
         : ` datetime="${date.toISOString()}" title="${escapeHtml(date.toLocaleString('pt-BR'))}"`;
-      const categoryLabel = { messages: 'Mensagem', orders: 'Pedido', ads: 'Anúncio' }[category] || 'Kontrat';
+      const categoryLabel = extraFilterTokens(notification) === ' ads' ? 'Anúncio'
+        : { messages: 'Mensagem', orders: 'Pedido', payments: 'Pagamento' }[category] || 'Kontrat';
       const pageUrl = new URL('notificacoes.html', window.location.href);
       let relatedUrl = null;
       try {
@@ -254,8 +266,9 @@
         : '';
       const card = document.createElement('article');
       card.className = `notification-card${unreadClass} ${getCategoryClass(category)} doke-card doke-notification-card`;
-      card.dataset.category = `${category}${unreadToken}`;
-      card.dataset.catégory = `${category}${unreadToken}`;
+      const filterTokens = `${category}${extraFilterTokens(notification)}${unreadToken}`;
+      card.dataset.category = filterTokens;
+      card.dataset.catégory = filterTokens;
       card.dataset.age = toAgeToken(notification.createdAt);
       card.dataset.notificationId = notification.id;
       card.dataset.domainCard = 'notification';
@@ -856,6 +869,7 @@
       if (filterCountNodes.orders) filterCountNodes.orders.textContent = String(countBy('orders'));
       if (filterCountNodes.messages) filterCountNodes.messages.textContent = String(countBy('messages'));
       if (filterCountNodes.ads) filterCountNodes.ads.textContent = String(countBy('ads'));
+      if (filterCountNodes.payments) filterCountNodes.payments.textContent = String(countBy('payments'));
       if (filterCountNodes.social) filterCountNodes.social.textContent = String(countBy('social'));
     };
 
