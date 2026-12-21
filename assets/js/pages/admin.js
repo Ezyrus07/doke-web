@@ -363,6 +363,25 @@
     }
   }
 
+  function renderDisputeHistory(dispute) {
+    var events = Array.isArray(dispute.events) ? dispute.events : [];
+    if (!events.length) return '';
+    var labels = {
+      opened: 'Contestação aberta',
+      professional_responded: 'Profissional respondeu',
+      under_review: 'Em análise',
+      refunded: 'Cliente reembolsado',
+      released: 'Repasse liberado'
+    };
+    return '<details><summary>Histórico da contestação</summary><ol>' + events.map(function (event) {
+      var participant = event.actorId === dispute.clientId ? 'Cliente'
+        : event.actorId === dispute.professionalId ? 'Profissional' : event.actorId;
+      return '<li><strong>' + escapeHtml(labels[event.type] || event.type) + '</strong> · '
+        + escapeHtml(formatDate(event.createdAt)) + (participant ? ' · ' + escapeHtml(participant) : '')
+        + (event.note ? '<p>' + escapeHtml(event.note) + '</p>' : '') + '</li>';
+    }).join('') + '</ol></details>';
+  }
+
   function renderDispute(dispute, transaction, order, total) {
     var title = clean(order && order.title) || clean(dispute.serviceTitle) || clean(transaction && transaction.title) || 'Pedido em análise';
     var peer = clean(order && (order.clientName || order.customerName)) || clean(dispute.clientName) || clean(dispute.clientId) || 'Cliente não identificado';
@@ -383,6 +402,7 @@
         '<div class="admin-list-item__meta"><span>Pedido: <strong>' + escapeHtml(dispute.orderId || '—') + '</strong></span><span>Pagamento: <strong>' + escapeHtml(dispute.paymentId || '—') + '</strong></span></div>',
         '<div class="admin-list-item__row"><span>Valor: <strong>' + escapeHtml(amount) + '</strong></span><span>Atualizado: <strong>' + escapeHtml(formatDate(dispute.updatedAt || dispute.createdAt)) + '</strong></span></div>',
         dispute.description ? '<p class="admin-list-item__copy">Relato: ' + escapeHtml(dispute.description) + '</p>' : '',
+        renderDisputeHistory(dispute),
         '<p class="admin-list-item__copy">Resposta do profissional: ' + escapeHtml(clean(dispute.responseText || dispute.professionalResponse) || 'Ainda não enviada') + '</p>',
         '<div class="admin-list-item__actions">',
           '<a class="doke-btn doke-btn--ghost doke-btn--sm" href="' + escapeHtml(orderUrl) + '">Ver pedido</a>',

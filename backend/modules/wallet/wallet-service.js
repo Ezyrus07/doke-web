@@ -452,6 +452,23 @@ async function listDisputes(context, actor) {
   const response = await query;
   if (response && response.error) throw response.error;
   const disputes = (Array.isArray(response && response.data) ? response.data : []).map(normalizeDispute);
+  if (isInternal(safeActor) && disputes.length) {
+    const { data, error } = await supabase.from('dispute_events')
+      .select('id,dispute_id,actor_id,event_type,note,created_at')
+      .in('dispute_id', disputes.map((dispute) => dispute.id))
+      .order('created_at', { ascending: true })
+      .order('id', { ascending: true });
+    if (error) throw error;
+    const eventsByDispute = new Map(disputes.map((dispute) => [dispute.id, []]));
+    for (const event of data || []) {
+      eventsByDispute.get(event.dispute_id)?.push({
+        id: event.id, actorId: event.actor_id, type: event.event_type,
+        note: event.note, createdAt: event.created_at
+      });
+    }
+    const items = disputes.map((dispute) => ({ ...dispute, events: eventsByDispute.get(dispute.id) }));
+    return { disputes: items, items, count: items.length };
+  }
   return { disputes, items: disputes, count: disputes.length };
 }
 
