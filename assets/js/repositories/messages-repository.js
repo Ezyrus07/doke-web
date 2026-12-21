@@ -222,6 +222,7 @@
         .map(function (message) { return normalizeMessage(message, { id: id, peerName: peerName }); }),
       createdAt: raw.createdAt || raw.creatédAt || updatedAt,
       creatédAt: raw.creatédAt || raw.createdAt || updatedAt,
+      lastMessageAt: raw.lastMessageAt || '',
       updatedAt: updatedAt,
       lastSeen: raw.lastSeen || 'Conversa do pedido'
     });
