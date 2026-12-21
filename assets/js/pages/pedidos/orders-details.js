@@ -524,7 +524,8 @@
     }
     setText(layer, '[data-detail-schedule-label]', schedulePresentation.title || 'Agenda do serviço');
     setText(layer, '[data-detail-schedule]', scheduleLabel);
-    setText(layer, '[data-detail-scope]', order.scope);
+    const scope = layer.querySelector('[data-detail-scope]');
+    if (scope) scope.textContent = String(order.scope || '').trim() || '—';
     setText(layer, '[data-detail-budget]', order.budget);
     setText(layer, '[data-detail-payment]', order.payment);
     setText(layer, '[data-detail-deadline]', order.timeline || order.deadlineLabel);

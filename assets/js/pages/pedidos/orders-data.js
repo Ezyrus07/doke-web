@@ -161,7 +161,7 @@
       desiredDate: clean(card.dataset.desiredDate),
       shift: clean(card.dataset.shift),
       address: clean(card.dataset.detailAddress) || clean(qs('.order-card__location', card)?.textContent),
-      scope: clean(card.dataset.detailScope),
+      scope: String(card.dataset.detailScope || '').trim(),
       timeline: clean(card.dataset.detailTimeline),
       materials: clean(card.dataset.detailMatérials || card.dataset.detailMaterials),
       budget: clean(detailBudget),
