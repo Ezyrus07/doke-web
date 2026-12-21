@@ -337,7 +337,7 @@
     if (!orderId || !uploaderId || typeof path !== 'string') return '';
     var prefix = orderId + '/' + uploaderId + '/';
     if (!path.startsWith(prefix) || !/^[a-z0-9_-]+\.(?:jpg|jpeg|png|webp)$/i.test(path.slice(prefix.length))) return '';
-    return '<button class="doke-btn doke-btn--ghost doke-btn--sm" type="button" data-admin-dispute-evidence="' + escapeHtml(path) + '">' + escapeHtml(label) + '</button>';
+    return '<button class="doke-btn doke-btn--secondary doke-btn--sm" type="button" data-admin-dispute-evidence="' + escapeHtml(path) + '">' + escapeHtml(label) + '</button>';
   }
 
   async function openDisputeEvidence(button) {
@@ -365,7 +365,6 @@
 
   function renderDisputeHistory(dispute) {
     var events = Array.isArray(dispute.events) ? dispute.events : [];
-    if (!events.length) return '';
     var labels = {
       opened: 'Contestação aberta',
       professional_responded: 'Profissional respondeu',
@@ -373,13 +372,18 @@
       refunded: 'Cliente reembolsado',
       released: 'Repasse liberado'
     };
-    return '<details><summary>Histórico da contestação</summary><ol>' + events.map(function (event) {
+    var ids = '<dl class="admin-dispute__ids">'
+      + '<div><dt>Pedido</dt><dd>' + escapeHtml(dispute.orderId || '—') + '</dd></div>'
+      + '<div><dt>Pagamento</dt><dd>' + escapeHtml(dispute.paymentId || '—') + '</dd></div>'
+      + '</dl>';
+    var history = events.length ? '<ol class="admin-dispute__history">' + events.map(function (event) {
       var participant = event.actorId === dispute.clientId ? 'Cliente'
         : event.actorId === dispute.professionalId ? 'Profissional' : event.actorId;
       return '<li><strong>' + escapeHtml(labels[event.type] || event.type) + '</strong> · '
         + escapeHtml(formatDate(event.createdAt)) + (participant ? ' · ' + escapeHtml(participant) : '')
         + (event.note ? '<p>' + escapeHtml(event.note) + '</p>' : '') + '</li>';
-    }).join('') + '</ol></details>';
+    }).join('') + '</ol>' : '';
+    return '<details class="admin-dispute__more"><summary>Histórico e identificadores</summary>' + history + ids + '</details>';
   }
 
   function renderDispute(dispute, transaction, order, total) {
@@ -392,27 +396,40 @@
     var canResolve = isActiveDispute(dispute) && canDecideDispute();
     var receipt = receiptUrl(transaction);
 
+    var report = clean(dispute.description);
+    if (report === clean(dispute.reasonCode)) report = '';
+    var decide = canResolve ? [
+      '<span class="admin-dispute__test">Modo de teste</span>',
+      '<button class="doke-btn doke-btn--danger doke-btn--sm" type="button" data-admin-dispute-resolve="cliente" data-dispute-id="' + escapeHtml(dispute.id) + '">Reembolsar cliente</button>',
+      '<button class="doke-btn doke-btn--primary doke-btn--sm" type="button" data-admin-dispute-resolve="profissional" data-dispute-id="' + escapeHtml(dispute.id) + '">Liberar repasse</button>'
+    ].join('') : '';
+
     return [
-      '<article class="admin-list-item" data-admin-dispute-card data-dispute-id="' + escapeHtml(dispute.id) + '">',
-        '<div class="admin-list-item__top">',
-          '<div><h3 class="admin-list-item__title">' + escapeHtml(title) + '</h3><p class="admin-list-item__copy">' + escapeHtml([clean(dispute.reason) || 'Contestação financeira', clean(dispute.reasonCode)].filter(Boolean).join(': ')) + '</p></div>',
+      '<article class="admin-list-item admin-dispute" data-admin-dispute-card data-dispute-id="' + escapeHtml(dispute.id) + '">',
+        '<div class="admin-dispute__head">',
+          '<div><h3 class="admin-list-item__title">' + escapeHtml(title) + '</h3><p class="admin-list-item__copy">' + escapeHtml(clean(dispute.reason) || 'Contestação financeira') + '</p></div>',
           '<span class="' + statusClass(dispute.status, dispute.resolution) + '">' + escapeHtml(statusLabel(dispute.status, dispute.resolution)) + '</span>',
         '</div>',
-        '<div class="admin-list-item__meta"><span>Cliente: <strong>' + escapeHtml(peer) + '</strong></span><span>Profissional: <strong>' + escapeHtml(pro) + '</strong></span></div>',
-        '<div class="admin-list-item__meta"><span>Pedido: <strong>' + escapeHtml(dispute.orderId || '—') + '</strong></span><span>Pagamento: <strong>' + escapeHtml(dispute.paymentId || '—') + '</strong></span></div>',
-        '<div class="admin-list-item__row"><span>Valor: <strong>' + escapeHtml(amount) + '</strong></span><span>Atualizado: <strong>' + escapeHtml(formatDate(dispute.updatedAt || dispute.createdAt)) + '</strong></span></div>',
-        dispute.description ? '<p class="admin-list-item__copy">Relato: ' + escapeHtml(dispute.description) + '</p>' : '',
+        '<dl class="admin-dispute__facts">',
+          '<div><dt>Cliente</dt><dd>' + escapeHtml(peer) + '</dd></div>',
+          '<div><dt>Profissional</dt><dd>' + escapeHtml(pro) + '</dd></div>',
+          '<div><dt>Valor</dt><dd>' + escapeHtml(amount) + '</dd></div>',
+          '<div><dt>Atualizado</dt><dd>' + escapeHtml(formatDate(dispute.updatedAt || dispute.createdAt)) + '</dd></div>',
+        '</dl>',
+        '<div class="admin-dispute__notes">',
+          report ? '<p class="admin-dispute__note"><strong>Relato do cliente</strong>' + escapeHtml(report) + '</p>' : '',
+          '<p class="admin-dispute__note"><strong>Resposta do profissional</strong>' + escapeHtml(clean(dispute.responseText || dispute.professionalResponse) || 'Ainda não enviada') + '</p>',
+        '</div>',
         renderDisputeHistory(dispute),
-        '<p class="admin-list-item__copy">Resposta do profissional: ' + escapeHtml(clean(dispute.responseText || dispute.professionalResponse) || 'Ainda não enviada') + '</p>',
-        '<div class="admin-list-item__actions">',
-          '<a class="doke-btn doke-btn--ghost doke-btn--sm" href="' + escapeHtml(orderUrl) + '">Ver pedido</a>',
-          '<a class="doke-btn doke-btn--ghost doke-btn--sm" href="' + escapeHtml(conversationUrl) + '">Abrir conversa</a>',
-          receipt ? '<a class="doke-btn doke-btn--ghost doke-btn--sm" href="' + escapeHtml(receipt) + '">Ver comprovante</a>' : '',
-          disputeEvidenceButton(dispute.orderId, dispute.clientId, dispute.metadata?.evidencePath, 'Abrir foto do cliente'),
-          disputeEvidenceButton(dispute.orderId, dispute.professionalId, dispute.metadata?.responsePhotoPath, 'Abrir foto do profissional'),
-          canResolve ? '<span class="admin-support-label">Modo de teste</span>' : '',
-          canResolve ? '<button class="doke-btn doke-btn--primary doke-btn--sm" type="button" data-admin-dispute-resolve="profissional" data-dispute-id="' + escapeHtml(dispute.id) + '">Liberar repasse</button>' : '',
-          canResolve ? '<button class="doke-btn doke-btn--danger doke-btn--sm" type="button" data-admin-dispute-resolve="cliente" data-dispute-id="' + escapeHtml(dispute.id) + '">Reembolsar cliente</button>' : '',
+        '<div class="admin-dispute__actions">',
+          '<div class="admin-dispute__links">',
+            '<a class="doke-btn doke-btn--secondary doke-btn--sm" href="' + escapeHtml(orderUrl) + '">Ver pedido</a>',
+            '<a class="doke-btn doke-btn--secondary doke-btn--sm" href="' + escapeHtml(conversationUrl) + '">Abrir conversa</a>',
+            receipt ? '<a class="doke-btn doke-btn--secondary doke-btn--sm" href="' + escapeHtml(receipt) + '">Ver comprovante</a>' : '',
+            disputeEvidenceButton(dispute.orderId, dispute.clientId, dispute.metadata?.evidencePath, 'Abrir foto do cliente'),
+            disputeEvidenceButton(dispute.orderId, dispute.professionalId, dispute.metadata?.responsePhotoPath, 'Abrir foto do profissional'),
+          '</div>',
+          decide ? '<div class="admin-dispute__decide">' + decide + '</div>' : '',
         '</div>',
       '</article>'
     ].join('');
