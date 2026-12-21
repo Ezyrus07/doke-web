@@ -3238,7 +3238,7 @@
       // O pagamento vem da tabela de pagamentos: os dados do pedido podem ser escritos pelo cliente.
       Promise.all([
         ordersService.getById(orderId),
-        window.Doke?.financeRepository?.loadPayments?.({ fresh: true })
+        window.Doke?.financeRepository?.loadPayments?.({ fresh: true, sharePending: true })
       ]).then(([fresh, payments]) => {
         if (proposalOrders.get(key) !== pending) return;
         const payment = (payments || []).find((payment) => (
@@ -3343,7 +3343,7 @@
       const pending = unknown.filter((messageId) => !completionReads.has(messageId));
       if (!pending.length) return;
       pending.forEach((messageId) => completionReads.add(messageId));
-      Promise.all([finance.loadCompletions(pending), finance.loadPayments({ fresh: true })]).then(([rows, payments]) => {
+      Promise.all([finance.loadCompletions(pending), finance.loadPayments({ fresh: true, sharePending: true })]).then(([rows, payments]) => {
         pending.forEach((messageId) => {
           const row = rows.find((item) => item.message_id === messageId);
           const cents = (payments || []).filter((payment) => (
