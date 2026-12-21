@@ -407,6 +407,17 @@
       context = context || {};
       var page = String(pageName || '').replace(/\.html$/, '');
 
+      if (page === 'detalhe-anuncio') {
+        if (!context.serviceId) return Promise.resolve({ service: null });
+        var services = Doke.services && Doke.services.services;
+        if (!services || typeof services.getById !== 'function') {
+          return Promise.reject(new Error('O serviço de anúncios está indisponível.'));
+        }
+        return Promise.resolve(services.getById(context.serviceId)).then(function (service) {
+          return { service: service || null };
+        });
+      }
+
       if (page === 'pedidos') {
         return list('orders', context.filters || context).then(function (orders) { return { orders: orders }; });
       }
