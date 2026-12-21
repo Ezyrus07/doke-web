@@ -2358,6 +2358,7 @@
       // Só o profissional de um pedido pago e sem conclusão pedida vê o botão de concluir.
       const canComplete = professionalView && orderStatus === 'in_progress' && !getCompletionNotice(conversation)
         && (conversation.messages || []).some((message) => message[VERIFIED_QUOTE]?.paid);
+      const canDispute = !professionalView && orderStatus === 'in_progress' && !disputePresentation;
       const openCharge = (conversation.messages || []).some((message) => message[VERIFIED_QUOTE]?.charge && !message[VERIFIED_QUOTE].paid);
       const financialActionKind = getFinancialActionKind(conversation);
       const schedulePresentation = getCanonicalSchedulePresentation(order);
@@ -2414,6 +2415,7 @@
       const decisionButtons = [
         declineButton,
         primaryAvailable ? `<button class="messages-order-card__button doke-btn ${primaryClass}" type="button" ${primaryAttrs}>${primaryLabel}</button>` : "",
+        canDispute ? '<button class="messages-order-card__button doke-btn doke-btn--ghost" type="button" data-messages-open-dispute>Abrir contestação</button>' : "",
         canComplete ? `<button class="messages-order-card__button doke-btn doke-btn--ghost" type="button" data-messages-complete-order${openCharge ? " disabled" : ""}>Marcar como concluído</button>` : ""
       ].join('');
 
@@ -4513,6 +4515,16 @@
     });
 
     const handleOrderActionClick = (event) => {
+      const disputeButton = event.target.closest("[data-messages-open-dispute]");
+      if (disputeButton && root.contains(disputeButton)) {
+        event.preventDefault();
+        const conversation = conversations[activeId];
+        if (!conversation || getOrderStatus(conversation) !== "in_progress") return;
+        requestIssueReport(conversation, null, disputeButton, drawerController.signal).then((report) => {
+          if (report) return refreshAuthorizedConversationSurface({ preferRequested: true });
+        }).catch((error) => showCopyToast(error?.message || "Não foi possível abrir a contestação."));
+        return;
+      }
       const acceptOrderButton = event.target.closest("[data-messages-accept-order]");
       const declineOrderButton = event.target.closest("[data-messages-decline-order]");
       const cancelOrderButton = event.target.closest("[data-messages-cancel-order]");
@@ -4761,20 +4773,18 @@
         }
       }
     };
-    // Respostas chegam sem recarregar: enquanto a aba está visível, a lista é lida de
-    // tempos em tempos e a tela só é redesenhada quando algo mudou. Falhas são
-    // silenciosas (a próxima leitura tenta de novo) e nada disso usa tempo real.
+    // A leitura periódica também detecta mudanças no pedido sem uma nova mensagem.
     const CONVERSATION_POLL_MS = 8000;
     let conversationPollBusy = false;
     let conversationPollSignature = null;
     const conversationSignature = (list) => (Array.isArray(list) ? list : []).map((item) => {
       const messages = Array.isArray(item?.messages) ? item.messages : [];
       const last = messages[messages.length - 1] || {};
-      return [item?.id, messages.length, last.id || "", last.status || "", item?.unread || item?.unreadCount || 0, item?.status || ""].join(":");
+      return [item?.id, messages.length, last.id || "", last.status || "", item?.unread || item?.unreadCount || 0, item?.status || "", item?.order?.status || ""].join(":");
     }).join("|");
     const pollConversations = async () => {
-      if (conversationPollBusy || !accountAuthorized || document.hidden || !root.isConnected) return;
-      if (activeId) ensureAttachmentUrls(activeId);
+      if (conversationPollBusy || !accountAuthorized || !root.isConnected) return;
+      if (activeId && !document.hidden) ensureAttachmentUrls(activeId);
       const service = window.Doke?.services?.messages;
       if (service?.getMessagesProviderStatus?.().messagesApiActive !== true || !service.listConversations) return;
       conversationPollBusy = true;
@@ -4782,7 +4792,7 @@
       const version = conversationRefreshVersion;
       try {
         const list = await service.listConversations({ currentUser: true });
-        if (!accountAuthorized || document.hidden || !root.isConnected || scope !== getConversationScopeKey() || version !== conversationRefreshVersion) return;
+        if (!accountAuthorized || !root.isConnected || scope !== getConversationScopeKey() || version !== conversationRefreshVersion) return;
         const signature = conversationSignature(list);
         if (signature === conversationPollSignature) return;
         const neverLoaded = conversationPollSignature === null;

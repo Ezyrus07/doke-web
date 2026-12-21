@@ -31,6 +31,8 @@
   var searchQuery = '';
   var toastTimer = null;
   var loadPromise = null;
+  var disputePollBusy = false;
+  var disputeSignature = '';
   var accessPending = document.querySelector('[data-admin-access-pending]');
   var accessPendingTitle = document.querySelector('[data-admin-access-pending-title]');
   var accessPendingMessage = document.querySelector('[data-admin-access-pending-message]');
@@ -367,6 +369,7 @@
   function renderDisputes(disputes, transactions, orders) {
     var list = document.querySelector('[data-admin-disputes]');
     if (!list) return;
+    disputeSignature = JSON.stringify(disputes);
     var filtered = disputes.filter(function (dispute) {
       var transaction = transactionByDispute(dispute, transactions);
       var order = orderByDispute(dispute, orders);
@@ -385,6 +388,24 @@
     list.innerHTML = filtered.length
       ? filtered.map(function (dispute) { return renderDispute(dispute, transactionByDispute(dispute, transactions), orderByDispute(dispute, orders), disputeTotal(dispute, transactions)); }).join('')
       : empty('Nenhuma contestação encontrada para este filtro.');
+  }
+
+  function pollDisputes() {
+    var actorId = getCurrentUser()?.id;
+    if (!root?.isConnected || dashboard?.hidden || !actorId || !canUseAdmin()) return;
+    if (disputePollBusy || loadPromise || !walletService()?.getWalletProviderStatus?.()?.walletApiActive) return;
+    if (!root.querySelector('[data-admin-tab="disputes"][aria-pressed="true"]')) return;
+    disputePollBusy = true;
+    listDisputes().then(function (disputes) {
+      if (JSON.stringify(disputes) === disputeSignature) return;
+      return listTransactions().then(function (transactions) {
+        if (!root?.isConnected || loadPromise || getCurrentUser()?.id !== actorId || !canUseAdmin()) return;
+        updateStats(disputes, transactions);
+        renderDisputes(disputes, transactions, listOrders());
+      });
+    }).catch(function () {
+      // Leave the last confirmed list in place until the next read succeeds.
+    }).finally(function () { disputePollBusy = false; });
   }
 
   function listVerifications() {
@@ -1242,6 +1263,8 @@
     Doke.initAdminServiceModeration?.();
     if (!eventsBound) {
       bind();
+      window.setInterval(pollDisputes, 8000);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) pollDisputes(); });
       eventsBound = true;
     }
     return updateAccess();

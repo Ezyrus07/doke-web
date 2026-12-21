@@ -792,6 +792,12 @@
     };
     var experience = window.DokeOrders && window.DokeOrders.experience;
 
+    if (options.background) {
+      return Doke.services.orders.listForCurrentUser({ fresh: true }).then(function (orders) {
+        if (isCurrent()) renderOrders(list, orders, user);
+      });
+    }
+
     if (experience && typeof experience.load === 'function') {
       return experience.load({ force: options.force === true }).then(function (result) {
         var orders = Array.isArray(result && result.data) ? result.data : [];
@@ -1170,6 +1176,19 @@
     return render(Object.assign({ force: true }, options));
   };
   window.DokeLockLocalOrders = lockOrders;
+
+  var orderPollBusy = false;
+  function pollActiveOrders() {
+    if (orderPollBusy || !accessGranted || document.body?.dataset.page !== 'pedidos') return;
+    if (!Doke.services?.orders?.getOrdersProviderStatus?.()?.ordersApiActive) return;
+    if (!loadedOrders.some(function (order) { return ['in_progress', 'disputed'].includes(order.status); })) return;
+    orderPollBusy = true;
+    render({ background: true }).catch(function () {
+      // Keep the last confirmed list during a temporary connection loss.
+    }).finally(function () { orderPollBusy = false; });
+  }
+  window.setInterval(pollActiveOrders, 8000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) pollActiveOrders(); });
 
   document.addEventListener('doke:route-ready', function () {
     if (accessGranted) scheduleRender({ force: true });
