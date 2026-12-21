@@ -3402,24 +3402,25 @@
 
     const EVIDENCE_FIELD = '<label class="doke-chat-dialog__field">Foto do resultado (opcional)<input class="doke-file-input" type="file" accept="image/jpeg,image/png,image/webp" data-evidence-file></label>';
 
+    const pendingCompletionCommands = new Set();
     // Envia a foto, se houver, e só então grava a decisão do cliente.
     const settleCompletion = async (button, orderId, file, decide, successText) => {
       const conversationId = activeId;
       const finance = window.Doke.financeRepository;
+      if (pendingCompletionCommands.has(orderId)) return;
+      pendingCompletionCommands.add(orderId);
       // Indicador de carregamento padrão dos botões; o outro botão do cartão também fica travado.
       button.closest(".message-bubble__charge-actions")?.querySelectorAll("button").forEach((item) => { item.disabled = true; });
       button.setAttribute("aria-busy", "true");
       try {
         const photoPath = file ? await finance.uploadOrderEvidence(orderId, file) : "";
         const status = await decide(finance, photoPath);
-        const photoUrl = photoPath ? await finance.getOrderEvidenceUrl(photoPath).catch(() => "") : "";
         // O cartão muda direto para o novo estado; a contestação é relida para trazer o texto.
         completionRows.forEach((row, messageId) => {
           if (row && String(row.order_id) === String(orderId)) {
             completionRows.set(messageId, {
               ...row,
               status: status === "completed" ? "approved" : "contested",
-              photoUrl: photoUrl || row.photoUrl,
               rating: status === "completed" ? row.rating || 0 : row.rating,
               readAt: status === "completed" ? Date.now() : 0
             });
@@ -3428,11 +3429,21 @@
         syncConversationOrderStatus(conversations[conversationId], { ...conversations[conversationId].order, status });
         if (activeId === conversationId) renderThread(conversationId, { scrollTo: "preserve" });
         showCopyToast(successText);
+        if (photoPath && status === "completed") {
+          void finance.getOrderEvidenceUrl(photoPath).then((photoUrl) => {
+            completionRows.forEach((row) => {
+              if (row && String(row.order_id) === String(orderId)) row.photoUrl = photoUrl;
+            });
+            if (activeId === conversationId) renderThread(conversationId, { scrollTo: "preserve" });
+          }).catch(() => {});
+        }
       } catch (error) {
         console.warn("[DokeMessages:settleCompletion]", error);
         completionRows.clear();
         renderThread(activeId, { scrollTo: "preserve" });
         showCopyToast(/foto/i.test(error?.message || "") ? error.message : "Não foi possível concluir. Recarregue a conversa e tente novamente.");
+      } finally {
+        pendingCompletionCommands.delete(orderId);
       }
     };
 
