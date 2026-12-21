@@ -1036,23 +1036,30 @@ body[data-page="comunidade"] .community-room__pinned {
   }
 }
 
-/* De 1024 a 1180px a barra do topo continua visível e o respiro e a coluna são os compactos do Mensagens. */
+/* A orientação horizontal preserva a coluna lateral compacta. */
 @media (min-width: 1024px) and (max-width: 1180px) {
   body[data-page="comunidade"] {
     --community-app-inset: clamp(8px, 1vw, 14px);
   }
 
   body[data-page="comunidade"] .community-app {
-    --community-page-chrome: calc(70px + var(--community-app-inset) * 2);
     --community-sidebar-width: clamp(340px, 33vw, 410px);
   }
 }
 
-/* De 761 a 1180px a barra do topo continua visível. A área da página pede a altura inteira da tela e a barra soma por cima:
-   sem isto a página rola a altura da barra (70px). A sala já tem a altura exata, então a área só precisa envolvê-la. */
+/* A sala aberta no tablet ocupa o viewport com o mesmo respiro do Mensagens. */
 @media (min-width: 761px) and (max-width: 1180px) {
+  body[data-page="comunidade"]:has(.communities-page[data-community-view="room"]) .app-header--communities {
+    display: none;
+  }
+
   body[data-page="comunidade"]:has(.communities-page[data-community-view="room"]) > .app-shell > .page > .page__content {
     min-block-size: 0;
+    padding-block: var(--space-3);
+  }
+
+  body[data-page="comunidade"] .communities-page[data-community-view="room"] .community-app {
+    --community-page-chrome: calc(var(--space-3) * 2);
   }
 }
 
