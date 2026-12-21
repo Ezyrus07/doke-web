@@ -32,6 +32,7 @@ const initBudgetPage = () => {
   const successUrl = pageRoot.dataset.budgetSuccessUrl || "pedidos.html";
   const loadingScreen = pageRoot.querySelector("[data-budget-loading]");
   const successScreen = pageRoot.querySelector("[data-budget-success]");
+  const successConversationLink = pageRoot.querySelector("[data-budget-success-conversation-link]");
   const successOrderLink = pageRoot.querySelector("[data-budget-success-order-link]");
   const successProvider = pageRoot.querySelector("[data-budget-success-provider]");
   const successService = pageRoot.querySelector("[data-budget-success-service]");
@@ -515,6 +516,10 @@ const initBudgetPage = () => {
     const orderId = order.id || "";
     const orderUrl = `${successUrl}?order=${encodeURIComponent(orderId)}`;
     if (successOrderLink) successOrderLink.href = orderUrl;
+    if (successConversationLink) {
+      successConversationLink.href = `mensagens.html?order=${encodeURIComponent(orderId)}`;
+      successConversationLink.hidden = !orderId;
+    }
     if (successProvider) successProvider.textContent = order.providerName || order.provider || provider || "o profissional";
     if (successService) successService.textContent = order.serviceTitle || order.service || order.title || service || "Serviço solicitado";
 
@@ -684,7 +689,36 @@ const initBudgetPage = () => {
       if (addressMeta) addressMeta.hidden = false;
     };
 
-    applySavedLocation(readStoredLocation());
+    const prefillLocation = async () => {
+      const session = window.Doke?.session;
+      const owner = session?.getCurrentUser?.()?.id;
+      if (!owner || window.localStorage.getItem('doke.address-owner.v1') !== owner) return;
+
+      const stored = readStoredLocation();
+      const postal = window.Doke?.services?.postalCode;
+      const profile = postal?.savedAddress?.();
+      const initial = stored || (profile?.postalCode || profile?.city ? {
+        cep: profile.postalCode, bairro: profile.district, cidade: profile.city, uf: profile.state
+      } : null);
+      if (savedLocation || !initial) return;
+      applySavedLocation(initial);
+
+      if (!initial.cep || initial.bairro || typeof postal?.lookup !== 'function') return;
+      try {
+        const result = await postal.lookup(initial.cep);
+        if (savedLocation !== initial || session.getCurrentUser()?.id !== owner) return;
+        applySavedLocation({
+          ...initial,
+          rua: initial.rua || result.street,
+          bairro: initial.bairro || result.neighborhood,
+          cidade: initial.cidade || result.city,
+          uf: initial.uf || result.state
+        });
+      } catch {
+        // A pessoa pode preencher a localização manualmente se o CEP estiver indisponível.
+      }
+    };
+    document.addEventListener('doke:budget-account-ready', prefillLocation, { once: true });
 
     const lockViewport = () => {
       lockedScrollY = window.scrollY || window.pageYOffset || 0;
@@ -751,7 +785,7 @@ const initBudgetPage = () => {
     const validatéStep = (index) => {
       const panel = panels[index];
       if (!panel) return true;
-      if (index === addressStepIndex && (!savedLocation || !addressRequiredInput?.value)) {
+      if (index === addressStepIndex && (!savedLocation || !["bairro", "cidade", "uf", "rua", "numero"].every((key) => String(savedLocation[key] || "").trim()))) {
         openAddressModal();
         return false;
       }
@@ -1397,6 +1431,14 @@ const initBudgetPage = () => {
   }).then((access) => {
     if (!access?.allowed) return null;
     hydration?.mark('auth');
+    const confirmedOrderId = query.get('success') === '1' && query.get('order');
+    if (confirmedOrderId) {
+      return Promise.resolve(window.Doke?.services?.orders?.getById?.(confirmedOrderId)).then((order) => {
+        if (!order?.id) throw new Error('Não foi possível localizar a solicitação.');
+        showSuccessScreen(order);
+      });
+    }
+    document.dispatchEvent(new CustomEvent('doke:budget-account-ready'));
     return hydrateServiceContext();
   }).then(() => {
     hydration?.mark('service-context');

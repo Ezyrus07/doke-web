@@ -6,7 +6,8 @@
       [["titulo", "Nome do endereço"], ["bairro", "Bairro"]],
       [["rua", "Rua"], ["numero", "Número"]],
       [["cidade", "Cidade"], ["uf", "UF"]],
-      [["complemento", "Complemento", false], ["referencia", "Referência", false]]
+      [["complemento", "Complemento", false], ["referencia", "Referência", false]],
+      [["cep", "CEP", false]]
     ];
     const rows = fields.map(pair => `<div class="doke-system-dialog__row">${pair.map(([name, label, required = true]) =>
       `<label class="doke-system-dialog__field doke-field"><span>${label}</span><input class="doke-input" name="${name}"${required ? ' required' : ''}${name === 'uf' ? ' maxlength="2"' : ''}${name === 'titulo' ? ' autofocus' : ''}></label>`

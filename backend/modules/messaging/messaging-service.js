@@ -155,7 +155,8 @@ async function createConversationForOrder(context, actor, orderId) {
   assertOrderAccess(order, safeActor);
 
   if (!order.professional_id) throw badRequest('Order must have an assigned professional before creating a conversation.');
-  if (!CONVERSATION_ELIGIBLE_ORDER_STATUSES.includes(String(order.status || '').trim().toLowerCase())) {
+  const pendingAcceptance = order.status === 'requested';
+  if (!pendingAcceptance && !CONVERSATION_ELIGIBLE_ORDER_STATUSES.includes(String(order.status || '').trim().toLowerCase())) {
     const error = conflict('Conversation becomes available after the professional accepts the order.');
     error.code = 'DOKE_CONVERSATION_ORDER_NOT_ACCEPTED';
     throw error;
@@ -186,7 +187,7 @@ async function createConversationForOrder(context, actor, orderId) {
   const conversation = response && response.data;
 
   const initialMessage = sanitizeText(context.body && (context.body.message || context.body.initialMessage || context.body.body || context.body.text), 1200);
-  if (initialMessage) {
+  if (initialMessage && !pendingAcceptance) {
     await insertMessage(supabase, conversation.id, safeActor.id, initialMessage, 'sent').catch(() => null);
   }
 
@@ -234,6 +235,15 @@ async function sendMessage(context, actor, conversationId) {
   const supabase = chooseMessagingSupabase(context, safeActor);
   const conversation = await readConversationRow(supabase, conversationId);
   assertConversationAccess(conversation, safeActor);
+
+  if (conversation.order_id) {
+    const order = await readOrderRow(supabase, conversation.order_id);
+    if (order.status === 'requested') {
+      const error = conflict('A conversa será liberada quando o profissional aceitar o pedido.');
+      error.code = 'DOKE_CONVERSATION_ORDER_NOT_ACCEPTED';
+      throw error;
+    }
+  }
 
   const body = context.body || {};
   const text = sanitizeText(body.body || body.text || body.message, 4000);
