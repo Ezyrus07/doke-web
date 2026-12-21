@@ -222,12 +222,14 @@ async function markAllNotificationsRead(context, actor) {
 }
 
 async function readNotificationRow(supabase, notificationId) {
-  const id = sanitizeNullableUuid(notificationId);
-  if (!id) throw badRequest('Notification id is required.');
+  const reference = String(notificationId || '').trim();
+  const id = sanitizeNullableUuid(reference);
+  const externalId = /^notif_[a-z0-9_-]{1,154}$/i.test(reference) ? reference : '';
+  if (!id && !externalId) throw badRequest('Notification id is required.');
   const response = await supabase
     .from('notifications')
     .select(NOTIFICATION_SELECT)
-    .eq('id', id)
+    .eq(id ? 'id' : 'external_id', id || externalId)
     .maybeSingle();
   if (response && response.error) throw response.error;
   if (!response || !response.data) throw notFound('Notification not found.');
