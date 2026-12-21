@@ -74,3 +74,17 @@ Consultas somente leitura ao histórico e aos catálogos do projeto zwkczgewzbso
 Veredito local condicionado. Os fluxos registrados ficaram validados no alcance descrito, com conteúdo binário dos anexos em aberto. O lote ainda não reúne evidência suficiente para certificação integral. As alterações preexistentes foram preservadas. Nenhum CSS foi modificado, nenhum arquivo foi removido e não houve push, publicação ou escrita no staging.
 
 Na sequência com aprovação explícita da nova versão, a interface confirmou a aprovação e apresentou o estado “Aguardando cobrança”. Esse cenário não percorreu uma nova cobrança por PIX. O PIX da primeira proposta e o pagamento da proposta substituta no banco continuam sendo evidências distintas.
+
+## Revisão do candidato de 26 commits e política de evidências
+
+O intervalo do upstream até 50775cd2 contém 26 commits e 50 arquivos. Revisei a lista de commits, o diff acumulado e as alterações transversais de Carteira, notificações, Mensagens, Pedidos, Admin e sandbox. O diff contém código e testes dos fluxos autorizados, migrations do lote e relatórios. Não contém CSS, remoções, alterações de configuração de publicação ou mudanças de dependências. As alterações preexistentes da árvore de trabalho, inclusive CSS e issue-report-dialog.js, ficaram fora do intervalo. Passaram git diff --check e git fsck --connectivity-only.
+
+A reconciliação somente leitura de 20261221031500 confirmou três predicados efetivos no staging:
+
+- A política existente de storage.objects consulta orders e inclui um teste de suporte/Admin.
+- A RLS de leitura de orders só expõe a linha ao cliente ou ao profissional do pedido. Portanto o teste de suporte/Admin no Storage não abre o objeto de um pedido alheio à equipe.
+- A RLS de payment_disputes inclui suporte e Admin. A 20261221031500 cria um caminho por essa tabela, limitado ao objeto cujo caminho exato está registrado na contestação, com pasta do participante correspondente. Isso confere o acesso administrativo necessário e não acrescenta leitura para anexos soltos ou outros papéis.
+
+A ordem recomendada para o lote, sujeita a autorização, é 20261221013000 → 20261221024500 → 20261221031500 → 20261221040000 → 20261221043000 → 20261221050000. A política 20261221031500 deve entrar uma única vez e manter a política existente para participantes. A reversão dessa migration remove somente order_evidence_dispute_staff_select. Dependências, riscos e reversões das outras cinco constam na tabela acima. Migrations historicamente equivalentes e as frentes de perfil, suporte e anexos gerais ficam fora dessa aplicação.
+
+O Storage ainda aceita uploads diretos dos participantes e sua configuração declara tipos MIME. A checagem do caminho associado à contestação verifica o objeto e seu vínculo, sem decodificar seus bytes. Assim o item de validação binária permanece em aberto e impede o veredito de certificação integral. A autorização para escrita, push e deploy permanece pendente.
