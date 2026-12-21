@@ -336,8 +336,18 @@
     if (!target) return;
     const current = Number(order.card.dataset.pathStep);
     const labels = String(order.card.dataset.pathLabels || '').split('|').filter(Boolean);
+    const dispute = order.dispute;
+    const administrative = isResolvedDispute(dispute);
+    const contested = order.status === 'disputed' || isActiveDispute(dispute);
     // Pedido fora do fluxo (recusado ou em disputa) não tem caminho: mostra o desfecho.
-    const steps = current >= 0 && labels.length
+    const steps = administrative || contested
+      ? [
+          { label: 'Pedido recebido', done: true },
+          { label: 'Pagamento confirmado', done: true },
+          { label: 'Contestação aberta', done: administrative, current: !administrative },
+          ...(administrative ? [{ label: getDisputeDecisionTitle(dispute), current: true }] : [])
+        ]
+      : current >= 0 && labels.length
       ? labels.map((label, index) => ({
           label,
           done: index < current || current === labels.length - 1,
@@ -345,7 +355,7 @@
         }))
       : getFallbackTimeline(order);
     target.innerHTML = steps.map((step) => `
-      <li data-step="${step.current ? 'current' : step.done ? 'done' : 'next'}"${step.current ? ' aria-current="step"' : ''}>${step.label}</li>
+      <li data-step="${step.current ? 'current' : step.done ? 'done' : 'next'}"${step.current ? ' aria-current="step"' : ''}>${escapeHtml(step.label)}</li>
     `).join('');
   };
 
@@ -528,7 +538,7 @@
     });
     renderDispute(layer, order);
     const wallet = window.Doke?.services?.wallet;
-    if ((order.status === 'disputed' || order.dispute?.status) && wallet?.getWalletProviderStatus?.()?.walletApiActive) {
+    if ((['disputed', 'completed', 'cancelled'].includes(order.status) || order.dispute?.status) && wallet?.getWalletProviderStatus?.()?.walletApiActive) {
       wallet.listDisputes({ orderId: order.id }).then((cases) => {
         if (activeOrder !== order || !layer.isConnected) return;
         const current = cases.find((item) => String(item.orderId) === String(order.id));
@@ -547,6 +557,7 @@
           resolution: current.resolution
         };
         renderDispute(layer, order);
+        renderTimeline(layer, order);
       }).catch(() => {});
     }
 

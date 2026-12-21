@@ -761,6 +761,10 @@ body.messages-page-shell .messages-composer__tools {
   gap: 10px;
 }
 
+body.messages-page-shell .messages-composer > [data-messages-order-actions] {
+  grid-column: 1 / -1;
+}
+
 body.messages-page-shell .messages-composer__field {
   position: relative;
   display: flex;

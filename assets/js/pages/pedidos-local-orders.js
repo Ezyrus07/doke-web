@@ -173,7 +173,7 @@
     var status = normalizeStatusToken(dispute && dispute.status || explicit);
     if (!status) return null;
 
-    if (status === 'reembolsado' || status === 'resolvida_cliente') {
+    if (['reembolsado', 'resolvida_cliente', 'refunded'].includes(status)) {
       return {
         state: 'reembolsado',
         label: 'Reembolsado ao cliente',
@@ -182,7 +182,7 @@
       };
     }
 
-    if (status === 'resolvida_profissional') {
+    if (status === 'resolvida_profissional' || status === 'released') {
       return {
         state: 'resolvida',
         label: 'Repasse liberado',
@@ -472,14 +472,19 @@
   }
 
   function renderCompletionAction(order, professionalView) {
-    if (normalizeStatusToken(order.status) === 'completed') return renderReviewAction(order, professionalView);
+    var dispute = getOrderDisputePresentation(getWalletDisputeForOrder(order), order);
+    if (normalizeStatusToken(order.status) === 'completed' || dispute?.state === 'reembolsado') return renderReviewAction(order, professionalView);
     if (normalizeStatusToken(order.status) !== 'in_progress') return '';
     var state = getCompletionState(order);
     if (!state || !state.paid) return '';
-    if (state.completion) {
-      return professionalView ? '' : '<button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-open="chat"><span>Conferir e aprovar</span></button>';
+    if (!professionalView) {
+      if (dispute) return '';
+      var report = '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-problem="' + escapeHtml(order.id) + '"><span>Informar um problema</span></button>';
+      if (state.completion) return '<button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-open="chat"><span>Conferir e confirmar</span></button>'
+        + '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-open="chat"><span>Informar um problema</span></button>';
+      return report;
     }
-    if (!professionalView) return '';
+    if (state.completion) return '';
     return '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-complete="' + escapeHtml(order.id) + '"' + (state.openCharge ? ' disabled title="Há uma cobrança em aberto"' : '') + '><span>' + (state.openCharge ? 'Cobrança em aberto' : 'Marcar como concluído') + '</span></button>';
   }
 
@@ -1004,11 +1009,28 @@
     var rejectButton = event.target && event.target.closest && event.target.closest('[data-order-reject-proposal]');
     var completeButton = event.target && event.target.closest && event.target.closest('[data-order-complete]');
     var reviewButton = event.target && event.target.closest && event.target.closest('[data-order-review]');
+    var problemButton = event.target && event.target.closest && event.target.closest('[data-order-problem]');
+    if (problemButton) {
+      event.preventDefault();
+      event.stopPropagation();
+      var problemId = problemButton.dataset.orderProblem;
+      window.DokeIssueReportDialog?.request({
+        trigger: problemButton,
+        beforeCompletion: true,
+        title: 'Informar um problema',
+        onSubmit: function (report) {
+          return Doke.services.wallet.openDispute({ orderId: problemId, reason: report.reason, reasonCode: report.reasonCode });
+        }
+      }).then(function (report) { if (report) scheduleRender({ force: true }); });
+      return;
+    }
     if (reviewButton) {
       event.preventDefault();
       event.stopPropagation();
       var reviewId = reviewButton.dataset.orderReview;
-      window.DokeReview.ask(reviewId).then(function (sent) {
+      var reviewOrder = getOrderForTransition(reviewId);
+      var reviewDispute = reviewOrder && getOrderDisputePresentation(getWalletDisputeForOrder(reviewOrder), reviewOrder);
+      window.DokeReview.ask(reviewId, { administrative: ['resolvida', 'reembolsado'].includes(reviewDispute?.state) }).then(function (sent) {
         if (!sent) return;
         reviewRatings.set(reviewId, sent.rating);
         scheduleRender({ force: true });

@@ -9,9 +9,19 @@
     ['professional_unresponsive', 'Profissional não respondeu'],
     ['other', 'Outro motivo']
   ];
+  const BEFORE_COMPLETION = [
+    ['professional_absent', 'O profissional não apareceu'],
+    ['professional_unresponsive', 'O profissional não responde'],
+    ['service_delayed', 'O serviço está atrasado'],
+    ['service_abandoned', 'O profissional abandonou o serviço'],
+    ['agreement_changed', 'Mudaram o que foi combinado'],
+    ['cancellation_requested', 'Quero cancelar a contratação'],
+    ['other', 'Outro problema']
+  ];
 
   async function request(options = {}) {
     const { signal, trigger = document.activeElement, onSubmit } = options;
+    const reasons = options.beforeCompletion ? BEFORE_COMPLETION : REASONS;
     if (signal?.aborted || document.getElementById(DIALOG_ID)) return null;
 
     const dialog = document.createElement('dialog');
@@ -60,7 +70,7 @@
     submit.textContent = submitLabel;
     summary.hidden = !orderTitle;
     summary.querySelector('span').textContent = orderTitle;
-    REASONS.forEach(([value, label]) => reasonSelect.add(new Option(label, value)));
+    reasons.forEach(([value, label]) => reasonSelect.add(new Option(label, value)));
 
     document.body.appendChild(dialog);
     const liteSelect = window.DokeLiteSelect;
@@ -142,7 +152,7 @@
         if (busy) return;
         clearError();
         const reasonCode = reasonSelect.value;
-        const reasonLabel = REASONS.find(([value]) => value === reasonCode)?.[1];
+        const reasonLabel = reasons.find(([value]) => value === reasonCode)?.[1];
         if (!reasonLabel) {
           showFieldError(reasonControl, 'Selecione um motivo para o relato.');
           return;

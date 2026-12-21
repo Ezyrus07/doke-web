@@ -1,8 +1,8 @@
 'use strict';
 
-const CONVERSATION_SELECT = 'id,order_id,client_id,professional_id,status,last_message_at,created_at,messages(id,conversation_id,sender_id,body,status,created_at,attachments)';
+const CONVERSATION_SELECT = 'id,order_id,client_id,professional_id,status,last_message_at,created_at,messages(id,conversation_id,sender_id,body,status,created_at,attachments,message_type,metadata)';
 const CONVERSATION_BASE_SELECT = 'id,order_id,client_id,professional_id,status,last_message_at,created_at';
-const MESSAGE_SELECT = 'id,conversation_id,sender_id,body,status,created_at,attachments';
+const MESSAGE_SELECT = 'id,conversation_id,sender_id,body,status,created_at,attachments,message_type';
 const ORDER_SELECT = 'id,client_id,professional_id,status,title,description,created_at,updated_at';
 
 const PUBLIC_CONVERSATION_STATUSES = Object.freeze(['active', 'archived', 'blocked']);
@@ -58,6 +58,9 @@ function normalizeConversation(row) {
     .map((message) => normalizeMessage(message, source))
     .sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
   const lastMessage = normalizedMessages[normalizedMessages.length - 1] || null;
+  const createdAt = source.created_at || source.createdAt || '';
+  const lastMessageAt = [source.last_message_at || source.lastMessageAt, lastMessage?.createdAt]
+    .filter(Boolean).sort((a, b) => Date.parse(b) - Date.parse(a))[0] || '';
 
   return Object.freeze({
     id: source.id || '',
@@ -70,9 +73,9 @@ function normalizeConversation(row) {
     unread: 0,
     unreadCount: 0,
     lastMessage: lastMessage ? lastMessage.text || lastMessage.body : '',
-    lastMessageAt: source.last_message_at || source.lastMessageAt || lastMessage && lastMessage.createdAt || '',
-    updatedAt: source.last_message_at || source.updatedAt || source.created_at || source.createdAt || '',
-    createdAt: source.created_at || source.createdAt || '',
+    lastMessageAt,
+    updatedAt: lastMessageAt || createdAt,
+    createdAt,
     messages: normalizedMessages
   });
 }
@@ -107,7 +110,8 @@ function normalizeMessage(row, conversation) {
     senderId: source.sender_id || source.senderId || '',
     body: source.body || source.text || '',
     text: source.text || source.body || '',
-    type: source.type || derivedType,
+    type: source.message_type === 'dispute_decision' ? 'dispute_decision' : source.type || derivedType,
+    ...(source.message_type === 'dispute_decision' ? { resolution: String(source.metadata?.resolution || '') } : {}),
     status: source.status || 'sent',
     read: source.status === 'read' || source.read === true,
     createdAt: source.created_at || source.createdAt || '',
@@ -138,7 +142,9 @@ async function listConversations(context, actor) {
   const response = await query;
   if (response && response.error) throw response.error;
   const rows = Array.isArray(response && response.data) ? response.data : [];
-  return { conversations: rows.map(normalizeConversation), count: rows.length };
+  const conversations = rows.map(normalizeConversation).sort((a, b) =>
+    (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0) || a.id.localeCompare(b.id));
+  return { conversations, count: rows.length };
 }
 
 async function getConversation(context, actor, conversationId) {

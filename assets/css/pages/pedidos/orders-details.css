@@ -136,10 +136,16 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-row dt {
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-row dd {
   margin: 0;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
   color: var(--color-primary-deep);
   font-size: var(--k-text-small);
   font-weight: var(--k-regular);
   line-height: 1.45;
+}
+
+body:is(.orders-page-shell, .messages-page-shell) [data-detail-scope] {
+  white-space: pre-wrap;
 }
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-timeline {
