@@ -161,13 +161,25 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
   }
 }
 
-@media (min-width: 761px) and (max-width: 1180px) {
-  body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-shell-content, .community-room-shell) {
-    padding-block: 12px;
-    block-size: min(100dvh, calc(100dvh - 24px));
-    height: min(100dvh, calc(100dvh - 24px));
+@media (561px <= width <= 1180px) {
+  html[data-messages-direct-thread] body[data-page="mensagens"].has-global-header > .app-shell > .page > .page__content,
+  body[data-page="mensagens"].messages-thread-is-open.has-global-header > .app-shell > .page > .page__content {
+    padding-block: var(--space-3);
   }
 
+  html[data-messages-direct-thread] body[data-page="mensagens"].has-global-header .messages-shell-content,
+  body[data-page="mensagens"].messages-thread-is-open.has-global-header .messages-shell-content {
+    display: block;
+    box-sizing: border-box;
+    block-size: calc(100dvh - var(--space-3) * 2);
+    height: calc(100dvh - var(--space-3) * 2);
+    max-block-size: calc(100dvh - var(--space-3) * 2);
+    max-height: calc(100dvh - var(--space-3) * 2);
+    padding-block: 0;
+  }
+}
+
+@media (761px <= width <= 1180px) {
   body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .messages-app,
   body[data-page="comunidade-interna"] .community-room-layout {
     border: 1px solid rgba(191, 209, 229, 0.78);
@@ -400,6 +412,7 @@ body[data-page="comunidade-interna"] > .app-shell > .page > .chat-list-app-heade
     padding-block: 12px 8px;
   }
 
+  html[data-messages-direct-thread] body[data-page="mensagens"].has-global-header > .app-shell > .page > .chat-list-app-header,
   body.messages-thread-is-open.has-global-header > .app-shell > .page > .chat-list-app-header,
   body.community-room-thread-is-open.has-global-header > .app-shell > .page > .chat-list-app-header {
     display: none;
@@ -669,5 +682,21 @@ body[data-page="comunidade-interna"] > .app-shell > .page > .chat-list-app-heade
     width: 100%;
     max-inline-size: 100%;
     max-width: 100%;
+  }
+}
+
+@media (761px <= width <= 1180px) {
+  body[data-page="comunidade-interna"].has-global-header > .app-shell > .page > .page__content {
+    padding-block: var(--space-3);
+  }
+
+  body[data-page="comunidade-interna"].has-global-header .community-room-shell {
+    box-sizing: border-box;
+    block-size: calc(100dvh - var(--space-3) * 2);
+    height: calc(100dvh - var(--space-3) * 2);
+  }
+
+  body[data-page="comunidade-interna"].has-global-header > .app-shell > .page > [data-chat-list-global-header] {
+    display: none;
   }
 }

@@ -494,6 +494,17 @@ body.profile-page-shell[data-profile-contract="clean-v1"] .profile-feed {
   grid-template-columns: repeat(auto-fill, var(--doke-worker-card-width));
 }
 
+.profile-portfolio-grid[data-portfolio-list] {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), var(--doke-publication-card-max, 320px)));
+  justify-content: start;
+}
+
+@media (max-width: 560px) {
+  .profile-portfolio-grid[data-portfolio-list] {
+    grid-template-columns: min(100%, var(--doke-publication-card-mobile-max, 330px));
+  }
+}
+
 body.profile-page-shell[data-profile-contract="clean-v1"] .profile-area {
   display: none;
   gap: clamp(12px, 1.8vw, 18px);

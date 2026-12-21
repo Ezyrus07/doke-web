@@ -463,7 +463,7 @@ window.DokeHomeBeforeAfter = (() => {
       let lastTrigger = null;
       let lastCommentsTrigger = null;
 
-      const commentsMedia = window.matchMedia('(max-width: 760px)');
+      const commentsMedia = window.matchMedia('(max-width: 760px), (761px <= width <= 1180px) and (orientation: portrait)');
       const isMobileCommentsSheet = () => commentsMedia.matches;
 
       const setCommentsVisible = (visible, { focusInput = false, restoreFocus = false } = {}) => {

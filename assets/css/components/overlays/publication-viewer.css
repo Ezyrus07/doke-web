@@ -9,7 +9,7 @@
   min-width: 0;
 }
 
-@media (min-width: 761px) {
+@media (min-width: 1181px), (min-width: 761px) and (orientation: landscape) {
   :where(.doke-publication-viewer) {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   }

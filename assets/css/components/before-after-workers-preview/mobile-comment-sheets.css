@@ -84,9 +84,10 @@
     visibility: hidden;
   }
 
-  /* =========================================
-     Antes/Depois main contract (55 / 45 split)
-     ========================================= */
+}
+
+@media (max-width: 760px), (761px <= width <= 1180px) and (orientation: portrait) {
+  /* Same publication and comment layout on phones and tablets in portrait. */
   body.before-after-preview-open {
     overflow: hidden;
   }
@@ -483,7 +484,7 @@
   body.before-after-preview-open .before-after-post__timestamp a { color: #0058a8; }
 }
 
-@media (min-width: 761px) {
+@media (min-width: 1181px), (min-width: 761px) and (orientation: landscape) {
   .before-after-preview .before-after-post__comments-sheet {
     min-height: 0;
     display: grid;
@@ -495,7 +496,7 @@
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (761px <= width <= 1180px) and (orientation: portrait) {
   /* Hotfix: remove dark background bleed between media and white footer. */
   body.before-after-preview-open .before-after-post {
     background: #ffffff;
