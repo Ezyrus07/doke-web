@@ -432,7 +432,7 @@
       if (order.cancellationType === 'professional_cancelled_before_payment') return 'Pedido cancelado pelo profissional antes do pagamento. Nenhum valor foi movimentado.';
       if (order.cancellationType === 'proposal_rejected') return 'Proposta recusada pelo cliente. A justificativa fica registrada no histórico do pedido.';
       if (order.cancellationType === 'dispute_refund') return 'Pedido encerrado após resolução da contestação com reembolso ao cliente.';
-      return 'Pedido recusado pelo profissional. A justificativa fica registrada no histórico do pedido.';
+      return order.refusalReason ? 'Pedido recusado pelo profissional. Motivo: ' + order.refusalReason : 'Pedido recusado pelo profissional.';
     }
     return professionalView ? 'Pedido recebido pelo fluxo de orçamento. Responda o cliente para avançar a negociação.' : 'Pedido criado pelo fluxo de orçamento. Aguarde o retorno do profissional.';
   }

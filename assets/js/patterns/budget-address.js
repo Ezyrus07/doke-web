@@ -1,7 +1,7 @@
 (() => {
   if (window.KontratBudgetAddress) return;
 
-  function mount(root, { read, save, onSubmit, city = "", state = "", lock = () => {}, unlock = () => {} }) {
+  function mount(root, { read, save, onSubmit, approximate = false, city = "", state = "", lock = () => {}, unlock = () => {} }) {
     const fields = [
       [["titulo", "Nome do endereço"], ["bairro", "Bairro"]],
       [["rua", "Rua"], ["numero", "Número"]],
@@ -9,7 +9,10 @@
       [["complemento", "Complemento", false], ["referencia", "Referência", false]],
       [["cep", "CEP", false]]
     ];
-    const rows = fields.map(pair => `<div class="doke-system-dialog__row">${pair.map(([name, label, required = true]) =>
+    const locationFields = approximate
+      ? [[["bairro", "Bairro"], ["cep", "CEP", false]], [["cidade", "Cidade"], ["uf", "UF"]]]
+      : fields;
+    const rows = locationFields.map(pair => `<div class="doke-system-dialog__row">${pair.map(([name, label, required = true]) =>
       `<label class="doke-system-dialog__field doke-field"><span>${label}</span><input class="doke-input" name="${name}"${required ? ' required' : ''}${name === 'uf' ? ' maxlength="2"' : ''}${name === 'titulo' ? ' autofocus' : ''}></label>`
     ).join('')}</div>`).join('');
     const dialog = document.createElement("dialog");
@@ -26,7 +29,7 @@
         </header>
         <p class="doke-system-dialog__message">Use um endereço salvo ou ajuste os dados para este orçamento.</p>
         ${rows}
-        <label class="doke-system-dialog__check"><input class="doke-checkbox" name="padrao" type="checkbox" checked>Salvar como endereço padrão</label>
+        ${approximate ? "" : `<label class="doke-system-dialog__check"><input class="doke-checkbox" name="padrao" type="checkbox" checked>Salvar como endereço padrão</label>`}
         <footer class="doke-system-dialog__actions">
           <button class="doke-btn doke-btn--outline" type="button" data-close-address-modal>Cancelar</button>
           <button class="doke-btn doke-btn--primary doke-btn--pill" type="submit">Salvar endereço</button>
@@ -42,7 +45,7 @@
       opener = event?.currentTarget || (root.contains(current) && current !== root ? current : buttons[0]);
       const address = read() || { cidade: city, uf: state };
       form.reset();
-      for (const [name] of fields.flat()) form.elements.namedItem(name).value = address[name] || "";
+      for (const [name] of locationFields.flat()) form.elements.namedItem(name).value = address[name] || "";
       lock();
       dialog.showModal();
       if (buttons.includes(opener)) opener.setAttribute("aria-expanded", "true");
@@ -63,7 +66,7 @@
       event.preventDefault();
       onSubmit();
       const data = new FormData(form);
-      const address = Object.fromEntries(fields.flat().map(([name]) => [name, String(data.get(name) || "")]));
+      const address = Object.fromEntries(locationFields.flat().map(([name]) => [name, String(data.get(name) || "")]));
       address.titulo ||= "Endereço salvo";
       address.cidade ||= city;
       address.uf = (address.uf || state).toUpperCase();

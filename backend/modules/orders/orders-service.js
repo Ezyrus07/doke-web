@@ -118,6 +118,9 @@ function normalizeOrder(row, options) {
     createdAt: source.created_at || source.createdAt || '',
     updatedAt: source.updated_at || source.updatedAt || '',
     amountCents,
+    refusalReason: options?.refusal?.note || '',
+    refusalAuthorId: options?.refusal?.actor_id || '',
+    refusalAt: options?.refusal?.created_at || '',
     budget: budget ? normalizeBudget(budget) : null
   });
 }
@@ -154,8 +157,30 @@ async function listOrders(context, actor) {
   if (response && response.error) throw response.error;
   const removed = await readRemovedOrderIds(supabase, safeActor.id);
   const rows = (Array.isArray(response && response.data) ? response.data : []).filter((row) => !removed.has(row.id));
-  const budgets = await readBudgetsByOrder(supabase, rows.map((row) => row.id)).catch(() => new Map());
-  return { orders: rows.map((row) => normalizeOrder(row, { budget: budgets.get(row.id) })), count: rows.length };
+  const [budgets, refusals] = await Promise.all([
+    readBudgetsByOrder(supabase, rows.map((row) => row.id)).catch(() => new Map()),
+    readOrderRefusals(supabase, rows)
+  ]);
+  return { orders: rows.map((row) => normalizeOrder(row, { budget: budgets.get(row.id), refusal: refusals.get(row.id) })), count: rows.length };
+}
+
+async function readOrderRefusals(supabase, orders) {
+  const cancelled = new Map(orders.filter((order) => order.status === 'cancelled').map((order) => [order.id, order.professional_id]));
+  if (!cancelled.size) return new Map();
+  const { data, error } = await supabase.from('order_status_history')
+    .select('order_id,actor_id,note,created_at')
+    .in('order_id', [...cancelled.keys()])
+    .eq('new_status', 'cancelled')
+    .eq('action', 'decline')
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  const refusals = new Map();
+  for (const event of data || []) {
+    if (cancelled.get(event.order_id) === event.actor_id && !refusals.has(event.order_id)) {
+      refusals.set(event.order_id, event);
+    }
+  }
+  return refusals;
 }
 
 // Pedidos que esta pessoa tirou da própria lista. Sem a tabela (migration não aplicada), nada some.
@@ -188,8 +213,11 @@ async function getOrder(context, actor, orderId) {
   const supabase = chooseOrderSupabase(context, actor);
   const row = await readOrderRow(supabase, orderId);
   assertOrderAccess(row, actor);
-  const budget = await readLatestBudget(supabase, orderId).catch(() => null);
-  const order = normalizeOrder(row, { budget });
+  const [budget, refusals] = await Promise.all([
+    readLatestBudget(supabase, orderId).catch(() => null),
+    readOrderRefusals(supabase, [row])
+  ]);
+  const order = normalizeOrder(row, { budget, refusal: refusals.get(row.id) });
   if (context.query?.includeProposalDecision !== 'true' || isInternal(actor)) return { order };
   if (typeof supabase.rpc !== 'function') throw unavailable('Recibo da proposta indisponível.');
   const { data, error } = await supabase.rpc('read_order_proposal_decision', { p_order_id: row.id });
@@ -489,6 +517,11 @@ function normalizeRpcOrderRow(value) {
 function mapOrderDatabaseError(error) {
   const source = error || {};
   const message = String(source.message || source.details || '');
+  if (message.includes('DOKE_ORDER_APPROXIMATE_LOCATION_REQUIRED')) {
+    const mapped = badRequest('Informe bairro, cidade e UF para o atendimento presencial.');
+    mapped.code = 'DOKE_ORDER_APPROXIMATE_LOCATION_REQUIRED';
+    return mapped;
+  }
   const proposalErrors = {
     DOKE_PROPOSAL_CHANGED: 'A proposta mudou. Recarregue e confira a versão atual.',
     DOKE_PROPOSAL_UNAVAILABLE: 'Esta proposta não está mais disponível para aprovação.',

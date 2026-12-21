@@ -664,11 +664,21 @@ const initBudgetPage = () => {
       }
     };
 
+    const isRemoteService = () => String(selectedService?.serviceMode || "").trim().toLowerCase() === "online";
+    const addressCard = addressRequiredInput?.closest(".budget-address-card") || addressRequiredInput?.parentElement?.querySelector(".budget-address-card");
+    const syncAddressRequirement = () => { if (addressCard) addressCard.hidden = isRemoteService(); };
+    document.addEventListener("doke:budget-service-context", syncAddressRequirement);
+    syncAddressRequirement();
+
+    const approximateLocation = (address) => isRemoteService() ? {} : ({
+      bairro: String(address?.bairro || "").trim(),
+      cidade: String(address?.cidade || "").trim(),
+      uf: String(address?.uf || "").trim().toUpperCase()
+    });
+
     const summarizeAddress = (address) => {
       if (!address) return "";
-      const line1 = [address.rua, address.numero].filter(Boolean).join(", ");
-      const line2 = [address.bairro, address.cidade, address.uf].filter(Boolean).join(" · ");
-      return [line1, line2].filter(Boolean).join(" · ");
+      return [address.bairro, address.cidade, address.uf].filter(Boolean).join(" · ");
     };
 
     const applySavedLocation = (address) => {
@@ -684,7 +694,7 @@ const initBudgetPage = () => {
 
       if (addressRequiredInput) addressRequiredInput.value = summarizeAddress(address);
       if (addressTitle) addressTitle.textContent = address.titulo || "Endereço salvo";
-      if (addressSummary) addressSummary.textContent = address.complemento || address.referencia || "Endereço pronto para este pedido e para os próximos.";
+      if (addressSummary) addressSummary.textContent = "Confira bairro, cidade e UF para este pedido.";
       if (addressLine) addressLine.textContent = summarizeAddress(address);
       if (addressMeta) addressMeta.hidden = false;
     };
@@ -737,7 +747,7 @@ const initBudgetPage = () => {
     const { open: openAddressModal } = window.KontratBudgetAddress.mount(pageRoot, {
       read: () => savedLocation,
       onSubmit: () => recordQuoteStarted(currentStep),
-      city: "Salvador", state: "BA",
+      approximate: true,
       lock: lockViewport, unlock: unlockViewport,
       save(address, asDefault) {
         if (asDefault) { window.localStorage.setItem(defaultLocationKey, JSON.stringify(address)); }
@@ -785,7 +795,7 @@ const initBudgetPage = () => {
     const validatéStep = (index) => {
       const panel = panels[index];
       if (!panel) return true;
-      if (index === addressStepIndex && (!savedLocation || !["bairro", "cidade", "uf", "rua", "numero"].every((key) => String(savedLocation[key] || "").trim()))) {
+      if (index === addressStepIndex && !isRemoteService() && (!savedLocation || !String(savedLocation.bairro || "").trim() || !String(savedLocation.cidade || "").trim() || !/^[A-Z]{2}$/i.test(String(savedLocation.uf || "").trim()))) {
         openAddressModal();
         return false;
       }
@@ -1015,9 +1025,9 @@ const initBudgetPage = () => {
         },
         requestType: "Solicitação de orçamento",
         scope: "Definido pela descrição e pelas respostas do cliente",
-        location: summarizeAddress(savedLocation),
-        locationTitle: savedLocation?.titulo || "Endereço salvo",
-        locationDetails: savedLocation || {},
+        city: approximateLocation(savedLocation).cidade || "",
+        state: approximateLocation(savedLocation).uf || "",
+        locationDetails: approximateLocation(savedLocation),
         property: "Não solicitado",
         urgency: data.get("urgencia") || "Sem pressa",
         desiredDate: data.get("data") || "",
