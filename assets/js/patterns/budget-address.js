@@ -76,5 +76,35 @@
     return { open };
   }
 
-  window.KontratBudgetAddress = Object.freeze({ mount });
+  async function prefillLocation({ read, save, readStored }) {
+    const session = window.Doke?.session;
+    const owner = session?.getCurrentUser?.()?.id;
+    if (!owner || window.localStorage.getItem('doke.address-owner.v1') !== owner) return;
+
+    const stored = readStored();
+    const postal = window.Doke?.services?.postalCode;
+    const profile = postal?.savedAddress?.();
+    const initial = stored || (profile?.postalCode || profile?.city ? {
+      cep: profile.postalCode, bairro: profile.district, cidade: profile.city, uf: profile.state
+    } : null);
+    if (read() || !initial) return;
+    save(initial);
+
+    if (!initial.cep || initial.bairro || typeof postal?.lookup !== 'function') return;
+    try {
+      const result = await postal.lookup(initial.cep);
+      if (read() !== initial || session.getCurrentUser()?.id !== owner) return;
+      save({
+        ...initial,
+        rua: initial.rua || result.street,
+        bairro: initial.bairro || result.neighborhood,
+        cidade: initial.cidade || result.city,
+        uf: initial.uf || result.state
+      });
+    } catch {
+      // A pessoa pode preencher a localização manualmente se o CEP estiver indisponível.
+    }
+  }
+
+  window.KontratBudgetAddress = Object.freeze({ mount, prefillLocation });
 })();

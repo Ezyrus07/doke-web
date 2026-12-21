@@ -699,35 +699,9 @@ const initBudgetPage = () => {
       if (addressMeta) addressMeta.hidden = false;
     };
 
-    const prefillLocation = async () => {
-      const session = window.Doke?.session;
-      const owner = session?.getCurrentUser?.()?.id;
-      if (!owner || window.localStorage.getItem('doke.address-owner.v1') !== owner) return;
-
-      const stored = readStoredLocation();
-      const postal = window.Doke?.services?.postalCode;
-      const profile = postal?.savedAddress?.();
-      const initial = stored || (profile?.postalCode || profile?.city ? {
-        cep: profile.postalCode, bairro: profile.district, cidade: profile.city, uf: profile.state
-      } : null);
-      if (savedLocation || !initial) return;
-      applySavedLocation(initial);
-
-      if (!initial.cep || initial.bairro || typeof postal?.lookup !== 'function') return;
-      try {
-        const result = await postal.lookup(initial.cep);
-        if (savedLocation !== initial || session.getCurrentUser()?.id !== owner) return;
-        applySavedLocation({
-          ...initial,
-          rua: initial.rua || result.street,
-          bairro: initial.bairro || result.neighborhood,
-          cidade: initial.cidade || result.city,
-          uf: initial.uf || result.state
-        });
-      } catch {
-        // A pessoa pode preencher a localização manualmente se o CEP estiver indisponível.
-      }
-    };
+    const prefillLocation = () => window.KontratBudgetAddress.prefillLocation({
+      read: () => savedLocation, save: applySavedLocation, readStored: readStoredLocation
+    });
     document.addEventListener('doke:budget-account-ready', prefillLocation, { once: true });
 
     const lockViewport = () => {

@@ -689,7 +689,10 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
       if (addressMeta) addressMeta.hidden = false;
     };
 
-    applySavedLocation(readStoredLocation());
+    const prefillLocation = () => window.KontratBudgetAddress.prefillLocation({
+      read: () => savedLocation, save: applySavedLocation, readStored: readStoredLocation
+    });
+    void prefillLocation();
 
     const { open: openAddressModal } = window.KontratBudgetAddress.mount(pageRoot, {
       read: () => savedLocation,
