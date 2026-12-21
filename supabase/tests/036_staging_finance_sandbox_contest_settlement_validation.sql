@@ -7,8 +7,6 @@ declare
   v_outsider uuid;
   v_actor uuid;
   v_total bigint;
-  v_net bigint;
-  v_before bigint;
   v_result jsonb;
 begin
   select o.* into v_order from public.orders o
@@ -59,43 +57,21 @@ begin
     if (v_result ->> 'updated')::boolean is distinct from (i = 1) then raise exception 'TEST_FAILED: repeat answer'; end if;
   end loop;
 
-  foreach v_actor in array array[v_order.professional_id, v_outsider] loop
+  foreach v_actor in array array[v_order.client_id, v_order.professional_id, v_outsider] loop
     begin
       perform public.execute_staging_finance_sandbox_internal(v_actor, 'withdraw_contest',
         jsonb_build_object('orderId', v_order.id, 'expectedAmountCents', v_total));
-      raise exception 'TEST_FAILED: non-client released';
-    exception when others then
-      if sqlerrm <> 'DOKE_FINANCE_SANDBOX_CLIENT_REQUIRED' then raise; end if;
+      raise exception 'TEST_FAILED: participant released the escrow';
+    exception when insufficient_privilege then
+      if sqlerrm <> 'DOKE_DISPUTE_ADMIN_DECISION_REQUIRED' then raise; end if;
     end;
   end loop;
 
-  begin
-    perform public.execute_staging_finance_sandbox_internal(v_order.client_id, 'withdraw_contest',
-      jsonb_build_object('orderId', v_order.id, 'expectedAmountCents', v_total + 1));
-    raise exception 'TEST_FAILED: wrong total';
-  exception when others then
-    if sqlerrm <> 'DOKE_FINANCE_SANDBOX_QUOTE_CHANGED' then raise; end if;
-  end;
-
-  select coalesce(sum(net_amount_cents), 0) into v_net from public.transactions where order_id = v_order.id and status = 'held';
-  select balance_cents into v_before from public.wallets where user_id = v_order.professional_id;
-  for i in 1..2 loop
-    v_result := public.execute_staging_finance_sandbox_internal(v_order.client_id, 'withdraw_contest',
-      jsonb_build_object('orderId', v_order.id, 'expectedAmountCents', v_total));
-    if (v_result ->> 'updated')::boolean is distinct from (i = 1) then raise exception 'TEST_FAILED: repeat release'; end if;
-  end loop;
-
-  if (select status from public.orders where id = v_order.id) <> 'completed' then raise exception 'TEST_FAILED: status'; end if;
-  if exists (select 1 from public.payments where order_id = v_order.id and status <> 'released') then
-    raise exception 'TEST_FAILED: payment left held';
+  if (select status from public.orders where id = v_order.id) <> 'disputed' then
+    raise exception 'TEST_FAILED: order left dispute';
   end if;
-  if (select balance_cents from public.wallets where user_id = v_order.professional_id) <> v_before + v_net then
-    raise exception 'TEST_FAILED: wallet balance';
-  end if;
-  -- The client withdrawing the contest is not a Kontrat decision.
-  if exists (select 1 from public.messages m join public.conversations c on c.id = m.conversation_id
-      where c.order_id = v_order.id and m.message_type = 'dispute_decision') then
-    raise exception 'TEST_FAILED: withdrawal announced as a decision';
+  if exists (select 1 from public.payments where order_id = v_order.id and status <> 'held') then
+    raise exception 'TEST_FAILED: payment left escrow';
   end if;
 end;
 $test$;

@@ -687,10 +687,6 @@
     return callFinanceSandbox('respond_contest', { orderId: orderId, response: response, photoPath: photoPath || '' });
   }
 
-  function withdrawContest(orderId, expectedAmountCents) {
-    return callFinanceSandbox('withdraw_contest', { orderId: orderId, expectedAmountCents: expectedAmountCents });
-  }
-
   // Situação dos pedidos em andamento: conclusão pedida e cobrança ainda em aberto.
   function loadOrderCompletionState(orderIds) {
     var client = getSupabaseClient();
@@ -999,7 +995,6 @@
     getOrderEvidenceUrl: getOrderEvidenceUrl,
     loadDispute: loadDispute,
     respondContest: respondContest,
-    withdrawContest: withdrawContest,
     loadOrderCompletionState: loadOrderCompletionState,
     confirmSandboxPayment: confirmSandboxPayment,
     requestSandboxCompletion: requestSandboxCompletion,

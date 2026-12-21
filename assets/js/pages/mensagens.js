@@ -222,12 +222,9 @@
         ? `<a class="message-bubble__charge-meta" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`
         : "";
       const photoLink = link(photoUrl, contested ? "Foto do cliente" : "Ver foto enviada") + link(responsePhotoUrl, "Foto do profissional");
-      // Contestação: o profissional responde uma vez e o cliente pode encerrar liberando o valor.
-      const open = contested && ["open", "responded"].includes(dispute?.status);
-      const contestButton = !open ? ""
-        : professionalView
-          ? (dispute.status === "open" ? '<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-respond-contest>Responder</button>' : "")
-          : `<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-withdraw-contest${cents > 0 ? "" : " disabled"}>Encerrar e liberar</button>`;
+      const contestButton = contested && professionalView && dispute?.status === "open"
+        ? '<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-respond-contest>Responder</button>'
+        : "";
       const waiting = !approved && !contested;
       return {
         label: "",
@@ -247,7 +244,7 @@
           : contested
             ? (dispute?.professional_response
               ? `Profissional: ${dispute.professional_response}`
-              : professionalView ? "Responda para contar o seu lado." : "Aguardando a resposta do profissional.")
+              : professionalView ? "Responda para contar o seu lado." : "A Kontrat vai analisar o caso. O pagamento continua retido.")
             : professionalView
               ? "O valor é liberado quando o cliente aprovar. Pagamento de teste."
               : "Ao aprovar, o valor vai para o profissional e não dá para desfazer. Pagamento de teste.",
@@ -3522,23 +3519,6 @@
       }, "Resposta enviada ao cliente.");
     };
 
-    const withdrawContest = async (button, message) => {
-      const conversation = conversations[activeId];
-      const orderId = conversation?.order?.id || conversation?.orderId;
-      const cents = Number(message?.[VERIFIED_QUOTE]?.cents) || 0;
-      if (!orderId || !cents || !window.Doke?.financeRepository?.withdrawContest) return;
-      const confirmed = await window.DokeChatDialog.confirm({
-        title: "Encerrar e liberar",
-        text: `A contestação é encerrada e ${message.amount} vai para o profissional. Essa ação não pode ser desfeita.`,
-        confirmText: "Encerrar"
-      });
-      if (!confirmed) return;
-      await settleCompletion(button, orderId, null, async (finance) => {
-        await finance.withdrawContest(orderId, cents);
-        return "completed";
-      }, "Contestação encerrada. Pagamento liberado.");
-    };
-
     const renderThread = (id, options = {}) => {
       const conversation = conversations[id];
       showServerProposalCard(id, conversation);
@@ -5212,13 +5192,6 @@
         respondContest(respondContestButton);
         return;
       }
-      const withdrawContestButton = event.target.closest("[data-message-withdraw-contest]");
-      if (withdrawContestButton) {
-        event.preventDefault();
-        withdrawContest(withdrawContestButton, conversations[activeId]?.messages?.[Number(bubble?.dataset.messageIndex ?? -1)]);
-        return;
-      }
-
       if (event.target.closest("[data-message-review]")) {
         event.preventDefault();
         reviewOrder(conversations[activeId]?.order?.id || conversations[activeId]?.orderId);

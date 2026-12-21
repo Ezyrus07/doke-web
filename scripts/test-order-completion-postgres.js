@@ -73,6 +73,7 @@ async function setup() {
   await migration('20261212150000_staging_finance_sandbox_order_completion.sql');
   await migration('20261212160000_staging_finance_sandbox_evidence_contest.sql');
   await migration('20261212170000_staging_finance_sandbox_contest_settlement.sql');
+  await migration('20261221040000_dispute_administrative_decision.sql');
   await sql(`
     insert into users values
       ('${client}', 'client', 'active'), ('${professional}', 'professional', 'active'),
@@ -182,13 +183,11 @@ async function testFlow() {
   await assert.rejects(command(client, 'respond_contest', response), /PROFESSIONAL_REQUIRED/);
   assert.equal((await command(professional, 'respond_contest', response)).updated, true);
   const withdraw = { ...approve, orderId: disputedId };
-  const withdrawals = await Promise.all([
-    command(client, 'withdraw_contest', withdraw),
-    command(client, 'withdraw_contest', withdraw)
+  await Promise.all([
+    assert.rejects(command(client, 'withdraw_contest', withdraw), /DOKE_DISPUTE_ADMIN_DECISION_REQUIRED/),
+    assert.rejects(command(client, 'withdraw_contest', withdraw), /DOKE_DISPUTE_ADMIN_DECISION_REQUIRED/)
   ]);
-  assert.deepEqual(withdrawals.map(result => result.updated).sort(), [false, true]);
-  await verifyState(disputedId, 'completed|approved|released|released|available|available|0|1900|1|1');
-  assert.equal(await sql(`select count(*) from payment_disputes where order_id = '${disputedId}' and status = 'released';`), '1');
+  await verifyState(disputedId, 'disputed|contested|held|held|held|blocked|900|1000|1|0');
 }
 
 async function main() {
@@ -200,7 +199,7 @@ async function main() {
   try {
     await setup();
     await testFlow();
-    console.log('PostgreSQL: role checks, rollback, concurrent approval, dispute, withdrawal and single release passed.');
+    console.log('PostgreSQL: role checks, rollback, concurrent approval, dispute, blocked withdrawal and single ordinary release passed.');
     await testPaymentAuthorities(sql, migration, readDefinition, { heldOrder, command, client, professional });
     await testCatalogOrderAuthority(sql, migration, readDefinition, { client, professional, outsider, command });
     await testAttachmentAuthority(sql, migration, { client, professional, outsider });
