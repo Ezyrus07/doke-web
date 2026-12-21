@@ -690,11 +690,11 @@ async function inspectMessages(clientContext, professionalContext, orderCase) {
 
   await page.locator('[data-messages-order-details] > summary').click();
   await page.locator('[data-messages-order-details] [data-messages-open-order-detail]').click();
-  const detailSection = page.locator('[data-messages-order-detail-layer]:not([hidden]) [data-detail-schedule-section]');
+  const detailSection = page.locator('[data-messages-order-detail-layer]:not([hidden]) [data-detail-schedule-row]');
   await detailSection.waitFor({ state: 'attached', timeout: 10_000 });
   const detail = await detailSection.evaluate((node) => ({
     authority: node.dataset.scheduleAuthority || 'none',
-    title: node.querySelector('strong, .orders-detail-section__eyebrow')?.textContent?.trim() || '',
+    title: node.querySelector('dt')?.textContent?.trim() || '',
     value: node.querySelector('[data-detail-schedule]')?.textContent?.trim() || '',
     text: node.textContent || ''
   }));

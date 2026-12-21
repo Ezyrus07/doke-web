@@ -1186,6 +1186,6 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-attachments__pl
 
 /* A foto ampliada aparece sozinha: o detalhe sai da frente e volta ao fechar. */
 html.is-media-lightbox-open .orders-detail-layer,
-html.is-media-lightbox-open [data-orders-detail-page] > .doke-system-dialog__surface {
+html.is-media-lightbox-open :is([data-orders-detail-page], [data-messages-order-detail-layer]) > .doke-system-dialog__surface {
   visibility: hidden;
 }

@@ -1,10 +1,10 @@
 /* Pedidos — decision detail hierarchy.
  * UX-VISUAL-007 owns only the Pedidos detail-drawer decision layer:
  * financial certainty, dispute/risk framing and timeline emphasis.
- * Shared Pedidos/Mensagens detail anatomy remains in orders-details.css.
+ * Shared Pedidos/Mensagens detail anatomy remains in orders-details.css; Mensagens loads this layer too.
  */
 
-body.orders-page-shell {
+body:is(.orders-page-shell, .messages-page-shell) {
   --orders-decision-line: rgba(20, 56, 95, 0.1);
   --orders-decision-info-bg: rgba(244, 249, 255, 0.72);
   --orders-decision-risk-bg: rgba(255, 248, 240, 0.76);
@@ -15,12 +15,12 @@ body.orders-page-shell {
  * but make the value pair easier to verify before acting.
  */
 
-body.orders-page-shell [data-detail-deadline] {
+body:is(.orders-page-shell, .messages-page-shell) [data-detail-deadline] {
   font-weight: var(--k-bold);
 }
 
 /* Receipt is supporting financial evidence, not the primary workflow action. */
-body.orders-page-shell [data-detail-receipt] {
+body:is(.orders-page-shell, .messages-page-shell) [data-detail-receipt] {
   min-height: var(--doke-control-height-md, 46px);
   white-space: nowrap;
 }
@@ -29,7 +29,7 @@ body.orders-page-shell [data-detail-receipt] {
  * Do not turn every fact into a card and do not let support decisions compete
  * visually with the user's main workflow action.
  */
-body.orders-page-shell .orders-detail-dispute:not([hidden]) {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute:not([hidden]) {
   padding-inline: var(--doke-space-4, 16px);
   padding-bottom: var(--doke-space-4, 16px);
   border-left: 3px solid var(--orders-decision-risk-line);
@@ -37,11 +37,11 @@ body.orders-page-shell .orders-detail-dispute:not([hidden]) {
   background: var(--orders-decision-risk-bg);
 }
 
-body.orders-page-shell .orders-detail-dispute__header {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__header {
   gap: var(--doke-space-3, 12px);
 }
 
-body.orders-page-shell .orders-detail-dispute__status {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__status {
   display: inline-flex;
   align-items: center;
   min-height: var(--control-height-xs, 32px);
@@ -53,37 +53,37 @@ body.orders-page-shell .orders-detail-dispute__status {
   font-weight: var(--doke-type-weight-display, 800);
 }
 
-body.orders-page-shell .orders-detail-dispute__body {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__body {
   gap: var(--doke-space-3, 12px);
 }
 
-body.orders-page-shell .orders-detail-dispute__item,
-body.orders-page-shell .orders-detail-dispute__response,
-body.orders-page-shell .orders-detail-dispute__analysis {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__item,
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__response,
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__analysis {
   box-shadow: none;
 }
 
-body.orders-page-shell .orders-detail-dispute__analysis:not([hidden]) {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__analysis:not([hidden]) {
   border-color: var(--orders-decision-risk-line);
   background: rgba(255, 255, 255, 0.72);
 }
 
-body.orders-page-shell .orders-detail-dispute__analysis-title {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__analysis-title {
   line-height: 1.25;
 }
 
-body.orders-page-shell .orders-detail-dispute__analysis-text,
-body.orders-page-shell .orders-detail-dispute__response p {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__analysis-text,
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__response p {
   line-height: 1.5;
 }
 
-body.orders-page-shell .orders-detail-dispute__analysis-actions,
-body.orders-page-shell .orders-detail-dispute__actions,
-body.orders-page-shell .orders-detail-dispute__reply-actions {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__analysis-actions,
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__actions,
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__reply-actions {
   gap: var(--doke-space-2, 8px);
 }
 
-body.orders-page-shell :is(
+body:is(.orders-page-shell, .messages-page-shell) :is(
   .orders-detail-dispute__button--release,
   .orders-detail-dispute__button--refund
 ) {
@@ -92,19 +92,19 @@ body.orders-page-shell :is(
   box-shadow: none;
 }
 
-body.orders-page-shell .orders-detail-dispute__button--primary {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__button--primary {
   min-height: var(--doke-control-height-lg, 54px);
 }
 
 /* Resumo: valor, situação e etapas numa linha só. */
-body.orders-page-shell .orders-detail-glance__value {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-glance__value {
   margin: 0;
   color: var(--color-text-strong);
   font-size: var(--k-text-title);
   font-weight: var(--k-bold);
 }
 
-body.orders-page-shell .orders-detail-glance__status {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-glance__status {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -112,16 +112,16 @@ body.orders-page-shell .orders-detail-glance__status {
   font-size: var(--k-text-body);
 }
 
-body.orders-page-shell .orders-detail-glance__spinner {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-glance__spinner {
   --doke-loading-size: 1em;
   --doke-loading-thickness: 2px;
 }
 
-body.orders-page-shell .orders-detail-glance__spinner[hidden] {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-glance__spinner[hidden] {
   display: none;
 }
 
-body.orders-page-shell .orders-detail-path {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-path {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
@@ -133,12 +133,12 @@ body.orders-page-shell .orders-detail-path {
   text-align: center;
 }
 
-body.orders-page-shell .orders-detail-path li {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-path li {
   position: relative;
   padding-top: 18px;
 }
 
-body.orders-page-shell .orders-detail-path li::before {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-path li::before {
   content: "";
   position: absolute;
   z-index: 1;
@@ -150,7 +150,7 @@ body.orders-page-shell .orders-detail-path li::before {
   background: var(--color-primary-soft-strong);
 }
 
-body.orders-page-shell .orders-detail-path li + li::after {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-path li + li::after {
   content: "";
   position: absolute;
   top: 4px;
@@ -160,67 +160,67 @@ body.orders-page-shell .orders-detail-path li + li::after {
   background: var(--color-primary-soft-strong);
 }
 
-body.orders-page-shell .orders-detail-path li:is([data-step="done"], [data-step="current"])::before,
-body.orders-page-shell .orders-detail-path li:is([data-step="done"], [data-step="current"])::after {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-path li:is([data-step="done"], [data-step="current"])::before,
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-path li:is([data-step="done"], [data-step="current"])::after {
   background: var(--color-secondary);
 }
 
-body.orders-page-shell .orders-detail-path li[data-step="current"] {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-path li[data-step="current"] {
   color: var(--color-secondary-strong);
   font-weight: var(--k-semibold);
 }
 
-body.orders-page-shell .orders-detail-peer {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-peer {
   display: flex;
   align-items: center;
   gap: var(--space-2);
 }
 
-body.orders-page-shell .orders-detail-peer strong,
-body.orders-page-shell .orders-detail-peer small {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-peer strong,
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-peer small {
   display: block;
 }
 
-body.orders-page-shell .orders-detail-peer small {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-peer small {
   color: var(--color-text-muted);
   font-size: var(--k-text-caption);
 }
 
 /* One dominant footer action. Secondary evidence/close actions stay compact. */
-body.orders-page-shell .orders-detail-actions {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-actions {
   grid-template-columns: minmax(0, 1fr) auto auto;
   gap: var(--doke-space-2, 8px);
 }
 
-body.orders-page-shell .orders-detail-actions__button--primary {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-actions__button--primary {
   min-width: 0;
 }
 
-body.orders-page-shell .orders-detail-actions__button--secondary {
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-actions__button--secondary {
   min-height: var(--doke-control-height-md, 46px);
 }
 
 @media (max-width: 760px) {
-  body.orders-page-shell .orders-detail-dispute:not([hidden]) {
+  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute:not([hidden]) {
     padding-inline: var(--doke-space-3, 12px);
     padding-bottom: var(--doke-space-3, 12px);
   }
 
-  body.orders-page-shell .orders-detail-actions {
+  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-actions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  body.orders-page-shell .orders-detail-actions__button--primary {
+  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-actions__button--primary {
     grid-column: 1 / -1;
   }
 
-  body.orders-page-shell .orders-detail-actions__button--secondary {
+  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-actions__button--secondary {
     width: 100%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body.orders-page-shell .orders-detail-actions__button {
+  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-actions__button {
     transition: none;
   }
 }
