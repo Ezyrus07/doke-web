@@ -3407,7 +3407,7 @@
     const settleCompletion = async (button, orderId, file, decide, successText) => {
       const conversationId = activeId;
       const finance = window.Doke.financeRepository;
-      if (pendingCompletionCommands.has(orderId)) return;
+      if (pendingCompletionCommands.has(orderId)) return false;
       pendingCompletionCommands.add(orderId);
       // Indicador de carregamento padrão dos botões; o outro botão do cartão também fica travado.
       button.closest(".message-bubble__charge-actions")?.querySelectorAll("button").forEach((item) => { item.disabled = true; });
@@ -3437,11 +3437,13 @@
             if (activeId === conversationId) renderThread(conversationId, { scrollTo: "preserve" });
           }).catch(() => {});
         }
+        return true;
       } catch (error) {
         console.warn("[DokeMessages:settleCompletion]", error);
         completionRows.clear();
         renderThread(activeId, { scrollTo: "preserve" });
         showCopyToast(/foto/i.test(error?.message || "") ? error.message : "Não foi possível concluir. Recarregue a conversa e tente novamente.");
+        return false;
       } finally {
         pendingCompletionCommands.delete(orderId);
       }
@@ -3474,12 +3476,12 @@
         collect: (dialog) => ({ file: dialog.querySelector("[data-evidence-file]").files[0] || null })
       });
       if (!form) return;
-      await settleCompletion(button, orderId, form.file, async (finance, photoPath) => {
+      const confirmed = await settleCompletion(button, orderId, form.file, async (finance, photoPath) => {
         await finance.approveOrderCompletion(orderId, cents, photoPath);
         return "completed";
       }, "Serviço aprovado. Pagamento liberado.");
       // Logo depois de aprovar é quando a pessoa mais avalia.
-      if (getOrderStatus(conversation) === "completed") await reviewOrder(orderId);
+      if (confirmed) await reviewOrder(orderId);
     };
 
     const CONTEST_REASONS = ["Serviço não realizado", "Serviço incompleto", "Resultado diferente do combinado", "Outro motivo"];
