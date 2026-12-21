@@ -1684,7 +1684,6 @@
 
     const orderDetailIcons = {
       close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>',
-      check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>',
       chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16v10H8.2L4 20V6.5Z"></path><path d="M8 10h8"></path><path d="M8 13h5"></path></svg>',
     };
 
@@ -1714,65 +1713,45 @@
       layer.innerHTML = `
         <section class="doke-system-dialog__surface doke-system-dialog__surface--wide doke-system-dialog__surface--scrollable">
           <header class="doke-system-dialog__header">
-            <h2 class="doke-system-dialog__title" id="messages-order-detail-title" tabindex="-1" data-detail-title></h2>
+            <div>
+              <h2 class="doke-system-dialog__title" id="messages-order-detail-title" tabindex="-1" data-detail-title></h2>
+              <p class="doke-system-dialog__message" id="messages-order-detail-description" data-detail-subtitle hidden></p>
+            </div>
             <button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-messages-order-detail-close aria-label="Fechar detalhes do pedido">${orderDetailIcons.close}</button>
           </header>
-          <p class="doke-system-dialog__message" id="messages-order-detail-description" data-detail-subtitle></p>
-
           <div class="doke-system-dialog__body" role="region" aria-label="Informações do pedido" tabindex="0">
-            <section class="orders-detail-section">
-              <span class="orders-detail-section__eyebrow">Próxima ação</span>
-              <div class="orders-detail-action" data-detail-action>
-                <div>
-                  <strong class="orders-detail-action__title" data-detail-action-title></strong>
-                  <p class="orders-detail-action__text" data-detail-action-note></p>
-                </div>
-              </div>
+            <section class="orders-detail-section orders-detail-glance">
+              <p class="orders-detail-glance__value" data-detail-budget></p>
+              <p class="orders-detail-glance__status" data-detail-action>
+                <strong data-detail-action-title></strong>
+              </p>
+              <ol class="orders-detail-path" data-detail-timeline aria-label="Etapas do pedido"></ol>
             </section>
 
-            <section class="orders-detail-section">
-              <span class="orders-detail-section__eyebrow">Visão geral</span>
+            <section class="orders-detail-section" data-detail-overview>
+              <div class="orders-detail-peer">
+                <span class="orders-detail-peer__avatar doke-avatar" data-detail-peer-avatar aria-hidden="true"></span>
+                <span><strong data-detail-company></strong><small data-detail-peer-label></small></span>
+              </div>
               <dl class="orders-detail-list">
-                <div class="orders-detail-row"><dt data-detail-peer-label>Profissional</dt><dd data-detail-company></dd></div>
-                <div class="orders-detail-row"><dt>Tipo de pedido</dt><dd data-detail-request-type></dd></div>
-                <div class="orders-detail-row"><dt>Escopo</dt><dd data-detail-scope></dd></div>
-                <div class="orders-detail-row"><dt>Orçamento</dt><dd data-detail-budget></dd></div>
+                <div class="orders-detail-row"><dt>Local</dt><dd data-detail-address></dd></div>
+                <div class="orders-detail-row" data-detail-schedule-row hidden><dt data-detail-schedule-label>Agenda do serviço</dt><dd data-detail-schedule></dd></div>
+                <div class="orders-detail-row"><dt>Prazo</dt><dd data-detail-deadline></dd></div>
+                <div class="orders-detail-row"><dt>O que fazer</dt><dd data-detail-scope></dd></div>
                 <div class="orders-detail-row"><dt>Pagamento</dt><dd data-detail-payment></dd></div>
-                <div class="orders-detail-row"><dt>Data e turno</dt><dd data-detail-deadline></dd></div>
                 <div class="orders-detail-row"><dt>Materiais</dt><dd data-detail-materials></dd></div>
               </dl>
             </section>
 
-            <section class="orders-detail-section" data-detail-address-section>
-              <span class="orders-detail-section__eyebrow">Endereço do atendimento</span>
-              <div class="orders-detail-address" data-detail-address></div>
-            </section>
-
-            <section class="orders-detail-section" data-detail-triage-section>
-              <span class="orders-detail-section__eyebrow">Triagem enviada pelo cliente</span>
-              <dl class="orders-detail-list orders-detail-list--compact" data-detail-triage></dl>
-            </section>
-
-            <section class="orders-detail-section" data-detail-schedule-section>
-              <span class="orders-detail-section__eyebrow">Agenda do pedido</span>
-              <div class="orders-detail-schedule" data-detail-schedule></div>
-            </section>
+            <section class="orders-detail-section" data-detail-dispute-section hidden></section>
 
             <section class="orders-detail-section" data-detail-attachments-section>
-              <div class="orders-detail-section__heading">
-                <span class="orders-detail-section__eyebrow">Anexos do pedido</span>
-                <span class="orders-detail-section__counter" data-detail-attachments-count></span>
-              </div>
+              <span class="orders-detail-section__eyebrow">Anexos enviados</span>
               <div class="orders-detail-attachments" data-detail-attachments></div>
-            </section>
-
-            <section class="orders-detail-section">
-              <span class="orders-detail-section__eyebrow">Histórico do pedido</span>
-              <div class="orders-detail-timeline" data-detail-timeline></div>
             </section>
           </div>
           <footer class="doke-system-dialog__actions">
-            <button class="doke-btn doke-btn--outline" type="button" data-messages-order-detail-close>
+            <button class="doke-btn doke-btn--primary doke-btn--pill" type="button" data-messages-order-detail-close>
               ${orderDetailIcons.chat}<span>Voltar para conversa</span>
             </button>
           </footer>
@@ -1821,48 +1800,6 @@
           current: status === "in_progress"
         }
       ];
-    };
-
-    const formatOrderDetailDate = (value, fallback = "") => {
-      if (!value) return fallback;
-      const parsed = new Date(value);
-      if (Number.isNaN(parsed.getTime())) return String(value);
-      return new Intl.DateTimeFormat("pt-BR", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit"
-      }).format(parsed).replace(" de ", " ");
-    };
-
-    const getOrderAddressDetails = (order) => {
-      const raw = order?.locationDetails && typeof order.locationDetails === "object" ? order.locationDetails : {};
-      const street = raw.street || raw.logradouro || raw.address || "";
-      const number = raw.number || raw.numero || "";
-      const complement = raw.complement || raw.complemento || "";
-      const district = raw.district || raw.neighborhood || raw.bairro || "";
-      const city = raw.city || raw.cidade || "";
-      const state = raw.state || raw.uf || "";
-      const zip = raw.zip || raw.zipCode || raw.cep || "";
-      const firstLine = [street, number].filter(Boolean).join(", ");
-      const secondLine = [complement, district].filter(Boolean).join(" • ");
-      const thirdLine = [[city, state].filter(Boolean).join(" - "), zip].filter(Boolean).join(" • ");
-      const lines = [firstLine, secondLine, thirdLine].filter(Boolean);
-      if (!lines.length && order?.location) lines.push(String(order.location));
-      return lines;
-    };
-
-    const getOrderTriageItems = (order) => {
-      const triage = order?.triage && typeof order.triage === "object" ? order.triage : {};
-      return [
-        ["Imóvel", order?.property || order?.propertyType || ""],
-        ["Ambiente", order?.environment || order?.room || ""],
-        ["Ocupação", triage.ocupacao || triage.occupancy || ""],
-        ["Medidas", triage.medidas || triage.measurements || ""],
-        ["Urgência", order?.urgency || ""],
-        ["Observações", triage.observacoes || triage.notes || ""]
-      ].filter((item) => String(item[1] || "").trim());
     };
 
     const getCanonicalSchedulePresentation = (order) => {
@@ -1951,46 +1888,6 @@
           ${downloadUrl ? `<a class="message-bubble__attachment-action doke-btn doke-btn--ghost doke-btn--sm" href="${escapeHtml(downloadUrl)}" target="_blank" rel="noopener" download="${escapeHtml(attachment.name || "anexo")}">Baixar</a>` : `<span class="message-bubble__attachment-status">Indisponível</span>`}
         </div>
       `;
-    };
-
-    const getOrderStatusHistory = (status, order, charge, decision, verifiedPaid) => {
-      const events = [];
-      const add = (label, value, note = "") => {
-        if (!value) return;
-        events.push({ label, date: formatOrderDetailDate(value, String(value)), note, timestamp: new Date(value).getTime() || 0, done: true, current: false });
-      };
-      add("Pedido criado", order?.createdAt, "Solicitação enviada pelo cliente");
-      add("Pedido aceito", order?.acceptedAt, "Conversa transacional liberada");
-      add("Proposta enviada", order?.proposalCreatedAt, order?.proposalAmount ? `Valor: ${order.proposalAmount}` : "");
-      if (usesVersionedProposalApproval()) {
-        add("Proposta aprovada", decision?.approvedAt, decision ? `Versão ${decision.budgetId.slice(0, 8)}` : "");
-      } else {
-        add("Proposta aprovada", order?.proposalApprovedAt, "Atendimento autorizado pelo cliente");
-      }
-      add("Proposta recusada", order?.proposalRejectedAt, order?.proposalRejectionReason || "");
-      add("Cobrança enviada", order?.chargeCreatedAt || charge?.createdAt, charge?.amount || "");
-      if (!usesVersionedProposalApproval() || verifiedPaid) {
-        add("Pagamento confirmado", order?.paidAt || charge?.paidAt, "Pagamento protegido pela Kontrat");
-      }
-      add("Conclusão solicitada", order?.completionRequestedAt, "Aguardando confirmação do cliente");
-      add("Serviço concluído", order?.completedAt, "Ciclo operacional concluído");
-      add("Pedido cancelado", order?.cancelledAt, order?.refusalReason || order?.cancellationReason || "");
-      const sorted = events.sort((a, b) => a.timestamp - b.timestamp);
-      if (!sorted.length) return getMessagesOrderTimeline(status, order, charge, decision);
-      const currentLabel = {
-        pending: "Aguardando aceite do profissional",
-        accepted: "Aguardando proposta",
-        conversation: "Aguardando proposta",
-        responded: "Negociação em andamento",
-        quoted: decision ? (verifiedPaid ? "Pagamento confirmado" : "Pagamento ainda não confirmado") : "Aguardando decisão da proposta",
-        in_progress: "Atendimento em andamento",
-        completed: "Pedido concluído",
-        cancelled: "Fluxo encerrado"
-      }[status] || "Etapa atual";
-      if (!["completed", "cancelled"].includes(status)) {
-        sorted.push({ label: currentLabel, date: "Etapa atual", note: "", done: false, current: true });
-      }
-      return sorted;
     };
 
     const getMessagesOrderDetails = (conversation) => {
@@ -2103,21 +2000,17 @@
         riskLabel: config.riskLabel,
         riskTone: config.riskTone,
         address: location,
-        addressLines: getOrderAddressDetails(order),
         requestType: order.requestType || "Solicitação de orçamento",
         scope: order.scope || order.details || order.description || `Atendimento de ${category.toLowerCase()} acompanhado pela conversa.`,
         budget,
         payment: order.payment || (charge?.amount ? `${charge.amount}${charge.installments ? ` · ${charge.installments}` : ""}` : "A combinar na proposta"),
         deadline: [order.desiredDate || order.daté || "", order.shift || ""].filter(Boolean).join(" • ") || order.timeline || order.deadline || (status === "in_progress" ? "Atendimento em andamento" : "A combinar"),
         materials: order.materials || order.serviceIncludedItems || order.serviceSnapshot?.includedItems || "A confirmar com o profissional",
-        triageItems: getOrderTriageItems(order),
         scheduleItems: getOrderScheduleItems(order),
         scheduleAuthority: getCanonicalSchedulePresentation(order).authority,
         attachments: getOrderAttachmentItems(order),
         actionTitle: config.actionTitle,
-        actionNote: config.actionNote,
-        timeline: getOrderStatusHistory(status, order, charge, getVerifiedProposalDecision(conversation),
-          (conversation.messages || []).some(message => message[VERIFIED_QUOTE]?.paid === true))
+        actionNote: config.actionNote
       };
     };
 
@@ -2126,22 +2019,76 @@
       if (node) node.textContent = String(value || "").trim() || fallback;
     };
 
+    const ORDER_FILE_ICON = '<span class="orders-detail-attachment__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></svg></span>';
+
+    // A coluna dos anexos existe desde a abertura: a janela não muda de tamanho quando as fotos chegam.
+    const renderOrderDetailAttachments = (layer, attachments, emptyText = "Nenhum anexo enviado.") => {
+      const target = layer.querySelector("[data-detail-attachments]");
+      if (!target) return;
+      if (!attachments.length) {
+        target.innerHTML = `<p class="orders-detail-attachments__placeholder">${escapeHtml(emptyText)}</p>`;
+        return;
+      }
+      target.innerHTML = attachments.map((attachment) => {
+        const name = escapeHtml(attachment.name || "Imagem anexada");
+        const url = String(attachment.url || "").trim();
+        if (/^https:\/\//.test(url)) {
+          const image = /^image\//.test(attachment.type || "");
+          const preview = image ? `<img src="${escapeHtml(url)}" alt="${name}" loading="lazy">` : ORDER_FILE_ICON;
+          return `<a class="orders-detail-attachment orders-detail-attachment--${image ? "image" : "file"}" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"${image ? ` data-media-lightbox data-media-src="${escapeHtml(url)}" data-media-alt="${name}"` : ""}>${preview}<span>${name}</span></a>`;
+        }
+        return `<article class="orders-detail-attachment orders-detail-attachment--file">${ORDER_FILE_ICON}<span><strong>${name}</strong></span></article>`;
+      }).join("");
+    };
+
+    // No servidor a lista não fica no pedido: vem da pasta privada dele.
+    const loadOrderDetailAttachments = (layer, orderId, attachments) => {
+      const target = layer.querySelector("[data-detail-attachments]");
+      if (!target) return;
+      target.dataset.orderId = String(orderId || "");
+      const repository = window.Doke?.repositories?.attachments;
+      const loading = !attachments.length && Boolean(orderId) && Boolean(repository?.listOrderFiles);
+      renderOrderDetailAttachments(layer, attachments, loading ? "Carregando anexos…" : undefined);
+      if (!loading) return;
+      const current = () => layer.isConnected && target.dataset.orderId === String(orderId);
+      repository.listOrderFiles(orderId).then((files) => {
+        if (current()) renderOrderDetailAttachments(layer, files);
+      }).catch(() => {
+        if (current()) target.innerHTML = '<p class="orders-detail-attachment__status">Não foi possível carregar os anexos. Feche e abra o pedido de novo.</p>';
+      });
+    };
+
     const renderMessagesOrderDetail = (layer, details, conversation) => {
       setOrderDetailText(layer, "[data-detail-title]", details.title);
-      setOrderDetailText(layer, "[data-detail-subtitle]", [details.subtitle, details.statusLabel].filter(Boolean).join(" • "));
       setOrderDetailText(layer, "[data-detail-action-title]", details.actionTitle);
-      setOrderDetailText(layer, "[data-detail-action-note]", details.actionNote);
       setOrderDetailText(layer, "[data-detail-peer-label]", details.peerLabel);
       setOrderDetailText(layer, "[data-detail-company]", details.peerName);
-      setOrderDetailText(layer, "[data-detail-request-type]", details.requestType);
+      setOrderDetailText(layer, "[data-detail-address]", details.address);
       setOrderDetailText(layer, "[data-detail-scope]", details.scope);
       setOrderDetailText(layer, "[data-detail-budget]", details.budget);
       setOrderDetailText(layer, "[data-detail-payment]", details.payment);
       setOrderDetailText(layer, "[data-detail-deadline]", details.deadline);
       setOrderDetailText(layer, "[data-detail-materials]", details.materials);
+
+      const avatar = layer.querySelector("[data-detail-peer-avatar]");
+      if (avatar) {
+        avatar.innerHTML = conversation?.avatarUrl
+          ? `<img src="${escapeHtml(conversation.avatarUrl)}" alt="" loading="lazy" decoding="async">`
+          : escapeHtml(String(details.peerName || "K").replace("@", "").slice(0, 2).toUpperCase());
+      }
+
+      const scheduleRow = layer.querySelector("[data-detail-schedule-row]");
+      const schedule = (details.scheduleItems || [])[0];
+      if (scheduleRow) {
+        scheduleRow.hidden = !schedule;
+        scheduleRow.dataset.scheduleAuthority = details.scheduleAuthority || "none";
+      }
+      setOrderDetailText(layer, "[data-detail-schedule-label]", schedule?.day, "Agenda do serviço");
+      setOrderDetailText(layer, "[data-detail-schedule]", schedule?.time);
+
       // Campo sem informação não ocupa linha.
       layer.querySelectorAll(".orders-detail-row dd").forEach((value) => {
-        const empty = /^(—|a definir.*|pagamento a combinar|não informad.*)$/i.test(value.textContent.trim());
+        const empty = /^(—|a definir.*|pagamento a combinar|endereço a confirmar|não informad.*)$/i.test(value.textContent.trim());
         const row = value.parentElement;
         if (empty) row.hidden = true;
         else if (!row.hasAttribute("data-detail-schedule-row")) row.hidden = false;
@@ -2153,65 +2100,22 @@
         action.dataset.status = details.status;
       }
 
-      const addressSection = layer.querySelector("[data-detail-address-section]");
-      const addressNode = layer.querySelector("[data-detail-address]");
-      if (addressSection && addressNode) {
-        const lines = Array.isArray(details.addressLines) ? details.addressLines : [];
-        addressSection.hidden = !lines.length;
-        addressNode.innerHTML = lines.map((line, index) => `<span${index === 0 ? ' class="orders-detail-address__primary"' : ""}>${escapeHtml(line)}</span>`).join("");
+      // Caminho do pedido: as quatro etapas, como em Pedidos.
+      const path = layer.querySelector("[data-detail-timeline]");
+      if (path) {
+        const order = conversation?.order || {};
+        const steps = getMessagesOrderTimeline(details.status, order, getConversationChargeMessage(conversation), getVerifiedProposalDecision(conversation));
+        path.innerHTML = steps.map((step) => `<li data-step="${step.current ? "current" : step.done ? "done" : "next"}"${step.current ? ' aria-current="step"' : ""}>${escapeHtml(step.label)}</li>`).join("");
       }
 
-      const triageSection = layer.querySelector("[data-detail-triage-section]");
-      const triageNode = layer.querySelector("[data-detail-triage]");
-      if (triageSection && triageNode) {
-        const items = Array.isArray(details.triageItems) ? details.triageItems : [];
-        triageSection.hidden = !items.length;
-        triageNode.innerHTML = items.map(([label, value]) => `<div class="orders-detail-row"><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("");
+      const dispute = layer.querySelector("[data-detail-dispute-section]");
+      if (dispute) {
+        const html = renderDisputeTimelineEvent(conversation);
+        dispute.hidden = !html;
+        dispute.innerHTML = html;
       }
 
-      const scheduleSection = layer.querySelector("[data-detail-schedule-section]");
-      const scheduleNode = layer.querySelector("[data-detail-schedule]");
-      if (scheduleSection && scheduleNode) {
-        const items = Array.isArray(details.scheduleItems) ? details.scheduleItems : [];
-        scheduleSection.hidden = !items.length;
-        scheduleSection.dataset.scheduleAuthority = details.scheduleAuthority || 'none';
-        scheduleNode.innerHTML = items.map((item) => `<span class="orders-detail-schedule__item"><strong>${escapeHtml(item.day)}</strong><span>${escapeHtml(item.time)}</span></span>`).join("");
-      }
-
-      const attachmentsSection = layer.querySelector("[data-detail-attachments-section]");
-      const attachmentsNode = layer.querySelector("[data-detail-attachments]");
-      const attachmentsCount = layer.querySelector("[data-detail-attachments-count]");
-      if (attachmentsSection && attachmentsNode) {
-        const attachments = Array.isArray(details.attachments) ? details.attachments : [];
-        attachmentsSection.hidden = !attachments.length;
-        if (attachmentsCount) attachmentsCount.textContent = attachments.length ? `${attachments.length} ${attachments.length === 1 ? "arquivo" : "arquivos"}` : "";
-        attachmentsNode.innerHTML = attachments.map((attachment, index) => {
-          const isImage = /^image\//i.test(attachment.type || "");
-          const preview = attachment.url && attachment.previewable && isImage
-            ? `<img src="${escapeHtml(attachment.url)}" alt="Prévia de ${escapeHtml(attachment.name)}">`
-            : `<span class="orders-detail-attachment__icon" aria-hidden="true">${escapeHtml((attachment.name.split(".").pop() || "ARQ").slice(0, 4).toUpperCase())}</span>`;
-          const content = `<span class="orders-detail-attachment__preview">${preview}</span><span class="orders-detail-attachment__copy"><strong>${escapeHtml(attachment.name)}</strong><span>${escapeHtml(formatAttachmentSize(attachment.size))}</span></span>`;
-          const actionUrl = attachment.downloadUrl || attachment.url || "";
-          return actionUrl
-            ? `<a class="orders-detail-attachment" href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener" download="${escapeHtml(attachment.name)}" aria-label="Baixar ${escapeHtml(attachment.name)}">${content}<span class="orders-detail-attachment__action">Baixar</span></a>`
-            : `<article class="orders-detail-attachment" aria-label="${escapeHtml(attachment.name)}">${content}<span class="orders-detail-attachment__action">Sem prévia</span></article>`;
-        }).join("");
-      }
-
-
-      const timeline = layer.querySelector("[data-detail-timeline]");
-      if (timeline) {
-        timeline.innerHTML = (details.timeline || []).map((step) => `
-          <article class="orders-detail-timeline__item ${step.done ? "is-done" : ""} ${step.current ? "is-current" : ""}">
-            <span class="orders-detail-timeline__bullet">${step.done ? orderDetailIcons.check : ""}</span>
-            <div>
-              <div class="orders-detail-timeline__title">${escapeHtml(step.label || "Etapa")}</div>
-              <div class="orders-detail-timeline__date">${escapeHtml(step.date || (step.current ? "Etapa atual" : "Próxima etapa"))}</div>
-              ${step.note ? `<div class="orders-detail-timeline__note">${escapeHtml(step.note)}</div>` : ""}
-            </div>
-          </article>
-        `).join("") + renderDisputeTimelineEvent(conversation);
-      }
+      loadOrderDetailAttachments(layer, conversation?.order?.id || conversation?.orderId, details.attachments || []);
     };
 
     const openMessagesOrderDetail = (trigger) => {
