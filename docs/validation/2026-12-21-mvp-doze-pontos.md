@@ -39,3 +39,36 @@ Esta ordem é um plano condicionado às definições reais e equivalências no b
 Reverter código por responsabilidade. Para as migrations, preparar reversão compensatória das funções e políticas aplicadas, preservar o histórico financeiro e as versões registradas e retirar o gatilho de localização se necessário. Dados descartados pela minimização não são recuperados pela reversão.
 
 Commits desta rodada: ca6bfe37 (avaliação), af71eadf (modal do anúncio) e 74f6f5a6 (motivo no cartão). Nenhum arquivo foi removido e não houve ajuste em CSS, push, publicação ou escrita no staging. A auditoria geral de governança permanece bloqueada pela matriz desatualizada.
+
+## Revalidação local e reconciliação do staging
+
+Consultas somente leitura ao histórico e aos catálogos do projeto zwkczgewzbsorbrjuzpb. A presença de uma versão foi confrontada com assinaturas, colunas, gatilhos e políticas. A tabela indica ordem de dependência e verificação, sem autorização de execução.
+
+| Ordem | Migration do repositório | Evidência no staging e decisão | Dependência, risco e reversão |
+| --- | --- | --- | --- |
+| Base | 156 e 157 | Constam sob 20260728021551 e 20260728022158. Função e gatilho de snapshot presentes. Não reaplicar. | Pré-requisito de 20261221050000. Reverter a base afetaria a autoridade da versão aprovada. |
+| Base | 20260729201000 | Consta sob 20260729193346. Comando canônico de criação presente. Não reaplicar. | Fundamento de Pedidos e histórico. Preservar comando e trilha de eventos. |
+| Base | 20260731123000 | Mesma versão registrada. Não reaplicar. | Autoridade de reservas. Não retirar enquanto houver fluxos dependentes. |
+| Base | 20261215233000 | Consta sob 20261220202748. Tabela privada e RPC de aprovação por versão presentes. Não reaplicar. | Pré-requisito de 20261221043000. Preservar recibos de aprovação. |
+| Base | 20261215234500 | Mesma versão registrada. Não reaplicar. | Projeção administrativa de pedido e contestação. |
+| Base | 20261220140000 | Consta sob 20261220202923. Gatilho de metadados presente. Não reaplicar. | Mantém a origem dos metadados de ciclo de vida no servidor. |
+| Base | 20261220144435 | Consta sob 20261220202809. RPC antiga de dois argumentos presente. Substituir por 20261221043000 quando autorizado. | A regra antiga cancela o pedido. Evitar reativá-la ao reverter o cliente. |
+| Base | 20261220191446 | Consta sob 20261220202906. Função e gatilho em messages presentes. Não reaplicar. | A dependência do aviso de Mensagens existe no esquema. |
+| 1 | 20261221013000 | Ausente. A abertura atual não promove o pedido para disputado na RPC consultada. | Depende de pedidos, pagamentos e disputas. Conferir sua transição e retenção na mesma transação. Reverter restaurando a definição anterior, sem reescrever casos em andamento. |
+| 2 | 20261221024500 | Ausente. Função e gatilho de resposta na Carteira ausentes. | Depende de payment_disputes, notificações e preferências. Conferir um único aviso. Reverter por remoção compensatória do gatilho e da função e preservar avisos já gravados. |
+| 3 | 20261221031500 | Política específica ausente. Uma política já permite leitura a participantes e suporte/Admin. | Comparar o alcance efetivo e confirmar se a política adicional é necessária. Se aplicada, remover apenas a política adicionada na reversão. |
+| 4 | 20261221040000 | Ausente. O corpo de withdraw_contest ainda contém a liberação unilateral. | Aplicar antes de publicar a interface correspondente. Reversão pelo corpo anterior reabre a regra antiga, portanto exige decisão explícita sobre o fluxo financeiro. |
+| 5 | 20261221043000 | Ausente. Sem colunas de recusa, assinatura por orçamento ou comando delegado de pagamento. | Depende da aprovação já instalada, RPC legada e sandbox financeiro. Coordenar com o runtime que envia o orçamento. O controle de aprovação explícita testado permanece local. Reversão coordenada para aplicação e RPCs. Preservar as versões e razões gravadas. |
+| 6 | 20261221050000 | Ausente. Gatilho de localização aproximada ausente. | Depende do snapshot aprovado e do formulário que envia bairro, cidade e UF. Clientes antigos podem receber recusa. Reverter retirando o gatilho e a função. Dados minimizados não retornam. |
+| Separado | 20261215235000 e 20261220120000 | Versões ausentes. O esquema tem armazenamento e políticas antigas, sem o gatilho de associação de anexos confirmados. | Confirmar dependências de armazenamento e runtime antes de habilitar uploads assinados. Reverter restaurando políticas e RPCs anteriores e preservando objetos já confirmados. Estas migrations não certificam o conteúdo de order-evidence. |
+| Separado | 20261220130000 | Ausente. Tabelas de perguntas e certificados presentes, função certificate_file_is_linked ausente. | Depende das tabelas e políticas de certificados e do fluxo de perguntas. Reverter restaurando as políticas e a função de pergunta anteriores. |
+| Separado | 20261220142638 | Ausente. A função de abertura de chamado não projeta aviso na definição consultada. | Depende de suporte e notificações. Reverter restaurando a função de abertura anterior, preservando chamados e avisos. |
+
+### Quatro pendências
+
+- **CEP no modal.** 17e531a passou no navegador local com ViaCEP real para 01001-000, preenchendo Sé, São Paulo e SP após abrir o orçamento pelo anúncio.
+- **Proposta reenviada.** de9064d remove a janela em que o botão de recusa estava disponível antes de carregar a versão. Recusa, reenvio e aprovação explícita da nova versão passaram pelo navegador com a configuração local.
+- **Latência.** O navegador, com requisições reais ao Storage e à API locais, registrou 420 ms antes e 321 ms depois, uma amostra por versão. O upload oscilou de 239 ms para 104 ms, por isso a diferença total não mede o efeito isolado do código. A assinatura deixou o caminho de confirmação, de 23 ms na amostra anterior para nenhuma requisição de assinatura na nova.
+- **Conteúdo dos anexos.** Continua sem certificação de validação binária. O staging confirma bucket privado, 5 MB e lista declarada de JPEG, PNG e WEBP. A revisão de catálogo não comprova que os bytes são decodificados.
+
+Veredito local condicionado. Os fluxos registrados ficaram validados no alcance descrito, com conteúdo binário dos anexos em aberto. O lote ainda não reúne evidência suficiente para certificação integral. As alterações preexistentes foram preservadas. Nenhum CSS foi modificado, nenhum arquivo foi removido e não houve push, publicação ou escrita no staging.
