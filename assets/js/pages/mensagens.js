@@ -888,11 +888,13 @@
     };
   };
 
-  const getStatusToneClass = (label) => {
+  // Cor da etiqueta de status: a mesma do cartão do pedido dentro da conversa.
+  const getListStatusTone = (label) => {
     const normalized = String(label || "").toLowerCase();
-    if (normalized.includes("conclu") || normalized.includes("final")) return "message-item__deal-status--done";
-    if (normalized.includes("cancel") || normalized.includes("recus")) return "message-item__deal-status--done";
-    return "message-item__deal-status--pending";
+    if (normalized.includes("conclu") || normalized.includes("final")) return "done";
+    if (normalized.includes("cancel") || normalized.includes("recus") || normalized.includes("contest") || normalized.includes("encerr")) return "stop";
+    if (normalized.includes("aguard") || normalized.includes("propost") || normalized.includes("orçament")) return "wait";
+    return "info";
   };
 
   const ORDER_UNLOCKED_STATUSES = new Set(["conversation", "accepted", "responded", "quoted", "in_progress", "completed"]);
@@ -947,6 +949,7 @@
     const serviceLabel = getConversationServiceLabel(conversation);
     const lastMessage = conversation.messages[conversation.messages.length - 1];
     const disputePresentation = getConversationDisputePresentation(conversation);
+    const isOrderConversation = Boolean(conversation.orderId || conversation.order?.id);
     const statusLabel = disputePresentation ? disputePresentation.label : conversation.order?.statusLabel || "Aguardando resposta";
     return `
       <button class="message-item doke-message-card doke-card doke-selectable-card" type="button" data-message-id="${escapeHtml(id)}" data-domain-card="message" data-local-conversation="true"${disputePresentation ? ` data-message-dispute-state="${escapeHtml(disputePresentation.state)}"` : ""}>
@@ -954,7 +957,7 @@
         <span class="message-item__content">
           <span class="message-item__line"><strong>${escapeHtml(conversation.name)}</strong><span class="message-item__time">${escapeHtml(lastMessage?.time || "agora")}</span></span>
           ${serviceLabel ? `<span class="message-item__service">${escapeHtml(serviceLabel)}</span>` : ""}
-          <span class="message-item__deal-status doke-badge ${getStatusToneClass(statusLabel)}">${escapeHtml(statusLabel)}</span>
+          ${isOrderConversation ? `<span class="message-item__deal-status doke-badge" data-status-tone="${getListStatusTone(statusLabel)}">${escapeHtml(statusLabel)}</span>` : ""}
           <span class="message-item__preview">${escapeHtml(getMessagePreview(lastMessage, conversation) || "Sem mensagens ainda.")}</span>
           <span class="message-item__status">${escapeHtml(conversation.lastSeen || "Conversa do pedido")}</span>
         </span>
@@ -3530,30 +3533,8 @@
       const tocandoAudio = window.DokeChatAudio.captureState(threadBody);
       threadBody.innerHTML = (hasOrderContext ? renderLinkedOrderContext(conversation) : "") + (lockMessage ? `
         <section class="messages-thread-lock${isOrderDeclined(conversation) ? " messages-thread-lock--declined" : ""}" data-messages-thread-lock aria-live="polite">
-          <div class="messages-thread-lock__icons" aria-hidden="true">
-            <span class="messages-thread-lock__icon messages-thread-lock__icon--paint">
-              <svg viewBox="0 0 24 24" focusable="false">
-                <path d="M4 7.75h10.6a2.4 2.4 0 0 1 0 4.8H8.9l-1.8 3.1a1.9 1.9 0 0 1-1.65.95H4.9v-3.3H4a2 2 0 0 1-2-2v-1.55a2 2 0 0 1 2-2Z"/>
-                <path d="M16.7 8.4 21.2 3.9"/>
-                <path d="m18.1 7 2 2"/>
-              </svg>
-            </span>
-            <span class="messages-thread-lock__icon messages-thread-lock__icon--wrench">
-              <svg viewBox="0 0 24 24" focusable="false">
-                <path d="M14.6 5.2a4.2 4.2 0 0 0 4.2 5.2l-7.95 7.95a2.1 2.1 0 1 1-2.97-2.97L15.85 7.4a4.2 4.2 0 0 1-1.25-2.2Z"/>
-                <path d="M13.85 4.35A4.2 4.2 0 0 1 19.7 9.1"/>
-              </svg>
-            </span>
-            <span class="messages-thread-lock__icon messages-thread-lock__icon--bolt">
-              <svg viewBox="0 0 24 24" focusable="false">
-                <path d="M13.2 2.75 5.9 13.2h4.55L9.95 21.25l8.15-11.3h-4.55l-.35-7.2Z"/>
-              </svg>
-            </span>
-          </div>
-          <div class="messages-thread-lock__content">
-            <strong>${escapeHtml(lockTitle)}</strong>
-            <p>${escapeHtml(lockMessage)}</p>
-          </div>
+          <strong>${escapeHtml(lockTitle)}</strong>
+          <p>${escapeHtml(lockMessage)}</p>
         </section>
       ` : "") + renderedMessages.map((message) => `
         <article class="message-row${message.mine ? " message-row--me" : ""}${isFinancialMessage(conversation, message) ? " message-row--charge" : ""}${message.groupStart ? " is-message-group-start" : " is-message-group-continuation"}" data-message-index="${message.originalIndex}">
