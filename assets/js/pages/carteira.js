@@ -415,7 +415,7 @@
     const getTransactionTitle = (transaction, type) => {
       if (type === 'withdraw' && (transaction?.status || '') === 'completed') return 'Saque concluído';
       if (type === 'withdraw' && ((transaction?.status || '') === 'declined' || (transaction?.status || '') === 'rejected')) return 'Saque recusado';
-      if (type === 'refund') return transaction.title || 'Reembolso ao cliente';
+      if (type === 'refund') return transaction.title && transaction.title !== 'Pedido concluído' ? transaction.title : 'Reembolso ao cliente';
       return transaction.title || 'Pedido concluído';
     };
 
