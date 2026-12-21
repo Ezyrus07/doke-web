@@ -652,26 +652,29 @@
     return callFinanceSandbox('contest_order_completion', { orderId: orderId, reason: reason, description: description, photoPath: photoPath || '' });
   }
 
-  // Foto do resultado: bucket privado, na pasta do pedido e de quem envia.
-  function uploadOrderEvidence(orderId, file) {
+  // A foto só entra no bucket privado depois da validação no servidor.
+  async function uploadOrderEvidence(orderId, file) {
     var client = getSupabaseClient();
-    var extension = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[file && file.type];
-    if (!extension) return Promise.reject(new Error('Envie uma foto JPEG, PNG ou WEBP.'));
-    if (file.size > 5 * 1024 * 1024) return Promise.reject(new Error('A foto ultrapassa o limite de 5 MB. Escolha uma foto menor.'));
-    if (!client) return Promise.reject(new Error('Não foi possível enviar a foto. Recarregue a conversa e tente novamente.'));
-    return getCurrentSupabaseUser(client).then(function (user) {
-      var path = orderId + '/' + user.id + '/' + root.crypto.randomUUID() + '.' + extension;
-      return client.storage.from('order-evidence').upload(path, file, { contentType: file.type }).then(function (result) {
-        if (result.error) throw result.error;
-        return path;
-      });
+    if (!file || !file.size) throw new Error('Envie uma foto JPEG, PNG ou WEBP.');
+    if (file.size > 5 * 1024 * 1024) throw new Error('A foto ultrapassa o limite de 5 MB. Escolha uma foto menor.');
+    if (!client?.functions?.invoke) throw new Error('Não foi possível enviar a foto. Recarregue a conversa e tente novamente.');
+    var response = await client.functions.invoke('order-evidence-upload?orderId=' + encodeURIComponent(orderId), {
+      method: 'POST', body: file, headers: { 'Content-Type': 'application/octet-stream' }
     });
+    if (response.error) {
+      var status = response.error.context?.status;
+      if (status === 413) throw new Error('A foto ultrapassa o limite de 5 MB. Escolha uma foto menor.');
+      if (status === 422) throw new Error('Não foi possível abrir a foto. Envie uma imagem JPEG, PNG ou WEBP válida.');
+      throw new Error('Não foi possível enviar a foto. Recarregue a conversa e tente novamente.');
+    }
+    if (!response.data?.path) throw new Error('Não foi possível confirmar o envio da foto.');
+    return response.data.path;
   }
 
   function getOrderEvidenceUrl(path) {
     var client = getSupabaseClient();
     if (!client || !path) return Promise.resolve('');
-    return client.storage.from('order-evidence').createSignedUrl(path, 3600).then(function (result) {
+    return client.storage.from('order-evidence-verified').createSignedUrl(path, 3600).then(function (result) {
       return result.data && result.data.signedUrl || '';
     });
   }

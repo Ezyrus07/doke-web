@@ -90,3 +90,25 @@ A ordem recomendada para o lote, sujeita a autorização, é 20261221013000 → 
 O Storage ainda aceita uploads diretos dos participantes e sua configuração declara tipos MIME. A checagem do caminho associado à contestação verifica o objeto e seu vínculo, sem decodificar seus bytes. Assim o item de validação binária permanece em aberto e impede o veredito de certificação integral. A autorização para escrita, push e deploy permanece pendente.
 
 A pendência de PIX da proposta reenviada foi concluída em 8220523. O recibo da versão aprovada agora oferece ao cliente o checkout de teste com o orçamento específico. O teste pelo navegador recusou a primeira versão, enviou outra de R$ 130,00, aprovou a nova e pagou pelo PIX simulado. O banco confirmou pedido em andamento, pagamento retido, referência à versão aprovada, uma versão recusada e um único pagamento. O contrato de pagamento e a sintaxe passaram. Para reverter esta correção local, reverter 8220523 preserva os demais comandos e registros.
+
+## Fechamento local da validação binária
+
+**Veredito do bloqueador: aprovado para novos anexos no ambiente local.** O cliente envia os bytes à Edge Function order-evidence-upload, usando a sessão de quem envia. O servidor confirma o vínculo e o estado do pedido antes de decodificar. O ImageMagick WASM, única dependência nova e fixada no lockfile, decodifica PNG, JPEG e WEBP com limites de memória e dimensões, reencoda a imagem e remove metadados. O nome e o tipo gravados são derivados da imagem validada. O limite de 5.242.880 bytes vale para a entrada e a saída. O bucket novo é privado e a autoridade financeira só vincula evidências dele.
+
+Arquivos rejeitados ficam fora do Storage. O reenvio dos mesmos bytes usa um caminho estável por pedido e conta, sem sobrescrever o objeto nem criar uma segunda cópia. A gravação direta por usuário autenticado foi negada tanto no bucket histórico quanto no verificado. Os participantes mantêm a leitura de evidências verificadas do pedido. Suporte e Admin leem apenas objetos referenciados pelos caminhos exatos do relato e da resposta. A conta alheia ficou sem acesso.
+
+| Verificação local | Resultado |
+| --- | --- |
+| Decodificação efetiva | PNG, JPEG e WEBP válidos. JPEG cujo cabeçalho HTTP declarava PNG foi armazenado como JPEG. A requisição não transmite o nome do arquivo. |
+| Rejeição | Arquivo truncado e PNG com estrutura corrompida recusados. Corpo acima de 5 MB recebeu HTTP 413. Arquivo inválido recebeu HTTP 422. |
+| Controle do Storage | Upload direto de imagem válida recusado nos dois buckets. Reenvio dos mesmos bytes retornou o mesmo caminho. Nenhum objeto inválido foi persistido. |
+| Vínculo e permissões | Abertura e resposta pela função financeira aceitaram as fotos verificadas. Admin abriu as duas no navegador. A equipe não leu a foto antes do vínculo e conta alheia continuou sem acesso. |
+| Desempenho | Upload HTTP local de imagens de 800 × 600 levou 136–200 ms na execução integrada. A decodificação e reencodificação JPEG de 12 MP levou 392–557 ms em três amostras locais. Essas medidas não estimam a latência ou o consumo de recursos do Edge hospedado. |
+
+### Ordem de aplicação e reversão atualizadas
+
+Ordem do lote para uma futura execução autorizada: 20261221013000 → 20261221024500 → 20261221040000 → 20261221043000 → 20261221050000 → 20261221053000. A 20261221053000 instala no bucket verificado as restrições de leitura da equipe da 20261221031500, que fica dispensada numa aplicação nova. Se a 20261221031500 já tiver sido aplicada, a 053000 retira apenas sua política do bucket histórico. A nova migration precisa da autoridade de evidências e do bucket privado originais. Preparar e verificar a função nova com seu WASM antes de coordenar a troca de esquema e cliente, pois o cliente antigo perde a escrita direta quando o esquema muda.
+
+O bucket histórico permanece intacto, mas seus objetos não voltam a ser entregues como evidências verificadas. Anexos históricos ficam indisponíveis pela nova interface até revalidação sob autorização específica. URLs históricas já assinadas podem permanecer válidas até expirar. Uma reversão segura preserva o bucket verificado e seus vínculos e mantém a escrita direta fechada. Se houver necessidade de retirar o novo cliente ou a função, pausar novos uploads até restaurar um caminho de validação. Restaurar as políticas antigas reabriria a entrada de bytes sem validação e não é a reversão recomendada.
+
+Arquivos alterados: repositório de finanças, Edge Function e lockfile, testes de imagem, upload e acesso às evidências, migration 20261221053000 e este relatório. Nenhum arquivo removido ou CSS alterado. Empacotamento e desempenho no Edge hospedado, revalidação de anexos históricos e revogação antecipada de URLs históricas ficam sem verificação. Nenhuma escrita no staging, push ou publicação foi feita.
