@@ -103,12 +103,11 @@ body.profile-page-shell [data-profile-reviews] {
   font-weight: 600;
 }
 
-/* Lista sem cartões: cada avaliação é um bloco solto sobre o fundo da página. */
+/* Lista: cada avaliação é um cartão da cor do resumo, em duas colunas quando cabe. */
 .profile-reviews-list {
   display: grid;
-  gap: 28px 56px;
+  gap: 12px;
   min-inline-size: 0;
-  padding-inline: 8px;
 }
 
 .profile-reviews-item {
@@ -116,6 +115,9 @@ body.profile-page-shell [data-profile-reviews] {
   align-content: start;
   gap: 8px;
   min-inline-size: 0;
+  padding: 20px 24px;
+  border-radius: var(--review-radius);
+  background: var(--review-surface);
   overflow-wrap: anywhere;
 }
 
