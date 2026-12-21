@@ -401,7 +401,7 @@
       text: message.text || "Revise os valores e escolha aprovar ou recusar a proposta.",
       details: ["Valor proposto", message.installments || "À vista"],
       note: "O atendimento é liberado depois do pagamento.",
-      actionHtml: '<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-approve-proposal>Pagar proposta</button><button class="message-bubble__charge-pay doke-btn doke-btn--ghost" type="button" data-message-reject-proposal>Recusar proposta</button>',
+      actionHtml: '<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-approve-proposal>Pagar proposta</button><button class="message-bubble__charge-pay doke-btn doke-btn--ghost" type="button" data-message-reject-proposal' + (message[VERIFIED_QUOTE]?.budgetId ? '' : ' disabled') + '>Recusar proposta</button>',
       passive: false
     };
   };
@@ -2344,7 +2344,7 @@
       const proposalDecision = getVerifiedProposalDecision(conversation);
       const canDeclineRequest = professionalView && orderStatus === 'pending' && canTransitionConversationOrder(conversation, 'cancelled');
       const canRejectProposal = !proposalDecision && !professionalView && orderStatus === 'quoted' && canTransitionConversationOrder(conversation, 'cancelled');
-      const canDecline = canDeclineRequest || canRejectProposal;
+      const canDecline = canDeclineRequest || (canRejectProposal && Boolean(getPayableQuote(conversation)?.[VERIFIED_QUOTE]?.budgetId));
       const ordersService = window.Doke?.services?.orders;
       const canCancelBeforePayment = Boolean(
         ordersService?.canCancelBeforePayment?.(order, getCurrentUser())
@@ -2538,6 +2538,10 @@
 
       const budgetId = getPayableQuote(conversation)?.[VERIFIED_QUOTE]?.budgetId
         || proposalOrders.get(`${orderId}:quoted`)?.budgetId;
+      if (!budgetId) {
+        showCopyToast("Aguarde o carregamento da proposta.");
+        return Promise.resolve(null);
+      }
       return requestDeclineReason("reject").then((reason) => {
         if (!reason || !reason.trim()) return null;
         if (trigger) {
