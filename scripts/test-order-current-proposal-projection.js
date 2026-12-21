@@ -1,0 +1,50 @@
+const assert = require('node:assert/strict');
+const { getOrder, listOrders } = require('../backend/modules/orders/orders-service');
+
+const order = {
+  id: '12345678-1234-4234-8234-123456789abc',
+  client_id: 'client',
+  professional_id: 'professional',
+  status: 'quoted'
+};
+const actor = { id: order.client_id, role: 'client' };
+const current = { id: 'current', order_id: order.id, professional_id: order.professional_id,
+  created_at: '2026-12-20T15:00:00Z', amount_cents: 13000, status: 'sent' };
+const history = [
+  { ...current, id: 'refused', created_at: '2026-12-20T17:00:00Z', status: 'declined' },
+  { ...current, id: 'superseded', created_at: '2026-12-20T16:00:00Z', status: 'cancelled' }
+];
+
+function context(rows) {
+  return { supabase: { from(table) {
+    if (table === 'orders') return { select() { return this; }, eq() { return this; },
+      order: async () => ({ data: [order] }), maybeSingle: async () => ({ data: order }) };
+    if (table === 'budgets') return { select() { return this; }, in() { return this; },
+      order() { return this; }, then(resolve) { return Promise.resolve({ data: rows }).then(resolve); } };
+    assert.equal(table, 'order_list_removals');
+    return { select() { return this; }, eq: async () => ({ data: [] }) };
+  } } };
+}
+
+async function main() {
+  for (const [rows, expected] of [
+    [[...history, current], 'current'],
+    [history, null],
+    [[...history, current, { ...current, id: 'ambiguous' }], null]
+  ]) {
+    const supabase = context(rows);
+    const detail = await getOrder(supabase, actor, order.id);
+    const list = await listOrders(supabase, actor);
+    assert.equal(detail.order.budget?.id ?? null, expected);
+    assert.equal(list.orders[0].budget?.id ?? null, expected);
+  }
+  order.status = 'in_progress';
+  const paid = await getOrder(context([...history, { ...current, status: 'accepted' }]), actor, order.id);
+  assert.equal(paid.order.budget?.id, 'current');
+  console.log('Current proposal projection: PASS');
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

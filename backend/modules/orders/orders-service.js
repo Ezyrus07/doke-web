@@ -158,7 +158,7 @@ async function listOrders(context, actor) {
   const removed = await readRemovedOrderIds(supabase, safeActor.id);
   const rows = (Array.isArray(response && response.data) ? response.data : []).filter((row) => !removed.has(row.id));
   const [budgets, refusals] = await Promise.all([
-    readBudgetsByOrder(supabase, rows.map((row) => row.id)).catch(() => new Map()),
+    readBudgetsByOrder(supabase, rows).catch(() => new Map()),
     readOrderRefusals(supabase, rows)
   ]);
   return { orders: rows.map((row) => normalizeOrder(row, { budget: budgets.get(row.id), refusal: refusals.get(row.id) })), count: rows.length };
@@ -214,7 +214,7 @@ async function getOrder(context, actor, orderId) {
   const row = await readOrderRow(supabase, orderId);
   assertOrderAccess(row, actor);
   const [budget, refusals] = await Promise.all([
-    readLatestBudget(supabase, orderId).catch(() => null),
+    readOrderBudget(supabase, row).catch(() => null),
     readOrderRefusals(supabase, [row])
   ]);
   const order = normalizeOrder(row, { budget, refusal: refusals.get(row.id) });
@@ -422,28 +422,33 @@ async function readOrderRow(supabase, orderId) {
   return response.data;
 }
 
-async function readLatestBudget(supabase, orderId) {
-  let query = supabase
-    .from('budgets')
-    .select(BUDGET_SELECT)
-    .eq('order_id', orderId);
-  if (typeof query.order === 'function') query = query.order('created_at', { ascending: false });
-  if (typeof query.order === 'function') query = query.order('id', { ascending: false });
-  if (typeof query.limit === 'function') query = query.limit(1);
-  const response = await query;
-  if (response && response.error) throw response.error;
-  const rows = Array.isArray(response && response.data) ? response.data : [];
-  return rows[0] || null;
+function selectOrderBudget(order, budgets) {
+  const own = budgets.filter((budget) => budget.professional_id === order.professional_id);
+  if (order.status === 'quoted') {
+    const active = own.filter((budget) => budget.status === 'sent');
+    return active.length === 1 ? active[0] : null;
+  }
+  return own.find((budget) => budget.status === 'accepted') || own[0] || null;
 }
 
-// O orçamento mais recente de cada pedido da lista, numa consulta só; a RLS limita ao participante.
-async function readBudgetsByOrder(supabase, orderIds) {
-  const latest = new Map();
-  if (!orderIds.length) return latest;
-  const response = await supabase.from('budgets').select(BUDGET_SELECT).in('order_id', orderIds).order('created_at', { ascending: false });
+async function readOrderBudget(supabase, order) {
+  const budgets = await readBudgetsByOrder(supabase, [order]);
+  return budgets.get(order.id) || null;
+}
+
+// Histórico continua disponível, mas só a proposta em aberto governa pedidos cotados.
+async function readBudgetsByOrder(supabase, orders) {
+  if (!orders.length) return new Map();
+  const response = await supabase.from('budgets').select(BUDGET_SELECT)
+    .in('order_id', orders.map((order) => order.id))
+    .order('created_at', { ascending: false }).order('id', { ascending: false });
   if (response && response.error) throw response.error;
-  (response && response.data || []).forEach((row) => { if (!latest.has(row.order_id)) latest.set(row.order_id, row); });
-  return latest;
+  const byOrder = new Map();
+  for (const budget of response && response.data || []) {
+    if (!byOrder.has(budget.order_id)) byOrder.set(budget.order_id, []);
+    byOrder.get(budget.order_id).push(budget);
+  }
+  return new Map(orders.map((order) => [order.id, selectOrderBudget(order, byOrder.get(order.id) || [])]));
 }
 
 async function readServiceRow(supabase, serviceRef) {
