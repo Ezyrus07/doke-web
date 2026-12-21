@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
   <script defer src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
-  <link href="assets/css/pages/admin-foundation.css?v=20261221-contestacao-v1" rel="stylesheet" />
+  <link href="assets/css/pages/admin-foundation.css?v=20261221-contestacao-v2" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/components/overlays/system-dialog.css?v=20261220-loading-v1">
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script defer src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
@@ -224,9 +224,9 @@
 
   <div class="admin-withdraw-modal doke-overlay doke-overlay--modal" data-admin-withdraw-modal hidden aria-hidden="true">
     <div class="admin-withdraw-modal__backdrop doke-overlay__backdrop" data-admin-withdraw-close aria-hidden="true"></div>
-    <section class="admin-withdraw-modal__surface doke-overlay__surface doke-modal-surface doke-modal-surface--form" role="dialog" aria-modal="true" aria-labelledby="admin-withdraw-modal-title">
+    <section class="admin-withdraw-modal__surface doke-overlay__surface doke-modal-surface doke-modal-surface--compact" role="dialog" aria-modal="true" aria-labelledby="admin-withdraw-modal-title">
       <header class="doke-overlay__header doke-modal-header">
-        <h2 class="doke-modal-title" id="admin-withdraw-modal-title" data-admin-withdraw-modal-title>Aprovar saque</h2>
+        <h2 class="doke-overlay__title doke-modal-title" id="admin-withdraw-modal-title" data-admin-withdraw-modal-title>Aprovar saque</h2>
         <p class="doke-modal-description" data-admin-withdraw-modal-copy>Modo de teste: nenhum dinheiro é movimentado.</p>
         <button class="admin-withdraw-modal__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-admin-withdraw-close aria-label="Fechar">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>
