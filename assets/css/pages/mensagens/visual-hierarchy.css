@@ -184,6 +184,27 @@ body[data-page="mensagens"].messages-page-shell .message-item__line strong {
   letter-spacing: -0.01em;
 }
 
+/* Só conversas de pedido levam etiqueta; as cores são as do cartão do pedido. */
+body[data-page="mensagens"].messages-page-shell .message-item__deal-status {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+}
+
+body[data-page="mensagens"].messages-page-shell .message-item__deal-status[data-status-tone="wait"] {
+  background: var(--color-warning-soft);
+  color: var(--color-warning-strong);
+}
+
+body[data-page="mensagens"].messages-page-shell .message-item__deal-status[data-status-tone="done"] {
+  background: var(--color-secondary-soft);
+  color: var(--color-secondary-strong);
+}
+
+body[data-page="mensagens"].messages-page-shell .message-item__deal-status[data-status-tone="stop"] {
+  background: var(--color-danger-soft);
+  color: var(--color-danger-strong);
+}
+
 body[data-page="mensagens"].messages-page-shell .message-item__time {
   color: var(--messages-text-soft, #5f7691);
   font-size: var(--k-text-caption);
@@ -627,7 +648,7 @@ body[data-page="mensagens"].messages-page-shell .message-item__avatar {
   box-shadow: none;
 }
 
-body[data-page="mensagens"].messages-page-shell .message-item :is(.message-item__deal-status, .message-item__status) {
+body[data-page="mensagens"].messages-page-shell .message-item .message-item__status {
   display: none;
 }
 
