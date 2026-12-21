@@ -333,6 +333,36 @@
     return '<div class="doke-empty-state doke-empty-state--compact"><p>' + escapeHtml(label) + '</p></div>';
   }
 
+  function disputeEvidenceButton(orderId, uploaderId, path, label) {
+    if (!orderId || !uploaderId || typeof path !== 'string') return '';
+    var prefix = orderId + '/' + uploaderId + '/';
+    if (!path.startsWith(prefix) || !/^[a-z0-9_-]+\.(?:jpg|jpeg|png|webp)$/i.test(path.slice(prefix.length))) return '';
+    return '<button class="doke-btn doke-btn--ghost doke-btn--sm" type="button" data-admin-dispute-evidence="' + escapeHtml(path) + '">' + escapeHtml(label) + '</button>';
+  }
+
+  async function openDisputeEvidence(button) {
+    if (!canUseAdmin()) return;
+    var finance = Doke.financeRepository;
+    if (!finance?.getOrderEvidenceUrl) {
+      showToast('Não foi possível abrir o anexo.');
+      return;
+    }
+    var preview = window.open('about:blank', '_blank');
+    if (!preview) {
+      showToast('Permita abrir uma nova aba para ver o anexo.');
+      return;
+    }
+    preview.opener = null;
+    try {
+      var url = await finance.getOrderEvidenceUrl(button.dataset.adminDisputeEvidence);
+      if (!url) throw new Error('Anexo indisponível');
+      preview.location.replace(url);
+    } catch (error) {
+      preview.close();
+      showToast('Não foi possível abrir o anexo.');
+    }
+  }
+
   function renderDispute(dispute, transaction, order, total) {
     var title = clean(order && order.title) || clean(dispute.serviceTitle) || clean(transaction && transaction.title) || 'Pedido em análise';
     var peer = clean(order && (order.clientName || order.customerName)) || clean(dispute.clientName) || clean(dispute.clientId) || 'Cliente não identificado';
@@ -358,6 +388,8 @@
           '<a class="doke-btn doke-btn--ghost doke-btn--sm" href="' + escapeHtml(orderUrl) + '">Ver pedido</a>',
           '<a class="doke-btn doke-btn--ghost doke-btn--sm" href="' + escapeHtml(conversationUrl) + '">Abrir conversa</a>',
           receipt ? '<a class="doke-btn doke-btn--ghost doke-btn--sm" href="' + escapeHtml(receipt) + '">Ver comprovante</a>' : '',
+          disputeEvidenceButton(dispute.orderId, dispute.clientId, dispute.metadata?.evidencePath, 'Abrir foto do cliente'),
+          disputeEvidenceButton(dispute.orderId, dispute.professionalId, dispute.metadata?.responsePhotoPath, 'Abrir foto do profissional'),
           canResolve ? '<span class="admin-support-label">Modo de teste</span>' : '',
           canResolve ? '<button class="doke-btn doke-btn--primary doke-btn--sm" type="button" data-admin-dispute-resolve="profissional" data-dispute-id="' + escapeHtml(dispute.id) + '">Liberar repasse</button>' : '',
           canResolve ? '<button class="doke-btn doke-btn--danger doke-btn--sm" type="button" data-admin-dispute-resolve="cliente" data-dispute-id="' + escapeHtml(dispute.id) + '">Reembolsar cliente</button>' : '',
@@ -1202,6 +1234,13 @@
           return;
         }
         resolveVerification('reject', pendingVerificationId, reason);
+        return;
+      }
+
+      var evidenceButton = event.target.closest('[data-admin-dispute-evidence]');
+      if (evidenceButton) {
+        event.preventDefault();
+        openDisputeEvidence(evidenceButton);
         return;
       }
 
