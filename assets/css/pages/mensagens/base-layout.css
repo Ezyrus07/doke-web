@@ -809,7 +809,6 @@ body.messages-page-shell .messages-composer__send {
   color: #fff;
 }
 
-body.messages-page-shell .messages-reply-preview,
 body.messages-page-shell .messages-audio-draft,
 body.messages-page-shell .messages-image-draft {
   grid-column: 1 / -1;
@@ -826,7 +825,6 @@ body.messages-page-shell .messages-image-draft {
   background: var(--messages-surface-soft);
 }
 
-body.messages-page-shell .messages-reply-preview__content,
 body.messages-page-shell .messages-audio-draft__meta,
 body.messages-page-shell .messages-image-draft__meta {
   min-width: 0;
@@ -835,14 +833,12 @@ body.messages-page-shell .messages-image-draft__meta {
   gap: 4px;
 }
 
-body.messages-page-shell .messages-reply-preview__content strong,
 body.messages-page-shell .messages-audio-draft__meta strong,
 body.messages-page-shell .messages-image-draft__meta strong {
   color: var(--messages-text);
   font-size: 0.84rem;
 }
 
-body.messages-page-shell .messages-reply-preview__content p,
 body.messages-page-shell .messages-audio-draft__meta span,
 body.messages-page-shell .messages-image-draft__meta span {
   margin: 0;

@@ -31,7 +31,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"])
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"])
   :is(
-    .messages-reply-preview,
+    .doke-reply-bar,
     .messages-audio-draft,
     .messages-image-draft,
     .community-audio-draft,
@@ -545,7 +545,7 @@ body[data-page="comunidade-interna"] .community-room-media-card span {
    blank white band above the composer when no preview was active. */
 body:is([data-page="mensagens"], [data-page="comunidade-interna"])
   :is(
-    .messages-reply-preview,
+    .doke-reply-bar,
     .messages-image-draft,
     .community-room-attachment-preview,
     .community-room-attachment-draft
@@ -563,7 +563,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"])
 body:is([data-page="mensagens"], [data-page="comunidade-interna"])
   :is(.messages-composer, .community-room-composer):has(
     :is(
-      .messages-reply-preview,
+      .doke-reply-bar,
       .messages-image-draft,
       .community-room-attachment-preview,
       .community-room-attachment-draft
@@ -580,7 +580,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"])
   body:is([data-page="mensagens"], [data-page="comunidade-interna"])
     :is(.messages-composer, .community-room-composer):has(
       :is(
-        .messages-reply-preview,
+        .doke-reply-bar,
         .messages-image-draft,
         .community-room-attachment-preview,
         .community-room-attachment-draft
@@ -626,7 +626,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"])
 
 body.messages-page-shell
   form.messages-composer.doke-chat-composer.has-composer-draft
-  > :is(.messages-reply-preview, .messages-audio-draft, .messages-image-draft):not([hidden]),
+  > :is(.doke-reply-bar, .messages-audio-draft, .messages-image-draft):not([hidden]),
 body[data-page="comunidade-interna"]
   form.community-room-composer.doke-chat-composer.has-composer-draft
   > :is(.community-audio-draft, .community-room-attachment-preview, .community-room-attachment-draft):not([hidden]) {

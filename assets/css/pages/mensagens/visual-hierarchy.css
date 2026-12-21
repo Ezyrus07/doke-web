@@ -68,7 +68,6 @@ body[data-page="mensagens"].messages-page-shell .message-item.is-active {
 body[data-page="mensagens"].messages-page-shell :is(
   .message-bubble,
   .messages-thread-replies__list article,
-  .messages-reply-preview,
   .messages-audio-draft,
   .messages-image-draft,
   .messages-thread__order-card,
@@ -407,7 +406,6 @@ body[data-page="mensagens"].messages-page-shell
 
 /* Draft/reply surfaces support the composer rather than competing with it. */
 body[data-page="mensagens"].messages-page-shell :is(
-  .messages-reply-preview,
   .messages-audio-draft
 ) {
   padding: 10px 12px;
@@ -416,7 +414,6 @@ body[data-page="mensagens"].messages-page-shell :is(
 }
 
 body[data-page="mensagens"].messages-page-shell :is(
-  .messages-reply-preview__content,
   .messages-audio-draft__meta,
   .messages-image-draft__meta
 ) strong {
@@ -447,7 +444,6 @@ body[data-page="mensagens"].messages-page-shell .message-bubble--me:focus-visibl
   }
 
   body[data-page="mensagens"].messages-page-shell :is(
-    .messages-reply-preview,
     .messages-audio-draft
   ) {
     padding: 9px 10px;

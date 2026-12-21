@@ -11,7 +11,7 @@
  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
  <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
-  <link rel="stylesheet" href="assets/css/pages/comunidade-interna-foundation.css?v=20261221-etiqueta-v1">
+  <link rel="stylesheet" href="assets/css/pages/comunidade-interna-foundation.css?v=20261221-resposta-v1">
 <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
   <script src="assets/js/ui/system-dialog.js?v=20261216-comentarios-v1" defer></script>
@@ -208,9 +208,12 @@
          </div>
          <button class="community-room-attachment-draft__cancel messages-image-draft__cancel doke-composer-draft__cancel doke-btn doke-btn--ghost doke-btn--sm" type="button" data-community-attachment-cancel>Cancelar</button>
         </div>
-        <div class="community-composer-reply" data-community-reply-preview hidden>
-         <div><span>Respondendo a</span><strong data-community-reply-author>Mensagem</strong><p data-community-reply-text></p></div>
-         <button class="doke-icon-btn doke-icon-btn--flat" type="button" data-community-reply-cancel aria-label="Cancelar resposta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg></button>
+        <div class="doke-reply-bar" data-community-reply-preview hidden>
+         <div class="doke-reply-bar__content">
+          <strong class="doke-reply-bar__title" data-community-reply-author>Respondendo</strong>
+          <p class="doke-reply-bar__text" data-community-reply-text></p>
+         </div>
+         <button class="doke-reply-bar__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-community-reply-cancel aria-label="Cancelar resposta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg></button>
         </div>
         <div class="community-room-composer__tools messages-composer__tools doke-chat-composer__tools">
          <label class="community-room-composer__tool messages-composer__tool doke-chat-composer__tool doke-icon-btn doke-icon-btn--flat" data-community-attach aria-label="Anexar arquivo">
@@ -675,7 +678,7 @@
  <script src="assets/js/features/community/community-domain.js?v=20261214-marca-v2" defer></script>
  <script src="assets/js/features/community/community-transition.js?v=20260711-shell-atomic-reveal-v1" defer></script>
   <script src="assets/js/components/message-author.js?v=20261220-home-v1" defer></script>
-<script src="assets/js/pages/comunidade-interna.js?v=20261214-marca-v2" defer></script>
+<script src="assets/js/pages/comunidade-interna.js?v=20261221-resposta-v1" defer></script>
   <script src="assets/js/core/ipad-safari-scroll-guard.js?v=20260602-v1" defer></script>
  <script src="assets/js/core/notification-action.js?v=20261008-notification-receipts-v2" defer></script>
  <script src="assets/js/core/notification-toast.js" defer></script>

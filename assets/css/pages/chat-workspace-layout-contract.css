@@ -470,7 +470,6 @@ body[data-page="comunidade-interna"] .community-room-layout {
 }
 
 .messages-thread-empty[hidden],
-.messages-reply-preview[hidden],
 .messages-audio-draft[hidden],
 .messages-image-draft[hidden]{
   display: none;
@@ -668,7 +667,6 @@ body[data-page="comunidade-interna"] .community-room-layout {
 
 .community-room-attachment-preview,
 .community-room-attachment-draft,
-.messages-reply-preview,
 .messages-audio-draft,
 .messages-image-draft {
   position: absolute;
@@ -1158,7 +1156,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
    with weak hierarchy between status, timer and cancel action. This pass keeps
    the shared component authority but improves readability and perceived quality
    for both messages and community chat surfaces. */
-body.messages-page-shell :is(.messages-reply-preview, .messages-audio-draft, .messages-image-draft),
+body.messages-page-shell :is(.messages-audio-draft, .messages-image-draft),
 body.community-room-shell :is(.community-room-attachment-preview, .community-room-attachment-draft) {
   align-items: center;
   gap: 12px;
@@ -1268,7 +1266,7 @@ body.community-room-shell .community-room-attachment-preview button {
 }
 
 @media (max-width: 760px) {
-  body.messages-page-shell :is(.messages-reply-preview, .messages-audio-draft, .messages-image-draft),
+  body.messages-page-shell :is(.messages-audio-draft, .messages-image-draft),
   body.community-room-shell :is(.community-room-attachment-preview, .community-room-attachment-draft) {
     left: 12px;
     right: 12px;

@@ -3350,7 +3350,7 @@
 
   function updateComposerDraftState() {
     if (!composer) return;
-    var hasVisibleDraft = [audioDraft, attachmentDraft].some(function (item) {
+    var hasVisibleDraft = [replyPreview, audioDraft, attachmentDraft].some(function (item) {
       return item && !item.hidden;
     });
     composer.classList.toggle('has-composer-draft', hasVisibleDraft);
@@ -4388,12 +4388,23 @@ function clearRenderedLocalMessages() {
     bubble.appendChild(footer);
   }
 
+  // A mensagem respondida fica marcada na conversa enquanto a resposta está pendente.
+  function markReplyTarget() {
+    if (!messageList) return;
+    Array.prototype.forEach.call(messageList.querySelectorAll('.message-row.is-reply-target'), function (row) { row.classList.remove('is-reply-target'); });
+    if (!pendingReply || !pendingReply.id) return;
+    var row = messageList.querySelector('[data-community-message-id="' + CSS.escape(pendingReply.id) + '"]');
+    if (row) row.classList.add('is-reply-target');
+  }
+
   function setPendingReply(record) {
     pendingReply = record ? { id: record.id, author: record.author || 'Membro', preview: getMessageCompactPreview(record) } : null;
     if (!replyPreview) return;
     replyPreview.hidden = !pendingReply;
-    if (replyAuthor) replyAuthor.textContent = pendingReply ? pendingReply.author : '';
+    if (replyAuthor) replyAuthor.textContent = pendingReply ? 'Respondendo a ' + pendingReply.author : 'Respondendo';
     if (replyText) replyText.textContent = pendingReply ? pendingReply.preview : '';
+    markReplyTarget();
+    updateComposerDraftState();
     if (pendingReply && composerInput) composerInput.focus();
   }
 

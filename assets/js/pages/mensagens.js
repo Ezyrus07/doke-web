@@ -3537,7 +3537,7 @@
           <p>${escapeHtml(lockMessage)}</p>
         </section>
       ` : "") + renderedMessages.map((message) => `
-        <article class="message-row${message.mine ? " message-row--me" : ""}${isFinancialMessage(conversation, message) ? " message-row--charge" : ""}${message.groupStart ? " is-message-group-start" : " is-message-group-continuation"}" data-message-index="${message.originalIndex}">
+        <article class="message-row${message.mine ? " message-row--me" : ""}${isFinancialMessage(conversation, message) ? " message-row--charge" : ""}${message.groupStart ? " is-message-group-start" : " is-message-group-continuation"}${replyToMessage && replyToMessage === conversation.messages[message.originalIndex] ? " is-reply-target" : ""}" data-message-index="${message.originalIndex}">
           <div class="message-bubble doke-selectable-card${message.mine ? " message-bubble--me" : ""}${message.type === "image" ? " message-bubble--image-only" : ""}${isFinancialMessage(conversation, message) ? " message-bubble--charge" : ""}${message.pinned ? " is-message-pinned" : ""}${selectedMessageIndexes.has(message.originalIndex) ? " is-selected" : ""}" data-message-bubble data-message-index="${message.originalIndex}" role="${message.deliveryState ? 'group' : 'option'}" tabindex="0" ${message.deliveryState ? 'aria-label="Mensagem enviada por você"' : `aria-selected="${selectedMessageIndexes.has(message.originalIndex) ? "true" : "false"}"`}>
             ${window.DokeChatMenu.triggerMarkup()}
             <div class="message-bubble__meta">
@@ -3735,8 +3735,16 @@
       if (imageInput) imageInput.value = "";
     };
 
+    // A mensagem respondida fica marcada na conversa enquanto a resposta está pendente.
+    const markReplyTarget = () => {
+      threadBody?.querySelectorAll(".message-row.is-reply-target").forEach((row) => row.classList.remove("is-reply-target"));
+      const index = replyToMessage ? conversations[activeId]?.messages?.indexOf(replyToMessage) : -1;
+      if (index >= 0) threadBody?.querySelector(`.message-row[data-message-index="${index}"]`)?.classList.add("is-reply-target");
+    };
+
     const clearReplyPreview = () => {
       replyToMessage = null;
+      markReplyTarget();
       replyPreview?.setAttribute("hidden", "");
       updateComposerDraftState();
       if (replyAuthor) replyAuthor.textContent = "Respondendo";
@@ -3745,6 +3753,7 @@
 
     const setReplyPreview = (message) => {
       replyToMessage = message;
+      markReplyTarget();
       if (replyAuthor) replyAuthor.textContent = `Respondendo a ${message.author}`;
       if (replyText) replyText.textContent = String(message.text || "").slice(0, 72);
       replyPreview?.removeAttribute("hidden");
