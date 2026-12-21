@@ -29,6 +29,7 @@
   var lastRemoteError = null;
   var walletLoadPromise = null;
   var paymentsLoadPromise = null;
+  var paymentReadsByActor = new Map();
 
   function clone(value) {
     if (value == null) return value;
@@ -466,9 +467,10 @@
     var client = getSupabaseClient();
     if (!client) return Promise.resolve(localPayments.readLocal());
     if (paymentsLoadPromise && !options.fresh) return paymentsLoadPromise;
-    paymentsLoadPromise = getCurrentSupabaseUser(client).then(function (user) {
+    var pending = getCurrentSupabaseUser(client).then(function (user) {
       if (!user || !isUuid(user.id)) return localPayments.readLocal();
-      return client.from(PAYMENTS_TABLE).select('*').order('created_at', { ascending: false }).then(function (result) {
+      if (options.sharePending && paymentReadsByActor.has(user.id)) return paymentReadsByActor.get(user.id);
+      var read = client.from(PAYMENTS_TABLE).select('*').order('created_at', { ascending: false }).then(function (result) {
         if (result.error) throw result.error;
         var remote = (result.data || []).map(mapRemotePayment);
         var local = localPayments.readLocal().filter(function (item) {
@@ -478,17 +480,26 @@
         setProviderState('supabase');
         return localPayments.readLocal();
       });
+      if (options.sharePending) {
+        paymentReadsByActor.set(user.id, read);
+        var clear = function () {
+          if (paymentReadsByActor.get(user.id) === read) paymentReadsByActor.delete(user.id);
+        };
+        read.then(clear, clear);
+      }
+      return read;
     }).catch(function (error) {
       warnRemote(error, 'leitura dos pagamentos');
       return localPayments.readLocal();
     }).then(function (items) {
-      paymentsLoadPromise = null;
+      if (paymentsLoadPromise === pending) paymentsLoadPromise = null;
       return items;
     }, function (error) {
-      paymentsLoadPromise = null;
+      if (paymentsLoadPromise === pending) paymentsLoadPromise = null;
       throw error;
     });
-    return paymentsLoadPromise;
+    paymentsLoadPromise = pending;
+    return pending;
   }
 
   function fallbackWalletAction(method, payload, error) {
