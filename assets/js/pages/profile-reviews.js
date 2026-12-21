@@ -13,7 +13,7 @@
 
   const summaryHtml = (data) => {
     const skills = Object.entries(SKILLS).filter(([key]) => data.criteria[key]).map(([key, label]) => (
-      `<li data-skill="${key}"><span><i class="doke-skill-icon" aria-hidden="true"></i>${label}</span><progress max="5" value="${Number(data.criteria[key])}" aria-label="${label}"></progress><strong>${decimal(data.criteria[key])}</strong></li>`
+      `<li data-skill="${key}"><span><i class="doke-skill-icon" aria-hidden="true"></i>${label}</span><strong>${decimal(data.criteria[key])}</strong></li>`
     )).join('');
     const tags = data.tags.map((item) => `<li>${escapeHtml(item.tag)} <strong>${Number(item.count)}</strong></li>`).join('');
     return `<div class="profile-reviews-summary">
@@ -24,8 +24,6 @@
   };
 
   const itemHtml = (item) => {
-    const rated = Object.entries(SKILLS).filter(([key]) => item.criteria?.[key]);
-    const skills = rated.map(([key, label]) => `<li data-skill="${key}"><i class="doke-skill-icon" aria-hidden="true"></i>${label} <strong>${Number(item.criteria[key])}</strong></li>`).join('');
     const notes = Object.entries(SKILLS).filter(([key]) => item.criteriaComments?.[key])
       .map(([key, label]) => `<p data-skill="${key}"><i class="doke-skill-icon" aria-hidden="true"></i><strong>${label}:</strong> ${escapeHtml(item.criteriaComments[key])}</p>`).join('');
     const tags = (item.tags || []).map((tag) => `<li>${escapeHtml(tag)}</li>`).join('');
@@ -34,14 +32,29 @@
       <header>
         <span class="profile-reviews-item__avatar" aria-hidden="true">${escapeHtml(item.author.replace('@', '').slice(0, 2).toUpperCase())}</span>
         <div class="profile-reviews-item__author"><strong>${escapeHtml(item.author)}</strong><span>Pedido verificado${!item.anonymous && item.serviceTitle ? ` em ${escapeHtml(item.serviceTitle)}` : ''}, <time>${escapeHtml(date)}</time></span></div>
-        ${starsHtml(item.rating)}
       </header>
+      ${starsHtml(item.rating)}
       ${item.comment ? `<p class="profile-reviews-item__text">${escapeHtml(item.comment)}</p>` : ''}
-      ${skills ? `<ul class="profile-reviews-item__skills">${skills}</ul>` : ''}
       ${notes ? `<div class="profile-reviews-item__notes">${notes}</div>` : ''}
       ${tags ? `<ul class="profile-reviews-tags">${tags}</ul>` : ''}
     </article>`;
   };
+
+  // Textos longos ficam em 4 linhas; o botão só existe quando o texto é cortado.
+  const addExpanders = (root) => root.querySelectorAll('.profile-reviews-item__text').forEach((text) => {
+    if (text.scrollHeight <= text.clientHeight + 1) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'profile-reviews-item__more';
+    button.textContent = 'Mostrar mais';
+    button.setAttribute('aria-expanded', 'false');
+    button.addEventListener('click', () => {
+      const open = text.classList.toggle('is-open');
+      button.textContent = open ? 'Mostrar menos' : 'Mostrar mais';
+      button.setAttribute('aria-expanded', String(open));
+    });
+    text.after(button);
+  });
 
   // A página informa o profissional em data-professional-id na seção.
   const show = async (target) => {
@@ -62,6 +75,7 @@
     if (counter) counter.textContent = total(data.count);
     if (data.count) {
       (section.querySelector('.doke-reviews-panel') || section).insertAdjacentHTML('beforeend', `<div data-profile-reviews><div class="profile-reviews">${summaryHtml(data)}<div class="profile-reviews-list">${data.items.map(itemHtml).join('')}</div></div></div>`);
+      addExpanders(section);
     }
   };
 

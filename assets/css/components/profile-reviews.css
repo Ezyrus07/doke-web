@@ -12,7 +12,7 @@
 .profile-reviews {
   display: grid;
   align-items: start;
-  gap: 10px;
+  gap: 24px;
 }
 
 [data-profile-reviews] ul,
@@ -36,8 +36,8 @@ body.profile-page-shell [data-profile-reviews] {
 
 .profile-reviews-summary {
   display: grid;
-  gap: 12px;
-  padding: 20px 22px;
+  gap: 20px;
+  padding: 24px 28px;
   border-radius: var(--review-radius);
   background: var(--review-surface);
 }
@@ -45,16 +45,17 @@ body.profile-page-shell [data-profile-reviews] {
 .profile-reviews-summary__score {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
 }
 
 .profile-reviews-summary__score > strong {
-  font-size: 2.4rem;
+  font-size: 2.8rem;
   line-height: 1;
 }
 
 .profile-reviews-summary__score > div {
   display: grid;
+  gap: 2px;
 }
 
 .profile-reviews-summary__score small {
@@ -62,45 +63,29 @@ body.profile-page-shell [data-profile-reviews] {
   font-size: 0.8rem;
 }
 
+/* Habilidades: nota grande com o nome em cima, lado a lado. */
 [data-profile-reviews] .profile-reviews-summary__skills {
   display: grid;
-  gap: 6px;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 16px;
 }
 
 .profile-reviews-summary__skills li {
   display: grid;
-  grid-template-columns: minmax(0, 126px) minmax(0, 1fr) 1.75rem;
-  align-items: center;
-  gap: 10px;
+  gap: 4px;
   font-size: 0.82rem;
 }
 
+.profile-reviews-summary__skills li > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #46627f;
+}
+
 .profile-reviews-summary__skills strong {
-  text-align: end;
-}
-
-.profile-reviews-summary__skills progress {
-  appearance: none;
-  inline-size: 100%;
-  block-size: 6px;
-  overflow: hidden;
-  border: 0;
-  border-radius: 999px;
-  background: #dbe6f1;
-}
-
-.profile-reviews-summary__skills progress::-webkit-progress-bar {
-  background: #dbe6f1;
-}
-
-.profile-reviews-summary__skills progress::-webkit-progress-value {
-  border-radius: 999px;
-  background: var(--review-skill);
-}
-
-.profile-reviews-summary__skills progress::-moz-progress-bar {
-  border-radius: 999px;
-  background: var(--review-skill);
+  font-size: 1.25rem;
+  line-height: 1.1;
 }
 
 [data-profile-reviews] .profile-reviews-tags {
@@ -118,79 +103,83 @@ body.profile-page-shell [data-profile-reviews] {
   font-weight: 600;
 }
 
+/* Lista sem cartões: cada avaliação é um bloco solto sobre o fundo da página. */
 .profile-reviews-list {
   display: grid;
-  gap: 8px;
+  gap: 28px 56px;
   min-inline-size: 0;
+  padding-inline: 8px;
 }
 
 .profile-reviews-item {
   display: grid;
+  align-content: start;
   gap: 8px;
   min-inline-size: 0;
-  padding: 16px 22px;
-  border-radius: var(--review-radius);
-  background: var(--review-surface);
   overflow-wrap: anywhere;
 }
 
 .profile-reviews-item header {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .profile-reviews-item__avatar {
   display: grid;
   place-items: center;
-  inline-size: 34px;
-  block-size: 34px;
+  inline-size: 40px;
+  block-size: 40px;
   border-radius: 50%;
   background: #e3f5ef;
   color: #0f7a5e;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 700;
 }
 
 .profile-reviews-item__author {
   display: grid;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   line-height: 1.35;
 }
 
 .profile-reviews-item__author span {
   color: #5a7795;
-  font-size: 0.75rem;
+  font-size: 0.78rem;
 }
 
-.profile-reviews-item header > .profile-reviews-stars {
-  align-self: start;
-  font-size: 0.85rem;
+.profile-reviews-item > .profile-reviews-stars {
+  font-size: 0.8rem;
   letter-spacing: 1px;
 }
 
 [data-profile-reviews] .profile-reviews-item__text {
-  font-size: 0.9rem;
-  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  overflow: hidden;
+  font-size: 0.92rem;
+  line-height: 1.55;
 }
 
-[data-profile-reviews] .profile-reviews-item__skills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  font-size: 0.76rem;
-  color: #46627f;
+[data-profile-reviews] .profile-reviews-item__text.is-open {
+  display: block;
+  overflow: visible;
 }
 
-.profile-reviews-item__skills li {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.profile-reviews-item__skills .doke-skill-icon {
-  margin-inline-end: 0;
+.profile-reviews-item__more {
+  justify-self: start;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: #12314f;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .profile-reviews-item__notes {
@@ -207,7 +196,17 @@ body.profile-page-shell [data-profile-reviews] {
 }
 
 @container (min-width: 760px) {
-  .profile-reviews {
-    grid-template-columns: 290px minmax(0, 1fr);
+  .profile-reviews-summary {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 20px 48px;
+  }
+
+  .profile-reviews-summary .profile-reviews-tags {
+    grid-column: 1 / -1;
+  }
+
+  .profile-reviews-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
