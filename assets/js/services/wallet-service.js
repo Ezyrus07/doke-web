@@ -949,8 +949,14 @@
       auditSecurity('open_dispute_denied', 'denied', { actor: actor, resourceId: payload.orderId || payload.transactionId || '', reason: 'client_or_support_required' });
       return Promise.reject(new Error('Use uma conta de cliente para abrir contestação.'));
     }
-    if (shouldUseWalletApi()) return walletBoundaryCreate('disputes', Object.assign({}, payload, { actorId: actor.id || '', actorRole: actor.role || 'guest' }))
-      .then(function (response) { return response && response.data || response; });
+    if (shouldUseWalletApi()) {
+      var requestMeta = Object.assign({ idempotencyKey: 'open-dispute:' + orderId }, payload.__requestMeta);
+      return walletBoundaryCreate('disputes', Object.assign({}, payload, {
+        actorId: actor.id,
+        actorRole: actor.role,
+        __requestMeta: requestMeta
+      })).then(function (response) { return response && response.data || response; });
+    }
     if (!canSimulateOrderDisputes()) return Promise.reject(new Error('O serviço de contestação do pedido está indisponível.'));
 
     var repository = getRepository();

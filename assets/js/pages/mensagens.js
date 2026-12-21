@@ -172,7 +172,7 @@
   const getConversationDisputePresentation = (conversation) => {
     const dispute = getWalletDisputeForConversation(conversation);
     const explicit = conversation?.order?.disputeStatus || conversation?.disputeStatus || "";
-    const status = normalizeStatusToken(dispute?.status || explicit);
+    const status = normalizeStatusToken(dispute?.status || explicit || (getOrderStatus(conversation) === "disputed" ? "open" : ""));
     if (!status) return null;
 
     if (status === "resolvida_profissional") {
