@@ -35,7 +35,6 @@
   };
 
   const SKILLS = [['qualidade', 'Qualidade'], ['pontualidade', 'Pontualidade'], ['comunicacao', 'Comunicação'], ['organizacao', 'Organização']];
-  const TAGS = ['Pontual', 'Bom atendimento', 'Bom acabamento', 'Recomendo'];
   const SCORE_LABELS = ['', 'Ruim', 'Regular', 'Bom', 'Muito bom', 'Excelente'];
 
   const stars = (name, legend, modifier = '', icon = '') => {
@@ -55,18 +54,13 @@
     return error ? [] : data || [];
   };
 
-  const formBody = (communities) => `<div class="doke-chat-dialog__columns"><div>${stars('rating', 'Nota geral')}
-    <p class="doke-chat-dialog__empty" data-review-score-label aria-live="polite">Toque nas estrelas para avaliar</p>
-    <p class="doke-chat-dialog__section">Habilidades (opcional)</p>
-    ${SKILLS.map(([key, label]) => `<div class="doke-chat-dialog__skill" data-skill="${key}">${stars(key, label, ' doke-chat-dialog__stars--row', '<span class="doke-skill-icon" aria-hidden="true"></span>')}<details><summary>Comentar ${label.toLowerCase()}</summary><input class="doke-input" type="text" maxlength="300" data-review-note="${key}" aria-label="Comentário sobre ${label.toLowerCase()}"></details></div>`).join('')}
-    </div><div>
-    <div class="doke-chat-dialog__chips" role="group" aria-label="O que se destacou">${TAGS.map((tag) => (
-      `<label class="doke-chat-dialog__chip"><input type="checkbox" name="doke-review-tag" value="${tag}"><span>${tag}</span></label>`
-    )).join('')}</div>
+  const skillFields = () => SKILLS.map(([key, label]) => `<div class="doke-chat-dialog__skill" data-skill="${key}">${stars(key, label, ' doke-chat-dialog__stars--row', '<span class="doke-skill-icon" aria-hidden="true"></span>')}<details><summary>Comentar ${label.toLowerCase()}</summary><input class="doke-input" type="text" maxlength="300" data-review-note="${key}" aria-label="Comentário sobre ${label.toLowerCase()}"></details></div>`).join('');
+
+  const commentFields = (communities) => `
     <textarea class="doke-chat-dialog__text" rows="3" maxlength="1000" aria-label="Comentário (opcional)" placeholder="Como foi sua experiência? (opcional)"></textarea>
     <label class="doke-chat-dialog__anonymous"><span><strong>Avaliar como anônimo</strong><small>Seu nome e o serviço não aparecem</small></span><span class="doke-switch"><input type="checkbox" data-review-anonymous><span></span></span></label>
     ${neighborFields(communities)}
-    <p class="doke-chat-dialog__empty">Depois de enviada, não dá para editar.</p></div></div>`;
+    <p class="doke-chat-dialog__empty">Depois de enviada, não dá para editar.</p>`;
 
   const score = (dialog, name) => Number(dialog.querySelector(`input[name="doke-review-${name}"]:checked`)?.value) || 0;
 
@@ -81,7 +75,6 @@
       rating: form.rating,
       comment: form.comment || null,
       ...(Object.keys(form.criteria).length ? { criteria: form.criteria } : {}),
-      ...(form.tags.length ? { tags: form.tags } : {}),
       ...(Object.keys(form.criteriaComments).length ? { criteria_comments: form.criteriaComments } : {}),
       ...(form.anonymous ? { anonymous: true } : {}),
       status: 'published'
@@ -95,41 +88,59 @@
   };
 
   // Abre a janela, grava e confirma na tela. Resolve com { rating, orderId } ou null se a pessoa fechar.
-  const ask = async (orderRef) => {
+  const ask = async (orderRef, { administrative = false } = {}) => {
     if (!window.DokeChatDialog || !client()) return null;
-    const communities = await neighborCommunities().catch(() => []);
-    const pending = window.DokeChatDialog.open({
-      title: 'Avaliar o serviço',
+    const rating = await window.DokeChatDialog.open({
+      title: administrative ? 'Como foi sua experiência?' : 'Como foi o serviço?',
+      confirmText: 'Continuar',
+      cancelText: 'Avaliar depois',
+      bodyHtml: `${stars('rating', 'Nota geral')}<p class="doke-chat-dialog__empty" data-review-score-label aria-live="polite">Toque nas estrelas para avaliar</p>`,
+      collect: (dialog) => score(dialog, 'rating'),
+      onMount: (dialog) => {
+        const confirm = dialog.querySelector('[data-dialog-confirm]');
+        confirm.disabled = true;
+        dialog.addEventListener('change', () => {
+          const value = score(dialog, 'rating');
+          confirm.disabled = !value;
+          if (value) dialog.querySelector('[data-review-score-label]').textContent = SCORE_LABELS[value];
+        });
+      }
+    });
+    if (!rating) return null;
+    const details = await window.DokeChatDialog.open({
+      title: 'O que você conseguiu avaliar?',
+      confirmText: 'Continuar',
+      cancelText: 'Avaliar depois',
+      bodyHtml: `<p class="doke-chat-dialog__empty">Se quiser, avalie só as habilidades que pôde observar.</p>${skillFields()}
+        <button class="doke-btn doke-btn--ghost" type="button" data-dialog-option="skip">Pular esta etapa</button>`,
+      collect: (dialog) => ({
+        criteria: Object.fromEntries(SKILLS.map(([key]) => [key, score(dialog, key)]).filter(([, value]) => value)),
+        criteriaComments: Object.fromEntries(Array.from(dialog.querySelectorAll('[data-review-note]'), (input) => [input.dataset.reviewNote, input.value.trim()]).filter(([, value]) => value))
+      })
+    });
+    if (!details) return null;
+    const communities = administrative ? [] : await neighborCommunities().catch(() => []);
+    const sent = await window.DokeChatDialog.open({
+      title: 'Quer acrescentar um comentário?',
       confirmText: 'Enviar avaliação',
-      cancelText: 'Agora não',
-      size: 'detail',
-      bodyHtml: formBody(communities),
+      cancelText: 'Avaliar depois',
+      bodyHtml: commentFields(communities),
       busyText: 'Enviando...',
       errorText: 'Não foi possível enviar a avaliação. Confira a internet e tente novamente.',
       submit: (form) => save(orderRef, form),
       collect: (dialog) => ({
-        rating: score(dialog, 'rating'),
-        criteria: Object.fromEntries(SKILLS.map(([key]) => [key, score(dialog, key)]).filter(([, value]) => value)),
-        tags: Array.from(dialog.querySelectorAll('input[name="doke-review-tag"]:checked'), (input) => input.value),
+        rating,
+        criteria: details.criteria || {},
+        criteriaComments: details.criteriaComments || {},
         comment: dialog.querySelector('textarea').value.trim(),
-        criteriaComments: Object.fromEntries(Array.from(dialog.querySelectorAll('[data-review-note]'), (input) => [input.dataset.reviewNote, input.value.trim()]).filter(([, value]) => value)),
         anonymous: dialog.querySelector('[data-review-anonymous]').checked,
         neighbors: Array.from(dialog.querySelectorAll('input[name="doke-review-neighbor"]:checked'), (input) => input.value)
+      }),
+      onMount: (dialog) => dialog.addEventListener('change', () => {
+        const anonymous = dialog.querySelector('[data-review-anonymous]').checked;
+        dialog.querySelectorAll('[data-review-neighbor]').forEach((node) => { node.hidden = anonymous; });
       })
     });
-    // O envio só é liberado depois de escolher a nota geral.
-    const dialog = document.querySelector('[data-doke-chat-dialog]');
-    dialog.querySelector('.doke-chat-dialog__panel').classList.add('doke-chat-dialog__panel--review');
-    const confirm = dialog.querySelector('[data-dialog-confirm]');
-    confirm.disabled = true;
-    dialog.addEventListener('change', () => {
-      const anonymous = dialog.querySelector('[data-review-anonymous]')?.checked;
-      dialog.querySelectorAll('[data-review-neighbor]').forEach((node) => { node.hidden = !!anonymous; });
-      const rating = score(dialog, 'rating');
-      if (!confirm.hasAttribute('aria-busy')) confirm.disabled = !rating;
-      if (rating) dialog.querySelector('[data-review-score-label]').textContent = SCORE_LABELS[rating];
-    });
-    const sent = await pending;
     if (sent) {
       window.DokeChatDialog.open({
         title: 'Avaliação enviada',
