@@ -861,6 +861,8 @@
       group: hasOrderContext ? "orders" : conversation?.group || "contacts",
       orderId: conversation?.orderId || order.id || "",
       orderLink: conversation?.orderLink,
+      createdAt: conversation?.createdAt || "",
+      lastMessageAt: conversation?.lastMessageAt || "",
       serviceId: conversation?.serviceId || order.serviceId || "",
       order: Object.assign({}, order, {
         id: conversation?.orderId || order.id || "",
@@ -1027,7 +1029,7 @@
   const getConversationActivity = (conversation) => {
     if (!conversation) return 0;
     return (conversation.messages || []).reduce((latest, message) =>
-      (message.deliveryState || !message.createdAt ? latest : Math.max(latest, Date.parse(message.createdAt) || 0)),
+      ((message.deliveryState && message.deliveryState !== "confirmed") || !message.createdAt ? latest : Math.max(latest, Date.parse(message.createdAt) || 0)),
     Math.max(Date.parse(conversation.lastMessageAt) || 0, Date.parse(conversation.createdAt) || 0));
   };
   const getConversationActivityLabel = (conversation) => {
