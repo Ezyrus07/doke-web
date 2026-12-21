@@ -72,3 +72,5 @@ Consultas somente leitura ao histórico e aos catálogos do projeto zwkczgewzbso
 - **Conteúdo dos anexos.** Continua sem certificação de validação binária. O staging confirma bucket privado, 5 MB e lista declarada de JPEG, PNG e WEBP. A revisão de catálogo não comprova que os bytes são decodificados.
 
 Veredito local condicionado. Os fluxos registrados ficaram validados no alcance descrito, com conteúdo binário dos anexos em aberto. O lote ainda não reúne evidência suficiente para certificação integral. As alterações preexistentes foram preservadas. Nenhum CSS foi modificado, nenhum arquivo foi removido e não houve push, publicação ou escrita no staging.
+
+Na sequência com aprovação explícita da nova versão, a interface confirmou a aprovação e apresentou o estado “Aguardando cobrança”. Esse cenário não percorreu uma nova cobrança por PIX. O PIX da primeira proposta e o pagamento da proposta substituta no banco continuam sendo evidências distintas.
