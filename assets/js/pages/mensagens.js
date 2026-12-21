@@ -1710,6 +1710,7 @@
       document.documentElement.classList.toggle("messages-thread-is-open", open);
       document.body.classList.toggle("chat-room-mobile-open", mobileOpen);
       document.documentElement.classList.toggle("chat-room-mobile-open", mobileOpen);
+      document.documentElement.removeAttribute("data-messages-direct-thread");
     };
     const normalize = (value) => String(value || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
     const getLatestChargeMessage = (conversationId) => getActualChargeMessage(conversations[conversationId]);
@@ -6015,9 +6016,7 @@
       });
     });
 
-    if (isCompactThreadViewport()) {
-      setCompactThreadOpen(false);
-    }
+    setCompactThreadOpen(Boolean(requestedOrderId || requestedConversationId));
 
     window.DokeMessagesInitTask = Promise.resolve(accessTask).catch((error) => {
       showMessagesInitializationError(root, error, hydration);

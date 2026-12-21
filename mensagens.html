@@ -15,7 +15,12 @@
   <link rel="stylesheet" href="assets/css/components/search/workspace-search.css?v=20261204-workspace-anatomy-v1">
 
 
-<script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
+<script>
+document.documentElement.classList.add("doke-mobile-shell-pending");
+if (["conversation", "order", "orderId", "pedido"].some((key) => new URLSearchParams(location.search).get(key))) {
+  document.documentElement.setAttribute("data-messages-direct-thread", "");
+}
+</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3" defer></script>
   <script src="assets/js/ui/system-dialog.js?v=20261216-comentarios-v1" defer></script>
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
