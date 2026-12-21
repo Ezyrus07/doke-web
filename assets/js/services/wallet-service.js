@@ -184,6 +184,9 @@
     var security = getSecurity();
     actor = actor || getCurrentUser() || {};
     if (security && typeof security.assertAdminAction === 'function') return security.assertAdminAction(action, payload || {}, actor);
+    if (action === 'resolve_dispute' && normalizeText(actor.role || actor.type).toLowerCase() !== 'admin') {
+      throw new Error('Somente administradores podem decidir contestações.');
+    }
     if (!canAccessAdmin(actor)) throw new Error('Ação restrita ao suporte Kontrat.');
     return true;
   }

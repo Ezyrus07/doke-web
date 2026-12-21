@@ -65,7 +65,7 @@
       "name": "disputes.release",
       "method": "POST",
       "path": "/admin/disputes/:id/release",
-      "allowedRoles": ["support", "admin"],
+      "allowedRoles": ["admin"],
       "scope": "internal_operator",
       "idempotencyRequired": true,
       "auditRequired": true
@@ -74,7 +74,7 @@
       "name": "disputes.refund",
       "method": "POST",
       "path": "/admin/disputes/:id/refund",
-      "allowedRoles": ["support", "admin"],
+      "allowedRoles": ["admin"],
       "scope": "internal_operator",
       "idempotencyRequired": true,
       "auditRequired": true

@@ -21,7 +21,6 @@ function createStagingRuntimeConfig(input) {
     readEnv(env, 'DOKE_SUPABASE_SECRET_KEY') ||
     readEnv(env, 'SUPABASE_SERVICE_ROLE_KEY') ||
     readEnv(env, 'DOKE_SUPABASE_SERVICE_ROLE_KEY');
-  const enableServiceRole = source.enableServiceRole === true || normalizeBoolean(readEnv(env, 'DOKE_ENABLE_SERVICE_ROLE'));
   const experimentalPreview = readEnv(env, 'DOKE_ENVIRONMENT') === 'staging'
     && readEnv(env, 'VERCEL_ENV') === 'preview'
     && readEnv(env, 'VERCEL_GIT_COMMIT_REF') === 'codex/kontrat-integration-001-experimental-local';
@@ -31,6 +30,10 @@ function createStagingRuntimeConfig(input) {
     && experimentalPreview;
   const enableMessagingServiceRole = normalizeBoolean(readEnv(env, 'DOKE_ENABLE_MESSAGING_SERVICE_ROLE'))
     && experimentalPreview;
+  const enableDisputeServiceRole = normalizeBoolean(readEnv(env, 'DOKE_ENABLE_DISPUTE_SERVICE_ROLE'))
+    && experimentalPreview;
+  const enableServiceRole = !enableDisputeServiceRole &&
+    (source.enableServiceRole === true || normalizeBoolean(readEnv(env, 'DOKE_ENABLE_SERVICE_ROLE')));
 
   return Object.freeze({
     runtime: 'staging',
@@ -44,8 +47,7 @@ function createStagingRuntimeConfig(input) {
     hasOrderCreateServiceClientConfig: Boolean(supabaseUrl && serviceApiKey && enableOrderCreateServiceRole),
     hasOrderDecisionServiceClientConfig: Boolean(supabaseUrl && serviceApiKey && enableOrderDecisionServiceRole),
     hasMessagingServiceClientConfig: Boolean(supabaseUrl && serviceApiKey && enableMessagingServiceRole),
-    hasDisputeServiceClientConfig: Boolean(supabaseUrl && serviceApiKey && experimentalPreview &&
-      normalizeBoolean(readEnv(env, 'DOKE_ENABLE_DISPUTE_SERVICE_ROLE'))),
+    hasDisputeServiceClientConfig: Boolean(supabaseUrl && serviceApiKey && enableDisputeServiceRole),
     allowNetwork: source.allowNetwork === true || normalizeBoolean(readEnv(env, 'DOKE_ENABLE_STAGING_API'))
   });
 }

@@ -389,7 +389,7 @@
     var amount = total ? formatCurrency(total) : '—';
     var conversationUrl = dispute.conversationId ? 'mensagens.html?conversation=' + encodeURIComponent(dispute.conversationId) : 'mensagens.html';
     var orderUrl = dispute.orderId ? 'pedidos.html?order=' + encodeURIComponent(dispute.orderId) : 'pedidos.html';
-    var canResolve = isActiveDispute(dispute);
+    var canResolve = isActiveDispute(dispute) && canDecideDispute();
     var receipt = receiptUrl(transaction);
 
     return [
@@ -877,8 +877,12 @@
     if (withdrawReasonInput) withdrawReasonInput.focus({ preventScroll: true });
   }
 
+  function canDecideDispute() {
+    return window.Doke?.permissions?.canResolveDispute?.(getCurrentUser()) === true;
+  }
+
   function openDisputeModal(button) {
-    if (!button || !withdrawModal || !canUseAdmin()) return;
+    if (!button || !withdrawModal || !canDecideDispute()) return;
     var disputeId = clean(button.dataset.disputeId);
     var resolution = clean(button.dataset.adminDisputeResolve);
     if (!disputeId || !resolution) return;

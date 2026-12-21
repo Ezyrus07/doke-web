@@ -544,7 +544,7 @@ async function refundDispute(context, actor, disputeId, idempotencyKey) {
 
 async function resolveDispute(context, actor, disputeId, resolution, idempotencyKey) {
   const safeActor = requireActor(actor);
-  if (safeActor.role !== 'support' && safeActor.role !== 'admin') throw forbidden('Only support or admin can resolve disputes.');
+  if (safeActor.role !== 'admin') throw forbidden('Only an administrator can resolve disputes.');
   const supabase = chooseWalletSupabase(context, safeActor);
   const reason = sanitizeText(context.body && (context.body.reason || context.body.note), 500);
   if (!reason) throw badRequest('A justificativa da decisão é obrigatória.');

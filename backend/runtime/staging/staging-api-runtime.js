@@ -10,8 +10,8 @@ const { createStagingRuntimeConfig, assertStagingRuntimeConfig } = require('./st
 const DISPUTE_SERVICE_ROUTES = new Map([
   ['disputes.open', ['client']],
   ['disputes.respond', ['professional']],
-  ['disputes.release', ['support', 'admin']],
-  ['disputes.refund', ['support', 'admin']],
+  ['disputes.release', ['admin']],
+  ['disputes.refund', ['admin']],
   ['disputes.list', ['support', 'admin']],
   ['wallet.transactions', ['support', 'admin']],
   ['auditEvents.list', ['support', 'admin']]

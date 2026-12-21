@@ -34,10 +34,26 @@ test('the admin resolves through the atomic financial command with a reason', as
   assert.equal(calls[0].name, 'resolve_wallet_dispute_internal');
   assert.equal(calls[0].args.p_reason, 'Evidências conferidas');
   await assert.rejects(wallet.refundDispute({ ...context, body: {} }, { id: 'admin-1', role: 'admin' }, 'dispute-1'), /justificativa/);
-  await assert.rejects(wallet.refundDispute(context, { id: 'client-1', role: 'client' }, 'dispute-1'), /Only support or admin/);
+  for (const role of ['client', 'professional', 'support']) {
+    for (const decide of [wallet.refundDispute, wallet.releaseDispute]) {
+      await assert.rejects(decide(context, { id: role + '-1', role }, 'dispute-1'), { status: 403 });
+    }
+  }
   assert.equal(calls.length, 1);
 });
 
+test('support can access the panel and audit without gaining financial decision authority', () => {
+  const window = {};
+  vm.runInNewContext(fs.readFileSync('assets/js/core/permissions.js', 'utf8'), { window });
+  const permissions = window.Doke.permissions;
+  const support = { id: 'support-1', role: 'support' };
+  const admin = { id: 'admin-1', role: 'admin' };
+  assert.equal(permissions.canAccessAdmin(support), true);
+  assert.equal(permissions.canResolveDispute(support), false);
+  assert.equal(permissions.assertAdminAction('view_audit_events', {}, support), true);
+  assert.throws(() => permissions.assertAdminAction('resolve_dispute', {}, support));
+  assert.equal(permissions.canResolveDispute(admin), true);
+});
 
 test('a client opens a dispute through the payment-validated command', async () => {
   const orderId = '11111111-1111-4111-8111-111111111111';

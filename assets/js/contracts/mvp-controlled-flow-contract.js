@@ -34,8 +34,8 @@
       denied: Object.freeze(['resolve_dispute', 'resolve_withdrawal', 'read_client_private_wallet', 'view_admin_queue'])
     }),
     support: Object.freeze({
-      allowed: Object.freeze(['view_support_queue', 'resolve_dispute', 'resolve_withdrawal', 'view_audit_events']),
-      denied: Object.freeze(['edit_user_bank_account_without_request'])
+      allowed: Object.freeze(['view_support_queue', 'resolve_withdrawal', 'view_audit_events']),
+      denied: Object.freeze(['resolve_dispute', 'edit_user_bank_account_without_request'])
     }),
     admin: Object.freeze({
       allowed: Object.freeze(['*']),

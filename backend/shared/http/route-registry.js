@@ -71,8 +71,8 @@ const ROUTES = Object.freeze([
   route('disputes.list', 'GET', '/disputes', 'wallet', 'listDisputes', ['client', 'professional', 'support', 'admin'], 'dispute_participant_or_support', false, false),
   route('disputes.open', 'POST', '/disputes', 'wallet', 'openDispute', ['client'], 'order_client', true, true),
   route('disputes.respond', 'POST', '/disputes/:id/respond', 'wallet', 'respondDispute', ['professional'], 'dispute_professional', true, true),
-  route('disputes.release', 'POST', '/admin/disputes/:id/release', 'admin', 'releaseDispute', ['support', 'admin'], 'internal_operator', true, true, true),
-  route('disputes.refund', 'POST', '/admin/disputes/:id/refund', 'admin', 'refundDispute', ['support', 'admin'], 'internal_operator', true, true, true),
+  route('disputes.release', 'POST', '/admin/disputes/:id/release', 'admin', 'releaseDispute', ['admin'], 'internal_operator', true, true, true),
+  route('disputes.refund', 'POST', '/admin/disputes/:id/refund', 'admin', 'refundDispute', ['admin'], 'internal_operator', true, true, true),
   route('receipts.list', 'GET', '/receipts', 'wallet', 'listReceipts', ['client', 'professional', 'support', 'admin'], 'receipt_owner_or_support', false, false),
   route('receipts.get', 'GET', '/receipts/:id', 'wallet', 'getReceipt', ['client', 'professional', 'support', 'admin'], 'receipt_owner_or_support', false, false),
   route('auditEvents.list', 'GET', '/admin/audit-events', 'admin', 'listAuditEvents', ['support', 'admin'], 'internal_operator', false, false, true)

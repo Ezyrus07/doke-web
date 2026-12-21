@@ -116,9 +116,9 @@ for (const route of listRoutes()) {
     const eligible = actor.status === 'active' && (
       (route.name === 'disputes.open' && actor.role === 'client') ||
       (route.name === 'disputes.respond' && actor.role === 'professional') ||
-      (['support', 'admin'].includes(actor.role) && [
-        'disputes.release', 'disputes.refund', 'disputes.list', 'wallet.transactions', 'auditEvents.list'
-      ].includes(route.name))
+      (actor.role === 'admin' && ['disputes.release', 'disputes.refund'].includes(route.name)) ||
+      (['support', 'admin'].includes(actor.role) &&
+        ['disputes.list', 'wallet.transactions', 'auditEvents.list'].includes(route.name))
     );
     assert.equal(Boolean(runtime(disputeFlag).api.createServiceSupabaseClient(route, actor)), eligible, route.name + ':' + actor.role);
   }
@@ -127,3 +127,9 @@ const refund = listRoutes().find(item => item.name === 'disputes.refund');
 for (const overrides of [{}, { ...disputeFlag, VERCEL_ENV: 'production' }, { ...disputeFlag, VERCEL_GIT_COMMIT_REF: 'other' }]) {
   assert.equal(runtime(overrides).api.createServiceSupabaseClient(refund, operator), null);
 }
+const conflicting = runtime({ ...disputeFlag, DOKE_ENABLE_SERVICE_ROLE: '1' }).api;
+assert.equal(conflicting.config.enableServiceRole, false);
+assert.equal(conflicting.config.hasServiceClientConfig, false);
+assert.equal(conflicting.createServiceSupabaseClient(refund, { ...operator, role: 'support' }), null);
+assert.equal(conflicting.createServiceSupabaseClient(refund, operator).key, 'service-test');
+assert.equal(conflicting.createServiceSupabaseClient(listRoutes().find(item => item.name === 'withdrawals.approve'), operator), null);
