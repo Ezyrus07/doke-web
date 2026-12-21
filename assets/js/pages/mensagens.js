@@ -300,7 +300,8 @@
         kicker: "Recibo de aprovação", text: "A aprovação desta versão foi registrada.",
         details: [`Versão ${decision.budgetId.slice(0, 8)}`, when].filter(Boolean),
         note: "A aprovação não confirma pagamento.",
-        actionHtml: "", passive: true
+        actionHtml: professionalView ? "" : '<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-pay-approved-quote>Pagar proposta</button>',
+        passive: professionalView
       };
     }
 
@@ -5222,6 +5223,15 @@
       if (event.target.closest("[data-message-review]")) {
         event.preventDefault();
         reviewOrder(conversations[activeId]?.order?.id || conversations[activeId]?.orderId);
+        return;
+      }
+
+      const payApprovedQuoteButton = event.target.closest("[data-message-pay-approved-quote]");
+      if (payApprovedQuoteButton) {
+        event.preventDefault();
+        const message = conversations[activeId]?.messages?.[Number(bubble?.dataset.messageIndex ?? -1)];
+        const quote = message?.[VERIFIED_QUOTE];
+        if (quote?.approved && !quote.paid && quote.budgetId) openPaymentDialog(message, "quote");
         return;
       }
 
