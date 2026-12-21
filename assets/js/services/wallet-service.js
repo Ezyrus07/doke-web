@@ -228,6 +228,7 @@
   }
 
   function normalizeArrayPayload(payload, keys) {
+    if (payload && payload.data) payload = payload.data;
     if (Array.isArray(payload)) return payload.map(clone);
     keys = Array.isArray(keys) ? keys : [];
     for (var index = 0; index < keys.length; index += 1) {
@@ -235,7 +236,7 @@
       if (payload && Array.isArray(payload[key])) return payload[key].map(clone);
     }
     if (payload && Array.isArray(payload.items)) return payload.items.map(clone);
-    return [];
+    throw new Error('Resposta da Carteira inválida.');
   }
 
   function normalizeTransactionFromProvider(transaction) {
@@ -948,7 +949,8 @@
       auditSecurity('open_dispute_denied', 'denied', { actor: actor, resourceId: payload.orderId || payload.transactionId || '', reason: 'client_or_support_required' });
       return Promise.reject(new Error('Use uma conta de cliente para abrir contestação.'));
     }
-    if (shouldUseWalletApi()) return walletBoundaryCreate('disputes', Object.assign({}, payload, { actorId: actor.id || '', actorRole: actor.role || 'guest' }));
+    if (shouldUseWalletApi()) return walletBoundaryCreate('disputes', Object.assign({}, payload, { actorId: actor.id || '', actorRole: actor.role || 'guest' }))
+      .then(function (response) { return response && response.data || response; });
     if (!canSimulateOrderDisputes()) return Promise.reject(new Error('O serviço de contestação do pedido está indisponível.'));
 
     var repository = getRepository();
@@ -1023,7 +1025,7 @@
         id: payload.disputeId || payload.id || '',
         actorId: actor.id || '',
         actorRole: actor.role || 'guest'
-      }));
+      })).then(function (response) { return response && response.data || response; });
     }
 
     if (!canSimulateOrderDisputes()) return Promise.reject(new Error('O serviço de contestação do pedido está indisponível.'));
@@ -1089,7 +1091,7 @@
         id: payload.disputeId || payload.id || '',
         actorId: actor.id || '',
         actorRole: actor.role || 'guest'
-      }));
+      })).then(function (response) { return response && response.data || response; });
     }
 
     var repository = getRepository();

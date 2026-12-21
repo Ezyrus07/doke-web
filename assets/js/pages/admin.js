@@ -5,7 +5,7 @@
 
   var Doke = window.Doke || (window.Doke = {});
   var ADMIN_ROLES = ['admin', 'support'];
-  var ACTIVE_DISPUTE_STATUSES = ['contestacao_aberta', 'em_analise'];
+  var ACTIVE_DISPUTE_STATUSES = ['open', 'responded', 'under_review', 'contestacao_aberta', 'em_analise'];
   var root = document.querySelector('[data-admin-root]');
   var locked = document.querySelector('[data-admin-locked]');
   var dashboard = document.querySelector('[data-admin-dashboard]');
@@ -285,6 +285,9 @@
     var status = clean(value);
     if (status === 'em_analise') return 'Em análise';
     if (status === 'contestacao_aberta') return 'Em contestação';
+    if (status === 'open') return 'Nova contestação';
+    if (status === 'responded') return 'Resposta recebida';
+    if (status === 'released') return 'Repasse liberado';
     if (status === 'resolvida_profissional' || resolution === 'profissional') return 'Repasse liberado';
     if (status === 'resolvida_cliente' || status === 'reembolsado' || resolution === 'cliente') return 'Cliente reembolsado';
     if (status === 'held') return 'Em garantia';
@@ -301,9 +304,9 @@
 
   function statusClass(value, resolution) {
     var status = clean(value);
-    if (status === 'resolvida_profissional' || resolution === 'profissional' || status === 'available' || status === 'completed' || status === 'verified') return 'admin-status admin-status--success';
+    if (status === 'resolvida_profissional' || status === 'released' || resolution === 'profissional' || status === 'available' || status === 'completed' || status === 'verified') return 'admin-status admin-status--success';
     if (status === 'resolvida_cliente' || status === 'reembolsado' || resolution === 'cliente' || status === 'refunded' || status === 'declined' || status === 'rejected') return 'admin-status admin-status--danger';
-    if (status === 'contestacao_aberta' || status === 'em_analise' || status === 'held' || status === 'processing' || status === 'submitted' || status === 'under_review') return 'admin-status admin-status--warning';
+    if (status === 'open' || status === 'responded' || status === 'contestacao_aberta' || status === 'em_analise' || status === 'held' || status === 'processing' || status === 'submitted' || status === 'under_review') return 'admin-status admin-status--warning';
     return 'admin-status';
   }
 
@@ -330,8 +333,8 @@
 
   function renderDispute(dispute, transaction, order, total) {
     var title = clean(order && order.title) || clean(dispute.serviceTitle) || clean(transaction && transaction.title) || 'Pedido em análise';
-    var peer = clean(order && (order.clientName || order.customerName)) || clean(dispute.clientName) || 'Cliente Kontrat';
-    var pro = clean(order && (order.professionalName || order.companyName)) || clean(dispute.professionalName) || 'Profissional Kontrat';
+    var peer = clean(order && (order.clientName || order.customerName)) || clean(dispute.clientName) || clean(dispute.clientId) || 'Cliente não identificado';
+    var pro = clean(order && (order.professionalName || order.companyName)) || clean(dispute.professionalName) || clean(dispute.professionalId) || 'Profissional não identificado';
     var amount = total ? formatCurrency(total) : '—';
     var conversationUrl = dispute.conversationId ? 'mensagens.html?conversation=' + encodeURIComponent(dispute.conversationId) : 'mensagens.html';
     var orderUrl = dispute.orderId ? 'pedidos.html?order=' + encodeURIComponent(dispute.orderId) : 'pedidos.html';
@@ -345,7 +348,9 @@
           '<span class="' + statusClass(dispute.status, dispute.resolution) + '">' + escapeHtml(statusLabel(dispute.status, dispute.resolution)) + '</span>',
         '</div>',
         '<div class="admin-list-item__meta"><span>Cliente: <strong>' + escapeHtml(peer) + '</strong></span><span>Profissional: <strong>' + escapeHtml(pro) + '</strong></span></div>',
+        '<div class="admin-list-item__meta"><span>Pedido: <strong>' + escapeHtml(dispute.orderId || '—') + '</strong></span><span>Pagamento: <strong>' + escapeHtml(dispute.paymentId || '—') + '</strong></span></div>',
         '<div class="admin-list-item__row"><span>Valor: <strong>' + escapeHtml(amount) + '</strong></span><span>Atualizado: <strong>' + escapeHtml(formatDate(dispute.updatedAt || dispute.createdAt)) + '</strong></span></div>',
+        dispute.description ? '<p class="admin-list-item__copy">Relato: ' + escapeHtml(dispute.description) + '</p>' : '',
         '<p class="admin-list-item__copy">Resposta do profissional: ' + escapeHtml(clean(dispute.responseText || dispute.professionalResponse) || 'Ainda não enviada') + '</p>',
         '<div class="admin-list-item__actions">',
           '<a class="doke-btn doke-btn--ghost doke-btn--sm" href="' + escapeHtml(orderUrl) + '">Ver pedido</a>',
@@ -771,6 +776,8 @@
     withdrawModal.setAttribute('aria-hidden', 'true');
     withdrawModal.dataset.transactionId = '';
     withdrawModal.dataset.adminWithdrawAction = '';
+    withdrawModal.dataset.disputeId = '';
+    withdrawModal.dataset.adminDisputeResolve = '';
     if (withdrawReasonInput) withdrawReasonInput.value = '';
   }
 
@@ -797,8 +804,34 @@
     if (withdrawReasonInput) withdrawReasonInput.focus({ preventScroll: true });
   }
 
+  function openDisputeModal(button) {
+    if (!button || !withdrawModal || !canUseAdmin()) return;
+    var disputeId = clean(button.dataset.disputeId);
+    var resolution = clean(button.dataset.adminDisputeResolve);
+    if (!disputeId || !resolution) return;
+    withdrawModal.dataset.disputeId = disputeId;
+    withdrawModal.dataset.adminDisputeResolve = resolution;
+    withdrawModal.dataset.transactionId = '';
+    withdrawModal.dataset.adminWithdrawAction = '';
+    if (withdrawModalTitle) withdrawModalTitle.textContent = resolution === 'cliente' ? 'Reembolsar cliente' : 'Liberar repasse';
+    if (withdrawModalCopy) withdrawModalCopy.textContent = 'Confira o caso e informe a justificativa da decisão. Ela ficará registrada no histórico.';
+    if (withdrawReasonInput) {
+      withdrawReasonInput.required = true;
+      withdrawReasonInput.placeholder = 'Descreva por que esta decisão foi tomada.';
+    }
+    if (withdrawModalSubmit) withdrawModalSubmit.textContent = 'Confirmar decisão';
+    withdrawModal.hidden = false;
+    withdrawModal.classList.add('is-active');
+    withdrawModal.setAttribute('aria-hidden', 'false');
+    if (withdrawReasonInput) withdrawReasonInput.focus({ preventScroll: true });
+  }
+
   function resolveWithdrawFromModal() {
     if (!withdrawModal || !canUseAdmin()) return;
+    if (withdrawModal.dataset.disputeId) {
+      resolveDispute(withdrawModal.dataset.disputeId, withdrawModal.dataset.adminDisputeResolve, clean(withdrawReasonInput && withdrawReasonInput.value));
+      return;
+    }
     var wallet = walletService();
     if (!wallet || typeof wallet.resolveWithdraw !== 'function') {
       showToast('Resolução de saque indisponível. Esta ação administrativa ainda não possui autoridade ativa.');
@@ -943,31 +976,36 @@
     return loadPromise;
   }
 
-  function resolveDispute(button) {
-    if (!button || !canUseAdmin()) return;
+  function resolveDispute(disputeId, resolution, reason) {
+    if (!canUseAdmin()) return;
     var wallet = walletService();
     if (!wallet || typeof wallet.resolveDispute !== 'function') {
       showToast('Resolução indisponível. Esta ação administrativa ainda não possui autoridade ativa.');
       return;
     }
-    var disputeId = clean(button.dataset.disputeId);
-    var resolution = clean(button.dataset.adminDisputeResolve);
     if (!disputeId || !resolution) return;
+    if (!reason) {
+      showToast('Informe a justificativa da decisão.');
+      if (withdrawReasonInput) withdrawReasonInput.focus({ preventScroll: true });
+      return;
+    }
     var mutationKey = 'dispute:' + disputeId;
     var runtime = experience();
     if (runtime && runtime.isSubmitting(mutationKey)) return;
 
-    var card = button.closest('[data-admin-dispute-card]');
-    var buttons = card ? Array.prototype.slice.call(card.querySelectorAll('button')) : [button];
+    var card = document.querySelector('[data-admin-dispute-card][data-dispute-id="' + disputeId + '"]');
+    var buttons = card ? Array.prototype.slice.call(card.querySelectorAll('button')) : [];
     buttons.forEach(function (item) { item.disabled = true; item.setAttribute('aria-busy', 'true'); });
+    if (withdrawModalSubmit) { withdrawModalSubmit.disabled = true; withdrawModalSubmit.setAttribute('aria-busy', 'true'); }
     showToast(resolution === 'cliente' ? 'Reembolsando cliente...' : 'Liberando repasse...');
 
     var operation = function () {
-      return Promise.resolve(wallet.resolveDispute(Object.assign({ disputeId: disputeId, resolution: resolution }, getAdminActorPayload()))).then(function (result) {
+      return Promise.resolve(wallet.resolveDispute(Object.assign({ disputeId: disputeId, resolution: resolution, reason: reason }, getAdminActorPayload()))).then(function (result) {
         if (!result || (!result.id && !result.disputeId && !result.status && !result.resolution)) {
           throw new Error('A autoridade financeira não confirmou a resolução da contestação.');
         }
         if (runtime) runtime.invalidateRelated();
+        closeWithdrawModal();
         showToast(resolution === 'cliente' ? 'Contestação encerrada. Cliente reembolsado.' : 'Contestação encerrada. Repasse liberado.');
         return loadAdminData(true);
       });
@@ -977,6 +1015,7 @@
       showToast(error && error.message ? error.message : 'Não foi possível concluir a análise.');
     }).finally(function () {
       buttons.forEach(function (item) { item.disabled = false; item.removeAttribute('aria-busy'); });
+      if (withdrawModalSubmit) { withdrawModalSubmit.disabled = false; withdrawModalSubmit.removeAttribute('aria-busy'); }
     });
   }
 
@@ -1148,7 +1187,7 @@
       var resolveButton = event.target.closest('[data-admin-dispute-resolve]');
       if (resolveButton) {
         event.preventDefault();
-        resolveDispute(resolveButton);
+        openDisputeModal(resolveButton);
         return;
       }
 

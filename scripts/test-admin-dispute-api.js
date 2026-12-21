@@ -1,0 +1,83 @@
+'use strict';
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const wallet = require('../backend/modules/wallet/wallet-service');
+
+const source = fs.readFileSync('assets/js/services/wallet-service.js', 'utf8');
+const start = source.indexOf('  function normalizeArrayPayload(');
+const end = source.indexOf('\n  function normalizeTransactionFromProvider', start);
+const normalizeArrayPayload = new Function('clone', source.slice(start, end) + '\nreturn normalizeArrayPayload;')(value => structuredClone(value));
+
+test('admin receives disputes from the actual API envelope', () => {
+  const cases = [{ id: 'new', status: 'open' }, { id: 'answered', status: 'responded' }];
+  assert.equal(normalizeArrayPayload({ ok: true, data: { disputes: cases } }, ['disputes']).length, 2);
+  assert.equal(normalizeArrayPayload({ disputes: cases }, ['disputes']).length, 2);
+});
+
+test('the admin resolves through the atomic financial command with a reason', async () => {
+  const calls = [];
+  const context = {
+    body: { reason: 'Evidências conferidas' },
+    serviceSupabase: {
+      from() { throw new Error('Independent writes would bypass the financial command'); },
+      async rpc(name, args) {
+        calls.push({ name, args });
+        return { data: { dispute: { id: 'dispute-1', status: 'refunded' } } };
+      }
+    }
+  };
+  const result = await wallet.refundDispute(context, { id: 'admin-1', role: 'admin' }, 'dispute-1', 'retry-1');
+  assert.equal(result.status, 'refunded');
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].name, 'resolve_wallet_dispute_internal');
+  assert.equal(calls[0].args.p_reason, 'Evidências conferidas');
+  await assert.rejects(wallet.refundDispute({ ...context, body: {} }, { id: 'admin-1', role: 'admin' }, 'dispute-1'), /justificativa/);
+  await assert.rejects(wallet.refundDispute(context, { id: 'client-1', role: 'client' }, 'dispute-1'), /Only support or admin/);
+  assert.equal(calls.length, 1);
+});
+
+
+test('a client opens a dispute through the payment-validated command', async () => {
+  const orderId = '11111111-1111-4111-8111-111111111111';
+  const transactionId = '22222222-2222-4222-8222-222222222222';
+  const paymentId = '33333333-3333-4333-8333-333333333333';
+  const rows = {
+    orders: { id: orderId, client_id: 'client-1', professional_id: 'pro-1' },
+    transactions: { id: transactionId, order_id: orderId, payment_id: paymentId, status: 'held' },
+    payments: { id: paymentId, order_id: orderId, client_id: 'client-1', status: 'held' }
+  };
+  const calls = [];
+  const reader = {
+    from(table) {
+      assert.ok(rows[table]);
+      return {
+        select() { return this; },
+        eq() { return this; },
+        order() { return this; },
+        limit() { return this; },
+        async maybeSingle() { return { data: rows[table] }; }
+      };
+    }
+  };
+  const authority = {
+    ...reader,
+    async rpc(name, args) {
+      calls.push({ name, args });
+      return { data: { dispute: { id: 'dispute-1', status: 'open' } } };
+    }
+  };
+  const context = {
+    body: { orderId, transactionId, reason: 'Serviço não realizado' },
+    supabase: reader,
+    serviceSupabase: authority
+  };
+  const result = await wallet.openDispute(context, { id: 'client-1', role: 'client' }, 'retry-1');
+  assert.equal(result.status, 'open');
+  assert.equal(calls[0].name, 'execute_self_service_operation_internal');
+  assert.equal(calls[0].args.p_operation, 'open_wallet_dispute');
+  assert.equal(calls[0].args.p_payload.p_payment_external_id, paymentId);
+  await wallet.openDispute({ ...context, body: { orderId, reason: 'Teste' } }, { id: 'client-1', role: 'client' });
+  assert.equal(calls.length, 2);
+});
