@@ -472,6 +472,9 @@ async function openDispute(context, actor, idempotencyKey) {
   if (transaction.order_id !== order.id || !transaction.payment_id) throw forbidden('Transaction is outside the order.');
   const payment = await readPaymentRow(authority, transaction.payment_id);
   if (payment.order_id !== order.id || payment.client_id !== safeActor.id) throw forbidden('Payment is outside the order.');
+  if (payment.status !== 'held' || payment.escrow_status !== 'held') {
+    throw badRequest('A contestação exige um pagamento confirmado e retido.');
+  }
   const response = await authority.rpc('execute_self_service_operation_internal', {
     p_actor_id: safeActor.id,
     p_operation: 'open_wallet_dispute',
@@ -496,7 +499,7 @@ async function respondDispute(context, actor, disputeId, idempotencyKey) {
   if (safeActor.role !== 'professional') throw forbidden('Only professionals can respond to disputes.');
   const authority = context.serviceSupabase;
   if (!authority || typeof authority.rpc !== 'function') throw unavailable('Financial dispute authority is unavailable.');
-  const responseText = sanitizeText(context.body && (context.body.response || context.body.professionalResponse || context.body.note) || '', 2000);
+  const responseText = sanitizeText(context.body && (context.body.responseText || context.body.response || context.body.professionalResponse || context.body.note) || '', 2000);
   if (!responseText) throw badRequest('Professional dispute response is required.');
   const response = await authority.rpc('execute_self_service_operation_internal', {
     p_actor_id: safeActor.id,

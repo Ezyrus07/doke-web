@@ -46,7 +46,7 @@ test('a client opens a dispute through the payment-validated command', async () 
   const rows = {
     orders: { id: orderId, client_id: 'client-1', professional_id: 'pro-1' },
     transactions: { id: transactionId, order_id: orderId, payment_id: paymentId, status: 'held' },
-    payments: { id: paymentId, order_id: orderId, client_id: 'client-1', status: 'held' }
+    payments: { id: paymentId, order_id: orderId, client_id: 'client-1', status: 'held', escrow_status: 'held' }
   };
   const calls = [];
   const reader = {
@@ -79,5 +79,22 @@ test('a client opens a dispute through the payment-validated command', async () 
   assert.equal(calls[0].args.p_operation, 'open_wallet_dispute');
   assert.equal(calls[0].args.p_payload.p_payment_external_id, paymentId);
   await wallet.openDispute({ ...context, body: { orderId, reason: 'Teste' } }, { id: 'client-1', role: 'client' });
+  rows.payments.escrow_status = 'released';
+  await assert.rejects(wallet.openDispute(context, { id: 'client-1', role: 'client' }), /confirmado e retido/);
   assert.equal(calls.length, 2);
+});
+
+test('the professional response uses the field sent by the wallet service', async () => {
+  const result = await wallet.respondDispute({
+    body: { responseText: 'Enviei as fotos do serviço.' },
+    serviceSupabase: {
+      async rpc(name, args) {
+        assert.equal(name, 'execute_self_service_operation_internal');
+        assert.equal(args.p_operation, 'respond_wallet_dispute');
+        assert.equal(args.p_payload.p_response, 'Enviei as fotos do serviço.');
+        return { data: { dispute: { id: 'dispute-1', status: 'under_review' } } };
+      }
+    }
+  }, { id: 'pro-1', role: 'professional' }, 'dispute-1');
+  assert.equal(result.status, 'under_review');
 });
