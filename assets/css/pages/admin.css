@@ -925,3 +925,9 @@ body[data-page="admin"] .admin-page .doke-btn--ghost:is(:focus, :focus-visible) 
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* Janela de decisão: o campo de justificativa tem a altura do campo de texto das outras janelas. */
+.admin-withdraw-modal .doke-textarea {
+  --doke-modal-visual-control-h: 110px;
+  min-block-size: 110px;
+}
