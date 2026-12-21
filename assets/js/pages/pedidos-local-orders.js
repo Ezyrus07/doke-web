@@ -665,6 +665,7 @@
           </div>
         </div>
       </div>
+      ${order.refusalReason ? `<p class="order-card__subtitle">Motivo da recusa: ${escapeHtml(order.refusalReason)}</p>` : ``}
       <div class="order-card__actions">${actions}</div>
       ${(walletTransaction && walletTransaction.id) || canCancelBeforePayment || canRemoveFromList ? `
       <div class="order-card__support-actions" aria-label="Ações secundárias do pedido">
