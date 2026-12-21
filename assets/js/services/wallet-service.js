@@ -1023,8 +1023,8 @@
   function respondDispute(payload) {
     payload = payload || {};
     var actor = getCurrentUser() || {};
-    if (!actor.id || (actor.role !== 'professional' && !canAccessAdmin(actor))) {
-      auditSecurity('respond_dispute_denied', 'denied', { actor: actor, resourceId: payload.disputeId || payload.transactionId || '', reason: 'professional_or_support_required' });
+    if (!actor.id || actor.role !== 'professional') {
+      auditSecurity('respond_dispute_denied', 'denied', { actor: actor, resourceId: payload.disputeId || payload.transactionId || '', reason: 'professional_required' });
       return Promise.reject(new Error('Use uma conta profissional para responder esta contestação.'));
     }
     if (shouldUseWalletApi()) {
@@ -1051,7 +1051,7 @@
       return Promise.all([getOrderForDispute(orderId), getPaymentForDispute(orderId)]).then(function (values) {
         var order = values[0];
         var payment = values[1];
-        if (!canAccessAdmin(actor) && !isProfessionalForOrder(actor, order)) throw new Error('Somente o profissional vinculado pode responder esta contestação.');
+        if (!isProfessionalForOrder(actor, order)) throw new Error('Somente o profissional vinculado pode responder esta contestação.');
         if (!isActiveDisputeStatus(dispute.status)) throw new Error('A contestação não está ativa para resposta.');
         return repository.respondDispute(Object.assign({}, payload, {
           disputeId: dispute.id,

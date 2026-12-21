@@ -44,6 +44,8 @@ function createStagingRuntimeConfig(input) {
     hasOrderCreateServiceClientConfig: Boolean(supabaseUrl && serviceApiKey && enableOrderCreateServiceRole),
     hasOrderDecisionServiceClientConfig: Boolean(supabaseUrl && serviceApiKey && enableOrderDecisionServiceRole),
     hasMessagingServiceClientConfig: Boolean(supabaseUrl && serviceApiKey && enableMessagingServiceRole),
+    hasDisputeServiceClientConfig: Boolean(supabaseUrl && serviceApiKey && experimentalPreview &&
+      normalizeBoolean(readEnv(env, 'DOKE_ENABLE_DISPUTE_SERVICE_ROLE'))),
     allowNetwork: source.allowNetwork === true || normalizeBoolean(readEnv(env, 'DOKE_ENABLE_STAGING_API'))
   });
 }

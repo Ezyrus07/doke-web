@@ -65,7 +65,7 @@ for (const overrides of [
 }
 const enabled = runtime(flag);
 assert.equal(enabled.api.config.hasServiceClientConfig, false);
-for (const other of listRoutes().filter(item => !decisions.includes(item) && !['orders.decline', 'orders.removeFromList'].includes(item.name))) {
+for (const other of listRoutes().filter(item => !decisions.includes(item) && !['orders.decline', 'orders.removeFromList', 'orders.approveProposal'].includes(item.name))) {
   for (const actor of [client, professional]) assert.equal(enabled.api.createServiceSupabaseClient(other, actor), null);
 }
 for (const decision of decisions) {
@@ -78,6 +78,9 @@ for (const decision of decisions) {
 const decline = listRoutes().find(item => item.name === 'orders.decline');
 for (const actor of [client, professional]) assert.equal(enabled.api.createServiceSupabaseClient(decline, actor).key, 'service-test');
 assert.equal(enabled.api.createServiceSupabaseClient(decline, { ...client, status: 'suspended' }), null);
+const approve = listRoutes().find(item => item.name === 'orders.approveProposal');
+assert.equal(enabled.api.createServiceSupabaseClient(approve, client).key, 'service-test');
+assert.equal(enabled.api.createServiceSupabaseClient(approve, professional), null);
 
 const messaging = ['conversations.createForOrder', 'messages.send', 'messages.markRead']
   .map(name => listRoutes().find(item => item.name === name));
@@ -105,3 +108,22 @@ for (const item of messaging) {
   for (const actor of [client, professional]) assert.equal(talking.api.createServiceSupabaseClient(item, actor).key, 'service-test');
 }
 console.log('Staging order-create, order-decision and messaging service scopes passed.');
+
+const disputeFlag = { DOKE_ENABLE_DISPUTE_SERVICE_ROLE: '1' };
+const operator = { ...client, role: 'admin' };
+for (const route of listRoutes()) {
+  for (const actor of [client, professional, operator, { ...operator, role: 'support' }, { ...operator, status: 'suspended' }]) {
+    const eligible = actor.status === 'active' && (
+      (route.name === 'disputes.open' && actor.role === 'client') ||
+      (route.name === 'disputes.respond' && actor.role === 'professional') ||
+      (['support', 'admin'].includes(actor.role) && [
+        'disputes.release', 'disputes.refund', 'disputes.list', 'wallet.transactions', 'auditEvents.list'
+      ].includes(route.name))
+    );
+    assert.equal(Boolean(runtime(disputeFlag).api.createServiceSupabaseClient(route, actor)), eligible, route.name + ':' + actor.role);
+  }
+}
+const refund = listRoutes().find(item => item.name === 'disputes.refund');
+for (const overrides of [{}, { ...disputeFlag, VERCEL_ENV: 'production' }, { ...disputeFlag, VERCEL_GIT_COMMIT_REF: 'other' }]) {
+  assert.equal(runtime(overrides).api.createServiceSupabaseClient(refund, operator), null);
+}

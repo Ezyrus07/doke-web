@@ -3,8 +3,19 @@
 const { listRoutes } = require('../../shared/http/route-registry');
 const { getHandler } = require('../../shared/http/module-route-loader');
 const { resolveSupabaseActor, toGuestActor } = require('../../shared/auth/supabase-actor-resolver');
+const { assertRoutePermission } = require('../../shared/security/backend-permission-contract');
 const { errorResponse, jsonResponse } = require('../../shared/http/http-response');
 const { createStagingRuntimeConfig, assertStagingRuntimeConfig } = require('./staging-runtime-config');
+
+const DISPUTE_SERVICE_ROUTES = new Map([
+  ['disputes.open', ['client']],
+  ['disputes.respond', ['professional']],
+  ['disputes.release', ['support', 'admin']],
+  ['disputes.refund', ['support', 'admin']],
+  ['disputes.list', ['support', 'admin']],
+  ['wallet.transactions', ['support', 'admin']],
+  ['auditEvents.list', ['support', 'admin']]
+]);
 
 function createStagingApiRuntime(options) {
   const safeOptions = options && typeof options === 'object' ? options : {};
@@ -37,12 +48,19 @@ function createStagingApiRuntime(options) {
     const orderRemovalAllowed = config.hasOrderDecisionServiceClientConfig
       && route && ['orders.decline', 'orders.removeFromList'].includes(route.name)
       && actor && actor.authenticated === true && ['client', 'professional'].includes(actor.role) && actor.status === 'active';
+    const proposalApprovalAllowed = config.hasOrderDecisionServiceClientConfig
+      && route && route.name === 'orders.approveProposal'
+      && actor && actor.authenticated === true && actor.role === 'client' && actor.status === 'active';
     // Same rule for text messaging: conversations and messages are written with
     // the user's session, so row-level security still decides who may do it.
     const messagingAllowed = config.hasMessagingServiceClientConfig
       && route && ['conversations.createForOrder', 'messages.send', 'messages.markRead'].includes(route.name)
       && actor && actor.authenticated === true && ['client', 'professional'].includes(actor.role) && actor.status === 'active';
-    if (!config.hasServiceClientConfig && !orderCreateAllowed && !orderDecisionAllowed && !orderRemovalAllowed && !messagingAllowed) return null;
+    const disputeAllowed = config.hasDisputeServiceClientConfig
+      && actor && actor.authenticated === true && actor.status === 'active'
+      && DISPUTE_SERVICE_ROUTES.get(route?.name)?.includes(actor.role);
+    if (!config.hasServiceClientConfig && !orderCreateAllowed && !orderDecisionAllowed && !orderRemovalAllowed &&
+        !proposalApprovalAllowed && !messagingAllowed && !disputeAllowed) return null;
     return createClient(config.supabaseUrl, config.serviceApiKey || config.serviceRoleKey, {
       auth: { persistSession: false, autoRefreshToken: false }
     });
@@ -58,6 +76,12 @@ function createStagingApiRuntime(options) {
       const authorizationHeader = readHeader(request.headers, 'authorization');
       const supabase = createUserSupabaseClient(authorizationHeader);
       const actor = await resolveActorForRoute(match.route, supabase, request.headers);
+      if (DISPUTE_SERVICE_ROUTES.has(match.route.name)) {
+        assertRoutePermission(match.route, actor, request);
+        if (routeRequiresServiceStore(match.route) && actor.status !== 'active') {
+          throw Object.assign(new Error('An active account is required.'), { code: 'DOKE_FORBIDDEN', status: 403 });
+        }
+      }
       const serviceSupabase = createServiceSupabaseClient(match.route, actor);
       if (routeRequiresServiceStore(match.route) && !serviceSupabase) {
         throw serviceRoleUnavailable(match.route.name);

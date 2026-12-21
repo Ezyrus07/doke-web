@@ -14,12 +14,14 @@ const FORWARDED_HEADERS = [
   'x-doke-command-attempt', 'x-doke-command-created-at'
 ];
 // Text conversations only: attachments, removal and order relinking stay closed.
-const COMMANDS = [
+const EXPLICIT_ROUTES = [
   'orders.create', 'orders.accept', 'orders.decline', 'orders.quote', 'orders.approveProposal', 'orders.removeFromList',
-  'conversations.createForOrder', 'messages.send', 'messages.markRead'
+  'conversations.createForOrder', 'messages.send', 'messages.markRead',
+  'disputes.open', 'disputes.respond', 'disputes.refund', 'disputes.release',
+  'notifications.read', 'notifications.dismiss', 'notifications.readAll', 'auditEvents.list'
 ];
 const ALLOWED_ROUTES = listRoutes().filter(route =>
-  COMMANDS.includes(route.name) ||
+  EXPLICIT_ROUTES.includes(route.name) ||
   (route.method === 'GET' && route.scope !== 'internal_operator' && !route.serviceRoleRequired)
 );
 

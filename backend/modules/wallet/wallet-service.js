@@ -237,9 +237,12 @@ async function getWalletSummary(context, actor) {
 async function listWalletTransactions(context, actor) {
   const safeActor = requireActor(actor);
   const supabase = chooseWalletSupabase(context, safeActor);
-  const walletUserId = resolveWalletUserId(context, safeActor);
+  const filters = context.query || {};
+  const adminList = ['support', 'admin'].includes(safeActor.role) && safeActor.status === 'active' &&
+    filters.currentUser === 'false' && !sanitizeNullableUuid(filters.userId || filters.user_id || filters.professionalId);
+  const walletUserId = adminList ? null : resolveWalletUserId(context, safeActor);
   assertWalletOwner(walletUserId, safeActor);
-  const transactions = await queryTransactions(supabase, walletUserId, context.query);
+  const transactions = await queryTransactions(supabase, walletUserId, filters);
   return { transactions, walletTransactions: transactions, count: transactions.length };
 }
 
@@ -525,6 +528,7 @@ async function respondDispute(context, actor, disputeId, idempotencyKey) {
     p_operation: 'respond_wallet_dispute',
     p_payload: { p_dispute_external_id: disputeId, p_response: responseText }
   });
+  if (response?.error?.code === '42501') throw forbidden('Dispute is outside the current professional scope.');
   if (response && response.error) throw response.error;
   const result = response && response.data || {};
   return { dispute: normalizeDispute(result.dispute), status: result.dispute && result.dispute.status || '' };
@@ -625,7 +629,8 @@ async function readWalletRow(supabase, userId, createMissing) {
 }
 
 async function queryTransactions(supabase, walletUserId, queryParams) {
-  let query = supabase.from('transactions').select(TRANSACTION_SELECT).eq('wallet_user_id', walletUserId);
+  let query = supabase.from('transactions').select(TRANSACTION_SELECT);
+  if (walletUserId !== null) query = query.eq('wallet_user_id', walletUserId);
   const status = sanitizeText(queryParams && queryParams.status, 40);
   if (status) query = query.eq('status', status);
   const type = sanitizeText(queryParams && queryParams.type, 40);
