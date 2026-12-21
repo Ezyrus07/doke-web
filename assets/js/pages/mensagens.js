@@ -3408,7 +3408,7 @@
       }
     };
 
-    const EVIDENCE_FIELD = '<label class="doke-chat-dialog__field">Foto do resultado (opcional)<input class="doke-file-input" type="file" accept="image/jpeg,image/png,image/webp" data-evidence-file></label>';
+    const EVIDENCE_FIELD = '<label class="doke-upload-card doke-chat-dialog__upload" data-upload-idle="Toque para escolher uma foto"><input type="file" accept="image/jpeg,image/png,image/webp" data-evidence-file><span>Foto do resultado (opcional)</span><small data-upload-status aria-live="polite">Toque para escolher uma foto</small></label>';
 
     const pendingCompletionCommands = new Set();
     // Envia a foto, se houver, e só então grava a decisão do cliente.

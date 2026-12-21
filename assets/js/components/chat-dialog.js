@@ -22,7 +22,7 @@
         <header class="doke-overlay__header doke-modal-header"><h2 class="doke-overlay__title doke-modal-title">${escapeHtml(title)}</h2><button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-dialog-close aria-label="Fechar">${CLOSE_ICON}</button></header>
         <div class="doke-chat-dialog__body doke-overlay__body doke-modal-body">${bodyHtml}</div>
         ${submit ? '<p class="doke-chat-dialog__error" role="alert" hidden></p>' : ''}
-        ${confirmText ? `<footer class="doke-overlay__actions doke-modal-actions">${cancelText ? `<button class="doke-btn doke-btn--ghost" type="button" data-dialog-close>${escapeHtml(cancelText)}</button>` : ''}<button class="doke-btn doke-btn--primary" type="button" data-dialog-confirm>${escapeHtml(confirmText)}</button></footer>` : ''}
+        ${confirmText ? `<footer class="doke-overlay__actions doke-modal-actions${cancelText ? '' : ' doke-modal-actions--single'}">${cancelText ? `<button class="doke-btn doke-btn--ghost" type="button" data-dialog-close>${escapeHtml(cancelText)}</button>` : ''}<button class="doke-btn doke-btn--primary" type="button" data-dialog-confirm>${escapeHtml(confirmText)}</button></footer>` : ''}
       </section>`;
     document.body.appendChild(dialog);
 
@@ -66,6 +66,14 @@
       const option = event.target.closest('[data-dialog-option]');
       if (option) { finish(option.dataset.dialogOption); return; }
       if (event.target.closest('[data-dialog-confirm]')) confirmValue();
+    });
+    // Campo de foto padrão (.doke-upload-card): mostra o nome do arquivo escolhido no lugar do texto do navegador.
+    dialog.addEventListener('change', (event) => {
+      const card = event.target.closest?.('.doke-upload-card');
+      if (!card || event.target.type !== 'file') return;
+      const file = event.target.files[0];
+      card.classList.toggle('has-file', Boolean(file));
+      card.querySelector('[data-upload-status]').textContent = file ? file.name : card.dataset.uploadIdle;
     });
     dialog.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') { event.stopPropagation(); if (!busy) finish(null); return; }
