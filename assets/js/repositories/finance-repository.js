@@ -654,9 +654,9 @@
   function uploadOrderEvidence(orderId, file) {
     var client = getSupabaseClient();
     var extension = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[file && file.type];
-    if (!client || !extension || file.size > 5242880) {
-      return Promise.reject(new Error('Envie uma foto JPG, PNG ou WEBP de até 5 MB.'));
-    }
+    if (!extension) return Promise.reject(new Error('Envie uma foto JPEG, PNG ou WEBP.'));
+    if (file.size > 5 * 1024 * 1024) return Promise.reject(new Error('A foto ultrapassa o limite de 5 MB. Escolha uma foto menor.'));
+    if (!client) return Promise.reject(new Error('Não foi possível enviar a foto. Recarregue a conversa e tente novamente.'));
     return getCurrentSupabaseUser(client).then(function (user) {
       var path = orderId + '/' + user.id + '/' + root.crypto.randomUUID() + '.' + extension;
       return client.storage.from('order-evidence').upload(path, file, { contentType: file.type }).then(function (result) {
