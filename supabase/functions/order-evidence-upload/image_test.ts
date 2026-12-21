@@ -1,16 +1,12 @@
-import { createRequire } from "node:module";
+// @ts-types="./vendor/magick.d.ts"
+import { ImageMagick, MagickColors, MagickFormat } from "./vendor/magick.js";
 import {
-  ImageMagick,
-  initializeImageMagick,
-  MagickColors,
-  MagickFormat,
-} from "@imagemagick/magick-wasm";
-import { MAX_EVIDENCE_BYTES, normalizeEvidence } from "./image.ts";
+  loadEvidenceDecoder,
+  MAX_EVIDENCE_BYTES,
+  normalizeEvidence,
+} from "./image.ts";
 
-const require = createRequire(import.meta.url);
-await initializeImageMagick(
-  await Deno.readFile(require.resolve("@imagemagick/magick-wasm/magick.wasm")),
-);
+await loadEvidenceDecoder();
 
 function fixture(format: MagickFormat) {
   return ImageMagick.read(

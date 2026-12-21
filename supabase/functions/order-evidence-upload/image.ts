@@ -1,14 +1,14 @@
-import { createRequire } from "node:module";
+// @ts-types="./vendor/magick.d.ts"
 import {
   ImageMagick,
   initializeImageMagick,
   MagickFormat,
   ResourceLimits,
-} from "@imagemagick/magick-wasm";
+} from "./vendor/magick.js";
+import compressedWasm from "./vendor/magick-wasm-gzip.js";
 
 export const MAX_EVIDENCE_BYTES = 5 * 1024 * 1024;
 const MAX_PIXELS = 16_000_000;
-const require = createRequire(import.meta.url);
 let ready: Promise<void> | undefined;
 
 function identify(bytes: Uint8Array) {
@@ -48,15 +48,20 @@ function identify(bytes: Uint8Array) {
   return null;
 }
 
-export async function normalizeEvidence(bytes: Uint8Array) {
-  if (bytes.length > MAX_EVIDENCE_BYTES) {
-    throw new RangeError("EVIDENCE_TOO_LARGE");
-  }
-  const type = identify(bytes);
-  if (!type) throw new TypeError("EVIDENCE_INVALID");
-  ready ??= Deno.readFile(
-    require.resolve("@imagemagick/magick-wasm/magick.wasm"),
-  ).then((wasm) => initializeImageMagick(wasm)).then(() => {
+export function loadEvidenceDecoder() {
+  // Embedding makes this identical when the worker runs from an ESZIP without source files.
+  ready ??= Promise.resolve().then(async () => {
+    const encoded = atob(compressedWasm);
+    const compressed = new Uint8Array(encoded.length);
+    for (let i = 0; i < encoded.length; i++) {
+      compressed[i] = encoded.charCodeAt(i);
+    }
+    const response = new Response(
+      new Blob([compressed]).stream().pipeThrough(
+        new DecompressionStream("gzip"),
+      ),
+    );
+    await initializeImageMagick(new Uint8Array(await response.arrayBuffer()));
     ResourceLimits.width = 8192n;
     ResourceLimits.height = 8192n;
     ResourceLimits.area = BigInt(MAX_PIXELS);
@@ -68,7 +73,16 @@ export async function normalizeEvidence(bytes: Uint8Array) {
     ready = undefined;
     throw error;
   });
-  await ready;
+  return ready;
+}
+
+export async function normalizeEvidence(bytes: Uint8Array) {
+  if (bytes.length > MAX_EVIDENCE_BYTES) {
+    throw new RangeError("EVIDENCE_TOO_LARGE");
+  }
+  const type = identify(bytes);
+  if (!type) throw new TypeError("EVIDENCE_INVALID");
+  await loadEvidenceDecoder();
 
   let normalized: Uint8Array;
   try {

@@ -1,6 +1,11 @@
 {
+  "compilerOptions": {
+    "lib": ["deno.window", "dom"]
+  },
   "imports": {
-    "@supabase/supabase-js": "npm:@supabase/supabase-js@2.110.0",
-    "@imagemagick/magick-wasm": "npm:@imagemagick/magick-wasm@0.0.47"
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@2.110.0"
+  },
+  "fmt": {
+    "exclude": ["vendor"]
   }
 }

@@ -112,3 +112,18 @@ Ordem do lote para uma futura execução autorizada: 20261221013000 → 20261221
 O bucket histórico permanece intacto, mas seus objetos não voltam a ser entregues como evidências verificadas. Anexos históricos ficam indisponíveis pela nova interface até revalidação sob autorização específica. URLs históricas já assinadas podem permanecer válidas até expirar. Uma reversão segura preserva o bucket verificado e seus vínculos e mantém a escrita direta fechada. Se houver necessidade de retirar o novo cliente ou a função, pausar novos uploads até restaurar um caminho de validação. Restaurar as políticas antigas reabriria a entrada de bytes sem validação e não é a reversão recomendada.
 
 Arquivos alterados: repositório de finanças, Edge Function e lockfile, testes de imagem, upload e acesso às evidências, migration 20261221053000 e este relatório. Nenhum arquivo removido ou CSS alterado. Empacotamento e desempenho no Edge hospedado, revalidação de anexos históricos e revogação antecipada de URLs históricas ficam sem verificação. Nenhuma escrita no staging, push ou publicação foi feita.
+
+## Bundle compacto de order-evidence-upload
+
+O ESZIP de referência media 40.633.190 bytes. O pacote npm do decoder incluía duas variantes de WASM, com 15.647.232 e 16.029.589 bytes. Apenas a primeira é usada. O restante inclui os módulos do decoder, do SDK Supabase e os dados do contêiner ESZIP. O wrapper UMD e a variante x64 não são necessários para esta função.
+
+A solução conserva o ImageMagick WASM 0.0.47, suas licenças e os mesmos limites do decoder. O binário usado é o mesmo byte a byte após descompressão e fica em um módulo gzip/base64. Uma tentativa com arquivo estático gerou um ESZIP menor, mas a execução isolada falhou ao localizar o arquivo. Incorporar o binário ao módulo eliminou a dependência de um caminho de arquivo no runtime. O SDK Supabase permaneceu no lockfile. Não foi preciso trocar de biblioteca nem passar o corpo de até 5 MB pelo backend Node.
+
+| Verificação | Resultado |
+| --- | --- |
+| Bundle real | 15.583.816 bytes, redução de 61,6%. SHA-256 38d14ebbe58d037c00655c6f62fd427d2b4590083446b9b84bfa5e2df63dc998. Gerado com Supabase Edge Runtime v1.74.2. |
+| WASM empacotado | Um ESZIP de teste montado sem acesso às fontes decodificou PNG, JPEG e WEBP válidos e recusou as três amostras truncadas. |
+| Regressões HTTP e banco | Aceitou PNG, JPEG e WEBP. JPEG com MIME de PNG foi identificado pelos bytes. Imagem corrompida, payload acima de 5 MB, conta alheia e upload direto foram recusados. O reenvio usou o mesmo objeto. A equipe leu as fotos vinculadas. Passaram os testes de RLS, contrato e decodificador. |
+| Desempenho | No Edge Runtime local, amostras de 800 × 600 levaram cerca de 433 ms na primeira decodificação e 80–155 ms com decoder aquecido. A integração HTTP local mediu 430 ms no primeiro upload e 175–274 ms nos uploads válidos seguintes dessa rodada. Sem estimativa de desempenho hospedado. |
+
+O artefato cabe no limite de 20 MB de empacotamento local. O limite de 5 MB para empacotamento pela API do Supabase ainda impede esse caminho. Uma publicação futura deve usar a CLI com Docker. A ordem das migrations e a preservação do bucket histórico continuam iguais. Não foram aplicadas migrations nesta rodada, nem realizados push, publicação ou alterações no staging. A reversão local consiste em reverter este commit. Isso volta à implementação anterior e ao bundle que excede o limite.
