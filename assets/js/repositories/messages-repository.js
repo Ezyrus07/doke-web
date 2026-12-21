@@ -458,7 +458,8 @@
       archived: row.status === 'archived',
       backendStatus: row.status || '',
       createdAt: row.created_at,
-      updatedAt: row.updated_at || row.last_message_at || row.created_at,
+      lastMessageAt: row.last_message_at || '',
+      updatedAt: row.last_message_at || row.created_at,
       syncStatus: 'synced'
     });
     var title = normalizeText(linkedOrder && linkedOrder.title);
