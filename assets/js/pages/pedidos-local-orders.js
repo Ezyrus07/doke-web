@@ -1022,7 +1022,7 @@
       event.preventDefault();
       event.stopPropagation();
       var completeId = completeButton.dataset.orderComplete;
-      window.DokeDialog.confirm('O cliente vai conferir o serviço e aprovar para liberar o pagamento.', { title: 'Marcar como concluído' }).then(function (confirmed) {
+      window.DokeChatDialog.confirm({ title: 'Marcar como concluído', text: 'O cliente vai conferir o serviço e aprovar para liberar o pagamento.', confirmText: 'Marcar como concluído' }).then(function (confirmed) {
         if (!confirmed) return null;
         completeButton.disabled = true;
         return Doke.financeRepository.requestOrderCompletion(completeId).then(function () {
