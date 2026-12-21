@@ -454,7 +454,7 @@
 
     const replyButton = layer.querySelector('[data-detail-dispute-reply-open]');
     if (replyButton) {
-      replyButton.hidden = !active || resolved;
+      replyButton.hidden = order.viewerRole !== 'professional' || !dispute.id || !active || resolved;
       replyButton.textContent = responseText ? 'Atualizar resposta' : 'Enviar resposta';
     }
 
@@ -527,6 +527,28 @@
       else if (!row.hasAttribute('data-detail-schedule-row')) row.hidden = false;
     });
     renderDispute(layer, order);
+    const wallet = window.Doke?.services?.wallet;
+    if ((order.status === 'disputed' || order.dispute?.status) && wallet?.getWalletProviderStatus?.()?.walletApiActive) {
+      wallet.listDisputes({ orderId: order.id }).then((cases) => {
+        if (activeOrder !== order || !layer.isConnected) return;
+        const current = cases.find((item) => String(item.orderId) === String(order.id));
+        if (!current) return;
+        const statuses = {
+          open: 'contestacao_aberta', responded: 'em_analise', under_review: 'em_analise',
+          released: 'resolvida_profissional', refunded: 'reembolsado'
+        };
+        order.dispute = {
+          id: current.id,
+          status: statuses[current.status] || current.status,
+          reason: current.reason,
+          reasonLabel: current.reason,
+          reportText: current.description,
+          responseText: current.professionalResponse,
+          resolution: current.resolution
+        };
+        renderDispute(layer, order);
+      }).catch(() => {});
+    }
 
     const receiptButton = layer.querySelector('[data-detail-receipt]');
     if (receiptButton) {
@@ -790,7 +812,7 @@
       form.hidden = true;
       if (feedback) {
         feedback.hidden = false;
-        feedback.textContent = 'Resposta registrada. O cliente será avisado.';
+        feedback.textContent = 'Resposta registrada para análise.';
       }
       window.DokeHydrateLocalOrders?.({ force: true });
     }).catch((error) => {

@@ -798,7 +798,7 @@
     withdrawModal.dataset.transactionId = '';
     withdrawModal.dataset.adminWithdrawAction = '';
     withdrawModal.dataset.disputeId = '';
-    withdrawModal.dataset.adminDisputeResolve = '';
+    withdrawModal.dataset.disputeResolution = '';
     if (withdrawReasonInput) withdrawReasonInput.value = '';
   }
 
@@ -831,7 +831,7 @@
     var resolution = clean(button.dataset.adminDisputeResolve);
     if (!disputeId || !resolution) return;
     withdrawModal.dataset.disputeId = disputeId;
-    withdrawModal.dataset.adminDisputeResolve = resolution;
+    withdrawModal.dataset.disputeResolution = resolution;
     withdrawModal.dataset.transactionId = '';
     withdrawModal.dataset.adminWithdrawAction = '';
     if (withdrawModalTitle) withdrawModalTitle.textContent = resolution === 'cliente' ? 'Reembolsar cliente' : 'Liberar repasse';
@@ -850,7 +850,7 @@
   function resolveWithdrawFromModal() {
     if (!withdrawModal || !canUseAdmin()) return;
     if (withdrawModal.dataset.disputeId) {
-      resolveDispute(withdrawModal.dataset.disputeId, withdrawModal.dataset.adminDisputeResolve, clean(withdrawReasonInput && withdrawReasonInput.value));
+      resolveDispute(withdrawModal.dataset.disputeId, withdrawModal.dataset.disputeResolution, clean(withdrawReasonInput && withdrawReasonInput.value));
       return;
     }
     var wallet = walletService();

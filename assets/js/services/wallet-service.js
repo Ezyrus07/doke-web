@@ -281,7 +281,8 @@
     var boundary = getRepositoryBoundary();
     if (!boundary || typeof boundary.list !== 'function') return Promise.reject(new Error('Wallet API boundary indisponível.'));
     return boundary.list(resourceName, filters || {}).then(function (payload) {
-      return keys ? normalizeArrayPayload(payload, keys) : payload;
+      var data = payload && Object.prototype.hasOwnProperty.call(payload, 'data') ? payload.data : payload;
+      return keys ? normalizeArrayPayload(data, keys) : data;
     });
   }
 
@@ -1027,8 +1028,11 @@
       return Promise.reject(new Error('Use uma conta profissional para responder esta contestação.'));
     }
     if (shouldUseWalletApi()) {
+      var disputeId = payload.disputeId || payload.id || '';
+      var requestMeta = Object.assign({ idempotencyKey: 'respond-dispute:' + root.crypto.randomUUID() }, payload.__requestMeta);
       return walletBoundaryAction('disputes', 'respond', Object.assign({}, payload, {
-        id: payload.disputeId || payload.id || '',
+        id: disputeId,
+        __requestMeta: requestMeta,
         actorId: actor.id || '',
         actorRole: actor.role || 'guest'
       })).then(function (response) { return response && response.data || response; });
@@ -1093,8 +1097,11 @@
     }
     if (shouldUseWalletApi()) {
       var actionName = clientResolution ? 'refund' : 'release';
+      var apiDisputeId = payload.disputeId || payload.id || '';
+      var requestMeta = Object.assign({ idempotencyKey: actionName + '-dispute:' + apiDisputeId }, payload.__requestMeta);
       return walletBoundaryAction('disputes', actionName, Object.assign({}, payload, {
-        id: payload.disputeId || payload.id || '',
+        id: apiDisputeId,
+        __requestMeta: requestMeta,
         actorId: actor.id || '',
         actorRole: actor.role || 'guest'
       })).then(function (response) { return response && response.data || response; });

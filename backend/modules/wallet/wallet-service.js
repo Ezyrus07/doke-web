@@ -439,6 +439,8 @@ async function listDisputes(context, actor) {
   const safeActor = requireActor(actor);
   const supabase = chooseWalletSupabase(context, safeActor);
   let query = supabase.from('payment_disputes').select(DISPUTE_SELECT);
+  const orderId = sanitizeNullableUuid(context.query && context.query.orderId);
+  if (orderId) query = query.eq('order_id', orderId);
   if (!isInternal(safeActor)) {
     if (safeActor.role === 'client') query = query.eq('client_id', safeActor.id);
     if (safeActor.role === 'professional') query = query.eq('professional_id', safeActor.id);

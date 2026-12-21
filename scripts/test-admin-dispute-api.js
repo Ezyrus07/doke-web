@@ -98,3 +98,36 @@ test('the professional response uses the field sent by the wallet service', asyn
   }, { id: 'pro-1', role: 'professional' }, 'dispute-1');
   assert.equal(result.status, 'under_review');
 });
+
+test('the wallet reads actual balances and sends keys for dispute mutations', async () => {
+  const actor = { id: 'professional-1', role: 'professional' };
+  const calls = [];
+  const window = {
+    crypto: require('node:crypto').webcrypto,
+    Doke: {
+      session: { getCurrentUser: () => actor },
+      permissions: { assertAdminAction() { assert.equal(actor.role, 'admin'); } },
+      repositoryBoundary: {
+        getDataProviderStatus: () => ({ activeProvider: 'api', apiReady: true }),
+        list: async () => ({
+          ok: true,
+          data: { wallet: { availableBalance: 118.75, pendingBalance: 0, transactions: [] } }
+        }),
+        async action(resource, action, payload) {
+          calls.push({ resource, action, payload });
+          return { data: { status: 'under_review' } };
+        }
+      }
+    }
+  };
+  vm.runInNewContext(source, { window });
+  const service = window.Doke.services.wallet;
+  assert.equal((await service.getWallet({ currentUser: true })).availableBalance, 118.75);
+  await service.respondDispute({ disputeId: 'case-1', responseText: 'Resposta de teste' });
+  actor.role = 'admin';
+  await service.resolveDispute({ disputeId: 'case-1', resolution: 'refund', reason: 'Revisado' });
+  await service.resolveDispute({ disputeId: 'case-2', resolution: 'release', reason: 'Revisado' });
+  assert.match(calls[0].payload.__requestMeta.idempotencyKey, /^respond-dispute:/);
+  assert.equal(calls[1].payload.__requestMeta.idempotencyKey, 'refund-dispute:case-1');
+  assert.equal(calls[2].payload.__requestMeta.idempotencyKey, 'release-dispute:case-2');
+});
