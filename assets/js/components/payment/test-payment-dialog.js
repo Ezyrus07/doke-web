@@ -138,6 +138,9 @@
         if (!isCharge && request.budgetId && budgetId !== request.budgetId) {
           return render('blocked', 'A proposta mudou. Confira a versão atual antes de pagar.');
         }
+        if (!isCharge && !paid && (!budgetId || order?.proposalDecision?.budgetId !== budgetId)) {
+          return render('blocked', 'Aprove a versão vigente da proposta antes de pagar.');
+        }
         installments = Number(charge && charge.installments) || 1;
         var payable = order && cents > 0 && String(order.status || '') === (isCharge ? 'in_progress' : 'quoted');
         if (!paid && !payable) return render('blocked', 'Não há nada a pagar aqui.');

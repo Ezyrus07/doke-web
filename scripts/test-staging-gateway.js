@@ -42,7 +42,7 @@ async function call(req, fn=handler) {
   assert.equal(requests[1].options.headers.cookie,undefined);
   assert.equal(requests[1].options.headers['x-forwarded-host'],undefined);
   assert.equal(requests[1].options.headers['x-vercel-protection-bypass'],'synthetic-test-secret');
-  for (const action of ['accept', 'decline']) {
+  for (const action of ['accept', 'decline', 'proposal/approve']) {
     const command = input('/orders/abc/'+action,'POST',{origin,'content-type':'application/json','x-idempotency-key':'id-'+action});
     command.body = {};
     assert.equal((await call(command)).statusCode,200,action);
@@ -51,6 +51,7 @@ async function call(req, fn=handler) {
   const localHandler = createGateway({env:{...env,DOKE_ENABLE_LOCAL_ORDER_GATEWAY:'1'},fetchImpl});
   const localPost = (path) => ({...input(path,'POST',{origin:'http://127.0.0.1:5501','content-type':'application/json','sec-fetch-site':'cross-site'}),body:{}});
   assert.equal((await call(localPost('/orders/abc/accept'),localHandler)).statusCode,200);
+  assert.equal((await call(localPost('/orders/abc/proposal/approve'),localHandler)).statusCode,200);
   assert.equal((await call(localPost('/orders/abc/remove-from-list'),localHandler)).statusCode,200);
   for (const path of ['/orders/abc/charge','/orders/abc/complete','/orders/abc/status','/orders/abc']) {
     assert.equal((await call(localPost(path),localHandler)).statusCode,403,path);

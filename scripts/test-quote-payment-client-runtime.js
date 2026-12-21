@@ -58,9 +58,23 @@ const context = vm.createContext({ window, localStorage, console, setTimeout, cl
   const checkout = read('assets/js/components/payment/test-payment-dialog.js');
   assert(page.includes('if (quoteMessage?.[VERIFIED_QUOTE]?.charge) openPaymentDialog(quoteMessage, "charge");'), 'Pay must open the charge payment dialog.');
   assert(page.includes('else if (quoteMessage?.[VERIFIED_QUOTE]) decideOrPayQuote(quoteMessage);'), 'Quote button must go through decide-or-pay.');
-  // Aprovação por versão só existe no ambiente local; fora dele o botão continua pagando.
-  assert(page.includes('if (!orders?.canApproveProposalVersion?.()) return openPaymentDialog(message, "quote");'), 'Chat must open the quote payment dialog.');
-  assert(read('assets/js/services/orders-service.js').includes("config.environment !== 'local' || config.proposalApprovalLocal !== true"), 'Versioned approval must stay local-only.');
+  const ordersPage = read('assets/js/services/orders-service.js');
+  const approvalCapability = ordersPage.slice(
+    ordersPage.indexOf('  function canApproveProposalVersion()'),
+    ordersPage.indexOf('  function rejectProposal(')
+  );
+  const canApprove = new Function('getRuntimeConfig', 'shouldUseOrdersApi', 'root', approvalCapability + 'return canApproveProposalVersion;');
+  for (const [environment, active, location, apiBaseUrl, expected] of [
+    ['staging', true, 'https://preview.example', '/api/staging-gateway', true],
+    ['staging', false, 'https://preview.example', '/api/staging-gateway', false],
+    ['local', true, 'http://127.0.0.1:5501', 'http://127.0.0.1:8000', true],
+    ['local', true, 'http://127.0.0.1:5501', 'https://api.example', false],
+    ['production', true, 'https://example.com', '/api', false]
+  ]) {
+    const check = canApprove(() => ({ environment, apiBaseUrl }), () => active, { location: new URL(location) });
+    assert.equal(check(), expected, environment + ' versioned approval capability');
+  }
+  assert(checkout.includes('order?.proposalDecision?.budgetId !== budgetId'), 'Checkout must wait for the canonical decision for the same budget.');
   assert(checkout.includes('finance.payQuoteSandbox(request.orderId, cents, chosen, budgetId)'), 'Payment dialog must pay the stored quote.');
   assert(checkout.includes('finance.payChargeSandbox(request.chargeId, cents, chosen)'), 'Payment dialog must pay the stored charge.');
   assert(page.includes('finance.createChargeSandbox(orderId,'), 'Charge must be created by the server.');

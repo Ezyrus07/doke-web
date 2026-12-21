@@ -127,3 +127,32 @@ A solução conserva o ImageMagick WASM 0.0.47, suas licenças e os mesmos limit
 | Desempenho | No Edge Runtime local, amostras de 800 × 600 levaram cerca de 433 ms na primeira decodificação e 80–155 ms com decoder aquecido. A integração HTTP local mediu 430 ms no primeiro upload e 175–274 ms nos uploads válidos seguintes dessa rodada. Sem estimativa de desempenho hospedado. |
 
 O artefato cabe no limite de 20 MB de empacotamento local. O limite de 5 MB para empacotamento pela API do Supabase ainda impede esse caminho. Uma publicação futura deve usar a CLI com Docker. A ordem das migrations e a preservação do bucket histórico continuam iguais. Não foram aplicadas migrations nesta rodada, nem realizados push, publicação ou alterações no staging. A reversão local consiste em reverter este commit. Isso volta à implementação anterior e ao bundle que excede o limite.
+
+## Correção do bloqueio de aprovação em staging
+
+O candidato 28f7283a tinha dois bloqueios independentes. O serviço de pedidos habilitava a aprovação apenas com uma opção local, e o gateway de staging não aceitava POST /orders/:id/proposal/approve. Esta correção habilita o comando canônico quando a autoridade de pedidos é a API de staging ou a API local em loopback, libera somente essa rota no gateway e bloqueia o checkout se a resposta atual do pedido não confirmar a aprovação do mesmo orçamento. A aprovação não movimenta valores. A retenção continua sendo resultado do comando financeiro, com as verificações originais no banco.
+
+### Evidência integrada
+
+Navegador local com runtimeConfig.environment igual a staging, dataProvider igual a api, endpoint /api/staging-gateway e sem a opção de aprovação exclusiva do loopback. O gateway real encaminhou para o servidor HTTP real do runtime, que conferiu o contrato e a impressão digital do release, a sessão e os comandos no Supabase descartável. Os sockets e as chaves públicas apontaram apenas para a infraestrutura local. O transporte local do sandbox chamou a RPC financeira real no banco descartável.
+
+- A primeira proposta foi recusada pela interface e o pedido continuou aceito.
+- O profissional reenviou uma proposta de R$ 130,00. O cliente aprovou no gateway de staging, que respondeu com a impressão digital do release. O banco registrou uma aprovação e nenhum pagamento.
+- Após recarregar a conversa, o cliente executou o PIX simulado. O banco registrou um único pagamento sandbox_pix, retido, com o valor de 13.000 centavos e a referência exata da versão aprovada.
+- Passaram os testes do gateway, do contrato de pagamento, da sintaxe dos quatro arquivos JavaScript modificados, do contrato da API de pedidos e da API da Carteira.
+
+### Verificação direcionada dos 12 itens
+
+| Itens | Evidência e divergência de configuração |
+| --- | --- |
+| 001–003. Anúncio, CEP e endereço | A leitura do detalhe usa o repositório canônico; o CEP depende da sessão e da consulta postal. A autoridade remota do staging não deve receber o fallback de anúncios local. O formulário usa a criação permitida no gateway e o filtro de localização permanece no banco. Revisão de código, sem repetir a jornada já certificada localmente. |
+| 004–005. Motivo da recusa e conversa | O motivo vem da leitura de pedido e a criação de conversa tem rota no gateway. A conversa canônica foi aberta e recarregada na integração desta rodada. O cenário de recusa do pedido pelo profissional não foi repetido. |
+| 007–008. Proposta e negociação | Recusa, reenvio, aprovação e pagamento da versão vigente passaram pelo caminho de staging no ambiente descartável. O bloqueio original está corrigido. |
+| 009. Conclusão e avaliação | Conclusão e aprovação financeira usam a Edge Function do sandbox; avaliação usa a tabela autorizada. Nenhuma nova condicional de ambiente foi introduzida. A jornada positiva anterior já exercitou essas ações no ambiente local. |
+| 006 e 010–012. Contestação, anexos e Admin | O envio validado e o fluxo financeiro do cartão usam Edge Functions. A Carteira API usa rotas de abertura e resposta de disputa, e Admin usa rotas de reembolso, liberação e auditoria. O gateway de staging reprovou essas rotas com DOKE_GATEWAY_ROUTE_FORBIDDEN no teste local direcionado. A leitura de um aviso por POST também foi bloqueada. O proxy direto usado em rodadas locais anteriores não exercitava essa lista. Estes bloqueios são distintos da aprovação de proposta e não foram alterados neste commit. |
+
+### Migrations e corte
+
+As seis migrations seguem sem alteração, na ordem 20261221013000 → 20261221024500 → 20261221040000 → 20261221043000 → 20261221050000 → 20261221053000. O banco descartável confirmou os comandos de disputa e resposta, a exigência de decisão administrativa, as RPCs versionadas, a exigência de aprovação antes do pagamento da proposta reenviada, a função de localização aproximada e o bucket privado de evidência verificada com 5 MB. A 20261221031500 segue incorporada pela última migration.
+
+Este commit é compatível com as seis migrations no fluxo de propostas demonstrado. O corte integral permanece suspenso por causa das rotas bloqueadas no gateway. Antes de autorizar outro corte, resolver e validar o caminho de Carteira, Admin e avisos no gateway real, atualizar para o novo SHA e reconfirmar os alvos. Manter a janela coordenada para os aliases da branch, a reversão anterior e o teste obrigatório de decodificação WASM hospedada com contas autorizadas. A Edge Function order-evidence-upload já publicada não foi alterada. Nenhum CSS, migration, push ou deploy foi feito nesta rodada. Para reverter este ajuste local, reverter somente o commit de aprovação por versão e preservar a autoridade financeira do banco.

@@ -2483,7 +2483,7 @@
       });
     };
 
-    // Aprovar uma proposta é pagar por ela: o pedido só começa com o valor retido.
+    // Aprovação registra a versão. O atendimento só começa com o pagamento retido.
     const getPayableQuote = (conversation) => (conversation?.messages || []).find((message) => {
       const quote = message[VERIFIED_QUOTE];
       return quote && !quote.charge && !quote.completion && !quote.paid && !quote.approved;
@@ -2496,7 +2496,10 @@
 
     const decideOrPayQuote = async (message) => {
       const orders = window.Doke?.services?.orders;
-      if (!orders?.canApproveProposalVersion?.()) return openPaymentDialog(message, "quote");
+      if (!orders?.canApproveProposalVersion?.()) {
+        showCopyToast("Não foi possível aprovar a proposta neste ambiente.");
+        return;
+      }
       const id = activeId;
       const conversation = conversations[id];
       const orderId = conversation?.order?.id || conversation?.orderId;

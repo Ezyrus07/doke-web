@@ -1870,7 +1870,9 @@ function extractIdempotencyKey(payload, options) {
 
   function canApproveProposalVersion() {
     var config = getRuntimeConfig();
-    if (config.environment !== 'local' || config.proposalApprovalLocal !== true || !shouldUseOrdersApi()) return false;
+    if (!shouldUseOrdersApi()) return false;
+    if (config.environment === 'staging') return true;
+    if (config.environment !== 'local') return false;
     try {
       var loopback = ['localhost', '127.0.0.1', '[::1]'];
       var url = new URL(config.apiBaseUrl, root.location.href);
