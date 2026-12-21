@@ -1890,6 +1890,25 @@ function extractIdempotencyKey(payload, options) {
     if (!normalizedOrderId) return Promise.reject(new Error('Pedido inválido para recusa da proposta.'));
     if (!normalizedReason) return Promise.reject(new Error('Informe uma justificativa para recusar a proposta.'));
 
+    if (shouldUseOrdersApi()) {
+      var budgetId = normalizeText(options.budgetId);
+      if (!budgetId) return Promise.reject(new Error('Recarregue e confira a versão da proposta antes de recusar.'));
+      return runProposalDecision(normalizedOrderId, function () {
+        return ordersBoundaryAction('decline', {
+          id: normalizedOrderId,
+          budgetId: budgetId,
+          reason: normalizedReason,
+          cancellationType: 'proposal_rejected',
+          idempotencyKey: 'proposal-rejection:' + normalizedOrderId + ':' + budgetId
+        }).then(function (saved) {
+          document.dispatchEvent(new CustomEvent('doke:order-status-changed', {
+            detail: { order: saved, status: saved.status, provider: 'api' }
+          }));
+          return saved;
+        });
+      });
+    }
+
     return runProposalDecision(normalizedOrderId, function () {
       return getById(normalizedOrderId).then(function (order) {
         if (!order) throw new Error('Pedido não encontrado.');

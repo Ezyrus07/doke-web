@@ -580,6 +580,7 @@
     article.className = 'order-card doke-selectable-card doke-card doke-order-card';
     article.dataset.id = order.id;
     article.dataset.remoteOrderId = order.remoteId || '';
+    article.dataset.proposalBudgetId = order.budgetId || '';
     article.dataset.localOrder = 'true';
     article.dataset.domainCard = 'order';
     article.dataset.status = order.status || 'pending';
@@ -1063,7 +1064,10 @@
           rejectButton.disabled = true;
           rejectButton.setAttribute('aria-disabled', 'true');
           rejectLabel.textContent = 'Recusando...';
-          return ordersService.rejectProposal(orderId, reason.trim(), { rejectionSource: 'orders-list' }).then(function () {
+          return ordersService.rejectProposal(orderId, reason.trim(), {
+            rejectionSource: 'orders-list',
+            budgetId: rejectButton.closest('.order-card')?.dataset.proposalBudgetId
+          }).then(function () {
             scheduleRender({ force: true });
           }).catch(function (error) {
             rejectButton.disabled = false;

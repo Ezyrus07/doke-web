@@ -260,7 +260,7 @@ async function acceptOrder(context, actor, orderId) {
 async function declineOrder(context, actor, orderId) {
   const supabase = requireSupabase(context);
   const order = await readOrderRow(supabase, orderId);
-  // O cliente dono também encerra o pedido (recusar a proposta ou cancelar), só antes de pagar.
+  // Cancelamento e recusa de uma versão têm autoridades diferentes.
   const byClient = order.client_id === requireActor(actor).id;
   if (!byClient) assertProfessionalOrderAccess(order, actor);
   else if (!['requested', 'accepted', 'quoted'].includes(normalizeBackendStatus(order.status))) {
@@ -272,16 +272,19 @@ async function declineOrder(context, actor, orderId) {
     if (!byClient) throw forbidden('Somente o cliente vinculado pode recusar esta proposta.');
     const reason = sanitizeText(context.body.reason || context.body.note, 500);
     if (!reason) throw badRequest('Informe uma justificativa para recusar a proposta.');
+    const budgetId = sanitizeReference(context.body.budgetId);
+    if (!isUuid(budgetId)) throw badRequest('Informe qual versão da proposta será recusada.');
     if (typeof supabase.rpc !== 'function') throw unavailable('Recusa de proposta indisponível.');
 
     const { data, error } = await supabase.rpc('reject_order_proposal_command', {
       p_order_id: order.id,
+      p_budget_id: budgetId,
       p_note: reason
     });
     if (error) throw mapOrderDatabaseError(error);
     const row = normalizeRpcOrderRow(data);
     if (!row) throw conflict('A recusa da proposta não foi confirmada.');
-    return { order: normalizeOrder(row), status: 'cancelled', previousStatus: 'quoted' };
+    return { order: normalizeOrder(row), status: 'accepted', previousStatus: 'quoted' };
   }
 
   const note = sanitizeText(context.body && (context.body.reason || context.body.note) || fallback, 500);

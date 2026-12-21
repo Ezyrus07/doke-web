@@ -61,7 +61,7 @@ const context = vm.createContext({ window, localStorage, console, setTimeout, cl
   // Aprovação por versão só existe no ambiente local; fora dele o botão continua pagando.
   assert(page.includes('if (!orders?.canApproveProposalVersion?.()) return openPaymentDialog(message, "quote");'), 'Chat must open the quote payment dialog.');
   assert(read('assets/js/services/orders-service.js').includes("config.environment !== 'local' || config.proposalApprovalLocal !== true"), 'Versioned approval must stay local-only.');
-  assert(checkout.includes('finance.payQuoteSandbox(request.orderId, cents, chosen)'), 'Payment dialog must pay the stored quote.');
+  assert(checkout.includes('finance.payQuoteSandbox(request.orderId, cents, chosen, budgetId)'), 'Payment dialog must pay the stored quote.');
   assert(checkout.includes('finance.payChargeSandbox(request.chargeId, cents, chosen)'), 'Payment dialog must pay the stored charge.');
   assert(page.includes('finance.createChargeSandbox(orderId,'), 'Charge must be created by the server.');
 
@@ -72,11 +72,12 @@ const context = vm.createContext({ window, localStorage, console, setTimeout, cl
   assert(page.includes('finance.respondContest(orderId, response, photoPath)'), 'The professional answer must go through the server.');
   assert(!page.includes('finance.withdrawContest'), 'Only the Admin may resolve an active contest.');
 
-  // Sucesso: só o pedido e o valor mostrado são enviados.
-  await finance.payQuoteSandbox(ORDER_ID, 28000, 'pix');
+  // O identificador apresentado acompanha o valor e a modalidade.
+  const budgetId = 'ac545585-7d69-4c7a-887c-e31c2420136c';
+  await finance.payQuoteSandbox(ORDER_ID, 28000, 'pix', budgetId);
   assert.strictEqual(calls[0].name, 'staging-finance-sandbox');
   assert.deepStrictEqual(JSON.parse(JSON.stringify(calls[0].body)), {
-    action: 'pay_quote', payload: { orderId: ORDER_ID, expectedAmountCents: 28000, method: 'pix' }
+    action: 'pay_quote', payload: { orderId: ORDER_ID, expectedAmountCents: 28000, method: 'pix', budgetId }
   });
 
   // O cartão só diz "pago" com estes três campos.

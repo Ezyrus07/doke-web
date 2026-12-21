@@ -65,6 +65,7 @@
     var status = find('status');
     var previousFocus = document.activeElement;
     var cents = 0;
+    var budgetId = '';
     var installments = 1;
     var state = 'loading';
     var paidNow = false;
@@ -133,6 +134,10 @@
             && ['held', 'released'].indexOf(String(payment.status || '').trim()) >= 0;
         });
         cents = Number(isCharge ? charge && charge.amount_cents : order && order.amountCents) || 0;
+        budgetId = isCharge ? '' : order?.budgetId || order?.budget?.id || '';
+        if (!isCharge && request.budgetId && budgetId !== request.budgetId) {
+          return render('blocked', 'A proposta mudou. Confira a versão atual antes de pagar.');
+        }
         installments = Number(charge && charge.installments) || 1;
         var payable = order && cents > 0 && String(order.status || '') === (isCharge ? 'in_progress' : 'quoted');
         if (!paid && !payable) return render('blocked', 'Não há nada a pagar aqui.');
@@ -151,7 +156,7 @@
       render('paying');
       var command = isCharge
         ? finance.payChargeSandbox(request.chargeId, cents, chosen)
-        : finance.payQuoteSandbox(request.orderId, cents, chosen);
+        : finance.payQuoteSandbox(request.orderId, cents, chosen, budgetId);
       return command.then(function () {
         paidNow = true;
         render('paid', 'Pagamento confirmado.');

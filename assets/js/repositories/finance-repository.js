@@ -616,8 +616,10 @@
 
   // Sem releitura aqui: se o pagamento foi feito, uma falha ao atualizar a tela não pode parecer recusa.
   // O valor enviado só serve para o banco recusar se for diferente do orçamento gravado.
-  function payQuoteSandbox(orderId, expectedAmountCents, method) {
-    return callFinanceSandbox('pay_quote', { orderId: orderId, expectedAmountCents: expectedAmountCents, method: method });
+  function payQuoteSandbox(orderId, expectedAmountCents, method, budgetId) {
+    var invoice = { orderId: orderId, expectedAmountCents: expectedAmountCents, method: method };
+    if (budgetId) invoice.budgetId = budgetId;
+    return callFinanceSandbox('pay_quote', invoice);
   }
 
   function createChargeSandbox(orderId, amountCents, description, installments) {

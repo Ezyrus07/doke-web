@@ -2536,20 +2536,22 @@
         return Promise.resolve(null);
       }
 
+      const budgetId = getPayableQuote(conversation)?.[VERIFIED_QUOTE]?.budgetId
+        || proposalOrders.get(`${orderId}:quoted`)?.budgetId;
       return requestDeclineReason("reject").then((reason) => {
         if (!reason || !reason.trim()) return null;
         if (trigger) {
           trigger.disabled = true;
           trigger.setAttribute('aria-busy', 'true');
         }
-        return ordersService.rejectProposal(orderId, reason.trim(), { rejectionSource: 'messages-proposal' }).then((order) => {
+        return ordersService.rejectProposal(orderId, reason.trim(), { rejectionSource: 'messages-proposal', budgetId }).then((order) => {
           syncConversationOrderStatus(conversation, order);
           conversation.lastSeen = order?.statusLabel || 'Proposta recusada';
           conversation.lastMessage = 'Proposta recusada pelo cliente';
-          return persistConversationState(activeId).then(() => order);
+          return refreshAuthorizedConversationSurface({ preferRequested: true }).then(() => order);
         }).then((order) => {
           renderThread(activeId, { scrollTo: "preserve" });
-          showCopyToast("Proposta recusada e pedido encerrado.");
+          showCopyToast("Proposta recusada. O profissional pode enviar uma nova proposta.");
           return order;
         }).catch((error) => {
           renderThread(activeId, { scrollTo: "preserve" });
@@ -2612,6 +2614,7 @@
         kind,
         orderId,
         chargeId,
+        budgetId: message[VERIFIED_QUOTE]?.budgetId || "",
         provider: conversation?.name || "",
         service: conversation?.order?.title || "",
         onPaid: () => {
@@ -3207,7 +3210,9 @@
       const orderId = order.id || conversation.orderId;
       // A chave inclui o status: quando o pedido muda, o pagamento é relido.
       const key = `${orderId}:${status}`;
-      const known = proposalOrders.get(key);
+      const noticeId = notice.id;
+      const stored = proposalOrders.get(key);
+      const known = stored?.noticeId === noticeId ? stored : null;
       const cents = Number(known?.cents) || 0;
       const paid = Boolean(known?.paid);
       // Fora de "quoted" o aviso só vira cartão quando o servidor confirma que houve pagamento.
@@ -3231,24 +3236,27 @@
       }
       const ordersService = window.Doke?.services?.orders;
       if (known || !orderId || typeof ordersService?.getById !== "function") return;
-      proposalOrders.set(key, {});
+      const pending = { noticeId };
+      proposalOrders.set(key, pending);
       // O pagamento vem da tabela de pagamentos: os dados do pedido podem ser escritos pelo cliente.
       Promise.all([
         ordersService.getById(orderId),
         window.Doke?.financeRepository?.loadPayments?.({ fresh: true })
       ]).then(([fresh, payments]) => {
+        if (proposalOrders.get(key) !== pending) return;
         const paid = (payments || []).some((payment) => (
           String(payment.orderId) === String(orderId) && payment.syncStatus === "synced"
           && ["held", "released"].includes(normalizeStatusToken(payment.status))
         ));
         const decision = fresh?.proposalDecision || null;
         proposalOrders.set(key, {
+          noticeId,
           cents: Number(decision?.amountCents ?? fresh?.amountCents) || 0, paid,
           budgetId: decision?.budgetId || fresh?.budget?.id || fresh?.budgetId, decision
         });
         if (activeId === id) renderThread(id, { scrollTo: "preserve" });
       }).catch((error) => {
-        proposalOrders.delete(key);
+        if (proposalOrders.get(key) === pending) proposalOrders.delete(key);
         console.warn("[DokeMessages:proposalBudget]", error);
       });
     };
@@ -4580,7 +4588,11 @@
         }
 
         const proposalRejection = !isProfessionalConversationView(conversation) && getOrderStatus(conversation) === 'quoted';
-        requestDeclineReason(proposalRejection ? "reject" : "decline").then((reason) => {
+        if (proposalRejection) {
+          rejectActiveProposal(declineOrderButton);
+          return;
+        }
+        requestDeclineReason("decline").then((reason) => {
           if (!reason || !reason.trim()) return;
           if (!canTransitionConversationOrder(conversation, "cancelled")) {
             renderThread(activeId, { scrollTo: "preserve" });
@@ -4590,9 +4602,7 @@
 
           declineOrderButton.disabled = true;
           declineOrderButton.textContent = "Recusando...";
-          const declineTask = proposalRejection && typeof ordersService.rejectProposal === 'function'
-            ? ordersService.rejectProposal(orderId, reason.trim(), { rejectionSource: 'messages-order-card' })
-            : ordersService.decline(orderId, reason.trim());
+          const declineTask = ordersService.decline(orderId, reason.trim());
           declineTask.then((order) => {
             if (conversation) {
               syncConversationOrderStatus(conversation, order);
@@ -4603,7 +4613,7 @@
             renderThread(activeId, { scrollTo: "end" });
           }).catch((error) => {
             declineOrderButton.disabled = false;
-            declineOrderButton.textContent = proposalRejection ? "Recusar proposta" : "Recusar";
+            declineOrderButton.textContent = "Recusar";
             showCopyToast(error?.message || "Não foi possível recusar o pedido.");
           });
         });
