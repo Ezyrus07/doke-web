@@ -521,14 +521,17 @@ async function listDisputes(context, actor) {
     if (safeActor.role === 'admin' && safeActor.status === 'active') {
       const participantIds = [...new Set(disputes.flatMap((dispute) => [dispute.clientId, dispute.professionalId]).filter(Boolean))];
       const orderIds = [...new Set(disputes.map((dispute) => dispute.orderId).filter(Boolean))];
-      const [profiles, payments] = await Promise.all([
+      const [profiles, payments, orders] = await Promise.all([
         supabase.from('user_profiles').select('user_id,display_name').in('user_id', participantIds),
         supabase.from('payments').select('order_id,charged_amount_cents,platform_fee_cents,net_amount_cents,status')
-          .in('order_id', orderIds).in('status', ['held', 'released', 'refunded'])
+          .in('order_id', orderIds).in('status', ['held', 'released', 'refunded']),
+        supabase.from('orders').select('id,title').in('id', orderIds)
       ]);
       if (profiles.error) throw profiles.error;
       if (payments.error) throw payments.error;
+      if (orders.error) throw orders.error;
       const names = new Map((profiles.data || []).map((profile) => [profile.user_id, profile.display_name]));
+      const titles = new Map((orders.data || []).map((order) => [order.id, order.title]));
       const totals = new Map();
       for (const payment of payments.data || []) {
         const total = totals.get(payment.order_id) || { paid: 0, fees: 0, net: 0, refundable: 0, refunded: 0 };
@@ -540,6 +543,7 @@ async function listDisputes(context, actor) {
         totals.set(payment.order_id, total);
       }
       for (const item of items) {
+        item.orderTitle = titles.get(item.orderId) || '';
         item.clientName = names.get(item.clientId) || '';
         item.professionalName = names.get(item.professionalId) || '';
         item.paymentSummaryCents = totals.get(item.orderId) || null;

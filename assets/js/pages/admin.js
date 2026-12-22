@@ -446,8 +446,8 @@
     }
   }
 
-  function renderDispute(dispute, transaction, order, total) {
-    var title = clean(order && order.title) || clean(dispute.serviceTitle) || clean(transaction && transaction.title) || 'Pedido em análise';
+  function renderDispute(dispute, order, total) {
+    var title = clean(dispute.orderTitle) || clean(order && order.title) || clean(dispute.serviceTitle) || 'Pedido em análise';
     var peer = clean(dispute.clientName) || clean(order && (order.clientName || order.customerName)) || 'Nome indisponível';
     var pro = clean(dispute.professionalName) || clean(order && (order.professionalName || order.companyName)) || 'Nome indisponível';
     var amounts = dispute.paymentSummaryCents;
@@ -513,6 +513,9 @@
         dispute.reason,
         dispute.report,
         dispute.responseText,
+        dispute.orderTitle,
+        dispute.clientName,
+        dispute.professionalName,
         transaction && transaction.title,
         order && order.title,
         order && order.clientName,
@@ -520,7 +523,7 @@
       ]);
     });
     list.innerHTML = filtered.length
-      ? filtered.map(function (dispute) { return renderDispute(dispute, transactionByDispute(dispute, transactions), orderByDispute(dispute, orders), disputeTotal(dispute, transactions)); }).join('')
+      ? filtered.map(function (dispute) { return renderDispute(dispute, orderByDispute(dispute, orders), disputeTotal(dispute, transactions)); }).join('')
       : empty('Nenhuma contestação encontrada para este filtro.');
   }
 
