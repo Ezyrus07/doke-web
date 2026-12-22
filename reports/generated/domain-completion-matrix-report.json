@@ -31,7 +31,7 @@
     "activeHtmlPages": 29,
     "repositories": 31,
     "backendModules": 15,
-    "migrations": 278,
+    "migrations": 289,
     "packageScripts": 1033,
     "staging": {
       "publicTotal": 45,
@@ -221,7 +221,7 @@
       "id": "GOV-001",
       "name": "Governança, arquitetura e comando central",
       "maturity": 4,
-      "filesMatched": 1407,
+      "filesMatched": 1414,
       "sampleFiles": [
         "docs/ACTIVE-CONTRACTS-INDEX.md",
         "docs/API-ADAPTER-CONTRACT.md",
@@ -3036,7 +3036,7 @@
       "id": "SEC-001",
       "name": "Segurança, RLS, grants e autoridade dos dados",
       "maturity": 4,
-      "filesMatched": 383,
+      "filesMatched": 398,
       "sampleFiles": [
         "backend/shared/auth/supabase-actor-resolver.js",
         "backend/shared/security/audit-event-contract.js",
@@ -3195,8 +3195,8 @@
         "localStorage": 34,
         "sessionStorage": 2,
         "mock": 35,
-        "network": 28,
-        "directSupabase": 27,
+        "network": 29,
+        "directSupabase": 28,
         "todo": 2
       },
       "signalFiles": {
@@ -3313,7 +3313,7 @@
           },
           {
             "file": "tests/auth/test-auth-onboarding-reconciliation-runtime.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "tests/auth/test-auth-professional-authority-retirement-runtime.js",
@@ -3363,7 +3363,7 @@
           },
           {
             "file": "tests/auth/test-auth-onboarding-reconciliation-runtime.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "tests/auth/test-auth-professional-authority-retirement-runtime.js",
@@ -3753,7 +3753,7 @@
       "id": "SEARCH-001",
       "name": "Busca, descoberta, favoritos e ranking",
       "maturity": 4,
-      "filesMatched": 386,
+      "filesMatched": 401,
       "sampleFiles": [
         "assets/js/components/service-favorites-controller.js",
         "assets/js/pages/resultados-data-controller.js",
@@ -3919,8 +3919,8 @@
         "localStorage": 11,
         "sessionStorage": 0,
         "mock": 72,
-        "network": 30,
-        "directSupabase": 28,
+        "network": 31,
+        "directSupabase": 29,
         "todo": 2
       },
       "signalFiles": {
@@ -4004,7 +4004,7 @@
           },
           {
             "file": "backend/modules/orders/orders-service.js",
-            "count": 13
+            "count": 14
           }
         ],
         "directSupabase": [
@@ -4038,7 +4038,7 @@
           },
           {
             "file": "backend/modules/orders/orders-service.js",
-            "count": 13
+            "count": 14
           }
         ],
         "todo": [
@@ -4153,7 +4153,7 @@
       "id": "SCHED-001",
       "name": "Agenda, disponibilidade e execução do serviço",
       "maturity": 3,
-      "filesMatched": 1406,
+      "filesMatched": 1424,
       "sampleFiles": [
         "assets/js/pages/anunciar-servico.js",
         "assets/js/pages/pedidos/orders-action-panels.js",
@@ -6850,8 +6850,8 @@
         "localStorage": 1,
         "sessionStorage": 0,
         "mock": 2,
-        "network": 63,
-        "directSupabase": 61,
+        "network": 74,
+        "directSupabase": 71,
         "todo": 2
       },
       "signalFiles": {
@@ -6903,7 +6903,7 @@
           },
           {
             "file": "backend/modules/wallet/wallet-service.js",
-            "count": 29
+            "count": 40
           }
         ],
         "directSupabase": [
@@ -6913,7 +6913,7 @@
           },
           {
             "file": "assets/js/repositories/finance-repository.js",
-            "count": 16
+            "count": 15
           },
           {
             "file": "backend/modules/payments/payment-reconciliation-executor-trust.js",
@@ -6941,7 +6941,7 @@
           },
           {
             "file": "backend/modules/wallet/wallet-service.js",
-            "count": 29
+            "count": 40
           }
         ],
         "todo": [
@@ -7041,8 +7041,8 @@
         "localStorage": 11,
         "sessionStorage": 0,
         "mock": 4,
-        "network": 65,
-        "directSupabase": 63,
+        "network": 76,
+        "directSupabase": 73,
         "todo": 4
       },
       "signalFiles": {
@@ -7078,7 +7078,7 @@
           },
           {
             "file": "backend/modules/wallet/wallet-service.js",
-            "count": 29
+            "count": 40
           }
         ],
         "directSupabase": [
@@ -7088,11 +7088,11 @@
           },
           {
             "file": "assets/js/repositories/finance-repository.js",
-            "count": 16
+            "count": 15
           },
           {
             "file": "backend/modules/wallet/wallet-service.js",
-            "count": 29
+            "count": 40
           }
         ],
         "todo": [
@@ -7154,8 +7154,8 @@
         "localStorage": 10,
         "sessionStorage": 0,
         "mock": 4,
-        "network": 47,
-        "directSupabase": 45,
+        "network": 58,
+        "directSupabase": 55,
         "todo": 4
       },
       "signalFiles": {
@@ -7183,17 +7183,17 @@
           },
           {
             "file": "backend/modules/wallet/wallet-service.js",
-            "count": 29
+            "count": 40
           }
         ],
         "directSupabase": [
           {
             "file": "assets/js/repositories/finance-repository.js",
-            "count": 16
+            "count": 15
           },
           {
             "file": "backend/modules/wallet/wallet-service.js",
-            "count": 29
+            "count": 40
           }
         ],
         "todo": [
@@ -8360,7 +8360,7 @@
       "id": "WEB-001",
       "name": "Fechamento do web, acessibilidade e performance",
       "maturity": 3,
-      "filesMatched": 964,
+      "filesMatched": 966,
       "sampleFiles": [
         "assets/css/components/README.md",
         "assets/css/components/actions/action-button.css",
@@ -8390,11 +8390,11 @@
       ],
       "missingRequiredPaths": [],
       "signals": {
-        "localStorage": 272,
+        "localStorage": 270,
         "sessionStorage": 96,
         "mock": 251,
-        "network": 390,
-        "directSupabase": 366,
+        "network": 389,
+        "directSupabase": 364,
         "todo": 8
       },
       "signalFiles": {
@@ -8429,7 +8429,7 @@
           },
           {
             "file": "assets/js/core/header-auth-surface-early.js",
-            "count": 10
+            "count": 7
           },
           {
             "file": "assets/js/core/notification-center.js",
@@ -8517,6 +8517,10 @@
           },
           {
             "file": "assets/js/pages/wallet-experience.js",
+            "count": 1
+          },
+          {
+            "file": "assets/js/patterns/budget-address.js",
             "count": 1
           },
           {
@@ -9075,7 +9079,7 @@
           },
           {
             "file": "assets/js/components/review-dialog.js",
-            "count": 8
+            "count": 7
           },
           {
             "file": "assets/js/components/service-favorites-controller.js",
@@ -9549,7 +9553,7 @@
           },
           {
             "file": "assets/js/components/review-dialog.js",
-            "count": 8
+            "count": 7
           },
           {
             "file": "assets/js/components/service-favorites-controller.js",
@@ -9793,7 +9797,7 @@
           },
           {
             "file": "assets/js/repositories/finance-repository.js",
-            "count": 16
+            "count": 15
           },
           {
             "file": "assets/js/repositories/follows-repository.js",
@@ -9985,7 +9989,7 @@
       "id": "APP-001",
       "name": "Aplicativos Android e iOS",
       "maturity": 0,
-      "filesMatched": 3139,
+      "filesMatched": 3170,
       "sampleFiles": [
         ".agents/skills/animation-vocabulary/SKILL.md",
         ".agents/skills/apple-design/SKILL.md",
@@ -10015,11 +10019,11 @@
       ],
       "missingRequiredPaths": [],
       "signals": {
-        "localStorage": 679,
+        "localStorage": 677,
         "sessionStorage": 185,
         "mock": 952,
-        "network": 853,
-        "directSupabase": 754,
+        "network": 882,
+        "directSupabase": 778,
         "todo": 93
       },
       "signalFiles": {
@@ -10066,7 +10070,7 @@
           },
           {
             "file": "assets/js/core/header-auth-surface-early.js",
-            "count": 10
+            "count": 7
           },
           {
             "file": "assets/js/core/notification-center.js",
@@ -10154,6 +10158,10 @@
           },
           {
             "file": "assets/js/pages/wallet-experience.js",
+            "count": 1
+          },
+          {
+            "file": "assets/js/patterns/budget-address.js",
             "count": 1
           },
           {
@@ -12384,7 +12392,7 @@
           },
           {
             "file": "assets/js/components/review-dialog.js",
-            "count": 8
+            "count": 7
           },
           {
             "file": "assets/js/components/service-favorites-controller.js",
@@ -12788,7 +12796,7 @@
           },
           {
             "file": "backend/modules/orders/orders-service.js",
-            "count": 13
+            "count": 14
           },
           {
             "file": "backend/modules/payments/payment-reconciliation-executor-trust.js",
@@ -12816,7 +12824,7 @@
           },
           {
             "file": "backend/modules/wallet/wallet-service.js",
-            "count": 29
+            "count": 40
           },
           {
             "file": "backend/runtime/staging/node-http-server.js",
@@ -13563,6 +13571,22 @@
             "count": 1
           },
           {
+            "file": "supabase/functions/order-evidence-upload/image.ts",
+            "count": 1
+          },
+          {
+            "file": "supabase/functions/order-evidence-upload/image_test.ts",
+            "count": 1
+          },
+          {
+            "file": "supabase/functions/order-evidence-upload/index.ts",
+            "count": 5
+          },
+          {
+            "file": "supabase/functions/order-evidence-upload/vendor/magick.js",
+            "count": 10
+          },
+          {
             "file": "supabase/functions/professional-verification-operations/index.ts",
             "count": 5
           },
@@ -13600,7 +13624,7 @@
           },
           {
             "file": "tests/auth/test-auth-onboarding-reconciliation-runtime.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "tests/auth/test-auth-professional-authority-retirement-runtime.js",
@@ -13710,7 +13734,7 @@
           },
           {
             "file": "assets/js/components/review-dialog.js",
-            "count": 8
+            "count": 7
           },
           {
             "file": "assets/js/components/service-favorites-controller.js",
@@ -13954,7 +13978,7 @@
           },
           {
             "file": "assets/js/repositories/finance-repository.js",
-            "count": 16
+            "count": 15
           },
           {
             "file": "assets/js/repositories/follows-repository.js",
@@ -14070,7 +14094,7 @@
           },
           {
             "file": "backend/modules/orders/orders-service.js",
-            "count": 13
+            "count": 14
           },
           {
             "file": "backend/modules/payments/payment-reconciliation-executor-trust.js",
@@ -14098,7 +14122,7 @@
           },
           {
             "file": "backend/modules/wallet/wallet-service.js",
-            "count": 29
+            "count": 40
           },
           {
             "file": "backend/runtime/staging/node-http-server.js",
@@ -14633,6 +14657,22 @@
             "count": 1
           },
           {
+            "file": "supabase/functions/order-evidence-upload/image.ts",
+            "count": 1
+          },
+          {
+            "file": "supabase/functions/order-evidence-upload/image_test.ts",
+            "count": 1
+          },
+          {
+            "file": "supabase/functions/order-evidence-upload/index.ts",
+            "count": 5
+          },
+          {
+            "file": "supabase/functions/order-evidence-upload/vendor/magick.js",
+            "count": 6
+          },
+          {
             "file": "supabase/functions/professional-verification-operations/index.ts",
             "count": 5
           },
@@ -14666,7 +14706,7 @@
           },
           {
             "file": "tests/auth/test-auth-onboarding-reconciliation-runtime.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "tests/auth/test-auth-professional-authority-retirement-runtime.js",
