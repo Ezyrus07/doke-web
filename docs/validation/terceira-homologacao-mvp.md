@@ -95,3 +95,5 @@ As alterações são locais nos controladores de autenticação, Mensagens, Comu
 | `bc43d7fd` | Largura de publicação e identificação da decisão nas conversas |
 | `eab4787b` | Confirmação do encaminhamento após o envio |
 | `d11606a9` | Diagnóstico e proposta de homologação do realtime |
+| `b19701f5` | Relatório da certificação local |
+| `65b2f08d` | Compatibilidade com pedidos cancelados antes de atribuir um profissional |
