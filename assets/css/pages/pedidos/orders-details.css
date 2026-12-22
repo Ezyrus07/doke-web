@@ -145,6 +145,7 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-row dd {
 }
 
 body:is(.orders-page-shell, .messages-page-shell) [data-detail-scope] {
+  grid-column: 1 / -1;
   white-space: pre-wrap;
 }
 

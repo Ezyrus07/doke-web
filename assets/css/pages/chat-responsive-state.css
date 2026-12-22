@@ -9,6 +9,18 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
   --chat-state-compact-max: 1180px;
 }
 
+html:has(> body[data-page="mensagens"] .messages-app--thread-open),
+html:has(> body[data-page="comunidade-interna"] .community-room-layout[data-mobile-view="thread"]),
+body[data-page="mensagens"]:has(.messages-app--thread-open),
+body[data-page="comunidade-interna"]:has(.community-room-layout[data-mobile-view="thread"]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-sidebar, .community-room-sidebar, .messages-thread__body, .community-room-thread__body) {
+  overscroll-behavior-y: contain;
+}
+
 @media (max-width: 1180px) {
   html.doke-chat-app-root,
   html.doke-chat-app-root body {
