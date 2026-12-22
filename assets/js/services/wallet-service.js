@@ -942,6 +942,14 @@
     });
   }
 
+  function getDisputeContext(caseId, caseView) {
+    if (!shouldUseWalletApi()) return Promise.reject(new Error('Consulta da contestação indisponível.'));
+    return walletBoundaryList('disputes', { caseId: caseId, caseView: caseView }).then(function (result) {
+      if (!result?.caseContext) throw new Error('Informações da contestação indisponíveis.');
+      return result.caseContext;
+    });
+  }
+
   function openDispute(payload) {
     payload = payload || {};
     var actor = getCurrentUser() || {};
@@ -1283,6 +1291,7 @@
     completeWithdraw: completeWithdraw,
     resolveWithdraw: resolveWithdraw,
     listDisputes: listDisputes,
+    getDisputeContext: getDisputeContext,
     openDispute: openDispute,
     respondDispute: respondDispute,
     resolveDispute: resolveDispute,
