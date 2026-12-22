@@ -78,19 +78,6 @@
     return null;
   }
 
-  function hasPersistedSupabaseSession() {
-    try {
-      for (var index = 0; index < root.localStorage.length; index += 1) {
-        var key = root.localStorage.key(index) || '';
-        if ((/^sb-.+-auth-token$/).test(key) || key === 'doke.supabase.auth') {
-          var value = root.localStorage.getItem(key);
-          if (value && value !== 'null') return true;
-        }
-      }
-    } catch (error) {}
-    return false;
-  }
-
   function loginHref() {
     var next = root.location.pathname + root.location.search + root.location.hash;
     return new URL('auth/login.html?next=' + encodeURIComponent(next), doc.baseURI).href;
@@ -184,85 +171,6 @@
     menu.appendChild(header);
     menu.appendChild(body);
     renderMenuIdentity(menu, state);
-  }
-
-  function currentPageName() {
-    var path = root.location.pathname.replace(/\\/g, '/');
-    return path.slice(path.lastIndexOf('/') + 1).toLowerCase() || 'index.html';
-  }
-
-  function isProtectedPage() {
-    return [
-      'admin.html', 'admin-verificacao.html', 'anunciar-servico.html',
-      'carteira.html', 'configuracoes.html',
-      'mensagens.html', 'meu-perfil.html', 'notificacoes.html', 'orcamento.html',
-      'pagamento-profissional.html', 'pedidos.html', 'perfil-profissional.html',
-      'tornar-profissional.html', 'verificacao-profissional.html'
-    ].indexOf(currentPageName()) !== -1;
-  }
-
-  function authorizeProtectedSurface() {
-    if (!isProtectedPage()) return;
-    doc.documentElement.dataset.authGuard = 'authorized';
-    doc.documentElement.dataset.fastAuthRedirect = 'false';
-  }
-
-  function redirectProtectedSurface() {
-    if (!isProtectedPage()) return;
-    if (doc.documentElement.dataset.fastAuthRedirect === 'true') return;
-    doc.documentElement.dataset.authGuard = 'redirecting';
-    doc.documentElement.dataset.fastAuthRedirect = 'true';
-    root.location.replace(loginHref());
-  }
-
-  function runFastProtectedGuard() {
-    if (!isProtectedPage()) return;
-
-    if (readSessionUser()) {
-      authorizeProtectedSurface();
-      return;
-    }
-
-    doc.documentElement.dataset.authGuard = 'pending';
-
-    if (!hasPersistedSupabaseSession()) {
-      redirectProtectedSurface();
-      return;
-    }
-
-    var settled = false;
-    var settleFromSession = function (event) {
-      if (settled) return;
-      var detail = event && event.detail || {};
-      var authenticated = detail.authenticated === true
-        || Boolean(detail.user && detail.user.id)
-        || Boolean(readSessionUser());
-
-      if (authenticated) {
-        settled = true;
-        authorizeProtectedSurface();
-        return;
-      }
-
-      if (detail.authenticated === false || detail.session === null) {
-        settled = true;
-        redirectProtectedSurface();
-      }
-    };
-
-    doc.addEventListener('doke:auth-session-change', settleFromSession, { once: false });
-    doc.addEventListener('doke:auth-surface-ready', settleFromSession, { once: false });
-
-    root.setTimeout(function () {
-      if (settled) return;
-      if (readSessionUser()) {
-        settled = true;
-        authorizeProtectedSurface();
-        return;
-      }
-      settled = true;
-      redirectProtectedSurface();
-    }, 1800);
   }
 
   function getState() {
@@ -377,7 +285,6 @@
     if (signature !== lastSignature) mountProfileSurface();
   }
 
-  runFastProtectedGuard();
   startObserver();
   mountProfileSurface();
 
@@ -387,10 +294,7 @@
     mountProfileSurface();
   }
 
-  root.addEventListener('pageshow', function () {
-    runFastProtectedGuard();
-    mountProfileSurface();
-  });
+  root.addEventListener('pageshow', mountProfileSurface);
   doc.addEventListener('doke:route-ready', mountProfileSurface);
   doc.addEventListener('doke:stable-route-ready', mountProfileSurface);
   doc.addEventListener('doke:session-changed', mountProfileSurface);

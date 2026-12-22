@@ -8,9 +8,10 @@ const source = fs.readFileSync('assets/js/services/account-access-service.js', '
 let currentUser = null;
 let refreshCount = 0;
 let redirectCount = 0;
+let authError = null;
 
 const document = {
-  documentElement: { dataset: {} },
+  documentElement: { dataset: { authGuard: 'pending' } },
   body: { dataset: {} }
 };
 
@@ -25,8 +26,10 @@ const windowObject = {
   },
   DokeAuth: {
     service: {
-      refreshSession() {
+      refreshSupabaseSession(options) {
+        assert.strictEqual(options.silent, false);
         refreshCount += 1;
+        if (authError) return Promise.reject(authError);
         currentUser = { id: 'user_profile_refresh_test' };
         return Promise.resolve({ user: currentUser });
       }
@@ -76,8 +79,14 @@ vm.runInNewContext(source, sandbox, { filename: 'account-access-service.js' });
   });
   assert.strictEqual(guarded.allowed, true);
   assert.strictEqual(redirectCount, 0, 'An authenticated profile must not redirect to login.');
-  assert.strictEqual(document.documentElement.dataset.authGuard, 'allowed');
+  assert.strictEqual(document.documentElement.dataset.authGuard, 'pending', 'Only the canonical route guard can change document access.');
   assert.strictEqual(document.body.dataset.authGuard, 'allowed');
+
+  authError = Object.assign(new Error('Auth temporarily unavailable'), { status: 503 });
+  await assert.rejects(windowObject.Doke.services.accountAccess.guardPage(), error => error === authError);
+  assert.strictEqual(redirectCount, 0, 'A provider error must reach the page retry state without redirecting.');
+  assert.strictEqual(currentUser.id, 'user_profile_refresh_test');
+  assert.strictEqual(document.body.dataset.authGuard, 'error');
 
   console.log('Profile access canonical refresh runtime passed.');
 })().catch((error) => {

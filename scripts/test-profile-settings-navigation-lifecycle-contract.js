@@ -102,7 +102,7 @@ async function accountAccessRuntime() {
   function fixture(options = {}) {
     let user = options.user || null;
     const calls = { storage: 0, refresh: 0, allow: 0, fail: 0, redirect: 0, navigation: [] };
-    const timers = [];
+    let completeRefresh;
     const document = { documentElement: { dataset: {} }, body: { dataset: {} } };
     const session = { getCurrentUser() {
       if (options.readError) throw new Error('session unavailable');
@@ -110,16 +110,19 @@ async function accountAccessRuntime() {
     } };
     const window = {
       Doke: { session: options.noSession ? null : session },
-      DokeAuth: { service: { refreshSession() {
+      DokeAuth: { service: { refreshSupabaseSession() {
         calls.refresh += 1;
         if (options.refreshError) return Promise.reject(new Error('refresh failed'));
-        if (options.refreshPending) return new Promise(() => {});
+        if (options.refreshPending) return new Promise(resolve => {
+          completeRefresh = (session) => {
+            user = session?.user || null;
+            resolve(session);
+          };
+        });
         if (options.refreshedUser) user = options.refreshedUser;
-        return Promise.resolve(options.refreshResult || null);
+        return Promise.resolve(options.refreshResult || (user && { user }) || null);
       } } },
       [storageName]: { getItem() { calls.storage += 1; return options.cachedUser === false ? null : JSON.stringify({ user: { id: 'legacy-only' } }); } },
-      setTimeout(callback) { return timers.push(callback) - 1; },
-      clearTimeout(id) { timers[id] = null; },
       location: { pathname: '/configuracoes.html', search: '?tab=account', replace(target) { calls.navigation.push({ target, documentFallback: true }); } }
     };
     window.DokeNavigationLifecycle = {
@@ -127,14 +130,14 @@ async function accountAccessRuntime() {
       navigation: { go(target, settings) { calls.navigation.push({ target, ...settings }); } }
     };
     vm.runInNewContext(accountAccess, { window, document, console });
-    return { access: window.Doke.services.accountAccess, calls, window, document, timers };
+    return { access: window.Doke.services.accountAccess, calls, window, document, completeRefresh: (session) => completeRefresh(session) };
   }
   const user = { id: 'canonical-test-user' };
   const authenticated = fixture({ user });
   const allowed = await authenticated.access.guardPage();
-  assert(allowed.allowed && allowed.user === user && authenticated.calls.allow === 1 && authenticated.calls.refresh === 0 && authenticated.calls.navigation.length === 0, 'sessão canônica autenticada deve permitir sem refresh ou redirect.');
+  assert(allowed.allowed && allowed.user === user && authenticated.calls.allow === 1 && authenticated.calls.refresh === 1 && authenticated.calls.navigation.length === 0, 'sessão canônica autenticada deve permitir após confirmação, sem redirect.');
 
-  for (const options of [{}, { noSession: true }, { refreshError: true }, { refreshResult: { user } }]) {
+  for (const options of [{}, { noSession: true }, { refreshResult: { user } }]) {
     const denied = fixture(options);
     const result = await denied.access.guardPage();
     const navigation = denied.calls.navigation[0];
@@ -142,6 +145,10 @@ async function accountAccessRuntime() {
     assert(navigation?.replace === true && navigation?.forceDocument === true && navigation.target === 'auth/login.html?next=%2Fconfiguracoes.html%3Ftab%3Daccount', 'negação deve preservar replace, documento completo e destino seguro.');
     assert(denied.calls.storage === 0, 'serviço não deve consultar storage diretamente.');
   }
+  const unavailable = fixture({ refreshError: true });
+  const unavailableError = await unavailable.access.guardPage().catch(error => error);
+  assert(unavailableError.message === 'refresh failed', 'a falha temporária deve chegar ao estado de erro da página.');
+  assert(unavailable.calls.fail === 1 && unavailable.calls.redirect === 0 && unavailable.calls.navigation.length === 0);
   const refresh = fixture({ refreshedUser: user });
   const refreshed = await refresh.access.guardPage();
   assert(refreshed.allowed && refreshed.user === user && refresh.calls.refresh === 1 && refresh.calls.allow === 1 && refresh.calls.storage === 0, 'refresh deve reler a autoridade canônica antes de permitir.');
@@ -155,11 +162,12 @@ async function accountAccessRuntime() {
   try { await readFailure.access.guardPage(); } catch (error) { rejected = error.message === 'session unavailable'; }
   assert(rejected && readFailure.calls.fail === 1 && readFailure.calls.allow === 0 && readFailure.document.body.dataset.authGuard === 'error', 'erro de sessão deve publicar guard.fail sem conceder acesso.');
 
-  const timeout = fixture({ refreshPending: true, cachedUser: false });
-  const pending = timeout.access.guardPage();
+  const delayed = fixture({ refreshPending: true, cachedUser: false });
+  const pending = delayed.access.guardPage();
   await Promise.resolve();
-  timeout.timers[0]();
-  assert(!(await pending).allowed && timeout.calls.allow === 0, 'timeout de refresh deve negar acesso.');
+  assert(delayed.calls.allow === 0 && delayed.calls.redirect === 0, 'restauração pendente deve manter a rota protegida sem redirecionar.');
+  delayed.completeRefresh({ user });
+  assert((await pending).allowed && delayed.calls.allow === 1 && delayed.calls.redirect === 0, 'uma sessão confirmada depois da espera deve liberar a rota.');
 
   const fallback = fixture();
   delete fallback.window.DokeNavigationLifecycle.navigation;

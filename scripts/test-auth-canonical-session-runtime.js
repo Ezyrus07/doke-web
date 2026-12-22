@@ -162,12 +162,14 @@ async function main() {
 
   const runtime = createSandbox({ storage: new MemoryStorage(), supabaseClient: fakeClient });
   vm.runInContext(authServiceSource, runtime.sandbox, { filename: 'auth-service.js' });
-  await flush();
+  await runtime.window.DokeAuth.service.bootstrapSupabaseSessionBridge({ silent: false });
 
   assert.strictEqual(typeof authListener, 'function', 'Supabase auth-state listener was not registered');
   assert.strictEqual(runtime.window.Doke.session.getSession().provider, 'supabase');
   assertNoSecrets(runtime.window.Doke.session.getSession(), 'bootstrapped runtime session');
   assertNoSecrets(JSON.parse(runtime.localStorage.getItem('doke.auth.session.v1')), 'bootstrapped persisted session');
+  authListener('INITIAL_SESSION', null);
+  assert.strictEqual(runtime.window.Doke.session.getSession().provider, 'supabase', 'An inconclusive initial event does not clear an existing snapshot.');
   assert.strictEqual(await runtime.window.DokeAuth.getAccessToken(), 'supabase-access-1');
 
   currentSupabaseSession = {

@@ -12,7 +12,7 @@
   const DEFAULT_LOGIN_URL = 'auth/login.html';
   const DEFAULT_APP_URL = 'index.html';
   let supabaseAuthSubscription = null;
-  let supabaseBootstrapPromise = null;
+  let supabaseSessionRequest = null;
 
   const normalizeEmail = (value) => String(value || '').trim().toLowerCase();
   const normalizePhone = (value) => String(value || '').replace(/\D/g, '');
@@ -123,40 +123,38 @@
   const bindSupabaseAuthStateChange = (client) => {
     if (supabaseAuthSubscription || !client?.auth || typeof client.auth.onAuthStateChange !== 'function') return supabaseAuthSubscription;
     const response = client.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_OUT' || !session) reconcileSupabaseSession(null);
-      else reconcileSupabaseSession(session);
+      if (event === 'SIGNED_OUT') reconcileSupabaseSession(null);
+      else if (session?.user) reconcileSupabaseSession(session);
     });
     supabaseAuthSubscription = response?.data?.subscription || response?.subscription || response || true;
     return supabaseAuthSubscription;
   };
 
   const refreshSupabaseSession = async ({ silent = false } = {}) => {
-    if (!isSupabaseAuthRequired()) return getSession();
-    const client = getSupabaseClient();
-    if (!client?.auth || typeof client.auth.getSession !== 'function') return getSession();
     try {
-      bindSupabaseAuthStateChange(client);
-      const response = await client.auth.getSession();
-      if (response?.error) throw response.error;
-      return reconcileSupabaseSession(response?.data?.session || null);
+      if (!supabaseSessionRequest) {
+        supabaseSessionRequest = Promise.resolve().then(async () => {
+          const client = isSupabaseAuthRequired() && getSupabaseClient();
+          if (typeof client?.auth?.getSession !== 'function') {
+            throw new Error('A autenticação está temporariamente indisponível.');
+          }
+          bindSupabaseAuthStateChange(client);
+          // The SDK restores the persisted session and renews it when needed.
+          const response = await client.auth.getSession();
+          if (response?.error) throw response.error;
+          return reconcileSupabaseSession(response?.data?.session || null);
+        }).finally(() => {
+          supabaseSessionRequest = null;
+        });
+      }
+      return await supabaseSessionRequest;
     } catch (error) {
       if (!silent) throw error;
       return getSession();
     }
   };
 
-  const bootstrapSupabaseSessionBridge = ({ silent = true } = {}) => {
-    if (!isSupabaseAuthRequired()) return Promise.resolve(getSession());
-    const client = getSupabaseClient();
-    if (!client) return Promise.resolve(getSession());
-    bindSupabaseAuthStateChange(client);
-    if (!supabaseBootstrapPromise) {
-      supabaseBootstrapPromise = refreshSupabaseSession({ silent }).finally(() => {
-        supabaseBootstrapPromise = null;
-      });
-    }
-    return supabaseBootstrapPromise;
-  };
+  const bootstrapSupabaseSessionBridge = ({ silent = true } = {}) => refreshSupabaseSession({ silent });
 
   const refreshSession = (options = {}) => refreshSupabaseSession(options);
 
