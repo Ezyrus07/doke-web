@@ -5155,10 +5155,18 @@
           });
           const target = targets.find(([id]) => id === targetId);
           if (target) {
-            const copy = { ...message, mine: true, author: 'Você', time: 'agora', forwardedFrom: message.mine ? 'Você' : message.author, reactions: {}, threadReplies: [], editHistory: [] };
+            const copy = {
+              ...message, id: "", senderId: getCurrentUserId(), createdAt: new Date().toISOString(),
+              mine: true, author: 'Você', time: 'agora', forwardedFrom: message.mine ? 'Você' : message.author,
+              reactions: {}, threadReplies: [], editHistory: []
+            };
             target[1].messages.push(copy);
-            persistConversationMessage(target[0], copy);
-            showCopyToast('Mensagem encaminhada');
+            try {
+              await persistConversationMessage(target[0], copy);
+              showCopyToast('Mensagem encaminhada');
+            } catch (error) {
+              showCopyToast(error?.message || 'Não foi possível encaminhar esta mensagem.');
+            }
           }
         }
       }
