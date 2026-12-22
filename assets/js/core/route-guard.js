@@ -12,6 +12,7 @@
   const ACTIVE_SESSION_STATUSES = new Set(['active']);
   let bound = false;
   let evaluationVersion = 0;
+  let authorityCheck = null;
 
   const getRedirects = () => ({
     login: doc.documentElement.dataset.authLoginUrl || 'auth/login.html',
@@ -222,12 +223,16 @@
 
   const refreshAuthority = async (policy) => {
     if (!policy.requiresAuth && !policy.guestOnly) return;
-    if (typeof ns.service?.refreshSession !== 'function') return;
-    try {
-      await ns.service.refreshSession({ silent: true });
-    } catch {
-      // The next context evaluation remains fail-closed for protected routes.
+    if (!authorityCheck) {
+      authorityCheck = Promise.resolve().then(() => {
+        const service = ns.service;
+        const readSession = service.refreshSupabaseSession || service.refreshSession;
+        return readSession.call(service, { silent: false });
+      }).finally(() => {
+        authorityCheck = null;
+      });
     }
+    return authorityCheck;
   };
 
   const redirectAnonymous = (reason) => {
@@ -274,7 +279,14 @@
       });
     }
 
-    if (options.refreshAuthority !== false) await refreshAuthority(policy);
+    let authorityUnavailable = false;
+    if (options.refreshAuthority !== false) {
+      try {
+        await refreshAuthority(policy);
+      } catch {
+        authorityUnavailable = true;
+      }
+    }
     if (version !== evaluationVersion) return null;
 
     const context = getAuthContext();
@@ -290,6 +302,10 @@
       role: context.role || 'guest'
     };
 
+    if (authorityUnavailable && enforce && policy.requiresAuth) {
+      return setDecision('error', Object.assign({}, detail, { reason: 'auth_authority_unavailable' }));
+    }
+
     const adminRedirect = getAdminWorkspaceRedirect(policy.route, context);
     if (adminRedirect) {
       setDecision('redirecting', Object.assign({}, detail, { reason: 'admin_workspace_required' }));
@@ -300,7 +316,7 @@
     if (policy.type === 'public') return setDecision('authorized', detail);
 
     if (policy.guestOnly) {
-      if (accessState === 'active' && enforce) {
+      if (accessState === 'active' && enforce && !authorityUnavailable) {
         ns.service.redirectIfAuthenticated({
           enforce: true,
           redirectToApp: getRedirects().app
@@ -331,7 +347,9 @@
   const bind = () => {
     if (bound) return evaluate();
     bound = true;
-    ns.service?.onAuthChange?.(() => evaluate({ refreshAuthority: false }));
+    ns.service?.onAuthChange?.(() => {
+      if (!authorityCheck) evaluate({ refreshAuthority: false });
+    });
     doc.addEventListener('doke:supabase-client-ready', () => evaluate());
     root.addEventListener('pageshow', () => evaluate());
     return evaluate();

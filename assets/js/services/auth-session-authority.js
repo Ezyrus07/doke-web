@@ -72,13 +72,13 @@
   });
 
   const mapSessionError = (error, fallback) => {
-    const message = String(error?.message || '').toLowerCase();
-    if (message.includes('refresh token') || message.includes('invalid token') || message.includes('token not found') || message.includes('jwt')) {
+    const code = String(error?.code || '').toLowerCase();
+    if (['refresh_token_not_found', 'refresh_token_already_used', 'session_not_found'].includes(code)) {
       const mapped = new Error('Sua sessão foi revogada. Entre novamente para continuar.');
       mapped.code = 'DOKE_AUTH_SESSION_REVOKED';
       return mapped;
     }
-    if (message.includes('expired')) {
+    if (code === 'session_expired') {
       const mapped = new Error('Sua sessão expirou. Entre novamente para continuar.');
       mapped.code = 'DOKE_AUTH_SESSION_EXPIRED';
       return mapped;

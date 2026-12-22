@@ -352,6 +352,9 @@
       if (resourceName === 'orders' && payload?.includeProposalDecision === true) {
         path = appendQuery(path, { includeProposalDecision: 'true' });
       }
+      if (resourceName === 'orders' && payload?.includeProposalHistory === true) {
+        path = appendQuery(path, { includeProposalHistory: 'true' });
+      }
       return Promise.resolve(client.get(path)).then(clone);
     }
 

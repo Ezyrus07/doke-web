@@ -130,8 +130,8 @@ assert(
 );
 assert(
   accountAccess.includes('function refreshCanonicalSession()') &&
-    accountAccess.includes("auth.refreshSession({ silent: true })") &&
-    accountAccess.includes('return refreshCanonicalSession().then(function ()') &&
+    accountAccess.includes("auth.refreshSupabaseSession({ silent: false })") &&
+    accountAccess.includes('return refreshCanonicalSession().then(function (session)') &&
     accountAccess.includes("setGuardState('allowed')"),
   'Owner guards must refresh the canonical session before denying access or leaving hydration pending.'
 );

@@ -11,9 +11,6 @@
 
   if (Doke.services.accountAccess) return;
 
-  var ACCESS_REFRESH_TIMEOUT = 2500;
-  var pendingRefresh = null;
-
   function lifecycle() {
     return window.DokeNavigationLifecycle || Doke.navigationLifecycle || null;
   }
@@ -27,7 +24,6 @@
   }
 
   function setGuardState(state) {
-    if (document.documentElement) document.documentElement.dataset.authGuard = state;
     if (document.body) document.body.dataset.authGuard = state;
   }
 
@@ -39,27 +35,10 @@
 
   function refreshCanonicalSession() {
     var auth = authService();
-    if (!auth || typeof auth.refreshSession !== 'function') return Promise.resolve(null);
-
-    if (!pendingRefresh || pendingRefresh.auth !== auth) {
-      var task = Promise.resolve()
-        .then(function () { return auth.refreshSession({ silent: true }); })
-        .catch(function () { return null; })
-        .finally(function () {
-          if (pendingRefresh && pendingRefresh.task === task) pendingRefresh = null;
-        });
-      pendingRefresh = { auth: auth, task: task };
+    if (!auth || typeof auth.refreshSupabaseSession !== 'function') {
+      return Promise.reject(new Error('A autenticação está temporariamente indisponível.'));
     }
-
-    // Preserve each guard's deadline. A timeout does not restart an SDK
-    // refresh that is still running, or turn it into a cached session result.
-    var timer;
-    var timeout = new Promise(function (resolve) {
-      timer = window.setTimeout(function () { resolve(null); }, ACCESS_REFRESH_TIMEOUT);
-    });
-    return Promise.race([pendingRefresh.task, timeout]).finally(function () {
-      window.clearTimeout(timer);
-    });
+    return auth.refreshSupabaseSession({ silent: false });
   }
 
   function buildAccessResult(user) {
@@ -72,13 +51,9 @@
   }
 
   function resolveAccess() {
-    return Promise.resolve().then(function () {
-      var immediateUser = getCurrentUser();
-      if (immediateUser) return buildAccessResult(immediateUser);
-
-      return refreshCanonicalSession().then(function () {
-        return buildAccessResult(getCurrentUser());
-      });
+    return refreshCanonicalSession().then(function (session) {
+      var user = getCurrentUser();
+      return buildAccessResult(user && session && user.id === session.user?.id ? user : null);
     });
   }
 

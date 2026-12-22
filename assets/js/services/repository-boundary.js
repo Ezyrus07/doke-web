@@ -214,6 +214,7 @@
     if (!normalizedId) return Promise.resolve(null);
     var payload = { id: normalizedId };
     if (resourceName === 'orders' && options?.includeProposalDecision === true) payload.includeProposalDecision = true;
+    if (resourceName === 'orders' && options?.includeProposalHistory === true) payload.includeProposalHistory = true;
     return callProvider('getById', resourceName, payload);
   }
 

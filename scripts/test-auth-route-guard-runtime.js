@@ -91,6 +91,7 @@ function createRuntime() {
     canAccessAdmin: false
   };
   let authChangeListener = null;
+  let authorityError = null;
   const redirects = [];
 
   const location = {
@@ -105,7 +106,10 @@ function createRuntime() {
 
   const service = {
     getAuthContext() { return Object.assign({}, context); },
-    async refreshSession() { return null; },
+    async refreshSession() {
+      if (authorityError) throw authorityError;
+      return null;
+    },
     onAuthChange(listener) { authChangeListener = listener; return () => {}; },
     redirectIfAuthenticated({ enforce, redirectToApp }) {
       if (enforce && context.authenticated) {
@@ -163,6 +167,7 @@ function createRuntime() {
     window,
     document,
     redirects,
+    setAuthorityError(error) { authorityError = error; },
     setContext(next) { context = Object.assign({}, context, next); },
     setRoute(pathname, search = '', hash = '') {
       location.pathname = pathname;
@@ -223,6 +228,16 @@ async function main() {
 
   runtime.setRoute('/pedidos.html');
   runtime.setContext(activeContext());
+  await guard.evaluate();
+  assert.strictEqual(runtime.document.documentElement.dataset.authRouteDecision, 'authorized');
+
+  for (const status of [401, 403, 503]) {
+    runtime.setAuthorityError(Object.assign(new Error('Authority returned an error'), { status }));
+    await guard.evaluate();
+    assert.strictEqual(runtime.document.documentElement.dataset.authRouteDecision, 'error');
+    assert.strictEqual(runtime.redirects.length, 0, 'An error without confirmed logout must not redirect');
+  }
+  runtime.setAuthorityError(null);
   await guard.evaluate();
   assert.strictEqual(runtime.document.documentElement.dataset.authRouteDecision, 'authorized');
 

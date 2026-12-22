@@ -331,21 +331,6 @@
   }
 
 
-  function confirmCurrentIdentity() {
-    var auth = window.DokeAuth && window.DokeAuth.service;
-    if (!auth || typeof auth.refreshSession !== 'function') return Promise.resolve(null);
-
-    var refresh = Promise.resolve().then(function () {
-      return auth.refreshSession({ silent: true });
-    }).catch(function () { return null; });
-
-    var timeout = new Promise(function (resolve) {
-      window.setTimeout(function () { resolve(null); }, 2500);
-    });
-
-    return Promise.race([refresh, timeout]);
-  }
-
   var mediaFeedbackTimer = 0;
 
   function setMediaFeedback(message, isError) {
@@ -433,9 +418,7 @@
     }).then(function (accessResult) {
       if (!accessResult || !accessResult.allowed) return null;
 
-      return confirmCurrentIdentity().then(function () {
-        return loadProfessionalNextStep();
-      }).then(function (professionalState) {
+      return loadProfessionalNextStep().then(function (professionalState) {
         if (professionalState && professionalState.redirected) return null;
         var operation = ownerSurfaceInitialized
           ? Doke.ownerProfileExperience.query({ force: true })
