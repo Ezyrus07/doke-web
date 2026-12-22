@@ -596,15 +596,15 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   // Os mesmos emojis do Mensagens. Uma reação por pessoa; tocar na própria retira.
   const REACTIONS = ['👍', '❤️', '😂', '😮', '🙏'];
   const reactionsHtml = (row, member) => REACTIONS.filter((emoji) => row.reactions?.[emoji]).map((emoji) => (member
-    ? `<button class="community-room__reaction" aria-label="Reagir com ${emoji}" aria-pressed="${row.my_reaction === emoji}" data-community-reaction="${emoji}" type="button">${emoji} ${row.reactions[emoji]}</button>`
-    : `<span class="community-room__reaction">${emoji} ${row.reactions[emoji]}</span>`)).join('');
+    ? `<button class="doke-chat-reaction" aria-label="Reagir com ${emoji}" aria-pressed="${row.my_reaction === emoji}" data-community-reaction="${emoji}" type="button">${emoji} ${row.reactions[emoji]}</button>`
+    : `<span class="doke-chat-reaction">${emoji} ${row.reactions[emoji]}</span>`)).join('');
   // Trecho da publicação respondida; tocar leva até ela.
   const quoteHtml = (row) => (row.reply_to_id
     ? `<button class="community-room__quote" data-community-quote="${escapeHtml(row.reply_to_id)}" type="button"><strong>${escapeHtml(row.reply_author_name || 'Membro')}</strong><span>${escapeHtml(row.reply_body || (row.reply_has_image ? 'Imagem' : 'Anexo'))}</span></button>`
     : '');
   const commentLabel = (row) => (row.comment_count ? `Comentar · ${row.comment_count}` : 'Comentar');
   // Quem não é membro só lê: sem botões, só a contagem.
-  const postActions = (row, item) => `<span class="community-room__reactions" data-community-reactions>${reactionsHtml(row, item.is_member)}</span>` + (item.is_member
+  const postActions = (row, item) => `<span class="doke-chat-reactions" data-community-reactions>${reactionsHtml(row, item.is_member)}</span>` + (item.is_member
     ? `<button data-community-post-reply type="button" hidden></button>
        <button class="doke-btn doke-btn--link" data-community-post-comments type="button"${row.comment_count ? '' : ' hidden'}>${commentLabel(row)}</button>`
     : `<span>${row.comment_count || 0} comentários</span>`);

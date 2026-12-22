@@ -27,6 +27,12 @@ body[data-page="comunidade"] .communities-page:not([data-community-view="room"])
   display: none;
 }
 
+html:has(> body[data-page="comunidade"] .communities-page[data-community-view="room"]),
+body[data-page="comunidade"]:has(.communities-page[data-community-view="room"]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 body[data-page="comunidade"] .community-room {
   display: flex;
   flex-direction: column;
@@ -887,34 +893,6 @@ body[data-page="comunidade"] .community-room__post-actions [aria-pressed="true"]
   font-weight: 700;
 }
 
-body[data-page="comunidade"] .community-room__reactions {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-body[data-page="comunidade"] .community-room__reactions:empty {
-  display: none;
-}
-
-body[data-page="comunidade"] .community-room__reaction {
-  min-block-size: 30px;
-  padding: 2px 8px;
-  border: 1px solid #dbe7f3;
-  border-radius: 999px;
-  background: #fff;
-  font: inherit;
-}
-
-body[data-page="comunidade"] button.community-room__reaction {
-  cursor: pointer;
-}
-
-body[data-page="comunidade"] button.community-room__reaction[aria-pressed="true"] {
-  border-color: var(--color-primary, #1d4f8c);
-  background: #e4f0fd;
-}
-
 body[data-page="comunidade"] .community-room__quote {
   display: grid;
   gap: 2px;
@@ -1078,12 +1056,6 @@ body[data-page="comunidade"] .community-room__pinned {
   /* As mesmas barras que o Mensagens esconde com a conversa aberta. */
   body[data-page="comunidade"]:has(.communities-page[data-community-view="room"]) :is(.bottom-nav, .doke-mobile-shell, .doke-mobile-bottom-nav) {
     display: none;
-  }
-
-  /* Com a sala aberta a página por trás não rola: o teclado do iPhone a deslocava e a conversa parava de responder. */
-  html:has(.communities-page[data-community-view="room"]),
-  body[data-page="comunidade"]:has(.communities-page[data-community-view="room"]) {
-    overflow: hidden;
   }
 
   body[data-page="comunidade"] .communities-page[data-community-view="room"] .community-room {
