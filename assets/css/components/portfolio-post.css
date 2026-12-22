@@ -12,6 +12,26 @@
   background: var(--color-surface);
 }
 
+@media (761px <= width <= 1024px) and (orientation: portrait) {
+  body:is([data-page="home"], [data-page="perfil"], [data-page="perfil-profissional"]) {
+    --doke-publication-card-max: 260px;
+  }
+
+  body:is([data-page="home"], [data-page="perfil"], [data-page="perfil-profissional"]) .profile-portfolio-post:not(.profile-portfolio-post--video) {
+    max-inline-size: var(--doke-publication-card-max);
+  }
+}
+
+@media (max-width: 560px) {
+  body:is([data-page="home"], [data-page="perfil"], [data-page="perfil-profissional"]) {
+    --doke-publication-card-mobile-max: 236px;
+  }
+
+  body:is([data-page="home"], [data-page="perfil"], [data-page="perfil-profissional"]) .profile-portfolio-post:not(.profile-portfolio-post--video) {
+    max-inline-size: var(--doke-publication-card-mobile-max);
+  }
+}
+
 .profile-portfolio-post__cover {
   position: relative;
   display: block;

@@ -1028,7 +1028,7 @@
   const renderLocalConversationItem = (id, conversation) => {
     const serviceLabel = getConversationServiceLabel(conversation);
     const lastMessage = conversation.messages[conversation.messages.length - 1];
-    const disputePresentation = getConversationDisputePresentation(conversation);
+    const disputePresentation = getAdministrativeOutcome(conversation) || getConversationDisputePresentation(conversation);
     const isOrderConversation = Boolean(conversation.orderId || conversation.order?.id);
     const statusLabel = disputePresentation ? disputePresentation.label : conversation.order?.statusLabel || "Aguardando resposta";
     return `
@@ -2342,7 +2342,7 @@
       const order = conversation?.order || {};
       const professionalView = isProfessionalConversationView(conversation);
       const orderStatus = getOrderStatus(conversation);
-      const disputePresentation = getConversationDisputePresentation(conversation);
+      const disputePresentation = getAdministrativeOutcome(conversation) || getConversationDisputePresentation(conversation);
       const statusLabel = disputePresentation ? disputePresentation.label : order.statusLabel || 'Em negociação';
       const isDeclined = isOrderDeclined(conversation);
       const canAccept = canTransitionConversationOrder(conversation, 'accepted');
@@ -3745,8 +3745,8 @@
             <p class="message-bubble__charge-text">${escapeHtml(text)}</p>
           </div>
           <div class="message-bubble__charge-actions">
-            <button class="doke-btn doke-btn--ghost doke-btn--sm" type="button" data-messages-open-order-detail>${decision ? "Ver detalhes da decisão" : "Acompanhar contestação"}</button>
-            ${decision && administrativeReviewRatings.get(reviewOrderId) === 0 && !isProfessionalConversationView(conversation) ? '<button class="doke-btn doke-btn--ghost doke-btn--sm" type="button" data-message-review>Avaliar experiência</button>' : ''}
+            <button class="message-bubble__charge-pay doke-btn doke-btn--ghost" type="button" data-messages-open-order-detail>${decision ? "Ver detalhes da decisão" : "Acompanhar contestação"}</button>
+            ${decision && administrativeReviewRatings.get(reviewOrderId) === 0 && !isProfessionalConversationView(conversation) ? '<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-review>Avaliar experiência</button>' : ''}
           </div>
         </section>`;
       const activeDispute = getConversationDisputePresentation(conversation);
