@@ -21,6 +21,8 @@ function context(rows) {
       order: async () => ({ data: [order] }), maybeSingle: async () => ({ data: order }) };
     if (table === 'budgets') return { select() { return this; }, in() { return this; }, eq() { return this; },
       order() { return this; }, then(resolve) { return Promise.resolve({ data: rows }).then(resolve); } };
+    if (table === 'order_status_history') return { select() { return this; }, in() { return this; }, eq() { return this; },
+      order: async () => ({ data: [] }) };
     assert.equal(table, 'order_list_removals');
     return { select() { return this; }, eq: async () => ({ data: [] }) };
   } } };
@@ -48,6 +50,9 @@ async function main() {
   order.status = 'in_progress';
   const paid = await getOrder(context([...history, { ...current, status: 'accepted' }]), actor, order.id);
   assert.equal(paid.order.budget?.id, 'current');
+  order.professional_id = null;
+  order.status = 'cancelled';
+  assert.deepEqual((await getOrder(historyContext, actor, order.id)).order.proposalHistory, []);
   console.log('Current proposal projection: PASS');
 }
 

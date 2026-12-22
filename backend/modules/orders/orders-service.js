@@ -446,6 +446,7 @@ async function readOrderBudget(supabase, order) {
 }
 
 async function readOrderBudgetHistory(supabase, order) {
+  if (!order.professional_id) return [];
   const result = await supabase.from('budgets').select(BUDGET_SELECT + ',decline_reason,declined_at')
     .eq('order_id', order.id).eq('professional_id', order.professional_id)
     .order('created_at', { ascending: false }).order('id', { ascending: false });
