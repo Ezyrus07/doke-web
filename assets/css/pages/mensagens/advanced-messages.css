@@ -4,7 +4,6 @@ body[data-page="mensagens"] .messages-advanced-search[hidden]{display:none}
 body.messages-page-shell[data-page="mensagens"] .messages-thread{position:relative}
 body.messages-page-shell[data-page="mensagens"] .messages-thread>.messages-advanced-search.messages-sidebar-search{display:flex;position:absolute;inset:calc(var(--chat-thread-header-height,64px) + 8px) 16px auto 16px;z-index:16;width:auto;margin:0;background:#fff;box-shadow:0 18px 40px rgba(20,58,104,.16)}
 body.messages-page-shell[data-page="mensagens"] .messages-thread>.messages-advanced-search.messages-sidebar-search[hidden]{display:none}
-body[data-page="mensagens"] .message-bubble__reactions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 body[data-page="mensagens"] .message-thread-link{width:max-content;margin-top:6px;padding-inline:0}
 body[data-page="mensagens"] .messages-thread-replies{position:fixed;top:0;right:0;z-index:2550;width:min(420px,100vw);height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#fff;border-left:1px solid rgba(24,75,118,.12);box-shadow:var(--doke-shadow-drawer-inline-start)}
 body[data-page="mensagens"] .messages-thread-replies[hidden]{display:none}
@@ -49,7 +48,6 @@ body.messages-page-shell .message-bubble__flag svg{inline-size:12px;block-size:1
 body.messages-page-shell .message-bubble .message-bubble__reply{padding:8px 10px;border:0;border-radius:var(--k-radius-card);background:rgba(36,95,150,.08);box-shadow:none}
 body.messages-page-shell .message-bubble--me .message-bubble__reply{background:rgba(255,255,255,.55)}
 body.messages-page-shell .message-bubble .message-bubble__forwarded{margin-block-end:6px;font-size:var(--k-text-caption);font-weight:var(--k-semibold);color:#5d7796}
-body[data-page="mensagens"] .message-reaction{min-block-size:28px;padding:0 10px;border:0;border-radius:999px;background:rgba(36,95,150,.09);box-shadow:none;color:#1d3750;font-size:var(--k-text-small);font-weight:var(--k-semibold);cursor:pointer}
 body[data-page="mensagens"] .message-reaction:hover{background:rgba(36,95,150,.15)}
 body.messages-page-shell .messages-reply-preview{border:0;box-shadow:0 6px 20px rgba(24,75,118,.06);background:rgba(36,95,150,.06)}
 

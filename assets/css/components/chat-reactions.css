@@ -1,0 +1,36 @@
+.doke-chat-reactions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.doke-chat-reactions:empty {
+  display: none;
+}
+
+.doke-chat-reaction {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-1);
+  inline-size: max-content;
+  min-block-size: 28px;
+  padding-inline: var(--space-2);
+  border: 1px solid var(--color-border, #dbe7f3);
+  border-radius: var(--radius-pill);
+  background: var(--color-white);
+  color: var(--color-primary-deep);
+  font: inherit;
+  font-size: var(--k-text-caption);
+}
+
+button.doke-chat-reaction {
+  cursor: pointer;
+}
+
+button.doke-chat-reaction[aria-pressed="true"] {
+  border-color: var(--color-primary);
+  background: var(--color-surface-muted);
+}

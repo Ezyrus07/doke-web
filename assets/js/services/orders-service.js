@@ -632,10 +632,12 @@ function extractIdempotencyKey(payload, options) {
     return boundary.list('orders', scopeApiFilters(filters || {})).then(normalizeOrdersFromProvider).then(withPartyHandles);
   }
 
-  function ordersBoundaryGetById(orderId) {
+  function ordersBoundaryGetById(orderId, options) {
     var boundary = getRepositoryBoundary();
     if (!boundary || typeof boundary.getById !== 'function') return Promise.reject(new Error('Orders API boundary indisponível.'));
-    return boundary.getById('orders', orderId, { includeProposalDecision: canApproveProposalVersion() }).then(function (response) {
+    var query = { includeProposalDecision: canApproveProposalVersion() };
+    if (options && options.includeProposalHistory) query.includeProposalHistory = true;
+    return boundary.getById('orders', orderId, query).then(function (response) {
       return normalizeOrderFromProvider(response && response.order || response);
     }).then(withPartyHandles);
   }
@@ -1050,11 +1052,11 @@ function extractIdempotencyKey(payload, options) {
     });
   }
 
-  function getById(orderId) {
+  function getById(orderId, options) {
     var actor = getCurrentUser() || {};
     var providerStatus = getOrdersProviderStatus();
     if (providerStatus.ordersApiActive) {
-      return ordersBoundaryGetById(orderId).then(function (order) {
+      return ordersBoundaryGetById(orderId, options).then(function (order) {
         if (order) assertOrderAccess(order, 'read_order', actor);
         return order;
       });
@@ -1429,7 +1431,7 @@ function extractIdempotencyKey(payload, options) {
     });
   }
 
-  // No servidor a proposta é o orçamento do pedido; a conversa só grava texto, então o valor vai escrito na mensagem.
+  // O runtime atual expõe as versões do orçamento diretamente à conversa.
   function submitProposalThroughApi(orderId, amount, installments) {
     var actor = getCurrentUser() || {};
     var amountCents = Math.round(parseCurrencyValue(amount) * 100);
@@ -1442,6 +1444,7 @@ function extractIdempotencyKey(payload, options) {
       amountCents: amountCents,
       description: summary
     }).then(function (order) {
+      if (order && order.proposalTimelineAvailable && canApproveProposalVersion()) return { order: order };
       // A proposta já está gravada: uma falha no aviso da conversa não pode parecer falha no envio.
       return findConversationForOrder(orderId).then(function (conversation) {
         if (!conversation || !conversation.id) return { order: order };

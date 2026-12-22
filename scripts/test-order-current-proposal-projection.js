@@ -11,7 +11,7 @@ const actor = { id: order.client_id, role: 'client' };
 const current = { id: 'current', order_id: order.id, professional_id: order.professional_id,
   created_at: '2026-12-20T15:00:00Z', amount_cents: 13000, status: 'sent' };
 const history = [
-  { ...current, id: 'refused', created_at: '2026-12-20T17:00:00Z', status: 'declined' },
+  { ...current, id: 'refused', created_at: '2026-12-20T17:00:00Z', status: 'declined', decline_reason: 'Rever o escopo' },
   { ...current, id: 'superseded', created_at: '2026-12-20T16:00:00Z', status: 'cancelled' }
 ];
 
@@ -19,7 +19,7 @@ function context(rows) {
   return { supabase: { from(table) {
     if (table === 'orders') return { select() { return this; }, eq() { return this; },
       order: async () => ({ data: [order] }), maybeSingle: async () => ({ data: order }) };
-    if (table === 'budgets') return { select() { return this; }, in() { return this; },
+    if (table === 'budgets') return { select() { return this; }, in() { return this; }, eq() { return this; },
       order() { return this; }, then(resolve) { return Promise.resolve({ data: rows }).then(resolve); } };
     assert.equal(table, 'order_list_removals');
     return { select() { return this; }, eq: async () => ({ data: [] }) };
@@ -38,6 +38,13 @@ async function main() {
     assert.equal(detail.order.budget?.id ?? null, expected);
     assert.equal(list.orders[0].budget?.id ?? null, expected);
   }
+  const historyContext = { ...context([...history, current]), query: { includeProposalHistory: 'true' } };
+  const withHistory = await getOrder(historyContext, actor, order.id);
+  assert.equal(withHistory.order.budget.id, 'current');
+  assert.deepEqual(withHistory.order.proposalHistory.map(({ id, status, declineReason }) => [id, status, declineReason]), [
+    ['refused', 'declined', 'Rever o escopo'], ['superseded', 'cancelled', ''], ['current', 'sent', '']
+  ]);
+  await assert.rejects(getOrder(historyContext, { ...actor, id: 'other-client' }, order.id), { status: 403 });
   order.status = 'in_progress';
   const paid = await getOrder(context([...history, { ...current, status: 'accepted' }]), actor, order.id);
   assert.equal(paid.order.budget?.id, 'current');

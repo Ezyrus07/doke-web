@@ -353,3 +353,16 @@ body[data-page="mensagens"] .messages-composer.is-locked .messages-composer__sen
 body[data-page="mensagens"] .messages-composer.is-locked .doke-chat-composer__send {
   opacity: 0.52;
 }
+
+body[data-page="mensagens"] .message-row:has(> .doke-chat-reactions) {
+  flex-wrap: wrap;
+  row-gap: var(--space-1);
+}
+
+body[data-page="mensagens"] .message-row > .doke-chat-reactions {
+  flex: 0 0 100%;
+}
+
+body[data-page="mensagens"] .message-row--me > .doke-chat-reactions {
+  justify-content: flex-end;
+}

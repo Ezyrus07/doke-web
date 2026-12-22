@@ -213,11 +213,20 @@ async function getOrder(context, actor, orderId) {
   const supabase = chooseOrderSupabase(context, actor);
   const row = await readOrderRow(supabase, orderId);
   assertOrderAccess(row, actor);
-  const [budget, refusals] = await Promise.all([
-    readOrderBudget(supabase, row).catch(() => null),
+  const includeHistory = context.query?.includeProposalHistory === 'true' && !isInternal(actor);
+  const [budgets, refusals] = await Promise.all([
+    includeHistory ? readOrderBudgetHistory(supabase, row) : readOrderBudget(supabase, row).catch(() => null),
     readOrderRefusals(supabase, [row])
   ]);
-  const order = normalizeOrder(row, { budget, refusal: refusals.get(row.id) });
+  const budget = includeHistory ? selectOrderBudget(row, budgets) : budgets;
+  const order = { ...normalizeOrder(row, { budget, refusal: refusals.get(row.id) }) };
+  if (includeHistory) {
+    order.proposalHistory = budgets.map((revision) => ({
+      ...normalizeBudget(revision),
+      declineReason: revision.decline_reason || '',
+      declinedAt: revision.declined_at || ''
+    }));
+  }
   if (context.query?.includeProposalDecision !== 'true' || isInternal(actor)) return { order };
   if (typeof supabase.rpc !== 'function') throw unavailable('Recibo da proposta indisponível.');
   const { data, error } = await supabase.rpc('read_order_proposal_decision', { p_order_id: row.id });
@@ -351,7 +360,7 @@ async function sendQuote(context, actor, orderId) {
   const budgetRow = result.budget || null;
   if (!orderRow || !budgetRow) throw conflict('Quote command did not return its canonical projections.');
   return {
-    order: normalizeOrder(orderRow, { budget: budgetRow }),
+    order: { ...normalizeOrder(orderRow, { budget: budgetRow }), proposalTimelineAvailable: true },
     status: 'quoted',
     previousStatus: normalizeBackendStatus(order.status),
     budget: normalizeBudget(budgetRow)
@@ -434,6 +443,14 @@ function selectOrderBudget(order, budgets) {
 async function readOrderBudget(supabase, order) {
   const budgets = await readBudgetsByOrder(supabase, [order]);
   return budgets.get(order.id) || null;
+}
+
+async function readOrderBudgetHistory(supabase, order) {
+  const result = await supabase.from('budgets').select(BUDGET_SELECT + ',decline_reason,declined_at')
+    .eq('order_id', order.id).eq('professional_id', order.professional_id)
+    .order('created_at', { ascending: false }).order('id', { ascending: false });
+  if (result.error) throw result.error;
+  return result.data || [];
 }
 
 // Histórico continua disponível, mas só a proposta em aberto governa pedidos cotados.

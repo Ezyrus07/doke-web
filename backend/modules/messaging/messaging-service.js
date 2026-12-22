@@ -7,6 +7,10 @@ const ORDER_SELECT = 'id,client_id,professional_id,status,title,description,crea
 
 const PUBLIC_CONVERSATION_STATUSES = Object.freeze(['active', 'archived', 'blocked']);
 const PUBLIC_MESSAGE_STATUSES = Object.freeze(['sent', 'delivered', 'read', 'removed']);
+const OPERATIONAL_MESSAGE_TYPES = new Set([
+  'dispute_decision', 'completion_contest', 'completion_contest_response',
+  'completion_contest_closed', 'completion_request', 'extra_charge'
+]);
 const ATTACHMENT_BUCKET = 'transaction-attachments';
 const ATTACHMENT_MAX_BYTES = 10 * 1024 * 1024;
 const ATTACHMENT_MAX_PER_MESSAGE = 4;
@@ -104,14 +108,21 @@ function normalizeMessage(row, conversation) {
       : attachments.every((item) => String(item && item.type || '').startsWith('audio/')) ? 'audio' : 'attachment')
     : 'text';
   const conversationId = source.conversation_id || source.conversationId || conversation && (conversation.id || conversation.conversation_id) || '';
+  const operationalType = !removed && OPERATIONAL_MESSAGE_TYPES.has(source.message_type)
+    ? source.message_type : '';
+  // The proposal rejection command is the writer of budgetId on text messages.
+  // The database reserves metadata for server writes.
+  const proposalRejected = !removed && source.message_type === 'text'
+    && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(source.metadata?.budgetId || '');
   return Object.freeze({
     id: source.id || '',
     conversationId,
     senderId: source.sender_id || source.senderId || '',
     body: source.body || source.text || '',
     text: source.text || source.body || '',
-    type: source.message_type === 'dispute_decision' ? 'dispute_decision' : source.type || derivedType,
-    ...(source.message_type === 'dispute_decision' ? { resolution: String(source.metadata?.resolution || '') } : {}),
+    type: operationalType || (proposalRejected ? 'proposal_rejected' : source.type || derivedType),
+    ...(proposalRejected ? { rejectedBudgetId: source.metadata.budgetId } : {}),
+    ...(operationalType === 'dispute_decision' ? { resolution: String(source.metadata?.resolution || '') } : {}),
     status: source.status || 'sent',
     read: source.status === 'read' || source.read === true,
     createdAt: source.created_at || source.createdAt || '',
