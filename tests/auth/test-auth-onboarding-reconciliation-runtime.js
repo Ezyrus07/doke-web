@@ -229,6 +229,23 @@ async function main() {
   assert.strictEqual(runtime.getSetCurrentUserCalls(), 0);
   assert.strictEqual(JSON.stringify(runtime.session), before, 'State reconciliation rewrote the public session.');
 
+  const burst = createRuntime();
+  const responses = await Promise.all(Array.from({ length: 12 }, () => burst.service.resolveState()));
+  assert(responses.every(result => result.status === 'completed'));
+  await burst.service.resolveState();
+  console.log('Canonical reads for 12 concurrent resolves and one consecutive resolve:', burst.calls.length);
+  assert.strictEqual(burst.calls.length, 1, 'Repeated session and surface events must share one canonical read.');
+
+  const limited = createRuntime();
+  limited.setHandler(() => {
+    const context = { status: 429, headers: { get: () => '60' } };
+    throw Object.assign(new Error('DOKE_RATE_LIMITED'), { context });
+  });
+  for (let i = 0; i < 3; i++) {
+    await assert.rejects(limited.service.resolveState(), /DOKE_RATE_LIMITED/);
+  }
+  assert.strictEqual(limited.calls.length, 1, 'A 429 must prevent repeated transport calls during Retry-After.');
+
   console.log('AUTH-A11 onboarding reconciliation runtime passed.');
   console.log('- completion uses one server-authoritative operation and canonical identity response');
   console.log('- provider failures and subject mismatches preserve the public session');

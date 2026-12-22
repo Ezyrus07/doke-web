@@ -4,6 +4,14 @@
   var Doke = window.Doke || (window.Doke = {});
   var services = Doke.services || (Doke.services = {});
   var VALID_STATUSES = ['not_started', 'in_progress', 'completed'];
+  var STATE_TTL_MS = 60_000;
+  var stateRead = null;
+
+  Doke.session?.subscribe?.(function (session) {
+    if (stateRead && (session?.provider !== 'supabase' || session.user?.id !== stateRead.userId)) {
+      stateRead = null;
+    }
+  });
 
   function currentUser() {
     return Doke.session && typeof Doke.session.getCurrentUser === 'function'
@@ -130,29 +138,42 @@
 
   function resolveState() {
     var user = currentUser();
-    var profileService = services.profile;
-    if (!user || !user.id) {
+    if (!user?.id) {
+      stateRead = null;
       return Promise.resolve({ authenticated: false, status: 'anonymous', shouldShow: false, user: null, profile: null });
     }
-    if (!profileService || typeof profileService.getCurrentProfile !== 'function') {
-      return Promise.reject(new Error('Serviço de perfil indisponível.'));
+    if (!usesSupabaseProvider()) {
+      stateRead = null;
+      return Promise.reject(authorityUnavailable());
+    }
+    if (stateRead?.userId === user.id && (stateRead.pending || Date.now() < stateRead.expiresAt)) {
+      return stateRead.promise;
     }
 
-    return Promise.all([
-      Promise.resolve(profileService.getCurrentProfile()),
-      resolveRemoteState(user)
-    ]).then(function (values) {
-      var remoteState = values[1];
-      var nextUser = resolvedUser(user, remoteState);
-
-      return {
+    var read = { userId: user.id, pending: true, expiresAt: 0 };
+    stateRead = read;
+    read.promise = resolveRemoteState(user).then(function (remoteState) {
+      if (stateRead !== read || currentUser()?.id !== read.userId || !usesSupabaseProvider()) {
+        throw reconciliationError('A sessão mudou durante a consulta de onboarding.', 'DOKE_ONBOARDING_SESSION_CHANGED');
+      }
+      read.expiresAt = Date.now() + STATE_TTL_MS;
+      return Object.freeze({
         authenticated: true,
         status: remoteState.status,
         shouldShow: remoteState.status !== 'completed',
-        user: nextUser,
+        user: resolvedUser(currentUser(), remoteState),
         profile: remoteState.profile
-      };
+      });
+    }).catch(function (error) {
+      if (Number(error?.context?.status ?? error?.status) === 429) {
+        var retryAfter = Number(error.context?.headers?.get('Retry-After'));
+        read.expiresAt = Date.now() + (Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : STATE_TTL_MS);
+      }
+      throw error;
+    }).finally(function () {
+      read.pending = false;
     });
+    return read.promise;
   }
 
   function complete(payload) {
@@ -180,6 +201,10 @@
       if (remoteState.status !== 'completed' || !remoteState.profile.city || !remoteState.profile.state) {
         throw reconciliationError('O servidor não confirmou a conclusão do onboarding.', 'DOKE_ONBOARDING_RECONCILIATION_INCOMPLETE');
       }
+      if (currentUser()?.id !== user.id || !usesSupabaseProvider()) {
+        throw reconciliationError('A sessão mudou durante a conclusão do onboarding.', 'DOKE_ONBOARDING_SESSION_CHANGED');
+      }
+      stateRead = null;
       var nextUser = resolvedUser(user, remoteState);
       window.dispatchEvent(new CustomEvent('doke:onboarding-completed', {
         detail: {
