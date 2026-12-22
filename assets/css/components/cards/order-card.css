@@ -544,7 +544,7 @@ body.orders-page-shell .orders-list .order-card[data-local-order].is-context-ope
 body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__body {
   display: grid;
   align-content: start;
-  gap: var(--space-2);
+  gap: var(--space-3, 12px);
   padding: 0;
   margin: 0;
   min-block-size: 0;
@@ -562,7 +562,7 @@ body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__s
   grid-area: media;
   inline-size: 100%;
   min-block-size: 0;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1;
   border-radius: var(--radius-control);
 }
 
@@ -575,7 +575,8 @@ body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__s
 
 body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__service-copy {
   grid-area: copy;
-  gap: var(--space-2);
+  align-self: center;
+  gap: var(--space-1);
 }
 
 body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__body h2 {
@@ -615,6 +616,25 @@ body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__i
   align-items: center;
   gap: var(--space-2);
   margin: 0;
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__identity-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__note {
+  margin: 0;
+  padding: var(--space-2) var(--space-3, 12px);
+  border-radius: var(--k-radius-control);
+  background: var(--color-surface-muted, #f4f7fb);
+  color: var(--color-text-muted);
+  font-size: var(--k-text-small);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 /* O título é o botão do cartão: abre o detalhe também pelo teclado. */

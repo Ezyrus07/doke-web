@@ -660,17 +660,17 @@
             <h2><button class="order-card__title" type="button" data-order-open="details">${title}</button></h2>
             ${cardValue ? `<p class="order-card__value">${cardValue}</p>` : ''}
             ${showSchedule ? `<div class="order-card__facts" aria-label="Resumo do pedido"><span data-order-schedule-authority="${escapeHtml(schedulePresentation.authority)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4m10-4v4M3 10h18"></path></svg>${serviceSchedule}</span></div>` : ''}
-            <div class="order-card__identity">
-              <span class="order-card__avatar doke-avatar">${avatarContent}</span>
-              <span class="order-card__identity-copy">
-                <p class="order-card__subtitle"><strong>${provider}</strong></p>
-                ${location ? `<span class="order-card__location">${location}</span>` : ''}
-              </span>
-            </div>
           </div>
         </div>
+          <div class="order-card__identity">
+            <span class="order-card__avatar doke-avatar">${avatarContent}</span>
+            <span class="order-card__identity-copy">
+              <p class="order-card__subtitle"><strong>${provider}</strong></p>
+              ${location ? `<span class="order-card__location">${location}</span>` : ''}
+            </span>
+          </div>
       </div>
-      ${order.refusalReason ? `<p class="order-card__subtitle">Motivo da recusa: ${escapeHtml(order.refusalReason)}</p>` : ``}
+      ${order.refusalReason ? `<p class="order-card__note">Motivo da recusa: ${escapeHtml(order.refusalReason)}</p>` : ``}
       <div class="order-card__actions">${actions}</div>
       ${(walletTransaction && walletTransaction.id) || canCancelBeforePayment || canRemoveFromList ? `
       <div class="order-card__support-actions" aria-label="Ações secundárias do pedido">
