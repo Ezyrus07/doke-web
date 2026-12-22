@@ -351,10 +351,10 @@
       const time = new Date(decision.approvedAt);
       const when = Number.isFinite(time.getTime()) ? time.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "";
       return {
-        label: "Proposta aprovada", status: "Decisão registrada", state: "approved",
-        kicker: "Recibo de aprovação", text: "A aprovação desta versão foi registrada.",
-        details: [`Versão ${decision.budgetId.slice(0, 8)}`, when].filter(Boolean),
-        note: "A aprovação não confirma pagamento.",
+        label: "Proposta aprovada", status: professionalView ? "Aguardando pagamento do cliente" : "Aguardando pagamento", state: "approved",
+        kicker: "", text: "",
+        details: [when].filter(Boolean),
+        note: "",
         actionHtml: professionalView ? "" : '<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-pay-approved-quote>Pagar proposta</button>',
         passive: professionalView
       };
@@ -4812,10 +4812,34 @@
     const CONVERSATION_POLL_MS = 8000;
     let conversationPollBusy = false;
     let conversationPollSignature = null;
+    const refreshActiveProposalDecision = async () => {
+      const id = activeId;
+      const conversation = conversations[id];
+      const orderId = conversation?.order?.id || conversation?.orderId;
+      if (document.hidden || !orderId || getOrderStatus(conversation) !== "quoted" || !usesVersionedProposalApproval()) return;
+
+      const key = `${orderId}:quoted`;
+      const known = proposalOrders.get(key);
+      if (!known?.resolved || !known.budgetId || known.decision) return;
+
+      // Approval leaves the order and the conversation unchanged until payment.
+      // Only the active unresolved quote needs a fresh decision on each poll.
+      const orders = window.Doke?.services?.orders;
+      if (typeof orders?.getById !== "function") return;
+      const scope = getConversationScopeKey();
+      const fresh = await orders.getById(orderId);
+      const current = proposalOrders.get(key);
+      const decision = fresh?.proposalDecision;
+      if (!accountAuthorized || !root.isConnected || activeId !== id || scope !== getConversationScopeKey()
+        || current !== known || !decision?.approvedAt || String(decision.budgetId) !== String(current.budgetId)) return;
+
+      proposalOrders.set(key, { ...current, decision });
+      renderThread(id, { scrollTo: "preserve" });
+    };
     const conversationSignature = (list) => (Array.isArray(list) ? list : []).map((item) => {
       const messages = Array.isArray(item?.messages) ? item.messages : [];
       const last = messages[messages.length - 1] || {};
-      return [item?.id, messages.length, last.id || "", last.status || "", item?.unread || item?.unreadCount || 0, item?.status || "", item?.order?.status || ""].join(":");
+      return [item?.id, messages.length, last.id || "", last.status || "", item?.unread || item?.unreadCount || 0, item?.status || "", item?.order?.status || "", item?.order?.budget?.id || ""].join(":");
     }).join("|");
     const pollConversations = async () => {
       if (conversationPollBusy || !accountAuthorized || !root.isConnected) return;
@@ -4826,7 +4850,10 @@
       const scope = getConversationScopeKey();
       const version = conversationRefreshVersion;
       try {
-        const list = await service.listConversations({ currentUser: true });
+        const [list] = await Promise.all([
+          service.listConversations({ currentUser: true }),
+          refreshActiveProposalDecision().catch(() => {})
+        ]);
         if (!accountAuthorized || !root.isConnected || scope !== getConversationScopeKey() || version !== conversationRefreshVersion) return;
         const signature = conversationSignature(list);
         if (signature === conversationPollSignature) return;
@@ -4889,9 +4916,16 @@
       });
     };
 
-    let accessTask = hydrateAuthorizedMessages();
+    let accessTask = null;
+    const ensureAuthorizedMessages = () => {
+      if (!accessTask) {
+        accessTask = hydrateAuthorizedMessages().finally(() => { accessTask = null; });
+      }
+      return accessTask;
+    };
+    ensureAuthorizedMessages();
     bindDocumentLifecycle("doke:auth-session-change", () => {
-      accessTask = hydrateAuthorizedMessages();
+      if (!accountAuthorized || getConversationScopeKey() !== hydratedConversationScope) ensureAuthorizedMessages();
     });
     bindDocumentLifecycle('doke:message-delivery', (event) => {
       const { conversationId, commandId, state } = event.detail;
