@@ -14,8 +14,9 @@ const IPAD = 'Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15
 const at = (minute) => new Date(Date.UTC(2026, 11, 23, 15, minute)).toISOString();
 const messages = Array.from({ length: 24 }, (_, n) => ({ id: `aaaaaaa5-1111-4111-8111-${String(n).padStart(12, '0')}`, conversation_id: CONV, sender_id: n % 2 ? PRO : CLIENT, message_type: 'text', body: `Mensagem ${n + 1}`, status: 'sent', metadata: {}, created_at: at(n), updated_at: at(n) }));
 const tables = {
-  orders: [{ id: ORDER, external_id: ORDER, client_id: CLIENT, professional_id: PRO, title: 'Pintura de residências', description: 'Pintar a sala.', status: 'requested', city: 'Salvador', state: 'BA', metadata: {}, created_at: at(0), updated_at: at(0) }],
-  conversations: [{ id: CONV, external_id: CONV, order_id: ORDER, client_id: CLIENT, professional_id: PRO, status: 'active', metadata: {}, created_at: at(0), last_message_at: at(40), linked_order: null }],
+  orders: [{ id: ORDER, external_id: ORDER, client_id: CLIENT, professional_id: PRO, title: 'Pintura de residências', description: 'Pintar a sala.', status: 'in_progress', city: 'Salvador', state: 'BA', metadata: {}, created_at: at(0), updated_at: at(0) }],
+  conversations: [{ id: CONV, external_id: CONV, order_id: ORDER, client_id: CLIENT, professional_id: PRO, status: 'active', metadata: {}, created_at: at(0), last_message_at: at(40), linked_order: { id: ORDER, client_id: CLIENT, professional_id: PRO, title: 'Pintura de residências', status: 'in_progress', metadata: {}, budgets: [] } }],
+  payments: [{ id: id(7), order_id: ORDER, client_id: CLIENT, professional_id: PRO, amount: 260, amount_cents: 26000, status: 'held', created_at: at(1), updated_at: at(1) }],
   messages,
   user_profiles: [{ user_id: CLIENT, username: 'ana' }, { user_id: PRO, username: 'carlos' }],
   users: [{ id: PRO, name: 'Carlos', role: 'professional', status: 'active', account_status: 'active' }]
@@ -117,6 +118,45 @@ const read = () => {
     check(after.composer && Math.abs(after.composer.bottom - closed.composer.bottom) <= 1, `${name}: não voltou ao fechar o teclado`);
     return closed;
   };
+  // O texto quebra linha, o campo cresce até um limite, o emoji não cobre nada e tudo volta depois do envio.
+  const grows = async (name, page) => {
+    const input = page.locator('.doke-chat-composer__input:visible');
+    const measure = () => input.evaluate((node) => {
+      const style = getComputedStyle(node), box = node.getBoundingClientRect(), field = node.closest('.doke-chat-composer__field').getBoundingClientRect();
+      const emoji = node.closest('form').querySelector('[class*="emoji"]:is(button)')?.getBoundingClientRect();
+      return { height: box.height, inside: box.top >= field.top - 1 && box.bottom <= field.bottom + 1, sideways: node.scrollWidth - node.clientWidth, hidden: node.scrollHeight - node.clientHeight, covered: emoji && emoji.width ? box.right - parseFloat(style.paddingRight) - emoji.left : 0 };
+    });
+    const type = async (text) => { await input.fill(text); await page.waitForTimeout(200); return measure(); };
+    const one = await type('Oi');
+    const sentence = 'Uma mensagem comprida, para explicar o serviço. ';
+    const three = await type(sentence.repeat(name.includes('390') ? 1 : 4));
+    check(three.height > one.height + 15, `${name}: o campo não cresce (${one.height} → ${three.height})`);
+    check(three.sideways <= 1 && three.hidden <= 2 && three.inside, `${name}: texto escondido (lado ${three.sideways}, baixo ${three.hidden}, dentro ${three.inside})`);
+    check(three.covered <= 1, `${name}: emoji sobre o texto (${three.covered})`);
+    const many = await type('linha\n'.repeat(14));
+    check(many.height <= 140 && many.hidden > 0 && many.inside, `${name}: sem limite de altura (${many.height})`);
+    await input.evaluate((node) => node.form.reset());
+    await page.waitForTimeout(200);
+    check(Math.abs((await measure()).height - one.height) <= 1, `${name}: não voltou ao tamanho depois do envio`);
+  };
+  // O iPhone empurra a página ao abrir o teclado e não a devolve sozinho.
+  const pushed = async (name, page) => {
+    await page.evaluate(() => {
+      for (const node of [document.documentElement, document.body]) for (const [name, value] of [['overflow', 'visible'], ['height', 'auto'], ['position', 'static']]) node.style.setProperty(name, value, 'important');
+      const spacer = document.documentElement.appendChild(document.createElement('div')); spacer.style.height = '2000px';
+    });
+    await page.locator('.doke-chat-composer__input:visible').focus();
+    const push = () => page.evaluate(() => window.scrollTo({ top: 180, behavior: 'instant' }));
+    await push();
+    check(await page.evaluate(() => window.scrollY) > 0, `${name}: a simulação não empurrou a página`);
+    await page.evaluate(() => window.__keyboard({ height: 420, top: 0 }));
+    await page.waitForTimeout(300);
+    check(await page.evaluate(() => window.scrollY) === 0, `${name}: página continua empurrada com o teclado aberto`);
+    await push();
+    await page.evaluate(() => window.__keyboard(null));
+    await page.waitForTimeout(500);
+    check(await page.evaluate(() => window.scrollY) === 0, `${name}: página não voltou ao fechar o teclado`);
+  };
   try {
     {
       const { context, page } = await openPage(390, 844);
@@ -128,6 +168,9 @@ const read = () => {
       await page.evaluate((next) => window.__keyboard(next), { height: 420, top: 90 });
       await page.waitForTimeout(300);
       check((await page.evaluate(read)).list?.fromEnd < 40, 'conversa 390: últimas mensagens escondidas');
+      await page.evaluate(() => window.__keyboard(null));
+      await grows('conversa 390', page);
+      await pushed('conversa 390', page);
       await context.close();
     }
     {
@@ -150,6 +193,8 @@ const read = () => {
       await page.waitForTimeout(300);
       await shot(page, 'comunidade_390');
       await typing('comunidade 390', page, 844);
+      await grows('comunidade 390', page);
+      await pushed('comunidade 390', page);
       await context.close();
     }
     for (const way of ['direto', 'pela navegação']) {
@@ -166,6 +211,7 @@ const read = () => {
       const state = await page.evaluate(read);
       check(state.composer && state.composer.bottom <= 1181 && state.composer.bottom >= 1180 - 40, `iPad em pé (${way}): campo não está no rodapé (${state.composer?.bottom} de 1180)`);
       check(state.list?.scrolls, `iPad em pé (${way}): a lista não rola`);
+      await grows(`iPad em pé (${way})`, page);
       await context.close();
     }
     assert.deepEqual(failures, []);

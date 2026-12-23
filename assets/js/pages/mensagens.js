@@ -6159,6 +6159,7 @@
     emojiButton?.addEventListener("click", () => {
       if (!composerInput) return;
       composerInput.value = `${composerInput.value || ""} 🙂`;
+      composerInput.dispatchEvent(new Event("input", { bubbles: true }));
       composerInput.focus();
     });
 

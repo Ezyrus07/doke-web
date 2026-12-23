@@ -1,13 +1,36 @@
 /* Global shell interactions: sidebar, theme, auth avatar/profile menu and internal routing. */
+const CHAT_FIELD = '[data-messages-composer-input], [data-community-composer-input]';
+// O campo de mensagem cresce com o texto; o limite está no CSS. Conversa bloqueada é um aviso de uma linha.
+const growChatField = (field) => {
+  if (field.closest('.is-locked')) return;
+  const list = field.closest('.messages-thread, .community-room-thread')?.querySelector('.messages-thread__body, .community-room-thread__body');
+  const atEnd = list && list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+  field.style.height = 'auto';
+  field.style.height = field.scrollHeight + 'px';
+  if (atEnd) list.scrollTop = list.scrollHeight;
+};
+document.addEventListener('input', (event) => {
+  if (event.target.matches?.(CHAT_FIELD)) growChatField(event.target);
+});
+// O envio limpa pelo reset do formulário, que só esvazia o campo depois do evento.
+document.addEventListener('reset', (event) => {
+  const field = event.target.querySelector?.(CHAT_FIELD);
+  if (field) setTimeout(() => { field.style.height = ''; });
+}, true);
 // Com o teclado do celular aberto, a página não encolhe: janelas e conversas usam o espaço que sobrou acima dele.
 if (window.visualViewport) {
   const view = window.visualViewport;
+  let typingInChat = false;
   const syncVisibleArea = () => {
     const style = document.documentElement.style;
     const typing = view.scale < 1.05 && window.innerHeight - view.height > 120;
     // Quem estava no fim da conversa continua vendo as últimas mensagens.
     const atEnd = Array.from(document.querySelectorAll('.messages-thread__body, .community-room-thread__body'))
       .filter((list) => list.scrollHeight - list.scrollTop - list.clientHeight < 80);
+    // O iPhone empurra a página para mostrar o campo e não a devolve: a conversa já cabe acima do teclado.
+    const inChat = typing && Boolean(document.activeElement?.matches?.(CHAT_FIELD));
+    if ((inChat || (typingInChat && !typing)) && (window.scrollY || view.offsetTop)) window.scrollTo({ top: 0, behavior: 'instant' });
+    typingInChat = inChat;
     document.documentElement.toggleAttribute('data-doke-typing', typing);
     if (typing) {
       style.setProperty('--doke-visible-height', Math.round(view.height) + 'px');
@@ -20,6 +43,10 @@ if (window.visualViewport) {
   };
   view.addEventListener('resize', syncVisibleArea, { passive: true });
   view.addEventListener('scroll', syncVisibleArea, { passive: true });
+  // Nem sempre o iPhone avisa a área quando o teclado fecha.
+  document.addEventListener('focusout', (event) => {
+    if (event.target.matches?.(CHAT_FIELD)) setTimeout(syncVisibleArea, 350);
+  });
 }
 // Ajuste de foto e capa: vale em qualquer página, também depois da navegação interna.
 if (!document.querySelector('script[src*="components/image-crop.js"]')) {
@@ -1045,7 +1072,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/search-results.js?v=20261220-home-v1"
   ],
   "/pedidos.html": ["assets/js/pages/pedidos.js"],
-  "/mensagens.html": ["assets/js/components/chat-composer-tools.js?v=20261219-mais-v1", "assets/js/pages/mensagens.js?v=20261223-conversa-v1"],
+  "/mensagens.html": ["assets/js/components/chat-composer-tools.js?v=20261219-mais-v1", "assets/js/pages/mensagens.js?v=20261223-campo-v1"],
   "/notificacoes.html": ["assets/js/pages/notificacoes.js"],
   "/novidades.html": ["assets/js/components/platform-news.js?v=20261219-novidades-v1", "assets/js/pages/novidades.js?v=20261219-novidades-v1"],
   "/ajuda.html": ["assets/js/ui/system-dialog.js?v=20261223-conversa-v1", "assets/js/components/support-tickets.js?v=20261219-aviso-v1", "assets/js/pages/ajuda.js?v=20261219-ajuda-v3"],
@@ -1053,7 +1080,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   "/admin.html": ["assets/js/ui/admin-view-tabs.js?v=20261219-abas-v1", "assets/js/ui/system-dialog.js?v=20261223-conversa-v1", "assets/js/pages/admin-publication-reports.js?v=20261219-abas-v1", "assets/js/components/support-tickets.js?v=20261219-aviso-v1", "assets/js/pages/admin-support-tickets.js?v=20261219-aviso-v1", "assets/js/pages/admin.js?v=20261223-avaliacao-v1", "assets/js/components/doke-lite-select.js?v=20261219-avisos-v2", "assets/js/components/platform-news.js?v=20261219-novidades-v1", "assets/js/pages/admin-news.js?v=20261219-novidades-v1", "assets/js/components/media-lightbox.js?v=20261220-janela-v3", "assets/js/pages/admin-certificates.js?v=20261220-certificados-v1"],
   "/admin-pedidos-operacao.html": ["assets/js/repositories/order-event-operations-repository.js", "assets/js/ui/admin-view-tabs.js?v=20261219-abas-v1", "assets/js/pages/admin-order-operations.js?v=20261214-marca-v2"],
   "/comunidade.html": ["assets/js/components/chat-composer-tools.js?v=20261219-mais-v1", "assets/js/components/chat-dialog.js?v=20261219-editar-v1", "assets/js/components/chat-audio-player.js?v=20261213-audio-button-v1", "assets/js/components/media-lightbox.js?v=20261220-janela-v3", "assets/js/components/chat-message-menu.js?v=20261219-menu-reagir-v1", "assets/js/pages/comunidade.js?v=20261217-comunidades-v163"],
-  "/comunidade-interna.html": ["assets/js/pages/comunidade-interna.js?v=20261214-marca-v2"],
+  "/comunidade-interna.html": ["assets/js/pages/comunidade-interna.js?v=20261223-campo-v1"],
   "/perfil.html": ["assets/js/controllers/perfil-controller.js"],
   "/detalhe-anuncio.html": ["assets/js/pages/detalhe-anuncio.js?v=20261220-anuncio-v1"],
   "/orcamento.html": ["assets/js/pages/orcamento.js?v=20261220-autosave-v1"],

@@ -6352,8 +6352,6 @@ function clearRenderedLocalMessages() {
 
   if (composerInput) {
     composerInput.addEventListener('input', function () {
-      composerInput.style.height = 'auto';
-      composerInput.style.height = Math.min(composerInput.scrollHeight, 116) + 'px';
       updateSendState();
       renderMentionPicker();
     });
