@@ -8,20 +8,6 @@ body[data-page="mensagens"].messages-page-shell .message-bubble--charge {
   box-shadow: var(--doke-elevation-surface);
 }
 
-/* The amount is the primary decision fact. The receipt icon supports it rather
- * than competing with it. */
-body[data-page="mensagens"].messages-page-shell .message-bubble__charge-icon {
-  color: #1f5f9d;
-  background: #edf5fb;
-  box-shadow: none;
-}
-
-body[data-page="mensagens"].messages-page-shell .message-bubble__charge-kicker {
-  color: #6b819d;
-  font-size: var(--k-text-caption);
-  font-weight: var(--k-semibold);
-}
-
 body[data-page="mensagens"].messages-page-shell .message-bubble__charge-value {
   color: var(--chat-ink, #073264);
   font-size: var(--k-text-title);
@@ -31,13 +17,6 @@ body[data-page="mensagens"].messages-page-shell .message-bubble__charge-value {
 body[data-page="mensagens"].messages-page-shell .message-bubble__charge-text {
   max-width: 46ch;
   color: #486887;
-  font-weight: var(--k-semibold);
-}
-
-body[data-page="mensagens"].messages-page-shell .message-bubble__charge-details span {
-  border-color: transparent;
-  background: #f5f8fb;
-  color: #58738f;
   font-weight: var(--k-semibold);
 }
 
@@ -114,8 +93,8 @@ body[data-page="mensagens"].messages-page-shell .message-bubble__charge-pay:hove
 }
 
 body[data-page="mensagens"].messages-page-shell .message-bubble__charge-pay.doke-btn--ghost {
-  border: 1px solid rgba(33, 103, 174, 0.14);
-  background: #eef5fb;
+  border: 0;
+  background: transparent;
   color: #1f5f9d;
   box-shadow: none;
 }
@@ -133,12 +112,6 @@ body[data-page="mensagens"].messages-page-shell .message-bubble__charge-pay:focu
 
 /* Passive outcomes are status/evidence, not competing calls to action. */
 @media (max-width: 720px) {
-  body[data-page="mensagens"].messages-page-shell .message-bubble__charge-topline {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-  }
-
   body[data-page="mensagens"].messages-page-shell .message-bubble__charge-value {
     font-size: var(--k-text-title);
   }

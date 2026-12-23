@@ -311,7 +311,7 @@
             : professionalView
               ? "Aguardando o cliente conferir e aprovar o serviço."
               : "O profissional informou que terminou o serviço.",
-        details: needsAnswer ? ["Você já pagou por este serviço. Nenhuma cobrança adicional será realizada."] : contested && dispute?.reason ? [dispute.reason] : [],
+        details: contested && dispute?.reason ? [dispute.reason] : [],
         note: approved
           ? "Nenhum valor real foi movimentado."
           : contested
@@ -320,12 +320,12 @@
               : professionalView ? "Responda para contar o seu lado." : "A Kontrat vai analisar o caso. O pagamento continua retido.")
             : professionalView
               ? "O valor é liberado quando o cliente aprovar. Pagamento de teste."
-              : "Ao confirmar, o pagamento já realizado será liberado ao profissional. Esta ação não pode ser desfeita.",
+              : "Você não paga nada a mais. Ao confirmar, o valor vai para o profissional e não dá para desfazer.",
         actionHtml: loading
           ? '<span class="message-bubble__charge-meta">Carregando...</span>'
           : waiting && !professionalView
           ? `${reportOrderButton}<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-approve-completion${cents > 0 ? "" : " disabled"}>Confirmar conclusão</button>`
-          : contestButton + reviewItem + photoLink || `<span class="message-bubble__charge-meta">${approved ? "Pedido concluído" : contested ? "Valor retido" : "Aguardando o cliente"}</span>`,
+          : contestButton + reviewItem + photoLink,
         passive: contestButton || (approved && rating === 0 && !professionalView) ? false : !waiting || professionalView
       };
     }
@@ -338,13 +338,13 @@
         status: paid ? "Pago (teste)" : "Aguardando pagamento",
         state: paid ? "approved" : "pending",
         kicker: "Cobrança extra",
-        text: `${message.chargeDescription || "Valor adicional deste pedido."} · ${message.installments || "À vista"}`,
+        text: message.chargeDescription || "Valor adicional deste pedido.",
         details: [],
         note: "Pagamento de teste: nenhum valor real é cobrado.",
         actionHtml: paid
-          ? '<span class="message-bubble__charge-meta">Valor retido na Kontrat</span>'
+          ? ''
           : professionalView
-            ? '<span class="message-bubble__charge-meta">Aguardando o cliente</span>'
+            ? ''
             : `<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-pay-quote${payable ? "" : " disabled"}>Pagar</button>`,
         passive: paid || professionalView
       };
@@ -357,7 +357,7 @@
         state: "approved",
         kicker: professionalView ? "Pagamento do cliente" : "Pagamento confirmado",
         text: professionalView ? "O cliente pagou a proposta." : "Você pagou a proposta.",
-        details: ["Valor pago", message.installments || "À vista"],
+        details: [],
         note: "Pagamento de teste: nenhum valor real foi cobrado.",
         actionHtml: `<span class="message-bubble__charge-meta">${verified?.paymentState === 'released' ? 'Pagamento liberado' : 'Valor retido na Kontrat'}</span>`,
         passive: true
@@ -366,12 +366,10 @@
 
     const decision = message[VERIFIED_QUOTE]?.decision;
     if (message.serverProposal && decision?.budgetId) {
-      const time = new Date(decision.approvedAt);
-      const when = Number.isFinite(time.getTime()) ? time.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "";
       return {
         label: "Proposta aprovada", status: professionalView ? "Aguardando pagamento do cliente" : "Aguardando pagamento", state: "approved",
         kicker: "", text: "",
-        details: [when].filter(Boolean),
+        details: [],
         note: "",
         actionHtml: professionalView ? "" : '<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-pay-approved-quote>Realizar pagamento</button>',
         passive: professionalView
@@ -386,9 +384,9 @@
           state: "rejected",
           kicker: "Cliente recusou a proposta",
           text: message.text || "O cliente recusou a proposta e o pedido foi encerrado.",
-          details: ["Valor proposto", message.installments || "À vista"],
+          details: [],
           note: conversation?.order?.refusalReason || "A decisão ficou registrada no pedido.",
-          actionHtml: '<span class="message-bubble__charge-meta">Proposta recusada</span>',
+          actionHtml: '',
           passive: true
         };
       }
@@ -400,7 +398,7 @@
           state: "approved",
           kicker: "Cliente aprovou a proposta",
           text: message.text || "O cliente aprovou os valores. O atendimento pode seguir e a cobrança será emitida separadamente.",
-          details: ["Proposta aceita", message.installments || "À vista"],
+          details: [],
           note: canIssueCharge
             ? "Envie a cobrança para liberar o pagamento do cliente."
             : "Proposta e cobrança são registros distintos.",
@@ -416,9 +414,9 @@
         state: "pending",
         kicker: "Proposta para aprovação",
         text: message.text || "Sua proposta foi enviada. O cliente precisa aprovar ou recusar antes do atendimento.",
-        details: ["Valor proposto", message.installments || "À vista"],
+        details: [],
         note: "Aguardando a decisão do cliente.",
-        actionHtml: '<span class="message-bubble__charge-meta">Cliente ainda não decidiu</span>',
+        actionHtml: '',
         passive: true
       };
     }
@@ -430,9 +428,9 @@
         state: "rejected",
         kicker: "Decisão registrada",
         text: message.text || "A proposta foi recusada e o pedido foi encerrado.",
-        details: ["Valor proposto", message.installments || "À vista"],
+        details: [],
         note: conversation?.order?.refusalReason || "A decisão ficou registrada no histórico.",
-        actionHtml: '<span class="message-bubble__charge-meta">Proposta recusada</span>',
+        actionHtml: '',
         passive: true
       };
     }
@@ -443,7 +441,7 @@
         state: "approved",
         kicker: "Proposta aceita",
         text: message.text || "Você aprovou a proposta. A cobrança será enviada separadamente pelo profissional.",
-        details: ["Proposta aceita", message.installments || "À vista"],
+        details: [],
         note: "A aprovação não confirma pagamento.",
         actionHtml: '<span class="message-bubble__charge-meta">Aguardando cobrança</span>',
         passive: true
@@ -458,8 +456,8 @@
         status: versioned ? "Aguardando aprovação" : "Aguardando pagamento",
         state: "pending",
         kicker: "Proposta do profissional",
-        text: "Revise o valor proposto para este pedido.",
-        details: ["Valor proposto", message.installments || "À vista"],
+        text: "",
+        details: [],
         note: versioned ? "Aprovar esta versão não realiza pagamento." : payable
           ? "Pagamento em modo de teste: nenhum valor real é cobrado."
           : "Aguarde o valor da proposta para pagar.",
@@ -476,7 +474,7 @@
       state: "pending",
       kicker: "Proposta para aprovação",
       text: message.text || "Revise os valores e escolha aprovar ou recusar a proposta.",
-      details: ["Valor proposto", message.installments || "À vista"],
+      details: [],
       note: "O atendimento é liberado depois do pagamento.",
       actionHtml: '<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-approve-proposal>Pagar proposta</button><button class="message-bubble__charge-pay doke-btn doke-btn--ghost" type="button" data-message-reject-proposal' + (message[VERIFIED_QUOTE]?.budgetId ? '' : ' disabled') + '>Recusar proposta</button>',
       passive: false
@@ -503,7 +501,7 @@
           state: "reviewed",
           kicker: "Atendimento avaliado",
           text: message.text || "O cliente concluiu o fluxo e registrou a avaliação do atendimento.",
-          details: ["Recebimento pela Kontrat", message.installments || "À vista"],
+          details: [],
           note: "Fluxo encerrado com avaliação registrada.",
           actionHtml: '<span class="message-bubble__charge-meta">Concluído</span>' + getChargeReceiptActionHtml(conversation, message),
           passive: true
@@ -516,7 +514,7 @@
           state: "completed",
           kicker: "Atendimento finalizado",
           text: message.text || "O cliente confirmou a conclusão e o pagamento em garantia foi liberado.",
-          details: ["Recebimento pela Kontrat", message.installments || "À vista"],
+          details: [],
           note: "Pedido encerrado. A avaliação do cliente pode chegar a qualquer momento.",
           actionHtml: '<span class="message-bubble__charge-meta">Saldo liberado</span>' + getChargeReceiptActionHtml(conversation, message),
           passive: true
@@ -529,7 +527,7 @@
           state: "disputed",
           kicker: "Liberação suspensa",
           text: message.text || "O cliente relatou um problema e o pagamento permanece protegido enquanto a contestação é analisada.",
-          details: ["Pagamento em garantia", message.installments || "À vista"],
+          details: [],
           note: "A conclusão fica bloqueada até a resolução da contestação.",
           actionHtml: '<span class="message-bubble__charge-meta">Em contestação</span>' + getChargeReceiptActionHtml(conversation, message),
           passive: true
@@ -542,7 +540,7 @@
           state: "completion-requested",
           kicker: "Serviço informado como concluído",
           text: message.text || "Você informou a conclusão do serviço. O cliente deve confirmar a entrega ou relatar um problema.",
-          details: ["Pagamento em garantia", message.installments || "À vista"],
+          details: [],
           note: "O valor continua protegido até a confirmação do cliente.",
           actionHtml: '<span class="message-bubble__charge-meta">Aguardando confirmação</span>' + getChargeReceiptActionHtml(conversation, message),
           passive: true
@@ -555,7 +553,7 @@
           state: "paid",
           kicker: "Execução em andamento",
           text: message.text || "O pagamento está protegido pela Kontrat. Solicite a conclusão somente depois de finalizar o serviço.",
-          details: ["Pagamento em garantia", message.installments || "À vista"],
+          details: [],
           note: "A solicitação permitirá que o cliente confirme a entrega ou relate um problema.",
           actionHtml: '<button class="message-bubble__charge-pay is-complete doke-btn doke-btn--success" type="button" data-message-request-completion>Solicitar conclusão</button>' + getChargeReceiptActionHtml(conversation, message),
           passive: false
@@ -567,7 +565,7 @@
         state: "pending",
         kicker: "Pagamento pendente",
         text: message.text || "A cobrança foi enviada ao cliente e ainda aguarda pagamento.",
-        details: ["Pagamento pela Kontrat", message.installments || "À vista"],
+        details: [],
         note: "O atendimento continua em andamento; pagamento ainda não confirmado.",
         actionHtml: '<span class="message-bubble__charge-meta">Aguardando cliente</span>',
         passive: true
@@ -581,7 +579,7 @@
         state: "reviewed",
         kicker: "Fluxo concluído",
         text: message.text || "O atendimento foi concluído e avaliado.",
-        details: ["Pagamento seguro pela Kontrat", message.installments || "À vista"],
+        details: [],
         note: "Fluxo encerrado com avaliação registrada.",
         actionHtml: getChargeReceiptActionHtml(conversation, message),
         passive: true
@@ -594,7 +592,7 @@
         state: "completed",
         kicker: "Atendimento concluído",
         text: message.text || "A conclusão foi confirmada e o pagamento em garantia foi liberado.",
-        details: ["Pagamento seguro pela Kontrat", message.installments || "À vista"],
+        details: [],
         note: "Avalie o atendimento para encerrar o fluxo.",
         actionHtml: '<button class="message-bubble__charge-pay is-done doke-btn doke-btn--ghost" type="button" data-message-review>Avaliar</button>' + getChargeReceiptActionHtml(conversation, message),
         passive: false
@@ -607,7 +605,7 @@
         state: "disputed",
         kicker: "Problema registrado",
         text: message.text || "O pagamento permanece em garantia enquanto a contestação é analisada.",
-        details: ["Pagamento protegido", message.installments || "À vista"],
+        details: [],
         note: "A conclusão e a liberação ficam suspensas até a resolução.",
         actionHtml: getChargeReceiptActionHtml(conversation, message),
         passive: true
@@ -620,7 +618,7 @@
         state: "completion-requested",
         kicker: "O profissional concluiu o serviço",
         text: message.text || "Confirme a conclusão para liberar o pagamento ou relate um problema.",
-        details: ["Pagamento em garantia", message.installments || "À vista"],
+        details: [],
         note: "O valor só será liberado após sua confirmação.",
         actionHtml: '<button class="message-bubble__charge-pay is-complete doke-btn doke-btn--success" type="button" data-message-complete>Confirmar conclusão</button>' + getChargeReceiptActionHtml(conversation, message),
         passive: false
@@ -633,7 +631,7 @@
         state: "paid",
         kicker: "Atendimento em execução",
         text: message.text || "O pagamento está protegido pela Kontrat enquanto o profissional executa o serviço.",
-        details: ["Pagamento seguro pela Kontrat", message.installments || "À vista"],
+        details: [],
         note: "A confirmação será liberada quando o profissional solicitar a conclusão.",
         actionHtml: '<span class="message-bubble__charge-meta">Aguardando conclusão</span>' + getChargeReceiptActionHtml(conversation, message),
         passive: true
@@ -645,7 +643,7 @@
       state: "pending",
       kicker: "Pagamento pendente",
       text: message.text || "A cobrança foi emitida com base na proposta aprovada.",
-      details: ["Pagamento seguro pela Kontrat", message.installments || "À vista"],
+      details: [],
       note: "O pagamento será confirmado apenas na etapa própria.",
       actionHtml: '<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-pay>Pagar agora</button>',
       passive: false
@@ -3825,22 +3823,17 @@
           : 'message-bubble__charge-actions';
         chargeCard.innerHTML = `
           <div class="message-bubble__charge-topline">
-            ${chargePresentation.label ? `<span class="message-bubble__charge-label doke-badge">${chargePresentation.label}</span>` : ''}
+            <span class="message-bubble__charge-label">${escapeHtml(chargePresentation.label || chargePresentation.kicker || 'Pagamento')}</span>
             <span class="message-bubble__charge-status message-bubble__charge-status--${chargePresentation.state} doke-badge">${chargePresentation.status}</span>
           </div>
           <div class="message-bubble__charge-main">
-            <span class="message-bubble__charge-icon" aria-hidden="true">
-              ${chargePresentation.completionIcon ? '<svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg>' : '<svg viewBox="0 0 24 24"><path d="M7 3.75h10a2 2 0 0 1 2 2v14.5l-2.4-1.25-2.3 1.25L12 19l-2.3 1.25L7.4 19 5 20.25V5.75a2 2 0 0 1 2-2Z"></path><path d="M8.5 8.25h7"></path><path d="M8.5 11.75h5"></path><path d="M8.5 15.25h7"></path></svg>'}
-            </span>
+            ${chargePresentation.completionIcon ? '<span class="message-bubble__charge-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg></span>' : ''}
             <div class="message-bubble__charge-content">
-              ${chargePresentation.kicker ? `<span class="message-bubble__charge-kicker">${escapeHtml(chargePresentation.kicker)}</span>` : ""}
               ${chargePresentation.heading || message.amount ? `<strong class="message-bubble__charge-value">${escapeHtml(chargePresentation.heading || message.amount)}</strong>` : ""}
               ${chargePresentation.text ? `<p class="message-bubble__charge-text">${escapeHtml(chargePresentation.text)}</p>` : ""}
             </div>
           </div>
-          ${chargePresentation.details.length ? `<div class="message-bubble__charge-details" aria-label="Detalhes financeiros">
-            ${chargePresentation.details.map((detail) => `<span>${escapeHtml(detail)}</span>`).join('')}
-          </div>` : ''}
+          ${chargePresentation.details.length ? `<p class="message-bubble__charge-details">${chargePresentation.details.map(escapeHtml).join('<br>')}</p>` : ''}
           ${chargePresentation.note || chargePresentation.actionHtml ? `<div class="${chargeActionClass}">
             ${chargePresentation.note ? `<span class="message-bubble__charge-note">${escapeHtml(chargePresentation.note)}</span>` : ""}
             ${chargePresentation.actionHtml}
