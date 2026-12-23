@@ -112,7 +112,8 @@
       // À direita ficam as mensagens do lado de quem está lendo.
       const own = ticket.mine !== message.from_staff;
       const entry = node('article', 'support-tickets__message' + (own ? ' is-own' : ''));
-      const author = own && ticket.mine ? 'Você' : message.from_staff ? 'Suporte' : 'Quem abriu';
+      const author = own && ticket.mine ? 'Você' : message.from_staff
+        ? (ticket.official_dispute ? 'Equipe Kontrat' : 'Suporte') : 'Participante';
       entry.append(node('span', '', `${author} · ${when(message.created_at)}`));
       if (urls[message.image_path]) {
         const link = node('a', 'support-tickets__image');
@@ -277,6 +278,9 @@
   const Doke = root.Doke || (root.Doke = {});
   Doke.services = Doke.services || {};
   Doke.services.support = Object.freeze({
+    openDisputeTicket: (disputeId, party) => call('open_dispute_support_ticket', {
+      p_dispute_id: disputeId, p_party: party
+    }),
     createTicket: async ({ category, subject, message }) => {
       const id = await call('open_support_ticket', { p_category: category, p_subject: subject, p_message: message });
       return { id, protocol: protocol(id) };

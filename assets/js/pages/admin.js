@@ -391,6 +391,19 @@
       + view + '" data-dispute-id="' + escapeHtml(dispute.id) + '">' + label + '</button>';
   }
 
+  async function openDisputeSupport(button, party) {
+    if (!canDecideDispute() || button.disabled) return;
+    button.disabled = true;
+    try {
+      var ticketId = await Doke.services.support.openDisputeTicket(button.dataset.disputeId, party);
+      if (button.isConnected) await window.KontratSupportTickets.open(ticketId, { staff: true });
+    } catch (error) {
+      showToast(error.message);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
   async function openDisputeContext(button) {
     if (!canDecideDispute()) return;
     var dialog = document.querySelector('[data-admin-dispute-context]');
@@ -491,6 +504,8 @@
             canDecideDispute() ? disputeContextButton(dispute, 'order', 'Ver pedido') : '',
             canDecideDispute() ? disputeContextButton(dispute, 'conversation', 'Abrir conversa') : '',
             canDecideDispute() ? disputeContextButton(dispute, 'receipt', 'Ver comprovante') : '',
+            canDecideDispute() ? disputeContextButton(dispute, 'support-client', 'Contatar cliente') : '',
+            canDecideDispute() ? disputeContextButton(dispute, 'support-professional', 'Contatar profissional') : '',
             disputeEvidenceButton(dispute.orderId, dispute.clientId, dispute.metadata?.evidencePath, 'Abrir foto do cliente'),
             disputeEvidenceButton(dispute.orderId, dispute.professionalId, dispute.metadata?.responsePhotoPath, 'Abrir foto do profissional'),
           '</div>',
@@ -1349,6 +1364,14 @@
       var caseButton = event.target.closest('[data-admin-dispute-view]');
       if (caseButton) {
         event.preventDefault();
+        if (caseButton.dataset.adminDisputeView === 'support-client') {
+          openDisputeSupport(caseButton, 'client');
+          return;
+        }
+        if (caseButton.dataset.adminDisputeView === 'support-professional') {
+          openDisputeSupport(caseButton, 'professional');
+          return;
+        }
         openDisputeContext(caseButton);
         return;
       }
