@@ -603,10 +603,9 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
     const filesList = form.querySelector("[data-files-list]");
     const choiceGroups = [...form.querySelectorAll("[data-choice-group]")];
     const addressRequiredInput = form.querySelector("[data-address-required]");
-    const addressTitle = form.querySelector("[data-address-title]");
-    const addressSummary = form.querySelector("[data-address-summary]");
-    const addressLine = form.querySelector("[data-address-line]");
-    const addressMeta = form.querySelector("[data-address-meta]");
+    const locationBox = form.querySelector("[data-budget-location]");
+    const locationInputs = [...form.querySelectorAll("[data-budget-location-input]")];
+    const stateField = form.querySelector("[data-budget-state]");
 
 
     const panels = [...form.querySelectorAll("[data-step-panel]")];
@@ -655,10 +654,6 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
     };
 
     const isRemoteService = () => String(selectedService?.serviceMode || "").trim().toLowerCase() === "online";
-    const addressCard = addressRequiredInput?.parentElement?.querySelector(".budget-address-card");
-    const syncAddressRequirement = () => { if (addressCard) addressCard.hidden = isRemoteService(); };
-    pageRoot.addEventListener("doke:budget-service-context", syncAddressRequirement);
-    syncAddressRequirement();
 
     const approximateLocation = (address) => isRemoteService() ? {} : ({
       bairro: String(address?.bairro || "").trim(),
@@ -671,38 +666,43 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
       return [address.bairro, address.cidade, address.uf].filter(Boolean).join(" · ");
     };
 
-    const applySavedLocation = (address) => {
-      savedLocation = address;
-      if (!address) {
-        if (addressRequiredInput) addressRequiredInput.value = "";
-        if (addressTitle) addressTitle.textContent = "Nenhum endereço ainda";
-        if (addressSummary) addressSummary.textContent = "";
-        if (addressLine) addressLine.textContent = "";
-        if (addressMeta) addressMeta.hidden = true;
-        return;
-      }
+    // A UF o banco exige: vem do endereço salvo ou da região do anúncio ("Cidade, UF"). Só é perguntada se faltar.
+    const serviceState = () => /[,\/-]\s*([A-Z]{2})\s*$/.exec(String(selectedService?.location || selectedService?.serviceRegion || ""))?.[1] || "";
 
-      if (addressRequiredInput) addressRequiredInput.value = summarizeAddress(address);
-      if (addressTitle) addressTitle.textContent = address.titulo || "Endereço salvo";
-      if (addressSummary) addressSummary.textContent = "Confira bairro, cidade e UF para este pedido.";
-      if (addressLine) addressLine.textContent = summarizeAddress(address);
-      if (addressMeta) addressMeta.hidden = false;
+    const applySavedLocation = (address) => {
+      savedLocation = { ...address, uf: String(address?.uf || serviceState()).toUpperCase() };
+      locationInputs.forEach((input) => { input.value = savedLocation[input.dataset.budgetLocationInput] || ""; });
+      if (stateField) stateField.hidden = Boolean(savedLocation.uf);
+      if (addressRequiredInput) addressRequiredInput.value = summarizeAddress(savedLocation);
     };
 
-    const prefillLocation = () => window.KontratBudgetAddress.prefillLocation({
-      read: () => savedLocation, save: applySavedLocation, readStored: readStoredLocation
-    });
-    void prefillLocation();
+    const syncAddressRequirement = () => {
+      if (locationBox) locationBox.hidden = isRemoteService();
+      applySavedLocation(savedLocation);
+    };
+    pageRoot.addEventListener("doke:budget-service-context", syncAddressRequirement);
+    syncAddressRequirement();
 
-    const { open: openAddressModal } = window.KontratBudgetAddress.mount(pageRoot, {
-      read: () => savedLocation,
-      onSubmit: () => recordQuoteStarted(currentStep),
-      approximate: true,
-      save(address, asDefault) {
-        if (asDefault) { try { window.localStorage.setItem(defaultLocationKey, JSON.stringify(address)); } catch {} }
-        applySavedLocation(address);
-      }
+    locationInputs.forEach((input) => input.addEventListener("input", () => {
+      input.setCustomValidity("");
+      savedLocation = { ...savedLocation, [input.dataset.budgetLocationInput]: input.value };
+      if (addressRequiredInput) addressRequiredInput.value = summarizeAddress(savedLocation);
+    }));
+
+    // O endereço salvo preenche os campos, sem apagar o que a pessoa já escreveu.
+    let prefilled = null;
+    void window.KontratBudgetAddress.prefillLocation({
+      read: () => prefilled,
+      save: (address) => {
+        prefilled = address;
+        const typed = Object.fromEntries(locationInputs.filter((input) => input.value.trim()).map((input) => [input.dataset.budgetLocationInput, input.value]));
+        applySavedLocation({ ...address, ...typed });
+      },
+      readStored: readStoredLocation
     });
+
+    const missingLocationInput = () => locationInputs.find((input) => input.dataset.budgetLocationInput === "uf"
+      ? !/^[A-Z]{2}$/i.test(input.value.trim()) : !input.value.trim());
 
     const syncCount = () => {
       if (!detailsInput || !detailsCount) return;
@@ -744,8 +744,13 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
     const validatéStep = (index) => {
       const panel = panels[index];
       if (!panel) return true;
-      if (index === addressStepIndex && !isRemoteService() && (!savedLocation || !String(savedLocation.bairro || "").trim() || !String(savedLocation.cidade || "").trim() || !/^[A-Z]{2}$/i.test(String(savedLocation.uf || "").trim()))) {
-        openAddressModal();
+      const missing = index === addressStepIndex && !isRemoteService() ? missingLocationInput() : null;
+      if (missing) {
+        const label = { bairro: "Informe o bairro.", cidade: "Informe a cidade.", uf: "Informe a UF com duas letras." };
+        missing.closest("[hidden]")?.removeAttribute("hidden");
+        missing.setCustomValidity(label[missing.dataset.budgetLocationInput]);
+        missing.reportValidity();
+        missing.focus({ preventScroll: true });
         return false;
       }
       const requiredMultipleChoice = [...panel.querySelectorAll('[data-budget-custom-question][data-question-required="true"][data-question-type="multiple_choice"]')];
