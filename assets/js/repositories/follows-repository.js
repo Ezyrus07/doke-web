@@ -36,8 +36,22 @@
   // Só profissionais: são quem tem perfil público e pode ser seguido.
   // Nunca carrega a base inteira: sem termo parte de uma página de profissionais;
   // com termo, filtra os primeiros 150 nomes que combinam.
+  // A biblioteca do banco chega em paralelo com a página. Depois do aviso de demora ela ainda pode
+  // chegar; só o erro de download desiste.
+  const readyClient = () => root.DokeSupabase.getClient() || new Promise((resolve, reject) => {
+    const done = (event) => {
+      if (event.detail?.reason) return;
+      root.document.removeEventListener('doke:supabase-sdk-ready', done);
+      root.document.removeEventListener('doke:supabase-sdk-unavailable', done);
+      const api = root.DokeSupabase.getClient();
+      if (api) resolve(api); else reject(new Error('Biblioteca do banco indisponível.'));
+    };
+    root.document.addEventListener('doke:supabase-sdk-ready', done);
+    root.document.addEventListener('doke:supabase-sdk-unavailable', done);
+  });
+
   async function searchProfessionals(query, limit = 24) {
-    const api = root.DokeSupabase.getClient();
+    const api = await readyClient();
     // Só letras, números, espaço e _ . - : o resto mudaria o sentido do filtro.
     const term = String(query || '').replace(/[^\p{L}\p{N} _.-]+/gu, '').trim();
     const profiles = () => api.from('user_profiles')
