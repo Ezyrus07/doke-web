@@ -54,7 +54,8 @@
     host.dataset.liveToastStack = '';
     host.setAttribute('aria-live', 'polite');
     host.setAttribute('aria-label', 'Notificações recentes');
-    document.body.appendChild(host);
+    // Os dois avisos dividem o mesmo lugar da tela, para nunca ficarem um sobre o outro.
+    (Doke.operationalEventToast?.region?.() || document.body).appendChild(host);
     state.host = host;
     return host;
   };

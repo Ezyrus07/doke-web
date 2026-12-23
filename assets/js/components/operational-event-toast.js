@@ -18,7 +18,10 @@
   var ORDER_KEYS = ['doke.orders.local.v1', 'doke.orders'];
   var MESSAGE_KEYS = ['doke.messages.local.v1', 'doke.messages'];
   var ALL_KEYS = NOTIFICATION_KEYS.concat(ORDER_KEYS, MESSAGE_KEYS);
+  // No celular cabe um aviso por vez; os outros esperam a vez.
   var MAX_VISIBLE_TOASTS = 2;
+  var MAX_VISIBLE_PHONE = 1;
+  var MAX_QUEUED_TOASTS = 5;
   var DEFAULT_DISMISS_MS = 6200;
   var SESSION_DIGEST_KEY = 'doke.operational.session-digest.v1';
   var SESSION_DIGEST_DELAY_MS = 420;
@@ -348,8 +351,12 @@
       title = 'Pedido concluído';
       body = 'O pedido "' + (order.serviceTitle || order.title || 'Pedido') + '" foi concluído.';
     } else if (normalizedStatus === 'cancelled') {
-      title = 'Pedido recusado';
-      body = 'O pedido "' + (order.serviceTitle || order.title || 'Pedido') + '" foi recusado.';
+      // "Cancelado" também cobre reembolso e desistência.
+      var refunded = order.cancellationType === 'dispute_refund';
+      var withdrawn = /_cancelled_before_payment$/.test(order.cancellationType || '');
+      title = refunded ? 'Pedido encerrado' : withdrawn ? 'Pedido cancelado' : 'Pedido recusado';
+      body = 'O pedido "' + (order.serviceTitle || order.title || 'Pedido') + '" '
+        + (refunded ? 'terminou com reembolso ao cliente.' : withdrawn ? 'foi cancelado antes do pagamento.' : 'foi recusado.');
     }
 
     return {
@@ -464,6 +471,9 @@
   }
 
   function getIconSvg(category) {
+    if (category === 'support') {
+      return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"></path><path d="M4 14a2 2 0 0 1 2-2h1.5v6H6a2 2 0 0 1-2-2z"></path><path d="M20 14a2 2 0 0 0-2-2h-1.5v6H18a2 2 0 0 0 2-2z"></path></svg>';
+    }
     if (category === 'messages') {
       return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v10H8l-4 4V6z"></path><path d="M8 10h8"></path></svg>';
     }
@@ -483,7 +493,21 @@
     region.setAttribute('aria-live', 'polite');
     region.setAttribute('aria-atomic', 'false');
     documentRef.body.appendChild(region);
+    new root.MutationObserver(function () { arrangeRegion(region); }).observe(region, { childList: true, subtree: true });
+    root.addEventListener('resize', function () { arrangeRegion(region); });
     return region;
+  }
+
+  // Suporte primeiro, depois o mais novo. O que não cabe espera; ao fechar um, o próximo aparece.
+  function arrangeRegion(region) {
+    var phone = root.matchMedia('(max-width: 760px)').matches;
+    var notices = Array.prototype.slice.call(region.querySelectorAll('.doke-event-toast:not(.is-leaving), .doke-live-toast:not(.is-leaving)'))
+      .sort(function (a, b) { return Number(b.matches('.doke-event-toast--support')) - Number(a.matches('.doke-event-toast--support')); });
+    notices.forEach(function (notice, index) {
+      notice.hidden = index >= (phone ? MAX_VISIBLE_PHONE : MAX_VISIBLE_TOASTS);
+      if (index >= MAX_QUEUED_TOASTS) notice.remove();
+      else if (!notice.hidden) notice.dispatchEvent(new root.CustomEvent('doke:toast-visible'));
+    });
   }
 
   function navigateTo(targetUrl) {
@@ -530,7 +554,7 @@
     var icon = documentRef.createElement('span');
     icon.className = 'doke-event-toast__icon';
     icon.setAttribute('aria-hidden', 'true');
-    icon.innerHTML = getIconSvg(support ? 'messages' : event.category);
+    icon.innerHTML = getIconSvg(support ? 'support' : event.category);
 
     var copy = documentRef.createElement('span');
     copy.className = 'doke-event-toast__copy';
@@ -558,15 +582,13 @@
     close.addEventListener('click', function () { removeToast(toast); });
 
     toast.append(main, close);
-    region.prepend(toast);
     bindSwipeToClose(toast);
 
-    Array.prototype.slice.call(region.querySelectorAll('[data-operational-event-toast]'))
-      .slice(MAX_VISIBLE_TOASTS)
-      .forEach(removeToast);
-
-    // Resposta do suporte fica até a pessoa abrir ou fechar; os outros avisos somem sozinhos.
-    if (!support) scheduleDismiss(toast);
+    // Resposta do suporte fica até a pessoa abrir ou fechar; os outros somem sozinhos, contando
+    // a partir de quando aparecem.
+    if (!support) toast.addEventListener('doke:toast-visible', function () { scheduleDismiss(toast); }, { once: true });
+    region.prepend(toast);
+    arrangeRegion(region);
     return toast;
   }
 
@@ -626,6 +648,14 @@
     var conversationId = event.conversationId || params.get('conversation') || '';
     return Boolean((orderId && orderId === open.dataset.openOrder)
       || (conversationId && conversationId === open.dataset.openConversation));
+  }
+
+  // Consultado pelo aviso ao vivo: verdadeiro quando o fato já está na tela ou já foi avisado.
+  function covers(detail) {
+    var event = normalizeNotification(detail) || detail || {};
+    if (isAlreadyOnScreen(event) || hasSeen(event)) return true;
+    markSeen(event);
+    return false;
   }
 
   function deliverToast(event) {
@@ -748,6 +778,8 @@
       if (normalized) return deliverToast(normalized);
       return null;
     },
+    region: ensureRegion,
+    covers: covers,
     syncFromStorage: handleStorage,
     showSessionDigest: showSessionDigest,
     scheduleSessionDigest: scheduleSessionDigest,

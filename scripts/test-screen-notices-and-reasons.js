@@ -28,6 +28,18 @@ const file = (name) => path.join(root, name);
     await notify({ id: 'n1', userId: 'eu', type: 'support_reply', category: 'system', title: 'O suporte respondeu', body: 'Seu chamado tem uma resposta.', targetUrl: 'ajuda.html?chamado=1', actionLabel: 'Ver chamado' });
     assert.equal(await toasts.count(), 1);
     assert.match(await toasts.first().getAttribute('class'), /doke-event-toast--support/);
+    // No celular, um aviso por vez e o suporte na frente; o outro espera a vez.
+    const visible = page.locator('[data-operational-event-toast]:not(.is-leaving):not([hidden])');
+    await notify({ id: 'n1b', userId: 'eu', type: 'order_paid', title: 'Pagamento', body: 'x', orderId: 'p9' });
+    assert.equal(await visible.count(), 1);
+    assert.match(await visible.innerText(), /O suporte respondeu/);
+    await page.waitForTimeout(6800);
+    assert.equal(await toasts.count(), 2, 'quem espera não some antes de ser visto');
+    await visible.getByRole('button', { name: 'Fechar aviso' }).click();
+    await page.waitForTimeout(300);
+    assert.match(await visible.innerText(), /Pagamento/, 'o próximo aparece');
+    await visible.getByRole('button', { name: 'Fechar aviso' }).click();
+    await notify({ id: 'n1c', userId: 'eu', type: 'support_reply', category: 'system', title: 'O suporte respondeu', body: 'x', targetUrl: 'ajuda.html?chamado=2' });
     await page.waitForTimeout(6800);
     assert.equal(await toasts.count(), 1, 'a resposta do suporte não some sozinha');
     await page.getByRole('button', { name: 'Fechar aviso' }).click();
@@ -56,6 +68,25 @@ const file = (name) => path.join(root, name);
     assert.equal(await toasts.count(), 1, 'outro pedido continua avisando');
     await notify({ id: 'n6', userId: 'outra', type: 'order_paid', title: 'Alheio', body: 'x', orderId: 'p3' });
     assert.equal(await toasts.count(), 1, 'aviso de outra conta não aparece');
+
+    // O aviso ao vivo (outra aba) usa o mesmo lugar e não repete o que já foi avisado.
+    await page.evaluate(() => document.querySelector('.doke-event-toast-region').replaceChildren());
+    await page.addStyleTag({ path: file('assets/css/components/in-app-notifications.css') });
+    for (const js of ['assets/js/core/notification-toast.js', 'assets/js/features/in-app-notifications.js']) await page.addScriptTag({ path: file(js) });
+    const live = await page.evaluate(() => {
+      const delivery = window.Doke.notificationDelivery;
+      delivery.decide = () => ({ outcome: 'ALLOW_TOAST' });
+      window.Doke.notificationToast.configure({ onPlaySound() {}, getAccountKey: () => 'eu' });
+      const send = (detail) => window.DokeInAppNotifications.show(detail);
+      return [
+        send({ id: 'v1', userId: 'eu', type: 'order_live', title: 'Aberta', orderId: 'p1' }),
+        send({ id: 'n5', userId: 'eu', type: 'order_paid', title: 'Repetido', orderId: 'p2' }),
+        send({ id: 'v2', userId: 'eu', type: 'community_event', title: 'Evento novo', body: 'Sexta' })
+      ];
+    });
+    assert.deepEqual(live, [false, false, true]);
+    assert.equal(await page.locator('.doke-event-toast-region .doke-live-toast:visible').count(), 1);
+    await page.getByRole('button', { name: 'Fechar notificação' }).click();
 
     const ask = () => page.evaluate(() => { window.resposta = window.DokeDeclineReasonDialog.request({ kind: 'reject' }); });
     const confirm = page.locator('[data-doke-dialog-confirm]');

@@ -225,6 +225,7 @@ const secureLocalId = (prefix = 'live') => {
   const show = (payload, options = {}) => {
     const manager = getToastManager();
     if (!manager || typeof manager.show !== 'function') return false;
+    if (options.skipDelivery !== true && options.force !== true && window.Doke?.operationalEventToast?.covers?.(payload)) return false;
     return manager.show(payload, options);
   };
   const publish = (payload = {}) => {
