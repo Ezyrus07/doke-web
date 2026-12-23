@@ -67,6 +67,7 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__header-
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-drawer__title {
   margin: 0;
+  outline: 0; /* recebe o foco ao abrir; não é um controle */
   max-width: none;
   overflow-wrap: anywhere;
   color: #0b2d52;

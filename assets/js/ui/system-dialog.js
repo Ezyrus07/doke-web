@@ -3,24 +3,6 @@
   var queue = Promise.resolve();
   var active = null;
 
-  // Com o teclado do celular aberto, as janelas se centralizam no espaço que sobrou acima dele.
-  var view = window.visualViewport;
-  function syncVisibleArea() {
-    var style = document.documentElement.style;
-    var typing = view.scale < 1.05 && window.innerHeight - view.height > 120;
-    if (!typing) {
-      style.removeProperty('--doke-dialog-height');
-      style.removeProperty('--doke-dialog-top');
-      return;
-    }
-    style.setProperty('--doke-dialog-height', Math.round(view.height) + 'px');
-    style.setProperty('--doke-dialog-top', Math.round(view.offsetTop) + 'px');
-  }
-  if (view) {
-    view.addEventListener('resize', syncVisibleArea, { passive: true });
-    view.addEventListener('scroll', syncVisibleArea, { passive: true });
-  }
-
   function ensureRoot() {
     var existing = document.querySelector('[data-doke-system-dialog]');
     if (existing) return existing;

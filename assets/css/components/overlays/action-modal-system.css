@@ -16,7 +16,8 @@
 
 .doke-action-modal {
   position: fixed;
-  inset: 0;
+  inset: var(--doke-dialog-top, 0px) 0 auto;
+  block-size: var(--doke-dialog-height, 100%);
   z-index: 1600;
   display: grid;
   place-items: center;
@@ -49,7 +50,7 @@
   position: relative;
   z-index: 1;
   width: min(92vw, var(--doke-action-modal-width));
-  max-height: calc(100dvh - 48px);
+  max-height: calc(var(--doke-dialog-height, 100dvh) - 48px);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   padding: 0;
@@ -393,7 +394,7 @@ body.doke-action-modal-open {
 
   .doke-action-modal__surface {
     width: 100%;
-    max-height: calc(100dvh - 24px);
+    max-height: calc(var(--doke-dialog-height, 100dvh) - 24px);
     border-radius: var(--radius-lg);
   }
 

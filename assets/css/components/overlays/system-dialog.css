@@ -54,6 +54,7 @@
 
 .doke-system-dialog__title {
   margin: 0;
+  outline: 0; /* recebe o foco ao abrir; não é um controle */
   color: var(--color-heading);
   font-size: var(--k-text-title);
   font-weight: var(--k-bold);
