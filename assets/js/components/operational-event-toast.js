@@ -18,12 +18,15 @@
   var ORDER_KEYS = ['doke.orders.local.v1', 'doke.orders'];
   var MESSAGE_KEYS = ['doke.messages.local.v1', 'doke.messages'];
   var ALL_KEYS = NOTIFICATION_KEYS.concat(ORDER_KEYS, MESSAGE_KEYS);
-  var MAX_VISIBLE_TOASTS = 3;
+  var MAX_VISIBLE_TOASTS = 2;
   var DEFAULT_DISMISS_MS = 6200;
   var SESSION_DIGEST_KEY = 'doke.operational.session-digest.v1';
   var SESSION_DIGEST_DELAY_MS = 420;
 
   var runtimeSeen = new Set();
+  // O mesmo fato chega por dois caminhos (tela e servidor) quase juntos; depois disso é novidade.
+  var RECENT_MS = 8000;
+  var recentOrders = new Map();
   var sessionDigestTimer = 0;
 
   function ensureDelivery() {
@@ -325,8 +328,11 @@
       targetUrl = 'mensagens.html?order=' + encodeURIComponent(order.id || '');
       actionLabel = 'Abrir conversa';
     } else if (normalizedStatus === 'quoted') {
-      title = 'Proposta enviada';
-      body = 'Uma proposta foi enviada para "' + (order.serviceTitle || order.title || 'Pedido') + '".';
+      var isClient = userId && String(order.clientId || '') === String(userId);
+      title = isClient ? 'Você recebeu uma proposta' : 'Proposta enviada';
+      body = isClient
+        ? 'Veja o valor para "' + (order.serviceTitle || order.title || 'Pedido') + '".'
+        : 'Agora é só esperar a resposta do cliente.';
       targetUrl = 'mensagens.html?order=' + encodeURIComponent(order.id || '');
       actionLabel = 'Abrir conversa';
     } else if (normalizedStatus === 'in_progress') {
@@ -414,8 +420,7 @@
     if (event.id) aliases.push('id:' + event.category + ':' + event.id);
     if (event.eventKey) aliases.push('event:' + event.eventKey);
     if (event.orderId && event.type) {
-      aliases.push('order:' + event.type + ':' + event.orderId);
-      aliases.push('order:' + event.type + ':' + (event.status || '') + ':' + event.orderId);
+      if (event.status) aliases.push('order:' + event.type + ':' + (event.status || '') + ':' + event.orderId);
     }
     if (event.messageId) aliases.push('message:' + event.messageId);
     if (!aliases.length && event.conversationId && event.type) aliases.push('conversation:' + event.type + ':' + event.conversationId);
@@ -424,10 +429,12 @@
   }
 
   function hasSeen(event) {
+    if (event.orderId && Date.now() - (recentOrders.get(event.type + ':' + event.orderId) || 0) < RECENT_MS) return true;
     return getEventAliases(event).some(function (alias) { return runtimeSeen.has(alias); });
   }
 
-  function markSeen(event) {
+  function markSeen(event, primed) {
+    if (event.orderId && !primed) recentOrders.set(event.type + ':' + event.orderId, Date.now());
     getEventAliases(event).forEach(function (alias) { runtimeSeen.add(alias); });
   }
 
@@ -435,14 +442,14 @@
     NOTIFICATION_KEYS.forEach(function (key) {
       safeRead(key).forEach(function (item) {
         var event = normalizeNotification(item);
-        if (event) markSeen(event);
+        if (event) markSeen(event, true);
       });
     });
 
     ORDER_KEYS.forEach(function (key) {
       safeRead(key).forEach(function (item) {
         var event = normalizeOrderEvent(item, item && item.status);
-        if (event) markSeen(event);
+        if (event) markSeen(event, true);
       });
     });
 
@@ -450,7 +457,7 @@
       safeRead(key).forEach(function (conversation) {
         (conversation.messages || []).forEach(function (message) {
           var event = normalizeMessageEvent(conversation, message);
-          if (event) markSeen(event);
+          if (event) markSeen(event, true);
         });
       });
     });
@@ -503,21 +510,27 @@
     if (typeof Doke.syncOperationalBadges === 'function') Doke.syncOperationalBadges();
 
     var region = ensureRegion();
-    var toast = documentRef.createElement(event.targetUrl ? 'button' : 'div');
-    toast.className = 'doke-event-toast doke-event-toast--' + event.category;
+    var support = isSupportEvent(event);
+    var toast = documentRef.createElement('div');
+    toast.className = 'doke-event-toast doke-event-toast--' + (support ? 'support' : event.category);
     toast.setAttribute('data-operational-event-toast', 'true');
     toast.setAttribute('data-toast-category', event.category);
-    toast.setAttribute('role', event.targetUrl ? 'button' : 'status');
+    toast.setAttribute('role', 'status');
+
+    var main = documentRef.createElement(event.targetUrl ? 'button' : 'div');
+    main.className = 'doke-event-toast__main';
     if (event.targetUrl) {
-      toast.type = 'button';
-      toast.setAttribute('aria-label', event.title + '. ' + getActionLabel(event));
-      toast.addEventListener('click', function () { navigateTo(event.targetUrl); });
+      main.type = 'button';
+      main.addEventListener('click', function () {
+        removeToast(toast);
+        navigateTo(event.targetUrl);
+      });
     }
 
     var icon = documentRef.createElement('span');
     icon.className = 'doke-event-toast__icon';
     icon.setAttribute('aria-hidden', 'true');
-    icon.innerHTML = getIconSvg(event.category);
+    icon.innerHTML = getIconSvg(support ? 'messages' : event.category);
 
     var copy = documentRef.createElement('span');
     copy.className = 'doke-event-toast__copy';
@@ -529,24 +542,95 @@
     body.textContent = event.body || 'Há uma nova atualização no Kontrat.';
 
     copy.append(title, body);
+    if (event.targetUrl) {
+      var action = documentRef.createElement('span');
+      action.className = 'doke-event-toast__action';
+      action.textContent = getActionLabel(event);
+      copy.append(action);
+    }
+    main.append(icon, copy);
 
-    var action = documentRef.createElement('span');
-    action.className = 'doke-event-toast__action';
-    action.textContent = getActionLabel(event);
+    var close = documentRef.createElement('button');
+    close.type = 'button';
+    close.className = 'doke-event-toast__close doke-close-button doke-icon-btn doke-icon-btn--flat';
+    close.setAttribute('aria-label', 'Fechar aviso');
+    close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>';
+    close.addEventListener('click', function () { removeToast(toast); });
 
-    toast.append(icon, copy, action);
+    toast.append(main, close);
     region.prepend(toast);
+    bindSwipeToClose(toast);
 
     Array.prototype.slice.call(region.querySelectorAll('[data-operational-event-toast]'))
       .slice(MAX_VISIBLE_TOASTS)
       .forEach(removeToast);
 
-    root.setTimeout(function () { removeToast(toast); }, DEFAULT_DISMISS_MS);
+    // Resposta do suporte fica até a pessoa abrir ou fechar; os outros avisos somem sozinhos.
+    if (!support) scheduleDismiss(toast);
     return toast;
+  }
+
+  function isSupportEvent(event) {
+    return /^support_/.test(String(event && event.type || ''));
+  }
+
+  function scheduleDismiss(toast) {
+    var timer = 0;
+    function start() { root.clearTimeout(timer); timer = root.setTimeout(function () { removeToast(toast); }, DEFAULT_DISMISS_MS); }
+    function pause() { root.clearTimeout(timer); }
+    ['pointerenter', 'pointerdown', 'focusin'].forEach(function (name) { toast.addEventListener(name, pause); });
+    ['pointerleave', 'pointerup', 'pointercancel', 'focusout'].forEach(function (name) { toast.addEventListener(name, start); });
+    start();
+  }
+
+  // Arrastar para cima ou para o lado tira o aviso da tela.
+  function bindSwipeToClose(toast) {
+    var origin = null;
+    var dragged = false;
+    toast.addEventListener('pointerdown', function (event) {
+      if (event.pointerType === 'mouse') return;
+      origin = { x: event.clientX, y: event.clientY };
+      dragged = false;
+    });
+    toast.addEventListener('pointermove', function (event) {
+      if (!origin) return;
+      var x = event.clientX - origin.x;
+      var y = Math.min(0, event.clientY - origin.y);
+      if (Math.abs(x) < 8 && y > -8) return;
+      dragged = true;
+      toast.style.translate = Math.abs(x) > -y ? x + 'px 0' : '0 ' + y + 'px';
+    });
+    toast.addEventListener('pointerup', function (event) {
+      if (!origin) return;
+      var away = Math.abs(event.clientX - origin.x) > 70 || origin.y - event.clientY > 36;
+      origin = null;
+      if (dragged && away) removeToast(toast);
+      else toast.style.translate = '';
+    });
+    toast.addEventListener('pointercancel', function () { origin = null; toast.style.translate = ''; });
+    toast.addEventListener('click', function (event) {
+      if (!dragged) return;
+      dragged = false;
+      event.preventDefault();
+      event.stopPropagation();
+    }, true);
+  }
+
+  // A conversa aberta já mostra a novidade: o aviso por cima dela só atrapalha.
+  function isAlreadyOnScreen(event) {
+    var open = documentRef.querySelector('[data-open-conversation]');
+    if (!open || !open.getClientRects().length || documentRef.visibilityState === 'hidden') return false;
+    var params;
+    try { params = new URL(event.targetUrl || '', root.location.href).searchParams; } catch (error) { return false; }
+    var orderId = event.orderId || params.get('order') || '';
+    var conversationId = event.conversationId || params.get('conversation') || '';
+    return Boolean((orderId && orderId === open.dataset.openOrder)
+      || (conversationId && conversationId === open.dataset.openConversation));
   }
 
   function deliverToast(event) {
     if (!event || hasSeen(event)) return null;
+    if (isAlreadyOnScreen(event)) { markSeen(event); return null; }
     return withDelivery(function (delivery) {
       if (hasSeen(event)) return null;
       var payload = { ...event, ...(event.raw || {}), id: event.id, eventKey: event.eventKey };

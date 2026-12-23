@@ -13,13 +13,13 @@
 }
 
 .doke-event-toast {
-  appearance: none;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
-  gap: 8px 12px;
+  gap: 4px;
   width: 100%;
-  padding: 16px;
+  padding: 12px;
+  touch-action: none;
   border: 1px solid var(--doke-state-info-border);
   border-radius: var(--radius-md);
   background: var(--doke-modal-visual-surface, #fff);
@@ -35,22 +35,33 @@
   animation: dokeEventToastIn .22s ease forwards;
 }
 
-button.doke-event-toast {
+.doke-event-toast__main {
+  appearance: none;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+button.doke-event-toast__main {
   cursor: pointer;
 }
 
-button.doke-event-toast:hover {
-  border-color: var(--control-outline-soft-primary-active);
-}
-
-button.doke-event-toast:focus-visible {
-  border-color: var(--control-outline-soft-primary-active);
-  box-shadow: 0 20px 48px rgba(18, 55, 95, 0.16), 0 8px 18px rgba(18, 55, 95, 0.10);
-}
-
-button.doke-event-toast:focus-visible {
+button.doke-event-toast__main:focus-visible {
   outline: 3px solid rgba(42, 95, 144, 0.18);
-  outline-offset: 3px;
+  outline-offset: 2px;
+}
+
+/* Resposta do suporte: contorno da marca, porque fica na tela até ser vista. */
+.doke-event-toast--support {
+  border: 2px solid var(--color-primary);
 }
 
 .doke-event-toast.is-leaving {
@@ -62,7 +73,6 @@ button.doke-event-toast:focus-visible {
   place-items: center;
   inline-size: 42px;
   block-size: 42px;
-  grid-row: 1 / 3;
   border-radius: var(--radius-sm);
   background: var(--doke-state-info-bg);
   color: var(--doke-state-info-text);
@@ -120,26 +130,9 @@ button.doke-event-toast:focus-visible {
   overflow-wrap: anywhere;
 }
 
-.doke-event-toast__action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  grid-column: 2;
-  justify-self: start;
-  min-block-size: 32px;
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
-  background: var(--doke-state-info-bg);
-  color: var(--doke-state-info-text-strong);
-  font-size: .78rem;
+.doke-event-toast__copy .doke-event-toast__action {
+  color: var(--color-primary);
   font-weight: 700;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.doke-event-toast--messages .doke-event-toast__action {
-  background: var(--doke-state-success-bg-interactive);
-  color: var(--doke-state-success-text-interactive);
 }
 
 @keyframes dokeEventToastIn {
@@ -155,16 +148,6 @@ button.doke-event-toast:focus-visible {
     inset-inline: 16px;
     inset-block-start: max(14px, env(safe-area-inset-top));
     inline-size: auto;
-  }
-
-  .doke-event-toast {
-    padding: 14px;
-  }
-
-  .doke-event-toast__action {
-    grid-column: 2;
-    justify-self: start;
-    margin-top: 3px;
   }
 }
 

@@ -729,7 +729,25 @@ body.orders-page-shell .orders-list .order-card[data-local-order] :is(.order-car
 
 @media (max-width: 760px) {
   body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__actions > .order-card__button {
+    flex: 1 1 0;
     min-block-size: 44px;
+  }
+
+  /* A ação principal ocupa a linha; as outras dividem a de baixo. */
+  body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__actions > .order-card__button--primary {
+    flex-basis: 100%;
+  }
+
+  /* Serviço e valor na mesma linha. */
+  body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__service-copy:has(> .order-card__value) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-3);
+  }
+
+  body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__service-copy > .order-card__facts {
+    grid-column: 1 / -1;
   }
 }
 

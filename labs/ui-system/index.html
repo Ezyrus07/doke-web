@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="../../assets/css/core/tokens.css">
   <link rel="stylesheet" href="../../assets/css/components/forms/form-controls.css">
   <link rel="stylesheet" href="../../assets/css/components/overlays/system-dialog.css">
+  <link rel="stylesheet" href="../../assets/css/components/feedback/notification-event-toast.css">
   <link rel="stylesheet" href="padrao.css">
   <link rel="stylesheet" href="../../assets/css/components/portfolio-post.css">
   <link rel="stylesheet" href="../../assets/css/components/publication-modal.css">
@@ -87,6 +88,12 @@
       </div>
       <p class="note">Já aplicado no login e na recuperação de senha (azul) e em criar conta (verde): faixa com o título, formulário branco por cima e campos arredondados. O que ainda não existe fica desativado e escrito "em breve".</p>
     </div>
+  </section>
+
+  <section>
+    <h2>Aviso na tela</h2>
+    <div class="doke-event-toast doke-event-toast--support"><button class="doke-event-toast__main" type="button"><span class="doke-event-toast__icon" aria-hidden="true"></span><span class="doke-event-toast__copy"><strong>O suporte respondeu</strong><span>Seu chamado tem uma resposta.</span><span class="doke-event-toast__action">Ver chamado</span></span></button><button class="icon-btn" type="button" aria-label="Fechar aviso">×</button></div>
+    <p class="note">Some sozinho, fecha no × ou arrastando. O do suporte tem contorno e fica até a pessoa ver. Não aparece sobre a conversa já aberta.</p>
   </section>
 
   <section>
@@ -246,7 +253,14 @@
       <p class="doke-system-dialog__message" data-state="error">Escreva pelo menos 10 letras sobre você.</p>
       <footer class="doke-system-dialog__actions"><button class="btn btn-secondary" type="button">Cancelar</button><button class="btn btn-primary" type="button">Salvar alterações</button></footer>
     </div>
-    <p class="note">É a peça do site (<code>doke-system-dialog</code>). Título sem etiqueta em cima, fechar no canto, dois botões do mesmo tamanho; no celular sobe de baixo. Formulário usa a versão larga, com campos lado a lado.</p>
+    <p class="note">É a peça do site (<code>doke-system-dialog</code>). Título sem etiqueta em cima, fechar no canto, dois botões do mesmo tamanho; no celular também fica no meio da tela. Formulário usa a versão larga, com campos lado a lado.</p>
+    <div class="doke-system-dialog__surface" role="group" aria-label="Exemplo de motivos prontos">
+      <header class="doke-system-dialog__header"><h3 class="doke-system-dialog__title">Recusar proposta</h3><button class="icon-btn" type="button" aria-label="Fechar">×</button></header>
+      <p class="doke-system-dialog__message">O profissional vai ver o motivo.</p>
+      <div class="doke-system-dialog__options"><button class="btn btn-secondary" type="button" aria-pressed="true">O valor está alto</button><button class="btn btn-secondary" type="button" aria-pressed="false">O prazo não serve</button><button class="btn btn-secondary" type="button" aria-pressed="false">Outro motivo</button></div>
+      <footer class="doke-system-dialog__actions"><button class="btn btn-secondary" type="button">Voltar</button><button class="btn btn-primary" type="button">Recusar</button></footer>
+    </div>
+    <p class="note">Motivos prontos: um toque basta. O campo de escrever só aparece em “Outro motivo”.</p>
   </section>
 
   <section>

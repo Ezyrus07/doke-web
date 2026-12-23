@@ -16,17 +16,7 @@
 }
 
 [data-notifications-page] .notification-card {
-  --notification-card-tint: var(--doke-icon-surface-primary);
-  background: linear-gradient(135deg, color-mix(in srgb, var(--notification-card-tint) 42%, var(--doke-surface, #fff)), var(--doke-surface, #fff) 54%);
-}
-
-[data-notifications-page] .notification-card--order {
-  --notification-card-tint: var(--doke-state-success-bg-muted);
-}
-
-[data-notifications-page] .notification-card.is-unread {
-  border-color: transparent;
-  background: linear-gradient(135deg, var(--notification-card-tint), var(--doke-surface, #fff) 74%);
+  background: var(--doke-surface, #fff);
 }
 
 [data-notifications-page] .notification-card.is-selected {
@@ -225,8 +215,14 @@
     padding: 10px 8px 10px 10px;
   }
 
+  /* No celular o cartão inteiro abre; aqui basta dizer o que vai abrir. */
   .notification-card .notification-card__primary {
-    min-block-size: 44px;
+    min-block-size: 28px;
+    margin-block-start: 0;
+    padding: 0;
+    background: none;
+    font-size: .875rem;
+    font-weight: var(--font-weight-bold);
   }
 }
 

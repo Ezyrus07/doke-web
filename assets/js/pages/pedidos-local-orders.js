@@ -536,7 +536,11 @@
     var disputeResponseAt = disputePresentation ? String(dispute && (dispute.responseAt || dispute.professionalResponseAt) || order.disputeResponseAt || '').trim() : '';
     var disputeRespondedBy = disputePresentation ? String(dispute && (dispute.respondedBy || dispute.professionalResponseBy) || order.disputeRespondedBy || '').trim() : '';
     var actionsMenuId = 'order-actions-menu-' + createDomId(id);
-    var statusLabel = escapeHtml(disputePresentation ? disputePresentation.label : order.statusLabel || 'Aguardando resposta');
+    // Quem recebeu e quem enviou a proposta leem o mesmo estado cada um do seu lado.
+    var statusText = disputePresentation ? disputePresentation.label
+      : normalizedOrderStatus === 'quoted' ? (professionalView ? 'Proposta enviada' : 'Proposta recebida')
+      : order.statusLabel || 'Aguardando resposta';
+    var statusLabel = escapeHtml(statusText);
     var peerNameRaw = professionalView
       ? order.clientName || 'Cliente Kontrat'
       : order.providerName || order.provider || 'Profissional Kontrat';
@@ -592,7 +596,7 @@
     article.dataset.domainCard = 'order';
     article.dataset.status = order.status || 'pending';
     article.dataset.needsYou = String(viewerTurn);
-    article.dataset.detailStatus = disputePresentation ? disputePresentation.label : order.statusLabel || 'Aguardando resposta';
+    article.dataset.detailStatus = statusText;
     if (disputePresentation) {
       article.dataset.disputeState = disputePresentation.state;
       article.dataset.disputeStatus = dispute && dispute.status || order.disputeStatus || '';

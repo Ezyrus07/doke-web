@@ -19,3 +19,6 @@ assert.match(new Function(money[0] + 'return toCurrencyLabel;')()(180), /^R\$\s1
 assert.doesNotMatch(repo, /providerInitials[^\n]*'DK'|clientInitials[^\n]*'CL'/);
 assert.doesNotMatch(read('pedidos.html'), /orders-ai-assistant/);
 console.log('PASS pedidos card and detail');
+// Cada lado lê a proposta do seu ponto de vista, e o detalhe repete o texto do cartão.
+assert.match(cards, /professionalView \? 'Proposta enviada' : 'Proposta recebida'/);
+assert.match(cards, /article\.dataset\.detailStatus = statusText;/);

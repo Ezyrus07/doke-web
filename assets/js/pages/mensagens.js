@@ -3456,7 +3456,7 @@
           const row = rows.find((item) => item.message_id === messageId);
           const cents = (payments || []).filter((payment) => (
             row && String(payment.orderId) === String(row.order_id) && payment.syncStatus === "synced"
-            && ["held", "released"].includes(normalizeStatusToken(payment.status))
+            && ["held", "released", "refunded"].includes(normalizeStatusToken(payment.status))
           )).reduce((total, payment) => total + Math.round(Number(payment.chargedAmount || payment.amount || 0) * 100), 0);
           const orderPayments = (payments || []).filter((payment) => String(payment.orderId) === String(row?.order_id) && payment.syncStatus === "synced");
           const paymentReleased = Boolean(orderPayments.length) && orderPayments.every((payment) => normalizeStatusToken(payment.status) === "released");
@@ -3770,6 +3770,9 @@
       const lockMessage = getConversationLockMessage(conversation);
       const lockTitle = isOrderDeclined(conversation) ? "Pedido recusado" : "Aguardando aceite do profissional";
       const tocandoAudio = window.DokeChatAudio.captureState(threadBody);
+      // Lido pelos avisos da tela: não se avisa sobre a conversa que já está aberta.
+      threadBody.dataset.openConversation = String(id || '');
+      threadBody.dataset.openOrder = String(conversation.order?.id || conversation.orderId || '');
       threadBody.innerHTML = (hasOrderContext ? renderLinkedOrderContext(conversation) : "") + (lockMessage ? `
         <section class="messages-thread-lock${isOrderDeclined(conversation) ? " messages-thread-lock--declined" : ""}" data-messages-thread-lock aria-live="polite">
           <strong>${escapeHtml(lockTitle)}</strong>

@@ -3,7 +3,9 @@
 
 .doke-chat-dialog {
   position: fixed;
-  inset: 0;
+  inset: var(--doke-dialog-top, 0px) 0 auto;
+  block-size: var(--doke-dialog-height, 100%);
+  box-sizing: border-box;
   z-index: 2700;
   display: grid;
   place-items: center;
