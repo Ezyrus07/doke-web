@@ -4,6 +4,12 @@
   if (root.KontratSupportTickets) return;
 
   const STATUS = { open: 'Aberto', answered: 'Respondido', closed: 'Encerrado' };
+  const MEDIATION_STATUS = {
+    review: 'Em análise pela Kontrat',
+    waiting_client: 'Aguardando resposta do cliente',
+    waiting_professional: 'Aguardando resposta do profissional',
+    closed: 'Atendimento encerrado'
+  };
   const ERRORS = {
     DOKE_SUPPORT_TOO_MANY: 'Você já tem chamados demais em aberto. Aguarde uma resposta do suporte.',
     DOKE_SUPPORT_CLOSED: 'Este chamado já foi encerrado.',
@@ -170,17 +176,31 @@
 
   // staff: aberto pela fila do admin, com o botão de encerrar. onChange recarrega a fila.
   async function open(id, { staff = false, onChange } = {}) {
+    const api = await client();
+    const { data: auth } = await api.auth.getSession();
+    const actor = auth?.session?.user?.id;
+    if (!actor) throw new Error(ERRORS.DOKE_SUPPORT_NOT_ALLOWED);
     const load = () => call('get_support_ticket', { p_ticket_id: id });
     let ticket = await load();
     const body = dialog(ticket.subject);
+    const modal = body.closest('dialog');
+    const { data: authListener } = api.auth.onAuthStateChange((_event, session) => {
+      if (session?.user?.id !== actor && modal.open) modal.close();
+    });
+    const unsubscribe = () => authListener.subscription.unsubscribe();
+    modal.addEventListener('close', unsubscribe, { once: true });
+    document.addEventListener('doke:route-leaving', unsubscribe, { once: true });
     const status = node('p', 'doke-system-dialog__message');
     const thread = node('div', 'support-tickets__thread');
     let shown = 0;
+    let replyForm;
     const paint = async () => {
       // O texto diz o que se espera de quem está lendo.
       const waiting = ticket.mine && ticket.status === 'open';
-      status.textContent = `${STATUS[ticket.status]} · protocolo ${protocol(ticket.id)}` +
-        (waiting ? '\nAguardando o suporte. Você recebe uma notificação.' : '');
+      const label = MEDIATION_STATUS[ticket.mediation_status] || STATUS[ticket.status];
+      status.textContent = `${label} · protocolo ${protocol(ticket.id)}` +
+        (waiting && !ticket.official_dispute ? '\nAguardando o suporte. Você recebe uma notificação.' : '');
+      if (replyForm) replyForm.hidden = ticket.status === 'closed';
       if (ticket.messages.length === shown) return;
       shown = ticket.messages.length;
       thread.replaceChildren(...await bubbles(ticket));
@@ -200,6 +220,7 @@
     if (ticket.status === 'closed') return;
 
     const form = node('form', 'support-tickets__reply');
+    replyForm = form;
     const input = node('textarea', 'doke-system-dialog__input doke-textarea');
     input.rows = 3;
     input.maxLength = 2000;
@@ -232,7 +253,10 @@
     });
 
     const actions = node('footer', 'doke-system-dialog__actions');
+    let pending = false;
     const run = async (control, action) => {
+      if (pending) return;
+      pending = true;
       control.disabled = true;
       try {
         await action();
@@ -244,21 +268,30 @@
         feedback.textContent = error.message;
       }
       control.disabled = false;
+      pending = false;
     };
     const send = node('button', 'doke-btn doke-btn--primary', 'Enviar');
     send.type = 'submit';
+    const request = node('button', 'doke-btn doke-btn--secondary', 'Solicitar informações');
+    request.type = 'submit';
     // Sem image_path na resposta, o banco ainda não aceita anexo: o botão não aparece.
     if (ticket.messages.some((message) => 'image_path' in message)) actions.append(attach);
     actions.append(send);
+    if (staff && !ticket.mine && ticket.official_dispute) actions.append(request);
     form.append(input, file, feedback, actions);
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       const picked = file.files[0];
       if (!input.value.trim() && !picked) return input.focus();
-      run(send, async () => {
+      const requesting = event.submitter === request;
+      if (requesting && (!input.value.trim() || picked)) {
+        feedback.textContent = 'Escreva o que precisa saber. Envie imagens em uma mensagem separada.';
+        return input.focus();
+      }
+      run(requesting ? request : send, async () => {
         const args = { p_ticket_id: id, p_message: input.value };
         if (picked) args.p_image_path = await upload(id, picked);
-        await call('reply_support_ticket', args);
+        await call(requesting ? 'request_dispute_support_information' : 'reply_support_ticket', args);
         input.value = '';
         file.value = '';
         showFile();
@@ -282,6 +315,8 @@
       p_dispute_id: disputeId, p_party: party
     }),
     listDisputeTickets: (disputeId) => call('list_dispute_support_tickets', { p_dispute_id: disputeId }),
+    listDisputeNotes: (disputeId) => call('list_dispute_support_notes', { p_dispute_id: disputeId }),
+    addDisputeNote: (disputeId, body) => call('add_dispute_support_note', { p_dispute_id: disputeId, p_body: body }),
     createTicket: async ({ category, subject, message }) => {
       const id = await call('open_support_ticket', { p_category: category, p_subject: subject, p_message: message });
       return { id, protocol: protocol(id) };
@@ -289,7 +324,7 @@
     listTickets: () => call('list_my_support_tickets'),
     listQueue: () => call('list_support_ticket_queue')
   });
-  root.KontratSupportTickets = Object.freeze({ showList, open, showError: alert_ });
+  root.KontratSupportTickets = Object.freeze({ showList, open, showError: alert_, mediationStatus: (status) => MEDIATION_STATUS[status] });
   document.addEventListener('doke:route-ready', refreshBadge);
   document.addEventListener('visibilitychange', refreshBadge);
   root.setInterval(refreshBadge, 60000);

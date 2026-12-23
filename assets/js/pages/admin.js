@@ -392,14 +392,47 @@
   }
 
   function renderSupportSummary(tickets) {
-    var status = { open: 'Em análise pela Kontrat', answered: 'Respondido', closed: 'Atendimento encerrado' };
     if (!tickets.length) return '<p>Nenhum atendimento vinculado a esta contestação.</p>';
     return '<ul class="admin-dispute__history">' + tickets.map(function (ticket) {
       var label = ticket.party === 'client' ? 'Cliente' : 'Profissional';
-      return '<li><strong>' + label + '</strong> · ' + escapeHtml(status[ticket.status] || ticket.status)
+      return '<li><strong>' + label + '</strong> · ' + escapeHtml(window.KontratSupportTickets.mediationStatus(ticket.status) || ticket.status)
         + '<p><button class="doke-btn doke-btn--sm doke-btn--secondary" type="button" data-admin-dispute-ticket="'
         + escapeHtml(ticket.id) + '">Abrir atendimento · ' + label + '</button></p></li>';
     }).join('') + '</ul>';
+  }
+
+  function renderDisputeNotes(content, caseId, notes, isCurrent) {
+    content.insertAdjacentHTML('beforeend', '<h3>Anotações internas</h3><ul class="admin-dispute__history" data-dispute-notes></ul>'
+      + '<form><label>Nova anotação interna<textarea class="doke-system-dialog__input doke-textarea" rows="3" maxlength="2000" required></textarea></label>'
+      + '<p class="doke-system-dialog__message" role="status"></p>'
+      + '<button class="doke-btn doke-btn--primary" type="submit">Registrar anotação</button></form>');
+    var list = content.querySelector('[data-dispute-notes]');
+    var form = content.querySelector('form');
+    var input = form.querySelector('textarea');
+    var feedback = form.querySelector('[role="status"]');
+    var send = form.querySelector('button');
+    var paint = function (items) {
+      list.innerHTML = items.length ? items.map(function (note) {
+        return '<li><strong>' + escapeHtml(note.author_name || 'Equipe Kontrat') + '</strong> · '
+          + escapeHtml(formatDate(note.created_at)) + '<p>' + escapeHtml(note.body) + '</p></li>';
+      }).join('') : '<li>Nenhuma anotação registrada.</li>';
+    };
+    paint(notes);
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      if (send.disabled || !input.value.trim() || !isCurrent()) return;
+      send.disabled = true;
+      try {
+        await Doke.services.support.addDisputeNote(caseId, input.value);
+        input.value = '';
+        var refreshed = await Doke.services.support.listDisputeNotes(caseId);
+        if (isCurrent()) paint(refreshed);
+      } catch (error) {
+        if (isCurrent()) feedback.textContent = error.message;
+      } finally {
+        send.disabled = false;
+      }
+    });
   }
 
   function renderDisputeProposals(proposals) {
@@ -459,11 +492,15 @@
       if (button.isConnected) button.focus({ preventScroll: true });
     }, { once: true });
     try {
-      var result = view === 'support' ? await Doke.services.support.listDisputeTickets(button.dataset.disputeId)
-        : await walletService().getDisputeContext(button.dataset.disputeId, view);
-      if (closed || !dialog.open || actorId !== getCurrentUser()?.id || !allowed()) return;
+      var caseId = button.dataset.disputeId;
+      var isCurrent = function () { return !closed && dialog.open && actorId === getCurrentUser()?.id && allowed(); };
+      var result = view === 'support' ? await Promise.all([
+        Doke.services.support.listDisputeTickets(caseId), Doke.services.support.listDisputeNotes(caseId)
+      ]) : await walletService().getDisputeContext(caseId, view);
+      if (!isCurrent()) return;
       if (view === 'support') {
-        content.innerHTML = renderSupportSummary(result || []);
+        content.innerHTML = renderSupportSummary(result[0]);
+        renderDisputeNotes(content, caseId, result[1], isCurrent);
       } else if (view === 'order') {
         var order = result.order;
         content.innerHTML = '<h3>' + escapeHtml(order.title) + '</h3><p>Pedido ' + escapeHtml(order.id)

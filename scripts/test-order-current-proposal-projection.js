@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { getOrder, listOrders } = require('../backend/modules/orders/orders-service');
+const { getOrder, listOrders, readDisputeProposalHistory } = require('../backend/modules/orders/orders-service');
 
 const order = {
   id: '12345678-1234-4234-8234-123456789abc',
@@ -50,6 +50,13 @@ async function main() {
   order.status = 'in_progress';
   const paid = await getOrder(context([...history, { ...current, status: 'accepted' }]), actor, order.id);
   assert.equal(paid.order.budget?.id, 'current');
+  const disputeRevisions = await readDisputeProposalHistory(
+    context([...history, { ...current, status: 'accepted' }]).supabase,
+    { ...order, status: 'disputed' }
+  );
+  assert.deepEqual(disputeRevisions.map(({ id, current: vigente, declineReason }) => [id, vigente, declineReason]), [
+    ['refused', false, 'Rever o escopo'], ['superseded', false, ''], ['current', true, '']
+  ]);
   order.professional_id = null;
   order.status = 'cancelled';
   assert.deepEqual((await getOrder(historyContext, actor, order.id)).order.proposalHistory, []);
