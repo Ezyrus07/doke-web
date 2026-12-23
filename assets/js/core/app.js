@@ -1023,7 +1023,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/search-results.js?v=20261220-home-v1"
   ],
   "/pedidos.html": ["assets/js/pages/pedidos.js"],
-  "/mensagens.html": ["assets/js/components/chat-composer-tools.js?v=20261219-mais-v1", "assets/js/pages/mensagens.js?v=20261223-avisos-v1"],
+  "/mensagens.html": ["assets/js/components/chat-composer-tools.js?v=20261219-mais-v1", "assets/js/pages/mensagens.js?v=20261223-conversa-v1"],
   "/notificacoes.html": ["assets/js/pages/notificacoes.js"],
   "/novidades.html": ["assets/js/components/platform-news.js?v=20261219-novidades-v1", "assets/js/pages/novidades.js?v=20261219-novidades-v1"],
   "/ajuda.html": ["assets/js/ui/system-dialog.js?v=20261223-avisos-v1", "assets/js/components/support-tickets.js?v=20261219-aviso-v1", "assets/js/pages/ajuda.js?v=20261219-ajuda-v3"],

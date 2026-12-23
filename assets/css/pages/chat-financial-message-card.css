@@ -42,6 +42,19 @@ body[data-page="mensagens"] .message-row--institutional {
   overflow-wrap: anywhere;
 }
 
+/* O que já passou no pedido: uma linha, sem cartão. */
+body[data-page="mensagens"] .message-event {
+  justify-self: center;
+  max-inline-size: min(100%, 420px);
+  margin: 0;
+  padding-block: 2px;
+  color: var(--color-text-muted);
+  font-size: var(--k-text-small);
+  line-height: 1.4;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
 body[data-page="mensagens"] .message-bubble__charge-topline,
 body[data-page="mensagens"] .message-bubble__charge-main,
 body[data-page="mensagens"] .message-bubble__charge-actions,
@@ -233,6 +246,11 @@ body[data-page="mensagens"] .message-bubble__charge-pay.is-done {
     max-inline-size: 100%;
     white-space: normal;
     text-align: center;
+  }
+
+  /* Empilhados, o botão principal vem primeiro. */
+  body[data-page="mensagens"] .message-bubble__charge-actions .doke-btn--ghost {
+    order: 1;
   }
 }
 

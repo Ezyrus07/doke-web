@@ -49,7 +49,7 @@ body[data-page="mensagens"] .messages-thread__body > .messages-order-card--inlin
   max-block-size: none;
   max-height: none;
   margin: 0 auto 6px;
-  padding: 16px;
+  padding: 6px 16px;
   overflow: hidden;
   border: 1px solid var(--doke-border-subtle, #e1e9f2);
   border-radius: var(--k-radius-card);
@@ -422,54 +422,6 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.doke-cha
   }
 }
 
-/* Sprint 8B dispute bridge
-   Responsibility: show dispute context inside the linked order card without blocking the chat. */
-body[data-page="mensagens"] .messages-dispute-notice {
-  display: grid;
-  gap: 4px;
-  margin: 10px 16px 0;
-  padding: 12px 14px;
-  border: 1px solid rgba(173, 98, 24, 0.16);
-  border-radius: var(--k-radius-card);
-  background: #fff8ef;
-  color: #59350f;
-}
-
-body[data-page="mensagens"] .messages-dispute-notice strong {
-  color: #6d3f12;
-  font-size: var(--k-text-small);
-  line-height: 1.2;
-}
-
-body[data-page="mensagens"] .messages-dispute-notice span {
-  color: #7b552e;
-  font-size: var(--k-text-caption);
-  line-height: 1.35;
-}
-
-body[data-page="mensagens"] .messages-dispute-notice[data-messages-dispute-state="resolvida"] {
-  border-color: rgba(41, 143, 127, 0.16);
-  background: #f1fbf8;
-}
-
-body[data-page="mensagens"] .messages-dispute-notice[data-messages-dispute-state="resolvida"] strong,
-body[data-page="mensagens"] .messages-dispute-notice[data-messages-dispute-state="resolvida"] span {
-  color: #205f55;
-}
-
-body[data-page="mensagens"] .messages-dispute-notice[data-messages-dispute-state="reembolsado"] {
-  border-color: rgba(132, 74, 44, 0.16);
-  background: #fff4ef;
-}
-
-@media (max-width: 760px) {
-  body[data-page="mensagens"] .messages-dispute-notice {
-    margin: 8px 12px 0;
-    padding: 10px 12px;
-    border-radius: var(--k-radius-card);
-  }
-}
-
 /* Mensagens runtime dispute and permission state contract.
  * Moved from messaging-foundation so the foundation remains a pure import manifest.
  */
@@ -526,62 +478,6 @@ body.messages-page-shell .messages-dispute-timeline-event__content span {
   line-height: 1.45;
 }
 
-body.messages-page-shell .messages-dispute-composer-notice {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 0 34px 10px;
-  padding: 10px 12px 10px 14px;
-  border: 1px solid rgba(214, 153, 83, 0.34);
-  border-radius: var(--k-radius-card);
-  background: rgba(255, 248, 239, 0.96);
-  color: #7b4a17;
-  box-shadow: var(--doke-elevation-surface);
-}
-
-body.messages-page-shell .messages-dispute-composer-notice[hidden] {
-  display: none;
-}
-
-body.messages-page-shell .messages-dispute-composer-notice__copy {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-body.messages-page-shell .messages-dispute-composer-notice__copy strong {
-  color: #713f12;
-  font-size: var(--k-text-small);
-  font-weight: var(--k-bold);
-}
-
-body.messages-page-shell .messages-dispute-composer-notice__copy span {
-  color: #7a5631;
-  font-size: var(--k-text-caption);
-  font-weight: var(--k-semibold);
-  line-height: 1.35;
-}
-
-body.messages-page-shell .messages-dispute-composer-notice__action {
-  flex: 0 0 auto;
-  min-height: var(--k-touch);
-  padding-inline: 12px;
-  border: 1px solid rgba(214, 153, 83, 0.46);
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.74);
-  color: #7b4a17;
-  font-size: var(--k-text-caption);
-  box-shadow: var(--doke-elevation-control);
-}
-
-body.messages-page-shell .messages-dispute-composer-notice__action:hover,
-body.messages-page-shell .messages-dispute-composer-notice__action:focus-visible {
-  border-color: rgba(157, 93, 24, 0.54);
-  background: rgba(255, 255, 255, 0.92);
-  color: #713f12;
-}
-
 @media (max-width: 760px) {
   body.messages-page-shell .messages-dispute-timeline-event {
     width: calc(100% - 20px);
@@ -595,17 +491,6 @@ body.messages-page-shell .messages-dispute-composer-notice__action:focus-visible
     width: 28px;
     height: 28px;
     font-size: var(--k-text-caption);
-  }
-
-  body.messages-page-shell .messages-dispute-composer-notice {
-    align-items: stretch;
-    flex-direction: column;
-    margin: 0 12px 8px;
-    border-radius: var(--k-radius-card);
-  }
-
-  body.messages-page-shell .messages-dispute-composer-notice__action {
-    width: 100%;
   }
 }
 

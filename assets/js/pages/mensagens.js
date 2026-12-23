@@ -109,7 +109,8 @@
       canConfirm: !professional && Boolean(completion && !completion[VERIFIED_QUOTE].loading)
     };
   };
-  const reportOrderButton = '<button class="doke-btn doke-btn--ghost doke-btn--sm" type="button" data-messages-open-dispute>Informar um problema</button>';
+  const orderDetailButton = '<button class="message-bubble__charge-pay doke-btn doke-btn--ghost" type="button" data-messages-open-order-detail aria-haspopup="dialog">Ver detalhes</button>';
+  const reportOrderButton = '<button class="message-bubble__charge-pay doke-btn doke-btn--ghost" type="button" data-messages-open-dispute>Informar um problema</button>';
   const getFinancialActionKind = (conversation) => {
     const user = getCurrentUser();
     if (!conversation || !user?.id || !isProfessionalConversationView(conversation)) return "";
@@ -266,11 +267,28 @@
       };
     }
     if (outcome && (verified?.completion || verified?.paid)) {
+      const refunded = outcome.state === "reembolsado";
       return {
-        label: "Histórico do pedido", status: outcome.label, state: "completed",
-        kicker: "Estado atual do pagamento", text: outcome.text, details: [],
-        note: "A decisão administrativa está registrada na conversa.",
+        label: "Decisão da Kontrat",
+        status: refunded ? (professionalView ? "Cliente reembolsado" : "Dinheiro devolvido") : "Pagamento liberado",
+        state: "completed",
+        text: refunded
+          ? (professionalView ? "O valor voltou para o cliente." : "O valor voltou para você.")
+          : (professionalView ? "O valor foi liberado para você." : "O valor foi para o profissional."),
+        details: [],
+        note: "Pagamento de teste: nenhum valor real foi movimentado.",
         actionHtml: getChargeReceiptActionHtml(conversation, message), passive: true
+      };
+    }
+    if (verified?.paid && !verified.completion && isDisputePresentationActive(getConversationDisputePresentation(conversation))) {
+      const dispute = getWalletDisputeForConversation(conversation);
+      const response = getDisputeResponseText(dispute);
+      return {
+        label: "Problema relatado", status: "Kontrat analisando", state: "pending",
+        text: "O pagamento fica protegido até a decisão.",
+        details: dispute ? [getDisputeReasonLabel(dispute)] : [],
+        note: response ? `${professionalView ? "Você" : "Profissional"}: ${response}` : "",
+        actionHtml: orderDetailButton, passive: true
       };
     }
 
@@ -291,33 +309,35 @@
       const needsAnswer = waiting && !professionalView;
       if (approved && paymentReleased) {
         return {
-          label: "Kontrat", status: "Pagamento liberado", state: "approved",
-          kicker: "Encerramento da contratação", heading: "Pedido concluído com sucesso!",
-          completionIcon: true, text: "O cliente confirmou a realização do serviço e o pagamento foi liberado ao profissional.",
+          label: "", status: "Pagamento liberado", state: "approved",
+          kicker: "Pedido concluído", heading: "Deu tudo certo!",
+          completionIcon: true, text: professionalView ? "O cliente aprovou o serviço e o valor foi liberado para você." : "Você aprovou o serviço e o valor foi para o profissional.",
           details: [], note: "", actionHtml: reviewItem + photoLink, passive: !reviewItem
         };
       }
       return {
         label: "",
-        status: approved ? "Aprovado" : contested ? "Em contestação" : "Aguardando aprovação",
+        status: approved ? "Aprovado"
+          : contested ? (contestButton ? "Falta você responder" : "Kontrat analisando")
+            : needsAnswer ? "Falta você aprovar" : "Aguardando o cliente",
         state: approved ? "approved" : "pending",
-        kicker: needsAnswer ? "Conclusão do serviço" : approved ? "Conclusão confirmada" : "Valor retido na Kontrat",
+        kicker: needsAnswer ? "Conclusão do serviço" : approved ? "Conclusão confirmada" : "Valor protegido",
         heading: needsAnswer ? "O serviço foi realizado?" : "",
         completionIcon: needsAnswer,
         text: approved
           ? "O cliente confirmou o serviço. Consulte o estado do pagamento nos detalhes."
           : contested
-            ? (dispute?.description ? `Cliente: ${dispute.description}` : "O cliente contestou o serviço. O pagamento continua retido.")
+            ? (dispute?.reason || "O pagamento fica protegido até a decisão.")
             : professionalView
               ? "Aguardando o cliente conferir e aprovar o serviço."
               : "O profissional informou que terminou o serviço.",
-        details: contested && dispute?.reason ? [dispute.reason] : [],
+        details: contested && dispute?.description ? [`${professionalView ? "Cliente" : "Você"}: ${dispute.description}`] : [],
         note: approved
           ? "Nenhum valor real foi movimentado."
           : contested
             ? (dispute?.professional_response
-              ? `Profissional: ${dispute.professional_response}`
-              : professionalView ? "Responda para contar o seu lado." : "A Kontrat vai analisar o caso. O pagamento continua retido.")
+              ? `${professionalView ? "Você" : "Profissional"}: ${dispute.professional_response}`
+              : professionalView ? "Responda para contar o seu lado." : "A Kontrat vai analisar. O pagamento fica protegido até a decisão.")
             : professionalView
               ? "O valor é liberado quando o cliente aprovar. Pagamento de teste."
               : "Você não paga nada a mais. Ao confirmar, o valor vai para o profissional e não dá para desfazer.",
@@ -325,7 +345,7 @@
           ? '<span class="message-bubble__charge-meta">Carregando...</span>'
           : waiting && !professionalView
           ? `${reportOrderButton}<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-approve-completion${cents > 0 ? "" : " disabled"}>Confirmar conclusão</button>`
-          : contestButton + reviewItem + photoLink,
+          : (contested ? orderDetailButton : "") + contestButton + reviewItem + photoLink,
         passive: contestButton || (approved && rating === 0 && !professionalView) ? false : !waiting || professionalView
       };
     }
@@ -351,15 +371,17 @@
     }
 
     if (message[VERIFIED_QUOTE]?.paid) {
+      const released = verified?.paymentState === "released";
       return {
         label: "Proposta paga",
-        status: "Pago (teste)",
+        status: released ? "Pagamento liberado" : "Pagamento protegido",
         state: "approved",
-        kicker: professionalView ? "Pagamento do cliente" : "Pagamento confirmado",
-        text: professionalView ? "O cliente pagou a proposta." : "Você pagou a proposta.",
+        text: released
+          ? (professionalView ? "O valor foi liberado para você." : "O valor foi para o profissional.")
+          : (professionalView ? "Quando terminar o serviço, marque como concluído." : "O valor só vai para o profissional quando você aprovar o serviço."),
         details: [],
         note: "Pagamento de teste: nenhum valor real foi cobrado.",
-        actionHtml: `<span class="message-bubble__charge-meta">${verified?.paymentState === 'released' ? 'Pagamento liberado' : 'Valor retido na Kontrat'}</span>`,
+        actionHtml: "",
         passive: true
       };
     }
@@ -653,6 +675,54 @@
   const getFinancialCardPresentation = (conversation, message) => message.type === "proposal_rejected" || isProposalMessage(conversation, message)
     ? getProposalCardPresentation(conversation, message)
     : getChargeCardPresentation(conversation, message);
+
+  // Um cartão por pedido: mostra o momento atual. O que já passou vira uma linha.
+  const isHistoricProposal = (message) => message.type === "proposal_rejected" || Boolean(message.proposalHistory && !message[VERIFIED_QUOTE]);
+  const isDisputeEvent = (message) => isDisputeOpening(message) || isDisputeResponse(message) || isInstitutionalDecision(message) || isLegacyDisputeDecision(message);
+  const getCurrentOrderMessage = (conversation) => {
+    const events = (conversation?.messages || []).filter((message) => isFinancialMessage(conversation, message)
+      && !isHistoricProposal(message) && !conversation.proposalDuplicateIds?.has(message.id));
+    if (!events.length) return null;
+    const last = (match) => events.filter(match).pop();
+    if (getConversationDisputePresentation(conversation) || getAdministrativeOutcome(conversation)) {
+      return last((message) => message[VERIFIED_QUOTE]?.completion) || last((message) => message[VERIFIED_QUOTE]?.paid) || events[events.length - 1];
+    }
+    // Uma decisão pendente nunca fica escondida atrás de um aviso mais novo.
+    return last((message) => !getFinancialCardPresentation(conversation, message).passive) || events[events.length - 1];
+  };
+  // Concluir e relatar problema acompanham o cartão atual, onde a pessoa está lendo.
+  const getProgressAction = (conversation) => {
+    if (getCompletionNotice(conversation)) return { html: "", note: "" };
+    const actions = getPaidOrderActions(conversation);
+    if (actions.canReport) return { html: reportOrderButton, note: "" };
+    if (actions.canRequest) return { html: '<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-messages-complete-order>Marcar como concluído</button>', note: "" };
+    const waitingCharge = isProfessionalConversationView(conversation) && getOrderStatus(conversation) === "in_progress"
+      && (conversation.messages || []).some((message) => message[VERIFIED_QUOTE]?.charge && !message[VERIFIED_QUOTE].paid);
+    return { html: "", note: waitingCharge ? "Você poderá concluir o serviço depois deste pagamento." : "" };
+  };
+  // Hora só entra quando é a hora do próprio fato: a da proposta é a do envio, não a do pagamento.
+  const getOrderEventLine = (conversation, message) => {
+    const professionalView = isProfessionalConversationView(conversation);
+    const timed = (text) => message.time ? `${text}, ${message.time}` : text;
+    if (isDisputeOpening(message)) return timed(professionalView ? "O cliente relatou um problema" : "Você relatou um problema");
+    if (isDisputeResponse(message)) return timed(professionalView ? "Você respondeu ao problema" : "O profissional respondeu");
+    if (isInstitutionalDecision(message) || isLegacyDisputeDecision(message)) {
+      const outcome = getAdministrativeOutcome(conversation);
+      return timed(!outcome ? "A Kontrat encerrou a análise"
+        : outcome.state === "reembolsado" ? "A Kontrat decidiu: cliente reembolsado" : "A Kontrat decidiu: pagamento liberado ao profissional");
+    }
+    const quote = message[VERIFIED_QUOTE];
+    const amount = /\d/.test(String(message.amount || "")) ? ` de ${message.amount}` : "";
+    if (quote?.completion) return timed(professionalView ? "Você marcou o serviço como concluído" : "O profissional terminou o serviço");
+    if (quote?.charge) return `Cobrança extra${amount} ${quote.paid ? "paga" : "enviada"}`;
+    if (message.type === "proposal_rejected") return timed("Proposta recusada");
+    if (message.proposalHistory && !quote) {
+      const { status, declineReason } = message.proposalHistory;
+      return `Proposta${amount} ${status === "declined" ? "recusada" : status === "expired" ? "expirou" : "substituída"}${status === "declined" && declineReason ? `: ${declineReason}` : ""}`;
+    }
+    if (isChargeMessage(conversation, message)) return `Cobrança${amount} enviada`;
+    return `Proposta${amount} ${quote?.paid ? "paga" : quote?.approved ? "aprovada" : "enviada"}`;
+  };
 
   const syncChargeActionVisibility = (conversation) => {
     const actionKind = getFinancialActionKind(conversation);
@@ -988,6 +1058,19 @@
   const isOrderConversationUnlocked = (conversation) => ORDER_UNLOCKED_STATUSES.has(getOrderStatus(conversation));
   const isOrderPendingAcceptance = (conversation) => getOrderStatus(conversation) === "pending";
   const isOrderDeclined = (conversation) => getOrderStatus(conversation) === "cancelled";
+  // "Cancelado" no banco também cobre reembolso e desistência: o aviso diz quem encerrou o pedido.
+  const getClosedOrderNotice = (conversation) => {
+    if (getAdministrativeOutcome(conversation)?.state === "reembolsado") {
+      return { title: "Pedido encerrado", text: "O valor foi devolvido ao cliente. A conversa fica aqui para consulta." };
+    }
+    const reason = conversation.order?.refusalReason ? ` Motivo: ${conversation.order.refusalReason}` : "";
+    return {
+      dispute_refund: { title: "Pedido encerrado", text: "O valor foi devolvido ao cliente. A conversa fica aqui para consulta." },
+      proposal_rejected: { title: "Proposta recusada", text: `O cliente recusou a proposta.${reason}` },
+      client_cancelled_before_payment: { title: "Pedido cancelado", text: `O cliente cancelou antes do pagamento.${reason}` },
+      professional_cancelled_before_payment: { title: "Pedido cancelado", text: `O profissional cancelou antes do pagamento.${reason}` }
+    }[conversation.order?.cancellationType] || { title: "Pedido recusado", text: `Pedido recusado pelo profissional.${reason}` };
+  };
 
   const getMessagePreview = (message, conversation = null) => {
     if (!message) return "";
@@ -2295,19 +2378,6 @@
       `;
     };
 
-    const syncDisputeComposerNotice = (conversation) => {
-      const notice = root.querySelector("[data-messages-dispute-composer]");
-      if (!notice) return;
-      const presentation = getConversationDisputePresentation(conversation);
-      const shouldShow = isDisputePresentationActive(presentation);
-      notice.hidden = !shouldShow;
-      if (!shouldShow) return;
-      const title = notice.querySelector("[data-messages-dispute-composer-title]");
-      const text = notice.querySelector("[data-messages-dispute-composer-text]");
-      if (title) title.textContent = presentation.state === "analise" ? "Pedido em análise" : "Contestação em andamento";
-      if (text) text.textContent = "Responda por esta conversa até a análise ser concluída.";
-    };
-
     const formatOrderSchedule = (schedule) => {
       const entries = Array.isArray(schedule) ? schedule : [];
       return entries
@@ -2345,7 +2415,7 @@
       return status === 'pending' || status === 'quoted' ? 'wait' : 'info';
     };
 
-    const renderLinkedOrderContext = (conversation) => {
+    const renderLinkedOrderContext = (conversation, hasCurrentCard = false) => {
       const order = conversation?.order || {};
       const professionalView = isProfessionalConversationView(conversation);
       const orderStatus = getOrderStatus(conversation);
@@ -2366,11 +2436,6 @@
       );
       const canQuote = !proposalDecision && canTransitionConversationOrder(conversation, 'quoted');
       const canApproveProposal = canTransitionConversationOrder(conversation, 'in_progress');
-      // Só o profissional de um pedido pago e sem conclusão pedida vê o botão de concluir.
-      const canComplete = professionalView && orderStatus === 'in_progress' && !getCompletionNotice(conversation)
-        && (conversation.messages || []).some((message) => message[VERIFIED_QUOTE]?.paid);
-      const canDispute = getPaidOrderActions(conversation).canReport && !getCompletionNotice(conversation);
-      const openCharge = (conversation.messages || []).some((message) => message[VERIFIED_QUOTE]?.charge && !message[VERIFIED_QUOTE].paid);
       const financialActionKind = getFinancialActionKind(conversation);
       const schedulePresentation = getCanonicalSchedulePresentation(order);
       const included = splitOrderItems(order.serviceIncludedItems).slice(0, 3);
@@ -2398,7 +2463,7 @@
         primaryLabel = 'Enviar proposta';
         primaryClass = 'doke-btn--primary';
         primaryAttrs = 'data-messages-proposal-action';
-      } else if (financialActionKind === 'charge') {
+      } else if (financialActionKind === 'charge' && !hasCurrentCard) {
         primaryLabel = 'Enviar cobrança';
         primaryClass = 'doke-btn--primary';
         primaryAttrs = 'data-messages-charge-action';
@@ -2425,9 +2490,7 @@
       const declineButton = canDecline ? `<button class="messages-order-card__button doke-btn doke-btn--ghost" type="button" data-messages-decline-order>${professionalView ? "Recusar" : "Recusar proposta"}</button>` : "";
       const decisionButtons = [
         declineButton,
-        primaryAvailable ? `<button class="messages-order-card__button doke-btn ${primaryClass}" type="button" ${primaryAttrs}>${primaryLabel}</button>` : "",
-        canDispute ? '<button class="messages-order-card__button doke-btn doke-btn--ghost" type="button" data-messages-open-dispute>Abrir contestação</button>' : "",
-        canComplete ? `<button class="messages-order-card__button doke-btn doke-btn--ghost" type="button" data-messages-complete-order${openCharge ? " disabled" : ""}>Marcar como concluído</button>` : ""
+        primaryAvailable ? `<button class="messages-order-card__button doke-btn ${primaryClass}" type="button" ${primaryAttrs}>${primaryLabel}</button>` : ""
       ].join('');
 
       return `
@@ -2436,7 +2499,7 @@
           <summary class="messages-order-card__head doke-order-card__meta">
             <span class="messages-order-card__summary">
               <span class="messages-order-card__summary-title doke-order-card__title">${escapeHtml(order.title || 'Pedido de serviço')}</span>
-              <strong class="doke-badge doke-order-card__status" data-status-tone="${getStatusTone(orderStatus, disputePresentation)}">${escapeHtml(statusLabel)}</strong>
+              ${hasCurrentCard ? "" : `<strong class="doke-badge doke-order-card__status" data-status-tone="${getStatusTone(orderStatus, disputePresentation)}">${escapeHtml(statusLabel)}</strong>`}
             </span>
             <span class="messages-order-card__more">Ver pedido</span>
           </summary>
@@ -2460,13 +2523,7 @@
           </div>
         </details>
         ${pendingNotice ? `<p class="messages-order-card__notice">${escapeHtml(pendingNotice)}</p>` : ``}
-        ${disputePresentation ? `
-        <div class="messages-dispute-notice" data-messages-dispute-state="${escapeHtml(disputePresentation.state)}">
-          <strong>${escapeHtml(disputePresentation.title)}</strong>
-          <span>${escapeHtml(disputePresentation.text)}</span>
-        </div>` : ``}
         ${decisionButtons ? `<div class="messages-order-card__actions doke-order-card__actions">${decisionButtons}</div>` : ""}
-        ${canComplete && openCharge ? `<p class="messages-order-card__notice">Aguarde o pagamento da cobrança em aberto para concluir.</p>` : ""}
       </section>
     `;
     };
@@ -2948,10 +3005,7 @@
 
     const getConversationLockMessage = (conversation) => {
       if (!conversation || !(conversation.group === "orders" || conversation.orderId || conversation.order?.id)) return "";
-      if (isOrderDeclined(conversation)) {
-        const reason = conversation.order?.refusalReason ? ` Justificativa: ${conversation.order.refusalReason}` : "";
-        return `Pedido recusado pelo profissional.${reason}`;
-      }
+      if (isOrderDeclined(conversation)) return getClosedOrderNotice(conversation).text;
       if (isOrderPendingAcceptance(conversation)) {
         return isProfessionalConversationView(conversation)
           ? "Aceite o pedido para liberar a conversa com o cliente. Para recusar, informe uma justificativa."
@@ -2969,7 +3023,7 @@
       if (composerInput) {
         composerInput.disabled = locked;
         // A explicação não cabe no campo; ela já aparece no quadro da conversa.
-        composerInput.placeholder = locked ? "Conversa bloqueada" : (window.innerWidth <= 760 ? "Mensagem" : "Digite sua mensagem...");
+        composerInput.placeholder = locked ? (isOrderDeclined(conversation) ? "Conversa encerrada" : "Conversa bloqueada") : (window.innerWidth <= 760 ? "Mensagem" : "Digite sua mensagem...");
       }
       [imageTool, audioButton, emojiButton, sendButton, chargeButton].forEach((button) => {
         if (!button) return;
@@ -3024,7 +3078,6 @@
       if (requested && root.dataset.messagesReady !== "true") setCompactThreadOpen(true);
       syncThreadActionAvailability(null);
       if (chargeButton) syncChargeActionVisibility(null);
-      syncDisputeComposerNotice(null);
       if (threadBody) {
         threadBody.innerHTML = "";
         threadBody.hidden = true;
@@ -3330,9 +3383,9 @@
         const decision = fresh?.proposalDecision || null;
         proposalOrders.set(key, {
           ...pending, history: fresh?.proposalHistory,
-          cents: Number(decision?.amountCents ?? fresh?.amountCents) || 0,
+          cents: Number(decision?.amountCents ?? fresh?.amountCents ?? fresh?.budgetRecord?.amount_cents) || 0,
           paid: Boolean(payment), paymentState: normalizeStatusToken(payment?.status), resolved: true,
-          budgetId: decision?.budgetId || fresh?.budget?.id || fresh?.budgetId, decision
+          budgetId: decision?.budgetId || fresh?.budget?.id || fresh?.budgetId || fresh?.budgetRecord?.id, decision
         });
         if (activeId === id) renderThread(id, { scrollTo: "preserve" });
       }).catch((error) => {
@@ -3720,7 +3773,6 @@
       if (threadLastSeen) threadLastSeen.textContent = getConversationServiceLabel(conversation) || conversation.lastSeen;
       syncChargeActionVisibility(conversation);
       syncComposerLock(conversation);
-      syncDisputeComposerNotice(conversation);
       const hasOrderContext = conversation.group === "orders" || Boolean(conversation.orderId || conversation.order?.id);
       const reviewOrderId = String(conversation.order?.id || conversation.orderId || "");
       if (reviewOrderId && !isProfessionalConversationView(conversation) && window.DokeReview &&
@@ -3752,47 +3804,72 @@
             <p class="message-bubble__charge-text">${escapeHtml(text)}</p>
           </div>
           <div class="message-bubble__charge-actions">
-            <button class="message-bubble__charge-pay doke-btn doke-btn--ghost" type="button" data-messages-open-order-detail>${decision ? "Ver detalhes da decisão" : "Acompanhar contestação"}</button>
-            ${decision && administrativeReviewRatings.get(reviewOrderId) === 0 && !isProfessionalConversationView(conversation) ? '<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-review>Avaliar experiência</button>' : ''}
+            <button class="message-bubble__charge-pay doke-btn doke-btn--ghost" type="button" data-messages-open-order-detail>Ver detalhes</button>
+            ${decision && administrativeReviewRatings.get(reviewOrderId) === 0 && !isProfessionalConversationView(conversation) ? '<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-review>Avaliar</button>' : ''}
           </div>
         </section>`;
       const activeDispute = getConversationDisputePresentation(conversation);
       const hasDecision = conversation.messages.some(isInstitutionalDecision);
-      const historicDisputeOpening = activeDispute && !conversation.messages.some(isDisputeOpening)
-        ? renderDisputeNotice("Contestação aberta", "O repasse fica pausado durante a análise.") : "";
-      const walletDisputeResponse = !conversation.messages.some(isDisputeResponse) && getDisputeResponseText(activeDispute?.dispute);
-      const historicDisputeResponse = walletDisputeResponse
-        ? renderDisputeNotice("Resposta do profissional", walletDisputeResponse) : "";
+      const isLine = (message) => isDisputeEvent(message) || isFinancialMessage(conversation, message);
+      const currentMessage = getCurrentOrderMessage(conversation);
+      const currentIndex = conversation.messages.indexOf(currentMessage);
+      const currentPresentation = currentMessage ? getFinancialCardPresentation(conversation, currentMessage) : null;
+      const reviewPending = administrativeReviewRatings.get(reviewOrderId) === 0 && !isProfessionalConversationView(conversation);
+      if (currentPresentation) {
+        const progress = getProgressAction(conversation);
+        const closed = Boolean(getAdministrativeOutcome(conversation));
+        // Com mais de um pagamento, o valor de um só cartão não é o total devolvido ou protegido.
+        currentPresentation.amount = !currentMessage[VERIFIED_QUOTE]?.completion && (closed || activeDispute)
+          && conversation.messages.filter((message) => message[VERIFIED_QUOTE]?.paid).length > 1 ? "" : currentMessage.amount;
+        if (progress.note) currentPresentation.note = progress.note;
+        currentPresentation.actionHtml = progress.html + currentPresentation.actionHtml;
+        if (closed && reviewPending) currentPresentation.actionHtml += '<button class="message-bubble__charge-pay doke-btn doke-btn--primary" type="button" data-message-review>Avaliar</button>';
+      }
+      // Quando falta uma decisão desta pessoa, o cartão fica no fim da conversa, à vista.
+      const needsViewer = Boolean(currentPresentation && !currentPresentation.passive && !currentPresentation.actionHtml.includes("data-message-review"));
+      const lastEventIndex = conversation.messages.reduce((last, message, index) => isLine(message) ? index : last, -1);
+      const cardAfter = needsViewer ? conversation.messages.length - 1 : lastEventIndex;
+      const cardMoved = currentIndex >= 0 && cardAfter > currentIndex;
+      // Sem cartão de pagamento, a contestação ocupa o lugar dele, também uma vez só.
+      const disputeOnly = !currentMessage && (activeDispute || conversation.messages.some(isDisputeEvent));
+      const disputeCard = !disputeOnly ? "" : getAdministrativeOutcome(conversation)
+        ? renderDisputeNotice("Análise encerrada", getAdministrativeOutcome(conversation).text, true)
+        : renderDisputeNotice("Problema em análise", getDisputeResponseText(activeDispute?.dispute)
+          ? `O profissional respondeu: ${getDisputeResponseText(activeDispute.dispute)}` : "O pagamento fica protegido até a decisão.");
       const loadingProposal = usesVersionedProposalApproval() && getOrderStatus(conversation) === "quoted"
         && !conversation.messages.some((message) => message.serverProposal && message[VERIFIED_QUOTE])
         && !proposalOrders.get(`${reviewOrderId}:quoted`)?.resolved;
       const proposalStatus = loadingProposal ? '<section class="message-row--institutional message-bubble__charge doke-card" role="status">Carregando proposta…</section>' : "";
       const lockMessage = getConversationLockMessage(conversation);
-      const lockTitle = isOrderDeclined(conversation) ? "Pedido recusado" : "Aguardando aceite do profissional";
+      const lockTitle = isOrderDeclined(conversation) ? getClosedOrderNotice(conversation).title : "Aguardando aceite do profissional";
+      const threadItems = renderedMessages.flatMap((message) => message.originalIndex === currentIndex && !cardMoved
+        ? [{ ...message, isCurrentCard: true }] : [message]);
+      if (cardMoved && renderedMessages.some((message) => message.originalIndex === currentIndex)) {
+        const next = threadItems.findIndex((message) => message.originalIndex > cardAfter);
+        const card = { ...renderedMessages.find((message) => message.originalIndex === currentIndex), groupStart: true, isCurrentCard: true, isMoved: true };
+        threadItems.splice(next < 0 ? threadItems.length : next, 0, card);
+      }
       const tocandoAudio = window.DokeChatAudio.captureState(threadBody);
       // Lido pelos avisos da tela: não se avisa sobre a conversa que já está aberta.
       threadBody.dataset.openConversation = String(id || '');
       threadBody.dataset.openOrder = String(conversation.order?.id || conversation.orderId || '');
-      threadBody.innerHTML = (hasOrderContext ? renderLinkedOrderContext(conversation) : "") + (lockMessage ? `
+      threadBody.innerHTML = (hasOrderContext ? renderLinkedOrderContext(conversation, Boolean(currentMessage)) : "") + (lockMessage && !currentMessage ? `
         <section class="messages-thread-lock${isOrderDeclined(conversation) ? " messages-thread-lock--declined" : ""}" data-messages-thread-lock aria-live="polite">
           <strong>${escapeHtml(lockTitle)}</strong>
           <p>${escapeHtml(lockMessage)}</p>
         </section>
-      ` : "") + proposalStatus + historicDisputeOpening + historicDisputeResponse + renderedMessages.map((message) => {
-        if (isInstitutionalDecision(message) || isLegacyDisputeDecision(message)) {
+      ` : "") + proposalStatus + threadItems.map((message) => {
+        if (!message.isCurrentCard && isLine(message)) {
           if (isLegacyDisputeDecision(message) && hasDecision) return "";
-          return renderDisputeNotice("Contestação encerrada", getAdministrativeOutcome(conversation)?.text || message.text, true);
+          return `<p class="message-event" data-message-index="${message.originalIndex}">${escapeHtml(getOrderEventLine(conversation, message))}</p>`;
         }
-        if (isDisputeOpening(message)) return renderDisputeNotice("Contestação aberta", message.text);
-        if (isDisputeResponse(message)) return renderDisputeNotice("Resposta do profissional", message.text);
         return `
         <article class="message-row${message.mine ? " message-row--me" : ""}${isFinancialMessage(conversation, message) ? " message-row--charge" : ""}${message.groupStart ? " is-message-group-start" : " is-message-group-continuation"}" data-message-index="${message.originalIndex}">
           <div class="message-bubble doke-selectable-card${message.mine ? " message-bubble--me" : ""}${message.type === "image" ? " message-bubble--image-only" : ""}${isFinancialMessage(conversation, message) ? " message-bubble--charge" : ""}${message.pinned ? " is-message-pinned" : ""}${selectedMessageIndexes.has(message.originalIndex) ? " is-selected" : ""}" data-message-bubble data-message-index="${message.originalIndex}" role="${message.deliveryState ? 'group' : 'option'}" tabindex="0" ${message.deliveryState ? 'aria-label="Mensagem enviada por você"' : `aria-selected="${selectedMessageIndexes.has(message.originalIndex) ? "true" : "false"}"`}>
             ${window.DokeChatMenu.triggerMarkup()}
             <div class="message-bubble__meta">
               <span class="sr-only">${escapeHtml(message.mine ? "Você" : message.resolvedAuthor.name)}</span>
-              <span>${message.time}</span>
-              ${renderMessageReceipt(message)}
+              ${message.isMoved ? "" : `<span>${message.time}</span>${renderMessageReceipt(message)}`}
             </div>
             ${message.replyTo ? `
             <div class="message-bubble__reply${message.mine ? " message-bubble__reply--me" : ""}">
@@ -3808,42 +3885,39 @@
           ${renderMessageReactions(message, message.originalIndex)}
         </article>
       `;
-      }).join("");
+      }).join("") + disputeCard;
       window.DokeChatAudio.restoreState(threadBody, tocandoAudio, audioPlayerOptions);
       renderPinnedBanner(conversation);
-      conversation.messages.forEach((message, index) => {
-        if (!isFinancialMessage(conversation, message)) return;
-        const bubble = threadBody.querySelector(`.message-bubble[data-message-index="${index}"]`);
-        if (!bubble) return;
+      const bubble = currentMessage && threadBody.querySelector(`.message-bubble[data-message-index="${currentIndex}"]`);
+      if (bubble) {
         const paragraph = bubble.querySelector("p");
         if (paragraph) paragraph.remove();
         const chargeCard = document.createElement("div");
         chargeCard.className = "message-bubble__charge doke-card doke-message-card";
         chargeCard.dataset.domainCard = "message";
-        const chargePresentation = getFinancialCardPresentation(conversation, message);
-        const chargeActionClass = chargePresentation.passive
+        const chargeActionClass = currentPresentation.passive
           ? 'message-bubble__charge-actions message-bubble__charge-actions--passive'
           : 'message-bubble__charge-actions';
         chargeCard.innerHTML = `
           <div class="message-bubble__charge-topline">
-            <span class="message-bubble__charge-label">${escapeHtml(chargePresentation.label || chargePresentation.kicker || 'Pagamento')}</span>
-            <span class="message-bubble__charge-status message-bubble__charge-status--${chargePresentation.state} doke-badge">${chargePresentation.status}</span>
+            <span class="message-bubble__charge-label">${escapeHtml(currentPresentation.label || currentPresentation.kicker || 'Pagamento')}</span>
+            <span class="message-bubble__charge-status message-bubble__charge-status--${currentPresentation.state} doke-badge">${currentPresentation.status}</span>
           </div>
           <div class="message-bubble__charge-main">
-            ${chargePresentation.completionIcon ? '<span class="message-bubble__charge-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg></span>' : ''}
+            ${currentPresentation.completionIcon ? '<span class="message-bubble__charge-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg></span>' : ''}
             <div class="message-bubble__charge-content">
-              ${chargePresentation.heading || message.amount ? `<strong class="message-bubble__charge-value">${escapeHtml(chargePresentation.heading || message.amount)}</strong>` : ""}
-              ${chargePresentation.text ? `<p class="message-bubble__charge-text">${escapeHtml(chargePresentation.text)}</p>` : ""}
+              ${currentPresentation.heading || currentPresentation.amount ? `<strong class="message-bubble__charge-value">${escapeHtml(currentPresentation.heading || currentPresentation.amount)}</strong>` : ""}
+              ${currentPresentation.text ? `<p class="message-bubble__charge-text">${escapeHtml(currentPresentation.text)}</p>` : ""}
             </div>
           </div>
-          ${chargePresentation.details.length ? `<p class="message-bubble__charge-details">${chargePresentation.details.map(escapeHtml).join('<br>')}</p>` : ''}
-          ${chargePresentation.note || chargePresentation.actionHtml ? `<div class="${chargeActionClass}">
-            ${chargePresentation.note ? `<span class="message-bubble__charge-note">${escapeHtml(chargePresentation.note)}</span>` : ""}
-            ${chargePresentation.actionHtml}
+          ${currentPresentation.details.length ? `<p class="message-bubble__charge-details">${currentPresentation.details.map(escapeHtml).join('<br>')}</p>` : ''}
+          ${currentPresentation.note || currentPresentation.actionHtml ? `<div class="${chargeActionClass}">
+            ${currentPresentation.note ? `<span class="message-bubble__charge-note">${escapeHtml(currentPresentation.note)}</span>` : ""}
+            ${currentPresentation.actionHtml}
           </div>` : ""}
         `;
         bubble.appendChild(chargeCard);
-      });
+      }
       syncSelectionBar();
       refreshConversationCards();
       if (isCompactThreadViewport()) {

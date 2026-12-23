@@ -13,6 +13,7 @@ function createCaseStore() {
   const rows = {
     payment_disputes: dispute,
     orders: { id: dispute.order_id, title: 'Pedido do caso' },
+    budgets: [],
     receipts: [{ id: id('07'), order_id: dispute.order_id, user_id: dispute.client_id, gross_amount_cents: 12000 }],
     payments: [{ id: id('09'), status: 'held', charged_amount_cents: 12000 }],
     conversations: [{ id: conversationId }],
@@ -57,6 +58,8 @@ async function main() {
   for (const filter of [
     ['payment_disputes', 'id', dispute.id],
     ['orders', 'id', dispute.order_id],
+    ['budgets', 'order_id', dispute.order_id],
+    ['budgets', 'professional_id', dispute.professional_id],
     ['receipts', 'order_id', dispute.order_id],
     ['receipts', 'user_id', dispute.client_id],
     ['payments', 'order_id', dispute.order_id],

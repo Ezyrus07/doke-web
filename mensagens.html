@@ -11,7 +11,7 @@
  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
    <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2" defer></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
-  <link rel="stylesheet" href="assets/css/pages/messaging-foundation.css?v=20261223-avisos-v1">
+  <link rel="stylesheet" href="assets/css/pages/messaging-foundation.css?v=20261223-conversa-v1">
   <link rel="stylesheet" href="assets/css/components/search/workspace-search.css?v=20261204-workspace-anatomy-v1">
 
 
@@ -273,14 +273,6 @@ if (["conversation", "order", "orderId", "pedido"].some((key) => new URLSearchPa
 
        <div class="messages-thread__body" data-thread-body></div>
 
-       <section class="messages-dispute-composer-notice" data-messages-dispute-composer hidden aria-live="polite">
-        <div class="messages-dispute-composer-notice__copy">
-         <strong data-messages-dispute-composer-title>Contestação em andamento</strong>
-         <span data-messages-dispute-composer-text>Responda por esta conversa até a análise ser concluída.</span>
-        </div>
-        <button class="messages-dispute-composer-notice__action doke-btn doke-btn--ghost doke-btn--sm" type="button" data-messages-open-order-detail>Ver detalhes</button>
-       </section>
-
        <p class="sr-only" data-messages-delivery-live role="status" aria-live="polite" aria-atomic="true"></p>
        <form class="messages-composer doke-chat-composer" data-messages-composer data-messages-hydration-ready hidden>
         <div class="doke-reply-bar" data-messages-reply-preview hidden>
@@ -476,7 +468,7 @@ if (["conversation", "order", "orderId", "pedido"].some((key) => new URLSearchPa
 <script src="assets/js/services/conversation-preferences.js?v=20261212-conversation-menu-v1" defer></script>
 <script src="assets/js/components/chat-composer-tools.js?v=20261219-mais-v1" defer></script>
   <script src="assets/js/services/auth-service.js?v=20261220-home-v1" defer></script>
-<script src="assets/js/pages/mensagens.js?v=20261223-avisos-v1" defer></script>
+<script src="assets/js/pages/mensagens.js?v=20261223-conversa-v1" defer></script>
   <script src="assets/js/features/chat-realtime-presence.js?v=20260802-msg-a06-v1" defer></script>
   <script src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture" defer></script>
   <script src="assets/js/ui/mobile-drawer.js" defer></script>
