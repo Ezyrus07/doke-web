@@ -161,6 +161,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .messages-blo
 
 body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-list, .community-room-channel-list, .community-room-online-list) {
   display: grid;
+  grid-auto-rows: max-content;
   gap: var(--chat-card-gap);
   min-block-size: 0;
   min-height: 0;
