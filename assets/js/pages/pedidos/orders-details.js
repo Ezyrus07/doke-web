@@ -112,32 +112,21 @@
             <ol class="orders-detail-path" data-detail-timeline aria-label="Etapas do pedido"></ol>
           </section>
 
-          <section class="orders-detail-section" ${page ? 'data-detail-overview' : ''}>
-            <div class="orders-detail-peer">
-              <span class="orders-detail-peer__avatar doke-avatar" data-detail-peer-avatar aria-hidden="true"></span>
-              <span><strong data-detail-company></strong><small data-detail-peer-label></small></span>
-            </div>
-            <dl class="orders-detail-list">
-              <div class="orders-detail-row"><dt>Local</dt><dd data-detail-address></dd></div>
-              <div class="orders-detail-row" data-detail-schedule-row hidden><dt data-detail-schedule-label>Agenda do serviço</dt><dd data-detail-schedule></dd></div>
-              <div class="orders-detail-row"><dt>Prazo</dt><dd data-detail-deadline></dd></div>
-              <div class="orders-detail-row"><dt>O que fazer</dt><dd data-detail-scope></dd></div>
-              <div class="orders-detail-row"><dt>Pagamento</dt><dd data-detail-payment></dd></div>
-              <div class="orders-detail-row"><dt>Materiais</dt><dd data-detail-materials></dd></div>
-            </dl>
-          </section>
-
           <section class="orders-detail-section orders-detail-dispute" data-detail-dispute-section hidden>
             <div class="orders-detail-dispute__header">
-              <span class="orders-detail-section__eyebrow">Análise da contestação</span>
+              <span class="orders-detail-section__eyebrow">Contestação</span>
               <span class="orders-detail-dispute__status" data-detail-dispute-status></span>
             </div>
             <div class="orders-detail-dispute__body">
-              <div class="orders-detail-dispute__item">
-                <span>Status</span>
-                <strong data-detail-dispute-status-inline></strong>
+              <div class="orders-detail-dispute__item" data-detail-dispute-value-item hidden>
+                <span>Valor</span>
+                <strong data-detail-dispute-value></strong>
               </div>
-              <div class="orders-detail-dispute__item">
+              <div class="orders-detail-dispute__item" data-detail-dispute-date-item hidden>
+                <span>Decidido em</span>
+                <strong data-detail-dispute-date></strong>
+              </div>
+              <div class="orders-detail-dispute__item orders-detail-dispute__item--wide">
                 <span>Motivo</span>
                 <strong data-detail-dispute-reason></strong>
               </div>
@@ -175,10 +164,24 @@
               </div>
               <p class="orders-detail-dispute__reply-feedback" data-detail-dispute-reply-feedback hidden></p>
             </form>
-            <div class="orders-detail-dispute__actions">
+            <div class="orders-detail-dispute__actions" data-detail-dispute-actions hidden>
               <button class="orders-detail-dispute__button orders-detail-dispute__button--primary doke-btn doke-btn--primary" type="button" data-detail-dispute-reply-open>Enviar resposta</button>
-              <button class="orders-detail-dispute__button orders-detail-dispute__button--secondary doke-btn doke-btn--ghost" type="button" data-detail-chat>Abrir conversa</button>
             </div>
+          </section>
+
+          <section class="orders-detail-section" ${page ? 'data-detail-overview' : ''}>
+            <div class="orders-detail-peer">
+              <span class="orders-detail-peer__avatar doke-avatar" data-detail-peer-avatar aria-hidden="true"></span>
+              <span><strong data-detail-company></strong><small data-detail-peer-label></small></span>
+            </div>
+            <dl class="orders-detail-list">
+              <div class="orders-detail-row"><dt>Local</dt><dd data-detail-address></dd></div>
+              <div class="orders-detail-row" data-detail-schedule-row hidden><dt data-detail-schedule-label>Agenda do serviço</dt><dd data-detail-schedule></dd></div>
+              <div class="orders-detail-row"><dt>Prazo</dt><dd data-detail-deadline></dd></div>
+              <div class="orders-detail-row"><dt>O que fazer</dt><dd data-detail-scope></dd></div>
+              <div class="orders-detail-row"><dt>Pagamento</dt><dd data-detail-payment></dd></div>
+              <div class="orders-detail-row"><dt>Materiais</dt><dd data-detail-materials></dd></div>
+            </dl>
           </section>
 
           <section class="orders-detail-section" data-detail-attachments-section hidden>
@@ -426,6 +429,11 @@
     const dispute = order.dispute || {};
     const hasDispute = Boolean(clean(dispute.state) || clean(dispute.status) || clean(dispute.reason) || clean(dispute.reportText));
     section.hidden = !hasDispute;
+    // O bloco da contestação é o único resumo: nada de repetir o resultado acima dele.
+    const glance = layer.querySelector('.orders-detail-glance');
+    if (glance) glance.hidden = hasDispute;
+    const paymentRow = layer.querySelector('[data-detail-payment]')?.parentElement;
+    if (paymentRow && hasDispute) paymentRow.hidden = true;
     if (!hasDispute) return;
 
     const responseText = clean(dispute.responseText);
@@ -435,13 +443,18 @@
     const status = getResolvedStatusLabel(dispute) || clean(order.statusLabel);
     const readyForDecision = active && isAnalysisReady(dispute);
     const canResolveDispute = readyForDecision && canUseSupportDisputeActions();
-    const shouldShowAnalysis = resolved || readyForDecision || responseText || clean(dispute.status) === 'em_analise';
     section.dataset.disputeState = getDisputeVisualState(dispute);
     section.dataset.disputeId = clean(dispute.id);
     section.dataset.orderId = clean(order.id);
 
     setText(layer, '[data-detail-dispute-status]', status);
-    setText(layer, '[data-detail-dispute-status-inline]', status);
+    const value = clean(order.budget);
+    const decidedAt = new Date(dispute.resolvedAt || '');
+    const hasDate = resolved && !Number.isNaN(decidedAt.getTime());
+    layer.querySelector('[data-detail-dispute-value-item]').hidden = !/R\$/.test(value);
+    setText(layer, '[data-detail-dispute-value]', value);
+    layer.querySelector('[data-detail-dispute-date-item]').hidden = !hasDate;
+    setText(layer, '[data-detail-dispute-date]', hasDate ? decidedAt.toLocaleDateString('pt-BR') : '');
     setText(layer, '[data-detail-dispute-reason]', dispute.reasonLabel || 'Motivo não informado');
     setText(layer, '[data-detail-dispute-report]', dispute.reportText || dispute.reason || 'O relato do cliente ainda não foi detalhado.');
 
@@ -466,6 +479,7 @@
     if (replyButton) {
       replyButton.hidden = order.viewerRole !== 'professional' || !dispute.id || !active || resolved;
       replyButton.textContent = responseText ? 'Atualizar resposta' : 'Enviar resposta';
+      layer.querySelector('[data-detail-dispute-actions]').hidden = replyButton.hidden;
     }
 
     const analysis = layer.querySelector('[data-detail-dispute-analysis]');
@@ -474,7 +488,7 @@
     const analysisText = layer.querySelector('[data-detail-dispute-analysis-text]');
     const analysisActions = layer.querySelector('[data-detail-dispute-support-actions]');
     const analysisFeedback = layer.querySelector('[data-detail-dispute-analysis-feedback]');
-    if (analysis) analysis.hidden = !shouldShowAnalysis;
+    if (analysis) analysis.hidden = !canResolveDispute;
     if (analysisKicker) analysisKicker.textContent = canResolveDispute ? 'Ação mock de suporte' : 'Resultado da análise';
     if (analysisTitle) analysisTitle.textContent = getDisputeDecisionTitle(dispute, { canResolve: canResolveDispute });
     if (analysisText) analysisText.textContent = getDisputeResultCopy(dispute, { canResolve: canResolveDispute });
@@ -555,7 +569,8 @@
           reasonLabel: current.reason,
           reportText: current.description,
           responseText: current.professionalResponse,
-          resolution: current.resolution
+          resolution: current.resolution,
+          resolvedAt: current.resolvedAt
         };
         renderDispute(layer, order);
         renderTimeline(layer, order);
@@ -752,7 +767,6 @@
     if (responseMeta) responseMeta.textContent = responseAt ? `Enviada em ${responseAt}` : 'Resposta registrada no pedido.';
     if (replyButton) replyButton.textContent = 'Atualizar resposta';
     setText(layer, '[data-detail-dispute-status]', 'Em análise');
-    setText(layer, '[data-detail-dispute-status-inline]', 'Em análise');
     const analysis = layer.querySelector('[data-detail-dispute-analysis]');
     const analysisKicker = layer.querySelector('[data-detail-dispute-analysis-kicker]');
     const analysisTitle = layer.querySelector('[data-detail-dispute-analysis-title]');
@@ -889,7 +903,6 @@
         activeCard.dataset.detailStatus = statusLabel;
       }
       setText(layer, '[data-detail-dispute-status]', statusLabel);
-      setText(layer, '[data-detail-dispute-status-inline]', statusLabel);
       const section = layer.querySelector('[data-detail-dispute-section]');
       if (section) section.dataset.disputeState = getDisputeVisualState(updated);
       const analysis = layer.querySelector('[data-detail-dispute-analysis]');

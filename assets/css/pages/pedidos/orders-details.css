@@ -654,6 +654,10 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__item {
   background: rgba(255, 255, 255, 0.72);
 }
 
+body:is(.orders-page-shell, .messages-page-shell) :is(.orders-detail-dispute__item, .orders-detail-dispute__actions)[hidden] {
+  display: none;
+}
+
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__item--wide {
   grid-column: 1 / -1;
 }
@@ -901,7 +905,7 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__button
   }
 
   body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__body {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__button {
