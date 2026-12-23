@@ -281,6 +281,7 @@
     openDisputeTicket: (disputeId, party) => call('open_dispute_support_ticket', {
       p_dispute_id: disputeId, p_party: party
     }),
+    listDisputeTickets: (disputeId) => call('list_dispute_support_tickets', { p_dispute_id: disputeId }),
     createTicket: async ({ category, subject, message }) => {
       const id = await call('open_support_ticket', { p_category: category, p_subject: subject, p_message: message });
       return { id, protocol: protocol(id) };

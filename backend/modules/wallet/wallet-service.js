@@ -1,5 +1,7 @@
 'use strict';
 
+const { readDisputeProposalHistory } = require('../orders/orders-service');
+
 const WALLET_SELECT = 'user_id,balance_cents,pending_cents,currency,updated_at';
 const TRANSACTION_SELECT = 'id,wallet_user_id,order_id,payment_id,type,amount_cents,currency,status,provider,provider_reference,created_at';
 const RECEIVABLE_SELECT = 'id,professional_id,order_id,transaction_id,amount_cents,currency,status,release_at,blocked_reason,metadata,created_at,updated_at';
@@ -440,11 +442,12 @@ async function declineWithdrawal(context, actor, withdrawalId, idempotencyKey) {
 
 async function readDisputeContext(supabase, dispute, view) {
   if (view === 'order') {
-    const { data, error } = await supabase.from('orders').select('id,title,description,status,created_at')
-      .eq('id', dispute.order_id).maybeSingle();
+    const { data, error } = await supabase.from('orders').select('id,professional_id,title,description,status,created_at')
+      .eq('id', dispute.order_id).eq('client_id', dispute.client_id).maybeSingle();
     if (error) throw error;
     if (!data) throw notFound('Order not found.');
-    return { order: data };
+    const proposals = await readDisputeProposalHistory(supabase, { ...data, professional_id: dispute.professional_id });
+    return { order: data, proposals };
   }
   if (view === 'receipt') {
     const [receipts, payments] = await Promise.all([
@@ -522,7 +525,7 @@ async function listDisputes(context, actor) {
       const participantIds = [...new Set(disputes.flatMap((dispute) => [dispute.clientId, dispute.professionalId]).filter(Boolean))];
       const orderIds = [...new Set(disputes.map((dispute) => dispute.orderId).filter(Boolean))];
       const [profiles, payments, orders] = await Promise.all([
-        supabase.from('user_profiles').select('user_id,display_name').in('user_id', participantIds),
+        supabase.from('user_profiles').select('user_id,display_name,avatar_url').in('user_id', participantIds),
         supabase.from('payments').select('order_id,charged_amount_cents,platform_fee_cents,net_amount_cents,status')
           .in('order_id', orderIds).in('status', ['held', 'released', 'refunded']),
         supabase.from('orders').select('id,title').in('id', orderIds)
@@ -530,7 +533,7 @@ async function listDisputes(context, actor) {
       if (profiles.error) throw profiles.error;
       if (payments.error) throw payments.error;
       if (orders.error) throw orders.error;
-      const names = new Map((profiles.data || []).map((profile) => [profile.user_id, profile.display_name]));
+      const profilesById = new Map((profiles.data || []).map((profile) => [profile.user_id, profile]));
       const titles = new Map((orders.data || []).map((order) => [order.id, order.title]));
       const totals = new Map();
       for (const payment of payments.data || []) {
@@ -544,8 +547,10 @@ async function listDisputes(context, actor) {
       }
       for (const item of items) {
         item.orderTitle = titles.get(item.orderId) || '';
-        item.clientName = names.get(item.clientId) || '';
-        item.professionalName = names.get(item.professionalId) || '';
+        item.clientName = profilesById.get(item.clientId)?.display_name || '';
+        item.professionalName = profilesById.get(item.professionalId)?.display_name || '';
+        item.clientAvatarUrl = profilesById.get(item.clientId)?.avatar_url || '';
+        item.professionalAvatarUrl = profilesById.get(item.professionalId)?.avatar_url || '';
         item.paymentSummaryCents = totals.get(item.orderId) || null;
       }
     }

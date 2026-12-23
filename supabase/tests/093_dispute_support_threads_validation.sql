@@ -88,6 +88,9 @@ begin
   end;
 
   perform set_config('request.jwt.claim.sub', staff::text, true);
+  if (select count(*) from public.list_dispute_support_tickets(dispute_id)) <> 2 then
+    raise exception 'support cannot list both case tickets';
+  end if;
   if jsonb_array_length(public.get_support_ticket(buyer_ticket)->'messages') <> 2
     or jsonb_array_length(public.get_support_ticket(seller_ticket)->'messages') <> 2 then
     raise exception 'support cannot follow replies in both threads';
@@ -106,6 +109,11 @@ begin
     or private.can_see_ticket(buyer_ticket::text) then
     raise exception 'a counterparty on staff can see the opposite thread';
   end if;
+  begin
+    perform public.list_dispute_support_tickets(dispute_id);
+    raise exception 'case ticket list disclosed to a counterparty';
+  exception when insufficient_privilege then null;
+  end;
   begin
     perform public.close_support_ticket(buyer_ticket);
     raise exception 'a counterparty on staff can close the opposite thread';

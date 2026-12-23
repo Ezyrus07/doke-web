@@ -454,6 +454,16 @@ async function readOrderBudgetHistory(supabase, order) {
   return result.data || [];
 }
 
+async function readDisputeProposalHistory(supabase, order) {
+  const revisions = await readOrderBudgetHistory(supabase, order);
+  const current = selectOrderBudget(order, revisions);
+  return revisions.map((revision) => ({
+    ...normalizeBudget(revision),
+    current: revision.id === current?.id && ['sent', 'accepted'].includes(revision.status),
+    declineReason: revision.decline_reason || ''
+  }));
+}
+
 // Histórico continua disponível, mas só a proposta em aberto governa pedidos cotados.
 async function readBudgetsByOrder(supabase, orders) {
   if (!orders.length) return new Map();
@@ -696,6 +706,7 @@ module.exports = Object.freeze({
   normalizeBackendStatus,
   listOrders,
   getOrder,
+  readDisputeProposalHistory,
   createOrder,
   acceptOrder,
   declineOrder,

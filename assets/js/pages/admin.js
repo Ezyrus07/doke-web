@@ -391,6 +391,38 @@
       + view + '" data-dispute-id="' + escapeHtml(dispute.id) + '">' + label + '</button>';
   }
 
+  function renderSupportSummary(tickets) {
+    var status = { open: 'Em análise pela Kontrat', answered: 'Respondido', closed: 'Atendimento encerrado' };
+    if (!tickets.length) return '<p>Nenhum atendimento vinculado a esta contestação.</p>';
+    return '<ul class="admin-dispute__history">' + tickets.map(function (ticket) {
+      var label = ticket.party === 'client' ? 'Cliente' : 'Profissional';
+      return '<li><strong>' + label + '</strong> · ' + escapeHtml(status[ticket.status] || ticket.status)
+        + '<p><button class="doke-btn doke-btn--sm doke-btn--secondary" type="button" data-admin-dispute-ticket="'
+        + escapeHtml(ticket.id) + '">Abrir atendimento · ' + label + '</button></p></li>';
+    }).join('') + '</ul>';
+  }
+
+  function renderDisputeProposals(proposals) {
+    var status = { sent: 'Enviada', accepted: 'Aprovada', declined: 'Recusada', expired: 'Expirada', superseded: 'Substituída', draft: 'Rascunho' };
+    if (!proposals?.length) return '<h3>Propostas</h3><p>Nenhuma proposta registrada.</p>';
+    return '<h3>Propostas</h3><ol class="admin-dispute__history">' + proposals.map(function (proposal) {
+      return '<li><strong>' + escapeHtml(status[proposal.status] || proposal.status) + (proposal.current ? ' · Vigente' : '')
+        + '</strong> · ' + escapeHtml(formatCurrency(proposal.amountCents / 100)) + ' · ' + escapeHtml(formatDate(proposal.createdAt))
+        + (proposal.description ? '<p>' + escapeHtml(proposal.description) + '</p>' : '')
+        + (proposal.declineReason ? '<p>Justificativa da recusa: ' + escapeHtml(proposal.declineReason) + '</p>' : '') + '</li>';
+    }).join('') + '</ol>';
+  }
+
+  function disputeParticipant(name, avatarUrl) {
+    try {
+      var url = new URL(avatarUrl, window.location.origin);
+      if (avatarUrl && ['https:', 'http:'].includes(url.protocol)) {
+        return '<img class="doke-avatar" src="' + escapeHtml(url.href) + '" width="24" height="24" alt="" loading="lazy"> ' + escapeHtml(name);
+      }
+    } catch (_) {}
+    return escapeHtml(name);
+  }
+
   async function openDisputeSupport(button, party) {
     if (!canDecideDispute() || button.disabled) return;
     button.disabled = true;
@@ -405,19 +437,20 @@
   }
 
   async function openDisputeContext(button) {
-    if (!canDecideDispute()) return;
+    var view = button.dataset.adminDisputeView;
+    var allowed = view === 'support' ? canUseAdmin : canDecideDispute;
+    if (!allowed()) return;
     var dialog = document.querySelector('[data-admin-dispute-context]');
     var content = dialog?.querySelector('[data-admin-dispute-context-content]');
     if (!content || dialog.open) return;
     var actorId = getCurrentUser()?.id;
-    var view = button.dataset.adminDisputeView;
-    var titles = { order: 'Pedido da contestação', conversation: 'Conversa do pedido', receipt: 'Comprovantes do pagamento' };
+    var titles = { order: 'Pedido da contestação', conversation: 'Conversa do pedido', receipt: 'Comprovantes do pagamento', support: 'Atendimentos da contestação' };
     dialog.querySelector('h2').textContent = titles[view];
     content.textContent = 'Carregando…';
     dialog.showModal();
     var closed = false;
     var unsubscribe = window.DokeAuth?.service?.onAuthChange?.(function () {
-      if (dialog.open && (actorId !== getCurrentUser()?.id || !canDecideDispute())) dialog.close();
+      if (dialog.open && (actorId !== getCurrentUser()?.id || !allowed())) dialog.close();
     });
     dialog.addEventListener('close', function () {
       closed = true;
@@ -426,12 +459,16 @@
       if (button.isConnected) button.focus({ preventScroll: true });
     }, { once: true });
     try {
-      var result = await walletService().getDisputeContext(button.dataset.disputeId, view);
-      if (closed || !dialog.open || actorId !== getCurrentUser()?.id || !canDecideDispute()) return;
-      if (view === 'order') {
+      var result = view === 'support' ? await Doke.services.support.listDisputeTickets(button.dataset.disputeId)
+        : await walletService().getDisputeContext(button.dataset.disputeId, view);
+      if (closed || !dialog.open || actorId !== getCurrentUser()?.id || !allowed()) return;
+      if (view === 'support') {
+        content.innerHTML = renderSupportSummary(result || []);
+      } else if (view === 'order') {
         var order = result.order;
         content.innerHTML = '<h3>' + escapeHtml(order.title) + '</h3><p>Pedido ' + escapeHtml(order.id)
-          + '</p><p>' + escapeHtml(formatDate(order.created_at)) + '</p><p>' + escapeHtml(order.description).replace(/\r?\n/g, '<br>') + '</p>';
+          + '</p><p>' + escapeHtml(formatDate(order.created_at)) + '</p><p>' + escapeHtml(order.description).replace(/\r?\n/g, '<br>') + '</p>'
+          + renderDisputeProposals(result.proposals);
       } else if (view === 'conversation') {
         var messages = result.messages || [];
         content.innerHTML = messages.length ? '<p>Até 50 mensagens recentes vinculadas ao pedido.</p><ol class="admin-dispute__history">'
@@ -488,8 +525,8 @@
           '<span class="' + statusClass(dispute.status, dispute.resolution) + '">' + escapeHtml(statusLabel(dispute.status, dispute.resolution)) + '</span>',
         '</div>',
         '<dl class="admin-dispute__facts">',
-          '<div><dt>Cliente</dt><dd>' + escapeHtml(peer) + '</dd></div>',
-          '<div><dt>Profissional</dt><dd>' + escapeHtml(pro) + '</dd></div>',
+          '<div><dt>Cliente</dt><dd>' + disputeParticipant(peer, dispute.clientAvatarUrl) + '</dd></div>',
+          '<div><dt>Profissional</dt><dd>' + disputeParticipant(pro, dispute.professionalAvatarUrl) + '</dd></div>',
           '<div><dt>' + (amounts ? 'Valor pago' : 'Valor associado') + '</dt><dd>' + escapeHtml(amount) + '</dd></div>',
           finance,
           '<div><dt>Atualizado</dt><dd>' + escapeHtml(formatDate(dispute.updatedAt || dispute.createdAt)) + '</dd></div>',
@@ -506,6 +543,7 @@
             canDecideDispute() ? disputeContextButton(dispute, 'receipt', 'Ver comprovante') : '',
             canDecideDispute() ? disputeContextButton(dispute, 'support-client', 'Contatar cliente') : '',
             canDecideDispute() ? disputeContextButton(dispute, 'support-professional', 'Contatar profissional') : '',
+            disputeContextButton(dispute, 'support', 'Ver atendimentos'),
             disputeEvidenceButton(dispute.orderId, dispute.clientId, dispute.metadata?.evidencePath, 'Abrir foto do cliente'),
             disputeEvidenceButton(dispute.orderId, dispute.professionalId, dispute.metadata?.responsePhotoPath, 'Abrir foto do profissional'),
           '</div>',
@@ -1361,6 +1399,13 @@
         return;
       }
 
+      var supportTicket = event.target.closest('[data-admin-dispute-ticket]');
+      if (supportTicket) {
+        event.preventDefault();
+        supportTicket.closest('dialog')?.close();
+        window.KontratSupportTickets.open(supportTicket.dataset.adminDisputeTicket, { staff: true }).catch(window.KontratSupportTickets.showError);
+        return;
+      }
       var caseButton = event.target.closest('[data-admin-dispute-view]');
       if (caseButton) {
         event.preventDefault();
