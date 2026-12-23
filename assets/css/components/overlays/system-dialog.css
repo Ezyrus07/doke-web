@@ -74,6 +74,20 @@
   font-weight: var(--k-semibold);
 }
 
+/* Escolhas com explicação: o espaço entre os grupos mostra de qual botão é cada frase. */
+.doke-system-dialog__choices {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.doke-system-dialog__choices[hidden] {
+  display: none;
+}
+
+.doke-system-dialog__choices .doke-system-dialog__field {
+  gap: var(--space-1);
+}
+
 .doke-system-dialog__input {
   box-sizing: border-box;
   inline-size: 100%;

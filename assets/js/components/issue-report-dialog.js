@@ -19,9 +19,31 @@
     ['other', 'Outro problema']
   ];
 
+  const PROFESSIONAL = [
+    ['client_unresponsive', 'O cliente não responde'],
+    ['client_not_confirming', 'O cliente não confirma a conclusão'],
+    ['no_access', 'Não consigo acesso ao local'],
+    ['agreement_changed', 'Mudaram o que foi combinado'],
+    ['other', 'Outro problema']
+  ];
+
+  // Primeiro passo, em palavras simples. Cada caminho diz o que acontece depois.
+  const PATHS = {
+    client: [
+      ['talk', 'Conversar com o profissional', 'Muitas vezes uma mensagem resolve.'],
+      ['adjust', 'Pedir um ajuste no serviço', 'Abrimos a conversa com o pedido já começado. Você completa e envia.'],
+      ['help', 'Pedir ajuda à Kontrat', 'Nossa equipe analisa e o pagamento fica retido até a decisão.']
+    ],
+    professional: [
+      ['talk', 'Conversar com o cliente', 'Muitas vezes uma mensagem resolve.'],
+      ['help', 'Pedir ajuda à Kontrat', 'Nossa equipe responde pela página de Ajuda. O pagamento não muda.']
+    ]
+  };
+
   async function request(options = {}) {
     const { signal, trigger = document.activeElement, onSubmit } = options;
-    const reasons = options.beforeCompletion ? BEFORE_COMPLETION : REASONS;
+    const professional = options.role === 'professional';
+    const reasons = professional ? PROFESSIONAL : options.beforeCompletion ? BEFORE_COMPLETION : REASONS;
     if (signal?.aborted || document.getElementById(DIALOG_ID)) return null;
 
     const dialog = document.createElement('dialog');
@@ -71,6 +93,47 @@
     summary.hidden = !orderTitle;
     summary.querySelector('span').textContent = orderTitle;
     reasons.forEach(([value, label]) => reasonSelect.add(new Option(label, value)));
+
+    // Com atalhos de conversa, a pessoa escolhe o caminho antes de ver o formulário.
+    const title = form.querySelector('[data-issue-report-title]');
+    const text = form.querySelector('[data-issue-report-text]');
+    const formParts = [reasonSelect.closest('.doke-system-dialog__field'), detailsInput.closest('.doke-system-dialog__field'), submit];
+    let paths = null;
+    if (options.paths) {
+      // Cada botão forma um grupo com a sua explicação.
+      const groups = PATHS[professional ? 'professional' : 'client'].map(([path, label, hint]) => {
+        const group = document.createElement('div');
+        group.className = 'doke-system-dialog__field';
+        const choice = document.createElement('button');
+        choice.type = 'button';
+        choice.className = 'doke-btn doke-btn--secondary';
+        choice.dataset.issueReportPath = path;
+        choice.textContent = label;
+        const note = document.createElement('p');
+        note.className = 'doke-system-dialog__message';
+        note.textContent = hint;
+        group.append(choice, note);
+        return group;
+      });
+      const finalTitle = title.textContent;
+      const finalText = text.textContent;
+      title.textContent = 'Como podemos ajudar?';
+      text.textContent = 'Escolha o que você quer fazer.';
+      const choices = document.createElement('div');
+      choices.className = 'doke-system-dialog__choices';
+      choices.append(...groups);
+      text.after(choices);
+      formParts.forEach((part) => { part.hidden = true; });
+      paths = {
+        first: groups[0].querySelector('button'),
+        showForm: () => {
+        choices.hidden = true;
+        title.textContent = finalTitle;
+        text.textContent = finalText;
+        formParts.forEach((part) => { part.hidden = false; });
+        }
+      };
+    }
 
     document.body.appendChild(dialog);
     const liteSelect = window.DokeLiteSelect;
@@ -140,6 +203,14 @@
       dialog.addEventListener('click', (event) => {
         if (event.target.closest('[data-issue-report-cancel]') || (backdropPressed && event.target === dialog)) cancel();
         backdropPressed = false;
+        const path = event.target.closest('[data-issue-report-path]')?.dataset.issueReportPath;
+        if (path === 'help') {
+          paths.showForm();
+          reasonControl.focus();
+        } else if (path) {
+          finish(null, false);
+          options.paths[path]?.();
+        }
       });
       reasonSelect.addEventListener('change', () => {
         if (invalidControl === reasonControl) clearError();
@@ -190,14 +261,14 @@
         root: dialog,
         surface: dialog,
         trigger,
-        initialFocus: reasonControl,
+        initialFocus: paths?.first || reasonControl,
         closeOnEscape: false,
         onRequestClose: ({ reason }) => {
           if (reason === overlay.closeReasons.ROUTE_CHANGE) abort();
           else cancel();
         }
       });
-      reasonControl.focus();
+      (paths?.first || reasonControl).focus();
     });
   }
 

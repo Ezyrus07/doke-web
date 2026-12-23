@@ -1743,16 +1743,24 @@
       return Promise.resolve(null);
     };
 
+    const startAdjustMessage = () => {
+      if (!composerInput || composerInput.disabled) return;
+      if (!composerInput.value.trim()) composerInput.value = "Gostaria de pedir um ajuste no serviço: ";
+      composerInput.dispatchEvent(new Event("input", { bubbles: true }));
+      composerInput.focus();
+    };
+
     const requestIssueReport = (conversation, message, trigger, signal) => {
       const orderTitle = conversation?.order?.title || conversation?.order?.serviceTitle || conversation?.orderTitle || "";
       if (window.DokeIssueReportDialog && typeof window.DokeIssueReportDialog.request === "function") {
         return window.DokeIssueReportDialog.request({
           trigger,
           orderTitle,
-          title: "Relatar problema",
+          title: "Pedir ajuda à Kontrat",
           text: "Conte o que aconteceu. O repasse ficará pausado enquanto o pedido é analisado.",
-          submitLabel: "Enviar relato",
+          submitLabel: "Pedir ajuda",
           beforeCompletion: true,
+          paths: { talk: () => composerInput?.focus(), adjust: startAdjustMessage },
           signal,
           onSubmit: (report) => submitIssueReport(conversation, message, report)
         });
@@ -3846,6 +3854,11 @@
       }
 
       window.requestAnimationFrame(() => {
+        // Veio de "Pedir um ajuste" em Pedidos: a mensagem já começa escrita.
+        if (requestedOrderId && window.sessionStorage.getItem("kontrat:pedir-ajuste") === requestedOrderId && !composerInput?.disabled) {
+          window.sessionStorage.removeItem("kontrat:pedir-ajuste");
+          startAdjustMessage();
+        }
         if (!threadBody) return;
         if (scrollTo === "end") {
           threadPinnedToEnd = true;

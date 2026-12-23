@@ -484,8 +484,10 @@
         + '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-open="chat"><span>Informar um problema</span></button>';
       return report;
     }
-    if (state.completion) return '';
-    return '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-complete="' + escapeHtml(order.id) + '"' + (state.openCharge ? ' disabled title="Há uma cobrança em aberto"' : '') + '><span>' + (state.openCharge ? 'Cobrança em aberto' : 'Marcar como concluído') + '</span></button>';
+    var help = '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-help="' + escapeHtml(order.id) + '"><span>Preciso de ajuda</span></button>';
+    if (dispute) return '';
+    if (state.completion) return help;
+    return '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-complete="' + escapeHtml(order.id) + '"' + (state.openCharge ? ' disabled title="Há uma cobrança em aberto"' : '') + '><span>' + (state.openCharge ? 'Cobrança em aberto' : 'Marcar como concluído') + '</span></button>' + help;
   }
 
   // "Aguardando você": pedidos em que o próximo passo é de quem está olhando.
@@ -1005,11 +1007,54 @@
     return Promise.resolve(null);
   }
 
+  function chatPaths(orderId) {
+    var openChat = function () { window.DokeNavigate?.('mensagens.html?order=' + encodeURIComponent(orderId)); };
+    return {
+      talk: openChat,
+      adjust: function () {
+        window.sessionStorage.setItem('kontrat:pedir-ajuste', String(orderId));
+        openChat();
+      }
+    };
+  }
+
+  // O profissional pede ajuda por um chamado de suporte: não mexe no pagamento nem abre contestação.
+  function requestProfessionalHelp(orderId, trigger) {
+    var order = getOrderForTransition(orderId);
+    var orderTitle = String(order?.serviceTitle || order?.title || '').trim();
+    var ticket = null;
+    window.DokeIssueReportDialog?.request({
+      trigger: trigger,
+      role: 'professional',
+      orderTitle: orderTitle,
+      title: 'Pedir ajuda à Kontrat',
+      text: 'Conte o que aconteceu. A resposta chega na página de Ajuda. O pagamento não muda.',
+      submitLabel: 'Pedir ajuda',
+      paths: chatPaths(orderId),
+      onSubmit: async function (report) {
+        ticket = await Doke.services.support.createTicket({
+          category: 'orders',
+          subject: ('Ajuda ao profissional: ' + (orderTitle || 'pedido')).slice(0, 120),
+          message: report.reason + '\n\nPedido: ' + orderId
+        });
+      }
+    }).then(function (report) {
+      if (report) window.DokeDialog.alert('Pedido de ajuda enviado. Protocolo ' + ticket.protocol + '. Acompanhe a resposta em Ajuda.');
+    });
+  }
+
   document.addEventListener('click', function (event) {
     var rejectButton = event.target && event.target.closest && event.target.closest('[data-order-reject-proposal]');
     var completeButton = event.target && event.target.closest && event.target.closest('[data-order-complete]');
     var reviewButton = event.target && event.target.closest && event.target.closest('[data-order-review]');
     var problemButton = event.target && event.target.closest && event.target.closest('[data-order-problem]');
+    var helpButton = event.target && event.target.closest && event.target.closest('[data-order-help]');
+    if (helpButton) {
+      event.preventDefault();
+      event.stopPropagation();
+      requestProfessionalHelp(helpButton.dataset.orderHelp, helpButton);
+      return;
+    }
     if (problemButton) {
       event.preventDefault();
       event.stopPropagation();
@@ -1017,7 +1062,9 @@
       window.DokeIssueReportDialog?.request({
         trigger: problemButton,
         beforeCompletion: true,
-        title: 'Informar um problema',
+        title: 'Pedir ajuda à Kontrat',
+        submitLabel: 'Pedir ajuda',
+        paths: chatPaths(problemId),
         onSubmit: function (report) {
           return Doke.services.wallet.openDispute({ orderId: problemId, reason: report.reason, reasonCode: report.reasonCode });
         }
