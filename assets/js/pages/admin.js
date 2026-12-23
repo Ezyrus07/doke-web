@@ -533,7 +533,14 @@
     }
   }
 
-  function renderDispute(dispute, order, total) {
+  // Histórico do profissional: reembolsos por serviço que não aconteceu (o critério é o da avaliação).
+  function missedServices(disputes, professionalId) {
+    return professionalId ? disputes.filter(function (item) {
+      return item.professionalId === professionalId && ['refunded', 'reembolsado'].indexOf(item.status) >= 0 && window.DokeReview.serviceDidNotHappen(item);
+    }).length : 0;
+  }
+
+  function renderDispute(dispute, order, total, missed) {
     var title = clean(dispute.orderTitle) || clean(order && order.title) || clean(dispute.serviceTitle) || 'Pedido em análise';
     var peer = clean(dispute.clientName) || clean(order && (order.clientName || order.customerName)) || 'Nome indisponível';
     var pro = clean(dispute.professionalName) || clean(order && (order.professionalName || order.companyName)) || 'Nome indisponível';
@@ -564,6 +571,7 @@
         '<dl class="admin-dispute__facts">',
           '<div><dt>Cliente</dt><dd>' + disputeParticipant(peer, dispute.clientAvatarUrl) + '</dd></div>',
           '<div><dt>Profissional</dt><dd>' + disputeParticipant(pro, dispute.professionalAvatarUrl) + '</dd></div>',
+          missed ? '<div><dt>Serviços não feitos</dt><dd>' + missed + (missed === 1 ? ' reembolso' : ' reembolsos') + '</dd></div>' : '',
           '<div><dt>' + (amounts ? 'Valor pago' : 'Valor associado') + '</dt><dd>' + escapeHtml(amount) + '</dd></div>',
           finance,
           '<div><dt>Atualizado</dt><dd>' + escapeHtml(formatDate(dispute.updatedAt || dispute.createdAt)) + '</dd></div>',
@@ -613,7 +621,7 @@
       ]);
     });
     list.innerHTML = filtered.length
-      ? filtered.map(function (dispute) { return renderDispute(dispute, orderByDispute(dispute, orders), disputeTotal(dispute, transactions)); }).join('')
+      ? filtered.map(function (dispute) { return renderDispute(dispute, orderByDispute(dispute, orders), disputeTotal(dispute, transactions), missedServices(disputes, dispute.professionalId)); }).join('')
       : empty('Nenhuma contestação encontrada para este filtro.');
   }
 

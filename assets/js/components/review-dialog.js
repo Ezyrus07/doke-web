@@ -20,17 +20,28 @@
     return found.flat();
   };
 
-  // Nota do cliente de cada pedido: Map referência -> número.
+  // Serviço que não aconteceu não tem o que avaliar (mesmo critério da política no banco).
+  const NOT_ALLOWED = -1;
+  const serviceDidNotHappen = (dispute) => dispute.reason === 'Serviço não realizado' || (dispute.description || dispute.reasonCode) === 'professional_absent';
+  const blockedOrders = async (ids) => {
+    const { data, error } = await client().from('payment_disputes').select('order_id,reason,description').eq('status', 'refunded').in('order_id', ids);
+    if (error) throw error;
+    return new Set((data || []).filter(serviceDidNotHappen).map((dispute) => dispute.order_id));
+  };
+
+  // Nota do cliente de cada pedido: Map referência -> número (NOT_ALLOWED: não dá para avaliar).
   const load = async (orderRefs) => {
     const refs = (orderRefs || []).filter(Boolean).map(String);
     if (!client() || !refs.length) return new Map();
     const orders = await findOrders(refs);
     if (!orders.length) return new Map();
-    const { data, error } = await client().from('reviews').select('order_id,reviewer_id,rating').in('order_id', orders.map((order) => order.id));
+    const ids = orders.map((order) => order.id);
+    const [{ data, error }, blocked] = await Promise.all([client().from('reviews').select('order_id,reviewer_id,rating').in('order_id', ids), blockedOrders(ids)]);
     if (error) throw error;
     return new Map(orders.flatMap((order) => {
       const review = (data || []).find((item) => item.order_id === order.id && item.reviewer_id === order.client_id);
-      return review ? [[order.ref, review.rating]] : [];
+      if (review) return [[order.ref, review.rating]];
+      return blocked.has(order.id) ? [[order.ref, NOT_ALLOWED]] : [];
     }));
   };
 
@@ -90,6 +101,12 @@
   // Abre a janela, grava e confirma na tela. Resolve com { rating, orderId } ou null se a pessoa fechar.
   const ask = async (orderRef, { administrative = false } = {}) => {
     if (!window.DokeChatDialog || !client()) return null;
+    // Um botão antigo na tela não pode levar a três etapas que o banco vai recusar no fim.
+    const current = (await load([orderRef]).catch(() => new Map())).get(String(orderRef));
+    if (current === NOT_ALLOWED) {
+      await window.DokeChatDialog.open({ title: 'Avaliação indisponível', confirmText: 'Fechar', cancelText: '', bodyHtml: '<p class="doke-chat-dialog__empty">Este pedido foi reembolsado porque o serviço não aconteceu.</p>' });
+      return null;
+    }
     const rating = await window.DokeChatDialog.open({
       title: administrative ? 'Como foi sua experiência?' : 'Como foi o serviço?',
       confirmText: 'Continuar',
@@ -153,5 +170,5 @@
     return sent;
   };
 
-  window.DokeReview = Object.freeze({ load, ask, starsText, SKILLS });
+  window.DokeReview = Object.freeze({ load, ask, starsText, serviceDidNotHappen, SKILLS });
 })();

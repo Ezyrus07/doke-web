@@ -17,5 +17,5 @@ const transactions = [
 assert.strictEqual(disputeTotal({ orderId: 'a' }, transactions), 250);
 assert.strictEqual(disputeTotal({ orderId: 'c' }, transactions), 0);
 assert.strictEqual(disputeTotal({}, transactions), 0);
-assert.ok(source.includes('disputeTotal(dispute, transactions)); }).join'), 'a lista não usa o total');
+assert.ok(source.includes('disputeTotal(dispute, transactions), '), 'a lista não usa o total');
 console.log('[admin-dispute-total] ok');
