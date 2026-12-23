@@ -105,6 +105,8 @@ const read = () => {
     const keyboard = { height: Math.round(height * 0.5), top: 90 };
     const limit = keyboard.top + keyboard.height;
     await page.locator('.doke-chat-composer__input:visible').focus();
+    // O iPhone só deixa a página parada se o campo começar invisível; o efeito em si só existe no aparelho.
+    check(await page.locator('.doke-chat-composer__input:visible').evaluate((node) => getComputedStyle(node).animationName) === 'doke-chat-field-focus', `${name}: o campo não começa invisível ao receber o toque`);
     await page.evaluate((next) => window.__keyboard(next), keyboard);
     await page.waitForTimeout(300);
     const open = await page.evaluate(read);

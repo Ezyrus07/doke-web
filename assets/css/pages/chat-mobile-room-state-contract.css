@@ -368,6 +368,19 @@
   }
 }
 
+/* Ao tocar no campo, o iPhone arrasta a página para mostrá-lo. Ele não arrasta o que está invisível,
+   então o campo some por um instante; a conversa já se ajusta sozinha acima do teclado. */
+@media (max-width: 560px) {
+  html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .doke-chat-composer__input:focus {
+    animation: doke-chat-field-focus 0.01s;
+  }
+}
+
+@keyframes doke-chat-field-focus {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 /* Enquanto se digita, o resumo do pedido sai da frente das mensagens. */
 @media (max-width: 560px) {
   html[data-doke-typing] body[data-page="mensagens"] .messages-thread__body > .messages-order-card {
