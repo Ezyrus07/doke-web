@@ -32,8 +32,8 @@
 /* Root/backdrop --------------------------------------------------------- */
 :where(.doke-overlay:not([hidden]), .doke-action-modal:not([hidden]), .wallet-modal:not([hidden]), .news-detail-modal:not([hidden]), .payment-submit-state:not([hidden]), .payment-finish-modal:not([hidden]), .pro-review-success:not([hidden]), .post-service-submit-state:not([hidden])) {
   position: fixed;
-  inset: var(--doke-dialog-top, 0px) 0 auto;
-  block-size: var(--doke-dialog-height, 100%);
+  inset: var(--doke-visible-top, 0px) 0 auto;
+  block-size: var(--doke-visible-height, 100%);
   display: grid;
   place-items: center;
   padding: max(18px, env(safe-area-inset-top)) clamp(18px, 3vw, 32px) max(18px, env(safe-area-inset-bottom));
@@ -54,10 +54,10 @@
 
 :where(dialog.doke-native-overlay[open], dialog.charge-modal[open], dialog.address-modal[open], dialog.budget-success-modal[open]) {
   position: fixed;
-  inset: var(--doke-dialog-top, 0px) 0 auto;
+  inset: var(--doke-visible-top, 0px) 0 auto;
   width: 100vw;
   max-width: none;
-  height: var(--doke-dialog-height, 100dvh);
+  height: var(--doke-visible-height, 100dvh);
   max-height: none;
   display: grid;
   place-items: center;
@@ -90,7 +90,7 @@
   z-index: 1;
   width: min(calc(100vw - 48px), var(--doke-modal-visual-width, var(--doke-modal-visual-compact)));
   max-width: var(--doke-modal-visual-width, var(--doke-modal-visual-compact));
-  max-height: calc(var(--doke-dialog-height, 100dvh) - 48px);
+  max-height: calc(var(--doke-visible-height, 100dvh) - 48px);
   grid-template-rows: auto minmax(0, 1fr) auto;
   padding: 0;
   overflow: hidden;
@@ -601,7 +601,7 @@
   .doke-modal-surface.doke-financial-modal__surface {
     width: min(calc(100vw - 24px), var(--doke-modal-visual-width, 520px));
     max-width: calc(100vw - 24px);
-    max-height: calc(var(--doke-dialog-height, 100dvh) - 24px);
+    max-height: calc(var(--doke-visible-height, 100dvh) - 24px);
     border-radius: var(--doke-modal-visual-radius-mobile);
   }
 
@@ -717,7 +717,7 @@
 
 .doke-modal-surface.doke-modal-surface--scroll {
   display: grid;
-  max-height: calc(var(--doke-dialog-height, 100dvh) - 2 * max(14px, env(safe-area-inset-top), env(safe-area-inset-bottom)));
+  max-height: calc(var(--doke-visible-height, 100dvh) - 2 * max(14px, env(safe-area-inset-top), env(safe-area-inset-bottom)));
 }
 
 .doke-modal-surface--form > :is(.budget-grid, .wallet-bank-modal__grid, .doke-action-modal__grid),
@@ -839,7 +839,7 @@
     width: min(100%, var(--doke-modal-mobile-width, 408px));
     max-width: calc(100vw - 28px);
     height: auto;
-    max-height: calc(var(--doke-dialog-height, 100dvh) - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    max-height: calc(var(--doke-visible-height, 100dvh) - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     border-radius: var(--doke-modal-visual-radius-mobile, var(--radius-lg));
     overflow: hidden;
   }

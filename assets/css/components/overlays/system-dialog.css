@@ -6,8 +6,8 @@
 
 .doke-system-dialog {
   position: fixed;
-  inset: var(--doke-dialog-top, 0px) 0 auto;
-  block-size: var(--doke-dialog-height, 100%);
+  inset: var(--doke-visible-top, 0px) 0 auto;
+  block-size: var(--doke-visible-height, 100%);
   box-sizing: border-box;
   z-index: 1400;
   display: grid;
@@ -37,7 +37,7 @@
   gap: var(--space-3);
   box-sizing: border-box;
   inline-size: min(100%, var(--doke-system-dialog-width, 420px));
-  max-block-size: calc(var(--doke-dialog-height, 100dvh) - 24px);
+  max-block-size: calc(var(--doke-visible-height, 100dvh) - 24px);
   overflow-y: auto;
   padding: var(--space-4);
   border-radius: var(--doke-radius-modal);
@@ -203,8 +203,8 @@ dialog.doke-system-dialog.doke-system-dialog--side {
   display: flex;
   flex-direction: column;
   inline-size: min(100%, 460px);
-  block-size: var(--doke-dialog-height, 100dvh);
-  max-block-size: var(--doke-dialog-height, 100dvh);
+  block-size: var(--doke-visible-height, 100dvh);
+  max-block-size: var(--doke-visible-height, 100dvh);
   overflow: hidden;
   border-radius: var(--doke-radius-modal) 0 0 var(--doke-radius-modal);
 }

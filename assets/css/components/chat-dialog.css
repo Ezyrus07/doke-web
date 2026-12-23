@@ -3,8 +3,8 @@
 
 .doke-chat-dialog {
   position: fixed;
-  inset: var(--doke-dialog-top, 0px) 0 auto;
-  block-size: var(--doke-dialog-height, 100%);
+  inset: var(--doke-visible-top, 0px) 0 auto;
+  block-size: var(--doke-visible-height, 100%);
   box-sizing: border-box;
   z-index: 2700;
   display: grid;
@@ -326,7 +326,7 @@
 .doke-chat-dialog__list {
   display: grid;
   gap: 8px;
-  max-block-size: min(480px, calc(var(--doke-dialog-height, 100dvh) - 180px));
+  max-block-size: min(480px, calc(var(--doke-visible-height, 100dvh) - 180px));
   overflow: auto;
 }
 

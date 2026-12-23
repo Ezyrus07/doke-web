@@ -56,15 +56,20 @@
 
   html.chat-room-mobile-open body[data-page="mensagens"] .messages-app.messages-app--thread-open,
   html.chat-room-mobile-open body[data-page="comunidade-interna"] .community-room-layout[data-mobile-view="thread"] {
+    /* Presa à área visível: o teclado do iPhone cobre a página e a rola sem devolvê-la. */
+    position: fixed;
+    inset: var(--doke-visible-top, 0px) 0 auto;
+    z-index: 60;
+    margin: 0;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
     inline-size: 100%;
     width: 100%;
-    block-size: 100dvh;
-    height: 100dvh;
-    min-block-size: 100dvh;
-    min-height: 100dvh;
+    block-size: var(--doke-visible-height, 100dvh);
+    height: var(--doke-visible-height, 100dvh);
+    min-block-size: 0;
+    min-height: 0;
     border: 0;
     border-radius: 0;
     box-shadow: none;
@@ -85,8 +90,8 @@
     row-gap: 0;
     inline-size: 100%;
     width: 100%;
-    block-size: 100dvh;
-    height: 100dvh;
+    block-size: 100%;
+    height: 100%;
     min-block-size: 0;
     min-height: 0;
     border: 0;
@@ -363,5 +368,12 @@
   html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-composer__field, .community-room-composer__field) {
     border-color: transparent;
     box-shadow: none;
+  }
+}
+
+/* Enquanto se digita, o resumo do pedido sai da frente das mensagens. */
+@media (max-width: 560px) {
+  html[data-doke-typing] body[data-page="mensagens"] .messages-thread__body > .messages-order-card {
+    display: none;
   }
 }

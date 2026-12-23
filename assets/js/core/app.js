@@ -1,17 +1,22 @@
 /* Global shell interactions: sidebar, theme, auth avatar/profile menu and internal routing. */
-// Com o teclado do celular aberto, a página não encolhe: as janelas usam o espaço que sobrou acima dele.
+// Com o teclado do celular aberto, a página não encolhe: janelas e conversas usam o espaço que sobrou acima dele.
 if (window.visualViewport) {
   const view = window.visualViewport;
   const syncVisibleArea = () => {
     const style = document.documentElement.style;
     const typing = view.scale < 1.05 && window.innerHeight - view.height > 120;
-    if (!typing) {
-      style.removeProperty('--doke-dialog-height');
-      style.removeProperty('--doke-dialog-top');
-      return;
+    // Quem estava no fim da conversa continua vendo as últimas mensagens.
+    const atEnd = Array.from(document.querySelectorAll('.messages-thread__body, .community-room-thread__body'))
+      .filter((list) => list.scrollHeight - list.scrollTop - list.clientHeight < 80);
+    document.documentElement.toggleAttribute('data-doke-typing', typing);
+    if (typing) {
+      style.setProperty('--doke-visible-height', Math.round(view.height) + 'px');
+      style.setProperty('--doke-visible-top', Math.round(view.offsetTop) + 'px');
+    } else {
+      style.removeProperty('--doke-visible-height');
+      style.removeProperty('--doke-visible-top');
     }
-    style.setProperty('--doke-dialog-height', Math.round(view.height) + 'px');
-    style.setProperty('--doke-dialog-top', Math.round(view.offsetTop) + 'px');
+    atEnd.forEach((list) => { list.scrollTop = list.scrollHeight; });
   };
   view.addEventListener('resize', syncVisibleArea, { passive: true });
   view.addEventListener('scroll', syncVisibleArea, { passive: true });
@@ -19,7 +24,7 @@ if (window.visualViewport) {
 // Ajuste de foto e capa: vale em qualquer página, também depois da navegação interna.
 if (!document.querySelector('script[src*="components/image-crop.js"]')) {
   const cropScript = document.createElement('script');
-  cropScript.src = 'assets/js/components/image-crop.js?v=20261223-modais-v1';
+  cropScript.src = 'assets/js/components/image-crop.js?v=20261223-conversa-v1';
   document.head.appendChild(cropScript);
 }
 // Salvamento automático de orçamento e de edição de perfil.
@@ -1040,12 +1045,12 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/search-results.js?v=20261220-home-v1"
   ],
   "/pedidos.html": ["assets/js/pages/pedidos.js"],
-  "/mensagens.html": ["assets/js/components/chat-composer-tools.js?v=20261219-mais-v1", "assets/js/pages/mensagens.js?v=20261223-percurso-v1"],
+  "/mensagens.html": ["assets/js/components/chat-composer-tools.js?v=20261219-mais-v1", "assets/js/pages/mensagens.js?v=20261223-conversa-v1"],
   "/notificacoes.html": ["assets/js/pages/notificacoes.js"],
   "/novidades.html": ["assets/js/components/platform-news.js?v=20261219-novidades-v1", "assets/js/pages/novidades.js?v=20261219-novidades-v1"],
-  "/ajuda.html": ["assets/js/ui/system-dialog.js?v=20261223-modais-v1", "assets/js/components/support-tickets.js?v=20261219-aviso-v1", "assets/js/pages/ajuda.js?v=20261219-ajuda-v3"],
+  "/ajuda.html": ["assets/js/ui/system-dialog.js?v=20261223-conversa-v1", "assets/js/components/support-tickets.js?v=20261219-aviso-v1", "assets/js/pages/ajuda.js?v=20261219-ajuda-v3"],
   "/carteira.html": ["assets/js/pages/carteira.js?v=20261214-marca-v2"],
-  "/admin.html": ["assets/js/ui/admin-view-tabs.js?v=20261219-abas-v1", "assets/js/ui/system-dialog.js?v=20261223-modais-v1", "assets/js/pages/admin-publication-reports.js?v=20261219-abas-v1", "assets/js/components/support-tickets.js?v=20261219-aviso-v1", "assets/js/pages/admin-support-tickets.js?v=20261219-aviso-v1", "assets/js/pages/admin.js?v=20261217-tres-visuais-v1", "assets/js/components/doke-lite-select.js?v=20261219-avisos-v2", "assets/js/components/platform-news.js?v=20261219-novidades-v1", "assets/js/pages/admin-news.js?v=20261219-novidades-v1", "assets/js/components/media-lightbox.js?v=20261220-janela-v3", "assets/js/pages/admin-certificates.js?v=20261220-certificados-v1"],
+  "/admin.html": ["assets/js/ui/admin-view-tabs.js?v=20261219-abas-v1", "assets/js/ui/system-dialog.js?v=20261223-conversa-v1", "assets/js/pages/admin-publication-reports.js?v=20261219-abas-v1", "assets/js/components/support-tickets.js?v=20261219-aviso-v1", "assets/js/pages/admin-support-tickets.js?v=20261219-aviso-v1", "assets/js/pages/admin.js?v=20261217-tres-visuais-v1", "assets/js/components/doke-lite-select.js?v=20261219-avisos-v2", "assets/js/components/platform-news.js?v=20261219-novidades-v1", "assets/js/pages/admin-news.js?v=20261219-novidades-v1", "assets/js/components/media-lightbox.js?v=20261220-janela-v3", "assets/js/pages/admin-certificates.js?v=20261220-certificados-v1"],
   "/admin-pedidos-operacao.html": ["assets/js/repositories/order-event-operations-repository.js", "assets/js/ui/admin-view-tabs.js?v=20261219-abas-v1", "assets/js/pages/admin-order-operations.js?v=20261214-marca-v2"],
   "/comunidade.html": ["assets/js/components/chat-composer-tools.js?v=20261219-mais-v1", "assets/js/components/chat-dialog.js?v=20261219-editar-v1", "assets/js/components/chat-audio-player.js?v=20261213-audio-button-v1", "assets/js/components/media-lightbox.js?v=20261220-janela-v3", "assets/js/components/chat-message-menu.js?v=20261219-menu-reagir-v1", "assets/js/pages/comunidade.js?v=20261217-comunidades-v163"],
   "/comunidade-interna.html": ["assets/js/pages/comunidade-interna.js?v=20261214-marca-v2"],

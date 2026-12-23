@@ -96,7 +96,7 @@ html:has(.budget-wizard-dialog[open]), body:has(.budget-wizard-dialog[open]) { o
 .budget-wizard-dialog .budget-wizard-surface :is(input, select, textarea, button):focus-visible { outline:2px solid var(--color-primary,#2a5f90); outline-offset:2px; }
 @media (min-width:561px) { .budget-wizard__step [data-budget-custom-question-list] { grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:var(--space-4,16px); } .budget-wizard__step [data-budget-custom-question-list] > :has(textarea) { grid-column:1 / -1; } }
 @media (max-width:560px) {
- .budget-wizard-dialog[open] { width:100%; height:var(--doke-dialog-height, 100dvh); max-height:none; margin:0; padding:0; border-radius:0; }
+ .budget-wizard-dialog[open] { width:100%; height:var(--doke-visible-height, 100dvh); max-height:none; margin:0; padding:0; border-radius:0; }
  .budget-wizard-dialog[open] .budget-wizard-surface { --doke-modal-visual-radius:0; --doke-modal-visual-radius-mobile:0; width:100%; max-width:none; height:100%; max-height:100%; border-radius:0; }
  .budget-wizard-dialog .doke-modal-header { padding-block-start:max(18px,env(safe-area-inset-top)); }
  .budget-wizard-dialog .doke-modal-actions { padding-block-end:max(16px,env(safe-area-inset-bottom)); }
@@ -118,7 +118,7 @@ html:has(.budget-wizard-dialog[open]), body:has(.budget-wizard-dialog[open]) { o
 .budget-wizard__review dt, .budget-review-answers__item > span { color:var(--doke-modal-visual-muted); font-size:.875rem; }
 
 /* Budget confirmation: shared modal contract, local feedback composition. */
-.budget-success-modal[open] .budget-success-modal__dialog.doke-modal-surface { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto; width:min(520px,calc(100vw - 32px)); max-width:100%; max-height:calc(var(--doke-dialog-height, 100dvh) - 32px); }
+.budget-success-modal[open] .budget-success-modal__dialog.doke-modal-surface { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto; width:min(520px,calc(100vw - 32px)); max-width:100%; max-height:calc(var(--doke-visible-height, 100dvh) - 32px); }
 .budget-success-modal .budget-success__header.doke-modal-header { display:grid; justify-items:center; align-content:start; gap:12px; padding:36px clamp(24px,5vw,40px) 22px; text-align:center; }
 .budget-success-modal .budget-success__header.doke-modal-header .doke-modal-title { font-size:clamp(1.35rem,3vw,1.8rem); line-height:1.2; text-align:center; margin:0; }
 .budget-success-modal .budget-success__header.doke-modal-header .doke-modal-description { text-align:center; margin:0; font-size:.95rem; line-height:1.55; font-weight:500; overflow-wrap:anywhere; }
