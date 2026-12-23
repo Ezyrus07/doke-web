@@ -146,6 +146,24 @@ begin
   end;
   reset role;
 
+  -- Reabrir devolve o mesmo atendimento, e ele não ocupa o limite de cinco chamados.
+  perform set_config('request.jwt.claim.sub', administrator::text, true);
+  set local role authenticated;
+  if public.open_dispute_support_ticket(dispute_id, 'professional') is distinct from seller_ticket
+    or public.get_support_ticket(seller_ticket)->>'status' = 'closed' then
+    raise exception 'closed dispute ticket was not reopened';
+  end if;
+  perform set_config('request.jwt.claim.sub', buyer::text, true);
+  for attempt in 1..5 loop
+    perform public.open_support_ticket('other', 'Chamado comum', 'Mensagem de teste');
+  end loop;
+  begin
+    perform public.open_support_ticket('other', 'Sexto chamado', 'Mensagem de teste');
+    raise exception 'common ticket limit was not enforced';
+  exception when program_limit_exceeded then null;
+  end;
+  reset role;
+
   buyer_notice := 'ajuda.html?chamado=' || buyer_ticket;
   if (select count(*) from public.notifications n where n.target_url = buyer_notice
       and n.user_id = buyer and n.type = 'support_reply') <> 1
