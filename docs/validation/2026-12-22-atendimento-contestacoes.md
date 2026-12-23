@@ -1,20 +1,43 @@
 # Atendimento oficial de contestações
 
-A base local desta etapa é `bc974dd86521404ac0992cb902c1379430bae442`. O último SHA informado como publicado é `f8b77252173a94d3511046e94b0a12857dc31094`. A referência remota de desenvolvimento já apontava para a consolidação ao iniciar este lote.
+A base local é `bc974dd86521404ac0992cb902c1379430bae442`. O último SHA informado como publicado em staging é `f8b77252173a94d3511046e94b0a12857dc31094`. A referência remota de desenvolvimento já apontava para a consolidação quando este lote começou.
 
-## Comunicação privada
+## Entregas
 
-O Admin abre o chamado do cliente ou do profissional no cartão da contestação. A página Ajuda usa o mesmo diálogo e a mesma lista de chamados. As respostas e notificações continuam passando pelos RPCs autenticados de Suporte. A relação por contestação e papel é única. Cada participante vê o seu atendimento, inclusive quando a parte contrária trabalha no suporte. A equipe de suporte acompanha os atendimentos sem acesso à decisão financeira. A conversa original do pedido segue no seu canal.
+| Commit funcional | Escopo |
+| --- | --- |
+| `eca9369a` | Comunicação privada. O Admin pode abrir um chamado por participante e contestação. Cada destinatário pode responder em Ajuda, com persistência e notificações pelo Suporte existente. |
+| `3446b451` | Centralização. O painel mostra os atendimentos vinculados, nomes, avatares disponíveis e o histórico de propostas na janela do pedido. Os contextos de conversa original, comprovantes, relatos, evidências e decisões foram mantidos. |
+| `5ec4d968` | Ciclo de mediação. A equipe pode solicitar informações, acompanhar a resposta, encerrar o chamado e registrar anotações internas na contestação. |
 
-Arquivos desta etapa
+## Autoridades e contratos
 
-- `admin.html` e `assets/js/pages/admin.js` ligam o caso às ações de atendimento.
-- `ajuda.html` e `assets/js/components/support-tickets.js` reutilizam o diálogo e identificam as mensagens da Equipe Kontrat.
-- `supabase/migrations/20261222140000_dispute_support_threads.sql` define o vínculo e aplica a mesma autorização à fila, ao conteúdo, às mudanças e aos anexos.
-- `supabase/tests/093_dispute_support_threads_validation.sql` cobre criação, reaproveitamento, leitura, resposta, avisos, isolamento, suporte e preservação dos estados do pedido e da contestação.
+- `admin.html`, `ajuda.html`, `assets/js/pages/admin.js` e `assets/js/components/support-tickets.js` reutilizam os diálogos, botões, campos, lista de chamados e avisos existentes. Ações e campos novos são a mudança visual esperada. Nenhum stylesheet novo foi adicionado.
+- `backend/modules/orders/orders-service.js` e `backend/modules/wallet/wallet-service.js` projetam os dados de proposta e perfil no contexto de leitura que já exige administrador ativo. A escolha da proposta vigente reaproveita a regra de Pedidos e o motivo da recusa fica no histórico.
+- O banco deriva o destinatário do caso. Somente administradores ativos que não sejam partes podem abrir atendimentos oficiais. O suporte ativo pode acompanhar e mediar. A regra do chamado exclui a contraparte inclusive se ela tiver cargo de equipe. Moderação continua com o acesso preexistente a chamados gerais.
+- Cada pedido de informação reaproveita a gravação e o aviso normais. O estado da mediação é calculado por chamado. Uma resposta devolve a conversa para análise, e o encerramento vale apenas para o atendimento. A anotação interna usa uma tabela fechada, sem acesso direto para papéis autenticados. Somente a equipe autorizada no caso pode consultá-la.
+- A decisão de reembolso ou liberação permanece sob o comando financeiro preexistente, reservado à administração ativa. Backend e banco mantêm as mesmas regras de retenção, decisão, evidências e idempotência. O lote não adiciona credenciais nem habilita acesso global de serviço.
 
-## Validação e continuidade
+## Validação local
 
-A migration foi aplicada ao banco descartável `kontrat_mediacao_local_20261222`. O teste SQL passou dentro de uma transação revertida, usando papéis reais da aplicação. Sintaxe JavaScript e integridade do diff foram conferidas. A revisão com navegador e autenticação real ainda está pendente.
+- `supabase/tests/097_dispute_support_threads_validation.sql` executado em transação revertida no Supabase descartável `kontrat_mediacao_local_20261222`. Cobriu vínculo único, destinatários, leitura, respostas, estados, anotações, notificação, encerramento e isolamento.
+- Chromium com Auth, PostgREST, runtime e gateway locais. Admin, cliente e profissional foram autenticados. Os atendimentos foram abertos pelo painel, perguntas chegaram aos dois participantes, as respostas permaneceram após recarregar e foram abertas de novo no caso. As anotações internas não aparecem no atendimento do participante.
+- Reembolso e liberação com PIX simulado, antes e depois da solicitação de conclusão. As duas decisões passaram pelo botão do Admin e registraram saldo, histórico e avisos. O comando financeiro recusou cliente e suporte. A avaliação após reembolso permaneceu disponível uma vez, para o participante previsto.
+- Os contratos anteriores de abertura de chamado, encerramento e notificações do Suporte também passaram no mesmo banco. A matriz de domínios foi recalculada e validada.
+- A janela de atendimentos e anotações ficou dentro da área visível e manteve a ação de registrar nos tamanhos 1366×768, 820×1180 e 390×844. Esse teste verificou o layout da janela no Chromium.
+- A projeção da proposta vigente passou com versões mais novas recusadas ou canceladas. Também passaram sintaxe e integridade do diff.
+- O ambiente local não oferece algumas funções antigas de moderação e autoatendimento. Os 404 correspondentes estão nos logs e não bloquearam os testes de mediação.
 
-Próximas etapas do mesmo lote incluem resumo de atendimentos e propostas no caso, estados próprios, pedidos de informação e anotações internas. O refinamento visual deve continuar no modal existente com os componentes do laboratório. A reversão operacional após uso é desativar as entradas de criação e manter os vínculos, controles de acesso e mensagens registrados. Nenhuma migration remota foi aplicada.
+## Migrations e reversão
+
+Aplicar estritamente nesta ordem, após reconciliar presença e definições no destino e receber autorização
+
+1. `20261222140000_dispute_support_threads.sql` depende das tabelas de contestações, chamados, notificações, RPCs de Suporte e autorização de anexos já existentes. Cria o vínculo e preserva a ACL dos chamados gerais. É o passo que precisa de maior atenção em regressão de permissões.
+2. `20261222143000_dispute_support_context.sql` depende da primeira e expõe os chamados vinculados à equipe autorizada. Seu risco principal é uma interface nova apontar para o RPC antes da aplicação.
+3. `20261222150000_dispute_support_lifecycle.sql` depende da segunda e acrescenta estados, pedidos de informação e armazenamento de anotações. Publicar a interface depois das três migrations.
+
+Se a interface precisar ser revertida, restaurar primeiro o deployment anterior e desabilitar a criação de novos atendimentos oficiais. Havendo dados criados, preservar tabelas, relações e funções de autorização. Restaurar as permissões antigas dos chamados sobre os dados já criados excluiria a proteção específica contra a contraparte. Nenhuma publicação ou migration remota foi executada para este lote.
+
+## Continuidade para o Claude
+
+O refinamento visual cabe ao painel de contestação, ao diálogo de atendimento e ao formulário de anotações existentes. Use os componentes e tokens do laboratório. Valide espaçamento, avatares, cabeçalhos, estados vazios, foco ao abrir/fechar e legibilidade em desktop, tablet e celular. O Safari em iPad físico e a homologação hospedada permanecem pendentes.
