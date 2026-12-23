@@ -538,6 +538,21 @@ body[data-page="comunidade-interna"] > .app-shell > .page > .chat-list-app-heade
   }
 }
 
+/* Conversa aberta no celular: presa à área visível. O teclado do iPhone rola a página e ela não volta sozinha. */
+@media (max-width: 760px) {
+  body[data-page="mensagens"] .messages-app.messages-app--thread-open {
+    position: fixed;
+    inset: var(--messages-viewport-top, 0px) 0 auto 0;
+    z-index: 60;
+    block-size: var(--messages-viewport-height, 100dvh);
+    height: var(--messages-viewport-height, 100dvh);
+    min-height: 0;
+    max-height: none;
+    margin: 0;
+    overflow: hidden;
+  }
+}
+
 /* Chat compact page-mode contract v2.
    Authority consumed: layout/page-rail-authority.css + layout/header.css.
    Scope: only the list/canal states on tablet portrait. The conversation/thread
