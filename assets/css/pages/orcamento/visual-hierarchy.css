@@ -87,18 +87,12 @@ body[data-page="orcamento"] :is(.budget-triage, .budget-address-card, .budget-co
   transform: none;
 }
 
-/* Upload is a selectable drop target, so a functional border is retained. */
+/* A página só posiciona: borda, fundo e foco são do cartão de envio padrão. */
 body[data-page="orcamento"] .budget-upload {
-  border: 1px dashed var(--doke-selection-border);
-  background: #fff;
-  box-shadow: none;
-  transform: none;
-}
-body[data-page="orcamento"] .budget-upload:hover,
-body[data-page="orcamento"] .budget-upload:focus-within {
-  border-color: var(--doke-selection-border-hover);
-  background: var(--doke-flat-hover-bg);
-  box-shadow: none;
+  display: grid;
+  gap: 2px;
+  margin-block-start: 12px;
+  padding: 14px 18px;
 }
 
 body[data-page="orcamento"] :is(.budget-address-card__meta, .budget-review-note) {
