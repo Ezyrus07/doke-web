@@ -14,7 +14,7 @@ async function scene(browser, stubs) {
     window.calls = [];
     window.paidCount = 0;
     window.Doke = {
-      services: { orders: { getById: async () => ({ status: config.status || 'quoted', amountCents: 28000 }) } },
+      services: { orders: { getById: async () => ({ status: config.status || 'quoted', amountCents: 28000, budgetId: 'b1', proposalDecision: { budgetId: 'b1' } }) } },
       financeRepository: {
         loadPayments: async () => config.payments || [],
         loadCharges: async () => [],

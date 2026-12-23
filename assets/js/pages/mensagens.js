@@ -1591,6 +1591,7 @@
             </button>
           </div>
           <div class="messages-receipt-body doke-overlay__body doke-modal-body">
+            <svg class="doke-success-check" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" pathLength="1"></circle><path d="M20 33l8 8 17-18" pathLength="1"></path></svg>
             <dl class="messages-receipt-summary doke-modal-summary-card" aria-label="Dados do comprovante">
               <div><dt>Status</dt><dd data-receipt-status>Pagamento confirmado</dd></div>
               <div><dt>Valor pago</dt><dd data-receipt-amount>R$ 0,00</dd></div>

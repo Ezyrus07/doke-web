@@ -5,6 +5,12 @@ html:has(.budget-wizard-dialog[open]), body:has(.budget-wizard-dialog[open]) { o
 .budget-wizard-dialog[open] .budget-wizard-surface { --modal-footer-shadow: none; --doke-modal-visual-width: min(760px,calc(100vw - 32px)); display:grid; padding-inline:0; max-inline-size:var(--doke-modal-visual-detail); }
 .budget-wizard-dialog .budget-wizard-surface .doke-modal-header .doke-modal-title { font-size:clamp(1.35rem,3vw,1.8rem); }
 .budget-wizard-dialog .budget-wizard-surface .doke-modal-field { background:transparent; box-shadow:none; }
+/* As etapas numeradas já mostram onde a pessoa está: a barra repetiria a informação. */
+.budget-wizard-dialog .doke-guided-progress { display:none; }
+.budget-wizard-dialog .budget-wizard-surface .doke-modal-field > span:first-child { color:var(--doke-modal-visual-ink); font-size:1rem; }
+.budget-wizard-dialog .budget-wizard__description textarea { min-block-size:128px; }
+.budget-wizard__drop { display:grid; justify-items:center; gap:var(--space-1,4px); padding:var(--space-4,16px); text-align:center; color:var(--color-primary-strong); }
+.budget-wizard__drop small { color:var(--doke-modal-visual-muted); font-weight:400; }
 .budget-wizard-dialog .budget-wizard__body { align-content:start; gap:var(--space-4,16px); scrollbar-gutter:auto; }
 .budget-wizard-dialog .doke-guided-modal-content { gap:var(--space-4,16px); }
 .budget-wizard-dialog .budget-wizard__service { padding:var(--space-3,12px) var(--space-4,16px); border-radius:var(--radius-lg,12px); background:var(--doke-flat-hover-bg,#f4f7fa); }
@@ -148,8 +154,6 @@ html:has(.budget-wizard-dialog[open]), body:has(.budget-wizard-dialog[open]) { o
 .budget-success-modal .budget-success__header.doke-modal-header .doke-modal-title { font-size:clamp(1.35rem,3vw,1.8rem); line-height:1.2; text-align:center; margin:0; }
 .budget-success-modal .budget-success__header.doke-modal-header .doke-modal-description { text-align:center; margin:0; font-size:.95rem; line-height:1.55; font-weight:500; overflow-wrap:anywhere; }
 .budget-success-modal .budget-success__header .doke-modal-description b { color:var(--doke-modal-visual-ink); font-weight:700; }
-.budget-success-modal .budget-success__icon { display:grid; place-items:center; inline-size:64px; block-size:64px; border-radius:50%; background:var(--doke-modal-visual-success-bg,#e1f4ee); color:var(--pro-green-dark,#0d8f77); margin:0 0 4px; }
-.budget-success-modal .budget-success__icon svg { display:block; inline-size:34px; block-size:34px; fill:none; stroke:currentColor; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
 .budget-success-modal .budget-success__body.doke-modal-body { padding:0 clamp(24px,5vw,40px) 20px; min-height:0; overflow:auto; }
 .budget-success-modal .budget-success__summary.doke-modal-summary-card { display:grid; gap:var(--space-1,4px); padding:var(--space-3,12px) var(--space-4,16px); border:0; border-radius:var(--radius-lg,12px); background:var(--doke-flat-hover-bg,#f4f7fa); box-shadow:none; text-align:center; overflow-wrap:anywhere; }
 .budget-success-modal .budget-success__summary span { font-size:.875rem; color:var(--doke-modal-visual-muted); }

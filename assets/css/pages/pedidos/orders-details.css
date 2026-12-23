@@ -128,8 +128,8 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-row {
 }
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-row dt {
-  color: #8093aa;
-  font-size: var(--k-text-caption);
+  color: var(--color-text-muted);
+  font-size: var(--k-text-small);
   font-weight: var(--k-semibold);
   line-height: 1.25;
 }
@@ -144,9 +144,9 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-row dd {
   line-height: 1.45;
 }
 
-body:is(.orders-page-shell, .messages-page-shell) [data-detail-scope] {
+body:is(.orders-page-shell, .messages-page-shell) :is([data-detail-scope], [data-detail-materials]) {
   grid-column: 1 / -1;
-  white-space: pre-wrap;
+  white-space: pre-line;
 }
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-timeline {
@@ -390,9 +390,20 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-list {
 }
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-row {
-  grid-template-columns: 118px minmax(0, 1fr);
+  grid-template-columns: 136px minmax(0, 1fr);
   gap: 12px;
-  padding: 7px 0;
+  padding: var(--space-3) 0;
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-row[hidden] {
+  display: none;
+}
+
+/* O valor e a etapa são o que a pessoa procura primeiro. */
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-glance {
+  padding: var(--space-4);
+  border-radius: var(--k-radius-card);
+  background: var(--color-surface-muted);
 }
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-row + .orders-detail-row {
@@ -976,7 +987,7 @@ body.messages-page-shell .orders-detail-attachments {
 
 body.messages-page-shell .orders-detail-attachment {
   display: grid;
-  grid-template-columns: 50px minmax(0, 1fr) auto;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
   gap: 12px;
   align-items: center;
   min-width: 0;
@@ -996,8 +1007,8 @@ body.messages-page-shell a.orders-detail-attachment:hover {
 body.messages-page-shell .orders-detail-attachment__preview {
   display: grid;
   place-items: center;
-  width: 50px;
-  height: 50px;
+  width: 96px;
+  height: 96px;
   overflow: hidden;
   border-radius: 10px;
   background: var(--color-info-soft);

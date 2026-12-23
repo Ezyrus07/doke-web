@@ -146,7 +146,7 @@
         title: 'Avaliação enviada',
         confirmText: 'Fechar',
         cancelText: '',
-        bodyHtml: '<p class="doke-chat-dialog__done" role="status"><span aria-hidden="true">✓</span> Obrigado! Sua avaliação já está no perfil do profissional.</p>'
+        bodyHtml: '<svg class="doke-success-check" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" pathLength="1"></circle><path d="M20 33l8 8 17-18" pathLength="1"></path></svg><p class="doke-chat-dialog__done" role="status">Obrigado! Sua avaliação já está no perfil do profissional.</p>'
           + (sent.recommendFailed ? '<p class="doke-chat-dialog__empty" role="alert">A indicação aos vizinhos não foi registrada.</p>' : '')
       });
     }

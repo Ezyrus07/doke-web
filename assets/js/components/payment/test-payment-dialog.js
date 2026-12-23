@@ -31,22 +31,23 @@
       '<button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-payment-dialog-close aria-label="Fechar">' + close + '</button></header>',
       '<p class="doke-system-dialog__message" data-payment-dialog-service></p>',
       '<div data-payment-dialog-ready hidden>',
+      '<div class="doke-test-payment__total"><span class="doke-system-dialog__message">Você vai pagar</span>',
       '<strong class="doke-test-payment__amount" data-payment-dialog-amount></strong>',
-      '<p class="doke-system-dialog__message" data-payment-dialog-note></p>',
+      '<p class="doke-system-dialog__message" data-payment-dialog-note></p></div>',
       '<fieldset class="doke-test-payment__methods" data-payment-dialog-methods><legend class="sr-only">Forma de pagamento</legend>' + methods + '</fieldset>',
       '<div class="doke-test-payment__points" data-payment-dialog-points><span><strong id="test-payment-points">Usar pontos Kontrat</strong><small id="test-payment-points-note">Em breve</small></span>',
       '<label class="doke-switch"><input class="doke-switch__input" type="checkbox" disabled aria-labelledby="test-payment-points" aria-describedby="test-payment-points-note"><span class="doke-switch__track" aria-hidden="true"></span></label></div>',
       '</div>',
       '<div class="doke-test-payment__done" data-payment-dialog-done hidden>',
-      '<svg class="doke-test-payment__check" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" pathLength="1"></circle><path d="M20 33l8 8 17-18" pathLength="1"></path></svg>',
+      '<svg class="doke-success-check" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" pathLength="1"></circle><path d="M20 33l8 8 17-18" pathLength="1"></path></svg>',
       '<strong data-payment-dialog-done-title></strong>',
       '<span class="doke-test-payment__amount" data-payment-dialog-done-amount></span>',
       '<p class="doke-system-dialog__message" data-payment-dialog-done-detail></p>',
       '<p class="doke-system-dialog__message">O valor fica retido até você aprovar o serviço.</p>',
       '</div>',
       '<p class="doke-test-payment__status" data-payment-dialog-status role="status"></p>',
+      '<p class="doke-test-payment__safe" data-payment-dialog-terms><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span>O valor fica retido até você aprovar o serviço. Ao confirmar, você aceita os termos de pagamento.</span></p>',
       '<footer class="doke-system-dialog__actions"><button class="doke-btn doke-btn--primary" type="button" data-payment-dialog-action></button></footer>',
-      '<p class="doke-system-dialog__message" data-payment-dialog-terms>O valor fica retido até você aprovar o serviço. Ao confirmar, você aceita os termos de pagamento.</p>',
       '</section>'
     ].join('');
   }
@@ -186,7 +187,7 @@
       }
     }
 
-    find('service').textContent = [request.provider, request.service].filter(Boolean).join(' · ');
+    find('service').textContent = [request.provider, request.service].filter(Boolean).join('\n');
     root.addEventListener('click', function (event) {
       if (event.target.closest('[data-payment-dialog-close]')) close();
     });

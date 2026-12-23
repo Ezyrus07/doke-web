@@ -88,6 +88,42 @@
   gap: var(--space-1);
 }
 
+/* Confirmação: o círculo e o visto se desenham uma vez. Usado em tudo o que termina bem. */
+.doke-success-check {
+  inline-size: 84px;
+  block-size: 84px;
+  flex: none;
+  align-self: center;
+  justify-self: center;
+  border-radius: 50%;
+  background: rgba(22, 140, 125, 0.12);
+}
+
+.doke-success-check > * {
+  fill: none;
+  stroke: #168c7d;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: doke-success-draw 0.5s ease-out both;
+}
+
+.doke-success-check > path {
+  animation-delay: 0.35s;
+}
+
+@keyframes doke-success-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doke-success-check > * {
+    animation: none;
+  }
+}
+
 .doke-system-dialog__input {
   box-sizing: border-box;
   inline-size: 100%;

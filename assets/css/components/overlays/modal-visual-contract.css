@@ -377,8 +377,6 @@
 .doke-modal-surface .doke-financial-modal__select-button,
 .doke-modal-surface .ui-select__trigger {
   width: 100%;
-  min-height: var(--doke-modal-visual-control-h);
-  height: var(--doke-modal-visual-control-h);
   border: 1px solid transparent;
   border-radius: var(--doke-modal-visual-field-radius, var(--doke-modal-visual-control-radius));
   background-color: var(--doke-modal-visual-soft);
@@ -389,6 +387,15 @@
   line-height: 1;
   font-weight: 700;
   outline: 0;
+}
+
+/* Altura de uma linha só: a caixa de texto longo cresce pela própria regra, abaixo. */
+.doke-modal-surface :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), input, select):not([type="checkbox"]):not([type="radio"]),
+.doke-modal-money-field,
+.doke-modal-surface .doke-financial-modal__select-button,
+.doke-modal-surface .ui-select__trigger {
+  min-height: var(--doke-modal-visual-control-h);
+  height: var(--doke-modal-visual-control-h);
 }
 
 .doke-modal-surface :is(.doke-input, .doke-select:not(:where([data-doke-select-root])), input, select):not([type="checkbox"]):not([type="radio"]) {
