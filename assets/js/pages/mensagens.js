@@ -6368,6 +6368,12 @@
     const sidebarWidth = readSidebarWidth();
     root.style.setProperty('--messages-shell-sidebar-width', `${sidebarWidth}px`);
     root.style.setProperty('--messages-app-inline-size', `${Math.max(0, viewportWidth - sidebarWidth)}px`);
+    // No iPhone o teclado rola a página e ela não volta sozinha: a conversa acompanha a área visível.
+    const list = document.querySelector('.messages-thread__body');
+    const atEnd = list ? list.scrollHeight - list.scrollTop - list.clientHeight < 80 : false;
+    root.style.setProperty('--messages-viewport-height', `${Math.round(window.visualViewport?.height || window.innerHeight)}px`);
+    root.style.setProperty('--messages-viewport-top', `${Math.round(window.visualViewport?.offsetTop || 0)}px`);
+    if (atEnd) list.scrollTop = list.scrollHeight;
   };
 
   syncMessagesWorkspaceMetrics();
