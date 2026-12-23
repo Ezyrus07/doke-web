@@ -110,6 +110,14 @@ const fake = ({ me, tables }) => {
         overflow: document.documentElement.scrollWidth > innerWidth
       };
     });
+    const look = async (button, dialog) => {
+      await page.locator(`.message-bubble ${button}`).click();
+      const text = (await page.locator(dialog).innerText()).replace(/\s*\n\s*/g, ' | ');
+      if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `chat_${phase}_${role}_janela.png`) });
+      return text;
+    };
+    if (phase === 'respondido') results[`${phase}/${role}`].dialog = await look('[data-messages-open-order-detail]', '[data-messages-order-detail-layer]');
+    if (phase === 'devolvido' && client) results[`${phase}/${role}`].dialog = await look('[data-message-receipt]', '[data-message-receipt-modal]');
     results[`${phase}/${role}`].errors = errors;
     await context.close();
   };
@@ -140,6 +148,10 @@ const fake = ({ me, tables }) => {
     assert.match(results['devolvido/client'].cards[0], /Dinheiro devolvido.*R\$\s260,00/);
     assert.match(results['devolvido/professional'].cards[0], /Cliente reembolsado/);
     assert.doesNotMatch(results['devolvido/client'].body, /recusado pelo profissional/, 'reembolso não é recusa');
+    // "Ver detalhes" e "Ver comprovante" abrem e dizem a situação real.
+    assert.match(results['respondido/client'].dialog, /Kontrat analisando.*Problema relatado/);
+    assert.doesNotMatch(results['respondido/client'].dialog, /Aguardando aceite/);
+    assert.match(results['devolvido/client'].dialog, /Valor devolvido ao cliente.*R\$\s260,00/);
     // Quem precisa decidir encontra o cartão no fim, mesmo depois de outra mensagem.
     assert.equal(results['concluido/client'].last, 'card');
     assert.equal(results['concluido/professional'].last, 'other');

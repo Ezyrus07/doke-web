@@ -43,10 +43,10 @@
       '<strong data-payment-dialog-done-title></strong>',
       '<span class="doke-test-payment__amount" data-payment-dialog-done-amount></span>',
       '<p class="doke-system-dialog__message" data-payment-dialog-done-detail></p>',
-      '<p class="doke-system-dialog__message">O valor fica retido até você aprovar o serviço.</p>',
+      '<p class="doke-system-dialog__message">O valor fica protegido até você aprovar o serviço.</p>',
       '</div>',
       '<p class="doke-test-payment__status" data-payment-dialog-status role="status"></p>',
-      '<p class="doke-test-payment__safe" data-payment-dialog-terms><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span>O valor fica retido até você aprovar o serviço. Ao confirmar, você aceita os termos de pagamento.</span></p>',
+      '<p class="doke-test-payment__safe" data-payment-dialog-terms><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span>O valor fica protegido até você aprovar o serviço. Ao confirmar, você aceita os termos de pagamento.</span></p>',
       '<footer class="doke-system-dialog__actions"><button class="doke-btn doke-btn--primary" type="button" data-payment-dialog-action></button></footer>',
       '</section>'
     ].join('');

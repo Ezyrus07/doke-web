@@ -32,7 +32,7 @@
     client: [
       ['talk', 'Conversar com o profissional', 'Muitas vezes uma mensagem resolve.'],
       ['adjust', 'Pedir um ajuste no serviço', 'Abrimos a conversa com o pedido já começado. Você completa e envia.'],
-      ['help', 'Pedir ajuda à Kontrat', 'Nossa equipe analisa e o pagamento fica retido até a decisão.']
+      ['help', 'Pedir ajuda à Kontrat', 'Nossa equipe analisa e o pagamento fica protegido até a decisão.']
     ],
     professional: [
       ['talk', 'Conversar com o cliente', 'Muitas vezes uma mensagem resolve.'],

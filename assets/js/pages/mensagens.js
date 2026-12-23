@@ -435,9 +435,9 @@
         status: "Aguardando decisão",
         state: "pending",
         kicker: "Proposta para aprovação",
-        text: message.text || "Sua proposta foi enviada. O cliente precisa aprovar ou recusar antes do atendimento.",
+        text: message.text || "O cliente ainda precisa responder.",
         details: [],
-        note: "Aguardando a decisão do cliente.",
+        note: "",
         actionHtml: '',
         passive: true
       };
@@ -1615,7 +1615,7 @@
 
     const formatReceiptDate = (value) => {
       const raw = String(value || "").trim();
-      if (!raw) return "Registrado no pedido";
+      if (!raw) return "";
       const date = new Date(raw);
       if (Number.isNaN(date.getTime())) return raw;
       return date.toLocaleString("pt-BR", {
@@ -1631,23 +1631,24 @@
       const code = order.code || order.orderCode || order.number;
       if (code) return String(code).startsWith("#") ? String(code) : `#${code}`;
       const id = String(order.id || order.orderId || "").trim();
-      return id ? `#${id}` : "#DK";
+      return id ? `#${id.slice(0, 8).toUpperCase()}` : "";
     };
 
     const buildMessageReceipt = (conversation, message) => {
       const order = conversation?.order || {};
       const transaction = getWalletTransactionForCharge(conversation, message) || {};
+      const refunded = getAdministrativeOutcome(conversation)?.state === "reembolsado";
       const transactionId = transaction.id || message?.walletTransactionId || message?.transactionId || "";
       return {
-        status: message?.completed || order.status === "completed" ? "Pedido concluído" : "Pagamento confirmado",
+        status: refunded ? "Valor devolvido ao cliente" : message?.completed || order.status === "completed" ? "Pedido concluído" : "Pagamento confirmado",
         amount: formatReceiptCurrency(message?.paidAmount || message?.amount || transaction.grossAmount || transaction.amount || order.budget),
-        service: order.serviceTitle || order.title || conversation?.orderTitle || "Pedido de serviço",
+        service: getConversationServiceLabel(conversation),
         professional: order.professionalName || order.providerName || order.provider || conversation?.professionalName || conversation?.name || "Profissional",
         orderCode: getReceiptOrderCode(order),
         method: message?.paymentMethod || transaction.paymentMethod || "Pagamento pela Kontrat",
         date: formatReceiptDate(transaction.updatedAt || transaction.createdAt || message?.paidAt || order.updatedAt || order.createdAt),
-        transactionId: transactionId || "Comprovante local",
-        source: transactionId ? "Transação Kontrat" : "Comprovante local do pedido"
+        transactionId,
+        source: message?.[VERIFIED_QUOTE] ? "Pagamento de teste: nenhum valor real foi movimentado." : ""
       };
     };
 
@@ -1660,12 +1661,10 @@
       receiptModal.setAttribute("aria-hidden", "true");
       receiptModal.innerHTML = `
         <span class="messages-receipt-modal__backdrop doke-overlay__backdrop" data-message-receipt-close aria-hidden="true"></span>
-        <section class="messages-receipt-modal__card doke-overlay__surface doke-modal-surface doke-modal-surface--compact" role="dialog" aria-modal="true" aria-labelledby="messages-receipt-title" aria-describedby="messages-receipt-description" tabindex="-1">
+        <section class="messages-receipt-modal__card doke-overlay__surface doke-modal-surface doke-modal-surface--compact" role="dialog" aria-modal="true" aria-labelledby="messages-receipt-title" tabindex="-1">
           <div class="messages-receipt-header doke-overlay__header doke-modal-header">
             <div>
-              <span class="messages-receipt-eyebrow doke-modal-eyebrow">Comprovante do pedido</span>
-              <h2 class="doke-modal-title" id="messages-receipt-title">Pagamento confirmado</h2>
-              <p class="doke-modal-description" id="messages-receipt-description">Resumo do pagamento registrado neste atendimento.</p>
+              <h2 class="doke-modal-title" id="messages-receipt-title">Comprovante</h2>
             </div>
             <button class="messages-receipt-modal__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" aria-label="Fechar comprovante" data-message-receipt-close>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>
@@ -1673,17 +1672,17 @@
           </div>
           <div class="messages-receipt-body doke-overlay__body doke-modal-body">
             <svg class="doke-success-check" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" pathLength="1"></circle><path d="M20 33l8 8 17-18" pathLength="1"></path></svg>
-            <dl class="messages-receipt-summary doke-modal-summary-card" aria-label="Dados do comprovante">
+            <dl class="messages-completion-summary" aria-label="Dados do comprovante">
               <div><dt>Status</dt><dd data-receipt-status>Pagamento confirmado</dd></div>
               <div><dt>Valor pago</dt><dd data-receipt-amount>R$ 0,00</dd></div>
               <div><dt>Profissional</dt><dd data-receipt-professional>Profissional</dd></div>
               <div><dt>Serviço</dt><dd data-receipt-service>Pedido de serviço</dd></div>
               <div><dt>Pedido</dt><dd data-receipt-order>#DK</dd></div>
-              <div><dt>Forma de pagamento</dt><dd data-receipt-method>Pagamento pela Doke</dd></div>
+              <div><dt>Forma de pagamento</dt><dd data-receipt-method>Pagamento pela Kontrat</dd></div>
               <div><dt>Data</dt><dd data-receipt-date>Registrado no pedido</dd></div>
-              <div><dt>ID da transação</dt><dd data-receipt-transaction>Comprovante local</dd></div>
+              <div><dt>ID da transação</dt><dd data-receipt-transaction></dd></div>
             </dl>
-            <p class="doke-modal-description" data-receipt-source>Comprovante local do pedido.</p>
+            <p class="doke-modal-description" data-receipt-source hidden></p>
           </div>
           <div class="messages-receipt-actions doke-overlay__actions doke-modal-actions doke-modal-actions--single">
             <button class="messages-receipt-button doke-btn doke-btn--primary" type="button" data-message-receipt-close>Fechar</button>
@@ -1703,9 +1702,11 @@
       receiptModalReturnFocus = null;
     };
 
+    // Dado que não existe não ocupa linha no comprovante.
     const setReceiptText = (selector, value) => {
       receiptModal?.querySelectorAll(selector).forEach((node) => {
         node.textContent = value || "";
+        (node.closest("dl > div") || node).hidden = !value;
       });
     };
 
@@ -1954,42 +1955,23 @@
 
     const getConversationChargeMessage = (conversation) => getActualChargeMessage(conversation);
 
-    const getMessagesOrderTimeline = (status, order, charge, decision) => {
-      const accepted = ["accepted", "conversation", "responded", "quoted", "in_progress", "completed"].includes(status);
-      const proposalApproved = usesVersionedProposalApproval()
-        ? Boolean(decision)
-        : Boolean(order?.proposalApprovedAt) || ["in_progress", "completed"].includes(status);
-      const completed = status === "completed";
-
-      if (status === "cancelled") {
-        const proposalRejected = order?.cancellationType === "proposal_rejected";
-        return [
-          { label: "Pedido recebido", date: order.createdAt || "Registrado na Kontrat", done: true, current: false },
-          { label: proposalRejected ? "Proposta recusada" : "Pedido recusado", date: order.refusalReason || "Fluxo encerrado", done: false, current: true },
-          { label: "Conversa bloqueada", date: "Atendimento indisponível", done: false, current: false }
-        ];
+    // As mesmas etapas de Pedidos. Fora do caminho (em análise ou encerrado), mostra o desfecho.
+    const getMessagesOrderTimeline = (conversation) => {
+      const status = getOrderStatus(conversation);
+      const outcome = getAdministrativeOutcome(conversation);
+      const contested = status === "disputed" || isDisputePresentationActive(getConversationDisputePresentation(conversation));
+      let labels = ["Pedido", "Proposta", "Pago", "Feito", "Aprovado"];
+      let current = status === "completed" ? 4
+        : status === "in_progress" ? (getCompletionNotice(conversation) ? 3 : 2)
+          : status === "quoted" ? 1 : 0;
+      if (outcome || contested) {
+        labels = ["Pedido", "Pago", "Problema relatado", ...(outcome ? [outcome.state === "reembolsado" ? "Dinheiro devolvido" : "Pagamento liberado"] : [])];
+        current = labels.length - 1;
+      } else if (status === "cancelled") {
+        labels = ["Pedido", getClosedOrderNotice(conversation).title];
+        current = 1;
       }
-
-      return [
-        { label: "Pedido recebido", date: order.createdAt || "Registrado na Kontrat", done: true, current: false },
-        { label: "Aceite do profissional", date: accepted ? "Pedido aceito" : "Aguardando resposta", done: accepted, current: status === "pending" },
-        {
-          label: "Decisão da proposta",
-          date: proposalApproved
-            ? "Proposta aprovada"
-            : status === "quoted"
-              ? "Aguardando decisão do cliente"
-              : "Próxima etapa",
-          done: proposalApproved,
-          current: status === "quoted" && !proposalApproved
-        },
-        {
-          label: "Atendimento",
-          date: completed ? "Serviço concluído" : status === "in_progress" ? "Etapa atual" : "Após aprovação",
-          done: completed,
-          current: status === "in_progress"
-        }
-      ];
+      return labels.map((label, index) => ({ label, done: index < current, current: index === current }));
     };
 
     const getCanonicalSchedulePresentation = (order) => {
@@ -2090,7 +2072,6 @@
       const title = order.title || "Pedido de serviço";
       const location = order.location || "A combinar";
       const budget = order.budget || "A definir";
-      const category = order.category || "Serviço";
       const charge = getConversationChargeMessage(conversation);
       const status = getOrderStatus(conversation);
 
@@ -2170,10 +2151,16 @@
           smartBadge: "Fluxo encerrado",
           riskLabel: "Baixo",
           riskTone: "info",
-          actionTitle: "Fluxo encerrado",
-          actionNote: professionalView
-            ? "Use o histórico para consultar o motivo da recusa."
-            : "O atendimento não foi aceito pelo profissional.",
+          actionTitle: getClosedOrderNotice(conversation).title,
+          actionNote: getClosedOrderNotice(conversation).text,
+        },
+        disputed: {
+          statusLabel: "Em análise",
+          smartBadge: "Pagamento protegido",
+          riskLabel: "Médio",
+          riskTone: "info",
+          actionTitle: "Kontrat analisando",
+          actionNote: "O pagamento fica protegido até a decisão.",
         }
       };
 
@@ -2191,7 +2178,7 @@
         riskTone: config.riskTone,
         address: location,
         requestType: order.requestType || "Solicitação de orçamento",
-        scope: order.scope || order.details || order.description || `Atendimento de ${category.toLowerCase()} acompanhado pela conversa.`,
+        scope: order.scope || order.details || order.description || "",
         budget,
         payment: order.payment || (charge?.amount ? `${charge.amount}${charge.installments ? ` · ${charge.installments}` : ""}` : "A combinar na proposta"),
         deadline: [order.desiredDate || order.daté || "", order.shift || ""].filter(Boolean).join(" • ") || order.timeline || order.deadline || (status === "in_progress" ? "Atendimento em andamento" : "A combinar"),
@@ -2278,7 +2265,7 @@
 
       // Campo sem informação não ocupa linha.
       layer.querySelectorAll(".orders-detail-row dd").forEach((value) => {
-        const empty = /^(—|a definir.*|pagamento a combinar|endereço a confirmar|não informad.*)$/i.test(value.textContent.trim());
+        const empty = /^(—|a definir.*|(agenda |pagamento )?a combinar.*|a confirmar com.*|endereço a confirmar|não informad.*)$/i.test(value.textContent.trim());
         const row = value.parentElement;
         if (empty) row.hidden = true;
         else if (!row.hasAttribute("data-detail-schedule-row")) row.hidden = false;
@@ -2293,8 +2280,7 @@
       // Caminho do pedido: as quatro etapas, como em Pedidos.
       const path = layer.querySelector("[data-detail-timeline]");
       if (path) {
-        const order = conversation?.order || {};
-        const steps = getMessagesOrderTimeline(details.status, order, getConversationChargeMessage(conversation), getVerifiedProposalDecision(conversation));
+        const steps = getMessagesOrderTimeline(conversation);
         path.innerHTML = steps.map((step) => `<li data-step="${step.current ? "current" : step.done ? "done" : "next"}"${step.current ? ' aria-current="step"' : ""}>${escapeHtml(step.label)}</li>`).join("");
       }
 
@@ -2355,7 +2341,7 @@
       const reasonLabel = getDisputeReasonLabel(presentation.dispute);
       const responseText = getDisputeResponseText(presentation.dispute);
       const statusCopy = isDisputePresentationActive(presentation)
-        ? "O repasse ficará pausado até a análise ser concluída."
+        ? "O pagamento fica protegido até a decisão."
         : presentation.text;
       return `
         <section class="messages-dispute-timeline-event" data-messages-dispute-event data-messages-dispute-state="${escapeHtml(presentation.state)}" aria-label="Evento de contestação do pedido">
@@ -3562,7 +3548,7 @@
       }
     };
 
-    const EVIDENCE_FIELD = '<label class="doke-upload-card doke-chat-dialog__upload" data-upload-idle="Toque para escolher uma foto"><input type="file" accept="image/jpeg,image/png,image/webp" data-evidence-file><span>Foto do resultado (opcional)</span><small data-upload-status aria-live="polite">Toque para escolher uma foto</small></label>';
+    const evidenceField = (label) => `<label class="doke-upload-card doke-chat-dialog__upload" data-upload-idle="Toque para escolher uma foto"><input type="file" accept="image/jpeg,image/png,image/webp" data-evidence-file><span>${label} (opcional)</span><small data-upload-status aria-live="polite">Toque para escolher uma foto</small></label>`;
 
     const pendingCompletionCommands = new Set();
     // Envia a foto, se houver, e só então grava a decisão do cliente.
@@ -3637,7 +3623,7 @@
       const form = await window.DokeChatDialog.open({
         title: "Aprovar e liberar",
         confirmText: "Aprovar",
-        bodyHtml: `<p class="doke-chat-dialog__empty">${escapeHtml(message.amount)} vai para o profissional. Essa ação não pode ser desfeita.</p>${EVIDENCE_FIELD}`,
+        bodyHtml: `<p class="doke-chat-dialog__empty">${escapeHtml(message.amount)} vai para o profissional. Essa ação não pode ser desfeita.</p>${evidenceField("Foto do resultado")}`,
         collect: (dialog) => ({ file: dialog.querySelector("[data-evidence-file]").files[0] || null })
       });
       if (!form) return;
@@ -3670,8 +3656,8 @@
       for (let warning = ""; description.length < 10; warning = "Descreva com pelo menos 10 caracteres.") {
         const form = await window.DokeChatDialog.open({
           title: picked,
-          confirmText: "Contestar",
-          bodyHtml: `<p class="doke-chat-dialog__empty">${escapeHtml(warning || "Conte o que aconteceu. O valor continua retido.")}</p><textarea class="doke-chat-dialog__text" rows="4" maxlength="2000" aria-label="O que aconteceu">${escapeHtml(description)}</textarea>${EVIDENCE_FIELD}${file ? `<p class="doke-chat-dialog__empty">Foto já escolhida: ${escapeHtml(file.name)}</p>` : ""}`,
+          confirmText: "Enviar",
+          bodyHtml: `<p class="doke-chat-dialog__empty">${escapeHtml(warning || "Conte o que aconteceu. O valor continua protegido.")}</p><textarea class="doke-chat-dialog__text" rows="4" maxlength="2000" aria-label="O que aconteceu">${escapeHtml(description)}</textarea>${evidenceField("Foto do problema")}${file ? `<p class="doke-chat-dialog__empty">Foto já escolhida: ${escapeHtml(file.name)}</p>` : ""}`,
           collect: (dialog) => ({
             description: dialog.querySelector("textarea").value.trim(),
             file: dialog.querySelector("[data-evidence-file]").files[0] || null
@@ -3685,7 +3671,7 @@
       await settleCompletion(button, orderId, file, async (finance, photoPath) => {
         await finance.contestOrderCompletion(orderId, reason, description, photoPath);
         return "disputed";
-      }, "Contestação enviada. O valor continua retido.");
+      }, "Problema enviado. O valor continua protegido.");
     };
 
     const respondContest = async (button) => {
@@ -3696,9 +3682,9 @@
       let file = null;
       for (let warning = ""; response.length < 10; warning = "Escreva pelo menos 10 caracteres.") {
         const form = await window.DokeChatDialog.open({
-          title: "Responder contestação",
+          title: "Contar o seu lado",
           confirmText: "Enviar",
-          bodyHtml: `<p class="doke-chat-dialog__empty">${escapeHtml(warning || "Conte o seu lado. A resposta só pode ser enviada uma vez.")}</p><textarea class="doke-chat-dialog__text" rows="4" maxlength="2000" aria-label="Sua resposta">${escapeHtml(response)}</textarea>${EVIDENCE_FIELD}${file ? `<p class="doke-chat-dialog__empty">Foto já escolhida: ${escapeHtml(file.name)}</p>` : ""}`,
+          bodyHtml: `<p class="doke-chat-dialog__empty">${escapeHtml(warning || "Conte o seu lado. A resposta só pode ser enviada uma vez.")}</p><textarea class="doke-chat-dialog__text" rows="4" maxlength="2000" aria-label="Sua resposta">${escapeHtml(response)}</textarea>${evidenceField("Foto do serviço")}${file ? `<p class="doke-chat-dialog__empty">Foto já escolhida: ${escapeHtml(file.name)}</p>` : ""}`,
           collect: (dialog) => ({
             response: dialog.querySelector("textarea").value.trim(),
             file: dialog.querySelector("[data-evidence-file]").files[0] || null
@@ -5544,10 +5530,9 @@
       const receiptButton = event.target.closest("[data-message-receipt]");
       if (receiptButton) {
         event.preventDefault();
-        const index = Number(bubble?.dataset.messageIndex || -1);
         const conversation = conversations[activeId];
-        const currentMessage = conversation?.messages?.[index];
-        if (!currentMessage || !isChargeMessage(conversation, currentMessage)) return;
+        const currentMessage = conversation?.messages?.[Number(bubble?.dataset.messageIndex ?? -1)];
+        if (!currentMessage || !(currentMessage[VERIFIED_QUOTE] || isChargeMessage(conversation, currentMessage))) return;
         openReceiptModal(conversation, currentMessage, receiptButton);
         return;
       }

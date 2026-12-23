@@ -326,7 +326,7 @@
 .doke-chat-dialog__list {
   display: grid;
   gap: 8px;
-  max-block-size: 320px;
+  max-block-size: min(480px, calc(var(--doke-dialog-height, 100dvh) - 180px));
   overflow: auto;
 }
 
