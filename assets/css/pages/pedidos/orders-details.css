@@ -145,7 +145,8 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-row dd {
   line-height: 1.45;
 }
 
-body:is(.orders-page-shell, .messages-page-shell) :is([data-detail-scope], [data-detail-materials]) {
+/* Só no detalhe: os cartões da lista também carregam data-detail-scope. */
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-row :is([data-detail-scope], [data-detail-materials]) {
   grid-column: 1 / -1;
   white-space: pre-line;
 }

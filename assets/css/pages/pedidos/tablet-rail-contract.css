@@ -72,17 +72,8 @@
   }
 }
 
-/* Pedidos small-screen header action contract.
-   Root cause: pedidos inherits the full secondary header action cluster on
-   tablet portrait, while index uses a compact profile affordance without
-   exposing news/help/notification controls in this page context.
-   Scope: phones plus tablet portrait where the drawer/header contract is active. */
-@media (max-width: 760px), (min-width: 761px) and (max-width: 900px) and (orientation: portrait) {
-  body.orders-page-shell.has-global-header .app-header.app-header--orders .home-side-meta__group--secondary {
-    gap: var(--doke-header-gap, 8px);
-    margin-left: auto;
-  }
-
+/* No celular os ícones ficam no menu; do tablet em diante aparecem no cabeçalho. */
+@media (max-width: 560px) {
   body.orders-page-shell.has-global-header .app-header.app-header--orders .home-side-meta__group--secondary > .home-side-meta__alert {
     display: none;
     visibility: hidden;
@@ -103,6 +94,16 @@
     border: 0;
     overflow: hidden;
     pointer-events: none;
+  }
+}
+
+/* Pedidos small-screen header action contract.
+   Compact profile affordance on the header.
+   Scope: phones plus tablet portrait where the drawer/header contract is active. */
+@media (max-width: 760px), (min-width: 761px) and (max-width: 900px) and (orientation: portrait) {
+  body.orders-page-shell.has-global-header .app-header.app-header--orders .home-side-meta__group--secondary {
+    gap: var(--doke-header-gap, 8px);
+    margin-left: auto;
   }
 
   body.orders-page-shell.has-global-header .app-header.app-header--orders .home-side-meta__profile-wrap {

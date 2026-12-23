@@ -497,12 +497,11 @@ html[data-auth-guard="authorized"]:not([data-auth-route-decision]) body.orders-p
   border-color: transparent;
 }
 
-/* O número de colunas depende da largura útil, independentemente do perfil.
-   Mantém o mínimo de 26 rem já utilizado na grade de Pedidos. */
+/* Duas colunas no tablet e no computador, uma no celular, independentemente do perfil. */
 :is(.orders-list, .orders-card-skeleton-grid) {
   --orders-list-gap: 18px;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(26rem, calc((100% - 2 * var(--orders-list-gap)) / 3))), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--orders-list-gap);
   justify-content: start;
 }
@@ -510,6 +509,12 @@ html[data-auth-guard="authorized"]:not([data-auth-route-decision]) body.orders-p
 @media (max-width: 840px) {
   .orders-list {
     --orders-list-gap: 14px;
+  }
+}
+
+@media (max-width: 560px) {
+  :is(.orders-list, .orders-card-skeleton-grid) {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
