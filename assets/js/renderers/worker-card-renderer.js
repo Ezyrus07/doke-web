@@ -10,7 +10,7 @@
 
     var id = worker.id || '';
     var title = worker.title || worker.description || 'Worker disponível';
-    var poster = worker.poster || worker.image || worker.imageUrl || 'assets/img/workers/worker-pintura.png';
+    var poster = worker.poster || worker.image || worker.imageUrl || 'assets/img/workers/worker-pintura.webp';
     var preview = worker.preview || worker.videoPreview || worker.previewUrl || '';
 
     return dom.create('button', {

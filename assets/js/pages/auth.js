@@ -482,7 +482,7 @@ if (quoteText && quoteAuthor && quoteRole && prevButton && nextButton) {
       {
         kicker: "Fluxo centralizado",
         heading: "Pedidos, mensagens e acesso organizados desde a primeira entrada.",
-        image: "../assets/img/auth/pintor-cutout.png",
+        image: "../assets/img/auth/pintor-cutout.webp",
         imageAlt: "Profissional utilizando a plataforma Kontrat",
         quote: "Entre para acompanhar pedidos, mensagens e oportunidades em um fluxo mais organizado na Kontrat.",
         author: "Área centralizada",
@@ -495,7 +495,7 @@ if (quoteText && quoteAuthor && quoteRole && prevButton && nextButton) {
       {
         kicker: "Conta segura",
         heading: "Acesso com cara de produto sólido, não de tela improvisada.",
-        image: "../assets/img/auth/carpinteira-cutout.png",
+        image: "../assets/img/auth/carpinteira-cutout.webp",
         imageAlt: "Profissional utilizando a plataforma Kontrat",
         quote: "Com uma camada de acesso mais clara, o Kontrat transmite confiança antes mesmo do usuário começar a navegar.",
         author: "Experiência Kontrat",
@@ -508,7 +508,7 @@ if (quoteText && quoteAuthor && quoteRole && prevButton && nextButton) {
       {
         kicker: "Entrada profissional",
         heading: "O login prepara a navegação sem competir com o conteúdo principal.",
-        image: "../assets/img/auth/pintor-cutout.png",
+        image: "../assets/img/auth/pintor-cutout.webp",
         imageAlt: "Profissional utilizando a plataforma Kontrat",
         quote: "O acesso foi desenhado para abrir caminho ao produto, não para criar mais uma camada visual confusa.",
         author: "Base consistente",
@@ -523,7 +523,7 @@ if (quoteText && quoteAuthor && quoteRole && prevButton && nextButton) {
       {
         kicker: "Entrada profissional",
         heading: "Cadastro simples para começar bem e manter a experiência coerente.",
-        image: "../assets/img/auth/carpinteira-cutout.png",
+        image: "../assets/img/auth/carpinteira-cutout.webp",
         imageAlt: "Profissional utilizando a plataforma Kontrat",
         quote: "O cadastro foi pensado para ser direto, profissional e pronto para conectar clientes, profissionais e negócios.",
         author: "Entrada profissional",
@@ -536,7 +536,7 @@ if (quoteText && quoteAuthor && quoteRole && prevButton && nextButton) {
       {
         kicker: "Base pronta",
         heading: "Primeiro contato enxuto, sem sensação de formulário genérico.",
-        image: "../assets/img/auth/pintor-cutout.png",
+        image: "../assets/img/auth/pintor-cutout.webp",
         imageAlt: "Profissional utilizando a plataforma Kontrat",
         quote: "Quando o cadastro parece resolvido e bem hierarquizado, o produto já começa transmitindo credibilidade.",
         author: "Percepção de qualidade",
@@ -549,7 +549,7 @@ if (quoteText && quoteAuthor && quoteRole && prevButton && nextButton) {
       {
         kicker: "Produto escalável",
         heading: "Uma tela de cadastro boa precisa ser clara hoje e sustentável amanhã.",
-        image: "../assets/img/auth/carpinteira-cutout.png",
+        image: "../assets/img/auth/carpinteira-cutout.webp",
         imageAlt: "Profissional utilizando a plataforma Kontrat",
         quote: "A entrada do produto precisa parecer parte do sistema, não um bloco isolado sem relação com a marca.",
         author: "Coerência visual",
@@ -564,7 +564,7 @@ if (quoteText && quoteAuthor && quoteRole && prevButton && nextButton) {
       {
         kicker: "Recuperação segura",
         heading: "Volte para a plataforma sem tornar o fluxo mais pesado do que precisa.",
-        image: "../assets/img/auth/carpinteira-cutout.png",
+        image: "../assets/img/auth/carpinteira-cutout.webp",
         imageAlt: "Profissional utilizando a plataforma Kontrat",
         quote: "Recupere o acesso de forma simples para voltar aos seus pedidos, mensagens e oportunidades na Kontrat.",
         author: "Retorno rápido",
@@ -577,7 +577,7 @@ if (quoteText && quoteAuthor && quoteRole && prevButton && nextButton) {
       {
         kicker: "Sem fricção",
         heading: "Recuperar acesso não pode parecer punição para quem só quer voltar ao produto.",
-        image: "../assets/img/auth/pintor-cutout.png",
+        image: "../assets/img/auth/pintor-cutout.webp",
         imageAlt: "Profissional utilizando a plataforma Kontrat",
         quote: "Um bom fluxo de recuperação reduz ansiedade porque deixa claro o que acontece agora e o que vem depois.",
         author: "UX funcional",
@@ -590,7 +590,7 @@ if (quoteText && quoteAuthor && quoteRole && prevButton && nextButton) {
       {
         kicker: "Retorno ao uso",
         heading: "A página de recuperação precisa resolver o problema e sair do caminho.",
-        image: "../assets/img/auth/carpinteira-cutout.png",
+        image: "../assets/img/auth/carpinteira-cutout.webp",
         imageAlt: "Profissional utilizando a plataforma Kontrat",
         quote: "Fluxos de senha eficientes reforçam confiança porque tratam um momento crítico com objetividade e ordem.",
         author: "Confiança operacional",
