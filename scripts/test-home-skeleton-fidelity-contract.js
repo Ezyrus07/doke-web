@@ -28,7 +28,7 @@ expect(/home-grid--ads[\s\S]*grid-template-columns: repeat\(4/.test(css), 'Deskt
 expect(/home-media-card[\s\S]*aspect-ratio: 9 \/ 14/.test(css), 'Media skeleton must use the vertical worker-card proportion.');
 expect(/home-grid--publications[\s\S]*grid-template-columns: repeat\(4/.test(css), 'Publication skeleton must match the four-card desktop rail.');
 expect(/home-professional-card[\s\S]*min-block-size: 276px/.test(css), 'Professional skeleton must reserve the approved profile-card height.');
-expect(/@media \(max-width: 760px\)[\s\S]*flex: 0 0 min\(84vw, 310px\)/.test(css), 'Mobile ad skeleton must behave as a horizontal rail, not a two-column grid.');
+expect(/@media \(max-width: 560px\)[\s\S]*home-grid--featured > \* \{\s*flex: 0 0 min\(280px, calc\(100vw - 96px\)\)/.test(css), 'Mobile featured skeleton must be a horizontal rail with the ad-card width.');
 
 if (failures.length) {
   console.error('[home-skeleton-fidelity-contract] FAIL');

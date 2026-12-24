@@ -61,7 +61,17 @@ const slowSupabase = () => {
     await context.addInitScript(slowSupabase);
     const page = await context.newPage();
     await page.goto(origin + '/index.html');
-    await page.waitForTimeout(9000);
+    // Enquanto espera, o esqueleto tem o tamanho do cartão que vai substituí-lo.
+    const box = (selector) => page.locator(selector).first().evaluate((node) => {
+      const rect = node.getBoundingClientRect();
+      return { left: Math.round(rect.left), width: Math.round(rect.width), height: Math.round(rect.height) };
+    });
+    await page.waitForTimeout(1500);
+    const skeleton = await box('.doke-page-hydration-skeleton__home-grid--featured > *');
+    await page.waitForTimeout(7500);
+    const card = await box('[data-home-list="featured-services"] > *');
+    assert.deepStrictEqual([skeleton.left, skeleton.width], [card.left, card.width]);
+    assert.ok(Math.abs(skeleton.height - card.height) <= 8, `altura ${skeleton.height} x ${card.height}`);
     const state = await page.evaluate(() => ({
       cards: document.querySelectorAll('[data-home-list="featured-services"] > *').length,
       error: [...document.querySelectorAll('[data-home-rail-feedback="featured-services"]')].some((node) => !node.hidden)

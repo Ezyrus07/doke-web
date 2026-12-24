@@ -387,6 +387,24 @@ html .doke-page-hydration-skeleton[hidden] {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
+/* Destaques é uma fileira: mesmas larguras do cartão de anúncio que vem depois. */
+:where(.doke-page-hydration-skeleton--home) .doke-page-hydration-skeleton__home-grid--featured {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(286px, calc(25% - 14px), 324px);
+  gap: 18px;
+  overflow: hidden;
+}
+
+/* Mesma altura do corpo do cartão (título, profissional, cidade e preço com botão). */
+:where(.doke-page-hydration-skeleton--home) .doke-page-hydration-skeleton__home-grid--featured .doke-page-hydration-skeleton__home-ad-body {
+  gap: 18px;
+}
+
+:where(.doke-page-hydration-skeleton--home) .doke-page-hydration-skeleton__home-grid--featured .doke-page-hydration-skeleton__home-action {
+  block-size: 46px;
+}
+
 :where(.doke-page-hydration-skeleton--home) .doke-page-hydration-skeleton__home-ad-card {
   display: grid;
   overflow: hidden;
@@ -459,12 +477,45 @@ html .doke-page-hydration-skeleton[hidden] {
     overflow: hidden;
   }
 
-  :where(.doke-page-hydration-skeleton--home) .doke-page-hydration-skeleton__home-ad-card {
-    flex: 0 0 min(84vw, 310px);
-  }
-
   :where(.doke-page-hydration-skeleton--home) .doke-page-hydration-skeleton__home-media-card {
     flex: 0 0 min(44vw, 170px);
+  }
+}
+
+@media (max-width: 1024px) {
+  :where(.doke-page-hydration-skeleton--home) .doke-page-hydration-skeleton__home-grid--ads {
+    display: flex;
+    gap: 16px;
+    overflow: hidden;
+  }
+
+  :where(.doke-page-hydration-skeleton--home) .doke-page-hydration-skeleton__home-ad-card {
+    flex: 0 0 min(320px, calc(100vw - 64px));
+  }
+}
+
+@media (max-width: 560px) {
+  :where(.doke-page-hydration-skeleton--home[data-home-hydration-skeleton]) {
+    /* O mesmo recuo das fileiras de cartões que substituem o esqueleto. */
+    padding-inline: 18px;
+  }
+
+  /* No celular só os destaques deslizam; "mais serviços" é uma lista. */
+  :where(.doke-page-hydration-skeleton--home) .doke-page-hydration-skeleton__home-grid--ads {
+    flex-direction: column;
+  }
+
+  :where(.doke-page-hydration-skeleton--home) .doke-page-hydration-skeleton__home-ad-card {
+    flex: none;
+  }
+
+  :where(.doke-page-hydration-skeleton--home) .doke-page-hydration-skeleton__home-grid--featured {
+    flex-direction: row;
+    gap: 14px;
+  }
+
+  :where(.doke-page-hydration-skeleton--home) .doke-page-hydration-skeleton__home-grid--featured > * {
+    flex: 0 0 min(280px, calc(100vw - 96px));
   }
 }
 
