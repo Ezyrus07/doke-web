@@ -15,7 +15,7 @@ begin
     (owner_id, owner_id || '@example.invalid', 'client', 'active'),
     (outsider, outsider || '@example.invalid', 'client', 'active')
   on conflict (id) do update set status = excluded.status;
-  insert into public.communities(id, owner_id, name) values (community, owner_id, 'Sala de teste');
+  insert into public.communities(id, owner_id, name, slug) values (community, owner_id, 'Sala de teste', 'sala-' || community);
   insert into public.community_members(community_id, user_id, role) values (community, owner_id, 'owner')
   on conflict do nothing;
   topic := 'doke:community:' || community || ':ephemeral';
