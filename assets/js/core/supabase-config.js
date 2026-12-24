@@ -231,4 +231,18 @@ window.DOKE_SUPABASE_CONFIG = {
 
   document.addEventListener("doke:supabase-sdk-ready", getClient);
   getClient();
+
+  // "Visto por último": marca que a pessoa está usando o site. O servidor grava o horário.
+  function touchLastSeen() {
+    if (document.hidden) return;
+    var client = getClient();
+    if (!client || !client.auth || typeof client.auth.getSession !== "function" || typeof client.rpc !== "function") return;
+    Promise.resolve(client.auth.getSession()).then(function (result) {
+      if (result && result.data && result.data.session) return client.rpc("touch_last_seen");
+      return null;
+    }).catch(function () {});
+  }
+  root.setTimeout(touchLastSeen, 3000);
+  root.setInterval(touchLastSeen, 60000);
+  document.addEventListener("visibilitychange", touchLastSeen);
 })();

@@ -83,15 +83,58 @@
     }
   }
 
-  // Só quem está online aparece: sem "offline" nem "visto por último".
-  function renderPresence(state) {
+  // Na conversa aberta: "online agora" pelo canal; senão, o horário que o servidor guardou.
+  var channelState = { online: 0, away: 0 };
+  var peerSeenAt = 0;
+  var seenTimer = null;
+
+  function lastSeenLabel(time) {
+    var date = new Date(time);
+    var clock = date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    var day = date.toDateString();
+    if (day === new Date().toDateString()) return 'visto por último hoje às ' + clock;
+    if (day === new Date(Date.now() - 86400000).toDateString()) return 'visto por último ontem às ' + clock;
+    return 'visto por último em ' + date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  }
+
+  function paintPresence() {
     ensureUi();
     var line = document.querySelector('[data-realtime-presence-line]');
     if (!line) return;
-    var online = Number(state && state.online || 0) > 0;
-    var html = online ? '<span class="chat-presence-dot is-online"></span><span>online agora</span>' : '';
+    // Fora do canal mas usando o site há instantes também é estar online.
+    var online = channelState.online > 0
+      || (!channelState.away && peerSeenAt && Date.now() - peerSeenAt < 120000);
+    var html = online ? '<span class="chat-presence-dot is-online"></span><span>online agora</span>'
+      : peerSeenAt ? '<span>' + lastSeenLabel(peerSeenAt) + '</span>' : '';
     setHtmlIfChanged(line, html);
-    setHiddenIfChanged(line, !online);
+    setHiddenIfChanged(line, !html);
+  }
+
+  function readLastSeen() {
+    var conversationId = activeConversationId;
+    if (!conversationId || !client || typeof client.rpc !== 'function') return;
+    Promise.resolve(client.rpc('peer_last_seen', { p_conversation_id: conversationId })).then(function (result) {
+      if (conversationId !== activeConversationId) return;
+      peerSeenAt = Date.parse(result && result.data) || 0;
+      paintPresence();
+    }).catch(function () {});
+  }
+
+  function renderPresence(state) {
+    var online = Number(state && state.online || 0);
+    var away = Number(state && state.away || 0);
+    var left = (channelState.online || channelState.away) && !online && !away;
+    channelState = { online: online, away: away };
+    paintPresence();
+    // Quem saiu agora tem um horário mais novo no servidor.
+    if (left || away) readLastSeen();
+  }
+
+  function forgetPeer() {
+    clearInterval(seenTimer);
+    peerSeenAt = 0;
+    channelState = { online: 0, away: 0 };
+    paintPresence();
   }
 
   function renderTyping(state) {
@@ -142,7 +185,7 @@
         activeConversationId = '';
         activeSessionId = '';
         renderTyping({ active: false });
-        renderPresence({ online: 0 });
+        forgetPeer();
         return presence.disconnect();
       }
       if (sessionId === activeSessionId && conversationId === activeConversationId && presence.getStatus().status === 'connected') {
@@ -151,7 +194,9 @@
       activeConversationId = conversationId;
       activeSessionId = sessionId;
       // O "online" da conversa anterior não pode ficar na nova.
-      renderPresence({ online: 0 });
+      forgetPeer();
+      readLastSeen();
+      seenTimer = setInterval(readLastSeen, 30000);
       return presence.connect({
         sessionId: sessionId,
         conversationId: conversationId,

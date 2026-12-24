@@ -38,7 +38,8 @@ const fake = ({ me, tables }) => {
   window.__emit = (name, payload) => handlers[name]?.({ payload });
   const client = {
     auth: { getSession: async () => ({ data: { session }, error: null }), getUser: async () => ({ data: { user }, error: null }), refreshSession: async () => ({ data: { session, user }, error: null }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) },
-    from: query, rpc: () => query('_'), channel: (topic, options) => { if (!topic.startsWith('doke:conversation:')) return silent; window.__topic = topic; window.__private = options.config.private; return channel; }, removeChannel() {}, functions: { invoke: async () => ({ data: null, error: null }) },
+    from: query, rpc: (name) => name === 'peer_last_seen' ? Promise.resolve({ data: window.__seen || null, error: null })
+      : name === 'touch_last_seen' ? Promise.resolve({ data: null, error: null }) : query('_'), channel: (topic, options) => { if (!topic.startsWith('doke:conversation:')) return silent; window.__topic = topic; window.__private = options.config.private; return channel; }, removeChannel() {}, functions: { invoke: async () => ({ data: null, error: null }) },
     storage: { from: () => ({ createSignedUrl: async () => ({ data: null, error: null }) }) }
   };
   window.supabase = { createClient: () => client };
@@ -125,9 +126,12 @@ const fake = ({ me, tables }) => {
         if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/presenca-mic.png' });
       }
 
-      // App em segundo plano: some, sem "offline".
+      // Saiu: fica o horário, nunca "offline". Sem horário guardado, nada aparece.
       await page.evaluate(() => { window.__peers = { b: [{ connectionId: 'b', visibility: 'hidden' }] }; window.__emit('presence:sync'); });
       await line.waitFor({ state: 'hidden' });
+      await page.evaluate(() => { window.__seen = new Date(Date.now() - 600000).toISOString(); window.__peers = {}; window.__emit('presence:sync'); });
+      await line.waitFor({ state: 'visible' });
+      assert.match((await line.textContent()).trim(), /^visto por último (hoje|ontem) às \d{2}:\d{2}$/);
       await context.close();
     }
 
