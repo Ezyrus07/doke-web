@@ -17,6 +17,7 @@
     "audit:flows": "node scripts/audit-product-flow-contracts.js",
     "audit:routes": "node scripts/audit-page-route-map.js",
     "audit:mocks": "node scripts/audit-mock-data-contracts.js",
+    "test:suite": "node scripts/run-test-suite.js",
     "test:e2e": "npm run test:e2e:blocking",
     "test:e2e:blocking": "node scripts/run-e2e-lane.js blocking",
     "test:e2e:diagnostic": "node scripts/run-e2e-lane.js diagnostic",
