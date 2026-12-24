@@ -119,6 +119,7 @@ window.DokeHomeWorkers = (() => {
     video.loop = video.playsInline = true;
     video.preload = 'none';
     video.poster = post.photo || '';
+    video.addEventListener('loadedmetadata', () => video.toggleAttribute('data-portrait', video.videoHeight > video.videoWidth));
     const [format, x, y] = String(post.video_frame || 'original').split('/');
     video.style.objectFit = Number(format) ? 'cover' : 'contain';
     if (Number(format)) video.style.objectPosition = x + '% ' + y + '%';

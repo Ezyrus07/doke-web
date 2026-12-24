@@ -37,11 +37,6 @@
 
   body.worker-preview-open .worker-preview__close--fixed {
     position: fixed;
-    border-radius: var(--radius-pill);
-    border: 1px solid rgba(214, 228, 241, 0.9);
-    background: rgba(255, 255, 255, 0.96);
-    color: #12385f;
-    box-shadow: none;
   }
 
   body.worker-preview-open .worker-preview__stage {
@@ -235,14 +230,14 @@
 
   body.worker-preview-open .worker-preview__reel {
     position: absolute;
-    inset: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
+    inset: 0;
     width: auto;
     height: auto;
     max-width: none;
     max-height: none;
     margin: 0;
     aspect-ratio: auto;
-    border-radius: var(--radius-2xl);
+    border-radius: 0;
     border: 0;
     box-shadow: none;
     overflow: hidden;
@@ -298,7 +293,7 @@
   body.worker-preview-open .worker-preview__caption {
     position: absolute;
     left: 14px;
-    bottom: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
     z-index: 7;
     color: #fff;
   }
@@ -407,8 +402,6 @@
 
   body.worker-preview-open .worker-preview__close--fixed {
     right: max(18px, calc(env(safe-area-inset-right) + 14px));
-    width: 40px;
-    height: 40px;
   }
 }
 

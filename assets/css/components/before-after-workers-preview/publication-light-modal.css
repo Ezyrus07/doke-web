@@ -59,10 +59,6 @@ body.worker-preview-open .worker-preview--centered .worker-preview__comments-hea
   border-radius: var(--radius-compact);
 }
 
-body.worker-preview-open .worker-preview--centered .worker-preview__close--fixed:focus-visible {
-  outline-color: var(--color-primary-deep);
-}
-
 /* Generic publication media inside the shared modal. */
 .before-after-post__media-frame--single {
   overflow: hidden;
@@ -131,8 +127,6 @@ body.worker-preview-open .worker-preview--centered .worker-preview__close--fixed
     bottom: 12px;
   }
 }
-
-
 
 /* Publication comment composer visibility fix.
    The composer belongs to the persistent footer so the user always sees

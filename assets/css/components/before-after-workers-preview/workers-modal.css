@@ -42,27 +42,6 @@ body.before-after-preview-open .before-after-preview {
   z-index: 5;
   top: 28px;
   right: 34px;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #173f73;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(196, 214, 231, 0.9);
-  box-shadow: none;
-  cursor: pointer;
-}
-
-.worker-preview__close--fixed svg {
-  width: 19px;
-  height: 19px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.15;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .worker-preview__stage {
@@ -567,8 +546,6 @@ body.before-after-preview-open .before-after-preview {
   .worker-preview__close--fixed {
     top: 14px;
     right: 14px;
-    width: 44px;
-    height: 44px;
   }
 }
 
@@ -614,12 +591,6 @@ body.worker-preview-open .worker-preview--centered [data-worker-comments-button]
   color: var(--color-primary-deep);
   background: var(--color-primary-soft);
   border-color: var(--doke-selection-border-active);
-}
-
-body.worker-preview-open .worker-preview--centered .worker-preview__close--fixed {
-  color: var(--color-primary-deep);
-  background: var(--color-white);
-  box-shadow: none;
 }
 
 body.worker-preview-open .worker-preview--centered .worker-preview__comments-head {
@@ -760,6 +731,11 @@ body.worker-preview-open .worker-preview--centered:not(.comments-visible) [data-
     object-fit: contain;
     /* Um fundo só em volta do vídeo: o escuro do próprio item. */
     background: transparent;
+  }
+
+  /* Vídeo em pé enche a tela; deitado ou quadrado aparece inteiro. */
+  body.worker-preview-open .worker-preview--centered .worker-preview__video[data-portrait] {
+    object-fit: cover;
   }
 }
 
