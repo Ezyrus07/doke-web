@@ -128,6 +128,12 @@
     return truncateText(parts[0] || 'Entrar', 14);
   }
 
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, function (char) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char];
+    });
+  }
+
   function currentUser() {
     try {
       if (window.Doke && window.Doke.session && typeof window.Doke.session.getCurrentUser === 'function') {
@@ -302,8 +308,8 @@
       '<div class="home-mobile-drawer__panel" role="dialog" aria-modal="true" aria-label="Menu da conta">',
         '<div class="home-mobile-drawer__header">',
           '<a class="home-mobile-drawer__profile" href="' + account.profileHref + '">',
-            '<span class="home-mobile-drawer__avatar">' + account.initials + '</span>',
-            '<span class="home-mobile-drawer__profile-copy"><strong>' + account.name + '</strong><span>' + account.role + '</span></span>',
+            '<span class="home-mobile-drawer__avatar">' + escapeHtml(account.initials) + '</span>',
+            '<span class="home-mobile-drawer__profile-copy"><strong>' + escapeHtml(account.name) + '</strong><span>' + escapeHtml(account.role) + '</span></span>',
             '<span class="home-mobile-drawer__profile-arrow" aria-hidden="true"></span>',
           '</a>',
           '<button class="home-mobile-drawer__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-mobile-home-menu-close aria-label="Fechar menu lateral">' + ICONS.close + '</button>',
