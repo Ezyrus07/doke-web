@@ -107,7 +107,7 @@
     // O nome é texto de outra pessoa: entra como texto, nunca como HTML.
     var name = document.querySelector('[data-thread-name]');
     setTextIfChanged(node.querySelector('[data-realtime-typing-label]'),
-      ((name && name.textContent.trim()) || 'A outra pessoa') + ' está digitando…');
+      ((name && name.textContent.trim()) || 'A outra pessoa') + (state.kind === 'audio' ? ' está gravando áudio…' : ' está digitando…'));
   }
 
   function renderStatus(event) {
@@ -169,6 +169,42 @@
     refreshTimer = setTimeout(reconcile, 80);
   }
 
+  // Enquanto o rascunho de áudio está aberto (gravando ou enviando), o outro lado sabe.
+  var audioBeat = null;
+  function isRecording() {
+    var draft = document.querySelector('[data-messages-audio-draft]');
+    return Boolean(draft && !draft.hidden);
+  }
+
+  function beatAudio() {
+    presence.setTyping(true, 'audio').catch(function () {});
+  }
+
+  function bindAudioDraft() {
+    var draft = document.querySelector('[data-messages-audio-draft]');
+    if (!draft || draft.dataset.presenceBound === 'true') return;
+    draft.dataset.presenceBound = 'true';
+    new MutationObserver(function () {
+      if (!draft.hidden) {
+        if (audioBeat) return;
+        clearTimeout(typingStopTimer);
+        beatAudio();
+        // O aviso expira sozinho; a gravação pode durar minutos.
+        audioBeat = setInterval(beatAudio, 2000);
+      } else if (audioBeat) {
+        clearInterval(audioBeat);
+        audioBeat = null;
+        presence.setTyping(false).catch(function () {});
+      }
+    }).observe(draft, { attributes: true, attributeFilter: ['hidden'] });
+  }
+
+  function stopTyping() {
+    clearTimeout(typingStopTimer);
+    // Tocar no microfone tira o foco do campo; isso não encerra o aviso de gravação.
+    if (!isRecording()) presence.setTyping(false).catch(function () {});
+  }
+
   function bindComposer() {
     var input = document.querySelector('[data-messages-composer-input]');
     if (!input || input.dataset.presenceBound === 'true') return;
@@ -185,16 +221,10 @@
         presence.setTyping(false).catch(function () {});
       }, Number(config.messagesPresenceTypingTtlMs || 6000) - 500);
     });
-    input.addEventListener('blur', function () {
-      clearTimeout(typingStopTimer);
-      presence.setTyping(false).catch(function () {});
-    });
+    input.addEventListener('blur', stopTyping);
     var form = input.closest('form');
     if (form) {
-      form.addEventListener('submit', function () {
-        clearTimeout(typingStopTimer);
-        presence.setTyping(false).catch(function () {});
-      });
+      form.addEventListener('submit', stopTyping);
     }
   }
 
@@ -227,6 +257,7 @@
       if (document.body !== body || body.dataset.page !== 'mensagens') return;
       ensureUi();
       bindComposer();
+      bindAudioDraft();
       // A render of the same thread does not change presence authority.
       // Auth state changes and explicit clicks retain their own reconcile path.
       if (conversationIdFromDom() !== activeConversationId) scheduleReconcile();
@@ -256,5 +287,6 @@
 
   ensureUi();
   bindComposer();
+  bindAudioDraft();
   reconcile();
 }());

@@ -136,7 +136,7 @@
       typingTimers.set(senderId, schedule(function () {
         expireTyping(senderId);
       }, ttl));
-      callbacks.typing({ active: true, count: typingTimers.size });
+      callbacks.typing({ active: true, count: typingTimers.size, ...(payload.kind === 'audio' ? { kind: 'audio' } : {}) });
     }
 
     function trackVisibility(visibility) {
@@ -251,7 +251,7 @@
       });
     }
 
-    function setTyping(active) {
+    function setTyping(active, kind) {
       if (!channel || status !== 'connected') {
         return Promise.reject(createError(
           'DOKE_MESSAGES_PRESENCE_NOT_CONNECTED',
@@ -260,7 +260,7 @@
       }
       var current = now();
       var throttle = Number(config.messagesPresenceTypingThrottleMs || DEFAULT_TYPING_THROTTLE_MS);
-      if (active === true && current - lastTypingAt < throttle) return Promise.resolve(false);
+      if (active === true && kind !== 'audio' && current - lastTypingAt < throttle) return Promise.resolve(false);
       if (active === true) lastTypingAt = current;
       var ttl = Number(config.messagesPresenceTypingTtlMs || DEFAULT_TYPING_TTL_MS);
       return Promise.resolve(channel.send({
@@ -270,6 +270,7 @@
           conversationId: conversationId,
           connectionId: connectionId,
           active: active === true,
+          kind: kind === 'audio' ? 'audio' : 'text',
           expiresAt: active === true ? current + ttl : current,
         },
       })).then(function () { return true; });

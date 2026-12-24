@@ -32,7 +32,7 @@ const fake = ({ me, tables }) => {
   const channel = {
     on: (type, filter, handler) => { handlers[type + ':' + filter.event] = handler; return channel; },
     subscribe: (done) => { setTimeout(() => done(window.__refuse ? 'CHANNEL_ERROR' : 'SUBSCRIBED'), 0); return channel; },
-    presenceState: () => window.__peers || {}, track: async () => 'ok', send: async () => { window.__sent = (window.__sent || 0) + 1; return 'ok'; }, unsubscribe() {}
+    presenceState: () => window.__peers || {}, track: async () => 'ok', send: async (message) => { window.__sent = (window.__sent || 0) + 1; (window.__log = window.__log || []).push(message.payload); return 'ok'; }, unsubscribe() {}
   };
   const silent = { on: () => silent, subscribe: () => silent, unsubscribe() {} };
   window.__emit = (name, payload) => handlers[name]?.({ payload });
@@ -110,10 +110,17 @@ const fake = ({ me, tables }) => {
           navigator.mediaDevices.getUserMedia = async () => ({ getTracks: () => [] });
           window.MediaRecorder = class { static isTypeSupported() { return true; } constructor() { this.state = 'inactive'; } addEventListener() {} start() { this.state = 'recording'; } stop() { this.state = 'inactive'; } };
         });
+        await page.evaluate(() => { window.__log = []; });
         await send.click();
         await page.locator('[data-messages-audio-draft]').waitFor({ state: 'visible' });
+        await page.waitForTimeout(2300);
+        const beats = await page.evaluate(() => window.__log.filter((item) => item.active && item.kind === 'audio').length);
+        assert.ok(beats >= 2, 'o aviso de gravação se renova enquanto grava');
         assert.equal(await send.getAttribute('aria-label'), 'Enviar mensagem', 'gravando, o botão envia');
         await page.locator('[data-messages-audio-cancel]').click();
+        await page.waitForFunction(() => window.__log.at(-1).active === false);
+        await page.evaluate((conversationId) => { window.__peers = { b: [{ connectionId: 'b', visibility: 'visible' }] }; window.__emit('presence:sync'); window.__emit('broadcast:typing', { conversationId, connectionId: 'b', active: true, kind: 'audio', expiresAt: Date.now() + 5000 }); }, CONV);
+        await page.waitForFunction(() => document.querySelector('[data-realtime-typing]').textContent.trim() === '@carlos está gravando áudio…');
         assert.equal(await send.getAttribute('aria-label'), 'Gravar áudio');
         if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/presenca-mic.png' });
       }
