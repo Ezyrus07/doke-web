@@ -21,13 +21,13 @@ const msg = matrix.domains.find((domain) => domain.id === 'MSG-001');
 const workflow = read('.github/workflows/msg-001-a06-presence-typing-boundary.yml');
 
 assert(config.contractVersion === 'msg-a06-presence-typing-boundary-v1', 'contract version mismatch');
-assert(config.status === 'repository_only_private_ephemeral_boundary_ready_disabled', 'status must remain repository-only');
-assert(config.channel.defaultEnabled === false, 'presence must remain disabled by default');
+assert(config.status === 'private_ephemeral_boundary_enabled', 'status must record the enabled feature');
+assert(config.channel.defaultEnabled === true, 'presence must be enabled');
 assert(config.effects.stagingReads === 0 && config.effects.stagingMutations === 0, 'staging effects must be zero');
 assert(config.effects.migrationsApplied === 0, 'migration must not be marked applied');
 assert(config.effects.productionChanged === false, 'production must remain untouched');
 
-assert(/messagesPresenceEnabled:\s*false/.test(runtimeConfig), 'feature flag must be false');
+assert(/messagesPresenceEnabled:\s*true/.test(runtimeConfig), 'feature flag must be true');
 assert(/messagesPresenceTypingTtlMs:\s*6000/.test(runtimeConfig), 'typing TTL must be explicit');
 assert(/messagesPresenceChannelPrefix:\s*["']doke:conversation:["']/.test(runtimeConfig), 'channel prefix must be explicit');
 
@@ -43,9 +43,9 @@ assert(!feature.includes('localStorage'), 'UI adapter must not use localStorage'
 assert(!feature.includes('doke.chat.presence.v1'), 'legacy presence key must be retired');
 assert(!feature.includes('doke.chat.typing.v1'), 'legacy typing key must be retired');
 assert(!feature.includes('doke.chat.reads.v1'), 'legacy read key must be retired');
-assert(feature.includes('Alguém está digitando'), 'typing identity must remain generic');
+assert(feature.includes("document.querySelector('[data-thread-name]')"), 'typing name must come from the open thread, not from the payload');
 
-assert(html.includes('assets/js/repositories/messages-presence-repository.js?v=20260802-msg-a06-v1'), 'repository script is not loaded');
+assert(html.includes('assets/js/repositories/messages-presence-repository.js?v='), 'repository script is not loaded');
 assert(html.indexOf('messages-presence-repository.js') < html.indexOf('chat-realtime-presence.js'), 'repository must load before the UI adapter');
 
 assert(migration.includes('alter table realtime.messages enable row level security'), 'Realtime RLS not enabled');

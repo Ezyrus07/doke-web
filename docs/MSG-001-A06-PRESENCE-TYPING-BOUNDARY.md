@@ -1,5 +1,9 @@
 # MSG-001 A06 — Private Presence and Typing Boundary
 
+## Atualização de 24/12/2026
+
+O recurso foi ligado (`messagesPresenceEnabled: true`) a pedido do dono do produto. A tela mostra só "online agora" (sem "offline", "ausente" ou "visto por último") e "@usuario está digitando…", com o nome que a conversa já exibe; o canal continua sem transportar nomes. Sem as políticas em `realtime.messages`, a inscrição é recusada e nada aparece. O texto abaixo descreve o lote original.
+
 ## Resultado
 
 O lote substitui o mecanismo local de presença, digitação e recibo de leitura do chat por uma fronteira efêmera, privada e participant-scoped do Supabase Realtime.

@@ -1,6 +1,6 @@
 {
   "contractVersion": "msg-a06-presence-typing-boundary-v1",
-  "status": "repository_only_private_ephemeral_boundary_ready_disabled",
+  "status": "private_ephemeral_boundary_enabled",
   "domain": "MSG-001",
   "observedAt": "2026-08-02T21:36:00-03:00",
   "repository": {
@@ -23,7 +23,7 @@
     "broadcastEvent": "typing",
     "globalOrUnfilteredChannelsAllowed": false,
     "featureFlag": "messagesPresenceEnabled",
-    "defaultEnabled": false
+    "defaultEnabled": true
   },
   "privacy": {
     "presencePayload": [
@@ -31,7 +31,7 @@
       "visibility",
       "joinedAt"
     ],
-    "typingIdentity": "generic participant indicator",
+    "typingIdentity": "name already shown in the open thread; never taken from the payload",
     "namesOrEmailsBroadcast": false,
     "persistentPresenceLedger": false
   },

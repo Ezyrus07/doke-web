@@ -7,7 +7,7 @@ window.DOKE_SUPABASE_CONFIG = {
   ordersEnabled: true,
   messagesEnabled: true,
   messagesRealtimeEnabled: false,
-  messagesPresenceEnabled: false,
+  messagesPresenceEnabled: true,
   messagesPresenceChannelPrefix: "doke:conversation:",
   messagesPresenceTypingTtlMs: 6000,
   messagesPresenceTypingThrottleMs: 1000,

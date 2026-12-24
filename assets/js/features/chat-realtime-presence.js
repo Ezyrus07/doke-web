@@ -83,20 +83,15 @@
     }
   }
 
+  // Só quem está online aparece: sem "offline" nem "visto por último".
   function renderPresence(state) {
     ensureUi();
     var line = document.querySelector('[data-realtime-presence-line]');
     if (!line) return;
-    var total = Number(state && state.total || 0);
-    var online = Number(state && state.online || 0);
-    var away = Number(state && state.away || 0);
-    setHiddenIfChanged(line, false);
-    var html = online > 0
-      ? '<span class="chat-presence-dot is-online"></span><span>online agora</span>'
-      : (away > 0 || total > 0)
-        ? '<span class="chat-presence-dot is-away"></span><span>ausente</span>'
-        : '<span class="chat-presence-dot is-offline"></span><span>offline</span>';
+    var online = Number(state && state.online || 0) > 0;
+    var html = online ? '<span class="chat-presence-dot is-online"></span><span>online agora</span>' : '';
     setHtmlIfChanged(line, html);
+    setHiddenIfChanged(line, !online);
   }
 
   function renderTyping(state) {
@@ -106,8 +101,13 @@
     var active = Boolean(state && state.active);
     setHiddenIfChanged(node, !active);
     setHtmlIfChanged(node, active
-      ? '<span class="chat-typing-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Alguém está digitando…</span>'
+      ? '<span class="chat-typing-dots" aria-hidden="true"><i></i><i></i><i></i></span><span data-realtime-typing-label></span>'
       : '');
+    if (!active) return;
+    // O nome é texto de outra pessoa: entra como texto, nunca como HTML.
+    var name = document.querySelector('[data-thread-name]');
+    setTextIfChanged(node.querySelector('[data-realtime-typing-label]'),
+      ((name && name.textContent.trim()) || 'A outra pessoa') + ' está digitando…');
   }
 
   function renderStatus(event) {
@@ -142,6 +142,7 @@
         activeConversationId = '';
         activeSessionId = '';
         renderTyping({ active: false });
+        renderPresence({ online: 0 });
         return presence.disconnect();
       }
       if (sessionId === activeSessionId && conversationId === activeConversationId && presence.getStatus().status === 'connected') {
@@ -149,6 +150,8 @@
       }
       activeConversationId = conversationId;
       activeSessionId = sessionId;
+      // O "online" da conversa anterior não pode ficar na nova.
+      renderPresence({ online: 0 });
       return presence.connect({
         sessionId: sessionId,
         conversationId: conversationId,
