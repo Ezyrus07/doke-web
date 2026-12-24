@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/> <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
-<link href="assets/css/pages/comunidade-foundation.css?v=20261224-conversa-audio-v1" rel="stylesheet"/>
+<link href="assets/css/pages/comunidade-foundation.css?v=20261224-sala-v2" rel="stylesheet"/>
 <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
 <script defer="" src="assets/js/core/ipad-safari-early-guard.js?v=20261223-conversa-v1"></script>
 <link href="assets/css/pages/comunidade-ui-foundation.css?v=20261213-no-hover-shadow-v1" rel="stylesheet"/>
@@ -210,6 +210,11 @@
 
 </div>
 </section>
+<section aria-label="Abrindo comunidade" class="community-room-skeleton" data-community-room-skeleton hidden>
+<div class="community-room-skeleton__header" aria-hidden="true"><span class="community-room-skeleton__avatar"></span><span class="community-room-skeleton__lines"><span></span><span></span></span></div>
+<div class="community-room-skeleton__body" aria-hidden="true"><span class="community-room-skeleton__post"></span><span class="community-room-skeleton__post"></span><span class="community-room-skeleton__post"></span></div>
+<div class="community-room-skeleton__composer" aria-hidden="true"><span></span><span></span><span></span></div>
+</section>
 <div class="community-app" data-community-app data-community-hydration-content hidden>
 <aside aria-label="Salas da comunidade" class="community-sidebar" data-community-sidebar>
 <div class="community-sidebar__cover" data-community-sidebar-cover hidden><img alt="" data-community-sidebar-cover-image></div>
@@ -319,7 +324,8 @@
 <textarea class="doke-chat-composer__input doke-textarea" id="community-post-body" maxlength="2000" name="body" placeholder="Publicação" rows="1"></textarea>
 <button aria-label="Adicionar emoji" class="doke-chat-composer__emoji doke-icon-btn doke-icon-btn--flat" data-community-post-emoji type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"></circle><path d="M9 10h.01"></path><path d="M15 10h.01"></path><path d="M8.5 14.2c1 1.2 2.3 1.8 3.5 1.8s2.5-.6 3.5-1.8"></path></svg></button>
 </label>
-<button aria-label="Publicar" class="doke-chat-composer__send doke-icon-btn doke-icon-btn--primary" disabled title="Publicar" type="submit"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12 20 4 14 20 11 13 4 12z"></path></svg></button>
+<button aria-label="Publicar" class="doke-chat-composer__send doke-icon-btn doke-icon-btn--primary" disabled title="Publicar" type="submit"><svg class="composer-send__plane" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12 20 4 14 20 11 13 4 12z"></path></svg>
+<svg class="composer-send__mic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="4.5" width="6" height="10" rx="3"></rect><path d="M7 11.5a5 5 0 0 0 10 0"></path><path d="M12 16.5v3"></path><path d="M9 19.5h6"></path></svg></button>
 </form>
 </div>
 <dialog class="community-entry-dialog doke-system-dialog community-pane-modal" data-community-pane-modal aria-labelledby="community-pane-title">
@@ -760,7 +766,7 @@
 <script defer="" src="assets/js/core/rollout-guard.js?v=20260707"></script>
 <script defer="" src="assets/js/core/navigation-registry.js?v=20261220-menu-v1"></script>
 <script src="assets/js/core/navigation-lifecycle.js?v=20261215-admin-workspace-v1" defer></script>
-<script defer="" src="assets/js/core/app.js?v=20261224-abrir-v1"></script>
+<script defer="" src="assets/js/core/app.js?v=20261224-sala-v2"></script>
 <script src="assets/js/components/support-tickets.js?v=20261219-aviso-v1" defer></script>
 <script defer="" src="assets/js/components/operational-event-toast.js?v=20261223-avisos-v2"></script>
 <script defer="" src="assets/js/core/page-hydration.js?v=20261212-old-review-removed-v1"></script>
@@ -774,9 +780,10 @@
 <script defer="" src="assets/js/components/chat-audio-player.js?v=20261213-audio-button-v1"></script>
 <script defer="" src="assets/js/components/chat-dialog.js?v=20261221-janelas-v1"></script>
 <script defer="" src="assets/js/components/chat-message-menu.js?v=20261219-menu-reagir-v1"></script>
+<script defer="" src="assets/js/repositories/messages-presence-repository.js?v=20261224-sala-v2"></script>
 <script defer="" src="assets/js/repositories/community-server-repository.js?v=20261219-comunidades-v27"></script>
 <script src="assets/js/components/chat-composer-tools.js?v=20261219-mais-v1" defer></script>
-<script defer="" src="assets/js/pages/comunidade.js?v=20261217-comunidades-v163"></script>
+<script defer="" src="assets/js/pages/comunidade.js?v=20261217-comunidades-v164"></script>
 <script defer="" src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
 <script defer="" src="assets/js/ui/mobile-drawer.js"></script>
 <script defer="" src="assets/js/ui/mobile-drawer-standard.js?v=20261224-menu-nome-v1"></script>

@@ -25,6 +25,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const searchInputs = [...new Set([...page.querySelectorAll('[data-community-search], [data-community-search-mobile]'), quickSearchInput].filter(Boolean))];
   const listingSections = [...page.querySelectorAll('[data-community-list-view], .communities-mobile-header')];
   const roomView = find('[data-community-room]');
+  const phone = window.matchMedia('(max-width: 760px)');
   const detailsPanel = find('[data-community-room-details]');
   const detailsToggle = find('[data-community-room-details-toggle]');
   // Em tela larga a lista fica ao lado da sala; em tela pequena uma troca de lugar com a outra.
@@ -61,6 +62,11 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const isCurrent = () => page.isConnected && document.querySelector('[data-communities-page]') === page;
 
   /* ---------- estado da página (carregando, pronta, erro) ---------- */
+  if (new URLSearchParams(window.location.search).has('c')) {
+    const skeleton = find('[data-community-room-skeleton]');
+    if (skeleton) skeleton.hidden = false;
+  }
+
   const setCommunityPageState = (nextState) => {
     if (!isCurrent()) return;
     const loading = nextState === 'loading';
@@ -484,7 +490,13 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     detailsToggle.setAttribute('aria-expanded', String(open));
   };
 
+  // No celular, entre tocar na comunidade e a sala chegar, o esqueleto já tem o formato da sala.
+  const roomSkeleton = find('[data-community-room-skeleton]');
+  const showRoomSkeleton = (visible) => { if (roomSkeleton) roomSkeleton.hidden = !visible; };
+
   const showListing = () => {
+    disconnectLive();
+    showRoomSkeleton(false);
     state.room = null;
     roomView.hidden = true;
     page.dataset.communityView = 'list';
@@ -496,6 +508,49 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     });
     document.title = 'Comunidades · Kontrat';
   };
+
+  const live = { channel: null, roomId: '', online: 0, typing: '' };
+  const paintLive = () => {
+    const meta = roomNode('[data-community-room-meta]');
+    const item = state.room;
+    if (!item) return;
+    meta.textContent = live.typing
+      || (live.online ? [memberLabel(item.member_count), `${live.online} online`]
+        : [CATEGORY_LABELS[item.category], visibilityLabel(item), memberLabel(item.member_count)]).filter(Boolean).join(' · ');
+  };
+  const disconnectLive = () => {
+    live.channel?.disconnect().catch(() => {});
+    Object.assign(live, { channel: null, roomId: '', online: 0, typing: '' });
+  };
+  const sendTyping = (active, kind) => { live.channel?.setTyping(active, kind).catch(() => {}); };
+  const connectLive = (item) => {
+    if (live.roomId === item.id && item.is_member) return;
+    disconnectLive();
+    const client = window.DokeSupabase?.getClient?.();
+    if (!item.is_member || !state.viewer || !client || !window.DokeMessagesPresenceRepository) return;
+    const channel = window.DokeMessagesPresenceRepository.create({
+      client,
+      config: { messagesPresenceEnabled: true, messagesPresenceChannelPrefix: 'doke:community:', messagesPresenceIdentify: true }
+    });
+    live.channel = channel;
+    live.roomId = item.id;
+    channel.connect({
+      conversationId: item.id,
+      sessionId: state.viewer,
+      visibility: document.visibilityState,
+      onPresence: ({ online }) => { if (live.channel !== channel) return; live.online = online; paintLive(); },
+      onTyping: ({ active, kind, userId }) => {
+        if (live.channel !== channel) return;
+        // O nome vem da lista de membros do servidor, nunca do que o outro aparelho mandou.
+        const username = state.members.find((member) => member.user_id === userId)?.username;
+        live.typing = !active ? '' : `${username ? '@' + username : 'Alguém'} está ${kind === 'audio' ? 'gravando áudio' : 'digitando'}…`;
+        paintLive();
+      }
+    // Sem a permissão no banco a sala segue normal, só sem estes avisos.
+    }).catch(() => { if (live.channel === channel) disconnectLive(); });
+  };
+  document.addEventListener('visibilitychange', () => { live.channel?.trackVisibility(document.visibilityState); }, { signal });
+  signal.addEventListener('abort', disconnectLive);
 
   const paintRoomHeader = (item, code) => {
     const mine = item.is_member;
@@ -833,6 +888,8 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     paintRoomHeader(data.item, data.code);
     paintMembers(data.members, data.item.my_role);
     paintBans(data.bans || []);
+    connectLive(data.item);
+    paintLive();
     state.channels = data.channels || [];
     state.channelId = data.channel?.id || null;
     paintPosts(data.posts, data.item, { toEnd: true });
@@ -848,9 +905,11 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   async function openRoom(id, options) {
     if (!id || roomOpeningId === id) return;
     roomOpeningId = id;
+    if (state.room?.id !== id) showRoomSkeleton(true);
     try {
       await openRoomNow(id, options);
     } finally {
+      showRoomSkeleton(false);
       roomOpeningId = null;
     }
   }
@@ -2304,7 +2363,13 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     field.style.blockSize = 'auto';
     field.style.blockSize = `${field.scrollHeight}px`;
     const incomplete = !pollDraft.hidden && pollValues().length < 2;
-    postForm.querySelector('[type="submit"]').disabled = !canPublish(field.value.trim()) || incomplete;
+    // No celular, com o campo vazio, o botão de publicar é o microfone, como nas mensagens.
+    const micMode = phone.matches && !field.value.trim() && !draftImage && pollDraft.hidden && audioDraft.hidden;
+    postForm.toggleAttribute('data-mic', micMode);
+    const send = postForm.querySelector('[type="submit"]');
+    send.disabled = !micMode && (!canPublish(field.value.trim()) || incomplete);
+    send.setAttribute('aria-label', micMode ? 'Gravar áudio' : 'Publicar');
+    send.title = micMode ? 'Gravar áudio' : 'Publicar';
     draftHint.textContent = draftImage ? `${draftImage.type === 'application/pdf' ? 'PDF' : draftImage.type.startsWith('audio/') ? 'Áudio' : 'Imagem'} • ${Math.max(1, Math.round(draftImage.size / 1024))} KB` : '';
   };
 
@@ -2368,7 +2433,8 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     postForm.elements.body.focus();
   }, { signal });
   draft.querySelector('[data-community-post-draft-remove]').addEventListener('click', () => setDraftImage(null), { signal });
-  postForm.elements.body.addEventListener('input', syncComposer);
+  postForm.elements.body.addEventListener('input', () => { syncComposer(); if (!recording) sendTyping(Boolean(postForm.elements.body.value.trim())); });
+  postForm.elements.body.addEventListener('blur', () => { if (!recording) sendTyping(false); }, { signal });
   postForm.querySelector('[data-community-post-emoji]').addEventListener('click', () => {
     const field = postForm.elements.body;
     field.value = `${field.value} 🙂`;
@@ -2380,6 +2446,12 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const audioDraft = roomNode('[data-community-post-audio-draft]');
   const audioButton = roomNode('[data-community-post-audio]');
   let recording = null;
+  postForm.querySelector('[type="submit"]').addEventListener('click', (event) => {
+    if (!postForm.hasAttribute('data-mic')) return;
+    event.preventDefault();
+    audioButton.click();
+  }, { signal });
+  phone.addEventListener('change', () => syncComposer(), { signal });
   const stopRecording = (keep) => {
     const current = recording;
     if (!current) return;
@@ -2393,6 +2465,8 @@ window.DokeInitCommunity = function DokeInitCommunity() {
     if (current.recorder.state !== 'inactive') current.recorder.stop();
     audioDraft.hidden = true;
     audioButton.setAttribute('aria-pressed', 'false');
+    sendTyping(false);
+    syncComposer();
   };
   let askingMicrophone = false;
   audioButton.addEventListener('click', async () => {
@@ -2413,8 +2487,11 @@ window.DokeInitCommunity = function DokeInitCommunity() {
       audioButton.setAttribute('aria-pressed', 'true');
       const time = audioDraft.querySelector('[data-community-post-audio-time]');
       time.textContent = '00:00';
+      syncComposer();
+      sendTyping(true, 'audio');
       current.timer = window.setInterval(() => {
         current.seconds += 1;
+        if (current.seconds % 2 === 0) sendTyping(true, 'audio');
         time.textContent = window.DokeChatAudio?.formatClock(current.seconds) || String(current.seconds);
         if (current.seconds >= 300) stopRecording(true);
       }, 1000);

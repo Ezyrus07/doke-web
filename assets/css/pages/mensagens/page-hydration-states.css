@@ -208,6 +208,16 @@ body.messages-page-shell .messages-hydration-skeleton__line--preview {
   block-size: 12px;
 }
 
+body.messages-page-shell .messages-hydration-skeleton__line--subject {
+  inline-size: 58%;
+  block-size: 12px;
+}
+
+body.messages-page-shell .messages-hydration-skeleton__chip {
+  inline-size: 102px;
+  block-size: 22px;
+}
+
 body.messages-page-shell .messages-hydration-skeleton__thread {
   --messages-hydration-line: var(--messages-hydration-panel-line);
   --messages-hydration-shine: var(--messages-hydration-panel-shine);
@@ -436,7 +446,9 @@ body.messages-page-shell .messages-hydration-skeleton__composer-send {
     padding: 0 0 96px;
     background: transparent;
     scrollbar-gutter: auto;
-  }body.messages-page-shell .messages-hydration-skeleton__brand, body.messages-page-shell .messages-hydration-skeleton__tools { display:none; }
+  }body.messages-page-shell .messages-hydration-skeleton__brand { display:none; }
+/* Entre 761 e 1180 a busca já está na tela; só a lista espera. */
+body.messages-page-shell .messages-hydration-skeleton__tools { display:none; }
 body.messages-page-shell .messages-hydration-skeleton__sidebar { grid-template-rows: minmax(0,1fr); }
 }
 
@@ -459,6 +471,17 @@ body.messages-page-shell .messages-hydration-skeleton__sidebar { grid-template-r
 }
 
 @media (max-width:760px) { body.messages-page-shell .messages-hydration-skeleton__sidebar { padding-inline:var(--messages-mobile-list-rail-padding,16px); } body.messages-page-shell .messages-hydration-skeleton__list { padding-inline:0; } }
+
+/* No celular o esqueleto segue a lista real: busca, título do grupo e cartões com serviço e situação. */
+@media (max-width:760px) {
+  body.messages-page-shell .messages-hydration-skeleton__sidebar { grid-template-rows: auto minmax(0,1fr); gap: 14px; padding-block-start: 1px; }
+  body.messages-page-shell .messages-hydration-skeleton__tools { display: grid; grid-template-columns: minmax(0,1fr) 44px; }
+  body.messages-page-shell .messages-hydration-skeleton :is(.messages-hydration-skeleton__search, .messages-hydration-skeleton__filter) { block-size: 42px; }
+  body.messages-page-shell .messages-hydration-skeleton__filter { inline-size: 44px; }
+  body.messages-page-shell .messages-hydration-skeleton__group-count { inline-size: 24px; block-size: 24px; }
+  body.messages-page-shell .messages-hydration-skeleton__item { grid-template-columns: 40px minmax(0,1fr); min-block-size: 119px; padding: 14px 16px; }
+  body.messages-page-shell .messages-hydration-skeleton__avatar:not(.messages-hydration-skeleton__avatar--thread) { inline-size: 40px; block-size: 40px; }
+}
 
 /* Quem vem por link para uma conversa espera com o formato da conversa, não o da lista. */
 /* A conversa vazia fica por cima do esqueleto até haver o que mostrar; "visibility" não disputa o "display" dela. */

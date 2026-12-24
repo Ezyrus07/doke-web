@@ -374,7 +374,8 @@ body:is(.messages-page-shell, .community-room-shell)
 
 /* Com o microfone no lugar do enviar, ele não precisa se repetir no "+". */
 @media (max-width: 760px) {
-  .doke-chat-composer [data-messages-audio] {
+  .doke-chat-composer [data-messages-audio],
+  .doke-chat-composer [data-community-post-audio] {
     display: none;
   }
 }

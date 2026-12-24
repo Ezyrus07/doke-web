@@ -94,9 +94,14 @@
       var others = entries.filter(function (entry) {
         return String(entry.connectionId || '') !== connectionId;
       });
-      var online = others.filter(function (entry) {
+      var visible = others.filter(function (entry) {
         return entry.visibility !== 'hidden';
-      }).length;
+      });
+      var online = visible.length;
+      // Numa sala, a mesma pessoa em dois aparelhos conta uma vez, e eu não me conto.
+      if (config.messagesPresenceIdentify === true) {
+        online = new Set(visible.map(function (entry) { return entry.userId; }).filter(function (id) { return id && id !== sessionId; })).size;
+      }
       callbacks.presence({
         online: online,
         away: Math.max(0, others.length - online),
@@ -136,7 +141,7 @@
       typingTimers.set(senderId, schedule(function () {
         expireTyping(senderId);
       }, ttl));
-      callbacks.typing({ active: true, count: typingTimers.size, ...(payload.kind === 'audio' ? { kind: 'audio' } : {}) });
+      callbacks.typing({ active: true, count: typingTimers.size, ...(payload.kind === 'audio' ? { kind: 'audio' } : {}), ...(config.messagesPresenceIdentify === true ? { userId: String(payload.userId || '') } : {}) });
     }
 
     function trackVisibility(visibility) {
@@ -145,6 +150,7 @@
         connectionId: connectionId,
         visibility: visibility === 'hidden' ? 'hidden' : 'visible',
         joinedAt: now(),
+        ...(config.messagesPresenceIdentify === true ? { userId: sessionId } : {}),
       })).then(function () { return true; });
     }
 
@@ -271,6 +277,7 @@
           connectionId: connectionId,
           active: active === true,
           kind: kind === 'audio' ? 'audio' : 'text',
+          ...(config.messagesPresenceIdentify === true ? { userId: sessionId } : {}),
           expiresAt: active === true ? current + ttl : current,
         },
       })).then(function () { return true; });
