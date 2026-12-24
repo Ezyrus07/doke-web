@@ -596,25 +596,22 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute {
   display: grid;
   gap: 14px;
   padding: 16px;
-  border: 1px solid rgba(173, 98, 24, 0.18);
-  border-radius: var(--k-radius-control);
-  background: linear-gradient(180deg, var(--color-warning-soft) 0%, var(--color-warning-soft) 100%);
-  color: #5f3a12;
+  border: 0;
+  border-radius: var(--k-radius-card);
+  background: var(--color-bg-soft);
 }
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute[hidden] {
   display: none;
 }
 
-body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute[data-dispute-state="resolvida"] {
-  border-color: rgba(41, 143, 127, 0.18);
-  background: linear-gradient(180deg, var(--color-bg-soft) 0%, #eefbf8 100%);
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute[data-dispute-state="resolvida"] .orders-detail-dispute__status {
+  background: #e3f4ef;
   color: #1f5e54;
 }
 
-body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute[data-dispute-state="reembolsado"] {
-  border-color: rgba(132, 74, 44, 0.18);
-  background: linear-gradient(180deg, var(--color-danger-soft) 0%, #fff1ea 100%);
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute[data-dispute-state="reembolsado"] .orders-detail-dispute__status {
+  background: #fdeae2;
   color: #673d27;
 }
 
@@ -630,7 +627,7 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__status
   align-items: center;
   min-height: 30px;
   padding: 0 12px;
-  border: 1px solid rgba(173, 98, 24, 0.18);
+  border: 0;
   border-radius: var(--k-radius-pill);
   background: rgba(255, 255, 255, 0.72);
   color: #74420d;
@@ -648,10 +645,7 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__body {
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__item {
   display: grid;
   gap: 6px;
-  padding: 12px;
-  border: 1px solid rgba(173, 98, 24, 0.12);
-  border-radius: var(--k-radius-control);
-  background: rgba(255, 255, 255, 0.72);
+  align-content: start;
 }
 
 body:is(.orders-page-shell, .messages-page-shell) :is(.orders-detail-dispute__item, .orders-detail-dispute__actions)[hidden] {
@@ -663,7 +657,7 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__item--
 }
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__item span {
-  color: rgba(92, 57, 18, 0.68);
+  color: var(--color-text-muted, #5b6b80);
   font-size: var(--k-text-caption);
   font-weight: var(--k-bold);
 }
@@ -685,9 +679,9 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__respon
   display: grid;
   gap: 6px;
   padding: 12px;
-  border: 1px solid rgba(41, 143, 127, 0.18);
+  border: 0;
   border-radius: var(--k-radius-control);
-  background: rgba(245, 253, 250, 0.86);
+  background: #fff;
   color: #1f5e54;
 }
 
@@ -891,17 +885,11 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__button
     border-radius: var(--k-radius-control);
   }
 
-  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__header,
   body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__analysis-actions,
   body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__actions,
   body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__reply-actions {
     align-items: stretch;
     flex-direction: column;
-  }
-
-  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__status {
-    justify-content: center;
-    width: 100%;
   }
 
   body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__body {

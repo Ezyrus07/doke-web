@@ -244,7 +244,9 @@
     const target = layer.querySelector('[data-detail-attachments]');
     if (!section || !target) return;
 
-    section.hidden = false;
+    // Na contestação, coluna de anexos vazia só rouba a largura do resumo.
+    section.hidden = !attachments.length && emptyText === 'Nenhum anexo enviado.'
+      && !layer.querySelector('[data-detail-dispute-section]')?.hidden;
     if (!attachments.length) {
       target.innerHTML = `<p class="orders-detail-attachments__placeholder">${escapeHtml(emptyText)}</p>`;
       return;
@@ -378,7 +380,7 @@
     const status = clean(dispute?.status);
     const resolution = clean(dispute?.resolution);
     if (status === 'reembolsado' || status === 'resolvida_cliente' || resolution === 'cliente') return 'Reembolsado ao cliente';
-    if (status === 'resolvida_profissional' || resolution === 'profissional') return 'Repasse liberado';
+    if (status === 'resolvida_profissional' || resolution === 'profissional') return 'Encerrado após análise';
     if (status === 'em_analise') return 'Em análise';
     return 'Em contestação';
   };
@@ -456,7 +458,9 @@
     layer.querySelector('[data-detail-dispute-date-item]').hidden = !hasDate;
     setText(layer, '[data-detail-dispute-date]', hasDate ? decidedAt.toLocaleDateString('pt-BR') : '');
     setText(layer, '[data-detail-dispute-reason]', dispute.reasonLabel || 'Motivo não informado');
-    setText(layer, '[data-detail-dispute-report]', dispute.reportText || dispute.reason || 'O relato do cliente ainda não foi detalhado.');
+    const report = dispute.reportText || (dispute.reason === dispute.reasonLabel ? '' : dispute.reason) || '';
+    layer.querySelector('[data-detail-dispute-report]').closest('.orders-detail-dispute__item').hidden = !report;
+    setText(layer, '[data-detail-dispute-report]', report);
 
     const responseBox = layer.querySelector('[data-detail-dispute-response]');
     const responseCopy = layer.querySelector('[data-detail-dispute-response-text]');
@@ -562,12 +566,15 @@
           open: 'contestacao_aberta', responded: 'em_analise', under_review: 'em_analise',
           released: 'resolvida_profissional', refunded: 'reembolsado'
         };
+        // Aberta pela conversa, o servidor guarda "Motivo. Relato" num campo e o código no outro.
+        const coded = /^[a-z]+(_[a-z]+)*$/.test(clean(current.description));
+        const cut = coded ? clean(current.reason).indexOf('. ') : -1;
         order.dispute = {
           id: current.id,
           status: statuses[current.status] || current.status,
           reason: current.reason,
-          reasonLabel: current.reason,
-          reportText: current.description,
+          reasonLabel: cut > 0 ? clean(current.reason).slice(0, cut) : current.reason,
+          reportText: coded ? (cut > 0 ? clean(current.reason).slice(cut + 2) : '') : current.description,
           responseText: current.professionalResponse,
           resolution: current.resolution,
           resolvedAt: current.resolvedAt

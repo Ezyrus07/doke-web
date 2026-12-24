@@ -143,7 +143,32 @@
     var wallet = Doke.repositories && Doke.repositories.wallet;
     if (!wallet || typeof wallet.listDisputes !== 'function' || !order || !order.id) return null;
     var disputes = wallet.listDisputes({ orderId: order.id, currentUser: false }) || [];
-    return disputes[0] || null;
+    return serverDisputes[String(order.id)] || disputes[0] || null;
+  }
+
+  // Com o servidor ativo, a contestação não está guardada no aparelho: a lista pergunta a ele.
+  var serverDisputes = {};
+  var serverDisputesKey = '{}';
+  var serverDisputesBusy = false;
+  function loadServerDisputes(list, user) {
+    var service = Doke.services && Doke.services.wallet;
+    if (serverDisputesBusy || !service || !service.getWalletProviderStatus || !service.getWalletProviderStatus().walletApiActive) return;
+    if (!loadedOrders.some(function (order) { return order && ['disputed', 'completed', 'cancelled'].indexOf(order.status) !== -1; })) return;
+    var statuses = { open: 'contestacao_aberta', responded: 'em_analise', under_review: 'em_analise', released: 'resolvida_profissional', refunded: 'reembolsado' };
+    serverDisputesBusy = true;
+    service.listDisputes({ currentUser: true }).then(function (cases) {
+      var found = {};
+      (cases || []).forEach(function (item) {
+        var id = String(item.orderId || '');
+        if (id && !found[id]) found[id] = Object.assign({}, item, { status: statuses[item.status] || item.status });
+      });
+      var key = JSON.stringify(found);
+      serverDisputesBusy = false;
+      if (key === serverDisputesKey || !list.isConnected || presentationAuthority(getCurrentUser()) !== presentationAuthority(user)) return;
+      serverDisputesKey = key;
+      serverDisputes = found;
+      renderOrders(list, loadedOrders, user, { force: true });
+    }).catch(function () { serverDisputesBusy = false; });
   }
 
   function getWalletTransactionForOrder(order) {
@@ -185,7 +210,7 @@
     if (status === 'resolvida_profissional' || status === 'released') {
       return {
         state: 'resolvida',
-        label: 'Repasse liberado',
+        label: 'Encerrado após análise',
         title: 'Contestação encerrada',
         text: 'Contestação encerrada. Repasse liberado ao profissional.'
       };
@@ -576,7 +601,8 @@
     var dotClass = 'order-card__status-dot--' + getDisputeStatusClass(disputePresentation, order.status);
 
     // Ver detalhes sempre aparece; os outros botões só quando há algo a fazer.
-    var actions = (disputePresentation
+    // Decidida a favor do profissional, o serviço segue como concluído: o cliente ainda pode avaliar.
+    var actions = (disputePresentation && disputePresentation.state !== 'resolvida'
       ? '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-open="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-5 3V11.5A7.5 7.5 0 0 1 10.5 4h3a7.5 7.5 0 0 1 7.5 7.5Z"></path></svg><span>Conversa</span></button>'
       : [
           canAcceptOrder ? '<button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-accept="' + id + '"><span>Aceitar pedido</span></button>' : '',
@@ -779,6 +805,7 @@
       list.insertBefore(card, list.firstElementChild);
     });
 
+    loadServerDisputes(list, user);
     renderedAuthority = presentationAuthority(user);
     list.dataset.localOrdersRendered = 'true';
     list.dataset.localOrdersSignature = signature;

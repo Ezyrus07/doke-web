@@ -95,12 +95,13 @@ html:has(:is(dialog[open]:not(.doke-system-dialog:modal), .wallet-modal:not([hid
 
 :is(dialog.address-modal, dialog.profile-followers-modal, dialog.profile-edit-modal, dialog.detail-budget-modal, dialog.profile-budget-modal, dialog.image-lightbox, dialog.charge-modal)[open] {
   position: fixed;
-  inset: 0;
+  /* Com o teclado aberto, a janela fica na parte visível. */
+  inset: var(--doke-visible-top, 0px) 0 auto;
   z-index: 1200;
   width: 100vw;
-  height: 100dvh;
+  height: var(--doke-visible-height, 100dvh);
   max-width: 100vw;
-  max-height: 100dvh;
+  max-height: var(--doke-visible-height, 100dvh);
   display: grid;
   place-items: center;
   padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));

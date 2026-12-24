@@ -32,9 +32,6 @@ body:is(.orders-page-shell, .messages-page-shell) [data-detail-receipt] {
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute:not([hidden]) {
   padding-inline: var(--doke-space-4, 16px);
   padding-bottom: var(--doke-space-4, 16px);
-  border-left: 3px solid var(--orders-decision-risk-line);
-  border-radius: var(--doke-radius-lg, 22px);
-  background: var(--orders-decision-risk-bg);
 }
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__header {
@@ -64,8 +61,8 @@ body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__analys
 }
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__analysis:not([hidden]) {
-  border-color: var(--orders-decision-risk-line);
-  background: rgba(255, 255, 255, 0.72);
+  border: 0;
+  background: #fff;
 }
 
 body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__analysis-title {

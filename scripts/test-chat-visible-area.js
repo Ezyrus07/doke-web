@@ -41,7 +41,7 @@ const fake = ({ me, tables }) => {
   const query = (name) => {
     let rows = (tables[name] || []).slice(); let one = false;
     const proxy = new Proxy({}, { get: (_t, key) => {
-      if (key === 'then') return (ok, no) => Promise.resolve({ data: one ? rows[0] || null : JSON.parse(JSON.stringify(rows)), error: null, count: rows.length }).then(ok, no);
+      if (key === 'then') return (ok, no) => new Promise((done) => setTimeout(done, name === 'conversations' ? window.__slow || 0 : 0)).then(() => ({ data: one ? rows[0] || null : JSON.parse(JSON.stringify(rows)), error: null, count: rows.length })).then(ok, no);
       return (column, value) => {
         if (key === 'eq' && rows.length && column in rows[0]) rows = rows.filter((row) => String(row[column]) === String(value));
         if (key === 'in' && rows.length && column in rows[0]) rows = rows.filter((row) => value.includes(row[column]));
@@ -197,6 +197,40 @@ const read = () => {
       await typing('comunidade 390', page, 844);
       await grows('comunidade 390', page);
       await pushed('comunidade 390', page);
+      await context.close();
+    }
+    // Um aviso que chega durante o carregamento não pode deixar a tela "Selecione uma conversa".
+    for (const [name, url] of [['pelo link', `conversation=${CONV}`], ['pelo pedido', `order=${ORDER}`]]) {
+      const { context, page } = await openPage(390, 844);
+      await context.addInitScript(() => { window.__slow = 1500; });
+      await page.goto(`${base}/mensagens.html?${url}`);
+      await page.waitForFunction(() => document.querySelector('[data-messages-page]')?.dataset.messagesReady === 'initializing');
+      await page.waitForTimeout(700);
+      const loading = await page.locator('[data-messages-thread-empty]').innerText().catch(() => '');
+      check(!/Selecione uma conversa/.test(loading), `${name}: pede para selecionar enquanto carrega`);
+      await page.evaluate(() => document.dispatchEvent(new CustomEvent('doke:order-dispute-synced')));
+      await page.waitForTimeout(4000);
+      await shot(page, `aviso_${url.split('=')[0]}`);
+      check(await page.locator('.messages-order-card').isVisible() && await page.locator('.doke-chat-composer__input').isVisible(), `${name}: a conversa pedida não abriu`);
+      await context.close();
+    }
+    // A janela de proposta fica no meio da tela, e inteira acima do teclado.
+    {
+      const { context, page } = await openPage(390, 844);
+      await page.goto(`${base}/mensagens.html?conversation=${CONV}`);
+      await ready(page);
+      await page.evaluate(() => document.querySelector('dialog.charge-modal').showModal());
+      const gaps = () => page.locator('.charge-modal__surface').evaluate((node) => { const box = node.getBoundingClientRect(); return { top: box.top, bottom: box.bottom }; });
+      await page.waitForTimeout(600);
+      const closed = await gaps();
+      await shot(page, 'proposta_390');
+      check(Math.abs(closed.top - (844 - closed.bottom)) <= 4, `proposta 390: fora do centro (${closed.top} em cima, ${844 - closed.bottom} embaixo)`);
+      await page.locator('dialog.charge-modal input:visible').first().focus();
+      await page.evaluate(() => window.__keyboard({ height: 420, top: 0 }));
+      await page.waitForTimeout(400);
+      const open = await gaps();
+      await shot(page, 'proposta_390_teclado');
+      check(open.top >= 0 && open.bottom <= 421, `proposta 390: atrás do teclado (${open.top} a ${open.bottom}, teclado em 420)`);
       await context.close();
     }
     for (const way of ['direto', 'pela navegação']) {

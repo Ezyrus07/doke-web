@@ -3061,7 +3061,10 @@
       if (threadAvatar) { threadAvatar.hidden = true; threadAvatar.textContent = ""; delete threadAvatar.dataset.profileUrl; }
       if (threadName) { threadName.textContent = "Mensagens"; delete threadName.dataset.profileUrl; }
       if (threadLastSeen) threadLastSeen.textContent = "";
+      // Sem conversa, o celular mostra a lista; só quem veio por um link fica esperando a conversa abrir.
+      const opening = !requested && hasDirectThreadRequest && root.dataset.messagesReady !== "true";
       if (requested && root.dataset.messagesReady !== "true") setCompactThreadOpen(true);
+      else if (!requested && !opening) setCompactThreadOpen(false);
       syncThreadActionAvailability(null);
       if (chargeButton) syncChargeActionVisibility(null);
       if (threadBody) {
@@ -3071,7 +3074,7 @@
       if (threadEmpty) {
         threadEmpty.hidden = false;
         setThreadEmptyCopy(
-          requested ? "Conversa indisponível" : "Selecione uma conversa",
+          requested ? "Conversa indisponível" : opening ? "Abrindo conversa…" : "Selecione uma conversa",
           requested ? "Confira o pedido ou volte para a lista." : ""
         );
       }
@@ -4926,7 +4929,8 @@
       hydration?.mark('local-conversations');
 
       const hasActiveConversation = Boolean(activeId && conversations[activeId]);
-      const shouldSelectConversation = preferRequested && !hasActiveConversation;
+      // A primeira leitura que termina abre a conversa pedida, mesmo que um aviso tenha trocado a leitura inicial.
+      const shouldSelectConversation = !hasActiveConversation && (preferRequested || root.dataset.messagesReady !== "true");
 
       if (shouldSelectConversation) {
         const nextId = hasDirectThreadRequest ? resolveRequestedConversationId()

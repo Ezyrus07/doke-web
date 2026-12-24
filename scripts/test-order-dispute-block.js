@@ -16,6 +16,7 @@ const order = { id: ORDER, external_id: ORDER, client_id: CLIENT, professional_i
 const dispute = { id: id(6), order_id: ORDER, client_id: CLIENT, professional_id: PRO, reason: 'Serviço incompleto', description: 'Faltou pintar uma parede da sala e o acabamento perto das janelas ficou manchado.', professional_response: 'Voltei no sábado e terminei a parede.', response_at: at(30), created_at: at(20), updated_at: at(40) };
 const CASES = {
   devolvido: { status: 'cancelled', dispute: { ...dispute, status: 'refunded', resolution: 'refund_client', resolved_at: at(40) }, result: 'Reembolsado ao cliente' },
+  liberado: { status: 'completed', dispute: { ...dispute, reason: 'O profissional abandonou o serviço. Saiu no meio.', description: 'service_abandoned', status: 'released', resolution: 'release_professional', resolved_at: at(40) }, result: 'Encerrado após análise' },
   analise: { status: 'disputed', dispute: { ...dispute, status: 'under_review' }, result: 'Em análise' }
 };
 const tables = {
@@ -78,10 +79,16 @@ const fake = ({ me, tables }) => {
         const wallet = window.Doke.services.wallet;
         window.Doke.services.wallet = { ...wallet, getWalletProviderStatus: () => ({ walletApiActive: true }), listDisputes: async () => [{ id: row.id, orderId: row.order_id, reason: row.reason, description: row.description, status: row.status, professionalResponse: row.professional_response, resolution: row.resolution || '', resolvedAt: row.resolved_at || '' }] };
       }, example.dispute);
+      // Pedido sem anexos: a pasta responde vazia, como no servidor.
+      await page.evaluate(() => { window.Doke.repositories.attachments = { ...window.Doke.repositories.attachments, listOrderFiles: async () => [] }; });
       await page.locator('.orders-list .order-card:visible [data-order-open="details"]').first().click({ timeout: 15000 });
       await page.locator('[data-detail-dispute-section]:visible').waitFor({ timeout: 8000 });
       await page.waitForTimeout(900);
       if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `contestacao_${name}_${width}.png`) });
+      const block = await page.locator('[data-detail-dispute-section]').evaluate((node) => ({ text: node.innerText, border: getComputedStyle(node).borderLeftWidth }));
+      check(!/service_abandoned/.test(block.text), `${size}: aparece o código do motivo`);
+      check(block.border === '0px', `${size}: bloco com contorno (${block.border})`);
+      check(!await page.locator('[data-detail-attachments-section]').isVisible(), `${size}: coluna de anexos vazia`);
       const state = await page.evaluate(() => {
         const section = document.querySelector('[data-detail-dispute-section]');
         const layer = section.closest('[role="dialog"], dialog, .orders-detail-layer');
@@ -97,12 +104,31 @@ const fake = ({ me, tables }) => {
       });
       const times = (word) => state.text.split(word).length - 1;
       check(times(example.result) === 1, `${size}: "${example.result}" aparece ${times(example.result)} vezes`);
-      for (const part of [example.result, /R\$\s260,00/, 'Serviço incompleto', 'Faltou pintar uma parede', 'Voltei no sábado']) check(part instanceof RegExp ? part.test(state.block) : state.block.includes(part), `${size}: o bloco não mostra ${part}`);
-      if (name === 'devolvido') check(/Decidido em 23\/12\/2026/.test(state.block), `${size}: sem a data da decisão`);
+      for (const part of [example.result, /R\$\s260,00/, ...(name === 'liberado' ? ['abandonou o serviço', 'Saiu no meio'] : ['Serviço incompleto', 'Faltou pintar uma parede']), 'Voltei no sábado']) check(part instanceof RegExp ? part.test(state.block) : state.block.includes(part), `${size}: o bloco não mostra ${part}`);
+      if (name !== 'analise') check(/Decidido em 23\/12\/2026/.test(state.block), `${size}: sem a data da decisão`);
       else check(!state.block.includes('Decidido em'), `${size}: data de decisão antes de decidir`);
       check(state.chat === 1, `${size}: ${state.chat} botões "Abrir conversa"`);
       check(state.scrollers <= 1, `${size}: ${state.scrollers} rolagens`);
       check(!state.cut.length, `${size}: conteúdo cortado em ${state.cut}`);
+      await context.close();
+    }
+    // Contestação decidida a favor do profissional: a lista pergunta ao servidor, não diz "Concluído" e mantém Avaliar.
+    {
+      const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'pt-BR' });
+      await context.route('**/*', (route) => route.request().url().startsWith(base) ? route.continue() : route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+      await context.addInitScript(fake, { me: { id: CLIENT, name: 'Ana', role: 'client' }, tables: { ...tables, orders: [{ ...order, status: 'completed' }], payment_disputes: [], reviews: [] } });
+      const page = await context.newPage();
+      await page.goto(`${base}/pedidos.html`);
+      await page.locator('.orders-list .order-card:visible').first().waitFor({ timeout: 15000 });
+      await page.evaluate((row) => {
+        const wallet = window.Doke.services.wallet;
+        window.Doke.services.wallet = { ...wallet, getWalletProviderStatus: () => ({ walletApiActive: true }), listDisputes: async () => [row] };
+        document.dispatchEvent(new CustomEvent('doke:wallet-dispute-resolved'));
+      }, { id: dispute.id, orderId: ORDER, status: 'released', resolution: 'release_professional', reason: dispute.reason });
+      await page.waitForTimeout(1500);
+      const card = await page.locator('.orders-list .order-card:visible').first().innerText();
+      check(card.includes('Encerrado após análise') && !card.includes('Concluído'), `lista liberada: selo errado (${card.split('\n')[0]})`);
+      check(card.includes('Avaliar'), 'lista liberada: sumiu o Avaliar');
       await context.close();
     }
     assert.deepEqual(failures, []);

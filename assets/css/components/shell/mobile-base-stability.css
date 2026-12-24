@@ -137,7 +137,7 @@
   body.doke-mobile-shell-mounted .doke-popover,
   body.doke-mobile-shell-mounted [role="dialog"]:not(:where(.worker-preview__stage, .before-after-preview__dialog, .before-after-post, .doke-media-lightbox)) {
     max-width: calc(100vw - 24px) !important;
-    max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+    max-height: calc(var(--doke-visible-height, 100dvh) - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
   }
 
   /* Previne scroll duplo causado por containers antigos com height fixo. */
