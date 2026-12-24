@@ -33,7 +33,7 @@ assert(
 const listState = html.indexOf('assets/js/core/list-state.js?v=20260511-data-ready-v1');
 const state = html.indexOf('assets/js/pages/home/more-services-state.js?v=20261217-seguir-v1');
 const surface = html.indexOf('assets/js/pages/home/more-services-surface.js?v=20261220-filtros-v5');
-const controller = html.indexOf('assets/js/pages/index-data-controller.js?v=20261205-home-results-loading-r1');
+const controller = html.indexOf('assets/js/pages/index-data-controller.js?v=20261224-anuncios-v1');
 
 assert(listState >= 0, 'Canonical list-state must remain loaded.');
 assert(state > listState, 'More-services state must load after list-state.');
