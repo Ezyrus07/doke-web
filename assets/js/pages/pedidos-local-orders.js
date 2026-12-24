@@ -524,6 +524,18 @@
     return professionalView ? !waitingClient : waitingClient;
   }
 
+  // Uma frase que diz o que acontece agora e quem precisa agir.
+  function getNextStepText(status, professionalView, completion, completionStatus) {
+    var pick = function (professional, client) { return professionalView ? professional : client; };
+    if (status === 'pending') return pick('Aceite ou recuse o pedido.', 'Aguardando o profissional aceitar.');
+    if (status === 'accepted' || status === 'conversation') return pick('Envie a proposta pela conversa.', 'Aguardando a proposta do profissional.');
+    if (status === 'quoted') return pick('Aguardando o cliente pagar a proposta.', 'Confira a proposta e pague para começar.');
+    if (status !== 'in_progress') return '';
+    if (completionStatus === 'requested' || (completion && completion.completion)) return pick('Aguardando o cliente confirmar.', 'Confira o serviço e confirme a conclusão.');
+    if (completion && completion.openCharge) return pick('Aguardando o cliente pagar a cobrança.', 'Pague a cobrança pela conversa.');
+    return pick('Faça o serviço e marque como concluído.', 'O profissional está cuidando do serviço.');
+  }
+
   var PATH_STEPS = ['Pedido', 'Proposta', 'Pago', 'Feito', 'Aprovado'];
 
   // Pedido cancelado ou em disputa saiu do caminho: o cartão não mostra as etapas.
@@ -598,6 +610,7 @@
     var pathStep = disputePresentation ? -1 : getPathStep(normalizedOrderStatus, Boolean(completion && completion.completion));
     var cardValue = /\d/.test(String(order.budget || '')) ? escapeHtml(order.budget) : '';
     var viewerTurn = !disputePresentation && needsViewer(normalizedOrderStatus, professionalView, completion, normalizeStatusToken(order.completionStatus || ''));
+    var nextStep = disputePresentation ? '' : getNextStepText(normalizedOrderStatus, professionalView, completion, normalizeStatusToken(order.completionStatus || ''));
     var dotClass = 'order-card__status-dot--' + getDisputeStatusClass(disputePresentation, order.status);
 
     // Ver detalhes sempre aparece; os outros botões só quando há algo a fazer.
@@ -702,6 +715,7 @@
             </span>
           </div>
       </div>
+      ${nextStep ? `<p class="order-card__note">${nextStep}</p>` : ''}
       ${order.refusalReason ? `<p class="order-card__note">Motivo da recusa: ${escapeHtml(order.refusalReason)}</p>` : ``}
       <div class="order-card__actions">${actions}</div>
       ${(walletTransaction && walletTransaction.id) || canCancelBeforePayment || canRemoveFromList ? `
