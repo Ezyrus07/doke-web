@@ -234,6 +234,17 @@
     throw new Error('Não foi possível reenviar agora. Tente de novo em alguns minutos.');
   };
 
+  // A resposta do servidor vem em inglês e nunca vai crua para a tela.
+  const signUpErrorMessage = (error) => {
+    const message = String(error?.message || '').toLowerCase();
+    if (error?.status >= 500 || error?.name === 'AuthRetryableFetchError') return 'O servidor de cadastro não respondeu. Espere alguns minutos e tente de novo.';
+    if (message.includes('already registered') || message.includes('already been registered')) return 'Já existe uma conta com esse e-mail.';
+    if (error?.code === 'over_email_send_rate_limit' || message.includes('email rate limit')) return 'Não conseguimos enviar o e-mail de confirmação agora. Tente de novo em cerca de uma hora.';
+    if (error?.status === 429) return 'Foram muitas tentativas seguidas. Espere um minuto e tente de novo.';
+    if (error?.code === 'weak_password' || message.includes('password')) return 'Use uma senha mais forte, com letras maiúsculas e minúsculas, número e símbolo.';
+    return 'Não foi possível criar a conta. Confira os dados e tente de novo.';
+  };
+
   const register = async (payload = {}) => {
     const name = normalizeText(payload.name);
     const email = normalizeEmail(payload.email);
@@ -252,12 +263,7 @@
         password,
         options: { emailRedirectTo: confirmationRedirectUrl(), data: { name, handle, ...(phone ? { display_phone: phone } : {}) } }
       });
-      if (error) {
-        if (error.status >= 500 || error.name === 'AuthRetryableFetchError') throw new Error('O servidor de cadastro não respondeu. Espere alguns minutos e tente de novo.');
-        const message = String(error.message || '').toLowerCase();
-        if (message.includes('already registered') || message.includes('already been registered')) throw new Error('Já existe uma conta com esse e-mail.');
-        throw new Error(error.message || 'Não foi possível criar a conta.');
-      }
+      if (error) throw new Error(signUpErrorMessage(error));
       if (data.session) {
         const stored = setSupabaseSession(data.session, true);
         updateAccountSurfaces();
