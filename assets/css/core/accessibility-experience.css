@@ -44,6 +44,12 @@ html[data-doke-input-modality="keyboard"]
   scroll-margin-top: 16px;
 }
 
+/* O conteúdo principal só recebe foco para o atalho de teclado. No toque, o Safari
+   desenhava o anel dele em volta da página inteira: duas linhas azuis nas laterais. */
+[data-doke-main-landmark="canonical"]:focus:not([data-doke-focus-visible="true"]) {
+  outline: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .doke-skip-link {
     transition: none;

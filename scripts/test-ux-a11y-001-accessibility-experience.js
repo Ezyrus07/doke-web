@@ -121,6 +121,7 @@ function testSourceContracts() {
   assert(source.includes("document.querySelectorAll('main, [role=\"main\"]')"), 'main landmarks must be inventoried');
   assert(source.includes('data-doke-main-landmark'), 'main destination must be explicit');
   assert(source.includes('data-doke-focus-visible'), 'focus-visible fallback must exist');
+  assert(fs.readFileSync(CSS, 'utf8').includes('[data-doke-main-landmark="canonical"]:focus:not([data-doke-focus-visible="true"]) {'), 'tapping the page must not draw a ring around it');
   assert(source.includes('EXPLICIT_ACTION_SELECTOR'), 'keyboard repair must be explicit');
   assert(source.includes('event.key'), 'keyboard input must be inspected');
   assert(source.includes("key !== 'Enter' && key !== ' '"), 'Enter and Space activation must be bounded');
