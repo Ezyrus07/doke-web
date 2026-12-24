@@ -93,7 +93,10 @@
     close.autofocus = true;
     close.setAttribute('aria-label', 'Fechar');
     close.addEventListener('click', () => dialog.close());
-    media.append(close);
+    // Mesmo cabeçalho do painel de comentários: título e ✕, fora da foto.
+    const head = element('div', 'doke-publication-modal__head');
+    head.append(element('h2', 'doke-publication-modal__title', 'Publicação'), close);
+    media.prepend(head);
     caption.append(text, more, author, actions);
     media.append(caption);
 
