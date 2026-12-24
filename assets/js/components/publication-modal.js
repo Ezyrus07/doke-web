@@ -1,4 +1,4 @@
-// Publicação aberta: foto à esquerda, comentários ao lado (embaixo no celular).
+// Publicação aberta: só a foto; os comentários abrem ao lado (embaixo no celular) quando pedidos.
 (function (root) {
   'use strict';
 
@@ -85,7 +85,7 @@
     actions.append(skeleton('doke-publication-modal__skeleton-action'), likeSlot, quoteSlot, reportSlot);
     const toggle = element('button', 'doke-publication-modal__open-comments', 'Comentários');
     toggle.type = 'button';
-    toggle.addEventListener('click', () => dialog.setAttribute('data-comments', ''));
+    toggle.addEventListener('click', () => dialog.toggleAttribute('data-comments'));
     actions.append(toggle);
     const close = element('button', 'doke-publication-modal__close doke-close-button doke-icon-btn');
     close.type = 'button';
@@ -126,13 +126,8 @@
       add: text => repository.add(post.id, text),
       remove: id => repository.remove(id)
     };
-    // No celular o ✕ dos comentários volta para a foto.
-    root.DokeCommentPanel.mount(panel, source, {
-      onClose: () => {
-        if (dialog.hasAttribute('data-comments') && root.matchMedia('(max-width: 760px)').matches) dialog.removeAttribute('data-comments');
-        else dialog.close();
-      }
-    });
+    // O ✕ dos comentários volta para a foto.
+    root.DokeCommentPanel.mount(panel, source, { onClose: () => dialog.removeAttribute('data-comments') });
   }
 
   async function showAuthor(node, repository, post, ownerId) {

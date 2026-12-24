@@ -33,11 +33,6 @@
   body.worker-preview-open .worker-preview__scrim {
     position: absolute;
     inset: 0;
-    background:
-      radial-gradient(circle at 18% 8%, rgba(34, 187, 169, 0.18), transparent 34%),
-      linear-gradient(180deg, #081526 0%, #0a1424 100%);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
   }
 
   body.worker-preview-open .worker-preview__close--fixed {
@@ -220,10 +215,6 @@
     max-height: 100dvh;
   }
 
-  body.worker-preview-open .worker-preview__scrim {
-    background: #061120;
-  }
-
   body.worker-preview-open .worker-preview__stage {
     padding: 0;
   }
@@ -240,25 +231,21 @@
     padding: 0;
     margin: 0;
     scroll-snap-align: start;
-    background: #061120;
   }
 
   body.worker-preview-open .worker-preview__reel {
     position: absolute;
-    inset: 0;
-    width: 100vw;
-    height: 100dvh;
+    inset: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
+    width: auto;
+    height: auto;
     max-width: none;
     max-height: none;
-    min-width: 100vw;
-    min-height: 100dvh;
     margin: 0;
     aspect-ratio: auto;
-    border-radius: 0;
+    border-radius: var(--radius-2xl);
     border: 0;
     box-shadow: none;
     overflow: hidden;
-    background: #061120;
   }
 
   body.worker-preview-open .worker-preview__video {
@@ -311,7 +298,7 @@
   body.worker-preview-open .worker-preview__caption {
     position: absolute;
     left: 14px;
-    bottom: max(24px, env(safe-area-inset-bottom));
+    bottom: 12px;
     z-index: 7;
     color: #fff;
   }
@@ -394,7 +381,7 @@
   body.worker-preview-open .worker-preview__actions {
     right: max(18px, calc(env(safe-area-inset-right) + 14px));
     /* Acima do bloco de nome, curtir e orçamento, que usa a largura toda. */
-    bottom: calc(max(24px, env(safe-area-inset-bottom)) + 184px);
+    bottom: calc(max(8px, env(safe-area-inset-bottom)) + 136px);
     width: 58px;
     gap: 12px;
   }

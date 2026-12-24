@@ -337,7 +337,7 @@ body.before-after-preview-open .before-after-preview {
   gap: 16px;
   padding: 22px;
   border-radius: var(--radius-xl);
-  background: rgba(255, 255, 255, 0.92);
+  background: #fff;
   border: 1px solid rgba(201, 216, 231, 0.82);
   box-shadow: 0 24px 60px rgba(30, 58, 86, 0.16);
   -webkit-backdrop-filter: blur(12px);
@@ -576,7 +576,7 @@ body.before-after-preview-open .before-after-preview {
 body.worker-preview-open .worker-preview.worker-preview--centered {
   --qa-worker-actions: 64px;
   --qa-worker-gap: var(--space-4);
-  --qa-worker-media-h: min(92dvh, 768px);
+  --qa-worker-media-h: min(92dvh, 960px, (100vw - 200px) / .5625);
   --qa-worker-media-w: calc(var(--qa-worker-media-h) * .5625);
   background: transparent;
   box-shadow: none;
