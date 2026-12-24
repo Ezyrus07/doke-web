@@ -103,6 +103,7 @@
 
 .profile-portfolio-post__info {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   padding: 12px 14px 14px;
 }
@@ -154,9 +155,7 @@
 
 .profile-portfolio-post__meta {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  min-width: 0;
 }
 
 .profile-portfolio-post__profile {
@@ -169,8 +168,25 @@
 }
 
 .profile-portfolio-post__profile .doke-comment-panel__avatar {
-  inline-size: 28px;
-  block-size: 28px;
+  flex: none;
+  inline-size: 32px;
+  block-size: 32px;
+}
+
+.profile-portfolio-post__author {
+  display: grid;
+  min-width: 0;
+}
+
+.profile-portfolio-post__handle,
+.profile-portfolio-post__author > .profile-portfolio-post__date {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-portfolio-post__author > .profile-portfolio-post__date {
+  font-weight: 400;
 }
 
 /* Vídeo carregando: cobre o cartão, no formato dele. */
