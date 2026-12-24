@@ -149,7 +149,7 @@
     padding-bottom: 0;
   }
 
-  body.doke-mobile-shell-mounted:not(.chat-room-mobile-open)[data-shell-bottom-nav="true"] {
+  body.doke-mobile-shell-mounted:not(.chat-room-mobile-open, :has(.home-footer, .doke-public-footer))[data-shell-bottom-nav="true"] {
     padding-bottom: var(--doke-mobile-shell-bottom-reserve);
   }
 
@@ -431,7 +431,7 @@
       BlinkMacSystemFont,
       "Segoe UI",
       sans-serif;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: var(--doke-mobile-chrome-font-weight-strong);
     line-height: var(--doke-mobile-shell-search-height);
     letter-spacing: var(--doke-mobile-chrome-letter-spacing);
@@ -443,7 +443,7 @@
     color: var(--doke-mobile-shell-muted);
     -webkit-text-fill-color: var(--doke-mobile-shell-muted);
     opacity: 1;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: var(--doke-mobile-chrome-font-weight-strong);
     line-height: var(--doke-mobile-shell-search-height);
   }
