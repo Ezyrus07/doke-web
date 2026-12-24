@@ -1,4 +1,21 @@
 {
   "buildCommand": "npm run build:static-css",
-  "outputDirectory": "."
+  "outputDirectory": ".",
+  "redirects": [
+    {
+      "source": "/backend/:path*",
+      "destination": "/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/package.json",
+      "destination": "/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/package-lock.json",
+      "destination": "/index.html",
+      "permanent": false
+    }
+  ]
 }
