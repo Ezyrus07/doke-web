@@ -242,7 +242,10 @@ window.DOKE_SUPABASE_CONFIG = {
       return null;
     }).catch(function () {});
   }
-  root.setTimeout(touchLastSeen, 3000);
-  root.setInterval(touchLastSeen, 60000);
-  document.addEventListener("visibilitychange", touchLastSeen);
+  // Fora de um navegador (testes do cliente) não há relógio para agendar.
+  if (typeof root.setInterval === "function") {
+    root.setTimeout(touchLastSeen, 3000);
+    root.setInterval(touchLastSeen, 60000);
+    document.addEventListener("visibilitychange", touchLastSeen);
+  }
 })();
