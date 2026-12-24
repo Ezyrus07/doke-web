@@ -22,6 +22,7 @@ function createRuntime(options = {}) {
     : options.session;
   const client = {
     auth: {
+      onAuthStateChange() {},
       getSession() {
         return Promise.resolve({ data: { session } });
       }

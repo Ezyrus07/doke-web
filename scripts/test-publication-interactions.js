@@ -19,7 +19,7 @@ function load({ user = 'u1', result = {} } = {}) {
     rpc: async () => ({ data: 3 }),
     auth: { getSession: async () => ({ data: { session: user ? { user: { id: user } } : null } }) }
   }) } };
-  vm.runInNewContext(read('assets/js/repositories/publication-comments-repository.js'), { window });
+  vm.runInNewContext(read('assets/js/repositories/publication-comments-repository.js'), { window, document: { dispatchEvent() {} }, CustomEvent: class { constructor(type, options) { this.type = type; Object.assign(this, options); } } });
   return { repository: window.DokePublicationCommentsRepository, calls };
 }
 

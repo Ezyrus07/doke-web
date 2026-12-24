@@ -53,6 +53,7 @@ function createClient() {
         }
       };
       if (table === 'service_metric_totals') return { select() { return { eq() { return { maybeSingle: () => Promise.resolve({ data: null, error: null }) }; } }; } };
+      if (table === 'user_profiles') return { select() { return { in: () => Promise.resolve({ data: [], error: null }) }; } };
       throw new Error('Unexpected table: ' + table);
     }
   };

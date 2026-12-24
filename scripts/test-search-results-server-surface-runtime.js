@@ -21,6 +21,7 @@ function element(name) {
     children: [],
     setAttribute(key, value) { this.attributes.set(key, String(value)); },
     getAttribute(key) { return this.attributes.get(key) || null; },
+    querySelector() { return null; },
     appendChild(child) { this.children.push(child); return child; },
     get childCount() { return this.children.length; },
     set innerHTML(value) {
@@ -76,7 +77,9 @@ function createRuntime(options = {}) {
   }
 
   const document = {
-    dispatchEvent(event) { events.push(event); }
+    dispatchEvent(event) { events.push(event); },
+    querySelector() { return null; },
+    addEventListener() {}
   };
 
   const context = {
