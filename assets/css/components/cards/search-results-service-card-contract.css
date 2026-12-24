@@ -259,7 +259,7 @@
   }
 }
 
-/* Results uses the shared ad-card with a side-by-side media layout on narrow screens. */
+/* Resultados usa o cartão de anúncio padrão, em pé também no celular. */
 .doke-ad-card--search-result .doke-ad-card__body {
   --doke-ad-body-display: flex;
   --doke-ad-title-font-size: var(--k-text-title);
@@ -350,58 +350,12 @@
 }
 
 @media (max-width: 760px) {
-  .search-results-body .results-layout[data-results-mode="services"] .results-grid > .doke-ad-card--results:not([hidden]) {
-    display: grid;
-    grid-template-columns: 132px minmax(0, 1fr);
-    align-self: stretch;
-    width: 100%;
-    min-width: 0;
-    max-width: none;
-    min-height: 168px;
-    overflow: hidden;
-    border-radius: var(--radius-lg);
-  }
-
-  .search-results-body .results-layout[data-results-mode="services"] .results-grid > .doke-ad-card--results .doke-ad-card__media {
-    width: 100%;
-    height: 100%;
-    min-height: 168px;
-    max-height: none;
-  }
-
-  .doke-ad-card--search-result .doke-ad-card__body {
-    --doke-ad-title-font-size: var(--k-text-body);
-    min-width: 0;
-    padding: 12px 14px;
-  }
-
+  /* Uma coluna só: não há fileira para alinhar, o título ocupa o que precisa. */
   .doke-ad-card--search-result .doke-ad-card__title {
-    -webkit-line-clamp: 2;
-    min-height: 0;
-    margin: 0;
+    min-block-size: 0;
   }
 
   .doke-ad-card--search-result .doke-ad-card__result-fact:nth-child(n + 2) {
     display: none;
-  }
-
-  .doke-ad-card--search-result .doke-ad-card__footer {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--space-2);
-  }
-}
-
-@media (max-width: 560px) {
-  .search-results-body .results-layout[data-results-mode="services"] .results-grid > .doke-ad-card--results:not([hidden]) {
-    grid-template-columns: 118px minmax(0, 1fr);
-    min-height: 166px;
-  }
-
-  .search-results-body .results-layout[data-results-mode="services"] .results-grid > .doke-ad-card--search-result .doke-ad-card__media {
-    min-height: 166px;
-  }
-
-  .doke-ad-card--search-result .doke-ad-card__body {
-    padding: 11px;
   }
 }

@@ -1,6 +1,6 @@
 /* resultados.html structural hydration geometry. */
 @import url("../../components/states/page-hydration-skeleton.css?v=20260716-skeleton-radius-contract-v1");
-@import url("./query-loading-skeleton.css?v=20261204-interface-state-v1");
+@import url("./query-loading-skeleton.css?v=20261224-toque-v1");
 
 /* Keep the footer outside the first viewport when async results settle short. */
 body.search-results-body .search-results-workspace {
@@ -46,13 +46,14 @@ body.search-results-body .results-hydration-skeleton__price { inline-size: 42%; 
 
 body.search-results-body .results-hydration-skeleton__action { inline-size: 100%; block-size: 44px; border-radius: var(--doke-radius-pill); }
 
-@media (max-width: 1000px) {
-}
 @media (max-width: 960px) {
   body.search-results-body .results-hydration-skeleton__filters { display: none; }
 }
 @media (max-width: 608px) {
   body.search-results-body .results-hydration-skeleton { gap: 14px; }
-  body.search-results-body .results-hydration-skeleton__summary { padding: 16px; }
-  body.search-results-body .results-hydration-skeleton__count { inline-size: 56px; block-size: 48px; }
+  body.search-results-body .results-hydration-skeleton__content { gap: 22px; }
+  /* No celular o resumo é só título e contagem, sem caixa. */
+  body.search-results-body .results-hydration-skeleton__summary { padding: 14px 12px; border: 0; background: transparent; box-shadow: none; }
+  body.search-results-body .results-hydration-skeleton__summary :is(.results-hydration-skeleton__eyebrow, .results-hydration-skeleton__count) { display: none; }
+  body.search-results-body .results-hydration-skeleton__summary-text { inline-size: 96px; }
 }

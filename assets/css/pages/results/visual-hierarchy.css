@@ -230,7 +230,7 @@ body.search-results-body :is(.results-category-chip span, .results-active-chips 
   box-shadow: none;
 }
 
-body.search-results-body :is(.results-category-chip span, .search-scope .doke-tab-pill, .doke-filter-pill, .results-filters__close):hover {
+body.search-results-body :is(.results-category-chip span, .search-scope .doke-tab-pill, .doke-filter-pill, .results-filters__close):not(input:checked + span):hover {
   background: var(--doke-flat-hover-bg);
   box-shadow: none;
   transform: none;

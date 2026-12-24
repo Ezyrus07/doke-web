@@ -15,7 +15,7 @@ window.DokeSearchData = (() => {
     { label: "Marceneiro sob medida", meta: "Moveis planejados", badge: "Servico", value: "marceneiro sob medida" },
     { label: "Diarista semanal", meta: "Limpeza residencial", badge: "Servico", value: "diarista semanal" },
     { label: "Frete para mudanca", meta: "Transporte local", badge: "Servico", value: "frete para mudanca" },
-    { label: "Aulas de ingles", meta: "Professor particular", badge: "Catégoria", value: "aulas de ingles" },
+    { label: "Aulas de ingles", meta: "Professor particular", badge: "Categoria", value: "aulas de ingles" },
     { label: "Designer para logo", meta: "Criativo e branding", badge: "Profissional", value: "designer para logo" },
     { label: "Rua Maranhao, 343", meta: "Localizacao atual", badge: "Endereco", value: "Rua Maranhao, 343" }
   ];
@@ -682,7 +682,7 @@ window.DokeSearchData = (() => {
     var status = form.querySelector('[data-results-filter-status]');
     if (status) return status;
     status = root.document.createElement('p');
-    status.className = 'doke-sr-only';
+    status.className = 'sr-only';
     status.dataset.resultsFilterStatus = '';
     status.setAttribute('role', 'status');
     status.setAttribute('aria-live', 'polite');

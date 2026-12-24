@@ -146,7 +146,7 @@
     inset: auto 0 0 0;
     width: 100%;
     max-width: none;
-    z-index: 60;
+    z-index: 1300;
     transform: translateY(104%);
     transition: transform 0.24s ease;
     padding: 0;
@@ -170,7 +170,7 @@
     inset: 0;
     background: rgba(12, 26, 44, 0.42);
     backdrop-filter: blur(2px);
-    z-index: 50;
+    z-index: 1290;
   }
 
   .search-results-body .results-filters__actions {
@@ -181,9 +181,3 @@
   }
 }
 
-@media (max-width: 560px) {
-  /* Keep the local sheet above the mounted shell's canonical bottom reserve. */
-  .doke-mobile-shell-mounted .results-filters {
-    bottom: var(--doke-mobile-shell-bottom-reserve);
-  }
-}

@@ -16,9 +16,10 @@
 
   function createQuerySkeletonCard() {
     return [
-      '<article class="doke-ad-card doke-ad-card--featured doke-ad-card--compact doke-ad-card--results is-skeleton results-query-skeleton__card" aria-hidden="true">',
+      '<article class="doke-ad-card doke-ad-card--featured doke-ad-card--compact doke-ad-card--results doke-ad-card--search-result is-skeleton results-query-skeleton__card" aria-hidden="true">',
       '  <div class="doke-ad-card__media results-query-skeleton__media"></div>',
       '  <div class="doke-ad-card__body">',
+      '    <span class="doke-ad-card__category results-query-skeleton__category doke-skeleton-line"></span>',
       '    <div class="doke-ad-card__title"><span class="results-query-skeleton__title doke-skeleton-line"></span></div>',
       '    <div class="doke-ad-card__identity">',
       '      <span class="doke-ad-card__avatar results-query-skeleton__avatar" data-doke-skeleton></span>',

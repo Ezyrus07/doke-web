@@ -235,7 +235,7 @@ body.search-results-body .results-layout[data-results-mode="workers"] .results-g
     inset: auto 0 0;
     width: 100%;
     max-width: none;
-    z-index: 60;
+    z-index: 1300;
     padding: 0;
     background: transparent;
     transform: translateY(104%);
@@ -259,7 +259,7 @@ body.search-results-body .results-layout[data-results-mode="workers"] .results-g
   body.search-results-body .results-filters-backdrop {
     position: fixed;
     inset: 0;
-    z-index: 50;
+    z-index: 1290;
     background: rgba(12, 26, 44, 0.42);
     backdrop-filter: blur(2px);
   }

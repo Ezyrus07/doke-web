@@ -67,16 +67,12 @@
   html.doke-mobile-shell-pending
     body:is(
       [data-page="home"],
-      [data-page="resultados"],
-      .home-index-shell,
-      .search-results-body
+      .home-index-shell
     ),
   html.doke-mobile-shell-ready
     body:is(
       [data-page="home"],
-      [data-page="resultados"],
-      .home-index-shell,
-      .search-results-body
+      .home-index-shell
     ) {
     padding-top: var(--doke-mobile-shell-with-search-height);
   }

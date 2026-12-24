@@ -653,7 +653,7 @@
     preserved.forEach(function (className) { document.body.classList.add(className); });
     if (keepMobileShell) {
       document.body.classList.add('doke-mobile-shell-mounted');
-      document.body.setAttribute('data-shell-search', mobileShellConfig.search ? 'true' : 'false');
+      document.body.setAttribute('data-shell-search', mobileShellConfig.search && !mobileShellConfig.hideSearchBar ? 'true' : 'false');
       document.body.setAttribute('data-shell-bottom-nav', mobileShellConfig.bottomNav ? 'true' : 'false');
       document.documentElement.classList.add('doke-mobile-shell-pending');
       document.documentElement.classList.remove('doke-mobile-shell-ready');

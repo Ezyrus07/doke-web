@@ -966,7 +966,7 @@
     var cfg = config();
     removeExistingShell();
     document.body.setAttribute('data-shell-page', cfg.key);
-    document.body.setAttribute('data-shell-search', cfg.search ? 'true' : 'false');
+    document.body.setAttribute('data-shell-search', cfg.search && !cfg.hideSearchBar ? 'true' : 'false');
     document.body.setAttribute('data-shell-bottom-nav', hasBottomNav(cfg) ? 'true' : 'false');
     document.body.removeAttribute('data-shell-inline-search-expanded');
     document.body.classList.add('doke-mobile-shell-mounted');

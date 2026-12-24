@@ -23,6 +23,10 @@ body.search-results-body .results-query-skeleton__status {
 
 /* The card and grid use the same layout classes as settled service results.
    Only the lengths of the generic placeholders are specific to this state. */
+body.search-results-body .results-query-skeleton__category {
+  inline-size: 30%;
+}
+
 body.search-results-body .results-query-skeleton__title {
   inline-size: 82%;
   block-size: 20px;
@@ -35,11 +39,6 @@ body.search-results-body .results-query-skeleton__seller-name {
 body.search-results-body .results-query-skeleton__rating {
   inline-size: 56%;
   margin-block-start: var(--space-1);
-}
-
-body.search-results-body .results-query-skeleton__tag {
-  inline-size: min(38%, 72px);
-  block-size: 22px;
 }
 
 body.search-results-body .results-query-skeleton__location {

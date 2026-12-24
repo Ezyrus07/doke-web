@@ -1057,14 +1057,14 @@ const preloadedStyleHrefs = new Set();
 
 const INTERNAL_VIEW_SCRIPT_HINTS = {
   "/index.html": [
-    "assets/js/pages/search-data.js?v=20261217-busca-v1",
+    "assets/js/pages/search-data.js?v=20261224-toque-v1",
     "assets/js/pages/home/filters.js?v=20261214-cep-v1",
     "assets/js/pages/home/search.js",
     "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
     "assets/js/pages/home.js?v=20261224-toque-v1"
   ],
   "/resultados.html": [
-    "assets/js/pages/search-data.js?v=20261217-busca-v1",
+    "assets/js/pages/search-data.js?v=20261224-toque-v1",
     "assets/js/components/publication-viewer.js?v=20261215-modal-v1",
     "assets/js/pages/home/before-after.js?v=20261220-home-v1",
     "assets/js/pages/home/workers.js?v=20261224-toque-v1",

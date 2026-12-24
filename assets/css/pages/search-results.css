@@ -7,12 +7,12 @@
 @import url("../components/cards/marketplace-card-contract.css?v=20261217-card-limpo-v1");
 @import url("../components/cards/professional-showcase-card.css?v=20261217-destaques-v3");
 @import url("../components/footer/public-footer.css?v=20261217-varredura-v1");
-@import url("./results/page-hydration-states.css?v=20261208-discovery-hydration-v1");
+@import url("./results/page-hydration-states.css?v=20261224-toque-v1");
 @import url("../components/states/empty-state-system.css?v=20261213-carvazia-v3");
 @import url("../components/feedback/document-preloader.css?v=20261212-preloader-top-v1");
 @import url("../components/ui-surface/close-button-authority.css?v=20261213-janela-padrao-v3");
 @import url("../components/overlays/system-dialog.css?v=20261223-conversa-v1");
-@import url("./results/visual-hierarchy.css?v=20261219-limpa-v1");
+@import url("./results/visual-hierarchy.css?v=20261224-toque-v1");
 @import url("./search-filter-presentation.css?v=20260805-ux-filters-002-v1");
 
 /* Stage 06B — search results card composition by viewport.
@@ -460,6 +460,26 @@ body.search-results-body .results-searchbar .doke-results-search__dropdown {
     .doke-results-search__scope.search-scope
     :is(.doke-tab-pill, .search-scope__filter-toggle) {
     min-height: 36px;
+  }
+
+  /* As quatro abas cabem na largura do celular, sem cortar "Usuários". */
+  body.search-results-body .results-searchbar .doke-results-search__scope.search-scope {
+    gap: var(--space-1);
+  }
+
+  body.search-results-body .results-searchbar .search-scope__option {
+    flex: 1 0 auto;
+  }
+
+  body.search-results-body .results-searchbar .search-scope__option span {
+    justify-content: center;
+    width: 100%;
+    padding-inline: var(--space-2);
+  }
+
+  /* O topo do celular já tem o botão de filtros; este repetia e ficava cortado. */
+  body.search-results-body .results-searchbar .doke-results-search__scope.search-scope .search-scope__filter-toggle {
+    display: none;
   }
 }
 
