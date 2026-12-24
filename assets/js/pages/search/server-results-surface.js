@@ -747,7 +747,7 @@
   }
 
   function dependencyError() {
-    var error = new Error('Autoridade de experiência de busca não carregada.');
+    var error = new Error('A busca não respondeu agora. Recarregue a página e tente de novo.');
     error.code = 'DOKE_SEARCH_EXPERIENCE_UNAVAILABLE';
     return error;
   }
@@ -769,7 +769,7 @@
   function searchApi() {
     var api = Doke.services && Doke.services.search;
     if (!api || typeof api.queryPage !== 'function') {
-      var error = new Error('Autoridade canônica de busca não carregada.');
+      var error = new Error('A busca não respondeu agora. Recarregue a página e tente de novo.');
       error.code = 'DOKE_SEARCH_AUTHORITY_UNAVAILABLE';
       throw error;
     }

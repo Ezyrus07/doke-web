@@ -273,7 +273,7 @@
   function recordOrderHold(context, walletResult) {
     var orders = getOrdersService();
     if (!orders || typeof orders.recordPaymentHold !== 'function') {
-      return Promise.reject(new Error('Comando canônico de pagamento do pedido indisponível.'));
+      return Promise.reject(new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.'));
     }
     return orders.recordPaymentHold(context.order.id, {
       paymentId: context.payment.id,
@@ -397,7 +397,7 @@
         var charge = findCharge(conversation, order, payload.messageId || payload.chargeMessageId || '');
         if (!charge) throw new Error('Cobrança válida não encontrada.');
         if (String(charge.id || charge.messageId || '') !== String(order.chargeMessageId || '')) {
-          throw new Error('A cobrança informada não é a cobrança canônica do pedido.');
+          throw new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.');
         }
 
         var amounts = validatePaymentAmounts(order, charge, payload);
@@ -489,7 +489,7 @@
         var charge = findCharge(conversation, order, payload.messageId || payload.chargeMessageId || '');
         if (!charge) throw new Error('Cobrança válida não encontrada.');
         if (String(charge.id || charge.messageId || '') !== String(order.chargeMessageId || '')) {
-          throw new Error('A cobrança informada não é a cobrança canônica do pedido.');
+          throw new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.');
         }
         var amounts = validatePaymentAmounts(order, charge, payload);
         var identity = buildPaymentIdentity(repository, order, conversation, charge, actor);
@@ -649,7 +649,7 @@
       return Promise.reject(new Error('Conversa indisponível para registrar a conclusão.'));
     }
     var charge = findCharge(conversation, order, payload.messageId || payload.chargeMessageId || '');
-    if (!charge) return Promise.reject(new Error('Cobrança canônica não encontrada para conclusão.'));
+    if (!charge) return Promise.reject(new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.'));
 
     Object.assign(charge, payload, {
       updatedAt: payload.updatedAt || nowIso()
@@ -682,7 +682,7 @@
     var repository = getPaymentsRepository();
     var actor = getCurrentUser() || {};
     if (!orders || typeof orders.recordCompletionRequest !== 'function') {
-      return Promise.reject(new Error('Comando canônico de solicitação de conclusão indisponível.'));
+      return Promise.reject(new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.'));
     }
     if (!repository || typeof repository.getByOrderId !== 'function') {
       return Promise.reject(new Error('Pagamento indisponível para solicitar a conclusão.'));
@@ -805,7 +805,7 @@
     var wallet = getWalletService();
     var repository = getPaymentsRepository();
     var actor = getCurrentUser() || {};
-    if (!orders || typeof orders.complete !== 'function') return Promise.reject(new Error('Comando canônico de conclusão indisponível.'));
+    if (!orders || typeof orders.complete !== 'function') return Promise.reject(new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.'));
     if (!wallet || typeof wallet.releaseHeldReceivableFromCompletion !== 'function') {
       return Promise.reject(new Error('Carteira indisponível para liberar o pagamento.'));
     }

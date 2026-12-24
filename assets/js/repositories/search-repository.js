@@ -142,7 +142,7 @@
         : root.supabase.createClient(config.url, config.anonKey);
     } catch (error) {
       lastError = error;
-      throw createError('DOKE_SEARCH_AUTHORITY_UNAVAILABLE', 'Não foi possível iniciar a autoridade remota de busca.', error);
+      throw createError('DOKE_SEARCH_AUTHORITY_UNAVAILABLE', 'A busca não respondeu agora. Recarregue a página e tente de novo.', error);
     }
     return supabaseClient;
   }
@@ -179,13 +179,13 @@
   function validateResponse(response, transport) {
     var contract = expectedContract(transport);
     if (!response || response.authority !== contract.authority || response.contractVersion !== contract.version) {
-      throw createError('DOKE_SEARCH_RESPONSE_INVALID', 'A autoridade de busca retornou um contrato incompatível.');
+      throw createError('DOKE_SEARCH_RESPONSE_INVALID', 'A busca não respondeu agora. Recarregue a página e tente de novo.');
     }
     if (!Array.isArray(response.items) || !response.page || typeof response.page !== 'object') {
-      throw createError('DOKE_SEARCH_RESPONSE_INVALID', 'A autoridade de busca retornou uma página inválida.');
+      throw createError('DOKE_SEARCH_RESPONSE_INVALID', 'A busca não respondeu agora. Recarregue a página e tente de novo.');
     }
     if (response.items.length > MAX_PAGE_SIZE) {
-      throw createError('DOKE_SEARCH_RESPONSE_INVALID', 'A autoridade de busca excedeu o limite da página.');
+      throw createError('DOKE_SEARCH_RESPONSE_INVALID', 'A busca não respondeu agora. Recarregue a página e tente de novo.');
     }
 
     assertNoPrivateRankingPayload(response);
@@ -225,7 +225,7 @@
   function queryRpcV1(request) {
     var client = getSupabaseClient();
     if (!client || typeof client.rpc !== 'function') {
-      return Promise.reject(createError('DOKE_SEARCH_AUTHORITY_UNAVAILABLE', 'Autoridade RPC v1 indisponível.'));
+      return Promise.reject(createError('DOKE_SEARCH_AUTHORITY_UNAVAILABLE', 'Não foi possível concluir agora. Recarregue a página e tente de novo.'));
     }
     return Promise.resolve(client.rpc(RPC_NAME, { p_request: request })).then(function (result) {
       if (result && result.error) throw result.error;

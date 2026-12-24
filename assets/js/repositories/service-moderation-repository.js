@@ -10,7 +10,7 @@
     var client = root.DokeSupabase && typeof root.DokeSupabase.getClient === 'function'
       ? root.DokeSupabase.getClient()
       : null;
-    if (!client) throw new Error('A conexão segura com o Supabase não está disponível.');
+    if (!client) throw new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.');
     return client;
   }
 

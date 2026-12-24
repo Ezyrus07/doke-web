@@ -475,7 +475,7 @@
       element.dataset.transactionReceiptUrl = receiptUrl;
       element.dataset.transactionKind = type === 'income' ? 'Entrada' : type === 'held' ? 'Saldo em garantia' : type === 'fee' ? 'Taxa' : type === 'refund' ? 'Reembolso' : 'Saque';
       element.dataset.transactionKindDetail = type === 'withdraw' ? 'Saque para conta bancária' : type === 'held' ? 'Recebível em garantia' : type === 'fee' ? 'Taxa de serviço' : type === 'refund' ? 'Devolução ao cliente' : 'Recebível liberado';
-      element.dataset.transactionMethod = transaction.method || (type === 'withdraw' ? 'Transferência bancária mockada' : 'Recebimento pela Kontrat');
+      element.dataset.transactionMethod = transaction.method || (type === 'withdraw' ? 'Transferência bancária de teste' : 'Recebimento pela Kontrat');
       element.dataset.transactionReference = transaction.reference || transaction.orderId || transaction.id || '';
       element.dataset.transactionDestination = type === 'withdraw' ? (transaction.destination || transaction.method || getBankDestination(currentBankAccount)) : type === 'refund' ? 'Cliente' : (transaction.orderId ? 'Pedido ' + transaction.orderId : 'Carteira Kontrat');
       element.dataset.transactionNote = transaction.note || transaction.releaseReason || (type === 'withdraw' ? 'Transferência vinculada à conta de recebimento cadastrada.' : 'Valor vinculado a pedido, pagamento e avaliação do atendimento.');
@@ -1667,7 +1667,7 @@
       rows.push(['Período', metadata.periodLabel || getPeriodLabel(getStatementPeriodFilter())]);
       rows.push(['Busca', activeStatementQuery || 'Sem busca']);
       rows.push(['Gerado em', formatExportDate(new Date().toISOString())]);
-      rows.push(['Saldo inicial mockado', formatCurrency(0)]);
+      rows.push(['Saldo inicial de teste', formatCurrency(0)]);
       rows.push(['Entradas', formatCurrency(totals.income)]);
       rows.push(['Saques', formatCurrency(totals.withdrawals)]);
       rows.push(['Taxas', formatCurrency(totals.fees)]);

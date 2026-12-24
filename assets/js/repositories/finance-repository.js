@@ -381,7 +381,7 @@
 
   function queryRemoteWallet(user, options) {
     var client = getSupabaseClient();
-    if (!client) return Promise.reject(new Error('Supabase client unavailable.'));
+    if (!client) return Promise.reject(new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.'));
     options = options || {};
     var localUser = getSessionUser() || {};
     var support = isSupportOrAdmin(localUser);
@@ -513,10 +513,10 @@
     var client = getSupabaseClient();
     var api = root.DokeSupabase;
     if (!client || !api || typeof api.invokeSelfService !== 'function') {
-      return Promise.reject(new Error('Autoridade self-service financeira indisponível.'));
+      return Promise.reject(new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.'));
     }
     return getCurrentSupabaseUser(client).then(function (user) {
-      if (!user || !isUuid(user.id)) throw new Error('Faça login com uma conta Supabase para usar a carteira compartilhada.');
+      if (!user || !isUuid(user.id)) throw new Error('Sua sessão não foi confirmada. Entre na conta novamente.');
       return api.invokeSelfService(name, params || {}).then(function (data) {
         setProviderState('supabase');
         return data;
@@ -732,7 +732,7 @@
   function callFinancialOperations(action, payload) {
     var client = getSupabaseClient();
     if (!client || !client.functions || typeof client.functions.invoke !== 'function') {
-      return Promise.reject(new Error('Autoridade operacional financeira indisponível.'));
+      return Promise.reject(new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.'));
     }
     return getCurrentSupabaseUser(client).then(function (user) {
       if (!user || !isUuid(user.id)) throw new Error('Faça login para executar esta operação financeira.');

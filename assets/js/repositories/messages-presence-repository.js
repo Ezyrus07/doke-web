@@ -183,19 +183,19 @@
       if (!isUuid(input.sessionId)) {
         return Promise.reject(fail(
           'DOKE_MESSAGES_PRESENCE_CANONICAL_SESSION_REQUIRED',
-          'Presença remota exige uma sessão UUID canônica.',
+          'Sua sessão não foi confirmada. Entre na conta novamente.',
         ));
       }
       if (!isUuid(input.conversationId)) {
         return Promise.reject(fail(
           'DOKE_MESSAGES_PRESENCE_CONVERSATION_REQUIRED',
-          'Presença remota exige uma conversa UUID canônica.',
+          'Não foi possível concluir agora. Recarregue a página e tente de novo.',
         ));
       }
       if (!client || typeof client.channel !== 'function') {
         return Promise.reject(fail(
           'DOKE_MESSAGES_PRESENCE_REALTIME_UNAVAILABLE',
-          'Supabase Realtime está indisponível.',
+          'Não foi possível concluir agora. Recarregue a página e tente de novo.',
         ));
       }
 

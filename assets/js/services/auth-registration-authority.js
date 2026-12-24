@@ -115,7 +115,7 @@
   };
 
   const register = async (payload = {}) => {
-    if (!baseRegister) throw new Error('Autoridade canônica de cadastro não foi carregada.');
+    if (!baseRegister) throw new Error('Não foi possível carregar agora. Recarregue a página e tente de novo.');
 
     const usernameCheck = await checkUsernameAvailability(payload.handle || payload.username);
     if (!usernameCheck.available) {

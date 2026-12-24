@@ -81,7 +81,7 @@
   function refreshCanonicalState(trigger) {
     var messages = repositories.messages;
     if (!messages || typeof messages.load !== 'function') {
-      var missing = createUnavailableError('Repositório canônico de mensagens indisponível.');
+      var missing = createUnavailableError('Não foi possível concluir agora. Recarregue a página e tente de novo.');
       setStatus('degraded', missing);
       return Promise.reject(missing);
     }
@@ -138,7 +138,7 @@
   function handleMessageChange(payload) {
     var row = payload && (payload.new || payload.record);
     if (!row || !isUuid(row.conversation_id)) {
-      setStatus('degraded', createUnavailableError('Payload de mensagem sem conversa canônica.'));
+      setStatus('degraded', createUnavailableError('Não foi possível concluir agora. Recarregue a página e tente de novo.'));
       return;
     }
     scheduleRefresh({
@@ -201,7 +201,7 @@
 
     var client = getClient();
     if (!client || typeof client.channel !== 'function') {
-      var unavailable = createUnavailableError('Cliente Supabase Realtime indisponível.');
+      var unavailable = createUnavailableError('Não foi possível concluir agora. Recarregue a página e tente de novo.');
       setStatus('unavailable', unavailable);
       return Promise.reject(unavailable);
     }

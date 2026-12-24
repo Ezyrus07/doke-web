@@ -790,7 +790,7 @@ function extractIdempotencyKey(payload, options) {
     scheduled: {
       label: 'Agendado',
       nextAction: 'Acompanhar agendamento',
-      flow: 'O horário foi confirmado pela autoridade canônica de agenda.'
+      flow: 'O horário foi confirmado.'
     },
     in_progress: {
       label: 'Em andamento',
@@ -1011,7 +1011,7 @@ function extractIdempotencyKey(payload, options) {
     var providerStatus = getOrdersProviderStatus();
     if (providerStatus.ordersApiActive) return ordersBoundaryList(filters);
     if (!providerStatus.ordersRemoteReadActive && !providerStatus.mockDevelopmentActive) {
-      var unavailable = new Error('A autoridade de leitura de pedidos não está disponível.');
+      var unavailable = new Error('Não foi possível carregar agora. Recarregue a página e tente de novo.');
       unavailable.code = 'DOKE_ORDER_READ_AUTHORITY_UNAVAILABLE';
       return Promise.reject(unavailable);
     }
@@ -1062,7 +1062,7 @@ function extractIdempotencyKey(payload, options) {
       });
     }
     if (!providerStatus.ordersRemoteReadActive && !providerStatus.mockDevelopmentActive) {
-      var unavailable = new Error('A autoridade de leitura de pedidos não está disponível.');
+      var unavailable = new Error('Não foi possível carregar agora. Recarregue a página e tente de novo.');
       unavailable.code = 'DOKE_ORDER_READ_AUTHORITY_UNAVAILABLE';
       return Promise.reject(unavailable);
     }
@@ -1087,7 +1087,7 @@ function extractIdempotencyKey(payload, options) {
   function ensureAcceptedConversation(order, options) {
     var messagesService = services.messages;
     if (!messagesService || typeof messagesService.createConversationForOrder !== 'function') {
-      var unavailable = new Error('O servidor aceitou o pedido, mas a autoridade de conversa não está disponível. Tente novamente.');
+      var unavailable = new Error('Seu pedido foi enviado, mas a conversa não abriu. Tente novamente.');
       unavailable.code = 'DOKE_ACCEPTED_CONVERSATION_AUTHORITY_UNAVAILABLE';
       return Promise.reject(unavailable);
     }
@@ -2150,7 +2150,7 @@ function extractIdempotencyKey(payload, options) {
       }
       if (hasActiveDispute(order)) throw new Error('O pedido está em contestação e não pode ser concluído.');
       if (!options.releaseConfirmed || normalizeText(options.paymentStatus || '').toLowerCase() !== 'released') {
-        throw new Error('A conclusão exige a liberação canônica do pagamento em garantia.');
+        throw new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.');
       }
       if (!normalizeText(options.paymentId || '') || String(options.paymentId) !== String(order.paymentId || '')) {
         throw new Error('O pagamento liberado não corresponde ao pedido.');
@@ -2177,7 +2177,7 @@ function extractIdempotencyKey(payload, options) {
     var actor = getCurrentUser() || {};
     if (!normalizedOrderId) return Promise.reject(new Error('Pedido inválido para registrar avaliação.'));
     if (!payload.reviewConfirmed || !normalizeText(payload.reviewId || '')) {
-      return Promise.reject(new Error('A avaliação precisa ser confirmada pelo serviço canônico de avaliações.'));
+      return Promise.reject(new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.'));
     }
 
     return getById(normalizedOrderId).then(function (order) {

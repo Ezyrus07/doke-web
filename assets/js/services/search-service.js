@@ -54,7 +54,7 @@
   function assertSearchRepository() {
     var repository = getSearchRepository();
     if (!repository || typeof repository.queryPage !== 'function') {
-      var error = new Error('Autoridade canônica de busca não foi carregada.');
+      var error = new Error('A busca não respondeu agora. Recarregue a página e tente de novo.');
       error.code = 'DOKE_SEARCH_AUTHORITY_UNAVAILABLE';
       throw error;
     }

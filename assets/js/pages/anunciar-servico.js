@@ -724,7 +724,7 @@
     setPageLifecycleState(root, 'loading');
 
     if (!hydration) {
-      const error = new Error('A autoridade de hidratação da página não foi carregada.');
+      const error = new Error('Não foi possível carregar agora. Recarregue a página e tente de novo.');
       record.state = 'error';
       failWithoutHydration(root, error);
       console.error('[Doke][anunciar-servico] Falha ao iniciar lifecycle da página', { action, error });

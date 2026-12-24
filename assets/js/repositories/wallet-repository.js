@@ -1267,7 +1267,7 @@
       status: 'available',
       releaseStatus: 'liberado',
       description: 'Pedido concluído e saldo liberado',
-      note: 'Valor líquido liberado após confirmação do cliente e taxa Kontrat mockada de 5%.',
+      note: 'Valor líquido liberado após confirmação do cliente e taxa Kontrat de teste de 5%.',
       availableAt: transaction.availableAt && transaction.availableAt !== transaction.createdAt ? transaction.availableAt : releasedAt,
       releasedAt: transaction.releasedAt || releasedAt,
       updatedAt: releasedAt

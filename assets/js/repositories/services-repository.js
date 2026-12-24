@@ -110,8 +110,7 @@
   }
 
   function createAuthorityUnavailableError(context, cause) {
-    var suffix = cause && cause.message ? ': ' + normalizeText(cause.message) : '';
-    var error = new Error('Autoridade remota do catálogo indisponível em ' + context + suffix);
+    var error = new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.');
     error.code = 'DOKE_SERVICE_AUTHORITY_UNAVAILABLE';
     if (cause) error.cause = cause;
     return error;
@@ -488,7 +487,7 @@
           if (result.error) throw result.error;
           var publicResult = bucket.getPublicUrl(objectPath);
           var publicUrl = publicResult && publicResult.data && publicResult.data.publicUrl;
-          if (!publicUrl) throw new Error('Supabase Storage não retornou a URL pública da imagem.');
+          if (!publicUrl) throw new Error('Não foi possível enviar o arquivo agora. Recarregue a página e tente de novo.');
           uploaded.push(publicUrl);
           return uploaded;
         });
@@ -626,7 +625,7 @@
       lastRemoteError = null;
       setProviderState('supabase');
       return fetchRemoteServiceById(canonicalId).then(function (service) {
-        if (!service) throw new Error('Serviço canônico não encontrado após a transição.');
+        if (!service) throw new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.');
         return clone(service);
       });
     }).catch(function (error) {

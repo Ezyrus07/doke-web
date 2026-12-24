@@ -2529,7 +2529,7 @@
         : status === 'in_progress' && typeof service.approveProposal === 'function'
           ? service.approveProposal(orderId, options)
           : status === 'in_progress'
-            ? Promise.reject(new Error('Comando canônico de aprovação indisponível.'))
+            ? Promise.reject(new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.'))
             : typeof service.updateStatus === 'function'
               ? service.updateStatus(orderId, status, options)
               : Promise.resolve(null);
@@ -4372,7 +4372,7 @@
         return Promise.reject(new Error('Cobrança não encontrada.'));
       }
       if (!orderId || typeof paymentService?.requestCompletion !== 'function') {
-        return Promise.reject(new Error('Comando canônico de solicitação de conclusão indisponível.'));
+        return Promise.reject(new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.'));
       }
 
       return paymentService.requestCompletion(orderId, {
@@ -4396,7 +4396,7 @@
         return Promise.reject(new Error('Cobrança não encontrada.'));
       }
       if (!orderId || typeof paymentService?.confirmCompletion !== 'function') {
-        return Promise.reject(new Error('Comando canônico de confirmação da conclusão indisponível.'));
+        return Promise.reject(new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.'));
       }
 
       return paymentService.confirmCompletion(orderId, {
@@ -5100,7 +5100,7 @@
     const hydrateAuthorizedMessages = () => {
       const access = window.Doke?.services?.accountAccess;
       if (!access?.guardPage) {
-        const error = new Error('A autoridade de acesso da conta não está disponível.');
+        const error = new Error('Não foi possível confirmar seu acesso. Recarregue a página e tente de novo.');
         showMessagesInitializationError(root, error, hydration);
         return Promise.resolve(null);
       }

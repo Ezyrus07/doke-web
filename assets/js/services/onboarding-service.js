@@ -55,7 +55,7 @@
 
   function authorityUnavailable() {
     return reconciliationError(
-      'Autoridade server-side de onboarding indisponível.',
+      'Não foi possível concluir agora. Recarregue a página e tente de novo.',
       'DOKE_ONBOARDING_AUTHORITY_UNAVAILABLE'
     );
   }
@@ -71,7 +71,7 @@
       : 'not_started';
 
     if (!expectedUserId || !profile) {
-      throw reconciliationError('O servidor não devolveu um estado canônico de onboarding válido.', 'DOKE_ONBOARDING_RECONCILIATION_INVALID');
+      throw reconciliationError('Não foi possível concluir agora. Recarregue a página e tente de novo.', 'DOKE_ONBOARDING_RECONCILIATION_INVALID');
     }
     if ((stateUserId && stateUserId !== expectedUserId) || (profileUserId && profileUserId !== expectedUserId)) {
       throw reconciliationError('O onboarding devolvido não pertence à sessão atual.', 'DOKE_ONBOARDING_RECONCILIATION_SUBJECT_MISMATCH');
@@ -130,7 +130,7 @@
     }).catch(function (error) {
       var message = String(error && error.message || '');
       if (/function .*get_account_identity_state.*does not exist|schema cache/i.test(message)) {
-        throw new Error('A migration 147 da reconciliação de identidade ainda não foi aplicada no Supabase.');
+        throw new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.');
       }
       throw error;
     });
@@ -219,7 +219,7 @@
     }).catch(function (error) {
       var message = String(error && error.message || '');
       if (/function .*complete_account_onboarding_reconciled.*does not exist|schema cache/i.test(message)) {
-        throw new Error('A migration 147 da reconciliação de onboarding ainda não foi aplicada no Supabase.');
+        throw new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.');
       }
       throw error;
     });

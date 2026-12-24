@@ -129,7 +129,7 @@ function createFailingClient(userId) {
   } catch (error) {
     listError = error;
   }
-  assert(listError && /remote unavailable/i.test(String(listError.message)), 'Configured remote catalog read must reject instead of returning a browser fallback.');
+  assert(listError && /remote unavailable/i.test(String(listError.cause && listError.cause.message)), 'Configured remote catalog read must reject instead of returning a browser fallback.');
   assert(remoteFailure.repository.getProviderStatus().fallbackActive === false, 'Provider status must never claim a local fallback.');
   assert(remoteFailure.storageCounter.reads === 0 && remoteFailure.storageCounter.writes === 0, 'Remote read failure must not access localStorage.');
 

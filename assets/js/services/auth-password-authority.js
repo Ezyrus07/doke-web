@@ -41,7 +41,7 @@
 
   const requireClient = () => {
     const client = getClient();
-    if (!client?.auth) throw new Error('A autoridade de segurança ainda não foi carregada. Recarregue a página e tente novamente.');
+    if (!client?.auth) throw new Error('Não foi possível carregar agora. Recarregue a página e tente de novo.');
     return client;
   };
 

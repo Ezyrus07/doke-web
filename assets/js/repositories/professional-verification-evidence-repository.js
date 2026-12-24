@@ -36,7 +36,7 @@
   }
 
   function remoteAuthorityUnavailable() {
-    var error = new Error('A evidência documental real pertence ao Supabase Storage e não possui fallback local.');
+    var error = new Error('Não foi possível enviar o arquivo agora. Recarregue a página e tente de novo.');
     error.code = 'DOKE_PROFESSIONAL_VERIFICATION_EVIDENCE_AUTHORITY_UNAVAILABLE';
     return error;
   }

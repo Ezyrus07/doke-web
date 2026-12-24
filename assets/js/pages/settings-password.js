@@ -230,7 +230,7 @@
     const descriptor = sessionActionDescriptor(scope);
     const operation = authority?.[descriptor.method];
     if (typeof operation !== 'function') {
-      setSessionFeedback('error', 'A autoridade de sessão ainda não está disponível. Recarregue a página e tente novamente.');
+      setSessionFeedback('error', 'Sua sessão não foi confirmada. Entre na conta novamente.');
       return false;
     }
 

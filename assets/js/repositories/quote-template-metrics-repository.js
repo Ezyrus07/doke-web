@@ -41,7 +41,7 @@
   }
 
   function getRequiredUser(client) {
-    if (!client) return Promise.reject(new Error('As métricas estão disponíveis quando a conexão com o Supabase estiver ativa.'));
+    if (!client) return Promise.reject(new Error('As métricas não estão disponíveis agora.'));
     return Promise.resolve(client.auth.getUser()).then(function (result) {
       if (result.error) throw result.error;
       var user = result.data && result.data.user;
@@ -273,7 +273,7 @@
 
   async function getOwnerDashboard() {
     var client = getClient();
-    if (!client) throw new Error('As métricas estão disponíveis quando a conexão com o Supabase estiver ativa.');
+    if (!client) throw new Error('As métricas não estão disponíveis agora.');
     var result = await client.rpc('get_owner_quote_template_dashboard');
     var data = unwrap(result, 'Não foi possível carregar as métricas dos formulários.');
     if (!data?.ownerId) throw new Error('Não foi possível confirmar a conta das métricas.');

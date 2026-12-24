@@ -163,7 +163,7 @@ function assertSourceContracts() {
   const ordersSource = fs.readFileSync(path.join(projectRoot, 'assets/js/services/orders-service.js'), 'utf8');
   const walletSource = fs.readFileSync(path.join(projectRoot, 'assets/js/services/wallet-service.js'), 'utf8');
 
-  assert(/payment-service\.js\?v=20260718-finance-supabase-v1/.test(messagesHtml), 'Mensagens deve carregar a autoridade atual do payment-service sem duplicação.');
+  assert(/payment-service\.js\?v=20261224-textos-v1/.test(messagesHtml), 'Mensagens deve carregar a autoridade atual do payment-service sem duplicação.');
   assert(messagesSource.includes('paymentService.requestCompletion'), 'Chat deve delegar solicitação ao payment-service.');
   assert(messagesSource.includes('paymentService.confirmCompletion'), 'Chat deve delegar confirmação ao payment-service.');
   assert(!messagesSource.includes("updateOrderFromConversation('completed'"), 'Chat não pode concluir pedido por mutação genérica.');

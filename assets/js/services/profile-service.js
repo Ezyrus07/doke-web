@@ -34,7 +34,7 @@
 
   function invokeSelfService(action, params) {
     if (!window.DokeSupabase || typeof window.DokeSupabase.invokeSelfService !== 'function') {
-      var unavailable = new Error('Autoridade de perfil do Supabase indisponível.');
+      var unavailable = new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.');
       unavailable.code = 'DOKE_PROFILE_AUTHORITY_UNAVAILABLE';
       return Promise.reject(unavailable);
     }
@@ -216,7 +216,7 @@
 
   function uploadProfileImage(file) {
     var client = getSupabaseClient();
-    if (!client) return Promise.reject(new Error('Supabase indisponível para enviar a imagem.'));
+    if (!client) return Promise.reject(new Error('Não foi possível enviar o arquivo agora. Recarregue a página e tente de novo.'));
 
     return client.auth.getUser().then(function (response) {
       if (response.error) throw response.error;
@@ -305,7 +305,7 @@
     var profileUserId = String(profile && (profile.userId || profile.profileId) || '');
 
     if (!expectedUserId || !profile) {
-      throw reconciliationError('O servidor não devolveu um perfil canônico válido.', 'DOKE_PROFILE_RECONCILIATION_INVALID');
+      throw reconciliationError('Não foi possível concluir agora. Recarregue a página e tente de novo.', 'DOKE_PROFILE_RECONCILIATION_INVALID');
     }
     if ((stateUserId && stateUserId !== expectedUserId) || (profileUserId && profileUserId !== expectedUserId)) {
       throw reconciliationError('O perfil devolvido não pertence à sessão atual.', 'DOKE_PROFILE_RECONCILIATION_SUBJECT_MISMATCH');
@@ -366,7 +366,7 @@
     var settings = state.settings;
 
     if (!expectedUserId || !settings || typeof settings !== 'object' || Array.isArray(settings)) {
-      throw reconciliationError('O servidor não devolveu configurações canônicas válidas.', 'DOKE_SETTINGS_RECONCILIATION_INVALID');
+      throw reconciliationError('Não foi possível concluir agora. Recarregue a página e tente de novo.', 'DOKE_SETTINGS_RECONCILIATION_INVALID');
     }
     if (stateUserId && stateUserId !== expectedUserId) {
       throw reconciliationError('As configurações devolvidas não pertencem à sessão atual.', 'DOKE_SETTINGS_RECONCILIATION_SUBJECT_MISMATCH');
@@ -462,7 +462,7 @@
     var user = currentUser();
     if (!user || !user.id) return Promise.reject(new Error('Entre na sua conta para editar o perfil.'));
     if (!usesSupabaseProvider()) {
-      return Promise.reject(reconciliationError('Autoridade server-side de perfil indisponível.', 'DOKE_PROFILE_AUTHORITY_UNAVAILABLE'));
+      return Promise.reject(reconciliationError('Não foi possível concluir agora. Recarregue a página e tente de novo.', 'DOKE_PROFILE_AUTHORITY_UNAVAILABLE'));
     }
 
     return getCurrentProfile().then(function (currentProfile) {
@@ -532,7 +532,7 @@
   function readCurrentSettingsWorkspace() {
     var user = currentUser();
     if (!user || !user.id || !usesSupabaseProvider()) {
-      return Promise.reject(reconciliationError('Autoridade de configurações indisponível.', 'DOKE_SETTINGS_AUTHORITY_UNAVAILABLE'));
+      return Promise.reject(reconciliationError('Não foi possível concluir agora. Recarregue a página e tente de novo.', 'DOKE_SETTINGS_AUTHORITY_UNAVAILABLE'));
     }
     // Both projections come from one canonical read. This view does not publish
     // the result to shared caches or change the current session.
@@ -552,7 +552,7 @@
     var user = currentUser();
     if (!user || !user.id) return Promise.reject(new Error('Entre na sua conta para salvar as preferências.'));
     if (!usesSupabaseProvider()) {
-      return Promise.reject(reconciliationError('Autoridade server-side de configurações indisponível.', 'DOKE_SETTINGS_AUTHORITY_UNAVAILABLE'));
+      return Promise.reject(reconciliationError('Não foi possível concluir agora. Recarregue a página e tente de novo.', 'DOKE_SETTINGS_AUTHORITY_UNAVAILABLE'));
     }
     return invokeSelfService('update_account_settings', { p_settings: settings || {} }).then(function (identityState) {
       var nextSettings = normalizeCanonicalSettings(identityState, user);

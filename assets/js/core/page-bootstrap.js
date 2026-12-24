@@ -145,10 +145,10 @@
     await loadScript(assetUrl('assets/js/core/supabase-config.js'), function () {
       return Boolean(root.DokeSupabase && typeof root.DokeSupabase.getClient === 'function');
     }, 'supabase-config');
-    await loadScript(assetUrl('assets/js/services/auth-password-authority.js?v=20261219-forca-v1'), function () {
+    await loadScript(assetUrl('assets/js/services/auth-password-authority.js?v=20261224-textos-v1'), function () {
       return auth.passwordAuthority && auth.passwordAuthority.version === 'AUTH-A05';
     }, 'password-authority');
-    await loadScript(assetUrl('assets/js/pages/settings-password.js?v=20261219-forca-v1'), function () {
+    await loadScript(assetUrl('assets/js/pages/settings-password.js?v=20261224-textos-v1'), function () {
       return Boolean(root.DokeSettingsPassword && typeof root.DokeSettingsPassword.bind === 'function');
     }, 'settings-password');
     root.DokeSettingsPassword.bind();

@@ -730,7 +730,7 @@ body.orders-page-shell .orders-list .order-card[data-local-order] :is(.order-car
 /* Tablet em pé, em duas colunas: os botões enchem a linha; com três, a ação principal fica em cima. */
 @media (min-width: 761px) and (max-width: 900px) {
   body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__actions > .order-card__button {
-    flex: 1 1 0;
+    flex: 1 1 auto;
   }
 
   body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__actions:has(> :nth-child(3)) > .order-card__button--primary {
@@ -740,7 +740,7 @@ body.orders-page-shell .orders-list .order-card[data-local-order] :is(.order-car
 
 @media (max-width: 760px) {
   body.orders-page-shell .orders-list .order-card[data-local-order] .order-card__actions > .order-card__button {
-    flex: 1 1 0;
+    flex: 1 1 auto;
     min-block-size: 44px;
   }
 

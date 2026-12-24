@@ -26,8 +26,7 @@
   }
 
   function authorityUnavailable(context, cause) {
-    var suffix = cause && cause.message ? ': ' + normalizeText(cause.message) : '';
-    var error = new Error('Autoridade server-side de mídia indisponível em ' + context + suffix);
+    var error = new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.');
     error.code = 'DOKE_SERVICE_MEDIA_AUTHORITY_UNAVAILABLE';
     if (cause) error.cause = cause;
     return error;

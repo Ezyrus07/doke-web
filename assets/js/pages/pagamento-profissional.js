@@ -419,7 +419,7 @@
     const paymentService = getPaymentService();
     const orderId = paymentContext.orderId || currentOrder?.id || currentConversation?.orderId;
     if (!orderId || !paymentService?.confirmChargePayment) {
-      return Promise.reject(new Error('Comando canônico de pagamento indisponível.'));
+      return Promise.reject(new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.'));
     }
     if (!isActualChargeMessage(currentConversation, currentCharge)) {
       return Promise.reject(new Error('O pagamento só pode ser iniciado a partir de uma cobrança válida.'));
@@ -488,7 +488,7 @@
     const paymentService = getPaymentService();
     const orderId = paymentContext.orderId || currentOrder?.id || currentConversation?.orderId;
     if (!orderId || !paymentService?.confirmCompletion) {
-      return Promise.reject(new Error('Comando canônico de confirmação da conclusão indisponível.'));
+      return Promise.reject(new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.'));
     }
 
     publishLatestPaymentState({ status: 'registering-completion', error: '' });
@@ -903,7 +903,7 @@
     hydration?.mark('payment-context');
     accessTask = Promise.resolve({ allowed: true, empty: true });
   } else if (!accountAccess?.guardPage) {
-    hydration?.error(new Error('A autoridade de acesso da conta não está disponível.'), {
+    hydration?.error(new Error('Não foi possível confirmar seu acesso. Recarregue a página e tente de novo.'), {
       source: 'payment-account-guard'
     });
   } else {

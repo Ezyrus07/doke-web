@@ -91,7 +91,7 @@
   const requireClient = () => {
     const client = getClient();
     if (!client?.auth) {
-      const error = new Error('A autoridade de sessão do Supabase está indisponível. Recarregue a página e tente novamente.');
+      const error = new Error('Sua sessão não foi confirmada. Entre na conta novamente.');
       error.code = 'DOKE_AUTH_SESSION_AUTHORITY_UNAVAILABLE';
       throw error;
     }
@@ -202,7 +202,7 @@
   const requirePasswordAuthority = () => {
     const authority = ns.passwordAuthority;
     if (!authority?.requestRecovery || !authority?.resetPassword) {
-      const error = new Error('A autoridade de recuperação de senha ainda não foi carregada.');
+      const error = new Error('Não foi possível carregar agora. Recarregue a página e tente de novo.');
       error.code = 'DOKE_AUTH_PASSWORD_AUTHORITY_UNAVAILABLE';
       throw error;
     }

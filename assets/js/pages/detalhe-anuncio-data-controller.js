@@ -7,7 +7,7 @@
   var FAVORITES_MODULES = [
     {
       key: 'favorites-repository',
-      src: 'assets/js/repositories/favorites-repository.js?v=20260728-search-a02-v1',
+      src: 'assets/js/repositories/favorites-repository.js?v=20261224-textos-v1',
       ready: function () { return Boolean(Doke.repositories && Doke.repositories.favorites); }
     },
     {
@@ -17,7 +17,7 @@
     },
     {
       key: 'service-favorites-controller',
-      src: 'assets/js/components/service-favorites-controller.js?v=20260728-search-a03-v1',
+      src: 'assets/js/components/service-favorites-controller.js?v=20261224-textos-v1',
       ready: function () { return Boolean(Doke.serviceFavoritesController); }
     },
     {

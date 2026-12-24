@@ -158,7 +158,7 @@
   }
 
   function remoteAuthorityUnavailable() {
-    var error = new Error('Autoridade server-side da verificação profissional indisponível.');
+    var error = new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.');
     error.code = 'DOKE_PROFESSIONAL_VERIFICATION_AUTHORITY_UNAVAILABLE';
     return error;
   }

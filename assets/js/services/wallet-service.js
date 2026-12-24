@@ -621,8 +621,8 @@
       reference: order.code || order.number || (orderId ? 'PED-' + orderId.toUpperCase().replace(/[^A-Z0-9]+/g, '').slice(-6) : ''),
       method: 'Recebimento pela Kontrat',
       note: available
-        ? 'Valor líquido liberado após taxa Kontrat mockada de 5%.'
-        : 'Valor bruto em garantia; o líquido será liberado após conclusão do serviço e taxa Kontrat mockada de 5%.',
+        ? 'Valor líquido liberado após taxa Kontrat de teste de 5%.'
+        : 'Valor bruto em garantia; o líquido será liberado após conclusão do serviço e taxa Kontrat de teste de 5%.',
       targetUrl: conversationId ? 'mensagens.html?conversation=' + encodeURIComponent(conversationId) + (orderId ? '&order=' + encodeURIComponent(orderId) : '') : 'pedidos.html?order=' + encodeURIComponent(orderId),
       actionLabel: 'Ver pedido',
       context: { order: order, conversation: conversation, charge: charge, payload: payload }

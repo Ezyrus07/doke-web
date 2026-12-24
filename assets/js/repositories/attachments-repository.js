@@ -110,7 +110,7 @@
   }
 
   function createAuthorityError(code, message) {
-    var error = new Error(message || 'A autoridade de anexos está indisponível.');
+    var error = new Error(message || 'Não foi possível enviar o arquivo agora. Recarregue a página e tente de novo.');
     error.code = code || 'DOKE_ATTACHMENTS_SERVER_AUTHORITY_UNAVAILABLE';
     return error;
   }

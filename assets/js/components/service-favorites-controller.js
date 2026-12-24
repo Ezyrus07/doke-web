@@ -41,7 +41,7 @@
   function service() {
     var api = Doke.services && Doke.services.favorites;
     if (!api) {
-      var error = new Error('Serviço canônico de favoritos não carregado.');
+      var error = new Error('Não foi possível carregar agora. Recarregue a página e tente de novo.');
       error.code = 'DOKE_FAVORITES_SERVICE_UNAVAILABLE';
       throw error;
     }

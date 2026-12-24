@@ -637,7 +637,7 @@ function normalizeDemoItems(items) {
 
   function fetchRemoteNotifications(requireConfirmedList) {
     var client = getSupabaseClient();
-    if (!client) return Promise.reject(new Error('Supabase client unavailable.'));
+    if (!client) return Promise.reject(new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.'));
 
     return getCurrentSupabaseUser(client).then(function (user) {
       if (!user || !isUuid(user.id)) {
@@ -655,12 +655,12 @@ function normalizeDemoItems(items) {
 
   function saveRemote(notification) {
     var client = getSupabaseClient();
-    if (!client) return Promise.reject(new Error('Supabase client unavailable.'));
+    if (!client) return Promise.reject(new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.'));
 
     return getCurrentSupabaseUser(client).then(function (user) {
-      if (!user || !isUuid(user.id)) throw new Error('Faça login com uma conta Supabase para sincronizar notificações.');
+      if (!user || !isUuid(user.id)) throw new Error('Sua sessão não foi confirmada. Entre na conta novamente.');
       var normalized = normalizeNotification(notification);
-      if (!isUuid(normalized.userId)) throw new Error('O destinatário ainda não possui identidade Supabase válida.');
+      if (!isUuid(normalized.userId)) throw new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.');
 
       var params = {
         p_external_id: normalized.id,
@@ -680,7 +680,7 @@ function normalizeDemoItems(items) {
 
       return root.DokeSupabase.invokeSelfService(REMOTE_CREATE_RPC, params).then(function (data) {
         var row = Array.isArray(data) ? data[0] : data;
-        if (!row) throw new Error('O Supabase não retornou a notificação persistida.');
+        if (!row) throw new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.');
         setProviderState('supabase');
         return mapRemoteRow(row);
       });
@@ -801,7 +801,7 @@ function normalizeDemoItems(items) {
 
     return fetch(FALLBACK_URL, { cache: 'no-cache', credentials: 'same-origin' })
       .then(function (response) {
-        if (!response.ok) throw new Error('Não foi possível carregar notificações mockadas.');
+        if (!response.ok) throw new Error('Não foi possível carregar agora. Recarregue a página e tente de novo.');
         return response.json().then(normalizeDemoItems);
       });
   }

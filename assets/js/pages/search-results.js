@@ -880,7 +880,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     }
 
     if (!serverResultsSurface?.render) {
-      const error = new Error('Autoridade canônica de resultados não carregada.');
+      const error = new Error('Não foi possível carregar agora. Recarregue a página e tente de novo.');
       error.code = 'DOKE_SEARCH_AUTHORITY_UNAVAILABLE';
       const ticket = resultsPresentationAdapter?.begin?.({ mode: 'services', operation: 'initial', query, filters });
       if (ticket) {

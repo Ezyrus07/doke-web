@@ -43,7 +43,7 @@
   }
 
   function reviewAuthorityUnavailable() {
-    var error = new Error('Autoridade server-side de revisão profissional indisponível.');
+    var error = new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.');
     error.code = 'DOKE_PROFESSIONAL_REVIEW_AUTHORITY_UNAVAILABLE';
     return error;
   }
@@ -55,7 +55,7 @@
 
   function remoteRpc(name, args) {
     var api = window.DokeSupabase;
-    if (!api || typeof api.invokeSelfService !== 'function') return Promise.reject(new Error('Autoridade self-service indisponível para concluir esta ação.'));
+    if (!api || typeof api.invokeSelfService !== 'function') return Promise.reject(new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.'));
     return api.invokeSelfService(name, args || {});
   }
 
@@ -102,7 +102,7 @@
 
   function uploadVerificationFiles(userId, payload) {
     var client = supabaseClient();
-    if (!client || !client.storage) return Promise.reject(new Error('Storage do Supabase indisponível para enviar os documentos.'));
+    if (!client || !client.storage) return Promise.reject(new Error('Não foi possível enviar o arquivo agora. Recarregue a página e tente de novo.'));
     var fields = ['documentFront','documentBack','selfieDocument','proofOfAddress'];
     if (payload.verificationType === 'business') fields.push('businessDocument');
     var descriptors = fields.map(function (field) {

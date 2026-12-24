@@ -201,10 +201,10 @@
     copy.textContent = 'Consultando seus anúncios…';
     Promise.resolve().then(async () => {
       if (!window.Doke?.repositories?.services && !window.Doke?.services?.services) {
-        await import('../repositories/services-repository.js?v=20261214-marca-v2');
+        await import('../repositories/services-repository.js?v=20261224-textos-v1');
       }
       if (!window.Doke?.services?.services) {
-        await import('../services/services-service.js?v=20261214-marca-v2');
+        await import('../services/services-service.js?v=20261224-textos-v1');
       }
       if (!isCurrent()) return null;
       return window.Doke.services.services.listByProfessional(actor, { status: ['active', 'inactive', 'draft'] });
@@ -909,7 +909,7 @@
         if (navigation.hidden) displayInitialNavigation(result.user);
       }
       const service = getProfileService();
-      if (!service?.readCurrentSettingsWorkspace) throw new Error('Autoridade de configurações indisponível.');
+      if (!service?.readCurrentSettingsWorkspace) throw new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.');
       return service.readCurrentSettingsWorkspace();
     };
     const deadline = new Promise((_, reject) => {

@@ -12,7 +12,7 @@
     var api = services.orders;
     if (api && api !== facade && api.isCanonicalOrderService === true) return api;
 
-    var error = new Error('O serviço canônico de pedidos ainda não está disponível nesta página.');
+    var error = new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.');
     error.code = 'DOKE_CANONICAL_ORDERS_SERVICE_UNAVAILABLE';
     document.dispatchEvent(new CustomEvent('doke:orders-service-unavailable', {
       detail: { code: error.code, source: 'order-service-compatibility-facade' }
@@ -24,7 +24,7 @@
     try {
       var api = canonicalService();
       if (typeof api[method] !== 'function') {
-        var unsupported = new Error('O serviço canônico de pedidos não implementa ' + method + '().');
+        var unsupported = new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.' + method + '().');
         unsupported.code = 'DOKE_CANONICAL_ORDERS_METHOD_UNAVAILABLE';
         throw unsupported;
       }

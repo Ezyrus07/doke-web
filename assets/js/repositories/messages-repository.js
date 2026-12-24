@@ -309,7 +309,7 @@
   }
 
   function createAuthorityError(message) {
-    var error = new Error(message || 'A autoridade remota de mensagens está indisponível.');
+    var error = new Error(message || 'Não foi possível concluir agora. Recarregue a página e tente de novo.');
     error.code = 'DOKE_MESSAGES_REMOTE_AUTHORITY_UNAVAILABLE';
     return error;
   }
@@ -371,7 +371,7 @@
     options = options || {};
     if (Doke.mockData && typeof Doke.mockData.load === 'function') return Doke.mockData.load('messages', options);
     return fetch(FALLBACK_URL, { cache: 'no-cache', credentials: 'same-origin' }).then(function (response) {
-      if (!response.ok) throw new Error('Não foi possível carregar mensagens mockadas.');
+      if (!response.ok) throw new Error('Não foi possível carregar agora. Recarregue a página e tente de novo.');
       return response.json();
     });
   }
@@ -514,9 +514,9 @@
 
   function fetchRemoteConversations(actorId) {
     var client = getSupabaseClient();
-    if (!client) return Promise.reject(new Error('Supabase client unavailable.'));
+    if (!client) return Promise.reject(new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.'));
     return getCurrentSupabaseUser(client).then(function (user) {
-      if (!user || !isUuid(user.id) || normalizeText(user.id).toLowerCase() !== actorId.toLowerCase()) throw createAuthorityError('Sessão Supabase canônica indisponível para leitura de mensagens.');
+      if (!user || !isUuid(user.id) || normalizeText(user.id).toLowerCase() !== actorId.toLowerCase()) throw createAuthorityError('Sua sessão não foi confirmada. Entre na conta novamente.');
       return client.from(REMOTE_CONVERSATIONS_TABLE)
         .select('*,linked_order:orders!conversations_order_id_fkey(id,external_id,logical_id:metadata->>id,title,city,state,status,budgets(amount_cents,status,created_at))')
         .order('updated_at', { ascending: false }).then(function (result) {
@@ -578,7 +578,7 @@
       });
     }
     if (!getSupabaseClient()) {
-      var unavailable = createAuthorityError('Cliente Supabase indisponível para a sessão autenticada.');
+      var unavailable = createAuthorityError('Sua sessão não foi confirmada. Entre na conta novamente.');
       warnRemote(unavailable, 'bootstrap remoto');
       return Promise.reject(unavailable);
     }

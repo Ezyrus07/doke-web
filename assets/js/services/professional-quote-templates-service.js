@@ -14,7 +14,7 @@
     var access = Doke.services && Doke.services.professionalAccess;
     var action = access && access.ACTIONS && access.ACTIONS.PUBLISH_SERVICE || 'publish_service';
     if (!access || typeof access.assert !== 'function') {
-      return Promise.reject(new Error('A autoridade de acesso profissional não foi carregada.'));
+      return Promise.reject(new Error('Não foi possível confirmar seu acesso. Recarregue a página e tente de novo.'));
     }
     return access.assert(action);
   }

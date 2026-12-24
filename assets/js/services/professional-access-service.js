@@ -50,7 +50,7 @@
   }
 
   function professionalAuthorityUnavailable() {
-    var error = new Error('Autoridade server-side de acesso profissional indisponível.');
+    var error = new Error('Não foi possível confirmar seu acesso. Recarregue a página e tente de novo.');
     error.code = 'DOKE_PROFESSIONAL_AUTHORITY_UNAVAILABLE';
     return error;
   }

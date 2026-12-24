@@ -213,7 +213,7 @@
   }
 
   function readAuthorityError(message) {
-    var error = new Error(message || 'A autoridade remota de leitura de pedidos está indisponível.');
+    var error = new Error(message || 'Não foi possível carregar agora. Recarregue a página e tente de novo.');
     error.code = 'DOKE_ORDER_READ_AUTHORITY_UNAVAILABLE';
     return error;
   }
@@ -440,7 +440,7 @@
 
     return fetch(FALLBACK_URL, { cache: 'no-cache', credentials: 'same-origin' })
       .then(function (response) {
-        if (!response.ok) throw new Error('Não foi possível carregar pedidos mockados.');
+        if (!response.ok) throw new Error('Não foi possível carregar agora. Recarregue a página e tente de novo.');
         return response.json();
       });
   }
@@ -616,7 +616,7 @@
 
   function fetchRemoteOrders(policy) {
     var client = getSupabaseClient();
-    if (!client) return Promise.reject(readAuthorityError('Cliente Supabase de pedidos indisponível.'));
+    if (!client) return Promise.reject(readAuthorityError('Não foi possível concluir agora. Recarregue a página e tente de novo.'));
     return assertRemoteActor(client, policy).then(function () {
       return client.from(REMOTE_TABLE).select('*').order('created_at', { ascending: false }).then(function (result) {
         if (result.error) throw result.error;
@@ -638,7 +638,7 @@
   function fetchRemoteOrderById(orderId, policy) {
     var client = getSupabaseClient();
     var id = normalizeText(orderId);
-    if (!client) return Promise.reject(readAuthorityError('Cliente Supabase de pedidos indisponível.'));
+    if (!client) return Promise.reject(readAuthorityError('Não foi possível concluir agora. Recarregue a página e tente de novo.'));
     if (!id) return Promise.resolve(null);
     return assertRemoteActor(client, policy).then(function () {
       var query = client.from(REMOTE_TABLE).select('*');
@@ -678,7 +678,7 @@
   }
 
   function commandBoundaryError(operation) {
-    var error = new Error('Pedidos enviados devem usar o command boundary canônico.');
+    var error = new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.');
     error.code = 'DOKE_ORDER_COMMAND_BOUNDARY_REQUIRED';
     error.operation = operation || 'write';
     return error;
@@ -703,7 +703,7 @@
     if (policy.mockDevelopmentActive) return loadLocal(options);
     if (!policy.remoteReadActive) return Promise.reject(readAuthorityError());
     var client = getSupabaseClient();
-    if (!client) return Promise.reject(readAuthorityError('Cliente Supabase de pedidos indisponível.'));
+    if (!client) return Promise.reject(readAuthorityError('Não foi possível concluir agora. Recarregue a página e tente de novo.'));
     var localDrafts = readLocal().filter(function (item) {
       return isOwnedLocalDraft(item, policy);
     });

@@ -79,7 +79,7 @@
     if (current && typeof current.submitForReview === 'function') return Promise.resolve(current);
     if (mediaUploadServicePromise) return mediaUploadServicePromise;
     if (!root.document || typeof root.document.createElement !== 'function') {
-      return Promise.reject(new Error('A autoridade de upload assinado de mídia não foi carregada.'));
+      return Promise.reject(new Error('Não foi possível enviar o arquivo agora. Recarregue a página e tente de novo.'));
     }
 
     mediaUploadServicePromise = new Promise(function (resolve, reject) {
@@ -92,7 +92,7 @@
         var authority = getMediaUploadService();
         if (!authority || typeof authority.submitForReview !== 'function') {
           mediaUploadServicePromise = null;
-          reject(new Error('A autoridade de upload assinado de mídia não ficou disponível.'));
+          reject(new Error('Não foi possível enviar o arquivo agora. Recarregue a página e tente de novo.'));
           return;
         }
         resolve(authority);
@@ -101,7 +101,7 @@
         if (settled) return;
         settled = true;
         mediaUploadServicePromise = null;
-        reject(new Error('Não foi possível carregar a autoridade de upload assinado de mídia.'));
+        reject(new Error('Não foi possível enviar o arquivo agora. Recarregue a página e tente de novo.'));
       };
 
       script.addEventListener('load', complete, { once: true });
@@ -123,7 +123,7 @@
 
   function submitFixtureForReview(repository, service) {
     if (!repository || typeof repository.save !== 'function') {
-      return Promise.reject(new Error('A autoridade de fixture do catálogo não está disponível.'));
+      return Promise.reject(new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.'));
     }
     var now = new Date().toISOString();
     return Promise.resolve(repository.save(Object.assign({}, service || {}, {
@@ -168,7 +168,7 @@
     var access = Doke.services && Doke.services.professionalAccess;
     var action = access && access.ACTIONS && access.ACTIONS.PUBLISH_SERVICE || 'publish_service';
     if (!access || typeof access.assert !== 'function') {
-      return Promise.reject(new Error('A autoridade de acesso profissional não foi carregada.'));
+      return Promise.reject(new Error('Não foi possível confirmar seu acesso. Recarregue a página e tente de novo.'));
     }
     return access.assert(action).then(function (result) {
       var repository = assertRepository();
@@ -252,7 +252,7 @@
       var action = lifecycleActionForStatus(status);
       if (!action) throw new Error('Ação de ciclo de vida indisponível.');
       if (isRemoteService(current)) {
-        if (typeof repository.transitionOwnedLifecycle !== 'function') throw new Error('Autoridade server-side de ciclo de vida indisponível.');
+        if (typeof repository.transitionOwnedLifecycle !== 'function') throw new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.');
         return repository.transitionOwnedLifecycle(serviceId, action);
       }
       if (typeof repository.update !== 'function') throw new Error('Atualização de fixture indisponível.');
@@ -263,7 +263,7 @@
   function updateOwned(serviceId, patch) {
     var access = Doke.services && Doke.services.professionalAccess;
     var action = access && access.ACTIONS && access.ACTIONS.PUBLISH_SERVICE || 'publish_service';
-    if (!access || typeof access.assert !== 'function') return Promise.reject(new Error('A autoridade de acesso profissional não foi carregada.'));
+    if (!access || typeof access.assert !== 'function') return Promise.reject(new Error('Não foi possível confirmar seu acesso. Recarregue a página e tente de novo.'));
     patch = patch || {};
     return Promise.all([access.assert(action), getById(serviceId)]).then(function (items) {
       var result = items[0];

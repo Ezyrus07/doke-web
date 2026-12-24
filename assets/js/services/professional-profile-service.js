@@ -26,7 +26,7 @@
 
   function invokeSelfService(action, params) {
     if (!window.DokeSupabase || typeof window.DokeSupabase.invokeSelfService !== 'function') {
-      var unavailable = new Error('Autoridade server-side do perfil profissional indisponível.');
+      var unavailable = new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.');
       unavailable.code = 'DOKE_PROFESSIONAL_PROFILE_AUTHORITY_UNAVAILABLE';
       return Promise.reject(unavailable);
     }

@@ -910,7 +910,7 @@
     const hydrateAuthenticatedOrders = () => {
       const access = window.Doke?.services?.accountAccess;
       if (!access?.guardPage) {
-        const error = new Error('A autoridade de acesso da conta não está disponível.');
+        const error = new Error('Não foi possível confirmar seu acesso. Recarregue a página e tente de novo.');
         hydration?.error(error, { source: 'orders-account-guard' });
         return Promise.reject(error);
       }
@@ -925,7 +925,7 @@
         refreshOrdersSurface();
         const hydrateLocalOrders = window.DokeHydrateLocalOrders;
         if (typeof hydrateLocalOrders !== 'function') {
-          throw new Error('O renderer canônico de pedidos não está disponível.');
+          throw new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.');
         }
         return Promise.resolve(hydrateLocalOrders({ force: true, accessGranted: true })).then(() => {
           // A render superseded by a newer session event resolves without drawing

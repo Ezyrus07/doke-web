@@ -187,21 +187,21 @@
 
   function remoteAuthorityUnavailable() {
     return authorityError(
-      'Autoridade server-side do perfil profissional indisponível.',
+      'Não foi possível concluir agora. Recarregue a página e tente de novo.',
       'DOKE_PROFESSIONAL_PROFILE_AUTHORITY_UNAVAILABLE'
     );
   }
 
   function remoteTransitionRequired() {
     return authorityError(
-      'Transições do perfil profissional exigem autoridade server-side.',
+      'Não foi possível salvar agora. Recarregue a página e tente de novo.',
       'DOKE_PROFESSIONAL_PROFILE_SERVER_TRANSITION_REQUIRED'
     );
   }
 
   function activeEditAuthorityUnavailable() {
     return authorityError(
-      'A edição dos campos profissionais aguarda uma operação server-side reconciliada.',
+      'Não foi possível salvar agora. Recarregue a página e tente de novo.',
       'DOKE_PROFESSIONAL_PROFILE_EDIT_AUTHORITY_UNAVAILABLE'
     );
   }

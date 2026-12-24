@@ -78,7 +78,7 @@
 
   const setSupabaseSession = (session, remember = true) => {
     const user = mergeSupabaseUserWithSnapshot(session?.user);
-    if (!user) throw new Error('Sessão Supabase inválida.');
+    if (!user) throw new Error('Sua sessão não foi confirmada. Entre na conta novamente.');
     const store = getSessionStore();
     if (!store?.write) throw new Error('Session Store não foi carregado.');
     const current = store.getSession?.() || store.read?.() || null;
@@ -208,7 +208,7 @@
 
     if (isSupabaseAuthRequired()) {
       const client = getSupabaseClient();
-      if (!client) throw new Error('O Supabase ainda não foi carregado. Recarregue a página e tente novamente.');
+      if (!client) throw new Error('Não foi possível carregar agora. Recarregue a página e tente de novo.');
       if (!isEmail(access)) throw new Error('Entre usando o e-mail cadastrado.');
       let response;
       try { response = await client.auth.signInWithPassword({ email: normalizeEmail(access), password: rawPassword }); }
@@ -227,7 +227,7 @@
 
   const resendConfirmation = async (value) => {
     const client = getSupabaseClient();
-    if (!client) throw new Error('O Supabase ainda não foi carregado. Recarregue a página e tente novamente.');
+    if (!client) throw new Error('Não foi possível carregar agora. Recarregue a página e tente de novo.');
     const { error } = await client.auth.resend({ type: 'signup', email: normalizeEmail(value), options: { emailRedirectTo: confirmationRedirectUrl() } });
     if (!error) return;
     if (error.status === 429) throw new Error('Espere um minuto antes de pedir outro e-mail.');
@@ -246,7 +246,7 @@
 
     if (isSupabaseAuthRequired()) {
       const client = getSupabaseClient();
-      if (!client) throw new Error('O Supabase ainda não foi carregado. Recarregue a página e tente novamente.');
+      if (!client) throw new Error('Não foi possível carregar agora. Recarregue a página e tente de novo.');
       const { data, error } = await client.auth.signUp({
         email,
         password,

@@ -127,14 +127,14 @@
     if (!canonicalFavoriteIds.has(current)) {
       const serviceApi = window.Doke?.services?.services;
       if (!serviceApi?.getById) {
-        const unavailable = new Error('Catálogo canônico indisponível para resolver o anúncio.');
+        const unavailable = new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.');
         unavailable.code = 'DOKE_FAVORITES_SERVICE_RESOLVER_UNAVAILABLE';
         throw dispatchFavoriteResolutionError(button, unavailable);
       }
       canonicalFavoriteIds.set(current, Promise.resolve(serviceApi.getById(current)).then((service) => {
         const canonicalId = canonicalIdFromService(service);
         if (!canonicalId) {
-          const missing = new Error('O anúncio não possui identificador canônico para favoritos.');
+          const missing = new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.');
           missing.code = 'DOKE_FAVORITES_SERVICE_ID_UNAVAILABLE';
           throw missing;
         }

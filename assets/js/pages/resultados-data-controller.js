@@ -175,7 +175,7 @@
       authority: source.authority || currentAuthority(),
       transport: source.transport || currentTransport(),
       code: source.code || 'DOKE_SEARCH_QUERY_FAILED',
-      error: source.error || 'Erro ao consultar a busca canônica.',
+      error: source.error || 'A busca não respondeu agora. Recarregue a página e tente de novo.',
       fallbackUsed: Boolean(source.fallbackUsed)
     };
 
