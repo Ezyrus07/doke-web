@@ -171,7 +171,8 @@ const consumers = readdirSync(functionsRoot, { withFileTypes: true })
   }))
   .filter((entry) => entry.source.includes('../_shared/http-security.ts'));
 const expectedConsumers = [
-  'financial-operations', 'order-event-operations', 'professional-verification-operations',
+  'financial-operations', 'order-event-operations',
+  'order-evidence-upload', 'professional-verification-operations',
   'quote-template-ai', 'search-public-services-v2', 'self-service-operations',
   'service-moderation-operations', 'staging-finance-sandbox'
 ];

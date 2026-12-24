@@ -72,10 +72,10 @@ assert.strictEqual(config.frontendCommandContract.cancellationRequiresServerComp
 assert.strictEqual(config.frontendCommandContract.idempotencyKeyRequiredForEveryCommand, true);
 assert.strictEqual(config.frontendCommandContract.serverResponseMustBeReReadBeforePresentation, true);
 
-const repositorySource = fs.readFileSync('assets/js/repositories/orders-repository.js', 'utf8');
-const serviceSource = fs.readFileSync('assets/js/services/orders-service.js', 'utf8');
-const quoteSource = fs.readFileSync('assets/js/pages/orcamento.js', 'utf8');
-const ordersSurfaceSource = fs.readFileSync('assets/js/pages/pedidos-local-orders.js', 'utf8');
+const repositorySource = fs.readFileSync('assets/js/repositories/orders-repository.js', 'utf8').replace(/\r\n/g, '\n');
+const serviceSource = fs.readFileSync('assets/js/services/orders-service.js', 'utf8').replace(/\r\n/g, '\n');
+const quoteSource = fs.readFileSync('assets/js/pages/orcamento.js', 'utf8').replace(/\r\n/g, '\n');
+const ordersSurfaceSource = fs.readFileSync('assets/js/pages/pedidos-local-orders.js', 'utf8').replace(/\r\n/g, '\n');
 
 assert(repositorySource.includes("scheduleReservationId: row.schedule_reservation_id || ''"));
 assert(repositorySource.includes("scheduledAt: row.scheduled_at || ''"));

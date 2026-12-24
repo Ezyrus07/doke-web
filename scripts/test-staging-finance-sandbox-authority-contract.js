@@ -53,7 +53,9 @@ const paymentMethod = read('supabase/migrations/20261213200000_staging_finance_s
 assert.deepStrictEqual([...new Set(paymentMethod.match(/p_payload\s*->>\s*'\w+'/g))].sort(),
   ["p_payload ->> 'chargeId'", "p_payload ->> 'expectedAmountCents'", "p_payload ->> 'method'", "p_payload ->> 'orderId'"]);
 assert(paymentMethod.includes("v_method not in ('pix', 'credit_card')"));
-assert(finance.includes("callFinanceSandbox('pay_quote', { orderId: orderId, expectedAmountCents: expectedAmountCents, method: method })"), 'Frontend must send only the order id and the displayed amount.');
+// A versão da proposta também segue, só para o banco recusar se não for a atual.
+assert(finance.includes("var invoice = { orderId: orderId, expectedAmountCents: expectedAmountCents, method: method };\n    if (budgetId) invoice.budgetId = budgetId;") || finance.includes("var invoice = { orderId: orderId, expectedAmountCents: expectedAmountCents, method: method };\r\n    if (budgetId) invoice.budgetId = budgetId;"), 'Frontend must send only the order id, the displayed amount and the proposal version.');
+assert(read('supabase/migrations/20261221043000_proposal_version_rejection.sql').includes('v_budget.id::text is distinct from v_expected_budget'), 'The server must refuse an outdated proposal version.');
 
 assert(config.includes('financeSandboxEnabled: true'), 'Staging frontend must explicitly opt in to the finance sandbox.');
 assert(config.includes('financeSandboxFunction: "staging-finance-sandbox"'), 'Staging frontend must name the sandbox Edge Function explicitly.');

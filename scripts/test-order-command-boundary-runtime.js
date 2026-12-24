@@ -176,12 +176,13 @@ async function validateProposalRejectionBoundary() {
       return { data: { ...order, status: 'cancelled' } };
     }
   };
-  const body = { cancellationType: 'proposal_rejected', reason: 'Valor acima do esperado' };
+  const body = { cancellationType: 'proposal_rejected', reason: 'Valor acima do esperado', budgetId: '11111111-1111-4111-8111-111111111111' };
   const reject = () => backend.declineOrder({ supabase, body }, actor, order.id);
 
-  assert.strictEqual((await reject()).status, 'cancelled');
+  // Recusar uma versão não encerra o pedido: ele volta para aguardar outra proposta.
+  assert.strictEqual((await reject()).status, 'accepted');
   assert.deepStrictEqual(calls.find(([kind]) => kind === 'rpc'),
-    ['rpc', 'reject_order_proposal_command', { p_order_id: order.id, p_note: body.reason }]);
+    ['rpc', 'reject_order_proposal_command', { p_order_id: order.id, p_budget_id: body.budgetId, p_note: body.reason }]);
 
   approved = true;
   await assert.rejects(reject(), (error) => error.code === 'DOKE_PROPOSAL_ALREADY_APPROVED' && error.status === 409);

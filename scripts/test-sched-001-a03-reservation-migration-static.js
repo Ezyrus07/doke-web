@@ -5,7 +5,7 @@ const assert = require('assert');
 const fs = require('fs');
 
 const migrationPath = 'supabase/migrations/20260731123000_sched_a03_reservation_authority.sql';
-const sql = fs.readFileSync(migrationPath, 'utf8');
+const sql = fs.readFileSync(migrationPath, 'utf8').replace(/\r\n/g, '\n');
 const normalized = sql.toLowerCase();
 
 assert(normalized.includes('begin;'));

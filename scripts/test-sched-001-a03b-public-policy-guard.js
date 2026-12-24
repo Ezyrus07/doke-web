@@ -12,9 +12,9 @@ const originalPath = 'supabase/migrations/20260731123000_sched_a03_reservation_a
   assert(fs.existsSync(path), `Missing SCHED-A03B asset: ${path}`);
 });
 
-const migration = fs.readFileSync(migrationPath, 'utf8').toLowerCase();
-const validation = fs.readFileSync(validationPath, 'utf8').toLowerCase();
-const original = fs.readFileSync(originalPath, 'utf8').toLowerCase();
+const migration = fs.readFileSync(migrationPath, 'utf8').replace(/\r\n/g, '\n').toLowerCase();
+const validation = fs.readFileSync(validationPath, 'utf8').replace(/\r\n/g, '\n').toLowerCase();
+const original = fs.readFileSync(originalPath, 'utf8').replace(/\r\n/g, '\n').toLowerCase();
 
 [
   'alter table public.schedule_availability_rules enable row level security',

@@ -187,7 +187,7 @@ async function main() {
   const otherClient = { id: 'client_dispute_2', name: 'Outro Cliente', role: 'client', initials: 'OC' };
   const professional = { id: 'user_profissional_demo', name: 'Profissional Disputa', role: 'professional', initials: 'PD' };
   const otherProfessional = { id: 'professional_dispute_2', name: 'Outro Profissional', role: 'professional', initials: 'OP' };
-  const support = { id: 'support_dispute_1', name: 'Suporte Doke', role: 'support', initials: 'SD' };
+  const support = { id: 'support_dispute_1', name: 'Suporte Doke', role: 'admin', initials: 'SD' };
   const accountWithoutApi = createRuntime({ ...client, id: '10000000-0000-4000-8000-000000000001' }).Doke;
   const beforeUnavailableDispute = JSON.stringify(storage);
   await assertRejects(

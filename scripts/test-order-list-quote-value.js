@@ -5,8 +5,8 @@ const fs = require('fs');
 const vm = require('vm');
 const service = require('../backend/modules/orders/orders-service');
 
-const rows = [{ id: 'o1', status: 'quoted', metadata: { budget: 'A definir' } }, { id: 'o2', status: 'requested', metadata: {} }];
-const budgets = [{ id: 'b1', order_id: 'o1', amount_cents: 28000, status: 'sent' }, { id: 'b0', order_id: 'o1', amount_cents: 100, status: 'sent' }];
+const rows = [{ id: 'o1', professional_id: 'p1', status: 'quoted', metadata: { budget: 'A definir' } }, { id: 'o2', status: 'requested', metadata: {} }];
+const budgets = [{ id: 'b1', order_id: 'o1', professional_id: 'p1', amount_cents: 28000, status: 'sent' }, { id: 'b0', order_id: 'o1', professional_id: 'p1', amount_cents: 100, status: 'superseded' }];
 const fake = (budgetError) => ({ from(name) {
   // Ninguém removeu pedido da lista neste cenário.
   const table = name === 'order_list_removals' ? 'none' : name;
