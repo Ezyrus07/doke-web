@@ -56,7 +56,7 @@ for (const file of walk('assets/css')) {
 }
 
 const appShellCss = read('assets/css/pages/app-shell.css');
-if (!/mobile-app-shell\.css\?v=20261217-botao-desligado-v1/.test(appShellCss)) {
+if (!/mobile-app-shell\.css\?v=20261224-toque-v1/.test(appShellCss)) {
   problems.push('assets/css/pages/app-shell.css must import mobile-app-shell.css with the mobile location contract version');
 }
 
