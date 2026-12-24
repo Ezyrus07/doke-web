@@ -1480,13 +1480,16 @@
     const searchInputs = Array.from(root.querySelectorAll("[data-messages-search-input]"));
     const resetSearchButton = root.querySelector("[data-messages-reset-search]");
     const emptyState = root.querySelector("[data-messages-empty]");
+    const directLink = new URLSearchParams(window.location.search);
+    const hasDirectLink = ["conversation", "order", "orderId", "pedido"].some((key) => directLink.has(key));
+    root.toggleAttribute("data-direct-thread", hasDirectLink);
     hydration = window.DokePageHydration?.create({
       page: 'mensagens',
       root,
       emptySelectors: ['[data-messages-empty]'],
       skeletonSelectors: ['[data-messages-hydration-skeleton]'],
       readySelectors: ['[data-messages-hydration-ready]:not([data-messages-composer])'],
-      skeletonMode: options.retry === true ? 'always' : 'hard-load',
+      skeletonMode: options.retry === true || hasDirectLink ? 'always' : 'hard-load',
       readyPolicy: 'internal-immediate',
       preserveReadyDuringHydration: true,
       waitFor: ['dom', 'auth', 'local-conversations'],
@@ -4941,7 +4944,6 @@
       prepareConversationItems();
       refreshConversationCards();
       syncVisibility();
-      hydration?.mark('local-conversations');
 
       const hasActiveConversation = Boolean(activeId && conversations[activeId]);
       // A primeira leitura que termina abre a conversa pedida, mesmo que um aviso tenha trocado a leitura inicial.
@@ -4959,12 +4961,19 @@
         } else if (hasDirectThreadRequest) {
           renderEmptyThread({ requested: true });
         }
+        settleHydration();
         return;
       }
 
       if (hasActiveConversation) {
         renderThread(activeId, { scrollTo: "preserve", openOnMobile: false });
       }
+      settleHydration();
+    };
+
+    // Quem chega direto numa conversa vê o esqueleto até ela existir na tela.
+    const settleHydration = () => {
+      if (!hasDirectThreadRequest || activeId) hydration?.mark('local-conversations');
     };
 
     hydration?.mark('dom');
@@ -5013,6 +5022,8 @@
         refreshLocalConversationSurface({ ...options, sourceConversations });
         conversationPollSignature = conversationSignature(sourceConversations);
         root.dataset.messagesReady = 'true';
+        // Terminou de ler: mesmo sem a conversa pedida, o aviso precisa aparecer.
+        hydration?.mark('local-conversations');
       } catch (error) {
         if (version === conversationRefreshVersion && scope === getConversationScopeKey() && root.isConnected) {
           root.dataset.messagesReady = 'false';

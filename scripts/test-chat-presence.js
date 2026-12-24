@@ -131,6 +131,25 @@ const fake = ({ me, tables }) => {
       await context.close();
     }
 
+    // Chegando por link: esqueleto de conversa até ela aparecer, sem o branco no meio; link sem conversa avisa.
+    for (const [target, expected] of [[CONV, '@carlos'], [id(9), 'Conversa indisponível']]) {
+      const direct = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'pt-BR' });
+      await direct.route((url) => !url.href.startsWith(base), (route) => route.abort());
+      await direct.addInitScript(fake, { me: { id: CLIENT, name: 'Ana', role: 'client' }, tables });
+      await direct.addInitScript(() => {
+        window.__blank = 0;
+        setInterval(() => {
+          const root = document.querySelector('[data-messages-page]');
+          if (root && /Abrindo conversa/.test(root.querySelector('.messages-thread')?.innerText || '') && getComputedStyle(root.querySelector('.messages-thread')).visibility !== 'hidden') window.__blank += 1;
+        }, 20);
+      });
+      const visit = await direct.newPage();
+      await visit.goto(base + '/mensagens.html?conversation=' + target);
+      await visit.waitForFunction((text) => document.querySelector('[data-messages-page]')?.innerText.includes(text), expected, { timeout: 12000 });
+      assert.equal(await visit.evaluate(() => window.__blank), 0, 'sem a tela em branco de abertura');
+      await direct.close();
+    }
+
     // Sem permissão no canal: a conversa funciona e nada aparece.
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-BR' });
     await context.route((url) => !url.href.startsWith(base), (route) => route.abort());

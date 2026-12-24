@@ -459,3 +459,18 @@ body.messages-page-shell .messages-hydration-skeleton__sidebar { grid-template-r
 }
 
 @media (max-width:760px) { body.messages-page-shell .messages-hydration-skeleton__sidebar { padding-inline:var(--messages-mobile-list-rail-padding,16px); } body.messages-page-shell .messages-hydration-skeleton__list { padding-inline:0; } }
+
+/* Quem vem por link para uma conversa espera com o formato da conversa, não o da lista. */
+/* A conversa vazia fica por cima do esqueleto até haver o que mostrar; "visibility" não disputa o "display" dela. */
+body.messages-page-shell [data-direct-thread][data-page-hydration="hydrating"] > .messages-thread { visibility: hidden; }
+
+@media (max-width:1180px) {
+  body.messages-page-shell [data-direct-thread] .messages-hydration-skeleton__thread { display: grid; min-block-size: 100dvh; }
+  body.messages-page-shell [data-direct-thread] .messages-hydration-skeleton__sidebar { display: none; }
+}
+
+/* No celular a conversa não tem foto ao lado das mensagens, e o campo tem um botão de cada lado. */
+@media (max-width:760px) {
+  body.messages-page-shell [data-direct-thread] :is(.messages-hydration-skeleton__mini-avatar, .messages-hydration-skeleton__composer-button:nth-child(2)) { display: none; }
+  body.messages-page-shell [data-direct-thread] .messages-hydration-skeleton__composer { grid-template-columns: 44px minmax(0, 1fr) 46px; }
+}
