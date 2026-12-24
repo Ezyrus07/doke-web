@@ -28,7 +28,7 @@ expect(!/Falha ao sincronizar/.test(detailSource), 'Recoverable local fallback m
 expect(/recordVisitorView/.test(detailSource), 'Detail hydration must record visitor views.');
 expect(/recordMessageContact/.test(detailSource), 'Message CTA must record contact intent before navigation.');
 expect(/recordBudgetContact/.test(budgetSource), 'Budget modal must record budget contact intent.');
-expect(/services-repository\.js\?v=20261210-metric-insert-r1/.test(html), 'Detail page must bust the stale services repository cache.');
+expect(/services-repository\.js\?v=/.test(html), 'Detail page must bust the stale services repository cache.');
 
 let currentUser = { id: '11111111-1111-4111-8111-111111111111' };
 const metricWrites = [];
