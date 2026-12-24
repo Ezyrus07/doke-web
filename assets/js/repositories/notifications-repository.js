@@ -1071,6 +1071,9 @@ function normalizeDemoItems(items) {
     local = local.map(function (item) {
       if (!matchesCurrentUser(item, user)) return item;
       if (filters.category && item.category !== filters.category) return item;
+      if (filters.conversationId && item.conversationId !== filters.conversationId) return item;
+      // Abrir o pedido não conta como ler as mensagens dele.
+      if (filters.orderId && (item.orderId !== filters.orderId || item.category === 'messages')) return item;
       if (item.read === true) return item;
       changed = true;
       return normalizeNotification(Object.assign({}, item, { read: true, updatedAt: nowIso() }));
@@ -1081,11 +1084,15 @@ function normalizeDemoItems(items) {
     }
 
     var client = getSupabaseClient();
-    if (!client) return Promise.resolve(changed);
+    // Um contexto que o banco não reconhece nunca pode virar "marcar tudo".
+    var context = filters.conversationId || filters.orderId;
+    if (!client || (context && !isUuid(context))) return Promise.resolve(changed);
     return getCurrentSupabaseUser(client).then(function (remoteUser) {
       if (!remoteUser || !isUuid(remoteUser.id)) return changed;
       var query = client.from(REMOTE_TABLE).update({ read_at: nowIso(), updated_at: nowIso() }).is('read_at', null);
       if (filters.category) query = query.eq('category', filters.category);
+      if (filters.conversationId) query = query.eq('conversation_id', filters.conversationId);
+      if (filters.orderId) query = query.eq('order_id', filters.orderId).neq('category', 'messages');
       return query.then(function (result) {
         if (result.error) throw result.error;
         return changed;

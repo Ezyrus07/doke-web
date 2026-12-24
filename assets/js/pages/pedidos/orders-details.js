@@ -622,6 +622,7 @@
     });
     if (order) {
       render(layer, order);
+      window.Doke?.repositories?.notifications?.markAllAsRead?.({ orderId: order.id });
     } else {
       setText(layer, '[data-detail-title]', 'Pedido não disponível');
       layer.querySelector('[data-detail-subtitle]').hidden = false;

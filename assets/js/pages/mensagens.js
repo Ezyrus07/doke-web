@@ -3725,6 +3725,10 @@
       // No celular, a conversa só conta como lida quando a tela dela está aberta; só aparecer na lista não basta.
       const threadIsVisible = !isCompactThreadViewport() || openOnMobile || root.dataset.messagesMode === "thread";
       if (threadIsVisible && getConversationPrefs(id).unread) conversationPreferencesApi()?.update(id, { unread: false });
+      // Ler a conversa também lê os avisos dela.
+      if (threadIsVisible && (!isSameThread || conversation.unread)) {
+        window.Doke?.repositories?.notifications?.markAllAsRead?.({ conversationId: id });
+      }
       if (conversation.unread && threadIsVisible) {
         conversation.unread = 0;
         window.Doke?.services?.messages?.markAsRead?.(id)?.catch?.((error) => console.warn("[DokeMessages:markAsRead]", error));
