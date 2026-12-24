@@ -19,16 +19,23 @@ begin
   insert into public.community_members(community_id, user_id, role) values (community, owner_id, 'owner')
   on conflict do nothing;
   topic := 'doke:community:' || community || ':ephemeral';
+  perform set_config('realtime.topic', topic, true);
 
   perform set_config('request.jwt.claims', json_build_object('sub', owner_id, 'role', 'authenticated')::text, true);
   set local role authenticated;
   if not public.can_access_community_ephemeral_topic(topic) then raise exception 'membro sem acesso'; end if;
   if public.can_access_community_ephemeral_topic('doke:conversation:' || community || ':ephemeral') then raise exception 'aceitou outro tipo de canal'; end if;
+  insert into realtime.messages(topic, extension) values (topic, 'presence');
   reset role;
 
   perform set_config('request.jwt.claims', json_build_object('sub', outsider, 'role', 'authenticated')::text, true);
   set local role authenticated;
   if public.can_access_community_ephemeral_topic(topic) then raise exception 'pessoa de fora entrou'; end if;
+  begin
+    insert into realtime.messages(topic, extension) values (topic, 'presence');
+    raise exception 'pessoa de fora gravou no canal';
+  exception when insufficient_privilege then null;
+  end;
   reset role;
 
   if has_function_privilege('anon', 'public.can_access_community_ephemeral_topic(text)', 'execute') then
