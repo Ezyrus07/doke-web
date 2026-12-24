@@ -358,7 +358,9 @@
 
   body.doke-mobile-shell-mounted .doke-mobile-shell__search {
     display: grid;
-    grid-template-columns: 30px minmax(0, 1fr) 36px 46px;
+    grid-template-columns: 30px minmax(0, 1fr);
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
     align-items: center;
     width: 100%;
     height: var(--doke-mobile-shell-search-height);
@@ -446,12 +448,14 @@
 
   body.doke-mobile-shell-mounted .doke-mobile-shell__voice[aria-pressed="true"] {
     background: var(--color-primary-soft);
-    border-radius: 50%;
   }
 
+  /* Quadrado: o destaque de "ouvindo" e o foco ficam redondos, não ovais. */
   body.doke-mobile-shell-mounted .doke-mobile-shell__voice {
-    width: 36px;
-    height: var(--doke-mobile-shell-search-height);
+    width: var(--doke-touch-target, 44px);
+    height: var(--doke-touch-target, 44px);
+    align-self: center;
+    border-radius: 50%;
   }
 
   body.doke-mobile-shell-mounted .doke-mobile-shell__filter {

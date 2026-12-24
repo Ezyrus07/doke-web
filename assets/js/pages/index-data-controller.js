@@ -14,6 +14,8 @@
   var HOME_RETURN_MAX_AGE_MS = 60000;
   var HOME_DATA_TIMEOUT_MS = 6500;
   var HOME_CATALOG_BOOT_TIMEOUT_MS = 5200;
+  // São duas consultas em fila (anúncios e perfis); no celular passaram de 5 s com sucesso.
+  var HOME_CATALOG_READ_TIMEOUT_MS = 20000;
 
   function withTimeout(promise, timeoutMs, label) {
     var timer = 0;
@@ -100,7 +102,7 @@
       if (repository && typeof repository.clearCache === 'function') repository.clearCache();
       return withTimeout(
         servicesApi.list({ status: 'active', limit: context.serviceLimit, sort: 'updated_desc', fresh: true }),
-        HOME_CATALOG_BOOT_TIMEOUT_MS,
+        HOME_CATALOG_READ_TIMEOUT_MS,
         'Catálogo público de serviços'
       );
     }).then(function (services) {
