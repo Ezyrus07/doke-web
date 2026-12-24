@@ -612,8 +612,10 @@ const openAddressModal = () => {
   const cityField = addressForm.elements.namedItem("cidade");
   const ufField = addressForm.elements.namedItem("uf");
   const defaultCheckbox = addressForm.elements.namedItem("padrao");
-  if (cityField) cityField.value = "";
-  if (ufField) ufField.value = "";
+  // A cidade que o topo mostra já vem preenchida; falta só o resto do endereço.
+  const shown = document.querySelector("[data-topbar-location-value]")?.textContent.trim().match(/^(.+), ([A-Z]{2})$/);
+  if (cityField) cityField.value = shown?.[1] || "";
+  if (ufField) ufField.value = shown?.[2] || "";
   if (defaultCheckbox && "checked" in defaultCheckbox) defaultCheckbox.checked = !readDefaultLocation();
   lockAddressViewport();
   addressModal.showModal();

@@ -224,7 +224,44 @@
   function locationLabel() {
     var el = document.querySelector('[data-topbar-location-value], .app-mobile-location-pill__label, .mobile-header-location__value');
     var text = el ? (el.textContent || '').trim() : '';
-    return text || 'Salvador, BA';
+    return text || 'Adicionar endereço';
+  }
+
+  // Sem reconhecimento de fala no navegador o microfone nem aparece.
+  function speechRecognition() {
+    return window.SpeechRecognition || window.webkitSpeechRecognition;
+  }
+
+  function wireVoiceSearch(shell) {
+    var button = shell.querySelector('[data-shell-voice]');
+    if (!button) return;
+    var input = shell.querySelector('.doke-mobile-shell__input');
+    var listening = null;
+    button.addEventListener('click', function () {
+      if (listening) {
+        listening.stop();
+        return;
+      }
+      var Recognition = speechRecognition();
+      listening = new Recognition();
+      listening.lang = 'pt-BR';
+      listening.onresult = function (event) {
+        input.value = event.results[0][0].transcript.replace(/[.]$/, '');
+        input.form.requestSubmit();
+      };
+      listening.onerror = function (event) {
+        if (event.error === 'aborted') return;
+        window.DokeToast?.error?.(event.error === 'not-allowed' || event.error === 'service-not-allowed'
+          ? 'Permita o uso do microfone para buscar por voz.'
+          : 'Não entendi. Tente de novo.');
+      };
+      listening.onend = function () {
+        listening = null;
+        button.setAttribute('aria-pressed', 'false');
+      };
+      button.setAttribute('aria-pressed', 'true');
+      listening.start();
+    });
   }
 
   function clickFirst(selector) {
@@ -418,7 +455,7 @@
         baseActions.push(
           '    <button class="doke-mobile-shell__location" type="button" data-shell-location aria-label="Selecionar localização">',
           '      <span class="doke-mobile-shell__location-dot" aria-hidden="true"></span>',
-          '      <span class="doke-mobile-shell__location-label">' + locationLabel() + '</span>',
+          '      <span class="doke-mobile-shell__location-label" data-topbar-location-value data-location-fallback="Adicionar endereço">' + locationLabel() + '</span>',
           '    </button>'
         );
       }
@@ -476,7 +513,7 @@
         '  <label class="doke-mobile-shell__field" for="doke-shell-search-input">',
         '    <input id="doke-shell-search-input" class="doke-mobile-shell__input" type="search" name="q" aria-label="Buscar serviços" placeholder="Ex: Pintor, Encanador..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">',
         '  </label>',
-        '  <button class="doke-mobile-shell__voice" type="button" aria-label="Buscar por voz">' + ICONS.mic + '</button>',
+        (speechRecognition() ? '  <button class="doke-mobile-shell__voice" type="button" data-shell-voice aria-label="Buscar por voz" aria-pressed="false">' + ICONS.mic + '</button>' : ''),
         '  <button class="doke-mobile-shell__filter" type="button" data-shell-filter aria-label="Abrir filtros">' + ICONS.sliders + '</button>',
         '</form>'
       ].join(''))
@@ -510,6 +547,9 @@
         }
       });
     }
+    window.Doke?.syncHeaderLocation?.();
+    wireVoiceSearch(shell);
+
     var locationButton = shell.querySelector('[data-shell-location]');
     if (locationButton) {
       locationButton.addEventListener('click', function () {

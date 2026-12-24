@@ -448,6 +448,11 @@
     line-height: var(--doke-mobile-shell-search-height);
   }
 
+  body.doke-mobile-shell-mounted .doke-mobile-shell__voice[aria-pressed="true"] {
+    background: var(--color-primary-soft);
+    border-radius: 50%;
+  }
+
   body.doke-mobile-shell-mounted .doke-mobile-shell__voice {
     width: 36px;
     height: var(--doke-mobile-shell-search-height);
