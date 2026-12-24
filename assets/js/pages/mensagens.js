@@ -1749,6 +1749,17 @@
       if (!composer) return;
       const hasVisibleDraft = [replyPreview, audioDraft, imageDraft].some((item) => item && !item.hidden);
       composer.classList.toggle("has-composer-draft", hasVisibleDraft);
+      syncSendMode();
+    };
+
+    // No celular, com o campo vazio, o botão de enviar grava áudio (como nos apps de conversa).
+    const syncSendMode = () => {
+      if (!composer || !sendButton || !audioButton) return;
+      const empty = !String(composerInput?.value || "").trim()
+        && ![audioDraft, imageDraft].some((item) => item && !item.hidden);
+      const mic = empty && isMobileViewport();
+      composer.toggleAttribute("data-mic", mic);
+      sendButton.setAttribute("aria-label", mic ? "Gravar áudio" : "Enviar mensagem");
     };
 
 
@@ -6180,6 +6191,16 @@
       }
       startAudioDraft();
     });
+
+    composerInput?.addEventListener("input", syncSendMode);
+    composer?.addEventListener("reset", () => window.setTimeout(syncSendMode, 0));
+    window.addEventListener("resize", syncSendMode);
+    sendButton?.addEventListener("click", (event) => {
+      if (!composer?.hasAttribute("data-mic")) return;
+      event.preventDefault();
+      startAudioDraft();
+    });
+    syncSendMode();
 
     audioCancelButton?.addEventListener("click", () => {
       resetAudioDraft();

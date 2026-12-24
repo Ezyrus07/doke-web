@@ -98,6 +98,26 @@ const fake = ({ me, tables }) => {
       await page.locator('[data-messages-composer-input]').fill('Pode sim');
       await page.waitForFunction(() => window.__sent > 0);
 
+      const send = page.locator('[data-messages-composer] button[type="submit"]');
+      const subtitle = page.locator('[data-thread-last-seen]');
+      assert.equal(await send.getAttribute('aria-label'), 'Enviar mensagem', 'com texto, envia');
+      await page.locator('[data-messages-composer-input]').fill('');
+      assert.equal(await send.getAttribute('aria-label'), width <= 760 ? 'Gravar áudio' : 'Enviar mensagem');
+      assert.equal(await send.locator('.composer-send__mic').isVisible(), width <= 760);
+      assert.equal(await subtitle.isVisible(), width > 760, width + ': no celular o topo fica sem o serviço');
+      if (width <= 760) {
+        await page.evaluate(() => {
+          navigator.mediaDevices.getUserMedia = async () => ({ getTracks: () => [] });
+          window.MediaRecorder = class { static isTypeSupported() { return true; } constructor() { this.state = 'inactive'; } addEventListener() {} start() { this.state = 'recording'; } stop() { this.state = 'inactive'; } };
+        });
+        await send.click();
+        await page.locator('[data-messages-audio-draft]').waitFor({ state: 'visible' });
+        assert.equal(await send.getAttribute('aria-label'), 'Enviar mensagem', 'gravando, o botão envia');
+        await page.locator('[data-messages-audio-cancel]').click();
+        assert.equal(await send.getAttribute('aria-label'), 'Gravar áudio');
+        if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/presenca-mic.png' });
+      }
+
       // App em segundo plano: some, sem "offline".
       await page.evaluate(() => { window.__peers = { b: [{ connectionId: 'b', visibility: 'hidden' }] }; window.__emit('presence:sync'); });
       await line.waitFor({ state: 'hidden' });

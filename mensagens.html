@@ -11,7 +11,7 @@
  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
    <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2" defer></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
-  <link rel="stylesheet" href="assets/css/pages/messaging-foundation.css?v=20261224-presenca-v1">
+  <link rel="stylesheet" href="assets/css/pages/messaging-foundation.css?v=20261224-conversa-audio-v1">
   <link rel="stylesheet" href="assets/css/components/search/workspace-search.css?v=20261204-workspace-anatomy-v1">
 
 
@@ -302,7 +302,7 @@ if (["conversation", "order", "orderId", "pedido"].some((key) => new URLSearchPa
          <button class="messages-image-draft__cancel doke-composer-draft__cancel doke-btn doke-btn--ghost doke-btn--sm" type="button" data-messages-image-cancel>Cancelar</button>
         </div>
         <div class="messages-composer__tools doke-chat-composer__tools">
-         <button aria-expanded="false" aria-label="Anexo e áudio" class="doke-chat-composer__more doke-chat-composer__tool doke-icon-btn doke-icon-btn--flat" data-composer-more type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></button>
+         <button aria-expanded="false" aria-label="Anexar" class="doke-chat-composer__more doke-chat-composer__tool doke-icon-btn doke-icon-btn--flat" data-composer-more type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></button>
          <div class="doke-chat-composer__tools-extra" data-composer-extra>
          <label class="messages-composer__tool doke-chat-composer__tool doke-icon-btn doke-icon-btn--flat" aria-label="Anexar imagem ou PDF">
           <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" data-messages-image-input hidden>
@@ -316,7 +316,8 @@ if (["conversation", "order", "orderId", "pedido"].some((key) => new URLSearchPa
          <button class="messages-composer__emoji-inside doke-chat-composer__emoji doke-icon-btn doke-icon-btn--flat" type="button" data-messages-emoji aria-label="Adicionar emoji"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M9 10h.01"></path><path d="M15 10h.01"></path><path d="M8.5 14.2c1 1.2 2.3 1.8 3.5 1.8s2.5-.6 3.5-1.8"></path></svg></button>
         </label>
         <button class="messages-composer__send doke-chat-composer__send doke-icon-btn doke-icon-btn--primary" type="submit" data-action-state="idle" data-action-loading-label="Enviando" aria-busy="false" aria-label="Enviar mensagem">
-         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4 14 20 11 13 4 12z"></path></svg>
+         <svg class="composer-send__plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4 14 20 11 13 4 12z"></path></svg>
+         <svg class="composer-send__mic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="4.5" width="6" height="10" rx="3"></rect><path d="M7 11.5a5 5 0 0 0 10 0"></path><path d="M12 16.5v3"></path><path d="M9 19.5h6"></path></svg>
         </button>
        </form>
       </section>
@@ -431,7 +432,7 @@ if (["conversation", "order", "orderId", "pedido"].some((key) => new URLSearchPa
 
   <script src="assets/js/core/navigation-registry.js?v=20261220-menu-v1" defer></script>
   <script src="assets/js/core/navigation-lifecycle.js?v=20261215-admin-workspace-v1" defer></script>
-  <script src="assets/js/core/app.js?v=20261224-toque-v1" defer></script>
+  <script src="assets/js/core/app.js?v=20261224-conversa-audio-v1" defer></script>
   <script src="assets/js/components/support-tickets.js?v=20261219-aviso-v1" defer></script>
   <script src="assets/js/components/operational-event-toast.js?v=20261223-avisos-v2" defer></script>
   <script src="assets/js/core/page-hydration.js?v=20261212-old-review-removed-v1" defer></script>
@@ -468,7 +469,7 @@ if (["conversation", "order", "orderId", "pedido"].some((key) => new URLSearchPa
 <script src="assets/js/services/conversation-preferences.js?v=20261212-conversation-menu-v1" defer></script>
 <script src="assets/js/components/chat-composer-tools.js?v=20261219-mais-v1" defer></script>
   <script src="assets/js/services/auth-service.js?v=20261224-cadastro-v1" defer></script>
-<script src="assets/js/pages/mensagens.js?v=20261224-avisos-v1" defer></script>
+<script src="assets/js/pages/mensagens.js?v=20261224-conversa-audio-v1" defer></script>
   <script src="assets/js/features/chat-realtime-presence.js?v=20261224-presenca-v1" defer></script>
   <script src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture" defer></script>
   <script src="assets/js/ui/mobile-drawer.js" defer></script>

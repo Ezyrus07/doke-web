@@ -361,6 +361,24 @@ body:is(.messages-page-shell, .community-room-shell)
   box-shadow: var(--doke-clean-control-shadow-focus);
 }
 
+.doke-chat-composer .composer-send__mic,
+.doke-chat-composer[data-mic] .composer-send__plane {
+  display: none;
+}
+
+.doke-chat-composer[data-mic] .composer-send__mic {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+}
+
+/* Com o microfone no lugar do enviar, ele não precisa se repetir no "+". */
+@media (max-width: 760px) {
+  .doke-chat-composer [data-messages-audio] {
+    display: none;
+  }
+}
+
 :is(body.messages-page-shell, body.communities-page-shell) form.doke-chat-composer .doke-chat-composer__send:disabled {
   opacity: 0.48;
 }
