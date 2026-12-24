@@ -4,6 +4,8 @@
 
 O recurso foi ligado (`messagesPresenceEnabled: true`) a pedido do dono do produto. A tela mostra só "online agora" (sem "offline", "ausente" ou "visto por último") e "@usuario está digitando…", com o nome que a conversa já exibe; o canal continua sem transportar nomes. Sem as políticas em `realtime.messages`, a inscrição é recusada e nada aparece. O texto abaixo descreve o lote original.
 
+Aplicada no staging em 24/12/2026, sem a linha `alter table realtime.messages enable row level security`: a tabela pertence ao `supabase_realtime_admin` e já tem RLS. Participante grava no canal; outra conta recebe 42501.
+
 ## Resultado
 
 O lote substitui o mecanismo local de presença, digitação e recibo de leitura do chat por uma fronteira efêmera, privada e participant-scoped do Supabase Realtime.

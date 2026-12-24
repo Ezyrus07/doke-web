@@ -52,8 +52,8 @@
     "receivePolicy": "authenticated participant only",
     "sendPolicy": "authenticated participant only",
     "participantProof": "public.conversations.client_id or professional_id equals auth.uid()",
-    "migrationApplied": false,
-    "stagingApplicationRequiresFreshExplicitAuthorization": true
+    "migrationApplied": true,
+    "stagingApplicationRequiresFreshExplicitAuthorization": false
   },
   "blockers": {
     "MSG-B03": "repository contract prepared; operational closure still requires authorized policy application and authenticated cross-account canaries"
