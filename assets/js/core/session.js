@@ -302,7 +302,13 @@
     document.documentElement.dataset.authCanAccessAdmin = String(canAccessAdmin);
   };
 
+  // O login regrava a mesma sessão várias vezes por página. Sem mudança, ninguém é avisado:
+  // cada aviso faz favoritos, pedidos e identidade serem buscados de novo no banco.
+  const sessionSignature = (session) => JSON.stringify(session ? { ...session, issuedAt: '', updatedAt: '' } : null);
+  let notifiedSignature;
+
   const notify = (session) => {
+    notifiedSignature = sessionSignature(session);
     const nextAccountId = sessionAccountId(session);
     const previousAccountId = activeAccountId;
     activeAccountId = nextAccountId;
@@ -335,7 +341,7 @@
     if (!normalized) {
       root.localStorage.removeItem(STORAGE_KEY);
       LEGACY_KEYS.forEach((key) => root.localStorage.removeItem(key));
-      notify(null);
+      if (notifiedSignature !== sessionSignature(null)) notify(null);
       return null;
     }
 
@@ -345,7 +351,7 @@
     };
 
     root.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextSession));
-    notify(nextSession);
+    if (notifiedSignature !== sessionSignature(nextSession)) notify(nextSession);
     return nextSession;
   };
 
