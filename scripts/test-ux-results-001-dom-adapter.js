@@ -105,8 +105,8 @@ assert.equal(nodes.layout.dataset.searchCanonical, 'true');
 
 const rapidA = installation.begin({ mode: 'services', operation: 'initial', query: 'telhado', authority: 'remote_catalog', coverage: 'catalog' });
 const rapidB = installation.begin({ mode: 'services', operation: 'initial', query: 'pintura', authority: 'remote_catalog', coverage: 'catalog' });
-assert.equal(nodes.loading.hidden, true, 'Rapid searches must preserve accepted cards.');
-assert.equal(nodes.grid.hidden, false);
+assert.equal(nodes.loading.hidden, false, 'A new search shows loading, not the previous results.');
+assert.equal(nodes.grid.hidden, true);
 assert.equal(installation.commit(rapidA, { applied: true, state: 'ready', count: 99 }).applied, false);
 installation.cancel(rapidB, 'rapid-search-cancelled');
 assert.equal(nodes.count.textContent, '12');

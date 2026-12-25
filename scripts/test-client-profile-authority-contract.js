@@ -66,7 +66,7 @@ for (const token of [
   'function isCanonicalUuid(value)',
   '!isCanonicalUuid(id)',
   'if (usesSupabaseProvider())',
-  'return getRemotePublicProfile(id).then'
+  'return getRemotePublicProfile(id)'
 ]) assert(profileService.includes(token), `Public profile remote read missing: ${token}`);
 
 assert(!profileService.includes('profileRow.role'), 'Public profile role must never be inferred from user_profiles.');
