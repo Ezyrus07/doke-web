@@ -31,8 +31,8 @@
     "activeHtmlPages": 29,
     "repositories": 31,
     "backendModules": 15,
-    "migrations": 296,
-    "packageScripts": 1024,
+    "migrations": 307,
+    "packageScripts": 1022,
     "staging": {
       "publicTotal": 45,
       "publicRlsDisabled": 0,
@@ -221,7 +221,7 @@
       "id": "GOV-001",
       "name": "Governança, arquitetura e comando central",
       "maturity": 4,
-      "filesMatched": 1412,
+      "filesMatched": 1429,
       "sampleFiles": [
         "docs/ACTIVE-CONTRACTS-INDEX.md",
         "docs/API-ADAPTER-CONTRACT.md",
@@ -251,12 +251,12 @@
       ],
       "missingRequiredPaths": [],
       "signals": {
-        "localStorage": 374,
+        "localStorage": 377,
         "sessionStorage": 87,
         "mock": 617,
-        "network": 296,
-        "directSupabase": 223,
-        "todo": 42
+        "network": 294,
+        "directSupabase": 221,
+        "todo": 44
       },
       "signalFiles": {
         "localStorage": [
@@ -557,6 +557,10 @@
             "count": 5
           },
           {
+            "file": "scripts/test-chat-presence.js",
+            "count": 1
+          },
+          {
             "file": "scripts/test-chat-visible-area.js",
             "count": 1
           },
@@ -591,6 +595,10 @@
           {
             "file": "scripts/test-community-roles-contract.js",
             "count": 2
+          },
+          {
+            "file": "scripts/test-community-room-live.js",
+            "count": 1
           },
           {
             "file": "scripts/test-community-rules-contract.js",
@@ -647,10 +655,6 @@
           {
             "file": "scripts/test-notification-receipt-recovery.js",
             "count": 8
-          },
-          {
-            "file": "scripts/test-operational-flow-contract.js",
-            "count": 1
           },
           {
             "file": "scripts/test-order-cancellation-dispute-contract.js",
@@ -761,6 +765,10 @@
             "count": 2
           },
           {
+            "file": "scripts/test-public-profile-internal-nav.js",
+            "count": 1
+          },
+          {
             "file": "scripts/test-public-service-catalog-contract.js",
             "count": 2
           },
@@ -819,6 +827,10 @@
           {
             "file": "scripts/test-staging-frontend-authority-policy.js",
             "count": 2
+          },
+          {
+            "file": "scripts/test-text-size.js",
+            "count": 1
           },
           {
             "file": "scripts/test-transition-system-freeze.js",
@@ -1601,10 +1613,6 @@
             "count": 1
           },
           {
-            "file": "scripts/test-operational-flow-contract.js",
-            "count": 1
-          },
-          {
             "file": "scripts/test-order-cancellation-dispute-contract.js",
             "count": 2
           },
@@ -1750,6 +1758,10 @@
           },
           {
             "file": "scripts/validate-private-beta-user-entry-plan.js",
+            "count": 1
+          },
+          {
+            "file": "scripts/zz-res.js",
             "count": 1
           }
         ],
@@ -2107,6 +2119,10 @@
             "count": 1
           },
           {
+            "file": "scripts/test-account-onboarding.js",
+            "count": 1
+          },
+          {
             "file": "scripts/test-admin-navigation-lifecycle-contract.js",
             "count": 1
           },
@@ -2149,10 +2165,6 @@
           {
             "file": "scripts/test-header-rail-contract.js",
             "count": 1
-          },
-          {
-            "file": "scripts/test-home-index-visual-contract.js",
-            "count": 3
           },
           {
             "file": "scripts/test-internal-rail-alignment-contract.js",
@@ -2669,6 +2681,10 @@
             "count": 1
           },
           {
+            "file": "scripts/test-account-onboarding.js",
+            "count": 1
+          },
+          {
             "file": "scripts/test-admin-navigation-lifecycle-contract.js",
             "count": 1
           },
@@ -2707,10 +2723,6 @@
           {
             "file": "scripts/test-header-rail-contract.js",
             "count": 1
-          },
-          {
-            "file": "scripts/test-home-index-visual-contract.js",
-            "count": 3
           },
           {
             "file": "scripts/test-internal-rail-alignment-contract.js",
@@ -2995,7 +3007,15 @@
             "count": 1
           },
           {
+            "file": "docs/PLANO-PROXIMOS-PASSOS.md",
+            "count": 1
+          },
+          {
             "file": "docs/QUALITY-GATES.md",
+            "count": 1
+          },
+          {
+            "file": "docs/RELATORIO-NOITE-25-12.md",
             "count": 1
           },
           {
@@ -3080,7 +3100,7 @@
       "id": "SEC-001",
       "name": "Segurança, RLS, grants e autoridade dos dados",
       "maturity": 4,
-      "filesMatched": 409,
+      "filesMatched": 431,
       "sampleFiles": [
         "backend/shared/auth/supabase-actor-resolver.js",
         "backend/shared/security/audit-event-contract.js",
@@ -3115,7 +3135,7 @@
         "mock": 0,
         "network": 5,
         "directSupabase": 5,
-        "todo": 10
+        "todo": 11
       },
       "signalFiles": {
         "localStorage": [],
@@ -3164,6 +3184,10 @@
           },
           {
             "file": "supabase/migrations/20261218120000_community_channels.sql",
+            "count": 1
+          },
+          {
+            "file": "supabase/migrations/20261227160000_proposal_details.sql",
             "count": 1
           }
         ]
@@ -3797,7 +3821,7 @@
       "id": "SEARCH-001",
       "name": "Busca, descoberta, favoritos e ranking",
       "maturity": 4,
-      "filesMatched": 412,
+      "filesMatched": 434,
       "sampleFiles": [
         "assets/js/components/service-favorites-controller.js",
         "assets/js/pages/resultados-data-controller.js",
@@ -3832,7 +3856,7 @@
         "mock": 3,
         "network": 22,
         "directSupabase": 21,
-        "todo": 11
+        "todo": 12
       },
       "signalFiles": {
         "localStorage": [],
@@ -3914,6 +3938,10 @@
           },
           {
             "file": "supabase/migrations/20261218120000_community_channels.sql",
+            "count": 1
+          },
+          {
+            "file": "supabase/migrations/20261227160000_proposal_details.sql",
             "count": 1
           }
         ]
@@ -4197,7 +4225,7 @@
       "id": "SCHED-001",
       "name": "Agenda, disponibilidade e execução do serviço",
       "maturity": 3,
-      "filesMatched": 1429,
+      "filesMatched": 1455,
       "sampleFiles": [
         "assets/js/pages/anunciar-servico.js",
         "assets/js/pages/pedidos/orders-action-panels.js",
@@ -4227,12 +4255,12 @@
       ],
       "missingRequiredPaths": [],
       "signals": {
-        "localStorage": 301,
+        "localStorage": 304,
         "sessionStorage": 77,
         "mock": 356,
-        "network": 296,
-        "directSupabase": 230,
-        "todo": 23
+        "network": 294,
+        "directSupabase": 228,
+        "todo": 24
       },
       "signalFiles": {
         "localStorage": [
@@ -4413,6 +4441,10 @@
             "count": 5
           },
           {
+            "file": "scripts/test-chat-presence.js",
+            "count": 1
+          },
+          {
             "file": "scripts/test-chat-visible-area.js",
             "count": 1
           },
@@ -4447,6 +4479,10 @@
           {
             "file": "scripts/test-community-roles-contract.js",
             "count": 2
+          },
+          {
+            "file": "scripts/test-community-room-live.js",
+            "count": 1
           },
           {
             "file": "scripts/test-community-rules-contract.js",
@@ -4503,10 +4539,6 @@
           {
             "file": "scripts/test-notification-receipt-recovery.js",
             "count": 8
-          },
-          {
-            "file": "scripts/test-operational-flow-contract.js",
-            "count": 1
           },
           {
             "file": "scripts/test-order-cancellation-dispute-contract.js",
@@ -4617,6 +4649,10 @@
             "count": 2
           },
           {
+            "file": "scripts/test-public-profile-internal-nav.js",
+            "count": 1
+          },
+          {
             "file": "scripts/test-public-service-catalog-contract.js",
             "count": 2
           },
@@ -4675,6 +4711,10 @@
           {
             "file": "scripts/test-staging-frontend-authority-policy.js",
             "count": 2
+          },
+          {
+            "file": "scripts/test-text-size.js",
+            "count": 1
           },
           {
             "file": "scripts/test-transition-system-freeze.js",
@@ -5205,10 +5245,6 @@
             "count": 1
           },
           {
-            "file": "scripts/test-operational-flow-contract.js",
-            "count": 1
-          },
-          {
             "file": "scripts/test-order-cancellation-dispute-contract.js",
             "count": 2
           },
@@ -5354,6 +5390,10 @@
           },
           {
             "file": "scripts/validate-private-beta-user-entry-plan.js",
+            "count": 1
+          },
+          {
+            "file": "scripts/zz-res.js",
             "count": 1
           }
         ],
@@ -5707,6 +5747,10 @@
             "count": 1
           },
           {
+            "file": "scripts/test-account-onboarding.js",
+            "count": 1
+          },
+          {
             "file": "scripts/test-admin-navigation-lifecycle-contract.js",
             "count": 1
           },
@@ -5749,10 +5793,6 @@
           {
             "file": "scripts/test-header-rail-contract.js",
             "count": 1
-          },
-          {
-            "file": "scripts/test-home-index-visual-contract.js",
-            "count": 3
           },
           {
             "file": "scripts/test-internal-rail-alignment-contract.js",
@@ -6285,6 +6325,10 @@
             "count": 1
           },
           {
+            "file": "scripts/test-account-onboarding.js",
+            "count": 1
+          },
+          {
             "file": "scripts/test-admin-navigation-lifecycle-contract.js",
             "count": 1
           },
@@ -6323,10 +6367,6 @@
           {
             "file": "scripts/test-header-rail-contract.js",
             "count": 1
-          },
-          {
-            "file": "scripts/test-home-index-visual-contract.js",
-            "count": 3
           },
           {
             "file": "scripts/test-internal-rail-alignment-contract.js",
@@ -6601,6 +6641,10 @@
           {
             "file": "supabase/migrations/20261218120000_community_channels.sql",
             "count": 1
+          },
+          {
+            "file": "supabase/migrations/20261227160000_proposal_details.sql",
+            "count": 1
           }
         ]
       },
@@ -6662,8 +6706,8 @@
         "localStorage": 8,
         "sessionStorage": 2,
         "mock": 5,
-        "network": 54,
-        "directSupabase": 53,
+        "network": 55,
+        "directSupabase": 54,
         "todo": 2
       },
       "signalFiles": {
@@ -6696,7 +6740,7 @@
         "network": [
           {
             "file": "assets/js/features/chat-realtime-presence.js",
-            "count": 2
+            "count": 3
           },
           {
             "file": "assets/js/pages/mensagens.js",
@@ -6718,7 +6762,7 @@
         "directSupabase": [
           {
             "file": "assets/js/features/chat-realtime-presence.js",
-            "count": 2
+            "count": 3
           },
           {
             "file": "assets/js/pages/mensagens.js",
@@ -7858,7 +7902,7 @@
       "id": "LEGAL-001",
       "name": "Jurídico, privacidade, confiança e políticas comerciais",
       "maturity": 1,
-      "filesMatched": 302,
+      "filesMatched": 304,
       "sampleFiles": [
         "docs/ACTIVE-CONTRACTS-INDEX.md",
         "docs/API-ADAPTER-CONTRACT.md",
@@ -7893,7 +7937,7 @@
         "mock": 274,
         "network": 8,
         "directSupabase": 1,
-        "todo": 29
+        "todo": 31
       },
       "signalFiles": {
         "localStorage": [
@@ -8384,7 +8428,15 @@
             "count": 1
           },
           {
+            "file": "docs/PLANO-PROXIMOS-PASSOS.md",
+            "count": 1
+          },
+          {
             "file": "docs/QUALITY-GATES.md",
+            "count": 1
+          },
+          {
+            "file": "docs/RELATORIO-NOITE-25-12.md",
             "count": 1
           },
           {
@@ -8453,7 +8505,7 @@
       "id": "WEB-001",
       "name": "Fechamento do web, acessibilidade e performance",
       "maturity": 3,
-      "filesMatched": 966,
+      "filesMatched": 971,
       "sampleFiles": [
         "assets/css/components/README.md",
         "assets/css/components/actions/action-button.css",
@@ -8483,11 +8535,11 @@
       ],
       "missingRequiredPaths": [],
       "signals": {
-        "localStorage": 269,
-        "sessionStorage": 99,
+        "localStorage": 271,
+        "sessionStorage": 101,
         "mock": 251,
-        "network": 392,
-        "directSupabase": 367,
+        "network": 405,
+        "directSupabase": 379,
         "todo": 8
       },
       "signalFiles": {
@@ -8551,6 +8603,10 @@
           {
             "file": "assets/js/core/shell-state-early.js",
             "count": 1
+          },
+          {
+            "file": "assets/js/core/text-size.js",
+            "count": 2
           },
           {
             "file": "assets/js/dev/flow-state-tools.js",
@@ -8797,6 +8853,10 @@
           {
             "file": "assets/js/features/community/community-transition.js",
             "count": 12
+          },
+          {
+            "file": "assets/js/pages/auth.js",
+            "count": 2
           },
           {
             "file": "assets/js/pages/comunidade-interna.js",
@@ -9240,7 +9300,7 @@
           },
           {
             "file": "assets/js/core/supabase-config.js",
-            "count": 3
+            "count": 4
           },
           {
             "file": "assets/js/dev/flow-state-tools.js",
@@ -9248,7 +9308,7 @@
           },
           {
             "file": "assets/js/features/chat-realtime-presence.js",
-            "count": 2
+            "count": 3
           },
           {
             "file": "assets/js/features/community-runtime-stability.js",
@@ -9260,6 +9320,10 @@
           },
           {
             "file": "assets/js/features/in-app-notifications.js",
+            "count": 2
+          },
+          {
+            "file": "assets/js/pages/account-closure.js",
             "count": 2
           },
           {
@@ -9292,7 +9356,7 @@
           },
           {
             "file": "assets/js/pages/home.js",
-            "count": 2
+            "count": 3
           },
           {
             "file": "assets/js/pages/home/favorites-surface.js",
@@ -9341,6 +9405,14 @@
           {
             "file": "assets/js/pages/orcamento.js",
             "count": 1
+          },
+          {
+            "file": "assets/js/pages/order-showcase.js",
+            "count": 6
+          },
+          {
+            "file": "assets/js/pages/order-visit.js",
+            "count": 2
           },
           {
             "file": "assets/js/pages/pagamento-profissional.js",
@@ -9710,11 +9782,11 @@
           },
           {
             "file": "assets/js/core/supabase-config.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "assets/js/features/chat-realtime-presence.js",
-            "count": 2
+            "count": 3
           },
           {
             "file": "assets/js/features/community-runtime-stability.js",
@@ -9726,6 +9798,10 @@
           },
           {
             "file": "assets/js/features/in-app-notifications.js",
+            "count": 2
+          },
+          {
+            "file": "assets/js/pages/account-closure.js",
             "count": 2
           },
           {
@@ -9758,7 +9834,7 @@
           },
           {
             "file": "assets/js/pages/home.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "assets/js/pages/home/favorites-surface.js",
@@ -9807,6 +9883,14 @@
           {
             "file": "assets/js/pages/orcamento.js",
             "count": 1
+          },
+          {
+            "file": "assets/js/pages/order-showcase.js",
+            "count": 5
+          },
+          {
+            "file": "assets/js/pages/order-visit.js",
+            "count": 2
           },
           {
             "file": "assets/js/pages/pagamento-profissional.js",
@@ -10086,7 +10170,7 @@
       "id": "APP-001",
       "name": "Aplicativos Android e iOS",
       "maturity": 0,
-      "filesMatched": 3238,
+      "filesMatched": 3282,
       "sampleFiles": [
         ".agents/skills/animation-vocabulary/SKILL.md",
         ".agents/skills/apple-design/SKILL.md",
@@ -10116,12 +10200,12 @@
       ],
       "missingRequiredPaths": [],
       "signals": {
-        "localStorage": 707,
-        "sessionStorage": 204,
+        "localStorage": 712,
+        "sessionStorage": 206,
         "mock": 954,
-        "network": 924,
-        "directSupabase": 797,
-        "todo": 94
+        "network": 935,
+        "directSupabase": 807,
+        "todo": 97
       },
       "signalFiles": {
         "localStorage": [
@@ -10208,6 +10292,10 @@
           {
             "file": "assets/js/core/shell-state-early.js",
             "count": 1
+          },
+          {
+            "file": "assets/js/core/text-size.js",
+            "count": 2
           },
           {
             "file": "assets/js/dev/flow-state-tools.js",
@@ -10662,6 +10750,10 @@
             "count": 5
           },
           {
+            "file": "scripts/test-chat-presence.js",
+            "count": 1
+          },
+          {
             "file": "scripts/test-chat-visible-area.js",
             "count": 1
           },
@@ -10696,6 +10788,10 @@
           {
             "file": "scripts/test-community-roles-contract.js",
             "count": 2
+          },
+          {
+            "file": "scripts/test-community-room-live.js",
+            "count": 1
           },
           {
             "file": "scripts/test-community-rules-contract.js",
@@ -10752,10 +10848,6 @@
           {
             "file": "scripts/test-notification-receipt-recovery.js",
             "count": 8
-          },
-          {
-            "file": "scripts/test-operational-flow-contract.js",
-            "count": 1
           },
           {
             "file": "scripts/test-order-cancellation-dispute-contract.js",
@@ -10866,6 +10958,10 @@
             "count": 2
           },
           {
+            "file": "scripts/test-public-profile-internal-nav.js",
+            "count": 1
+          },
+          {
             "file": "scripts/test-public-service-catalog-contract.js",
             "count": 2
           },
@@ -10924,6 +11020,10 @@
           {
             "file": "scripts/test-staging-frontend-authority-policy.js",
             "count": 2
+          },
+          {
+            "file": "scripts/test-text-size.js",
+            "count": 1
           },
           {
             "file": "scripts/test-transition-system-freeze.js",
@@ -11126,6 +11226,10 @@
           {
             "file": "assets/js/features/community/community-transition.js",
             "count": 12
+          },
+          {
+            "file": "assets/js/pages/auth.js",
+            "count": 2
           },
           {
             "file": "assets/js/pages/comunidade-interna.js",
@@ -12266,10 +12370,6 @@
             "count": 1
           },
           {
-            "file": "scripts/test-operational-flow-contract.js",
-            "count": 1
-          },
-          {
             "file": "scripts/test-order-cancellation-dispute-contract.js",
             "count": 2
           },
@@ -12415,6 +12515,10 @@
           },
           {
             "file": "scripts/validate-private-beta-user-entry-plan.js",
+            "count": 1
+          },
+          {
+            "file": "scripts/zz-res.js",
             "count": 1
           },
           {
@@ -12621,7 +12725,7 @@
           },
           {
             "file": "assets/js/core/supabase-config.js",
-            "count": 3
+            "count": 4
           },
           {
             "file": "assets/js/dev/flow-state-tools.js",
@@ -12629,7 +12733,7 @@
           },
           {
             "file": "assets/js/features/chat-realtime-presence.js",
-            "count": 2
+            "count": 3
           },
           {
             "file": "assets/js/features/community-runtime-stability.js",
@@ -12641,6 +12745,10 @@
           },
           {
             "file": "assets/js/features/in-app-notifications.js",
+            "count": 2
+          },
+          {
+            "file": "assets/js/pages/account-closure.js",
             "count": 2
           },
           {
@@ -12673,7 +12781,7 @@
           },
           {
             "file": "assets/js/pages/home.js",
-            "count": 2
+            "count": 3
           },
           {
             "file": "assets/js/pages/home/favorites-surface.js",
@@ -12722,6 +12830,14 @@
           {
             "file": "assets/js/pages/orcamento.js",
             "count": 1
+          },
+          {
+            "file": "assets/js/pages/order-showcase.js",
+            "count": 6
+          },
+          {
+            "file": "assets/js/pages/order-visit.js",
+            "count": 2
           },
           {
             "file": "assets/js/pages/pagamento-profissional.js",
@@ -13376,6 +13492,10 @@
             "count": 1
           },
           {
+            "file": "scripts/test-account-onboarding.js",
+            "count": 1
+          },
+          {
             "file": "scripts/test-admin-navigation-lifecycle-contract.js",
             "count": 1
           },
@@ -13418,10 +13538,6 @@
           {
             "file": "scripts/test-header-rail-contract.js",
             "count": 1
-          },
-          {
-            "file": "scripts/test-home-index-visual-contract.js",
-            "count": 3
           },
           {
             "file": "scripts/test-internal-rail-alignment-contract.js",
@@ -13983,11 +14099,11 @@
           },
           {
             "file": "assets/js/core/supabase-config.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "assets/js/features/chat-realtime-presence.js",
-            "count": 2
+            "count": 3
           },
           {
             "file": "assets/js/features/community-runtime-stability.js",
@@ -13999,6 +14115,10 @@
           },
           {
             "file": "assets/js/features/in-app-notifications.js",
+            "count": 2
+          },
+          {
+            "file": "assets/js/pages/account-closure.js",
             "count": 2
           },
           {
@@ -14031,7 +14151,7 @@
           },
           {
             "file": "assets/js/pages/home.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "assets/js/pages/home/favorites-surface.js",
@@ -14080,6 +14200,14 @@
           {
             "file": "assets/js/pages/orcamento.js",
             "count": 1
+          },
+          {
+            "file": "assets/js/pages/order-showcase.js",
+            "count": 5
+          },
+          {
+            "file": "assets/js/pages/order-visit.js",
+            "count": 2
           },
           {
             "file": "assets/js/pages/pagamento-profissional.js",
@@ -14566,6 +14694,10 @@
             "count": 1
           },
           {
+            "file": "scripts/test-account-onboarding.js",
+            "count": 1
+          },
+          {
             "file": "scripts/test-admin-navigation-lifecycle-contract.js",
             "count": 1
           },
@@ -14604,10 +14736,6 @@
           {
             "file": "scripts/test-header-rail-contract.js",
             "count": 1
-          },
-          {
-            "file": "scripts/test-home-index-visual-contract.js",
-            "count": 3
           },
           {
             "file": "scripts/test-internal-rail-alignment-contract.js",
@@ -15092,7 +15220,15 @@
             "count": 1
           },
           {
+            "file": "docs/PLANO-PROXIMOS-PASSOS.md",
+            "count": 1
+          },
+          {
             "file": "docs/QUALITY-GATES.md",
+            "count": 1
+          },
+          {
+            "file": "docs/RELATORIO-NOITE-25-12.md",
             "count": 1
           },
           {
@@ -15201,6 +15337,10 @@
           },
           {
             "file": "supabase/migrations/20261218120000_community_channels.sql",
+            "count": 1
+          },
+          {
+            "file": "supabase/migrations/20261227160000_proposal_details.sql",
             "count": 1
           }
         ]

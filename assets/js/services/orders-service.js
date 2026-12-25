@@ -1432,7 +1432,7 @@ function extractIdempotencyKey(payload, options) {
   }
 
   // O runtime atual expõe as versões do orçamento diretamente à conversa.
-  function submitProposalThroughApi(orderId, amount, installments) {
+  function submitProposalThroughApi(orderId, amount, installments, details) {
     var actor = getCurrentUser() || {};
     var amountCents = Math.round(parseCurrencyValue(amount) * 100);
     var summary = 'Proposta enviada: ' + amount + ' (' + installments + ').';
@@ -1442,7 +1442,11 @@ function extractIdempotencyKey(payload, options) {
     return saveStatus(orderId, 'quoted', 'Proposta enviada', {
       idempotencyKey: idempotencyKey,
       amountCents: amountCents,
-      description: summary
+      // O banco reconhece o começo {"v":1, confere os itens e reescreve a descrição em linhas.
+      description: details ? JSON.stringify({
+        v: 1, resumo: summary, inclui: details.included, material: details.material,
+        prazo: details.days, nao_inclui: details.excluded
+      }) : summary
     }).then(function (order) {
       if (order && order.proposalTimelineAvailable && canApproveProposalVersion()) return { order: order };
       // A proposta já está gravada: uma falha no aviso da conversa não pode parecer falha no envio.
@@ -1474,7 +1478,7 @@ function extractIdempotencyKey(payload, options) {
     if (!messagesService || typeof messagesService.sendMessage !== 'function') {
       return Promise.reject(new Error('Serviço de mensagens indisponível para enviar a proposta.'));
     }
-    if (shouldUseOrdersApi()) return submitProposalThroughApi(orderId, amount, installments);
+    if (shouldUseOrdersApi()) return submitProposalThroughApi(orderId, amount, installments, payload.details);
 
     return getById(orderId).then(function (order) {
       if (!order) throw new Error('Pedido não encontrado.');

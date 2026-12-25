@@ -672,9 +672,12 @@
     };
   };
 
-  const getFinancialCardPresentation = (conversation, message) => message.type === "proposal_rejected" || isProposalMessage(conversation, message)
-    ? getProposalCardPresentation(conversation, message)
-    : getChargeCardPresentation(conversation, message);
+  const getFinancialCardPresentation = (conversation, message) => {
+    if (message.type !== "proposal_rejected" && !isProposalMessage(conversation, message)) return getChargeCardPresentation(conversation, message);
+    const card = getProposalCardPresentation(conversation, message);
+    // Os itens aparecem sempre iguais, em qualquer situação da proposta.
+    return message.proposalItems?.length ? { ...card, details: [...message.proposalItems, ...card.details] } : card;
+  };
 
   // Um cartão por pedido: mostra o momento atual. O que já passou vira uma linha.
   const isHistoricProposal = (message) => message.type === "proposal_rejected" || Boolean(message.proposalHistory && !message[VERIFIED_QUOTE]);
@@ -3293,7 +3296,7 @@
         if (!revision.id) continue;
         const sentAt = Date.parse(revision.createdAt);
         const legacy = messages.find((message) => !replaced.has(message.id) && !message.rejectedBudgetId
-          && message.mine === mine && message.text === revision.description && /^Proposta enviada: /.test(revision.description)
+          && message.mine === mine && message.text === String(revision.description || "").split("\n")[0] && /^Proposta enviada: /.test(revision.description)
           && Date.parse(message.createdAt) >= sentAt && Date.parse(message.createdAt) - sentAt < 60000);
         if (legacy) replaced.add(legacy.id);
         for (const message of messages) {
@@ -3307,7 +3310,9 @@
           ...byId.get(id), id, mine, time, senderId: revision.professionalId, createdAt: revision.createdAt,
           type: "proposal", financialKind: "proposal", serverProposal: true, proposalHistory: revision,
           amount: amount > 0 ? (amount / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "",
-          installments: String(revision.description || "").match(/\(([^)]+)\)\.$/)?.[1] || "À vista"
+          // A primeira linha é o resumo; as outras são os itens conferidos pelo banco.
+          installments: String(revision.description || "").split("\n")[0].match(/\(([^)]+)\)\.$/)?.[1] || "À vista",
+          proposalItems: String(revision.description || "").split("\n").slice(1)
         };
         const current = revision.id === known.budgetId;
         const confirmed = current && known.paid && revision.status === "accepted";
@@ -4253,12 +4258,11 @@
         submit.dataset.actionLoadingLabel = isCharge ? "Enviando cobrança" : "Enviando proposta";
       }
       if (close) close.setAttribute("aria-label", isCharge ? "Fechar cobrança" : "Fechar proposta");
-      // Só a cobrança extra tem descrição.
+      // Só a cobrança extra tem descrição; só a proposta tem os itens do orçamento.
       chargeModal.querySelector("[data-charge-description-field]").hidden = !isCharge;
-      if (isCharge) {
-        chargeModal.querySelector("[data-charge-description]").value = "";
-        if (chargeAmountInput) chargeAmountInput.value = "";
-      }
+      chargeModal.querySelectorAll("[data-proposal-field]").forEach((field) => { field.hidden = isCharge; });
+      chargeModal.querySelectorAll("[data-charge-description], [data-proposal-included], [data-proposal-days], [data-proposal-excluded]").forEach((input) => { input.value = ""; });
+      if (chargeAmountInput) chargeAmountInput.value = "";
       // Na navegação interna o seletor entra depois da varredura inicial; sem isto fica o nativo do navegador.
       window.DokeLiteSelect?.enhance(chargeInstallments);
       if (typeof chargeModal.showModal === "function") {
@@ -5976,6 +5980,21 @@
         chargeAmountInput?.focus();
         return;
       }
+      const proposalText = (name) => String(chargeModal.querySelector(`[data-proposal-${name}]`)?.value || "").trim();
+      const details = isChargeAction ? null : {
+        included: proposalText("included"), material: proposalText("material"),
+        days: Number(proposalText("days")), excluded: proposalText("excluded")
+      };
+      if (details && details.included.length < 3) {
+        showCopyToast("Escreva o que está incluído.");
+        chargeModal.querySelector("[data-proposal-included]")?.focus();
+        return;
+      }
+      if (details && !(Number.isInteger(details.days) && details.days >= 1 && details.days <= 365)) {
+        showCopyToast("Informe o prazo em dias, de 1 a 365.");
+        chargeModal.querySelector("[data-proposal-days]")?.focus();
+        return;
+      }
       if (!canUseChargeAction(conversation) || getFinancialActionKind(conversation) !== actionKind) {
         closeChargeModal();
         renderThread(conversationId, { scrollTo: "preserve" });
@@ -6002,6 +6021,7 @@
         amount,
         budget: amount,
         installments,
+        details,
         messageText: "Proposta pronta para aprovação. Revise os valores e confirme para liberar o atendimento."
       });
       request.then((result) => {
