@@ -6,12 +6,13 @@
     <title>Kontrat | Configurações</title>
   <link rel="stylesheet" href="assets/css/core/auth-prepaint-guard.css?v=20261210-8e88ade20a2a">
       <script src="assets/js/core/header-auth-surface-early.js?v=20261225-padrao-v5"></script>
+      <script src="assets/js/core/text-size.js?v=20261225-letras-v1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2" defer></script>
-  <link rel="stylesheet" href="assets/css/pages/configuracoes-foundation.css?v=20261225-padrao-v6">
+  <link rel="stylesheet" href="assets/css/pages/configuracoes-foundation.css?v=20261225-padrao-v8">
   <link rel="stylesheet" href="assets/css/components/search/workspace-search.css?v=20261204-workspace-anatomy-v1">
 <script>document.documentElement.classList.add('doke-mobile-shell-pending');</script>
     <script src="assets/js/core/ipad-safari-early-guard.js?v=20261223-conversa-v1" defer></script>
@@ -111,6 +112,7 @@
                 <div class="settings-sidebar__section">
                   <p class="settings-sidebar__label">Preferências</p>
                   <button class="settings-sidebar__item" type="button" data-settings-tab="notifications" data-settings-keywords="alertas som não perturbe menções" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"></path><path d="M10 21h4"></path></svg><span>Notificações</span></button>
+                  <button class="settings-sidebar__item" type="button" data-settings-tab="display" data-settings-keywords="letras tamanho fonte leitura idoso tela" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 19 9.5 5 15 19"></path><path d="M6 14h7"></path><path d="m14.5 19 3-7.5 3 7.5"></path><path d="M15.6 16.5h3.8"></path></svg><span>Tamanho das letras</span></button>
                   <button class="settings-sidebar__item" type="button" data-settings-tab="shortcuts" data-settings-keywords="pagamentos carteira suporte ajuda chamado" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M9 15l6-6"></path><path d="M11 6.5 13 4.500a4 4 0 0 1 6 6l-2 2"></path><path d="m13 17.500-2 2a4 4 0 0 1-6-6l2-2"></path></svg><span>Atalhos</span></button>
                   <button class="settings-sidebar__item" type="button" data-settings-tab="privacy" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="6" y="10" width="12" height="9" rx="2"></rect><path d="M9 10V7a3 3 0 0 1 6 0v3"></path></svg><span>Privacidade</span></button>
                 </div>
@@ -309,6 +311,22 @@
                       </div>
                     </div>
                     <p data-settings-browser-alerts hidden></p>
+                  </div>
+                </article>
+              </section>
+
+              <section class="settings-panel" data-settings-panel="display" aria-labelledby="settings-display-title" hidden>
+                <article class="settings-card doke-settings-surface">
+                  <header class="settings-card__header doke-settings-surface__header">
+                    <div><h1 id="settings-display-title">Tamanho das letras</h1><p>Salvo na hora, só neste aparelho.</p></div>
+                  </header>
+                  <div class="settings-card__body settings-card__body--compact doke-settings-surface__body">
+                    <div class="settings-rows">
+                      <div class="settings-list-item">
+                        <div><h2>Letras maiores</h2><p>Aumenta os textos e os botões do site.</p></div>
+                        <label class="doke-switch"><input class="doke-switch__input" type="checkbox" data-text-size-toggle aria-label="Letras maiores"><span class="doke-switch__track"></span></label>
+                      </div>
+                    </div>
                   </div>
                 </article>
               </section>

@@ -1048,3 +1048,8 @@
     --doke-shared-page-width: calc(100vw - var(--doke-shared-page-inline) - var(--doke-shared-page-inline));
   }
 }
+
+/* Letras maiores (Configurações > Tela): tudo que usa rem cresce junto. */
+html[data-text-size="large"] {
+  font-size: 112.5%;
+}
