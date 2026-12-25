@@ -102,6 +102,8 @@ const ORDER = '11111111-1111-1111-1111-111111111111';
         await card.getByRole('button', { name: 'Publicar no portfólio' }).waitFor();
         await shot();
         await card.getByRole('button', { name: 'Publicar no portfólio' }).click();
+        await page.getByRole('button', { name: 'Cancelar' }).click();
+        await card.getByRole('button', { name: 'Publicar no portfólio' }).click();
         await page.getByRole('button', { name: 'Publicar', exact: true }).click();
         await page.getByText('A foto já está no seu perfil.').waitFor();
         assert.deepStrictEqual(await last(), ['publish', { owner: 'me', order: ORDER, description: 'Pintura da sala' }]);
@@ -114,6 +116,17 @@ const ORDER = '11111111-1111-1111-1111-111111111111';
         await card.getByRole('button', { name: 'Permitir foto' }).click();
         await card.getByRole('button', { name: 'Permitir foto' }).waitFor({ state: 'detached' });
         assert.deepStrictEqual(await last(), ['answer_portfolio_photo', { p_order_id: ORDER, p_allow: true }]);
+        // Retirar pede confirmação: cancelar não chama o servidor.
+        const calls = () => page.evaluate(() => window.calls.length);
+        const before = await calls();
+        await card.getByRole('button', { name: 'Retirar foto' }).click();
+        await page.getByRole('button', { name: 'Cancelar' }).click();
+        assert.strictEqual(await calls(), before);
+        await shot();
+        await card.getByRole('button', { name: 'Retirar foto' }).click();
+        await page.getByRole('button', { name: 'Retirar', exact: true }).click();
+        await card.getByRole('button', { name: 'Retirar foto' }).waitFor({ state: 'detached' });
+        assert.deepStrictEqual(await last(), ['answer_portfolio_photo', { p_order_id: ORDER, p_allow: false }]);
       }
       await page.close();
     }

@@ -1,4 +1,4 @@
-// Foto do serviço aprovado no portfólio: o profissional pede, o cliente autoriza, o profissional publica.
+// Foto do serviço aprovado no portfólio: o profissional pede, o cliente autoriza (e pode retirar), o profissional publica.
 (() => {
   if (window.KontratOrderShowcase) return;
 
@@ -44,12 +44,16 @@
   // O que o cartão de um pedido concluído mostra para quem está olhando.
   const view = (entry, id, professionalView) => {
     const empty = { note: '', actions: '', waitingViewer: false };
-    if (!entry?.photo || entry.published) return empty;
+    if (!entry?.photo) return empty;
     if (professionalView) {
+      if (entry.published) return empty;
       if (!entry.consent) return { ...empty, actions: button('secondary', `data-showcase-request="${id}"`, 'Pedir para usar a foto') };
       if (entry.consent === 'requested') return { ...empty, note: 'Aguardando o cliente autorizar a foto.' };
       if (entry.consent === 'allowed') return { ...empty, waitingViewer: true, note: 'O cliente autorizou a foto.', actions: button('primary', `data-showcase-publish="${id}"`, 'Publicar no portfólio') };
       return empty;
+    }
+    if (entry.consent === 'allowed') {
+      return { ...empty, note: 'Você autorizou a foto no portfólio.', actions: button('secondary', `data-showcase-withdraw="${id}"`, 'Retirar foto') };
     }
     if (entry.consent !== 'requested') return empty;
     return {
@@ -66,7 +70,7 @@
 
   const publish = async (id, title) => {
     const accepted = await window.DokeDialog.confirm('A foto do serviço fica visível no seu perfil.', { title: 'Publicar no portfólio?', confirmText: 'Publicar' });
-    if (!accepted) return;
+    if (!accepted) return false;
     const signed = await client().storage.from('order-evidence-verified').createSignedUrl(entries.get(id).photo, 300);
     if (signed.error) throw signed.error;
     const response = await fetch(signed.data.signedUrl);
@@ -78,7 +82,14 @@
     await window.DokeDialog.alert('A foto já está no seu perfil.', { title: 'Publicado' });
   };
 
+  const withdraw = async (id) => {
+    const accepted = await window.DokeDialog.confirm('A foto sai do portfólio do profissional e não pode ser autorizada de novo.', { title: 'Retirar a foto?', confirmText: 'Retirar' });
+    if (!accepted) return false;
+    await rpc('answer_portfolio_photo', { p_order_id: id, p_allow: false });
+  };
+
   const ACTIONS = {
+    showcaseWithdraw: withdraw,
     showcaseRequest: (id) => rpc('request_portfolio_photo', { p_order_id: id }),
     showcaseAllow: (id) => rpc('answer_portfolio_photo', { p_order_id: id, p_allow: true }),
     showcaseDeny: (id) => rpc('answer_portfolio_photo', { p_order_id: id, p_allow: false }),
@@ -87,7 +98,7 @@
 
   // Antes do clique do cartão, que abriria os detalhes.
   document.addEventListener('click', async (event) => {
-    const node = event.target.closest?.('[data-showcase-request], [data-showcase-allow], [data-showcase-deny], [data-showcase-publish]');
+    const node = event.target.closest?.('[data-showcase-request], [data-showcase-allow], [data-showcase-deny], [data-showcase-publish], [data-showcase-withdraw]');
     if (!node) return;
     event.preventDefault();
     event.stopPropagation();
@@ -96,7 +107,8 @@
     const title = node.closest('.order-card')?.querySelector('.order-card__title')?.textContent.trim().slice(0, 500) || 'Serviço concluído';
     node.disabled = true;
     try {
-      await ACTIONS[key](id, title);
+      // Desistiu na confirmação: o botão volta a funcionar.
+      if (await ACTIONS[key](id, title) === false) { node.disabled = false; return; }
     } catch (failure) {
       console.warn('[KontratOrderShowcase]', failure);
       await window.DokeDialog.alert(RETRY, { title: 'Não deu certo' });
