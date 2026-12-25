@@ -115,12 +115,14 @@
     identity.className = 'profile-dropdown__identity';
     var name = doc.createElement('strong');
     name.className = 'profile-dropdown__name';
-    name.textContent = state.fullName || state.name || 'Conta Kontrat';
+    // O @ usuário vem na frente; o nome completo fica embaixo.
+    var username = /^@./.test(state.handle || '') ? state.handle : '';
+    name.textContent = username || state.fullName || state.name || 'Conta Kontrat';
     var meta = doc.createElement('span');
     meta.className = 'profile-dropdown__meta';
     var handle = doc.createElement('span');
     handle.className = 'profile-dropdown__handle';
-    handle.textContent = state.handle || '';
+    handle.textContent = username ? state.fullName || '' : '';
     var role = doc.createElement('span');
     role.className = 'profile-dropdown__role';
     role.textContent = state.role || 'Conta';

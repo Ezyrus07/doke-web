@@ -186,17 +186,12 @@ const syncProfessionalSettingsIdentity = () => {
 
   const displayName = identity.name;
   const baseCity = identity.baseCity;
-  const handle = identity.handle;
+
 
   if (displayName) {
     document.querySelectorAll(".home-side-meta__identity strong, [data-user-name]").forEach((node) => {
       node.textContent = displayName;
       node.setAttribute("title", displayName);
-    });
-
-    document.querySelectorAll("[data-profile-menu] .profile-dropdown__header, [data-home-profile-menu] .profile-dropdown__header").forEach((node) => {
-      const target = node.querySelector(".profile-dropdown__handle") || node;
-      target.textContent = `@${handle}`;
     });
   }
 
@@ -728,8 +723,6 @@ const syncAuthUi = () => {
   if (!authService) return;
 
   const avatar = document.querySelector(".avatar");
-  const profileHeader = document.querySelector("[data-profile-menu] .profile-dropdown__header, [data-home-profile-menu] .profile-dropdown__header");
-  const profileHandle = profileHeader?.querySelector(".profile-dropdown__handle") || profileHeader;
   const session = authService.getSession();
 
   if (avatar) {
@@ -742,19 +735,6 @@ const syncAuthUi = () => {
     }
   }
 
-  if (profileHandle) {
-    if (session && session.user) {
-      const sourceName = session.user.name || session.user.email || session.user.phone || "conta";
-      const handle = String(sourceName)
-        .split("@")[0]
-        .trim()
-        .toLowerCase()
-        .replace(/\s+/g, "");
-      profileHandle.textContent = `@${handle || "conta"}`;
-    } else {
-      profileHandle.textContent = "Conta Kontrat";
-    }
-  }
 };
 
 
