@@ -914,9 +914,56 @@
     document.dispatchEvent(new CustomEvent(name, { detail: detail || {} }));
   }
 
+  // Quem descreve o problema, e não a profissão, recebe o caminho para a categoria.
+  var PROBLEM_WORDS = [
+    ['Encanador', /\b(torneira|vazamento|vazando|pingando|goteira|pia|privada|vaso sanitario|descarga|cano|esgoto|ralo|entup)/],
+    ['Eletricista', /\b(tomada|disjuntor|lampada|interruptor|chuveiro|curto|sem luz|fiacao|ventilador)/],
+    ['Limpeza', /\b(sujeira|sujo|sofa|estofado|colchao|carpete|pos obra)/],
+    ['Pintura', /\b(parede|mofo|descascando|tinta)/],
+    ['Frete', /\b(mudanca|carreto|transportar|entulho)/],
+    ['Tecnologia', /\b(computador|notebook|celular|internet|wifi|wi fi|roteador|impressora)/],
+    ['Aulas', /\b(reforco|ingles|matematica|violao|vestibular)/],
+    ['Beleza', /\b(cabelo|unha|sobrancelha|maquiagem|barba)/],
+    ['Reforma', /\b(piso|azulejo|telhado|infiltracao|rachadura|gesso|obra)/]
+  ];
+
+  function problemCategory(query) {
+    var text = normalizeText(query).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    var found = PROBLEM_WORDS.find(function (entry) {
+      return entry[1].test(text) && text !== entry[0].toLowerCase();
+    });
+    return found ? found[0] : '';
+  }
+
+  // Com um caminho a sugerir, o texto não fala em filtros que a pessoa talvez nem tenha usado.
+  function explainProblem(context, category) {
+    var box = context.inlineEmpty;
+    [['[data-results-empty-title]', 'Nenhum anúncio com essas palavras.'],
+      ['[data-results-empty-text]', 'Parece um serviço de ' + category + '.']].forEach(function (pair) {
+      var node = box.querySelector(pair[0]);
+      if (!node) return;
+      if (node.dataset.defaultText === undefined) node.dataset.defaultText = node.textContent;
+      node.textContent = category ? pair[1] : node.dataset.defaultText;
+    });
+    var reset = box.querySelector('[data-results-empty-reset]');
+    if (reset) {
+      // searchType é a aba escolhida, não um filtro.
+      reset.hidden = Boolean(category) && !Object.entries(context.filters || {}).some(function (entry) {
+        return entry[0] !== 'searchType' && (Array.isArray(entry[1]) ? entry[1].length : Boolean(entry[1]));
+      });
+    }
+  }
+
   function setExploreLink(context, broaden) {
     var link = context && context.inlineEmpty && context.inlineEmpty.querySelector('[data-results-explore]');
     if (!link) return;
+    var category = broaden ? problemCategory(context.query) : '';
+    explainProblem(context, category);
+    if (category) {
+      link.setAttribute('href', 'resultados.html?q=' + encodeURIComponent(category));
+      link.textContent = 'Ver serviços de ' + category;
+      return;
+    }
     var query = broaden && Doke.searchExperience.serializeUrl({
       mode: 'services',
       query: '',

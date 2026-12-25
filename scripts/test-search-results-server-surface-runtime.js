@@ -94,6 +94,7 @@ function createRuntime(options = {}) {
     Boolean,
     JSON,
     CustomEvent,
+    URLSearchParams,
     document,
     window: null,
     Doke: {
@@ -185,6 +186,26 @@ function createRuntime(options = {}) {
   assert.strictEqual(runtime.calls[2].serviceMode, 'online');
   assert.strictEqual(runtime.calls[2].cursor, '');
   assert.strictEqual(runtime.ui.grid.childCount, 2, 'new searches must replace prior results');
+
+  // Busca vazia: o problema descrito leva à categoria.
+  const nothing = { items: [], page: { pageSize: 12, hasNext: false, nextCursor: null } };
+  for (const [query, label] of [['Torneira pingando', 'Ver serviços de Encanador'], ['Tomada não funciona', 'Ver serviços de Eletricista'], ['abacaxi', 'Explorar serviços com estes filtros']]) {
+    const empty = createRuntime({ responses: [nothing, nothing, nothing] });
+    const link = element('explore');
+    empty.resultContext.query = query;
+    const parts = { '[data-results-explore]': link, '[data-results-empty-title]': element('title'), '[data-results-empty-text]': element('text'), '[data-results-empty-reset]': element('reset') };
+    parts['[data-results-empty-text]'].textContent = 'Tente ampliar a categoria.';
+    empty.resultContext.filters = { searchType: 'services', categories: [], minRating: 0, online: false };
+    empty.resultContext.inlineEmpty.querySelector = (selector) => parts[selector] || null;
+    await empty.context.Doke.searchResultsServerSurface.render(empty.resultContext);
+    assert.strictEqual(link.textContent, label, query);
+    if (label.includes('Encanador')) {
+      assert.strictEqual(link.getAttribute('href'), 'resultados.html?q=Encanador');
+      assert.strictEqual(parts['[data-results-empty-text]'].textContent, 'Parece um serviço de Encanador.');
+      assert.strictEqual(parts['[data-results-empty-reset]'].hidden, true);
+    }
+    if (query === 'abacaxi') assert.strictEqual(parts['[data-results-empty-text]'].textContent, 'Tente ampliar a categoria.');
+  }
 
   const failure = createRuntime({ fail: true });
   await assert.rejects(
