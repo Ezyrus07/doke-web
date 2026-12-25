@@ -17,7 +17,7 @@
 
   async function review(api, id, approve) {
     if (!approve && !await root.DokeDialog.confirm('O profissional é avisado e pode enviar de novo.',
-      { title: 'Recusar certificado?', confirmLabel: 'Recusar' })) return;
+      { title: 'Recusar certificado?', confirmText: 'Recusar', danger: true })) return;
     const { error } = await api.rpc('review_certificate', { p_id: id, p_approve: approve });
     if (error) await root.DokeDialog.alert('Não foi possível concluir. Atualize a página e tente de novo.');
     render();

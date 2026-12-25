@@ -88,7 +88,7 @@
 
   async function archive(item) {
     const ok = await root.DokeDialog.confirm(`“${item.title}” sai da página de Novidades.`,
-      { title: 'Arquivar novidade?', confirmLabel: 'Arquivar' });
+      { title: 'Arquivar novidade?', confirmText: 'Arquivar', danger: true });
     if (!ok) return;
     try {
       await root.KontratPlatformNews.archive(item.id);

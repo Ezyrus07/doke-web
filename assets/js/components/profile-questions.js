@@ -72,7 +72,7 @@
     }
 
     async function remove(row) {
-      if (!await root.DokeDialog.confirm('Essa pergunta sai do perfil.', { title: 'Apagar pergunta?', confirmLabel: 'Apagar' })) return;
+      if (!await root.DokeDialog.confirm('Essa pergunta sai do perfil.', { title: 'Apagar pergunta?', confirmText: 'Apagar', danger: true })) return;
       try { await call('remove_profile_question', { p_id: row.id }); await load(); }
       catch (error) { status.textContent = error.message; }
     }

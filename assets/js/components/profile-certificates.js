@@ -94,7 +94,7 @@
     const owner = (await api.auth.getSession()).data?.session?.user?.id === ownerId;
 
     async function remove(row) {
-      if (!await root.DokeDialog.confirm('O certificado e a foto saem do perfil.', { title: 'Apagar certificado?', confirmLabel: 'Apagar' })) return;
+      if (!await root.DokeDialog.confirm('O certificado e a foto saem do perfil.', { title: 'Apagar certificado?', confirmText: 'Apagar', danger: true })) return;
       // Retire o registro antes de remover a foto vinculada.
       const result = await api.from(table).delete().eq('id', row.id);
       if (result.error) { status.textContent = 'Não foi possível apagar. Tente novamente.'; return; }

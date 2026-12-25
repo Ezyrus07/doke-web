@@ -934,7 +934,10 @@
         var selectedIds = Array.from(ownerSelectionState.selected);
         var ownedService = Doke.services && Doke.services.services;
         if (!selectedIds.length || !ownedService || typeof ownedService.archiveOwned !== 'function') return;
-        if (!window.confirm('Arquivar ' + selectedIds.length + (selectedIds.length === 1 ? ' anúncio selecionado?' : ' anúncios selecionados?'))) return;
+        window.DokeDialog.confirm('Os anúncios arquivados saem do perfil e da busca.', {
+          title: 'Arquivar ' + selectedIds.length + (selectedIds.length === 1 ? ' anúncio?' : ' anúncios?'), confirmText: 'Arquivar', danger: true
+        }).then(function (confirmed) {
+        if (!confirmed) return;
         bulkArchiveButton.disabled = true;
         bulkArchiveButton.textContent = 'Arquivando...';
         Promise.all(selectedIds.map(function (id) {
@@ -948,10 +951,11 @@
             if (typeof options.onChanged === 'function') options.onChanged(updated);
           });
         }).catch(function (error) {
-          window.alert(error && error.message ? error.message : 'Não foi possível arquivar os anúncios selecionados.');
+          window.DokeDialog.alert(error && error.message ? error.message : 'Não foi possível arquivar os anúncios selecionados.');
         }).finally(function () {
           bulkArchiveButton.disabled = false;
           bulkArchiveButton.textContent = 'Arquivar selecionados';
+        });
         });
         return;
       }
@@ -971,17 +975,22 @@
       var service = Doke.services && Doke.services.services;
       var method = archiving ? 'archiveOwned' : (reactivate ? 'reactivateOwned' : 'deactivateOwned');
       if (!id || !service || typeof service[method] !== 'function') return;
-      if (archiving && !window.confirm('Arquivar este anúncio? Ele sairá das superfícies públicas e não poderá ser reativado nesta versão.')) return;
-      if (!archiving && !reactivate && !window.confirm('Desativar este anúncio? Ele deixará de aparecer no perfil público e na busca.')) return;
+      var ask = reactivate ? Promise.resolve(true) : window.DokeDialog.confirm(
+        archiving ? 'Ele sai do perfil e da busca e não dá para reativar depois.' : 'Ele deixa de aparecer no perfil e na busca. Você pode reativar quando quiser.',
+        { title: archiving ? 'Arquivar este anúncio?' : 'Desativar este anúncio?', confirmText: archiving ? 'Arquivar' : 'Desativar', danger: archiving }
+      );
+      ask.then(function (confirmed) {
+      if (!confirmed) return;
       button.disabled = true;
       button.textContent = archiving ? 'Arquivando...' : (reactivate ? 'Reativando...' : 'Desativando...');
       Promise.resolve(service[method](id)).then(function (updated) {
         window.dispatchEvent(new CustomEvent('doke:service-updated', { detail: { service: updated } }));
         if (typeof options.onChanged === 'function') options.onChanged(updated);
       }).catch(function (error) {
-        window.alert(error && error.message ? error.message : (archiving ? 'Não foi possível arquivar o anúncio.' : (reactivate ? 'Não foi possível reativar o anúncio.' : 'Não foi possível desativar o anúncio.')));
+        window.DokeDialog.alert(error && error.message ? error.message : (archiving ? 'Não foi possível arquivar o anúncio.' : (reactivate ? 'Não foi possível reativar o anúncio.' : 'Não foi possível desativar o anúncio.')));
         button.disabled = false;
         button.textContent = archiving ? 'Arquivar anúncio' : (reactivate ? 'Reativar anúncio' : 'Desativar anúncio');
+      });
       });
     });
 
