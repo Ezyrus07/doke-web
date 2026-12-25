@@ -147,7 +147,9 @@
 
   document.addEventListener('click', (event) => {
     const detailTrigger = event.target.closest('[data-lightbox-open]');
-    if (detailTrigger && event.target.closest('button:disabled')) return;
+    // Coração, compartilhar e setas ficam sobre a foto: têm ação própria e não abrem a tela cheia.
+    const control = event.target.closest('button, a');
+    if (detailTrigger && control && control !== detailTrigger && detailTrigger.contains(control)) return;
     if (detailTrigger) {
       const gallery = galleryItems(detailTrigger);
       if (gallery.length) {

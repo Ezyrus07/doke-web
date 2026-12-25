@@ -308,8 +308,7 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   // Sem sessão não há o que criar nem em que entrar: o servidor também recusa, aqui só explicamos.
   const requireViewer = (form) => {
     if (state.viewer) return true;
-    const message = 'Entre na sua conta para participar de comunidades.';
-    if (form) setFeedback(form, message, 'error'); else toast(message);
+    window.DokeDialog?.askLogin('Entre na sua conta para participar de comunidades.');
     return false;
   };
 

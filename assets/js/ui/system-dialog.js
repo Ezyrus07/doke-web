@@ -135,6 +135,12 @@
     alert: function (message, options) { return schedule(Object.assign({}, options || {}, { type: 'alert', message: message })); },
     confirm: function (message, options) { return schedule(Object.assign({}, options || {}, { type: 'confirm', message: message })); },
     prompt: function (message, defaultValue, options) { return schedule(Object.assign({}, options || {}, { type: 'prompt', message: message, defaultValue: defaultValue })); },
+    // Ação que só funciona com conta: explica e oferece o caminho, voltando para a mesma tela.
+    askLogin: function (message) {
+      return window.DokeDialog.confirm(message, { title: 'Entre na sua conta', confirmText: 'Entrar' }).then(function (accepted) {
+        if (accepted) window.location.assign('auth/login.html?next=' + encodeURIComponent(window.location.pathname + window.location.search));
+      });
+    },
     close: function () { if (active) active.close(); }
   };
 })();

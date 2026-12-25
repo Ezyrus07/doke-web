@@ -99,7 +99,7 @@
       detail: { serviceId: serviceId, returnUrl: root.location.href }
     }));
     if (root.location && typeof root.location.assign === 'function') {
-      root.location.assign('auth/login.html?next=' + encodeURIComponent(root.location.href));
+      root.location.assign('auth/login.html?next=' + encodeURIComponent(root.location.pathname + root.location.search));
     }
   }
 

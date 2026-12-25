@@ -174,7 +174,7 @@
     var returnUrl = root.location && root.location.href ? root.location.href : '';
     dispatch('doke:service-favorite-auth-required', { serviceId: serviceId, returnUrl: returnUrl });
     if (root.location && typeof root.location.assign === 'function') {
-      root.location.assign('auth/login.html?next=' + encodeURIComponent(returnUrl));
+      root.location.assign('auth/login.html?next=' + encodeURIComponent(root.location.pathname + root.location.search));
     }
   }
 

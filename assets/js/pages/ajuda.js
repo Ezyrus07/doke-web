@@ -144,9 +144,17 @@
       ticketModal.close();
     };
 
+    // Sem conta o chamado não é aceito: avisa antes de a pessoa escrever tudo.
+    const needsLogin = async () => {
+      const api = window.DokeSupabase?.getClient?.();
+      if (!api || (await api.auth.getSession()).data?.session) return false;
+      window.DokeDialog?.askLogin('Entre na sua conta para falar com o suporte.');
+      return true;
+    };
+
     openTicketButtons.forEach((button) => {
-      button.addEventListener('click', () => {
-        if (!ticketModal || ticketModal.open) return;
+      button.addEventListener('click', async () => {
+        if (!ticketModal || ticketModal.open || await needsLogin() || ticketModal.open) return;
         lastTicketTrigger = button;
         restoreTicketDraft();
         window.DokeLiteSelect?.enhanceAll(ticketForm);
@@ -237,7 +245,7 @@
 
     listTicketButtons.forEach((button) => {
       button.addEventListener('click', async () => {
-        if (!supportExperience) return;
+        if (!supportExperience || await needsLogin()) return;
         button.disabled = true;
         button.setAttribute('aria-busy', 'true');
         try {

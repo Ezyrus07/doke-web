@@ -44,7 +44,7 @@
       button.removeAttribute('title');
       let saving = false;
       button.onclick = async () => {
-        if (!viewer) return toast('Entre na sua conta para seguir.');
+        if (!viewer) return root.DokeDialog?.askLogin('Entre na sua conta para seguir.');
         if (saving) return;
         saving = true;
         // Muda na hora e volta atrás se o servidor recusar; desativar o botão fazia ele piscar.

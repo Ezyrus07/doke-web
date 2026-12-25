@@ -919,6 +919,24 @@
     updateOwnerDashboard
   });
 
+  const shareAd = async (title) => {
+    const url = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      window.DokeDialog?.alert('Link do anúncio copiado.', { title: 'Compartilhar' });
+    } catch (error) {
+      // Quem fecha a janela de compartilhar não vê erro.
+      if (error?.name !== 'AbortError') window.DokeDialog?.alert(url, { title: 'Copie o link do anúncio' });
+    }
+  };
+  document.addEventListener('click', (event) => {
+    if (event.target.closest('[data-share-toggle]')) shareAd(lastHydratedService?.title || document.title);
+  });
+
   document.addEventListener('doke:detail-ad-data-ready', (event) => hydrateDetail(event.detail));
   document.addEventListener('doke:auth-session-change', () => {
     const root = document.querySelector('[data-detail-page-root]');

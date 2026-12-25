@@ -17,12 +17,12 @@
     },
     {
       key: 'service-favorites-controller',
-      src: 'assets/js/components/service-favorites-controller.js?v=20261224-textos-v1',
+      src: 'assets/js/components/service-favorites-controller.js?v=20261225-entrar-v3',
       ready: function () { return Boolean(Doke.serviceFavoritesController); }
     },
     {
       key: 'detail-ad-experience',
-      src: 'assets/js/pages/detail-ad-experience.js?v=20260728-search-a03-v1',
+      src: 'assets/js/pages/detail-ad-experience.js?v=20261225-entrar-v3',
       ready: function () { return Boolean(Doke.detailAdExperience); }
     }
   ];
