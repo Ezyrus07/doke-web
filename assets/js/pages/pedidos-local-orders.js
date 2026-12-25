@@ -525,15 +525,6 @@
     return '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-complete="' + escapeHtml(order.id) + '"' + (state.openCharge ? ' disabled title="Há uma cobrança em aberto"' : '') + '><span>' + (state.openCharge ? 'Cobrança em aberto' : 'Marcar como concluído') + '</span></button>' + help;
   }
 
-  // "Aguardando você": pedidos em que o próximo passo é de quem está olhando.
-  function needsViewer(status, professionalView, completion, completionStatus) {
-    if (status === 'pending' || status === 'accepted' || status === 'conversation') return professionalView;
-    if (status === 'quoted' || status === 'responded') return !professionalView;
-    if (status !== 'in_progress') return false;
-    var waitingClient = completionStatus === 'requested' || Boolean(completion && (completion.completion || completion.openCharge));
-    return professionalView ? !waitingClient : waitingClient;
-  }
-
   // Uma frase que diz o que acontece agora e quem precisa agir.
   function getNextStepText(status, professionalView, completion, completionStatus) {
     var pick = function (professional, client) { return professionalView ? professional : client; };
@@ -619,7 +610,7 @@
     var completion = normalizedOrderStatus === 'in_progress' ? getCompletionState(order) : null;
     var pathStep = disputePresentation ? -1 : getPathStep(normalizedOrderStatus, Boolean(completion && completion.completion));
     var cardValue = /\d/.test(String(order.budget || '')) ? escapeHtml(order.budget) : '';
-    var viewerTurn = !disputePresentation && needsViewer(normalizedOrderStatus, professionalView, completion, normalizeStatusToken(order.completionStatus || ''));
+    var viewerTurn = !disputePresentation && window.KontratOrderTurn(normalizedOrderStatus, professionalView, completion, normalizeStatusToken(order.completionStatus || ''));
     var nextStep = disputePresentation ? '' : getNextStepText(normalizedOrderStatus, professionalView, completion, normalizeStatusToken(order.completionStatus || ''));
     var dotClass = 'order-card__status-dot--' + getDisputeStatusClass(disputePresentation, order.status);
 

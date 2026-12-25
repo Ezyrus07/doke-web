@@ -893,7 +893,9 @@
 
 
 
-    root.dataset.activeFilter = 'all';
+    // O aviso do Início abre direto em "Aguardando você".
+    root.dataset.activeFilter = new URLSearchParams(window.location.search).get('filtro') === 'action' ? 'action' : 'all';
+    filterButtons.forEach((item) => item.classList.toggle('is-active', item.dataset.filter === root.dataset.activeFilter));
     syncSelectState();
     setAgendaExpanded(true);
     refreshOrdersSurface();
