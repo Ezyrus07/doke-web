@@ -23,11 +23,6 @@ section { display: grid; gap: 12px; }
 .t-small { font-size: var(--k-text-small); color: var(--color-text-soft); }
 .t-caption { font-size: var(--k-text-caption); color: var(--color-text-muted); }
 
-.btn { min-height: var(--k-touch); padding: 0 18px; border: 0; border-radius: var(--k-radius-pill); font: var(--k-bold) var(--k-text-body)/1 Poppins, system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
-.btn-primary { color: var(--color-white); background: linear-gradient(135deg, var(--color-primary), var(--color-primary-strong)); box-shadow: var(--k-shadow-raised); }
-.btn-secondary { color: var(--color-primary-strong); background: var(--color-white); border: var(--k-line); }
-.btn-text { color: var(--color-primary); background: transparent; padding: 0 8px; }
-.btn:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
 :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 
 .field { display: grid; gap: 6px; font-size: var(--k-text-label); font-weight: var(--k-semibold); color: var(--color-heading); }
@@ -128,6 +123,8 @@ section { display: grid; gap: 12px; }
 .tabs { display: flex; gap: 4px; overflow-x: auto; }
 .tabs a { display: inline-flex; align-items: center; min-height: var(--k-touch); padding: 0 16px; border-radius: var(--k-radius-pill); color: var(--color-text-muted); font-size: var(--k-text-small); font-weight: var(--k-bold); text-decoration: none; }
 .tabs a.is-active { background: var(--color-primary-soft); color: var(--color-primary-strong); }
+
+.skeleton { height: 14px; border-radius: var(--k-radius-pill); background: var(--color-primary-soft); }
 
 /* Barra de seleção, como no site (components/cards/selectable-card.css). */
 .selection-bar {

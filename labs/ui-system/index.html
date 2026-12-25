@@ -7,6 +7,7 @@
   <title>Kontrat: padrão visual</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap">
   <link rel="stylesheet" href="../../assets/css/core/tokens.css">
+  <link rel="stylesheet" href="../../assets/css/components/buttons.css">
   <link rel="stylesheet" href="../../assets/css/components/forms/form-controls.css">
   <link rel="stylesheet" href="../../assets/css/components/overlays/system-dialog.css">
   <link rel="stylesheet" href="../../assets/css/components/feedback/notification-event-toast.css">
@@ -41,10 +42,10 @@
     <h2>Botões</h2>
     <div class="card">
       <div class="row">
-        <button class="btn btn-primary" type="button">Aprovar serviço</button>
-        <button class="btn btn-secondary" type="button">Contestar</button>
-        <button class="btn btn-text" type="button">Ver detalhes</button>
-        <button class="btn btn-primary" type="button" disabled>Pagar</button>
+        <button class="doke-btn doke-btn--primary" type="button">Aprovar serviço</button>
+        <button class="doke-btn doke-btn--secondary" type="button">Contestar</button>
+        <button class="doke-btn doke-btn--ghost" type="button">Ver detalhes</button>
+        <button class="doke-btn doke-btn--primary" type="button" disabled>Pagar</button>
       </div>
       <p class="note">Um botão principal por cartão. Desativado sempre vem com o motivo escrito. No site é <code>doke-btn</code> com <code>--primary</code>, <code>--secondary</code> ou <code>--ghost</code>; a página não muda o canto nem a altura.</p>
     </div>
@@ -83,8 +84,8 @@
     <div class="card">
       <label class="field entry"><input type="email" placeholder="E-mail" aria-label="E-mail"></label>
       <div class="row">
-        <button class="btn btn-secondary" type="button" disabled>Apple (em breve)</button>
-        <button class="btn btn-secondary" type="button" disabled>Google (em breve)</button>
+        <button class="doke-btn doke-btn--secondary" type="button" disabled>Apple (em breve)</button>
+        <button class="doke-btn doke-btn--secondary" type="button" disabled>Google (em breve)</button>
       </div>
       <p class="note">Já aplicado no login e na recuperação de senha (azul) e em criar conta (verde): faixa com o título, formulário branco por cima e campos arredondados. O que ainda não existe fica desativado e escrito "em breve".</p>
     </div>
@@ -131,7 +132,7 @@
     <article class="card line">
       <span class="thumb" role="img" aria-label="Capa da comunidade"></span>
       <span><b>Reformas em Salvador</b><small>Criada por você · 12 membros</small></span>
-      <button class="btn btn-secondary" type="button">Abrir</button>
+      <button class="doke-btn doke-btn--secondary" type="button">Abrir</button>
     </article>
   </section>
 
@@ -148,8 +149,8 @@
         <li class="on">Pedido</li><li class="on">Proposta</li><li class="on">Pago</li><li class="on now" aria-current="step">Feito</li><li>Aprovado</li>
       </ol>
       <div class="row">
-        <button class="btn btn-primary" type="button">Aprovar serviço</button>
-        <button class="btn btn-secondary" type="button">Contestar</button>
+        <button class="doke-btn doke-btn--primary" type="button">Aprovar serviço</button>
+        <button class="doke-btn doke-btn--secondary" type="button">Contestar</button>
       </div>
     </article>
   </section>
@@ -169,7 +170,7 @@
     <div class="card empty">
       <h3>Você ainda não tem conversas</h3>
       <p class="t-small">Elas aparecem aqui quando um pedido é aceito.</p>
-      <button class="btn btn-secondary" type="button">Buscar serviços</button>
+      <button class="doke-btn doke-btn--secondary" type="button">Buscar serviços</button>
     </div>
   </section>
 
@@ -180,8 +181,8 @@
       <h3>Apagar certificado?</h3>
       <p class="t-small">O certificado e a foto saem do perfil.</p>
       <div class="row">
-        <button class="btn btn-secondary" type="button">Cancelar</button>
-        <button class="btn btn-primary" type="button">Apagar</button>
+        <button class="doke-btn doke-btn--secondary" type="button">Cancelar</button>
+        <button class="doke-btn doke-btn--primary" type="button">Apagar</button>
       </div>
     </div>
     <p class="note">No site: <code>DokeDialog.confirm(texto, { title, confirmText, danger })</code>. A caixa do navegador não é usada.</p>
@@ -192,7 +193,7 @@
     <p>Um cartão como os outros, sem vermelho nem contorno. Uma frase e um único botão, em destaque.</p>
     <div class="card empty">
       <h3>Não foi possível carregar os resultados.</h3>
-      <button class="btn btn-primary" type="button">Tentar novamente</button>
+      <button class="doke-btn doke-btn--primary" type="button">Tentar novamente</button>
     </div>
   </section>
 
@@ -264,7 +265,7 @@
     <div class="doke-system-dialog__surface" role="group" aria-label="Exemplo de confirmação">
       <header class="doke-system-dialog__header"><h3 class="doke-system-dialog__title">Cancelar este pedido?</h3><button class="icon-btn" type="button" aria-label="Fechar">×</button></header>
       <p class="doke-system-dialog__message">O profissional será avisado. Não dá para desfazer.</p>
-      <footer class="doke-system-dialog__actions"><button class="btn btn-secondary" type="button">Voltar</button><button class="btn btn-primary" type="button">Cancelar pedido</button></footer>
+      <footer class="doke-system-dialog__actions"><button class="doke-btn doke-btn--secondary" type="button">Voltar</button><button class="doke-btn doke-btn--primary" type="button">Cancelar pedido</button></footer>
     </div>
     <p class="note">Formulário</p>
     <div class="doke-system-dialog__surface doke-system-dialog__surface--wide" role="group" aria-label="Exemplo de formulário">
@@ -275,14 +276,14 @@
       </div>
         <label class="doke-system-dialog__field doke-field"><span>Interesses</span><input class="doke-input" type="text" value="" placeholder="Separe por vírgulas"></label>
       <p class="doke-system-dialog__message" data-state="error">Escreva pelo menos 10 letras sobre você.</p>
-      <footer class="doke-system-dialog__actions"><button class="btn btn-secondary" type="button">Cancelar</button><button class="btn btn-primary" type="button">Salvar alterações</button></footer>
+      <footer class="doke-system-dialog__actions"><button class="doke-btn doke-btn--secondary" type="button">Cancelar</button><button class="doke-btn doke-btn--primary" type="button">Salvar alterações</button></footer>
     </div>
     <p class="note">É a peça do site (<code>doke-system-dialog</code>). Título sem etiqueta em cima, fechar no canto, dois botões do mesmo tamanho; no celular também fica no meio da tela. Formulário usa a versão larga, com campos lado a lado.</p>
     <div class="doke-system-dialog__surface" role="group" aria-label="Exemplo de motivos prontos">
       <header class="doke-system-dialog__header"><h3 class="doke-system-dialog__title">Recusar proposta</h3><button class="icon-btn" type="button" aria-label="Fechar">×</button></header>
       <p class="doke-system-dialog__message">O profissional vai ver o motivo.</p>
-      <div class="doke-system-dialog__options"><button class="btn btn-secondary" type="button" aria-pressed="true">O valor está alto</button><button class="btn btn-secondary" type="button" aria-pressed="false">O prazo não serve</button><button class="btn btn-secondary" type="button" aria-pressed="false">Outro motivo</button></div>
-      <footer class="doke-system-dialog__actions"><button class="btn btn-secondary" type="button">Voltar</button><button class="btn btn-primary" type="button">Recusar</button></footer>
+      <div class="doke-system-dialog__options"><button class="doke-btn doke-btn--secondary" type="button" aria-pressed="true">O valor está alto</button><button class="doke-btn doke-btn--secondary" type="button" aria-pressed="false">O prazo não serve</button><button class="doke-btn doke-btn--secondary" type="button" aria-pressed="false">Outro motivo</button></div>
+      <footer class="doke-system-dialog__actions"><button class="doke-btn doke-btn--secondary" type="button">Voltar</button><button class="doke-btn doke-btn--primary" type="button">Recusar</button></footer>
     </div>
     <p class="note">Motivos prontos: um toque basta. O campo de escrever só aparece em “Outro motivo”.</p>
   </section>
@@ -293,8 +294,8 @@
       <div><p class="t-handle">@ana.limpezas</p><p class="t-small">Ana Souza · Salvador, BA</p></div>
       <p class="counts"><span><b>0</b> Seguidores</span><span><b>0</b> Seguindo</span><span><b>0</b> Trabalhos</span></p>
       <div class="row">
-        <button class="btn btn-primary" type="button">Solicitar orçamento</button>
-        <button class="btn btn-secondary" type="button" disabled>Seguir (em breve)</button>
+        <button class="doke-btn doke-btn--primary" type="button">Solicitar orçamento</button>
+        <button class="doke-btn doke-btn--secondary" type="button" disabled>Seguir (em breve)</button>
       </div>
       <nav class="tabs" aria-label="Exemplo de abas"><a class="is-active" href="#">Anúncios</a><a href="#">Avaliações</a><a href="#">Sobre</a></nav>
     </div>
@@ -306,7 +307,7 @@
     <div class="card empty">
       <h3>Nenhum Worker publicado</h3>
       <p class="t-small">Em breve. Os vídeos curtos aparecerão aqui.</p>
-      <button class="btn btn-secondary" type="button" disabled>Novo worker</button>
+      <button class="doke-btn doke-btn--secondary" type="button" disabled>Novo worker</button>
     </div>
     <p class="note">O que ainda vamos construir continua na tela, para não esquecer: botão desativado e o texto começa com "Em breve".</p>
   </section>
@@ -315,8 +316,8 @@
     <h2>Barra de seleção</h2>
     <div class="selection-bar" role="toolbar" aria-label="Seleção">
       <b>1 selecionado</b>
-      <button class="btn btn-secondary" type="button">Marcar todos</button>
-      <button class="btn btn-primary" type="button">Ver</button>
+      <button class="doke-btn doke-btn--secondary" type="button">Marcar todos</button>
+      <button class="doke-btn doke-btn--primary" type="button">Ver</button>
       <button class="icon-btn" type="button" aria-label="Fechar">×</button>
     </div>
     <p class="note">Fica embaixo, não empurra a lista e só mostra o que dá para fazer.</p>
@@ -346,6 +347,37 @@
         </div></article>
       </div>
     </div>
+  </section>
+
+  <section>
+    <h2>Carregando</h2>
+    <p>O esqueleto tem o mesmo desenho da tela pronta: mesmas colunas, mesmas larguras, mesma altura. Nada que comece escondido aparece nele, e nada pode pular quando o conteúdo chega.</p>
+    <div class="card" aria-hidden="true">
+      <span class="skeleton" style="width:30%"></span>
+      <span class="skeleton" style="width:70%"></span>
+      <span class="skeleton" style="width:55%"></span>
+    </div>
+    <p class="note">Aviso que só existe depois da resposta do servidor não ganha faixa no topo: ela pisca a cada carregamento.</p>
+  </section>
+
+  <section>
+    <h2>Pedido: horário e foto</h2>
+    <article class="card">
+      <span class="status wait">Aguardando você</span>
+      <p class="t-small">Sugerido: qui, 11/03, 09:30</p>
+      <div class="row">
+        <button class="doke-btn doke-btn--primary" type="button">Aceitar horário</button>
+        <button class="doke-btn doke-btn--secondary" type="button">Sugerir outro</button>
+      </div>
+    </article>
+    <article class="card">
+      <p class="t-small">O profissional quer mostrar a foto do serviço no portfólio.</p>
+      <div class="row">
+        <button class="doke-btn doke-btn--primary" type="button">Permitir foto</button>
+        <button class="doke-btn doke-btn--secondary" type="button">Não permitir</button>
+      </div>
+    </article>
+    <p class="note">Quem precisa responder vê "Aguardando você" e recebe o aviso no sino. Publicada, a foto leva o selo "Serviço feito pela Kontrat".</p>
   </section>
 
   <section>
