@@ -442,4 +442,5 @@ span.professional-showcase-card__avatar {
 
 /* Nome de usuário longo não estoura o cartão. */
 .professional-showcase-card__identity { min-width: 0; width: 100%; }
-.professional-showcase-card__name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Nome de usuário comprido quebra a linha em vez de sumir em reticências. */
+.professional-showcase-card__name { max-width: 100%; overflow-wrap: anywhere; }

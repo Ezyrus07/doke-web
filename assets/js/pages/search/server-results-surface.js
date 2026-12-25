@@ -1026,9 +1026,9 @@
       }
       if (context.description) {
         context.description.textContent = fallback
-          ? 'Nenhum anúncio correspondeu exatamente a "' + context.query + '". Veja outros serviços disponíveis no catálogo oficial.'
+          ? 'Nenhum anúncio correspondeu exatamente a "' + context.query + '". Veja outros serviços.'
           : state.items.length
-            ? (state.hasNext ? 'Resultados carregados do catálogo oficial. Há mais anúncios disponíveis.' : 'Resultados carregados do catálogo oficial.')
+            ? (state.hasNext ? 'Há mais anúncios disponíveis.' : '')
             : 'Tente uma palavra mais simples, como “pintor”, ou outra cidade.';
       }
       if (state.items.length) {

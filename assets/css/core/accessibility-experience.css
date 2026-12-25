@@ -44,8 +44,9 @@ html[data-doke-input-modality="keyboard"]
   scroll-margin-top: 16px;
 }
 
-/* O conteúdo principal só recebe foco para o atalho de teclado. No toque, o Safari
-   desenhava o anel dele em volta da página inteira: duas linhas azuis nas laterais. */
+/* O conteúdo principal e os títulos só recebem foco para atalho e leitor de tela. No toque, o Safari
+   desenhava o anel em volta da página inteira; no computador, uma caixa preta no título. */
+h1[tabindex="-1"]:focus:not([data-doke-focus-visible="true"]),
 [data-doke-main-landmark="canonical"]:focus:not([data-doke-focus-visible="true"]) {
   outline: none;
 }
