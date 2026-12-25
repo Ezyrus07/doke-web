@@ -1784,7 +1784,6 @@
    Corrige cards "Entrar por código" e "Comunidades em alta" que estavam com
    conteúdo colado na borda no mobile. Escopo local: comunidade.html mobile. */
 @media (max-width: 560px) {
-
   body[data-page="comunidade"].communities-page-shell .community-side-card__header {
     display: flex;
     align-items: center;
@@ -1926,7 +1925,6 @@
 }
 
 @media (max-width: 374px) {
-
   body[data-page="comunidade"].communities-page-shell .community-ranking-v2 li {
     grid-template-columns: 26px 38px minmax(0, 1fr);
     gap: 8px;
@@ -2500,8 +2498,6 @@ body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 :i
 /* Celular e tablet são de toque: Abrir e os botões dos cartões têm 44px de altura; no computador ficam com 36px. */
 @media (max-width: 1023px) {
   body[data-page="comunidade"].communities-page-shell .communities-discovery-v2 :is(.community-open-button, .community-card-v2__button).doke-btn {
-    min-block-size: 44px;
-    min-height: 44px;
   }
 }
 

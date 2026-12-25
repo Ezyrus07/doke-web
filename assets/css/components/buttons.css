@@ -4,10 +4,11 @@
   Pages may position buttons, but must not redefine their anatomy locally.
 */
 :root {
-  --doke-btn-height-sm: var(--btn-height-sm);
-  --doke-btn-height-md: var(--btn-height-md);
-  --doke-btn-height-lg: var(--btn-height-lg);
-  --doke-btn-radius: var(--btn-radius);
+  /* Padrão do laboratório (labs/ui-system): pílula, alvo de 44px, texto em negrito. */
+  --doke-btn-height-sm: var(--k-touch);
+  --doke-btn-height-md: var(--k-touch);
+  --doke-btn-height-lg: 52px;
+  --doke-btn-radius: var(--k-radius-pill);
   --doke-btn-radius-pill: var(--btn-radius-pill);
   --doke-btn-padding-x: var(--btn-padding-x-md);
   --doke-btn-gap: var(--btn-gap);
@@ -42,7 +43,8 @@
   color: var(--btn-text);
   box-shadow: var(--doke-flat-control-shadow);
   font: inherit;
-  font-weight: var(--control-font-weight);
+  font-size: var(--k-text-body);
+  font-weight: var(--k-bold);
   line-height: var(--control-line-height);
   text-align: center;
   text-decoration: none;
@@ -81,9 +83,9 @@
 }
 
 :is(.doke-btn--secondary, .doke-button--secondary) {
-  background: var(--doke-soft-button-bg-secondary);
-  border-color: transparent;
-  color: var(--color-secondary-strong);
+  border: var(--k-line);
+  background: var(--color-white);
+  color: var(--color-primary-strong);
   box-shadow: none;
 }
 
@@ -140,14 +142,12 @@
 :is(.doke-btn--sm, .doke-button--sm) {
   min-height: var(--doke-btn-height-sm);
   padding-inline: var(--btn-padding-x-sm);
-  border-radius: var(--btn-radius-sm);
-  font-size: var(--control-font-size-sm);
+  font-size: var(--k-text-small);
 }
 
 :is(.doke-btn--lg, .doke-button--lg) {
   min-height: var(--doke-btn-height-lg);
   padding-inline: var(--btn-padding-x-lg);
-  border-radius: var(--btn-radius-lg);
 }
 
 :is(.doke-btn--pill, .doke-button--pill) {
@@ -237,8 +237,7 @@
 }
 
 :is(.doke-btn--secondary, .doke-button--secondary):where(:not(:disabled, [aria-disabled="true"])):where(:hover, :focus-visible, [aria-expanded="true"]) {
-  border-color: transparent;
-  background: var(--doke-soft-button-bg-secondary-hover);
+  background: var(--color-primary-soft);
 }
 
 :is(.doke-btn--success, .doke-button--success) {

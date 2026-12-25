@@ -1195,9 +1195,7 @@ body[data-page="comunidade-interna"] .community-room-member-tools {
 }
 
 body[data-page="comunidade-interna"] .community-room-member-tools .doke-btn {
-  min-height: 38px;
   padding-inline: 14px;
-  border-radius: var(--radius-pill);
   font-size: 0.8rem;
   font-weight: 850;
 }
@@ -1629,7 +1627,6 @@ body[data-page="comunidade-interna"] .community-room-theme-presets {
 }
 
 body[data-page="comunidade-interna"] .community-room-theme-presets .doke-btn {
-  min-height: 34px;
   padding-inline: 12px;
   border: 1px solid rgba(24, 75, 118, 0.14);
   background: #fff;
@@ -1772,10 +1769,8 @@ body[data-page="comunidade-interna"] .community-room-message-menu .doke-btn {
   grid-column: 1 / -1;
   justify-content: flex-start;
   width: 100%;
-  min-height: 40px;
   padding: 0 12px;
   border: 1px solid transparent;
-  border-radius: 10px;
   background: transparent;
   color: #123b68;
   box-shadow: none;
@@ -1914,7 +1909,6 @@ body[data-page="comunidade-interna"] .community-room-settings__item.doke-btn {
   padding: 14px 16px;
   text-align: left;
   border: 1px solid rgba(24, 75, 118, 0.10);
-  border-radius: 18px;
   background: #fff;
 }
 
@@ -2168,7 +2162,6 @@ body[data-page="comunidade-interna"] .community-room-request-actions {
 
 body[data-page="comunidade-interna"] .community-room-request-actions .doke-btn {
   min-width: 96px;
-  min-height: 44px;
 }
 
 @media (max-width: 760px) {
@@ -3975,7 +3968,6 @@ body[data-page="comunidade-interna"] .community-event-form__heading {
 }
 
 body[data-page="comunidade-interna"] .community-event-form__heading .doke-btn {
-  min-height: 36px;
   padding-inline: 12px;
   border: 1px solid rgba(24, 75, 118, 0.12);
   background: #fff;
@@ -3992,7 +3984,7 @@ body[data-page="comunidade-interna"] .community-message-search-filters {
 body[data-page="comunidade-interna"] .community-message-search-filters label { display: grid; gap: 6px; color: #607795; font-size: .73rem; font-weight: 800; }
 body[data-page="comunidade-interna"] .community-message-search-filters :is(.doke-input, .doke-select) { min-height: 42px; border-radius: 11px; background: #f7fafc; font-size: .78rem; }
 body[data-page="comunidade-interna"] .community-message-search-filters__check { grid-template-columns: auto 1fr; align-items: center; min-height: 34px; }
-body[data-page="comunidade-interna"] .community-message-search-filters > .doke-btn { min-height: 38px; border: 1px solid rgba(24, 75, 118, 0.10); border-radius: 11px; }
+body[data-page="comunidade-interna"] .community-message-search-filters > .doke-btn { border: 1px solid rgba(24, 75, 118, 0.10); }
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
@@ -4180,7 +4172,6 @@ body[data-page="comunidade-interna"] .community-room-layout > .community-room-pa
 }
 
 @media (max-width: 700px) {
-
   body[data-page="comunidade-interna"] .community-events-panel :is(
     .community-events-summary,
     .community-event-calendar,

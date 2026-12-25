@@ -83,7 +83,6 @@ body[data-page="carteira"] .wallet-empty-state--bank > p {
 }
 
 body[data-page="carteira"] .wallet-bank-add-btn {
-  min-height: var(--doke-control-height-md, 46px);
   margin-top: var(--doke-space-2, 8px);
   padding-inline: var(--doke-space-4, 16px);
   background: var(--doke-primary, #2a5f90);
@@ -231,7 +230,6 @@ body[data-page="carteira"] :is(.wallet-bank-panel, .wallet-receivables-panel) {
 }
 
 @media (max-width: 900px) {
-
   body[data-page="carteira"] .wallet-bank-panel,
   body[data-page="carteira"] .wallet-receivables-panel {
     box-shadow: none;
