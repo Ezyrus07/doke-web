@@ -1,4 +1,5 @@
 const authService = window.DokeAuth || null;
+const PENDING_EMAIL_KEY = "kontrat:confirm-email";
 
 document.querySelectorAll("[data-toggle-password]").forEach((button) => {
   button.addEventListener("click", () => {
@@ -205,6 +206,13 @@ if (authService && loginForm) {
       setFeedback(feedback, "success", user.reactivated ? 'Sua conta foi reativada. Redirecionando...' : `Acesso liberado. Bem-vindo, ${user.name}. Redirecionando...`);
       redirectAfterAuth();
     } catch (error) {
+      if (error.code === "email_not_confirmed") {
+        // Falta só confirmar: leva à etapa. O e-mail vai pela sessão, não pelo endereço.
+        redirecting = true;
+        window.sessionStorage.setItem(PENDING_EMAIL_KEY, login);
+        window.location.assign("cadastro.html?etapa=confirmar");
+        return;
+      }
       setFeedback(feedback, "error", error.message);
     } finally {
       if (!redirecting) setButtonLoading(submitButton, false, "Entrar");
@@ -286,6 +294,11 @@ function showConfirmationStep(email) {
   confirmationStep.hidden = false;
   window.scrollTo(0, 0);
 }
+
+// Quem tentou entrar sem confirmar chega direto nesta etapa.
+const pendingEmail = new URLSearchParams(window.location.search).get("etapa") === "confirmar"
+  && window.sessionStorage.getItem(PENDING_EMAIL_KEY);
+if (confirmationStep && pendingEmail) showConfirmationStep(pendingEmail);
 
 const resendButton = confirmationStep?.querySelector("[data-confirmation-resend]");
 resendButton?.addEventListener("click", async () => {
