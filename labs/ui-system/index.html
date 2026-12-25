@@ -46,7 +46,7 @@
         <button class="btn btn-text" type="button">Ver detalhes</button>
         <button class="btn btn-primary" type="button" disabled>Pagar</button>
       </div>
-      <p class="note">Um botão principal por cartão. Desativado sempre vem com o motivo escrito.</p>
+      <p class="note">Um botão principal por cartão. Desativado sempre vem com o motivo escrito. No site é <code>doke-btn</code> com <code>--primary</code>, <code>--secondary</code> ou <code>--ghost</code>; a página não muda o canto nem a altura.</p>
     </div>
   </section>
 
@@ -170,6 +170,29 @@
       <h3>Você ainda não tem conversas</h3>
       <p class="t-small">Elas aparecem aqui quando um pedido é aceito.</p>
       <button class="btn btn-secondary" type="button">Buscar serviços</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Janela de confirmação</h2>
+    <p>O título é a pergunta e o botão diz o que vai acontecer (Apagar, Arquivar, Sair), nunca só "Confirmar" quando dá para ser claro. Ação que apaga algo fica em vermelho suave.</p>
+    <div class="card modal">
+      <h3>Apagar certificado?</h3>
+      <p class="t-small">O certificado e a foto saem do perfil.</p>
+      <div class="row">
+        <button class="btn btn-secondary" type="button">Cancelar</button>
+        <button class="btn btn-primary" type="button">Apagar</button>
+      </div>
+    </div>
+    <p class="note">No site: <code>DokeDialog.confirm(texto, { title, confirmText, danger })</code>. A caixa do navegador não é usada.</p>
+  </section>
+
+  <section>
+    <h2>Tela de erro</h2>
+    <p>Um cartão como os outros, sem vermelho nem contorno. Uma frase e um único botão, em destaque.</p>
+    <div class="card empty">
+      <h3>Não foi possível carregar os resultados.</h3>
+      <button class="btn btn-primary" type="button">Tentar novamente</button>
     </div>
   </section>
 

@@ -976,7 +976,7 @@
           ? 'Nenhum anúncio correspondeu exatamente a "' + context.query + '". Veja outros serviços disponíveis no catálogo oficial.'
           : state.items.length
             ? (state.hasNext ? 'Resultados carregados do catálogo oficial. Há mais anúncios disponíveis.' : 'Resultados carregados do catálogo oficial.')
-            : 'Nenhum anúncio aprovado corresponde a esta busca.';
+            : 'Tente uma palavra mais simples, como “pintor”, ou outra cidade.';
       }
       if (state.items.length) {
         if (context.inlineEmpty) context.inlineEmpty.hidden = true;
