@@ -1,5 +1,22 @@
-# Falhas conhecidas em 2026-12-24. Quase todas são contratos antigos de visual e texto.
+# Falhas conhecidas, revistas em 2026-12-25. O runner ignora as linhas com #.
 # Ao consertar ou aposentar um teste, remova a linha.
+
+# Precisam de banco, credencial ou relatório que não existe neste computador.
+test-msg-command-http-runtime.js
+test-msg-http-jwt-postgrest.mjs
+test-msg-staging-history-no-go.js
+test-msg-storage-api-native.mjs
+test-ord-001-a07b-staging-migration-readiness.js
+test-ord-001-a07c-staging-migration-readiness.js
+test-order-completion-postgres.js
+test-responsive-contract.js
+test-ux-resp-debt-002-help-rail-parity.js
+test-ux-resp-debt-003-shared-location-pill.js
+test-ux-resp-debt-004-internal-tablet-parity.js
+test-ux-resp-debt-005-contextual-tablet-header.js
+test-ux-resp-debt-011-profile-header-parity-retirement.js
+
+# Conferem o desenho ou o código antigo. Aposentar depende de decisão do dono.
 test-auth-canonical-session-runtime.js
 test-community-listing-recovery-browser.js
 test-component-consistency-contract.js
@@ -11,13 +28,6 @@ test-header-rail-contract.js
 test-home-service-render-before-reveal-contract.js
 test-internal-rail-alignment-contract.js
 test-loader-taxonomy-consolidation-contract.js
-test-msg-command-http-runtime.js
-test-msg-http-jwt-postgrest.mjs
-test-msg-staging-history-no-go.js
-test-msg-storage-api-native.mjs
-test-ord-001-a07b-staging-migration-readiness.js
-test-ord-001-a07c-staging-migration-readiness.js
-test-order-completion-postgres.js
 test-professional-access-navigation-contract.js
 test-professional-access-navigation-transition-contract.js
 test-professional-application-contract.js
@@ -26,7 +36,6 @@ test-professional-identity-verification-visual.js
 test-professional-profile-loop-guard-contract.js
 test-professional-profile-setup-contract.js
 test-profile-family-contract.js
-test-responsive-contract.js
 test-results-header-rail-contract.js
 test-shared-page-hydration-visual.js
 test-transition-system-freeze.js
@@ -35,8 +44,3 @@ test-ux-home-001-index-controller.js
 test-ux-home-002-browser-contract.js
 test-ux-home-003-integration-contract.js
 test-ux-notif-001-surface-contract.js
-test-ux-resp-debt-002-help-rail-parity.js
-test-ux-resp-debt-003-shared-location-pill.js
-test-ux-resp-debt-004-internal-tablet-parity.js
-test-ux-resp-debt-005-contextual-tablet-header.js
-test-ux-resp-debt-011-profile-header-parity-retirement.js

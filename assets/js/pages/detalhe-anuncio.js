@@ -17,13 +17,14 @@
 
   const getReviewLabel = (service) => {
     const explicit = typeof service?.reviews === 'string' ? service.reviews.trim() : '';
-    if (explicit) return explicit;
+    if (explicit && !explicit.startsWith('0 ')) return explicit;
 
     const count = firstCount(
       service?.reviewCount,
       service?.reviewsCount,
       Array.isArray(service?.reviews) ? service.reviews.length : 0
     );
+    if (!count) return 'Sem avaliações ainda';
     return `${formatCount(count)} ${count === 1 ? 'avaliação' : 'avaliações'}`;
   };
 
@@ -283,8 +284,11 @@
   };
 
   const splitItems = (value) => {
-    if (Array.isArray(value)) return value.map((item) => String(item || '').trim()).filter(Boolean);
-    return String(value || '').split(/\n|;|,/).map((item) => item.trim()).filter(Boolean);
+    const text = String(value || '');
+    // Uma linha por item; sem linhas, vírgula ou ponto e vírgula fora de parênteses.
+    const parts = Array.isArray(value) ? value : text.split(text.includes('\n') ? '\n' : /[;,](?![^()]*\))/);
+    // A lista já tem o próprio marcador.
+    return parts.map((item) => String(item || '').replace(/^\s*[•*✓–-]+\s*/, '').trim()).filter(Boolean);
   };
 
   const WEEK = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
@@ -518,6 +522,11 @@
     setText(root, '[data-detail-decision-reviews]', getReviewLabel(service));
     setText(root, '[data-detail-decision-response]', responseLabel);
     setText(root, '[data-detail-decision-guarantee]', guaranteeLabel);
+    // Campo que o profissional não preencheu não ocupa espaço.
+    [['[data-detail-decision-response]', responseLabel], ['[data-detail-decision-guarantee]', guaranteeLabel]].forEach(([selector, value]) => {
+      const node = root.querySelector(selector);
+      if (node) node.closest('div').hidden = !isInformed(value);
+    });
 
     const primary = root.querySelector('[data-budget-cta]');
     if (primary) primary.dataset.budgetCta = '';
@@ -556,7 +565,8 @@
     setText(root, '.provider-card__identity p', service.verified ? 'Profissional verificado' : 'Profissional Kontrat');
 
     const summaryBox = root.querySelector('.provider-card__summary');
-    if (summaryBox) summaryBox.hidden = !service.reviews && !Number(service.reviewsCount);
+    // Sem avaliação, o cartão fica só com o nome.
+    if (summaryBox) summaryBox.hidden = !firstCount(service.reviewsCount || service.reviewCount || parseInt(service.reviews, 10));
     const summary = root.querySelectorAll('.provider-card__summary .provider-card__stat');
     if (summary[0]) summary[0].textContent = `${formatRating(service.rating)} avaliação`;
     if (summary[1]) summary[1].textContent = service.reviews || `${service.reviewsCount || 0} avaliações`;

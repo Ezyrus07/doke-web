@@ -402,6 +402,11 @@ body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:is(
   gap: 2px;
 }
 
+/* Mantém os parágrafos e listas como o profissional escreveu. */
+.detail-section--description {
+  --detail-text-wrap: pre-line;
+}
+
 .detail-section__header--row {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
@@ -3730,7 +3735,7 @@ body[data-page="detalhe-anuncio"] :is(
   .location-card p
 ) {
   max-width: 100%;
-  white-space: normal;
+  white-space: var(--detail-text-wrap, normal);
   overflow-wrap: anywhere;
   word-break: break-word;
 }

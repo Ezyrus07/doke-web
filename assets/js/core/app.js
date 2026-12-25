@@ -1062,7 +1062,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   "/comunidade.html": ["assets/js/components/chat-composer-tools.js?v=20261219-mais-v1", "assets/js/components/chat-dialog.js?v=20261219-editar-v1", "assets/js/components/chat-audio-player.js?v=20261213-audio-button-v1", "assets/js/components/media-lightbox.js?v=20261220-janela-v3", "assets/js/components/chat-message-menu.js?v=20261219-menu-reagir-v1", "assets/js/pages/comunidade.js?v=20261225-padrao-v4"],
   "/comunidade-interna.html": ["assets/js/pages/comunidade-interna.js?v=20261227-vazio-v1"],
   "/perfil.html": ["assets/js/controllers/perfil-controller.js"],
-  "/detalhe-anuncio.html": ["assets/js/pages/detalhe-anuncio.js?v=20261220-anuncio-v1"],
+  "/detalhe-anuncio.html": ["assets/js/pages/detalhe-anuncio.js?v=20261225-anuncio-v3"],
   "/orcamento.html": ["assets/js/pages/orcamento.js?v=20261220-autosave-v1"],
   "/tornar-profissional.html": ["assets/js/pages/tornar-profissional.js?v=20261214-marca-v2"],
   "/verificacao-profissional.html": ["assets/js/pages/verificacao-profissional.js?v=20261217-varredura-v1"]
