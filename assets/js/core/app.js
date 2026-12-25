@@ -1055,7 +1055,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   "/mensagens.html": ["assets/js/components/chat-composer-tools.js?v=20261219-mais-v1", "assets/js/pages/mensagens.js?v=20261225-padrao-v6"],
   "/notificacoes.html": ["assets/js/pages/notificacoes.js"],
   "/novidades.html": ["assets/js/components/platform-news.js?v=20261219-novidades-v1", "assets/js/pages/novidades.js?v=20261219-novidades-v1"],
-  "/ajuda.html": ["assets/js/ui/system-dialog.js?v=20261223-conversa-v1", "assets/js/components/support-tickets.js?v=20261219-aviso-v1", "assets/js/pages/ajuda.js?v=20261219-ajuda-v3"],
+  "/ajuda.html": ["assets/js/ui/system-dialog.js?v=20261223-conversa-v1", "assets/js/components/support-tickets.js?v=20261219-aviso-v1", "assets/js/pages/ajuda.js?v=20261227-conta-v1"],
   "/carteira.html": ["assets/js/pages/carteira.js?v=20261224-textos-v1"],
   "/admin.html": ["assets/js/ui/admin-view-tabs.js?v=20261219-abas-v1", "assets/js/ui/system-dialog.js?v=20261223-conversa-v1", "assets/js/pages/admin-publication-reports.js?v=20261219-abas-v1", "assets/js/components/support-tickets.js?v=20261219-aviso-v1", "assets/js/pages/admin-support-tickets.js?v=20261219-aviso-v1", "assets/js/pages/admin.js?v=20261223-avaliacao-v1", "assets/js/components/doke-lite-select.js?v=20261219-avisos-v2", "assets/js/components/platform-news.js?v=20261219-novidades-v1", "assets/js/pages/admin-news.js?v=20261225-padrao-v3", "assets/js/components/media-lightbox.js?v=20261220-janela-v3", "assets/js/pages/admin-certificates.js?v=20261225-padrao-v3"],
   "/admin-pedidos-operacao.html": ["assets/js/repositories/order-event-operations-repository.js", "assets/js/ui/admin-view-tabs.js?v=20261219-abas-v1", "assets/js/pages/admin-order-operations.js?v=20261214-marca-v2"],

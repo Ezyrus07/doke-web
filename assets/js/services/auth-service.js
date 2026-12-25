@@ -215,9 +215,11 @@
       catch (error) { throw mapLoginError(error); }
       const { data, error } = response;
       if (error) throw mapLoginError(error);
+      // Entrar de novo desfaz a desativação feita pela própria pessoa; nas outras contas não muda nada.
+      const reactivation = await client.rpc?.('reactivate_my_account').then((result) => result?.data, () => null);
       const stored = setSupabaseSession(data.session, remember);
       updateAccountSurfaces();
-      return stored.user;
+      return reactivation?.reactivated ? { ...stored.user, reactivated: true } : stored.user;
     }
     throw new Error('Autenticação real indisponível. O login local/demo está desativado.');
   };

@@ -367,9 +367,13 @@
                       </div>
                       <p data-settings-searchable-feedback role="status" aria-live="polite"></p>
                     </section>
+                    <div class="settings-list-item">
+                      <div><h2>Desativar conta</h2><p>Dar um tempo: sai do ar e volta quando você entrar de novo.</p></div>
+                      <button class="settings-action doke-btn doke-btn--tonal" type="button" data-account-closure="deactivate">Desativar</button>
+                    </div>
                     <section class="settings-danger-zone" aria-labelledby="settings-danger-title">
-                      <div><h2 id="settings-danger-title">Exclusão da conta</h2><p>Peça por um chamado: a equipe confirma com você antes de excluir.</p></div>
-                      <a class="settings-action settings-action--secondary doke-btn doke-btn--tonal" href="ajuda.html?pedido=excluir-conta">Pedir exclusão</a>
+                      <div><h2 id="settings-danger-title">Excluir conta</h2><p>Apaga seu perfil para sempre.</p></div>
+                      <button class="settings-action doke-btn doke-btn--danger" type="button" data-account-closure="delete">Excluir conta</button>
                     </section>
                   </div>
                 </article>
@@ -388,7 +392,7 @@
 
     <script src="assets/js/core/navigation-registry.js?v=20261220-menu-v1" defer></script>
     <script src="assets/js/core/navigation-lifecycle.js?v=20261215-admin-workspace-v1" defer></script>
-    <script src="assets/js/core/app.js?v=20261225-padrao-v6" defer></script>
+    <script src="assets/js/core/app.js?v=20261227-conta-v1" defer></script>
     <script src="assets/js/components/support-tickets.js?v=20261219-aviso-v1" defer></script>
     <script src="assets/js/components/operational-event-toast.js?v=20261223-avisos-v2" defer></script>
     <script src="assets/js/core/page-hydration.js?v=20261225-padrao-v4" defer></script>
@@ -402,7 +406,7 @@
     <script src="assets/js/state/state-contracts.js?v=20260512-state-contracts-v1" defer></script>
     <script src="assets/js/core/permissions.js?v=20260501-auth-session-v1" defer></script>
     <script src="assets/js/core/session.js?v=20261224-sessao-v1" defer></script>
-    <script src="assets/js/services/auth-service.js?v=20261224-cadastro-v1" defer></script>
+    <script src="assets/js/services/auth-service.js?v=20261227-conta-v1" defer></script>
     <script src="assets/js/services/account-access-service.js?v=20260719-auth-fast-guard-v1" defer></script>
     <script src="assets/js/services/mock-data-service.js?v=20260501-stage31-domain-services" defer></script>
     <script src="assets/js/repositories/users-repository.js?v=20261220-home-v1" defer></script>
@@ -412,6 +416,7 @@
     <script src="assets/js/core/account-storage.js?v=20260804-ux-priv-001-v1" defer></script>
     <script src="assets/js/core/notification-delivery.js?v=20260809-ux-notif-007-v1" defer></script>
     <script src="assets/js/components/doke-lite-select.js?v=20261219-avisos-v2" defer></script>
+    <script src="assets/js/pages/account-closure.js?v=20261227-conta-v1" defer></script>
     <script src="assets/js/pages/configuracoes.js?v=20261224-textos-v1" defer></script>
     <script src="assets/js/services/search-service.js?v=20261224-textos-v1" defer></script>
     <script src="assets/js/services/order-service.js?v=20261224-textos-v1" defer></script>

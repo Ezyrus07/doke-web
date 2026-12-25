@@ -202,7 +202,7 @@ if (authService && loginForm) {
       document.dispatchEvent(new CustomEvent("doke:auth-login-success", { detail: { user } }));
       redirecting = true;
       setButtonLoading(submitButton, true, "Redirecionando...");
-      setFeedback(feedback, "success", `Acesso liberado. Bem-vindo, ${user.name}. Redirecionando...`);
+      setFeedback(feedback, "success", user.reactivated ? 'Sua conta foi reativada. Redirecionando...' : `Acesso liberado. Bem-vindo, ${user.name}. Redirecionando...`);
       redirectAfterAuth();
     } catch (error) {
       setFeedback(feedback, "error", error.message);
