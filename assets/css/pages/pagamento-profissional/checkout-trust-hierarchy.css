@@ -638,14 +638,13 @@ body[data-page="pagamento-profissional"] .payment-finish-badges {
 
 /* Context states remain operational, not decorative. */
 body[data-page="pagamento-profissional"] .payment-context-state {
-  border: 1px solid var(--pay-border);
+  border: 0;
   border-radius: 18px;
   background: #fff;
   box-shadow: var(--doke-surface-shadow);
 }
 
 body[data-page="pagamento-profissional"] .payment-context-state--error {
-  border-color: var(--doke-state-danger-border-soft);
   background: var(--doke-state-danger-bg-muted);
 }
 
