@@ -83,6 +83,7 @@
     }
     const result = await api.from(table).insert({
       id: draft.id, professional_id: ownerId, description: draft.description,
+      ...(draft.orderId && { order_id: draft.orderId }),
       ...(draft.video
         ? { has_video: true, video_frame: draft.videoFrame }
         : files.length > 1 && { photo_count: files.length, before_after: Boolean(draft.beforeAfter) && files.length === 2 })

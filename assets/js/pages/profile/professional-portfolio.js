@@ -57,6 +57,8 @@
       cover.append(element('span', 'profile-portfolio-post__badge',
         post.before_after ? 'Antes e depois' : post.photos.length + ' fotos'));
     }
+    // Foto de um pedido concluído, autorizada pelo cliente.
+    if (post.order_id) cover.append(element('span', 'profile-portfolio-post__badge', 'Serviço feito pela Kontrat'));
     cover.addEventListener('click', () => root.DokePublicationModal.open(post, { ownerId: post.professional_id, trigger: cover }));
     const info = element('div', 'profile-portfolio-post__info');
     info.append(element('p', 'profile-portfolio-post__text', post.description));

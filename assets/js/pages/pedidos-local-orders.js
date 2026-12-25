@@ -613,6 +613,10 @@
     var viewerTurn = !disputePresentation && window.KontratOrderTurn(normalizedOrderStatus, professionalView, completion, normalizeStatusToken(order.completionStatus || ''));
     var nextStep = disputePresentation ? '' : getNextStepText(normalizedOrderStatus, professionalView, completion, normalizeStatusToken(order.completionStatus || ''));
     var dotClass = 'order-card__status-dot--' + getDisputeStatusClass(disputePresentation, order.status);
+    var showcase = window.KontratOrderShowcase && !disputePresentation && normalizedOrderStatus === 'completed'
+      ? window.KontratOrderShowcase.view(window.KontratOrderShowcase.get(order.remoteId || order.id), escapeHtml(order.remoteId || order.id), professionalView) : null;
+    if (showcase && showcase.note) nextStep = showcase.note;
+    if (showcase && showcase.waitingViewer) viewerTurn = true;
     // Dia e hora: só em pedido pago e ainda não entregue.
     var visitOpen = window.KontratOrderVisit && !disputePresentation && normalizedOrderStatus === 'in_progress'
       && !(completion && completion.completion) && normalizeStatusToken(order.completionStatus || '') !== 'requested';
@@ -635,7 +639,8 @@
           canApproveProposal ? '<button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-open="chat"><span>Pagar proposta</span></button>' : '',
           canRejectProposal ? '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-reject-proposal="' + id + '"><span>Recusar</span></button>' : '',
           visit ? window.KontratOrderVisit.actions(escapeHtml(order.remoteId || order.id), visit) : '',
-          renderCompletionAction(order, professionalView)
+          renderCompletionAction(order, professionalView),
+          showcase ? showcase.actions : ''
         ].join('')) +
       '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-open="details"><span>Ver detalhes</span></button>';
 
@@ -1337,6 +1342,7 @@
   });
   document.addEventListener('doke:order-created', function () { scheduleRender({ force: true }); });
   document.addEventListener('kontrat:order-visit-changed', function () { scheduleRender({ force: true }); });
+  document.addEventListener('kontrat:order-showcase-changed', function () { scheduleRender({ force: true }); });
   document.addEventListener('doke:order-status-changed', function () { scheduleRender({ force: true }); });
   document.addEventListener('doke:orders-experience-updated', function () { scheduleRender(); });
   document.addEventListener('doke:wallet-receivable-created', function () { scheduleRender({ force: true }); });

@@ -22,7 +22,10 @@
       results.forEach((result) => { if (result.error) throw result.error; });
       [completions, charges, visits] = results.map((result) => result.data.map((row) => row.order_id));
     }
-    return orders.data.filter((order) => visits.includes(order.id) || window.KontratOrderTurn(
+    // Pedido de foto para o portfólio, esperando a resposta do cliente.
+    const photos = await client.from('portfolio_consents').select('order_id').eq('client_id', user.id).eq('status', 'requested');
+    if (photos.error) throw photos.error;
+    return photos.data.length + orders.data.filter((order) => visits.includes(order.id) || window.KontratOrderTurn(
       ALIAS[order.status] || order.status,
       user.role === 'professional' && order.professional_id === user.id,
       { completion: completions.includes(order.id), openCharge: charges.includes(order.id) },

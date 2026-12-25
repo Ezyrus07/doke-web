@@ -1043,7 +1043,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
     "assets/js/pages/home.js?v=20261227-inicio-v1",
     "assets/js/core/order-turn.js?v=20261227-vez-v1",
-    "assets/js/pages/home-order-turn.js?v=20261227-hora-v1"
+    "assets/js/pages/home-order-turn.js?v=20261227-foto-v1"
   ],
   "/resultados.html": [
     "assets/js/pages/search-data.js?v=20261224-toque-v1",
