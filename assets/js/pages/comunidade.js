@@ -55,6 +55,16 @@ window.DokeInitCommunity = function DokeInitCommunity() {
   const escapeHtml = (value) => String(value ?? '')
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
   // Não há toast global nesta página: avisos aparecem na própria sala ou num aviso padrão do sistema.
+  // Quem vem de um link sem acesso cai aqui: diz o motivo uma vez e limpa o endereço.
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('communityAccess')) {
+    const message = params.get('communityAccess') === 'missing'
+      ? 'Essa comunidade não está mais disponível.'
+      : 'Você não tem acesso a essa comunidade.';
+    window.history.replaceState(window.history.state, '', window.location.pathname);
+    window.DokeDialog?.alert(message, { title: 'Comunidades' });
+  }
+
   const toast = (message) => {
     if (roomView && !roomView.hidden) { setRoomFeedback(message); return; }
     window.DokeDialog?.alert?.(message, { title: 'Comunidades' });

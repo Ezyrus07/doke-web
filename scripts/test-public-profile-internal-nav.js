@@ -195,7 +195,7 @@ const settle = async (page) => {
     await visit('index.html');
     const missing = await visit('perfil.html?id=' + id(9));
     assert.equal(missing.samePage, true);
-    assert(/Nenhum dado de perfil|Não foi possível/.test(await page.locator('[data-state-boundary="perfil"]').innerText()), 'avisa que não há perfil');
+    assert(/Perfil não encontrado|Não foi possível/.test(await page.locator('[data-state-boundary="perfil"]').innerText()), 'avisa que não há perfil');
     await visit('index.html');
     await visit('perfil.html?id=' + A);
     assert.equal(await visibleText(page), direct.a, 'depois do aviso, o perfil abre certo');

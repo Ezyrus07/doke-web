@@ -189,13 +189,14 @@ function createRuntime(options = {}) {
 
   // Busca vazia: o problema descrito leva à categoria.
   const nothing = { items: [], page: { pageSize: 12, hasNext: false, nextCursor: null } };
-  for (const [query, label] of [['Torneira pingando', 'Ver serviços de Encanador'], ['Tomada não funciona', 'Ver serviços de Eletricista'], ['abacaxi', 'Explorar serviços com estes filtros']]) {
+  for (const [query, label] of [['Torneira pingando', 'Ver serviços de Encanador'], ['Tomada não funciona', 'Ver serviços de Eletricista'], ['abacaxi', 'Explorar serviços'], ['abacaxi', 'Explorar serviços com estes filtros']]) {
+    const filtered = label.endsWith('filtros');
     const empty = createRuntime({ responses: [nothing, nothing, nothing] });
     const link = element('explore');
     empty.resultContext.query = query;
     const parts = { '[data-results-explore]': link, '[data-results-empty-title]': element('title'), '[data-results-empty-text]': element('text'), '[data-results-empty-reset]': element('reset') };
     parts['[data-results-empty-text]'].textContent = 'Tente ampliar a categoria.';
-    empty.resultContext.filters = { searchType: 'services', categories: [], minRating: 0, online: false };
+    empty.resultContext.filters = { searchType: 'services', categories: [], minRating: filtered ? 4 : 0, online: false };
     empty.resultContext.inlineEmpty.querySelector = (selector) => parts[selector] || null;
     await empty.context.Doke.searchResultsServerSurface.render(empty.resultContext);
     assert.strictEqual(link.textContent, label, query);
@@ -204,7 +205,11 @@ function createRuntime(options = {}) {
       assert.strictEqual(parts['[data-results-empty-text]'].textContent, 'Parece um serviço de Encanador.');
       assert.strictEqual(parts['[data-results-empty-reset]'].hidden, true);
     }
-    if (query === 'abacaxi') assert.strictEqual(parts['[data-results-empty-text]'].textContent, 'Tente ampliar a categoria.');
+    if (query === 'abacaxi') {
+      // Sem filtro, o texto não fala em filtros nem oferece limpá-los.
+      assert.strictEqual(parts['[data-results-empty-text]'].textContent, filtered ? 'Tente ampliar a categoria.' : 'Tente o nome do serviço, como pintura ou limpeza.');
+      assert.strictEqual(parts['[data-results-empty-reset]'].hidden, !filtered);
+    }
   }
 
   const failure = createRuntime({ fail: true });

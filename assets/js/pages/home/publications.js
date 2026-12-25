@@ -50,6 +50,7 @@
     try {
       const [post] = await load(1, id);
       if (post) root.DokePublicationModal?.open(post, { ownerId: post.professional_id });
+      else root.DokeDialog?.alert('Essa publicação não está mais disponível.', { title: 'Publicação' });
     } catch {
       openedLink = '';
     }

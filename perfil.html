@@ -120,7 +120,11 @@
 <main aria-busy="true" aria-labelledby="profile-title" class="page__content-inner container app-shell-page__workspace app-shell-page__workspace--clean profile-shell-content profile-page doke-page-shell doke-page-stack" data-state-boundary="perfil" data-state-scope="perfil" data-view-state="loading" id="doke-profile-rail-lock">
 <div aria-live="polite" class="doke-state-region" data-state-region="" data-state-scope="perfil" hidden="">
 <p class="doke-loading-state" data-state-loading="" hidden="">Carregando perfil...</p>
-<p class="doke-empty-state" data-state-empty="" hidden="">Nenhum dado de perfil encontrado.</p>
+<section class="doke-empty-state" data-state-empty="" hidden="">
+<strong class="doke-state__title">Perfil não encontrado</strong>
+<p class="doke-state__description">A conta pode ter sido removida ou o link está incompleto.</p>
+<a class="doke-btn doke-btn--secondary" href="resultados.html?type=users">Buscar profissionais</a>
+</section>
 <p class="doke-error-state" data-state-error="" hidden="">Não foi possível carregar o perfil.</p>
 </div>
 <section aria-hidden="true" aria-label="Carregando perfil profissional" class="doke-page-hydration-skeleton profile-loading-layout" data-profile-hydration-skeleton="" inert=""><section class="profile-skel-geom-profile-hero">
@@ -302,7 +306,7 @@
 <script defer="" src="assets/js/core/rollout-guard.js?v=20260501-stage32-runtime-flags"></script>
 <script src="assets/js/core/navigation-registry.js?v=20261220-menu-v1"></script>
 <script defer="" src="assets/js/core/navigation-lifecycle.js?v=20261215-admin-workspace-v1"></script>
-<script defer="" src="assets/js/core/app.js?v=20261225-entrar-v3"></script>
+<script defer="" src="assets/js/core/app.js?v=20261225-links-v2"></script>
 <script src="assets/js/components/support-tickets.js?v=20261219-aviso-v1" defer></script>
 <script defer="" src="assets/js/components/operational-event-toast.js?v=20261223-avisos-v2"></script>
 <script defer="" src="assets/js/core/page-hydration.js?v=20261225-padrao-v4"></script>
