@@ -232,10 +232,11 @@
   color: var(--state-description-color, var(--color-muted, #667085));
 }
 
+/* Erro é um cartão como os outros: sem caixa vermelha nem contorno colorido. */
 .doke-error-state:not([hidden]) {
-  color: var(--doke-state-danger-text-status, var(--color-danger, #b42318));
-  border-color: var(--doke-state-danger-border-soft, color-mix(in srgb, currentColor 18%, transparent));
-  background: var(--doke-state-danger-bg-muted, color-mix(in srgb, currentColor 6%, #fff));
+  color: var(--state-title-color);
+  border-color: transparent;
+  font-weight: var(--state-title-weight);
 }
 
 /* Author-level display rules must not override the native hidden contract. */

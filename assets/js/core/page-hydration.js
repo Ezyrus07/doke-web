@@ -343,7 +343,7 @@
       if (!node || node.querySelector('[data-page-hydration-retry]')) return;
       const retry = document.createElement('button');
       retry.type = 'button';
-      retry.className = 'doke-btn doke-btn--outline';
+      retry.className = 'doke-btn doke-btn--primary';
       retry.dataset.pageHydrationRetry = 'true';
       retry.textContent = 'Tentar novamente';
       retry.addEventListener('click', () => {
@@ -647,7 +647,7 @@
       if (!errorNode.querySelector('[data-page-hydration-retry]')) {
         const retry = document.createElement('button');
         retry.type = 'button';
-        retry.className = 'doke-btn doke-btn--outline';
+        retry.className = 'doke-btn doke-btn--primary';
         retry.dataset.pageHydrationRetry = 'true';
         retry.textContent = 'Tentar novamente';
         retry.addEventListener('click', () => {

@@ -592,7 +592,7 @@
     if (!note || !note.parentNode) return null;
     var button = document.createElement('button');
     button.type = 'button';
-    button.className = 'doke-btn doke-btn--secondary doke-search-retry';
+    button.className = 'doke-btn doke-btn--primary doke-search-retry';
     button.dataset.searchRetry = '';
     button.textContent = 'Tentar novamente';
     button.hidden = true;
