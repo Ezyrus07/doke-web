@@ -224,7 +224,6 @@ if (authService && signupForm) {
     const passwordInput = document.getElementById("senha-cadastro");
     const submitButton = signupForm.querySelector("[data-auth-submit]");
     const feedback = signupForm.querySelector("[data-auth-feedback]");
-    const confirmationPanel = signupForm.querySelector("[data-confirmation-panel]");
 
     const handle = usernameInput ? usernameInput.value.trim() : "";
     const name = nameInput ? nameInput.value.trim() : "";
@@ -260,11 +259,8 @@ if (authService && signupForm) {
       if (user.pendingConfirmation) {
         // O Supabase responde igual para e-mail novo e já cadastrado; o texto vale para os dois.
         feedback?.classList.add("is-hidden");
-        const target = confirmationPanel?.querySelector("[data-confirmation-email]");
-        if (target) target.textContent = email;
-        confirmationPanel?.classList.remove("is-hidden");
+        showConfirmationStep(email);
       } else {
-        confirmationPanel?.classList.add("is-hidden");
         setFeedback(feedback, "success", `Conta criada com sucesso. Bem-vindo, ${user.name}. Redirecionando...`);
         window.DokeHeaderProfileMount?.mount?.();
         document.dispatchEvent(new CustomEvent("doke:auth-login-success", { detail: { user } }));
@@ -280,12 +276,23 @@ if (authService && signupForm) {
 }
 
 
-const resendButton = signupForm?.querySelector("[data-confirmation-resend]");
+// Confirmar o e-mail é a etapa seguinte: o formulário sai da tela.
+const confirmationStep = document.querySelector("[data-confirmation-panel]");
+
+function showConfirmationStep(email) {
+  confirmationStep.querySelector("[data-confirmation-email]").textContent = email;
+  document.querySelector("[data-signup-title]").textContent = "Confirme seu e-mail";
+  signupForm.hidden = true;
+  confirmationStep.hidden = false;
+  window.scrollTo(0, 0);
+}
+
+const resendButton = confirmationStep?.querySelector("[data-confirmation-resend]");
 resendButton?.addEventListener("click", async () => {
-  const status = signupForm.querySelector("[data-confirmation-status]");
+  const status = confirmationStep.querySelector("[data-confirmation-status]");
   resendButton.disabled = true;
   try {
-    await authService.resendConfirmation(signupForm.querySelector("[data-confirmation-email]").textContent);
+    await authService.resendConfirmation(confirmationStep.querySelector("[data-confirmation-email]").textContent);
     status.textContent = "Pedido enviado. Use sempre o link mais recente.";
   } catch (error) {
     status.textContent = error.message;

@@ -51,7 +51,7 @@
     <main class="auth-shell">
       <section class="auth-card">
         <header class="auth-copy">
-          <h1>Criar conta</h1>
+          <h1 data-signup-title>Criar conta</h1>
         </header>
 
         <form class="auth-form" data-auth-signup>
@@ -150,15 +150,7 @@
             aria-live="polite"
           ></div>
 
-          <div
-            class="auth-feedback auth-feedback--success auth-confirmation is-hidden"
-            data-confirmation-panel
-          >
-            <span>Enviamos um link para <strong data-confirmation-email></strong>. Clique nele e volte aqui para entrar. Se você já tinha conta com esse e-mail, nenhum link chega: é só entrar.</span>
-            <a class="auth-switch-link" href="login.html">Entrar</a>
-            <button class="doke-btn doke-btn--ghost doke-btn--sm" type="button" data-confirmation-resend>Reenviar e-mail</button>
-            <span data-confirmation-status role="status"></span>
-          </div>
+
 
           <button
             class="auth-button doke-btn doke-btn--block doke-btn--primary"
@@ -175,6 +167,15 @@
             <a class="auth-switch-link" href="login.html">Entrar</a>
           </p>
         </form>
+
+        <div class="auth-form auth-confirmation" data-confirmation-panel hidden>
+          <p>Enviamos um link para <strong data-confirmation-email></strong>. Abra o e-mail e toque no link.</p>
+          <a class="auth-button doke-btn doke-btn--block doke-btn--primary" href="login.html">Já confirmei, entrar</a>
+          <button class="doke-btn doke-btn--block doke-btn--tonal" type="button" data-confirmation-resend>Reenviar e-mail</button>
+          <span data-confirmation-status role="status"></span>
+          <p class="auth-footer">Não chegou? Olhe o spam. Se você já tinha conta com esse e-mail, é só entrar.</p>
+          <p class="auth-footer"><a class="auth-switch-link" href="cadastro.html">Usar outro e-mail</a></p>
+        </div>
       </section>
     </main>
 

@@ -269,11 +269,15 @@ body.auth-page--signup .auth-card {
   flex: 0 0 auto;
 }
 
-.auth-link,
-.auth-confirmation:not(.is-hidden) {
+.auth-link {
   display: grid;
   gap: 10px;
   justify-items: start;
+}
+
+.auth-confirmation {
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .auth-switch-link {

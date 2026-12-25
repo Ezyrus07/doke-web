@@ -25,6 +25,8 @@ const signup = read('auth/cadastro.html');
 ['data-auth-signup', 'id="usuario-cadastro"', 'id="nome-cadastro"', 'id="email-cadastro"', 'id="senha-cadastro"',
   'data-username-hint', 'data-password-strength', 'data-strength-label', 'data-confirmation-panel',
   'data-auth-feedback', 'data-auth-submit'].forEach((hook) => assert.ok(signup.includes(hook), `cadastro sem ${hook}`));
+// Confirmar o e-mail é uma etapa própria, fora do formulário.
+assert.ok(signup.indexOf('</form>') < signup.indexOf('data-confirmation-panel'), 'confirmação dentro do formulário');
 assert.strictEqual((signup.match(/data-strength-bar/g) || []).length, 4);
 assert.strictEqual((signup.match(/class="auth-provider [^>]*type="button" disabled/g) || []).length, 2);
 

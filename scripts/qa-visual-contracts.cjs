@@ -116,7 +116,7 @@ async function mount(page, root, scenario) {
       document.body.dataset.pageHydration='ready';
       host.querySelector('[data-payment-hydration-skeleton]').hidden=true;
     }
-    if(s.authView==='confirmation') document.querySelector('[data-confirmation-panel]').classList.remove('is-hidden');
+    if(s.authView==='confirmation') { document.querySelector('[data-auth-signup]').hidden = true; document.querySelector('[data-confirmation-panel]').hidden = false; }
     if(s.id==='anunciar') html.dataset.professionalAccessState='allowed';
     if(s.chat==='direct'){
       const app=document.querySelector('.messages-app');
