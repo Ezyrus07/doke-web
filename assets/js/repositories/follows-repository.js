@@ -39,12 +39,15 @@
   // A biblioteca do banco chega em paralelo com a página. Depois do aviso de demora ela ainda pode
   // chegar; só o erro de download desiste.
   const readyClient = () => root.DokeSupabase.getClient() || new Promise((resolve, reject) => {
+    const unavailable = () => new Error('Biblioteca do banco indisponível.');
+    // O download pode ter falhado antes de alguém escutar o aviso.
+    if (root.document.documentElement.dataset.dokeSupabaseSdk === 'unavailable') return reject(unavailable());
     const done = (event) => {
       if (event.detail?.reason) return;
       root.document.removeEventListener('doke:supabase-sdk-ready', done);
       root.document.removeEventListener('doke:supabase-sdk-unavailable', done);
       const api = root.DokeSupabase.getClient();
-      if (api) resolve(api); else reject(new Error('Biblioteca do banco indisponível.'));
+      if (api) resolve(api); else reject(unavailable());
     };
     root.document.addEventListener('doke:supabase-sdk-ready', done);
     root.document.addEventListener('doke:supabase-sdk-unavailable', done);

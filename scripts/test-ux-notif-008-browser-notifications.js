@@ -185,8 +185,8 @@ const assert = require('node:assert/strict');
   result = browser.present(privatePayload);
   assert.equal(result.shown, true);
   assert.equal(notifications.length, 1);
-  assert.equal(notifications[0].title, 'Doke');
-  assert.equal(notifications[0].options.body, 'Você recebeu uma nova notificação na Doke.');
+  assert.equal(notifications[0].title, 'Kontrat');
+  assert.equal(notifications[0].options.body, 'Você recebeu uma nova notificação na Kontrat.');
   assert.equal(notifications[0].options.body.includes('CPF'), false, 'private content must never reach OS preview');
   assert.equal(notifications[0].options.tag.includes('evt-private-1'), false, 'raw event identity must not leak into OS tag');
 

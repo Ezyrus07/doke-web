@@ -878,6 +878,8 @@
       document.head.appendChild(sdk);
       window.setTimeout(function () {
         if (window.supabase && typeof window.supabase.createClient === 'function') return;
+        // Uma falha de download já avisada não vira "demorando".
+        if (document.documentElement.dataset.dokeSupabaseSdk === 'unavailable') return;
         document.documentElement.dataset.dokeSupabaseSdk = 'timeout';
         document.dispatchEvent(new CustomEvent('doke:supabase-sdk-unavailable', { detail: { reason: 'timeout' } }));
       }, 4500);
@@ -925,7 +927,7 @@
   <script src="assets/js/services/mock-repository-provider.js?v=20260511-data-ready-v1" defer></script>
   <script src="assets/js/services/page-data-orchestrator.js?v=20260628-swr-v1" defer></script>
   <script src="assets/js/core/list-state.js?v=20260511-data-ready-v1" defer></script>
-  <script src="assets/js/repositories/follows-repository.js?v=20261223-destaques-v2" defer></script>
+  <script src="assets/js/repositories/follows-repository.js?v=20261225-destaques-v3" defer></script>
   <script src="assets/js/components/professional-card.js?v=20261220-resto-v1" defer></script>
   <script src="assets/js/pages/home/featured-professionals.js?v=20261217-destaques-v1" defer></script>
   <script src="assets/js/pages/home/more-services-state.js?v=20261217-seguir-v1" defer></script>
