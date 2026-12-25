@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
   <link rel="stylesheet" href="assets/css/core/index.css?v=20261225-padrao-v8">
   <link rel="stylesheet" href="assets/css/pages/app-shell.css?v=20261224-anuncios-v1">
-  <link rel="stylesheet" href="assets/css/pages/home.css?v=20261225-padrao-v6">
+  <link rel="stylesheet" href="assets/css/pages/home.css?v=20261227-inicio-v1">
   <link rel="stylesheet" href="assets/css/components/portfolio-post.css?v=20261224-cartao-v1">
   <link rel="stylesheet" href="assets/css/components/chat-composer.css?v=20261224-sala-v2">
   <link rel="stylesheet" href="assets/css/components/publication-modal.css?v=20261224-janela-v1">
@@ -816,40 +816,43 @@
   </dialog>
   <section class="doke-system-dialog account-onboarding" data-account-onboarding data-onboarding-visibility="pending" hidden aria-hidden="true">
     <div class="doke-system-dialog__backdrop" aria-hidden="true"></div>
-    <form class="doke-system-dialog__surface doke-system-dialog__surface--wide" data-account-onboarding-form role="dialog" aria-modal="true" aria-labelledby="account-onboarding-title">
-      <header class="doke-system-dialog__header"><h2 class="doke-system-dialog__title" id="account-onboarding-title">Onde você está?</h2></header>
-      <p class="doke-system-dialog__message">Informe seu CEP para preencher sua cidade.</p>
-      <div class="account-onboarding__body">
-        <div class="account-onboarding__postal-row">
-          <label class="doke-system-dialog__field doke-field doke-modal-field">
-            <span>CEP</span>
-            <input class="doke-input" name="postalCode" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" aria-describedby="account-onboarding-postal-help" required>
-          </label>
-          <button class="doke-btn doke-btn--secondary account-onboarding__postal-action" type="button" data-account-onboarding-lookup>Buscar CEP</button>
-        </div>
-        <small class="account-onboarding__help" id="account-onboarding-postal-help">Usamos o CEP apenas para identificar cidade e estado.</small>
+    <form class="doke-system-dialog__surface" data-account-onboarding-form role="dialog" aria-modal="true" aria-labelledby="account-onboarding-title" novalidate>
+      <div class="account-onboarding__progress" aria-hidden="true"><span></span><span></span><span></span></div>
+      <header class="doke-system-dialog__header"><h2 class="doke-system-dialog__title" id="account-onboarding-title" data-account-onboarding-title>Onde você está?</h2></header>
+      <p class="doke-system-dialog__message" data-account-onboarding-message>Digite seu CEP.</p>
 
+      <div data-onboarding-step="local">
+        <label class="doke-system-dialog__field doke-field doke-modal-field">
+          <span class="sr-only">CEP</span>
+          <input class="doke-input" name="postalCode" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000">
+        </label>
         <input name="city" type="hidden">
         <input name="state" type="hidden">
         <div class="account-onboarding__location" data-account-onboarding-location hidden aria-live="polite">
           <span class="account-onboarding__location-icon" aria-hidden="true">✓</span>
           <span><strong data-account-onboarding-city></strong><small data-account-onboarding-state></small></span>
-          <button type="button" class="account-onboarding__change" data-account-onboarding-change>Alterar CEP</button>
         </div>
-
-        <details class="account-onboarding__optional" data-account-onboarding-optional>
-          <summary>Adicionar bio e interesses <span>opcional</span></summary>
-          <div class="account-onboarding__optional-fields">
-            <label class="doke-system-dialog__field doke-field doke-modal-field doke-system-dialog__field--wide"><span>Sobre você</span><textarea class="doke-textarea" name="bio" rows="3" maxlength="500" placeholder="Conte algo breve sobre você"></textarea></label>
-            <label class="doke-system-dialog__field doke-field doke-modal-field doke-system-dialog__field--wide"><span>Interesses</span><input class="doke-input" name="interests" type="text" placeholder="Ex.: tecnologia, casa, design"></label>
-          </div>
-        </details>
-
-        <p class="doke-state-region account-onboarding__feedback" data-account-onboarding-feedback role="status" aria-live="polite" hidden></p>
       </div>
+
+      <div class="account-onboarding__photo" data-onboarding-step="foto" hidden>
+        <button class="account-onboarding__avatar" type="button" data-account-onboarding-photo aria-label="Escolher foto">
+          <img data-account-onboarding-preview alt="" hidden>
+          <span data-account-onboarding-initial aria-hidden="true"></span>
+        </button>
+        <input type="file" accept="image/png,image/jpeg,image/webp" data-account-onboarding-file hidden>
+      </div>
+
+      <div data-onboarding-step="bio" hidden>
+        <label class="doke-system-dialog__field doke-field doke-modal-field">
+          <span class="sr-only">Sobre você</span>
+          <textarea class="doke-textarea" name="bio" rows="4" maxlength="500" placeholder="Ex.: moro em Salvador e gosto de casa bem cuidada."></textarea>
+        </label>
+      </div>
+
+      <p class="doke-state-region account-onboarding__feedback" data-account-onboarding-feedback role="status" aria-live="polite" hidden></p>
       <footer class="doke-system-dialog__actions account-onboarding__actions">
-        <button class="doke-btn doke-btn--tonal" type="button" data-account-onboarding-skip>Concluir sem extras</button>
-        <button class="doke-btn doke-btn--primary" type="submit" data-account-onboarding-submit>Salvar e continuar</button>
+        <button class="doke-btn doke-btn--primary" type="submit" data-account-onboarding-submit>Continuar</button>
+        <button class="doke-btn doke-btn--ghost" type="button" data-account-onboarding-skip hidden>Pular</button>
       </footer>
     </form>
   </section>
@@ -889,7 +892,7 @@
 
   <script src="assets/js/core/navigation-registry.js?v=20261220-menu-v1"></script>
   <script src="assets/js/core/navigation-lifecycle.js?v=20261215-admin-workspace-v1" defer></script>
-  <script src="assets/js/core/app.js?v=20261227-conta-v1" defer></script>
+  <script src="assets/js/core/app.js?v=20261227-inicio-v1" defer></script>
   <script src="assets/js/components/support-tickets.js?v=20261219-aviso-v1" defer></script>
   <script src="assets/js/components/operational-event-toast.js?v=20261223-avisos-v2" defer></script>
   <script src="assets/js/core/page-hydration.js?v=20261225-padrao-v4" defer></script>
@@ -917,7 +920,7 @@
   <script src="assets/js/pages/home/rail-scroll-state.js?v=20260807-ux-home-003-v1"></script>
   <script src="assets/js/pages/home/rail-scroll-controller.js?v=20260807-ux-home-003-v1"></script>
   <script src="assets/js/components/cep-dialog.js?v=20261214-cep-v1"></script>
-  <script src="assets/js/pages/home.js?v=20261224-toque-v1"></script>
+  <script src="assets/js/pages/home.js?v=20261227-inicio-v1"></script>
   <script src="assets/js/services/mock-data-boundary.js?v=20260511-data-ready-v1" defer></script>
   <script src="assets/js/services/repository-boundary.js?v=20260511-data-ready-v1" defer></script>
   <script src="assets/js/services/mock-repository-provider.js?v=20260511-data-ready-v1" defer></script>

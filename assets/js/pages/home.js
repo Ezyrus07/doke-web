@@ -6,12 +6,25 @@ function initAccountOnboarding(signal) {
   const feedback = form.querySelector('[data-account-onboarding-feedback]');
   const submitButton = form.querySelector('[data-account-onboarding-submit]');
   const skipButton = form.querySelector('[data-account-onboarding-skip]');
-  const lookupButton = form.querySelector('[data-account-onboarding-lookup]');
-  const changeButton = form.querySelector('[data-account-onboarding-change]');
   const locationResult = form.querySelector('[data-account-onboarding-location]');
   const cityLabel = form.querySelector('[data-account-onboarding-city]');
   const stateLabel = form.querySelector('[data-account-onboarding-state]');
   const postalInput = form.elements.postalCode;
+  const title = form.querySelector('[data-account-onboarding-title]');
+  const message = form.querySelector('[data-account-onboarding-message]');
+  const photoButton = form.querySelector('[data-account-onboarding-photo]');
+  const fileInput = form.querySelector('[data-account-onboarding-file]');
+  const preview = form.querySelector('[data-account-onboarding-preview]');
+  const initial = form.querySelector('[data-account-onboarding-initial]');
+  const progress = Array.from(form.querySelectorAll('.account-onboarding__progress span'));
+  // Um assunto por tela, como num cadastro de rede social.
+  const STEPS = [
+    { key: 'local', title: 'Onde você está?', message: 'Digite seu CEP.' },
+    { key: 'foto', title: 'Adicione uma foto', message: 'Assim as pessoas reconhecem você.' },
+    { key: 'bio', title: 'Fale sobre você', message: 'Uma ou duas frases já bastam.' }
+  ];
+  let step = 0;
+  let profile = {};
   let submitting = false;
   let lookingUp = false;
   let refreshVersion = 0;
@@ -52,6 +65,29 @@ function initAccountOnboarding(signal) {
     document.dispatchEvent(new CustomEvent('doke:service-location-change'));
   };
 
+  const submitLabel = () => {
+    if (STEPS[step].key === 'bio') return 'Concluir';
+    return STEPS[step].key === 'foto' && preview.hidden ? 'Adicionar foto' : 'Continuar';
+  };
+
+  const showPhoto = (url) => {
+    preview.hidden = !url;
+    if (url) preview.src = url;
+    initial.hidden = Boolean(url);
+    initial.textContent = String(profile.displayName || profile.name || '').trim().charAt(0).toUpperCase();
+  };
+
+  const showStep = (index) => {
+    step = index;
+    title.textContent = STEPS[step].title;
+    message.textContent = STEPS[step].message;
+    form.querySelectorAll('[data-onboarding-step]').forEach((node) => { node.hidden = node.dataset.onboardingStep !== STEPS[step].key; });
+    progress.forEach((bar, position) => bar.classList.toggle('is-done', position <= step));
+    submitButton.textContent = submitLabel();
+    skipButton.hidden = step === 0;
+    setFeedback('', '');
+  };
+
   const setPending = () => {
     overlay.dataset.onboardingVisibility = 'pending';
     overlay.hidden = true;
@@ -70,7 +106,7 @@ function initAccountOnboarding(signal) {
 
   const syncBusyState = () => {
     const busy = submitting || lookingUp;
-    [submitButton, skipButton, lookupButton].forEach((button) => {
+    [submitButton, skipButton, photoButton].forEach((button) => {
       if (!button) return;
       button.disabled = busy;
       button.setAttribute('aria-busy', String(busy));
@@ -85,20 +121,19 @@ function initAccountOnboarding(signal) {
 
   const setLookupBusy = (busy) => {
     lookingUp = busy;
-    if (lookupButton) lookupButton.textContent = busy ? 'Buscando...' : 'Buscar CEP';
     syncBusyState();
   };
 
   const populate = (state) => {
-    const profile = state?.profile || {};
-    const user = state?.user || {};
-    const userId = String(user.id || '');
+    profile = state?.profile || {};
+    const userId = String(state?.user?.id || '');
     if (overlay.dataset.onboardingUserId === userId) return;
     overlay.dataset.onboardingUserId = userId;
     postalInput.value = '';
     setLocation(profile.city || '', profile.state || '');
     form.elements.bio.value = profile.bio || '';
-    form.elements.interests.value = Array.isArray(profile.interests) ? profile.interests.join(', ') : '';
+    showPhoto(profile.avatarUrl || '');
+    showStep(0);
   };
 
   const refresh = async () => {
@@ -148,40 +183,71 @@ function initAccountOnboarding(signal) {
     }
   };
 
-  const payloadFromForm = (withoutOptional = false) => ({
-    postalCode: postalDigits(postalInput?.value),
-    city: String(form.elements.city?.value || '').trim(),
-    state: String(form.elements.state?.value || '').trim().toUpperCase(),
-    bio: withoutOptional ? '' : String(form.elements.bio?.value || '').trim(),
-    interests: withoutOptional ? [] : String(form.elements.interests?.value || '').trim()
-  });
+  const hasLocation = () => Boolean(form.elements.city.value.trim() && form.elements.state.value.trim());
 
-  const complete = async (withoutOptional) => {
-    if (submitting || lookingUp || !form.reportValidity()) return;
-    if (!String(form.elements.city?.value || '').trim() || !String(form.elements.state?.value || '').trim()) {
-      const resolved = await lookupPostalCode();
-      if (!resolved) return;
-    }
-
+  const complete = async (skipped) => {
     const service = window.Doke?.services?.onboarding;
     if (!service?.complete) {
-      setFeedback('Onboarding indisponível.', 'error');
+      setFeedback('Não foi possível concluir agora. Recarregue a página.', 'error');
       return;
     }
     setBusy(true);
     setFeedback('Salvando seu perfil...', 'progress');
     try {
-      const saved = withoutOptional && service.skipOptional
-        ? await service.skipOptional(payloadFromForm(true))
-        : await service.complete(payloadFromForm(false));
+      const saved = await service.complete({
+        postalCode: postalDigits(postalInput.value),
+        city: form.elements.city.value.trim(),
+        state: form.elements.state.value.trim().toUpperCase(),
+        bio: skipped ? profile.bio || '' : form.elements.bio.value.trim(),
+        interests: profile.interests || []
+      });
       rememberCity(saved?.profile);
-      window.Doke.services.postalCode.rememberCep(postalInput?.value);
+      window.Doke.services.postalCode.rememberCep(postalInput.value);
       setOpen(false);
       setFeedback('', '');
     } catch (error) {
       setFeedback(error?.message || 'Não foi possível concluir o perfil.', 'error');
     } finally {
       setBusy(false);
+    }
+  };
+
+  const savePhoto = async () => {
+    const file = fileInput.files?.[0];
+    const service = window.Doke?.services?.profile;
+    fileInput.value = '';
+    if (!file || !service?.prepareLocalImage) return;
+    setBusy(true);
+    setFeedback('Enviando a foto...', 'progress');
+    try {
+      const avatarUrl = await service.prepareLocalImage(file);
+      await service.updateCurrentProfile({
+        avatarUrl,
+        name: profile.displayName,
+        handle: profile.username,
+        city: form.elements.city.value,
+        state: form.elements.state.value
+      });
+      showPhoto(avatarUrl);
+      setFeedback('', '');
+    } catch (error) {
+      setFeedback(error?.message || 'Não foi possível enviar a foto.', 'error');
+    } finally {
+      setBusy(false);
+      submitButton.textContent = submitLabel();
+    }
+  };
+
+  const advance = async () => {
+    if (submitting || lookingUp) return;
+    if (STEPS[step].key === 'local') {
+      if (!hasLocation() && !(await lookupPostalCode())) return;
+      showStep(1);
+    } else if (STEPS[step].key === 'foto') {
+      if (preview.hidden) fileInput.click();
+      else showStep(2);
+    } else {
+      complete(false);
     }
   };
 
@@ -196,17 +262,16 @@ function initAccountOnboarding(signal) {
     event.preventDefault();
     lookupPostalCode();
   }, { signal });
-  lookupButton?.addEventListener('click', () => lookupPostalCode(), { signal });
-  changeButton?.addEventListener('click', () => {
-    clearLocation();
-    postalInput?.focus();
-    postalInput?.select();
-  }, { signal });
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    complete(false);
+    advance();
   }, { signal });
-  skipButton?.addEventListener('click', () => complete(true), { signal });
+  skipButton.addEventListener('click', () => {
+    if (STEPS[step].key === 'foto') showStep(2);
+    else complete(true);
+  }, { signal });
+  photoButton.addEventListener('click', () => fileInput.click(), { signal });
+  fileInput.addEventListener('change', savePhoto, { signal });
   document.addEventListener('doke:auth-session-change', refresh, { signal });
   document.addEventListener('doke:auth-surface-ready', refresh, { signal });
   refresh();
