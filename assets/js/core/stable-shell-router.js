@@ -36,7 +36,6 @@
   ]);
 
   var NATIVE_ONLY_ROUTES = new Set([
-    '/perfil.html'
   ]);
   var HYDRATION_BARRIER_ROUTES = new Set([
     '/index.html',
