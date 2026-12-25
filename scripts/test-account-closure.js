@@ -42,7 +42,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
       const rpc = async (name, params) => {
         window.calls.push([name, params]);
         if (name === 'get_account_closure_state') return { data: { status: 'active', deactivateBlockers: window.fake.deactivate, deleteBlockers: window.fake.delete } };
-        if (name === 'get_account_identity_state') return { data: { profile: { avatarUrl: 'https://x.test/storage/v1/object/public/profile-media/u1/a.png' } } };
+        if (name === 'list_closed_account_files') return { data: [{ bucket: 'profile-media', path: 'u1/a.png' }, { bucket: 'service-media', path: 'u1/s/1.png' }] };
         return window.fake.rpcError ? { error: window.fake.rpcError } : { data: {} };
       };
       window.DokeSupabase = { getClient: () => ({
@@ -104,14 +104,14 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
     await dialog.locator('[name="password"]').fill('certa');
     await submit.click();
     await page.getByText('Fale com o suporte.').waitFor();
-    assert(!(await names()).includes('remove'));
+    assert(!(await names()).includes('list_closed_account_files'));
 
     await reset({ rpcError: null });
     await dialog.locator('[name="password"]').fill('certa');
     await submit.click();
     await page.getByRole('button', { name: 'Entendi' }).click();
     await page.waitForFunction(() => window.calls.some((call) => call[0] === 'logout'));
-    assert.deepStrictEqual(await names(), ['get_account_identity_state', 'delete_my_account', 'remove', 'logout']);
+    assert.deepStrictEqual(await names(), ['delete_my_account', 'list_closed_account_files', 'remove', 'remove', 'logout']);
     // Entrar de novo reativa a conta desativada; numa conta comum nada muda.
     const login = await browser.newPage();
     await login.goto(`http://127.0.0.1:${server.address().port}/sem-pagina`);

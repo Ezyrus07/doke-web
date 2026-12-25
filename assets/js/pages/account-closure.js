@@ -39,12 +39,15 @@
     if (error) throw new Error(error.status === 400 ? 'WRONG_PASSWORD' : RETRY);
   };
 
-  const removeProfileFiles = async () => {
-    const { data } = await client().rpc('get_account_identity_state');
-    return [data?.profile?.avatarUrl, data?.profile?.coverUrl]
-      .map((url) => String(url || '').split('/profile-media/')[1]?.split('?')[0])
-      .filter(Boolean)
-      .map(decodeURIComponent);
+  // A conta já foi excluída: se a limpeza falhar, a pessoa não precisa ver erro.
+  const removeFiles = async () => {
+    try {
+      const paths = {};
+      (await rpc('list_closed_account_files')).forEach(({ bucket, path }) => (paths[bucket] ||= []).push(path));
+      await Promise.all(Object.entries(paths).map(([bucket, list]) => client().storage.from(bucket).remove(list)));
+    } catch (failure) {
+      console.warn('Arquivos da conta excluída não foram removidos.', failure);
+    }
   };
 
   const leave = async (title, message) => {
@@ -98,10 +101,9 @@
       submit.disabled = true;
       try {
         await confirmPassword(form.password.value);
-        const files = await removeProfileFiles();
         await rpc('delete_my_account', { p_confirmation: form.phrase.value });
-        // As fotos saem depois: se a exclusão falhar, a pessoa não fica sem a foto.
-        if (files.length) await client().storage.from('profile-media').remove(files).catch(() => {});
+        // Os arquivos saem depois: se a exclusão falhar, a pessoa não fica sem eles.
+        await removeFiles();
         dialog.close();
         await leave('Conta excluída', 'Sua conta foi excluída. Obrigado por ter usado a Kontrat.');
       } catch (failure) {
