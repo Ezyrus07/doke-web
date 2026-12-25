@@ -91,8 +91,10 @@ const settle = async (page) => {
       const items = target.locator('[data-state-boundary="perfil"] a.profile-tabs__item:visible');
       const count = await items.count();
       for (let index = 0; index < count; index += 1) {
-        await items.nth(index).click();
+        const before = await target.evaluate(() => { window.scrollTo({ top: 200, behavior: 'instant' }); return Math.round(window.scrollY); });
+        await items.nth(index).evaluate((link) => link.click());
         await target.waitForTimeout(350);
+        assert.equal(await target.evaluate(() => Math.round(window.scrollY)), before, 'trocar de área não move a tela');
         out.push(await target.evaluate(() => [location.pathname + location.search + location.hash, window.__mesmaPagina === true || !window.__comparaPagina, Boolean(document.getElementById(location.hash.slice(1)))].join(' ')));
       }
       await target.evaluate(() => history.replaceState(history.state, '', location.pathname + location.search));

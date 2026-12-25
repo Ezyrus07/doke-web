@@ -298,6 +298,18 @@
     return api;
   }
 
+  // As áreas do perfil são âncoras (o CSS mostra a escolhida). Trocar de área não move a tela:
+  // o navegador pularia até a seção e empurraria o topo do perfil para fora.
+  document.addEventListener('click', function (event) {
+    var link = event.target && event.target.closest && event.target.closest('a.profile-tabs__item[href^="#"]');
+    if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    var left = window.scrollX;
+    var top = window.scrollY;
+    window.location.hash = link.getAttribute('href');
+    window.scrollTo({ left: left, top: top, behavior: 'instant' });
+  });
+
   Doke.profileExperienceCore = Object.freeze({
     createSurface: createSurface,
     normalizeProfile: normalizeProfile,
