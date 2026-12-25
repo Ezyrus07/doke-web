@@ -308,9 +308,15 @@
     event.preventDefault();
     var left = window.scrollX;
     var top = window.scrollY;
-    page.style.minBlockSize = top > 0 ? Math.ceil(top + window.innerHeight) + 'px' : '';
+    page.style.minBlockSize = Math.ceil(top + window.innerHeight + 2) + 'px';
+    page.style.scrollBehavior = 'auto';
     window.location.hash = link.getAttribute('href');
-    window.scrollTo({ left: left, top: top, behavior: 'instant' });
+    void page.offsetHeight;
+    // A área ainda estava escondida: o navegador só pularia até ela depois. Voltar para a mesma
+    // posição não conta como movimento; sair 1px e voltar é o que cancela o salto.
+    window.scrollTo(left, top + 1);
+    window.scrollTo(left, top);
+    page.style.scrollBehavior = '';
   });
   document.addEventListener('doke:stable-route-start', function () { page.style.minBlockSize = ''; });
 

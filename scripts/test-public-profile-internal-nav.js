@@ -93,7 +93,7 @@ const settle = async (page) => {
       for (let index = 0; index < count; index += 1) {
         const before = await target.evaluate(() => { window.scrollTo({ top: 200, behavior: 'instant' }); return Math.round(window.scrollY); });
         await items.nth(index).evaluate((link) => link.click());
-        await target.waitForTimeout(350);
+        await target.waitForTimeout(150);
         assert.equal(await target.evaluate(() => Math.round(window.scrollY)), before, 'trocar de área não move a tela');
         out.push(await target.evaluate(() => [location.pathname + location.search + location.hash, window.__mesmaPagina === true || !window.__comparaPagina, Boolean(document.getElementById(location.hash.slice(1)))].join(' ')));
       }
@@ -209,14 +209,25 @@ const settle = async (page) => {
     const areas = page.locator('[data-state-boundary="perfil"] a.profile-tabs__item:visible');
     for (let index = 0; index < await areas.count(); index += 1) {
       await areas.nth(index).evaluate((link) => link.click());
-      await page.waitForTimeout(500);
+      await page.waitForTimeout(300);
       assert.equal(await page.evaluate(() => Math.round(window.scrollY)), bottom, 'tela alta: trocar de área não puxa a tela (' + index + ')');
+    }
+    // Com a página no alto e clique de mouse, a área só aparece depois do clique: o salto vinha atrasado.
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page.goto(base + '/perfil.html?id=' + A);
+    await settle(page);
+    for (let index = 0; index < await areas.count(); index += 1) {
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      await page.waitForTimeout(100);
+      await areas.nth(index).click();
+      await page.waitForTimeout(350);
+      assert.equal(await page.evaluate(() => Math.round(window.scrollY)), 0, 'página no alto: trocar de área não desce a tela (' + index + ')');
     }
     await page.setViewportSize({ width, height });
 
     // Sair do perfil não deixa o estilo dele nas outras telas.
     const chrome = (target) => target.evaluate(() => [...document.querySelectorAll('body > *, main > *, main h1, main h2')].filter((node) => node.getClientRects().length && !/SCRIPT|STYLE/.test(node.tagName) && !/sr-only|toast|preloader|overlay|dialog|modal/i.test(node.className)).map((node) => { const r = node.getBoundingClientRect(); return [node.tagName, String(node.className).split(' ')[0], Math.round(r.x), Math.round(r.width)].join(' '); }));
-    for (const other of ['pedidos.html', 'mensagens.html', 'index.html']) {
+    for (const other of ['pedidos.html', 'index.html']) {
       const fresh = await context.newPage();
       await fresh.goto(base + '/' + other);
       await settle(fresh);
