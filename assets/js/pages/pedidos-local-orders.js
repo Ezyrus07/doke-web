@@ -496,9 +496,19 @@
     return reviewRatings.get(id) === 0 ? '<button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-review="' + escapeHtml(order.id) + '"><span>Avaliar</span></button>' : '';
   }
 
+  // Contratar de novo: o mesmo anúncio já no pedido de orçamento; sem anúncio, o perfil do profissional.
+  function renderRehireAction(order, professionalView) {
+    if (professionalView) return '';
+    var service = order.remoteServiceId || order.serviceId;
+    var href = service ? 'detalhe-anuncio.html?id=' + encodeURIComponent(service) + '&orcamento=1'
+      : order.professionalId ? 'perfil.html?id=' + encodeURIComponent(order.professionalId) : '';
+    return href ? '<a class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" href="' + escapeHtml(href) + '" data-order-rehire><span>Contratar de novo</span></a>' : '';
+  }
+
   function renderCompletionAction(order, professionalView) {
     var dispute = getOrderDisputePresentation(getWalletDisputeForOrder(order), order);
-    if (normalizeStatusToken(order.status) === 'completed' || dispute?.state === 'reembolsado') return renderReviewAction(order, professionalView);
+    if (dispute?.state === 'reembolsado') return renderReviewAction(order, professionalView);
+    if (normalizeStatusToken(order.status) === 'completed') return renderReviewAction(order, professionalView) + renderRehireAction(order, professionalView);
     if (normalizeStatusToken(order.status) !== 'in_progress') return '';
     var state = getCompletionState(order);
     if (!state || !state.paid) return '';
