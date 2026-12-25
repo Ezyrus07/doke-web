@@ -22,7 +22,7 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
       window.fake = { role: 'client', completions: [{ order_id: 'c' }], error: null, logged: true };
       const table = (name) => {
         const rows = () => (name === 'orders' ? orders : name === 'order_completions' ? window.fake.completions : []);
-        const query = { select: () => query, or: () => query, eq: () => query, in: () => query,
+        const query = { select: () => query, or: () => query, eq: () => query, in: () => query, is: () => query, neq: () => query, gt: () => query,
           then: (ok, fail) => Promise.resolve({ data: rows(), error: window.fake.error }).then(ok, fail) };
         return query;
       };

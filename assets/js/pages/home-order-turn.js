@@ -10,15 +10,19 @@
     const running = orders.data.filter((order) => (ALIAS[order.status] || order.status) === 'in_progress').map((order) => order.id);
     let completions = [];
     let charges = [];
+    let visits = [];
     if (running.length) {
       const results = await Promise.all([
         client.from('order_completions').select('order_id').in('order_id', running),
-        client.from('order_charges').select('order_id').eq('status', 'sent').in('order_id', running)
+        client.from('order_charges').select('order_id').eq('status', 'sent').in('order_id', running),
+        // Horário sugerido pela outra pessoa, sem resposta.
+        client.from('order_visit_times').select('order_id').is('accepted_at', null).neq('proposed_by', user.id)
+          .gt('starts_at', new Date().toISOString()).in('order_id', running)
       ]);
       results.forEach((result) => { if (result.error) throw result.error; });
-      [completions, charges] = results.map((result) => result.data.map((row) => row.order_id));
+      [completions, charges, visits] = results.map((result) => result.data.map((row) => row.order_id));
     }
-    return orders.data.filter((order) => window.KontratOrderTurn(
+    return orders.data.filter((order) => visits.includes(order.id) || window.KontratOrderTurn(
       ALIAS[order.status] || order.status,
       user.role === 'professional' && order.professional_id === user.id,
       { completion: completions.includes(order.id), openCharge: charges.includes(order.id) },
