@@ -169,7 +169,7 @@
 
     if (state === STATES.EMPTY) {
       var emptyByMode = {};
-      emptyByMode[MODES.SERVICES] = 'Nenhum anúncio aprovado corresponde a esta busca.';
+      emptyByMode[MODES.SERVICES] = 'Tente uma palavra mais simples, como “pintor”, ou outra cidade.';
       emptyByMode[MODES.USERS] = 'Não encontramos profissionais com esse nome.';
       emptyByMode[MODES.WORKERS] = 'Não encontramos workers com este termo.';
       emptyByMode[MODES.BEFORE_AFTER] = 'Não encontramos publicações com este termo.';
