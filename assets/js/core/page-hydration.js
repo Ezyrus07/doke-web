@@ -16,6 +16,12 @@
       ready: '[data-home-hydration-ready]',
       splash: '[data-home-document-preloader]'
     }),
+    '/perfil.html': Object.freeze({
+      boundary: '[data-state-boundary="perfil"]',
+      skeleton: '[data-profile-hydration-skeleton]',
+      ready: '[data-profile-hydration-ready]',
+      splash: '[data-profile-document-preloader]'
+    }),
     '/meu-perfil.html': Object.freeze({
       boundary: '[data-state-boundary="meu-perfil"]',
       skeleton: '[data-profile-hydration-skeleton]',

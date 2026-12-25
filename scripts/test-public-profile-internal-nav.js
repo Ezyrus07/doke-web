@@ -27,7 +27,7 @@ const fake = ({ me, tables }) => {
   const query = (name) => {
     let rows = (tables[name] || []).slice(); let one = false;
     const proxy = new Proxy({}, { get: (_t, key) => {
-      if (key === 'then') return (ok, no) => new Promise((done) => setTimeout(done, name === 'conversations' ? window.__slow || 0 : 0)).then(() => ({ data: one ? rows[0] || null : JSON.parse(JSON.stringify(rows)), error: null, count: rows.length })).then(ok, no);
+      if (key === 'then') return (ok, no) => new Promise((done) => setTimeout(done, window.__slow || 0)).then(() => ({ data: one ? rows[0] || null : JSON.parse(JSON.stringify(rows)), error: null, count: rows.length })).then(ok, no);
       return (column, value) => {
         if (key === 'eq') (window.__pedidos = window.__pedidos || []).push(name + ' ' + column + ' ' + value);
         if (key === 'eq' && rows.length && column in rows[0]) rows = rows.filter((row) => String(row[column]) === String(value));
@@ -155,6 +155,17 @@ const settle = async (page) => {
       assert.deepEqual(await tabs(page), directTabs[who], step + ': mesmas abas');
       await visit('index.html');
     }
+    // Com o banco demorando, o esqueleto aparece em vez de uma tela em branco.
+    await page.evaluate(() => { window.__slow = 2500; });
+    await page.evaluate((target) => window.DokeNavigate(target), 'perfil.html?id=' + B);
+    await page.waitForFunction(() => { const skeleton = document.querySelector('[data-profile-hydration-skeleton]'); return location.pathname.endsWith('perfil.html') && skeleton && skeleton.getBoundingClientRect().height > 300; }, null, { timeout: 2400, polling: 50 }).catch(() => { throw new Error('o esqueleto não apareceu enquanto o perfil carregava'); });
+    // Quando o esqueleto sai, o nome já é o desta pessoa (mesmo num perfil já visitado).
+    await page.waitForFunction(() => document.querySelector('[data-profile-hydration-skeleton]').hidden, null, { timeout: 15000, polling: 50 });
+    assert.equal((await page.locator('[data-public-professional-name]').innerText()).trim(), '@pessoab', 'nada genérico no lugar do perfil');
+    await page.evaluate(() => { window.__slow = 0; });
+    await settle(page);
+    await visit('index.html');
+
     // De um perfil direto para outro, sem passar por outra página.
     await visit('perfil.html?id=' + A);
     await visit('perfil.html?id=' + B);

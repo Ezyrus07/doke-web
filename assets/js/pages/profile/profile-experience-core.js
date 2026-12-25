@@ -136,8 +136,17 @@
       var cacheKey = getCacheKey(profileId);
       var cache = Doke.experience && Doke.experience.cache;
 
+      // Quem desenha a tela é o load(). Numa tela recém-montada, o dado guardado ainda não
+      // foi desenhado nela: só está pronta quando a busca terminar.
+      var target = getBoundary();
+      var unrendered = !target || target.dataset.renderedProfile !== String(profileId);
+
       function fetcher() {
-        return Promise.resolve(config.load(profileId));
+        return Promise.resolve(config.load(profileId)).then(function (payload) {
+          var boundary = getBoundary();
+          if (boundary) boundary.dataset.renderedProfile = String(profileId);
+          return payload;
+        });
       }
 
       if (!cache || typeof cache.query !== 'function') {
@@ -156,8 +165,8 @@
       return cache.query({
         key: cacheKey,
         staleTime: Number(config.staleTime || DEFAULT_STALE_TIME),
-        keepPreviousData: true,
-        force: Boolean(options.force),
+        keepPreviousData: !unrendered,
+        force: Boolean(options.force) || unrendered,
         fetcher: fetcher
       }).then(function (result) {
         var payload = result && Object.prototype.hasOwnProperty.call(result, 'data') ? result.data : result;
