@@ -22,4 +22,7 @@ assert.equal(getReviewLabel({ reviews: '128 avaliações' }), '128 avaliações'
 
 assert.match(source, /node\.closest\('div'\)\.hidden = !isInformed\(value\)/);
 assert.match(fs.readFileSync(path.join(root, 'assets/css/pages/detalhe-anuncio.css'), 'utf8'), /--detail-text-wrap: pre-line;/);
+const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+assert.match(read('assets/js/components/public-service-card.js'), /reviews === 1 \? ' avaliação\)' : ' avaliações\)'/);
+assert.match(read('assets/js/components/mobile-app-shell.js'), /text === 'Adicionar endereço' \? 'Endereço' : text/);
 console.log('PASS detail-ad content readability');

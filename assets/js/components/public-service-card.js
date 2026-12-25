@@ -213,7 +213,7 @@
       rat.textContent = '\u2605 ' + rating.toLocaleString('pt-BR', {
         minimumFractionDigits: 1,
         maximumFractionDigits: 1
-      }) + ' (' + reviews + ' avaliações)';
+      }) + ' (' + reviews + (reviews === 1 ? ' avaliação)' : ' avaliações)');
       meta.appendChild(rat);
       sellerCopy.appendChild(meta);
     }

@@ -224,7 +224,8 @@
   function locationLabel() {
     var el = document.querySelector('[data-topbar-location-value], .app-mobile-location-pill__label, .mobile-header-location__value');
     var text = el ? (el.textContent || '').trim() : '';
-    return text || 'Adicionar endereço';
+    // No topo do celular "Adicionar endereço" não cabe inteiro.
+    return !text || text === 'Adicionar endereço' ? 'Endereço' : text;
   }
 
   // Sem reconhecimento de fala no navegador o microfone nem aparece.
@@ -455,7 +456,7 @@
         baseActions.push(
           '    <button class="doke-mobile-shell__location" type="button" data-shell-location aria-label="Selecionar localização">',
           '      <span class="doke-mobile-shell__location-dot" aria-hidden="true"></span>',
-          '      <span class="doke-mobile-shell__location-label" data-topbar-location-value data-location-fallback="Adicionar endereço">' + locationLabel() + '</span>',
+          '      <span class="doke-mobile-shell__location-label" data-topbar-location-value data-location-fallback="Endereço">' + locationLabel() + '</span>',
           '    </button>'
         );
       }
