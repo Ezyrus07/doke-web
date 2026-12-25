@@ -514,7 +514,8 @@
       BlinkMacSystemFont,
       "Segoe UI",
       sans-serif;
-    font-size: 0.67rem;
+    /* Na tela de 320px "Mensagens" só cabe um pouco menor. */
+    font-size: min(0.75rem, 3.4vw);
     font-weight: var(--doke-mobile-chrome-font-weight-strong);
     line-height: 1;
     background: transparent;
@@ -547,7 +548,8 @@
 
   body.doke-mobile-shell-mounted .doke-mobile-bottom-nav__label {
     display: block;
-    max-width: 100%;
+    margin-inline: -4px;
+    max-width: calc(100% + 8px);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
