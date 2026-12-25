@@ -57,6 +57,17 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css' };
     // Reenvio recusado: o motivo aparece.
     await page.locator('[data-confirmation-resend]').dispatchEvent('click');
     await page.getByText('Espere um minuto').waitFor();
+    assert(await page.locator('[data-confirmation-resend]').isEnabled());
+
+    // Reenvio aceito: o botão conta o tempo e só então libera.
+    await page.clock.install();
+    await page.evaluate(() => { window.DokeAuth.resendConfirmation = async () => {}; });
+    await page.locator('[data-confirmation-resend]').dispatchEvent('click');
+    await page.getByText('Reenviar em 60s').waitFor();
+    assert(await page.locator('[data-confirmation-resend]').isDisabled());
+    await page.clock.runFor(61000);
+    await page.getByRole('button', { name: 'Reenviar e-mail' }).waitFor();
+    assert(await page.locator('[data-confirmation-resend]').isEnabled());
 
     // Senha errada fica no login.
     await open('login.html');

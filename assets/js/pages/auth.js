@@ -301,16 +301,27 @@ const pendingEmail = new URLSearchParams(window.location.search).get("etapa") ==
 if (confirmationStep && pendingEmail) showConfirmationStep(pendingEmail);
 
 const resendButton = confirmationStep?.querySelector("[data-confirmation-resend]");
+// O servidor só aceita outro envio depois de um minuto: o botão mostra quanto falta.
+function startResendCountdown(seconds) {
+  setButtonLoading(resendButton, true, `Reenviar em ${seconds}s`);
+  window.setTimeout(() => {
+    if (seconds > 1) startResendCountdown(seconds - 1);
+    else setButtonLoading(resendButton, false);
+  }, 1000);
+}
+
 resendButton?.addEventListener("click", async () => {
   const status = confirmationStep.querySelector("[data-confirmation-status]");
-  resendButton.disabled = true;
+  status.textContent = "";
+  setButtonLoading(resendButton, true, "Enviando...");
   try {
     await authService.resendConfirmation(confirmationStep.querySelector("[data-confirmation-email]").textContent);
-    status.textContent = "Pedido enviado. Use sempre o link mais recente.";
+    // Para conta já confirmada o servidor aceita o pedido e não manda nada.
+    status.textContent = "Pedido enviado. Se nada chegar, sua conta já pode estar confirmada: tente entrar.";
+    startResendCountdown(60);
   } catch (error) {
     status.textContent = error.message;
-  } finally {
-    resendButton.disabled = false;
+    setButtonLoading(resendButton, false);
   }
 });
 
