@@ -8,16 +8,17 @@ window.DokeSearchData = (() => {
     "Frete pequeno"
   ];
 
+  // Só tipos de serviço: nada de pessoa, vídeo ou endereço inventado.
   const suggestionPool = [
-    { label: "Eletricista residencial", meta: "Instalacao e reparo", badge: "Servico", value: "eletricista residencial" },
-    { label: "Encanador urgente", meta: "Vazamentos e tubulacao", badge: "Servico", value: "encanador urgente" },
-    { label: "Pintor profissional", meta: "Paredes e acabamento", badge: "Servico", value: "pintor profissional" },
-    { label: "Marceneiro sob medida", meta: "Moveis planejados", badge: "Servico", value: "marceneiro sob medida" },
-    { label: "Diarista semanal", meta: "Limpeza residencial", badge: "Servico", value: "diarista semanal" },
-    { label: "Frete para mudanca", meta: "Transporte local", badge: "Servico", value: "frete para mudanca" },
-    { label: "Aulas de ingles", meta: "Professor particular", badge: "Categoria", value: "aulas de ingles" },
-    { label: "Designer para logo", meta: "Criativo e branding", badge: "Profissional", value: "designer para logo" },
-    { label: "Rua Maranhao, 343", meta: "Localizacao atual", badge: "Endereco", value: "Rua Maranhao, 343" }
+    { label: "Eletricista", meta: "Instalação e reparo", badge: "Serviço", value: "eletricista" },
+    { label: "Encanador", meta: "Vazamentos e canos", badge: "Serviço", value: "encanador" },
+    { label: "Pintor", meta: "Paredes e acabamento", badge: "Serviço", value: "pintor" },
+    { label: "Marceneiro", meta: "Móveis sob medida", badge: "Serviço", value: "marceneiro" },
+    { label: "Diarista", meta: "Limpeza da casa", badge: "Serviço", value: "diarista" },
+    { label: "Frete", meta: "Mudança e entrega", badge: "Serviço", value: "frete" },
+    { label: "Montagem de móveis", meta: "Armários e estantes", badge: "Serviço", value: "montagem de móveis" },
+    { label: "Aulas de inglês", meta: "Professor particular", badge: "Serviço", value: "aulas de inglês" },
+    { label: "Designer", meta: "Logo e material gráfico", badge: "Serviço", value: "designer" }
   ];
 
   const servicePool = [];
@@ -205,21 +206,9 @@ window.DokeSearchData = (() => {
     const normalizedQuery = normalize(query.trim());
     if (!normalizedQuery) return [];
 
-    const baseMatches = suggestionPool
+    return suggestionPool
       .filter((item) => normalize(`${item.label} ${item.meta} ${item.value}`).includes(normalizedQuery))
-      .slice(0, 3);
-
-    const workerMatches = shortVideoPool
-      .filter((item) => normalize(`${item.title} ${item.author} ${item.keywords.join(" ")}`).includes(normalizedQuery))
-      .slice(0, 2)
-      .map((item) => ({
-        label: item.title,
-        meta: `${item.author} • Worker em vídeo`,
-        badge: "Worker",
-        value: item.title
-      }));
-
-    return [...baseMatches, ...workerMatches].slice(0, 6);
+      .slice(0, 4);
   };
 
   const getShortVideoMatches = (query = "") => {
