@@ -153,6 +153,24 @@ window.DokeSearchData = (() => {
     }
   };
 
+  // Cidades oficiais (IBGE) por estado, buscadas quando o estado é escolhido. Só a sigla sai do aparelho.
+  const cityRequests = new Map();
+  const loadCities = (uf) => {
+    const known = () => locationOptions.citiesByStaté[uf] || [];
+    if (!/^[A-Z]{2}$/.test(uf || "")) return Promise.resolve(known());
+    if (!cityRequests.has(uf)) {
+      cityRequests.set(uf, fetch(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${uf}/municipios?orderBy=nome`)
+        .then((response) => (response.ok ? response.json() : Promise.reject(new Error("IBGE " + response.status))))
+        .then((list) => (locationOptions.citiesByStaté[uf] = list.map((item) => item.nome)))
+        .catch(() => {
+          // Sem a lista, a cidade continua vindo do CEP; a próxima escolha tenta de novo.
+          cityRequests.delete(uf);
+          return known();
+        }));
+    }
+    return cityRequests.get(uf);
+  };
+
   const normalize = (value = "") => value
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -291,6 +309,7 @@ window.DokeSearchData = (() => {
     recommendations,
     catégories,
     locationOptions,
+    loadCities,
     suggestionPool,
     servicePool,
     shortVideoPool,
@@ -598,6 +617,16 @@ window.DokeSearchData = (() => {
     root.DokeUiSelect && root.DokeUiSelect.refresh && root.DokeUiSelect.refresh(select);
   }
 
+  function showCities(stateSelect, citySelect, selected) {
+    var uf = stateSelect && stateSelect.value;
+    if (!uf || !root.DokeSearchData) return;
+    root.DokeSearchData.loadCities(uf).then(function (cities) {
+      // A pessoa pode ter trocado de estado ou escolhido a cidade enquanto a lista chegava.
+      if (stateSelect.value !== uf) return;
+      setSelectOptions(citySelect, cities, 'Qualquer cidade', citySelect.value || selected);
+    });
+  }
+
   function currentSearchType() {
     var checked = root.document && root.document.querySelector
       ? root.document.querySelector('input[name="searchType"]:checked')
@@ -646,6 +675,7 @@ window.DokeSearchData = (() => {
     var neighborhoodSelect = form.querySelector('[name="neighborhood"]');
     setSelectOptions(stateSelect, data.states, 'Qualquer estado', snapshot.state);
     setSelectOptions(citySelect, data.citiesByState[snapshot.state] || [], 'Qualquer cidade', snapshot.city);
+    showCities(stateSelect, citySelect, snapshot.city);
     setSelectOptions(
       neighborhoodSelect,
       data.neighborhoodsByCity[snapshot.city] || [],
@@ -865,6 +895,7 @@ window.DokeSearchData = (() => {
       var neighborhoodSelect = form.querySelector('[name="neighborhood"]');
       if (target === stateSelect) {
         setSelectOptions(citySelect, data.citiesByState[stateSelect.value] || [], 'Qualquer cidade', '');
+        showCities(stateSelect, citySelect, '');
         setSelectOptions(neighborhoodSelect, [], 'Qualquer bairro', '');
       } else if (target === citySelect) {
         setSelectOptions(

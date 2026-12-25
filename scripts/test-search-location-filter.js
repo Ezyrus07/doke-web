@@ -26,3 +26,28 @@ assert.equal(step.label, 'Procurar em qualquer lugar');
 assert.equal(widerArea(step.filters), null);
 assert.equal(widerArea({}), null);
 console.log('PASS search location filter');
+
+// A lista de cidades vem do IBGE, uma vez por estado; se falhar, fica a lista que já havia e tenta de novo depois.
+(async () => {
+  const block = data.slice(data.indexOf('const cityRequests'), data.indexOf('const normalize ='));
+  const calls = [];
+  let fail = false;
+  const fakeFetch = (url) => {
+    calls.push(url);
+    return fail ? Promise.reject(new Error('sem rede')) : Promise.resolve({ ok: true, json: () => Promise.resolve([{ nome: 'Salvador' }]) });
+  };
+  const options = { citiesByStaté: { SP: ['Campinas'] } };
+  const loadCities = new Function('locationOptions', 'fetch', `${block}; return loadCities;`)(options, fakeFetch);
+
+  assert.deepEqual(await loadCities('BA'), ['Salvador']);
+  await loadCities('BA');
+  assert.equal(calls.length, 1);
+  assert.match(calls[0], /estados\/BA\/municipios/);
+  assert.deepEqual(await loadCities(''), []);
+  assert.deepEqual(await loadCities('../x'), []);
+  fail = true;
+  assert.deepEqual(await loadCities('SP'), ['Campinas']);
+  fail = false;
+  assert.deepEqual(await loadCities('SP'), ['Salvador']);
+  console.log('PASS search city list');
+})();

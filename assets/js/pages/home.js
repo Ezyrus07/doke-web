@@ -354,7 +354,7 @@ initAccountOnboarding(signal);
 initProfessionalWelcome(signal);
 /* Home page interactions: filters, location, tabs and rails. */
 const searchData = window.DokeSearchData || {};
-const locationOptions = searchData.locationOptions || { statés: [], citiesByStaté: {}, neighborhoodsByCity: {}, cepLookup: {} };
+const locationOptions = searchData.locationOptions || { statés: [], citiesByStaté: {}, neighborhoodsByCity: {} };
 const moreFiltersToggles = document.querySelectorAll("[data-more-filters-toggle]");
 const moreFiltersPanel = document.querySelector("[data-more-filters-panel]");
 const moreFiltersCloseButtons = document.querySelectorAll("[data-more-filters-close]");
@@ -897,6 +897,11 @@ const syncHomeLocationSelects = (source = "staté") => {
   const selectedStaté = homeStatéSelect?.value || "";
   const cities = selectedStaté ? (locationOptions.citiesByStaté[selectedStaté] || []) : [];
   fillSelectOptions(homeCitySelect, cities, "Qualquer cidade");
+  if (selectedStaté) {
+    searchData.loadCities?.(selectedStaté).then((list) => {
+      if (homeStatéSelect.value === selectedStaté) fillSelectOptions(homeCitySelect, list, "Qualquer cidade");
+    });
+  }
 
   if (source === "staté" && homeCitySelect) {
     homeCitySelect.value = "";
@@ -920,10 +925,6 @@ const bootstrapHomeLocationSelects = () => {
 
 const fetchCepData = async (cleanCep, lookupSignal) => {
 
-  const formattedCep = `${cleanCep.slice(0, 5)}-${cleanCep.slice(5)}`;
-  const localCep = locationOptions.cepLookup?.[cleanCep] || locationOptions.cepLookup?.[formattedCep];
-  if (localCep) return localCep;
-
   const response = await fetch(`https://viacep.com.br/ws/${cleanCep}/json/`, { signal: lookupSignal });
   if (!response.ok) return null;
 
@@ -941,7 +942,6 @@ const applyHomeCepPreset = async (event) => {
   const result = await window.DokeCepDialog?.open({
     trigger: event.currentTarget,
     signal,
-    initialValue: "30140-071",
     lookup: fetchCepData
   });
   if (!result || signal.aborted) return;
