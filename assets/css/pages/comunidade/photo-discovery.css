@@ -317,7 +317,7 @@
 .communities-empty-v2 {
   min-height: 82px;
   display: grid;
-  grid-template-columns: 50px minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 18px;
   align-items: center;
   margin-top: 4px;
@@ -329,17 +329,6 @@
   text-align: left;
 }
 
-.communities-empty-v2__icon {
-  width: 50px;
-  height: var(--control-height-xl);
-  border-radius: var(--radius-base);
-  display: grid;
-  place-items: center;
-  background: #eaf3fb;
-  color: #1466b4;
-  font-size: 1.35rem;
-  font-weight: var(--doke-type-weight-display, 800);
-}
 
 .communities-empty-v2__copy {
   display: grid;
@@ -619,7 +608,7 @@
 .communities-discovery-v2 .communities-empty-v2.doke-empty-state {
   --doke-empty-padding: clamp(20px, 2.4vw, 28px);
   min-height: 108px;
-  grid-template-columns: 52px minmax(0, 1fr) max-content;
+  grid-template-columns: minmax(0, 1fr) max-content;
   gap: clamp(16px, 2vw, 22px);
   align-items: center;
   padding: var(--doke-empty-padding);
@@ -630,12 +619,6 @@
   text-align: left;
 }
 
-.communities-discovery-v2 .communities-empty-v2__icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 18px;
-  background: rgba(33, 103, 174, 0.10);
-}
 
 .communities-discovery-v2 .communities-empty-v2__copy {
   min-width: 0;
@@ -779,21 +762,7 @@
   max-width: calc(100% - 24px);
 }
 
-.communities-discovery-v2 .communities-empty-v2__icon {
-  position: relative;
-  font-size: 0;
-  color: #1466b4;
-}
 
-.communities-discovery-v2 .communities-empty-v2__icon::before {
-  content: "";
-  width: 21px;
-  height: 21px;
-  display: block;
-  background: currentColor;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") center / contain no-repeat;
-}
 
 @media (min-width: 861px) {
   .communities-discovery-v2 .communities-v2-filters {

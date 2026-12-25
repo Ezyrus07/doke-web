@@ -1658,10 +1658,6 @@
     var empty = document.createElement('article');
     empty.className = 'community-room-panel-empty doke-empty-state';
     empty.dataset.communityPanelEmpty = 'true';
-    var icon = document.createElement('span');
-    icon.className = 'community-room-panel-empty__icon';
-    icon.setAttribute('aria-hidden', 'true');
-    icon.textContent = '+';
     var content = document.createElement('div');
     content.className = 'community-room-panel-empty__content';
     var strong = document.createElement('strong');
@@ -1669,7 +1665,7 @@
     var paragraph = document.createElement('p');
     paragraph.textContent = copy;
     content.append(strong, paragraph);
-    empty.append(icon, content);
+    empty.appendChild(content);
     return empty;
   }
 

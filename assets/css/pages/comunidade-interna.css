@@ -1295,7 +1295,7 @@ body[data-page="comunidade-interna"] .community-room-panel-empty.doke-empty-stat
   --doke-empty-min-height: auto;
   --doke-empty-padding: 14px 0;
   display: grid;
-  grid-template-columns: 34px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: 12px;
   min-height: 0;
@@ -1307,17 +1307,6 @@ body[data-page="comunidade-interna"] .community-room-panel-empty.doke-empty-stat
   text-align: left;
 }
 
-body[data-page="comunidade-interna"] .community-room-panel-empty__icon {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 12px;
-  background: rgba(33, 103, 174, 0.10);
-  color: #2167ae;
-  font-size: 1rem;
-  font-weight: 900;
-}
 
 body[data-page="comunidade-interna"] .community-room-panel-empty__content {
   display: grid;

@@ -119,22 +119,12 @@
 
 .communities-empty-v2.doke-empty-state {
   --doke-empty-min-height: 102px;
-  grid-template-columns: 52px minmax(0, 1fr) max-content;
+  grid-template-columns: minmax(0, 1fr) max-content;
   justify-items: start;
   gap: 18px;
   text-align: left;
 }
 
-.communities-empty-v2__icon {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: var(--radius-sm);
-  background: var(--state-icon-bg);
-  color: var(--state-icon-color);
-  font-weight: var(--doke-type-weight-strong);
-}
 
 .communities-empty-v2__copy {
   display: grid;
