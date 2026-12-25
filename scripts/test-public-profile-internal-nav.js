@@ -200,6 +200,20 @@ const settle = async (page) => {
     await visit('perfil.html?id=' + A);
     assert.equal(await visibleText(page), direct.a, 'depois do aviso, o perfil abre certo');
 
+    // Numa tela alta as áreas curtas encolhem a página; mesmo assim a tela fica onde está.
+    await page.setViewportSize({ width: 820, height: 1180 });
+    await page.goto(base + '/perfil.html?id=' + A);
+    await settle(page);
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+    const bottom = await page.evaluate(() => Math.round(window.scrollY));
+    const areas = page.locator('[data-state-boundary="perfil"] a.profile-tabs__item:visible');
+    for (let index = 0; index < await areas.count(); index += 1) {
+      await areas.nth(index).evaluate((link) => link.click());
+      await page.waitForTimeout(500);
+      assert.equal(await page.evaluate(() => Math.round(window.scrollY)), bottom, 'tela alta: trocar de área não puxa a tela (' + index + ')');
+    }
+    await page.setViewportSize({ width, height });
+
     // Sair do perfil não deixa o estilo dele nas outras telas.
     const chrome = (target) => target.evaluate(() => [...document.querySelectorAll('body > *, main > *, main h1, main h2')].filter((node) => node.getClientRects().length && !/SCRIPT|STYLE/.test(node.tagName) && !/sr-only|toast|preloader|overlay|dialog|modal/i.test(node.className)).map((node) => { const r = node.getBoundingClientRect(); return [node.tagName, String(node.className).split(' ')[0], Math.round(r.x), Math.round(r.width)].join(' '); }));
     for (const other of ['pedidos.html', 'mensagens.html', 'index.html']) {
