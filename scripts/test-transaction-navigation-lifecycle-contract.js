@@ -41,7 +41,7 @@ assert(/data-messages-hydration-ready hidden/.test(messagesHtml), 'conteúdo rea
 assert(scriptIndex(messagesHtml, 'assets/js/core/session.js') < scriptIndex(messagesHtml, 'assets/js/services/account-access-service.js'), 'session deve carregar antes do guard em mensagens.');
 assert(scriptIndex(messagesHtml, 'assets/js/services/account-access-service.js') < scriptIndex(messagesHtml, 'assets/js/pages/mensagens.js'), 'guard deve carregar antes do controller de mensagens.');
 assert(/hydrateAuthorizedMessages/.test(messagesJs) && /access\.guardPage/.test(messagesJs), 'mensagens deve usar guard autenticado antes da hidratação local.');
-assert(/accountAuthorized = true;\s*hydration\?\.mark\('auth'\);\s*refreshLocalConversationSurface/.test(messagesJs), 'mensagens só deve hidratar conversas depois do allow.');
+assert(/accountAuthorized = true;\s*hydration\?\.mark\('auth'\);\s*await refreshAuthorizedConversationSurface/.test(messagesJs), 'mensagens só deve hidratar conversas depois do allow.');
 assert(!/window\.DokeHomeDrawer[^;]+;\s*hydrateLocalConversations\(root\)/s.test(messagesJs), 'mensagens não pode hidratar conversas antes do guard.');
 assert(/bindDocumentLifecycle/.test(messagesJs), 'listeners transacionais de mensagens devem possuir cleanup de rota.');
 
