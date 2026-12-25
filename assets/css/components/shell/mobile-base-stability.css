@@ -105,10 +105,14 @@
 
   body.doke-mobile-shell-mounted input,
   body.doke-mobile-shell-mounted select,
-  body.doke-mobile-shell-mounted textarea,
-  body.doke-mobile-shell-mounted button {
+  body.doke-mobile-shell-mounted textarea {
     max-width: 100%;
     font: inherit;
+  }
+
+  /* O botão já herda a letra em core/base.css; repetir aqui vencia o peso do componente. */
+  body.doke-mobile-shell-mounted button {
+    max-width: 100%;
   }
 
   /* Evita que cards/surfaces forcem overflow por min-width antigo. */

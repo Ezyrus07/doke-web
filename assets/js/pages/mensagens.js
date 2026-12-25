@@ -4557,7 +4557,7 @@
           const isSearching = query.length > 0;
           const isFiltered = selectedFilterKeys.size > 0;
           const title = isSearching ? "Nenhuma conversa encontrada" : isFiltered ? "Nenhuma conversa neste filtro" : "Você ainda não tem conversas";
-          const description = isSearching ? "Tente outro termo ou limpe a busca para ver suas conversas." : isFiltered ? "Altere ou limpe os filtros para ver suas conversas." : "As conversas disponíveis para sua conta aparecerão aqui.";
+          const description = isSearching ? "Tente outro termo ou limpe a busca para ver suas conversas." : isFiltered ? "Altere ou limpe os filtros para ver suas conversas." : "Elas aparecem aqui quando você pede ou recebe um orçamento.";
           const titleNode = emptyState.querySelector(".messages-empty__title");
           const descriptionNode = emptyState.querySelector(".messages-empty__text");
           if (titleNode && titleNode.textContent !== title) titleNode.textContent = title;

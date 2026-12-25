@@ -182,9 +182,16 @@
         emptyStaté.setAttribute('aria-hidden', hasVisibleOrder ? 'true' : 'false');
       }
       if (!emptyText) return;
+      // Sem pedido nenhum não há filtro para limpar.
+      const none = !hasQuery && !counts.all;
+      const title = emptyStaté.querySelector('h3');
+      const reset = emptyStaté.querySelector('[data-orders-reset-empty]');
+      if (title) title.textContent = none ? 'Você ainda não tem pedidos.' : 'Nada apareceu com esse filtro.';
+      if (reset) reset.hidden = none;
       emptyText.textContent = hasQuery
-        ? 'Nenhum pedido combinou com essa busca. Tente outro termo ou limpe os filtros para voltar a ver tudo.'
-        : 'Você pode limpar o filtro atual ou voltar para a base para solicitar um novo orçamento.';
+        ? 'Tente outra palavra ou limpe os filtros para ver todos os pedidos.'
+        : none ? 'Procure um serviço e peça um orçamento. O pedido aparece aqui.'
+        : 'Limpe o filtro para ver todos os seus pedidos.';
     };
 
     const applyFilters = () => {
