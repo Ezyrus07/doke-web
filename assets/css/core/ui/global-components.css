@@ -918,6 +918,26 @@
   display: none;
 }
 
+.ui-select__search {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  width: 100%;
+  min-height: var(--control-height-lg);
+  margin-bottom: 4px;
+}
+
+.ui-select__empty {
+  margin: 0;
+  padding: 10px 14px;
+  color: #214f80;
+}
+
+.ui-select__empty[hidden],
+.ui-select__option[hidden] {
+  display: none;
+}
+
 .ui-select__option {
   min-height: var(--control-height-lg);
   display: flex;

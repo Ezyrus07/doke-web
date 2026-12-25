@@ -661,6 +661,14 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
 
   const formatCount = (value) => String(Math.max(0, Number(value) || 0));
 
+  // Vários fluxos escrevem o número; a palavra ao lado acompanha todos eles.
+  const countWord = els.resultsCount?.nextElementSibling;
+  if (countWord) {
+    new MutationObserver(() => {
+      countWord.textContent = els.resultsCount.textContent.trim() === '1' ? 'resultado' : 'resultados';
+    }).observe(els.resultsCount, { childList: true, characterData: true, subtree: true });
+  }
+
   const createServiceCard = (item) => {
     if (window.Doke?.publicServiceCard?.create) return window.Doke.publicServiceCard.create(item, { searchResult: true });
     const article = document.createElement('article');

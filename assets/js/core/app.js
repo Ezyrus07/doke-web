@@ -1050,7 +1050,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/home/before-after.js?v=20261220-home-v1",
     "assets/js/pages/home/workers.js?v=20261224-toque-v1",
     "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
-    "assets/js/pages/search-results.js?v=20261225-cidades-v2"
+    "assets/js/pages/search-results.js?v=20261225-digitar-v4"
   ],
   "/pedidos.html": ["assets/js/pages/pedidos.js"],
   "/mensagens.html": ["assets/js/components/chat-composer-tools.js?v=20261219-mais-v1", "assets/js/pages/mensagens.js?v=20261225-proposta-v1"],
@@ -1370,6 +1370,48 @@ const initChipRails = () => {
   });
 };
 
+// Lista longa (cidades, por exemplo) ganha um campo para digitar; a busca ignora acentos.
+const UI_SELECT_SEARCH_FROM = 15;
+const normalizeUiSelectText = (value) => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+
+const createUiSelectSearch = (menu) => {
+  const field = document.createElement("input");
+  field.type = "search";
+  field.className = "ui-select__search doke-input";
+  field.placeholder = "Digite para procurar";
+  field.setAttribute("aria-label", "Procurar na lista");
+  field.autocomplete = "off";
+
+  const empty = document.createElement("p");
+  empty.className = "ui-select__empty";
+  empty.textContent = "Nada com esse nome.";
+
+  const filter = () => {
+    const typed = normalizeUiSelectText(field.value);
+    let shown = 0;
+    menu.querySelectorAll(".ui-select__option").forEach((option) => {
+      option.hidden = Boolean(typed) && !normalizeUiSelectText(option.textContent).includes(typed);
+      if (!option.hidden) shown += 1;
+    });
+    empty.hidden = shown > 0;
+  };
+
+  // O campo mora dentro de formulários de filtro: o que se digita nele não é uma escolha.
+  field.addEventListener("input", (event) => { event.stopPropagation(); filter(); });
+  field.addEventListener("change", (event) => event.stopPropagation());
+  field.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    const typed = normalizeUiSelectText(field.value);
+    if (!typed) return;
+    const found = [...menu.querySelectorAll(".ui-select__option:not([hidden])")];
+    // O nome que começa com o que foi digitado vale mais que o que só contém.
+    (found.find((option) => normalizeUiSelectText(option.textContent).startsWith(typed)) || found[0])?.click();
+  });
+
+  return { field, empty, filter };
+};
+
 const createUiSelectApi = () => {
   const registry = new Map();
 
@@ -1397,7 +1439,12 @@ const createUiSelectApi = () => {
     const selectedOption = select.options[select.selectedIndex];
     instance.label.textContent = selectedOption?.textContent || select.options[0]?.textContent || "";
     instance.root.classList.toggle("has-value", Boolean(select.value));
-    instance.menu.innerHTML = "";
+    instance.menu.replaceChildren();
+    const searchable = select.options.length > UI_SELECT_SEARCH_FROM;
+    if (searchable) {
+      instance.search = instance.search || createUiSelectSearch(instance.menu);
+      instance.menu.append(instance.search.field);
+    }
 
     [...select.options].forEach((option) => {
       const button = document.createElement("button");
@@ -1419,6 +1466,11 @@ const createUiSelectApi = () => {
 
       instance.menu.appendChild(button);
     });
+
+    if (searchable) {
+      instance.menu.append(instance.search.empty);
+      instance.search.filter();
+    }
   };
 
   const isSelectElement = (node) => node instanceof HTMLSelectElement;
@@ -1484,6 +1536,14 @@ const createUiSelectApi = () => {
       menu.hidden = isOpen;
       wrapper.classList.toggle("is-open", !isOpen);
       trigger.setAttribute("aria-expanded", String(!isOpen));
+      if (!isOpen && instance.search) {
+        instance.search.field.value = "";
+        instance.search.filter();
+        // No toque, o teclado só abre se a pessoa encostar no campo.
+        if (window.matchMedia("(pointer: fine)").matches) instance.search.field.focus({ preventScroll: true });
+        // No celular o campo sobe, para a lista e o teclado caberem abaixo dele.
+        else wrapper.scrollIntoView({ block: "start", behavior: "smooth" });
+      }
     });
 
     select.addEventListener("change", () => {

@@ -28,10 +28,10 @@
       "high": 33,
       "critical": 12
     },
-    "activeHtmlPages": 29,
+    "activeHtmlPages": 30,
     "repositories": 31,
     "backendModules": 15,
-    "migrations": 307,
+    "migrations": 310,
     "packageScripts": 1022,
     "staging": {
       "publicTotal": 45,
@@ -221,7 +221,7 @@
       "id": "GOV-001",
       "name": "Governança, arquitetura e comando central",
       "maturity": 4,
-      "filesMatched": 1429,
+      "filesMatched": 1437,
       "sampleFiles": [
         "docs/ACTIVE-CONTRACTS-INDEX.md",
         "docs/API-ADAPTER-CONTRACT.md",
@@ -256,7 +256,7 @@
         "mock": 617,
         "network": 294,
         "directSupabase": 221,
-        "todo": 44
+        "todo": 45
       },
       "signalFiles": {
         "localStorage": [
@@ -3077,6 +3077,10 @@
           {
             "file": "scripts/test-order-payment-hold-contract.js",
             "count": 1
+          },
+          {
+            "file": "scripts/test-search-location-filter.js",
+            "count": 1
           }
         ]
       },
@@ -3100,7 +3104,7 @@
       "id": "SEC-001",
       "name": "Segurança, RLS, grants e autoridade dos dados",
       "maturity": 4,
-      "filesMatched": 431,
+      "filesMatched": 436,
       "sampleFiles": [
         "backend/shared/auth/supabase-actor-resolver.js",
         "backend/shared/security/audit-event-contract.js",
@@ -3821,7 +3825,7 @@
       "id": "SEARCH-001",
       "name": "Busca, descoberta, favoritos e ranking",
       "maturity": 4,
-      "filesMatched": 434,
+      "filesMatched": 439,
       "sampleFiles": [
         "assets/js/components/service-favorites-controller.js",
         "assets/js/pages/resultados-data-controller.js",
@@ -3856,7 +3860,7 @@
         "mock": 3,
         "network": 22,
         "directSupabase": 21,
-        "todo": 12
+        "todo": 13
       },
       "signalFiles": {
         "localStorage": [],
@@ -3914,7 +3918,7 @@
         "todo": [
           {
             "file": "assets/js/pages/search/server-results-surface.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "supabase/migrations/076_order_operational_post_incident_schema.sql",
@@ -3990,7 +3994,7 @@
       "signals": {
         "localStorage": 11,
         "sessionStorage": 0,
-        "mock": 72,
+        "mock": 59,
         "network": 31,
         "directSupabase": 29,
         "todo": 2
@@ -4023,10 +4027,6 @@
           {
             "file": "assets/js/core/runtime-config.js",
             "count": 25
-          },
-          {
-            "file": "assets/js/pages/pedidos/orders-details.js",
-            "count": 13
           },
           {
             "file": "assets/js/repositories/orders-repository.js",
@@ -4225,7 +4225,7 @@
       "id": "SCHED-001",
       "name": "Agenda, disponibilidade e execução do serviço",
       "maturity": 3,
-      "filesMatched": 1455,
+      "filesMatched": 1466,
       "sampleFiles": [
         "assets/js/pages/anunciar-servico.js",
         "assets/js/pages/pedidos/orders-action-panels.js",
@@ -4257,10 +4257,10 @@
       "signals": {
         "localStorage": 304,
         "sessionStorage": 77,
-        "mock": 356,
+        "mock": 343,
         "network": 294,
         "directSupabase": 228,
-        "todo": 24
+        "todo": 25
       },
       "signalFiles": {
         "localStorage": [
@@ -4976,10 +4976,6 @@
           }
         ],
         "mock": [
-          {
-            "file": "assets/js/pages/pedidos/orders-details.js",
-            "count": 13
-          },
           {
             "file": "scripts/audit-active-contracts-index.js",
             "count": 1
@@ -6616,6 +6612,10 @@
           },
           {
             "file": "scripts/test-order-payment-hold-contract.js",
+            "count": 1
+          },
+          {
+            "file": "scripts/test-search-location-filter.js",
             "count": 1
           },
           {
@@ -8537,10 +8537,10 @@
       "signals": {
         "localStorage": 271,
         "sessionStorage": 101,
-        "mock": 251,
-        "network": 405,
+        "mock": 238,
+        "network": 406,
         "directSupabase": 379,
-        "todo": 8
+        "todo": 9
       },
       "signalFiles": {
         "localStorage": [
@@ -9037,10 +9037,6 @@
             "count": 3
           },
           {
-            "file": "assets/js/pages/pedidos/orders-details.js",
-            "count": 13
-          },
-          {
             "file": "assets/js/repositories/messages-repository.js",
             "count": 5
           },
@@ -9461,6 +9457,10 @@
           {
             "file": "assets/js/pages/profile/professional-services-section.js",
             "count": 2
+          },
+          {
+            "file": "assets/js/pages/search-data.js",
+            "count": 1
           },
           {
             "file": "assets/js/pages/search-results.js",
@@ -10132,7 +10132,7 @@
           },
           {
             "file": "assets/js/pages/search/server-results-surface.js",
-            "count": 1
+            "count": 2
           }
         ]
       },
@@ -10170,7 +10170,7 @@
       "id": "APP-001",
       "name": "Aplicativos Android e iOS",
       "maturity": 0,
-      "filesMatched": 3282,
+      "filesMatched": 3296,
       "sampleFiles": [
         ".agents/skills/animation-vocabulary/SKILL.md",
         ".agents/skills/apple-design/SKILL.md",
@@ -10202,10 +10202,10 @@
       "signals": {
         "localStorage": 712,
         "sessionStorage": 206,
-        "mock": 954,
-        "network": 935,
+        "mock": 941,
+        "network": 936,
         "directSupabase": 807,
-        "todo": 97
+        "todo": 99
       },
       "signalFiles": {
         "localStorage": [
@@ -11670,10 +11670,6 @@
             "count": 3
           },
           {
-            "file": "assets/js/pages/pedidos/orders-details.js",
-            "count": 13
-          },
-          {
             "file": "assets/js/repositories/messages-repository.js",
             "count": 5
           },
@@ -12886,6 +12882,10 @@
           {
             "file": "assets/js/pages/profile/professional-services-section.js",
             "count": 2
+          },
+          {
+            "file": "assets/js/pages/search-data.js",
+            "count": 1
           },
           {
             "file": "assets/js/pages/search-results.js",
@@ -15109,7 +15109,7 @@
           },
           {
             "file": "assets/js/pages/search/server-results-surface.js",
-            "count": 1
+            "count": 2
           },
           {
             "file": "backend/modules/admin/route-handlers.js",
@@ -15313,6 +15313,10 @@
           },
           {
             "file": "scripts/test-order-payment-hold-contract.js",
+            "count": 1
+          },
+          {
+            "file": "scripts/test-search-location-filter.js",
             "count": 1
           },
           {
