@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="assets/css/core/index.css?v=20261227-vazio-v1">
   <link rel="stylesheet" href="assets/css/layout/page-rail-authority.css?v=20261212-orders-bottom-v3">
   <link rel="stylesheet" href="assets/css/pages/app-shell.css?v=20261224-anuncios-v1">
-  <link rel="stylesheet" href="assets/css/pages/search-results.css?v=20261227-vazio-v1">
+  <link rel="stylesheet" href="assets/css/pages/search-results.css?v=20261227-busca-v1">
   <link rel="stylesheet" href="assets/css/components/portfolio-post.css?v=20261224-cartao-v1">
   <link rel="stylesheet" href="assets/css/components/chat-composer.css?v=20261224-sala-v2">
   <link rel="stylesheet" href="assets/css/components/publication-modal.css?v=20261224-janela-v1">
@@ -198,18 +198,7 @@
               <p data-state-error hidden class="doke-error-state">Não foi possível carregar os resultados.</p>
             </div>
             <div class="results-hydration-skeleton doke-page-hydration-skeleton" data-results-hydration-skeleton aria-hidden="true">
-              <div class="results-hydration-skeleton__layout results-layout" data-results-mode="services">
-                <aside class="results-hydration-skeleton__filters doke-card">
-                  <span class="results-hydration-skeleton__eyebrow doke-skeleton-line"></span>
-                  <span class="results-hydration-skeleton__heading doke-skeleton-line"></span>
-                  <span class="results-hydration-skeleton__field doke-skeleton-line"></span>
-                  <span class="results-hydration-skeleton__field doke-skeleton-line"></span>
-                  <span class="results-hydration-skeleton__field doke-skeleton-line"></span>
-                  <div class="results-hydration-skeleton__filter-actions">
-                    <span class="results-hydration-skeleton__filter-button doke-skeleton-line"></span>
-                    <span class="results-hydration-skeleton__filter-button doke-skeleton-line"></span>
-                  </div>
-                </aside>
+              <div class="results-hydration-skeleton__layout results-layout is-filters-collapsed" data-results-mode="services">
                 <div class="results-hydration-skeleton__content results-main">
                   <div class="results-hydration-skeleton__summary doke-card">
                     <div class="results-hydration-skeleton__summary-copy">
@@ -409,7 +398,7 @@
 
                 <div class="results-loading results-loading--skeleton" data-results-loading role="status" aria-live="polite" hidden>
                   <span class="results-query-skeleton__status">Carregando resultados da busca.</span>
-                  <div class="results-hydration-skeleton__cards" data-results-query-cards aria-hidden="true"></div>
+                  <div class="results-hydration-skeleton__cards results-grid" data-results-query-cards aria-hidden="true"></div>
                 </div>
 
                 <div class="results-grid doke-grid" data-results-grid data-list data-list-kind="services" hidden></div>
