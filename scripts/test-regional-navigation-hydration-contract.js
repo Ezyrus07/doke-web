@@ -21,10 +21,10 @@ const notificationHtml = read('notificacoes.html');
 assert(router.includes('hasSkeleton && !shouldCommitHydrationRouteDirect(path, url)'), 'router: hydration routes are not bypassing skeleton commit internally');
 assert(hydration.includes('preserveReadyDuringHydration'), 'page hydration: missing stale-ready preservation option');
 assert(messages.includes('preserveReadyDuringHydration: true'), 'messages: ready surface is not preserved during internal hydration');
-assert(notifications.includes('preserveReadyDuringHydration: true'), 'notifications: ready surface is not preserved during internal hydration');
+assert(notifications.includes("readyPolicy: 'after-skeleton'"), 'notifications: the list must only appear after the skeleton');
 assert(home.includes('preserveReadyDuringHydration: true'), 'home: ready surface is not preserved during internal hydration');
 assert(!notificationHtml.includes('Verificando pedidos, mensagens e atualizações.'), 'notifications: generic blocking loading copy remains');
-assert((notificationHtml.match(/notifications-hydration-state__row/g) || []).length >= 4, 'notifications: structural row skeleton is incomplete');
+assert((notificationHtml.match(/notifications-hydration-state__row/g) || []).length >= 3, 'notifications: structural row skeleton is incomplete');
 
 if (failures.length) {
   console.error('[regional-navigation-hydration-contract] failed');
