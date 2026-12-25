@@ -197,7 +197,7 @@
     if (status >= 500 || code === 'request_timeout') text = 'O serviço de autenticação está temporariamente indisponível. Tente novamente mais tarde.';
     else if (status === 429 || code === 'over_request_rate_limit') text = 'Muitas tentativas de acesso. Aguarde alguns minutos e tente novamente.';
     else if (code === 'email_not_confirmed' || message.includes('email not confirmed')) text = 'Confirme seu e-mail antes de entrar.';
-    else if (code === 'invalid_credentials' || message.includes('invalid login') || message.includes('invalid credentials')) text = 'Credenciais inválidas. Revise seu e-mail e senha.';
+    else if (code === 'invalid_credentials' || message.includes('invalid login') || message.includes('invalid credentials')) text = 'E-mail ou senha incorretos.';
     return Object.assign(new Error(text), { code: message.includes('email not confirmed') ? 'email_not_confirmed' : code, status });
   };
 

@@ -635,7 +635,7 @@
       notificationsAccount = nextAccount;
       const accountAccess = window.Doke?.services?.accountAccess;
       if (!accountAccess?.guardPage) {
-        hydration?.error(new Error('Serviço de autenticação indisponível.'), { source: 'notifications-account-access' });
+        hydration?.error(new Error('Não foi possível confirmar sua conta agora. Tente novamente.'), { source: 'notifications-account-access' });
         hydration?.syncSkeleton(false);
         return Promise.resolve(false);
       }

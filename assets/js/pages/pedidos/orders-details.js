@@ -146,10 +146,10 @@
                 <strong data-detail-dispute-analysis-title>Contestação em análise</strong>
                 <p data-detail-dispute-analysis-text>Aguarde a resposta do profissional antes de encerrar a análise.</p>
               </div>
-              <div class="orders-detail-dispute__analysis-actions" data-detail-dispute-support-actions aria-label="Ação mock de suporte" hidden>
-                <span class="orders-detail-dispute__support-label">Ação mock de suporte</span>
-                <button class="orders-detail-dispute__button orders-detail-dispute__button--release doke-btn doke-btn--ghost" type="button" data-detail-dispute-resolve="profissional" aria-label="Ação mock de suporte: liberar repasse ao profissional">Liberar repasse ao profissional</button>
-                <button class="orders-detail-dispute__button orders-detail-dispute__button--refund doke-btn doke-btn--ghost" type="button" data-detail-dispute-resolve="cliente" aria-label="Ação mock de suporte: reembolsar cliente">Reembolsar cliente</button>
+              <div class="orders-detail-dispute__analysis-actions" data-detail-dispute-support-actions aria-label="Decisão do suporte" hidden>
+                <span class="orders-detail-dispute__support-label">Decisão do suporte</span>
+                <button class="orders-detail-dispute__button orders-detail-dispute__button--release doke-btn doke-btn--ghost" type="button" data-detail-dispute-resolve="profissional" aria-label="Decisão do suporte: liberar repasse ao profissional">Liberar repasse ao profissional</button>
+                <button class="orders-detail-dispute__button orders-detail-dispute__button--refund doke-btn doke-btn--ghost" type="button" data-detail-dispute-resolve="cliente" aria-label="Decisão do suporte: reembolsar cliente">Reembolsar cliente</button>
               </div>
               <p class="orders-detail-dispute__analysis-feedback" data-detail-dispute-analysis-feedback hidden></p>
             </div>
@@ -403,7 +403,7 @@
   const getDisputeDecisionTitle = (dispute, options = {}) => {
     if (isClientResolution(dispute)) return 'Cliente reembolsado';
     if (isResolvedDispute(dispute)) return 'Repasse liberado ao profissional';
-    if (isAnalysisReady(dispute)) return options.canResolve ? 'Pronto para decisão mock' : 'Aguardando decisão do suporte';
+    if (isAnalysisReady(dispute)) return options.canResolve ? 'Pronto para decidir' : 'Aguardando decisão do suporte';
     return 'Contestação em análise';
   };
 
@@ -412,11 +412,11 @@
     if (isResolvedDispute(dispute)) return 'Contestação encerrada. Repasse liberado ao profissional.';
     if (isAnalysisReady(dispute)) {
       return options.canResolve
-        ? 'Resposta registrada. Use a ação mock de suporte para simular a decisão financeira.'
+        ? 'Resposta registrada. Decida se o valor vai para o profissional ou volta para o cliente.'
         : 'Resposta registrada. A contestação aguarda decisão do suporte.';
     }
-    if (clean(dispute?.status) === 'em_analise') return 'Pedido em análise. Aguarde a decisão mock do suporte.';
-    return 'Contestação aberta. O repasse permanece pausado até a resposta e a análise mock.';
+    if (clean(dispute?.status) === 'em_analise') return 'Pedido em análise. Aguarde a decisão do suporte.';
+    return 'Contestação aberta. O pagamento fica parado até a resposta e a análise.';
   };
 
   const getDisputeVisualState = (dispute) => {
@@ -493,7 +493,7 @@
     const analysisActions = layer.querySelector('[data-detail-dispute-support-actions]');
     const analysisFeedback = layer.querySelector('[data-detail-dispute-analysis-feedback]');
     if (analysis) analysis.hidden = !canResolveDispute;
-    if (analysisKicker) analysisKicker.textContent = canResolveDispute ? 'Ação mock de suporte' : 'Resultado da análise';
+    if (analysisKicker) analysisKicker.textContent = canResolveDispute ? 'Decisão do suporte' : 'Resultado da análise';
     if (analysisTitle) analysisTitle.textContent = getDisputeDecisionTitle(dispute, { canResolve: canResolveDispute });
     if (analysisText) analysisText.textContent = getDisputeResultCopy(dispute, { canResolve: canResolveDispute });
     if (analysisActions) analysisActions.hidden = !canResolveDispute;
@@ -782,11 +782,11 @@
     const analysisActions = layer.querySelector('[data-detail-dispute-support-actions]');
     const canResolveDispute = canUseSupportDisputeActions();
     if (analysis) analysis.hidden = false;
-    if (analysisKicker) analysisKicker.textContent = canResolveDispute ? 'Ação mock de suporte' : 'Resultado da análise';
-    if (analysisTitle) analysisTitle.textContent = canResolveDispute ? 'Pronto para decisão mock' : 'Aguardando decisão do suporte';
+    if (analysisKicker) analysisKicker.textContent = canResolveDispute ? 'Decisão do suporte' : 'Resultado da análise';
+    if (analysisTitle) analysisTitle.textContent = canResolveDispute ? 'Pronto para decidir' : 'Aguardando decisão do suporte';
     if (analysisText) {
       analysisText.textContent = canResolveDispute
-        ? 'Resposta registrada. Use a ação mock de suporte para simular a decisão financeira.'
+        ? 'Resposta registrada. Decida se o valor vai para o profissional ou volta para o cliente.'
         : 'Resposta registrada. A contestação aguarda decisão do suporte.';
     }
     if (analysisActions) analysisActions.hidden = !canResolveDispute;
@@ -871,7 +871,7 @@
     if (!canUseSupportDisputeActions()) {
       if (feedback) {
         feedback.hidden = false;
-        feedback.textContent = 'Apenas o suporte mock pode concluir a análise da contestação.';
+        feedback.textContent = 'Só o suporte pode concluir a análise da contestação.';
       }
       return;
     }

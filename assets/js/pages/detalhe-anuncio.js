@@ -64,7 +64,7 @@
       return {
         label: 'Salvo neste dispositivo',
         tone: 'warning',
-        detail: 'O anúncio está preservado neste navegador e será enviado ao catálogo compartilhado quando a sincronização concluir.'
+        detail: 'O anúncio está salvo neste aparelho e será publicado quando a conexão voltar.'
       };
     }
     return { label: 'Salvo neste dispositivo', tone: 'neutral', detail: 'O anúncio ainda não possui confirmação remota.' };

@@ -1405,7 +1405,7 @@ const initBudgetPage = () => {
 
   const accountAccess = window.Doke?.services?.accountAccess;
   if (!accountAccess?.guardPage) {
-    hydration?.error(new Error('Serviço de autenticação indisponível.'), { source: 'budget-account-access' });
+    hydration?.error(new Error('Não foi possível confirmar sua conta agora. Tente novamente.'), { source: 'budget-account-access' });
     return;
   }
 
