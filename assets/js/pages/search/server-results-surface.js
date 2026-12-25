@@ -163,7 +163,7 @@
       canonical: !fixture,
       label: fixture
         ? 'Anúncios disponíveis no catálogo deste ambiente.'
-        : 'Anúncios carregados do catálogo oficial da Kontrat.'
+        : 'Anúncios do catálogo oficial. Os mais novos vêm primeiro.'
     });
   }
 

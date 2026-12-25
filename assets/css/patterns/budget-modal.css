@@ -85,6 +85,15 @@ html:has(.budget-wizard-dialog[open]), body:has(.budget-wizard-dialog[open]) { o
   background: var(--color-primary-strong);
   color: var(--color-white,#fff);
 }
+.budget-wizard-dialog [data-step-panel="prazo"] .budget-choices[data-budget-days] {
+  grid-template-columns: repeat(auto-fit,minmax(7rem,1fr));
+  margin-top: var(--space-2,8px);
+}
+.budget-wizard-dialog .budget-wizard__day-notice {
+  margin: var(--space-2,8px) 0 0;
+  color: var(--doke-modal-visual-muted);
+  font-size: var(--font-size-sm,.875rem);
+}
 .budget-wizard-dialog [data-step-panel="prazo"] .budget-wizard__date input {
   background: var(--doke-flat-hover-bg);
   border-color: transparent;

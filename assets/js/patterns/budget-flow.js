@@ -180,6 +180,78 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
       : [];
   };
 
+  // agenda:início
+  const WEEK_DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+  const DAY_NAMES = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+  const toDateValue = (date) => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+  const workingDays = (entries) => [1, 2, 3, 4, 5, 6, 0].filter((day) => entries.some((item) => item.day === WEEK_DAYS[day]));
+
+  const nextWorkingDates = (entries, from, amount = 4) => {
+    const days = workingDays(entries);
+    const dates = [];
+    // Começa em amanhã: hoje já pode ter passado do horário.
+    for (let step = 1; days.length && dates.length < amount && step <= 60; step += 1) {
+      const date = new Date(from.getFullYear(), from.getMonth(), from.getDate() + step);
+      if (days.includes(date.getDay())) dates.push(date);
+    }
+    return dates;
+  };
+
+  const dayOffNotice = (entries, value) => {
+    const days = workingDays(entries);
+    if (!days.length || !/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return "";
+    const [year, month, date] = value.split("-").map(Number);
+    const weekday = new Date(year, month - 1, date).getDay();
+    if (days.includes(weekday)) return "";
+    return `Essa pessoa não costuma atender nesse dia (${DAY_NAMES[weekday]}). Você pode pedir mesmo assim.`;
+  };
+  // agenda:fim
+
+  const renderScheduleChoices = (entries) => {
+    const field = pageRoot.querySelector(".budget-wizard__date");
+    const input = field?.querySelector('input[type="date"]');
+    if (!input) return;
+    input.min = toDateValue(new Date());
+    field.querySelector("[data-budget-days]")?.remove();
+    field.querySelector("[data-budget-day-notice]")?.remove();
+    if (!entries.length) return;
+
+    const group = document.createElement("div");
+    group.className = "budget-choices";
+    group.dataset.budgetDays = "";
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-label", "Próximos dias em que atende");
+    const notice = document.createElement("p");
+    notice.className = "budget-wizard__day-notice";
+    notice.dataset.budgetDayNotice = "";
+    notice.setAttribute("role", "status");
+    const sync = () => {
+      group.querySelectorAll("button").forEach((button) => {
+        const active = button.dataset.date === input.value;
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+      notice.textContent = dayOffNotice(entries, input.value);
+      notice.hidden = !notice.textContent;
+    };
+    nextWorkingDates(entries, new Date()).forEach((date) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "budget-choice doke-choice-button";
+      button.dataset.date = toDateValue(date);
+      button.textContent = `${DAY_NAMES[date.getDay()].slice(0, 3)}, ${String(date.getDate()).padStart(2, "0")}/${String(date.getMonth() + 1).padStart(2, "0")}`;
+      button.addEventListener("click", () => {
+        input.value = button.dataset.date;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      group.appendChild(button);
+    });
+    input.addEventListener("input", sync);
+    field.append(group, notice);
+    sync();
+  };
+
   const renderServiceContext = (serviceItem) => {
     const context = pageRoot.querySelector("[data-budget-service-context]");
     if (!context || !serviceItem) return;
@@ -226,6 +298,7 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
         : "";
       schedule.hidden = !hours.size;
     }
+    renderScheduleChoices(getSchedule(serviceItem));
 
     const exitLink = pageRoot.querySelector("a[data-step-exit]");
     if (exitLink) exitLink.href = `detalhe-anuncio.html?id=${encodeURIComponent(serviceItem.id || serviceId)}`;
@@ -737,7 +810,8 @@ const createBudgetFlow = (pageRoot, query, lifecycle) => {
       if (!desiredDateInput) return;
       const value = desiredDateInput.value;
       const invalid = value && (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith("0000-"));
-      desiredDateInput.setCustomValidity(invalid ? "Informe uma data com ano de quatro dígitos." : "");
+      const past = !invalid && value && value < toDateValue(new Date());
+      desiredDateInput.setCustomValidity(invalid ? "Informe uma data com ano de quatro dígitos." : past ? "Escolha hoje ou uma data futura." : "");
     };
     desiredDateInput?.addEventListener("input", validateDesiredDateFormat);
 
