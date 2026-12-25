@@ -960,6 +960,20 @@
     });
   }
 
+  // Um degrau por vez: do bairro para a cidade, da cidade para o estado, do estado para qualquer lugar.
+  function widerArea(filters) {
+    var steps = [
+      ['neighborhood', 'Nenhum anúncio neste bairro.', 'Procurar na cidade toda'],
+      ['city', 'Nenhum anúncio nesta cidade.', 'Procurar no estado todo'],
+      ['state', 'Nenhum anúncio neste estado.', 'Procurar em qualquer lugar']
+    ];
+    var step = steps.find(function (entry) { return Boolean((filters || {})[entry[0]]); });
+    if (!step) return null;
+    var wider = Object.assign({}, filters);
+    wider[step[0]] = '';
+    return { filters: wider, title: step[1], label: step[2] };
+  }
+
   function setExploreLink(context, broaden) {
     var link = context && context.inlineEmpty && context.inlineEmpty.querySelector('[data-results-explore]');
     if (!link) return;
@@ -968,6 +982,21 @@
     if (category) {
       link.setAttribute('href', 'resultados.html?q=' + encodeURIComponent(category));
       link.textContent = 'Ver serviços de ' + category;
+      return;
+    }
+    var area = broaden ? widerArea(context.filters) : null;
+    if (area) {
+      var title = context.inlineEmpty.querySelector('[data-results-empty-title]');
+      var help = context.inlineEmpty.querySelector('[data-results-empty-text]');
+      if (title) title.textContent = area.title;
+      if (help) help.textContent = 'Há mais chances numa área maior.';
+      link.setAttribute('href', 'resultados.html?' + Doke.searchExperience.serializeUrl({
+        mode: 'services',
+        query: context.query,
+        filters: area.filters,
+        contract: searchContract()
+      }));
+      link.textContent = area.label;
       return;
     }
     var query = broaden && Doke.searchExperience.serializeUrl({

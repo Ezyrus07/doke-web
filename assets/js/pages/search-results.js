@@ -410,6 +410,8 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
       .join('');
   };
 
+  const withValue = (values, value) => (!value || values.includes(value) ? values : [...values, value]);
+
   const bootstrapLocationSelects = () => {
     fillSelectOptions(els.stateSelect, states, 'Qualquer estado');
 
@@ -419,17 +421,15 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
       uiSelectApi?.refresh(els.stateSelect);
     }
 
-    const cityOptions = citiesByState[els.stateSelect?.value || ''] || [];
-    fillSelectOptions(els.citySelect, cityOptions, 'Qualquer cidade');
     const cityValue = params.get('city') || '';
+    fillSelectOptions(els.citySelect, withValue(citiesByState[els.stateSelect?.value || ''] || [], cityValue), 'Qualquer cidade');
     if (els.citySelect && cityValue) {
       els.citySelect.value = cityValue;
       uiSelectApi?.refresh(els.citySelect);
     }
 
-    const neighborhoodOptions = neighborhoodsByCity[els.citySelect?.value || ''] || [];
-    fillSelectOptions(els.neighborhoodSelect, neighborhoodOptions, 'Qualquer bairro');
     const neighborhoodValue = params.get('neighborhood') || '';
+    fillSelectOptions(els.neighborhoodSelect, withValue(neighborhoodsByCity[els.citySelect?.value || ''] || [], neighborhoodValue), 'Qualquer bairro');
     if (els.neighborhoodSelect && neighborhoodValue) {
       els.neighborhoodSelect.value = neighborhoodValue;
       uiSelectApi?.refresh(els.neighborhoodSelect);

@@ -281,7 +281,8 @@ async function validateExplicitExplorationRuntime() {
     let visibleState = '';
     const context = {
       query: 'termo inexistente',
-      filters: { state: 'SP', city: 'Campinas', categories: ['Limpeza'] },
+      // Com local escolhido o botão amplia a área (test-search-location-filter.js).
+      filters: { categories: ['Limpeza'] },
       grid,
       title,
       description,
@@ -311,8 +312,6 @@ async function validateExplicitExplorationRuntime() {
     assert.strictEqual(target.pathname, '/resultados.html');
     assert.strictEqual(target.searchParams.has('q'), false);
     assert.strictEqual(target.searchParams.get('type'), 'services');
-    assert.strictEqual(target.searchParams.get('state'), 'SP');
-    assert.strictEqual(target.searchParams.get('city'), 'Campinas');
     assert.deepStrictEqual(target.searchParams.getAll('category'), ['Limpeza']);
     assert.strictEqual(exploreLink.textContent, 'Explorar serviços com estes filtros');
 
@@ -320,8 +319,6 @@ async function validateExplicitExplorationRuntime() {
       ...context,
       query: target.searchParams.get('q') || '',
       filters: {
-        state: target.searchParams.get('state'),
-        city: target.searchParams.get('city'),
         categories: target.searchParams.getAll('category')
       }
     });

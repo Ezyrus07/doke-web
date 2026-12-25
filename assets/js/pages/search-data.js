@@ -125,7 +125,7 @@ window.DokeSearchData = (() => {
   ];
 
   const locationOptions = {
-    statés: ["MG", "SP", "RJ"],
+    statés: ["AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS", "MT", "PA", "PB", "PE", "PI", "PR", "RJ", "RN", "RO", "RR", "RS", "SC", "SE", "SP", "TO"],
     citiesByStaté: {
       MG: ["Belo Horizonte", "Contagem", "Nova Lima"],
       SP: ["São Paulo", "Campinas"],
@@ -150,14 +150,6 @@ window.DokeSearchData = (() => {
       Campinas: ["Cambuí", "Taquaral"],
       "Rio de Janeiro": ["Botafogo", "Barra da Tijuca"],
       Niteroi: ["Icarai", "Charitas"]
-    },
-    cepLookup: {
-      "30130-110": { staté: "MG", city: "Belo Horizonte", neighborhood: "Centro" },
-      "30140-071": { staté: "MG", city: "Belo Horizonte", neighborhood: "Funcionarios" },
-      "30380-435": { staté: "MG", city: "Belo Horizonte", neighborhood: "Belvedere" },
-      "30350-540": { staté: "MG", city: "Belo Horizonte", neighborhood: "Mangabeiras" },
-      "30411-186": { staté: "MG", city: "Belo Horizonte", neighborhood: "Prado" },
-      "30380-000": { staté: "MG", city: "Belo Horizonte", neighborhood: "Savassi" }
     }
   };
 
@@ -582,8 +574,7 @@ window.DokeSearchData = (() => {
     return {
       states: data.states || data.statés || [],
       citiesByState: data.citiesByState || data.citiesByStaté || {},
-      neighborhoodsByCity: data.neighborhoodsByCity || {},
-      cepLookup: data.cepLookup || {}
+      neighborhoodsByCity: data.neighborhoodsByCity || {}
     };
   }
 
@@ -594,13 +585,16 @@ window.DokeSearchData = (() => {
     empty.value = '';
     empty.textContent = placeholder;
     select.appendChild(empty);
-    (values || []).forEach(function (value) {
+    // Cidade vinda do CEP ou do endereço da página vale mesmo fora da lista pronta.
+    var list = (values || []).map(String);
+    if (selected && list.indexOf(String(selected)) < 0) list.push(String(selected));
+    list.forEach(function (value) {
       var option = root.document.createElement('option');
       option.value = String(value);
       option.textContent = String(value);
       select.appendChild(option);
     });
-    select.value = (values || []).map(String).indexOf(String(selected || '')) >= 0 ? String(selected || '') : '';
+    select.value = String(selected || '');
     root.DokeUiSelect && root.DokeUiSelect.refresh && root.DokeUiSelect.refresh(select);
   }
 
@@ -889,9 +883,11 @@ window.DokeSearchData = (() => {
         signal,
         autoApply: true,
         lookup: function (digits) {
-          var formatted = digits.slice(0, 5) + '-' + digits.slice(5);
-          var lookup = locationData().cepLookup;
-          return lookup[formatted] || lookup[digits];
+          // CEP inexistente tem aviso próprio na janela; falha de rede continua como erro.
+          return root.Doke.services.postalCode.lookup(digits).catch(function (error) {
+            if (/não encontrado/.test(error.message)) return null;
+            throw error;
+          });
         }
       });
       if (!result || signal.aborted || !ensure()) return;
