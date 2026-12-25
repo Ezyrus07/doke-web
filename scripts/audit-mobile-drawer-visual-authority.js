@@ -75,7 +75,7 @@ if (foreignMatches.length) {
 }
 
 
-const htmlFiles = fs.readdirSync(ROOT).filter((file) => file.endsWith('.html')).sort();
+const htmlFiles = fs.readdirSync(ROOT).filter((file) => file.endsWith('.html') && file !== '404.html').sort(); // página solta, sem menu (como as de auth/)
 const scriptFailures = [];
 for (const file of htmlFiles) {
   const html = read(path.join(ROOT, file));
