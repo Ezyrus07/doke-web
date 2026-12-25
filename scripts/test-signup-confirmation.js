@@ -25,6 +25,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css' };
     const open = async (address) => {
       if (address) await page.goto(`http://127.0.0.1:${server.address().port}/auth/${address}`);
       await page.evaluate(() => {
+        window.DokeNavigate = (address) => { window.location.href = address; };
         window.DokeAuth = {
           isEmail: () => true,
           checkUsernameAvailability: async (handle) => ({ available: true, handle }),

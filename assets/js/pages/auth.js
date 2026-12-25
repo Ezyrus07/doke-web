@@ -210,7 +210,7 @@ if (authService && loginForm) {
         // Falta só confirmar: leva à etapa. O e-mail vai pela sessão, não pelo endereço.
         redirecting = true;
         window.sessionStorage.setItem(PENDING_EMAIL_KEY, login);
-        window.location.assign("cadastro.html?etapa=confirmar");
+        window.DokeNavigate("cadastro.html?etapa=confirmar");
         return;
       }
       setFeedback(feedback, "error", error.message);
