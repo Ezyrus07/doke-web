@@ -210,13 +210,22 @@ if (authService && loginForm) {
         // Falta só confirmar: leva à etapa. O e-mail vai pela sessão, não pelo endereço.
         redirecting = true;
         window.sessionStorage.setItem(PENDING_EMAIL_KEY, login);
-        window.DokeNavigate("cadastro.html?etapa=confirmar");
+        const back = new URLSearchParams(window.location.search).get("next");
+        window.DokeNavigate("cadastro.html?etapa=confirmar" + (back ? "&next=" + encodeURIComponent(back) : ""));
         return;
       }
       setFeedback(feedback, "error", error.message);
     } finally {
       if (!redirecting) setButtonLoading(submitButton, false, "Entrar");
     }
+  });
+}
+
+// Quem veio de outra tela continua sabendo para onde voltar ao trocar entre entrar e criar conta.
+const returnTo = new URLSearchParams(window.location.search).get("next");
+if (returnTo) {
+  document.querySelectorAll('a[href="login.html"], a[href="cadastro.html"]').forEach((link) => {
+    link.setAttribute("href", link.getAttribute("href") + "?next=" + encodeURIComponent(returnTo));
   });
 }
 

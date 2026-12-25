@@ -178,7 +178,7 @@
   function redirectFor(result) {
     var reason = result && result.reason || '';
     if (reason === 'auth_required') {
-      return 'auth/login.html?return=' + encodeURIComponent(root.location.pathname.split('/').pop() + root.location.search);
+      return 'auth/login.html?next=' + encodeURIComponent(root.location.pathname + root.location.search);
     }
     if (reason === 'professional_profile_required' || reason === 'professional_profile_draft') return 'tornar-profissional.html';
     if (reason === 'professional_verification_required' || reason === 'professional_verification_pending' || reason === 'professional_verification_rejected') {
