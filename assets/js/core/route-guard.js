@@ -86,7 +86,7 @@
       revoked: {
         eyebrow: 'Sessão revogada',
         title: 'Este acesso não é mais válido',
-        description: 'Sua sessão foi encerrada em outro dispositivo ou pelo servidor.',
+        description: 'Sua conta foi desconectada. Entre de novo para continuar.',
         primaryHref: buildLoginUrl('revoked'),
         primaryLabel: 'Entrar novamente'
       },

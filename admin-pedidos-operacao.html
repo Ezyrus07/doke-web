@@ -327,7 +327,7 @@
           <select class="doke-select" id="admin-ops-incident-assignee" data-admin-ops-incident-assignee></select>
         </div>
         <label class="doke-label" for="admin-ops-incident-note">Observação operacional</label>
-        <textarea class="doke-textarea" id="admin-ops-incident-note" data-admin-ops-incident-note rows="4" minlength="5" maxlength="500" placeholder="Ex.: assumindo análise do dead-letter e validando o erro de integração."></textarea>
+        <textarea class="doke-textarea" id="admin-ops-incident-note" data-admin-ops-incident-note rows="4" minlength="5" maxlength="500" placeholder="Ex.: estou analisando a falha e conferindo o que deu errado."></textarea>
       </div>
       <footer class="doke-modal-actions doke-overlay__actions">
         <button class="doke-btn doke-btn--ghost" type="button" data-admin-ops-incident-close>Cancelar</button>
@@ -340,8 +340,8 @@
     <section class="doke-modal-surface doke-modal-surface--form doke-overlay__surface">
       <header class="doke-modal-header doke-overlay__header">
         <div>
-          <span class="doke-modal-eyebrow">Remediação operacional segura</span>
-          <h2 class="doke-modal-title" id="admin-ops-runbook-title" data-admin-ops-runbook-title>Preparar runbook</h2>
+          <span class="doke-modal-eyebrow">Correção com segurança</span>
+          <h2 class="doke-modal-title" id="admin-ops-runbook-title" data-admin-ops-runbook-title>Preparar procedimento</h2>
           <p class="doke-modal-description">A prévia expira em dez minutos e nenhuma ação é executada antes da confirmação.</p>
         </div>
         <button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-admin-ops-runbook-close aria-label="Fechar">
@@ -354,7 +354,7 @@
         <section class="admin-ops-runbook-overview" data-admin-ops-runbook-overview hidden>
           <div class="admin-ops-runbook-heading">
             <div>
-              <strong data-admin-ops-runbook-name>Runbook</strong>
+              <strong data-admin-ops-runbook-name>Procedimento</strong>
               <p data-admin-ops-runbook-summary></p>
             </div>
             <span class="admin-ops-runbook-risk" data-admin-ops-runbook-risk>Risco</span>
@@ -372,13 +372,13 @@
         </div>
         <label class="doke-label" for="admin-ops-runbook-confirmation">Confirmação</label>
         <input class="doke-input" id="admin-ops-runbook-confirmation" data-admin-ops-runbook-confirmation autocomplete="off" placeholder="Digite a frase exibida acima" />
-        <label class="doke-label" for="admin-ops-runbook-note">Justificativa operacional</label>
-        <textarea class="doke-textarea" id="admin-ops-runbook-note" data-admin-ops-runbook-note rows="4" minlength="10" maxlength="500" placeholder="Ex.: causa externa validada e impacto revisado antes da remediação."></textarea>
+        <label class="doke-label" for="admin-ops-runbook-note">Por que você está fazendo isso</label>
+        <textarea class="doke-textarea" id="admin-ops-runbook-note" data-admin-ops-runbook-note rows="4" minlength="10" maxlength="500" placeholder="Ex.: causa externa validada e impacto revisado antes da correção."></textarea>
         <p class="admin-ops-runbook-guard" data-admin-ops-runbook-guard hidden></p>
       </div>
       <footer class="doke-modal-actions doke-overlay__actions">
         <button class="doke-btn doke-btn--ghost" type="button" data-admin-ops-runbook-close>Cancelar</button>
-        <button class="doke-btn doke-btn--primary" type="button" data-admin-ops-runbook-submit disabled>Executar runbook</button>
+        <button class="doke-btn doke-btn--primary" type="button" data-admin-ops-runbook-submit disabled>Executar procedimento</button>
       </footer>
     </section>
   </dialog>
@@ -542,7 +542,7 @@
   <script defer src="assets/js/core/permissions.js?v=20260501-auth-session-v1"></script>
   <script defer src="assets/js/core/session.js?v=20261224-sessao-v1"></script>
   <script defer src="assets/js/services/auth-service.js?v=20261224-cadastro-v1"></script>
-  <script defer src="assets/js/core/page-bootstrap.js?v=20261224-textos-v1"></script>
+  <script defer src="assets/js/core/page-bootstrap.js?v=20261225-padrao-v5"></script>
   <script defer src="assets/js/services/admin-access-service.js?v=20260714-admin-lifecycle-v1"></script>
   <script defer src="assets/js/core/app.js?v=20261225-padrao-v5"></script>
   <script src="assets/js/components/support-tickets.js?v=20261219-aviso-v1" defer></script>
