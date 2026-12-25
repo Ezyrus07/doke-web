@@ -1,9 +1,9 @@
 'use strict';
 // "Aguardando você" só conta o que depende de quem está olhando.
 const fs = require('fs'), vm = require('vm'), assert = require('node:assert/strict');
-const source = fs.readFileSync('assets/js/pages/pedidos-local-orders.js', 'utf8').replace(/\r\n/g, '\n');
-const block = source.slice(source.indexOf('function needsViewer'), source.indexOf('var PATH_STEPS'));
-const needs = vm.runInNewContext(block + 'needsViewer');
+const sandbox = { window: {} };
+vm.runInNewContext(fs.readFileSync('assets/js/core/order-turn.js', 'utf8'), sandbox);
+const needs = sandbox.window.KontratOrderTurn;
 const client = false, professional = true;
 
 for (const status of ['pending', 'accepted', 'conversation']) {
