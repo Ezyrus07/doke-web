@@ -351,6 +351,10 @@
         includedItems: core.normalize(data.get('includedItems')),
         excludedItems: core.normalize(data.get('excludedItems')),
         tags: selectedChecks,
+        // É o que os filtros da busca leem.
+        guaranteed: selectedChecks.includes('Garantia do serviço'),
+        emergency: selectedChecks.includes('Atende emergência'),
+        online: core.normalize(data.get('serviceMode')).includes('nline'),
         quoteMode: ['default', 'custom', 'disabled'].includes(core.normalize(data.get('quoteMode')).toLowerCase())
           ? core.normalize(data.get('quoteMode')).toLowerCase()
           : 'default',

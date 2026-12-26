@@ -13,3 +13,13 @@ assert.match(form, /neighborhood: core\.normalize\(data\.get\('serviceNeighborho
 assert.doesNotMatch(form, /data\.get\('serviceCep'\)/);
 assert.match(form, /cep\.required = !online && !placeText\(\)/);
 console.log('PASS ad cep location');
+
+// Os filtros "Com garantia", "Atendimento emergencial" e "Online" leem estas marcas do anúncio.
+['Garantia do serviço', 'Atende emergência'].forEach((value) => {
+  assert.match(html, new RegExp(`data-value="${value}"`));
+  assert.ok(form.includes(`selectedChecks.includes('${value}')`));
+});
+assert.match(form, /online: core\.normalize\(data\.get\('serviceMode'\)\)\.includes\('nline'\)/);
+// Sem dado confiável, o filtro fica desligado e explicado.
+assert.match(read('resultados.html'), /name="availableToday" disabled/);
+console.log('PASS ad search flags');
