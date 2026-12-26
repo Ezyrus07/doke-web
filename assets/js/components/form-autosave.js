@@ -17,8 +17,7 @@
 
   function key(form) {
     var user = root.Doke?.session?.getCurrentUser?.()?.id || 'visitante';
-    var kind = form.matches('[data-budget-form]') ? 'orcamento' : form.matches('[data-settings-profile-form]') ? 'configuracoes' 
-      : form.matches('[data-product-form]') ? 'produto' : 'perfil';
+    var kind = form.matches('[data-budget-form]') ? 'orcamento' : form.matches('[data-settings-profile-form]') ? 'configuracoes' : form.matches('[data-product-form]') ? 'produto' : 'perfil';
     var query = new URLSearchParams(root.location.search);
     var service = kind === 'orcamento'
       ? query.get('serviceId') || query.get('id') || form.closest('[data-budget-page]')?.dataset.budgetService || ''
