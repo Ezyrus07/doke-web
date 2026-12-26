@@ -3,8 +3,9 @@
  * Page-specific geometry stays in each page hydration-state stylesheet.
  */
 :root {
-  --doke-skeleton-bg: rgba(222, 234, 245, 0.88);
-  --doke-skeleton-shine: rgba(255, 255, 255, 0.94);
+  /* Mesma cor, brilho e ritmo do carregamento do resto do site. */
+  --doke-skeleton-bg: var(--state-loading-surface, #e4eef6);
+  --doke-skeleton-shine: var(--state-loading-sheen, rgba(255, 255, 255, 0.72));
   --doke-skeleton-surface: rgba(255, 255, 255, 0.96);
   --doke-skeleton-shadow: 0 8px 24px rgba(24, 75, 118, 0.055);
   --doke-skeleton-line-radius-sm: var(--radius-exact-7);
@@ -21,12 +22,13 @@
   background:
     linear-gradient(
       90deg,
-      var(--doke-skeleton-bg) 0%,
+      color-mix(in srgb, var(--doke-skeleton-bg) 88%, transparent) 0%,
       var(--doke-skeleton-shine) 48%,
-      var(--doke-skeleton-bg) 100%
-    );
+      color-mix(in srgb, var(--doke-skeleton-bg) 88%, transparent) 100%
+    ),
+    var(--doke-skeleton-bg);
   background-size: 220% 100%;
-  animation: dokePageHydrationShimmer 1.55s ease-in-out infinite;
+  animation: dokePageHydrationShimmer var(--state-loading-duration, 1.25s) ease-in-out infinite;
 }
 
 .doke-skeleton-line,
