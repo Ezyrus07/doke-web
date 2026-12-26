@@ -13,7 +13,9 @@
   const photoList = find('[data-product-photos]');
   const picker = find('[data-product-files]');
   const status = find('[data-product-status]');
-  const submit = find('[data-product-submit]');
+  const next = find('[data-step-next]');
+  const back_ = find('[data-step-back]');
+  let step = 1;
   const chosen = []; // fotos escolhidas agora: { file, url }
   const dropped = new Set(); // fotos já salvas que a pessoa tirou
   let saved = []; // fotos já salvas: { id, url }
@@ -27,17 +29,32 @@
   }
 
   function block(message) {
-    const box = find('[data-product-blocked]');
-    box.textContent = message;
-    box.hidden = false;
-    form.hidden = true;
+    find('[data-product-blocked-message]').textContent = message;
+    find('[data-product-blocked]').hidden = false;
+    document.documentElement.dataset.professionalAccessState = 'denied';
+    document.querySelectorAll('[data-post-service-guard-ready]').forEach((element) => { element.hidden = true; });
+  }
+
+  function show(number) {
+    step = number;
+    document.querySelectorAll('[data-step-panel]').forEach((panel) => {
+      const active = Number(panel.dataset.stepPanel) === step;
+      panel.hidden = !active;
+      panel.classList.toggle('is-active', active);
+    });
+    document.querySelectorAll('[data-step-error]').forEach((error) => { error.hidden = true; });
+    find('[data-step-exit]').hidden = step > 1;
+    back_.hidden = step === 1;
+    next.textContent = step < 4 ? 'Continuar' : row ? 'Salvar' : 'Publicar';
+    root.DokeGuidedProgress?.update(find('.doke-guided-content'), step, 4);
+    preview();
   }
 
   function variantRow(variant) {
     const line = node('div', 'product-form__variant');
     line.dataset.variantId = variant?.id || '';
     const add = (label, name, attributes, value) => {
-      const wrap = node('label', 'doke-field product-form__field');
+      const wrap = node('label', 'post-service-field doke-field');
       const input = node('input', 'doke-input');
       input.name = name;
       Object.entries(attributes).forEach(([key, val]) => input.setAttribute(key, val));
@@ -97,39 +114,43 @@
 
   function preview() {
     const data = readData();
-    const prices = readVariants().map((v) => v.price_cents).filter((v) => v >= 0);
-    const lowest = prices.length ? Math.min(...prices) : null;
-    find('[data-preview-name]').textContent = data.name || 'Nome do produto';
-    find('[data-preview-price]').textContent = lowest === null ? 'R$ 0,00'
-      : (prices.some((p) => p !== lowest) ? 'A partir de ' : '') + money(lowest);
-    const ways = [data.offers_pickup && 'Retirada', data.offers_delivery && (data.delivery_fee_cents > 0
-      ? 'Entrega ' + money(data.delivery_fee_cents) : 'Entrega grátis')].filter(Boolean).join(' · ');
-    find('[data-preview-place]').textContent = [[data.city, data.state].filter(Boolean).join(', '), ways].filter(Boolean).join(' — ');
-    find('[data-preview-description]').textContent = data.description;
+    const list = readVariants();
+    const prices = list.map((v) => v.price_cents).filter((v) => v >= 0);
+    const lowest = prices.length ? Math.min(...prices) : 0;
+    const category = form.elements.namedItem('category_id');
+    const put = (name, text) => { find('[data-preview-' + name + ']').textContent = text; };
+    put('category', category.selectedOptions[0]?.textContent || '');
+    put('name', data.name);
+    put('description', data.description);
+    put('price', (prices.some((p) => p !== lowest) ? 'A partir de ' : '') + money(lowest));
+    put('place', [data.city, data.state].filter(Boolean).join(', '));
+    put('ways', [data.offers_pickup && 'Retirada', data.offers_delivery && (data.delivery_fee_cents > 0
+      ? 'Entrega ' + money(data.delivery_fee_cents) : 'Entrega grátis')].filter(Boolean).join(' · '));
+    put('options', list.map((v) => v.label + ' (' + v.stock + ')').join(', '));
+    put('photos', photos().length === 1 ? '1 foto' : photos().length + ' fotos');
     const cover = photos()[0];
     const image = find('[data-preview-image]');
     image.hidden = !cover;
-    find('[data-preview-empty]').hidden = Boolean(cover);
     if (cover) image.src = cover.url;
     find('[data-product-fee]').hidden = !data.offers_delivery;
   }
 
-  // Devolve a mensagem e o campo que precisa de atenção.
+  // O que falta: [etapa, mensagem, campo].
   function problem(data, list) {
     const field = (name) => form.elements.namedItem(name);
     const inVariant = (name, index) => variants.children[index].querySelector('[name=' + name + ']');
-    if (!photos().length) return ['Escolha pelo menos uma foto.', picker];
-    if (data.name.length < 3) return ['Dê um nome ao produto.', field('name')];
-    if (data.description.length < 10) return ['Descreva o produto com pelo menos 10 letras.', field('description')];
+    if (data.name.length < 3) return [1, 'Dê um nome ao produto.', field('name')];
+    if (data.description.length < 10) return [1, 'Descreva o produto com pelo menos 10 letras.', field('description')];
     const cheap = list.findIndex((v) => !(v.price_cents >= 100));
-    if (cheap >= 0) return ['O preço precisa ser de pelo menos R$ 1,00.', inVariant('price', cheap)];
+    if (cheap >= 0) return [2, 'O preço precisa ser de pelo menos R$ 1,00.', inVariant('price', cheap)];
     const stock = list.findIndex((v) => !(Number.isInteger(v.stock) && v.stock >= 0 && v.stock <= 100000));
-    if (stock >= 0) return ['Confira a quantidade.', inVariant('stock', stock)];
-    if (new Set(list.map((v) => v.label.toLowerCase())).size !== list.length) return ['Dê um nome diferente a cada opção.', inVariant('label', list.length - 1)];
-    if (data.city.length < 2) return ['Informe a cidade.', field('city')];
-    if (!/^[A-Z]{2}$/.test(data.state)) return ['Informe a UF com duas letras.', field('state')];
-    if (!data.offers_pickup && !data.offers_delivery) return ['Marque se o cliente retira ou se você entrega.', field('offers_pickup')];
-    if (Number.isNaN(data.delivery_fee_cents)) return ['Confira o valor da entrega.', field('fee')];
+    if (stock >= 0) return [2, 'Confira a quantidade.', inVariant('stock', stock)];
+    if (new Set(list.map((v) => v.label.toLowerCase())).size !== list.length) return [2, 'Dê um nome diferente a cada opção.', inVariant('label', list.length - 1)];
+    if (data.city.length < 2) return [2, 'Informe a cidade.', field('city')];
+    if (!/^[A-Z]{2}$/.test(data.state)) return [2, 'Informe a UF com duas letras.', field('state')];
+    if (!data.offers_pickup && !data.offers_delivery) return [2, 'Marque se o cliente retira ou se você entrega.', field('offers_pickup')];
+    if (Number.isNaN(data.delivery_fee_cents)) return [2, 'Confira o valor da entrega.', field('fee')];
+    if (!photos().length) return [3, 'Escolha pelo menos uma foto.', picker];
     return null;
   }
 
@@ -202,7 +223,6 @@
       row = result.data?.[0];
       if (!row || row.review_status === 'removed') return block('Este produto não pode ser editado.');
       find('[data-product-title]').textContent = 'Editar produto';
-      submit.textContent = 'Salvar';
       ['name', 'description', 'category_id', 'city', 'state', 'district'].forEach((name) => {
         form.elements.namedItem(name).value = row[name] || '';
       });
@@ -218,10 +238,13 @@
       variantRow();
     }
 
-    form.hidden = false;
+    // O mesmo sinal que o Anunciar serviço usa para mostrar o formulário.
+    document.documentElement.dataset.professionalAccessState = 'allowed';
+    document.querySelectorAll('[data-post-service-guard-ready]').forEach((element) => { element.hidden = false; });
     root.DokeLiteSelect?.enhance(category);
     drawPhotos();
-    preview();
+    show(1);
+    back_.addEventListener('click', () => show(step - 1));
 
     form.addEventListener('input', preview);
     form.addEventListener('change', preview);
@@ -238,15 +261,23 @@
       if (variants.children.length < 30) { variantRow(); preview(); }
     });
 
+    // Continuar e Publicar são o mesmo botão: Enter também avança.
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (submit.disabled) return;
+      if (next.disabled) return;
       const data = readData();
       const list = readVariants();
       const found = problem(data, list);
-      status.textContent = found ? found[0] : 'Enviando…';
-      if (found) return found[1].focus();
-      submit.disabled = true;
+      if (found && (found[0] <= step)) {
+        show(found[0]);
+        const error = find('[data-step-error="' + found[0] + '"]');
+        error.textContent = found[1];
+        error.hidden = false;
+        return found[2].focus();
+      }
+      if (step < 4) return show(step + 1);
+      status.textContent = 'Enviando…';
+      next.disabled = true;
       try {
         if (row) await update(api, ownerId, data, list);
         else await create(api, ownerId, data, list);
@@ -254,10 +285,10 @@
         root.location.assign(back);
       } catch (error) {
         console.warn('[KontratProducts:save]', error);
-        status.textContent = 'Não foi possível salvar. Confira os campos e as fotos (até 5 MB cada).';
         // Numa edição parte pode ter sido salva: recarregar mostra o que o banco tem.
-        if (row) status.textContent = 'Parte pode não ter sido salva. Atualize a página e confira.';
-        else submit.disabled = false;
+        status.textContent = row ? 'Parte pode não ter sido salva. Atualize a página e confira.'
+          : 'Não foi possível salvar. Confira os campos e as fotos (até 5 MB cada).';
+        next.disabled = Boolean(row);
       }
     });
   }

@@ -14,14 +14,15 @@
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20261223-conversa-v1"></script>
 
-  <link rel="stylesheet" href="assets/css/pages/vender-produto-foundation.css?v=20261228-produtos-v2">
+  <link rel="stylesheet" href="assets/css/pages/anunciar-servico-foundation.css?v=20261228-produtos-v3">
+  <link rel="stylesheet" href="assets/css/pages/vender-produto.css?v=20261228-produtos-v3">
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
  <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20261213-janela-padrao-v3">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
   <meta name="application-name" content="Kontrat">
   <meta property="og:site_name" content="Kontrat">
 </head>
-<body data-page="vender-produto" class="doke-app-shell-page app-shell-page internal-shell-page product-form-page-shell doke-flow has-global-header">
+<body data-page="vender-produto" class="doke-app-shell-page app-shell-page internal-shell-page post-service-page-shell doke-flow has-global-header">
   <section class="doke-document-preloader" data-doke-document-preloader aria-label="Carregando Kontrat" aria-hidden="false">
     <div class="doke-document-preloader__mark">
       <img class="doke-document-preloader__logo" src="assets/img/kontrat-logo-lockup.png" alt="Kontrat" decoding="async">
@@ -30,8 +31,8 @@
 
   <div class="app-shell" data-shell-contract="app-shell">
     <aside class="sidebar" data-shell-sidebar data-sidebar-contract="global-sidebar"></aside>
-    <div class="page product-form-page-frame">
-      <header class="app-header home-side-meta" data-app-header data-header-contract="app-header" data-header-variant="standard" data-header-family="standard" aria-label="Atalhos e contexto profissional">
+    <div class="page post-service-page-frame">
+      <header class="app-header app-header--post-service home-side-meta" data-app-header data-header-contract="app-header" data-header-variant="standard" data-header-family="standard" aria-label="Atalhos e contexto profissional">
         <div class="app-header__inner" data-header-inner>
           <div class="home-side-meta__group home-side-meta__group--primary app-header__group app-header__group--primary" data-header-slot="primary">
             <button class="home-side-meta__tablet-menu" type="button" data-mobile-home-menu-open aria-label="Abrir menu lateral" aria-expanded="false" aria-haspopup="dialog">
@@ -64,58 +65,104 @@
 
       <main class="page__content doke-page">
         <div class="page__content-inner container app-shell-page__workspace app-shell-page__workspace--clean doke-page-shell doke-page-stack doke-form-page-rail">
-          <section class="product-form-screen doke-form-page-screen" data-product-page>
-            <header class="product-form__intro">
-              <h1 data-product-title>Vender um produto</h1>
-              <p>A Kontrat confere o produto antes de ele aparecer para os outros.</p>
-            </header>
-            <p class="product-form__blocked doke-form-page-card" data-product-blocked role="alert" hidden></p>
-            <form class="product-form" data-product-form novalidate hidden>
-              <div class="product-form__main">
-                <section class="product-form__card doke-form-page-card">
-                  <h2>Fotos</h2>
-                  <div class="product-form__photos" data-product-photos></div>
-                  <label class="doke-field product-form__field"><span>Adicionar fotos (até 8)</span><input class="doke-file-input" type="file" accept="image/jpeg,image/png,image/webp" multiple data-product-files></label>
-                </section>
-                <section class="product-form__card doke-form-page-card">
-                  <h2>O produto</h2>
-                  <label class="doke-field product-form__field"><span>Nome do produto</span><input class="doke-input" name="name" maxlength="120" placeholder="Ex.: Bolo de pote de chocolate"></label>
-                  <label class="doke-field product-form__field"><span>Categoria</span><select class="doke-select" name="category_id"></select></label>
-                  <label class="doke-field product-form__field"><span>Descrição</span><textarea class="doke-textarea" name="description" maxlength="4000" rows="5" placeholder="Do que é feito, tamanho, prazo para ficar pronto"></textarea></label>
-                </section>
-                <section class="product-form__card doke-form-page-card">
-                  <h2>Preço e quantidade</h2>
-                  <div class="product-form__variants" data-product-variants></div>
-                  <button class="doke-btn doke-btn--tonal doke-btn--sm product-form__add" type="button" data-product-add-variant>Adicionar tamanho, cor ou sabor</button>
-                </section>
-                <section class="product-form__card doke-form-page-card">
-                  <h2>Entrega</h2>
-                  <div class="product-form__place">
-                    <label class="doke-field product-form__field"><span>Cidade</span><input class="doke-input" name="city" maxlength="80"></label>
-                    <label class="doke-field product-form__field"><span>UF</span><input class="doke-input" name="state" maxlength="2"></label>
-                  </div>
-                  <label class="doke-field product-form__field"><span>Bairro (opcional)</span><input class="doke-input" name="district" maxlength="100"></label>
-                  <label class="product-form__check"><input class="doke-checkbox" type="checkbox" name="offers_pickup" checked><span>O cliente pode retirar</span></label>
-                  <label class="product-form__check"><input class="doke-checkbox" type="checkbox" name="offers_delivery"><span>Eu entrego</span></label>
-                  <label class="doke-field product-form__field" data-product-fee hidden=""><span>Valor da entrega (R$)</span><input class="doke-input" name="fee" inputmode="decimal" value="0,00"></label>
-                </section>
+          <section class="post-service-screen doke-form-page-screen" data-product-page>
+            <section class="post-service-guard-error doke-form-page-card" data-product-blocked role="alert" hidden>
+              <h1>Não dá para vender agora</h1>
+              <p data-product-blocked-message></p>
+              <div class="post-service-guard-error__actions">
+                <a class="doke-btn doke-btn--tonal" href="perfil-profissional.html#profile-products">Voltar ao perfil</a>
               </div>
-              <aside class="product-form__side" aria-label="Como vai aparecer">
-                <article class="product-form__preview doke-form-page-card">
-                  <h2>Como vai aparecer</h2>
-                  <div class="product-form__cover"><span data-preview-empty>Sua foto aparece aqui</span><img data-preview-image alt="" hidden></div>
-                  <strong data-preview-name></strong>
-                  <span class="product-form__price" data-preview-price></span>
-                  <small data-preview-place></small>
-                  <p data-preview-description></p>
-                </article>
-                <p class="product-form__status" data-product-status role="status"></p>
-                <div class="product-form__actions">
-                  <a class="doke-btn doke-btn--tonal" href="perfil-profissional.html#profile-products">Cancelar</a>
-                  <button class="doke-btn doke-btn--primary" type="submit" data-product-submit>Publicar</button>
-                </div>
-              </aside>
-            </form>
+            </section>
+
+            <header class="post-service-intro doke-form-page-top" data-post-service-guard-ready hidden>
+              <h1 class="doke-form-page-title" data-product-title>Vender um produto</h1>
+              <p class="doke-form-page-description">Preencha os dados do produto e envie para análise.</p>
+            </header>
+
+            <div class="post-service-layout doke-form-page-grid doke-guided-layout" data-post-service-guard-ready hidden>
+              <section class="post-service-form-card doke-form-page-card doke-guided-content">
+                <div class="doke-guided-progress"><div class="doke-guided-progress__meta"><span data-guided-count>1 de 4</span></div><progress data-guided-progress max="4" value="1" aria-label="Progresso das etapas"></progress></div>
+
+                <form class="post-service-form" data-product-form novalidate autocomplete="off">
+                  <div class="post-service-step-panel is-active" data-step-panel="1">
+                    <div class="post-service-section-head">
+                      <h2>Produto</h2>
+                      <p>Diga o que você vende e como o cliente vai encontrar.</p>
+                    </div>
+                    <p class="post-service-step-error" data-step-error="1" role="alert" hidden></p>
+                    <div class="post-service-grid">
+                      <label class="post-service-field post-service-field--full doke-field"><span>Nome do produto</span><input class="doke-input" type="text" name="name" maxlength="120" placeholder="Ex.: Bolo de pote de chocolate"></label>
+                      <label class="post-service-field post-service-field--full doke-field"><span>Categoria</span><select class="doke-select" name="category_id"></select></label>
+                      <label class="post-service-field post-service-field--full doke-field"><span>Descrição</span><textarea class="post-service-textarea--large doke-textarea" name="description" maxlength="4000" placeholder="Do que é feito, tamanho e prazo para ficar pronto"></textarea></label>
+                    </div>
+                  </div>
+
+                  <div class="post-service-step-panel" data-step-panel="2" hidden>
+                    <div class="post-service-section-head">
+                      <h2>Preço e entrega</h2>
+                      <p>Diga quanto custa, quanto você tem e como o cliente recebe.</p>
+                    </div>
+                    <p class="post-service-step-error" data-step-error="2" role="alert" hidden></p>
+                    <div class="product-form__variants" data-product-variants></div>
+                    <button class="doke-btn doke-btn--tonal doke-btn--sm product-form__add" type="button" data-product-add-variant>Adicionar tamanho, cor ou sabor</button>
+                    <div class="post-service-grid">
+                      <label class="post-service-field doke-field"><span>Cidade</span><input class="doke-input" type="text" name="city" maxlength="80"></label>
+                      <label class="post-service-field doke-field"><span>UF</span><input class="doke-input" type="text" name="state" maxlength="2"></label>
+                      <label class="post-service-field post-service-field--full doke-field"><span>Bairro (opcional)</span><input class="doke-input" type="text" name="district" maxlength="100"></label>
+                    </div>
+                    <div class="product-form__ways">
+                      <label class="product-form__check"><input class="doke-checkbox" type="checkbox" name="offers_pickup" checked><span>O cliente pode retirar</span></label>
+                      <label class="product-form__check"><input class="doke-checkbox" type="checkbox" name="offers_delivery"><span>Eu entrego</span></label>
+                    </div>
+                    <div class="post-service-grid" data-product-fee hidden>
+                      <label class="post-service-field doke-field"><span>Valor da entrega (R$)</span><input class="doke-input" type="text" name="fee" inputmode="decimal" value="0,00"></label>
+                    </div>
+                  </div>
+
+                  <div class="post-service-step-panel" data-step-panel="3" hidden>
+                    <div class="post-service-section-head">
+                      <h2>Fotos</h2>
+                      <p>Use fotos reais. A primeira é a que aparece na lista.</p>
+                    </div>
+                    <p class="post-service-step-error" data-step-error="3" role="alert" hidden></p>
+                    <label class="doke-upload-card post-service-upload-card post-service-upload-card--main" data-upload-card><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-product-files><span>Adicionar fotos</span><small>Até 8 fotos</small></label>
+                    <div class="product-form__photos" data-product-photos></div>
+                  </div>
+
+                  <div class="post-service-step-panel" data-step-panel="4" hidden>
+                    <div class="post-service-section-head">
+                      <h2>Revisão e envio para análise</h2>
+                      <p>Confira antes de enviar. O produto só aparece para os outros depois da aprovação.</p>
+                    </div>
+                    <p class="post-service-step-error" data-step-error="4" role="alert" hidden></p>
+                    <section class="post-service-review-preview" aria-label="Prévia do produto">
+                      <div class="post-service-review-preview__media"><img data-preview-image alt="" hidden></div>
+                      <div class="post-service-review-preview__body">
+                        <span class="post-service-review-preview__category" data-preview-category></span>
+                        <h3 data-preview-name></h3>
+                        <p data-preview-description></p>
+                        <div class="post-service-review-preview__facts">
+                          <span data-preview-price></span>
+                          <span data-preview-place></span>
+                          <span data-preview-ways></span>
+                        </div>
+                      </div>
+                    </section>
+                    <dl class="post-service-review-list">
+                      <div><dt>Opções</dt><dd data-preview-options></dd></div>
+                      <div><dt>Fotos</dt><dd data-preview-photos></dd></div>
+                    </dl>
+                  </div>
+
+                  <p class="product-form__status" data-product-status role="status"></p>
+                  <div class="post-service-actions doke-form-actions doke-guided-actions">
+                    <a class="post-service-btn doke-btn doke-btn--tonal" href="perfil-profissional.html#profile-products" data-step-exit>Voltar ao perfil</a>
+                    <button class="post-service-btn doke-btn doke-btn--ghost" type="button" data-step-back hidden>Retornar</button>
+                    <button class="post-service-btn doke-btn doke-btn--primary" type="submit" data-step-next>Continuar</button>
+                  </div>
+                </form>
+              </section>
+            </div>
           </section>
         </div>
       </main>
@@ -144,7 +191,9 @@
   <script src="assets/js/components/doke-lite-select.js?v=20261219-avisos-v2" defer></script>
   <script src="assets/js/pages/profile/portfolio-composer.js?v=20261220-capa-v1" defer></script>
   <script src="assets/js/components/profile-products.js?v=20261228-produtos-v2" defer></script>
-  <script src="assets/js/pages/vender-produto.js?v=20261228-produtos-v2" defer></script>
+  <script src="assets/js/pages/vender-produto.js?v=20261228-produtos-v3" defer></script>
+  <script defer src="assets/js/components/forms/form-guided-progress.js?v=20261206-guided-forms-r1"></script>
+  <script defer src="assets/js/components/forms/form-flow-comfort.js?v=20261228-produtos-v3"></script>
   <script src="assets/js/services/profile-service.js?v=20261224-textos-v1" defer></script>
   <script src="assets/js/core/notification-event.js?v=20260808-ux-notif-002-v1" defer></script>
   <script src="assets/js/repositories/notifications-repository.js?v=20261224-avisos-v1" defer></script>

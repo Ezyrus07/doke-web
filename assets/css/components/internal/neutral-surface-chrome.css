@@ -18,7 +18,7 @@ body.auth-page .auth-card::before,
 body[data-page="detalhe-anuncio"] .ad-action-card::before,
 body[data-page="pagamento-profissional"] .payment-summary__card::before,
 body[data-page="tornar-profissional"] .become-pro-form-card::before,
-body[data-page="anunciar-servico"] .post-service-form-card::before,
+body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-form-card::before,
 body[data-page="verificacao-profissional"] .professional-verification-form-card::before,
 body[data-page="verificacao-profissional"] .professional-verification-status::before {
   content: none;

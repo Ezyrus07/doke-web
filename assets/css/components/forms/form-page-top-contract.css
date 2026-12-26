@@ -14,7 +14,7 @@
 
 body:is(
   [data-page="orcamento"],
-  [data-page="anunciar-servico"],
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"]),
   [data-page="tornar-profissional"],
   [data-page="verificacao-profissional"],
   [data-page="pagamento-profissional"]
@@ -262,7 +262,7 @@ body:is(
 @media (max-width: 760px) {
   body:is(
     [data-page="orcamento"],
-    [data-page="anunciar-servico"],
+    :is([data-page="anunciar-servico"], [data-page="vender-produto"]),
     [data-page="tornar-profissional"],
     [data-page="verificacao-profissional"]
   ) {
@@ -321,7 +321,7 @@ body:is(
    Canonical top for form-led pages: title + one short description only. */
 body:is(
   [data-page="orcamento"],
-  [data-page="anunciar-servico"],
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"]),
   [data-page="tornar-profissional"],
   [data-page="verificacao-profissional"],
   [data-page="pagamento-profissional"]
@@ -332,7 +332,7 @@ body:is(
 
 body:is(
   [data-page="orcamento"],
-  [data-page="anunciar-servico"],
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"]),
   [data-page="tornar-profissional"],
   [data-page="verificacao-profissional"],
   [data-page="pagamento-profissional"]
@@ -346,7 +346,7 @@ body:is(
 
 body:is(
   [data-page="orcamento"],
-  [data-page="anunciar-servico"],
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"]),
   [data-page="tornar-profissional"],
   [data-page="verificacao-profissional"],
   [data-page="pagamento-profissional"]
@@ -360,14 +360,14 @@ body:is(
 
 body:is(
   [data-page="orcamento"],
-  [data-page="anunciar-servico"],
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"]),
   [data-page="tornar-profissional"],
   [data-page="verificacao-profissional"],
   [data-page="pagamento-profissional"]
 ) .doke-form-page-eyebrow,
 body:is(
   [data-page="orcamento"],
-  [data-page="anunciar-servico"],
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"]),
   [data-page="tornar-profissional"],
   [data-page="verificacao-profissional"],
   [data-page="pagamento-profissional"]
@@ -378,7 +378,7 @@ body:is(
 @media (max-width: 760px) {
   body:is(
     [data-page="orcamento"],
-    [data-page="anunciar-servico"],
+    :is([data-page="anunciar-servico"], [data-page="vender-produto"]),
     [data-page="tornar-profissional"],
     [data-page="verificacao-profissional"]
   ) .doke-form-page-title {

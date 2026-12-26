@@ -86,13 +86,20 @@ function fake({ viewer, rows = [], failUpload = false, seller = true }) {
     await page.evaluate(() => { window.DokePortfolioComposer = { shrink: async (file) => file }; });
     return page;
   };
+  const next = (page) => page.locator('[data-step-next]').click();
+  const stepShown = (page) => page.locator('[data-step-panel]:visible').getAttribute('data-step-panel');
   const fill = async (page, price) => {
     await page.getByLabel('Nome do produto').fill('Bolo de pote');
     await page.getByLabel('Descrição').fill('Bolo caseiro de chocolate.');
+    await next(page);
     await page.getByLabel('Preço (R$)').fill(price);
     await page.getByLabel('Cidade').fill('Salvador');
     await page.getByLabel('UF').fill('ba');
+    await next(page);
+  };
+  const pickPhoto = async (page) => {
     await page.locator('[data-product-files]').setInputFiles(PHOTO);
+    await next(page);
   };
   const publish = (page) => page.getByRole('button', { name: 'Publicar' }).click();
   const log = (page) => page.evaluate(() => window.log);
@@ -101,15 +108,24 @@ function fake({ viewer, rows = [], failUpload = false, seller = true }) {
     let page = await openForm({ viewer: 'dono' });
     assert.strictEqual(await page.evaluate(() => [window.KontratProfileProducts.cents('1.234,50'),
       window.KontratProfileProducts.cents('35'), Number.isNaN(window.KontratProfileProducts.cents('abc'))].join()), '123450,3500,true');
+    await next(page);
+    assert.strictEqual(await stepShown(page), '1');
+    assert.match(await page.locator('[data-step-error="1"]').textContent(), /nome ao produto/);
     await fill(page, '0,50');
-    await publish(page);
-    assert.match(await page.locator('[data-product-status]').textContent(), /pelo menos R\$ 1,00/);
+    assert.strictEqual(await stepShown(page), '2');
+    assert.match(await page.locator('[data-step-error="2"]').textContent(), /pelo menos R\$ 1,00/);
     assert.strictEqual(await page.evaluate(() => document.activeElement.name), 'price');
+    await page.getByLabel('Preço (R$)').fill('12,90');
+    await next(page);
+    assert.strictEqual(await stepShown(page), '3');
+    await next(page);
+    assert.match(await page.locator('[data-step-error="3"]').textContent(), /pelo menos uma foto/);
     assert.strictEqual((await log(page)).length, 0);
 
-    // A prévia acompanha o que foi digitado.
-    await page.getByLabel('Preço (R$)').fill('12,90');
-    assert.match(await page.locator('.product-form__preview').textContent(), /Bolo de pote.*12,90.*Salvador, BA.*Retirada/s);
+    // A revisão mostra o que foi digitado antes de enviar.
+    await pickPhoto(page);
+    assert.strictEqual(await stepShown(page), '4');
+    assert.match(await page.locator('.post-service-review-preview').textContent(), /Bolo de pote.*12,90.*Salvador, BA.*Retirada/s);
     assert.strictEqual(await page.locator('[data-preview-image]').isVisible(), true);
     if (shots) await page.screenshot({ path: shots + '/produto-pagina.png', fullPage: true });
 
@@ -127,6 +143,7 @@ function fake({ viewer, rows = [], failUpload = false, seller = true }) {
     // Falha na foto: o produto é desfeito.
     page = await openForm({ viewer: 'dono', failUpload: true }, 390);
     await fill(page, '10');
+    await pickPhoto(page);
     if (shots) await page.screenshot({ path: shots + '/produto-celular.png', fullPage: true });
     await publish(page);
     await page.getByText('Não foi possível salvar').waitFor();

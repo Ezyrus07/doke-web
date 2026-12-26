@@ -2,7 +2,7 @@
   'use strict';
 
   var supportedPages = [
-    'orcamento', 'anunciar-servico', 'tornar-profissional',
+    'orcamento', 'anunciar-servico', 'vender-produto', 'tornar-profissional',
     'verificacao-profissional', 'pagamento-profissional'
   ];
 

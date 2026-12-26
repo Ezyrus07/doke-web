@@ -10,7 +10,7 @@
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 )) {
   overflow-x: hidden;
   overflow-y: auto;
@@ -24,7 +24,7 @@ body:is(
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ).has-global-header {
 }
 
@@ -35,7 +35,7 @@ body:is(
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ).has-global-header > .app-shell,
 body:is(
   [data-page="tornar-profissional"],
@@ -44,7 +44,7 @@ body:is(
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ).has-global-header > .app-shell > .page,
 body:is(
   [data-page="tornar-profissional"],
@@ -53,7 +53,7 @@ body:is(
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ).has-global-header > .app-shell > .page > .page__content,
 body:is(
   [data-page="tornar-profissional"],
@@ -62,7 +62,7 @@ body:is(
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ).has-global-header > .app-shell > .page > .page__content > .page__content-inner {
   height: auto;
   max-height: none;
@@ -76,7 +76,7 @@ body:is(
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ).has-global-header > .app-shell,
 body:is(
   [data-page="tornar-profissional"],
@@ -85,7 +85,7 @@ body:is(
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ).has-global-header > .app-shell > .page {
 }
 
@@ -96,7 +96,7 @@ body:is(
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ).has-global-header > .app-shell > .page > .page__content {
   overflow-x: clip;
 }
@@ -107,7 +107,7 @@ body:is(
   [data-page="orcamento"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ) :is(.become-pro-intro h1, .professional-verification-intro h1, .budget-intro h1, .news-page__intro h1, .help-center__intro h1, .post-service-intro h1) {
 }
 
@@ -117,7 +117,7 @@ body:is(
   [data-page="orcamento"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ) :is(.become-pro-intro p, .professional-verification-intro p, .budget-intro p, .news-page__intro p, .help-center__intro p, .post-service-intro p) {
 }
 
@@ -127,7 +127,7 @@ body:is(
     [data-page="orcamento"],
     [data-page="novidades"],
     [data-page="ajuda"],
-    [data-page="anunciar-servico"]
+    :is([data-page="anunciar-servico"], [data-page="vender-produto"])
   ) :is(.become-pro-intro h1, .professional-verification-intro h1, .budget-intro h1, .news-page__intro h1, .help-center__intro h1, .post-service-intro h1) {
   }
 }
@@ -145,7 +145,7 @@ html:has(body:is(
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 )) {
   block-size: auto;
   min-block-size: 100%;
@@ -159,7 +159,7 @@ body:is(
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ).has-global-header,
 body:is(
   [data-page="tornar-profissional"],
@@ -168,7 +168,7 @@ body:is(
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ).has-global-header > .app-shell,
 body:is(
   [data-page="tornar-profissional"],
@@ -177,7 +177,7 @@ body:is(
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ).has-global-header > .app-shell > .page {
   block-size: auto;
   height: auto;
@@ -193,7 +193,7 @@ body:is(
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ).has-global-header > .app-shell > .page > .page__content,
 body:is(
   [data-page="tornar-profissional"],
@@ -202,7 +202,7 @@ body:is(
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ).has-global-header > .app-shell > .page > .page__content > .page__content-inner,
 body:is(
   [data-page="tornar-profissional"],
@@ -211,7 +211,7 @@ body:is(
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ).has-global-header :is(.doke-page, .doke-page-shell, .doke-page-stack) {
   block-size: auto;
   height: auto;
@@ -228,7 +228,7 @@ body:is(
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ).has-global-header > .app-shell,
 body:is(
   [data-page="tornar-profissional"],
@@ -237,7 +237,7 @@ body:is(
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ).has-global-header > .app-shell > .page,
 body:is(
   [data-page="tornar-profissional"],
@@ -246,7 +246,7 @@ body:is(
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ).has-global-header > .app-shell > .page > .page__content,
 body:is(
   [data-page="tornar-profissional"],
@@ -255,7 +255,7 @@ body:is(
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ).has-global-header > .app-shell > .page > .page__content > .page__content-inner {
   scrollbar-width: none;
 }
@@ -267,7 +267,7 @@ body:is(
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ).has-global-header > .app-shell::-webkit-scrollbar,
 body:is(
   [data-page="tornar-profissional"],
@@ -276,7 +276,7 @@ body:is(
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ).has-global-header > .app-shell > .page::-webkit-scrollbar,
 body:is(
   [data-page="tornar-profissional"],
@@ -285,7 +285,7 @@ body:is(
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ).has-global-header > .app-shell > .page > .page__content::-webkit-scrollbar,
 body:is(
   [data-page="tornar-profissional"],
@@ -294,7 +294,7 @@ body:is(
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ).has-global-header > .app-shell > .page > .page__content > .page__content-inner::-webkit-scrollbar {
   inline-size: 0;
   block-size: 0;
@@ -307,7 +307,7 @@ body:is(
   [data-page="orcamento"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ) :is(.become-pro-intro h1, .professional-verification-intro h1, .budget-intro h1, .news-page__intro h1, .help-center__intro h1, .post-service-intro h1) {
   color: var(--color-heading, #10233a);
   font-size: clamp(1.18rem, 1.36vw, 1.42rem);
@@ -322,7 +322,7 @@ body:is(
   [data-page="orcamento"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ) :is(.become-pro-intro p, .professional-verification-intro p, .budget-intro p, .news-page__intro p, .help-center__intro p, .post-service-intro p) {
   max-width: 760px;
   color: #5d7596;
@@ -338,7 +338,7 @@ body:is(
     [data-page="orcamento"],
     [data-page="novidades"],
     [data-page="ajuda"],
-    [data-page="anunciar-servico"]
+    :is([data-page="anunciar-servico"], [data-page="vender-produto"])
   ) :is(.become-pro-intro h1, .professional-verification-intro h1, .budget-intro h1, .news-page__intro h1, .help-center__intro h1, .post-service-intro h1) {
     font-size: clamp(1.06rem, 4.8vw, 1.28rem);
   }
@@ -357,7 +357,7 @@ html:has(body:is(
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 )) {
   height: auto;
   min-height: 100%;
@@ -374,7 +374,7 @@ body:is(
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ).has-global-header {
   height: auto;
   min-height: 100dvh;
@@ -392,7 +392,7 @@ body:is(
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ).has-global-header > .app-shell,
 body:is(
   [data-page="tornar-profissional"],
@@ -401,7 +401,7 @@ body:is(
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ).has-global-header > .app-shell > .page,
 body:is(
   [data-page="tornar-profissional"],
@@ -410,7 +410,7 @@ body:is(
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ).has-global-header > .app-shell > .page > .page__content,
 body:is(
   [data-page="tornar-profissional"],
@@ -419,7 +419,7 @@ body:is(
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ).has-global-header > .app-shell > .page > .page__content > .page__content-inner,
 body:is(
   [data-page="tornar-profissional"],
@@ -428,7 +428,7 @@ body:is(
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ).has-global-header :is(.doke-page, .doke-page-shell, .doke-page-stack, .app-shell-page__workspace, .shell-home__workspace) {
   height: auto;
   min-height: 0;
@@ -445,7 +445,7 @@ body:is(
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ).has-global-header > .app-shell,
 body:is(
   [data-page="tornar-profissional"],
@@ -454,7 +454,7 @@ body:is(
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
   [data-page="ajuda"],
-  [data-page="anunciar-servico"]
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"])
 ).has-global-header > .app-shell > .page {
   min-height: 100dvh;
 }
@@ -470,7 +470,7 @@ body:is(
     [data-page="orcamento"],
     [data-page="novidades"],
     [data-page="ajuda"],
-    [data-page="anunciar-servico"]
+    :is([data-page="anunciar-servico"], [data-page="vender-produto"])
   ) :is(.become-pro-intro, .budget-intro, .news-page__intro, .help-center__intro, .post-service-intro) {
     display: none;
   }

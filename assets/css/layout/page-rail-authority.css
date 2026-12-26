@@ -62,7 +62,7 @@ body:is(
 
 body:is(
   [data-page="configuracoes"],
-  [data-page="anunciar-servico"],
+  :is([data-page="anunciar-servico"], [data-page="vender-produto"]),
   [data-page="tornar-profissional"],
   [data-page="verificacao-profissional"],
   [data-page="orcamento"],
