@@ -235,7 +235,8 @@
   box-shadow: none;
 }
 
-.doke-search-pill--embedded .doke-search-pill__field:has(input:focus-visible) {
+/* Num campo de texto o clique também conta como foco visível; o contorno é só para quem navega pelo teclado. */
+html[data-doke-input-modality="keyboard"] .doke-search-pill--embedded .doke-search-pill__field:has(input:focus-visible) {
   outline: 2px solid var(--color-primary);
   outline-offset: -2px;
 }
