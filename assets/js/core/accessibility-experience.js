@@ -227,7 +227,8 @@
   function handleFocusIn(event) {
     var target = event && event.target;
     if (!target || !target.setAttribute) return;
-    if (state.modality === MODALITY.KEYBOARD) {
+    // O conteúdo principal recebe foco ao trocar de tela; ele não é um controle e não ganha anel.
+    if (state.modality === MODALITY.KEYBOARD && !target.matches?.('main, [role="main"]')) {
       target.setAttribute('data-doke-focus-visible', 'true');
     }
   }
