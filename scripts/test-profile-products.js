@@ -1,4 +1,4 @@
-// Produtos do perfil: publicar (sucesso), erros sem deixar resto e visitante sem permissão.
+// Produtos: publicar na página (sucesso), erros sem deixar resto e quem não tem permissão.
 const assert = require('node:assert');
 const fs = require('node:fs');
 const http = require('node:http');
@@ -6,16 +6,21 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
-const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2' };
-const PAGE = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png' };
+const LIST = `<!doctype html><meta charset="utf-8">
 <link rel="stylesheet" href="/assets/css/pages/profile-foundation.css">
-<link rel="stylesheet" href="/assets/css/components/overlays/system-dialog.css">
 <body class="profile-page-shell" style="padding:16px">
 <section id="profile-products"><button class="doke-btn doke-btn--primary" data-product-add disabled>Vender um produto</button>
 <div data-profile-products></div></section>`;
+// A página de verdade, sem os scripts do site: entram só os do formulário, com um banco de mentira.
+const FORM = () => fs.readFileSync(path.join(root, 'vender-produto.html'), 'utf8')
+  .replace(/<script[\s\S]*?<\/script>/g, '')
+  .replace(/<section class="doke-document-preloader"[\s\S]*?<\/section>/, '')
+  .replace('data-auth-guard="pending"', '');
+const PHOTO = { name: 'a.png', mimeType: 'image/png', buffer: fs.readFileSync(path.join(root, 'assets/img/kontrat-favicon.png')) };
 
 // Banco de mentira, só o que a tela usa.
-function fake({ viewer, rows = [], failUpload = false }) {
+function fake({ viewer, rows = [], failUpload = false, seller = true }) {
   const log = window.log = [];
   const db = { products: rows, product_categories: [{ id: 'comidas', name: 'Comidas e doces' }], product_variants: [], product_media: [] };
   function query(table) {
@@ -43,6 +48,7 @@ function fake({ viewer, rows = [], failUpload = false }) {
   window.DokeSupabase = { getClient: () => ({
     auth: { getSession: async () => ({ data: { session: { user: { id: viewer } } } }) },
     from: query,
+    rpc: async () => ({ data: seller, error: null }),
     storage: { from: () => ({
       upload: async (p) => { log.push(['upload', p]); return { error: failUpload ? new Error('falhou') : null }; },
       remove: async (p) => { log.push(['remove', p]); return { error: null }; },
@@ -54,7 +60,9 @@ function fake({ viewer, rows = [], failUpload = false }) {
 (async () => {
   const server = http.createServer((request, response) => {
     const url = request.url.split('?')[0];
-    if (url === '/t.html') { response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return response.end(PAGE); }
+    const html = url === '/lista.html' ? LIST : url === '/vender-produto.html' ? FORM()
+      : url === '/perfil-profissional.html' ? 'perfil' : null;
+    if (html) { response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return response.end(html); }
     const file = path.join(root, decodeURIComponent(url));
     if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { response.writeHead(404); return response.end(); }
     response.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
@@ -64,63 +72,84 @@ function fake({ viewer, rows = [], failUpload = false }) {
   const origin = 'http://127.0.0.1:' + server.address().port;
   const browser = await chromium.launch();
   const shots = process.env.SHOTS;
-  const open = async (options, width = 1100) => {
+  const open = async (url, options, scripts, width = 1280) => {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
-    await page.goto(origin + '/t.html');
-    await page.addScriptTag({ url: origin + '/assets/js/ui/system-dialog.js' });
+    await page.route((u) => !u.href.startsWith(origin), (route) => route.abort());
+    await page.goto(origin + url);
     await page.evaluate(fake, options);
-    await page.addScriptTag({ url: origin + '/assets/js/components/profile-products.js' });
-    await page.evaluate(() => window.KontratProfileProducts.mount('dono'));
+    for (const script of scripts) await page.addScriptTag({ url: origin + '/assets/js/' + script });
+    return page;
+  };
+  const openForm = async (options, width, query = '') => {
+    const page = await open('/vender-produto.html' + query, options,
+      ['components/profile-products.js', 'pages/vender-produto.js'], width);
+    await page.evaluate(() => { window.DokePortfolioComposer = { shrink: async (file) => file }; });
     return page;
   };
   const fill = async (page, price) => {
-    await page.click('[data-product-add]');
     await page.getByLabel('Nome do produto').fill('Bolo de pote');
     await page.getByLabel('Descrição').fill('Bolo caseiro de chocolate.');
     await page.getByLabel('Preço (R$)').fill(price);
     await page.getByLabel('Cidade').fill('Salvador');
     await page.getByLabel('UF').fill('ba');
-    await page.locator('input[type=file]').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('x') });
+    await page.locator('[data-product-files]').setInputFiles(PHOTO);
   };
   const publish = (page) => page.getByRole('button', { name: 'Publicar' }).click();
+  const log = (page) => page.evaluate(() => window.log);
   try {
-    let page = await open({ viewer: 'dono' });
+    // Erro de preenchimento: nada é gravado e o cursor vai ao campo.
+    let page = await openForm({ viewer: 'dono' });
     assert.strictEqual(await page.evaluate(() => [window.KontratProfileProducts.cents('1.234,50'),
       window.KontratProfileProducts.cents('35'), Number.isNaN(window.KontratProfileProducts.cents('abc'))].join()), '123450,3500,true');
-
-    // Erro de preenchimento: nada é gravado.
     await fill(page, '0,50');
     await publish(page);
-    assert.match(await page.locator('dialog [role=status]').textContent(), /pelo menos R\$ 1,00/);
-    assert.strictEqual(await page.evaluate(() => window.log.length), 0);
-    if (shots) await page.screenshot({ path: shots + '/produto-form.png' });
+    assert.match(await page.locator('[data-product-status]').textContent(), /pelo menos R\$ 1,00/);
+    assert.strictEqual(await page.evaluate(() => document.activeElement.name), 'price');
+    assert.strictEqual((await log(page)).length, 0);
 
-    // Sucesso.
+    // A prévia acompanha o que foi digitado.
     await page.getByLabel('Preço (R$)').fill('12,90');
+    assert.match(await page.locator('.product-form__preview').textContent(), /Bolo de pote.*12,90.*Salvador, BA.*Retirada/s);
+    assert.strictEqual(await page.locator('[data-preview-image]').isVisible(), true);
+    if (shots) await page.screenshot({ path: shots + '/produto-pagina.png', fullPage: true });
+
+    // Sucesso: grava e volta ao perfil.
+    await page.evaluate(() => { window.DokeFormAutosave = { clear: () => sessionStorage.setItem('log', JSON.stringify(window.log)) }; });
     await publish(page);
-    await page.locator('.profile-products__item').waitFor();
-    const log = await page.evaluate(() => window.log);
-    assert.deepStrictEqual(log.map((e) => e[0] + ' ' + (e[0] === 'insert' ? e[1] : '')).map((s) => s.trim()),
+    await page.waitForURL('**/perfil-profissional.html#profile-products');
+    const saved = JSON.parse(await page.evaluate(() => sessionStorage.getItem('log')));
+    assert.deepStrictEqual(saved.map((e) => e[0] === 'insert' ? 'insert ' + e[1] : e[0]),
       ['insert products', 'insert product_variants', 'upload', 'insert product_media']);
-    assert.strictEqual(log[0][2][0].state, 'BA');
-    assert.strictEqual(log[1][2][0].price_cents, 1290);
-    assert.match(await page.locator('.profile-products__item').textContent(), /Bolo de pote.*12,90.*Em análise/s);
-    if (shots) await page.screenshot({ path: shots + '/produto-lista.png' });
+    assert.strictEqual(saved[0][2][0].state, 'BA');
+    assert.strictEqual(saved[1][2][0].price_cents, 1290);
     await page.close();
 
     // Falha na foto: o produto é desfeito.
-    page = await open({ viewer: 'dono', failUpload: true }, 390);
+    page = await openForm({ viewer: 'dono', failUpload: true }, 390);
     await fill(page, '10');
     if (shots) await page.screenshot({ path: shots + '/produto-celular.png', fullPage: true });
     await publish(page);
     await page.getByText('Não foi possível salvar').waitFor();
-    assert.ok((await page.evaluate(() => window.log)).some((e) => e[0] === 'delete' && e[1] === 'products'));
+    assert.ok((await log(page)).some((e) => e[0] === 'delete' && e[1] === 'products'));
+    await page.close();
+
+    // Sem perfil profissional ativo, o formulário nem aparece.
+    page = await openForm({ viewer: 'cliente', seller: false });
+    await page.locator('[data-product-blocked]').waitFor();
+    assert.strictEqual(await page.locator('[data-product-form]').isVisible(), false);
+    await page.close();
+
+    const row = (id, review_status, paused) => ({ id, seller_id: 'dono', name: id, review_status, paused,
+      product_variants: [{ id: 'v', label: 'Único', price_cents: 500, stock: 1, sort_order: 0 }], product_media: [] });
+    // Produto de outra pessoa não abre para editar.
+    page = await openForm({ viewer: 'outro', rows: [row('aprovado', 'approved', false)] }, 1280, '?produto=aprovado');
+    await page.locator('[data-product-blocked]').waitFor();
     await page.close();
 
     // Visitante: não publica e só vê o que está à venda.
-    const row = (id, review_status, paused) => ({ id, seller_id: 'dono', name: id, review_status, paused,
-      product_variants: [{ id: 'v', label: 'Único', price_cents: 500, stock: 1, sort_order: 0 }], product_media: [] });
-    page = await open({ viewer: 'outro', rows: [row('aprovado', 'approved', false), row('analise', 'pending', false), row('parado', 'approved', true)] });
+    page = await open('/lista.html', { viewer: 'outro', rows: [row('aprovado', 'approved', false), row('analise', 'pending', false), row('parado', 'approved', true)] },
+      ['components/profile-products.js']);
+    await page.evaluate(() => window.KontratProfileProducts.mount('dono'));
     assert.strictEqual(await page.locator('[data-product-add]').isDisabled(), true);
     assert.deepStrictEqual(await page.locator('.profile-products__item strong').allTextContents(), ['aprovado']);
     assert.strictEqual(await page.locator('.profile-products__actions').count(), 0);

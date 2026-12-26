@@ -1,0 +1,269 @@
+// Publicar ou editar um produto, com a prévia ao lado. Quem pode salvar é o banco que decide.
+(function (root) {
+  'use strict';
+
+  const form = document.querySelector('[data-product-form]');
+  const products = root.KontratProfileProducts;
+  if (!form || !products) return;
+
+  const { bucket, columns, cents, money, bySort, pathOf, must, destroy } = products;
+  const back = 'perfil-profissional.html#profile-products';
+  const find = (selector) => document.querySelector(selector);
+  const variants = find('[data-product-variants]');
+  const photoList = find('[data-product-photos]');
+  const picker = find('[data-product-files]');
+  const status = find('[data-product-status]');
+  const submit = find('[data-product-submit]');
+  const chosen = []; // fotos escolhidas agora: { file, url }
+  const dropped = new Set(); // fotos já salvas que a pessoa tirou
+  let saved = []; // fotos já salvas: { id, url }
+  let row = null;
+
+  function node(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text) element.textContent = text;
+    return element;
+  }
+
+  function block(message) {
+    const box = find('[data-product-blocked]');
+    box.textContent = message;
+    box.hidden = false;
+    form.hidden = true;
+  }
+
+  function variantRow(variant) {
+    const line = node('div', 'product-form__variant');
+    line.dataset.variantId = variant?.id || '';
+    const add = (label, name, attributes, value) => {
+      const wrap = node('label', 'doke-field product-form__field');
+      const input = node('input', 'doke-input');
+      input.name = name;
+      Object.entries(attributes).forEach(([key, val]) => input.setAttribute(key, val));
+      input.value = value;
+      wrap.append(node('span', '', label), input);
+      line.append(wrap);
+    };
+    add('Tamanho, cor ou sabor', 'label', { maxlength: 60, placeholder: 'Único' }, variant && variant.label !== 'Único' ? variant.label : '');
+    add('Preço (R$)', 'price', { inputmode: 'decimal' }, variant ? (variant.price_cents / 100).toFixed(2).replace('.', ',') : '');
+    add('Quantidade', 'stock', { type: 'number', min: 0, max: 100000 }, variant ? variant.stock : 1);
+    const remove = node('button', 'doke-btn doke-btn--ghost doke-btn--sm product-form__remove', 'Tirar');
+    remove.type = 'button';
+    remove.addEventListener('click', () => { if (variants.children.length > 1) { line.remove(); preview(); } });
+    line.append(remove);
+    variants.append(line);
+  }
+
+  const readVariants = () => [...variants.children].map((line, index) => ({
+    id: line.dataset.variantId,
+    label: line.querySelector('[name=label]').value.trim() || 'Único',
+    price_cents: cents(line.querySelector('[name=price]').value),
+    stock: Number(line.querySelector('[name=stock]').value),
+    sort_order: index
+  }));
+
+  function readData() {
+    const value = (name) => form.elements.namedItem(name).value.trim();
+    const delivery = form.elements.namedItem('offers_delivery').checked;
+    return {
+      category_id: value('category_id'), name: value('name'), description: value('description'),
+      city: value('city'), state: value('state').toUpperCase(), district: value('district') || null,
+      offers_pickup: form.elements.namedItem('offers_pickup').checked, offers_delivery: delivery,
+      delivery_fee_cents: delivery ? cents(value('fee') || '0') : 0
+    };
+  }
+
+  const photos = () => [...saved.filter((photo) => !dropped.has(photo.id)), ...chosen];
+
+  function drawPhotos() {
+    photoList.replaceChildren(...photos().map((photo) => {
+      const item = node('figure', 'product-form__photo');
+      const image = node('img');
+      image.src = photo.url;
+      image.alt = 'Foto do produto';
+      const remove = node('button', 'doke-btn doke-btn--ghost doke-btn--sm', 'Tirar');
+      remove.type = 'button';
+      remove.addEventListener('click', () => {
+        if (photo.id) dropped.add(photo.id);
+        else { URL.revokeObjectURL(photo.url); chosen.splice(chosen.indexOf(photo), 1); }
+        drawPhotos();
+        preview();
+      });
+      item.append(image, remove);
+      return item;
+    }));
+  }
+
+  function preview() {
+    const data = readData();
+    const prices = readVariants().map((v) => v.price_cents).filter((v) => v >= 0);
+    const lowest = prices.length ? Math.min(...prices) : null;
+    find('[data-preview-name]').textContent = data.name || 'Nome do produto';
+    find('[data-preview-price]').textContent = lowest === null ? 'R$ 0,00'
+      : (prices.some((p) => p !== lowest) ? 'A partir de ' : '') + money(lowest);
+    const ways = [data.offers_pickup && 'Retirada', data.offers_delivery && (data.delivery_fee_cents > 0
+      ? 'Entrega ' + money(data.delivery_fee_cents) : 'Entrega grátis')].filter(Boolean).join(' · ');
+    find('[data-preview-place]').textContent = [[data.city, data.state].filter(Boolean).join(', '), ways].filter(Boolean).join(' — ');
+    find('[data-preview-description]').textContent = data.description;
+    const cover = photos()[0];
+    const image = find('[data-preview-image]');
+    image.hidden = !cover;
+    find('[data-preview-empty]').hidden = Boolean(cover);
+    if (cover) image.src = cover.url;
+    find('[data-product-fee]').hidden = !data.offers_delivery;
+  }
+
+  // Devolve a mensagem e o campo que precisa de atenção.
+  function problem(data, list) {
+    const field = (name) => form.elements.namedItem(name);
+    const inVariant = (name, index) => variants.children[index].querySelector('[name=' + name + ']');
+    if (!photos().length) return ['Escolha pelo menos uma foto.', picker];
+    if (data.name.length < 3) return ['Dê um nome ao produto.', field('name')];
+    if (data.description.length < 10) return ['Descreva o produto com pelo menos 10 letras.', field('description')];
+    const cheap = list.findIndex((v) => !(v.price_cents >= 100));
+    if (cheap >= 0) return ['O preço precisa ser de pelo menos R$ 1,00.', inVariant('price', cheap)];
+    const stock = list.findIndex((v) => !(Number.isInteger(v.stock) && v.stock >= 0 && v.stock <= 100000));
+    if (stock >= 0) return ['Confira a quantidade.', inVariant('stock', stock)];
+    if (new Set(list.map((v) => v.label.toLowerCase())).size !== list.length) return ['Dê um nome diferente a cada opção.', inVariant('label', list.length - 1)];
+    if (data.city.length < 2) return ['Informe a cidade.', field('city')];
+    if (!/^[A-Z]{2}$/.test(data.state)) return ['Informe a UF com duas letras.', field('state')];
+    if (!data.offers_pickup && !data.offers_delivery) return ['Marque se o cliente retira ou se você entrega.', field('offers_pickup')];
+    if (Number.isNaN(data.delivery_fee_cents)) return ['Confira o valor da entrega.', field('fee')];
+    return null;
+  }
+
+  async function uploadPhotos(api, ownerId, productId, start) {
+    for (const [index, photo] of chosen.entries()) {
+      const id = root.crypto.randomUUID();
+      const file = await root.DokePortfolioComposer.shrink(photo.file);
+      must(await api.storage.from(bucket).upload(pathOf(ownerId, id), file, { contentType: file.type }));
+      const result = await api.from('product_media').insert({ id, product_id: productId, sort_order: start + index });
+      if (result.error) {
+        await api.storage.from(bucket).remove([pathOf(ownerId, id)]);
+        throw result.error;
+      }
+    }
+  }
+
+  // Produto novo: se algo falhar no meio, nada fica pela metade.
+  async function create(api, ownerId, data, list) {
+    const id = root.crypto.randomUUID();
+    must(await api.from('products').insert({ ...data, id, seller_id: ownerId }));
+    try {
+      must(await api.from('product_variants').insert(list.map(({ id: _ignored, ...v }) => ({ ...v, product_id: id }))));
+      await uploadPhotos(api, ownerId, id, 0);
+    } catch (error) {
+      await destroy(api, ownerId, id);
+      throw error;
+    }
+  }
+
+  async function update(api, ownerId, data, list) {
+    must(await api.from('products').update(data).eq('id', row.id));
+    const kept = new Set(list.map((v) => v.id).filter(Boolean));
+    for (const old of row.product_variants) {
+      if (!kept.has(old.id)) must(await api.from('product_variants').delete().eq('id', old.id));
+    }
+    for (const { id, ...v } of list) {
+      const before = row.product_variants.find((old) => old.id === id);
+      if (!before) must(await api.from('product_variants').insert({ ...v, product_id: row.id }));
+      else if (['label', 'price_cents', 'stock', 'sort_order'].some((key) => before[key] !== v[key])) {
+        // Só o que mudou: reenviar o nome igual mandaria o produto de volta para a revisão.
+        const patch = { ...v };
+        if (patch.label === before.label) delete patch.label;
+        must(await api.from('product_variants').update(patch).eq('id', id));
+      }
+    }
+    for (const mediaId of dropped) {
+      must(await api.from('product_media').delete().eq('id', mediaId));
+      await api.storage.from(bucket).remove([pathOf(ownerId, mediaId)]);
+    }
+    await uploadPhotos(api, ownerId, row.id, Math.max(-1, ...row.product_media.map((m) => m.sort_order)) + 1);
+  }
+
+  async function start() {
+    const api = root.DokeSupabase?.getClient();
+    if (!api) return block('Produtos indisponíveis agora. Tente novamente.');
+    const ownerId = (await api.auth.getSession()).data?.session?.user?.id;
+    if (!ownerId) return block('Entre na sua conta para vender um produto.');
+    const allowed = await api.rpc('can_sell_products', { p_user_id: ownerId });
+    if (allowed.error) return block('Não foi possível conferir sua conta. Atualize a página.');
+    if (!allowed.data) return block('Para vender, seu perfil profissional precisa estar ativo.');
+
+    const categories = await api.from('product_categories').select('id,name').order('sort_order');
+    if (categories.error) return block('Não foi possível carregar as categorias. Atualize a página.');
+    const category = form.elements.namedItem('category_id');
+    (categories.data || []).forEach((item) => category.append(new Option(item.name, item.id)));
+
+    const productId = new URLSearchParams(root.location.search).get('produto');
+    if (productId) {
+      const result = await api.from('products').select(columns).eq('seller_id', ownerId).eq('id', productId);
+      row = result.data?.[0];
+      if (!row || row.review_status === 'removed') return block('Este produto não pode ser editado.');
+      find('[data-product-title]').textContent = 'Editar produto';
+      submit.textContent = 'Salvar';
+      ['name', 'description', 'category_id', 'city', 'state', 'district'].forEach((name) => {
+        form.elements.namedItem(name).value = row[name] || '';
+      });
+      form.elements.namedItem('offers_pickup').checked = row.offers_pickup;
+      form.elements.namedItem('offers_delivery').checked = row.offers_delivery;
+      form.elements.namedItem('fee').value = (row.delivery_fee_cents / 100).toFixed(2).replace('.', ',');
+      [...row.product_variants].sort(bySort).forEach(variantRow);
+      const media = [...row.product_media].sort(bySort);
+      const signed = media.length ? await api.storage.from(bucket).createSignedUrls(media.map((m) => pathOf(ownerId, m.id)), 3600) : { data: [] };
+      const urls = new Map((signed.data || []).map((file) => [file.path, file.signedUrl]));
+      saved = media.map((m) => ({ id: m.id, url: urls.get(pathOf(ownerId, m.id)) || '' }));
+    } else {
+      variantRow();
+    }
+
+    form.hidden = false;
+    root.DokeLiteSelect?.enhance(category);
+    drawPhotos();
+    preview();
+
+    form.addEventListener('input', preview);
+    form.addEventListener('change', preview);
+    picker.addEventListener('change', () => {
+      [...picker.files].forEach((file) => {
+        if (photos().length < 8) chosen.push({ file, url: URL.createObjectURL(file) });
+      });
+      status.textContent = photos().length === 8 ? 'São no máximo 8 fotos.' : '';
+      picker.value = '';
+      drawPhotos();
+      preview();
+    });
+    find('[data-product-add-variant]').addEventListener('click', () => {
+      if (variants.children.length < 30) { variantRow(); preview(); }
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (submit.disabled) return;
+      const data = readData();
+      const list = readVariants();
+      const found = problem(data, list);
+      status.textContent = found ? found[0] : 'Enviando…';
+      if (found) return found[1].focus();
+      submit.disabled = true;
+      try {
+        if (row) await update(api, ownerId, data, list);
+        else await create(api, ownerId, data, list);
+        root.DokeFormAutosave?.clear(form);
+        root.location.assign(back);
+      } catch (error) {
+        console.warn('[KontratProducts:save]', error);
+        status.textContent = 'Não foi possível salvar. Confira os campos e as fotos (até 5 MB cada).';
+        // Numa edição parte pode ter sido salva: recarregar mostra o que o banco tem.
+        if (row) status.textContent = 'Parte pode não ter sido salva. Atualize a página e confira.';
+        else submit.disabled = false;
+      }
+    });
+  }
+
+  start().catch((error) => {
+    console.warn('[KontratProducts:start]', error);
+    block('Não foi possível abrir o formulário. Atualize a página.');
+  });
+})(window);

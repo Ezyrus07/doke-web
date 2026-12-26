@@ -9,7 +9,7 @@
   var root = window;
   if (root.DokeFormAutosave) return;
 
-  var FORMS = '[data-budget-form], [data-professional-profile-editor-form], [data-settings-profile-form]';
+  var FORMS = '[data-budget-form], [data-professional-profile-editor-form], [data-settings-profile-form], [data-product-form]';
   var PREFIX = 'kontrat.autosave.v1:';
   var TTL = 7 * 24 * 60 * 60 * 1000;
   var restored = new WeakSet();
@@ -17,11 +17,12 @@
 
   function key(form) {
     var user = root.Doke?.session?.getCurrentUser?.()?.id || 'visitante';
-    var kind = form.matches('[data-budget-form]') ? 'orcamento' : form.matches('[data-settings-profile-form]') ? 'configuracoes' : 'perfil';
+    var kind = form.matches('[data-budget-form]') ? 'orcamento' : form.matches('[data-settings-profile-form]') ? 'configuracoes' 
+      : form.matches('[data-product-form]') ? 'produto' : 'perfil';
     var query = new URLSearchParams(root.location.search);
     var service = kind === 'orcamento'
       ? query.get('serviceId') || query.get('id') || form.closest('[data-budget-page]')?.dataset.budgetService || ''
-      : '';
+      : kind === 'produto' ? query.get('produto') || '' : '';
     return PREFIX + user + ':' + kind + ':' + service;
   }
 

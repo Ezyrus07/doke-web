@@ -156,7 +156,7 @@
   }
 
   async function ensureAuthRouteGuard() {
-    await loadCoreScript('auth-route-map.js?v=20261215-admin-workspace-v1', function () {
+    await loadCoreScript('auth-route-map.js?v=20261228-produtos-v2', function () {
       return Boolean(auth.routes && typeof auth.routes.getRoutePolicy === 'function');
     });
     await loadCoreScript('route-guard.js?v=20261225-padrao-v5', function () {

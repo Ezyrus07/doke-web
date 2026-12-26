@@ -43,6 +43,7 @@
     'perfil-profissional.html',
     'orcamento.html',
     'anunciar-servico.html',
+    'vender-produto.html',
     'configuracoes.html',
     'tornar-profissional.html',
     'verificacao-profissional.html',
