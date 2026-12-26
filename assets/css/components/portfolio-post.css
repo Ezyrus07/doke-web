@@ -189,6 +189,13 @@
   font-weight: 400;
 }
 
+/* No skeleton não há capa: o fundo escuro do vídeo aparecia como um fio nos cantos. */
+.doke-worker-card.doke-card[aria-hidden="true"] {
+  border: 0;
+  background: var(--state-loading-surface, #e4eef6);
+  box-shadow: none;
+}
+
 /* Vídeo carregando: cobre o cartão, no formato dele. */
 .doke-worker-card > .video-card__loading {
   position: absolute;

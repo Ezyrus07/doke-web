@@ -92,6 +92,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
   if (queryCards && initialCards && !queryCards.childElementCount) {
     queryCards.replaceChildren(...[...initialCards.children].map((card) => card.cloneNode(true)));
   }
+  window.KontratResultsSkeletonShape?.();
   const resultsHydration = (() => {
     if (!resultsBoundary || !window.DokePageHydration?.create) return null;
     if (resultsBoundary.__dokeResultsHydration) return resultsBoundary.__dokeResultsHydration;
@@ -782,7 +783,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
   const renderWorkers = async (query, filters) => {
     const request = ++publicationsRequest;
     const stale = () => request !== publicationsRequest || getSearchMode() !== 'workers' || !els.resultsGrid.isConnected;
-    els.resultsGrid.replaceChildren(...Array.from({ length: 4 }, window.DokeProfessionalPortfolio.renderSkeleton));
+    els.resultsGrid.replaceChildren(...Array.from({ length: 4 }, window.DokeHomeWorkers.skeleton));
     setResultsState('loading');
     let posts = [];
     let authors = new Map();

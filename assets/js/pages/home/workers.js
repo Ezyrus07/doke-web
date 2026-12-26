@@ -343,5 +343,5 @@ window.DokeHomeWorkers = (() => {
   document.addEventListener('doke:route-ready', render);
   document.addEventListener('DOMContentLoaded', render);
 
-  return Object.freeze({ create, card, people, open });
+  return Object.freeze({ create, card, people, open, skeleton });
 })();
