@@ -39,7 +39,19 @@
     record(service?.category || service?.catégory);
   });
 
-  const api = Object.freeze({ record, order });
+  function clear() {
+    try { root.localStorage.removeItem(KEY); } catch (_error) { /* nada guardado */ }
+  }
+
+  root.document?.addEventListener('click', (event) => {
+    const button = event.target.closest?.('[data-interest-clear]');
+    if (!button) return;
+    clear();
+    button.textContent = 'Apagado';
+    button.disabled = true;
+  });
+
+  const api = Object.freeze({ record, order, clear });
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.KontratServiceInterest = api;
 }(typeof window === 'object' ? window : globalThis));
