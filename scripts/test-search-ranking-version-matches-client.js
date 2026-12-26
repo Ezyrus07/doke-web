@@ -1,9 +1,10 @@
-// A ordem ativada no banco precisa ser a que o site aceita; senão a busca não carrega.
+// A ordem ativada no banco precisa ser uma que o site aceita; senão a busca não carrega.
 const assert = require('assert');
 const fs = require('fs');
 
-const accepted = fs.readFileSync('assets/js/repositories/search-repository.js', 'utf8')
-  .match(/rankingVersion: '(search-rank-v\d+)'/)[1];
+const list = fs.readFileSync('assets/js/repositories/search-repository.js', 'utf8')
+  .match(/acceptedRankingVersions: Object\.freeze\(\[([^\]]+)\]/)[1];
+const accepted = list.match(/search-rank-v\d+/g);
 
 const dir = 'supabase/migrations';
 const activations = fs.readdirSync(dir).sort().flatMap((file) =>
@@ -11,6 +12,6 @@ const activations = fs.readdirSync(dir).sort().flatMap((file) =>
     .matchAll(/(?:select|perform)\s+private\.activate_service_search_ranking_version\(\s*'(search-rank-v\d+)'/gi)]
     .map((match) => match[1]));
 
-assert.strictEqual(activations.at(-1) || 'search-rank-v0', accepted,
-  `As migrations deixam ativa ${activations.at(-1)}, mas o site só aceita ${accepted}.`);
-console.log('ok: ordem ativa e ordem aceita pelo site são a mesma', accepted);
+const active = activations.at(-1) || 'search-rank-v0';
+assert(accepted.includes(active), `As migrations deixam ativa ${active}, mas o site aceita ${accepted.join(', ')}.`);
+console.log('ok: o site aceita a ordem ativa', active);

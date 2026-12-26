@@ -22,7 +22,9 @@
   var CONTRACT_V2 = Object.freeze({
     authority: 'public.search_public_services_v2',
     version: '2.0.0',
-    rankingVersion: 'search-rank-v0'
+    rankingVersion: 'search-rank-v0',
+    // v1 ordena por avaliações; v0 continua aceita para dar para voltar no banco sem publicar o site.
+    acceptedRankingVersions: Object.freeze(['search-rank-v0', 'search-rank-v1'])
   });
   var MAX_PAGE_SIZE = 24;
   var DEFAULT_PAGE_SIZE = 12;
@@ -203,10 +205,10 @@
     };
 
     if (transport === TRANSPORT_EDGE_V2) {
-      if (!response.ranking || response.ranking.version !== CONTRACT_V2.rankingVersion
-          || response.page.rankingVersion !== CONTRACT_V2.rankingVersion
+      if (!response.ranking || CONTRACT_V2.acceptedRankingVersions.indexOf(response.ranking.version) === -1
+          || response.page.rankingVersion !== response.ranking.version
           || !normalizeText(response.page.asOf)) {
-        throw createError('DOKE_SEARCH_RESPONSE_INVALID', 'A busca v2 não preservou o ranking v0 e o cursor versionado.');
+        throw createError('DOKE_SEARCH_RESPONSE_INVALID', 'A busca v2 não preservou a versão da ordem e o cursor.');
       }
       normalized.ranking = clone(response.ranking);
       normalized.page.rankingVersion = response.page.rankingVersion;
