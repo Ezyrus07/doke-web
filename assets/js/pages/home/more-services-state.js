@@ -147,6 +147,8 @@
     intent = validateIntent(intent);
     if (intent !== INTENTS.FOLLOWING) source = source.slice(skip || 0);
 
+    if (intent === INTENTS.FOR_YOU) source = root.KontratServiceInterest?.order(source) || source;
+
     if (intent === INTENTS.FOLLOWING && !Array.isArray(following)) {
       return Object.freeze({
         availabilityState: 'unavailable',
