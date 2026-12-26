@@ -1,0 +1,27 @@
+/* Loja: lista de produtos e página de um produto. */
+.store { display: grid; gap: 16px; min-width: 0; padding-block: 8px 44px; }
+.store__intro h1 { margin: 0; color: var(--color-heading); font-size: 1.5rem; }
+.store__intro p { margin: 4px 0 0; color: var(--color-text-muted); }
+.store__categories { display: flex; flex-wrap: wrap; gap: 8px; }
+.store__categories[hidden] { display: none; }
+.store__status { margin: 0; color: var(--color-text-muted); }
+.store__status:empty { display: none; }
+.store .profile-products__list { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.store__card { padding: 12px; border-radius: var(--doke-radius-card, 16px); background: var(--color-surface, #fff); overflow-wrap: anywhere; }
+.store__card small { color: var(--color-text-muted); }
+.store__card .profile-products__link > img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+.product-view { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.product-view__gallery { display: grid; gap: 8px; min-width: 0; }
+.product-view__gallery > img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--doke-radius-card, 16px); cursor: zoom-in; }
+.product-view__thumbs { display: flex; flex-wrap: wrap; gap: 8px; }
+.product-view__thumbs img { width: 72px; height: 72px; object-fit: cover; border-radius: 12px; cursor: zoom-in; }
+.product-view__info { display: grid; gap: 12px; padding: 24px; min-width: 0; overflow-wrap: anywhere; border-radius: var(--doke-radius-card, 16px); background: var(--color-surface, #fff); }
+.product-view__info h1 { margin: 0; color: var(--color-heading); font-size: 1.5rem; }
+.product-view__info p { margin: 0; color: var(--color-text-muted); }
+.product-view__price { color: var(--color-heading); font-size: 1.75rem; font-weight: 800; }
+.product-view__description { white-space: pre-line; }
+@media (max-width: 760px) {
+  .product-view { grid-template-columns: minmax(0, 1fr); }
+  .product-view__info { padding: 16px; }
+  .store .profile-products__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

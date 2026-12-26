@@ -10,7 +10,7 @@
 @import url("../components/forms/form-controls.css?v=20261219-foco-v1");
 @import url("../components/domain/doke-domain-cards.css?v=20261213-filtropadrao-v2");
 @import url("../components/overlays/modal-visual-contract.css?v=20261225-padrao-v2");
-@import url("../layout/page-rail-authority.css?v=20261228-produtos-v3");
+@import url("../layout/page-rail-authority.css?v=20261228-loja-v1");
 @import url("../layout/header.css?v=20261219-aviso-v2");
 @import url("../components/overlays/system-dialog.css?v=20261223-conversa-v1");
 @import url("../components/states/page-hydration-skeleton.css?v=20261227-skeleton-v1");
@@ -22,4 +22,6 @@
 @import url("../components/overlays/support-tickets.css?v=20261219-painel-v2");
 @import url("../components/media-lightbox.css?v=20261220-fechar-v1");
 
+.admin-product__photos { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-product__photo { width: 120px; aspect-ratio: 1; object-fit: cover; border-radius: var(--doke-radius-card, 16px); cursor: zoom-in; }
 .admin-certificate__photo { width: 160px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--doke-radius-card, 16px); cursor: zoom-in; }

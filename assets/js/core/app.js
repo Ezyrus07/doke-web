@@ -1018,7 +1018,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
   "/novidades.html": ["assets/css/pages/novidades-foundation.css"],
   "/ajuda.html": ["assets/js/components/doke-lite-select.js?v=20261219-avisos-v2", "assets/css/pages/ajuda-foundation.css"],
   "/carteira.html": ["assets/css/pages/carteira-foundation.css"],
-  "/admin.html": ["assets/css/pages/admin-foundation.css"],
+  "/admin.html": ["assets/js/pages/admin-products.js?v=20261228-loja-v1", "assets/css/pages/admin-foundation.css"],
   "/admin-pedidos-operacao.html": ["assets/css/pages/admin-foundation.css", "assets/css/pages/admin-order-operations.css"],
   "/comunidade.html": [
     "assets/css/pages/comunidade-foundation.css",

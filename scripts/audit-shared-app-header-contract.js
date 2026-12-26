@@ -16,6 +16,8 @@ const pageContracts = {
   'ajuda.html': { variant: 'standard', context: false },
   'anunciar-servico.html': { variant: 'standard', context: false },
   'vender-produto.html': { variant: 'standard', context: false },
+  'produtos.html': { variant: 'standard', context: false },
+  'produto.html': { variant: 'standard', context: false },
   'carteira.html': { variant: 'contextual', context: true },
   'comunidade.html': { variant: 'contextual', context: true },
   'comunidade-interna.html': { variant: 'contextual', context: true },

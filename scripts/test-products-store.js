@@ -1,0 +1,116 @@
+// Loja: a lista mostra só o que está à venda, a página do produto troca o preço por opção, e o admin aprova.
+const assert = require('node:assert');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const root = path.resolve(__dirname, '..');
+const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png' };
+// As páginas de verdade, sem os scripts do site: entram só os da tela, com um banco de mentira.
+const page = (file) => fs.readFileSync(path.join(root, file), 'utf8')
+  .replace(/<script[\s\S]*?<\/script>/g, '')
+  .replace(/<section class="doke-document-preloader"[\s\S]*?<\/section>/, '');
+const ADMIN = `<!doctype html><meta charset="utf-8">
+<link rel="stylesheet" href="/assets/css/pages/admin-foundation.css">
+<body><button data-admin-tab="products" hidden>Produtos</button><div class="admin-list" data-admin-products></div>`;
+
+function fake({ viewer, admin = false }) {
+  const row = (id, review_status, paused, extra) => ({ id, seller_id: 'dono', category_id: 'comidas', name: id,
+    description: 'Feito em casa.', city: 'Salvador', state: 'BA', district: null, offers_pickup: true,
+    offers_delivery: true, delivery_fee_cents: 500, review_status, paused, product_media: [],
+    product_variants: [{ id: 'a', label: 'Pequeno', price_cents: 1000, stock: 0, sort_order: 0 },
+      { id: 'b', label: 'Grande', price_cents: 1800, stock: 3, sort_order: 1 }], ...extra });
+  const db = {
+    products: [row('Bolo', 'approved', false), row('Em analise', 'pending', false), row('Parado', 'approved', true)],
+    product_categories: [{ id: 'comidas', name: 'Comidas e doces' }],
+    user_profiles: [{ user_id: 'dono', username: 'maria' }]
+  };
+  window.log = [];
+  const query = (table) => {
+    const tests = [];
+    const q = { select: () => q, order: () => q, limit: () => q,
+      eq: (k, v) => { tests.push((r) => r[k] === v); return q; },
+      in: (k, v) => { tests.push((r) => v.includes(r[k])); return q; },
+      ilike: (k, v) => { window.log.push(['busca', v]); const text = v.slice(1, -1).toLowerCase(); tests.push((r) => r[k].toLowerCase().includes(text)); return q; },
+      then: (resolve) => resolve({ data: db[table].filter((r) => tests.every((t) => t(r))), error: null }) };
+    return q;
+  };
+  window.DokeSupabase = { getClient: () => ({
+    auth: { getSession: async () => ({ data: { session: viewer ? { user: { id: viewer } } : null } }) },
+    from: query,
+    rpc: async (name, args) => {
+      if (name === 'can_review_products') return { data: admin };
+      window.log.push([name, args]);
+      db.products.find((r) => r.id === args.p_id).review_status = args.p_decision;
+      return { error: null };
+    },
+    storage: { from: () => ({ createSignedUrls: async () => ({ data: [] }) }) }
+  }) };
+}
+
+(async () => {
+  const server = http.createServer((request, response) => {
+    const url = request.url.split('?')[0];
+    const html = url === '/produtos.html' || url === '/produto.html' ? page(url.slice(1)) : url === '/admin.html' ? ADMIN : null;
+    if (html) { response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return response.end(html); }
+    const file = path.join(root, decodeURIComponent(url));
+    if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { response.writeHead(404); return response.end(); }
+    response.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
+    fs.createReadStream(file).pipe(response);
+  });
+  await new Promise((done) => server.listen(0, done));
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  const browser = await chromium.launch();
+  const shots = process.env.SHOTS;
+  const open = async (url, options, scripts, width = 1280) => {
+    const tab = await browser.newPage({ viewport: { width, height: 900 } });
+    await tab.route((u) => !u.href.startsWith(origin), (route) => route.abort());
+    await tab.goto(origin + url);
+    await tab.evaluate(fake, options);
+    for (const script of scripts) await tab.addScriptTag({ url: origin + '/assets/js/' + script });
+    return tab;
+  };
+  try {
+    // Visitante: só o que está aprovado e sem pausa.
+    let tab = await open('/produtos.html', { viewer: null }, ['components/profile-products.js', 'pages/produtos.js']);
+    await tab.locator('.store__card').first().waitFor();
+    assert.deepStrictEqual(await tab.locator('.store__card strong').allTextContents(), ['Bolo']);
+    assert.strictEqual(await tab.locator('.store__card a').getAttribute('href'), 'produto.html?id=Bolo');
+    if (shots) await tab.screenshot({ path: shots + '/loja.png' });
+    await tab.getByRole('searchbox').fill('50%');
+    await tab.getByText('Nada encontrado').waitFor();
+    assert.deepStrictEqual(await tab.evaluate(() => window.log.at(-1)), ['busca', '%50\\%%']);
+    await tab.close();
+
+    // Página do produto: começa na opção com estoque; comprar fica desativado e explicado.
+    for (const width of [1280, 390]) {
+      tab = await open('/produto.html?id=Bolo', { viewer: 'outro' }, ['components/profile-products.js', 'pages/produto.js'], width);
+      await tab.locator('.product-view').waitFor();
+      assert.match(await tab.locator('.product-view__price').textContent(), /18,00/);
+      await tab.getByRole('button', { name: 'Pequeno' }).click();
+      assert.match(await tab.locator('.product-view__info').textContent(), /10,00.*Esgotado.*@maria/s);
+      assert.strictEqual(await tab.getByRole('button', { name: 'Comprar' }).isDisabled(), true);
+      if (shots) await tab.screenshot({ path: shots + '/produto-ver-' + width + '.png', fullPage: true });
+      await tab.close();
+    }
+    tab = await open('/produto.html?id=nao-existe', { viewer: null }, ['components/profile-products.js', 'pages/produto.js']);
+    await tab.getByText('não está disponível').waitFor();
+    await tab.close();
+
+    // Quem não é admin não vê a aba; o admin aprova.
+    tab = await open('/admin.html', { viewer: 'outro' }, ['pages/admin-products.js']);
+    await tab.getByText('Só o admin').waitFor();
+    assert.strictEqual(await tab.locator('[data-admin-tab]').isVisible(), false);
+    await tab.close();
+    tab = await open('/admin.html', { viewer: 'admin', admin: true }, ['pages/admin-products.js']);
+    assert.match(await tab.locator('.admin-list-item').textContent(), /Em analise.*@maria/s);
+    await tab.getByRole('button', { name: 'Aprovar' }).click();
+    await tab.getByText('Nenhum produto esperando').waitFor();
+    assert.deepStrictEqual(await tab.evaluate(() => window.log), [['review_product', { p_id: 'Em analise', p_decision: 'approved' }]]);
+    console.log('Products store: PASS');
+  } finally {
+    await browser.close();
+    server.close();
+  }
+})().catch((error) => { console.error(error); process.exit(1); });

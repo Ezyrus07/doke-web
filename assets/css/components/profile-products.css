@@ -4,6 +4,7 @@
 .profile-products__status:empty { display: none; }
 .profile-products__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
 .profile-products__item { display: grid; gap: 6px; align-content: start; padding: 12px; overflow-wrap: anywhere; }
-.profile-products__item > img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--doke-radius-card, 16px); }
+.profile-products__link { display: grid; gap: 6px; color: inherit; text-decoration: none; }
+.profile-products__link > img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--doke-radius-card, 16px); }
 .profile-products__state { color: var(--color-heading); font-weight: 700; }
 .profile-products__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }

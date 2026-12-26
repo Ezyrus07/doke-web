@@ -32,6 +32,35 @@
     return element;
   }
 
+  const productPage = (id) => 'produto.html?id=' + id;
+
+  // Foto, nome e preço levam à página do produto.
+  function summary(row, url) {
+    const link = node('a', 'profile-products__link');
+    link.href = productPage(row.id);
+    if (url) {
+      const image = node('img');
+      image.src = url;
+      image.alt = '';
+      image.loading = 'lazy';
+      link.append(image);
+    }
+    const prices = row.product_variants.map((v) => v.price_cents);
+    const lowest = prices.length ? Math.min(...prices) : null;
+    link.append(node('strong', '', row.name),
+      node('span', '', lowest === null ? 'Sem preço' : (prices.some((value) => value !== lowest) ? 'A partir de ' : '') + money(lowest)));
+    return link;
+  }
+
+  const coverOf = (row) => [...row.product_media].sort(bySort)[0];
+
+  // Endereços temporários das fotos, num pedido só.
+  async function signedUrls(api, rows) {
+    const paths = rows.flatMap((row) => row.product_media.map((m) => pathOf(row.seller_id, m.id)));
+    const signed = paths.length ? await api.storage.from(bucket).createSignedUrls(paths, 3600) : { data: [] };
+    return new Map((signed.data || []).map((file) => [file.path, file.signedUrl]));
+  }
+
   function must(result) {
     if (result.error) throw result.error;
     return result;
@@ -81,19 +110,8 @@
 
     function card(row) {
       const item = node('article', 'profile-surface-card profile-products__item');
-      const cover = [...row.product_media].sort(bySort)[0];
-      const url = cover && urls.get(pathOf(ownerId, cover.id));
-      if (url) {
-        const image = node('img');
-        image.src = url;
-        image.alt = row.name;
-        image.loading = 'lazy';
-        item.append(image);
-      }
-      const prices = row.product_variants.map((v) => v.price_cents);
-      const lowest = prices.length ? Math.min(...prices) : null;
-      item.append(node('strong', '', row.name),
-        node('span', '', lowest === null ? 'Sem preço' : (prices.some((p) => p !== lowest) ? 'A partir de ' : '') + money(lowest)));
+      const cover = coverOf(row);
+      item.append(summary(row, cover && urls.get(pathOf(ownerId, cover.id))));
       const state = stateOf(row);
       if (state) item.append(node('small', 'profile-products__state', state));
       if (owner && row.review_status !== 'removed') {
@@ -118,9 +136,7 @@
       if (error) { status.textContent = 'Não foi possível carregar os produtos.'; return; }
       // O admin enxerga tudo no banco; no perfil dos outros aparece só o que está à venda.
       const rows = owner ? data : data.filter((row) => row.review_status === 'approved' && !row.paused);
-      const paths = rows.flatMap((row) => row.product_media.map((m) => pathOf(ownerId, m.id)));
-      const signed = paths.length ? await api.storage.from(bucket).createSignedUrls(paths, 3600) : { data: [] };
-      urls = new Map((signed.data || []).map((file) => [file.path, file.signedUrl]));
+      urls = await signedUrls(api, rows);
       list.replaceChildren(...rows.map(card));
       empty.hidden = rows.length > 0;
       empty.replaceChildren(node('h3', '', owner ? 'Nenhum produto à venda' : 'Nenhum produto informado'),
@@ -135,5 +151,5 @@
     await load();
   }
 
-  root.KontratProfileProducts = Object.freeze({ mount, cents, money, bySort, pathOf, must, destroy, bucket, columns });
+  root.KontratProfileProducts = Object.freeze({ mount, cents, money, bySort, pathOf, must, destroy, summary, coverOf, signedUrls, productPage, bucket, columns });
 })(window);
