@@ -686,8 +686,22 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     }).observe(els.resultsCount, { childList: true, characterData: true, subtree: true });
   }
 
+  // No computador e no tablet é o mesmo cartão do início; só no celular ele deita.
+  const phoneLayout = window.matchMedia('(max-width: 760px)');
+  const builtCards = new WeakMap();
+  const buildPublicCard = (item) => {
+    const card = window.Doke.publicServiceCard.create(item, { searchResult: phoneLayout.matches });
+    builtCards.set(card, item);
+    return card;
+  };
+  phoneLayout.addEventListener('change', () => {
+    els.resultsGrid?.querySelectorAll('article.doke-ad-card').forEach((card) => {
+      if (builtCards.has(card)) card.replaceWith(buildPublicCard(builtCards.get(card)));
+    });
+  });
+
   const createServiceCard = (item) => {
-    if (window.Doke?.publicServiceCard?.create) return window.Doke.publicServiceCard.create(item, { searchResult: true });
+    if (window.Doke?.publicServiceCard?.create) return buildPublicCard(item);
     const article = document.createElement('article');
     const rating = (Number(item.rating) || 0).toFixed(1).replace('.', ',');
     const reviews = item.reviews || '0 avaliações';

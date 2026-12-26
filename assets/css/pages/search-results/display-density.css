@@ -47,8 +47,6 @@
     /* resultado.html reuses the card scale approved on index.html.
        This page owns only collection placement; card anatomy remains in
        components/cards and patterns. */
-    --results-index-ad-card-column: clamp(286px, calc(25vw - 14px), 324px);
-    --results-index-publication-card-column: min(320px, calc(33.333vw - 12px));
     --results-index-professional-card-column: clamp(250px, 21vw, 276px);
     --results-index-worker-card-column: clamp(168px, 13.2vw, 205px);
     --results-index-card-gap: var(--doke-index-card-gap, 18px);
@@ -69,14 +67,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  body.search-results-body .results-layout[data-results-mode="services"] :is(.results-grid, .results-empty__grid) {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(var(--results-index-ad-card-column), var(--results-index-ad-card-column)));
-    gap: var(--results-index-card-gap);
-    justify-content: start;
-    align-items: stretch;
-  }
-
 body.search-results-body .results-layout[data-results-mode="workers"] .results-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(var(--results-index-worker-card-column), var(--results-index-worker-card-column)));
@@ -87,14 +77,6 @@ body.search-results-body .results-layout[data-results-mode="workers"] .results-g
 
   body.search-results-body .results-layout.is-filters-collapsed[data-results-mode="workers"] .results-grid {
     grid-template-columns: repeat(auto-fill, minmax(var(--results-index-worker-card-column), var(--results-index-worker-card-column)));
-  }
-
-  body.search-results-body .results-layout[data-results-mode="before-after"] .results-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--results-index-card-gap);
-    justify-content: stretch;
-    align-items: start;
   }
 
   body.search-results-body .results-layout[data-results-mode="users"] .results-grid {
@@ -110,11 +92,6 @@ body.search-results-body .results-layout[data-results-mode="workers"] .results-g
     max-inline-size: none;
   }
 
-  body.search-results-body .results-layout.is-filters-collapsed[data-results-mode="before-after"] .results-grid {
-    grid-template-columns: repeat(auto-fill, minmax(var(--results-index-publication-card-column), var(--results-index-publication-card-column)));
-    justify-content: start;
-  }
-
   body.search-results-body .results-layout.is-filters-collapsed[data-results-mode="users"] .results-grid {
     grid-template-columns: repeat(auto-fill, minmax(var(--results-index-professional-card-column), var(--results-index-professional-card-column)));
     justify-content: start;
@@ -125,18 +102,59 @@ body.search-results-body .results-layout[data-results-mode="workers"] .results-g
   }
 }
 
+/* Anúncio, Worker e publicação nas mesmas larguras do início. */
+@media (min-width: 761px) {
+  body.search-results-body .results-layout[data-results-mode="services"] :is(.results-grid, .results-empty__grid) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, min(320px, 100%));
+    gap: var(--doke-index-card-gap, 18px);
+    justify-content: start;
+    align-items: stretch;
+  }
+
+  body.search-results-body .results-layout[data-results-mode="before-after"] .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, min(260px, 100%));
+    gap: var(--doke-index-card-gap, 18px);
+    justify-content: start;
+    align-items: start;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1024px) {
+  body.search-results-body .results-layout[data-results-mode="workers"] .results-grid {
+    --results-index-worker-card-column: 210px;
+  }
+
+  body.search-results-body .results-grid > .doke-worker-card {
+    --doke-worker-card-width: 210px;
+  }
+}
+
+@media (min-width: 1025px) {
+  body.search-results-body .results-layout {
+    container-type: inline-size;
+  }
+
+  body.search-results-body .results-layout[data-results-mode="services"] :is(.results-grid, .results-empty__grid) {
+    grid-template-columns: repeat(auto-fill, clamp(286px, calc(25cqi - 14px), 324px));
+  }
+
+  body.search-results-body .results-layout[data-results-mode="before-after"] .results-grid {
+    grid-template-columns: repeat(auto-fill, min(320px, calc(33.333cqi - 12px)));
+  }
+}
+
+@media (min-width: 1600px) {
+  body.search-results-body .results-layout[data-results-mode="before-after"] .results-grid {
+    grid-template-columns: repeat(auto-fill, min(320px, calc(25cqi - 14px)));
+  }
+}
+
 @media (min-width: 761px) and (max-width: 1180px) {
   body.search-results-body {
     --results-index-tablet-gap: var(--doke-index-card-gap, 18px);
     --results-index-worker-card-column: min(220px, 31vw);
-  }
-
-  body.search-results-body .results-layout[data-results-mode="services"] :is(.results-grid, .results-empty__grid),
-  body.search-results-body .results-layout[data-results-mode="before-after"] .results-grid {
-    grid-template-columns: repeat(2, minmax(0, calc((100% - var(--results-index-tablet-gap)) / 2)));
-    gap: var(--results-index-tablet-gap);
-    justify-content: start;
-    align-items: start;
   }
 
   body.search-results-body .results-layout[data-results-mode="users"] .results-grid {
@@ -157,10 +175,6 @@ body.search-results-body .results-layout[data-results-mode="workers"] .results-g
 @media (min-width: 961px) and (max-width: 1180px) {
   body.search-results-body .results-layout.is-filters-collapsed {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  body.search-results-body .results-layout.is-filters-collapsed[data-results-mode="services"] :is(.results-grid, .results-empty__grid) {
-    grid-template-columns: repeat(3, minmax(0, min(324px, calc((100% - 2 * var(--results-index-tablet-gap, 18px)) / 3))));
   }
 }
 
@@ -224,10 +238,6 @@ body.search-results-body .results-layout[data-results-mode="workers"] .results-g
   body.search-results-body .results-main {
     width: 100%;
     min-width: 0;
-  }
-
-  body.search-results-body .results-layout[data-results-mode="before-after"] .results-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   body.search-results-body .results-filters {

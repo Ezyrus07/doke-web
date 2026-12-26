@@ -371,3 +371,17 @@ body.search-results-body .results-category-chip input:checked + span {
     white-space: nowrap;
   }
 }
+
+/* Cartão de anúncio igual ao do início: sem borda nem sombra (no celular ele é o deitado, à parte). */
+@media (min-width: 761px) {
+  body.search-results-body .results-grid > .doke-ad-card {
+    --doke-marketplace-card-border: 0;
+    --doke-card-shadow: none;
+    --shadow-action-secondary: none;
+  }
+
+  body.search-results-body .results-grid > .doke-ad-card:is(:hover, :focus-within) {
+    --doke-card-shadow: none;
+    transform: translateY(-2px);
+  }
+}

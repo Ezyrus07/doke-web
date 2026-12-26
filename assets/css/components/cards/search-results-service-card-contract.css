@@ -446,3 +446,10 @@
     min-block-size: 0;
   }
 }
+
+/* O cartão do computador não tem a linha da categoria: o skeleton também não. */
+@media (min-width: 761px) {
+  .doke-ad-card--search-result.is-skeleton .doke-ad-card__category {
+    display: none;
+  }
+}

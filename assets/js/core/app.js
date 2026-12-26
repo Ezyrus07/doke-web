@@ -1052,7 +1052,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/home/workers.js?v=20261228-workers-v2",
     "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
     "assets/js/pages/search/results-skeleton-shape.js?v=20261228-workers-v1",
-    "assets/js/pages/search-results.js?v=20261228-abas-v1"
+    "assets/js/pages/search-results.js?v=20261228-cartao-v5"
   ],
   "/pedidos.html": ["assets/js/pages/pedidos.js"],
   "/mensagens.html": ["assets/js/components/chat-composer-tools.js?v=20261219-mais-v1", "assets/js/pages/mensagens.js?v=20261225-proposta-v1"],
