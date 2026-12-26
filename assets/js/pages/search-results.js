@@ -990,8 +990,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
       renderActiveChips,
       presentation: resultsPresentationAdapter
     }).then((items) => {
-      // Só para quem procurou algo: na vitrine geral a própria lista basta.
-      window.KontratResultsMatch?.show(query || filters?.category ? items : [], els.resultsGrid);
+      window.KontratResultsMatch?.show(items, els.resultsGrid);
       return items;
     }).catch((error) => {
       console.error('[resultados] Falha ao consultar a busca canônica.', error);
