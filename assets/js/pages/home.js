@@ -911,6 +911,13 @@ const syncHomeLocationSelects = (source = "staté") => {
   const selectedCity = homeCitySelect?.value || "";
   const neighborhoods = selectedCity ? (locationOptions.neighborhoodsByCity[selectedCity] || []) : [];
   fillSelectOptions(homeNeighborhoodSelect, neighborhoods, "Qualquer bairro");
+  if (selectedStaté && selectedCity) {
+    searchData.loadNeighborhoods?.(selectedStaté, selectedCity).then((list) => {
+      if (homeStatéSelect.value === selectedStaté && homeCitySelect.value === selectedCity) {
+        fillSelectOptions(homeNeighborhoodSelect, list, "Qualquer bairro");
+      }
+    });
+  }
 
   if ((source === "staté" || source === "city") && homeNeighborhoodSelect) {
     homeNeighborhoodSelect.value = "";

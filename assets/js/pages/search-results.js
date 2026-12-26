@@ -426,6 +426,21 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     });
   };
 
+  const showNeighborhoods = (selected) => {
+    const uf = els.stateSelect?.value || '';
+    const city = els.citySelect?.value || '';
+    if (!uf || !city || !searchData.loadNeighborhoods) return;
+    searchData.loadNeighborhoods(uf, city).then((list) => {
+      if (els.stateSelect.value !== uf || els.citySelect.value !== city) return;
+      const current = els.neighborhoodSelect?.value || selected;
+      fillSelectOptions(els.neighborhoodSelect, withValue(list, current), 'Qualquer bairro');
+      if (current && els.neighborhoodSelect) {
+        els.neighborhoodSelect.value = current;
+        uiSelectApi?.refresh(els.neighborhoodSelect);
+      }
+    });
+  };
+
   const bootstrapLocationSelects = () => {
     fillSelectOptions(els.stateSelect, states, 'Qualquer estado');
 
@@ -445,6 +460,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
 
     const neighborhoodValue = params.get('neighborhood') || '';
     fillSelectOptions(els.neighborhoodSelect, withValue(neighborhoodsByCity[els.citySelect?.value || ''] || [], neighborhoodValue), 'Qualquer bairro');
+    showNeighborhoods(neighborhoodValue);
     if (els.neighborhoodSelect && neighborhoodValue) {
       els.neighborhoodSelect.value = neighborhoodValue;
       uiSelectApi?.refresh(els.neighborhoodSelect);
@@ -1078,6 +1094,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
 
     if (event.target === els.citySelect) {
       fillSelectOptions(els.neighborhoodSelect, neighborhoodsByCity[els.citySelect?.value || ''] || [], 'Qualquer bairro');
+      showNeighborhoods('');
     }
 
     loadResults();

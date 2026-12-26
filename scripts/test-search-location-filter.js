@@ -51,3 +51,21 @@ console.log('PASS search location filter');
   assert.deepEqual(await loadCities('SP'), ['Salvador']);
   console.log('PASS search city list');
 })();
+
+// Bairros oficiais (Censo): vêm pela cidade escolhida, sem o sufixo "Cidade - UF", em ordem.
+(async () => {
+  const block = data.slice(data.indexOf('const cityRequests'), data.indexOf('const normalize ='));
+  const series = ['Pituba - Salvador - BA', 'Águas Claras - Salvador - BA'].map((nome) => ({ localidade: { nome } }));
+  const fakeFetch = (url) => Promise.resolve({
+    ok: true,
+    json: () => Promise.resolve(url.includes('agregados')
+      ? (url.includes('%5B1%5D') ? [{ resultados: [{ series }] }] : [])
+      : [{ id: 1, nome: 'Salvador' }, { id: 2, nome: 'Sem Bairro' }])
+  });
+  const options = { citiesByStaté: {}, neighborhoodsByCity: {} };
+  const load = new Function('locationOptions', 'fetch', `${block}; return loadNeighborhoods;`)(options, fakeFetch);
+  assert.deepEqual(await load('BA', 'Salvador'), ['Águas Claras', 'Pituba']);
+  assert.deepEqual(await load('BA', 'Sem Bairro'), []);
+  assert.deepEqual(await load('BA', ''), []);
+  console.log('PASS search neighborhood list');
+})();

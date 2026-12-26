@@ -156,13 +156,17 @@ window.DokeSearchData = (() => {
 
   // Cidades oficiais (IBGE) por estado, buscadas quando o estado é escolhido. Só a sigla sai do aparelho.
   const cityRequests = new Map();
+  const cityCodes = new Map();
   const loadCities = (uf) => {
     const known = () => locationOptions.citiesByStaté[uf] || [];
     if (!/^[A-Z]{2}$/.test(uf || "")) return Promise.resolve(known());
     if (!cityRequests.has(uf)) {
       cityRequests.set(uf, fetch(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${uf}/municipios?orderBy=nome`)
         .then((response) => (response.ok ? response.json() : Promise.reject(new Error("IBGE " + response.status))))
-        .then((list) => (locationOptions.citiesByStaté[uf] = list.map((item) => item.nome)))
+        .then((list) => {
+          list.forEach((item) => cityCodes.set(`${uf}|${item.nome}`, item.id));
+          return (locationOptions.citiesByStaté[uf] = list.map((item) => item.nome));
+        })
         .catch(() => {
           // Sem a lista, a cidade continua vindo do CEP; a próxima escolha tenta de novo.
           cityRequests.delete(uf);
@@ -170,6 +174,36 @@ window.DokeSearchData = (() => {
         }));
     }
     return cityRequests.get(uf);
+  };
+
+  // Bairros oficiais do Censo 2022 (IBGE). Cidade sem bairro oficial fica com a lista conhecida.
+  const neighborhoodRequests = new Map();
+  const loadNeighborhoods = (uf, city) => {
+    const known = () => locationOptions.neighborhoodsByCity[city] || [];
+    const key = `${uf}|${city}`;
+    if (!uf || !city) return Promise.resolve([]);
+    if (!neighborhoodRequests.has(key)) {
+      neighborhoodRequests.set(key, loadCities(uf)
+        .then(() => {
+          const code = cityCodes.get(key);
+          if (!code) return known();
+          return fetch(`https://servicodados.ibge.gov.br/api/v3/agregados/9923/periodos/2022/variaveis/93?localidades=N102%5BN6%5B${code}%5D%5D`)
+            .then((response) => (response.ok ? response.json() : Promise.reject(new Error("IBGE " + response.status))))
+            .then((data) => {
+              // O nome chega como "Bairro - Cidade - UF".
+              const names = (data[0]?.resultados?.[0]?.series || [])
+                .map((item) => item.localidade.nome.split(" - ").slice(0, -2).join(" - "))
+                .filter(Boolean);
+              if (!names.length) return known();
+              return (locationOptions.neighborhoodsByCity[city] = [...new Set(names)].sort((a, b) => a.localeCompare(b, "pt-BR")));
+            });
+        })
+        .catch(() => {
+          neighborhoodRequests.delete(key);
+          return known();
+        }));
+    }
+    return neighborhoodRequests.get(key);
   };
 
   const normalize = (value = "") => value
@@ -299,6 +333,7 @@ window.DokeSearchData = (() => {
     catégories,
     locationOptions,
     loadCities,
+    loadNeighborhoods,
     suggestionPool,
     servicePool,
     shortVideoPool,
@@ -616,6 +651,16 @@ window.DokeSearchData = (() => {
     });
   }
 
+  function showNeighborhoods(stateSelect, citySelect, neighborhoodSelect, selected) {
+    var uf = stateSelect && stateSelect.value;
+    var city = citySelect && citySelect.value;
+    if (!uf || !city || !root.DokeSearchData) return;
+    root.DokeSearchData.loadNeighborhoods(uf, city).then(function (list) {
+      if (stateSelect.value !== uf || citySelect.value !== city) return;
+      setSelectOptions(neighborhoodSelect, list, 'Qualquer bairro', neighborhoodSelect.value || selected);
+    });
+  }
+
   function currentSearchType() {
     var checked = root.document && root.document.querySelector
       ? root.document.querySelector('input[name="searchType"]:checked')
@@ -671,6 +716,7 @@ window.DokeSearchData = (() => {
       'Qualquer bairro',
       snapshot.neighborhood
     );
+    showNeighborhoods(stateSelect, citySelect, neighborhoodSelect, snapshot.neighborhood);
 
     var minRating = form.querySelector('[name="minRating"]');
     if (minRating) {
@@ -893,6 +939,7 @@ window.DokeSearchData = (() => {
           'Qualquer bairro',
           ''
         );
+        showNeighborhoods(stateSelect, citySelect, neighborhoodSelect, '');
       }
     }
 
