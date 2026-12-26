@@ -20,6 +20,6 @@ console.log('PASS ad cep location');
   assert.ok(form.includes(`selectedChecks.includes('${value}')`));
 });
 assert.match(form, /online: core\.normalize\(data\.get\('serviceMode'\)\)\.includes\('nline'\)/);
-// Sem dado confiável, o filtro fica desligado e explicado.
-assert.match(read('resultados.html'), /name="availableToday" disabled/);
+// O filtro vale pelos dias e horários do anúncio (conferido no banco).
+assert.match(read("resultados.html"), /name="availableToday" \/>/);
 console.log('PASS ad search flags');
