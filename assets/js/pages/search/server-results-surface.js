@@ -974,6 +974,15 @@
     return { filters: wider, title: step[1], label: step[2] };
   }
 
+  // Sem resultado para algo que a pessoa pediu, ela pode deixar registrado o que procura.
+  function offerRegister(context, empty) {
+    var button = context && context.inlineEmpty && context.inlineEmpty.querySelector('[data-results-empty-register]');
+    if (!button) return;
+    button.hidden = !(empty && (normalizeText(context.query) || hasFilters(context)));
+    button.disabled = false;
+    button.textContent = 'Registrar o que procuro';
+  }
+
   function setExploreLink(context, broaden) {
     var link = context && context.inlineEmpty && context.inlineEmpty.querySelector('[data-results-explore]');
     if (!link) return;
@@ -1026,6 +1035,7 @@
     state.items = append ? state.items.concat(additions) : additions.slice();
     state.mode = fallback ? 'fallback' : 'direct';
     if (!append) setExploreLink(context, !state.items.length && Boolean(normalizeText(context.query)));
+    if (!append) offerRegister(context, !state.items.length);
     state.request = Object.assign({}, options.request || state.request || {});
     state.hasNext = Boolean(response && response.page && response.page.hasNext);
     state.nextCursor = normalizeText(response && response.page && response.page.nextCursor);

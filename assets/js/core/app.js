@@ -1045,6 +1045,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
   ],
   "/resultados.html": [
     "assets/js/services/postal-code-service.js?v=20261214-endereco-v1",
+    "assets/js/services/search-demand-service.js?v=20261225-registro-v1",
     "assets/js/pages/search-data.js?v=20261225-bairros-v1",
     "assets/js/components/publication-viewer.js?v=20261215-modal-v1",
     "assets/js/pages/home/before-after.js?v=20261220-home-v1",
