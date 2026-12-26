@@ -923,6 +923,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
   };
 
   const renderResults = () => {
+    window.KontratResultsMatch?.show([], els.resultsGrid);
     const query = String(params.get('q') || '').trim();
     const filters = getFilters();
     syncResultsMode(filters.searchType);
@@ -988,6 +989,10 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
       refreshPreviews: refreshResultPreviews,
       renderActiveChips,
       presentation: resultsPresentationAdapter
+    }).then((items) => {
+      // Só para quem procurou algo: na vitrine geral a própria lista basta.
+      window.KontratResultsMatch?.show(query || filters?.category ? items : [], els.resultsGrid);
+      return items;
     }).catch((error) => {
       console.error('[resultados] Falha ao consultar a busca canônica.', error);
       return [];
