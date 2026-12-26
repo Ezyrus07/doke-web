@@ -29,7 +29,7 @@
   var MAX_PAGE_SIZE = 24;
   var DEFAULT_PAGE_SIZE = 12;
   var MAX_QUERY_LENGTH = 120;
-  var MAX_CURSOR_LENGTH = 512;
+  var MAX_CURSOR_LENGTH = 2048;
   var ALLOWED_FIELDS = Object.freeze([
     'query', 'categories', 'state', 'city', 'neighborhood', 'serviceMode',
     'minRating', 'guaranteed', 'emergency', 'availableToday', 'pageSize', 'cursor'

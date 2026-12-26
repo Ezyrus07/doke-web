@@ -161,7 +161,7 @@
       canonical: !fixture,
       label: fixture
         ? 'Anúncios disponíveis no catálogo deste ambiente.'
-        : 'Anúncios do catálogo oficial. Os mais novos vêm primeiro.'
+        : 'Anúncios do catálogo oficial. Avaliações de pedidos contam na ordem.'
     });
   }
 
