@@ -1,0 +1,23 @@
+/* Produtos do perfil: lista e o formulário de publicar. */
+[data-profile-products] { display: grid; gap: 12px; }
+.profile-products__status { margin: 0; color: var(--color-text-muted); font-size: .8125rem; }
+.profile-products__status:empty { display: none; }
+.profile-products__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.profile-products__item { display: grid; gap: 6px; align-content: start; padding: 12px; overflow-wrap: anywhere; }
+.profile-products__item > img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--doke-radius-card, 16px); }
+.profile-products__state { color: var(--color-heading); font-weight: 700; }
+.profile-products__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.profile-products__variants { display: grid; gap: 12px; }
+.profile-products__variant { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) auto; align-items: end; gap: 8px; }
+.profile-products__variant:only-child .profile-products__remove { display: none; }
+.profile-products__add { justify-self: start; }
+.profile-products__photos { display: flex; flex-wrap: wrap; gap: 8px; }
+.profile-products__photos:empty { display: none; }
+.profile-products__photo { display: grid; gap: 4px; margin: 0; }
+.profile-products__photo img { width: 88px; height: 88px; object-fit: cover; border-radius: 12px; }
+.profile-products__check { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+@media (max-width: 620px) {
+  .profile-products__variant { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .profile-products__variant > :first-child { grid-column: 1 / -1; }
+  .profile-products__remove { grid-column: 1 / -1; justify-self: end; }
+}

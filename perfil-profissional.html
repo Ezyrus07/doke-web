@@ -25,7 +25,7 @@
     />
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
     <link
-      href="assets/css/pages/professional-profile-editor.css?v=20261228-legenda-v1"
+      href="assets/css/pages/professional-profile-editor.css?v=20261228-produtos-v1"
       rel="stylesheet"
     />
     <link
@@ -476,6 +476,7 @@
                   href="#profile-ads"
                   >Anúncios</a
                 >
+                <a aria-controls="profile-products" class="profile-tabs__item doke-tab-pill" href="#profile-products">Produtos</a>
                 <a
                   aria-controls="profile-workers"
                   class="profile-tabs__item doke-tab-pill"
@@ -952,6 +953,32 @@
                 </div>
               </section>
               <section
+                aria-label="Produtos do profissional"
+                class="profile-area profile-area--products doke-page-section"
+                id="profile-products"
+              >
+                <div
+                  aria-label="Gestão de produtos"
+                  class="profile-owner-section-tools profile-owner-section-tools--island"
+                >
+                  <span>Meus produtos</span>
+                  <div>
+                    <button disabled data-product-add
+                      class="profile-owner-mini-action doke-btn doke-btn--primary doke-btn--sm"
+                      type="button"
+                    >
+                      <span aria-hidden="true">+</span> Vender um produto
+                    </button>
+                  </div>
+                </div>
+                <div data-profile-products>
+                  <div class="profile-surface-card doke-empty-state">
+                    <h3>Nenhum produto à venda</h3>
+                    <p>Publique o primeiro: a foto, o preço e quanto você tem.</p>
+                  </div>
+                </div>
+              </section>
+              <section
                 aria-label="Certificados do profissional"
                 class="profile-area profile-area--certificates doke-page-section"
                 id="profile-certificates"
@@ -1078,6 +1105,7 @@
     <script defer src="assets/js/pages/profile/portfolio-composer.js?v=20261220-capa-v1"></script>
     <script defer src="assets/js/pages/home/workers.js?v=20261228-workers-v2"></script>
     <script defer src="assets/js/components/media-lightbox.js?v=20261225-entrar-v3"></script>
+    <script defer src="assets/js/components/profile-products.js?v=20261228-produtos-v1"></script>
     <script defer src="assets/js/components/profile-certificates.js?v=20261225-padrao-v3"></script>
     <script defer src="assets/js/components/profile-questions.js?v=20261225-padrao-v3"></script>
     <script defer src="assets/js/pages/profile/professional-portfolio.js?v=20261227-foto-v1"></script>
@@ -1322,7 +1350,7 @@
     ></script>
     <script
       defer=""
-      src="assets/js/pages/professional-profile-experience.js?v=20261225-padrao-v3"
+      src="assets/js/pages/professional-profile-experience.js?v=20261228-produtos-v1"
     ></script>
     <script
       defer=""
