@@ -242,6 +242,52 @@
       form.prepend(notice);
     };
 
+    // O CEP dá a cidade e o bairro que os filtros da busca usam; o número do CEP não é publicado.
+    const placeFields = () => ['serviceNeighborhood', 'serviceCity', 'serviceState'].map((name) => form.elements.namedItem(name));
+    const placeHint = root.querySelector('[data-service-place]');
+    const placeHintDefault = placeHint?.textContent || '';
+    const placeText = () => {
+      const [neighborhood, city, state] = placeFields().map((field) => field?.value || '');
+      return city ? `${[neighborhood, city].filter(Boolean).join(', ')} - ${state}` : '';
+    };
+    const showPlace = (problem = '') => {
+      const cep = form.elements.namedItem('serviceCep');
+      if (!cep) return;
+      const online = form.elements.namedItem('serviceMode')?.value === 'Online';
+      cep.required = !online && !placeText();
+      cep.setCustomValidity(problem);
+      if (placeHint) placeHint.textContent = problem || placeText() || placeHintDefault;
+    };
+    const setPlace = (address) => {
+      const before = placeText();
+      const [neighborhood, city, state] = placeFields();
+      neighborhood.value = address?.neighborhood || '';
+      city.value = address?.city || '';
+      state.value = address?.state || '';
+      const region = form.elements.namedItem('serviceRegion');
+      // Só preenche a região se estiver vazia ou ainda for a que veio do CEP anterior.
+      if (region && placeText() && (!region.value.trim() || region.value === before)) setNamedValue('serviceRegion', placeText().slice(0, 80));
+    };
+    const lookupPlace = async () => {
+      const field = form.elements.namedItem('serviceCep');
+      const digits = field.value.replace(/\D/g, '').slice(0, 8);
+      field.value = digits.length > 5 ? `${digits.slice(0, 5)}-${digits.slice(5)}` : digits;
+      if (!digits) return showPlace();
+      if (digits.length < 8) return showPlace('Digite os 8 números do CEP.');
+      try {
+        const address = await Doke.services.postalCode.lookup(digits);
+        if (field.value.replace(/\D/g, '') !== digits) return undefined;
+        setPlace(address);
+        showPlace();
+        scheduleSave();
+      } catch (error) {
+        if (field.value.replace(/\D/g, '') === digits) showPlace(error.message || 'Não foi possível consultar o CEP.');
+      }
+      return undefined;
+    };
+    form.elements.namedItem('serviceCep')?.addEventListener('input', lookupPlace);
+    form.elements.namedItem('serviceMode')?.addEventListener('change', () => showPlace());
+
     const restore = (draft = store.read()) => {
       if (!draft) return null;
       Object.entries(draft.values || {}).forEach(([name, value]) => {
@@ -294,6 +340,9 @@
         priceType: core.normalize(data.get('priceType')),
         priceLabel: core.normalize(data.get('priceType')) === 'Sob orçamento' ? '' : core.normalize(data.get('initialPrice')),
         billingUnit: core.normalize(data.get('priceType')) === 'Sob orçamento' ? '' : core.normalize(data.get('billingUnit')),
+        state: core.normalize(data.get('serviceState')),
+        city: core.normalize(data.get('serviceCity')),
+        neighborhood: core.normalize(data.get('serviceNeighborhood')),
         location: core.normalize(data.get('serviceRegion')),
         serviceRegion: core.normalize(data.get('serviceRegion')),
         serviceMode: core.normalize(data.get('serviceMode')),
@@ -467,6 +516,10 @@
       setNamedValue('billingUnit', service.billingUnit || '');
       setNamedValue('serviceRegion', service.serviceRegion || service.location || '');
       setNamedValue('serviceMode', service.serviceMode || '');
+      setNamedValue('serviceState', service.state || '');
+      setNamedValue('serviceCity', service.city || '');
+      setNamedValue('serviceNeighborhood', service.neighborhood || '');
+      showPlace();
       setNamedValue('includedItems', service.includedItems || '');
       setNamedValue('excludedItems', service.excludedItems || '');
       const quoteTemplate = service.quoteTemplate || { version: service.quoteTemplateVersion || 1, questions: service.quoteQuestions || [] };
@@ -517,6 +570,7 @@
         const published = JSON.stringify(serialize().values);
         if (pending && JSON.stringify(pending.values) !== published) {
           restore(pending);
+          showPlace();
           try { window.DokeServiceQuoteTemplateBuilder?.load?.(JSON.parse(pending.values.quoteTemplateJson)); } catch (_) {}
           readAvailabilityHours();
           syncPriceMode();
@@ -568,6 +622,7 @@
 
     root.querySelectorAll('[data-availability-day]').forEach((checkbox) => syncAvailabilityRow(checkbox));
     const draft = editMode ? null : restore();
+    showPlace();
     if (draft && Object.values(draft.values || {}).some((value) => String(value).trim())) showRestoredNotice();
     if (!editMode) {
       readAvailabilityHours();

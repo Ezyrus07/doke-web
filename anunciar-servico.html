@@ -139,6 +139,8 @@
                           <option value="Por metro quadrado">Por metro quadrado</option>
                         </select>
                       </label>
+                      <label class="post-service-field post-service-field--full doke-field"><span>CEP de onde você atende</span><input type="text" name="serviceCep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" class="doke-input"><small class="doke-form-hint" data-service-place aria-live="polite">Preenche a cidade e o bairro para os filtros.</small></label>
+                      <input type="hidden" name="serviceState"><input type="hidden" name="serviceCity"><input type="hidden" name="serviceNeighborhood">
                       <label class="post-service-field post-service-field--full doke-field"><span>Região de atendimento</span><input type="text" name="serviceRegion" required minlength="3" maxlength="80" placeholder="Ex.: Salvador" data-count-source data-summary-source="region" class="doke-input"><small class="doke-form-hint"><span data-count-value>0</span>/80</small></label>
                       <label class="post-service-field doke-field"><span>Forma de atendimento</span>
                         <select class="doke-select" name="serviceMode" required data-ui-select>
@@ -587,7 +589,7 @@
   <script src="assets/js/services/quote-template-ai-service.js?v=20261224-textos-v1" defer></script>
   <script src="assets/js/pages/service-quote-template-builder.js?v=20261214-nome-modelo-v1" defer></script>
   <script src="assets/js/pages/service-quote-template-ai.js?v=20261214-marca-v2" defer></script>
-  <script src="assets/js/pages/service-form-experience.js?v=20261220-rascunho-v1" defer></script>
+  <script src="assets/js/pages/service-form-experience.js?v=20261225-cep-v1" defer></script>
   <script defer src="assets/js/components/forms/form-guided-progress.js?v=20261206-guided-forms-r1"></script>
   <script src="assets/js/pages/anunciar-servico.js?v=20261224-textos-v1" defer></script>
   <script src="assets/js/services/mock-data-service.js?v=20260501-stage31-domain-services" defer></script>
