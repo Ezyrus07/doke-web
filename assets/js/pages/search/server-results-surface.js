@@ -147,9 +147,7 @@
         authority: AUTHORITIES.LOCAL_EDITORIAL,
         coverage: COVERAGE.EDITORIAL_SAMPLE,
         canonical: false,
-        label: normalizedMode === MODES.WORKERS
-            ? 'Amostra editorial local de workers; pode não representar todo o conteúdo da plataforma.'
-            : 'Amostra das publicações mais recentes.'
+        label: normalizedMode === MODES.WORKERS ? '' : 'Amostra das publicações mais recentes.'
       });
     }
 

@@ -205,7 +205,7 @@
     var descriptions = {};
     descriptions[MODES.SERVICES] = count + ' ' + plural(count, 'anúncio encontrado', 'anúncios encontrados') + '.';
     descriptions[MODES.USERS] = 'Profissionais da Kontrat.';
-    descriptions[MODES.WORKERS] = 'Amostra editorial local de workers relacionados à busca.';
+    descriptions[MODES.WORKERS] = 'Vídeos curtos publicados por profissionais.';
     descriptions[MODES.BEFORE_AFTER] = 'Trabalhos publicados por profissionais.';
 
     return freeze({

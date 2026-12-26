@@ -780,6 +780,18 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     settleResultsHydration();
   };
 
+  // Quem anuncia o que foi buscado: "pintura" acha os pintores, não só quem tem a palavra no nome ou no vídeo.
+  const advertisers = async (query) => {
+    const term = String(query || '').replace(/workers?|v[ií]deos?/gi, '').trim();
+    if (!term) return [];
+    try {
+      const page = await window.Doke.repositories.search.queryPage({ query: term, pageSize: 24 });
+      return [...new Set(page.items.map((item) => item.providerId).filter(Boolean))];
+    } catch {
+      return [];
+    }
+  };
+
   const renderWorkers = async (query, filters) => {
     const request = ++publicationsRequest;
     const stale = () => request !== publicationsRequest || getSearchMode() !== 'workers' || !els.resultsGrid.isConnected;
@@ -787,16 +799,22 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     setResultsState('loading');
     let posts = [];
     let authors = new Map();
+    let offering = new Set();
     let failed = false;
     try {
-      posts = await window.KontratPublications.load(24, undefined, { video: true });
+      [posts, offering] = await Promise.all([
+        window.KontratPublications.load(24, undefined, { video: true }),
+        advertisers(query).then((ids) => new Set(ids))
+      ]);
       authors = await window.DokeHomeWorkers.people(posts);
     } catch {
       failed = true;
     }
     if (stale()) return;
     const wanted = normalize(query).replace(/workers?|videos?/g, '').trim();
-    const found = wanted ? posts.filter((post) => normalize(post.description).includes(wanted)) : posts;
+    const found = wanted
+      ? posts.filter((post) => normalize(post.description).includes(wanted) || offering.has(post.professional_id))
+      : posts;
     els.resultsGrid.replaceChildren(...found.map((post) => window.DokeHomeWorkers.card(post, found, authors)));
     const presented = presentLocalResults({ mode: 'workers', query, count: found.length, filters });
     if (!presented) {
@@ -823,7 +841,13 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
     let people = [];
     let failed = false;
     try {
-      people = await window.DokeFollowsRepository.searchProfessionals(query);
+      // Primeiro quem bate pelo nome; depois quem anuncia o serviço.
+      const [named, offering] = await Promise.all([
+        window.DokeFollowsRepository.searchProfessionals(query),
+        advertisers(query)
+      ]);
+      const known = new Set(named.map((person) => person.user_id));
+      people = named.concat(await window.DokeFollowsRepository.professionalsByIds(offering.filter((id) => !known.has(id))));
     } catch {
       failed = true;
     }
@@ -843,7 +867,7 @@ window.DokeInitSearchResults = function DokeInitSearchResults() {
       if (failed) els.resultsDescription.textContent = 'Não foi possível carregar os perfis.';
       else els.resultsDescription.textContent = people.length
         ? 'Profissionais da Kontrat.'
-        : 'Não encontramos profissionais com esse nome.';
+        : 'Não encontramos profissionais para essa busca.';
     }
     renderActiveChips(query, filters, people.length);
     settleResultsHydration();

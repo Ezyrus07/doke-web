@@ -75,5 +75,17 @@
     return found.filter(row => allowed.has(row.user_id)).slice(0, limit);
   }
 
-  root.DokeFollowsRepository = Object.freeze({ viewerId, counts, listFollowing, setFollowing, searchProfessionals });
+  async function professionalsByIds(ids) {
+    if (!ids.length) return [];
+    const api = await readyClient();
+    const allowed = await api.from('public_profile_role_projection').select('user_id').eq('role', 'professional').in('user_id', ids);
+    if (allowed.error) throw allowed.error;
+    const { data, error } = await api.from('user_profiles')
+      .select('user_id, display_name, username, avatar_url, city, state')
+      .in('user_id', allowed.data.map(row => row.user_id)).order('display_name');
+    if (error) throw error;
+    return data;
+  }
+
+  root.DokeFollowsRepository = Object.freeze({ viewerId, counts, listFollowing, setFollowing, searchProfessionals, professionalsByIds });
 })(window);

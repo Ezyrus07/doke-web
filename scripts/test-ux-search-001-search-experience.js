@@ -89,7 +89,9 @@ async function testEnumsAndAuthorityDisclosure() {
     assert.strictEqual(descriptor.authority, api.authorities.LOCAL_EDITORIAL);
     assert.strictEqual(descriptor.coverage, api.coverage.EDITORIAL_SAMPLE);
     assert.strictEqual(descriptor.canonical, false);
-    assert(/Amostra/.test(descriptor.label));
+    // Workers não mostra aviso técnico; as publicações dizem que são as mais recentes.
+    if (mode === 'before-after') assert(/Amostra/.test(descriptor.label));
+    else assert.strictEqual(descriptor.label, '');
   });
 }
 
@@ -246,7 +248,7 @@ function testSourceContracts() {
   assert(bundle.includes('syncCanonicalUrl(context)'), 'initial search must canonicalize the URL');
   assert(bundle.includes('DOKE_SEARCH_EXPERIENCE_UNAVAILABLE'), 'missing static authority must fail closed');
 
-  assert(bundle.includes('Amostra editorial local') || bundle.includes('Amostra local de perfis'));
+  assert(bundle.includes('Amostra das publicações'), 'a sample of posts must say so');
   assert(bundle.includes('describeMode'), 'pilot must consume the authority descriptor');
   assert(bundle.includes('searchAuthorityNote'), 'authority note must be created');
   assert(bundle.includes('searchRetry'), 'retry control must be created');
