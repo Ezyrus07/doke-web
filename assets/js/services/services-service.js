@@ -6,6 +6,7 @@
   var root = window;
   var Doke = root.Doke || (root.Doke = {});
   var services = Doke.services || (Doke.services = {});
+  var mediaUploadServicePromise = null;
 
   var STATUS = Object.freeze({
     DRAFT: 'draft',
@@ -49,6 +50,101 @@
     return normalizeText(value).toLowerCase();
   }
 
+  function isUuid(value) {
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(normalizeText(value));
+  }
+
+  function isRemoteService(service) {
+    service = service || {};
+    return [service.id, service.remoteId, service.remote_id, service.ownerId, service.professionalId, service.providerId]
+      .some(isUuid);
+  }
+
+  function usesRemoteAuthority(repository, service) {
+    if (isRemoteService(service)) return true;
+    if (!repository || typeof repository.getProviderStatus !== 'function') return false;
+    try {
+      return repository.getProviderStatus().provider === 'supabase';
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function getMediaUploadService() {
+    return Doke.services && Doke.services.serviceMediaUploads || null;
+  }
+
+  function ensureMediaUploadService() {
+    var current = getMediaUploadService();
+    if (current && typeof current.submitForReview === 'function') return Promise.resolve(current);
+    if (mediaUploadServicePromise) return mediaUploadServicePromise;
+    if (!root.document || typeof root.document.createElement !== 'function') {
+      return Promise.reject(new Error('Não foi possível enviar o arquivo agora. Recarregue a página e tente de novo.'));
+    }
+
+    mediaUploadServicePromise = new Promise(function (resolve, reject) {
+      var existing = root.document.querySelector && root.document.querySelector('script[data-doke-service-media-upload-authority]');
+      var script = existing || root.document.createElement('script');
+      var settled = false;
+      var complete = function () {
+        if (settled) return;
+        settled = true;
+        var authority = getMediaUploadService();
+        if (!authority || typeof authority.submitForReview !== 'function') {
+          mediaUploadServicePromise = null;
+          reject(new Error('Não foi possível enviar o arquivo agora. Recarregue a página e tente de novo.'));
+          return;
+        }
+        resolve(authority);
+      };
+      var fail = function () {
+        if (settled) return;
+        settled = true;
+        mediaUploadServicePromise = null;
+        reject(new Error('Não foi possível enviar o arquivo agora. Recarregue a página e tente de novo.'));
+      };
+
+      script.addEventListener('load', complete, { once: true });
+      script.addEventListener('error', fail, { once: true });
+      if (!existing) {
+        script.src = 'assets/js/services/service-media-upload-service.js';
+        script.async = true;
+        script.setAttribute('data-doke-service-media-upload-authority', 'true');
+        (root.document.head || root.document.documentElement).appendChild(script);
+      } else {
+        root.setTimeout(function () {
+          if (getMediaUploadService()) complete();
+          else fail();
+        }, 0);
+      }
+    });
+    return mediaUploadServicePromise;
+  }
+
+  function submitFixtureForReview(repository, service) {
+    if (!repository || typeof repository.save !== 'function') {
+      return Promise.reject(new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.'));
+    }
+    var now = new Date().toISOString();
+    return Promise.resolve(repository.save(Object.assign({}, service || {}, {
+      status: STATUS.DRAFT,
+      moderationStatus: MODERATION_STATUS.PENDING_REVIEW,
+      syncStatus: 'fixture-memory',
+      pendingVersionId: '',
+      reviewSubmittedAt: now,
+      updatedAt: now
+    })));
+  }
+
+  function submitThroughCanonicalAuthority(repository, service, options) {
+    if (!usesRemoteAuthority(repository, service)) {
+      return submitFixtureForReview(repository, service);
+    }
+    return ensureMediaUploadService().then(function (authority) {
+      return authority.submitForReview(service, options || {}, repository);
+    });
+  }
+
   function list(filters) {
     return assertRepository().list(filters || {});
   }
@@ -72,11 +168,10 @@
     var access = Doke.services && Doke.services.professionalAccess;
     var action = access && access.ACTIONS && access.ACTIONS.PUBLISH_SERVICE || 'publish_service';
     if (!access || typeof access.assert !== 'function') {
-      return Promise.reject(new Error('A autoridade de acesso profissional não foi carregada.'));
+      return Promise.reject(new Error('Não foi possível confirmar seu acesso. Recarregue a página e tente de novo.'));
     }
     return access.assert(action).then(function (result) {
       var repository = assertRepository();
-      if (typeof repository.submitForReview !== 'function') throw new Error('O envio de serviços para análise não está disponível.');
       var actor = result.user || currentUser() || {};
       var professionalProfile = result.professionalProfile || {};
       var now = new Date().toISOString();
@@ -85,17 +180,17 @@
         professionalId: actor.id || '',
         providerId: actor.id || '',
         professionalProfileId: professionalProfile.id || payload && payload.professionalProfileId || '',
-        providerName: actor.name || actor.displayName || payload && payload.providerName || 'Profissional Doke',
+        providerName: actor.name || actor.displayName || payload && payload.providerName || 'Profissional Kontrat',
         providerHandle: actor.handle || actor.username || payload && (payload.providerHandle || payload.providerUsername) || '',
         providerUsername: actor.handle || actor.username || payload && (payload.providerUsername || payload.providerHandle) || '',
-        providerInitials: actor.initials || actor.avatarInitials || payload && payload.providerInitials || 'DK',
+        providerInitials: actor.initials || actor.avatarInitials || payload && payload.providerInitials || 'K',
         verified: result.verification && result.verification.status === 'verified',
         status: payload && payload.approvedVersionId ? payload.status || STATUS.ACTIVE : STATUS.DRAFT,
         moderationStatus: payload && payload.approvedVersionId ? MODERATION_STATUS.CHANGES_PENDING_REVIEW : MODERATION_STATUS.PENDING_REVIEW,
         createdAt: payload && payload.createdAt || now,
         updatedAt: now
       });
-      return repository.submitForReview(service, options);
+      return submitThroughCanonicalAuthority(repository, service, options);
     });
   }
 
@@ -135,6 +230,13 @@
     return current;
   }
 
+  function lifecycleActionForStatus(status) {
+    if (status === STATUS.INACTIVE) return 'pause';
+    if (status === STATUS.ACTIVE) return 'reactivate';
+    if (status === STATUS.ARCHIVED) return 'archive';
+    return '';
+  }
+
   function transitionOwned(serviceId, nextStatus) {
     var status = normalizeStatus(nextStatus);
     return Promise.all([
@@ -147,7 +249,13 @@
       if (!canTransition(currentStatus, status)) throw new Error('Transição de status inválida para este anúncio.');
       if (currentStatus === status) return current;
       var repository = assertRepository();
-      if (typeof repository.update !== 'function') throw new Error('Atualização de serviço indisponível.');
+      var action = lifecycleActionForStatus(status);
+      if (!action) throw new Error('Ação de ciclo de vida indisponível.');
+      if (isRemoteService(current)) {
+        if (typeof repository.transitionOwnedLifecycle !== 'function') throw new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.');
+        return repository.transitionOwnedLifecycle(serviceId, action);
+      }
+      if (typeof repository.update !== 'function') throw new Error('Atualização de fixture indisponível.');
       return repository.update(serviceId, { status: status, statusChangedAt: new Date().toISOString() });
     });
   }
@@ -155,20 +263,42 @@
   function updateOwned(serviceId, patch) {
     var access = Doke.services && Doke.services.professionalAccess;
     var action = access && access.ACTIONS && access.ACTIONS.PUBLISH_SERVICE || 'publish_service';
-    if (!access || typeof access.assert !== 'function') return Promise.reject(new Error('A autoridade de acesso profissional não foi carregada.'));
+    if (!access || typeof access.assert !== 'function') return Promise.reject(new Error('Não foi possível confirmar seu acesso. Recarregue a página e tente de novo.'));
+    patch = patch || {};
     return Promise.all([access.assert(action), getById(serviceId)]).then(function (items) {
       var result = items[0];
       var current = items[1];
       if (!current) throw new Error('Serviço não encontrado.');
       assertOwned(current, result.user || currentUser());
-      if (patch && Object.prototype.hasOwnProperty.call(patch, 'status')) {
-        var nextStatus = normalizeStatus(patch.status);
-        if (!canTransition(current.status, nextStatus)) throw new Error('Transição de status inválida para este anúncio.');
-        patch = Object.assign({}, patch, { status: nextStatus, statusChangedAt: new Date().toISOString() });
+
+      if (Object.prototype.hasOwnProperty.call(patch, 'status')) {
+        var contentKeys = Object.keys(patch).filter(function (key) { return key !== 'status' && key !== 'statusChangedAt'; });
+        if (contentKeys.length) {
+          var splitError = new Error('Edição de conteúdo e transição de status devem ser operações separadas.');
+          splitError.code = 'DOKE_SERVICE_MUTATION_SPLIT_REQUIRED';
+          throw splitError;
+        }
+        return transitionOwned(serviceId, patch.status);
       }
+
+      if (normalizeStatus(current.status) === STATUS.ARCHIVED) {
+        var archivedError = new Error('Serviço arquivado não pode ser editado.');
+        archivedError.code = 'DOKE_SERVICE_ARCHIVED';
+        throw archivedError;
+      }
+
       var repository = assertRepository();
-      if (typeof repository.update !== 'function') throw new Error('Edição de serviço indisponível.');
-      return repository.update(serviceId, patch || {});
+      if (!isRemoteService(current)) {
+        if (typeof repository.update !== 'function') throw new Error('Edição de fixture indisponível.');
+        return repository.update(serviceId, patch);
+      }
+      var candidate = Object.assign({}, current, patch, {
+        id: current.id || serviceId,
+        externalId: current.externalId || current.id || serviceId,
+        status: current.status,
+        updatedAt: new Date().toISOString()
+      });
+      return submitThroughCanonicalAuthority(repository, candidate, { editMode: true, changeClass: 'major' });
     });
   }
 

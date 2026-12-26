@@ -5,7 +5,6 @@
 :is(
   .wallet-modal__card,
   .ui-modal__dialog,
-  .home-address-modal__dialog,
   .address-modal__dialog,
   .community-request-modal__dialog,
   .community-action-modal__dialog,
@@ -15,8 +14,7 @@
   .profile-edit-modal__dialog,
   .detail-budget-modal__dialog,
   .charge-modal__surface,
-  .image-lightbox__surface,
-  .doke-media-lightbox__surface,
+  .image-lightbox__surface,,
   .before-after-preview__dialog,
   .worker-preview__dialog,
   .orders-sidepanel,
@@ -36,7 +34,6 @@
 :is(
   .wallet-modal__card,
   .ui-modal__dialog,
-  .home-address-modal__dialog,
   .address-modal__dialog,
   .community-request-modal__dialog,
   .community-action-modal__dialog,
@@ -62,7 +59,7 @@
   max-width: min(var(--doke-surface-width-wide), calc(100vw - 48px));
 }
 
-:is(.image-lightbox__surface, .doke-media-lightbox__surface) {
+.image-lightbox__surface {
   width: min(980px, calc(100vw - 48px));
   max-width: min(980px, calc(100vw - 48px));
   max-height: calc(100dvh - 48px);

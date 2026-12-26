@@ -9,6 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('@playwright/test');
+const { loadHtmlWithLocalCss } = require('./lib/responsive-html-loader');
 
 const rootDir = path.resolve(__dirname, '..');
 const baselineFile = path.join(rootDir, 'reports/responsive-index-baseline.json');
@@ -61,12 +62,20 @@ const contracts = [
     requirement: 'rail interno do header deve seguir o index',
   },
   {
-    key: 'search/back equivalent button',
+    key: 'search equivalent button',
     baselineSelector: '.home-side-meta__search',
-    pageSelector: '.home-side-meta__search, .app-header__back, .header-back, .back-button, [aria-label*="Voltar"], [aria-label*="voltar"]',
+    pageSelector: '.home-side-meta__search',
     pages: targetPages,
     metrics: ['box.x', 'box.y', 'box.width', 'box.height', 'visual.borderRadius', 'spacing.padding.left', 'spacing.padding.right'],
-    requirement: 'botão de busca/voltar equivalente deve manter tamanho, posição e forma',
+    requirement: 'botão de busca equivalente deve manter tamanho, posição e forma',
+  },
+  {
+    key: 'contextual back control',
+    baselineSelector: '.home-side-meta__search',
+    pageSelector: '.detail-standard-topbar__back[data-header-context]',
+    pages: ['detalhe-anuncio.html'],
+    metrics: ['box.y', 'box.width', 'box.height', 'visual.borderRadius', 'spacing.padding.left', 'spacing.padding.right'],
+    requirement: 'controle contextual de voltar deve manter tamanho, alinhamento vertical e forma do controle canônico sem assumir o mesmo slot horizontal da busca',
   },
   {
     key: 'home-side-meta__location',
@@ -189,21 +198,7 @@ function csv(value) {
 }
 
 function loadHtml(pageFile) {
-  let html = fs.readFileSync(path.join(rootDir, pageFile), 'utf8');
-  html = html.replace(/<link\b([^>]*?)rel=["']stylesheet["']([^>]*?)>/gi, (tag) => {
-    const hrefMatch = tag.match(/href=["']([^"']+)["']/i);
-    if (!hrefMatch) return tag;
-    const href = hrefMatch[1].split('?')[0];
-    if (/^(https?:)?\/\//i.test(href)) return `<!-- external stylesheet skipped: ${hrefMatch[1]} -->`;
-    const cssPath = path.join(rootDir, href);
-    if (!fs.existsSync(cssPath)) return `<!-- missing stylesheet skipped: ${hrefMatch[1]} -->`;
-    return `<style data-source-css="${href}">\n${fs.readFileSync(cssPath, 'utf8')}\n</style>`;
-  });
-  html = html.replace(/<script\b[^>]*\bsrc=["'][^"']+["'][^>]*><\/script>/gi, '<!-- script disabled for responsive contract test -->');
-  const base = `file://${rootDir.replace(/\\/g, '/')}/`;
-  return /<head[^>]*>/i.test(html)
-    ? html.replace(/<head([^>]*)>/i, `<head$1><base href="${base}">`)
-    : `<base href="${base}">${html}`;
+  return loadHtmlWithLocalCss(pageFile, rootDir, { modeLabel: 'responsive contract test' });
 }
 
 async function setLocalPage(page, pageFile) {

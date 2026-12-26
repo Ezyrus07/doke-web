@@ -9,6 +9,18 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
   --chat-state-compact-max: 1180px;
 }
 
+html:has(> body[data-page="mensagens"] .messages-app--thread-open),
+html:has(> body[data-page="comunidade-interna"] .community-room-layout[data-mobile-view="thread"]),
+body[data-page="mensagens"]:has(.messages-app--thread-open),
+body[data-page="comunidade-interna"]:has(.community-room-layout[data-mobile-view="thread"]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-sidebar, .community-room-sidebar, .messages-thread__body, .community-room-thread__body) {
+  overscroll-behavior-y: contain;
+}
+
 @media (max-width: 1180px) {
   html.doke-chat-app-root,
   html.doke-chat-app-root body {
@@ -89,6 +101,15 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
     display: grid;
   }
 
+  /* A lista está escondida: sem isto a coluna dela fica vazia e a conversa espremida. */
+  body[data-page="mensagens"] .messages-app.messages-app--thread-open {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body[data-page="mensagens"] .messages-app.messages-app--thread-open > .messages-thread {
+    grid-column: 1;
+  }
+
   body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-sidebar, .community-room-sidebar) {
     overflow: hidden;
     border-radius: 0;
@@ -152,17 +173,29 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
   }
 }
 
-@media (min-width: 761px) and (max-width: 1180px) {
-  body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-shell-content, .community-room-shell) {
-    padding-block: 12px;
-    block-size: min(100dvh, calc(100dvh - 24px));
-    height: min(100dvh, calc(100dvh - 24px));
+@media (561px <= width <= 1180px) {
+  html[data-messages-direct-thread] body[data-page="mensagens"].has-global-header > .app-shell > .page > .page__content,
+  body[data-page="mensagens"]:has(.messages-app--thread-open).has-global-header > .app-shell > .page > .page__content {
+    padding-block: var(--space-3);
   }
 
+  html[data-messages-direct-thread] body[data-page="mensagens"].has-global-header .messages-shell-content,
+  body[data-page="mensagens"]:has(.messages-app--thread-open).has-global-header .messages-shell-content {
+    display: block;
+    box-sizing: border-box;
+    block-size: calc(100dvh - var(--space-3) * 2);
+    height: calc(100dvh - var(--space-3) * 2);
+    max-block-size: calc(100dvh - var(--space-3) * 2);
+    max-height: calc(100dvh - var(--space-3) * 2);
+    padding-block: 0;
+  }
+}
+
+@media (761px <= width <= 1180px) {
   body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .messages-app,
   body[data-page="comunidade-interna"] .community-room-layout {
     border: 1px solid rgba(191, 209, 229, 0.78);
-    border-radius: var(--radius-exact-26);
+    border-radius: var(--k-radius-card);
     box-shadow: var(--doke-elevation-surface-hover);
   }
 
@@ -198,10 +231,10 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
   }
 
   body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-thread__action--order, .messages-thread__action--charge, .community-room-thread__action:not(.community-room-thread__action--icon)) {
-    inline-size: 40px;
-    width: 40px;
-    min-inline-size: 40px;
-    min-width: 40px;
+    inline-size: var(--k-touch);
+    width: var(--k-touch);
+    min-inline-size: var(--k-touch);
+    min-width: var(--k-touch);
     padding-inline: 0;
   }
 }
@@ -235,7 +268,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
 }
 
 @media (min-width: 761px) and (max-width: 1180px) {
-  body:is([data-page="mensagens"], [data-page="comunidade-interna"]):not(.messages-thread-is-open):not(.community-room-thread-is-open).has-global-header
+  body:is([data-page="mensagens"], [data-page="comunidade-interna"]):not(:has(.messages-app--thread-open)):not(.community-room-thread-is-open).has-global-header
   > .app-shell > .page > .chat-list-app-header .page-header-context {
     display: inline-flex;
     align-items: center;
@@ -254,7 +287,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
     overflow: visible;
   }
 
-  body:is([data-page="mensagens"], [data-page="comunidade-interna"]):not(.messages-thread-is-open):not(.community-room-thread-is-open).has-global-header
+  body:is([data-page="mensagens"], [data-page="comunidade-interna"]):not(:has(.messages-app--thread-open)):not(.community-room-thread-is-open).has-global-header
   > .app-shell > .page > .chat-list-app-header .page-header-context__action {
     display: inline-flex;
     align-items: center;
@@ -283,7 +316,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
     overflow: visible;
   }
 
-  body:is([data-page="mensagens"], [data-page="comunidade-interna"]):not(.messages-thread-is-open):not(.community-room-thread-is-open).has-global-header
+  body:is([data-page="mensagens"], [data-page="comunidade-interna"]):not(:has(.messages-app--thread-open)):not(.community-room-thread-is-open).has-global-header
   > .app-shell > .page > .chat-list-app-header .page-header-context__action svg {
     flex: 0 0 18px;
     inline-size: 18px;
@@ -293,7 +326,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
     stroke-width: 2;
   }
 
-  body:is([data-page="mensagens"], [data-page="comunidade-interna"]):not(.messages-thread-is-open):not(.community-room-thread-is-open).has-global-header
+  body:is([data-page="mensagens"], [data-page="comunidade-interna"]):not(:has(.messages-app--thread-open)):not(.community-room-thread-is-open).has-global-header
   > .app-shell > .page > .page__content {
     display: block;
     inline-size: 100%;
@@ -308,7 +341,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
     overflow: visible;
   }
 
-  body[data-page="mensagens"]:not(.messages-thread-is-open) :is(.messages-shell-content, .community-room-shell),
+  body[data-page="mensagens"]:not(:has(.messages-app--thread-open)) :is(.messages-shell-content, .community-room-shell),
   body[data-page="comunidade-interna"]:not(.community-room-thread-is-open) :is(.messages-shell-content, .community-room-shell) {
     block-size: auto;
     height: auto;
@@ -358,13 +391,11 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
     max-width: 100%;
   }
 
-  body[data-page="mensagens"] .messages-app:not(.messages-app--thread-open) .messages-sidebar-tools,
   body[data-page="comunidade-interna"] .community-room-layout:not([data-mobile-view="thread"]) .messages-sidebar-tools {
     grid-template-columns: minmax(0, 1fr);
     margin-block-start: var(--doke-section-gap, 22px);
   }
 
-  body[data-page="mensagens"] .messages-app:not(.messages-app--thread-open) .messages-sidebar-tools__filter,
   body[data-page="comunidade-interna"] .community-room-layout:not([data-mobile-view="thread"]) .messages-sidebar-tools__filter {
     display: none;
   }
@@ -373,9 +404,11 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
 /* Chat list global header adapter.
    Scope: mensagens.html and comunidade-interna.html list/canal states only.
    Responsibility: consume the existing global .app-header/home-side-meta contract
-   instead of recreating header/profile geometry inside chat CSS. Thread states
-   remain full chat workspaces without a global top header. */
-body:is([data-page="mensagens"], [data-page="comunidade-interna"]) > .app-shell > .page > .chat-list-app-header {
+   instead of recreating header/profile geometry inside chat CSS. Mensagens keeps
+   the global header in desktop split/list states; only the approved
+   comunidade-interna workspace keeps the base no-global-header state. Compact
+   thread states remain full chat workspaces without a global top header. */
+body[data-page="comunidade-interna"] > .app-shell > .page > .chat-list-app-header {
   display: none;
 }
 
@@ -391,7 +424,8 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) > .app-shell 
     padding-block: 12px 8px;
   }
 
-  body.messages-thread-is-open.has-global-header > .app-shell > .page > .chat-list-app-header,
+  html[data-messages-direct-thread] body[data-page="mensagens"].has-global-header > .app-shell > .page > .chat-list-app-header,
+  body:has(.messages-app--thread-open).has-global-header > .app-shell > .page > .chat-list-app-header,
   body.community-room-thread-is-open.has-global-header > .app-shell > .page > .chat-list-app-header {
     display: none;
   }
@@ -438,7 +472,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) > .app-shell 
     grid-column: 1;
   }
 
-  body[data-page="mensagens"]:not(.messages-thread-is-open).has-global-header > .app-shell > .page > .page__content,
+  body[data-page="mensagens"]:not(:has(.messages-app--thread-open)).has-global-header > .app-shell > .page > .page__content,
   body[data-page="comunidade-interna"]:not(.community-room-thread-is-open).has-global-header > .app-shell > .page > .page__content {
     min-block-size: calc(100dvh - var(--doke-header-height, 70px));
     min-height: calc(100dvh - var(--doke-header-height, 70px));
@@ -447,12 +481,12 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) > .app-shell 
     overflow: visible;
   }
 
-  body[data-page="mensagens"]:not(.messages-thread-is-open) .messages-shell-content,
+  body[data-page="mensagens"]:not(:has(.messages-app--thread-open)) .messages-shell-content,
   body[data-page="comunidade-interna"]:not(.community-room-thread-is-open) .community-room-shell {
-    inline-size: var(--doke-page-rail, min(calc(100vw - 40px), 560px));
-    width: var(--doke-page-rail, min(calc(100vw - 40px), 560px));
-    max-inline-size: var(--doke-page-rail, min(calc(100vw - 40px), 560px));
-    max-width: var(--doke-page-rail, min(calc(100vw - 40px), 560px));
+    inline-size: 100%;
+    width: 100%;
+    max-inline-size: 100%;
+    max-width: 100%;
     block-size: auto;
     height: auto;
     min-block-size: calc(100dvh - var(--doke-header-height, 70px) - var(--mobile-bottom-nav-height, 78px));
@@ -504,16 +538,27 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) > .app-shell 
   }
 }
 
+/* Conversa aberta no celular: presa à área visível. O teclado do iPhone rola a página e ela não volta sozinha. */
+@media (max-width: 760px) {
+  body[data-page="mensagens"] .messages-app.messages-app--thread-open {
+    position: fixed;
+    inset: var(--doke-visible-top, 0px) 0 auto 0;
+    z-index: 60;
+    block-size: var(--doke-visible-height, 100dvh);
+    height: var(--doke-visible-height, 100dvh);
+    min-height: 0;
+    max-height: none;
+    margin: 0;
+    overflow: hidden;
+  }
+}
+
 /* Chat compact page-mode contract v2.
    Authority consumed: layout/page-rail-authority.css + layout/header.css.
    Scope: only the list/canal states on tablet portrait. The conversation/thread
    states remain owned by the chat workspace contract. */
 @media (min-width: 561px) and (max-width: 760px) {
-  body:is([data-page="mensagens"], [data-page="comunidade-interna"]):not(.messages-thread-is-open):not(.community-room-thread-is-open).has-global-header {
-    --doke-chat-list-rail: var(--doke-current-page-rail, var(--doke-page-rail));
-  }
-
-  body:is([data-page="mensagens"], [data-page="comunidade-interna"]):not(.messages-thread-is-open):not(.community-room-thread-is-open).has-global-header
+  body:is([data-page="mensagens"], [data-page="comunidade-interna"]):not(:has(.messages-app--thread-open)):not(.community-room-thread-is-open).has-global-header
   > .app-shell > .page > .chat-list-app-header .page-header-context {
     display: inline-flex;
     align-items: center;
@@ -532,7 +577,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) > .app-shell 
     overflow: visible;
   }
 
-  body:is([data-page="mensagens"], [data-page="comunidade-interna"]):not(.messages-thread-is-open):not(.community-room-thread-is-open).has-global-header
+  body:is([data-page="mensagens"], [data-page="comunidade-interna"]):not(:has(.messages-app--thread-open)):not(.community-room-thread-is-open).has-global-header
   > .app-shell > .page > .chat-list-app-header .page-header-context__action {
     display: inline-flex;
     align-items: center;
@@ -561,7 +606,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) > .app-shell 
     overflow: visible;
   }
 
-  body:is([data-page="mensagens"], [data-page="comunidade-interna"]):not(.messages-thread-is-open):not(.community-room-thread-is-open).has-global-header
+  body:is([data-page="mensagens"], [data-page="comunidade-interna"]):not(:has(.messages-app--thread-open)):not(.community-room-thread-is-open).has-global-header
   > .app-shell > .page > .chat-list-app-header .page-header-context__action svg {
     flex: 0 0 18px;
     inline-size: 18px;
@@ -571,7 +616,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) > .app-shell 
     stroke-width: 2;
   }
 
-  body:is([data-page="mensagens"], [data-page="comunidade-interna"]):not(.messages-thread-is-open):not(.community-room-thread-is-open).has-global-header
+  body:is([data-page="mensagens"], [data-page="comunidade-interna"]):not(:has(.messages-app--thread-open)):not(.community-room-thread-is-open).has-global-header
   > .app-shell > .page > .page__content {
     display: block;
     inline-size: 100%;
@@ -586,12 +631,8 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) > .app-shell 
     overflow: visible;
   }
 
-  body[data-page="mensagens"]:not(.messages-thread-is-open) .messages-shell-content,
+  body[data-page="mensagens"]:not(:has(.messages-app--thread-open)) .messages-shell-content,
   body[data-page="comunidade-interna"]:not(.community-room-thread-is-open) .community-room-shell {
-    inline-size: var(--doke-chat-list-rail, var(--doke-page-rail));
-    width: var(--doke-chat-list-rail, var(--doke-page-rail));
-    max-inline-size: var(--doke-chat-list-rail, var(--doke-page-rail));
-    max-width: var(--doke-chat-list-rail, var(--doke-page-rail));
     block-size: auto;
     height: auto;
     min-block-size: 0;
@@ -620,13 +661,11 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) > .app-shell 
     display: none;
   }
 
-  body[data-page="mensagens"] .messages-app:not(.messages-app--thread-open) .messages-sidebar-tools,
   body[data-page="comunidade-interna"] .community-room-layout:not([data-mobile-view="thread"]) .messages-sidebar-tools {
     grid-template-columns: minmax(0, 1fr);
     margin-block-start: var(--doke-section-gap, 22px);
   }
 
-  body[data-page="mensagens"] .messages-app:not(.messages-app--thread-open) .messages-sidebar-tools__filter,
   body[data-page="comunidade-interna"] .community-room-layout:not([data-mobile-view="thread"]) .messages-sidebar-tools__filter {
     display: none;
   }
@@ -652,15 +691,13 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) > .app-shell 
 
 /* Chat list search action dedupe.
    Scope: mensagens.html and comunidade-interna.html in compact list/canal states.
-   The filter action is already exposed in the global mobile/tablet header, so
-   the sidebar search row should keep only the search field on compact rails. */
+   Community filters remain in the global mobile/tablet header. Messages keeps
+   its single filter action beside the conversation search. */
 @media (max-width: 760px) {
-  body[data-page="mensagens"] .messages-app:not(.messages-app--thread-open) :is(.messages-sidebar-tools__filter, .community-room-filter, .community-room-sidebar__filter),
   body[data-page="comunidade-interna"] .community-room-layout:not([data-mobile-view="thread"]) :is(.messages-sidebar-tools__filter, .community-room-filter, .community-room-sidebar__filter) {
     display: none;
   }
 
-  body[data-page="mensagens"] .messages-app:not(.messages-app--thread-open) .messages-sidebar-tools,
   body[data-page="comunidade-interna"] .community-room-layout:not([data-mobile-view="thread"]) .messages-sidebar-tools {
     grid-template-columns: minmax(0, 1fr);
     column-gap: 0;
@@ -672,5 +709,21 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) > .app-shell 
     width: 100%;
     max-inline-size: 100%;
     max-width: 100%;
+  }
+}
+
+@media (761px <= width <= 1180px) {
+  body[data-page="comunidade-interna"].has-global-header > .app-shell > .page > .page__content {
+    padding-block: var(--space-3);
+  }
+
+  body[data-page="comunidade-interna"].has-global-header .community-room-shell {
+    box-sizing: border-box;
+    block-size: calc(100dvh - var(--space-3) * 2);
+    height: calc(100dvh - var(--space-3) * 2);
+  }
+
+  body[data-page="comunidade-interna"].has-global-header > .app-shell > .page > [data-chat-list-global-header] {
+    display: none;
   }
 }

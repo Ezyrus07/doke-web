@@ -2,25 +2,36 @@
 
 <html lang="pt-BR">
 <head>
-<script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
+<script src="assets/js/core/ipad-safari-early-guard.js?v=20261223-conversa-v1"></script>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Doke | Perfil</title>
-<script src="assets/js/core/header-auth-surface-early.js?v=20260718-real-auth-only-v1"></script>
+<title>Kontrat | Perfil</title>
+<script src="assets/js/core/header-auth-surface-early.js?v=20261225-padrao-v5"></script>
+<script src="assets/js/core/text-size.js?v=20261225-letras-v1"></script>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
 <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
-<link href="assets/css/pages/profile-foundation.css?v=20260719-profile-family-v1" rel="stylesheet"/>
-<link href="assets/css/components/domain/doke-domain-cards.css" rel="stylesheet"/>
-<link href="assets/css/components/flows/doke-product-flows.css" rel="stylesheet"/>
-<link href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1" rel="stylesheet"/>
-<link href="assets/css/components/ui-surface/close-button-authority.css?v=20260713-global-v1" rel="stylesheet"/>
+<link href="assets/css/pages/profile-foundation.css?v=20261228-legenda-v1" rel="stylesheet"/>
+<link href="assets/css/components/domain/doke-domain-cards.css?v=20261213-filtropadrao-v2" rel="stylesheet"/>
+<link href="assets/css/components/flows/doke-product-flows.css?v=20261210-a90149881bf0" rel="stylesheet"/>
+<link href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1" rel="stylesheet"/>
+<link href="assets/css/components/ui-surface/close-button-authority.css?v=20261213-janela-padrao-v3" rel="stylesheet"/>
+<link href="assets/css/components/overlays/modal-visual-contract.css?v=20261225-padrao-v2" rel="stylesheet"/>
+<link href="assets/css/components/forms/form-stepper-compact.css?v=20261205-form-composition-r4" rel="stylesheet"/>
+<link href="assets/css/components/feedback/submission-feedback.css" rel="stylesheet"/>
+<link href="assets/css/patterns/budget-modal.css?v=20261225-agenda-v2" rel="stylesheet"/>
+<link href="assets/css/patterns/form-guided-composition.css?v=20261223-modais-v1" rel="stylesheet"/>
+  <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
+  <meta name="application-name" content="Kontrat">
+  <meta property="og:site_name" content="Kontrat">
+  <link rel="stylesheet" href="assets/css/components/overlays/system-dialog.css?v=20261223-conversa-v1">
+  <link rel="stylesheet" href="assets/css/components/before-after-workers-preview.css?v=20261224-sala-v2">
 </head>
-<body class="doke-app-shell-page app-shell-page internal-shell-page profile-page-shell doke-flow doke-profile-flow has-global-header has-public-footer" data-page="perfil" data-profile-contract="clean-v1">
-<section aria-hidden="false" aria-label="Carregando Doke" class="doke-document-preloader" data-doke-document-preloader="">
+<body class="doke-app-shell-page app-shell-page internal-shell-page profile-page-shell doke-flow doke-profile-flow has-global-header has-public-footer" data-page="perfil" data-profile-contract="clean-v1" data-pd-profile-contract="decision-v1">
+<section aria-hidden="false" aria-label="Carregando Kontrat" class="doke-document-preloader" data-doke-document-preloader="">
 <div class="doke-document-preloader__mark">
-<img alt="Doke" class="doke-document-preloader__logo" decoding="async" src="assets/img/doke-logo-lockup.png"/>
+<img alt="Kontrat" class="doke-document-preloader__logo" decoding="async" src="assets/img/kontrat-logo-lockup.png"/>
 </div>
 </section>
 <div class="app-shell" data-shell-contract="app-shell">
@@ -47,7 +58,7 @@
                   <input id="desktop-quick-search-profile" class="home-side-meta__search-input doke-input" type="text" name="q" placeholder="Buscar serviço" autocomplete="off">
                 </form>
                 <button class="home-side-meta__location" type="button" aria-label="Alterar localização">
-                  <span class="home-side-meta__location-text" data-topbar-location-value data-location-fallback="Belo Horizonte, MG">Belo Horizonte, MG</span>
+                  <span class="home-side-meta__location-text" data-topbar-location-value data-location-fallback="Adicionar endereço">Adicionar endereço</span>
                   <span class="home-side-meta__caret" aria-hidden="true"></span>
                 </button>
                 </div>
@@ -61,11 +72,7 @@
                   </svg>
                 </button>
                 <button class="home-side-meta__alert" type="button" aria-label="Suporte" data-header-nav="ajuda.html">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M5 13.5V10l10-4v12l-10-4z"></path>
-                    <path d="M15 9.5h2.2A2.8 2.8 0 0 1 20 12.3v.4a2.8 2.8 0 0 1-2.8 2.8H15"></path>
-                    <path d="M7.5 14.5v2.2a1.8 1.8 0 0 0 1.8 1.8h1.2"></path>
-                  </svg>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"></path><path d="M4 14a2 2 0 0 1 2-2h1.5v6H6a2 2 0 0 1-2-2z"></path><path d="M20 14a2 2 0 0 0-2-2h-1.5v6H18a2 2 0 0 0 2-2z"></path><path d="M18 18c0 1.8-2 2.8-5 2.8"></path></svg>
                 </button>
                 <button class="home-side-meta__alert" type="button" aria-label="Notificações" data-header-nav="notificacoes.html">
                   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -75,14 +82,14 @@
                 </button>
                 <div class="home-side-meta__profile-wrap">
                   <button class="home-side-meta__profile" type="button" data-mobile-home-menu-open data-home-profile-menu-toggle aria-label="Abrir menu da conta" aria-expanded="false" aria-haspopup="true">
-                    <span class="home-side-meta__avatar doke-avatar" data-mobile-home-menu-open role="button" tabindex="0">DK</span>
+                    <span class="home-side-meta__avatar doke-avatar" data-mobile-home-menu-open>K</span>
                     <span class="home-side-meta__identity">
                       <strong>Entrar</strong>
-                      <span>Conta Doke</span>
+                      <span>Conta Kontrat</span>
                     </span>
                   </button>
                   <div class="profile-dropdown profile-dropdown--home profile-dropdown--home-main doke-popover doke-menu" data-home-profile-menu hidden>
-                    <div class="profile-dropdown__header doke-popover">Conta Doke</div>
+                    <div class="profile-dropdown__header doke-popover">Conta Kontrat</div>
                     <div class="profile-dropdown__body doke-popover">
                       <a class="profile-dropdown__item doke-popover" href="meu-perfil.html">
                         <span class="profile-dropdown__icon doke-popover" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 19c1.2-3.2 3.7-4.8 7-4.8s5.8 1.6 7 4.8"></path></svg></span>
@@ -113,209 +120,90 @@
 <main aria-busy="true" aria-labelledby="profile-title" class="page__content-inner container app-shell-page__workspace app-shell-page__workspace--clean profile-shell-content profile-page doke-page-shell doke-page-stack" data-state-boundary="perfil" data-state-scope="perfil" data-view-state="loading" id="doke-profile-rail-lock">
 <div aria-live="polite" class="doke-state-region" data-state-region="" data-state-scope="perfil" hidden="">
 <p class="doke-loading-state" data-state-loading="" hidden="">Carregando perfil...</p>
-<p class="doke-empty-state" data-state-empty="" hidden="">Nenhum dado de perfil encontrado.</p>
+<section class="doke-empty-state" data-state-empty="" hidden="">
+<strong class="doke-state__title">Perfil não encontrado</strong>
+<p class="doke-state__description">A conta pode ter sido removida ou o link está incompleto.</p>
+<a class="doke-btn doke-btn--secondary" href="resultados.html?type=users">Buscar profissionais</a>
+</section>
 <p class="doke-error-state" data-state-error="" hidden="">Não foi possível carregar o perfil.</p>
 </div>
-<section aria-hidden="true" aria-label="Carregando perfil profissional" class="doke-page-hydration-skeleton doke-page-hydration-skeleton--profile" data-profile-hydration-skeleton>
-<div class="doke-page-hydration-skeleton__surface doke-page-hydration-skeleton__hero">
-<span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__cover"></span>
-<div class="doke-page-hydration-skeleton__identity">
-<span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__avatar"></span>
-<div class="doke-page-hydration-skeleton__copy">
-<span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span>
-<span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span>
-<span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span>
+<section aria-hidden="true" aria-label="Carregando perfil profissional" class="doke-page-hydration-skeleton profile-loading-layout" data-profile-hydration-skeleton="" inert=""><section class="profile-skel-geom-profile-hero">
+<div class="profile-skel-geom-profile-hero__cover"><span class="doke-page-hydration-skeleton__block profile-loading-cover"></span></div>
+<div class="profile-skel-geom-profile-hero__identity">
+<div class="profile-skel-geom-profile-avatar"><span class="doke-page-hydration-skeleton__block profile-loading-avatar"></span></div>
+<div class="profile-skel-geom-profile-heading">
+<div class="profile-loading-heading-title"><span class="profile-loading-text"><span class="profile-loading-sizing">Nome profissional</span><span class="doke-page-hydration-skeleton__block profile-loading-label"></span></span></div>
+<p class="profile-skel-geom-profile-heading__meta"><span class="profile-loading-text"><span class="profile-loading-sizing">@perfil · Salvador, BA</span><span class="doke-page-hydration-skeleton__block profile-loading-label"></span></span></p>
+<div class="profile-skel-geom-profile-badges"></div>
 </div>
-<span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__action"></span>
-</div>
-<div class="doke-page-hydration-skeleton__metrics">
-<span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__metric"></span>
-<span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__metric"></span>
-<span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__metric"></span>
+<div class="profile-skel-geom-profile-actions">
+<span class="doke-btn doke-btn--primary profile-skel-geom-profile-action profile-skel-geom-profile-action--hire profile-loading-control">Solicitar orçamento<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+<span class="doke-btn doke-btn--ghost profile-skel-geom-profile-action profile-skel-geom-profile-action--social profile-loading-control">Seguir<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
 </div>
 </div>
-<div class="doke-page-hydration-skeleton__surface doke-page-hydration-skeleton__details">
-<span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span>
-<span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span>
-<span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span>
-</div>
-</section>
+<span class="profile-skel-geom-profile-tabs">
+<span class="profile-skel-geom-profile-tabs__item profile-skel-geom-profile-tabs__item--decision doke-tab-pill profile-loading-control">Anúncios<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+<span class="profile-skel-geom-profile-tabs__item profile-skel-geom-profile-tabs__item--social doke-tab-pill profile-loading-control">Workers<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+<span class="profile-skel-geom-profile-tabs__item profile-skel-geom-profile-tabs__item--social doke-tab-pill profile-loading-control">Publicações<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+<span class="profile-skel-geom-profile-tabs__item profile-skel-geom-profile-tabs__item--decision doke-tab-pill profile-loading-control">Avaliações<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+<span class="profile-skel-geom-profile-tabs__item profile-skel-geom-profile-tabs__item--professional doke-tab-pill profile-loading-control">Sobre<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+<span class="profile-skel-geom-profile-tabs__item profile-skel-geom-profile-tabs__item--professional doke-tab-pill profile-loading-control">Conquistas<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+<span class="profile-skel-geom-profile-tabs__item profile-skel-geom-profile-tabs__item--professional doke-tab-pill profile-loading-control">Certificados<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+<span class="profile-skel-geom-profile-tabs__item profile-skel-geom-profile-tabs__item--professional doke-tab-pill profile-loading-control">Perguntas<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span>
+</span>
+</section><div class="profile-loading-feed"><div class="profile-skel-geom-profile-owner-section-tools profile-skel-geom-profile-owner-section-tools--island"><span><span class="profile-loading-text"><span class="profile-loading-sizing">Anúncios ativos</span><span class="doke-page-hydration-skeleton__block profile-loading-label"></span></span></span><span class="profile-skel-geom-profile-owner-mini-action doke-btn doke-btn--ghost doke-btn--sm profile-loading-control">Ver serviços<span class="doke-page-hydration-skeleton__block profile-loading-control-fill"></span></span></div><div class="content-surface profile-loading-content"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span></div></div></section>
 <section aria-labelledby="profile-title" class="profile-hero" data-profile-hydration-ready hidden>
-<div aria-hidden="true" class="profile-hero__cover"><img alt="" class="profile-hero__cover-image" data-public-professional-cover-image="" hidden=""/><span class="profile-hero__cover-mark">Doke Pro</span></div>
+<div aria-hidden="true" class="profile-hero__cover"><img alt="" class="profile-hero__cover-image" data-public-professional-cover-image="" hidden=""/><span class="profile-hero__cover-mark">Kontrat Pro</span></div>
 <div class="profile-hero__identity">
-<div aria-label="Avatar do Studio Aquarela" class="profile-avatar" data-public-professional-avatar-shell=""><img alt="" class="profile-avatar__image" data-public-professional-avatar-image="" hidden=""/><span data-public-professional-avatar="">DK</span></div>
+<div aria-label="Avatar do perfil profissional" class="profile-avatar" data-public-professional-avatar-shell=""><img alt="" class="profile-avatar__image" data-public-professional-avatar-image="" hidden=""/><span data-public-professional-avatar-initials="" hidden></span></div>
 <div class="profile-heading">
-<p class="profile-heading__eyebrow">Profissional verificado</p>
 <h1 data-public-professional-name="" id="profile-title">Perfil profissional</h1>
 <p class="profile-heading__meta" data-public-professional-meta="">Carregando informações…</p>
 <div aria-label="Selos do perfil" class="profile-badges"><span class="doke-badge doke-badge--verified" data-public-professional-verified-badge="" hidden="">Identidade verificada</span></div>
 </div>
 <div aria-label="Ações do perfil" class="profile-actions">
-<a class="doke-btn doke-btn--primary profile-action" href="orcamento.html?pro=Studio%20Aquarela&amp;service=Pintura%20residencial">Solicitar orçamento</a>
-<button class="doke-btn doke-btn--ghost profile-action" type="button">Seguir</button>
-<button aria-label="Mais ações do perfil" class="doke-icon-btn profile-action-icon" type="button">
-<svg aria-hidden="true" viewbox="0 0 24 24">
-<circle cx="5" cy="12" r="1.5"></circle>
-<circle cx="12" cy="12" r="1.5"></circle>
-<circle cx="19" cy="12" r="1.5"></circle>
-</svg>
-</button>
+<a class="doke-btn doke-btn--primary profile-action profile-action--hire" data-profile-primary-action href="orcamento.html">Solicitar orçamento</a>
+<button disabled title="Em breve" class="doke-btn doke-btn--ghost profile-action profile-action--social" data-profile-social-action type="button">Seguir</button>
 </div>
 </div>
-<dl aria-label="Números do perfil" class="profile-reputation">
-<div class="profile-reputation__item">
-<dt>Seguidores</dt>
-<dd data-public-professional-followers="">0</dd>
-</div>
-<div class="profile-reputation__item">
-<dt>Seguindo</dt>
-<dd data-public-professional-following="">0</dd>
-</div>
-<div class="profile-reputation__item">
-<dt>Trabalhos</dt>
-<dd data-public-professional-jobs="">0</dd>
-</div>
+<dl aria-label="Números do perfil" class="profile-reputation" data-public-professional-stats>
+<div class="profile-reputation__item" data-public-stat="followers"><dt>Seguidores</dt><dd>0</dd></div>
+<div class="profile-reputation__item" data-public-stat="following"><dt>Seguindo</dt><dd>0</dd></div>
+<div class="profile-reputation__item" data-public-stat="jobs"><dt>Trabalhos</dt><dd>0</dd></div>
 </dl>
 <nav aria-label="Seções do perfil" class="profile-tabs">
-<a aria-controls="profile-ads" class="profile-tabs__item doke-tab-pill" href="#profile-ads">Anúncios</a>
-<a aria-controls="profile-workers" class="profile-tabs__item doke-tab-pill" href="#profile-workers">Workers</a>
-<a aria-controls="profile-posts" class="profile-tabs__item doke-tab-pill" href="#profile-posts">Publicações</a>
-<a aria-controls="profile-reviews" class="profile-tabs__item doke-tab-pill" href="#profile-reviews">Avaliações</a>
-<a aria-controls="profile-about" class="profile-tabs__item doke-tab-pill" href="#profile-about">Sobre</a>
-<a aria-controls="profile-achievements" class="profile-tabs__item doke-tab-pill" href="#profile-achievements">Conquistas</a>
-<a aria-controls="profile-certificates" class="profile-tabs__item doke-tab-pill" href="#profile-certificates">Certificados</a>
-<a aria-controls="profile-questions" class="profile-tabs__item doke-tab-pill" href="#profile-questions">Perguntas</a>
+<a aria-controls="profile-ads" class="profile-tabs__item profile-tabs__item--decision doke-tab-pill" href="#profile-ads">Anúncios</a>
+<a aria-controls="profile-workers" class="profile-tabs__item profile-tabs__item--social doke-tab-pill" href="#profile-workers">Workers</a>
+<a aria-controls="profile-posts" class="profile-tabs__item profile-tabs__item--social doke-tab-pill" href="#profile-posts">Publicações</a>
+<a aria-controls="profile-reviews" class="profile-tabs__item profile-tabs__item--decision doke-tab-pill" href="#profile-reviews">Avaliações</a>
+<a aria-controls="profile-about" class="profile-tabs__item profile-tabs__item--professional doke-tab-pill" href="#profile-about">Sobre</a>
+<a aria-controls="profile-achievements" class="profile-tabs__item profile-tabs__item--professional doke-tab-pill" href="#profile-achievements">Conquistas</a>
+<a aria-controls="profile-certificates" class="profile-tabs__item profile-tabs__item--professional doke-tab-pill" href="#profile-certificates">Certificados</a>
+<a aria-controls="profile-questions" class="profile-tabs__item profile-tabs__item--professional doke-tab-pill" href="#profile-questions">Perguntas</a>
 </nav>
 </section>
 <section aria-label="Áreas do perfil" class="profile-feed" data-profile-hydration-ready hidden>
 <section aria-label="Anúncios do profissional" class="profile-area profile-area--ads doke-page-section" id="profile-ads"><p class="profile-owner-section-tools" data-public-professional-services-count="">0 anúncios ativos</p><div aria-label="Anúncios do profissional" class="profile-area__rail profile-area__rail--ads" data-professional-services-list="" hidden=""></div><div class="profile-surface-card doke-empty-state" data-professional-services-empty=""><h3>Nenhum anúncio publicado</h3><p>Este profissional ainda não publicou serviços.</p></div></section>
 <section aria-label="Workers do profissional" class="profile-area profile-area--workers doke-page-section" id="profile-workers">
-<div aria-label="Workers de Studio Aquarela" class="profile-workers-track">
-<article aria-label="Abrir worker: Pintura sem respingo" class="video-card video-card--one doke-card doke-worker-card doke-media-card" role="button" tabindex="0"></article>
-<article aria-label="Abrir worker: Acabamento de parede" class="video-card video-card--two doke-card doke-worker-card doke-media-card" role="button" tabindex="0"></article>
-<article aria-label="Abrir worker: Como escolher cor" class="video-card video-card--three doke-card doke-worker-card doke-media-card" role="button" tabindex="0"></article>
-<article aria-label="Abrir worker: Antes e depois de sala" class="video-card video-card--four doke-card doke-worker-card doke-media-card" role="button" tabindex="0"></article>
+<div class="profile-surface-card doke-empty-state" data-profile-empty-state="profile-workers">
+<h3>Nenhum Worker publicado</h3>
+<p>Os vídeos curtos deste profissional aparecerão aqui.</p>
 </div>
+<div class="profile-portfolio-grid" data-worker-list></div>
 </section>
 <section aria-label="Publicações do profissional" class="profile-area profile-area--posts doke-page-section" id="profile-posts">
-<div aria-label="Publicações de Studio Aquarela" class="profile-area__rail profile-area__rail--posts">
-<article aria-label="Abrir publicação: Sala integrada em Ondina" class="publication-card publication-card--before-after doke-card doke-media-card" role="button" tabindex="0">
-<div class="publication-card__media publication-card__comparison">
-<span class="publication-card__type publication-card__type--comparison"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M4 6h16"></path><path d="M4 12h16"></path><path d="M4 18h16"></path></svg>Antes/depois</span>
-<div class="publication-card__half publication-card__half--before"><span>Antes</span></div>
-<div class="publication-card__half publication-card__half--after"><span>Depois</span></div>
+<div class="profile-surface-card doke-empty-state" data-profile-empty-state="profile-posts">
+<h3>Nenhuma publicação ainda</h3>
+<p>Os trabalhos publicados por este profissional aparecerão aqui.</p>
 </div>
-<div class="publication-card__content">
-<h3 class="publication-card__title">Sala integrada em Ondina</h3>
-<p class="publication-card__author">Por <a href="perfil.html">Studio Aquarela</a></p>
-<div aria-label="Interações da publicação" class="publication-card__actions">
-<span class="publication-card__action"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M20.8 8.6c0 5.4-8.8 10.2-8.8 10.2S3.2 14 3.2 8.6A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.4Z"></path></svg>248</span>
-<span class="publication-card__action"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M4.2 11.5a7.3 7.3 0 0 1 7.6-7.1 7.3 7.3 0 0 1 7.6 7.1 7.3 7.3 0 0 1-7.6 7.1 8.7 8.7 0 0 1-2.9-.5L5 19.4l1.2-3.2a6.7 6.7 0 0 1-2-4.7Z"></path></svg>31</span>
-<span class="publication-card__action"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M6.5 4.5h11A1.5 1.5 0 0 1 19 6v14l-7-4-7 4V6a1.5 1.5 0 0 1 1.5-1.5Z"></path></svg>52</span>
-</div>
-</div>
-</article>
-<article aria-label="Abrir publicação: Quarto com paleta clara" class="publication-card publication-card--photo doke-card" role="button" tabindex="0">
-<div class="publication-card__media publication-card__media--kitchen">
-<span class="publication-card__type"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M4 7h16v10H4z"></path><path d="m8 11 2.2 2.2L15 8.5"></path></svg>Foto</span>
-</div>
-<div class="publication-card__content">
-<h3 class="publication-card__title">Quarto com paleta clara</h3>
-<p class="publication-card__author">Por <a href="perfil.html">Studio Aquarela</a></p>
-<div aria-label="Interações da publicação" class="publication-card__actions">
-<span class="publication-card__action"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M20.8 8.6c0 5.4-8.8 10.2-8.8 10.2S3.2 14 3.2 8.6A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.4Z"></path></svg>186</span>
-<span class="publication-card__action"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M4.2 11.5a7.3 7.3 0 0 1 7.6-7.1 7.3 7.3 0 0 1 7.6 7.1 7.3 7.3 0 0 1-7.6 7.1 8.7 8.7 0 0 1-2.9-.5L5 19.4l1.2-3.2a6.7 6.7 0 0 1-2-4.7Z"></path></svg>24</span>
-<span class="publication-card__action"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M6.5 4.5h11A1.5 1.5 0 0 1 19 6v14l-7-4-7 4V6a1.5 1.5 0 0 1 1.5-1.5Z"></path></svg>40</span>
-</div>
-</div>
-</article>
-<article aria-label="Abrir publicação: Bastidores da textura" class="publication-card publication-card--video doke-card" role="button" tabindex="0">
-<div class="publication-card__media publication-card__media--living">
-<span class="publication-card__type"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="m9 7 8 5-8 5V7Z"></path></svg>Vídeo</span>
-<span aria-hidden="true" class="publication-card__play"><svg viewbox="0 0 24 24"><path d="m9 7 8 5-8 5V7Z"></path></svg></span>
-</div>
-<div class="publication-card__content">
-<h3 class="publication-card__title">Bastidores da textura</h3>
-<p class="publication-card__author">Por <a href="perfil.html">Studio Aquarela</a></p>
-<div aria-label="Interações da publicação" class="publication-card__actions">
-<span class="publication-card__action"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M20.8 8.6c0 5.4-8.8 10.2-8.8 10.2S3.2 14 3.2 8.6A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.4Z"></path></svg>121</span>
-<span class="publication-card__action"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M4.2 11.5a7.3 7.3 0 0 1 7.6-7.1 7.3 7.3 0 0 1 7.6 7.1 7.3 7.3 0 0 1-7.6 7.1 8.7 8.7 0 0 1-2.9-.5L5 19.4l1.2-3.2a6.7 6.7 0 0 1-2-4.7Z"></path></svg>17</span>
-<span class="publication-card__action"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M6.5 4.5h11A1.5 1.5 0 0 1 19 6v14l-7-4-7 4V6a1.5 1.5 0 0 1 1.5-1.5Z"></path></svg>26</span>
-</div>
-</div>
-</article>
-</div>
+<div class="profile-portfolio-grid" data-portfolio-list></div>
+<p role="status" data-portfolio-status></p>
+<button type="button" class="doke-btn doke-btn--tonal" data-portfolio-retry hidden>Tentar novamente</button>
 </section>
 <section aria-label="Avaliações do profissional" class="profile-area profile-area--reviews doke-page-section profile-panel--reviews doke-profile-card" id="profile-reviews">
-<div class="doke-reviews-shell doke-reviews-shell--profile" data-professional-id="provider-studio-aquarela" data-professional-name="Studio Aquarela" data-reviews-scope="profile" data-service-id="studio-aquarela-profile">
-<div class="doke-reviews-panel">
-<div class="doke-reviews-panel__top">
-<div>
-<h2 class="doke-reviews-title">Avaliações do profissional</h2>
-<div aria-label="Nota geral do profissional" class="doke-reviews-scoreline">
-<strong class="doke-reviews-scoreline__score">4,9</strong>
-<span aria-label="5 estrelas" class="doke-reviews-stars">★★★★★</span>
-<span class="doke-reviews-count">· 28 avaliações verificadas</span>
-<span class="doke-reviews-recommendation">
-<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M5 12.5 9.2 17 19 7.5"></path></svg>
-                            96% recomendam
-                          </span>
-</div>
-</div>
-<div aria-label="Distribuição de estrelas" class="doke-reviews-bars">
-<div class="doke-reviews-bar">
-<span>5 estrelas</span>
-<span class="doke-reviews-bar__track"><span class="doke-reviews-bar__fill doke-reviews-bar__fill--86"></span></span>
-<strong>24</strong>
-</div>
-<div class="doke-reviews-bar">
-<span>4 estrelas</span>
-<span class="doke-reviews-bar__track"><span class="doke-reviews-bar__fill doke-reviews-bar__fill--14"></span></span>
-<strong>4</strong>
-</div>
-</div>
-</div>
-<div aria-hidden="true" class="doke-reviews-divider"></div>
-<div aria-label="Aspectos avaliados" class="doke-reviews-metrics">
-<div class="doke-review-metric"><span class="doke-review-metric__icon"><svg viewbox="0 0 24 24"><path d="M4 15h10l2-6H6z"></path><path d="M4 19h14"></path></svg></span><span class="doke-review-metric__copy"><span class="doke-review-metric__label">Acabamento</span><strong class="doke-review-metric__value">4,9</strong></span></div>
-<div class="doke-review-metric"><span class="doke-review-metric__icon"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v5l3 2"></path></svg></span><span class="doke-review-metric__copy"><span class="doke-review-metric__label">Prazo</span><strong class="doke-review-metric__value">4,8</strong></span></div>
-<div class="doke-review-metric"><span class="doke-review-metric__icon"><svg viewbox="0 0 24 24"><path d="M12 3l7 4v10l-7 4-7-4V7z"></path><path d="M9 12h6"></path></svg></span><span class="doke-review-metric__copy"><span class="doke-review-metric__label">Organização</span><strong class="doke-review-metric__value">4,9</strong></span></div>
-<div class="doke-review-metric"><span class="doke-review-metric__icon"><svg viewbox="0 0 24 24"><path d="M20 12 12 20l-8-8V4h8z"></path><path d="M7 7h.01"></path></svg></span><span class="doke-review-metric__copy"><span class="doke-review-metric__label">Preço</span><strong class="doke-review-metric__value">4,7</strong></span></div>
-<div class="doke-review-metric"><span class="doke-review-metric__icon"><svg viewbox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"></path><path d="M5 21a7 7 0 0 1 14 0"></path></svg></span><span class="doke-review-metric__copy"><span class="doke-review-metric__label">Atendimento</span><strong class="doke-review-metric__value">5,0</strong></span></div>
-<div class="doke-review-metric"><span class="doke-review-metric__icon"><svg viewbox="0 0 24 24"><path d="m12 3 1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7z"></path><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"></path></svg></span><span class="doke-review-metric__copy"><span class="doke-review-metric__label">Limpeza</span><strong class="doke-review-metric__value">4,8</strong></span></div>
-</div>
-<div aria-hidden="true" class="doke-reviews-divider"></div>
-<div class="doke-reviews-filter-row">
-<div aria-label="Filtros de avaliações" class="doke-reviews-filters">
-<button class="doke-review-filter is-active doke-filter-pill" data-review-filter="all" type="button">Todas</button>
-<button class="doke-review-filter doke-filter-pill" data-review-filter="recent" type="button">Recentes</button>
-<button class="doke-review-filter doke-filter-pill" data-review-filter="positive" type="button">Positivas</button>
-<button class="doke-review-filter doke-filter-pill" data-review-filter="context" type="button">Com contexto</button>
-</div>
-<span class="doke-reviews-visible-count">2 comentários exibidos</span>
-</div>
-<div class="doke-review-list" data-reviews-list="">
-<article class="doke-review-item" data-rating="5.0" data-review-id="profile-review-marina-costa">
-<span aria-hidden="true" class="doke-review-avatar">MC</span>
-<div class="doke-review-content">
-<div class="doke-review-author"><strong>Marina C.</strong><span>Apartamento · Barra, Salvador</span></div>
-<p class="doke-review-text">Equipe pontual, organizada e com acabamento muito acima do esperado. A proteção dos móveis foi bem feita e a entrega aconteceu dentro do prazo combinado.</p>
-<div class="doke-review-footer"><span class="doke-review-date">Há 3 dias</span><a class="doke-review-more" href="avaliacao.html">Mostrar mais</a></div>
-</div>
-<div class="doke-review-badges"><span class="doke-review-rating"><span>★</span> 5,0</span><span class="doke-review-verified">✓ Verificada</span></div>
-</article>
-<article class="doke-review-item" data-rating="4.8" data-review-id="profile-review-rafael-melo">
-<span aria-hidden="true" class="doke-review-avatar">RM</span>
-<div class="doke-review-content">
-<div class="doke-review-author"><strong>Rafael M.</strong><span>Casa · Rio Vermelho, Salvador</span></div>
-<p class="doke-review-text">Explicaram bem as etapas, protegeram os móveis e entregaram no prazo. O acabamento ficou consistente e a comunicação durante a execução foi clara.</p>
-<div class="doke-review-footer"><span class="doke-review-date">Há 5 dias</span><a class="doke-review-more" href="avaliacao.html">Mostrar mais</a></div>
-</div>
-<div class="doke-review-badges"><span class="doke-review-rating"><span>★</span> 4,8</span><span class="doke-review-verified">✓ Verificada</span></div>
-</article>
-</div>
-<a class="doke-reviews-all" href="avaliacao.html">Ver todas as avaliações</a>
-</div>
+<div class="profile-surface-card doke-empty-state" data-profile-empty-state="profile-reviews">
+<h3>Nenhuma avaliação recebida</h3>
+<p>As avaliações de serviços concluídos aparecerão nesta seção.</p>
 </div>
 </section>
 <section aria-label="Sobre o profissional" class="profile-area profile-area--about doke-page-section" id="profile-about">
@@ -323,78 +211,38 @@
 <article class="profile-surface-card profile-surface-card--about doke-profile-card">
 <h3 data-public-professional-about-title="">Sobre o profissional</h3>
 <p data-public-professional-bio="">Apresentação ainda não informada.</p>
-<ul aria-label="Diferenciais do profissional" class="profile-inline-list">
-<li>Identidade verificada</li>
-<li>Atendimento em Salvador e região</li>
-<li>Resposta rápida em até 18 min</li>
-<li>Nota fiscal mediante solicitação</li>
-</ul>
 </article>
-<article class="profile-surface-card profile-surface-card--meta doke-profile-card">
+<article class="profile-surface-card profile-surface-card--meta doke-profile-card" data-public-professional-facts hidden>
 <h3>Informações rápidas</h3>
 <dl class="profile-facts">
-<div><dt>Especialidades</dt><dd>Pintura interna, textura, consultoria de cores</dd></div>
-<div><dt>Desde</dt><dd>2022</dd></div>
-<div><dt>Agenda</dt><dd>Aberta para esta semana</dd></div>
-<div><dt>Atendimento</dt><dd>Presencial e online</dd></div>
+<div data-public-fact="mainCategory" hidden><dt>Categoria</dt><dd></dd></div>
+<div data-public-fact="specialties" hidden><dt>Especialidades</dt><dd></dd></div>
+<div data-public-fact="serviceRegion" hidden><dt>Região de atendimento</dt><dd></dd></div>
+<div data-public-fact="experienceYears" hidden><dt>Experiência</dt><dd></dd></div>
 </dl>
 </article>
 </div>
 </section>
 <section aria-label="Conquistas do profissional" class="profile-area profile-area--achievements doke-page-section" id="profile-achievements">
-<div aria-label="Conquistas de Studio Aquarela" class="profile-chip-grid">
-<article class="profile-chip-card doke-profile-card">
-<span aria-hidden="true" class="profile-chip-card__icon">★</span>
-<div><strong>Top pintura residencial</strong><p>Entre os profissionais mais bem avaliados da categoria.</p></div>
-</article>
-<article class="profile-chip-card doke-profile-card">
-<span aria-hidden="true" class="profile-chip-card__icon">✓</span>
-<div><strong>96% recomendam</strong><p>Alto índice de recomendação entre clientes verificados.</p></div>
-</article>
-<article class="profile-chip-card doke-profile-card">
-<span aria-hidden="true" class="profile-chip-card__icon">⚡</span>
-<div><strong>Resposta rápida</strong><p>Média de resposta inferior a 20 minutos.</p></div>
-</article>
-<article class="profile-chip-card doke-profile-card">
-<span aria-hidden="true" class="profile-chip-card__icon">🏆</span>
-<div><strong>126 trabalhos concluídos</strong><p>Histórico consistente em obras residenciais e comerciais.</p></div>
-</article>
+<div class="profile-surface-card doke-empty-state" data-profile-empty-state="profile-achievements">
+<h3>Nenhuma conquista ainda</h3>
+<p>Em breve. As conquistas deste profissional aparecerão aqui.</p>
 </div>
 </section>
 <section aria-label="Certificados do profissional" class="profile-area profile-area--certificates doke-page-section" id="profile-certificates">
-<div aria-label="Certificados de Studio Aquarela" class="profile-list-grid">
-<article class="profile-list-card doke-profile-card">
-<div class="profile-list-card__head"><strong>Certificação em pintura decorativa</strong><span>2024</span></div>
-<p>SENAI Bahia · Técnicas de acabamento decorativo, preparação de superfície e texturas.</p>
-</article>
-<article class="profile-list-card doke-profile-card">
-<div class="profile-list-card__head"><strong>Consultoria cromática para interiores</strong><span>2023</span></div>
-<p>Casa Cor Academy · Harmonia de paleta, iluminação e aplicação de cor em ambientes.</p>
-</article>
-<article class="profile-list-card doke-profile-card">
-<div class="profile-list-card__head"><strong>Boas práticas em obras residenciais</strong><span>2022</span></div>
-<p>SEBRAE + parceiro local · Planejamento, atendimento e padronização de execução.</p>
-</article>
+<div data-profile-certificates>
+<div class="profile-surface-card doke-empty-state" data-profile-empty-state="profile-certificates">
+<h3>Nenhum certificado informado</h3>
+<p>Os certificados deste profissional aparecem aqui.</p>
+</div>
 </div>
 </section>
 <section aria-label="Perguntas frequentes do profissional" class="profile-area profile-area--questions doke-page-section" id="profile-questions">
-<div aria-label="Perguntas e respostas" class="profile-faq-list">
-<details class="profile-faq-card doke-profile-card" open="">
-<summary>Você fornece material ou só a mão de obra?</summary>
-<p>Posso atuar das duas formas. Se preferir, envio orçamento completo com materiais; se já tiver os itens, faço apenas a execução.</p>
-</details>
-<details class="profile-faq-card doke-profile-card">
-<summary>Vocês atendem somente Salvador?</summary>
-<p>Atendo Salvador e região metropolitana, com possibilidade de combinar deslocamento para outros locais mediante agenda.</p>
-</details>
-<details class="profile-faq-card doke-profile-card">
-<summary>É possível receber consultoria antes de fechar a pintura?</summary>
-<p>Sim. A consultoria de cores pode ser contratada separadamente e depois convertida em execução completa, se desejar.</p>
-</details>
-<details class="profile-faq-card doke-profile-card">
-<summary>Como funciona o prazo médio de entrega?</summary>
-<p>O prazo depende da metragem e do escopo, mas sempre apresento cronograma estimado no orçamento para evitar surpresa durante a obra.</p>
-</details>
+<div data-profile-questions>
+<div class="profile-surface-card doke-empty-state" data-profile-empty-state="profile-questions">
+<h3>Nenhuma pergunta ainda</h3>
+<p>As perguntas respondidas por este profissional aparecem aqui.</p>
+</div>
 </div>
 </section>
 </section>
@@ -403,7 +251,7 @@
 <footer aria-labelledby="doke-public-footer-title" class="doke-public-footer">
 <div class="doke-public-footer__grid">
 <div class="doke-public-footer__brand">
-<img alt="Doke" class="doke-public-footer__logo" src="assets/img/doke-logo-lockup.png"/>
+<img alt="Kontrat" class="doke-public-footer__logo" src="assets/img/kontrat-logo-lockup.png"/>
 <p class="doke-public-footer__text" id="doke-public-footer-title">Conectando pessoas aos profissionais certos com mais confiança, agilidade e prova real de resultado.</p>
 <a class="doke-public-footer__cta doke-btn doke-btn--primary" href="anunciar-servico.html">Anunciar serviço</a>
 </div>
@@ -428,10 +276,9 @@
 <nav aria-label="Profissionais do rodapé">
 <h2 class="doke-public-footer__title">Profissionais</h2>
 <ul class="doke-public-footer__list">
-<li><a class="doke-public-footer__link" href="tornar-profissional.html">Seja profissional no Doke</a></li>
+<li><a class="doke-public-footer__link" href="tornar-profissional.html">Seja profissional no Kontrat</a></li>
 <li><a class="doke-public-footer__link" href="perfil.html">Perfil profissional</a></li>
 <li><a class="doke-public-footer__link" href="anunciar-servico.html">Criar anúncio</a></li>
-<li><a class="doke-public-footer__link" href="avaliacao-profissional.html">Avaliações</a></li>
 </ul>
 </nav>
 <nav aria-label="Conta do rodapé">
@@ -445,9 +292,9 @@
 </nav>
 </div>
 <div class="doke-public-footer__bottom">
-<span>© Doke 2026. Todos os direitos reservados.</span>
+<span>© Kontrat 2026. Todos os direitos reservados.</span>
 <div class="doke-public-footer__bottom-links">
-<a class="doke-public-footer__link" href="configuracoes.html">Termos de uso</a>
+<span class="doke-public-footer__link" aria-disabled="true" title="Em breve">Termos de uso</span>
 <a class="doke-public-footer__link" href="configuracoes.html">Privacidade</a>
 </div>
 </div>
@@ -457,48 +304,75 @@
 <script defer="" src="assets/js/core/runtime-config.js?v=20260531-stable-smooth-v1"></script>
 <script defer="" src="assets/js/core/feature-flags.js?v=20260501-stage32-runtime-flags"></script>
 <script defer="" src="assets/js/core/rollout-guard.js?v=20260501-stage32-runtime-flags"></script>
-<script src="assets/js/core/navigation-registry.js?v=20260701-navigation-registry-v1"></script>
-<script defer="" src="assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1"></script>
-<script defer="" src="assets/js/core/app.js?v=20260719-notification-live-sync-v1"></script>
-<script defer="" src="assets/js/components/operational-event-toast.js?v=20260702-sidebar-quick-alert-flow-v1"></script>
-<script defer="" src="assets/js/core/page-hydration.js?v=20260717-professional-service-lifecycle-v1"></script>
+<script src="assets/js/core/navigation-registry.js?v=20261220-menu-v1"></script>
+<script defer="" src="assets/js/core/navigation-lifecycle.js?v=20261215-admin-workspace-v1"></script>
+<script defer="" src="assets/js/core/app.js?v=20261228-match-v5"></script>
+<script src="assets/js/components/support-tickets.js?v=20261219-aviso-v1" defer></script>
+<script defer="" src="assets/js/components/operational-event-toast.js?v=20261223-avisos-v2"></script>
+<script defer="" src="assets/js/core/page-hydration.js?v=20261225-padrao-v4"></script>
 <script defer="" src="assets/js/core/experience-runtime.js?v=20260711-profile-v1"></script>
-<script defer="" src="assets/js/core/stable-shell-router.js?v=20260721-profile-atomic-route-v1"></script>
+<script defer="" src="assets/js/core/stable-shell-router.js?v=20261224-perfil-v1"></script>
 <script src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
-<script src="assets/js/ui/mobile-drawer-standard.js?v=20260701-drawer-detail-contract-v1"></script>
-<script defer="" src="assets/js/components/mobile-app-shell.js?v=20260701-navigation-registry-v1"></script>
+<script src="assets/js/ui/mobile-drawer-standard.js?v=20261224-menu-nome-v1"></script>
+<script defer="" src="assets/js/components/mobile-app-shell.js?v=20261225-visitante-v1"></script>
 <script defer="" src="assets/js/core/app-state.js?v=20260501-auth-session-v1"></script>
 <script defer="" src="assets/js/state/state-contracts.js?v=20260512-state-contracts-v1"></script>
 <script defer="" src="assets/js/core/permissions.js?v=20260501-auth-session-v1"></script>
-<script defer="" src="assets/js/core/session.js?v=20260501-auth-session-v1"></script>
-<script defer="" src="assets/js/services/auth-service.js?v=20260622-auth-surface-ready-v1"></script>
+<script defer="" src="assets/js/core/session.js?v=20261224-sessao-v1"></script>
+<script defer="" src="assets/js/services/auth-service.js?v=20261225-textos-v1"></script>
 <script defer="" src="assets/js/services/mock-data-service.js?v=20260501-stage31-domain-services"></script>
-<script defer="" src="assets/js/services/profile-service.js?v=20260721-profile-consistent-v2"></script>
-<script defer="" src="assets/js/pages/profile/profile-experience-core.js?v=20260711-profile-core-v1"></script>
+<script defer="" src="assets/js/services/profile-service.js?v=20261224-textos-v1"></script>
+<script defer="" src="assets/js/pages/profile/profile-experience-core.js?v=20261224-abas-v3"></script>
     <script src="assets/js/pages/profile/profile-media-readiness.js?v=20260721-profile-media-v2" defer></script>
 <script defer="" src="assets/js/pages/profile/profile-presentation.js?v=20260719-profile-family-v1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-<script src="assets/js/core/supabase-config.js?v=20260719-singleton-client-v1" defer></script>
-<script defer="" src="assets/js/repositories/users-repository.js?v=20260717-professional-activation-v2"></script><script defer="" src="assets/js/repositories/professional-profiles-repository.js?v=20260717-professional-profile-edit-v1"></script><script defer="" src="assets/js/repositories/services-repository.js?v=20260720-moderation-flow-v1"></script><script defer="" src="assets/js/services/services-service.js?v=20260720-moderation-flow-v1"></script><script defer="" src="assets/js/pages/profile/professional-services-section.js?v=20260720-moderation-flow-v1"></script><script defer="" src="assets/js/pages/profile-experience.js?v=20260721-profile-media-v2"></script>
-<script defer="" src="assets/js/services/search-service.js?v=20260501-stage31-domain-services"></script>
-<script defer="" src="assets/js/services/order-service.js?v=20260501-stage31-domain-services"></script>
-<script defer="" src="assets/js/services/message-service.js?v=20260501-stage31-domain-services"></script>
+<script src="assets/js/core/supabase-config.js?v=20261224-visto-v2" defer></script>
+<script defer src="assets/js/repositories/professional-portfolio-repository.js?v=20261227-foto-v1"></script>
+<script defer src="assets/js/repositories/publication-comments-repository.js?v=20261220-usuario-v1"></script>
+<script defer src="assets/js/components/comment-panel.js?v=20261216-modal-skeleton-v1"></script>
+<script defer src="assets/js/components/publication-modal.js?v=20261224-janela-v1"></script>
+<script defer src="assets/js/pages/home/workers.js?v=20261228-workers-v2"></script>
+<script defer src="assets/js/components/media-lightbox.js?v=20261225-entrar-v3"></script>
+<script defer src="assets/js/components/profile-certificates.js?v=20261225-padrao-v3"></script>
+<script defer src="assets/js/components/profile-questions.js?v=20261225-padrao-v3"></script>
+<script defer src="assets/js/pages/profile/professional-portfolio.js?v=20261227-foto-v1"></script>
+<script defer src="assets/js/repositories/follows-repository.js?v=20261228-abas-v1"></script><script defer src="assets/js/pages/profile/follow-button.js?v=20261225-entrar-v3"></script><script defer="" src="assets/js/repositories/users-repository.js?v=20261220-home-v1"></script><script defer="" src="assets/js/repositories/professional-profiles-repository.js?v=20261224-textos-v1"></script><script defer="" src="assets/js/repositories/services-repository.js?v=20261224-textos-v1"></script><script defer="" src="assets/js/services/services-service.js?v=20261224-textos-v1"></script><script defer="" src="assets/js/components/public-service-card.js?v=20261225-visitante-v1"></script><script defer="" src="assets/js/pages/profile/professional-services-section.js?v=20261225-padrao-v3"></script><script defer="" src="assets/js/pages/profile-experience.js?v=20261220-home-v1"></script>
+<script defer="" src="assets/js/services/repository-boundary.js?v=20260703-orders-api-provider-v1"></script>
+<script defer="" src="assets/js/services/mock-repository-provider.js?v=20260703-orders-api-provider-v1"></script>
+<script defer="" src="assets/js/services/search-service.js?v=20261224-textos-v1"></script>
+<script defer="" src="assets/js/services/order-service.js?v=20261224-textos-v1"></script>
+<script src="assets/js/services/message-command-executor.js?v=20260802-msg-a07-v1"></script>
+  <script defer="" src="assets/js/services/message-service.js?v=20261212-peer-handle-v1"></script>
 <script defer="" src="assets/js/services/community-service.js?v=20260501-stage31-domain-services"></script>
-  <script src="assets/js/repositories/notifications-repository.js?v=20260719-live-sync-poll-v1" defer></script>
-<script defer="" src="assets/js/services/notification-service.js?v=20260501-stage31-domain-services"></script>
-<script defer="" src="assets/js/services/wallet-service.js?v=20260702-wallet-release-on-completion-v1"></script>
-<script defer="" src="assets/js/repositories/reviews-repository.js?v=20260709-review-profile-sync-v1"></script>
-<script defer="" src="assets/js/pages/profile-reviews.js?v=20260709-review-profile-sync-v1"></script>
+  <script src="assets/js/core/notification-event.js?v=20260808-ux-notif-002-v1" defer></script>
+  <script src="assets/js/repositories/notifications-repository.js?v=20261224-avisos-v1" defer></script>
+<script defer="" src="assets/js/services/notification-service.js?v=20261214-marca-v2"></script>
+<script defer="" src="assets/js/services/wallet-service.js?v=20261224-textos-v1"></script>
+<script defer="" src="assets/js/pages/profile-reviews.js?v=20261221-avaliacoes-v1"></script>
 <script defer="" src="assets/js/services/domain-data-service.js?v=20260501-stage31-domain-services"></script>
 <script defer="" src="assets/js/controllers/controller-data.js?v=20260501-stage32-runtime-flags"></script>
 <script defer="" src="assets/js/core/dom.js?v=20260501-stage31-domain-services"></script>
 <script defer="" src="assets/js/core/events.js?v=20260501-stage31-domain-services"></script>
 <script defer="" src="assets/js/core/view-state.js?v=20260501-stage31-domain-services"></script>
-<script defer="" src="assets/js/core/page-bootstrap.js?v=20260501-stage32-runtime-flags"></script>
-<script defer="" src="assets/js/controllers/page-controller-registry.js?v=20260501-stage31-domain-services"></script>
+<script defer="" src="assets/js/core/page-bootstrap.js?v=20261225-padrao-v5"></script>
+<script defer="" src="assets/js/controllers/page-controller-registry.js?v=20261214-marca-v2"></script>
 <script defer="" src="assets/js/controllers/perfil-controller.js?v=20260501-stage31-domain-services"></script>
 <script defer="" src="assets/js/controllers/controller-bootstrap.js?v=20260501-stage32-runtime-flags"></script>
-<script defer="" src="assets/js/core/ipad-safari-scroll-guard.js?v=20260602-v1"></script>
+<script src="assets/js/ui/system-dialog.js?v=20261225-entrar-v3" defer></script>
+<script src="assets/js/services/api-repository-provider.js?v=20261213-remover-v2" defer></script>
+<script defer src="assets/js/services/account-access-service.js?v=20260719-auth-fast-guard-v1"></script>
+<script defer src="assets/js/repositories/quote-template-metrics-repository.js?v=20261224-textos-v1"></script>
+<script defer src="assets/js/services/quote-template-metrics-service.js?v=20261224-textos-v1"></script>
+<script defer src="assets/js/repositories/attachments-repository.js?v=20261224-textos-v1"></script>
+<script defer src="assets/js/repositories/orders-repository.js?v=20261224-textos-v1"></script>
+<script defer src="assets/js/services/orders-service.js?v=20261225-proposta-v1"></script>
+<script defer src="assets/js/components/submission-feedback.js?v=20260701-budget-processing-overlay-v1"></script>
+<script defer src="assets/js/components/forms/form-guided-progress.js?v=20261206-guided-forms-r1"></script>
+<script defer src="assets/js/patterns/budget-address.js?v=20261214-janela-v1"></script>
+<script defer src="assets/js/patterns/budget-flow.js?v=20261225-agenda-v2"></script>
+<script defer src="assets/js/patterns/budget-modal.js?v=20261223-bairro-v1"></script>
+<script defer src="assets/js/services/auth-session-authority.js?v=20261224-textos-v1"></script>
+<script defer="" src="assets/js/core/ipad-safari-scroll-guard.js?v=20261223-conversa-v1"></script>
 <script defer="" src="assets/js/core/document-preloader.js?v=20260712-global-document-boot-v1"></script>
 </body>
 </html>

@@ -47,8 +47,6 @@
     /* resultado.html reuses the card scale approved on index.html.
        This page owns only collection placement; card anatomy remains in
        components/cards and patterns. */
-    --results-index-ad-card-column: clamp(286px, calc(25vw - 14px), 324px);
-    --results-index-publication-card-column: min(320px, calc(33.333vw - 12px));
     --results-index-professional-card-column: clamp(250px, 21vw, 276px);
     --results-index-worker-card-column: clamp(168px, 13.2vw, 205px);
     --results-index-card-gap: var(--doke-index-card-gap, 18px);
@@ -69,19 +67,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  body.search-results-body .results-layout[data-results-mode="services"] :is(.results-grid, .results-empty__grid) {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--results-index-card-gap);
-    justify-content: stretch;
-    align-items: stretch;
-  }
-
-  body.search-results-body .results-layout.is-filters-collapsed[data-results-mode="services"] :is(.results-grid, .results-empty__grid) {
-    grid-template-columns: repeat(auto-fill, minmax(var(--results-index-ad-card-column), var(--results-index-ad-card-column)));
-    justify-content: start;
-  }
-
 body.search-results-body .results-layout[data-results-mode="workers"] .results-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(var(--results-index-worker-card-column), var(--results-index-worker-card-column)));
@@ -92,14 +77,6 @@ body.search-results-body .results-layout[data-results-mode="workers"] .results-g
 
   body.search-results-body .results-layout.is-filters-collapsed[data-results-mode="workers"] .results-grid {
     grid-template-columns: repeat(auto-fill, minmax(var(--results-index-worker-card-column), var(--results-index-worker-card-column)));
-  }
-
-  body.search-results-body .results-layout[data-results-mode="before-after"] .results-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--results-index-card-gap);
-    justify-content: stretch;
-    align-items: start;
   }
 
   body.search-results-body .results-layout[data-results-mode="users"] .results-grid {
@@ -115,11 +92,6 @@ body.search-results-body .results-layout[data-results-mode="workers"] .results-g
     max-inline-size: none;
   }
 
-  body.search-results-body .results-layout.is-filters-collapsed[data-results-mode="before-after"] .results-grid {
-    grid-template-columns: repeat(auto-fill, minmax(var(--results-index-publication-card-column), var(--results-index-publication-card-column)));
-    justify-content: start;
-  }
-
   body.search-results-body .results-layout.is-filters-collapsed[data-results-mode="users"] .results-grid {
     grid-template-columns: repeat(auto-fill, minmax(var(--results-index-professional-card-column), var(--results-index-professional-card-column)));
     justify-content: start;
@@ -130,18 +102,59 @@ body.search-results-body .results-layout[data-results-mode="workers"] .results-g
   }
 }
 
+/* Anúncio, Worker e publicação nas mesmas larguras do início. */
+@media (min-width: 761px) {
+  body.search-results-body .results-layout[data-results-mode="services"] :is(.results-grid, .results-empty__grid) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, min(320px, 100%));
+    gap: var(--doke-index-card-gap, 18px);
+    justify-content: start;
+    align-items: stretch;
+  }
+
+  body.search-results-body .results-layout[data-results-mode="before-after"] .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, min(260px, 100%));
+    gap: var(--doke-index-card-gap, 18px);
+    justify-content: start;
+    align-items: start;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1024px) {
+  body.search-results-body .results-layout[data-results-mode="workers"] .results-grid {
+    --results-index-worker-card-column: 210px;
+  }
+
+  body.search-results-body .results-grid > .doke-worker-card {
+    --doke-worker-card-width: 210px;
+  }
+}
+
+@media (min-width: 1025px) {
+  body.search-results-body .results-layout {
+    container-type: inline-size;
+  }
+
+  body.search-results-body .results-layout[data-results-mode="services"] :is(.results-grid, .results-empty__grid) {
+    grid-template-columns: repeat(auto-fill, clamp(286px, calc(25cqi - 14px), 324px));
+  }
+
+  body.search-results-body .results-layout[data-results-mode="before-after"] .results-grid {
+    grid-template-columns: repeat(auto-fill, min(320px, calc(33.333cqi - 12px)));
+  }
+}
+
+@media (min-width: 1600px) {
+  body.search-results-body .results-layout[data-results-mode="before-after"] .results-grid {
+    grid-template-columns: repeat(auto-fill, min(320px, calc(25cqi - 14px)));
+  }
+}
+
 @media (min-width: 761px) and (max-width: 1180px) {
   body.search-results-body {
     --results-index-tablet-gap: var(--doke-index-card-gap, 18px);
     --results-index-worker-card-column: min(220px, 31vw);
-  }
-
-  body.search-results-body .results-layout[data-results-mode="services"] :is(.results-grid, .results-empty__grid),
-  body.search-results-body .results-layout[data-results-mode="before-after"] .results-grid {
-    grid-template-columns: repeat(2, minmax(0, calc((100% - var(--results-index-tablet-gap)) / 2)));
-    gap: var(--results-index-tablet-gap);
-    justify-content: start;
-    align-items: start;
   }
 
   body.search-results-body .results-layout[data-results-mode="users"] .results-grid {
@@ -156,6 +169,12 @@ body.search-results-body .results-layout[data-results-mode="workers"] .results-g
     gap: var(--results-index-tablet-gap);
     justify-content: start;
     align-items: start;
+  }
+}
+
+@media (min-width: 961px) and (max-width: 1180px) {
+  body.search-results-body .results-layout.is-filters-collapsed {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -221,20 +240,12 @@ body.search-results-body .results-layout[data-results-mode="workers"] .results-g
     min-width: 0;
   }
 
-  body.search-results-body .results-layout[data-results-mode="services"] :is(.results-grid, .results-empty__grid) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  body.search-results-body .results-layout[data-results-mode="before-after"] .results-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   body.search-results-body .results-filters {
     position: fixed;
     inset: auto 0 0;
     width: 100%;
     max-width: none;
-    z-index: 60;
+    z-index: 1300;
     padding: 0;
     background: transparent;
     transform: translateY(104%);
@@ -253,13 +264,12 @@ body.search-results-body .results-layout[data-results-mode="workers"] .results-g
     overflow-y: auto;
     border-radius: var(--radius-xl) var(--radius-xl) 0 0;
     padding: 18px 18px calc(env(safe-area-inset-bottom, 0px) + 18px);
-    box-shadow: 0 -18px 40px rgba(13, 33, 58, 0.18);
   }
 
   body.search-results-body .results-filters-backdrop {
     position: fixed;
     inset: 0;
-    z-index: 50;
+    z-index: 1290;
     background: rgba(12, 26, 44, 0.42);
     backdrop-filter: blur(2px);
   }
@@ -267,60 +277,4 @@ body.search-results-body .results-layout[data-results-mode="workers"] .results-g
   body.search-results-body .results-filters-backdrop[hidden] {
     display: none;
   }
-}
-
-
-/* Final filter checkbox visibility contract.
-   display-density.css is loaded late in resultados.html, so this rule guarantees
-   unchecked filter checkboxes keep a visible box instead of disappearing into
-   the white panel background. */
-body.search-results-body .results-filters .results-check {
-  grid-template-columns: 20px minmax(0, 1fr);
-  align-items: start;
-  column-gap: 10px;
-}
-
-body.search-results-body .results-filters .results-check input[type="checkbox"] {
-  -webkit-appearance: none;
-  appearance: none;
-  position: static;
-  display: inline-grid;
-  place-items: center;
-  inline-size: 20px;
-  block-size: 20px;
-  min-inline-size: 20px;
-  min-block-size: 20px;
-  margin: 1px 0 0;
-  opacity: 1;
-  visibility: visible;
-  border: 1.6px solid rgba(104, 133, 166, 0.42);
-  border-radius: var(--radius-exact-6);
-  background: #ffffff;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.92), 0 2px 6px rgba(31, 78, 122, 0.06);
-}
-
-body.search-results-body .results-filters .results-check input[type="checkbox"]::after {
-  content: "";
-  display: block;
-  inline-size: 10px;
-  block-size: 10px;
-  transform: scale(0);
-  transition: transform 0.16s ease;
-  background: center / 10px 10px no-repeat
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6.2 4.4 8.6 10 3'/%3E%3C/svg%3E");
-}
-
-body.search-results-body .results-filters .results-check input[type="checkbox"]:checked {
-  border-color: #1f5d93;
-  background: #1f5d93;
-  box-shadow: 0 0 0 3px rgba(31, 93, 147, 0.12);
-}
-
-body.search-results-body .results-filters .results-check input[type="checkbox"]:checked::after {
-  transform: scale(1);
-}
-
-body.search-results-body .results-filters .results-check span {
-  min-width: 0;
-  overflow-wrap: anywhere;
 }

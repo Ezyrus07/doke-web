@@ -1,0 +1,243 @@
+// Publicação aberta: só a foto; os comentários abrem ao lado (embaixo no celular) quando pedidos.
+(function (root) {
+  'use strict';
+
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  function skeleton(className) {
+    const node = element('span', 'doke-skeleton-line ' + className);
+    node.setAttribute('aria-hidden', 'true');
+    return node;
+  }
+
+  // O enquadramento escolhido é aplicado na exibição; o arquivo não é recortado.
+  function player(post) {
+    const video = element('video', 'doke-publication-modal__video');
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = 'metadata';
+    video.poster = post.photo || '';
+    video.src = post.video;
+    const [format, x, y] = String(post.video_frame || '').split('/');
+    if (Number(format)) {
+      video.setAttribute('data-framed', '');
+      video.style.aspectRatio = format;
+      video.style.objectPosition = x + '% ' + y + '%';
+    }
+    return video;
+  }
+
+  function photoTabs(image, post) {
+    const tabs = element('div', 'doke-publication-modal__photos');
+    post.photos.forEach((url, index) => {
+      const tab = element('button', '', post.before_after ? ['Antes', 'Depois'][index] : String(index + 1));
+      tab.type = 'button';
+      tab.setAttribute('aria-label', post.before_after ? tab.textContent : 'Foto ' + (index + 1));
+      tab.setAttribute('aria-pressed', String(index === 0));
+      tab.addEventListener('click', () => {
+        image.src = url;
+        [...tabs.children].forEach(other => other.setAttribute('aria-pressed', String(other === tab)));
+      });
+      tabs.append(tab);
+    });
+    return tabs;
+  }
+
+  function open(post, { ownerId, trigger } = {}) {
+    if (document.querySelector('.doke-publication-modal[open]')) return;
+    const repository = root.DokePublicationCommentsRepository;
+    const dialog = element('dialog', 'doke-publication-modal');
+    dialog.setAttribute('aria-label', 'Publicação');
+
+    const media = element('figure', 'doke-publication-modal__media');
+    if (post.video) {
+      media.append(player(post));
+    } else if (post.photo) {
+      const image = element('img');
+      image.alt = 'Foto do trabalho publicado';
+      media.append(image);
+      root.DokeProfessionalPortfolio.showWhenLoaded(image, post.photo, 'doke-publication-modal__loading');
+      if (post.photos?.length > 1) media.append(photoTabs(image, post));
+    }
+    const caption = element('figcaption', 'doke-publication-modal__caption');
+    const author = element('div', 'doke-publication-modal__author');
+    const text = element('p', 'doke-publication-modal__text', post.description);
+    const more = element('button', 'doke-publication-modal__more', 'ver mais');
+    more.type = 'button';
+    more.setAttribute('aria-expanded', 'false');
+    more.addEventListener('click', () => {
+      const expanded = text.toggleAttribute('data-expanded');
+      more.textContent = expanded ? 'ver menos' : 'ver mais';
+      more.setAttribute('aria-expanded', String(expanded));
+    });
+    // Cada bloco que vem do banco tem o seu lugar já reservado, com esqueleto até chegar.
+    author.append(skeleton('doke-publication-modal__skeleton-avatar'), skeleton('doke-publication-modal__skeleton-name'));
+    const actions = element('div', 'doke-publication-modal__actions');
+    const likeSlot = element('div');
+    const quoteSlot = element('div');
+    const reportSlot = element('div');
+    actions.setAttribute('aria-busy', 'true');
+    actions.append(skeleton('doke-publication-modal__skeleton-action'), likeSlot, quoteSlot, reportSlot);
+    const toggle = element('button', 'doke-publication-modal__open-comments', 'Comentários');
+    toggle.type = 'button';
+    toggle.addEventListener('click', () => dialog.toggleAttribute('data-comments'));
+    actions.append(toggle);
+    const close = element('button', 'doke-publication-modal__close doke-close-button doke-icon-btn doke-icon-btn--flat');
+    close.type = 'button';
+    close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>';
+    close.autofocus = true;
+    close.setAttribute('aria-label', 'Fechar');
+    close.addEventListener('click', () => dialog.close());
+    // Mesmo cabeçalho do painel de comentários: título e ✕, fora da foto.
+    const head = element('div', 'doke-publication-modal__head');
+    head.append(element('h2', 'doke-publication-modal__title', 'Publicação'), close);
+    media.prepend(head);
+    caption.append(text, more, author, actions);
+    media.append(caption);
+
+    const panel = element('aside', 'doke-publication-modal__comments');
+    dialog.append(media, panel);
+    document.body.append(dialog);
+    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', () => {
+      dialog.remove();
+      trigger?.focus({ preventScroll: true });
+    }, { once: true });
+    dialog.showModal();
+    // Só oferece “ver mais” quando o texto foi mesmo cortado; a medida exige a janela aberta.
+    more.hidden = text.scrollHeight <= text.clientHeight;
+
+    showAuthor(author, repository, post, ownerId);
+    // As ações aparecem juntas, sempre na mesma ordem.
+    Promise.allSettled([
+      showLike(likeSlot, repository, post.id),
+      showQuote(quoteSlot, repository, ownerId),
+      showReport(reportSlot, repository, post.id, ownerId)
+    ]).then(() => actions.removeAttribute('aria-busy'));
+    // O painel aparece na hora; quem está vendo é descoberto junto com os comentários.
+    const source = {
+      ownerId, viewerId: '',
+      load: async () => {
+        source.viewerId = await repository.viewerId().catch(() => '');
+        return repository.list(post.id);
+      },
+      add: text => repository.add(post.id, text),
+      remove: id => repository.remove(id)
+    };
+    // O ✕ dos comentários volta para a foto.
+    root.DokeCommentPanel.mount(panel, source, { onClose: () => dialog.removeAttribute('data-comments') });
+  }
+
+  async function showAuthor(node, repository, post, ownerId) {
+    let person;
+    try { person = (await repository.people([ownerId])).get(ownerId); } catch { person = undefined; }
+    const copy = element('div', 'doke-publication-modal__author-copy');
+    copy.append(element('strong', '', person?.name || 'Profissional'));
+    if (post.published_at) {
+      copy.append(element('span', '', new Date(post.published_at).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' })));
+    }
+    node.replaceChildren(root.DokeCommentPanel.avatar(person || { name: 'Profissional' }), copy);
+    // No próprio perfil o link não leva a lugar nenhum.
+    if (!/\/perfil(-profissional)?\.html$/.test(root.location.pathname)) {
+      const link = element('a', 'doke-publication-modal__profile', 'Ver perfil');
+      link.href = 'perfil.html?id=' + encodeURIComponent(ownerId);
+      node.append(link);
+    }
+  }
+
+  // Sem anúncio publicado não há o que orçar, e o próprio dono não pede a si mesmo.
+  async function showQuote(slot, repository, ownerId) {
+    let serviceId = '';
+    try {
+      if (await repository.viewerId() !== ownerId) serviceId = await repository.quotableService(ownerId);
+    } catch { return; }
+    if (!serviceId) return;
+    const link = element('a', 'doke-btn doke-btn--primary doke-publication-modal__quote', 'Pedir orçamento');
+    link.href = 'detalhe-anuncio.html?id=' + encodeURIComponent(serviceId) + '&orcamento=1';
+    slot.append(link);
+  }
+
+  // Fica escondido até o total chegar; se o banco não responder, não aparece.
+  // iconClass: onde a curtida divide a coluna com outros botões, o coração usa o mesmo círculo deles.
+  async function showLike(slot, repository, postId, iconClass) {
+    let state;
+    try { state = await repository.likes(postId); } catch { return; }
+    const button = element('button', 'doke-publication-modal__like');
+    button.type = 'button';
+    const total = element('span');
+    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.6c0 5.4-8.8 10.2-8.8 10.2S3.2 14 3.2 8.6A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.4Z"></path></svg>';
+    if (iconClass) {
+      const icon = element('span', iconClass);
+      icon.append(button.firstChild);
+      button.classList.add('worker-preview__action');
+      button.append(icon);
+    }
+    button.append(total);
+    const paint = () => {
+      total.textContent = state.total;
+      button.setAttribute('aria-pressed', String(state.liked));
+      button.setAttribute('aria-label', (state.liked ? 'Descurtir' : 'Curtir') + ', ' + state.total + ' no total');
+    };
+    button.addEventListener('click', async () => {
+      if (!await repository.viewerId()) {
+        root.location.assign('auth/login.html?next=' + encodeURIComponent(root.location.pathname + root.location.search));
+        return;
+      }
+      button.disabled = true;
+      try {
+        await repository.setLike(postId, !state.liked);
+        state = await repository.likes(postId);
+        paint();
+      } catch { /* mantém o que o banco confirmou por último */ }
+      button.disabled = false;
+    });
+    paint();
+    slot.append(button);
+  }
+
+  async function showReport(slot, repository, postId, ownerId) {
+    if (await repository.viewerId().catch(() => ownerId) === ownerId) return;
+    const button = element('button', 'doke-publication-modal__report', 'Denunciar');
+    button.type = 'button';
+    button.addEventListener('click', async () => {
+      if (!await repository.viewerId()) {
+        root.location.assign('auth/login.html?next=' + encodeURIComponent(root.location.pathname + root.location.search));
+        return;
+      }
+      const reason = await root.DokeDialog.prompt('A equipe da Kontrat vai analisar.', '', {
+        title: 'Denunciar publicação', label: 'Motivo', required: true, maxLength: 300, confirmText: 'Enviar'
+      });
+      if (!reason) return;
+      if (reason.trim().length < 3) { root.DokeToast?.error?.('Escreva o motivo.'); return; }
+      try {
+        await repository.report(postId, reason.trim());
+        button.textContent = 'Denúncia enviada';
+        button.disabled = true;
+      } catch {
+        root.DokeToast?.error?.('Não foi possível denunciar. Tente novamente.');
+      }
+    });
+    slot.append(button);
+  }
+
+  // Curtir, orçamento e denúncia, para o visualizador de vídeos.
+  // Quem tem coluna de botões ao lado passa likeSlot, e o coração vai para lá.
+  function mountActions(container, post, likeSlot) {
+    const repository = root.DokePublicationCommentsRepository;
+    const [like, quote, report] = [element('div'), element('div'), element('div')];
+    (likeSlot || container).append(like);
+    container.append(quote, report);
+    return Promise.allSettled([
+      showLike(like, repository, post.id, likeSlot && 'worker-preview__action-icon'),
+      showQuote(quote, repository, post.professional_id),
+      showReport(report, repository, post.id, post.professional_id)
+    ]);
+  }
+
+  root.DokePublicationModal = Object.freeze({ open, mountActions });
+})(window);

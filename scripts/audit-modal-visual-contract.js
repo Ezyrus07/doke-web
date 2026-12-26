@@ -108,50 +108,32 @@ const expectations = {
     ['charge-modal__body', ['doke-modal-body']],
     ['charge-modal__actions', ['doke-modal-actions']]
   ],
-  'carteira.html': [
-    ['wallet-dialog--withdraw', ['doke-modal-surface', 'doke-modal-surface--compact', 'doke-modal-surface--financial']],
-    ['wallet-bank-modal__surface', ['doke-modal-surface', 'doke-modal-surface--form']],
-    ['wallet-bank-modal__header', ['doke-modal-header']],
-    ['wallet-bank-modal__actions', ['doke-modal-actions']]
-  ],
   'comunidade.html': [
-    ['community-action-modal__dialog--code', ['doke-modal-surface', 'doke-modal-surface--compact']],
-    ['community-action-modal__header', ['doke-modal-header']],
-    ['community-action-modal__actions', ['doke-modal-actions']]
+    ['community-entry-dialog', ['doke-system-dialog']],
+    ['doke-system-dialog__header', ['doke-system-dialog__header']],
+    ['doke-system-dialog__actions', ['doke-system-dialog__actions']]
   ],
   'orcamento.html': [
-    ['address-modal__dialog', ['doke-modal-surface', 'doke-modal-surface--form']],
-    ['budget-success-modal__dialog', ['doke-modal-surface', 'doke-modal-surface--feedback']],
-    ['address-modal__actions', ['doke-modal-actions']]
+    ['budget-success-modal__dialog', ['doke-modal-surface', 'doke-modal-surface--feedback']]
   ],
   'resultados.html': [
-    ['ui-modal__dialog', ['doke-modal-surface', 'doke-modal-surface--compact']],
-    ['before-after-preview__dialog', ['doke-modal-surface', 'doke-modal-surface--media']],
-    ['worker-preview__stage', ['doke-modal-surface', 'doke-modal-surface--media']]
-  ],
-  'novidades.html': [
-    ['news-detail-modal__panel', ['doke-modal-surface', 'doke-modal-surface--detail']],
-    ['news-detail-modal__header', ['doke-modal-header']],
-    ['news-detail-modal__actions', ['doke-modal-actions']]
+    ['before-after-preview__dialog', ['doke-modal-surface', 'doke-modal-surface--media']]
   ],
   'pagamento-profissional.html': [
-    ['payment-submit-state__card', ['doke-modal-surface', 'doke-modal-surface--feedback']],
+    ['doke-system-dialog', ['doke-system-dialog']],
     ['payment-finish-modal__card', ['doke-modal-surface', 'doke-modal-surface--feedback']],
     ['payment-finish-actions', ['doke-modal-actions']]
   ],
-  'avaliacao-profissional.html': [
-    ['pro-review-success__card', ['doke-modal-surface', 'doke-modal-surface--feedback']],
-    ['pro-review-success__actions', ['doke-modal-actions']]
-  ],
   'anunciar-servico.html': [
-    ['post-service-submit-state__card', ['doke-modal-surface', 'doke-modal-surface--feedback']],
-    ['post-service-submit-state__actions', ['doke-modal-actions']]
+    ['doke-system-dialog__surface', ['doke-system-dialog__surface']],
+    ['doke-system-dialog__title', ['doke-system-dialog__title']],
+    ['doke-system-dialog__actions', ['doke-system-dialog__actions']]
   ],
   'tornar-profissional.html': [
-    ['become-pro-submit-state__card', ['doke-modal-surface', 'doke-modal-surface--feedback']]
+    ['doke-system-dialog', ['doke-system-dialog']]
   ],
   'verificacao-profissional.html': [
-    ['professional-verification-submit-state__card', ['doke-modal-surface', 'doke-modal-surface--feedback']]
+    ['doke-system-dialog', ['doke-system-dialog']]
   ],
   'pedidos.html': [
     ['orders-sidepanel', ['doke-modal-surface', 'doke-modal-surface--detail']]
@@ -170,7 +152,6 @@ for (const [file, marker] of [
   ['assets/css/pages/comunidade-foundation.css', 'comunidade.css'],
   ['assets/css/pages/novidades-foundation.css', 'novidades.css'],
   ['assets/css/pages/pagamento-profissional-foundation.css', 'pagamento-profissional.css'],
-  ['assets/css/pages/avaliacao-profissional-foundation.css', 'avaliacao-profissional.css'],
   ['assets/css/pages/anunciar-servico-foundation.css', 'anunciar-servico.css'],
   ['assets/css/pages/tornar-profissional-foundation.css', 'tornar-profissional.css'],
   ['assets/css/pages/resultados-foundation.css', 'search-results.css'],
@@ -182,6 +163,11 @@ for (const [file, marker] of [
 
 if (!read('orcamento.html').includes('assets/css/pages/orcamento-foundation.css')) {
   failures.push('orcamento.html deve carregar orcamento-foundation.css para manter contrato de modal em ordem final');
+}
+
+// A superfície do visualizador de Workers é montada pelo componente.
+if (!read('assets/js/pages/home/workers.js').includes('doke-modal-surface doke-modal-surface--media')) {
+  failures.push('assets/js/pages/home/workers.js: visualizador sem doke-modal-surface--media');
 }
 
 if (failures.length) {

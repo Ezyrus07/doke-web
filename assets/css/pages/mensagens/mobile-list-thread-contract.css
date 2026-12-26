@@ -90,16 +90,16 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    inline-size: 38px;
-    width: 38px;
-    min-inline-size: 38px;
-    min-width: 38px;
-    block-size: 38px;
-    height: 38px;
-    min-block-size: 38px;
-    min-height: 38px;
+    inline-size: var(--k-touch);
+    width: var(--k-touch);
+    min-inline-size: var(--k-touch);
+    min-width: var(--k-touch);
+    block-size: var(--k-touch);
+    height: var(--k-touch);
+    min-block-size: var(--k-touch);
+    min-height: var(--k-touch);
     padding: 0;
-    border-radius: var(--radius-exact-15);
+    border-radius: var(--k-radius-control);
   }
 
   html.chat-room-mobile-open body[data-page="mensagens"] .messages-thread__action--charge span {

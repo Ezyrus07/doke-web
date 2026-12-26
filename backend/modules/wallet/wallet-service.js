@@ -1,10 +1,12 @@
 'use strict';
 
+const { readDisputeProposalHistory } = require('../orders/orders-service');
+
 const WALLET_SELECT = 'user_id,balance_cents,pending_cents,currency,updated_at';
-const TRANSACTION_SELECT = 'id,wallet_user_id,order_id,type,amount_cents,currency,status,provider,provider_reference,created_at';
+const TRANSACTION_SELECT = 'id,wallet_user_id,order_id,payment_id,type,amount_cents,currency,status,provider,provider_reference,created_at';
 const RECEIVABLE_SELECT = 'id,professional_id,order_id,transaction_id,amount_cents,currency,status,release_at,blocked_reason,metadata,created_at,updated_at';
 const WITHDRAWAL_SELECT = 'id,wallet_user_id,amount_cents,currency,status,bank_account_snapshot,requested_by,decided_by,decided_at,reason,receipt_id,idempotency_key,created_at,updated_at';
-const DISPUTE_SELECT = 'id,order_id,transaction_id,client_id,professional_id,opened_by,reason,description,status,professional_response,resolution,resolved_by,resolved_at,receipt_id,metadata,created_at,updated_at';
+const DISPUTE_SELECT = 'id,order_id,payment_id,transaction_id,client_id,professional_id,opened_by,reason,description,status,professional_response,resolution,resolved_by,resolved_at,receipt_id,metadata,created_at,updated_at';
 const RECEIPT_SELECT = 'id,transaction_id,order_id,user_id,receipt_type,code,gross_amount_cents,fee_amount_cents,net_amount_cents,currency,status,metadata,created_at';
 const BANK_ACCOUNT_SELECT = 'user_id,account_holder,document,bank_name,bank_code,branch,account_number,account_type,pix_key,status,metadata,created_at,updated_at';
 const AUDIT_SELECT = 'id,actor_id,actor_role,action,entity_type,entity_id,idempotency_key,metadata,created_at';
@@ -144,6 +146,7 @@ function normalizeDispute(row) {
   return Object.freeze({
     id: source.id || '',
     orderId: source.order_id || source.orderId || '',
+    paymentId: source.payment_id || source.paymentId || '',
     transactionId: source.transaction_id || source.transactionId || '',
     clientId: source.client_id || source.clientId || '',
     professionalId: source.professional_id || source.professionalId || '',
@@ -236,9 +239,12 @@ async function getWalletSummary(context, actor) {
 async function listWalletTransactions(context, actor) {
   const safeActor = requireActor(actor);
   const supabase = chooseWalletSupabase(context, safeActor);
-  const walletUserId = resolveWalletUserId(context, safeActor);
+  const filters = context.query || {};
+  const adminList = ['support', 'admin'].includes(safeActor.role) && safeActor.status === 'active' &&
+    filters.currentUser === 'false' && !sanitizeNullableUuid(filters.userId || filters.user_id || filters.professionalId);
+  const walletUserId = adminList ? null : resolveWalletUserId(context, safeActor);
   assertWalletOwner(walletUserId, safeActor);
-  const transactions = await queryTransactions(supabase, walletUserId, context.query);
+  const transactions = await queryTransactions(supabase, walletUserId, filters);
   return { transactions, walletTransactions: transactions, count: transactions.length };
 }
 
@@ -434,10 +440,61 @@ async function declineWithdrawal(context, actor, withdrawalId, idempotencyKey) {
   return { withdrawal: normalizeWithdrawal(response && response.data), status: 'declined' };
 }
 
+async function readDisputeContext(supabase, dispute, view) {
+  if (view === 'order') {
+    const { data, error } = await supabase.from('orders').select('id,professional_id,title,description,status,created_at')
+      .eq('id', dispute.order_id).eq('client_id', dispute.client_id).maybeSingle();
+    if (error) throw error;
+    if (!data) throw notFound('Order not found.');
+    const proposals = await readDisputeProposalHistory(supabase, { ...data, professional_id: dispute.professional_id });
+    return { order: data, proposals };
+  }
+  if (view === 'receipt') {
+    const [receipts, payments] = await Promise.all([
+      supabase.from('receipts').select(RECEIPT_SELECT)
+        .eq('order_id', dispute.order_id).eq('user_id', dispute.client_id)
+        .order('created_at', { ascending: false }).limit(50),
+      supabase.from('payments').select('id,charged_amount_cents,platform_fee_cents,net_amount_cents,status,method,created_at')
+        .eq('order_id', dispute.order_id).eq('client_id', dispute.client_id).eq('professional_id', dispute.professional_id)
+        .order('created_at', { ascending: false }).limit(50)
+    ]);
+    if (receipts.error) throw receipts.error;
+    if (payments.error) throw payments.error;
+    return { receipts: (receipts.data || []).map(normalizeReceipt), payments: payments.data || [] };
+  }
+  const { data: conversations, error: conversationError } = await supabase.from('conversations').select('id')
+    .eq('order_id', dispute.order_id).eq('client_id', dispute.client_id).eq('professional_id', dispute.professional_id)
+    .order('created_at', { ascending: false }).limit(1);
+  if (conversationError) throw conversationError;
+  const conversationId = conversations?.[0]?.id;
+  if (!conversationId) return { messages: [] };
+  const { data: messages, error } = await supabase.from('messages').select('id,sender_id,body,created_at,message_type')
+    .eq('conversation_id', conversationId).neq('status', 'removed')
+    .order('created_at', { ascending: false }).order('id', { ascending: false }).limit(50);
+  if (error) throw error;
+  return { messages: (messages || []).reverse().map((message) => ({
+    id: message.id,
+    author: message.sender_id === dispute.client_id ? 'Cliente'
+      : message.sender_id === dispute.professional_id ? 'Profissional' : 'Kontrat',
+    body: message.body, createdAt: message.created_at
+  })) };
+}
+
 async function listDisputes(context, actor) {
   const safeActor = requireActor(actor);
+  if (context.query?.caseView || context.query?.caseId) {
+    if (safeActor.role !== 'admin' || safeActor.status !== 'active') throw forbidden('Only active administrators may view dispute context.');
+    const supabase = chooseWalletSupabase(context, safeActor);
+    const view = context.query.caseView;
+    if (!['order', 'conversation', 'receipt'].includes(view)) throw badRequest('Invalid dispute view.');
+    const dispute = await readDisputeRow(supabase, context.query.caseId);
+    const data = await readDisputeContext(supabase, dispute, view);
+    return { caseContext: data };
+  }
   const supabase = chooseWalletSupabase(context, safeActor);
   let query = supabase.from('payment_disputes').select(DISPUTE_SELECT);
+  const orderId = sanitizeNullableUuid(context.query && context.query.orderId);
+  if (orderId) query = query.eq('order_id', orderId);
   if (!isInternal(safeActor)) {
     if (safeActor.role === 'client') query = query.eq('client_id', safeActor.id);
     if (safeActor.role === 'professional') query = query.eq('professional_id', safeActor.id);
@@ -449,6 +506,56 @@ async function listDisputes(context, actor) {
   const response = await query;
   if (response && response.error) throw response.error;
   const disputes = (Array.isArray(response && response.data) ? response.data : []).map(normalizeDispute);
+  if (isInternal(safeActor) && disputes.length) {
+    const { data, error } = await supabase.from('dispute_events')
+      .select('id,dispute_id,actor_id,event_type,note,created_at')
+      .in('dispute_id', disputes.map((dispute) => dispute.id))
+      .order('created_at', { ascending: true })
+      .order('id', { ascending: true });
+    if (error) throw error;
+    const eventsByDispute = new Map(disputes.map((dispute) => [dispute.id, []]));
+    for (const event of data || []) {
+      eventsByDispute.get(event.dispute_id)?.push({
+        id: event.id, actorId: event.actor_id, type: event.event_type,
+        note: event.note, createdAt: event.created_at
+      });
+    }
+    const items = disputes.map((dispute) => ({ ...dispute, events: eventsByDispute.get(dispute.id) }));
+    if (safeActor.role === 'admin' && safeActor.status === 'active') {
+      const participantIds = [...new Set(disputes.flatMap((dispute) => [dispute.clientId, dispute.professionalId]).filter(Boolean))];
+      const orderIds = [...new Set(disputes.map((dispute) => dispute.orderId).filter(Boolean))];
+      const [profiles, payments, orders] = await Promise.all([
+        supabase.from('user_profiles').select('user_id,display_name,avatar_url').in('user_id', participantIds),
+        supabase.from('payments').select('order_id,charged_amount_cents,platform_fee_cents,net_amount_cents,status')
+          .in('order_id', orderIds).in('status', ['held', 'released', 'refunded']),
+        supabase.from('orders').select('id,title').in('id', orderIds)
+      ]);
+      if (profiles.error) throw profiles.error;
+      if (payments.error) throw payments.error;
+      if (orders.error) throw orders.error;
+      const profilesById = new Map((profiles.data || []).map((profile) => [profile.user_id, profile]));
+      const titles = new Map((orders.data || []).map((order) => [order.id, order.title]));
+      const totals = new Map();
+      for (const payment of payments.data || []) {
+        const total = totals.get(payment.order_id) || { paid: 0, fees: 0, net: 0, refundable: 0, refunded: 0 };
+        total.paid += Number(payment.charged_amount_cents);
+        total.fees += Number(payment.platform_fee_cents);
+        if (payment.status !== 'refunded') total.net += Number(payment.net_amount_cents);
+        if (payment.status === 'held') total.refundable += Number(payment.charged_amount_cents);
+        if (payment.status === 'refunded') total.refunded += Number(payment.charged_amount_cents);
+        totals.set(payment.order_id, total);
+      }
+      for (const item of items) {
+        item.orderTitle = titles.get(item.orderId) || '';
+        item.clientName = profilesById.get(item.clientId)?.display_name || '';
+        item.professionalName = profilesById.get(item.professionalId)?.display_name || '';
+        item.clientAvatarUrl = profilesById.get(item.clientId)?.avatar_url || '';
+        item.professionalAvatarUrl = profilesById.get(item.professionalId)?.avatar_url || '';
+        item.paymentSummaryCents = totals.get(item.orderId) || null;
+      }
+    }
+    return { disputes: items, items, count: items.length };
+  }
   return { disputes, items: disputes, count: disputes.length };
 }
 
@@ -456,52 +563,59 @@ async function openDispute(context, actor, idempotencyKey) {
   const safeActor = requireActor(actor);
   if (safeActor.role !== 'client') throw forbidden('Only clients can open payment disputes.');
   const supabase = requireSupabase(context);
+  const authority = context.serviceSupabase;
+  if (!authority || typeof authority.rpc !== 'function') throw unavailable('Financial dispute authority is unavailable.');
   const body = context.body || {};
   const orderId = sanitizeNullableUuid(body.orderId || body.order_id);
   if (!orderId) throw badRequest('Dispute orderId is required.');
   const order = await readOrderRow(supabase, orderId);
   if (order.client_id !== safeActor.id) throw forbidden('Order is outside the current client scope.');
   if (!order.professional_id) throw badRequest('Order must have a professional before dispute.');
-  const payload = {
-    order_id: order.id,
-    transaction_id: sanitizeNullableUuid(body.transactionId || body.transaction_id) || null,
-    client_id: order.client_id,
-    professional_id: order.professional_id,
-    opened_by: safeActor.id,
-    reason: sanitizeText(body.reason || 'contestacao', 120) || 'contestacao',
-    description: sanitizeText(body.description || body.note || '', 1600) || null,
-    status: 'open',
-    metadata: Object.assign({}, normalizeJson(body.metadata), { idempotencyKey: idempotencyKey || '' })
-  };
-  const response = await supabase
-    .from('payment_disputes')
-    .insert(payload)
-    .select(DISPUTE_SELECT)
-    .maybeSingle();
+  const transactionId = sanitizeNullableUuid(body.transactionId || body.transaction_id);
+  const transaction = transactionId
+    ? await readTransactionRow(authority, transactionId)
+    : await readHeldOrderTransaction(authority, order.id);
+  if (transaction.order_id !== order.id || !transaction.payment_id) throw forbidden('Transaction is outside the order.');
+  const payment = await readPaymentRow(authority, transaction.payment_id);
+  if (payment.order_id !== order.id || payment.client_id !== safeActor.id) throw forbidden('Payment is outside the order.');
+  if (payment.status !== 'held' || payment.escrow_status !== 'held') {
+    throw badRequest('A contestação exige um pagamento confirmado e retido.');
+  }
+  const response = await authority.rpc('execute_self_service_operation_internal', {
+    p_actor_id: safeActor.id,
+    p_operation: 'open_wallet_dispute',
+    p_payload: {
+      p_external_id: idempotencyKey || transactionId,
+      p_event_key: 'wallet_dispute:' + order.id + ':' + payment.id,
+      p_order_external_id: order.id,
+      p_payment_external_id: payment.id,
+      p_transaction_external_id: transaction.id,
+      p_reason: sanitizeText(body.reason || body.note, 120),
+      p_reason_code: sanitizeText(body.reasonCode || body.category, 80),
+      p_metadata: normalizeJson(body.metadata)
+    }
+  });
   if (response && response.error) throw response.error;
-  const dispute = response && response.data;
-  await recordDisputeEvent(supabase, dispute && dispute.id, safeActor.id, 'opened', 'Contestação aberta pelo cliente.', { idempotencyKey }).catch(() => null);
-  await updateOrderStatus(supabase, order.id, 'disputed').catch(() => null);
-  return { dispute: normalizeDispute(dispute), status: 'open' };
+  const result = response && response.data || {};
+  return { dispute: normalizeDispute(result.dispute), status: result.dispute && result.dispute.status || '' };
 }
 
 async function respondDispute(context, actor, disputeId, idempotencyKey) {
   const safeActor = requireActor(actor);
   if (safeActor.role !== 'professional') throw forbidden('Only professionals can respond to disputes.');
-  const supabase = requireSupabase(context);
-  const dispute = await readDisputeRow(supabase, disputeId);
-  if (dispute.professional_id !== safeActor.id) throw forbidden('Dispute is outside the current professional scope.');
-  const responseText = sanitizeText(context.body && (context.body.response || context.body.professionalResponse || context.body.note) || '', 2000);
+  const authority = context.serviceSupabase;
+  if (!authority || typeof authority.rpc !== 'function') throw unavailable('Financial dispute authority is unavailable.');
+  const responseText = sanitizeText(context.body && (context.body.responseText || context.body.response || context.body.professionalResponse || context.body.note) || '', 2000);
   if (!responseText) throw badRequest('Professional dispute response is required.');
-  const response = await supabase
-    .from('payment_disputes')
-    .update({ status: 'responded', professional_response: responseText, metadata: Object.assign({}, normalizeJson(dispute.metadata), { responseIdempotencyKey: idempotencyKey || '' }) })
-    .eq('id', dispute.id)
-    .select(DISPUTE_SELECT)
-    .maybeSingle();
+  const response = await authority.rpc('execute_self_service_operation_internal', {
+    p_actor_id: safeActor.id,
+    p_operation: 'respond_wallet_dispute',
+    p_payload: { p_dispute_external_id: disputeId, p_response: responseText }
+  });
+  if (response?.error?.code === '42501') throw forbidden('Dispute is outside the current professional scope.');
   if (response && response.error) throw response.error;
-  await recordDisputeEvent(supabase, dispute.id, safeActor.id, 'professional_responded', 'Profissional respondeu à contestação.', { idempotencyKey }).catch(() => null);
-  return { dispute: normalizeDispute(response && response.data), status: 'responded' };
+  const result = response && response.data || {};
+  return { dispute: normalizeDispute(result.dispute), status: result.dispute && result.dispute.status || '' };
 }
 
 async function releaseDispute(context, actor, disputeId, idempotencyKey) {
@@ -514,36 +628,19 @@ async function refundDispute(context, actor, disputeId, idempotencyKey) {
 
 async function resolveDispute(context, actor, disputeId, resolution, idempotencyKey) {
   const safeActor = requireActor(actor);
-  if (!isInternal(safeActor)) throw forbidden('Only support or admin can resolve disputes.');
+  if (safeActor.role !== 'admin') throw forbidden('Only an administrator can resolve disputes.');
   const supabase = chooseWalletSupabase(context, safeActor);
-  const dispute = await readDisputeRow(supabase, disputeId);
-  const now = context.now || new Date().toISOString();
-  const status = resolution === 'refund_client' ? 'refunded' : 'released';
-  const receiptType = resolution === 'refund_client' ? 'refund' : 'payout';
-  const receiptUserId = resolution === 'refund_client' ? dispute.client_id : dispute.professional_id;
-  const transaction = dispute.transaction_id ? await readTransactionRow(supabase, dispute.transaction_id).catch(() => null) : null;
-  const amountCents = Number(transaction && transaction.amount_cents || context.body && (context.body.amountCents || context.body.amount_cents) || 0);
-  const receipt = await createReceiptRow(supabase, {
-    transaction_id: dispute.transaction_id || null,
-    order_id: dispute.order_id,
-    user_id: receiptUserId,
-    receipt_type: receiptType,
-    gross_amount_cents: Math.abs(amountCents),
-    fee_amount_cents: 0,
-    net_amount_cents: Math.abs(amountCents),
-    currency: transaction && transaction.currency || sanitizeCurrency(context.body && context.body.currency),
-    metadata: { disputeId: dispute.id, resolution, resolvedBy: safeActor.id }
+  const reason = sanitizeText(context.body && (context.body.reason || context.body.note), 500);
+  if (!reason) throw badRequest('A justificativa da decisão é obrigatória.');
+  const response = await supabase.rpc('resolve_wallet_dispute_internal', {
+    p_actor_id: safeActor.id,
+    p_dispute_external_id: disputeId,
+    p_resolution: resolution === 'refund_client' ? 'cliente' : 'profissional',
+    p_reason: reason
   });
-  const response = await supabase
-    .from('payment_disputes')
-    .update({ status, resolution, resolved_by: safeActor.id, resolved_at: now, receipt_id: receipt && receipt.id || null, metadata: Object.assign({}, normalizeJson(dispute.metadata), { resolutionIdempotencyKey: idempotencyKey || '' }) })
-    .eq('id', dispute.id)
-    .select(DISPUTE_SELECT)
-    .maybeSingle();
   if (response && response.error) throw response.error;
-  await recordDisputeEvent(supabase, dispute.id, safeActor.id, status, resolution === 'refund_client' ? 'Cliente reembolsado pelo suporte.' : 'Repasse liberado ao profissional.', { idempotencyKey }).catch(() => null);
-  await updateReceivablesForDispute(supabase, dispute, status).catch(() => null);
-  return { dispute: normalizeDispute(response && response.data), receipt: normalizeReceipt(receipt), status };
+  const result = response && response.data || {};
+  return { dispute: normalizeDispute(result.dispute), status: result.dispute && result.dispute.status || '' };
 }
 
 async function listReceipts(context, actor) {
@@ -616,7 +713,8 @@ async function readWalletRow(supabase, userId, createMissing) {
 }
 
 async function queryTransactions(supabase, walletUserId, queryParams) {
-  let query = supabase.from('transactions').select(TRANSACTION_SELECT).eq('wallet_user_id', walletUserId);
+  let query = supabase.from('transactions').select(TRANSACTION_SELECT);
+  if (walletUserId !== null) query = query.eq('wallet_user_id', walletUserId);
   const status = sanitizeText(queryParams && queryParams.status, 40);
   if (status) query = query.eq('status', status);
   const type = sanitizeText(queryParams && queryParams.type, 40);
@@ -682,6 +780,22 @@ async function readTransactionRow(supabase, transactionId) {
   const response = await supabase.from('transactions').select(TRANSACTION_SELECT).eq('id', id).maybeSingle();
   if (response && response.error) throw response.error;
   if (!response || !response.data) throw notFound('Transaction not found.');
+  return response.data;
+}
+
+async function readHeldOrderTransaction(supabase, orderId) {
+  const response = await supabase.from('transactions').select(TRANSACTION_SELECT)
+    .eq('order_id', orderId).eq('status', 'held')
+    .order('created_at', { ascending: false }).limit(1).maybeSingle();
+  if (response && response.error) throw response.error;
+  if (!response || !response.data) throw badRequest('A contestação exige um pagamento confirmado e retido.');
+  return response.data;
+}
+
+async function readPaymentRow(supabase, paymentId) {
+  const response = await supabase.from('payments').select('id,order_id,client_id,status,escrow_status').eq('id', paymentId).maybeSingle();
+  if (response && response.error) throw response.error;
+  if (!response || !response.data) throw notFound('Payment not found.');
   return response.data;
 }
 

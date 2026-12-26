@@ -1,5 +1,6 @@
 (() => {
   const initOrdersPage = () => {
+    window.DokeInitOrdersActionPanels?.();
     const root = document.querySelector('.orders-page');
     if (!root || root.dataset.ordersReady === 'true') return;
     root.dataset.ordersReady = 'true';
@@ -7,7 +8,8 @@
     const drawerController = new AbortController();
     window.DokeHomeDrawer?.create({ signal: drawerController.signal })?.();
 
-    const filterButtons = Array.from(root.querySelectorAll('.orders-filter-item[data-filter]'));
+    const filterButtons = Array.from(root.querySelectorAll('[data-orders-quick-filters] [data-filter]'));
+    const quickFilterButtons = filterButtons.filter((button) => button.closest('[data-orders-quick-filters]'));
     let cards = [];
     const ordersList = root.querySelector('.orders-list');
     const refreshCards = () => {
@@ -18,21 +20,6 @@
     const searchForm = searchInput?.closest('form');
     const searchTrigger = root.querySelector('[data-orders-mobile-search-toggle]') || searchForm?.querySelector('.orders-header-search__icon');
     const searchClose = searchForm?.querySelector('.orders-header-search__close');
-    const filterToggles = Array.from(root.querySelectorAll('[data-orders-filter-toggle]'));
-    const popover = root.querySelector('[data-orders-filters-popover]');
-    const headerControls = root.querySelector('.orders-page-header__controls');
-    const activeChip = root.querySelector('[data-orders-active-chip]');
-    const filterStatusStack = root.querySelector('.orders-filter-status-stack');
-    const clearFilterButtons = Array.from(root.querySelectorAll('[data-orders-clear-filter]'));
-    const clearFilterButton = clearFilterButtons[0] || null;
-    const filterCountNodes = {
-      all: root.querySelector('[data-orders-filter-count="all"]'),
-      pending: root.querySelector('[data-orders-filter-count="pending"]'),
-      conversation: root.querySelector('[data-orders-filter-count="conversation"]'),
-      responded: root.querySelector('[data-orders-filter-count="responded"]'),
-      completed: root.querySelector('[data-orders-filter-count="completed"]'),
-      cancelled: root.querySelector('[data-orders-filter-count="cancelled"]')
-    };
     const emptyStaté = root.querySelector('[data-orders-empty]');
     const emptyText = root.querySelector('[data-orders-empty-text]');
     const resetEmptyButton = root.querySelector('[data-orders-reset-empty]');
@@ -53,7 +40,9 @@
       preserveReadyDuringHydration: true,
       waitFor: ['dom', 'auth', 'local-orders'],
       minDuration: 0,
-      maxDuration: 8000,
+      // Order reads can take longer than the shared 8 s watchdog (local relay,
+      // cold runtime). A failed request still reports its error immediately.
+      maxDuration: 30000,
       hasItems: () => Array.from(root.querySelectorAll('.orders-list .order-card[data-status]'))
         .some((card) => !card.hidden && card.getAttribute('aria-hidden') !== 'true')
     }) || null;
@@ -65,11 +54,12 @@
       completed: root.querySelector('[data-orders-stat="completed"]')
     };
     const selectToggles = Array.from(root.querySelectorAll('[data-orders-select-toggle]'));
-    const selectPanel = root.querySelector('[data-orders-select-panel]');
-    const clearSelectedButton = root.querySelector('[data-orders-clear-selected]');
+    const selectionBar = root.querySelector('[data-orders-selection-bar]');
+    const removeSelectedButton = root.querySelector('[data-orders-remove-selected]');
     const openSelectedButton = root.querySelector('[data-orders-open-selected]');
     const openChatSelectedButton = root.querySelector('[data-orders-open-chat-selected]');
     const selectSummary = root.querySelector('[data-orders-select-summary]');
+    const selectAllButton = root.querySelector('[data-orders-select-all]');
     const agendaToggles = Array.from(document.querySelectorAll('[data-orders-agenda-toggle]'));
     const panelScrim = root.querySelector('.orders-panel-scrim');
     const sidePanels = Array.from(root.querySelectorAll('.orders-sidepanel'));
@@ -89,8 +79,10 @@
     const plannerEvents = Array.from(root.querySelectorAll('[data-orders-event-daté]'));
     const plannerAgendaTitle = root.querySelector('[data-orders-agenda-title]');
     const plannerAgendaSubtitle = root.querySelector('[data-orders-agenda-subtitle]');
-    const plannerAgendaEmpty = root.querySelector('[data-orders-agenda-empty]');
     const plannerCalendarDays = root.querySelector('[data-orders-calendar-days]');
+    const plannerCalendarGrid = root.querySelector('#orders-calendar-grid');
+    const plannerCalendar = plannerCalendarGrid?.closest('.orders-planner__calendar');
+    const plannerAgenda = planner?.querySelector('.orders-planner__agenda');
     const plannerMonthLabel = root.querySelector('[data-orders-month-label]');
     const plannerMonthPrev = root.querySelector('[data-orders-month-prev]');
     const plannerMonthNext = root.querySelector('[data-orders-month-next]');
@@ -119,11 +111,12 @@
       mobileMenuToggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
     };
 
-    const mobileCalendarQuery = window.matchMedia('(max-width: 760px)');
     let longPressTimer = null;
+    let pointerKind = 'mouse';
 
     const labels = {
       all: 'Todos',
+      action: 'Aguardando você',
       pending: 'Aguardando resposta',
       conversation: 'Pedido aceito',
       responded: 'Propostas',
@@ -132,10 +125,11 @@
     };
 
     const normalize = (value) => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    const counts = { all: 0, pending: 0, conversation: 0, responded: 0, completed: 0, cancelled: 0 };
+    const counts = { all: 0, action: 0, pending: 0, conversation: 0, responded: 0, completed: 0, cancelled: 0 };
 
     const recountCards = () => {
       counts.all = root.querySelectorAll('.order-card').length;
+      counts.action = root.querySelectorAll('.order-card[data-needs-you="true"]').length;
       counts.pending = root.querySelectorAll('.order-card[data-status="pending"]').length;
       counts.conversation = root.querySelectorAll('.order-card[data-status="accepted"], .order-card[data-status="conversation"]').length;
       counts.responded = root.querySelectorAll('.order-card[data-status="responded"], .order-card[data-status="quoted"], .order-card[data-status="in_progress"]').length;
@@ -148,9 +142,7 @@
         if (node) node.textContent = String(counts[key] ?? 0);
       });
 
-      Object.entries(filterCountNodes).forEach(([key, node]) => {
-        if (node) node.textContent = String(counts[key] ?? 0);
-      });
+      syncQuickFilters();
 
       filterButtons.forEach((button) => {
         const filter = button.dataset.filter;
@@ -161,33 +153,19 @@
       });
     };
 
-    const syncActiveChip = () => {
+    const syncQuickFilters = () => {
       const active = root.dataset.activeFilter || 'all';
-      const hasOpenPanels = Boolean(
-        (popover && !popover.hidden)
-        || (selectPanel && !selectPanel.hidden)
-      );
-      if (activeChip) {
-        activeChip.textContent = `${labels[active]} ${counts[active] ?? 0}`;
-        activeChip.hidden = active === 'all';
-      }
-      if (clearFilterButton) clearFilterButton.hidden = selecting || (active === 'all' && !hasOpenPanels);
-      syncHeaderControls();
-    };
-
-    const syncHeaderControls = () => {
-      if (!headerControls) return;
-      const showStatusStack = Boolean(
-        (activeChip && !activeChip.hidden)
-        || (clearFilterButton && !clearFilterButton.hidden)
-      );
-      if (filterStatusStack) filterStatusStack.hidden = !showStatusStack;
-      const showControls = Boolean(
-        (popover && !popover.hidden)
-        || (selectPanel && !selectPanel.hidden)
-        || showStatusStack
-      );
-      headerControls.hidden = !showControls;
+      quickFilterButtons.forEach((button) => {
+        const filter = button.dataset.filter;
+        const count = counts[filter] ?? 0;
+        const countNode = button.querySelector('[data-orders-quick-count]');
+        if (countNode) countNode.textContent = count ? String(count) : '';
+        button.disabled = filter !== 'all' && filter !== active && !count;
+        button.title = button.disabled ? 'Nenhum pedido aqui por enquanto' : '';
+        button.setAttribute('aria-pressed', String(filter === active));
+        // Cancelados só ocupa espaço quando existe algum.
+        if (filter === 'cancelled') button.hidden = !count && filter !== active;
+      });
     };
 
     const syncOrdersEmptyState = (visibleCount = 0, hasQuery = false) => {
@@ -204,9 +182,16 @@
         emptyStaté.setAttribute('aria-hidden', hasVisibleOrder ? 'true' : 'false');
       }
       if (!emptyText) return;
+      // Sem pedido nenhum não há filtro para limpar.
+      const none = !hasQuery && !counts.all;
+      const title = emptyStaté.querySelector('h3');
+      const reset = emptyStaté.querySelector('[data-orders-reset-empty]');
+      if (title) title.textContent = none ? 'Você ainda não tem pedidos.' : 'Nada apareceu com esse filtro.';
+      if (reset) reset.hidden = none;
       emptyText.textContent = hasQuery
-        ? 'Nenhum pedido combinou com essa busca. Tente outro termo ou limpe os filtros para voltar a ver tudo.'
-        : 'Você pode limpar o filtro atual ou voltar para a base para solicitar um novo orçamento.';
+        ? 'Tente outra palavra ou limpe os filtros para ver todos os pedidos.'
+        : none ? 'Procure um serviço e peça um orçamento. O pedido aparece aqui.'
+        : 'Limpe o filtro para ver todos os seus pedidos.';
     };
 
     const applyFilters = () => {
@@ -220,44 +205,36 @@
       refreshCards().forEach((card) => {
         const cardStatus = card.dataset.status || '';
         const filterStatuses = groupedStatuses[active] || [active];
-        const matchesFilter = active === 'all' || filterStatuses.includes(cardStatus);
+        const matchesFilter = active === 'all'
+          || (active === 'action' ? card.dataset.needsYou === 'true' : filterStatuses.includes(cardStatus));
         const matchesSearch = !query || normalize(card.textContent || '').includes(query);
         const visible = matchesFilter && matchesSearch;
         card.hidden = !visible;
         if (visible) visibleCount += 1;
       });
       syncOrdersEmptyState(visibleCount, Boolean(query));
-      syncActiveChip();
     };
 
-    const closePopover = () => {
-      if (popover) popover.hidden = true;
-      filterToggles.forEach((toggle) => toggle.setAttribute('aria-expanded', 'false'));
-      syncHeaderControls();
-    };
-
-    const openPopover = () => {
-      if (!popover) return;
-      if (headerControls) headerControls.hidden = false;
-      popover.hidden = false;
-      filterToggles.forEach((toggle) => toggle.setAttribute('aria-expanded', 'true'));
-      closeSelectPanel();
-      syncHeaderControls();
-    };
-
-    const closeContextMenu = () => {
-      refreshCards().forEach((card) => card.classList.remove('is-context-open'));
+    const closeContextMenu = ({ restoreFocus = false } = {}) => {
+      refreshCards().forEach((card) => {
+        if (!card.classList.contains('is-context-open')) return;
+        card.classList.remove('is-context-open');
+        const toggle = card.querySelector('[data-order-context-toggle]');
+        toggle?.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) toggle?.focus();
+      });
     };
 
     const openContextMenu = (card) => {
       closeContextMenu();
       card.classList.add('is-context-open');
+      card.querySelector('[data-order-context-toggle]')?.setAttribute('aria-expanded', 'true');
+      card.querySelector('.order-card__context-button')?.focus();
     };
 
     const openPanel = (type, card) => {
       if (type === 'chat') {
-        const id = card?.dataset.id || '';
-        const href = `mensagens.html?order=${encodeURIComponent(id)}`;
+        const href = window.DokeOrders.data.getMessagesHref({ id: card?.dataset.id, remoteId: card?.dataset.remoteOrderId });
         if (window.DokeNavigate) {
           window.DokeNavigate(href);
         } else {
@@ -298,30 +275,17 @@
     });
 
     let plannerDayButtons = [];
-    let currentPlannerDaté = '2026-04-14';
-    let currentPlannerMonth = { year: 2026, month: 3 };
+    const plannerLocalDateKey = (date) => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+    const plannerNow = new Date();
+    let currentPlannerDaté = plannerLocalDateKey(plannerNow);
+    let currentPlannerMonth = { year: plannerNow.getFullYear(), month: plannerNow.getMonth() };
 
     const getPlannerVisibleEventsCount = (daté) => (eventsByDaté.get(daté) || []).length;
 
-    const syncPlannerFirstPaintState = () => {
-      if (!planner) return;
-      root.classList.add('is-calendar-expanded');
-      const visibleEvents = getPlannerVisibleEventsCount(currentPlannerDaté);
-      if (plannerAgendaTitle) plannerAgendaTitle.textContent = 'Hoje';
-      if (plannerAgendaSubtitle) {
-        plannerAgendaSubtitle.textContent = visibleEvents
-          ? `${visibleEvents} compromisso${visibleEvents > 1 ? 's' : ''} no dia`
-          : 'Sem compromissos marcados para este dia';
-      }
-      if (plannerCalendarSummaryLabel) {
-        plannerCalendarSummaryLabel.textContent = `14 abr • ${visibleEvents} compromisso${visibleEvents === 1 ? '' : 's'}`;
-      }
-      if (plannerCalendarSummaryAction) plannerCalendarSummaryAction.textContent = 'Fechar calendário';
-    };
-
     const formatAgendaTitle = (daté) => {
-      const today = '2026-04-14';
-      const tomorrow = '2026-04-15';
+      const now = new Date();
+      const today = plannerLocalDateKey(now);
+      const tomorrow = plannerLocalDateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12));
       if (daté === today) return 'Hoje';
       if (daté === tomorrow) return 'Amanhã';
       const parsed = new Date(`${daté}T12:00:00`);
@@ -341,7 +305,11 @@
     };
 
     const setCalendarExpanded = (expanded) => {
+      const focusWithinCalendar = plannerCalendar?.contains(document.activeElement);
       root.classList.toggle('is-calendar-expanded', expanded);
+      if (plannerCalendar) plannerCalendar.hidden = !expanded;
+      plannerCalendarSummary?.setAttribute('aria-expanded', String(expanded));
+      if (!expanded && focusWithinCalendar) plannerCalendarSummary?.focus();
       if (plannerCalendarSummaryAction) {
         plannerCalendarSummaryAction.textContent = expanded ? 'Fechar calendário' : 'Ver calendário';
       }
@@ -350,23 +318,14 @@
     const syncCalendarSummary = () => {
       if (!plannerCalendarSummaryLabel) return;
       const total = getPlannerVisibleEventsCount(currentPlannerDaté);
-      plannerCalendarSummaryLabel.textContent = `${formatPlannerSummaryDaté(currentPlannerDaté)} • ${total} compromisso${total === 1 ? '' : 's'}`;
+      const isToday = currentPlannerDaté === plannerLocalDateKey(new Date());
+      const day = isToday ? 'hoje' : `em ${formatPlannerSummaryDaté(currentPlannerDaté)}`;
+      plannerCalendarSummaryLabel.textContent = total
+        ? `${total} compromisso${total === 1 ? '' : 's'} ${day}`
+        : `Sem compromisso ${day}`;
       if (plannerCalendarSummaryAction) {
         plannerCalendarSummaryAction.textContent = root.classList.contains('is-calendar-expanded') ? 'Fechar calendário' : 'Ver calendário';
       }
-    };
-
-    const syncCalendarPresentation = () => {
-      if (mobileCalendarQuery.matches) {
-        if (!root.dataset.calendarMobileReady) {
-          setCalendarExpanded(false);
-          root.dataset.calendarMobileReady = 'true';
-        }
-      } else {
-        setCalendarExpanded(true);
-        delete root.dataset.calendarMobileReady;
-      }
-      syncCalendarSummary();
     };
 
     const renderPlannerCalendar = () => {
@@ -388,7 +347,7 @@
         const hasEvents = eventsByDaté.has(isoDaté);
         const active = isoDaté === currentPlannerDaté;
         cells.push(
-          `<button class="orders-planner__day${hasEvents ? ' has-events' : ''}${active ? ' is-active' : ''}" type="button" data-orders-day="${isoDaté}">${day}</button>`
+          `<button class="orders-planner__day${hasEvents ? ' has-events' : ''}${active ? ' is-active' : ''}" type="button" data-orders-day="${isoDaté}" aria-pressed="${active}"${isoDaté === plannerLocalDateKey(new Date()) ? ' aria-current="date"' : ''} aria-label="${day}${hasEvents ? ', ' + getPlannerVisibleEventsCount(isoDaté) + ' compromisso(s)' : ''}">${day}</button>`
         );
       }
 
@@ -406,7 +365,6 @@
           if (!daté) return;
           currentPlannerDaté = daté;
           syncPlannerDay(daté);
-          renderPlannerCalendar();
         });
       });
       updatéPlannerMonthLabel();
@@ -428,7 +386,9 @@
       if (!planner) return;
 
       plannerDayButtons.forEach((button) => {
-        button.classList.toggle('is-active', button.dataset.ordersDay === daté);
+        const selected = button.dataset.ordersDay === daté;
+        button.classList.toggle('is-active', selected);
+        button.setAttribute('aria-pressed', String(selected));
       });
 
       let visibleEvents = 0;
@@ -442,34 +402,37 @@
       if (plannerAgendaSubtitle) {
         plannerAgendaSubtitle.textContent = visibleEvents
           ? `${visibleEvents} compromisso${visibleEvents > 1 ? 's' : ''} no dia`
-          : 'Sem compromissos marcados para este dia';
+          : '';
+        plannerAgendaSubtitle.hidden = visibleEvents === 0;
       }
-      if (plannerAgendaEmpty) plannerAgendaEmpty.hidden = visibleEvents !== 0;
+      if (plannerAgenda) plannerAgenda.hidden = visibleEvents === 0;
       syncCalendarSummary();
     };
 
     const mobileSearchQuery = window.matchMedia('(max-width: 640px)');
-    const mobileHeaderSearchQuery = window.matchMedia('(max-width: 560px)');
     const ordersHeader = document.querySelector('.app-header--orders');
     const headerSearchTrigger = ordersHeader?.querySelector('[data-orders-header-search-open]');
     const headerSearchForm = ordersHeader?.querySelector('[data-orders-header-search]');
     const headerSearchInput = headerSearchForm?.querySelector('.home-side-meta__search-input');
     const headerSearchClose = headerSearchForm?.querySelector('[data-orders-header-search-close]');
 
+    // A lupa do topo abre um campo que filtra a própria lista.
     const setHeaderSearchExpanded = (expanded) => {
-      const shouldExpand = Boolean(expanded && mobileHeaderSearchQuery.matches);
-      if (shouldExpand) document.body.setAttribute('data-orders-header-search-expanded', 'true');
-      else document.body.removeAttribute('data-orders-header-search-expanded');
-      if (headerSearchTrigger) headerSearchTrigger.setAttribute('aria-expanded', shouldExpand ? 'true' : 'false');
-      if (shouldExpand) {
-        window.setTimeout(() => headerSearchInput?.focus(), 0);
-      } else {
-        headerSearchInput?.blur();
-      }
+      // As mesmas classes que o cabeçalho padrão usa para abrir o campo.
+      headerSearchForm?.classList.toggle('is-expanded', expanded);
+      headerSearchTrigger?.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      if (expanded) window.setTimeout(() => headerSearchInput?.focus(), 0);
+      else headerSearchInput?.blur();
     };
 
-    const closeHeaderSearch = ({ clear = false } = {}) => {
-      if (clear && headerSearchInput) headerSearchInput.value = '';
+    const filterFromHeader = () => {
+      if (searchInput) searchInput.value = headerSearchInput?.value || '';
+      applyFilters();
+    };
+
+    const closeHeaderSearch = () => {
+      if (headerSearchInput) headerSearchInput.value = '';
+      filterFromHeader();
       setHeaderSearchExpanded(false);
     };
 
@@ -502,22 +465,10 @@
 
     filterButtons.forEach((button) => {
       button.addEventListener('click', () => {
-        filterButtons.forEach((item) => item.classList.remove('is-active'));
-        button.classList.add('is-active');
         root.dataset.activeFilter = button.dataset.filter || 'all';
+        filterButtons.forEach((item) => item.classList.toggle('is-active', item.dataset.filter === root.dataset.activeFilter));
+        syncQuickFilters();
         applyFilters();
-        syncHeaderControls();
-      });
-    });
-
-    filterToggles.forEach((toggle) => {
-      toggle.addEventListener('click', (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        const willOpen = !popover || popover.hidden;
-        closePopover();
-        closeSelectPanel();
-        if (willOpen) openPopover();
       });
     });
 
@@ -535,17 +486,10 @@
         if (!clickedInsideHeaderSearch && !(headerSearchInput?.value || '').trim()) closeHeaderSearch();
       }
 
-      if (popover && !popover.hidden) {
-        const clickedFilterToggle = target.closest('[data-orders-filter-toggle], [data-shell-filter]');
-        if (!popover.contains(target) && !clickedFilterToggle) {
-          closePopover();
-        }
-      }
-
-      if (selectPanel && !selectPanel.hidden) {
-        const clickedInsideSelect = target.closest('[data-orders-select-panel]');
+      if (selectionBar && !selectionBar.hidden) {
+        const clickedInsideSelect = target.closest('[data-orders-selection-bar]');
         const clickedSelectToggle = target.closest('[data-orders-select-toggle], [data-shell-select]');
-        if (!clickedInsideSelect && !clickedSelectToggle) {
+        if (!clickedInsideSelect && !clickedSelectToggle && !target.closest(".orders-list .order-card")) {
           selecting = false;
           syncSelectState();
         }
@@ -557,11 +501,6 @@
         }
       }
     });
-
-    clearFilterButtons.forEach((clearFilterButton) => clearFilterButton.addEventListener('click', () => {
-      const allButton = filterButtons.find((button) => button.dataset.filter === 'all');
-      allButton?.click();
-    }));
 
     resetEmptyButton?.addEventListener('click', () => {
       if (searchInput) searchInput.value = '';
@@ -602,7 +541,6 @@
     });
 
     headerSearchTrigger?.addEventListener('click', (event) => {
-      if (!mobileHeaderSearchQuery.matches) return;
       event.preventDefault();
       event.stopPropagation();
       setHeaderSearchExpanded(true);
@@ -614,22 +552,13 @@
       closeHeaderSearch();
     });
 
-    headerSearchForm?.addEventListener('submit', (event) => {
-      if (!mobileHeaderSearchQuery.matches) return;
-      if (!document.body.hasAttribute('data-orders-header-search-expanded')) {
-        event.preventDefault();
-        setHeaderSearchExpanded(true);
-      }
-    });
+    headerSearchInput?.addEventListener('input', filterFromHeader);
+    headerSearchForm?.addEventListener('submit', (event) => event.preventDefault());
 
     headerSearchForm?.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape') return;
       event.preventDefault();
       closeHeaderSearch();
-    });
-
-    mobileHeaderSearchQuery.addEventListener?.('change', (event) => {
-      if (!event.matches) closeHeaderSearch();
     });
 
     let selecting = false;
@@ -663,24 +592,22 @@
 
       const selected = selectedCards();
       const count = selected.length;
-      if (selectSummary) selectSummary.textContent = `${count} selecionado${count === 1 ? '' : 's'}`;
-      if (openSelectedButton) openSelectedButton.disabled = count === 0;
-      if (openChatSelectedButton) openChatSelectedButton.disabled = count === 0;
-      if (clearSelectedButton) clearSelectedButton.disabled = count === 0;
+      const visible = refreshCards().filter((card) => !card.hidden).length;
+      if (selectSummary) selectSummary.textContent = count ? `${count} selecionado${count === 1 ? '' : 's'}` : 'Toque nos pedidos';
+      if (selectAllButton) selectAllButton.hidden = count >= visible;
+      if (openSelectedButton) openSelectedButton.hidden = count !== 1;
+      if (openChatSelectedButton) openChatSelectedButton.hidden = count !== 1;
+      if (removeSelectedButton) removeSelectedButton.hidden = count === 0 || !selected.every((card) => card.querySelector('[data-order-remove]'));
     };
 
     const closeSelectPanel = () => {
-      if (selectPanel) selectPanel.hidden = true;
+      if (selectionBar) selectionBar.hidden = true;
       selectToggles.forEach((toggle) => toggle.setAttribute('aria-expanded', 'false'));
-      syncHeaderControls();
     };
 
     const openSelectPanel = () => {
-      if (headerControls) headerControls.hidden = false;
-      if (selectPanel) selectPanel.hidden = false;
+      if (selectionBar) selectionBar.hidden = false;
       selectToggles.forEach((toggle) => toggle.setAttribute('aria-expanded', 'true'));
-      closePopover();
-      syncHeaderControls();
     };
 
     const syncSelectState = () => {
@@ -708,45 +635,34 @@
           selectButton.setAttribute('aria-pressed', card.classList.contains('is-selected') ? 'true' : 'false');
         }
 
-        if (!card.querySelector('.order-card__context-actions')) {
+        // O menu existe só quando o pedido tem ações secundárias (comprovante, cancelar, relatar).
+        const secondary = card.querySelector('.order-card__support-actions');
+        if (secondary) {
           const actions = document.createElement('div');
-          actions.className = 'order-card__context-actions';
-          actions.innerHTML = `
-            <button class="order-card__context-button doke-btn doke-btn--ghost" type="button" data-context-action="select">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 12 3 3 7-7"></path><rect x="4" y="4" width="16" height="16" rx="3"></rect></svg>
-              <span>Selecionar</span>
-            </button>
-            <button class="order-card__context-button order-card__context-button--danger doke-btn doke-btn--danger" type="button" data-context-action="delete"${card.dataset.status !== 'completed' ? ' disabled' : ''}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5h6"></path><path d="M5.5 7.5h13"></path><path d="M8 7.5v11"></path><path d="M16 7.5v11"></path><path d="M6.5 7.5 7 19a2 2 0 0 0 2 1.9h6a2 2 0 0 0 2-1.9l.5-11.5"></path></svg>
-              <span>Apagar</span>
-            </button>
-          `;
-          card.appendChild(actions);
+          actions.className = 'order-card__context-actions doke-menu-surface';
+          for (const action of [...secondary.children]) {
+            action.classList.add('order-card__context-button', 'doke-chat-menu__item');
+            actions.appendChild(action);
+          }
+          secondary.remove();
+          const menu = document.createElement('div');
+          menu.className = 'order-card__more';
 
-          actions.querySelector('[data-context-action="select"]')?.addEventListener('click', (event) => {
-            event.preventDefault();
+          const toggle = document.createElement('button');
+          toggle.type = 'button';
+          toggle.className = 'order-card__context-toggle doke-icon-btn doke-icon-btn--flat';
+          toggle.dataset.orderContextToggle = '';
+          toggle.setAttribute('aria-label', 'Mais ações do pedido');
+          toggle.setAttribute('aria-expanded', 'false');
+          toggle.textContent = '⋯';
+          toggle.addEventListener('click', (event) => {
             event.stopPropagation();
-            selecting = true;
-            syncSelectState();
-            toggleCardSelected(card);
-            if (!refreshCards().some((item) => item.classList.contains('is-selected'))) {
-              selecting = false;
-              syncSelectState();
-            }
-            syncSelectedActions();
-            closeContextMenu();
+            if (card.classList.contains('is-context-open')) closeContextMenu();
+            else openContextMenu(card);
           });
+          menu.append(toggle, actions);
+          (card.querySelector('.order-card__top') || card).appendChild(menu);
 
-          actions.querySelector('[data-context-action="delete"]')?.addEventListener('click', (event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            if (card.dataset.status !== 'completed') return;
-            card.remove();
-            recountCards();
-            syncStats();
-            applyFilters();
-            closeContextMenu();
-          });
         }
 
         if (card.dataset.ordersCardBound === 'true') return;
@@ -762,19 +678,33 @@
         });
 
         card.addEventListener('keydown', (event) => {
-          if (!selecting || (event.key !== ' ' && event.key !== 'Enter')) return;
+          if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
+            event.preventDefault();
+            openContextMenu(card);
+            return;
+          }
+          if (event.target !== card || !selecting || (event.key !== ' ' && event.key !== 'Enter')) return;
           event.preventDefault();
           toggleCardSelected(card);
           syncSelectedActions();
         });
 
+        // Botão direito do mouse seleciona; o toque longo continua abrindo o menu do pedido.
         card.addEventListener('contextmenu', (event) => {
           event.preventDefault();
-          openContextMenu(card);
+          if (pointerKind !== 'mouse') {
+            openContextMenu(card);
+            return;
+          }
+          closeContextMenu();
+          toggleCardSelected(card);
+          selecting = refreshCards().some((item) => item.classList.contains('is-selected'));
+          syncSelectState();
         });
 
         card.addEventListener('pointerdown', (event) => {
-          if (event.pointerType === 'mouse' && event.button !== 0) return;
+          pointerKind = event.pointerType;
+          if (event.pointerType === 'mouse') return;
           longPressTimer = window.setTimeout(() => {
             openContextMenu(card);
           }, 450);
@@ -803,8 +733,7 @@
       toggle.addEventListener('click', (event) => {
         event.preventDefault();
         event.stopPropagation();
-        const willOpen = !selectPanel || selectPanel.hidden;
-        closePopover();
+        const willOpen = !selectionBar || selectionBar.hidden;
         selecting = willOpen;
         syncSelectState();
       });
@@ -845,7 +774,6 @@
       button.addEventListener('click', (event) => {
         event.preventDefault();
         event.stopPropagation();
-        closePopover();
         selecting = false;
         syncSelectState();
       });
@@ -853,7 +781,6 @@
 
     const toggleAgenda = () => {
       const expanded = root.classList.contains('is-agenda-collapsed');
-      closePopover();
       selecting = false;
       syncSelectState();
       setAgendaExpanded(expanded);
@@ -873,37 +800,27 @@
     };
 
     plannerCalendarSummary?.addEventListener('click', () => {
-      if (!mobileCalendarQuery.matches) return;
       setCalendarExpanded(!root.classList.contains('is-calendar-expanded'));
     });
 
-    root.querySelectorAll('[data-orders-select-mode]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const mode = button.dataset.ordersSelectMode;
-        selecting = true;
-        syncSelectState();
-        clearSelectedCards();
-        if (mode === 'all') {
-          refreshCards().filter((card) => !card.hidden).forEach((card) => setCardSelected(card, true));
-        }
-        syncSelectedActions();
-        syncHeaderControls();
-      });
-    });
-
-    clearSelectedButton?.addEventListener('click', () => {
-      clearSelectedCards();
+    selectAllButton?.addEventListener('click', () => {
+      refreshCards().filter((card) => !card.hidden).forEach((card) => setCardSelected(card, true));
       syncSelectedActions();
     });
 
     openSelectedButton?.addEventListener('click', () => {
-      const card = selectedCards()[0];
+      const selected = selectedCards();
+      const card = selected.length === 1 ? selected[0] : null;
       if (!card) return;
-      openPanel('details', card);
+      // A mesma janela de detalhes do cartão; a seleção sai antes.
+      selecting = false;
+      syncSelectState();
+      window.DokeOrders?.details?.open(card.querySelector('[data-order-open="details"]') || card);
     });
 
     openChatSelectedButton?.addEventListener('click', () => {
-      const card = selectedCards()[0];
+      const selected = selectedCards();
+      const card = selected.length === 1 ? selected[0] : null;
       if (!card) return;
       openPanel('chat', card);
     });
@@ -974,22 +891,12 @@
       });
     });
 
-    const handleCalendarQueryChange = () => {
-      syncCalendarPresentation();
-    };
-
-    if (typeof mobileCalendarQuery.addEventListener === 'function') {
-      mobileCalendarQuery.addEventListener('change', handleCalendarQueryChange);
-    } else if (typeof mobileCalendarQuery.addListener === 'function') {
-      mobileCalendarQuery.addListener(handleCalendarQueryChange);
-    }
 
 
     root.dataset.activeFilter = 'all';
     syncSelectState();
     setAgendaExpanded(true);
     refreshOrdersSurface();
-    syncHeaderControls();
     hydration?.mark('dom');
     const lifecycleController = new AbortController();
     const lifecycleSignal = lifecycleController.signal;
@@ -1010,7 +917,7 @@
     const hydrateAuthenticatedOrders = () => {
       const access = window.Doke?.services?.accountAccess;
       if (!access?.guardPage) {
-        const error = new Error('A autoridade de acesso da conta não está disponível.');
+        const error = new Error('Não foi possível confirmar seu acesso. Recarregue a página e tente de novo.');
         hydration?.error(error, { source: 'orders-account-guard' });
         return Promise.reject(error);
       }
@@ -1025,10 +932,12 @@
         refreshOrdersSurface();
         const hydrateLocalOrders = window.DokeHydrateLocalOrders;
         if (typeof hydrateLocalOrders !== 'function') {
-          throw new Error('O renderer canônico de pedidos não está disponível.');
+          throw new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.');
         }
         return Promise.resolve(hydrateLocalOrders({ force: true, accessGranted: true })).then(() => {
-          hydration?.mark('local-orders');
+          // A render superseded by a newer session event resolves without drawing
+          // the list; marking it would show the empty state before the orders.
+          if (root.querySelector('.orders-list')?.dataset.localOrdersRendered === 'true') hydration?.mark('local-orders');
           refreshOrdersSurface();
           return result;
         });
@@ -1049,6 +958,14 @@
       if (event.detail?.page !== 'pedidos') return;
       refreshOrdersSurface();
     }, { signal: lifecycleSignal });
+    document.addEventListener('doke:orders-authority-reset', () => {
+      if (!root.isConnected || lifecycleSignal.aborted) return;
+      closePanels();
+      closeSelectPanel();
+      selecting = false;
+      syncSelectState();
+      refreshOrdersSurface();
+    }, { signal: lifecycleSignal });
     document.addEventListener('doke:orders-list-hydrated', markOrdersHydrationLocal, { signal: lifecycleSignal });
     document.addEventListener('doke:orders-list-error', markOrdersHydrationError, { signal: lifecycleSignal });
     document.addEventListener('doke:route-leaving', (event) => {
@@ -1058,10 +975,9 @@
       }
     }, { signal: lifecycleSignal });
     if (planner) {
-      syncPlannerFirstPaintState();
       renderPlannerCalendar();
       syncPlannerDay(currentPlannerDaté);
-      syncCalendarPresentation();
+      setCalendarExpanded(false);
     }
 
     document.addEventListener('click', (event) => {
@@ -1072,10 +988,13 @@
 
     document.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape') return;
-      closeContextMenu();
+      if (root.querySelector('.order-card.is-context-open')) {
+        event.preventDefault();
+        closeContextMenu({ restoreFocus: true });
+        return;
+      }
       selecting = false;
       syncSelectState();
-      closePopover();
     });
 
     return accessTask;

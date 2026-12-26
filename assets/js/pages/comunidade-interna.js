@@ -549,15 +549,7 @@
       extractPeopleFromPayload(payload, addCandidate);
     });
 
-    var membersList = Array.prototype.slice.call(unique.values());
-    if (!membersList.length && currentIsOwner) {
-      var ownerFallback = normalizeCommunityMember(Object.assign({}, currentProfile, {
-        role: 'owner',
-        source: 'account'
-      }));
-      if (ownerFallback) membersList.push(ownerFallback);
-    }
-    return membersList;
+    return Array.from(unique.values());
   }
 
   function normalizeIdentityKey(value) {
@@ -651,7 +643,7 @@
     var title = String(raw.title || raw.name || '').trim();
     var id = String(raw.id || raw.community || raw.communityId || '').trim();
     if (!title && id) title = id.replace(/[-_]+/g, ' ').replace(/\b\w/g, function (letter) { return letter.toUpperCase(); });
-    if (!title) title = 'Comunidade Doke';
+    if (!title) title = 'Comunidade Kontrat';
     return {
       id: id || slugifyCommunity(title),
       title: title,
@@ -695,7 +687,7 @@
       link.setAttribute('aria-label', 'Voltar para comunidades');
     });
 
-    if (document.title) document.title = 'Doke | ' + context.title;
+    if (document.title) document.title = 'Kontrat | ' + context.title;
 
     try {
       window.localStorage && window.localStorage.setItem(COMMUNITY_SELECTION_STORAGE_KEY, JSON.stringify({
@@ -729,19 +721,12 @@
   var roomPending = document.querySelector('[data-community-room-pending]');
   var roomPendingTitle = document.querySelector('[data-community-room-pending-title]');
   var roomPendingMessage = document.querySelector('[data-community-room-pending-message]');
-  var visualHydration = window.Doke && window.Doke.communityTransition && window.Doke.communityTransition.createVisualHydration
-    ? window.Doke.communityTransition.createVisualHydration({
-      body: document.body,
-      preloader: documentPreloader,
-      skeleton: null,
-      isTransition: Boolean(incomingCommunityTransition)
-    })
-    : null;
-  if (visualHydration) visualHydration.start();
+  var roomPreparation = document.querySelector('[data-community-room-preparation]');
 
   function setCommunityRoomPending(state) {
     var visible = state === 'checking' || state === 'preparing' || state === 'redirecting';
     if (roomPending) roomPending.hidden = !visible;
+    if (roomPreparation) roomPreparation.hidden = state !== 'preparing' || root.dataset.communityAccessState !== 'allowed';
     if (roomPendingTitle) roomPendingTitle.textContent = state === 'preparing' ? 'Preparando a sala da comunidade' : state === 'redirecting' ? 'Redirecionando com segurança' : 'Validando acesso à comunidade';
     if (roomPendingMessage) roomPendingMessage.textContent = state === 'preparing' ? 'Acesso confirmado. Restaurando canais, mensagens e preferências.' : state === 'redirecting' ? 'Sua participação não permite abrir esta sala.' : 'Confirmando sua sessão e participação nesta comunidade.';
   }
@@ -756,15 +741,13 @@
 
   function setCommunityRoomPageState(state) {
     var nextState = state === 'error' ? 'error' : state === 'hydrated' ? 'hydrated' : 'loading';
-    if (nextState === 'loading') {
-      applyCommunityRoomPageState(nextState);
-      return;
-    }
-    if (visualHydration) {
-      visualHydration.complete(function () {
-        applyCommunityRoomPageState(nextState);
-      });
-      return;
+    if (!root.isConnected || document.querySelector('[data-community-room]') !== root) return;
+    if (nextState !== 'loading') {
+      if (roomPreparation) roomPreparation.hidden = true;
+      if (documentPreloader) {
+        documentPreloader.hidden = true;
+        documentPreloader.setAttribute('aria-hidden', 'true');
+      }
     }
     applyCommunityRoomPageState(nextState);
   }
@@ -1236,6 +1219,7 @@
     if (root.dataset.communityRedirecting === 'true') return;
     root.dataset.communityRedirecting = 'true';
     root.hidden = true;
+    setCommunityRoomPending('redirecting');
     setCommunityRoomPageState('loading');
     writeCommunityAccessDebug('room-access-redirect', record, decision);
     var params = new URLSearchParams();
@@ -1319,7 +1303,7 @@
     if (!nextRecord) return null;
     var context = currentCommunityContext || getCommunityContextFromLocation();
     var id = String(nextRecord.id || context.id || slugifyCommunity(nextRecord.title || context.title)).trim();
-    var title = String(nextRecord.title || nextRecord.name || context.title || 'Comunidade Doke').trim();
+    var title = String(nextRecord.title || nextRecord.name || context.title || 'Comunidade Kontrat').trim();
     var communities = readLocalCommunities();
     var index = communities.findIndex(function (item) {
       return String(item.id || item.community || '').trim() === id;
@@ -1674,10 +1658,6 @@
     var empty = document.createElement('article');
     empty.className = 'community-room-panel-empty doke-empty-state';
     empty.dataset.communityPanelEmpty = 'true';
-    var icon = document.createElement('span');
-    icon.className = 'community-room-panel-empty__icon';
-    icon.setAttribute('aria-hidden', 'true');
-    icon.textContent = '+';
     var content = document.createElement('div');
     content.className = 'community-room-panel-empty__content';
     var strong = document.createElement('strong');
@@ -1685,7 +1665,7 @@
     var paragraph = document.createElement('p');
     paragraph.textContent = copy;
     content.append(strong, paragraph);
-    empty.append(icon, content);
+    empty.appendChild(content);
     return empty;
   }
 
@@ -1694,13 +1674,33 @@
     empty.className = 'community-room-thread-empty doke-empty-state';
     empty.dataset.communityThreadEmpty = 'true';
     var badge = document.createElement('span');
-    badge.className = 'messages-thread-empty__badge';
-    badge.textContent = currentChannelName || 'Comunidade';
+    badge.className = 'messages-thread-empty__badge community-room-welcome-icon';
+    badge.setAttribute('aria-hidden', 'true');
+    badge.textContent = '#';
     var title = document.createElement('h3');
-    title.textContent = 'Nenhuma mensagem ainda';
+    title.textContent = 'Bem-vindo a ' + (currentChannelName || 'Comunidade');
     var copy = document.createElement('p');
-    copy.textContent = 'Comece a conversa desta comunidade.';
-    empty.append(badge, title, copy);
+    copy.textContent = 'Nenhuma mensagem ainda.';
+    var actions = document.createElement('div');
+    actions.className = 'community-room-starter-actions';
+    actions.dataset.communityStarterActions = '';
+    actions.hidden = true;
+    ['Olá, pessoal!', 'Tenho uma pergunta.'].forEach(function (text, index) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'doke-btn doke-btn--ghost doke-btn--sm';
+      button.textContent = index === 0 ? 'Dizer olá' : 'Fazer uma pergunta';
+      button.addEventListener('click', function () {
+        if (!composerInput || composerInput.disabled || composer?.dataset.channelReadOnly !== 'false') return;
+        if (!composerInput.value.trim()) {
+          composerInput.value = text;
+          composerInput.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        composerInput.focus();
+      });
+      actions.appendChild(button);
+    });
+    empty.append(badge, title, copy, actions);
     return empty;
   }
 
@@ -2926,7 +2926,7 @@
 
   function applySavedCommunityRecord(record) {
     if (!record) return;
-    var nextTitle = String(record.title || record.name || currentChannelName || 'Comunidade Doke').trim();
+    var nextTitle = String(record.title || record.name || currentChannelName || 'Comunidade Kontrat').trim();
     currentChannelName = nextTitle;
     root.dataset.communityTitle = nextTitle;
     if (channelTitle) channelTitle.textContent = nextTitle;
@@ -2944,7 +2944,7 @@
     } catch (error) {}
     applyCommunityTheme(record.color || '#168f7d');
     updateCoverPreview(record.cover || manageCoverState);
-    if (document.title) document.title = 'Doke | ' + nextTitle;
+    if (document.title) document.title = 'Kontrat | ' + nextTitle;
   }
 
   function renderRoles(recordOverride) {
@@ -3122,11 +3122,12 @@
       composerInput.disabled = !allowed;
       composerInput.placeholder = onboardingBlocked ? 'Aceite as regras para enviar mensagens' : (disciplineState
         ? (disciplineState.type === 'mute' ? 'Você está silenciado temporariamente' : 'Seu envio está temporariamente restrito')
-        : (allowed ? 'Digite sua mensagem...' : 'Este canal é somente leitura'));
+        : (allowed ? (window.innerWidth <= 760 ? 'Mensagem...' : 'Digite sua mensagem...') : 'Este canal é somente leitura'));
     }
     [attachButton, audioButton].forEach(function (button) { if (button) button.disabled = !allowed; });
     if (sendButton) sendButton.disabled = !allowed || (composerInput && !composerInput.value.trim() && !selectedAttachment && !hasActiveAudioDraft());
     if (composer) composer.dataset.channelReadOnly = String(!allowed);
+    root.querySelectorAll('[data-community-starter-actions]').forEach(function (actions) { actions.hidden = !allowed; });
   }
 
   function getMemberAccountKey(member) {
@@ -3149,7 +3150,7 @@
   async function notifyAnnouncementChannel(messageRecord, channel) {
     if (!messageRecord || !channel || channel.type !== 'announcements') return;
     var currentKey = getCurrentAccountKey();
-    var communityTitle = String(messageRecord.communityTitle || root.dataset.communityTitle || 'Comunidade Doke');
+    var communityTitle = String(messageRecord.communityTitle || root.dataset.communityTitle || 'Comunidade Kontrat');
     var members = getCommunityMembers();
     await Promise.all(members.filter(function (member) {
       var accountKey = getMemberAccountKey(member);
@@ -3345,7 +3346,7 @@
 
   function updateComposerDraftState() {
     if (!composer) return;
-    var hasVisibleDraft = [audioDraft, attachmentDraft].some(function (item) {
+    var hasVisibleDraft = [replyPreview, audioDraft, attachmentDraft].some(function (item) {
       return item && !item.hidden;
     });
     composer.classList.toggle('has-composer-draft', hasVisibleDraft);
@@ -3618,7 +3619,7 @@
   async function notifyMessageMentions(messageRecord, channel) {
     if (!messageRecord || !channel || !Array.isArray(messageRecord.mentions) || !messageRecord.mentions.length) return;
     var recipients = getMentionRecipients(messageRecord, channel);
-    var communityTitle = String(messageRecord.communityTitle || root.dataset.communityTitle || 'Comunidade Doke');
+    var communityTitle = String(messageRecord.communityTitle || root.dataset.communityTitle || 'Comunidade Kontrat');
     await Promise.all(recipients.map(function (member) {
       var accountKey = getMemberAccountKey(member);
       return createCommunityNotification({
@@ -3676,7 +3677,7 @@
       operationId: operationId,
       schemaVersion: 2,
       communityId: getCurrentCommunityId(),
-      communityTitle: root.dataset.communityTitle || (currentCommunityContext && currentCommunityContext.title) || 'Comunidade Doke',
+      communityTitle: root.dataset.communityTitle || (currentCommunityContext && currentCommunityContext.title) || 'Comunidade Kontrat',
       channelId: currentChannelId || 'geral',
       channelName: currentChannelName || 'Comunidade',
       type: type,
@@ -4078,6 +4079,7 @@ function clearRenderedLocalMessages() {
     });
     if (!records.length) {
       messageList.appendChild(createThreadEmptyState());
+      syncChannelComposerAccess();
     }
     updateRoomStats();
     focusRequestedMessage();
@@ -4382,12 +4384,23 @@ function clearRenderedLocalMessages() {
     bubble.appendChild(footer);
   }
 
+  // A mensagem respondida fica marcada na conversa enquanto a resposta está pendente.
+  function markReplyTarget() {
+    if (!messageList) return;
+    Array.prototype.forEach.call(messageList.querySelectorAll('.message-row.is-reply-target'), function (row) { row.classList.remove('is-reply-target'); });
+    if (!pendingReply || !pendingReply.id) return;
+    var row = messageList.querySelector('[data-community-message-id="' + CSS.escape(pendingReply.id) + '"]');
+    if (row) row.classList.add('is-reply-target');
+  }
+
   function setPendingReply(record) {
     pendingReply = record ? { id: record.id, author: record.author || 'Membro', preview: getMessageCompactPreview(record) } : null;
     if (!replyPreview) return;
     replyPreview.hidden = !pendingReply;
-    if (replyAuthor) replyAuthor.textContent = pendingReply ? pendingReply.author : '';
+    if (replyAuthor) replyAuthor.textContent = pendingReply ? 'Respondendo a ' + pendingReply.author : 'Respondendo';
     if (replyText) replyText.textContent = pendingReply ? pendingReply.preview : '';
+    markReplyTarget();
+    updateComposerDraftState();
     if (pendingReply && composerInput) composerInput.focus();
   }
 
@@ -5860,7 +5873,7 @@ function clearRenderedLocalMessages() {
       event.preventDefault();
       if (!canCommunity('editCommunity')) return;
       var record = ensureCurrentCommunityRecord() || {};
-      var title = String(manageName && manageName.value || record.title || currentChannelName || 'Comunidade Doke').trim();
+      var title = String(manageName && manageName.value || record.title || currentChannelName || 'Comunidade Kontrat').trim();
       if (!title) {
         setPanelFeedback(manageFeedback, 'Informe um nome válido para a comunidade.');
         return;
@@ -6335,8 +6348,6 @@ function clearRenderedLocalMessages() {
 
   if (composerInput) {
     composerInput.addEventListener('input', function () {
-      composerInput.style.height = 'auto';
-      composerInput.style.height = Math.min(composerInput.scrollHeight, 116) + 'px';
       updateSendState();
       renderMentionPicker();
     });

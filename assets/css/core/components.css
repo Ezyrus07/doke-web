@@ -1,33 +1,31 @@
 /* Core UI manifest
    Shared, legacy-safe UI primitives still required globally.
    New feature-specific components should live in assets/css/components/. */
-@import url("./ui/patterns.css?v=20260426-core-ui-v13");
-@import url("./ui/global-components.css?v=20260426-core-ui-v13");
+@import url("./ui/patterns.css?v=20261213-no-hover-shadow-v1");
+@import url("./ui/global-components.css?v=20261225-digitar-v4");
 
-@import url("../components/buttons.css?v=20260715-control-elevation-scope-v1");
-@import url("../components/forms/form-controls.css?v=20260715-control-elevation-scope-v1");
-@import url("../components/search/search-field.css?v=20260715-control-elevation-scope-v1");
+@import url("../components/buttons.css?v=20261225-padrao-v2");
+@import url("../components/forms/form-controls.css?v=20261219-foco-v1");
+@import url("../components/search/search-field.css?v=20261213-limpar-busca-v1");
 @import url("../components/sections/section-header.css?v=20260511-global-cycle-13");
-@import url("../components/sections/section-header-canonical-contract.css?v=20260525-section-header-contract-v1");
-@import url("../components/layout/overflow-text-clipping-contract.css?v=20260525-overflow-text-clipping-contract-v1");
+@import url("../components/sections/section-header-canonical-contract.css?v=20261210-a6edfc669253");
+@import url("../components/layout/overflow-text-clipping-contract.css?v=20261217-card-limpo-v1");
 @import url("../components/status/chips-badges.css?v=20260715-control-elevation-scope-v1");
 @import url("../components/rating/rating.css?v=20260511-global-cycle-14");
-@import url("../components/identity/avatar.css?v=20260511-global-cycle-14");
-@import url("../components/cards/ad-card.css?v=20260718-seller-identity-v1");
-@import url("../components/cards/service-card.css?v=20260609-workers-mobile-v3");
-@import url("../components/cards/worker-card.css?v=20260609-workers-mobile-v3");
-@import url("../components/cards/publication-card.css?v=20260716-actions-divider-clean-v1");
-@import url("../components/cards/marketplace-card-contract.css?v=20260609-workers-mobile-v3");
-@import url("../components/overlays/modal.css?v=20260715-modal-clean-lote2");
-@import url("../components/dropdowns/dropdown.css?v=20260715-borderless-components-v1");
+@import url("../components/identity/avatar.css?v=20261210-ab1aa7f271dc");
+@import url("../components/cards/ad-card.css?v=20261225-letras-v2");
+@import url("../components/cards/service-card.css?v=20261213-no-hover-shadow-v1");
+@import url("../components/cards/worker-card.css?v=20261224-imagens-v1");
+@import url("../components/cards/publication-card.css?v=20261213-no-hover-shadow-v1");
+@import url("../components/cards/marketplace-card-contract.css?v=20261217-card-limpo-v1");
+@import url("../components/overlays/modal.css?v=20261223-conversa-v1");
+@import url("../components/dropdowns/dropdown.css?v=20261205-overlay-system-v1");
 @import url("../components/tabs/tabs.css?v=20260715-control-elevation-scope-v1");
-@import url("../components/states/list-states.css?v=20260511-global-cycle-29");
-@import url("../components/states/empty-state-system.css?v=20260708-empty-state-system-v1");
-@import url("../components/states/component-loading-contract.css?v=20260719-full-home-feed-v1");
+@import url("../components/states/list-states.css?v=20261204-interface-state-v1");
+@import url("../components/states/empty-state-system.css?v=20261227-vazio-v1");
+@import url("../components/states/component-loading-contract.css?v=20261224-esqueleto-v1");
 @import url("../components/states/loading-indicator-contract.css?v=20260716-guarded-pending-v1");
 @import url("../components/feedback/submission-feedback.css?v=20260716-semantic-state-contract-v1");
-@import url("../components/feedback/notification-event-toast.css?v=20260716-semantic-state-contract-v1");
+@import url("../components/feedback/notification-event-toast.css?v=20261223-avisos-v2");
 @import url("../components/navigation/native-navigation-feedback.css?v=20260512-cycle149-native-navigation-feedback");
 @import url("../components/layout/marketplace-index-layout-contract.css?v=20260610-css-cleanup-stage21-retired-v1");
-
-@import url("../components/shell/sidebar-quick-panel.css?v=20260718-sidebar-borderless-v1");

@@ -1,14 +1,14 @@
 /* Doke Services Repository
    Responsibility: canonical persistence boundary for service listings.
-   Production path: Supabase (shared across users/devices).
-   Development fallback: localStorage, with best-effort remote synchronization. */
+   Real authority: Supabase catalog and versioned moderation.
+   Fixture compatibility: non-UUID services held only in runtime memory. */
 (function () {
   'use strict';
 
   var root = window;
   var Doke = root.Doke || (root.Doke = {});
   var repositories = Doke.repositories || (Doke.repositories = {});
-  var STORAGE_KEY = 'doke.services.local.v1';
+  var AUTHORITY = 'supabase-or-fixture-memory';
   var PROVIDER_ATTRIBUTE = 'data-doke-services-provider';
   var REMOTE_TABLE = 'services';
   var REMOTE_MEDIA_TABLE = 'service_media';
@@ -16,11 +16,15 @@
   var REMOTE_METRIC_EVENTS_TABLE = 'service_metric_events';
   var REMOTE_METRIC_TOTALS_VIEW = 'service_metric_totals';
   var REMOTE_VERSIONS_TABLE = 'service_versions';
-  var METRIC_VISITOR_STORAGE_KEY = 'doke.service-metrics.visitor.v1';
+  var METRIC_VISITOR_SESSION_KEY = 'doke.service-metrics.visitor.v1';
   var cache = null;
+  var readRevision = 0;
+  var readAuthority = null;
+  var readClient = null;
+  var remoteReadInFlight = null;
   var supabaseClient = null;
-  var supabaseClientAttempted = false;
   var lastRemoteError = null;
+  var fixtureServices = [];
 
   function clone(value) {
     if (value == null) return value;
@@ -63,9 +67,9 @@
 
   function warnRemote(error, context) {
     lastRemoteError = error || new Error('Falha desconhecida no catálogo remoto.');
-    setProviderState('local-fallback');
+    setProviderState('remote-unavailable');
     if (root.console && typeof root.console.warn === 'function') {
-      root.console.warn('[Doke services repository] Supabase indisponível em ' + context + '. Usando fallback local.', error);
+      root.console.warn('[Doke services repository] Supabase indisponível em ' + context + '. A operação falhou fechado.', error);
     }
   }
 
@@ -75,20 +79,15 @@
     var config = root.DOKE_SUPABASE_CONFIG || {};
     var sdk = root.supabase;
     if (!config.enabled || config.servicesEnabled === false || !config.url || !config.anonKey) {
-      supabaseClientAttempted = true;
-      setProviderState('local');
+      setProviderState('fixture-memory');
       return null;
     }
 
-    // The SDK is loaded asynchronously so a slow CDN can never hold the home
-    // skeleton hostage. Do not permanently lock the repository in local mode;
-    // retry after the SDK-ready lifecycle event.
     if (!sdk || typeof sdk.createClient !== 'function') {
-      setProviderState('local');
+      setProviderState('remote-loading');
       return null;
     }
-    if (supabaseClientAttempted) return supabaseClient;
-    supabaseClientAttempted = true;
+    if (supabaseClient) return supabaseClient;
 
     try {
       supabaseClient = root.DokeSupabase && typeof root.DokeSupabase.getClient === 'function'
@@ -102,22 +101,38 @@
     return supabaseClient;
   }
 
-  function readLocalServices() {
-    try {
-      var raw = root.localStorage.getItem(STORAGE_KEY);
-      var parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
-    } catch (error) {
-      return [];
-    }
+  function readFixtureServices() {
+    return fixtureServices.map(clone);
   }
 
-  function writeLocalServices(items) {
-    try {
-      root.localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.isArray(items) ? items : []));
-    } catch (error) {
-      // localStorage can be unavailable in restricted contexts; repository remains readable.
-    }
+  function writeFixtureServices(items) {
+    fixtureServices = (Array.isArray(items) ? items : []).map(clone);
+  }
+
+  function createAuthorityUnavailableError(context, cause) {
+    var error = new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.');
+    error.code = 'DOKE_SERVICE_AUTHORITY_UNAVAILABLE';
+    if (cause) error.cause = cause;
+    return error;
+  }
+
+  function createDirectMutationForbiddenError(context) {
+    var error = new Error('Mutação direta do catálogo bloqueada em ' + context + '. Use a operação server-side correspondente.');
+    error.code = 'DOKE_SERVICE_DIRECT_MUTATION_FORBIDDEN';
+    return error;
+  }
+
+  function isRemoteSubject(service, user) {
+    service = service || {};
+    return [
+      user && user.id,
+      service.id,
+      service.remoteId,
+      service.remote_id,
+      service.ownerId,
+      service.professionalId,
+      service.providerId
+    ].map(normalizeText).filter(Boolean).some(isUuid);
   }
 
   function toPublicStatus(value) {
@@ -167,7 +182,7 @@
     }
   }
 
-  function canReadLocalService(service, user) {
+  function canReadFixtureService(service, user) {
     if (!service) return false;
     if (isPubliclyVisible(service)) return true;
     var userId = normalizeText(user && user.id);
@@ -178,16 +193,9 @@
       .indexOf(userId) !== -1;
   }
 
-  function resolveReadableLocalService(service, client) {
+  function resolveReadableFixtureService(service) {
     if (!service) return Promise.resolve(null);
-    var cachedUser = getCachedCurrentUser();
-    if (canReadLocalService(service, cachedUser)) return Promise.resolve(service);
-    if (!client) return Promise.resolve(null);
-    return getCurrentSupabaseUser(client).then(function (user) {
-      return canReadLocalService(service, user) ? service : null;
-    }).catch(function () {
-      return null;
-    });
+    return Promise.resolve(canReadFixtureService(service, getCachedCurrentUser()) ? service : null);
   }
 
   function toRemotePriceMode(value) {
@@ -219,9 +227,13 @@
     var id = normalizeText(service.id || service.externalId || service.external_id);
     var rawPublicStatus = toPublicStatus(service.status || 'draft');
     var moderationStatus = normalizeModerationStatus(service.moderationStatus || service.moderation_status, rawPublicStatus);
-    var localOnlyLegacy = !service.moderationStatus && !service.moderation_status && normalizeSearch(service.syncStatus) !== 'synced';
-    var publicStatus = localOnlyLegacy && rawPublicStatus === 'active' ? 'draft' : rawPublicStatus;
-    if (localOnlyLegacy && moderationStatus === 'published') moderationStatus = 'draft';
+    var fixtureOnly = normalizeSearch(service.syncStatus) === 'fixture-memory';
+    var publicStatus = fixtureOnly && rawPublicStatus === 'active' && !service.moderationStatus && !service.moderation_status
+      ? 'draft'
+      : rawPublicStatus;
+    if (fixtureOnly && moderationStatus === 'published' && !service.moderationStatus && !service.moderation_status) {
+      moderationStatus = 'draft';
+    }
     var quoteMode = normalizeSearch(service.quoteMode || service.quote_mode);
     if (['default', 'custom', 'disabled'].indexOf(quoteMode) === -1) {
       var templateQuestions = service.quoteTemplate && Array.isArray(service.quoteTemplate.questions)
@@ -252,10 +264,10 @@
       providerId: providerId,
       professionalId: providerId,
       professionalProfileId: professionalProfileId,
-      providerName: service.providerName || service.professionalName || 'Profissional Doke',
+      providerName: service.providerName || service.professionalName || 'Profissional Kontrat',
       providerHandle: service.providerHandle || service.providerUsername || service.professionalHandle || service.professionalUsername || service.handle || service.username || '',
       providerUsername: service.providerUsername || service.providerHandle || service.professionalUsername || service.professionalHandle || service.username || service.handle || '',
-      providerInitials: service.providerInitials || service.avatar || 'DK',
+      providerInitials: service.providerInitials || service.avatar || 'K',
       price: typeof price === 'number' ? price : service.priceValue || price,
       priceValue: service.priceValue || (typeof price === 'number' ? price : null),
       priceLabel: typeof priceLabel === 'string' ? priceLabel : service.priceLabel,
@@ -266,16 +278,6 @@
       keywords: Array.isArray(service.keywords) ? service.keywords : [],
       images: Array.isArray(service.images) ? service.images : (service.image ? [service.image] : [])
     });
-  }
-
-  function mergeById(primary, secondary) {
-    var map = Object.create(null);
-    (primary || []).concat(secondary || []).forEach(function (item) {
-      var normalized = normalizeService(item);
-      if (!normalized.id) return;
-      map[normalized.id] = Object.assign({}, map[normalized.id] || {}, normalized);
-    });
-    return Object.keys(map).map(function (id) { return map[id]; });
   }
 
   function serviceIdentifiers(service) {
@@ -352,18 +354,41 @@
     });
   }
 
+  // O anúncio só guarda o id do dono: o @usuário e a foto vêm do perfil público.
+  function attachProviders(client, services) {
+    var ids = Array.from(new Set(services.map(function (service) { return service.providerId; }).filter(isUuid)));
+    if (!ids.length) return Promise.resolve(services);
+    return Promise.resolve(client.from('user_profiles').select('user_id,username,avatar_url').in('user_id', ids))
+      .then(function (result) {
+        if (result.error) throw result.error;
+        var profiles = new Map((result.data || []).map(function (row) { return [row.user_id, row]; }));
+        return services.map(function (service) {
+          var profile = profiles.get(service.providerId);
+          return profile ? Object.assign({}, service, {
+            providerName: profile.username ? '@' + profile.username : service.providerName,
+            providerHandle: profile.username || '',
+            providerUsername: profile.username || '',
+            providerAvatar: profile.avatar_url || ''
+          }) : service;
+        });
+      })
+      // Sem o perfil, o anúncio continua aparecendo.
+      .catch(function (error) {
+        console.warn('[DokeServices:providers]', error);
+        return services;
+      });
+  }
+
   function fetchRemoteServices() {
     var client = getSupabaseClient();
-    if (!client) return Promise.reject(new Error('Supabase client unavailable.'));
+    if (!client) return Promise.reject(createAuthorityUnavailableError('leitura'));
 
     return Promise.resolve(client
       .from(REMOTE_TABLE)
       .select('*, service_media(id,url,thumbnail_url,alt_text,sort_order,media_type)'))
       .then(function (result) {
         if (result.error) throw result.error;
-        setProviderState('supabase');
-        lastRemoteError = null;
-        return (result.data || []).map(mapRemoteRow);
+        return attachProviders(client, (result.data || []).map(mapRemoteRow));
       });
   }
 
@@ -391,26 +416,26 @@
     }).then(function (row) {
       setProviderState('supabase');
       lastRemoteError = null;
-      return row ? mapRemoteRow(row) : null;
+      return row ? attachProviders(client, [mapRemoteRow(row)]).then(function (services) { return services[0]; }) : null;
     });
   }
 
-  function upsertLocal(service, syncStatus) {
+  function upsertFixture(service) {
     var normalized = normalizeService(Object.assign({}, service, {
-      syncStatus: syncStatus || service.syncStatus || 'local',
+      syncStatus: 'fixture-memory',
       updatedAt: service.updatedAt || new Date().toISOString()
     }));
-    var local = readLocalServices().filter(function (item) { return String(item.id) !== String(normalized.id); });
-    local.push(normalized);
-    writeLocalServices(local);
-    cache = null;
+    var fixtures = readFixtureServices().filter(function (item) { return String(item.id) !== String(normalized.id); });
+    fixtures.push(normalized);
+    writeFixtureServices(fixtures);
+    invalidateReadCache();
     return normalized;
   }
 
-  function removeLocal(serviceId) {
+  function removeFixture(serviceId) {
     var id = normalizeText(serviceId);
-    writeLocalServices(readLocalServices().filter(function (item) { return String(item.id) !== id; }));
-    cache = null;
+    writeFixtureServices(readFixtureServices().filter(function (item) { return String(item.id) !== id; }));
+    invalidateReadCache();
   }
 
   function sanitizeMetadata(service) {
@@ -462,7 +487,7 @@
           if (result.error) throw result.error;
           var publicResult = bucket.getPublicUrl(objectPath);
           var publicUrl = publicResult && publicResult.data && publicResult.data.publicUrl;
-          if (!publicUrl) throw new Error('Supabase Storage não retornou a URL pública da imagem.');
+          if (!publicUrl) throw new Error('Não foi possível enviar o arquivo agora. Recarregue a página e tente de novo.');
           uploaded.push(publicUrl);
           return uploaded;
         });
@@ -476,9 +501,9 @@
     return {
       external_id: normalized.id,
       professional_id: userId,
-      title: normalized.title || 'Serviço Doke',
+      title: normalized.title || 'Serviço Kontrat',
       slug: slugify(normalized.title) + (suffix ? '-' + suffix : ''),
-      description: normalized.fullDescription || normalized.description || normalized.shortDescription || normalized.title || 'Serviço publicado na Doke.',
+      description: normalized.fullDescription || normalized.description || normalized.shortDescription || normalized.title || 'Serviço publicado na Kontrat.',
       price_mode: toRemotePriceMode(normalized.priceMode || normalized.pricingMode || normalized.priceType),
       price_cents: toPriceCents(normalized),
       currency: normalized.currency || 'BRL',
@@ -501,7 +526,7 @@
           media_type: 'image',
           url: url,
           thumbnail_url: url,
-          alt_text: (service.title || 'Serviço Doke') + ' — imagem ' + (index + 1),
+          alt_text: (service.title || 'Serviço Kontrat') + ' — imagem ' + (index + 1),
           sort_order: index
         };
       });
@@ -509,41 +534,6 @@
     }).then(function (result) {
       if (result && result.error) throw result.error;
       return result && result.data || [];
-    });
-  }
-
-  function saveRemote(service) {
-    var client = getSupabaseClient();
-    if (!client) return Promise.reject(new Error('Supabase client unavailable.'));
-
-    return getCurrentSupabaseUser(client).then(function (user) {
-      if (!user || !isUuid(user.id)) throw new Error('Faça login com uma conta Supabase para publicar o anúncio no catálogo compartilhado.');
-      var normalized = normalizeService(Object.assign({}, service, {
-        ownerId: user.id,
-        professionalId: user.id,
-        providerId: user.id
-      }));
-      return uploadServiceImages(client, user.id, normalized).then(function (uploadedImages) {
-        normalized = normalizeService(Object.assign({}, normalized, { images: uploadedImages }));
-        var payload = buildRemotePayload(normalized, user.id);
-        return client.from(REMOTE_TABLE)
-          .upsert(payload, { onConflict: 'external_id' })
-          .select('*')
-          .single()
-          .then(function (result) {
-            if (result.error) throw result.error;
-            return syncMedia(client, result.data.id, normalized).then(function () {
-              lastRemoteError = null;
-              setProviderState('supabase');
-              return Object.assign({}, normalized, {
-                remoteId: result.data.id,
-                syncStatus: 'synced',
-                syncError: '',
-                syncedAt: new Date().toISOString()
-              });
-            });
-          });
-      });
     });
   }
 
@@ -568,12 +558,15 @@
   function submitForReview(service, options) {
     options = options || {};
     var client = getSupabaseClient();
-    if (!client) return Promise.reject(new Error('Conecte-se à internet para enviar o anúncio para análise. O rascunho continuará salvo neste dispositivo.'));
+    if (!client) return Promise.reject(createAuthorityUnavailableError('submissão para análise'));
     var normalized = normalizeService(service || {});
     if (!normalized.id) return Promise.reject(new Error('Service id is required.'));
+    if (!root.DokeSupabase || typeof root.DokeSupabase.invokeSelfService !== 'function') {
+      return Promise.reject(createAuthorityUnavailableError('submissão para análise'));
+    }
 
     return getCurrentSupabaseUser(client).then(function (user) {
-      if (!user || !isUuid(user.id)) throw new Error('Faça login com sua conta profissional para enviar o anúncio para análise.');
+      if (!user || !isUuid(user.id)) throw createAuthorityUnavailableError('submissão autenticada');
       return uploadServiceImages(client, user.id, normalized).then(function (uploadedImages) {
         var snapshot = buildReviewSnapshot(normalized, user.id, uploadedImages);
         return Promise.resolve(root.DokeSupabase.invokeSelfService('submit_service_for_review', {
@@ -599,13 +592,46 @@
             syncError: '',
             syncedAt: new Date().toISOString()
           }));
-          var localSaved = upsertLocal(saved, 'synced');
-          cache = null;
+          invalidateReadCache();
           lastRemoteError = null;
           setProviderState('supabase');
-          return clone(localSaved);
+          return clone(saved);
         });
       });
+    });
+  }
+
+  function transitionOwnedLifecycle(serviceId, action) {
+    var id = normalizeText(serviceId);
+    var operation = normalizeSearch(action);
+    if (!id) return Promise.reject(new Error('Service id is required.'));
+    if (['pause', 'reactivate', 'archive'].indexOf(operation) === -1) {
+      return Promise.reject(new Error('Ação de ciclo de vida inválida.'));
+    }
+    var client = getSupabaseClient();
+    if (!client || !root.DokeSupabase || typeof root.DokeSupabase.invokeSelfService !== 'function') {
+      return Promise.reject(createAuthorityUnavailableError('ciclo de vida'));
+    }
+    return getCurrentSupabaseUser(client).then(function (user) {
+      if (!user || !isUuid(user.id)) throw createAuthorityUnavailableError('ciclo de vida autenticado');
+      return Promise.resolve(root.DokeSupabase.invokeSelfService('transition_owned_service_lifecycle', {
+        p_service_ref: id,
+        p_action: operation
+      }));
+    }).then(function (response) {
+      response = response || {};
+      var canonicalId = normalizeText(response.externalId || response.serviceId || id);
+      invalidateReadCache();
+      lastRemoteError = null;
+      setProviderState('supabase');
+      return fetchRemoteServiceById(canonicalId).then(function (service) {
+        if (!service) throw new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.');
+        return clone(service);
+      });
+    }).catch(function (error) {
+      warnRemote(error, 'ciclo de vida');
+      if (error && error.code) throw error;
+      throw createAuthorityUnavailableError('ciclo de vida', error);
     });
   }
 
@@ -647,62 +673,66 @@
             syncStatus: 'synced'
           }));
         });
+    }).catch(function (error) {
+      warnRemote(error, 'leitura do rascunho de revisão');
+      throw createAuthorityUnavailableError('leitura do rascunho de revisão', error);
     });
   }
 
-  function synchronizePending(items) {
-    var client = getSupabaseClient();
-    if (!client) return Promise.resolve(items || []);
-    var pending = (items || []).filter(function (item) {
-      return item && item.id && item.syncStatus !== 'synced';
-    });
-    if (!pending.length) return Promise.resolve(items || []);
+  function invalidateReadCache() {
+    cache = null;
+    remoteReadInFlight = null;
+    readRevision += 1;
+  }
 
-    return getCurrentSupabaseUser(client).then(function (user) {
-      if (!user) return items || [];
-      return pending.reduce(function (chain, item) {
-        return chain.then(function () {
-          var ownerId = normalizeText(item.ownerId || item.professionalId || item.providerId);
-          if (ownerId && ownerId !== user.id) return null;
-          var moderation = normalizeModerationStatus(item.moderationStatus, item.status);
-          var operation = ['pending_review', 'changes_pending_review', 'changes_required'].indexOf(moderation) !== -1
-            ? submitForReview(item, { changeClass: item.approvedVersionId ? 'major' : 'critical' })
-            : saveRemote(item);
-          return operation.then(function (synced) {
-            upsertLocal(synced, 'synced');
-            return synced;
-          }).catch(function (error) {
-            warnRemote(error, 'sincronização pendente');
-            return null;
-          });
-        });
-      }, Promise.resolve()).then(function () { return readLocalServices(); });
-    });
+  function observeReadAuthority(client) {
+    var user = getCachedCurrentUser();
+    var authority = JSON.stringify([user && user.id || '', user && user.role || '']);
+    if (authority !== readAuthority || client !== readClient) {
+      readAuthority = authority;
+      readClient = client;
+      invalidateReadCache();
+    }
+    return readRevision;
   }
 
   function load(options) {
     options = options || {};
-    if (cache && !options.fresh) return Promise.resolve(clone(cache));
-
-    var local = readLocalServices().map(normalizeService);
     var client = getSupabaseClient();
+    var revision = observeReadAuthority(client);
+    if (cache && !options.fresh) return Promise.resolve(clone(cache));
     if (!client) {
-      cache = mergeById([], local);
+      cache = readFixtureServices().map(normalizeService);
       return Promise.resolve(clone(cache));
     }
 
-    return fetchRemoteServices().then(function (remote) {
-      var merged = mergeById(local, remote); // Remote rows win over stale local copies.
-      cache = merged;
-      remote.forEach(function (item) { upsertLocal(item, 'synced'); });
-      return synchronizePending(merged).then(function () {
-        cache = mergeById(readLocalServices(), remote);
-        return clone(cache);
+    var task = remoteReadInFlight;
+    if (!task) {
+      task = Promise.resolve().then(function () {
+        if (observeReadAuthority(getSupabaseClient()) !== revision) throw createAuthorityUnavailableError('sessão alterada');
+        return fetchRemoteServices();
+      }).then(function (remote) {
+        if (observeReadAuthority(getSupabaseClient()) !== revision) throw createAuthorityUnavailableError('sessão alterada');
+        cache = remote.map(normalizeService);
+        setProviderState('supabase');
+        lastRemoteError = null;
+        return cache;
+      }).catch(function (error) {
+        if (observeReadAuthority(getSupabaseClient()) === revision) {
+          warnRemote(error, 'leitura');
+          cache = null;
+        }
+        throw createAuthorityUnavailableError('leitura', error);
       });
-    }).catch(function (error) {
-      warnRemote(error, 'leitura');
-      cache = mergeById([], local);
-      return clone(cache);
+      remoteReadInFlight = task;
+      var release = function () {
+        if (remoteReadInFlight === task) remoteReadInFlight = null;
+      };
+      task.then(release, release);
+    }
+    return task.then(function (items) {
+      if (observeReadAuthority(getSupabaseClient()) !== revision) throw createAuthorityUnavailableError('sessão alterada');
+      return clone(items);
     });
   }
 
@@ -766,23 +796,19 @@
     var id = normalizeText(serviceId);
     if (!id) return Promise.resolve(null);
 
-    var localMatch = readLocalServices().map(normalizeService).find(function (item) {
-      return matchesServiceId(item, id);
-    }) || null;
     var client = getSupabaseClient();
+    if (!client) {
+      var fixtureMatch = readFixtureServices().map(normalizeService).find(function (item) {
+        return matchesServiceId(item, id);
+      }) || null;
+      return resolveReadableFixtureService(fixtureMatch).then(clone);
+    }
 
-    return resolveReadableLocalService(localMatch, client).then(function (readableLocalMatch) {
-      if (!client) return clone(readableLocalMatch);
-      return fetchRemoteServiceById(id).then(function (remoteMatch) {
-        if (!remoteMatch) return clone(readableLocalMatch);
-        var saved = upsertLocal(remoteMatch, 'synced');
-        cache = null;
-        return clone(saved);
-      }).catch(function (error) {
-        warnRemote(error, 'leitura do detalhe');
-        if (readableLocalMatch) return clone(readableLocalMatch);
-        throw error;
-      });
+    return fetchRemoteServiceById(id).then(function (remoteMatch) {
+      return clone(remoteMatch);
+    }).catch(function (error) {
+      warnRemote(error, 'leitura do detalhe');
+      throw createAuthorityUnavailableError('leitura do detalhe', error);
     });
   }
 
@@ -790,22 +816,16 @@
     var normalized = normalizeService(service);
     if (!normalized.id) throw new Error('Service id is required.');
 
-    var localSaved = upsertLocal(normalized, 'pending');
     var client = getSupabaseClient();
-    if (!client) return Promise.resolve(clone(localSaved));
+    var cachedUser = getCachedCurrentUser();
+    if (!client) {
+      if (isRemoteSubject(normalized, cachedUser)) {
+        return Promise.reject(createAuthorityUnavailableError('gravação'));
+      }
+      return Promise.resolve(clone(upsertFixture(normalized)));
+    }
 
-    return saveRemote(localSaved).then(function (remoteSaved) {
-      var finalSaved = upsertLocal(remoteSaved, 'synced');
-      cache = null;
-      return clone(finalSaved);
-    }).catch(function (error) {
-      warnRemote(error, 'gravação');
-      var fallback = upsertLocal(Object.assign({}, localSaved, {
-        syncStatus: 'pending',
-        syncError: normalizeText(error && error.message)
-      }), 'pending');
-      return clone(fallback);
-    });
+    return Promise.reject(createDirectMutationForbiddenError('gravação direta'));
   }
 
   function listByProfessional(professionalId, filters) {
@@ -820,6 +840,7 @@
   function update(serviceId, patch) {
     var id = normalizeText(serviceId);
     if (!id) return Promise.reject(new Error('Service id is required.'));
+    if (getSupabaseClient()) return Promise.reject(createDirectMutationForbiddenError('edição direta'));
     return getById(id).then(function (current) {
       if (!current) throw new Error('Serviço não encontrado.');
       var next = normalizeService(Object.assign({}, current, patch || {}, {
@@ -831,7 +852,9 @@
   }
 
   function deactivate(serviceId) {
-    return update(serviceId, { status: 'inactive' });
+    return getSupabaseClient()
+      ? transitionOwnedLifecycle(serviceId, 'pause')
+      : update(serviceId, { status: 'inactive' });
   }
 
   function utcDateKey() {
@@ -857,10 +880,10 @@
   function getMetricVisitorKey(user) {
     if (user && isUuid(user.id)) return 'user:' + user.id;
     try {
-      var stored = root.sessionStorage && root.sessionStorage.getItem(METRIC_VISITOR_STORAGE_KEY);
+      var stored = root.sessionStorage && root.sessionStorage.getItem(METRIC_VISITOR_SESSION_KEY);
       if (stored) return stored;
       var created = createAnonymousVisitorKey();
-      if (root.sessionStorage) root.sessionStorage.setItem(METRIC_VISITOR_STORAGE_KEY, created);
+      if (root.sessionStorage) root.sessionStorage.setItem(METRIC_VISITOR_SESSION_KEY, created);
       return created;
     } catch (error) {
       return createAnonymousVisitorKey();
@@ -899,17 +922,7 @@
   }
 
   function resolveRemoteMetricServiceAfterSync(client, service) {
-    return resolveRemoteMetricService(client, service).then(function (row) {
-      if (row) return row;
-      var localId = normalizeText(service && (service.id || service.externalId || service.external_id));
-      var localMatch = readLocalServices().map(normalizeService).find(function (item) {
-        return localId && matchesServiceId(item, localId) && item.syncStatus !== 'synced';
-      });
-      if (!localMatch) return null;
-      return synchronizePending(readLocalServices()).then(function () {
-        return resolveRemoteMetricService(client, localMatch);
-      });
-    });
+    return resolveRemoteMetricService(client, service);
   }
 
   function recordServiceMetric(service, eventType) {
@@ -918,7 +931,7 @@
       return Promise.reject(new Error('Tipo de métrica de serviço inválido.'));
     }
     var client = getSupabaseClient();
-    if (!client) return Promise.resolve({ recorded: false, reason: 'local-provider' });
+    if (!client) return Promise.resolve({ recorded: false, reason: 'fixture-provider' });
 
     return getCurrentSupabaseUser(client).then(function (user) {
       return resolveRemoteMetricService(client, service).then(function (remoteService) {
@@ -936,11 +949,15 @@
           visitor_key: getMetricVisitorKey(user),
           occurred_on: utcDateKey()
         };
-        return Promise.resolve(client.from(REMOTE_METRIC_EVENTS_TABLE).upsert(payload, {
-          onConflict: 'service_id,event_type,visitor_key,occurred_on',
-          ignoreDuplicates: true
-        })).then(function (result) {
-          if (result.error) throw result.error;
+        // Plain insert on purpose: ON CONFLICT needs SELECT visibility of the
+        // new row, and RLS only lets the service owner read metric events.
+        return Promise.resolve(client.from(REMOTE_METRIC_EVENTS_TABLE).insert(payload)).then(function (result) {
+          if (result.error) {
+            var isDailyDuplicate = result.error.code === '23505'
+              && (result.error.constraint === 'service_metric_events_daily_unique'
+                || /constraint "service_metric_events_daily_unique"/.test(result.error.message || ''));
+            if (!isDailyDuplicate) throw result.error;
+          }
           return { recorded: true, eventType: type, remoteServiceId: remoteService.id };
         });
       });
@@ -954,7 +971,7 @@
       budgetCount: 0,
       messageCount: 0,
       remoteId: normalizeText(service && (service.remoteId || service.remote_id)),
-      source: 'local'
+      source: 'fixture-memory'
     };
     var client = getSupabaseClient();
     if (!client) return Promise.resolve(empty);
@@ -990,13 +1007,14 @@
     });
   }
 
-
   if (root.document && typeof root.document.addEventListener === 'function') {
+    root.document.addEventListener('doke:auth-session-change', function () {
+      observeReadAuthority(getSupabaseClient());
+    });
     root.document.addEventListener('doke:supabase-sdk-ready', function () {
-      supabaseClientAttempted = false;
       supabaseClient = null;
       lastRemoteError = null;
-      cache = null;
+      invalidateReadCache();
       getSupabaseClient();
       if (Doke.homePublicServices && typeof Doke.homePublicServices.refresh === 'function') {
         Doke.homePublicServices.refresh().catch(function (error) {
@@ -1007,7 +1025,7 @@
   }
 
   repositories.services = Object.freeze({
-    storageKey: STORAGE_KEY,
+    authority: AUTHORITY,
     normalize: normalizeService,
     load: load,
     list: list,
@@ -1016,17 +1034,19 @@
     save: save,
     submitForReview: submitForReview,
     getOwnedReviewDraft: getOwnedReviewDraft,
+    transitionOwnedLifecycle: transitionOwnedLifecycle,
     update: update,
     deactivate: deactivate,
-    syncPending: function () { return synchronizePending(readLocalServices()); },
     getProviderStatus: function () {
       return Object.freeze({
-        provider: getSupabaseClient() ? 'supabase' : 'local',
-        fallbackActive: Boolean(lastRemoteError),
+        provider: getSupabaseClient() ? 'supabase' : 'fixture-memory',
+        fallbackActive: false,
+        remoteUnavailable: Boolean(lastRemoteError),
         lastError: lastRemoteError ? normalizeText(lastRemoteError.message) : ''
       });
     },
-    clearCache: function () { cache = null; }
+    clearCache: function () { invalidateReadCache(); },
+    clearFixtures: function () { fixtureServices = []; invalidateReadCache(); }
   });
 
   repositories.serviceMetrics = Object.freeze({

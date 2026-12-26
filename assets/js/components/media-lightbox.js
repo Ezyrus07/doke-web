@@ -1,5 +1,7 @@
 (() => {
-  const SELECTOR = '[data-media-lightbox], .message-bubble__image img, .community-message__image img, [data-gallery-main]';
+  // O roteador pode carregar o script de novo; os ouvintes ficam ligados uma vez só.
+  if (window.DokeMediaLightbox) return;
+  const SELECTOR = '[data-media-lightbox], .message-bubble__image img, .community-message__image img, .community-room__image img, [data-gallery-main]';
   let root;
   let image;
   let thumbs;
@@ -34,7 +36,7 @@
     root.setAttribute('aria-hidden', 'true');
     root.innerHTML = `
       <div class="doke-media-lightbox__surface" data-media-lightbox-surface>
-        <button class="doke-media-lightbox__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-media-lightbox-close aria-label="Fechar imagem">${iconClose}</button>
+        <button class="doke-media-lightbox__close doke-close-button doke-icon-btn" type="button" data-media-lightbox-close aria-label="Fechar imagem">${iconClose}</button>
         <div class="doke-media-lightbox__stage">
           <button class="doke-media-lightbox__nav doke-media-lightbox__nav--prev doke-icon-btn doke-icon-btn--soft" type="button" data-media-lightbox-prev aria-label="Imagem anterior">${iconPrev}</button>
           <img class="doke-media-lightbox__image" data-media-lightbox-image src="" alt="Imagem ampliada">
@@ -97,6 +99,8 @@
     if (!items.length) return;
     activeIndex = Math.min(Math.max(Number(payload.index || 0), 0), items.length - 1);
     lastFocused = document.activeElement;
+    // Fora de uma janela modal aberta a foto ficaria por baixo dela e sem receber cliques.
+    ([...document.querySelectorAll('dialog:modal')].pop() || document.body).appendChild(root);
     render();
     root.classList.add('is-open');
     root.setAttribute('aria-hidden', 'false');
@@ -143,6 +147,9 @@
 
   document.addEventListener('click', (event) => {
     const detailTrigger = event.target.closest('[data-lightbox-open]');
+    // Coração, compartilhar e setas ficam sobre a foto: têm ação própria e não abrem a tela cheia.
+    const control = event.target.closest('button, a');
+    if (detailTrigger && control && control !== detailTrigger && detailTrigger.contains(control)) return;
     if (detailTrigger) {
       const gallery = galleryItems(detailTrigger);
       if (gallery.length) {
@@ -180,12 +187,17 @@
     });
   }, true);
 
-  document.addEventListener('keydown', (event) => {
+  // Antes de todos: o Esc fecha só a foto, não a janela que está atrás.
+  window.addEventListener('keydown', (event) => {
     if (!root?.classList.contains('is-open')) return;
-    if (event.key === 'Escape') close();
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+    }
     if (event.key === 'ArrowLeft') go(-1);
     if (event.key === 'ArrowRight') go(1);
-  });
+  }, true);
 
   window.DokeMediaLightbox = { open, close };
 })();

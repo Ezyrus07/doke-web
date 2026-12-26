@@ -1,0 +1,15 @@
+/* Perguntas ao profissional: campo de pergunta, lista compacta e respostas. */
+[data-profile-questions] { display: grid; gap: 8px; }
+.profile-questions__list { display: grid; gap: 8px; }
+.profile-questions__status:empty { display: none; }
+.profile-questions__item { display: flex; gap: 10px; padding: 12px 14px; overflow-wrap: anywhere; }
+.profile-questions__item .doke-comment-panel__avatar { inline-size: 32px; block-size: 32px; }
+.profile-questions__body { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.profile-questions__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; }
+.profile-questions__item p { margin: 0; white-space: pre-line; }
+.profile-questions__item small { color: var(--color-text-muted); }
+.profile-questions__form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; }
+.profile-questions__form .doke-textarea { min-height: var(--doke-control-height); padding-block: 10px; resize: vertical; }
+.profile-questions__ask { justify-self: start; }
+.profile-questions__ask.profile-questions__form { justify-self: stretch; padding: 10px 12px; }
+.profile-questions__actions { display: flex; gap: 4px; }

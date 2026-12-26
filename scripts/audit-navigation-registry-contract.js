@@ -39,7 +39,6 @@ const expectedRoutes = new Map([
   ['/pedidos.html', 'orders'],
   ['/orcamento.html', 'orders'],
   ['/pagamento-profissional.html', 'orders'],
-  ['/avaliacao-profissional.html', 'orders'],
   ['/mensagens.html', 'messages'],
   ['/notificacoes.html', 'notifications'],
   ['/novidades.html', 'notifications'],
@@ -54,7 +53,7 @@ const expectedRoutes = new Map([
   ['/anunciar-servico.html', 'profile'],
   ['/carteira.html', 'wallet'],
   ['/configuracoes.html', 'settings'],
-  ['/ajuda.html', 'settings']
+  ['/ajuda.html', '']
 ]);
 
 if (registry) {

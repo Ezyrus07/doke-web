@@ -37,10 +37,43 @@ const hardLoadControllers = [
   'assets/js/pages/pagamento-profissional.js', 'assets/js/pages/owner-profile-experience.js',
   'assets/js/pages/client-profile-experience.js', 'assets/js/pages/professional-profile-experience.js'
 ];
+// A retry may explicitly use a skeleton; private account surfaces remain fail-closed.
+const routePolicies = {
+  'assets/js/pages/mensagens.js': /skeletonMode:\s*options\.retry === true \? 'always' : 'hard-load'/,
+  'assets/js/pages/professional-profile-experience.js': /skeletonMode:\s*retry \? 'always' : 'hard-load'/,
+  'assets/js/pages/owner-profile-experience.js': /skeletonMode:\s*'always'/
+};
 hardLoadControllers.forEach((file) => {
   const source = read(file);
-  expect(/skeletonMode:\s*'hard-load'/.test(source), `${file} must use hard-load skeleton policy.`);
-  expect(/preserveReadyDuringHydration:\s*true/.test(source), `${file} must preserve ready content during hydration.`);
+  const mode = routePolicies[file] || /skeletonMode:\s*'hard-load'/;
+  expect(mode.test(source), file + ': missing route-specific skeleton policy.');
+  expect((source.match(/skeletonMode:/g) || []).length === 1, file + ': ambiguous skeleton policy.');
+  expect(/minDuration:\s*0/.test(source), file + ': artificial minimum duration must remain zero.');
+  if (file === 'assets/js/pages/notificacoes.js') {
+    // A fresh route must not expose private ready content before account validation.
+    expect(!/preserveReadyDuringHydration:\s*true/.test(source), file + ': do not reveal private content before account guard.');
+    expect(/waitFor:\s*\['dom', 'auth', 'local-notifications'\]/.test(source), file + ': account and list readiness required.');
+    const invalidate = source.indexOf('if (notificationsAccount !== nextAccount)');
+    const clear = source.indexOf('localCards.length = 0;', invalidate);
+    const hide = source.indexOf('hydration?.syncReady(false);', clear);
+    const guard = source.indexOf('return accountAccess.guardPage({', hide);
+    const allowed = source.indexOf('notificationsAccessAllowed = true;', guard);
+    const refresh = source.indexOf('return refreshLocalNotifications();', allowed);
+    expect(invalidate >= 0 && clear > invalidate && hide > clear && guard > hide && allowed > guard && refresh > allowed, file + ': account change must clear and hide old data before authorization and refresh.');
+    expect(/setState\(hasItems \? 'refreshing' : 'loading'\)/.test(source), file + ': same-account refresh must preserve populated list.');
+    expect(/if \(!current\(\)\) return false;/.test(source), file + ': stale account response fence missing.');
+  } else {
+    expect(/preserveReadyDuringHydration:\s*true/.test(source), file + ': must preserve ready content during hydration.');
+  }
+  if (file === 'assets/js/pages/owner-profile-experience.js') {
+    expect(/revealReadyOnEmpty:\s*false/.test(source), file + ': unconfirmed owner surface must stay hidden.');
+    expect(/hasItems: function \(\) \{ return boundary\.dataset\.ownerProfileConfirmed === 'true'; \}/.test(source), file + ': confirmed owner readiness required.');
+    const guard = source.indexOf('return access.guardPage({');
+    const confirm = source.indexOf('return confirmCurrentIdentity()', guard);
+    const rendered = source.indexOf('Promise.resolve(alreadyRendered ? null : render(profile))', confirm);
+    const ready = source.indexOf("boundary.dataset.ownerProfileConfirmed = 'true';", rendered);
+    expect(guard >= 0 && confirm > guard && rendered > confirm && ready > rendered, file + ': owner identity and rendering must precede readiness.');
+  }
 });
 
 if (failures.length) {

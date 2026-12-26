@@ -147,8 +147,7 @@ body.doke-settings-redesign svg {
 .settings-card__header p,
 .settings-section-heading p,
 .settings-block-copy p,
-.settings-list-item p,
-.settings-avatar-upload__actions span {
+.settings-list-item p {
   margin: 6px 0 0;
   color: var(--settings-muted);
   font-size: 0.9rem;
@@ -174,16 +173,6 @@ body.doke-settings-redesign svg {
   background: linear-gradient(180deg, #f8fbfe 0%, #f4f9fd 100%);
 }
 
-.settings-profile-block {
-  display: grid;
-  grid-template-columns: minmax(180px, 260px) minmax(0, 1fr);
-  gap: clamp(24px, 4vw, 72px);
-  align-items: center;
-  max-width: var(--doke-settings-content-max, 1080px);
-  padding-bottom: 30px;
-  border-bottom: var(--doke-visual-border);
-}
-
 .settings-block-copy h2,
 .settings-section-heading h2,
 .settings-list-item h2 {
@@ -192,55 +181,6 @@ body.doke-settings-redesign svg {
   font-size: 0.95rem;
   line-height: 1.3;
   font-weight: 800;
-}
-
-.settings-avatar-upload {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 26px;
-}
-
-.settings-media-editor {
-  min-width: 0;
-  display: grid;
-  gap: 22px;
-}
-
-.settings-cover-upload {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 26px;
-}
-
-.settings-cover-preview {
-  width: min(360px, 100%);
-  aspect-ratio: 16 / 5;
-  flex: 0 1 360px;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border: var(--doke-visual-border);
-  border-radius: var(--radius-surface);
-  background: linear-gradient(135deg, rgba(42, 95, 144, 0.14), rgba(41, 143, 127, 0.14));
-  color: var(--settings-muted);
-  font-size: 0.82rem;
-  font-weight: 700;
-}
-
-.settings-cover-preview img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-}
-
-.settings-avatar__image[hidden],
-.settings-avatar__fallback[hidden],
-.settings-cover-preview img[hidden],
-.settings-cover-preview span[hidden] {
-  display: none;
 }
 
 .avatar-large {
@@ -256,19 +196,6 @@ body.doke-settings-redesign svg {
   line-height: 1;
   font-weight: 800;
   letter-spacing: -0.04em;
-}
-
-.settings-avatar-upload__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-}
-
-.settings-avatar-upload__actions span {
-  flex-basis: 100%;
-  margin-top: 0;
-  font-size: 0.82rem;
 }
 
 .settings-form {
@@ -304,7 +231,6 @@ body.doke-settings-redesign svg {
   --doke-textarea-padding: 14px 16px;
 }
 
-
 .settings-stack {
   display: grid;
   gap: 16px;
@@ -314,12 +240,17 @@ body.doke-settings-redesign svg {
   min-width: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
   gap: 16px;
-  padding: 14px 16px;
   border: 1px solid var(--settings-border);
-  border-radius: var(--settings-radius-md);
-  background: var(--settings-surface);
+}
+
+.settings-list-item[hidden] {
+  display: none;
+}
+
+.settings-list-item > [data-doke-select-root] {
+  width: 220px;
+  align-self: center;
 }
 
 .settings-list-item--danger {
@@ -332,7 +263,6 @@ body.doke-settings-redesign svg {
 .settings-page-shell {
   --doke-switch-active: var(--settings-primary);
 }
-
 
 @media (min-width: 1440px) {
   .settings-layout {
@@ -365,10 +295,7 @@ body.doke-settings-redesign svg {
     padding: 32px;
   }
 
-  .settings-profile-block {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
+
 
   .settings-form-grid {
     grid-template-columns: 1fr;
@@ -425,10 +352,7 @@ body.doke-settings-redesign svg {
   }
 
   .settings-card__header {
-    min-height: 0;
     padding: 20px 18px;
-    align-items: flex-start;
-    flex-direction: column;
   }
 
   .settings-card__body {
@@ -446,21 +370,13 @@ body.doke-settings-redesign svg {
     width: 100%;
   }
 
-  .settings-avatar-upload {
-    align-items: flex-start;
-  }
+
 }
 
 @media (max-width: 640px) {
-  .settings-cover-upload {
-    align-items: stretch;
-    flex-direction: column;
-  }
 
-  .settings-cover-preview {
-    width: 100%;
-    flex-basis: auto;
-  }
+
+
 
   .settings-main {
     padding-inline: 12px;
@@ -470,14 +386,9 @@ body.doke-settings-redesign svg {
     min-height: 46px;
   }
 
-  .settings-profile-block {
-    padding-bottom: 22px;
-  }
 
-  .settings-avatar-upload {
-    flex-direction: column;
-    gap: 14px;
-  }
+
+
 
   .avatar-large {
     width: 92px;
@@ -486,11 +397,7 @@ body.doke-settings-redesign svg {
     font-size: 1.42rem;
   }
 
-  .settings-avatar-upload__actions {
-    width: 100%;
-    display: grid;
-    grid-template-columns: 1fr;
-  }
+
 
   .settings-list-item {
     align-items: flex-start;
@@ -632,9 +539,7 @@ body.doke-settings-redesign svg {
     padding-block: 34px;
   }
 
-  .settings-profile-block {
-    padding-bottom: 24px;
-  }
+
 
   .settings-form {
     padding-top: 24px;
@@ -687,39 +592,6 @@ body.doke-settings-redesign svg {
 }
 
 /* Refinamento de avatar e fluxo profissional */
-.settings-avatar {
-  width: 82px;
-  height: 82px;
-  flex: 0 0 82px;
-  position: relative;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border-radius: var(--radius-pill);
-  background: linear-gradient(135deg, #0e8ea3 0%, #18aa91 100%);
-  box-shadow: 0 12px 28px rgba(16, 89, 126, 0.16);
-}
-
-.settings-avatar__image,
-.settings-avatar__fallback {
-  width: 100%;
-  height: 100%;
-}
-
-.settings-avatar__image {
-  display: block;
-  object-fit: cover;
-}
-
-.settings-avatar__fallback {
-  display: grid;
-  place-items: center;
-  color: #fff;
-  font-size: 1.2rem;
-  line-height: 1;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-}
 
 .settings-pro-cta {
   max-width: var(--doke-settings-content-max, 1080px);
@@ -767,7 +639,6 @@ body.doke-settings-redesign svg {
   font-weight: 500;
 }
 
-
 .professional-onboarding {
   display: grid;
   gap: var(--doke-settings-grid-gap-y, 18px) var(--doke-settings-grid-gap-x, 18px);
@@ -807,7 +678,6 @@ body.doke-settings-redesign svg {
   gap: 10px;
 }
 
-
 .verification-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -834,7 +704,6 @@ body.doke-settings-redesign svg {
 .settings-list-item--clickable:hover {
   border-color: var(--border-color-hover);
   background: var(--doke-visual-surface);
-  box-shadow: var(--doke-interaction-shadow-control);
   transform: var(--doke-interaction-lift-control);
 }
 
@@ -856,55 +725,12 @@ body.doke-settings-redesign svg {
 }
 
 @media (max-width: 720px) {
-  .settings-avatar {
-    width: 68px;
-    height: 68px;
-    flex-basis: 68px;
-  }
+
 
   .settings-pro-cta,
   .professional-step {
     padding: 16px;
     border-radius: var(--radius-md);
-  }
-}
-
-@media (max-width: 760px) {
-  body[data-page="configuracoes"].doke-settings-redesign .doke-mobile-shell__topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  body[data-page="configuracoes"].doke-settings-redesign .doke-mobile-shell__profile {
-    flex: 1 1 auto;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 10px;
-  }
-
-  body[data-page="configuracoes"].doke-settings-redesign .doke-mobile-shell__hello {
-    min-width: 0;
-    flex: 1 1 auto;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  body[data-page="configuracoes"].doke-settings-redesign .doke-mobile-shell__actions {
-    margin-left: auto;
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 10px;
-  }
-
-  body[data-page="configuracoes"].doke-settings-redesign .doke-mobile-shell__actions > * {
-    flex: 0 0 auto;
   }
 }
 
@@ -919,7 +745,6 @@ body.doke-settings-redesign svg {
   body[data-page="configuracoes"].doke-settings-redesign .settings-card,
   body[data-page="configuracoes"].doke-settings-redesign .settings-card__body,
   body[data-page="configuracoes"].doke-settings-redesign .settings-form-grid,
-  body[data-page="configuracoes"].doke-settings-redesign .settings-profile-block,
   body[data-page="configuracoes"].doke-settings-redesign .professional-step,
   body[data-page="configuracoes"].doke-settings-redesign .verification-card {
     max-width: 100%;
@@ -931,8 +756,7 @@ body.doke-settings-redesign svg {
   body[data-page="configuracoes"].doke-settings-redesign .settings-field .doke-input,
   body[data-page="configuracoes"].doke-settings-redesign .settings-field .doke-textarea,
   body[data-page="configuracoes"].doke-settings-redesign .settings-field .doke-select,
-  body[data-page="configuracoes"].doke-settings-redesign .settings-action,
-  body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar-search__input {
+  body[data-page="configuracoes"].doke-settings-redesign .settings-action {
     max-width: 100%;
     min-width: 0;
     box-sizing: border-box;
@@ -950,13 +774,11 @@ body.doke-settings-redesign svg {
 
 @import url("./configuracoes/mobile-settings-index.css?v=20260523-mobile-settings-index-v1");
 
-
 /* Contrast-first settings card: tinted CTA surface separates by fill, not stroke. */
 .settings-pro-cta,
 .settings-pro-cta:where(:hover, :focus-within) {
   border-color: transparent;
 }
-
 
 /* 20260713 — profile content convergence.
  * Authority: semantic section rhythm for account settings, aligned with the
@@ -965,158 +787,10 @@ body.doke-settings-redesign svg {
 body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-card__body {
   display: grid;
   align-content: start;
-  gap: 0;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section {
-  box-sizing: border-box;
-  width: min(100%, var(--doke-settings-content-max, 1080px));
-  max-width: var(--doke-settings-content-max, 1080px);
-  margin-inline: auto;
-  padding-block: 30px;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section:first-child {
-  padding-top: 0;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section + .settings-profile-section {
-  border-top: 1px solid var(--settings-border);
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section__header {
-  display: grid;
-  gap: 5px;
-  margin: 0 0 22px;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section__kicker {
-  color: var(--settings-primary);
-  font-size: 0.72rem;
-  line-height: 1;
-  font-weight: 850;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section__header h2 {
-  margin: 0;
-  color: var(--settings-text);
-  font-size: 1rem;
-  line-height: 1.25;
-  font-weight: 850;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section__header p {
-  max-width: 70ch;
-  margin: 0;
-  color: var(--settings-muted);
-  font-size: 0.88rem;
-  line-height: 1.55;
-  font-weight: 500;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--identity .settings-media-editor {
-  display: grid;
-  grid-template-columns: minmax(220px, 0.8fr) minmax(320px, 1.2fr);
-  gap: 22px;
-  align-items: stretch;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--identity :is(.settings-avatar-upload, .settings-cover-upload) {
-  min-width: 0;
-  min-height: 126px;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  padding: 20px;
-  border: 1px solid var(--settings-border);
-  border-radius: var(--settings-radius-md);
-  background: var(--settings-surface-muted);
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--identity .settings-cover-upload {
-  justify-content: space-between;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--identity .settings-cover-preview {
-  width: min(320px, 100%);
-  flex: 1 1 260px;
-  border-radius: var(--settings-radius-sm);
-  background: #fff;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--identity .settings-avatar {
-  width: 84px;
-  height: 84px;
-  flex-basis: 84px;
-  border-radius: 50%;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--identity .settings-avatar-upload__actions {
-  align-content: center;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--public.settings-form {
-  padding-top: 30px;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--public .settings-form-grid {
-  gap: 20px 22px;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--public .settings-field {
-  gap: 8px;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--public :is(.doke-input, .doke-select) {
-  min-height: 54px;
-  background: var(--settings-surface-muted);
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--public .doke-textarea {
-  min-height: 132px;
-  background: var(--settings-surface-muted);
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-pro-cta {
-  width: min(100%, var(--doke-settings-content-max, 1080px));
-  max-width: var(--doke-settings-content-max, 1080px);
-  margin: 0 auto 4px;
 }
-
-@media (max-width: 1180px) {
-  body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--identity .settings-media-editor {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 760px) {
-  body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section {
-    padding-block: 24px;
-  }
-
-  body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section__header {
-    margin-bottom: 18px;
-  }
-
-  body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--identity :is(.settings-avatar-upload, .settings-cover-upload) {
-    min-height: 0;
-    align-items: flex-start;
-    flex-direction: column;
-    padding: 16px;
-  }
-
-  body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--identity .settings-cover-preview {
-    width: 100%;
-    flex-basis: auto;
-  }
-
-  body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--public .settings-form-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
 
 /* Settings semantic sections — shared hierarchy with community administration. */
 body[data-page="configuracoes"].doke-settings-redesign .settings-content-section {
@@ -1137,7 +811,6 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-content-section
 body[data-page="configuracoes"].doke-settings-redesign .settings-content-section__header {
   display: grid;
   gap: 5px;
-  margin-bottom: 18px;
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-content-section__eyebrow {
@@ -1241,7 +914,6 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-inline-note--st
   }
 }
 
-
 /* 2026-07-13 — profile visual parity with community settings.
  * Corrects the residual nested search control, removes the content inset and
  * makes profile sections consume the same contextual two-column rhythm.
@@ -1257,282 +929,23 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-content {
   background: var(--doke-settings-surface, #fff);
 }
 
-body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar-search {
-  display: block;
-  grid-template-columns: none;
-  min-height: var(--doke-settings-search-height, 52px);
-  padding: 4px 6px;
-  border: 1px solid var(--doke-settings-border, rgba(24, 75, 118, 0.12));
-  border-radius: var(--doke-settings-radius, 16px);
-  background: var(--doke-settings-surface, #fff);
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar-search__input {
-  width: 100%;
-  min-height: 44px;
-  height: 44px;
-  padding: 0 14px 0 44px;
-  border: 0;
-  border-radius: calc(var(--doke-settings-radius, 16px) - 4px);
-  outline: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-sidebar-search__input:is(:hover, :focus, :focus-visible, :active) {
-  border: 0;
-  outline: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-card__body {
-  padding-block: 0;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section {
-  width: min(100%, var(--doke-settings-content-max, 1080px));
-  max-width: var(--doke-settings-content-max, 1080px);
-  margin-inline: auto;
-  padding-block: 34px;
-  border-bottom: 1px solid var(--doke-settings-border, rgba(24, 75, 118, 0.12));
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--identity {
-  display: grid;
-  grid-template-columns: minmax(220px, 0.72fr) minmax(420px, 1.28fr);
-  gap: clamp(34px, 5vw, 72px);
-  align-items: start;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section__header {
-  display: grid;
-  align-content: start;
-  gap: 6px;
-  margin: 0;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section__header p {
-  max-width: 34ch;
-  margin: 0;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--identity .settings-media-editor {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--identity :is(.settings-avatar-upload, .settings-cover-upload) {
-  min-height: 112px;
-  padding: 16px 18px;
-  border: 1px solid var(--doke-settings-border, rgba(24, 75, 118, 0.12));
-  border-radius: var(--doke-settings-radius, 16px);
-  background: var(--doke-settings-surface-muted, #f5f9fd);
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--public.settings-form {
-  display: grid;
-  grid-template-columns: minmax(220px, 0.72fr) minmax(420px, 1.28fr);
-  gap: clamp(34px, 5vw, 72px);
-  padding-top: 34px;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--public .settings-form-grid,
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--public .settings-form-message {
-  grid-column: 2;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--public .settings-form-grid {
-  width: 100%;
-  gap: 18px 20px;
-}
-
-@media (max-width: 1180px) {
-  body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--identity,
-  body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--public.settings-form {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-
-  body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--public .settings-form-grid,
-  body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--public .settings-form-message {
-    grid-column: 1;
-  }
-
-  body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section__header p {
-    max-width: 68ch;
-  }
-}
-
-@media (max-width: 760px) {
-  body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section {
-    padding-block: 24px;
-  }
-}
 
 /* 20260713 — compact profile correction.
  * Restores the original workspace density after the profile parity pass.
  * The shared shell remains unchanged; only the Profile panel internals are reduced.
  */
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section {
-  padding-block: 24px;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--identity,
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--public.settings-form {
-  grid-template-columns: minmax(190px, 240px) minmax(0, 1fr);
-  gap: clamp(24px, 3vw, 44px);
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section__header {
-  gap: 4px;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section__header p {
-  max-width: 31ch;
-  font-size: 0.84rem;
-  line-height: 1.45;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--identity .settings-media-editor {
-  gap: 10px;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--identity :is(.settings-avatar-upload, .settings-cover-upload) {
-  min-height: 88px;
-  gap: 14px;
-  padding: 12px 14px;
-  border-radius: var(--settings-radius-sm, 14px);
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--identity .settings-avatar {
-  width: 68px;
-  height: 68px;
-  flex-basis: 68px;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--identity .settings-cover-preview {
-  width: min(280px, 100%);
-  flex-basis: 220px;
-  max-height: 72px;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--public.settings-form {
-  padding-top: 24px;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--public .settings-form-grid {
-  gap: 14px 18px;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--public .settings-field {
-  gap: 6px;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--public :is(.doke-input, .doke-select) {
-  min-height: 50px;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--public .doke-textarea {
-  min-height: 108px;
-}
-
-@media (max-width: 1180px) {
-  body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--identity,
-  body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section--public.settings-form {
-    gap: 16px;
-  }
-}
-
-@media (max-width: 760px) {
-  body[data-page="configuracoes"].doke-settings-redesign .settings-profile-section {
-    padding-block: 20px;
-  }
-}
 
 /* 20260713 — profile information architecture correction.
  * Responsibility: make Profile follow a clear vertical hierarchy, remove the
  * oversized contextual-column voids and preserve shared form/control anatomy.
  */
 body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile {
-  --settings-profile-section-gap: 24px;
+  --settings-profile-section-gap: var(--space-3);
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-card__body {
   gap: 0;
   padding-inline: var(--doke-settings-gutter);
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section {
-  width: 100%;
-  max-width: none;
-  margin: 0;
-  padding: 26px 0;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section:first-child {
-  padding-top: 24px;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section__header {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 5px;
-  margin: 0 0 18px;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section__header p {
-  max-width: 68ch;
-  font-size: 0.86rem;
-  line-height: 1.5;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section--identity,
-body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section--public.settings-form {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section--identity .settings-media-editor {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 14px;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section--identity :is(.settings-avatar-upload, .settings-cover-upload) {
-  min-height: 96px;
-  gap: 16px;
-  padding: 16px;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section--identity .settings-cover-preview {
-  min-width: 0;
-  width: auto;
-  max-width: none;
-  flex: 1 1 auto;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section--public .settings-form-grid,
-body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section--public .settings-form-message {
-  grid-column: auto;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section--public .settings-form-grid {
-  gap: 18px 20px;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section--public .settings-field {
-  gap: 8px;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section--public :is(.doke-input, .doke-select) {
-  min-height: 52px;
-}
-
-body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section--public .doke-textarea {
-  min-height: 124px;
 }
 
 body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-pro-cta {
@@ -1559,27 +972,35 @@ body[data-page="configuracoes"].doke-settings-redesign .settings-content-section
   margin-bottom: 20px;
 }
 
-@media (max-width: 900px) {
-  body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section--identity .settings-media-editor {
-    grid-template-columns: 1fr;
-  }
-}
-
 @media (max-width: 760px) {
   body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-card__body {
     padding-inline: var(--doke-settings-gutter);
   }
 
-  body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section,
-  body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section:first-child {
-    padding-block: 22px;
-  }
 
-  body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section__header {
-    margin-bottom: 16px;
-  }
 
-  body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-profile-section--public .settings-form-grid {
-    gap: 16px;
-  }
+
+
+
 }
+
+/* Perfil: capa em faixa, foto por cima, como no perfil público. */
+body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-card__body { display: grid; align-content: start; gap: var(--space-3); padding-block: var(--space-3); }
+body[data-page="configuracoes"].doke-settings-redesign .settings-media-editor { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: var(--space-3); }
+body[data-page="configuracoes"].doke-settings-redesign .settings-cover-upload { position: relative; grid-column: 1 / -1; }
+body[data-page="configuracoes"].doke-settings-redesign .settings-cover-preview { height: 140px; overflow: hidden; border-radius: var(--radius-lg); background: var(--settings-surface-muted); }
+body[data-page="configuracoes"].doke-settings-redesign .settings-cover-preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
+body[data-page="configuracoes"].doke-settings-redesign .settings-cover-upload .settings-avatar-upload__actions { position: absolute; inset-inline-end: 12px; inset-block-end: 12px; }
+body[data-page="configuracoes"].doke-settings-redesign .settings-avatar-upload { display: contents; }
+body[data-page="configuracoes"].doke-settings-redesign .settings-avatar { position: relative; display: grid; place-items: center; width: 88px; height: 88px; margin: -44px 0 0 var(--space-3); overflow: hidden; border: 3px solid var(--doke-settings-surface, #fff); border-radius: 50%; }
+body[data-page="configuracoes"].doke-settings-redesign .settings-avatar__image, body[data-page="configuracoes"].doke-settings-redesign .settings-avatar__fallback { width: 100%; height: 100%; object-fit: cover; }
+body[data-page="configuracoes"].doke-settings-redesign .settings-avatar__fallback { display: grid; place-items: center; background: var(--settings-primary); color: #fff; font-weight: 600; }
+body[data-page="configuracoes"].doke-settings-redesign .settings-avatar__image[hidden], body[data-page="configuracoes"].doke-settings-redesign .settings-avatar__fallback[hidden], body[data-page="configuracoes"].doke-settings-redesign .settings-cover-preview img[hidden] { display: none; }
+body[data-page="configuracoes"].doke-settings-redesign .settings-avatar-upload > .settings-avatar-upload__actions { justify-self: start; padding-top: var(--space-2); }
+body[data-page="configuracoes"].doke-settings-redesign .settings-media-editor .settings-form-message { grid-column: 1 / -1; }
+body[data-page="configuracoes"].doke-settings-redesign .settings-card--profile .settings-form-grid { align-items: start; }
+body[data-page="configuracoes"].doke-settings-redesign .settings-field .doke-field__hint { font-weight: 400; }
+
+
+/* O botão de excluir não quebra em duas linhas ao lado do texto. */
+body[data-page="configuracoes"].doke-settings-redesign .settings-danger-zone > .settings-action { flex: none; white-space: nowrap; }

@@ -13,22 +13,6 @@ body.auth-page :is(.auth-card, .auth-onboarding__card) {
 
 body.auth-page :is(.auth-card, .auth-onboarding__card):hover {
   transform: none;
-  box-shadow: var(--auth-card-shadow);
-}
-
-body.auth-page :is(.auth-input, .auth-password, .auth-social-btn) {
-  border: 0;
-  box-shadow: var(--doke-white-control-shadow);
-}
-
-body.auth-page :is(.auth-input, .auth-password, .auth-social-btn):hover {
-  box-shadow: var(--doke-white-control-shadow-hover);
-}
-
-body.auth-page :is(.auth-input, .auth-password):focus-within,
-body.auth-page .auth-social-btn:focus-visible {
-  outline: 0;
-  box-shadow: var(--doke-white-control-shadow-focus);
 }
 
 body.auth-page :is(
@@ -58,14 +42,14 @@ body.auth-page .auth-choice-card {
 
 body.auth-page .auth-choice-card:hover {
   border-color: var(--doke-selection-border-hover);
-  background: var(--doke-selection-hover-bg);
+  background: var(--doke-selection-bg-hover);
   box-shadow: none;
   transform: none;
 }
 
 body.auth-page .auth-choice__input:checked + .auth-choice-card {
-  border-color: var(--doke-selection-active-border);
-  background: var(--doke-selection-active-bg);
+  border-color: var(--doke-selection-border-active);
+  background: var(--doke-selection-bg-active);
   box-shadow: var(--doke-selection-ring);
 }
 

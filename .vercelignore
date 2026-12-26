@@ -1,0 +1,26 @@
+# O endereço do site entrega qualquer arquivo enviado. O que é só de trabalho não sobe.
+# Vale também para o servidor de teste (mesmo repositório): api/ e backend/ precisam subir.
+/.agents
+/.claude
+/.github
+/.vscode
+/archive
+/config
+/docs
+/labs
+/plans
+/reports
+/src
+/supabase
+/tests
+/tools
+/scripts/*
+!/scripts/build-static-css.cjs
+*.md
+*.log
+/SEC-001-*
+/PATCH-MANIFEST.json
+/doke-ui-standard.html
+/playwright.config.js
+/skills-lock.json
+/sonar-project.properties

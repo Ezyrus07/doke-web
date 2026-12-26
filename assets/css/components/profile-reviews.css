@@ -1,0 +1,214 @@
+/* Resumo e itens das avaliações do profissional (assets/js/pages/profile-reviews.js). */
+@import url("./review-skills.css?v=20261212-review-icons-v1");
+
+[data-profile-reviews] {
+  --review-surface: #f3f7fb;
+  --review-radius: var(--profile-reviews-panel-radius, var(--doke-surface-radius, 22px));
+  container-type: inline-size;
+  min-inline-size: 0;
+  color: #12314f;
+}
+
+.profile-reviews {
+  display: grid;
+  align-items: start;
+  gap: 24px;
+}
+
+[data-profile-reviews] ul,
+[data-profile-reviews] p {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+
+/* No perfil o fundo da página é azulado; no anúncio os cartões ficam dentro de um painel branco. */
+body.profile-page-shell [data-profile-reviews] {
+  --review-surface: #fff;
+}
+
+.profile-reviews-stars {
+  color: #e8a316;
+  letter-spacing: 2px;
+  white-space: nowrap;
+}
+
+.profile-reviews-summary {
+  display: grid;
+  gap: 20px;
+  padding: 24px 28px;
+  border-radius: var(--review-radius);
+  background: var(--review-surface);
+}
+
+.profile-reviews-summary__score {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.profile-reviews-summary__score > strong {
+  font-size: 2.8rem;
+  line-height: 1;
+}
+
+.profile-reviews-summary__score > div {
+  display: grid;
+  gap: 2px;
+}
+
+.profile-reviews-summary__score small {
+  color: #5a7795;
+  font-size: 0.8rem;
+}
+
+/* Habilidades: nota grande com o nome em cima, lado a lado. */
+[data-profile-reviews] .profile-reviews-summary__skills {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 16px;
+}
+
+.profile-reviews-summary__skills li {
+  display: grid;
+  gap: 4px;
+  font-size: 0.82rem;
+}
+
+.profile-reviews-summary__skills li > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #46627f;
+}
+
+.profile-reviews-summary__skills strong {
+  font-size: 1.25rem;
+  line-height: 1.1;
+}
+
+[data-profile-reviews] .profile-reviews-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.profile-reviews-tags li {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(36, 95, 150, 0.09);
+  color: #245f96;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* Lista: cada avaliação é um cartão da cor do resumo, em duas colunas quando cabe. */
+.profile-reviews-list {
+  display: grid;
+  gap: 12px;
+  min-inline-size: 0;
+}
+
+.profile-reviews-item {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-inline-size: 0;
+  padding: 20px 24px;
+  border-radius: var(--review-radius);
+  background: var(--review-surface);
+  overflow-wrap: anywhere;
+}
+
+.profile-reviews-item header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.profile-reviews-item__avatar {
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 50%;
+  background: #e3f5ef;
+  color: #0f7a5e;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.profile-reviews-item__author {
+  display: grid;
+  font-size: 0.92rem;
+  line-height: 1.35;
+}
+
+.profile-reviews-item__author span {
+  color: #5a7795;
+  font-size: 0.78rem;
+}
+
+.profile-reviews-item > .profile-reviews-stars {
+  font-size: 0.8rem;
+  letter-spacing: 1px;
+}
+
+[data-profile-reviews] .profile-reviews-item__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  overflow: hidden;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+[data-profile-reviews] .profile-reviews-item__text.is-open {
+  display: block;
+  overflow: visible;
+}
+
+.profile-reviews-item__more {
+  justify-self: start;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: #12314f;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.profile-reviews-item__notes {
+  display: grid;
+  gap: 4px;
+}
+
+[data-profile-reviews] .profile-reviews-item__notes p {
+  font-size: 0.82rem;
+}
+
+.profile-reviews-item__notes strong {
+  color: color-mix(in srgb, var(--review-skill) 75%, #000);
+}
+
+@container (min-width: 760px) {
+  .profile-reviews-summary {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 20px 48px;
+  }
+
+  .profile-reviews-summary .profile-reviews-tags {
+    grid-column: 1 / -1;
+  }
+
+  .profile-reviews-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

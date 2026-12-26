@@ -14,6 +14,8 @@
     min-height: 100dvh;
     overflow: hidden;
     overscroll-behavior: none;
+    /* Branco até a barra de status, como na sala da Comunidade. */
+    background: #fff;
   }
 
   html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) > .app-shell > .page > .chat-list-app-header,
@@ -33,7 +35,8 @@
     max-height: 100dvh;
     padding: 0;
     overflow: hidden;
-    background: #eef5fb;
+    background: #fff;
+    border-radius: 0;
   }
 
   html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-shell-content, .community-room-shell) {
@@ -53,19 +56,25 @@
 
   html.chat-room-mobile-open body[data-page="mensagens"] .messages-app.messages-app--thread-open,
   html.chat-room-mobile-open body[data-page="comunidade-interna"] .community-room-layout[data-mobile-view="thread"] {
+    /* Presa à área visível: o teclado do iPhone cobre a página e a rola sem devolvê-la. */
+    position: fixed;
+    inset: var(--doke-visible-top, 0px) 0 auto;
+    z-index: 60;
+    margin: 0;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
     inline-size: 100%;
     width: 100%;
-    block-size: 100dvh;
-    height: 100dvh;
-    min-block-size: 100dvh;
-    min-height: 100dvh;
+    block-size: var(--doke-visible-height, 100dvh);
+    height: var(--doke-visible-height, 100dvh);
+    min-block-size: 0;
+    min-height: 0;
     border: 0;
     border-radius: 0;
     box-shadow: none;
-    background: #eef5fb;
+    background: #fff;
+    border-radius: 0;
     overflow: hidden;
   }
 
@@ -78,14 +87,16 @@
   html.chat-room-mobile-open body[data-page="comunidade-interna"] .community-room-layout[data-mobile-view="thread"] > .community-room-thread {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
+    row-gap: 0;
     inline-size: 100%;
     width: 100%;
-    block-size: 100dvh;
-    height: 100dvh;
+    block-size: 100%;
+    height: 100%;
     min-block-size: 0;
     min-height: 0;
     border: 0;
-    background: #eef5fb;
+    background: #fff;
+    border-radius: 0;
     overflow: hidden;
   }
 
@@ -93,10 +104,13 @@
     grid-template-columns: auto auto minmax(0, 1fr) auto;
     min-block-size: 58px;
     min-height: 58px;
-    padding: 8px 10px;
-    gap: 8px;
+    /* O mesmo cabeçalho da sala da Comunidade: faixa branca com divisória, seta sem caixa e foto sem anel. */
+    padding: 8px 4px;
+    gap: 6px;
     border: 0;
-    background: transparent;
+    border-block-end: 1px solid rgba(31, 95, 174, 0.12);
+    background: rgba(255, 255, 255, 0.96);
+    border-radius: 0;
     box-shadow: none;
   }
 
@@ -105,31 +119,62 @@
   }
 
   html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-thread__back, .community-room-thread__back) {
-    inline-size: 38px;
-    width: 38px;
-    min-inline-size: 38px;
-    min-width: 38px;
-    block-size: 38px;
-    height: 38px;
-    min-block-size: 38px;
-    min-height: 38px;
+    inline-size: var(--k-touch);
+    width: var(--k-touch);
+    min-inline-size: var(--k-touch);
+    min-width: var(--k-touch);
+    block-size: var(--k-touch);
+    height: var(--k-touch);
+    min-block-size: var(--k-touch);
+    min-height: var(--k-touch);
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: #13263f;
+  }
+
+  html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-thread__back, .community-room-thread__back) svg {
+    inline-size: 20px;
+    block-size: 20px;
   }
 
   html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-thread__avatar, .community-room-thread__avatar) {
-    inline-size: 38px;
-    width: 38px;
-    min-inline-size: 38px;
-    min-width: 38px;
-    block-size: 38px;
-    height: 38px;
-    min-block-size: 38px;
-    min-height: 38px;
+    inline-size: 42px;
+    width: 42px;
+    min-inline-size: 42px;
+    min-width: 42px;
+    block-size: 42px;
+    height: 42px;
+    min-block-size: 42px;
+    min-height: 42px;
+    border: 0;
+    box-shadow: none;
   }
 
   html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-thread__profile, .community-room-thread__profile) {
     min-inline-size: 0;
     min-width: 0;
     overflow: hidden;
+  }
+
+  html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-thread__profile, .community-room-thread__profile) > div {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  /* Nome e linha de baixo com as letras do cabeçalho da sala. */
+  html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-thread__profile, .community-room-thread__profile) strong {
+    line-height: 1.2;
+  }
+
+  html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-thread__profile, .community-room-thread__profile) p {
+    overflow: hidden;
+    margin-block-start: 4px;
+    font-size: .75rem;
+    font-weight: 400;
+    line-height: 1.5;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-thread__actions, .community-room-thread__actions) {
@@ -143,14 +188,14 @@
   }
 
   html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-thread__action--more, .community-room-thread__action--icon) {
-    inline-size: 38px;
-    width: 38px;
-    min-inline-size: 38px;
-    min-width: 38px;
-    block-size: 38px;
-    height: 38px;
-    min-block-size: 38px;
-    min-height: 38px;
+    inline-size: var(--k-touch);
+    width: var(--k-touch);
+    min-inline-size: var(--k-touch);
+    min-width: var(--k-touch);
+    block-size: var(--k-touch);
+    height: var(--k-touch);
+    min-block-size: var(--k-touch);
+    min-height: var(--k-touch);
     padding: 0;
   }
 
@@ -158,6 +203,7 @@
     min-block-size: 0;
     min-height: 0;
     padding: 12px 12px 18px;
+    background: radial-gradient(circle at 20% 8%, rgba(33, 103, 174, 0.06), transparent 26%), linear-gradient(#f8fbff 0%, #edf7fd 100%);
     gap: 12px;
     overflow-y: auto;
     overflow-x: hidden;
@@ -176,9 +222,9 @@
     max-width: min(100%, calc(100% - 44px));
   }
 
-  html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-composer, .community-room-composer) {
+  html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-composer:not([hidden]), .community-room-composer) {
     display: grid;
-    grid-template-columns: 38px 38px minmax(0, 1fr) 38px;
+    grid-template-columns: var(--k-touch) var(--k-touch) minmax(0, 1fr) var(--k-touch);
     align-items: center;
     gap: 8px;
     min-block-size: 58px;
@@ -190,27 +236,21 @@
   }
 
   html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-composer__button, .community-room-composer__button, .messages-composer__send, .community-room-composer__send) {
-    inline-size: 38px;
-    width: 38px;
-    min-inline-size: 38px;
-    min-width: 38px;
-    block-size: 38px;
-    height: 38px;
-    min-block-size: 38px;
-    min-height: 38px;
+    inline-size: var(--k-touch);
+    width: var(--k-touch);
+    min-inline-size: var(--k-touch);
+    min-width: var(--k-touch);
+    block-size: var(--k-touch);
+    height: var(--k-touch);
+    min-block-size: var(--k-touch);
+    min-height: var(--k-touch);
     padding: 0;
   }
 
   html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-composer__field, .community-room-composer__field) {
-    min-inline-size: 0;
-    min-width: 0;
-    inline-size: 100%;
-    width: 100%;
-    block-size: 40px;
-    height: 40px;
   }
 
-  html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-composer__field input, .messages-composer__field textarea, .community-room-composer__field input, .community-room-composer__field textarea) {
+  html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-composer__field input, .community-room-composer__field input) {
     min-inline-size: 0;
     min-width: 0;
     inline-size: 100%;
@@ -226,7 +266,7 @@
    grid-area inherited from the audio contract so tools, field and send return
    to one stable row after the closeout cleanup. */
 @media (max-width: 560px) {
-  html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-composer, .community-room-composer) {
+  html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-composer:not([hidden]), .community-room-composer) {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas: "tools field send";
@@ -263,14 +303,14 @@
   }
 
   html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-composer__tool, .community-room-composer__tool, .messages-composer__send, .community-room-composer__send) {
-    inline-size: 38px;
-    width: 38px;
-    min-inline-size: 38px;
-    min-width: 38px;
-    block-size: 38px;
-    height: 38px;
-    min-block-size: 38px;
-    min-height: 38px;
+    inline-size: var(--k-touch);
+    width: var(--k-touch);
+    min-inline-size: var(--k-touch);
+    min-width: var(--k-touch);
+    block-size: var(--k-touch);
+    height: var(--k-touch);
+    min-block-size: var(--k-touch);
+    min-height: var(--k-touch);
     padding: 0;
   }
 
@@ -282,10 +322,8 @@
     min-width: 0;
     inline-size: 100%;
     width: 100%;
-    block-size: 40px;
-    height: 40px;
-    min-block-size: 40px;
-    min-height: 40px;
+    min-block-size: var(--k-touch);
+    min-height: var(--k-touch);
     padding: 0 10px;
     overflow: hidden;
   }
@@ -299,14 +337,13 @@
     min-width: 0;
     inline-size: 100%;
     width: 100%;
-    block-size: 100%;
-    height: 100%;
-    min-block-size: 0;
-    min-height: 0;
-    padding: 0;
-    line-height: 40px;
-    overflow: hidden;
-    white-space: nowrap;
+    /* Cresce com o texto (app.js) até umas cinco linhas; o espaço da direita é do emoji. */
+    min-block-size: var(--k-touch);
+    min-height: var(--k-touch);
+    padding: 11px 32px 11px 0;
+    line-height: 22px;
+    overflow-y: auto;
+    white-space: pre-wrap;
   }
 
   html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-composer__emoji-inside, .community-room-composer__emoji) {
@@ -328,5 +365,25 @@
   html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-composer__field, .community-room-composer__field) {
     border-color: transparent;
     box-shadow: none;
+  }
+}
+
+/* Ao tocar no campo, o iPhone arrasta a página para mostrá-lo. Ele não arrasta o que está invisível,
+   então o campo some por um instante; a conversa já se ajusta sozinha acima do teclado. */
+@media (max-width: 560px) {
+  html.chat-room-mobile-open body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .doke-chat-composer__input:focus {
+    animation: doke-chat-field-focus 0.01s;
+  }
+}
+
+@keyframes doke-chat-field-focus {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Enquanto se digita, o resumo do pedido sai da frente das mensagens. */
+@media (max-width: 560px) {
+  html[data-doke-typing] body[data-page="mensagens"] .messages-thread__body > .messages-order-card {
+    display: none;
   }
 }

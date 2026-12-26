@@ -61,14 +61,12 @@
     pedidos: 'orders',
     orcamento: 'orders',
     'pagamento-profissional': 'orders',
-    'avaliacao-profissional': 'orders',
     mensagens: 'messages',
     notificacoes: 'notifications',
     novidades: 'notifications',
     comunidade: 'communities',
     'comunidade-interna': 'communities',
     configuracoes: 'settings',
-    ajuda: 'settings',
     perfil: 'profile',
     'meu-perfil': 'profile',
     'perfil-cliente': 'profile',
@@ -79,6 +77,7 @@
   };
 
   function routeGroup(path) {
+    if (NAVIGATION_REGISTRY && typeof NAVIGATION_REGISTRY.isOtherPersonProfile === 'function' && NAVIGATION_REGISTRY.isOtherPersonProfile(path)) return '';
     if (NAVIGATION_REGISTRY && typeof NAVIGATION_REGISTRY.getActiveId === 'function') {
       var registryActive = NAVIGATION_REGISTRY.getActiveId(path);
       if (registryActive) return registryActive;
@@ -119,14 +118,20 @@
   }
 
   function getInitials(value) {
-    var parts = normalizeText(value || 'Doke').split(/\s+/).filter(Boolean).slice(0, 2);
-    if (!parts.length) return 'DK';
+    var parts = normalizeText(value || 'Kontrat').split(/\s+/).filter(Boolean).slice(0, 2);
+    if (!parts.length) return 'K';
     return parts.map(function (part) { return part.charAt(0).toUpperCase(); }).join('');
   }
 
   function firstName(value) {
     var parts = normalizeText(value || 'Entrar').split(/\s+/).filter(Boolean);
     return truncateText(parts[0] || 'Entrar', 14);
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, function (char) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char];
+    });
   }
 
   function currentUser() {
@@ -148,7 +153,7 @@
   function accountState() {
     var user = currentUser();
     var logged = Boolean(user && user.id);
-    var fullName = logged ? normalizeText(user.name || user.fullName || user.email || 'Usuário Doke') : 'Entrar na Doke';
+    var fullName = logged ? normalizeText(user.name || user.fullName || user.email || 'Usuário Kontrat') : 'Entrar na Kontrat';
     var registry = window.DokeNavigationRegistry;
     var profileHref = logged && registry && typeof registry.getOwnerProfileUrl === 'function'
       ? registry.getOwnerProfileUrl(user)
@@ -157,8 +162,8 @@
       logged: logged,
       fullName: fullName,
       name: logged ? firstName(fullName) : 'Entrar',
-      role: logged ? (ROLE_LABELS[user.role] || user.roleLabel || 'Conta') : 'Conta Doke',
-      initials: logged ? truncateText(user.initials || user.avatarInitials || getInitials(fullName), 3) : 'DK',
+      role: logged ? (ROLE_LABELS[user.role] || user.roleLabel || 'Conta') : 'Conta Kontrat',
+      initials: logged ? truncateText(user.initials || user.avatarInitials || getInitials(fullName), 3) : 'K',
       profileHref: profileHref,
       actionHref: logged ? '' : 'auth/login.html',
       actionLabel: logged ? 'Sair' : 'Entrar',
@@ -269,8 +274,23 @@
     }).join('');
   }
 
+  function isAdminWorkspace() {
+    return Boolean(document.querySelector('[data-app-header].app-header--admin'));
+  }
+
+  // Mesmos itens do menu lateral do computador.
+  function renderAdminItems(accountAction) {
+    return [
+      item({ href: 'admin.html', label: 'Painel Admin', icon: 'home', navId: 'admin' }),
+      item({ href: 'admin-pedidos-operacao.html', label: 'Operação de pedidos', icon: 'orders', navId: 'admin-operations' }),
+      accountAction
+    ].join('');
+  }
+
   function markup() {
     var account = accountState();
+    var admin = isAdminWorkspace();
+    if (admin) account.profileHref = 'admin.html';
     var ordersBadge = countBadge(openOrdersCount());
     var messagesBadge = countBadge(unreadMessagesCount());
     var notificationsBadge = countBadge(unreadNotificationsCount());
@@ -288,21 +308,25 @@
       '<div class="home-mobile-drawer__panel" role="dialog" aria-modal="true" aria-label="Menu da conta">',
         '<div class="home-mobile-drawer__header">',
           '<a class="home-mobile-drawer__profile" href="' + account.profileHref + '">',
-            '<span class="home-mobile-drawer__avatar">' + account.initials + '</span>',
-            '<span class="home-mobile-drawer__profile-copy"><strong>' + account.name + '</strong><span>' + account.role + '</span></span>',
+            '<span class="home-mobile-drawer__avatar">' + escapeHtml(account.initials) + '</span>',
+            '<span class="home-mobile-drawer__profile-copy"><strong>' + escapeHtml(account.name) + '</strong><span>' + escapeHtml(account.role) + '</span></span>',
             '<span class="home-mobile-drawer__profile-arrow" aria-hidden="true"></span>',
           '</a>',
           '<button class="home-mobile-drawer__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-mobile-home-menu-close aria-label="Fechar menu lateral">' + ICONS.close + '</button>',
         '</div>',
         '<div class="home-mobile-drawer__content">',
-          '<nav class="home-mobile-drawer__nav" aria-label="Menu principal mobile">',
-            renderDrawerItems('principal', account, badges),
-          '</nav>',
-          '<div class="home-mobile-drawer__divider" aria-hidden="true"></div>',
-          '<nav class="home-mobile-drawer__nav" aria-label="Conta">',
-            renderDrawerItems('account', account, badges),
-            accountAction,
-          '</nav>',
+          admin
+            ? '<nav class="home-mobile-drawer__nav" aria-label="Administração">' + renderAdminItems(accountAction) + '</nav>'
+            : [
+              '<nav class="home-mobile-drawer__nav" aria-label="Menu principal mobile">',
+                renderDrawerItems('principal', account, badges),
+              '</nav>',
+              '<div class="home-mobile-drawer__divider" aria-hidden="true"></div>',
+              '<nav class="home-mobile-drawer__nav" aria-label="Conta">',
+                renderDrawerItems('account', account, badges),
+                accountAction,
+              '</nav>'
+            ].join(''),
         '</div>',
       '</div>'
     ].join('');
@@ -350,7 +374,9 @@
   function syncActive(drawer) {
     var root = drawer || document.querySelector('[data-mobile-drawer-authority="canonical"]');
     if (!root) return;
-    var active = currentRouteGroup();
+    var active = isAdminWorkspace()
+      ? (/admin-pedidos-operacao/.test(window.location.pathname) ? 'admin-operations' : 'admin')
+      : currentRouteGroup();
     Array.prototype.slice.call(root.querySelectorAll('.home-mobile-drawer__item[href]')).forEach(function (link) {
       var target = link.getAttribute('data-nav-id') || routeGroup(link.getAttribute('href'));
       var matched = target === active;

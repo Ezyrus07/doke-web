@@ -232,7 +232,14 @@
     const personalDialogDescription = root.querySelector('[data-personal-template-dialog-description]');
     const personalDialogError = root.querySelector('[data-personal-template-dialog-error]');
     const personalDialogSubmit = root.querySelector('[data-personal-template-dialog-submit]');
-    const personalDialogCancel = root.querySelector('[data-personal-template-dialog-cancel]');
+    const personalDialogCancelButtons = [...root.querySelectorAll('[data-personal-template-dialog-cancel]')];
+    const confirmation = root.querySelector('[data-quote-confirmation]');
+    const confirmationTitle = confirmation?.querySelector('h2');
+    const confirmationMessage = confirmation?.querySelector('#quote-confirmation-description');
+    const confirmationAction = confirmation?.querySelector('[data-quote-confirm-action]');
+
+    let pendingConfirmation = null;
+    let pressedBackdrop = false;
 
     let questions = [];
     let selectedPreset = { ...EMPTY_PRESET, kind: '' };
@@ -242,8 +249,7 @@
     let personalTemplates = [];
     let personalState = 'loading';
     let personalMutationPending = false;
-    let dialogMode = 'create';
-    let dialogTemplateId = '';
+    let personalDialogContext = null;
     let smartGuidanceTimer = 0;
     let smartGuidanceRequest = 0;
     let aiOptimizationRunId = '';
@@ -480,7 +486,7 @@
       if (presetBrowser) presetBrowser.hidden = hasPreset && !catalogExpanded;
       if (selectionTitle) selectionTitle.textContent = selectedPreset.title || '';
       if (selectionMeta) {
-        const ownerLabel = selectedPreset.kind === 'personal' ? 'Seu modelo salvo' : 'Modelo da Doke';
+        const ownerLabel = selectedPreset.kind === 'personal' ? 'Seu modelo salvo' : 'Modelo da Kontrat';
         selectionMeta.textContent = hasPreset
           ? `${questions.length} perguntas · ${presetCustomized ? `${ownerLabel} personalizado neste anúncio` : ownerLabel}`
           : '';
@@ -693,16 +699,70 @@
       renderPresetCatalog();
     };
 
-    const shouldReplaceQuestions = (templateId) => {
-      if (!questions.length || selectedPreset.id === templateId) return true;
-      if (typeof window.confirm !== 'function') return true;
-      return window.confirm('Aplicar este modelo substituirá as perguntas atuais. Deseja continuar?');
+    const requestConfirmation = (copy, options, apply, fallbackFocus) => {
+      if (!confirmation?.isConnected || confirmation.open || pendingConfirmation) return Promise.resolve(false);
+      confirmationTitle.textContent = copy.title;
+      confirmationMessage.textContent = copy.message;
+      confirmationAction.textContent = copy.action;
+      confirmation.returnValue = '';
+      pressedBackdrop = false;
+      confirmation.removeAttribute('aria-hidden');
+
+      return new Promise((resolve, reject) => {
+        pendingConfirmation = { trigger: options.trigger || document.activeElement, apply, fallbackFocus, resolve, reject };
+        confirmation.showModal();
+      });
     };
+
+    const cancelConfirmation = () => confirmation.close('cancel');
+    confirmation?.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      cancelConfirmation();
+    });
+    confirmation?.addEventListener('pointerdown', (event) => {
+      pressedBackdrop = event.target === confirmation;
+    });
+    confirmation?.addEventListener('click', (event) => {
+      if (pressedBackdrop && event.target === confirmation) cancelConfirmation();
+      pressedBackdrop = false;
+    });
+    confirmation?.addEventListener('close', async () => {
+      const request = pendingConfirmation;
+      pendingConfirmation = null;
+      if (!request) return;
+      const focusAtClose = document.activeElement;
+      const confirmed = confirmation.returnValue === 'confirm' && host.isConnected;
+      try {
+        request.resolve(confirmed ? await request.apply() : false);
+      } catch (error) {
+        request.reject(error);
+      } finally {
+        const active = document.activeElement;
+        if (host.isConnected && (active === document.body || active === focusAtClose)) {
+          const target = request.trigger?.getClientRects().length ? request.trigger : request.fallbackFocus();
+          target?.focus();
+        }
+      }
+    });
+
+    const templateConfirmation = {
+      title: 'Aplicar modelo?',
+      message: 'As perguntas atuais do rascunho serão substituídas pelas perguntas deste modelo.',
+      action: 'Aplicar modelo'
+    };
+    const needsReplacementConfirmation = (templateId, kind) => questions.length > 0
+      && (selectedPreset.id !== templateId || selectedPreset.kind !== kind || presetCustomized);
+    const changeTemplateButton = () => selection?.querySelector('[data-quote-template-change]') || add;
+    const personalTemplateFocus = (templateId) => personalList?.querySelector(`[data-personal-template-apply="${CSS.escape(templateId)}"]`)
+      || changeTemplateButton();
 
     const applyTemplateById = (templateId, options = {}) => {
       const template = getTemplateById(templateId);
       if (!template) return false;
-      if (!options.force && !shouldReplaceQuestions(template.id)) return false;
+      if (!options.force && needsReplacementConfirmation(template.id, 'doke')) {
+        return requestConfirmation(templateConfirmation, options,
+          () => applyTemplateById(templateId, { ...options, force: true }), changeTemplateButton);
+      }
       questions = template.questions.map((question, index) => normalizeQuestion({
         ...question,
         id: `${template.id}_${question.id}`
@@ -726,7 +786,10 @@
     const applyPersonalTemplateById = (templateId, options = {}) => {
       const template = getPersonalTemplateById(templateId);
       if (!template) return false;
-      if (!options.force && !shouldReplaceQuestions(template.id)) return false;
+      if (!options.force && needsReplacementConfirmation(template.id, 'personal')) {
+        return requestConfirmation(templateConfirmation, options,
+          () => applyPersonalTemplateById(templateId, { ...options, force: true }), () => personalTemplateFocus(templateId));
+      }
       questions = (template.template?.questions || []).map((question, index) => normalizeQuestion({
         ...question,
         id: `personal_${template.id}_${index}_${question.id || 'question'}`.slice(0, 80)
@@ -748,7 +811,13 @@
     };
 
     const clearTemplate = (options = {}) => {
-      if (!options.force && questions.length && typeof window.confirm === 'function' && !window.confirm('Remover todas as perguntas e começar do zero?')) return false;
+      if (!options.force && questions.length) {
+        return requestConfirmation({
+          title: 'Começar do zero?',
+          message: 'Todas as perguntas do rascunho serão removidas. Os outros dados do anúncio serão mantidos.',
+          action: 'Começar do zero'
+        }, options, () => clearTemplate({ force: true }), () => add);
+      }
       questions = [];
       selectedPreset = { ...EMPTY_PRESET, kind: '' };
       presetCustomized = false;
@@ -758,46 +827,50 @@
       return true;
     };
 
-    const closePersonalDialog = () => {
-      if (!personalDialog) return;
-      if (typeof personalDialog.close === 'function' && personalDialog.open) personalDialog.close();
-      else personalDialog.removeAttribute('open');
-      if (personalDialogError) {
-        personalDialogError.hidden = true;
-        personalDialogError.textContent = '';
-      }
+    const setPersonalDialogError = (message = '', invalid = false) => {
+      personalDialogError.textContent = message;
+      personalDialogError.hidden = !message;
+      if (message) personalName.setAttribute('aria-describedby', personalDialogError.id);
+      else personalName.removeAttribute('aria-describedby');
+      if (invalid) personalName.setAttribute('aria-invalid', 'true');
+      else personalName.removeAttribute('aria-invalid');
     };
 
-    const openPersonalDialog = (mode, templateId = '') => {
-      if (!personalDialog || !personalName) return;
-      dialogMode = mode;
-      dialogTemplateId = templateId;
+    const closePersonalDialog = () => {
+      if (!personalMutationPending && personalDialog?.open) personalDialog.close();
+    };
+
+    const openPersonalDialog = (mode, trigger, templateId = '') => {
+      if (!personalDialog || personalDialogContext || personalMutationPending) return;
       const existing = getPersonalTemplateById(templateId);
+      if (mode === 'rename' && !existing) return;
+      personalDialogContext = { mode, trigger, templateId };
       if (mode === 'rename') {
-        if (personalDialogTitle) personalDialogTitle.textContent = 'Renomear meu modelo';
-        if (personalDialogDescription) personalDialogDescription.textContent = 'O novo nome aparecerá somente na sua biblioteca de modelos.';
-        if (personalDialogSubmit) personalDialogSubmit.textContent = 'Salvar nome';
-        personalName.value = existing?.name || '';
+        personalDialogTitle.textContent = 'Renomear meu modelo';
+        personalDialogDescription.textContent = 'O novo nome aparecerá somente na sua biblioteca de modelos.';
+        personalDialogSubmit.textContent = 'Salvar nome';
+        personalName.value = existing.name;
       } else {
-        if (personalDialogTitle) personalDialogTitle.textContent = 'Salvar como meu modelo';
-        if (personalDialogDescription) personalDialogDescription.textContent = 'Dê um nome fácil de reconhecer. O modelo ficará disponível somente para sua conta.';
-        if (personalDialogSubmit) personalDialogSubmit.textContent = 'Salvar modelo';
-        personalName.value = selectedPreset.title
+        personalDialogTitle.textContent = 'Salvar como meu modelo';
+        personalDialogDescription.textContent = 'Dê um nome fácil de reconhecer. O modelo ficará disponível somente para sua conta.';
+        personalDialogSubmit.textContent = 'Salvar modelo';
+        personalName.value = clamp(selectedPreset.title
           ? `${selectedPreset.title} personalizado`
-          : `${categoryField?.value || 'Meu formulário'} personalizado`;
+          : `${categoryField?.value || 'Meu formulário'} personalizado`, personalName.maxLength);
       }
-      if (personalDialogError) {
-        personalDialogError.hidden = true;
-        personalDialogError.textContent = '';
-      }
-      if (typeof personalDialog.showModal === 'function') personalDialog.showModal();
-      else personalDialog.setAttribute('open', '');
-      window.setTimeout(() => personalName.focus(), 0);
+      setPersonalDialogError();
+      personalDialog.removeAttribute('aria-hidden');
+      personalDialog.showModal();
     };
 
     const setPersonalMutation = (pending) => {
       personalMutationPending = pending;
-      if (personalDialogSubmit) personalDialogSubmit.disabled = pending;
+      if (personalDialogSubmit) {
+        personalDialogSubmit.disabled = pending;
+        personalDialogSubmit.setAttribute('aria-busy', String(pending));
+      }
+      if (personalName) personalName.readOnly = pending;
+      personalDialogCancelButtons.forEach((button) => { button.disabled = pending; });
       renderQuality();
     };
 
@@ -884,12 +957,23 @@
       }).finally(() => setPersonalMutation(false));
     };
 
-    const deletePersonal = (templateId) => {
+    const deletePersonal = (templateId, options = {}) => {
       const template = getPersonalTemplateById(templateId);
-      if (!template) return Promise.resolve(false);
-      if (typeof window.confirm === 'function' && !window.confirm(`Excluir o modelo “${template.name}”? Os anúncios que já usam essas perguntas não serão alterados.`)) return Promise.resolve(false);
+      if (!template || personalMutationPending) return Promise.resolve(false);
+      if (!options.confirmed) {
+        return requestConfirmation({
+          title: 'Excluir modelo salvo?',
+          message: `O modelo “${template.name}” será removido da sua biblioteca. Os anúncios que já usam essas perguntas não serão alterados. As perguntas deste rascunho também serão mantidas.`,
+          action: 'Excluir modelo'
+        }, options, () => deletePersonal(templateId, { confirmed: true }),
+        () => personalHost?.closest('details')?.querySelector('summary') || add);
+      }
       const service = getPersonalService();
-      if (!service?.remove) return Promise.reject(new Error('A exclusão de modelos não está disponível.'));
+      if (!service?.remove) {
+        const error = new Error('A exclusão de modelos não está disponível.');
+        setPersonalError(error.message);
+        return Promise.reject(error);
+      }
       personalMutationPending = true;
       setPersonalError('');
       renderQuality();
@@ -961,11 +1045,11 @@
     presetHost?.addEventListener('click', (event) => {
       const applyAction = event.target.closest('[data-quote-template-apply]');
       if (applyAction) {
-        applyTemplateById(applyAction.dataset.quoteTemplateApply);
+        applyTemplateById(applyAction.dataset.quoteTemplateApply, { trigger: applyAction });
         return;
       }
       if (event.target.closest('[data-quote-template-use-recommended]') && recommendedTemplateId) {
-        applyTemplateById(recommendedTemplateId);
+        applyTemplateById(recommendedTemplateId, { trigger: recommendationAction });
         return;
       }
       if (event.target.closest('[data-quote-template-change]')) {
@@ -975,58 +1059,74 @@
         recommendation?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
         return;
       }
-      if (event.target.closest('[data-quote-template-clear]')) clearTemplate();
+      const clearAction = event.target.closest('[data-quote-template-clear]');
+      if (clearAction) clearTemplate({ trigger: clearAction });
     });
 
     personalHost?.addEventListener('click', (event) => {
       const applyAction = event.target.closest('[data-personal-template-apply]');
       if (applyAction) {
-        applyPersonalTemplateById(applyAction.dataset.personalTemplateApply);
+        applyPersonalTemplateById(applyAction.dataset.personalTemplateApply, { trigger: applyAction });
         return;
       }
       const renameAction = event.target.closest('[data-personal-template-rename]');
       if (renameAction) {
-        openPersonalDialog('rename', renameAction.dataset.personalTemplateRename);
+        openPersonalDialog('rename', renameAction, renameAction.dataset.personalTemplateRename);
         return;
       }
       const deleteAction = event.target.closest('[data-personal-template-delete]');
       if (deleteAction) {
-        deletePersonal(deleteAction.dataset.personalTemplateDelete).catch(() => {});
+        deletePersonal(deleteAction.dataset.personalTemplateDelete, { trigger: deleteAction }).catch(() => {});
         return;
       }
-      if (event.target.closest('[data-personal-template-save]')) openPersonalDialog('create');
+      const saveAction = event.target.closest('[data-personal-template-save]');
+      if (saveAction) openPersonalDialog('create', saveAction);
     });
 
     personalUpdate?.addEventListener('click', () => {
       updateSelectedPersonal().catch(() => {});
     });
 
-    personalDialogCancel?.addEventListener('click', closePersonalDialog);
+    personalDialogCancelButtons.forEach((button) => button.addEventListener('click', closePersonalDialog));
     personalDialog?.addEventListener('cancel', (event) => {
       event.preventDefault();
       closePersonalDialog();
     });
-    personalForm?.addEventListener('submit', (event) => {
+    personalDialog?.addEventListener('close', () => {
+      const context = personalDialogContext;
+      personalDialogContext = null;
+      if (!context || !host.isConnected) return;
+      const trigger = context.trigger?.isConnected ? context.trigger
+        : personalList?.querySelector(`[data-personal-template-rename="${CSS.escape(context.templateId)}"]`);
+      const target = trigger?.getClientRects().length ? trigger : personalHost?.closest('details')?.querySelector('summary');
+      target?.focus();
+    });
+    personalName?.addEventListener('input', () => setPersonalDialogError());
+    personalForm?.addEventListener('submit', async (event) => {
       event.preventDefault();
-      const name = clamp(personalName?.value, 60);
-      if (name.length < 3) {
-        if (personalDialogError) {
-          personalDialogError.textContent = 'Informe um nome com pelo menos 3 caracteres.';
-          personalDialogError.hidden = false;
-        }
-        personalName?.focus();
+      const context = personalDialogContext;
+      if (!context || personalMutationPending) return;
+      const name = clamp(personalName.value, personalName.maxLength);
+      if (name.length < personalName.minLength) {
+        setPersonalDialogError('Informe um nome com pelo menos 3 caracteres.', true);
+        personalName.focus();
         return;
       }
+      setPersonalDialogError();
       setPersonalMutation(true);
-      const operation = dialogMode === 'rename'
-        ? renamePersonal(dialogTemplateId, name)
-        : saveCurrentAsPersonal(name);
-      operation.then(() => closePersonalDialog()).catch((error) => {
-        if (personalDialogError) {
-          personalDialogError.textContent = error?.message || 'Não foi possível salvar o modelo.';
-          personalDialogError.hidden = false;
+      try {
+        if (context.mode === 'rename') await renamePersonal(context.templateId, name);
+        else await saveCurrentAsPersonal(name);
+      } catch (error) {
+        if (personalDialog.open) {
+          setPersonalDialogError(error?.message || 'Não foi possível salvar o modelo.');
+          personalName.focus();
         }
-      }).finally(() => setPersonalMutation(false));
+        return;
+      } finally {
+        setPersonalMutation(false);
+      }
+      if (personalDialogContext === context) closePersonalDialog();
     });
 
     presetSearch?.addEventListener('input', renderPresetCatalog);

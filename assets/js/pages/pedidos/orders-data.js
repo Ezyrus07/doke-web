@@ -17,6 +17,12 @@
       badge: 'Conversa liberada',
       icon: 'alert'
     },
+    scheduled: {
+      label: 'Agendado',
+      summary: 'Horário confirmado',
+      badge: 'Agendado',
+      icon: 'calendar'
+    },
     conversation: {
       label: 'Pedido aceito',
       summary: 'Em negociação',
@@ -113,6 +119,13 @@
     };
   };
 
+  const getMessagesHref = (order) => {
+    const canonical = clean(order?.remoteId);
+    const id = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(canonical)
+      ? canonical.toLowerCase() : clean(order?.id);
+    return id ? 'mensagens.html?order=' + encodeURIComponent(id) : 'mensagens.html';
+  };
+
   const readOrderCard = (card) => {
     const detailBudget = card.dataset.detailBudget || '';
     const status = normalizeOrderStatus(card.dataset.status || 'pending');
@@ -120,12 +133,14 @@
 
     return {
       id: card.dataset.id || title.toLowerCase().replace(/\W+/g, '-'),
+      remoteId: card.dataset.remoteOrderId || '',
       status,
       statusLabel: clean(card.dataset.detailStatus) || STATUS_CONFIG[status]?.label || status,
       title,
       subtitle: clean(qs('.order-card__subtitle', card)?.textContent),
       company: clean(qs('.order-card__subtitle strong', card)?.textContent),
       viewerRole: clean(card.dataset.viewerRole),
+      completionSent: card.dataset.pathStep === '3',
       peerRole: clean(card.dataset.peerRole),
       peerRoleLabel: clean(card.dataset.peerRoleLabel),
       clientName: clean(card.dataset.clientName),
@@ -136,8 +151,17 @@
       professionalId: clean(card.dataset.professionalId),
       professionalProfileId: clean(card.dataset.professionalProfileId),
       serviceSchedule: (() => { try { return JSON.parse(card.dataset.serviceSchedule || '[]'); } catch (error) { return []; } })(),
+      scheduleReservationId: clean(card.dataset.scheduleReservationId),
+      scheduledAt: clean(card.dataset.scheduledAt),
+      scheduleAuthority: clean(card.dataset.scheduleAuthority) || 'none',
+      hasCanonicalSchedule: card.dataset.hasCanonicalSchedule === 'true',
+      schedulePresentationTitle: clean(card.dataset.schedulePresentationTitle),
+      schedulePresentationValue: clean(card.dataset.schedulePresentationValue),
+      schedulePresentationDetail: clean(card.dataset.schedulePresentationDetail),
+      desiredDate: clean(card.dataset.desiredDate),
+      shift: clean(card.dataset.shift),
       address: clean(card.dataset.detailAddress) || clean(qs('.order-card__location', card)?.textContent),
-      scope: clean(card.dataset.detailScope),
+      scope: String(card.dataset.detailScope || '').trim(),
       timeline: clean(card.dataset.detailTimeline),
       materials: clean(card.dataset.detailMatérials || card.dataset.detailMaterials),
       budget: clean(detailBudget),
@@ -161,7 +185,7 @@
         respondedBy: clean(card.dataset.disputeRespondedBy)
       },
       attachments: parseAttachments(card.dataset.attachments),
-      updatedLabel: clean(qs('.order-card__time', card)?.textContent),
+      updatedLabel: clean(card.dataset.createdLabel),
       deadlineLabel: clean(qs('.order-card__footer', card)?.textContent),
       progress: readProgress(card),
       card
@@ -184,6 +208,7 @@
     clean,
     parseCurrencyRange,
     readOrderCard,
+    getMessagesHref,
     readOrders,
     readTodayEvents
   });

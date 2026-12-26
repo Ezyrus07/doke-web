@@ -13,17 +13,17 @@ body[data-page="comunidade-interna"] {
   --community-muted: var(--chat-muted, #6b82a0);
   --community-surface: var(--chat-surface, #ffffff);
   --community-surface-muted: var(--chat-surface-muted, #f6fafe);
-  --chat-sidebar-width-community: clamp(286px, 22vw, 320px);
   --community-room-control-height: 46px;
   --community-room-row-radius: 14px;
 }
 
-
 body[data-page="comunidade-interna"] .community-room-access-pending {
-  min-height: min(620px, calc(100vh - 150px));
+  min-height: min(620px, calc(100dvh - 150px));
   display: grid;
-  place-items: center;
-  padding: 24px;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
 }
 
 body[data-page="comunidade-interna"] .community-room-access-pending__surface {
@@ -58,6 +58,102 @@ body[data-page="comunidade-interna"] .community-room-access-pending__copy span {
 
 body[data-page="comunidade-interna"] .community-room-access-pending[hidden] {
   display: none;
+}
+
+body[data-page="comunidade-interna"] .community-room-access-pending__placeholder {
+  flex: 0 0 42px;
+  block-size: 42px;
+  border-radius: var(--radius-control);
+}
+body[data-page="comunidade-interna"] .community-room-access-pending:has([data-community-room-preparation]:not([hidden])) {
+  align-content: start;
+  padding: 0;
+  inline-size: 100%;
+  max-inline-size: none;
+  min-height: 0;
+  align-self: start;
+  justify-self: stretch;
+  justify-items: stretch;
+  margin: 0;
+  gap: 0;
+}
+body[data-page="comunidade-interna"] .community-room-access-pending:has([data-community-room-preparation]:not([hidden])) > .community-room-access-pending__surface {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+body[data-page="comunidade-interna"] [data-community-room-preparation]:not([hidden]) {
+  grid-template-columns: minmax(0, 1fr);
+  min-block-size: min(560px, calc(100dvh - 150px));
+  gap: 0;
+  min-inline-size: 0;
+  inline-size: 100%;
+  max-inline-size: none;
+  overflow: hidden;
+}
+body[data-page="comunidade-interna"] .community-room-preparation__channels,
+body[data-page="comunidade-interna"] .community-room-preparation__thread {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+body[data-page="comunidade-interna"] .community-room-preparation__row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+}
+body[data-page="comunidade-interna"] .community-room-preparation__row > .doke-page-hydration-skeleton__field {
+  block-size: 48px;
+}
+body[data-page="comunidade-interna"] :is(.community-room-preparation__copy, .community-room-preparation__header, .community-room-preparation__messages, .community-room-preparation__bubble) {
+  display: grid;
+  gap: var(--space-3);
+}
+body[data-page="comunidade-interna"] .community-room-preparation__bubble {
+  inline-size: 70%;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--community-surface-muted);
+}
+body[data-page="comunidade-interna"] .community-room-preparation__bubble:nth-child(even) {
+  justify-self: end;
+}
+body[data-page="comunidade-interna"] .community-room-preparation__thread {
+  grid-template-rows: 72px minmax(0, 1fr) 72px;
+  display: none;
+  gap: 0;
+}
+body[data-page="comunidade-interna"] .community-room-preparation__header { padding: 12px 18px; background: rgba(255,255,255,.98); }
+body[data-page="comunidade-interna"] .community-room-preparation__messages { padding: 22px var(--chat-thread-body-padding-x) 34px; align-content: start; background: var(--color-surface-muted); }
+body[data-page="comunidade-interna"] .community-room-preparation__thread > .doke-page-hydration-skeleton__field { margin: 10px var(--chat-thread-body-padding-x); }
+@media (min-width: 1181px) {
+  body[data-page="comunidade-interna"] .community-room-access-pending:has([data-community-room-preparation]:not([hidden])) {
+    block-size: 100%;
+    min-block-size: 0;
+    grid-template-rows: minmax(0,1fr);
+    align-items: stretch;
+    align-content: stretch;
+  }
+  body[data-page="comunidade-interna"] [data-community-room-preparation]:not([hidden]) {
+    grid-template-columns: var(--chat-sidebar-width-direct) minmax(0, 1fr);
+    min-block-size: 0;
+    block-size: 100%;
+    border-radius: 24px;
+    background: #fff;
+  }
+  body[data-page="comunidade-interna"] .community-room-preparation__thread {
+    display: grid;
+  }
 }
 
 body[data-page="comunidade-interna"] .community-room-layout .community-room-sidebar {
@@ -141,8 +237,6 @@ body[data-page="comunidade-interna"] .community-room-layout .chat-sidebar-scroll
     border-radius: var(--radius-sm);
   }
 }
-
-
 
 /* Community room mobile return refinement v2.
  * Responsibility: on compact list mode, keep the return affordance inside the
@@ -330,24 +424,14 @@ body[data-page="comunidade-interna"] .community-room-sidebar__eyebrow {
   }
 }
 
-
 /* Main community room visual authority.
  * Responsibility: room shell, local navigation, filters and active-channel header.
  * Administrative settings remain owned by comunidade-interna-settings.css.
  */
-body[data-page="comunidade-interna"] .community-room-layout:not(.is-settings-mode) {
-  gap: 0;
-  border-color: rgba(24, 75, 118, 0.12);
-  border-radius: 24px;
-  background: #ffffff;
-  box-shadow: 0 18px 48px rgba(24, 75, 118, 0.10);
-}
-
-body[data-page="comunidade-interna"] .community-room-layout:not(.is-settings-mode) > .community-room-sidebar {
+body[data-page="comunidade-interna"] .community-room-layout:not(.is-settings-mode) > .community-room-sidebar,
+body[data-page="comunidade-interna"] .community-room-preparation__channels {
   gap: 16px;
   padding: 24px 18px 18px;
-  border-right-color: rgba(24, 75, 118, 0.10);
-  background: #f5f9fc;
 }
 
 body[data-page="comunidade-interna"] .community-room-sidebar__tools {
@@ -366,6 +450,11 @@ body[data-page="comunidade-interna"] .community-room-search {
 }
 
 body[data-page="comunidade-interna"] .community-room-search:is(:focus-within, :hover) {
+  border-color: rgba(42, 95, 144, 0.28);
+  background: #ffffff;
+}
+
+body[data-page="comunidade-interna"] .community-room-search:is(:focus-within) {
   border-color: rgba(42, 95, 144, 0.28);
   background: #ffffff;
   box-shadow: 0 0 0 3px rgba(42, 95, 144, 0.06);
@@ -526,6 +615,10 @@ body[data-page="comunidade-interna"] .community-room-thread__action--icon:is(:ho
   }
 
   body[data-page="comunidade-interna"] .community-room-layout:not(.is-settings-mode) > .community-room-sidebar {
+  }
+
+  body[data-page="comunidade-interna"] .community-room-layout:not(.is-settings-mode) > .community-room-sidebar,
+body[data-page="comunidade-interna"] .community-room-preparation__channels {
     padding: 20px 16px 16px;
   }
 
@@ -594,6 +687,8 @@ body[data-page="comunidade-interna"] .community-room-layout > .community-room-pa
 
 body[data-page="comunidade-interna"] .community-room-layout > .community-room-panel .community-room-panel__surface {
   box-sizing: border-box;
+  /* O painel já tem padding; sem isto o formulário somava o recuo de página inteira duas vezes. */
+  --doke-settings-gutter: 0px;
   inline-size: min(420px, calc(100vw - 32px));
   width: min(420px, calc(100vw - 32px));
   max-inline-size: calc(100vw - 32px);
@@ -641,7 +736,6 @@ body[data-page="comunidade-interna"] .community-room-layout > .community-room-pa
 body[data-page="comunidade-interna"] .community-room-layout > .community-room-panel .community-room-panel__close {
   position: relative;
 }
-
 
 body[data-page="comunidade-interna"] .community-room-layout > .community-room-panel .community-room-panel__search {
   display: grid;
@@ -810,47 +904,19 @@ body[data-page="comunidade-interna"] .community-room-layout > .community-room-pa
 }
 
 body[data-page="comunidade-interna"] .community-room-thread-empty {
-  align-self: center;
-  justify-self: center;
   display: grid;
-  justify-items: center;
-  gap: 8px;
-  width: min(100%, 420px);
-  margin: auto;
-  padding: 28px;
-  border: 1px solid rgba(198, 214, 232, 0.9);
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: var(--doke-elevation-surface);
-  text-align: center;
 }
 
 body[data-page="comunidade-interna"] .community-room-thread-empty h3,
 body[data-page="comunidade-interna"] .community-room-panel-empty strong {
-  margin: 0;
-  color: #123b68;
-  font-weight: 850;
-  letter-spacing: -0.015em;
 }
 
 body[data-page="comunidade-interna"] .community-room-thread-empty p,
 body[data-page="comunidade-interna"] .community-room-panel-empty p {
-  margin: 0;
-  color: #6c86a6;
-  font-weight: 650;
-  line-height: 1.5;
 }
 
 body[data-page="comunidade-interna"] .community-room-panel-empty {
-  display: grid;
-  gap: 8px;
-  padding: 18px;
-  border: 1px solid rgba(198, 214, 232, 0.92);
-  border-radius: var(--radius-md);
-  background: linear-gradient(180deg, #fff 0%, #f8fbff 100%);
-  box-shadow: var(--doke-elevation-surface);
 }
-
 
 /* Community channel feed composition.
  * Messages behave as a shared-channel timeline rather than private chat bubbles.
@@ -968,7 +1034,6 @@ body[data-page="comunidade-interna"] .community-room-message.is-message-group-co
 }
 
 body[data-page="comunidade-interna"] .community-room-message__actions {
-  display: none;
 }
 
 body[data-page="comunidade-interna"] .community-room-message__audio {
@@ -1005,20 +1070,39 @@ body[data-page="comunidade-interna"] .community-room-message__audio-track {
 }
 
 body[data-page="comunidade-interna"] .community-room-thread-empty {
-  align-self: start;
-  justify-self: start;
-  justify-items: start;
-  gap: 7px;
-  width: min(100%, 540px);
-  margin: 24px 10px;
-  padding: 18px 16px;
+  align-self: center;
+  justify-self: center;
+  justify-items: center;
+  align-content: center;
+  gap: 9px;
+  width: min(100%, 390px);
+  margin: auto;
+  padding: 16px;
   border: 0;
-  border-left: 3px solid rgba(42, 95, 144, 0.34);
-  border-radius: 0 12px 12px 0;
-  background: rgba(255, 255, 255, 0.54);
+  border-radius: var(--radius-md);
+  background: transparent;
   box-shadow: none;
-  text-align: left;
+  text-align: center;
 }
+body[data-page="comunidade-interna"] .community-room-welcome-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-xl);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 2rem;
+  font-weight: 800;
+}
+body[data-page="comunidade-interna"] .community-room-starter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 7px;
+}
+body[data-page="comunidade-interna"] .community-room-starter-actions[hidden] { display: none; }
 
 body[data-page="comunidade-interna"] .community-room-thread-empty h3,
 body[data-page="comunidade-interna"] .community-room-panel-empty strong {
@@ -1111,9 +1195,7 @@ body[data-page="comunidade-interna"] .community-room-member-tools {
 }
 
 body[data-page="comunidade-interna"] .community-room-member-tools .doke-btn {
-  min-height: 38px;
   padding-inline: 14px;
-  border-radius: var(--radius-pill);
   font-size: 0.8rem;
   font-weight: 850;
 }
@@ -1205,7 +1287,6 @@ body[data-page="comunidade-interna"] .community-room-member__remove {
   }
 }
 
-
 /* Community room real-state refinements.
  * Responsibility: keep empty states compact and ensure locally sent messages
  * render on the correct edge after shell route swaps.
@@ -1214,7 +1295,7 @@ body[data-page="comunidade-interna"] .community-room-panel-empty.doke-empty-stat
   --doke-empty-min-height: auto;
   --doke-empty-padding: 14px 0;
   display: grid;
-  grid-template-columns: 34px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: 12px;
   min-height: 0;
@@ -1226,17 +1307,6 @@ body[data-page="comunidade-interna"] .community-room-panel-empty.doke-empty-stat
   text-align: left;
 }
 
-body[data-page="comunidade-interna"] .community-room-panel-empty__icon {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 12px;
-  background: rgba(33, 103, 174, 0.10);
-  color: #2167ae;
-  font-size: 1rem;
-  font-weight: 900;
-}
 
 body[data-page="comunidade-interna"] .community-room-panel-empty__content {
   display: grid;
@@ -1325,7 +1395,6 @@ body[data-page="comunidade-interna"] .community-room-invite-card p {
   font-weight: 700;
   line-height: 1.45;
 }
-
 
 body[data-page="comunidade-interna"] .community-room-roles-overview {
   display: grid;
@@ -1433,9 +1502,10 @@ body[data-page="comunidade-interna"] .community-room-select {
 
 body[data-page="comunidade-interna"] .community-room-panel-actions .community-room-panel-cancel,
 body[data-page="comunidade-interna"] .community-room-panel-actions .doke-btn--ghost {
-  border: 1px solid rgba(24, 75, 118, 0.14);
-  background: #fff;
+  border: 0;
+  background: var(--doke-flat-hover-bg);
   color: var(--color-primary, #2167ae);
+  box-shadow: none;
 }
 
 body[data-page="comunidade-interna"] .community-room-panel-feedback {
@@ -1546,7 +1616,6 @@ body[data-page="comunidade-interna"] .community-room-theme-presets {
 }
 
 body[data-page="comunidade-interna"] .community-room-theme-presets .doke-btn {
-  min-height: 34px;
   padding-inline: 12px;
   border: 1px solid rgba(24, 75, 118, 0.14);
   background: #fff;
@@ -1557,7 +1626,6 @@ body[data-page="comunidade-interna"] .community-room-message__avatar,
 body[data-page="comunidade-interna"] .community-room-channel__avatar {
   background: linear-gradient(135deg, var(--community-room-accent, #168f7d), #2167ae);
 }
-
 
 body[data-page="comunidade-interna"] .community-room-role-form input[type="color"],
 body[data-page="comunidade-interna"] .community-room-theme-field input[type="color"] {
@@ -1668,7 +1736,6 @@ body[data-page="comunidade-interna"] .community-room-file-card__copy span {
   }
 }
 
-
 /* Community message context menu.
  * Compact action sheet with grouped reactions and explicit destructive action.
  */
@@ -1681,14 +1748,8 @@ body[data-page="comunidade-interna"] .community-room-message-menu {
   z-index: 2600;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
   width: min(268px, calc(100vw - 24px));
   max-height: min(520px, calc(100dvh - 24px));
-  padding: 8px;
-  border: 1px solid rgba(24, 75, 118, 0.14);
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 18px 44px rgba(15, 35, 60, 0.18);
   overflow-y: auto;
   overflow-x: hidden;
 }
@@ -1697,10 +1758,8 @@ body[data-page="comunidade-interna"] .community-room-message-menu .doke-btn {
   grid-column: 1 / -1;
   justify-content: flex-start;
   width: 100%;
-  min-height: 40px;
   padding: 0 12px;
   border: 1px solid transparent;
-  border-radius: 10px;
   background: transparent;
   color: #123b68;
   box-shadow: none;
@@ -1839,7 +1898,6 @@ body[data-page="comunidade-interna"] .community-room-settings__item.doke-btn {
   padding: 14px 16px;
   text-align: left;
   border: 1px solid rgba(24, 75, 118, 0.10);
-  border-radius: 18px;
   background: #fff;
 }
 
@@ -1907,10 +1965,7 @@ body[data-page="comunidade-interna"] .community-room-request-item {
   grid-template-columns: 44px minmax(0, 1fr) auto;
   align-items: start;
   gap: 12px;
-  min-height: 0;
-  padding: 14px;
   border: 1px solid rgba(42, 95, 144, 0.14);
-  border-radius: 8px;
   background: #fff;
   box-shadow: 0 8px 20px rgba(24, 75, 118, 0.06);
 }
@@ -1993,14 +2048,12 @@ body[data-page="comunidade-interna"] .community-room-request-message {
 }
 
 body[data-page="comunidade-interna"] .community-room-request-actions {
-  justify-self: end;
   display: flex;
   gap: 8px;
   align-items: center;
 }
 
 body[data-page="comunidade-interna"] .community-room-request-actions .doke-btn {
-  min-width: 84px;
 }
 
 @media (max-width: 760px) {
@@ -2025,7 +2078,6 @@ body[data-page="comunidade-interna"] .community-room-request-actions .doke-btn {
     min-width: 0;
   }
 }
-
 
 body[data-page="comunidade-interna"] .community-room-member__presence.is-online {
   display: inline-flex;
@@ -2099,7 +2151,6 @@ body[data-page="comunidade-interna"] .community-room-request-actions {
 
 body[data-page="comunidade-interna"] .community-room-request-actions .doke-btn {
   min-width: 96px;
-  min-height: 44px;
 }
 
 @media (max-width: 760px) {
@@ -2112,7 +2163,6 @@ body[data-page="comunidade-interna"] .community-room-request-actions .doke-btn {
     grid-template-columns: 1fr 1fr;
   }
 }
-
 
 /* Community members v2: isolated anatomy rebuilt without legacy member-card selectors. */
 body[data-page="comunidade-interna"] .community-member-card-v2 {
@@ -2453,13 +2503,6 @@ body[data-page="comunidade-interna"] .community-member-directory__menu {
   top: calc(100% + 8px);
   right: 0;
   display: grid;
-  gap: 12px;
-  width: min(288px, calc(100vw - 48px));
-  padding: 14px;
-  border: 1px solid rgba(190, 210, 232, 0.88);
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 20px 44px rgba(24, 75, 118, 0.18);
 }
 
 body[data-page="comunidade-interna"] .community-member-directory__menu[hidden] {
@@ -2504,7 +2547,6 @@ body[data-page="comunidade-interna"] .community-member-directory__menu .ui-selec
 }
 
 body[data-page="comunidade-interna"] .community-member-directory__remove {
-  width: 100%;
   min-height: 42px;
   margin: 0;
   justify-content: center;
@@ -2543,27 +2585,10 @@ body[data-page="comunidade-interna"] .community-member-directory__remove {
 
 /* Community member multi-role assignment */
 body[data-page="comunidade-interna"] .community-member-directory__role-list {
-  display: grid;
-  gap: 8px;
   min-width: 0;
-  max-height: 250px;
-  margin: 0;
-  padding: 0;
-  overflow-y: auto;
-  border: 0;
 }
 
 body[data-page="comunidade-interna"] .community-member-directory__role-option {
-  display: grid;
-  grid-template-columns: 22px minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 8px 10px;
-  border: 1px solid rgba(190, 210, 232, 0.72);
-  border-radius: 12px;
-  background: #f8fbff;
-  cursor: pointer;
 }
 
 body[data-page="comunidade-interna"] .community-member-directory__role-option:hover {
@@ -2572,18 +2597,9 @@ body[data-page="comunidade-interna"] .community-member-directory__role-option:ho
 }
 
 body[data-page="comunidade-interna"] .community-member-directory__role-option-copy {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
 }
 
 body[data-page="comunidade-interna"] .community-member-directory__role-option-copy strong {
-  overflow: hidden;
-  color: #173f69;
-  font-size: 0.82rem;
-  line-height: 1.25;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 body[data-page="comunidade-interna"] .community-member-directory__role-option-copy small,
@@ -2599,7 +2615,6 @@ body[data-page="comunidade-interna"] .community-member-directory__role-empty {
   border-radius: 10px;
   background: #f8fbff;
 }
-
 
 /* Community member role checklist — canonical checkbox layout */
 body[data-page="comunidade-interna"] .community-member-directory__role-list {
@@ -2665,10 +2680,9 @@ body[data-page="comunidade-interna"] .community-room-channel-list {
 
 body[data-page="comunidade-interna"] .community-room-channel {
   display: grid;
-  grid-template-columns: 38px minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
-  min-height: 62px;
+  min-height: 56px;
   width: 100%;
   padding: 8px;
   border: 1px solid transparent;
@@ -2695,8 +2709,8 @@ body[data-page="comunidade-interna"] .community-room-channel.is-active {
 body[data-page="comunidade-interna"] .community-room-channel__icon {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 32px;
+  height: 32px;
   border-radius: 12px;
   background: #eaf2f8;
   color: #2a5f90;
@@ -2891,7 +2905,6 @@ body[data-page="comunidade-interna"] .community-room-channel__mute[aria-pressed=
   }
 }
 
-
 /* Community mentions */
 
 body[data-page="comunidade-interna"] .community-mention-picker {
@@ -2985,7 +2998,6 @@ body[data-page="comunidade-interna"] .community-room-message--self .community-me
   }
 }
 
-
 /* Community moderation audit */
 body[data-page="comunidade-interna"] .community-audit-list { display: grid; gap: 10px; }
 body[data-page="comunidade-interna"] .community-audit-item { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 14px; border: 1px solid rgba(24,75,118,.10); border-radius: var(--radius-md); background: #fff; }
@@ -3002,10 +3014,6 @@ body[data-page="comunidade-interna"] .community-room-channel-form select[data-co
 
 /* Community member discipline controls */
 body[data-page="comunidade-interna"] .community-member-directory__discipline-actions {
-  display: grid;
-  gap: 8px;
-  padding-top: 10px;
-  border-top: 1px solid rgba(24, 75, 118, 0.10);
 }
 body[data-page="comunidade-interna"] .community-member-directory__discipline-actions .doke-btn {
   width: 100%;
@@ -3757,22 +3765,6 @@ body[data-page="comunidade-interna"] .community-event-role-option {
   }
 }
 
-/* Community chat width balance.
- * Keep the channel directory usable while giving the active conversation the
- * larger share of the desktop workspace.
- */
-@media (min-width: 1181px) {
-  body[data-page="comunidade-interna"] {
-    --chat-sidebar-width-community: clamp(300px, 22vw, 340px);
-  }
-
-@media (min-width: 1024px) and (max-width: 1180px) {
-  body[data-page="comunidade-interna"] {
-    --chat-sidebar-width-community: clamp(290px, 29vw, 330px);
-  }
-}
-
-
 /* Community event calendar, editing and participants. */
 body[data-page="comunidade-interna"] .community-event-calendar {
   display: grid;
@@ -3965,7 +3957,6 @@ body[data-page="comunidade-interna"] .community-event-form__heading {
 }
 
 body[data-page="comunidade-interna"] .community-event-form__heading .doke-btn {
-  min-height: 36px;
   padding-inline: 12px;
   border: 1px solid rgba(24, 75, 118, 0.12);
   background: #fff;
@@ -3982,8 +3973,7 @@ body[data-page="comunidade-interna"] .community-message-search-filters {
 body[data-page="comunidade-interna"] .community-message-search-filters label { display: grid; gap: 6px; color: #607795; font-size: .73rem; font-weight: 800; }
 body[data-page="comunidade-interna"] .community-message-search-filters :is(.doke-input, .doke-select) { min-height: 42px; border-radius: 11px; background: #f7fafc; font-size: .78rem; }
 body[data-page="comunidade-interna"] .community-message-search-filters__check { grid-template-columns: auto 1fr; align-items: center; min-height: 34px; }
-body[data-page="comunidade-interna"] .community-message-search-filters > .doke-btn { min-height: 38px; border: 1px solid rgba(24, 75, 118, 0.10); border-radius: 11px; }
-body[data-page="comunidade-interna"] .community-composer-reply {
+body[data-page="comunidade-interna"] .community-message-search-filters > .doke-btn { border: 1px solid rgba(24, 75, 118, 0.10); }
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
@@ -3994,13 +3984,6 @@ body[data-page="comunidade-interna"] .community-composer-reply {
   border-radius: 14px;
   background: #f5f9ff;
 }
-body[data-page="comunidade-interna"] .community-composer-reply[hidden] { display: none; }
-body[data-page="comunidade-interna"] .community-composer-reply > div { min-width: 0; }
-body[data-page="comunidade-interna"] .community-composer-reply span { display:block; font-size:.72rem; color:#6f85a1; font-weight:750; }
-body[data-page="comunidade-interna"] .community-composer-reply strong,
-body[data-page="comunidade-interna"] .community-composer-reply p { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin:0; }
-body[data-page="comunidade-interna"] .community-composer-reply strong { font-size:.82rem; }
-body[data-page="comunidade-interna"] .community-composer-reply p { font-size:.78rem; color:#607795; }
 body[data-page="comunidade-interna"] .community-message-reply-quote {
   width: 100%; display:grid; gap:2px; padding:8px 10px; border:0; border-left:3px solid #2a6faa; border-radius:8px; background:rgba(42,111,170,.07); text-align:left; cursor:pointer;
 }
@@ -4034,12 +4017,9 @@ body[data-page="comunidade-interna"] .community-events-panel :is(
   .community-events-list,
   .community-event-form
 ) {
-  width: min(calc(100% - 48px), 672px);
-  margin-inline: auto;
 }
 
 body[data-page="comunidade-interna"] .community-events-panel .community-events-summary {
-  margin-top: 24px;
 }
 
 body[data-page="comunidade-interna"] .community-events-panel .community-event-calendar,
@@ -4049,10 +4029,6 @@ body[data-page="comunidade-interna"] .community-events-panel .community-events-l
 
 body[data-page="comunidade-interna"] .community-events-panel .community-event-form {
   display: grid;
-  gap: 18px;
-  margin-top: 28px;
-  padding: 28px 0 32px;
-  border-top: 1px solid rgba(24, 75, 118, 0.12);
 }
 
 body[data-page="comunidade-interna"] .community-events-panel .community-event-form > label,
@@ -4098,6 +4074,11 @@ body[data-page="comunidade-interna"] .community-events-panel .community-event-fo
 }
 
 body[data-page="comunidade-interna"] .community-events-panel .community-event-form :is(.doke-input, .doke-select, .doke-textarea):is(:hover, :focus, :focus-visible) {
+  border-color: rgba(31, 93, 145, 0.55);
+  background: #fff;
+}
+
+body[data-page="comunidade-interna"] .community-events-panel .community-event-form :is(.doke-input, .doke-select, .doke-textarea):is(:focus, :focus-visible) {
   border-color: rgba(31, 93, 145, 0.55);
   background: #fff;
   box-shadow: 0 0 0 4px rgba(31, 93, 145, 0.08);
@@ -4180,7 +4161,6 @@ body[data-page="comunidade-interna"] .community-room-layout > .community-room-pa
 }
 
 @media (max-width: 700px) {
-
   body[data-page="comunidade-interna"] .community-events-panel :is(
     .community-events-summary,
     .community-event-calendar,
@@ -4193,7 +4173,6 @@ body[data-page="comunidade-interna"] .community-room-layout > .community-room-pa
   }
 
   body[data-page="comunidade-interna"] .community-events-panel .community-event-form__grid {
-    grid-template-columns: 1fr;
   }
 
   body[data-page="comunidade-interna"] .community-events-panel .community-event-form > .doke-btn--primary {
@@ -4210,21 +4189,12 @@ body[data-page="comunidade-interna"] .community-room-layout > .community-room-pa
   }
 }
 
-
 /* V3 validation fixes: auxiliary drawers must override the generic 420px panel. */
 body[data-page="comunidade-interna"] .community-room-layout > .community-room-panel.community-events-panel .community-room-panel__surface {
-  inline-size: min(720px, calc(100vw - 32px));
-  width: min(720px, calc(100vw - 32px));
-  max-inline-size: min(720px, calc(100vw - 32px));
-  max-width: min(720px, calc(100vw - 32px));
 }
 
 @media (max-width: 700px) {
   body[data-page="comunidade-interna"] .community-room-layout > .community-room-panel.community-events-panel .community-room-panel__surface {
-    inline-size: 100vw;
-    width: 100vw;
-    max-inline-size: 100vw;
-    max-width: 100vw;
   }
 }
 
@@ -4525,8 +4495,6 @@ body[data-page="comunidade-interna"] .community-events-panel .community-events-s
 
 body[data-page="comunidade-interna"] .community-events-panel .community-event-calendar {
   margin-top: 8px;
-  padding: 16px;
-  border-radius: 16px;
 }
 
 body[data-page="comunidade-interna"] .community-events-panel .community-event-calendar__header {
@@ -4543,12 +4511,10 @@ body[data-page="comunidade-interna"] .community-events-panel .community-event-ca
 
 body[data-page="comunidade-interna"] .community-events-panel .community-event-calendar__weekdays,
 body[data-page="comunidade-interna"] .community-events-panel .community-event-calendar__grid {
-  gap: 4px;
 }
 
 body[data-page="comunidade-interna"] .community-events-panel .community-event-calendar__day {
   min-height: 38px;
-  height: 38px;
 }
 
 body[data-page="comunidade-interna"] .community-events-panel .community-events-list {

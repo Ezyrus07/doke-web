@@ -12,8 +12,8 @@ const expectedLimits = {
   fullDescription: 1200,
   initialPrice: 14,
   serviceRegion: 80,
-  includedItems: 240,
-  excludedItems: 240,
+  includedItems: 500,
+  excludedItems: 500,
 };
 
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

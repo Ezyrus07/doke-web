@@ -1,0 +1,231 @@
+(function (root) {
+  'use strict';
+
+  const bindings = new WeakMap();
+
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  function menuItem(label, action, danger) {
+    const button = element('button', 'doke-dropdown__item' + (danger ? ' profile-portfolio-post__danger' : ''), label);
+    button.type = 'button';
+    button.dataset.portfolioAction = action;
+    return button;
+  }
+
+  function renderMenu() {
+    const menu = element('details', 'doke-dropdown profile-portfolio-post__menu');
+    const trigger = element('summary', 'doke-dropdown__trigger', '⋯');
+    trigger.setAttribute('aria-label', 'Opções da publicação');
+    const items = element('div', 'doke-dropdown__menu');
+    items.append(menuItem('Editar texto', 'edit'), menuItem('Apagar', 'delete', true));
+    menu.append(trigger, items);
+    return menu;
+  }
+
+  // Esqueleto no lugar da foto até ela chegar inteira, em vez de aparecer em faixas.
+  function showWhenLoaded(image, url, className) {
+    const placeholder = element('span', 'doke-skeleton-line ' + className);
+    placeholder.setAttribute('aria-hidden', 'true');
+    image.style.opacity = '0';
+    const done = () => { image.style.opacity = ''; placeholder.remove(); };
+    image.addEventListener('load', done);
+    image.addEventListener('error', done);
+    image.after(placeholder);
+    image.src = url;
+  }
+
+  function renderPost(post, { menu = true } = {}) {
+    const card = element('article', 'profile-portfolio-post');
+    card.dataset.portfolioId = post.id;
+    const cover = element('button', 'profile-portfolio-post__cover');
+    cover.type = 'button';
+    cover.setAttribute('aria-label', 'Abrir publicação: ' + post.description);
+    cover.setAttribute('aria-haspopup', 'dialog');
+    if (post.photo) {
+      const image = element('img');
+      image.alt = 'Foto do trabalho publicado';
+      image.loading = 'lazy';
+      cover.append(image);
+      showWhenLoaded(image, post.photo, 'profile-portfolio-post__loading');
+    }
+    if (post.photos?.length > 1) {
+      cover.append(element('span', 'profile-portfolio-post__badge',
+        post.before_after ? 'Antes e depois' : post.photos.length + ' fotos'));
+    }
+    // Foto de um pedido concluído, autorizada pelo cliente.
+    if (post.order_id) cover.append(element('span', 'profile-portfolio-post__badge', 'Serviço feito pela Kontrat'));
+    cover.addEventListener('click', () => root.DokePublicationModal.open(post, { ownerId: post.professional_id, trigger: cover }));
+    const info = element('div', 'profile-portfolio-post__info');
+    info.append(element('p', 'profile-portfolio-post__text', post.description));
+    if (post.published_at) {
+      const date = element('time', 'profile-portfolio-post__date',
+        new Date(post.published_at).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' }));
+      date.dateTime = post.published_at;
+      info.append(date);
+    }
+    card.append(cover, info);
+    if (menu) card.append(renderMenu());
+    return card;
+  }
+
+  // Na aba Workers o cartão é o mesmo da tela inicial; o dono só ganha o menu.
+  function renderWorker(post, videos, authors) {
+    const item = element('div', 'profile-portfolio-post profile-portfolio-post--video');
+    item.dataset.portfolioId = post.id;
+    item.append(root.DokeHomeWorkers.card(post, videos, authors), renderMenu());
+    return item;
+  }
+
+  function renderSkeleton() {
+    const card = element('article', 'profile-portfolio-post profile-portfolio-post--loading');
+    card.setAttribute('aria-hidden', 'true');
+    const info = element('div', 'profile-portfolio-post__info');
+    info.append(element('span', 'doke-skeleton-line'), element('span', 'doke-skeleton-line'), element('span', 'doke-skeleton-line'));
+    card.append(element('span', 'doke-skeleton-line profile-portfolio-post__cover'), info);
+    return card;
+  }
+
+  function setProfile(ownerId, { canPublish = false } = {}) {
+    const section = document.getElementById('profile-posts');
+    const list = section?.querySelector('[data-portfolio-list]');
+    if (!list || !ownerId) return;
+    const prior = bindings.get(section);
+    if (prior?.ownerId === ownerId) {
+      prior.setPermission(canPublish);
+      return;
+    }
+    prior?.dispose();
+    const repository = root.DokeProfessionalPortfolioRepository;
+    const status = section.querySelector('[data-portfolio-status]');
+    const empty = section.querySelector('[data-profile-empty-state]');
+    const retry = section.querySelector('[data-portfolio-retry]');
+    const opener = section.querySelector('[data-portfolio-open]');
+    const dialog = document.querySelector('[data-portfolio-dialog]');
+    const workers = document.getElementById('profile-workers');
+    const workerList = workers?.querySelector('[data-worker-list]');
+    const workerOpener = workers?.querySelector('[data-worker-open]');
+    const controller = new AbortController();
+    const options = { signal: controller.signal };
+    let version = 0;
+    let current = [];
+
+    async function manage(action, post) {
+      const dialogs = root.DokeDialog;
+      if (action === 'edit') {
+        const text = await dialogs.prompt('', post.description, {
+          title: 'Editar texto', label: 'Descrição do trabalho', maxLength: 500, required: true, confirmText: 'Salvar'
+        });
+        const description = String(text || '').trim();
+        if (!description || description === post.description) return;
+        await repository.update(ownerId, post.id, description);
+      } else {
+        const confirmed = await dialogs.confirm('A foto sai do seu perfil e não dá para desfazer.', {
+          title: 'Apagar publicação?', confirmText: 'Apagar', danger: true
+        });
+        if (!confirmed) return;
+        await repository.remove(ownerId, post.id);
+      }
+      await refresh();
+      if (!status.textContent) status.textContent = action === 'edit' ? 'Texto atualizado.' : 'Publicação apagada.';
+    }
+
+    function setPermission(allowed) {
+      canPublish = allowed;
+      if (opener) opener.disabled = !allowed;
+      if (workerOpener) workerOpener.disabled = !allowed;
+      workers?.toggleAttribute('data-portfolio-owner', allowed);
+      section.toggleAttribute('data-portfolio-owner', allowed);
+    }
+
+    async function refresh() {
+      const request = ++version;
+      retry.hidden = true;
+      empty.hidden = true;
+      status.textContent = '';
+      list.setAttribute('aria-busy', 'true');
+      if (!list.querySelector('[data-portfolio-id]')) list.replaceChildren(renderSkeleton(), renderSkeleton(), renderSkeleton());
+      try {
+        const posts = await repository.list(ownerId);
+        if (request !== version || !section.isConnected) return;
+        const photos = posts.filter(post => !post.video);
+        list.replaceChildren(...photos.map(post => renderPost(post)));
+        const videos = posts.filter(post => post.video);
+        const authors = videos.length ? await root.DokeHomeWorkers.people(videos) : new Map();
+        if (request !== version || !section.isConnected) return;
+        renderWorkers(videos, authors);
+        current = posts;
+        empty.hidden = photos.length !== 0;
+        list.removeAttribute('aria-busy');
+      } catch {
+        if (request !== version || !section.isConnected) return;
+        list.removeAttribute('aria-busy');
+        list.querySelectorAll('.profile-portfolio-post--loading').forEach(card => card.remove());
+        status.textContent = 'Não foi possível carregar as publicações.';
+        retry.hidden = false;
+      }
+    }
+
+    // Os vídeos ficam na aba Workers, com o mesmo menu de editar e apagar.
+    function renderWorkers(videos, authors) {
+      if (!workerList) return;
+      workerList.replaceChildren(...videos.map(post => renderWorker(post, videos, authors)));
+      const count = workers.querySelector('[data-worker-count]');
+      if (count) count.textContent = videos.length === 1 ? '1 Worker publicado' : videos.length + ' Workers publicados';
+      workers.querySelector('[data-profile-empty-state]').hidden = videos.length !== 0;
+    }
+
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      refresh();
+    });
+    bindings.set(section, {
+      ownerId, setPermission,
+      dispose() {
+        version++;
+        controller.abort();
+        observer.disconnect();
+      }
+    });
+    list.replaceChildren(renderSkeleton(), renderSkeleton(), renderSkeleton());
+    empty.hidden = true;
+    setPermission(canPublish);
+    const onAction = event => {
+      const button = event.target.closest('[data-portfolio-action]');
+      if (!button || !canPublish) return;
+      const card = button.closest('[data-portfolio-id]');
+      const post = current.find(item => item.id === card.dataset.portfolioId);
+      button.closest('details').open = false;
+      if (post) manage(button.dataset.portfolioAction, post).catch(() => {
+        status.textContent = 'Não foi possível salvar a mudança. Tente novamente.';
+      });
+    };
+    list.addEventListener('click', onAction, options);
+    workerList?.addEventListener('click', onAction, options);
+    workerOpener?.addEventListener('click', () => opener.click(), options);
+    document.addEventListener('click', event => {
+      list.querySelectorAll('details[open]').forEach(menu => { if (!menu.contains(event.target)) menu.open = false; });
+    }, options);
+    observer.observe(section);
+    if (workers) observer.observe(workers);
+    retry.addEventListener('click', refresh, options);
+    if (!dialog || !opener) return;
+
+    root.DokePortfolioComposer.mount(dialog, opener, {
+      signal: controller.signal,
+      canPublish: () => canPublish,
+      publish: async draft => {
+        await repository.publish(ownerId, draft);
+        await refresh();
+        if (!status.textContent) status.textContent = 'Publicação adicionada ao seu perfil.';
+      }
+    });
+  }
+
+  root.DokeProfessionalPortfolio = Object.freeze({ setProfile, renderPost, renderSkeleton, showWhenLoaded });
+})(window);

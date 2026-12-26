@@ -24,7 +24,11 @@
   cursor: pointer;
 }
 
-.search-results-body :is(.results-grid, .results-before-after-grid) .comparison-card[data-before-after-trigger]:hover,
+.search-results-body :is(.results-grid, .results-before-after-grid) .comparison-card[data-before-after-trigger]:hover {
+  border-color: transparent;
+  outline: 0;
+}
+
 .search-results-body :is(.results-grid, .results-before-after-grid) .comparison-card[data-before-after-trigger]:focus-visible {
   border-color: transparent;
   box-shadow: var(--doke-elevation-surface);
@@ -119,7 +123,6 @@
   font-size: 0.95rem;
   line-height: 1;
 }
-
 
 @media (max-width: 760px) {
   .search-results-body :is(.results-grid, .results-before-after-grid) .comparison-card[data-before-after-trigger] {

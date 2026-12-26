@@ -34,7 +34,7 @@ for (const file of pages) {
 
 const publicProfessional = read('perfil.html');
 requireTerm('perfil.html', publicProfessional, 'data-profile-hydration-ready hidden', 'conteúdo público deve aguardar hidratação');
-requireTerm('perfil.html', publicProfessional, 'assets/js/pages/profile-experience.js?v=20260719-profile-family-v1', 'controller público versionado ausente');
+requireTerm('perfil.html', publicProfessional, 'assets/js/pages/profile-experience.js', 'controller público canônico ausente');
 
 const publicClient = read('perfil-cliente.html');
 requireTerm('perfil-cliente.html', publicClient, 'data-state-scope="perfil-cliente"', 'scope da região de estado deve coincidir com a boundary');
@@ -46,14 +46,30 @@ forbidTerm('perfil-cliente.html', publicClient, 'data-client-profile-editor', 'p
 forbidTerm('perfil-cliente.html', publicClient, 'client-profile-editor.js', 'perfil público não pode carregar controller de edição');
 forbidTerm('perfil-cliente.html', publicClient, 'data-client-edit-action', 'perfil público não pode conter affordances de edição');
 forbidTerm('perfil-cliente.html', publicClient, 'profile-avatar--editable', 'avatar público não pode usar variante editável');
+requireTerm('perfil-cliente.html', publicClient, '<p class="profile-heading__eyebrow">Perfil de cliente</p>', 'eyebrow público deve ser descritivo, não uma alegação de confiança');
+requireTerm('perfil-cliente.html', publicClient, 'data-profile-verified hidden', 'selo de identidade deve permanecer condicionado ao runtime');
+forbidTerm('perfil-cliente.html', publicClient, 'Cliente verificado', 'perfil público não pode alegar verificação sem autoridade de runtime');
+forbidTerm('perfil-cliente.html', publicClient, 'Responde rápido', 'perfil público não pode alegar responsividade sem métrica canônica');
+forbidTerm('perfil-cliente.html', publicClient, 'data-client-public-action', 'perfil público não pode expor ação sem contrato funcional');
+forbidTerm('perfil-cliente.html', publicClient, '>Seguir</button>', 'perfil público não pode expor seguir sem domínio canônico');
+forbidTerm('perfil-cliente.html', publicClient, '>Mensagem</button>', 'perfil público não pode expor mensagem direta sem criação canônica de conversa');
+forbidTerm('perfil-cliente.html', publicClient, 'Mais ações do perfil', 'perfil público não pode expor menu inexistente');
+forbidTerm('perfil-cliente.html', publicClient, '<dt>Seguidores</dt><dd>0</dd>', 'perfil público não pode publicar contagem de seguidores sem autoridade');
+forbidTerm('perfil-cliente.html', publicClient, '<dt>Seguindo</dt><dd>0</dd>', 'perfil público não pode publicar contagem de seguindo sem autoridade');
+forbidTerm('perfil-cliente.html', publicClient, '<dt>Conquistas</dt><dd>0</dd>', 'perfil público não pode publicar contagem de conquistas sem autoridade');
+forbidTerm('perfil-cliente.html', publicClient, 'doke-page-hydration-skeleton__metrics', 'skeleton público não pode reservar métricas ausentes do estado pronto');
 
 const ownerClient = read('meu-perfil.html');
 requireTerm('meu-perfil.html', ownerClient, 'data-state-scope="meu-perfil"', 'scope da região de estado deve coincidir com a boundary');
-requireTerm('meu-perfil.html', ownerClient, 'data-owner-public-profile-link', 'ação Ver perfil público ausente');
+forbidTerm('meu-perfil.html', ownerClient, 'Ver perfil público', 'o perfil owner não mostra o botão de perfil público');
 requireTerm('meu-perfil.html', ownerClient, 'data-profile-media-trigger="cover"', 'capa deve usar botão canônico de mídia');
 requireTerm('meu-perfil.html', ownerClient, 'data-profile-media-trigger="avatar"', 'avatar deve usar botão canônico de mídia');
 requireTerm('meu-perfil.html', ownerClient, 'close-button-authority.css', 'modal owner deve carregar a autoridade canônica de fechar');
 requireTerm('meu-perfil.html', ownerClient, 'data-client-profile-editor', 'modal deve existir somente na rota owner');
+forbidTerm('meu-perfil.html', ownerClient, '<dt>Seguidores</dt><dd>0</dd>', 'perfil owner não pode publicar contagem de seguidores sem autoridade');
+forbidTerm('meu-perfil.html', ownerClient, '<dt>Seguindo</dt><dd>0</dd>', 'perfil owner não pode publicar contagem de seguindo sem autoridade');
+forbidTerm('meu-perfil.html', ownerClient, '<dt>Conquistas</dt><dd>0</dd>', 'perfil owner não pode publicar contagem de conquistas sem autoridade');
+forbidTerm('meu-perfil.html', ownerClient, 'doke-page-hydration-skeleton__metrics', 'skeleton owner não pode reservar métricas ausentes do estado pronto');
 
 const foundation = read('assets/css/pages/profile-page.css');
 requireTerm('profile-page.css', foundation, 'body.profile-page-shell[data-profile-contract="clean-v1"] .profile-heading h1', 'título deve pertencer à fundação compartilhada');
@@ -68,27 +84,20 @@ requireTerm('profile-presentation.js', presentation, "node.setAttribute('title',
 const clientEditorCss = read('assets/css/pages/client-profile-editor.css');
 forbidTerm('client-profile-editor.css', clientEditorCss, '@import url("./profile-foundation.css', 'editor não deve importar novamente a fundação');
 requireTerm('client-profile-editor.css', clientEditorCss, 'profile-owner-controls.css', 'controles owner devem consumir o componente compartilhado');
-requireTerm('client-profile-editor.css', clientEditorCss, 'profile-editor-form.css', 'formulário owner deve consumir o componente compartilhado');
+requireTerm('client-profile-editor.css', clientEditorCss, 'system-dialog.css', 'o editor deve usar a janela do sistema');
 
 const professionalEditorCss = read('assets/css/pages/professional-profile-editor.css');
 requireTerm('professional-profile-editor.css', professionalEditorCss, 'profile-owner-controls.css', 'editor profissional deve consumir os controles owner compartilhados');
-requireTerm('professional-profile-editor.css', professionalEditorCss, 'profile-editor-form.css', 'editor profissional deve consumir o formulário compartilhado');
+requireTerm('professional-profile-editor.css', professionalEditorCss, 'system-dialog.css', 'o editor deve usar a janela do sistema');
 
 const ownerControls = read('assets/css/components/profile/profile-owner-controls.css');
 requireTerm('profile-owner-controls.css', ownerControls, 'body[data-profile-mode=\"owner-edit\"]', 'modo owner profissional ausente do componente');
 requireTerm('profile-owner-controls.css', ownerControls, 'body[data-profile-mode=\"client-edit\"]', 'modo owner cliente ausente do componente');
 
-const editorForm = read('assets/css/components/profile/profile-editor-form.css');
-requireTerm('profile-editor-form.css', editorForm, '.profile-editor-form__grid', 'grid compartilhado do editor ausente');
-requireTerm('profile-editor-form.css', editorForm, 'doke-modal-system.css', 'dependência canônica de modal ausente');
-requireTerm('profile-editor-form.css', editorForm, 'form-controls.css', 'dependência canônica de formulário ausente');
 
 for (const file of ['perfil-profissional.html', 'meu-perfil.html']) {
   const html = read(file);
-  requireTerm(file, html, 'profile-editor-dialog__surface', 'surface compartilhada do editor ausente');
-  requireTerm(file, html, 'profile-editor-form__grid', 'grid compartilhado do editor ausente');
-  requireTerm(file, html, 'profile-editor-form__field', 'campo compartilhado do editor ausente');
-  requireTerm(file, html, 'profile-editor-form__status', 'status compartilhado do editor ausente');
+  requireTerm(file, html, 'doke-system-dialog__surface', 'o editor deve ser a janela do sistema');
 }
 
 requireTerm('meu-perfil.html', ownerClient, 'profile-owner-section-tools profile-owner-section-tools--island', 'seções owner do cliente devem consumir a ilha compartilhada');

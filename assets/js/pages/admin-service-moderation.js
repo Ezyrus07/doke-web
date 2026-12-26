@@ -2,7 +2,9 @@
   'use strict';
 
   var Doke = window.Doke || (window.Doke = {});
-  var root = null;
+  var loading = null;
+  var dashboard = null;
+  var eventsBound = false;
   var list = null;
   var countNodes = [];
   var queueItems = [];
@@ -36,14 +38,7 @@
     var mode = clean(snapshot && snapshot.quoteMode).toLowerCase();
     if (mode === 'custom') return 'Formulário personalizado';
     if (mode === 'disabled') return 'Somente conversa';
-    return 'Modelo Doke';
-  }
-
-  function changeClassLabel(value) {
-    var key = clean(value).toLowerCase();
-    if (key === 'critical') return 'Alteração crítica';
-    if (key === 'minor') return 'Alteração menor';
-    return 'Alteração relevante';
+    return 'Modelo Kontrat';
   }
 
   function sourceLabel(value) {
@@ -63,9 +58,8 @@
 
   function createMeta(label, value) {
     var item = document.createElement('div');
-    item.className = 'admin-service-review__meta-item';
-    appendText(item, 'span', '', label);
-    appendText(item, 'strong', '', value || 'Não informado');
+    appendText(item, 'dt', '', label);
+    appendText(item, 'dd', '', value || 'Não informado');
     return item;
   }
 
@@ -85,42 +79,47 @@
     card.dataset.adminServiceReviewCard = '';
     card.dataset.versionId = clean(item.versionId);
 
-    var header = document.createElement('header');
-    header.className = 'admin-service-review__header';
-    var heading = document.createElement('div');
-    appendText(heading, 'span', 'admin-service-review__eyebrow', sourceLabel(item.source) + ' · versão ' + clean(item.versionNumber));
-    appendText(heading, 'h3', 'admin-service-review__title', snapshot.title || item.currentTitle || 'Anúncio sem título');
-    appendText(heading, 'p', 'admin-service-review__professional', (item.professionalName || 'Profissional Doke') + (item.professionalEmail ? ' · ' + item.professionalEmail : ''));
-    var badge = appendText(header, 'span', 'admin-service-review__badge', changeClassLabel(item.changeClass));
-    badge.dataset.tone = clean(item.changeClass) || 'major';
-    header.insertBefore(heading, badge);
+    var details = document.createElement('div');
+    details.className = 'admin-service-review__details';
+    appendText(details, 'h3', 'admin-service-review__title', snapshot.title || item.currentTitle || 'Anúncio sem título');
 
-    var meta = document.createElement('div');
+    var name = clean(item.professionalName);
+    var email = clean(item.professionalEmail);
+    var identity = name || email || 'Profissional Kontrat';
+    if (name && email && name.toLowerCase() !== email.toLowerCase()) identity += ' · ' + email;
+
+    var version = clean(item.versionNumber);
+    var origin = sourceLabel(item.source);
+    var revision = version && origin === 'Nova versão' ? 'Versão ' + version : origin;
+    if (version && origin !== 'Nova versão') revision += ' · v' + version;
+    appendText(details, 'p', 'admin-service-review__professional', identity + ' · ' + revision);
+
+    var meta = document.createElement('dl');
     meta.className = 'admin-service-review__meta';
     meta.appendChild(createMeta('Categoria', snapshot.category));
     meta.appendChild(createMeta('Preço', snapshot.priceLabel || snapshot.priceValue || 'Sob orçamento'));
     meta.appendChild(createMeta('Orçamento', quoteModeLabel(snapshot)));
     meta.appendChild(createMeta('Imagens', Array.isArray(snapshot.images) ? String(snapshot.images.length) : '0'));
     meta.appendChild(createMeta('Enviado', formatDate(item.submittedAt)));
+    details.appendChild(meta);
 
-    var description = appendText(card, 'p', 'admin-service-review__description', snapshot.shortDescription || snapshot.description || 'Sem descrição resumida.');
-    description.title = description.textContent;
+    var summary = clean(snapshot.shortDescription || snapshot.description);
+    if (summary) appendText(details, 'p', 'admin-service-review__description', summary);
 
     if (clean(item.currentTitle) && clean(item.currentTitle) !== clean(snapshot.title)) {
-      var comparison = document.createElement('div');
-      comparison.className = 'admin-service-review__comparison';
-      appendText(comparison, 'span', '', 'Versão pública atual');
-      appendText(comparison, 'strong', '', item.currentTitle);
-      card.appendChild(comparison);
+      appendText(details, 'p', 'admin-service-review__comparison', 'Título publicado: ' + clean(item.currentTitle));
     }
 
     var actions = document.createElement('div');
     actions.className = 'admin-service-review__actions';
-    actions.appendChild(createButton('Analisar anúncio', 'details', 'doke-btn--primary'));
+    var classification = Doke.serviceReviewPresentation.describe(item);
+    if (!classification.firstPublication) {
+      var badge = appendText(actions, 'span', 'admin-service-review__badge', classification.label);
+      badge.dataset.tone = classification.tone;
+    }
+    actions.appendChild(createButton('Analisar anúncio', 'details', 'doke-btn--outline'));
 
-    card.appendChild(header);
-    card.appendChild(meta);
-    card.appendChild(description);
+    card.appendChild(details);
     card.appendChild(actions);
     return card;
   }
@@ -129,7 +128,7 @@
     if (!list) return;
     queueItems = Array.isArray(items) ? items : [];
     list.replaceChildren();
-    countNodes.forEach(function (node) { node.textContent = String(queueItems.length); });
+    countNodes.forEach(function (node) { node.textContent = String(queueItems.length); node.hidden = !queueItems.length; });
     if (!queueItems.length) {
       var empty = document.createElement('div');
       empty.className = 'admin-service-review__empty';
@@ -141,34 +140,34 @@
     queueItems.forEach(function (item) { list.appendChild(createCard(item)); });
   }
 
-  function renderLoading() {
-    if (!list) return;
-    list.replaceChildren();
-    var loading = document.createElement('div');
-    loading.className = 'admin-service-review__empty';
-    loading.setAttribute('role', 'status');
-    appendText(loading, 'strong', '', 'Carregando anúncios em análise');
-    appendText(loading, 'span', '', 'Consultando a fila de moderação segura.');
-    list.appendChild(loading);
+  function renderError() {
+    var error = document.createElement('div');
+    error.className = 'admin-service-review__empty';
+    appendText(error, 'strong', '', 'Não foi possível carregar os anúncios');
+    error.appendChild(createButton('Tentar novamente', 'retry', 'doke-btn--secondary'));
+    list.replaceChildren(error);
   }
 
   function load(force) {
+    if (!list || !list.isConnected || !dashboard || dashboard.hidden) return Promise.resolve();
     if (loadPromise && !force) return loadPromise;
     var repo = repository();
-    if (!repo || typeof repo.listQueue !== 'function') {
-      render([]);
-      return Promise.reject(new Error('A autoridade de moderação de anúncios não está disponível.'));
-    }
-    renderLoading();
-    loadPromise = Promise.resolve(repo.listQueue()).then(function (items) {
-      render(Array.isArray(items) ? items : []);
-      return items;
-    }).catch(function (error) {
-      render([]);
-      showToast(error && error.message || 'Não foi possível carregar os anúncios em análise.');
-      throw error;
-    }).finally(function () { loadPromise = null; });
-    return loadPromise;
+    list.replaceChildren(loading);
+    var target = list;
+    var request = Promise.resolve().then(function () {
+      if (!repo || typeof repo.listQueue !== 'function') {
+        throw new Error('A autoridade de moderação de anúncios não está disponível.');
+      }
+      return repo.listQueue();
+    }).then(function (items) {
+      if (target === list && target.isConnected && !dashboard.hidden && loadPromise === request) render(items);
+    }).catch(function () {
+      if (target === list && target.isConnected && !dashboard.hidden && loadPromise === request) renderError();
+    }).finally(function () {
+      if (loadPromise === request) loadPromise = null;
+    });
+    loadPromise = request;
+    return request;
   }
 
   function reviewDetailUrl(versionId) {
@@ -193,6 +192,10 @@
         var card = actionButton.closest('[data-version-id]');
         var versionId = clean(card && card.dataset.versionId);
         var action = clean(actionButton.dataset.adminServiceReviewAction);
+        if (action === 'retry') {
+          load();
+          return;
+        }
         if (!versionId) return;
         if (action === 'details') {
           openReviewPage(versionId).catch(function (error) { showToast(error && error.message || 'Não foi possível abrir a análise.'); });
@@ -201,28 +204,30 @@
       }
     });
 
-    document.addEventListener('doke:service-review-submitted', function () { load(true).catch(function () {}); });
-  }
-
-  function observeDashboard() {
-    var dashboard = document.querySelector('[data-admin-dashboard]');
-    if (!dashboard) return;
-    function sync() {
-      if (!dashboard.hidden) load().catch(function () {});
-    }
-    observer = new MutationObserver(sync);
-    observer.observe(dashboard, { attributes: true, attributeFilter: ['hidden'] });
-    sync();
+    document.addEventListener('doke:service-review-submitted', function () { load(true); });
   }
 
   function init() {
-    root = document.querySelector('[data-admin-service-reviews]');
-    list = root;
+    var nextList = document.querySelector('[data-admin-service-reviews]');
+    if (nextList === list) return;
+    if (observer) observer.disconnect();
+    list = nextList;
+    loadPromise = null;
+    dashboard = list && list.closest('[data-admin-dashboard]');
+    loading = list && list.querySelector('[data-admin-service-review-loading]');
+    if (!dashboard || !loading) return;
+
     countNodes = Array.prototype.slice.call(document.querySelectorAll('[data-admin-stat="service-reviews"]'));
-    if (!root) return;
-    bind();
-    observeDashboard();
+    if (!eventsBound) {
+      bind();
+      eventsBound = true;
+    }
+    observer = new MutationObserver(function () { load(); });
+    observer.observe(dashboard, { attributes: true, attributeFilter: ['hidden'] });
+    load();
   }
+
+  Doke.initAdminServiceModeration = init;
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
   else init();

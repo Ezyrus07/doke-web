@@ -8,9 +8,9 @@ body.detalhe-shell-page {
   --detail-sidebar-width: clamp(300px, 26vw, 360px);
   --detail-surface-bg: rgba(255, 255, 255, 0.96);
   --detail-surface-border: var(--card-border, 1px solid rgba(15, 45, 75, 0.06));
-  --detail-surface-shadow: var(--card-shadow, 0 10px 30px rgba(15, 45, 75, 0.055));
+  --detail-surface-shadow: var(--k-shadow-card);
   --detail-surface-shadow-hover: var(--doke-interaction-shadow-surface);
-  --detail-radius: var(--card-radius-lg, 24px);
+  --detail-radius: var(--k-radius-card);
   background: var(--shell-content-bg, var(--color-background, #eef7fb));
 }
 
@@ -54,9 +54,7 @@ body.detalhe-shell-page {
 .detail-index-header__profile {
   box-sizing: border-box;
   border: 1px solid rgba(15, 45, 75, 0.055);
-  background: rgba(255, 255, 255, 0.96);
   color: var(--color-primary-strong, #0b4f86);
-  box-shadow: var(--doke-interaction-shadow-surface);
   text-decoration: none;
 }
 
@@ -209,12 +207,10 @@ body.detalhe-shell-page {
 
 .ad-gallery {
   display: grid;
-  gap: 10px;
 }
 
 .ad-gallery__stage {
   position: relative;
-  min-height: clamp(320px, 35vw, 455px);
   overflow: hidden;
   background: linear-gradient(135deg, rgba(13, 71, 115, 0.08), rgba(20, 184, 166, 0.06));
 }
@@ -227,36 +223,13 @@ body.detalhe-shell-page {
   object-fit: cover;
 }
 
-.ad-gallery__badge,
+
 .ad-gallery__favorite,
 .ad-gallery__nav,
 .ad-gallery__more,
 .detail-btn {
   border: 1px solid rgba(15, 45, 75, 0.06);
   box-shadow: var(--doke-interaction-shadow-surface);
-}
-
-.ad-gallery__badge {
-  position: absolute;
-  top: 18px;
-  left: 18px;
-  min-height: 34px;
-  padding: 0 14px;
-  border-radius: var(--radius-pill);
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(16, 34, 52, 0.84);
-  color: #fff;
-  font-size: 0.78rem;
-  font-weight: var(--doke-type-weight-display);
-}
-
-.ad-gallery__badge span {
-  width: 8px;
-  height: 8px;
-  border-radius: var(--radius-pill);
-  background: var(--color-secondary, #14b8a6);
 }
 
 .ad-gallery__favorite,
@@ -290,9 +263,14 @@ body.detalhe-shell-page {
   stroke-linejoin: round;
 }
 
-.ad-gallery__favorite.is-active,
-.ad-gallery__favorite[aria-pressed="true"] {
-  color: var(--color-secondary, #14b8a6);
+body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:is(.is-active, [aria-pressed="true"]) {
+  color: var(--color-secondary-strong);
+}
+
+body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:is(.is-active, [aria-pressed="true"]) svg,
+body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:is(.is-active, [aria-pressed="true"]) svg path {
+  fill: currentColor;
+  stroke: currentColor;
 }
 
 .ad-gallery__nav {
@@ -309,16 +287,11 @@ body.detalhe-shell-page {
 .ad-gallery__nav--next { right: 18px; }
 
 .ad-gallery__thumbs {
-  padding: 0 16px 16px;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr)) 80px;
-  gap: 10px;
 }
 
 .ad-gallery__thumb,
 .ad-gallery__more {
-  height: 72px;
-  border-radius: var(--radius-sm);
   overflow: hidden;
   background: rgba(255, 255, 255, 0.86);
   cursor: pointer;
@@ -330,7 +303,6 @@ body.detalhe-shell-page {
 }
 
 .ad-gallery__thumb.is-active {
-  border-color: var(--color-primary, #1d64b1);
 }
 
 .ad-gallery__thumb img {
@@ -356,10 +328,8 @@ body.detalhe-shell-page {
 .detail-eyebrow {
   margin: 0 0 6px;
   color: var(--color-text-muted, #70819a);
-  font-size: 0.76rem;
+  font-size: var(--k-text-caption);
   font-weight: var(--doke-type-weight-display);
-  letter-spacing: var(--doke-type-tracking-label);
-  text-transform: uppercase;
 }
 
 .ad-detail-title-block h1,
@@ -389,13 +359,6 @@ body.detalhe-shell-page {
   color: var(--color-primary-strong, #0b4f86);
   font-weight: var(--doke-type-weight-display);
   text-decoration: none;
-}
-
-.ad-detail-id {
-  color: var(--color-text-muted, #70819a);
-  font-size: 0.82rem;
-  font-weight: 800;
-  white-space: nowrap;
 }
 
 .ad-detail-stats {
@@ -439,6 +402,11 @@ body.detalhe-shell-page {
   gap: 2px;
 }
 
+/* Mantém os parágrafos e listas como o profissional escreveu. */
+.detail-section--description {
+  --detail-text-wrap: pre-line;
+}
+
 .detail-section__header--row {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
@@ -447,7 +415,7 @@ body.detalhe-shell-page {
 .detail-section p {
   margin: 0;
   color: var(--color-text-soft, #5f7390);
-  font-size: 0.95rem;
+  font-size: var(--k-text-body);
   line-height: 1.75;
 }
 
@@ -508,10 +476,8 @@ body.detalhe-shell-page {
 .detail-spec span {
   display: block;
   margin-bottom: 5px;
-  font-size: 0.78rem;
+  font-size: var(--k-text-caption);
   font-weight: var(--doke-type-weight-display);
-  letter-spacing: var(--doke-type-tracking-label);
-  text-transform: uppercase;
 }
 
 .detail-spec strong {
@@ -562,10 +528,8 @@ body.detalhe-shell-page {
 .ad-action-card__price {
   margin: 0;
   color: var(--color-heading, #08234a);
-  font-size: clamp(2rem, 3vw, 2.7rem);
   line-height: 1;
   font-weight: var(--doke-type-weight-display);
-  letter-spacing: var(--doke-type-tracking-display);
 }
 
 .ad-action-card__subtext {
@@ -575,12 +539,10 @@ body.detalhe-shell-page {
 
 .ad-action-card__actions {
   display: grid;
-  gap: 12px;
 }
 
 .detail-btn {
-  min-height: 52px;
-  border-radius: var(--radius-base);
+  border-radius: var(--k-radius-pill);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -597,9 +559,7 @@ body.detalhe-shell-page {
 
 .detail-btn--primary {
   border-color: transparent;
-  background: linear-gradient(135deg, #0ca89a, #087d71);
   color: #fff;
-  box-shadow: 0 16px 32px rgba(8, 125, 113, 0.16);
 }
 
 .detail-btn--outline {
@@ -694,7 +654,7 @@ body.detalhe-shell-page {
 .trust-card h2,
 .location-card h2 {
   margin-bottom: 18px;
-  font-size: 1.05rem;
+  font-size: var(--k-text-body);
 }
 
 .trust-card ul {
@@ -825,11 +785,9 @@ body.detalhe-shell-page {
   }
 
   .ad-gallery__stage {
-    min-height: 300px;
   }
 
   .ad-gallery__thumbs {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
     overflow-x: auto;
   }
 
@@ -843,10 +801,6 @@ body.detalhe-shell-page {
   .ad-detail-stats {
     display: grid;
     align-items: start;
-  }
-
-  .ad-detail-id {
-    white-space: normal;
   }
 
   .detail-spec-grid,
@@ -917,17 +871,10 @@ body.detalhe-shell-page {
   transform: var(--doke-interaction-media-scale);
 }
 
-.ad-gallery__badge,
+
 .ad-gallery__favorite,
 .ad-gallery__nav {
   z-index: 2;
-}
-
-.ad-gallery__badge {
-  border: 0;
-  background: rgba(16, 34, 52, 0.82);
-  box-shadow: 0 10px 26px rgba(3, 16, 35, 0.16);
-  backdrop-filter: blur(10px);
 }
 
 .ad-gallery__favorite,
@@ -939,14 +886,13 @@ body.detalhe-shell-page {
   transition: var(--doke-interaction-transition);
 }
 
-.ad-gallery__favorite:hover,
+.ad-gallery__favorite:where(:not(:disabled, [aria-disabled="true"])):hover,
 .ad-gallery__nav:hover {
   transform: translateY(-50%) scale(1.03);
   background: rgba(255, 255, 255, 0.96);
-  box-shadow: var(--doke-interaction-shadow-surface);
 }
 
-.ad-gallery__favorite:hover {
+.ad-gallery__favorite:where(:not(:disabled, [aria-disabled="true"])):hover {
   transform: scale(1.018);
 }
 
@@ -992,13 +938,11 @@ body.detalhe-shell-page {
 
 .ad-action-card {
   position: relative;
-  overflow: hidden;
   border-color: rgba(15, 45, 75, 0.045);
   box-shadow: var(--doke-interaction-shadow-card);
 }
 
 .ad-action-card::before {
-  content: "";
   position: absolute;
   inset: 0 0 auto;
   height: 4px;
@@ -1019,7 +963,7 @@ body.detalhe-shell-page {
 }
 
 .detail-btn {
-  min-height: 50px;
+  min-height: var(--k-touch);
   border-color: rgba(15, 45, 75, 0.055);
   box-shadow: none;
 }
@@ -1027,14 +971,6 @@ body.detalhe-shell-page {
 .detail-btn--primary {
   background: linear-gradient(135deg, #0ba89b, #087d71);
   box-shadow: 0 14px 28px rgba(8, 125, 113, 0.13);
-}
-
-.detail-btn--primary:hover {
-  box-shadow: var(--shadow-action-secondary-strong);
-}
-
-.detail-btn--outline:hover {
-  box-shadow: var(--doke-interaction-shadow-surface);
 }
 
 .ad-action-card__meta {
@@ -1060,16 +996,14 @@ body.detalhe-shell-page {
 
 .ad-action-card__meta dt {
   color: var(--color-text-muted, #70819a);
-  font-size: 0.72rem;
+  font-size: var(--k-text-caption);
   font-weight: var(--doke-type-weight-display);
-  letter-spacing: var(--doke-type-tracking-label);
-  text-transform: uppercase;
 }
 
 .ad-action-card__meta dd {
   margin-top: 3px;
   color: var(--color-heading, #08234a);
-  font-size: 0.86rem;
+  font-size: var(--k-text-small);
   font-weight: var(--doke-type-weight-display);
 }
 
@@ -1115,7 +1049,6 @@ body.detalhe-shell-page {
 .detail-index-header__location:hover,
 .detail-index-header__profile:hover {
   border-color: rgba(15, 45, 75, 0.045);
-  box-shadow: var(--doke-interaction-shadow-surface);
   transform: var(--doke-interaction-lift-control);
 }
 
@@ -1199,7 +1132,6 @@ body.detalhe-shell-page {
   .detail-index-header__location:hover,
   .detail-index-header__profile:hover {
     border-color: var(--detail-header-control-border);
-    box-shadow: var(--doke-header-control-shadow-hover, 0 12px 28px rgba(22, 52, 86, 0.07));
   }
 }
 
@@ -1247,7 +1179,6 @@ body.detalhe-shell-page {
   }
 
   body[data-page="detalhe-anuncio"] .ad-detail-shell {
-    padding-top: clamp(10px, 1.6vw, 20px);
   }
 }
 
@@ -1306,14 +1237,12 @@ body.detalhe-shell-page {
   body[data-page="detalhe-anuncio"] .detail-index-header__location:hover,
   body[data-page="detalhe-anuncio"] .detail-index-header__profile:hover {
     border-color: var(--surface-border-subtle, rgba(15, 45, 75, 0.045));
-    box-shadow: var(--doke-header-control-shadow-hover, 0 12px 28px rgba(22, 52, 86, 0.07));
   }
 
   body[data-page="detalhe-anuncio"] .ad-detail-shell {
     padding-top: 0;
   }
 }
-
 
 /* Detail anuncio stability + component alignment fixes.
    Scope: detail page only. Keeps the gallery, provider card and save action aligned with global contracts. */
@@ -1327,17 +1256,11 @@ body.detalhe-shell-page {
 }
 
 body[data-page="detalhe-anuncio"] .ad-gallery__stage {
-  height: clamp(430px, 39vw, 520px);
-  min-height: 0;
-  max-height: 520px;
   aspect-ratio: 16 / 9;
 }
 
 body[data-page="detalhe-anuncio"] .ad-gallery__stage img {
-  height: 100%;
-  min-height: 0;
   max-height: none;
-  object-fit: cover;
 }
 
 body[data-page="detalhe-anuncio"] .ad-gallery__thumbs {
@@ -1352,24 +1275,20 @@ body[data-page="detalhe-anuncio"] .ad-gallery__more {
 }
 
 body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button {
-  width: var(--doke-favorite-size, 46px);
-  height: var(--doke-favorite-size, 46px);
   inline-size: var(--doke-favorite-size, 46px);
   block-size: var(--doke-favorite-size, 46px);
   border-radius: var(--radius-pill, var(--radius-pill));
-  border: 1px solid var(--doke-favorite-border, rgba(255, 255, 255, 0.92));
-  background: var(--doke-favorite-bg, rgba(255, 255, 255, 0.88));
+  border: 0;
+  background: rgba(255, 255, 255, 0.94);
   color: var(--doke-favorite-color, #184a7f);
-  box-shadow: var(--doke-favorite-shadow, 0 14px 30px rgba(13, 36, 63, 0.22), 0 0 0 1px rgba(17, 74, 127, 0.06));
+  box-shadow: var(--doke-control-shadow, var(--doke-clean-control-shadow));
   backdrop-filter: blur(10px) saturate(1.15);
   -webkit-backdrop-filter: blur(10px) saturate(1.15);
 }
 
-body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:hover {
-  transform: var(--doke-interaction-lift-control) var(--doke-interaction-media-scale);
-  background: var(--doke-favorite-bg-hover, #fff);
-  color: var(--doke-favorite-color-hover, #0f4f86);
-  box-shadow: var(--doke-favorite-shadow-hover, 0 18px 38px rgba(13, 36, 63, 0.28), 0 0 0 3px rgba(36, 109, 177, 0.12));
+body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button:where(:not(:disabled, [aria-disabled="true"])):hover {
+  transform: none;
+  background: #fff;
 }
 
 body[data-page="detalhe-anuncio"] .provider-card {
@@ -1391,7 +1310,7 @@ body[data-page="detalhe-anuncio"] .provider-card__header img {
   border-radius: var(--radius-pill, var(--radius-pill));
   object-fit: cover;
   background: linear-gradient(135deg, rgba(20, 184, 166, 0.12), rgba(29, 100, 177, 0.1));
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.82), 0 8px 18px rgba(15,45,75,0.07);
+  box-shadow: none;
 }
 
 body[data-page="detalhe-anuncio"] .provider-card h2 {
@@ -1441,13 +1360,9 @@ body[data-page="detalhe-anuncio"] .provider-card__facts strong {
 
 @media (max-width: 760px) {
   body[data-page="detalhe-anuncio"] .ad-gallery__stage {
-    height: clamp(300px, 72vw, 390px);
-    max-height: 390px;
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button {
-    width: var(--doke-favorite-mobile-size, 44px);
-    height: var(--doke-favorite-mobile-size, 44px);
     inline-size: var(--doke-favorite-mobile-size, 44px);
     block-size: var(--doke-favorite-mobile-size, 44px);
   }
@@ -1523,31 +1438,22 @@ body[data-page="detalhe-anuncio"] .provider-card__facts strong {
   body[data-page="detalhe-anuncio"] .detail-index-header__profile:hover {
     transform: var(--doke-interaction-lift-control);
     border-color: var(--surface-border-subtle, rgba(15, 45, 75, 0.045));
-    box-shadow: var(--internal-surface-shadow-hover, 0 12px 28px rgba(22, 52, 86, 0.07));
   }
 }
 
 body[data-page="detalhe-anuncio"] .ad-gallery__stage {
-  height: clamp(430px, 39vw, 520px);
-  min-height: clamp(430px, 39vw, 520px);
-  max-height: 520px;
-  overflow: hidden;
 }
 
 body[data-page="detalhe-anuncio"] .ad-gallery__nav {
-  width: 48px;
-  height: 48px;
   min-width: 48px;
   border-radius: var(--radius-pill);
   z-index: 4;
 }
 
 body[data-page="detalhe-anuncio"] .ad-gallery__nav--prev {
-  left: 24px;
 }
 
 body[data-page="detalhe-anuncio"] .ad-gallery__nav--next {
-  right: 24px;
 }
 
 body[data-page="detalhe-anuncio"] .ad-gallery__nav:hover {
@@ -1555,84 +1461,36 @@ body[data-page="detalhe-anuncio"] .ad-gallery__nav:hover {
 }
 
 body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button {
-  right: 24px;
-  top: 24px;
   z-index: 5;
 }
 
 body[data-page="detalhe-anuncio"] .provider-card--compact {
-  padding: 24px;
-  gap: 18px;
   overflow: visible;
 }
 
 body[data-page="detalhe-anuncio"] .provider-card--compact .provider-card__header {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 14px;
-  padding: 0;
-  border: 0;
 }
 
 body[data-page="detalhe-anuncio"] .provider-card--compact .provider-card__avatar {
-  width: 54px;
-  height: 54px;
-  flex: 0 0 54px;
-  border-radius: var(--radius-pill);
-  object-fit: cover;
-  background: rgba(236, 246, 252, 0.86);
 }
 
 body[data-page="detalhe-anuncio"] .provider-card--compact h2 {
-  margin: 0;
-  font-size: 1rem;
-  line-height: 1.1;
 }
 
 body[data-page="detalhe-anuncio"] .provider-card--compact p {
   margin: 5px 0 0;
-  color: var(--color-text-soft, #5f7390);
-  font-size: 0.86rem;
-  font-weight: 800;
-}
-
-body[data-page="detalhe-anuncio"] .provider-card__summary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-body[data-page="detalhe-anuncio"] .provider-card__summary span {
-  min-height: 34px;
-  padding: 0 12px;
-  border-radius: var(--radius-pill);
-  display: inline-flex;
-  align-items: center;
-  background: rgba(236, 246, 252, 0.76);
-  color: var(--color-text-soft, #5f7390);
-  font-size: 0.8rem;
-  font-weight: var(--doke-type-weight-display);
-}
-
-body[data-page="detalhe-anuncio"] .provider-card__summary strong {
-  color: #d98b00;
 }
 
 body[data-page="detalhe-anuncio"] .provider-card--compact .detail-btn {
-  min-height: 46px;
 }
 
 @media (max-width: 760px) {
   body[data-page="detalhe-anuncio"] .ad-gallery__nav--prev {
-    left: 14px;
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__nav--next {
-    right: 14px;
   }
 }
-
 
 /* Detail anuncio stability pass — 20260513
    Root cause: detalhe-anuncio had its own rail/header and the gallery controls could sit on the unsafe edge.
@@ -1672,82 +1530,43 @@ body[data-page="detalhe-anuncio"] .ad-gallery__stage {
 }
 
 body[data-page="detalhe-anuncio"] .ad-gallery__stage {
-  height: clamp(410px, 34vw, 480px);
-  min-height: clamp(410px, 34vw, 480px);
-  max-height: 480px;
-  overflow: hidden;
-  position: relative;
 }
 
 body[data-page="detalhe-anuncio"] .ad-gallery__stage img {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  object-fit: cover;
 }
 
 body[data-page="detalhe-anuncio"] .ad-gallery__nav,
 body[data-page="detalhe-anuncio"] .ad-gallery__favorite {
   visibility: visible;
-  opacity: 1;
   z-index: 8;
 }
 
 body[data-page="detalhe-anuncio"] .ad-gallery__nav {
-  top: 50%;
-  width: 46px;
-  height: 46px;
-  transform: translateY(-50%);
 }
 
 body[data-page="detalhe-anuncio"] .ad-gallery__nav--prev {
-  left: 22px;
-  right: auto;
 }
 
 body[data-page="detalhe-anuncio"] .ad-gallery__nav--next {
-  right: 22px;
-  left: auto;
 }
 
 body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button {
-  top: 22px;
-  right: 22px;
 }
 
 body[data-page="detalhe-anuncio"] .provider-card--compact {
-  padding: 18px;
-  gap: 12px;
 }
 
 body[data-page="detalhe-anuncio"] .provider-card--compact .provider-card__header {
-  gap: 12px;
 }
 
 body[data-page="detalhe-anuncio"] .provider-card--compact .provider-card__avatar {
-  width: 48px;
-  height: 48px;
   flex-basis: 48px;
 }
 
 body[data-page="detalhe-anuncio"] .provider-card--compact h2 {
-  font-size: 0.96rem;
 }
 
 body[data-page="detalhe-anuncio"] .provider-card--compact p {
-  margin-top: 3px;
-  font-size: 0.8rem;
-}
-
-body[data-page="detalhe-anuncio"] .provider-card__summary {
-  gap: 6px;
-}
-
-body[data-page="detalhe-anuncio"] .provider-card__summary span {
-  min-height: 30px;
-  padding-inline: 10px;
-  font-size: 0.76rem;
-  background: rgba(248, 252, 255, 0.68);
 }
 
 body[data-page="detalhe-anuncio"] .provider-card--compact .detail-btn {
@@ -1757,20 +1576,15 @@ body[data-page="detalhe-anuncio"] .provider-card--compact .detail-btn {
 
 @media (max-width: 760px) {
   body[data-page="detalhe-anuncio"] .detalhe-anuncio-page {
-    padding-top: 18px;
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__stage {
-    height: clamp(300px, 72vw, 390px);
-    min-height: clamp(300px, 72vw, 390px);
-    max-height: 390px;
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__nav--prev { left: 14px; }
   body[data-page="detalhe-anuncio"] .ad-gallery__nav--next { right: 14px; }
   body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button { top: 14px; right: 14px; }
 }
-
 
 /* Detail anuncio structural reset — single source for header rail and gallery controls.
    Uses the same topbar component contract as the internal pages; the old page-cloned header is disabled. */
@@ -1869,12 +1683,12 @@ body[data-page="detalhe-anuncio"] .ad-gallery__stage img {
 body[data-page="detalhe-anuncio"] .ad-gallery__nav,
 body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button {
   visibility: visible;
-  opacity: 1;
   z-index: 20;
 }
 
 body[data-page="detalhe-anuncio"] .ad-gallery__nav {
   top: 50%;
+  opacity: 1;
   width: 46px;
   height: 46px;
   transform: translateY(-50%);
@@ -1900,7 +1714,6 @@ body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button {
 body[data-page="detalhe-anuncio"] .provider-card--compact {
   padding: 20px;
   gap: 14px;
-  border-radius: var(--radius-lg);
 }
 
 body[data-page="detalhe-anuncio"] .provider-card--compact .provider-card__header {
@@ -1916,7 +1729,7 @@ body[data-page="detalhe-anuncio"] .provider-card--compact .provider-card__avatar
   width: 52px;
   height: 52px;
   flex: 0 0 52px;
-  border: 1px solid rgba(15, 45, 75, 0.06);
+  border: 0;
   border-radius: var(--radius-pill, var(--radius-pill));
   object-fit: cover;
   background: rgba(236, 246, 252, 0.9);
@@ -1957,36 +1770,6 @@ body[data-page="detalhe-anuncio"] .provider-card--compact p {
   font-weight: var(--doke-type-weight-display);
 }
 
-body[data-page="detalhe-anuncio"] .provider-card__summary {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-body[data-page="detalhe-anuncio"] .provider-card__summary .provider-card__stat {
-  min-height: 36px;
-  padding-inline: 10px;
-  border: 1px solid rgba(15, 45, 75, 0.055);
-  border-radius: var(--radius-pill);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  background: rgba(248, 252, 255, 0.82);
-  color: var(--color-text-soft, #5f7390);
-  font-size: 0.76rem;
-  font-weight: var(--doke-type-weight-display);
-  text-align: center;
-}
-
-body[data-page="detalhe-anuncio"] .provider-card__summary .provider-card__stat:last-child {
-  grid-column: 1 / -1;
-}
-
-body[data-page="detalhe-anuncio"] .provider-card__summary strong {
-  color: #d98b00;
-}
-
 body[data-page="detalhe-anuncio"] .provider-card__cta {
   min-height: 44px;
   border-radius: var(--radius-exact-15);
@@ -1998,12 +1781,9 @@ body[data-page="detalhe-anuncio"] .provider-card__cta {
   }
 
   body[data-page="detalhe-anuncio"] .ad-detail-shell {
-    width: min(calc(100% - 28px), 680px);
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__stage {
-    height: clamp(300px, 72vw, 390px);
-    max-height: 390px;
   }
 }
 
@@ -2048,29 +1828,26 @@ body[data-page="detalhe-anuncio"] .provider-card__cta {
   }
 }
 
-
 /* Detail page interaction refinement — hover alignment with Doke surfaces */
 @media (hover: hover) and (pointer: fine) {
 
   body[data-page="detalhe-anuncio"] .detail-section:hover {
     border-color: rgba(31, 95, 159, 0.10);
-    box-shadow: var(--doke-interaction-shadow-surface);
   }
 
   body[data-page="detalhe-anuncio"] .ad-detail-breadcrumb a,
-  body[data-page="detalhe-anuncio"] .ad-detail-provider-line a,
-  body[data-page="detalhe-anuncio"] .provider-card__cta,
-  body[data-page="detalhe-anuncio"] .detail-btn,
-  body[data-page="detalhe-anuncio"] .ad-detail-stats li,
-  body[data-page="detalhe-anuncio"] .detail-checklist li,
-  body[data-page="detalhe-anuncio"] .service-specs li,
-  body[data-page="detalhe-anuncio"] .trust-card li,
-  body[data-page="detalhe-anuncio"] .provider-card__summary .provider-card__stat,
-  body[data-page="detalhe-anuncio"] .location-card__map,
-  body[data-page="detalhe-anuncio"] .ad-gallery__thumb,
-  body[data-page="detalhe-anuncio"] .ad-gallery__more,
-  body[data-page="detalhe-anuncio"] .ad-gallery__favorite,
-  body[data-page="detalhe-anuncio"] .ad-gallery__nav {
+body[data-page="detalhe-anuncio"] .ad-detail-provider-line a,
+body[data-page="detalhe-anuncio"] .provider-card__cta,
+body[data-page="detalhe-anuncio"] .detail-btn,
+body[data-page="detalhe-anuncio"] .ad-detail-stats li,
+body[data-page="detalhe-anuncio"] .detail-checklist li,
+body[data-page="detalhe-anuncio"] .service-specs li,
+body[data-page="detalhe-anuncio"] .trust-card li,
+body[data-page="detalhe-anuncio"] .location-card__map,
+body[data-page="detalhe-anuncio"] .ad-gallery__thumb,
+body[data-page="detalhe-anuncio"] .ad-gallery__more,
+body[data-page="detalhe-anuncio"] .ad-gallery__favorite,
+body[data-page="detalhe-anuncio"] .ad-gallery__nav {
     transition:
       transform var(--doke-interaction-duration),
       color var(--doke-interaction-duration),
@@ -2087,20 +1864,10 @@ body[data-page="detalhe-anuncio"] .provider-card__cta {
     text-decoration-color: rgba(11, 130, 119, 0.36);
   }
 
-  body[data-page="detalhe-anuncio"] .ad-gallery__stage:hover {
-    box-shadow: var(--doke-interaction-shadow-card);
-  }
-
-  body[data-page="detalhe-anuncio"] .ad-gallery__stage:hover .ad-gallery__badge {
-    transform: var(--doke-interaction-lift-control);
-    box-shadow: var(--doke-interaction-shadow-surface);
-  }
-
   body[data-page="detalhe-anuncio"] .ad-gallery__thumb:hover,
   body[data-page="detalhe-anuncio"] .ad-gallery__more:hover {
     transform: var(--doke-interaction-lift-card);
     border-color: var(--doke-interaction-border);
-    box-shadow: var(--doke-interaction-shadow-surface);
     opacity: 1;
   }
 
@@ -2108,14 +1875,13 @@ body[data-page="detalhe-anuncio"] .provider-card__cta {
     filter: var(--doke-interaction-media-filter);
   }
 
-  body[data-page="detalhe-anuncio"] .ad-gallery__favorite:hover,
+  body[data-page="detalhe-anuncio"] .ad-gallery__favorite:where(:not(:disabled, [aria-disabled="true"])):hover,
   body[data-page="detalhe-anuncio"] .ad-gallery__nav:hover {
     transform: translateY(-50%) scale(1.018);
     border-color: var(--doke-interaction-border);
-    box-shadow: var(--doke-interaction-shadow-control);
   }
 
-  body[data-page="detalhe-anuncio"] .ad-gallery__favorite:hover {
+  body[data-page="detalhe-anuncio"] .ad-gallery__favorite:where(:not(:disabled, [aria-disabled="true"])):hover {
     transform: scale(1.018);
   }
 
@@ -2135,16 +1901,9 @@ body[data-page="detalhe-anuncio"] .provider-card__cta {
     color: var(--color-heading);
   }
 
-  body[data-page="detalhe-anuncio"] .provider-card__summary .provider-card__stat:hover {
-    transform: var(--doke-interaction-lift-control);
-    background: var(--control-bg-soft-secondary-hover);
-    border-color: var(--control-outline-soft-secondary-hover);
-  }
-
   body[data-page="detalhe-anuncio"] .location-card__map:hover {
     transform: var(--doke-interaction-lift-control);
     filter: var(--doke-interaction-media-filter);
-    box-shadow: var(--doke-interaction-shadow-surface);
   }
 
   body[data-page="detalhe-anuncio"] .detail-btn:hover {
@@ -2153,13 +1912,11 @@ body[data-page="detalhe-anuncio"] .provider-card__cta {
 
   body[data-page="detalhe-anuncio"] .detail-btn--primary:hover {
     filter: saturate(1.02);
-    box-shadow: var(--shadow-action-secondary-strong);
   }
 
   body[data-page="detalhe-anuncio"] .detail-btn--outline:hover {
     background: var(--doke-interaction-bg);
     border-color: var(--doke-interaction-border);
-    box-shadow: var(--doke-interaction-shadow-surface);
   }
 }
 
@@ -2200,7 +1957,6 @@ body[data-page="detalhe-anuncio"] .provider-card__cta {
   body[data-page="detalhe-anuncio"] .detail-related-card:hover {
     transform: var(--doke-interaction-lift-card);
     border-color: var(--doke-interaction-border);
-    box-shadow: var(--doke-interaction-shadow-card);
   }
 
   body[data-page="detalhe-anuncio"] .detail-related-card:hover img {
@@ -2225,12 +1981,10 @@ body[data-page="detalhe-anuncio"] .provider-card__cta {
     transform: var(--doke-interaction-lift-card);
     border-color: var(--control-outline-soft-secondary-hover);
     background: var(--color-surface);
-    box-shadow: var(--doke-interaction-shadow-card);
   }
 
   body[data-page="detalhe-anuncio"] .doke-review-item:hover .doke-review-rating {
     transform: var(--doke-interaction-lift-control);
-    box-shadow: var(--doke-interaction-shadow-control);
   }
 
   body[data-page="detalhe-anuncio"] .doke-review-item:hover .doke-review-verified {
@@ -2247,11 +2001,9 @@ body[data-page="detalhe-anuncio"] .provider-card__cta {
     color: var(--doke-interaction-text-secondary);
     border-color: var(--control-outline-soft-secondary-hover);
     background: var(--control-bg-soft-secondary-hover);
-    box-shadow: var(--doke-interaction-shadow-surface);
     transform: var(--doke-interaction-lift-control);
   }
 }
-
 
 /* Detail anuncio responsive contract — 20260514
    Page-only layer. Goal: preserve the approved desktop visual while making the detail page
@@ -2371,21 +2123,13 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
 
 @media (max-width: 760px) {
   body[data-page="detalhe-anuncio"] .detalhe-anuncio-page {
-    padding-top: 14px;
   }
 
   body[data-page="detalhe-anuncio"].has-global-header .ad-detail-shell,
   body[data-page="detalhe-anuncio"] .ad-detail-shell {
-    width: min(calc(100% - 24px), 640px);
-    max-width: 640px;
-    gap: 16px;
   }
 
   body[data-page="detalhe-anuncio"] .ad-detail-breadcrumb {
-    display: flex;
-    gap: 6px;
-    font-size: 0.78rem;
-    line-height: 1.35;
     max-width: 100%;
     overflow: hidden;
   }
@@ -2403,94 +2147,44 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__stage {
-    height: clamp(260px, 66vw, 360px);
-    min-height: 260px;
-    max-height: 360px;
-    border-radius: var(--radius-surface) var(--radius-surface) 0 0;
-  }
-
-  body[data-page="detalhe-anuncio"] .ad-gallery__badge {
-    top: 12px;
-    left: 12px;
-    min-height: 30px;
-    padding-inline: 11px;
-    font-size: 0.72rem;
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__nav {
-    width: 40px;
-    height: 40px;
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__nav--prev {
-    left: 12px;
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__nav--next {
-    right: 12px;
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button {
-    top: 12px;
-    right: 12px;
     width: 42px;
     height: 42px;
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__thumbs {
-    display: flex;
-    gap: 8px;
-    padding: 10px 12px 12px;
-    scroll-snap-type: x proximity;
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__thumb,
   body[data-page="detalhe-anuncio"] .ad-gallery__more {
-    flex: 0 0 82px;
-    width: 82px;
-    min-width: 82px;
-    height: 64px;
-    min-height: 64px;
-    max-height: 64px;
-    scroll-snap-align: start;
-    border-radius: var(--radius-sm);
   }
 
   body[data-page="detalhe-anuncio"] .ad-detail-title-block {
-    padding: 16px 16px 8px;
-    display: grid;
     gap: 10px;
   }
 
   body[data-page="detalhe-anuncio"] .ad-detail-title-block h1 {
-    font-size: clamp(1.42rem, 7vw, 2rem);
-    line-height: 1.08;
   }
 
   body[data-page="detalhe-anuncio"] .ad-detail-provider-line {
-    margin-top: 8px;
-    font-size: 0.82rem;
-    line-height: 1.45;
-  }
-
-  body[data-page="detalhe-anuncio"] .ad-detail-id {
-    font-size: 0.74rem;
   }
 
   body[data-page="detalhe-anuncio"] .ad-detail-stats {
-    padding: 12px 16px 16px;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
     font-size: 0.78rem;
   }
 
   body[data-page="detalhe-anuncio"] .ad-detail-stats li {
-    min-width: 0;
-    padding: 9px 10px;
-    border: 1px solid rgba(15, 45, 75, 0.045);
-    border-radius: var(--radius-sm);
-    background: rgba(248, 252, 255, 0.7);
   }
 
   body[data-page="detalhe-anuncio"] .detail-section,
@@ -2523,25 +2217,16 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
   }
 
   body[data-page="detalhe-anuncio"] .ad-action-card__price {
-    font-size: clamp(1.9rem, 10vw, 2.6rem);
   }
 
   body[data-page="detalhe-anuncio"] .detail-related-grid {
-    display: flex;
-    gap: 12px;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
     padding-bottom: 4px;
-    scrollbar-width: thin;
   }
 
   body[data-page="detalhe-anuncio"] .detail-related-card {
-    flex: 0 0 min(78vw, 280px);
-    scroll-snap-align: start;
   }
 
   body[data-page="detalhe-anuncio"] .detail-related-card img {
-    height: 132px;
   }
 
   body[data-page="detalhe-anuncio"] .location-card__map {
@@ -2629,13 +2314,6 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
     max-height: 318px;
   }
 
-  body[data-page="detalhe-anuncio"] .ad-gallery__badge {
-    max-width: calc(100% - 72px);
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
   body[data-page="detalhe-anuncio"] .ad-gallery__nav {
     width: 38px;
     height: 38px;
@@ -2660,14 +2338,6 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
 
   body[data-page="detalhe-anuncio"] .detail-section__header--row > a {
     justify-self: start;
-  }
-
-  body[data-page="detalhe-anuncio"] .provider-card__summary {
-    grid-template-columns: 1fr;
-  }
-
-  body[data-page="detalhe-anuncio"] .provider-card__summary .provider-card__stat:last-child {
-    grid-column: auto;
   }
 
   body[data-page="detalhe-anuncio"] .doke-review-item {
@@ -2707,7 +2377,6 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
   }
 }
 
-
 /* Detail anuncio mobile header reset — 2026-05-15
    Remove the local/custom header attempt and let the canonical mobile-app-shell
    render the same header/search used by index.html. */
@@ -2728,7 +2397,6 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
   }
 }
 
-
 /* Detail anuncio mobile top-content correction — 2026-05-15
    Scope: detalhe-anuncio only. Keeps the mobile shell/header intact and cleans the
    breadcrumb/gallery entry area without touching global shell/sidebar/header. */
@@ -2742,8 +2410,6 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
     width: 100%;
     max-width: none;
     margin: 0;
-    padding-top: 0;
-    background: transparent;
   }
 
   body[data-page="detalhe-anuncio"].has-global-header .ad-detail-shell,
@@ -2759,82 +2425,41 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
   }
 
   body[data-page="detalhe-anuncio"] .ad-detail-breadcrumb {
-    display: flex;
-    width: 100%;
-    margin: 0 0 8px;
-    padding: 0;
-    gap: 7px;
-    background: transparent;
-    border: 0;
-    box-shadow: none;
-    color: var(--color-text-soft, #5f7390);
-    font-size: 0.78rem;
-    line-height: 1.2;
   }
 
   body[data-page="detalhe-anuncio"] .ad-detail-breadcrumb a,
   body[data-page="detalhe-anuncio"] .ad-detail-breadcrumb span {
-    background: transparent;
-    border: 0;
-    box-shadow: none;
   }
 
   body[data-page="detalhe-anuncio"] .ad-detail-layout,
   body[data-page="detalhe-anuncio"] .ad-detail-main {
-    gap: 12px;
   }
 
   body[data-page="detalhe-anuncio"] .ad-detail-hero {
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    background: var(--detail-surface-bg, rgba(255, 255, 255, 0.96));
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery {
-    gap: 8px;
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__stage {
-    height: clamp(224px, 61vw, 276px);
-    min-height: clamp(224px, 61vw, 276px);
-    max-height: 276px;
-    border-radius: var(--radius-md) var(--radius-md) 0 0;
-  }
-
-  body[data-page="detalhe-anuncio"] .ad-gallery__badge {
-    top: 12px;
-    left: 12px;
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__nav {
-    width: 42px;
-    height: 42px;
     box-shadow: 0 10px 22px rgba(13, 36, 63, 0.18);
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__nav--prev {
-    left: 12px;
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__nav--next {
-    right: 12px;
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button {
     top: 12px;
-    right: 12px;
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__thumbs {
-    display: flex;
-    gap: 8px;
-    padding: 0 0 2px;
-    overflow-x: auto;
-    overflow-y: hidden;
     overscroll-behavior-inline: contain;
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar {
@@ -2845,13 +2470,7 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
 
   body[data-page="detalhe-anuncio"] .ad-gallery__thumb,
   body[data-page="detalhe-anuncio"] .ad-gallery__more {
-    flex: 0 0 72px;
-    width: 72px;
-    min-width: 72px;
-    height: 58px;
-    min-height: 58px;
     max-height: 58px;
-    scroll-snap-align: start;
   }
 
   body[data-page="detalhe-anuncio"] .ad-detail-title-block {
@@ -2861,12 +2480,9 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
 
 @media (max-width: 374px) {
   body[data-page="detalhe-anuncio"] {
-    --detail-narrow-content-rail: min(calc(100% - 24px), 350px);
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__stage {
-    height: clamp(208px, 60vw, 248px);
-    min-height: clamp(208px, 60vw, 248px);
     max-height: 248px;
   }
 
@@ -2977,53 +2593,25 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
     object-fit: cover;
   }
 
-  body[data-page="detalhe-anuncio"] .ad-gallery__badge {
-    top: 12px;
-    left: 12px;
-    min-height: 32px;
-    padding: 7px 12px;
-    border-radius: var(--radius-pill);
-    background: rgba(28, 38, 49, .88);
-    color: #fff;
-    box-shadow: 0 10px 20px rgba(8, 20, 35, .18);
-    backdrop-filter: blur(8px);
-  }
-
-  body[data-page="detalhe-anuncio"] .ad-gallery__badge span {
-    width: 8px;
-    height: 8px;
-    background: var(--color-secondary, #14b8a6);
-  }
-
   body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button,
   body[data-page="detalhe-anuncio"] .ad-gallery__share,
   body[data-page="detalhe-anuncio"] .ad-gallery__nav {
-    display: inline-grid;
-    place-items: center;
-    border: 1px solid rgba(255,255,255,.78);
-    background: rgba(255,255,255,.92);
     color: #164a80;
-    box-shadow: 0 12px 26px rgba(13, 36, 63, .20);
     backdrop-filter: blur(10px) saturate(1.1);
     -webkit-backdrop-filter: blur(10px) saturate(1.1);
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button,
   body[data-page="detalhe-anuncio"] .ad-gallery__share {
-    top: 12px;
-    width: 42px;
-    height: 42px;
     border-radius: var(--radius-exact-15);
     z-index: 30;
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button {
-    right: 60px;
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__share {
     position: absolute;
-    right: 12px;
     padding: 0;
     cursor: pointer;
   }
@@ -3042,8 +2630,6 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
 
   body[data-page="detalhe-anuncio"] .ad-gallery__nav {
     top: 50%;
-    width: 42px;
-    height: 42px;
     border-radius: var(--radius-pill);
     transform: translateY(-50%);
   }
@@ -3090,8 +2676,7 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
   body[data-page="detalhe-anuncio"] .detail-eyebrow {
     margin-bottom: 5px;
     color: var(--color-secondary-strong, #087d71);
-    font-size: .72rem;
-    letter-spacing: var(--doke-type-tracking-label);
+    font-size: var(--k-text-caption);
     font-weight: var(--doke-type-weight-display);
   }
 
@@ -3111,41 +2696,18 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
     font-weight: 750;
   }
 
-  body[data-page="detalhe-anuncio"] .ad-detail-id {
-    display: inline-flex;
-    width: auto;
-    margin-top: 8px;
-    padding: 4px 8px;
-    border-radius: var(--radius-pill);
-    background: rgba(29,100,177,.08);
-    color: var(--color-text-soft, #5f7390);
-    font-size: .76rem;
-    font-weight: var(--doke-type-weight-display);
-  }
-
   body[data-page="detalhe-anuncio"] .ad-detail-stats {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0;
     margin-top: 14px;
-    padding: 10px 6px;
     border: 1px solid rgba(15,45,75,.055);
-    border-radius: var(--radius-base);
-    background: rgba(255,255,255,.92);
-    box-shadow: var(--doke-interaction-shadow-surface);
   }
 
   body[data-page="detalhe-anuncio"] .ad-detail-stats li {
     min-width: 0;
-    min-height: 0;
-    padding: 4px 5px;
-    border: 0;
-    border-radius: 0;
     display: grid;
     grid-template-columns: 1fr;
     justify-items: center;
-    gap: 4px;
-    background: transparent;
     box-shadow: none;
     text-align: center;
   }
@@ -3155,8 +2717,6 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
   }
 
   body[data-page="detalhe-anuncio"] .ad-detail-stats svg {
-    width: 22px;
-    height: 22px;
     padding: 4px;
     border-radius: var(--radius-pill);
     background: rgba(29,100,177,.08);
@@ -3171,16 +2731,11 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
 
   body[data-page="detalhe-anuncio"] .ad-detail-stat-copy strong {
     color: var(--color-primary, #1d64b1);
-    font-size: .86rem;
-    line-height: 1;
     font-weight: var(--doke-type-weight-display);
   }
 
   body[data-page="detalhe-anuncio"] .ad-detail-stat-copy span {
     color: var(--color-text-soft, #5f7390);
-    font-size: .56rem;
-    line-height: 1.05;
-    font-weight: 800;
   }
 
   body[data-page="detalhe-anuncio"] .detail-section__header--row {
@@ -3194,14 +2749,13 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
   body[data-page="detalhe-anuncio"] .detail-section__header--row h2 {
     margin: 0;
     color: var(--color-heading, #08234a);
-    font-size: 1rem;
-    letter-spacing: var(--doke-type-tracking-title);
+    font-size: var(--k-text-body);
   }
 
   body[data-page="detalhe-anuncio"] .detail-section__header--row a {
     color: var(--color-primary, #1d64b1);
     text-decoration: none;
-    font-size: .78rem;
+    font-size: var(--k-text-caption);
     font-weight: var(--doke-type-weight-display);
   }
 
@@ -3215,24 +2769,14 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
 
   body[data-page="detalhe-anuncio"] .detail-related-grid {
     display: flex;
-    gap: 10px;
-    width: calc(100% + 16px);
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding: 0 16px 2px 0;
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
   }
 
   body[data-page="detalhe-anuncio"] .detail-related-grid::-webkit-scrollbar { display: none; }
 
   body[data-page="detalhe-anuncio"] .detail-related-card {
-    flex: 0 0 150px;
-    width: 150px;
     padding: 0;
     border-radius: var(--radius-base);
     overflow: hidden;
-    scroll-snap-align: start;
     background: rgba(255,255,255,.94);
     box-shadow: var(--doke-interaction-shadow-surface);
   }
@@ -3339,13 +2883,9 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__share {
-    right: 10px;
-    inset-inline-end: 10px;
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button {
-    right: 56px;
-    inset-inline-end: 56px;
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__nav {
@@ -3354,13 +2894,9 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__nav--prev {
-    left: 10px;
-    inset-inline-start: 10px;
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__nav--next {
-    right: 10px;
-    inset-inline-end: 10px;
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__thumbs,
@@ -3400,7 +2936,6 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
   }
 }
 
-
 /* Detail anuncio mobile refinement v22 — refines approved mobile architecture without changing desktop.
    Scope: detalhe-anuncio mobile only. Fixes CTA overlap, gallery action proportions, metric readability,
    description weight, review density and intentional horizontal carousels. */
@@ -3435,7 +2970,6 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
     display: inline-grid;
     place-items: center;
     background: rgba(255,255,255,.96);
-    box-shadow: 0 12px 26px rgba(15,45,75,.14);
   }
 
   body[data-page="detalhe-anuncio"] .ad-gallery__favorite.doke-favorite-button svg,
@@ -3524,13 +3058,12 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
   }
 
   body[data-page="detalhe-anuncio"] .detail-spec span {
-    font-size: .66rem;
-    letter-spacing: var(--doke-type-tracking-label);
+    font-size: var(--k-text-caption);
   }
 
   body[data-page="detalhe-anuncio"] .detail-spec strong {
     margin-top: 6px;
-    font-size: .88rem;
+    font-size: var(--k-text-small);
     line-height: 1.18;
   }
 
@@ -3603,14 +3136,12 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
   }
 }
 
-
 /* Detail anuncio mobile refinement v26 — provider card alignment without title clipping.
    Scope: detalhe-anuncio mobile only; keeps the card inside the existing mobile architecture. */
 
 /* Detail anuncio mobile provider card v27 — verified chip gets its own grid area.
    Root cause: the chip lived inside the same narrow text column as the name while the CTA occupied the right column.
    Keep the component compact without clipping the verification state. */
-
 
 /* Detail anuncio related rails are owned by detalhe-anuncio-related-sections.css. */
 
@@ -3723,7 +3254,6 @@ body[data-page="detalhe-anuncio"] .ad-gallery__thumbs::-webkit-scrollbar-thumb {
   }
 }
 
-
 /* Detail anuncio v62 — safe tablet shell/content alignment.
    Rebuilt from dokee-web(105). Scope: detalhe-anuncio only.
    Does not affect desktop or horizontal tablet shell (>=1025px). Tablet portrait/narrow uses a single rail and disables old
@@ -3742,7 +3272,6 @@ body[data-page="detalhe-anuncio"] .detail-tablet-shell__menu {
     overflow-x: clip;
     background: var(--doke-app-bg, #eef6fb);
   }
-
 
   body[data-page="detalhe-anuncio"] .app-shell,
   body[data-page="detalhe-anuncio"] .page,
@@ -3940,6 +3469,7 @@ body[data-page="detalhe-anuncio"] .detail-tablet-shell__menu {
   }
 
   body[data-page="detalhe-anuncio"] .ad-detail-sidebar {
+    grid-column: 1 / -1;
     position: static;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4113,7 +3643,6 @@ body[data-page="detalhe-anuncio"] .detail-tablet-shell__menu {
   }
 }
 
-
 /* Real service detail: availability, scope and terminal listing status. */
 body[data-page="detalhe-anuncio"] .detail-availability-grid {
   display: grid;
@@ -4202,12 +3731,11 @@ body[data-page="detalhe-anuncio"] :is(
   .ad-action-card__status,
   .provider-card h2,
   .provider-card p,
-  .provider-card__summary strong,
   .location-card h2,
   .location-card p
 ) {
   max-width: 100%;
-  white-space: normal;
+  white-space: var(--detail-text-wrap, normal);
   overflow-wrap: anywhere;
   word-break: break-word;
 }
@@ -4235,7 +3763,6 @@ body[data-page="detalhe-anuncio"] [data-detail-visitor-actions][hidden] {
 }
 
 body[data-page="detalhe-anuncio"] .ad-action-card__owner-note {
-  margin: 14px 0 0;
   padding: 12px 14px;
   border-radius: var(--doke-radius-control, 12px);
   background: var(--color-primary-soft, rgba(42, 95, 144, 0.08));
@@ -4282,10 +3809,8 @@ body[data-page="detalhe-anuncio"] .ad-action-card__owner-header > div {
 
 body[data-page="detalhe-anuncio"] .ad-action-card__owner-eyebrow {
   color: var(--color-text-muted, #70819a);
-  font-size: 0.72rem;
+  font-size: var(--k-text-caption);
   font-weight: var(--doke-type-weight-display);
-  letter-spacing: var(--doke-type-tracking-label);
-  text-transform: uppercase;
 }
 
 body[data-page="detalhe-anuncio"] .ad-action-card__owner-status,
@@ -4376,26 +3901,24 @@ body[data-page="detalhe-anuncio"] .ad-action-card__owner-price {
 body[data-page="detalhe-anuncio"] .ad-action-card__owner-price > span,
 body[data-page="detalhe-anuncio"] .ad-action-card__owner-price > small {
   color: var(--color-text-muted, #60738d);
-  font-weight: 700;
+  font-weight: var(--k-semibold);
 }
 
 body[data-page="detalhe-anuncio"] .ad-action-card__owner-price > span {
-  font-size: 0.76rem;
-  letter-spacing: var(--doke-type-tracking-label);
-  text-transform: uppercase;
+  font-size: var(--k-text-caption);
 }
 
 body[data-page="detalhe-anuncio"] .ad-action-card__owner-price > strong {
   max-width: 100%;
   color: var(--color-heading, #08234a);
-  font-size: clamp(1.55rem, 2.5vw, 2rem);
+  font-size: var(--k-text-title);
   line-height: 1.1;
   font-weight: var(--doke-type-weight-display);
   overflow-wrap: anywhere;
 }
 
 body[data-page="detalhe-anuncio"] .ad-action-card__owner-price > small {
-  font-size: 0.76rem;
+  font-size: var(--k-text-caption);
   line-height: 1.4;
 }
 
@@ -4422,16 +3945,14 @@ body[data-page="detalhe-anuncio"] .ad-action-card__owner-metrics :is(dt, dd) {
 
 body[data-page="detalhe-anuncio"] .ad-action-card__owner-metrics dt {
   color: var(--color-text-muted, #70819a);
-  font-size: 0.68rem;
+  font-size: var(--k-text-caption);
   font-weight: var(--doke-type-weight-display);
-  letter-spacing: var(--doke-type-tracking-label);
-  text-transform: uppercase;
 }
 
 body[data-page="detalhe-anuncio"] .ad-action-card__owner-metrics dd {
   margin-top: 5px;
   color: var(--color-heading, #08234a);
-  font-size: 1rem;
+  font-size: var(--k-text-body);
   font-weight: var(--doke-type-weight-display);
 }
 

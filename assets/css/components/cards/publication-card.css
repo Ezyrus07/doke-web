@@ -2,7 +2,6 @@
    Responsibility: reusable publication cards for photo, video and before/after media.
    Page/rail placement is owned by patterns/home-media-rails.css or page-specific patterns. */
 
-
 .publication-card {
   --publication-radius: var(--card-radius-lg);
   position: relative;
@@ -28,7 +27,11 @@
   transition: var(--card-transition);
 }
 
-.publication-card:hover,
+.publication-card:hover {
+  border-color: transparent;
+  transform: translateY(-1px);
+}
+
 .publication-card:focus-within {
   border-color: transparent;
   box-shadow: var(--shadow-surface);
@@ -61,7 +64,6 @@
   background: linear-gradient(180deg, rgba(9, 22, 36, 0.02) 0%, rgba(9, 22, 36, 0.01) 52%, rgba(5, 16, 29, 0.22) 100%);
 }
 
-
 .publication-card__poster,
 .publication-card__preview {
   position: absolute;
@@ -69,7 +71,7 @@
   z-index: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: var(--doke-media-object-fit);
   transition: opacity 180ms ease, transform 260ms ease;
 }
 
@@ -262,19 +264,15 @@
   flex: 0 0 13px;
 }
 
-
-
 @media (max-width: 760px) {
   .publication-card {
     min-height: 310px;
   }
 
   .publication-card__media {
-    min-height: 162px;
   }
 
   .publication-card__content {
-    padding: 12px 13px 13px;
   }
 }
 
@@ -344,7 +342,6 @@
   }
 }
 
-
 /* Publication card interaction parity.
    Ownership: reusable publication-card hover/focus contract.
    Matches the elevation language used by announcement cards without changing
@@ -390,8 +387,6 @@
   }
 }
 
-
-
 /* Mobile publication card compact profile.
    Component owns density only; page owns rail/grid placement. */
 @media (max-width: 760px) {
@@ -400,7 +395,6 @@
   }
 
   .publication-card__media {
-    border-radius: var(--radius-md);
   }
 }
 
@@ -438,7 +432,6 @@
   }
 }
 
-
 /* Mobile publication card frame contract v19.
    Component-level rule: the media must not create a thick white inner frame. */
 @media (max-width: 760px) {
@@ -465,15 +458,13 @@
   }
 }
 
-
-
 /* 2026-06-07 - Stage 03A canonical publication-card anatomy.
    Owner: components/cards/publication-card.css.
    Pages may control only wrapper grid/gap/rail/overflow, not card internals. */
 :root {
   --doke-publication-card-radius: var(--doke-card-radius, 18px);
   --doke-publication-card-radius-sm: var(--doke-card-radius-sm, 16px);
-  --doke-publication-card-border: var(--doke-card-border-line, var(--card-border-transparent));
+  --doke-publication-card-border: 0;
   --doke-publication-card-shadow: none;
   --doke-publication-card-shadow-hover: none;
   --doke-publication-card-bg: var(--doke-card-bg, #fff);
@@ -534,7 +525,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: var(--doke-media-object-fit);
   border-radius: 0;
 }
 
@@ -549,6 +540,7 @@
 }
 
 .publication-card.publication-card .publication-card__title {
+  min-block-size: 2lh;
   display: -webkit-box;
   margin: 0;
   overflow: hidden;
@@ -599,6 +591,8 @@
   align-items: center;
   gap: 5px;
   min-width: 0;
+  border: 0;
+  box-shadow: none;
 }
 
 .publication-card.publication-card .publication-card__action svg {
@@ -627,6 +621,8 @@
   font-weight: 850;
   line-height: 1;
   text-transform: uppercase;
+  border: 0;
+  box-shadow: none;
 }
 
 .publication-card.publication-card :is(.publication-card__type, .publication-card__badge) svg {
@@ -659,7 +655,12 @@
   }
 
   .publication-card.publication-card:is(:hover, :focus-within) {
-    transform: translateY(-1px);
+    transform: var(--doke-interaction-lift-card);
+    border-color: transparent;
+  }
+
+  .publication-card.publication-card:is(:focus-within) {
+    transform: var(--doke-interaction-lift-card);
     border-color: transparent;
     box-shadow: var(--doke-publication-card-shadow-hover);
   }

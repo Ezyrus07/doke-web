@@ -11,7 +11,7 @@ const assert = (condition, message) => { if (!condition) failures.push(message);
 const stableRouter = read('assets/js/core/stable-shell-router.js');
 const legacyShell = read('assets/js/core/app.js');
 
-assert(/if \(hasSkeleton && !shouldCommitHydrationRouteDirect\(path\)\)\s*\{\s*visualMode = 'skeleton';\s*\}\s*else\s*\{\s*await assetsPromise;\s*visualMode = 'direct';/s.test(stableRouter), 'rota com skeleton estrutural deve montar skeleton antes da hydration, salvo contrato explicito de commit direto.');
+assert(/if \(hasSkeleton && !shouldCommitHydrationRouteDirect\(path, url\)\)\s*\{\s*visualMode = 'skeleton';\s*\}\s*else\s*\{\s*await assetsPromise;\s*visualMode = hasSkeleton && !shouldCommitHydrationRouteDirect\(path, url\) \? 'skeleton' : 'direct';/s.test(stableRouter), 'rota com skeleton estrutural deve montar skeleton antes da hydration, salvo contrato explicito de commit direto.');
 assert(!/Promise\.race\(\[assetsPromise[^\]]*getRouteVisualDecisionDelay/s.test(stableRouter), 'router não deve decidir rota data-driven por corrida temporal assets vs delay.');
 
 const releaseIndex = stableRouter.indexOf('navigating = false;', stableRouter.indexOf('runInitializers(path)'));

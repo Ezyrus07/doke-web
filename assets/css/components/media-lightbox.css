@@ -80,7 +80,7 @@
   z-index: 2;
   width: var(--doke-lightbox-close-size);
   height: var(--doke-lightbox-close-size);
-  border-radius: var(--doke-lightbox-control-radius);
+  border-radius: var(--doke-close-button-radius);
   font-size: 1.18rem;
   font-weight: 900;
   line-height: 1;
@@ -144,7 +144,6 @@
   pointer-events: none;
 }
 
-
 .doke-media-lightbox__nav--prev { left: 0; }
 .doke-media-lightbox__nav--next { right: 0; }
 
@@ -191,6 +190,7 @@
 [data-media-lightbox],
 .message-bubble__image img,
 .community-message__image img,
+.community-room__image img,
 .detail-gallery img {
   cursor: zoom-in;
 }
@@ -206,43 +206,73 @@
   filter: var(--doke-interaction-media-filter);
 }
 
-@media (max-width: 720px) {
+/* No celular a imagem ocupa a tela inteira, sobre fundo escuro, igual ao vídeo e à publicação. */
+@media (max-width: 760px) {
+  html.is-media-lightbox-open,
+  html.is-media-lightbox-open body {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
   .doke-media-lightbox {
-    padding: 10px;
+    z-index: 100000;
+    padding: 0;
+    background: #061120;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   .doke-media-lightbox__surface {
-    max-height: 94vh;
-    gap: 12px;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    gap: 0;
+    padding-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);
+    box-sizing: border-box;
   }
 
   .doke-media-lightbox__close {
-    top: 12px;
+    top: max(12px, env(safe-area-inset-top));
     right: 12px;
-    width: 40px;
-    height: 40px;
+    width: 42px;
+    height: 42px;
+    min-height: 42px;
+    border: 0;
+    /* Os botões de fechar leem estas variáveis; o foco ao abrir não pode apagar o botão. */
+    --doke-close-button-radius: 12px;
+    --doke-close-button-bg: #fff;
+    --doke-close-button-hover-bg: #fff;
+    --doke-close-button-color: #103b63;
+    border-radius: 12px;
+    background: #fff;
+    color: #103b63;
   }
 
   .doke-media-lightbox__stage {
-    padding-inline: 0;
+    flex: 1;
+    min-height: 0;
+    padding: 0;
   }
 
   .doke-media-lightbox__image {
-    max-height: calc(94vh - 102px);
-    border-radius: var(--radius-md);
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
   }
 
   .doke-media-lightbox__nav {
     width: 40px;
     height: 40px;
-    font-size: 1.18rem;
-    top: auto;
-    bottom: 84px;
-    transform: none;
   }
 
   .doke-media-lightbox__nav:hover {
-    transform: translateY(-1px);
+    transform: translateY(-50%);
   }
 
   .doke-media-lightbox__nav--prev { left: 10px; }
@@ -252,8 +282,7 @@
     justify-content: flex-start;
     overflow-x: auto;
     min-height: 58px;
-    padding: 0;
-    border-radius: 0;
+    padding: 8px 12px;
   }
 
   .doke-media-lightbox__thumb {
@@ -264,345 +293,29 @@
   }
 }
 
-/* Detail anuncio mobile lightbox contract v21
-   Keeps the shared media viewer inside the real viewport, above the bottom nav/CTA,
-   with navigation controls inside the image rail instead of leaking to unsafe edges. */
-@media (max-width: 760px) {
+@media (min-width: 761px) {
+  /* Detail anuncio lightbox control parity v28.
+     Uses the shared overlay tone and Doke circular action controls instead of dark page-local controls. */
   body[data-page="detalhe-anuncio"] .doke-media-lightbox {
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    width: 100dvw;
-    max-width: none;
-    min-width: 0;
-    height: 100vh;
-    height: 100dvh;
-    min-height: 100dvh;
-    margin: 0;
-    padding: max(14px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-    box-sizing: border-box;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    background: var(--doke-lightbox-overlay-bg);
-    z-index: 100000;
+    --doke-lightbox-overlay-bg: var(--doke-overlay-bg);
+    --doke-lightbox-overlay-blur: var(--doke-overlay-blur);
   }
 
-  body[data-page="detalhe-anuncio"] .doke-media-lightbox__surface {
-    width: min(100%, 640px);
-    max-width: calc(100dvw - 24px);
-    height: auto;
-    max-height: calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-    margin: 0 auto;
-    display: grid;
-    grid-template-rows: minmax(0, auto) auto;
-    align-content: center;
-    gap: 14px;
-    overflow: visible;
-  }
-
-  body[data-page="detalhe-anuncio"] .doke-media-lightbox__close {
-    position: fixed;
-    top: max(14px, env(safe-area-inset-top));
-    right: max(14px, env(safe-area-inset-right));
-    z-index: 100002;
-    width: 42px;
-    height: 42px;
-    border-radius: var(--radius-pill);
+  body[data-page="detalhe-anuncio"] .doke-media-lightbox__close,
+  body[data-page="detalhe-anuncio"] .doke-media-lightbox__nav {
     border: 1px solid var(--doke-lightbox-control-border);
     background: var(--doke-lightbox-control-bg);
     color: var(--doke-lightbox-control-color);
     box-shadow: none;
   }
 
-  body[data-page="detalhe-anuncio"] .doke-media-lightbox__stage {
-    position: relative;
-    width: 100%;
-    max-width: 100%;
-    min-height: 0;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: visible;
-  }
-
-  body[data-page="detalhe-anuncio"] .doke-media-lightbox__image {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    height: auto;
-    max-height: min(62dvh, 520px);
-    object-fit: contain;
-    border-radius: var(--radius-base);
-    box-shadow: var(--doke-overlay-media-shadow);
-  }
-
-  body[data-page="detalhe-anuncio"] .doke-media-lightbox__nav {
-    position: absolute;
-    top: 50%;
-    bottom: auto;
-    z-index: 2;
-    width: 40px;
-    height: 40px;
-    border-radius: var(--radius-pill);
-    transform: translateY(-50%);
-    background: var(--doke-lightbox-control-bg);
-    box-shadow: none;
-  }
-
-  body[data-page="detalhe-anuncio"] .doke-media-lightbox__nav:hover {
-    transform: translateY(calc(-50% - 1px));
-  }
-
-  body[data-page="detalhe-anuncio"] .doke-media-lightbox__nav--prev {
-    left: 10px;
-    right: auto;
-  }
-
-  body[data-page="detalhe-anuncio"] .doke-media-lightbox__nav--next {
-    right: 10px;
-    left: auto;
-  }
-
-  body[data-page="detalhe-anuncio"] .doke-media-lightbox__thumbs {
-    width: 100%;
-    max-width: 100%;
-    min-height: 58px;
-    padding: 0 2px 2px;
-    display: flex;
-    justify-content: flex-start;
-    overflow-x: auto;
-    overflow-y: hidden;
-    gap: 10px;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  body[data-page="detalhe-anuncio"] .doke-media-lightbox__thumbs::-webkit-scrollbar {
-    display: none;
-  }
-
-  body[data-page="detalhe-anuncio"] .doke-media-lightbox__thumb {
-    flex: 0 0 54px;
-    width: 54px;
-    height: 54px;
-    border-radius: var(--radius-compact);
-  }
-}
-
-@media (max-width: 374px) {
-  body[data-page="detalhe-anuncio"] .doke-media-lightbox {
-    padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right));
-  }
-
-  body[data-page="detalhe-anuncio"] .doke-media-lightbox__surface {
-    max-width: calc(100dvw - 20px);
-  }
-
-  body[data-page="detalhe-anuncio"] .doke-media-lightbox__nav {
-    width: 36px;
-    height: 36px;
-  }
-
-  body[data-page="detalhe-anuncio"] .doke-media-lightbox__nav--prev { left: 8px; }
-  body[data-page="detalhe-anuncio"] .doke-media-lightbox__nav--next { right: 8px; }
-}
-
-
-/* Detail anuncio mobile lightbox contract v26 — hard viewport containment.
-   Prevents the right white strip on iOS and keeps the gallery controls inside the visible image rail. */
-@media (max-width: 760px) {
-  html:has(body[data-page="detalhe-anuncio"] .doke-media-lightbox.is-open),
-  body[data-page="detalhe-anuncio"]:has(.doke-media-lightbox.is-open) {
-    overflow: hidden;
-    width: 100%;
-  }
-
-  body[data-page="detalhe-anuncio"] .doke-media-lightbox,
-  body[data-page="detalhe-anuncio"] .doke-media-lightbox.is-open {
-    position: fixed;
-    inset: 0;
-    left: 0;
-    right: auto;
-    top: 0;
-    bottom: auto;
-    width: 100%;
-    width: 100dvw;
-    max-width: 100dvw;
-    min-width: 100dvw;
-    height: 100%;
-    height: 100dvh;
-    min-height: 100dvh;
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    overflow: hidden;
-    align-items: center;
-    justify-content: center;
-    background: var(--doke-lightbox-overlay-bg);
-    transform: translateZ(0);
-  }
-
-  body[data-page="detalhe-anuncio"] .doke-media-lightbox__surface {
-    width: 100%;
-    max-width: 100dvw;
-    height: 100dvh;
-    max-height: 100dvh;
-    margin: 0;
-    padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
-    overflow: hidden;
-    box-sizing: border-box;
-  }
-
-  body[data-page="detalhe-anuncio"] .doke-media-lightbox__stage {
-    width: min(100%, 560px);
-    max-width: 100%;
-    min-height: 0;
-    max-height: 62dvh;
-    padding: 0;
-    overflow: hidden;
-    border-radius: var(--radius-base);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  body[data-page="detalhe-anuncio"] .doke-media-lightbox__image {
-    width: 100%;
-    max-width: 100%;
-    height: auto;
-    max-height: 62dvh;
-    object-fit: contain;
-    border-radius: var(--radius-base);
-    box-shadow: var(--doke-overlay-media-shadow);
-  }
-
-  body[data-page="detalhe-anuncio"] .doke-media-lightbox__close {
-    position: fixed;
-    top: max(18px, env(safe-area-inset-top));
-    right: max(18px, env(safe-area-inset-right));
-    left: auto;
-    z-index: 100002;
-    width: 42px;
-    height: 42px;
-    border-radius: var(--radius-pill);
-    border: 1px solid var(--doke-lightbox-control-border);
-    background: var(--doke-lightbox-control-bg);
+  body[data-page="detalhe-anuncio"] .doke-media-lightbox__close:hover,
+  body[data-page="detalhe-anuncio"] .doke-media-lightbox__close:focus-visible,
+  body[data-page="detalhe-anuncio"] .doke-media-lightbox__nav:hover,
+  body[data-page="detalhe-anuncio"] .doke-media-lightbox__nav:focus-visible {
+    border-color: var(--doke-lightbox-control-border);
+    background: var(--doke-lightbox-control-hover-bg);
     color: var(--doke-lightbox-control-color);
-    box-shadow: none;
+    outline: 0;
   }
-
-  body[data-page="detalhe-anuncio"] .doke-media-lightbox__nav {
-    position: absolute;
-    top: 50%;
-    bottom: auto;
-    width: 38px;
-    height: 38px;
-    border-radius: var(--radius-pill);
-    transform: translateY(-50%);
-    z-index: 3;
-  }
-
-  body[data-page="detalhe-anuncio"] .doke-media-lightbox__nav:hover {
-    transform: translateY(calc(-50% - 1px));
-  }
-
-  body[data-page="detalhe-anuncio"] .doke-media-lightbox__nav--prev {
-    left: 8px;
-    right: auto;
-  }
-
-  body[data-page="detalhe-anuncio"] .doke-media-lightbox__nav--next {
-    right: 8px;
-    left: auto;
-  }
-
-  body[data-page="detalhe-anuncio"] .doke-media-lightbox__thumbs {
-    width: min(100%, 560px);
-    max-width: 100%;
-    min-height: 56px;
-    padding: 0 2px 2px;
-    display: flex;
-    justify-content: flex-start;
-    gap: 10px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  body[data-page="detalhe-anuncio"] .doke-media-lightbox__thumbs::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-/* Detail anuncio lightbox v27 — viewport edge lock.
-   Use inset/right instead of a calculated width so the overlay covers the full visual viewport on mobile. */
-@media (max-width: 760px) {
-  html.is-media-lightbox-open,
-  html.is-media-lightbox-open body,
-  html:has(body[data-page="detalhe-anuncio"] .doke-media-lightbox.is-open),
-  body[data-page="detalhe-anuncio"]:has(.doke-media-lightbox.is-open) {
-    overflow: hidden;
-    max-width: 100vw;
-    overscroll-behavior: none;
-  }
-
-  body[data-page="detalhe-anuncio"] .doke-media-lightbox,
-  body[data-page="detalhe-anuncio"] .doke-media-lightbox.is-open {
-    position: fixed;
-    inset: 0;
-    right: 0;
-    bottom: 0;
-    width: auto;
-    min-width: 0;
-    max-width: none;
-    height: auto;
-    min-height: 0;
-    max-height: none;
-    margin: 0;
-    overflow: hidden;
-    background: var(--doke-lightbox-overlay-bg);
-  }
-
-  body[data-page="detalhe-anuncio"] .doke-media-lightbox__surface {
-    width: 100%;
-    max-width: none;
-    height: 100%;
-    max-height: none;
-    padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
-  }
-}
-
-
-/* Detail anuncio lightbox control parity v28.
-   Uses the shared overlay tone and Doke circular action controls instead of dark page-local controls. */
-body[data-page="detalhe-anuncio"] .doke-media-lightbox {
-  --doke-lightbox-overlay-bg: var(--doke-overlay-bg);
-  --doke-lightbox-overlay-blur: var(--doke-overlay-blur);
-}
-
-body[data-page="detalhe-anuncio"] .doke-media-lightbox__close,
-body[data-page="detalhe-anuncio"] .doke-media-lightbox__nav {
-  border: 1px solid var(--doke-lightbox-control-border);
-  border-radius: var(--radius-pill, var(--radius-pill));
-  background: var(--doke-lightbox-control-bg);
-  color: var(--doke-lightbox-control-color);
-  box-shadow: none;
-}
-
-body[data-page="detalhe-anuncio"] .doke-media-lightbox__close:hover,
-body[data-page="detalhe-anuncio"] .doke-media-lightbox__close:focus-visible,
-body[data-page="detalhe-anuncio"] .doke-media-lightbox__nav:hover,
-body[data-page="detalhe-anuncio"] .doke-media-lightbox__nav:focus-visible {
-  border-color: var(--doke-lightbox-control-border);
-  background: var(--doke-lightbox-control-hover-bg);
-  color: var(--doke-lightbox-control-color);
-  outline: 0;
 }

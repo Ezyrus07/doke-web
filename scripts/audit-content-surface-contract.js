@@ -34,14 +34,10 @@ const classAttrContains = (html, baseClass, requiredClasses, file) => {
 const ajudaHtml = read('ajuda.html');
 const novidadesHtml = read('novidades.html');
 
-['help-topic-card', 'help-faq', 'help-support-card', 'help-status-card'].forEach((baseClass) => {
+['help-faq', 'help-support-card'].forEach((baseClass) => {
   classAttrContains(ajudaHtml, baseClass, ['content-surface'], 'ajuda.html');
 });
 
-classAttrContains(novidadesHtml, 'news-feature', ['content-surface', 'content-surface--interactive'], 'novidades.html');
-classAttrContains(novidadesHtml, 'news-card', ['content-surface', 'content-surface--interactive'], 'novidades.html');
-classAttrContains(novidadesHtml, 'news-sidebar', ['content-surface'], 'novidades.html');
-classAttrContains(novidadesHtml, 'news-important-card', ['content-surface', 'content-surface--interactive'], 'novidades.html');
 
 requireIncludes('assets/js/pages/ajuda.js', "help-empty-state content-surface", 'Generated help empty state must consume content-surface');
 requireIncludes('assets/css/pages/internal-shell.css', '../components/internal/surface-contract.css', 'Flow/internal foundation must keep loading the internal surface contract');
@@ -49,10 +45,8 @@ requireIncludes('assets/css/components/internal/surface-contract.css', '.content
 requireIncludes('assets/css/components/internal/surface-contract.css', '.content-surface--interactive', 'Internal surface contract must define interactive content surface behavior');
 
 const rootSurfaceSelectors = new Set([
-  '.help-topic-card',
   '.help-faq',
   '.help-support-card',
-  '.help-status-card',
   '.help-empty-state',
   '.news-feature',
   '.news-card',

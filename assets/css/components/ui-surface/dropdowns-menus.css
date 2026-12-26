@@ -1,6 +1,6 @@
 /* Dropdown/menu surface exceptions. Inline filters must not be promoted to modal/card surfaces. */
 /* Dropdowns/menus recebem superfície, mas filtros inline não viram card/modal. */
-:is(.orders-select-panel, .notifications-select-panel, .messages-select-panel, .search-dropdown:not(.home-search-hero__dropdown):not(.doke-results-search__dropdown), .profile-dropdown) {
+:is(.orders-select-panel, .notifications-select-panel, .messages-select-panel, .search-dropdown:not(.home-search-hero__dropdown):not(.doke-results-search__dropdown)) {
   padding: 12px;
   max-width: min(420px, calc(100vw - 28px));
   overflow: auto;
@@ -12,4 +12,11 @@
   border: 0;
   box-shadow: none;
   border-radius: 0;
+}
+
+.profile-dropdown {
+  padding: 8px 10px;
+  max-width: calc(100vw - 28px);
+  overflow: auto;
+  overscroll-behavior: contain;
 }

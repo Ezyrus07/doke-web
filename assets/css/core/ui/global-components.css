@@ -92,7 +92,6 @@
 .charge-modal__button,
 .profile-mobile-hero__button):hover {
   transform: translateY(-1px);
-  box-shadow: var(--shadow-sm);
 }
 
 :is(.button,
@@ -212,7 +211,6 @@
 
 .icon-button:hover {
   transform: translateY(-1px);
-  box-shadow: var(--shadow-sm);
   background: #fff;
 }
 
@@ -320,7 +318,6 @@
   transform: translateY(-1px);
   background: var(--chip-bg-hover);
   border-color: var(--chip-border-color-hover);
-  box-shadow: var(--chip-shadow-hover);
 }
 
 .chip.is-active {
@@ -360,7 +357,6 @@
 .stat-card:hover,
 .card:hover {
   transform: translateY(-2px);
-  box-shadow: var(--shadow-sm);
   border-color: var(--color-border-strong);
 }
 
@@ -613,9 +609,6 @@
 .skeleton-circle {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(90deg, var(--state-loading-surface, #eef2f7) 25%, var(--state-loading-sheen, #f8fafc) 37%, var(--state-loading-surface, #eef2f7) 63%);
-  background-size: 400% 100%;
-  animation: shimmer 1.5s infinite linear;
 }
 
 .skeleton {
@@ -834,10 +827,18 @@
   position: relative;
 }
 
-.ui-select__native {
+/* Desativado, o nativo continua escondido: senão a seta dele aparece por cima da seta do campo. */
+.ui-select__native,
+.ui-select__native:disabled {
   position: absolute;
   inset: 0;
   opacity: 0;
+  pointer-events: none;
+}
+
+.ui-select__native:disabled ~ .ui-select__trigger {
+  cursor: not-allowed;
+  opacity: 0.55;
   pointer-events: none;
 }
 
@@ -864,7 +865,6 @@
   transform: translateY(-1px);
   border-color: transparent;
   background: #fff;
-  box-shadow: var(--shadow-control-hover);
 }
 
 .ui-select__trigger:focus-visible,
@@ -918,6 +918,26 @@
   display: none;
 }
 
+.ui-select__search {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  width: 100%;
+  min-height: var(--control-height-lg);
+  margin-bottom: 4px;
+}
+
+.ui-select__empty {
+  margin: 0;
+  padding: 10px 14px;
+  color: #214f80;
+}
+
+.ui-select__empty[hidden],
+.ui-select__option[hidden] {
+  display: none;
+}
+
 .ui-select__option {
   min-height: var(--control-height-lg);
   display: flex;
@@ -943,11 +963,6 @@
 .ui-select__option.is-selected {
   background: linear-gradient(135deg, #2c6dae 0%, #165888 100%);
   color: #fff;
-}
-
-@keyframes shimmer {
-  0% { background-position: 100% 0; }
-  100% { background-position: 0 0; }
 }
 
 @media (max-width: 1200px) {

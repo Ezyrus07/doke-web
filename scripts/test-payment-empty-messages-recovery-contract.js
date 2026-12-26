@@ -28,7 +28,7 @@ assert(/root\.dataset\.messagesReady = "initializing"/.test(messagesJs), 'mensag
 assert(/withMessagesAccessTimeout/.test(messagesJs) && /A sessão demorou demais para liberar as mensagens/.test(messagesJs), 'guard de mensagens deve possuir timeout recuperável.');
 assert(/root\.dataset\.messagesReady = ['"]true['"]/.test(messagesJs), 'mensagens só deve marcar ready após autorização e hidratação local.');
 assert(/root\.dataset\.messagesReady = "error"/.test(messagesJs), 'falha síncrona deve sair do estado initializing.');
-assert(/window\.DokeCleanupMessages\?\.\(\)/.test(messagesJs) && /window\.DokeInitMessages\?\.\(\)/.test(messagesJs), 'retry de mensagens deve remontar a rota localmente.');
+assert(/window\.DokeCleanupMessages\?\.\(\)/.test(messagesJs) && /window\.DokeInitMessages\?\.\(/.test(messagesJs), 'retry de mensagens deve remontar a rota localmente.');
 assert(/messages-receipt-modal-open/.test(messagesJs) && /messages-completion-modal-open/.test(messagesJs) && /orders-detail-open/.test(messagesJs), 'entrada em mensagens deve limpar locks de overlays anteriores.');
 assert(!/initDesktopFiltersFallback/.test(messagesJs), 'fallback concorrente de filtros deve ser removido.');
 assert(!/stopImmediatePropagation\(\)/.test(messagesJs), 'mensagens não deve bloquear os controles oficiais com stopImmediatePropagation.');

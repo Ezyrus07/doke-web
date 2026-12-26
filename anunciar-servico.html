@@ -3,23 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Doke | Anunciar serviço</title>
-  <link rel="stylesheet" href="assets/css/core/auth-prepaint-guard.css?v=20260719-auth-prepaint-v1">
-    <script src="assets/js/core/header-auth-surface-early.js?v=20260718-real-auth-only-v1"></script>
+  <title>Kontrat | Anunciar serviço</title>
+  <link rel="stylesheet" href="assets/css/core/auth-prepaint-guard.css?v=20261210-8e88ade20a2a">
+    <script src="assets/js/core/header-auth-surface-early.js?v=20261225-padrao-v5"></script>
+    <script src="assets/js/core/text-size.js?v=20261225-letras-v1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
-  <script src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
+  <script src="assets/js/core/ipad-safari-early-guard.js?v=20261223-conversa-v1"></script>
 
-  <link rel="stylesheet" href="assets/css/pages/anunciar-servico-foundation.css?v=20260721-form-stepper-compact-v1">
-  <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
- <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20260713-global-v1">
+  <link rel="stylesheet" href="assets/css/pages/anunciar-servico-foundation.css?v=20261228-zoom-v1">
+  <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
+ <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20261213-janela-padrao-v3">
+  <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
+  <meta name="application-name" content="Kontrat">
+  <meta property="og:site_name" content="Kontrat">
 </head>
 <body data-page="anunciar-servico" class="doke-app-shell-page app-shell-page internal-shell-page post-service-page-shell doke-flow has-global-header">
-  <section class="doke-document-preloader" data-doke-document-preloader aria-label="Carregando Doke" aria-hidden="false">
+  <section class="doke-document-preloader" data-doke-document-preloader aria-label="Carregando Kontrat" aria-hidden="false">
     <div class="doke-document-preloader__mark">
-      <img class="doke-document-preloader__logo" src="assets/img/doke-logo-lockup.png" alt="Doke" decoding="async">
+      <img class="doke-document-preloader__logo" src="assets/img/kontrat-logo-lockup.png" alt="Kontrat" decoding="async">
     </div>
   </section>
 
@@ -39,17 +44,17 @@
             <button class="home-side-meta__search" type="button" aria-label="Buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="5.75"></circle><path d="m16 16 4 4"></path></svg></button>
             <button class="home-side-meta__location" type="button" aria-label="Alterar localização">
               <span class="home-side-meta__location-dot" aria-hidden="true"></span>
-              <span class="home-side-meta__location-text" data-topbar-location-value data-location-fallback="Belo Horizonte, MG">Belo Horizonte, MG</span>
+              <span class="home-side-meta__location-text" data-topbar-location-value data-location-fallback="Adicionar endereço">Adicionar endereço</span>
               <span class="home-side-meta__caret" aria-hidden="true"></span>
             </button>
           </div>
           <div class="home-side-meta__group home-side-meta__group--secondary app-header__group app-header__group--secondary" data-header-slot="actions">
             <button class="home-side-meta__alert" type="button" aria-label="Novidades" data-header-nav="novidades.html"><svg viewBox="0 0 24 24"><path d="M6 5.5h12v13H6z"></path><path d="M9 9h6"></path><path d="M9 12h6"></path><path d="M9 15h4"></path></svg></button>
-            <button class="home-side-meta__alert" type="button" aria-label="Suporte" data-header-nav="ajuda.html"><svg viewBox="0 0 24 24"><path d="M5 13.5V10l10-4v12l-10-4z"></path><path d="M15 9.5h2.2A2.8 2.8 0 0 1 20 12.3v.4a2.8 2.8 0 0 1-2.8 2.8H15"></path><path d="M7.5 14.5v2.2a1.8 1.8 0 0 0 1.8 1.8h1.2"></path></svg></button>
+            <button class="home-side-meta__alert" type="button" aria-label="Suporte" data-header-nav="ajuda.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"></path><path d="M4 14a2 2 0 0 1 2-2h1.5v6H6a2 2 0 0 1-2-2z"></path><path d="M20 14a2 2 0 0 0-2-2h-1.5v6H18a2 2 0 0 0 2-2z"></path><path d="M18 18c0 1.8-2 2.8-5 2.8"></path></svg></button>
             <button class="home-side-meta__alert" type="button" aria-label="Notificações" data-header-nav="notificacoes.html"><svg viewBox="0 0 24 24"><path d="M12 4.75a4 4 0 0 0-4 4v2.1c0 .7-.24 1.38-.68 1.92L5.9 14.5h12.2l-1.42-1.73a3 3 0 0 1-.68-1.92v-2.1a4 4 0 0 0-4-4Z"></path><path d="M10 17.2a2.3 2.3 0 0 0 4 0"></path></svg></button>
             <div class="home-side-meta__profile-wrap">
               <button class="home-side-meta__profile" type="button" data-home-profile-menu-toggle aria-label="Abrir menu da conta" aria-expanded="false" aria-haspopup="true">
-                <span class="home-side-meta__avatar doke-avatar">DK</span>
+                <span class="home-side-meta__avatar doke-avatar">K</span>
                 <span class="home-side-meta__identity"><strong>Entrar</strong><span>Conta</span></span>
               </button>
             </div>
@@ -60,65 +65,26 @@
       <main class="page__content doke-page">
         <div class="page__content-inner container app-shell-page__workspace app-shell-page__workspace--clean doke-page-shell doke-page-stack doke-form-page-rail">
           <section class="post-service-screen doke-form-page-screen" data-post-service-page data-state-boundary="anunciar-servico" data-page-lifecycle-state="loading" data-view-state="loading" aria-busy="true">
-            <section class="post-service-access-pending doke-page-hydration-skeleton doke-page-hydration-skeleton--form" data-post-service-access-pending data-post-service-guard-hydration-skeleton aria-label="Carregando formulário de anúncio" aria-hidden="false">
-              <div class="doke-page-hydration-skeleton__intro">
-                <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span>
-                <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span>
-              </div>
-              <div class="doke-page-hydration-skeleton__form-layout">
-                <div class="doke-page-hydration-skeleton__surface doke-page-hydration-skeleton__form-card">
-                  <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span>
-                  <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span>
-                  <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span>
-                  <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span>
-                  <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__field"></span>
-                </div>
-                <div class="doke-page-hydration-skeleton__surface doke-page-hydration-skeleton__side-card">
-                  <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span>
-                  <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--short"></span>
-                  <span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__card"></span>
-                </div>
-              </div>
-            </section>
+            <section class="post-service-access-pending doke-page-hydration-skeleton doke-page-hydration-skeleton--form doke-form-skeleton" data-post-service-access-pending data-post-service-guard-hydration-skeleton aria-label="Carregando formulário de anúncio" aria-hidden="false"><div class="doke-page-hydration-skeleton__intro" aria-hidden="true"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span></div>
+<div class="doke-page-hydration-skeleton__form-layout doke-guided-layout doke-form-page-grid" aria-hidden="true"><div class="doke-page-hydration-skeleton__surface doke-page-hydration-skeleton__form-card doke-guided-content"><div class="doke-form-skeleton__content"><div class="doke-form-skeleton__progress"><span class="doke-page-hydration-skeleton__block "></span><span class="doke-page-hydration-skeleton__block "></span></div><div class="doke-form-skeleton__header"><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--title"></span><span class="doke-page-hydration-skeleton__block doke-page-hydration-skeleton__line doke-page-hydration-skeleton__line--medium"></span></div><div class="doke-form-skeleton__fields"><div class="doke-form-skeleton__field doke-form-skeleton__field--full"><span class="doke-page-hydration-skeleton__block doke-form-skeleton__label"></span><span class="doke-page-hydration-skeleton__block doke-form-skeleton__input"></span></div><div class="doke-form-skeleton__field"><span class="doke-page-hydration-skeleton__block doke-form-skeleton__label"></span><span class="doke-page-hydration-skeleton__block doke-form-skeleton__input"></span></div><div class="doke-form-skeleton__field"><span class="doke-page-hydration-skeleton__block doke-form-skeleton__label"></span><span class="doke-page-hydration-skeleton__block doke-form-skeleton__input"></span></div><div class="doke-form-skeleton__field doke-form-skeleton__field--full"><span class="doke-page-hydration-skeleton__block doke-form-skeleton__label"></span><span class="doke-page-hydration-skeleton__block doke-form-skeleton__textarea"></span></div><div class="doke-form-skeleton__field doke-form-skeleton__field--full"><span class="doke-page-hydration-skeleton__block doke-form-skeleton__label"></span><span class="doke-page-hydration-skeleton__block doke-form-skeleton__textarea doke-form-skeleton__textarea--large"></span></div></div><div class="doke-form-skeleton__actions"><span class="doke-page-hydration-skeleton__block "></span><span class="doke-page-hydration-skeleton__block "></span></div></div></div></div></section>
 
             <section class="post-service-guard-error doke-form-page-card" data-post-service-guard-error data-state-error hidden role="alert" tabindex="-1">
               <h1>Não foi possível validar seu acesso profissional</h1>
               <p data-post-service-guard-error-message>Tente novamente. Se o problema continuar, retorne ao seu perfil.</p>
               <div class="post-service-guard-error__actions">
                 <button class="doke-btn doke-btn--primary" type="button" data-post-service-guard-retry data-page-hydration-retry>Tentar novamente</button>
-                <a class="doke-btn doke-btn--ghost" href="meu-perfil.html">Voltar ao perfil</a>
+                <a class="doke-btn doke-btn--tonal" href="meu-perfil.html">Voltar ao perfil</a>
               </div>
             </section>
 
             <header class="post-service-intro doke-form-page-top" data-post-service-guard-ready hidden>
-              <h1 class="doke-form-page-title">ANUNCIAR SERVIÇO</h1>
-              <p class="doke-form-page-description">Crie uma oferta clara e envie para análise antes de ela aparecer para os clientes.</p>
+              <h1 class="doke-form-page-title">Anunciar serviço</h1>
+              <p class="doke-form-page-description">Preencha os dados do serviço e envie seu anúncio para análise.</p>
             </header>
 
-            <div class="post-service-layout doke-form-page-grid" data-post-service-guard-ready hidden>
-              <section class="post-service-form-card doke-form-page-card" aria-labelledby="post-service-title">
-                <nav class="post-service-steps doke-flow-steps" aria-label="Etapas do anúncio">
-                  <button class="post-service-step doke-flow-step is-active" type="button" data-step-target="1">
-                    <span>1</span>
-                    <div><strong>Serviço</strong><small>Oferta e escopo</small></div>
-                  </button>
-                  <button class="post-service-step doke-flow-step" type="button" data-step-target="2">
-                    <span>2</span>
-                    <div><strong>Preço</strong><small>Regra e região</small></div>
-                  </button>
-                  <button class="post-service-step doke-flow-step" type="button" data-step-target="3">
-                    <span>3</span>
-                    <div><strong>Prova</strong><small>Fotos e diferenciais</small></div>
-                  </button>
-                  <button class="post-service-step doke-flow-step" type="button" data-step-target="4">
-                    <span>4</span>
-                    <div><strong data-compact-label="Orçam.">Orçamento</strong><small>Como receber pedidos</small></div>
-                  </button>
-                  <button class="post-service-step doke-flow-step" type="button" data-step-target="5">
-                    <span>5</span>
-                    <div><strong>Revisão</strong><small>Enviar para análise</small></div>
-                  </button>
-                </nav>
+            <div class="post-service-layout doke-form-page-grid doke-guided-layout" data-post-service-guard-ready hidden>
+              <section class="post-service-form-card doke-form-page-card doke-guided-content" aria-labelledby="post-service-title">
+                <div class="doke-guided-progress"><div class="doke-guided-progress__meta"><span data-guided-count>1 de 4</span></div><progress data-guided-progress max="4" value="1" aria-label="Progresso das etapas"></progress></div>
 
                 <form class="post-service-form" action="#" autocomplete="off">
                   <div class="post-service-step-panel is-active" data-step-panel="1">
@@ -128,7 +94,7 @@
                     </div>
                     <p class="post-service-step-error" data-step-error="1" role="alert" aria-live="polite" hidden></p>
                     <div class="post-service-grid">
-                      <label class="post-service-field post-service-field--full doke-field"><span>Título do anúncio</span><input type="text" name="adTitle" required minlength="5" maxlength="70" placeholder="Ex.: Pintura residencial com acabamento fino" data-count-source data-summary-source="title" class="doke-input"><small class="doke-form-hint"><span data-count-value>0</span>/70</small></label>
+                      <label class="post-service-field post-service-field--full doke-field"><span>Título do anúncio</span><input type="text" name="adTitle" required minlength="5" maxlength="70" placeholder="Ex.: Pintura residencial" data-count-source data-summary-source="title" class="doke-input"><small class="doke-form-hint"><span data-count-value>0</span>/70</small></label>
                       <label class="post-service-field doke-field"><span>Categoria</span>
                         <select class="doke-select" name="category" required data-ui-select>
                           <option value="" selected>Selecione a categoria</option>
@@ -143,7 +109,7 @@
                           <option value="Frete">Frete</option>
                         </select>
                       </label>
-                      <label class="post-service-field doke-field"><span>Subcategoria ou especialidade</span><input type="text" name="specialty" required minlength="2" maxlength="60" placeholder="Ex.: Pintura interna, instalação de chuveiro, diarista" data-count-source class="doke-input"><small class="doke-form-hint"><span data-count-value>0</span>/60</small></label>
+                      <label class="post-service-field doke-field"><span>Subcategoria ou especialidade</span><input type="text" name="specialty" required minlength="2" maxlength="60" placeholder="Ex.: Pintura interna" data-count-source class="doke-input"><small class="doke-form-hint"><span data-count-value>0</span>/60</small></label>
                       <label class="post-service-field post-service-field--full doke-field"><span>Descrição curta</span><textarea name="shortDescription" required minlength="20" maxlength="180" placeholder="Essa frase aparece nos cards de busca." data-count-source data-summary-source="short" class="doke-textarea"></textarea><small class="doke-form-hint"><span data-count-value>0</span>/180</small></label>
                       <label class="post-service-field post-service-field--full doke-field"><span>Descrição completa</span><textarea class="post-service-textarea--large doke-textarea" name="fullDescription" required minlength="40" maxlength="1200" placeholder="Explique o que está incluso, como funciona o atendimento e o que o cliente precisa informar." data-count-source></textarea><small class="doke-form-hint"><span data-count-value>0</span>/1200</small></label>
                     </div>
@@ -173,7 +139,9 @@
                           <option value="Por metro quadrado">Por metro quadrado</option>
                         </select>
                       </label>
-                      <label class="post-service-field post-service-field--full doke-field"><span>Região de atendimento</span><input type="text" name="serviceRegion" required minlength="3" maxlength="80" placeholder="Ex.: Belo Horizonte e região" data-count-source data-summary-source="region" class="doke-input"><small class="doke-form-hint"><span data-count-value>0</span>/80</small></label>
+                      <label class="post-service-field post-service-field--full doke-field"><span>CEP de onde você atende</span><input type="text" name="serviceCep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" class="doke-input"><small class="doke-form-hint" data-service-place aria-live="polite">Preenche a cidade e o bairro para os filtros.</small></label>
+                      <input type="hidden" name="serviceState"><input type="hidden" name="serviceCity"><input type="hidden" name="serviceNeighborhood">
+                      <label class="post-service-field post-service-field--full doke-field"><span>Região de atendimento</span><input type="text" name="serviceRegion" required minlength="3" maxlength="80" placeholder="Ex.: Salvador" data-count-source data-summary-source="region" class="doke-input"><small class="doke-form-hint"><span data-count-value>0</span>/80</small></label>
                       <label class="post-service-field doke-field"><span>Forma de atendimento</span>
                         <select class="doke-select" name="serviceMode" required data-ui-select>
                           <option value="" selected>Selecione a forma</option>
@@ -184,13 +152,13 @@
                       </label>
                       <fieldset class="post-service-field post-service-field--full post-service-availability doke-field" data-service-availability>
                         <legend>Disponibilidade semanal</legend>
-                        <p class="doke-form-hint">Informe os dias e intervalos em que normalmente aceita novos atendimentos. Você poderá ajustar a agenda depois.</p>
-                        <div class="post-service-availability__toolbar" aria-label="Aplicar horário em vários dias">
-                          <label><span class="doke-label">Início padrão</span><input class="doke-input" type="time" value="08:00" data-availability-template-start></label>
-                          <label><span class="doke-label">Fim padrão</span><input class="doke-input" type="time" value="18:00" data-availability-template-end></label>
-                          <button class="doke-btn doke-btn--ghost doke-btn--sm" type="button" data-availability-apply="weekdays">Aplicar de seg. a sex.</button>
-                          <button class="doke-btn doke-btn--primary doke-btn--sm" type="button" data-availability-apply="all">Aplicar em todos</button>
+                        <p class="doke-form-hint">Marque os dias em que você atende.</p>
+                        <div class="post-service-availability__toolbar" aria-label="Horário de atendimento">
+                          <label><span class="doke-label">Atendo das</span><input class="doke-input" type="time" value="08:00" data-availability-template-start></label>
+                          <label><span class="doke-label">Até</span><input class="doke-input" type="time" value="18:00" data-availability-template-end></label>
+                          <button class="doke-btn doke-btn--ghost doke-btn--sm" type="button" data-availability-apply="weekdays">Marcar seg. a sex.</button>
                         </div>
+                        <label class="post-service-availability__custom"><input class="doke-checkbox" type="checkbox" data-availability-custom><span>Horários diferentes por dia</span></label>
                         <div class="post-service-availability__list">
                           <div class="post-service-availability__row" data-availability-row>
                             <label class="post-service-availability__day"><input class="doke-checkbox" type="checkbox" name="availabilityDay" value="monday" data-availability-day><span>Segunda</span></label>
@@ -239,10 +207,10 @@
                     </div>
                     <p class="post-service-step-error" data-step-error="3" role="alert" aria-live="polite" hidden></p>
                     <div class="post-service-upload-layout">
-                      <label class="post-service-upload-card post-service-upload-card--main" data-upload-card><input type="file" name="mainImage" accept="image/png,image/jpeg,image/webp,image/gif" data-upload-input data-main-service-image><span>Imagem principal do anúncio</span><small>Use uma foto clara do resultado ou do serviço em execução.</small><small class="post-service-upload-card__status" data-upload-status aria-live="polite">Selecionar imagem</small></label>
+                      <label class="doke-upload-card post-service-upload-card post-service-upload-card--main" data-upload-card><input type="file" name="mainImage" accept="image/png,image/jpeg,image/webp,image/gif" data-upload-input data-main-service-image><span>Imagem principal do anúncio</span><small>Mostre o serviço ou o resultado.</small><small class="post-service-upload-card__status" data-upload-status aria-live="polite">Selecionar imagem</small></label>
                       <div class="post-service-upload-list" aria-label="Fotos extras">
-                        <label class="post-service-upload-card" data-upload-card><input type="file" name="extraImageOne" accept="image/png,image/jpeg,image/webp,image/gif" data-upload-input><span>Foto extra</span><small>Antes/depois, detalhe ou ambiente.</small><small class="post-service-upload-card__status" data-upload-status aria-live="polite">Selecionar imagem</small></label>
-                        <label class="post-service-upload-card" data-upload-card><input type="file" name="extraImageTwo" accept="image/png,image/jpeg,image/webp,image/gif" data-upload-input><span>Foto extra</span><small>Mostre acabamento, equipe ou material.</small><small class="post-service-upload-card__status" data-upload-status aria-live="polite">Selecionar imagem</small></label>
+                        <label class="doke-upload-card post-service-upload-card" data-upload-card><input type="file" name="extraImageOne" accept="image/png,image/jpeg,image/webp,image/gif" data-upload-input><span>Foto extra 1</span><small>Antes e depois.</small><small class="post-service-upload-card__status" data-upload-status aria-live="polite">Selecionar imagem</small></label>
+                        <label class="doke-upload-card post-service-upload-card" data-upload-card><input type="file" name="extraImageTwo" accept="image/png,image/jpeg,image/webp,image/gif" data-upload-input><span>Foto extra 2</span><small>Detalhes do serviço.</small><small class="post-service-upload-card__status" data-upload-status aria-live="polite">Selecionar imagem</small></label>
                       </div>
                     </div>
                     <section class="post-service-existing-media" data-existing-service-media hidden aria-labelledby="existing-service-media-title">
@@ -274,15 +242,52 @@
 
                   <div class="post-service-step-panel" data-step-panel="4" hidden>
                     <div class="post-service-section-head">
-                      <h2>Formulário de orçamento</h2>
-                      <p>Defina como o cliente poderá solicitar este serviço. A Doke mantém os campos essenciais de segurança e contexto.</p>
+                      <h2>Revisão e envio para análise</h2>
+                      <p>Confira os dados antes de enviar. Novos anúncios só ficam públicos após aprovação. Em edições, a versão aprovada continua pública.</p>
                     </div>
                     <p class="post-service-step-error" data-step-error="4" role="alert" aria-live="polite" hidden></p>
+                    <section class="post-service-review-preview" aria-label="Prévia do anúncio">
+                      <div class="post-service-review-preview__media" data-review-media>
+                        <span data-review-media-placeholder>Prévia da imagem principal</span>
+                        <img data-review-image alt="" hidden>
+                      </div>
+                      <div class="post-service-review-preview__body">
+                        <span class="post-service-review-preview__category" data-review-category>Categoria não informada</span>
+                        <h3 data-review-title>Informe o título do anúncio</h3>
+                        <p data-review-short>A descrição curta aparecerá aqui.</p>
+                        <div class="post-service-review-preview__facts">
+                          <span data-review-price>Preço não informado</span>
+                          <span data-review-region>Região não informada</span>
+                          <span data-review-mode>Forma de atendimento não informada</span>
+                        </div>
+                      </div>
+                    </section>
+                    <dl class="post-service-review-list">
+                      <div><dt>Especialidade</dt><dd data-review-specialty></dd></div>
+                      <div><dt>Descrição completa</dt><dd data-review-description></dd></div>
+                      <div><dt>Inclui</dt><dd data-review-included></dd></div>
+                      <div><dt>Não inclui</dt><dd data-review-excluded></dd></div>
+                      <div><dt>Unidade de cobrança</dt><dd data-review-billing></dd></div>
+                      <div><dt>Disponibilidade</dt><dd data-review-availability>Nenhum horário informado</dd></div>
+                      <div><dt>Fotos</dt><dd data-review-images>Nenhuma imagem selecionada</dd></div>
+                      <div><dt>Diferenciais</dt><dd data-review-tags>Nenhum diferencial selecionado</dd></div>
+                      <div><dt>Orçamento</dt><dd data-review-quote-mode>Modelo recomendado pela Kontrat</dd></div>
+                      <div><dt>Análise</dt><dd data-review-moderation-copy>O anúncio será enviado para análise antes de aparecer para os clientes.</dd></div>
+                    </dl>
+                    <details class="post-service-advanced" data-quote-advanced>
+                      <summary class="post-service-advanced__summary">
+                        <span class="post-service-advanced__copy">
+                          <strong>Avançado: formulário de orçamento</strong>
+                          <small>Já vem com o modelo recomendado.</small>
+                        </span>
+                        <span class="quote-disclosure-action">Alterar</span>
+                      </summary>
+                      <div class="post-service-advanced__body">
                     <input type="hidden" name="quoteMode" value="default" data-quote-mode-input>
                     <div class="post-service-quote-modes" role="radiogroup" aria-label="Como receber solicitações de orçamento">
                       <button class="post-service-quote-mode doke-choice-button is-active" type="button" role="radio" aria-checked="true" data-quote-mode-option="default">
                         <span class="post-service-quote-mode__mark" aria-hidden="true"></span>
-                        <strong>Modelo recomendado pela Doke</strong>
+                        <strong>Modelo recomendado pela Kontrat</strong>
                         <small>Descrição do problema, data, local, anexos e observações. Mais rápido para começar.</small>
                       </button>
                       <button class="post-service-quote-mode doke-choice-button" type="button" role="radio" aria-checked="false" data-quote-mode-option="custom">
@@ -299,7 +304,7 @@
 
                     <section class="post-service-quote-mode-panel" data-quote-mode-panel="default">
                       <div class="post-service-quote-mode-summary">
-                        <div><strong>Formulário essencial da Doke</strong><p>Campos curtos e consistentes para o cliente explicar o que precisa.</p></div>
+                        <div><strong>Formulário essencial da Kontrat</strong><p>Campos curtos e consistentes para o cliente explicar o que precisa.</p></div>
                         <ul>
                           <li>Descrição do problema</li>
                           <li>Urgência e data opcional</li>
@@ -313,7 +318,7 @@
                       <section class="quote-template-presets quote-template-presets--focused" data-quote-template-presets aria-labelledby="quote-template-presets-title">
                         <div class="quote-template-presets__head">
                           <div>
-                            <span class="quote-template-presets__eyebrow">Recomendado para este anúncio</span>
+
                             <h2 id="quote-template-presets-title">Comece com uma estrutura pronta</h2>
                             <p>Use a sugestão da categoria ou crie suas perguntas do zero. Você poderá ajustar tudo antes de continuar.</p>
                           </div>
@@ -338,8 +343,8 @@
                             <small data-quote-template-selection-meta></small>
                           </div>
                           <div class="quote-template-presets__selection-actions">
-                            <button class="doke-btn doke-btn--soft" type="button" data-quote-template-change>Trocar modelo</button>
-                            <button class="doke-btn doke-btn--secondary" type="button" data-personal-template-update hidden>Atualizar modelo</button>
+                            <button class="doke-btn doke-btn--tonal" type="button" data-quote-template-change>Trocar modelo</button>
+                            <button class="doke-btn doke-btn--tonal" type="button" data-personal-template-update hidden>Atualizar modelo</button>
                             <button class="doke-btn doke-btn--ghost" type="button" data-quote-template-clear>Começar do zero</button>
                           </div>
                         </div>
@@ -372,11 +377,11 @@
                         <input type="hidden" name="quoteTemplateJson" data-quote-template-json value='{"version":1,"status":"default","source":"default","templateId":null,"questions":[]}'>
                         <div class="quote-builder__head">
                           <div>
-                            <span class="quote-builder__eyebrow">Seu formulário</span>
+
                             <h2 id="quote-builder-title">Defina as perguntas</h2>
                             <p>Peça somente as informações necessárias para preparar um bom orçamento.</p>
                           </div>
-                          <button class="doke-btn doke-btn--secondary" type="button" data-quote-question-add>Adicionar pergunta</button>
+                          <button class="doke-btn doke-btn--tonal" type="button" data-quote-question-add>Adicionar pergunta</button>
                         </div>
                         <div class="quote-builder__status-row">
                           <div class="quote-builder__metrics" aria-live="polite">
@@ -394,15 +399,29 @@
                           </div>
                           <span class="quote-builder-guidance__confidence" data-quote-smart-guidance-confidence></span>
                         </aside>
-                      <details class="quote-ai-supervision" data-quote-ai-supervision aria-labelledby="quote-ai-supervision-title" aria-busy="false">
+
+                        <p class="quote-builder__empty" data-quote-template-empty>Use o modelo recomendado ou adicione sua primeira pergunta.</p>
+                        <div class="quote-builder__list" data-quote-question-list></div>
+
+                        <details class="quote-builder-preview">
+                          <summary class="quote-builder-preview__head">
+                            <span>
+                              <strong>Prévia para o cliente</strong>
+                              <small>Veja como as perguntas serão apresentadas.</small>
+                            </span>
+                            <span class="quote-disclosure-action">Ver prévia</span>
+                          </summary>
+                          <div class="quote-builder-preview__content" data-quote-template-preview></div>
+                        </details>
+<details class="quote-ai-supervision" data-quote-ai-supervision aria-labelledby="quote-ai-supervision-title" aria-busy="false">
                         <summary class="quote-ai-supervision__toggle">
                           <span class="quote-ai-supervision__spark" aria-hidden="true">
                             <svg viewBox="0 0 24 24"><path d="M12 3l1.5 4.3L18 9l-4.5 1.7L12 15l-1.5-4.3L6 9l4.5-1.7L12 3Z"></path><path d="m18.5 14 .8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"></path></svg>
                           </span>
                           <span class="quote-ai-supervision__toggle-copy">
                             <span class="quote-ai-supervision__meta">
-                              <span class="quote-ai-supervision__eyebrow">Assistente Doke</span>
-                              <span class="quote-ai-supervision__new">Novo</span>
+                              <span class="quote-ai-supervision__eyebrow">Assistente Kontrat</span>
+
                             </span>
                             <strong id="quote-ai-supervision-title">Sugestões com IA</strong>
                             <small>Receba perguntas mais claras e relevantes para este serviço.</small>
@@ -416,7 +435,7 @@
                         <div class="quote-ai-supervision__body">
                           <header class="quote-ai-supervision__head">
                             <div class="quote-ai-supervision__identity">
-                              <p>A Doke analisa somente as perguntas e métricas agregadas. Respostas de clientes, endereços e anexos não são enviados.</p>
+                              <p>A Kontrat analisa somente as perguntas e métricas agregadas. Respostas de clientes, endereços e anexos não são enviados.</p>
                             </div>
                             <button class="doke-btn doke-btn--secondary" type="button" data-quote-ai-generate>Gerar sugestões com IA</button>
                           </header>
@@ -445,19 +464,6 @@
                           <p class="quote-ai-supervision__notice">Nenhuma sugestão é aplicada automaticamente. Revise tudo antes de continuar.</p>
                         </div>
                       </details>
-                        <p class="quote-builder__empty" data-quote-template-empty>Use o modelo recomendado ou adicione sua primeira pergunta.</p>
-                        <div class="quote-builder__list" data-quote-question-list></div>
-
-                        <details class="quote-builder-preview">
-                          <summary class="quote-builder-preview__head">
-                            <span>
-                              <strong>Prévia para o cliente</strong>
-                              <small>Veja como as perguntas serão apresentadas.</small>
-                            </span>
-                            <span class="quote-disclosure-action">Ver prévia</span>
-                          </summary>
-                          <div class="quote-builder-preview__content" data-quote-template-preview></div>
-                        </details>
                       </section>
 
 
@@ -469,97 +475,77 @@
                         <p>Use esta opção apenas quando o serviço precisar começar por uma conversa. O botão “Conversar” continuará disponível para visitantes autenticados.</p>
                       </div>
                     </section>
-                  </div>
-
-                  <div class="post-service-step-panel" data-step-panel="5" hidden>
-                    <div class="post-service-section-head">
-                      <h2>Revisão e envio para análise</h2>
-                      <p>Revise a versão que será analisada. Anúncios novos não ficam públicos antes da aprovação.</p>
-                    </div>
-                    <p class="post-service-step-error" data-step-error="5" role="alert" aria-live="polite" hidden></p>
-                    <section class="post-service-review-preview" aria-label="Prévia do anúncio">
-                      <div class="post-service-review-preview__media" data-review-media>
-                        <span data-review-media-placeholder>Prévia da imagem principal</span>
-                        <img data-review-image alt="" hidden>
                       </div>
-                      <div class="post-service-review-preview__body">
-                        <span class="post-service-review-preview__category" data-review-category>Categoria não informada</span>
-                        <h3 data-review-title>Informe o título do anúncio</h3>
-                        <p data-review-short>A descrição curta aparecerá aqui.</p>
-                        <div class="post-service-review-preview__facts">
-                          <span data-review-price>Preço não informado</span>
-                          <span data-review-region>Região não informada</span>
-                          <span data-review-mode>Forma de atendimento não informada</span>
-                        </div>
-                      </div>
-                    </section>
-                    <dl class="post-service-review-list">
-                      <div><dt>Disponibilidade</dt><dd data-review-availability>Nenhum horário informado</dd></div>
-                      <div><dt>Fotos</dt><dd data-review-images>Nenhuma imagem selecionada</dd></div>
-                      <div><dt>Diferenciais</dt><dd data-review-tags>Nenhum diferencial selecionado</dd></div>
-                      <div><dt>Orçamento</dt><dd data-review-quote-mode>Modelo recomendado pela Doke</dd></div>
-                      <div><dt>Análise</dt><dd data-review-moderation-copy>O anúncio será enviado para análise antes de aparecer para os clientes.</dd></div>
-                    </dl>
+                    </details>
                     <div class="post-service-confirm">
                       <button class="post-service-confirm-check is-active doke-choice-button" type="button" aria-pressed="true" data-post-check><span></span>Confirmo que as informações do anúncio são verdadeiras e atualizadas.</button>
-                      <button class="post-service-confirm-check is-active doke-choice-button" type="button" aria-pressed="true" data-post-check><span></span>Aceito as regras de publicação e análise da Doke.</button>
+                      <button class="post-service-confirm-check is-active doke-choice-button" type="button" aria-pressed="true" data-post-check><span></span>Aceito as regras de publicação e análise da Kontrat.</button>
                     </div>
                   </div>
 
-                  <div class="post-service-actions doke-form-actions">
-                    <a class="post-service-btn doke-btn doke-btn--ghost" href="perfil.html" data-step-exit>Voltar ao perfil</a>
+                  <div class="post-service-actions doke-form-actions doke-guided-actions">
+                    <a class="post-service-btn doke-btn doke-btn--tonal" href="perfil-profissional.html#profile-ads" data-step-exit>Voltar ao perfil</a>
                     <button class="post-service-btn doke-btn doke-btn--ghost" type="button" data-step-back hidden>Retornar</button>
                     <button class="post-service-btn doke-btn doke-btn--primary" type="button" data-step-next>Continuar</button>
                   </div>
                 </form>
               </section>
 
-              <aside class="post-service-tips-card doke-form-page-side-card" aria-label="Dicas para criar um bom anúncio">
-                <h2>Um bom anúncio precisa</h2>
-                <ul>
-                  <li><span><svg viewBox="0 0 24 24"><path d="m7 12 3 3 7-7"></path></svg></span><strong>Título específico</strong></li>
-                  <li><span><svg viewBox="0 0 24 24"><path d="m7 12 3 3 7-7"></path></svg></span><strong>Fotos reais do serviço</strong></li>
-                  <li><span><svg viewBox="0 0 24 24"><path d="m7 12 3 3 7-7"></path></svg></span><strong>Preço claro ou regra de orçamento</strong></li>
-                  <li><span><svg viewBox="0 0 24 24"><path d="m7 12 3 3 7-7"></path></svg></span><strong>Região de atendimento</strong></li>
-                  <li><span><svg viewBox="0 0 24 24"><path d="m7 12 3 3 7-7"></path></svg></span><strong>O que está incluso</strong></li>
-                  <li><span><svg viewBox="0 0 24 24"><path d="m7 12 3 3 7-7"></path></svg></span><strong>Diferenciais objetivos</strong></li>
-                </ul>
-                <div class="post-service-tip-badge">Revisão obrigatória</div>
-                <p>A versão enviada será analisada. Enquanto alterações relevantes aguardam aprovação, a última versão aprovada continua pública.</p>
-              </aside>
+
             </div>
 
-            <dialog class="quote-template-name-dialog doke-native-overlay" data-personal-template-dialog aria-labelledby="quote-template-name-dialog-title">
-              <form class="quote-template-name-dialog__surface doke-overlay__surface doke-modal-surface doke-modal-surface--compact" method="dialog" data-personal-template-form>
-                <header class="doke-overlay__header doke-modal-header">
-                  <span class="doke-modal-eyebrow">Modelo reutilizável</span>
-                  <h2 class="doke-modal-title" id="quote-template-name-dialog-title" data-personal-template-dialog-title>Salvar como meu modelo</h2>
-                  <p class="doke-modal-description" data-personal-template-dialog-description>Dê um nome fácil de reconhecer. O modelo ficará disponível somente para sua conta.</p>
+            <dialog class="doke-system-dialog" data-personal-template-dialog aria-labelledby="quote-template-name-dialog-title" aria-describedby="quote-template-name-description">
+              <form class="doke-system-dialog__surface doke-system-dialog__surface--wide" method="dialog" data-personal-template-form novalidate>
+                <header class="doke-system-dialog__header">
+                  <h2 class="doke-system-dialog__title" id="quote-template-name-dialog-title" data-personal-template-dialog-title>Salvar como meu modelo</h2>
+                  <button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" aria-label="Fechar" data-personal-template-dialog-cancel>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+                  </button>
                 </header>
-                <div class="doke-overlay__body doke-modal-body">
-                  <label class="doke-field">
-                    <span>Nome do modelo</span>
-                    <input class="doke-input" name="personalTemplateName" maxlength="60" autocomplete="off" placeholder="Ex.: Limpeza completa para apartamentos" data-personal-template-name required>
-                  </label>
-                  <p class="quote-template-name-dialog__error" data-personal-template-dialog-error role="alert" hidden></p>
-                </div>
-                <footer class="doke-overlay__actions doke-modal-actions">
-                  <button class="doke-btn doke-btn--ghost" type="button" data-personal-template-dialog-cancel>Cancelar</button>
-                  <button class="doke-btn doke-btn--primary" type="submit" data-personal-template-dialog-submit>Salvar modelo</button>
+                <p class="doke-system-dialog__message" id="quote-template-name-description" data-personal-template-dialog-description>Dê um nome fácil de reconhecer. O modelo ficará disponível somente para sua conta.</p>
+                <label class="doke-system-dialog__field doke-field">
+                  <span>Nome do modelo</span>
+                  <input class="doke-input" name="personalTemplateName" minlength="3" maxlength="60" autocomplete="off" placeholder="Ex.: Limpeza completa para apartamentos" data-personal-template-name required autofocus>
+                </label>
+                <p class="doke-system-dialog__message" id="quote-template-name-error" data-state="error" data-personal-template-dialog-error role="alert" hidden></p>
+                <footer class="doke-system-dialog__actions">
+                  <button class="doke-btn doke-btn--outline" type="button" data-personal-template-dialog-cancel>Cancelar</button>
+                  <button class="doke-btn doke-btn--primary doke-btn--pill" type="submit" data-personal-template-dialog-submit>Salvar modelo</button>
                 </footer>
               </form>
             </dialog>
 
-            <div class="post-service-submit-state doke-overlay doke-overlay--feedback" data-submit-state hidden aria-live="polite" aria-modal="true" role="dialog">
-              <div class="post-service-submit-state__card doke-overlay__surface doke-modal-surface doke-modal-surface--feedback">
-                <span class="post-service-submit-state__icon" data-submit-state-icon aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"></path></svg></span>
-                <h2 class="doke-modal-title" data-submit-state-title>Anúncio enviado para análise</h2>
-                <p class="doke-modal-description" data-submit-state-message>A equipe da Doke analisará as informações antes de liberar a nova versão para os clientes.</p>
-                <div class="post-service-submit-state__actions doke-overlay__actions post-service-submit-state__actions--single doke-modal-actions doke-modal-actions--single" data-submit-state-actions>
-                  <a class="doke-btn doke-btn--primary" href="perfil.html?mode=owner&panel=services">Acompanhar no perfil</a>
-                </div>
+            <dialog class="doke-system-dialog" data-quote-confirmation aria-labelledby="quote-confirmation-title" aria-describedby="quote-confirmation-description">
+              <form class="doke-system-dialog__surface" method="dialog">
+                <header class="doke-system-dialog__header">
+                  <h2 class="doke-system-dialog__title" id="quote-confirmation-title"></h2>
+                  <button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="submit" value="cancel" aria-label="Fechar">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+                  </button>
+                </header>
+                <p class="doke-system-dialog__message" id="quote-confirmation-description"></p>
+                <footer class="doke-system-dialog__actions">
+                  <button class="doke-btn doke-btn--outline" type="submit" value="cancel" autofocus>Cancelar</button>
+                  <button class="doke-btn doke-btn--primary doke-btn--pill" type="submit" value="confirm" data-quote-confirm-action></button>
+                </footer>
+              </form>
+            </dialog>
+
+            <dialog class="doke-system-dialog" data-submit-state aria-labelledby="post-service-submit-title" aria-describedby="post-service-submit-message">
+              <div class="doke-system-dialog__surface">
+                <header class="doke-system-dialog__header">
+                  <h2 class="doke-system-dialog__title" id="post-service-submit-title" data-submit-state-title tabindex="-1">Anúncio enviado para análise</h2>
+                  <button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" aria-label="Fechar" data-submit-state-close hidden>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+                  </button>
+                </header>
+                <span class="doke-loading-spinner" data-submit-state-spinner aria-hidden="true" hidden></span>
+                <p class="doke-system-dialog__message" id="post-service-submit-message" data-submit-state-message>Seu anúncio ficará visível para os clientes somente depois da aprovação.</p>
+                <footer class="doke-system-dialog__actions" data-submit-state-actions hidden>
+                  <a class="doke-btn doke-btn--primary doke-btn--pill" href="perfil-profissional.html#profile-ads">Acompanhar no perfil</a>
+                </footer>
               </div>
-            </div>
+            </dialog>
           </section>
         </div>
       </main>
@@ -569,57 +555,62 @@
   <script src="assets/js/core/feature-flags.js?v=20260501-stage32-runtime-flags" defer></script>
   <script src="assets/js/core/rollout-guard.js?v=20260501-stage32-runtime-flags" defer></script>
 
-  <script src="assets/js/core/navigation-registry.js?v=20260701-navigation-registry-v1" defer></script>
-  <script src="assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1" defer></script>
-  <script src="assets/js/core/app.js?v=20260719-notification-live-sync-v1" defer></script>
-  <script src="assets/js/components/operational-event-toast.js?v=20260702-sidebar-quick-alert-flow-v1" defer></script>
-  <script src="assets/js/core/page-hydration.js?v=20260717-professional-service-lifecycle-v1" defer></script>
-  <script src="assets/js/core/stable-shell-router.js?v=20260721-profile-atomic-route-v1" defer></script>
+  <script src="assets/js/core/navigation-registry.js?v=20261220-menu-v1" defer></script>
+  <script src="assets/js/core/navigation-lifecycle.js?v=20261215-admin-workspace-v1" defer></script>
+  <script src="assets/js/core/app.js?v=20261228-match-v5" defer></script>
+  <script src="assets/js/components/support-tickets.js?v=20261219-aviso-v1" defer></script>
+  <script src="assets/js/components/operational-event-toast.js?v=20261223-avisos-v2" defer></script>
+  <script src="assets/js/core/page-hydration.js?v=20261225-padrao-v4" defer></script>
+  <script src="assets/js/core/stable-shell-router.js?v=20261224-perfil-v1" defer></script>
   <script src="assets/js/core/experience-runtime.js?v=20260711-experience-runtime-v1" defer></script>
   <script src="assets/js/components/help/help-drawer.js?v=20260518-help-drawer-v1" defer></script>
-  <script src="assets/js/ui/mobile-drawer-standard.js?v=20260701-drawer-detail-contract-v1" defer></script>
+  <script src="assets/js/ui/mobile-drawer-standard.js?v=20261224-menu-nome-v1" defer></script>
   <script src="assets/js/ui/mobile-interaction-standard.js?v=20260428-v1" defer></script>
   <script src="assets/js/ui/mobile-overlay-system.js?v=20260428-v1" defer></script>
   <script src="assets/js/core/app-state.js?v=20260501-auth-session-v1" defer></script>
   <script src="assets/js/state/state-contracts.js?v=20260512-state-contracts-v1" defer></script>
   <script src="assets/js/core/permissions.js?v=20260501-auth-session-v1" defer></script>
-  <script src="assets/js/core/session.js?v=20260501-auth-session-v1" defer></script>
-  <script src="assets/js/services/auth-service.js?v=20260622-auth-surface-ready-v1" defer></script>
-  <script src="assets/js/repositories/professional-profiles-repository.js?v=20260714-professional-access-v1" defer></script>
-  <script src="assets/js/repositories/professional-identity-verifications-repository.js?v=20260714-professional-access-v1" defer></script>
-  <script src="assets/js/services/professional-access-service.js?v=20260719-profile-loop-fix-v1" defer></script>
+  <script src="assets/js/services/postal-code-service.js?v=20261214-endereco-v1" defer></script>
+  <script src="assets/js/core/session.js?v=20261224-sessao-v1" defer></script>
+  <script src="assets/js/services/auth-service.js?v=20261225-textos-v1" defer></script>
+  <script src="assets/js/repositories/professional-profiles-repository.js?v=20261224-textos-v1" defer></script>
+  <script src="assets/js/repositories/professional-identity-verifications-repository.js?v=20261224-textos-v1" defer></script>
+  <script src="assets/js/services/professional-access-service.js?v=20261225-voltar-v1" defer></script>
   <script src="assets/js/core/form-experience-core.js?v=20260712-form-core-v1" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-<script src="assets/js/core/supabase-config.js?v=20260719-singleton-client-v1" defer></script>
-  <script src="assets/js/repositories/quote-template-metrics-repository.js?v=20260720-quote-template-smart-guidance-v1" defer></script>
-  <script src="assets/js/services/quote-template-metrics-service.js?v=20260720-quote-template-smart-guidance-v1" defer></script>
-  <script src="assets/js/repositories/services-repository.js?v=20260720-auto-moderation-v1" defer></script>
-  <script src="assets/js/services/services-service.js?v=20260720-moderation-flow-v1" defer></script>
+<script src="assets/js/core/supabase-config.js?v=20261224-visto-v2" defer></script>
+  <script src="assets/js/repositories/quote-template-metrics-repository.js?v=20261224-textos-v1" defer></script>
+  <script src="assets/js/services/quote-template-metrics-service.js?v=20261224-textos-v1" defer></script>
+  <script src="assets/js/repositories/services-repository.js?v=20261224-textos-v1" defer></script>
+  <script src="assets/js/services/services-service.js?v=20261224-textos-v1" defer></script>
   <script src="assets/js/repositories/professional-quote-templates-repository.js?v=20260720-personal-quote-templates-v1" defer></script>
-  <script src="assets/js/services/professional-quote-templates-service.js?v=20260720-personal-quote-templates-v1" defer></script>
+  <script src="assets/js/services/professional-quote-templates-service.js?v=20261224-textos-v1" defer></script>
   <script src="assets/js/repositories/quote-template-ai-repository.js?v=20260721-quote-template-ai-v1" defer></script>
-  <script src="assets/js/services/quote-template-ai-service.js?v=20260721-quote-template-ai-v1" defer></script>
-  <script src="assets/js/pages/service-quote-template-builder.js?v=20260721-form-builder-controls-v5" defer></script>
-  <script src="assets/js/pages/service-quote-template-ai.js?v=20260721-form-builder-controls-v5" defer></script>
-  <script src="assets/js/pages/service-form-experience.js?v=20260721-quote-template-ai-v1" defer></script>
-  <script src="assets/js/pages/anunciar-servico.js?v=20260720-existing-media-v2" defer></script>
+  <script src="assets/js/services/quote-template-ai-service.js?v=20261224-textos-v1" defer></script>
+  <script src="assets/js/pages/service-quote-template-builder.js?v=20261214-nome-modelo-v1" defer></script>
+  <script src="assets/js/pages/service-quote-template-ai.js?v=20261214-marca-v2" defer></script>
+  <script src="assets/js/pages/service-form-experience.js?v=20261225-filtros-v1" defer></script>
+  <script defer src="assets/js/components/forms/form-guided-progress.js?v=20261206-guided-forms-r1"></script>
+  <script src="assets/js/pages/anunciar-servico.js?v=20261224-textos-v1" defer></script>
   <script src="assets/js/services/mock-data-service.js?v=20260501-stage31-domain-services" defer></script>
-  <script src="assets/js/services/profile-service.js?v=20260501-stage31-domain-services" defer></script>
-  <script src="assets/js/services/search-service.js?v=20260501-stage31-domain-services" defer></script>
-  <script src="assets/js/services/order-service.js?v=20260501-stage31-domain-services" defer></script>
-  <script src="assets/js/services/message-service.js?v=20260501-stage31-domain-services" defer></script>
+  <script src="assets/js/services/profile-service.js?v=20261224-textos-v1" defer></script>
+  <script src="assets/js/services/search-service.js?v=20261224-textos-v1" defer></script>
+  <script src="assets/js/services/order-service.js?v=20261224-textos-v1" defer></script>
+  <script src="assets/js/services/message-command-executor.js?v=20260802-msg-a07-v1"></script>
+  <script src="assets/js/services/message-service.js?v=20261212-peer-handle-v1" defer></script>
   <script src="assets/js/services/community-service.js?v=20260501-stage31-domain-services" defer></script>
-  <script src="assets/js/repositories/notifications-repository.js?v=20260719-live-sync-poll-v1" defer></script>
-  <script src="assets/js/services/notification-service.js?v=20260501-stage31-domain-services" defer></script>
-  <script src="assets/js/services/wallet-service.js?v=20260702-wallet-release-on-completion-v1" defer></script>
+  <script src="assets/js/core/notification-event.js?v=20260808-ux-notif-002-v1" defer></script>
+  <script src="assets/js/repositories/notifications-repository.js?v=20261224-avisos-v1" defer></script>
+  <script src="assets/js/services/notification-service.js?v=20261214-marca-v2" defer></script>
+  <script src="assets/js/services/wallet-service.js?v=20261224-textos-v1" defer></script>
   <script src="assets/js/services/domain-data-service.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/core/dom.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/core/events.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/core/view-state.js?v=20260501-stage31-domain-services" defer></script>
-  <script src="assets/js/core/page-bootstrap.js?v=20260501-stage32-runtime-flags" defer></script>
-  <script src="assets/js/components/mobile-app-shell.js?v=20260701-navigation-registry-v1" defer></script>
-  <script src="assets/js/core/ipad-safari-scroll-guard.js?v=20260602-v1" defer></script>
+  <script src="assets/js/core/page-bootstrap.js?v=20261225-padrao-v5" defer></script>
+  <script src="assets/js/components/mobile-app-shell.js?v=20261225-visitante-v1" defer></script>
+  <script src="assets/js/core/ipad-safari-scroll-guard.js?v=20261223-conversa-v1" defer></script>
   <script src="assets/js/core/document-preloader.js?v=20260712-global-document-boot-v1" defer></script>
-  <script defer src="assets/js/components/forms/form-flow-comfort.js?v=20260718-form-comfort-v1"></script>
+  <script defer src="assets/js/components/forms/form-flow-comfort.js?v=20261212-old-review-removed-v1"></script>
 </body>
 </html>

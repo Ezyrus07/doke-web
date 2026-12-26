@@ -30,7 +30,12 @@
   transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
 }
 
-.communities-load-more__button:hover,
+.communities-load-more__button:hover {
+  transform: translateY(-2px);
+  filter: saturate(1.05);
+  outline: none;
+}
+
 .communities-load-more__button:focus-visible {
   transform: translateY(-2px);
   filter: saturate(1.05);
@@ -43,5 +48,4 @@
     width: 100%;
   }
 }
-
 

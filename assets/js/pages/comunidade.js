@@ -1,2099 +1,2839 @@
+/* Comunidades: lista, criar, entrar (aberta ou por código), sair e uma sala simples com membros e publicações.
+   Tudo vem do servidor por Doke CommunityRepository; nada fica guardado no aparelho. */
 window.DokeInitCommunity = function DokeInitCommunity() {
   const page = document.querySelector('[data-communities-page]');
   if (!page || page.dataset.communityReady === 'true') return;
   page.dataset.communityReady = 'true';
 
-  let cards = [...page.querySelectorAll('[data-community-discover-card]')];
-  let extraCards = cards.filter((card) => card.hasAttribute('data-community-extra'));
+  const repository = window.DokeCommunityRepository;
+  const lifecycle = window.Doke?.navigationLifecycle;
+  const PAGE_SIZE = 24;
+  const CATEGORY_LABELS = { condominios: 'Condomínios', reforma: 'Reformas', servicos: 'Serviços', tecnologia: 'Tecnologia', dicas: 'Dicas' };
+  const ROLE_LABELS = { owner: 'Criador', moderator: 'Moderador', member: 'Membro' };
 
-  const refreshDiscoveryCardCollections = () => {
-    cards = [...page.querySelectorAll('[data-community-discover-card]')];
-    extraCards = cards.filter((card) => card.hasAttribute('data-community-extra'));
-  };
-  const loadMoreWrap = page.querySelector('[data-community-load-more-wrap]');
-  const loadMoreButton = page.querySelector('[data-community-load-more]');
-  let loadedExtraCount = 0;
-  const LOAD_MORE_STEP = 3;
+  const find = (selector) => page.querySelector(selector);
   const filters = [...page.querySelectorAll('[data-community-filter]')];
-  const emptyState = page.querySelector('[data-community-empty]');
-  const searchInputs = [...page.querySelectorAll('[data-community-search], [data-community-search-mobile]')];
-  const codeTriggers = [...document.querySelectorAll('[data-community-code-trigger]')];
-  const createTriggers = [...document.querySelectorAll('[data-community-create]')];
-  const focusSearchTriggers = [...page.querySelectorAll('[data-community-focus-search]')];
-  const mobileSearchToggle = page.querySelector('[data-community-mobile-search-toggle]');
-  const mobileSearchPanel = page.querySelector('[data-community-mobile-search]');
-  const codeForm = page.querySelector('[data-community-code-form]');
-  const codeInput = page.querySelector('[data-community-code-input]');
-  const codeFeedback = page.querySelector('[data-community-code-feedback]');
-  const requestModal = document.querySelector('[data-community-request-modal]');
-  const requestTitle = document.querySelector('#community-request-title');
-  const requestCopy = document.querySelector('[data-community-request-copy]');
-  const requestForm = document.querySelector('[data-community-request-form]');
-  const requestMessage = document.querySelector('[data-community-request-message]');
-  const requestRole = document.querySelector('[data-community-request-role]');
+  const emptyState = find('[data-community-empty]');
+  const grid = find('[data-community-grid]');
+  const mineSection = find('[data-community-local-section]');
+  const mineList = find('[data-community-continue-list]');
+  const loadMoreWrap = find('[data-community-load-more-wrap]');
+  const loadMoreButton = find('[data-community-load-more]');
+  const discoverySearch = find('[data-community-discovery-search]');
+  const discoverySearchInput = discoverySearch?.querySelector('input');
+  const quickSearchInput = document.querySelector('#desktop-community-search');
+  const searchInputs = [...new Set([...page.querySelectorAll('[data-community-search], [data-community-search-mobile]'), quickSearchInput].filter(Boolean))];
+  const listingSections = [...page.querySelectorAll('[data-community-list-view], .communities-mobile-header')];
+  const roomView = find('[data-community-room]');
+  const phone = window.matchMedia('(max-width: 760px)');
+  const detailsPanel = find('[data-community-room-details]');
+  const detailsToggle = find('[data-community-room-details-toggle]');
+  // Em tela larga a lista fica ao lado da sala; em tela pequena uma troca de lugar com a outra.
+  const splitView = window.matchMedia('(min-width: 1024px)');
+  const codeFeedback = find('[data-community-code-feedback]');
   const codeModal = document.querySelector('[data-community-code-modal]');
-  const createView = page.querySelector('[data-community-create-view]');
-  const listView = page.querySelector('[data-community-list-view]');
-  const createForm = createView?.querySelector('[data-community-create-form]') || document.querySelector('[data-community-create-modal-form]');
-  const createStepKeys = ['details', 'members', 'review'];
-  const createStepLabels = {
-    details: 'Dados',
-    members: 'Pessoas',
-    review: 'Revisão'
-  };
-  let createStepIndex = 0;
-  let selectedCreateMemberIds = new Set();
-  let createCoverState = { name: '', type: '', dataUrl: '' };
-  let cachedCreateMemberCandidates = null;
-  let memberSearchRenderTimer = 0;
-  let activeRequestButton = null;
-  let activeRequestCommunityId = '';
-  let activeActionModalTrigger = null;
-  let currentFilter = 'all';
-  let lastCommunityRenderSignature = '';
-  let communityBanCountdownTimer = 0;
-
+  const createView = document.querySelector('[data-community-create-view]');
+  const codeForm = codeModal?.querySelector('[data-community-code-modal-form]');
+  const createForm = createView?.querySelector('[data-community-create-form]');
+  const manageModal = document.querySelector('[data-community-manage-modal]');
+  const editModal = document.querySelector('[data-community-edit-modal]');
+  const editForm = editModal?.querySelector('[data-community-edit-form]');
+  const reportModal = document.querySelector('[data-community-report-modal]');
+  const reportForm = reportModal?.querySelector('[data-community-report-form]');
+  const entryDialogs = [createView, codeModal, manageModal, editModal, reportModal].filter(Boolean);
+  const retryButton = find('[data-community-retry]');
+  const communitySkeleton = find('[data-community-hydration-skeleton]');
   const documentPreloader = document.documentElement.classList.contains('doke-community-document-reload')
     ? document.querySelector('[data-community-document-preloader]')
     : null;
-  const communitySkeleton = page.querySelector('[data-community-hydration-skeleton]');
-  const incomingCommunityTransition = window.Doke?.communityTransition?.consume('listing');
-  if (incomingCommunityTransition) page.dataset.communityTransition = 'from-room';
-  const isDirectStableShellCommit = document.documentElement.dataset.dokeRouteVisualMode === 'direct'
-    && document.documentElement.dataset.dokeNavigationMode === 'stable-shell';
-  const visualHydration = isDirectStableShellCommit
-    ? null
-    : window.Doke?.communityTransition?.createVisualHydration({
-      body: document.body,
-      preloader: documentPreloader,
-      skeleton: communitySkeleton,
-      isTransition: Boolean(incomingCommunityTransition)
-    }) || null;
-  if (isDirectStableShellCommit && communitySkeleton) communitySkeleton.hidden = true;
-  visualHydration?.start();
 
-  const applyCommunityPageState = (nextState) => {
+  const state = { filter: 'all', search: '', offset: 0, discover: [], mine: [], hasMore: false, viewer: '', room: null, members: [], posts: [], channels: [], channelId: null, permissions: [], roles: [], memberRoles: new Map(), reports: [], banned: false, openComments: new Set(), token: 0 };
+  const lifecycleController = new AbortController();
+  const { signal } = lifecycleController;
+  document.addEventListener('doke:route-leaving', () => lifecycleController.abort(), { once: true });
+
+  const escapeHtml = (value) => String(value ?? '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+  // Não há toast global nesta página: avisos aparecem na própria sala ou num aviso padrão do sistema.
+  // Quem vem de um link sem acesso cai aqui: diz o motivo uma vez e limpa o endereço.
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('communityAccess')) {
+    const message = params.get('communityAccess') === 'missing'
+      ? 'Essa comunidade não está mais disponível.'
+      : 'Você não tem acesso a essa comunidade.';
+    window.history.replaceState(window.history.state, '', window.location.pathname);
+    window.DokeDialog?.alert(message, { title: 'Comunidades' });
+  }
+
+  const toast = (message) => {
+    if (roomView && !roomView.hidden) { setRoomFeedback(message); return; }
+    window.DokeDialog?.alert?.(message, { title: 'Comunidades' });
+  };
+  const isCurrent = () => page.isConnected && document.querySelector('[data-communities-page]') === page;
+
+  /* ---------- estado da página (carregando, pronta, erro) ---------- */
+  if (new URLSearchParams(window.location.search).has('c')) {
+    const skeleton = find('[data-community-room-skeleton]');
+    if (skeleton) skeleton.hidden = false;
+  }
+
+  const setCommunityPageState = (nextState) => {
+    if (!isCurrent()) return;
+    const loading = nextState === 'loading';
+    if (communitySkeleton) {
+      communitySkeleton.hidden = !loading;
+      communitySkeleton.setAttribute('aria-hidden', 'true');
+    }
+    page.querySelectorAll('[data-community-hydration-content]').forEach((node) => {
+      node.hidden = nextState !== 'hydrated' || (state.room && listingSections.includes(node));
+      node.setAttribute('aria-hidden', String(node.hidden));
+    });
+    if (!loading && documentPreloader) {
+      documentPreloader.hidden = true;
+      documentPreloader.setAttribute('aria-hidden', 'true');
+    }
     page.dataset.state = nextState;
-    page.dataset.viewState = nextState;
-    page.setAttribute('aria-busy', String(nextState === 'loading'));
+    page.dataset.viewState = nextState === 'hydrated' ? 'ready' : nextState;
+    page.setAttribute('aria-busy', String(loading));
     document.body.dataset.dataState = nextState;
-    const stateRegion = page.querySelector('[data-state-region]');
-    const errorState = page.querySelector('[data-state-error]');
+    const stateRegion = find('[data-state-region]');
+    const errorState = find('[data-state-error]');
     if (stateRegion) stateRegion.hidden = nextState !== 'error';
     if (errorState) errorState.hidden = nextState !== 'error';
+    const hydrationState = nextState === 'hydrated' ? 'ready' : loading ? 'hydrating' : 'error';
+    page.dataset.pageHydration = hydrationState;
+    document.body.dataset.pageHydration = hydrationState;
+    document.documentElement.dataset.pageHydration = hydrationState;
+    const detail = { page: 'comunidade', state: hydrationState, source: 'community-listing' };
+    if (hydrationState === 'ready') lifecycle?.page?.ready(detail);
+    else if (hydrationState === 'error') lifecycle?.page?.fail(new Error('Community listing render failed.'), detail);
+    else lifecycle?.page?.begin(detail);
+    document.dispatchEvent(new CustomEvent('doke:page-hydration-state', { detail }));
   };
 
-  const setCommunityPageState = (state) => {
-    const nextState = state === 'error' ? 'error' : state === 'hydrated' ? 'hydrated' : 'loading';
-    if (nextState === 'loading') {
-      if (!isDirectStableShellCommit) applyCommunityPageState(nextState);
-      return;
+  /* ---------- lista ---------- */
+  const memberLabel = (count) => `${count} ${Number(count) === 1 ? 'membro' : 'membros'}`;
+  const visibilityLabel = (item) => (item.visibility === 'public' ? 'Aberta' : 'Só com código');
+  const coverImage = (item) => (item.cover_url ? `<img alt="" loading="lazy" src="${escapeHtml(item.cover_url)}">` : '');
+
+  const discoverCard = (item) => `
+    <article class="community-find doke-card" data-community-discover-card data-community-card data-community-id="${escapeHtml(item.id)}">
+      <div class="community-find__cover">${coverImage(item)}<span class="community-find__tag doke-chip">${escapeHtml(CATEGORY_LABELS[item.category] || 'Comunidade')}</span></div>
+      <div class="community-find__body">
+        <h2>${escapeHtml(item.name)}</h2>
+        <p>${escapeHtml(item.description || 'Comunidade aberta para novos participantes.')}</p>
+        <div class="community-find__footer">
+          <span>${escapeHtml(memberLabel(item.member_count))}</span>
+          <button class="doke-btn doke-btn--ghost doke-btn--sm" data-community-open type="button">Ver</button>
+          <button class="doke-btn doke-btn--primary doke-btn--sm" data-community-public-join type="button">Participar</button>
+        </div>
+      </div>
+    </article>`;
+
+  const mineCard = (item) => `
+    <article class="community-continue-card doke-card doke-community-card" data-community-card data-community-id="${escapeHtml(item.id)}" data-card-kind="community">
+      ${coverImage(item)}
+      <div class="community-continue-card__content">
+        <span class="community-pill doke-chip">${escapeHtml(CATEGORY_LABELS[item.category] || 'Comunidade')}</span>
+        <h3>${escapeHtml(item.name)}</h3>
+        <span class="community-activity">${item.my_role === 'owner' ? 'Criada por você' : visibilityLabel(item)} · ${escapeHtml(memberLabel(item.member_count))}</span>
+      </div>
+      <button class="community-open-button doke-btn" data-community-open type="button">Abrir</button>
+    </article>`;
+
+  const describeEmpty = () => {
+    const untouched = !state.search && state.filter === 'all';
+    const title = emptyState?.querySelector('.communities-empty-v2__copy strong');
+    const text = emptyState?.querySelector('.communities-empty-v2__copy span');
+    const retry = emptyState?.querySelector('[data-community-focus-search]');
+    if (title) title.textContent = untouched ? 'Ainda não há comunidades para descobrir' : 'Não encontrou o que procurava?';
+    if (text) text.textContent = untouched
+      ? 'Crie a primeira ou entre em uma com o código de convite.'
+      : 'Tente ajustar os filtros ou buscar por outro termo.';
+    if (retry) retry.hidden = untouched;
+  };
+
+  const renderListing = () => {
+    if (mineSection) mineSection.hidden = state.mine.length === 0;
+    if (mineList) mineList.innerHTML = state.mine.map(mineCard).join('');
+    if (grid) grid.innerHTML = state.discover.map(discoverCard).join('');
+    if (emptyState) {
+      emptyState.hidden = state.discover.length > 0;
+      describeEmpty();
     }
-    if (visualHydration) {
-      applyCommunityPageState(nextState);
-      visualHydration.complete(() => {
-        if (nextState === 'hydrated' && incomingCommunityTransition?.context?.listingState) {
-          window.Doke?.communityTransition?.restoreListingState(incomingCommunityTransition.context.listingState, {
-            setFilter: (filter) => {
-              const nextFilter = filters.some((item) => item.dataset.communityFilter === filter) ? filter : 'all';
-              currentFilter = nextFilter;
-              filters.forEach((item) => item.classList.toggle('is-active', item.dataset.communityFilter === nextFilter));
-            },
-            setSearch: (value) => {
-              searchInputs.forEach((input) => { input.value = value || ''; });
-              applyFilters();
-            }
-          });
-        }
-      });
-      return;
-    }
-    applyCommunityPageState(nextState);
+    if (loadMoreWrap) loadMoreWrap.hidden = !state.hasMore;
+    if (loadMoreButton) loadMoreButton.hidden = !state.hasMore;
   };
 
-  const getSearchTerm = () => {
-    const filledInput = searchInputs.find((input) => input.value.trim().length > 0);
-    return (filledInput?.value || '').trim().toLowerCase();
+  const fetchListing = async ({ append = false } = {}) => {
+    const token = ++state.token;
+    const offset = append ? state.offset + PAGE_SIZE : 0;
+    const [discover, mine] = await Promise.all([
+      repository.list({ search: state.search, category: state.filter === 'all' ? '' : state.filter, scope: 'others', limit: PAGE_SIZE, offset }),
+      append ? null : repository.list({ scope: 'mine', limit: 50 })
+    ]);
+    if (token !== state.token || !isCurrent()) return false;
+    state.offset = offset;
+    state.discover = append ? state.discover.concat(discover) : discover;
+    state.hasMore = discover.length === PAGE_SIZE;
+    if (mine) state.mine = mine;
+    renderListing();
+    return true;
   };
 
-  const syncSearchInputs = (source) => {
-    const value = source.value;
-    searchInputs.forEach((input) => {
-      if (input !== source) input.value = value;
-    });
-  };
-
-  const getMatchingExtraCards = () => {
-    const query = getSearchTerm();
-
-    return extraCards.filter((card) => {
-      const category = card.dataset.category || '';
-      const title = (card.dataset.title || '').toLowerCase();
-      const text = card.textContent.toLowerCase();
-      const matchesFilter = currentFilter === 'all' || category === currentFilter;
-      const matchesQuery = !query || title.includes(query) || text.includes(query);
-      return matchesFilter && matchesQuery;
-    });
-  };
-
-  const updateLoadMoreState = () => {
-    if (!loadMoreWrap || !loadMoreButton) return;
-    const matchingExtras = getMatchingExtraCards();
-    const hasMore = matchingExtras.length > loadedExtraCount;
-    loadMoreWrap.hidden = !hasMore;
-    loadMoreButton.hidden = !hasMore;
-  };
-
-  const applyFilters = () => {
-    const query = getSearchTerm();
-    let visibleCount = 0;
-    const matchingExtras = getMatchingExtraCards();
-
-    cards.forEach((card) => {
-      const category = card.dataset.category || '';
-      const title = (card.dataset.title || '').toLowerCase();
-      const text = card.textContent.toLowerCase();
-      const matchesFilter = currentFilter === 'all' || category === currentFilter;
-      const matchesQuery = !query || title.includes(query) || text.includes(query);
-      const isMatch = matchesFilter && matchesQuery;
-      const isExtra = card.hasAttribute('data-community-extra');
-      const extraIndex = matchingExtras.indexOf(card);
-      const extraIsLoaded = !isExtra || (extraIndex > -1 && extraIndex < loadedExtraCount);
-      const isVisible = isMatch && extraIsLoaded;
-
-      card.hidden = !isVisible;
-      if (isVisible) visibleCount += 1;
-    });
-
-    if (emptyState) emptyState.hidden = visibleCount > 0 || matchingExtras.length > 0;
-    updateLoadMoreState();
-  };
-
-  const openRequestModal = (button) => {
-    if (!requestModal) return;
-    const card = button.closest('[data-community-card]');
-    const communityName = card?.dataset.title || 'esta comunidade';
-    activeRequestButton = button;
-    activeRequestCommunityId = String(card?.dataset.communityId || '').trim();
-
-    if (requestTitle) requestTitle.textContent = `Solicitar entrada em ${communityName}`;
-    if (requestCopy) {
-      requestCopy.textContent = `Conte rapidamente por que você quer participar de ${communityName}. Em condomínios, informe bloco, torre ou unidade se fizer sentido.`;
-    }
-    if (requestForm) {
-      requestForm.hidden = false;
-      const submitButton = requestForm.querySelector('[type="submit"]');
-      if (submitButton) {
-        submitButton.disabled = false;
-        submitButton.textContent = 'Enviar solicitação';
+  const loadListing = async () => {
+    if (!isCurrent()) return;
+    if (retryButton) retryButton.disabled = true;
+    setCommunityPageState('loading');
+    try {
+      state.viewer = await repository.viewerId();
+      // Endereço com ?c=: a sala abre primeiro e a lista carrega por trás, para o menu não aparecer antes da sala ao recarregar.
+      await openRoomFromUrl();
+      if (state.room) setCommunityPageState('hydrated');
+      await fetchListing();
+      page.dataset.communityHydrated = 'true';
+      setCommunityPageState('hydrated');
+    } catch (error) {
+      console.warn('[DokeCommunity] Listing failed.', error);
+      setCommunityPageState('error');
+    } finally {
+      if (retryButton) {
+        retryButton.disabled = false;
+        retryButton.hidden = page.dataset.state !== 'error';
       }
-      setActionFormFeedback(requestForm, '', '');
     }
-    if (requestMessage) requestMessage.value = '';
-    if (requestRole) requestRole.value = 'morador';
-    const questions = Array.isArray(card?.dataset.communityQuestions ? JSON.parse(card.dataset.communityQuestions || '[]') : []) ? JSON.parse(card?.dataset.communityQuestions || '[]') : [];
-    let questionWrap = requestForm?.querySelector('[data-community-request-questions]');
-    if (!questionWrap && requestForm) {
-      questionWrap = document.createElement('div');
-      questionWrap.dataset.communityRequestQuestions = '';
-      requestMessage?.parentElement?.after(questionWrap);
-    }
-    if (questionWrap) {
-      questionWrap.innerHTML = questions.map((question, index) => `<label><span>${escapeCommunityHtml(question)}</span><textarea class="doke-textarea" rows="2" required data-community-request-answer="${index}"></textarea></label>`).join('');
-      questionWrap.hidden = questions.length === 0;
-    }
-
-    requestModal.hidden = false;
-    requestModal.setAttribute('aria-hidden', 'false');
-    document.body.classList.add('community-modal-open');
-    window.setTimeout(() => requestMessage?.focus(), 80);
   };
 
-  const closeRequestModal = () => {
-    if (!requestModal) return;
-    requestModal.hidden = true;
-    requestModal.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('community-modal-open');
+  const refreshListing = async () => {
+    try { await fetchListing(); } catch (error) { console.warn('[DokeCommunity] Refresh failed.', error); }
   };
 
-  const setActionTriggersExpanded = (modal, expanded) => {
-    const modalId = modal?.id;
-    if (!modalId) return;
-    document.querySelectorAll(`[aria-controls="${modalId}"]`).forEach((trigger) => {
-      trigger.setAttribute('aria-expanded', String(expanded));
-    });
+  /* ---------- busca e filtros ---------- */
+  let searchTimer = 0;
+  const applySearch = (input) => {
+    if (!isCurrent() || !input) return;
+    searchInputs.forEach((other) => { if (other !== input) other.value = input.value; });
+    state.search = input.value.trim();
+    window.clearTimeout(searchTimer);
+    searchTimer = window.setTimeout(refreshListing, 250);
   };
-
-  const resetActionModalFeedback = (modal) => {
-    const feedback = modal?.querySelector('[data-community-action-feedback]');
-    if (!feedback) return;
-    feedback.hidden = true;
-    feedback.textContent = '';
-    delete feedback.dataset.state;
-  };
-
-  const getActionModalFocusables = (modal) => {
-    if (!modal) return [];
-    return [...modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
-      .filter((item) => !item.disabled && item.offsetParent !== null);
-  };
-
-  const getOpenActionModal = () => [codeModal].find((modal) => modal && !modal.hidden);
-
-  const openActionModal = (modal, trigger = null) => {
-    if (!modal) return;
-    closeActionModals({ restoreFocus: false });
-    activeActionModalTrigger = trigger;
-    resetActionModalFeedback(modal);
-    modal.hidden = false;
-    modal.setAttribute('aria-hidden', 'false');
-    setActionTriggersExpanded(modal, true);
-    document.body.classList.add('community-modal-open', 'doke-action-modal-open');
-    window.setTimeout(() => {
-      const focusTarget = modal.querySelector('input, textarea, select, button:not([data-community-action-close])')
-        || modal.querySelector('[role="dialog"]');
-      focusTarget?.focus?.();
-    }, 80);
-  };
-
-  const closeActionModals = ({ restoreFocus = true } = {}) => {
-    [codeModal].forEach((modal) => {
-      if (!modal) return;
-      modal.hidden = true;
-      modal.setAttribute('aria-hidden', 'true');
-      setActionTriggersExpanded(modal, false);
-      resetActionModalFeedback(modal);
-    });
-    if (!requestModal || requestModal.hidden) {
-      document.body.classList.remove('community-modal-open', 'doke-action-modal-open');
-    }
-    if (restoreFocus) activeActionModalTrigger?.focus?.();
-    activeActionModalTrigger = null;
-  };
-
-
-  const setCreateTriggersExpanded = (expanded) => {
-    createTriggers.forEach((trigger) => {
-      trigger.setAttribute('aria-expanded', String(expanded));
-    });
-  };
-
-  const openCreateView = (trigger = null) => {
-    if (!createView) return;
-    activeActionModalTrigger = trigger;
-    closeActionModals({ restoreFocus: false });
-    resetCreateWizard();
-    createView.hidden = false;
-    createView.classList.add('is-active');
-    setCreateTriggersExpanded(true);
-    page.dataset.communityMode = 'create';
-    window.setTimeout(() => {
-      createView.scrollIntoView({ block: 'start', behavior: 'smooth' });
-      createForm?.querySelector('input, select, textarea, button')?.focus?.();
-    }, 40);
-  };
-
-  const closeCreateView = ({ restoreFocus = true } = {}) => {
-    if (!createView || createView.hidden) return;
-    createView.hidden = true;
-    createView.classList.remove('is-active');
-    resetCreateWizard();
-    setCreateTriggersExpanded(false);
-    delete page.dataset.communityMode;
-    if (restoreFocus) activeActionModalTrigger?.focus?.();
-    activeActionModalTrigger = null;
-  };
-
+  searchInputs.forEach((input) => {
+    input.addEventListener('input', () => applySearch(input), { signal });
+    input.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !input.value) return;
+      event.preventDefault();
+      input.value = '';
+      applySearch(input);
+    }, { signal });
+  });
+  discoverySearch?.addEventListener('submit', (event) => { event.preventDefault(); applySearch(discoverySearchInput); }, { signal });
+  quickSearchInput?.form?.addEventListener('submit', (event) => {
+    if (!isCurrent()) return;
+    event.preventDefault();
+    applySearch(quickSearchInput);
+  }, { signal });
   filters.forEach((filter) => {
     filter.addEventListener('click', () => {
-      currentFilter = filter.dataset.communityFilter || 'all';
-      loadedExtraCount = 0;
+      state.filter = filter.dataset.communityFilter || 'all';
       filters.forEach((item) => {
-        const isActive = item === filter;
-        item.classList.toggle('is-active', isActive);
-        item.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        const active = item === filter;
+        item.classList.toggle('is-active', active);
+        item.setAttribute('aria-pressed', String(active));
       });
-      applyFilters();
+      refreshListing();
     });
   });
-
-  searchInputs.forEach((input) => {
-    input.addEventListener('input', () => {
-      syncSearchInputs(input);
-      loadedExtraCount = 0;
-      applyFilters();
-    });
-  });
-
-  if (loadMoreButton) {
-    loadMoreButton.addEventListener('click', () => {
-      loadedExtraCount += LOAD_MORE_STEP;
-      applyFilters();
-    });
-  }
-
-  const COMMUNITY_SELECTION_STORAGE_KEY = 'doke.community.selected.v1';
-  const COMMUNITY_LIST_STORAGE_KEY = 'doke.communities.local.v1';
-  const COMMUNITY_DELETED_STORAGE_KEY = 'doke.communities.deleted.local.v1';
-  const COMMUNITY_LIFECYCLE_STORAGE_KEY = 'doke.community.lifecycle.local.v1';
-
-  const slugifyCommunity = (value) => String(value || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '') || 'community';
-
-
-  const createCommunityId = (title) => {
-    const base = slugifyCommunity(title);
-    if (window.crypto && typeof window.crypto.randomUUID === 'function') {
-      return `${base}-${window.crypto.randomUUID()}`;
-    }
-    return `${base}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-  };
-
-  const readDeletedCommunityTombstones = () => {
-    const repository = window.Doke?.communityDomain?.repository;
-    if (repository?.readTombstones) return repository.readTombstones();
-    try {
-      const parsed = JSON.parse(window.localStorage?.getItem(COMMUNITY_DELETED_STORAGE_KEY) || '[]');
-      return Array.isArray(parsed) ? parsed.filter((item) => item && item.id) : [];
-    } catch (error) {
-      return [];
-    }
-  };
-
-  const isCommunityTombstoned = (communityId) => {
-    const id = String(communityId || '').trim();
-    if (!id) return false;
-    return readDeletedCommunityTombstones().some((item) => String(item?.id || '').trim() === id);
-  };
-
-  const readLocalCommunities = () => {
-    const repository = window.Doke?.communityDomain?.repository;
-    if (repository?.list) return repository.list();
-    try {
-      const parsed = JSON.parse(window.localStorage?.getItem(COMMUNITY_LIST_STORAGE_KEY) || '[]');
-      const tombstonedIds = new Set(readDeletedCommunityTombstones().map((item) => String(item?.id || '').trim()));
-      return Array.isArray(parsed) ? parsed.filter((item) => (
-        item
-        && item.id
-        && item.title
-        && String(item.status || '').toLowerCase() !== 'deleted'
-        && !tombstonedIds.has(String(item.id || '').trim())
-      )) : [];
-    } catch (error) {
-      return [];
-    }
-  };
-
-  const writeLocalCommunities = (communities) => {
-    const repository = window.Doke?.communityDomain?.repository;
-    if (repository?.saveAll) return repository.saveAll(communities);
-    try {
-      window.localStorage?.setItem(COMMUNITY_LIST_STORAGE_KEY, JSON.stringify(communities));
-      return true;
-    } catch (error) {
-      return false;
-    }
-  };
-
-  const normalizeInviteCode = (value) => String(value || '')
-    .trim()
-    .toUpperCase()
-    .replace(/\s+/g, '')
-    .replace(/[^A-Z0-9-]/g, '');
-
-  const normalizeIdentityKey = (value) => window.Doke?.communityDomain?.identity?.normalizeKey?.(value) ?? String(value || '').trim().toLowerCase();
-
-  const getIdentityKeysFromUser = (user) => {
-    const profile = user?.profile || {};
-    const rawKeys = [
-      user?.id,
-      user?.userId,
-      user?.email,
-      user?.providerProfileId,
-      user?.professionalId,
-      user?.clientId,
-      profile?.id,
-      profile?.userId,
-      profile?.email,
-      ...(Array.isArray(user?.profiles) ? user.profiles.flatMap((item) => [item?.id, item?.userId, item?.email]) : [])
-    ];
-    return [...new Set(rawKeys.map(normalizeIdentityKey).filter(Boolean))];
-  };
-
-  const getMemberIdentityKeys = (member) => [...new Set([
-    member?.accountKey,
-    member?.id,
-    member?.userId,
-    member?.profileId,
-    member?.email,
-    ...(Array.isArray(member?.identityKeys) ? member.identityKeys : [])
-  ].map(normalizeIdentityKey).filter(Boolean))];
-
-  const getMemberId = (member) => String(member?.id || member?.userId || member?.profileId || member?.email || '').trim();
-
-  const getCurrentUserProfile = () => {
-    const resolver = window.Doke?.communityDomain?.identity?.resolveCurrentUser;
-    if (typeof resolver === 'function') return resolver();
-    const sessionUser = window.Doke?.session?.getCurrentUser?.() || null;
-    const authUser = window.DokeAuth?.service?.getCurrentUser?.() || null;
-    const user = sessionUser || authUser || null;
-    const identityKeys = [...new Set([
-      ...getIdentityKeysFromUser(sessionUser),
-      ...getIdentityKeysFromUser(authUser)
-    ])].filter(Boolean);
-    return {
-      id: identityKeys[0] || '',
-      name: user?.displayName || user?.name || user?.fullName || user?.email || 'Você',
-      email: String(user?.email || ''),
-      identityKeys,
-      role: 'member',
-      source: 'account'
-    };
-  };
-
-  const isCommunityDebugMode = () => {
-    try {
-      const value = new URLSearchParams(window.location.search || '').get('communityDebug');
-      return value === '1' || value === 'members';
-    } catch (error) {
-      return false;
-    }
-  };
-
-  const identitiesIntersect = (left, right) => {
-    const leftKeys = new Set((left || []).map(normalizeIdentityKey).filter(Boolean));
-    return (right || []).some((key) => leftKeys.has(normalizeIdentityKey(key)));
-  };
-
-  const deriveCommunityOwnerId = (record) => {
-    const explicit = String(record?.ownerId || record?.createdById || record?.creatorId || '').trim();
-    if (explicit) return explicit;
-    const ownerMember = Array.isArray(record?.members)
-      ? record.members.find((member) => member && String(member.role || '').toLowerCase() === 'owner')
-      : null;
-    return getMemberId(ownerMember);
-  };
-
-  const getCommunityOwnerIdentityKeys = (record) => {
-    const ownerMember = Array.isArray(record?.members)
-      ? record.members.find((member) => String(member?.role || '').toLowerCase() === 'owner')
-      : null;
-    return [...new Set([
-      record?.ownerId,
-      record?.createdById,
-      record?.creatorId,
-      ...(Array.isArray(record?.ownerIdentityKeys) ? record.ownerIdentityKeys : []),
-      ...getMemberIdentityKeys(ownerMember)
-    ].map(normalizeIdentityKey).filter(Boolean))];
-  };
-
-  const isCurrentUserCommunityOwner = (record, profile = getCurrentUserProfile()) => (
-    identitiesIntersect(profile?.identityKeys || [profile?.id], getCommunityOwnerIdentityKeys(record))
-  );
-
-  const isCurrentUserCommunityMember = (record, profile = getCurrentUserProfile()) => {
-    const profileKeys = profile?.identityKeys || [profile?.id];
-    if (!profileKeys.some(Boolean)) return false;
-    if (isCurrentUserCommunityOwner(record, profile)) return true;
-    return Array.isArray(record?.members)
-      && record.members.some((member) => identitiesIntersect(profileKeys, getMemberIdentityKeys(member)));
-  };
-
-  const getCommunityRelationship = (record, profile = getCurrentUserProfile()) => {
-    const resolver = window.Doke?.communityDomain?.identity?.resolveCommunityRelation;
-    if (typeof resolver === 'function') return resolver({ community: record, currentUser: profile }).relation;
-    if (isCurrentUserCommunityOwner(record, profile)) return 'owner';
-    if (isCurrentUserCommunityMember(record, profile)) return 'member';
-    return 'visitor';
-  };
-
-  const getCommunityRelationReport = (record, profile = getCurrentUserProfile()) => {
-    const resolver = window.Doke?.communityDomain?.identity?.resolveCommunityRelation;
-    if (typeof resolver === 'function') return resolver({ community: record, currentUser: profile });
-    const relation = getCommunityRelationship(record, profile);
-    return {
-      relation,
-      currentUser: profile,
-      currentUserKeys: profile?.identityKeys || [profile?.id],
-      ownerIdentityKeys: getCommunityOwnerIdentityKeys(record),
-      matchedOwnerKeys: [],
-      matchedMember: null,
-      matchedMemberKeys: [],
-      allowed: relation === 'owner' || relation === 'member'
-    };
-  };
-
-
-  const getCommunityBanState = (record, profile = getCurrentUserProfile()) => {
-    const relationReport = getCommunityRelationReport(record, profile);
-    if (relationReport?.relation !== 'banned' || !relationReport?.matchedBan) {
-      return { relationReport, active: false, ban: null, expiresAtMs: 0 };
-    }
-    const expiresAtMs = relationReport.matchedBan?.expiresAt ? Date.parse(relationReport.matchedBan.expiresAt) : 0;
-    if (expiresAtMs && expiresAtMs <= Date.now()) {
-      return { relationReport, active: false, ban: relationReport.matchedBan, expiresAtMs };
-    }
-    return { relationReport, active: true, ban: relationReport.matchedBan, expiresAtMs };
-  };
-
-  const formatDurationClock = (totalSeconds) => {
-    const seconds = Math.max(0, Number(totalSeconds) || 0);
-    const days = Math.floor(seconds / 86400);
-    const hours = Math.floor((seconds % 86400) / 3600);
-    const minutes = Math.floor((seconds % 3600) / 60);
-    const remainingSeconds = seconds % 60;
-    if (days > 0) return `${days}d ${String(hours).padStart(2, '0')}h`;
-    if (hours > 0) return `${hours}h ${String(minutes).padStart(2, '0')}m`;
-    if (minutes > 0) return `${minutes}m ${String(remainingSeconds).padStart(2, '0')}s`;
-    return `${remainingSeconds}s`;
-  };
-
-  const getCommunityBanCountdownLabel = (banOrExpiresAt) => {
-    const expiresAtMs = typeof banOrExpiresAt === 'number'
-      ? banOrExpiresAt
-      : (banOrExpiresAt?.expiresAt ? Date.parse(banOrExpiresAt.expiresAt) : 0);
-    if (!expiresAtMs) return 'Banimento permanente';
-    const remainingMs = Math.max(0, expiresAtMs - Date.now());
-    if (remainingMs <= 0) return 'Banimento expirando';
-    return `Tempo restante: ${formatDurationClock(Math.ceil(remainingMs / 1000))}`;
-  };
-
-  const getCommunityBanMessage = (banOrExpiresAt) => {
-    const ban = banOrExpiresAt && typeof banOrExpiresAt === 'object' ? banOrExpiresAt : null;
-    const expiresAtMs = typeof banOrExpiresAt === 'number'
-      ? banOrExpiresAt
-      : (ban?.expiresAt ? Date.parse(ban.expiresAt) : 0);
-    const reason = ban?.reason ? ` Motivo: ${ban.reason}.` : '';
-    const moderator = ban?.bannedByName ? ` Aplicado por: ${ban.bannedByName}.` : '';
-    if (!expiresAtMs) return `Você foi banido permanentemente desta comunidade.${reason}${moderator}`;
-    const countdownLabel = getCommunityBanCountdownLabel(expiresAtMs).replace(/^Tempo restante:\s*/, '');
-    return `Você foi banido desta comunidade. Tempo restante: ${countdownLabel}.${reason}${moderator}`;
-  };
-
-  const stopCommunityBanCountdown = () => {
-    if (!communityBanCountdownTimer) return;
-    window.clearInterval(communityBanCountdownTimer);
-    communityBanCountdownTimer = 0;
-  };
-
-  const refreshCommunityBanCountdowns = () => {
-    const countdownNodes = [...page.querySelectorAll('[data-community-ban-countdown]')];
-    if (!countdownNodes.length) {
-      stopCommunityBanCountdown();
-      return;
-    }
-    let hasExpiredCard = false;
-    countdownNodes.forEach((node) => {
-      const expiresAtMs = Number(node.dataset.communityBanExpiresAt || 0);
-      const isPermanent = node.dataset.communityBanPermanent === 'true';
-      const label = isPermanent ? 'Banimento permanente' : getCommunityBanCountdownLabel(expiresAtMs);
-      node.textContent = label;
-      if (!isPermanent && expiresAtMs && expiresAtMs <= Date.now()) hasExpiredCard = true;
-    });
-    if (hasExpiredCard) {
-      stopCommunityBanCountdown();
-      window.setTimeout(() => renderCommunityCollections({ force: true }), 80);
-    }
-  };
-
-  const ensureCommunityBanCountdown = () => {
-    const hasBannedCards = Boolean(page.querySelector('[data-community-ban-countdown]'));
-    if (!hasBannedCards) {
-      stopCommunityBanCountdown();
-      return;
-    }
-    refreshCommunityBanCountdowns();
-    if (communityBanCountdownTimer) return;
-    communityBanCountdownTimer = window.setInterval(refreshCommunityBanCountdowns, 1000);
-  };
-
-
-  const cleanupExpiredCommunityBans = () => {
-    const communities = readLocalCommunities();
-    const nowMs = Date.now();
-    let changed = false;
-    const next = communities.map((record) => {
-      const bans = Array.isArray(record?.bans) ? record.bans : [];
-      const activeBans = bans.filter((ban) => {
-        if (!ban?.expiresAt) return true;
-        const expiresAtMs = Date.parse(ban.expiresAt);
-        return !Number.isFinite(expiresAtMs) || expiresAtMs > nowMs;
-      });
-      if (activeBans.length === bans.length) return record;
-      changed = true;
-      return { ...record, bans: activeBans, updatedAt: new Date().toISOString() };
-    });
-    if (changed) writeLocalCommunities(next);
-    return changed;
-  };
-
-  const writeCommunityAccessDebug = (label, record, relationReport, decision = {}) => {
-    if (!isCommunityDebugMode() || !window.console) return;
-    const sessionUser = window.Doke?.session?.getCurrentUser?.() || null;
-    const authUser = window.DokeAuth?.service?.getCurrentUser?.() || null;
-    const currentUser = relationReport?.currentUser || getCurrentUserProfile();
-    const safeUser = (user) => (user ? {
-      id: user.id || user.userId || '',
-      email: user.email || '',
-      accountKey: window.Doke?.communityDomain?.identity?.accountKey?.(user) || ''
-    } : null);
-    const table = {
-      communityId: String(record?.id || ''),
-      currentUrl: String(window.location.href || ''),
-      canonicalSessionUser: safeUser(sessionUser),
-      legacyAuthUser: safeUser(authUser),
-      resolvedCurrentUser: { id: currentUser.id || '', accountKey: currentUser.accountKey || '', email: currentUser.email || '', source: currentUser.source || '' },
-      resolvedIdentityKeys: relationReport?.currentUserKeys || currentUser.identityKeys || [],
-      communityOwnerId: record?.ownerId || record?.createdById || record?.creatorId || '',
-      communityOwnerIdentityKeys: relationReport?.ownerIdentityKeys || getCommunityOwnerIdentityKeys(record),
-      persistedMembers: (Array.isArray(record?.members) ? record.members : []).map((member) => ({ id: member.id || '', accountKey: member.accountKey || '', email: member.email || '', role: member.role || '', identityKeys: getMemberIdentityKeys(member) })),
-      matchedOwnerKeys: relationReport?.matchedOwnerKeys || [],
-      matchedMember: relationReport?.matchedMember ? { id: relationReport.matchedMember.id || '', accountKey: relationReport.matchedMember.accountKey || '', email: relationReport.matchedMember.email || '', role: relationReport.matchedMember.role || '' } : null,
-      matchedMemberKeys: relationReport?.matchedMemberKeys || [],
-      computedRelation: relationReport?.relation || 'visitor',
-      privacy: record?.visibility || record?.type || record?.category || '',
-      accessDecision: decision.action || (relationReport?.allowed ? 'open' : 'blocked'),
-      rejectionReason: decision.reason || ''
-    };
-    console.groupCollapsed(`[communityDebug] ${label}`);
-    console.table(table);
-    console.groupEnd();
-  };
-
-  const normalizeCommunityRecord = (record) => {
-    const title = String(record?.title || record?.name || 'Comunidade Doke').trim() || 'Comunidade Doke';
-    const id = String(record?.id || record?.community || slugifyCommunity(title)).trim() || slugifyCommunity(title);
-    const category = String(record?.category || record?.type || '').trim();
-    const now = new Date().toISOString();
-    const inviteCode = normalizeInviteCode(record?.invite?.code || record?.inviteCode || record?.code);
-    const normalized = {
-      id,
-      title,
-      category,
-      type: String(record?.type || record?.visibility || category || 'public').trim() || 'public',
-      visibility: String(record?.visibility || record?.type || category || 'public').trim() || 'public',
-      description: String(record?.description || '').trim(),
-      rules: Array.isArray(record?.rules) ? record.rules : [],
-      tags: Array.isArray(record?.tags) ? record.tags : [],
-      links: Array.isArray(record?.links) ? record.links : [],
-      joinQuestions: Array.isArray(record?.joinQuestions) ? record.joinQuestions : [],
-      entryMode: record?.entryMode === 'approval' ? 'approval' : 'auto',
-      requireRulesAcceptance: Boolean(record?.requireRulesAcceptance),
-      rulesVersion: Math.max(1, Number(record?.rulesVersion || 1) || 1),
-      defaultChannelId: String(record?.defaultChannelId || ''),
-      welcomeMessage: String(record?.welcomeMessage || ''),
-      onboardingChecklist: Array.isArray(record?.onboardingChecklist) ? record.onboardingChecklist : [],
-      onboardingAudience: String(record?.onboardingAudience || 'all'),
-      iconUrl: String(record?.iconUrl || '').trim(),
-      code: String(record?.code || '').trim(),
-      inviteCode,
-      invite: inviteCode ? {
-        id: String(record?.invite?.id || ('invite-' + inviteCode.toLowerCase())),
-        code: inviteCode,
-        active: record?.invite?.active !== false,
-        createdAt: String(record?.invite?.createdAt || record?.inviteCreatedAt || now),
-        expiresAt: String(record?.invite?.expiresAt || record?.inviteExpiresAt || ''),
-        generation: Number(record?.invite?.generation || 1),
-        maxUses: Math.max(0, Number(record?.invite?.maxUses || 0) || 0),
-        uses: Math.max(0, Number(record?.invite?.uses || 0) || 0),
-        requireApproval: Boolean(record?.invite?.requireApproval),
-        autoRoleId: String(record?.invite?.autoRoleId || '')
-      } : null,
-      invites: Array.isArray(record?.invites) ? record.invites.map((invite) => ({
-        ...invite,
-        id: String(invite?.id || ('invite-' + normalizeInviteCode(invite?.code).toLowerCase())),
-        code: normalizeInviteCode(invite?.code),
-        active: invite?.active !== false,
-        maxUses: Math.max(0, Number(invite?.maxUses || 0) || 0),
-        uses: Math.max(0, Number(invite?.uses || 0) || 0),
-        requireApproval: Boolean(invite?.requireApproval),
-        autoRoleId: String(invite?.autoRoleId || '')
-      })).filter((invite) => invite.code) : [],
-      ownerId: deriveCommunityOwnerId(record),
-      ownerAccountKey: normalizeIdentityKey(record?.ownerAccountKey || record?.ownerId || ''),
-      ownerIdentityKeys: [...new Set((Array.isArray(record?.ownerIdentityKeys) ? record.ownerIdentityKeys : getCommunityOwnerIdentityKeys(record)).map(normalizeIdentityKey).filter(Boolean))],
-      createdById: String(record?.createdById || record?.ownerId || '').trim(),
-      roles: Array.isArray(record?.roles) ? record.roles : [],
-      role: record?.role || 'member',
-      source: record?.source || 'local',
-      members: Array.isArray(record?.members) ? record.members.filter((member) => member && member.name).map((member) => ({
-        id: String(member.id || member.userId || member.profileId || member.email || slugifyCommunity(member.name)).trim(),
-        accountKey: normalizeIdentityKey(member.accountKey || member.email || getMemberIdentityKeys(member)[0] || ''),
-        name: String(member.name || '').trim(),
-        email: String(member.email || '').trim(),
-        identityKeys: getMemberIdentityKeys(member),
-        role: member.role || 'member',
-        source: member.source || 'messages',
-        joinedAt: String(member.joinedAt || '').trim(),
-        rulesAcceptedVersion: Math.max(0, Number(member.rulesAcceptedVersion || 0) || 0),
-        rulesAcceptedAt: String(member.rulesAcceptedAt || ''),
-        onboardingCompletedAt: String(member.onboardingCompletedAt || ''),
-        addedBy: String(member.addedBy || '').trim()
-      })) : [],
-      joinRequests: Array.isArray(record?.joinRequests) ? record.joinRequests.filter((request) => request && request.id).map((request) => ({
-        id: String(request.id || '').trim(),
-        userId: String(request.userId || '').trim(),
-        userName: String(request.userName || '').trim(),
-        userEmail: String(request.userEmail || '').trim(),
-        identityKeys: Array.isArray(request.identityKeys) ? [...new Set(request.identityKeys.map(normalizeIdentityKey).filter(Boolean))] : [],
-        relation: String(request.relation || '').trim(),
-        message: String(request.message || '').trim(),
-        status: ['pending', 'accepted', 'rejected'].includes(request.status) ? request.status : 'pending',
-        requestedAt: String(request.requestedAt || now),
-        resolvedAt: String(request.resolvedAt || '').trim(),
-        resolvedBy: String(request.resolvedBy || '').trim(),
-        attempt: Math.max(1, Number(request.attempt || 1))
-      })) : [],
-      bans: Array.isArray(record?.bans) ? record.bans.map((ban) => ({
-        id: String(ban?.id || '').trim(),
-        memberId: String(ban?.memberId || '').trim(),
-        accountKey: normalizeIdentityKey(ban?.accountKey || ban?.email || ''),
-        email: String(ban?.email || '').trim(),
-        name: String(ban?.name || 'Membro').trim() || 'Membro',
-        identityKeys: [...new Set([ban?.accountKey, ban?.email, ban?.memberId, ...(Array.isArray(ban?.identityKeys) ? ban.identityKeys : [])].map(normalizeIdentityKey).filter(Boolean))],
-        reason: String(ban?.reason || '').trim(),
-        bannedAt: String(ban?.bannedAt || '').trim(),
-        expiresAt: String(ban?.expiresAt || '').trim(),
-        bannedByAccountKey: normalizeIdentityKey(ban?.bannedByAccountKey || ''),
-        bannedByName: String(ban?.bannedByName || '').trim()
-      })).filter((ban) => ban.identityKeys.length) : [],
-      membershipHistory: Array.isArray(record?.membershipHistory) ? record.membershipHistory.slice() : [],
-      coverName: String(record?.coverName || record?.cover?.name || '').trim(),
-      coverType: String(record?.coverType || record?.cover?.type || '').trim(),
-      coverDataUrl: String(record?.coverDataUrl || record?.cover?.dataUrl || '').trim(),
-      joinedAt: record?.joinedAt || now,
-      updatedAt: now
-    };
-    const projector = window.Doke?.communityDomain?.members?.projectCommunityMembers;
-    if (typeof projector === 'function') normalized.members = projector({ community: normalized, currentUser: getCurrentUserProfile() });
-    return normalized;
-  };
-
-  const getCommunityDomainOperations = () => window.Doke?.communityDomain?.operations || null;
-  const getCommunityDomainRepository = () => window.Doke?.communityDomain?.repository || null;
-  const normalizeCommunityRules = (value) => {
-    const source = Array.isArray(value) ? value : String(value || '').split(/\r?\n/);
-    const seen = new Set();
-    return source.map((rule) => String(rule || '').replace(/\s+/g, ' ').trim().slice(0, 160)).filter((rule) => {
-      const key = rule.toLowerCase();
-      if (!rule || seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    }).slice(0, 10);
-  };
-
-  const createCommunityOperationId = (type, communityId, actorId) => {
-    const suffix = window.crypto && typeof window.crypto.randomUUID === 'function'
-      ? window.crypto.randomUUID()
-      : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-    return `${String(type || 'community-operation').toLowerCase()}-${String(communityId || 'new')}-${String(actorId || 'anonymous')}-${suffix}`;
-  };
-
-  const upsertLocalCommunity = (record) => {
-    const nextRecord = normalizeCommunityRecord(record);
-    if (isCommunityTombstoned(nextRecord.id)) return null;
-    const communities = readLocalCommunities();
-    const index = communities.findIndex((item) => item.id === nextRecord.id);
-    if (index >= 0) {
-      communities[index] = { ...communities[index], ...nextRecord, joinedAt: communities[index].joinedAt || nextRecord.joinedAt };
-    } else {
-      communities.unshift(nextRecord);
-    }
-    writeLocalCommunities(communities);
-    return nextRecord;
-  };
-
-  const getCommunityContextFromButton = (button) => {
-    const card = button.closest('[data-community-card], [data-community-discover-card]');
-    const title = card?.dataset.title
-      || card?.querySelector('h3, strong')?.textContent?.trim()
-      || button.textContent?.trim()
-      || 'Comunidade Doke';
-    const id = card?.dataset.communityId || slugifyCommunity(title);
-    const record = readLocalCommunities().find((item) => String(item?.id || '') === String(id));
-    const cover = record?.coverDataUrl || card?.querySelector('img')?.getAttribute('src') || '';
-    const memberCount = normalizeCommunityRecord(record || {}).members.length || Number(card?.dataset.memberCount || 0);
-    const messageCount = Number(record?.messageCount || record?.messagesCount || card?.dataset.messageCount || 0);
-    return {
-      id,
-      title,
-      category: card?.dataset.category || record?.category || '',
-      coverDataUrl: cover,
-      avatar: title.slice(0, 2).toUpperCase(),
-      memberCount,
-      messageCount,
-      listingState: {
-        scrollY: window.scrollY,
-        filter: currentFilter,
-        search: getSearchTerm(),
-        communityId: id
-      },
-      selectedAt: new Date().toISOString()
-    };
-  };
-
-  const saveSelectedCommunity = (context) => {
-    try {
-      window.localStorage?.setItem(COMMUNITY_SELECTION_STORAGE_KEY, JSON.stringify(context));
-    } catch (error) {
-      // Local storage can be unavailable in restricted browser contexts.
-    }
-  };
-
-  const buildCommunityRoomUrl = (context) => {
-    const params = new URLSearchParams();
-    params.set('community', context.id);
-    params.set('title', context.title);
-    if (context.category) params.set('category', context.category);
-    return `comunidade-interna.html?${params.toString()}`;
-  };
-
-  const categoryLabelFromRecord = (record) => {
-    const value = String(record?.category || '').toLowerCase();
-    if (value.includes('condom')) return 'Condomínio';
-    if (value.includes('prof')) return 'Profissionais';
-    if (value.includes('priv')) return 'Privada';
-    if (value.includes('tecn')) return 'Tecnologia';
-    if (value.includes('reforma')) return 'Reformas';
-    return record?.source === 'code' ? 'Privada' : 'Comunidade';
-  };
-
-
-  const categoryFilterFromRecord = (record) => {
-    const value = `${record?.category || ''} ${record?.type || ''} ${record?.visibility || ''}`.toLowerCase();
-    if (value.includes('condom')) return 'condominios';
-    if (value.includes('reforma')) return 'reforma';
-    if (value.includes('servi') || value.includes('prof')) return 'servicos';
-    if (value.includes('tecn')) return 'tecnologia';
-    if (value.includes('dica')) return 'dicas';
-    return 'all';
-  };
-
-  const isPublicCommunity = (record) => {
-    const visibility = String(record?.visibility || record?.type || record?.category || '').trim().toLowerCase();
-    if (!visibility) return true;
-    if (visibility.includes('privad') || visibility.includes('convite')) return false;
-    return visibility === 'public'
-      || visibility.includes('públic')
-      || visibility.includes('public')
-      || visibility.includes('condom')
-      || visibility.includes('prof')
-      || visibility.includes('servi')
-      || visibility.includes('tecn')
-      || visibility.includes('reforma')
-      || visibility.includes('dica');
-  };
-
-  const isInviteOnlyCommunity = (record) => {
-    const visibility = String(record?.visibility || record?.type || '').trim().toLowerCase();
-    return visibility === 'invite' || visibility.includes('convite');
-  };
-
-  const isRequestablePrivateCommunity = (record) => {
-    const visibility = String(record?.visibility || record?.type || '').trim().toLowerCase();
-    return !isInviteOnlyCommunity(record) && (visibility === 'private' || visibility.includes('privad'));
-  };
-
-  const getCurrentUserJoinRequest = (record, profile = getCurrentUserProfile()) => {
-    const profileKeys = profile?.identityKeys || [profile?.id];
-    const requests = Array.isArray(record?.joinRequests) ? record.joinRequests : [];
-    return requests.find((request) => identitiesIntersect(profileKeys, request?.identityKeys || [request?.userId, request?.userEmail])) || null;
-  };
-
-  const createCommunityNotification = (payload = {}) => {
-    const service = window.Doke?.services?.notifications;
-    const recipientAccountKey = String(payload.recipientAccountKey || payload.userId || '').trim();
-    if (!service || typeof service.create !== 'function' || !recipientAccountKey) return Promise.resolve(null);
-    return service.create({
-      type: payload.type || 'community_update',
-      category: 'social',
-      userId: String(payload.userId || recipientAccountKey).trim(),
-      recipientAccountKey,
-      actorId: String(payload.actorId || '').trim(),
-      actorName: String(payload.actorName || '').trim(),
-      eventKey: String(payload.eventKey || '').trim(),
-      title: String(payload.title || 'Atualização da comunidade'),
-      body: String(payload.body || payload.message || ''),
-      targetUrl: String(payload.targetUrl || 'comunidade.html'),
-      actionLabel: String(payload.actionLabel || payload.action || 'Abrir'),
-      read: false
-    }).catch((error) => {
-      console.warn('[DokeCommunity:createNotification]', error);
-      return null;
-    });
-  };
-
-  const getCommunityOwnerRecipientId = (record) => {
-    const members = Array.isArray(record?.members) ? record.members : [];
-    const owner = members.find((member) => String(member?.role || '') === 'owner');
-    return String(owner?.accountKey || owner?.email || owner?.id || owner?.userId || record?.ownerId || '').trim();
-  };
-
-  const createJoinRequestId = (communityId, profileId) => {
-    const suffix = window.crypto && typeof window.crypto.randomUUID === 'function'
-      ? window.crypto.randomUUID()
-      : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-    return `request-${slugifyCommunity(communityId)}-${slugifyCommunity(profileId)}-${suffix}`;
-  };
-
-  const submitPrivateCommunityRequest = async (communityId, payload = {}) => {
-    const profile = getCurrentUserProfile();
-    const operations = getCommunityDomainOperations();
-    if (operations?.transact) {
-      const operation = operations.transact(communityId, {
-        type: 'JOIN_REQUEST_CREATED',
-        actorId: profile.id,
-        targetId: communityId,
-        operationId: createCommunityOperationId('join-request', communityId, profile.id)
-      }, (storedRecord) => {
-        const record = normalizeCommunityRecord(storedRecord);
-        if (!isRequestablePrivateCommunity(record) && record.entryMode !== 'approval' && !payload.inviteCode) return { ok: false, message: 'Esta comunidade não aceita solicitações de entrada.' };
-        if (getCommunityRelationship(record, profile) !== 'visitor') return { ok: false, message: 'Você já participa desta comunidade.' };
-        const requests = Array.isArray(record.joinRequests) ? record.joinRequests.slice() : [];
-        const existingIndex = requests.findIndex((request) => identitiesIntersect(profile.identityKeys || [profile.id], request.identityKeys || [request.userId, request.userEmail]));
-        const existing = existingIndex >= 0 ? requests[existingIndex] : null;
-        if (existing?.status === 'pending') return { ok: false, reason: 'request-already-pending', message: 'Sua solicitação já está aguardando análise.' };
-        const now = new Date().toISOString();
-        const request = {
-          id: existing?.id || createJoinRequestId(record.id, profile.id),
-          userId: profile.id,
-          accountKey: profile.accountKey || profile.email || profile.id,
-          userName: profile.name,
-          userEmail: profile.email,
-          identityKeys: profile.identityKeys || [profile.accountKey, profile.email, profile.id].filter(Boolean),
-          relation: String(payload.relation || '').trim(), message: String(payload.message || '').trim(),
-          answers: Array.isArray(payload.answers) ? payload.answers.map((answer) => String(answer || '').trim()).filter(Boolean).slice(0, 5) : [],
-          inviteCode: normalizeInviteCode(payload.inviteCode || ''),
-          status: 'pending', requestedAt: now, resolvedAt: '', resolvedBy: '', attempt: Number(existing?.attempt || 0) + 1
-        };
-        if (existingIndex >= 0) requests[existingIndex] = request; else requests.push(request);
-        return { record: { ...record, joinRequests: requests, updatedAt: now }, result: request, payload: { requestId: request.id, attempt: request.attempt } };
-      });
-      if (operation.ok) {
-        const request = operation.result || getCurrentUserJoinRequest(operation.record, profile);
-        const ownerRecipientId = getCommunityOwnerRecipientId(operation.record);
-        const notification = await createCommunityNotification({
-          type: 'community-request-received',
-          userId: ownerRecipientId,
-          recipientAccountKey: ownerRecipientId,
-          actorId: profile.id,
-          actorName: profile.name,
-          eventKey: ['community-request-received', operation.record?.id, request?.id, ownerRecipientId].filter(Boolean).join(':'),
-          title: 'Nova solicitação de entrada',
-          body: `${profile.name || 'Uma pessoa'} quer participar de ${operation.record?.title || 'sua comunidade'}.`,
-          targetUrl: `comunidade-interna.html?community=${encodeURIComponent(operation.record?.id || communityId)}&title=${encodeURIComponent(operation.record?.title || '')}&settings=requests`,
-          actionLabel: 'Analisar solicitação'
-        });
-        if (!notification) return { ok: false, message: 'A solicitação foi salva, mas a notificação do proprietário não foi criada. Recarregue e tente novamente.' };
-        return { ok: true, request, record: operation.record, message: 'Solicitação enviada para análise.' };
-      }
-      if (operation.reason === 'request-already-pending') return { ok: true, pending: true, message: operation.message };
-      return { ok: false, message: operation.message || 'Não foi possível enviar a solicitação.' };
-    }
-
-    return { ok: false, message: 'Serviço de comunidade indisponível.' };
-  };
-
-  const joinPublicCommunity = (record) => {
-    if (!record || !isPublicCommunity(record)) return { ok: false, message: 'Esta comunidade não aceita entrada pública.' };
-    if (normalizeCommunityRecord(record).entryMode === 'approval') {
-      submitPrivateCommunityRequest(record.id, { relation: 'participante', message: 'Solicitação pela descoberta pública.', answers: [] });
-      return { ok: true, pending: true, record: normalizeCommunityRecord(record), message: 'Solicitação enviada para aprovação.' };
-    }
-    const profile = getCurrentUserProfile();
-    const operations = getCommunityDomainOperations();
-    if (!operations?.transact) return { ok: false, message: 'Serviço de comunidade indisponível.' };
-    const operation = operations.transact(record.id, {
-      type: 'MEMBER_JOINED', actorId: profile.id, targetId: profile.id,
-      operationId: createCommunityOperationId('public-join', record.id, profile.id),
-      payload: { source: 'public-discovery' }
-    }, (storedRecord) => {
-      const current = normalizeCommunityRecord(storedRecord);
-      if (!isPublicCommunity(current)) return { ok: false, message: 'Esta comunidade não aceita entrada pública.' };
-      const relationship = getCommunityRelationship(current, profile);
-      if (relationship === 'owner' || relationship === 'member') return { ok: false, reason: 'already-member', message: 'Você já participa desta comunidade.' };
-      const members = Array.isArray(current.members) ? current.members.slice() : [];
-      members.push({ id: profile.id, accountKey: profile.accountKey || profile.id, name: profile.name, email: profile.email, identityKeys: profile.identityKeys, role: 'member', source: 'public-discovery', joinedAt: new Date().toISOString(), addedBy: 'self' });
-      return { record: { ...current, members, updatedAt: new Date().toISOString() }, payload: { memberId: profile.id } };
-    });
-    if (operation.ok) return { ok: true, record: operation.record, alreadyMember: false };
-    if (operation.reason === 'already-member') return { ok: true, record: normalizeCommunityRecord(record), alreadyMember: true };
-    return { ok: false, message: operation.message || 'Não foi possível entrar na comunidade.' };
-  };
-
-  const renderDiscoverCommunities = () => {
-    const grid = page.querySelector('[data-community-grid]');
-    if (!grid) return;
-
-    const profile = getCurrentUserProfile();
-    const discoverable = readLocalCommunities().map(normalizeCommunityRecord).filter((record) => (
-      record.visibility !== 'hidden'
-      && (isPublicCommunity(record) || isRequestablePrivateCommunity(record))
-      && getCommunityRelationship(record, profile) === 'visitor'
-    ));
-
-    grid.innerHTML = discoverable.map((record) => {
-      const isPublic = isPublicCommunity(record);
-      const currentRequest = getCurrentUserJoinRequest(record, profile);
-      const isPending = currentRequest?.status === 'pending';
-      const description = String(record.description || '').trim()
-        || (isPublic ? 'Comunidade pública aberta para novos participantes.' : 'Comunidade privada com entrada sujeita à aprovação.');
-      const coverMarkup = record.coverDataUrl
-        ? `<img alt="" loading="lazy" src="${escapeCommunityHtml(record.coverDataUrl)}"/>`
-        : '';
-      const requiresApproval = record.entryMode === 'approval';
-      const actionMarkup = isPublic && !requiresApproval
-        ? '<button class="community-card__action doke-btn doke-btn--primary" data-community-public-join type="button">Participar</button>'
-        : `<button class="community-card__action doke-btn doke-btn--ghost${isPending ? ' community-card__action--pending' : ''}" data-community-request type="button"${isPending ? ' disabled' : ''}>${isPending ? 'Solicitação pendente' : 'Solicitar entrada'}</button>`;
-      return `
-        <article class="community-card community-discover-card doke-card doke-community-card" data-community-discover-card data-community-card data-community-id="${escapeCommunityHtml(record.id)}" data-title="${escapeCommunityHtml(record.title)}" data-category="${categoryFilterFromRecord(record)}" data-community-questions='${JSON.stringify(record.joinQuestions || []).replace(/'/g, "&#39;")}'>
-          <div class="community-card__cover">
-            ${coverMarkup}
-            <span class="community-card__cover-badge">${escapeCommunityHtml(categoryLabelFromRecord(record))}</span>
-          </div>
-          <div class="community-card__body">
-            <div class="community-card__head">
-              <h2>${escapeCommunityHtml(record.title)}</h2>
-            </div>
-            <p>${escapeCommunityHtml(description)}</p>
-            <div class="community-card__meta"><span>${isPublic ? 'Comunidade pública' : 'Comunidade privada'}</span></div>
-            ${actionMarkup}
-          </div>
-        </article>
-      `;
-    }).join('');
-
-    refreshDiscoveryCardCollections();
-  };
-
-  const renderLocalCommunities = () => {
-    cleanupExpiredCommunityBans();
-    const continueList = page.querySelector('[data-community-continue-list]');
-    const localSection = page.querySelector('[data-community-local-section]');
-    if (!continueList) return;
-    const currentProfile = getCurrentUserProfile();
-    const localCommunities = readLocalCommunities().filter((record) => {
-      const relation = getCommunityRelationship(record, currentProfile);
-      return relation !== 'visitor';
-    });
-    if (localSection) localSection.hidden = localCommunities.length === 0;
-    continueList.querySelectorAll('[data-community-local-card]').forEach((item) => item.remove());
-    const existingIds = new Set();
-
-    localCommunities.forEach((record) => {
-      if (!record?.id || existingIds.has(record.id)) return;
-      existingIds.add(record.id);
-      const relationReport = getCommunityRelationReport(record, currentProfile);
-      const banState = getCommunityBanState(record, currentProfile);
-      const isOwner = relationReport.relation === 'owner';
-      const isBanned = banState.active;
-      const card = document.createElement('article');
-      card.className = 'community-continue-card doke-card doke-community-card';
-      card.dataset.category = record.category || 'local';
-      card.dataset.communityCard = '';
-      card.dataset.title = record.title;
-      card.dataset.communityId = record.id;
-      card.dataset.cardKind = 'community';
-      card.dataset.communityLocalCard = '';
-      card.dataset.communityQuestions = JSON.stringify(record.joinQuestions || []);
-      if (isBanned && banState.expiresAtMs) {
-        card.dataset.communityBanExpiresAt = String(banState.expiresAtMs);
-      }
-      if (isBanned && !banState.expiresAtMs) {
-        card.dataset.communityBanPermanent = 'true';
-      }
-      const coverMarkup = record.coverDataUrl
-        ? `<img alt="" loading="lazy" src="${escapeCommunityHtml(record.coverDataUrl)}"/>`
-        : '';
-      const activityLabel = isOwner
-        ? 'Criada por você'
-        : (isBanned ? 'Você foi banido' : 'Acesso liberado');
-      const metaPrimary = isBanned
-        ? 'Acesso bloqueado'
-        : (record.source === 'code' ? 'Entrou por código' : 'Comunidade local');
-      const metaSecondary = isBanned
-        ? `<span data-community-ban-countdown data-community-ban-expires-at="${escapeCommunityHtml(String(banState.expiresAtMs || ''))}" data-community-ban-permanent="${String(!banState.expiresAtMs)}">${escapeCommunityHtml(getCommunityBanCountdownLabel(banState.ban))}</span>`
-        : '<span class="community-online">online</span>';
-      const banDetailsMarkup = isBanned
-        ? `<div class="community-continue-card__ban-details"><span><strong>Motivo:</strong> ${escapeCommunityHtml(banState.ban?.reason || 'Não informado')}</span><span><strong>Aplicado por:</strong> ${escapeCommunityHtml(banState.ban?.bannedByName || 'Moderação')}</span></div>`
-        : '';
-      const actionMarkup = isBanned
-        ? `<button class="community-open-button doke-btn" type="button" disabled aria-disabled="true">Você foi banido</button>`
-        : '<button class="community-open-button doke-btn" data-community-enter type="button">Abrir</button>';
-      card.innerHTML = `
-        ${coverMarkup}
-        <div class="community-continue-card__content">
-          <span class="community-pill doke-chip">${categoryLabelFromRecord(record)}</span>
-          <h3>${escapeCommunityHtml(record.title)}</h3>
-          <span class="community-activity">${escapeCommunityHtml(activityLabel)}</span>
-          <div class="community-continue-card__meta"><span>${escapeCommunityHtml(metaPrimary)}</span>${metaSecondary}</div>
-          ${banDetailsMarkup}
-        </div>
-        ${actionMarkup}
-      `;
-      if (relationReport.relation === 'member') writeCommunityAccessDebug('listing-card-access-liberado', record, relationReport, { action: 'open' });
-      if (relationReport.relation === 'banned') writeCommunityAccessDebug('listing-card-banido', record, relationReport, { action: 'blocked', reason: 'banned' });
-      continueList.prepend(card);
-    });
-    ensureCommunityBanCountdown();
-  };
-
-  let isLeavingCommunitiesPage = false;
-
-  const openCommunityRoom = (context) => {
-    if (isLeavingCommunitiesPage) return;
-    const target = buildCommunityRoomUrl(context);
-    if (!target) return;
-
-    isLeavingCommunitiesPage = true;
-    window.Doke?.communityTransition?.begin('room', context);
-    saveSelectedCommunity(context);
-    page.setAttribute('aria-busy', 'true');
-
-    // Room entry is a full document navigation. Using the global transition
-    // helper here can re-fire auth-surface events before the destination loads,
-    // which clears and rebuilds the community collections and causes a flash.
-    window.location.assign(target);
-  };
-
-  const getCommunityRenderSignature = () => {
-    const profile = getCurrentUserProfile();
-    const records = readLocalCommunities().map(normalizeCommunityRecord).map((record) => ({
-      id: record.id,
-      title: record.title,
-      visibility: record.visibility,
-      relation: getCommunityRelationship(record, profile),
-      requests: Array.isArray(record.joinRequests) ? record.joinRequests.map((request) => [request.id, request.status, request.accountKey || request.userId].join(':')).join('|') : '',
-      members: Array.isArray(record.members) ? record.members.length : 0,
-      updatedAt: record.updatedAt || ''
-    }));
-    return JSON.stringify({
-      profile: profile.accountKey || profile.id || profile.email || '',
-      filter: currentFilter,
-      query: getSearchTerm(),
-      records
-    });
-  };
-
-  const renderCommunityCollections = (options = {}) => {
-    if (isLeavingCommunitiesPage) return;
-    const signature = getCommunityRenderSignature();
-    if (!options.force && page.dataset.communityHydrated === 'true' && signature === lastCommunityRenderSignature) {
-      applyFilters();
-      return;
-    }
-    lastCommunityRenderSignature = signature;
-    renderLocalCommunities();
-    renderDiscoverCommunities();
-    applyFilters();
-  };
-
-  setCommunityPageState('loading');
-  try {
-    renderCommunityCollections({ force: true });
-    page.dataset.communityHydrated = 'true';
-    setCommunityPageState('hydrated');
-  } catch (error) {
-    setCommunityPageState('error');
-    throw error;
-  }
-
-  const prefetchCommunityRoom = (target) => {
-    const button = target?.closest?.('[data-community-enter], [data-community-public-join]');
-    if (!button || !page.contains(button)) return;
-    const context = getCommunityContextFromButton(button);
-    const url = buildCommunityRoomUrl(context);
-    window.Doke?.communityTransition?.prefetch(url, [
-      'assets/css/pages/comunidade-interna-foundation.css',
-      'assets/js/pages/comunidade-interna.js'
-    ]);
-  };
-
-  page.addEventListener('pointerover', (event) => prefetchCommunityRoom(event.target), { passive: true });
-  page.addEventListener('focusin', (event) => prefetchCommunityRoom(event.target));
-  page.addEventListener('touchstart', (event) => prefetchCommunityRoom(event.target), { passive: true });
-
-  page.addEventListener('click', (event) => {
-    const enterButton = event.target.closest('[data-community-enter]');
-    if (enterButton && page.contains(enterButton)) {
-      openCommunityRoom(getCommunityContextFromButton(enterButton));
-      return;
-    }
-
-    const requestButton = event.target.closest('[data-community-request]');
-    if (requestButton && page.contains(requestButton)) {
-      openRequestModal(requestButton);
-      return;
-    }
-
-    const joinButton = event.target.closest('[data-community-public-join]');
-    if (!joinButton || !page.contains(joinButton)) return;
-    const context = getCommunityContextFromButton(joinButton);
-    const record = readLocalCommunities().find((item) => String(item?.id || '') === String(context.id));
-    const result = joinPublicCommunity(record);
-    if (!result.ok) return;
-    const joinedProfile = getCurrentUserProfile();
-    try {
-      window.sessionStorage?.setItem(`doke.community.welcome.v1:${result.record.id}:${joinedProfile.id}`, '1');
-    } catch (error) {
-      // Session storage is best effort only.
-    }
-    openCommunityRoom(result.record);
-  });
-
-
-  document.querySelectorAll('[data-community-request-close]').forEach((button) => {
-    button.addEventListener('click', closeRequestModal);
-  });
-
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Tab') {
-      const modal = getOpenActionModal();
-      if (!modal) return;
-      const focusables = getActionModalFocusables(modal);
-      if (!focusables.length) return;
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-      return;
-    }
-    if (event.key !== 'Escape') return;
-    if (requestModal && !requestModal.hidden) closeRequestModal();
-    closeActionModals();
-    closeCreateView();
-  });
-
-  if (requestForm) {
-    requestForm.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const submitButton = requestForm.querySelector('[type="submit"]');
-      if (submitButton) submitButton.disabled = true;
-      const result = await submitPrivateCommunityRequest(activeRequestCommunityId, {
-        relation: requestRole?.value || '',
-        message: requestMessage?.value || '',
-        answers: [...requestForm.querySelectorAll('[data-community-request-answer]')].map((field) => String(field.value || '').trim())
-      });
-      if (!result.ok) {
-        if (submitButton) submitButton.disabled = false;
-        setActionFormFeedback(requestForm, result.message || 'Não foi possível enviar a solicitação.', 'error');
-        return;
-      }
-      setActionFormFeedback(requestForm, 'Solicitação enviada. O administrador poderá aprovar ou recusar seu pedido.', 'success');
-      if (submitButton) {
-        submitButton.disabled = true;
-        submitButton.textContent = 'Solicitação enviada';
-      }
-      if (activeRequestButton) {
-        activeRequestButton.textContent = 'Solicitação pendente';
-        activeRequestButton.classList.remove('community-card__action--request');
-        activeRequestButton.classList.add('community-card__action--pending');
-        activeRequestButton.disabled = true;
-      }
-      window.setTimeout(() => {
-        closeRequestModal();
-        renderCommunityCollections();
-      }, 1400);
-    });
-  }
-
-  codeTriggers.forEach((trigger) => {
-    trigger.addEventListener('click', () => openActionModal(codeModal, trigger));
-  });
-
-  createTriggers.forEach((trigger) => {
-    trigger.addEventListener('click', () => openCreateView(trigger));
-  });
-
-  focusSearchTriggers.forEach((trigger) => {
+  [loadMoreButton].filter(Boolean).forEach((button) => button.addEventListener('click', () => {
+    button.disabled = true;
+    fetchListing({ append: true })
+      .catch(() => toast('Não foi possível carregar mais comunidades.'))
+      .finally(() => { button.disabled = false; });
+  }, { signal }));
+  page.querySelectorAll('[data-community-focus-search]').forEach((trigger) => {
     trigger.addEventListener('click', () => {
-      const target = searchInputs.find((input) => input.offsetParent !== null) || searchInputs[0];
-      if (!target) return;
-      target.focus();
-      target.select?.();
+      const target = discoverySearchInput || searchInputs[0];
+      target?.focus();
+      target?.select?.();
     });
   });
+  find('[data-community-mobile-search-toggle]')?.addEventListener('click', () => discoverySearchInput?.focus(), { signal });
 
-  document.querySelectorAll('[data-community-action-close]').forEach((button) => {
-    button.addEventListener('click', closeActionModals);
-  });
-
-  const setActionFormFeedback = (form, message, state = 'success') => {
-    const feedback = form.querySelector('[data-community-action-feedback]');
+  /* ---------- diálogos de criar e de entrar por código ---------- */
+  const modalTriggers = new Map();
+  const setFeedback = (form, message, kind = 'success') => {
+    const feedback = form?.querySelector('[data-community-action-feedback]');
     if (!feedback) return;
     feedback.textContent = message;
-    feedback.dataset.state = state;
-    feedback.hidden = false;
+    feedback.dataset.state = kind;
+    feedback.hidden = !message;
   };
-
-  const clearCommunityAccessRoute = () => {
-    const url = new URL(window.location.href);
-    ['communityAccess', 'community', 'title', 'reason'].forEach((key) => url.searchParams.delete(key));
-    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+  const setTriggersExpanded = (modal, expanded) => {
+    if (!modal?.id) return;
+    document.querySelectorAll(`[aria-controls="${modal.id}"]`).forEach((trigger) => trigger.setAttribute('aria-expanded', String(expanded)));
   };
-
-  const setCommunityAccessFeedback = (message, state = 'error') => {
-    if (!codeFeedback) return;
-    codeFeedback.textContent = message;
-    codeFeedback.dataset.state = state;
+  const openDialog = (modal, trigger = null) => {
+    if (!modal || modal.open || entryDialogs.some((dialog) => dialog.open)) return;
+    modalTriggers.set(modal, trigger);
+    setFeedback(modal.querySelector('form'), '');
+    modal.querySelector('form')?.reset();
+    modal.querySelectorAll('[aria-invalid]').forEach((field) => field.removeAttribute('aria-invalid'));
+    modal.showModal();
+    document.body.classList.add('doke-system-dialog-open');
+    setTriggersExpanded(modal, true);
+    modal.querySelector('[autofocus]')?.focus();
   };
-
-  const findRenderedCommunityCard = (communityId) => [...page.querySelectorAll('[data-community-card]')]
-    .find((card) => String(card.dataset.communityId || '') === String(communityId || '')) || null;
-
-  const handleCommunityAccessRoute = () => {
-    const params = new URLSearchParams(window.location.search || '');
-    const action = String(params.get('communityAccess') || '').trim();
-    if (!action) return;
-
-    const communityId = String(params.get('community') || '').trim();
-    const record = readLocalCommunities().map(normalizeCommunityRecord)
-      .find((item) => String(item.id || '') === communityId) || null;
-    const card = findRenderedCommunityCard(communityId);
-
-    if (action === 'deleted' || isCommunityTombstoned(communityId)) {
-      setCommunityAccessFeedback('Esta comunidade foi excluída e não está mais disponível.', 'error');
-      codeInput?.focus?.();
-      clearCommunityAccessRoute();
-      return;
-    }
-
-    if (action === 'missing' || !record) {
-      setCommunityAccessFeedback('Esta comunidade não existe ou não está mais disponível.', 'error');
-      codeInput?.focus?.();
-      clearCommunityAccessRoute();
-      return;
-    }
-
-    const relationReport = getCommunityRelationReport(record);
-    const relationship = relationReport.relation;
-    if (relationship === 'banned') {
-      setCommunityAccessFeedback(getCommunityBanMessage(relationReport.matchedBan), 'error');
-      card?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
-      card?.querySelector('[data-community-ban-countdown]')?.focus?.();
-      clearCommunityAccessRoute();
-      return;
-    }
-    if (relationship === 'owner' || relationship === 'member') {
-      // Never reopen the room automatically after an access redirect. If the
-      // room and listing temporarily disagree about identity, automatic reopen
-      // creates an infinite sala/listagem redirect cycle. Keep the user on the
-      // stable listing and require an explicit click on Abrir after the state is
-      // visible and settled.
-      clearCommunityAccessRoute();
-      setCommunityAccessFeedback('A comunidade está disponível. Clique em Abrir para tentar novamente.', 'success');
-      card?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
-      card?.querySelector('[data-community-enter]')?.focus?.();
-      return;
-    }
-
-    if (action === 'join') {
-      const button = card?.querySelector('[data-community-public-join]');
-      setCommunityAccessFeedback('Participe da comunidade pública para acessar a sala.', 'error');
-      card?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
-      button?.focus?.();
-      clearCommunityAccessRoute();
-      return;
-    }
-
-    if (action === 'request') {
-      const button = card?.querySelector('[data-community-request]');
-      if (button && !button.disabled) openRequestModal(button);
-      else setCommunityAccessFeedback('Envie uma solicitação de entrada para acessar esta comunidade.', 'error');
-      clearCommunityAccessRoute();
-      return;
-    }
-
-    if (action === 'pending') {
-      setCommunityAccessFeedback('Sua solicitação ainda está aguardando análise. O acesso será liberado após a aprovação.', 'error');
-      card?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
-      clearCommunityAccessRoute();
-      return;
-    }
-
-    if (action === 'left') {
-      setCommunityAccessFeedback('Você saiu da comunidade. As mensagens anteriores foram preservadas e o acesso pode ser solicitado novamente conforme a privacidade.', 'success');
-      card?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
-      clearCommunityAccessRoute();
-      return;
-    }
-
-    if (action === 'invite') {
-      openActionModal(codeModal, codeTriggers[0] || null);
-      const modalFeedback = codeModal?.querySelector('[data-community-action-feedback]');
-      if (modalFeedback) {
-        modalFeedback.textContent = 'Esta comunidade só pode ser acessada com um código de convite válido.';
-        modalFeedback.dataset.state = 'error';
-        modalFeedback.hidden = false;
+  entryDialogs.forEach((modal) => {
+    const busy = () => modal.querySelector('form')?.hasAttribute('data-community-submitting');
+    modal.addEventListener('cancel', (event) => { if (busy()) event.preventDefault(); });
+    modal.querySelectorAll('[data-community-action-close]').forEach((button) => {
+      button.addEventListener('click', () => { if (!busy()) modal.close(); });
+    });
+    let startedOnBackdrop = false;
+    modal.addEventListener('pointerdown', (event) => { startedOnBackdrop = event.target === modal; });
+    modal.addEventListener('click', (event) => {
+      if (startedOnBackdrop && event.target === modal && !busy()) modal.close();
+      startedOnBackdrop = false;
+    });
+    modal.addEventListener('close', () => {
+      setTriggersExpanded(modal, false);
+      const opener = modalTriggers.get(modal);
+      modalTriggers.delete(modal);
+      if (!entryDialogs.some((dialog) => dialog.open)) {
+        if (!document.querySelector('.doke-system-dialog:not(dialog):not([hidden])')) document.body.classList.remove('doke-system-dialog-open');
+        if (isCurrent() && opener?.isConnected) opener.focus({ preventScroll: true });
       }
-      clearCommunityAccessRoute();
-      return;
-    }
+    });
+  });
+  document.querySelectorAll('[data-community-code-trigger]').forEach((trigger) => trigger.addEventListener('click', () => openDialog(codeModal, trigger)));
+  document.querySelectorAll('[data-community-create]').forEach((trigger) => trigger.addEventListener('click', () => openDialog(createView, trigger)));
+  document.addEventListener('doke:mobile-shell-action', (event) => {
+    if (!isCurrent()) return;
+    if (event.detail?.action === 'community-code') openDialog(codeModal, event.detail.trigger);
+    if (event.detail?.action === 'community-create') openDialog(createView, event.detail.trigger);
+  }, { signal });
+  const closeDialogs = () => entryDialogs.forEach((dialog) => { if (dialog.open) dialog.close(); });
+  document.addEventListener('doke:route-leaving', closeDialogs, { signal });
+  window.addEventListener('pagehide', closeDialogs, { signal });
 
-    setCommunityAccessFeedback('Você ainda não tem acesso a esta comunidade.', 'error');
-    clearCommunityAccessRoute();
-  };
-
-  const validateRequiredField = (field, message) => {
-    if (!field || field.value.trim()) return true;
-    field.focus();
-    field.setAttribute('aria-invalid', 'true');
-    const form = field.closest('form');
-    if (form) setActionFormFeedback(form, message, 'error');
+  // Sem sessão não há o que criar nem em que entrar: o servidor também recusa, aqui só explicamos.
+  const requireViewer = (form) => {
+    if (state.viewer) return true;
+    window.DokeDialog?.askLogin('Entre na sua conta para participar de comunidades.');
     return false;
   };
 
-  function escapeCommunityHtml(value) {
-    return String(value || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
+  const submitting = async (form, pendingMessage, operation) => {
+    if (form.hasAttribute('data-community-submitting')) return;
+    form.dataset.communitySubmitting = '';
+    const submit = form.querySelector('[type="submit"]');
+    submit.disabled = true;
+    setFeedback(form, pendingMessage, 'loading');
+    try {
+      await operation();
+    } catch (error) {
+      console.warn('[DokeCommunity]', error);
+      setFeedback(form, friendlyError(error), 'error');
+    } finally {
+      delete form.dataset.communitySubmitting;
+      submit.disabled = false;
+    }
+  };
+
+  function friendlyError(error) {
+    const text = `${error?.message || ''} ${error?.code || ''}`;
+    if (/DOKE_COMMUNITY_ROLE_LIMIT/.test(text)) return 'Cada comunidade pode ter até 10 cargos.';
+    if (/DOKE_COMMUNITY_ROLE_EXISTS/.test(text)) return 'Já existe um cargo com esse nome.';
+    if (/DOKE_COMMUNITY_INVALID_ROLE_DATA/.test(text)) return 'O nome do cargo precisa ter de 2 a 24 letras.';
+    if (/DOKE_COMMUNITY_INVALID_EVENT/.test(text)) return 'Informe um título de 3 a 80 letras e uma data que ainda vai acontecer.';
+    if (/DOKE_COMMUNITY_EVENT_LIMIT/.test(text)) return 'A comunidade já tem 30 eventos marcados.';
+    if (/DOKE_COMMUNITY_EVENT_GONE/.test(text)) return 'Esse evento não está mais disponível.';
+    if (/DOKE_COMMUNITY_BLOCKED_LINK/.test(text)) return 'Esta comunidade não aceita links.';
+    if (/DOKE_COMMUNITY_BLOCKED_WORD/.test(text)) return 'Seu texto tem uma palavra que esta comunidade não aceita.';
+    if (/DOKE_COMMUNITY_INVALID_FILTER/.test(text)) return 'Cada palavra precisa ter de 2 a 40 letras, e a lista vai até 50.';
+    if (/DOKE_COMMUNITY_INVALID_POLL/.test(text)) return 'A enquete precisa de 2 a 4 opções diferentes, com até 60 letras cada.';
+    if (/DOKE_COMMUNITY_POLL_LOCKED/.test(text)) return 'Essa enquete já tem votos, então a pergunta não muda mais.';
+    if (/DOKE_COMMUNITY_CHANNEL_LIMIT/.test(text)) return 'Cada comunidade pode ter até 10 canais.';
+    if (/DOKE_COMMUNITY_CHANNEL_EXISTS/.test(text)) return 'Já existe um canal com esse nome.';
+    if (/DOKE_COMMUNITY_CHANNEL_READ_ONLY/.test(text)) return 'Este canal é só leitura. Só quem cuida da comunidade publica nele.';
+    if (/DOKE_COMMUNITY_INVALID_CHANNEL/.test(text)) return 'O nome do canal precisa ter de 2 a 30 letras.';
+    if (/DOKE_COMMUNITY_CODE_INVALID|P0002/.test(text)) return 'Não encontramos uma comunidade com esse código.';
+    if (/DOKE_COMMUNITY_LIMIT|54000/.test(text)) return 'Você já criou 5 comunidades. Esse é o limite por enquanto.';
+    if (/DOKE_COMMUNITY_INVALID_NAME/.test(text)) return 'O nome precisa ter entre 3 e 60 caracteres.';
+    if (/DOKE_COMMUNITY_INVALID_COVER|maximum allowed size|mime type|payload too large/i.test(text)) return 'Essa imagem não pode ser a capa. Use JPG, PNG ou WebP de até 5 MB.';
+    if (/DOKE_COMMUNITY_ALREADY_REPORTED/.test(text)) return 'Você já denunciou essa publicação. Estamos analisando.';
+    if (/DOKE_COMMUNITY_INVALID_COMMENT/.test(text)) return 'O comentário precisa ter entre 1 e 500 caracteres.';
+    if (/DOKE_COMMUNITY_INVALID_REASON/.test(text)) return 'Conte o motivo em pelo menos 5 letras.';
+    if (/DOKE_COMMUNITY_INVALID_RULES/.test(text)) return 'As regras precisam de título de 3 a 80 letras, texto de até 500 e no máximo 15 regras.';
+    if (/DOKE_COMMUNITY_BANNED/.test(text)) return 'Você foi banido desta comunidade.';
+    if (/DOKE_COMMUNITY_EDIT_NOT_ALLOWED/.test(text)) return 'Você não pode mais editar essa publicação.';
+    if (/DOKE_COMMUNITY_INVALID_IMAGE/.test(text)) return 'Use uma imagem JPG, PNG ou WebP de até 5 MB.';
+    if (/DOKE_COMMUNITY_COMMENT_GONE/.test(text)) return 'Esse comentário foi apagado. Atualize a conversa.';
+    if (/DOKE_COMMUNITY_INVALID_TARGET|DOKE_COMMUNITY_INVALID_ROLE/.test(text)) return 'Essa ação não vale para essa pessoa.';
+    if (/DOKE_AUTH_REQUIRED|DOKE_COMMUNITY_NOT_ALLOWED|42501|28000/.test(text)) return 'Entre na sua conta para fazer isso.';
+    return 'Não foi possível concluir. Tente novamente.';
   }
 
-  const readLocalConversations = () => {
-    const keys = ['doke.conversations.local.v1', 'doke.messages.local.v1'];
-    for (const key of keys) {
-      try {
-        const parsed = JSON.parse(window.localStorage?.getItem(key) || '[]');
-        if (Array.isArray(parsed) && parsed.length) return parsed;
-      } catch (error) {
-        // Ignore malformed local mock data and fall back to static suggestions.
-      }
+  // Quem acaba de entrar recebe as boas-vindas e, se houver, lê as regras uma vez. Sem carregar, elas seguem no painel.
+  async function welcomeOnEntry(communityId) {
+    const [rows, message] = await Promise.all([repository.rules(communityId).catch(() => []), repository.welcome(communityId).catch(() => '')]);
+    if (state.room?.id !== communityId) return;
+    const name = state.room.name;
+    await window.DokeDialog?.alert(message || 'Que bom ter você aqui.', { title: `Bem-vindo à comunidade ${name}`, confirmText: rows?.length ? 'Ver regras' : 'Entendi' });
+    if (!rows?.length || state.room?.id !== communityId) return;
+    const text = rows.map((rule, index) => `${index + 1}. ${rule.title}${rule.body ? `\n${rule.body}` : ''}`).join('\n\n');
+    await window.DokeDialog?.alert(text, { title: `Regras de ${name}` });
+  }
+
+  // Quem abre um link de convite vê o código já preenchido e decide se entra. Guardado na aba para sobreviver ao login.
+  const INVITE_KEY = 'kontrat:community-invite';
+  function forgetInvite() { window.sessionStorage.removeItem(INVITE_KEY); }
+  function openInvite() {
+    const fromLink = window.location.hash.match(/^#convite=([A-Za-z0-9-]{4,32})$/);
+    if (fromLink) {
+      window.sessionStorage.setItem(INVITE_KEY, fromLink[1]);
+      window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}`);
     }
-    return [];
-  };
+    const code = window.sessionStorage.getItem(INVITE_KEY);
+    if (!code || !codeForm) return;
+    openDialog(codeModal, null);
+    codeForm.elements.communityCode.value = code;
+  }
+  // Fechar já logado é recusar o convite; sem login, ele espera a pessoa entrar.
+  codeModal?.addEventListener('close', () => { if (state.viewer) forgetInvite(); });
 
-  const getMessageContactCandidates = () => {
-    if (Array.isArray(cachedCreateMemberCandidates)) return cachedCreateMemberCandidates;
-    const currentUser = getCurrentUserProfile();
-    const map = new Map();
-    const addCandidate = (candidate) => {
-      const name = String(candidate?.name || '').trim();
-      if (!name || name.toLowerCase() === currentUser.name.toLowerCase()) return;
-      const id = String(candidate?.id || slugifyCommunity(name)).trim() || slugifyCommunity(name);
-      if (map.has(id)) return;
-      map.set(id, {
-        id,
-        name,
-        role: candidate?.role || 'member',
-        subtitle: candidate?.subtitle || candidate?.source || 'Conversa recente',
-        source: candidate?.source || 'messages'
-      });
-    };
-
-    readLocalConversations().forEach((conversation) => {
-      const peerName = conversation.peerName || conversation.name || conversation.clientName || conversation.professionalName || conversation.providerName;
-      const peerId = conversation.peerId || conversation.clientId || conversation.professionalId || conversation.providerId;
-      addCandidate({
-        id: peerId || slugifyCommunity(peerName),
-        name: peerName,
-        role: conversation.peerRole || 'member',
-        subtitle: conversation.order?.title || conversation.serviceTitle || conversation.lastMessage || 'Conversa recente'
-      });
-    });
-
-    cachedCreateMemberCandidates = [...map.values()].slice(0, 8);
-    return cachedCreateMemberCandidates;
-  };
-
-  const getCommunityInvites = (record) => {
-    const normalized = normalizeCommunityRecord(record || {});
-    const invites = Array.isArray(normalized.invites) ? normalized.invites.slice() : [];
-    if (normalized.invite && !invites.some((item) => item.code === normalized.invite.code)) invites.unshift(normalized.invite);
-    return invites.filter((invite) => invite && invite.code);
-  };
-
-  const getCommunityInvite = (record, code = '') => {
-    const normalizedCode = normalizeInviteCode(code);
-    const invites = getCommunityInvites(record);
-    if (normalizedCode) return invites.find((invite) => invite.code === normalizedCode) || null;
-    return invites.find((invite) => invite.active !== false && !isInviteExpired(invite) && !(invite.maxUses > 0 && invite.uses >= invite.maxUses)) || null;
-  };
-
-  const isInviteExpired = (invite) => {
-    if (!invite?.expiresAt) return false;
-    const expiresAt = Date.parse(invite.expiresAt);
-    return Number.isFinite(expiresAt) && expiresAt <= Date.now();
-  };
-
-  const joinCommunityByInvite = (record, invite) => {
-    const profile = getCurrentUserProfile();
-    const members = Array.isArray(record.members) ? record.members.slice() : [];
-    const profileName = String(profile.name || '').trim().toLowerCase();
-    const exists = members.some((member) => String(member?.id || '') === String(profile.id)
-      || String(member?.name || '').trim().toLowerCase() === profileName);
-
-    if (!exists) {
-      members.push({
-        id: profile.id,
-        accountKey: profile.accountKey || profile.id,
-        name: profile.name,
-        email: profile.email,
-        identityKeys: profile.identityKeys,
-        role: String(invite && invite.autoRoleId || 'member'),
-        roleIds: invite && invite.autoRoleId ? ['member', String(invite.autoRoleId)] : ['member'],
-        source: 'invite',
-        joinedAt: new Date().toISOString(),
-        addedBy: 'invite'
-      });
-    }
-
-    const communities = readLocalCommunities();
-    const index = communities.findIndex((item) => String(item?.id || '') === String(record.id));
-    const saved = {
-      ...record,
-      members,
-      source: record.source || 'invite',
-      joinedAt: record.joinedAt || new Date().toISOString(),
-      updatedAt: new Date().toISOString()
-    };
-    if (index >= 0) communities[index] = saved;
-    else communities.unshift(saved);
-    writeLocalCommunities(communities);
-    return { record: saved, alreadyMember: exists };
-  };
-
-  const resolveInviteEntry = (rawCode) => {
-    const code = normalizeInviteCode(rawCode);
-    if (!code) return { ok: false, code, message: 'Digite um código válido.' };
-
-    const record = readLocalCommunities().find((community) => Boolean(getCommunityInvite(community, code)));
-    if (!record) return { ok: false, code, message: 'Convite não encontrado ou revogado.' };
-
-    const invite = getCommunityInvite(record, code);
-    if (!invite || invite.active === false) return { ok: false, code, message: 'Este convite foi desativado.' };
-    if (isInviteExpired(invite)) return { ok: false, code, message: 'Este convite expirou. Solicite um novo código.' };
-    if (invite.maxUses > 0 && invite.uses >= invite.maxUses) return { ok: false, code, message: 'Este convite atingiu o limite de usos.' };
-    const banState = getCommunityBanState(record, getCurrentUserProfile());
-    if (banState.active) {
-      return { ok: false, code, message: getCommunityBanMessage(banState.ban) };
-    }
-
-    const requiresApproval = invite.requireApproval || normalizeCommunityRecord(record).entryMode === 'approval';
-    if (requiresApproval) {
-      const requestResult = submitPrivateCommunityRequest(record.id, {
-        relation: 'convidado',
-        message: 'Entrada solicitada com convite ' + code,
-        inviteCode: code,
-        answers: []
-      });
-      return { ok: false, pending: true, code, message: 'Convite validado. Sua entrada foi enviada para aprovação.' };
-    }
-
-    const result = joinCommunityByInvite(record, invite);
-    const communities = readLocalCommunities();
-    const index = communities.findIndex((item) => String(item?.id || '') === String(record.id));
-    if (index >= 0) {
-      const updated = normalizeCommunityRecord(communities[index]);
-      updated.invites = getCommunityInvites(updated).map((item) => item.code === code ? { ...item, uses: Number(item.uses || 0) + (result.alreadyMember ? 0 : 1) } : item);
-      if (updated.invite && updated.invite.code === code) updated.invite = updated.invites.find((item) => item.code === code) || updated.invite;
-      communities[index] = updated;
-      writeLocalCommunities(communities);
-      result.record = updated;
-    }
-    return {
-      ok: true,
-      code,
-      record: result.record,
-      message: result.alreadyMember
-        ? 'Você já participa desta comunidade. Abrindo...'
-        : 'Entrada confirmada. Abrindo comunidade...'
-    };
-  };
-
-  const getCreateFormParts = () => {
-    if (!createForm) return {};
-    return {
-      steps: [...createForm.querySelectorAll('[data-community-create-step]')],
-      progress: [...createForm.querySelectorAll('[data-community-create-progress]')],
-      prevButton: createForm.querySelector('[data-community-create-prev]'),
-      nextButton: createForm.querySelector('[data-community-create-next]'),
-      submitButton: createForm.querySelector('[data-community-create-submit]'),
-      cancelButtons: [...createForm.querySelectorAll('[data-community-create-cancel]')],
-      memberSearch: createForm.querySelector('[data-community-member-search]'),
-      memberList: createForm.querySelector('[data-community-member-list]'),
-      memberEmpty: createForm.querySelector('[data-community-member-empty]'),
-      reviewName: createForm.querySelector('[data-community-review-name]'),
-      reviewType: createForm.querySelector('[data-community-review-type]'),
-      reviewMembers: createForm.querySelector('[data-community-review-members]'),
-      reviewRules: createForm.querySelector('[data-community-review-rules]'),
-      stepLabel: createForm.querySelector('[data-community-create-step-label]'),
-      stepTitle: createForm.querySelector('[data-community-create-step-title]'),
-      progressFill: createForm.querySelector('[data-community-create-fill]'),
-      coverInput: createForm.querySelector('[data-community-cover-input]'),
-      coverPreview: createForm.querySelector('[data-community-cover-preview]'),
-      coverRemove: createForm.querySelector('[data-community-cover-remove]'),
-      reviewCover: createForm.querySelector('[data-community-review-cover]')
-    };
-  };
-
-  const COMMUNITY_COVER_MAX_WIDTH = 1600;
-  const COMMUNITY_COVER_MAX_HEIGHT = 900;
-  const COMMUNITY_COVER_MAX_BYTES = 1.5 * 1024 * 1024;
-
-  const prepareCommunityCover = (file) => new Promise((resolve, reject) => {
-    if (!file || !file.type?.startsWith('image/')) {
-      reject(new Error('invalid-image'));
+  codeForm?.addEventListener('input', (event) => {
+    event.target.removeAttribute('aria-invalid');
+    setFeedback(codeForm, '');
+  });
+  codeForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!requireViewer(codeForm)) return;
+    const field = codeForm.elements.communityCode;
+    const code = field.value.trim();
+    if (code.length < 4) {
+      field.setAttribute('aria-invalid', 'true');
+      setFeedback(codeForm, 'Digite o código de convite.', 'error');
+      field.focus();
       return;
     }
-    const reader = new FileReader();
-    reader.addEventListener('error', () => reject(new Error('read-failed')));
-    reader.addEventListener('load', () => {
-      const image = new Image();
-      image.addEventListener('error', () => reject(new Error('decode-failed')));
-      image.addEventListener('load', () => {
-        const scale = Math.min(1, COMMUNITY_COVER_MAX_WIDTH / image.naturalWidth, COMMUNITY_COVER_MAX_HEIGHT / image.naturalHeight);
-        const width = Math.max(1, Math.round(image.naturalWidth * scale));
-        const height = Math.max(1, Math.round(image.naturalHeight * scale));
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const context = canvas.getContext('2d');
-        if (!context) {
-          reject(new Error('canvas-unavailable'));
-          return;
-        }
-        context.drawImage(image, 0, 0, width, height);
-        let quality = 0.86;
-        let dataUrl = canvas.toDataURL('image/jpeg', quality);
-        while (dataUrl.length * 0.75 > COMMUNITY_COVER_MAX_BYTES && quality > 0.55) {
-          quality -= 0.08;
-          dataUrl = canvas.toDataURL('image/jpeg', quality);
-        }
-        resolve({
-          name: String(file.name || 'capa-da-comunidade').replace(/\.[^.]+$/, '') + '.jpg',
-          type: 'image/jpeg',
-          dataUrl,
-          width,
-          height
-        });
-      });
-      image.src = String(reader.result || '');
-    });
-    reader.readAsDataURL(file);
-  });
-
-  const renderCreateCoverPreview = () => {
-    const parts = getCreateFormParts();
-    const hasCover = Boolean(createCoverState.dataUrl);
-    const previewMarkup = hasCover
-      ? `<img alt="" src="${escapeCommunityHtml(createCoverState.dataUrl)}"/><span>${escapeCommunityHtml(createCoverState.name || 'Capa anexada')}</span>`
-      : '<span>Sem capa anexada</span>';
-
-    [parts.coverPreview, parts.reviewCover].forEach((preview) => {
-      if (!preview) return;
-      preview.classList.toggle('has-cover', hasCover);
-      preview.innerHTML = previewMarkup;
-    });
-
-    if (parts.coverRemove) parts.coverRemove.hidden = !hasCover;
-  };
-
-  const ensureCreateCoverControls = () => {
-    if (!createForm || createForm.querySelector('[data-community-cover-field]')) return;
-    const detailsStep = createForm.querySelector('[data-community-create-step="details"]');
-    const descriptionField = detailsStep?.querySelector('#community-action-description-input')?.closest('.doke-modal-field, .doke-action-modal__field');
-    if (!detailsStep || !descriptionField) return;
-
-    const field = document.createElement('div');
-    field.className = 'community-create-cover-upload doke-action-modal__field doke-modal-field';
-    field.dataset.communityCoverField = '';
-    field.innerHTML = `
-      <span>Capa da comunidade</span>
-      <div class="community-create-cover-upload__controls">
-        <input class="sr-only" id="community-action-cover-input" data-community-cover-input type="file" accept="image/*" />
-        <label class="community-create-cover-upload__button doke-btn doke-btn--ghost" for="community-action-cover-input">Anexar capa</label>
-        <button class="community-create-cover-upload__remove doke-btn doke-btn--ghost" data-community-cover-remove type="button" hidden>Remover</button>
-      </div>
-      <div class="community-create-cover-preview" data-community-cover-preview><span>Sem capa anexada</span></div>
-    `;
-    descriptionField.insertAdjacentElement('afterend', field);
-
-    const reviewCover = createForm.querySelector('.community-action-cover > div');
-    if (reviewCover) reviewCover.dataset.communityReviewCover = '';
-
-    const parts = getCreateFormParts();
-    parts.coverInput?.addEventListener('change', () => {
-      const file = parts.coverInput?.files?.[0];
-      if (!file) return;
-      if (!file.type || !file.type.startsWith('image/')) {
-        createCoverState = { name: '', type: '', dataUrl: '' };
-        if (parts.coverInput) parts.coverInput.value = '';
-        renderCreateCoverPreview();
-        setActionFormFeedback(createForm, 'Escolha uma imagem para usar como capa.', 'error');
-        return;
-      }
-
-      prepareCommunityCover(file).then((prepared) => {
-        createCoverState = prepared;
-        renderCreateCoverPreview();
-        setActionFormFeedback(createForm, 'Capa otimizada e anexada.', 'success');
-      }).catch(() => {
-        createCoverState = { name: '', type: '', dataUrl: '' };
-        if (parts.coverInput) parts.coverInput.value = '';
-        renderCreateCoverPreview();
-        setActionFormFeedback(createForm, 'Não foi possível processar a capa. Tente outra imagem.', 'error');
-      });
-    });
-
-    parts.coverRemove?.addEventListener('click', () => {
-      createCoverState = { name: '', type: '', dataUrl: '' };
-      if (parts.coverInput) parts.coverInput.value = '';
-      renderCreateCoverPreview();
-    });
-
-    renderCreateCoverPreview();
-  };
-
-  const scheduleCreateMemberRender = () => {
-    window.clearTimeout(memberSearchRenderTimer);
-    memberSearchRenderTimer = window.setTimeout(renderCreateMemberCandidates, 120);
-  };
-
-  const updateCreateReview = () => {
-    const parts = getCreateFormParts();
-    const name = createForm?.querySelector('input[name="communityName"]')?.value.trim() || 'Comunidade Doke';
-    const type = createForm?.querySelector('select[name="communityType"]')?.value || 'Condomínio';
-    const selectedCount = selectedCreateMemberIds.size;
-    const rules = normalizeCommunityRules(createForm?.querySelector('textarea[name="communityRules"]')?.value || '');
-    if (parts.reviewName) parts.reviewName.textContent = name;
-    if (parts.reviewType) parts.reviewType.textContent = type;
-    if (parts.reviewMembers) parts.reviewMembers.textContent = selectedCount ? `Você + ${selectedCount}` : 'Você';
-    if (parts.reviewRules) parts.reviewRules.textContent = rules.length ? `${rules.length} ${rules.length === 1 ? 'regra' : 'regras'}` : 'Nenhuma regra adicionada';
-    renderCreateCoverPreview();
-  };
-
-  const setCreateWizardStep = (stepKey, { focus = true } = {}) => {
-    if (!createForm) return;
-    const nextIndex = Math.max(0, createStepKeys.indexOf(stepKey));
-    createStepIndex = nextIndex >= 0 ? nextIndex : 0;
-    const activeKey = createStepKeys[createStepIndex];
-    createForm.dataset.communityCreateCurrentStep = activeKey;
-    const parts = getCreateFormParts();
-    const stepNumber = createStepIndex + 1;
-    if (parts.stepLabel) parts.stepLabel.textContent = `Etapa ${stepNumber} de ${createStepKeys.length}`;
-    if (parts.stepTitle) parts.stepTitle.textContent = createStepLabels[activeKey] || 'Nova comunidade';
-    if (parts.progressFill) parts.progressFill.dataset.communityCreateValue = String(Math.round((stepNumber / createStepKeys.length) * 100));
-
-    parts.steps?.forEach((step) => {
-      const isActive = step.dataset.communityCreateStep === activeKey;
-      step.hidden = !isActive;
-      step.classList.toggle('is-active', isActive);
-    });
-
-    parts.progress?.forEach((item) => {
-      const isActive = item.dataset.communityCreateProgress === activeKey;
-      item.classList.toggle('is-active', isActive);
-      item.classList.toggle('is-complete', createStepKeys.indexOf(item.dataset.communityCreateProgress) < createStepIndex);
-    });
-
-    const setActionVisibility = (button, visible) => {
-      if (!button) return;
-      button.hidden = !visible;
-      button.disabled = !visible;
-      button.setAttribute('aria-hidden', visible ? 'false' : 'true');
-    };
-
-    const isFirstStep = createStepIndex === 0;
-    const isLastStep = createStepIndex === createStepKeys.length - 1;
-    parts.cancelButtons?.forEach((button) => setActionVisibility(button, isFirstStep));
-    setActionVisibility(parts.prevButton, !isFirstStep);
-    setActionVisibility(parts.nextButton, !isLastStep);
-    setActionVisibility(parts.submitButton, isLastStep);
-    updateCreateReview();
-
-    if (focus) {
-      window.setTimeout(() => {
-        const activeStep = parts.steps?.find((step) => step.dataset.communityCreateStep === activeKey);
-        activeStep?.querySelector('input, select, textarea, button')?.focus?.();
-      }, 40);
-    }
-  };
-
-  const renderCreateMemberCandidates = () => {
-    const parts = getCreateFormParts();
-    if (!parts.memberList) return;
-    const query = String(parts.memberSearch?.value || '').trim().toLowerCase();
-    const candidates = getMessageContactCandidates().filter((candidate) => {
-      const label = `${candidate.name} ${candidate.subtitle || ''}`.toLowerCase();
-      return !query || label.includes(query);
-    });
-
-    parts.memberList.innerHTML = candidates.map((candidate) => {
-      const checked = selectedCreateMemberIds.has(candidate.id) ? ' checked' : '';
-      return `
-        <label class="community-create-member">
-          <input type="checkbox" name="communityMembers" value="${escapeCommunityHtml(candidate.id)}" data-community-member-option${checked} />
-          <span class="community-create-member__avatar">${escapeCommunityHtml(candidate.name.slice(0, 2).toUpperCase())}</span>
-          <span class="community-create-member__copy"><strong>${escapeCommunityHtml(candidate.name)}</strong><small>${escapeCommunityHtml(candidate.subtitle)}</small></span>
-        </label>
-      `;
-    }).join('');
-
-    if (parts.memberEmpty) parts.memberEmpty.hidden = candidates.length > 0;
-    updateCreateReview();
-  };
-
-  const getSelectedCreateMembers = () => {
-    const candidates = getMessageContactCandidates();
-    return candidates
-      .filter((candidate) => selectedCreateMemberIds.has(candidate.id))
-      .map((candidate) => ({ id: candidate.id, name: candidate.name, role: 'member', source: candidate.source || 'messages' }));
-  };
-
-  const resetCreateWizard = () => {
-    if (!createForm) return;
-    createForm.reset();
-    selectedCreateMemberIds = new Set();
-    createCoverState = { name: '', type: '', dataUrl: '' };
-    cachedCreateMemberCandidates = null;
-    renderCreateCoverPreview();
-    renderCreateMemberCandidates();
-    setCreateWizardStep('details', { focus: false });
-  };
-
-  const goToNextCreateStep = () => {
-    if (!createForm) return;
-    if (createStepKeys[createStepIndex] === 'details') {
-      const nameField = createForm.querySelector('input[name="communityName"]');
-      if (!validateRequiredField(nameField, 'Informe o nome da comunidade para continuar.')) return;
-    }
-    setCreateWizardStep(createStepKeys[Math.min(createStepIndex + 1, createStepKeys.length - 1)]);
-  };
-
-  const goToPreviousCreateStep = () => {
-    setCreateWizardStep(createStepKeys[Math.max(createStepIndex - 1, 0)]);
-  };
-
-  ensureCreateCoverControls();
-
-  document.querySelectorAll('[data-community-code-modal-form], [data-community-create-form]').forEach((form) => {
-    form.addEventListener('input', (event) => {
-      const field = event.target.closest('input, textarea');
-      if (field) field.removeAttribute('aria-invalid');
-      if (form.matches('[data-community-create-form]') && event.target.matches('[data-community-member-search]')) {
-        scheduleCreateMemberRender();
-      }
-    });
-
-    form.addEventListener('change', (event) => {
-      if (!form.matches('[data-community-create-form]')) return;
-      const option = event.target.closest('[data-community-member-option]');
-      if (option) {
-        if (option.checked) selectedCreateMemberIds.add(option.value);
-        else selectedCreateMemberIds.delete(option.value);
-        updateCreateReview();
-        return;
-      }
-      updateCreateReview();
-    });
-
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      if (form.matches('[data-community-code-modal-form]')) {
-        const codeField = form.querySelector('input[name="communityCode"]');
-        const result = resolveInviteEntry(codeField?.value);
-        if (!result.ok) {
-          codeField?.setAttribute('aria-invalid', 'true');
-          setActionFormFeedback(form, result.message, 'error');
-          return;
-        }
-        setActionFormFeedback(form, result.message, 'success');
-        window.setTimeout(() => openCommunityRoom(result.record), 220);
-        return;
-      }
-
-      if (createStepKeys[createStepIndex] !== 'review') {
-        goToNextCreateStep();
-        return;
-      }
-
-      const nameField = form.querySelector('input[name="communityName"]');
-      if (!validateRequiredField(nameField, 'Informe o nome da comunidade para criar o espaço.')) return;
-      const typeField = form.querySelector('select[name="communityType"]');
-      const descriptionField = form.querySelector('textarea[name="communityDescription"]');
-      const rulesField = form.querySelector('textarea[name="communityRules"]');
-      const creator = getCurrentUserProfile();
-      const members = [{ ...creator, role: 'owner' }, ...getSelectedCreateMembers()];
-      const createdAt = new Date().toISOString();
-      const communityDraft = {
-        id: createCommunityId(nameField.value),
-        title: nameField.value.trim(),
-        category: typeField?.value || 'Comunidade',
-        description: descriptionField?.value || '',
-        rules: normalizeCommunityRules(rulesField?.value || ''),
-        ownerId: creator.id,
-        ownerAccountKey: creator.accountKey || creator.email || creator.id,
-        ownerIdentityKeys: creator.identityKeys,
-        createdById: creator.id,
-        coverName: createCoverState.name,
-        coverType: createCoverState.type,
-        coverDataUrl: createCoverState.dataUrl,
-        coverWidth: Number(createCoverState.width || 0),
-        coverHeight: Number(createCoverState.height || 0),
-        members: members.map((member, index) => ({
-          ...member,
-          role: index === 0 ? 'owner' : (member.role || 'member'),
-          joinedAt: member.joinedAt || createdAt,
-          source: index === 0 ? 'creator' : (member.source || 'creation-selection')
-        })),
-        createdAt,
-        source: 'created'
-      };
-      const createOperation = getCommunityDomainOperations()?.create?.(communityDraft, {
-        type: 'COMMUNITY_CREATED', actorId: creator.id, targetId: communityDraft.id,
-        operationId: createCommunityOperationId('create', communityDraft.id, creator.id),
-        payload: { visibility: communityDraft.category }
-      });
-      let record = createOperation?.ok ? createOperation.record : null;
-      if (!record) {
-        setActionFormFeedback(form, 'Não foi possível criar a comunidade. Tente novamente.', 'error');
-        return;
-      }
-
-      // A newly created community must be owned by the account that completed
-      // the creation flow before any room navigation occurs. Persist the
-      // canonical identity again after domain migration so private communities
-      // can never redirect their own creator to the join-request flow.
-      const ownerKeys = [...new Set([
-        creator.accountKey,
-        creator.id,
-        creator.email,
-        ...(Array.isArray(creator.identityKeys) ? creator.identityKeys : [])
-      ].map(normalizeIdentityKey).filter(Boolean))];
-      const ownerAccountKey = normalizeIdentityKey(creator.accountKey || creator.email || ownerKeys[0] || '');
-      const ownerMember = {
-        ...creator,
-        id: String(creator.id || ownerAccountKey || '').trim(),
-        accountKey: ownerAccountKey,
-        email: String(creator.email || '').trim(),
-        identityKeys: ownerKeys,
-        role: 'owner',
-        source: 'account',
-        joinedAt: creator.joinedAt || new Date().toISOString(),
-        addedBy: 'community-create'
-      };
-      const persistedMembers = Array.isArray(record.members) ? record.members : [];
-      const membersWithoutOwner = persistedMembers.filter((member) => String(member?.role || '').toLowerCase() !== 'owner');
-      const repairedRecord = {
-        ...record,
-        ownerId: String(ownerMember.id || ownerAccountKey || '').trim(),
-        ownerIdentityKeys: ownerKeys,
-        createdById: String(ownerMember.id || ownerAccountKey || '').trim(),
-        members: [ownerMember, ...membersWithoutOwner]
-      };
-      const repaired = getCommunityDomainRepository()?.upsert?.(repairedRecord, {
-        type: 'COMMUNITY_OWNER_INVARIANT_REPAIRED',
-        actorId: ownerMember.id,
-        targetId: repairedRecord.id,
-        operationId: createCommunityOperationId('owner-invariant', repairedRecord.id, ownerMember.id),
-        payload: { source: 'community-create' }
-      });
-      if (repaired) record = repaired;
-
+    submitting(codeForm, 'Verificando o código…', async () => {
       try {
-        window.sessionStorage?.setItem('doke.community.recent-create.v1', JSON.stringify({
-          communityId: record.id,
-          ownerAccountKey,
-          ownerIdentityKeys: ownerKeys,
-          createdAt: Date.now()
-        }));
+        const id = await repository.joinByCode(code);
+        const alreadyMember = state.mine.some((item) => item.id === id);
+        forgetInvite();
+        codeModal.close();
+        await refreshListing();
+        await openRoom(id);
+        if (!alreadyMember) welcomeOnEntry(id);
       } catch (error) {
-        // The persisted owner invariant above is authoritative. Session storage
-        // only helps the destination recover from a transient auth hydration gap.
+        field.setAttribute('aria-invalid', 'true');
+        throw error;
       }
+    });
+  });
 
-      const relationAfterCreate = getCommunityRelationReport(record, creator);
-      if (relationAfterCreate.relation !== 'owner') {
-        setActionFormFeedback(form, 'A comunidade foi criada, mas não foi possível confirmar sua propriedade. Recarregue a página antes de continuar.', 'error');
-        renderCommunityCollections({ force: true });
-        return;
+  createForm?.addEventListener('input', (event) => {
+    event.target.removeAttribute?.('aria-invalid');
+    setFeedback(createForm, '');
+  });
+  createForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!requireViewer(createForm)) return;
+    const nameField = createForm.elements.communityName;
+    const name = nameField.value.trim();
+    if (name.length < 3) {
+      nameField.setAttribute('aria-invalid', 'true');
+      setFeedback(createForm, 'O nome precisa ter pelo menos 3 caracteres.', 'error');
+      nameField.focus();
+      return;
+    }
+    if (state.mine.filter((item) => item.my_role === 'owner').length >= 5) {
+      setFeedback(createForm, 'Você já criou 5 comunidades. Esse é o limite por enquanto.', 'error');
+      return;
+    }
+    submitting(createForm, 'Criando comunidade…', async () => {
+      const id = await repository.create({
+        name,
+        description: createForm.elements.communityDescription.value,
+        visibility: createForm.elements.communityVisibility.value,
+        category: createForm.elements.communityCategory.value
+      });
+      // A comunidade já existe: se só a categoria falhar, a sala abre e a pessoa tenta de novo em Editar.
+      const service = createForm.elements.communityServiceCategory.value;
+      const serviceFailed = service ? await repository.setServiceCategory(id, service).then(() => false, () => true) : false;
+      const cover = createCover.change()?.file;
+      const coverFailed = cover ? await repository.setCover(id, cover).then(() => false, () => true) : false;
+      createView.close();
+      await refreshListing();
+      await openRoom(id);
+      const missing = [serviceFailed && 'a categoria de serviço', coverFailed && 'a capa'].filter(Boolean).join(' e ');
+      if (missing) setRoomFeedback(`A comunidade foi criada, mas não foi possível salvar ${missing}. Tente em Editar.`);
+    });
+  });
+
+  /* ---------- sala ---------- */
+  const roomNode = (selector) => roomView.querySelector(selector);
+  const setRoomFeedback = (message) => {
+    const node = roomNode('[data-community-room-feedback]');
+    node.textContent = message || '';
+    node.hidden = !message;
+  };
+  const formatDate = (value) => {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+  };
+  const initials = (name) => String(name || '?').trim().replace(/^@/, '').charAt(0).toUpperCase() || '?';
+  // O @ identifica a pessoa; o nome completo só aparece quando ela não tem @.
+  const personName = (row) => {
+    const handle = row.username || row.author_username;
+    return handle ? `@${handle}` : (row.display_name || row.author_name || 'Usuário');
+  };
+
+  // O nome usa a cor do cargo dado por último e abre o cartão de cargos da pessoa.
+  const roleStyle = (color) => (/^#[0-9a-f]{6}$/i.test(color || '') ? ` style="--community-role-color: ${color}"` : '');
+  const nameHtml = (userId, name) => `<button class="community-room__name" data-community-name="${escapeHtml(userId || '')}" type="button"${roleStyle(state.memberRoles.get(userId)?.at(-1)?.color)}>${escapeHtml(name)}</button>`;
+
+  const setDetails = (open) => {
+    if (!detailsPanel || !detailsToggle) return;
+    detailsPanel.hidden = !open;
+    detailsToggle.setAttribute('aria-expanded', String(open));
+  };
+
+  // No celular, entre tocar na comunidade e a sala chegar, o esqueleto já tem o formato da sala.
+  const roomSkeleton = find('[data-community-room-skeleton]');
+  const showRoomSkeleton = (visible) => { if (roomSkeleton) roomSkeleton.hidden = !visible; };
+
+  const showListing = () => {
+    disconnectLive();
+    showRoomSkeleton(false);
+    state.room = null;
+    roomView.hidden = true;
+    page.dataset.communityView = 'list';
+    setDetails(false);
+    setRoomPane('posts');
+    page.querySelectorAll('[data-community-hydration-content]').forEach((node) => {
+      node.hidden = page.dataset.state !== 'hydrated';
+      node.setAttribute('aria-hidden', String(node.hidden));
+    });
+    document.title = 'Comunidades · Kontrat';
+  };
+
+  const live = { channel: null, roomId: '', online: 0, typing: '' };
+  const paintLive = () => {
+    const meta = roomNode('[data-community-room-meta]');
+    const item = state.room;
+    if (!item) return;
+    meta.textContent = live.typing
+      || (live.online ? [memberLabel(item.member_count), `${live.online} online`]
+        : [CATEGORY_LABELS[item.category], visibilityLabel(item), memberLabel(item.member_count)]).filter(Boolean).join(' · ');
+  };
+  const disconnectLive = () => {
+    live.channel?.disconnect().catch(() => {});
+    Object.assign(live, { channel: null, roomId: '', online: 0, typing: '' });
+  };
+  const sendTyping = (active, kind) => { live.channel?.setTyping(active, kind).catch(() => {}); };
+  const connectLive = (item) => {
+    if (live.roomId === item.id && item.is_member) return;
+    disconnectLive();
+    const client = window.DokeSupabase?.getClient?.();
+    if (!item.is_member || !state.viewer || !client || !window.DokeMessagesPresenceRepository) return;
+    const channel = window.DokeMessagesPresenceRepository.create({
+      client,
+      config: { messagesPresenceEnabled: true, messagesPresenceChannelPrefix: 'doke:community:', messagesPresenceIdentify: true }
+    });
+    live.channel = channel;
+    live.roomId = item.id;
+    channel.connect({
+      conversationId: item.id,
+      sessionId: state.viewer,
+      visibility: document.visibilityState,
+      onPresence: ({ online }) => { if (live.channel !== channel) return; live.online = online; paintLive(); },
+      onTyping: ({ active, kind, userId }) => {
+        if (live.channel !== channel) return;
+        // O nome vem da lista de membros do servidor, nunca do que o outro aparelho mandou.
+        const username = state.members.find((member) => member.user_id === userId)?.username;
+        live.typing = !active ? '' : `${username ? '@' + username : 'Alguém'} está ${kind === 'audio' ? 'gravando áudio' : 'digitando'}…`;
+        paintLive();
       }
+    // Sem a permissão no banco a sala segue normal, só sem estes avisos.
+    }).catch(() => { if (live.channel === channel) disconnectLive(); });
+  };
+  document.addEventListener('visibilitychange', () => { live.channel?.trackVisibility(document.visibilityState); }, { signal });
+  signal.addEventListener('abort', disconnectLive);
 
-      setActionFormFeedback(form, 'Comunidade criada. Abrindo sala...', 'success');
-      window.setTimeout(() => openCommunityRoom(record), 220);
-    });
-  });
+  const paintRoomHeader = (item, code) => {
+    const mine = item.is_member;
+    roomNode('[data-community-room-title]').textContent = item.name;
+    roomNode('[data-community-room-meta]').textContent = [CATEGORY_LABELS[item.category], visibilityLabel(item), memberLabel(item.member_count)].filter(Boolean).join(' · ');
+    roomNode('[data-community-room-avatar]').textContent = initials(item.name);
+    find('[data-community-sidebar-name]').textContent = item.name;
+    find('[data-community-sidebar-meta]').textContent = memberLabel(item.member_count);
+    find('[data-community-sidebar-avatar]').textContent = initials(item.name);
+    const sidebarCover = find('[data-community-sidebar-cover]');
+    const sidebarCoverImage = find('[data-community-sidebar-cover-image]');
+    sidebarCover.hidden = !item.cover_url;
+    if (item.cover_url) sidebarCoverImage.src = item.cover_url; else sidebarCoverImage.removeAttribute('src');
+    const about = roomNode('[data-community-room-description]');
+    about.textContent = item.description || '';
+    about.hidden = !item.description;
+    roomNode('[data-community-room-join]').hidden = mine || state.banned;
+    roomNode('[data-community-room-banned]').hidden = !state.banned;
+    roomNode('[data-community-room-leave]').hidden = !mine || item.my_role === 'owner';
+    const pinButton = roomNode('[data-community-room-preference="pinned"]');
+    pinButton.hidden = !mine;
+    pinButton.textContent = item.is_pinned ? 'Desafixar' : 'Fixar no topo';
+    const muteButton = roomNode('[data-community-room-preference="muted"]');
+    muteButton.hidden = !mine;
+    muteButton.textContent = item.is_muted ? 'Reativar avisos' : 'Silenciar avisos';
+    roomNode('[data-community-room-edit]').hidden = item.my_role !== 'owner';
+    roomNode('[data-community-room-delete]').hidden = item.my_role !== 'owner';
+    roomNode('[data-community-post-form]').hidden = !mine;
+    // Só aparece quando o dono ligou a comunidade a uma categoria de anúncio.
+    const serviceLink = roomNode('[data-community-service-link]');
+    serviceLink.hidden = !item.service_category;
+    if (item.service_category) {
+      serviceLink.href = `resultados.html?category=${encodeURIComponent(item.service_category)}`;
+      serviceLink.textContent = `Ver anúncios de ${item.service_category}`;
+    }
+    const codeRow = roomNode('[data-community-room-code-row]');
+    codeRow.hidden = !code;
+    roomNode('[data-community-room-code-rotate]').hidden = !code;
+    roomNode('[data-community-room-code]').textContent = code || '';
+    document.title = `${item.name} · Kontrat`;
+  };
 
-  createForm?.querySelector('[data-community-create-next]')?.addEventListener('click', goToNextCreateStep);
-  createForm?.querySelector('[data-community-create-prev]')?.addEventListener('click', goToPreviousCreateStep);
-  createForm?.querySelectorAll('[data-community-create-cancel]')?.forEach((button) => {
-    button.addEventListener('click', () => closeCreateView());
-  });
-  createForm?.querySelectorAll('[data-community-create-progress]')?.forEach((button) => {
-    button.addEventListener('click', () => {
-      const targetIndex = createStepKeys.indexOf(button.dataset.communityCreateProgress);
-      if (targetIndex < 0 || targetIndex > createStepIndex) return;
-      setCreateWizardStep(createStepKeys[targetIndex]);
-    });
-  });
+  // Dono mexe em qualquer pessoa; moderador só em membros comuns; ninguém mexe em si nem no dono.
+  // O servidor decide; a tela só esconde o que a pessoa não pode usar. Dono e moderador têm todas; membro com cargo, só as do cargo.
+  const can = (permission) => state.permissions.includes(permission);
+  const ALL_PERMISSIONS = ['manage_channels', 'manage_rules', 'moderate_posts', 'manage_members', 'post_read_only'];
+  const canManageMember = (row, viewerRole) => row.user_id !== state.viewer && row.role !== 'owner'
+    && (viewerRole === 'owner' || (row.role === 'member' && (viewerRole === 'moderator' || can('manage_members'))));
 
-  if (mobileSearchToggle && mobileSearchPanel) {
-    mobileSearchToggle.addEventListener('click', () => {
-      const hidden = mobileSearchPanel.hasAttribute('hidden');
-      mobileSearchPanel.toggleAttribute('hidden');
-      mobileSearchToggle.setAttribute('aria-expanded', String(hidden));
-      if (hidden) mobileSearchPanel.querySelector('input')?.focus();
-    });
+  let memberSearchTimer = 0;
+  let memberSearchToken = 0;
+  // state.members é a lista da sala (menções); shownMembers é o que está na tela, com ou sem busca.
+  const renderMembers = (rows, viewerRole) => {
+    state.shownMembers = rows;
+    roomNode('[data-community-room-members]').innerHTML = rows.map((row) => `
+      <li class="community-room__member">
+        <span class="community-room__avatar doke-avatar" data-community-profile="${escapeHtml(row.user_id)}" aria-hidden="true">${row.avatar_url ? `<img alt="" loading="lazy" src="${escapeHtml(row.avatar_url)}">` : escapeHtml(initials(personName(row)))}</span>
+        <span class="community-room__member-info">
+          <span class="community-room__member-name">${nameHtml(row.user_id, personName(row))}</span>
+          ${row.role === 'member' ? (row.role_name ? `<span class="community-room__member-role">${escapeHtml(row.role_name)}</span>` : '') : `<span class="community-room__member-role">${escapeHtml(ROLE_LABELS[row.role] || '')}</span>`}
+        </span>
+        ${canManageMember(row, viewerRole) ? `<button class="doke-btn doke-btn--ghost doke-btn--sm" data-community-manage data-community-user="${escapeHtml(row.user_id)}" type="button">Gerenciar</button>` : ''}
+      </li>`).join('') || '<li class="community-room__member-none">Ninguém encontrado.</li>';
+  };
+
+  const paintMembers = (rows, viewerRole) => {
+    state.members = rows;
+    window.clearTimeout(memberSearchTimer);
+    memberSearchToken += 1;
+    roomNode('[data-community-member-search]').value = '';
+    renderMembers(rows, viewerRole);
+  };
+
+  const searchMembers = async () => {
+    const room = state.room;
+    if (!room) return;
+    const term = roomNode('[data-community-member-search]').value.trim();
+    const token = ++memberSearchToken;
+    try {
+      const rows = term ? await repository.members(room.id, term) : state.members;
+      if (token !== memberSearchToken || state.room?.id !== room.id) return;
+      renderMembers(rows, room.my_role);
+    } catch (error) {
+      console.warn('[DokeCommunity] membros', error);
+      if (token === memberSearchToken) setRoomFeedback('Não foi possível buscar os membros.');
+    }
+  };
+
+  const paintBans = (rows) => {
+    roomNode('[data-community-room-bans]').hidden = !rows.length;
+    roomNode('[data-community-room-bans-list]').innerHTML = rows.map((row) => `
+      <li class="community-room__member" data-community-ban-user="${escapeHtml(row.user_id)}">
+        <span class="community-room__member-name">${escapeHtml(personName(row))}</span>
+        <button class="doke-btn doke-btn--ghost doke-btn--sm" data-community-unban type="button">Desbanir</button>
+      </li>`).join('');
+  };
+
+  // Os mesmos emojis do Mensagens. Uma reação por pessoa; tocar na própria retira.
+  const REACTIONS = ['👍', '❤️', '😂', '😮', '🙏'];
+  const reactionsHtml = (row, member) => REACTIONS.filter((emoji) => row.reactions?.[emoji]).map((emoji) => (member
+    ? `<button class="doke-chat-reaction" aria-label="Reagir com ${emoji}" aria-pressed="${row.my_reaction === emoji}" data-community-reaction="${emoji}" type="button">${emoji} ${row.reactions[emoji]}</button>`
+    : `<span class="doke-chat-reaction">${emoji} ${row.reactions[emoji]}</span>`)).join('');
+  // Trecho da publicação respondida; tocar leva até ela.
+  const quoteHtml = (row) => (row.reply_to_id
+    ? `<button class="community-room__quote" data-community-quote="${escapeHtml(row.reply_to_id)}" type="button"><strong>${escapeHtml(row.reply_author_name || 'Membro')}</strong><span>${escapeHtml(row.reply_body || (row.reply_has_image ? 'Imagem' : 'Anexo'))}</span></button>`
+    : '');
+  const commentLabel = (row) => (row.comment_count ? `Comentar · ${row.comment_count}` : 'Comentar');
+  // Quem não é membro só lê: sem botões, só a contagem.
+  const postActions = (row, item) => `<span class="doke-chat-reactions" data-community-reactions>${reactionsHtml(row, item.is_member)}</span>` + (item.is_member
+    ? `<button data-community-post-reply type="button" hidden></button>
+       <button class="doke-btn doke-btn--link" data-community-post-comments type="button"${row.comment_count ? '' : ' hidden'}>${commentLabel(row)}</button>`
+    : `<span>${row.comment_count || 0} comentários</span>`);
+
+  // Só é destacado o @ de quem está na lista de membros: é quem o banco avisa.
+  const mentionHtml = (text) => escapeHtml(text).replace(/(^|[^a-z0-9._@])@([a-z0-9][a-z0-9._]{1,28}[a-z0-9])/gi, (found, before, handle) => (
+    state.members.some((member) => member.username === handle.toLowerCase())
+      ? `${before}<strong class="community-room__mention">@${handle}</strong>`
+      : found));
+
+  const commentHtml = (row, item) => `
+    <div class="community-room__comment" data-community-comment-id="${escapeHtml(row.id)}">
+      <strong>${nameHtml(row.author_id, personName(row))}</strong>
+      <span>${mentionHtml(row.body)}</span>
+      ${item.is_member ? '<button class="doke-btn doke-btn--link" data-community-comment-reply type="button">Responder</button>' : ''}
+      ${(row.author_id === state.viewer || can('moderate_posts')) ? '<button class="doke-btn doke-btn--link" data-community-comment-remove type="button">Apagar</button>' : ''}
+    </div>`;
+
+  // O mesmo campo serve para comentar e para responder; a resposta leva o comentário de origem.
+  const commentFormHtml = (fieldId, label, parentId = '') => `
+    <form class="community-room__comment-form" data-community-comment-form${parentId ? ` data-parent-id="${escapeHtml(parentId)}"` : ''} novalidate>
+      <label class="sr-only" for="${escapeHtml(fieldId)}">${escapeHtml(label)}</label>
+      <input class="doke-input" id="${escapeHtml(fieldId)}" maxlength="500" name="body" placeholder="${escapeHtml(label)}" autocomplete="off" type="text">
+      <button class="doke-btn doke-btn--primary doke-btn--sm" type="submit">Enviar</button>
+    </form>`;
+
+  // Um nível só: cada comentário principal com as respostas dele embaixo.
+  const threadsHtml = (rows, item) => {
+    const ids = new Set(rows.map((row) => row.id));
+    const isReply = (row) => !!row.parent_id && ids.has(row.parent_id);
+    return rows.filter((row) => !isReply(row)).map((row) => {
+      const replies = rows.filter((reply) => reply.parent_id === row.id);
+      return `
+        <div class="community-room__thread">
+          ${commentHtml(row, item)}
+          ${replies.length ? `<div class="community-room__replies">${replies.map((reply) => commentHtml(reply, item)).join('')}</div>` : ''}
+        </div>`;
+    }).join('');
+  };
+
+  async function loadComments(postId) {
+    const post = roomNode(`[data-community-post-id="${postId}"]`);
+    if (!post || !state.room) return;
+    const box = post.querySelector('[data-community-comments]');
+    let rows = [];
+    try { rows = await repository.comments(postId); } catch (error) { console.warn('[DokeCommunity]', error); return; }
+    box.innerHTML = threadsHtml(rows, state.room) + (state.room.is_member ? commentFormHtml(`comment-${postId}`, 'Escreva um comentário') : '');
+    box.hidden = false;
+    const mine = state.posts.find((row) => row.id === postId);
+    if (mine) {
+      mine.comment_count = rows.length;
+      post.querySelector('[data-community-post-comments]')?.replaceChildren(commentLabel(mine));
+      post.querySelector('[data-community-post-comments]')?.toggleAttribute('hidden', !mine.comment_count);
+    }
   }
 
-  if (codeForm && codeInput && codeFeedback) {
-    codeInput.addEventListener('input', () => {
-      codeInput.value = normalizeInviteCode(codeInput.value).slice(0, 18);
-      codeInput.removeAttribute('aria-invalid');
-      codeFeedback.textContent = '';
-      delete codeFeedback.dataset.state;
-    });
+  const POSTS_PAGE = 30;
+  // Busca e ordem valem para a sala e o canal abertos.
+  const DEFAULT_QUERY = Object.freeze({ search: '', sort: 'recent' });
+  state.query = DEFAULT_QUERY;
+  // Carregando ou falhou, dentro da própria área: sem isso a sala mostraria "não há nada" (ou o conteúdo anterior) no lugar.
+  const showLoad = (name, status = null, message = '') => {
+    const node = roomNode(`[data-community-load="${name}"]`);
+    node.hidden = !status;
+    node.innerHTML = status === 'loading' ? '<p class="doke-loading-state">Carregando...</p>'
+      : status === 'error' ? `<p class="doke-error-state">${escapeHtml(message)}</p><button class="doke-btn doke-btn--primary" data-load-retry type="button">Tentar novamente</button>`
+        : '';
+  };
 
-    codeForm.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const code = normalizeInviteCode(codeInput.value);
+  // A sala vazia só convida a publicar quem realmente pode.
+  const emptyPostsText = (item) => {
+    if (!item.is_member) return state.banned ? '' : 'Entre na comunidade para publicar.';
+    const channel = state.channels.find((row) => row.id === state.channelId);
+    return channel?.read_only && !can('post_read_only') ? 'Só quem cuida da comunidade publica neste canal.' : 'Seja a primeira pessoa a publicar.';
+  };
 
-      if (!code) {
-        codeInput.setAttribute('aria-invalid', 'true');
-        codeFeedback.textContent = 'Digite um código válido.';
-        codeFeedback.dataset.state = 'error';
-        return;
-      }
+  // Só o autor, ainda membro; em canal que virou só leitura, só quem publica nele. O servidor confere de novo.
+  const canEditPost = (row, item) => !!state.viewer && row.author_id === state.viewer && !!item.is_member
+    // Enquete com voto não muda de pergunta (o banco também recusa).
+    && !(row.poll_votes || []).some(Boolean)
+    && !(state.channels.find((channel) => channel.id === row.channel_id)?.read_only && !can('post_read_only'));
 
-      const result = resolveInviteEntry(code);
-      if (!result.ok) {
-        codeInput.setAttribute('aria-invalid', 'true');
-        codeFeedback.textContent = result.message;
-        codeFeedback.dataset.state = 'error';
-        return;
-      }
+  // Os percentuais aparecem depois do voto; quem não é membro não vota e vê o resultado.
+  const pollHtml = (row, item) => {
+    if (!row.poll_options) return '';
+    const counts = row.poll_votes || [];
+    const total = counts.reduce((sum, count) => sum + count, 0);
+    const voted = row.my_vote !== null && row.my_vote !== undefined;
+    const results = voted || !item.is_member;
+    return `<div class="community-room__poll" data-community-poll>${row.poll_options.map((label, index) => {
+      const share = results && total ? Math.round(((counts[index] || 0) / total) * 100) : 0;
+      return `<button class="community-room__option doke-btn doke-btn--outline" aria-pressed="${row.my_vote === index ? 'true' : 'false'}" data-poll-option="${index}" style="--community-poll-share: ${share}%" type="button"${item.is_member ? '' : ' disabled'}><span>${escapeHtml(label)}</span>${results ? `<span>${share}%</span>` : ''}</button>`;
+    }).join('')}<span class="community-room__poll-total">${total} ${total === 1 ? 'voto' : 'votos'}</span></div>`;
+  };
 
-      codeFeedback.textContent = result.message;
-      codeFeedback.dataset.state = 'success';
-      window.setTimeout(() => openCommunityRoom(result.record), 220);
-    });
+  const postImageHtml = (row) => (row.image_url
+    // O link escondido é o "Baixar imagem" do menu; o servidor manda o arquivo como download.
+    ? `<a class="community-room__image" href="${escapeHtml(row.image_url)}" rel="noopener" target="_blank"><img alt="Imagem da publicação" loading="lazy" src="${escapeHtml(row.image_url)}"></a><a data-community-post-download download hidden href="${escapeHtml(`${row.image_url}${row.image_url.includes('?') ? '&' : '?'}download=imagem`)}"></a>`
+    : '');
+
+  // Como no Mensagens: a conversa abre no fim, com a publicação mais recente junto da caixa de escrever.
+  // No computador rola a própria conversa; no celular, a área da página.
+  const scroller = () => {
+    for (let node = roomNode('.community-room__stream'); node; node = node.parentElement) {
+      if (node.scrollHeight > node.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(node).overflowY)) return node;
+    }
+    return document.scrollingElement;
+  };
+  const scrollToEnd = () => {
+    const target = scroller();
+    target.scrollTo({ top: target.scrollHeight, behavior: 'instant' });
+  };
+  const postTop = (id) => roomNode(`[data-community-post-id="${id}"]`)?.getBoundingClientRect().top;
+  // O servidor entrega fixadas e depois as recentes primeiro; na tela as recentes descem.
+  const screenOrder = (rows) => [...rows.filter((row) => row.pinned), ...rows.filter((row) => !row.pinned).reverse()];
+
+  // A resposta em preparo vale só na sala e no canal em que começou.
+  const replyScope = () => `${state.room?.id}:${state.channelId}`;
+  const setReply = (row) => {
+    state.reply = row ? { id: row.id, scope: replyScope() } : null;
+    const box = roomNode('[data-community-post-reply-preview]');
+    box.hidden = !row;
+    if (!row) return;
+    box.querySelector('strong').textContent = `Respondendo ${personName(row)}`;
+    box.querySelector('span').textContent = row.body || row.file_name || 'Imagem';
+  };
+
+  const fileHtml = (row) => {
+    if (!row.file_path) return '';
+    if (row.file_kind === 'audio') return window.DokeChatAudio?.markup({ key: row.id, hasSource: true, ready: !!row.file_url, url: row.file_url, durationLabel: '00:00' }) || '';
+    return `<div class="message-bubble__attachment">
+          <span class="message-bubble__attachment-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3.5h7l4 4v13H7z"></path><path d="M14 3.5v4h4"></path><path d="M9.5 13h5"></path><path d="M9.5 16h5"></path></svg></span>
+          <span class="message-bubble__attachment-copy"><strong>${escapeHtml(row.file_name)}</strong><span>PDF</span></span>
+          ${row.file_url ? `<a class="message-bubble__attachment-action doke-btn doke-btn--ghost doke-btn--sm" href="${escapeHtml(row.file_url)}" rel="noopener" target="_blank">Abrir</a>` : '<span class="message-bubble__attachment-status">Indisponível</span>'}
+        </div>`;
+  };
+
+  const paintPosts = (rows, item, { more = rows.length >= POSTS_PAGE, toEnd = false } = {}) => {
+    showLoad('posts');
+    if (state.reply && state.reply.scope !== replyScope()) setReply(null);
+    const playing = window.DokeChatAudio?.captureState(roomNode('[data-community-room-posts]'));
+    state.posts = rows;
+    roomNode('[data-community-room-posts-more]').hidden = !more;
+    const canModerate = can('moderate_posts');
+    roomNode('[data-community-room-posts]').innerHTML = screenOrder(rows).map((row) => `
+      <article class="community-room__post" data-community-post-id="${escapeHtml(row.id)}"${row.pinned ? ' data-pinned="true"' : ''}${state.viewer && row.author_id === state.viewer ? ' data-mine="true"' : ''}>
+        <span class="community-room__avatar doke-avatar" data-community-profile="${escapeHtml(row.author_id || '')}" aria-hidden="true">${row.author_avatar ? `<img alt="" loading="lazy" src="${escapeHtml(row.author_avatar)}">` : escapeHtml(initials(personName(row)))}</span>
+        <div class="community-room__bubble">
+        ${item.is_member || (state.viewer && row.author_id !== state.viewer) || canModerate || row.author_id === state.viewer ? '<button aria-haspopup="menu" aria-label="Opções da publicação" class="doke-chat-menu__trigger" data-chat-menu-trigger type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"></path></svg></button>' : ''}
+        ${row.pinned ? '<span class="community-room__pinned">Fixada</span>' : ''}
+        <header>
+          <strong>${nameHtml(row.author_id, personName(row))}</strong>
+          <time datetime="${escapeHtml(row.created_at)}">${escapeHtml(formatDate(row.created_at))}</time>
+          ${row.edited_at ? '<span class="community-room__edited">editada</span>' : ''}
+        </header>
+        ${quoteHtml(row)}
+        <p data-community-post-body>${mentionHtml(row.body)}</p>
+        ${pollHtml(row, item)}
+        ${postImageHtml(row)}
+        ${fileHtml(row)}
+        <footer class="community-room__post-actions">
+          ${postActions(row, item)}
+          <span class="community-room__post-manage">
+            ${canEditPost(row, item) ? '<button class="doke-btn doke-btn--link" data-community-post-edit type="button">Editar</button>' : ''}
+            ${(row.author_id === state.viewer || canModerate) ? '<button class="doke-btn doke-btn--link" data-community-post-remove type="button">Apagar</button>' : ''}
+            ${canModerate ? `<button class="doke-btn doke-btn--link" data-community-post-pin type="button">${row.pinned ? 'Desafixar' : 'Fixar'}</button>` : ''}
+            ${(state.viewer && row.author_id !== state.viewer) ? '<button class="doke-btn doke-btn--link" data-community-post-report type="button">Denunciar</button>' : ''}
+          </span>
+        </footer>
+        <div class="community-room__comments" data-community-comments hidden></div>
+        </div>
+      </article>`).join('');
+    window.DokeChatAudio?.restoreState(roomNode('[data-community-room-posts]'), playing);
+    if (toEnd) {
+      // Depois do quadro: a sala ainda está sendo montada (cabeçalho, caixa de escrever, salas).
+      window.requestAnimationFrame(() => window.requestAnimationFrame(scrollToEnd));
+      // Imagem só ganha altura depois de carregar.
+      roomNode('[data-community-room-posts]').querySelectorAll('img').forEach((img) => { if (!img.complete) img.addEventListener('load', scrollToEnd, { once: true, signal }); });
+    }
+    state.openComments.forEach((postId) => { if (rows.some((row) => row.id === postId)) loadComments(postId); });
+    roomNode('[data-community-room-posts-empty]').hidden = rows.length > 0;
+    roomNode('[data-community-room-posts-empty] strong').textContent = state.query.search ? 'Nada encontrado' : 'Ainda não há publicações';
+    roomNode('[data-community-room-posts-empty] span').textContent = state.query.search ? 'Tente outras palavras.' : emptyPostsText(item);
+  };
+
+  const loadRoom = async (id) => {
+    const [item] = await repository.list({ id, limit: 1 });
+    if (!item) return null;
+    const leader = item.my_role === 'owner' || item.my_role === 'moderator';
+    // Sem os canais (falha na leitura) a sala ainda abre, com todas as publicações juntas.
+    // Se a leitura das permissões falhar, dono e moderador seguem com as cinco; membro comum, com nenhuma (o servidor decide de qualquer jeito).
+    const [channels, permissions, roles, serviceCategory] = await Promise.all([
+      repository.channels(id).catch(() => []),
+      item.is_member ? repository.myPermissions(id).catch(() => (leader ? ALL_PERMISSIONS : [])) : [],
+      item.my_role === 'owner' ? repository.roles(id).catch(() => null) : [],
+      repository.serviceCategory(id).catch(() => '')
+    ]);
+    item.service_category = serviceCategory;
+    const channel = channels.find((row) => row.id === state.channelId) || channels.find((row) => row.is_default) || null;
+    const [code, members, posts, bans, reports, banned, memberRoles] = await Promise.all([
+      item.my_role === 'owner' || item.my_role === 'moderator' ? repository.inviteCode(id).catch(() => '') : '',
+      item.is_member ? repository.members(id) : [],
+      repository.posts(id, null, channel?.id || null, state.room?.id === id ? state.query : DEFAULT_QUERY),
+      permissions.includes('manage_members') ? repository.bans(id).catch(() => []) : [],
+      permissions.includes('moderate_posts') ? repository.reports(id).catch(() => null) : [],
+      // Só quem não é membro pode estar banido; visitante sem login não pergunta.
+      !item.is_member && state.viewer ? repository.myBan(id).catch(() => false) : false,
+      // Só para pintar os nomes: se falhar, ficam sem cor.
+      item.is_member ? repository.memberRoles(id).catch(() => []) : []
+    ]);
+    return { item, code, members, posts, bans, channels, channel, permissions, roles, reports, banned, memberRoles };
+  };
+
+  const paintRoom = (data) => {
+    state.room = data.item;
+    state.permissions = data.permissions || [];
+    state.banned = data.banned === true;
+    // null = a leitura falhou; a tela diz isso em vez de "nenhum".
+    state.rolesFailed = data.roles === null;
+    state.reportsFailed = data.reports === null;
+    state.roles = data.roles || [];
+    state.memberRoles = new Map();
+    (data.memberRoles || []).forEach((row) => state.memberRoles.set(row.user_id, [...(state.memberRoles.get(row.user_id) || []), row]));
+    closePerson();
+    state.reports = data.reports || [];
+    paintRoomHeader(data.item, data.code);
+    paintMembers(data.members, data.item.my_role);
+    paintBans(data.bans || []);
+    connectLive(data.item);
+    paintLive();
+    state.channels = data.channels || [];
+    state.channelId = data.channel?.id || null;
+    paintPosts(data.posts, data.item, { toEnd: true });
+    paintChannels();
+    roomNode('.community-room__members').hidden = !data.item.is_member;
+  };
+
+  const ROOM_RELOAD_RETRY_DELAYS = [800, 1600];
+
+  // A mesma sala nunca abre duas vezes ao mesmo tempo (o evento de sessão pode disparar várias vezes durante o carregamento).
+  let roomOpeningId = null;
+
+  async function openRoom(id, options) {
+    if (!id || roomOpeningId === id) return;
+    roomOpeningId = id;
+    if (state.room?.id !== id) showRoomSkeleton(true);
+    try {
+      await openRoomNow(id, options);
+    } finally {
+      showRoomSkeleton(false);
+      roomOpeningId = null;
+    }
   }
 
-  handleCommunityAccessRoute();
-  applyFilters();
-  window.addEventListener('storage', (event) => {
-    if ([COMMUNITY_LIST_STORAGE_KEY, COMMUNITY_DELETED_STORAGE_KEY, COMMUNITY_LIFECYCLE_STORAGE_KEY].includes(event.key)) {
-      cleanupExpiredCommunityBans();
-      renderCommunityCollections({ force: true });
+  async function openRoomNow(id, { push = true } = {}) {
+    if (!id || !isCurrent()) return;
+    setRoomFeedback('');
+    let data = null;
+    let failed = false;
+    // Ao recarregar a página a sessão pode chegar um instante depois e o servidor pode falhar uma vez:
+    // tentar de novo evita cair no menu ou dizer que a comunidade não existe. Abrir pelo clique tenta uma vez só.
+    const retries = push ? [] : ROOM_RELOAD_RETRY_DELAYS;
+    for (let attempt = 0; attempt <= retries.length && !data; attempt += 1) {
+      if (attempt) await new Promise((resolve) => window.setTimeout(resolve, retries[attempt - 1]));
+      if (!isCurrent()) return;
+      try {
+        data = await loadRoom(id);
+        failed = false;
+      } catch (error) {
+        failed = true;
+        console.warn('[DokeCommunity] Room failed.', error);
+      }
+    }
+    if (failed) {
+      toast('Não foi possível abrir a comunidade.');
+      return;
+    }
+    if (!data) {
+      toast('Essa comunidade não existe ou é só para quem tem o código.');
+      if (new URLSearchParams(window.location.search).has('c')) closeRoom({ push: false, replace: true });
+      return;
+    }
+    listingSections.forEach((node) => { node.hidden = true; });
+    // A imagem escolhida não passa de uma comunidade para outra.
+    if (state.room?.id !== data.item.id) { setDraftImage(null); closePostSearch(); }
+    state.room = data.item;
+    roomView.hidden = false;
+    page.dataset.communityView = 'room';
+    setDetails(false);
+    setRoomPane('posts');
+    paintRoom(data);
+    if (push) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('c', id);
+      window.history.pushState({ community: id }, '', `${url.pathname}${url.search}${url.hash}`);
+    }
+    if (!splitView.matches) roomView.scrollIntoView?.({ block: 'start' });
+  }
+
+  function closeRoom({ push = true, replace = false } = {}) {
+    showListing();
+    if (push || replace) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('c');
+      window.history[replace ? 'replaceState' : 'pushState']({}, '', `${url.pathname}${url.search}${url.hash}`);
+    }
+    refreshListing();
+  }
+
+  async function openRoomFromUrl() {
+    const id = new URLSearchParams(window.location.search).get('c');
+    if (id) await openRoom(id, { push: false });
+  }
+
+  window.addEventListener('popstate', () => {
+    if (!isCurrent()) return;
+    const id = new URLSearchParams(window.location.search).get('c');
+    if (id) openRoom(id, { push: false }); else showListing();
+  }, { signal });
+
+  roomNode('[data-community-room-posts-more]').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    const oldest = state.posts[state.posts.length - 1];
+    if (!oldest || !state.room) return;
+    button.disabled = true;
+    try {
+      // Segue do mais antigo mostrado.
+      const older = await repository.posts(state.room.id, oldest.created_at, state.channelId, { ...state.query, offset: state.posts.length });
+      const shown = new Set(state.posts.map((row) => row.id));
+      // As antigas entram por cima: a tela fica onde a pessoa estava.
+      const anchor = screenOrder(state.posts).find((row) => !row.pinned)?.id;
+      const before = postTop(anchor);
+      paintPosts(state.posts.concat(older.filter((row) => !shown.has(row.id))), state.room, { more: older.length >= POSTS_PAGE });
+      scroller().scrollBy({ top: postTop(anchor) - before, behavior: 'instant' });
+    } catch (error) {
+      console.warn('[DokeCommunity]', error);
+      setRoomFeedback('Não foi possível carregar mais publicações.');
+    } finally {
+      button.disabled = false;
     }
   });
 
-  document.addEventListener('doke:auth-session-change', renderCommunityCollections);
-  document.addEventListener('doke:auth-surface-ready', renderCommunityCollections);
+  // Regras: todos que veem a comunidade leem; dono e moderador editam. Quem confere a permissão é o servidor (save_community_rules).
+  const RULES_MAX = 15;
+  const rulesView = roomNode('[data-community-rules-view]');
+  const rulesList = roomNode('[data-community-rules-list]');
+  const rulesEmpty = roomNode('[data-community-rules-empty]');
+  const rulesForm = roomNode('[data-community-rules-form]');
+  const rulesEditor = roomNode('[data-community-rules-editor]');
+  const rulesFeedback = roomNode('[data-community-rules-feedback]');
+  const rulesEditButton = roomNode('[data-community-rules-edit]');
+  const rulesAddButton = roomNode('[data-community-rules-add]');
+  const rulesSaveButton = rulesForm.querySelector('[type="submit"]');
+  const channelLabel = roomNode('[data-community-room-channel]');
+  const sidebarList = find('[data-community-sidebar]').querySelector('.community-sidebar__room-list');
+  const postForm = roomNode('[data-community-post-form]');
+  const drawerRolesButton = find('[data-community-open-roles]');
+  const rolesList = roomNode('[data-community-roles-list]');
+  const roleNewForm = roomNode('[data-community-role-new]');
+  const roleNewPerms = roomNode('[data-community-role-new-perms]');
+  const rolesFeedback = roomNode('[data-community-roles-feedback]');
+  const ROLES_MAX = 10;
+  const PERMISSION_LABELS = [
+    ['manage_channels', 'Gerenciar canais'],
+    ['manage_rules', 'Editar as regras'],
+    ['moderate_posts', 'Fixar e apagar publicações e comentários'],
+    ['manage_members', 'Remover, banir e desbanir membros'],
+    ['post_read_only', 'Publicar em canais só leitura']
+  ];
+  const drawerReportsButton = find('[data-community-open-reports]');
+  const drawerLogButton = find('[data-community-open-log]');
+  const logList = roomNode('[data-community-log-list]');
+  const logEmpty = roomNode('[data-community-log-empty]');
+  const reportsCount = find('[data-community-reports-count]');
+  const reportsList = roomNode('[data-community-reports-list]');
+  const reportsEmpty = roomNode('[data-community-reports-empty]');
+  const reportsFeedback = roomNode('[data-community-reports-feedback]');
+  const sidebarChannels = find('[data-community-sidebar-channels]');
+  const drawerChannels = find('[data-community-drawer-channels]');
+  const drawerChannelList = find('[data-community-drawer-channel-list]');
+  const drawerChannelsButton = find('[data-community-open-channels]');
+  const channelsList = roomNode('[data-community-channels-list]');
+  const channelNewForm = roomNode('[data-community-channel-new]');
+  const channelsFeedback = roomNode('[data-community-channels-feedback]');
+  const readOnlyNote = roomNode('[data-community-room-readonly]');
+  const CHANNELS_MAX = 10;
+  let rulesRows = [];
+  let rulesLoaded = false;
+  let rulesToken = 0;
+  // Moderação automática: só o dono vê e muda; quem recusa o texto é o banco.
+  const filtersBox = roomNode('[data-community-filters]');
+  const filtersForm = roomNode('[data-community-filters-form]');
+  let filtersReady = false;
+  const setFiltersFeedback = (message) => {
+    const node = filtersForm.querySelector('[data-community-filters-feedback]');
+    node.textContent = message;
+    node.hidden = !message;
+  };
+  async function loadFilters() {
+    const communityId = state.room?.id;
+    const token = rulesToken;
+    filtersReady = false;
+    filtersBox.hidden = true;
+    filtersForm.reset();
+    setFiltersFeedback('');
+    if (!communityId || state.room.my_role !== 'owner') return;
+    const stale = () => token !== rulesToken || state.room?.id !== communityId;
+    try {
+      const saved = await repository.filters(communityId);
+      if (stale()) return;
+      filtersForm.elements.block_links.checked = !!saved?.block_links;
+      filtersForm.elements.words.value = (saved?.blocked_words || []).join(', ');
+      filtersReady = true;
+      filtersBox.hidden = !rulesForm.hidden;
+    } catch (error) {
+      // Sem a leitura o formulário não aparece: salvar em cima apagaria a lista atual.
+      console.warn('[DokeCommunity] filtros', error);
+      if (!stale()) setRoomFeedback('Não foi possível carregar a moderação automática.');
+    }
+  }
+  filtersForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const submit = filtersForm.querySelector('[type="submit"]');
+    const words = filtersForm.elements.words.value.split(/[,\n]/).map((word) => word.trim()).filter(Boolean);
+    submit.disabled = true;
+    setFiltersFeedback('');
+    try {
+      await repository.saveFilters(state.room.id, filtersForm.elements.block_links.checked, words);
+      submit.textContent = 'Salvo';
+      window.setTimeout(() => { submit.textContent = 'Salvar moderação'; }, 1600);
+    } catch (error) {
+      console.warn('[DokeCommunity] filtros', error);
+      setFiltersFeedback(friendlyError(error));
+    } finally {
+      submit.disabled = false;
+    }
+  }, { signal });
 
+  const canEditRules = () => can('manage_rules');
+  const setRulesFeedback = (message) => {
+    rulesFeedback.textContent = message || '';
+    rulesFeedback.hidden = !message;
+  };
+
+  const paintRules = () => {
+    rulesList.innerHTML = rulesRows.map((rule) => `
+      <li class="community-rules__item">
+        <strong>${escapeHtml(rule.title)}</strong>
+        ${rule.body ? `<p>${escapeHtml(rule.body)}</p>` : ''}
+      </li>`).join('');
+    rulesEmpty.hidden = !rulesLoaded || rulesRows.length > 0;
+    roomNode('[data-community-rules-empty-text]').textContent = canEditRules()
+      ? 'Escreva as regras para quem entrar saber como a comunidade funciona.'
+      : 'Quem cuida da comunidade ainda não escreveu as regras.';
+    // Editar sem ter lido as regras abriria o editor vazio e salvar apagaria as que existem.
+    rulesEditButton.hidden = !rulesLoaded || !canEditRules();
+  };
+
+  const showRulesForm = (editing) => {
+    rulesView.hidden = editing;
+    rulesForm.hidden = !editing;
+    filtersBox.hidden = editing || !filtersReady;
+    setRulesFeedback('');
+  };
+
+  const ruleRowHtml = (rule) => `
+    <li class="community-rules__row" data-community-rule-row>
+      <label class="doke-field"><span>Título da regra</span>
+        <input autocomplete="off" class="doke-input" data-rule-title maxlength="80" type="text" value="${escapeHtml(rule?.title || '')}"></label>
+      <label class="doke-field"><span>Explicação (opcional)</span>
+        <textarea class="doke-textarea" data-rule-body maxlength="500" rows="2">${escapeHtml(rule?.body || '')}</textarea></label>
+      <div class="community-rules__row-actions">
+        <button class="doke-btn doke-btn--link" data-rule-up type="button">Subir</button>
+        <button class="doke-btn doke-btn--link" data-rule-down type="button">Descer</button>
+        <button class="doke-btn doke-btn--link" data-rule-remove type="button">Remover</button>
+      </div>
+    </li>`;
+
+  const syncRulesEditor = () => {
+    rulesAddButton.disabled = rulesEditor.children.length >= RULES_MAX;
+    [...rulesEditor.children].forEach((row, index, rows) => {
+      row.querySelector('[data-rule-up]').disabled = index === 0;
+      row.querySelector('[data-rule-down]').disabled = index === rows.length - 1;
+    });
+  };
+
+  async function loadRules() {
+    const communityId = state.room?.id;
+    if (!communityId) return;
+    const token = ++rulesToken;
+    rulesRows = [];
+    rulesLoaded = false;
+    paintRules();
+    showLoad('rules', 'loading');
+    try {
+      const rows = await repository.rules(communityId);
+      if (token !== rulesToken || state.room?.id !== communityId) return;
+      rulesRows = rows || [];
+      rulesLoaded = true;
+      showLoad('rules');
+      paintRules();
+    } catch (error) {
+      console.warn('[DokeCommunity] regras', error);
+      if (token === rulesToken) showLoad('rules', 'error', 'Não foi possível carregar as regras.');
+    }
+  }
+
+  // Canais: todos que veem a comunidade escolhem o canal; dono, moderador e equipe criam, renomeiam, fecham (só leitura) e excluem.
+  // Quem confere a permissão é o servidor (create/update/delete_community_channel e o gatilho de publicação).
+  const canManageChannels = () => can('manage_channels');
+  const currentChannel = () => state.channels.find((row) => row.id === state.channelId) || state.channels.find((row) => row.is_default) || null;
+  const channelItemHtml = (row, attribute) => `<li ${attribute}><button ${row.id === state.channelId && roomView.dataset.communityRoomPane === 'posts' ? 'aria-current="page"' : ''} class="community-room-link doke-btn doke-btn--ghost" data-channel-id="${row.id}" type="button"><span aria-hidden="true">#</span>${escapeHtml(row.name)}${row.read_only ? '<small>só leitura</small>' : ''}</button></li>`;
+  const setChannelsFeedback = (message) => {
+    channelsFeedback.textContent = message || '';
+    channelsFeedback.hidden = !message;
+  };
+
+  const channelRowHtml = (row) => `
+    <li class="community-channels__row" data-channel-row="${row.id}">
+      <label class="doke-field"><span>Nome do canal</span>
+        <input autocomplete="off" class="doke-input" data-channel-name maxlength="30" type="text" value="${escapeHtml(row.name)}"></label>
+      <label class="community-channels__check"><input class="doke-checkbox" data-channel-readonly type="checkbox" ${row.read_only ? 'checked' : ''} ${row.is_default ? 'disabled' : ''}><span>Só leitura: só quem cuida da comunidade publica</span></label>
+      ${row.is_default ? '<small class="community-channels__hint">Canal padrão: recebe as publicações dos canais excluídos. Pode mudar de nome, mas não fica só leitura.</small>' : ''}
+      <div class="community-channels__actions">
+        <button class="doke-btn doke-btn--outline" data-channel-save type="button">Salvar</button>
+        ${row.is_default ? '' : '<button class="doke-btn doke-btn--ghost" data-channel-delete type="button">Excluir</button>'}
+      </div>
+    </li>`;
+
+  function paintChannels() {
+    const pane = roomView.dataset.communityRoomPane;
+    const manager = canManageChannels();
+    const isOwner = state.room?.my_role === 'owner';
+    sidebarList.querySelectorAll('[data-community-channel-item]').forEach((node) => node.remove());
+    sidebarList.insertAdjacentHTML('beforeend', state.channels.map((row) => channelItemHtml(row, 'data-community-channel-item')).join(''));
+    drawerChannelList.innerHTML = state.channels.map((row) => channelItemHtml(row, '')).join('');
+    drawerChannels.hidden = state.channels.length === 0;
+    sidebarChannels.hidden = !manager;
+    const moderator = can('moderate_posts');
+    drawerReportsButton.hidden = !moderator;
+    const seesLog = moderator || can('manage_members');
+    drawerLogButton.hidden = !seesLog;
+    reportsCount.hidden = !state.reports.length;
+    reportsCount.textContent = state.reports.length >= 50 ? '50+' : String(state.reports.length);
+    drawerReportsButton.textContent = state.reports.length ? `Denúncias (${reportsCount.textContent})` : 'Denúncias';
+    find('[data-community-admin]').hidden = !(isOwner || moderator || seesLog);
+    drawerRolesButton.hidden = !isOwner;
+    drawerChannelsButton.hidden = !manager;
+    find('[data-community-open-neighbors]').hidden = !(state.room?.is_member && state.room.category === 'condominios');
+    sidebarChannels?.setAttribute('aria-current', pane === 'channels' ? 'page' : 'false');
+    const channel = currentChannel();
+    channelLabel.textContent = channel?.name || 'Publicações';
+    // Só leitura: quem não gerencia vê o aviso no lugar da caixa de escrever. O servidor também recusa.
+    const member = !!state.room?.is_member;
+    const locked = !!channel?.read_only && !can('post_read_only');
+    postForm.hidden = !member || locked;
+    readOnlyNote.hidden = !(member && locked);
+    if (pane === 'roles') paintRoles();
+    if (pane === 'reports') paintReports();
+    if (pane === 'channels') {
+      channelsList.innerHTML = state.channels.map(channelRowHtml).join('');
+      channelNewForm.querySelector('[type="submit"]').disabled = state.channels.length >= CHANNELS_MAX;
+    }
+  }
+
+  // Denúncias: quem pode moderar publicações vê e decide as da própria comunidade; o servidor confere de novo.
+  const setReportsFeedback = (message) => {
+    reportsFeedback.textContent = message || '';
+    reportsFeedback.hidden = !message;
+  };
+  function paintReports() {
+    showLoad('reports', state.reportsFailed ? 'error' : null, 'Não foi possível carregar as denúncias.');
+    reportsEmpty.hidden = state.reportsFailed || state.reports.length > 0;
+    reportsList.innerHTML = state.reports.map((row) => `
+      <li class="community-reports__row" data-report-id="${escapeHtml(row.report_id)}">
+        <p class="community-reports__author">${escapeHtml(personName({ display_name: row.author_name, username: row.author_username }))}<time datetime="${escapeHtml(row.reported_at)}">${escapeHtml(formatDate(row.reported_at))}</time></p>
+        <blockquote class="community-reports__post">${escapeHtml(row.body)}</blockquote>
+        ${row.poll_options ? `<p class="community-reports__reason"><strong>Enquete:</strong> ${escapeHtml(row.poll_options.join(' · '))}</p>` : ''}
+        ${postImageHtml(row)}
+        <p class="community-reports__reason"><strong>Motivo:</strong> ${escapeHtml(row.reason)}</p>
+        <div class="community-reports__actions">
+          <button class="doke-btn doke-btn--primary" data-report-hide type="button">Ocultar publicação</button>
+          <button class="doke-btn doke-btn--outline" data-report-ignore type="button">Ignorar</button>
+        </div>
+      </li>`).join('');
+  }
+
+  // Cargos: só o dono cria e dá cargos (o servidor confere em create/update/delete/assign_community_role).
+  const setRolesFeedback = (message) => {
+    rolesFeedback.textContent = message || '';
+    rolesFeedback.hidden = !message;
+  };
+  const ROLE_COLORS = [['', 'Padrão'], ['#1f5f99', 'Azul'], ['#0f7a6c', 'Verde-água'], ['#2e7d32', 'Verde'], ['#8a5a00', 'Mostarda'], ['#b4531a', 'Laranja'], ['#b3261e', 'Vermelho'], ['#ad1457', 'Rosa'], ['#6a3fb5', 'Roxo']];
+  const colorChoices = (group, selected) => `<fieldset class="community-roles__colors"><legend>Cor do nome</legend>${ROLE_COLORS.map(([value, label]) => `
+      <label title="${label}"${roleStyle(value)}><input aria-label="${label}" data-role-color name="role-color-${escapeHtml(group)}" type="radio" value="${value}" ${value === (selected || '') ? 'checked' : ''}><span></span></label>`).join('')}</fieldset>`;
+  const checkedColor = (scope) => scope.querySelector('[data-role-color]:checked')?.value || '';
+  const permissionChecks = (selected = []) => PERMISSION_LABELS.map(([key, label]) => `
+      <label class="community-roles__check"><input class="doke-checkbox" data-role-permission="${key}" type="checkbox" ${selected.includes(key) ? 'checked' : ''}><span>${label}</span></label>`).join('');
+  const checkedPermissions = (scope) => [...scope.querySelectorAll('[data-role-permission]')].filter((box) => box.checked).map((box) => box.dataset.rolePermission);
+
+  function paintRoles() {
+    showLoad('roles', state.rolesFailed ? 'error' : null, 'Não foi possível carregar os cargos.');
+    roleNewForm.hidden = state.rolesFailed;
+    rolesList.innerHTML = state.roles.map((role) => `
+      <li class="community-roles__row" data-role-row="${role.id}">
+        <label class="doke-field"><span>Nome do cargo</span>
+          <input autocomplete="off" class="doke-input" data-role-name maxlength="24" type="text" value="${escapeHtml(role.name)}"></label>
+        ${colorChoices(role.id, role.color)}
+        <div class="community-roles__perms">${permissionChecks(role.permissions || [])}</div>
+        <small class="community-roles__hint">${role.member_count ? `${role.member_count} ${role.member_count === 1 ? 'membro tem' : 'membros têm'} este cargo.` : 'Ninguém tem este cargo ainda.'}</small>
+        <div class="community-roles__actions">
+          <button class="doke-btn doke-btn--outline" data-role-save type="button">Salvar</button>
+          <button class="doke-btn doke-btn--ghost" data-role-delete type="button">Excluir</button>
+        </div>
+      </li>`).join('');
+    roleNewPerms.innerHTML = roleNewPerms.children.length ? roleNewPerms.innerHTML : colorChoices('new', '') + permissionChecks();
+    roleNewForm.querySelector('[type="submit"]').disabled = state.roles.length >= ROLES_MAX;
+  }
+
+  // O servidor manda o código da ação; o texto é montado aqui.
+  const LOG_TEXT = {
+    post_hidden: (who) => `ocultou uma publicação de ${who}`,
+    post_deleted: (who) => `apagou uma publicação de ${who}`,
+    comment_deleted: (who) => `apagou um comentário de ${who}`,
+    report_dismissed: (who) => `ignorou uma denúncia contra ${who}`,
+    member_removed: (who) => `removeu ${who}`,
+    member_banned: (who) => `baniu ${who}`,
+    member_unbanned: (who) => `desbaniu ${who}`,
+    moderator_added: (who) => `deu a moderação a ${who}`,
+    moderator_removed: (who) => `tirou a moderação de ${who}`,
+    ownership_transferred: (who) => `passou a comunidade para ${who}`,
+    cargo_assigned: (who, detail) => `deu o cargo ${detail} a ${who}`,
+    cargo_removed: (who, detail) => `tirou o cargo ${detail} de ${who}`
+  };
+  const LOG_EXCERPT = ['post_hidden', 'post_deleted', 'comment_deleted'];
+  let logToken = 0;
+  function paintLog(rows) {
+    logList.innerHTML = rows.map((row) => {
+      const actor = personName({ display_name: row.actor_name, username: row.actor_username });
+      const target = personName({ display_name: row.target_name, username: row.target_username });
+      const text = LOG_TEXT[row.action]?.(target, row.detail || '') || 'fez uma alteração';
+      return `
+      <li class="community-log__row">
+        <p class="community-log__entry"><span><strong>${escapeHtml(actor)}</strong> ${escapeHtml(text)}</span><time datetime="${escapeHtml(row.created_at)}">${escapeHtml(formatDate(row.created_at))}</time></p>
+        ${LOG_EXCERPT.includes(row.action) && row.detail ? `<blockquote class="community-log__excerpt">${escapeHtml(row.detail)}</blockquote>` : ''}
+      </li>`;
+    }).join('');
+  }
+  async function loadLog() {
+    const id = state.room?.id;
+    if (!id) return;
+    const token = ++logToken;
+    paintLog([]);
+    logEmpty.hidden = true;
+    showLoad('log', 'loading');
+    try {
+      const rows = await repository.modLog(id);
+      if (token !== logToken || state.room?.id !== id) return;
+      showLoad('log');
+      paintLog(rows);
+      logEmpty.hidden = rows.length > 0;
+    } catch (error) {
+      if (token !== logToken || state.room?.id !== id) return;
+      showLoad('log', 'error', 'Não foi possível carregar o registro.');
+    }
+  }
+
+  // Eventos: quem modera cria, edita e exclui; membro confirma presença. O banco confere tudo.
+  const eventsList = roomNode('[data-community-events-list]');
+  const eventsEmpty = roomNode('[data-community-events-empty]');
+  const eventsNew = roomNode('[data-community-events-new]');
+  const eventsEditor = roomNode('[data-community-events-editor]');
+  const eventForm = roomNode('[data-community-events-form]');
+  let eventRows = [];
+  let eventsToken = 0;
+  let editingEvent = '';
+  const setEventsFeedback = (message) => {
+    const node = roomNode('[data-community-events-feedback]');
+    node.textContent = message;
+    node.hidden = !message;
+  };
+  const eventWhen = (value) => new Date(value).toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+  // O campo datetime-local trabalha no horário do aparelho.
+  const localInput = (value) => {
+    const date = new Date(value);
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  };
+  const eventDate = (value) => {
+    const date = new Date(value);
+    return `<span class="community-events__date" aria-hidden="true"><strong>${date.getDate()}</strong><small>${date.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}</small></span>`;
+  };
+  // O próximo encontro fica à vista no topo da conversa; tocar nele abre os eventos.
+  const nextEvent = roomNode('[data-community-next-event]');
+  const nextEventOpen = roomNode('[data-community-next-event-open]');
+  // Fechado, o aviso daquele evento fica guardado neste aparelho e volta no dia seguinte.
+  const dismissKey = (id) => `doke:community-next-event:${id}`;
+  const dismissMark = (eventId) => `${eventId}:${new Date().toDateString()}`;
+  let nextEventId = '';
+  async function refreshNextEvent() {
+    const id = state.room?.id;
+    nextEvent.hidden = true;
+    if (!id || !state.room.is_member) return;
+    try {
+      const [row] = await repository.events(id);
+      if (!row || state.room?.id !== id) return;
+      let dismissed = '';
+      try { dismissed = window.localStorage.getItem(dismissKey(id)); } catch (_) { /* sem armazenamento o aviso só aparece */ }
+      if (dismissed === dismissMark(row.id)) return;
+      nextEventId = row.id;
+      nextEventOpen.innerHTML = `${eventDate(row.starts_at)}<span><strong>${escapeHtml(row.title)}</strong><small>${escapeHtml([eventWhen(row.starts_at), row.place].filter(Boolean).join(' · '))}</small></span>`;
+      nextEvent.hidden = false;
+    } catch (error) {
+      console.warn('[DokeCommunity] próximo evento', error);
+    }
+  }
+  nextEventOpen.addEventListener('click', () => setRoomPane('events'), { signal });
+  roomNode('[data-community-next-event-close]').addEventListener('click', () => {
+    nextEvent.hidden = true;
+    try { window.localStorage.setItem(dismissKey(state.room?.id), dismissMark(nextEventId)); } catch (_) { /* volta na próxima visita */ }
+  }, { signal });
+  const showEventForm = (row = null, open = !!row) => {
+    eventForm.reset();
+    editingEvent = row?.id || '';
+    eventsEditor.hidden = !open;
+    eventsNew.hidden = open || !can('moderate_posts');
+    if (row) {
+      eventForm.elements.title.value = row.title;
+      eventForm.elements.starts_at.value = localInput(row.starts_at);
+      eventForm.elements.place.value = row.place;
+      eventForm.elements.description.value = row.description;
+    }
+    if (open) eventForm.elements.title.focus();
+  };
+  function paintEvents() {
+    const member = !!state.room?.is_member;
+    const manager = can('moderate_posts');
+    eventsList.innerHTML = eventRows.map((row) => `
+      <li class="community-events__row" data-event-id="${escapeHtml(row.id)}">
+        <div class="community-events__summary">
+          ${eventDate(row.starts_at)}
+          <div>
+            <strong>${escapeHtml(row.title)}</strong>
+            <time datetime="${escapeHtml(row.starts_at)}">${escapeHtml(eventWhen(row.starts_at))}</time>
+            ${row.place ? `<span>${escapeHtml(row.place)}</span>` : ''}
+            <small class="community-events__hint">${row.going_count ? `${row.going_count} ${row.going_count === 1 ? 'pessoa vai' : 'pessoas vão'}` : 'Ninguém confirmou ainda'}</small>
+          </div>
+        </div>
+        ${row.description ? `<p>${escapeHtml(row.description)}</p>` : ''}
+        <div class="community-events__actions">
+          ${member ? `<button class="doke-btn doke-btn--${row.going_by_me ? 'outline' : 'primary'} doke-btn--sm" aria-pressed="${row.going_by_me ? 'true' : 'false'}" data-event-going type="button">${row.going_by_me ? 'Não vou mais' : 'Vou'}</button>` : ''}
+          ${manager ? '<button class="doke-btn doke-btn--ghost doke-btn--sm" data-event-edit type="button">Editar</button><button class="doke-btn doke-btn--ghost doke-btn--sm" data-event-delete type="button">Excluir</button>' : ''}
+        </div>
+      </li>`).join('');
+    eventsEmpty.hidden = eventRows.length > 0;
+  }
+  async function loadEvents({ keep = false } = {}) {
+    const id = state.room?.id;
+    if (!id) return;
+    const token = ++eventsToken;
+    if (!keep) {
+      eventRows = [];
+      eventsList.innerHTML = '';
+      eventsEmpty.hidden = true;
+      setEventsFeedback('');
+      showEventForm();
+      showLoad('events', 'loading');
+    }
+    try {
+      const rows = await repository.events(id);
+      if (token !== eventsToken || state.room?.id !== id) return;
+      eventRows = rows;
+      showLoad('events');
+      paintEvents();
+    } catch (error) {
+      console.warn('[DokeCommunity] eventos', error);
+      if (token === eventsToken && state.room?.id === id) showLoad('events', 'error', 'Não foi possível carregar os eventos.');
+    }
+  }
+  eventsNew.addEventListener('click', () => showEventForm(null, true), { signal });
+  roomNode('[data-community-events-cancel]').addEventListener('click', () => { setEventsFeedback(''); showEventForm(); }, { signal });
+  eventForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const fields = eventForm.elements;
+    const title = fields.title.value.trim();
+    const starts = new Date(fields.starts_at.value);
+    // Sem a hora o campo do navegador volta vazio, mesmo com a data preenchida.
+    if (!fields.starts_at.value) {
+      setEventsFeedback('Preencha a data e a hora do evento.');
+      return;
+    }
+    if (title.length < 3 || Number.isNaN(starts.getTime()) || starts <= new Date()) {
+      setEventsFeedback(friendlyError(new Error('DOKE_COMMUNITY_INVALID_EVENT')));
+      return;
+    }
+    const submit = eventForm.querySelector('[type="submit"]');
+    submit.disabled = true;
+    try {
+      await repository.saveEvent(state.room.id, editingEvent, { title, startsAt: starts.toISOString(), place: fields.place.value.trim(), description: fields.description.value.trim() });
+      setEventsFeedback('');
+      showEventForm();
+      await loadEvents({ keep: true });
+    } catch (error) {
+      console.warn('[DokeCommunity] eventos', error);
+      setEventsFeedback(friendlyError(error));
+    } finally {
+      submit.disabled = false;
+    }
+  }, { signal });
+  eventsList.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-event-going], [data-event-edit], [data-event-delete]');
+    const row = eventRows.find((item) => item.id === button?.closest('[data-event-id]')?.dataset.eventId);
+    if (!row) return;
+    if (button.matches('[data-event-edit]')) { setEventsFeedback(''); showEventForm(row); return; }
+    button.disabled = true;
+    try {
+      if (button.matches('[data-event-delete]')) {
+        const confirmed = await window.DokeDialog?.confirm('O evento e as confirmações de presença somem para todos.', { title: 'Excluir este evento?', confirmText: 'Excluir', danger: true });
+        if (!confirmed) return;
+        await repository.deleteEvent(row.id);
+        if (editingEvent === row.id) showEventForm();
+      } else {
+        await repository.attendEvent(row.id, !row.going_by_me);
+      }
+      setEventsFeedback('');
+      await loadEvents({ keep: true });
+    } catch (error) {
+      console.warn('[DokeCommunity] eventos', error);
+      setEventsFeedback(friendlyError(error));
+    } finally {
+      button.disabled = false;
+    }
+  }, { signal });
+
+  // Indicados pelos vizinhos (condomínio): o banco só entrega a membro e nunca diz quem indicou.
+  const neighborsList = roomNode('[data-community-neighbors-list]');
+  const neighborsEmpty = roomNode('[data-community-neighbors-empty]');
+  const neighborsFilters = roomNode('[data-community-neighbors-filters]');
+  const neighborsFeedback = roomNode('[data-community-neighbors-feedback]');
+  let neighborRows = [];
+  let neighborCategory = '';
+  let neighborsToken = 0;
+  function paintNeighbors() {
+    const categories = [...new Set(neighborRows.map((row) => row.category).filter(Boolean))];
+    if (!categories.includes(neighborCategory)) neighborCategory = '';
+    neighborsFilters.hidden = categories.length < 2;
+    neighborsFilters.innerHTML = ['', ...categories].map((value) => `<button class="doke-btn doke-filter-chip${value === neighborCategory ? ' is-active' : ''}" aria-pressed="${value === neighborCategory}" data-neighbor-filter="${escapeHtml(value)}" type="button">${escapeHtml(value || 'Todos')}</button>`).join('');
+    neighborsList.innerHTML = neighborRows.filter((row) => !neighborCategory || row.category === neighborCategory).map((row) => {
+      const facts = [row.category, row.rating ? `nota ${Number(row.rating).toLocaleString('pt-BR', { minimumFractionDigits: 1 })}` : '', `${row.neighbors} ${Number(row.neighbors) === 1 ? 'vizinho indica' : 'vizinhos indicam'}`].filter(Boolean).join(', ');
+      return `
+      <li class="community-neighbors__row" data-professional-id="${escapeHtml(row.professional_id)}">
+        <strong>${escapeHtml(row.name)}</strong>
+        <span>${escapeHtml(facts)}</span>
+        <div class="community-neighbors__actions">
+          <a class="doke-btn doke-btn--outline" href="perfil.html?id=${encodeURIComponent(row.professional_id)}">Ver perfil</a>
+          ${row.by_me ? '<button class="doke-btn doke-btn--ghost" data-neighbor-remove type="button">Retirar minha indicação</button>' : ''}
+        </div>
+      </li>`;
+    }).join('');
+    neighborsEmpty.hidden = neighborRows.length > 0;
+  }
+  async function loadNeighbors({ keep = false } = {}) {
+    const id = state.room?.id;
+    if (!id) return;
+    const token = ++neighborsToken;
+    if (!keep) {
+      neighborRows = [];
+      neighborCategory = '';
+      neighborsList.innerHTML = '';
+      neighborsFilters.hidden = true;
+      neighborsEmpty.hidden = true;
+      neighborsFeedback.hidden = true;
+      showLoad('neighbors', 'loading');
+    }
+    try {
+      const rows = await repository.recommendations(id);
+      if (token !== neighborsToken || state.room?.id !== id) return;
+      neighborRows = rows;
+      showLoad('neighbors');
+      paintNeighbors();
+    } catch (error) {
+      console.warn('[DokeCommunity] indicados', error);
+      if (token === neighborsToken && state.room?.id === id) showLoad('neighbors', 'error', 'Não foi possível carregar as indicações.');
+    }
+  }
+  neighborsFilters.addEventListener('click', (event) => {
+    const chip = event.target.closest('[data-neighbor-filter]');
+    if (!chip) return;
+    neighborCategory = chip.dataset.neighborFilter;
+    paintNeighbors();
+  }, { signal });
+  neighborsList.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-neighbor-remove]');
+    if (!button) return;
+    button.disabled = true;
+    try {
+      await repository.removeRecommendation(state.room.id, button.closest('[data-professional-id]').dataset.professionalId);
+      neighborsFeedback.hidden = true;
+      await loadNeighbors({ keep: true });
+    } catch (error) {
+      console.warn('[DokeCommunity] indicados', error);
+      neighborsFeedback.textContent = 'Não foi possível retirar agora. Tente novamente.';
+      neighborsFeedback.hidden = false;
+      button.disabled = false;
+    }
+  }, { signal });
+
+  // Clique no nome ou na foto abre o perfil. perfil.html leva quem é cliente ao perfil de cliente.
+  const profileUrl = (userId) => `perfil.html?id=${encodeURIComponent(userId)}`;
+  // Cartão da pessoa: botão direito (ou toque longo) no nome, na foto ou na linha de membro. Dono marca os cargos ali mesmo.
+  let personCard = null;
+  function closePerson() { personCard?.remove(); personCard = null; }
+  function openPerson(userId, x, y) {
+    closePerson();
+    const member = state.members.find((row) => row.user_id === userId) || state.shownMembers?.find((row) => row.user_id === userId);
+    const roles = state.memberRoles.get(userId) || [];
+    const source = roomView.querySelector(`[data-community-name="${CSS.escape(userId)}"]`);
+    const rank = member && member.role !== 'member' ? ROLE_LABELS[member.role] : '';
+    const editable = state.room?.my_role === 'owner' && !rank && state.roles.length;
+    personCard = document.createElement('div');
+    personCard.className = 'community-person doke-menu-surface';
+    personCard.setAttribute('role', 'dialog');
+    personCard.setAttribute('aria-label', 'Cargos');
+    const photo = member?.avatar_url || roomView.querySelector(`[data-community-profile="${CSS.escape(userId)}"] img`)?.src || '';
+    const name = source?.textContent || '';
+    personCard.innerHTML = `<a class="community-person__head" href="${profileUrl(userId)}"><span class="community-room__avatar doke-avatar" aria-hidden="true">${photo ? `<img alt="" src="${escapeHtml(photo)}">` : escapeHtml(initials(name))}</span><strong>${escapeHtml(name)}</strong></a>${rank ? `<span class="doke-chip">${escapeHtml(rank)}</span>` : ''}
+      ${editable ? roleChecks(userId) : roles.map((row) => `<span class="community-person__role"${roleStyle(row.color)}><span class="community-roles__dot"></span>${escapeHtml(row.name)}</span>`).join('') || (rank ? '' : '<span class="community-roles__hint">Sem cargo.</span>')}`;
+    document.body.appendChild(personCard);
+    personCard.style.left = `${Math.max(8, Math.min(x, window.innerWidth - personCard.offsetWidth - 8))}px`;
+    personCard.style.top = `${Math.max(8, Math.min(y, window.innerHeight - personCard.offsetHeight - 8))}px`;
+    personCard.addEventListener('change', async (event) => {
+      const box = event.target.closest('[data-person-role]');
+      if (!box) return;
+      box.disabled = true;
+      try {
+        await repository.assignRole(state.room.id, userId, box.dataset.personRole, !box.checked);
+        await reloadRoom();
+        openPerson(userId, x, y);
+      } catch (error) {
+        console.warn('[DokeCommunity] cargo', error);
+        closePerson();
+        setRoomFeedback(friendlyError(error));
+      }
+    });
+  }
+  const personIdOf = (target) => {
+    const node = target.closest('[data-community-name], [data-community-profile]') || target.closest('.community-room__member')?.querySelector('[data-community-name]');
+    return node?.dataset.communityName || node?.dataset.communityProfile || '';
+  };
+  // Na captura: o nome fica dentro do balão, que tem o próprio menu de botão direito.
+  roomView.addEventListener('contextmenu', (event) => {
+    const userId = personIdOf(event.target);
+    if (!userId || !state.room?.is_member) return;
+    event.preventDefault();
+    event.stopPropagation();
+    openPerson(userId, event.clientX, event.clientY);
+  }, { capture: true, signal });
+  roomView.addEventListener('click', (event) => {
+    const node = event.target.closest('[data-community-name], [data-community-profile]');
+    const userId = node?.dataset.communityName || node?.dataset.communityProfile;
+    if (!userId) return;
+    closePerson();
+    if (typeof window.DokeNavigate === 'function') window.DokeNavigate(profileUrl(userId));
+    else window.location.assign(profileUrl(userId));
+  }, { signal });
+  document.addEventListener('pointerdown', (event) => { if (personCard && !personCard.contains(event.target)) closePerson(); }, { signal });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closePerson(); }, { signal });
+  signal.addEventListener('abort', closePerson, { once: true });
+
+  // Regras, canais, cargos, denúncias, registro, eventos e indicados abrem num modal sobre a conversa.
+  // A camada fica abaixo das confirmações (system-dialog), que podem abrir por cima dela.
+  const PANE_TITLES = { rules: 'Regras da comunidade', channels: 'Canais', roles: 'Cargos', reports: 'Denúncias', log: 'Registro', events: 'Eventos', neighbors: 'Indicados pelos vizinhos' };
+  const paneModal = roomNode('[data-community-pane-modal]');
+  let paneReturnFocus = null;
+  const paintPaneModal = (pane) => {
+    const open = pane !== 'posts';
+    paneModal.querySelector('[data-community-pane-title]').textContent = PANE_TITLES[pane] || '';
+    if (open && !paneModal.open) {
+      paneReturnFocus = document.activeElement;
+      paneModal.showModal();
+      document.body.classList.add('doke-system-dialog-open');
+      paneModal.querySelector('[data-community-pane-body]').scrollTop = 0;
+    } else if (!open && paneModal.open) {
+      paneModal.close();
+      if (!entryDialogs.some((dialog) => dialog.open)) document.body.classList.remove('doke-system-dialog-open');
+      if (paneReturnFocus?.isConnected) paneReturnFocus.focus({ preventScroll: true });
+    }
+  };
+  paneModal.addEventListener('click', (event) => {
+    if (event.target === paneModal || event.target.closest('[data-community-pane-close]')) setRoomPane('posts');
+  }, { signal });
+  paneModal.addEventListener('cancel', (event) => { event.preventDefault(); setRoomPane('posts'); }, { signal });
+  signal.addEventListener('abort', () => { if (paneModal.open) paneModal.close(); document.body.classList.remove('doke-system-dialog-open'); }, { once: true });
+
+  function setRoomPane(pane) {
+    const rules = pane === 'rules';
+    roomView.dataset.communityRoomPane = pane;
+    paintPaneModal(pane);
+    // Ao entrar na sala ou fechar uma tela, o aviso do próximo evento é atualizado.
+    if (pane === 'posts' && page.dataset.communityView === 'room') refreshNextEvent();
+    paintChannels();
+    if (!rules) { rulesToken += 1; }
+    if (pane === 'channels') { setDetails(false); setRoomFeedback(''); setChannelsFeedback(''); }
+    if (pane === 'roles') { setDetails(false); setRoomFeedback(''); setRolesFeedback(''); }
+    if (pane === 'reports') { setDetails(false); setRoomFeedback(''); setReportsFeedback(''); }
+    if (pane === 'log') { setDetails(false); setRoomFeedback(''); loadLog(); }
+    if (pane === 'events') { setDetails(false); setRoomFeedback(''); loadEvents(); }
+    if (pane === 'neighbors') { setDetails(false); setRoomFeedback(''); loadNeighbors(); }
+    if (!rules) return;
+    setDetails(false);
+    setRoomFeedback('');
+    showRulesForm(false);
+    loadRules().then(loadFilters);
+  }
+
+  let postsToken = 0;
+  async function refreshPosts() {
+    const room = state.room;
+    if (!room) return;
+    const channelId = state.channelId;
+    const query = state.query;
+    const token = ++postsToken;
+    // As publicações anteriores saem já: não podem ficar sob o nome do canal ou da busca nova.
+    paintPosts([], room);
+    roomNode('[data-community-room-posts-empty]').hidden = true;
+    showLoad('posts', 'loading');
+    try {
+      const rows = await repository.posts(room.id, null, channelId, query);
+      if (token !== postsToken || state.room?.id !== room.id || state.channelId !== channelId) return;
+      paintPosts(rows, room, { toEnd: true });
+    } catch (error) {
+      console.warn('[DokeCommunity] publicações', error);
+      if (token === postsToken) showLoad('posts', 'error', 'Não foi possível carregar as publicações.');
+    }
+  }
+
+  function openChannel(channelId) {
+    if (!state.room) return undefined;
+    state.channelId = channelId;
+    closePostSearch();
+    setDetails(false);
+    setRoomFeedback('');
+    setRoomPane('posts');
+    return refreshPosts();
+  }
+
+  const postSearchForm = find('[data-community-room-search]');
+  const postSearchToggle = find('[data-community-room-search-toggle]');
+  let postSearchTimer = 0;
+  // Fecha e zera; devolve se a lista estava filtrada ou reordenada.
+  function closePostSearch() {
+    const active = state.query !== DEFAULT_QUERY;
+    window.clearTimeout(postSearchTimer);
+    state.query = DEFAULT_QUERY;
+    postSearchForm.hidden = true;
+    postSearchToggle.setAttribute('aria-expanded', 'false');
+    postSearchForm.reset();
+    return active;
+  }
+  const applyPostSearch = () => {
+    window.clearTimeout(postSearchTimer);
+    const search = postSearchForm.elements.search.value.trim();
+    const next = search ? { ...DEFAULT_QUERY, search } : DEFAULT_QUERY;
+    if (next.search === state.query.search) return;
+    state.query = next;
+    refreshPosts();
+  };
+  const dismissPostSearch = () => {
+    if (closePostSearch()) refreshPosts();
+    postSearchToggle.focus();
+  };
+  postSearchToggle.addEventListener('click', () => {
+    if (!postSearchForm.hidden) { dismissPostSearch(); return; }
+    postSearchForm.hidden = false;
+    postSearchToggle.setAttribute('aria-expanded', 'true');
+    postSearchForm.elements.search.focus();
+  }, { signal });
+  postSearchForm.elements.search.addEventListener('input', () => {
+    window.clearTimeout(postSearchTimer);
+    postSearchTimer = window.setTimeout(applyPostSearch, 350);
+  }, { signal });
+  postSearchForm.addEventListener('submit', (event) => { event.preventDefault(); applyPostSearch(); }, { signal });
+  postSearchForm.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    event.stopPropagation();
+    dismissPostSearch();
+  }, { signal });
+  postSearchForm.querySelector('[data-community-room-search-close]').addEventListener('click', dismissPostSearch, { signal });
+
+  const refreshChannels = async (message) => {
+    await reloadRoom();
+    setChannelsFeedback(message || '');
+  };
+
+
+  const onChannelClick = (event) => {
+    const button = event.target.closest('[data-channel-id]');
+    if (button) openChannel(button.dataset.channelId);
+  };
+  sidebarList.addEventListener('click', onChannelClick, { signal });
+  drawerChannelList.addEventListener('click', onChannelClick, { signal });
+  sidebarChannels?.addEventListener('click', () => setRoomPane('channels'), { signal });
+  drawerReportsButton?.addEventListener('click', () => setRoomPane('reports'), { signal });
+  find('[data-community-open-events]')?.addEventListener('click', () => setRoomPane('events'), { signal });
+  find('[data-community-open-neighbors]').addEventListener('click', () => setRoomPane('neighbors'), { signal });
+  drawerLogButton?.addEventListener('click', () => setRoomPane('log'), { signal });
+  reportsList.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-report-hide], [data-report-ignore]');
+    const row = button?.closest('[data-report-id]');
+    if (!row) return;
+    const hide = button.matches('[data-report-hide]');
+    if (hide) {
+      const confirmed = await window.DokeDialog?.confirm('A publicação some para todos e o autor é avisado. As outras denúncias dela são encerradas.', { title: 'Ocultar esta publicação?', confirmText: 'Ocultar', danger: true });
+      if (!confirmed) return;
+    }
+    row.querySelectorAll('button').forEach((node) => { node.disabled = true; });
+    try {
+      await repository.resolveReport(row.dataset.reportId, hide);
+      await reloadRoom();
+      setReportsFeedback(hide ? 'Publicação ocultada.' : 'Denúncia ignorada.');
+    } catch (error) {
+      console.warn('[DokeCommunity] denúncia', error);
+      setReportsFeedback(friendlyError(error));
+      row.querySelectorAll('button').forEach((node) => { node.disabled = false; });
+    }
+  }, { signal });
+  drawerRolesButton?.addEventListener('click', () => setRoomPane('roles'), { signal });
+
+  roleNewForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const name = roleNewForm.elements.name.value.trim();
+    if (name.length < 2) { setRolesFeedback('O nome do cargo precisa ter de 2 a 24 letras.'); roleNewForm.elements.name.focus(); return; }
+    const submit = roleNewForm.querySelector('[type="submit"]');
+    submit.disabled = true;
+    try {
+      await repository.createRole(state.room.id, name, checkedPermissions(roleNewForm), checkedColor(roleNewForm));
+      roleNewForm.reset();
+      await reloadRoom();
+      setRolesFeedback('Cargo criado.');
+    } catch (error) {
+      console.warn('[DokeCommunity] criar cargo', error);
+      setRolesFeedback(friendlyError(error));
+      submit.disabled = state.roles.length >= ROLES_MAX;
+    }
+  }, { signal });
+
+  rolesList.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-role-save], [data-role-delete]');
+    const row = button?.closest('[data-role-row]');
+    const role = row && state.roles.find((item) => item.id === row.dataset.roleRow);
+    if (!role) return;
+    button.disabled = true;
+    try {
+      if (button.matches('[data-role-save]')) {
+        const name = row.querySelector('[data-role-name]').value.trim();
+        if (name.length < 2) { setRolesFeedback('O nome do cargo precisa ter de 2 a 24 letras.'); return; }
+        await repository.updateRole(role.id, name, checkedPermissions(row), checkedColor(row));
+        await reloadRoom();
+        setRolesFeedback('Cargo salvo.');
+      } else {
+        const confirmed = await window.DokeDialog?.confirm('Quem tem este cargo continua na comunidade, só perde o cargo.', { title: `Excluir o cargo ${role.name}?`, confirmText: 'Excluir', danger: true });
+        if (!confirmed) return;
+        await repository.deleteRole(role.id);
+        await reloadRoom();
+        setRolesFeedback('Cargo excluído.');
+      }
+    } catch (error) {
+      console.warn('[DokeCommunity] cargo', error);
+      setRolesFeedback(friendlyError(error));
+    } finally {
+      button.disabled = false;
+    }
+  }, { signal });
+  drawerChannelsButton?.addEventListener('click', () => setRoomPane('channels'), { signal });
+
+  channelNewForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const name = channelNewForm.elements.name.value.trim();
+    if (name.length < 2) { setChannelsFeedback('O nome do canal precisa ter de 2 a 30 letras.'); channelNewForm.elements.name.focus(); return; }
+    const submit = channelNewForm.querySelector('[type="submit"]');
+    submit.disabled = true;
+    try {
+      await repository.createChannel(state.room.id, name, channelNewForm.elements.read_only.checked);
+      channelNewForm.reset();
+      await refreshChannels('Canal criado.');
+    } catch (error) {
+      console.warn('[DokeCommunity] criar canal', error);
+      setChannelsFeedback(friendlyError(error));
+      submit.disabled = state.channels.length >= CHANNELS_MAX;
+    }
+  }, { signal });
+
+  channelsList.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-channel-save], [data-channel-delete]');
+    const row = button?.closest('[data-channel-row]');
+    if (!row) return;
+    const channelId = row.dataset.channelRow;
+    const channel = state.channels.find((item) => item.id === channelId);
+    if (!channel) return;
+    button.disabled = true;
+    try {
+      if (button.matches('[data-channel-save]')) {
+        const name = row.querySelector('[data-channel-name]').value.trim();
+        if (name.length < 2) { setChannelsFeedback('O nome do canal precisa ter de 2 a 30 letras.'); return; }
+        await repository.updateChannel(channelId, name, channel.is_default ? false : row.querySelector('[data-channel-readonly]').checked);
+        await refreshChannels('Canal salvo.');
+      } else {
+        const confirmed = await window.DokeDialog?.confirm('As publicações deste canal passam para o canal padrão. Nada se perde.', { title: `Excluir o canal ${channel.name}?`, confirmText: 'Excluir', danger: true });
+        if (!confirmed) return;
+        await repository.deleteChannel(channelId);
+        await refreshChannels('Canal excluído.');
+      }
+    } catch (error) {
+      console.warn('[DokeCommunity] canal', error);
+      setChannelsFeedback(friendlyError(error));
+    } finally {
+      button.disabled = false;
+    }
+  }, { signal });
+  find('[data-community-open-rules]')?.addEventListener('click', () => setRoomPane('rules'), { signal });
+
+  rulesEditButton.addEventListener('click', () => {
+    rulesEditor.innerHTML = (rulesRows.length ? rulesRows : [null]).map(ruleRowHtml).join('');
+    showRulesForm(true);
+    syncRulesEditor();
+    rulesEditor.querySelector('[data-rule-title]')?.focus();
+  }, { signal });
+  roomNode('[data-community-rules-cancel]').addEventListener('click', () => showRulesForm(false), { signal });
+  rulesAddButton.addEventListener('click', () => {
+    if (rulesEditor.children.length >= RULES_MAX) return;
+    rulesEditor.insertAdjacentHTML('beforeend', ruleRowHtml(null));
+    syncRulesEditor();
+    rulesEditor.lastElementChild.querySelector('[data-rule-title]').focus();
+  }, { signal });
+  rulesEditor.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    const row = button?.closest('[data-community-rule-row]');
+    if (!row) return;
+    if (button.matches('[data-rule-remove]')) row.remove();
+    else if (button.matches('[data-rule-up]') && row.previousElementSibling) row.previousElementSibling.before(row);
+    else if (button.matches('[data-rule-down]') && row.nextElementSibling) row.nextElementSibling.after(row);
+    syncRulesEditor();
+    if (!button.disabled && button.isConnected) button.focus();
+  }, { signal });
+  rulesEditor.addEventListener('input', () => setRulesFeedback(''), { signal });
+
+  rulesForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const communityId = state.room?.id;
+    if (!communityId || rulesSaveButton.disabled) return;
+    // Linhas totalmente vazias são ignoradas; o resto precisa de título com 3 a 80 letras.
+    const rules = [...rulesEditor.children].map((row) => ({
+      title: row.querySelector('[data-rule-title]').value.trim(),
+      body: row.querySelector('[data-rule-body]').value.trim()
+    })).filter((rule) => rule.title || rule.body);
+    if (rules.some((rule) => rule.title.length < 3)) {
+      setRulesFeedback('Cada regra precisa de um título com pelo menos 3 letras.');
+      return;
+    }
+    rulesSaveButton.disabled = true;
+    try {
+      await repository.saveRules(communityId, rules.map((rule) => ({ title: rule.title, body: rule.body || null })));
+      showRulesForm(false);
+      await loadRules();
+      setRoomFeedback('Regras salvas.');
+    } catch (error) {
+      console.warn('[DokeCommunity] salvar regras', error);
+      setRulesFeedback(friendlyError(error));
+    } finally {
+      rulesSaveButton.disabled = false;
+    }
+  }, { signal });
+
+  find('[data-community-sidebar-back]')?.addEventListener('click', () => closeRoom(), { signal });
+  find('[data-community-member-search-clear]')?.addEventListener('click', () => {
+    const input = roomNode('[data-community-member-search]');
+    input.value = '';
+    input.dispatchEvent(new Event('input'));
+    input.focus();
+  }, { signal });
+  find('[data-community-member-search]')?.addEventListener('input', () => {
+    window.clearTimeout(memberSearchTimer);
+    memberSearchTimer = window.setTimeout(searchMembers, 350);
+  }, { signal });
+  detailsToggle?.addEventListener('click', () => setDetails(detailsPanel.hidden), { signal });
+  find('[data-community-room-details-close]')?.addEventListener('click', () => setDetails(false), { signal });
+  roomView.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && detailsPanel && !detailsPanel.hidden) setDetails(false);
+  }, { signal });
+
+  // @menções: ao digitar @ num campo de publicação, edição ou comentário, sugere até cinco membros.
+  const MENTION_FIELDS = '[data-community-post-form] textarea, .doke-chat-dialog__compose textarea, [data-community-comment-form] input';
+  const mentionList = document.createElement('div');
+  mentionList.className = 'community-room__mentions';
+  mentionList.setAttribute('role', 'listbox');
+  mentionList.setAttribute('aria-label', 'Mencionar membro');
+  let mentionField = null;
+  const closeMentions = () => { mentionList.remove(); mentionList.textContent = ''; mentionField = null; };
+  const suggestMentions = (field) => {
+    const typed = field.value.slice(0, field.selectionStart).match(/(?:^|[^a-z0-9._@])@([a-z0-9._]*)$/i);
+    const start = typed ? typed[1].toLowerCase() : '';
+    const found = typed ? state.members.filter((member) => member.username && member.user_id !== state.viewer
+      && member.username.startsWith(start) && member.username !== start).slice(0, 5) : [];
+    if (!found.length) { closeMentions(); return; }
+    mentionField = field;
+    mentionList.innerHTML = found.map((member, index) => `<button aria-selected="${index === 0}" class="community-room__mention-option doke-chip" data-community-mention="${escapeHtml(member.username)}" role="option" type="button">@${escapeHtml(member.username)}</button>`).join('');
+    field.form.prepend(mentionList);
+  };
+  const pickMention = (handle) => {
+    const field = mentionField;
+    if (!field) return;
+    const before = field.value.slice(0, field.selectionStart).replace(/@[a-z0-9._]*$/i, `@${handle} `);
+    const after = field.value.slice(field.selectionStart).replace(/^ /, '');
+    closeMentions();
+    field.value = (before + after).slice(0, field.maxLength);
+    field.focus();
+    field.setSelectionRange(before.length, before.length);
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  const onMentionInput = (event) => {
+    if (event.target.matches(MENTION_FIELDS)) suggestMentions(event.target);
+  };
+  // Na captura: com a lista aberta, Enter, Tab, setas e Esc são dela, não do formulário.
+  const onMentionKey = (event) => {
+    if (!mentionField || event.target !== mentionField) return;
+    const options = [...mentionList.children];
+    const current = options.findIndex((option) => option.getAttribute('aria-selected') === 'true');
+    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+    if (step) {
+      options.forEach((option, index) => option.setAttribute('aria-selected', String(index === (current + step + options.length) % options.length)));
+    } else if (event.key === 'Enter' || (event.key === 'Tab' && !event.shiftKey)) {
+      pickMention(options[current].dataset.communityMention);
+    } else if (event.key === 'Escape') {
+      closeMentions();
+    } else {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  // A sala e a janela de editar (que fica fora dela) usam as mesmas sugestões.
+  function bindMentions(root) {
+    root.addEventListener('input', onMentionInput, { signal });
+    root.addEventListener('keydown', onMentionKey, { capture: true, signal });
+  }
+  bindMentions(roomView);
+  // O toque na sugestão não pode tirar o foco (e o teclado do celular) do campo.
+  mentionList.addEventListener('pointerdown', (event) => event.preventDefault(), { signal });
+  mentionList.addEventListener('click', (event) => {
+    const option = event.target.closest('[data-community-mention]');
+    if (option) pickMention(option.dataset.communityMention);
+  }, { signal });
+  roomView.addEventListener('focusout', (event) => {
+    if (event.target === mentionField && !mentionList.contains(event.relatedTarget)) closeMentions();
+  }, { signal });
+  roomView.addEventListener('submit', closeMentions, { capture: true, signal });
+  // O iPhone desloca a página para mostrar o campo e não a devolve quando o teclado fecha.
+  roomView.addEventListener('focusout', () => {
+    window.setTimeout(() => {
+      if (window.matchMedia('(max-width: 760px)').matches && !document.activeElement?.matches('input, textarea')) window.scrollTo(0, 0);
+    }, 60);
+  }, { signal });
+
+  const reloadRoom = async () => {
+    if (!state.room) return;
+    const data = await loadRoom(state.room.id);
+    if (data) paintRoom(data);
+  };
+
+  const retryLoad = {
+    posts: () => refreshPosts(),
+    rules: () => loadRules(),
+    reports: () => reloadRoom(),
+    log: () => loadLog(),
+    events: () => loadEvents(),
+    roles: () => reloadRoom()
+  };
+  roomView.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-load-retry]');
+    if (!button) return;
+    button.disabled = true;
+    try {
+      await retryLoad[button.closest('[data-community-load]').dataset.communityLoad]();
+    } catch (error) {
+      console.warn('[DokeCommunity]', error);
+      button.disabled = false;
+    }
+  }, { signal });
+  roomNode('[data-community-room-back]').addEventListener('click', () => closeRoom());
+  roomNode('[data-community-room-join]').addEventListener('click', async (event) => {
+    if (!requireViewer()) return;
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      const communityId = state.room.id;
+      await repository.joinOpen(communityId);
+      await reloadRoom();
+      welcomeOnEntry(communityId);
+    } catch (error) {
+      console.warn('[DokeCommunity]', error);
+      // Banimento feito com a sala já aberta: recarregar mostra o aviso no lugar do botão.
+      await reloadRoom().catch(() => {});
+      if (!state.banned) setRoomFeedback('Não foi possível entrar nesta comunidade. Se ela for privada, use o código de convite.');
+    } finally {
+      button.disabled = false;
+    }
+  });
+  roomView.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-community-room-preference]');
+    if (!button || !state.room) return;
+    const key = button.dataset.communityRoomPreference;
+    const next = !(key === 'muted' ? state.room.is_muted : state.room.is_pinned);
+    button.disabled = true;
+    try {
+      await repository.setPreference(state.room.id, { [key]: next });
+      await reloadRoom();
+      setRoomFeedback(key === 'muted'
+        ? (next ? 'Comentários, respostas e menções daqui não geram mais avisos para você.' : 'Avisos reativados.')
+        : (next ? 'Fixada no topo da sua lista.' : 'Desafixada.'));
+    } catch (error) {
+      console.warn('[DokeCommunity]', error);
+      setRoomFeedback('Não foi possível salvar. Tente novamente.');
+    } finally {
+      button.disabled = false;
+    }
+  }, { signal });
+
+  roomNode('[data-community-room-leave]').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    const confirmed = await window.DokeDialog?.confirm(
+      state.room.visibility === 'public' ? 'Você pode entrar de novo quando quiser.' : 'Para voltar, você vai precisar do código de convite de novo.',
+      { title: 'Sair da comunidade?', confirmText: 'Sair', danger: true }
+    );
+    if (!confirmed) return;
+    button.disabled = true;
+    try {
+      await repository.leave(state.room.id);
+      closeRoom();
+    } catch (error) {
+      console.warn('[DokeCommunity]', error);
+      setRoomFeedback('Não foi possível sair agora. Tente novamente.');
+    } finally {
+      button.disabled = false;
+    }
+  });
+  roomNode('[data-community-room-code-rotate]').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    const confirmed = await window.DokeDialog?.confirm('O código atual deixa de valer. Quem já entrou continua na comunidade.', { title: 'Gerar um novo código?', confirmText: 'Gerar novo' });
+    if (!confirmed) return;
+    button.disabled = true;
+    try {
+      await repository.rotateCode(state.room.id);
+      await reloadRoom();
+    } catch (error) {
+      console.warn('[DokeCommunity]', error);
+      setRoomFeedback(friendlyError(error));
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  // Capa, ao criar e ao editar: a escolha só vale ao confirmar; Cancelar descarta. hasStored diz se há capa salva a remover.
+  const coverField = (form, hasStored) => {
+    const image = form?.querySelector('[data-community-cover-image]');
+    const empty = form?.querySelector('[data-community-cover-empty]');
+    const input = form?.querySelector('[data-community-cover-input]');
+    const action = form?.querySelector('[data-community-cover-action]');
+    const remove = form?.querySelector('[data-community-cover-remove]');
+    let change = null;
+    let preview = '';
+    const paint = (url) => {
+      image.hidden = !url;
+      if (url) image.src = url; else image.removeAttribute('src');
+      empty.hidden = Boolean(url);
+      remove.hidden = !url;
+      action.textContent = url ? 'Trocar imagem' : 'Escolher imagem';
+    };
+    const release = () => {
+      if (preview) URL.revokeObjectURL(preview);
+      preview = '';
+    };
+    const reset = (url = '') => {
+      release();
+      change = null;
+      if (image) paint(url);
+    };
+    input?.addEventListener('change', () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      const problem = repository.coverProblem(file);
+      input.value = '';
+      if (problem) {
+        setFeedback(form, problem, 'error');
+        return;
+      }
+      setFeedback(form, '');
+      release();
+      preview = URL.createObjectURL(file);
+      change = { file };
+      paint(preview);
+    });
+    remove?.addEventListener('click', () => {
+      release();
+      input.value = '';
+      change = hasStored() ? { remove: true } : null;
+      paint('');
+    });
+    return { reset, release, change: () => change };
+  };
+  const createCover = coverField(createForm, () => false);
+  const editCover = coverField(editForm, () => Boolean(state.room?.cover_path));
+  createView?.addEventListener('close', () => createCover.reset());
+
+  // O campo só aparece depois de lida a mensagem atual: sem ela, salvar apagaria a que existe.
+  const welcomeField = editForm?.querySelector('[data-community-welcome-field]');
+  let storedWelcome = null;
+  async function loadWelcome() {
+    const communityId = state.room?.id;
+    storedWelcome = null;
+    welcomeField.hidden = true;
+    editForm.elements.communityWelcome.value = '';
+    if (!communityId || state.room.my_role !== 'owner') return;
+    const message = await repository.welcome(communityId).catch(() => null);
+    if (message === null || state.room?.id !== communityId) return;
+    storedWelcome = message;
+    editForm.elements.communityWelcome.value = message;
+    welcomeField.hidden = false;
+  }
+
+  roomNode('[data-community-room-edit]').addEventListener('click', (event) => {
+    openDialog(editModal, event.currentTarget);
+    editForm.elements.communityName.value = state.room.name;
+    editForm.elements.communityDescription.value = state.room.description || '';
+    editForm.elements.communityCategory.value = state.room.category;
+    editForm.elements.communityCategory.dispatchEvent(new Event('change', { bubbles: true }));
+    editForm.elements.communityServiceCategory.value = state.room.service_category || '';
+    editForm.elements.communityServiceCategory.dispatchEvent(new Event('change', { bubbles: true }));
+    editCover.reset(state.room.cover_url || '');
+    loadWelcome();
+  });
+  editModal?.addEventListener('close', editCover.release);
+  editForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const nameField = editForm.elements.communityName;
+    if (nameField.value.trim().length < 3) {
+      nameField.setAttribute('aria-invalid', 'true');
+      setFeedback(editForm, 'O nome precisa ter pelo menos 3 caracteres.', 'error');
+      nameField.focus();
+      return;
+    }
+    submitting(editForm, 'Salvando…', async () => {
+      await repository.update(state.room.id, {
+        name: nameField.value.trim(),
+        description: editForm.elements.communityDescription.value,
+        category: editForm.elements.communityCategory.value
+      });
+      const service = editForm.elements.communityServiceCategory.value;
+      if (service !== (state.room.service_category || '')) await repository.setServiceCategory(state.room.id, service);
+      const welcome = editForm.elements.communityWelcome.value.trim();
+      if (storedWelcome !== null && welcome !== storedWelcome) await repository.saveWelcome(state.room.id, welcome);
+      const coverChange = editCover.change();
+      if (coverChange) {
+        try {
+          await repository.setCover(state.room.id, coverChange.remove ? null : coverChange.file);
+        } catch (error) {
+          // O texto já foi salvo: mostra o que mudou e deixa a pessoa tentar a capa de novo.
+          await reloadRoom();
+          await refreshListing();
+          throw error;
+        }
+      }
+      editModal.close();
+      await reloadRoom();
+      await refreshListing();
+    });
+  });
+  roomNode('[data-community-room-delete]').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    const confirmed = await window.DokeDialog?.confirm('A comunidade, as publicações e a lista de membros somem para todos e não dá para desfazer.', { title: 'Excluir comunidade?', confirmText: 'Excluir', danger: true });
+    if (!confirmed) return;
+    button.disabled = true;
+    try {
+      // O banco não apaga arquivos do Storage: tirar a capa antes remove o arquivo e evita deixá-lo órfão.
+      if (state.room.cover_url) await repository.setCover(state.room.id, null).catch((error) => console.warn('[DokeCommunity] Cover cleanup failed.', error));
+      await repository.remove(state.room.id);
+      closeRoom();
+      await refreshListing();
+    } catch (error) {
+      console.warn('[DokeCommunity]', error);
+      setRoomFeedback(friendlyError(error));
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  let managed = null;
+  const roleChecks = (userId) => {
+    const mine = new Set((state.memberRoles.get(userId) || []).map((row) => row.role_id));
+    return state.roles.map((role) => `
+      <label class="community-roles__check"${roleStyle(role.color)}><input class="doke-checkbox" data-person-role="${escapeHtml(role.id)}" type="checkbox" ${mine.has(role.id) ? 'checked' : ''}><span class="community-roles__dot"></span><span>${escapeHtml(role.name)}</span></label>`).join('');
+  };
+  roomNode('[data-community-room-members]').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-community-manage]');
+    if (!button || !manageModal) return;
+    managed = state.shownMembers.find((row) => row.user_id === button.dataset.communityUser);
+    if (!managed) return;
+    manageModal.querySelector('[data-community-manage-title]').textContent = personName(managed);
+    const roleButton = manageModal.querySelector('[data-community-manage-role]');
+    roleButton.hidden = state.room.my_role !== 'owner';
+    manageModal.querySelector('[data-community-manage-owner]').hidden = state.room.my_role !== 'owner';
+    roleButton.textContent = managed.role === 'moderator' ? 'Tirar de moderador' : 'Tornar moderador';
+    const cargoField = manageModal.querySelector('[data-community-manage-cargo-field]');
+    const cargoList = manageModal.querySelector('[data-community-manage-cargo]');
+    cargoField.hidden = !(state.room.my_role === 'owner' && managed.role === 'member' && state.roles.length);
+    if (!cargoField.hidden) {
+      cargoList.innerHTML = roleChecks(managed.user_id);
+    }
+    manageModal.querySelector('[data-community-manage-remove]').hidden = !(can('manage_members') || state.room.my_role === 'owner');
+    manageModal.querySelector('[data-community-manage-ban]').hidden = !(can('manage_members') || state.room.my_role === 'owner');
+    openDialog(manageModal, button);
+  });
+  const runManage = async (action) => {
+    if (!managed) return;
+    const target = managed;
+    manageModal.querySelectorAll('button').forEach((node) => { node.disabled = true; });
+    try {
+      await action(target);
+      manageModal.close();
+      await reloadRoom();
+    } catch (error) {
+      console.warn('[DokeCommunity]', error);
+      setFeedback(manageModal.querySelector('form'), friendlyError(error), 'error');
+    } finally {
+      manageModal.querySelectorAll('button').forEach((node) => { node.disabled = false; });
+    }
+  };
+  manageModal?.querySelector('[data-community-manage-cargo]').addEventListener('change', (event) => {
+    const box = event.target.closest('[data-person-role]');
+    if (box) runManage((row) => repository.assignRole(state.room.id, row.user_id, box.dataset.personRole, !box.checked));
+  });
+  manageModal?.querySelector('[data-community-manage-role]').addEventListener('click', () => runManage((row) => repository.setRole(state.room.id, row.user_id, row.role === 'moderator' ? 'member' : 'moderator')));
+  manageModal?.querySelector('[data-community-manage-owner]').addEventListener('click', async () => {
+    const target = managed;
+    if (!target) return;
+    manageModal.close();
+    const confirmed = await window.DokeDialog?.confirm(`${personName(target)} vira a pessoa responsável e você passa a ser moderador. Só ela poderá desfazer.`, { title: 'Transferir a comunidade?', confirmText: 'Transferir', danger: true });
+    if (!confirmed) return;
+    try {
+      await repository.transfer(state.room.id, target.user_id);
+      await reloadRoom();
+      await refreshListing();
+    } catch (error) {
+      console.warn('[DokeCommunity]', error);
+      setRoomFeedback(friendlyError(error));
+    }
+  });
+  manageModal?.querySelector('[data-community-manage-remove]').addEventListener('click', () => runManage((row) => repository.removeMember(state.room.id, row.user_id, false)));
+  manageModal?.querySelector('[data-community-manage-ban]').addEventListener('click', () => runManage((row) => repository.removeMember(state.room.id, row.user_id, true)));
+  roomNode('[data-community-room-bans-list]').addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-community-unban]');
+    if (!button) return;
+    button.disabled = true;
+    try {
+      await repository.unban(state.room.id, button.closest('[data-community-ban-user]').dataset.communityBanUser);
+      await reloadRoom();
+    } catch (error) {
+      console.warn('[DokeCommunity]', error);
+      setRoomFeedback(friendlyError(error));
+      button.disabled = false;
+    }
+  });
+  roomNode('[data-community-room-code-copy]').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    const code = roomNode('[data-community-room-code]').textContent;
+    try {
+      await navigator.clipboard.writeText(code);
+      button.textContent = 'Copiado';
+      window.setTimeout(() => { button.textContent = 'Copiar'; }, 1600);
+    } catch (error) {
+      setRoomFeedback('Não foi possível copiar. Selecione o código e copie.');
+    }
+  });
+
+  // Link de convite: o código vai depois do "#", que não é enviado ao servidor nem fica em registro de acesso.
+  roomNode('[data-community-room-link-copy]').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    const code = roomNode('[data-community-room-code]').textContent.trim();
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}${window.location.pathname}#convite=${encodeURIComponent(code)}`);
+      button.textContent = 'Link copiado';
+      window.setTimeout(() => { button.textContent = 'Copiar link'; }, 1600);
+    } catch (error) {
+      setRoomFeedback('Não foi possível copiar. Envie o código para a pessoa.');
+    }
+  }, { signal });
+
+  // Como no Mensagens, a imagem vai sozinha; sem imagem, ou com enquete, precisa de texto.
+  const canPublish = (body) => Boolean(body) || Boolean(draftImage && pollDraft.hidden);
+  // O campo começa com uma linha, cresce ao escrever e só então libera Publicar.
+  const syncComposer = () => {
+    const field = postForm.elements.body;
+    field.style.blockSize = 'auto';
+    field.style.blockSize = `${field.scrollHeight}px`;
+    const incomplete = !pollDraft.hidden && pollValues().length < 2;
+    // No celular, com o campo vazio, o botão de publicar é o microfone, como nas mensagens.
+    const micMode = phone.matches && !field.value.trim() && !draftImage && pollDraft.hidden && audioDraft.hidden;
+    postForm.toggleAttribute('data-mic', micMode);
+    const send = postForm.querySelector('[type="submit"]');
+    send.disabled = !micMode && (!canPublish(field.value.trim()) || incomplete);
+    send.setAttribute('aria-label', micMode ? 'Gravar áudio' : 'Publicar');
+    send.title = micMode ? 'Gravar áudio' : 'Publicar';
+    draftHint.textContent = draftImage ? `${draftImage.type === 'application/pdf' ? 'PDF' : draftImage.type.startsWith('audio/') ? 'Áudio' : 'Imagem'} • ${Math.max(1, Math.round(draftImage.size / 1024))} KB` : '';
+  };
+
+  // Enquete em montagem: o texto da publicação é a pergunta.
+  const pollDraft = postForm.querySelector('[data-community-poll-draft]');
+  const pollInputs = [...pollDraft.querySelectorAll('[data-community-poll-input]')];
+  const pollAdd = pollDraft.querySelector('[data-community-poll-add]');
+  const pollToggle = postForm.querySelector('[data-community-poll-toggle]');
+  const pollValues = () => pollInputs.map((input) => input.value.trim()).filter(Boolean);
+  const setPollDraft = (open) => {
+    pollDraft.hidden = !open;
+    pollToggle.setAttribute('aria-pressed', open ? 'true' : 'false');
+    pollInputs.forEach((input, index) => { input.value = ''; input.hidden = index > 1; });
+    pollAdd.hidden = false;
+    postForm.elements.body.placeholder = open ? 'Pergunta' : 'Publicação';
+    syncComposer();
+  };
+  pollToggle.addEventListener('click', () => {
+    if (pollDraft.hidden && draftImage && !draftImage.type.startsWith('image/')) setDraftImage(null);
+    setPollDraft(pollDraft.hidden);
+    if (!pollDraft.hidden) postForm.elements.body.focus();
+  }, { signal });
+  pollDraft.querySelector('[data-community-poll-remove]').addEventListener('click', () => setPollDraft(false), { signal });
+  pollAdd.addEventListener('click', () => {
+    const next = pollInputs.find((input) => input.hidden);
+    if (!next) return;
+    next.hidden = false;
+    next.focus();
+    pollAdd.hidden = pollInputs.every((input) => !input.hidden);
+  }, { signal });
+  pollDraft.addEventListener('input', () => syncComposer(), { signal });
+
+  // Imagem escolhida e ainda não publicada.
+  const imageInput = postForm.querySelector('[data-community-post-image]');
+  const draft = postForm.querySelector('[data-community-post-draft]');
+  const draftPreview = draft.querySelector('[data-community-post-preview]');
+  roomNode('[data-community-post-reply-cancel]').addEventListener('click', () => { setReply(null); postForm.elements.body.focus(); }, { signal });
+  const draftHint = draft.querySelector('[data-community-post-draft-hint]');
+  let draftImage = null;
+  const setDraftImage = (file) => {
+    if (draftImage) URL.revokeObjectURL(draftPreview.src);
+    draftImage = file || null;
+    imageInput.value = '';
+    draft.hidden = !draftImage;
+    draft.querySelector('[data-community-post-draft-name]').textContent = draftImage?.name || '';
+    const picture = !!draftImage && draftImage.type.startsWith('image/');
+    draftPreview.hidden = !picture;
+    if (picture) draftPreview.src = URL.createObjectURL(draftImage);
+    else draftPreview.removeAttribute('src');
+    // PDF e áudio não vão junto com enquete.
+    if (draftImage && !picture) setPollDraft(false);
+    syncComposer();
+  };
+  imageInput.addEventListener('change', () => {
+    const file = imageInput.files?.[0];
+    if (!file) return;
+    const problem = file.type.startsWith('image/') ? repository.coverProblem(file) : repository.fileProblem(file);
+    if (problem) { imageInput.value = ''; setRoomFeedback(problem); return; }
+    setRoomFeedback('');
+    setDraftImage(file);
+    postForm.elements.body.focus();
+  }, { signal });
+  draft.querySelector('[data-community-post-draft-remove]').addEventListener('click', () => setDraftImage(null), { signal });
+  postForm.elements.body.addEventListener('input', () => { syncComposer(); if (!recording) sendTyping(Boolean(postForm.elements.body.value.trim())); });
+  postForm.elements.body.addEventListener('blur', () => { if (!recording) sendTyping(false); }, { signal });
+  postForm.querySelector('[data-community-post-emoji]').addEventListener('click', () => {
+    const field = postForm.elements.body;
+    field.value = `${field.value} 🙂`;
+    syncComposer();
+    field.focus();
+  }, { signal });
+  // Gravação como no Mensagens: até 5 minutos; "Concluir" deixa o áudio pronto para publicar.
+  const AUDIO_TYPES = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+  const audioDraft = roomNode('[data-community-post-audio-draft]');
+  const audioButton = roomNode('[data-community-post-audio]');
+  let recording = null;
+  postForm.querySelector('[type="submit"]').addEventListener('click', (event) => {
+    if (!postForm.hasAttribute('data-mic')) return;
+    event.preventDefault();
+    audioButton.click();
+  }, { signal });
+  phone.addEventListener('change', () => syncComposer(), { signal });
+  const stopRecording = (keep) => {
+    const current = recording;
+    if (!current) return;
+    recording = null;
+    window.clearInterval(current.timer);
+    current.recorder.addEventListener('stop', () => {
+      current.stream.getTracks().forEach((track) => track.stop());
+      const type = String(current.recorder.mimeType || 'audio/webm').split(';')[0];
+      if (keep && current.chunks.length) setDraftImage(new File(current.chunks, `audio.${{ 'audio/mp4': 'm4a', 'audio/ogg': 'ogg' }[type] || 'webm'}`, { type }));
+    }, { once: true });
+    if (current.recorder.state !== 'inactive') current.recorder.stop();
+    audioDraft.hidden = true;
+    audioButton.setAttribute('aria-pressed', 'false');
+    sendTyping(false);
+    syncComposer();
+  };
+  let askingMicrophone = false;
+  audioButton.addEventListener('click', async () => {
+    if (recording) { stopRecording(true); return; }
+    if (askingMicrophone) return;
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { setRoomFeedback('Este navegador não permite gravar áudio.'); return; }
+    askingMicrophone = true;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mimeType = AUDIO_TYPES.find((type) => window.MediaRecorder.isTypeSupported?.(type)) || '';
+      const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+      const current = { stream, recorder, chunks: [], seconds: 0 };
+      recorder.addEventListener('dataavailable', (event) => { if (event.data?.size) current.chunks.push(event.data); });
+      recorder.start();
+      recording = current;
+      setDraftImage(null);
+      audioDraft.hidden = false;
+      audioButton.setAttribute('aria-pressed', 'true');
+      const time = audioDraft.querySelector('[data-community-post-audio-time]');
+      time.textContent = '00:00';
+      syncComposer();
+      sendTyping(true, 'audio');
+      current.timer = window.setInterval(() => {
+        current.seconds += 1;
+        if (current.seconds % 2 === 0) sendTyping(true, 'audio');
+        time.textContent = window.DokeChatAudio?.formatClock(current.seconds) || String(current.seconds);
+        if (current.seconds >= 300) stopRecording(true);
+      }, 1000);
+    } catch (error) {
+      console.warn('[DokeCommunity]', error);
+      setRoomFeedback('Não foi possível usar o microfone. Permita o acesso e tente de novo.');
+    } finally {
+      askingMicrophone = false;
+    }
+  }, { signal });
+  audioDraft.querySelector('[data-community-post-audio-done]').addEventListener('click', () => stopRecording(true), { signal });
+  audioDraft.querySelector('[data-community-post-audio-cancel]').addEventListener('click', () => stopRecording(false), { signal });
+  signal.addEventListener('abort', () => stopRecording(false));
+  roomNode('[data-community-room-posts]').addEventListener('click', (event) => {
+    const play = event.target.closest('[data-audio-play]');
+    if (play) window.DokeChatAudio?.toggle(play, { onBlocked: () => setRoomFeedback('Não foi possível tocar o áudio.') });
+    const speed = event.target.closest('[data-audio-speed]');
+    if (speed) window.DokeChatAudio?.cycleSpeed(speed);
+  }, { signal });
+
+  postForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const field = postForm.elements.body;
+    const body = field.value.trim();
+    if (!canPublish(body)) { field.focus(); return; }
+    const poll = pollDraft.hidden ? null : pollValues();
+    if (poll && poll.length < 2) return;
+    const submit = postForm.querySelector('[type="submit"]');
+    submit.disabled = true;
+    try {
+      await repository.publish(state.room.id, body, state.channelId, draftImage, poll, state.reply?.scope === replyScope() ? state.reply.id : null);
+      field.value = '';
+      setReply(null);
+      setPollDraft(false);
+      setDraftImage(null);
+      closePostSearch(); // a publicação nova não pode ficar escondida pelo filtro
+      await reloadRoom();
+    } catch (error) {
+      console.warn('[DokeCommunity]', error);
+      setRoomFeedback(/CHANNEL|INVALID_POLL|BLOCKED_/.test(`${error?.message} ${error?.code}`) ? friendlyError(error) : 'Não foi possível publicar. Tente novamente.');
+    } finally {
+      syncComposer();
+    }
+  });
+  roomNode('[data-community-room-posts]').addEventListener('click', async (event) => {
+    const post = event.target.closest('[data-community-post-id]');
+    if (!post) return;
+    const postId = post.dataset.communityPostId;
+    const option = event.target.closest('[data-poll-option]');
+    if (option) {
+      const row = state.posts.find((item) => item.id === postId);
+      if (!row) return;
+      const chosen = Number(option.dataset.pollOption);
+      const next = row.my_vote === chosen ? null : chosen; // tocar de novo retira o voto
+      const poll = post.querySelector('[data-community-poll]');
+      poll.querySelectorAll('button').forEach((button) => { button.disabled = true; });
+      try {
+        await repository.vote(postId, next);
+        if (row.my_vote !== null && row.my_vote !== undefined) row.poll_votes[row.my_vote] -= 1;
+        if (next !== null) row.poll_votes[next] += 1;
+        row.my_vote = next;
+        const editButton = post.querySelector('[data-community-post-edit]');
+        if (editButton) editButton.hidden = row.poll_votes.some(Boolean);
+      } catch (error) {
+        console.warn('[DokeCommunity]', error);
+        setRoomFeedback(friendlyError(error));
+      }
+      poll.outerHTML = pollHtml(row, state.room);
+      post.querySelector(`[data-poll-option="${chosen}"]`)?.focus();
+      return;
+    }
+    const pin = event.target.closest('[data-community-post-pin]');
+    if (pin) {
+      pin.disabled = true;
+      try {
+        await repository.pinPost(postId, post.dataset.pinned !== 'true');
+        await reloadRoom();
+      } catch (error) {
+        console.warn('[DokeCommunity]', error);
+        setRoomFeedback(friendlyError(error));
+        pin.disabled = false;
+      }
+      return;
+    }
+    const reaction = event.target.closest('[data-community-reaction]');
+    if (reaction) {
+      await react(post, reaction.dataset.communityReaction);
+      return;
+    }
+    if (event.target.closest('[data-community-post-reply]')) {
+      setReply(state.posts.find((item) => item.id === postId));
+      postForm.elements.body.focus();
+      return;
+    }
+    const quote = event.target.closest('[data-community-quote]');
+    if (quote) {
+      const original = roomNode(`[data-community-post-id="${quote.dataset.communityQuote}"]`);
+      if (original) original.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      else setRoomFeedback('A publicação respondida é mais antiga. Carregue as anteriores para vê-la.');
+      return;
+    }
+    if (event.target.closest('[data-community-post-comments]')) {
+      const box = post.querySelector('[data-community-comments]');
+      if (!box.hidden) { box.hidden = true; state.openComments.delete(postId); return; }
+      state.openComments.add(postId);
+      await loadComments(postId);
+      return;
+    }
+    const removeComment = event.target.closest('[data-community-comment-remove]');
+    if (removeComment) {
+      const comment = removeComment.closest('[data-community-comment-id]');
+      const hasReplies = !comment.closest('.community-room__replies') && !!comment.parentElement.querySelector('.community-room__replies');
+      if (hasReplies && !(await window.DokeDialog?.confirm('As respostas deste comentário são apagadas junto.', { title: 'Apagar comentário?', confirmText: 'Apagar', danger: true }))) return;
+      removeComment.disabled = true;
+      try {
+        await repository.removeComment(removeComment.closest('[data-community-comment-id]').dataset.communityCommentId);
+        await loadComments(postId);
+      } catch (error) {
+        console.warn('[DokeCommunity]', error);
+        setRoomFeedback(friendlyError(error));
+        removeComment.disabled = false;
+      }
+    }
+  });
+  // Ações da publicação no mesmo menu das mensagens: botão direito, seta ou toque longo.
+  // O menu aciona os botões da própria publicação, então permissão e comportamento ficam num lugar só.
+  const react = async (post, emoji) => {
+    const row = state.posts.find((item) => item.id === post.dataset.communityPostId);
+    if (!row) return;
+    const next = row.my_reaction === emoji ? null : emoji;
+    try {
+      await repository.react(row.id, next);
+      const counts = { ...row.reactions };
+      if (row.my_reaction) counts[row.my_reaction] -= 1;
+      if (next) counts[next] = (counts[next] || 0) + 1;
+      row.reactions = counts;
+      row.my_reaction = next;
+      row.like_count = Object.values(counts).reduce((sum, total) => sum + total, 0);
+      post.querySelector('[data-community-reactions]')?.replaceChildren();
+      post.querySelector('[data-community-reactions]')?.insertAdjacentHTML('beforeend', reactionsHtml(row, true));
+    } catch (error) {
+      console.warn('[DokeCommunity]', error);
+      setRoomFeedback(friendlyError(error));
+    }
+  };
+
+  const POST_ACTIONS = [
+    { id: 'reply', label: 'Responder', button: 'reply' },
+    { id: 'comment', label: 'Comentar', button: 'comments', icon: 'thread' },
+    { id: 'download', label: 'Baixar imagem', button: 'download' },
+    { id: 'edit', label: 'Editar', button: 'edit' },
+    { id: 'pin', label: 'Fixar', button: 'pin' },
+    { id: 'report', label: 'Denunciar', button: 'report' },
+    { id: 'remove', label: 'Apagar', button: 'remove' }
+  ];
+  const postButton = (post, id) => post.querySelector(`[data-community-post-${POST_ACTIONS.find((action) => action.id === id).button}]`);
+  // Curtir, Comentar e Baixar ficam escondidos no balão, mas continuam valendo no menu.
+  const postCan = (post, id) => {
+    // Só responde quem pode publicar aqui.
+    if (id === 'reply' && postForm.hidden) return false;
+    const button = postButton(post, id);
+    return !!button && !button.disabled && (['reply', 'comment', 'download'].includes(id) || !button.hidden);
+  };
+  const postMenu = window.DokeChatMenu?.create({
+    id: 'community-post',
+    actions: POST_ACTIONS,
+    reactions: REACTIONS,
+    onReaction: (emoji, { post }) => react(post, emoji),
+    describe: ({ post }) => ({
+      noReactions: !state.room?.is_member,
+      hidden: POST_ACTIONS.filter((action) => !postCan(post, action.id)).map((action) => action.id),
+      labels: {
+        pin: post.dataset.pinned === 'true' ? 'Desafixar' : 'Fixar'
+      }
+    }),
+    onAction: (id, { post }) => postButton(post, id)?.click()
+  });
+  postMenu?.attach({
+    root: roomNode('[data-community-room-posts]'),
+    bubbleSelector: '.community-room__bubble',
+    triggerSelector: '[data-chat-menu-trigger]',
+    ignore: 'input, textarea, a, [data-community-comments]',
+    getContext: (bubble) => {
+      const post = bubble.closest('[data-community-post-id]');
+      return POST_ACTIONS.some((action) => postCan(post, action.id)) ? { key: post.dataset.communityPostId, post } : null;
+    }
+  });
+  signal.addEventListener('abort', () => postMenu?.destroy());
+
+  // Responder abre um campo só, embaixo da conversa; clicar de novo ou Esc fecha.
+  const closeReplyForm = (form) => {
+    const trigger = form.closest('.community-room__thread')?.querySelector(`[data-community-comment-id="${form.dataset.parentId}"] [data-community-comment-reply]`);
+    form.remove();
+    trigger?.focus();
+  };
+  roomNode('[data-community-room-posts]').addEventListener('click', (event) => {
+    const reply = event.target.closest('[data-community-comment-reply]');
+    if (!reply) return;
+    const comment = reply.closest('[data-community-comment-id]');
+    const commentId = comment.dataset.communityCommentId;
+    const open = reply.closest('[data-community-comments]').querySelector('form[data-parent-id]');
+    const same = open?.dataset.parentId === commentId;
+    open?.remove();
+    if (same) return;
+    comment.closest('.community-room__thread').insertAdjacentHTML('beforeend',
+      commentFormHtml(`reply-${commentId}`, `Responder a ${comment.querySelector('strong').textContent}`, commentId));
+    comment.closest('.community-room__thread').querySelector('form[data-parent-id] input').focus();
+  }, { signal });
+  roomNode('[data-community-room-posts]').addEventListener('keydown', (event) => {
+    const form = event.target.closest('form[data-parent-id]');
+    if (!form || event.key !== 'Escape') return;
+    event.stopPropagation();
+    closeReplyForm(form);
+  }, { signal });
+
+  // Editar na mesma janela do Mensagens. As @menções valem dentro dela também.
+  roomNode('[data-community-room-posts]').addEventListener('click', async (event) => {
+    const post = event.target.closest('[data-community-post-id]');
+    if (!post || !event.target.closest('[data-community-post-edit]')) return;
+    const row = state.posts.find((item) => item.id === post.dataset.communityPostId);
+    if (!row) return;
+    await window.DokeChatDialog.editMessage({
+      value: row.body,
+      time: new Date(row.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+      submit: async (body) => {
+        await repository.editPost(row.id, body);
+        row.body = body;
+        row.edited_at = new Date().toISOString();
+        paintPosts(state.posts, state.room, { more: !roomNode('[data-community-room-posts-more]').hidden });
+        return true;
+      },
+      errorText: friendlyError,
+      onMount: (dialog) => {
+        bindMentions(dialog);
+        signal.addEventListener('abort', () => dialog.remove(), { once: true });
+      }
+    });
+    closeMentions();
+  }, { signal });
+
+  roomNode('[data-community-room-posts]').addEventListener('submit', async (event) => {
+    const form = event.target.closest('[data-community-comment-form]');
+    if (!form) return;
+    event.preventDefault();
+    const body = form.elements.body.value.trim();
+    if (!body) return;
+    const postId = form.closest('[data-community-post-id]').dataset.communityPostId;
+    form.querySelector('[type="submit"]').disabled = true;
+    try {
+      await repository.addComment(postId, body, form.dataset.parentId || null);
+      await loadComments(postId);
+    } catch (error) {
+      console.warn('[DokeCommunity]', error);
+      setRoomFeedback(friendlyError(error));
+      form.querySelector('[type="submit"]').disabled = false;
+    }
+  });
+
+  let reportedPost = null;
+  reportForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const reason = reportForm.elements.reason.value.trim();
+    if (reason.length < 5) {
+      reportForm.elements.reason.setAttribute('aria-invalid', 'true');
+      setFeedback(reportForm, 'Conte o motivo em pelo menos 5 letras.', 'error');
+      return;
+    }
+    submitting(reportForm, 'Enviando…', async () => {
+      await repository.reportPost(reportedPost, reason);
+      reportModal.close();
+      setRoomFeedback('Denúncia enviada. Obrigado por avisar.');
+    });
+  });
+  roomNode('[data-community-room-posts]').addEventListener('click', async (event) => {
+    const reportButton = event.target.closest('[data-community-post-report]');
+    if (reportButton && reportModal) {
+      reportedPost = reportButton.closest('[data-community-post-id]').dataset.communityPostId;
+      openDialog(reportModal, reportButton);
+      return;
+    }
+    const button = event.target.closest('[data-community-post-remove]');
+    if (!button) return;
+    const post = button.closest('[data-community-post-id]');
+    const confirmed = await window.DokeDialog?.confirm('A publicação some para todos e não dá para desfazer.', { title: 'Apagar publicação?', confirmText: 'Apagar', danger: true });
+    if (!confirmed) return;
+    try {
+      const removed = state.posts.find((row) => row.id === post.dataset.communityPostId);
+      await repository.removePost(post.dataset.communityPostId, removed?.image_path, removed?.file_path);
+      await reloadRoom();
+    } catch (error) {
+      console.warn('[DokeCommunity]', error);
+      setRoomFeedback('Não foi possível apagar a publicação.');
+    }
+  });
+
+  /* ---------- cartões da lista ---------- */
+  page.addEventListener('click', async (event) => {
+    const card = event.target.closest('[data-community-card]');
+    if (!card || !page.contains(card)) return;
+    const id = card.dataset.communityId;
+    const join = event.target.closest('[data-community-public-join]');
+    if (join) {
+      if (!requireViewer()) return;
+      join.disabled = true;
+      try {
+        await repository.joinOpen(id);
+        await refreshListing();
+        await openRoom(id);
+        welcomeOnEntry(id);
+      } catch (error) {
+        console.warn('[DokeCommunity]', error);
+        toast('Não foi possível entrar agora. Tente novamente.');
+        join.disabled = false;
+      }
+      return;
+    }
+    if (event.target.closest('[data-community-open]')) openRoom(id);
+  });
+
+  retryButton?.addEventListener('click', loadListing);
+  window.addEventListener('hashchange', () => { if (isCurrent()) openInvite(); }, { signal });
+  document.addEventListener('doke:auth-session-change', () => {
+    repository.viewerId().then((viewer) => {
+      // O evento dispara várias vezes por carga; só recarrega quando a pessoa logada mudou de fato.
+      if (viewer === state.viewer) return;
+      state.viewer = viewer;
+      refreshListing();
+      // Sessão que chega depois do carregamento: se o endereço aponta para uma sala que não abriu, abre agora.
+      if (viewer && page.dataset.communityHydrated === 'true' && roomView.hidden && new URLSearchParams(window.location.search).has('c')) openRoomFromUrl();
+    });
+  }, { signal });
+  loadListing();
+  openInvite();
 };
 
 if (document.readyState === 'loading') {

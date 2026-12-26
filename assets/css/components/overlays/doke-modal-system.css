@@ -61,7 +61,7 @@
   z-index: 1;
   width: min(calc(100vw - 48px), var(--doke-modal-surface-width, var(--doke-modal-compact-width)));
   max-width: var(--doke-modal-surface-width, var(--doke-modal-compact-width));
-  max-height: calc(100dvh - 48px);
+  max-height: calc(var(--doke-visible-height, 100dvh) - 48px);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   overflow: hidden;
@@ -108,7 +108,7 @@
 
 .doke-modal__surface--sidepanel {
   --doke-modal-surface-width: var(--doke-modal-panel-width);
-  height: min(720px, calc(100dvh - 32px));
+  height: min(720px, calc(var(--doke-visible-height, 100dvh) - 32px));
   justify-self: end;
   border-radius: var(--radius-exact-26);
 }
@@ -521,14 +521,14 @@
   }
 
   .doke-modal {
-    align-items: end;
+    align-items: center;
     padding: 12px;
   }
 
   .doke-modal__surface {
     width: 100%;
     max-width: 100%;
-    max-height: calc(100dvh - 24px);
+    max-height: calc(var(--doke-visible-height, 100dvh) - 24px);
     border-radius: var(--doke-modal-radius-mobile);
   }
 

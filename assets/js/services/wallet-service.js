@@ -8,6 +8,7 @@
   var services = Doke.services || (Doke.services = {});
 
   var DEMO_PROFESSIONAL_ID = 'user_profissional_demo';
+  var UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   var DOKE_FEE_RATE = 0.05;
   var disputeTasks = Object.create(null);
   var REPOSITORY_CACHE_TTL_MS = 45000;
@@ -183,7 +184,10 @@
     var security = getSecurity();
     actor = actor || getCurrentUser() || {};
     if (security && typeof security.assertAdminAction === 'function') return security.assertAdminAction(action, payload || {}, actor);
-    if (!canAccessAdmin(actor)) throw new Error('Ação restrita ao suporte Doke.');
+    if (action === 'resolve_dispute' && normalizeText(actor.role || actor.type).toLowerCase() !== 'admin') {
+      throw new Error('Somente administradores podem decidir contestações.');
+    }
+    if (!canAccessAdmin(actor)) throw new Error('Ação restrita ao suporte Kontrat.');
     return true;
   }
 
@@ -200,7 +204,7 @@
   function isProviderLikeId(value) {
     var id = normalizeText(value);
     if (!id) return false;
-    if (id === DEMO_PROFESSIONAL_ID) return false;
+    if (id === DEMO_PROFESSIONAL_ID || UUID_PATTERN.test(id)) return false;
     return /^(pro|provider|profissional|renato)[_-]/i.test(id) || id.indexOf('user_') !== 0;
   }
 
@@ -227,6 +231,7 @@
   }
 
   function normalizeArrayPayload(payload, keys) {
+    if (payload && payload.data) payload = payload.data;
     if (Array.isArray(payload)) return payload.map(clone);
     keys = Array.isArray(keys) ? keys : [];
     for (var index = 0; index < keys.length; index += 1) {
@@ -234,7 +239,7 @@
       if (payload && Array.isArray(payload[key])) return payload[key].map(clone);
     }
     if (payload && Array.isArray(payload.items)) return payload.items.map(clone);
-    return [];
+    throw new Error('Resposta da Carteira inválida.');
   }
 
   function normalizeTransactionFromProvider(transaction) {
@@ -279,7 +284,8 @@
     var boundary = getRepositoryBoundary();
     if (!boundary || typeof boundary.list !== 'function') return Promise.reject(new Error('Wallet API boundary indisponível.'));
     return boundary.list(resourceName, filters || {}).then(function (payload) {
-      return keys ? normalizeArrayPayload(payload, keys) : payload;
+      var data = payload && Object.prototype.hasOwnProperty.call(payload, 'data') ? payload.data : payload;
+      return keys ? normalizeArrayPayload(data, keys) : data;
     });
   }
 
@@ -471,27 +477,44 @@
     });
   }
 
+  function localFinancialNotificationEnvelope(eventType, transaction, recipientId) {
+    transaction = transaction || {};
+    var normalizedType = normalizeText(eventType).toLowerCase();
+    var normalizedRecipient = normalizeText(recipientId || transaction.professionalId || transaction.userId || DEMO_PROFESSIONAL_ID);
+    var entityId = normalizeText(transaction.id || transaction.paymentId || transaction.orderId || transaction.messageId || '');
+    var eventId = [normalizedType, entityId, normalizedRecipient].filter(Boolean).join(':');
+    return {
+      eventId: eventId,
+      eventType: normalizedType,
+      eventCategory: 'PAYMENTS',
+      sourceDomain: 'PAYMENTS',
+      sourceAuthority: 'CANONICAL_LOCAL',
+      dedupeKey: eventId,
+      eventKey: eventId
+    };
+  }
+
   function createWalletNotification(transaction, payload) {
     var notifications = getNotificationsService();
     if (!notifications || typeof notifications.create !== 'function' || !transaction) return Promise.resolve(null);
     payload = payload || {};
-    return notifications.create({
+    var userId = transaction.professionalId || transaction.userId || DEMO_PROFESSIONAL_ID;
+    return notifications.create(Object.assign({
       type: 'wallet_receivable_available',
       category: 'wallet',
-      userId: transaction.professionalId || transaction.userId || DEMO_PROFESSIONAL_ID,
+      userId: userId,
       actorId: transaction.clientId || '',
-      actorName: payload.clientName || 'Cliente Doke',
+      actorName: payload.clientName || 'Cliente Kontrat',
       orderId: transaction.orderId || '',
       conversationId: transaction.conversationId || '',
       messageId: transaction.messageId || '',
       serviceId: transaction.serviceId || '',
-      eventKey: ['wallet_receivable_available', transaction.orderId || '', transaction.messageId || '', transaction.professionalId || transaction.userId || ''].filter(Boolean).join(':'),
       title: 'Saldo disponível',
       body: 'O valor líquido de ' + formatCurrency(transaction.netAmount || transaction.amount || 0) + ' do pedido "' + (transaction.title || 'Pedido') + '" foi liberado na sua carteira.',
       targetUrl: 'carteira.html?transaction=' + encodeURIComponent(transaction.id || '') + '&receipt=1',
       actionLabel: 'Ver comprovante',
       read: false
-    }).catch(function (error) {
+    }, localFinancialNotificationEnvelope('wallet_receivable_available', transaction, userId))).catch(function (error) {
       console.warn('[DokeWallet:createNotification]', error);
       return null;
     });
@@ -501,19 +524,18 @@
     var notifications = getNotificationsService();
     if (!notifications || typeof notifications.create !== 'function' || !transaction) return Promise.resolve(null);
     var userId = transaction.professionalId || transaction.userId || DEMO_PROFESSIONAL_ID;
-    return notifications.create({
+    return notifications.create(Object.assign({
       type: 'wallet_withdraw_requested',
       category: 'wallet',
       userId: userId,
       actorId: userId,
-      actorName: 'Carteira Doke',
-      eventKey: ['wallet_withdraw_requested', transaction.id || '', userId].filter(Boolean).join(':'),
+      actorName: 'Carteira Kontrat',
       title: 'Saque solicitado',
       body: 'Seu saque de ' + formatCurrency(transaction.netAmount || transaction.amount || 0) + ' foi solicitado para a conta cadastrada.',
       targetUrl: 'carteira.html?transaction=' + encodeURIComponent(transaction.id || '') + '&receipt=1',
       actionLabel: 'Ver comprovante',
       read: false
-    }).catch(function (error) {
+    }, localFinancialNotificationEnvelope('wallet_withdraw_requested', transaction, userId))).catch(function (error) {
       console.warn('[DokeWallet:createWithdrawNotification]', error);
       return null;
     });
@@ -524,19 +546,18 @@
     var notifications = getNotificationsService();
     if (!notifications || typeof notifications.create !== 'function' || !transaction) return Promise.resolve(null);
     var userId = transaction.professionalId || transaction.userId || DEMO_PROFESSIONAL_ID;
-    return notifications.create({
+    return notifications.create(Object.assign({
       type: 'wallet_withdraw_completed',
       category: 'wallet',
       userId: userId,
       actorId: userId,
-      actorName: 'Carteira Doke',
-      eventKey: ['wallet_withdraw_completed', transaction.id || '', userId].filter(Boolean).join(':'),
+      actorName: 'Carteira Kontrat',
       title: 'Saque concluído',
       body: 'Seu saque de ' + formatCurrency(transaction.netAmount || transaction.amount || 0) + ' foi enviado para a conta cadastrada.',
       targetUrl: 'carteira.html?transaction=' + encodeURIComponent(transaction.id || '') + '&receipt=1',
       actionLabel: 'Ver comprovante',
       read: false
-    }).catch(function (error) {
+    }, localFinancialNotificationEnvelope('wallet_withdraw_completed', transaction, userId))).catch(function (error) {
       console.warn('[DokeWallet:createWithdrawCompletedNotification]', error);
       return null;
     });
@@ -547,19 +568,18 @@
     var notifications = getNotificationsService();
     if (!notifications || typeof notifications.create !== 'function' || !transaction) return Promise.resolve(null);
     var userId = transaction.professionalId || transaction.userId || DEMO_PROFESSIONAL_ID;
-    return notifications.create({
+    return notifications.create(Object.assign({
       type: 'wallet_withdraw_declined',
       category: 'wallet',
       userId: userId,
       actorId: userId,
-      actorName: 'Suporte Doke',
-      eventKey: ['wallet_withdraw_declined', transaction.id || '', userId].filter(Boolean).join(':'),
+      actorName: 'Suporte Kontrat',
       title: 'Saque recusado',
       body: 'Seu saque de ' + formatCurrency(transaction.netAmount || transaction.amount || 0) + ' foi recusado no mock de suporte. ' + (transaction.adminReason || 'Revise os dados bancários e solicite novamente.'),
       targetUrl: 'carteira.html?transaction=' + encodeURIComponent(transaction.id || '') + '&receipt=1',
       actionLabel: 'Ver comprovante',
       read: false
-    }).catch(function (error) {
+    }, localFinancialNotificationEnvelope('wallet_withdraw_declined', transaction, userId))).catch(function (error) {
       console.warn('[DokeWallet:createWithdrawDeclinedNotification]', error);
       return null;
     });
@@ -599,10 +619,10 @@
       title: title,
       description: available ? 'Pedido concluído e saldo liberado' : 'Pagamento confirmado em garantia',
       reference: order.code || order.number || (orderId ? 'PED-' + orderId.toUpperCase().replace(/[^A-Z0-9]+/g, '').slice(-6) : ''),
-      method: 'Recebimento pela Doke',
+      method: 'Recebimento pela Kontrat',
       note: available
-        ? 'Valor líquido liberado após taxa Doke mockada de 5%.'
-        : 'Valor bruto em garantia; o líquido será liberado após conclusão do serviço e taxa Doke mockada de 5%.',
+        ? 'Valor líquido liberado após taxa Kontrat de teste de 5%.'
+        : 'Valor bruto em garantia; o líquido será liberado após conclusão do serviço e taxa Kontrat de teste de 5%.',
       targetUrl: conversationId ? 'mensagens.html?conversation=' + encodeURIComponent(conversationId) + (orderId ? '&order=' + encodeURIComponent(orderId) : '') : 'pedidos.html?order=' + encodeURIComponent(orderId),
       actionLabel: 'Ver pedido',
       context: { order: order, conversation: conversation, charge: charge, payload: payload }
@@ -639,7 +659,7 @@
       var conversation = context.conversation || {};
       var originalPayload = context.payload || {};
       return createWalletNotification(result.transaction, {
-        clientName: order.clientName || conversation.clientName || originalPayload.clientName || 'Cliente Doke'
+        clientName: order.clientName || conversation.clientName || originalPayload.clientName || 'Cliente Kontrat'
       }).then(function () { return result; });
     });
   }
@@ -675,7 +695,7 @@
     return repository.releaseHeldReceivable(releasePayload).then(function (result) {
       if (!result || !result.transaction) return result;
       return createWalletNotification(result.transaction, {
-        clientName: order.clientName || payload.clientName || 'Cliente Doke'
+        clientName: order.clientName || payload.clientName || 'Cliente Kontrat'
       }).then(function (notification) {
         return Object.assign({}, result, { notification: notification });
       });
@@ -760,7 +780,6 @@
 
   function saveOrderDisputeProjection(order, dispute, phase, resolution, actor) {
     var repository = getOrdersRepository();
-    if (!repository || typeof repository.save !== 'function') return Promise.reject(new Error('Pedido indisponível para sincronização da contestação.'));
     var now = new Date().toISOString();
     var metadata = {
       disputeId: dispute.id || order.disputeId || '',
@@ -820,7 +839,14 @@
       });
     }
 
-    return repository.save(Object.assign({}, order, metadata));
+    return repository.saveMock(Object.assign({}, order, metadata));
+  }
+
+  function canSimulateOrderDisputes() {
+    var repository = getOrdersRepository();
+    return Boolean(repository && typeof repository.saveMock === 'function'
+      && typeof repository.getProviderStatus === 'function'
+      && repository.getProviderStatus().mockDevelopmentActive === true);
   }
 
   function syncConversationDisputeProjection(order, dispute, phase, resolution) {
@@ -885,7 +911,7 @@
         ? 'createDisputeResponded'
         : 'createDisputeResolved';
     if (typeof notifications[method] !== 'function') return Promise.resolve([]);
-    return notifications[method](order, payment, dispute, { actor: actor, resolution: resolution });
+    return notifications[method](order, payment, dispute, { actor: actor, resolution: resolution, sourceAuthority: 'CANONICAL_LOCAL' });
   }
 
   function runDisputeTask(key, executor) {
@@ -916,6 +942,14 @@
     });
   }
 
+  function getDisputeContext(caseId, caseView) {
+    if (!shouldUseWalletApi()) return Promise.reject(new Error('Consulta da contestação indisponível.'));
+    return walletBoundaryList('disputes', { caseId: caseId, caseView: caseView }).then(function (result) {
+      if (!result?.caseContext) throw new Error('Informações da contestação indisponíveis.');
+      return result.caseContext;
+    });
+  }
+
   function openDispute(payload) {
     payload = payload || {};
     var actor = getCurrentUser() || {};
@@ -927,7 +961,15 @@
       auditSecurity('open_dispute_denied', 'denied', { actor: actor, resourceId: payload.orderId || payload.transactionId || '', reason: 'client_or_support_required' });
       return Promise.reject(new Error('Use uma conta de cliente para abrir contestação.'));
     }
-    if (shouldUseWalletApi()) return walletBoundaryCreate('disputes', Object.assign({}, payload, { actorId: actor.id || '', actorRole: actor.role || 'guest' }));
+    if (shouldUseWalletApi()) {
+      var requestMeta = Object.assign({ idempotencyKey: 'open-dispute:' + orderId }, payload.__requestMeta);
+      return walletBoundaryCreate('disputes', Object.assign({}, payload, {
+        actorId: actor.id,
+        actorRole: actor.role,
+        __requestMeta: requestMeta
+      })).then(function (response) { return response && response.data || response; });
+    }
+    if (!canSimulateOrderDisputes()) return Promise.reject(new Error('O serviço de contestação do pedido está indisponível.'));
 
     var repository = getRepository();
     if (!repository || typeof repository.openDispute !== 'function') return Promise.reject(new Error('Disputa indisponível.'));
@@ -992,18 +1034,22 @@
   function respondDispute(payload) {
     payload = payload || {};
     var actor = getCurrentUser() || {};
-    if (!actor.id || (actor.role !== 'professional' && !canAccessAdmin(actor))) {
-      auditSecurity('respond_dispute_denied', 'denied', { actor: actor, resourceId: payload.disputeId || payload.transactionId || '', reason: 'professional_or_support_required' });
+    if (!actor.id || actor.role !== 'professional') {
+      auditSecurity('respond_dispute_denied', 'denied', { actor: actor, resourceId: payload.disputeId || payload.transactionId || '', reason: 'professional_required' });
       return Promise.reject(new Error('Use uma conta profissional para responder esta contestação.'));
     }
     if (shouldUseWalletApi()) {
+      var disputeId = payload.disputeId || payload.id || '';
+      var requestMeta = Object.assign({ idempotencyKey: 'respond-dispute:' + root.crypto.randomUUID() }, payload.__requestMeta);
       return walletBoundaryAction('disputes', 'respond', Object.assign({}, payload, {
-        id: payload.disputeId || payload.id || '',
+        id: disputeId,
+        __requestMeta: requestMeta,
         actorId: actor.id || '',
         actorRole: actor.role || 'guest'
-      }));
+      })).then(function (response) { return response && response.data || response; });
     }
 
+    if (!canSimulateOrderDisputes()) return Promise.reject(new Error('O serviço de contestação do pedido está indisponível.'));
     var repository = getRepository();
     if (!repository || typeof repository.respondDispute !== 'function') return Promise.reject(new Error('Disputa indisponível.'));
     var dispute = findDisputeForOrder(payload.orderId || '', { activeOnly: true });
@@ -1016,7 +1062,7 @@
       return Promise.all([getOrderForDispute(orderId), getPaymentForDispute(orderId)]).then(function (values) {
         var order = values[0];
         var payment = values[1];
-        if (!canAccessAdmin(actor) && !isProfessionalForOrder(actor, order)) throw new Error('Somente o profissional vinculado pode responder esta contestação.');
+        if (!isProfessionalForOrder(actor, order)) throw new Error('Somente o profissional vinculado pode responder esta contestação.');
         if (!isActiveDisputeStatus(dispute.status)) throw new Error('A contestação não está ativa para resposta.');
         return repository.respondDispute(Object.assign({}, payload, {
           disputeId: dispute.id,
@@ -1053,19 +1099,40 @@
     payload = payload || {};
     var actor = getCurrentUser() || {};
     assertAdminAction('resolve_dispute', Object.assign({ resource: 'disputes' }, payload), actor);
+    var normalizedResolution = normalizeText(payload.resolution || payload.action || '').toLowerCase();
+    var clientResolutions = ['cliente', 'client', 'client_refund', 'refund', 'refunded', 'reembolsado'];
+    var professionalResolutions = ['profissional', 'professional', 'release', 'released', 'liberado', 'resolvida_profissional'];
+    var clientResolution = clientResolutions.indexOf(normalizedResolution) !== -1;
+    if (!clientResolution && professionalResolutions.indexOf(normalizedResolution) === -1) {
+      return Promise.reject(new Error('Informe explicitamente se a contestação será resolvida para o cliente ou para o profissional.'));
+    }
     if (shouldUseWalletApi()) {
-      var resolution = normalizeText(payload.resolution || payload.action || '');
-      var actionName = resolution === 'client_refund' || resolution === 'refund' || resolution === 'refunded' ? 'refund' : 'release';
+      var actionName = clientResolution ? 'refund' : 'release';
+      var apiDisputeId = payload.disputeId || payload.id || '';
+      var requestMeta = Object.assign({ idempotencyKey: actionName + '-dispute:' + apiDisputeId }, payload.__requestMeta);
       return walletBoundaryAction('disputes', actionName, Object.assign({}, payload, {
-        id: payload.disputeId || payload.id || '',
+        id: apiDisputeId,
+        __requestMeta: requestMeta,
         actorId: actor.id || '',
         actorRole: actor.role || 'guest'
-      }));
+      })).then(function (response) { return response && response.data || response; });
     }
 
     var repository = getRepository();
-    if (!repository || typeof repository.resolveDispute !== 'function') return Promise.reject(new Error('Disputa indisponível.'));
     var disputeId = normalizeText(payload.disputeId || payload.id || '');
+    // Conta real: quem decide é o servidor, que confere o operador, move o valor e encerra o pedido.
+    if (!canSimulateOrderDisputes()) {
+      var authority = repository && typeof repository.getProviderStatus === 'function' ? repository.getProviderStatus() : null;
+      if (!authority || authority.remoteMutationRequired !== true || typeof repository.resolveDispute !== 'function') {
+        return Promise.reject(new Error('O serviço de contestação do pedido está indisponível.'));
+      }
+      return repository.resolveDispute({
+        disputeId: disputeId,
+        resolution: clientResolution ? 'cliente' : 'profissional',
+        reason: normalizeText(payload.reason || '')
+      });
+    }
+    if (!repository || typeof repository.resolveDispute !== 'function') return Promise.reject(new Error('Disputa indisponível.'));
     var disputes = repository.listDisputes({ currentUser: false }) || [];
     var dispute = disputes.find(function (item) {
       if (disputeId && String(item.id || '') === String(disputeId)) return true;
@@ -1074,13 +1141,6 @@
     }) || null;
     if (!dispute) return Promise.reject(new Error('Contestação não encontrada.'));
     var orderId = normalizeText(dispute.orderId || payload.orderId || '');
-    var normalizedResolution = normalizeText(payload.resolution || payload.action || '').toLowerCase();
-    var clientResolutions = ['cliente', 'client', 'client_refund', 'refund', 'refunded', 'reembolsado'];
-    var professionalResolutions = ['profissional', 'professional', 'release', 'released', 'liberado', 'resolvida_profissional'];
-    if (clientResolutions.indexOf(normalizedResolution) === -1 && professionalResolutions.indexOf(normalizedResolution) === -1) {
-      return Promise.reject(new Error('Informe explicitamente se a contestação será resolvida para o cliente ou para o profissional.'));
-    }
-    var clientResolution = clientResolutions.indexOf(normalizedResolution) !== -1;
     var resolution = clientResolution ? 'cliente' : 'profissional';
     return runDisputeTask('resolve:' + (dispute.id || orderId), function () {
       return Promise.all([getOrderForDispute(orderId), getPaymentForDispute(orderId)]).then(function (values) {
@@ -1231,6 +1291,7 @@
     completeWithdraw: completeWithdraw,
     resolveWithdraw: resolveWithdraw,
     listDisputes: listDisputes,
+    getDisputeContext: getDisputeContext,
     openDispute: openDispute,
     respondDispute: respondDispute,
     resolveDispute: resolveDispute,

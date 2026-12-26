@@ -10,7 +10,7 @@
   function clean(value) { return String(value || '').trim(); }
   function initials(name) {
     var parts = clean(name).split(/\s+/).filter(Boolean).slice(0, 2);
-    return parts.length ? parts.map(function (part) { return part.charAt(0).toUpperCase(); }).join('') : 'DK';
+    return parts.length ? parts.map(function (part) { return part.charAt(0).toUpperCase(); }).join('') : 'K';
   }
   function set(selector, value, fallback) {
     var node = document.querySelector(selector);
@@ -72,20 +72,19 @@
     document.querySelectorAll('[data-client-owner-public-action]').forEach(function (node) {
       node.hidden = !owner;
     });
-    document.querySelectorAll('[data-client-public-action]').forEach(function (node) {
-      node.hidden = owner;
-    });
   }
   function render(profile) {
     profile = profile || {};
     var name = clean(profile.name) || 'Perfil não preenchido';
     var place = [clean(profile.city), clean(profile.state)].filter(Boolean).join(', ');
-    if (Doke.profilePresentation && typeof Doke.profilePresentation.setDisplayName === 'function') {
+    var username = clean(profile.handle).replace(/^@+/, '');
+    if (username) set('[data-profile-name]', '@' + username);
+    else if (Doke.profilePresentation && typeof Doke.profilePresentation.setDisplayName === 'function') {
       Doke.profilePresentation.setDisplayName('[data-profile-name]', name, 'Perfil não preenchido');
     } else {
       set('[data-profile-name]', name);
     }
-    set('[data-profile-meta]', [profile.handle ? '@' + clean(profile.handle) : '', place].filter(Boolean).join(' · '), 'Informações públicas não preenchidas');
+    set('[data-profile-meta]', [username ? name : '', place].filter(Boolean).join(' · '), 'Informações públicas não preenchidas');
     set('[data-profile-avatar-initials]', initials(profile.name));
     var mediaReady = renderMedia(profile, name);
     set('[data-profile-about-title]', profile.name ? 'Sobre ' + clean(profile.name).split(' ')[0] : 'Sobre');
@@ -133,31 +132,41 @@
       root: boundary,
       skeletonSelectors: '[data-profile-hydration-skeleton]',
       readySelectors: '[data-profile-hydration-ready]',
+      emptySelectors: '[data-state-empty]',
       errorSelectors: '[data-state-error]',
-      skeletonMode: 'route-and-document',
+      skeletonMode: 'hard-load',
       readyPolicy: 'after-skeleton',
-      preserveReadyDuringHydration: false,
+      preserveReadyDuringHydration: true,
+      revealReadyOnEmpty: false,
+      minDuration: 0,
       maxDuration: 8000,
-      hasItems: function () { return true; }
+      hasItems: function () { return boundary.dataset.viewState === 'ready'; }
     });
     return clientHydration;
   }
 
+  // O carregamento do script e o roteador chamam esta função quase juntos; a segunda chamada reusa a primeira,
+  // senão a leitura forçada muda o estado para "loading" e a página termina como vazia.
+  var clientInitInFlight = null;
   window.DokeInitClientProfile = function DokeInitClientProfile() {
     if (!document.querySelector('[data-state-boundary="perfil-cliente"]')) return Promise.resolve(null);
+    if (clientInitInFlight) return clientInitInFlight;
     var hydration = ensureClientHydration();
     if (hydration && typeof hydration.start === 'function') hydration.start();
     var operation = clientSurfaceInitialized
       ? Doke.clientProfileExperience.query({ force: true })
       : Doke.clientProfileExperience.init();
     clientSurfaceInitialized = true;
-    return Promise.resolve(operation).then(function (result) {
+    clientInitInFlight = Promise.resolve(operation).then(function (result) {
       if (hydration && typeof hydration.ready === 'function') hydration.ready({ hasItems: true });
       return result;
     }).catch(function (error) {
       if (hydration && typeof hydration.error === 'function') hydration.error(error);
       throw error;
     });
+    var releaseClientInit = function () { clientInitInFlight = null; };
+    clientInitInFlight.then(releaseClientInit, releaseClientInit);
+    return clientInitInFlight;
   };
 
   Promise.resolve(window.DokeInitClientProfile()).catch(function () {});

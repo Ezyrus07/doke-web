@@ -10,6 +10,8 @@
   line-height: 1.2;
 }
 
+.chat-presence-line[hidden] { display: none; }
+
 .chat-presence-dot {
   width: 7px;
   height: 7px;
@@ -60,6 +62,11 @@
 @keyframes doke-chat-typing {
   0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
   30% { transform: translateY(-3px); opacity: 1; }
+}
+
+/* No celular o topo fica com o nome e a situação; o serviço já está no cartão logo abaixo. */
+@media (max-width: 760px) {
+  .messages-thread__profile [data-thread-last-seen] { display: none; }
 }
 
 @media (max-width: 700px) {

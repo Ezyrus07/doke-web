@@ -13,7 +13,7 @@
     client: ['read_public_services', 'read_public_profiles', 'read_public_communities', 'create_order', 'message_professional', 'review_completed_order', 'save_favorite'],
     professional: ['read_public_services', 'read_public_profiles', 'read_public_communities', 'create_service', 'manage_own_services', 'respond_budget', 'message_client', 'manage_availability', 'request_payout'],
     moderator: ['read_public_services', 'read_public_profiles', 'read_public_communities', 'review_reports', 'moderate_content', 'suspend_content'],
-    support: ['read_public_services', 'read_public_profiles', 'read_public_communities', 'view_support_queue', 'resolve_dispute', 'resolve_withdrawal', 'view_audit_events'],
+    support: ['read_public_services', 'read_public_profiles', 'read_public_communities', 'view_support_queue', 'resolve_withdrawal', 'view_audit_events'],
     admin: ['*']
   };
 
@@ -311,7 +311,7 @@
 
   function canResolveDispute(actor) {
     actor = actor || getCurrentUser() || {};
-    return canAccessAdmin(actor) || has('resolve_dispute', actor.role || actor.type);
+    return normalizeRole(actor.role || actor.type) === 'admin';
   }
 
   function canResolveWithdrawal(actor) {
@@ -383,7 +383,7 @@
       resource: payload && (payload.resource || payload.kind) || 'admin',
       resourceId: payload && (payload.id || payload.disputeId || payload.transactionId || payload.orderId) || '',
       actor: actor,
-      reason: 'requires_support_or_admin'
+      reason: normalized === WALLET_ACTIONS.RESOLVE_DISPUTE ? 'requires_admin' : 'requires_support_or_admin'
     });
     throw createPermissionError('admin_action:' + normalized, payload || {});
   }

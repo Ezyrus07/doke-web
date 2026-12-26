@@ -9,33 +9,15 @@ body[data-page="tornar-profissional"] {
 body[data-page="tornar-profissional"] :is(
   .doke-form-page-card,
   .doke-form-page-side-card,
-  .become-pro-submit-state__card,
   .become-pro-application-status
 ) {
   border: 0;
   box-shadow: var(--become-pro-surface-shadow);
 }
 
-body[data-page="tornar-profissional"] :is(.doke-input, .doke-select, .doke-textarea, .ui-select__trigger) {
-  border: 0;
-  background: var(--doke-clean-input-bg, #f8fbfe);
-  box-shadow: var(--become-pro-control-shadow);
-}
 
-body[data-page="tornar-profissional"] :is(.doke-input, .doke-select, .doke-textarea, .ui-select__trigger):not(:disabled):hover {
-  background: #fff;
-  box-shadow: var(--become-pro-control-shadow-hover);
-}
 
-body[data-page="tornar-profissional"] :is(.doke-input, .doke-select, .doke-textarea, .ui-select__trigger):is(:focus, :focus-visible),
-body[data-page="tornar-profissional"] .ui-select.is-open .ui-select__trigger {
-  outline: 0;
-  background: #fff;
-  box-shadow: var(--become-pro-control-shadow-focus);
-}
-
-body[data-page="tornar-profissional"] .ui-select__menu,
-body[data-page="tornar-profissional"] .become-pro-submit-state__card {
+body[data-page="tornar-profissional"] .ui-select__menu {
   border: 0;
   box-shadow: var(--doke-overlay-shadow);
 }
@@ -61,49 +43,12 @@ body[data-page="tornar-profissional"] :is(.become-pro-toggle.is-active, .become-
   box-shadow: var(--doke-selection-ring);
 }
 
-/* Upload zones keep a dashed semantic boundary. */
-body[data-page="tornar-profissional"] .become-pro-upload-card {
-  border: 1px dashed rgba(42, 95, 144, 0.28);
-  background: var(--doke-clean-input-bg, #f8fbfe);
-  box-shadow: none;
-  transition: border-color .16s ease, background-color .16s ease;
-}
-
-body[data-page="tornar-profissional"] .become-pro-upload-card:hover {
-  border-color: var(--doke-selection-border-hover);
-  background: #fff;
-  box-shadow: none;
-  transform: none;
-}
-
-body[data-page="tornar-profissional"] .become-pro-upload-card:has(input:focus-visible) {
-  box-shadow: var(--become-pro-control-shadow-focus);
-}
-
-body[data-page="tornar-profissional"] .become-pro-upload-card.has-file {
-  border-color: var(--doke-state-success-border-emphasis);
-  background: var(--doke-state-success-bg-emphasis);
-  box-shadow: none;
-}
-
-body[data-page="tornar-profissional"] .become-pro-upload-card__action {
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
 body[data-page="tornar-profissional"] :is(
-  .become-pro-review-summary > div,
-  .become-pro-confirm__notice,
   .become-pro-application-status__reason,
   .become-pro-form-feedback
 ) {
   border: 0;
   box-shadow: none;
-}
-
-body[data-page="tornar-profissional"] :is(.become-pro-review-summary > div, .become-pro-confirm__notice) {
-  background: var(--doke-flat-hover-bg, #f7fafe);
 }
 
 body[data-page="tornar-profissional"] :is(.become-pro-preferences, .become-pro-benefits-card__note) {

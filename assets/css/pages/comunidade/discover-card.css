@@ -1,0 +1,80 @@
+/* Cartão de "Descobrir comunidades", também usado pelo skeleton dele: capa 3:1 (a mesma do editor), texto e um rodapé. */
+body[data-page="comunidade"] .community-find {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-inline-size: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+body[data-page="comunidade"] .community-find__cover {
+  position: relative;
+  aspect-ratio: 3 / 1;
+  overflow: hidden;
+  background: #e6f0fa;
+}
+
+body[data-page="comunidade"] .community-find__cover > img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+body[data-page="comunidade"] .community-find__tag {
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline-start: 10px;
+}
+
+body[data-page="comunidade"] .community-find__body {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 14px 16px 16px;
+}
+
+body[data-page="comunidade"] .community-find__body h2 {
+  margin: 0;
+  color: #073264;
+  font-size: 1.05rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+body[data-page="comunidade"] .community-find__body p {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: #5f7691;
+  font-size: var(--k-text-small);
+}
+
+body[data-page="comunidade"] .community-find__footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block-start: 4px;
+}
+
+body[data-page="comunidade"] .community-find__footer > span:first-child {
+  margin-inline-end: auto;
+  color: #5f7691;
+  font-size: var(--k-text-caption);
+  font-weight: 700;
+}
+
+body[data-page="comunidade"] .community-find__footer > .communities-hydration-skeleton__line {
+  inline-size: 80px;
+}
+
+body[data-page="comunidade"] .community-find__cover > .doke-skeleton-line {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: 0;
+}

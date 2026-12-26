@@ -5,6 +5,30 @@
 
   var Doke = window.Doke || (window.Doke = {});
   var accessGranted = false;
+  var acceptCommandKeys = new Map();
+  var renderVersion = 0;
+  var renderedAuthority = '';
+  var loadedOrders = [];
+  var pendingStatus = new Map();
+  // Last confirmed list, kept only for this tab and only for the same account
+  // and role, so the page can paint before the server answers again.
+  var SNAPSHOT_KEY = 'doke.orders.last-list.v1';
+
+  function readSnapshot(authority) {
+    try {
+      var saved = JSON.parse(window.sessionStorage.getItem(SNAPSHOT_KEY) || 'null');
+      return saved && saved.authority === authority && Array.isArray(saved.orders) ? saved.orders : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function writeSnapshot(authority, orders) {
+    try {
+      if (orders && orders.length) window.sessionStorage.setItem(SNAPSHOT_KEY, JSON.stringify({ authority: authority, orders: orders }));
+      else window.sessionStorage.removeItem(SNAPSHOT_KEY);
+    } catch (error) { /* storage unavailable: the page just loads from the server */ }
+  }
 
   var CARD_ICONS = {
     receipt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5h10v15H7z"></path><path d="M9.5 9.5h5"></path><path d="M9.5 13h5"></path></svg>'
@@ -61,13 +85,14 @@
   }
 
   function getInitials(value) {
-    return String(value || 'Doke')
+    return String(value || 'Kontrat')
       .trim()
+      .replace(/^@+/, '')
       .split(/\s+/)
       .filter(Boolean)
       .slice(0, 2)
       .map(function (part) { return part.charAt(0).toUpperCase(); })
-      .join('') || 'DK';
+      .join('') || 'K';
   }
 
   function isDemoProfessional(user) {
@@ -118,7 +143,32 @@
     var wallet = Doke.repositories && Doke.repositories.wallet;
     if (!wallet || typeof wallet.listDisputes !== 'function' || !order || !order.id) return null;
     var disputes = wallet.listDisputes({ orderId: order.id, currentUser: false }) || [];
-    return disputes[0] || null;
+    return serverDisputes[String(order.id)] || disputes[0] || null;
+  }
+
+  // Com o servidor ativo, a contestação não está guardada no aparelho: a lista pergunta a ele.
+  var serverDisputes = {};
+  var serverDisputesKey = '{}';
+  var serverDisputesBusy = false;
+  function loadServerDisputes(list, user) {
+    var service = Doke.services && Doke.services.wallet;
+    if (serverDisputesBusy || !service || !service.getWalletProviderStatus || !service.getWalletProviderStatus().walletApiActive) return;
+    if (!loadedOrders.some(function (order) { return order && ['disputed', 'completed', 'cancelled'].indexOf(order.status) !== -1; })) return;
+    var statuses = { open: 'contestacao_aberta', responded: 'em_analise', under_review: 'em_analise', released: 'resolvida_profissional', refunded: 'reembolsado' };
+    serverDisputesBusy = true;
+    service.listDisputes({ currentUser: true }).then(function (cases) {
+      var found = {};
+      (cases || []).forEach(function (item) {
+        var id = String(item.orderId || '');
+        if (id && !found[id]) found[id] = Object.assign({}, item, { status: statuses[item.status] || item.status });
+      });
+      var key = JSON.stringify(found);
+      serverDisputesBusy = false;
+      if (key === serverDisputesKey || !list.isConnected || presentationAuthority(getCurrentUser()) !== presentationAuthority(user)) return;
+      serverDisputesKey = key;
+      serverDisputes = found;
+      renderOrders(list, loadedOrders, user, { force: true });
+    }).catch(function () { serverDisputesBusy = false; });
   }
 
   function getWalletTransactionForOrder(order) {
@@ -143,25 +193,12 @@
     return 'carteira.html?transaction=' + encodeURIComponent(transaction.id) + '&receipt=1';
   }
 
-  function canReportProblem(order, professionalView, disputePresentation, transaction) {
-    if (professionalView || disputePresentation || !transaction) return false;
-    var status = normalizeStatusToken(order && order.status || '');
-    var paymentStatus = normalizeStatusToken(order && order.paymentStatus || '');
-    var completionStatus = normalizeStatusToken(order && order.completionStatus || '');
-    var transactionStatus = normalizeStatusToken(transaction.status || transaction.releaseStatus || '');
-    return status === 'in_progress'
-      && paymentStatus === 'held'
-      && completionStatus !== 'confirmed'
-      && transaction.type === 'receivable'
-      && (transactionStatus === 'held' || transactionStatus === 'pending');
-  }
-
   function getOrderDisputePresentation(dispute, order) {
     var explicit = normalizeStatusToken(order && order.disputeStatus || '');
     var status = normalizeStatusToken(dispute && dispute.status || explicit);
     if (!status) return null;
 
-    if (status === 'reembolsado' || status === 'resolvida_cliente') {
+    if (['reembolsado', 'resolvida_cliente', 'refunded'].includes(status)) {
       return {
         state: 'reembolsado',
         label: 'Reembolsado ao cliente',
@@ -170,10 +207,10 @@
       };
     }
 
-    if (status === 'resolvida_profissional') {
+    if (status === 'resolvida_profissional' || status === 'released') {
       return {
         state: 'resolvida',
-        label: 'Repasse liberado',
+        label: 'Encerrado após análise',
         title: 'Contestação encerrada',
         text: 'Contestação encerrada. Repasse liberado ao profissional.'
       };
@@ -235,7 +272,7 @@
     if (status === 'disputed') return 'disputed';
     if (status === 'completed') return 'completed';
     if (status === 'cancelled') return 'cancelled';
-    if (status === 'conversation' || status === 'accepted' || status === 'in_progress') return 'conversation';
+    if (status === 'conversation' || status === 'accepted' || status === 'scheduled' || status === 'in_progress') return 'conversation';
     if (status === 'responded' || status === 'quoted') return 'responded';
     return 'pending';
   }
@@ -292,24 +329,71 @@
     }).join(' • ');
   }
 
-  function getAttachmentsCount(order) {
-    return Array.isArray(order && order.attachments) ? order.attachments.length : 0;
+
+  function formatIntentDate(value) {
+    var presenter = Doke.patterns && Doke.patterns.orderSchedulePresentation;
+    return presenter && typeof presenter.formatIntentDate === 'function' ? presenter.formatIntentDate(value) : '';
   }
 
-  function getPrimaryActionLabel(order, professionalView) {
-    var status = order.status || 'pending';
-    var paymentStatus = normalizeStatusToken(order.paymentStatus || '');
-    var completionStatus = normalizeStatusToken(order.completionStatus || '');
-    if (status === 'pending' && professionalView) return 'Aceitar pedido';
-    if (status === 'in_progress' && paymentStatus === 'held' && professionalView && completionStatus !== 'requested') return 'Solicitar conclusão';
-    if (status === 'in_progress' && paymentStatus === 'held' && !professionalView && completionStatus === 'requested') return 'Confirmar conclusão';
-    if (status === 'cancelled') return 'Detalhes';
-    return 'Conversa';
+  function formatCanonicalSchedule(value) {
+    var date = new Date(value || '');
+    if (Number.isNaN(date.getTime())) return null;
+    var timeZone = '';
+    try { timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; }
+    catch (error) { timeZone = ''; }
+    var options = { dateStyle: 'medium', timeStyle: 'short' };
+    if (timeZone) options.timeZone = timeZone;
+    return {
+      label: new Intl.DateTimeFormat('pt-BR', options).format(date),
+      timeZone: timeZone
+    };
+  }
+
+  function getSchedulePresentation(order) {
+    order = order || {};
+    var sharedPresenter = Doke.patterns && Doke.patterns.orderSchedulePresentation;
+    if (sharedPresenter && typeof sharedPresenter.getPresentation === 'function') {
+      return sharedPresenter.getPresentation(order);
+    }
+    var authority = String(order.scheduleAuthority || 'none');
+    if (authority === 'canonical_confirmed' && order.hasCanonicalSchedule === true) {
+      var canonical = formatCanonicalSchedule(order.scheduledAt);
+      if (canonical) {
+        return {
+          authority: 'canonical_confirmed',
+          label: 'Agendado: ' + canonical.label,
+          detail: 'Agendamento confirmado para ' + canonical.label + (canonical.timeZone ? ' (' + canonical.timeZone + ')' : '')
+        };
+      }
+      authority = 'incomplete_projection';
+    }
+    if (authority === 'incomplete_projection') {
+      return {
+        authority: 'incomplete_projection',
+        label: 'Agenda indisponível: atualize o pedido',
+        detail: 'A projeção de agenda está incompleta. Nenhum horário deve ser tratado como confirmado.'
+      };
+    }
+    if (authority === 'client_intent') {
+      var intent = formatIntentDate(order.desiredDate || order.date || order.daté || '');
+      return {
+        authority: 'client_intent',
+        label: 'Data desejada: ' + (intent || 'a combinar'),
+        detail: 'Data desejada pelo cliente. O horário ainda não foi confirmado.'
+      };
+    }
+    return {
+      authority: 'none',
+      label: 'Disponibilidade do anúncio: ' + formatServiceSchedule(order),
+      detail: 'Nenhum agendamento foi confirmado para este pedido.'
+    };
   }
 
   function getCardBadgeLabel(order) {
     var status = normalizeStatusToken(order && order.status || 'pending');
     if (order && order.smartBadge) return order.smartBadge;
+    if (order && order.scheduleAuthority === 'incomplete_projection') return 'Agenda indisponível';
+    if (order && order.scheduleAuthority === 'canonical_confirmed' && order.hasCanonicalSchedule === true) return 'Agendado';
     if (status === 'completed') return 'Pós-serviço';
     if (status === 'accepted' || status === 'conversation') return 'Conversa';
     if (status === 'quoted') return 'Proposta';
@@ -317,7 +401,7 @@
     if (status === 'in_progress' && normalizeStatusToken(order.completionStatus || '') === 'requested') return 'Confirmar conclusão';
     if (status === 'in_progress' && normalizeStatusToken(order.paymentStatus || '') === 'held') return 'Pagamento protegido';
     if (status === 'in_progress') return 'Em andamento';
-    if (status === 'cancelled') return 'Arquivado';
+    if (status === 'cancelled') return 'Encerrado';
     return 'Ação pendente';
   }
 
@@ -350,6 +434,8 @@
 
   function getDetailFlow(order, professionalView) {
     var status = order.status || 'pending';
+    if (order.scheduleAuthority === 'incomplete_projection') return 'A projeção de agenda está incompleta. Atualize o pedido antes de considerar qualquer horário confirmado.';
+    if (order.scheduleAuthority === 'canonical_confirmed' && order.hasCanonicalSchedule === true) return 'O horário foi confirmado.';
     if (status === 'accepted' || status === 'conversation' || status === 'responded') return 'Pedido aceito. A conversa está liberada para alinhar proposta e próximos passos.';
     if (status === 'quoted') return 'Proposta enviada pelo profissional. O cliente precisa aprovar para liberar o atendimento.';
     if (status === 'in_progress') {
@@ -371,10 +457,95 @@
       if (order.cancellationType === 'professional_cancelled_before_payment') return 'Pedido cancelado pelo profissional antes do pagamento. Nenhum valor foi movimentado.';
       if (order.cancellationType === 'proposal_rejected') return 'Proposta recusada pelo cliente. A justificativa fica registrada no histórico do pedido.';
       if (order.cancellationType === 'dispute_refund') return 'Pedido encerrado após resolução da contestação com reembolso ao cliente.';
-      return 'Pedido recusado pelo profissional. A justificativa fica registrada no histórico do pedido.';
+      return order.refusalReason ? 'Pedido recusado pelo profissional. Motivo: ' + order.refusalReason : 'Pedido recusado pelo profissional.';
     }
     return professionalView ? 'Pedido recebido pelo fluxo de orçamento. Responda o cliente para avançar a negociação.' : 'Pedido criado pelo fluxo de orçamento. Aguarde o retorno do profissional.';
   }
+
+  // Conclusão, cobrança em aberto e pagamento retido vêm do servidor, uma leitura por pedido.
+  var completionStates = new Map();
+  function getCompletionState(order) {
+    var finance = Doke.financeRepository;
+    var id = String(order.id);
+    if (completionStates.has(id) || !finance || !finance.loadOrderCompletionState) return completionStates.get(id) || null;
+    completionStates.set(id, null);
+    finance.loadOrderCompletionState([id]).then(function (state) {
+      completionStates.set(id, {
+        completion: state.completions[0] ? state.completions[0].status : '',
+        openCharge: state.openCharges.length > 0,
+        paid: state.paid.length > 0
+      });
+      if (state.paid.length || state.openCharges.length) scheduleRender({ force: true });
+    }).catch(function (error) { console.warn('[DokePedidos:completion]', error); });
+    return null;
+  }
+
+  // Pedido concluído: o cliente vê Avaliar até avaliar.
+  var reviewRatings = new Map();
+  function renderReviewAction(order, professionalView) {
+    var id = String(order.id);
+    if (professionalView || !window.DokeReview) return '';
+    if (!reviewRatings.has(id)) {
+      reviewRatings.set(id, null);
+      window.DokeReview.load([id]).then(function (ratings) {
+        reviewRatings.set(id, ratings.get(id) || 0);
+        if (!ratings.get(id)) scheduleRender({ force: true });
+      }).catch(function (error) { console.warn('[DokePedidos:review]', error); });
+      return '';
+    }
+    return reviewRatings.get(id) === 0 ? '<button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-review="' + escapeHtml(order.id) + '"><span>Avaliar</span></button>' : '';
+  }
+
+  // Contratar de novo: o mesmo anúncio já no pedido de orçamento; sem anúncio, o perfil do profissional.
+  function renderRehireAction(order, professionalView) {
+    if (professionalView) return '';
+    var service = order.remoteServiceId || order.serviceId;
+    var href = service ? 'detalhe-anuncio.html?id=' + encodeURIComponent(service) + '&orcamento=1'
+      : order.professionalId ? 'perfil.html?id=' + encodeURIComponent(order.professionalId) : '';
+    return href ? '<a class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" href="' + escapeHtml(href) + '" data-order-rehire><span>Contratar de novo</span></a>' : '';
+  }
+
+  function renderCompletionAction(order, professionalView) {
+    var dispute = getOrderDisputePresentation(getWalletDisputeForOrder(order), order);
+    if (dispute?.state === 'reembolsado') return renderReviewAction(order, professionalView);
+    if (normalizeStatusToken(order.status) === 'completed') return renderReviewAction(order, professionalView) + renderRehireAction(order, professionalView);
+    if (normalizeStatusToken(order.status) !== 'in_progress') return '';
+    var state = getCompletionState(order);
+    if (!state || !state.paid) return '';
+    if (!professionalView) {
+      if (dispute) return '';
+      var report = '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-problem="' + escapeHtml(order.id) + '"><span>Informar um problema</span></button>';
+      if (state.completion) return '<button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-open="chat"><span>Conferir e confirmar</span></button>'
+        + '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-open="chat"><span>Informar um problema</span></button>';
+      return report;
+    }
+    var help = '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-help="' + escapeHtml(order.id) + '"><span>Preciso de ajuda</span></button>';
+    if (dispute) return '';
+    if (state.completion) return help;
+    return '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-complete="' + escapeHtml(order.id) + '"' + (state.openCharge ? ' disabled title="Há uma cobrança em aberto"' : '') + '><span>' + (state.openCharge ? 'Cobrança em aberto' : 'Marcar como concluído') + '</span></button>' + help;
+  }
+
+  // Uma frase que diz o que acontece agora e quem precisa agir.
+  function getNextStepText(status, professionalView, completion, completionStatus) {
+    var pick = function (professional, client) { return professionalView ? professional : client; };
+    if (status === 'pending') return pick('Aceite ou recuse o pedido.', 'Aguardando o profissional aceitar.');
+    if (status === 'accepted' || status === 'conversation') return pick('Envie a proposta pela conversa.', 'Aguardando a proposta do profissional.');
+    if (status === 'quoted') return pick('Aguardando o cliente pagar a proposta.', 'Confira a proposta e pague para começar.');
+    if (status !== 'in_progress') return '';
+    if (completionStatus === 'requested' || (completion && completion.completion)) return pick('Aguardando o cliente confirmar.', 'Confira o serviço e confirme a conclusão.');
+    if (completion && completion.openCharge) return pick('Aguardando o cliente pagar a cobrança.', 'Pague a cobrança pela conversa.');
+    return pick('Faça o serviço e marque como concluído.', 'O profissional está cuidando do serviço.');
+  }
+
+  var PATH_STEPS = ['Pedido', 'Proposta', 'Pago', 'Feito', 'Aprovado'];
+
+  // Pedido cancelado ou em disputa saiu do caminho: o cartão não mostra as etapas.
+  function getPathStep(status, completionSent) {
+    if (status === 'in_progress') return completionSent ? 3 : 2;
+    var steps = { pending: 0, accepted: 0, conversation: 0, responded: 0, scheduled: 0, quoted: 1, completed: 4 };
+    return Object.prototype.hasOwnProperty.call(steps, status) ? steps[status] : -1;
+  }
+
 
   function createOrderCard(order) {
     var id = escapeHtml(order.id);
@@ -393,6 +564,7 @@
       && !canDeclineOrder
       && !canRejectProposal
     );
+    var canRemoveFromList = Boolean(normalizedOrderStatus === 'cancelled' && ordersService && ordersService.removeFromList);
     var dispute = getWalletDisputeForOrder(order);
     var disputePresentation = getOrderDisputePresentation(dispute, order);
     var walletTransaction = getWalletTransactionForOrder(order);
@@ -401,43 +573,87 @@
     var disputeResponseText = disputePresentation ? String(dispute && (dispute.responseText || dispute.professionalResponse) || order.disputeResponseText || '').trim() : '';
     var disputeResponseAt = disputePresentation ? String(dispute && (dispute.responseAt || dispute.professionalResponseAt) || order.disputeResponseAt || '').trim() : '';
     var disputeRespondedBy = disputePresentation ? String(dispute && (dispute.respondedBy || dispute.professionalResponseBy) || order.disputeRespondedBy || '').trim() : '';
-    var reportProblemAllowed = canReportProblem(order, professionalView, disputePresentation, walletTransaction);
     var actionsMenuId = 'order-actions-menu-' + createDomId(id);
-    var statusLabel = escapeHtml(disputePresentation ? disputePresentation.label : order.statusLabel || 'Aguardando resposta');
+    // Quem recebeu e quem enviou a proposta leem o mesmo estado cada um do seu lado.
+    var statusText = disputePresentation ? disputePresentation.label
+      : normalizedOrderStatus === 'quoted' ? (professionalView ? 'Proposta enviada' : 'Proposta recebida')
+      : order.statusLabel || 'Aguardando resposta';
+    var statusLabel = escapeHtml(statusText);
     var peerNameRaw = professionalView
-      ? order.clientName || 'Cliente Doke'
-      : order.providerName || order.provider || 'Profissional Doke';
+      ? order.clientName || 'Cliente Kontrat'
+      : order.providerName || order.provider || 'Profissional Kontrat';
     var peerRole = professionalView ? 'client' : 'professional';
     var peerRoleLabel = professionalView ? 'Cliente' : 'Profissional';
     var provider = escapeHtml(peerNameRaw);
     var initials = escapeHtml(professionalView ? order.clientInitials || getInitials(peerNameRaw) : order.providerInitials || getInitials(peerNameRaw));
+    var peerPhoto = String((professionalView ? order.clientAvatarUrl : order.providerAvatarUrl) || '');
+    var avatarContent = /^https:\/\//.test(peerPhoto) ? '<img src="' + escapeHtml(peerPhoto) + '" alt="" loading="lazy" decoding="async">' : initials;
     var title = escapeHtml(formatCardTitle(order.serviceTitle || order.service || order.title || 'Serviço solicitado'));
     var serviceImage = getServiceImage(order);
-    var serviceCategory = escapeHtml(getServiceCategory(order) || 'Serviço');
-    var serviceSchedule = escapeHtml(formatServiceSchedule(order));
-    var attachmentsCount = getAttachmentsCount(order);
+    var schedulePresentation = getSchedulePresentation(order);
+    var serviceSchedule = escapeHtml(schedulePresentation.label);
     var serviceHref = order.serviceId ? 'detalhe-anuncio.html?id=' + encodeURIComponent(order.serviceId) : '';
-    var location = escapeHtml(formatCardLocation(order.location || order.locationTitle || 'Endereço a confirmar'));
+    // O cartão só mostra endereço e data que alguém informou de verdade.
+    var rawLocation = order.location || order.locationTitle || '';
+    var location = /^(|Endereço a confirmar)$/.test(rawLocation) ? '' : escapeHtml(formatCardLocation(rawLocation));
+    var showSchedule = !/(Agenda a combinar|Flexível)$/i.test(schedulePresentation.label);
     var cardBadge = escapeHtml(getCardBadgeLabel(order));
-    var scope = escapeHtml(order.scope || order.details || order.description || 'Escopo enviado pelo orçamento');
-    var timeline = escapeHtml(order.urgency || order.desiredDate || 'Aguardando retorno do profissional');
-    var materials = escapeHtml(order.materials || 'Materiais a alinhar com o profissional');
+    var scope = escapeHtml(order.scope || order.details || order.description || '');
+    var timeline = escapeHtml(order.urgency || order.desiredDate || '');
+    var materials = escapeHtml(order.materials || '');
     var budget = escapeHtml(order.budget || order.detailBudget || 'A definir após resposta do profissional');
     var payment = escapeHtml(order.payment || 'Pagamento a combinar');
     var requestType = escapeHtml(order.requestType || 'Orçamento para execução');
     var detailFlow = escapeHtml(disputePresentation ? disputePresentation.text : order.detailFlow || getDetailFlow(order, professionalView));
     var attachments = serializeAttachments(order.attachments || []);
-    var createdLabel = escapeHtml(formatCreatedAt(order.createdAt || order.creatédAt));
     var progressDate = escapeHtml(getProgressDate(order.createdAt || order.creatédAt));
+    var completion = normalizedOrderStatus === 'in_progress' ? getCompletionState(order) : null;
+    var pathStep = disputePresentation ? -1 : getPathStep(normalizedOrderStatus, Boolean(completion && completion.completion));
+    var cardValue = /\d/.test(String(order.budget || '')) ? escapeHtml(order.budget) : '';
+    var viewerTurn = !disputePresentation && window.KontratOrderTurn(normalizedOrderStatus, professionalView, completion, normalizeStatusToken(order.completionStatus || ''));
+    var nextStep = disputePresentation ? '' : getNextStepText(normalizedOrderStatus, professionalView, completion, normalizeStatusToken(order.completionStatus || ''));
     var dotClass = 'order-card__status-dot--' + getDisputeStatusClass(disputePresentation, order.status);
+    var showcase = window.KontratOrderShowcase && !disputePresentation && normalizedOrderStatus === 'completed'
+      ? window.KontratOrderShowcase.view(window.KontratOrderShowcase.get(order.remoteId || order.id), escapeHtml(order.remoteId || order.id), professionalView) : null;
+    if (showcase && showcase.note) nextStep = showcase.note;
+    if (showcase && showcase.waitingViewer) viewerTurn = true;
+    // Dia e hora: só em pedido pago e ainda não entregue.
+    var visitOpen = window.KontratOrderVisit && !disputePresentation && normalizedOrderStatus === 'in_progress'
+      && !(completion && completion.completion) && normalizeStatusToken(order.completionStatus || '') !== 'requested';
+    var visit = visitOpen ? window.KontratOrderVisit.view(window.KontratOrderVisit.get(order.remoteId || order.id), getCurrentUser()?.id) : null;
+    if (visit && visit.label) {
+      schedulePresentation = { authority: 'agreed_visit', label: visit.label, title: 'Dia e hora', value: visit.label, detail: '' };
+      serviceSchedule = escapeHtml(visit.label);
+      showSchedule = true;
+      viewerTurn = viewerTurn || visit.waitingViewer;
+      if (visit.waitingViewer) nextStep = 'Responda o horário sugerido.';
+    }
+
+    // Ver detalhes sempre aparece; os outros botões só quando há algo a fazer.
+    // Decidida a favor do profissional, o serviço segue como concluído: o cliente ainda pode avaliar.
+    var actions = (disputePresentation && disputePresentation.state !== 'resolvida'
+      ? '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-open="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-5 3V11.5A7.5 7.5 0 0 1 10.5 4h3a7.5 7.5 0 0 1 7.5 7.5Z"></path></svg><span>Conversa</span></button>'
+      : [
+          canAcceptOrder ? '<button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-accept="' + id + '"><span>Aceitar pedido</span></button>' : '',
+          canDeclineOrder ? '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-decline="' + id + '"><span>Recusar</span></button>' : '',
+          canApproveProposal ? '<button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-open="chat"><span>Pagar proposta</span></button>' : '',
+          canRejectProposal ? '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-reject-proposal="' + id + '"><span>Recusar</span></button>' : '',
+          visit ? window.KontratOrderVisit.actions(escapeHtml(order.remoteId || order.id), visit) : '',
+          renderCompletionAction(order, professionalView),
+          showcase ? showcase.actions : ''
+        ].join('')) +
+      '<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-open="details"><span>Ver detalhes</span></button>';
 
     var article = document.createElement('article');
     article.className = 'order-card doke-selectable-card doke-card doke-order-card';
     article.dataset.id = order.id;
+    article.dataset.remoteOrderId = order.remoteId || '';
+    article.dataset.proposalBudgetId = order.budgetId || '';
     article.dataset.localOrder = 'true';
     article.dataset.domainCard = 'order';
     article.dataset.status = order.status || 'pending';
-    article.dataset.detailStatus = disputePresentation ? disputePresentation.label : order.statusLabel || 'Aguardando resposta';
+    article.dataset.needsYou = String(viewerTurn);
+    article.dataset.detailStatus = statusText;
     if (disputePresentation) {
       article.dataset.disputeState = disputePresentation.state;
       article.dataset.disputeStatus = dispute && dispute.status || order.disputeStatus || '';
@@ -460,9 +676,9 @@
       article.dataset.walletReceiptUrl = getReceiptUrl(walletTransaction);
     }
     article.dataset.detailAddress = order.location || order.locationTitle || 'Endereço a confirmar';
-    article.dataset.detailScope = order.scope || order.details || order.description || 'Escopo enviado pelo orçamento';
-    article.dataset.detailTimeline = order.urgency || order.desiredDate || 'Aguardando retorno do profissional';
-    article.dataset.detailMatérials = order.materials || 'Materiais a alinhar com o profissional';
+    article.dataset.detailScope = order.scope || order.details || order.description || '';
+    article.dataset.detailTimeline = order.urgency || order.desiredDate || '';
+    article.dataset.detailMatérials = order.materials || '';
     article.dataset.detailBudget = order.budget || order.detailBudget || 'A definir após resposta do profissional';
     article.dataset.detailPayment = order.payment || 'Pagamento a combinar';
     article.dataset.detailFlow = order.detailFlow || getDetailFlow(order, professionalView);
@@ -470,14 +686,26 @@
     article.dataset.serviceImage = serviceImage;
     article.dataset.serviceCategory = getServiceCategory(order);
     article.dataset.serviceSchedule = JSON.stringify(getServiceSchedule(order));
+    article.dataset.scheduleAuthority = schedulePresentation.authority;
+    article.dataset.scheduleReservationId = order.scheduleReservationId || '';
+    article.dataset.scheduledAt = order.scheduledAt || '';
+    article.dataset.hasCanonicalSchedule = order.hasCanonicalSchedule === true ? 'true' : 'false';
+    article.dataset.schedulePresentationTitle = schedulePresentation.title || '';
+    article.dataset.schedulePresentationValue = schedulePresentation.value || schedulePresentation.label || '';
+    article.dataset.schedulePresentationDetail = schedulePresentation.detail || '';
+    article.dataset.desiredDate = order.desiredDate || order.date || order.daté || '';
+    article.dataset.shift = order.shift || '';
     article.dataset.professionalId = order.professionalId || order.providerId || '';
     article.dataset.professionalProfileId = order.professionalProfileId || '';
+    article.dataset.createdLabel = formatCreatedAt(order.createdAt || order.creatédAt);
     article.dataset.viewerRole = professionalView ? 'professional' : 'client';
     article.dataset.peerRole = peerRole;
     article.dataset.peerRoleLabel = peerRoleLabel;
-    article.dataset.clientName = order.clientName || 'Cliente Doke';
-    article.dataset.professionalName = order.providerName || order.provider || 'Profissional Doke';
+    article.dataset.clientName = order.clientName || 'Cliente Kontrat';
+    article.dataset.professionalName = order.providerName || order.provider || 'Profissional Kontrat';
     article.dataset.attachments = attachments;
+    article.dataset.pathStep = String(pathStep);
+    article.dataset.pathLabels = PATH_STEPS.join('|');
     article.tabIndex = 0;
     article.innerHTML = `
       <button class="order-card__select doke-selection-check" type="button" aria-label="Selecionar pedido" aria-pressed="false"><span></span></button>
@@ -486,64 +714,43 @@
           <span class="order-card__status-dot ${dotClass}"></span>
           <span class="order-card__status-text">${statusLabel}</span>
         </div>
-        <span class="order-card__time">${createdLabel}</span>
         <span class="order-card__smart-badge doke-badge">${cardBadge}</span>
       </div>
       <div class="order-card__body">
         <div class="order-card__service">
           ${serviceImage ? `<a class="order-card__service-media" href="${escapeHtml(serviceHref || '#')}" ${serviceHref ? '' : 'aria-disabled="true"'}><img src="${escapeHtml(serviceImage)}" alt="Imagem de ${title}"></a>` : `<span class="order-card__service-media order-card__service-media--empty" aria-hidden="true">${initials}</span>`}
           <div class="order-card__service-copy">
-            <span class="order-card__category">${serviceCategory}</span>
-            <h2>${title}</h2>
-            <div class="order-card__facts" aria-label="Resumo do pedido">
-              <span>${serviceSchedule}</span>
-              ${attachmentsCount ? `<span>${attachmentsCount} ${attachmentsCount === 1 ? 'anexo' : 'anexos'}</span>` : ''}
-            </div>
+            <h2><button class="order-card__title" type="button" data-order-open="details">${title}</button></h2>
+            ${cardValue ? `<p class="order-card__value">${cardValue}</p>` : ''}
+            ${showSchedule ? `<div class="order-card__facts" aria-label="Resumo do pedido"><span data-order-schedule-authority="${escapeHtml(schedulePresentation.authority)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4m10-4v4M3 10h18"></path></svg>${serviceSchedule}</span></div>` : ''}
           </div>
         </div>
-        <div class="order-card__identity">
-          <span class="order-card__avatar doke-avatar">${initials}</span>
-          <span class="order-card__identity-copy">
-            <p class="order-card__subtitle"><strong>${provider}</strong></p>
-            <span class="order-card__location">${location}</span>
-          </span>
-        </div>
-        ${disputePresentation ? `
-        <div class="order-card__dispute-note" data-order-dispute-state="${escapeHtml(disputePresentation.state)}">
-          <strong>${escapeHtml(disputePresentation.title)}</strong>
-          <span>${escapeHtml(disputePresentation.text)}</span>
-        </div>` : ``}
+          <div class="order-card__identity">
+            <span class="order-card__avatar doke-avatar">${avatarContent}</span>
+            <span class="order-card__identity-copy">
+              <p class="order-card__subtitle"><strong>${provider}</strong></p>
+              ${location ? `<span class="order-card__location">${location}</span>` : ''}
+            </span>
+          </div>
       </div>
-      <div class="order-card__actions${reportProblemAllowed ? ' order-card__actions--preferred' : ''}">
-        ${disputePresentation ? `
-        <button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-open="details"><span>Ver detalhes</span></button>
-        <button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-open="chat"><span>Conversa</span></button>
-        ` : canAcceptOrder || canDeclineOrder ? `
-        ${canAcceptOrder ? `<button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-accept="${id}"><span>Aceitar pedido</span></button>` : ``}
-        ${canDeclineOrder ? `<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-decline="${id}"><span>Recusar</span></button>` : ``}
-        ` : canApproveProposal || canRejectProposal ? `
-        ${canApproveProposal ? `<button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-approve-proposal="${id}"><span>Aprovar proposta</span></button>` : ``}
-        ${canRejectProposal ? `<button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-reject-proposal="${id}"><span>Recusar proposta</span></button>` : ``}
-        ` : `
-        <button class="order-card__button order-card__button--primary doke-btn doke-btn--primary" type="button" data-order-open="details"><span>Ver detalhes</span></button>
-        <button class="order-card__button order-card__button--secondary doke-btn doke-btn--ghost" type="button" data-order-open="chat"><span>${escapeHtml(getPrimaryActionLabel(order, professionalView))}</span></button>
-        `}
-      </div>
-      ${(walletTransaction && walletTransaction.id) || canCancelBeforePayment ? `
+      ${nextStep ? `<p class="order-card__note">${nextStep}</p>` : ''}
+      ${order.refusalReason ? `<p class="order-card__note">Motivo da recusa: ${escapeHtml(order.refusalReason)}</p>` : ``}
+      <div class="order-card__actions">${actions}</div>
+      ${(walletTransaction && walletTransaction.id) || canCancelBeforePayment || canRemoveFromList ? `
       <div class="order-card__support-actions" aria-label="Ações secundárias do pedido">
         ${canCancelBeforePayment ? `<button class="order-card__support-action order-card__support-action--warning" type="button" data-order-cancel-before-payment="${id}">
-          <span class="order-card__support-icon" aria-hidden="true">×</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m9 9 6 6M15 9l-6 6"></path></svg>
           <span>Cancelar pedido</span>
         </button>` : ``}
-        ${reportProblemAllowed && !disputePresentation ? `<button class="order-card__support-action order-card__support-action--warning" type="button" data-order-report-issue="${id}" data-order-transaction="${escapeHtml(walletTransaction.id || '')}">
-          <span class="order-card__support-icon" aria-hidden="true">!</span>
-          <span>Relatar problema</span>
+        ${canRemoveFromList ? `<button class="order-card__support-action order-card__support-action--warning" type="button" data-order-remove="${id}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12"></path></svg>
+          <span>Remover da minha lista</span>
         </button>` : ``}
         ${walletTransaction && walletTransaction.id ? `<a class="order-card__support-action" href="${escapeHtml(getReceiptUrl(walletTransaction))}" data-order-receipt>
-          <span class="order-card__support-icon" aria-hidden="true">${CARD_ICONS.receipt}</span>
+          ${CARD_ICONS.receipt}
           <span>Comprovante</span>
         </a>
-        <button class="order-card__support-more doke-more-button" type="button" aria-label="Mais opções do pedido"><span aria-hidden="true">•••</span></button>` : ``}
+` : ``}
       </div>` : ``}
 `;
 
@@ -558,17 +765,52 @@
     return article;
   }
 
+  function presentationAuthority(user) {
+    var service = Doke.services && Doke.services.orders;
+    var status = service && typeof service.getOrdersProviderStatus === 'function' ? service.getOrdersProviderStatus() : {};
+    return JSON.stringify([user && user.id || '', user && user.role || '', status.activeProvider || '']);
+  }
+
+  function lockOrders() {
+    accessGranted = false;
+    renderVersion++;
+    if (document.body?.dataset.page !== 'pedidos' || !renderedAuthority || renderedAuthority === presentationAuthority(getCurrentUser())) return;
+    renderedAuthority = '';
+    loadedOrders = [];
+    pendingStatus.clear();
+    var list = document.querySelector('.orders-list');
+    if (list) {
+      list.querySelectorAll('.order-card[data-id]').forEach(function (card) { card.remove(); });
+      delete list.dataset.localOrdersRendered;
+      delete list.dataset.localOrdersSignature;
+    }
+    var ns = window.DokeOrders;
+    if (ns && ns.details && typeof ns.details.dismissPage === 'function') ns.details.dismissPage();
+    document.querySelectorAll('[data-orders-detail-layer]').forEach(function (layer) { layer.remove(); });
+    if (ns && ns.state && typeof ns.state.setOrders === 'function') ns.state.setOrders([]);
+    document.dispatchEvent(new CustomEvent('doke:orders-authority-reset'));
+  }
+
   function renderOrders(list, orders, user, options) {
     options = options || {};
-    orders = Array.isArray(orders) ? orders : [];
+    loadedOrders = Array.isArray(orders) ? orders : [];
+    orders = loadedOrders.map(function (order) {
+      return order && pendingStatus.has(String(order.id))
+        ? withStatus(order, pendingStatus.get(String(order.id)))
+        : order;
+    });
     var signature = [
       user && user.id || 'guest',
       user && user.role || 'guest',
       orders.map(function (order) {
         return [
           order && order.id,
+          order && order.remoteId,
           order && order.status,
           order && order.updatedAt,
+          order && order.scheduleReservationId,
+          order && order.scheduledAt,
+          order && order.scheduleAuthority,
           order && order.disputeStatus,
           order && order.disputeResponseText,
           (() => { var d = getWalletDisputeForOrder(order); return d && (d.status + ':' + d.updatedAt + ':' + (d.responseAt || '')); })(),
@@ -586,9 +828,17 @@
 
     orders.slice().reverse().forEach(function (order) {
       if (!order || !order.id) return;
-      list.insertBefore(createOrderCard(order), list.firstElementChild);
+      var card = createOrderCard(order);
+      if (pendingStatus.has(String(order.id))) {
+        // The server has not confirmed yet, so no further command is offered.
+        card.setAttribute('aria-busy', 'true');
+        card.querySelectorAll('button').forEach(function (button) { button.disabled = true; });
+      }
+      list.insertBefore(card, list.firstElementChild);
     });
 
+    loadServerDisputes(list, user);
+    renderedAuthority = presentationAuthority(user);
     list.dataset.localOrdersRendered = 'true';
     list.dataset.localOrdersSignature = signature;
     document.dispatchEvent(new CustomEvent('doke:orders-list-hydrated', {
@@ -607,14 +857,27 @@
     if (!list) return Promise.resolve([]);
     var user = getCurrentUser();
     if (!accessGranted || !user || !user.id) return Promise.resolve([]);
+    var version = ++renderVersion;
+    var authority = presentationAuthority(user);
+    var isCurrent = function () {
+      return version === renderVersion && list.isConnected && accessGranted && presentationAuthority(getCurrentUser()) === authority;
+    };
     var experience = window.DokeOrders && window.DokeOrders.experience;
+
+    if (options.background) {
+      return Doke.services.orders.listForCurrentUser({ fresh: true }).then(function (orders) {
+        if (isCurrent()) renderOrders(list, orders, user);
+      });
+    }
 
     if (experience && typeof experience.load === 'function') {
       return experience.load({ force: options.force === true }).then(function (result) {
         var orders = Array.isArray(result && result.data) ? result.data : [];
+        if (!isCurrent()) return [];
         renderOrders(list, orders, user, options);
         return orders;
       }).catch(function (error) {
+        if (!isCurrent()) return [];
         document.dispatchEvent(new CustomEvent('doke:orders-list-error', {
           detail: { error: error && error.message ? error.message : String(error) }
         }));
@@ -623,79 +886,64 @@
       });
     }
 
-    var repository = Doke.repositories && Doke.repositories.orders;
-    if (!repository || typeof repository.listLocal !== 'function') {
+    var service = Doke.services && Doke.services.orders;
+    if (!service || typeof service.listForCurrentUser !== 'function') {
       renderOrders(list, [], user, { force: true });
       return Promise.resolve([]);
     }
-    var orders = repository.listLocal({ currentUser: true });
-    renderOrders(list, orders, user, options);
-    return Promise.resolve(orders);
-  }
-
-
-  function showIssueFeedback(orderId, result) {
-    var targetUrl = 'mensagens.html?order=' + encodeURIComponent(orderId || '');
-    if (Doke.operationalEventToast && typeof Doke.operationalEventToast.notify === 'function') {
-      Doke.operationalEventToast.notify({
-        category: 'orders',
-        type: 'order_dispute_opened',
-        title: 'Relato enviado',
-        body: 'O pedido entrou em contestação e o repasse ficará pausado até a análise.',
-        targetUrl: targetUrl,
-        actionLabel: 'Abrir conversa',
-        orderId: orderId || '',
-        conversationId: result && result.dispute && result.dispute.conversationId || '',
-        eventKey: ['issue_report_feedback', orderId || '', Date.now().toString(36)].join(':')
-      });
-      return;
-    }
-    window.DokeDialog.alert('Relato enviado. O pedido entrou em contestação.');
-  }
-
-  function requestIssueReport(orderId, trigger) {
-    var card = trigger && trigger.closest ? trigger.closest('.order-card') : null;
-    var orderTitle = card && card.querySelector ? card.querySelector('.order-card__body h2')?.textContent : '';
-    if (window.DokeIssueReportDialog && typeof window.DokeIssueReportDialog.request === 'function') {
-      return window.DokeIssueReportDialog.request({
-        trigger: trigger,
-        orderTitle: orderTitle,
-        title: 'Relatar problema',
-        text: 'Conte o que aconteceu. O repasse ficará pausado enquanto o pedido é analisado.',
-        submitLabel: 'Enviar relato'
-      });
-    }
-    window.DokeDialog.alert('Não foi possível abrir o relato. Recarregue a página e tente novamente.');
-    return Promise.resolve(null);
-  }
-
-  function submitIssueReport(orderId, transactionId, report, trigger) {
-    var wallet = Doke.services && Doke.services.wallet;
-    if (!wallet || typeof wallet.openDispute !== 'function') return Promise.reject(new Error('Contestação indisponível.'));
-    var user = getCurrentUser() || {};
-    return wallet.openDispute({
-      orderId: orderId,
-      transactionId: transactionId || '',
-      reason: report.reason,
-      reasonCode: report.reasonCode,
-      openedBy: 'client',
-      clientId: user.id || ''
+    var snapshot = list.dataset.localOrdersRendered === 'true' ? [] : readSnapshot(authority);
+    if (snapshot.length) renderOrders(list, snapshot, user, { force: true });
+    var request = service.listForCurrentUser({ fresh: options.force === true }).then(function (orders) {
+      if (!isCurrent()) return [];
+      writeSnapshot(authority, orders);
+      renderOrders(list, orders, user, options);
+      return orders;
+    }).catch(function (error) {
+      if (!isCurrent()) return [];
+      writeSnapshot(authority, []);
+      document.dispatchEvent(new CustomEvent('doke:orders-list-error', {
+        detail: { error: error && error.message ? error.message : String(error) }
+      }));
+      renderOrders(list, [], user, { force: true });
+      return [];
     });
+    return snapshot.length ? Promise.resolve(snapshot) : request;
   }
 
-  function requestDeclineReason(orderId, trigger, options) {
-    options = options || {};
-    var card = trigger && trigger.closest ? trigger.closest('.order-card') : null;
-    var orderTitle = card && card.querySelector ? card.querySelector('.order-card__body h2')?.textContent : '';
-    if (window.DokeDeclineReasonDialog && typeof window.DokeDeclineReasonDialog.request === 'function') {
-      return window.DokeDeclineReasonDialog.request({
-        trigger: trigger,
-        orderTitle: orderTitle,
-        title: options.title || 'Recusar pedido',
-        text: options.text || 'Explique ao cliente por que este pedido não poderá ser atendido.'
+  // The status text and next steps are stored on the order, so changing only
+  // the status would leave the card showing the previous situation.
+  function withStatus(order, status) {
+    var machine = Doke.services && Doke.services.orders && Doke.services.orders.stateMachine;
+    var meta = machine && machine.getStatusMeta(status) || {};
+    return Object.assign({}, order, { status: status, statusLabel: meta.label, detailFlow: meta.flow, smartBadge: '' });
+  }
+
+  function repaintLoadedOrders() {
+    var list = document.querySelector('.orders-list');
+    var user = getCurrentUser();
+    if (list && accessGranted && user) renderOrders(list, loadedOrders, user, { force: true });
+  }
+
+  function showPendingStatus(orderId, status) {
+    pendingStatus.set(String(orderId), status);
+    repaintLoadedOrders();
+  }
+
+  function settlePendingStatus(orderId, confirmedStatus) {
+    pendingStatus.delete(String(orderId));
+    if (confirmedStatus) {
+      loadedOrders = loadedOrders.map(function (order) {
+        return order && String(order.id) === String(orderId) ? withStatus(order, confirmedStatus) : order;
       });
+      writeSnapshot(presentationAuthority(getCurrentUser()), loadedOrders);
     }
-    window.DokeDialog.alert('Não foi possível abrir o modal de justificativa. Recarregue a página e tente novamente.');
+    repaintLoadedOrders();
+  }
+
+
+  function requestDeclineReason(kind) {
+    if (window.DokeDeclineReasonDialog) return window.DokeDeclineReasonDialog.request({ kind: kind });
+    window.DokeDialog.alert('Não foi possível abrir a justificativa. Recarregue a página e tente novamente.');
     return Promise.resolve(null);
   }
 
@@ -753,10 +1001,7 @@
         window.DokeDialog.alert('Este pedido já não pode ser cancelado por este fluxo.');
         return null;
       }
-      return requestDeclineReason(orderId, cancelButton, {
-        title: 'Cancelar pedido',
-        text: 'Explique por que o pedido será encerrado antes da confirmação do pagamento.'
-      });
+      return requestDeclineReason('cancel');
     }).then(function (reason) {
       if (!reason || !reason.trim()) return null;
       cancelButton.disabled = true;
@@ -772,35 +1017,47 @@
     });
   });
 
+  function removeOrdersFromList(orderIds) {
+    var service = Doke.services && Doke.services.orders;
+    if (!orderIds.length || !service || !service.removeFromList) return;
+    window.DokeDialog.confirm(
+      'Some só para você. A outra pessoa continua vendo e o registro fica guardado.',
+      { title: 'Remover da minha lista?', confirmText: 'Remover', danger: true }
+    ).then(function (confirmed) {
+      if (!confirmed) return null;
+      return Promise.all(orderIds.map(function (id) { return service.removeFromList(id); })).then(function () {
+        scheduleRender({ force: true });
+      });
+    }).catch(function () {
+      window.DokeDialog.alert('Não foi possível remover. Tente de novo.');
+    });
+  }
+
   document.addEventListener('click', function (event) {
-    var reportButton = event.target && event.target.closest && event.target.closest('[data-order-report-issue]');
-    if (!reportButton) return;
-
-    var orderId = reportButton.dataset.orderReportIssue || '';
-    var transactionId = reportButton.dataset.orderTransaction || reportButton.closest('.order-card')?.dataset.walletTransactionId || '';
-    if (!orderId) return;
-
+    var removeButton = event.target && event.target.closest && event.target.closest('[data-order-remove]');
+    if (!removeButton) return;
     event.preventDefault();
     event.stopPropagation();
     closeOrderActionMenus();
+    removeOrdersFromList([removeButton.dataset.orderRemove]);
+  });
 
-    requestIssueReport(orderId, reportButton).then(function (report) {
-      if (!report) return;
-      reportButton.disabled = true;
-      reportButton.textContent = 'Enviando...';
-      submitIssueReport(orderId, transactionId, report, reportButton).then(function (result) {
-        showIssueFeedback(orderId, result);
-        scheduleRender({ force: true });
-      }).catch(function (error) {
-        window.DokeDialog.alert(error && error.message ? error.message : 'Não foi possível enviar o relato.');
-      }).finally(function () {
-        reportButton.disabled = false;
-        reportButton.textContent = 'Relatar problema';
-      });
-    });
+  // Na seleção, o botão só libera quando todos os marcados estão cancelados.
+  document.addEventListener('click', function (event) {
+    var bulk = event.target && event.target.closest && event.target.closest('[data-orders-remove-selected]');
+    if (!bulk || bulk.disabled) return;
+    event.preventDefault();
+    removeOrdersFromList(Array.prototype.map.call(
+      document.querySelectorAll('.orders-list .order-card.is-selected'),
+      function (card) { return card.querySelector('[data-order-remove]'); }
+    ).filter(Boolean).map(function (button) { return button.dataset.orderRemove; }));
   });
 
   function getOrderForTransition(orderId) {
+    // The card on screen already carries the order; the server validates the
+    // transition again, so reading it first would only delay the click.
+    var shown = loadedOrders.find(function (item) { return String(item && item.id || '') === String(orderId || ''); });
+    if (shown) return Promise.resolve(shown);
     var service = Doke.services && Doke.services.orders;
     if (service && typeof service.getById === 'function') return service.getById(orderId);
     var repository = Doke.repositories && Doke.repositories.orders;
@@ -813,12 +1070,107 @@
     return Promise.resolve(null);
   }
 
-  document.addEventListener('click', function (event) {
-    var approveButton = event.target && event.target.closest && event.target.closest('[data-order-approve-proposal]');
-    var rejectButton = event.target && event.target.closest && event.target.closest('[data-order-reject-proposal]');
-    if (!approveButton && !rejectButton) return;
+  function chatPaths(orderId) {
+    var openChat = function () { window.DokeNavigate?.('mensagens.html?order=' + encodeURIComponent(orderId)); };
+    return {
+      talk: openChat,
+      adjust: function () {
+        window.sessionStorage.setItem('kontrat:pedir-ajuste', String(orderId));
+        openChat();
+      }
+    };
+  }
 
-    var orderId = approveButton ? approveButton.dataset.orderApproveProposal : rejectButton.dataset.orderRejectProposal;
+  // O profissional pede ajuda por um chamado de suporte: não mexe no pagamento nem abre contestação.
+  function requestProfessionalHelp(orderId, trigger) {
+    var order = getOrderForTransition(orderId);
+    var orderTitle = String(order?.serviceTitle || order?.title || '').trim();
+    var ticket = null;
+    window.DokeIssueReportDialog?.request({
+      trigger: trigger,
+      role: 'professional',
+      orderTitle: orderTitle,
+      title: 'Pedir ajuda à Kontrat',
+      text: 'Conte o que aconteceu. A resposta chega na página de Ajuda. O pagamento não muda.',
+      submitLabel: 'Pedir ajuda',
+      paths: chatPaths(orderId),
+      onSubmit: async function (report) {
+        ticket = await Doke.services.support.createTicket({
+          category: 'orders',
+          subject: ('Ajuda ao profissional: ' + (orderTitle || 'pedido')).slice(0, 120),
+          message: report.reason + '\n\nPedido: ' + orderId
+        });
+      }
+    }).then(function (report) {
+      if (report) window.DokeDialog.alert('Pedido de ajuda enviado. Protocolo ' + ticket.protocol + '. Acompanhe a resposta em Ajuda.');
+    });
+  }
+
+  document.addEventListener('click', function (event) {
+    var rejectButton = event.target && event.target.closest && event.target.closest('[data-order-reject-proposal]');
+    var completeButton = event.target && event.target.closest && event.target.closest('[data-order-complete]');
+    var reviewButton = event.target && event.target.closest && event.target.closest('[data-order-review]');
+    var problemButton = event.target && event.target.closest && event.target.closest('[data-order-problem]');
+    var helpButton = event.target && event.target.closest && event.target.closest('[data-order-help]');
+    if (helpButton) {
+      event.preventDefault();
+      event.stopPropagation();
+      requestProfessionalHelp(helpButton.dataset.orderHelp, helpButton);
+      return;
+    }
+    if (problemButton) {
+      event.preventDefault();
+      event.stopPropagation();
+      var problemId = problemButton.dataset.orderProblem;
+      window.DokeIssueReportDialog?.request({
+        trigger: problemButton,
+        beforeCompletion: true,
+        title: 'Pedir ajuda à Kontrat',
+        submitLabel: 'Pedir ajuda',
+        paths: chatPaths(problemId),
+        onSubmit: function (report) {
+          return Doke.services.wallet.openDispute({ orderId: problemId, reason: report.reason, reasonCode: report.reasonCode });
+        }
+      }).then(function (report) { if (report) scheduleRender({ force: true }); });
+      return;
+    }
+    if (reviewButton) {
+      event.preventDefault();
+      event.stopPropagation();
+      var reviewId = reviewButton.dataset.orderReview;
+      var reviewOrder = getOrderForTransition(reviewId);
+      var reviewDispute = reviewOrder && getOrderDisputePresentation(getWalletDisputeForOrder(reviewOrder), reviewOrder);
+      window.DokeReview.ask(reviewId, { administrative: ['resolvida', 'reembolsado'].includes(reviewDispute?.state) }).then(function (sent) {
+        if (!sent) return;
+        reviewRatings.set(reviewId, sent.rating);
+        scheduleRender({ force: true });
+      }).catch(function (error) {
+        console.warn('[DokePedidos:review]', error);
+        window.DokeDialog.alert('Não foi possível enviar a avaliação. Tente novamente.');
+      });
+      return;
+    }
+    if (completeButton) {
+      event.preventDefault();
+      event.stopPropagation();
+      var completeId = completeButton.dataset.orderComplete;
+      window.DokeChatDialog.confirm({ title: 'Marcar como concluído', text: 'O cliente vai conferir o serviço e aprovar para liberar o pagamento.', confirmText: 'Marcar como concluído' }).then(function (confirmed) {
+        if (!confirmed) return null;
+        completeButton.disabled = true;
+        return Doke.financeRepository.requestOrderCompletion(completeId).then(function () {
+          completionStates.delete(completeId);
+          scheduleRender({ force: true });
+        });
+      }).catch(function (error) {
+        console.warn('[DokePedidos:complete]', error);
+        completeButton.disabled = false;
+        window.DokeDialog.alert('Não foi possível marcar como concluído. Recarregue a página e confira se há cobrança em aberto.');
+      });
+      return;
+    }
+    if (!rejectButton) return;
+
+    var orderId = rejectButton.dataset.orderRejectProposal;
     var ordersService = Doke.services && Doke.services.orders;
     if (!orderId || !ordersService) return;
 
@@ -826,34 +1178,14 @@
     event.stopPropagation();
 
     getOrderForTransition(orderId).then(function (order) {
-      var targetStatus = approveButton ? 'in_progress' : 'cancelled';
-      if (!order || !canTransitionOrder(order, targetStatus)) {
+      if (!order || !canTransitionOrder(order, 'cancelled')) {
         scheduleRender({ force: true });
         window.DokeDialog.alert('Esta proposta já não pode ser alterada.');
         return;
       }
 
-      if (approveButton) {
-        if (typeof ordersService.approveProposal !== 'function') throw new Error('Aprovação de proposta indisponível.');
-        var approveLabel = approveButton.querySelector('span') || approveButton;
-        approveButton.disabled = true;
-        approveButton.setAttribute('aria-disabled', 'true');
-        approveLabel.textContent = 'Aprovando...';
-        return ordersService.approveProposal(orderId, { approvalSource: 'orders-list' }).then(function () {
-          scheduleRender({ force: true });
-        }).catch(function (error) {
-          approveButton.disabled = false;
-          approveButton.removeAttribute('aria-disabled');
-          approveLabel.textContent = 'Aprovar proposta';
-          window.DokeDialog.alert(error && error.message ? error.message : 'Não foi possível aprovar a proposta.');
-        });
-      }
-
       if (typeof ordersService.rejectProposal !== 'function') throw new Error('Recusa de proposta indisponível.');
-      return requestDeclineReason(orderId, rejectButton, {
-        title: 'Recusar proposta',
-        text: 'Explique ao profissional por que a proposta não será aprovada.'
-      }).then(function (reason) {
+      return requestDeclineReason('reject').then(function (reason) {
         if (!reason || !reason.trim()) return;
         return getOrderForTransition(orderId).then(function (currentOrder) {
           if (!currentOrder || !canTransitionOrder(currentOrder, 'cancelled')) {
@@ -865,12 +1197,15 @@
           rejectButton.disabled = true;
           rejectButton.setAttribute('aria-disabled', 'true');
           rejectLabel.textContent = 'Recusando...';
-          return ordersService.rejectProposal(orderId, reason.trim(), { rejectionSource: 'orders-list' }).then(function () {
+          return ordersService.rejectProposal(orderId, reason.trim(), {
+            rejectionSource: 'orders-list',
+            budgetId: rejectButton.closest('.order-card')?.dataset.proposalBudgetId
+          }).then(function () {
             scheduleRender({ force: true });
           }).catch(function (error) {
             rejectButton.disabled = false;
             rejectButton.removeAttribute('aria-disabled');
-            rejectLabel.textContent = 'Recusar proposta';
+            rejectLabel.textContent = 'Recusar';
             window.DokeDialog.alert(error && error.message ? error.message : 'Não foi possível recusar a proposta.');
           });
         });
@@ -900,32 +1235,44 @@
         return;
       }
 
-      if (acceptButton) {
-        var acceptLabel = acceptButton.querySelector('span') || acceptButton;
-        acceptButton.disabled = true;
-        acceptButton.setAttribute('aria-disabled', 'true');
-        acceptLabel.textContent = 'Aceitando...';
-        var acceptExperience = window.DokeOrders && window.DokeOrders.experience;
-        var acceptTask = acceptExperience && typeof acceptExperience.mutateStatus === 'function'
-          ? acceptExperience.mutateStatus({ orderId: orderId, action: 'accept', card: acceptButton.closest('.order-card') })
-          : Doke.services.orders.accept(orderId);
+      if (pendingStatus.has(String(orderId))) return;
 
-        acceptTask.then(function () {
+      if (acceptButton) {
+        var commandScope = String(getCurrentUser()?.id || '') + ':' + orderId;
+        if (!acceptCommandKeys.has(commandScope)) {
+          acceptCommandKeys.set(commandScope, 'order-accept:' + (window.crypto?.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)));
+        }
+        var acceptOptions = { idempotencyKey: acceptCommandKeys.get(commandScope) };
+        var acceptAuthority = presentationAuthority(getCurrentUser());
+        var acceptExperience = window.DokeOrders && window.DokeOrders.experience;
+        showPendingStatus(orderId, 'accepted');
+        var acceptTask = acceptExperience && typeof acceptExperience.mutateStatus === 'function'
+          ? acceptExperience.mutateStatus({ orderId: orderId, action: 'accept', args: [acceptOptions], card: acceptButton.closest('.order-card') })
+          : Doke.services.orders.accept(orderId, acceptOptions);
+
+        acceptTask.then(function (saved) {
+          if (acceptAuthority !== presentationAuthority(getCurrentUser())) return;
+          settlePendingStatus(orderId, 'accepted');
           scheduleRender({ force: true });
-          var target = 'mensagens.html?order=' + encodeURIComponent(orderId);
+          var target = window.DokeOrders.data.getMessagesHref(saved && saved.id ? saved : order);
           var navigate = Doke.navigation && Doke.navigation.go || window.DokeNavigate;
           if (typeof navigate === 'function') navigate(target, { source: 'orders-open-conversation' });
           else window.location.assign(target);
         }).catch(function (error) {
-          acceptButton.disabled = false;
-          acceptButton.removeAttribute('aria-disabled');
-          acceptLabel.textContent = 'Aceitar pedido';
+          if (acceptAuthority !== presentationAuthority(getCurrentUser())) return;
+          if (error && error.code === 'DOKE_ORDER_ACCEPTED_CONVERSATION_PENDING') {
+            settlePendingStatus(orderId, 'accepted');
+            scheduleRender({ force: true });
+            window.DokeDialog.alert(error.message);
+            return;
+          }
+          settlePendingStatus(orderId, '');
           window.DokeDialog.alert(error && error.message ? error.message : 'Não foi possível aceitar o pedido.');
         });
         return;
       }
 
-      requestDeclineReason(orderId, declineButton).then(function (reason) {
+      requestDeclineReason('decline').then(function (reason) {
         if (!reason || !reason.trim()) return;
         return getOrderForTransition(orderId).then(function (currentOrder) {
           if (!currentOrder || !canTransitionOrder(currentOrder, 'cancelled')) {
@@ -934,21 +1281,17 @@
             return;
           }
 
-          var declineLabel = declineButton.querySelector('span') || declineButton;
-          declineButton.disabled = true;
-          declineButton.setAttribute('aria-disabled', 'true');
-          declineLabel.textContent = 'Recusando...';
           var declineExperience = window.DokeOrders && window.DokeOrders.experience;
+          showPendingStatus(orderId, 'cancelled');
           var declineTask = declineExperience && typeof declineExperience.mutateStatus === 'function'
             ? declineExperience.mutateStatus({ orderId: orderId, action: 'decline', args: [reason.trim()], card: declineButton.closest('.order-card') })
             : Doke.services.orders.decline(orderId, reason.trim());
 
           return declineTask.then(function () {
+            settlePendingStatus(orderId, 'cancelled');
             scheduleRender({ force: true });
           }).catch(function (error) {
-            declineButton.disabled = false;
-            declineButton.removeAttribute('aria-disabled');
-            declineLabel.textContent = 'Recusar';
+            settlePendingStatus(orderId, '');
             window.DokeDialog.alert(error && error.message ? error.message : 'Não foi possível recusar o pedido.');
           });
         });
@@ -969,9 +1312,20 @@
     if (options.accessGranted === true) accessGranted = true;
     return render(Object.assign({ force: true }, options));
   };
-  window.DokeLockLocalOrders = function DokeLockLocalOrders() {
-    accessGranted = false;
-  };
+  window.DokeLockLocalOrders = lockOrders;
+
+  var orderPollBusy = false;
+  function pollActiveOrders() {
+    if (orderPollBusy || !accessGranted || document.body?.dataset.page !== 'pedidos') return;
+    if (!Doke.services?.orders?.getOrdersProviderStatus?.()?.ordersApiActive) return;
+    if (!loadedOrders.some(function (order) { return ['in_progress', 'disputed'].includes(order.status); })) return;
+    orderPollBusy = true;
+    render({ background: true }).catch(function () {
+      // Keep the last confirmed list during a temporary connection loss.
+    }).finally(function () { orderPollBusy = false; });
+  }
+  window.setInterval(pollActiveOrders, 8000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) pollActiveOrders(); });
 
   document.addEventListener('doke:route-ready', function () {
     if (accessGranted) scheduleRender({ force: true });
@@ -980,12 +1334,15 @@
     if (accessGranted) scheduleRender({ force: true });
   });
   document.addEventListener('doke:auth-session-change', function () {
-    accessGranted = false;
+    if (!getCurrentUser()) writeSnapshot('', []);
+    lockOrders();
   });
   document.addEventListener('doke:route-leaving', function (event) {
     if (event.detail && event.detail.from === '/pedidos.html') accessGranted = false;
   });
   document.addEventListener('doke:order-created', function () { scheduleRender({ force: true }); });
+  document.addEventListener('kontrat:order-visit-changed', function () { scheduleRender({ force: true }); });
+  document.addEventListener('kontrat:order-showcase-changed', function () { scheduleRender({ force: true }); });
   document.addEventListener('doke:order-status-changed', function () { scheduleRender({ force: true }); });
   document.addEventListener('doke:orders-experience-updated', function () { scheduleRender(); });
   document.addEventListener('doke:wallet-receivable-created', function () { scheduleRender({ force: true }); });

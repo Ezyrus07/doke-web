@@ -5,7 +5,7 @@
 
   var Doke = window.Doke || (window.Doke = {});
   var ADMIN_ROLES = ['admin', 'support'];
-  var ACTIVE_DISPUTE_STATUSES = ['contestacao_aberta', 'em_analise'];
+  var ACTIVE_DISPUTE_STATUSES = ['open', 'responded', 'under_review', 'contestacao_aberta', 'em_analise'];
   var root = document.querySelector('[data-admin-root]');
   var locked = document.querySelector('[data-admin-locked]');
   var dashboard = document.querySelector('[data-admin-dashboard]');
@@ -31,6 +31,8 @@
   var searchQuery = '';
   var toastTimer = null;
   var loadPromise = null;
+  var disputePollBusy = false;
+  var disputeSignature = '';
   var accessPending = document.querySelector('[data-admin-access-pending]');
   var accessPendingTitle = document.querySelector('[data-admin-access-pending-title]');
   var accessPendingMessage = document.querySelector('[data-admin-access-pending-message]');
@@ -81,6 +83,10 @@
     accessErrorMessage = document.querySelector('[data-admin-access-error-message]');
   }
 
+  function onAdminResize() {
+    showAdminView();
+  }
+
   function setAccessSurface(state, detail) {
     var next = String(state || 'guard-pending');
     var busy = ['guard-pending', 'loading', 'redirecting'].indexOf(next) >= 0;
@@ -93,6 +99,10 @@
     if (accessPendingTitle) accessPendingTitle.textContent = next === 'loading' ? 'Preparando o painel administrativo' : next === 'redirecting' ? 'Redirecionando com segurança' : 'Validando acesso administrativo';
     if (accessPendingMessage) accessPendingMessage.textContent = next === 'loading' ? 'Acesso confirmado. Carregando os dados operacionais.' : next === 'redirecting' ? 'Sua conta não possui acesso a esta área.' : 'Confirmando sua sessão e permissões de suporte.';
     if (dashboard) dashboard.hidden = next !== 'ready';
+    if (next === 'ready') {
+      showAdminView();
+      window.addEventListener('resize', onAdminResize);
+    }
     if (locked) locked.hidden = next !== 'blocked';
     if (accessError) accessError.hidden = next !== 'error';
     if (accessErrorMessage && detail && detail.message) accessErrorMessage.textContent = detail.message;
@@ -258,6 +268,15 @@
     }) || null;
   }
 
+  // A decisão vale para o pedido inteiro: proposta e cobranças extras somadas.
+  function disputeTotal(dispute, transactions) {
+    return (transactions || []).reduce(function (total, item) {
+      var sameOrder = dispute.orderId && String(item.orderId || '') === String(dispute.orderId);
+      if (!sameOrder || item.type === 'withdraw' || item.type === 'fee') return total;
+      return total + Math.abs(Number(item.grossAmount || item.netAmount || item.amount) || 0);
+    }, 0);
+  }
+
   function orderByDispute(dispute, orders) {
     return (orders || []).find(function (order) {
       return String(order.id || '') === String(dispute.orderId || '');
@@ -268,6 +287,9 @@
     var status = clean(value);
     if (status === 'em_analise') return 'Em análise';
     if (status === 'contestacao_aberta') return 'Em contestação';
+    if (status === 'open') return 'Nova contestação';
+    if (status === 'responded') return 'Resposta recebida';
+    if (status === 'released') return 'Repasse liberado';
     if (status === 'resolvida_profissional' || resolution === 'profissional') return 'Repasse liberado';
     if (status === 'resolvida_cliente' || status === 'reembolsado' || resolution === 'cliente') return 'Cliente reembolsado';
     if (status === 'held') return 'Em garantia';
@@ -284,9 +306,9 @@
 
   function statusClass(value, resolution) {
     var status = clean(value);
-    if (status === 'resolvida_profissional' || resolution === 'profissional' || status === 'available' || status === 'completed' || status === 'verified') return 'admin-status admin-status--success';
+    if (status === 'resolvida_profissional' || status === 'released' || resolution === 'profissional' || status === 'available' || status === 'completed' || status === 'verified') return 'admin-status admin-status--success';
     if (status === 'resolvida_cliente' || status === 'reembolsado' || resolution === 'cliente' || status === 'refunded' || status === 'declined' || status === 'rejected') return 'admin-status admin-status--danger';
-    if (status === 'contestacao_aberta' || status === 'em_analise' || status === 'held' || status === 'processing' || status === 'submitted' || status === 'under_review') return 'admin-status admin-status--warning';
+    if (status === 'open' || status === 'responded' || status === 'contestacao_aberta' || status === 'em_analise' || status === 'held' || status === 'processing' || status === 'submitted' || status === 'under_review') return 'admin-status admin-status--warning';
     return 'admin-status';
   }
 
@@ -297,39 +319,280 @@
 
   function setStat(name, value) {
     var node = document.querySelector('[data-admin-stat="' + name + '"]');
-    if (node) node.textContent = String(value || 0);
+    if (!node) return;
+    node.textContent = String(value || 0);
+    node.hidden = !value;
+  }
+
+
+  function showAdminView() {
+    if (window.Doke && window.Doke.ui && window.Doke.ui.adminViews) window.Doke.ui.adminViews.show();
   }
 
   function empty(label) {
-    return '<p class="admin-empty">' + escapeHtml(label) + '</p>';
+    return '<div class="doke-empty-state doke-empty-state--compact"><p>' + escapeHtml(label) + '</p></div>';
   }
 
-  function renderDispute(dispute, transaction, order) {
-    var title = clean(order && order.title) || clean(transaction && transaction.title) || 'Pedido em análise';
-    var peer = clean(order && (order.clientName || order.customerName)) || clean(dispute.clientName) || 'Cliente Doke';
-    var pro = clean(order && (order.professionalName || order.companyName)) || clean(dispute.professionalName) || 'Profissional Doke';
-    var amount = transaction ? formatCurrency(transaction.grossAmount || transaction.netAmount || transaction.amount) : '—';
-    var conversationUrl = dispute.conversationId ? 'mensagens.html?conversation=' + encodeURIComponent(dispute.conversationId) : 'mensagens.html';
-    var orderUrl = dispute.orderId ? 'pedidos.html?order=' + encodeURIComponent(dispute.orderId) : 'pedidos.html';
-    var canResolve = isActiveDispute(dispute);
-    var receipt = receiptUrl(transaction);
+  function disputeEvidenceButton(orderId, uploaderId, path, label) {
+    if (!orderId || !uploaderId || typeof path !== 'string') return '';
+    var prefix = orderId + '/' + uploaderId + '/';
+    if (!path.startsWith(prefix) || !/^[a-z0-9_-]+\.(?:jpg|jpeg|png|webp)$/i.test(path.slice(prefix.length))) return '';
+    return '<button class="doke-btn doke-btn--secondary doke-btn--sm" type="button" data-admin-dispute-evidence="' + escapeHtml(path) + '">' + escapeHtml(label) + '</button>';
+  }
+
+  async function openDisputeEvidence(button) {
+    if (!canUseAdmin()) return;
+    var finance = Doke.financeRepository;
+    if (!finance?.getOrderEvidenceUrl) {
+      showToast('Não foi possível abrir o anexo.');
+      return;
+    }
+    var preview = window.open('about:blank', '_blank');
+    if (!preview) {
+      showToast('Permita abrir uma nova aba para ver o anexo.');
+      return;
+    }
+    preview.opener = null;
+    try {
+      var url = await finance.getOrderEvidenceUrl(button.dataset.adminDisputeEvidence);
+      if (!url) throw new Error('Anexo indisponível');
+      preview.location.replace(url);
+    } catch (error) {
+      preview.close();
+      showToast('Não foi possível abrir o anexo.');
+    }
+  }
+
+  function renderDisputeHistory(dispute) {
+    var events = Array.isArray(dispute.events) ? dispute.events : [];
+    var labels = {
+      opened: 'Contestação aberta',
+      professional_responded: 'Profissional respondeu',
+      under_review: 'Em análise',
+      refunded: 'Cliente reembolsado',
+      released: 'Repasse liberado'
+    };
+    var ids = '<dl class="admin-dispute__ids">'
+      + '<div><dt>Pedido</dt><dd>' + escapeHtml(dispute.orderId || '—') + '</dd></div>'
+      + '<div><dt>Pagamento</dt><dd>' + escapeHtml(dispute.paymentId || '—') + '</dd></div>'
+      + '</dl>';
+    var history = events.length ? '<ol class="admin-dispute__history">' + events.map(function (event) {
+      var participant = event.actorId === dispute.clientId ? dispute.clientName || 'Cliente'
+        : event.actorId === dispute.professionalId ? dispute.professionalName || 'Profissional' : 'Equipe Kontrat';
+      return '<li><strong>' + escapeHtml(labels[event.type] || event.type) + '</strong> · '
+        + escapeHtml(formatDate(event.createdAt)) + (participant ? ' · ' + escapeHtml(participant) : '')
+        + (event.note ? '<p>' + escapeHtml(event.note) + '</p>' : '') + '</li>';
+    }).join('') + '</ol>' : '';
+    return '<details class="admin-dispute__more"><summary>Histórico e identificadores</summary>' + history + ids + '</details>';
+  }
+
+  function disputeContextButton(dispute, view, label) {
+    return '<button class="doke-btn doke-btn--secondary doke-btn--sm" type="button" data-admin-dispute-view="'
+      + view + '" data-dispute-id="' + escapeHtml(dispute.id) + '">' + label + '</button>';
+  }
+
+  function renderSupportSummary(tickets) {
+    if (!tickets.length) return '<p>Nenhum atendimento vinculado a esta contestação.</p>';
+    return '<ul class="admin-dispute__history">' + tickets.map(function (ticket) {
+      var label = ticket.party === 'client' ? 'Cliente' : 'Profissional';
+      return '<li><strong>' + label + '</strong> · ' + escapeHtml(window.KontratSupportTickets.mediationStatus(ticket.status) || ticket.status)
+        + '<p><button class="doke-btn doke-btn--sm doke-btn--secondary" type="button" data-admin-dispute-ticket="'
+        + escapeHtml(ticket.id) + '">Abrir atendimento · ' + label + '</button></p></li>';
+    }).join('') + '</ul>';
+  }
+
+  function renderDisputeNotes(content, caseId, notes, isCurrent) {
+    content.insertAdjacentHTML('beforeend', '<h3>Anotações internas</h3><ul class="admin-dispute__history" data-dispute-notes></ul>'
+      + '<form><label>Nova anotação interna<textarea class="doke-system-dialog__input doke-textarea" rows="3" maxlength="2000" required></textarea></label>'
+      + '<p class="doke-system-dialog__message" role="status"></p>'
+      + '<button class="doke-btn doke-btn--primary" type="submit">Registrar anotação</button></form>');
+    var list = content.querySelector('[data-dispute-notes]');
+    var form = content.querySelector('form');
+    var input = form.querySelector('textarea');
+    var feedback = form.querySelector('[role="status"]');
+    var send = form.querySelector('button');
+    var paint = function (items) {
+      list.innerHTML = items.length ? items.map(function (note) {
+        return '<li><strong>' + escapeHtml(note.author_name || 'Equipe Kontrat') + '</strong> · '
+          + escapeHtml(formatDate(note.created_at)) + '<p>' + escapeHtml(note.body) + '</p></li>';
+      }).join('') : '<li>Nenhuma anotação registrada.</li>';
+    };
+    paint(notes);
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      if (send.disabled || !input.value.trim() || !isCurrent()) return;
+      send.disabled = true;
+      try {
+        await Doke.services.support.addDisputeNote(caseId, input.value);
+        input.value = '';
+        var refreshed = await Doke.services.support.listDisputeNotes(caseId);
+        if (isCurrent()) paint(refreshed);
+      } catch (error) {
+        if (isCurrent()) feedback.textContent = error.message;
+      } finally {
+        send.disabled = false;
+      }
+    });
+  }
+
+  function renderDisputeProposals(proposals) {
+    var status = { sent: 'Enviada', accepted: 'Aprovada', declined: 'Recusada', expired: 'Expirada', superseded: 'Substituída', draft: 'Rascunho' };
+    if (!proposals?.length) return '<h3>Propostas</h3><p>Nenhuma proposta registrada.</p>';
+    return '<h3>Propostas</h3><ol class="admin-dispute__history">' + proposals.map(function (proposal) {
+      return '<li><strong>' + escapeHtml(status[proposal.status] || proposal.status) + (proposal.current ? ' · Vigente' : '')
+        + '</strong> · ' + escapeHtml(formatCurrency(proposal.amountCents / 100)) + ' · ' + escapeHtml(formatDate(proposal.createdAt))
+        + (proposal.description ? '<p>' + escapeHtml(proposal.description) + '</p>' : '')
+        + (proposal.declineReason ? '<p>Justificativa da recusa: ' + escapeHtml(proposal.declineReason) + '</p>' : '') + '</li>';
+    }).join('') + '</ol>';
+  }
+
+  function disputeParticipant(name, avatarUrl) {
+    try {
+      var url = new URL(avatarUrl, window.location.origin);
+      if (avatarUrl && ['https:', 'http:'].includes(url.protocol)) {
+        return '<img class="doke-avatar" src="' + escapeHtml(url.href) + '" width="24" height="24" alt="" loading="lazy"> ' + escapeHtml(name);
+      }
+    } catch (_) {}
+    return escapeHtml(name);
+  }
+
+  async function openDisputeSupport(button, party) {
+    if (!canDecideDispute() || button.disabled) return;
+    button.disabled = true;
+    try {
+      var ticketId = await Doke.services.support.openDisputeTicket(button.dataset.disputeId, party);
+      if (button.isConnected) await window.KontratSupportTickets.open(ticketId, { staff: true });
+    } catch (error) {
+      showToast(error.message);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function openDisputeContext(button) {
+    var view = button.dataset.adminDisputeView;
+    var allowed = view === 'support' ? canUseAdmin : canDecideDispute;
+    if (!allowed()) return;
+    var dialog = document.querySelector('[data-admin-dispute-context]');
+    var content = dialog?.querySelector('[data-admin-dispute-context-content]');
+    if (!content || dialog.open) return;
+    var actorId = getCurrentUser()?.id;
+    var titles = { order: 'Pedido da contestação', conversation: 'Conversa do pedido', receipt: 'Comprovantes do pagamento', support: 'Atendimentos da contestação' };
+    dialog.querySelector('h2').textContent = titles[view];
+    content.textContent = 'Carregando…';
+    dialog.showModal();
+    var closed = false;
+    var unsubscribe = window.DokeAuth?.service?.onAuthChange?.(function () {
+      if (dialog.open && (actorId !== getCurrentUser()?.id || !allowed())) dialog.close();
+    });
+    dialog.addEventListener('close', function () {
+      closed = true;
+      unsubscribe?.();
+      content.replaceChildren();
+      if (button.isConnected) button.focus({ preventScroll: true });
+    }, { once: true });
+    try {
+      var caseId = button.dataset.disputeId;
+      var isCurrent = function () { return !closed && dialog.open && actorId === getCurrentUser()?.id && allowed(); };
+      var result = view === 'support' ? await Promise.all([
+        Doke.services.support.listDisputeTickets(caseId), Doke.services.support.listDisputeNotes(caseId)
+      ]) : await walletService().getDisputeContext(caseId, view);
+      if (!isCurrent()) return;
+      if (view === 'support') {
+        content.innerHTML = renderSupportSummary(result[0]);
+        renderDisputeNotes(content, caseId, result[1], isCurrent);
+      } else if (view === 'order') {
+        var order = result.order;
+        content.innerHTML = '<h3>' + escapeHtml(order.title) + '</h3><p>Pedido ' + escapeHtml(order.id)
+          + '</p><p>' + escapeHtml(formatDate(order.created_at)) + '</p><p>' + escapeHtml(order.description).replace(/\r?\n/g, '<br>') + '</p>'
+          + renderDisputeProposals(result.proposals);
+      } else if (view === 'conversation') {
+        var messages = result.messages || [];
+        content.innerHTML = messages.length ? '<p>Até 50 mensagens recentes vinculadas ao pedido.</p><ol class="admin-dispute__history">'
+          + messages.map(function (message) {
+            return '<li><strong>' + escapeHtml(message.author) + '</strong> · ' + escapeHtml(formatDate(message.createdAt))
+              + '<p>' + escapeHtml(message.body || 'Mensagem sem texto').replace(/\r?\n/g, '<br>') + '</p></li>';
+          }).join('') + '</ol>' : '<p>Nenhuma mensagem disponível para este caso.</p>';
+      } else {
+        var receipts = result.receipts || [];
+        var payments = result.payments || [];
+        var documents = receipts.length ? '<ul class="admin-dispute__history">' + receipts.map(function (receipt) {
+          return '<li><strong>' + escapeHtml(receipt.code || 'Comprovante do pedido') + '</strong> · '
+            + escapeHtml(formatDate(receipt.createdAt)) + '<p>Valor registrado: ' + escapeHtml(formatCurrency(receipt.grossAmount))
+            + '</p><p>Taxa: ' + escapeHtml(formatCurrency(receipt.feeAmount)) + '</p><p>Valor líquido: '
+            + escapeHtml(formatCurrency(receipt.netAmount)) + '</p></li>';
+        }).join('') + '</ul>' : '<p>Nenhum comprovante emitido para o cliente neste pedido.</p>';
+        content.innerHTML = documents + (payments.length ? '<h3>Registros de pagamento</h3><ul class="admin-dispute__history">'
+          + payments.map(function (payment) {
+            return '<li><strong>' + escapeHtml(statusLabel(payment.status)) + '</strong> · ' + escapeHtml(formatDate(payment.created_at))
+              + '<p>Valor pago: ' + escapeHtml(formatCurrency(payment.charged_amount_cents / 100)) + '</p></li>';
+          }).join('') + '</ul>' : '');
+      }
+    } catch (_) {
+      if (!closed && dialog.open) content.textContent = 'Não foi possível carregar os dados. Feche a janela e tente novamente.';
+    }
+  }
+
+  // Histórico do profissional: reembolsos por serviço que não aconteceu (o critério é o da avaliação).
+  function missedServices(disputes, professionalId) {
+    return professionalId ? disputes.filter(function (item) {
+      return item.professionalId === professionalId && ['refunded', 'reembolsado'].indexOf(item.status) >= 0 && window.DokeReview.serviceDidNotHappen(item);
+    }).length : 0;
+  }
+
+  function renderDispute(dispute, order, total, missed) {
+    var title = clean(dispute.orderTitle) || clean(order && order.title) || clean(dispute.serviceTitle) || 'Pedido em análise';
+    var peer = clean(dispute.clientName) || clean(order && (order.clientName || order.customerName)) || 'Nome indisponível';
+    var pro = clean(dispute.professionalName) || clean(order && (order.professionalName || order.companyName)) || 'Nome indisponível';
+    var amounts = dispute.paymentSummaryCents;
+    var amount = amounts ? formatCurrency(amounts.paid / 100) : total ? formatCurrency(total) : '—';
+    var finance = amounts ? [
+      ['Taxas registradas', amounts.fees], [isActiveDispute(dispute) ? 'Repasse previsto' : 'Repasse', amounts.net],
+      [isActiveDispute(dispute) ? 'Valor reembolsável' : 'Valor reembolsado', isActiveDispute(dispute) ? amounts.refundable : amounts.refunded]
+    ].map(function (entry) {
+      return '<div><dt>' + entry[0] + '</dt><dd>' + escapeHtml(formatCurrency(entry[1] / 100)) + '</dd></div>';
+    }).join('') : '';
+    var canResolve = isActiveDispute(dispute) && canDecideDispute();
+
+    var report = clean(dispute.description);
+    if (report === clean(dispute.reasonCode)) report = '';
+    var decide = canResolve ? [
+      '<span class="admin-dispute__test">Modo de teste</span>',
+      '<button class="doke-btn doke-btn--danger doke-btn--sm" type="button" data-admin-dispute-resolve="cliente" data-dispute-id="' + escapeHtml(dispute.id) + '">Reembolsar cliente</button>',
+      '<button class="doke-btn doke-btn--primary doke-btn--sm" type="button" data-admin-dispute-resolve="profissional" data-dispute-id="' + escapeHtml(dispute.id) + '">Liberar repasse</button>'
+    ].join('') : '';
 
     return [
-      '<article class="admin-list-item" data-admin-dispute-card data-dispute-id="' + escapeHtml(dispute.id) + '">',
-        '<div class="admin-list-item__top">',
+      '<article class="admin-list-item admin-dispute" data-admin-dispute-card data-dispute-id="' + escapeHtml(dispute.id) + '">',
+        '<div class="admin-dispute__head">',
           '<div><h3 class="admin-list-item__title">' + escapeHtml(title) + '</h3><p class="admin-list-item__copy">' + escapeHtml(clean(dispute.reason) || 'Contestação financeira') + '</p></div>',
           '<span class="' + statusClass(dispute.status, dispute.resolution) + '">' + escapeHtml(statusLabel(dispute.status, dispute.resolution)) + '</span>',
         '</div>',
-        '<div class="admin-list-item__meta"><span>Cliente: <strong>' + escapeHtml(peer) + '</strong></span><span>Profissional: <strong>' + escapeHtml(pro) + '</strong></span></div>',
-        '<div class="admin-list-item__row"><span>Valor: <strong>' + escapeHtml(amount) + '</strong></span><span>Atualizado: <strong>' + escapeHtml(formatDate(dispute.updatedAt || dispute.createdAt)) + '</strong></span></div>',
-        '<p class="admin-list-item__copy">Resposta do profissional: ' + escapeHtml(clean(dispute.responseText || dispute.professionalResponse) || 'Ainda não enviada') + '</p>',
-        '<div class="admin-list-item__actions">',
-          '<a class="doke-btn doke-btn--ghost doke-btn--sm" href="' + escapeHtml(orderUrl) + '">Ver pedido</a>',
-          '<a class="doke-btn doke-btn--ghost doke-btn--sm" href="' + escapeHtml(conversationUrl) + '">Abrir conversa</a>',
-          receipt ? '<a class="doke-btn doke-btn--ghost doke-btn--sm" href="' + escapeHtml(receipt) + '">Ver comprovante</a>' : '',
-          canResolve ? '<span class="admin-support-label">Ação mock de suporte</span>' : '',
-          canResolve ? '<button class="doke-btn doke-btn--primary doke-btn--sm" type="button" data-admin-dispute-resolve="profissional" data-dispute-id="' + escapeHtml(dispute.id) + '">Liberar repasse</button>' : '',
-          canResolve ? '<button class="doke-btn doke-btn--danger doke-btn--sm" type="button" data-admin-dispute-resolve="cliente" data-dispute-id="' + escapeHtml(dispute.id) + '">Reembolsar cliente</button>' : '',
+        '<dl class="admin-dispute__facts">',
+          '<div><dt>Cliente</dt><dd>' + disputeParticipant(peer, dispute.clientAvatarUrl) + '</dd></div>',
+          '<div><dt>Profissional</dt><dd>' + disputeParticipant(pro, dispute.professionalAvatarUrl) + '</dd></div>',
+          missed ? '<div><dt>Serviços não feitos</dt><dd>' + missed + (missed === 1 ? ' reembolso' : ' reembolsos') + '</dd></div>' : '',
+          '<div><dt>' + (amounts ? 'Valor pago' : 'Valor associado') + '</dt><dd>' + escapeHtml(amount) + '</dd></div>',
+          finance,
+          '<div><dt>Atualizado</dt><dd>' + escapeHtml(formatDate(dispute.updatedAt || dispute.createdAt)) + '</dd></div>',
+        '</dl>',
+        '<div class="admin-dispute__notes">',
+          report ? '<p class="admin-dispute__note"><strong>Relato do cliente</strong>' + escapeHtml(report) + '</p>' : '',
+          '<p class="admin-dispute__note"><strong>Resposta do profissional</strong>' + escapeHtml(clean(dispute.responseText || dispute.professionalResponse) || 'Ainda não enviada') + '</p>',
+        '</div>',
+        renderDisputeHistory(dispute),
+        '<div class="admin-dispute__actions">',
+          '<div class="admin-dispute__links">',
+            canDecideDispute() ? disputeContextButton(dispute, 'order', 'Ver pedido') : '',
+            canDecideDispute() ? disputeContextButton(dispute, 'conversation', 'Abrir conversa') : '',
+            canDecideDispute() ? disputeContextButton(dispute, 'receipt', 'Ver comprovante') : '',
+            canDecideDispute() ? disputeContextButton(dispute, 'support-client', 'Contatar cliente') : '',
+            canDecideDispute() ? disputeContextButton(dispute, 'support-professional', 'Contatar profissional') : '',
+            disputeContextButton(dispute, 'support', 'Ver atendimentos'),
+            disputeEvidenceButton(dispute.orderId, dispute.clientId, dispute.metadata?.evidencePath, 'Abrir foto do cliente'),
+            disputeEvidenceButton(dispute.orderId, dispute.professionalId, dispute.metadata?.responsePhotoPath, 'Abrir foto do profissional'),
+          '</div>',
+          decide ? '<div class="admin-dispute__decide">' + decide + '</div>' : '',
         '</div>',
       '</article>'
     ].join('');
@@ -338,6 +601,7 @@
   function renderDisputes(disputes, transactions, orders) {
     var list = document.querySelector('[data-admin-disputes]');
     if (!list) return;
+    disputeSignature = JSON.stringify(disputes);
     var filtered = disputes.filter(function (dispute) {
       var transaction = transactionByDispute(dispute, transactions);
       var order = orderByDispute(dispute, orders);
@@ -347,6 +611,9 @@
         dispute.reason,
         dispute.report,
         dispute.responseText,
+        dispute.orderTitle,
+        dispute.clientName,
+        dispute.professionalName,
         transaction && transaction.title,
         order && order.title,
         order && order.clientName,
@@ -354,8 +621,26 @@
       ]);
     });
     list.innerHTML = filtered.length
-      ? filtered.map(function (dispute) { return renderDispute(dispute, transactionByDispute(dispute, transactions), orderByDispute(dispute, orders)); }).join('')
+      ? filtered.map(function (dispute) { return renderDispute(dispute, orderByDispute(dispute, orders), disputeTotal(dispute, transactions), missedServices(disputes, dispute.professionalId)); }).join('')
       : empty('Nenhuma contestação encontrada para este filtro.');
+  }
+
+  function pollDisputes() {
+    var actorId = getCurrentUser()?.id;
+    if (!root?.isConnected || dashboard?.hidden || !actorId || !canUseAdmin()) return;
+    if (disputePollBusy || loadPromise || !walletService()?.getWalletProviderStatus?.()?.walletApiActive) return;
+    if (!root.querySelector('[data-admin-tab="disputes"][aria-pressed="true"]')) return;
+    disputePollBusy = true;
+    listDisputes().then(function (disputes) {
+      if (JSON.stringify(disputes) === disputeSignature) return;
+      return listTransactions().then(function (transactions) {
+        if (!root?.isConnected || loadPromise || getCurrentUser()?.id !== actorId || !canUseAdmin()) return;
+        updateStats(disputes, transactions);
+        renderDisputes(disputes, transactions, listOrders());
+      });
+    }).catch(function () {
+      // Leave the last confirmed list in place until the next read succeeds.
+    }).finally(function () { disputePollBusy = false; });
   }
 
   function listVerifications() {
@@ -378,24 +663,14 @@
     var status = clean(item && item.status);
     var canStart = status === 'submitted';
     var canDecide = status === 'submitted' || status === 'under_review';
+    var summary = [[payload.city, payload.state].filter(Boolean).join(', '), formatDate(item.submittedAt || item.updatedAt)].filter(Boolean).join(' · ');
+    var href = 'admin-verificacao.html?id=' + encodeURIComponent(item.id);
     return [
       '<article class="admin-list-item admin-list-item--verification" data-admin-verification-card data-verification-id="' + escapeHtml(item.id) + '">',
-        '<div class="admin-list-item__top">',
-          '<div><h3 class="admin-list-item__title">' + escapeHtml(verificationTypeLabel(payload.verificationType)) + '</h3><p class="admin-list-item__copy">Usuário: ' + escapeHtml(item.userId) + '</p></div>',
-          '<span class="' + statusClass(status) + '">' + escapeHtml(statusLabel(status)) + '</span>',
-        '</div>',
-        '<div class="admin-verification-details">',
-          '<span>Documento final <strong>' + escapeHtml(payload.taxIdLast4 ? '•••• ' + payload.taxIdLast4 : 'não informado') + '</strong></span>',
-          '<span>Localidade <strong>' + escapeHtml([payload.city, payload.state].filter(Boolean).join(', ') || 'não informada') + '</strong></span>',
-          '<span>Arquivos <strong>' + escapeHtml(fileCount(payload)) + '</strong></span>',
-          '<span>Enviada <strong>' + escapeHtml(formatDate(item.submittedAt || item.updatedAt)) + '</strong></span>',
-        '</div>',
-        item.rejectionReason ? '<p class="admin-list-item__copy">Motivo: ' + escapeHtml(item.rejectionReason) + '</p>' : '',
-        '<div class="admin-list-item__actions">',
-          canStart ? '<button class="doke-btn doke-btn--primary doke-btn--sm" type="button" data-admin-verification-action="start" data-verification-id="' + escapeHtml(item.id) + '">Iniciar análise</button>' : '',
-          canDecide && !canStart ? '<a class="doke-btn doke-btn--primary doke-btn--sm" href="admin-verificacao.html?id=' + encodeURIComponent(item.id) + '">Abrir análise</a>' : '',
-          !canDecide ? '<a class="doke-btn doke-btn--ghost doke-btn--sm" href="admin-verificacao.html?id=' + encodeURIComponent(item.id) + '">Ver detalhes</a>' : '',
-        '</div>',
+        '<div><h3 class="admin-list-item__title">' + escapeHtml(verificationTypeLabel(payload.verificationType)) + '</h3><p class="admin-list-item__copy">' + escapeHtml(summary) + '</p></div>',
+        '<span class="' + statusClass(status) + '">' + escapeHtml(statusLabel(status)) + '</span>',
+        canStart ? '<button class="doke-btn doke-btn--primary doke-btn--sm" type="button" data-admin-verification-action="start" data-verification-id="' + escapeHtml(item.id) + '">Iniciar análise</button>'
+          : '<a class="doke-btn doke-btn--' + (canDecide ? 'primary' : 'ghost') + ' doke-btn--sm" href="' + href + '">' + (canDecide ? 'Abrir' : 'Ver') + '</a>',
       '</article>'
     ].join('');
   }
@@ -634,7 +909,7 @@
         var amount = formatCurrency(transaction.amount || transaction.netAmount);
         var statusText = statusLabel(status);
         var supportActions = pending ? [
-          '<span class="admin-support-label">Ação mock de suporte</span>',
+          '<span class="admin-support-label">Modo de teste</span>',
           '<button class="doke-btn doke-btn--primary doke-btn--sm" type="button" data-admin-withdraw-resolve="approve" data-transaction-id="' + escapeHtml(transaction.id) + '">Aprovar saque</button>',
           '<button class="doke-btn doke-btn--danger doke-btn--sm" type="button" data-admin-withdraw-resolve="decline" data-transaction-id="' + escapeHtml(transaction.id) + '">Recusar saque</button>'
         ].join('') : '';
@@ -677,7 +952,7 @@
       events.push({
         title: moderationEventLabel(event.eventType),
         body: [
-          event.serviceTitle || 'Anúncio Doke',
+          event.serviceTitle || 'Anúncio Kontrat',
           event.professionalName ? 'Profissional: ' + event.professionalName : '',
           event.actorName ? 'Responsável: ' + event.actorName : '',
           event.reason ? 'Motivo: ' + event.reason : ''
@@ -746,7 +1021,7 @@
     return {
       actorId: clean(user.id || ''),
       actorRole: clean(user.role || user.type || 'support'),
-      actorName: clean(user.name || user.displayName || user.firstName || 'Suporte Doke')
+      actorName: clean(user.name || user.displayName || user.firstName || 'Suporte Kontrat')
     };
   }
 
@@ -757,6 +1032,8 @@
     withdrawModal.setAttribute('aria-hidden', 'true');
     withdrawModal.dataset.transactionId = '';
     withdrawModal.dataset.adminWithdrawAction = '';
+    withdrawModal.dataset.disputeId = '';
+    withdrawModal.dataset.disputeResolution = '';
     if (withdrawReasonInput) withdrawReasonInput.value = '';
   }
 
@@ -770,8 +1047,8 @@
     var isDecline = action === 'decline';
     if (withdrawModalTitle) withdrawModalTitle.textContent = isDecline ? 'Recusar saque' : 'Aprovar saque';
     if (withdrawModalCopy) withdrawModalCopy.textContent = isDecline
-      ? 'Informe um motivo curto para registrar a recusa no histórico administrativo mock.'
-      : 'Confirme a aprovação mock para concluir o saque, atualizar carteira, notificação, comprovante e auditoria.';
+      ? 'Informe um motivo curto para registrar a recusa no histórico.'
+      : 'Modo de teste: aprovar conclui o saque sem movimentar dinheiro.';
     if (withdrawReasonInput) {
       withdrawReasonInput.required = isDecline;
       withdrawReasonInput.placeholder = isDecline ? 'Ex.: Dados bancários inconsistentes.' : 'Observação opcional para auditoria.';
@@ -783,8 +1060,38 @@
     if (withdrawReasonInput) withdrawReasonInput.focus({ preventScroll: true });
   }
 
+  function canDecideDispute() {
+    return window.Doke?.permissions?.canResolveDispute?.(getCurrentUser()) === true;
+  }
+
+  function openDisputeModal(button) {
+    if (!button || !withdrawModal || !canDecideDispute()) return;
+    var disputeId = clean(button.dataset.disputeId);
+    var resolution = clean(button.dataset.adminDisputeResolve);
+    if (!disputeId || !resolution) return;
+    withdrawModal.dataset.disputeId = disputeId;
+    withdrawModal.dataset.disputeResolution = resolution;
+    withdrawModal.dataset.transactionId = '';
+    withdrawModal.dataset.adminWithdrawAction = '';
+    if (withdrawModalTitle) withdrawModalTitle.textContent = resolution === 'cliente' ? 'Reembolsar cliente' : 'Liberar repasse';
+    if (withdrawModalCopy) withdrawModalCopy.textContent = 'Confira o caso e informe a justificativa da decisão. Ela ficará registrada no histórico.';
+    if (withdrawReasonInput) {
+      withdrawReasonInput.required = true;
+      withdrawReasonInput.placeholder = 'Descreva por que esta decisão foi tomada.';
+    }
+    if (withdrawModalSubmit) withdrawModalSubmit.textContent = 'Confirmar decisão';
+    withdrawModal.hidden = false;
+    withdrawModal.classList.add('is-active');
+    withdrawModal.setAttribute('aria-hidden', 'false');
+    if (withdrawReasonInput) withdrawReasonInput.focus({ preventScroll: true });
+  }
+
   function resolveWithdrawFromModal() {
     if (!withdrawModal || !canUseAdmin()) return;
+    if (withdrawModal.dataset.disputeId) {
+      resolveDispute(withdrawModal.dataset.disputeId, withdrawModal.dataset.disputeResolution, clean(withdrawReasonInput && withdrawReasonInput.value));
+      return;
+    }
     var wallet = walletService();
     if (!wallet || typeof wallet.resolveWithdraw !== 'function') {
       showToast('Resolução de saque indisponível. Esta ação administrativa ainda não possui autoridade ativa.');
@@ -929,31 +1236,36 @@
     return loadPromise;
   }
 
-  function resolveDispute(button) {
-    if (!button || !canUseAdmin()) return;
+  function resolveDispute(disputeId, resolution, reason) {
+    if (!canUseAdmin()) return;
     var wallet = walletService();
     if (!wallet || typeof wallet.resolveDispute !== 'function') {
       showToast('Resolução indisponível. Esta ação administrativa ainda não possui autoridade ativa.');
       return;
     }
-    var disputeId = clean(button.dataset.disputeId);
-    var resolution = clean(button.dataset.adminDisputeResolve);
     if (!disputeId || !resolution) return;
+    if (!reason) {
+      showToast('Informe a justificativa da decisão.');
+      if (withdrawReasonInput) withdrawReasonInput.focus({ preventScroll: true });
+      return;
+    }
     var mutationKey = 'dispute:' + disputeId;
     var runtime = experience();
     if (runtime && runtime.isSubmitting(mutationKey)) return;
 
-    var card = button.closest('[data-admin-dispute-card]');
-    var buttons = card ? Array.prototype.slice.call(card.querySelectorAll('button')) : [button];
+    var card = document.querySelector('[data-admin-dispute-card][data-dispute-id="' + disputeId + '"]');
+    var buttons = card ? Array.prototype.slice.call(card.querySelectorAll('button')) : [];
     buttons.forEach(function (item) { item.disabled = true; item.setAttribute('aria-busy', 'true'); });
+    if (withdrawModalSubmit) { withdrawModalSubmit.disabled = true; withdrawModalSubmit.setAttribute('aria-busy', 'true'); }
     showToast(resolution === 'cliente' ? 'Reembolsando cliente...' : 'Liberando repasse...');
 
     var operation = function () {
-      return Promise.resolve(wallet.resolveDispute(Object.assign({ disputeId: disputeId, resolution: resolution }, getAdminActorPayload()))).then(function (result) {
+      return Promise.resolve(wallet.resolveDispute(Object.assign({ disputeId: disputeId, resolution: resolution, reason: reason }, getAdminActorPayload()))).then(function (result) {
         if (!result || (!result.id && !result.disputeId && !result.status && !result.resolution)) {
           throw new Error('A autoridade financeira não confirmou a resolução da contestação.');
         }
         if (runtime) runtime.invalidateRelated();
+        closeWithdrawModal();
         showToast(resolution === 'cliente' ? 'Contestação encerrada. Cliente reembolsado.' : 'Contestação encerrada. Repasse liberado.');
         return loadAdminData(true);
       });
@@ -963,6 +1275,7 @@
       showToast(error && error.message ? error.message : 'Não foi possível concluir a análise.');
     }).finally(function () {
       buttons.forEach(function (item) { item.disabled = false; item.removeAttribute('aria-busy'); });
+      if (withdrawModalSubmit) { withdrawModalSubmit.disabled = false; withdrawModalSubmit.removeAttribute('aria-busy'); }
     });
   }
 
@@ -1131,10 +1444,38 @@
         return;
       }
 
+      var supportTicket = event.target.closest('[data-admin-dispute-ticket]');
+      if (supportTicket) {
+        event.preventDefault();
+        supportTicket.closest('dialog')?.close();
+        window.KontratSupportTickets.open(supportTicket.dataset.adminDisputeTicket, { staff: true }).catch(window.KontratSupportTickets.showError);
+        return;
+      }
+      var caseButton = event.target.closest('[data-admin-dispute-view]');
+      if (caseButton) {
+        event.preventDefault();
+        if (caseButton.dataset.adminDisputeView === 'support-client') {
+          openDisputeSupport(caseButton, 'client');
+          return;
+        }
+        if (caseButton.dataset.adminDisputeView === 'support-professional') {
+          openDisputeSupport(caseButton, 'professional');
+          return;
+        }
+        openDisputeContext(caseButton);
+        return;
+      }
+      var evidenceButton = event.target.closest('[data-admin-dispute-evidence]');
+      if (evidenceButton) {
+        event.preventDefault();
+        openDisputeEvidence(evidenceButton);
+        return;
+      }
+
       var resolveButton = event.target.closest('[data-admin-dispute-resolve]');
       if (resolveButton) {
         event.preventDefault();
-        resolveDispute(resolveButton);
+        openDisputeModal(resolveButton);
         return;
       }
 
@@ -1159,12 +1500,6 @@
         return;
       }
 
-      var scrollButton = event.target.closest('[data-admin-scroll-to]');
-      if (scrollButton) {
-        event.preventDefault();
-        var target = document.getElementById(scrollButton.dataset.adminScrollTo || '');
-        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
     });
 
     document.addEventListener('input', function (event) {
@@ -1192,8 +1527,11 @@
   function init() {
     refreshNodes();
     if (!root) return;
+    Doke.initAdminServiceModeration?.();
     if (!eventsBound) {
       bind();
+      window.setInterval(pollDisputes, 8000);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) pollDisputes(); });
       eventsBound = true;
     }
     return updateAccess();

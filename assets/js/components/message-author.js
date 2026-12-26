@@ -5,7 +5,7 @@
   function initials(name, fallback) {
     var parts = text(name).split(/\s+/).filter(Boolean);
     var value = parts.slice(0, 2).map(function (part) { return part.charAt(0); }).join('').toUpperCase();
-    return value || text(fallback).slice(0, 2).toUpperCase() || 'DK';
+    return value || text(fallback).slice(0, 2).toUpperCase() || 'K';
   }
   function avatarUrl(source) {
     source = source || {};
@@ -19,7 +19,7 @@
     return {
       name: name,
       url: avatarUrl(source),
-      initials: text(source.initials || source.avatarInitials) || initials(name, 'DK')
+      initials: text(source.initials || source.avatarInitials) || initials(name, 'K')
     };
   }
   function createAvatar(source, options) {

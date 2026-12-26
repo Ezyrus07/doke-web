@@ -1,5 +1,5 @@
 /* Global dropdown/popover ownership contract.
-   New interactive menus should use .doke-dropdown / data-dropdown hooks. */
+   Dropdowns share the surface and items; the controller owns disclosure and keyboard navigation. */
 
 :where(.doke-dropdown, [data-dropdown]) {
   position: relative;
@@ -21,7 +21,7 @@
   overflow: auto;
   box-sizing: border-box;
   padding: var(--dropdown-padding);
-  border: 0;
+  border: var(--doke-dropdown-border, 0);
   border-radius: var(--doke-dropdown-radius, var(--dropdown-radius));
   background: var(--doke-dropdown-bg, var(--dropdown-bg));
   box-shadow: var(--doke-dropdown-shadow, var(--dropdown-shadow));
@@ -32,7 +32,9 @@
   display: none;
 }
 
-:where(.doke-dropdown__item, [data-dropdown-item]) {
+:where(.doke-dropdown__item, [data-dropdown-item]),
+.doke-menu__item,
+[data-doke-dropdown] :is(.doke-dropdown__option, .doke-dropdown__action) {
   display: flex;
   align-items: center;
   gap: var(--dropdown-gap);
@@ -47,12 +49,260 @@
   text-align: left;
   text-decoration: none;
   cursor: pointer;
+  box-shadow: none;
 }
 
-:where(.doke-dropdown__item:hover, [data-dropdown-item]:hover) {
+:where(.doke-dropdown__item, [data-dropdown-item]):hover,
+.doke-menu__item:is(:hover, :focus-visible),
+[data-doke-dropdown] :is(.doke-dropdown__option, .doke-dropdown__action):is(:hover, :focus-visible) {
   background: var(--color-surface-muted);
 }
 
 :where(.doke-dropdown--start .doke-dropdown__menu) {
   inset-inline: 0 auto;
+}
+
+/* Controller variants retain their own triggers and disclosure behavior. */
+.doke-dropdown[data-doke-dropdown] {
+  --doke-dropdown-border: var(--dropdown-border);
+  display: inline-flex;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.doke-dropdown:is(.doke-dropdown--compact, .doke-dropdown--actions)[data-doke-dropdown] {
+  inline-size: max-content;
+  max-inline-size: 100%;
+}
+
+.doke-dropdown--compact .doke-dropdown__trigger {
+  min-height: 44px;
+  padding-inline: 14px;
+}
+
+[data-doke-dropdown-menu] {
+  display: none;
+  min-inline-size: min(100%, var(--dropdown-min-width));
+  inline-size: max-content;
+  max-block-size: min(320px, 38dvh);
+}
+
+.is-open > [data-doke-dropdown-menu]:not([hidden]) {
+  display: grid;
+  gap: 3px;
+}
+
+[data-doke-dropdown]:not(.doke-dropdown--actions) > [data-doke-dropdown-menu] {
+  min-inline-size: 100%;
+}
+
+[data-doke-dropdown-menu][data-align-start] {
+  inset-inline: 0 auto;
+}
+
+[data-doke-dropdown-menu][data-side-above] {
+  inset-block: auto calc(100% + var(--dropdown-gap));
+}
+
+.doke-dropdown__option,
+.doke-dropdown__action {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+:where([data-doke-dropdown]) :is(.doke-dropdown__trigger, .doke-icon-menu-trigger, .doke-dropdown__option, .doke-dropdown__action):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+[data-doke-dropdown] .doke-dropdown__trigger {
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  border: var(--border-interactive);
+  border-radius: var(--doke-radius-control);
+  background: #fff;
+  color: var(--color-heading);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.doke-dropdown__trigger:hover {
+  border-color: var(--border-color-selected);
+  background: var(--input-bg-focus);
+}
+
+.doke-dropdown.is-open .doke-dropdown__trigger {
+  border-color: var(--border-color-selected);
+}
+
+.doke-dropdown__trigger > [data-doke-dropdown-value] {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.doke-dropdown__leading {
+  color: #2a5f90;
+  font-weight: 900;
+}
+
+.doke-dropdown__chevron {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-right: 1.8px solid #66819b;
+  border-bottom: 1.8px solid #66819b;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 160ms ease;
+}
+
+.doke-dropdown.is-open .doke-dropdown__chevron {
+  transform: translateY(2px) rotate(225deg);
+}
+
+.doke-icon-menu-trigger {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 0;
+  border-radius: var(--doke-radius-control);
+  background: #fff;
+  color: #34536f;
+  font: inherit;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.doke-icon-menu-trigger:hover,
+.doke-dropdown.is-open .doke-icon-menu-trigger {
+  background: #f3f7fb;
+  box-shadow: none;
+}
+
+[data-doke-dropdown] .doke-dropdown__option.is-selected {
+  background: #e8f2fa;
+  color: #205d91;
+}
+
+.doke-dropdown__check {
+  margin-left: auto;
+  color: #2a5f90;
+  opacity: 0;
+}
+
+.doke-dropdown__option.is-selected .doke-dropdown__check {
+  opacity: 1;
+}
+
+.doke-dropdown__action--danger {
+  color: #b23d38;
+}
+
+.doke-dropdown__action--danger:hover,
+.doke-dropdown__action--danger:focus-visible {
+  background: #fff0ef;
+}
+
+.doke-dropdown__divider {
+  height: 1px;
+  margin: 4px 8px;
+  background: rgba(24, 75, 118, 0.10);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doke-dropdown__trigger,
+  .doke-dropdown__chevron,
+  .doke-dropdown__menu {
+    transition: none;
+  }
+}
+
+/* Contextual surfaces can be native popovers or positioned by the consumer. */
+:where(.doke-menu) {
+  box-sizing: border-box;
+  width: min(100%, 320px);
+  max-height: min(70dvh, 520px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: var(--dropdown-border);
+  border-radius: var(--dropdown-radius);
+  background: var(--dropdown-bg);
+  color: var(--color-text);
+  box-shadow: var(--dropdown-shadow);
+  padding: var(--dropdown-padding);
+  z-index: var(--z-dropdown);
+}
+
+:where(.doke-menu[hidden]) {
+  display: none;
+}
+
+.doke-menu__item {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.doke-menu__item:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.doke-menu__item--danger {
+  color: var(--color-danger-strong);
+}
+
+.doke-menu__header {
+  padding: var(--space-3) var(--space-3) var(--space-2);
+  color: var(--color-heading);
+  font-size: 13px;
+  font-weight: var(--doke-type-weight-display);
+  letter-spacing: -.025em;
+}
+
+.doke-menu__body {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.doke-menu__footer {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border-color-soft);
+}
+
+.doke-menu__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: var(--radius-pill);
+  background: rgba(23, 109, 181, .08);
+  color: currentColor;
+}
+
+.doke-menu__icon svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }

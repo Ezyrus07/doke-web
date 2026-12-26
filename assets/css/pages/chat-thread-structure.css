@@ -8,7 +8,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
   --chat-thread-header-height: 64px;
   --chat-thread-header-padding-y: 10px;
   --chat-thread-header-padding-x: clamp(16px, 1.55vw, 22px);
-  --chat-thread-action-height: 40px;
+  --chat-thread-action-height: var(--k-touch);
   --chat-thread-action-icon: 17px;
   --chat-thread-body-gap: 11px;
   --chat-thread-body-padding-y: clamp(16px, 1.8vw, 24px);
@@ -65,13 +65,13 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
   }
 
   body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-thread__profile strong, .community-room-thread__profile strong, .community-room-thread__profile h1, .community-room-thread__profile h2) {
-    font-size: clamp(0.96rem, 1.08vw, 1.12rem);
+    font-size: var(--k-text-body);
     line-height: 1.05;
     letter-spacing: -0.025em;
   }
 
   body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-thread__profile p, .community-room-thread__profile p) {
-    font-size: 0.76rem;
+    font-size: var(--k-text-caption);
     line-height: 1.15;
   }
 
@@ -88,7 +88,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
     height: var(--chat-thread-action-height);
     min-block-size: var(--chat-thread-action-height);
     min-height: var(--chat-thread-action-height);
-    border-radius: var(--radius-exact-15);
+    border-radius: var(--k-radius-control);
   }
 
   body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-thread__back svg, .community-room-thread__back svg, .messages-thread__action svg, .community-room-thread__action svg) {
@@ -107,7 +107,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
     min-height: var(--chat-thread-action-height);
     padding-inline: 13px;
     gap: 7px;
-    font-size: 0.84rem;
+    font-size: var(--k-text-small);
     border-radius: var(--radius-pill);
   }
 
@@ -123,17 +123,13 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
     gap: 10px;
   }
 
-  body[data-page="mensagens"] .messages-order-card__head span {
-    font-size: 0.86rem;
-  }
-
   body[data-page="mensagens"] .messages-order-card__head strong {
-    font-size: 0.86rem;
+    font-size: var(--k-text-small);
   }
 
-  body[data-page="mensagens"] .messages-order-card h2 {
+  body[data-page="mensagens"] .messages-order-card__summary-title {
     margin: 4px 0 8px;
-    font-size: 0.94rem;
+    font-size: var(--k-text-body);
     line-height: 1.2;
   }
 
@@ -146,11 +142,11 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
   }
 
   body[data-page="mensagens"] .messages-order-card__facts dt {
-    font-size: 0.76rem;
+    font-size: var(--k-text-caption);
   }
 
   body[data-page="mensagens"] .messages-order-card__facts dd {
-    font-size: 0.92rem;
+    font-size: var(--k-text-small);
   }
 
   body[data-page="mensagens"] .messages-order-card__actions {
@@ -158,10 +154,10 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
   }
 
   body[data-page="mensagens"] .messages-order-card__button {
-    min-block-size: 34px;
-    min-height: 34px;
+    min-block-size: var(--k-touch);
+    min-height: var(--k-touch);
     padding-inline: 0;
-    font-size: 0.82rem;
+    font-size: var(--k-text-small);
   }
 
   body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-thread__body, .community-room-thread__body) {
@@ -216,12 +212,12 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
 
   body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .message-bubble__meta {
     gap: 10px;
-    font-size: 0.68rem;
+    font-size: var(--k-text-caption);
   }
 
   body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .message-bubble p,
   body:is([data-page="mensagens"], [data-page="comunidade-interna"]) .message-bubble__text {
-    font-size: 0.88rem;
+    font-size: var(--k-text-small);
     line-height: 1.38;
   }
 
@@ -248,7 +244,7 @@ body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
   body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-composer__field, .community-room-composer__field) {
     min-block-size: 44px;
     min-height: 44px;
-    border-radius: var(--radius-base);
+    border-radius: var(--k-radius-control);
   }
 }
 
@@ -261,14 +257,14 @@ body[data-page="mensagens"] .messages-thread__action[aria-hidden="true"] {
 @media (min-width: 1024px) and (max-width: 1180px) {
   body:is([data-page="mensagens"], [data-page="comunidade-interna"]) {
     --chat-thread-header-height: 60px;
-    --chat-thread-action-height: 38px;
+    --chat-thread-action-height: var(--k-touch);
     --chat-thread-body-padding-y: 14px;
     --chat-thread-body-padding-x: 18px;
   }
 
   body:is([data-page="mensagens"], [data-page="comunidade-interna"]) :is(.messages-thread__action--order, .messages-thread__action--charge, .community-room-thread__action:not(.community-room-thread__action--icon)) {
     padding-inline: 11px;
-    font-size: 0.8rem;
+    font-size: var(--k-text-small);
   }
 }
 
@@ -279,154 +275,43 @@ body[data-page="mensagens"] .messages-thread__action[aria-hidden="true"] {
   }
 }
 
-/* Order acceptance gate for order-linked conversations.
-   Lives in the chat thread structure contract because the state belongs to the
-   conversation surface, not to a single page layout or JS visual workaround. */
+/* Aviso de pedido sem conversa liberada: o mesmo aviso discreto do cartão do pedido,
+   amarelo enquanto espera o aceite e vermelho quando o pedido foi recusado. */
 body[data-page="mensagens"] .messages-thread-lock {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 16px;
-  inline-size: min(620px, calc(100% - 32px));
-  margin: clamp(18px, 3.5vh, 34px) auto 28px;
-  padding: 20px 24px;
-  overflow: hidden;
-  border: 1px solid rgba(42, 95, 144, 0.12);
-  border-radius: var(--radius-lg);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(244, 249, 253, 0.88));
-  box-shadow: 0 14px 30px rgba(31, 68, 110, 0.07), 0 4px 12px rgba(31, 68, 110, 0.04);
-  color: var(--color-primary-strong, #184a76);
-  text-align: left;
-  backdrop-filter: blur(8px) saturate(1.02);
-  -webkit-backdrop-filter: blur(8px) saturate(1.02);
-}
-
-body[data-page="mensagens"] .messages-thread-lock::after {
-  content: "";
-  position: absolute;
-  inset-inline-end: 10%;
-  inset-block-start: 50%;
-  inline-size: 96px;
-  block-size: 96px;
-  transform: translateY(-50%);
-  border-radius: var(--radius-pill);
-  background: rgba(41, 143, 127, 0.06);
-  filter: blur(36px);
-  pointer-events: none;
-}
-
-body[data-page="mensagens"] .messages-thread-lock__icons {
-  position: relative;
-  inline-size: 30px;
-  block-size: 30px;
-  flex: 0 0 auto;
-}
-
-body[data-page="mensagens"] .messages-thread-lock__icon {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  opacity: 0;
-  transform: translateY(3px) scale(0.92);
-  animation: dokeThreadLockIconCycle 4.8s ease-in-out infinite;
-}
-
-body[data-page="mensagens"] .messages-thread-lock__icon--wrench {
-  animation-delay: 1.6s;
-}
-
-body[data-page="mensagens"] .messages-thread-lock__icon--bolt {
-  animation-delay: 3.2s;
-}
-
-body[data-page="mensagens"] .messages-thread-lock__icon svg {
-  inline-size: 28px;
-  block-size: 28px;
-  fill: none;
-  stroke: var(--color-primary, #2a5f90);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-body[data-page="mensagens"] .messages-thread-lock__content {
-  min-inline-size: 0;
   display: grid;
   gap: 4px;
+  inline-size: min(620px, calc(100% - 32px));
+  margin: 16px auto 24px;
+  padding: 14px 18px;
+  border-radius: var(--k-radius-card);
+  background: var(--color-warning-soft);
+  color: var(--color-warning-strong);
+  text-align: left;
 }
 
 body[data-page="mensagens"] .messages-thread-lock strong {
-  min-inline-size: 0;
-  color: var(--color-heading, #092345);
-  font-size: clamp(1.02rem, 1.25vw, 1.24rem);
-  font-weight: 900;
-  line-height: 1.14;
-  letter-spacing: -0.03em;
+  font-size: var(--k-text-body);
+  font-weight: var(--k-bold);
+  line-height: 1.3;
 }
 
 body[data-page="mensagens"] .messages-thread-lock p {
-  max-inline-size: 500px;
   margin: 0;
-  color: var(--color-text-muted, #627a99);
-  font-size: clamp(0.88rem, 0.94vw, 0.96rem);
-  font-weight: 700;
+  color: inherit;
+  font-size: var(--k-text-small);
+  font-weight: var(--k-regular);
   line-height: 1.45;
 }
 
-body[data-page="mensagens"] .messages-thread-lock--declined .messages-thread-lock__icon svg {
-  stroke: #8b5549;
-}
-
-body[data-page="mensagens"] .messages-thread-lock--declined .messages-thread-lock p,
-body[data-page="mensagens"] .messages-thread-lock--declined strong {
-  color: #6c4b44;
-}
-
-@keyframes dokeThreadLockIconCycle {
-  0%, 23% {
-    opacity: 0;
-    transform: translateY(4px) scale(0.94);
-  }
-  8%, 15% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-  31%, 100% {
-    opacity: 0;
-    transform: translateY(-4px) scale(0.96);
-  }
-}
-
-@keyframes dokeThreadLockGlow {
-  0%, 100% { opacity: 0.45; transform: scale(0.96); }
-  50% { opacity: 0.78; transform: scale(1.08); }
+body[data-page="mensagens"] .messages-thread-lock--declined {
+  background: var(--color-danger-soft);
+  color: var(--color-danger-strong);
 }
 
 @media (max-width: 760px) {
   body[data-page="mensagens"] .messages-thread-lock {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    inline-size: min(100%, calc(100% - 18px));
-    margin-block: 18px 24px;
-    padding: 18px 16px 20px;
-    border-radius: var(--radius-lg);
-    text-align: center;
-  }
-
-  body[data-page="mensagens"] .messages-thread-lock__icons {
-    inline-size: 28px;
-    block-size: 28px;
-  }
-
-  body[data-page="mensagens"] .messages-thread-lock__content {
-    justify-items: center;
-  }
-
-  body[data-page="mensagens"] .messages-thread-lock p {
-    text-align: center;
+    inline-size: calc(100% - 18px);
+    margin-block: 14px 20px;
   }
 }
 
@@ -469,18 +354,15 @@ body[data-page="mensagens"] .messages-composer.is-locked .doke-chat-composer__se
   opacity: 0.52;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  body[data-page="mensagens"] .messages-thread-lock::after {
-    animation: none;
-  }
+body[data-page="mensagens"] .message-row:has(> .doke-chat-reactions) {
+  flex-wrap: wrap;
+  row-gap: var(--space-1);
+}
 
-  body[data-page="mensagens"] .messages-thread-lock__icon {
-    animation: none;
-    opacity: 0;
-    transform: none;
-  }
+body[data-page="mensagens"] .message-row > .doke-chat-reactions {
+  flex: 0 0 100%;
+}
 
-  body[data-page="mensagens"] .messages-thread-lock__icon--paint {
-    opacity: 1;
-  }
+body[data-page="mensagens"] .message-row--me > .doke-chat-reactions {
+  justify-content: flex-end;
 }

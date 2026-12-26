@@ -17,18 +17,16 @@
     const exitButton = root.querySelector('[data-step-exit]');
     const actions = root.querySelector('.post-service-actions');
     const submitState = root.querySelector('[data-submit-state]');
-    if (submitState && submitState.parentElement !== document.body) document.body.appendChild(submitState);
     const submitStateTitle = submitState?.querySelector('[data-submit-state-title]');
     const submitStateMessage = submitState?.querySelector('[data-submit-state-message]');
     const submitStateActions = submitState?.querySelector('[data-submit-state-actions]');
-    const submitStateIcon = submitState?.querySelector('[data-submit-state-icon]');
+    const submitStateSpinner = submitState?.querySelector('[data-submit-state-spinner]');
+    const submitStateClose = submitState?.querySelector('[data-submit-state-close]');
 
-    const showSubmitState = (phase, detail) => {
-      if (!submitState) return;
+    const showSubmitState = (phase) => {
+      if (!submitState?.isConnected) return;
       const isPending = phase === 'pending';
       submitState.dataset.phase = phase;
-      submitState.hidden = false;
-      submitState.classList.add('is-visible');
       const editing = root.dataset.serviceEditMode === 'true';
       if (submitStateTitle) submitStateTitle.textContent = isPending
         ? (editing ? 'Enviando alterações para análise' : 'Enviando anúncio para análise')
@@ -40,19 +38,34 @@
         : (editing
           ? 'A versão pública anterior permanece disponível enquanto as alterações são analisadas.'
           : 'Seu anúncio ficará visível para os clientes somente depois da aprovação.');
-      if (submitStateActions) submitStateActions.hidden = isPending;
-      if (submitStateIcon) submitStateIcon.classList.toggle('is-pending', isPending);
-      if (!isPending) submitState?.querySelector('a, button')?.focus({ preventScroll: true });
+      submitStateActions.hidden = isPending;
+      submitStateClose.hidden = isPending;
+      submitStateSpinner.hidden = !isPending;
+      if (!submitState.open) {
+        submitState.removeAttribute('aria-hidden');
+        submitState.showModal();
+      }
+      const focusTarget = isPending ? submitStateTitle : submitStateActions.querySelector('a');
+      focusTarget?.focus({ preventScroll: true });
     };
 
     const hideSubmitState = () => {
-      if (!submitState) return;
-      submitState.hidden = true;
-      submitState.classList.remove('is-visible');
+      if (!submitState?.open) return;
+      submitState.close();
       delete submitState.dataset.phase;
-      if (submitStateActions) submitStateActions.hidden = false;
-      if (submitStateIcon) submitStateIcon.classList.remove('is-pending');
     };
+
+    const dismissSubmitState = () => {
+      if (submitState.dataset.phase !== 'success') return;
+      hideSubmitState();
+      nextButton?.focus();
+    };
+
+    submitStateClose?.addEventListener('click', dismissSubmitState);
+    submitState?.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      dismissSubmitState();
+    });
     const totalSteps = Math.max(1, panels.length);
     const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
     const ALLOWED_UPLOAD_TYPES = /^(?:image\/png|image\/jpeg|image\/webp|image\/gif)$/i;
@@ -68,7 +81,7 @@
       : 'default';
 
     const quoteModeLabel = (mode) => ({
-      default: 'Modelo recomendado pela Doke',
+      default: 'Modelo recomendado pela Kontrat',
       custom: 'Formulário personalizado',
       disabled: 'Somente conversa — sem pedidos de orçamento'
     })[normalizeQuoteMode(mode)];
@@ -169,7 +182,6 @@
       if (description) description.textContent = 'Crie uma nova versão para análise sem substituir imediatamente o anúncio aprovado.';
       if (exitButton) {
         exitButton.textContent = 'Cancelar edição';
-        exitButton.href = 'perfil-profissional.html#profile-ads';
       }
     };
 
@@ -248,18 +260,21 @@
       }
 
       if (step === 4) {
+        const advanced = root.querySelector('[data-quote-advanced]');
         const mode = syncQuoteMode(quoteModeInput?.value, { emit: false });
         if (mode === 'custom') {
           try {
             const template = window.DokeServiceQuoteTemplateBuilder?.validate?.();
-            if (!template?.questions?.length) return failStep(step, 'Adicione pelo menos uma pergunta ou escolha o modelo recomendado da Doke.', root.querySelector('[data-quote-question-add]'));
+            if (!template?.questions?.length) {
+              if (advanced) advanced.open = true;
+              return failStep(step, 'Adicione pelo menos uma pergunta ou escolha o modelo recomendado da Kontrat.', root.querySelector('[data-quote-question-add]'));
+            }
           } catch (error) {
+            if (advanced) advanced.open = true;
             return failStep(step, error?.message || 'Revise as perguntas personalizadas.', root.querySelector('[data-quote-template-builder]'));
           }
         }
-      }
 
-      if (step === 5) {
         const confirmations = [...root.querySelectorAll('.post-service-confirm [data-post-check]')];
         const unchecked = confirmations.find((button) => !button.classList.contains('is-active'));
         if (unchecked) return failStep(step, 'Confirme as informações e aceite as regras para enviar para análise.', unchecked);
@@ -300,8 +315,11 @@
         const targetStep = Number(target.dataset.stepTarget);
         target.classList.toggle('is-active', targetStep === currentStep);
         target.classList.toggle('is-complete', targetStep < currentStep);
+        if (targetStep === currentStep) target.setAttribute('aria-current', 'step');
+        else target.removeAttribute('aria-current');
       });
 
+      window.DokeGuidedProgress?.update(root, currentStep, totalSteps);
       if (nextButton) {
         const editing = root.dataset.serviceEditMode === 'true';
         const label = currentStep >= totalSteps ? (editing ? 'Enviar alterações para análise' : 'Enviar para análise') : 'Continuar';
@@ -439,6 +457,12 @@
       const category = root.querySelector('[name="category"]')?.value?.trim() || '';
       const mode = root.querySelector('[name="serviceMode"]')?.value?.trim() || '';
       const tags = [...root.querySelectorAll('[data-post-check].is-active[data-value]')].map((button) => button.dataset.value).filter(Boolean);
+      const reviewField = (key, name) => { const node = root.querySelector('[data-review-' + key + ']'); if (node) node.textContent = root.querySelector('[name="' + name + '"]')?.value?.trim() || 'Não informado'; };
+      reviewField('specialty', 'specialty');
+      reviewField('description', 'fullDescription');
+      reviewField('included', 'includedItems');
+      reviewField('excluded', 'excludedItems');
+      if (priceType === 'Sob orçamento') { const billing = root.querySelector('[data-review-billing]'); if (billing) billing.textContent = 'A combinar'; } else reviewField('billing', 'billingUnit');
       if (reviewTitle) reviewTitle.textContent = title || 'Informe o título do anúncio';
       if (reviewShort) reviewShort.textContent = short || 'A descrição curta aparecerá aqui.';
       if (reviewCategory) reviewCategory.textContent = category || 'Categoria não informada';
@@ -493,6 +517,7 @@
     window.addEventListener('doke:service-media-changed', updateReview);
 
     nextButton?.addEventListener('click', () => {
+      if (nextButton.disabled) return;
       if (currentStep < totalSteps) {
         if (!validateStep(currentStep)) return;
         setStep(currentStep + 1);
@@ -544,8 +569,8 @@
         root.querySelector('.post-service-form-card')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
       } else {
         const back = window.Doke?.navigation?.back;
-        if (typeof back !== 'function') throw new Error('Doke navigation lifecycle is unavailable.');
-        back('perfil.html?mode=owner&panel=services', { source: 'anunciar-servico-back' });
+        if (typeof back !== 'function') throw new Error('Kontrat navigation lifecycle is unavailable.');
+        back('perfil-profissional.html#profile-ads', { source: 'anunciar-servico-back' });
       }
     });
 
@@ -699,7 +724,7 @@
     setPageLifecycleState(root, 'loading');
 
     if (!hydration) {
-      const error = new Error('A autoridade de hidratação da página não foi carregada.');
+      const error = new Error('Não foi possível carregar agora. Recarregue a página e tente de novo.');
       record.state = 'error';
       failWithoutHydration(root, error);
       console.error('[Doke][anunciar-servico] Falha ao iniciar lifecycle da página', { action, error });

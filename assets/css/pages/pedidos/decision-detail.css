@@ -1,0 +1,223 @@
+/* Pedidos — decision detail hierarchy.
+ * UX-VISUAL-007 owns only the Pedidos detail-drawer decision layer:
+ * financial certainty, dispute/risk framing and timeline emphasis.
+ * Shared Pedidos/Mensagens detail anatomy remains in orders-details.css; Mensagens loads this layer too.
+ */
+
+body:is(.orders-page-shell, .messages-page-shell) {
+  --orders-decision-line: rgba(20, 56, 95, 0.1);
+  --orders-decision-info-bg: rgba(244, 249, 255, 0.72);
+  --orders-decision-risk-bg: rgba(255, 248, 240, 0.76);
+  --orders-decision-risk-line: rgba(192, 102, 19, 0.42);
+}
+
+/* Financial certainty: keep money facts in the existing information region,
+ * but make the value pair easier to verify before acting.
+ */
+
+body:is(.orders-page-shell, .messages-page-shell) [data-detail-deadline] {
+  font-weight: var(--k-bold);
+}
+
+/* Receipt is supporting financial evidence, not the primary workflow action. */
+body:is(.orders-page-shell, .messages-page-shell) [data-detail-receipt] {
+  min-height: var(--doke-control-height-md, 46px);
+  white-space: nowrap;
+}
+
+/* Dispute / cancellation-like states need explicit, contained status feedback.
+ * Do not turn every fact into a card and do not let support decisions compete
+ * visually with the user's main workflow action.
+ */
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute:not([hidden]) {
+  padding-inline: var(--doke-space-4, 16px);
+  padding-bottom: var(--doke-space-4, 16px);
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__header {
+  gap: var(--doke-space-3, 12px);
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__status {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height-xs, 32px);
+  padding-inline: var(--doke-space-3, 12px);
+  border-radius: var(--k-radius-pill);
+  background: rgba(192, 102, 19, 0.1);
+  color: #8b4a0f;
+  font-size: var(--k-text-caption);
+  font-weight: var(--doke-type-weight-display, 800);
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__body {
+  gap: var(--doke-space-3, 12px);
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__item,
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__response,
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__analysis {
+  box-shadow: none;
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__analysis:not([hidden]) {
+  border: 0;
+  background: #fff;
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__analysis-title {
+  line-height: 1.25;
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__analysis-text,
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__response p {
+  line-height: 1.5;
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__analysis-actions,
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__actions,
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__reply-actions {
+  gap: var(--doke-space-2, 8px);
+}
+
+body:is(.orders-page-shell, .messages-page-shell) :is(
+  .orders-detail-dispute__button--release,
+  .orders-detail-dispute__button--refund
+) {
+  min-height: var(--doke-control-height-md, 46px);
+  background: var(--color-white);
+  box-shadow: none;
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute__button--primary {
+  min-height: var(--doke-control-height-lg, 54px);
+}
+
+/* Resumo: valor, situação e etapas numa linha só. */
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-glance__value {
+  margin: 0;
+  color: var(--color-text-strong);
+  font-size: var(--k-text-title);
+  font-weight: var(--k-bold);
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-glance__status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--k-text-body);
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-glance__spinner {
+  --doke-loading-size: 1em;
+  --doke-loading-thickness: 2px;
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-glance__spinner[hidden] {
+  display: none;
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-path {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+  font-size: var(--k-text-caption);
+  text-align: center;
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-path li {
+  position: relative;
+  padding-top: 18px;
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-path li::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: calc(50% - 5px);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-primary-soft-strong);
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-path li + li::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--color-primary-soft-strong);
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-path li:is([data-step="done"], [data-step="current"])::before,
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-path li:is([data-step="done"], [data-step="current"])::after {
+  background: var(--color-secondary);
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-path li[data-step="current"] {
+  color: var(--color-secondary-strong);
+  font-weight: var(--k-semibold);
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-peer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-peer strong,
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-peer small {
+  display: block;
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-peer small {
+  color: var(--color-text-muted);
+  font-size: var(--k-text-caption);
+}
+
+/* One dominant footer action. Secondary evidence/close actions stay compact. */
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-actions {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: var(--doke-space-2, 8px);
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-actions__button--primary {
+  min-width: 0;
+}
+
+body:is(.orders-page-shell, .messages-page-shell) .orders-detail-actions__button--secondary {
+  min-height: var(--doke-control-height-md, 46px);
+}
+
+@media (max-width: 760px) {
+  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-dispute:not([hidden]) {
+    padding-inline: var(--doke-space-3, 12px);
+    padding-bottom: var(--doke-space-3, 12px);
+  }
+
+  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-actions__button--primary {
+    grid-column: 1 / -1;
+  }
+
+  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-actions__button--secondary {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:is(.orders-page-shell, .messages-page-shell) .orders-detail-actions__button {
+    transition: none;
+  }
+}

@@ -13,11 +13,6 @@
     spark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6L12 3Z"></path><path d="M19 15l.9 2.6L22 18l-2.1.4L19 21l-.9-2.6L16 18l2.1-.4L19 15Z"></path></svg>'
   };
 
-  const setMetric = (name, value) => {
-    const target = data.qs(`[data-orders-command-value="${name}"]`);
-    if (target) target.textContent = String(value);
-  };
-
   const getAudience = (orders) => {
     const sessionRole = window.Doke?.session?.getCurrentUser?.()?.role
       || document.documentElement.dataset.authRole;
@@ -26,44 +21,11 @@
     return orders.some((order) => order.viewerRole === 'professional') ? 'professional' : 'client';
   };
 
-  const setMetricCopy = (name, label, hint) => {
-    const value = data.qs(`[data-orders-command-value="${name}"]`);
-    const content = value?.closest('.orders-command-summary__content');
-    const labelTarget = data.qs('.orders-command-summary__label', content);
-    const hintTarget = data.qs('.orders-command-summary__hint', content);
-    if (labelTarget) labelTarget.textContent = label;
-    if (hintTarget) hintTarget.textContent = hint;
-  };
-
   const applyAudienceComposition = (audience) => {
     const clientView = audience === 'client';
     document.body.dataset.ordersAudience = audience;
     document.documentElement.dataset.ordersRole = audience;
     data.qs('.orders-page')?.classList.toggle('orders-page--client', clientView);
-
-    data.qsa('[data-orders-agenda-toggle]').forEach((node) => {
-      node.hidden = clientView;
-      node.setAttribute('aria-hidden', String(clientView));
-    });
-    data.qsa('[data-orders-hydration-ready="planner"], [data-orders-hydration-ready="insights"]').forEach((node) => {
-      if (clientView) node.hidden = true;
-    });
-    data.qsa('[data-orders-hydration-skeleton="planner"], [data-orders-hydration-skeleton="insights"]').forEach((node) => {
-      if (clientView) node.hidden = true;
-    });
-
-    if (clientView) {
-      setMetricCopy('action', 'Pedidos ativos', 'Solicitações em andamento');
-      setMetricCopy('today', 'Aguardando resposta', 'Pedidos enviados aos profissionais');
-      setMetricCopy('risk', 'Próximos compromissos', 'Visitas e serviços marcados');
-      setMetricCopy('budget', 'Concluídos', 'Serviços finalizados');
-      return;
-    }
-
-    setMetricCopy('action', 'Aguardando você', 'Pedidos precisam da sua ação');
-    setMetricCopy('today', 'Compromissos hoje', 'Próximos eventos da agenda');
-    setMetricCopy('risk', 'Em risco', 'Prazos exigem atenção');
-    setMetricCopy('budget', 'Orçamentos abertos', 'Pedidos ativos em negociação');
   };
 
 
@@ -122,6 +84,15 @@
     const block = document.createElement('section');
     block.className = 'order-card__next-action';
     block.setAttribute('aria-label', 'Próxima ação recomendada');
+    if (card.dataset.localOrder === 'true') {
+      block.innerHTML = `
+        <span class="order-card__next-action-icon" aria-hidden="true"></span>
+        <strong class="order-card__next-action-title"></strong>
+      `;
+      body.appendChild(block);
+      return;
+    }
+
     block.innerHTML = `
       <span class="order-card__next-action-icon" aria-hidden="true"></span>
       <span class="order-card__next-action-copy">
@@ -150,7 +121,12 @@
     card.dataset.requiresAction = String(order.requiresAction);
 
     const badge = data.qs('.order-card__smart-badge', card);
-    if (badge) badge.textContent = order.smartBadge;
+    if (badge) {
+      // Server cards keep only a badge that adds something to the status line.
+      const unavailableSchedule = card.dataset.scheduleAuthority === 'incomplete_projection';
+      badge.textContent = unavailableSchedule ? 'Agenda indisponível' : order.smartBadge;
+      badge.hidden = card.dataset.localOrder === 'true' && !unavailableSchedule;
+    }
 
     const icon = data.qs('.order-card__next-action-icon', card);
     const title = data.qs('.order-card__next-action-title', card);
@@ -158,52 +134,27 @@
     const button = data.qs('.order-card__next-action-button', card);
     const aiInsight = data.qs('.order-card__ai-insight-text', card);
 
-    if (icon) icon.innerHTML = ICONS[order.statusConfig.icon] || ICONS.document;
+    // Esperando a outra pessoa: o ícone dá lugar ao carregamento padrão do site.
+    const waiting = order.nextAction.waiting === true;
+    if (icon) {
+      icon.classList.toggle('doke-loading-spinner', waiting);
+      icon.innerHTML = waiting ? '' : ICONS[order.statusConfig.icon] || ICONS.document;
+    }
     if (aiInsight) aiInsight.textContent = getAiInsight(order);
     if (title) title.textContent = order.nextAction.title;
+    // Pending and quoted client cards already say it in the status line and buttons.
+    const nextActionBlock = data.qs('.order-card__next-action', card);
+    if (nextActionBlock && card.dataset.localOrder === 'true') nextActionBlock.hidden = order.status === 'pending' || (order.status === 'quoted' && card.dataset.viewerRole === 'client');
     if (note) note.textContent = order.nextAction.note;
     if (button) button.setAttribute('aria-label', order.nextAction.cta);
   };
 
-  const updateFilterCounts = (summary) => {
-    const counts = summary.byStatus || {};
-    data.qsa('[data-orders-filter-count]').forEach((target) => {
-      const key = target.dataset.ordersFilterCount;
-      target.textContent = String(counts[key] || 0);
-    });
-  };
-
   const updateSummary = (orders) => {
-    const todayCount = data.readTodayEvents().length;
-    const summary = ns.intelligence.summarize(orders, todayCount);
-    const audience = getAudience(orders);
+    const summary = ns.intelligence.summarize(orders);
 
-    applyAudienceComposition(audience);
-    if (audience === 'client') {
-      setMetric('action', orders.filter((order) => order.active).length);
-      setMetric('today', orders.filter((order) => order.awaitingProfessional).length);
-      setMetric('risk', summary.today);
-      setMetric('budget', orders.filter((order) => order.status === 'completed').length);
-    } else {
-      setMetric('action', summary.action);
-      setMetric('today', summary.today);
-      setMetric('risk', summary.risk);
-      setMetric('budget', summary.budget);
-    }
-    updateFilterCounts(summary);
+    applyAudienceComposition(getAudience(orders));
 
     return summary;
-  };
-
-  const updateInsights = (orders) => {
-    const insights = ns.intelligence.getInsights(orders);
-
-    Object.entries(insights).forEach(([key, insight]) => {
-      const title = data.qs(`[data-orders-insight-title="${key}"]`);
-      const text = data.qs(`[data-orders-insight-text="${key}"]`);
-      if (title) title.textContent = insight.title;
-      if (text) text.textContent = insight.text;
-    });
   };
 
   const updateActiveFilter = (filter, visibleCount) => {
@@ -266,7 +217,6 @@
     }
 
     updateSummary(all);
-    updateInsights(all);
     updateActiveFilter(snapshot.filter, visible.length);
     document.documentElement.dataset.ordersCommandCenter = 'v2';
   };
@@ -274,7 +224,6 @@
   ns.render = Object.freeze({
     decorateOrder,
     updateSummary,
-    updateInsights,
     render
   });
 })();

@@ -18,6 +18,7 @@
     bottom: 0;
     z-index: 1600;
     width: 100%;
+    max-width: 100%;
     height: min(68dvh, 540px);
     max-height: min(68dvh, 540px);
     display: grid;
@@ -83,9 +84,10 @@
     visibility: hidden;
   }
 
-  /* =========================================
-     Antes/Depois main contract (55 / 45 split)
-     ========================================= */
+}
+
+@media (max-width: 760px), (761px <= width <= 1180px) and (orientation: portrait) {
+  /* Same publication and comment layout on phones and tablets in portrait. */
   body.before-after-preview-open {
     overflow: hidden;
   }
@@ -111,6 +113,8 @@
     max-width: none;
     max-height: none;
     overflow: hidden;
+    /* Sem reservar a faixa da barra de rolagem: a publicação usa a largura toda. */
+    scrollbar-gutter: auto;
     border: 0;
     outline: 0;
     border-radius: 0;
@@ -127,23 +131,26 @@
     height: 40px;
     border: 1px solid rgba(214, 228, 241, 0.95);
     border-radius: var(--radius-pill);
+    /* A autoridade do botão fechar lê estas variáveis; precisa aparecer sobre a foto. */
+    --doke-close-button-bg: rgba(255, 255, 255, 0.96);
+    --doke-close-button-color: #12385f;
     background: rgba(255, 255, 255, 0.96);
     color: #12385f;
     box-shadow: none;
   }
 
   body.before-after-preview-open .before-after-post {
-    --ba-footer-h: clamp(350px, 45dvh, 400px);
     width: 100vw;
     height: 100dvh;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, calc(100dvh - var(--ba-footer-h))) var(--ba-footer-h);
+    /* A foto ocupa tudo o que o rodapé não usa. */
+    grid-template-rows: minmax(0, 1fr) auto;
+    padding: 0;
     overflow: hidden;
     border: 0;
     outline: 0;
     border-radius: 0;
-    background: #07121f;
     box-shadow: none;
   }
 
@@ -158,7 +165,6 @@
     border: 0;
     outline: 0;
     border-radius: 0;
-    background: #07121f;
   }
 
   body.before-after-preview-open .before-after-post__media,
@@ -253,7 +259,6 @@
     position: relative;
     z-index: 20;
     min-height: 0;
-    height: var(--ba-footer-h);
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
     overflow: hidden;
@@ -261,8 +266,6 @@
     background: #fff;
     border: 0;
     outline: 0;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-    box-shadow: 0 -16px 34px rgba(7, 20, 34, 0.18);
   }
 
   body.before-after-preview-open .before-after-post__header {
@@ -481,7 +484,7 @@
   body.before-after-preview-open .before-after-post__timestamp a { color: #0058a8; }
 }
 
-@media (min-width: 761px) {
+@media (min-width: 1181px), (min-width: 761px) and (orientation: landscape) {
   .before-after-preview .before-after-post__comments-sheet {
     min-height: 0;
     display: grid;
@@ -493,10 +496,15 @@
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (761px <= width <= 1180px) and (orientation: portrait) {
   /* Hotfix: remove dark background bleed between media and white footer. */
   body.before-after-preview-open .before-after-post {
     background: #ffffff;
+  }
+
+  body.before-after-preview-open .before-after-post__single-image,
+  body.before-after-preview-open .before-after-post__single-video {
+    object-fit: contain;
   }
 
   body.before-after-preview-open .before-after-post__viewer {

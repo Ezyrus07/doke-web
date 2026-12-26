@@ -45,7 +45,7 @@ check(indexMigration.includes('personal_template_id') && indexMigration.includes
 
 check(repository.includes("var APPLICATIONS_TABLE = 'quote_template_application_events'"), 'metrics repository does not use the application table');
 check(repository.includes("var FUNNEL_EVENTS_TABLE = 'quote_template_funnel_events'"), 'metrics repository does not use the funnel table');
-check(repository.includes("var METRICS_VIEW = 'quote_template_conversion_metrics'"), 'metrics repository does not read the aggregate view');
+check(repository.includes("client.rpc('get_owner_quote_template_dashboard')"), 'dashboard must use the owner-scoped RPC');
 check(repository.includes('ignoreDuplicates: true') && repository.includes("onConflict: 'event_key'"), 'client event writes are not idempotent');
 check(repository.includes('owner-excluded'), 'repository does not contain owner-traffic containment');
 check(!repository.includes('localStorage'), 'metrics repository must not create localStorage analytics authority');
@@ -73,8 +73,8 @@ check(profileHtml.includes('quote-template-metrics-repository.js') && profileHtm
 check(announceHtml.includes('quote-template-metrics-repository.js') && announceHtml.includes('quote-template-metrics-service.js'), 'listing form does not load metrics layers before the builder');
 check(budgetHtml.includes('quote-template-metrics-repository.js') && budgetHtml.includes('quote-template-metrics-service.js'), 'budget page does not load metrics layers');
 check(profilePageCss.includes('quote-template-metrics.css'), 'owner page does not import the canonical metrics component');
-check(profileController.includes('Isso indica o ponto de saída, não prova que a pergunta causou o abandono'), 'abandonment insight must avoid causal claims');
-check(profileController.includes('totals.started < 20'), 'small sample guidance is missing');
+check(profileController.includes('A causa do abandono continua indeterminada'), 'abandonment insight must avoid causal claims');
+check(profileController.includes('sample.hidden = totals.started >= 20'), 'small sample guidance is missing');
 check(profileCss.includes('.quote-template-metrics__summary') && profileCss.includes('.quote-template-metric-row__grid'), 'responsive visual contract is missing');
 
 if (failures.length) {

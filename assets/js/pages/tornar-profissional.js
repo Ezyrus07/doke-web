@@ -29,13 +29,8 @@
     const statusDate = root.querySelector('[data-professional-profile-status-date]');
     const verificationLink = root.querySelector('[data-professional-verification-link]');
     const feedback = root.querySelector('[data-professional-profile-feedback]');
-    const panels = [...root.querySelectorAll('[data-step-panel]')];
-    const stepCurrent = root.querySelector('[data-step-current]');
-    const stepTargets = [...root.querySelectorAll('[data-step-target]')];
     const nextButton = root.querySelector('[data-step-next]');
-    const backButton = root.querySelector('[data-step-back]');
     const exitButton = root.querySelector('[data-step-exit]');
-    const actions = root.querySelector('.become-pro-actions');
     const submitState = root.querySelector('[data-submit-state]');
     const submitCloseButtons = [...root.querySelectorAll('[data-submit-close]')];
     const submitPrimaryAction = root.querySelector('[data-submit-verification]');
@@ -44,17 +39,9 @@
     const categorySelect = form?.elements?.namedItem('mainCategory') || null;
     const otherCategoryInput = form?.elements?.namedItem('otherCategory') || null;
     const otherCategoryField = root.querySelector('[data-other-category-field]');
-    const reviewCategory = root.querySelector('[data-review-category]');
-    const reviewExperience = root.querySelector('[data-review-experience]');
-    const reviewSpecialties = root.querySelector('[data-review-specialties]');
-    const reviewRegion = root.querySelector('[data-review-region]');
-    const reviewBio = root.querySelector('[data-review-bio]');
-    const totalSteps = Math.max(1, panels.length);
     const experience = window.Doke?.professionalOnboardingExperience;
     const navigationRegistry = window.DokeNavigationRegistry;
 
-    let currentStep = 1;
-    let maxReachedStep = 1;
     let submitting = false;
     let currentProfile = null;
     let saveTimer = 0;
@@ -110,9 +97,8 @@
     const focusField = (fieldName) => {
       if (!fieldName || !form) return;
       const control = form.querySelector(`[name="${CSS.escape(fieldName)}"], [data-profile-setup-field="${CSS.escape(fieldName)}"]`);
-      const target = control?.closest('.become-pro-upload-card') || control;
-      target?.focus?.({ preventScroll: true });
-      target?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+      control?.focus?.({ preventScroll: true });
+      control?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
     };
 
     const handleError = (error) => {
@@ -138,20 +124,10 @@
 
     const fieldValue = (name) => String(form?.elements?.namedItem(name)?.value || '').trim();
 
-    const updateReviewSummary = () => {
-      const selectedCategory = fieldValue('mainCategory');
-      const category = selectedCategory === 'Outros' ? fieldValue('otherCategory') : selectedCategory;
-      if (reviewCategory) reviewCategory.textContent = category || 'Não informada';
-      if (reviewExperience) reviewExperience.textContent = fieldValue('experienceYears') || 'Não informada';
-      if (reviewSpecialties) reviewSpecialties.textContent = fieldValue('specialties') || 'Não informados';
-      if (reviewRegion) reviewRegion.textContent = fieldValue('serviceRegion') || 'Não informado';
-      if (reviewBio) reviewBio.textContent = fieldValue('shortBio') || 'Não informada';
-    };
-
     const persistDraft = async () => {
       if (!experience?.save || !form || (currentProfile?.status && currentProfile.status !== 'draft')) return null;
       try {
-        currentProfile = await experience.save(form, currentStep) || currentProfile;
+        currentProfile = await experience.save(form, 1) || currentProfile;
         root.dataset.professionalProfileStatus = currentProfile?.status || 'draft';
         return currentProfile;
       } catch (error) {
@@ -165,45 +141,6 @@
       saveTimer = window.setTimeout(persistDraft, 260);
     };
 
-    const setStep = (step, options = {}) => {
-      currentStep = Math.max(1, Math.min(totalSteps, Number(step || 1)));
-      maxReachedStep = Math.max(maxReachedStep, currentStep);
-
-      panels.forEach((panel) => {
-        const isActive = Number(panel.dataset.stepPanel) === currentStep;
-        panel.hidden = !isActive;
-        panel.classList.toggle('is-active', isActive);
-      });
-
-      if (stepCurrent) stepCurrent.textContent = String(currentStep);
-      root.dataset.currentStep = String(currentStep);
-
-      stepTargets.forEach((target) => {
-        const targetStep = Number(target.dataset.stepTarget);
-        target.classList.toggle('is-active', targetStep === currentStep);
-        target.classList.toggle('is-complete', targetStep < currentStep);
-        if (targetStep === currentStep) target.setAttribute('aria-current', 'step');
-        else target.removeAttribute('aria-current');
-        target.disabled = targetStep > maxReachedStep;
-        target.setAttribute('aria-disabled', targetStep > maxReachedStep ? 'true' : 'false');
-      });
-
-      if (nextButton) nextButton.textContent = currentStep >= totalSteps ? 'Criar perfil profissional' : 'Continuar';
-
-      if (backButton) {
-        const showBack = currentStep > 1;
-        backButton.hidden = !showBack;
-        backButton.disabled = !showBack;
-        backButton.classList.toggle('is-disabled', !showBack);
-        actions?.classList.toggle('has-back-action', showBack);
-      }
-
-      if (exitButton) exitButton.hidden = currentStep > 1;
-      if (currentStep === 2) updateReviewSummary();
-      clearFeedback();
-      if (!options.skipSave) scheduleDraft();
-    };
-
     const setSubmitting = (active) => {
       submitting = active;
       if (nextButton) {
@@ -211,7 +148,7 @@
         nextButton.setAttribute('aria-busy', active ? 'true' : 'false');
         nextButton.textContent = active
           ? 'Criando perfil…'
-          : (currentStep >= totalSteps ? 'Criar perfil profissional' : 'Continuar');
+          : 'Criar perfil profissional';
       }
       form?.querySelectorAll('input, select, textarea, button').forEach((control) => {
         if (control === nextButton) return;
@@ -263,34 +200,24 @@
       }
     };
 
-    const validateCurrentStep = () => {
-      clearFeedback();
-      return experience?.validateStep?.(form, currentStep);
-    };
-
     nextButton?.addEventListener('click', async () => {
       if (submitting) return;
 
+      clearFeedback();
       try {
-        validateCurrentStep();
+        experience?.validateStep?.(form, 1);
+        experience?.validateStep?.(form, 2);
       } catch (error) {
         handleError(error);
         return;
       }
 
-      if (currentStep < totalSteps) {
-        await persistDraft();
-        setStep(currentStep + 1, { skipSave: true });
-        root.querySelector('.become-pro-form-card')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-        return;
-      }
-
-      const preparedDraft = experience?.serialize?.(form, currentStep);
+      const preparedDraft = experience?.serialize?.(form, 2);
       setSubmitting(true);
       experience?.setState?.('submitting');
 
       try {
-        currentProfile = await experience?.complete?.(form, currentStep, preparedDraft);
+        currentProfile = await experience?.complete?.(form, 2, preparedDraft);
         experience?.setState?.('success');
         if (submitState) {
           submitState.hidden = false;
@@ -307,14 +234,6 @@
       } finally {
         setSubmitting(false);
       }
-    });
-
-    stepTargets.forEach((target) => {
-      target.addEventListener('click', () => {
-        const targetStep = Number(target.dataset.stepTarget);
-        if (!Number.isFinite(targetStep) || submitting || targetStep > maxReachedStep) return;
-        setStep(targetStep);
-      });
     });
 
     const finalizeSubmitState = () => {
@@ -355,58 +274,20 @@
           if (!saved) return;
         }
         const navigate = window.Doke?.navigation?.go || window.DokeNavigate;
-        if (typeof navigate !== 'function') throw new Error('Doke navigation lifecycle is unavailable.');
+        if (typeof navigate !== 'function') throw new Error('Kontrat navigation lifecycle is unavailable.');
         await navigate(target, { source: 'tornar-profissional-exit' });
       } finally {
         exitButton.removeAttribute('aria-busy');
       }
     });
 
-    backButton?.addEventListener('click', () => {
-      if (submitting) return;
-      if (currentStep > 1) {
-        setStep(currentStep - 1);
-        root.querySelector('.become-pro-form-card')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-      } else {
-        const back = window.Doke?.navigation?.back;
-        if (typeof back !== 'function') throw new Error('Doke navigation lifecycle is unavailable.');
-        back('meu-perfil.html', { source: 'tornar-profissional-back' });
-      }
-    });
-
-    root.querySelectorAll('.become-pro-upload-card input[type="file"]').forEach((input) => {
-      input.addEventListener('change', () => {
-        const file = input.files?.[0];
-        const card = input.closest('.become-pro-upload-card');
-        const label = card?.querySelector('[data-upload-label]');
-        const action = card?.querySelector('[data-upload-action]');
-        if (file) {
-          input.dataset.persistedFileName = file.name;
-          input.dataset.persistedFileSize = String(file.size || 0);
-          input.dataset.persistedFileType = file.type || '';
-          card?.classList.add('has-file');
-          if (label) label.textContent = file.name;
-          if (action) action.textContent = 'Trocar arquivo';
-        }
-        scheduleDraft();
-      });
-    });
-
     categorySelect?.addEventListener('change', () => {
       syncOtherCategoryField();
-      updateReviewSummary();
       if (isOtherCategory()) otherCategoryInput?.focus({ preventScroll: true });
     });
-    otherCategoryInput?.addEventListener('input', updateReviewSummary);
     counterSource?.addEventListener('input', updateCount);
-    form?.addEventListener('input', () => {
-      updateReviewSummary();
-      scheduleDraft();
-    });
-    form?.addEventListener('change', () => {
-      updateReviewSummary();
-      scheduleDraft();
-    });
+    form?.addEventListener('input', scheduleDraft);
+    form?.addEventListener('change', scheduleDraft);
 
     experience?.setState?.('loading');
 
@@ -417,12 +298,12 @@
       if (currentProfile?.status === 'draft') {
         experience?.hydrate?.(form, currentProfile);
         syncOtherCategoryField();
-        maxReachedStep = Math.max(1, Number(currentProfile.currentStep || 1));
       }
       syncOtherCategoryField();
+      const region = form?.elements?.namedItem('serviceRegion');
+      const saved = window.Doke?.services?.postalCode?.savedAddress?.() || {};
+      if (region && !region.value) region.value = [saved.city, saved.state].filter(Boolean).join(', ');
       updateCount();
-      updateReviewSummary();
-      setStep(Number(currentProfile?.currentStep || 1), { skipSave: true });
       experience?.setState?.('ready');
       hydration?.ready({ hasItems: true });
       renderProfile(currentProfile, destination);

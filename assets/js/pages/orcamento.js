@@ -24,9 +24,15 @@ const initBudgetPage = () => {
   const query = new URLSearchParams(window.location.search);
   const serviceId = query.get("serviceId") || query.get("id") || query.get("servico") || "";
   const requestedProfessionalId = query.get("professionalId") || query.get("providerId") || "";
+  // Sem anúncio não há o que orçar, e "tentar de novo" não resolveria.
+  if (!serviceId && !query.get("success")) {
+    window.location.replace("resultados.html");
+    return;
+  }
   const successUrl = pageRoot.dataset.budgetSuccessUrl || "pedidos.html";
   const loadingScreen = pageRoot.querySelector("[data-budget-loading]");
   const successScreen = pageRoot.querySelector("[data-budget-success]");
+  const successConversationLink = pageRoot.querySelector("[data-budget-success-conversation-link]");
   const successOrderLink = pageRoot.querySelector("[data-budget-success-order-link]");
   const successProvider = pageRoot.querySelector("[data-budget-success-provider]");
   const successService = pageRoot.querySelector("[data-budget-success-service]");
@@ -199,7 +205,7 @@ const initBudgetPage = () => {
     const providerNode = context.querySelector("[data-budget-context-provider]");
     const price = context.querySelector("[data-budget-context-price]");
     const region = context.querySelector("[data-budget-context-region]");
-    const schedule = context.querySelector("[data-budget-context-schedule]");
+    const schedule = pageRoot.querySelector("[data-budget-context-schedule]");
     const detailLink = context.querySelector("[data-budget-context-detail]");
     const images = getServiceImages(serviceItem);
 
@@ -214,10 +220,10 @@ const initBudgetPage = () => {
     }
     if (fallback) {
       fallback.hidden = Boolean(images[0]);
-      fallback.textContent = serviceItem.providerInitials || "DK";
+      fallback.textContent = serviceItem.providerInitials || "K";
     }
     if (title) title.textContent = serviceItem.title || serviceItem.category || "Serviço selecionado";
-    if (providerNode) providerNode.textContent = `Por ${serviceItem.providerName || "Profissional Doke"}`;
+    if (providerNode) providerNode.textContent = `Por ${serviceItem.providerName || "Profissional"}`;
     if (price) price.textContent = serviceItem.priceLabel || "Sob orçamento";
     if (region) region.textContent = serviceItem.location || serviceItem.serviceRegion || "Região a confirmar";
     if (detailLink) detailLink.href = `detalhe-anuncio.html?id=${encodeURIComponent(serviceItem.id || serviceId)}`;
@@ -441,15 +447,12 @@ const initBudgetPage = () => {
     pageRoot.dataset.quoteMode = quoteMode;
     const title = pageRoot.querySelector("[data-budget-details-title]");
     const description = pageRoot.querySelector("[data-budget-details-description]");
-    const customCopy = pageRoot.querySelector("[data-budget-custom-questions-copy]");
     if (quoteMode === "custom") {
-      if (title) title.textContent = "Responda ao profissional";
-      if (description) description.textContent = "Descreva o que precisa e responda às perguntas criadas para este anúncio.";
-      if (customCopy) customCopy.textContent = "Somente as perguntas definidas pelo profissional aparecem aqui.";
+      if (title) title.textContent = "Sobre o servi\u00e7o";
+      if (description) description.textContent = "Responda ao profissional e conte o que precisa.";
     } else {
-      if (title) title.textContent = "Conte o que você precisa";
-      if (description) description.textContent = "Descreva o problema ou resultado esperado. A Doke solicitará apenas prazo, endereço e anexos opcionais.";
-      if (customCopy) customCopy.textContent = "Responda às perguntas configuradas para este anúncio.";
+      if (title) title.textContent = "Conte o que voc\u00ea precisa";
+      if (description) description.textContent = "Descreva o que precisa.";
     }
   };
 
@@ -481,7 +484,7 @@ const initBudgetPage = () => {
       }
 
       selectedService = serviceItem;
-      provider = serviceItem.providerName || serviceItem.professionalName || "Profissional Doke";
+      provider = serviceItem.providerName || serviceItem.professionalName || "Profissional Kontrat";
       service = normalizeBudgetLabel(serviceItem.title || serviceItem.detailTitle || serviceItem.category || "Serviço selecionado");
       professionalId = serviceItem.professionalId || serviceItem.providerId || serviceItem.ownerId || professionalId;
       professionalProfileId = serviceItem.professionalProfileId || serviceItem.profileId || "";
@@ -502,6 +505,7 @@ const initBudgetPage = () => {
   };
 
   const showSuccessScreen = (order) => {
+      window.DokeFormAutosave?.clear(form);
     if (!successScreen || !order) {
       if (typeof window.DokeNavigate === 'function') {
         window.DokeNavigate(`${successUrl}?order=${encodeURIComponent(order?.id || "")}`, { source: 'budget-success' });
@@ -512,6 +516,10 @@ const initBudgetPage = () => {
     const orderId = order.id || "";
     const orderUrl = `${successUrl}?order=${encodeURIComponent(orderId)}`;
     if (successOrderLink) successOrderLink.href = orderUrl;
+    if (successConversationLink) {
+      successConversationLink.href = `mensagens.html?order=${encodeURIComponent(orderId)}`;
+      successConversationLink.hidden = !orderId;
+    }
     if (successProvider) successProvider.textContent = order.providerName || order.provider || provider || "o profissional";
     if (successService) successService.textContent = order.serviceTitle || order.service || order.title || service || "Serviço solicitado";
 
@@ -608,13 +616,15 @@ const initBudgetPage = () => {
     const addressSummary = form.querySelector("[data-address-summary]");
     const addressLine = form.querySelector("[data-address-line]");
     const addressMeta = form.querySelector("[data-address-meta]");
-    const addressModal = document.querySelector("[data-address-modal]");
-    const addressForm = addressModal?.querySelector("[data-address-form]");
-    const openAddressButtons = [...pageRoot.querySelectorAll("[data-open-address-modal]")];
-    const closeAddressButtons = [...(addressModal?.querySelectorAll("[data-close-address-modal]") || [])];
+
 
     const panels = [...form.querySelectorAll("[data-step-panel]")];
     const indicators = [...pageRoot.querySelectorAll("[data-step-target]")];
+    const progressLabel = pageRoot.querySelector("[data-budget-progress-label]");
+    const progressName = pageRoot.querySelector("[data-budget-progress-name]");
+    const progressTrack = pageRoot.querySelector("[data-budget-progress-track]");
+    const progressFill = pageRoot.querySelector("[data-budget-progress-fill]");
+    const progressNames = ["Detalhes", "Data e local", "Revis\u00e3o"];
     const prevButton = form.querySelector("[data-step-prev]");
     const nextButton = form.querySelector("[data-step-next]");
     const submitButton = form.querySelector("[data-step-submit]");
@@ -654,11 +664,21 @@ const initBudgetPage = () => {
       }
     };
 
+    const isRemoteService = () => String(selectedService?.serviceMode || "").trim().toLowerCase() === "online";
+    const addressCard = addressRequiredInput?.closest(".budget-address-card") || addressRequiredInput?.parentElement?.querySelector(".budget-address-card");
+    const syncAddressRequirement = () => { if (addressCard) addressCard.hidden = isRemoteService(); };
+    document.addEventListener("doke:budget-service-context", syncAddressRequirement);
+    syncAddressRequirement();
+
+    const approximateLocation = (address) => isRemoteService() ? {} : ({
+      bairro: String(address?.bairro || "").trim(),
+      cidade: String(address?.cidade || "").trim(),
+      uf: String(address?.uf || "").trim().toUpperCase()
+    });
+
     const summarizeAddress = (address) => {
       if (!address) return "";
-      const line1 = [address.rua, address.numero].filter(Boolean).join(", ");
-      const line2 = [address.bairro, address.cidade, address.uf].filter(Boolean).join(" · ");
-      return [line1, line2].filter(Boolean).join(" · ");
+      return [address.bairro, address.cidade, address.uf].filter(Boolean).join(" · ");
     };
 
     const applySavedLocation = (address) => {
@@ -674,12 +694,15 @@ const initBudgetPage = () => {
 
       if (addressRequiredInput) addressRequiredInput.value = summarizeAddress(address);
       if (addressTitle) addressTitle.textContent = address.titulo || "Endereço salvo";
-      if (addressSummary) addressSummary.textContent = address.complemento || address.referencia || "Endereço pronto para este pedido e para os próximos.";
+      if (addressSummary) addressSummary.textContent = "Confira bairro, cidade e UF para este pedido.";
       if (addressLine) addressLine.textContent = summarizeAddress(address);
       if (addressMeta) addressMeta.hidden = false;
     };
 
-    applySavedLocation(readStoredLocation());
+    const prefillLocation = () => window.KontratBudgetAddress.prefillLocation({
+      read: () => savedLocation, save: applySavedLocation, readStored: readStoredLocation
+    });
+    document.addEventListener('doke:budget-account-ready', prefillLocation, { once: true });
 
     const lockViewport = () => {
       lockedScrollY = window.scrollY || window.pageYOffset || 0;
@@ -695,59 +718,15 @@ const initBudgetPage = () => {
       window.scrollTo(0, nextScrollY);
     };
 
-    const openAddressModal = () => {
-      if (!addressModal || !addressForm) return;
-      if (savedLocation) {
-        Object.entries(savedLocation).forEach(([key, value]) => {
-          const field = addressForm.elements.namedItem(key);
-          if (field && "value" in field) field.value = value || "";
-        });
-        const checkedField = addressForm.elements.namedItem("padrao");
-        if (checkedField && "checked" in checkedField) checkedField.checked = true;
-      } else {
-        addressForm.reset();
-        const city = addressForm.elements.namedItem("cidade");
-        const uf = addressForm.elements.namedItem("uf");
-        const padrao = addressForm.elements.namedItem("padrao");
-        if (city) city.value = "Salvador";
-        if (uf) uf.value = "BA";
-        if (padrao) padrao.checked = true;
+    const { open: openAddressModal } = window.KontratBudgetAddress.mount(pageRoot, {
+      read: () => savedLocation,
+      onSubmit: () => recordQuoteStarted(currentStep),
+      approximate: true,
+      lock: lockViewport, unlock: unlockViewport,
+      save(address, asDefault) {
+        if (asDefault) { window.localStorage.setItem(defaultLocationKey, JSON.stringify(address)); }
+        applySavedLocation(address);
       }
-      lockViewport();
-      addressModal.showModal();
-      window.requestAnimationFrame(() => {
-        const firstField = addressForm.querySelector('input:not([type="checkbox"]), textarea');
-        if (firstField && window.innerWidth <= 760) firstField.focus({ preventScroll: true });
-      });
-    };
-
-    const closeAddressModal = () => addressModal?.close();
-    openAddressButtons.forEach((button) => button.addEventListener("click", openAddressModal));
-    closeAddressButtons.forEach((button) => button.addEventListener("click", closeAddressModal));
-    // Deliberately avoid closing the address modal on backdrop click.
-    // This prevents accidental exits while selecting fields on mobile.
-    addressModal?.addEventListener("close", unlockViewport);
-
-    addressForm?.addEventListener("submit", (event) => {
-      event.preventDefault();
-      recordQuoteStarted(currentStep);
-      if (!addressForm.reportValidity()) return;
-      const data = new FormData(addressForm);
-      const payload = {
-        titulo: String(data.get("titulo") || "Endereço salvo"),
-        rua: String(data.get("rua") || ""),
-        numero: String(data.get("numero") || ""),
-        bairro: String(data.get("bairro") || ""),
-        cidade: String(data.get("cidade") || "Salvador"),
-        uf: String(data.get("uf") || "BA").toUpperCase(),
-        complemento: String(data.get("complemento") || ""),
-        referencia: String(data.get("referencia") || "")
-      };
-      if (data.get("padrao")) {
-        window.localStorage.setItem(defaultLocationKey, JSON.stringify(payload));
-      }
-      applySavedLocation(payload);
-      closeAddressModal();
     });
 
     const syncCount = () => {
@@ -772,13 +751,25 @@ const initBudgetPage = () => {
     const validateSelectedAttachments = (files) => {
       const repository = window.Doke?.repositories?.attachments;
       if (!files?.length || !repository?.validateFiles) return files || [];
+      if (files.some((file) => String(file.type || "").startsWith("video/"))) {
+        throw new Error("Vídeo ainda não é aceito. Envie fotos ou PDF.");
+      }
       return repository.validateFiles(files, { maxFiles: 8 });
     };
+
+    const desiredDateInput = form.elements.namedItem("data");
+    const validateDesiredDateFormat = () => {
+      if (!desiredDateInput) return;
+      const value = desiredDateInput.value;
+      const invalid = value && (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith("0000-"));
+      desiredDateInput.setCustomValidity(invalid ? "Informe uma data com ano de quatro dígitos." : "");
+    };
+    desiredDateInput?.addEventListener("input", validateDesiredDateFormat);
 
     const validatéStep = (index) => {
       const panel = panels[index];
       if (!panel) return true;
-      if (index === addressStepIndex && (!savedLocation || !addressRequiredInput?.value)) {
+      if (index === addressStepIndex && !isRemoteService() && (!savedLocation || !String(savedLocation.bairro || "").trim() || !String(savedLocation.cidade || "").trim() || !/^[A-Z]{2}$/i.test(String(savedLocation.uf || "").trim()))) {
         openAddressModal();
         return false;
       }
@@ -794,6 +785,7 @@ const initBudgetPage = () => {
         }
         firstInput?.setCustomValidity("");
       }
+      validateDesiredDateFormat();
       const fields = [...panel.querySelectorAll("input, select, textarea")].filter((field) => {
         if (field.type === "hidden" || field.type === "file") return false;
         if (field.type === "checkbox") return field.required;
@@ -816,15 +808,20 @@ const initBudgetPage = () => {
         panel.classList.toggle("is-active", active);
       });
       indicators.forEach((indicator, indicatorIndex) => {
-        const bullet = indicator.querySelector(".budget-progress-step__bullet");
         const isComplete = indicatorIndex < currentStep;
         const isActive = indicatorIndex === currentStep;
         indicator.classList.toggle("is-active", isActive);
         indicator.classList.toggle("is-complete", isComplete);
-        if (bullet) {
-          bullet.textContent = isComplete ? "✓" : String(indicatorIndex + 1);
-        }
+        if (isActive) indicator.setAttribute("aria-current", "step");
+        else indicator.removeAttribute("aria-current");
       });
+      if (progressLabel) progressLabel.textContent = `Etapa ${currentStep + 1} de ${panels.length}`;
+      if (progressName) progressName.textContent = progressNames[currentStep] || "";
+      if (progressTrack) {
+        progressTrack.setAttribute("aria-valuemax", String(panels.length));
+        progressTrack.setAttribute("aria-valuenow", String(currentStep + 1));
+      }
+      if (progressFill) progressFill.dataset.stepProgressValue = String(Math.round((currentStep + 1) / panels.length * 100));
       if (prevButton) prevButton.hidden = currentStep === 0;
       if (exitButton) exitButton.hidden = currentStep !== 0;
       actions?.classList.toggle("has-back-action", currentStep > 0);
@@ -901,6 +898,8 @@ const initBudgetPage = () => {
     });
     goToStep(0);
 
+    // Keep the same command across retries, including a lost create response.
+    let submissionIntent = null;
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (currentStep !== panels.length - 1) {
@@ -957,7 +956,7 @@ const initBudgetPage = () => {
       const payload = {
         provider,
         providerName: provider,
-        providerInitials: selectedService?.providerInitials || selectedService?.avatar || "DK",
+        providerInitials: selectedService?.providerInitials || selectedService?.avatar || "K",
         professionalId: professionalId || selectedService?.professionalId || selectedService?.providerId || "",
         providerId: professionalId || selectedService?.providerId || selectedService?.professionalId || "",
         professionalProfileId: professionalProfileId || selectedService?.professionalProfileId || "",
@@ -985,7 +984,7 @@ const initBudgetPage = () => {
           providerId: professionalId || selectedService?.professionalId || selectedService?.providerId || "",
           professionalProfileId: professionalProfileId || selectedService?.professionalProfileId || "",
           providerName: provider,
-          providerInitials: selectedService?.providerInitials || selectedService?.avatar || "DK",
+          providerInitials: selectedService?.providerInitials || selectedService?.avatar || "K",
           priceMode: selectedService?.priceMode || selectedService?.priceType || "",
           priceValue: selectedService?.priceValue ?? selectedService?.price ?? null,
           priceLabel: selectedService?.priceLabel || "Sob orçamento",
@@ -1000,9 +999,9 @@ const initBudgetPage = () => {
         },
         requestType: "Solicitação de orçamento",
         scope: "Definido pela descrição e pelas respostas do cliente",
-        location: summarizeAddress(savedLocation),
-        locationTitle: savedLocation?.titulo || "Endereço salvo",
-        locationDetails: savedLocation || {},
+        city: approximateLocation(savedLocation).cidade || "",
+        state: approximateLocation(savedLocation).uf || "",
+        locationDetails: approximateLocation(savedLocation),
         property: "Não solicitado",
         urgency: data.get("urgencia") || "Sem pressa",
         desiredDate: data.get("data") || "",
@@ -1028,22 +1027,52 @@ const initBudgetPage = () => {
       };
 
       try {
+        if (typeof ordersService?.create !== "function") {
+          throw new Error("O serviço de pedidos não está disponível. Tente novamente em instantes.");
+        }
+        if (attachmentFiles.length && (typeof attachmentsRepository?.uploadOrderFiles !== "function")) {
+          throw new Error("O serviço de anexos não está disponível. Tente novamente em instantes.");
+        }
         const latestService = await window.Doke?.services?.services?.getById?.(serviceId);
         if (!latestService || String(latestService.status || "active").toLowerCase() !== "active") {
           throw new Error("Este anúncio não está mais aceitando novos pedidos.");
         }
-        let savedOrder = ordersService?.create
-          ? await ordersService.create(payload)
-          : Object.assign({ id: `order-${Date.now()}` }, payload);
+        const signature = JSON.stringify({
+          actorId: window.Doke?.session?.getCurrentUser?.()?.id || '',
+          ...payload, createdAt: null, creatédAt: null, updatedAt: null
+        });
+        if (!submissionIntent || submissionIntent.signature !== signature) {
+          submissionIntent = { signature, payload: { ...payload, idempotencyKey: createMetricToken("quote-command") }, order: null, sent: new Map() };
+        }
+        let savedOrder = submissionIntent.order || await ordersService.create(submissionIntent.payload);
+        if (!savedOrder?.id) {
+          throw new Error("O envio não foi confirmado. Tente novamente para verificar sua solicitação.");
+        }
+        submissionIntent.order = savedOrder;
 
         if (attachmentFiles.length) {
           if (!attachmentsRepository?.uploadOrderFiles) {
             throw new Error("O serviço de anexos não está disponível. Recarregue a página e tente novamente.");
           }
-          const uploadedAttachments = await attachmentsRepository.uploadOrderFiles(savedOrder.id, attachmentFiles, { maxFiles: 8 });
-          savedOrder = ordersService?.updateAttachments
-            ? await ordersService.updateAttachments(savedOrder.id, uploadedAttachments)
-            : Object.assign({}, savedOrder, { attachments: uploadedAttachments });
+          // Um arquivo por vez: ao tentar de novo, o que já foi enviado não é repetido.
+          try {
+            for (const file of attachmentFiles) {
+              const key = [file.name, file.size, file.lastModified].join("|");
+              if (submissionIntent.sent.has(key)) continue;
+              const [uploaded] = await attachmentsRepository.uploadOrderFiles(savedOrder.id, [file]);
+              submissionIntent.sent.set(key, uploaded);
+            }
+          } catch (error) {
+            throw new Error("Seu pedido foi criado, mas uma foto não foi enviada. Tente novamente ou remova o arquivo.");
+          }
+          // Só o modo local guarda a lista dentro do pedido; no servidor os detalhes leem a pasta.
+          if (ordersService.getOrdersProviderStatus?.().mockDevelopmentActive === true) {
+            const updatedOrder = await ordersService.updateAttachments(savedOrder.id, [...submissionIntent.sent.values()]);
+            if (!updatedOrder?.id || updatedOrder.id !== savedOrder.id) {
+              throw new Error("Não foi possível confirmar os anexos do pedido. Tente novamente.");
+            }
+            savedOrder = updatedOrder;
+          }
         }
 
         recordQuoteSubmitted(savedOrder);
@@ -1060,6 +1089,7 @@ const initBudgetPage = () => {
           await loadingFeedback.close();
         }
         restoreSubmitButton();
+        if (submitButton) submitButton.textContent = "Tentar novamente";
         window.DokeDialog.alert(error?.message || "Não foi possível enviar o orçamento agora.");
       }
     });
@@ -1128,7 +1158,7 @@ const initBudgetPage = () => {
       list.innerHTML = filtered.map((order) => {
         const status = order.status || "pending";
         const serviceName = order.service || "Serviço solicitado";
-        const providerName = order.provider || "Profissional Doke";
+        const providerName = order.provider || "Profissional Kontrat";
         const summary = order.details || "Seu pedido foi registrado e está pronto para seguir por aqui.";
         const location = order.locationTitle || order.location || "A definir";
         const urgency = order.urgency || "Sem pressa";
@@ -1165,7 +1195,7 @@ const initBudgetPage = () => {
               </div>
               <div class="orders-card__timeline">
                 <strong>Próximo passo</strong>
-                <p>${nextAction} dentro do Doke.</p>
+                <p>${nextAction} dentro do Kontrat.</p>
               </div>
             </div>
 
@@ -1224,7 +1254,7 @@ const initBudgetPage = () => {
       list.innerHTML = searched.map((order) => {
         const status = order.status || "pending";
         const serviceName = order.service || "Serviço solicitado";
-        const providerName = order.provider || "Profissional Doke";
+        const providerName = order.provider || "Profissional Kontrat";
         const summary = order.details || "Seu pedido foi registrado e está pronto para seguir por aqui.";
         const location = order.locationTitle || order.location || "A definir";
         const urgency = order.urgency || "Sem pressa";
@@ -1261,7 +1291,7 @@ const initBudgetPage = () => {
               </div>
               <div class="orders-card__timeline">
                 <strong>Próximo passo</strong>
-                <p>${nextAction} dentro do Doke.</p>
+                <p>${nextAction} dentro do Kontrat.</p>
               </div>
             </div>
 
@@ -1375,7 +1405,7 @@ const initBudgetPage = () => {
 
   const accountAccess = window.Doke?.services?.accountAccess;
   if (!accountAccess?.guardPage) {
-    hydration?.error(new Error('Serviço de autenticação indisponível.'), { source: 'budget-account-access' });
+    hydration?.error(new Error('Não foi possível confirmar sua conta agora. Tente novamente.'), { source: 'budget-account-access' });
     return;
   }
 
@@ -1385,6 +1415,14 @@ const initBudgetPage = () => {
   }).then((access) => {
     if (!access?.allowed) return null;
     hydration?.mark('auth');
+    const confirmedOrderId = query.get('success') === '1' && query.get('order');
+    if (confirmedOrderId) {
+      return Promise.resolve(window.Doke?.services?.orders?.getById?.(confirmedOrderId)).then((order) => {
+        if (!order?.id) throw new Error('Não foi possível localizar a solicitação.');
+        showSuccessScreen(order);
+      });
+    }
+    document.dispatchEvent(new CustomEvent('doke:budget-account-ready'));
     return hydrateServiceContext();
   }).then(() => {
     hydration?.mark('service-context');

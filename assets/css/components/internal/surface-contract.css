@@ -91,7 +91,6 @@
 .content-surface--interactive:hover {
   transform: var(--doke-interaction-lift-card);
   border-color: var(--content-surface-interactive-border);
-  box-shadow: var(--content-surface-shadow-raised);
 }
 
 .content-surface--interactive:focus-visible {
@@ -104,7 +103,6 @@
     --content-surface-radius: var(--radius-md);
   }
 }
-
 
 /* Content disclosure
    Shared details/summary anatomy for FAQ-style content surfaces.
@@ -189,7 +187,6 @@
   line-height: 1.7;
   font-size: 0.94rem;
 }
-
 
 /* Content surface icons
    Shared icon-container anatomy for content cards, support panels and
@@ -296,7 +293,6 @@
     --content-surface-icon-size: 64px;
   }
 }
-
 
 /* Content side lists
    Shared anatomy for compact side-panel lists/cards used inside content surfaces.

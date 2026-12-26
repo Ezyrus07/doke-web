@@ -86,6 +86,23 @@
 
 .app-header .home-side-meta__tablet-menu svg,
 .app-header .home-side-meta__search svg,
+/* Resposta do suporte ainda não lida. */
+.app-header .home-side-meta__alert[data-support-unread] {
+  position: relative;
+}
+
+.app-header .home-side-meta__alert[data-support-unread]::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 7px;
+  inset-inline-end: 7px;
+  inline-size: 11px;
+  block-size: 11px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--color-danger-strong, #d64545);
+}
+
 .app-header .home-side-meta__alert svg,
 .app-header .detail-standard-topbar__back svg,
 .app-header .topbar-shortcut svg,
@@ -175,7 +192,7 @@ body[data-page="home"].has-global-header > .app-shell > .page > .app-header > .a
   gap: var(--doke-header-gap);
 }
 
-body[data-page="home"] .app-header .home-side-meta__search-form:not(.is-active):not(.is-open) {
+body[data-page="home"] .app-header .home-side-meta__search-form:not(.is-active):not(.is-open):not(.is-expanded) {
   display: none;
 }
 
@@ -247,9 +264,7 @@ body[data-page].has-global-header > .app-shell > .page > .app-header {
   width: var(--doke-header-rail, var(--doke-page-rail));
   max-inline-size: var(--doke-header-rail, var(--doke-page-rail));
   max-width: var(--doke-header-rail, var(--doke-page-rail));
-  min-block-size: var(--doke-header-height);
   margin-inline: auto;
-  padding-block: 12px 8px;
   background: transparent;
   box-shadow: none;
 }
@@ -259,16 +274,11 @@ body[data-page].has-global-header > .app-shell > .page > .app-header > .app-head
   width: var(--doke-header-rail, var(--doke-page-rail));
   max-inline-size: var(--doke-header-rail, var(--doke-page-rail));
   max-width: var(--doke-header-rail, var(--doke-page-rail));
-  min-block-size: var(--doke-header-control-size);
-  block-size: var(--doke-header-control-size);
-  max-block-size: var(--doke-header-control-size);
   margin-inline: auto;
   padding-inline: 0;
   display: flex;
-  align-items: center;
   justify-content: space-between;
   gap: var(--doke-header-gap);
-  box-sizing: border-box;
 }
 
 body[data-page].has-global-header .app-header .app-header__group,
@@ -299,7 +309,7 @@ body[data-page].has-global-header .app-header [data-header-context] {
   min-inline-size: 0;
 }
 
-body[data-page].has-global-header .app-header .home-side-meta__search-form:not(.is-active):not(.is-open) {
+body[data-page].has-global-header .app-header .home-side-meta__search-form:not(.is-active):not(.is-open):not(.is-expanded) {
   display: none;
 }
 
@@ -410,7 +420,6 @@ html:not([data-auth-surface-ready="true"]) body[data-page].has-global-header .ap
 body[data-page].has-global-header .app-header .home-side-meta__profile-wrap {
   position: relative;
   display: inline-flex;
-  align-items: center;
   flex: 0 0 auto;
   min-inline-size: 0;
 }
@@ -419,11 +428,6 @@ body[data-page].has-global-header .app-header :is(.home-side-meta__profile, .app
   inline-size: var(--doke-header-profile-width);
   min-inline-size: min(100%, var(--doke-header-profile-width));
   max-inline-size: var(--doke-header-profile-width);
-  min-block-size: var(--doke-header-profile-height);
-  block-size: var(--doke-header-profile-height);
-  max-block-size: var(--doke-header-profile-height);
-  display: inline-flex;
-  align-items: center;
   flex: 0 1 var(--doke-header-profile-width);
   gap: 8px;
   padding: 5px 12px 5px 6px;
@@ -436,7 +440,6 @@ body[data-page].has-global-header .app-header :is(.home-side-meta__profile, .app
   text-decoration: none;
   transform: none;
   overflow: hidden;
-  box-sizing: border-box;
 }
 
 body[data-page].has-global-header .app-header .topbar-search {
@@ -535,7 +538,6 @@ body[data-page].has-global-header .app-header .home-side-meta__identity span {
 
 body[data-page].has-global-header .app-header .home-side-meta__profile-caret-button {
   inline-size: var(--doke-header-control-size);
-  block-size: var(--doke-header-profile-height);
   flex: 0 0 var(--doke-header-control-size);
   border: var(--doke-header-border);
   border-radius: var(--radius-base);
@@ -566,12 +568,8 @@ body[data-page].has-global-header .app-header .home-side-meta__profile-caret-but
 
 @media (max-width: 760px) {
   body[data-page].has-global-header {
-    --doke-header-height: 64px;
-    --doke-header-control-size: 42px;
-    --doke-header-profile-height: 46px;
     --doke-header-profile-width: 46px;
     --doke-header-profile-copy-width: 0px;
-    --doke-header-avatar-size: 36px;
     --doke-header-gap: 8px;
   }
 
@@ -658,7 +656,6 @@ body[data-page].has-global-header .app-header .home-side-meta__profile-caret-but
   }
 }
 
-
 /* Visual Recovery 02.2 — header parity refinements.
    Keeps the shared app-header visually aligned with the page rail across home,
    marketplace, profile and internal pages. */
@@ -674,7 +671,6 @@ body[data-page].has-global-header {
 
 body[data-page].has-global-header > .app-shell > .page > .app-header {
   margin-block: 0;
-  padding-block: 12px 8px;
 }
 
 body[data-page].has-global-header .app-header :is(.home-side-meta__location-text, .detail-standard-topbar__location span:not(.home-side-meta__caret)) {
@@ -858,7 +854,7 @@ body[data-page].has-global-header .app-header .home-side-meta__tablet-menu {
   }
 
   body:is(.orders-page-shell, .notifications-page-shell).has-global-header
-  .app-header.home-side-meta .page-header-context__action {
+  .app-header.home-side-meta .page-header-context__action:where(:not([hidden])) {
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
@@ -893,6 +889,13 @@ body[data-page].has-global-header .app-header .home-side-meta__tablet-menu {
 
   body:is(.orders-page-shell, .notifications-page-shell).has-global-header
   .app-header.home-side-meta .page-header-context__action:is(:hover, :focus-visible) {
+    border-color: rgba(24, 75, 118, 0.12);
+    background: rgba(255, 255, 255, 0.98);
+    transform: translateY(-1px);
+  }
+
+  body:is(.orders-page-shell, .notifications-page-shell).has-global-header
+  .app-header.home-side-meta .page-header-context__action:is(:focus-visible) {
     border-color: rgba(24, 75, 118, 0.12);
     background: rgba(255, 255, 255, 0.98);
     box-shadow: var(--doke-header-shadow-hover);
@@ -1012,6 +1015,11 @@ body[data-page].has-global-header {
   body[data-page].has-global-header .app-header .home-side-meta__location:is(:hover, :focus-visible) {
     border-color: rgba(24, 75, 118, 0.12);
     background: rgba(255, 255, 255, 0.98);
+  }
+
+  body[data-page].has-global-header .app-header .home-side-meta__location:is(:focus-visible) {
+    border-color: rgba(24, 75, 118, 0.12);
+    background: rgba(255, 255, 255, 0.98);
     box-shadow: var(--doke-header-shadow-hover, var(--doke-header-shadow));
   }
 
@@ -1077,22 +1085,28 @@ body[data-page].has-global-header .app-header.home-side-meta
 }
 
 @media (min-width: 561px) and (max-width: 760px) {
+  body[data-page].has-global-header {
+    --doke-header-location-width-tablet: min(176px, 34vw);
+  }
+
   body[data-page="home"].has-global-header {
     --doke-header-height: 66px;
     --doke-header-control-size: 42px;
     --doke-header-profile-height: 46px;
     --doke-header-avatar-size: 36px;
     --doke-header-gap: 8px;
-    --doke-header-location-width-tablet: min(176px, 34vw);
   }
 
-  body[data-page="home"].has-global-header .app-header .home-side-meta__location {
+  body[data-page].has-global-header .app-header .home-side-meta__location {
     box-sizing: border-box;
     inline-size: var(--doke-header-location-width-tablet);
     width: var(--doke-header-location-width-tablet);
     min-inline-size: var(--doke-header-location-width-tablet);
     max-inline-size: var(--doke-header-location-width-tablet);
     flex: 0 1 var(--doke-header-location-width-tablet);
+  }
+
+  body[data-page="home"].has-global-header .app-header .home-side-meta__location {
     display: inline-flex;
     justify-content: center;
     overflow: hidden;
@@ -1102,7 +1116,6 @@ body[data-page].has-global-header .app-header.home-side-meta
     display: none;
   }
 }
-
 
 /* Tablet drawer trigger boundary.
    Contract: until 1199px the app uses header + drawer, not persistent sidebar.
@@ -1480,7 +1493,6 @@ body[data-page].has-global-header .app-header .home-side-meta__profile-caret-but
   }
 }
 
-
 /* Header profile presence lock
    The profile slot must never disappear while auth hydration is pending.
    Runtime may change identity text/avatar, but not remove the control from the header. */
@@ -1492,4 +1504,64 @@ html:not([data-auth-surface-ready="true"]) body[data-page].has-global-header .ap
 
 body[data-page].has-global-header .app-header :is(.home-side-meta__profile, .app-header__profile) {
   display: inline-flex;
+}
+
+/* UX-RESP-DEBT-005 — contextual portrait tablet visibility authority. */
+@media (min-width: 768px) and (max-width: 899px) and (orientation: portrait) {
+  body:is(.orders-page-shell, .notifications-page-shell, .wallet-page-shell).has-global-header
+    > .app-shell > .page > .app-header.home-side-meta {
+    display: flex;
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  body:is(.orders-page-shell, .notifications-page-shell, .wallet-page-shell).has-global-header
+    > .app-shell > .page > .app-header.home-side-meta > .app-header__inner {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+
+/* Busca do topo aberta: lupa, texto e fechar formam um campo só, em todas as páginas. */
+body[data-page] .app-header:has(.home-side-meta__search-form.is-expanded) .home-side-meta__search {
+  display: none;
+}
+
+body[data-page] .app-header .home-side-meta__search-form.is-expanded {
+  width: min(320px, 40vw);
+  max-width: min(320px, 40vw);
+  gap: var(--space-2);
+  padding: 0 0 0 14px;
+  border: var(--doke-header-border);
+  border-radius: var(--doke-header-control-radius, var(--radius-base));
+  background: var(--doke-header-bg, #fff);
+}
+
+.app-header .home-side-meta__search-form.is-expanded::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  background: var(--doke-header-ink, #0b335d);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='5.75'/%3E%3Cpath d='m16 16 4 4'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='5.75'/%3E%3Cpath d='m16 16 4 4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+body[data-page] .app-header .home-side-meta__search-form.is-expanded :is(.home-side-meta__search-input, .home-side-meta__search-close) {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+body[data-page] .app-header .home-side-meta__search-form.is-expanded .home-side-meta__search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+}
+
+/* O ✕ do campo já limpa: sem o segundo ✕ do navegador. */
+.app-header .home-side-meta__search-form.is-expanded .home-side-meta__search-input::-webkit-search-cancel-button {
+  appearance: none;
+  -webkit-appearance: none;
 }

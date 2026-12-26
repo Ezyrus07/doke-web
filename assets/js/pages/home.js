@@ -6,12 +6,25 @@ function initAccountOnboarding(signal) {
   const feedback = form.querySelector('[data-account-onboarding-feedback]');
   const submitButton = form.querySelector('[data-account-onboarding-submit]');
   const skipButton = form.querySelector('[data-account-onboarding-skip]');
-  const lookupButton = form.querySelector('[data-account-onboarding-lookup]');
-  const changeButton = form.querySelector('[data-account-onboarding-change]');
   const locationResult = form.querySelector('[data-account-onboarding-location]');
   const cityLabel = form.querySelector('[data-account-onboarding-city]');
   const stateLabel = form.querySelector('[data-account-onboarding-state]');
   const postalInput = form.elements.postalCode;
+  const title = form.querySelector('[data-account-onboarding-title]');
+  const message = form.querySelector('[data-account-onboarding-message]');
+  const photoButton = form.querySelector('[data-account-onboarding-photo]');
+  const fileInput = form.querySelector('[data-account-onboarding-file]');
+  const preview = form.querySelector('[data-account-onboarding-preview]');
+  const initial = form.querySelector('[data-account-onboarding-initial]');
+  const progress = Array.from(form.querySelectorAll('.account-onboarding__progress span'));
+  // Um assunto por tela, como num cadastro de rede social.
+  const STEPS = [
+    { key: 'local', title: 'Onde você está?', message: 'Digite seu CEP.' },
+    { key: 'foto', title: 'Adicione uma foto', message: 'Assim as pessoas reconhecem você.' },
+    { key: 'bio', title: 'Fale sobre você', message: 'Uma ou duas frases já bastam.' }
+  ];
+  let step = 0;
+  let profile = {};
   let submitting = false;
   let lookingUp = false;
   let refreshVersion = 0;
@@ -44,6 +57,37 @@ function initAccountOnboarding(signal) {
     setLocation('', '');
   };
 
+  // A cidade salva no perfil aparece no cabeçalho enquanto não há endereço cadastrado.
+  const rememberCity = (profile) => {
+    if (!profile?.city || !profile?.state) return;
+    window.localStorage.setItem('doke.profileLocation', `${profile.city}, ${profile.state}`);
+    window.Doke?.setHeaderProfileLocation?.(window.Doke.session?.getCurrentUser?.()?.id, profile);
+    document.dispatchEvent(new CustomEvent('doke:service-location-change'));
+  };
+
+  const submitLabel = () => {
+    if (STEPS[step].key === 'bio') return 'Concluir';
+    return STEPS[step].key === 'foto' && preview.hidden ? 'Adicionar foto' : 'Continuar';
+  };
+
+  const showPhoto = (url) => {
+    preview.hidden = !url;
+    if (url) preview.src = url;
+    initial.hidden = Boolean(url);
+    initial.textContent = String(profile.displayName || profile.name || '').trim().charAt(0).toUpperCase();
+  };
+
+  const showStep = (index) => {
+    step = index;
+    title.textContent = STEPS[step].title;
+    message.textContent = STEPS[step].message;
+    form.querySelectorAll('[data-onboarding-step]').forEach((node) => { node.hidden = node.dataset.onboardingStep !== STEPS[step].key; });
+    progress.forEach((bar, position) => bar.classList.toggle('is-done', position <= step));
+    submitButton.textContent = submitLabel();
+    skipButton.hidden = step === 0;
+    setFeedback('', '');
+  };
+
   const setPending = () => {
     overlay.dataset.onboardingVisibility = 'pending';
     overlay.hidden = true;
@@ -62,7 +106,7 @@ function initAccountOnboarding(signal) {
 
   const syncBusyState = () => {
     const busy = submitting || lookingUp;
-    [submitButton, skipButton, lookupButton].forEach((button) => {
+    [submitButton, skipButton, photoButton].forEach((button) => {
       if (!button) return;
       button.disabled = busy;
       button.setAttribute('aria-busy', String(busy));
@@ -77,20 +121,19 @@ function initAccountOnboarding(signal) {
 
   const setLookupBusy = (busy) => {
     lookingUp = busy;
-    if (lookupButton) lookupButton.textContent = busy ? 'Buscando...' : 'Buscar CEP';
     syncBusyState();
   };
 
   const populate = (state) => {
-    const profile = state?.profile || {};
-    const user = state?.user || {};
-    const userId = String(user.id || '');
+    profile = state?.profile || {};
+    const userId = String(state?.user?.id || '');
     if (overlay.dataset.onboardingUserId === userId) return;
     overlay.dataset.onboardingUserId = userId;
     postalInput.value = '';
     setLocation(profile.city || '', profile.state || '');
     form.elements.bio.value = profile.bio || '';
-    form.elements.interests.value = Array.isArray(profile.interests) ? profile.interests.join(', ') : '';
+    showPhoto(profile.avatarUrl || '');
+    showStep(0);
   };
 
   const refresh = async () => {
@@ -101,6 +144,7 @@ function initAccountOnboarding(signal) {
     try {
       const state = await service.resolveState();
       if (version !== refreshVersion || signal.aborted) return;
+      rememberCity(state.profile);
       if (state.shouldShow) populate(state);
       setOpen(Boolean(state.shouldShow));
     } catch (error) {
@@ -119,69 +163,91 @@ function initAccountOnboarding(signal) {
     }
 
     const version = ++lookupVersion;
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 5000);
     setLookupBusy(true);
     if (!silent) setFeedback('Buscando sua cidade...', 'progress');
 
     try {
-      const response = await fetch(`https://viacep.com.br/ws/${cep}/json/`, {
-        signal: controller.signal,
-        headers: { Accept: 'application/json' }
-      });
-      if (!response.ok) throw new Error('Não foi possível consultar o CEP.');
-      const result = await response.json();
-      if (result?.erro || !result?.localidade || !result?.uf) throw new Error('CEP não encontrado. Revise os números.');
+      const address = await window.Doke.services.postalCode.lookup(cep);
       if (version !== lookupVersion || signal.aborted) return false;
       postalInput.value = formatPostalCode(cep);
-      setLocation(result.localidade, result.uf);
+      setLocation(address.city, address.state);
       setFeedback('', '');
       return true;
     } catch (error) {
       if (version !== lookupVersion || signal.aborted) return false;
       clearLocation();
-      const message = error?.name === 'AbortError'
-        ? 'A consulta demorou mais que o esperado. Tente novamente.'
-        : error?.message || 'Não foi possível consultar o CEP.';
-      setFeedback(message, 'error');
+      setFeedback(error?.message || 'Não foi possível consultar o CEP.', 'error');
       return false;
     } finally {
-      window.clearTimeout(timeoutId);
       if (version === lookupVersion) setLookupBusy(false);
     }
   };
 
-  const payloadFromForm = (withoutOptional = false) => ({
-    postalCode: postalDigits(postalInput?.value),
-    city: String(form.elements.city?.value || '').trim(),
-    state: String(form.elements.state?.value || '').trim().toUpperCase(),
-    bio: withoutOptional ? '' : String(form.elements.bio?.value || '').trim(),
-    interests: withoutOptional ? [] : String(form.elements.interests?.value || '').trim()
-  });
+  const hasLocation = () => Boolean(form.elements.city.value.trim() && form.elements.state.value.trim());
 
-  const complete = async (withoutOptional) => {
-    if (submitting || lookingUp || !form.reportValidity()) return;
-    if (!String(form.elements.city?.value || '').trim() || !String(form.elements.state?.value || '').trim()) {
-      const resolved = await lookupPostalCode();
-      if (!resolved) return;
-    }
-
+  const complete = async (skipped) => {
     const service = window.Doke?.services?.onboarding;
     if (!service?.complete) {
-      setFeedback('Onboarding indisponível.', 'error');
+      setFeedback('Não foi possível concluir agora. Recarregue a página.', 'error');
       return;
     }
     setBusy(true);
     setFeedback('Salvando seu perfil...', 'progress');
     try {
-      if (withoutOptional && service.skipOptional) await service.skipOptional(payloadFromForm(true));
-      else await service.complete(payloadFromForm(false));
+      const saved = await service.complete({
+        postalCode: postalDigits(postalInput.value),
+        city: form.elements.city.value.trim(),
+        state: form.elements.state.value.trim().toUpperCase(),
+        bio: skipped ? profile.bio || '' : form.elements.bio.value.trim(),
+        interests: profile.interests || []
+      });
+      rememberCity(saved?.profile);
+      window.Doke.services.postalCode.rememberCep(postalInput.value);
       setOpen(false);
       setFeedback('', '');
     } catch (error) {
       setFeedback(error?.message || 'Não foi possível concluir o perfil.', 'error');
     } finally {
       setBusy(false);
+    }
+  };
+
+  const savePhoto = async () => {
+    const file = fileInput.files?.[0];
+    const service = window.Doke?.services?.profile;
+    fileInput.value = '';
+    if (!file || !service?.prepareLocalImage) return;
+    setBusy(true);
+    setFeedback('Enviando a foto...', 'progress');
+    try {
+      const avatarUrl = await service.prepareLocalImage(file);
+      await service.updateCurrentProfile({
+        avatarUrl,
+        name: profile.displayName,
+        handle: profile.username,
+        city: form.elements.city.value,
+        state: form.elements.state.value
+      });
+      showPhoto(avatarUrl);
+      setFeedback('', '');
+    } catch (error) {
+      setFeedback(error?.message || 'Não foi possível enviar a foto.', 'error');
+    } finally {
+      setBusy(false);
+      submitButton.textContent = submitLabel();
+    }
+  };
+
+  const advance = async () => {
+    if (submitting || lookingUp) return;
+    if (STEPS[step].key === 'local') {
+      if (!hasLocation() && !(await lookupPostalCode())) return;
+      showStep(1);
+    } else if (STEPS[step].key === 'foto') {
+      if (preview.hidden) fileInput.click();
+      else showStep(2);
+    } else {
+      complete(false);
     }
   };
 
@@ -196,20 +262,79 @@ function initAccountOnboarding(signal) {
     event.preventDefault();
     lookupPostalCode();
   }, { signal });
-  lookupButton?.addEventListener('click', () => lookupPostalCode(), { signal });
-  changeButton?.addEventListener('click', () => {
-    clearLocation();
-    postalInput?.focus();
-    postalInput?.select();
-  }, { signal });
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    complete(false);
+    advance();
   }, { signal });
-  skipButton?.addEventListener('click', () => complete(true), { signal });
+  skipButton.addEventListener('click', () => {
+    if (STEPS[step].key === 'foto') showStep(2);
+    else complete(true);
+  }, { signal });
+  photoButton.addEventListener('click', () => fileInput.click(), { signal });
+  fileInput.addEventListener('change', savePhoto, { signal });
   document.addEventListener('doke:auth-session-change', refresh, { signal });
   document.addEventListener('doke:auth-surface-ready', refresh, { signal });
   refresh();
+}
+
+function initProfessionalWelcome(signal) {
+  const dialog = document.querySelector('[data-professional-welcome]');
+  const onboarding = document.querySelector('[data-account-onboarding]');
+  const preloader = document.querySelector('[data-doke-document-preloader]');
+  if (!dialog || typeof dialog.showModal !== 'function') return;
+  const getUser = () => window.Doke?.session?.getCurrentUser?.();
+  let checkedAccount;
+
+  const check = async () => {
+    const user = getUser();
+    const repository = window.Doke?.repositories?.notifications;
+    if (signal.aborted || user?.role !== 'professional' || !user.id || !repository ||
+        checkedAccount === user.id || (preloader && !preloader.hidden) ||
+        (onboarding && onboarding.dataset.onboardingVisibility !== 'closed')) return;
+    checkedAccount = user.id;
+
+    const show = async () => {
+      const items = await repository.list({
+        currentUser: true, type: 'professional_verification_approved', read: false, dismissed: false
+      });
+      const approval = items.find((item) => item.userId === user.id && item.remoteId && item.id);
+      if (!approval || signal.aborted || getUser()?.id !== user.id || !dialog.isConnected) return;
+
+      dialog.returnValue = '';
+      await new Promise((resolve) => {
+        dialog.showModal();
+        dialog.addEventListener('close', resolve, { once: true });
+      });
+      if (signal.aborted || getUser()?.id !== user.id) return;
+      await repository.markAsRead(approval.id).catch((error) => {
+        console.warn('[Doke] Não foi possível registrar a leitura das boas-vindas.', error);
+      });
+      if (dialog.returnValue === 'publish' && !signal.aborted && getUser()?.id === user.id) {
+        if (typeof window.DokeNavigate === 'function') await window.DokeNavigate('anunciar-servico.html');
+        else window.location.assign('anunciar-servico.html');
+      }
+    };
+    try {
+      if (navigator.locks?.request) {
+        await navigator.locks.request('doke-professional-welcome:' + user.id, { ifAvailable: true },
+          (lock) => lock ? show() : undefined);
+      } else await show();
+    } catch (error) {
+      console.warn('[Doke] Não foi possível concluir as boas-vindas profissionais.', error);
+    }
+  };
+
+  const observer = new MutationObserver(check);
+  if (onboarding) observer.observe(onboarding, { attributes: true, attributeFilter: ['data-onboarding-visibility'] });
+  if (preloader) observer.observe(preloader, { attributes: true, attributeFilter: ['hidden'] });
+  for (const event of ['DOMContentLoaded', 'doke:auth-surface-ready', 'doke:auth-session-change', 'doke:page-bootstrap-ready']) {
+    document.addEventListener(event, check, { signal });
+  }
+  signal.addEventListener('abort', () => {
+    observer.disconnect();
+    if (dialog.open) dialog.close();
+  }, { once: true });
+  check();
 }
 
 window.DokeInitHome = function DokeInitHome() {
@@ -226,9 +351,10 @@ window.DokeHomeCleanup = () => {
 };
 const { signal } = routeController;
 initAccountOnboarding(signal);
+initProfessionalWelcome(signal);
 /* Home page interactions: filters, location, tabs and rails. */
 const searchData = window.DokeSearchData || {};
-const locationOptions = searchData.locationOptions || { statés: [], citiesByStaté: {}, neighborhoodsByCity: {}, cepLookup: {} };
+const locationOptions = searchData.locationOptions || { statés: [], citiesByStaté: {}, neighborhoodsByCity: {} };
 const moreFiltersToggles = document.querySelectorAll("[data-more-filters-toggle]");
 const moreFiltersPanel = document.querySelector("[data-more-filters-panel]");
 const moreFiltersCloseButtons = document.querySelectorAll("[data-more-filters-close]");
@@ -243,19 +369,16 @@ const homeStatéSelect = document.querySelector("[data-home-staté-select]");
 const homeCitySelect = document.querySelector("[data-home-city-select]");
 const homeNeighborhoodSelect = document.querySelector("[data-home-neighborhood-select]");
 const homeCepFillButton = document.querySelector("[data-home-cep-fill]");
-const uiModal = document.querySelector("[data-ui-modal]");
-const uiModalClose = document.querySelector("[data-ui-modal-close]");
-const uiModalEyebrow = document.querySelector("[data-ui-modal-eyebrow]");
-const uiModalTitle = document.querySelector("[data-ui-modal-title]");
-const uiModalText = document.querySelector("[data-ui-modal-text]");
-const uiModalField = document.querySelector("[data-ui-modal-field]");
-const uiModalLabel = document.querySelector("[data-ui-modal-label]");
-const uiModalInput = document.querySelector("[data-ui-modal-input]");
-const uiModalCancel = document.querySelector("[data-ui-modal-cancel]");
-const uiModalConfirm = document.querySelector("[data-ui-modal-confirm]");
-const catégoryTrack = document.querySelector("[data-catégory-track]");
-const catégoryArrows = document.querySelectorAll("[data-catégory-arrow]");
-const railArrows = document.querySelectorAll("[data-rail-arrow]");
+
+
+
+
+
+
+
+
+
+
 const orderFeedback = document.querySelector("[data-order-feedback]");
 const orderFeedbackLoading = document.querySelector("[data-order-feedback-loading]");
 const orderFeedbackSuccess = document.querySelector("[data-order-feedback-success]");
@@ -264,12 +387,12 @@ const orderFeedbackProvider = document.querySelector("[data-order-feedback-provi
 const orderFeedbackLocation = document.querySelector("[data-order-feedback-location]");
 const orderFeedbackUrgency = document.querySelector("[data-order-feedback-urgency]");
 const uiSelectApi = window.DokeUiSelect;
-let activeModalResolver = null;
 
 const initMobileHomeDrawer = window.DokeHomeDrawer?.create({ signal }) || (() => {});
 const initHomeSearch = window.DokeHomeSearch?.create({ signal }) || (() => {});
 const initHomeBeforeAfter = window.DokeHomeBeforeAfter?.create({ signal }) || (() => {});
 const initHomeWorkers = window.DokeHomeWorkers?.create({ signal }) || (() => {});
+const initHomeRailScroll = window.DokeHomeRailScroll?.create({ signal }) || (() => {});
 
 
 const sideMeta = document.querySelector(".home-side-meta");
@@ -285,13 +408,11 @@ const locationTriggers = [
 ].filter(Boolean);
 const locationMenu = document.querySelector("[data-home-location-menu]");
 const locationMenuContent = document.querySelector("[data-home-location-content]");
-const locationMenuClose = document.querySelector("[data-home-location-close]");
 const locationMenuAdd = document.querySelector("[data-home-location-add]");
 const locationMenuFooter = document.querySelector("[data-home-location-footer]");
 const addressModal = document.querySelector("[data-home-address-modal]");
 const addressForm = document.querySelector("[data-home-address-form]");
 const addressCloseButtons = document.querySelectorAll("[data-home-address-close]");
-const topbarLocationValues = document.querySelectorAll("[data-topbar-location-value]");
 const defaultServiceLocationKey = "doke.defaultServiceLocation";
 const savedServiceLocationsKey = "doke.savedServiceLocations";
 let activeLocationTrigger = null;
@@ -401,6 +522,7 @@ const buildLocationId = (item) => [
 const normalizeLocation = (item = {}) => ({
   id: item.id || buildLocationId(item),
   titulo: String(item.titulo || "").trim(),
+  cep: String(item.cep || "").trim(),
   rua: String(item.rua || "").trim(),
   numero: String(item.numero || "").trim(),
   bairro: String(item.bairro || "").trim(),
@@ -438,14 +560,7 @@ const formatLocationTriggerValue = (item) => {
   return item.titulo || item.rua || "";
 };
 
-const syncTopbarLocationValues = () => {
-  const currentLocation = readDefaultLocation();
-  const value = formatLocationTriggerValue(currentLocation);
-  topbarLocationValues.forEach((node) => {
-    const fallback = node.dataset.locationFallback || node.textContent.trim() || "Adicionar endereço";
-    node.textContent = value || fallback;
-  });
-};
+const syncTopbarLocationValues = () => window.Doke?.syncHeaderLocation?.();
 
 const closeLocationMenu = () => {
   if (!locationMenu) return;
@@ -476,7 +591,7 @@ const renderLocationMenu = () => {
   savedLocations.forEach((item) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "home-location-option";
+    button.className = "home-location-option doke-chat-menu__item";
     if (defaultLocation && normalizeLocation(defaultLocation).id === item.id) {
       button.classList.add("is-active");
     }
@@ -562,8 +677,10 @@ const openAddressModal = () => {
   const cityField = addressForm.elements.namedItem("cidade");
   const ufField = addressForm.elements.namedItem("uf");
   const defaultCheckbox = addressForm.elements.namedItem("padrao");
-  if (cityField) cityField.value = "Belo Horizonte";
-  if (ufField) ufField.value = "MG";
+  // A cidade que o topo mostra já vem preenchida; falta só o resto do endereço.
+  const shown = document.querySelector("[data-topbar-location-value]")?.textContent.trim().match(/^(.+), ([A-Z]{2})$/);
+  if (cityField) cityField.value = shown?.[1] || "";
+  if (ufField) ufField.value = shown?.[2] || "";
   if (defaultCheckbox && "checked" in defaultCheckbox) defaultCheckbox.checked = !readDefaultLocation();
   lockAddressViewport();
   addressModal.showModal();
@@ -617,10 +734,6 @@ locationTriggers.forEach((trigger) => {
   }, { signal });
 });
 
-locationMenuClose?.addEventListener("click", () => {
-  closeLocationMenu();
-}, { signal });
-
 locationMenuAdd?.addEventListener("click", () => {
   closeLocationMenu();
   openAddressModal();
@@ -642,7 +755,7 @@ addressCloseButtons.forEach((button) => {
 });
 
 addressModal?.addEventListener("click", (event) => {
-  const dialog = addressModal.querySelector(".home-address-modal__dialog");
+  const dialog = addressModal.querySelector(".doke-system-dialog__surface");
   if (dialog && !dialog.contains(event.target)) {
     closeAddressModal();
   }
@@ -650,12 +763,27 @@ addressModal?.addEventListener("click", (event) => {
 
 addressModal?.addEventListener("close", unlockAddressViewport, { signal });
 
+addressForm?.elements.namedItem("cep")?.addEventListener("input", (event) => {
+  const input = event.target;
+  const cep = input.value.replace(/\D/g, "");
+  if (cep.length !== 8) return;
+  window.Doke.services.postalCode.lookup(cep).then((address) => {
+    if (input.value.replace(/\D/g, "") !== cep) return;
+    const names = { rua: address.street, bairro: address.neighborhood, cidade: address.city, uf: address.state };
+    Object.entries(names).forEach(([name, value]) => {
+      const field = addressForm.elements.namedItem(name);
+      if (field && value) field.value = value;
+    });
+  }).catch(() => {});
+}, { signal });
+
 addressForm?.addEventListener("submit", (event) => {
   event.preventDefault();
   if (!addressForm.reportValidity()) return;
   const data = new FormData(addressForm);
   const nextLocation = {
     titulo: data.get("titulo"),
+    cep: data.get("cep"),
     rua: data.get("rua"),
     numero: data.get("numero"),
     bairro: data.get("bairro"),
@@ -769,6 +897,11 @@ const syncHomeLocationSelects = (source = "staté") => {
   const selectedStaté = homeStatéSelect?.value || "";
   const cities = selectedStaté ? (locationOptions.citiesByStaté[selectedStaté] || []) : [];
   fillSelectOptions(homeCitySelect, cities, "Qualquer cidade");
+  if (selectedStaté) {
+    searchData.loadCities?.(selectedStaté).then((list) => {
+      if (homeStatéSelect.value === selectedStaté) fillSelectOptions(homeCitySelect, list, "Qualquer cidade");
+    });
+  }
 
   if (source === "staté" && homeCitySelect) {
     homeCitySelect.value = "";
@@ -778,6 +911,13 @@ const syncHomeLocationSelects = (source = "staté") => {
   const selectedCity = homeCitySelect?.value || "";
   const neighborhoods = selectedCity ? (locationOptions.neighborhoodsByCity[selectedCity] || []) : [];
   fillSelectOptions(homeNeighborhoodSelect, neighborhoods, "Qualquer bairro");
+  if (selectedStaté && selectedCity) {
+    searchData.loadNeighborhoods?.(selectedStaté, selectedCity).then((list) => {
+      if (homeStatéSelect.value === selectedStaté && homeCitySelect.value === selectedCity) {
+        fillSelectOptions(homeNeighborhoodSelect, list, "Qualquer bairro");
+      }
+    });
+  }
 
   if ((source === "staté" || source === "city") && homeNeighborhoodSelect) {
     homeNeighborhoodSelect.value = "";
@@ -790,87 +930,9 @@ const bootstrapHomeLocationSelects = () => {
   syncHomeLocationSelects();
 };
 
-const closeUiModal = (payload = null) => {
-  if (!uiModal) return;
-  uiModal.hidden = true;
-  document.body.classList.remove("has-modal-open");
-  if (activeModalResolver) {
-    activeModalResolver(payload);
-    activeModalResolver = null;
-  }
-};
+const fetchCepData = async (cleanCep, lookupSignal) => {
 
-const openUiModal = ({
-  eyebrow = "Aviso",
-  title = "Mensagem",
-  text = "",
-  label = "Valor",
-  value = "",
-  placeholder = "",
-  confirmLabel = "Confirmar",
-  cancelLabel = "Cancelar",
-  mode = "input"
-} = {}) => {
-  if (!uiModal || !uiModalTitle || !uiModalText || !uiModalConfirm || !uiModalCancel || !uiModalInput || !uiModalField) {
-    return Promise.resolve(null);
-  }
-
-  uiModalEyebrow.textContent = eyebrow;
-  uiModalTitle.textContent = title;
-  uiModalText.textContent = text;
-  uiModalLabel.textContent = label;
-  uiModalInput.value = value;
-  uiModalInput.placeholder = placeholder;
-  uiModalConfirm.textContent = confirmLabel;
-  uiModalCancel.textContent = cancelLabel;
-  uiModalField.hidden = mode !== "input";
-  uiModalCancel.hidden = mode === "notice";
-  uiModal.hidden = false;
-  document.body.classList.add("has-modal-open");
-
-  window.setTimeout(() => {
-    if (mode === "input") {
-      uiModalInput.focus();
-      uiModalInput.select();
-    } else {
-      uiModalConfirm.focus();
-    }
-  }, 0);
-
-  return new Promise((resolve) => {
-    activeModalResolver = resolve;
-  });
-};
-
-const promptCepValue = () => openUiModal({
-  eyebrow: "Localização",
-  title: "Inserir CEP",
-  text: "Digite o CEP para preencher estado, cidade e bairro automaticamente.",
-  label: "CEP",
-  value: "30140-071",
-  placeholder: "30140-071",
-  confirmLabel: "Preencher",
-  cancelLabel: "Cancelar",
-  mode: "input"
-});
-
-const showNotice = (title, text) => openUiModal({
-  eyebrow: "Localização",
-  title,
-  text,
-  confirmLabel: "Entendi",
-  mode: "notice"
-});
-
-const fetchCepData = async (cep) => {
-  const cleanCep = String(cep || "").replace(/\D/g, "");
-  if (cleanCep.length !== 8) return null;
-
-  const formattedCep = `${cleanCep.slice(0, 5)}-${cleanCep.slice(5)}`;
-  const localCep = locationOptions.cepLookup?.[cleanCep] || locationOptions.cepLookup?.[formattedCep];
-  if (localCep) return localCep;
-
-  const response = await fetch(`https://viacep.com.br/ws/${cleanCep}/json/`);
+  const response = await fetch(`https://viacep.com.br/ws/${cleanCep}/json/`, { signal: lookupSignal });
   if (!response.ok) return null;
 
   const data = await response.json();
@@ -883,17 +945,14 @@ const fetchCepData = async (cep) => {
   };
 };
 
-const applyHomeCepPreset = async () => {
-  const sampleCep = await promptCepValue();
-  if (!sampleCep || !sampleCep.confirmed) return;
-
-  const normalizedCep = String(sampleCep.value || "").trim();
-  const cepData = await fetchCepData(normalizedCep);
-
-  if (!cepData) {
-    await showNotice("CEP não encontrado", "Não conseguimos localizar esse CEP. Confira o número digitado e tente novamente.");
-    return;
-  }
+const applyHomeCepPreset = async (event) => {
+  const result = await window.DokeCepDialog?.open({
+    trigger: event.currentTarget,
+    signal,
+    lookup: fetchCepData
+  });
+  if (!result || signal.aborted) return;
+  const cepData = result.address;
 
   extendLocationOptions(cepData);
   bootstrapHomeLocationSelects();
@@ -915,12 +974,7 @@ homeCitySelect?.addEventListener("change", () => {
   syncHomeLocationSelects("city");
 });
 
-homeCepFillButton?.addEventListener("click", applyHomeCepPreset);
-uiModalClose?.addEventListener("click", () => closeUiModal({ confirmed: false }));
-uiModalCancel?.addEventListener("click", () => closeUiModal({ confirmed: false }));
-uiModalConfirm?.addEventListener("click", () => {
-  closeUiModal({ confirmed: true, value: uiModalInput?.value || "" });
-});
+homeCepFillButton?.addEventListener("click", applyHomeCepPreset, { signal });
 
 document.querySelectorAll("[data-chip-group]").forEach((group) => {
   group.addEventListener("click", (event) => {
@@ -1000,54 +1054,9 @@ const openMoreFilters = (source = "tabs") => {
 };
 const closeMoreFilters = homeFiltersApi.close;
 
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && uiModal && !uiModal.hidden) {
-    closeUiModal({ confirmed: false });
-  }
-
-  if (event.key === "Enter" && uiModal && !uiModal.hidden && document.activeElement === uiModalInput) {
-    event.preventDefault();
-    closeUiModal({ confirmed: true, value: uiModalInput?.value || "" });
-  }
-}, { signal });
-
-const bindScrollRail = ({ track, arrows, directionAttr, amountFactor }) => {
-  if (!track || !arrows.length) return;
-
-  arrows.forEach((arrow) => {
-    arrow.addEventListener("click", () => {
-      const direction = arrow.dataset[directionAttr] === "next" ? 1 : -1;
-      const amount = Math.max(220, Math.round(track.clientWidth * amountFactor));
-      track.scrollBy({ left: amount * direction, behavior: "smooth" });
-    });
-  });
-};
-
-bindScrollRail({
-  track: catégoryTrack,
-  arrows: catégoryArrows,
-  directionAttr: "catégoryArrow",
-  amountFactor: 0.45
-});
-
-railArrows.forEach((arrow) => {
-  const targetId = arrow.dataset.railTarget;
-  if (!targetId) return;
-  const track = document.getElementById(targetId);
-  if (!track) return;
-
-  bindScrollRail({
-    track,
-    arrows: [arrow],
-    directionAttr: "railArrow",
-    amountFactor: 0.82
-  });
-});
-
-
 const initMoreServicesProgressiveReveal = () => {
   const grid = document.querySelector("[data-more-services-grid]");
-  if (!grid) return;
+  if (!grid || window.DokeHomeMoreServicesSurfaceBinding?.grid === grid) return;
 
   const previousController = grid.__dokeProgressiveRevealController;
   previousController?.abort?.();
@@ -1068,7 +1077,7 @@ const initMoreServicesProgressiveReveal = () => {
     });
 
     const hasHiddenCards = visibleCount < cards.length;
-    if (loadHost) loadHost.hidden = cards.length <= initialLimit;
+    if (loadHost) loadHost.hidden = !hasHiddenCards;
     if (loadButton) loadButton.hidden = !hasHiddenCards;
     if (viewAllLink) viewAllLink.hidden = hasHiddenCards || cards.length <= initialLimit;
   };
@@ -1113,6 +1122,7 @@ orderFeedbackClose?.addEventListener("click", closeOrderFeedback);
 initMobileHomeDrawer();
 initHomeSearch();
 initHomeWorkers();
+initHomeRailScroll();
 Promise.resolve(window.Doke?.homePublicServices?.init?.()).finally(initMoreServicesProgressiveReveal);
 
 try {

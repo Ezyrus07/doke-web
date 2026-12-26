@@ -53,12 +53,27 @@
     if (fallbackNode) fallbackNode.hidden = Boolean(result.ok);
   }
 
+  function prepare(profile, timeout) {
+    profile = profile || {};
+    var avatarUrl = clean(profile.avatarUrl);
+    var coverUrl = clean(profile.coverUrl);
+    var budget = Number(timeout || DEFAULT_TIMEOUT);
+    return {
+      avatarUrl: avatarUrl,
+      coverUrl: coverUrl,
+      timeout: budget,
+      task: Promise.all([preload(avatarUrl, budget), preload(coverUrl, budget)])
+    };
+  }
+
   function commit(options) {
     options = options || {};
-    return Promise.all([
-      preload(options.avatarUrl, options.timeout),
-      preload(options.coverUrl, options.timeout)
-    ]).then(function (results) {
+    var prepared = options.prepared;
+    if (!prepared || prepared.avatarUrl !== clean(options.avatarUrl) ||
+        prepared.coverUrl !== clean(options.coverUrl) || prepared.timeout !== Number(options.timeout || DEFAULT_TIMEOUT)) {
+      prepared = prepare(options, options.timeout);
+    }
+    return prepared.task.then(function (results) {
       applyImage(options.avatarImage, options.avatarFallback, results[0], options.avatarAlt || '');
       applyImage(options.coverImage, options.coverFallback, results[1], options.coverAlt || '');
       return {
@@ -72,6 +87,7 @@
 
   Doke.profileMediaReadiness = {
     preload: preload,
+    prepare: prepare,
     commit: commit
   };
 })();

@@ -7,8 +7,7 @@
     window.DokeHomeDrawer?.create?.()();
 
     const filters = [...root.querySelectorAll('[data-help-filter]')];
-    const cardsGrid = root.querySelector('[data-help-cards]');
-    const cards = [...root.querySelectorAll('[data-help-card]')];
+    const faqList = root.querySelector('.help-faq__list');
     const search = root.querySelector('[data-help-search]');
     const faqItems = [...root.querySelectorAll('[data-help-faq]')];
     const empty = document.createElement('div');
@@ -18,7 +17,7 @@
     empty.dataset.listState = 'empty';
     empty.setAttribute('role', 'status');
     empty.setAttribute('aria-live', 'polite');
-    cardsGrid?.appendChild(empty);
+    faqList?.appendChild(empty);
 
     let activeCategory = 'all';
 
@@ -32,7 +31,7 @@
       const term = normalize(search?.value);
       let visibleCount = 0;
 
-      cards.forEach((card) => {
+      faqItems.forEach((card) => {
         const category = card.dataset.helpCategory || 'all';
         const text = normalize(card.textContent);
         const matchesCategory = activeCategory === 'all' || category === activeCategory;
@@ -116,6 +115,9 @@
       };
     };
 
+    // O seletor padrão só atualiza o texto quando o campo avisa que mudou.
+    const syncCategory = () => ticketForm?.elements.namedItem('category')?.dispatchEvent(new Event('change'));
+
     const restoreTicketDraft = () => {
       const draft = supportExperience?.readDraft?.();
       if (!draft || !ticketForm) return;
@@ -125,49 +127,89 @@
       });
     };
 
-    const saveTicketDraft = () => {
-      if (!supportExperience || !ticketForm) return;
+    const persistTicketDraft = () => {
       window.clearTimeout(draftTimer);
-      draftTimer = window.setTimeout(() => {
-        try { supportExperience.saveDraft(readTicketPayload()); } catch (error) {}
-      }, 180);
+      if (!supportExperience || !ticketForm) return;
+      try { supportExperience.saveDraft(readTicketPayload()); } catch (error) {}
     };
 
-    const setTicketModalOpen = (open, trigger) => {
-      if (!ticketModal) return;
-      if (open) {
-        lastTicketTrigger = trigger instanceof HTMLElement ? trigger : null;
-        restoreTicketDraft();
-        ticketModal.hidden = false;
-        ticketModal.setAttribute('aria-hidden', 'false');
-        document.body.classList.add('doke-overlay-open');
-        requestAnimationFrame(() => ticketForm?.elements?.namedItem('subject')?.focus?.({ preventScroll: true }));
-      } else {
-        ticketModal.hidden = true;
-        ticketModal.setAttribute('aria-hidden', 'true');
-        document.body.classList.remove('doke-overlay-open');
-        lastTicketTrigger?.focus?.({ preventScroll: true });
-      }
+    const saveTicketDraft = () => {
+      window.clearTimeout(draftTimer);
+      draftTimer = window.setTimeout(persistTicketDraft, 180);
+    };
+
+    const closeTicketModal = (keepDraft = true) => {
+      if (!ticketModal?.open) return;
+      if (keepDraft) persistTicketDraft();
+      ticketModal.close();
+    };
+
+    // Sem conta o chamado não é aceito: avisa antes de a pessoa escrever tudo.
+    const needsLogin = async () => {
+      const api = window.DokeSupabase?.getClient?.();
+      if (!api || (await api.auth.getSession()).data?.session) return false;
+      window.DokeDialog?.askLogin('Entre na sua conta para falar com o suporte.');
+      return true;
     };
 
     openTicketButtons.forEach((button) => {
-      button.addEventListener('click', () => setTicketModalOpen(true, button));
-    });
-
-    closeTicketButtons.forEach((button) => {
-      button.addEventListener('click', () => {
-        saveTicketDraft();
-        setTicketModalOpen(false);
+      button.addEventListener('click', async () => {
+        if (!ticketModal || ticketModal.open || await needsLogin() || ticketModal.open) return;
+        lastTicketTrigger = button;
+        restoreTicketDraft();
+        window.DokeLiteSelect?.enhanceAll(ticketForm);
+        syncCategory();
+        ticketModal.showModal();
+        document.body.classList.add('doke-system-dialog-open');
+        button.setAttribute('aria-expanded', 'true');
+        ticketForm.scrollTop = 0;
       });
     });
 
-    ticketForm?.addEventListener('input', saveTicketDraft);
+    closeTicketButtons.forEach((button) => {
+      button.addEventListener('click', () => closeTicketModal());
+    });
+    ticketModal?.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      closeTicketModal();
+    });
+    let startedOnBackdrop = false;
+    ticketModal?.addEventListener('pointerdown', (event) => {
+      startedOnBackdrop = event.target === ticketModal;
+    });
+    ticketModal?.addEventListener('click', (event) => {
+      if (startedOnBackdrop && event.target === ticketModal) closeTicketModal();
+      startedOnBackdrop = false;
+    });
+    ticketModal?.addEventListener('close', () => {
+      if (ticketModal.open) return;
+      if (!document.querySelector('.doke-system-dialog[open], .doke-system-dialog:not(dialog):not([hidden])')) {
+        document.body.classList.remove('doke-system-dialog-open');
+      }
+      if (lastTicketTrigger?.isConnected) {
+        lastTicketTrigger.setAttribute('aria-expanded', 'false');
+        lastTicketTrigger.focus({ preventScroll: true });
+      }
+      lastTicketTrigger = null;
+    });
+
+    ticketForm?.addEventListener('input', (event) => {
+      if (event.target.getAttribute('aria-invalid') === 'true') {
+        event.target.removeAttribute('aria-invalid');
+        event.target.removeAttribute('aria-describedby');
+      }
+      saveTicketDraft();
+    });
     ticketForm?.addEventListener('change', saveTicketDraft);
     ticketForm?.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (!supportExperience || supportExperience.isSubmitting?.()) return;
       const originalText = ticketSubmit?.textContent || 'Enviar chamado';
-      if (ticketFeedback) ticketFeedback.textContent = '';
+      window.clearTimeout(draftTimer);
+      if (ticketFeedback) {
+        ticketFeedback.textContent = '';
+        delete ticketFeedback.dataset.state;
+      }
       if (ticketSubmit) {
         ticketSubmit.disabled = true;
         ticketSubmit.setAttribute('aria-busy', 'true');
@@ -175,12 +217,22 @@
       }
       try {
         const ticket = await supportExperience.submit(readTicketPayload());
+        window.clearTimeout(draftTimer);
         ticketForm.reset();
-        setTicketModalOpen(false);
-        notifySupport('Chamado enviado', `Protocolo ${ticket.id || ticket.ticketId} criado com sucesso.`);
+        closeTicketModal(false);
+        notifySupport('Chamado enviado', `Protocolo ${ticket.protocol || ticket.id || ticket.ticketId} criado com sucesso.`);
       } catch (error) {
         const message = error?.message || 'Não foi possível enviar o chamado. Seu rascunho foi preservado.';
-        if (ticketFeedback) ticketFeedback.textContent = message;
+        if (ticketFeedback) {
+          ticketFeedback.dataset.state = 'error';
+          ticketFeedback.textContent = message;
+        }
+        const requiredField = [...ticketForm.querySelectorAll('[required]')].find((field) => !field.value.trim());
+        if (requiredField && ticketModal?.open) {
+          requiredField.setAttribute('aria-invalid', 'true');
+          requiredField.setAttribute('aria-describedby', ticketFeedback.id);
+          (requiredField.closest('[data-doke-select-root]')?.querySelector('.doke-select__trigger') || requiredField).focus();
+        }
         notifySupport('Chamado não enviado', message);
       } finally {
         if (ticketSubmit) {
@@ -193,13 +245,13 @@
 
     listTicketButtons.forEach((button) => {
       button.addEventListener('click', async () => {
-        if (!supportExperience) return;
+        if (!supportExperience || await needsLogin()) return;
         button.disabled = true;
         button.setAttribute('aria-busy', 'true');
         try {
           const tickets = await supportExperience.listTickets();
           document.dispatchEvent(new CustomEvent('doke:support-tickets-loaded', { detail: { tickets: Array.isArray(tickets) ? tickets : [] } }));
-          notifySupport('Meus chamados', Array.isArray(tickets) && tickets.length ? `${tickets.length} chamado(s) encontrado(s).` : 'Nenhum chamado encontrado.');
+          window.KontratSupportTickets?.showList(Array.isArray(tickets) ? tickets : []);
         } catch (error) {
           notifySupport('Histórico indisponível', error?.message || 'Não foi possível consultar seus chamados.');
         } finally {
@@ -209,14 +261,16 @@
       });
     });
 
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && ticketModal && !ticketModal.hidden) {
-        saveTicketDraft();
-        setTicketModalOpen(false);
-      }
-    });
+    document.addEventListener('doke:route-leaving', () => {
+      if (root.isConnected) closeTicketModal();
+    }, { once: true });
 
     supportExperience?.init?.();
+
+    // O aviso de resposta do suporte abre direto o chamado.
+    const params = new URLSearchParams(window.location.search);
+    const ticketId = params.get('chamado');
+    if (ticketId) window.KontratSupportTickets?.open(ticketId).catch(window.KontratSupportTickets.showError);
 
     applyFilter();
   };

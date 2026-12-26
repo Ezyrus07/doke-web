@@ -22,14 +22,14 @@ const edgeAuthority = read('supabase/migrations/136_self_service_direct_rpc_lock
 const supabaseBootstrap = read('assets/js/core/supabase-config.js');
 
 const checks = [
-  [html.includes('data-step-target="5"') && html.includes('data-step-panel="5"'), 'fluxo não possui cinco etapas'],
+  [html.includes('data-step-panel="4"') && !html.includes('data-step-panel="5"') && html.includes('data-quote-advanced'), 'fluxo não possui quatro etapas com o orçamento em Avançado'],
   [html.includes('data-quote-mode-option="default"') && html.includes('data-quote-mode-option="custom"') && html.includes('data-quote-mode-option="disabled"'), 'três modos de orçamento ausentes'],
-  [html.includes('Enviar para análise') && !html.includes('Publicar anúncio'), 'ação final ainda publica diretamente'],
+  [!html.includes('Publicar anúncio') && !formPage.includes('Publicar anúncio'), 'ação final ainda publica diretamente'],
   [formPage.includes("'Enviar alterações para análise'") && formPage.includes("'Enviar para análise'"), 'rótulo de submissão moderada ausente'],
   [formExperience.includes('service?.submitForReview') && !formExperience.includes('service?.create(payload)'), 'formulário não usa a autoridade de revisão'],
   [repository.includes("invokeSelfService('submit_service_for_review'") && repository.includes('getOwnedReviewDraft') && supabaseBootstrap.includes('self-service-operations'), 'repositório não implementa submissão/versionamento via gateway Edge'],
   [repository.includes('isPubliclyVisible') && repository.includes('approvedContentRemainsPublic') && repository.includes("['published', 'changes_pending_review']"), 'catálogo não restringe versões não aprovadas'],
-  [repository.includes('canReadLocalService') && repository.includes('resolveReadableLocalService'), 'detalhe ainda expõe rascunhos locais a visitantes'],
+  [repository.includes('canReadFixtureService') && repository.includes('resolveReadableFixtureService'), 'detalhe ainda expõe rascunhos locais a visitantes'],
   [service.includes('submitForReview') && service.includes('getOwnedReviewDraft'), 'serviço de domínio não expõe revisão segura'],
   [detail.includes("quoteMode || 'default').toLowerCase() !== 'disabled'"), 'detalhe não remove orçamento quando desativado'],
   [budget.includes('recebe somente conversas neste anúncio') && budget.includes('changes_pending_review'), 'orçamento não bloqueia modo desativado/moderação'],

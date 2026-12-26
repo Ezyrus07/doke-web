@@ -51,12 +51,12 @@
   }
 
   function getInitials(value) {
-    return normalizeText(value || 'Doke')
+    return normalizeText(value)
       .split(/\s+/)
       .filter(Boolean)
       .slice(0, 2)
       .map(function (part) { return part.charAt(0).toUpperCase(); })
-      .join('') || 'DK';
+      .join('') || 'K';
   }
 
   function firstName(value) {
@@ -78,19 +78,6 @@
     return null;
   }
 
-  function hasPersistedSupabaseSession() {
-    try {
-      for (var index = 0; index < root.localStorage.length; index += 1) {
-        var key = root.localStorage.key(index) || '';
-        if ((/^sb-.+-auth-token$/).test(key) || key === 'doke.supabase.auth') {
-          var value = root.localStorage.getItem(key);
-          if (value && value !== 'null') return true;
-        }
-      }
-    } catch (error) {}
-    return false;
-  }
-
   function loginHref() {
     var next = root.location.pathname + root.location.search + root.location.hash;
     return new URL('auth/login.html?next=' + encodeURIComponent(next), doc.baseURI).href;
@@ -100,6 +87,56 @@
     return new URL('auth/cadastro.html', doc.baseURI).href;
   }
 
+  function renderMenuIdentity(menu, state) {
+    var header = menu.querySelector('.profile-dropdown__header');
+    if (!header) return;
+    menu.querySelectorAll('.profile-dropdown__header, .profile-dropdown__body, .profile-dropdown__footer, .profile-dropdown__item, .profile-dropdown__icon').forEach(function (node) {
+      node.classList.remove('doke-popover');
+    });
+    if (!state.isLogged) { header.textContent = 'Conta Kontrat'; return; }
+    var avatar = doc.createElement('span');
+    avatar.className = 'profile-dropdown__avatar';
+    avatar.setAttribute('aria-hidden', 'true');
+    var initials = state.initials || 'K';
+    avatar.textContent = initials;
+    if (state.avatarUrl) {
+      try {
+        var url = new URL(state.avatarUrl, doc.baseURI);
+        if (url.protocol === 'https:' || (url.protocol === 'http:' && url.origin === root.location.origin)) {
+          var image = doc.createElement('img');
+          image.alt = '';
+          image.addEventListener('error', function () { avatar.textContent = initials; }, { once: true });
+          image.src = url.href;
+          avatar.replaceChildren(image);
+        }
+      } catch (_) {}
+    }
+    var identity = doc.createElement('span');
+    identity.className = 'profile-dropdown__identity';
+    var name = doc.createElement('strong');
+    name.className = 'profile-dropdown__name';
+    // O @ usuário vem na frente; o nome completo fica embaixo.
+    var username = /^@./.test(state.handle || '') ? state.handle : '';
+    name.textContent = username || state.fullName || state.name || 'Conta Kontrat';
+    var meta = doc.createElement('span');
+    meta.className = 'profile-dropdown__meta';
+    var handle = doc.createElement('span');
+    handle.className = 'profile-dropdown__handle';
+    handle.textContent = username ? state.fullName || '' : '';
+    var role = doc.createElement('span');
+    role.className = 'profile-dropdown__role';
+    role.textContent = state.role || 'Conta';
+    meta.append(handle, role);
+    identity.append(name, meta);
+    header.replaceChildren(avatar, identity);
+    menu.querySelectorAll('.profile-dropdown__item').forEach(function (item) {
+      var label = item.querySelector(':scope > span:last-child');
+      if (!label || label.classList.contains('profile-dropdown__icon')) return;
+      if (item.hasAttribute('data-profile-logout')) label.textContent = 'Sair da conta';
+      else if (item.matches('a[href*="perfil"]')) label.textContent = 'Meu perfil';
+    });
+  }
+
   function renderMenuForState(menu, state) {
     if (!menu) return;
     if (!menu._dokeAuthenticatedMarkup) menu._dokeAuthenticatedMarkup = menu.innerHTML;
@@ -107,6 +144,7 @@
     if (state.isLogged) {
       if (menu.dataset.authMenuState !== 'authenticated') menu.innerHTML = menu._dokeAuthenticatedMarkup;
       menu.dataset.authMenuState = 'authenticated';
+      renderMenuIdentity(menu, state);
       return;
     }
 
@@ -115,7 +153,7 @@
 
     var header = doc.createElement('div');
     header.className = 'profile-dropdown__header doke-popover';
-    header.textContent = 'Conta Doke';
+    header.textContent = 'Conta Kontrat';
 
     var body = doc.createElement('div');
     body.className = 'profile-dropdown__body doke-popover';
@@ -134,95 +172,18 @@
     body.appendChild(register);
     menu.appendChild(header);
     menu.appendChild(body);
-  }
-
-  function currentPageName() {
-    var path = root.location.pathname.replace(/\\/g, '/');
-    return path.slice(path.lastIndexOf('/') + 1).toLowerCase() || 'index.html';
-  }
-
-  function isProtectedPage() {
-    return [
-      'admin.html', 'admin-verificacao.html', 'anunciar-servico.html',
-      'avaliacao-profissional.html', 'carteira.html', 'configuracoes.html',
-      'mensagens.html', 'meu-perfil.html', 'notificacoes.html', 'orcamento.html',
-      'pagamento-profissional.html', 'pedidos.html', 'perfil-profissional.html',
-      'tornar-profissional.html', 'verificacao-profissional.html'
-    ].indexOf(currentPageName()) !== -1;
-  }
-
-  function authorizeProtectedSurface() {
-    if (!isProtectedPage()) return;
-    doc.documentElement.dataset.authGuard = 'authorized';
-    doc.documentElement.dataset.fastAuthRedirect = 'false';
-  }
-
-  function redirectProtectedSurface() {
-    if (!isProtectedPage()) return;
-    if (doc.documentElement.dataset.fastAuthRedirect === 'true') return;
-    doc.documentElement.dataset.authGuard = 'redirecting';
-    doc.documentElement.dataset.fastAuthRedirect = 'true';
-    root.location.replace(loginHref());
-  }
-
-  function runFastProtectedGuard() {
-    if (!isProtectedPage()) return;
-
-    if (readSessionUser()) {
-      authorizeProtectedSurface();
-      return;
-    }
-
-    doc.documentElement.dataset.authGuard = 'pending';
-
-    if (!hasPersistedSupabaseSession()) {
-      redirectProtectedSurface();
-      return;
-    }
-
-    var settled = false;
-    var settleFromSession = function (event) {
-      if (settled) return;
-      var detail = event && event.detail || {};
-      var authenticated = detail.authenticated === true
-        || Boolean(detail.user && detail.user.id)
-        || Boolean(readSessionUser());
-
-      if (authenticated) {
-        settled = true;
-        authorizeProtectedSurface();
-        return;
-      }
-
-      if (detail.authenticated === false || detail.session === null) {
-        settled = true;
-        redirectProtectedSurface();
-      }
-    };
-
-    doc.addEventListener('doke:auth-session-change', settleFromSession, { once: false });
-    doc.addEventListener('doke:auth-surface-ready', settleFromSession, { once: false });
-
-    root.setTimeout(function () {
-      if (settled) return;
-      if (readSessionUser()) {
-        settled = true;
-        authorizeProtectedSurface();
-        return;
-      }
-      settled = true;
-      redirectProtectedSurface();
-    }, 1800);
+    renderMenuIdentity(menu, state);
   }
 
   function getState() {
     var user = readSessionUser();
     var isLogged = Boolean(user && user.id);
-    var fullName = isLogged ? normalizeText(user.name || user.fullName || user.email || 'Usuário Doke') : 'Entrar na Doke';
+    var displayName = isLogged ? normalizeText(user.name || user.fullName || user.email) : '';
+    var fullName = isLogged ? displayName || 'Usuário Kontrat' : 'Entrar na Kontrat';
     var role = isLogged ? (ROLE_LABELS[user.role] || user.roleLabel || 'Conta') : 'Conta';
     var name = isLogged ? firstName(fullName) : 'Entrar';
-    var initials = isLogged ? truncateText(user.initials || user.avatarInitials || getInitials(fullName), 3) : 'DK';
-    var handle = isLogged && user.handle ? '@' + user.handle : 'Conta Doke';
+    var initials = isLogged ? truncateText(user.initials || user.avatarInitials || getInitials(displayName), 3) : 'K';
+    var handle = isLogged && user.handle ? '@' + user.handle : 'Conta Kontrat';
 
     return {
       isLogged: isLogged,
@@ -231,7 +192,8 @@
       name: name,
       initials: initials,
       handle: handle,
-      label: isLogged ? fullName + ' — ' + role : 'Entrar na sua conta Doke',
+      avatarUrl: isLogged ? (user.profile && user.profile.avatarUrl || user.avatarUrl || user.avatar || '') : '',
+      label: isLogged ? fullName + ' — ' + role : 'Entrar na sua conta Kontrat',
       signature: [isLogged ? '1' : '0', fullName, role, initials, handle].join('|')
     };
   }
@@ -282,10 +244,6 @@
       mounted += 1;
     });
 
-    doc.querySelectorAll('.app-header .profile-dropdown__header').forEach(function (node) {
-      node.textContent = state.isLogged ? state.handle : 'Conta Doke';
-    });
-
     doc.querySelectorAll('.app-header [data-profile-menu], .app-header [data-home-profile-menu]').forEach(function (menu) {
       renderMenuForState(menu, state);
     });
@@ -329,7 +287,6 @@
     if (signature !== lastSignature) mountProfileSurface();
   }
 
-  runFastProtectedGuard();
   startObserver();
   mountProfileSurface();
 
@@ -339,10 +296,7 @@
     mountProfileSurface();
   }
 
-  root.addEventListener('pageshow', function () {
-    runFastProtectedGuard();
-    mountProfileSurface();
-  });
+  root.addEventListener('pageshow', mountProfileSurface);
   doc.addEventListener('doke:route-ready', mountProfileSurface);
   doc.addEventListener('doke:stable-route-ready', mountProfileSurface);
   doc.addEventListener('doke:session-changed', mountProfileSurface);
@@ -353,6 +307,7 @@
 
   root.DokeHeaderProfileMount = Object.freeze({
     mount: mountProfileSurface,
-    readSessionUser: readSessionUser
+    readSessionUser: readSessionUser,
+    renderMenuIdentity: renderMenuIdentity
   });
 })();

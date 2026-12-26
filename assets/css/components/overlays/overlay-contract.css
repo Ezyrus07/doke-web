@@ -25,7 +25,7 @@
   --doke-overlay-action-h: 44px;
 }
 
-html:has(dialog[open]),
+html:has(dialog[open]:not(.doke-system-dialog:modal)),
 body:has(.doke-overlay:not([hidden])),
 body:has(.ui-modal:not([hidden])),
 body:has(.wallet-modal:not([hidden])),
@@ -44,7 +44,8 @@ body:has(.worker-preview:not([hidden])) {
 
 :where(.doke-overlay:not([hidden]), .ui-modal:not([hidden]), .wallet-modal:not([hidden]), .media-lightbox:not([hidden]), .before-after-preview:not([hidden]), .worker-preview:not([hidden])) {
   position: fixed;
-  inset: 0;
+  inset: var(--doke-visible-top, 0px) 0 auto;
+  block-size: var(--doke-visible-height, 100%);
   z-index: var(--doke-overlay-z-base);
   display: grid;
   place-items: center;
@@ -66,10 +67,10 @@ body:has(.worker-preview:not([hidden])) {
 }
 
 /* Native dialog reset */
-:where(dialog.doke-native-overlay, dialog.detail-budget-modal, dialog.address-modal, dialog[open].detail-budget-modal, dialog[open].address-modal) {
+:where(dialog.detail-budget-modal, dialog.address-modal, dialog[open].detail-budget-modal, dialog[open].address-modal) {
   width: min(calc(100vw - (var(--doke-overlay-gutter) * 2)), var(--doke-overlay-max));
   max-width: none;
-  max-height: calc(100dvh - (var(--doke-overlay-gutter) * 2));
+  max-height: calc(var(--doke-visible-height, 100dvh) - (var(--doke-overlay-gutter) * 2));
   margin: auto;
   padding: 0;
   border: 0;
@@ -104,7 +105,7 @@ body:has(.worker-preview:not([hidden])) {
   position: relative;
   z-index: 1;
   width: min(calc(100vw - (var(--doke-overlay-gutter) * 2)), var(--doke-overlay-max));
-  max-height: calc(100dvh - (var(--doke-overlay-gutter) * 2));
+  max-height: calc(var(--doke-visible-height, 100dvh) - (var(--doke-overlay-gutter) * 2));
   border: 0;
   border-radius: var(--doke-overlay-radius);
   background: var(--doke-overlay-surface);
@@ -249,7 +250,7 @@ body:has(.worker-preview:not([hidden])) {
    Form controls inside overlays
    ============================= */
 :where(
-  .doke-overlay__body :is(input, select, textarea),
+  .doke-overlay__body :is(input:not([type="checkbox"], [type="radio"]), select, textarea),
   .ui-modal__input,
   .profile-edit-modal__input,
   .profile-edit-modal__textarea,
@@ -301,7 +302,7 @@ body:has(.worker-preview:not([hidden])) {
    Media overlay stabilization
    ============================= */
 :where(.before-after-preview__dialog, .worker-preview__stage) {
-  max-height: calc(100dvh - 32px);
+  max-height: calc(var(--doke-visible-height, 100dvh) - 32px);
 }
 
 :where(.before-after-preview__media, .worker-preview__media, .media-lightbox__media) :where(img, video),
@@ -324,9 +325,9 @@ body:has(.worker-preview:not([hidden])) {
     padding: 10px 10px max(10px, env(safe-area-inset-bottom));
   }
 
-  :where(dialog.doke-native-overlay, dialog.detail-budget-modal, dialog.address-modal, dialog[open].detail-budget-modal, dialog[open].address-modal) {
+  :where(dialog.detail-budget-modal, dialog.address-modal, dialog[open].detail-budget-modal, dialog[open].address-modal) {
     width: calc(100vw - 20px);
-    max-height: calc(100dvh - 20px);
+    max-height: calc(var(--doke-visible-height, 100dvh) - 20px);
     border-radius: var(--doke-overlay-radius-mobile);
   }
 
@@ -344,7 +345,7 @@ body:has(.worker-preview:not([hidden])) {
     .worker-preview__stage
   ) {
     width: calc(100vw - 20px);
-    max-height: calc(100dvh - 20px);
+    max-height: calc(var(--doke-visible-height, 100dvh) - 20px);
     border-radius: var(--doke-overlay-radius-mobile);
   }
 
@@ -447,7 +448,7 @@ body:has(.worker-preview:not([hidden])) {
 }
 
 :where(
-  .doke-overlay__body :is(input, select, textarea),
+  .doke-overlay__body :is(input:not([type="checkbox"], [type="radio"]), select, textarea),
   .ui-modal__input,
   .profile-edit-modal__input,
   .profile-edit-modal__textarea,

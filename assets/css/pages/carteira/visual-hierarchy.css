@@ -17,13 +17,11 @@ body[data-page="carteira"] :is(
   .wallet-panel,
   .wallet-analytics,
   .wallet-bank-panel,
-  .wallet-transaction-detail-panel,
   .wallet-receivables-panel,
   .wallet-empty-state
 ) {
   border: 0;
   background: var(--wallet-surface-bg);
-  box-shadow: var(--doke-surface-shadow);
 }
 
 /* Clickable financial rows/cards may elevate. Metrics remain static. */
@@ -50,14 +48,23 @@ body[data-page="carteira"] :is(
   .wallet-receivable-row
 ):is(:hover, :focus-within) {
   transform: translateY(-2px);
+}
+
+body[data-page="carteira"] :is(
+  .wallet-transaction,
+  .wallet-bank-card,
+  .wallet-monthly-card,
+  .wallet-receivable-next,
+  .wallet-history-row,
+  .wallet-receivable-row
+):is(:focus-within) {
+  transform: translateY(-2px);
   box-shadow: var(--doke-surface-shadow-hover);
 }
 
 body[data-page="carteira"] :is(
   .wallet-kpi,
-  .wallet-analytics-insight,
   .wallet-comparison-insight,
-  .wallet-hero-stat,
   .wallet-bank-status__item,
   .wallet-stats-dialog__item,
   .wallet-history-metric,
@@ -71,19 +78,9 @@ body[data-page="carteira"] :is(
 
 /* Nested information stays flat inside the owning module. */
 body[data-page="carteira"] :is(
-  .wallet-dialog__scroll,
-  .wallet-dialog-preview,
-  .wallet-dialog-summary,
-  .wallet-dialog-preview__card,
-  .wallet-transaction-detail-card,
-  .wallet-transaction-detail-modal__amount-card,
-  .wallet-withdraw-track-card,
-  .wallet-transaction-receipt-card,
   .wallet-bank-detail,
   .wallet-monthly-row,
   .wallet-distribution__item,
-  .wallet-transaction-detail-grid article,
-  .wallet-transaction-receipt-grid article,
   .wallet-history-action,
   .wallet-comparison-trend,
   .wallet-release-timeline,
@@ -96,16 +93,8 @@ body[data-page="carteira"] :is(
 
 /* Standalone form controls and white secondary actions. */
 body[data-page="carteira"] :is(
-  .wallet-statement-search,
-  .wallet-statement-select,
   .wallet-statement-field input,
-  .wallet-statement-field select,
-  .wallet-dialog-field input,
-  .wallet-dialog-field select,
-  .wallet-bank-modal__control,
-  .wallet-bank-manage,
-  .wallet-statistics-return__button
-) {
+  .wallet-statement-field select) {
   border: 0;
   background: #fff;
   box-shadow: var(--doke-white-control-shadow);
@@ -115,18 +104,15 @@ body[data-page="carteira"] :is(
   .wallet-bank-manage,
   .wallet-statistics-return__button
 ):not(:disabled):hover {
-  transform: translateY(-1px);
-  box-shadow: var(--doke-white-control-shadow-hover);
+  transform: none;
+  box-shadow: none;
+  border: 0;
+  background: var(--doke-flat-active-bg);
 }
 
 body[data-page="carteira"] :is(
-  .wallet-statement-search,
-  .wallet-statement-select,
   .wallet-statement-field input,
   .wallet-statement-field select,
-  .wallet-dialog-field input,
-  .wallet-dialog-field select,
-  .wallet-bank-modal__control,
   .wallet-bank-manage,
   .wallet-statistics-return__button
 ):is(:focus, :focus-visible, :focus-within) {
@@ -136,31 +122,22 @@ body[data-page="carteira"] :is(
 
 /* Flat controls and metadata. */
 body[data-page="carteira"] :is(
-  .wallet-tab,
   .wallet-filter-chip,
-  .wallet-filter-more__summary,
   .wallet-analytics-period__button,
-  .wallet-statement-export,
   .wallet-receivables-status,
   .wallet-receivable-status,
-  .wallet-eyebrow,
   .wallet-analytics-eyebrow,
   .wallet-history-badge,
   .wallet-toast__close,
-  .wallet-dispute-actions__controls .doke-btn,
-  .doke-modal-actions .wallet-dialog-btn.doke-btn--ghost
-) {
+  .wallet-dispute-actions__controls .doke-btn) {
   border: 0;
   box-shadow: none;
   transform: none;
 }
 
 body[data-page="carteira"] :is(
-  .wallet-tab,
   .wallet-filter-chip,
-  .wallet-filter-more__summary,
   .wallet-analytics-period__button,
-  .wallet-statement-export,
   .wallet-toast__close
 ):not(:disabled):hover {
   background: var(--doke-flat-hover-bg);
@@ -169,11 +146,8 @@ body[data-page="carteira"] :is(
 }
 
 body[data-page="carteira"] :is(
-  .wallet-tab,
   .wallet-filter-chip,
-  .wallet-filter-more__summary,
   .wallet-analytics-period__button,
-  .wallet-statement-export,
   .wallet-toast__close
 ):focus-visible {
   outline: 0;
@@ -181,52 +155,12 @@ body[data-page="carteira"] :is(
 }
 
 body[data-page="carteira"] :is(
-  .wallet-tab.is-active,
-  .wallet-tab[aria-selected="true"],
   .wallet-filter-chip.is-active,
   .wallet-analytics-period__button.is-active
 ) {
   background: var(--doke-flat-active-bg);
   color: var(--doke-primary, #2a5f90);
   box-shadow: none;
-}
-
-/* Overlay menus and modal shells own the highest elevation. */
-body[data-page="carteira"] .wallet-filter-more__menu {
-  border: 0;
-  box-shadow: var(--doke-overlay-shadow);
-}
-
-body[data-page="carteira"] :is(
-  .wallet-dialog,
-  .wallet-bank-modal__surface,
-  .wallet-transaction-detail-modal__surface,
-  .wallet-withdraw-track-modal__surface,
-  .wallet-transaction-receipt-modal__surface
-) {
-  border: 0;
-  box-shadow: var(--doke-overlay-shadow);
-}
-
-body[data-page="carteira"] :is(
-  .wallet-dialog-error,
-  .wallet-bank-modal__error,
-  .wallet-transaction-detail-note,
-  .wallet-withdraw-track-note,
-  .wallet-transaction-receipt-note
-) {
-  border: 0;
-  box-shadow: none;
-}
-
-body[data-page="carteira"] :is(
-  .wallet-transaction-detail-modal__footer,
-  .wallet-transaction-receipt-modal__footer,
-  .wallet-withdraw-track-modal__footer,
-  .wallet-analytics-toolbar
-) {
-  border: 0;
-  box-shadow: var(--doke-shadow-nested-soft);
 }
 
 body[data-page="carteira"] :is(
@@ -245,13 +179,6 @@ body[data-page="carteira"] .wallet-toast {
   box-shadow: var(--doke-overlay-shadow);
 }
 
-@media (max-width: 900px) {
-  body[data-page="carteira"] .wallet-filter-more__menu {
-    background: var(--wallet-muted-bg);
-    box-shadow: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   body[data-page="carteira"] :is(
     .wallet-transaction,
@@ -268,14 +195,12 @@ body[data-page="carteira"] .wallet-toast {
   }
 }
 
-
 /* Wallet static modules use calm separation; nested empty/account content stays flat. */
 body[data-page="carteira"] :is(
   .wallet-hero,
   .wallet-panel,
   .wallet-analytics,
   .wallet-bank-panel,
-  .wallet-transaction-detail-panel,
   .wallet-receivables-panel,
   .wallet-empty-state
 ) {
@@ -292,4 +217,69 @@ body[data-page="carteira"] :is(
 ) {
   border: 0;
   box-shadow: none;
+}
+
+/* Statement area: flat structural cards and distinct, compact empty surfaces. */
+
+body[data-page="carteira"] .wallet-layout .wallet-panel,
+body[data-page="carteira"] .wallet-layout .wallet-panel:is(:hover, :focus-within) {
+  box-shadow: none;
+  transform: none;
+  border: 1px solid var(--doke-visual-border);
+}
+
+body[data-page="carteira"] .wallet-layout .wallet-empty-state {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  padding: 20px 16px;
+  min-height: 0;
+  border: 1px solid var(--doke-visual-border);
+  border-radius: var(--radius-base);
+  background: var(--wallet-muted-bg);
+  box-shadow: none;
+}
+
+body[data-page="carteira"] .wallet-layout .wallet-empty-state[hidden] {
+  display: none;
+}
+
+body[data-page="carteira"] .wallet-layout .wallet-empty-state > p {
+  margin: 0;
+  max-width: 48ch;
+}
+
+
+
+body[data-page="carteira"] .wallet-statement-tools {
+  gap: 10px;
+}
+
+body[data-page="carteira"] .wallet-statement-field--period {
+  flex: 0 1 160px;
+}
+
+body[data-page="carteira"] .wallet-statement-field--search {
+  flex: 1 1 170px;
+}
+
+/* Campos do extrato com a medida do padrão: mesma altura, canto e borda. */
+body[data-page="carteira"] .wallet-statement-tools :is(.ui-select__trigger, .wallet-statement-search, .wallet-statement-export) {
+  height: var(--k-touch);
+  min-height: var(--k-touch);
+  border-radius: var(--k-radius-control);
+  box-shadow: none;
+}
+
+body[data-page="carteira"] .wallet-statement-tools :is(.ui-select__trigger, .wallet-statement-search) {
+  border: var(--k-line);
+  background: var(--color-surface-muted);
+}
+
+@media (max-width: 560px) {
+  body[data-page="carteira"] .wallet-statement-tools > * {
+    flex: 1 1 100%;
+    width: 100%;
+  }
 }

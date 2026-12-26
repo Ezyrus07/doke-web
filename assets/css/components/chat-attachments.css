@@ -1,0 +1,138 @@
+/* Áudio e arquivo dentro da publicação, com as mesmas medidas da bolha do Mensagens.
+   Mensagens ainda usa as regras próprias dele; unificar as duas fica para a padronização. */
+body.communities-page-shell .message-bubble__audio {
+  display: grid;
+  grid-template-columns: 32px minmax(64px, 1fr) auto 32px;
+  align-items: center;
+  gap: 8px;
+  inline-size: min(320px, 100%);
+}
+
+body.communities-page-shell .message-bubble__audio-play,
+body.communities-page-shell .message-bubble__audio-speed {
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  cursor: pointer;
+}
+
+body.communities-page-shell .message-bubble__audio-play {
+  inline-size: 32px;
+  block-size: 32px;
+  min-inline-size: 32px;
+  min-block-size: 32px;
+  padding: 0;
+  border-radius: 50%;
+  background: #2a5f90;
+  color: #fff;
+}
+
+body.communities-page-shell .message-bubble__audio-play:disabled {
+  cursor: default;
+  opacity: .6;
+}
+
+body.communities-page-shell .message-bubble__audio-play svg {
+  inline-size: 14px;
+  block-size: 14px;
+  fill: currentColor;
+  stroke: none;
+}
+
+body.communities-page-shell .message-bubble__audio-track {
+  position: relative;
+  block-size: 6px;
+  border-radius: var(--radius-pill);
+  background: rgb(42 95 144 / 18%);
+  cursor: pointer;
+  touch-action: none;
+}
+
+body.communities-page-shell .message-bubble__audio-track::before {
+  content: "";
+  position: absolute;
+  inset: -10px 0;
+}
+
+body.communities-page-shell .message-bubble__audio-track::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: var(--audio-progress, 0%);
+  border-radius: inherit;
+  background: #2a5f90;
+}
+
+body.communities-page-shell .message-bubble__audio-meta {
+  min-inline-size: 38px;
+  color: #5f7692;
+  font-size: var(--k-text-caption);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+body.communities-page-shell .message-bubble__audio-speed {
+  inline-size: 32px;
+  min-inline-size: 32px;
+  block-size: 24px;
+  min-block-size: 24px;
+  padding: 0;
+  border-radius: var(--radius-pill);
+  background: rgb(36 95 150 / 10%);
+  color: #1d4f82;
+  font-size: var(--k-text-caption);
+  font-weight: 800;
+}
+
+body.communities-page-shell .message-bubble__attachment {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  inline-size: min(320px, 100%);
+  padding: 12px;
+  border-radius: var(--k-radius-card);
+  background: rgb(36 95 150 / 8%);
+}
+
+body.communities-page-shell .message-bubble__attachment-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: 12px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+body.communities-page-shell .message-bubble__attachment-icon svg {
+  inline-size: 1.35rem;
+  block-size: 1.35rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+body.communities-page-shell .message-bubble__attachment-copy {
+  min-inline-size: 0;
+}
+
+body.communities-page-shell .message-bubble__attachment-copy strong,
+body.communities-page-shell .message-bubble__attachment-copy span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.communities-page-shell .message-bubble__attachment-copy strong {
+  font-size: var(--k-text-small);
+}
+
+body.communities-page-shell .message-bubble__attachment-copy span,
+body.communities-page-shell .message-bubble__attachment-status {
+  font-size: var(--k-text-caption);
+  opacity: .72;
+}

@@ -9,7 +9,6 @@
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 )) {
@@ -24,12 +23,9 @@ body:is(
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ).has-global-header {
-  overflow-x: hidden;
-  overflow-y: visible;
 }
 
 body:is(
@@ -38,7 +34,6 @@ body:is(
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ).has-global-header > .app-shell,
@@ -48,7 +43,6 @@ body:is(
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ).has-global-header > .app-shell > .page,
@@ -58,7 +52,6 @@ body:is(
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ).has-global-header > .app-shell > .page > .page__content,
@@ -68,7 +61,6 @@ body:is(
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ).has-global-header > .app-shell > .page > .page__content > .page__content-inner {
@@ -83,7 +75,6 @@ body:is(
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ).has-global-header > .app-shell,
@@ -93,11 +84,9 @@ body:is(
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ).has-global-header > .app-shell > .page {
-  min-height: 100dvh;
 }
 
 body:is(
@@ -106,7 +95,6 @@ body:is(
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ).has-global-header > .app-shell > .page > .page__content {
@@ -121,11 +109,6 @@ body:is(
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ) :is(.become-pro-intro h1, .professional-verification-intro h1, .budget-intro h1, .news-page__intro h1, .help-center__intro h1, .post-service-intro h1) {
-  color: #2164a5;
-  font-size: clamp(1.68rem, 2.1vw, 2.18rem);
-  line-height: 1.05;
-  letter-spacing: -0.045em;
-  font-weight: 850;
 }
 
 body:is(
@@ -136,12 +119,6 @@ body:is(
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ) :is(.become-pro-intro p, .professional-verification-intro p, .budget-intro p, .news-page__intro p, .help-center__intro p, .post-service-intro p) {
-  max-width: 760px;
-  color: #5d7596;
-  font-size: clamp(0.98rem, 1.18vw, 1.08rem);
-  line-height: 1.5;
-  font-weight: 700;
-  letter-spacing: -0.015em;
 }
 
 @media (max-width: 760px) {
@@ -152,10 +129,8 @@ body:is(
     [data-page="ajuda"],
     [data-page="anunciar-servico"]
   ) :is(.become-pro-intro h1, .professional-verification-intro h1, .budget-intro h1, .news-page__intro h1, .help-center__intro h1, .post-service-intro h1) {
-    font-size: clamp(1.45rem, 6vw, 1.82rem);
   }
 }
-
 
 /* Flow pages v2 — single-scroll and comunidade title parity.
  * The previous pass made the document the intended scroll owner, but legacy
@@ -169,15 +144,12 @@ html:has(body:is(
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 )) {
   block-size: auto;
   min-block-size: 100%;
   max-block-size: none;
-  overflow-x: hidden;
-  overflow-y: auto;
 }
 
 body:is(
@@ -186,7 +158,6 @@ body:is(
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ).has-global-header,
@@ -196,7 +167,6 @@ body:is(
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ).has-global-header > .app-shell,
@@ -206,7 +176,6 @@ body:is(
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ).has-global-header > .app-shell > .page {
@@ -223,7 +192,6 @@ body:is(
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ).has-global-header > .app-shell > .page > .page__content,
@@ -233,7 +201,6 @@ body:is(
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ).has-global-header > .app-shell > .page > .page__content > .page__content-inner,
@@ -243,7 +210,6 @@ body:is(
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ).has-global-header :is(.doke-page, .doke-page-shell, .doke-page-stack) {
@@ -261,7 +227,6 @@ body:is(
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ).has-global-header > .app-shell,
@@ -271,7 +236,6 @@ body:is(
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ).has-global-header > .app-shell > .page,
@@ -281,7 +245,6 @@ body:is(
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ).has-global-header > .app-shell > .page > .page__content,
@@ -291,7 +254,6 @@ body:is(
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ).has-global-header > .app-shell > .page > .page__content > .page__content-inner {
@@ -304,7 +266,6 @@ body:is(
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ).has-global-header > .app-shell::-webkit-scrollbar,
@@ -314,7 +275,6 @@ body:is(
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ).has-global-header > .app-shell > .page::-webkit-scrollbar,
@@ -324,7 +284,6 @@ body:is(
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ).has-global-header > .app-shell > .page > .page__content::-webkit-scrollbar,
@@ -334,7 +293,6 @@ body:is(
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ).has-global-header > .app-shell > .page > .page__content > .page__content-inner::-webkit-scrollbar {
@@ -351,12 +309,11 @@ body:is(
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ) :is(.become-pro-intro h1, .professional-verification-intro h1, .budget-intro h1, .news-page__intro h1, .help-center__intro h1, .post-service-intro h1) {
-  color: #2164a5;
+  color: var(--color-heading, #10233a);
   font-size: clamp(1.18rem, 1.36vw, 1.42rem);
   line-height: 1.08;
   letter-spacing: -0.035em;
   font-weight: 900;
-  text-transform: uppercase;
 }
 
 body:is(
@@ -387,7 +344,6 @@ body:is(
   }
 }
 
-
 /* Flow pages v6 — root-edge single scroll.
  * Keep only one vertical scrollbar and place it on the viewport edge, matching
  * index.html. The document/root is the scroll owner; app shell wrappers remain
@@ -400,7 +356,6 @@ html:has(body:is(
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 )) {
@@ -418,7 +373,6 @@ body:is(
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ).has-global-header {
@@ -437,7 +391,6 @@ body:is(
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ).has-global-header > .app-shell,
@@ -447,7 +400,6 @@ body:is(
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ).has-global-header > .app-shell > .page,
@@ -457,7 +409,6 @@ body:is(
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ).has-global-header > .app-shell > .page > .page__content,
@@ -467,7 +418,6 @@ body:is(
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ).has-global-header > .app-shell > .page > .page__content > .page__content-inner,
@@ -477,7 +427,6 @@ body:is(
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ).has-global-header :is(.doke-page, .doke-page-shell, .doke-page-stack, .app-shell-page__workspace, .shell-home__workspace) {
@@ -495,7 +444,6 @@ body:is(
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ).has-global-header > .app-shell,
@@ -505,13 +453,11 @@ body:is(
   [data-page="orcamento"],
   [data-page="pagamento-profissional"],
   [data-page="novidades"],
-  [data-page="avaliacao-profissional"],
   [data-page="ajuda"],
   [data-page="anunciar-servico"]
 ).has-global-header > .app-shell > .page {
   min-height: 100dvh;
 }
-
 
 /* Flow pages v7 — mobile header-title deduplication.
  * On mobile, the global header already names these pages. Hide only the

@@ -20,8 +20,17 @@
       "name": "orders.decline",
       "method": "POST",
       "path": "/orders/:id/decline",
-      "allowedRoles": ["professional"],
-      "scope": "order_professional",
+      "allowedRoles": ["client", "professional"],
+      "scope": "order_participant",
+      "idempotencyRequired": true,
+      "auditRequired": true
+    },
+    {
+      "name": "orders.removeFromList",
+      "method": "POST",
+      "path": "/orders/:id/remove-from-list",
+      "allowedRoles": ["client", "professional"],
+      "scope": "order_participant",
       "idempotencyRequired": true,
       "auditRequired": true
     },
@@ -56,7 +65,7 @@
       "name": "disputes.release",
       "method": "POST",
       "path": "/admin/disputes/:id/release",
-      "allowedRoles": ["support", "admin"],
+      "allowedRoles": ["admin"],
       "scope": "internal_operator",
       "idempotencyRequired": true,
       "auditRequired": true
@@ -65,7 +74,7 @@
       "name": "disputes.refund",
       "method": "POST",
       "path": "/admin/disputes/:id/refund",
-      "allowedRoles": ["support", "admin"],
+      "allowedRoles": ["admin"],
       "scope": "internal_operator",
       "idempotencyRequired": true,
       "auditRequired": true

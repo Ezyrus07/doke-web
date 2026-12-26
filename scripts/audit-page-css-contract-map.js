@@ -21,6 +21,7 @@ const pages = {
     manifest: 'assets/css/pages/search-results.css',
     expectedDirect: [
       'assets/css/core/index.css',
+      'assets/css/layout/page-rail-authority.css',
       'assets/css/pages/app-shell.css',
       'assets/css/pages/search-results.css',
     ],

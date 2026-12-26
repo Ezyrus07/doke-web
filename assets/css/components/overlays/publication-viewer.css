@@ -1,0 +1,16 @@
+/* Shared media-and-details layout used by the Home and profile viewers. */
+:where(.doke-publication-viewer) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+:where(.doke-publication-viewer__media, .doke-publication-viewer__content) {
+  min-width: 0;
+}
+
+@media (min-width: 1181px), (min-width: 761px) and (orientation: landscape) {
+  :where(.doke-publication-viewer) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}

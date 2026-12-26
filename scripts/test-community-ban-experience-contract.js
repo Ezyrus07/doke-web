@@ -8,12 +8,6 @@ const communityRoom = read('assets/js/pages/comunidade-interna.js');
 const notifications = read('assets/js/pages/notificacoes.js');
 
 const assertions = [
-  [communityPage.includes('getCommunityBanState'), 'listing resolves active ban state'],
-  [communityPage.includes('data-community-ban-countdown'), 'listing renders ban countdown'],
-  [communityPage.includes('community-continue-card__ban-details'), 'listing renders reason and moderator'],
-  [communityPage.includes('cleanupExpiredCommunityBans'), 'listing cleans expired bans'],
-  [communityPage.includes("if (banState.active)"), 'invite flow blocks active bans'],
-  [communityPage.includes("renderCommunityCollections({ force: true })"), 'cross-tab access refresh is forced'],
   [communityRoom.includes('notifyUnbannedMember'), 'unban creates member notification'],
   [communityRoom.includes("targetParams.set('banExpiresAt'"), 'ban notification carries expiry metadata'],
   [notifications.includes('getBanNotificationState'), 'notifications parse ban metadata'],

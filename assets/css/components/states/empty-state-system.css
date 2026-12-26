@@ -1,10 +1,10 @@
 /* Doke empty-state system.
-   Responsibility: shared visual anatomy for empty/unfound states across pages.
+   Responsibility: shared visual anatomy for empty, error and loading states across pages.
    Page CSS may position the state; this contract owns surface, type rhythm and actions. */
 :root {
   --doke-empty-surface-bg: var(--doke-visual-surface-raised);
   --doke-empty-surface-border: var(--state-surface-border-color);
-  --doke-empty-surface-shadow: var(--state-surface-shadow);
+  --doke-empty-surface-shadow: none;
   --doke-empty-title: var(--state-title-color);
   --doke-empty-text: var(--state-description-color);
   --doke-empty-accent-bg: var(--state-accent-bg);
@@ -27,6 +27,14 @@
   box-shadow: var(--doke-empty-surface-shadow);
   color: var(--doke-empty-text);
   text-align: center;
+}
+
+/* Compact empty-state variant.
+   Geometry stays in the canonical owner; mobile defaults may still override these
+   variables through the shared responsive contract. */
+.doke-empty-state--compact {
+  --doke-empty-min-height: 96px;
+  --doke-empty-padding: 20px 22px;
 }
 
 .doke-empty-state:not(.orders-planner__empty) :is(h2, h3, h4, strong, .messages-empty__title, [data-results-empty-title]) {
@@ -68,9 +76,8 @@
 }
 
 .doke-empty-state:not(.orders-planner__empty) :is(.doke-btn, .orders-empty__button, .results-empty__button, .communities-empty-v2__button) {
-  min-height: var(--control-height-md);
-  border-radius: var(--radius-control);
-  font-weight: var(--control-font-weight);
+  min-height: var(--k-touch);
+  border-radius: var(--k-radius-pill);
 }
 
 .orders-empty.doke-empty-state {
@@ -112,22 +119,12 @@
 
 .communities-empty-v2.doke-empty-state {
   --doke-empty-min-height: 102px;
-  grid-template-columns: 52px minmax(0, 1fr) max-content;
+  grid-template-columns: minmax(0, 1fr) max-content;
   justify-items: start;
   gap: 18px;
   text-align: left;
 }
 
-.communities-empty-v2__icon {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: var(--radius-sm);
-  background: var(--state-icon-bg);
-  color: var(--state-icon-color);
-  font-weight: var(--doke-type-weight-strong);
-}
 
 .communities-empty-v2__copy {
   display: grid;
@@ -150,7 +147,6 @@
   --doke-empty-text-size: clamp(0.84rem, 0.98vw, 0.96rem);
 }
 
-.wallet-empty-state--receivables.doke-empty-state,
 .wallet-empty-state--bank.doke-empty-state {
   --doke-empty-min-height: 118px;
   --doke-empty-padding: 18px;
@@ -206,4 +202,38 @@
 /* Native hidden semantics must win over the component's display contract. */
 .doke-empty-state[hidden] {
   display: none;
+}
+
+/* Shared page feedback surfaces, independent of layout manifests. */
+.doke-loading-state:not([hidden]),
+.doke-error-state:not([hidden]) {
+  box-sizing: border-box;
+  min-height: var(--doke-state-min-height, var(--state-surface-min-height, 180px));
+  display: grid;
+  place-items: center;
+  gap: var(--state-gap, 12px);
+  text-align: center;
+  padding: var(--state-surface-padding, clamp(22px, 6vw, 44px));
+  border: var(--state-surface-border, 1px solid rgba(15, 45, 80, 0.10));
+  border-radius: var(--state-surface-radius, var(--radius-card));
+  background: var(--state-surface-bg, var(--color-surface, #fff));
+  box-shadow: var(--state-surface-shadow, none);
+  color: var(--state-description-color, var(--color-muted, #667085));
+}
+
+/* Erro é um cartão como os outros: sem caixa vermelha nem contorno colorido. */
+.doke-error-state:not([hidden]) {
+  color: var(--state-title-color);
+  border-color: transparent;
+  font-weight: var(--state-title-weight);
+}
+
+/* Author-level display rules must not override the native hidden contract. */
+.doke-loading-state[hidden],
+.doke-error-state[hidden] {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  :is(.doke-loading-state, .doke-error-state) { --doke-state-min-height: 220px; }
 }

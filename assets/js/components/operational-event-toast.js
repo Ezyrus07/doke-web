@@ -9,17 +9,62 @@
   var documentRef = root.document;
   var Doke = root.Doke || (root.Doke = {});
 
+  if (Doke.operationalEventToast) return;
+
+  var deliveryScriptBase = documentRef.currentScript?.src || root.location.href;
+  var deliveryTask = null;
+
   var NOTIFICATION_KEYS = ['doke.notifications.local.v1', 'doke.notifications'];
   var ORDER_KEYS = ['doke.orders.local.v1', 'doke.orders'];
   var MESSAGE_KEYS = ['doke.messages.local.v1', 'doke.messages'];
   var ALL_KEYS = NOTIFICATION_KEYS.concat(ORDER_KEYS, MESSAGE_KEYS);
-  var MAX_VISIBLE_TOASTS = 3;
+  // No celular cabe um aviso por vez; os outros esperam a vez.
+  var MAX_VISIBLE_TOASTS = 2;
+  var MAX_VISIBLE_PHONE = 1;
+  var MAX_QUEUED_TOASTS = 5;
   var DEFAULT_DISMISS_MS = 6200;
   var SESSION_DIGEST_KEY = 'doke.operational.session-digest.v1';
   var SESSION_DIGEST_DELAY_MS = 420;
 
   var runtimeSeen = new Set();
+  // O mesmo fato chega por dois caminhos (tela e servidor) quase juntos; depois disso é novidade.
+  var RECENT_MS = 8000;
+  var recentOrders = new Map();
   var sessionDigestTimer = 0;
+
+  function ensureDelivery() {
+    if (Doke.accountStorage && Doke.notificationDelivery) return Promise.resolve(Doke.notificationDelivery);
+    if (!deliveryTask) {
+      deliveryTask = Promise.resolve(Doke.accountStorage || Doke.session?.ensureAccountStorage?.()).then(function (storage) {
+        if (!storage) return null;
+        if (Doke.notificationDelivery) return Doke.notificationDelivery;
+        return new Promise(function (resolve) {
+          var script = documentRef.createElement('script');
+          script.src = new URL('../core/notification-delivery.js?v=20260809-ux-notif-007-v1', deliveryScriptBase).href;
+          script.onload = function () { resolve(Doke.notificationDelivery || null); };
+          script.onerror = function () { script.remove(); resolve(null); };
+          documentRef.head.appendChild(script);
+        });
+      }).catch(function () { return null; }).finally(function () { deliveryTask = null; });
+    }
+    return deliveryTask;
+  }
+
+  function withDelivery(callback) {
+    if (Doke.accountStorage && Doke.notificationDelivery) return callback(Doke.notificationDelivery);
+    var account = getCurrentUserId();
+    return ensureDelivery().then(function (delivery) {
+      return delivery && getCurrentUserId() === account ? callback(delivery) : null;
+    });
+  }
+
+  function flushScheduledDigest() {
+    if (root.DokeInAppNotifications) return;
+    return withDelivery(function (delivery) {
+      var result = delivery.flushDigest();
+      if (result.payload) renderToast({ ...result.payload, category: 'notifications', actionLabel: 'Ver avisos' });
+    });
+  }
 
   function clone(value) {
     if (value == null) return value;
@@ -122,13 +167,14 @@
     return raw.indexOf('message') !== -1 || raw.indexOf('conversa') !== -1 || raw.indexOf('chat') !== -1;
   }
 
-  function getSessionDigestCounts() {
+  function getSessionDigestCounts(delivery) {
+    function allows(payload) { return delivery.decide(payload).outcome === delivery.outcomes.ALLOW_TOAST; }
     var orders = safeRead('doke.orders.local.v1').filter(function (order) {
-      return isOpenOrder(order) && matchesOrderUser(order);
+      return isOpenOrder(order) && matchesOrderUser(order) && allows({ category: 'orders' });
     }).length;
 
     var notifications = safeRead('doke.notifications.local.v1').filter(function (notification) {
-      return matchesNotificationUser(notification);
+      return matchesNotificationUser(notification) && allows(notification);
     });
 
     var messages = notifications.filter(isMessageNotification).length;
@@ -170,7 +216,7 @@
       status: '',
       category: category,
       title: 'Você tem atualizações pendentes',
-      body: summary.charAt(0).toUpperCase() + summary.slice(1) + ' aguardam sua atenção.',
+      body: summary.charAt(0).toUpperCase() + summary.slice(1) + (counts.orders + counts.messages + counts.notifications === 1 ? ' aguarda sua atenção.' : ' aguardam sua atenção.'),
       orderId: '',
       conversationId: '',
       messageId: '',
@@ -189,39 +235,24 @@
     try { root.sessionStorage.setItem(SESSION_DIGEST_KEY, signature); } catch (error) {}
   }
 
-  function shouldRenderSessionDigestInSidebar() {
-    try {
-      if (!root.matchMedia || !root.matchMedia('(min-width: 1025px)').matches) return false;
-      return Boolean(documentRef.querySelector('.app-shell > .sidebar [data-sidebar-quick-panel]'));
-    } catch (error) {
-      return false;
-    }
-  }
-
-  function shouldUseSidebarQuickAlert(event) {
-    try {
-      if (!event || ['orders', 'messages', 'notifications'].indexOf(event.category) === -1) return false;
-      if (!root.matchMedia || !root.matchMedia('(min-width: 1025px)').matches) return false;
-      return Boolean(documentRef.querySelector('.app-shell > .sidebar [data-sidebar-quick-chip]:not([hidden])'));
-    } catch (error) {
-      return false;
-    }
-  }
-
   function showSessionDigest() {
     var user = getCurrentUser();
     if (!isProfessionalSessionUser(user)) return null;
+    // A própria lista já mostra o que aguarda a pessoa.
+    if (documentRef.body && documentRef.body.dataset.page === 'pedidos') return null;
 
-    var counts = getSessionDigestCounts();
-    var event = buildSessionDigestEvent(user, counts);
-    if (!event) return null;
+    // Só conta o que as preferências deixam avisar, então espera o serviço de entrega.
+    return withDelivery(function (delivery) {
+      var counts = getSessionDigestCounts(delivery);
+      var event = buildSessionDigestEvent(user, counts);
+      if (!event) return null;
 
-    var signature = event.eventKey;
-    if (getStoredSessionDigestSignature() === signature) return null;
-    setStoredSessionDigestSignature(signature);
+      var signature = event.eventKey;
+      if (getStoredSessionDigestSignature() === signature) return null;
+      setStoredSessionDigestSignature(signature);
 
-    if (shouldRenderSessionDigestInSidebar()) return null;
-    return renderToast(event);
+      return renderToast(event);
+    });
   }
 
   function scheduleSessionDigest() {
@@ -263,7 +294,7 @@
       status: normalizeText(notification.status || ''),
       category: category,
       title: normalizeText(notification.title || (category === 'messages' ? 'Nova mensagem' : category === 'orders' ? 'Atualização de pedido' : 'Nova notificação')),
-      body: normalizeText(notification.body || notification.description || 'Há uma nova atualização no Doke.'),
+      body: normalizeText(notification.body || notification.description || 'Há uma nova atualização no Kontrat.'),
       orderId: normalizeText(notification.orderId || ''),
       conversationId: normalizeText(notification.conversationId || ''),
       messageId: normalizeText(notification.messageId || ''),
@@ -286,8 +317,9 @@
   function normalizeOrderEvent(order, status) {
     if (!order || !matchesOrderUser(order)) return null;
     var userId = getCurrentUserId();
-    if (userId && String(order.clientId || '') === String(userId) && !status) return null;
     var normalizedStatus = normalizeOrderStatus(status || order.status || 'pending');
+    // A pending order is an incoming alert for the provider, not the submitting client.
+    if (normalizedStatus === 'pending' && userId && String(order.clientId || '') === String(userId)) return null;
     var title = normalizedStatus && normalizedStatus !== 'pending' ? 'Status do pedido atualizado' : 'Novo pedido recebido';
     var body = (order.clientName || 'Cliente') + ' solicitou orçamento para ' + (order.serviceTitle || order.title || 'um serviço') + '.';
     var targetUrl = 'pedidos.html?order=' + encodeURIComponent(order.id || '');
@@ -299,8 +331,11 @@
       targetUrl = 'mensagens.html?order=' + encodeURIComponent(order.id || '');
       actionLabel = 'Abrir conversa';
     } else if (normalizedStatus === 'quoted') {
-      title = 'Proposta enviada';
-      body = 'Uma proposta foi enviada para "' + (order.serviceTitle || order.title || 'Pedido') + '".';
+      var isClient = userId && String(order.clientId || '') === String(userId);
+      title = isClient ? 'Você recebeu uma proposta' : 'Proposta enviada';
+      body = isClient
+        ? 'Veja o valor para "' + (order.serviceTitle || order.title || 'Pedido') + '".'
+        : 'Agora é só esperar a resposta do cliente.';
       targetUrl = 'mensagens.html?order=' + encodeURIComponent(order.id || '');
       actionLabel = 'Abrir conversa';
     } else if (normalizedStatus === 'in_progress') {
@@ -308,7 +343,7 @@
       var paymentHeld = ['paid', 'confirmed', 'held', 'released'].indexOf(paymentStatus) !== -1;
       title = paymentHeld ? 'Pagamento em garantia' : 'Proposta aprovada';
       body = paymentHeld
-        ? 'O pagamento de "' + (order.serviceTitle || order.title || 'Pedido') + '" foi confirmado e está protegido pela Doke.'
+        ? 'O pagamento de "' + (order.serviceTitle || order.title || 'Pedido') + '" foi confirmado e está protegido pela Kontrat.'
         : 'A proposta de "' + (order.serviceTitle || order.title || 'Pedido') + '" foi aprovada. O pagamento continua pendente.';
       targetUrl = 'mensagens.html?order=' + encodeURIComponent(order.id || '');
       actionLabel = 'Abrir conversa';
@@ -316,8 +351,12 @@
       title = 'Pedido concluído';
       body = 'O pedido "' + (order.serviceTitle || order.title || 'Pedido') + '" foi concluído.';
     } else if (normalizedStatus === 'cancelled') {
-      title = 'Pedido recusado';
-      body = 'O pedido "' + (order.serviceTitle || order.title || 'Pedido') + '" foi recusado.';
+      // "Cancelado" também cobre reembolso e desistência.
+      var refunded = order.cancellationType === 'dispute_refund';
+      var withdrawn = /_cancelled_before_payment$/.test(order.cancellationType || '');
+      title = refunded ? 'Pedido encerrado' : withdrawn ? 'Pedido cancelado' : 'Pedido recusado';
+      body = 'O pedido "' + (order.serviceTitle || order.title || 'Pedido') + '" '
+        + (refunded ? 'terminou com reembolso ao cliente.' : withdrawn ? 'foi cancelado antes do pagamento.' : 'foi recusado.');
     }
 
     return {
@@ -388,20 +427,21 @@
     if (event.id) aliases.push('id:' + event.category + ':' + event.id);
     if (event.eventKey) aliases.push('event:' + event.eventKey);
     if (event.orderId && event.type) {
-      aliases.push('order:' + event.type + ':' + event.orderId);
-      aliases.push('order:' + event.type + ':' + (event.status || '') + ':' + event.orderId);
+      if (event.status) aliases.push('order:' + event.type + ':' + (event.status || '') + ':' + event.orderId);
     }
     if (event.messageId) aliases.push('message:' + event.messageId);
-    if (event.conversationId && event.type) aliases.push('conversation:' + event.type + ':' + event.conversationId);
+    if (!aliases.length && event.conversationId && event.type) aliases.push('conversation:' + event.type + ':' + event.conversationId);
     if (!aliases.length) aliases.push('fallback:' + [event.category, event.title, event.body, event.createdAt].join(':'));
     return aliases;
   }
 
   function hasSeen(event) {
+    if (event.orderId && Date.now() - (recentOrders.get(event.type + ':' + event.orderId) || 0) < RECENT_MS) return true;
     return getEventAliases(event).some(function (alias) { return runtimeSeen.has(alias); });
   }
 
-  function markSeen(event) {
+  function markSeen(event, primed) {
+    if (event.orderId && !primed) recentOrders.set(event.type + ':' + event.orderId, Date.now());
     getEventAliases(event).forEach(function (alias) { runtimeSeen.add(alias); });
   }
 
@@ -409,14 +449,14 @@
     NOTIFICATION_KEYS.forEach(function (key) {
       safeRead(key).forEach(function (item) {
         var event = normalizeNotification(item);
-        if (event) markSeen(event);
+        if (event) markSeen(event, true);
       });
     });
 
     ORDER_KEYS.forEach(function (key) {
       safeRead(key).forEach(function (item) {
         var event = normalizeOrderEvent(item, item && item.status);
-        if (event) markSeen(event);
+        if (event) markSeen(event, true);
       });
     });
 
@@ -424,13 +464,16 @@
       safeRead(key).forEach(function (conversation) {
         (conversation.messages || []).forEach(function (message) {
           var event = normalizeMessageEvent(conversation, message);
-          if (event) markSeen(event);
+          if (event) markSeen(event, true);
         });
       });
     });
   }
 
   function getIconSvg(category) {
+    if (category === 'support') {
+      return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"></path><path d="M4 14a2 2 0 0 1 2-2h1.5v6H6a2 2 0 0 1-2-2z"></path><path d="M20 14a2 2 0 0 0-2-2h-1.5v6H18a2 2 0 0 0 2-2z"></path></svg>';
+    }
     if (category === 'messages') {
       return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v10H8l-4 4V6z"></path><path d="M8 10h8"></path></svg>';
     }
@@ -450,7 +493,21 @@
     region.setAttribute('aria-live', 'polite');
     region.setAttribute('aria-atomic', 'false');
     documentRef.body.appendChild(region);
+    new root.MutationObserver(function () { arrangeRegion(region); }).observe(region, { childList: true, subtree: true });
+    root.addEventListener('resize', function () { arrangeRegion(region); });
     return region;
+  }
+
+  // Suporte primeiro, depois o mais novo. O que não cabe espera; ao fechar um, o próximo aparece.
+  function arrangeRegion(region) {
+    var phone = root.matchMedia('(max-width: 760px)').matches;
+    var notices = Array.prototype.slice.call(region.querySelectorAll('.doke-event-toast:not(.is-leaving), .doke-live-toast:not(.is-leaving)'))
+      .sort(function (a, b) { return Number(b.matches('.doke-event-toast--support')) - Number(a.matches('.doke-event-toast--support')); });
+    notices.forEach(function (notice, index) {
+      notice.hidden = index >= (phone ? MAX_VISIBLE_PHONE : MAX_VISIBLE_TOASTS);
+      if (index >= MAX_QUEUED_TOASTS) notice.remove();
+      else if (!notice.hidden) notice.dispatchEvent(new root.CustomEvent('doke:toast-visible'));
+    });
   }
 
   function navigateTo(targetUrl) {
@@ -475,24 +532,29 @@
     markSeen(event);
 
     if (typeof Doke.syncOperationalBadges === 'function') Doke.syncOperationalBadges();
-    if (shouldUseSidebarQuickAlert(event)) return null;
 
     var region = ensureRegion();
-    var toast = documentRef.createElement(event.targetUrl ? 'button' : 'div');
-    toast.className = 'doke-event-toast doke-event-toast--' + event.category;
+    var support = isSupportEvent(event);
+    var toast = documentRef.createElement('div');
+    toast.className = 'doke-event-toast doke-event-toast--' + (support ? 'support' : event.category);
     toast.setAttribute('data-operational-event-toast', 'true');
     toast.setAttribute('data-toast-category', event.category);
-    toast.setAttribute('role', event.targetUrl ? 'button' : 'status');
+    toast.setAttribute('role', 'status');
+
+    var main = documentRef.createElement(event.targetUrl ? 'button' : 'div');
+    main.className = 'doke-event-toast__main';
     if (event.targetUrl) {
-      toast.type = 'button';
-      toast.setAttribute('aria-label', event.title + '. ' + getActionLabel(event));
-      toast.addEventListener('click', function () { navigateTo(event.targetUrl); });
+      main.type = 'button';
+      main.addEventListener('click', function () {
+        removeToast(toast);
+        navigateTo(event.targetUrl);
+      });
     }
 
     var icon = documentRef.createElement('span');
     icon.className = 'doke-event-toast__icon';
     icon.setAttribute('aria-hidden', 'true');
-    icon.innerHTML = getIconSvg(event.category);
+    icon.innerHTML = getIconSvg(support ? 'support' : event.category);
 
     var copy = documentRef.createElement('span');
     copy.className = 'doke-event-toast__copy';
@@ -501,23 +563,114 @@
     title.textContent = event.title || 'Nova atualização';
 
     var body = documentRef.createElement('span');
-    body.textContent = event.body || 'Há uma nova atualização no Doke.';
+    body.textContent = event.body || 'Há uma nova atualização no Kontrat.';
 
     copy.append(title, body);
+    if (event.targetUrl) {
+      var action = documentRef.createElement('span');
+      action.className = 'doke-event-toast__action';
+      action.textContent = getActionLabel(event);
+      copy.append(action);
+    }
+    main.append(icon, copy);
 
-    var action = documentRef.createElement('span');
-    action.className = 'doke-event-toast__action';
-    action.textContent = getActionLabel(event);
+    var close = documentRef.createElement('button');
+    close.type = 'button';
+    close.className = 'doke-event-toast__close doke-close-button doke-icon-btn doke-icon-btn--flat';
+    close.setAttribute('aria-label', 'Fechar aviso');
+    close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>';
+    close.addEventListener('click', function () { removeToast(toast); });
 
-    toast.append(icon, copy, action);
+    toast.append(main, close);
+    bindSwipeToClose(toast);
+
+    // Resposta do suporte fica até a pessoa abrir ou fechar; os outros somem sozinhos, contando
+    // a partir de quando aparecem.
+    if (!support) toast.addEventListener('doke:toast-visible', function () { scheduleDismiss(toast); }, { once: true });
     region.prepend(toast);
-
-    Array.prototype.slice.call(region.querySelectorAll('[data-operational-event-toast]'))
-      .slice(MAX_VISIBLE_TOASTS)
-      .forEach(removeToast);
-
-    root.setTimeout(function () { removeToast(toast); }, DEFAULT_DISMISS_MS);
+    arrangeRegion(region);
     return toast;
+  }
+
+  function isSupportEvent(event) {
+    return /^support_/.test(String(event && event.type || ''));
+  }
+
+  function scheduleDismiss(toast) {
+    var timer = 0;
+    function start() { root.clearTimeout(timer); timer = root.setTimeout(function () { removeToast(toast); }, DEFAULT_DISMISS_MS); }
+    function pause() { root.clearTimeout(timer); }
+    ['pointerenter', 'pointerdown', 'focusin'].forEach(function (name) { toast.addEventListener(name, pause); });
+    ['pointerleave', 'pointerup', 'pointercancel', 'focusout'].forEach(function (name) { toast.addEventListener(name, start); });
+    start();
+  }
+
+  // Arrastar para cima ou para o lado tira o aviso da tela.
+  function bindSwipeToClose(toast) {
+    var origin = null;
+    var dragged = false;
+    toast.addEventListener('pointerdown', function (event) {
+      if (event.pointerType === 'mouse') return;
+      origin = { x: event.clientX, y: event.clientY };
+      dragged = false;
+    });
+    toast.addEventListener('pointermove', function (event) {
+      if (!origin) return;
+      var x = event.clientX - origin.x;
+      var y = Math.min(0, event.clientY - origin.y);
+      if (Math.abs(x) < 8 && y > -8) return;
+      dragged = true;
+      toast.style.translate = Math.abs(x) > -y ? x + 'px 0' : '0 ' + y + 'px';
+    });
+    toast.addEventListener('pointerup', function (event) {
+      if (!origin) return;
+      var away = Math.abs(event.clientX - origin.x) > 70 || origin.y - event.clientY > 36;
+      origin = null;
+      if (dragged && away) removeToast(toast);
+      else toast.style.translate = '';
+    });
+    toast.addEventListener('pointercancel', function () { origin = null; toast.style.translate = ''; });
+    toast.addEventListener('click', function (event) {
+      if (!dragged) return;
+      dragged = false;
+      event.preventDefault();
+      event.stopPropagation();
+    }, true);
+  }
+
+  // A conversa aberta já mostra a novidade: o aviso por cima dela só atrapalha.
+  function isAlreadyOnScreen(event) {
+    var open = documentRef.querySelector('[data-open-conversation]');
+    if (!open || !open.getClientRects().length || documentRef.visibilityState === 'hidden') return false;
+    var params;
+    try { params = new URL(event.targetUrl || '', root.location.href).searchParams; } catch (error) { return false; }
+    var orderId = event.orderId || params.get('order') || '';
+    var conversationId = event.conversationId || params.get('conversation') || '';
+    return Boolean((orderId && orderId === open.dataset.openOrder)
+      || (conversationId && conversationId === open.dataset.openConversation));
+  }
+
+  // Consultado pelo aviso ao vivo: verdadeiro quando o fato já está na tela ou já foi avisado.
+  function covers(detail) {
+    var event = normalizeNotification(detail) || detail || {};
+    if (isAlreadyOnScreen(event) || hasSeen(event)) return true;
+    markSeen(event);
+    return false;
+  }
+
+  function deliverToast(event) {
+    if (!event || hasSeen(event)) return null;
+    if (isAlreadyOnScreen(event)) { markSeen(event); return null; }
+    return withDelivery(function (delivery) {
+      if (hasSeen(event)) return null;
+      var payload = { ...event, ...(event.raw || {}), id: event.id, eventKey: event.eventKey };
+      var decision = delivery.decide(payload);
+      if (decision.outcome === delivery.outcomes.ALLOW_TOAST) return renderToast(event);
+      markSeen(event);
+      if (typeof Doke.syncOperationalBadges === 'function') Doke.syncOperationalBadges();
+      if (decision.outcome === delivery.outcomes.QUEUE_DIGEST) delivery.enqueueDigest(payload, decision);
+      return null;
+    });
   }
 
   function itemKey(item) {
@@ -560,14 +713,14 @@
   function handleNotificationStorage(event) {
     getNewItems(event.oldValue, event.newValue).forEach(function (item) {
       var normalized = normalizeNotification(item);
-      if (normalized) renderToast(normalized);
+      if (normalized) deliverToast(normalized);
     });
   }
 
   function handleOrderStorage(event) {
     getNewItems(event.oldValue, event.newValue).forEach(function (order) {
       var normalized = normalizeOrderEvent(order, order && order.status);
-      if (normalized) renderToast(normalized);
+      if (normalized) deliverToast(normalized);
     });
   }
 
@@ -577,7 +730,7 @@
     Object.keys(next).forEach(function (key) {
       if (previous[key]) return;
       var normalized = normalizeMessageEvent(next[key].conversation, next[key].message);
-      if (normalized) renderToast(normalized);
+      if (normalized) deliverToast(normalized);
     });
   }
 
@@ -592,7 +745,7 @@
   function bindDocumentEvent(eventName) {
     documentRef.addEventListener(eventName, function (event) {
       var normalized = normalizeFromDocumentEvent(eventName, event.detail || {});
-      if (normalized) renderToast(normalized);
+      if (normalized) deliverToast(normalized);
     });
   }
 
@@ -606,6 +759,7 @@
       handleStorage(event);
       if (event && (event.key === 'doke.auth.session.v1' || ALL_KEYS.indexOf(event.key) !== -1)) scheduleSessionDigest();
     });
+    root.setInterval(flushScheduledDigest, 30000);
     if (documentRef.readyState === 'loading') {
       documentRef.addEventListener('DOMContentLoaded', scheduleSessionDigest, { once: true });
     } else {
@@ -621,9 +775,11 @@
     },
     notifyEvent: function (eventName, detail) {
       var normalized = normalizeFromDocumentEvent(eventName, detail || {});
-      if (normalized) return renderToast(normalized);
+      if (normalized) return deliverToast(normalized);
       return null;
     },
+    region: ensureRegion,
+    covers: covers,
     syncFromStorage: handleStorage,
     showSessionDigest: showSessionDigest,
     scheduleSessionDigest: scheduleSessionDigest,

@@ -17,18 +17,6 @@
     const controller = new AbortController();
     activeController = controller;
     const { signal } = controller;
-    const hydration = window.DokePageHydration?.create?.({
-      page: 'configuracoes',
-      root: settingsRoot,
-      pendingSelectors: '[data-settings-hydration-pending]',
-      readySelectors: '[data-settings-hydration-ready]',
-      errorSelectors: '[data-state-error]',
-      skeletonMode: 'never',
-      maxDuration: 9000,
-      hasItems: () => true
-    }) || null;
-    hydration?.start();
-
   const pageBody = document.body;
   const sidebarItems = Array.from(document.querySelectorAll('.settings-sidebar__item'));
   const panels = Array.from(document.querySelectorAll('.settings-panel'));
@@ -36,8 +24,8 @@
   const clientOnlyItems = Array.from(document.querySelectorAll('[data-settings-client-only]'));
   const professionalPanels = Array.from(document.querySelectorAll('[data-settings-professional-panel]'));
   const sectionBlocks = Array.from(document.querySelectorAll('.settings-sidebar__section'));
-  const searchInputs = Array.from(document.querySelectorAll('[data-settings-search-input], .settings-sidebar-search__input'));
-  const sidebarSearchForms = Array.from(document.querySelectorAll('.settings-sidebar-search'));
+  const searchInputs = Array.from(document.querySelectorAll('[data-settings-search-input]'));
+  const sidebarSearchForms = Array.from(document.querySelectorAll('[data-settings-search-form]'));
   const searchClearButtons = Array.from(document.querySelectorAll('[data-settings-search-clear]'));
   const mobileSearchToggle = document.querySelector('[data-settings-mobile-search-toggle]');
   const mobileSearchClose = document.querySelector('[data-settings-mobile-search-close]');
@@ -47,12 +35,6 @@
   const securitySessionSummary = document.querySelector('[data-settings-session-summary]');
   const securitySessionMeta = document.querySelector('[data-settings-session-meta]');
   const securitySignOutButtons = Array.from(document.querySelectorAll('[data-settings-sign-out]'));
-  const paymentSummary = document.querySelector('[data-settings-payment-summary]');
-  const pixSummary = document.querySelector('[data-settings-pix-summary]');
-  const focusFieldButtons = Array.from(document.querySelectorAll('[data-settings-focus-field]'));
-  const availabilitySummaries = Array.from(document.querySelectorAll('[data-settings-availability-summary]'));
-  const supportSummary = document.querySelector('[data-settings-support-summary]');
-  const supportDraftSummary = document.querySelector('[data-settings-support-draft-summary]');
   const profileForm = document.querySelector('[data-settings-profile-form]');
   const profileFields = Array.from(document.querySelectorAll('[data-profile-field]'));
   const profileSaveButton = document.querySelector('[data-settings-save-profile]');
@@ -66,126 +48,9 @@
   let persistedProfile = null;
 
 
-  const DEFAULT_SETTINGS = Object.freeze({
-    account: Object.freeze({ fullName: '', displayName: '', document: '', phone: '', email: '' }),
-    professional: Object.freeze({
-      professionalName: '',
-      professionalType: '',
-      professionalDescription: '',
-      mainCategory: '',
-      experience: '',
-      baseCity: '',
-      serviceRadius: '',
-      neighborhoods: '',
-      receiveOrders: true,
-      urgentAvailability: false
-    }),
-    payments: Object.freeze({
-      preferredMethod: 'Cartão principal',
-      pixKey: '',
-      payoutSchedule: 'Após conclusão do pedido',
-      receiptDisplayName: '',
-      autoReceipts: true,
-      preferPix: false
-    }),
-    availability: Object.freeze({
-      responseTime: 'Até 2 horas úteis',
-      serviceDays: 'Segunda a sexta',
-      serviceStart: '08:00',
-      serviceEnd: '18:00',
-      availabilityNote: '',
-      channelChat: true,
-      channelOrders: true,
-      channelUpdates: true
-    }),
-    support: Object.freeze({
-      preferredChannel: 'Chat Doke',
-      topic: 'Pedido ou orçamento',
-      contactEmail: '',
-      message: '',
-      attachDiagnostics: true,
-      allowWhatsApp: false
-    }),
-    notifications: Object.freeze({
-      messages: true,
-      orders: true,
-      budgets: true,
-      payments: true,
-      community: false
-    }),
-    security: Object.freeze({
-      twoFactor: false,
-      loginAlerts: true
-    }),
-    privacy: Object.freeze({
-      publicProfile: true,
-      showPhone: false,
-      searchable: true
-    })
-  });
-
-  const cloneSettings = (value) => JSON.parse(JSON.stringify(value));
-
-  const isPlainObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
-
-  const isSupportedSettingValue = (value) => {
-    if (['boolean', 'string', 'number'].includes(typeof value)) return true;
-    if (value === null) return true;
-    return false;
-  };
-
-  const mergeSettings = (base, override) => {
-    const next = cloneSettings(base || {});
-    if (!isPlainObject(override)) return next;
-
-    Object.keys(override).forEach((key) => {
-      if (isPlainObject(next[key]) && isPlainObject(override[key])) {
-        next[key] = mergeSettings(next[key], override[key]);
-        return;
-      }
-      if (isSupportedSettingValue(override[key])) next[key] = override[key];
-    });
-
-    return next;
-  };
-
-  let settingsState = cloneSettings(DEFAULT_SETTINGS);
-
-  const hydrateSettings = async () => {
-    try {
-      const stored = await window.Doke?.services?.profile?.getCurrentSettings?.();
-      settingsState = mergeSettings(DEFAULT_SETTINGS, stored);
-    } catch (error) {
-      console.warn('[Doke] Não foi possível ler as preferências de configurações.', error);
-      settingsState = cloneSettings(DEFAULT_SETTINGS);
-    }
-  };
-
-  const saveSettings = () => {
-    const request = window.Doke?.services?.profile?.updateCurrentSettings?.(cloneSettings(settingsState));
-    if (!request || typeof request.then !== 'function') return Promise.reject(new Error('Persistência das preferências indisponível.'));
-    return request;
-  };
-
-  const getSettingValue = (path) => {
-    if (!path) return undefined;
-    return String(path).split('.').reduce((acc, key) => (isPlainObject(acc) ? acc[key] : undefined), settingsState);
-  };
-
-  const setSettingValue = (path, value) => {
-    const keys = String(path || '').split('.').filter(Boolean);
-    if (!keys.length) return false;
-
-    let cursor = settingsState;
-    keys.slice(0, -1).forEach((key) => {
-      if (!isPlainObject(cursor[key])) cursor[key] = {};
-      cursor = cursor[key];
-    });
-
-    const lastKey = keys[keys.length - 1];
-    if (cursor[lastKey] === value) return false;
-    cursor[lastKey] = value;
-    return true;
+  const setInputValue = (input, value) => {
+    if (!input) return;
+    input.value = value == null ? '' : String(value);
   };
 
   const getInputValue = (input) => {
@@ -194,23 +59,57 @@
     return String(input.value || '').trim();
   };
 
-  const setInputValue = (input, value) => {
-    if (!input) return;
-    if (input.type === 'checkbox') {
-      input.checked = Boolean(value);
-      return;
-    }
-    input.value = value == null ? '' : String(value);
-  };
-
-  const preferenceInputs = Array.from(document.querySelectorAll('[data-settings-preference]'));
-  const settingsFieldInputs = Array.from(document.querySelectorAll('[data-settings-field]'));
-  const settingsSaveButtons = Array.from(document.querySelectorAll('[data-settings-save-panel]'));
-  const settingsResetButtons = Array.from(document.querySelectorAll('[data-settings-reset-panel]'));
-  const narrowBreakpoint = 1024;
+  const narrowBreakpoint = 1180;
 
   const isMobileSettings = () => window.innerWidth <= 760;
   const isNarrowSettings = () => window.innerWidth <= narrowBreakpoint;
+
+  const verificationCopy = settingsRoot.querySelector('[data-settings-verification-copy]');
+  const verificationBadge = settingsRoot.querySelector('[data-settings-verification-badge]');
+  const verificationLink = settingsRoot.querySelector('[data-settings-verification-link]');
+  let verificationRequest = null;
+
+  const setVerificationStatus = (status) => {
+    const presentation = {
+      loading: ['Consultando o status da verificação…', ''],
+      not_started: ['Envie seus documentos para iniciar a análise.', 'Iniciar verificação'],
+      submitted: ['Seus documentos foram enviados e aguardam análise.', 'Acompanhar verificação'],
+      under_review: ['Seus documentos estão em análise.', 'Acompanhar verificação'],
+      verified: ['Sua identidade foi confirmada. A análise dos documentos foi concluída.', ''],
+      rejected: ['A análise solicitou ajustes nos dados ou documentos.', 'Revisar verificação'],
+      unavailable: ['Não foi possível consultar o status aqui.', 'Consultar verificação']
+    };
+    const [copy, label] = presentation[status] || presentation.unavailable;
+    verificationCopy.textContent = copy;
+    verificationBadge.hidden = status !== 'verified';
+    verificationLink.hidden = !label;
+    if (label) verificationLink.textContent = label;
+  };
+
+  const loadVerificationStatus = () => {
+    if (!verificationCopy || !verificationBadge || !verificationLink || !workspaceUserId) return;
+    const actor = workspaceUserId;
+    const requestGeneration = generation;
+    if (verificationRequest?.actor === actor && verificationRequest.generation === requestGeneration) return;
+    const repository = window.Doke?.repositories?.professionalProfiles;
+    setVerificationStatus('loading');
+    const request = { actor, generation: requestGeneration };
+    verificationRequest = request;
+    const isCurrent = () => !signal.aborted && settingsRoot.isConnected
+      && verificationRequest === request && generation === requestGeneration && sessionUserId() === actor;
+
+    Promise.resolve().then(() => {
+      if (!repository?.getByUserId) throw new Error('Perfil profissional indisponível.');
+      return repository.getByUserId(actor);
+    }).then((profile) => {
+      if (!isCurrent()) return;
+      setVerificationStatus(profile?.userId === actor ? profile.verificationStatus : 'unavailable');
+    }).catch(() => {
+      if (isCurrent()) setVerificationStatus('unavailable');
+    }).finally(() => {
+      if (verificationRequest === request) verificationRequest = null;
+    });
+  };
 
   const getAvailablePanelNames = () => new Set(panels.filter((panel) => panel.dataset.settingsAccess !== 'denied').map((panel) => panel.dataset.settingsPanel).filter(Boolean));
 
@@ -221,8 +120,120 @@
     return role;
   };
 
+  const syncBrowserPermission = () => {
+    const copy = settingsRoot.querySelector('[data-settings-browser-alerts]');
+    if (!copy) return;
+    const status = typeof window.Notification === 'function' ? window.Notification.permission : 'unsupported';
+    // Com a permissão dada, ou ainda não pedida, não há o que avisar.
+    copy.textContent = ({
+      denied: 'Este navegador bloqueia as notificações da Kontrat.',
+      unsupported: 'Este navegador não disponibiliza notificações para o site.'
+    })[status] || '';
+    copy.hidden = !copy.textContent;
+  };
+
+  // Preferências de aviso: a política de entrega guarda por conta, neste aparelho.
+  const syncNotificationPreferences = () => {
+    const panel = settingsRoot.querySelector('[data-settings-panel="notifications"]');
+    const delivery = window.Doke?.notificationDelivery;
+    if (!panel || !delivery) return;
+    const prefs = delivery.getPreferences();
+    panel.querySelectorAll('[data-notification-pref]').forEach((input) => { input.checked = prefs[input.dataset.notificationPref] !== false; });
+    panel.querySelector('[data-notification-priority-min]').value = prefs.priorityMin || 'silent';
+    const active = delivery.isDndActive(prefs);
+    const duration = panel.querySelector('[data-notification-dnd-duration]');
+    const remaining = active ? Math.ceil((prefs.dndUntil - Date.now()) / 60000) : 0;
+    duration.value = [...duration.options].find((option) => Number(option.value) >= remaining)?.value || '1440';
+    panel.querySelector('[data-notification-dnd-copy]').textContent = active
+      ? `Ligado até ${new Date(prefs.dndUntil).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}.`
+      : 'Segura os alertas na tela por um tempo.';
+    panel.querySelectorAll('select[data-doke-select]').forEach((select) => {
+      window.DokeLiteSelect?.enhance(select);
+      window.DokeLiteSelect?.sync(select);
+    });
+    const scopes = prefs.mutedScopes || [];
+    const list = panel.querySelector('[data-notification-muted-scopes-list]');
+    panel.querySelector('[data-notification-muted-scopes]').hidden = scopes.length === 0;
+    list.replaceChildren(...scopes.map((scope) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'doke-chip doke-btn';
+      button.dataset.notificationUnmuteScope = scope;
+      button.textContent = `${prefs.mutedScopeLabels?.[scope] || scope} ×`;
+      return button;
+    }));
+  };
+
+  settingsRoot.addEventListener('change', (event) => {
+    const control = event.target;
+    const delivery = window.Doke?.notificationDelivery;
+    if (!delivery) return;
+    if (control.matches('[data-notification-pref]')) delivery.setPreferences({ [control.dataset.notificationPref]: control.checked });
+    else if (control.matches('[data-notification-priority-min]')) delivery.setPreferences({ priorityMin: control.value });
+    else if (control.matches('[data-notification-dnd-duration]')) {
+      const minutes = Number(control.value);
+      delivery.setPreferences({ dndEnabled: minutes > 0, dndUntil: minutes > 0 ? Date.now() + minutes * 60000 : 0 });
+    } else return;
+    syncNotificationPreferences();
+  }, { signal });
+
+  settingsRoot.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-notification-unmute-scope]');
+    if (!button) return;
+    window.Doke?.notificationDelivery?.unmuteScope?.(button.dataset.notificationUnmuteScope);
+    syncNotificationPreferences();
+  }, { signal });
+
+  let availabilityRequest = null;
+  const loadAvailability = () => {
+    const copy = settingsRoot.querySelector('[data-settings-availability-copy]');
+    const link = settingsRoot.querySelector('[data-settings-availability-link]');
+    const actor = workspaceUserId;
+    const version = generation;
+    if (!copy || !link || !actor || availabilityRequest?.version === version) return;
+    const request = { version };
+    availabilityRequest = request;
+    const isCurrent = () => !signal.aborted && settingsRoot.isConnected
+      && availabilityRequest === request && generation === version && sessionUserId() === actor;
+
+    link.href = 'perfil-profissional.html#profile-ads';
+    link.textContent = 'Gerenciar anúncios';
+    copy.textContent = 'Consultando seus anúncios…';
+    Promise.resolve().then(async () => {
+      if (!window.Doke?.repositories?.services && !window.Doke?.services?.services) {
+        await import('../repositories/services-repository.js?v=20261224-textos-v1');
+      }
+      if (!window.Doke?.services?.services) {
+        await import('../services/services-service.js?v=20261224-textos-v1');
+      }
+      if (!isCurrent()) return null;
+      return window.Doke.services.services.listByProfessional(actor, { status: ['active', 'inactive', 'draft'] });
+    }).then((items) => {
+      if (!isCurrent()) return;
+      if (!Array.isArray(items)) throw new Error("Lista de anúncios indisponível.");
+      const count = items.length;
+      if (!count) {
+        copy.textContent = 'Você ainda não tem anúncios. Defina seus horários ao criar o primeiro.';
+        link.href = 'anunciar-servico.html';
+        link.textContent = 'Criar primeiro anúncio';
+      } else {
+        copy.textContent = count === 1
+          ? 'Você tem 1 anúncio. Edite os horários no próprio anúncio.'
+          : `Você tem ${count} anúncios. Edite os horários de cada um na lista.`;
+      }
+    }).catch(() => {
+      if (isCurrent()) copy.textContent = 'Não foi possível consultar seus anúncios aqui. Confira a lista no perfil.';
+    }).finally(() => {
+      if (availabilityRequest === request) availabilityRequest = null;
+    });
+  };
+
   const applyAccountSurface = (user) => {
     const isProfessional = normalizeRole(user?.role || user?.type) === 'professional';
+    const walletCopy = settingsRoot.querySelector('[data-settings-wallet-copy]');
+    if (walletCopy) walletCopy.textContent = isProfessional
+      ? 'Veja movimentações e comprovantes e gerencie sua conta de recebimento.'
+      : 'Veja suas movimentações e comprovantes na Carteira.';
     professionalOnlyItems.forEach((item) => {
       item.hidden = !isProfessional;
       item.setAttribute('aria-hidden', String(!isProfessional));
@@ -251,46 +262,76 @@
 
   const getRequestedPanelName = () => {
     const params = new URLSearchParams(window.location.search);
-    return String(params.get('tab') || params.get('settings') || window.location.hash || '').trim().replace(/^#/, '');
+    const name = String(params.get('tab') || params.get('settings') || window.location.hash || '').trim().replace(/^#/, '');
+    // Os atalhos tinham cada um a sua aba; os endereços antigos continuam valendo.
+    return ['payments', 'support'].includes(name) ? 'shortcuts' : name;
   };
 
   const getPanelFromLocation = () => normalizePanelName(getRequestedPanelName());
 
-  const syncLocationPanel = (panelName) => {
-    const normalized = normalizePanelName(panelName);
-    if (!normalized || !window.history?.replaceState) return;
-
+  const syncLocationPanel = (panelName, { fromMenu = false } = {}) => {
     const url = new URL(window.location.href);
-    if (url.searchParams.get('tab') === normalized && !url.hash) return;
-
-    url.searchParams.set('tab', normalized);
+    url.searchParams.delete('settings');
     url.hash = '';
-    window.history.replaceState({ settingsPanel: normalized }, '', `${url.pathname}${url.search}`);
+    if (panelName) url.searchParams.set('tab', panelName);
+    else url.searchParams.delete('tab');
+    if (url.href === window.location.href) return;
+
+    const state = { ...window.history.state, settingsPanel: panelName || null, settingsFromMenu: fromMenu };
+    if (fromMenu) window.history.pushState(state, '', url);
+    else window.history.replaceState(state, '', url);
+  };
+
+  let currentPanelName = 'profile';
+
+  const syncNavigationSelection = () => {
+    const showingList = pageBody.classList.contains('settings-narrow-menu-mode');
+    sidebarItems.forEach((item) => {
+      if (!item.dataset.settingsTab) return;
+      const selected = !showingList && item.dataset.settingsTab === currentPanelName;
+      item.classList.toggle('is-active', selected);
+      item.setAttribute('aria-selected', String(selected));
+      if (selected) item.setAttribute('aria-current', 'page');
+      else item.removeAttribute('aria-current');
+    });
+  };
+
+  const focusCurrentControl = () => {
+    if (pageBody.classList.contains('settings-narrow-menu-mode')) {
+      const activeItem = sidebarItems.find((item) => item.dataset.settingsTab === currentPanelName && !item.hidden);
+      (activeItem || searchInputs[0])?.focus();
+      return;
+    }
+    if (settingsRoot.querySelector('[data-settings-panels]').hidden) {
+      mobileBackButton?.focus();
+      return;
+    }
+    const heading = panels.find((panel) => !panel.hidden)?.querySelector('h1');
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
   };
 
   const setNarrowMenuMode = (isMenuMode) => {
     if (!isNarrowSettings()) {
       pageBody.classList.remove('settings-mobile-menu-mode', 'settings-narrow-menu-mode', 'settings-narrow-panel-mode');
+      syncNavigationSelection();
       return;
     }
 
     pageBody.classList.toggle('settings-narrow-menu-mode', isMenuMode);
     pageBody.classList.toggle('settings-narrow-panel-mode', !isMenuMode);
     pageBody.classList.toggle('settings-mobile-menu-mode', isMenuMode && isMobileSettings());
+    syncNavigationSelection();
   };
 
-  const activateTab = (panelName, { scroll = true, updateLocation = true } = {}) => {
+  const activateTab = (panelName, { scroll = true, updateLocation = true, fromMenu = false } = {}) => {
     const normalizedPanelName = normalizePanelName(panelName);
     if (!normalizedPanelName) return;
 
-  sidebarItems.forEach((button) => {
-      const isActive = button.dataset.settingsTab === normalizedPanelName;
-      button.classList.toggle('is-active', isActive);
-      if (button.dataset.settingsTab) {
-        button.setAttribute('aria-selected', String(isActive));
-        button.setAttribute('aria-current', isActive ? 'page' : 'false');
-      }
-    });
+    currentPanelName = normalizedPanelName;
+    syncNavigationSelection();
 
     panels.forEach((panel) => {
       const isActive = panel.dataset.settingsPanel === normalizedPanelName;
@@ -298,16 +339,24 @@
       panel.hidden = !isActive;
     });
 
-    if (updateLocation) syncLocationPanel(normalizedPanelName);
+    if (normalizedPanelName === 'professional') loadVerificationStatus();
+    if (normalizedPanelName === 'availability') loadAvailability();
+    if (normalizedPanelName === 'notifications') {
+      syncBrowserPermission();
+      syncNotificationPreferences();
+    }
+
+    if (updateLocation) syncLocationPanel(normalizedPanelName, { fromMenu });
 
     if (isNarrowSettings()) {
       setNarrowMenuMode(false);
       document.querySelector('.settings-main')?.scrollTo({ top: 0, behavior: 'auto' });
+      if (fromMenu) focusCurrentControl();
       return;
     }
 
     if (scroll) {
-      document.querySelector('.settings-content')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelector('.settings-content')?.scrollTo({ top: 0, behavior: 'auto' });
     }
   };
 
@@ -322,27 +371,23 @@
     const query = String(rawQuery || '').trim().toLowerCase();
 
     sidebarItems.forEach((item) => {
-      const label = item.textContent.toLowerCase();
-      item.hidden = Boolean(query) && !label.includes(query);
+      const label = `${item.textContent} ${item.dataset.settingsKeywords || ''}`.toLowerCase();
+      const excludedByAccount = item.getAttribute('aria-hidden') === 'true';
+      item.hidden = excludedByAccount || (Boolean(query) && !label.includes(query));
     });
 
     updateSectionVisibility();
-
-    const activeButton = sidebarItems.find((item) => item.classList.contains('is-active') && !item.hidden);
-    if (!activeButton) {
-      const firstVisible = sidebarItems.find((item) => !item.hidden);
-      if (firstVisible) {
-        sidebarItems.forEach((item) => item.classList.remove('is-active'));
-        firstVisible.classList.add('is-active');
-      }
-    }
+    const empty = document.querySelector('[data-settings-search-empty]');
+    const hasOptions = sidebarItems.some((item) => !item.hidden);
+    if (empty) empty.hidden = !query || hasOptions;
+    settingsRoot.querySelector('[data-settings-groups]').hidden = !hasOptions;
   };
 
   const updateSearchClearState = () => {
     const hasValue = searchInputs.some((input) => Boolean(input.value.trim()));
     sidebarSearchForms.forEach((form) => form.classList.toggle('has-value', hasValue));
     searchClearButtons.forEach((button) => {
-      button.setAttribute('aria-disabled', String(!hasValue));
+      button.disabled = !hasValue;
     });
   };
 
@@ -361,7 +406,7 @@
     if (!mobileSearchForm) {
       mobileSearchToggle.setAttribute('aria-expanded', 'false');
       if (open) {
-        document.querySelector('[data-settings-search-input], .settings-sidebar-search__input')?.focus();
+        document.querySelector('[data-settings-search-input]')?.focus();
       }
       return;
     }
@@ -402,19 +447,18 @@
 
     const session = getCurrentSession();
     const user = session?.user || null;
-    const provider = session?.provider || 'mock';
-    const issuedAt = formatDateTime(session?.issuedAt || session?.updatedAt);
-    const userLabel = user?.email || user?.name || 'Usuário local';
+    const issuedAt = formatDateTime(session?.issuedAt);
+    const userLabel = user?.email || user?.name || '';
 
     if (securitySessionSummary) {
       securitySessionSummary.textContent = user
-        ? `Sessão ativa para ${userLabel}.`
+        ? (userLabel ? `Sessão ativa para ${userLabel}.` : 'Sessão ativa neste dispositivo.')
         : 'Nenhuma sessão autenticada neste dispositivo.';
     }
 
     if (securitySessionMeta) {
       securitySessionMeta.textContent = user
-        ? `Provedor ${provider}${issuedAt ? ` · iniciada em ${issuedAt}` : ''}.`
+        ? (issuedAt ? `Sessão iniciada em ${issuedAt}.` : '')
         : 'Entre novamente para acessar pedidos, mensagens e carteira.';
     }
 
@@ -455,7 +499,9 @@
   sidebarItems.forEach((button) => {
     button.addEventListener('click', () => {
       if (!button.dataset.settingsTab) return;
-      activateTab(button.dataset.settingsTab);
+      activateTab(button.dataset.settingsTab, {
+        fromMenu: isNarrowSettings() && pageBody.classList.contains('settings-narrow-menu-mode')
+      });
     }, { signal });
   });
 
@@ -466,7 +512,7 @@
   sidebarSearchForms.forEach((form) => {
     form.addEventListener('submit', (event) => {
       event.preventDefault();
-      syncSearchInputs(form.querySelector('[data-settings-search-input], .settings-sidebar-search__input'));
+      syncSearchInputs(form.querySelector('[data-settings-search-input]'));
     }, { signal });
   });
 
@@ -477,7 +523,7 @@
       });
       filterSettings('');
       updateSearchClearState();
-      button.closest('.settings-sidebar-search')?.querySelector('[data-settings-search-input], .settings-sidebar-search__input')?.focus();
+      button.closest('[data-settings-search-form]')?.querySelector('[data-settings-search-input]')?.focus();
     }, { signal });
   });
 
@@ -495,7 +541,13 @@
 
   mobileBackButton?.addEventListener('click', () => {
     setMobileSearchOpen(false);
+    if (window.history.state?.settingsFromMenu && getPanelFromLocation()) {
+      window.history.back();
+      return;
+    }
+    syncLocationPanel(null);
     setNarrowMenuMode(true);
+    focusCurrentControl();
   }, { signal });
 
 
@@ -505,12 +557,16 @@
 
   const profileInitialsFromName = (value) => {
     const parts = String(value || '').trim().split(/\s+/).filter(Boolean).slice(0, 2);
-    return parts.length ? parts.map((part) => part.charAt(0).toUpperCase()).join('') : 'DK';
+    return parts.length ? parts.map((part) => part.charAt(0).toUpperCase()).join('') : 'K';
   };
 
   const renderProfileMedia = (profile = {}) => {
     const avatarUrl = String(profile.avatarUrl || '').trim();
     const coverUrl = String(profile.coverUrl || '').trim();
+    const avatarAction = settingsRoot.querySelector('[data-settings-avatar-action]');
+    const coverAction = settingsRoot.querySelector('[data-settings-cover-action]');
+    if (avatarAction) avatarAction.textContent = avatarUrl ? 'Alterar foto' : 'Adicionar foto';
+    if (coverAction) coverAction.textContent = coverUrl ? 'Alterar capa' : 'Adicionar capa';
     if (profileAvatar) {
       profileAvatar.hidden = !avatarUrl;
       if (avatarUrl) profileAvatar.src = avatarUrl;
@@ -560,24 +616,45 @@
     }
   };
 
-  const hydrateProfileForm = async () => {
-    const service = getProfileService();
-    if (!service?.getCurrentProfile || !profileForm) return;
-    try {
-      persistedProfile = await service.getCurrentProfile();
-      const profile = persistedProfile || {};
-      profileFields.forEach((field) => {
-        const key = field.dataset.profileField;
-        const value = key === 'interests' && Array.isArray(profile.interests)
-          ? profile.interests.join(', ')
-          : profile[key] || '';
-        setInputValue(field, value);
-      });
-      renderProfileMedia(profile);
-      if (profileError) profileError.textContent = '';
-    } catch (error) {
-      if (profileError) profileError.textContent = error?.message || 'Não foi possível carregar o perfil.';
-    }
+  const renderWorkspaceProfile = (profile, preserveDrafts) => {
+    persistedProfile = profile;
+    profileFields.forEach((field) => {
+      if (preserveDrafts && field.hasAttribute('data-settings-profile-dirty')) return;
+      const key = field.dataset.profileField;
+      const value = key === 'interests' && Array.isArray(profile.interests)
+        ? profile.interests.join(', ')
+        : profile[key] || '';
+      setInputValue(field, value);
+    });
+    renderProfileMedia(profile);
+    if (profileError) profileError.textContent = '';
+  };
+
+  // Quem decide se o @ pode mudar é o banco; a tela só avisa antes.
+  let handleStatus = null;
+  const loadHandleStatus = async () => {
+    const field = getProfileField('handle');
+    const hint = settingsRoot.querySelector('[data-settings-handle-hint]');
+    const client = window.DokeSupabase?.getClient?.();
+    if (!field || !hint || !client?.rpc) return;
+    const { data, error } = await client.rpc('get_username_change_status');
+    if (signal.aborted) return;
+    handleStatus = error ? null : data;
+    const next = handleStatus?.nextChangeAt ? new Date(handleStatus.nextChangeAt) : null;
+    field.readOnly = Boolean(next);
+    hint.hidden = !handleStatus;
+    hint.textContent = next
+      ? `Você pode trocar de novo em ${next.toLocaleDateString('pt-BR')}.`
+      : handleStatus?.freeCorrection ? 'Conta nova: uma correção livre nas primeiras 48 horas.' : 'Pode ser trocado uma vez por mês.';
+  };
+
+  const confirmHandleChange = (handle) => {
+    const current = String(persistedProfile?.handle || '').replace(/^@/, '').toLowerCase();
+    if (!handleStatus || handleStatus.freeCorrection || !window.DokeDialog) return true;
+    if (String(handle || '').trim().replace(/^@/, '').toLowerCase() === current) return true;
+    return window.DokeDialog.confirm('Depois desta troca, você só poderá mudar de novo daqui a um mês. O @ atual fica reservado para você por 90 dias.', {
+      title: 'Trocar o @?', confirmText: 'Trocar', cancelText: 'Voltar'
+    });
   };
 
   const saveProfile = async (button) => {
@@ -585,14 +662,20 @@
     if (!service?.updateCurrentProfile || !profileForm) return;
     const payload = Object.fromEntries(new FormData(profileForm).entries());
     if (profileError) profileError.textContent = '';
-    button.disabled = true;
-    button.setAttribute('aria-busy', 'true');
+    if (!await confirmHandleChange(payload.handle)) return;
+    setButtonSubmittingFeedback(button);
     try {
       persistedProfile = await service.updateCurrentProfile(payload);
+      profileFields.forEach((field) => {
+        if (getInputValue(field) === String(payload[field.name] || '').trim()) field.removeAttribute('data-settings-profile-dirty');
+      });
+      window.DokeFormAutosave?.clear(profileForm);
       renderProfileMedia(persistedProfile);
       setButtonSavedFeedback(button);
+      loadHandleStatus();
     } catch (error) {
       if (profileError) profileError.textContent = error?.message || 'Não foi possível salvar o perfil.';
+      restoreButtonPendingLabel(button);
       button.setAttribute('data-action-state', 'error');
       button.setAttribute('aria-busy', 'false');
     } finally {
@@ -600,220 +683,81 @@
     }
   };
 
-  const syncPreferenceInputs = () => {
-    preferenceInputs.forEach((input) => {
-      const value = getSettingValue(input.dataset.settingsPreference);
-      if (typeof value !== 'boolean') return;
-      input.checked = value;
-      input.closest('.settings-list-item')?.classList.toggle('is-disabled', !value);
-    });
-  };
+  const pendingActionLabels = new WeakMap();
 
-  const syncSettingsFieldInputs = () => {
-    settingsFieldInputs.forEach((input) => {
-      const value = getSettingValue(input.dataset.settingsField);
-      if (value === undefined) return;
-      setInputValue(input, value);
-    });
-  };
-
-  const maskPaymentKey = (value) => {
-    const raw = String(value || '').trim();
-    if (!raw) return 'Chave PIX não configurada.';
-    if (raw.length <= 6) return raw;
-    return `${raw.slice(0, 3)}•••${raw.slice(-3)}`;
-  };
-
-  const syncPaymentsSurface = () => {
-    const payments = settingsState.payments || {};
-    if (paymentSummary) {
-      const method = payments.preferredMethod || 'Cartão principal';
-      const receiptLabel = payments.autoReceipts ? 'comprovantes automáticos' : 'comprovantes manuais';
-      paymentSummary.textContent = `${method} · ${receiptLabel}`;
+  const setButtonSubmittingFeedback = (button) => {
+    if (!button || !button.hasAttribute('data-action-state')) return false;
+    if (!pendingActionLabels.has(button)) {
+      pendingActionLabels.set(button, button.getAttribute('aria-label'));
     }
-    if (pixSummary) {
-      pixSummary.textContent = maskPaymentKey(payments.pixKey);
+    const loadingLabel = button.dataset.actionLoadingLabel || '';
+    const setActionState = window.Doke?.stateContracts?.setActionState;
+    if (typeof setActionState === 'function' && setActionState(button, 'submitting', loadingLabel)) {
+      return true;
     }
+    button.setAttribute('data-action-state', 'submitting');
+    button.setAttribute('aria-busy', 'true');
+    button.disabled = true;
+    if (loadingLabel) button.setAttribute('aria-label', loadingLabel);
+    return true;
   };
 
-  const syncAvailabilitySurface = () => {
-    const professional = settingsState.professional || {};
-    availabilitySummaries.forEach((summary) => {
-      const type = summary.dataset.settingsAvailabilitySummary;
-      if (type === 'receiveOrders') {
-        summary.textContent = professional.receiveOrders
-          ? 'Seu perfil aparece como disponível para orçamentos.'
-          : 'Seu perfil fica pausado para novas solicitações.';
-      }
-      if (type === 'urgentAvailability') {
-        summary.textContent = professional.urgentAvailability
-          ? 'Você aparece disponível para pedidos com prazo curto.'
-          : 'Pedidos urgentes ficam ocultos do seu perfil.';
-      }
-    });
+  const restoreButtonPendingLabel = (button) => {
+    if (!button || !pendingActionLabels.has(button)) return;
+    const originalAriaLabel = pendingActionLabels.get(button);
+    pendingActionLabels.delete(button);
+    if (originalAriaLabel === null) button.removeAttribute('aria-label');
+    else button.setAttribute('aria-label', originalAriaLabel);
   };
 
-  const syncSupportSurface = () => {
-    const support = settingsState.support || {};
-    const channel = support.preferredChannel || 'Chat Doke';
-    const topic = support.topic || 'Pedido ou orçamento';
-    const hasMessage = Boolean(String(support.message || '').trim());
-
-    if (supportSummary) {
-      supportSummary.textContent = `${channel} · ${topic}`;
-    }
-
-    if (supportDraftSummary) {
-      supportDraftSummary.textContent = hasMessage
-        ? `Rascunho salvo para ${topic.toLowerCase()}.`
-        : 'Nenhum pedido de suporte salvo neste dispositivo.';
-    }
-  };
-
-  const focusSettingsField = (path) => {
-    const target = settingsFieldInputs.find((input) => input.dataset.settingsField === path);
-    if (!target) return;
-    const panel = target.closest('[data-settings-panel]');
-    if (panel?.dataset.settingsPanel) activateTab(panel.dataset.settingsPanel, { scroll: false });
-    target.focus({ preventScroll: false });
-  };
-
-  const getPanelFields = (panelName) => {
-    const panel = document.querySelector(`[data-settings-panel="${panelName}"]`);
-    if (!panel) return [];
-    return settingsFieldInputs.filter((input) => panel.contains(input));
-  };
-
-  const collectPanelFields = (panelName) => {
-    let changed = false;
-    getPanelFields(panelName).forEach((input) => {
-      const fieldPath = input.dataset.settingsField;
-      if (!fieldPath) return;
-      changed = setSettingValue(fieldPath, getInputValue(input)) || changed;
-    });
-    return changed;
-  };
-
-  const markPanelDirty = (input) => {
-    const panel = input.closest('[data-settings-panel]');
-    panel?.setAttribute('data-settings-dirty', 'true');
-  };
-
-  const setButtonSavedFeedback = (button) => {
+  const setButtonSavedFeedback = (button, label = 'Salvo') => {
     if (!button) return;
+    restoreButtonPendingLabel(button);
     const originalLabel = button.dataset.settingsOriginalLabel || button.textContent.trim();
     button.dataset.settingsOriginalLabel = originalLabel;
-    button.textContent = 'Salvo';
+    button.textContent = label;
     button.setAttribute('data-action-state', 'success');
     button.setAttribute('aria-busy', 'false');
     window.setTimeout(() => {
+      if (button.dataset.actionState !== 'success' || button.textContent !== label) return;
       button.textContent = originalLabel;
       button.setAttribute('data-action-state', 'idle');
     }, 1200);
   };
 
-  const savePanelSettings = async (panelName, button) => {
-    const changed = collectPanelFields(panelName);
-    const panel = document.querySelector(`[data-settings-panel="${panelName}"]`);
-    if (changed) await saveSettings();
-    panel?.setAttribute('data-settings-dirty', 'false');
-    syncPaymentsSurface();
-    syncAvailabilitySurface();
-    syncSupportSurface();
-    setButtonSavedFeedback(button);
-    document.dispatchEvent(new CustomEvent('doke:settings-updated', {
-      detail: {
-        section: panelName,
-        settings: cloneSettings(settingsState)
-      }
-    }));
-    document.dispatchEvent(new CustomEvent('doke:settings-profile-updated', {
-      detail: {
-        section: panelName,
-        account: cloneSettings(settingsState.account || {}),
-        professional: cloneSettings(settingsState.professional || {})
-      }
-    }));
+  // Sair com o perfil editado e não salvo pede confirmação, em vez de perder o que foi digitado.
+  const savedValue = (key) => {
+    const value = persistedProfile?.[key];
+    return String(Array.isArray(value) ? value.join(', ') : value || '').trim();
   };
+  const hasUnsavedProfile = () => settingsRoot.isConnected && profileFields.some((field) =>
+    field.hasAttribute('data-settings-profile-dirty') && getInputValue(field) !== savedValue(field.dataset.profileField));
 
-  const resetPanelFields = (panelName) => {
-    getPanelFields(panelName).forEach((input) => {
-      const value = getSettingValue(input.dataset.settingsField);
-      if (value === undefined) return;
-      setInputValue(input, value);
+  window.addEventListener('beforeunload', (event) => {
+    if (!hasUnsavedProfile()) return;
+    event.preventDefault();
+    event.returnValue = '';
+  }, { signal });
+
+  // Navegação dentro do site não dispara beforeunload: o clique é segurado antes do roteador.
+  let leaveConfirmed = false;
+  window.addEventListener('click', async (event) => {
+    const link = event.target.closest?.('a[href], [data-header-nav], [data-profile-logout]');
+    if (!link || leaveConfirmed || !hasUnsavedProfile() || !window.DokeDialog) return;
+    const href = link.getAttribute('data-header-nav') || link.getAttribute('href') || '';
+    if (link.target === '_blank' || href.startsWith('#')) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const leave = await window.DokeDialog.confirm('As alterações do perfil ainda não foram salvas.', {
+      title: 'Sair sem salvar?', confirmText: 'Sair sem salvar', cancelText: 'Voltar'
     });
-    syncPaymentsSurface();
-    syncAvailabilitySurface();
-    syncSupportSurface();
-    document.querySelector(`[data-settings-panel="${panelName}"]`)?.setAttribute('data-settings-dirty', 'false');
-  };
-
-  preferenceInputs.forEach((input) => {
-    input.addEventListener('change', async () => {
-      const preferencePath = input.dataset.settingsPreference;
-      if (!preferencePath) return;
-      const previousValue = getSettingValue(preferencePath);
-      const changed = setSettingValue(preferencePath, Boolean(input.checked));
-      input.closest('.settings-list-item')?.classList.toggle('is-disabled', !input.checked);
-      if (!changed) return;
-      try {
-        await saveSettings();
-      } catch (error) {
-        setSettingValue(preferencePath, previousValue);
-        input.checked = Boolean(previousValue);
-        input.closest('.settings-list-item')?.classList.toggle('is-disabled', !input.checked);
-        console.warn('[Doke] Não foi possível salvar a preferência.', error);
-        return;
-      }
-      document.dispatchEvent(new CustomEvent('doke:settings-updated', {
-        detail: {
-          path: preferencePath,
-          value: Boolean(input.checked),
-          settings: cloneSettings(settingsState)
-        }
-      }));
-    }, { signal });
-  });
-
-  settingsFieldInputs.forEach((input) => {
-    input.addEventListener('input', () => markPanelDirty(input), { signal });
-    input.addEventListener('change', () => markPanelDirty(input), { signal });
-  });
-
-  settingsSaveButtons.forEach((button) => {
-    button.addEventListener('click', async (event) => {
-      event.preventDefault();
-      const panelName = normalizePanelName(button.dataset.settingsSavePanel);
-      if (!panelName) return;
-      button.disabled = true;
-      button.setAttribute('aria-busy', 'true');
-      try {
-        await savePanelSettings(panelName, button);
-      } catch (error) {
-        button.setAttribute('data-action-state', 'error');
-        button.setAttribute('aria-busy', 'false');
-        console.warn('[Doke] Não foi possível salvar a seção.', error);
-      } finally {
-        button.disabled = false;
-      }
-    }, { signal });
-  });
-
-  settingsResetButtons.forEach((button) => {
-    button.addEventListener('click', (event) => {
-      event.preventDefault();
-      const panelName = normalizePanelName(button.dataset.settingsResetPanel);
-      if (!panelName) return;
-      resetPanelFields(panelName);
-    }, { signal });
-  });
-
-  focusFieldButtons.forEach((button) => {
-    button.addEventListener('click', (event) => {
-      event.preventDefault();
-      focusSettingsField(button.dataset.settingsFocusField);
-    }, { signal });
-  });
+    if (!leave) return;
+    leaveConfirmed = true;
+    window.DokeFormAutosave?.clear(profileForm);
+    profileFields.forEach((field) => field.removeAttribute('data-settings-profile-dirty'));
+    link.click();
+    leaveConfirmed = false;
+  }, { signal, capture: true });
 
   profileSaveButton?.addEventListener('click', (event) => {
     event.preventDefault();
@@ -840,9 +784,223 @@
     }, { signal });
   });
 
-  document.addEventListener('doke:auth-session-change', () => {
+  const navigation = settingsRoot.querySelector('[data-settings-nav]');
+  const navSkeleton = settingsRoot.querySelector('[data-settings-nav-skeleton]');
+  const feedback = settingsRoot.querySelector('[data-settings-feedback]');
+  const feedbackText = settingsRoot.closest('main').querySelector('[data-settings-status]');
+  const errorPanel = feedback.querySelector('[data-settings-error]');
+  const errorMessage = errorPanel.querySelector('[data-settings-error-message]');
+  const retryButton = settingsRoot.querySelector('[data-settings-retry]');
+  const panelHost = settingsRoot.querySelector('[data-settings-panels]');
+  const bootstrapSkeleton = settingsRoot.querySelector('[data-settings-hydration-pending]');
+  // Keep the actual panel in layout; these decorative blocks never size it.
+  const skeletonParts = '.settings-card :is(h1, h2, h3, p, .settings-field, .settings-avatar, .settings-cover-preview, .toggle-switch, .doke-btn)';
+  panelHost.querySelectorAll(skeletonParts).forEach((part) => {
+    if (part.parentElement.closest(skeletonParts) || part.querySelector(':scope > .settings-skeleton-block')) return;
+    const block = document.createElement('span');
+    block.className = 'settings-skeleton-block doke-page-hydration-skeleton__block';
+    block.setAttribute('aria-hidden', 'true');
+    part.append(block);
+  });
+  let workspaceUserId = '';
+  let confirmed = false;
+  let readInFlight = null;
+  let unresolvedRead = null;
+  let generation = 0;
+  let retireHydration = null;
+
+  const sessionUserId = () => String(window.Doke?.session?.getCurrentUser?.()?.id || '');
+
+  const showStatus = (state, message) => {
+    const loading = state === 'loading';
+    const failed = state === 'error' || state === 'stale';
+    settingsRoot.toggleAttribute('data-settings-feedback-visible', loading || failed);
+    feedback.dataset.settingsCommunication = state;
+    feedback.hidden = !failed;
+    panelHost.toggleAttribute('data-settings-panel-skeleton', loading);
+    if (loading) panelHost.setAttribute('aria-hidden', 'true');
+    else panelHost.removeAttribute('aria-hidden');
+    panelHost.hidden = state === 'error';
+    if (bootstrapSkeleton) bootstrapSkeleton.hidden = true;
+    errorPanel.hidden = !failed;
+    retryButton.disabled = !failed;
+    if (failed) errorMessage.textContent = message;
+    if (feedbackText.textContent !== message) feedbackText.textContent = message;
+    panelHost.inert = state !== 'ready';
+  };
+
+  const displayInitialNavigation = (user) => {
+    applyAccountSurface(user);
     syncSecuritySessionSurface();
-    hydrateProfileForm();
+    navigation.hidden = false;
+    navSkeleton.hidden = true;
+    pageBody.setAttribute('data-settings-account-ready', '');
+    const requestedPanel = getPanelFromLocation();
+    activateTab(requestedPanel || 'profile', { scroll: false, updateLocation: false });
+    setNarrowMenuMode(isNarrowSettings() && !requestedPanel);
+    filterSettings(searchInputs[0]?.value);
+  };
+
+  // "Aparecer na busca" salva na hora; quem esconde os anúncios é a busca no servidor.
+  const searchableInput = document.querySelector('[data-settings-searchable]');
+  const searchableFeedback = document.querySelector('[data-settings-searchable-feedback]');
+  let privacySettings = {};
+
+  const renderSearchVisibility = (settings) => {
+    privacySettings = { ...(settings?.privacy || {}) };
+    if (searchableInput) searchableInput.checked = privacySettings.searchable !== false;
+    if (searchableFeedback) searchableFeedback.textContent = '';
+  };
+
+  searchableInput?.addEventListener('change', async () => {
+    const searchable = searchableInput.checked;
+    searchableInput.disabled = true;
+    searchableFeedback.textContent = 'Salvando…';
+    try {
+      const saved = await window.Doke.services.profile.updateCurrentSettings({ privacy: { ...privacySettings, searchable } });
+      if (saved?.privacy?.searchable !== searchable) throw new Error('O servidor não confirmou o salvamento.');
+      privacySettings = { ...saved.privacy };
+      searchableFeedback.textContent = 'Salvo.';
+    } catch (error) {
+      searchableInput.checked = !searchable;
+      searchableFeedback.textContent = 'Não foi possível salvar. Tente novamente.';
+    } finally {
+      searchableInput.disabled = false;
+    }
+  }, { signal });
+
+  const loadWorkspace = () => {
+    if (readInFlight) return readInFlight;
+    const thisRead = generation;
+    const initial = !confirmed;
+    const active = () => !signal.aborted && thisRead === generation && settingsRoot.isConnected;
+    const hydration = initial ? window.DokePageHydration?.create?.({
+      page: 'configuracoes',
+      root: settingsRoot,
+      waitFor: ['settings-data'],
+      pendingSelectors: '[data-settings-hydration-pending]',
+      errorSelectors: [],
+      skeletonMode: 'never',
+      maxDuration: 10000,
+      hasItems: () => true
+    }) : null;
+    hydration?.start();
+    if (hydration) retireHydration = () => hydration.error(new Error('Sessão alterada.'), { source: 'settings-controller' });
+    if (initial) {
+      settingsRoot.dataset.viewState = 'loading';
+      if (navigation.hidden) setNarrowMenuMode(false);
+    }
+    if (initial) showStatus('loading', 'Carregando suas configurações…');
+    else showStatus('refreshing', 'Atualizando configurações…');
+    let watchdog;
+    let finished = false;
+    const read = async () => {
+      if (initial) {
+        const access = window.Doke?.services?.accountAccess;
+        const result = await access?.guardPage?.({
+          name: 'settings-account-access',
+          source: 'configuracoes.html',
+          loginRedirect: 'auth/login.html'
+        });
+        if (!active() || finished) return null;
+        if (!result?.allowed || !result.user?.id) throw new Error('Identidade indisponível.');
+        workspaceUserId = String(result.user.id);
+        if (sessionUserId() !== workspaceUserId) throw new Error('Sessão alterada.');
+        if (navigation.hidden) displayInitialNavigation(result.user);
+      }
+      const service = getProfileService();
+      if (!service?.readCurrentSettingsWorkspace) throw new Error('Não foi possível concluir agora. Recarregue a página e tente de novo.');
+      return service.readCurrentSettingsWorkspace();
+    };
+    const deadline = new Promise((_, reject) => {
+      watchdog = window.setTimeout(() => reject(new Error('Tempo limite de configurações.')), 9000);
+    });
+    // The transport may outlive the UI deadline. Serialize retries for this
+    // generation, and do not start a queued read after its own deadline.
+    const previous = unresolvedRead?.generation === thisRead ? unresolvedRead.promise : null;
+    const startRead = () => {
+      if (!active() || finished) return null;
+      const promise = read();
+      const current = { generation: thisRead, promise };
+      unresolvedRead = current;
+      const release = () => {
+        if (unresolvedRead === current) unresolvedRead = null;
+      };
+      promise.then(release, release);
+      return promise;
+    };
+    const pending = previous ? previous.then(startRead, startRead) : startRead();
+    const attempt = Promise.race([pending, deadline]).then((snapshot) => {
+      if (!active()) return;
+      if (!snapshot || snapshot.userId !== workspaceUserId || sessionUserId() !== workspaceUserId) {
+        throw new Error('Sessão alterada.');
+      }
+      syncSecuritySessionSurface();
+      renderSearchVisibility(snapshot.settings);
+      renderWorkspaceProfile(snapshot.profile, confirmed);
+      loadHandleStatus().catch(() => {});
+      confirmed = true;
+      showStatus('ready', 'Configurações carregadas.');
+      updateSearchClearState();
+      if (initial) {
+        activeReadyRoot = settingsRoot;
+        if (hydration) hydration.ready({ hasItems: true });
+        else settingsRoot.dataset.viewState = 'ready';
+      }
+    }).catch((error) => {
+      if (!active()) return;
+      if (initial) {
+        navSkeleton.hidden = true;
+        hydration?.error(error, { source: 'settings-controller' });
+        settingsRoot.dataset.viewState = 'error';
+      }
+      showStatus(initial ? 'error' : 'stale', initial
+        ? 'Não foi possível carregar suas configurações.'
+        : 'Não foi possível atualizar. Os dados exibidos podem estar desatualizados.');
+      if (initial && isNarrowSettings() && !navigation.hidden) setNarrowMenuMode(false);
+    }).finally(() => {
+      finished = true;
+      window.clearTimeout(watchdog);
+      if (readInFlight === attempt) {
+        readInFlight = null;
+        retireHydration = null;
+      }
+    });
+    readInFlight = attempt;
+    return attempt;
+  };
+
+  profileFields.forEach((field) => {
+    field.addEventListener('input', () => field.setAttribute('data-settings-profile-dirty', ''), { signal });
+  });
+  retryButton.addEventListener('click', () => {
+    if (readInFlight) return;
+    loadWorkspace().then(() => {
+      if (confirmed && !panelHost.inert && isNarrowSettings()) focusCurrentControl();
+    });
+  }, { signal });
+
+  document.addEventListener('doke:auth-session-change', () => {
+    if (!workspaceUserId) return;
+    if (sessionUserId() === workspaceUserId) {
+      if (confirmed) loadWorkspace();
+      return;
+    }
+
+    // Retire the old account's DOM and ignore any read that finishes later.
+    generation++;
+    retireHydration?.();
+    retireHydration = null;
+    confirmed = false;
+    readInFlight = null;
+    activeReadyRoot = null;
+    panelHost.hidden = true;
+    panelHost.inert = true;
+    navigation.hidden = true;
+    pageBody.removeAttribute('data-settings-account-ready');
+    profileFields.forEach((field) => field.removeAttribute('data-settings-profile-dirty'));
+    panels.forEach((panel) => panel.removeAttribute('data-settings-dirty'));
+    loadWorkspace();
   }, { signal });
 
   if (window.DokeHomeDrawer?.create) {
@@ -850,53 +1008,15 @@
     if (typeof initDrawer === 'function') initDrawer();
   }
 
-  const initState = async () => {
-    try {
-      const access = window.Doke?.services?.accountAccess;
-      if (!access?.guardPage) throw new Error('O guard da conta não está disponível.');
-      const accessResult = await access.guardPage({
-        name: 'settings-account-access',
-        source: 'configuracoes.html',
-        loginRedirect: 'auth/login.html'
-      });
-      if (signal.aborted || !accessResult?.allowed) return null;
-
-      applyAccountSurface(accessResult.user);
-      const rawRequestedPanel = getRequestedPanelName();
-      const requestedPanel = normalizePanelName(rawRequestedPanel);
-      const initialPanel = requestedPanel || document.querySelector('.settings-sidebar__item.is-active:not([hidden])')?.dataset.settingsTab || sidebarItems.find((item) => item.dataset.settingsTab && !item.hidden)?.dataset.settingsTab;
-      if (initialPanel) {
-        activateTab(initialPanel, { scroll: false, updateLocation: Boolean(rawRequestedPanel) });
-      }
-
-      await hydrateSettings();
-      if (signal.aborted) return;
-      filterSettings('');
-      syncPreferenceInputs();
-      syncSettingsFieldInputs();
-      syncPaymentsSurface();
-      syncAvailabilitySurface();
-      syncSupportSurface();
-      syncSecuritySessionSurface();
-      await hydrateProfileForm();
-      if (signal.aborted) return;
-      updateSearchClearState();
-      setMobileSearchOpen(false);
-
-      setNarrowMenuMode(isNarrowSettings() && !requestedPanel);
-      document.querySelector('.settings-sidebar')?.removeAttribute('hidden');
-      hydration?.ready({ hasItems: true });
-      activeReadyRoot = settingsRoot;
-    } catch (error) {
-      hydration?.error(error, { source: 'settings-controller' });
-    }
-  };
-
   let wasNarrow = isNarrowSettings();
   let resizeRaf = null;
+  window.addEventListener('focus', syncBrowserPermission, { signal });
+
   window.addEventListener('popstate', () => {
     const panelFromLocation = getPanelFromLocation();
     if (panelFromLocation) activateTab(panelFromLocation, { scroll: false, updateLocation: false });
+    else if (isNarrowSettings()) setNarrowMenuMode(true);
+    if (isNarrowSettings()) focusCurrentControl();
   }, { signal });
 
   window.addEventListener('resize', () => {
@@ -914,7 +1034,7 @@
     });
   }, { signal });
 
-    activeInitialization = Promise.resolve(initState()).finally(() => {
+    activeInitialization = Promise.resolve(loadWorkspace()).finally(() => {
       activeInitialization = null;
     });
     return activeInitialization;

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rascunho: criar conta</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="../../assets/css/pages/auth-foundation.css?v=20261212-login-sheet-v1"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      href="../../assets/img/kontrat-favicon.png"
+      sizes="64x64"
+    />
+    <meta name="application-name" content="Kontrat" />
+    <meta property="og:site_name" content="Kontrat" />
+  </head>
+  <style>body.auth-page--login { --color-primary: var(--color-secondary); --color-primary-strong: var(--color-secondary-strong); } body.auth-page--login .auth-copy::before { background: #1f5d92; } body.auth-page--login .auth-button { background: linear-gradient(135deg, var(--color-secondary), var(--color-secondary-strong)); } .rule { display: none; padding-inline: 22px; } .auth-field:focus-within .rule { display: block; }</style>
+<body class="auth-page auth-page--login">
+<main class="auth-shell"><section class="auth-card">
+<header class="auth-copy"><h1>Criar conta</h1></header>
+<form class="auth-form">
+<div class="auth-providers">
+            <button class="auth-provider doke-btn doke-btn--ghost" type="button" disabled>Apple <small>em breve</small></button>
+            <button class="auth-provider doke-btn doke-btn--ghost" type="button" disabled>Google <small>em breve</small></button>
+          </div>
+          <p class="auth-divider">ou</p>
+<label class="auth-field"><span class="sr-only">Nome de usuário</span><div class="auth-input"><input class="doke-input" type="text" placeholder="Nome de usuário"></div><small class="auth-field-hint rule">3 a 30 caracteres: letras, números, ponto ou _</small></label>
+<label class="auth-field"><span class="sr-only">Nome que aparece</span><div class="auth-input"><input class="doke-input" type="text" placeholder="Nome que aparece"></div></label>
+<label class="auth-field"><span class="sr-only">E-mail</span><div class="auth-input"><input class="doke-input" type="email" placeholder="E-mail"></div></label>
+<label class="auth-field"><span class="sr-only">Senha</span><div class="auth-password"><input class="doke-input" type="password" placeholder="Senha"><button
+                class="auth-password-toggle doke-icon-btn doke-icon-btn--flat"
+                type="button"
+                data-toggle-password="senha-login"
+                aria-label="Mostrar senha"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"
+                  ></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button></div><small class="auth-field-hint rule">8 ou mais, com maiúscula, minúscula, número e símbolo</small></label>
+<button class="auth-button doke-btn doke-btn--block doke-btn--primary" type="button">Criar conta</button>
+<p class="auth-footer">Para oferecer serviços, candidate-se depois.</p>
+<p class="auth-footer">Já tem conta? <a class="auth-switch-link" href="#">Entrar</a></p>
+</form></section></main></body></html>

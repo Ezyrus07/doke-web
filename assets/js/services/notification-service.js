@@ -91,6 +91,25 @@
     return String(value || '').trim();
   }
 
+  function canonicalizeProducerPayload(payload) {
+    payload = payload || {};
+    var eventId = normalizeText(payload.eventId || '');
+    var eventType = normalizeText(payload.eventType || '').toLowerCase();
+    var eventCategory = normalizeText(payload.eventCategory || '').toUpperCase();
+    if (!eventId || !eventType || !eventCategory) return payload;
+
+    return Object.assign({}, payload, {
+      eventId: eventId,
+      eventType: eventType,
+      eventVersion: Math.max(1, Number(payload.eventVersion || 1) || 1),
+      sourceDomain: normalizeText(payload.sourceDomain || eventCategory).toUpperCase(),
+      sourceAuthority: normalizeText(payload.sourceAuthority || 'DERIVED_INFORMATIONAL').toUpperCase(),
+      eventCategory: eventCategory,
+      dedupeKey: eventId,
+      eventKey: eventId
+    });
+  }
+
   var DEMO_PROFESSIONAL_ID = 'user_profissional_demo';
 
   function isProviderLikeId(value) {
@@ -136,7 +155,15 @@
     var actor = getCurrentUser() || {};
     var security = getSecurity();
     var boundary = getBoundary();
-    if (shouldUseNotificationsApi() && boundary) return boundary.list('notifications', scopeApiFilters(filters));
+    if (shouldUseNotificationsApi() && boundary) {
+      var apiFilters = scopeApiFilters(filters);
+      delete apiFilters.requireConfirmedList;
+      return boundary.list('notifications', apiFilters).then(function (response) {
+        var items = Array.isArray(response) ? response : (response?.data || response)?.notifications;
+        if (!Array.isArray(items)) throw new Error('Resposta de notificações inválida.');
+        return items;
+      });
+    }
 
     if (filters.currentUser === false && !(security && typeof security.canAccessAdmin === 'function' && security.canAccessAdmin(actor))) {
       auditSecurity('list_all_denied', 'denied', { actor: actor, reason: 'currentUser_false_requires_admin' });
@@ -150,6 +177,7 @@
         return (items || []).filter(function (notification) { return security.canAccessNotification(actor, notification, 'read_notification'); });
       });
     }
+    if (filters.requireConfirmedList) return Promise.reject(new Error('Fonte de notificações indisponível.'));
     return fallbackList(filters).then(function (items) {
       if (!security || typeof security.canAccessNotification !== 'function') return items;
       return (items || []).filter(function (notification) { return security.canAccessNotification(actor, notification, 'read_notification'); });
@@ -170,7 +198,7 @@
   }
 
   function create(payload) {
-    payload = payload || {};
+    payload = canonicalizeProducerPayload(payload || {});
     var boundary = getBoundary();
     if (shouldUseNotificationsApi() && boundary) {
       var actor = getCurrentUser() || {};
@@ -194,10 +222,13 @@
       category: 'orders',
       userId: recipientId,
       actorId: actor.id || order.clientId || '',
-      actorName: actor.name || order.clientName || 'Cliente Doke',
+      actorName: actor.name || order.clientName || 'Cliente Kontrat',
       orderId: order.id,
       conversationId: options.conversationId || options.conversation && options.conversation.id || '',
       serviceId: order.serviceId,
+      eventId: ['order_created', order.id || '', recipientId].filter(Boolean).join(':'),
+      eventType: 'order_created',
+      eventCategory: 'ORDERS',
       eventKey: ['order_created', order.id || '', recipientId].filter(Boolean).join(':'),
       title: 'Novo pedido recebido',
       body: (order.clientName || 'Cliente') + ' solicitou orçamento para ' + (order.serviceTitle || order.title || 'um serviço') + '.',
@@ -220,8 +251,11 @@
     var body = 'O pedido "' + (order.serviceTitle || order.title || 'Pedido') + '" mudou para ' + (order.statusLabel || normalizedStatus || 'nova etapa') + '.';
     var actionLabel = 'Ver pedido';
     var targetUrl = 'pedidos.html?order=' + encodeURIComponent(order.id || '');
+    var canonicalEventType = 'order_status_changed';
+    var canonicalEventCategory = 'ORDERS';
 
     if (normalizedStatus === 'accepted' || normalizedStatus === 'conversation') {
+      canonicalEventType = 'order_accepted';
       title = 'Pedido aceito';
       body = (actor.name || 'Profissional') + ' aceitou o pedido "' + (order.serviceTitle || order.title || 'Pedido') + '". A conversa foi liberada.';
       actionLabel = 'Abrir conversa';
@@ -229,6 +263,8 @@
     }
 
     if (normalizedStatus === 'quoted') {
+      canonicalEventType = 'proposal_sent';
+      canonicalEventCategory = 'PROPOSALS';
       title = 'Proposta enviada';
       body = (actor.name || 'Profissional') + ' enviou uma proposta para "' + (order.serviceTitle || order.title || 'Pedido') + '".';
       if (options.amount || order.proposalAmount || order.budget) body += ' Valor: ' + (options.amount || order.proposalAmount || order.budget) + '.';
@@ -239,6 +275,8 @@
     if (normalizedStatus === 'in_progress') {
       var paymentStatus = normalizeText(options.paymentStatus || order.paymentStatus || '').toLowerCase();
       var paymentConfirmed = ['paid', 'confirmed', 'held', 'released'].indexOf(paymentStatus) !== -1 || options.paymentConfirmed === true;
+      canonicalEventType = paymentConfirmed ? 'order_in_progress' : 'proposal_approved';
+      canonicalEventCategory = paymentConfirmed ? 'ORDERS' : 'PROPOSALS';
       title = paymentConfirmed ? 'Pagamento confirmado' : 'Proposta aprovada';
       body = paymentConfirmed
         ? (actor.name || 'Cliente') + ' confirmou o pagamento do pedido "' + (order.serviceTitle || order.title || 'Pedido') + '". O atendimento segue em andamento.'
@@ -249,6 +287,8 @@
 
     if (normalizedStatus === 'completed') {
       var paymentReleased = normalizeText(options.paymentStatus || order.paymentStatus || '').toLowerCase() === 'released';
+      canonicalEventType = 'order_completed';
+      canonicalEventCategory = 'ORDERS';
       title = paymentReleased ? 'Pedido concluído e pagamento liberado' : 'Pedido concluído';
       body = paymentReleased
         ? (actor.name || 'Cliente') + ' confirmou a conclusão do pedido "' + (order.serviceTitle || order.title || 'Pedido') + '". O pagamento em garantia foi liberado.'
@@ -262,6 +302,8 @@
       var proposalRejected = cancellationType === 'proposal_rejected';
       var clientCancelled = cancellationType === 'client_cancelled_before_payment';
       var professionalCancelled = cancellationType === 'professional_cancelled_before_payment';
+      canonicalEventType = proposalRejected ? 'proposal_rejected' : 'order_cancelled';
+      canonicalEventCategory = proposalRejected ? 'PROPOSALS' : 'ORDERS';
       title = proposalRejected ? 'Proposta recusada' : clientCancelled || professionalCancelled ? 'Pedido cancelado' : 'Pedido recusado';
       body = proposalRejected
         ? (actor.name || 'Cliente') + ' recusou a proposta do pedido "' + (order.serviceTitle || order.title || 'Pedido') + '".'
@@ -288,6 +330,9 @@
       conversationId: options.conversationId || '',
       messageId: paymentMessageId,
       serviceId: order.serviceId,
+      eventId: [canonicalEventType, order.id || '', normalizedStatus || '', paymentMessageId, recipientId].filter(Boolean).join(':'),
+      eventType: canonicalEventType,
+      eventCategory: canonicalEventCategory,
       eventKey: eventKeyParts.filter(Boolean).join(':'),
       title: title,
       body: body,
@@ -312,14 +357,17 @@
       category: 'orders',
       userId: recipientId,
       actorId: actor.id || order.clientId || review.clientId || '',
-      actorName: actor.name || order.clientName || review.clientName || 'Cliente Doke',
+      actorName: actor.name || order.clientName || review.clientName || 'Cliente Kontrat',
       orderId: order.id || review.orderId || '',
       conversationId: options.conversationId || review.conversationId || '',
       messageId: options.messageId || review.messageId || '',
       serviceId: order.serviceId || review.serviceId || '',
+      eventId: ['order_reviewed', order.id || review.orderId || '', review.id || options.messageId || review.messageId || '', recipientId].filter(Boolean).join(':'),
+      eventType: 'order_reviewed',
+      eventCategory: 'ORDERS',
       eventKey: ['order_reviewed', order.id || review.orderId || '', review.id || '', recipientId].filter(Boolean).join(':'),
       title: 'Avaliação recebida',
-      body: (actor.name || order.clientName || review.clientName || 'Cliente Doke') + ' avaliou o atendimento "' + (order.serviceTitle || order.title || review.serviceTitle || 'Pedido') + '" com nota ' + ratingLabel + '.',
+      body: (actor.name || order.clientName || review.clientName || 'Cliente Kontrat') + ' avaliou o atendimento "' + (order.serviceTitle || order.title || review.serviceTitle || 'Pedido') + '" com nota ' + ratingLabel + '.',
       targetUrl: options.targetUrl || 'mensagens.html?order=' + encodeURIComponent(order.id || review.orderId || ''),
       actionLabel: 'Abrir conversa',
       read: false
@@ -349,11 +397,14 @@
       category: 'messages',
       userId: recipientId,
       actorId: message.senderId || actor.id || '',
-      actorName: actor.name || message.author || 'Doke',
+      actorName: actor.name || message.author || 'Kontrat',
       orderId: conversation.orderId || '',
       conversationId: conversation.id || message.conversationId || '',
       serviceId: conversation.serviceId || '',
       messageId: message.id || '',
+      eventId: ['message_received', message.id || message.createdAt || '', conversation.id || message.conversationId || '', recipientId].filter(Boolean).join(':'),
+      eventType: 'message_received',
+      eventCategory: 'MESSAGES',
       eventKey: ['message_received', message.id || '', recipientId].filter(Boolean).join(':'),
       title: 'Nova mensagem',
       body: (actor.name || message.author || 'Contato') + ' sobre ' + serviceTitle + ': "' + (compactMessage || 'Nova atualização na conversa.') + '"',
@@ -382,11 +433,15 @@
       category: 'payments',
       userId: recipientId,
       actorId: actor.id || payment.clientId || '',
-      actorName: actor.name || order.clientName || conversation.clientName || 'Cliente Doke',
+      actorName: actor.name || order.clientName || conversation.clientName || 'Cliente Kontrat',
       orderId: payment.orderId || order.id || conversation.orderId || '',
       conversationId: payment.conversationId || conversation.id || '',
       messageId: payment.messageId || payment.chargeMessageId || '',
       serviceId: order.serviceId || conversation.serviceId || '',
+      eventId: ['payment_held', payment.id || payment.orderId || order.id || '', recipientId].filter(Boolean).join(':'),
+      eventType: 'payment_held',
+      eventCategory: 'PAYMENTS',
+      sourceAuthority: normalizeText(options.sourceAuthority || payment.sourceAuthority || payment.source_authority || 'DERIVED_INFORMATIONAL').toUpperCase(),
       eventKey: ['payment_held', payment.id || '', recipientId].filter(Boolean).join(':'),
       title: 'Pagamento em garantia',
       body: (actor.name || order.clientName || 'O cliente') + ' confirmou o pagamento de ' + (amountLabel || 'valor combinado') + ' para "' + title + '". O valor ficará em garantia até a conclusão.',
@@ -411,11 +466,14 @@
       category: 'orders',
       userId: recipientId,
       actorId: actor.id || order.professionalId || order.providerId || '',
-      actorName: actor.name || order.professionalName || 'Profissional Doke',
+      actorName: actor.name || order.professionalName || 'Profissional Kontrat',
       orderId: order.id || payment.orderId || conversation.orderId || '',
       conversationId: payment.conversationId || conversation.id || '',
       messageId: payment.messageId || payment.chargeMessageId || '',
       serviceId: order.serviceId || conversation.serviceId || '',
+      eventId: ['order_completion_requested', order.id || payment.orderId || conversation.orderId || '', payment.id || '', recipientId].filter(Boolean).join(':'),
+      eventType: 'order_completion_requested',
+      eventCategory: 'ORDERS',
       eventKey: ['completion_requested', order.id || payment.orderId || '', recipientId].filter(Boolean).join(':'),
       title: 'Confirme a conclusão do serviço',
       body: (actor.name || order.professionalName || 'O profissional') + ' informou que "' + serviceTitle + '" foi concluído. Confirme a entrega ou relate um problema.',
@@ -444,10 +502,14 @@
         category: 'orders',
         userId: professionalId,
         actorId: actor.id || clientId,
-        actorName: actor.name || order.clientName || 'Cliente Doke',
+        actorName: actor.name || order.clientName || 'Cliente Kontrat',
         orderId: orderId,
         conversationId: conversationId,
         messageId: payment.messageId || payment.chargeMessageId || dispute.messageId || '',
+        eventId: ['dispute_opened', dispute.id || orderId, professionalId].filter(Boolean).join(':'),
+        eventType: 'dispute_opened',
+        eventCategory: 'DISPUTES',
+        sourceAuthority: normalizeText(options.sourceAuthority || dispute.sourceAuthority || payment.sourceAuthority || 'DERIVED_INFORMATIONAL').toUpperCase(),
         eventKey: ['order_dispute_opened', dispute.id || orderId, professionalId].filter(Boolean).join(':'),
         title: 'Pedido em contestação',
         body: 'O cliente relatou um problema. O pagamento permanece congelado até a análise.',
@@ -463,10 +525,14 @@
         category: 'orders',
         userId: clientId,
         actorId: professionalId,
-        actorName: 'Doke Financeiro',
+        actorName: 'Kontrat Financeiro',
         orderId: orderId,
         conversationId: conversationId,
         messageId: payment.messageId || payment.chargeMessageId || dispute.messageId || '',
+        eventId: ['dispute_reported', dispute.id || orderId, clientId].filter(Boolean).join(':'),
+        eventType: 'dispute_reported',
+        eventCategory: 'DISPUTES',
+        sourceAuthority: normalizeText(options.sourceAuthority || dispute.sourceAuthority || payment.sourceAuthority || 'DERIVED_INFORMATIONAL').toUpperCase(),
         eventKey: ['order_dispute_reported', dispute.id || orderId, clientId].filter(Boolean).join(':'),
         title: 'Relato enviado',
         body: 'Seu relato foi registrado. O pagamento continuará em garantia durante a análise.',
@@ -494,10 +560,14 @@
       category: 'orders',
       userId: clientId,
       actorId: actor.id || order.professionalId || order.providerId || '',
-      actorName: actor.name || order.professionalName || 'Profissional Doke',
+      actorName: actor.name || order.professionalName || 'Profissional Kontrat',
       orderId: orderId,
       conversationId: conversationId,
       messageId: payment.messageId || payment.chargeMessageId || dispute.messageId || '',
+      eventId: ['dispute_responded', dispute.id || orderId, clientId].filter(Boolean).join(':'),
+      eventType: 'dispute_responded',
+      eventCategory: 'DISPUTES',
+      sourceAuthority: normalizeText(options.sourceAuthority || dispute.sourceAuthority || payment.sourceAuthority || 'DERIVED_INFORMATIONAL').toUpperCase(),
       eventKey: ['order_dispute_response', dispute.id || orderId, clientId].filter(Boolean).join(':'),
       title: 'Profissional respondeu',
       body: 'A resposta foi registrada. O pagamento continua congelado enquanto o suporte analisa o caso.',
@@ -531,10 +601,14 @@
         category: 'orders',
         userId: recipientId,
         actorId: options.actor && options.actor.id || '',
-        actorName: 'Doke Financeiro',
+        actorName: 'Kontrat Financeiro',
         orderId: orderId,
         conversationId: conversationId,
         messageId: payment.messageId || payment.chargeMessageId || dispute.messageId || '',
+        eventId: ['dispute_resolved', dispute.id || orderId, resolution || 'resolved', recipientId].filter(Boolean).join(':'),
+        eventType: 'dispute_resolved',
+        eventCategory: 'DISPUTES',
+        sourceAuthority: normalizeText(options.sourceAuthority || dispute.sourceAuthority || payment.sourceAuthority || 'DERIVED_INFORMATIONAL').toUpperCase(),
         eventKey: ['order_dispute_resolved', dispute.id || orderId, resolution || 'resolved', recipientId].filter(Boolean).join(':'),
         title: title,
         body: body,
@@ -602,8 +676,8 @@
   function unreadCount(userId) {
     var boundary = getBoundary();
     if (shouldUseNotificationsApi() && boundary) {
-      return boundary.list('notifications', { read: false, dismissed: false, userId: userId || '' })
-        .then(function (notifications) { return Array.isArray(notifications) ? notifications.length : Number(notifications && notifications.total || 0); });
+      return list({ read: false, dismissed: false, userId: userId || '' })
+        .then(function (notifications) { return notifications.length; });
     }
 
     var repository = getRepository();

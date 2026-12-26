@@ -4,25 +4,29 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Doke | Comunidade</title>
+<title>Kontrat | Comunidade</title>
+<script src="assets/js/core/text-size.js?v=20261225-letras-v1"></script>
 <script src="assets/js/features/community/community-reload-state-early.js?v=20260711-reload-only-v1"></script>
-<script defer="" src="assets/js/core/header-auth-surface-early.js?v=20260623-profile-mount-v1"></script>
+<script defer="" src="assets/js/core/header-auth-surface-early.js?v=20261225-padrao-v5"></script>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/> <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
-<link href="assets/css/pages/comunidade-foundation.css?v=20260721-community-membership-visibility-v1" rel="stylesheet"/>
+  <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
+<link href="assets/css/pages/comunidade-foundation.css?v=20261228-zoom-v1" rel="stylesheet"/>
 <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
-<script defer="" src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
-<link href="assets/css/pages/comunidade-ui-foundation.css?v=20260715-visual-hierarchy-v1" rel="stylesheet"/>
+<script defer="" src="assets/js/core/ipad-safari-early-guard.js?v=20261223-conversa-v1"></script>
+<link href="assets/css/pages/comunidade-ui-foundation.css?v=20261228-zoom-v1" rel="stylesheet"/>
 <script defer="" src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
 <!-- Comunidade post-shell manifest preserves the previous late page-specific CSS order without adding new visual rules. -->
-<link href="assets/css/pages/comunidade-post-shell-foundation.css?v=20260715-visual-hierarchy-v1" rel="stylesheet"/>
- <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20260713-global-v1">
+<link href="assets/css/pages/comunidade-post-shell-foundation.css?v=20261225-padrao-v2" rel="stylesheet"/>
+ <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20261213-janela-padrao-v3">
+  <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
+  <meta name="application-name" content="Kontrat">
+  <meta property="og:site_name" content="Kontrat">
 </head>
 <body class="doke-app-shell-page app-shell-page internal-shell-page communities-page-shell doke-flow doke-community-flow has-global-header" data-data-ready="communities" data-data-state="loading" data-page="comunidade" data-page-key="comunidade">
-<section class="doke-document-preloader" data-community-document-preloader aria-label="Carregando Doke" aria-hidden="false" data-doke-document-preloader>
+<section class="doke-document-preloader" data-community-document-preloader aria-label="Carregando Kontrat" aria-hidden="false" data-doke-document-preloader>
  <div class="doke-document-preloader__mark">
-  <img class="doke-document-preloader__logo" src="assets/img/doke-logo-lockup.png" alt="Doke" decoding="async">
+  <img class="doke-document-preloader__logo" src="assets/img/kontrat-logo-lockup.png" alt="Kontrat" decoding="async">
  </div>
 </section>
 <div class="app-shell" data-shell-contract="app-shell">
@@ -61,7 +65,7 @@
 </svg>
 <span>Entrar por código</span>
 </button>
-<button aria-controls="community-create-view" aria-expanded="false" class="page-header-context__action doke-btn doke-btn--primary" data-action-loading-label="Processando ação da comunidade..." data-action-state="idle" data-community-create="" type="button">
+<button aria-controls="community-create-view" aria-expanded="false" aria-haspopup="dialog" class="page-header-context__action doke-btn doke-btn--primary" data-action-loading-label="Processando ação da comunidade..." data-action-state="idle" data-community-create="" type="button">
 <svg aria-hidden="true" viewbox="0 0 24 24">
 <path d="M12 5v14"></path>
 <path d="M5 12h14"></path>
@@ -80,11 +84,7 @@
 </svg>
 </button>
 <button aria-label="Suporte" class="home-side-meta__alert" data-header-nav="ajuda.html" type="button">
-<svg aria-hidden="true" viewbox="0 0 24 24">
-<path d="M5 13.5V10l10-4v12l-10-4z"></path>
-<path d="M15 9.5h2.2A2.8 2.8 0 0 1 20 12.3v.4a2.8 2.8 0 0 1-2.8 2.8H15"></path>
-<path d="M7.5 14.5v2.2a1.8 1.8 0 0 0 1.8 1.8h1.2"></path>
-</svg>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"></path><path d="M4 14a2 2 0 0 1 2-2h1.5v6H6a2 2 0 0 1-2-2z"></path><path d="M20 14a2 2 0 0 0-2-2h-1.5v6H18a2 2 0 0 0 2-2z"></path><path d="M18 18c0 1.8-2 2.8-5 2.8"></path></svg>
 </button>
 <button aria-label="Notificações" class="home-side-meta__alert" data-header-nav="notificacoes.html" type="button">
 <svg aria-hidden="true" viewbox="0 0 24 24">
@@ -94,13 +94,13 @@
 </button>
 <div class="home-side-meta__profile-wrap">
 <button aria-expanded="false" aria-haspopup="true" aria-label="Abrir menu da conta" class="home-side-meta__profile" data-home-profile-menu-toggle="" type="button">
-<span class="home-side-meta__avatar doke-avatar">DK</span>
+<span class="home-side-meta__avatar doke-avatar">K</span>
 <span class="home-side-meta__identity">
 <strong>Entrar</strong>
 <span>Conta</span></span>
 </button>
 <div class="profile-dropdown profile-dropdown--home profile-dropdown--home-main doke-popover doke-menu" data-home-profile-menu="" hidden="">
-<div class="profile-dropdown__header doke-popover">Conta Doke</div>
+<div class="profile-dropdown__header doke-popover">Conta Kontrat</div>
 <div class="profile-dropdown__body doke-popover">
 <a class="profile-dropdown__item doke-popover" href="meu-perfil.html">
 <span aria-hidden="true" class="profile-dropdown__icon doke-popover"><svg viewbox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 19c1.2-3.2 3.7-4.8 7-4.8s5.8 1.6 7 4.8"></path></svg></span>
@@ -129,62 +129,58 @@
 </header>
 <main class="page__content doke-page">
 <div class="page__content-inner container app-shell-page__workspace app-shell-page__workspace--clean shell-home__workspace shell-home__workspace--clean orders-shell-content doke-page-shell doke-page-stack">
-<section aria-busy="true" class="communities-page doke-page-section" data-communities-page="" data-communities-page-root="" data-list-kind="communities" data-list-region="communities-page" data-state="loading" data-state-boundary="comunidade" data-state-scope="comunidade" data-view-state="loading">
+<section aria-busy="true" class="communities-page doke-page-section" data-communities-page="" data-community-view="list" data-communities-page-root="" data-list-kind="communities" data-list-region="communities-page" data-state="loading" data-state-boundary="comunidade" data-state-scope="comunidade" data-view-state="loading">
 <div aria-live="polite" class="doke-state-region" data-state-region="" data-state-scope="comunidade" hidden="">
 <p class="doke-loading-state" data-state-loading="" hidden="">Carregando comunidades...</p>
 <p class="doke-empty-state" data-state-empty="" hidden="">Nenhuma comunidade encontrada.</p>
 <p class="doke-error-state" data-state-error="" hidden="">Não foi possível carregar as comunidades.</p>
+<button type="button" class="doke-btn doke-btn--primary" data-community-retry hidden>Tentar novamente</button>
 </div>
-<section aria-label="Carregando comunidades" aria-hidden="true" class="communities-hydration-skeleton doke-page-section" data-community-hydration-skeleton="" hidden="">
-<section class="communities-hydration-skeleton__section communities-hydration-skeleton__section--continue" aria-hidden="true">
-<div class="communities-hydration-skeleton__section-heading">
-<span class="communities-hydration-skeleton__heading doke-skeleton-line"></span>
-<span class="communities-hydration-skeleton__view-all doke-skeleton-line"></span>
+<section aria-label="Carregando comunidades" aria-hidden="true" class="communities-hydration-skeleton communities-discovery communities-discovery-v2 doke-page-section" data-community-hydration-skeleton="">
+<div class="communities-v2-shell"><div class="communities-v2-main"><section class="communities-v2-section communities-v2-section--continue doke-page-section" aria-hidden="true">
+<div class="communities-v2-section__heading">
+<h2><span class="communities-hydration-skeleton__heading doke-skeleton-line"></span></h2>
 </div>
-<div class="communities-hydration-skeleton__cards communities-hydration-skeleton__cards--continue">
-<article class="communities-hydration-skeleton__card communities-hydration-skeleton__card--compact doke-card">
-<span class="communities-hydration-skeleton__compact-media doke-skeleton-line"></span>
-<span class="communities-hydration-skeleton__compact-copy">
+<div class="communities-v2-continue-grid doke-grid">
+<article class="communities-hydration-skeleton__card community-continue-card doke-card doke-community-card">
+<img alt="" class="communities-hydration-skeleton__thumb doke-skeleton-line" src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==">
+<div class="community-continue-card__content">
+<span class="communities-hydration-skeleton__pill doke-skeleton-line"></span>
 <span class="communities-hydration-skeleton__line communities-hydration-skeleton__line--title doke-skeleton-line"></span>
-<span class="communities-hydration-skeleton__line doke-skeleton-line"></span>
 <span class="communities-hydration-skeleton__line communities-hydration-skeleton__line--short doke-skeleton-line"></span>
-<span class="communities-hydration-skeleton__compact-action doke-skeleton-line"></span>
-</span>
+</div>
+<span class="communities-hydration-skeleton__compact-action community-open-button doke-skeleton-line"></span>
 </article>
 </div>
 </section>
-<section class="communities-hydration-skeleton__section communities-hydration-skeleton__section--discover" aria-hidden="true">
-<div class="communities-hydration-skeleton__section-heading">
-<span class="communities-hydration-skeleton__heading communities-hydration-skeleton__heading--wide doke-skeleton-line"></span>
-<span class="communities-hydration-skeleton__view-all doke-skeleton-line"></span>
-</div>
+<section class="communities-v2-section communities-v2-section--discover doke-page-section" aria-hidden="true">
+<div class="communities-v2-section__heading communities-v2-section__heading--stack">
+<div>
 <span class="communities-hydration-skeleton__subtitle doke-skeleton-line"></span>
-<div class="communities-hydration-skeleton__filters"><span class="doke-skeleton-line"></span><span class="doke-skeleton-line"></span><span class="doke-skeleton-line"></span><span class="doke-skeleton-line"></span><span class="doke-skeleton-line"></span></div>
-<div class="communities-hydration-skeleton__cards communities-hydration-skeleton__cards--discover">
-<article class="communities-hydration-skeleton__card communities-hydration-skeleton__card--discover doke-card"><span class="communities-hydration-skeleton__media doke-skeleton-line"></span><span class="communities-hydration-skeleton__line communities-hydration-skeleton__line--title doke-skeleton-line"></span><span class="communities-hydration-skeleton__line doke-skeleton-line"></span><span class="communities-hydration-skeleton__button doke-skeleton-line"></span></article>
-<article class="communities-hydration-skeleton__card communities-hydration-skeleton__card--discover doke-card"><span class="communities-hydration-skeleton__media doke-skeleton-line"></span><span class="communities-hydration-skeleton__line communities-hydration-skeleton__line--title doke-skeleton-line"></span><span class="communities-hydration-skeleton__line doke-skeleton-line"></span><span class="communities-hydration-skeleton__button doke-skeleton-line"></span></article>
+<h2><span class="communities-hydration-skeleton__heading communities-hydration-skeleton__heading--wide doke-skeleton-line"></span></h2>
+</div>
+</div>
+<span class="community-discovery-search communities-hydration-skeleton__search doke-skeleton-line"></span>
+<div class="communities-v2-filters communities-hydration-skeleton__filters"><span class="doke-skeleton-line"></span><span class="doke-skeleton-line"></span><span class="doke-skeleton-line"></span><span class="doke-skeleton-line"></span><span class="doke-skeleton-line"></span><span class="doke-skeleton-line"></span></div>
+<div class="communities-hydration-skeleton__cards communities-hydration-skeleton__cards--discover communities-v2-grid doke-grid">
+<article class="community-find doke-card"><div class="community-find__cover"><span class="doke-skeleton-line"></span></div><div class="community-find__body"><span class="communities-hydration-skeleton__line communities-hydration-skeleton__line--title doke-skeleton-line"></span><span class="communities-hydration-skeleton__line doke-skeleton-line"></span><span class="communities-hydration-skeleton__line communities-hydration-skeleton__line--short doke-skeleton-line"></span><div class="community-find__footer"><span class="communities-hydration-skeleton__line communities-hydration-skeleton__line--short doke-skeleton-line"></span><span class="communities-hydration-skeleton__button doke-skeleton-line"></span></div></div></article>
+<article class="community-find doke-card"><div class="community-find__cover"><span class="doke-skeleton-line"></span></div><div class="community-find__body"><span class="communities-hydration-skeleton__line communities-hydration-skeleton__line--title doke-skeleton-line"></span><span class="communities-hydration-skeleton__line doke-skeleton-line"></span><span class="communities-hydration-skeleton__line communities-hydration-skeleton__line--short doke-skeleton-line"></span><div class="community-find__footer"><span class="communities-hydration-skeleton__line communities-hydration-skeleton__line--short doke-skeleton-line"></span><span class="communities-hydration-skeleton__button doke-skeleton-line"></span></div></div></article>
 </div>
 </section>
-<aside class="communities-hydration-skeleton__code doke-card" aria-hidden="true">
-<span class="communities-hydration-skeleton__code-title doke-skeleton-line"></span>
-<span class="communities-hydration-skeleton__code-text doke-skeleton-line"></span>
-<span class="communities-hydration-skeleton__code-text doke-skeleton-line"></span>
-<span class="communities-hydration-skeleton__code-input doke-skeleton-line"></span>
-<span class="communities-hydration-skeleton__code-button doke-skeleton-line"></span>
-</aside>
-</section>
+</div>
+</div></section>
 <section aria-label="Cabeçalho mobile da comunidade" class="orders-page-header communities-mobile-header doke-page-section" data-community-hydration-content="">
 <div class="orders-page-header__hero">
 <div class="orders-page-header__hero-top">
 <button aria-label="Abrir menu lateral" class="orders-page-header__hero-profile home-mobile-hero__profile" data-mobile-home-menu-open="" type="button">
-<span class="orders-page-header__hero-avatar doke-avatar">DK</span>
+<span class="orders-page-header__hero-avatar doke-avatar">K</span>
 <span class="orders-page-header__hero-usercopy">
 <span class="orders-page-header__hero-name">Comunidade</span>
 </span>
 </button>
 </div>
 <div class="orders-page-header__hero-strip">
-<button aria-label="Abrir busca" class="orders-page-header__search-toggle doke-action-button doke-action-button--icon doke-icon-btn doke-icon-btn--flat" data-community-mobile-search-toggle="" type="button">
+<button aria-label="Focar busca de comunidades" class="orders-page-header__search-toggle doke-action-button doke-action-button--icon doke-icon-btn doke-icon-btn--flat" data-community-mobile-search-toggle="" aria-controls="community-discovery-search" type="button">
 <svg aria-hidden="true" viewbox="0 0 24 24">
 <circle cx="11" cy="11" r="5.75"></circle>
 <path d="m16 16 4 4"></path>
@@ -203,7 +199,7 @@
 </svg>
 <span>Código</span>
 </button>
-<button aria-controls="community-create-view" aria-expanded="false" class="orders-page-header__hero-chip orders-page-header__hero-chip--ghost doke-action-button doke-chip doke-btn doke-btn--ghost" data-action-loading-label="Processando ação da comunidade..." data-action-state="idle" data-community-create="" type="button">
+<button aria-controls="community-create-view" aria-expanded="false" aria-haspopup="dialog" class="orders-page-header__hero-chip orders-page-header__hero-chip--ghost doke-action-button doke-chip doke-btn doke-btn--ghost" data-action-loading-label="Processando ação da comunidade..." data-action-state="idle" data-community-create="" type="button">
 <svg aria-hidden="true" viewbox="0 0 24 24">
 <path d="M12 5v14"></path>
 <path d="M5 12h14"></path>
@@ -212,105 +208,318 @@
 </button>
 </div>
 </div>
-<form class="orders-page-header__mobile-search doke-mobile-panel doke-mobile-panel--search" data-community-mobile-search="" data-mobile-panel="" data-mobile-panel-type="search" hidden="" role="search">
-<label class="sr-only" for="mobile-community-search">Buscar comunidade</label>
-<input class="doke-input" data-community-search-mobile="" id="mobile-community-search" placeholder="Buscar comunidade" type="search"/>
+
+</div>
+</section>
+<section aria-label="Abrindo comunidade" class="community-room-skeleton" data-community-room-skeleton hidden>
+<div class="community-room-skeleton__header" aria-hidden="true"><span class="community-room-skeleton__avatar"></span><span class="community-room-skeleton__lines"><span></span><span></span></span></div>
+<div class="community-room-skeleton__body" aria-hidden="true"><span class="community-room-skeleton__post"></span><span class="community-room-skeleton__post"></span><span class="community-room-skeleton__post"></span></div>
+<div class="community-room-skeleton__composer" aria-hidden="true"><span></span><span></span><span></span></div>
+</section>
+<div class="community-app" data-community-app data-community-hydration-content hidden>
+<aside aria-label="Salas da comunidade" class="community-sidebar" data-community-sidebar>
+<div class="community-sidebar__cover" data-community-sidebar-cover hidden><img alt="" data-community-sidebar-cover-image></div>
+<header class="community-sidebar__header">
+<button aria-label="Todas as comunidades" class="community-sidebar__back doke-icon-btn doke-icon-btn--flat" data-community-sidebar-back title="Todas as comunidades" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<span class="community-sidebar__avatar doke-avatar" aria-hidden="true" data-community-sidebar-avatar></span>
+<div class="community-sidebar__identity">
+<h2 class="community-sidebar__title" data-community-sidebar-name></h2>
+<p class="community-sidebar__meta" data-community-sidebar-meta></p>
+</div>
+</header>
+<nav aria-label="Salas" class="community-sidebar__rooms">
+<div class="community-sidebar__heading">
+<h3 class="community-sidebar__label">Salas</h3>
+<button aria-label="Gerenciar canais" class="community-sidebar__add doke-icon-btn doke-icon-btn--flat" data-community-sidebar-channels hidden title="Gerenciar canais" type="button"><span aria-hidden="true">+</span></button>
+</div>
+<ul class="community-sidebar__room-list"></ul>
+</nav>
+</aside>
+<section aria-label="Comunidade" class="community-room" data-community-room hidden>
+<header class="community-room__header">
+<button aria-label="Voltar às comunidades" class="community-room__back doke-icon-btn doke-icon-btn--flat" data-community-room-back title="Voltar às comunidades" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14.5 6.5-5 5 5 5"></path></svg></button>
+<span class="community-room__avatar-main doke-avatar" aria-hidden="true" data-community-room-avatar></span>
+<div class="community-room__title">
+<span class="community-room__channel" data-community-room-channel>Publicações</span>
+<h1 data-community-room-title></h1>
+<p class="community-room__meta" data-community-room-meta></p>
+</div>
+<div class="community-room__actions">
+<button class="doke-btn doke-btn--primary" data-community-room-join hidden type="button">Participar</button>
+<button aria-controls="community-room-search" aria-expanded="false" aria-label="Buscar publicações" class="doke-icon-btn doke-icon-btn--flat" data-community-room-search-toggle title="Buscar publicações" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg></button>
+<button aria-controls="community-room-details" aria-expanded="false" aria-label="Detalhes da comunidade" class="doke-icon-btn doke-icon-btn--flat doke-more-button" data-community-room-details-toggle title="Detalhes da comunidade" type="button"><span aria-hidden="true">•••</span><small class="community-room__alert" data-community-reports-count hidden></small></button>
+</div>
+</header>
+<form class="community-room__search" data-community-room-search hidden id="community-room-search" novalidate role="search">
+<div class="community-room__search-field doke-search-field workspace-search">
+<span aria-hidden="true" class="doke-search-field__icon doke-icon-btn doke-icon-btn--flat"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="5.75"></circle><path d="m16 16 4 4"></path></svg></span>
+<input aria-label="Buscar publicações" autocomplete="off" class="doke-search-field__input doke-input" maxlength="80" name="search" placeholder="Buscar publicações ou @autor" type="search">
+<button aria-label="Fechar busca" class="doke-search-field__button doke-icon-btn doke-icon-btn--flat" data-community-room-search-close type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+</div>
+</form>
+<p class="community-entry-feedback" data-community-room-feedback hidden role="status"></p>
+<div class="community-room__next-event" data-community-next-event hidden>
+<button class="doke-btn doke-btn--ghost community-room__next-event-open" data-community-next-event-open title="Ver eventos" type="button"></button>
+<button aria-label="Fechar o aviso de hoje" class="doke-close-button doke-icon-btn doke-icon-btn--flat" data-community-next-event-close type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+</div>
+<div class="community-room__panes">
+<div class="community-room__main">
+<div class="community-room__stream">
+<button class="doke-btn doke-btn--outline community-room__more" data-community-room-posts-more hidden type="button">Ver publicações mais antigas</button>
+<div class="community-room__posts" data-community-room-posts></div>
+<div class="community-room__load" data-community-load="posts" hidden></div>
+<div class="doke-empty-state doke-empty-state--compact community-room__empty" data-community-room-posts-empty hidden><strong>Ainda não há publicações</strong><span>Seja a primeira pessoa a publicar.</span></div>
+</div>
+<p class="community-room__readonly" data-community-room-readonly hidden>Este canal é só leitura. Só quem cuida da comunidade publica nele.</p>
+<p class="community-room__readonly" data-community-room-banned hidden>Você foi banido desta comunidade e não pode entrar nem publicar.</p>
+<form class="community-room__composer doke-chat-composer" data-community-post-form hidden novalidate>
+<div class="doke-composer-draft doke-composer-draft--reply community-room__reply" data-community-post-reply-preview hidden>
+<div class="doke-composer-draft__meta">
+<strong></strong>
+<span></span>
+</div>
+<button class="doke-composer-draft__cancel doke-btn doke-btn--ghost doke-btn--sm" data-community-post-reply-cancel type="button">Cancelar</button>
+</div>
+<div class="doke-composer-draft doke-composer-draft--audio" data-community-post-audio-draft hidden>
+<div class="doke-composer-draft__pulse" aria-hidden="true"></div>
+<div class="doke-composer-draft__meta">
+<strong>Gravando áudio</strong>
+<span data-community-post-audio-time>00:00</span>
+</div>
+<button class="doke-composer-draft__cancel doke-btn doke-btn--ghost doke-btn--sm" data-community-post-audio-cancel type="button">Cancelar</button>
+<button class="doke-composer-draft__cancel doke-btn doke-btn--ghost doke-btn--sm" data-community-post-audio-done type="button">Concluir</button>
+</div>
+<div class="doke-composer-draft doke-composer-draft--image" data-community-post-draft hidden>
+<img alt="Imagem que vai na publicação" class="doke-composer-draft__image" data-community-post-preview>
+<div class="doke-composer-draft__meta">
+<strong data-community-post-draft-name></strong>
+<span data-community-post-draft-hint></span>
+</div>
+<button class="doke-composer-draft__cancel doke-btn doke-btn--ghost doke-btn--sm" data-community-post-draft-remove type="button">Cancelar</button>
+</div>
+<fieldset class="community-room__poll-draft" data-community-poll-draft hidden>
+<legend class="sr-only">Opções da enquete</legend>
+<div class="community-room__poll-head">
+<strong aria-hidden="true">Enquete</strong>
+<button aria-label="Remover enquete" class="doke-close-button doke-icon-btn doke-icon-btn--flat" data-community-poll-remove title="Remover enquete" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+</div>
+<input aria-label="Opção 1" autocomplete="off" class="doke-input" data-community-poll-input maxlength="60" placeholder="Opção 1" type="text">
+<input aria-label="Opção 2" autocomplete="off" class="doke-input" data-community-poll-input maxlength="60" placeholder="Opção 2" type="text">
+<input aria-label="Opção 3" autocomplete="off" class="doke-input" data-community-poll-input hidden maxlength="60" placeholder="Opção 3" type="text">
+<input aria-label="Opção 4" autocomplete="off" class="doke-input" data-community-poll-input hidden maxlength="60" placeholder="Opção 4" type="text">
+<button class="doke-btn doke-btn--link" data-community-poll-add type="button">+ Adicionar opção</button>
+</fieldset>
+<div class="doke-chat-composer__tools">
+<button aria-expanded="false" aria-label="Enquete, anexo e áudio" class="doke-chat-composer__more doke-chat-composer__tool doke-icon-btn doke-icon-btn--flat" data-composer-more type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></button>
+<div class="doke-chat-composer__tools-extra" data-composer-extra>
+<button aria-label="Criar enquete" aria-pressed="false" class="doke-chat-composer__tool doke-icon-btn doke-icon-btn--flat" data-community-poll-toggle title="Criar enquete" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 20v-7"></path><path d="M12 20V5"></path><path d="M19 20v-10"></path></svg></button>
+<label aria-label="Anexar imagem ou PDF" class="doke-chat-composer__tool doke-icon-btn doke-icon-btn--flat" title="Anexar imagem ou PDF">
+<input accept="image/jpeg,image/png,image/webp,application/pdf" data-community-post-image hidden type="file">
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 12 4-4a3 3 0 1 1 4.2 4.2l-6.4 6.4a4.5 4.5 0 1 1-6.4-6.4L12 5.8"></path></svg>
+</label>
+<button aria-label="Gravar áudio" aria-pressed="false" class="doke-chat-composer__tool doke-icon-btn doke-icon-btn--flat" data-community-post-audio title="Gravar áudio" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="4.5" width="6" height="10" rx="3"></rect><path d="M7 11.5a5 5 0 0 0 10 0"></path><path d="M12 16.5v3"></path><path d="M9 19.5h6"></path></svg></button>
+</div>
+</div>
+<label class="community-room__composer-field doke-chat-composer__field doke-field" for="community-post-body">
+<span class="sr-only">Escreva uma publicação</span>
+<textarea class="doke-chat-composer__input doke-textarea" id="community-post-body" maxlength="2000" name="body" placeholder="Publicação" rows="1"></textarea>
+<button aria-label="Adicionar emoji" class="doke-chat-composer__emoji doke-icon-btn doke-icon-btn--flat" data-community-post-emoji type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"></circle><path d="M9 10h.01"></path><path d="M15 10h.01"></path><path d="M8.5 14.2c1 1.2 2.3 1.8 3.5 1.8s2.5-.6 3.5-1.8"></path></svg></button>
+</label>
+<button aria-label="Publicar" class="doke-chat-composer__send doke-icon-btn doke-icon-btn--primary" disabled title="Publicar" type="submit"><svg class="composer-send__plane" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12 20 4 14 20 11 13 4 12z"></path></svg>
+<svg class="composer-send__mic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="4.5" width="6" height="10" rx="3"></rect><path d="M7 11.5a5 5 0 0 0 10 0"></path><path d="M12 16.5v3"></path><path d="M9 19.5h6"></path></svg></button>
+</form>
+</div>
+<dialog class="community-entry-dialog doke-system-dialog community-pane-modal" data-community-pane-modal aria-labelledby="community-pane-title">
+<div class="doke-system-dialog__surface">
+<header class="doke-system-dialog__header">
+<h2 class="doke-system-dialog__title" id="community-pane-title" data-community-pane-title></h2>
+<button aria-label="Fechar" class="doke-close-button doke-icon-btn doke-icon-btn--flat" data-community-pane-close type="button">
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+</button>
+</header>
+<div class="community-entry-body" data-community-pane-body>
+<section aria-label="Regras da comunidade" class="community-room__rules" data-community-room-rules>
+<div class="community-rules" data-community-rules-view>
+<ol class="community-rules__list" data-community-rules-list></ol>
+<div class="community-room__load" data-community-load="rules" hidden></div>
+<div class="doke-empty-state doke-empty-state--compact" data-community-rules-empty hidden><strong>Ainda não há regras</strong><span data-community-rules-empty-text></span></div>
+<div class="community-rules__actions">
+<button class="doke-btn doke-btn--outline" data-community-rules-edit hidden type="button">Editar regras</button>
+</div>
+</div>
+<form class="community-rules" data-community-rules-form hidden novalidate>
+<h2 class="community-rules__title">Editar regras</h2>
+<ol class="community-rules__editor" data-community-rules-editor></ol>
+<p class="community-entry-feedback" data-community-rules-feedback hidden role="alert"></p>
+<div class="community-rules__actions">
+<button class="doke-btn doke-btn--outline" data-community-rules-add type="button">Adicionar regra</button>
+<button class="doke-btn doke-btn--ghost" data-community-rules-cancel type="button">Cancelar</button>
+<button class="doke-btn doke-btn--primary" type="submit">Salvar regras</button>
+</div>
+</form>
+<div data-community-filters hidden>
+<form class="community-automod" data-community-filters-form novalidate>
+<h3 class="community-automod__title">Moderação automática</h3>
+<p class="community-automod__hint">Vale para quem não modera. O que for bloqueado não chega a ser publicado, e nada antigo é apagado.</p>
+<label class="community-automod__check"><input class="doke-checkbox" name="block_links" type="checkbox"><span>Bloquear links</span></label>
+<label class="doke-field"><span>Palavras proibidas, separadas por vírgula</span>
+<textarea class="doke-textarea" maxlength="2100" name="words" rows="3"></textarea></label>
+<p class="community-entry-feedback" data-community-filters-feedback hidden role="alert"></p>
+<div class="community-automod__actions">
+<button class="doke-btn doke-btn--primary" type="submit">Salvar moderação</button>
+</div>
 </form>
 </div>
 </section>
+<section class="community-room__channels" data-community-room-channels>
+<div class="community-channels">
+<ul class="community-channels__list" data-community-channels-list></ul>
+<form class="community-channels__row" data-community-channel-new novalidate>
+<label class="doke-field"><span>Novo canal</span>
+<input autocomplete="off" class="doke-input" maxlength="30" name="name" placeholder="Ex.: Avisos" type="text"></label>
+<label class="community-channels__check"><input class="doke-checkbox" name="read_only" type="checkbox"><span>Só leitura: só quem cuida da comunidade publica</span></label>
+<p class="community-entry-feedback" data-community-channels-feedback hidden role="alert"></p>
+<div class="community-channels__actions">
+<button class="doke-btn doke-btn--primary" data-community-channel-create type="submit">Criar canal</button>
+</div>
+</form>
+</div>
+</section>
+<section class="community-room__roles" data-community-room-roles>
+<div class="community-roles">
+<p class="community-roles__hint">Um cargo libera só o que você marcar. Dono e moderadores já podem tudo.</p>
+<ul class="community-roles__list" data-community-roles-list></ul>
+<div class="community-room__load" data-community-load="roles" hidden></div>
+<form class="community-roles__row" data-community-role-new novalidate>
+<label class="doke-field"><span>Novo cargo</span>
+<input autocomplete="off" class="doke-input" maxlength="24" name="name" placeholder="Ex.: Ajudante" type="text"></label>
+<div class="community-roles__perms" data-community-role-new-perms></div>
+<p class="community-entry-feedback" data-community-roles-feedback hidden role="alert"></p>
+<div class="community-roles__actions">
+<button class="doke-btn doke-btn--primary" type="submit">Criar cargo</button>
+</div>
+</form>
+</div>
+</section>
+<section class="community-room__reports" data-community-room-reports>
+<div class="community-reports">
+<p class="community-reports__hint">Ocultar esconde a publicação de todos e avisa o autor. Ignorar mantém a publicação.</p>
+<ul class="community-reports__list" data-community-reports-list></ul>
+<div class="community-room__load" data-community-load="reports" hidden></div>
+<p class="community-reports__empty" data-community-reports-empty hidden>Nenhuma denúncia aberta. Quando alguém denunciar uma publicação, ela aparece aqui.</p>
+<p class="community-entry-feedback" data-community-reports-feedback hidden role="alert"></p>
+<div class="community-reports__actions">
+</div>
+</div>
+</section>
+<section class="community-room__log" data-community-room-log>
+<div class="community-log">
+<p class="community-log__hint">O que quem cuida da comunidade fez. Ninguém edita nem apaga. Mostra as 100 ações mais recentes.</p>
+<ul class="community-log__list" data-community-log-list></ul>
+<div class="community-room__load" data-community-load="log" hidden></div>
+<p class="community-log__empty" data-community-log-empty hidden>Nada registrado ainda.</p>
+<div class="community-log__actions">
+</div>
+</div>
+</section>
+<section class="community-room__events" data-community-room-events>
+<div class="community-events">
+<p class="community-events__hint">Próximos encontros. A comunidade não envia lembrete: quem confirma acompanha por aqui.</p>
+<ul class="community-events__list" data-community-events-list></ul>
+<div class="community-room__load" data-community-load="events" hidden></div>
+<p class="community-events__empty" data-community-events-empty hidden>Nenhum evento marcado.</p>
+<p class="community-entry-feedback" data-community-events-feedback hidden role="alert"></p>
+<div class="community-events__actions">
+<button class="doke-btn doke-btn--primary" data-community-events-new hidden type="button">Criar evento</button>
+</div>
+<div data-community-events-editor hidden>
+<form class="community-events__form" data-community-events-form novalidate>
+<label class="doke-field"><span>Título</span><input autocomplete="off" class="doke-input" maxlength="80" name="title" type="text"></label>
+<label class="doke-field"><span>Data e hora</span><input class="doke-input" name="starts_at" type="datetime-local"></label>
+<label class="doke-field"><span>Local (opcional)</span><input autocomplete="off" class="doke-input" maxlength="120" name="place" type="text"></label>
+<label class="doke-field"><span>Descrição (opcional)</span><textarea class="doke-textarea" maxlength="500" name="description" rows="3"></textarea></label>
+<div class="community-events__actions">
+<button class="doke-btn doke-btn--primary" type="submit">Salvar evento</button>
+<button class="doke-btn doke-btn--ghost" data-community-events-cancel type="button">Cancelar</button>
+</div>
+</form>
+</div>
+</div>
+</section>
+<section class="community-room__neighbors" data-community-room-neighbors>
+<div class="community-neighbors">
+<p class="community-neighbors__hint">Profissionais que moradores contrataram e escolheram indicar. Quem indicou não aparece.</p>
+<div class="community-neighbors__filters" data-community-neighbors-filters hidden></div>
+<ul class="community-neighbors__list" data-community-neighbors-list></ul>
+<div class="community-room__load" data-community-load="neighbors" hidden></div>
+<p class="community-neighbors__empty" data-community-neighbors-empty hidden>Nenhuma indicação ainda. Ao avaliar um serviço, você pode indicar o profissional aos vizinhos.</p>
+<p class="community-entry-feedback" data-community-neighbors-feedback hidden role="alert"></p>
+</div>
+</section>
+</div>
+</div>
+</dialog>
+<aside aria-label="Detalhes da comunidade" class="community-room__details" data-community-room-details id="community-room-details" hidden>
+<div class="community-room__details-header"><h2>Detalhes</h2><button aria-label="Fechar detalhes" class="doke-close-button doke-icon-btn doke-icon-btn--flat" data-community-room-details-close type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg></button></div>
+<p class="community-room__about" data-community-room-description hidden></p>
+<nav aria-label="Canais" class="community-room__drawer-channels" data-community-drawer-channels hidden>
+<h3>Canais</h3>
+<ul data-community-drawer-channel-list></ul>
+<button class="community-room__rules-link doke-btn doke-btn--ghost" data-community-open-channels hidden type="button">Gerenciar canais</button>
+</nav>
+<div class="community-room__details-group">
+<h3>Comunidade</h3>
+<button class="community-room__rules-link doke-btn doke-btn--ghost" data-community-open-rules type="button">Regras</button>
+<button class="community-room__rules-link doke-btn doke-btn--ghost" data-community-open-events type="button">Eventos</button>
+<button class="community-room__rules-link doke-btn doke-btn--ghost" data-community-open-neighbors hidden type="button">Indicados</button>
+</div>
+<div class="community-room__details-group" data-community-admin hidden>
+<h3>Administração</h3>
+<button class="community-room__rules-link doke-btn doke-btn--ghost" data-community-open-roles hidden type="button">Cargos</button>
+<button class="community-room__rules-link doke-btn doke-btn--ghost" data-community-open-reports hidden type="button">Denúncias</button>
+<button class="community-room__rules-link doke-btn doke-btn--ghost" data-community-open-log hidden type="button">Registro</button>
+</div>
+<a class="community-room__service-link doke-btn doke-btn--ghost" data-community-service-link hidden></a>
+<div class="community-room__code" data-community-room-code-row hidden>
+<span>Código de convite</span>
+<strong data-community-room-code></strong>
+<div class="community-room__code-actions">
+<button class="community-room__copy doke-btn doke-btn--ghost doke-btn--sm" data-community-room-code-copy type="button">Copiar</button>
+<button class="community-room__copy doke-btn doke-btn--ghost doke-btn--sm" data-community-room-link-copy type="button">Copiar link</button>
+<button class="community-room__copy doke-btn doke-btn--ghost doke-btn--sm" data-community-room-code-rotate type="button">Gerar novo</button>
+</div>
+</div>
+<section class="community-room__members" aria-label="Membros">
+<h3>Membros</h3>
+<div class="community-room__search-field doke-search-field workspace-search" role="search">
+<span aria-hidden="true" class="doke-search-field__icon doke-icon-btn doke-icon-btn--flat"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="5.75"></circle><path d="m16 16 4 4"></path></svg></span>
+<input aria-label="Buscar membros" autocomplete="off" class="doke-search-field__input doke-input" data-community-member-search maxlength="60" placeholder="Buscar por nome ou cargo" type="search">
+<button aria-label="Limpar busca" class="doke-search-field__button doke-icon-btn doke-icon-btn--flat" data-community-member-search-clear type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+</div>
+<ul data-community-room-members></ul>
+<section class="community-room__bans" data-community-room-bans hidden>
+<h3>Pessoas banidas</h3>
+<ul data-community-room-bans-list></ul>
+</section>
+</section>
+<div class="community-room__details-actions">
+<button class="community-room__rules-link doke-btn doke-btn--ghost" data-community-room-preference="pinned" hidden type="button">Fixar no topo</button>
+<button class="community-room__rules-link doke-btn doke-btn--ghost" data-community-room-preference="muted" hidden type="button">Silenciar avisos</button>
+<button class="community-room__rules-link doke-btn doke-btn--ghost" data-community-room-edit hidden type="button">Editar</button>
+<button class="community-room__rules-link doke-btn doke-btn--ghost" data-community-room-delete hidden type="button">Excluir</button>
+<button class="community-room__rules-link doke-btn doke-btn--ghost" data-community-room-leave hidden type="button">Sair da comunidade</button>
+</div>
+</aside>
+</div>
+</section>
+</div>
 <section aria-label="Explorar comunidades" class="communities-discovery communities-discovery-v2 doke-page-section" data-community-discovery="" data-community-hydration-content="" data-community-list-view="" data-list-kind="communities" data-list-region="communities-discovery" data-state="loading">
 <div class="communities-v2-shell">
 <div class="communities-v2-main">
-<section class="community-create-page doke-page-section doke-form-page-card" data-community-create-view="" hidden="" id="community-create-view">
-<div class="community-create-page__header">
-<div class="community-create-page__intro">
-<h2 class="community-create-page__title">Criar comunidade</h2>
-<p class="community-create-page__text">Configure os dados principais e convide contatos das mensagens.</p>
-</div>
-</div>
-<form class="community-action-form community-create-wizard community-create-wizard--page" data-community-create-form="" novalidate="">
-<div aria-label="Progresso da criação da comunidade" class="community-create-flow">
-<div class="community-create-flow__top">
-<span data-community-create-step-label="">Etapa 1 de 3</span>
-<span data-community-create-step-title="">Dados</span>
-</div>
-<div aria-hidden="true" class="community-create-flow__track"><span class="community-create-flow__fill" data-community-create-fill="" data-community-create-value="33"></span></div>
-</div>
-<nav aria-label="Etapas para criar comunidade" class="community-create-progress doke-flow-steps">
-<button class="community-create-progress__item doke-flow-step is-active" data-community-create-progress="details" type="button">
-<span class="community-create-progress__bullet">1</span>
-<span><strong>Dados</strong><small>Nome e objetivo</small></span>
-</button>
-<button class="community-create-progress__item doke-flow-step" data-community-create-progress="members" type="button">
-<span class="community-create-progress__bullet">2</span>
-<span><strong>Pessoas</strong><small>Contatos recentes</small></span>
-</button>
-<button class="community-create-progress__item doke-flow-step" data-community-create-progress="review" type="button">
-<span class="community-create-progress__bullet">3</span>
-<span><strong>Revisão</strong><small>Conferir e criar</small></span>
-</button>
-</nav>
-<div class="community-create-page__body">
-<section aria-label="Dados da comunidade" class="community-create-step is-active" data-community-create-step="details">
-<label class="doke-action-modal__field doke-modal-field" for="community-action-name-input">
-<span>Nome da comunidade</span>
-<input class="doke-input" id="community-action-name-input" name="communityName" placeholder="Nome da comunidade" required="" type="text"/>
-</label>
-<label class="community-action-form__select-field doke-action-modal__field doke-modal-field" for="community-action-type-select">
-<span id="community-action-type-label">Tipo</span>
-<select class="doke-select" data-ui-select="" id="community-action-type-select" name="communityType">
-<option selected="" value="Condomínio">Condomínio</option>
-<option value="Grupo público">Grupo público</option>
-<option value="Profissionais">Profissionais</option>
-<option value="Comunidade privada">Comunidade privada</option>
-</select>
-</label>
-<label class="doke-action-modal__field doke-modal-field" for="community-action-description-input">
-<span>Descrição</span>
-<textarea class="doke-textarea" id="community-action-description-input" name="communityDescription" placeholder="Explique o objetivo da comunidade." rows="3"></textarea>
-</label>
-</section>
-<section aria-label="Adicionar pessoas das mensagens" class="community-create-step" data-community-create-step="members" hidden="">
-<div class="community-create-step__intro">
-<strong>Adicionar pessoas das mensagens</strong>
-<span>Escolha contatos recentes para já começar a comunidade com participantes.</span>
-</div>
-<label class="doke-action-modal__field doke-modal-field" for="community-action-member-search">
-<span>Buscar contato</span>
-<input autocomplete="off" class="doke-input" data-community-member-search="" id="community-action-member-search" placeholder="Buscar nas mensagens" type="search"/>
-</label>
-<div aria-live="polite" class="community-create-members" data-community-member-list=""></div>
-<p class="community-create-members__empty" data-community-member-empty="" hidden="">Nenhum contato encontrado nas mensagens.</p>
-</section>
-<section aria-label="Revisar comunidade" class="community-create-step" data-community-create-step="review" hidden="">
-<div class="community-create-step__intro">
-<strong>Revise antes de criar</strong>
-<span>Confira os dados e a lista inicial de participantes.</span>
-</div>
-<div class="community-create-review" data-community-create-review="">
-<div><span>Comunidade</span><strong data-community-review-name="">Comunidade Doke</strong></div>
-<div><span>Tipo</span><strong data-community-review-type="">Condomínio</strong></div>
-<div><span>Participantes</span><strong data-community-review-members="">Você</strong></div>
-</div>
-<div class="community-action-cover doke-action-modal__field doke-modal-field">
-<span>Capa da comunidade</span>
-<div>Prévia da capa</div>
-</div>
-</section>
-<p aria-live="polite" class="community-action-modal__feedback" data-community-action-feedback="" hidden=""></p>
-</div>
-<div class="community-create-page__actions doke-modal-actions">
-<button class="community-action-modal__button community-action-modal__button--ghost doke-btn doke-btn--ghost" data-community-create-cancel="" type="button">Cancelar</button>
-<button class="community-action-modal__button community-action-modal__button--ghost doke-btn doke-btn--ghost" data-community-create-prev="" hidden="" type="button">Voltar</button>
-<button class="community-action-modal__button doke-action-modal__button--primary doke-btn doke-btn--primary" data-community-create-next="" type="button">Continuar</button>
-<button class="community-action-modal__button doke-action-modal__button--primary doke-btn doke-btn--primary" data-action-loading-label="Processando ação da comunidade..." data-action-state="idle" data-community-create-submit="" hidden="" type="submit">Criar comunidade</button>
-</div>
-</form>
-</section>
+<p class="community-entry-feedback" role="status" data-community-code-feedback hidden></p>
 <section aria-label="Minhas comunidades" class="communities-v2-section communities-v2-section--continue doke-page-section" data-community-local-section="" hidden="">
 <div class="communities-v2-section__heading">
-<h2>Continue de onde parou</h2>
-<a href="comunidade.html">Ver todas</a>
+<h2>Minhas comunidades</h2>
 </div>
 <div class="communities-v2-continue-grid doke-grid" data-community-continue-list="" data-list="communities-continue" data-list-kind="communities">
 </div>
@@ -321,38 +530,29 @@
 <span>Explore comunidades, compartilhe ideias e faça parte de algo incrível.</span>
 <h2>Descobrir comunidades</h2>
 </div>
-<a href="#">Ver todas</a>
 </div>
+<form class="community-discovery-search doke-search-pill doke-search-pill--toolbar" role="search" aria-label="Buscar comunidades" data-community-discovery-search autocomplete="off">
+<label class="doke-search-pill__field" for="community-discovery-search">
+                    <input id="community-discovery-search" class="doke-search-panel__input doke-search-pill__input doke-input" type="search" name="q" placeholder="Buscar comunidades" data-community-search-mobile aria-label="Buscar comunidades" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+                  </label>
+<button class="doke-search-pill__button" type="submit" aria-label="Buscar comunidades" ><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="m20 20-4.2-4.2"></path></svg></button>
+</form>
 <div aria-label="Categorias da comunidade" class="communities-v2-filters" role="group">
-<button aria-pressed="true" class="communities-filter is-active doke-tab-pill" data-community-filter="all" type="button">Todas</button>
-<button aria-pressed="false" class="communities-filter doke-tab-pill" data-community-filter="condominios" type="button">Condomínios</button>
-<button aria-pressed="false" class="communities-filter doke-tab-pill" data-community-filter="reforma" type="button">Reformas</button>
-<button aria-pressed="false" class="communities-filter doke-tab-pill" data-community-filter="servicos" type="button">Serviços</button>
-<button aria-pressed="false" class="communities-filter doke-tab-pill" data-community-filter="tecnologia" type="button">Tecnologia</button>
-<button aria-pressed="false" class="communities-filter doke-tab-pill" data-community-filter="dicas" type="button">Dicas</button>
+<button aria-pressed="true" class="communities-filter is-active doke-btn doke-filter-chip" data-community-filter="all" type="button">Todas</button>
+<button aria-pressed="false" class="communities-filter doke-btn doke-filter-chip" data-community-filter="condominios" type="button">Condomínios</button>
+<button aria-pressed="false" class="communities-filter doke-btn doke-filter-chip" data-community-filter="reforma" type="button">Reformas</button>
+<button aria-pressed="false" class="communities-filter doke-btn doke-filter-chip" data-community-filter="servicos" type="button">Serviços</button>
+<button aria-pressed="false" class="communities-filter doke-btn doke-filter-chip" data-community-filter="tecnologia" type="button">Tecnologia</button>
+<button aria-pressed="false" class="communities-filter doke-btn doke-filter-chip" data-community-filter="dicas" type="button">Dicas</button>
 </div>
 <div class="communities-v2-grid doke-grid" data-community-grid="" data-list="communities-discover" data-list-kind="communities">
 </div>
 <div class="communities-load-more" data-community-load-more-wrap="">
 <button class="communities-load-more__button doke-btn doke-btn--ghost" data-community-load-more="" type="button">Ver mais</button>
 </div>
-<div class="communities-empty communities-empty-v2 doke-empty-state" data-community-empty=""><span class="communities-empty-v2__icon">⌕</span><div class="communities-empty-v2__copy"><strong>Não encontrou o que procurava?</strong><span>Tente ajustar os filtros ou buscar por outro termo. Também é possível criar sua própria comunidade.</span></div><div class="communities-empty-v2__actions"><button class="doke-btn doke-btn--ghost communities-empty-v2__button" data-action-loading-label="Processando ação da comunidade..." data-action-state="idle" data-community-focus-search="" type="button">Buscar novamente</button><button aria-controls="community-create-view" aria-expanded="false" class="doke-btn doke-btn--primary communities-empty-v2__button communities-empty-v2__button--create" data-action-loading-label="Processando ação da comunidade..." data-action-state="idle" data-community-create="" type="button">Criar comunidade</button></div></div>
+<div class="communities-empty communities-empty-v2 doke-empty-state" data-community-empty=""><div class="communities-empty-v2__copy"><strong>Não encontrou o que procurava?</strong><span>Tente ajustar os filtros ou buscar por outro termo.</span></div><div class="communities-empty-v2__actions"><button class="doke-btn doke-btn--tonal communities-empty-v2__button" data-action-loading-label="Processando ação da comunidade..." data-action-state="idle" data-community-focus-search="" type="button">Buscar novamente</button></div></div>
 </section>
 </div>
-<aside aria-label="Resumo das comunidades" class="communities-v2-sidebar">
-<section class="community-side-card community-side-card--code community-side-card-v2 doke-card doke-community-card doke-page-section">
-<div class="community-side-card__header">
-<h3>Entrar por código</h3>
-</div>
-<p>Insira o código para entrar em uma comunidade privada ou com convite.</p>
-<form class="community-code-form" data-community-code-form="">
-<label class="sr-only" for="community-code">Código da comunidade</label>
-<input class="doke-input" data-community-code-input="" id="community-code" maxlength="18" placeholder="Código da comunidade" type="text"/>
-<button class="doke-btn doke-btn--primary" data-action-loading-label="Processando ação da comunidade..." data-action-state="idle" type="submit">Entrar</button>
-</form>
-<small class="community-code-feedback" data-community-code-feedback=""></small>
-</section>
-</aside>
 </div>
 </section>
 </section>
@@ -360,91 +560,234 @@
 </main>
 </div>
 </div>
-<div aria-hidden="true" class="community-request-modal community-action-modal doke-action-modal doke-overlay doke-overlay--action" data-community-request-modal="" hidden="" id="community-request-modal">
-<button aria-label="Fechar modal" class="community-request-modal__backdrop community-action-modal__backdrop doke-action-modal__scrim doke-overlay__backdrop" data-community-request-close="" type="button"></button>
-<section aria-describedby="community-request-description" aria-labelledby="community-request-title" aria-modal="true" class="community-request-modal__dialog community-action-modal__dialog community-action-modal__dialog--request doke-action-modal__surface doke-overlay__surface doke-modal-surface doke-modal-surface--compact" role="dialog" tabindex="-1">
-<div class="community-action-modal__header doke-action-modal__header doke-overlay__header doke-modal-header">
-<div class="surface-modal__intro doke-action-modal__intro">
-<span class="community-action-modal__eyebrow doke-action-modal__eyebrow doke-modal-eyebrow">Comunidade privada</span>
-<h2 class="community-action-modal__title doke-modal-title" id="community-request-title">Solicitar entrada</h2>
-<p class="community-action-modal__text doke-modal-description" data-community-request-copy="" id="community-request-description">Envie uma solicitação para participar desta comunidade. O moderador vai revisar seu pedido.</p>
-</div>
-<button aria-label="Fechar" class="community-action-modal__close doke-action-modal__close doke-close-button doke-icon-btn doke-icon-btn--flat" data-community-request-close="" type="button">
-<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>
+<dialog class="community-entry-dialog doke-system-dialog" data-community-create-view id="community-create-view" aria-labelledby="community-create-title">
+<form class="doke-system-dialog__surface community-edit-surface" data-community-create-form novalidate>
+<header class="doke-system-dialog__header">
+<h2 class="doke-system-dialog__title" id="community-create-title">Criar comunidade</h2>
+<button aria-label="Fechar" class="doke-close-button doke-icon-btn doke-icon-btn--flat" data-community-action-close type="button">
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg>
 </button>
-</div>
-<form class="community-action-form doke-action-modal__form community-request-form" data-community-request-form="" novalidate="">
-<div class="community-action-modal__body doke-action-modal__body doke-overlay__body doke-modal-body">
-<label class="doke-action-modal__field doke-modal-field">
-<span>Seu vínculo com a comunidade</span>
-<select class="doke-select" data-community-request-role="" data-ui-select="">
-<option value="morador">Sou morador</option>
-<option value="prestador">Sou prestador de serviço</option>
-<option value="interessado">Tenho interesse no tema</option>
+</header>
+<div class="community-entry-body">
+<label class="doke-system-dialog__field doke-field" for="community-action-name-input">
+<span>Nome da comunidade</span>
+<input autocomplete="off" autofocus class="doke-input" id="community-action-name-input" maxlength="60" name="communityName" placeholder="Digite o nome da comunidade" required type="text">
+</label>
+<div class="doke-system-dialog__row">
+<label class="doke-system-dialog__field doke-field" for="community-action-category-select">
+<span>Assunto</span>
+<select class="doke-select" data-ui-select id="community-action-category-select" name="communityCategory">
+<option selected value="servicos">Serviços</option>
+<option value="condominios">Condomínios</option>
+<option value="reforma">Reformas</option>
+<option value="tecnologia">Tecnologia</option>
+<option value="dicas">Dicas</option>
 </select>
 </label>
-<label class="doke-action-modal__field doke-modal-field">
-<span>Mensagem para o administrador</span>
-<textarea class="doke-textarea" data-community-request-message="" maxlength="500" placeholder="Explique brevemente por que deseja participar." rows="4"></textarea>
-<small class="community-action-modal__support">Opcional • até 500 caracteres</small>
+<label class="doke-system-dialog__field doke-field" for="community-action-visibility-select">
+<span>Quem pode entrar</span>
+<select class="doke-select" data-ui-select id="community-action-visibility-select" name="communityVisibility">
+<option selected value="public">Qualquer pessoa</option>
+<option value="private">Só com código</option>
+</select>
 </label>
 </div>
-<div class="community-action-modal__actions doke-action-modal__footer doke-overlay__actions doke-modal-actions">
-<button class="community-action-modal__button community-action-modal__button--ghost doke-btn doke-btn--ghost" data-community-request-close="" type="button">Cancelar</button>
-<button class="community-action-modal__button doke-action-modal__button--primary doke-btn doke-btn--primary" data-action-loading-label="Processando ação da comunidade..." data-action-state="idle" type="submit">Enviar solicitação</button>
+<label class="doke-system-dialog__field doke-field" for="community-action-service-select">
+<span>Categoria de serviço (opcional)</span>
+<select class="doke-select" data-ui-select id="community-action-service-select" name="communityServiceCategory">
+<option value="">Nenhuma</option>
+<option value="Pintura">Pintura</option>
+<option value="Elétrica">Elétrica</option>
+<option value="Encanador">Encanador</option>
+<option value="Limpeza">Limpeza</option>
+<option value="Reformas">Reformas</option>
+<option value="Tecnologia">Tecnologia</option>
+<option value="Beleza">Beleza</option>
+<option value="Aulas">Aulas</option>
+<option value="Frete">Frete</option>
+</select>
+</label>
+<label class="doke-system-dialog__field doke-field" for="community-action-description-input">
+<span>Descrição</span>
+<textarea class="doke-system-dialog__input doke-textarea" id="community-action-description-input" maxlength="500" name="communityDescription" placeholder="Explique o objetivo da comunidade." rows="3"></textarea>
+</label>
+<div class="community-cover-field doke-field" role="group" aria-labelledby="community-create-cover-label">
+<span id="community-create-cover-label">Capa (opcional)</span>
+<div class="community-cover-field__preview">
+<img alt="" data-community-cover-image hidden>
+<span data-community-cover-empty>Sem capa</span>
 </div>
+<div class="community-cover-field__actions">
+<label class="doke-btn doke-btn--ghost"><span data-community-cover-action>Escolher imagem</span><input accept="image/jpeg,image/png,image/webp" class="sr-only" data-community-cover-input type="file"></label>
+<button class="doke-btn doke-btn--ghost" data-community-cover-remove hidden type="button">Remover capa</button>
+</div>
+<small>JPG, PNG ou WebP, até 5 MB. A imagem é cortada para caber.</small>
+</div>
+<p aria-live="polite" class="doke-system-dialog__message" id="community-create-feedback" data-community-action-feedback hidden></p>
+</div>
+<footer class="doke-system-dialog__actions">
+<button class="doke-btn doke-btn--outline" data-community-action-close type="button">Cancelar</button>
+<button class="doke-btn doke-btn--primary doke-btn--pill" type="submit">Criar comunidade</button>
+</footer>
 </form>
-</section>
-</div>
-<div aria-hidden="true" class="community-action-modal doke-action-modal doke-overlay doke-overlay--action" data-community-action-modal="code" data-community-code-modal="" hidden="" id="community-code-modal">
-<button aria-label="Fechar modal" class="community-action-modal__backdrop doke-action-modal__scrim doke-overlay__backdrop" data-community-action-close="" type="button"></button>
-<section aria-describedby="community-code-modal-description" aria-labelledby="community-code-modal-title" aria-modal="true" class="community-action-modal__dialog community-action-modal__dialog--code doke-action-modal__surface doke-overlay__surface doke-modal-surface doke-modal-surface--compact" role="dialog" tabindex="-1">
-<div class="community-action-modal__header doke-action-modal__header doke-overlay__header doke-modal-header">
-<div class="surface-modal__intro doke-action-modal__intro">
-<span class="community-action-modal__eyebrow doke-action-modal__eyebrow doke-modal-eyebrow">Acesso privado</span>
-<h2 class="doke-action-modal__title doke-modal-title" id="community-code-modal-title">Entrar por código</h2>
-<p class="doke-action-modal__text doke-modal-description" id="community-code-modal-description">Use o código enviado pelo síndico, moderador ou administrador para acessar uma comunidade privada.</p>
-</div>
-<button aria-label="Fechar" class="community-action-modal__close doke-action-modal__close doke-close-button doke-icon-btn doke-icon-btn--flat" data-community-action-close="" type="button">
-<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>
+</dialog>
+<dialog class="community-entry-dialog doke-system-dialog" data-community-report-modal id="community-report-modal" aria-labelledby="community-report-modal-title">
+<form class="doke-system-dialog__surface" data-community-report-form novalidate>
+<header class="doke-system-dialog__header">
+<h2 class="doke-system-dialog__title" id="community-report-modal-title">Denunciar publicação</h2>
+<button aria-label="Fechar" class="doke-close-button doke-icon-btn doke-icon-btn--flat" data-community-action-close type="button">
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg>
 </button>
-</div>
-<form class="community-action-form doke-action-modal__form" data-community-code-modal-form="" novalidate="">
-<div class="community-action-modal__body doke-action-modal__body doke-overlay__body doke-modal-body">
-<label class="doke-action-modal__field doke-modal-field" for="community-action-code-input">
-<span>Código da comunidade</span>
-<input autocomplete="off" class="doke-input" id="community-action-code-input" maxlength="18" name="communityCode" placeholder="DOKE-8241" required="" type="text"/>
+</header>
+<div class="community-entry-body">
+<label class="doke-system-dialog__field doke-field" for="community-report-reason-input">
+<span>O que há de errado?</span>
+<textarea autofocus class="doke-system-dialog__input doke-textarea" id="community-report-reason-input" maxlength="500" name="reason" placeholder="Conte em poucas palavras." required rows="3"></textarea>
 </label>
-<div class="community-action-modal__preview doke-action-modal__summary-card doke-modal-summary-card">
-<strong>Como funciona</strong>
-<span>Depois de validar o código, a comunidade aparece em “Minhas comunidades”.</span>
+<p aria-live="polite" class="doke-system-dialog__message" data-community-action-feedback hidden></p>
 </div>
-<p aria-live="polite" class="community-action-modal__feedback" data-community-action-feedback="" hidden=""></p>
-</div>
-<div class="community-action-modal__actions doke-action-modal__footer doke-overlay__actions doke-modal-actions">
-<button class="community-action-modal__button community-action-modal__button--ghost doke-btn doke-btn--ghost" data-community-action-close="" type="button">Cancelar</button>
-<button class="community-action-modal__button doke-action-modal__button--primary doke-btn doke-btn--primary" data-action-loading-label="Processando ação da comunidade..." data-action-state="idle" type="submit">Entrar</button>
-</div>
+<footer class="doke-system-dialog__actions">
+<button class="doke-btn doke-btn--outline" data-community-action-close type="button">Cancelar</button>
+<button class="doke-btn doke-btn--primary doke-btn--pill" type="submit">Enviar denúncia</button>
+</footer>
 </form>
-</section>
+</dialog>
+<dialog class="community-entry-dialog doke-system-dialog" data-community-edit-modal id="community-edit-modal" aria-labelledby="community-edit-modal-title">
+<form class="doke-system-dialog__surface community-edit-surface" data-community-edit-form novalidate>
+<header class="doke-system-dialog__header">
+<h2 class="doke-system-dialog__title" id="community-edit-modal-title">Editar comunidade</h2>
+<button aria-label="Fechar" class="doke-close-button doke-icon-btn doke-icon-btn--flat" data-community-action-close type="button">
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+</button>
+</header>
+<div class="community-entry-body">
+<label class="doke-system-dialog__field doke-field" for="community-edit-name-input">
+<span>Nome da comunidade</span>
+<input autocomplete="off" autofocus class="doke-input" id="community-edit-name-input" maxlength="60" name="communityName" required type="text">
+</label>
+<label class="doke-system-dialog__field doke-field" for="community-edit-category-select">
+<span>Assunto</span>
+<select class="doke-select" data-ui-select id="community-edit-category-select" name="communityCategory">
+<option value="servicos">Serviços</option>
+<option value="condominios">Condomínios</option>
+<option value="reforma">Reformas</option>
+<option value="tecnologia">Tecnologia</option>
+<option value="dicas">Dicas</option>
+</select>
+</label>
+<label class="doke-system-dialog__field doke-field" for="community-edit-service-select">
+<span>Categoria de serviço (opcional)</span>
+<select class="doke-select" data-ui-select id="community-edit-service-select" name="communityServiceCategory">
+<option value="">Nenhuma</option>
+<option value="Pintura">Pintura</option>
+<option value="Elétrica">Elétrica</option>
+<option value="Encanador">Encanador</option>
+<option value="Limpeza">Limpeza</option>
+<option value="Reformas">Reformas</option>
+<option value="Tecnologia">Tecnologia</option>
+<option value="Beleza">Beleza</option>
+<option value="Aulas">Aulas</option>
+<option value="Frete">Frete</option>
+</select>
+</label>
+<label class="doke-system-dialog__field doke-field" for="community-edit-description-input">
+<span>Descrição</span>
+<textarea class="doke-system-dialog__input doke-textarea" id="community-edit-description-input" maxlength="500" name="communityDescription" rows="3"></textarea>
+</label>
+<div class="community-cover-field doke-field" role="group" aria-labelledby="community-edit-cover-label">
+<span id="community-edit-cover-label">Capa</span>
+<div class="community-cover-field__preview">
+<img alt="" data-community-cover-image hidden>
+<span data-community-cover-empty>Sem capa</span>
 </div>
+<div class="community-cover-field__actions">
+<label class="doke-btn doke-btn--ghost"><span data-community-cover-action>Escolher imagem</span><input accept="image/jpeg,image/png,image/webp" class="sr-only" data-community-cover-input type="file"></label>
+<button class="doke-btn doke-btn--ghost" data-community-cover-remove hidden type="button">Remover capa</button>
+</div>
+<small>JPG, PNG ou WebP, até 5 MB. A imagem é cortada para caber.</small>
+</div>
+<label class="doke-system-dialog__field doke-field" for="community-edit-welcome-input" data-community-welcome-field hidden>
+<span>Mensagem de boas-vindas (opcional)</span>
+<textarea class="doke-system-dialog__input doke-textarea" id="community-edit-welcome-input" maxlength="500" name="communityWelcome" placeholder="Que bom ter você aqui." rows="3"></textarea>
+</label>
+<p aria-live="polite" class="doke-system-dialog__message" data-community-action-feedback hidden></p>
+</div>
+<footer class="doke-system-dialog__actions">
+<button class="doke-btn doke-btn--outline" data-community-action-close type="button">Cancelar</button>
+<button class="doke-btn doke-btn--primary doke-btn--pill" type="submit">Salvar</button>
+</footer>
+</form>
+</dialog>
+<dialog class="community-entry-dialog doke-system-dialog" data-community-manage-modal id="community-manage-modal" aria-labelledby="community-manage-modal-title">
+<form class="doke-system-dialog__surface" novalidate>
+<header class="doke-system-dialog__header">
+<h2 class="doke-system-dialog__title" id="community-manage-modal-title" data-community-manage-title>Gerenciar membro</h2>
+<button aria-label="Fechar" class="doke-close-button doke-icon-btn doke-icon-btn--flat" data-community-action-close type="button">
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+</button>
+</header>
+<div class="community-entry-body community-manage-actions">
+<fieldset class="community-manage-roles" data-community-manage-cargo-field hidden><legend>Cargos</legend>
+<div data-community-manage-cargo></div></fieldset>
+<button class="doke-btn doke-btn--outline" data-community-manage-role type="button">Tornar moderador</button>
+<button class="doke-btn doke-btn--outline" data-community-manage-owner type="button">Transferir a comunidade</button>
+<button class="doke-btn doke-btn--outline" data-community-manage-remove type="button">Remover da comunidade</button>
+<button class="doke-btn doke-btn--outline" data-community-manage-ban type="button">Remover e banir</button>
+<p aria-live="polite" class="doke-system-dialog__message" data-community-action-feedback hidden></p>
+</div>
+<footer class="doke-system-dialog__actions">
+<button class="doke-btn doke-btn--outline" data-community-action-close type="button">Fechar</button>
+</footer>
+</form>
+</dialog>
+<dialog class="community-entry-dialog doke-system-dialog" data-community-code-modal id="community-code-modal" aria-labelledby="community-code-modal-title">
+<form class="doke-system-dialog__surface" data-community-code-modal-form novalidate>
+<header class="doke-system-dialog__header">
+<h2 class="doke-system-dialog__title" id="community-code-modal-title">Entrar por código</h2>
+<button aria-label="Fechar" class="doke-close-button doke-icon-btn doke-icon-btn--flat" data-community-action-close type="button">
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+</button>
+</header>
+<div class="community-entry-body">
+<p class="doke-system-dialog__message">Use o código de convite que você recebeu.</p>
+<label class="doke-system-dialog__field doke-field" for="community-action-code-input">
+<span>Código da comunidade</span>
+<input aria-describedby="community-code-modal-feedback" autocomplete="off" autofocus class="doke-input" id="community-action-code-input" autocapitalize="characters" maxlength="10" name="communityCode" required type="text">
+</label>
+<p aria-live="polite" class="doke-system-dialog__message" id="community-code-modal-feedback" data-community-action-feedback hidden></p>
+</div>
+<footer class="doke-system-dialog__actions">
+<button class="doke-btn doke-btn--outline" data-community-action-close type="button">Cancelar</button>
+<button class="doke-btn doke-btn--primary doke-btn--pill" type="submit">Entrar</button>
+</footer>
+</form>
+</dialog>
 <script defer="" src="assets/js/core/runtime-config.js?v=20260531-stable-smooth-v1"></script>
 <script defer="" src="assets/js/core/feature-flags.js?v=20260707"></script>
 <script defer="" src="assets/js/core/rollout-guard.js?v=20260707"></script>
-<script defer="" src="assets/js/core/navigation-registry.js?v=20260701-navigation-registry-v1"></script>
-<script src="assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1" defer></script>
-<script defer="" src="assets/js/core/app.js?v=20260719-notification-live-sync-v1"></script>
-<script defer="" src="assets/js/components/operational-event-toast.js?v=20260702-sidebar-quick-alert-flow-v1"></script>
-<script defer="" src="assets/js/core/page-hydration.js?v=20260628-stable-transition-v5"></script>
+<script defer="" src="assets/js/core/navigation-registry.js?v=20261220-menu-v1"></script>
+<script src="assets/js/core/navigation-lifecycle.js?v=20261215-admin-workspace-v1" defer></script>
+<script defer="" src="assets/js/core/app.js?v=20261228-match-v5"></script>
+<script src="assets/js/components/support-tickets.js?v=20261219-aviso-v1" defer></script>
+<script defer="" src="assets/js/components/operational-event-toast.js?v=20261223-avisos-v2"></script>
+<script defer="" src="assets/js/core/page-hydration.js?v=20261225-padrao-v4"></script>
 <script defer="" src="assets/js/core/experience-runtime.js?v=20260711-experience-runtime-v1"></script>
-<script defer="" src="assets/js/core/stable-shell-router.js?v=20260721-profile-atomic-route-v1"></script>
-<script defer="" src="assets/js/features/community/community-domain.js?v=20260711-session-authority-v1"></script>
-<script defer="" src="assets/js/features/community/community-transition.js?v=20260711-shell-atomic-reveal-v1"></script>
+<script defer="" src="assets/js/core/stable-shell-router.js?v=20261224-perfil-v1"></script>
+<script defer="" src="assets/js/ui/system-dialog.js?v=20261225-entrar-v3"></script>
 <script defer="" src="assets/js/pages/community-experience.js?v=20260711-community-experience-v1"></script>
-<script defer="" src="assets/js/pages/comunidade.js?v=20260713-mobile-hydration-v2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="assets/js/core/supabase-config.js?v=20261224-visto-v2" defer></script>
+<script defer="" src="assets/js/components/media-lightbox.js?v=20261225-entrar-v3"></script>
+<script defer="" src="assets/js/components/chat-audio-player.js?v=20261213-audio-button-v1"></script>
+<script defer="" src="assets/js/components/chat-dialog.js?v=20261221-janelas-v1"></script>
+<script defer="" src="assets/js/components/chat-message-menu.js?v=20261219-menu-reagir-v1"></script>
+<script defer="" src="assets/js/repositories/messages-presence-repository.js?v=20261224-sala-v2"></script>
+<script defer="" src="assets/js/repositories/community-server-repository.js?v=20261219-comunidades-v27"></script>
+<script src="assets/js/components/chat-composer-tools.js?v=20261219-mais-v1" defer></script>
+<script defer="" src="assets/js/pages/comunidade.js?v=20261225-links-v2"></script>
 <script defer="" src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
 <script defer="" src="assets/js/ui/mobile-drawer.js"></script>
-<script defer="" src="assets/js/ui/mobile-drawer-standard.js?v=20260701-drawer-detail-contract-v1"></script>
+<script defer="" src="assets/js/ui/mobile-drawer-standard.js?v=20261224-menu-nome-v1"></script>
 <script defer="" src="assets/js/ui/mobile-interaction-standard.js?v=20260428-v1"></script>
 <script defer="" src="assets/js/ui/mobile-overlay-system.js?v=20260428-v1"></script>
 <nav aria-label="Navegação principal mobile" class="doke-bottom-nav" data-bottom-nav="">
@@ -474,29 +817,31 @@
 <script defer="" src="assets/js/core/app-state.js?v=20260501-auth-session-v1"></script>
 <script defer="" src="assets/js/state/state-contracts.js?v=20260512-state-contracts-v1"></script>
 <script defer="" src="assets/js/core/permissions.js?v=20260501-auth-session-v1"></script>
-<script defer="" src="assets/js/core/session.js?v=20260501-auth-session-v1"></script>
-<script defer="" src="assets/js/services/auth-service.js?v=20260622-auth-surface-ready-v1"></script>
+<script defer="" src="assets/js/core/session.js?v=20261224-sessao-v1"></script>
+<script defer="" src="assets/js/services/auth-service.js?v=20261225-textos-v1"></script>
 <script defer="" src="assets/js/services/mock-data-service.js?v=20260707"></script>
-<script defer="" src="assets/js/services/profile-service.js?v=20260707"></script>
-<script defer="" src="assets/js/services/search-service.js?v=20260707"></script>
-<script defer="" src="assets/js/services/order-service.js?v=20260707"></script>
-<script defer="" src="assets/js/services/message-service.js?v=20260707"></script>
+<script defer="" src="assets/js/services/profile-service.js?v=20261224-textos-v1"></script>
+<script defer="" src="assets/js/services/search-service.js?v=20261224-textos-v1"></script>
+<script defer="" src="assets/js/services/order-service.js?v=20261224-textos-v1"></script>
+<script src="assets/js/services/message-command-executor.js?v=20260802-msg-a07-v1"></script>
+  <script defer="" src="assets/js/services/message-service.js?v=20261212-peer-handle-v1"></script>
 <script defer="" src="assets/js/services/community-service.js?v=20260707"></script>
 <script defer="" src="assets/js/pages/comunidade-data-controller.js?v=20260512-data-ready-v1"></script>
-<script defer="" src="assets/js/repositories/notifications-repository.js?v=20260711-community-notifications-v1"></script>
-<script defer="" src="assets/js/services/notification-service.js?v=20260711-community-notifications-v1"></script>
-<script defer="" src="assets/js/services/wallet-service.js?v=20260702-wallet-release-on-completion-v1"></script>
+<script src="assets/js/core/notification-event.js?v=20260808-ux-notif-002-v1" defer></script>
+<script defer="" src="assets/js/repositories/notifications-repository.js?v=20261224-avisos-v1"></script>
+<script defer="" src="assets/js/services/notification-service.js?v=20261214-marca-v2"></script>
+<script defer="" src="assets/js/services/wallet-service.js?v=20261224-textos-v1"></script>
 <script defer="" src="assets/js/services/domain-data-service.js?v=20260707"></script>
 <script defer="" src="assets/js/controllers/controller-data.js?v=20260707"></script>
 <script defer="" src="assets/js/core/dom.js?v=20260707"></script>
 <script defer="" src="assets/js/core/events.js?v=20260707"></script>
 <script defer="" src="assets/js/core/view-state.js?v=20260707"></script>
-<script defer="" src="assets/js/core/page-bootstrap.js?v=20260707"></script>
-<script defer="" src="assets/js/controllers/page-controller-registry.js?v=20260707"></script>
+<script defer="" src="assets/js/core/page-bootstrap.js?v=20261225-padrao-v5"></script>
+<script defer="" src="assets/js/controllers/page-controller-registry.js?v=20261214-marca-v2"></script>
 <script defer="" src="assets/js/controllers/comunidade-controller.js?v=20260707"></script>
 <script defer="" src="assets/js/controllers/controller-bootstrap.js?v=20260707"></script>
-<script defer="" src="assets/js/components/mobile-app-shell.js?v=20260701-navigation-registry-v1"></script>
-<script defer="" src="assets/js/core/ipad-safari-scroll-guard.js?v=20260602-v1"></script>
+<script defer="" src="assets/js/components/mobile-app-shell.js?v=20261225-visitante-v1"></script>
+<script defer="" src="assets/js/core/ipad-safari-scroll-guard.js?v=20261223-conversa-v1"></script>
   <script src="assets/js/core/document-preloader.js?v=20260712-global-document-boot-v1" defer></script>
 </body>
 </html>

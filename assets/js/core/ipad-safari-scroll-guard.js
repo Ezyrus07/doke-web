@@ -33,9 +33,24 @@
     'home-search-overlay-active'
   ];
 
+  // O que este script escreveu, para desfazer ao entrar numa conversa pela navegação interna.
+  var written = [];
   var setImportant = function (node, prop, value) {
     if (!node || !node.style) return;
-    try { node.style.setProperty(prop, value, IMPORTANT); } catch (_) {}
+    try {
+      node.style.setProperty(prop, value, IMPORTANT);
+      written.push([node, prop]);
+    } catch (_) {}
+  };
+
+  // As conversas ocupam a tela inteira e rolam só a lista.
+  var isChatPage = function () {
+    return /^(mensagens|comunidade-interna)$/.test(document.body?.dataset.page || '');
+  };
+  var release = function () {
+    written.splice(0).forEach(function (entry) { entry[0].style.removeProperty(entry[1]); });
+    root.classList.remove('doke-ipad-scroll-guard-active');
+    document.body?.classList.remove('doke-ipad-scroll-guard-active');
   };
 
   var clearShellState = function () {
@@ -81,6 +96,7 @@
   var applyScrollGuard = function () {
     body = document.body;
     if (!body) return;
+    if (isChatPage()) { release(); return; }
     clearShellState();
 
     setImportant(root, 'height', 'auto');
@@ -134,6 +150,7 @@
   };
 
   var forcePaint = function () {
+    if (isChatPage()) return;
     var shell = document.querySelector('.app-shell');
     var page = document.querySelector('.page');
     [shell, page, document.querySelector('.page__content')].forEach(function (node) {
@@ -180,5 +197,6 @@
   window.visualViewport?.addEventListener('resize', scrollGuardTick, { passive: true });
   window.visualViewport?.addEventListener('scroll', scrollGuardTick, { passive: true });
   document.addEventListener('DOMContentLoaded', scrollGuardTick, { once: true });
+  document.addEventListener('doke:route-ready', scrollGuardTick);
   window.addEventListener('load', scrollGuardTick, { once: true });
 })();

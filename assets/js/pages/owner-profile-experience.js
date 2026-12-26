@@ -6,7 +6,7 @@
   function text(value) { return String(value || '').trim(); }
   function initials(name) {
     var parts = text(name).split(/\s+/).filter(Boolean).slice(0, 2);
-    return parts.length ? parts.map(function (part) { return part.charAt(0).toUpperCase(); }).join('') : 'DK';
+    return parts.length ? parts.map(function (part) { return part.charAt(0).toUpperCase(); }).join('') : 'K';
   }
   function location(profile) {
     return [text(profile && profile.city), text(profile && profile.state)].filter(Boolean).join(', ');
@@ -121,7 +121,8 @@
   }
 
   function navigateToProfileDestination(destination) {
-    if (!destination || !destination.href || destination.href === 'meu-perfil.html' || shouldKeepPersonalProfile()) {
+    // Só o profissional já ativo sai daqui; com cadastro ou verificação pendente, o cartão mostra o que falta.
+    if (!destination || destination.state !== 'professional_active' || shouldKeepPersonalProfile()) {
       return Promise.resolve(false);
     }
     var navigate = Doke.navigation && Doke.navigation.go || window.DokeNavigate;
@@ -133,6 +134,12 @@
     }
     window.location.replace(destination.href);
     return Promise.resolve(true);
+  }
+
+  // Só quem ainda não começou o perfil profissional vê o convite; depois o cartão de próximo passo assume.
+  function setProfessionalOffer(visible) {
+    var offer = document.querySelector('[data-professional-offer]');
+    if (offer) offer.hidden = !visible;
   }
 
   function renderProfessionalNextStep(professionalProfile, verification) {
@@ -171,7 +178,16 @@
           ? 'Corrigir verificação'
           : (verificationStatus === 'submitted' || verificationStatus === 'under_review'
             ? 'Acompanhar verificação'
-            : 'Iniciar verificação');
+            : (verification ? 'Continuar verificação' : 'Iniciar verificação'));
+      }
+      if (verificationStatus === 'not_started') {
+        presentation = {
+          label: 'Perfil profissional criado',
+          title: 'Falta verificar sua identidade',
+          description: verification
+            ? 'O que você preencheu está salvo. CPF e documentos são pedidos de novo.'
+            : 'Faça quando puder. Depois da aprovação, você já pode anunciar.'
+        };
       }
     }
 
@@ -194,6 +210,7 @@
     return Promise.resolve().then(function () {
       return setupService.getCurrentProfileSetup();
     }).then(function (professionalProfile) {
+      setProfessionalOffer(!professionalProfile);
       if (!professionalProfile) {
         hideProfessionalNextStep();
         return { professionalProfile: null, verification: null, redirected: false };
@@ -223,15 +240,17 @@
   }
   function render(profile) {
     profile = profile || {};
-    var name = text(profile.name) || 'Complete seu perfil';
+    var name = text(profile.name) || 'Meu perfil';
     var handle = text(profile.handle);
     var place = location(profile);
-    if (Doke.profilePresentation && typeof Doke.profilePresentation.setDisplayName === 'function') {
-      Doke.profilePresentation.setDisplayName('[data-profile-name]', name, 'Complete seu perfil');
+    var username = handle.replace(/^@+/, '');
+    if (username) set('[data-profile-name]', '@' + username);
+    else if (Doke.profilePresentation && typeof Doke.profilePresentation.setDisplayName === 'function') {
+      Doke.profilePresentation.setDisplayName('[data-profile-name]', name, 'Meu perfil');
     } else {
       set('[data-profile-name]', name);
     }
-    set('[data-profile-meta]', [handle ? '@' + handle : '', place].filter(Boolean).join(' · '), 'Adicione identificador e localização');
+    set('[data-profile-meta]', [username ? name : '', place].filter(Boolean).join(' · '));
     set('[data-profile-avatar-initials]', initials(profile.name));
     var mediaReady = renderMedia(profile);
     set('[data-profile-about-title]', profile.name ? 'Sobre ' + text(profile.name).split(' ')[0] : 'Sobre você');
@@ -245,14 +264,11 @@
     var profileId = profile.userId || profile.id || '';
     var boundary = document.querySelector('[data-state-boundary="meu-perfil"]');
     if (boundary) boundary.dataset.profileId = profileId;
-    var publicLink = document.querySelector('[data-owner-public-profile-link]');
-    if (publicLink) publicLink.href = profileId
-      ? 'perfil-cliente.html?id=' + encodeURIComponent(profileId)
-      : 'perfil-cliente.html';
     return mediaReady;
   }
 
   var latestProfile = null;
+  var renderedOwnerBoundary = null;
   Doke.ownerProfileExperience = Doke.profileExperienceCore.createSurface({
     name: 'meu-perfil',
     boundary: 'meu-perfil',
@@ -267,12 +283,14 @@
       if (Doke.services && Doke.services.profile && typeof Doke.services.profile.getCurrentProfile === 'function') {
         return Promise.resolve(Doke.services.profile.getCurrentProfile()).then(function (profile) {
           latestProfile = profile || null;
-          return Promise.resolve(render(latestProfile)).then(function () {
+          var boundary = document.querySelector('[data-state-boundary="meu-perfil"]');
+          return Promise.resolve(latestProfile ? render(latestProfile) : null).then(function () {
+            renderedOwnerBoundary = latestProfile ? boundary : null;
             return { profile: latestProfile, source: 'profile-service' };
           });
         });
       }
-      return Promise.resolve({ profile: null, source: 'profile-service-unavailable' });
+      return Promise.reject(new Error('O serviço de perfil não está disponível.'));
     },
     validate: function (context) {
       return { valid: true, state: context.profile ? 'ready' : 'empty', profile: context.profile, payload: context.payload };
@@ -291,7 +309,7 @@
   function ensureOwnerHydration() {
     var boundary = document.querySelector('[data-state-boundary="meu-perfil"]');
     if (!boundary || !window.DokePageHydration?.create) return null;
-    if (ownerHydrationBoundary === boundary && ownerHydration) return ownerHydration;
+    if (ownerHydrationBoundary === boundary && ownerHydration && ownerHydration.getState() !== 'error') return ownerHydration;
     ownerHydrationBoundary = boundary;
     ownerHydration = window.DokePageHydration.create({
       page: 'meu-perfil',
@@ -299,30 +317,21 @@
       skeletonSelectors: '[data-profile-hydration-skeleton]',
       readySelectors: '[data-profile-hydration-ready]',
       errorSelectors: '[data-state-error]',
-      skeletonMode: 'route-and-document',
+      emptySelectors: '[data-state-empty]',
+      revealReadyOnEmpty: false,
+      onRetry: function () { Promise.resolve(window.DokeInitOwnerProfile()).catch(function () {}); },
+      skeletonMode: 'always',
       readyPolicy: 'after-skeleton',
-      preserveReadyDuringHydration: false,
+      preserveReadyDuringHydration: true,
+      minDuration: 0,
       maxDuration: 8000,
-      hasItems: function () { return true; }
+      hasItems: function () { return boundary.dataset.ownerProfileConfirmed === 'true'; }
     });
     return ownerHydration;
   }
 
 
-  function confirmCurrentIdentity() {
-    var auth = window.DokeAuth && window.DokeAuth.service;
-    if (!auth || typeof auth.refreshApiSession !== 'function') return Promise.resolve(null);
-
-    var refresh = Promise.resolve().then(function () {
-      return auth.refreshApiSession({ silent: true });
-    }).catch(function () { return null; });
-
-    var timeout = new Promise(function (resolve) {
-      window.setTimeout(function () { resolve(null); }, 2500);
-    });
-
-    return Promise.race([refresh, timeout]);
-  }
+  var mediaFeedbackTimer = 0;
 
   function setMediaFeedback(message, isError) {
     var feedback = document.querySelector('[data-profile-media-feedback]');
@@ -330,6 +339,8 @@
     feedback.hidden = !message;
     feedback.textContent = message || '';
     feedback.dataset.state = isError ? 'error' : 'success';
+    window.clearTimeout(mediaFeedbackTimer);
+    if (message && !isError) mediaFeedbackTimer = window.setTimeout(function () { feedback.hidden = true; }, 4000);
   }
 
   function bindMediaEditing() {
@@ -389,6 +400,7 @@
     if (ownerInitializationBoundary === boundary && ownerInitialization) return ownerInitialization;
 
     ownerInitializationBoundary = boundary;
+    delete boundary.dataset.ownerProfileConfirmed;
     bindMediaEditing();
     var hydration = ensureOwnerHydration();
     hydration?.start();
@@ -406,9 +418,7 @@
     }).then(function (accessResult) {
       if (!accessResult || !accessResult.allowed) return null;
 
-      return confirmCurrentIdentity().then(function () {
-        return loadProfessionalNextStep();
-      }).then(function (professionalState) {
+      return loadProfessionalNextStep().then(function (professionalState) {
         if (professionalState && professionalState.redirected) return null;
         var operation = ownerSurfaceInitialized
           ? Doke.ownerProfileExperience.query({ force: true })
@@ -417,11 +427,23 @@
         return Promise.resolve(operation);
       });
     }).then(function (results) {
-      if (!results) return null;
-      hydration?.ready({ hasItems: true });
-      ownerReadyBoundary = boundary;
-      ownerLastResult = results;
-      return ownerLastResult;
+      if (!results || !boundary.isConnected || document.querySelector('[data-state-boundary="meu-perfil"]') !== boundary) return null;
+      var profile = results.profile || null;
+      if (!profile) {
+        hydration?.ready({ hasItems: false });
+        return results;
+      }
+      var alreadyRendered = renderedOwnerBoundary === boundary && latestProfile === profile;
+      latestProfile = profile;
+      return Promise.resolve(alreadyRendered ? null : render(profile)).then(function () {
+        if (!boundary.isConnected || document.querySelector('[data-state-boundary="meu-perfil"]') !== boundary || hydration?.getState() === 'error') return null;
+        renderedOwnerBoundary = boundary;
+        boundary.dataset.ownerProfileConfirmed = 'true';
+        hydration?.ready({ hasItems: true });
+        ownerReadyBoundary = boundary;
+        ownerLastResult = results;
+        return ownerLastResult;
+      });
     }).catch(function (error) {
       hydration?.error(error, { source: 'owner-profile-controller' });
       throw error;

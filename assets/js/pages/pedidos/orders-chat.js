@@ -23,12 +23,12 @@
     }
   };
 
-  const getInitials = (value) => clean(value || 'Doke')
+  const getInitials = (value) => clean(value || 'Kontrat')
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
     .map((part) => part.charAt(0).toUpperCase())
-    .join('') || 'DK';
+    .join('') || 'K';
 
   const ICON_CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>';
   const ICON_BACK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>';
@@ -55,7 +55,7 @@
           <div class="orders-chat-panel__top">
             <button class="orders-chat-panel__back doke-icon-btn doke-icon-btn--soft" type="button" data-orders-chat-back aria-label="Voltar para os detalhes">${ICON_BACK}</button>
             <div class="orders-chat-panel__profile">
-              <span class="orders-chat-panel__avatar doke-avatar" data-chat-avatar aria-hidden="true">DK</span>
+              <span class="orders-chat-panel__avatar doke-avatar" data-chat-avatar aria-hidden="true">K</span>
               <span class="orders-chat-panel__identity">
                 <strong class="orders-chat-panel__title" id="orders-chat-title" data-chat-title>Conversa do pedido</strong>
                 <span class="orders-chat-panel__subtitle" data-chat-subtitle></span>
@@ -132,9 +132,7 @@
     return ns.intelligence.classifyOrder(ns.data.readOrderCard(card));
   };
 
-  const getMessagesHref = (order) => order?.id
-    ? `mensagens.html?order=${encodeURIComponent(order.id)}`
-    : 'mensagens.html';
+  const getMessagesHref = (order) => ns.data.getMessagesHref(order);
 
   const navigateToConversation = (order) => {
     const href = getMessagesHref(order);
@@ -169,7 +167,7 @@
       </div>
       <h3>${escapeHtml(order?.title || 'Pedido de serviço')}</h3>
       <dl>
-        <div><dt>${escapeHtml(order?.viewerRole === 'professional' ? 'Cliente' : 'Profissional')}</dt><dd>${escapeHtml(order?.company || 'Doke')}</dd></div>
+        <div><dt>${escapeHtml(order?.viewerRole === 'professional' ? 'Cliente' : 'Profissional')}</dt><dd>${escapeHtml(order?.company || 'Kontrat')}</dd></div>
         <div><dt>Orçamento</dt><dd>${escapeHtml(order?.budget || 'A definir')}</dd></div>
         <div><dt>Local</dt><dd>${escapeHtml(order?.address || 'A combinar')}</dd></div>
       </dl>

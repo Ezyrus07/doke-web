@@ -1,0 +1,98 @@
+{
+  "domain": "PROF-001",
+  "sublot": "PROF-A04",
+  "status": "done",
+  "objective": "Retire browser-persistent KYC record and draft authority while preserving Supabase-owned reads, draft saves and submissions and fixture-only in-memory record compatibility.",
+  "branch": "prof/prof-001-baseline-audit",
+  "baseHead": "6de6083ee4d012ca0567d7cb9bd461fa1869e9a4",
+  "previousValidatedHead": "e1edba5ec671dc8e8a4e937241e43c158befe871",
+  "implementationHead": "e3bf6544bc9def641fde42e65592fd8d3017184b",
+  "runtimeHead": "d093d34496ce0677c2248c023a92ed5a03a99050",
+  "qualityGateHead": "7527c34081611c24746fba94e3b0d6cb36321413",
+  "firstIntegratedCandidateHead": "f867f0a496c0b8ee1308855e214df9e07ea326be",
+  "deterministicMatrixHead": "8659fd7a9c5fc9ddcab219a80d37f16c1c4686d9",
+  "validatedCandidateHead": "41b0a57fab27720bc82aaa28b50ee0eecfe1748e",
+  "finalEvidenceGateHead": "b9712cfbb1afa5b4f41d938a3e23508c345a9aa8",
+  "validationMode": "canonical_MAIN_stack_validation_completed_then_restore_stacked_base",
+  "authority": {
+    "supabaseRead": "public.professional_identity_verifications",
+    "supabaseDraftWrite": "self-service-operations/save_professional_verification_draft",
+    "supabaseSubmission": "professional-verification-operations/submit",
+    "browserPersistentRecordAuthority": "retired",
+    "browserPersistentDraftAuthority": "retired",
+    "fixtureCompatibility": "record_and_draft_memory_only",
+    "binaryEvidenceBoundary": "PROF-B03-KYC-EVIDENCE",
+    "remoteFailureMode": "fail_closed"
+  },
+  "retired": {
+    "storageKeys": [
+      "doke.professionalIdentityVerifications.v1",
+      "doke.professionalIdentityVerificationDrafts.v1"
+    ],
+    "storageApis": [
+      "localStorage",
+      "sessionStorage"
+    ]
+  },
+  "preserved": {
+    "fixtureFunctions": [
+      "list",
+      "getById",
+      "getByUserId",
+      "saveDraft",
+      "submit",
+      "transition"
+    ],
+    "fixtureRecordAndDraftPersistence": "memory_only",
+    "binaryEvidencePersistence": "separate_blocker_not_modified"
+  },
+  "remainingBlockers": [
+    {
+      "id": "PROF-B03-KYC-EVIDENCE",
+      "status": "active",
+      "reason": "professional-verification-evidence-repository.js still owns IndexedDB binary evidence and is intentionally outside PROF-A04."
+    },
+    {
+      "id": "PROF-B04",
+      "status": "blocked_external",
+      "reason": "Final KYC rules, retention, appeals and legal verification provider remain unapproved."
+    },
+    {
+      "id": "PROF-B05",
+      "status": "blocked_managed_storage",
+      "reason": "Legacy owner-prefix Storage policies still require managed Supabase Storage authority for retirement."
+    }
+  ],
+  "validation": {
+    "staticAudit": "success",
+    "runtimeRetirement": "success",
+    "cumulativeProfA01": "success",
+    "cumulativeProfA02": "success",
+    "cumulativeProfA03": "success",
+    "deterministicMatrix": "success",
+    "qualityRunNumber": 823,
+    "quality": "success",
+    "blockingE2E": "success",
+    "visualStructuralGuards": "success",
+    "stagingCanaryRunNumber": 596,
+    "stagingCanary": "success",
+    "diagnosticRunNumber": 616,
+    "diagnostic": "success",
+    "finalEvidence": "success"
+  },
+  "safety": {
+    "migrationApplied": false,
+    "edgeFunctionDeployed": false,
+    "stagingChanged": false,
+    "productionChanged": false,
+    "realAccountChanged": false,
+    "persistentSyntheticAccountCreated": false,
+    "temporaryWorkflowRemaining": false,
+    "temporaryCodemodRemaining": false,
+    "smsEnabled": false,
+    "oauthEnabled": false,
+    "paidConfigurationEnabled": false,
+    "prMerged": false
+  },
+  "nextControlledSublot": "Retire IndexedDB binary-evidence authority in PROF-B03-KYC-EVIDENCE while preserving all PROF-A04 gates."
+}

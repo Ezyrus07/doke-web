@@ -31,7 +31,8 @@ const service = fs.readFileSync(path.join(root, 'backend/modules/orders/orders-s
 ].forEach((snippet) => assert.ok(migration.includes(snippet), `migration missing ${snippet}`));
 
 assert.ok(service.includes("supabase.rpc('transition_order_status'"), 'orders service must use transition RPC');
-assert.ok(!service.includes(".from('order_status_history')"), 'orders service must not write history after the order update');
+// O serviço lê o histórico (motivo da recusa), mas quem grava é o banco.
+assert.ok(!/\.from\('order_status_history'\)\s*\.(insert|update|upsert|delete)/.test(service), 'orders service must not write history after the order update');
 assert.ok(!service.includes('recordOrderStatusHistory('), 'legacy best-effort history writer must be removed');
 
 const projectionOrder = [

@@ -50,7 +50,7 @@
   body.home-index-shell #home-publications-track {
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: minmax(300px, 45.5%);
+    grid-auto-columns: minmax(260px, var(--doke-publication-card-max, 320px));
     grid-template-columns: none;
     gap: var(--doke-index-card-gap, 18px);
     overflow-x: auto;
@@ -95,7 +95,7 @@
 
   body.home-index-shell {
     --doke-home-featured-rail-column: clamp(286px, calc(25% - 14px), 324px);
-    --doke-home-publication-rail-column: min(320px, calc(25% - 14px));
+    --doke-home-publication-rail-column: min(var(--doke-publication-card-max, 320px), calc(25% - 14px));
     --doke-worker-home-card-width: clamp(168px, 13.2vw, 205px);
   }
 
@@ -144,7 +144,7 @@
 
 @media (min-width: 1025px) and (max-width: 1599px) {
   body.home-index-shell {
-    --doke-home-publication-rail-column: min(320px, calc(33.3333% - 12px));
+    --doke-home-publication-rail-column: min(var(--doke-publication-card-max, 320px), calc(33.3333% - 12px));
   }
 }
 

@@ -24,7 +24,7 @@
 :where(.doke-modal__surface, .doke-overlay__surface, [data-modal-surface]) {
   position: relative;
   width: min(var(--doke-modal-width, 640px), 100%);
-  max-height: min(720px, calc(100dvh - 48px));
+  max-height: min(720px, calc(var(--doke-visible-height, 100dvh) - 48px));
   overflow: auto;
   box-sizing: border-box;
   border: 0;
@@ -68,8 +68,8 @@
   cursor: pointer;
 }
 
-:where(.doke-modal__close:hover, .doke-close-button:hover, [data-modal-close]:hover) {
-  transform: var(--doke-interaction-lift-control);
+:where(.doke-modal__close, .doke-close-button, [data-modal-close]):where(:not(:disabled, [aria-disabled="true"])):where(:hover) {
+  transform: none;
 }
 
 :where(.doke-modal__close:focus-visible, .doke-close-button:focus-visible, [data-modal-close]:focus-visible) {
@@ -109,7 +109,7 @@
 
   :where(.doke-modal__surface, .doke-overlay__surface, [data-modal-surface]) {
     width: 100%;
-    max-height: calc(100dvh - 24px);
+    max-height: calc(var(--doke-visible-height, 100dvh) - 24px);
     border-radius: var(--radius-lg);
   }
 }

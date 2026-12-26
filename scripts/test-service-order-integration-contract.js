@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Doke service -> order integration contract.
-   Validates the complete mock/local relation before browser rendering:
+   Validates the browser service and canonical backend with synthetic transports:
    professional service -> public discovery -> budget URL -> client order snapshot ->
    conversation -> service edit/deactivation/archive without mutating the order. */
 'use strict';
@@ -8,10 +8,15 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { equal, rejects } = require('node:assert/strict');
+const { randomUUID } = require('node:crypto');
+const ordersAuthority = require('../backend/modules/orders/orders-service');
+const messagingAuthority = require('../backend/modules/messaging/messaging-service');
 
 const projectRoot = path.resolve(__dirname, '..');
 const storage = Object.create(null);
 const listeners = Object.create(null);
+const clientId = '22222222-2222-4222-8222-222222222222';
 let currentUser = {
   id: '11111111-1111-4111-8111-111111111111',
   name: 'Profissional Doke',
@@ -69,6 +74,7 @@ const context = {
   },
   location: { search: '', href: 'http://localhost:4173/index.html' },
   Doke: {
+    runtimeConfig: { environment: 'local', ordersMockDevelopment: false },
     mockData: { load: () => Promise.resolve([]) }
   }
 };
@@ -76,6 +82,13 @@ context.window = context;
 
 const remoteServiceId = '44444444-4444-4444-8444-444444444444';
 const remoteRows = new Map();
+const remoteVersions = new Map();
+const canonicalOrders = new Map();
+const canonicalConversations = new Map();
+let failNextConversation = false;
+// Synthetic signed-upload intents and bytes never leave this test process.
+const signedMediaUrls = [];
+const signedUploadPaths = [];
 
 function createQuery(table) {
   let mode = 'select';
@@ -83,6 +96,7 @@ function createQuery(table) {
   let filters = [];
   const query = {
     select() { return this; },
+    in(column, values) { filters.push([column, values.map(String)]); return this; },
     eq(column, value) { filters.push([column, String(value)]); return this; },
     delete() { mode = 'delete'; return this; },
     insert(rows) { mode = 'insert'; payload = rows; return this; },
@@ -90,6 +104,25 @@ function createQuery(table) {
     single() { return this.execute(true); },
     maybeSingle() { return this.execute(true, true); },
     execute(single = false, maybe = false) {
+      if (table === 'orders' || table === 'conversations') {
+        const store = table === 'orders' ? canonicalOrders : canonicalConversations;
+        if (table === 'conversations' && mode === 'insert') {
+          const queryOrder = canonicalOrders.get(payload.order_id);
+          assert(queryOrder && queryOrder.status === 'accepted');
+          assert(queryOrder.client_id === currentUser.id || queryOrder.professional_id === currentUser.id);
+          if ([...store.values()].some(row => row.order_id === payload.order_id)) {
+            return Promise.resolve({ error: { code: '23505' } });
+          }
+          const row = { id: randomUUID(), ...payload };
+          store.set(row.id, row);
+          return Promise.resolve({ data: row });
+        }
+        assert(mode === 'select', 'Orders and conversations require canonical commands.');
+        const rows = [...store.values()].filter(row =>
+          (row.client_id === currentUser.id || row.professional_id === currentUser.id)
+          && filters.every(([key, value]) => String(row[key] || '') === value));
+        return Promise.resolve({ data: single ? (rows[0] || null) : rows });
+      }
       if (table === 'services') {
         if (mode === 'upsert') {
           const row = { ...payload, id: remoteServiceId, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), service_media: [] };
@@ -97,8 +130,14 @@ function createQuery(table) {
           return Promise.resolve({ data: row, error: null });
         }
         const rows = Array.from(remoteRows.values());
-        const filtered = filters.reduce((items, [column, value]) => items.filter((item) => String(item[column] || '') === value), rows);
+        const filtered = filters.reduce((items, [column, value]) => items.filter((item) =>
+          Array.isArray(value) ? value.includes(String(item[column] || '')) : String(item[column] || '') === value
+        ), rows);
         return Promise.resolve({ data: single ? (filtered[0] || null) : filtered, error: null });
+      }
+      if (table === 'service_versions') {
+        const matches = Array.from(remoteVersions.values()).filter((row) => filters.every(([column, value]) => String(row[column] || '') === value));
+        return Promise.resolve({ data: single ? (matches[0] || null) : matches, error: null });
       }
       if (table === 'service_media') return Promise.resolve({ data: mode === 'insert' ? (payload || []) : [], error: null });
       return Promise.resolve({ data: single || maybe ? null : [], error: null });
@@ -115,10 +154,38 @@ const fakeSupabaseClient = {
   storage: {
     from: () => ({
       upload: (objectPath) => Promise.resolve({ data: { path: objectPath }, error: null }),
+      uploadToSignedUrl: (objectPath, token, file) => {
+        assert(typeof token === 'string' && token.startsWith('synthetic-token-'), 'Signed upload requires a synthetic token.');
+        assert(file instanceof Blob, 'Signed upload must receive a Blob.');
+        signedUploadPaths.push(objectPath);
+        return Promise.resolve({ data: { path: objectPath }, error: null });
+      },
       getPublicUrl: (objectPath) => ({ data: { publicUrl: `https://storage.example.test/${objectPath}` } })
     })
   },
-  from: (table) => createQuery(table)
+  from: (table) => createQuery(table),
+  async rpc(name, args) {
+    if (name === 'create_order_command') {
+      const service = [...remoteRows.values()].find(row => [row.id, row.external_id].includes(args.p_service_ref));
+      const version = service && remoteVersions.get(service.approved_version_id);
+      assert(version && version.review_status === 'approved');
+      equal(args.p_metadata.serviceSnapshot, undefined, 'Server must discard client snapshots.');
+      const order = {
+        id: randomUUID(), client_id: currentUser.id, professional_id: service.professional_id,
+        service_id: service.id, status: 'requested', title: args.p_title, description: args.p_description,
+        city: args.p_city, state: args.p_state, metadata: args.p_metadata, service_version_id: version.id,
+        service_snapshot: { ...version.snapshot, serviceId: service.id, serviceExternalId: service.external_id }
+      };
+      canonicalOrders.set(order.id, order);
+      return { data: order };
+    }
+    equal(name, 'transition_order_status');
+    const order = canonicalOrders.get(args.p_order_id);
+    assert(order && order.professional_id === currentUser.id && order.status === args.p_expected_status);
+    equal(args.p_next_status, 'accepted');
+    order.status = args.p_next_status;
+    return { data: order };
+  }
 };
 
 context.DOKE_SUPABASE_CONFIG = {
@@ -134,33 +201,57 @@ context.supabase = { createClient: () => fakeSupabaseClient };
 context.DokeSupabase = {
   getClient: () => fakeSupabaseClient,
   invokeSelfService: (operation, args = {}) => {
-    assert(operation === 'submit_service_for_review', 'Somente o dispatcher de revisão pode publicar serviços neste contrato.');
+    if (operation === 'prepare_service_media_uploads') {
+      assert(String(args.p_external_id || '').startsWith('service_'), 'Upload intent must reference the service.');
+      const files = args.p_files || [];
+      assert(files.length >= 1 && files.length <= 3, 'Signed upload must enforce the image count.');
+      const uploads = files.filter((item) => item.kind === 'upload').map((item) => {
+        const objectPath = 'synthetic/' + args.p_external_id + '/' + item.fileName;
+        signedMediaUrls.push('https://storage.example.test/' + objectPath);
+        return { bucket: 'service-media', path: objectPath, token: 'synthetic-token-' + item.sortOrder, sortOrder: item.sortOrder, type: item.type };
+      });
+      return Promise.resolve({ intentId: 'synthetic-media-intent', uploads });
+    }
+    if (operation === 'transition_owned_service_lifecycle') {
+      const row = remoteRows.get(String(args.p_service_ref || ''));
+      assert(row, 'Lifecycle operation requires an existing service.');
+      if (args.p_action === 'pause') row.status = 'paused';
+      else if (args.p_action === 'reactivate') row.status = 'published';
+      else if (args.p_action === 'archive') { row.status = 'archived'; row.pending_version_id = null; }
+      else throw new Error('Unexpected lifecycle action: ' + args.p_action);
+      row.updated_at = new Date().toISOString();
+      return Promise.resolve({ serviceId: row.id, externalId: row.external_id, publicStatus: row.status, moderationStatus: row.moderation_status, action: args.p_action, changed: true });
+    }
+    assert(operation === 'submit_service_for_review', 'Unexpected self-service operation: ' + operation);
     const snapshot = args.p_snapshot || {};
     const existing = remoteRows.get(String(args.p_external_id || ''));
     const publicStatus = existing ? (existing.status || 'published') : 'draft';
-    const row = {
-      id: remoteServiceId,
-      external_id: String(args.p_external_id || snapshot.id || ''),
-      professional_id: currentUser.id,
-      title: snapshot.title,
-      status: publicStatus,
-      moderation_status: existing ? 'changes_pending_review' : 'pending_review',
-      metadata: snapshot,
-      service_media: (snapshot.images || []).map((url, index) => ({ url, sort_order: index }))
-    };
-    remoteRows.set(row.external_id, row);
+    const versionId = existing ? '77777777-7777-4777-8777-777777777777' : '55555555-5555-4555-8555-555555555555';
+    remoteVersions.set(versionId, {
+      id: versionId, service_id: remoteServiceId, professional_id: currentUser.id,
+      version_number: existing ? 2 : 1, review_status: 'pending_review',
+      snapshot: { ...snapshot, images: signedMediaUrls.slice() },
+      change_class: args.p_change_class || 'critical', submitted_at: new Date().toISOString()
+    });
+    if (existing) {
+      existing.pending_version_id = versionId;
+      existing.moderation_status = 'changes_pending_review';
+    }
+    if (!existing) {
+      remoteRows.set(String(args.p_external_id || snapshot.id || ''), {
+        id: remoteServiceId, external_id: String(args.p_external_id || snapshot.id || ''), professional_id: currentUser.id,
+        title: snapshot.title, status: 'draft', moderation_status: 'pending_review', approved_version_id: null,
+        pending_version_id: '55555555-5555-4555-8555-555555555555', metadata: snapshot,
+        service_media: signedMediaUrls.map((url, index) => ({ url, sort_order: index }))
+      });
+    }
     return Promise.resolve({
-      serviceId: remoteServiceId,
-      externalId: row.external_id,
-      versionId: '55555555-5555-4555-8555-555555555555',
-      versionNumber: existing ? 2 : 1,
-      moderationStatus: existing ? 'changes_pending_review' : 'pending_review',
-      publicStatus,
-      submittedAt: new Date().toISOString(),
-      changeClass: args.p_change_class || 'critical',
-      visibilityAction: 'keep_public',
-      riskFlags: [],
-      classificationReasons: []
+      serviceId: remoteServiceId, externalId: String(args.p_external_id || snapshot.id || ''),
+      versionId, versionNumber: existing ? 2 : 1,
+      moderationStatus: existing ? 'changes_pending_review' : 'pending_review', publicStatus,
+      mediaUrls: signedMediaUrls.slice(),
+      submittedAt: new Date().toISOString(), changeClass: args.p_change_class || 'critical',
+      visibilityAction: 'keep_public', riskFlags: [], classificationReasons: []
     });
   }
 };
@@ -185,11 +276,13 @@ function runAsset(relativePath) {
 
 [
   'assets/js/repositories/services-repository.js',
+  'assets/js/services/service-media-upload-service.js',
   'assets/js/services/services-service.js',
   'assets/js/repositories/orders-repository.js',
   'assets/js/repositories/messages-repository.js',
   'assets/js/repositories/notifications-repository.js',
   'assets/js/services/notification-service.js',
+  'assets/js/services/message-command-executor.js',
   'assets/js/services/message-service.js',
   'assets/js/services/orders-service.js'
 ].forEach(runAsset);
@@ -198,11 +291,40 @@ function setUser(user) {
   currentUser = user;
 }
 
-function getConversationByOrder(orderId) {
-  return context.Doke.repositories.messages.readLocal().find((conversation) => (
-    String(conversation.orderId || conversation.order && conversation.order.id || '') === String(orderId)
-  ));
-}
+context.Doke.repositoryBoundary = {
+  getDataProviderStatus: () => ({ activeProvider: 'api', apiReady: true }),
+  hasProvider: name => name === 'api',
+  getProvider(name) {
+    equal(name, 'api');
+    return {
+      async action(resource, payload) {
+        equal(resource, 'conversations');
+        equal(payload.action, 'createForOrder');
+        if (failNextConversation) {
+          failNextConversation = false;
+          const error = new Error('Synthetic conversation transport failure');
+          error.status = 403;
+          throw error;
+        }
+        const data = await messagingAuthority.createConversationForOrder({ supabase: fakeSupabaseClient }, currentUser, payload.orderId);
+        return { data, acknowledgement: { commandId: payload.commandId, action: payload.action, status: 'accepted' } };
+      }
+    };
+  },
+  create(resource, body) {
+    equal(resource, 'orders');
+    return ordersAuthority.createOrder({ supabase: fakeSupabaseClient, body }, currentUser);
+  },
+  getById(resource, id) {
+    equal(resource, 'orders');
+    return ordersAuthority.getOrder({ supabase: fakeSupabaseClient }, currentUser, id);
+  },
+  action(resource, action, body) {
+    equal(resource, 'orders');
+    equal(action, 'accept');
+    return ordersAuthority.acceptOrder({ supabase: fakeSupabaseClient }, currentUser, body.id);
+  }
+};
 
 async function main() {
   const Doke = context.Doke;
@@ -236,12 +358,15 @@ async function main() {
   assert(submittedService.moderationStatus === 'pending_review', 'Serviço novo deve registrar revisão pendente.');
   assert(submittedService.ownerId === currentUser.id && submittedService.professionalProfileId === 'profile_profissional_demo', 'Serviço deve preservar proprietário e perfil profissional.');
 
-  const service = await Doke.repositories.services.save(Object.assign({}, submittedService, {
-    status: 'active',
-    moderationStatus: 'published',
-    approvedVersionId: '66666666-6666-4666-8666-666666666666',
-    pendingVersionId: ''
-  }));
+  const approvedRow = remoteRows.get(submittedService.id);
+  approvedRow.status = 'published';
+  approvedRow.moderation_status = 'published';
+  approvedRow.approved_version_id = approvedRow.pending_version_id;
+  remoteVersions.get(approvedRow.approved_version_id).review_status = 'approved';
+  approvedRow.pending_version_id = null;
+  approvedRow.updated_at = new Date().toISOString();
+  Doke.repositories.services.clearCache();
+  const service = await Doke.services.services.getById(submittedService.id);
   assert(service.status === 'active', 'Após aprovação, o serviço deve entrar no catálogo como ativo.');
 
   const publicServices = await Doke.services.services.list({ fresh: true });
@@ -251,7 +376,7 @@ async function main() {
   assert(budgetUrl.includes('serviceId=' + encodeURIComponent(service.id)), 'URL de orçamento deve preservar serviceId.');
   assert(budgetUrl.includes('professionalId=' + encodeURIComponent(service.professionalId)), 'URL de orçamento deve preservar professionalId.');
 
-  setUser({ id: '22222222-2222-4222-8222-222222222222', name: 'Cliente Doke', role: 'client', initials: 'CD' });
+  setUser({ id: clientId, name: 'Cliente Doke', role: 'client', initials: 'CD' });
   const order = await Doke.services.orders.create({
     serviceId: service.id,
     professionalId: service.professionalId,
@@ -279,28 +404,31 @@ async function main() {
       availabilitySchedule: service.availabilitySchedule,
       includedItems: service.includedItems,
       excludedItems: service.excludedItems,
-      image: service.image,
+      image: service.images[0] || service.image,
       images: service.images
     },
     requestType: 'Orçamento para execução',
     scope: 'Quarto completo',
     location: 'Rua de teste, Salvador - BA',
     details: 'Montar guarda-roupa e instalar portas.',
-    attachments: [{ name: 'medidas.png', type: 'image/png', size: 1200, url: service.image, previewable: true }]
+    attachments: []
   });
 
   assert(order.status === 'pending', 'Pedido deve nascer pending.');
-  assert(order.serviceId === service.id, 'Pedido deve manter vínculo com o anúncio.');
+  assert(order.serviceId === remoteServiceId && order.serviceSnapshot.serviceExternalId === service.id,
+    'Pedido deve guardar a identidade canônica e a referência pública do anúncio.');
   assert(order.serviceMode === service.serviceMode, 'Pedido deve recuperar modalidade pelo snapshot.');
   assert(order.serviceBillingUnit === service.billingUnit, 'Pedido deve recuperar unidade de cobrança pelo snapshot.');
   assert(order.serviceAvailabilitySchedule.length === 2, 'Pedido deve recuperar agenda pelo snapshot.');
   assert(order.serviceIncludedItems === service.includedItems, 'Pedido deve recuperar itens incluídos pelo snapshot.');
   assert(order.serviceExcludedItems === service.excludedItems, 'Pedido deve recuperar itens excluídos pelo snapshot.');
-  assert(order.serviceImages.length === 1 && order.serviceImage === service.image, 'Pedido deve recuperar mídia pelo snapshot.');
-  assert(order.attachments.length === 1, 'Pedido deve preservar anexos da solicitação.');
+  assert(signedUploadPaths.length === 1 && signedMediaUrls.length === 1, 'Upload assinado sintético deve registrar uma única mídia.');
+  assert(order.serviceImages.length === 1 && order.serviceImage === service.images[0] && service.images[0] === signedMediaUrls[0], 'Pedido deve preservar a mídia canônica assinada no snapshot.');
+  assert(order.attachments.length === 0, 'O pedido criado não deve substituir o fluxo de anexos privados posterior à gravação.');
 
-  let conversation = getConversationByOrder(order.id);
-  assert(conversation && conversation.locked === true, 'Conversa deve nascer vinculada e bloqueada antes do aceite.');
+  await assertRejects(messagingAuthority.createConversationForOrder({ supabase: fakeSupabaseClient }, currentUser, order.id),
+    'Antes do aceite o comando de conversa deve negar a abertura.');
+  assert(canonicalConversations.size === 0, 'A recusa antes do aceite não pode criar conversa.');
 
   const reloadedOrder = await Doke.services.orders.getById(order.id);
   assert(reloadedOrder && reloadedOrder.serviceSnapshot && reloadedOrder.serviceSnapshot.title === service.title, 'Snapshot deve sobreviver à leitura do repository.');
@@ -312,25 +440,44 @@ async function main() {
   );
 
   setUser({ id: '11111111-1111-4111-8111-111111111111', name: 'Profissional Doke', role: 'professional', initials: 'PD' });
-  await Doke.services.services.updateOwned(service.id, {
+  const editedCandidate = await Doke.services.services.updateOwned(service.id, {
     title: 'Montagem de móveis atualizada',
     priceLabel: 'R$ 220',
     availabilitySchedule: [{ day: 'friday', label: 'Sexta', start: '09:00', end: '17:00' }]
   });
+  assert(editedCandidate.title === 'Montagem de móveis atualizada', 'Edição deve produzir o candidato versionado.');
+  assert(editedCandidate.moderationStatus === 'changes_pending_review', 'Edição aprovada deve entrar em análise sem substituir a versão pública.');
   const editedService = await Doke.services.services.getById(service.id);
-  assert(editedService.title === 'Montagem de móveis atualizada', 'Edição deve atualizar o anúncio.');
+  assert(editedService.title === service.title, 'Versão pública aprovada deve permanecer imutável durante a análise.');
 
-  setUser({ id: '22222222-2222-4222-8222-222222222222', name: 'Cliente Doke', role: 'client', initials: 'CD' });
+  setUser({ id: clientId, name: 'Cliente Doke', role: 'client', initials: 'CD' });
   const immutableOrder = await Doke.services.orders.getById(order.id);
   assert(immutableOrder.serviceTitle === service.title, 'Edição do anúncio não pode alterar o título histórico do pedido.');
   assert(immutableOrder.serviceSnapshot.priceLabel === 'R$ 180', 'Edição do anúncio não pode alterar o preço histórico do pedido.');
   assert(immutableOrder.serviceAvailabilitySchedule.length === 2, 'Edição do anúncio não pode alterar a agenda histórica do pedido.');
 
+  // Verify a demo alias cannot take over a canonical professional's order.
   setUser({ id: 'user_profissional_demo', name: 'Profissional Doke', role: 'professional', initials: 'PD' });
-  const accepted = await Doke.services.orders.accept(order.id);
-  assert(accepted.status === 'accepted', 'Profissional operacional vinculado deve aceitar o pedido local roteado.');
-  conversation = getConversationByOrder(order.id);
-  assert(conversation && conversation.locked === false && conversation.status === 'accepted', 'Aceite deve destravar a conversa vinculada.');
+  await assertRejects(Doke.services.orders.accept(order.id), 'Demo alias must not accept a different professional owner order.');
+  setUser({ id: clientId, name: 'Cliente Doke', role: 'client', initials: 'CD' });
+  assert((await Doke.services.orders.getById(order.id)).status === 'pending', 'Unauthorized accept must preserve pending status.');
+  const canonicalProfessionalId = '11111111-1111-4111-8111-111111111111';
+  setUser({ id: canonicalProfessionalId, name: 'Profissional Doke', role: 'professional', initials: 'PD' });
+  failNextConversation = true;
+  await rejects(Doke.services.orders.accept(order.id),
+    { code: 'DOKE_ORDER_ACCEPTED_CONVERSATION_PENDING' });
+  equal((await Doke.services.orders.getById(order.id)).status, 'accepted', 'O aceite deve sobreviver a uma falha na abertura da conversa.');
+  equal(canonicalConversations.size, 0);
+  const [accepted, acceptedAgain] = await Promise.all([
+    Doke.services.orders.accept(order.id),
+    Doke.services.orders.accept(order.id)
+  ]);
+  assert(accepted.status === 'accepted', 'Profissional vinculado deve aceitar o pedido pela API.');
+  equal(acceptedAgain.id, accepted.id);
+  const { conversation } = await messagingAuthority.createConversationForOrder({ supabase: fakeSupabaseClient }, currentUser, order.id);
+  const replay = await messagingAuthority.createConversationForOrder({ supabase: fakeSupabaseClient }, currentUser, order.id);
+  assert(conversation && conversation.orderId === order.id && !conversation.locked, 'Após o aceite a conversa deve pertencer ao pedido.');
+  assert(replay.conversation.id === conversation.id && canonicalConversations.size === 1, 'Retentativa deve preservar a única conversa.');
 
   setUser({ id: '11111111-1111-4111-8111-111111111111', name: 'Profissional Doke', role: 'professional', initials: 'PD' });
   await Doke.services.services.deactivateOwned(service.id);
@@ -348,7 +495,7 @@ async function main() {
     'Serviço arquivado não pode ser reativado pela transição atual.'
   );
 
-  setUser({ id: '22222222-2222-4222-8222-222222222222', name: 'Cliente Doke', role: 'client', initials: 'CD' });
+  setUser({ id: clientId, name: 'Cliente Doke', role: 'client', initials: 'CD' });
   const orderAfterArchive = await Doke.services.orders.getById(order.id);
   assert(orderAfterArchive && orderAfterArchive.status === 'accepted', 'Arquivamento do anúncio não pode apagar ou invalidar pedido existente.');
 
@@ -365,6 +512,6 @@ async function main() {
 }
 
 main().catch((error) => {
-  console.error(error && error.stack || error);
+  console.error(error);
   process.exit(1);
 });

@@ -7,7 +7,7 @@ const OUT = path.join(ROOT, 'reports', 'generated', 'mobile-drawer-visual-author
 const CSS_ROOT = path.join(ROOT, 'assets', 'css');
 const CANONICAL = 'assets/css/components/navigation/mobile-drawer-standard.css';
 const APP_SHELL = 'assets/css/pages/app-shell.css';
-const EXPECTED_IMPORT = '../components/navigation/mobile-drawer-standard.css?v=20260715-control-elevation-scope-v1';
+const EXPECTED_IMPORT = '../components/navigation/mobile-drawer-standard.css?v=20261220-menu-v1';
 
 const forbiddenPatterns = [
   /\.home-mobile-drawer(?:__|[\s,{.#:[>]|$)/g,
@@ -75,11 +75,11 @@ if (foreignMatches.length) {
 }
 
 
-const htmlFiles = fs.readdirSync(ROOT).filter((file) => file.endsWith('.html')).sort();
+const htmlFiles = fs.readdirSync(ROOT).filter((file) => file.endsWith('.html') && file !== '404.html').sort(); // página solta, sem menu (como as de auth/)
 const scriptFailures = [];
 for (const file of htmlFiles) {
   const html = read(path.join(ROOT, file));
-  if (!html.includes('assets/js/ui/mobile-drawer-standard.js?v=20260701-drawer-detail-contract-v1')) {
+  if (!html.includes('assets/js/ui/mobile-drawer-standard.js?v=20261224-menu-nome-v1')) {
     scriptFailures.push({ file, reason: 'canonical-drawer-script-version-missing' });
   }
 }

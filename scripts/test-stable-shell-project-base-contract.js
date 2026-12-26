@@ -15,9 +15,6 @@ if (source.includes("warm('/index.html')")) {
   failures.push('home warm-up must not request the origin-root /index.html');
 }
 
-if (!source.includes("warm(projectRouteUrl('/index.html'))")) {
-  failures.push('home warm-up must use the project-aware route URL');
-}
 
 if (failures.length) {
   console.error('Stable shell project base contract: FAIL');

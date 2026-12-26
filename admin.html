@@ -3,23 +3,25 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Doke | Admin</title>
-  <link rel="stylesheet" href="assets/css/core/auth-prepaint-guard.css?v=20260719-auth-prepaint-v1">
-  <script src="assets/js/core/header-auth-surface-early.js?v=20260718-real-auth-only-v1"></script>
+  <title>Kontrat | Admin</title>
+  <link rel="stylesheet" href="assets/css/core/auth-prepaint-guard.css?v=20261210-8e88ade20a2a">
+  <script src="assets/js/core/header-auth-surface-early.js?v=20261225-padrao-v5"></script>
+  <script src="assets/js/core/text-size.js?v=20261225-letras-v1"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
   <script defer src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2"></script>
-  <link href="assets/css/pages/admin-foundation.css?v=20260720-moderation-flow-v1" rel="stylesheet" />
+  <link href="assets/css/pages/admin-foundation.css?v=20261228-zoom-v1" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/components/overlays/system-dialog.css?v=20261223-conversa-v1">
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
-  <script defer src="assets/js/core/ipad-safari-early-guard.js?v=20260531-v3"></script>
-  <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20260712-global-document-boot-v1">
- <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20260713-global-v1">
+  <script defer src="assets/js/core/ipad-safari-early-guard.js?v=20261223-conversa-v1"></script>
+  <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
+ <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20261213-janela-padrao-v3">
 </head>
 <body class="doke-app-shell-page app-shell-page internal-shell-page admin-page-shell doke-flow has-global-header" data-page="admin">
-  <section class="doke-document-preloader" data-doke-document-preloader aria-label="Carregando Doke" aria-hidden="false">
+  <section class="doke-document-preloader" data-doke-document-preloader aria-label="Carregando Kontrat" aria-hidden="false">
     <div class="doke-document-preloader__mark">
-      <img class="doke-document-preloader__logo" src="assets/img/doke-logo-lockup.png" alt="Doke" decoding="async">
+      <img class="doke-document-preloader__logo" src="assets/img/kontrat-logo-lockup.png" alt="Kontrat" decoding="async">
     </div>
   </section>
   <div class="app-shell" data-shell-contract="app-shell">
@@ -28,9 +30,6 @@
       <header aria-label="Atalhos e contexto do admin" class="app-header app-header--admin home-side-meta" data-app-header data-header-contract="app-header" data-header-variant="contextual" data-header-family="contextual">
         <div class="app-header__inner" data-header-inner>
           <div class="home-side-meta__group home-side-meta__group--primary app-header__group app-header__group--primary" data-header-slot="primary">
-            <button aria-expanded="false" aria-haspopup="dialog" aria-label="Abrir menu lateral" class="home-side-meta__tablet-menu" data-mobile-home-menu-open type="button">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16"></path><path d="M4 12h16"></path><path d="M4 17h16"></path></svg>
-            </button>
             <button aria-label="Buscar no painel admin" class="home-side-meta__search" type="button">
               <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="5.75"></circle><path d="m16 16 4 4"></path></svg>
             </button>
@@ -38,49 +37,10 @@
               <label class="home-side-meta__search-label doke-label" for="admin-search-input">Buscar</label>
               <input autocomplete="off" class="home-side-meta__search-input doke-input" id="admin-search-input" placeholder="Buscar no admin" type="search" data-admin-search />
             </form>
-            <div aria-label="Atalhos administrativos" class="page-header-context" data-header-context role="toolbar">
-              <button class="page-header-context__action doke-btn is-view-active" data-admin-scroll-to="admin-service-reviews-title" type="button" aria-pressed="true">
-                <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M5 4h14v16H5z"></path><path d="M8 8h8"></path><path d="M8 12h8"></path><path d="m9 16 2 2 4-4"></path></svg>
-                <span>Anúncios</span>
-              </button>
-              <button class="page-header-context__action doke-btn" data-admin-scroll-to="admin-verifications-title" type="button" aria-pressed="false">
-                <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3.5 18 6v5.2c0 4.4-2.6 7.3-6 9.3-3.4-2-6-4.9-6-9.3V6l6-2.5Z"></path><path d="M9 12h6"></path></svg>
-                <span>Verificações</span>
-              </button>
-              <button class="page-header-context__action doke-btn" data-admin-scroll-to="admin-disputes-title" type="button" aria-pressed="false">
-                <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3.5 18 6v5.2c0 4.4-2.6 7.3-6 9.3-3.4-2-6-4.9-6-9.3V6l6-2.5Z"></path><path d="M9 12h6"></path></svg>
-                <span>Contestações</span>
-              </button>
-              <button class="page-header-context__action doke-btn" data-admin-scroll-to="admin-payments-title" type="button" aria-pressed="false">
-                <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><rect height="14" rx="2" width="16" x="4" y="5.5"></rect><path d="M8 10h8"></path><path d="M8 14h5"></path></svg>
-                <span>Pagamentos</span>
-              </button>
-              <button class="page-header-context__action doke-btn" data-admin-scroll-to="admin-audit-title" type="button" aria-pressed="false">
-                <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M7 5.5h10"></path><path d="M7 9.5h10"></path><path d="M7 13.5h6"></path><path d="M5 4h14v16H5z"></path></svg>
-                <span>Auditoria</span>
-              </button>
-              <button class="page-header-context__action doke-btn" data-header-nav="admin-pedidos-operacao.html" type="button" aria-pressed="false">
-                <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"></path><path d="M4 5v14"></path></svg>
-                <span>Operação</span>
-              </button>
-            </div>
           </div>
           <div class="home-side-meta__group home-side-meta__group--secondary app-header__group app-header__group--secondary" data-header-slot="actions">
-            <button aria-label="Pedidos" class="home-side-meta__alert" data-header-nav="pedidos.html" type="button">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 5.5h12v13H6z"></path><path d="M9 9h6"></path><path d="M9 12h6"></path><path d="M9 15h4"></path></svg>
-            </button>
-            <button aria-label="Carteira" class="home-side-meta__alert" data-header-nav="carteira.html" type="button">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3.8" y="6.5" width="16.4" height="11" rx="2.4"></rect><path d="M6 9.5h12"></path><path d="M15.2 13.2h2"></path></svg>
-            </button>
-            <button aria-label="Notificações" class="home-side-meta__alert" data-header-nav="notificacoes.html" type="button">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4.75a4 4 0 0 0-4 4v2.1c0 .7-.24 1.38-.68 1.92L5.9 14.5h12.2l-1.42-1.73a3 3 0 0 1-.68-1.92v-2.1a4 4 0 0 0-4-4Z"></path><path d="M10 17.2a2.3 2.3 0 0 0 4 0"></path></svg>
-            </button>
-            <div class="home-side-meta__profile-wrap">
-              <button aria-expanded="false" aria-haspopup="true" aria-label="Abrir menu da conta" class="home-side-meta__profile" data-home-profile-menu-toggle type="button">
-                <span class="home-side-meta__avatar doke-avatar">DK</span>
-                <span class="home-side-meta__identity"><strong>Entrar</strong><span>Conta</span></span>
-              </button>
-            </div>
+            <button class="doke-btn doke-btn--secondary" data-header-nav="admin-pedidos-operacao.html" type="button">Operação</button>
+            <button class="doke-btn doke-btn--ghost" type="button" data-auth-logout>Sair</button>
           </div>
         </div>
       </header>
@@ -88,12 +48,19 @@
       <main class="page__content doke-page">
         <div class="page__content-inner container app-shell-page__workspace app-shell-page__workspace--clean admin-shell-content doke-page-shell doke-page-stack">
           <section class="admin-page doke-page-section" aria-label="Painel administrativo" data-admin-root data-state-boundary="admin" data-view-state="guard-pending" aria-busy="true">
-            <section class="admin-access-pending doke-state-region--pending" data-admin-access-pending role="status" aria-live="polite">
-              <div class="admin-access-pending__surface">
-                <span class="doke-loading-spinner doke-loading-spinner--sm" aria-hidden="true"></span>
-                <div class="admin-access-pending__copy">
-                  <strong data-admin-access-pending-title>Validando acesso administrativo</strong>
-                  <span data-admin-access-pending-message>Confirmando sua sessão e permissões de suporte.</span>
+            <section class="admin-access-pending" data-admin-access-pending>
+              <div class="admin-hydration__status" role="status">
+                <strong data-admin-access-pending-title>Validando acesso administrativo</strong>
+                <span data-admin-access-pending-message>Confirmando sua sessão e permissões de suporte.</span>
+              </div>
+              <div class="admin-hydration admin-hydration--queue" data-admin-access-skeleton aria-hidden="true">
+                <div class="admin-workspace-heading"><span class="doke-skeleton-line admin-hydration__title"></span></div>
+                <div class="admin-hydration__panel" data-doke-skeleton-surface>
+                  <span class="doke-skeleton-line admin-hydration__panel-title"></span>
+                  <div class="admin-service-review">
+                    <div class="admin-service-review__details"><span class="doke-skeleton-line"></span><span class="doke-skeleton-line admin-hydration__caption"></span><span class="doke-skeleton-line admin-hydration__description"></span></div>
+                    <span class="doke-skeleton-line admin-hydration__action"></span>
+                  </div>
                 </div>
               </div>
             </section>
@@ -114,111 +81,152 @@
               <span class="admin-locked__icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24"><path d="M12 3.5 18 6v5.2c0 4.4-2.6 7.3-6 9.3-3.4-2-6-4.9-6-9.3V6l6-2.5Z"></path><path d="M9.5 12.5 11.2 14l3.3-4"></path></svg>
               </span>
-              <h1 class="admin-locked__title">Acesso restrito ao suporte Doke</h1>
+              <h1 class="admin-locked__title">Acesso restrito ao suporte Kontrat</h1>
               <p class="admin-locked__copy">Este painel é uma área restrita de suporte. Clientes e profissionais acompanham seus próprios status, mas não podem revisar identidades nem tomar decisões administrativas.</p>
               <a class="doke-btn doke-btn--primary" href="pedidos.html">Voltar para pedidos</a>
             </section>
 
             <div data-admin-dashboard data-admin-access-ready hidden>
-              <section class="admin-grid" aria-label="Resumo administrativo">
-                <article class="admin-card">
-                  <span class="admin-card__icon admin-card__icon--info" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"></path><path d="M8 8h8"></path><path d="M8 12h8"></path><path d="m9 16 2 2 4-4"></path></svg></span>
-                  <div class="admin-card__content"><strong class="admin-card__value" data-admin-stat="service-reviews">0</strong><span class="admin-card__label">Anúncios em análise</span><p class="admin-card__copy">Novos anúncios e versões aguardando decisão.</p></div>
-                </article>
-                <article class="admin-card">
-                  <span class="admin-card__icon admin-card__icon--info" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 18 6v5.2c0 4.4-2.6 7.3-6 9.3-3.4-2-6-4.9-6-9.3V6l6-2.5Z"></path><path d="M9 12h6"></path></svg></span>
-                  <div class="admin-card__content"><strong class="admin-card__value" data-admin-stat="verifications">0</strong><span class="admin-card__label">Verificações pendentes</span><p class="admin-card__copy">Identidades aguardando análise.</p></div>
-                </article>
-                <article class="admin-card">
-                  <span class="admin-card__icon admin-card__icon--warning" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4 20 19H4L12 4Z"></path><path d="M12 9v4"></path><path d="M12 16h.01"></path></svg></span>
-                  <div class="admin-card__content"><strong class="admin-card__value" data-admin-stat="disputes">0</strong><span class="admin-card__label">Contestações abertas</span><p class="admin-card__copy">Aguardando resposta ou decisão.</p></div>
-                </article>
-                <article class="admin-card">
-                  <span class="admin-card__icon admin-card__icon--neutral" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="13" rx="2"></rect><path d="M8 10h8"></path><path d="M8 14h5"></path></svg></span>
-                  <div class="admin-card__content"><strong class="admin-card__value" data-admin-stat="held">0</strong><span class="admin-card__label">Pagamentos em garantia</span><p class="admin-card__copy">Valores ainda não liberados.</p></div>
-                </article>
-                <article class="admin-card">
-                  <span class="admin-card__icon admin-card__icon--success" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4h12v16H6z"></path><path d="M9 8h6"></path><path d="M9 12h6"></path><path d="M9 16h4"></path></svg></span>
-                  <div class="admin-card__content"><strong class="admin-card__value" data-admin-stat="blocked">0</strong><span class="admin-card__label">Recebíveis bloqueados</span><p class="admin-card__copy">Repasses pausados por contestação.</p></div>
-                </article>
-              </section>
-
-              <div class="admin-layout">
-                <div class="admin-main">
-                  <section class="admin-panel admin-panel--service-reviews" aria-labelledby="admin-service-reviews-title">
+              <header class="admin-workspace-heading"><h1 class="admin-workspace-title">Painel administrativo</h1></header>
+            <div aria-label="Áreas do painel" class="admin-view-tabs" role="group">
+              <button class="doke-btn doke-filter-chip is-view-active is-active" data-admin-tab="services" type="button" aria-pressed="true">
+                <span>Anúncios</span><strong class="admin-panel__count" data-admin-stat="service-reviews" hidden>0</strong>
+              </button>
+              <button class="doke-btn doke-filter-chip" data-admin-tab="verifications" type="button" aria-pressed="false">
+                <span>Verificações</span><strong class="admin-panel__count" data-admin-stat="verifications" hidden>0</strong>
+              </button>
+              <button class="doke-btn doke-filter-chip" data-admin-tab="disputes" type="button" aria-pressed="false">
+                <span>Contestações</span><strong class="admin-panel__count" data-admin-stat="disputes" hidden>0</strong>
+              </button>
+              <button class="doke-btn doke-filter-chip" data-admin-tab="payments" type="button" aria-pressed="false">
+                <span>Pagamentos</span><strong class="admin-panel__count" data-admin-stat="withdraws" hidden>0</strong>
+              </button>
+              <button class="doke-btn doke-filter-chip" data-admin-tab="audit" type="button" aria-pressed="false">
+                <span>Histórico</span>
+              </button>
+              <button class="doke-btn doke-filter-chip" data-admin-tab="reports" type="button" aria-pressed="false">
+                <span>Denúncias</span><strong class="admin-panel__count" data-admin-stat="reports" hidden>0</strong>
+              </button>
+              <button class="doke-btn doke-filter-chip" data-admin-tab="support" type="button" aria-pressed="false">
+                <span>Chamados</span><strong class="admin-panel__count" data-admin-stat="support" hidden>0</strong>
+              </button>
+              <button class="doke-btn doke-filter-chip" data-admin-tab="demand" type="button" aria-pressed="false">
+                <span>Procuras</span>
+              </button>
+              <button class="doke-btn doke-filter-chip" data-admin-tab="news" type="button" aria-pressed="false" hidden><span>Novidades</span></button>
+              <button class="doke-btn doke-filter-chip" data-admin-tab="certificates" type="button" aria-pressed="false" hidden><span>Certificados</span></button>
+            </div>
+              <div class="admin-main">
+                  <section class="admin-panel admin-panel--service-reviews" aria-labelledby="admin-service-reviews-title" data-admin-list="services">
                     <div class="admin-panel__header">
                       <div>
-                        <span class="admin-panel__eyebrow">Qualidade do catálogo</span>
-                        <div class="admin-panel__title-row"><h2 class="admin-panel__title" id="admin-service-reviews-title">Anúncios aguardando análise</h2><strong class="admin-panel__count" data-admin-stat="service-reviews">0</strong></div>
-                        <p class="admin-panel__copy">Compare a nova versão, aprove o conteúdo ou explique quais ajustes o profissional deve fazer.</p>
+                        <div class="admin-panel__title-row"><h2 class="admin-panel__title" id="admin-service-reviews-title">Anúncios aguardando análise</h2></div>
                       </div>
                     </div>
-                    <div class="admin-service-review-list" data-admin-service-reviews aria-live="polite"></div>
+                    <div class="admin-service-review-list" data-admin-service-reviews aria-live="polite">
+                      <div data-admin-service-review-loading role="status">
+                        <span class="admin-hydration__status">Carregando anúncios em análise</span>
+                        <div class="admin-hydration__panel" aria-hidden="true">
+                          <span class="doke-skeleton-line"></span>
+                          <span class="doke-skeleton-line"></span>
+                          <span class="doke-skeleton-line"></span>
+                        </div>
+                      </div>
+                    </div>
                   </section>
 
-                  <section class="admin-panel" aria-labelledby="admin-verifications-title">
+                  <section class="admin-panel" aria-labelledby="admin-verifications-title" data-admin-list="verifications">
                     <div class="admin-panel__header">
                       <div>
-                        <span class="admin-panel__eyebrow">Identidade profissional</span>
                         <h2 class="admin-panel__title" id="admin-verifications-title">Verificações pendentes</h2>
-                        <p class="admin-panel__copy">Analise somente registros enviados. Aprovar ativa o perfil e o papel profissional; rejeitar exige motivo.</p>
                       </div>
                     </div>
                     <div class="admin-list" data-admin-verifications></div>
                   </section>
 
-                  <section class="admin-panel" aria-labelledby="admin-disputes-title">
+                  <section class="admin-panel" aria-labelledby="admin-disputes-title" data-admin-list="disputes">
                     <div class="admin-panel__header">
                       <div>
-                        <span class="admin-panel__eyebrow">Contestações</span>
-                        <h2 class="admin-panel__title" id="admin-disputes-title">Fila de análise</h2>
-                        <p class="admin-panel__copy">Priorize casos que aguardam resposta ou decisão administrativa.</p>
+                        <h2 class="admin-panel__title" id="admin-disputes-title">Contestações</h2>
                       </div>
                     </div>
                     <div class="admin-list" data-admin-disputes></div>
                   </section>
 
-                  <section class="admin-panel" aria-labelledby="admin-payments-title">
+                  <section class="admin-panel" aria-labelledby="admin-payments-title" data-admin-list="payments">
                     <div class="admin-panel__header">
                       <div>
-                        <span class="admin-panel__eyebrow">Pagamentos e recebíveis</span>
-                        <h2 class="admin-panel__title" id="admin-payments-title">Mapa financeiro</h2>
-                        <p class="admin-panel__copy">Estados financeiros derivados do repositório da carteira.</p>
+                        <h2 class="admin-panel__title" id="admin-payments-title">Dinheiro</h2>
                       </div>
                     </div>
                     <div class="admin-table-wrap">
                       <table class="admin-table">
-                        <thead><tr><th>Movimentação</th><th>Valor</th><th>Status</th><th>Vínculos</th><th>Ação</th></tr></thead>
+                        <thead><tr><th>Movimentação</th><th>Valor</th><th>Situação</th><th>Ligado a</th><th>Ação</th></tr></thead>
                         <tbody data-admin-payments></tbody>
                       </table>
                     </div>
                   </section>
-                </div>
-
-                <aside class="admin-side" aria-label="Operação administrativa complementar">
-                  <section class="admin-panel" aria-labelledby="admin-withdraws-title">
+                  <section class="admin-panel" aria-labelledby="admin-withdraws-title" data-admin-list="payments">
                     <div class="admin-panel__header">
                       <div>
-                        <span class="admin-panel__eyebrow">Saques</span>
-                        <div class="admin-panel__title-row"><h2 class="admin-panel__title" id="admin-withdraws-title">Pendentes</h2><strong class="admin-panel__count" data-admin-stat="withdraws">0</strong></div>
-                        <p class="admin-panel__copy">Aprove ou recuse saques mock com registro de auditoria.</p>
+                        <div class="admin-panel__title-row"><h2 class="admin-panel__title" id="admin-withdraws-title">Saques pendentes</h2></div>
                       </div>
                     </div>
                     <div class="admin-list" data-admin-withdraws></div>
                   </section>
 
-                  <section class="admin-panel" aria-labelledby="admin-audit-title">
+                  <section class="admin-panel" aria-labelledby="admin-reports-title" data-admin-list="reports">
                     <div class="admin-panel__header">
                       <div>
-                        <span class="admin-panel__eyebrow">Auditoria</span>
-                        <h2 class="admin-panel__title" id="admin-audit-title">Eventos recentes</h2>
-                        <p class="admin-panel__copy">Rastro operacional de moderação de anúncios, notificações e decisões financeiras.</p>
+                        <h2 class="admin-panel__title" id="admin-reports-title">Publicações denunciadas</h2>
+                      </div>
+                    </div>
+                    <div class="admin-list" data-admin-reports aria-live="polite"></div>
+                  </section>
+
+                  <section class="admin-panel" aria-labelledby="admin-demand-title" data-admin-list="demand">
+                    <div class="admin-panel__header">
+                      <div>
+                        <h2 class="admin-panel__title" id="admin-demand-title">Procuraram e não acharam</h2>
+                      </div>
+                    </div>
+                    <div class="admin-list" data-admin-demand aria-live="polite"></div>
+                  </section>
+
+                  <section class="admin-panel" aria-labelledby="admin-support-title" data-admin-list="support">
+                    <div class="admin-panel__header">
+                      <div>
+                        <h2 class="admin-panel__title" id="admin-support-title">Chamados de suporte</h2>
+                      </div>
+                    </div>
+                    <div class="admin-list" data-admin-support aria-live="polite"></div>
+                  </section>
+
+                  <section class="admin-panel" aria-labelledby="admin-news-title" data-admin-list="news">
+                    <div class="admin-panel__header">
+                      <div>
+                        <h2 class="admin-panel__title" id="admin-news-title">Novidades</h2>
+                      </div>
+                      <button class="doke-btn doke-btn--sm doke-btn--primary" type="button" data-admin-news-create hidden>Nova novidade</button>
+                    </div>
+                    <div class="admin-list" data-admin-news></div>
+                  </section>
+                  <section class="admin-panel" aria-labelledby="admin-certificates-title" data-admin-list="certificates">
+                    <div class="admin-panel__header">
+                      <h2 class="admin-panel__title" id="admin-certificates-title">Certificados para conferir</h2>
+                    </div>
+                    <div class="admin-list" data-admin-certificates></div>
+                  </section>
+
+                  <section class="admin-panel" aria-labelledby="admin-audit-title" data-admin-list="audit">
+                    <div class="admin-panel__header">
+                      <div>
+                        <h2 class="admin-panel__title" id="admin-audit-title">O que foi feito</h2><p class="admin-panel__copy">Registro de moderação de anúncios, avisos e pagamentos.</p>
                       </div>
                     </div>
                     <div class="admin-list" data-admin-audit></div>
                   </section>
-                </aside>
-              </div>
+                </div>
             </div>
           </section>
         </div>
@@ -229,11 +237,10 @@
 
   <div class="admin-withdraw-modal doke-overlay doke-overlay--modal" data-admin-withdraw-modal hidden aria-hidden="true">
     <div class="admin-withdraw-modal__backdrop doke-overlay__backdrop" data-admin-withdraw-close aria-hidden="true"></div>
-    <section class="admin-withdraw-modal__surface doke-overlay__surface doke-modal-surface doke-modal-surface--form" role="dialog" aria-modal="true" aria-labelledby="admin-withdraw-modal-title">
+    <section class="admin-withdraw-modal__surface doke-overlay__surface doke-modal-surface doke-modal-surface--compact" role="dialog" aria-modal="true" aria-labelledby="admin-withdraw-modal-title">
       <header class="doke-overlay__header doke-modal-header">
-        <span class="doke-modal-eyebrow">Ação mock de suporte</span>
-        <h2 class="doke-modal-title" id="admin-withdraw-modal-title" data-admin-withdraw-modal-title>Aprovar saque</h2>
-        <p class="doke-modal-description" data-admin-withdraw-modal-copy>Confirme a decisão administrativa mock para atualizar carteira, notificação, comprovante e auditoria.</p>
+        <h2 class="doke-overlay__title doke-modal-title" id="admin-withdraw-modal-title" data-admin-withdraw-modal-title>Aprovar saque</h2>
+        <p class="doke-modal-description" data-admin-withdraw-modal-copy>Modo de teste: nenhum dinheiro é movimentado.</p>
         <button class="admin-withdraw-modal__close doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-admin-withdraw-close aria-label="Fechar">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>
         </button>
@@ -250,11 +257,22 @@
   </div>
 
 
+  <dialog class="doke-system-dialog" data-admin-dispute-context aria-labelledby="admin-dispute-context-title">
+    <div class="doke-system-dialog__surface doke-system-dialog__surface--wide doke-system-dialog__surface--scrollable">
+      <header class="doke-system-dialog__header">
+        <h2 class="doke-system-dialog__title" id="admin-dispute-context-title"></h2>
+      </header>
+      <div class="doke-system-dialog__body" data-admin-dispute-context-content aria-live="polite"></div>
+      <form method="dialog" class="doke-system-dialog__actions">
+        <button class="doke-btn doke-btn--tonal" type="submit">Fechar</button>
+      </form>
+    </div>
+  </dialog>
+
   <dialog class="doke-native-overlay admin-verification-review" data-admin-verification-review aria-labelledby="admin-verification-review-title">
     <section class="doke-modal-surface admin-verification-review__surface">
       <header class="doke-modal-header admin-verification-review__header">
         <div>
-          <span class="doke-modal-eyebrow">Análise de identidade</span>
           <h2 class="doke-modal-title" id="admin-verification-review-title" data-admin-verification-review-title>Detalhes da verificação</h2>
           <p class="doke-modal-description" data-admin-verification-review-description>Confira os dados e documentos antes de tomar uma decisão.</p>
         </div>
@@ -274,25 +292,19 @@
   </dialog>
 
 
-  <dialog class="doke-native-overlay admin-verification-dialog" data-admin-verification-dialog aria-labelledby="admin-verification-dialog-title">
-    <section class="doke-modal-surface doke-modal-surface--form">
-      <header class="doke-modal-header">
-        <span class="doke-modal-eyebrow">Revisão documental</span>
-        <h2 class="doke-modal-title" id="admin-verification-dialog-title">Rejeitar verificação</h2>
-        <p class="doke-modal-description">Explique claramente o que precisa ser corrigido. O usuário verá este motivo no próprio perfil.</p>
-        <button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-admin-verification-dialog-close aria-label="Fechar">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>
-        </button>
+  <dialog class="doke-system-dialog" data-admin-verification-dialog aria-labelledby="admin-verification-dialog-title">
+    <div class="doke-system-dialog__surface">
+      <header class="doke-system-dialog__header">
+        <h2 class="doke-system-dialog__title" id="admin-verification-dialog-title">Rejeitar verificação</h2>
+        <button class="doke-close-button doke-icon-btn doke-icon-btn--flat" type="button" data-admin-verification-dialog-close aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg></button>
       </header>
-      <div class="doke-modal-body">
-        <label class="doke-label" for="admin-verification-reason">Motivo da rejeição</label>
-        <textarea class="doke-textarea" id="admin-verification-reason" data-admin-verification-reason rows="5" minlength="10" maxlength="500" placeholder="Ex.: o documento está ilegível. Envie uma nova imagem com todos os dados visíveis."></textarea>
-      </div>
-      <footer class="doke-modal-actions">
-        <button class="doke-btn doke-btn--ghost" type="button" data-admin-verification-dialog-close>Cancelar</button>
-        <button class="doke-btn doke-btn--danger" type="button" data-admin-verification-reject-confirm>Confirmar rejeição</button>
+      <p class="doke-system-dialog__message">A pessoa verá o motivo no próprio perfil.</p>
+      <label class="doke-system-dialog__field doke-field doke-modal-field"><span>O que precisa ser corrigido</span><textarea class="doke-textarea" id="admin-verification-reason" data-admin-verification-reason rows="4" minlength="10" maxlength="500" placeholder="Ex.: o documento está ilegível."></textarea></label>
+      <footer class="doke-system-dialog__actions">
+        <button class="doke-btn doke-btn--tonal" type="button" data-admin-verification-dialog-close>Cancelar</button>
+        <button class="doke-btn doke-btn--danger" type="button" data-admin-verification-reject-confirm>Rejeitar</button>
       </footer>
-    </section>
+    </div>
   </dialog>
 
   <div class="admin-toast" data-admin-toast hidden></div>
@@ -301,43 +313,58 @@
   <script defer src="assets/js/core/experience-runtime.js?v=20260712-admin-experience-v1"></script>
   <script defer src="assets/js/services/repository-boundary.js?v=20260703-orders-api-provider-v1"></script>
   <script defer src="assets/js/services/mock-repository-provider.js?v=20260703-orders-api-provider-v1"></script>
-  <script defer src="assets/js/services/api-repository-provider.js?v=20260703-orders-api-provider-v1"></script>
+  <script defer src="assets/js/services/api-repository-provider.js?v=20261213-remover-v2"></script>
   <script defer src="assets/js/core/feature-flags.js?v=20260501-stage32-runtime-flags"></script>
   <script defer src="assets/js/core/rollout-guard.js?v=20260501-stage32-runtime-flags"></script>
-  <script defer src="assets/js/core/navigation-registry.js?v=20260703-admin-panel-v1"></script>
-  <script defer src="assets/js/core/navigation-lifecycle.js?v=20260713-navigation-lifecycle-v1"></script>
+  <script defer src="assets/js/core/navigation-registry.js?v=20261220-menu-v1"></script>
+  <script defer src="assets/js/core/navigation-lifecycle.js?v=20261215-admin-workspace-v1"></script>
   <script defer src="assets/js/core/app-state.js?v=20260501-auth-session-v1"></script>
   <script defer src="assets/js/core/permissions.js?v=20260501-auth-session-v1"></script>
-  <script defer src="assets/js/core/session.js?v=20260501-auth-session-v1"></script>
-  <script defer src="assets/js/services/auth-service.js?v=20260622-auth-surface-ready-v1"></script>
+  <script defer src="assets/js/core/session.js?v=20261224-sessao-v1"></script>
+  <script defer src="assets/js/services/auth-service.js?v=20261225-textos-v1"></script>
+  <script defer src="assets/js/core/page-bootstrap.js?v=20261225-padrao-v5"></script>
   <script defer src="assets/js/services/admin-access-service.js?v=20260714-admin-lifecycle-v1"></script>
-  <script defer src="assets/js/core/app.js?v=20260719-notification-live-sync-v1"></script>
-  <script defer src="assets/js/components/operational-event-toast.js?v=20260702-sidebar-quick-alert-flow-v1"></script>
-  <script defer src="assets/js/core/stable-shell-router.js?v=20260721-profile-atomic-route-v1"></script>
+  <script defer src="assets/js/core/app.js?v=20261228-match-v5"></script>
+  <script defer src="assets/js/components/operational-event-toast.js?v=20261223-avisos-v2"></script>
+  <script defer src="assets/js/core/stable-shell-router.js?v=20261224-perfil-v1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-<script src="assets/js/core/supabase-config.js?v=20260719-singleton-client-v1" defer></script>
-<script defer src="assets/js/repositories/service-moderation-repository.js?v=20260720-moderation-audit-v1"></script>
-<script defer src="assets/js/repositories/orders-repository.js?v=20260719-singleton-client-v1"></script>
-  <script defer src="assets/js/repositories/messages-repository.js?v=20260719-singleton-client-v1"></script>
-  <script defer src="assets/js/repositories/notifications-repository.js?v=20260719-live-sync-poll-v1"></script>
-  <script defer src="assets/js/repositories/wallet-repository.js?v=20260703-admin-withdraw-v1"></script>
-  <script src="assets/js/repositories/finance-repository.js?v=20260719-singleton-client-v1" defer></script>
-  <script defer src="assets/js/repositories/users-repository.js?v=20260717-professional-activation-v2"></script>
-  <script defer src="assets/js/repositories/professional-profiles-repository.js?v=20260713-admin-verification-v1"></script>
-  <script defer src="assets/js/repositories/professional-verification-evidence-repository.js?v=20260713-evidence-v1"></script>
-  <script defer src="assets/js/repositories/professional-identity-verifications-repository.js?v=20260713-admin-verification-v1"></script>
-  <script defer src="assets/js/services/professional-identity-verification-service.js?v=20260719-admin-queue-rpc-v1"></script>
-  <script defer src="assets/js/services/wallet-service.js?v=20260718-finance-supabase-v1"></script>
-  <script defer src="assets/js/services/notification-service.js?v=20260501-stage31-domain-services"></script>
+<script src="assets/js/core/supabase-config.js?v=20261224-visto-v2" defer></script>
+<script defer src="assets/js/repositories/service-moderation-repository.js?v=20261224-textos-v1"></script>
+<script defer src="assets/js/repositories/orders-repository.js?v=20261224-textos-v1"></script>
+  <script defer src="assets/js/repositories/messages-repository.js?v=20261224-textos-v1"></script>
+  <script src="assets/js/core/notification-event.js?v=20260808-ux-notif-002-v1" defer></script>
+  <script defer src="assets/js/repositories/notifications-repository.js?v=20261224-avisos-v1"></script>
+  <script defer src="assets/js/repositories/wallet-repository.js?v=20261224-textos-v1"></script>
+  <script src="assets/js/repositories/finance-repository.js?v=20261224-textos-v1" defer></script>
+  <script defer src="assets/js/repositories/users-repository.js?v=20261220-home-v1"></script>
+  <script defer src="assets/js/repositories/professional-profiles-repository.js?v=20261224-textos-v1"></script>
+  <script defer src="assets/js/repositories/professional-verification-evidence-repository.js?v=20261224-textos-v1"></script>
+  <script defer src="assets/js/repositories/professional-identity-verifications-repository.js?v=20261224-textos-v1"></script>
+  <script defer src="assets/js/services/professional-identity-verification-service.js?v=20261224-textos-v1"></script>
+  <script defer src="assets/js/services/wallet-service.js?v=20261224-textos-v1"></script>
+  <script defer src="assets/js/services/notification-service.js?v=20261214-marca-v2"></script>
   <script defer src="assets/js/pages/admin-experience.js?v=20260714-admin-lifecycle-v1"></script>
-  <script defer src="assets/js/pages/admin-service-moderation.js?v=20260720-review-page-v1"></script>
-  <script defer src="assets/js/pages/admin.js?v=20260720-moderation-audit-v1"></script>
+  <script defer src="assets/js/renderers/service-review-presentation.js?v=20261215-primeira-publicacao-v1"></script>
+  <script defer src="assets/js/pages/admin-service-moderation.js?v=20261215-primeira-publicacao-v1"></script>
+  <script defer src="assets/js/ui/admin-view-tabs.js?v=20261219-abas-v1"></script>
+  <script defer src="assets/js/ui/system-dialog.js?v=20261225-entrar-v3"></script>
+  <script defer src="assets/js/pages/admin-publication-reports.js?v=20261219-abas-v1"></script>
+  <script defer src="assets/js/pages/admin-search-demand.js?v=20261225-procuras-v1"></script>
+  <script src="assets/js/components/support-tickets.js?v=20261222-atendimento-v2" defer></script>
+  <script src="assets/js/pages/admin-support-tickets.js?v=20261219-aviso-v1" defer></script>
+  <script src="assets/js/components/doke-lite-select.js?v=20261219-avisos-v2" defer></script>
+  <script src="assets/js/components/platform-news.js?v=20261219-novidades-v1" defer></script>
+  <script src="assets/js/pages/admin-news.js?v=20261225-padrao-v3" defer></script>
+  <script src="assets/js/components/media-lightbox.js?v=20261225-entrar-v3" defer></script>
+  <script src="assets/js/pages/admin-certificates.js?v=20261225-padrao-v3" defer></script>
+  <script defer src="assets/js/components/review-dialog.js?v=20261223-avaliacao-v1"></script>
+  <script defer src="assets/js/pages/admin.js?v=20261223-avaliacao-v1"></script>
   <script defer src="assets/js/ui/responsive-interaction-guard.js?v=20260428-architecture"></script>
-  <script defer src="assets/js/ui/mobile-drawer-standard.js?v=20260701-drawer-detail-contract-v1"></script>
+  <script defer src="assets/js/ui/mobile-drawer-standard.js?v=20261224-menu-nome-v1"></script>
   <script defer src="assets/js/ui/mobile-interaction-standard.js?v=20260428-v1"></script>
   <script defer src="assets/js/ui/mobile-overlay-system.js?v=20260428-v1"></script>
-  <script defer src="assets/js/components/mobile-app-shell.js?v=20260701-navigation-registry-v1"></script>
-  <script defer src="assets/js/core/ipad-safari-scroll-guard.js?v=20260602-v1"></script>
+  <script defer src="assets/js/components/mobile-app-shell.js?v=20261225-visitante-v1"></script>
+  <script defer src="assets/js/core/ipad-safari-scroll-guard.js?v=20261223-conversa-v1"></script>
   <script defer src="assets/js/core/document-preloader.js?v=20260712-global-document-boot-v1"></script>
 </body>
 </html>

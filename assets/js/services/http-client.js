@@ -1,4 +1,4 @@
-import { appConfig } from '../config/app-config.js';
+import { appConfig } from '../config/app-config.js?v=20261214-marca-v2';
 
 export function createHttpClient({ baseUrl = appConfig.apiBaseUrl, fetcher = window.fetch, timeoutMs = appConfig.requestTimeoutMs } = {}) {
   async function request(path, options = {}) {

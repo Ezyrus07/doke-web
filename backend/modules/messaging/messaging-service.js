@@ -1,12 +1,32 @@
 'use strict';
 
-const CONVERSATION_SELECT = 'id,order_id,client_id,professional_id,status,last_message_at,created_at,messages(id,conversation_id,sender_id,body,status,created_at)';
+const CONVERSATION_SELECT = 'id,order_id,client_id,professional_id,status,last_message_at,created_at,messages(id,conversation_id,sender_id,body,status,created_at,attachments,message_type,metadata)';
 const CONVERSATION_BASE_SELECT = 'id,order_id,client_id,professional_id,status,last_message_at,created_at';
-const MESSAGE_SELECT = 'id,conversation_id,sender_id,body,status,created_at';
+const MESSAGE_SELECT = 'id,conversation_id,sender_id,body,status,created_at,attachments,message_type';
 const ORDER_SELECT = 'id,client_id,professional_id,status,title,description,created_at,updated_at';
 
 const PUBLIC_CONVERSATION_STATUSES = Object.freeze(['active', 'archived', 'blocked']);
 const PUBLIC_MESSAGE_STATUSES = Object.freeze(['sent', 'delivered', 'read', 'removed']);
+const OPERATIONAL_MESSAGE_TYPES = new Set([
+  'dispute_decision', 'completion_contest', 'completion_contest_response',
+  'completion_contest_closed', 'completion_request', 'extra_charge'
+]);
+const ATTACHMENT_BUCKET = 'transaction-attachments';
+const ATTACHMENT_MAX_BYTES = 10 * 1024 * 1024;
+const ATTACHMENT_MAX_PER_MESSAGE = 4;
+const ATTACHMENT_TYPE_BY_EXTENSION = Object.freeze({
+  jpg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+  gif: 'image/gif',
+  pdf: 'application/pdf',
+  webm: 'audio/webm',
+  m4a: 'audio/mp4',
+  ogg: 'audio/ogg',
+  mp3: 'audio/mpeg'
+});
+const ATTACHMENT_AUDIO_MAX_SECONDS = 600;
+const CONVERSATION_ELIGIBLE_ORDER_STATUSES = Object.freeze(['accepted', 'quoted', 'in_progress', 'completed']);
 
 function isInternal(actor) {
   const role = String(actor && actor.role || '').toLowerCase();
@@ -42,6 +62,9 @@ function normalizeConversation(row) {
     .map((message) => normalizeMessage(message, source))
     .sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
   const lastMessage = normalizedMessages[normalizedMessages.length - 1] || null;
+  const createdAt = source.created_at || source.createdAt || '';
+  const lastMessageAt = [source.last_message_at || source.lastMessageAt, lastMessage?.createdAt]
+    .filter(Boolean).sort((a, b) => Date.parse(b) - Date.parse(a))[0] || '';
 
   return Object.freeze({
     id: source.id || '',
@@ -54,27 +77,56 @@ function normalizeConversation(row) {
     unread: 0,
     unreadCount: 0,
     lastMessage: lastMessage ? lastMessage.text || lastMessage.body : '',
-    lastMessageAt: source.last_message_at || source.lastMessageAt || lastMessage && lastMessage.createdAt || '',
-    updatedAt: source.last_message_at || source.updatedAt || source.created_at || source.createdAt || '',
-    createdAt: source.created_at || source.createdAt || '',
+    lastMessageAt,
+    updatedAt: lastMessageAt || createdAt,
+    createdAt,
     messages: normalizedMessages
   });
 }
 
 function normalizeMessage(row, conversation) {
   const source = row || {};
+  const removed = source.status === 'removed';
+  // Só referência ao arquivo guardado: qualquer outro campo (como um link pronto) é descartado.
+  const attachments = removed || !Array.isArray(source.attachments) ? [] : source.attachments
+    .filter((item) => item && typeof item === 'object' && typeof item.path === 'string' && item.path)
+    .slice(0, ATTACHMENT_MAX_PER_MESSAGE)
+    .map((item) => {
+      const safe = {
+        bucket: ATTACHMENT_BUCKET,
+        path: item.path,
+        name: sanitizeAttachmentName(item.name, 'anexo'),
+        type: String(item.type || ''),
+        size: Number(item.size) || 0
+      };
+      const duration = sanitizeAudioDuration(item.duration);
+      if (duration) safe.duration = duration;
+      return safe;
+    });
+  const derivedType = attachments.length
+    ? (attachments.every((item) => String(item && item.type || '').startsWith('image/')) ? 'image'
+      : attachments.every((item) => String(item && item.type || '').startsWith('audio/')) ? 'audio' : 'attachment')
+    : 'text';
   const conversationId = source.conversation_id || source.conversationId || conversation && (conversation.id || conversation.conversation_id) || '';
+  const operationalType = !removed && OPERATIONAL_MESSAGE_TYPES.has(source.message_type)
+    ? source.message_type : '';
+  // The proposal rejection command is the writer of budgetId on text messages.
+  // The database reserves metadata for server writes.
+  const proposalRejected = !removed && source.message_type === 'text'
+    && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(source.metadata?.budgetId || '');
   return Object.freeze({
     id: source.id || '',
     conversationId,
     senderId: source.sender_id || source.senderId || '',
     body: source.body || source.text || '',
     text: source.text || source.body || '',
-    type: source.type || 'text',
+    type: operationalType || (proposalRejected ? 'proposal_rejected' : source.type || derivedType),
+    ...(proposalRejected ? { rejectedBudgetId: source.metadata.budgetId } : {}),
+    ...(operationalType === 'dispute_decision' ? { resolution: String(source.metadata?.resolution || '') } : {}),
     status: source.status || 'sent',
     read: source.status === 'read' || source.read === true,
     createdAt: source.created_at || source.createdAt || '',
-    attachments: Array.isArray(source.attachments) ? source.attachments : []
+    attachments
   });
 }
 
@@ -101,7 +153,9 @@ async function listConversations(context, actor) {
   const response = await query;
   if (response && response.error) throw response.error;
   const rows = Array.isArray(response && response.data) ? response.data : [];
-  return { conversations: rows.map(normalizeConversation), count: rows.length };
+  const conversations = rows.map(normalizeConversation).sort((a, b) =>
+    (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0) || a.id.localeCompare(b.id));
+  return { conversations, count: rows.length };
 }
 
 async function getConversation(context, actor, conversationId) {
@@ -118,6 +172,12 @@ async function createConversationForOrder(context, actor, orderId) {
   assertOrderAccess(order, safeActor);
 
   if (!order.professional_id) throw badRequest('Order must have an assigned professional before creating a conversation.');
+  const pendingAcceptance = order.status === 'requested';
+  if (!pendingAcceptance && !CONVERSATION_ELIGIBLE_ORDER_STATUSES.includes(String(order.status || '').trim().toLowerCase())) {
+    const error = conflict('Conversation becomes available after the professional accepts the order.');
+    error.code = 'DOKE_CONVERSATION_ORDER_NOT_ACCEPTED';
+    throw error;
+  }
 
   const existing = await readConversationByOrderId(supabase, order.id).catch(() => null);
   if (existing) return { conversation: normalizeConversation(existing), status: 'existing' };
@@ -136,11 +196,15 @@ async function createConversationForOrder(context, actor, orderId) {
     .insert(payload)
     .select(CONVERSATION_SELECT)
     .maybeSingle();
+  if (response && response.error && response.error.code === '23505') {
+    const concurrent = await readConversationByOrderId(supabase, order.id);
+    if (concurrent) return { conversation: normalizeConversation(concurrent), status: 'existing' };
+  }
   if (response && response.error) throw response.error;
   const conversation = response && response.data;
 
   const initialMessage = sanitizeText(context.body && (context.body.message || context.body.initialMessage || context.body.body || context.body.text), 1200);
-  if (initialMessage) {
+  if (initialMessage && !pendingAcceptance) {
     await insertMessage(supabase, conversation.id, safeActor.id, initialMessage, 'sent').catch(() => null);
   }
 
@@ -189,11 +253,21 @@ async function sendMessage(context, actor, conversationId) {
   const conversation = await readConversationRow(supabase, conversationId);
   assertConversationAccess(conversation, safeActor);
 
+  if (conversation.order_id) {
+    const order = await readOrderRow(supabase, conversation.order_id);
+    if (order.status === 'requested') {
+      const error = conflict('A conversa será liberada quando o profissional aceitar o pedido.');
+      error.code = 'DOKE_CONVERSATION_ORDER_NOT_ACCEPTED';
+      throw error;
+    }
+  }
+
   const body = context.body || {};
   const text = sanitizeText(body.body || body.text || body.message, 4000);
-  if (!text) throw badRequest('Message body is required.');
+  const attachments = await verifyMessageAttachments(supabase, conversation, safeActor, body.attachments);
+  if (!text && !attachments.length) throw badRequest('Message body is required.');
 
-  const message = await insertMessage(supabase, conversation.id, safeActor.id, text, 'sent');
+  const message = await insertMessage(supabase, conversation.id, safeActor.id, text, 'sent', attachments);
   await supabase
     .from('conversations')
     .update({ last_message_at: message.created_at || context.now || new Date().toISOString() })
@@ -206,6 +280,24 @@ async function sendMessage(context, actor, conversationId) {
   };
 }
 
+async function removeMessage(context, actor, conversationId) {
+  const safeActor = requireActor(actor);
+  const supabase = chooseMessagingSupabase(context, safeActor);
+  const conversation = await readConversationRow(supabase, conversationId);
+  assertConversationAccess(conversation, safeActor);
+  const messageId = sanitizeNullableUuid(context.body && (context.body.messageId || context.body.id));
+  if (!messageId) throw badRequest('Message id is required.');
+  const messageResponse = await supabase.from('messages').select(MESSAGE_SELECT).eq('id', messageId).eq('conversation_id', conversation.id).maybeSingle();
+  if (messageResponse && messageResponse.error) throw messageResponse.error;
+  const message = messageResponse && messageResponse.data;
+  if (!message) throw notFound('Message not found.');
+  if (!isInternal(safeActor) && message.sender_id !== safeActor.id) throw forbidden('Only the sender can remove this message.');
+  if (message.status === 'removed') return { ok: true, messageId, conversationId: conversation.id, status: 'removed', alreadyRemoved: true };
+  const response = await supabase.from('messages').update({ status: 'removed', body: '' }).eq('id', messageId).eq('conversation_id', conversation.id).select(MESSAGE_SELECT).maybeSingle();
+  if (response && response.error) throw response.error;
+  return { ok: true, message: normalizeMessage(response && response.data, conversation), messageId, conversationId: conversation.id, status: 'removed', alreadyRemoved: false };
+}
+
 async function markConversationRead(context, actor, conversationId) {
   const safeActor = requireActor(actor);
   const supabase = chooseMessagingSupabase(context, safeActor);
@@ -216,7 +308,8 @@ async function markConversationRead(context, actor, conversationId) {
     .from('messages')
     .update({ status: 'read' })
     .eq('conversation_id', conversation.id);
-  if (typeof query.neq === 'function') query = query.neq('sender_id', safeActor.id);
+  if (typeof query.neq !== 'function') throw unavailable('Messaging read filter is not available.');
+  query = query.neq('sender_id', safeActor.id).neq('status', 'removed');
   const response = await query;
   if (response && response.error) throw response.error;
 
@@ -264,20 +357,95 @@ async function readOrderRow(supabase, orderId) {
   return response.data;
 }
 
-async function insertMessage(supabase, conversationId, senderId, body, status) {
+async function insertMessage(supabase, conversationId, senderId, body, status, attachments) {
   const messageStatus = normalizeMessageStatus(status || 'sent');
+  const payload = {
+    conversation_id: conversationId,
+    sender_id: senderId,
+    body: sanitizeText(body, 4000),
+    status: messageStatus
+  };
+  if (Array.isArray(attachments) && attachments.length) payload.attachments = attachments;
   const response = await supabase
     .from('messages')
-    .insert({
-      conversation_id: conversationId,
-      sender_id: senderId,
-      body: sanitizeText(body, 4000),
-      status: messageStatus
-    })
+    .insert(payload)
     .select(MESSAGE_SELECT)
     .maybeSingle();
   if (response && response.error) throw response.error;
   return response && response.data;
+}
+
+function sanitizeAudioDuration(value) {
+  const seconds = Math.round(Number(value));
+  return Number.isFinite(seconds) && seconds > 0 && seconds <= ATTACHMENT_AUDIO_MAX_SECONDS ? seconds : 0;
+}
+
+function sanitizeAttachmentName(value, fallback) {
+  const name = String(value || '')
+    .replace(/[\u0000-\u001f\u007f]/g, '')
+    .replace(/[\\/]/g, '_')
+    .trim()
+    .slice(0, 120);
+  return name || fallback;
+}
+
+// Anexos chegam como referência a um arquivo que o próprio remetente já enviou ao
+// armazenamento privado. O servidor só aceita o caminho esperado da conversa e do
+// remetente e confere no armazenamento o tipo e o tamanho reais; o que o navegador
+// declara não vale. Sem como conferir, a mensagem é recusada.
+async function verifyMessageAttachments(supabase, conversation, actor, rawAttachments) {
+  if (rawAttachments === undefined || rawAttachments === null) return [];
+  if (!Array.isArray(rawAttachments)) throw badRequest('Attachments must be a list.');
+  if (!rawAttachments.length) return [];
+  if (rawAttachments.length > ATTACHMENT_MAX_PER_MESSAGE) throw badRequest('Too many attachments in one message.');
+
+  const folder = 'conversations/' + conversation.id + '/' + actor.id;
+  const pathPattern = new RegExp('^' + folder + '/([0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\\.(jpg|png|webp|gif|pdf|webm|m4a|ogg|mp3)$', 'i');
+  const storage = supabase && supabase.storage && typeof supabase.storage.from === 'function'
+    ? supabase.storage.from(ATTACHMENT_BUCKET)
+    : null;
+  if (!storage || typeof storage.list !== 'function') {
+    const error = new Error('Attachment verification is unavailable.');
+    error.statusCode = 503;
+    error.code = 'DOKE_ATTACHMENT_VERIFICATION_UNAVAILABLE';
+    throw error;
+  }
+
+  const seen = new Set();
+  const verified = [];
+  const audioCount = rawAttachments.filter((raw) => /\.(webm|m4a|ogg|mp3)$/i.test(String(raw && raw.path || ''))).length;
+  if (audioCount && rawAttachments.length !== 1) throw badRequest('An audio message carries a single file.');
+  for (const raw of rawAttachments) {
+    const path = String(raw && raw.path || '');
+    const match = pathPattern.exec(path);
+    if (!match) throw badRequest('Attachment path is not allowed.');
+    if (seen.has(path)) throw badRequest('Attachment listed twice.');
+    seen.add(path);
+    const fileName = path.slice(folder.length + 1);
+    const expectedType = ATTACHMENT_TYPE_BY_EXTENSION[match[2].toLowerCase()];
+
+    const listing = await storage.list(folder, { limit: 100, search: fileName });
+    if (listing && listing.error) throw listing.error;
+    const object = (Array.isArray(listing && listing.data) ? listing.data : []).find((item) => item && item.name === fileName);
+    if (!object) throw badRequest('Attachment file was not found.');
+    const metadata = object.metadata || {};
+    const size = Number(metadata.size);
+    const mimetype = String(metadata.mimetype || '').toLowerCase();
+    if (!Number.isFinite(size) || size <= 0 || size > ATTACHMENT_MAX_BYTES) throw badRequest('Attachment size is not allowed.');
+    if (mimetype !== expectedType) throw badRequest('Attachment type is not allowed.');
+
+    const entry = {
+      bucket: ATTACHMENT_BUCKET,
+      path,
+      name: sanitizeAttachmentName(raw.name, 'anexo.' + match[2].toLowerCase()),
+      type: mimetype,
+      size
+    };
+    const duration = mimetype.startsWith('audio/') ? sanitizeAudioDuration(raw.duration) : 0;
+    if (duration) entry.duration = duration;
+    verified.push(entry);
+  }
+  return verified;
 }
 
 function assertConversationAccess(conversation, actor) {
@@ -354,6 +522,13 @@ function notFound(message) {
   return error;
 }
 
+function conflict(message) {
+  const error = new Error(message || 'Conflict.');
+  error.code = 'DOKE_CONFLICT';
+  error.status = 409;
+  return error;
+}
+
 function unavailable(message) {
   const error = new Error(message || 'Runtime dependency unavailable.');
   error.code = 'DOKE_RUNTIME_DEPENDENCY_UNAVAILABLE';
@@ -371,6 +546,7 @@ module.exports = Object.freeze({
   createConversationForOrder,
   updateConversationOrder,
   sendMessage,
+  removeMessage,
   markConversationRead,
   assertConversationAccess,
   assertOrderAccess

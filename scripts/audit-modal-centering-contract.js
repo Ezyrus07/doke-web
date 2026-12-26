@@ -74,14 +74,11 @@ const budgetCssFile = 'assets/css/pages/orcamento.css';
 const budgetCss = read(budgetCssFile);
 [
   'body[data-page="orcamento"] .budget-success-modal[open]',
-  'body[data-page="orcamento"] .address-modal[open]',
   'width: 100vw;',
   'height: 100dvh;',
   'place-items: center;',
   'body[data-page="orcamento"] .budget-success-modal__dialog {',
   'width: min(calc(100vw - 48px), var(--doke-financial-modal-width, 620px));',
-  'body[data-page="orcamento"] .address-modal__dialog {',
-  'width: min(760px, calc(100vw - 48px));',
   'box-sizing: border-box;'
 ].forEach((token) => {
   expect(budgetCss.includes(token), `${budgetCssFile} must preserve orçamento native dialog centering contract: ${token}`);

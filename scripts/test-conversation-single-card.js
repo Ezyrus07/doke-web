@@ -1,0 +1,166 @@
+'use strict';
+// Um cartão por pedido na conversa: cada fase, como cliente e como profissional, na página real.
+// Os dados simulam as linhas do banco; nada sai deste computador. SHOTS=<pasta> guarda as imagens.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { chromium } = require('playwright');
+const root = path.join(__dirname, '..');
+const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.woff2': 'font/woff2' };
+const id = (n) => `aaaaaaa${n}-1111-4111-8111-111111111111`;
+const CLIENT = id(1), PRO = id(2), ORDER = id(3), CONV = id(4);
+
+const at = (minute) => new Date(Date.UTC(2026, 11, 23, 15, minute)).toISOString();
+const msg = (n, from, type, body, metadata = {}) => ({ id: id(5).replace(/.$/, n), conversation_id: CONV, sender_id: from, message_type: type, body, status: 'sent', metadata, created_at: at(n * 5), read_at: at(59) });
+const hello = msg(1, CLIENT, 'text', 'Oi! Consegue vir na sexta?');
+const proposal = msg(2, PRO, 'text', 'Proposta enviada: R$ 260,00 (À vista).');
+const thanks = msg(3, CLIENT, 'text', 'Combinado, obrigada.');
+const done = msg(4, PRO, 'completion_request', 'Serviço concluído. Confira e aprove para liberar o pagamento.');
+const contest = msg(5, CLIENT, 'completion_contest', 'Contestação aberta: O serviço ficou incompleto.');
+const reply = msg(6, PRO, 'completion_contest_response', 'Voltei no sábado e terminei a parede.');
+const decided = msg(7, PRO, 'dispute_decision', 'Contestação encerrada.', { resolution: 'refund' });
+const extra = msg(4, PRO, 'extra_charge', 'Cobrança enviada: R$ 50,00.');
+const later = msg(8, CLIENT, 'text', 'Fico no aguardo.');
+const dispute = (status, response) => ({ id: id(6), order_id: ORDER, client_id: CLIENT, professional_id: PRO, status, reason: 'O serviço ficou incompleto', description: 'Faltou pintar uma parede.', professional_response: response || null, metadata: {}, created_at: at(25), updated_at: at(30) });
+const pay = (status) => ({ id: id(7), order_id: ORDER, client_id: CLIENT, professional_id: PRO, amount: 260, gross_amount: 260, amount_cents: 26000, gross_amount_cents: 26000, status, created_at: at(12), updated_at: at(12) });
+const completion = (status) => ({ id: id(8), order_id: ORDER, message_id: done.id, status, evidence_path: null });
+
+const PHASES = {
+  proposta: { status: 'quoted', messages: [hello, proposal, later] },
+  pago: { status: 'in_progress', messages: [hello, proposal, thanks], payments: [pay('held')] },
+  cobranca: { status: 'in_progress', messages: [hello, proposal, thanks, extra], payments: [pay('held')], charges: [{ id: extra.id, order_id: ORDER, amount_cents: 5000, description: 'Material extra', installments: 1, status: 'sent' }] },
+  concluido: { status: 'in_progress', messages: [hello, proposal, thanks, done, later], payments: [pay('held')], completions: [completion('requested')] },
+  contestado: { status: 'disputed', messages: [hello, proposal, thanks, done, contest], payments: [pay('held')], completions: [completion('contested')], disputes: [dispute('open')] },
+  respondido: { status: 'disputed', messages: [hello, proposal, thanks, done, contest, reply], payments: [pay('held')], completions: [completion('contested')], disputes: [dispute('under_review', reply.body)] },
+  devolvido: { status: 'cancelled', messages: [hello, proposal, thanks, done, contest, reply, decided], payments: [pay('refunded')], completions: [completion('contested')], disputes: [dispute('refunded', reply.body)] },
+  aprovado: { status: 'completed', messages: [hello, proposal, thanks, done], payments: [pay('released')], completions: [completion('approved')] }
+};
+
+const fake = ({ me, tables }) => {
+  localStorage.setItem('doke.auth.session.v1', JSON.stringify({ user: { id: me.id, name: me.name, role: me.role }, token: 'x', expiresAt: Date.now() + 9e9 }));
+  const user = { id: me.id, email: 'x@exemplo.test', app_metadata: { role: me.role }, user_metadata: { name: me.name }, created_at: '2026-01-01' };
+  const session = { access_token: 'x.y.z', refresh_token: 'r', token_type: 'bearer', expires_in: 36000, expires_at: Math.floor(Date.now() / 1000) + 36000, user };
+  const query = (name) => {
+    let rows = (tables[name] || []).slice(); let one = false;
+    const proxy = new Proxy({}, { get: (_t, key) => {
+      if (key === 'then') return (ok, no) => Promise.resolve({ data: one ? rows[0] || null : JSON.parse(JSON.stringify(rows)), error: null, count: rows.length }).then(ok, no);
+      return (column, value) => {
+        if (key === 'eq' && rows.length && column in rows[0]) rows = rows.filter((row) => String(row[column]) === String(value));
+        if (key === 'in' && rows.length && column in rows[0]) rows = rows.filter((row) => value.includes(row[column]));
+        if (key === 'single' || key === 'maybeSingle') one = true;
+        return proxy;
+      };
+    } });
+    return proxy;
+  };
+  const channel = { on: () => channel, subscribe: () => channel, unsubscribe() {}, track() {}, send() {} };
+  const client = {
+    auth: { getSession: async () => ({ data: { session }, error: null }), getUser: async () => ({ data: { user }, error: null }), refreshSession: async () => ({ data: { session, user }, error: null }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) },
+    from: query, rpc: () => query('_'), channel: () => channel, removeChannel() {}, functions: { invoke: async () => ({ data: null, error: null }) },
+    storage: { from: () => ({ createSignedUrl: async () => ({ data: null, error: null }) }) }
+  };
+  window.supabase = { createClient: () => client };
+
+};
+
+(async () => {
+  const server = http.createServer((request, response) => {
+    const file = path.join(root, decodeURIComponent(request.url.split('?')[0]));
+    if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { response.writeHead(404); response.end(); return; }
+    response.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
+    fs.createReadStream(file).pipe(response);
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const browser = await chromium.launch();
+  const only = process.env.ONLY;
+  const results = {};
+  const open = async (phase, role) => {
+    const data = PHASES[phase];
+    const client = role === 'client';
+    const order = { id: ORDER, external_id: ORDER, client_id: CLIENT, professional_id: PRO, title: 'Pintura de residências', description: 'Pintar a sala.', status: data.status, city: 'Salvador', state: 'BA', created_at: at(0), updated_at: at(1), metadata: { clientName: 'Ana', professionalName: 'Carlos' } };
+    const budget = { id: id(9), order_id: ORDER, professional_id: PRO, amount_cents: 26000, currency: 'BRL', status: data.status === 'quoted' ? 'sent' : 'accepted', created_at: at(10) };
+    const tables = {
+      orders: [order], budgets: [budget], messages: data.messages, payments: data.payments || [], order_completions: data.completions || [], order_charges: data.charges || [], payment_disputes: data.disputes || [],
+      conversations: [{ id: CONV, external_id: CONV, order_id: ORDER, client_id: CLIENT, professional_id: PRO, status: 'active', metadata: {}, created_at: at(0), last_message_at: at(40), linked_order: { ...order, budgets: [budget] } }],
+      user_profiles: [{ user_id: CLIENT, username: 'ana' }, { user_id: PRO, username: 'carlos' }],
+      users: [{ id: client ? CLIENT : PRO, name: client ? 'Ana' : 'Carlos', role, status: 'active', account_status: 'active' }]
+    };
+    const context = await browser.newContext({ viewport: { width: Number(process.env.WIDTH) || 390, height: 844 }, hasTouch: true, isMobile: !process.env.WIDTH, timezoneId: 'America/Sao_Paulo', locale: 'pt-BR' });
+    await context.route('**/*', (route) => route.request().url().startsWith(base) ? route.continue() : route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+    await context.addInitScript(fake, { me: { id: client ? CLIENT : PRO, name: client ? 'Ana' : 'Carlos', role }, tables });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto(`${base}/mensagens.html?conversation=${CONV}`);
+    await page.locator('.messages-order-card').waitFor({ timeout: 15000 }).catch(() => {});
+    await page.waitForFunction(() => !/Carregando/.test(document.querySelector('[data-thread-body]')?.innerText || 'Carregando'), null, { timeout: 8000 }).catch(() => {});
+    await page.waitForTimeout(700);
+    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `chat_${phase}_${role}.png`) });
+    results[`${phase}/${role}`] = await page.evaluate(() => {
+      const body = document.querySelector('[data-thread-body]');
+      const text = (node) => node.innerText.replace(/\s*\n\s*/g, ' | ').trim();
+      return {
+        cards: [...body.querySelectorAll('.message-bubble__charge')].map(text),
+        lines: [...body.querySelectorAll('.message-event')].map(text),
+        buttons: [...body.querySelectorAll('.message-bubble__charge button, .message-bubble__charge a, .messages-order-card > .messages-order-card__actions button')].filter((node) => !node.disabled).map(text),
+        last: body.lastElementChild?.querySelector('.message-bubble__charge') ? 'card' : 'other',
+        body: text(body),
+        overflow: document.documentElement.scrollWidth > innerWidth
+      };
+    });
+    const look = async (button, dialog) => {
+      await page.locator(`.message-bubble ${button}`).click();
+      const text = (await page.locator(dialog).innerText()).replace(/\s*\n\s*/g, ' | ');
+      if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `chat_${phase}_${role}_janela.png`) });
+      return text;
+    };
+    if (phase === 'respondido') results[`${phase}/${role}`].dialog = await look('[data-messages-open-order-detail]', '[data-messages-order-detail-layer]');
+    if (phase === 'devolvido' && client) results[`${phase}/${role}`].dialog = await look('[data-message-receipt]', '[data-message-receipt-modal]');
+    results[`${phase}/${role}`].errors = errors;
+    await context.close();
+  };
+  try {
+    const jobs = Object.keys(PHASES).flatMap((phase) => ['client', 'professional'].map((role) => [phase, role])).filter(([phase]) => !only || only === phase);
+    // Quatro páginas por vez.
+    await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) await open(...jobs.shift()); }));
+    if (process.env.SHOTS) console.log(JSON.stringify(results, null, 1));
+    if (only) return;
+
+    for (const [name, result] of Object.entries(results)) {
+      assert.equal(result.cards.length, 1, `${name}: um cartão só`);
+      assert.deepEqual(result.errors, [], `${name}: sem erro na página`);
+      assert.equal(result.overflow, false, `${name}: nada passa da largura`);
+    }
+    const expectButtons = (name, expected) => assert.deepEqual(results[name].buttons, expected, `${name}: botões`);
+    expectButtons('pago/client', ['Informar um problema']);
+    expectButtons('pago/professional', ['Marcar como concluído']);
+    expectButtons('cobranca/client', ['Informar um problema', 'Pagar']);
+    expectButtons('cobranca/professional', []);
+    expectButtons('concluido/client', ['Informar um problema', 'Confirmar conclusão']);
+    expectButtons('concluido/professional', []);
+    expectButtons('contestado/client', ['Ver detalhes']);
+    expectButtons('contestado/professional', ['Ver detalhes', 'Responder']);
+    expectButtons('respondido/professional', ['Ver detalhes']);
+    assert.match(results['concluido/client'].cards[0], /Falta você aprovar/);
+    assert.match(results['respondido/client'].cards[0], /Kontrat analisando.*R\$\s260,00/);
+    assert.match(results['devolvido/client'].cards[0], /Dinheiro devolvido.*R\$\s260,00/);
+    assert.match(results['devolvido/professional'].cards[0], /Cliente reembolsado/);
+    assert.doesNotMatch(results['devolvido/client'].body, /recusado pelo profissional/, 'reembolso não é recusa');
+    // "Ver detalhes" e "Ver comprovante" abrem e dizem a situação real.
+    assert.match(results['respondido/client'].dialog, /Kontrat analisando.*Problema relatado/);
+    assert.doesNotMatch(results['respondido/client'].dialog, /Aguardando aceite/);
+    assert.match(results['devolvido/client'].dialog, /Valor devolvido ao cliente.*R\$\s260,00/);
+    // Quem precisa decidir encontra o cartão no fim, mesmo depois de outra mensagem.
+    assert.equal(results['concluido/client'].last, 'card');
+    assert.equal(results['concluido/professional'].last, 'other');
+    assert.deepEqual(results['devolvido/client'].lines.map((line) => line.replace(/, \d\d:\d\d$/, '').replace(/\s/g, ' ')), [
+      'Proposta de R$ 260,00 paga', 'O profissional terminou o serviço', 'Você relatou um problema', 'O profissional respondeu', 'A Kontrat decidiu: cliente reembolsado'
+    ]);
+    console.log('PASS um cartão por pedido em', Object.keys(results).length, 'situações');
+  } finally {
+    await browser.close();
+    server.close();
+  }
+})().catch((error) => { console.error(error); process.exit(1); });

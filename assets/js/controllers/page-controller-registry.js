@@ -6,7 +6,7 @@
 
   function register(pageName, controller) {
     if (!pageName || !controller || typeof controller.init !== 'function') {
-      throw new Error('Doke page controllers must provide a pageName and init() function.');
+      throw new Error('Kontrat page controllers must provide a pageName and init() function.');
     }
     registry[pageName] = controller;
   }
