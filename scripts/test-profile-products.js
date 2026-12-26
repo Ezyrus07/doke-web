@@ -50,7 +50,7 @@ function fake({ viewer, rows = [], failUpload = false, seller = true }) {
     from: query,
     rpc: async () => ({ data: seller, error: null }),
     storage: { from: () => ({
-      upload: async (p) => { log.push(['upload', p]); return { error: failUpload ? new Error('falhou') : null }; },
+      upload: async (p) => { log.push(['upload', p]); await window.hold; return { error: failUpload ? new Error('falhou') : null }; },
       remove: async (p) => { log.push(['remove', p]); return { error: null }; },
       createSignedUrls: async () => ({ data: [] })
     }) }
@@ -131,7 +131,13 @@ function fake({ viewer, rows = [], failUpload = false, seller = true }) {
 
     // Sucesso: grava e volta ao perfil.
     await page.evaluate(() => { window.DokeFormAutosave = { clear: () => sessionStorage.setItem('log', JSON.stringify(window.log)) }; });
+    await page.evaluate(() => { window.hold = new Promise((go) => { window.release = go; }); });
     await publish(page);
+    await page.getByText('Enviando a foto…').waitFor();
+    assert.strictEqual(await page.locator('.product-form__sending .doke-loading-spinner').isVisible(), true);
+    assert.strictEqual(await page.locator('[data-step-back]').isDisabled(), true);
+    if (shots) await page.screenshot({ path: shots + '/enviando.png' });
+    await page.evaluate(() => window.release());
     await page.waitForURL('**/perfil-profissional.html#profile-products');
     const saved = JSON.parse(await page.evaluate(() => sessionStorage.getItem('log')));
     assert.deepStrictEqual(saved.map((e) => e[0] === 'insert' ? 'insert ' + e[1] : e[0]),

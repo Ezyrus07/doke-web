@@ -28,6 +28,16 @@
     return element;
   }
 
+  // Enviando: o giro padrão do site e em que passo está.
+  function sending(text) {
+    const spinner = node('span', 'doke-loading-spinner');
+    spinner.setAttribute('aria-hidden', 'true');
+    const box = node('span', 'product-form__sending');
+    box.append(spinner, node('strong', '', text), node('small', '', 'Não feche a página.'));
+    status.replaceChildren(box);
+    box.scrollIntoView({ block: 'nearest' });
+  }
+
   function block(message) {
     find('[data-product-blocked-message]').textContent = message;
     find('[data-product-blocked]').hidden = false;
@@ -156,6 +166,7 @@
 
   async function uploadPhotos(api, ownerId, productId, start) {
     for (const [index, photo] of chosen.entries()) {
+      sending(chosen.length > 1 ? 'Enviando foto ' + (index + 1) + ' de ' + chosen.length + '…' : 'Enviando a foto…');
       const id = root.crypto.randomUUID();
       const file = await root.DokePortfolioComposer.shrink(photo.file);
       must(await api.storage.from(bucket).upload(pathOf(ownerId, id), file, { contentType: file.type }));
@@ -276,8 +287,9 @@
         return found[2].focus();
       }
       if (step < 4) return show(step + 1);
-      status.textContent = 'Enviando…';
+      sending('Enviando o produto…');
       next.disabled = true;
+      back_.disabled = true;
       try {
         if (row) await update(api, ownerId, data, list);
         else await create(api, ownerId, data, list);
@@ -289,6 +301,7 @@
         status.textContent = row ? 'Parte pode não ter sido salva. Atualize a página e confira.'
           : 'Não foi possível salvar. Confira os campos e as fotos (até 5 MB cada).';
         next.disabled = Boolean(row);
+        back_.disabled = false;
       }
     });
   }

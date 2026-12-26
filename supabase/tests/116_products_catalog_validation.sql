@@ -1,8 +1,9 @@
--- Rodar depois da migration 20261228100000. Tudo dentro de uma transação desfeita no fim.
+-- Rodar depois das migrations 20261228100000 e 20261228110000. Tudo dentro de uma transação desfeita no fim.
 begin;
 do $$
 declare
   v_seller uuid; v_other uuid; v_admin uuid; v_product uuid := gen_random_uuid(); v_n int;
+  v_media uuid := gen_random_uuid();
 begin
   select u.id into v_seller from public.users u join public.professional_profiles p on p.user_id = u.id
    where u.status = 'active' and p.setup_status = 'active' and u.role <> 'admin' limit 1;
@@ -17,6 +18,15 @@ begin
   insert into public.products (id, seller_id, category_id, name, description, city, state)
   values (v_product, v_seller, 'comidas', 'Bolo de teste', 'Bolo caseiro para o teste.', 'Salvador', 'BA');
   insert into public.product_variants (product_id, price_cents, stock) values (v_product, 3500, 5);
+
+  -- Foto: só entra depois do arquivo enviado para a pasta do dono.
+  begin
+    insert into public.product_media (id, product_id) values (v_media, v_product);
+    raise exception 'foto sem arquivo foi aceita';
+  exception when insufficient_privilege then null;
+  end;
+  insert into storage.objects (bucket_id, name, owner_id) values ('product-media', v_seller::text || '/' || v_media::text, v_seller::text);
+  insert into public.product_media (id, product_id) values (v_media, v_product);
 
   -- Erro: não dá para aprovar o próprio produto.
   begin
