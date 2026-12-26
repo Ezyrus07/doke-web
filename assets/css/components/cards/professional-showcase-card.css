@@ -191,7 +191,7 @@ body.home-index-shell .professional-showcase > .professional-showcase__rail > .p
 .professional-showcase-card__name {
   margin: 0;
   color: #071d38;
-  font-size: 1.24rem;
+  font-size: min(1.24rem, 8.8cqi);
   font-weight: 900;
   line-height: 1.08;
   letter-spacing: -0.03em;
@@ -261,7 +261,7 @@ body.home-index-shell .professional-showcase > .professional-showcase__rail > .p
   }
 
   .professional-showcase-card__name {
-    font-size: 1.08rem;
+    font-size: min(1.08rem, 8.8cqi);
     line-height: 1.04;
   }
 
@@ -326,7 +326,7 @@ body.home-index-shell .professional-showcase > .professional-showcase__rail > .p
   }
 
   .professional-showcase-card {
-    padding: 18px 16px 16px;
+    padding: 18px 8px 16px;
     border-radius: var(--radius-lg);
   }
 
@@ -336,7 +336,7 @@ body.home-index-shell .professional-showcase > .professional-showcase__rail > .p
   }
 
   .professional-showcase-card__name {
-    font-size: 1.14rem;
+    font-size: min(1.14rem, 8.8cqi);
   }
 
   .professional-showcase-card__summary {
@@ -440,7 +440,7 @@ span.professional-showcase-card__avatar {
   font-weight: 700;
 }
 
-/* Nome de usuário longo não estoura o cartão. */
-.professional-showcase-card__identity { min-width: 0; width: 100%; }
-/* Nome de usuário comprido quebra a linha em vez de sumir em reticências. */
+/* Nome de usuário longo não estoura o cartão: a letra acompanha a largura dele. */
+.professional-showcase-card__identity { min-width: 0; width: 100%; container-type: inline-size; }
+/* Só um nome maior que isso quebra a linha, em vez de sumir em reticências. */
 .professional-showcase-card__name { max-width: 100%; overflow-wrap: anywhere; }
