@@ -176,6 +176,17 @@ function fake({ viewer, rows = [], failUpload = false, seller = true }) {
     assert.strictEqual(await page.locator('[data-product-add]').isDisabled(), true);
     assert.deepStrictEqual(await page.locator('.profile-products__item strong').allTextContents(), ['aprovado']);
     assert.strictEqual(await page.locator('.profile-products__actions').count(), 0);
+    await page.close();
+
+    // Dono: linha com selo, estoque e o menu de pausar e apagar.
+    page = await open('/lista.html', { viewer: 'dono', rows: [row('analise', 'pending', false)] }, ['components/profile-products.js']);
+    await page.evaluate(() => window.KontratProfileProducts.mount('dono'));
+    assert.match(await page.locator('.profile-products__item').textContent(), /Em análise.*analise.*5,00.*1 em estoque.*Editar/);
+    assert.strictEqual(await page.getByRole('menuitem', { name: 'Apagar' }).isVisible(), false);
+    await page.getByRole('button', { name: 'Mais ações: analise' }).click();
+    assert.strictEqual(await page.getByRole('menuitem', { name: 'Apagar' }).isVisible(), true);
+    await page.keyboard.press('Escape');
+    assert.strictEqual(await page.getByRole('menuitem', { name: 'Pausar' }).isVisible(), false);
     console.log('Profile products: PASS');
   } finally {
     await browser.close();

@@ -73,12 +73,47 @@
     if (paths.length) await api.storage.from(bucket).remove(paths);
   }
 
+  // Selo curto do que não está à venda normalmente: [texto, tom].
   function stateOf(row) {
-    if (row.review_status === 'pending') return 'Em análise. Só você vê.';
-    if (row.review_status === 'rejected') return 'Recusado. Edite e salve para enviar de novo.';
-    if (row.review_status === 'removed') return 'Retirado pela Kontrat.';
-    if (row.paused) return 'Pausado. Só você vê.';
-    return row.product_variants.every((v) => v.stock === 0) ? 'Esgotado' : '';
+    if (row.review_status === 'pending') return ['Em análise', 'warning'];
+    if (row.review_status === 'rejected') return ['Recusado', 'danger'];
+    if (row.review_status === 'removed') return ['Retirado pela Kontrat', 'danger'];
+    if (row.paused) return ['Pausado', 'neutral'];
+    return row.product_variants.every((v) => v.stock === 0) ? ['Esgotado', 'neutral'] : null;
+  }
+
+  // Menu "•••" com o padrão do site; fecha ao clicar fora ou com Esc.
+  function moreMenu(name, entries) {
+    const wrap = node('div', 'profile-products__menu');
+    const trigger = button('doke-icon-btn doke-icon-btn--flat doke-more-button profile-products__more', '•••');
+    const menu = node('div', 'doke-menu profile-products__popover');
+    trigger.setAttribute('aria-label', 'Mais ações: ' + name);
+    trigger.setAttribute('aria-haspopup', 'menu');
+    trigger.setAttribute('aria-expanded', 'false');
+    menu.setAttribute('role', 'menu');
+    menu.hidden = true;
+    const close = () => {
+      menu.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+      document.removeEventListener('click', outside, true);
+      document.removeEventListener('keydown', escape);
+    };
+    const outside = (event) => { if (!wrap.contains(event.target)) close(); };
+    const escape = (event) => { if (event.key === 'Escape') { close(); trigger.focus(); } };
+    trigger.addEventListener('click', () => {
+      if (!menu.hidden) return close();
+      menu.hidden = false;
+      trigger.setAttribute('aria-expanded', 'true');
+      document.addEventListener('click', outside, true);
+      document.addEventListener('keydown', escape);
+    });
+    entries.forEach(([label, danger, action]) => {
+      const item = button('doke-menu__item' + (danger ? ' doke-menu__item--danger' : ''), label, () => { close(); action(); });
+      item.setAttribute('role', 'menuitem');
+      menu.append(item);
+    });
+    wrap.append(trigger, menu);
+    return wrap;
   }
 
   async function mount(ownerId) {
@@ -108,25 +143,45 @@
       }
     }
 
+    // Linha compacta: foto de um lado, informações e ações do outro.
     function card(row) {
       const item = node('article', 'profile-surface-card profile-products__item');
       const cover = coverOf(row);
-      item.append(summary(row, cover && urls.get(pathOf(ownerId, cover.id))));
+      const link = summary(row, cover && urls.get(pathOf(ownerId, cover.id)));
+      const image = link.querySelector('img');
+      if (image) {
+        const photo = node('a', 'profile-products__photo');
+        photo.href = link.href;
+        photo.tabIndex = -1;
+        photo.setAttribute('aria-hidden', 'true');
+        photo.append(image);
+        item.append(photo);
+      }
+      const info = node('div', 'profile-products__info');
       const state = stateOf(row);
-      if (state) item.append(node('small', 'profile-products__state', state));
+      if (state) info.append(node('small', 'profile-products__state profile-products__state--' + state[1], state[0]));
+      info.append(link);
+      if (owner) {
+        const total = row.product_variants.reduce((sum, v) => sum + v.stock, 0);
+        if (total > 0) info.append(node('small', 'profile-products__note', total + ' em estoque'));
+        if (row.review_status === 'rejected') info.append(node('small', 'profile-products__note', 'Edite e salve para enviar de novo.'));
+      }
       if (owner && row.review_status !== 'removed') {
         const actions = node('div', 'profile-products__actions');
-        const edit = button('doke-btn doke-btn--tonal doke-btn--sm', 'Editar', () => root.location.assign(formPage + '?produto=' + row.id));
-        actions.append(edit,
-          button('doke-btn doke-btn--tonal doke-btn--sm', row.paused ? 'Voltar a vender' : 'Pausar', () => act(
-            async () => must(await api.from('products').update({ paused: !row.paused }).eq('id', row.id)),
-            'Não foi possível mudar. Tente novamente.')),
-          button('doke-btn doke-btn--ghost doke-btn--sm', 'Apagar', async () => {
-            if (!await root.DokeDialog.confirm('O produto e as fotos são apagados.', { title: 'Apagar produto?', confirmText: 'Apagar', danger: true })) return;
-            act(() => destroy(api, ownerId, row.id), 'Não foi possível apagar. Tente novamente.');
-          }));
-        item.append(actions);
+        actions.append(
+          button('doke-btn doke-btn--tonal doke-btn--sm', 'Editar', () => root.location.assign(formPage + '?produto=' + row.id)),
+          moreMenu(row.name, [
+            [row.paused ? 'Voltar a vender' : 'Pausar', false, () => act(
+              async () => must(await api.from('products').update({ paused: !row.paused }).eq('id', row.id)),
+              'Não foi possível mudar. Tente novamente.')],
+            ['Apagar', true, async () => {
+              if (!await root.DokeDialog.confirm('O produto e as fotos são apagados.', { title: 'Apagar produto?', confirmText: 'Apagar', danger: true })) return;
+              act(() => destroy(api, ownerId, row.id), 'Não foi possível apagar. Tente novamente.');
+            }]
+          ]));
+        info.append(actions);
       }
+      item.append(info);
       return item;
     }
 

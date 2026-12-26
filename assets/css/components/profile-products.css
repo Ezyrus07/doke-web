@@ -2,9 +2,17 @@
 [data-profile-products] { display: grid; gap: 12px; }
 .profile-products__status { margin: 0; color: var(--color-text-muted); font-size: .8125rem; }
 .profile-products__status:empty { display: none; }
-.profile-products__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
-.profile-products__item { display: grid; gap: 6px; align-content: start; padding: 12px; overflow-wrap: anywhere; }
-.profile-products__link { display: grid; gap: 6px; color: inherit; text-decoration: none; }
-.profile-products__link > img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--doke-radius-card, 16px); }
-.profile-products__state { color: var(--color-heading); font-weight: 700; }
-.profile-products__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.profile-products__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 12px; }
+.profile-products__item { display: flex; gap: 16px; align-items: flex-start; padding: 12px; overflow-wrap: anywhere; }
+.profile-products__photo { flex: none; width: clamp(96px, 30%, 132px); }
+.profile-products__photo > img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+.profile-products__info { display: grid; flex: 1; gap: 4px; justify-items: start; min-width: 0; }
+.profile-products__link { display: grid; gap: 4px; color: inherit; text-decoration: none; }
+.profile-products__link > strong { font-weight: 500; }
+.profile-products__link > span { color: var(--color-heading); font-size: 1.25rem; font-weight: 800; }
+.profile-products__state { padding: 3px 10px; border-radius: 999px; font-weight: 700; background: var(--color-surface-soft, #eef2f8); color: var(--color-heading); }
+.profile-products__state--warning { background: #fff4d6; color: #7a5200; }
+.profile-products__state--danger { background: #fdecec; color: #9b1c1c; }
+.profile-products__note { color: var(--color-text-muted); }
+.profile-products__actions { position: relative; display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.profile-products__popover { position: absolute; inset-block-start: calc(100% + 4px); inset-inline-start: 0; z-index: 5; inline-size: 12rem; }
