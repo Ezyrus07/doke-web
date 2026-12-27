@@ -27,6 +27,12 @@
       return image;
     }
 
+    // Sem produto para mostrar, o desenho de carregamento sai junto.
+    function fail(message) {
+      view.querySelector('[data-view-skeleton]')?.remove();
+      status.textContent = message;
+    }
+
     // Preço e quantidade acompanham a opção escolhida.
     function options(row, price, stock) {
       const list = [...row.product_variants].sort(bySort);
@@ -55,10 +61,10 @@
     async function start() {
       const api = root.DokeSupabase?.getClient();
       const id = new URLSearchParams(root.location.search).get('id');
-      if (!api) { status.textContent = 'Produtos indisponíveis agora.'; return; }
+      if (!api) { fail('Produtos indisponíveis agora.'); return; }
       const found = id ? await api.from('products').select(columns).eq('id', id) : { data: [] };
       const row = found.data?.[0];
-      if (!row) { status.textContent = 'Este produto não está disponível.'; return; }
+      if (!row) { fail('Este produto não está disponível.'); return; }
 
       const urls = await signedUrls(api, [row]);
       const viewer = (await api.auth.getSession()).data?.session?.user?.id;
@@ -107,7 +113,7 @@
 
     start().catch((error) => {
       console.warn('[KontratProduct]', error);
-      status.textContent = 'Não foi possível carregar o produto. Atualize a página.';
+      fail('Não foi possível carregar o produto. Atualize a página.');
     });
   }
 

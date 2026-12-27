@@ -19,6 +19,13 @@
 .store__status:empty { display: none; }
 .store [data-store-empty][hidden], .store [data-store-empty] [hidden] { display: none; }
 .store .profile-products__list { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 22px 16px; }
+/* Enquanto carrega: o mesmo desenho dos cartões e das categorias. */
+.store-skeleton__chip { flex: none; --doke-skeleton-line-width: 124px; --doke-skeleton-line-height: 50px; border-radius: 999px; }
+.store-skeleton__card { display: grid; gap: 10px; align-content: start; }
+.store-skeleton__photo { --doke-skeleton-line-height: auto; aspect-ratio: 1; border-radius: 18px; }
+.store-skeleton__price { --doke-skeleton-line-width: 45%; --doke-skeleton-line-height: 22px; }
+.store-skeleton__name { --doke-skeleton-line-width: 75%; --doke-skeleton-line-height: 16px; }
+.store-skeleton__way { --doke-skeleton-line-width: 60%; --doke-skeleton-line-height: 12px; }
 .product-view__options { display: flex; flex-wrap: wrap; gap: 8px; }
 .product-view { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 .product-view__gallery { display: grid; gap: 8px; min-width: 0; }

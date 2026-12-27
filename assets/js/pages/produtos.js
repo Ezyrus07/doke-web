@@ -49,13 +49,22 @@
       if (term) query = query.ilike('name', '%' + term + '%');
       const { data, error } = await query.order('created_at', { ascending: false }).limit(60);
       if (mine !== asked) return;
-      if (error) { empty.hidden = true; list.replaceChildren(); status.textContent = 'Não foi possível carregar os produtos. Atualize a página.'; return; }
+      if (error) { empty.hidden = true; fail('Não foi possível carregar os produtos. Atualize a página.'); return; }
       const urls = await products.signedUrls(api, data);
       if (mine !== asked) return;
       list.replaceChildren(...data.map((row) => store.create(row, urls)));
+      list.removeAttribute('aria-busy');
       status.textContent = '';
       title.textContent = term ? 'Resultados' : names.get(category) || 'Chegaram agora';
       showEmpty(data.length ? '' : term ? 'search' : category ? 'category' : 'store');
+    }
+
+    // Sem resposta, o desenho de carregamento sai junto.
+    function fail(message) {
+      list.replaceChildren();
+      list.removeAttribute('aria-busy');
+      if (!names.size) chips.replaceChildren();
+      status.textContent = message;
     }
 
     function showEmpty(kind) {
@@ -92,7 +101,7 @@
 
     async function start() {
       const api = root.DokeSupabase?.getClient();
-      if (!api) { status.textContent = 'Produtos indisponíveis agora.'; return; }
+      if (!api) { fail('Produtos indisponíveis agora.'); return; }
       const categories = await api.from('product_categories').select('id,name').order('sort_order');
       (categories.data || []).forEach((item) => names.set(item.id, item.name));
       chips.replaceChildren(chip(api, '', 'Tudo'), ...(categories.data || []).map((item) => chip(api, item.id, item.name)));
@@ -104,7 +113,7 @@
 
     start().catch((error) => {
       console.warn('[KontratStore]', error);
-      status.textContent = 'Não foi possível carregar os produtos. Atualize a página.';
+      fail('Não foi possível carregar os produtos. Atualize a página.');
     });
   }
 
