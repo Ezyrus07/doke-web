@@ -49,6 +49,14 @@ function fake({ viewer, admin = false }) {
   }) };
 }
 
+// O menu troca para as páginas de produto sem recarregar o site.
+const routerSource = fs.readFileSync(path.join(__dirname, '..', 'assets/js/core/stable-shell-router.js'), 'utf8');
+for (const [page, init] of [['produtos', 'DokeInitStore'], ['produto', 'DokeInitProduct']]) {
+  assert.ok(routerSource.includes("    '/" + page + ".html',"), page + '.html fora do roteador');
+  assert.ok(routerSource.includes("'/" + page + ".html': ['" + init + "']"), page + '.html sem inicialização');
+  assert.ok(fs.readFileSync(path.join(__dirname, '..', 'assets/js/pages/' + page + '.js'), 'utf8').includes('root.' + init + ' = ' + init + ';'), init + ' não exposto');
+}
+
 (async () => {
   const server = http.createServer((request, response) => {
     const url = request.url.split('?')[0];
