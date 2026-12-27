@@ -122,7 +122,16 @@
 
   // Janela com um motivo escrito; se o banco recusar, o texto continua lá.
   const PROBLEMS = ['Não recebi o produto', 'Chegou quebrado ou estragado', 'Veio diferente do anunciado', 'Faltou item do pedido', 'Me arrependi da compra', 'Outro motivo'];
-  const askReason = (title, confirmText, send, min = 3) => root.DokeChatDialog.open({
+  // Envio com a janela que gira e termina no visto; em caso de erro ela sai e o que foi escrito continua.
+  async function deliver(request, [title, message]) {
+    const status = root.KontratSubmitDialog?.create(document.body, { href: '#', action: 'Entendi', onAction: () => {} });
+    status?.pending('Enviando…', 'Não feche a página.');
+    const result = await request().catch((error) => ({ error }));
+    if (result.error) status?.hide();
+    else status?.success(title, message);
+    return result;
+  }
+  const askReason = (title, confirmText, send, done, min = 3) => root.DokeChatDialog.open({
     title,
     confirmText,
     bodyHtml: '<textarea class="doke-chat-dialog__text" rows="3" maxlength="500" aria-label="Motivo" placeholder="Escreva o motivo"></textarea>',
@@ -130,7 +139,7 @@
     errorText: (failure) => String(failure?.message).includes('REASON') ? `Escreva pelo menos ${min} letras.` : 'Não foi possível. O pedido pode ter mudado.',
     submit: async (reason) => {
       if (reason.length < min) throw new Error('DOKE_REASON_REQUIRED');
-      const result = await send(reason);
+      const result = await deliver(() => send(reason), done);
       if (result.error) throw result.error;
       return true;
     }
@@ -153,7 +162,7 @@
           const help = button('tonal doke-btn--sm', 'Pedir ajuda da equipe', async () => {
             if (!await root.DokeDialog.confirm('A equipe vê o seu relato e a resposta de quem vende.', { title: 'Pedir ajuda da equipe?', confirmText: 'Pedir ajuda', cancelText: 'Voltar' })) return;
             help.disabled = true;
-            const result = await api.rpc('request_product_refund_help', { p_order_id: order.id });
+            const result = await deliver(() => api.rpc('request_product_refund_help', { p_order_id: order.id }), ['Ajuda pedida', 'A equipe vai analisar.']);
             if (!result.error) { await changed(); return; }
             console.warn('[KontratOrders:help]', result.error);
             help.disabled = false;
@@ -168,7 +177,7 @@
           const picked = await root.DokeChatDialog.chooseOne({ title: 'O que aconteceu?', options });
           if (!picked) return;
           const send = (details) => api.rpc('request_product_refund', { p_order_id: order.id, p_reason: picked === 'Outro motivo' ? details : (picked + '. ' + details).slice(0, 500) });
-          if (await askReason(picked, 'Enviar', send, 10)) await changed();
+          if (await askReason(picked, 'Enviar', send, ['Problema enviado', 'Quem vende já foi avisado.'], 10)) await changed();
         }));
       }
       return;
@@ -177,7 +186,7 @@
     else if (order.team_decided_at) box.append(node('p', 'orders-product__muted', 'A equipe manteve a recusa.'));
     if (refundOpen(order)) {
       box.append(node('p', '', 'Informou um problema: ' + order.refund_reason), button('tonal doke-btn--sm', 'Recusar reembolso', async () => {
-        if (await askReason('Por que vai recusar?', 'Recusar', (reason) => answer(false, reason))) await changed();
+        if (await askReason('Por que vai recusar?', 'Recusar', (reason) => answer(false, reason), ['Resposta enviada', 'O cliente já foi avisado.'])) await changed();
       }));
     }
     const give = button(refundOpen(order) ? 'primary' : 'tonal doke-btn--sm', 'Reembolsar', async () => {

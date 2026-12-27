@@ -4,7 +4,8 @@
  * redefine its dimensions, shape, icon or interaction surface.
  */
 
-button.doke-close-button.doke-icon-btn.doke-icon-btn--flat {
+/* O botão escondido continua escondido: o display abaixo não vale para ele. */
+button.doke-close-button.doke-icon-btn.doke-icon-btn--flat:not([hidden]) {
   box-sizing: border-box;
   appearance: none;
   -webkit-appearance: none;

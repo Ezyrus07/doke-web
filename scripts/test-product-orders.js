@@ -166,7 +166,7 @@ function fake({ viewer, fail = false, empty = false }) {
     // Reembolso: quem comprou escreve o motivo; quem vende vê, recusa com motivo ou reembolsa.
     {
       const tab = await open({ viewer: 'ana' }, 390);
-      await tab.addScriptTag({ url: origin + '/assets/js/components/chat-dialog.js' });
+      for (const script of ['chat-dialog', 'submit-dialog']) await tab.addScriptTag({ url: origin + '/assets/js/components/' + script + '.js' });
       const show = (viewer) => tab.evaluate(fake, { viewer }).then(() => tab.evaluate((sales) => window.KontratProductOrders.render(document.querySelector('#box'), window.api, { sales }), viewer === 'bia'));
       await tab.evaluate(() => { window.stage = 'paid'; });
       await show('ana');
@@ -180,6 +180,9 @@ function fake({ viewer, fail = false, empty = false }) {
       await tab.locator('[data-dialog-confirm]').click();
       await tab.waitForFunction(() => window.log.length === 1);
       assert.deepStrictEqual(await tab.evaluate(() => window.log[0]), ['request_product_refund', { p_order_id: 'o1', p_reason: 'Chegou quebrado ou estragado. Comprei por engano' }]);
+      await tab.getByRole('heading', { name: 'Problema enviado' }).waitFor();
+      assert.strictEqual(await tab.locator('dialog .doke-success-check').count(), 1);
+      await tab.getByRole('link', { name: 'Entendi' }).click();
       await tab.evaluate(() => { window.asked = true; });
       await show('bia');
       assert.match(await tab.locator('#box').textContent(), /Informou um problema: Comprei por engano/);

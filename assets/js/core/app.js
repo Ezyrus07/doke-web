@@ -51,7 +51,7 @@ if (window.visualViewport) {
 // Ajuste de foto e capa: vale em qualquer página, também depois da navegação interna.
 if (!document.querySelector('script[src*="components/image-crop.js"]')) {
   const cropScript = document.createElement('script');
-  cropScript.src = 'assets/js/components/image-crop.js?v=20261223-conversa-v1';
+  cropScript.src = 'assets/js/components/image-crop.js?v=20261229-envio-v1';
   document.head.appendChild(cropScript);
 }
 // Salvamento automático de orçamento e de edição de perfil.
@@ -1129,7 +1129,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/search/results-skeleton-shape.js?v=20261228-workers-v1",
     "assets/js/pages/search-results.js?v=20261228-match-v5"
   ],
-  "/pedidos.html": ["assets/js/components/profile-products.js?v=20261229-junto-v1", "assets/js/components/payment/test-payment-dialog.js?v=20261229-pagar-v2", "assets/js/components/product-orders.js?v=20261229-equipe-v1", "assets/js/components/orders-products.js?v=20261229-abas-v1", "assets/js/components/compare-proposals.js?v=20261229-revisao-v1", "assets/js/pages/pedidos.js"],
+  "/pedidos.html": ["assets/js/components/profile-products.js?v=20261229-junto-v1", "assets/js/components/payment/test-payment-dialog.js?v=20261229-pagar-v2", "assets/js/components/product-orders.js?v=20261229-envio-v1", "assets/js/components/orders-products.js?v=20261229-abas-v1", "assets/js/components/compare-proposals.js?v=20261229-revisao-v1", "assets/js/pages/pedidos.js"],
   "/mensagens.html": ["assets/js/components/chat-composer-tools.js?v=20261219-mais-v1", "assets/js/pages/mensagens.js?v=20261225-proposta-v1"],
   "/notificacoes.html": ["assets/js/pages/notificacoes.js"],
   "/novidades.html": ["assets/js/components/platform-news.js?v=20261219-novidades-v1", "assets/js/pages/novidades.js?v=20261219-novidades-v1"],
