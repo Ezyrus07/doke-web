@@ -1,12 +1,11 @@
 /* Loja: lista de produtos e página de um produto. */
 .store { display: grid; gap: 22px; min-width: 0; padding-block: 8px 44px; }
 .store__top { display: flex; align-items: center; gap: 12px; }
-.store__search { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; min-height: 52px; padding: 0 6px 0 18px; border-radius: 999px; background: var(--color-surface, #fff); box-shadow: 0 6px 22px rgba(24, 75, 118, .1); }
-.store__search-input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--color-heading); font: inherit; }
-.store__search:focus-within { box-shadow: 0 8px 28px rgba(24, 75, 118, .2); }
+.store__search { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; min-height: 52px; padding: 0 6px 0 18px; border-radius: 999px; background: var(--color-surface, #fff); }
+.store__search-input { flex: 1; color: var(--color-heading); }
 .store__search-button { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; background: linear-gradient(135deg, #2b5f94, #137d74); color: #fff; cursor: pointer; }
 .store__search-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
-.store__sell { --doke-hero-cta-height: 52px; flex: none; white-space: nowrap; }
+.store__sell { --doke-hero-cta-height: 52px; --doke-hero-cta-shadow: none; --doke-hero-cta-shadow-hover: none; flex: none; white-space: nowrap; }
 .store__categories { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
 .store__categories::-webkit-scrollbar { display: none; }
 .store__category { display: flex; flex: none; align-items: center; gap: 8px; padding: 8px 16px 8px 8px; border: 0; border-radius: 999px; background: var(--color-surface, #fff); color: var(--color-text-muted); font: inherit; font-size: .82rem; font-weight: 800; cursor: pointer; }
