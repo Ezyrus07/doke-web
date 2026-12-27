@@ -12,14 +12,34 @@
   let category = '';
   let asked = 0;
 
-  function card(row, urls) {
-    const item = document.createElement('article');
-    item.className = 'store__card';
+  function node(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text) element.textContent = text;
+    return element;
+  }
+
+  // Foto grande; preço primeiro; quem vende pelo usuário.
+  function card(row, urls, sellers) {
+    const item = node('article', 'store__card');
     const cover = products.coverOf(row);
     const link = products.summary(row, cover && urls.get(products.pathOf(row.seller_id, cover.id)));
-    const place = document.createElement('small');
-    place.textContent = row.city + ', ' + row.state;
-    link.append(place);
+    const media = node('span', 'store__media');
+    const image = link.querySelector('img');
+    if (image) media.append(image);
+    const stock = products.stockOf(row);
+    if (stock <= 1) media.append(node('small', 'store__tag', stock ? 'Última unidade' : 'Esgotado'));
+    const price = link.querySelector('span');
+    link.prepend(media, price);
+    link.append(node('small', '', [products.waysOf(row, ' ou '), row.city].filter(Boolean).join(' · ')));
+    const seller = sellers.get(row.seller_id);
+    if (seller?.username) {
+      const who = node('span', 'store__seller');
+      const avatar = node(seller.avatar_url ? 'img' : 'span', 'store__avatar', seller.avatar_url ? '' : seller.username[0].toUpperCase());
+      if (seller.avatar_url) { avatar.src = seller.avatar_url; avatar.alt = ''; }
+      who.append(avatar, '@' + seller.username);
+      link.append(who);
+    }
     item.append(link);
     return item;
   }
@@ -36,7 +56,10 @@
     if (error) { status.textContent = 'Não foi possível carregar os produtos. Atualize a página.'; return; }
     const urls = await products.signedUrls(api, data);
     if (mine !== asked) return;
-    list.replaceChildren(...data.map((row) => card(row, urls)));
+    const people = data.length ? await api.from('user_profiles').select('user_id,username,avatar_url').in('user_id', [...new Set(data.map((row) => row.seller_id))]) : { data: [] };
+    if (mine !== asked) return;
+    const sellers = new Map((people.data || []).map((person) => [person.user_id, person]));
+    list.replaceChildren(...data.map((row) => card(row, urls, sellers)));
     status.textContent = data.length ? '' : term || category ? 'Nada encontrado. Tente outra palavra ou categoria.' : 'Ainda não há produtos à venda.';
   }
 

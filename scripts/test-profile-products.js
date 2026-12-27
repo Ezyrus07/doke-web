@@ -37,6 +37,8 @@ function fake({ viewer, rows = [], failUpload = false, seller = true }) {
         if (q.op === 'delete') { log.push(['delete', table]); db[table] = db[table].filter((row) => !match(row)); }
         if (q.op === 'update') { log.push(['update', table, q.value]); db[table].filter(match).forEach((row) => Object.assign(row, q.value)); }
         let data = db[table].filter(match);
+        // Variações que vieram dentro do produto de teste.
+        if (table === 'product_variants' && !data.length) data = db.products.flatMap((p) => p.product_variants || []).filter(match);
         if (table === 'products') data = data.map((row) => ({ ...row,
           product_variants: row.product_variants || db.product_variants.filter((v) => v.product_id === row.id),
           product_media: row.product_media || db.product_media.filter((m) => m.product_id === row.id) }));
@@ -181,7 +183,11 @@ function fake({ viewer, rows = [], failUpload = false, seller = true }) {
     // Dono: linha com selo, estoque e o menu de pausar e apagar.
     page = await open('/lista.html', { viewer: 'dono', rows: [row('analise', 'pending', false)] }, ['components/profile-products.js']);
     await page.evaluate(() => window.KontratProfileProducts.mount('dono'));
-    assert.match(await page.locator('.profile-products__item').textContent(), /Em análise.*analise.*5,00.*1 em estoque.*Editar/);
+    assert.match(await page.locator('.profile-products__item').textContent(), /Em análise · só você vê.*analise.*5,00.*Estoque.*Editar/);
+    // Estoque muda no cartão e para em zero.
+    await page.getByRole('button', { name: 'Tirar uma unidade' }).click();
+    await page.waitForFunction(() => document.querySelector('.profile-products__stock strong').textContent === '0');
+    assert.strictEqual(await page.getByRole('button', { name: 'Tirar uma unidade' }).isDisabled(), true);
     assert.strictEqual(await page.getByRole('menuitem', { name: 'Apagar' }).isVisible(), false);
     await page.getByRole('button', { name: 'Mais ações: analise' }).click();
     assert.strictEqual(await page.getByRole('menuitem', { name: 'Apagar' }).isVisible(), true);

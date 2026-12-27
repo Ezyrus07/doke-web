@@ -73,14 +73,19 @@
     if (paths.length) await api.storage.from(bucket).remove(paths);
   }
 
-  // Selo curto do que não está à venda normalmente: [texto, tom].
+  const stockOf = (row) => row.product_variants.reduce((sum, v) => sum + v.stock, 0);
+
+  // O que não está à venda normalmente, dito para quem vende: [texto, tom].
   function stateOf(row) {
-    if (row.review_status === 'pending') return ['Em análise', 'warning'];
-    if (row.review_status === 'rejected') return ['Recusado', 'danger'];
+    if (row.review_status === 'pending') return ['Em análise · só você vê', 'warning'];
+    if (row.review_status === 'rejected') return ['Recusado · edite e salve para reenviar', 'danger'];
     if (row.review_status === 'removed') return ['Retirado pela Kontrat', 'danger'];
-    if (row.paused) return ['Pausado', 'neutral'];
-    return row.product_variants.every((v) => v.stock === 0) ? ['Esgotado', 'neutral'] : null;
+    if (row.paused) return ['Pausado · só você vê', 'neutral'];
+    return stockOf(row) === 0 ? ['Esgotado', 'neutral'] : null;
   }
+
+  const waysOf = (row, joiner) => [row.offers_pickup && 'Retirada', row.offers_delivery && 'entrega']
+    .filter(Boolean).join(joiner).replace(/^e/, 'E');
 
   // Menu "•••" com o padrão do site; fecha ao clicar fora ou com Esc.
   function moreMenu(name, entries) {
@@ -143,11 +148,48 @@
       }
     }
 
-    // Linha compacta: foto de um lado, informações e ações do outro.
+    // Estoque no próprio cartão. Com várias opções, o ajuste fica em Editar.
+    function stockControl(row, redraw) {
+      const box = node('div', 'profile-products__stock');
+      box.append(node('span', 'profile-products__note', 'Estoque'));
+      if (row.product_variants.length !== 1) {
+        box.append(node('strong', '', String(stockOf(row))));
+        return box;
+      }
+      const variant = row.product_variants[0];
+      const value = node('strong', '', String(variant.stock));
+      value.setAttribute('aria-live', 'polite');
+      const steps = [['−', -1, 'Tirar uma unidade'], ['+', 1, 'Somar uma unidade']].map(([sign, delta, label]) => {
+        const step = button('doke-icon-btn doke-icon-btn--flat profile-products__step', sign, async () => {
+          const stock = variant.stock + delta;
+          steps.forEach((other) => { other.disabled = true; });
+          status.textContent = '';
+          try {
+            const result = must(await api.from('product_variants').update({ stock }).eq('id', variant.id).select('id'));
+            if (!result.data?.length) throw new Error('sem permissão');
+            variant.stock = stock;
+            value.textContent = String(stock);
+            redraw();
+          } catch (error) {
+            console.warn('[KontratProducts:stock]', error);
+            status.textContent = 'Não foi possível mudar o estoque. Tente novamente.';
+          }
+          limit();
+        });
+        step.setAttribute('aria-label', label);
+        return step;
+      });
+      const limit = () => { steps[0].disabled = variant.stock <= 0; steps[1].disabled = variant.stock >= 100000; };
+      limit();
+      box.append(steps[0], value, steps[1]);
+      return box;
+    }
+
     function card(row) {
-      const item = node('article', 'profile-surface-card profile-products__item');
+      const item = node('article', 'profile-products__item');
       const cover = coverOf(row);
       const link = summary(row, cover && urls.get(pathOf(ownerId, cover.id)));
+      const top = node('div', 'profile-products__top');
       const image = link.querySelector('img');
       if (image) {
         const photo = node('a', 'profile-products__photo');
@@ -155,20 +197,25 @@
         photo.tabIndex = -1;
         photo.setAttribute('aria-hidden', 'true');
         photo.append(image);
-        item.append(photo);
+        top.append(photo);
       }
       const info = node('div', 'profile-products__info');
-      const state = stateOf(row);
-      if (state) info.append(node('small', 'profile-products__state profile-products__state--' + state[1], state[0]));
-      info.append(link);
-      if (owner) {
-        const total = row.product_variants.reduce((sum, v) => sum + v.stock, 0);
-        if (total > 0) info.append(node('small', 'profile-products__note', total + ' em estoque'));
-        if (row.review_status === 'rejected') info.append(node('small', 'profile-products__note', 'Edite e salve para enviar de novo.'));
-      }
+      const state = node('small', 'profile-products__state');
+      const drawState = () => {
+        const current = owner ? stateOf(row) : null;
+        state.hidden = !current;
+        state.textContent = current ? current[0] : '';
+        state.dataset.tone = current ? current[1] : '';
+      };
+      drawState();
+      info.append(state, link, node('small', 'profile-products__note',
+        [waysOf(row, ' e '), row.district || row.city].filter(Boolean).join(' · ')));
+      top.append(info);
+      item.append(top);
+
       if (owner && row.review_status !== 'removed') {
-        const actions = node('div', 'profile-products__actions');
-        actions.append(
+        const foot = node('div', 'profile-products__actions');
+        foot.append(stockControl(row, drawState),
           button('doke-btn doke-btn--tonal doke-btn--sm', 'Editar', () => root.location.assign(formPage + '?produto=' + row.id)),
           moreMenu(row.name, [
             [row.paused ? 'Voltar a vender' : 'Pausar', false, () => act(
@@ -179,9 +226,8 @@
               act(() => destroy(api, ownerId, row.id), 'Não foi possível apagar. Tente novamente.');
             }]
           ]));
-        info.append(actions);
+        item.append(foot);
       }
-      item.append(info);
       return item;
     }
 
@@ -206,5 +252,5 @@
     await load();
   }
 
-  root.KontratProfileProducts = Object.freeze({ mount, cents, money, bySort, pathOf, must, destroy, summary, coverOf, signedUrls, productPage, bucket, columns });
+  root.KontratProfileProducts = Object.freeze({ mount, cents, money, bySort, pathOf, must, destroy, summary, coverOf, stockOf, waysOf, signedUrls, productPage, bucket, columns });
 })(window);

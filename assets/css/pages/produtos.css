@@ -8,11 +8,15 @@
 .store__status:empty { display: none; }
 .store .profile-products__list { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 .store__card { overflow: hidden; border-radius: var(--doke-radius-card, 16px); background: var(--color-surface, #fff); overflow-wrap: anywhere; }
-.store__card .profile-products__link { padding-bottom: 14px; }
-.store__card .profile-products__link > img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
-.store__card .profile-products__link > :not(img) { padding-inline: 14px; }
-.store__card .profile-products__link > strong { padding-top: 8px; }
-.store__card small { color: var(--color-text-muted); }
+.store__card .profile-products__link { gap: 5px; height: 100%; align-content: start; padding-bottom: 14px; }
+.store__card .profile-products__link > :not(.store__media) { margin-inline: 14px; }
+.store__card .profile-products__link > span:not(.store__media, .store__seller) { margin-top: 8px; font-size: 1.5rem; }
+.store__media { position: relative; display: block; aspect-ratio: 1; background: var(--color-surface-soft, #eef2f8); }
+.store__media > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.store__tag { position: absolute; left: 10px; bottom: 10px; padding: 4px 11px; border-radius: 999px; background: var(--color-surface, #fff); color: var(--color-heading); font-size: .75rem; font-weight: 700; }
+.store__card small:not(.store__tag) { color: var(--color-text-muted); }
+.store__card .profile-products__link > .store__seller { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--color-border-subtle, #edf1f7); color: var(--color-heading); font-size: .8125rem; font-weight: 400; }
+.store__avatar { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: var(--color-primary, #2a5f90); color: #fff; font-weight: 700; }
 .product-view { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 .product-view__gallery { display: grid; gap: 8px; min-width: 0; }
 .product-view__gallery > img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--doke-radius-card, 16px); cursor: zoom-in; }

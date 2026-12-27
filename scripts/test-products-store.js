@@ -77,6 +77,7 @@ function fake({ viewer, admin = false }) {
     await tab.locator('.store__card').first().waitFor();
     assert.deepStrictEqual(await tab.locator('.store__card strong').allTextContents(), ['Bolo']);
     assert.strictEqual(await tab.locator('.store__card a').getAttribute('href'), 'produto.html?id=Bolo');
+    assert.match(await tab.locator('.store__card').textContent(), /10,00.*Bolo.*Retirada ou entrega · Salvador.*@maria/s);
     if (shots) await tab.screenshot({ path: shots + '/loja.png' });
     await tab.getByRole('searchbox').fill('50%');
     await tab.getByText('Nada encontrado').waitFor();
