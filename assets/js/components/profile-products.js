@@ -5,7 +5,7 @@
 
   const bucket = 'product-media';
   const formPage = 'vender-produto.html';
-  const columns = 'id,seller_id,category_id,name,description,city,state,district,offers_pickup,offers_delivery,delivery_fee_cents,paused,review_status,discount_percent,review_reason,product_variants(id,label,price_cents,stock,sort_order),product_media(id,sort_order)';
+  const columns = 'id,seller_id,category_id,name,description,city,state,district,offers_pickup,offers_delivery,delivery_fee_cents,paused,review_status,updated_at,discount_percent,review_reason,product_variants(id,label,price_cents,stock,sort_order),product_media(id,sort_order)';
   const mounted = new WeakMap();
   const pathOf = (sellerId, mediaId) => sellerId + '/' + mediaId;
   const money = (cents) => (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });

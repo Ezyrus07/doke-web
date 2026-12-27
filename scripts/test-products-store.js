@@ -18,7 +18,7 @@ const ADMIN = `<!doctype html><meta charset="utf-8">
 function fake({ viewer, admin = false, more = false, queue = 0 }) {
   const row = (id, review_status, paused, extra) => ({ id, seller_id: 'dono', category_id: 'comidas', name: id,
     description: 'Feito em casa.', city: 'Salvador', state: 'BA', district: null, offers_pickup: true,
-    offers_delivery: true, delivery_fee_cents: 500, review_status, paused, product_media: [],
+    offers_delivery: true, delivery_fee_cents: 500, updated_at: 'v1', review_status, paused, product_media: [],
     product_variants: [{ id: 'a', label: 'Pequeno', price_cents: 1000, stock: 0, sort_order: 0 },
       { id: 'b', label: 'Grande', price_cents: 1800, stock: 3, sort_order: 1 }], ...extra });
   const db = {
@@ -41,7 +41,7 @@ function fake({ viewer, admin = false, more = false, queue = 0 }) {
         if (q.patch) window.log.push(['update', table, q.patch]);
         const source = table === 'product_variants' ? db.products.flatMap((p) => p.product_variants) : db[table];
         const data = source.filter((r) => tests.every((t) => t(r)));
-        if (q.patch) data.forEach((r) => Object.assign(r, q.patch));
+        if (q.patch) data.forEach((r) => Object.assign(r, q.patch, table === 'products' ? { updated_at: 'v2' } : {}));
         resolve({ data: JSON.parse(JSON.stringify(data.slice(0, limit))), count: data.length, error: null });
       } };
     return q;
@@ -53,6 +53,8 @@ function fake({ viewer, admin = false, more = false, queue = 0 }) {
       if (name === 'can_review_products') return { data: admin };
       window.log.push([name, args]);
       const found = db.products.find((r) => r.id === args.p_id);
+      // Como o banco: não aprova versão diferente da que foi aberta.
+      if (args.p_decision === 'approved' && args.p_seen !== found.updated_at) return { error: { message: 'DOKE_PRODUCT_CHANGED' } };
       found.review_status = args.p_decision;
       found.review_reason = args.p_reason;
       return { error: null };
@@ -196,7 +198,7 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
     if (shots) await tab.screenshot({ path: shots + '/analise-motivo.png' });
     await tab.getByRole('button', { name: 'Enviar' }).click();
     await tab.getByText('Nenhum produto esperando.').waitFor();
-    assert.deepStrictEqual(await tab.evaluate(() => window.log), [['review_product', { p_id: 'Em analise', p_decision: 'changes_requested', p_reason: 'Troque a primeira foto.' }]]);
+    assert.deepStrictEqual(await tab.evaluate(() => window.log), [['review_product', { p_id: 'Em analise', p_decision: 'changes_requested', p_reason: 'Troque a primeira foto.', p_seen: 'v1' }]]);
     assert.strictEqual(await tab.locator('[data-admin-stat="products"]').isVisible(), false);
     await tab.close();
     // Aprovar manda para a lista "Na loja", de onde também se retira.
@@ -213,7 +215,9 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
     await tab.evaluate(async () => { await window.DokeSupabase.getClient().from('products').update({ description: 'Outro texto.' }).eq('id', 'Em analise'); window.log.length = 0; });
     await tab.getByRole('button', { name: 'Aprovar' }).click();
     await tab.getByText('mudou enquanto').waitFor();
-    assert.deepStrictEqual(await tab.evaluate(() => window.log), []);
+    assert.deepStrictEqual(await tab.evaluate(() => window.log), [['review_product', { p_id: 'Em analise', p_decision: 'approved', p_reason: null, p_seen: 'v1' }]]);
+    await tab.getByRole('button', { name: 'Entendi' }).click();
+    await tab.getByRole('button', { name: 'Analisar' }).waitFor();
     await tab.close();
     // Mais de 50 esperando: o contador diz o total e o resto aparece em "Mostrar mais".
     tab = await open('/admin.html', { viewer: 'admin', admin: true, queue: 60 }, panel);

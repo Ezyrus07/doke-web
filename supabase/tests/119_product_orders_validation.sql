@@ -3,21 +3,15 @@ begin;
 do $$
 declare v_seller uuid; v_buyer uuid; v_other uuid; v_variant uuid; v_total int; v_order uuid; n int;
 begin
-  select p.seller_id, v.id, round(v.price_cents * (100 - p.discount_percent) / 100.0)::int * 2
-    into v_seller, v_variant, v_total
-    from public.products p join public.product_variants v on v.product_id = p.id
-    join public.users s on s.id = p.seller_id and s.status = 'active'
-   where p.review_status = 'approved' and not p.paused and p.offers_delivery and v.stock >= 2 limit 1;
-  if v_variant is null then
-    select p.seller_id, v.id, round(v.price_cents * (100 - p.discount_percent) / 100.0)::int * 2
-      into v_seller, v_variant, v_total
-      from public.products p join public.product_variants v on v.product_id = p.id
-      join public.users s on s.id = p.seller_id and s.status = 'active' limit 1;
-    if v_variant is null then raise exception 'precisa de um produto'; end if;
-    update public.products set review_status = 'approved', paused = false, offers_delivery = true
-     where id = (select product_id from public.product_variants where id = v_variant);
-    update public.product_variants set stock = 5 where id = v_variant;
-  end if;
+  -- Cria o próprio produto, de quem tem perfil profissional ativo.
+  select u.id into v_seller from public.users u join public.professional_profiles pp on pp.user_id = u.id
+   where u.status = 'active' and pp.setup_status = 'active' and u.role <> 'admin' limit 1;
+  if v_seller is null then raise exception 'falta um profissional de teste'; end if;
+  insert into public.products (seller_id, category_id, name, description, city, state, offers_delivery)
+  values (v_seller, 'comidas', 'Bolo de pedido', 'Produto usado só neste teste.', 'Salvador', 'BA', true) returning id into v_order;
+  insert into public.product_variants (product_id, price_cents, stock) values (v_order, 900, 5) returning id into v_variant;
+  update public.products set review_status = 'approved' where id = v_order;
+  v_total := 1800; v_order := null;
   select u.id into v_buyer from public.users u where u.id <> v_seller and u.status = 'active'
     and not exists (select 1 from public.cart_items c where c.user_id = u.id)
     and not exists (select 1 from public.product_orders o where o.buyer_id = u.id) limit 1;

@@ -24,9 +24,11 @@
   };
   const states = { pending: 'Em análise', approved: 'Na loja', changes_requested: 'Aguardando ajustes', rejected: 'Recusado', removed: 'Retirado' };
 
-  // O que o cliente lê e vê; se mudar durante a análise, a aprovação para.
-  const seen = (row) => JSON.stringify([row.name, row.description, row.category_id, row.city, row.state, row.district,
-    row.product_variants.map((v) => v.id + v.label).sort(), row.product_media.map((m) => m.id).sort()]);
+  // O banco recusa aprovar o que mudou desde que foi aberto, ou o que está sem foto ou opção.
+  const REFUSED = {
+    DOKE_PRODUCT_CHANGED: 'O anúncio mudou enquanto você olhava. Abra de novo para conferir.',
+    DOKE_PRODUCT_INCOMPLETE: 'O anúncio está sem foto ou sem opção de preço. Peça ajustes.'
+  };
 
   // Resumo na fila; a decisão é com o anúncio inteiro na tela.
   function card(row, person, urls, open) {
@@ -67,16 +69,13 @@
         if (reason === null) return;
         if (reason.trim().length < 10) { await root.DokeDialog.alert('Escreva o motivo com pelo menos 10 letras.'); return; }
       }
-      if (decision === 'approved') {
-        const now = (await api.from('products').select(columns).eq('id', row.id)).data?.[0];
-        if (!now || seen(now) !== seen(row)) {
-          await root.DokeDialog.alert('O anúncio mudou enquanto você olhava. Abra de novo para conferir.');
-          await render();
-          return;
-        }
+      const { error } = await api.rpc('review_product', { p_id: row.id, p_decision: decision, p_reason: reason, p_seen: row.updated_at });
+      if (error) {
+        const known = REFUSED[String(error.message).match(/DOKE_[A-Z_]+/)?.[0]];
+        await root.DokeDialog.alert(known || 'Não foi possível concluir. Atualize a página e tente de novo.');
+        if (known) await render();
+        return;
       }
-      const { error } = await api.rpc('review_product', { p_id: row.id, p_decision: decision, p_reason: reason });
-      if (error) { await root.DokeDialog.alert('Não foi possível concluir. Atualize a página e tente de novo.'); return; }
       await render();
     };
     const choices = row.review_status === 'approved' ? [['Retirar da loja', 'tonal', 'removed', 'Por que retirar da loja?']]

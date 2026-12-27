@@ -56,7 +56,7 @@ begin
 
   -- Admin aprova; aí todos veem.
   perform set_config('request.jwt.claims', json_build_object('sub', v_admin, 'role', 'authenticated')::text, true);
-  perform public.review_product(v_product, 'approved');
+  perform public.review_product(v_product, 'approved', null, (select updated_at from public.products where id = v_product));
   reset role;
   perform set_config('request.jwt.claims', '{"role":"anon"}', true);
   set local role anon;
