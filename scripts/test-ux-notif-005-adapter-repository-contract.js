@@ -2,8 +2,8 @@
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const inApp = fs.readFileSync('assets/js/features/in-app-notifications.js', 'utf8');
-const repo = fs.readFileSync('assets/js/repositories/notifications-repository.js', 'utf8');
+const inApp = fs.readFileSync('assets/js/features/in-app-notifications.js', 'utf8').replace(/\r\n/g, '\n');
+const repo = fs.readFileSync('assets/js/repositories/notifications-repository.js', 'utf8').replace(/\r\n/g, '\n');
 
 for (const required of [
   'const getNotificationService = () => window.Doke?.services?.notifications || null;',
