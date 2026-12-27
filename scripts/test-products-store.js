@@ -13,7 +13,7 @@ const page = (file) => fs.readFileSync(path.join(root, file), 'utf8')
   .replace(/<section class="doke-document-preloader"[\s\S]*?<\/section>/, '');
 const ADMIN = `<!doctype html><meta charset="utf-8">
 <link rel="stylesheet" href="/assets/css/pages/admin-foundation.css">
-<body><button data-admin-tab="products" hidden>Produtos</button><div class="admin-list" data-admin-products></div>`;
+<body><button data-admin-tab="products" hidden>Produtos<strong data-admin-stat="products" hidden>0</strong></button><div class="admin-list" data-admin-products></div>`;
 
 function fake({ viewer, admin = false, more = false }) {
   const row = (id, review_status, paused, extra) => ({ id, seller_id: 'dono', category_id: 'comidas', name: id,
@@ -166,6 +166,9 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
     // Na fila, o admin abre a página do produto para decidir.
     tab = await open('/admin.html', { viewer: 'admin', admin: true }, ['pages/admin-products.js']);
     assert.match(await tab.locator('.admin-list-item').textContent(), /Em analise.*@maria/s);
+    // A aba avisa quantos esperam, sem precisar abrir.
+    assert.strictEqual(await tab.locator('[data-admin-stat="products"]').textContent(), '1');
+    assert.strictEqual(await tab.locator('[data-admin-stat="products"]').isVisible(), true);
     assert.strictEqual(await tab.getByRole('link', { name: 'Analisar' }).getAttribute('href'), 'produto.html?id=Em%20analise');
     await tab.close();
 

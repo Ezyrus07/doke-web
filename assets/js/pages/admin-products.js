@@ -55,6 +55,8 @@
     if (!allowed) return empty(list, 'Só o admin confere produtos.');
     const { data, error } = await api.from('products').select(columns).eq('review_status', 'pending').order('created_at').limit(50);
     if (error) return empty(list, 'Não foi possível carregar os produtos.');
+    const count = document.querySelector('[data-admin-stat="products"]');
+    if (count) { count.textContent = String(data.length); count.hidden = !data.length; }
     if (!data.length) return empty(list, 'Nenhum produto esperando.');
     const paths = data.flatMap((row) => row.product_media.map((m) => row.seller_id + '/' + m.id));
     const signed = paths.length ? await api.storage.from('product-media').createSignedUrls(paths, 3600) : { data: [] };
