@@ -103,18 +103,28 @@
       const api = root.DokeSupabase?.getClient();
       if (!api) { fail('Produtos indisponíveis agora.'); return; }
       const ver = new URLSearchParams(root.location.search).get('ver');
-      // Os pedidos moram em "Pedidos"; o endereço antigo (avisos já enviados) leva para lá.
-      if (ver === 'pedidos') {
-        const aba = new URLSearchParams(root.location.search).get('aba');
-        root.location.replace('pedidos.html' + (aba === 'vendas' ? '?aba=vendas' : ''));
+      // O aviso de venda usa o endereço antigo: venda mora em "Vendas".
+      if (ver === 'pedidos' && new URLSearchParams(root.location.search).get('aba') === 'vendas') {
+        root.location.replace('pedidos.html?aba=vendas&tipo=produtos');
         return;
       }
-      const view = { carrinho: ['Carrinho', root.KontratCart] }[ver];
+      const tabs = document.querySelector('[data-store-tabs]');
+      if (ver === 'pedidos') tabs?.querySelectorAll('a').forEach((tab) => {
+        const active = tab.getAttribute('href').endsWith('?ver=pedidos');
+        tab.classList.toggle('is-active', active);
+        if (active) tab.setAttribute('aria-current', 'page');
+        else tab.removeAttribute('aria-current');
+      });
+      // Minhas compras: os pedidos de produto de quem está vendo.
+      const purchases = root.KontratProductOrders && { render: (body) => root.KontratProductOrders.render(body, api, {
+        changed: (total) => { if (!total) body.replaceChildren(node('p', 'store__status', 'Você ainda não comprou produtos.')); }
+      }) };
+      const view = { carrinho: ['Carrinho', root.KontratCart], pedidos: ['Minhas compras', purchases] }[ver];
       if (view?.[1]) {
         const section = list.closest('[data-store]');
-        const heading = node('h1', 'store__heading', view[0]);
+        const heading = node('h1', ver === 'pedidos' ? 'sr-only' : 'store__heading', view[0]);
         const body = node('div');
-        section.replaceChildren(heading, body);
+        section.replaceChildren(heading, ...(ver === 'pedidos' && tabs ? [tabs] : []), body);
         await view[1].render(body, api).catch((error) => {
           console.warn('[KontratStore:view]', error);
           body.replaceChildren(node('p', 'store__status', 'Não foi possível abrir. Atualize a página.'));

@@ -373,7 +373,7 @@ const SHARED_SIDEBAR_MARKUP = `
     <a class="nav-link nav-link--orders" href="pedidos.html">
       <span class="nav-link__start">
         <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 5.5h10"></path><path d="M7 9.5h10"></path><path d="M7 13.5h6"></path><path d="M5 4h14v16H5z"></path></svg></span>
-        <span>Compras</span>
+        <span>Pedidos</span>
       </span>
       <span class="nav-link__count" data-sidebar-orders-count hidden>0</span>
     </a>
@@ -1129,7 +1129,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/search/results-skeleton-shape.js?v=20261228-workers-v1",
     "assets/js/pages/search-results.js?v=20261228-match-v5"
   ],
-  "/pedidos.html": ["assets/js/components/profile-products.js?v=20261229-junto-v1", "assets/js/components/product-orders.js?v=20261229-vendas-v2", "assets/js/components/orders-products.js?v=20261229-titulo-v1", "assets/js/components/compare-proposals.js?v=20261229-revisao-v1", "assets/js/pages/pedidos.js"],
+  "/pedidos.html": ["assets/js/components/profile-products.js?v=20261229-junto-v1", "assets/js/components/product-orders.js?v=20261229-separado-v1", "assets/js/components/orders-products.js?v=20261229-separado-v1", "assets/js/components/compare-proposals.js?v=20261229-revisao-v1", "assets/js/pages/pedidos.js"],
   "/mensagens.html": ["assets/js/components/chat-composer-tools.js?v=20261219-mais-v1", "assets/js/pages/mensagens.js?v=20261225-proposta-v1"],
   "/notificacoes.html": ["assets/js/pages/notificacoes.js"],
   "/novidades.html": ["assets/js/components/platform-news.js?v=20261219-novidades-v1", "assets/js/pages/novidades.js?v=20261219-novidades-v1"],

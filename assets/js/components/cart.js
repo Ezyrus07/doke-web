@@ -351,7 +351,7 @@
         finish.disabled = true;
         note.hidden = true;
         problem = '';
-        const orders = 'pedidos.html';
+        const orders = 'produtos.html?ver=pedidos';
         const sending = root.KontratSubmitDialog?.create(container,
           { href: orders, action: 'Ver meu pedido', onAction: () => go(orders), onClose: () => go(orders) });
         sending?.pending('Enviando o pedido…', 'Não feche a página.');

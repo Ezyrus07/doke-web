@@ -9,7 +9,7 @@ const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'produtos.html'), 'utf8');
 const orders = fs.readFileSync(path.join(root, 'pedidos.html'), 'utf8');
 assert.ok(orders.includes('components/product-orders.js') && orders.includes('components/orders-products.js')
-  && html.includes('href="pedidos.html"'), 'Produtos não leva aos pedidos, ou Pedidos não mostra os de produto.');
+  && html.includes('href="produtos.html?ver=pedidos"'), 'Produtos não leva aos pedidos, ou Pedidos não mostra os de produto.');
 const PAGE = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
   + html.match(/<link[^>]*stylesheet[^>]*>/g).join('') + '<body data-page="produtos"><main><section class="store" data-store><div id="box"></div></section></main>';
 
@@ -128,22 +128,23 @@ function fake({ viewer, fail = false, empty = false }) {
     const real = orders.replace(/data-auth-guard="pending"/g, '').replace(/<script\b[\s\S]*?<\/script>/g, '')
       + '<style>body { visibility: visible !important; } .orders-startup-status, .doke-document-preloader { display: none !important; }</style>';
     for (const width of [1280, 390]) {
-      for (const [viewer, query, empty] of [['ana', '', false], ['bia', '?aba=vendas', false], ['ana', '', true]]) {
+      for (const [viewer, query, empty] of [['ana', '', false], ['bia', '?aba=vendas', false], ['bia', '?aba=vendas', true]]) {
         const page = await browser.newPage({ viewport: { width, height: 900 } });
         await page.route(origin + '/pedidos.html*', (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: real }));
         await page.goto(origin + '/pedidos.html' + query);
         await page.evaluate(fake, { viewer, empty });
         await page.evaluate(() => { window.DokeSupabase = { getClient: () => window.api }; });
         for (const script of ['core/navigation-registry', 'components/profile-products', 'components/product-orders', 'components/orders-products']) await page.addScriptTag({ url: origin + '/assets/js/' + script + '.js' });
-        const wallet = page.locator('[data-orders-wallet]');
-        assert.strictEqual(await wallet.isVisible(), Boolean(query));
-        if (empty) {
-          await page.waitForTimeout(300);
-          assert.strictEqual(await page.locator('[data-orders-products]').isHidden(), true);
-        } else {
-          await page.locator('.orders-product__card').first().waitFor();
-          const text = await page.locator('[data-orders-products]').innerText();
-          assert.ok(query ? text.includes('Informe o frete') : !text.includes('Informe o frete'), 'lado errado: ' + text);
+        const tabs = page.locator('[data-orders-kind]');
+        const products = page.locator('[data-orders-products]');
+        // Venda de produto nunca aparece misturada: nem em Pedidos, nem na aba de serviços.
+        assert.strictEqual(await products.isHidden(), true);
+        assert.strictEqual(await tabs.isVisible(), Boolean(query));
+        assert.strictEqual(await page.locator('[data-orders-wallet]').isVisible(), Boolean(query));
+        if (query) {
+          await tabs.getByRole('button', { name: /^Produtos/ }).click();
+          if (empty) await page.getByText('Você ainda não vendeu produtos.').waitFor();
+          else await page.getByText('Informe o frete').waitFor();
           assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sem sobra lateral em ' + width);
         }
         await page.close();

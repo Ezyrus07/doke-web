@@ -22,8 +22,8 @@
     },
     {
       id: 'orders',
-      label: 'Compras',
-      shortLabel: 'Compras',
+      label: 'Pedidos',
+      shortLabel: 'Pedidos',
       href: 'pedidos.html',
       icon: 'orders',
       drawerIcon: 'orders',
@@ -399,7 +399,7 @@
     var name = pageName(value);
     var base = PAGE_CONFIGS[name] || { key: name.replace(/\.html$/i, ''), search: false, title: '' };
     var active = getActiveId('/' + name);
-    var title = name === 'pedidos.html' ? (active === 'sales' ? 'Vendas' : 'Minhas compras') : base.title;
+    var title = name === 'pedidos.html' ? (active === 'sales' ? 'Vendas' : 'Pedidos') : base.title;
     return Object.assign({}, base, { active: active, title: title });
   }
 

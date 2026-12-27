@@ -255,7 +255,7 @@
       if (group === 'principal') {
         return [
           item({ href: 'inicio.html', label: 'Início', icon: 'home', navId: 'home' }),
-          item({ href: 'pedidos.html', label: 'Compras', icon: 'orders', badge: badges.orders, navId: 'orders' }),
+          item({ href: 'pedidos.html', label: 'Pedidos', icon: 'orders', badge: badges.orders, navId: 'orders' }),
           item({ href: 'mensagens.html', label: 'Mensagens', icon: 'messages', badge: badges.messages, navId: 'messages' }),
           item({ href: 'notificacoes.html', label: 'Notificações', icon: 'notifications', badge: badges.notifications, navId: 'notifications' }),
           item({ href: 'comunidade.html', label: 'Comunidade', icon: 'community', navId: 'communities' }),

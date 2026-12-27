@@ -1,4 +1,4 @@
-// "Minhas compras" e "Vendas": o mesmo arquivo de pedidos, um lado de cada vez, com serviços e produtos.
+// "Pedidos" (o que contratei) e "Vendas" usam o mesmo arquivo; venda de produto tem aba própria.
 (function (root) {
   'use strict';
   if (root.KontratOrdersProducts) return;
@@ -13,12 +13,26 @@
     page.dataset.side = sales ? 'sales' : 'purchases';
     const wallet = page.querySelector('[data-orders-wallet]');
     if (wallet) wallet.hidden = !sales;
-    const title = sales ? 'Vendas' : 'Minhas compras';
+    const title = sales ? 'Vendas' : 'Pedidos';
     document.title = 'Kontrat | ' + title;
     const name = page.querySelector('.orders-page-header__hero-name');
     if (name) name.textContent = title;
     const heading = page.querySelector('[data-orders-title]');
-    if (heading) heading.textContent = sales ? 'Vendas' : 'Compras';
+    if (heading) heading.textContent = title;
+    // Em Vendas, serviços e produtos ficam em abas separadas.
+    const bar = page.querySelector('[data-orders-kind]');
+    const show = (kind) => {
+      page.dataset.kind = kind;
+      section.hidden = kind !== 'products';
+      bar.querySelectorAll('button').forEach((button) => {
+        const active = button.dataset.kind === kind;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+    };
+    bar.hidden = !sales;
+    bar.onclick = (event) => { const button = event.target.closest('[data-kind]'); if (button) show(button.dataset.kind); };
+    show(sales && new URLSearchParams(root.location.search).get('tipo') === 'produtos' ? 'products' : 'services');
     // Os filtros da página valem também para os produtos.
     const state = root.DokeOrders?.state;
     if (state && !watching) {
@@ -31,24 +45,21 @@
     page.dataset.ordersFilter = state?.getState().filter || 'all';
 
     const api = root.DokeSupabase?.getClient();
-    if (!api || !root.KontratProductOrders) return;
+    if (!sales || !api || !root.KontratProductOrders) return;
     const list = section.querySelector('[data-orders-products-list]');
-    // O esqueleto só aparece para quem tinha pedido de produto deste lado na última visita.
-    const remember = 'kontrat.orders.products.' + page.dataset.side;
-    if (root.localStorage.getItem(remember)) {
-      list.replaceChildren(root.KontratProductOrders.skeleton());
-      section.hidden = false;
-    }
+    const empty = section.querySelector('[data-orders-products-empty]');
     const changed = (total) => {
-      section.hidden = !total;
-      if (total) root.localStorage.setItem(remember, '1');
-      else root.localStorage.removeItem(remember);
+      empty.hidden = total > 0;
+      const waiting = list.querySelectorAll('.orders-product__card--action').length;
+      const count = bar.querySelector('[data-orders-kind-waiting]');
+      count.textContent = String(waiting);
+      count.hidden = !waiting;
     };
+    list.replaceChildren(root.KontratProductOrders.skeleton());
     try {
       await root.KontratProductOrders.render(list, api, { sales, changed });
     } catch (error) {
       console.warn('[KontratOrdersProducts]', error);
-      section.hidden = false;
       const message = document.createElement('p');
       message.className = 'doke-error-state';
       message.textContent = 'Não foi possível carregar os pedidos de produtos. Atualize a página.';

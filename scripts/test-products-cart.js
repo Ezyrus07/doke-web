@@ -167,7 +167,7 @@ function fake({ viewer, items = [], address = null, fail = false }) {
     if (shots) await tab.screenshot({ path: shots + '/pedido-enviado.png' });
     await tab.getByRole('link', { name: 'Ver meu pedido' }).click();
     await tab.waitForFunction(() => window.went.length === 1);
-    assert.deepStrictEqual(await tab.evaluate(() => [window.log, window.went]), [[['rpc', 'create_product_orders', { p_expected_cents: 1800, p_pickup_sellers: ['dono'] }]], ['pedidos.html']]);
+    assert.deepStrictEqual(await tab.evaluate(() => [window.log, window.went]), [[['rpc', 'create_product_orders', { p_expected_cents: 1800, p_pickup_sellers: ['dono'] }]], ['produtos.html?ver=pedidos']]);
     await tab.close();
     tab = await cart({ viewer: 'outro', address, items: [['Bolo-v', 1]], fail: true });
     await tab.getByRole('button', { name: 'Fazer pedido' }).click();

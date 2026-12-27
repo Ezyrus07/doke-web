@@ -199,7 +199,7 @@
     if (!items.length) return null;
     const covers = await photos(api, items.slice(0, 1));
     const link = node('a', 'orders-product__latest');
-    link.href = 'pedidos.html';
+    link.href = 'produtos.html?ver=pedidos';
     const copy = node('span');
     copy.append(node('small', 'orders-product__muted', 'Seu último pedido'),
       node('strong', '', items[0].name + (items.length > 1 ? ' e mais ' + (items.length - 1) : '')));
