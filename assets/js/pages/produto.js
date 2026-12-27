@@ -10,7 +10,7 @@
     view.dataset.ready = 'true';
 
     const status = view.querySelector('[data-view-status]');
-    const { columns, bySort, pathOf, signedUrls, priceParts } = products;
+    const { columns, bySort, pathOf, signedUrls, priceParts, cents } = products;
 
     function node(tag, className, text) {
       const element = document.createElement(tag);
@@ -45,7 +45,9 @@
       const group = node('div', 'product-view__options');
       group.setAttribute('role', 'group');
       group.setAttribute('aria-label', 'Opções');
+      let current = [];
       const choose = (variant, button) => {
+        current = [variant, button];
         price.replaceChildren(...priceParts(variant.price_cents, row.discount_percent));
         stock.textContent = variant.stock === 0 ? 'Esgotado' : variant.stock === 1 ? 'Última unidade' : variant.stock + ' disponíveis';
         group.querySelectorAll('button').forEach((other) => {
@@ -61,6 +63,7 @@
       });
       if (list.length) choose(list.find((v) => v.stock > 0) || list[0], group.children[Math.max(0, list.findIndex((v) => v.stock > 0))]);
       group.hidden = list.length < 2;
+      group.refresh = () => { if (current.length) choose(...current); };
       return group;
     }
 
@@ -102,6 +105,73 @@
           'Envio', 'Frete informado após o pedido');
       }
       return box;
+    }
+
+    // Preço e desconto mudam aqui mesmo: não passam pela análise.
+    function priceEditor(api, row, buttons, refresh) {
+      const form = node('form', 'product-view__pricing');
+      form.noValidate = true;
+      const list = [...row.product_variants].sort(bySort);
+      const field = (label, value, mode, length) => {
+        const wrap = node('label', 'doke-field');
+        const input = node('input', 'doke-input');
+        input.type = 'text';
+        input.inputMode = mode;
+        input.maxLength = length;
+        input.value = value;
+        wrap.append(node('span', '', label), input);
+        form.append(wrap);
+        return input;
+      };
+      const prices = list.map((v) => field(list.length > 1 ? 'Preço de ' + v.label + ' (R$)' : 'Preço (R$)',
+        (v.price_cents / 100).toFixed(2).replace('.', ','), 'decimal', 12));
+      const discount = field('Desconto em % (opcional)', row.discount_percent || '', 'numeric', 2);
+      const error = node('p', 'product-view__pricing-error');
+      error.setAttribute('role', 'alert');
+      error.hidden = true;
+      const save = node('button', 'doke-btn doke-btn--primary', 'Salvar');
+      save.type = 'submit';
+      const cancel = node('button', 'doke-btn doke-btn--ghost', 'Cancelar');
+      cancel.type = 'button';
+      const actions = node('div', 'product-view__owner');
+      actions.append(cancel, save);
+      form.append(error, actions);
+      const close = () => { form.replaceWith(buttons); };
+      cancel.addEventListener('click', close);
+      const say = (text) => { error.textContent = text; error.hidden = false; };
+      form.addEventListener('input', () => { error.hidden = true; });
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const values = prices.map((input) => cents(input.value));
+        const off = Number(discount.value.trim() || 0);
+        if (values.some((value) => !(value >= 100 && value <= 10000000))) return say('O preço vai de R$ 1,00 a R$ 100.000,00.');
+        if (!(Number.isInteger(off) && off >= 0 && off <= 90)) return say('O desconto vai de 0 a 90%.');
+        save.disabled = true;
+        error.hidden = true;
+        try {
+          // O banco só deixa o dono mudar; nenhuma linha alterada quer dizer que não salvou.
+          const write = async (table, patch, id) => {
+            const result = await api.from(table).update(patch).eq('id', id).select('id');
+            if (result.error || !result.data?.length) throw result.error || new Error('sem permissão');
+          };
+          for (const [index, variant] of list.entries()) {
+            if (values[index] === variant.price_cents) continue;
+            await write('product_variants', { price_cents: values[index] }, variant.id);
+            variant.price_cents = values[index];
+          }
+          if (off !== (row.discount_percent || 0)) {
+            await write('products', { discount_percent: off }, row.id);
+            row.discount_percent = off;
+          }
+          refresh();
+          close();
+        } catch (failure) {
+          console.warn('[KontratProduct:price]', failure);
+          say('Não foi possível salvar. Atualize a página e confira.');
+          save.disabled = false;
+        }
+      });
+      return form;
     }
 
     // Análise do admin: a mesma página que o cliente vê, com a decisão em cima.
@@ -188,7 +258,19 @@
       if (viewer === row.seller_id) {
         const edit = node('a', 'doke-btn doke-btn--tonal', 'Editar produto');
         edit.href = 'vender-produto.html?produto=' + row.id;
-        info.append(edit);
+        const buttons = node('div', 'product-view__owner');
+        if (row.review_status !== 'removed') {
+          const change = node('button', 'doke-btn doke-btn--primary', 'Preço e desconto');
+          change.type = 'button';
+          change.addEventListener('click', () => {
+            const form = priceEditor(api, row, buttons, group.refresh);
+            buttons.replaceWith(form);
+            form.querySelector('input').focus();
+          });
+          buttons.append(change);
+        }
+        buttons.append(edit);
+        info.append(buttons);
         if (row.review_status !== 'approved') info.append(node('p', '', 'Só você e a equipe veem este produto até ele ser aprovado.'));
         if (row.review_reason && row.review_status !== 'pending') info.append(node('p', '', 'Motivo: ' + row.review_reason));
       } else {

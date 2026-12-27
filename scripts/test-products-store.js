@@ -34,7 +34,14 @@ function fake({ viewer, admin = false, more = false }) {
       eq: (k, v) => { tests.push((r) => r[k] === v); return q; },
       in: (k, v) => { tests.push((r) => v.includes(r[k])); return q; },
       ilike: (k, v) => { window.log.push(['busca', v]); const text = v.slice(1, -1).toLowerCase(); tests.push((r) => r[k].toLowerCase().includes(text)); return q; },
-      then: (resolve) => resolve({ data: db[table].filter((r) => tests.every((t) => t(r))), error: null }) };
+      update: (patch) => { q.patch = patch; return q; },
+      then: (resolve) => {
+        if (q.patch) window.log.push(['update', table, q.patch]);
+        const source = table === 'product_variants' ? db.products.flatMap((p) => p.product_variants) : db[table];
+        const data = source.filter((r) => tests.every((t) => t(r)));
+        if (q.patch) data.forEach((r) => Object.assign(r, q.patch));
+        resolve({ data, error: null });
+      } };
     return q;
   };
   window.DokeSupabase = { getClient: () => ({
@@ -135,6 +142,27 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
     await tab.getByText('Só o admin').waitFor();
     assert.strictEqual(await tab.locator('[data-admin-tab]').isVisible(), false);
     await tab.close();
+    // Quem vende muda preço e desconto na própria página, sem passar pela análise.
+    tab = await open('/produto.html?id=Bolo', { viewer: 'dono' }, ['components/profile-products.js', 'pages/produto.js'], 390);
+    await tab.getByRole('button', { name: 'Preço e desconto' }).click();
+    await tab.getByLabel('Preço de Grande (R$)').fill('0,50');
+    await tab.getByRole('button', { name: 'Salvar' }).click();
+    await tab.getByText('O preço vai de').waitFor();
+    assert.deepStrictEqual(await tab.evaluate(() => window.log), []);
+    await tab.getByLabel('Preço de Grande (R$)').fill('20,00');
+    await tab.getByLabel('Desconto em %').fill('25');
+    if (shots) await tab.screenshot({ path: shots + '/preco-celular.png' });
+    await tab.getByRole('button', { name: 'Salvar' }).click();
+    await tab.getByRole('button', { name: 'Preço e desconto' }).waitFor();
+    assert.match(await tab.locator('.product-view__price').textContent(), /15,00.*20,00-25%/);
+    assert.deepStrictEqual(await tab.evaluate(() => window.log), [['update', 'product_variants', { price_cents: 2000 }], ['update', 'products', { discount_percent: 25 }]]);
+    await tab.close();
+    // Outra pessoa não vê o botão.
+    tab = await open('/produto.html?id=Bolo', { viewer: 'outro' }, ['components/profile-products.js', 'pages/produto.js']);
+    await tab.locator('.product-view').waitFor();
+    assert.strictEqual(await tab.getByRole('button', { name: 'Preço e desconto' }).count(), 0);
+    await tab.close();
+
     // Na fila, o admin abre a página do produto para decidir.
     tab = await open('/admin.html', { viewer: 'admin', admin: true }, ['pages/admin-products.js']);
     assert.match(await tab.locator('.admin-list-item').textContent(), /Em analise.*@maria/s);

@@ -43,6 +43,11 @@
 .product-view__review h2 { margin: 0; color: var(--color-heading); font-size: 1.1rem; }
 .product-view__review p { margin: 0; color: var(--color-text-muted); overflow-wrap: anywhere; }
 .product-view__review-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.product-view__owner { display: flex; flex-wrap: wrap; gap: 8px; }
+.product-view__owner > * { flex: 1 1 160px; }
+.product-view__pricing { display: grid; gap: 12px; }
+.product-view__info .product-view__pricing-error { color: #9b1c1c; font-weight: 700; }
+.product-view__pricing-error[hidden] { display: none; }
 .product-view__price { color: var(--color-heading); font-size: 2rem; font-weight: 800; line-height: 1.1; }
 .product-view__stock { font-weight: 700; }
 .product-skeleton { display: grid; gap: inherit; min-width: 0; }
