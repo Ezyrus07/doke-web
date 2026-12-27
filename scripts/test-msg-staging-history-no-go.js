@@ -13,7 +13,11 @@ let r=run('--json');assert.equal(r.status,0,r.stderr);const evidence=JSON.parse(
 assert.equal(evidence.verdict,'STAGING_NO_GO');
 assert.equal(evidence.appliedMigrationCount,218);
 assert.equal(evidence.olderTargetWithLaterAppliedVersions,49);
-assert.equal(evidence.localSqlFiles,187);
+const migrations=path.join(root,'supabase/migrations');
+const localSqlFiles=fs.readdirSync(migrations).filter(name=>name.endsWith('.sql')).length;
+assert.equal(evidence.source,'historical-read-only-snapshot');
+assert.equal(evidence.localSqlFiles,localSqlFiles);
+assert.equal(evidence.localSqlFilesWithoutAppliedVersion,localSqlFiles-evidence.exactVersionMatches);
 assert.equal(evidence.exactVersionMatches,11);
 assert.equal(evidence.hostedVersionsWithoutLocalFilename,207);
 assert.equal(evidence.locallyMissingLaterVersions,46);

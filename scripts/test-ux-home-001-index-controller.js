@@ -9,10 +9,12 @@ const vm = require('node:vm');
 const rootDir = path.resolve(__dirname, '..');
 const railSource = fs.readFileSync(path.join(rootDir, 'assets/js/pages/home/rail-state.js'), 'utf8');
 const controllerSource = fs.readFileSync(path.join(rootDir, 'assets/js/pages/index-data-controller.js'), 'utf8');
+const publicServicesSource = fs.readFileSync(path.join(rootDir, 'assets/js/pages/home/public-services.js'), 'utf8');
 
 function createNode(tagName = 'div') {
   const attributes = new Map();
   const listeners = new Map();
+  let textContent = '';
   const node = {
     tagName: String(tagName).toUpperCase(),
     dataset: {},
@@ -22,7 +24,8 @@ function createNode(tagName = 'div') {
     disabled: false,
     isConnected: true,
     parentNode: null,
-    textContent: '',
+    get textContent() { return textContent; },
+    set textContent(value) { textContent = value; node.children = []; },
     setAttribute(name, value) { attributes.set(name, String(value)); },
     getAttribute(name) { return attributes.get(name) || null; },
     removeAttribute(name) { attributes.delete(name); },
@@ -128,11 +131,14 @@ function createHarness({
   let serviceCalls = 0;
   const hydrationCalls = [];
   const experienceStates = [];
+  const catalogLifecycle = [];
 
   const document = {
     readyState: 'loading',
+    body: { dataset: {} },
     querySelector(selector) {
-      if (selector === '[data-state-boundary="index"], .shell-home__workspace') return currentRoot;
+      if (selector === '[data-state-boundary="index"]' ||
+          selector === '[data-state-boundary="index"], .shell-home__workspace') return currentRoot;
       return null;
     },
     createElement: createNode,
@@ -140,6 +146,7 @@ function createHarness({
     removeEventListener(type) { documentListeners.delete(type); },
     dispatchEvent(event) {
       documentEvents.push(event);
+      if (event.type === 'doke:home-services-rendered') catalogLifecycle.push(`render:${event.detail.count}`);
       return true;
     }
   };
@@ -162,6 +169,7 @@ function createHarness({
       this.bubbles = Boolean(options?.bubbles);
     },
     URLSearchParams,
+    AbortController,
     Promise,
     Map,
     Set,
@@ -190,6 +198,7 @@ function createHarness({
     states: {
       set(_root, state, metadata) {
         experienceStates.push({ state, metadata });
+        catalogLifecycle.push(state);
       }
     }
   };
@@ -212,33 +221,31 @@ function createHarness({
       }
     }
   };
-  window.Doke.homePublicServices = {
-    render(items) {
-      const normalized = Array.isArray(items) ? items : [];
-      const featured = currentRoot.regions['featured-services'].list;
-      const more = currentRoot.regions['more-services'].list;
-      featured.children = normalized.slice(0, 6).map(() => createNode('article'));
-      more.children = normalized.slice(6).map(() => createNode('article'));
-      return normalized.length;
-    }
-  };
+  window.Doke.publicServiceCard = { create() { return createNode('article'); } };
+  window.Doke.homeFavoritesSurface = { boot() {} };
   window.DokePageHydration = {
     create() {
+      let hydrating = false;
       return {
-        start() { hydrationCalls.push({ type: 'start' }); },
-        ready(input) { hydrationCalls.push({ type: 'ready', input }); },
-        error(error, input) { hydrationCalls.push({ type: 'error', error, input }); }
+        start() { hydrating = true; hydrationCalls.push({ type: 'start' }); },
+        ready(input) { hydrating = false; hydrationCalls.push({ type: 'ready', input }); },
+        error(error, input) { hydrating = false; hydrationCalls.push({ type: 'error', error, input }); },
+        isHydrating() { return hydrating; },
+        usesSkeleton() { return true; }
       };
     }
   };
 
+  vm.runInContext(publicServicesSource, context, { filename: 'assets/js/pages/home/public-services.js' });
   vm.runInContext(controllerSource, context, { filename: 'assets/js/pages/index-data-controller.js' });
 
   return {
     api: window.Doke.indexDataController,
+    publicServices: window.Doke.homePublicServices,
     documentEvents,
     hydrationCalls,
     experienceStates,
+    catalogLifecycle,
     get root() { return currentRoot; },
     serviceCalls() { return serviceCalls; },
     setServices(count) {
@@ -347,6 +354,7 @@ async function verifyStalePreservationAndSingleFlight() {
   request.resolve(services(7));
   await Promise.all([first, second]);
   assert.equal(railSnapshot(harness.root, 'featured-services').freshness, 'fresh');
+
 }
 
 async function verifyRouteFence() {
@@ -375,7 +383,7 @@ async function verifyOfflineRootFailure() {
   assert.equal(errorEvent.detail.errorCode, 'DOKE_HOME_OFFLINE');
 }
 
-Promise.resolve()
+const run = () => Promise.resolve()
   .then(verifyAcceptedCounts)
   .then(verifyPartialFailureAndSanitization)
   .then(verifyStalePreservationAndSingleFlight)
@@ -390,3 +398,7 @@ Promise.resolve()
     console.error(error.stack || error.message || error);
     process.exit(1);
   });
+
+if (require.main === module) void run();
+
+module.exports = { createHarness, run };

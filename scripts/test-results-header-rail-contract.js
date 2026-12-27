@@ -5,7 +5,7 @@
  * x-axis as the global app header after direct load and /doke-web/ subdirectory load.
  */
 const fs = require('fs');
-const http = require('http');
+const http = require('node:http');
 const path = require('path');
 const { chromium } = require('@playwright/test');
 
@@ -44,43 +44,7 @@ function nearlyEqual(actual, expected, message) {
   assert(Math.abs(actual - expected) <= tolerance, `${message}: expected ${actual} ≈ ${expected}`);
 }
 
-function createStaticServer() {
-  return new Promise((resolve) => {
-    const server = http.createServer((request, response) => {
-      let urlPath = decodeURIComponent((request.url || '').split('?')[0]);
-      if (urlPath.startsWith('/doke-web/')) urlPath = urlPath.slice('/doke-web'.length);
-      if (urlPath === '/' || urlPath === '') urlPath = '/inicio.html';
-
-      const filePath = path.normalize(path.join(root, urlPath));
-      if (!filePath.startsWith(root)) {
-        response.writeHead(403);
-        response.end('Forbidden');
-        return;
-      }
-
-      fs.stat(filePath, (error, stat) => {
-        if (error || !stat.isFile()) {
-          response.writeHead(404);
-          response.end(`Not found: ${urlPath}`);
-          return;
-        }
-
-        response.writeHead(200, {
-          'content-type': mimeTypes.get(path.extname(filePath).toLowerCase()) || 'application/octet-stream',
-        });
-        fs.createReadStream(filePath).pipe(response);
-      });
-    });
-
-    server.listen(0, '127.0.0.1', () => resolve(server));
-  });
-}
-
-async function installNetworkMocks(context) {
-  await context.route('**/assets/js/repositories/search-repository.js*', async (route) => {
-    const response = await route.fetch();
-    const originalBody = await response.text();
-    const harness = `
+const searchFixture = `
 ;(function () {
   var Doke = window.Doke || (window.Doke = {});
   var repositories = Doke.repositories || (Doke.repositories = {});
@@ -134,8 +98,34 @@ async function installNetworkMocks(context) {
     getContract: function () { return original.getContract(); }
   });
 }());`;
-    await route.fulfill({ response, body: `${originalBody}\n${harness}` });
+
+function startStaticServer() {
+  return new Promise((resolve, reject) => {
+    const server = http.createServer((request, response) => {
+      const url = new URL(request.url, 'http://127.0.0.1');
+      const pathname = decodeURIComponent(url.pathname).replace(/^\/doke-web(?=\/)/, '');
+      const file = path.resolve(root, '.' + pathname);
+      if (path.relative(root, file).startsWith('..') || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+        response.writeHead(404).end();
+        return;
+      }
+      response.setHeader('Content-Type', mimeTypes.get(path.extname(file).toLowerCase()) || 'application/octet-stream');
+      if (pathname === '/assets/js/repositories/search-repository.js') {
+        response.end(fs.readFileSync(file, 'utf8') + '\n' + searchFixture);
+      } else {
+        fs.createReadStream(file).pipe(response);
+      }
+    });
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      server.unref();
+      resolve(server);
+    });
   });
+}
+
+async function installNetworkMocks(context, origin) {
+  await context.route((url) => url.origin !== origin, (route) => route.abort());
   await context.route('https://fonts.googleapis.com/**', (route) => route.fulfill({ status: 200, body: '' }));
   await context.route('https://fonts.gstatic.com/**', (route) => route.abort());
   await context.route('https://cdn.jsdelivr.net/**', (route) => route.fulfill({
@@ -177,30 +167,35 @@ async function collectLayout(page) {
       appHeaderInner: rectFor('.app-header__inner'),
       pageInner: rectFor('.page__content-inner'),
       resultsSearchbar: rectFor('.results-searchbar'),
-      resultsLayout: rectFor('.results-layout'),
+      resultsLayout: rectFor('[data-results-layout][data-results-hydration-ready]'),
       resultsMain: rectFor('.results-main'),
     };
   });
 }
 
 async function main() {
-  const server = await createStaticServer();
-  const port = server.address().port;
+  const server = await startStaticServer();
+  const origin = 'http://127.0.0.1:' + server.address().port;
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
     || (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
   const browser = await chromium.launch({ executablePath, headless: true, args: ['--no-sandbox'] });
   const report = [];
 
   try {
-    for (const route of routes) {
+    for (const [index, route] of routes.entries()) {
+      const initialViewport = index === 0 ? { width: 390, height: 844 } : { width: 1366, height: 768 };
+      const context = await browser.newContext({ viewport: initialViewport, deviceScaleFactor: 1 });
+      await installNetworkMocks(context, origin);
+      const page = await context.newPage();
+      await page.goto(origin + route, { waitUntil: 'commit' });
+      const result = page.locator('[data-results-layout][data-results-hydration-ready]').getByText('QA deterministic sSAS service', { exact: true });
+      await result.first().waitFor({ state: 'visible', timeout: 20_000 });
+
       for (const [width, height] of viewports) {
         const viewportLabel = `${route} ${width}x${height}`;
-        const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
-        await installNetworkMocks(context);
-        const page = await context.newPage();
-        await page.goto(`http://127.0.0.1:${port}${route}`, { waitUntil: 'domcontentloaded' });
-        await page.waitForTimeout(650);
-
+        await page.setViewportSize({ width, height });
+        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        await result.first().waitFor({ state: 'visible' });
         const layout = await collectLayout(page);
         assert(layout.bodyPage === 'resultados', `${viewportLabel}: body[data-page] should be resultados`);
         assert(layout.scrollWidth - layout.clientWidth <= tolerance, `${viewportLabel}: involuntary horizontal overflow`);
@@ -218,9 +213,8 @@ async function main() {
         }
 
         report.push({ route, viewport: `${width}x${height}`, layout });
-        await page.close();
-        await context.close();
       }
+      await context.close();
     }
   } finally {
     await browser.close();

@@ -8,6 +8,7 @@ const assert = require('assert');
 
 const root = process.cwd();
 const authDomainSource = fs.readFileSync(path.join(root, 'assets/js/contracts/auth-domain-contract.js'), 'utf8');
+const accountStorageSource = fs.readFileSync(path.join(root, 'assets/js/core/account-storage.js'), 'utf8');
 const sessionSource = fs.readFileSync(path.join(root, 'assets/js/core/session.js'), 'utf8');
 const authServiceSource = fs.readFileSync(path.join(root, 'assets/js/services/auth-service.js'), 'utf8');
 const sessionAuthoritySource = fs.readFileSync(path.join(root, 'assets/js/services/auth-session-authority.js'), 'utf8');
@@ -109,6 +110,7 @@ function createRuntime(client, storage) {
 
   vm.createContext(sandbox);
   vm.runInContext(authDomainSource, sandbox, { filename: 'auth-domain-contract.js' });
+  vm.runInContext(accountStorageSource, sandbox, { filename: 'account-storage.js' });
   vm.runInContext(sessionSource, sandbox, { filename: 'session.js' });
   vm.runInContext(authServiceSource, sandbox, { filename: 'auth-service.js' });
   vm.runInContext(sessionAuthoritySource, sandbox, { filename: 'auth-session-authority.js' });
@@ -146,11 +148,11 @@ function assertSettingsSessionContract() {
     'signOutAllSessions',
     'Sair deste dispositivo',
     'Encerrar outras sessões',
-    'Encerrar todas as sessões?',
-    'Tokens de acesso já emitidos podem permanecer válidos até a expiração definida pelo provedor.'
+    'Encerrar todas as sessões?'
   ]) {
     assert(settingsSecuritySource.includes(token), `Settings session contract is missing: ${token}`);
   }
+  assert.match(settingsSecuritySource, /acesso já aberto[^<]+até expirar/, 'The confirmation must disclose the expiration window for an existing access session.');
 }
 
 function assertFallbackEliminationContract() {

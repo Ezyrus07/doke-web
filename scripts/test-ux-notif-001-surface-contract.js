@@ -39,13 +39,20 @@ assert(repository.includes("freshness: normalizeText(metadata.freshness || 'UNKN
 assert(repository.includes('completeSnapshot: metadata.completeSnapshot !== false'));
 
 assert(page.includes("const getNotificationCenter = () => window.Doke?.notificationCenter || null"));
-assert(page.includes('center?.createFence?.()'));
+assert(/const fence\s*=\s*getNotificationCenter\(\)\??\.createFence\??\.\(\)/.test(page));
+assert(/if\s*\(fence\s*&&\s*!getNotificationCenter\(\)\??\.isFenceCurrent\??\.\(fence\)\)\s*return false;/.test(page));
 assert(page.includes('commitNotificationItems'));
 assert(page.includes('center.replace'));
 assert(page.includes("getNotificationCenter()?.markRead?.(id)"));
 assert(page.includes("getNotificationCenter()?.dismiss?.(id)"));
 assert(!page.includes("querySelectorAll('[data-notifications-unread-count]"));
-assert(!page.includes("doke:notification-center-changed', () => refreshLocalNotifications"));
+const syncListener = page.match(/addEventListener\('doke:notification-center-changed',[\s\S]*?\}, \{ signal \}\);/)?.[0];
+assert(syncListener, 'Notification center changes must update the local surface.');
+assert(syncListener.includes('committingNotificationItems'), 'Commits must not render their own event a second time.');
+assert(syncListener.includes('notificationsAccount === getNotificationsAccount()'), 'Center changes must match the current account.');
+assert(syncListener.includes('center.getSnapshot()') && syncListener.includes('renderNotificationItems(snapshot.items)'));
+assert(syncListener.includes('notificationCenterFence') && syncListener.includes('unconfirmedEmpty'));
+assert(!syncListener.includes('refreshLocalNotifications'), 'Center change events must not start another read.');
 assert(center.includes('var BADGE_SELECTORS = Object.freeze({'));
 assert(center.includes("unreadTotal: '[data-notifications-unread-count]'"));
 assert(center.includes("actionRequiredTotal: '[data-notifications-action-required-count]'"));

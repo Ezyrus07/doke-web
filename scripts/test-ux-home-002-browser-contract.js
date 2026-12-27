@@ -14,6 +14,7 @@ function servicesFixture() {
     const number = index + 1;
     return {
       id: `browser-service-${number}`,
+      professionalId: number === 8 || number === 11 ? 'followed-professional' : 'other-professional',
       status: 'active',
       title: `Serviço ${number}`,
       category: number % 2 ? 'Reforma' : 'Limpeza',
@@ -130,7 +131,19 @@ async function main() {
     state = await snapshot();
     assert.equal(state.resultState, 'unavailable');
     assert.equal(await cards().count(), 0);
-    assert.match(await page.locator('[data-list-empty-message]').textContent(), /Seguindo/);
+    assert.match(await page.locator('[data-list-empty-message]').textContent(), /Entre na sua conta/);
+    assert.match(await page.locator('[data-more-services-count-feedback]').textContent(), /Entre na sua conta/);
+
+    await page.getByRole('tab', { name: 'Para você' }).click();
+    await page.evaluate(() => {
+      window.DokeFollowsRepository = { async listFollowing() { return ['followed-professional']; } };
+    });
+    await page.getByRole('tab', { name: 'Seguindo' }).click();
+    await page.waitForFunction(() => window.Doke.homeMoreServicesSurface.getSnapshot().resultState === 'ready');
+    state = await snapshot();
+    assert.equal(state.resultCount, 2);
+    assert.deepEqual((await cards().evaluateAll((items) => items.map((item) => item.dataset.serviceId))).sort(),
+      ['browser-service-11', 'browser-service-8'], 'Signed-in following must show only cards from followed professionals.');
 
     await page.getByRole('tab', { name: 'Para você' }).click();
     state = await snapshot();

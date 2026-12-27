@@ -19,7 +19,6 @@ assert(interactions.includes('getCardServiceId'), 'Ad card interactions must res
 assert(interactions.includes('resolveDetailHref'), 'Ad card interactions must expose one detail href resolver.');
 assert(interactions.includes("serviceApi.getDetailUrl(serviceId)"), 'Ad cards must use the services routing authority when available.');
 assert(!interactions.includes("cta.href = withParams(DETAIL_PAGE, { anuncio: context.ad });"), 'Ad card hydration must not overwrite a valid id href with an ad slug.');
-assert(interactions.includes("cta.href = resolveDetailHref(card, context)"), 'Dynamic card CTAs must preserve the canonical service id.');
 
 assert(repository.includes('fetchRemoteServiceById'), 'Services repository must support targeted remote detail reads.');
 assert(repository.includes(".eq('external_id', id).maybeSingle()"), 'Repository must resolve public external ids.');
@@ -36,16 +35,24 @@ assert(detailHtml.includes('data-detail-empty-message'), 'Detail page must expos
 assert(detailHtml.includes('data-detail-error-message'), 'Detail page must expose contextual error copy.');
 assert(detailHtml.includes('data-detail-retry'), 'Detail page must expose a retry action.');
 
-for (const [name, html] of [['inicio.html', indexHtml], ['resultados.html', resultsHtml]]) {
-  assert(/ad-card-interactions\.js\?v=20260719-canonical-service-route-v1/.test(html), `${name} must bust the obsolete slug-routing script cache.`);
+function versionedScript(html, file) {
+  const sources = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map((match) => match[1]);
+  const matching = sources.filter((source) => source.split('?')[0] === file);
+  assert(matching.length === 1, `${file} must be loaded once.`);
+  assert(new URL(matching[0], 'https://doke.test/').searchParams.get('v'), `${file} must be versioned.`);
+  return matching[0];
 }
-assert(/detalhe-anuncio-data-controller\.js\?v=20260720-moderation-flow-v1/.test(detailHtml), 'Detail data controller cache must align with the moderation renderer.');
-assert(/detalhe-anuncio\.js\?v=20260720-moderation-flow-v1/.test(detailHtml), 'Detail renderer cache must invalidate the pre-moderation script.');
+const adCardScript = 'assets/js/components/ad-card-interactions.js';
+assert(versionedScript(indexHtml, adCardScript) === versionedScript(resultsHtml, adCardScript), 'Home and Results must load the same card interaction version.');
+const detailDataScript = versionedScript(detailHtml, 'assets/js/pages/detalhe-anuncio-data-controller.js');
+const detailRenderScript = versionedScript(detailHtml, 'assets/js/pages/detalhe-anuncio.js');
+assert(detailHtml.indexOf(detailDataScript) < detailHtml.indexOf(detailRenderScript), 'Detail data controller must be loaded before the renderer.');
 
 console.log('Detail ad canonical route static contract: PASS');
 
 const runInteractionsRuntime = () => {
   const assigned = [];
+  const cards = [];
   const context = {
     console,
     URL,
@@ -54,11 +61,12 @@ const runInteractionsRuntime = () => {
       readyState: 'complete',
       documentElement: {},
       addEventListener() {},
-      querySelectorAll() { return []; }
+      querySelectorAll(selector) { return selector === '.doke-ad-card' ? cards : []; }
     },
     window: {
       location: {
         href: 'https://doke.local/inicio.html',
+        origin: 'https://doke.local',
         assign(href) { assigned.push(href); }
       },
       Doke: {
@@ -74,14 +82,23 @@ const runInteractionsRuntime = () => {
   context.window.document = context.document;
   vm.runInNewContext(interactions, context, { filename: 'ad-card-interactions.js' });
   const api = context.window.Doke.adCardInteractions;
-  const cta = { getAttribute(name) { return name === 'href' ? 'detalhe-anuncio.html?id=service_123' : ''; } };
+  const cta = {
+    tagName: 'A',
+    href: 'detalhe-anuncio.html?anuncio=old-slug',
+    getAttribute(name) { return name === 'href' ? this.href : ''; },
+    removeAttribute() {}
+  };
   const card = {
     dataset: { serviceId: 'service_123' },
+    classList: { remove() {} },
     querySelector(selector) { return selector.includes('cta') ? cta : null; }
   };
   assert(api.getCardServiceId(card) === 'service_123', 'Runtime card resolver must prefer data-service-id.');
   assert(api.resolveDetailHref(card, { serviceId: 'service_123' }) === 'detalhe-anuncio.html?id=service_123', 'Runtime detail href must preserve the canonical service id.');
   assert(api.resolveDetailHref(card, { serviceId: 'service_123' }, 'avaliacoes') === 'detalhe-anuncio.html?id=service_123#avaliacoes', 'Runtime rating href must preserve id and append the review anchor.');
+  cards.push(card);
+  api.hydrate();
+  assert(cta.href === 'detalhe-anuncio.html?id=service_123', 'Hydration must write the canonical route to the actual CTA.');
 
   const hrefOnlyCard = {
     dataset: {},
@@ -169,6 +186,13 @@ const runRepositoryRuntime = async () => {
   };
   const client = {
     from(table) {
+      if (table === 'user_profiles') {
+        return {
+          select() {
+            return { in: async () => ({ data: [], error: null }) };
+          }
+        };
+      }
       assert(table === 'services', 'Targeted detail read must query the services table.');
       return {
         select() {

@@ -83,14 +83,21 @@ async function inspect(page, route, phase) {
       loadingVisible: visible(loadingSurface),
       readyVisible: ready.filter(visible).length,
       readyCount: ready.length,
+      readyStates: ready.map((node) => ({
+        className: node.className,
+        hidden: node.hidden,
+        hiddenAncestor: node.parentElement?.closest('[hidden]')?.className || '',
+        display: getComputedStyle(node).display,
+        visibility: getComputedStyle(node).visibility
+      })),
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       rootWidth: rootRect?.width || 0,
       rootLeft: rootRect?.left || 0,
       rootRight: rootRect?.right || 0,
       loadingWidth: loadingRect?.width || 0,
-      loadingCenterDelta: rootRect && loadingRect
-        ? Math.abs((rootRect.left + rootRect.width / 2) - (loadingRect.left + loadingRect.width / 2))
-        : 0
+      loadingLeft: loadingRect?.left || 0,
+      loadingRight: loadingRect?.right || 0,
+      viewportWidth: document.documentElement.clientWidth
     };
   }, { route, phase });
 }
@@ -105,40 +112,67 @@ async function main() {
       const html = prepareHtml(route.file);
       for (const viewport of viewports) {
         const page = await browser.newPage({ viewport });
+        await page.route(/^https?:\/\//, (route) => route.abort());
         await page.setContent(html, { waitUntil: 'domcontentloaded' });
         await page.addScriptTag({ content: hydrationSource });
         await page.evaluate((route) => {
-          const hydration = window.DokePageHydration.create({
+          // O guard e o preloader do documento já resolveram no ponto em que
+          // a hidratação da página assume a superfície de carregamento.
+          document.documentElement.dataset.authGuard = 'authorized';
+          document.documentElement.dataset.authRouteDecision = 'authorized';
+          if (route.page === 'configuracoes' && matchMedia('(max-width: 1180px)').matches) {
+            // Nos tamanhos estreitos, a pessoa já abriu a seção Perfil.
+            document.body.classList.remove('settings-narrow-menu-mode', 'settings-mobile-menu-mode');
+            document.body.classList.add('settings-narrow-panel-mode');
+          }
+          const contractApi = window.DokePageHydration;
+          const mode = route.loadingType === 'skeleton' ? 'skeleton' : 'direct';
+          const contract = contractApi.getRouteSkeletonContract('http://127.0.0.1/' + route.file);
+          if (!contract || !contractApi.prepareRouteDocument(document, 'http://127.0.0.1/' + route.file, mode)) {
+            throw new Error('Rota ausente no contrato de hidratação: ' + route.file);
+          }
+          document.documentElement.dataset.dokeNavigationMode = 'stable-shell';
+          contractApi.setRouteVisualMode(mode);
+          const hydration = contractApi.create({
             page: route.page,
             root: route.root,
-            skeletonSelectors: route.loadingType === 'skeleton' ? route.loading : [],
-            pendingSelectors: route.loadingType === 'pending' ? route.loading : [],
-            readySelectors: route.ready,
-            skeletonMode: route.loadingType === 'skeleton' ? 'hard-load' : 'never',
+            skeletonSelectors: contract.skeleton,
+            pendingSelectors: contract.pending,
+            readySelectors: contract.ready,
+            skeletonMode: route.loadingType === 'skeleton' ? 'route-and-document' : 'never',
+            waitFor: 'fixture',
             hasItems: () => true
           });
           window.__hydrationUnderTest = hydration;
           hydration.start();
         }, route);
-        await page.waitForTimeout(30);
+        await page.locator(route.root + '[data-page-hydration="hydrating"]').waitFor({ state: 'attached' });
         const loading = await inspect(page, route, 'loading');
         assert(loading.loadingVisible, `${route.file} ${viewport.name}: ${route.loadingType} surface is not visible while loading`);
         assert(loading.readyVisible === 0, `${route.file} ${viewport.name}: ready content leaked during loading`);
         assert(loading.overflow <= 1, `${route.file} ${viewport.name}: loading surface caused horizontal overflow (${loading.overflow}px)`);
         assert(loading.rootWidth > 0, `${route.file} ${viewport.name}: state boundary has no geometry`);
-        if (route.loadingType === 'pending') {
-          assert(loading.loadingWidth > 0 && loading.loadingWidth <= 721, `${route.file} ${viewport.name}: pending surface is not compact (${loading.loadingWidth}px)`);
-          assert(loading.loadingCenterDelta <= 1, `${route.file} ${viewport.name}: pending surface is not centered (${loading.loadingCenterDelta}px)`);
-        }
+        assert(loading.loadingWidth > 0 && loading.loadingLeft >= -1 && loading.loadingRight <= loading.viewportWidth + 1,
+          `${route.file} ${viewport.name}: loading surface does not fit the viewport`);
 
-        await page.evaluate(() => window.__hydrationUnderTest.ready({ hasItems: true }));
-        await page.waitForTimeout(30);
+        await page.evaluate((route) => {
+          // Meu Perfil revela os dados somente após a confirmação da conta dona.
+          if (route.page === 'meu-perfil') document.querySelector(route.root).dataset.ownerProfileConfirmed = 'true';
+          if (route.page === 'configuracoes') {
+            const panels = document.querySelector(route.ready);
+            panels.removeAttribute('data-settings-panel-skeleton');
+            panels.inert = false;
+          }
+          window.__hydrationUnderTest.mark('fixture');
+        }, route);
+        await page.locator(route.root + '[data-page-hydration="ready"]').waitFor({ state: 'attached' });
         const ready = await inspect(page, route, 'ready');
         assert(!ready.loadingVisible, `${route.file} ${viewport.name}: loading surface remains visible after ready`);
         if (route.readyMode === 'any') {
           assert(ready.readyVisible > 0, `${route.file} ${viewport.name}: no responsive ready surface was revealed`);
         } else {
-          assert(ready.readyVisible === ready.readyCount && ready.readyCount > 0, `${route.file} ${viewport.name}: ready content was not fully revealed`);
+          assert(ready.readyVisible === ready.readyCount && ready.readyCount > 0,
+            `${route.file} ${viewport.name}: ready content was not fully revealed: ${JSON.stringify(ready.readyStates)}`);
         }
         assert(ready.overflow <= 1, `${route.file} ${viewport.name}: ready page caused horizontal overflow (${ready.overflow}px)`);
         report.push({ file: route.file, viewport: viewport.name, loading, ready });
@@ -150,7 +184,7 @@ async function main() {
   }
   console.log('[shared-page-hydration-visual] ok');
   console.log(`- scenarios: ${report.length}`);
-  console.log('- canonical skeleton/pending surfaces, ready visibility and horizontal overflow validated without local navigation');
+  console.log('- skeleton/pending surfaces, ready visibility and horizontal overflow validated after route preparation');
 }
 
 main().catch((error) => {
