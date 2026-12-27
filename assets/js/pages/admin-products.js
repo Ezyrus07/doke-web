@@ -1,7 +1,9 @@
-// Conferência de produtos no admin. Quem pode aprovar é o banco que decide.
+// Conferência de produtos no admin: fila, o anúncio como o cliente vê e a decisão. Quem decide é o banco.
 (function (root) {
   'use strict';
-  if (root.KontratAdminProducts) return;
+  const products = root.KontratProfileProducts;
+  if (root.KontratAdminProducts || !products || !root.KontratProductView) return;
+  const { columns, bySort, pathOf, signedUrls, priceParts } = products;
 
   const node = (tag, className, text) => {
     const el = document.createElement(tag);
@@ -9,25 +11,28 @@
     if (text) el.textContent = text;
     return el;
   };
+  const button = (style, text, action) => {
+    const el = node('button', 'doke-btn doke-btn--' + style, text);
+    el.type = 'button';
+    el.addEventListener('click', action);
+    return el;
+  };
   const empty = (list, text) => {
     const box = node('div', 'doke-empty-state doke-empty-state--compact');
     box.append(node('p', '', text));
     list.replaceChildren(box);
   };
-  const money = (cents) => (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-  const columns = 'id,seller_id,category_id,name,description,city,state,offers_pickup,offers_delivery,discount_percent,product_variants(label,price_cents,stock,sort_order),product_media(id,sort_order)';
+  const states = { pending: 'Em análise', approved: 'Na loja', changes_requested: 'Aguardando ajustes', rejected: 'Recusado', removed: 'Retirado' };
 
-  // Resumo na fila; a decisão é na página do produto, com todas as fotos e dados.
-  function card(row, username, urls) {
+  // Resumo na fila; a decisão é com o anúncio inteiro na tela.
+  function card(row, person, urls, open) {
     const item = node('article', 'admin-list-item');
-    const prices = row.product_variants.map((v) => v.price_cents);
-    item.append(
-      node('h3', 'admin-list-item__title', row.name),
-      node('p', 'admin-list-item__copy', ['@' + (username || 'usuário'), row.city + ', ' + row.state,
-        prices.length && money(Math.min(...prices)), row.discount_percent && 'desconto de ' + row.discount_percent + '%'].filter(Boolean).join(' · '))
-    );
-    const cover = [...row.product_media].sort((a, b) => a.sort_order - b.sort_order)[0];
-    const url = cover && urls.get(row.seller_id + '/' + cover.id);
+    const price = node('p', 'admin-list-item__copy', ['@' + (person?.username || 'usuário'), row.city + ', ' + row.state].join(' · ') + ' · ');
+    const cheapest = Math.min(...row.product_variants.map((v) => v.price_cents));
+    if (Number.isFinite(cheapest)) price.append(...priceParts(cheapest, row.discount_percent));
+    item.append(node('h3', 'admin-list-item__title', row.name), price);
+    const cover = [...row.product_media].sort(bySort)[0];
+    const url = cover && urls.get(pathOf(row.seller_id, cover.id));
     if (url) {
       const photos = node('div', 'admin-product__photos');
       const photo = node('img', 'admin-product__photo');
@@ -37,11 +42,44 @@
       item.append(photos);
     }
     const actions = node('div', 'admin-list-item__actions');
-    const open = node('a', 'doke-btn doke-btn--sm doke-btn--primary', 'Analisar');
-    open.href = 'produto.html?id=' + encodeURIComponent(row.id);
-    actions.append(open);
+    actions.append(button('primary doke-btn--sm', row.review_status === 'pending' ? 'Analisar' : 'Ver anúncio', open));
     item.append(actions);
     return item;
+  }
+
+  // O admin não sai do painel: o anúncio abre aqui, com a decisão em cima.
+  async function analyze(api, list, row, person, urls) {
+    const category = (await api.from('product_categories').select('id,name').eq('id', row.category_id)).data?.[0]?.name;
+    const box = node('section', 'product-view__review');
+    const actions = node('div', 'product-view__review-actions');
+    box.append(node('h3', '', 'Análise do anúncio'), node('p', '', [states[row.review_status], category].filter(Boolean).join(' · ')));
+    if (row.review_reason) box.append(node('p', '', 'Último motivo enviado: ' + row.review_reason));
+
+    const decide = async (decision, title) => {
+      let reason = null;
+      if (decision !== 'approved') {
+        reason = await root.DokeDialog.prompt('Quem vende recebe este texto.', '',
+          { title, label: 'Motivo', required: true, maxLength: 500, confirmText: 'Enviar', danger: decision !== 'changes_requested' });
+        if (reason === null) return;
+        if (reason.trim().length < 10) { await root.DokeDialog.alert('Escreva o motivo com pelo menos 10 letras.'); return; }
+      }
+      const { error } = await api.rpc('review_product', { p_id: row.id, p_decision: decision, p_reason: reason });
+      if (error) { await root.DokeDialog.alert('Não foi possível concluir. Atualize a página e tente de novo.'); return; }
+      await render();
+    };
+    const choices = row.review_status === 'approved' ? [['Retirar da loja', 'tonal', 'removed', 'Por que retirar da loja?']]
+      : [['Aprovar', 'primary', 'approved'], ['Pedir ajustes', 'tonal', 'changes_requested', 'O que precisa ajustar?'],
+        ['Recusar', 'ghost', 'rejected', 'Por que recusar?']];
+    actions.append(...choices.map(([label, style, decision, title]) => button(style, label, () => decide(decision, title))));
+    box.append(actions);
+
+    const { layout, about } = root.KontratProductView.build(row, { urls, person });
+    layout.classList.add('product-view--preview');
+    about.classList.add('is-preview');
+    layout.querySelector('.product-view__seller').inert = true;
+    const back = button('ghost doke-btn--sm admin-product__back', 'Voltar à fila', render);
+    list.replaceChildren(back, box, layout, about);
+    back.scrollIntoView({ block: 'nearest' });
   }
 
   async function render() {
@@ -53,17 +91,22 @@
     const allowed = (await api.rpc('can_review_products')).data === true;
     if (tab) tab.hidden = !allowed;
     if (!allowed) return empty(list, 'Só o admin confere produtos.');
-    const { data, error } = await api.from('products').select(columns).eq('review_status', 'pending').order('created_at').limit(50);
-    if (error) return empty(list, 'Não foi possível carregar os produtos.');
+    const ask = (status) => api.from('products').select(columns).eq('review_status', status).order('created_at').limit(50);
+    const [pending, approved] = await Promise.all([ask('pending'), ask('approved')]);
+    if (pending.error || approved.error) return empty(list, 'Não foi possível carregar os produtos.');
     const count = document.querySelector('[data-admin-stat="products"]');
-    if (count) { count.textContent = String(data.length); count.hidden = !data.length; }
-    if (!data.length) return empty(list, 'Nenhum produto esperando.');
-    const paths = data.flatMap((row) => row.product_media.map((m) => row.seller_id + '/' + m.id));
-    const signed = paths.length ? await api.storage.from('product-media').createSignedUrls(paths, 3600) : { data: [] };
-    const urls = new Map((signed.data || []).map((file) => [file.path, file.signedUrl]));
-    const people = await api.from('user_profiles').select('user_id,username').in('user_id', data.map((row) => row.seller_id));
-    const names = new Map((people.data || []).map((person) => [person.user_id, person.username]));
-    list.replaceChildren(...data.map((row) => card(row, names.get(row.seller_id), urls)));
+    if (count) { count.textContent = String(pending.data.length); count.hidden = !pending.data.length; }
+
+    const rows = [...pending.data, ...approved.data];
+    const urls = rows.length ? await signedUrls(api, rows) : new Map();
+    const people = rows.length ? (await api.from('user_profiles').select('user_id,username,avatar_url').in('user_id', rows.map((row) => row.seller_id))).data || [] : [];
+    const items = (group) => group.map((row) => {
+      const person = people.find((p) => p.user_id === row.seller_id);
+      return card(row, person, urls, () => analyze(api, list, row, person, urls));
+    });
+    if (pending.data.length) list.replaceChildren(...items(pending.data));
+    else empty(list, 'Nenhum produto esperando.');
+    if (approved.data.length) list.append(node('h3', 'admin-panel__title', 'Na loja'), ...items(approved.data));
   }
 
   root.KontratAdminProducts = Object.freeze({ render });

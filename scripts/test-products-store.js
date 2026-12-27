@@ -138,7 +138,7 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
     await tab.close();
 
     // Quem não é admin não vê a aba; o admin aprova.
-    tab = await open('/admin.html', { viewer: 'outro' }, ['pages/admin-products.js']);
+    tab = await open('/admin.html', { viewer: 'outro' }, ['components/profile-products.js', 'components/product-view.js', 'ui/system-dialog.js', 'pages/admin-products.js']);
     await tab.getByText('Só o admin').waitFor();
     assert.strictEqual(await tab.locator('[data-admin-tab]').isVisible(), false);
     await tab.close();
@@ -163,23 +163,26 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
     assert.strictEqual(await tab.getByRole('button', { name: 'Preço e desconto' }).count(), 0);
     await tab.close();
 
-    // Na fila, o admin abre a página do produto para decidir.
-    tab = await open('/admin.html', { viewer: 'admin', admin: true }, ['pages/admin-products.js']);
-    assert.match(await tab.locator('.admin-list-item').textContent(), /Em analise.*@maria/s);
+    // O admin não sai do painel: o proteção de rota o devolveria, então o anúncio abre na própria fila.
+    const panel = ['ui/system-dialog.js', 'components/profile-products.js', 'components/product-view.js', 'pages/admin-products.js'];
+    for (const width of [1280, 390]) {
+      tab = await open('/admin.html', { viewer: 'admin', admin: true }, panel, width);
+      await tab.getByRole('button', { name: 'Analisar' }).click();
+      await tab.locator('.product-view').waitFor();
+      assert.strictEqual(new URL(tab.url()).pathname, '/admin.html');
+      assert.match(await tab.locator('[data-admin-products]').textContent(), /Análise do anúncio.*Em analise.*@maria.*Descrição/s);
+      assert.strictEqual(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      if (shots) await tab.screenshot({ path: shots + '/admin-analise-' + width + '.png', fullPage: true });
+      await tab.getByRole('button', { name: 'Voltar à fila' }).click();
+      await tab.getByRole('button', { name: 'Analisar' }).waitFor();
+      await tab.close();
+    }
     // A aba avisa quantos esperam, sem precisar abrir.
+    tab = await open('/admin.html', { viewer: 'admin', admin: true }, panel);
+    await tab.getByRole('button', { name: 'Analisar' }).waitFor();
     assert.strictEqual(await tab.locator('[data-admin-stat="products"]').textContent(), '1');
-    assert.strictEqual(await tab.locator('[data-admin-stat="products"]').isVisible(), true);
-    assert.strictEqual(await tab.getByRole('link', { name: 'Analisar' }).getAttribute('href'), 'produto.html?id=Em%20analise');
-    await tab.close();
-
-    const analysis = ['ui/system-dialog.js', 'components/profile-products.js', 'components/product-view.js', 'pages/produto.js'];
-    // Quem não é admin não vê a análise.
-    tab = await open('/produto.html?id=Em%20analise', { viewer: 'outro' }, analysis);
-    await tab.locator('.product-view').waitFor();
-    assert.strictEqual(await tab.locator('.product-view__review').count(), 0);
-    await tab.close();
     // Pedir ajustes exige um motivo de verdade.
-    tab = await open('/produto.html?id=Em%20analise', { viewer: 'admin', admin: true }, analysis);
+    await tab.getByRole('button', { name: 'Analisar' }).click();
     await tab.getByRole('button', { name: 'Pedir ajustes' }).click();
     await tab.locator('[data-doke-dialog-input]').fill('curto');
     await tab.getByRole('button', { name: 'Enviar' }).click();
@@ -190,11 +193,16 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
     await tab.locator('[data-doke-dialog-input]').fill('Troque a primeira foto.');
     if (shots) await tab.screenshot({ path: shots + '/analise-motivo.png' });
     await tab.getByRole('button', { name: 'Enviar' }).click();
-    await tab.waitForURL('**/admin.html');
+    await tab.getByText('Nenhum produto esperando.').waitFor();
+    assert.deepStrictEqual(await tab.evaluate(() => window.log), [['review_product', { p_id: 'Em analise', p_decision: 'changes_requested', p_reason: 'Troque a primeira foto.' }]]);
+    assert.strictEqual(await tab.locator('[data-admin-stat="products"]').isVisible(), false);
     await tab.close();
-    tab = await open('/produto.html?id=Em%20analise', { viewer: 'admin', admin: true }, analysis);
+    // Aprovar manda para a lista "Na loja", de onde também se retira.
+    tab = await open('/admin.html', { viewer: 'admin', admin: true }, panel);
+    await tab.getByRole('button', { name: 'Analisar' }).click();
     await tab.getByRole('button', { name: 'Aprovar' }).click();
-    await tab.waitForURL('**/admin.html');
+    await tab.getByRole('button', { name: 'Ver anúncio' }).last().waitFor();
+    assert.match(await tab.locator('[data-admin-products]').textContent(), /Nenhum produto esperando.*Na loja.*Em analise/s);
     await tab.close();
     console.log('Products store: PASS');
   } finally {

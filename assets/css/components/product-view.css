@@ -25,6 +25,10 @@
 .product-view__icon { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--color-surface-soft, #eef4fa); color: var(--color-primary, #2a5f90); }
 .product-view__icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .product-view__description { white-space: pre-line; max-width: 76ch; }
+.product-view__review { display: grid; gap: 8px; min-width: 0; }
+.product-view__review h3 { margin: 0; color: var(--color-heading); font-size: 1.1rem; }
+.product-view__review p { margin: 0; color: var(--color-text-muted); overflow-wrap: anywhere; }
+.product-view__review-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .product-view--preview { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
 .product-view--preview .product-view__info, .product-view__about.is-preview { background: var(--color-surface-soft, #eef4fa); }
 .product-view--preview .product-view__seller, .product-view--preview .product-view__icon { background: var(--color-surface, #fff); }
