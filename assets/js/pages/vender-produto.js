@@ -38,7 +38,12 @@
     box.scrollIntoView({ block: 'nearest' });
   }
 
+  function ready() {
+    document.querySelector('[data-post-service-access-pending]')?.setAttribute('hidden', '');
+  }
+
   function block(message) {
+    ready();
     find('[data-product-blocked-message]').textContent = message;
     find('[data-product-blocked]').hidden = false;
     document.documentElement.dataset.professionalAccessState = 'denied';
@@ -246,6 +251,7 @@
     }
 
     // O mesmo sinal que o Anunciar serviço usa para mostrar o formulário.
+    ready();
     document.documentElement.dataset.professionalAccessState = 'allowed';
     document.querySelectorAll('[data-post-service-guard-ready]').forEach((element) => { element.hidden = false; });
     root.DokeLiteSelect?.enhance(category);
