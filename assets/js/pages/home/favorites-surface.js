@@ -74,7 +74,8 @@
       '</div>'
     ].join('');
 
-    var anchor = workspace.querySelector('.professional-showcase');
+    // "Mais anúncios" é a lista que cresce: fica sempre por último.
+    var anchor = workspace.querySelector('.more-services');
     if (anchor?.parentNode) anchor.parentNode.insertBefore(section, anchor);
     else workspace.appendChild(section);
     return section;

@@ -26,7 +26,7 @@
     var existing = document.querySelector('script[data-doke-home-favorites-module]');
     var script = existing || document.createElement('script');
     script.async = false;
-    script.src = 'assets/js/pages/home/favorites-surface.js?v=20261228-inicio-v1';
+    script.src = 'assets/js/pages/home/favorites-surface.js?v=20261228-faixa-v4';
     script.dataset.dokeHomeFavoritesModule = 'true';
 
     favoritesModulePromise = new Promise(function (resolve, reject) {

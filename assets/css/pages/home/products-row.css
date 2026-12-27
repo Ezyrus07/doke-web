@@ -1,0 +1,11 @@
+/* Faixa "Produtos" do início: uma linha que rola de lado. */
+.home-products[hidden] { display: none; }
+/* Título e recuo iguais aos das outras faixas do início. */
+.home-products .section-heading__title { color: var(--doke-interaction-text); }
+.home-products__track { display: grid; grid-auto-flow: column; grid-auto-columns: 220px; gap: 16px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.home-products__track::-webkit-scrollbar { display: none; }
+@media (max-width: 760px) {
+  .home-products { padding-inline: var(--home-mobile-content-axis, 18px); }
+  body.home-index-shell .home-products .section-heading__title { color: var(--doke-text-secondary, #315a82); }
+  .home-products__track { grid-auto-columns: 46%; gap: 10px; }
+}

@@ -73,11 +73,11 @@ function fake({ viewer, admin = false }) {
   };
   try {
     // Visitante: só o que está aprovado e sem pausa.
-    let tab = await open('/produtos.html', { viewer: null }, ['components/profile-products.js', 'pages/produtos.js']);
-    await tab.locator('.store__card').first().waitFor();
-    assert.deepStrictEqual(await tab.locator('.store__card strong').allTextContents(), ['Bolo']);
-    assert.strictEqual(await tab.locator('.store__card a').getAttribute('href'), 'produto.html?id=Bolo');
-    assert.match(await tab.locator('.store__card').textContent(), /10,00.*Bolo.*Retirada ou entrega · Salvador/s);
+    let tab = await open('/produtos.html', { viewer: null }, ['components/profile-products.js', 'components/store-card.js', 'pages/produtos.js']);
+    await tab.locator('.store-card').first().waitFor();
+    assert.deepStrictEqual(await tab.locator('.store-card strong').allTextContents(), ['Bolo']);
+    assert.strictEqual(await tab.locator('.store-card a').getAttribute('href'), 'produto.html?id=Bolo');
+    assert.match(await tab.locator('.store-card').textContent(), /10,00.*Bolo.*Retirada ou entrega · Salvador/s);
     if (shots) await tab.screenshot({ path: shots + '/loja.png' });
     // A categoria escolhida vira o título da lista.
     await tab.getByRole('button', { name: 'Comidas e doces' }).click();

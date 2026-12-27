@@ -4,7 +4,8 @@
 
   const list = document.querySelector('[data-store-list]');
   const products = root.KontratProfileProducts;
-  if (!list || !products) return;
+  const store = root.KontratStoreCard;
+  if (!list || !store) return;
 
   const status = document.querySelector('[data-store-status]');
   const search = document.querySelector('[data-store-search]');
@@ -36,26 +37,9 @@
     return element;
   }
 
-  // Foto grande e preço primeiro; quem vende aparece na página do produto.
-  function card(row, urls) {
-    const item = node('article', 'store__card');
-    const cover = products.coverOf(row);
-    const link = products.summary(row, cover && urls.get(products.pathOf(row.seller_id, cover.id)));
-    const media = node('span', 'store__media');
-    const image = link.querySelector('img');
-    if (image) media.append(image);
-    const stock = products.stockOf(row);
-    if (stock <= 1) media.append(node('small', 'store__tag', stock ? 'Última unidade' : 'Esgotado'));
-    const price = link.querySelector('span');
-    link.prepend(media, price);
-    link.append(node('small', '', [products.waysOf(row, ' ou '), row.city].filter(Boolean).join(' · ')));
-    item.append(link);
-    return item;
-  }
-
   async function load(api) {
     const mine = ++asked;
-    let query = api.from('products').select(products.columns).eq('review_status', 'approved').eq('paused', false);
+    let query = store.onSale(api);
     if (category) query = query.eq('category_id', category);
     // % e _ são curingas na busca: quem digita quer o texto mesmo.
     const term = search.value.trim().replace(/[\\%_]/g, '\\$&');
@@ -65,7 +49,7 @@
     if (error) { empty.hidden = true; list.replaceChildren(); status.textContent = 'Não foi possível carregar os produtos. Atualize a página.'; return; }
     const urls = await products.signedUrls(api, data);
     if (mine !== asked) return;
-    list.replaceChildren(...data.map((row) => card(row, urls)));
+    list.replaceChildren(...data.map((row) => store.create(row, urls)));
     status.textContent = '';
     title.textContent = term ? 'Resultados' : names.get(category) || 'Chegaram agora';
     showEmpty(data.length ? '' : term ? 'search' : category ? 'category' : 'store');

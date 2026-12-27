@@ -60,8 +60,8 @@ assert(
   'Home favorites must expose a dedicated surface boundary.'
 );
 assert(
-  homeFavorites.includes("workspace.querySelector('.professional-showcase')"),
-  'Home favorites must anchor placement against the professional showcase.'
+  homeFavorites.includes("workspace.querySelector('.more-services')"),
+  'Home favorites must anchor placement against the growing services list.'
 );
 assert(
   homeFavorites.includes('function buildPreviewNodes(items)'),
@@ -73,7 +73,7 @@ assert(
 );
 assert(
   homeFavorites.includes('anchor.parentNode.insertBefore(section, anchor)'),
-  'Home favorites must render before the professional showcase.'
+  'Home favorites must render before the growing services list.'
 );
 assert(
   homeFavorites.includes('canonicalIds(item)') &&
