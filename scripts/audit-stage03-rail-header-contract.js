@@ -8,7 +8,7 @@ const path = require('path');
 
 const ROOT = process.cwd();
 const TARGET_PAGES = [
-  'index.html',
+  'inicio.html',
   'pedidos.html',
   'perfil.html',
   'mensagens.html',

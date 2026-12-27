@@ -98,8 +98,8 @@
 
   function normalizePath(value) {
     var pathname = normalizeUrl(value).pathname || '/';
-    if (pathname === '/') return '/index.html';
-    return '/' + (pathname.split('/').filter(Boolean).pop() || 'index.html');
+    if (pathname === '/') return '/inicio.html';
+    return '/' + (pathname.split('/').filter(Boolean).pop() || 'inicio.html');
   }
 
   function getNavigationType() {

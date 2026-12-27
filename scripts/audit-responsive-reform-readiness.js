@@ -5,7 +5,7 @@ const path = require('path');
 const ROOT = process.cwd();
 const OUTPUT = 'docs/validation/global-cycle-99-responsive-reform-readiness-report.json';
 const PRODUCT_PAGES = [
-  'index.html',
+  'inicio.html',
   'resultados.html',
   'perfil.html',
   'detalhe-anuncio.html',
@@ -70,7 +70,7 @@ const pages = PRODUCT_PAGES.map((page) => {
 });
 
 const groups = {
-  marketplaceCritical: ['index.html','resultados.html','perfil.html','detalhe-anuncio.html'],
+  marketplaceCritical: ['inicio.html','resultados.html','perfil.html','detalhe-anuncio.html'],
   operationalTransactional: ['pedidos.html','carteira.html','pagamento-profissional.html','configuracoes.html','notificacoes.html'],
   communicationCommunity: ['mensagens.html','comunidade.html','comunidade.html']
 };

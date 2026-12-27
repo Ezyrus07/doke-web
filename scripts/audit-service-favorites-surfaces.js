@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('fs');const path=require('path');const root=path.resolve(__dirname,'..');const errors=[];
 const read=(file)=>fs.readFileSync(path.join(root,file),'utf8');const ok=(value,message)=>{if(!value)errors.push(message);};
-const required=['assets/js/components/service-favorites-controller.js','assets/js/pages/profile/favorites-surface.js','assets/js/components/public-service-card.js','assets/js/components/ad-card-interactions.js','assets/js/pages/detail-ad-experience.js','assets/js/pages/detalhe-anuncio-data-controller.js','index.html','resultados.html','meu-perfil.html','assets/css/pages/client-profile.css','docs/validation/SEARCH-001-A03-FAVORITES-SURFACES.json','.github/workflows/search-favorites-surfaces.yml'];
+const required=['assets/js/components/service-favorites-controller.js','assets/js/pages/profile/favorites-surface.js','assets/js/components/public-service-card.js','assets/js/components/ad-card-interactions.js','assets/js/pages/detail-ad-experience.js','assets/js/pages/detalhe-anuncio-data-controller.js','inicio.html','resultados.html','meu-perfil.html','assets/css/pages/client-profile.css','docs/validation/SEARCH-001-A03-FAVORITES-SURFACES.json','.github/workflows/search-favorites-surfaces.yml'];
 required.forEach((file)=>ok(fs.existsSync(path.join(root,file)),`missing ${file}`));
 if(errors.length){console.error(errors.join('\n'));process.exit(1);}
 const ux02Path='docs/validation/SEARCH-UX02-STAGING.json';const ux02Closed=fs.existsSync(path.join(root,ux02Path));

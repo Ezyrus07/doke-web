@@ -11,7 +11,7 @@ const BREAKPOINTS = [
   { name: '1024x768', width: 1024, height: 768 },
   { name: '1280x800', width: 1280, height: 800 }
 ];
-const PAGES = ['index.html','detalhe-anuncio.html','perfil.html','resultados.html','comunidade.html','configuracoes.html'];
+const PAGES = ['inicio.html','detalhe-anuncio.html','perfil.html','resultados.html','comunidade.html','configuracoes.html'];
 const SELECTORS = [
   { selector: '.featured-services .section-heading', component: 'Destaques para você', baseline: 'featured' },
   { selector: '.short-videos .section-heading', component: 'Workers', baseline: 'featured' },
@@ -73,7 +73,7 @@ async function run(label, withContract){
   const report={label,generatedAt:new Date().toISOString(),summary:{},rows:[],deviations:[]};
   for(const bp of BREAKPOINTS){
     const page=await browser.newPage({viewport:{width:bp.width,height:bp.height}});
-    await page.setContent(stripHtml('index.html',withContract),{waitUntil:'domcontentloaded'});
+    await page.setContent(stripHtml('inicio.html',withContract),{waitUntil:'domcontentloaded'});
     const baseline={};
     for(const [k,s] of Object.entries(BASELINES)){baseline[k]=(await get(page,s))[0]||null;}
     await page.close();

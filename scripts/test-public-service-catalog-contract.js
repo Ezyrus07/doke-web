@@ -121,16 +121,16 @@ function sourceContract() {
   const searchData = read('assets/js/pages/search-data.js');
   assert(searchData.includes('const servicePool = [];'), 'search service pool must start empty');
 
-  const index = read('index.html');
+  const index = read('inicio.html');
   const results = read('resultados.html');
   const detail = read('detalhe-anuncio.html');
 
   cacheKeyAgnosticContract();
-  assertPublicCatalogScriptChain(index, 'index.html');
+  assertPublicCatalogScriptChain(index, 'inicio.html');
   assertPublicCatalogScriptChain(results, 'resultados.html');
   assertScriptChain(
     index,
-    'index.html',
+    'inicio.html',
     HOME_DATA_CHAIN,
     'public services -> index data controller'
   );

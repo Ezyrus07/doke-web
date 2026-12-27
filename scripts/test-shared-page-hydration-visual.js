@@ -12,7 +12,7 @@ const viewports = [
   { width: 390, height: 844, name: 'mobile' }
 ];
 const routes = [
-  { file: 'index.html', page: 'index', root: '[data-state-boundary="index"]', loadingType: 'skeleton', loading: '[data-home-hydration-skeleton]', ready: '[data-home-hydration-ready]' },
+  { file: 'inicio.html', page: 'index', root: '[data-state-boundary="index"]', loadingType: 'skeleton', loading: '[data-home-hydration-skeleton]', ready: '[data-home-hydration-ready]' },
   { file: 'meu-perfil.html', page: 'meu-perfil', root: '[data-state-boundary="meu-perfil"]', loadingType: 'skeleton', loading: '[data-profile-hydration-skeleton]', ready: '[data-profile-hydration-ready]' },
   { file: 'perfil-cliente.html', page: 'perfil-cliente', root: '[data-state-boundary="perfil-cliente"]', loadingType: 'skeleton', loading: '[data-profile-hydration-skeleton]', ready: '[data-profile-hydration-ready]' },
   { file: 'configuracoes.html', page: 'configuracoes', root: '[data-state-boundary="configuracoes"]', loadingType: 'pending', loading: '[data-settings-hydration-pending]', ready: '[data-settings-hydration-ready]', readyMode: 'any' },

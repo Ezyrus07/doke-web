@@ -6,7 +6,7 @@ const path = require('path');
 const { chromium } = require('@playwright/test');
 
 const ROOT = process.cwd();
-const pages = ['index.html', 'meu-perfil.html', 'configuracoes.html', 'pedidos.html', 'auth/cadastro.html', 'verificacao-profissional.html'];
+const pages = ['inicio.html', 'meu-perfil.html', 'configuracoes.html', 'pedidos.html', 'auth/cadastro.html', 'verificacao-profissional.html'];
 const viewports = [
   { name: 'desktop', width: 1366, height: 768 },
   { name: 'tablet', width: 820, height: 1180 },
@@ -76,7 +76,7 @@ async function main() {
     }
 
     const page = await browser.newPage({ viewport: viewports[0] });
-    const preloader = extractPreloader('index.html');
+    const preloader = extractPreloader('inicio.html');
     await page.setContent(`<!doctype html><html data-doke-navigation-mode="stable-shell"><head><style>${css}</style></head><body>${preloader}</body></html>`);
     await page.addScriptTag({ content: runtime });
     await page.waitForTimeout(30);

@@ -45,7 +45,7 @@ function runCheck(label, file) {
 function verifyRouterContract() {
   const router = read('assets/js/core/stable-shell-router.js');
   const priorityRoutes = [
-    '/index.html',
+    '/inicio.html',
     '/meu-perfil.html',
     '/perfil-cliente.html',
     '/configuracoes.html',
@@ -64,7 +64,7 @@ function verifyRouterContract() {
     /window\.addEventListener\('popstate',[\s\S]*?navigate\(window\.location\.href,\s*\{\s*replace:\s*true\s*\}\)/.test(router),
     'stable shell does not rehydrate on browser history navigation'
   );
-  assert(router.includes("'/index.html': ['DokeInitHome']"), 'home initializer is not registered');
+  assert(router.includes("'/inicio.html': ['DokeInitHome']"), 'home initializer is not registered');
   assert(router.includes("'/meu-perfil.html': ['DokeInitOwnerProfile']"), 'owner profile initializer is not registered');
   assert(router.includes("'/configuracoes.html': ['DokeInitSettings']"), 'settings initializer is not registered');
   assert(router.includes("'/tornar-profissional.html': ['DokeInitBecomePro']"), 'become-professional initializer is not registered');
@@ -73,7 +73,7 @@ function verifyRouterContract() {
 
 function verifyPageBoundaries() {
   const pages = [
-    ['index.html', 'data-state-boundary="index"', 'data-home-hydration-skeleton'],
+    ['inicio.html', 'data-state-boundary="index"', 'data-home-hydration-skeleton'],
     ['meu-perfil.html', 'data-state-boundary="meu-perfil"', 'data-profile-hydration-skeleton'],
     ['perfil-cliente.html', 'data-state-boundary="perfil-cliente"', 'data-profile-hydration-skeleton'],
     ['configuracoes.html', 'data-state-boundary="configuracoes"', 'data-settings-hydration-pending'],

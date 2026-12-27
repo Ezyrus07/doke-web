@@ -13,7 +13,7 @@ const mobileContracts = [
   'assets/css/components/shell/mobile-app-shell.css',
 ];
 const pages = [
-  { file: 'index.html', page: 'home', flow: 'doke-search-flow', desktop: desktopContracts, mobile: mobileContracts },
+  { file: 'inicio.html', page: 'home', flow: 'doke-search-flow', desktop: desktopContracts, mobile: mobileContracts },
   { file: 'resultados.html', page: 'resultados', flow: 'doke-search-flow', desktop: desktopContracts, mobile: mobileContracts },
   { file: 'pedidos.html', page: 'pedidos', flow: 'doke-order-flow', desktop: desktopContracts, mobile: mobileContracts },
   { file: 'mensagens.html', page: 'mensagens', flow: 'doke-message-flow', desktop: desktopContracts, mobile: mobileContracts },

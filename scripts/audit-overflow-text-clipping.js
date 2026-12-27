@@ -6,7 +6,7 @@ const ROOT = path.resolve(__dirname, '..');
 const REPORTS = path.join(ROOT, 'reports');
 fs.mkdirSync(REPORTS, { recursive: true });
 const LABEL = (process.argv.find(a => a.startsWith('--label=')) || '--label=current').split('=')[1];
-const PAGES = ['index.html','detalhe-anuncio.html','perfil.html','resultados.html','pedidos.html','mensagens.html','notificacoes.html','comunidade.html'];
+const PAGES = ['inicio.html','detalhe-anuncio.html','perfil.html','resultados.html','pedidos.html','mensagens.html','notificacoes.html','comunidade.html'];
 const VIEWPORTS = [{name:'390x844',width:390,height:844},{name:'608x926',width:608,height:926},{name:'810x1080',width:810,height:1080},{name:'1024x768',width:1024,height:768},{name:'1280x800',width:1280,height:800}];
 function readCssRecursive(relPath, seen=new Set()){
   const abs = path.normalize(path.join(ROOT, relPath));

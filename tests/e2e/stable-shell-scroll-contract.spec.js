@@ -16,7 +16,7 @@ const routes = [
 ];
 
 async function installAuthenticatedSession(page) {
-  await page.goto('/index.html');
+  await page.goto('/inicio.html');
   await expect.poll(() => page.evaluate(
     () => typeof window.Doke?.session?.setCurrentUser
   )).toBe('function');
@@ -173,7 +173,7 @@ test.describe('Stable shell document scroll contract', () => {
         await waitForStableRoute(page);
         await assertDocumentScrollWorks(page, '/perfil.html', 'direct');
 
-        await page.goto('/index.html');
+        await page.goto('/inicio.html');
         await waitForStableRoute(page);
         await expect.poll(() => page.evaluate(() => typeof window.DokeNavigate)).toBe('function');
 
@@ -190,7 +190,7 @@ test.describe('Stable shell document scroll contract', () => {
       });
 
       test('leaving mensagens.html restores document scroll contract for subsequent routes', async ({ page }) => {
-        await page.goto('/index.html');
+        await page.goto('/inicio.html');
         await waitForStableRoute(page);
         await expect.poll(() => page.evaluate(() => typeof window.DokeNavigate)).toBe('function');
 
@@ -220,7 +220,7 @@ test.describe('Stable shell document scroll contract', () => {
           await waitForStableRoute(page);
           await assertDocumentScrollWorks(page, route, 'direct');
 
-          await page.goto('/index.html');
+          await page.goto('/inicio.html');
           await waitForStableRoute(page);
           await expect.poll(() => page.evaluate(() => typeof window.DokeNavigate)).toBe('function');
 

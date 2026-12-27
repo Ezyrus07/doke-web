@@ -16,7 +16,7 @@ const adCardCss = read('assets/css/components/cards/ad-card.css');
 const cardContractCss = read('assets/css/components/cards/marketplace-card-contract.css');
 const adCardJs = read('assets/js/components/ad-card-interactions.js');
 const renderer = read('assets/js/components/public-service-card.js');
-const indexHtml = read('index.html');
+const indexHtml = read('inicio.html');
 const homeRuntime = read('assets/css/pages/home-runtime.css');
 const homeRuntimeComponents = read('assets/css/pages/home-runtime-components.css');
 const coreComponents = read('assets/css/core/components.css');
@@ -78,7 +78,7 @@ assert(
 );
 assert(
   /ad-card-interactions\.js\?v=[^"']+/.test(indexHtml),
-  'index.html must reference the cache-busted card interaction controller'
+  'inicio.html must reference the cache-busted card interaction controller'
 );
 assert(
   /home-runtime-components\.css\?v=[^"')]+/.test(homeRuntime) &&

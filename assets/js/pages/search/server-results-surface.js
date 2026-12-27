@@ -1012,7 +1012,7 @@
       filters: context.filters,
       contract: searchContract()
     });
-    link.setAttribute('href', query ? 'resultados.html?' + query : 'index.html');
+    link.setAttribute('href', query ? 'resultados.html?' + query : 'inicio.html');
     link.textContent = query && hasFilters(context) ? 'Explorar serviços com estes filtros' : 'Explorar serviços';
   }
 

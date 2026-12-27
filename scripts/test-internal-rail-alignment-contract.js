@@ -47,7 +47,7 @@ const mime = {
 function createServer() {
   const server = http.createServer((request, response) => {
     let pathname = decodeURIComponent((request.url || '/').split('?')[0]);
-    if (pathname === '/') pathname = '/index.html';
+    if (pathname === '/') pathname = '/inicio.html';
     if (pathname.startsWith('/doke-web/')) pathname = pathname.slice('/doke-web'.length);
     const filePath = path.normalize(path.join(root, pathname));
     if (!filePath.startsWith(root)) {

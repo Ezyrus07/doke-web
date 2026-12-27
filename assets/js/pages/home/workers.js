@@ -101,7 +101,7 @@ window.DokeHomeWorkers = (() => {
   }
 
   async function share(post) {
-    const url = new URL('index.html?publicacao=' + encodeURIComponent(post.id), window.location.href).href;
+    const url = new URL('inicio.html?publicacao=' + encodeURIComponent(post.id), window.location.href).href;
     try {
       if (navigator.share) await navigator.share({ url });
       else {

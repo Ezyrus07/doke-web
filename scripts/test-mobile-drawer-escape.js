@@ -25,7 +25,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
     const context = await browser.newContext({ viewport: { width: 393, height: 760 } });
     await context.route((url) => !url.href.startsWith(origin), (route) => route.abort());
     const page = await context.newPage();
-    await page.goto(origin + '/index.html');
+    await page.goto(origin + '/inicio.html');
     await page.waitForFunction(() => window.DokeCanonicalDrawerSyncData);
     const menu = await page.evaluate(() => {
       window.Doke = window.Doke || {};

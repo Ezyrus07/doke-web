@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 const pages = [
-  { path: 'index.html', leading: 'profile', actions: 2, bottomNav: true },
+  { path: 'inicio.html', leading: 'profile', actions: 2, bottomNav: true },
   { path: 'resultados.html', leading: 'profile', actions: 2, bottomNav: true },
   { path: 'pedidos.html', leading: 'profile', actions: 1, bottomNav: true },
   { path: 'mensagens.html', leading: 'profile', actions: 2, bottomNav: true },
@@ -221,7 +221,7 @@ test.describe('PD-SHELL-001 tablet boundary', () => {
 test.describe('PD-SHELL-001 desktop regression boundary', () => {
   test.use({ viewport: { width: 1366, height: 768 } });
 
-  for (const path of ['index.html', 'resultados.html?q=limpeza&type=services']) {
+  for (const path of ['inicio.html', 'resultados.html?q=limpeza&type=services']) {
     test(`desktop does not mount the phone shell on ${path}`, async ({ page }) => {
       await page.goto(`/${path}`);
       await expect(page.locator('.doke-mobile-shell')).toHaveCount(0);

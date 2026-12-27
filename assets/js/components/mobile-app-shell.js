@@ -10,7 +10,7 @@
   }
 
   var PAGE_CONFIG = {
-    'index.html': { key: 'home', active: 'home', search: true, title: 'Início' },
+    'inicio.html': { key: 'home', active: 'home', search: true, title: 'Início' },
     '': { key: 'home', active: 'home', search: true, title: 'Início' },
     'resultados.html': { key: 'resultados', active: 'home', search: true, title: 'Resultados', hideSearchBar: true },
     'detalhe-anuncio.html': { key: 'detalhe-anuncio', active: 'home', search: false, title: 'Anúncio', compactSearchButton: true, hideSearchBar: true, hideLocation: true },
@@ -160,7 +160,7 @@
   }
 
   function pageName() {
-    var name = window.location.pathname.split('/').pop() || 'index.html';
+    var name = window.location.pathname.split('/').pop() || 'inicio.html';
     return name.indexOf('.') === -1 ? name + '.html' : name;
   }
 
@@ -195,7 +195,7 @@
   }
 
   function shellBackHref(presentation) {
-    if (!presentation || !presentation.backHref) return 'index.html';
+    if (!presentation || !presentation.backHref) return 'inicio.html';
     return presentation.backHref === 'owner-profile' ? ownerProfileHref() : presentation.backHref;
   }
 
@@ -906,7 +906,7 @@
     }
 
     return [
-      ['home', 'index.html', 'Início', ICONS.home],
+      ['home', 'inicio.html', 'Início', ICONS.home],
       ['orders', 'pedidos.html', 'Pedidos', ICONS.orders],
       ['messages', 'mensagens.html', 'Mensagens', ICONS.messages],
       ['communities', 'comunidade.html', 'Comun.', ICONS.communities],

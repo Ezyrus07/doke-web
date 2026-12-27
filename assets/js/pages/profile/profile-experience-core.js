@@ -4,7 +4,7 @@
   var Doke = window.Doke || (window.Doke = {});
   var DEFAULT_STALE_TIME = 60000;
   var CACHE_PREFIXES = ['profile:', 'profile-client:', 'profile-professional:', 'profile-owner:'];
-  var ROUTES = ['perfil.html', 'perfil-cliente.html', 'perfil-profissional.html', 'meu-perfil.html', 'index.html', 'resultados.html'];
+  var ROUTES = ['perfil.html', 'perfil-cliente.html', 'perfil-profissional.html', 'meu-perfil.html', 'inicio.html', 'resultados.html'];
 
   function currentUser() {
     if (Doke.session && typeof Doke.session.getCurrentUser === 'function') {

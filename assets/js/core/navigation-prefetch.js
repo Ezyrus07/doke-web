@@ -10,7 +10,7 @@
 
   const sameOrigin = (url) => url.origin === window.location.origin;
   const isHtmlRoute = (url) => {
-    const path = url.pathname.split('/').pop() || 'index.html';
+    const path = url.pathname.split('/').pop() || 'inicio.html';
     return path === '' || path.endsWith('.html') || !path.includes('.');
   };
 
@@ -67,20 +67,20 @@
     mensagens: ['pedidos.html', 'notificacoes.html', 'perfil.html'],
     notificacoes: ['mensagens.html', 'pedidos.html', 'novidades.html'],
     novidades: ['ajuda.html', 'notificacoes.html', 'comunidade.html'],
-    ajuda: ['notificacoes.html', 'novidades.html', 'index.html'],
+    ajuda: ['notificacoes.html', 'novidades.html', 'inicio.html'],
     comunidade: ['comunidade-interna.html', 'perfil.html', 'mensagens.html'],
     'comunidade-interna': ['comunidade.html', 'mensagens.html', 'perfil.html'],
     perfil: ['mensagens.html', 'pedidos.html', 'tornar-profissional.html', 'verificacao-profissional.html'],
     carteira: ['perfil.html'],
-    configuracoes: ['perfil.html', 'ajuda.html', 'index.html'],
-    resultados: ['detalhe-anuncio.html', 'index.html', 'perfil.html'],
+    configuracoes: ['perfil.html', 'ajuda.html', 'inicio.html'],
+    resultados: ['detalhe-anuncio.html', 'inicio.html', 'perfil.html'],
     'detalhe-anuncio': ['perfil.html', 'pagamento-profissional.html', 'mensagens.html']
   };
 
   const getPageKey = () => {
     const dataPage = document.body?.dataset?.page;
     if (dataPage) return dataPage;
-    return (window.location.pathname.split('/').pop() || 'index.html').replace(/\.html$/i, '') || 'index';
+    return (window.location.pathname.split('/').pop() || 'inicio.html').replace(/\.html$/i, '') || 'index';
   };
 
   const idle = (callback) => {

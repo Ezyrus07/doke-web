@@ -65,7 +65,7 @@ const settle = async (page) => {
 
 (async () => {
   const server = http.createServer((request, response) => {
-    const relative = decodeURIComponent(request.url.split('?')[0]).replace(/^\//, '') || 'index.html';
+    const relative = decodeURIComponent(request.url.split('?')[0]).replace(/^\//, '') || 'inicio.html';
     const file = path.join(root, relative);
     if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { response.writeHead(404); response.end(); return; }
     response.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
@@ -120,7 +120,7 @@ const settle = async (page) => {
       directTabs[who] = await tabs(fresh);
       await fresh.close();
     }
-    await page.goto(base + '/index.html');
+    await page.goto(base + '/inicio.html');
     await settle(page);
     await page.evaluate(() => { window.__mesmaPagina = true; });
 
@@ -155,7 +155,7 @@ const settle = async (page) => {
       assert.equal(await visibleText(page), direct[who], step + ': igual a abrir direto');
       assert.deepEqual(await layout(page), directLayout[who], step + ': mesmo desenho');
       assert.deepEqual(await tabs(page), directTabs[who], step + ': mesmas abas');
-      await visit('index.html');
+      await visit('inicio.html');
     }
     // Com o banco demorando, o esqueleto aparece em vez de uma tela em branco.
     await page.evaluate(() => { window.__slow = 2500; });
@@ -166,7 +166,7 @@ const settle = async (page) => {
     assert.equal((await page.locator('[data-public-professional-name]').innerText()).trim(), '@pessoab', 'nada genérico no lugar do perfil');
     await page.evaluate(() => { window.__slow = 0; });
     await settle(page);
-    await visit('index.html');
+    await visit('inicio.html');
 
     // De um perfil direto para outro, sem passar por outra página.
     await visit('perfil.html?id=' + A);
@@ -181,10 +181,10 @@ const settle = async (page) => {
     await page.goto(base + '/perfil.html?id=' + A);
     await settle(page);
     await page.evaluate(() => { window.__mesmaPagina = true; });
-    await visit('index.html');
+    await visit('inicio.html');
     await visit('perfil.html?id=' + B);
     assert.equal(await visibleText(page), direct.b, 'aberto num perfil: o outro perfil');
-    await visit('index.html');
+    await visit('inicio.html');
     for (const [steps, who] of [[1, 'b'], [2, 'a']]) {
       await page.evaluate((count) => history.go(-count), steps);
       await settle(page);
@@ -192,11 +192,11 @@ const settle = async (page) => {
       assert.equal(await visibleText(page), direct[who], 'voltar mostra o perfil ' + who);
     }
     // Um perfil que não existe avisa e não atrapalha o próximo.
-    await visit('index.html');
+    await visit('inicio.html');
     const missing = await visit('perfil.html?id=' + id(9));
     assert.equal(missing.samePage, true);
     assert(/Perfil não encontrado|Não foi possível/.test(await page.locator('[data-state-boundary="perfil"]').innerText()), 'avisa que não há perfil');
-    await visit('index.html');
+    await visit('inicio.html');
     await visit('perfil.html?id=' + A);
     assert.equal(await visibleText(page), direct.a, 'depois do aviso, o perfil abre certo');
 
@@ -227,13 +227,13 @@ const settle = async (page) => {
 
     // Sair do perfil não deixa o estilo dele nas outras telas.
     const chrome = (target) => target.evaluate(() => [...document.querySelectorAll('body > *, main > *, main h1, main h2')].filter((node) => node.getClientRects().length && !/SCRIPT|STYLE/.test(node.tagName) && !/sr-only|toast|preloader|overlay|dialog|modal/i.test(node.className)).map((node) => { const r = node.getBoundingClientRect(); return [node.tagName, String(node.className).split(' ')[0], Math.round(r.x), Math.round(r.width)].join(' '); }));
-    for (const other of ['pedidos.html', 'index.html']) {
+    for (const other of ['pedidos.html', 'inicio.html']) {
       const fresh = await context.newPage();
       await fresh.goto(base + '/' + other);
       await settle(fresh);
       const expected = await chrome(fresh);
       await fresh.close();
-      await page.goto(base + '/index.html');
+      await page.goto(base + '/inicio.html');
       await settle(page);
       await visit('perfil.html?id=' + A);
       await visit(other);

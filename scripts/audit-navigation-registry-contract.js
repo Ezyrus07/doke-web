@@ -22,7 +22,7 @@ const sandbox = {
   window: {
     location: {
       origin: 'https://doke.local',
-      pathname: '/index.html'
+      pathname: '/inicio.html'
     }
   }
 };
@@ -33,7 +33,7 @@ const registry = sandbox.window.DokeNavigationRegistry;
 assert(Boolean(registry), 'DokeNavigationRegistry não foi exposto no window.');
 
 const expectedRoutes = new Map([
-  ['/index.html', 'home'],
+  ['/inicio.html', 'home'],
   ['/resultados.html', 'home'],
   ['/detalhe-anuncio.html', 'home'],
   ['/pedidos.html', 'orders'],

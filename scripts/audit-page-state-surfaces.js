@@ -9,7 +9,7 @@ const OUT = path.join(ROOT, 'docs/validation/global-cycle-126-page-state-surface
 const CANONICAL_EMPTY_STATE_OWNER = 'assets/css/components/states/empty-state-system.css';
 const LEGACY_EMPTY_STATE_OWNER = 'assets/css/components/feedback/empty-state.css';
 const PAGES = [
-  'index.html',
+  'inicio.html',
   'resultados.html',
   'perfil.html',
   'detalhe-anuncio.html',

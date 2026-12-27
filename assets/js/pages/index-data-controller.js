@@ -520,7 +520,7 @@
   function canLoadRoot(root) {
     if (!isCurrentRoot(root)) return false;
     var route = Doke.navigationLifecycle?.route?.getState();
-    return !route || (route.state !== 'pending' && (route.to !== '/index.html' || route.state !== 'error' || hydrationRoot === root));
+    return !route || (route.state !== 'pending' && (route.to !== '/inicio.html' || route.state !== 'error' || hydrationRoot === root));
   }
 
   function load(root) {

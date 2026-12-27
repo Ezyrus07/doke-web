@@ -1,5 +1,5 @@
 /* Doke Home Favorites Surface
-   Responsibility: expose the authenticated user's saved approved services on index.html.
+   Responsibility: expose the authenticated user's saved approved services on inicio.html.
    Authority: serviceFavoritesController snapshot + canonical services catalog.
    Presentation state: Doke.homeRailState favorites rail. */
 (function () {

@@ -6,7 +6,7 @@ const path = require('path');
 
 const root = process.cwd();
 const requiredFiles = [
-  'index.html',
+  'inicio.html',
   'assets/js/services/mock-data-boundary.js',
   'assets/js/services/repository-boundary.js',
   'assets/js/services/mock-repository-provider.js',
@@ -37,16 +37,16 @@ function read(relativePath) {
 const findings = [];
 for (const file of requiredFiles) read(file);
 
-const html = read('index.html');
+const html = read('inicio.html');
 let cursor = -1;
 for (const scriptPath of requiredScriptsInOrder) {
   const index = html.indexOf(scriptPath);
   if (index === -1) {
-    findings.push({ severity: 'error', message: `index.html does not load ${scriptPath}` });
+    findings.push({ severity: 'error', message: `inicio.html does not load ${scriptPath}` });
     continue;
   }
   if (index < cursor) {
-    findings.push({ severity: 'error', message: `${scriptPath} is loaded out of order in index.html` });
+    findings.push({ severity: 'error', message: `${scriptPath} is loaded out of order in inicio.html` });
   }
   cursor = index;
 }
@@ -64,7 +64,7 @@ const requiredHtmlTokens = [
 ];
 for (const token of requiredHtmlTokens) {
   if (!html.includes(token)) {
-    findings.push({ severity: 'error', message: `index.html is missing data-ready token: ${token}` });
+    findings.push({ severity: 'error', message: `inicio.html is missing data-ready token: ${token}` });
   }
 }
 

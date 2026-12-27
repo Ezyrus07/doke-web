@@ -47,7 +47,7 @@ const requiredFiles = [
 ];
 
 const baselinePages = [
-  'index.html',
+  'inicio.html',
   'resultados.html',
   'pedidos.html',
   'mensagens.html',
@@ -113,7 +113,7 @@ const assertOrdered = (sources, expected, page) => {
 function loadRouteContract() {
   const sandbox = {
     window: {
-      location: { pathname: '/index.html' },
+      location: { pathname: '/inicio.html' },
       DokeAuth: {}
     }
   };

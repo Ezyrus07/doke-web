@@ -4,7 +4,7 @@ const path = require('path');
 const ROOT = process.cwd();
 const OUT = path.join(ROOT, 'docs', 'validation', 'global-cycle-110-css-import-map-report.json');
 const HTML_PAGES = [
-  'index.html',
+  'inicio.html',
   'resultados.html',
   'perfil.html',
   'detalhe-anuncio.html',

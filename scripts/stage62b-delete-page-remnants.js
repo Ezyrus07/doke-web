@@ -133,7 +133,7 @@ function main() {
   lines.push('- `npm.cmd run audit:important-reduction-plan`');
   lines.push('- `npm.cmd run audit:duplicate-assets`');
   lines.push('- `npm.cmd run audit:unused-asset-candidates`');
-  lines.push('- conferencia visual minima: `perfil.html`, `mensagens.html`, `detalhe-anuncio.html`, `index.html` em mobile e desktop.');
+  lines.push('- conferencia visual minima: `perfil.html`, `mensagens.html`, `detalhe-anuncio.html`, `inicio.html` em mobile e desktop.');
 
   fs.writeFileSync(reportFile, lines.join('\n') + '\n');
 

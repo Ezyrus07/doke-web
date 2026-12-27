@@ -14,7 +14,7 @@ const reportJson = path.join(reportsDir, 'card-cta-contract-report.json');
 const reportMd = path.join(reportsDir, 'card-cta-contract-report.md');
 
 const sources = [
-  'index.html',
+  'inicio.html',
   'detalhe-anuncio.html',
   'perfil.html',
   'perfil-profissional.html',

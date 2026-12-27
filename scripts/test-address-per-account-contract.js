@@ -34,7 +34,7 @@ assert.strictEqual(localStorage.getItem(KEY), 'rua da conta A', 'a conta recuper
 localStorage.setItem('doke.profileLocation', 'Salvador, BA');
 login('conta-b-123456');
 assert.strictEqual(localStorage.getItem('doke.profileLocation'), null, 'a cidade do perfil também é da conta');
-const index = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const index = fs.readFileSync(path.join(__dirname, '..', 'inicio.html'), 'utf8');
 assert(index.includes('<dialog class="doke-system-dialog" data-home-address-modal'), 'o modal de endereço é a janela do sistema');
 assert(index.includes('class="doke-system-dialog account-onboarding"'), 'o modal de CEP é a janela do sistema');
 console.log('[address-per-account] ok');

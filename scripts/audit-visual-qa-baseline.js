@@ -19,7 +19,7 @@ const requiredScripts = [
 ];
 
 const requiredPages = [
-  'index.html',
+  'inicio.html',
   'perfil.html',
   'pedidos.html',
   'mensagens.html',

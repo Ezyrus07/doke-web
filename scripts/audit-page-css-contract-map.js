@@ -9,7 +9,7 @@ const path = require('path');
 
 const root = process.cwd();
 const pages = {
-  'index.html': {
+  'inicio.html': {
     manifest: 'assets/css/pages/home.css',
     expectedDirect: [
       'assets/css/core/index.css',

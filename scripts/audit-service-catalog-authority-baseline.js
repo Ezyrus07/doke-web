@@ -303,7 +303,7 @@ const htmlFiles = fs.readdirSync(root, { withFileTypes: true })
 const expectedHtmlFiles = [
   'anunciar-servico.html',
   'detalhe-anuncio.html',
-  'index.html',
+  'inicio.html',
   'orcamento.html',
   'perfil-profissional.html',
   'perfil.html',

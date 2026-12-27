@@ -3,7 +3,7 @@ const path = require('path');
 
 const root = path.resolve(__dirname, '..');
 const pages = [
-  'index.html','resultados.html','pedidos.html','mensagens.html','comunidade.html',
+  'inicio.html','resultados.html','pedidos.html','mensagens.html','comunidade.html',
   'perfil.html','carteira.html','notificacoes.html','configuracoes.html'
 ];
 const cssPath = 'assets/css/components/domain/doke-domain-cards.css';

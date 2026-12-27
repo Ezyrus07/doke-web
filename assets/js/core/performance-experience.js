@@ -71,7 +71,7 @@
     var declared = document.body && document.body.getAttribute('data-page');
     if (declared) return safeText(declared, 'page');
     try {
-      return safeText((root.location.pathname.split('/').pop() || 'index.html').replace(/\.html$/i, ''), 'index');
+      return safeText((root.location.pathname.split('/').pop() || 'inicio.html').replace(/\.html$/i, ''), 'index');
     } catch (error) {
       return 'page';
     }

@@ -25,7 +25,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
       const page = await browser.newPage({ viewport: { width, height } });
       await page.route('**/*', (route) => (/\.(html|css)(\?|$)/.test(route.request().url()) && route.request().url().includes('127.0.0.1')
         ? route.continue() : route.abort()));
-      await page.goto(`http://127.0.0.1:${server.address().port}/index.html`);
+      await page.goto(`http://127.0.0.1:${server.address().port}/inicio.html`);
       await page.evaluate((source) => {
         document.querySelector('[data-doke-document-preloader]')?.remove();
         document.documentElement.removeAttribute('data-auth-guard');

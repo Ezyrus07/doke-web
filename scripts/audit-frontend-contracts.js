@@ -17,7 +17,7 @@ const root = process.cwd();
 const strict = process.argv.includes('--strict');
 
 const migratedPages = [
-  'index.html',
+  'inicio.html',
   'resultados.html',
   'pedidos.html',
   'mensagens.html',
@@ -33,7 +33,7 @@ const requiredShellCss = 'assets/css/components/shell/mobile-app-shell.css';
 const requiredShellJs = 'assets/js/components/mobile-app-shell.js';
 const requiredUiCss = 'assets/css/components/ui/doke-ui-system.css';
 const manifestPages = {
-  'index.html': 'assets/css/pages/home.css',
+  'inicio.html': 'assets/css/pages/home.css',
   'resultados.html': 'assets/css/pages/search-results.css',
 };
 

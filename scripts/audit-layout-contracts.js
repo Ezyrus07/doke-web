@@ -4,7 +4,7 @@ const { getLoadedCssAssets } = require('./lib/css-assets');
 
 const root = path.resolve(__dirname, '..');
 const pages = [
-  'index.html',
+  'inicio.html',
   'resultados.html',
   'pedidos.html',
   'mensagens.html',

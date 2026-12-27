@@ -4,7 +4,7 @@
   var Doke = window.Doke || (window.Doke = {});
   var ROUTER_VERSION = '20260513-social-page-router-v1';
   var SAFE_ROUTES = new Set([
-    '/index.html',
+    '/inicio.html',
     '/pedidos.html',
     '/mensagens.html',
     '/notificacoes.html',
@@ -38,7 +38,7 @@
 
   function normalizePath(value) {
     var url = new URL(value || window.location.href, window.location.href);
-    return url.pathname === '/' ? '/index.html' : url.pathname;
+    return url.pathname === '/' ? '/inicio.html' : url.pathname;
   }
 
   function isSafeUrl(href) {

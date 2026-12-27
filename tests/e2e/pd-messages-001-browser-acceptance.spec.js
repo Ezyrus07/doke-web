@@ -404,7 +404,7 @@ for (const viewport of [
       const externalWrites = [];
       await isolateRemoteDependencies(page, externalWrites);
       await installSession(page);
-      await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
+      await page.goto('/inicio.html', { waitUntil: 'domcontentloaded' });
       await expect.poll(() => page.evaluate(() => typeof window.DokeNavigate)).toBe('function');
 
       await page.evaluate(() => {

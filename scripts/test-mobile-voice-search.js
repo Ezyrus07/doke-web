@@ -11,7 +11,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 (async () => {
   const server = http.createServer((request, response) => {
     const name = decodeURIComponent(request.url.split('?')[0]);
-    const file = path.join(root, name === '/' ? 'index.html' : name);
+    const file = path.join(root, name === '/' ? 'inicio.html' : name);
     if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
       response.writeHead(404);
       return response.end();
@@ -41,7 +41,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
       window.SpeechRecognition = window.webkitSpeechRecognition = current === 'missing' ? undefined : Fake;
     }, mode);
     const page = await context.newPage();
-    await page.goto(origin + '/index.html');
+    await page.goto(origin + '/inicio.html');
     await page.waitForSelector('.doke-mobile-shell__input');
     return { context, page };
   }

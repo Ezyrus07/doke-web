@@ -225,7 +225,7 @@ async function validateOnboardingAuthority() {
   const onboarding = await validateOnboardingAuthority();
 
   const signupHtml = fs.readFileSync('auth/cadastro.html', 'utf8');
-  const indexHtml = fs.readFileSync('index.html', 'utf8');
+  const indexHtml = fs.readFileSync('inicio.html', 'utf8');
   const authPage = fs.readFileSync('assets/js/pages/auth.js', 'utf8');
   const homePage = fs.readFileSync('assets/js/pages/home.js', 'utf8');
   const authService = fs.readFileSync('assets/js/services/auth-service.js', 'utf8');

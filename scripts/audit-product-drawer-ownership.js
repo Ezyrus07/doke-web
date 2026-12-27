@@ -42,8 +42,8 @@ for (const file of htmlFiles) {
       hasQuery: script.src.includes('?'),
       currentOwnerPath: script.normalizedSrc === DRAWER_SRC ? 'ui' : 'pages/home',
       actualRole: 'shared-mobile-drawer-runtime',
-      isHomePage: file === 'index.html',
-      ownershipDecision: file === 'index.html' ? 'keep-behavior-home-entry' : 'cross-page-shared-runtime-candidate'
+      isHomePage: file === 'inicio.html',
+      ownershipDecision: file === 'inicio.html' ? 'keep-behavior-home-entry' : 'cross-page-shared-runtime-candidate'
     });
   }
 }

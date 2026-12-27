@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 
 const root = process.cwd();
-const stablePages = ['index.html', 'resultados.html', 'perfil.html'];
+const stablePages = ['inicio.html', 'resultados.html', 'perfil.html'];
 const cssPath = 'assets/css/components/cards/service-card.css';
 const reportPath = 'docs/validation/global-cycle-25-service-card-baseline-report.json';
 

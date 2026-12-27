@@ -9,7 +9,7 @@ const outJson = path.join(reportsDir, 'professional-responsive-layout-audit.json
 const outMd = path.join(reportsDir, 'professional-responsive-layout-audit.md');
 
 const pages = [
-  'index.html',
+  'inicio.html',
   'detalhe-anuncio.html',
   'perfil.html',
   'resultados.html',

@@ -71,7 +71,7 @@ function escapeRegExp(value) {
 }
 
 function loadHtmlWithInlineCss() {
-  return loadHtmlWithLocalCss('index.html', rootDir, { modeLabel: 'deterministic responsive baseline' });
+  return loadHtmlWithLocalCss('inicio.html', rootDir, { modeLabel: 'deterministic responsive baseline' });
 }
 
 
@@ -249,11 +249,11 @@ async function main() {
     schemaVersion: 1,
     generatedAt: new Date().toISOString(),
     source: {
-      page: 'index.html',
+      page: 'inicio.html',
       rootDir,
-      url: 'inline:index.html',
+      url: 'inline:inicio.html',
     },
-    purpose: 'Canonical responsive baseline for Doke index.html. Pages may compose sections externally, but shared cards/rails should match these measured contracts.',
+    purpose: 'Canonical responsive baseline for Doke inicio.html. Pages may compose sections externally, but shared cards/rails should match these measured contracts.',
     breakpoints,
     components: components.map(({ key, selector }) => ({ key, selector })),
     measurements: {},

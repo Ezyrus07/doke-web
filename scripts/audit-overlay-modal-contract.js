@@ -29,7 +29,7 @@ function hasClassInElement(html, token, required) {
 }
 
 const expectations = {
-  'index.html': [
+  'inicio.html': [
     ['before-after-preview', ['doke-overlay']],
     ['before-after-preview__scrim', ['doke-overlay__backdrop']],
     ['before-after-preview__dialog', ['doke-overlay__surface']],
@@ -106,7 +106,7 @@ for (const token of ['createElement("dialog")', 'doke-system-dialog__surface--wi
 }
 
 const cepComponent = 'assets/js/components/cep-dialog.js';
-for (const [file, trigger] of [['index.html', 'data-home-cep-fill'], ['resultados.html', 'data-results-cep-fill']]) {
+for (const [file, trigger] of [['inicio.html', 'data-home-cep-fill'], ['resultados.html', 'data-results-cep-fill']]) {
   const html = read(file);
   if (!html.includes(cepComponent)) failures.push(`${file}: componente compartilhado de CEP ausente`);
   if (!new RegExp(`<button[^>]*${trigger}[^>]*aria-haspopup="dialog"[^>]*>`).test(html)) {

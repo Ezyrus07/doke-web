@@ -26,12 +26,12 @@ function withFixture(run) {
 }
 
 withFixture(root => {
-  write(root, 'index.html', '<!doctype html><html><head><link rel="stylesheet" href="css/main.css?v=7#cache"><link rel="stylesheet" href="https://example.invalid/external.css"></head><body></body></html>');
+  write(root, 'inicio.html', '<!doctype html><html><head><link rel="stylesheet" href="css/main.css?v=7#cache"><link rel="stylesheet" href="https://example.invalid/external.css"></head><body></body></html>');
   write(root, 'css/main.css', '@import url("./nested/a.css?v=2");\n.main { display: grid; }');
   write(root, 'css/nested/a.css', '@import "../shared.css#fragment" screen and (min-width: 600px);\n.a { color: red; }');
   write(root, 'css/shared.css', '.shared { color: blue; }');
 
-  const html = loadHtmlWithLocalCss('index.html', root, { modeLabel: 'loader-test' });
+  const html = loadHtmlWithLocalCss('inicio.html', root, { modeLabel: 'loader-test' });
   assert.match(html, /data-source-css="css\/main\.css"/);
   assert.match(html, /responsive-inline-source:start css\/nested\/a\.css/);
   assert.match(html, /@media screen and \(min-width: 600px\)/);
@@ -54,8 +54,8 @@ withFixture(root => {
 });
 
 withFixture(root => {
-  write(root, 'index.html', '<html><head><link rel="stylesheet" href="css/missing.css"></head><body></body></html>');
-  assert.throws(() => loadHtmlWithLocalCss('index.html', root), /Missing local stylesheet linked by index\.html/);
+  write(root, 'inicio.html', '<html><head><link rel="stylesheet" href="css/missing.css"></head><body></body></html>');
+  assert.throws(() => loadHtmlWithLocalCss('inicio.html', root), /Missing local stylesheet linked by inicio\.html/);
 });
 
 withFixture(root => {

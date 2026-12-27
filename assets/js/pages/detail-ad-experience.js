@@ -134,7 +134,7 @@
         if (Doke.experience && Doke.experience.cache && typeof Doke.experience.cache.invalidatePrefix === 'function') {
           Doke.experience.cache.invalidatePrefix('marketplace:');
         }
-        Doke.stableShellRouter && Doke.stableShellRouter.invalidate && Doke.stableShellRouter.invalidate('index.html');
+        Doke.stableShellRouter && Doke.stableShellRouter.invalidate && Doke.stableShellRouter.invalidate('inicio.html');
         Doke.stableShellRouter && Doke.stableShellRouter.invalidate && Doke.stableShellRouter.invalidate('resultados.html');
       }
       return Boolean(active);

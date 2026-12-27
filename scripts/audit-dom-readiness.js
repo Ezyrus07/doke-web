@@ -18,7 +18,7 @@ const pages = [
   { file: 'detalhe-anuncio.html', risk: 'high', order: 7 },
   { file: 'perfil.html', risk: 'high', order: 8 },
   { file: 'mensagens.html', risk: 'high', order: 9 },
-  { file: 'index.html', risk: 'high', order: 10 },
+  { file: 'inicio.html', risk: 'high', order: 10 },
 ];
 
 const sensitiveScriptPatterns = [

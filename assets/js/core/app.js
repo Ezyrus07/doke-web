@@ -176,7 +176,7 @@ const shouldUseProfessionalIdentitySurface = () => {
   const role = String(user?.role || user?.type || "").trim().toLowerCase();
   if (role === "professional") return true;
 
-  const page = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
+  const page = (window.location.pathname.split("/").pop() || "inicio.html").toLowerCase();
   return page === "perfil-profissional.html";
 };
 
@@ -201,9 +201,9 @@ const syncProfessionalSettingsIdentity = () => {
 };
 
 const REGISTERED_INTERNAL_VIEW_PATHS = Array.isArray(NAVIGATION_REGISTRY?.getInternalPaths?.()) ? NAVIGATION_REGISTRY.getInternalPaths() : [];
-const INTERNAL_VIEW_PATHS = new Set([...REGISTERED_INTERNAL_VIEW_PATHS, "/index.html", "/resultados.html", "/detalhe-anuncio.html", "/pedidos.html", "/mensagens.html", "/notificacoes.html", "/novidades.html", "/ajuda.html", "/carteira.html", "/admin.html", "/comunidade.html", "/comunidade-interna.html", "/pagamento-profissional.html", "/orcamento.html", "/anunciar-servico.html", "/meu-perfil.html", "/perfil-cliente.html", "/perfil-profissional.html", INTERNAL_PROFILE_PATH, "/configuracoes.html", "/tornar-profissional.html", "/verificacao-profissional.html", "/"]);
+const INTERNAL_VIEW_PATHS = new Set([...REGISTERED_INTERNAL_VIEW_PATHS, "/inicio.html", "/resultados.html", "/detalhe-anuncio.html", "/pedidos.html", "/mensagens.html", "/notificacoes.html", "/novidades.html", "/ajuda.html", "/carteira.html", "/admin.html", "/comunidade.html", "/comunidade-interna.html", "/pagamento-profissional.html", "/orcamento.html", "/anunciar-servico.html", "/meu-perfil.html", "/perfil-cliente.html", "/perfil-profissional.html", INTERNAL_PROFILE_PATH, "/configuracoes.html", "/tornar-profissional.html", "/verificacao-profissional.html", "/"]);
 const MESSAGES_VIEW_PATH = "/mensagens.html";
-const SIDEBAR_PRIMARY_VIEWS = ["/index.html", "/pedidos.html", "/notificacoes.html", "/comunidade.html", INTERNAL_PROFILE_PATH, "/configuracoes.html"];
+const SIDEBAR_PRIMARY_VIEWS = ["/inicio.html", "/pedidos.html", "/notificacoes.html", "/comunidade.html", INTERNAL_PROFILE_PATH, "/configuracoes.html"];
 let sidebarViewsHinted = false;
 const isTabletLandscapeSidebarViewport = () => false;
 const isMobileSidebarViewport = () => window.innerWidth < 1200;
@@ -296,7 +296,7 @@ const authService = window.DokeAuth || null;
 
 const getCurrentPath = (value = window.location.pathname) => {
   const url = new URL(value, window.location.origin);
-  return url.pathname === "/" ? "/index.html" : url.pathname;
+  return url.pathname === "/" ? "/inicio.html" : url.pathname;
 };
 
 const isInternalViewUrl = (href) => {
@@ -364,7 +364,7 @@ const SHARED_SIDEBAR_MARKUP = `
 
   <div class="sidebar__group">
     <div class="sidebar__label">Principal</div>
-    <a class="nav-link nav-link--home" href="index.html">
+    <a class="nav-link nav-link--home" href="inicio.html">
       <span class="nav-link__start">
         <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5.5 9.5V20h13V9.5"></path></svg></span>
         <span>Início</span>
@@ -395,6 +395,12 @@ const SHARED_SIDEBAR_MARKUP = `
       <span class="nav-link__start">
         <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="10" r="2.5"></circle><circle cx="16" cy="9" r="2.5"></circle><path d="M3.5 18c.8-2.4 2.8-3.8 5.5-3.8S13.7 15.6 14.5 18"></path><path d="M12.5 18c.6-1.9 2.1-3.1 4.3-3.1 2 0 3.6 1.1 4.2 3.1"></path></svg></span>
         <span>Comunidade</span>
+      </span>
+    </a>
+    <a class="nav-link nav-link--products" href="produtos.html">
+      <span class="nav-link__start">
+        <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"></path><path d="M9 8V6.5a3 3 0 0 1 6 0V8"></path></svg></span>
+        <span>Produtos</span>
       </span>
     </a>
   </div>
@@ -526,7 +532,7 @@ const syncOwnerProfileLinks = () => {
 };
 
 const syncProfessionalOwnerProfileRoute = () => {
-  const page = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  const page = (window.location.pathname.split('/').pop() || 'inicio.html').toLowerCase();
   if (page !== 'meu-perfil.html') return;
   const user = getCurrentSessionUser();
   const role = String(user?.role || user?.type || '').trim().toLowerCase();
@@ -656,11 +662,12 @@ const updateSidebarActiveState = (pathOverride = null) => {
   const path = pathOverride || getCurrentPath();
   const registryActiveId = NAVIGATION_REGISTRY?.getActiveId?.(path) || "";
   const fallbackState = {
-    home: path === "/index.html" || path === "/resultados.html" || path === "/detalhe-anuncio.html",
+    home: path === "/inicio.html" || path === "/resultados.html" || path === "/detalhe-anuncio.html",
     orders: path === "/pedidos.html" || path === "/orcamento.html" || path === "/pagamento-profissional.html",
     messages: path === "/mensagens.html",
     notifications: path === "/notificacoes.html" || path === "/novidades.html",
     communities: path === "/comunidade.html" || path === "/comunidade-interna.html",
+    products: path === "/produtos.html" || path === "/produto.html",
     profile: path === INTERNAL_PROFILE_PATH || path === "/meu-perfil.html" || path === "/perfil-cliente.html" || path === "/perfil-profissional.html" || path === "/tornar-profissional.html" || path === "/verificacao-profissional.html" || path === "/anunciar-servico.html",
     wallet: path === "/carteira.html",
     admin: path === "/admin.html" || path === "/admin-verificacao.html" || path === "/admin-anuncio-revisao.html" || path === "/admin-pedidos-operacao.html",
@@ -676,6 +683,7 @@ const updateSidebarActiveState = (pathOverride = null) => {
     [".nav-link--messages", isActive("messages")],
     [".nav-link--notifications", isActive("notifications")],
     [".nav-link--communities", isActive("communities")],
+    [".nav-link--products", isActive("products")],
     [".nav-link--profile", isActive("profile")],
     [".nav-link--wallet", isActive("wallet")],
     [".nav-link--admin", isActive("admin") && path !== "/admin-pedidos-operacao.html"],
@@ -1007,7 +1015,7 @@ const BASE_SHELL_STYLE_PATTERNS = [
 ];
 
 const INTERNAL_VIEW_STYLE_HINTS = {
-  "/index.html": ["assets/css/pages/home-foundation.css"],
+  "/inicio.html": ["assets/css/pages/home-foundation.css"],
   "/resultados.html": [
     "assets/css/pages/marketplace-foundation.css",
     "assets/css/pages/search-results.css"
@@ -1036,7 +1044,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
 const preloadedStyleHrefs = new Set();
 
 const INTERNAL_VIEW_SCRIPT_HINTS = {
-  "/index.html": [
+  "/inicio.html": [
     "assets/js/pages/search-data.js?v=20261225-bairros-v1",
     "assets/js/pages/home/filters.js?v=20261214-cep-v1",
     "assets/js/pages/home/search.js",
@@ -1049,7 +1057,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/search-data.js?v=20261225-bairros-v1",
     "assets/js/components/publication-viewer.js?v=20261215-modal-v1",
     "assets/js/pages/home/before-after.js?v=20261220-home-v1",
-    "assets/js/pages/home/workers.js?v=20261228-workers-v2",
+    "assets/js/pages/home/workers.js?v=20261228-inicio-v1",
     "assets/js/components/cep-dialog.js?v=20261214-cep-v1",
     "assets/js/pages/search/results-match.js?v=20261228-match-v1",
     "assets/js/pages/search/results-skeleton-shape.js?v=20261228-workers-v1",

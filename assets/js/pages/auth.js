@@ -126,16 +126,16 @@ function setButtonLoading(button, isLoading, loadingLabel) {
 
 function getPostAuthRedirect() {
   if (authService && typeof authService.getNextUrl === "function") {
-    return authService.getNextUrl("../index.html");
+    return authService.getNextUrl("../inicio.html");
   }
 
   const params = new URLSearchParams(window.location.search);
   const next = params.get("next");
-  return next || "../index.html";
+  return next || "../inicio.html";
 }
 
 function resolvePostAuthTarget() {
-  const fallback = new URL("../index.html", window.location.href);
+  const fallback = new URL("../inicio.html", window.location.href);
   let target;
 
   try {

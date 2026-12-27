@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.resolve(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'inicio.html'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'assets/css/components/states/component-loading-contract.css'), 'utf8');
 
 const failures = [];

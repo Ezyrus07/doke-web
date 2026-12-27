@@ -149,7 +149,7 @@ const documentStub = {
 
 const windowStub = {
   Doke: {},
-  location: { pathname: '/index.html' },
+  location: { pathname: '/inicio.html' },
   navigator: { onLine: true },
   addEventListener(type, listener) {
     if (!windowListeners.has(type)) windowListeners.set(type, []);

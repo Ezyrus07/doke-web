@@ -42,7 +42,7 @@ const targetPages = [
   'ajuda.html',
 ];
 
-const bodyOverflowPages = ['index.html', ...targetPages];
+const bodyOverflowPages = ['inicio.html', ...targetPages];
 
 const contracts = [
   {
@@ -379,7 +379,7 @@ function writeReports(report) {
     '',
     `Gerado em: ${report.generatedAt}`,
     `Status: **${report.status}**`,
-    `Baseline visual: \`index.html\` medido em runtime por Playwright`,
+    `Baseline visual: \`inicio.html\` medido em runtime por Playwright`,
     `Baseline governança: \`${report.persistedBaseline}\``,
     `Tolerância: ${TOLERANCE_PX}px para medidas lineares; ${TOLERANCE_RATIO} para aspect-ratio.`,
     '',
@@ -427,7 +427,7 @@ function writeReports(report) {
     for (const breakpoint of breakpoints) {
       const context = await browser.newContext({ viewport: { width: breakpoint.width, height: breakpoint.height }, deviceScaleFactor: 1, javaScriptEnabled: false });
       const page = await context.newPage();
-      await setLocalPage(page, 'index.html');
+      await setLocalPage(page, 'inicio.html');
       runtimeBaseline[breakpoint.name] = {};
       for (const contract of contracts) {
         runtimeBaseline[breakpoint.name][contract.key] = await measureSelector(page, contract.key, contract.baselineSelector);
@@ -465,7 +465,7 @@ function writeReports(report) {
         checks += 1;
         failures.push(...railFailures);
 
-        if (pageFile !== 'index.html') {
+        if (pageFile !== 'inicio.html') {
           for (const contract of contracts) {
             if (!contract.pages.includes(pageFile)) continue;
             const baselineElements = runtimeBaseline[breakpoint.name][contract.key] || [];
@@ -502,7 +502,7 @@ function writeReports(report) {
     generatedAt: new Date().toISOString(),
     status: failures.length ? 'FAIL' : 'PASS',
     persistedBaseline: path.relative(rootDir, baselineFile),
-    runtimeBaseline: 'index.html',
+    runtimeBaseline: 'inicio.html',
     tolerance: { px: TOLERANCE_PX, aspectRatio: TOLERANCE_RATIO },
     pagesCompared: targetPages,
     bodyOverflowPages,

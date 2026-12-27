@@ -15,7 +15,7 @@ const notifications = read('assets/js/pages/notificacoes.js');
 const home = read('assets/js/pages/index-data-controller.js');
 const notificationHtml = read('notificacoes.html');
 
-['/index.html', '/mensagens.html', '/notificacoes.html'].forEach((route) => {
+['/inicio.html', '/mensagens.html', '/notificacoes.html'].forEach((route) => {
   assert(router.includes(`'${route}'`), `${route}: missing internal direct hydration route`);
 });
 assert(router.includes('hasSkeleton && !shouldCommitHydrationRouteDirect(path, url)'), 'router: hydration routes are not bypassing skeleton commit internally');

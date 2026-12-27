@@ -12,7 +12,7 @@ const interactions = read('assets/js/components/ad-card-interactions.js');
 const repository = read('assets/js/repositories/services-repository.js');
 const controller = read('assets/js/pages/detalhe-anuncio-data-controller.js');
 const detailHtml = read('detalhe-anuncio.html');
-const indexHtml = read('index.html');
+const indexHtml = read('inicio.html');
 const resultsHtml = read('resultados.html');
 
 assert(interactions.includes('getCardServiceId'), 'Ad card interactions must resolve the canonical service id.');
@@ -36,7 +36,7 @@ assert(detailHtml.includes('data-detail-empty-message'), 'Detail page must expos
 assert(detailHtml.includes('data-detail-error-message'), 'Detail page must expose contextual error copy.');
 assert(detailHtml.includes('data-detail-retry'), 'Detail page must expose a retry action.');
 
-for (const [name, html] of [['index.html', indexHtml], ['resultados.html', resultsHtml]]) {
+for (const [name, html] of [['inicio.html', indexHtml], ['resultados.html', resultsHtml]]) {
   assert(/ad-card-interactions\.js\?v=20260719-canonical-service-route-v1/.test(html), `${name} must bust the obsolete slug-routing script cache.`);
 }
 assert(/detalhe-anuncio-data-controller\.js\?v=20260720-moderation-flow-v1/.test(detailHtml), 'Detail data controller cache must align with the moderation renderer.');
@@ -58,7 +58,7 @@ const runInteractionsRuntime = () => {
     },
     window: {
       location: {
-        href: 'https://doke.local/index.html',
+        href: 'https://doke.local/inicio.html',
         assign(href) { assigned.push(href); }
       },
       Doke: {

@@ -8,7 +8,7 @@ test.describe('Search flow shell contract', () => {
   });
 
   test('home mobile search shell accepts typing and submits canonical query', async ({ page }) => {
-    await page.goto('/index.html');
+    await page.goto('/inicio.html');
     const shells = page.locator('[data-doke-mobile-shell]');
     await expect(shells).toHaveCount(1);
 

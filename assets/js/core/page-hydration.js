@@ -10,7 +10,7 @@
   const INTERNAL_NAVIGATION_TTL = 1800;
   const activeHydrations = new Map();
   const ROUTE_SKELETON_CONTRACTS = Object.freeze({
-    '/index.html': Object.freeze({
+    '/inicio.html': Object.freeze({
       boundary: '[data-state-boundary="index"]',
       skeleton: '[data-home-hydration-skeleton]',
       ready: '[data-home-hydration-ready]',
@@ -567,10 +567,10 @@
   const normalizeRoutePath = (value) => {
     try {
       const pathname = new URL(value || window.location.href, window.location.href).pathname;
-      if (pathname === '/') return '/index.html';
-      return `/${pathname.split('/').filter(Boolean).pop() || 'index.html'}`;
+      if (pathname === '/') return '/inicio.html';
+      return `/${pathname.split('/').filter(Boolean).pop() || 'inicio.html'}`;
     } catch (error) {
-      return '/index.html';
+      return '/inicio.html';
     }
   };
 

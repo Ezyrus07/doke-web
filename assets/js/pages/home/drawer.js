@@ -4,7 +4,7 @@
   const syncActiveDrawerItem = (drawer) => {
     if (!drawer) return;
 
-    const currentPath = normalizePath(window.location.pathname.split('/').pop() || 'index.html');
+    const currentPath = normalizePath(window.location.pathname.split('/').pop() || 'inicio.html');
     const items = [...drawer.querySelectorAll('.home-mobile-drawer__item[href]')];
 
     items.forEach((item) => {

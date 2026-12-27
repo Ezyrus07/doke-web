@@ -11,7 +11,7 @@ const fs = require('fs');
 const path = require('path');
 
 const root = process.cwd();
-const indexPath = path.join(root, 'index.html');
+const indexPath = path.join(root, 'inicio.html');
 const outDir = path.join(root, 'reports', 'generated');
 const jsonPath = path.join(outDir, 'index-css-structure-audit.json');
 const mdPath = path.join(outDir, 'index-css-structure-audit.md');
@@ -321,7 +321,7 @@ function buildReport() {
 
   const report = {
     generatedAt: new Date().toISOString(),
-    page: 'index.html',
+    page: 'inicio.html',
     directCss,
     totals: {
       cssFiles: records.length,
@@ -344,9 +344,9 @@ function buildReport() {
     duplicateSelectors: duplicateSelectors.slice(0, 80),
     records,
     nextSteps: [
-      'Do not remove imported CSS from index.html without browser/viewport validation.',
+      'Do not remove imported CSS from inicio.html without browser/viewport validation.',
       'First target page-owned visual pressure where page/home CSS redraws shared buttons, search, cards, rails, or shell internals.',
-      'Keep index.html visually frozen; any home changes must migrate responsibility to existing components/patterns or remove a proven conflict.',
+      'Keep inicio.html visually frozen; any home changes must migrate responsibility to existing components/patterns or remove a proven conflict.',
       'Use the report to pick one owner family per patch: search, buttons, cards, rails, overlays, or mobile shell.'
     ]
   };
@@ -374,11 +374,11 @@ function renderMarkdown(report) {
   )).join('\n') || '| none | none |';
 
   const missing = report.missingImports.map((entry) => (
-    `| ${entry.from || 'index.html'} | ${entry.asset} |`
+    `| ${entry.from || 'inicio.html'} | ${entry.asset} |`
   )).join('\n') || '| none | none |';
 
   return `# Index CSS structure audit\n\n` +
-    `Read-only map for the CSS actually reachable from \`index.html\`. This report is an entry gate for structural cleanup; it does not approve visual changes by itself.\n\n` +
+    `Read-only map for the CSS actually reachable from \`inicio.html\`. This report is an entry gate for structural cleanup; it does not approve visual changes by itself.\n\n` +
     `## Summary\n\n` +
     `| metric | value |\n|---|---:|\n` +
     `| Direct CSS links | ${report.directCss.length} |\n` +
@@ -401,7 +401,7 @@ function renderMarkdown(report) {
     `## Duplicate selectors, top 25\n\nDuplicate selectors are consolidation candidates only. Do not delete the later owner without viewport validation.\n\n` +
     `| selector | owners | sample assets |\n|---|---:|---|\n${duplicates}\n\n` +
     `## Safe interpretation\n\n` +
-    `- \`index.html\` remains visually frozen. This audit is for reducing future regression risk, not redesign.\n` +
+    `- \`inicio.html\` remains visually frozen. This audit is for reducing future regression risk, not redesign.\n` +
     `- First cleanup candidates are page-owned rules that redraw shared components: search, buttons, cards, rails, overlays, and shell internals.\n` +
     `- Each production change should move one family to its existing authority, then validate desktop/tablet/mobile before removing old rules.\n` +
     `- Do not remove large imported files solely because they are large or duplicated; the import graph only shows where risk is located.\n\n` +

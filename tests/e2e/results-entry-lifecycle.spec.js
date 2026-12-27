@@ -234,7 +234,7 @@ for (const viewport of viewports) {
       await page.reload();
       await expectReadyResults(page);
 
-      await page.goto('/index.html');
+      await page.goto('/inicio.html');
       await expect.poll(() => page.evaluate(() => typeof window.DokeNavigate)).toBe('function');
       await page.evaluate((url) => window.DokeNavigate(url), readyUrl);
       await expectReadyResults(page);

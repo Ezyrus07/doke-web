@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
-const html = fs.readFileSync('index.html', 'utf8');
+const html = fs.readFileSync('inicio.html', 'utf8');
 
 const intents = [
   ['for-you', 'Para você', 'true', '0'],
@@ -33,7 +33,7 @@ assert(
 const listState = html.indexOf('assets/js/core/list-state.js?v=20260511-data-ready-v1');
 const state = html.indexOf('assets/js/pages/home/more-services-state.js?v=20261228-voce-v2');
 const surface = html.indexOf('assets/js/pages/home/more-services-surface.js?v=20261220-filtros-v5');
-const controller = html.indexOf('assets/js/pages/index-data-controller.js?v=20261224-anuncios-v1');
+const controller = html.indexOf('assets/js/pages/index-data-controller.js?v=20261228-inicio-v1');
 
 assert(listState >= 0, 'Canonical list-state must remain loaded.');
 assert(state > listState, 'More-services state must load after list-state.');

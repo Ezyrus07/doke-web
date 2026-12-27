@@ -72,7 +72,7 @@ const context = {
   },
   location: {
     search: '',
-    href: 'http://localhost:4173/index.html'
+    href: 'http://localhost:4173/inicio.html'
   },
   Doke: {
     runtimeConfig: { environment: 'local', ordersReadProvider: 'mock', ordersMockDevelopment: true },

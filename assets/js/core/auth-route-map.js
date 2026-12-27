@@ -7,7 +7,7 @@
   const ns = (window.DokeAuth = window.DokeAuth || {});
 
   const PUBLIC_ROUTES = Object.freeze([
-    'index.html',
+    'inicio.html',
     'resultados.html',
     'resultado.html',
     'detalhe-anuncio.html',
@@ -71,7 +71,7 @@
     const marker = clean.lastIndexOf('/auth/');
     if (marker >= 0) return clean.slice(marker + 1);
 
-    return clean.split('/').filter(Boolean).slice(-1)[0] || 'index.html';
+    return clean.split('/').filter(Boolean).slice(-1)[0] || 'inicio.html';
   };
 
   const getRouteType = (path = window.location.pathname) => {

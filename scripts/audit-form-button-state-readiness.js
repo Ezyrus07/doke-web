@@ -7,7 +7,7 @@ const path = require('path');
 const ROOT = process.cwd();
 const OUT = path.join(ROOT, 'docs/validation/global-cycle-128-form-button-state-readiness-report.json');
 const PAGES = [
-  'index.html', 'resultados.html', 'perfil.html', 'detalhe-anuncio.html', 'pedidos.html',
+  'inicio.html', 'resultados.html', 'perfil.html', 'detalhe-anuncio.html', 'pedidos.html',
   'carteira.html', 'pagamento-profissional.html', 'configuracoes.html', 'notificacoes.html', 'mensagens.html',
   'comunidade.html', 'comunidade-interna.html'
 ];

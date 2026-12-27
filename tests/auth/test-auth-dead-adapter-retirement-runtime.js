@@ -70,7 +70,7 @@ const window = {
   Doke: { session },
   DokeAuth: { session, repositories: {} },
   DOKE_SUPABASE_CONFIG: { enabled: false },
-  location: { pathname: '/index.html', search: '', hash: '', assign() {}, replace() {} },
+  location: { pathname: '/inicio.html', search: '', hash: '', assign() {}, replace() {} },
   localStorage: { removeItem() {} },
   setTimeout(fn) { fn(); return 0; },
   clearTimeout() {},

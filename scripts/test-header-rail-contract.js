@@ -24,7 +24,7 @@ const viewports = [
 ];
 
 const pages = [
-  'index.html',
+  'inicio.html',
   'resultados.html',
   'perfil.html',
   'pedidos.html',
@@ -59,7 +59,7 @@ const headerExemptPages = new Set([
 ]);
 
 const contentSelectors = {
-  'index.html': ['.shell-home__workspace', '.page__content-inner'],
+  'inicio.html': ['.shell-home__workspace', '.page__content-inner'],
   'resultados.html': ['.search-results-workspace', '.page__content-inner'],
   'perfil.html': ['.profile-shell-content', '.page__content-inner'],
   'pedidos.html': ['.orders-shell-content', '.page__content-inner'],

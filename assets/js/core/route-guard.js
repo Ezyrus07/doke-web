@@ -16,7 +16,7 @@
 
   const getRedirects = () => ({
     login: doc.documentElement.dataset.authLoginUrl || 'auth/login.html',
-    app: doc.documentElement.dataset.authAppUrl || 'index.html',
+    app: doc.documentElement.dataset.authAppUrl || 'inicio.html',
     help: doc.documentElement.dataset.authHelpUrl || 'ajuda.html'
   });
 
@@ -42,11 +42,11 @@
       const base = new URL(doc.baseURI || root.location.href);
       const resolved = new URL(String(target || ''), base);
       if (!/^https?:$/.test(resolved.protocol) || resolved.origin !== base.origin) {
-        return new URL(String(fallback || 'index.html'), base);
+        return new URL(String(fallback || 'inicio.html'), base);
       }
       return resolved;
     } catch {
-      return new URL(String(fallback || 'index.html'), doc.baseURI || root.location.href);
+      return new URL(String(fallback || 'inicio.html'), doc.baseURI || root.location.href);
     }
   };
 
@@ -68,7 +68,7 @@
     link.className = primary
       ? 'doke-auth-access-state__action doke-auth-access-state__action--primary'
       : 'doke-auth-access-state__action';
-    link.href = sameOriginUrl(href, 'index.html').href;
+    link.href = sameOriginUrl(href, 'inicio.html').href;
     link.textContent = label;
     return link;
   };
@@ -250,7 +250,7 @@
     if (normalizeAccessState(context) !== 'active') return '';
     const destination = ns.routes?.restrictAdminDestination(path, context);
     if (!destination) return '';
-    const app = sameOriginUrl(getRedirects().app, 'index.html');
+    const app = sameOriginUrl(getRedirects().app, 'inicio.html');
     return new URL(destination, app).href;
   };
 

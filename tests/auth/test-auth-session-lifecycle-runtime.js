@@ -36,7 +36,7 @@ function createDocument() {
   const listeners = new Map();
   return {
     readyState: 'complete',
-    baseURI: 'http://127.0.0.1/index.html',
+    baseURI: 'http://127.0.0.1/inicio.html',
     documentElement: { dataset: {} },
     querySelectorAll() { return []; },
     addEventListener(type, listener) {
@@ -74,10 +74,10 @@ function createRuntime(client, storage) {
     },
     DokeSupabase: { getClient() { return client; } },
     location: {
-      pathname: '/index.html',
+      pathname: '/inicio.html',
       search: '',
       hash: '',
-      href: 'http://127.0.0.1/index.html',
+      href: 'http://127.0.0.1/inicio.html',
       assign() {},
       replace() {}
     },

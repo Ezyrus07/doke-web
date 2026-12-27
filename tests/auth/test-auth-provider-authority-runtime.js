@@ -27,7 +27,7 @@ function createDocument() {
   const listeners = new Map();
   return {
     readyState: 'complete',
-    baseURI: 'https://doke.example/index.html',
+    baseURI: 'https://doke.example/inicio.html',
     documentElement: { dataset: {} },
     querySelectorAll() { return []; },
     addEventListener(type, listener) {
@@ -140,7 +140,7 @@ async function main() {
     DokeSupabase: { getClient() { return fakeClient; } },
     localStorage: maliciousStorage,
     document,
-    location: { pathname: '/index.html', search: '?dokeAuthProvider=api', hash: '', assign() {}, replace() {} },
+    location: { pathname: '/inicio.html', search: '?dokeAuthProvider=api', hash: '', assign() {}, replace() {} },
     fetch: async () => { fetchCalls += 1; throw new Error('Legacy auth API must not be reached.'); },
     setTimeout(fn) { fn(); return 0; },
     clearTimeout() {},

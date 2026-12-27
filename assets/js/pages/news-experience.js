@@ -1,7 +1,7 @@
 (() => {
   const LEGACY_STORAGE_PREFIX = 'doke.news-view.v1';
   const MUTATION_MANAGER_SRC = 'assets/js/core/mutation-manager.js?v=20260804-ux-core-002-v1';
-  const CONTINUITY_SRC = 'assets/js/core/continuity-experience.js?v=20260804-ux-cont-001-v1';
+  const CONTINUITY_SRC = 'assets/js/core/continuity-experience.js?v=20261228-inicio-v1';
   const ACCOUNT_STORAGE_SRC = 'assets/js/core/account-storage.js?v=20260804-ux-priv-001-v1';
   const VALID_FILTERS = new Set(['all', 'update', 'announcement', 'security', 'community']);
   let mutationManagerTask = null;

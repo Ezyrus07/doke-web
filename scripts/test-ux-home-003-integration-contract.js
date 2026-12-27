@@ -8,7 +8,7 @@ const assert = require('node:assert/strict');
 const ROOT = process.cwd();
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 
-const html = read('index.html');
+const html = read('inicio.html');
 const home = read('assets/js/pages/home.js');
 
 const stateScript = 'assets/js/pages/home/rail-scroll-state.js?v=20260807-ux-home-003-v1';

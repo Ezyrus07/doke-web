@@ -11,8 +11,8 @@ const assert = (condition, message) => { if (!condition) failures.push(message);
 
 const routes = [
   {
-    path: '/index.html',
-    file: 'index.html',
+    path: '/inicio.html',
+    file: 'inicio.html',
     boundary: 'index',
     mode: 'skeleton',
     surface: 'data-home-hydration-skeleton',
@@ -121,7 +121,7 @@ assert(loadingCss.includes('.doke-page-hydration-skeleton'), 'shared loading CSS
 assert(loadingCss.includes('prefers-reduced-motion'), 'shared loading CSS: reduced-motion contract missing');
 assert(!loadingCss.includes('!important'), 'shared loading CSS: !important is forbidden');
 
-['index.html', 'meu-perfil.html', 'perfil-cliente.html', 'configuracoes.html', 'tornar-profissional.html', 'verificacao-profissional.html'].forEach((file) => {
+['inicio.html', 'meu-perfil.html', 'perfil-cliente.html', 'configuracoes.html', 'tornar-profissional.html', 'verificacao-profissional.html'].forEach((file) => {
   const html = read(file);
   assert(!/(?:^|\s)style\s*=/i.test(html), `${file}: inline style introduced`);
 });

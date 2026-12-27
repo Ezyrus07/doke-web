@@ -5,7 +5,7 @@ const { execFileSync } = require('child_process');
 
 const root = path.resolve(__dirname, '..');
 const pages = [
-  'index.html',
+  'inicio.html',
   'resultados.html',
   'pedidos.html',
   'mensagens.html',
@@ -38,7 +38,7 @@ const contracts = {
   'assets/js/services/domain-data-service.js': ['Doke.domainData', 'loadPageData'],
 };
 const optionalServicesByPage = {
-  'index.html': new Set([
+  'inicio.html': new Set([
     'assets/js/services/message-service.js',
     'assets/js/services/wallet-service.js',
   ]),

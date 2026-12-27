@@ -42,7 +42,7 @@
     }),
     marketplace: Object.freeze({
       cachePrefixes: Object.freeze(['marketplace:']),
-      routes: Object.freeze(['index.html', 'resultados.html']),
+      routes: Object.freeze(['inicio.html', 'resultados.html']),
       pageData: Object.freeze(['index', 'resultados'])
     }),
     profiles: Object.freeze({

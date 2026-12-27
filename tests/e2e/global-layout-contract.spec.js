@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 const pages = [
-  { path: 'index.html', pageKey: 'home', kind: 'home' },
+  { path: 'inicio.html', pageKey: 'home', kind: 'home' },
   { path: 'perfil.html', pageKey: 'perfil', kind: 'internal' },
   { path: 'pedidos.html', pageKey: 'pedidos', kind: 'internal' },
   { path: 'mensagens.html', pageKey: 'mensagens', kind: 'internal' },
@@ -221,7 +221,7 @@ test.describe('Global layout contract', () => {
 
     test('index -> pedidos -> mensagens -> resultados -> notificacoes preserves shell and history', async ({ page }) => {
       test.setTimeout(120_000);
-      await page.goto('/index.html');
+      await page.goto('/inicio.html');
       await waitForLayoutStable(page);
 
       await expect.poll(
@@ -285,7 +285,7 @@ test.describe('Global layout contract', () => {
         expect(metrics.scrollWidth, `${target} não pode gerar overflow horizontal após DokeNavigate`).toBeLessThanOrEqual(metrics.clientWidth + 1);
       }
 
-      const backwardRoutes = ['resultados.html', 'mensagens.html', 'pedidos.html', 'index.html'];
+      const backwardRoutes = ['resultados.html', 'mensagens.html', 'pedidos.html', 'inicio.html'];
       for (const target of backwardRoutes) {
         await page.goBack({ waitUntil: 'commit' });
         await expect(page).toHaveURL(new RegExp(`/${target.replace('.', '\\.')}(?:$|[?#])`));

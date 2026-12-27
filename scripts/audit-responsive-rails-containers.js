@@ -11,7 +11,7 @@ const SUMMARY_CSV = path.join(REPORT_DIR, 'responsive-rails-containers-before-af
 const SUMMARY_MD = path.join(REPORT_DIR, 'responsive-rails-containers-before-after.md');
 
 const pages = [
-  'index.html',
+  'inicio.html',
   'detalhe-anuncio.html',
   'perfil.html',
   'resultados.html',
@@ -32,7 +32,7 @@ const breakpoints = [
 ];
 
 const selectors = {
-  'index.html': {
+  'inicio.html': {
     main: '.page__content-inner.container.shell-home__workspace',
     first: '.home-search-hero, .featured-services, .home-publications',
   },
@@ -194,7 +194,7 @@ async function run() {
   const after = fs.existsSync(AFTER_PATH) ? JSON.parse(fs.readFileSync(AFTER_PATH, 'utf8')) : rows;
   if (before && after) {
     const summary = [];
-    const baselineAfter = new Map(after.filter((r) => r.page === 'index.html').map((r) => [r.breakpoint, r]));
+    const baselineAfter = new Map(after.filter((r) => r.page === 'inicio.html').map((r) => [r.breakpoint, r]));
     for (const next of after) {
       const prev = before.find((r) => r.page === next.page && r.breakpoint === next.breakpoint) || null;
       const base = baselineAfter.get(next.breakpoint);

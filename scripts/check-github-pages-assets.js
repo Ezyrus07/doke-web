@@ -20,7 +20,7 @@ function head(url) {
 }
 
 async function main() {
-  const htmlPath = path.join(root, 'index.html');
+  const htmlPath = path.join(root, 'inicio.html');
   const html = fs.readFileSync(htmlPath, 'utf8');
   const cssFiles = getLoadedCssAssets(html, root);
   const jsFiles = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+\.js[^"']*)["']/gi)].map((m) => m[1].split('?')[0]);

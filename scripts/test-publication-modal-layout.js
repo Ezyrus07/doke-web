@@ -26,7 +26,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
       const context = await browser.newContext({ viewport: { width, height } });
       await context.route((url) => !url.href.startsWith(origin), (route) => route.abort());
       const page = await context.newPage();
-      await page.goto(origin + '/index.html');
+      await page.goto(origin + '/inicio.html');
       await page.waitForFunction(() => window.DokePublicationModal && window.DokeCommentPanel);
       await page.evaluate(() => {
         window.DokePublicationModal.open({ id: 'p1', description: 'Sala pintada', photo: '/assets/img/kontrat-logo-lockup.png' }, { ownerId: 'x' });

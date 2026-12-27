@@ -44,7 +44,7 @@ const slowSupabase = () => {
 (async () => {
   const server = http.createServer((request, response) => {
     const name = decodeURIComponent(request.url.split('?')[0]);
-    const file = path.join(root, name === '/' ? 'index.html' : name);
+    const file = path.join(root, name === '/' ? 'inicio.html' : name);
     if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
       response.writeHead(404);
       return response.end();
@@ -60,7 +60,7 @@ const slowSupabase = () => {
     await context.route((url) => !url.href.startsWith(origin), (route) => route.abort());
     await context.addInitScript(slowSupabase);
     const page = await context.newPage();
-    await page.goto(origin + '/index.html');
+    await page.goto(origin + '/inicio.html');
     // Enquanto espera, o esqueleto tem o tamanho do cartão que vai substituí-lo.
     const box = (selector) => page.locator(selector).first().evaluate((node) => {
       const rect = node.getBoundingClientRect();

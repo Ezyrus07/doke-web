@@ -7,7 +7,7 @@ const root = process.cwd();
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const controller = read('assets/js/pages/index-data-controller.js');
 const publicServices = read('assets/js/pages/home/public-services.js');
-const html = read('index.html');
+const html = read('inicio.html');
 const failures = [];
 
 function requireToken(source, token, message) {
@@ -29,7 +29,7 @@ if (/if\s*\(last\s*&&\s*last\.data\)\s*render\(last\.data\.services\);\s*return\
   failures.push('Foi detectada a consulta duplicada antiga após renderizar o payload existente.');
 }
 
-requireToken(html, 'home-render-before-reveal-v1', 'index.html precisa invalidar o cache dos scripts corrigidos.');
+requireToken(html, 'home-render-before-reveal-v1', 'inicio.html precisa invalidar o cache dos scripts corrigidos.');
 
 if (failures.length) {
   console.error('Home service render-before-reveal contract failed.');

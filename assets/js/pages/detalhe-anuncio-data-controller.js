@@ -22,7 +22,7 @@
     },
     {
       key: 'detail-ad-experience',
-      src: 'assets/js/pages/detail-ad-experience.js?v=20261225-entrar-v3',
+      src: 'assets/js/pages/detail-ad-experience.js?v=20261228-inicio-v1',
       ready: function () { return Boolean(Doke.detailAdExperience); }
     }
   ];

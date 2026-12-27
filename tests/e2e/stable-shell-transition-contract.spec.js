@@ -17,7 +17,7 @@ const waitForRouter = async (page) => {
   await page.addInitScript((session) => {
     localStorage.setItem('doke.auth.session.v1', JSON.stringify(session));
   }, authenticatedSession);
-  await page.goto('/index.html');
+  await page.goto('/inicio.html');
   await expect.poll(() => page.evaluate(() => typeof window.DokeNavigate)).toBe('function');
 };
 
@@ -68,7 +68,7 @@ test.describe('stable shell transition contract', () => {
       localStorage.setItem('doke.defaultServiceLocation', JSON.stringify({ cidade: 'Lauro de Freitas', uf: 'BA' }));
       window.__DOKE_DISABLE_ROUTE_WARMUP__ = true;
     }, authenticatedSession);
-    await page.goto('/index.html');
+    await page.goto('/inicio.html');
     await expect.poll(() => page.evaluate(() => typeof window.DokeStableShellRouter?.navigate)).toBe('function');
     const label = page.locator('[data-topbar-location-value]').first();
     await expect(label).toHaveText(selectedLocation);
@@ -264,7 +264,7 @@ test.describe('stable shell transition contract', () => {
     });
 
     await page.evaluate(() => window.DokeNavigate('/detalhe-anuncio.html'));
-    await page.evaluate(() => window.DokeNavigate('/index.html'));
+    await page.evaluate(() => window.DokeNavigate('/inicio.html'));
     await page.evaluate(() => window.DokeNavigate('/detalhe-anuncio.html'));
 
     const cache = await page.evaluate(() => ({

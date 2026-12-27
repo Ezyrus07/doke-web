@@ -23,7 +23,7 @@ const pageContracts = {
   'comunidade-interna.html': { variant: 'contextual', context: true },
   'configuracoes.html': { variant: 'standard', context: false },
   'detalhe-anuncio.html': { variant: 'contextual', context: true },
-  'index.html': { variant: 'standard', context: false },
+  'inicio.html': { variant: 'standard', context: false },
   'mensagens.html': { variant: 'contextual', context: true },
   'notificacoes.html': { variant: 'contextual', context: true },
   'meu-perfil.html': { variant: 'standard', context: false },

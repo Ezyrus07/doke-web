@@ -10,7 +10,7 @@
 
   const AUTH_PROVIDER_VALUES = Object.freeze({ supabase: 'supabase' });
   const DEFAULT_LOGIN_URL = 'auth/login.html';
-  const DEFAULT_APP_URL = 'index.html';
+  const DEFAULT_APP_URL = 'inicio.html';
   let supabaseAuthSubscription = null;
   let supabaseSessionRequest = null;
 
@@ -295,7 +295,7 @@
   const signIn = (payload) => login(payload);
 
   const getCurrentPathForNext = () => {
-    const path = root.location.pathname.split('/').pop() || 'index.html';
+    const path = root.location.pathname.split('/').pop() || 'inicio.html';
     return `${path}${root.location.search || ''}${root.location.hash || ''}`;
   };
 
@@ -308,7 +308,7 @@
     if (!inAuthFolder) return value;
 
     if (value.startsWith('auth/')) return value.replace(/^auth\//, '');
-    if (value === 'index.html' || value.startsWith('index.html?')) return `../${value}`;
+    if (value === 'inicio.html' || value.startsWith('inicio.html?')) return `../${value}`;
     if (!value.startsWith('../') && !value.startsWith('./')) return `../${value}`;
     return value;
   }

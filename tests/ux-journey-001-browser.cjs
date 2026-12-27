@@ -27,7 +27,7 @@ const waitForServer = async (server) => {
   for (let tries = 0; tries < 35; tries++) {
     if (server.exitCode !== null) throw new Error('Local server exited before ready');
     try {
-      const response = await fetch(origin + '/index.html', { signal: AbortSignal.timeout(900) });
+      const response = await fetch(origin + '/inicio.html', { signal: AbortSignal.timeout(900) });
       if (response.ok) return;
     } catch {}
     await pause(220);
@@ -177,7 +177,7 @@ const main = async () => {
           assert.equal(await page.locator('[data-orders-route-feedback]').count(), 0);
         });
         await check(page, prefix + ' internal DokeNavigate honors order', async () => {
-          await page.goto(origin + '/index.html', { waitUntil: 'domcontentloaded' });
+          await page.goto(origin + '/inicio.html', { waitUntil: 'domcontentloaded' });
           await page.waitForFunction(() => typeof window.DokeNavigate === 'function');
           await page.evaluate(() => window.DokeNavigate('pedidos.html?order=route-check-c'));
           await page.waitForFunction(() =>

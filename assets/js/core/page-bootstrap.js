@@ -14,7 +14,7 @@
   var NEWS_CARD_PILOT_VERSION = '20260804-ux-cards-001-news-v1';
 
   function pageName() {
-    return (root.location.pathname.split('/').pop() || 'index.html').replace('.html', '') || 'index';
+    return (root.location.pathname.split('/').pop() || 'inicio.html').replace('.html', '') || 'index';
   }
 
   function applyPageMetadata() {
@@ -156,10 +156,10 @@
   }
 
   async function ensureAuthRouteGuard() {
-    await loadCoreScript('auth-route-map.js?v=20261228-produtos-v2', function () {
+    await loadCoreScript('auth-route-map.js?v=20261228-inicio-v1', function () {
       return Boolean(auth.routes && typeof auth.routes.getRoutePolicy === 'function');
     });
-    await loadCoreScript('route-guard.js?v=20261225-padrao-v5', function () {
+    await loadCoreScript('route-guard.js?v=20261228-inicio-v1', function () {
       return Boolean(auth.guard && typeof auth.guard.evaluate === 'function');
     });
     return auth.guard && typeof auth.guard.evaluate === 'function'

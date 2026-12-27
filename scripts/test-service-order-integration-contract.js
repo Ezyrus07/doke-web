@@ -72,7 +72,7 @@ const context = {
       (listeners[event.type] || []).forEach((callback) => callback(event));
     }
   },
-  location: { search: '', href: 'http://localhost:4173/index.html' },
+  location: { search: '', href: 'http://localhost:4173/inicio.html' },
   Doke: {
     runtimeConfig: { environment: 'local', ordersMockDevelopment: false },
     mockData: { load: () => Promise.resolve([]) }

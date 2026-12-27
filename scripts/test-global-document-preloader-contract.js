@@ -6,7 +6,7 @@ const ROOT = process.cwd();
 const pages = [
   'admin.html','ajuda.html','anunciar-servico.html','auth/cadastro.html','auth/esqueci-senha.html','auth/login.html',
   'carteira.html','comunidade-interna.html','comunidade.html','configuracoes.html',
-  'detalhe-anuncio.html','index.html','mensagens.html','meu-perfil.html','notificacoes.html','novidades.html',
+  'detalhe-anuncio.html','inicio.html','mensagens.html','meu-perfil.html','notificacoes.html','novidades.html',
   'orcamento.html','pagamento-profissional.html','pedidos.html','perfil-cliente.html','perfil-profissional.html',
   'perfil.html','resultados.html','tornar-profissional.html','verificacao-profissional.html'
 ];

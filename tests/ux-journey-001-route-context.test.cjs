@@ -135,7 +135,7 @@ test('stable-shell terminal ready restores focus to selected order, not unrelate
   f.dispatch('doke:orders-list-hydrated');
   const target = f.cards()[1];
   assert.equal(target.focusCount, 1);
-  f.dispatch('doke:navigation-lifecycle-route', { state: 'ready', to: '/index.html' });
+  f.dispatch('doke:navigation-lifecycle-route', { state: 'ready', to: '/inicio.html' });
   assert.equal(target.focusCount, 1);
   f.dispatch('doke:navigation-lifecycle-route', { state: 'ready', to: '/pedidos.html' });
   assert.equal(target.focusCount, 2);

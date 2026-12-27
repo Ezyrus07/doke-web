@@ -5,7 +5,7 @@ const ROOT = process.cwd();
 const REPORT = path.join(ROOT, 'docs/validation/global-cycle-136-main-marketplace-state-contracts-report.json');
 const PAGES = [
   {
-    file: 'index.html',
+    file: 'inicio.html',
     scope: 'index',
     loadingSurface: 'data-home-hydration-skeleton',
     readySurface: 'data-home-hydration-ready',
@@ -13,7 +13,7 @@ const PAGES = [
       type: 'shared-route-hydration',
       path: 'assets/js/core/page-hydration.js',
       tokens: [
-        "'/index.html'",
+        "'/inicio.html'",
         "boundary: '[data-state-boundary=\"index\"]'",
         "skeleton: '[data-home-hydration-skeleton]'",
         "ready: '[data-home-hydration-ready]'"

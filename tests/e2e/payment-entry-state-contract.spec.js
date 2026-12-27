@@ -171,7 +171,7 @@ const expectReadyOnly = async (page) => {
 };
 
 const navigateFromIndex = async (page, target) => {
-  await page.goto('/index.html');
+  await page.goto('/inicio.html');
   await expect.poll(() => page.evaluate(() => typeof window.DokeNavigate)).toBe('function');
   await page.evaluate((href) => window.DokeNavigate(href), target);
 };

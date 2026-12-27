@@ -68,7 +68,7 @@ async function main() {
 
     const home = await context.newPage();
     await home.clock.install();
-    await home.goto(origin + '/index.html');
+    await home.goto(origin + '/inicio.html');
     let sequence = 0;
     async function notify(page, payload) {
       const id = 'test-notice-' + ++sequence;

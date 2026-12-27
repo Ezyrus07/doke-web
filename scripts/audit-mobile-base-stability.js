@@ -5,7 +5,7 @@ const { getLoadedCssAssets } = require('./lib/css-assets');
 
 const root = process.cwd();
 const pages = [
-  'index.html',
+  'inicio.html',
   'resultados.html',
   'pedidos.html',
   'mensagens.html',

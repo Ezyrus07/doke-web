@@ -16,7 +16,7 @@ const requiredFiles = [
 ];
 
 const pages = {
-  'index.html': 'index-controller.js',
+  'inicio.html': 'index-controller.js',
   'resultados.html': 'resultados-controller.js',
   'pedidos.html': 'pedidos-controller.js',
   'mensagens.html': 'mensagens-controller.js',

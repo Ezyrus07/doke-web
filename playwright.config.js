@@ -31,7 +31,7 @@ module.exports = defineConfig({
   },
   webServer: {
     command: 'node scripts/serve-static-site.js --host=127.0.0.1 --port=5500',
-    url: 'http://127.0.0.1:5500/index.html',
+    url: 'http://127.0.0.1:5500/inicio.html',
     reuseExistingServer: !process.env.CI,
     timeout: 10_000,
     env: webServerEnv,

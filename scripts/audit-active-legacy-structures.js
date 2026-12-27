@@ -253,7 +253,7 @@ const report = {
   pageAssets: pages,
   nextSteps: [
     'Do not delete legacy CSS only by name. First remove or replace direct HTML links/import chains with proof.',
-    'Start with index.html/home because it combines high CSS import count, card rails, mobile shell, and route transition visibility.',
+    'Start with inicio.html/home because it combines high CSS import count, card rails, mobile shell, and route transition visibility.',
     'Treat shell/header/rail as separate authorities. Do not add a new final/fix CSS layer.',
     'For ChatGPT/Codex changes, require this audit report plus AGENTS.md before any CSS/router edit.'
   ]

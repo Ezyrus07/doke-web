@@ -8,7 +8,7 @@ const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const failures = [];
 const expect = (value, message) => { if (!value) failures.push(message); };
 
-const index = read('index.html');
+const index = read('inicio.html');
 const lifecycle = read('assets/js/core/navigation-lifecycle.js');
 const preloader = read('assets/js/core/document-preloader.js');
 const loadingCss = read('assets/css/components/states/component-loading-contract.css');
@@ -24,7 +24,7 @@ expect(/document:\s*0/.test(lifecycle) && /route:\s*0/.test(lifecycle), 'Navigat
 expect(/MIN_VISIBLE_MS\s*=\s*0/.test(preloader), 'Document preloader minimum duration must remain zero.');
 
 [
-  '/index.html', '/mensagens.html', '/notificacoes.html', '/pedidos.html',
+  '/inicio.html', '/mensagens.html', '/notificacoes.html', '/pedidos.html',
   '/carteira.html', '/resultados.html', '/detalhe-anuncio.html',
   '/pagamento-profissional.html', '/meu-perfil.html', '/perfil-cliente.html',
   '/perfil-profissional.html', '/comunidade.html'

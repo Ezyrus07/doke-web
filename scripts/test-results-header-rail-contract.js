@@ -49,7 +49,7 @@ function createStaticServer() {
     const server = http.createServer((request, response) => {
       let urlPath = decodeURIComponent((request.url || '').split('?')[0]);
       if (urlPath.startsWith('/doke-web/')) urlPath = urlPath.slice('/doke-web'.length);
-      if (urlPath === '/' || urlPath === '') urlPath = '/index.html';
+      if (urlPath === '/' || urlPath === '') urlPath = '/inicio.html';
 
       const filePath = path.normalize(path.join(root, urlPath));
       if (!filePath.startsWith(root)) {

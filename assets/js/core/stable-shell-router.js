@@ -18,7 +18,7 @@
     '/comunidade.html',
     '/configuracoes.html',
     '/detalhe-anuncio.html',
-    '/index.html',
+    '/inicio.html',
     '/mensagens.html',
     '/notificacoes.html',
     '/novidades.html',
@@ -38,7 +38,7 @@
   var NATIVE_ONLY_ROUTES = new Set([
   ]);
   var HYDRATION_BARRIER_ROUTES = new Set([
-    '/index.html',
+    '/inicio.html',
     '/meu-perfil.html',
     '/perfil-cliente.html',
     '/perfil-profissional.html',
@@ -76,7 +76,7 @@
   ]);
 
   var ROUTE_INIT = {
-    '/index.html': ['DokeInitHome'],
+    '/inicio.html': ['DokeInitHome'],
     '/resultados.html': ['DokeInitSearchFilterState', 'DokeInitSearchResults'],
     '/detalhe-anuncio.html': ['DokeInitDetailAd'],
     '/ajuda.html': ['DokeInitHelpCenter'],
@@ -192,7 +192,7 @@
   var mountedPath = currentPath();
   var transitionLog = window.__dokeRouteTransitions || (window.__dokeRouteTransitions = []);
   var PRIORITY_WARM_ROUTES = [
-    '/index.html',
+    '/inicio.html',
     '/perfil.html',
     '/pedidos.html',
     '/mensagens.html',
@@ -216,13 +216,13 @@
   function currentPath(value) {
     var url = new URL(value || window.location.href, window.location.href);
     var pathname = url.pathname || '/';
-    if (pathname === '/') return '/index.html';
-    var filename = pathname.split('/').filter(Boolean).pop() || 'index.html';
+    if (pathname === '/') return '/inicio.html';
+    var filename = pathname.split('/').filter(Boolean).pop() || 'inicio.html';
     return '/' + filename;
   }
 
   function projectRouteUrl(route) {
-    var filename = currentPath(route).slice(1) || 'index.html';
+    var filename = currentPath(route).slice(1) || 'inicio.html';
     return new URL(filename, window.location.href).href;
   }
 
@@ -601,7 +601,7 @@
     var page = nextBody && nextBody.getAttribute('data-page') || '';
     var registry = window.DokeNavigationRegistry;
     if (registry && typeof registry.getPageConfig === 'function') {
-      var pageName = page === 'home' ? 'index.html' : page + '.html';
+      var pageName = page === 'home' ? 'inicio.html' : page + '.html';
       var pageConfig = registry.getPageConfig(pageName);
       if (pageConfig && pageConfig.key === page) {
         return {
@@ -664,7 +664,7 @@
 
   function applyRouteRuntimeClasses(path) {
     var normalized = path || currentPath();
-    var isHome = normalized === '/index.html' || normalized === '/';
+    var isHome = normalized === '/inicio.html' || normalized === '/';
     document.documentElement.classList.toggle('home-index-root', isHome);
   }
 
@@ -845,11 +845,12 @@ function replaceShell(nextDoc, path) {
   function updateSidebar(path) {
     var normalized = path || currentPath();
     var active = {
-      '.nav-link--home': normalized === '/index.html',
+      '.nav-link--home': normalized === '/inicio.html',
       '.nav-link--orders': normalized === '/pedidos.html',
       '.nav-link--messages': normalized === '/mensagens.html',
       '.nav-link--notifications': normalized === '/notificacoes.html',
       '.nav-link--communities': normalized === '/comunidade.html' || normalized === '/comunidade-interna.html',
+      '.nav-link--products': normalized === '/produtos.html' || normalized === '/produto.html',
       '.nav-link--profile': PROFILE_ACTIVE_PATHS.has(normalized),
       '.nav-link--wallet': normalized === '/carteira.html',
       '.nav-link--admin': normalized === '/admin.html' || normalized === '/admin-verificacao.html' || normalized === '/admin-anuncio-revisao.html',
@@ -967,7 +968,7 @@ function replaceShell(nextDoc, path) {
 
   function bootRouteDataController(path) {
     var controllers = {
-      '/index.html': Doke.indexDataController,
+      '/inicio.html': Doke.indexDataController,
       '/resultados.html': Doke.resultadosDataController,
       '/detalhe-anuncio.html': Doke.detailAdDataController,
       '/comunidade.html': Doke.communitiesDataController
@@ -1016,7 +1017,7 @@ function replaceShell(nextDoc, path) {
   ]);
 
   function shouldCommitHydrationRouteDirect(path, url) {
-    if (path === '/index.html') {
+    if (path === '/inicio.html') {
       return Doke.indexDataController?.hasConfirmedCatalogForRoute?.(url.href) === true;
     }
     return INTERNAL_DIRECT_HYDRATION_ROUTES.has(path);
@@ -1139,7 +1140,7 @@ function replaceShell(nextDoc, path) {
 
       // The Home controller can restore its confirmed rails synchronously.
       // Populate them before restoring the previous scroll position.
-      var homeHistoryBoot = path === '/index.html'
+      var homeHistoryBoot = path === '/inicio.html'
         ? bootRouteDataController(path)
         : null;
       homeHistoryBoot?.catch(function () {});
@@ -1226,7 +1227,7 @@ function replaceShell(nextDoc, path) {
       } else if (window.DokePageHydration && typeof window.DokePageHydration.showRouteError === 'function') {
         window.DokePageHydration.showRouteError(path, error);
       }
-      if (path === '/index.html') {
+      if (path === '/inicio.html') {
         document.querySelectorAll('[data-state-boundary="index"] > .home-search-hero, [data-state-boundary="index"] > .home-catégories').forEach(function (node) {
           node.hidden = true;
         });

@@ -215,7 +215,7 @@
   const resolveLoginRedirect = () => {
     const inAuthFolder = root.location.pathname.includes('/auth/');
     const loginPath = inAuthFolder ? 'login.html' : 'auth/login.html';
-    const current = `${root.location.pathname.split('/').pop() || 'index.html'}${root.location.search || ''}${root.location.hash || ''}`;
+    const current = `${root.location.pathname.split('/').pop() || 'inicio.html'}${root.location.search || ''}${root.location.hash || ''}`;
     return `${loginPath}?next=${encodeURIComponent(current)}`;
   };
 

@@ -67,7 +67,7 @@ function createRuntime() {
 
   const document = {
     readyState: 'complete',
-    baseURI: 'https://doke.test/index.html',
+    baseURI: 'https://doke.test/inicio.html',
     documentElement: html,
     body,
     createElement(tagName) { return new ElementStub(tagName); },
@@ -95,10 +95,10 @@ function createRuntime() {
   const redirects = [];
 
   const location = {
-    pathname: '/index.html',
+    pathname: '/inicio.html',
     search: '',
     hash: '',
-    href: 'https://doke.test/index.html',
+    href: 'https://doke.test/inicio.html',
     origin: 'https://doke.test',
     replace(value) { redirects.push({ type: 'replace', value: String(value) }); },
     assign(value) { redirects.push({ type: 'assign', value: String(value) }); }
@@ -278,7 +278,7 @@ async function main() {
 
   for (const role of ['admin', 'support']) {
     const staff = activeContext({ role, user: { id: 'staff-1', role }, canAccessAdmin: true });
-    for (const pathname of ['/index.html', '/mensagens.html', '/resultados.html']) {
+    for (const pathname of ['/inicio.html', '/mensagens.html', '/resultados.html']) {
       runtime.setRoute(pathname);
       runtime.setContext(staff);
       assert.strictEqual(guard.getAdminWorkspaceRedirect(pathname), 'https://doke.test/admin.html');
@@ -295,7 +295,7 @@ async function main() {
     assert.strictEqual(runtime.redirects.length, 0);
   }
 
-  runtime.setRoute('/index.html');
+  runtime.setRoute('/inicio.html');
   runtime.setContext({
     authenticated: false,
     user: null,

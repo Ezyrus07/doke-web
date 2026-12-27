@@ -29,7 +29,7 @@ function createDocument() {
   const listeners = new Map();
   return {
     readyState: 'complete',
-    baseURI: 'http://127.0.0.1/index.html',
+    baseURI: 'http://127.0.0.1/inicio.html',
     documentElement: { dataset: {} },
     querySelectorAll() { return []; },
     addEventListener(type, listener) {
@@ -64,7 +64,7 @@ function createSandbox({ storage, supabaseClient } = {}) {
     DOKE_SUPABASE_CONFIG: { enabled: true, url: 'https://staging.example', anonKey: 'anon' },
     DokeSupabase: { getClient() { return supabaseClient || null; } },
     location: {
-      pathname: '/index.html', search: '', hash: '',
+      pathname: '/inicio.html', search: '', hash: '',
       assign() {}, replace() {}
     },
     fetch: async () => { throw new Error('Unexpected fetch in canonical session runtime test.'); },

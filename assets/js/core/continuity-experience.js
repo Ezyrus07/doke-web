@@ -86,10 +86,10 @@
     try {
       var url = new URL(value || window.location.href, window.location.href);
       var pathname = url.pathname || '/';
-      if (pathname === '/') pathname = '/index.html';
+      if (pathname === '/') pathname = '/inicio.html';
       return pathname + url.search;
     } catch (error) {
-      return '/index.html';
+      return '/inicio.html';
     }
   }
 

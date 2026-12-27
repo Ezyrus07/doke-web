@@ -5,10 +5,10 @@ const read = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 const tokens = read('assets/css/core/tokens.css');
 assert.match(tokens, /--dropdown-border: 0;/);
 assert.match(tokens, /--dropdown-radius: 16px;/);
-for (const file of ['pedidos.html', 'index.html', 'notificacoes.html']) assert.ok(read(file).includes('chat-message-menu.css'), file);
+for (const file of ['pedidos.html', 'inicio.html', 'notificacoes.html']) assert.ok(read(file).includes('chat-message-menu.css'), file);
 assert.match(read('assets/js/pages/pedidos.js'), /doke-menu-surface/);
 assert.match(read('assets/js/pages/notificacoes.js'), /doke-chat-menu__item/);
-assert.doesNotMatch(read('index.html'), /home-location-popover__(header|eyebrow|close)/);
+assert.doesNotMatch(read('inicio.html'), /home-location-popover__(header|eyebrow|close)/);
 // A superfície não pode definir display: isso abria todos os menus fechados.
 assert.doesNotMatch(read('assets/css/components/chat-message-menu.css').match(/\.doke-menu-surface \{[^}]*\}/)[0], /display:/);
 // Um "$&" solto no lugar de </head> aparece como texto no topo da página.

@@ -11,8 +11,8 @@ if (!source.includes("function projectRouteUrl(route)")) {
   failures.push('stable shell router must resolve routes against the current project directory');
 }
 
-if (source.includes("warm('/index.html')")) {
-  failures.push('home warm-up must not request the origin-root /index.html');
+if (source.includes("warm('/inicio.html')")) {
+  failures.push('home warm-up must not request the origin-root /inicio.html');
 }
 
 

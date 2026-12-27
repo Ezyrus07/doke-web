@@ -45,7 +45,7 @@ async function expectHealthyPage(page, pagePath, expectedDataPage, role = 'anony
 
 test.describe('CI core navigation contracts', () => {
   const publicPages = [
-    ['/index.html', 'home'],
+    ['/inicio.html', 'home'],
     ['/resultados.html', 'resultados'],
     ['/detalhe-anuncio.html', 'detalhe-anuncio'],
   ];

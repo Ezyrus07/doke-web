@@ -50,7 +50,7 @@ assert.strictEqual(
 
 [
   'anunciar-servico.html',
-  'index.html',
+  'inicio.html',
   'perfil-profissional.html',
   'perfil.html',
   'resultados.html'

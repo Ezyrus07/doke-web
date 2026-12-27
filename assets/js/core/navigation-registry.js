@@ -12,13 +12,13 @@
       id: 'home',
       label: 'Início',
       shortLabel: 'Início',
-      href: 'index.html',
+      href: 'inicio.html',
       icon: 'home',
       drawerIcon: 'home',
       sidebarClass: 'home',
       group: 'principal',
       surfaces: ['desktop-sidebar', 'mobile-drawer', 'mobile-bottom'],
-      activePaths: ['/', '/index.html', '/resultados.html', '/detalhe-anuncio.html']
+      activePaths: ['/', '/inicio.html', '/resultados.html', '/detalhe-anuncio.html']
     },
     {
       id: 'orders',
@@ -70,6 +70,18 @@
       group: 'principal',
       surfaces: ['desktop-sidebar', 'mobile-drawer', 'mobile-bottom'],
       activePaths: ['/comunidade.html', '/comunidade-interna.html']
+    },
+    {
+      id: 'products',
+      label: 'Produtos',
+      shortLabel: 'Produtos',
+      href: 'produtos.html',
+      icon: 'products',
+      drawerIcon: 'products',
+      sidebarClass: 'products',
+      group: 'principal',
+      surfaces: ['desktop-sidebar', 'mobile-drawer'],
+      activePaths: ['/produtos.html', '/produto.html']
     },
     {
       id: 'profile',
@@ -125,7 +137,7 @@
 
   var PAGE_CONFIGS = {
     '': { key: 'home', search: true, title: 'Início' },
-    'index.html': { key: 'home', search: true, title: 'Início' },
+    'inicio.html': { key: 'home', search: true, title: 'Início' },
     'resultados.html': { key: 'resultados', search: true, title: 'Resultados', hideSearchBar: true, mobileShell: { leading: 'profile', actions: ['search', 'filters'], inlineSearch: 'results' } },
     'detalhe-anuncio.html': { key: 'detalhe-anuncio', search: false, title: 'Anúncio', compactSearchButton: true, hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'back', backHref: 'resultados.html', actions: [] } },
     'pedidos.html': { key: 'pedidos', search: false, title: 'Pedidos', hideSearchBar: true, mobileShell: { leading: 'profile', actions: ['search'], inlineSearch: 'orders' } },
@@ -149,7 +161,7 @@
     'ajuda.html': { key: 'ajuda', search: false, title: 'Ajuda', compactSearchButton: true, hideSearchBar: true, hideLocation: true },
     'tornar-profissional.html': { key: 'tornar-profissional', search: false, title: 'Tornar-se profissional', compactSearchButton: true, hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'back', backHref: 'owner-profile', actions: [] } },
     'verificacao-profissional.html': { key: 'verificacao-profissional', search: false, title: 'Verificação profissional', compactSearchButton: true, hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'back', backHref: 'owner-profile', actions: [] } },
-    'produtos.html': { key: 'produtos', search: false, title: 'Produtos', compactSearchButton: true, hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'back', backHref: 'index.html', actions: [] } },
+    'produtos.html': { key: 'produtos', search: false, title: 'Produtos', compactSearchButton: true, hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'back', backHref: 'inicio.html', actions: [] } },
     'produto.html': { key: 'produto', search: false, title: 'Produto', compactSearchButton: true, hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'back', backHref: 'produtos.html', actions: [] } },
     'vender-produto.html': { key: 'vender-produto', search: false, title: 'Vender produto', compactSearchButton: true, hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'back', backHref: 'owner-profile', actions: [] } },
     'anunciar-servico.html': { key: 'anunciar-servico', search: false, title: 'Anunciar serviço', compactSearchButton: true, hideSearchBar: true, hideLocation: true, mobileShell: { leading: 'back', backHref: 'owner-profile', actions: [] } }
@@ -163,18 +175,18 @@
     try {
       var url = new URL(String(value || window.location.pathname || '/'), window.location.origin);
       var path = url.pathname || '/';
-      if (path === '/' || path === '') return '/index.html';
+      if (path === '/' || path === '') return '/inicio.html';
       return path.charAt(0) === '/' ? path : '/' + path;
     } catch (error) {
       var text = String(value || '').split('?')[0].split('#')[0];
-      if (!text || text === '/') return '/index.html';
+      if (!text || text === '/') return '/inicio.html';
       return text.charAt(0) === '/' ? text : '/' + text;
     }
   }
 
   function pageName(value) {
     var path = normalizePath(value);
-    var name = path.split('/').pop() || 'index.html';
+    var name = path.split('/').pop() || 'inicio.html';
     return name.indexOf('.') === -1 ? name + '.html' : name;
   }
 
@@ -347,7 +359,7 @@
       });
     });
     Object.keys(PAGE_CONFIGS).forEach(function (name) {
-      var path = name ? '/' + name : '/index.html';
+      var path = name ? '/' + name : '/inicio.html';
       if (paths.indexOf(path) === -1) paths.push(path);
     });
     return paths.slice();

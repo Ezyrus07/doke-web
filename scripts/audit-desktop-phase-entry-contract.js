@@ -16,7 +16,7 @@ const REQUIRED_PHRASES = [
   'Communication',
 ];
 const REQUIRED_PAGES = [
-  'index.html',
+  'inicio.html',
   'resultados.html',
   'perfil.html',
   'detalhe-anuncio.html',

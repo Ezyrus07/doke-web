@@ -4,7 +4,7 @@ const path = require('path');
 const root = process.cwd();
 const checks = [
   ['scripts/validate-beta-visual-hardening-gate.js', 'blocked_until_beta_visual_evidence_reports'],
-  ['docs/BETA-VISUAL-HARDENING-RUNBOOK.md', 'index.html'],
+  ['docs/BETA-VISUAL-HARDENING-RUNBOOK.md', 'inicio.html'],
   ['docs/BETA-VISUAL-HARDENING-RUNBOOK.md', 'Playwright']
 ];
 const failures = [];

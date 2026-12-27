@@ -62,7 +62,7 @@ test('professional session digest waits for the delivery policy and respects mut
   page.on('pageerror', (error) => {
     if (error.stack.includes('getSessionDigestCounts')) errors.push(error.message);
   });
-  await page.goto('/index.html');
+  await page.goto('/inicio.html');
   await page.evaluate((id) => {
     localStorage.setItem('doke.orders.local.v1', '[]');
     localStorage.setItem('doke.notifications.local.v1', JSON.stringify([{

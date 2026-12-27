@@ -4,7 +4,7 @@ const path = require('path');
 const ROOT = process.cwd();
 const REPORT = path.join(ROOT, 'docs/validation/global-cycle-138-main-action-state-contracts-report.json');
 const PAGES = [
-  'index.html',
+  'inicio.html',
   'resultados.html',
   'perfil.html',
   'configuracoes.html',

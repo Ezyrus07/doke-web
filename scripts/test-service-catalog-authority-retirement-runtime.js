@@ -34,7 +34,7 @@ function createContext(options = {}) {
     localStorage: hostileStorage(storageCounter),
     sessionStorage: { getItem() { return null; }, setItem() {} },
     document,
-    location: { href: 'https://doke.local/index.html' },
+    location: { href: 'https://doke.local/inicio.html' },
     console,
     crypto: { randomUUID() { return 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'; } }
   };

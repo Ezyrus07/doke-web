@@ -14,7 +14,7 @@
   function getPageName() {
     var fromBody = document.body && document.body.getAttribute('data-page');
     if (fromBody) return fromBody;
-    return (window.location.pathname.split('/').pop() || 'index.html').replace('.html', '') || 'index';
+    return (window.location.pathname.split('/').pop() || 'inicio.html').replace('.html', '') || 'index';
   }
 
   function initCurrentPage(context) {

@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 const pages = [
-  ['index.html', 'home'],
+  ['inicio.html', 'home'],
   ['perfil.html', 'perfil'],
   ['pedidos.html', 'pedidos'],
   ['mensagens.html', 'mensagens'],
@@ -21,7 +21,7 @@ const viewports = [
 ];
 
 async function installAuthenticatedSession(page) {
-  await page.goto('/index.html');
+  await page.goto('/inicio.html');
   await expect.poll(() => page.evaluate(
     () => typeof window.Doke?.session?.setCurrentUser
   )).toBe('function');
@@ -105,7 +105,7 @@ for (const [name, width, height] of viewports) {
       directStates.set(file, state);
     }
 
-    await page.goto('/index.html');
+    await page.goto('/inicio.html');
     await expect.poll(() => page.evaluate(() => typeof window.DokeNavigate)).toBe('function');
     await page.evaluate(() => {
       window.__matrixLoadCount = 1;
@@ -155,7 +155,7 @@ for (const [name, width, height] of viewports) {
     expect(direct.hasSidebar).toBe(true);
     expect(direct.skeletonVisible).toBe(false);
 
-    await page.goto('/index.html');
+    await page.goto('/inicio.html');
     await expect.poll(() => page.evaluate(() => typeof window.DokeNavigate)).toBe('function');
     await page.evaluate(() => {
       window.__matrixNativeOnlyProfileProbe = 'same-document-only';
