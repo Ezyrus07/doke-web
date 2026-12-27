@@ -128,7 +128,7 @@ function fake({ viewer, fail = false, empty = false }) {
     const real = orders.replace(/data-auth-guard="pending"/g, '').replace(/<script\b[\s\S]*?<\/script>/g, '')
       + '<style>body { visibility: visible !important; } .orders-startup-status, .doke-document-preloader { display: none !important; }</style>';
     for (const width of [1280, 390]) {
-      for (const [viewer, query, empty] of [['ana', '', false], ['bia', '?aba=vendas', false], ['bia', '?aba=vendas', true]]) {
+      for (const [viewer, query, empty] of [['ana', '', false], ['ana', '', true], ['bia', '?aba=vendas', false], ['bia', '?aba=vendas', true]]) {
         const page = await browser.newPage({ viewport: { width, height: 900 } });
         await page.route(origin + '/pedidos.html*', (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: real }));
         await page.goto(origin + '/pedidos.html' + query);
@@ -137,16 +137,15 @@ function fake({ viewer, fail = false, empty = false }) {
         for (const script of ['core/navigation-registry', 'components/profile-products', 'components/product-orders', 'components/orders-products']) await page.addScriptTag({ url: origin + '/assets/js/' + script + '.js' });
         const tabs = page.locator('[data-orders-kind]');
         const products = page.locator('[data-orders-products]');
-        // Venda de produto nunca aparece misturada: nem em Pedidos, nem na aba de serviços.
+        // Produto nunca aparece misturado com serviço: tem aba própria nos dois lados.
         assert.strictEqual(await products.isHidden(), true);
-        assert.strictEqual(await tabs.isVisible(), Boolean(query));
+        assert.strictEqual(await tabs.isVisible(), true);
         assert.strictEqual(await page.locator('[data-orders-wallet]').isVisible(), Boolean(query));
-        if (query) {
-          await tabs.getByRole('button', { name: /^Produtos/ }).click();
-          if (empty) await page.getByText('Você ainda não vendeu produtos.').waitFor();
-          else await page.getByText('Informe o frete').waitFor();
-          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sem sobra lateral em ' + width);
-        }
+        await tabs.getByRole('button', { name: /^Produtos/ }).click();
+        if (empty) await page.getByText(query ? 'Você ainda não vendeu produtos.' : 'Você ainda não comprou produtos.').waitFor();
+        else await page.locator('.orders-product__card').first().waitFor();
+        if (query && !empty) await page.getByText('Informe o frete').waitFor();
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sem sobra lateral em ' + width);
         await page.close();
       }
     }

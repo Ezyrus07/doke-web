@@ -47,9 +47,9 @@
 .orders-skeleton__text { --doke-skeleton-line-width: 35%; --doke-skeleton-line-height: 12px; }
 .orders-skeleton__total { --doke-skeleton-line-width: 100%; --doke-skeleton-line-height: 22px; }
 .orders-skeleton__button { --doke-skeleton-line-width: 100%; --doke-skeleton-line-height: 44px; border-radius: 999px; }
-/* Abas da loja, e em "Vendas" as abas de serviços e produtos e o atalho da carteira. */
+/* Abas da loja, abas de serviços e produtos dos pedidos e o atalho da carteira. */
 .store-tabs, .orders-kind { display: flex; gap: 8px; margin-bottom: 14px; }
-.orders-kind[hidden], .orders-products[hidden], .orders-wallet[hidden] { display: none; }
+.orders-products[hidden], .orders-wallet[hidden] { display: none; }
 .orders-products { display: grid; gap: 12px; margin-bottom: 20px; }
 .orders-head { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "title wallet" "tabs tabs"; align-items: center; column-gap: 12px; }
 .orders-head .orders-title { grid-area: title; margin-bottom: 14px; }

@@ -1,4 +1,4 @@
-// "Pedidos" (o que contratei) e "Vendas" usam o mesmo arquivo; venda de produto tem aba própria.
+// "Pedidos" (o que contratei) e "Vendas" usam o mesmo arquivo; nos dois, produto tem aba própria.
 (function (root) {
   'use strict';
   if (root.KontratOrdersProducts) return;
@@ -19,7 +19,7 @@
     if (name) name.textContent = title;
     const heading = page.querySelector('[data-orders-title]');
     if (heading) heading.textContent = title;
-    // Em Vendas, serviços e produtos ficam em abas separadas.
+    // Serviços e produtos ficam em abas separadas, nunca na mesma lista.
     const bar = page.querySelector('[data-orders-kind]');
     const show = (kind) => {
       page.dataset.kind = kind;
@@ -30,9 +30,8 @@
         button.setAttribute('aria-pressed', String(active));
       });
     };
-    bar.hidden = !sales;
     bar.onclick = (event) => { const button = event.target.closest('[data-kind]'); if (button) show(button.dataset.kind); };
-    show(sales && new URLSearchParams(root.location.search).get('tipo') === 'produtos' ? 'products' : 'services');
+    show(new URLSearchParams(root.location.search).get('tipo') === 'produtos' ? 'products' : 'services');
     // Os filtros da página valem também para os produtos.
     const state = root.DokeOrders?.state;
     if (state && !watching) {
@@ -45,9 +44,10 @@
     page.dataset.ordersFilter = state?.getState().filter || 'all';
 
     const api = root.DokeSupabase?.getClient();
-    if (!sales || !api || !root.KontratProductOrders) return;
+    if (!api || !root.KontratProductOrders) return;
     const list = section.querySelector('[data-orders-products-list]');
     const empty = section.querySelector('[data-orders-products-empty]');
+    empty.textContent = sales ? 'Você ainda não vendeu produtos.' : 'Você ainda não comprou produtos.';
     const changed = (total) => {
       empty.hidden = total > 0;
       const waiting = list.querySelectorAll('.orders-product__card--action').length;
