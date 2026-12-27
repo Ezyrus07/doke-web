@@ -2,8 +2,8 @@
 .home-products[hidden] { display: none; }
 /* Título e recuo iguais aos das outras faixas do início. */
 .home-products .section-heading__title { color: var(--doke-interaction-text); }
-/* Na busca, título à esquerda e o caminho da loja à direita, também no celular. */
-.home-products[data-products-search] .section-heading { display: flex; flex-direction: row; align-items: center; justify-content: space-between; text-align: start; }
+/* Na busca e no anúncio, título à esquerda e o caminho à direita, também no celular. */
+.home-products:is([data-products-search], [data-products-seller]) .section-heading { display: flex; flex-direction: row; align-items: center; justify-content: space-between; text-align: start; }
 .home-products__track { display: grid; grid-auto-flow: column; grid-auto-columns: 220px; gap: 16px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
 .home-products__track::-webkit-scrollbar { display: none; }
 @media (max-width: 760px) {

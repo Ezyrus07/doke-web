@@ -1,6 +1,9 @@
-/* Faixa "Produtos": no início, o que há de novo; na busca, o que combina com o termo. Sem nada, não aparece. */
+/* Faixa "Produtos": no início, o que há de novo; na busca, o que combina com o termo; no anúncio de serviço,
+   o que a mesma pessoa vende. Sem nada, não aparece. */
 (function (root) {
   'use strict';
+
+  let seller = '';
 
   async function render() {
     const track = document.querySelector('[data-home-products-track]');
@@ -12,8 +15,9 @@
     // % e _ são curingas na busca: quem digita quer o texto mesmo.
     const term = searching ? String(params.get('q') || '').trim().replace(/[\\%_]/g, '\\$&') : '';
     // Na busca de profissionais ou publicações, produto não entra.
-    const wanted = !searching || (term && ['', 'services'].includes(params.get('type') || ''));
-    const key = wanted ? 'q:' + term : 'none';
+    const bySeller = section.hasAttribute('data-products-seller');
+    const wanted = bySeller ? Boolean(seller) : !searching || (term && ['', 'services'].includes(params.get('type') || ''));
+    const key = wanted ? 'q:' + term + (bySeller ? seller : '') : 'none';
     if (track.dataset.loaded === key) return;
     track.dataset.loaded = key;
     section.hidden = true;
@@ -21,12 +25,15 @@
     try {
       let query = root.KontratStoreCard.onSale(api);
       if (term) query = query.ilike('name', '%' + term + '%');
+      if (bySeller) query = query.eq('seller_id', seller);
       const { data, error } = await query.order('created_at', { ascending: false }).limit(10);
       if (error) throw error;
       if (!data.length) return;
       const urls = await root.KontratProfileProducts.signedUrls(api, data);
       if (track.dataset.loaded !== key) return;
       track.replaceChildren(...data.map((row) => root.KontratStoreCard.create(row, urls)));
+      const profile = section.querySelector('[data-products-profile]');
+      if (profile) profile.href = 'perfil.html?id=' + encodeURIComponent(seller) + '#profile-products';
       section.hidden = false;
     } catch (error) {
       console.warn('[KontratProducts:row]', error);
@@ -37,5 +44,10 @@
   document.addEventListener('doke:home-services-rendered', render);
   document.addEventListener('doke:search-server-page-rendered', render);
   document.addEventListener('doke:route-ready', render);
+  document.addEventListener('doke:detail-ad-hydrated', (event) => {
+    const service = event.detail?.service;
+    seller = String(service?.professionalId || service?.providerId || service?.ownerId || '');
+    render();
+  });
   render();
 })(window);

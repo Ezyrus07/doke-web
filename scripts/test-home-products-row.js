@@ -69,6 +69,18 @@ const page = `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="
       if (shown) assert.deepStrictEqual(await tab.evaluate(() => window.asked[2]), ['name', '%50\\%%']);
       await tab.close();
     }
+    // No anúncio de serviço, só o que a mesma pessoa vende; sem anúncio carregado, nada.
+    const detail = fs.readFileSync(path.join(root, 'detalhe-anuncio.html'), 'utf8');
+    assert.ok(/data-home-products data-products-seller/.test(detail) && detail.includes('pages/home/products-row.js'), 'O anúncio não carrega os produtos de quem anuncia.');
+    tab = await open(found);
+    await tab.locator('[data-home-products]').evaluate((node) => { node.setAttribute('data-products-seller', ''); node.hidden = true; delete node.querySelector('[data-home-products-track]').dataset.loaded; window.asked.length = 0; document.dispatchEvent(new CustomEvent('doke:route-ready')); });
+    await tab.waitForTimeout(150);
+    assert.strictEqual(await tab.locator('[data-home-products]').isVisible(), false);
+    await tab.evaluate(() => document.dispatchEvent(new CustomEvent('doke:detail-ad-hydrated', { detail: { service: { professionalId: 'dono' } } })));
+    await tab.waitForTimeout(150);
+    assert.strictEqual(await tab.locator('[data-home-products]').isVisible(), true);
+    assert.deepStrictEqual(await tab.evaluate(() => window.asked[2]), ['seller_id', 'dono']);
+    await tab.close();
     console.log('Home products row: PASS');
   } finally {
     await browser.close();
