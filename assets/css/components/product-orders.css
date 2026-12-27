@@ -51,13 +51,17 @@
 .store-tabs, .orders-kind { display: flex; gap: 8px; margin-bottom: 14px; }
 .orders-kind[hidden], .orders-products[hidden], .orders-wallet[hidden] { display: none; }
 .orders-products { display: grid; gap: 12px; margin-bottom: 20px; }
-.orders-wallet { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; padding: 16px 18px; border-radius: var(--k-radius-card, 16px); background: var(--color-surface, #fff); color: var(--color-heading); font-weight: 700; text-decoration: none; }
-.orders-title { margin: 0 0 14px; font-size: 1.5rem; color: var(--color-heading); }
+.orders-head { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "title wallet" "tabs tabs"; align-items: center; column-gap: 12px; }
+.orders-head .orders-title { grid-area: title; margin-bottom: 14px; }
+.orders-head .orders-wallet { grid-area: wallet; margin-bottom: 14px; }
+.orders-head .orders-kind { grid-area: tabs; }
+.orders-title { margin: 0; font-size: 1.5rem; color: var(--color-heading); }
 /* No celular o título já está no cabeçalho. */
 @media (max-width: 760px) {
   .orders-title { display: none; }
-  .orders-kind, .orders-products { padding-inline: 16px; }
-  .orders-wallet { margin-inline: 16px; }
+  .orders-products { padding-inline: 16px; }
+  /* Sem o título, o botão da carteira divide a linha com as abas. */
+  .orders-head { grid-template-areas: "tabs wallet"; padding-inline: 16px; }
 }
 .orders-page[data-kind="products"] :is(.orders-list, [data-orders-empty-state], [data-compare-proposals], [data-orders-hydration-skeleton="list"], [data-state-region]) { display: none; }
 .orders-page:not([data-orders-filter="action"], [data-orders-filter="cancelled"]) .orders-products .orders-product__card--cancelled,

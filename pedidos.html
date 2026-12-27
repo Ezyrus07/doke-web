@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
   <link rel="stylesheet" href="assets/css/pages/pedidos-foundation.css?v=20261229-titulo-v1">
   <link rel="stylesheet" href="assets/css/components/compare-proposals.css?v=20261229-comparar-v1">
-  <link rel="stylesheet" href="assets/css/components/product-orders.css?v=20261229-separado-v1">
+  <link rel="stylesheet" href="assets/css/components/product-orders.css?v=20261229-carteira-v1">
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20261223-conversa-v1" defer></script>
   <script src="assets/js/ui/system-dialog.js?v=20261225-entrar-v3" defer></script>
@@ -227,10 +227,13 @@
          </form>
         </div>
        </section>
-       <h1 class="orders-title" data-orders-title>Pedidos</h1>
-       <div class="orders-kind" data-orders-kind role="group" aria-label="O que foi vendido" hidden>
-        <button class="doke-filter-chip doke-chip doke-btn is-active" type="button" data-kind="services" aria-pressed="true">Serviços</button>
-        <button class="doke-filter-chip doke-chip doke-btn" type="button" data-kind="products" aria-pressed="false">Produtos <strong data-orders-kind-waiting hidden></strong></button>
+       <div class="orders-head">
+        <h1 class="orders-title" data-orders-title>Pedidos</h1>
+        <a class="orders-wallet doke-btn doke-btn--tonal" data-orders-wallet href="carteira.html" hidden>Carteira</a>
+        <div class="orders-kind" data-orders-kind role="group" aria-label="O que foi vendido" hidden>
+         <button class="doke-filter-chip doke-chip doke-btn is-active" type="button" data-kind="services" aria-pressed="true">Serviços</button>
+         <button class="doke-filter-chip doke-chip doke-btn" type="button" data-kind="products" aria-pressed="false">Produtos <strong data-orders-kind-waiting hidden></strong></button>
+        </div>
        </div>
       <div class="orders-quick-filters doke-page-section" data-orders-hydration-skeleton="summary" aria-label="Carregando filtros dos pedidos">
         <span class="doke-skeleton-line orders-quick-filters__skeleton" aria-hidden="true"></span>
@@ -259,10 +262,6 @@
          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
        </div>
-       <a class="orders-wallet" data-orders-wallet href="carteira.html" hidden>
-        <span>Dinheiro das suas vendas</span>
-        <span class="doke-btn doke-btn--tonal">Abrir carteira</span>
-       </a>
        <section class="orders-products doke-page-section" data-orders-products aria-label="Vendas de produtos" hidden>
         <div data-orders-products-list></div>
         <p class="doke-empty-state" data-orders-products-empty hidden>Você ainda não vendeu produtos.</p>
