@@ -84,7 +84,7 @@ function fake({ viewer, broken }) {
       await box.getByText('Espere a resposta das suas 3 perguntas').waitFor();
       assert.equal(await box.getByRole('textbox').inputValue(), 'demais', 'o texto não se perde');
       // Avaliar ainda não existe: fica explicado, sem botão.
-      assert.match(await tab.locator('#avaliacoes').innerText(), /Só quem comprou.*junto com o pagamento/s);
+      assert.match(await tab.locator('#avaliacoes').innerText(), /Só quem comprou e recebeu pode avaliar/);
       assert.equal(await tab.locator('#avaliacoes button').count(), 0);
       assert.ok(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sem sobra lateral em ' + width);
       if (process.env.SHOTS) await tab.screenshot({ path: process.env.SHOTS + '/perguntas-' + width + '.png', fullPage: true });

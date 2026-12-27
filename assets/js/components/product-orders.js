@@ -41,13 +41,13 @@
     return box;
   }
   const chip = (order) => node('span', 'orders-product__chip orders-product__chip--' + order.status,
-    STATUS[order.status]?.[order.bought ? 0 : 1] || order.status);
+    (order.received_at ? ['Recebido', 'Entregue'] : STATUS[order.status])?.[order.bought ? 0 : 1] || order.status);
   // O caminho do pedido: o que já foi e o que falta.
   function steps(order) {
     // A etapa do frete só existe nos pedidos antigos, que nasceram sem o valor.
     const names = order.status === 'awaiting_shipping' ? ['Pedido', 'Frete', 'Pagamento']
       : ['Pedido', 'Pagamento', order.method === 'pickup' ? 'Retirada' : 'Entrega'];
-    const now = order.status === 'paid' ? 2 : 1;
+    const now = order.received_at ? 3 : order.status === 'paid' ? 2 : 1;
     const list = node('ol', 'orders-product__steps');
     names.forEach((name, index) => {
       const step = node('li', index < now ? 'is-done' : index === now ? 'is-current' : '', name);
@@ -67,10 +67,13 @@
     // Quem vende só recebe o endereço completo do pedido pago.
     const toDeliver = orders.filter((order) => order.seller_id === viewer && order.status === 'paid' && order.method === 'delivery').map((order) => order.id);
     const addresses = toDeliver.length ? rows(await api.from('product_order_addresses').select('*').in('order_id', toDeliver)) : [];
+    const received = orders.filter((order) => order.buyer_id === viewer && order.received_at).map((order) => order.id);
+    const reviews = received.length ? rows(await api.from('product_reviews').select('order_id,product_id,rating').in('order_id', received)) : [];
     return orders.map((order) => {
       const other = order.buyer_id === viewer ? order.seller_id : order.buyer_id;
       return { ...order, bought: order.buyer_id === viewer,
         address: addresses.find((row) => row.order_id === order.id),
+        reviews: reviews.filter((row) => row.order_id === order.id),
         items: items.filter((item) => item.order_id === order.id).map((item) => ({ ...item, photo: covers.get(item.product_id) })),
         username: people.find((person) => person.user_id === other)?.username };
     });
@@ -83,9 +86,38 @@
     cancelled: ['Cancelado', 'Cancelado']
   };
 
+  // Um pedido pago: quem comprou confirma que recebeu e depois avalia cada produto.
+  function afterPayment(api, order, box, changed) {
+    if (!order.received_at) {
+      if (!order.bought) return;
+      const confirm = button('primary', 'Recebi o produto', async () => {
+        if (!await root.DokeDialog.confirm('Confirme só quando o produto estiver com você.', { title: 'Recebeu o produto?', confirmText: 'Recebi', cancelText: 'Ainda não' })) return;
+        confirm.disabled = true;
+        const result = await api.rpc('confirm_product_received', { p_order_id: order.id });
+        if (!result.error) { await changed(); return; }
+        console.warn('[KontratOrders:received]', result.error);
+        confirm.disabled = false;
+        box.append(node('p', 'orders-product__error', 'Não foi possível. Atualize a página e confira.'));
+      });
+      box.append(confirm);
+      return;
+    }
+    if (!order.bought) return;
+    const products = order.items.filter((item, index) => item.product_id
+      && order.items.findIndex((other) => other.product_id === item.product_id) === index);
+    products.forEach((item) => {
+      const done = order.reviews.find((review) => review.product_id === item.product_id);
+      const name = products.length > 1 ? ' ' + item.name : '';
+      box.append(done ? node('p', 'orders-product__muted', 'Sua avaliação' + (name && ' de' + name) + ': ' + root.DokeReview.starsText(done.rating))
+        : button('primary', 'Avaliar' + name, async () => {
+          if (await root.DokeReview.askProduct(api, order.id, item)) await changed();
+        }));
+    });
+  }
+
   function card(api, order, changed) {
     const box = node('li', 'orders-product__card' + (order.status === 'cancelled' ? ' orders-product__card--cancelled' : '')
-      + (rank(order) === 0 ? ' orders-product__card--action' : ''));
+      + (rank(order) === 0 ? ' orders-product__card--action' : '') + (order.received_at ? ' orders-product__card--done' : ''));
     const head = node('div', 'orders-product__head');
     const when = order.created_at ? new Date(order.created_at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }) : '';
     const who = order.username ? '@' + order.username : order.bought ? 'Vendedor' : 'Comprador';
@@ -112,6 +144,7 @@
       box.append(node('p', 'orders-product__muted', 'Entregar em ' + street + order.district + ', ' + order.city + '/' + order.state
         + ' · CEP ' + String(order.postal_code).replace(/^(\d{5})/, '$1-')));
     }
+    if (order.status === 'paid') afterPayment(api, order, box, changed);
     if (order.status === 'cancelled' || order.status === 'paid') return box;
 
     const error = node('p', 'orders-product__error');

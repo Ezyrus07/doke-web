@@ -170,5 +170,59 @@
     return sent;
   };
 
-  window.DokeReview = Object.freeze({ load, ask, starsText, serviceDidNotHappen, SKILLS });
+  // Avaliação de produto: nota, comentário e até 3 fotos de como chegou. O banco confere quem pode.
+  const PHOTO_BUCKET = 'product-review-media';
+  const saveProduct = async (api, orderId, productId, form) => {
+    const userId = (await api.auth.getSession()).data?.session?.user?.id;
+    const paths = [];
+    const ids = [];
+    try {
+      for (const file of form.files) {
+        const id = window.crypto.randomUUID();
+        const photo = await window.DokePortfolioComposer.shrink(file);
+        const sent = await api.storage.from(PHOTO_BUCKET).upload(userId + '/' + id, photo, { contentType: photo.type });
+        if (sent.error) throw sent.error;
+        paths.push(userId + '/' + id);
+        ids.push(id);
+      }
+      const result = await api.rpc('rate_product', { p_order_id: orderId, p_product_id: productId, p_rating: form.rating, p_comment: form.comment, p_photos: ids });
+      if (result.error) throw result.error;
+    } catch (failure) {
+      if (paths.length) await api.storage.from(PHOTO_BUCKET).remove(paths);
+      throw failure;
+    }
+    return true;
+  };
+
+  const askProduct = (api, orderId, item) => window.DokeChatDialog.open({
+    title: 'Como chegou o produto?',
+    confirmText: 'Enviar avaliação',
+    cancelText: 'Avaliar depois',
+    bodyHtml: `<p class="doke-chat-dialog__empty">${escapeText(item.name)}</p>${stars('rating', 'Nota')}
+      <textarea class="doke-chat-dialog__text" rows="3" maxlength="1000" aria-label="Comentário (opcional)" placeholder="O que achou? (opcional)"></textarea>
+      <label class="doke-upload-card doke-chat-dialog__upload" data-upload-idle="Toque para escolher"><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-review-photos><span>Fotos de como chegou (até 3)</span><small data-upload-status aria-live="polite">Toque para escolher</small></label>
+      <p class="doke-chat-dialog__empty">A avaliação é pública e não dá para editar.</p>`,
+    busyText: 'Enviando...',
+    errorText: (failure) => String(failure?.message).includes('REVIEW_EXISTS') ? 'Você já avaliou este produto.'
+      : 'Não foi possível enviar a avaliação. Confira a internet e tente novamente.',
+    submit: (form) => saveProduct(api, orderId, item.product_id, form),
+    collect: (dialog) => ({
+      rating: score(dialog, 'rating'),
+      comment: dialog.querySelector('textarea').value.trim(),
+      files: Array.from(dialog.querySelector('[data-review-photos]').files).slice(0, 3)
+    }),
+    onMount: (dialog) => {
+      const confirm = dialog.querySelector('[data-dialog-confirm]');
+      confirm.disabled = true;
+      dialog.addEventListener('change', (event) => {
+        confirm.disabled = !score(dialog, 'rating');
+        if (!event.target.matches('[data-review-photos]')) return;
+        const count = event.target.files.length;
+        dialog.querySelector('[data-upload-status]').textContent = count > 3 ? 'Só as 3 primeiras serão enviadas'
+          : count ? count + (count > 1 ? ' fotos escolhidas' : ' foto escolhida') : 'Toque para escolher';
+      });
+    }
+  });
+
+  window.DokeReview = Object.freeze({ load, ask, askProduct, starsText, serviceDidNotHappen, SKILLS });
 })();

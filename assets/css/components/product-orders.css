@@ -67,4 +67,4 @@
 .orders-page:not([data-orders-filter="action"], [data-orders-filter="cancelled"]) .orders-products .orders-product__card--cancelled,
 .orders-page[data-orders-filter="action"] .orders-product__card:not(.orders-product__card--action),
 .orders-page[data-orders-filter="cancelled"] .orders-product__card:not(.orders-product__card--cancelled),
-.orders-page[data-orders-filter="completed"] .orders-product__card { display: none; }
+.orders-page[data-orders-filter="completed"] .orders-product__card:not(.orders-product__card--done) { display: none; }

@@ -20,6 +20,7 @@ function fake({ viewer, fail = false, empty = false }) {
   const db = { product_orders: empty ? [] : [order('o1'), order('o2', { status: 'cancelled' })],
     product_order_items: [{ order_id: 'o1', line: 1, name: 'Bolo', variant_label: 'Único', quantity: 2 }, { order_id: 'o2', line: 1, name: 'Torta', variant_label: 'Grande', quantity: 1 }],
     user_profiles: [{ user_id: 'ana', username: 'ana' }, { user_id: 'bia', username: 'bia' }],
+    product_reviews: [],
     product_order_addresses: [{ order_id: 'o1', recipient: 'Ana Souza', street: 'Rua das Flores', number: '10', complement: null }] };
   if (window.stage) Object.assign(db.product_orders[0], { status: window.stage, shipping_cents: 700 });
   window.log = [];
@@ -40,6 +41,8 @@ function fake({ viewer, fail = false, empty = false }) {
       const found = db.product_orders.find((r) => r.id === args.p_order_id);
       if (name === 'cancel_product_order') found.status = 'cancelled';
       else if (name === 'pay_product_order_test') found.status = 'paid';
+      else if (name === 'confirm_product_received') found.received_at = '2026-12-27T12:00:00Z';
+      else if (name === 'rate_product') db.product_reviews.push({ order_id: args.p_order_id, product_id: args.p_product_id, rating: args.p_rating });
       else Object.assign(found, { shipping_cents: args.p_cents, status: 'awaiting_payment' });
       return { error: null };
     } };
@@ -109,11 +112,47 @@ function fake({ viewer, fail = false, empty = false }) {
       await tab.getByRole('button', { name: 'Voltar ao pedido' }).click();
       assert.deepStrictEqual(await tab.evaluate(() => window.log), [['pay_product_order_test', { p_order_id: 'o1', p_expected_cents: 2500, p_method: 'pix' }]]);
       assert.match(await tab.locator('.orders-product__card').first().textContent(), /Pago.*Entrega.*25,00/s);
-      assert.strictEqual(await tab.locator('.orders-product__card').first().locator('button').count(), 0);
+      assert.deepStrictEqual(await tab.locator('.orders-product__card').first().locator('button').allTextContents(), ['Recebi o produto']);
       await tab.evaluate(() => { window.stage = 'paid'; });
       await tab.evaluate(fake, { viewer: 'bia' });
       await tab.evaluate(() => window.KontratProductOrders.render(document.querySelector('#box'), window.api, { sales: true }));
       assert.match(await tab.locator('#box').textContent(), /Pago · separe o pedido.*Ana Souza · Rua das Flores, 10/s);
+      await tab.close();
+    }
+    // Recebeu e avaliou: a nota é obrigatória, a foto vai para a pasta de quem avalia e não se avalia duas vezes.
+    {
+      const tab = await open({ viewer: 'ana' }, 390);
+      for (const file of ['chat-dialog', 'review-dialog']) await tab.addScriptTag({ url: origin + '/assets/js/components/' + file + '.js' });
+      await tab.evaluate(() => { window.stage = 'paid'; });
+      await tab.evaluate(fake, { viewer: 'ana' });
+      await tab.evaluate(() => {
+        window.sent = [];
+        window.DokeSupabase = { getClient: () => window.api };
+        window.DokePortfolioComposer = { shrink: async (file) => file };
+        window.api.storage = { from: () => ({ upload: async (path) => { window.sent.push(path); return { error: null }; }, remove: async () => ({}) }) };
+      });
+      await tab.evaluate(async () => {
+        const base = window.api.from;
+        window.api.from = (table) => { const q = base(table); if (table === 'product_order_items') { const then = q.then; q.then = (resolve) => then((result) => resolve({ ...result, data: result.data.map((row) => ({ ...row, product_id: 'p-' + row.order_id })) })); } return q; };
+        await window.KontratProductOrders.render(document.querySelector('#box'), window.api);
+      });
+      const first = tab.locator('.orders-product__card').first();
+      assert.strictEqual(await first.getByRole('button', { name: 'Avaliar' }).count(), 0);
+      await first.getByRole('button', { name: 'Recebi o produto' }).click();
+      await first.getByRole('button', { name: 'Avaliar' }).click();
+      const send = tab.getByRole('button', { name: 'Enviar avaliação' });
+      assert.strictEqual(await send.isDisabled(), true);
+      await tab.locator('label[for="doke-review-rating-4"]').click();
+      await tab.locator('[data-review-photos]').setInputFiles({ name: 'chegou.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('foto') });
+      await send.click();
+      await tab.getByText('Sua avaliação: ★★★★☆').waitFor();
+      const log = await tab.evaluate(() => window.log);
+      assert.deepStrictEqual(log.map((entry) => entry[0]), ['confirm_product_received', 'rate_product']);
+      assert.strictEqual(log[1][1].p_rating, 4);
+      assert.strictEqual(log[1][1].p_photos.length, 1);
+      assert.match((await tab.evaluate(() => window.sent))[0], /^ana\//);
+      assert.match(await first.textContent(), /^Recebido/);
+      assert.strictEqual(await first.locator('button').count(), 0);
       await tab.close();
     }
     // Embaixo da busca: a compra mais recente ainda aberta; sem compra ou sem conta, nada.

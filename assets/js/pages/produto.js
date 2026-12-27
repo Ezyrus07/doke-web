@@ -144,8 +144,54 @@
       view.append(section);
     }
 
-    // Perguntas a quem anuncia, como no serviço; a avaliação espera o pagamento, que ainda não existe.
-    function talk(row) {
+    // Quem comprou e recebeu conta como chegou. Uma falha aqui não derruba a página.
+    async function reviews(api, row, box) {
+      const found = await api.from('product_reviews').select('reviewer_id,rating,comment,photos,created_at')
+        .eq('product_id', row.id).order('created_at', { ascending: false }).limit(30);
+      if (found.error) throw found.error;
+      const list = found.data || [];
+      if (!list.length) return;
+      const people = await api.from('user_profiles').select('user_id,username').in('user_id', [...new Set(list.map((review) => review.reviewer_id))]);
+      const paths = list.flatMap((review) => (review.photos || []).map((id) => review.reviewer_id + '/' + id));
+      const signed = paths.length ? await api.storage.from('product-review-media').createSignedUrls(paths, 3600) : { data: [] };
+      const url = new Map((signed.data || []).map((file) => [file.path, file.signedUrl]));
+      const average = list.reduce((sum, review) => sum + review.rating, 0) / list.length;
+      box.querySelector('h2').textContent = 'Avaliações · ' + average.toFixed(1).replace('.', ',') + ' de 5 (' + list.length + ')';
+      const items = node('ul', 'product-view__reviews');
+      items.append(...list.map((review) => {
+        const item = node('li');
+        const name = people.data?.find((person) => person.user_id === review.reviewer_id)?.username;
+        const rating = node('span', 'product-view__rating', '★★★★★'.slice(0, review.rating) + '☆☆☆☆☆'.slice(0, 5 - review.rating));
+        rating.setAttribute('role', 'img');
+        rating.setAttribute('aria-label', review.rating + ' de 5');
+        const head = node('div', 'product-view__review-head');
+        head.append(node('strong', '', name ? '@' + name : 'Comprador'), rating);
+        item.append(head);
+        if (review.comment) item.append(node('p', '', review.comment));
+        const photos = (review.photos || []).map((id) => url.get(review.reviewer_id + '/' + id)).filter(Boolean);
+        if (photos.length) {
+          const strip = node('div', 'product-view__thumbs');
+          photos.forEach((source) => {
+            const link = node('a');
+            link.href = source;
+            link.target = '_blank';
+            link.rel = 'noopener';
+            const image = node('img');
+            image.src = source;
+            image.alt = 'Foto de quem comprou';
+            image.loading = 'lazy';
+            link.append(image);
+            strip.append(link);
+          });
+          item.append(strip);
+        }
+        return item;
+      }));
+      box.replaceChildren(box.querySelector('h2'), items);
+    }
+
+    // Perguntas a quem anuncia, como no serviço.
+    function talk(api, row) {
       const section = (id, title, ...content) => {
         const box = node('section', 'product-view__about');
         box.id = id;
@@ -156,7 +202,8 @@
       const questions = node('div');
       questions.dataset.profileQuestions = '';
       section('perguntas', 'Perguntas e respostas', questions);
-      section('avaliacoes', 'Avaliações', node('p', '', 'Só quem comprou vai poder avaliar. As avaliações chegam junto com o pagamento.'));
+      const rated = section('avaliacoes', 'Avaliações', node('p', '', 'Ainda sem avaliações. Só quem comprou e recebeu pode avaliar.'));
+      reviews(api, row, rated).catch((error) => console.warn('[KontratProduct:reviews]', error));
       root.KontratProfileQuestions?.mount(row.seller_id, row.id);
     }
 
@@ -205,7 +252,7 @@
       await painted([...layout.querySelectorAll('img')]);
       view.replaceChildren(crumbs, layout, about);
       document.title = 'Kontrat | ' + row.name;
-      talk(row);
+      talk(api, row);
       // Quem veio pelo aviso cai direto na conversa.
       if (root.location.hash === '#perguntas') view.querySelector('#perguntas').scrollIntoView();
       related(api, row).catch((error) => console.warn('[KontratProduct:related]', error));
