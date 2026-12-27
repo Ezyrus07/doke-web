@@ -89,7 +89,7 @@ function fake({ viewer, rows = [], failUpload = false, seller = true }) {
   };
   const openForm = async (options, width, query = '') => {
     const page = await open('/vender-produto.html' + query, options,
-      ['components/profile-products.js', 'components/product-view.js', 'components/forms/form-guided-progress.js', 'pages/vender-produto.js'], width);
+      ['components/profile-products.js', 'components/product-view.js', 'components/submit-dialog.js', 'components/forms/form-guided-progress.js', 'pages/vender-produto.js'], width);
     await page.evaluate(() => { window.DokePortfolioComposer = { shrink: async (file) => file }; });
     return page;
   };
@@ -144,10 +144,17 @@ function fake({ viewer, rows = [], failUpload = false, seller = true }) {
     await page.evaluate(() => { window.hold = new Promise((go) => { window.release = go; }); });
     await publish(page);
     await page.getByText('Enviando a foto…').waitFor();
-    assert.strictEqual(await page.locator('.product-form__sending .doke-loading-spinner').isVisible(), true);
+    assert.strictEqual(await page.locator('[data-submit-state] .doke-loading-spinner').isVisible(), true);
+    // Enquanto envia, Esc não fecha a janela.
+    await page.keyboard.press('Escape');
+    assert.strictEqual(await page.locator('[data-submit-state]').evaluate((node) => node.open), true);
     assert.strictEqual(await page.locator('[data-step-back]').isDisabled(), true);
     if (shots) await page.screenshot({ path: shots + '/enviando.png' });
     await page.evaluate(() => window.release());
+    await page.getByText('Produto enviado para análise').waitFor();
+    assert.strictEqual(await page.locator('[data-submit-state] .doke-success-check').isVisible(), true);
+    if (shots) await page.screenshot({ path: shots + '/enviado.png' });
+    await page.getByRole('link', { name: 'Acompanhar no perfil' }).click();
     await page.waitForURL('**/perfil-profissional.html#profile-products');
     const saved = JSON.parse(await page.evaluate(() => sessionStorage.getItem('log')));
     assert.deepStrictEqual(saved.map((e) => e[0] === 'insert' ? 'insert ' + e[1] : e[0]),
@@ -195,6 +202,8 @@ function fake({ viewer, rows = [], failUpload = false, seller = true }) {
     assert.match(await page.locator('[data-preview-ad] .product-view__price').textContent(), /4,50.*5,00-10%/);
     await page.evaluate(() => { window.DokeFormAutosave = { clear: () => sessionStorage.setItem('log', JSON.stringify(window.log)) }; });
     await page.getByRole('button', { name: 'Salvar e reenviar' }).click();
+    await page.locator('[data-submit-state] .doke-success-check').waitFor();
+    await page.keyboard.press('Escape');
     await page.waitForURL('**/perfil-profissional.html#profile-products');
     const resent = JSON.parse(await page.evaluate(() => sessionStorage.getItem('log')));
     assert.strictEqual(resent.find((e) => e[0] === 'update' && e[1] === 'products')[2].discount_percent, 10);

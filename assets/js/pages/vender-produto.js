@@ -31,15 +31,9 @@
     return element;
   }
 
-  // Enviando: o giro padrão do site e em que passo está.
-  function sending(text) {
-    const spinner = node('span', 'doke-loading-spinner');
-    spinner.setAttribute('aria-hidden', 'true');
-    const box = node('span', 'product-form__sending');
-    box.append(spinner, node('strong', '', text), node('small', '', 'Não feche a página.'));
-    status.replaceChildren(box);
-    box.scrollIntoView({ block: 'nearest' });
-  }
+  // Depois de enviado não há o que refazer aqui: fechar a janela também leva ao perfil.
+  const submitDialog = root.KontratSubmitDialog.create(form.parentElement, { href: back, onClose: () => root.location.assign(back) });
+  const sending = (title) => submitDialog.pending(title, 'Não feche a página.');
 
   function ready() {
     document.querySelector('[data-post-service-access-pending]')?.setAttribute('hidden', '');
@@ -313,9 +307,13 @@
         if (row) await update(api, ownerId, data, list);
         else await create(api, ownerId, data, list);
         root.DokeFormAutosave?.clear(form);
-        root.location.assign(back);
+        // Uma edição pequena continua aprovada; o banco diz em que estado ficou.
+        const after = row ? (await api.from('products').select('review_status').eq('id', row.id)).data?.[0]?.review_status : 'pending';
+        if (after === 'approved') submitDialog.success('Alterações salvas', 'O produto continua na loja.');
+        else submitDialog.success('Produto enviado para análise', 'Ele aparece na loja somente depois da aprovação.');
       } catch (error) {
         console.warn('[KontratProducts:save]', error);
+        submitDialog.hide();
         // Numa edição parte pode ter sido salva: recarregar mostra o que o banco tem.
         status.textContent = row ? 'Parte pode não ter sido salva. Atualize a página e confira.'
           : 'Não foi possível salvar. Confira os campos e as fotos (até 5 MB cada).';

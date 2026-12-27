@@ -1116,7 +1116,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 3/6; UI hybrid; servidor partial; staging local e2e; segurança partial; produção blocked.
 
-**Evidência estática observada:** 992 arquivos no escopo; 274 referências a localStorage; 101 a sessionStorage; 238 referências mock; 449 referências de rede/Supabase; 8 marcadores de implementação pendente.
+**Evidência estática observada:** 993 arquivos no escopo; 274 referências a localStorage; 101 a sessionStorage; 238 referências mock; 450 referências de rede/Supabase; 8 marcadores de implementação pendente.
 
 **Páginas:** `inicio.html`, `resultados.html`, `detalhe-anuncio.html`, `pedidos.html`, `mensagens.html`, `notificacoes.html`, `carteira.html`, `perfil.html`, `comunidade.html`.
 
@@ -1147,7 +1147,7 @@ A ordem pode receber sublotes internos, mas nenhum domínio pode ser promovido i
 
 **Estado:** maturidade 0/6; UI local; servidor none; staging absent; segurança blocked; produção blocked.
 
-**Evidência estática observada:** 3347 arquivos no escopo; 717 referências a localStorage; 210 a sessionStorage; 941 referências mock; 980 referências de rede/Supabase; 99 marcadores de implementação pendente.
+**Evidência estática observada:** 3348 arquivos no escopo; 717 referências a localStorage; 210 a sessionStorage; 941 referências mock; 981 referências de rede/Supabase; 99 marcadores de implementação pendente.
 
 **Evidências:**
 - The repository contains responsive web and mobile shell work, but no native/cross-platform app project.

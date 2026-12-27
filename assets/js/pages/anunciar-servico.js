@@ -16,56 +16,24 @@
     const backButton = root.querySelector('[data-step-back]');
     const exitButton = root.querySelector('[data-step-exit]');
     const actions = root.querySelector('.post-service-actions');
-    const submitState = root.querySelector('[data-submit-state]');
-    const submitStateTitle = submitState?.querySelector('[data-submit-state-title]');
-    const submitStateMessage = submitState?.querySelector('[data-submit-state-message]');
-    const submitStateActions = submitState?.querySelector('[data-submit-state-actions]');
-    const submitStateSpinner = submitState?.querySelector('[data-submit-state-spinner]');
-    const submitStateClose = submitState?.querySelector('[data-submit-state-close]');
+    const submitDialog = window.KontratSubmitDialog.create(root, {
+      href: 'perfil-profissional.html#profile-ads',
+      onClose: () => nextButton?.focus()
+    });
 
     const showSubmitState = (phase) => {
-      if (!submitState?.isConnected) return;
-      const isPending = phase === 'pending';
-      submitState.dataset.phase = phase;
       const editing = root.dataset.serviceEditMode === 'true';
-      if (submitStateTitle) submitStateTitle.textContent = isPending
-        ? (editing ? 'Enviando alterações para análise' : 'Enviando anúncio para análise')
-        : (editing ? 'Alterações enviadas para análise' : 'Anúncio enviado para análise');
-      if (submitStateMessage) submitStateMessage.textContent = isPending
-        ? (editing
-          ? 'Preparando uma nova versão sem substituir o anúncio atualmente aprovado.'
-          : 'Salvando a versão e enviando as informações para a fila de análise.')
-        : (editing
-          ? 'A versão pública anterior permanece disponível enquanto as alterações são analisadas.'
-          : 'Seu anúncio ficará visível para os clientes somente depois da aprovação.');
-      submitStateActions.hidden = isPending;
-      submitStateClose.hidden = isPending;
-      submitStateSpinner.hidden = !isPending;
-      if (!submitState.open) {
-        submitState.removeAttribute('aria-hidden');
-        submitState.showModal();
+      if (phase === 'pending') {
+        submitDialog.pending(editing ? 'Enviando alterações para análise' : 'Enviando anúncio para análise',
+          editing ? 'Preparando uma nova versão sem substituir o anúncio atualmente aprovado.'
+            : 'Salvando a versão e enviando as informações para a fila de análise.');
+        return;
       }
-      const focusTarget = isPending ? submitStateTitle : submitStateActions.querySelector('a');
-      focusTarget?.focus({ preventScroll: true });
+      submitDialog.success(editing ? 'Alterações enviadas para análise' : 'Anúncio enviado para análise',
+        editing ? 'A versão pública anterior permanece disponível enquanto as alterações são analisadas.'
+          : 'Seu anúncio ficará visível para os clientes somente depois da aprovação.');
     };
 
-    const hideSubmitState = () => {
-      if (!submitState?.open) return;
-      submitState.close();
-      delete submitState.dataset.phase;
-    };
-
-    const dismissSubmitState = () => {
-      if (submitState.dataset.phase !== 'success') return;
-      hideSubmitState();
-      nextButton?.focus();
-    };
-
-    submitStateClose?.addEventListener('click', dismissSubmitState);
-    submitState?.addEventListener('cancel', (event) => {
-      event.preventDefault();
-      dismissSubmitState();
-    });
     const totalSteps = Math.max(1, panels.length);
     const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
     const ALLOWED_UPLOAD_TYPES = /^(?:image\/png|image\/jpeg|image\/webp|image\/gif)$/i;
@@ -549,7 +517,7 @@
             showSubmitState('success');
           })
           .catch((error) => {
-            hideSubmitState();
+            submitDialog.hide();
             showSubmissionError(error);
             window.dispatchEvent(new CustomEvent('doke:service-submit-error', { detail: { error } }));
           })

@@ -41,7 +41,7 @@ function fake() {
       await page.route((u) => !u.href.startsWith(origin), (route) => route.abort());
       await page.goto(origin + '/anunciar-servico.html');
       await page.evaluate(fake);
-      for (const script of ['components/public-service-card.js', 'pages/anunciar-servico.js']) await page.addScriptTag({ url: origin + '/assets/js/' + script });
+      for (const script of ['components/public-service-card.js', 'components/submit-dialog.js', 'pages/anunciar-servico.js']) await page.addScriptTag({ url: origin + '/assets/js/' + script });
       const card = page.locator('[data-review-card] .doke-ad-card');
       await card.waitFor({ state: 'attached' });
       await page.evaluate(() => {
@@ -67,6 +67,32 @@ function fake() {
       assert.match(await page.locator('[data-review-price]').textContent(), /R\$ 120/);
       assert.strictEqual(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       if (process.env.SHOTS) await page.locator('[data-step-panel="4"]').screenshot({ path: process.env.SHOTS + '/servico-' + width + '.png' });
+      // Enviar: a janela gira, termina no visto e só então deixa fechar.
+      await page.evaluate(() => {
+        const root = document.querySelector('[data-post-service-page]');
+        root.querySelectorAll('[required], [minlength]').forEach((node) => { node.removeAttribute('required'); node.removeAttribute('minlength'); });
+        root.dataset.existingServiceImage = '/assets/img/kontrat-favicon.png';
+        const billing = root.querySelector('[name="billingUnit"]');
+        billing.value = [...billing.options].find((option) => option.value).value;
+        const day = root.querySelector('[data-availability-day]');
+        day.checked = true;
+        const times = day.closest('[data-availability-row]').querySelectorAll('[data-availability-time]');
+        times[0].value = '08:00';
+        times[1].value = '18:00';
+        window.Doke.serviceFormExperience = { submit: () => new Promise((done) => { window.finish = done; }) };
+      });
+      const dialog = page.locator('[data-submit-state]');
+      for (let i = 0; i < 5 && !(await dialog.evaluate((node) => node.open)); i += 1) {
+        await page.locator('[data-step-next]').click();
+      }
+      assert.strictEqual(await dialog.locator('.doke-loading-spinner').isVisible(), true);
+      assert.strictEqual(await dialog.locator('.doke-success-check').count(), 0);
+      await page.evaluate(() => window.finish());
+      await dialog.getByText('Anúncio enviado para análise').waitFor();
+      assert.strictEqual(await dialog.locator('.doke-success-check').isVisible(), true);
+      if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/servico-enviado-' + width + '.png' });
+      await page.keyboard.press('Escape');
+      assert.strictEqual(await dialog.evaluate((node) => node.open), false);
       await page.close();
     }
     console.log('Service review card: PASS');
