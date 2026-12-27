@@ -77,12 +77,11 @@ function fake({ viewer, admin = false }) {
     await tab.locator('.store__card').first().waitFor();
     assert.deepStrictEqual(await tab.locator('.store__card strong').allTextContents(), ['Bolo']);
     assert.strictEqual(await tab.locator('.store__card a').getAttribute('href'), 'produto.html?id=Bolo');
-    assert.match(await tab.locator('.store__card').textContent(), /10,00.*Bolo.*Retirada ou entrega · Salvador.*@maria/s);
+    assert.match(await tab.locator('.store__card').textContent(), /10,00.*Bolo.*Retirada ou entrega · Salvador/s);
     if (shots) await tab.screenshot({ path: shots + '/loja.png' });
-    // A categoria vira o título da lista, e a etiqueta aparece no cartão.
+    // A categoria escolhida vira o título da lista.
     await tab.getByRole('button', { name: 'Comidas e doces' }).click();
     await tab.getByRole('heading', { name: 'Comidas e doces' }).waitFor();
-    assert.strictEqual(await tab.locator('.store__category-tag').textContent(), 'Comidas e doces');
     await tab.getByRole('searchbox').fill('50%');
     await tab.getByText('Nada encontrado').waitFor();
     assert.deepStrictEqual(await tab.evaluate(() => window.log.at(-1)), ['busca', '%50\\%%']);

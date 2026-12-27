@@ -27,7 +27,7 @@
   // Preço e quantidade acompanham a opção escolhida.
   function options(row, price, stock) {
     const list = [...row.product_variants].sort(bySort);
-    const group = node('div', 'store__categories');
+    const group = node('div', 'product-view__options');
     group.setAttribute('role', 'group');
     group.setAttribute('aria-label', 'Opções');
     const choose = (variant, button) => {
