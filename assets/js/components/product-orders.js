@@ -44,8 +44,10 @@
     STATUS[order.status]?.[order.bought ? 0 : 1] || order.status);
   // O caminho do pedido: o que já foi e o que falta.
   function steps(order) {
-    const names = order.method === 'pickup' ? ['Pedido', 'Pagamento'] : ['Pedido', 'Frete', 'Pagamento'];
-    const now = order.status === 'awaiting_payment' ? names.length - 1 : 1;
+    // A etapa do frete só existe nos pedidos antigos, que nasceram sem o valor.
+    const names = order.status === 'awaiting_shipping' ? ['Pedido', 'Frete', 'Pagamento']
+      : ['Pedido', 'Pagamento', order.method === 'pickup' ? 'Retirada' : 'Entrega'];
+    const now = order.status === 'paid' ? 2 : 1;
     const list = node('ol', 'orders-product__steps');
     names.forEach((name, index) => {
       const step = node('li', index < now ? 'is-done' : index === now ? 'is-current' : '', name);
@@ -62,9 +64,13 @@
     const others = [...new Set(orders.map((order) => order.buyer_id === viewer ? order.seller_id : order.buyer_id))];
     const people = rows(await api.from('user_profiles').select('user_id,username').in('user_id', others));
     const covers = await photos(api, items);
+    // Quem vende só recebe o endereço completo do pedido pago.
+    const toDeliver = orders.filter((order) => order.seller_id === viewer && order.status === 'paid' && order.method === 'delivery').map((order) => order.id);
+    const addresses = toDeliver.length ? rows(await api.from('product_order_addresses').select('*').in('order_id', toDeliver)) : [];
     return orders.map((order) => {
       const other = order.buyer_id === viewer ? order.seller_id : order.buyer_id;
       return { ...order, bought: order.buyer_id === viewer,
+        address: addresses.find((row) => row.order_id === order.id),
         items: items.filter((item) => item.order_id === order.id).map((item) => ({ ...item, photo: covers.get(item.product_id) })),
         username: people.find((person) => person.user_id === other)?.username };
     });
@@ -73,6 +79,7 @@
   const STATUS = {
     awaiting_shipping: ['Aguardando o frete', 'Informe o frete'],
     awaiting_payment: ['Aguardando pagamento', 'Aguardando o comprador pagar'],
+    paid: ['Pago', 'Pago · separe o pedido'],
     cancelled: ['Cancelado', 'Cancelado']
   };
 
@@ -93,17 +100,19 @@
       list.append(line);
     });
     const shipping = order.method === 'pickup' ? 'Retirada'
-      : order.shipping_cents === null ? 'Frete a informar' : 'Frete ' + money(order.shipping_cents);
+      : order.shipping_cents === null ? 'Frete a informar' : order.shipping_cents ? 'Entrega ' + money(order.shipping_cents) : 'Entrega grátis';
     const total = node('p', 'orders-product__total');
     const label = node('span', '', 'Total');
     label.append(node('small', 'orders-product__muted', shipping));
     total.append(label, node('strong', '', money(order.items_cents + (order.shipping_cents || 0))));
     box.append(head, ...(order.status === 'cancelled' ? [] : [steps(order)]), list, total);
     if (!order.bought && order.method === 'delivery' && order.status !== 'cancelled') {
-      box.append(node('p', 'orders-product__muted', 'Entregar em ' + order.district + ', ' + order.city + '/' + order.state
+      const street = order.address ? [order.address.recipient, order.address.street + ', ' + order.address.number, order.address.complement]
+        .filter(Boolean).join(' · ') + ' · ' : '';
+      box.append(node('p', 'orders-product__muted', 'Entregar em ' + street + order.district + ', ' + order.city + '/' + order.state
         + ' · CEP ' + String(order.postal_code).replace(/^(\d{5})/, '$1-')));
     }
-    if (order.status === 'cancelled') return box;
+    if (order.status === 'cancelled' || order.status === 'paid') return box;
 
     const error = node('p', 'orders-product__error');
     error.setAttribute('role', 'alert');
@@ -118,16 +127,16 @@
       control.disabled = false;
       say('Não foi possível. O pedido pode ter mudado; atualize a página.');
     };
-    if (!order.bought && order.method === 'delivery') {
+    // Só pedido antigo chega sem o valor da entrega.
+    if (!order.bought && order.method === 'delivery' && order.status === 'awaiting_shipping') {
       const form = node('form', 'orders-product__shipping');
       form.noValidate = true;
       const label = node('label', 'doke-field');
       const input = node('input', 'doke-input');
       input.inputMode = 'decimal';
       input.placeholder = 'Ex.: 12,00';
-      input.value = order.shipping_cents === null ? '' : (order.shipping_cents / 100).toFixed(2).replace('.', ',');
       label.append(node('span', '', 'Valor do frete'), input);
-      const send = button(order.shipping_cents === null ? 'primary' : 'tonal', order.shipping_cents === null ? 'Informar frete' : 'Mudar frete');
+      const send = button('primary', 'Informar frete');
       send.type = 'submit';
       form.append(label, send);
       form.addEventListener('submit', (event) => {
@@ -140,7 +149,14 @@
       box.append(form);
     }
     if (order.bought && order.status === 'awaiting_payment') {
-      box.append(node('p', 'orders-product__muted', 'O pagamento pelo site ainda está sendo preparado.'));
+      box.append(button('primary', 'Pagar', () => root.DokeTestPayment.open({
+        kind: 'product', cents: order.items_cents + (order.shipping_cents || 0), provider: order.username ? '@' + order.username : '',
+        service: order.items.map((item) => item.name).join(', '), onPaid: changed,
+        pay: async (method, cents) => {
+          const result = await api.rpc('pay_product_order_test', { p_order_id: order.id, p_expected_cents: cents, p_method: method });
+          if (result.error) throw result.error;
+        }
+      })));
     }
     const cancel = button('tonal doke-btn--sm', 'Cancelar pedido', async () => {
       if (!await root.DokeDialog.confirm('A outra pessoa verá o pedido como cancelado.', { title: 'Cancelar pedido?', confirmText: 'Cancelar pedido', cancelText: 'Voltar', danger: true })) return;
@@ -171,7 +187,8 @@
   }
 
   // Primeiro o que espera por quem está vendo, cancelados por último.
-  const rank = (order) => order.status === 'cancelled' ? 2 : !order.bought && order.status === 'awaiting_shipping' ? 0 : 1;
+  const rank = (order) => order.status === 'cancelled' ? 2
+    : order.status === (order.bought ? 'awaiting_payment' : 'awaiting_shipping') ? 0 : 1;
 
   // `sales` escolhe o lado: o que vendi ou o que comprei. `changed` recebe quantos há nele.
   async function render(container, api, { sales = false, changed = () => {} } = {}) {

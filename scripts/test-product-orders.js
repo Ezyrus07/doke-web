@@ -19,7 +19,9 @@ function fake({ viewer, fail = false, empty = false }) {
     items_cents: 1800, shipping_cents: null, district: 'Pituba', city: 'Salvador', state: 'BA', postal_code: '41810000', ...extra });
   const db = { product_orders: empty ? [] : [order('o1'), order('o2', { status: 'cancelled' })],
     product_order_items: [{ order_id: 'o1', line: 1, name: 'Bolo', variant_label: 'Único', quantity: 2 }, { order_id: 'o2', line: 1, name: 'Torta', variant_label: 'Grande', quantity: 1 }],
-    user_profiles: [{ user_id: 'ana', username: 'ana' }, { user_id: 'bia', username: 'bia' }] };
+    user_profiles: [{ user_id: 'ana', username: 'ana' }, { user_id: 'bia', username: 'bia' }],
+    product_order_addresses: [{ order_id: 'o1', recipient: 'Ana Souza', street: 'Rua das Flores', number: '10', complement: null }] };
+  if (window.stage) Object.assign(db.product_orders[0], { status: window.stage, shipping_cents: 700 });
   window.log = [];
   window.DokeDialog = { confirm: async () => true };
   const query = (table) => {
@@ -37,6 +39,7 @@ function fake({ viewer, fail = false, empty = false }) {
       if (fail) return { error: { message: 'fora do ar' } };
       const found = db.product_orders.find((r) => r.id === args.p_order_id);
       if (name === 'cancel_product_order') found.status = 'cancelled';
+      else if (name === 'pay_product_order_test') found.status = 'paid';
       else Object.assign(found, { shipping_cents: args.p_cents, status: 'awaiting_payment' });
       return { error: null };
     } };
@@ -89,6 +92,28 @@ function fake({ viewer, fail = false, empty = false }) {
       await tab.getByRole('button', { name: 'Cancelar pedido' }).click();
       await tab.waitForFunction(() => !document.querySelector('.orders-product__card button'));
       assert.deepStrictEqual(await tab.evaluate(() => window.log), [['cancel_product_order', { p_order_id: 'o1' }]]);
+      await tab.close();
+    }
+    // Pagamento de teste: a janela mostra o total do pedido, e pago não dá mais para cancelar.
+    {
+      const tab = await open({ viewer: 'ana' }, 390);
+      await tab.addScriptTag({ url: origin + '/assets/js/components/payment/test-payment-dialog.js' });
+      await tab.evaluate(async () => { window.stage = 'awaiting_payment'; });
+      await tab.evaluate(fake, { viewer: 'ana' });
+      await tab.evaluate(() => window.KontratProductOrders.render(document.querySelector('#box'), window.api));
+      await tab.getByRole('button', { name: 'Pagar', exact: true }).click();
+      const dialog = tab.locator('[data-test-payment-dialog]');
+      assert.match(await dialog.textContent(), /25,00.*nada é cobrado/s);
+      assert.doesNotMatch(await dialog.textContent(), /pontos/);
+      await tab.getByRole('button', { name: 'Confirmar pagamento' }).click();
+      await tab.getByRole('button', { name: 'Voltar ao pedido' }).click();
+      assert.deepStrictEqual(await tab.evaluate(() => window.log), [['pay_product_order_test', { p_order_id: 'o1', p_expected_cents: 2500, p_method: 'pix' }]]);
+      assert.match(await tab.locator('.orders-product__card').first().textContent(), /Pago.*Entrega.*25,00/s);
+      assert.strictEqual(await tab.locator('.orders-product__card').first().locator('button').count(), 0);
+      await tab.evaluate(() => { window.stage = 'paid'; });
+      await tab.evaluate(fake, { viewer: 'bia' });
+      await tab.evaluate(() => window.KontratProductOrders.render(document.querySelector('#box'), window.api, { sales: true }));
+      assert.match(await tab.locator('#box').textContent(), /Pago · separe o pedido.*Ana Souza · Rua das Flores, 10/s);
       await tab.close();
     }
     // Embaixo da busca: a compra mais recente ainda aberta; sem compra ou sem conta, nada.

@@ -127,7 +127,7 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
       assert.match(await tab.locator('.product-view__info').textContent(), /9,00.*Esgotado.*@maria/s);
       assert.strictEqual(await tab.getByRole('button', { name: 'Adicionar ao carrinho' }).isDisabled(), false);
       // O frete depende do destino: a loja não mostra valor de entrega.
-      assert.match(await tab.locator('.product-view__info').textContent(), /frete informado após o pedido/i);
+      assert.match(await tab.locator('.product-view__info').textContent(), /Entrega na cidadeR\$\s*5,00/);
       if (shots) await tab.screenshot({ path: shots + '/produto-ver-' + width + '.png', fullPage: true });
       await tab.close();
     }

@@ -86,7 +86,7 @@
     }
     if (row.offers_delivery) {
       way('<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"></path><circle cx="7" cy="17.500" r="1.800"></circle><circle cx="17" cy="17.500" r="1.800"></circle>',
-        'Envio', 'Frete informado após o pedido');
+        'Entrega na cidade', row.delivery_fee_cents ? 'R$ ' + (row.delivery_fee_cents / 100).toFixed(2).replace('.', ',') : 'Grátis');
     }
     return box;
   }

@@ -1085,13 +1085,13 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/marketplace-foundation.css",
     "assets/css/pages/search-results.css"
   ],
-  "/pedidos.html": ["assets/css/pages/pedidos-foundation.css", "assets/css/components/compare-proposals.css", "assets/css/components/product-orders.css"],
+  "/pedidos.html": ["assets/css/pages/pedidos-foundation.css", "assets/css/components/compare-proposals.css", "assets/css/components/product-orders.css", "assets/css/components/overlays/test-payment-dialog.css"],
   "/mensagens.html": ["assets/css/pages/messaging-foundation.css"],
   "/notificacoes.html": ["assets/css/pages/notificacoes-foundation.css"],
   "/novidades.html": ["assets/css/pages/novidades-foundation.css"],
   "/ajuda.html": ["assets/js/components/doke-lite-select.js?v=20261219-avisos-v2", "assets/css/pages/ajuda-foundation.css"],
   "/carteira.html": ["assets/css/pages/carteira-foundation.css"],
-  "/admin.html": ["assets/js/components/profile-products.js?v=20261229-revisao-v2", "assets/js/components/product-view.js?v=20261229-carrinho-v2", "assets/js/pages/admin-products.js?v=20261229-admin-linha-v1", "assets/css/components/profile-products.css", "assets/css/components/product-view.css", "assets/css/pages/admin-foundation.css"],
+  "/admin.html": ["assets/js/components/profile-products.js?v=20261229-revisao-v2", "assets/js/components/product-view.js?v=20261229-pagar-v2", "assets/js/pages/admin-products.js?v=20261229-admin-linha-v1", "assets/css/components/profile-products.css", "assets/css/components/product-view.css", "assets/css/pages/admin-foundation.css"],
   "/admin-pedidos-operacao.html": ["assets/css/pages/admin-foundation.css", "assets/css/pages/admin-order-operations.css"],
   "/comunidade.html": [
     "assets/css/pages/comunidade-foundation.css",
@@ -1099,7 +1099,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/comunidade-post-shell-foundation.css"
   ],
   "/comunidade-interna.html": ["assets/css/pages/comunidade-interna-foundation.css"],
-  "/produtos.html": ["assets/css/pages/produtos-foundation.css", "assets/css/components/cart.css", "assets/css/components/product-orders.css"],
+  "/produtos.html": ["assets/css/pages/produtos-foundation.css", "assets/css/components/cart.css", "assets/css/components/product-orders.css", "assets/css/components/overlays/test-payment-dialog.css"],
   "/perfil.html": ["assets/css/pages/profile-foundation.css"],
   "/configuracoes.html": ["assets/css/pages/configuracoes-foundation.css"],
   "/verificacao-profissional.html": ["assets/css/pages/verificacao-profissional-foundation.css"],
@@ -1129,7 +1129,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/search/results-skeleton-shape.js?v=20261228-workers-v1",
     "assets/js/pages/search-results.js?v=20261228-match-v5"
   ],
-  "/pedidos.html": ["assets/js/components/profile-products.js?v=20261229-junto-v1", "assets/js/components/product-orders.js?v=20261229-separado-v1", "assets/js/components/orders-products.js?v=20261229-abas-v1", "assets/js/components/compare-proposals.js?v=20261229-revisao-v1", "assets/js/pages/pedidos.js"],
+  "/pedidos.html": ["assets/js/components/profile-products.js?v=20261229-junto-v1", "assets/js/components/payment/test-payment-dialog.js?v=20261229-pagar-v2", "assets/js/components/product-orders.js?v=20261229-pagar-v2", "assets/js/components/orders-products.js?v=20261229-abas-v1", "assets/js/components/compare-proposals.js?v=20261229-revisao-v1", "assets/js/pages/pedidos.js"],
   "/mensagens.html": ["assets/js/components/chat-composer-tools.js?v=20261219-mais-v1", "assets/js/pages/mensagens.js?v=20261225-proposta-v1"],
   "/notificacoes.html": ["assets/js/pages/notificacoes.js"],
   "/novidades.html": ["assets/js/components/platform-news.js?v=20261219-novidades-v1", "assets/js/pages/novidades.js?v=20261219-novidades-v1"],

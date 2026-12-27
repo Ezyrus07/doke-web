@@ -248,6 +248,7 @@
   const FAILURES = {
     DOKE_CART_CHANGED: 'Os preços mudaram. Confira o total e peça de novo.',
     DOKE_CART_UNAVAILABLE: 'Um item saiu da loja ou acabou. Confira o carrinho.',
+    DOKE_DELIVERY_OUT_OF_AREA: 'A entrega é só na cidade de quem vende. Escolha retirar ou use outro endereço.',
     DOKE_ADDRESS_REQUIRED: 'Salve o endereço de entrega primeiro.',
     DOKE_ORDER_METHOD_UNAVAILABLE: 'Os itens de um vendedor não têm a mesma forma de entrega. Peça um de cada vez.',
     DOKE_ORDER_LIMIT: 'Você tem muitos pedidos abertos. Cancele algum para pedir outro.'
@@ -292,6 +293,10 @@
     const pickup = new Set();
     const names = new Map();
     let problem = '';
+    // Refaz a conta quando a forma de receber muda.
+    let recount = () => {};
+    // Um vendedor faz uma entrega só: vale o maior valor entre os itens dele.
+    const feeOf = (sold) => Math.max(0, ...sold.map((row) => row.delivery_fee_cents || 0));
 
     // Como receber de cada vendedor: só há escolha quando todos os itens dele permitem as duas formas.
     function way(seller, sold, alone) {
@@ -301,8 +306,10 @@
       // Com um vendedor só, o nome já está em cima da lista.
       box.append(node('legend', '', alone ? 'Como receber' : 'De ' + who));
       if (!delivers || (picks && chosen.has(seller))) pickup.add(seller); else pickup.delete(seller);
+      const fee = feeOf(sold);
+      const delivery = 'Entrega na cidade (' + (fee ? money(fee) : 'grátis') + ')';
       if (delivers && picks) {
-        [['delivery', 'Entrega (frete à parte)'], ['pickup', 'Retirar']].forEach(([value, label]) => {
+        [['delivery', delivery], ['pickup', 'Retirar']].forEach(([value, label]) => {
           const option = node('label', 'cart__way-option');
           const input = node('input');
           input.type = 'radio';
@@ -310,11 +317,12 @@
           input.checked = (value === 'pickup') === pickup.has(seller);
           input.addEventListener('change', () => {
             [chosen, pickup].forEach((set) => (value === 'pickup' ? set.add(seller) : set.delete(seller)));
+            recount();
           });
           option.append(input, node('span', '', label));
           box.append(option);
         });
-      } else box.append(node('p', 'cart__muted', delivers ? 'Entrega (frete à parte)' : picks ? 'Só retirada' : 'Formas de entrega diferentes: peça um item de cada vez.'));
+      } else box.append(node('p', 'cart__muted', delivers ? delivery : picks ? 'Só retirada' : 'Formas de entrega diferentes: peça um item de cada vez.'));
       return box;
     }
 
@@ -327,8 +335,7 @@
       const urls = found.length ? await signedUrls(api, found.map((item) => item.row)) : new Map();
       const total = found.reduce((sum, item) => sum
         + withDiscount(item.variant.price_cents, item.row.discount_percent) * Math.min(item.quantity, item.variant.stock), 0);
-      const amount = node('p', 'cart__total');
-      amount.append(node('span', '', 'Produtos'), node('strong', '', money(total)));
+      const amount = node('div');
       const sellers = [...new Set(found.map((item) => item.row.seller_id))];
       const unknown = sellers.filter((id) => !names.has(id));
       if (unknown.length) rows(await api.from('user_profiles').select('user_id,username').in('user_id', unknown))
@@ -346,7 +353,7 @@
       // Item fora da loja ou acima do estoque impede o pedido: o banco recusaria.
       const blocked = items.some((item) => !item.row || item.quantity > item.variant.stock);
       const finish = button('primary', 'Fazer pedido', async () => {
-        const mine = sellers.filter((id) => !pickup.has(id) && found.some((item) => item.row.seller_id === id && item.row.offers_delivery));
+        const mine = delivered();
         if (mine.length && !hasAddress) { say('Salve o endereço de entrega primeiro.'); return; }
         finish.disabled = true;
         note.hidden = true;
@@ -355,12 +362,12 @@
         const sending = root.KontratSubmitDialog?.create(container,
           { href: orders, action: 'Ver meu pedido', onAction: () => go(orders), onClose: () => go(orders) });
         sending?.pending('Enviando o pedido…', 'Não feche a página.');
-        const { error } = await api.rpc('create_product_orders', { p_expected_cents: total, p_pickup_sellers: [...pickup] });
+        const { error } = await api.rpc('create_product_orders', { p_expected_cents: total + shipping(), p_pickup_sellers: [...pickup] });
         if (!error) {
           changedCart();
           if (!sending) { go(orders); return; }
           sending.success(sellers.length > 1 ? 'Pedidos enviados! 🎉' : 'Pedido enviado! 🎉',
-            mine.length ? 'Quem vende vai informar o frete. Você recebe um aviso.' : 'Quem vende já foi avisado.');
+            'Quem vende já foi avisado.');
           return;
         }
         sending?.hide();
@@ -369,9 +376,23 @@
         await refresh();
       });
       finish.disabled = blocked;
+      const soldBy = (id) => found.filter((item) => item.row.seller_id === id).map((item) => item.row);
+      const delivered = () => sellers.filter((id) => !pickup.has(id) && soldBy(id).some((row) => row.offers_delivery));
+      const shipping = () => delivered().reduce((sum, id) => sum + feeOf(soldBy(id)), 0);
+      recount = () => {
+        const row = (label, value, name) => {
+          const line = node('p', name);
+          line.append(node('span', '', label), node('strong', '', money(value)));
+          return line;
+        };
+        const extra = shipping();
+        amount.replaceChildren(...(extra ? [row('Produtos', total, 'cart__subtotal'), row('Entrega', extra, 'cart__subtotal')] : []),
+          row(extra ? 'Total' : 'Produtos', total + extra, 'cart__total'));
+      };
       summary.replaceChildren(amount, ...sellers.map((id) => way(id, found.filter((item) => item.row.seller_id === id).map((item) => item.row), sellers.length === 1)),
         node('p', 'cart__muted', sellers.length > 1 ? 'Sai um pedido para cada vendedor. O pagamento pelo site ainda está sendo preparado.'
           : 'O pagamento pelo site ainda está sendo preparado.'), note, finish);
+      recount();
       if (blocked) summary.append(node('p', 'cart__muted', 'Ajuste os itens em vermelho para pedir.'));
       if (!list.isConnected) {
         const layout = node('div', 'cart');

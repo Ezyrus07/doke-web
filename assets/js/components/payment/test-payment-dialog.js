@@ -12,6 +12,8 @@
 
   function errorText(error) {
     var code = String(error && (error.message || error.code) || '');
+    if (code.indexOf('ORDER_OUT_OF_STOCK') >= 0) return 'O produto acabou antes do pagamento.';
+    if (code.indexOf('ORDER_CHANGED') >= 0 || code.indexOf('ORDER_NOT_PAYABLE') >= 0) return 'O pedido mudou. Feche e confira de novo.';
     if (code.indexOf('CLIENT_REQUIRED') >= 0) return 'Só o cliente deste pedido pode pagar.';
     if (code.indexOf('QUOTE_CHANGED') >= 0) return 'O valor mudou. Feche e abra o pagamento de novo.';
     if (code.indexOf('QUOTE_EXPIRED') >= 0) return 'Esta proposta venceu.';
@@ -43,7 +45,7 @@
       '<strong data-payment-dialog-done-title></strong>',
       '<span class="doke-test-payment__amount" data-payment-dialog-done-amount></span>',
       '<p class="doke-system-dialog__message" data-payment-dialog-done-detail></p>',
-      '<p class="doke-system-dialog__message">O valor fica protegido até você aprovar o serviço.</p>',
+      '<p class="doke-system-dialog__message" data-payment-dialog-held>O valor fica protegido até você aprovar o serviço.</p>',
       '</div>',
       '<p class="doke-test-payment__status" data-payment-dialog-status role="status"></p>',
       '<p class="doke-test-payment__safe" data-payment-dialog-terms><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span>O valor fica protegido até você aprovar o serviço. Ao confirmar, você aceita os termos de pagamento.</span></p>',
@@ -53,9 +55,11 @@
   }
 
   // request: { kind: 'quote' | 'charge', orderId, chargeId, provider, service, onPaid }
+  // ou, para produto: { kind: 'product', cents, provider, service, pay(method, cents), onPaid }
   function open(request) {
     if (current) current.close(true);
     var isCharge = request.kind === 'charge';
+    var isProduct = request.kind === 'product';
     var root = document.createElement('div');
     root.className = 'doke-system-dialog doke-test-payment';
     root.dataset.testPaymentDialog = '';
@@ -96,14 +100,14 @@
         find('done-detail').textContent = [request.provider && 'Para ' + request.provider, paidNow && chosen + ' de teste'].filter(Boolean).join(' · ');
       }
       find('methods').hidden = !ready;
-      find('points').hidden = !ready;
+      if (find('points')) find('points').hidden = !ready;
       find('terms').hidden = !ready;
       root.querySelectorAll('[name="test-payment-method"]').forEach(function (input) { input.disabled = next !== 'ready'; });
       status.textContent = message || (next === 'loading' ? 'Carregando...' : '');
       button.disabled = next === 'loading' || next === 'paying';
       button.setAttribute('aria-busy', String(next === 'paying'));
       button.textContent = next === 'paying' ? 'Confirmando pagamento…'
-        : next === 'paid' ? 'Voltar para a conversa'
+        : next === 'paid' ? (isProduct ? 'Voltar ao pedido' : 'Voltar para a conversa')
           : next === 'failed' ? 'Tentar novamente'
             : next === 'blocked' ? 'Fechar' : 'Confirmar pagamento';
     }
@@ -119,6 +123,13 @@
     }
 
     function load() {
+      // Produto: o valor vem do pedido já gravado, e o banco confere de novo ao pagar.
+      if (isProduct) {
+        cents = request.cents;
+        find('amount').textContent = money(cents);
+        note();
+        return Promise.resolve(render('ready'));
+      }
       var finance = window.Doke && window.Doke.financeRepository;
       var orders = window.Doke && window.Doke.services && window.Doke.services.orders;
       render('loading');
@@ -155,10 +166,10 @@
     }
 
     function pay() {
-      var finance = window.Doke.financeRepository;
+      var finance = window.Doke && window.Doke.financeRepository;
       var chosen = method();
       render('paying');
-      var command = isCharge
+      var command = isProduct ? request.pay(chosen, cents) : isCharge
         ? finance.payChargeSandbox(request.chargeId, cents, chosen)
         : finance.payQuoteSandbox(request.orderId, cents, chosen, budgetId);
       return command.then(function () {
@@ -187,6 +198,12 @@
       }
     }
 
+    // No produto não há retenção de dinheiro: a janela não promete isso.
+    if (isProduct) {
+      find('held').textContent = 'Pagamento de teste: nenhum valor foi cobrado.';
+      find('terms').querySelector('span').textContent = 'Pagamento de teste: nenhum valor é cobrado.';
+      find('points').remove();
+    }
     find('service').textContent = [request.provider, request.service].filter(Boolean).join('\n');
     root.addEventListener('click', function (event) {
       if (event.target.closest('[data-payment-dialog-close]')) close();

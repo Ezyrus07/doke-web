@@ -10,8 +10,8 @@ begin
   insert into public.products (seller_id, category_id, name, description, city, state, offers_delivery)
   values (v_seller, 'comidas', 'Bolo de pedido', 'Produto usado só neste teste.', 'Salvador', 'BA', true) returning id into v_order;
   insert into public.product_variants (product_id, price_cents, stock) values (v_order, 900, 5) returning id into v_variant;
-  update public.products set review_status = 'approved' where id = v_order;
-  v_total := 1800; v_order := null;
+  update public.products set review_status = 'approved', delivery_fee_cents = 1500 where id = v_order;
+  v_total := 3300; v_order := null;
   select u.id into v_buyer from public.users u where u.id <> v_seller and u.status = 'active'
     and not exists (select 1 from public.cart_items c where c.user_id = u.id)
     and not exists (select 1 from public.product_orders o where o.buyer_id = u.id) limit 1;
@@ -25,14 +25,21 @@ begin
   exception when raise_exception then if sqlerrm <> 'DOKE_CART_EMPTY' then raise; end if; end;
   insert into public.cart_items (variant_id, quantity) values (v_variant, 2);
   begin
-    perform public.create_product_orders(v_total - 1);
+    perform public.create_product_orders(1800);
     raise exception 'aceitou total diferente';
   exception when raise_exception then if sqlerrm <> 'DOKE_CART_CHANGED' then raise; end if; end;
   insert into public.delivery_addresses (recipient, postal_code, street, number, district, city, state)
   values ('Pessoa Teste', '41810000', 'Rua das Flores', '10', 'Pituba', 'Salvador', 'BA')
   on conflict (user_id) do update set number = excluded.number;
+  update public.delivery_addresses set city = 'Feira de Santana' where user_id = v_buyer;
+  begin
+    perform public.create_product_orders(v_total);
+    raise exception 'aceitou entrega fora da cidade';
+  exception when raise_exception then if sqlerrm <> 'DOKE_DELIVERY_OUT_OF_AREA' then raise; end if; end;
+  -- Maiúsculas e espaços não mudam a cidade.
+  update public.delivery_addresses set city = ' salvador ' where user_id = v_buyer;
   if public.create_product_orders(v_total) <> 1 then raise exception 'esperava um pedido'; end if;
-  select id into v_order from public.product_orders where status = 'awaiting_shipping' and items_cents = v_total;
+  select id into v_order from public.product_orders where status = 'awaiting_payment' and items_cents = 1800 and shipping_cents = 1500;
   if v_order is null then raise exception 'comprador não vê o pedido'; end if;
   select count(*) into n from public.cart_items; if n <> 0 then raise exception 'carrinho não esvaziou'; end if;
   select count(*) into n from public.product_order_addresses; if n <> 1 then raise exception 'comprador sem o endereço'; end if;
@@ -59,9 +66,11 @@ begin
   select count(*) into n from public.notifications
    where type = 'product_order' and user_id = v_seller and actor_id = v_buyer and created_at = now();
   if n <> 1 then raise exception 'quem vende não foi avisado'; end if;
-  perform public.set_product_order_shipping(v_order, 1500);
-  select count(*) into n from public.product_orders where id = v_order and shipping_cents = 1500 and status = 'awaiting_payment';
-  if n <> 1 then raise exception 'frete não gravou'; end if;
+  -- O valor combinado não muda depois do pedido.
+  begin
+    perform public.set_product_order_shipping(v_order, 9000);
+    raise exception 'mudou o frete combinado';
+  exception when insufficient_privilege then null; end;
   perform public.cancel_product_order(v_order);
   begin
     perform public.set_product_order_shipping(v_order, 100);

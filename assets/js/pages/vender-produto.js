@@ -92,6 +92,9 @@
     sort_order: index
   }));
 
+  // Vazio ou zero é entrega grátis.
+  const fee = (text) => (/^0*([.,]0{1,2})?$/.test(text) ? 0 : cents(text));
+
   function readData() {
     const value = (name) => form.elements.namedItem(name).value.trim();
     const delivery = form.elements.namedItem('offers_delivery').checked;
@@ -99,7 +102,8 @@
       category_id: value('category_id'), name: value('name'), description: value('description'),
       city: value('city'), state: value('state').toUpperCase(), district: value('district') || null,
       offers_pickup: form.elements.namedItem('offers_pickup').checked, offers_delivery: delivery,
-      discount_percent: Number(value('discount') || 0)
+      discount_percent: Number(value('discount') || 0),
+      delivery_fee_cents: delivery ? fee(value('delivery_fee')) : 0
     };
   }
 
@@ -165,6 +169,7 @@
     if (data.city.length < 2) return [2, 'Informe a cidade.', field('city')];
     if (!/^[A-Z]{2}$/.test(data.state)) return [2, 'Informe a UF com duas letras.', field('state')];
     if (!data.offers_pickup && !data.offers_delivery) return [2, 'Marque se o cliente retira ou se você envia.', field('offers_pickup')];
+    if (!(data.delivery_fee_cents >= 0 && data.delivery_fee_cents <= 100000)) return [2, 'A entrega vai de 0 a 1.000,00.', field('delivery_fee')];
     if (!photos().length) return [3, 'Escolha pelo menos uma foto.', picker];
     return null;
   }
@@ -252,6 +257,7 @@
       }
       form.elements.namedItem('offers_pickup').checked = row.offers_pickup;
       form.elements.namedItem('offers_delivery').checked = row.offers_delivery;
+      form.elements.namedItem('delivery_fee').value = row.delivery_fee_cents ? (row.delivery_fee_cents / 100).toFixed(2).replace('.', ',') : '';
       [...row.product_variants].sort(bySort).forEach(variantRow);
       const media = [...row.product_media].sort(bySort);
       const signed = media.length ? await api.storage.from(bucket).createSignedUrls(media.map((m) => pathOf(ownerId, m.id)), 3600) : { data: [] };

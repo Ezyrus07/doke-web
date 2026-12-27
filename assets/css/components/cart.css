@@ -15,6 +15,7 @@
 .cart__card { display: grid; gap: 8px; padding: 20px; border-radius: var(--doke-radius-card, 16px); background: var(--color-surface, #fff); }
 .cart__card h2 { margin: 0 0 4px; color: var(--color-heading); font-size: 1.05rem; }
 .cart__card p { margin: 0; overflow-wrap: anywhere; }
+.cart__subtotal { display: flex; justify-content: space-between; gap: 12px; }
 .cart__total { display: flex; justify-content: space-between; gap: 12px; color: var(--color-heading); font-size: 1.15rem; }
 .cart__form { display: grid; align-items: end; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .cart__field { min-width: 0; }

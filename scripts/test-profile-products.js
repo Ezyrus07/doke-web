@@ -100,7 +100,7 @@ function fake({ viewer, rows = [], failUpload = false, seller = true }) {
     await page.getByLabel('Descrição').fill('Bolo caseiro de chocolate.');
     await next(page);
     await page.getByLabel('Preço (R$)').fill(price);
-    await page.getByLabel('Cidade').fill('Salvador');
+    await page.getByLabel('Cidade', { exact: true }).fill('Salvador');
     await page.getByLabel('UF').fill('ba');
     await next(page);
   };

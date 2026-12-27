@@ -32,13 +32,15 @@ begin
   values ('Pessoa Teste', '41810000', 'Rua das Flores', '10', 'Pituba', 'Salvador', 'BA')
   on conflict (user_id) do update set number = excluded.number;
   if public.create_product_orders(v_total) <> 1 then raise exception 'esperava um pedido'; end if;
-  select id into v_order from public.product_orders where status = 'awaiting_shipping' and items_cents = v_total;
+  select id into v_order from public.product_orders where buyer_id = v_buyer and items_cents = v_total;
   if v_order is null then raise exception 'comprador não vê o pedido'; end if;
+  -- Pedido antigo: nasceu sem o valor da entrega.
+  reset role;
+  update public.product_orders set status = 'awaiting_shipping', shipping_cents = null where id = v_order;
+  set local role authenticated;
   select count(*) into n from public.cart_items; if n <> 0 then raise exception 'carrinho não esvaziou'; end if;
   select count(*) into n from public.product_order_addresses; if n <> 1 then raise exception 'comprador sem o endereço'; end if;
   perform set_config('request.jwt.claims', json_build_object('sub', v_seller, 'role', 'authenticated')::text, true);
-  perform public.set_product_order_shipping(v_order, 1500);
-  -- Gravar o mesmo valor de novo não repete o aviso.
   perform public.set_product_order_shipping(v_order, 1500);
   select count(*) into n from public.notifications where type = 'product_order' and user_id = v_buyer and created_at = now();
   if n <> 0 then raise exception 'quem vende enxerga o aviso de quem compra'; end if;
@@ -50,7 +52,9 @@ begin
   if n <> 1 then raise exception 'quem compra não foi avisado uma vez'; end if;
 
   perform set_config('request.jwt.claims', json_build_object('sub', v_seller, 'role', 'authenticated')::text, true);
-  perform public.set_product_order_shipping(v_order, 0);
+  reset role;
+  update public.product_orders set shipping_cents = 0 where id = v_order;
+  set local role authenticated;
   perform set_config('request.jwt.claims', json_build_object('sub', v_buyer, 'role', 'authenticated')::text, true);
   select count(*) into n from public.notifications
    where type = 'product_order' and user_id = v_buyer and created_at = now() and title = 'O frete mudou' and body like '% frete grátis%';

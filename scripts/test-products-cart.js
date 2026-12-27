@@ -146,6 +146,19 @@ function fake({ viewer, items = [], address = null, fail = false }) {
       street: 'Rua das Flores', number: '10', complement: null, district: 'Pituba', city: 'Salvador', state: 'BA' }]]);
     await tab.close();
     // Falha ao salvar: avisa e mantém o que foi digitado.
+    // Entrega com valor fixo: entra no total e no que o banco confere; retirando, sai.
+    tab = await cart({ viewer: 'outro', address, items: [['Bolo-v', 2]] });
+    await tab.evaluate(async () => { (await window.DokeSupabase.getClient().from('products').select().eq('id', 'Bolo')).data[0].delivery_fee_cents = 700; });
+    await tab.getByLabel('Retirar').check();
+    await tab.getByLabel(/Entrega na cidade/).check();
+    assert.match(await tab.locator('.cart__summary').textContent(), /Produtos.*18,00.*Entrega.*7,00.*Total.*25,00/s);
+    await tab.getByLabel('Retirar').check();
+    assert.doesNotMatch(await tab.locator('.cart__total').textContent(), /25,00/);
+    await tab.getByLabel(/Entrega na cidade/).check();
+    await tab.getByRole('button', { name: 'Fazer pedido' }).click();
+    await tab.getByRole('heading', { name: 'Pedido enviado! 🎉' }).waitFor();
+    assert.strictEqual(await tab.evaluate(() => window.log.at(-1)[2].p_expected_cents), 2500);
+    await tab.close();
     tab = await cart({ viewer: 'outro', address, items: [['Bolo-v', 1]], fail: true });
     await tab.getByRole('button', { name: 'Alterar', exact: true }).click();
     await tab.getByLabel('Número').fill('99');
@@ -214,8 +227,8 @@ function fake({ viewer, items = [], address = null, fail = false }) {
     for (const script of ['components/profile-products.js', 'components/store-card.js', 'components/cart.js', 'pages/produtos.js']) await tab.addScriptTag({ url: origin + '/assets/js/' + script });
     await tab.getByText('Só retirada').waitFor();
     await tab.getByRole('button', { name: 'Remover' }).last().click();
-    await tab.getByLabel('Entrega (frete à parte)').waitFor();
-    assert.strictEqual(await tab.getByLabel('Entrega (frete à parte)').isChecked(), true);
+    await tab.getByLabel('Entrega na cidade (grátis)').waitFor();
+    assert.strictEqual(await tab.getByLabel('Entrega na cidade (grátis)').isChecked(), true);
     await tab.close();
     // Enquanto o banco não responde, o esqueleto ocupa o lugar, sem botão nem sobra lateral.
     for (const width of [1280, 390]) {
