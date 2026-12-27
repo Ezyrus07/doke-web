@@ -1,4 +1,5 @@
-// Carrinho e endereço de entrega. Preço, estoque e o que está à venda são lidos do banco a cada abertura.
+// Carrinho, endereço de entrega e pedido. Preço, estoque e o que está à venda são lidos do banco a cada abertura;
+// ao pedir, o banco confere tudo de novo.
 (function (root) {
   'use strict';
 
@@ -179,12 +180,13 @@
     return form;
   }
 
-  function addressBox(api, viewer, saved) {
+  function addressBox(api, viewer, saved, changed) {
     const box = node('section', 'cart__card');
     const show = (address) => {
       saved = address;
       box.replaceChildren(node('h2', '', 'Endereço de entrega'));
       if (!address) { box.append(addressForm(api, viewer, null, show)); return; }
+      changed();
       const cep = address.postal_code.replace(/^(\d{5})/, '$1-');
       box.append(
         node('p', '', address.recipient),
@@ -204,13 +206,48 @@
     return box;
   }
 
+  const FAILURES = {
+    DOKE_CART_CHANGED: 'Os preços mudaram. Confira o total e peça de novo.',
+    DOKE_CART_UNAVAILABLE: 'Um item saiu da loja ou acabou. Confira o carrinho.',
+    DOKE_ADDRESS_REQUIRED: 'Salve o endereço de entrega primeiro.',
+    DOKE_ORDER_METHOD_UNAVAILABLE: 'Os itens de um vendedor não têm a mesma forma de entrega. Peça um de cada vez.',
+    DOKE_ORDER_LIMIT: 'Você tem muitos pedidos abertos. Cancele algum para pedir outro.'
+  };
+  const go = (address) => { if (root.DokeNavigate) root.DokeNavigate(address); else root.location.assign(address); };
+
   async function render(container, api) {
     const viewer = await viewerId(api);
     if (!viewer) { container.replaceChildren(empty('Entre para ver o seu carrinho', 'login.html', 'Entrar')); return; }
     const saved = rows(await api.from('delivery_addresses').select('*').eq('user_id', viewer))[0] || null;
     const list = node('ul', 'cart__list');
     const summary = node('section', 'cart__card cart__summary');
-    const address = addressBox(api, viewer, saved);
+    let hasAddress = Boolean(saved);
+    const address = addressBox(api, viewer, saved, () => { hasAddress = true; });
+    const pickup = new Set();
+    const names = new Map();
+    let problem = '';
+
+    // Como receber de cada vendedor: só há escolha quando todos os itens dele permitem as duas formas.
+    function way(seller, sold) {
+      const who = names.get(seller) ? '@' + names.get(seller) : 'o vendedor';
+      const delivers = sold.every((row) => row.offers_delivery), picks = sold.every((row) => row.offers_pickup);
+      const box = node('fieldset', 'cart__way');
+      box.append(node('legend', '', 'De ' + who));
+      if (!delivers) pickup.add(seller);
+      if (delivers && picks) {
+        [['delivery', 'Entrega (frete à parte)'], ['pickup', 'Retirar']].forEach(([value, label]) => {
+          const option = node('label', 'cart__way-option');
+          const input = node('input');
+          input.type = 'radio';
+          input.name = 'way-' + seller;
+          input.checked = (value === 'pickup') === pickup.has(seller);
+          input.addEventListener('change', () => { if (value === 'pickup') pickup.add(seller); else pickup.delete(seller); });
+          option.append(input, node('span', '', label));
+          box.append(option);
+        });
+      } else box.append(node('p', 'cart__muted', delivers ? 'Entrega (frete à parte)' : picks ? 'Só retirada' : 'Formas de entrega diferentes: peça um item de cada vez.'));
+      return box;
+    }
 
     // Mudar um item redesenha só a lista e o total; o endereço digitado continua lá.
     async function refresh() {
@@ -223,10 +260,34 @@
         + withDiscount(item.variant.price_cents, item.row.discount_percent) * Math.min(item.quantity, item.variant.stock), 0);
       const amount = node('p', 'cart__total');
       amount.append(node('span', '', 'Produtos'), node('strong', '', money(total)));
-      const finish = button('primary', 'Finalizar compra');
-      finish.disabled = true;
-      summary.replaceChildren(amount, node('p', 'cart__muted', 'O frete é informado por quem vende, depois do pedido.'), finish,
-        node('p', 'cart__muted', 'O pagamento pelo site ainda está sendo preparado.'));
+      const sellers = [...new Set(found.map((item) => item.row.seller_id))];
+      const unknown = sellers.filter((id) => !names.has(id));
+      if (unknown.length) rows(await api.from('user_profiles').select('user_id,username').in('user_id', unknown))
+        .forEach((person) => names.set(person.user_id, person.username));
+      const note = node('p', 'cart__warning');
+      note.setAttribute('role', 'alert');
+      note.textContent = problem;
+      note.hidden = !problem;
+      const say = (text) => { note.textContent = text; note.hidden = false; };
+      // Item fora da loja ou acima do estoque impede o pedido: o banco recusaria.
+      const blocked = items.some((item) => !item.row || item.quantity > item.variant.stock);
+      const finish = button('primary', 'Fazer pedido', async () => {
+        const mine = sellers.filter((id) => !pickup.has(id) && found.some((item) => item.row.seller_id === id && item.row.offers_delivery));
+        if (mine.length && !hasAddress) { say('Salve o endereço de entrega primeiro.'); return; }
+        finish.disabled = true;
+        note.hidden = true;
+        problem = '';
+        const { error } = await api.rpc('create_product_orders', { p_expected_cents: total, p_pickup_sellers: [...pickup] });
+        if (!error) { go('produtos.html?ver=pedidos'); return; }
+        console.warn('[KontratCart:order]', error);
+        problem = FAILURES[String(error.message).match(/DOKE_[A-Z_]+/)?.[0]] || 'Não foi possível fazer o pedido. Confira em "Meus pedidos" antes de tentar de novo.';
+        await refresh();
+      });
+      finish.disabled = blocked;
+      summary.replaceChildren(amount, ...sellers.map((id) => way(id, found.filter((item) => item.row.seller_id === id).map((item) => item.row))),
+        node('p', 'cart__muted', sellers.length > 1 ? 'Sai um pedido para cada vendedor. O pagamento pelo site ainda está sendo preparado.'
+          : 'O pagamento pelo site ainda está sendo preparado.'), note, finish);
+      if (blocked) summary.append(node('p', 'cart__muted', 'Ajuste os itens marcados para pedir.'));
       if (!list.isConnected) {
         const layout = node('div', 'cart');
         const side = node('div', 'cart__side');

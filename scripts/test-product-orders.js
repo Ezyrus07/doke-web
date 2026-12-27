@@ -1,0 +1,105 @@
+// Meus pedidos: comprador e vendedor veem o que é seu; frete e cancelamento passam pelo banco; erro avisa.
+const assert = require('node:assert');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const root = path.resolve(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'produtos.html'), 'utf8');
+assert.ok(html.includes('components/product-orders.js') && html.includes('produtos.html?ver=pedidos'), 'Produtos não leva aos pedidos.');
+const PAGE = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+  + html.match(/<link[^>]*stylesheet[^>]*>/g).join('') + '<body data-page="produtos"><main><section class="store" data-store><div id="box"></div></section></main>';
+
+// Banco de mentira. As regras de verdade estão em supabase/tests/119.
+function fake({ viewer, fail = false, empty = false }) {
+  const order = (id, extra) => ({ id, buyer_id: 'ana', seller_id: 'bia', method: 'delivery', status: 'awaiting_shipping',
+    items_cents: 1800, shipping_cents: null, district: 'Pituba', city: 'Salvador', state: 'BA', postal_code: '41810000', ...extra });
+  const db = { product_orders: empty ? [] : [order('o1'), order('o2', { status: 'cancelled' })],
+    product_order_items: [{ order_id: 'o1', line: 1, name: 'Bolo', variant_label: 'Único', quantity: 2 }, { order_id: 'o2', line: 1, name: 'Torta', variant_label: 'Grande', quantity: 1 }],
+    user_profiles: [{ user_id: 'ana', username: 'ana' }, { user_id: 'bia', username: 'bia' }] };
+  window.log = [];
+  window.DokeDialog = { confirm: async () => true };
+  const query = (table) => {
+    const tests = [];
+    const q = { select: () => q, order: () => q, limit: () => q,
+      in: (k, v) => { tests.push((r) => v.includes(r[k])); return q; },
+      then: (resolve) => resolve({ data: db[table].filter((r) => tests.every((t) => t(r))
+        && (table !== 'product_orders' || [r.buyer_id, r.seller_id].includes(viewer))), error: null }) };
+    return q;
+  };
+  window.api = { auth: { getSession: async () => ({ data: { session: viewer ? { user: { id: viewer } } : null } }) }, from: query,
+    rpc: async (name, args) => {
+      window.log.push([name, args]);
+      if (fail) return { error: { message: 'fora do ar' } };
+      const found = db.product_orders.find((r) => r.id === args.p_order_id);
+      if (name === 'cancel_product_order') found.status = 'cancelled';
+      else Object.assign(found, { shipping_cents: args.p_cents, status: 'awaiting_payment' });
+      return { error: null };
+    } };
+}
+
+(async () => {
+  const server = http.createServer((request, response) => {
+    const url = request.url.split('?')[0];
+    if (url === '/') { response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return response.end(PAGE); }
+    const file = path.join(root, decodeURIComponent(url));
+    if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { response.writeHead(404); return response.end(); }
+    response.writeHead(200, { 'content-type': file.endsWith('.css') ? 'text/css' : 'text/javascript' });
+    fs.createReadStream(file).pipe(response);
+  });
+  await new Promise((done) => server.listen(0, done));
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  const browser = await chromium.launch();
+  const open = async (data, width = 1280) => {
+    const tab = await browser.newPage({ viewport: { width, height: 900 } });
+    await tab.goto(origin + '/');
+    await tab.evaluate(fake, data);
+    for (const script of ['components/profile-products.js', 'components/product-orders.js']) await tab.addScriptTag({ url: origin + '/assets/js/' + script });
+    await tab.evaluate(() => window.KontratProductOrders.render(document.querySelector('#box'), window.api));
+    return tab;
+  };
+  const shots = process.env.SHOTS;
+  try {
+    for (const width of [1280, 820, 390]) {
+      let tab = await open({ viewer: 'bia' }, width);
+      // Quem só vende cai em "Vendi", com o bairro para calcular o frete.
+      assert.strictEqual(await tab.getByRole('button', { name: 'Vendi' }).getAttribute('aria-pressed'), 'true');
+      assert.match(await tab.locator('#box').textContent(), /@ana.*Informe o frete.*2× Bolo.*18,00.*Pituba, Salvador\/BA/s);
+      await tab.getByRole('button', { name: 'Informar frete' }).click();
+      await tab.getByText('Escreva o frete').waitFor();
+      await tab.getByLabel('Valor do frete').fill('12,50');
+      if (shots) await tab.screenshot({ path: shots + '/pedidos-vendi-' + width + '.png', fullPage: true });
+      await tab.getByRole('button', { name: 'Informar frete' }).click();
+      await tab.getByText('Aguardando o comprador pagar').waitFor();
+      assert.deepStrictEqual(await tab.evaluate(() => window.log), [['set_product_order_shipping', { p_order_id: 'o1', p_cents: 1250 }]]);
+      assert.match(await tab.locator('.orders-product__total').first().textContent(), /30,50/);
+      assert.strictEqual(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      await tab.close();
+
+      tab = await open({ viewer: 'ana' }, width);
+      assert.match(await tab.locator('#box').textContent(), /@bia.*Aguardando o frete.*Frete a informar/s);
+      assert.strictEqual(await tab.getByLabel('Valor do frete').count(), 0);
+      // Cancelado não tem mais o que fazer.
+      assert.strictEqual(await tab.getByRole('button', { name: 'Cancelar pedido' }).count(), 1);
+      await tab.getByRole('button', { name: 'Cancelar pedido' }).click();
+      await tab.waitForFunction(() => !document.querySelector('.orders-product__card button'));
+      assert.deepStrictEqual(await tab.evaluate(() => window.log), [['cancel_product_order', { p_order_id: 'o1' }]]);
+      await tab.close();
+    }
+    let tab = await open({ viewer: 'ana', fail: true });
+    await tab.getByRole('button', { name: 'Cancelar pedido' }).click();
+    await tab.getByText('Não foi possível.').waitFor();
+    await tab.close();
+    tab = await open({ viewer: null });
+    await tab.getByText('Entre para ver os seus pedidos').waitFor();
+    await tab.close();
+    tab = await open({ viewer: 'ana', empty: true });
+    await tab.getByText('Você ainda não pediu nada').waitFor();
+    await tab.close();
+    console.log('Product orders: PASS');
+  } finally {
+    await browser.close();
+    server.close();
+  }
+})().catch((error) => { console.error(error); process.exit(1); });

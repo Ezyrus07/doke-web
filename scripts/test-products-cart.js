@@ -20,6 +20,8 @@ function fake({ viewer, items = [], address = null, fail = false }) {
     cart_items: items.map(([variant_id, quantity]) => ({ variant_id, quantity, user_id: viewer })),
     delivery_addresses: address ? [{ user_id: viewer, ...address }] : [] };
   window.log = [];
+  window.went = [];
+  window.DokeNavigate = (address) => window.went.push(address);
   const query = (table) => {
     const tests = [];
     let write = null;
@@ -45,6 +47,7 @@ function fake({ viewer, items = [], address = null, fail = false }) {
     return q;
   };
   window.DokeSupabase = { getClient: () => ({
+    rpc: async (name, args) => { window.log.push(['rpc', name, args]); return { error: fail ? { message: 'DOKE_CART_CHANGED' } : null }; },
     auth: { getSession: async () => ({ data: { session: viewer ? { user: { id: viewer } } : null } }) },
     from: query,
     storage: { from: () => ({ createSignedUrls: async () => ({ data: [] }) }) }
@@ -106,7 +109,8 @@ function fake({ viewer, items = [], address = null, fail = false }) {
       // Pausado não entra no total; o preço já vem com o desconto.
       assert.match(await tab.locator('.cart__list').textContent(), /Bolo.*9,00.*Produto indisponível/s);
       assert.match(await tab.locator('.cart__total').textContent(), /9,00/);
-      assert.strictEqual(await tab.getByRole('button', { name: 'Finalizar compra' }).isDisabled(), true);
+      // Item fora da loja impede o pedido.
+      assert.strictEqual(await tab.getByRole('button', { name: 'Fazer pedido' }).isDisabled(), true);
       assert.strictEqual(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       if (shots) await tab.screenshot({ path: shots + '/carrinho-' + width + '.png', fullPage: true });
       await tab.getByRole('button', { name: 'Aumentar' }).click();
@@ -143,6 +147,22 @@ function fake({ viewer, items = [], address = null, fail = false }) {
     await tab.getByRole('button', { name: 'Salvar endereço' }).click();
     await tab.getByText('Não foi possível salvar o endereço').waitFor();
     assert.strictEqual(await tab.getByLabel('Número').inputValue(), '99');
+    await tab.close();
+    // Pedido: sem endereço não sai; com ele, vai com o total que a tela mostrou.
+    tab = await cart({ viewer: 'outro', items: [['Bolo-v', 2]] });
+    await tab.getByRole('button', { name: 'Fazer pedido' }).click();
+    await tab.getByText('Salve o endereço de entrega primeiro.').waitFor();
+    assert.deepStrictEqual(await tab.evaluate(() => window.log), []);
+    // Retirando, não precisa de endereço.
+    await tab.getByLabel('Retirar').check();
+    await tab.getByRole('button', { name: 'Fazer pedido' }).click();
+    await tab.waitForFunction(() => window.went.length === 1);
+    assert.deepStrictEqual(await tab.evaluate(() => [window.log, window.went]), [[['rpc', 'create_product_orders', { p_expected_cents: 1800, p_pickup_sellers: ['dono'] }]], ['produtos.html?ver=pedidos']]);
+    await tab.close();
+    tab = await cart({ viewer: 'outro', address, items: [['Bolo-v', 1]], fail: true });
+    await tab.getByRole('button', { name: 'Fazer pedido' }).click();
+    await tab.getByText('Os preços mudaram.').waitFor();
+    assert.deepStrictEqual(await tab.evaluate(() => window.went), []);
     await tab.close();
     console.log('Products cart: PASS');
   } finally {

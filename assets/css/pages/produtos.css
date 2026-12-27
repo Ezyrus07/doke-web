@@ -57,3 +57,9 @@
   .store__category-icon { width: 30px; height: 30px; }
   .store .profile-products__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; }
 }
+/* Em tela estreita a busca ganha a linha inteira; pedidos, carrinho e vender ficam embaixo. */
+@media (max-width: 520px) {
+  .store__top { flex-wrap: wrap; }
+  .store__search { flex-basis: 100%; }
+  .store__sell { margin-inline-start: auto; }
+}

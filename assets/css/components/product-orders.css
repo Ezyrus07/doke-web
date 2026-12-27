@@ -1,0 +1,15 @@
+/* Pedidos de produto: cartões brancos, sem contorno. */
+.orders-product__tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.orders-product__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; align-items: start; margin: 0; padding: 0; list-style: none; }
+.orders-product__card { display: grid; gap: 10px; min-width: 0; padding: 20px; border-radius: var(--doke-radius-card, 16px); background: var(--color-surface, #fff); }
+.orders-product__card p { margin: 0; overflow-wrap: anywhere; }
+.orders-product__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; color: var(--color-heading); }
+.orders-product__head strong { overflow-wrap: anywhere; }
+.orders-product__status, .orders-product__muted { color: var(--color-text-muted); }
+.orders-product__items { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; overflow-wrap: anywhere; }
+.orders-product__total { display: flex; justify-content: space-between; gap: 12px; color: var(--color-heading); }
+.orders-product__total strong { font-size: 1.15rem; }
+.orders-product__shipping { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.orders-product__shipping label { flex: 1 1 130px; }
+.orders-product__error { color: var(--color-danger, #b42318); }
+.orders-product__error[hidden] { display: none; }

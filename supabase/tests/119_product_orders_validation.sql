@@ -1,0 +1,82 @@
+-- Pedido de produto: total conferido no banco, um por vendedor, frete só de quem vende. Termina em rollback.
+begin;
+do $$
+declare v_seller uuid; v_buyer uuid; v_other uuid; v_variant uuid; v_total int; v_order uuid; n int;
+begin
+  select p.seller_id, v.id, round(v.price_cents * (100 - p.discount_percent) / 100.0)::int * 2
+    into v_seller, v_variant, v_total
+    from public.products p join public.product_variants v on v.product_id = p.id
+    join public.users s on s.id = p.seller_id and s.status = 'active'
+   where p.review_status = 'approved' and not p.paused and p.offers_delivery and v.stock >= 2 limit 1;
+  if v_variant is null then
+    select p.seller_id, v.id, round(v.price_cents * (100 - p.discount_percent) / 100.0)::int * 2
+      into v_seller, v_variant, v_total
+      from public.products p join public.product_variants v on v.product_id = p.id
+      join public.users s on s.id = p.seller_id and s.status = 'active' limit 1;
+    if v_variant is null then raise exception 'precisa de um produto'; end if;
+    update public.products set review_status = 'approved', paused = false, offers_delivery = true
+     where id = (select product_id from public.product_variants where id = v_variant);
+    update public.product_variants set stock = 5 where id = v_variant;
+  end if;
+  select u.id into v_buyer from public.users u where u.id <> v_seller and u.status = 'active'
+    and not exists (select 1 from public.cart_items c where c.user_id = u.id)
+    and not exists (select 1 from public.product_orders o where o.buyer_id = u.id) limit 1;
+  select u.id into v_other from public.users u where u.id not in (v_seller, v_buyer) and u.status = 'active' limit 1;
+
+  set local role authenticated;
+  perform set_config('request.jwt.claims', json_build_object('sub', v_buyer, 'role', 'authenticated')::text, true);
+  begin
+    perform public.create_product_orders(v_total);
+    raise exception 'pediu com carrinho vazio';
+  exception when raise_exception then if sqlerrm <> 'DOKE_CART_EMPTY' then raise; end if; end;
+  insert into public.cart_items (variant_id, quantity) values (v_variant, 2);
+  begin
+    perform public.create_product_orders(v_total - 1);
+    raise exception 'aceitou total diferente';
+  exception when raise_exception then if sqlerrm <> 'DOKE_CART_CHANGED' then raise; end if; end;
+  insert into public.delivery_addresses (recipient, postal_code, street, number, district, city, state)
+  values ('Pessoa Teste', '41810000', 'Rua das Flores', '10', 'Pituba', 'Salvador', 'BA')
+  on conflict (user_id) do update set number = excluded.number;
+  if public.create_product_orders(v_total) <> 1 then raise exception 'esperava um pedido'; end if;
+  select id into v_order from public.product_orders where status = 'awaiting_shipping' and items_cents = v_total;
+  if v_order is null then raise exception 'comprador não vê o pedido'; end if;
+  select count(*) into n from public.cart_items; if n <> 0 then raise exception 'carrinho não esvaziou'; end if;
+  select count(*) into n from public.product_order_addresses; if n <> 1 then raise exception 'comprador sem o endereço'; end if;
+  begin
+    perform public.set_product_order_shipping(v_order, 0);
+    raise exception 'comprador definiu o frete';
+  exception when insufficient_privilege then null; end;
+  begin
+    update public.product_orders set items_cents = 1 where id = v_order;
+    raise exception 'mudou o pedido direto';
+  exception when insufficient_privilege then null; end;
+
+  perform set_config('request.jwt.claims', json_build_object('sub', v_other, 'role', 'authenticated')::text, true);
+  select count(*) into n from public.product_orders where id = v_order; if n <> 0 then raise exception 'pedido alheio visível'; end if;
+  select count(*) into n from public.product_order_items where order_id = v_order; if n <> 0 then raise exception 'itens alheios visíveis'; end if;
+  begin
+    perform public.cancel_product_order(v_order);
+    raise exception 'cancelou pedido alheio';
+  exception when insufficient_privilege then null; end;
+
+  perform set_config('request.jwt.claims', json_build_object('sub', v_seller, 'role', 'authenticated')::text, true);
+  select count(*) into n from public.product_order_items where order_id = v_order; if n <> 1 then raise exception 'quem vende não vê os itens'; end if;
+  select count(*) into n from public.product_order_addresses where order_id = v_order; if n <> 0 then raise exception 'rua visível antes de pagar'; end if;
+  perform public.set_product_order_shipping(v_order, 1500);
+  select count(*) into n from public.product_orders where id = v_order and shipping_cents = 1500 and status = 'awaiting_payment';
+  if n <> 1 then raise exception 'frete não gravou'; end if;
+  perform public.cancel_product_order(v_order);
+  begin
+    perform public.set_product_order_shipping(v_order, 100);
+    raise exception 'frete em pedido cancelado';
+  exception when insufficient_privilege then null; end;
+
+  set local role anon;
+  begin
+    perform public.create_product_orders(1);
+    raise exception 'visitante fez pedido';
+  exception when insufficient_privilege then null; end;
+  reset role;
+  raise notice 'product orders: PASS';
+end $$;
+rollback;

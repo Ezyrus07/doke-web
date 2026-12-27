@@ -1037,7 +1037,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/comunidade-post-shell-foundation.css"
   ],
   "/comunidade-interna.html": ["assets/css/pages/comunidade-interna-foundation.css"],
-  "/produtos.html": ["assets/css/pages/produtos-foundation.css", "assets/css/components/cart.css"],
+  "/produtos.html": ["assets/css/pages/produtos-foundation.css", "assets/css/components/cart.css", "assets/css/components/product-orders.css"],
   "/perfil.html": ["assets/css/pages/profile-foundation.css"],
   "/configuracoes.html": ["assets/css/pages/configuracoes-foundation.css"],
   "/verificacao-profissional.html": ["assets/css/pages/verificacao-profissional-foundation.css"],
