@@ -386,6 +386,9 @@ body.app-shell-page .bottom-nav__item.is-active {
   }
 }
 
+/* Contador zerado não aparece. */
+body.app-shell-page .nav-link__count[hidden] { display: none; }
+
 .nav-link[hidden],
 body.app-shell-page .nav-link[hidden] {
   display: none;

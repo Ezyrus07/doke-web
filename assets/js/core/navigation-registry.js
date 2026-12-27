@@ -71,8 +71,7 @@
       sidebarClass: 'notifications',
       group: 'principal',
       badgeKey: 'notifications',
-      // No computador os avisos ficam no sino do cabeçalho.
-      surfaces: ['mobile-drawer'],
+      surfaces: ['desktop-sidebar', 'mobile-drawer'],
       activePaths: ['/notificacoes.html', '/novidades.html']
     },
     {

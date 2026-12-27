@@ -391,6 +391,13 @@ const SHARED_SIDEBAR_MARKUP = `
       </span>
       <span class="nav-link__count" data-sidebar-messages-count hidden>0</span>
     </a>
+    <a class="nav-link nav-link--notifications" href="notificacoes.html">
+      <span class="nav-link__start">
+        <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4.5a4.8 4.8 0 0 0-4.8 4.8v2.6c0 1.4-.4 2.7-1.2 3.8h12c-.8-1.1-1.2-2.4-1.2-3.8V9.3A4.8 4.8 0 0 0 12 4.5z"></path><path d="M9.5 18a2.5 2.5 0 0 0 5 0"></path></svg></span>
+        <span>Notificações</span>
+      </span>
+      <span class="nav-link__count" data-sidebar-notifications-count hidden>0</span>
+    </a>
     <a class="nav-link nav-link--communities" href="comunidade.html">
       <span class="nav-link__start">
         <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="10" r="2.5"></circle><circle cx="16" cy="9" r="2.5"></circle><path d="M3.5 18c.8-2.4 2.8-3.8 5.5-3.8S13.7 15.6 14.5 18"></path><path d="M12.5 18c.6-1.9 2.1-3.1 4.3-3.1 2 0 3.6 1.1 4.2 3.1"></path></svg></span>
