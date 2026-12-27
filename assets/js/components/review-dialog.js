@@ -172,25 +172,30 @@
 
   // Avaliação de produto: nota, comentário e até 3 fotos de como chegou. O banco confere quem pode.
   const PHOTO_BUCKET = 'product-review-media';
-  const saveProduct = async (api, orderId, productId, form) => {
+  // Envia as fotos para a pasta de quem está logado e grava com os ids; se a gravação falhar, as fotos saem.
+  const withPhotos = async (api, bucket, files, save) => {
     const userId = (await api.auth.getSession()).data?.session?.user?.id;
     const paths = [];
     const ids = [];
     try {
-      for (const file of form.files) {
+      for (const file of files) {
         const id = window.crypto.randomUUID();
         const photo = await window.DokePortfolioComposer.shrink(file);
-        const sent = await api.storage.from(PHOTO_BUCKET).upload(userId + '/' + id, photo, { contentType: photo.type });
+        const sent = await api.storage.from(bucket).upload(userId + '/' + id, photo, { contentType: photo.type });
         if (sent.error) throw sent.error;
         paths.push(userId + '/' + id);
         ids.push(id);
       }
-      const result = await api.rpc('rate_product', { p_order_id: orderId, p_product_id: productId, p_rating: form.rating, p_comment: form.comment, p_photos: ids });
+      const result = await save(ids);
       if (result.error) throw result.error;
+      return result;
     } catch (failure) {
-      if (paths.length) await api.storage.from(PHOTO_BUCKET).remove(paths);
+      if (paths.length) await api.storage.from(bucket).remove(paths);
       throw failure;
     }
+  };
+  const saveProduct = async (api, orderId, productId, form) => {
+    await withPhotos(api, PHOTO_BUCKET, form.files, (ids) => api.rpc('rate_product', { p_order_id: orderId, p_product_id: productId, p_rating: form.rating, p_comment: form.comment, p_photos: ids }));
     return true;
   };
 
@@ -224,5 +229,5 @@
     }
   });
 
-  window.DokeReview = Object.freeze({ load, ask, askProduct, starsText, serviceDidNotHappen, SKILLS });
+  window.DokeReview = Object.freeze({ load, ask, askProduct, withPhotos, starsText, serviceDidNotHappen, SKILLS });
 })();

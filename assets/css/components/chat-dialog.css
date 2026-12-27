@@ -445,3 +445,23 @@
   stroke: currentColor;
   stroke-width: 2.4;
 }
+
+/* Conversa curta: a lista rola, as próprias mensagens ficam à direita. */
+.doke-chat-dialog__thread {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  max-block-size: min(320px, calc(var(--doke-visible-height, 100dvh) - 320px));
+  min-block-size: 96px;
+  overflow-y: auto;
+}
+
+.doke-chat-dialog__thread .doke-chat-dialog__bubble {
+  justify-self: start;
+  background: #eef4fb;
+}
+
+.doke-chat-dialog__thread .doke-chat-dialog__bubble.is-mine {
+  justify-self: end;
+  background: #dbeafb;
+}

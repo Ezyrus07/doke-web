@@ -166,7 +166,7 @@ function fake({ viewer, fail = false, empty = false }) {
     // Reembolso: quem comprou escreve o motivo; quem vende vê, recusa com motivo ou reembolsa.
     {
       const tab = await open({ viewer: 'ana' }, 390);
-      for (const script of ['chat-dialog', 'submit-dialog']) await tab.addScriptTag({ url: origin + '/assets/js/components/' + script + '.js' });
+      for (const script of ['chat-dialog', 'submit-dialog', 'review-dialog']) await tab.addScriptTag({ url: origin + '/assets/js/components/' + script + '.js' });
       const show = (viewer) => tab.evaluate(fake, { viewer }).then(() => tab.evaluate((sales) => window.KontratProductOrders.render(document.querySelector('#box'), window.api, { sales }), viewer === 'bia'));
       await tab.evaluate(() => { window.stage = 'paid'; });
       await show('ana');
@@ -179,11 +179,31 @@ function fake({ viewer, fail = false, empty = false }) {
       await tab.getByLabel('Motivo').fill('Comprei por engano');
       await tab.locator('[data-dialog-confirm]').click();
       await tab.waitForFunction(() => window.log.length === 1);
-      assert.deepStrictEqual(await tab.evaluate(() => window.log[0]), ['request_product_refund', { p_order_id: 'o1', p_reason: 'Chegou quebrado ou estragado. Comprei por engano' }]);
+      assert.deepStrictEqual(await tab.evaluate(() => window.log[0]), ['request_product_refund', { p_order_id: 'o1', p_reason: 'Chegou quebrado ou estragado. Comprei por engano', p_photo: null }]);
       await tab.getByRole('heading', { name: 'Problema enviado' }).waitFor();
       assert.strictEqual(await tab.locator('dialog .doke-success-check').count(), 1);
       await tab.getByRole('link', { name: 'Entendi' }).click();
       await tab.evaluate(() => { window.asked = true; });
+      // A conversa: abre com o que já foi dito, envia e reabre; quem não pode recebe o aviso.
+      await show('ana');
+      await tab.evaluate(() => {
+        const base = window.api.rpc;
+        window.said = [{ body: 'Pode mandar outra foto?', mine: false, author_username: 'bia' }];
+        window.api.rpc = async (name, args) => {
+          if (name === 'list_product_order_messages') return window.blocked ? { data: null, error: new Error('42501') } : { data: [...window.said], error: null };
+          if (name === 'send_product_order_message') { window.said.push({ body: args.p_body, mine: true }); return { data: null, error: null }; }
+          return base(name, args);
+        };
+      });
+      await tab.getByRole('button', { name: 'Conversar' }).click();
+      await tab.getByText('Pode mandar outra foto?').waitFor();
+      await tab.getByLabel('Mensagem').fill('Mando agora');
+      await tab.locator('[data-dialog-confirm]').click();
+      await tab.locator('.doke-chat-dialog__bubble.is-mine', { hasText: 'Mando agora' }).waitFor();
+      await tab.getByRole('button', { name: 'Fechar' }).last().click();
+      await tab.evaluate(() => { window.blocked = true; });
+      await tab.getByRole('button', { name: 'Conversar' }).click();
+      await tab.getByText('Não foi possível abrir a conversa.').waitFor();
       await show('bia');
       assert.match(await tab.locator('#box').textContent(), /Informou um problema: Comprei por engano/);
       await tab.getByRole('button', { name: 'Reembolsar' }).click();

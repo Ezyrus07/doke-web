@@ -156,6 +156,16 @@
       });
       if (done) await renderProductCases();
     });
+    if (item.photo_path) add('Ver foto', 'ghost', async () => {
+      const { data, error } = await client.storage.from('product-problem-media').createSignedUrl(item.photo_path, 3600);
+      if (error) throw error;
+      root.open(data.signedUrl, '_blank', 'noopener');
+    });
+    add('Ver conversa', 'ghost', async () => {
+      const { data, error } = await client.rpc('list_product_order_messages', { p_order_id: item.order_id });
+      if (error) throw error;
+      await root.DokeChatDialog.thread({ title: 'Conversa entre os dois', messages: data.map((row) => ({ text: row.body, author: row.author_username })) });
+    });
     for (const [label, party] of [['Contatar cliente', 'buyer'], ['Contatar vendedor', 'seller']]) {
       add(label, 'ghost', async () => {
         const { data, error } = await client.rpc('open_product_support_ticket', { p_order_id: item.order_id, p_party: party });

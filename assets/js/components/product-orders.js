@@ -57,6 +57,8 @@
     return list;
   }
 
+  const PROBLEM_BUCKET = 'product-problem-media';
+
   async function read(api, viewer) {
     const orders = rows(await api.from('product_orders').select('*').order('created_at', { ascending: false }).limit(60));
     if (!orders.length) return [];
@@ -69,6 +71,10 @@
     const addresses = toDeliver.length ? rows(await api.from('product_order_addresses').select('*').in('order_id', toDeliver)) : [];
     const received = orders.filter((order) => order.buyer_id === viewer && order.received_at).map((order) => order.id);
     const reviews = received.length ? rows(await api.from('product_reviews').select('order_id,product_id,rating').in('order_id', received)) : [];
+    for (const order of orders.filter((row) => row.problem_photo)) {
+      const signed = await api.storage.from(PROBLEM_BUCKET).createSignedUrl(order.buyer_id + '/' + order.problem_photo, 3600);
+      order.photoUrl = signed.data?.signedUrl;
+    }
     return orders.map((order) => {
       const other = order.buyer_id === viewer ? order.seller_id : order.buyer_id;
       return { ...order, bought: order.buyer_id === viewer,
@@ -131,15 +137,16 @@
     else status?.success(title, message);
     return result;
   }
-  const askReason = (title, confirmText, send, done, min = 3) => root.DokeChatDialog.open({
+  const PHOTO_FIELD = '<label class="doke-upload-card doke-chat-dialog__upload" data-upload-idle="Toque para escolher"><input type="file" accept="image/jpeg,image/png,image/webp"><span>Foto do problema (opcional)</span><small data-upload-status aria-live="polite">Toque para escolher</small></label>';
+  const askReason = (title, confirmText, send, done, min = 3, photoField = '') => root.DokeChatDialog.open({
     title,
     confirmText,
-    bodyHtml: '<textarea class="doke-chat-dialog__text" rows="3" maxlength="500" aria-label="Motivo" placeholder="Escreva o motivo"></textarea>',
-    collect: (dialog) => dialog.querySelector('textarea').value.trim(),
+    bodyHtml: '<textarea class="doke-chat-dialog__text" rows="3" maxlength="500" aria-label="Motivo" placeholder="Escreva o motivo"></textarea>' + photoField,
+    collect: (dialog) => ({ reason: dialog.querySelector('textarea').value.trim(), files: Array.from(dialog.querySelector('input[type="file"]')?.files || []) }),
     errorText: (failure) => String(failure?.message).includes('REASON') ? `Escreva pelo menos ${min} letras.` : 'Não foi possível. O pedido pode ter mudado.',
-    submit: async (reason) => {
+    submit: async ({ reason, files }) => {
       if (reason.length < min) throw new Error('DOKE_REASON_REQUIRED');
-      const result = await deliver(() => send(reason), done);
+      const result = await deliver(() => send(reason, files), done);
       if (result.error) throw result.error;
       return true;
     }
@@ -150,8 +157,35 @@
   const canAskTeam = (order) => !order.team_requested_at
     && Boolean(order.refund_declined_at || Date.now() - new Date(order.refund_requested_at) >= 3 * 86400000);
 
+  // Foto e conversa do problema, para os dois lados.
+  function evidence(api, order, box) {
+    if (order.photoUrl) {
+      const link = node('a', 'doke-btn doke-btn--tonal doke-btn--sm', 'Ver foto');
+      Object.assign(link, { href: order.photoUrl, target: '_blank', rel: 'noopener' });
+      box.append(link);
+    }
+    const talk = button('tonal doke-btn--sm', 'Conversar', async () => {
+      // Depois de enviar, a conversa reabre com a mensagem nova.
+      for (let sent = true; sent;) {
+        const result = await api.rpc('list_product_order_messages', { p_order_id: order.id });
+        if (result.error) { console.warn('[KontratOrders:chat]', result.error); box.append(node('p', 'orders-product__error', 'Não foi possível abrir a conversa.')); return; }
+        sent = await root.DokeChatDialog.thread({
+          title: 'Conversa sobre o pedido', confirmText: order.status === 'paid' ? 'Enviar' : '',
+          messages: result.data.map((row) => ({ text: row.body, mine: row.mine, author: row.author_username })),
+          submit: async (text) => {
+            const answer = await api.rpc('send_product_order_message', { p_order_id: order.id, p_body: text });
+            if (answer.error) throw answer.error;
+            return true;
+          }
+        });
+      }
+    });
+    box.append(talk);
+  }
+
   // Problema em um pedido pago: quem comprou informa, quem vende reembolsa ou recusa.
   function refund(api, order, box, changed) {
+    if (order.refund_requested_at) evidence(api, order, box);
     const answer = (accept, reason) => api.rpc('answer_product_refund', { p_order_id: order.id, p_accept: accept, p_reason: reason });
     if (order.bought) {
       if (order.refund_requested_at) {
@@ -176,8 +210,9 @@
           const options = PROBLEMS.slice(order.received_at ? 1 : 0).map((label) => ({ id: label, label }));
           const picked = await root.DokeChatDialog.chooseOne({ title: 'O que aconteceu?', options });
           if (!picked) return;
-          const send = (details) => api.rpc('request_product_refund', { p_order_id: order.id, p_reason: picked === 'Outro motivo' ? details : (picked + '. ' + details).slice(0, 500) });
-          if (await askReason(picked, 'Enviar', send, ['Problema enviado', 'Quem vende já foi avisado.'], 10)) await changed();
+          const send = (details, files) => root.DokeReview.withPhotos(api, PROBLEM_BUCKET, files, ([photo]) => api.rpc('request_product_refund',
+            { p_order_id: order.id, p_reason: picked === 'Outro motivo' ? details : (picked + '. ' + details).slice(0, 500), p_photo: photo || null }));
+          if (await askReason(picked, 'Enviar', send, ['Problema enviado', 'Quem vende já foi avisado.'], 10, PHOTO_FIELD)) await changed();
         }));
       }
       return;
