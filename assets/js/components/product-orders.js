@@ -107,7 +107,7 @@
     if (!viewer) {
       const gate = node('div', 'doke-empty-state');
       const link = node('a', 'doke-btn doke-btn--primary', 'Entrar');
-      link.href = 'login.html';
+      link.href = 'auth/login.html?next=' + encodeURIComponent(root.location.pathname + root.location.search);
       gate.append(node('h3', '', 'Entre para ver os seus pedidos'), link);
       container.replaceChildren(gate);
       return;

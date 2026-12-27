@@ -164,6 +164,26 @@ function fake({ viewer, items = [], address = null, fail = false }) {
     await tab.getByText('Os preços mudaram.').waitFor();
     assert.deepStrictEqual(await tab.evaluate(() => window.went), []);
     await tab.close();
+    // Sem conta, o botão leva à tela de entrar e volta para o carrinho.
+    tab = await cart({ viewer: null });
+    assert.strictEqual(await tab.getByRole('link', { name: 'Entrar' }).getAttribute('href'), 'auth/login.html?next=' + encodeURIComponent('/produtos.html?ver=carrinho'));
+    await tab.close();
+    // Rua digitada enquanto o CEP responde não é trocada; o que veio vazio é completado.
+    tab = await cart({ viewer: 'outro', items: [['Bolo-v', 1]] });
+    await tab.getByLabel('CEP').waitFor();
+    await tab.evaluate(() => { window.Doke.services.postalCode.lookup = () => new Promise((done) => { window.answer = () => done({ street: 'Rua das Flores', neighborhood: 'Pituba', city: 'Salvador', state: 'BA' }); }); });
+    await tab.getByLabel('CEP').fill('41810000');
+    await tab.getByLabel('Rua').fill('Minha rua');
+    await tab.evaluate(() => window.answer());
+    await tab.waitForFunction(() => document.querySelector('[name="city"]').value === 'Salvador');
+    assert.strictEqual(await tab.getByLabel('Rua').inputValue(), 'Minha rua');
+    await tab.close();
+    // Sem rede na quantidade: avisa e os botões voltam.
+    tab = await cart({ viewer: 'outro', address, items: [['Bolo-v', 1]], fail: true });
+    await tab.getByRole('button', { name: 'Aumentar' }).click();
+    await tab.getByText('Não foi possível mudar.').waitFor();
+    assert.strictEqual(await tab.getByRole('button', { name: 'Aumentar' }).isDisabled(), false);
+    await tab.close();
     console.log('Products cart: PASS');
   } finally {
     await browser.close();

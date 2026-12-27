@@ -94,6 +94,9 @@
     back.scrollIntoView({ block: 'nearest' });
   }
 
+  // Cada lista cresce de 50 em 50.
+  const shown = { pending: 50, approved: 50 };
+
   async function render() {
     const list = document.querySelector('[data-admin-products]');
     const tab = document.querySelector('[data-admin-tab="products"]');
@@ -103,11 +106,14 @@
     const allowed = (await api.rpc('can_review_products')).data === true;
     if (tab) tab.hidden = !allowed;
     if (!allowed) return empty(list, 'Só o admin confere produtos.');
-    const ask = (status) => api.from('products').select(columns).eq('review_status', status).order('created_at').limit(50);
+    // Na fila, quem espera há mais tempo vem primeiro; na loja, o mais novo.
+    const ask = (status) => api.from('products').select(columns, { count: 'exact' }).eq('review_status', status)
+      .order('created_at', { ascending: status === 'pending' }).limit(shown[status]);
     const [pending, approved] = await Promise.all([ask('pending'), ask('approved')]);
     if (pending.error || approved.error) return empty(list, 'Não foi possível carregar os produtos.');
     const count = document.querySelector('[data-admin-stat="products"]');
-    if (count) { count.textContent = String(pending.data.length); count.hidden = !pending.data.length; }
+    const waiting = pending.count ?? pending.data.length;
+    if (count) { count.textContent = String(waiting); count.hidden = !waiting; }
 
     const rows = [...pending.data, ...approved.data];
     const urls = rows.length ? await signedUrls(api, rows) : new Map();
@@ -116,9 +122,11 @@
       const person = people.find((p) => p.user_id === row.seller_id);
       return card(row, person, urls, () => analyze(api, list, row, person, urls));
     });
-    if (pending.data.length) list.replaceChildren(...items(pending.data));
+    const more = (status, result) => (result.count ?? 0) > result.data.length
+      ? [button('tonal doke-btn--sm', 'Mostrar mais', () => { shown[status] += 50; return render(); })] : [];
+    if (pending.data.length) list.replaceChildren(...items(pending.data), ...more('pending', pending));
     else empty(list, 'Nenhum produto esperando.');
-    if (approved.data.length) list.append(node('h3', 'admin-panel__title', 'Na loja'), ...items(approved.data));
+    if (approved.data.length) list.append(node('h3', 'admin-panel__title', 'Na loja'), ...items(approved.data), ...more('approved', approved));
   }
 
   root.KontratAdminProducts = Object.freeze({ render });

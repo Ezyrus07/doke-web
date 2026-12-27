@@ -15,7 +15,7 @@ const ADMIN = `<!doctype html><meta charset="utf-8">
 <link rel="stylesheet" href="/assets/css/pages/admin-foundation.css">
 <body><button data-admin-tab="products" hidden>Produtos<strong data-admin-stat="products" hidden>0</strong></button><div class="admin-list" data-admin-products></div>`;
 
-function fake({ viewer, admin = false, more = false }) {
+function fake({ viewer, admin = false, more = false, queue = 0 }) {
   const row = (id, review_status, paused, extra) => ({ id, seller_id: 'dono', category_id: 'comidas', name: id,
     description: 'Feito em casa.', city: 'Salvador', state: 'BA', district: null, offers_pickup: true,
     offers_delivery: true, delivery_fee_cents: 500, review_status, paused, product_media: [],
@@ -27,10 +27,12 @@ function fake({ viewer, admin = false, more = false }) {
     user_profiles: [{ user_id: 'dono', username: 'maria' }]
   };
   if (more) db.products.push(row('Torta', 'approved', false));
+  for (let index = 0; index < queue; index += 1) db.products.push(row('Fila ' + index, 'pending', false));
   window.log = [];
   const query = (table) => {
     const tests = [];
-    const q = { select: () => q, order: () => q, limit: () => q,
+    let limit = Infinity;
+    const q = { select: () => q, order: () => q, limit: (value) => { limit = value; return q; },
       eq: (k, v) => { tests.push((r) => r[k] === v); return q; },
       in: (k, v) => { tests.push((r) => v.includes(r[k])); return q; },
       ilike: (k, v) => { window.log.push(['busca', v]); const text = v.slice(1, -1).toLowerCase(); tests.push((r) => r[k].toLowerCase().includes(text)); return q; },
@@ -40,7 +42,7 @@ function fake({ viewer, admin = false, more = false }) {
         const source = table === 'product_variants' ? db.products.flatMap((p) => p.product_variants) : db[table];
         const data = source.filter((r) => tests.every((t) => t(r)));
         if (q.patch) data.forEach((r) => Object.assign(r, q.patch));
-        resolve({ data: JSON.parse(JSON.stringify(data)), error: null });
+        resolve({ data: JSON.parse(JSON.stringify(data.slice(0, limit))), count: data.length, error: null });
       } };
     return q;
   };
@@ -212,6 +214,15 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
     await tab.getByRole('button', { name: 'Aprovar' }).click();
     await tab.getByText('mudou enquanto').waitFor();
     assert.deepStrictEqual(await tab.evaluate(() => window.log), []);
+    await tab.close();
+    // Mais de 50 esperando: o contador diz o total e o resto aparece em "Mostrar mais".
+    tab = await open('/admin.html', { viewer: 'admin', admin: true, queue: 60 }, panel);
+    await tab.getByRole('button', { name: 'Mostrar mais' }).waitFor();
+    assert.strictEqual(await tab.locator('[data-admin-stat="products"]').textContent(), '61');
+    assert.strictEqual(await tab.getByRole('button', { name: 'Analisar' }).count(), 50);
+    await tab.getByRole('button', { name: 'Mostrar mais' }).click();
+    await tab.waitForFunction(() => document.querySelectorAll('[data-admin-products] article').length > 60);
+    assert.strictEqual(await tab.getByRole('button', { name: 'Analisar' }).count(), 61);
     await tab.close();
     console.log('Products store: PASS');
   } finally {

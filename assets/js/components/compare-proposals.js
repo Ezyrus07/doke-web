@@ -17,15 +17,22 @@
     if (!viewer) return [];
     const orders = (await api.from('orders').select('id,title,professional_id').eq('client_id', viewer).eq('status', 'quoted')).data || [];
     if (orders.length < 2) return [];
-    const budgets = (await api.from('budgets').select('order_id,amount_cents,details,created_at,declined_at')
+    const budgets = (await api.from('budgets').select('order_id,amount_cents,details,created_at,declined_at,status,valid_until')
       .in('order_id', orders.map((order) => order.id)).order('created_at', { ascending: false })).data || [];
     const people = (await api.from('user_profiles').select('user_id,username').in('user_id', orders.map((order) => order.professional_id))).data || [];
-    // Só a versão mais nova de cada pedido; recusada não entra.
-    return orders.map((order) => ({
+    // O pedido continua "quoted" depois da aprovação; quem sabe é o registro da decisão.
+    const decided = await Promise.all(orders.map(async (order) => {
+      const { data, error } = await api.rpc('read_order_proposal_decision', { p_order_id: order.id });
+      if (error) throw error;
+      return Boolean(data);
+    }));
+    // Só a versão mais nova de cada pedido; recusada, vencida ou já aprovada não entra.
+    return orders.filter((order, index) => !decided[index]).map((order) => ({
       order,
       budget: budgets.find((budget) => budget.order_id === order.id),
       username: people.find((person) => person.user_id === order.professional_id)?.username
-    })).filter((item) => item.budget && !item.budget.declined_at)
+    })).filter((item) => item.budget && !item.budget.declined_at && item.budget.status === 'sent'
+      && !(item.budget.valid_until && new Date(item.budget.valid_until) <= new Date()))
       .sort((a, b) => a.budget.amount_cents - b.budget.amount_cents);
   }
 

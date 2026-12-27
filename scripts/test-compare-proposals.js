@@ -12,7 +12,7 @@ const PAGE = `<!doctype html><meta charset="utf-8"><meta name="viewport" content
 <link rel="stylesheet" href="/assets/css/pages/pedidos-foundation.css"><link rel="stylesheet" href="/assets/css/components/compare-proposals.css">
 <div class="compare-slot" data-compare-proposals hidden></div>`;
 
-function fake({ viewer, orders, budgets, fail }) {
+function fake({ viewer, orders, budgets, fail, approved = [] }) {
   window.went = [];
   window.DokeNavigate = (address) => window.went.push(address);
   const db = { orders, budgets, user_profiles: [{ user_id: 'p1', username: 'joao' }, { user_id: 'p2', username: 'maria' }] };
@@ -24,7 +24,8 @@ function fake({ viewer, orders, budgets, fail }) {
       then: (resolve, reject) => (fail ? reject(new Error('fora do ar')) : resolve({ data: db[table].filter((r) => tests.every((t) => t(r))), error: null })) };
     return q;
   };
-  window.DokeSupabase = { getClient: () => ({ auth: { getSession: async () => ({ data: { session: viewer ? { user: { id: viewer } } : null } }) }, from: query }) };
+  window.DokeSupabase = { getClient: () => ({ auth: { getSession: async () => ({ data: { session: viewer ? { user: { id: viewer } } : null } }) }, from: query,
+    rpc: async (name, args) => ({ data: approved.includes(args.p_order_id) ? { budgetId: 'x' } : null, error: null }) }) };
 }
 
 (async () => {
@@ -48,7 +49,7 @@ function fake({ viewer, orders, budgets, fail }) {
     return tab;
   };
   const order = (id, professional_id) => ({ id, title: 'Pintura ' + id, professional_id, client_id: 'eu', status: 'quoted' });
-  const budget = (order_id, amount_cents, extra) => ({ order_id, amount_cents, details: null, declined_at: null, ...extra });
+  const budget = (order_id, amount_cents, extra) => ({ order_id, amount_cents, details: null, declined_at: null, status: 'sent', valid_until: null, ...extra });
   const data = { viewer: 'eu', orders: [order('a', 'p1'), order('b', 'p2')],
     budgets: [budget('a', 30000, { details: { included: 'Duas demãos', material: 'incluso', days: 1, excluded: 'Massa' } }), budget('b', 20000)] };
   try {
@@ -70,6 +71,9 @@ function fake({ viewer, orders, budgets, fail }) {
       { ...data, orders: [order('a', 'p1')] },
       // Uma recusada não conta.
       { ...data, budgets: [budget('a', 30000), budget('b', 20000, { declined_at: '2026-01-01' })] },
+      // Aprovada (ainda sem pagar) e vencida não contam.
+      { ...data, approved: ['a'] },
+      { ...data, budgets: [budget('a', 30000), budget('b', 20000, { valid_until: '2026-01-01' })] },
       // Pedido de outra pessoa não entra.
       { ...data, viewer: 'outra' }
     ];

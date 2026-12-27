@@ -109,7 +109,7 @@
       open.href = 'produtos.html?ver=carrinho';
       open.hidden = true;
       add.addEventListener('click', async () => {
-        if (!viewer) { root.location.assign('login.html'); return; }
+        if (!viewer) { root.location.assign('auth/login.html?next=' + encodeURIComponent(root.location.pathname + root.location.search)); return; }
         const variant = selected();
         note.hidden = false;
         if (!variant?.stock) { note.textContent = 'Essa opção está esgotada.'; return; }

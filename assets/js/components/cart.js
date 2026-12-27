@@ -79,9 +79,19 @@
     stepper.setAttribute('aria-label', 'Quantidade de ' + row.name);
     const set = async (quantity) => {
       stepper.querySelectorAll('button').forEach((control) => { control.disabled = true; });
-      try { rows(await api.from('cart_items').update({ quantity }).eq('variant_id', item.variant_id)); }
-      catch (error) { console.warn('[KontratCart:quantity]', error); }
-      await changed();
+      const controls = [...stepper.querySelectorAll('button')];
+      const was = controls.map((control, index) => index === 0 ? item.quantity <= 1 : item.quantity >= max);
+      try {
+        rows(await api.from('cart_items').update({ quantity }).eq('variant_id', item.variant_id));
+        await changed();
+      } catch (error) {
+        console.warn('[KontratCart:quantity]', error);
+        controls.forEach((control, index) => { control.disabled = was[index]; });
+        info.querySelector('[role="alert"]')?.remove();
+        const failed = node('small', 'cart__warning', 'Não foi possível mudar. Tente de novo.');
+        failed.setAttribute('role', 'alert');
+        info.append(failed);
+      }
     };
     if (max) {
       const less = button('tonal doke-btn--sm', '−', () => set(Math.min(item.quantity - 1, max)));
@@ -135,7 +145,8 @@
     actions.append(save);
     form.append(error, actions);
 
-    // O CEP completa rua, bairro e cidade; o que a pessoa já escreveu fica.
+    // O CEP completa rua, bairro e cidade; o que a pessoa escreveu fica.
+    const filled = { ...saved };
     inputs.postal_code.addEventListener('input', async () => {
       const cep = inputs.postal_code.value.replace(/\D/g, '');
       const service = root.Doke?.services?.postalCode;
@@ -144,10 +155,13 @@
         const found = await service.lookup(cep);
         if (inputs.postal_code.value.replace(/\D/g, '') !== cep) return;
         [['street', found.street], ['district', found.neighborhood], ['city', found.city], ['state', found.state]]
-          .forEach(([key, value]) => { if (value) inputs[key].value = value; });
+          .forEach(([key, value]) => {
+            const current = inputs[key].value;
+            if (value && (!current || current === filled[key])) inputs[key].value = filled[key] = value;
+          });
         error.hidden = true;
-        inputs.number.focus();
-      } catch (failure) { say(failure.message); }
+        if (!form.contains(document.activeElement) || document.activeElement === inputs.postal_code) inputs.number.focus();
+      } catch (failure) { if (inputs.postal_code.value.replace(/\D/g, '') === cep) say(failure.message); }
     });
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -217,7 +231,7 @@
 
   async function render(container, api) {
     const viewer = await viewerId(api);
-    if (!viewer) { container.replaceChildren(empty('Entre para ver o seu carrinho', 'login.html', 'Entrar')); return; }
+    if (!viewer) { container.replaceChildren(empty('Entre para ver o seu carrinho', 'auth/login.html?next=' + encodeURIComponent(root.location.pathname + root.location.search), 'Entrar')); return; }
     const saved = rows(await api.from('delivery_addresses').select('*').eq('user_id', viewer))[0] || null;
     const list = node('ul', 'cart__list');
     const summary = node('section', 'cart__card cart__summary');
@@ -255,7 +269,6 @@
       if (!items.length) { container.replaceChildren(empty('Seu carrinho está vazio', 'produtos.html', 'Ver produtos')); return; }
       const found = items.filter((item) => item.row);
       const urls = found.length ? await signedUrls(api, found.map((item) => item.row)) : new Map();
-      list.replaceChildren(...items.map((item) => line(api, item, urls, refresh)));
       const total = found.reduce((sum, item) => sum
         + withDiscount(item.variant.price_cents, item.row.discount_percent) * Math.min(item.quantity, item.variant.stock), 0);
       const amount = node('p', 'cart__total');
@@ -264,6 +277,11 @@
       const unknown = sellers.filter((id) => !names.has(id));
       if (unknown.length) rows(await api.from('user_profiles').select('user_id,username').in('user_id', unknown))
         .forEach((person) => names.set(person.user_id, person.username));
+      const draw = (item) => line(api, item, urls, refresh);
+      list.replaceChildren(...sellers.flatMap((id) => [
+        node('li', 'cart__seller', names.get(id) ? '@' + names.get(id) : 'Vendedor'),
+        ...found.filter((item) => item.row.seller_id === id).map(draw)
+      ]), ...items.filter((item) => !item.row).map(draw));
       const note = node('p', 'cart__warning');
       note.setAttribute('role', 'alert');
       note.textContent = problem;
