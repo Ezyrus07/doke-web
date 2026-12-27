@@ -1,4 +1,4 @@
-// Fila de publicações denunciadas. Quem decide o que a pessoa pode ver e fazer é o banco.
+// Filas da equipe: denúncias e problemas de pedidos de produto. Quem decide o que a pessoa pode ver e fazer é o banco.
 (function (root) {
   'use strict';
   if (root.KontratAdminPublicationReports) return;
@@ -98,6 +98,75 @@
     }
   }
 
+  // Problema de produto sem acordo: aparece em Contestações, só para administrador.
+  async function renderProductCases() {
+    const list = document.querySelector('[data-admin-product-cases]');
+    if (!list) return;
+    try {
+      const client = await supabase();
+      const { data, error } = await client.rpc('list_product_refund_cases');
+      if (error?.code === '42501') return list.replaceChildren();
+      if (error) throw error;
+      list.replaceChildren(...(data.length ? [node('h3', 'admin-list-item__title', 'Pedidos de produtos'), ...data.map((item) => productCaseCard(client, item))] : []));
+    } catch {
+      empty(list, 'Não foi possível carregar os problemas de produtos.');
+    }
+  }
+
+  function productCaseCard(client, item) {
+    const card = node('article', 'admin-list-item');
+    const total = (item.total_cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    card.append(
+      node('h3', 'admin-list-item__title', item.items),
+      node('p', 'admin-list-item__copy', 'Cliente @' + item.buyer_username + ' · vendedor @' + item.seller_username + ' · ' + total + (item.received ? ' · recebido' : ' · não confirmado o recebimento')),
+      node('p', 'admin-list-item__copy', 'Relato: ' + item.reason),
+      node('p', 'admin-list-item__copy', item.declined_reason ? 'Quem vende recusou: ' + item.declined_reason : 'Quem vende não respondeu.')
+    );
+    const failed = () => root.DokeDialog?.alert?.('Não foi possível concluir. Atualize e confira.', { title: 'Problema no pedido' });
+    const decide = (accept, reason) => client.rpc('decide_product_refund_case', { p_order_id: item.order_id, p_accept: accept, p_reason: reason });
+    const actions = node('div', 'admin-list-item__actions');
+    const add = (label, style, action) => {
+      const button = node('button', 'doke-btn doke-btn--sm doke-btn--' + style, label);
+      button.type = 'button';
+      button.addEventListener('click', async () => {
+        button.disabled = true;
+        try { await action(); } catch { failed(); }
+        button.disabled = false;
+      });
+      actions.append(button);
+    };
+    add('Reembolsar', 'primary', async () => {
+      if (!await root.DokeDialog.confirm('O pedido é desfeito. É um teste: nenhum valor é movimentado.', { title: 'Reembolsar o cliente?', confirmText: 'Reembolsar' })) return;
+      const { error } = await decide(true, '');
+      if (error) throw error;
+      await renderProductCases();
+    });
+    add('Manter recusa', 'tonal', async () => {
+      const done = await root.DokeChatDialog.open({
+        title: 'Por que manter a recusa?',
+        confirmText: 'Manter recusa',
+        bodyHtml: '<textarea class="doke-chat-dialog__text" rows="3" maxlength="500" aria-label="Motivo" placeholder="Os dois lados vão ler"></textarea>',
+        collect: (dialog) => dialog.querySelector('textarea').value.trim(),
+        errorText: 'Escreva o motivo. Se já escreveu, atualize e confira.',
+        submit: async (reason) => {
+          const { error } = await decide(false, reason);
+          if (error) throw error;
+          return true;
+        }
+      });
+      if (done) await renderProductCases();
+    });
+    for (const [label, party] of [['Contatar cliente', 'buyer'], ['Contatar vendedor', 'seller']]) {
+      add(label, 'ghost', async () => {
+        const { data, error } = await client.rpc('open_product_support_ticket', { p_order_id: item.order_id, p_party: party });
+        if (error) throw error;
+        await root.KontratSupportTickets.open(data, { staff: true });
+      });
+    }
+    card.append(actions);
+    return card;
+  }
+
   // Denúncia de avaliação de produto: nota, texto e fotos bastam para decidir.
   async function ratingCard(client, report) {
     const card = node('article', 'admin-list-item');
@@ -180,7 +249,8 @@
     render();
   }
 
-  root.KontratAdminPublicationReports = Object.freeze({ render });
-  document.addEventListener('doke:route-ready', render);
-  render();
+  const renderAll = () => { render(); renderProductCases(); };
+  root.KontratAdminPublicationReports = Object.freeze({ render: renderAll });
+  document.addEventListener('doke:route-ready', renderAll);
+  renderAll();
 })(window);

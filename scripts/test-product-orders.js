@@ -23,6 +23,7 @@ function fake({ viewer, fail = false, empty = false }) {
     product_reviews: [],
     product_order_addresses: [{ order_id: 'o1', recipient: 'Ana Souza', street: 'Rua das Flores', number: '10', complement: null }] };
   if (window.stage) Object.assign(db.product_orders[0], { status: window.stage, shipping_cents: 700 });
+  if (window.declined) Object.assign(db.product_orders[0], { refund_declined_at: '2026-12-27T11:00:00Z', refund_declined_reason: 'Saiu inteiro' });
   if (window.asked) Object.assign(db.product_orders[0], { refund_requested_at: '2026-12-27T10:00:00Z', refund_reason: 'Comprei por engano' });
   window.log = [];
   window.DokeDialog = { confirm: async () => true };
@@ -186,6 +187,63 @@ function fake({ viewer, fail = false, empty = false }) {
       await tab.locator('#box h2 + ul').getByText('Reembolsado').waitFor();
       assert.deepStrictEqual(await tab.evaluate(() => window.log), [['answer_product_refund', { p_order_id: 'o1', p_accept: true, p_reason: '' }]]);
       await tab.close();
+    }
+    // Sem acordo: depois da recusa, quem comprou chama a equipe.
+    {
+      const tab = await open({ viewer: 'ana' }, 390);
+      await tab.addScriptTag({ url: origin + '/assets/js/components/chat-dialog.js' });
+      await tab.evaluate(() => { window.stage = 'paid'; window.asked = true; });
+      const show = () => tab.evaluate(fake, { viewer: 'ana' }).then(() => tab.evaluate(() => {
+        window.DokeDialog = { confirm: async () => true };
+        return window.KontratProductOrders.render(document.querySelector('#box'), window.api);
+      }));
+      await tab.evaluate(() => { window.asked = false; });
+      await show();
+      assert.strictEqual(await tab.getByRole('button', { name: 'Pedir ajuda da equipe' }).count(), 0);
+      await tab.evaluate(() => { window.declined = true; window.asked = true; });
+      await show();
+      await tab.getByRole('button', { name: 'Pedir ajuda da equipe' }).click();
+      await tab.waitForFunction(() => window.log.length === 1);
+      assert.deepStrictEqual(await tab.evaluate(() => window.log[0]), ['request_product_refund_help', { p_order_id: 'o1' }]);
+      await tab.close();
+    }
+    // Fila da equipe: decidir, contatar cada lado e não mostrar nada a quem não é administrador.
+    for (const allowed of [true, false]) {
+      const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
+      await page.goto(origin + '/');
+      await page.evaluate((isAdmin) => {
+        document.body.innerHTML = '<div data-admin-product-cases></div>';
+        window.log = [];
+        let open = true;
+        window.DokeDialog = { confirm: async () => true, alert: () => window.log.push('alerta') };
+        window.KontratSupportTickets = { open: async (id) => window.log.push(['ticket', id]) };
+        window.DokeSupabase = { getClient: () => ({ rpc: async (name, args) => {
+          if (name === 'list_product_refund_cases') return !isAdmin ? { data: null, error: { code: '42501' } } : { data: open ? [{ order_id: 'o1', buyer_username: 'ana', seller_username: 'bia', items: '1 × Bolo', total_cents: 1600, reason: 'Chegou quebrado', declined_reason: 'Saiu inteiro', received: false }] : [], error: null };
+          if (name === 'decide_product_refund_case' && !args.p_accept && !args.p_reason) return { data: null, error: new Error('DOKE_REASON_REQUIRED') };
+          window.log.push([name, args]);
+          if (name === 'decide_product_refund_case') open = false;
+          return { data: 't1', error: null };
+        } }) };
+      }, allowed);
+      for (const script of ['components/chat-dialog.js', 'pages/admin-publication-reports.js']) await page.addScriptTag({ url: origin + '/assets/js/' + script });
+      const box = page.locator('[data-admin-product-cases]');
+      if (!allowed) {
+        await page.waitForTimeout(300);
+        assert.strictEqual(await box.innerHTML(), '');
+      } else {
+        await page.getByRole('button', { name: 'Contatar vendedor' }).click();
+        await page.waitForFunction(() => window.log.length === 2);
+        await page.getByRole('button', { name: 'Manter recusa' }).click();
+        await page.locator('[data-dialog-confirm]').click();
+        await page.getByText('Escreva o motivo.').waitFor();
+        await page.getByLabel('Motivo').fill('Foto mostra inteiro');
+        await page.locator('[data-dialog-confirm]').click();
+        await page.waitForFunction(() => !document.querySelector('[data-admin-product-cases] article'));
+        assert.deepStrictEqual(await page.evaluate(() => window.log.filter((entry) => entry[0] !== 'decide_product_refund_case' || entry[1].p_reason)), [
+          ['open_product_support_ticket', { p_order_id: 'o1', p_party: 'seller' }], ['ticket', 't1'],
+          ['decide_product_refund_case', { p_order_id: 'o1', p_accept: false, p_reason: 'Foto mostra inteiro' }]]);
+      }
+      await page.close();
     }
     // Embaixo da busca: a compra mais recente ainda aberta; sem compra ou sem conta, nada.
     for (const [data, expected] of [[{ viewer: 'ana' }, true], [{ viewer: 'ana', empty: true }, false], [{ viewer: null }, false], [{ viewer: 'bia' }, false]]) {

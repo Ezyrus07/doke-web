@@ -135,15 +135,33 @@
       return true;
     }
   });
-  const refundOpen = (order) => order.status === 'paid' && Boolean(order.refund_requested_at) && !order.refund_declined_at;
+  const refundOpen = (order) => order.status === 'paid' && Boolean(order.refund_requested_at) && !order.refund_declined_at && !order.team_decided_at;
+  const teamPending = (order) => order.status === 'paid' && Boolean(order.team_requested_at) && !order.team_decided_at;
+  // A equipe entra depois da recusa, ou se quem vende não responder em 3 dias.
+  const canAskTeam = (order) => !order.team_requested_at
+    && Boolean(order.refund_declined_at || Date.now() - new Date(order.refund_requested_at) >= 3 * 86400000);
 
   // Problema em um pedido pago: quem comprou informa, quem vende reembolsa ou recusa.
   function refund(api, order, box, changed) {
     const answer = (accept, reason) => api.rpc('answer_product_refund', { p_order_id: order.id, p_accept: accept, p_reason: reason });
     if (order.bought) {
-      if (refundOpen(order)) box.append(node('p', 'orders-product__muted', 'Problema informado. Aguardando quem vende.'));
-      else if (order.refund_declined_at) box.append(node('p', 'orders-product__muted', 'Reembolso recusado: ' + order.refund_declined_reason));
-      else if (!order.received_at || Date.now() - new Date(order.received_at) < 7 * 86400000) {
+      if (order.refund_requested_at) {
+        box.append(node('p', 'orders-product__muted', order.team_decided_at ? 'A equipe manteve a recusa: ' + order.team_decision_reason
+          : teamPending(order) ? 'A equipe vai analisar.'
+            : order.refund_declined_at ? 'Reembolso recusado: ' + order.refund_declined_reason : 'Problema informado. Aguardando quem vende.'));
+        if (canAskTeam(order)) {
+          const help = button('tonal doke-btn--sm', 'Pedir ajuda da equipe', async () => {
+            if (!await root.DokeDialog.confirm('A equipe vê o seu relato e a resposta de quem vende.', { title: 'Pedir ajuda da equipe?', confirmText: 'Pedir ajuda', cancelText: 'Voltar' })) return;
+            help.disabled = true;
+            const result = await api.rpc('request_product_refund_help', { p_order_id: order.id });
+            if (!result.error) { await changed(); return; }
+            console.warn('[KontratOrders:help]', result.error);
+            help.disabled = false;
+            box.append(node('p', 'orders-product__error', 'Não foi possível. Atualize a página e confira.'));
+          });
+          box.append(help);
+        }
+      } else if (!order.received_at || Date.now() - new Date(order.received_at) < 7 * 86400000) {
         box.append(button('tonal doke-btn--sm', 'Tive um problema', async () => {
           // Quem já confirmou o recebimento não escolhe "Não recebi".
           const options = PROBLEMS.slice(order.received_at ? 1 : 0).map((label) => ({ id: label, label }));
@@ -155,6 +173,8 @@
       }
       return;
     }
+    if (teamPending(order)) box.append(node('p', 'orders-product__muted', 'O cliente pediu ajuda da equipe.'));
+    else if (order.team_decided_at) box.append(node('p', 'orders-product__muted', 'A equipe manteve a recusa.'));
     if (refundOpen(order)) {
       box.append(node('p', '', 'Informou um problema: ' + order.refund_reason), button('tonal doke-btn--sm', 'Recusar reembolso', async () => {
         if (await askReason('Por que vai recusar?', 'Recusar', (reason) => answer(false, reason))) await changed();
@@ -294,7 +314,7 @@
         list.append(...items.map((order) => card(api, order, refresh)));
         return list;
       };
-      const done = (order) => order.status === 'refunded' || (Boolean(order.received_at) && !refundOpen(order));
+      const done = (order) => order.status === 'refunded' || (Boolean(order.received_at) && !refundOpen(order) && !teamPending(order));
       const past = orders.filter(done);
       container.replaceChildren(listOf(orders.filter((order) => !done(order))),
         ...(past.length ? [node('h2', 'orders-product__history', 'Histórico de pedidos'), listOf(past)] : []));
