@@ -16,9 +16,9 @@
   />
     <script src="assets/js/core/shell-state-early.js?v=20260614-drawer-canonical-v2" defer></script>
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
-  <link rel="stylesheet" href="assets/css/pages/pedidos-foundation.css?v=20261229-carrinho-v1">
+  <link rel="stylesheet" href="assets/css/pages/pedidos-foundation.css?v=20261229-titulo-v1">
   <link rel="stylesheet" href="assets/css/components/compare-proposals.css?v=20261229-comparar-v1">
-  <link rel="stylesheet" href="assets/css/components/product-orders.css?v=20261229-vendas-v2">
+  <link rel="stylesheet" href="assets/css/components/product-orders.css?v=20261229-titulo-v1">
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20261223-conversa-v1" defer></script>
   <script src="assets/js/ui/system-dialog.js?v=20261225-entrar-v3" defer></script>
@@ -159,7 +159,7 @@
           <button class="orders-page-header__hero-profile home-mobile-hero__profile" type="button" data-mobile-home-menu-open aria-label="Abrir menu lateral">
            <span class="orders-page-header__hero-avatar doke-avatar">K</span>
            <span class="orders-page-header__hero-usercopy">
-            <span class="orders-page-header__hero-name">Pedidos</span>
+            <span class="orders-page-header__hero-name">Compras</span>
            </span>
           </button>
           <span class="orders-page-header__count" data-orders-hydration-count-ready data-orders-stat="all" hidden>0</span>
@@ -227,15 +227,20 @@
          </form>
         </div>
        </section>
-       <a class="orders-wallet" data-orders-wallet href="carteira.html" hidden>
-        <span>Dinheiro das suas vendas</span>
-        <span class="doke-btn doke-btn--tonal">Abrir carteira</span>
-       </a>
-       <section class="orders-products doke-page-section" data-orders-products aria-label="Produtos" hidden>
-        <h2>Produtos</h2>
-        <div data-orders-products-list></div>
-        <h2 class="orders-products__services">Serviços</h2>
-       </section>
+       <h1 class="orders-title" data-orders-title>Compras</h1>
+      <div class="orders-quick-filters doke-page-section" data-orders-hydration-skeleton="summary" aria-label="Carregando filtros dos pedidos">
+        <span class="doke-skeleton-line orders-quick-filters__skeleton" aria-hidden="true"></span>
+        <span class="doke-skeleton-line orders-quick-filters__skeleton" aria-hidden="true"></span>
+        <span class="doke-skeleton-line orders-quick-filters__skeleton" aria-hidden="true"></span>
+       </div>
+
+<div class="orders-quick-filters doke-page-section" data-orders-quick-filters data-orders-hydration-ready="summary" role="group" aria-label="Filtrar pedidos" hidden>
+        <button class="orders-quick-filters__chip doke-filter-chip doke-chip doke-btn is-active" type="button" data-filter="all" aria-pressed="true"><span>Todos</span></button>
+        <button class="orders-quick-filters__chip doke-filter-chip doke-chip doke-btn" type="button" data-filter="action" aria-pressed="false"><span>Aguardando você</span> <strong data-orders-quick-count></strong></button>
+        <button class="orders-quick-filters__chip doke-filter-chip doke-chip doke-btn" type="button" data-filter="completed" aria-pressed="false"><span>Concluídos</span></button>
+        <button class="orders-quick-filters__chip doke-filter-chip doke-chip doke-btn" type="button" data-filter="cancelled" aria-pressed="false" hidden><span>Cancelados</span></button>
+       </div>
+
        <div class="compare-slot" data-compare-proposals hidden></div>
 
                <div class="doke-selection-bar" id="orders-selection-bar" data-orders-selection-bar role="region" aria-label="Pedidos selecionados" hidden>
@@ -250,19 +255,15 @@
          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
        </div>
-      <div class="orders-quick-filters doke-page-section" data-orders-hydration-skeleton="summary" aria-label="Carregando filtros dos pedidos">
-        <span class="doke-skeleton-line orders-quick-filters__skeleton" aria-hidden="true"></span>
-        <span class="doke-skeleton-line orders-quick-filters__skeleton" aria-hidden="true"></span>
-        <span class="doke-skeleton-line orders-quick-filters__skeleton" aria-hidden="true"></span>
-       </div>
-
-<div class="orders-quick-filters doke-page-section" data-orders-quick-filters data-orders-hydration-ready="summary" role="group" aria-label="Filtrar pedidos" hidden>
-        <button class="orders-quick-filters__chip doke-filter-chip doke-chip doke-btn is-active" type="button" data-filter="all" aria-pressed="true"><span>Todos</span></button>
-        <button class="orders-quick-filters__chip doke-filter-chip doke-chip doke-btn" type="button" data-filter="action" aria-pressed="false"><span>Aguardando você</span> <strong data-orders-quick-count></strong></button>
-        <button class="orders-quick-filters__chip doke-filter-chip doke-chip doke-btn" type="button" data-filter="completed" aria-pressed="false"><span>Concluídos</span></button>
-        <button class="orders-quick-filters__chip doke-filter-chip doke-chip doke-btn" type="button" data-filter="cancelled" aria-pressed="false" hidden><span>Cancelados</span></button>
-       </div>
-
+       <a class="orders-wallet" data-orders-wallet href="carteira.html" hidden>
+        <span>Dinheiro das suas vendas</span>
+        <span class="doke-btn doke-btn--tonal">Abrir carteira</span>
+       </a>
+       <section class="orders-products doke-page-section" data-orders-products aria-label="Produtos" hidden>
+        <h2>Produtos</h2>
+        <div data-orders-products-list></div>
+        <h2 class="orders-products__services">Serviços</h2>
+       </section>
        <section class="orders-card-skeleton-grid doke-page-section" data-orders-hydration-skeleton="list" aria-label="Carregando pedidos">
         <article class="orders-card-skeleton doke-order-card" aria-hidden="true">
          <div class="orders-card-skeleton__top">
@@ -403,7 +404,7 @@
     </main>
     <nav class="bottom-nav" aria-label="Navegação principal mobile">
      <a class="bottom-nav__item bottom-nav__item--home" href="inicio.html"><span class="bottom-nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5.5 9.5V20h13V9.5"></path></svg></span><span>Início</span></a>
-     <a class="bottom-nav__item bottom-nav__item--orders is-active" href="pedidos.html" aria-current="page"><span class="bottom-nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 5.5h10"></path><path d="M7 9.5h10"></path><path d="M7 13.5h6"></path><path d="M5 4h14v16H5z"></path></svg></span><span>Pedidos</span></a>
+     <a class="bottom-nav__item bottom-nav__item--orders is-active" href="pedidos.html" aria-current="page"><span class="bottom-nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 5.5h10"></path><path d="M7 9.5h10"></path><path d="M7 13.5h6"></path><path d="M5 4h14v16H5z"></path></svg></span><span>Compras</span></a>
      <a class="bottom-nav__item bottom-nav__item--messages" href="mensagens.html"><span class="bottom-nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16v10H8l-4 4V6z"></path><path d="M8 10h8"></path><path d="M8 13h5"></path></svg></span><span>Mensagens</span></a>
      <a class="bottom-nav__item bottom-nav__item--communities" href="comunidade.html"><span class="bottom-nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="10" r="2.5"></circle><circle cx="16" cy="9" r="2.5"></circle><path d="M3.5 18c.8-2.4 2.8-3.8 5.5-3.8S13.7 15.6 14.5 18"></path><path d="M12.5 18c.6-1.9 2.1-3.1 4.3-3.1 2 0 3.6 1.1 4.2 3.1"></path></svg></span><span>Comun.</span></a>
      <a class="bottom-nav__item bottom-nav__item--profile" href="meu-perfil.html"><span class="bottom-nav__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 19c1.2-3.2 3.7-4.8 7-4.8s5.8 1.6 7 4.8"></path></svg></span><span>Perfil</span></a>
@@ -417,9 +418,9 @@
   <script src="assets/js/core/feature-flags.js?v=20260501-stage32-runtime-flags" defer></script>
   <script src="assets/js/core/rollout-guard.js?v=20260501-stage32-runtime-flags" defer></script>
 
-  <script src="assets/js/core/navigation-registry.js?v=20261229-avisos-menu-v1" defer></script>
+  <script src="assets/js/core/navigation-registry.js?v=20261229-titulo-v1" defer></script>
   <script src="assets/js/core/navigation-lifecycle.js?v=20261228-inicio-v1" defer></script>
-  <script src="assets/js/core/app.js?v=20261229-avisos-menu-v1" defer></script>
+  <script src="assets/js/core/app.js?v=20261229-titulo-v1" defer></script>
   <script src="assets/js/components/support-tickets.js?v=20261219-aviso-v1" defer></script>
   <script src="assets/js/components/operational-event-toast.js?v=20261229-aviso-venda-v1" defer></script>
   <script src="assets/js/core/page-hydration.js?v=20261228-inicio-v1" defer></script>
@@ -448,7 +449,7 @@
   <script src="assets/js/pages/pedidos.js?v=20261229-vendas-v2" defer></script>
   <script defer src="assets/js/components/profile-products.js?v=20261229-junto-v1"></script>
   <script defer src="assets/js/components/product-orders.js?v=20261229-vendas-v2"></script>
-  <script defer src="assets/js/components/orders-products.js?v=20261229-vendas-v2"></script>
+  <script defer src="assets/js/components/orders-products.js?v=20261229-titulo-v1"></script>
   <script defer src="assets/js/components/compare-proposals.js?v=20261229-revisao-v1"></script>
  <script src="assets/js/pages/pedidos/orders-data.js?v=20261217-tres-visuais-v1" defer></script>
 <script src="assets/js/pages/pedidos/orders-intelligence.js?v=20261217-tres-visuais-v1" defer></script>

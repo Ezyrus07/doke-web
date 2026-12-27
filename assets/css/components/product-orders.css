@@ -52,6 +52,9 @@
 .orders-products[hidden], .orders-wallet[hidden] { display: none; }
 .orders-wallet { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; padding: 16px 18px; border-radius: var(--k-radius-card, 16px); background: var(--color-surface, #fff); color: var(--color-heading); font-weight: 700; text-decoration: none; }
 @media (max-width: 760px) { .orders-products { padding-inline: 16px; } .orders-wallet { margin-inline: 16px; } }
+.orders-title { margin: 0 0 14px; font-size: 1.5rem; color: var(--color-heading); }
+/* No celular o título já está no cabeçalho. */
+@media (max-width: 760px) { .orders-title { display: none; } }
 .orders-products h2 { margin: 0; font-size: 1.1rem; color: var(--color-heading); }
 .orders-products__services { display: none; }
 .orders-page:has(.orders-list .order-card) .orders-products__services { display: block; margin-top: 8px; }

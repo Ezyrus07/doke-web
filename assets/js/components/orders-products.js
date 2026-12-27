@@ -17,6 +17,8 @@
     document.title = 'Kontrat | ' + title;
     const name = page.querySelector('.orders-page-header__hero-name');
     if (name) name.textContent = title;
+    const heading = page.querySelector('[data-orders-title]');
+    if (heading) heading.textContent = sales ? 'Vendas' : 'Compras';
     // Os filtros da página valem também para os produtos.
     const state = root.DokeOrders?.state;
     if (state && !watching) {
