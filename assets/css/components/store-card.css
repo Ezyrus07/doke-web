@@ -1,11 +1,11 @@
 /* Cartão de produto à venda: loja e início. */
-.store-card { overflow-wrap: anywhere; }
-.store-card .profile-products__link { gap: 2px; line-height: 1.35; height: 100%; align-content: start; }
-.store-card .profile-products__link > :not(.store-card__media) { margin-inline: 2px; }
+.store-card { overflow: hidden; overflow-wrap: anywhere; border-radius: var(--doke-radius-card, 16px); background: var(--color-surface, #fff); }
+.store-card .profile-products__link { gap: 2px; line-height: 1.35; height: 100%; align-content: start; padding-bottom: 12px; }
+.store-card .profile-products__link > :not(.store-card__media) { margin-inline: 12px; }
 .store-card .profile-products__link > span:not(.store-card__media) { margin-top: 5px; font-size: 1.1rem; }
 .store-card strong { color: var(--color-heading); font-size: .88rem; font-weight: 600; }
 .store-card small:not(.store-card__tag) { color: var(--color-text-muted); font-size: .76rem; }
-.store-card__media { position: relative; display: block; overflow: hidden; border-radius: 18px; aspect-ratio: 1; background: var(--color-surface, #fff); }
+.store-card__media { position: relative; display: block; overflow: hidden; aspect-ratio: 1; background: var(--color-surface-soft, #eef4fa); }
 .store-card__media > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .store-card__tag { position: absolute; left: 10px; bottom: 10px; padding: 4px 11px; border-radius: 999px; background: var(--color-surface, #fff); color: var(--color-heading); font-size: .75rem; font-weight: 700; }
 @media (max-width: 760px) {
