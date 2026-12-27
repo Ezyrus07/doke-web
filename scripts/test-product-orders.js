@@ -115,7 +115,7 @@ function fake({ viewer, fail = false, empty = false }) {
       await tab.getByRole('button', { name: 'Voltar ao pedido' }).click();
       assert.deepStrictEqual(await tab.evaluate(() => window.log), [['pay_product_order_test', { p_order_id: 'o1', p_expected_cents: 2500, p_method: 'pix' }]]);
       assert.match(await tab.locator('.orders-product__card').first().textContent(), /Pago.*Entrega.*25,00/s);
-      assert.deepStrictEqual(await tab.locator('.orders-product__card').first().locator('button').allTextContents(), ['Recebi o produto', 'Pedir reembolso']);
+      assert.deepStrictEqual(await tab.locator('.orders-product__card').first().locator('button').allTextContents(), ['Recebi o produto', 'Tive um problema']);
       await tab.evaluate(() => { window.stage = 'paid'; });
       await tab.evaluate(fake, { viewer: 'bia' });
       await tab.evaluate(() => window.KontratProductOrders.render(document.querySelector('#box'), window.api, { sales: true }));
@@ -155,7 +155,7 @@ function fake({ viewer, fail = false, empty = false }) {
       assert.strictEqual(log[1][1].p_photos.length, 1);
       assert.match((await tab.evaluate(() => window.sent))[0], /^ana\//);
       assert.match(await first.textContent(), /^Recebido/);
-      assert.deepStrictEqual(await first.locator('button').allTextContents(), ['Pedir reembolso']);
+      assert.deepStrictEqual(await first.locator('button').allTextContents(), ['Tive um problema']);
       // Recebido desce para o histórico e dá para comprar de novo.
       assert.strictEqual(await tab.locator('#box h2 + ul .orders-product__card').count(), 1);
       const done = tab.locator('#box h2 + ul .orders-product__card');
@@ -169,14 +169,19 @@ function fake({ viewer, fail = false, empty = false }) {
       const show = (viewer) => tab.evaluate(fake, { viewer }).then(() => tab.evaluate((sales) => window.KontratProductOrders.render(document.querySelector('#box'), window.api, { sales }), viewer === 'bia'));
       await tab.evaluate(() => { window.stage = 'paid'; });
       await show('ana');
-      await tab.getByRole('button', { name: 'Pedir reembolso' }).click();
+      await tab.getByRole('button', { name: 'Tive um problema' }).click();
+      await tab.getByRole('button', { name: 'Chegou quebrado ou estragado' }).click();
+      await tab.getByLabel('Motivo').fill('curto');
+      await tab.locator('[data-dialog-confirm]').click();
+      await tab.getByText('Escreva pelo menos 10 letras.').waitFor();
+      assert.deepStrictEqual(await tab.evaluate(() => window.log), []);
       await tab.getByLabel('Motivo').fill('Comprei por engano');
       await tab.locator('[data-dialog-confirm]').click();
       await tab.waitForFunction(() => window.log.length === 1);
-      assert.deepStrictEqual(await tab.evaluate(() => window.log[0]), ['request_product_refund', { p_order_id: 'o1', p_reason: 'Comprei por engano' }]);
+      assert.deepStrictEqual(await tab.evaluate(() => window.log[0]), ['request_product_refund', { p_order_id: 'o1', p_reason: 'Chegou quebrado ou estragado. Comprei por engano' }]);
       await tab.evaluate(() => { window.asked = true; });
       await show('bia');
-      assert.match(await tab.locator('#box').textContent(), /Pediu reembolso: Comprei por engano/);
+      assert.match(await tab.locator('#box').textContent(), /Informou um problema: Comprei por engano/);
       await tab.getByRole('button', { name: 'Reembolsar' }).click();
       await tab.locator('#box h2 + ul').getByText('Reembolsado').waitFor();
       assert.deepStrictEqual(await tab.evaluate(() => window.log), [['answer_product_refund', { p_order_id: 'o1', p_accept: true, p_reason: '' }]]);

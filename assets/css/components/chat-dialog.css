@@ -299,6 +299,12 @@
 /* O contrato de janelas fixa a altura dos campos em --doke-modal-visual-control-h; o campo de texto pede a dele. */
 .doke-chat-dialog .doke-chat-dialog__text {
   --doke-modal-visual-control-h: 110px;
+  /* Sobre a janela branca, o campo de texto é identificado pela cor de fundo, também com o cursor nele. */
+  --doke-modal-visual-soft: #eef4fb;
+  --doke-modal-visual-field-focus: #eef4fb;
+  --doke-white-control-shadow: none;
+  --doke-white-control-shadow-focus: none;
+  margin-block-start: 4px;
   min-block-size: 110px;
   inline-size: 100%;
   box-sizing: border-box;
@@ -326,6 +332,8 @@
 .doke-chat-dialog__list {
   display: grid;
   gap: 8px;
+  /* Folga para o destaque da opção focada não ser cortado pela rolagem. */
+  padding-block: 4px;
   max-block-size: min(480px, calc(var(--doke-visible-height, 100dvh) - 180px));
   overflow: auto;
 }

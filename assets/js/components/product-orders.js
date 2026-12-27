@@ -121,13 +121,15 @@
   }
 
   // Janela com um motivo escrito; se o banco recusar, o texto continua lá.
-  const askReason = (title, confirmText, send) => root.DokeChatDialog.open({
+  const PROBLEMS = ['Não recebi o produto', 'Chegou quebrado ou estragado', 'Veio diferente do anunciado', 'Faltou item do pedido', 'Me arrependi da compra', 'Outro motivo'];
+  const askReason = (title, confirmText, send, min = 3) => root.DokeChatDialog.open({
     title,
     confirmText,
     bodyHtml: '<textarea class="doke-chat-dialog__text" rows="3" maxlength="500" aria-label="Motivo" placeholder="Escreva o motivo"></textarea>',
     collect: (dialog) => dialog.querySelector('textarea').value.trim(),
-    errorText: (failure) => String(failure?.message).includes('REASON') ? 'Escreva o motivo com pelo menos 3 letras.' : 'Não foi possível. O pedido pode ter mudado.',
+    errorText: (failure) => String(failure?.message).includes('REASON') ? `Escreva pelo menos ${min} letras.` : 'Não foi possível. O pedido pode ter mudado.',
     submit: async (reason) => {
+      if (reason.length < min) throw new Error('DOKE_REASON_REQUIRED');
       const result = await send(reason);
       if (result.error) throw result.error;
       return true;
@@ -135,21 +137,26 @@
   });
   const refundOpen = (order) => order.status === 'paid' && Boolean(order.refund_requested_at) && !order.refund_declined_at;
 
-  // Reembolso de um pedido pago: quem comprou pede, quem vende responde.
+  // Problema em um pedido pago: quem comprou informa, quem vende reembolsa ou recusa.
   function refund(api, order, box, changed) {
     const answer = (accept, reason) => api.rpc('answer_product_refund', { p_order_id: order.id, p_accept: accept, p_reason: reason });
     if (order.bought) {
-      if (refundOpen(order)) box.append(node('p', 'orders-product__muted', 'Reembolso pedido. Aguardando quem vende.'));
+      if (refundOpen(order)) box.append(node('p', 'orders-product__muted', 'Problema informado. Aguardando quem vende.'));
       else if (order.refund_declined_at) box.append(node('p', 'orders-product__muted', 'Reembolso recusado: ' + order.refund_declined_reason));
       else if (!order.received_at || Date.now() - new Date(order.received_at) < 7 * 86400000) {
-        box.append(button('tonal doke-btn--sm', 'Pedir reembolso', async () => {
-          if (await askReason('Por que quer o reembolso?', 'Pedir reembolso', (reason) => api.rpc('request_product_refund', { p_order_id: order.id, p_reason: reason }))) await changed();
+        box.append(button('tonal doke-btn--sm', 'Tive um problema', async () => {
+          // Quem já confirmou o recebimento não escolhe "Não recebi".
+          const options = PROBLEMS.slice(order.received_at ? 1 : 0).map((label) => ({ id: label, label }));
+          const picked = await root.DokeChatDialog.chooseOne({ title: 'O que aconteceu?', options });
+          if (!picked) return;
+          const send = (details) => api.rpc('request_product_refund', { p_order_id: order.id, p_reason: picked === 'Outro motivo' ? details : (picked + '. ' + details).slice(0, 500) });
+          if (await askReason(picked, 'Enviar', send, 10)) await changed();
         }));
       }
       return;
     }
     if (refundOpen(order)) {
-      box.append(node('p', '', 'Pediu reembolso: ' + order.refund_reason), button('tonal doke-btn--sm', 'Recusar', async () => {
+      box.append(node('p', '', 'Informou um problema: ' + order.refund_reason), button('tonal doke-btn--sm', 'Recusar reembolso', async () => {
         if (await askReason('Por que vai recusar?', 'Recusar', (reason) => answer(false, reason))) await changed();
       }));
     }
