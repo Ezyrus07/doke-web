@@ -41,7 +41,7 @@
       group.setAttribute('aria-label', 'Opções');
       const choose = (variant, button) => {
         price.textContent = money(variant.price_cents);
-        stock.textContent = variant.stock === 0 ? 'Esgotado' : variant.stock === 1 ? '1 disponível' : variant.stock + ' disponíveis';
+        stock.textContent = variant.stock === 0 ? 'Esgotado' : variant.stock === 1 ? 'Última unidade' : variant.stock + ' disponíveis';
         group.querySelectorAll('button').forEach((other) => {
           other.setAttribute('aria-pressed', String(other === button));
           other.classList.toggle('is-active', other === button);
@@ -58,6 +58,63 @@
       return group;
     }
 
+    function icon(paths) {
+      const box = node('span', 'product-view__icon');
+      box.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + paths + '</svg>';
+      return box;
+    }
+
+    // Quem vende: foto, @ e o caminho para o perfil, numa linha só.
+    function sellerRow(id, person) {
+      const username = person?.username;
+      const row = node('a', 'product-view__seller');
+      row.href = 'perfil.html?id=' + encodeURIComponent(id);
+      const avatar = node(person?.avatar_url ? 'img' : 'span', 'product-view__avatar', person?.avatar_url ? '' : String(username || 'K').charAt(0).toUpperCase());
+      if (person?.avatar_url) { avatar.src = person.avatar_url; avatar.alt = ''; }
+      const name = node('span', 'product-view__seller-name');
+      name.append(node('small', '', 'Vendido por'), node('strong', '', username ? '@' + username : 'Ver quem vende'));
+      row.append(avatar, name, node('span', 'product-view__seller-link', 'Ver perfil'));
+      return row;
+    }
+
+    // Retirada e envio juntos.
+    function waysBox(row) {
+      const box = node('ul', 'product-view__ways');
+      const way = (paths, title, text) => {
+        const item = node('li');
+        const copy = node('span');
+        copy.append(node('strong', '', title), node('small', '', text));
+        item.append(icon(paths), copy);
+        box.append(item);
+      };
+      if (row.offers_pickup) {
+        way('<path d="M12 21s7-6.2 7-11.500a7 7 0 1 0-14 0C5 14.800 12 21 12 21z"></path><circle cx="12" cy="9.500" r="2.500"></circle>',
+          'Retirada', [row.district, row.city + ', ' + row.state].filter(Boolean).join(', '));
+      }
+      if (row.offers_delivery) {
+        way('<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"></path><circle cx="7" cy="17.500" r="1.800"></circle><circle cx="17" cy="17.500" r="1.800"></circle>',
+          'Envio', 'Frete informado após o pedido');
+      }
+      return box;
+    }
+
+    // Primeiro os da mesma categoria; faltando, completa com os mais novos. Sem nenhum, não aparece.
+    async function related(api, row) {
+      const store = root.KontratStoreCard;
+      if (!store) return;
+      const ask = async (query) => ((await query.order('created_at', { ascending: false }).limit(9)).data || []).filter((other) => other.id !== row.id);
+      const same = await ask(store.onSale(api).eq('category_id', row.category_id));
+      const rest = same.length < 4 ? (await ask(store.onSale(api))).filter((other) => !same.some((item) => item.id === other.id)) : [];
+      const items = [...same, ...rest].slice(0, 8);
+      if (!items.length) return;
+      const urls = await signedUrls(api, items);
+      const section = node('section', 'product-view__related');
+      const list = node('div', 'profile-products__list');
+      list.append(...items.map((item) => store.create(item, urls)));
+      section.append(node('h2', 'store__heading', same.length ? 'Produtos parecidos' : 'Outros produtos'), list);
+      view.append(section);
+    }
+
     async function start() {
       const api = root.DokeSupabase?.getClient();
       const id = new URLSearchParams(root.location.search).get('id');
@@ -68,8 +125,7 @@
 
       const urls = await signedUrls(api, [row]);
       const viewer = (await api.auth.getSession()).data?.session?.user?.id;
-      const people = await api.from('user_profiles').select('user_id,username').in('user_id', [row.seller_id]);
-      const username = people.data?.[0]?.username;
+      const people = await api.from('user_profiles').select('user_id,username,avatar_url').in('user_id', [row.seller_id]);
 
       const gallery = node('div', 'product-view__gallery');
       const images = [...row.product_media].sort(bySort).map((m) => urls.get(pathOf(row.seller_id, m.id))).filter(Boolean);
@@ -82,33 +138,35 @@
 
       const info = node('div', 'product-view__info');
       const price = node('span', 'product-view__price');
-      const stock = node('p');
+      const stock = node('p', 'product-view__stock');
       const group = options(row, price, stock);
-      const seller = node('a', '', username ? '@' + username : 'Ver quem vende');
-      seller.href = 'perfil.html?id=' + encodeURIComponent(row.seller_id);
-      const by = node('p', '', 'Vendido por ');
-      by.append(seller);
-      const ways = [row.offers_pickup && 'Retirada em ' + [row.district, row.city + ', ' + row.state].filter(Boolean).join(', '),
-        row.offers_delivery && 'Envio: frete informado após o pedido'].filter(Boolean);
-      info.append(node('h1', '', row.name), price, group, stock, by, ...ways.map((way) => node('p', '', way)),
-        node('p', 'product-view__description', row.description));
+      info.append(node('h1', '', row.name), price, stock, group);
 
       if (viewer === row.seller_id) {
         const edit = node('a', 'doke-btn doke-btn--tonal', 'Editar produto');
         edit.href = 'vender-produto.html?produto=' + row.id;
-        if (row.review_status !== 'approved') info.append(node('p', '', 'Só você e a equipe veem este produto até ele ser aprovado.'));
         info.append(edit);
+        if (row.review_status !== 'approved') info.append(node('p', '', 'Só você e a equipe veem este produto até ele ser aprovado.'));
       } else {
         const buy = node('button', 'doke-btn doke-btn--primary', 'Comprar');
         buy.type = 'button';
         buy.disabled = true;
         info.append(buy, node('p', '', 'A compra pelo site ainda está sendo preparada.'));
       }
+      info.append(sellerRow(row.seller_id, people.data?.[0]), waysBox(row));
 
       const layout = node('div', 'product-view');
       layout.append(gallery, info);
-      view.replaceChildren(layout);
+      const about = node('section', 'product-view__about');
+      about.append(node('h2', '', 'Descrição'), node('p', 'product-view__description', row.description));
+      const crumbs = node('nav', 'product-view__crumbs');
+      crumbs.setAttribute('aria-label', 'Você está em');
+      const back = node('a', '', 'Produtos');
+      back.href = 'produtos.html';
+      crumbs.append(back, node('span', '', '›'), node('span', '', row.name));
+      view.replaceChildren(crumbs, layout, about);
       document.title = 'Kontrat | ' + row.name;
+      related(api, row).catch((error) => console.warn('[KontratProduct:related]', error));
     }
 
     start().catch((error) => {

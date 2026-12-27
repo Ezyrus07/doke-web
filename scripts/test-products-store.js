@@ -15,7 +15,7 @@ const ADMIN = `<!doctype html><meta charset="utf-8">
 <link rel="stylesheet" href="/assets/css/pages/admin-foundation.css">
 <body><button data-admin-tab="products" hidden>Produtos</button><div class="admin-list" data-admin-products></div>`;
 
-function fake({ viewer, admin = false }) {
+function fake({ viewer, admin = false, more = false }) {
   const row = (id, review_status, paused, extra) => ({ id, seller_id: 'dono', category_id: 'comidas', name: id,
     description: 'Feito em casa.', city: 'Salvador', state: 'BA', district: null, offers_pickup: true,
     offers_delivery: true, delivery_fee_cents: 500, review_status, paused, product_media: [],
@@ -26,6 +26,7 @@ function fake({ viewer, admin = false }) {
     product_categories: [{ id: 'comidas', name: 'Comidas e doces' }],
     user_profiles: [{ user_id: 'dono', username: 'maria' }]
   };
+  if (more) db.products.push(row('Torta', 'approved', false));
   window.log = [];
   const query = (table) => {
     const tests = [];
@@ -102,17 +103,27 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
 
     // Página do produto: começa na opção com estoque; comprar fica desativado e explicado.
     for (const width of [1280, 390]) {
-      tab = await open('/produto.html?id=Bolo', { viewer: 'outro' }, ['components/profile-products.js', 'pages/produto.js'], width);
+      tab = await open('/produto.html?id=Bolo', { viewer: 'outro', more: true }, ['components/profile-products.js', 'components/store-card.js', 'pages/produto.js'], width);
       await tab.locator('.product-view').waitFor();
+      // Relacionados: só o que está à venda, sem repetir o próprio produto.
+      await tab.locator('.product-view__related .store-card').first().waitFor();
+      const links = await tab.locator('.product-view__related a').evaluateAll((list) => list.map((a) => a.getAttribute('href')));
+      assert.ok(links.length && !links.includes('produto.html?id=Bolo') && new Set(links).size === links.length, links.join());
       assert.match(await tab.locator('.product-view__price').textContent(), /18,00/);
       await tab.getByRole('button', { name: 'Pequeno' }).click();
       assert.match(await tab.locator('.product-view__info').textContent(), /10,00.*Esgotado.*@maria/s);
       assert.strictEqual(await tab.getByRole('button', { name: 'Comprar' }).isDisabled(), true);
       // O frete depende do destino: a loja não mostra valor de entrega.
-      assert.match(await tab.locator('.product-view__info').textContent(), /frete informado após o pedido/);
+      assert.match(await tab.locator('.product-view__info').textContent(), /frete informado após o pedido/i);
       if (shots) await tab.screenshot({ path: shots + '/produto-ver-' + width + '.png', fullPage: true });
       await tab.close();
     }
+    // Sem outro produto à venda, a área de relacionados não aparece.
+    tab = await open('/produto.html?id=Bolo', { viewer: 'outro' }, ['components/profile-products.js', 'components/store-card.js', 'pages/produto.js']);
+    await tab.locator('.product-view').waitFor();
+    await tab.waitForTimeout(200);
+    assert.strictEqual(await tab.locator('.product-view__related').count(), 0);
+    await tab.close();
     tab = await open('/produto.html?id=nao-existe', { viewer: null }, ['components/profile-products.js', 'pages/produto.js']);
     await tab.getByText('não está disponível').waitFor();
     await tab.close();
