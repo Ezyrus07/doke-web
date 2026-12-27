@@ -119,7 +119,18 @@
     ['state', 'Estado (sigla)', 2, 'address-level1', 2]
   ];
 
-  function addressForm(api, viewer, saved, done) {
+  // Primeiro endereço: o formulário começa com o que a conta e o navegador já sabem. Sem isso, começa vazio.
+  async function known(api, viewer) {
+    const place = root.Doke?.services?.postalCode?.savedAddress?.() || {};
+    const one = async (table, column, key) => (await api.from(table).select(column).eq(key, viewer)).data?.[0]?.[column];
+    const [name, settings] = await Promise.all([one('user_profiles', 'display_name', 'user_id'), one('users', 'settings', 'id')]);
+    return {
+      recipient: name, postal_code: place.postalCode || settings?.postalCode, street: place.street, number: place.number,
+      complement: place.complement, district: place.district, city: place.city, state: place.state
+    };
+  }
+
+  function addressForm(api, viewer, saved, done, start = saved) {
     const form = node('form', 'cart__form');
     form.noValidate = true;
     const inputs = {};
@@ -130,7 +141,7 @@
       input.maxLength = length;
       input.autocomplete = autocomplete;
       if (key === 'postal_code') input.inputMode = 'numeric';
-      input.value = saved?.[key] || '';
+      input.value = start?.[key] || '';
       wrap.append(node('span', '', label), input);
       inputs[key] = input;
       form.append(wrap);
@@ -148,7 +159,7 @@
 
     // O CEP completa rua, bairro e cidade; o que a pessoa escreveu fica.
     const filled = { ...saved };
-    inputs.postal_code.addEventListener('input', async () => {
+    const complete = async (typing) => {
       const cep = inputs.postal_code.value.replace(/\D/g, '');
       const service = root.Doke?.services?.postalCode;
       if (cep.length !== 8 || !service) return;
@@ -161,9 +172,13 @@
             if (value && (!current || current === filled[key])) inputs[key].value = filled[key] = value;
           });
         error.hidden = true;
-        if (!form.contains(document.activeElement) || document.activeElement === inputs.postal_code) inputs.number.focus();
+        // O foco só anda quando foi a pessoa que digitou o CEP.
+        if (typing && (!form.contains(document.activeElement) || document.activeElement === inputs.postal_code)) inputs.number.focus();
       } catch (failure) { if (inputs.postal_code.value.replace(/\D/g, '') === cep) say(failure.message); }
-    });
+    };
+    inputs.postal_code.addEventListener('input', () => complete(true));
+    // CEP que já veio preenchido completa a rua sozinho.
+    if (!saved && !inputs.street.value) complete(false);
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       const data = {};
@@ -195,12 +210,12 @@
     return form;
   }
 
-  function addressBox(api, viewer, saved, changed) {
+  function addressBox(api, viewer, saved, changed, start) {
     const box = node('section', 'cart__card');
     const show = (address) => {
       saved = address;
       box.replaceChildren(node('h2', '', 'Endereço de entrega'));
-      if (!address) { box.append(addressForm(api, viewer, null, show)); return; }
+      if (!address) { box.append(addressForm(api, viewer, null, show, start)); return; }
       changed();
       const cep = address.postal_code.replace(/^(\d{5})/, '$1-');
       box.append(
@@ -230,14 +245,39 @@
   };
   const go = (address) => { if (root.DokeNavigate) root.DokeNavigate(address); else root.location.assign(address); };
 
+  // Enquanto o banco responde, o desenho do carrinho já ocupa o lugar: itens de um lado, total do outro.
+  function skeleton() {
+    const bar = (name) => node('span', 'doke-skeleton-line cart-skeleton__' + name);
+    const layout = node('div', 'cart');
+    layout.setAttribute('aria-busy', 'true');
+    const list = node('ul', 'cart__list');
+    for (let index = 0; index < 2; index += 1) {
+      const item = node('li', 'cart__item');
+      const info = node('div', 'cart__info');
+      info.append(bar('name'), bar('price'));
+      item.append(bar('photo'), info, bar('stepper'), bar('remove'));
+      list.append(item);
+    }
+    const side = node('div', 'cart__side');
+    const summary = node('section', 'cart__card');
+    summary.append(bar('total'), bar('text'), bar('button'));
+    side.append(summary);
+    side.setAttribute('aria-hidden', 'true');
+    list.setAttribute('aria-hidden', 'true');
+    layout.append(node('span', 'sr-only', 'Carregando o carrinho…'), list, side);
+    return layout;
+  }
+
   async function render(container, api) {
+    container.replaceChildren(skeleton());
     const viewer = await viewerId(api);
     if (!viewer) { container.replaceChildren(empty('Entre para ver o seu carrinho', 'auth/login.html?next=' + encodeURIComponent(root.location.pathname + root.location.search), 'Entrar')); return; }
     const saved = rows(await api.from('delivery_addresses').select('*').eq('user_id', viewer))[0] || null;
     const list = node('ul', 'cart__list');
     const summary = node('section', 'cart__card cart__summary');
     let hasAddress = Boolean(saved);
-    const address = addressBox(api, viewer, saved, () => { hasAddress = true; });
+    const start = saved ? null : await known(api, viewer).catch(() => null);
+    const address = addressBox(api, viewer, saved, () => { hasAddress = true; }, start);
     const pickup = new Set();
     const names = new Map();
     let problem = '';

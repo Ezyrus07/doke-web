@@ -184,6 +184,39 @@ function fake({ viewer, items = [], address = null, fail = false }) {
     await tab.getByText('Não foi possível mudar.').waitFor();
     assert.strictEqual(await tab.getByRole('button', { name: 'Aumentar' }).isDisabled(), false);
     await tab.close();
+    // Enquanto o banco não responde, o esqueleto ocupa o lugar, sem botão nem sobra lateral.
+    for (const width of [1280, 390]) {
+      tab = await browser.newPage({ viewport: { width, height: 900 } });
+      await tab.goto(origin + '/produtos.html?ver=carrinho');
+      await tab.evaluate(fake, { viewer: 'outro' });
+      await tab.evaluate(() => { const client = window.DokeSupabase.getClient(); client.auth.getSession = () => new Promise(() => {}); window.DokeSupabase = { getClient: () => client }; });
+      for (const script of ['components/profile-products.js', 'components/store-card.js', 'components/cart.js', 'pages/produtos.js']) await tab.addScriptTag({ url: origin + '/assets/js/' + script });
+      await tab.locator('.cart[aria-busy="true"] .cart-skeleton__photo').first().waitFor();
+      assert.strictEqual(await tab.locator('.cart button').count(), 0);
+      assert.ok(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sem sobra lateral em ' + width);
+      if (shots) await tab.screenshot({ path: shots + '/carrinho-esqueleto-' + width + '.png' });
+      await tab.close();
+    }
+    // Primeiro endereço: nome da conta e CEP já informado vêm preenchidos, e o CEP completa a rua.
+    tab = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    await tab.goto(origin + '/produtos.html?ver=carrinho');
+    await tab.evaluate(fake, { viewer: 'outro', items: [['Bolo-v', 1]] });
+    await tab.evaluate(() => {
+      const client = window.DokeSupabase.getClient();
+      const from = client.from;
+      const known = { user_profiles: [{ user_id: 'outro', display_name: 'Gabriel Teste' }], users: [{ id: 'outro', settings: { postalCode: '41810000' } }] };
+      client.from = (table) => (table !== 'users' ? from(table) : { select: () => ({ eq: async () => ({ data: known.users }) }) });
+      const inner = client.from;
+      client.from = (table) => (table !== 'user_profiles' ? inner(table) : { select: () => ({ eq: async () => ({ data: known.user_profiles }), in: async () => ({ data: [] }) }) });
+      window.DokeSupabase = { getClient: () => client };
+    });
+    for (const script of ['components/profile-products.js', 'components/store-card.js', 'components/cart.js', 'pages/produtos.js']) await tab.addScriptTag({ url: origin + '/assets/js/' + script });
+    await tab.getByLabel('Quem recebe').waitFor();
+    assert.strictEqual(await tab.getByLabel('Quem recebe').inputValue(), 'Gabriel Teste');
+    assert.strictEqual(await tab.getByLabel('CEP').inputValue(), '41810000');
+    await tab.waitForFunction(() => document.querySelector('input[name="street"]').value === 'Rua das Flores');
+    assert.strictEqual(await tab.getByLabel('Número').evaluate((input) => input === document.activeElement), false);
+    await tab.close();
     console.log('Products cart: PASS');
   } finally {
     await browser.close();
