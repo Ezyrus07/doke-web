@@ -11,8 +11,8 @@ const removedPreparers = [
   'scripts/prepare-sched-001-c01d-authenticated-browser-login-runtime.js',
   'scripts/prepare-sched-001-c01d-authenticated-browser-bootstrap-runtime.js'
 ];
-const executorSource = fs.readFileSync(executor, 'utf8');
-const runnerSource = fs.readFileSync(runner, 'utf8');
+const executorSource = fs.readFileSync(executor, 'utf8').replace(/\r\n/g, '\n');
+const runnerSource = fs.readFileSync(runner, 'utf8').replace(/\r\n/g, '\n');
 
 [
   "lastCheckpoint: 'initialized'",

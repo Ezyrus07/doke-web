@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# These readiness contracts verify the exact bytes of their canonical migrations.
+supabase/migrations/20260730144324_ord_a07b_worker_invocation_nonce_ledger.sql text eol=lf
+supabase/migrations/20260730153500_ord_a07c_worker_invocation_headers.sql text eol=lf
