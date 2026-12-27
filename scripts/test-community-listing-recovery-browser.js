@@ -8,17 +8,14 @@ const { chromium } = require('@playwright/test');
 
 const ROOT = path.resolve(__dirname, '..');
 const ORIGIN = 'http://kontrat-qa.test';
-const controller = 'assets/js/pages/comunidade.js';
-const original = fs.readFileSync(path.join(ROOT, controller), 'utf8');
-const anchor = 'const getCommunityRenderSignature = () => {';
-assert(original.includes(anchor), 'failure injection anchor missing');
+const repository = 'assets/js/repositories/community-server-repository.js';
 
 async function main() {
   const browser = await chromium.launch({ headless: true });
   try {
-    for (const width of [390, 820, 1366]) {
+    for (const [width, height] of [[390, 844], [820, 1180], [1366, 768]]) {
       for (const failures of [0, 2]) {
-        const page = await browser.newPage({ viewport: { width, height: 900 }, serviceWorkers: 'block' });
+        const page = await browser.newPage({ viewport: { width, height }, serviceWorkers: 'block' });
         const errors = [];
         page.on('pageerror', (error) => errors.push(error.message));
         try {
@@ -29,9 +26,22 @@ async function main() {
             const relative = url.pathname.slice(1);
             const file = path.resolve(ROOT, relative);
             if (!file.startsWith(ROOT + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return route.abort();
-            if (relative === controller) {
-              const injection = 'if (initialRenderInFlight) { window.__qaAttempts = (window.__qaAttempts || 0) + 1; if (window.__qaAttempts <= ' + failures + ') throw new Error("QA_SYNTHETIC_FAILURE"); }';
-              return route.fulfill({ contentType: 'application/javascript', body: original.replace(anchor, anchor + '\n' + injection) });
+            if (relative === repository) {
+              return route.fulfill({
+                contentType: 'application/javascript',
+                body: `
+                  window.__qaAttempts = 0;
+                  window.DokeCommunityRepository = {
+                    async viewerId() { return ''; },
+                    async list({ scope }) {
+                      if (scope === 'mine') return [];
+                      window.__qaAttempts += 1;
+                      if (window.__qaAttempts <= ${failures}) throw new Error('QA_SYNTHETIC_FAILURE');
+                      return [{ id: 'qa-listing', name: 'Comunidade de teste', visibility: 'public', member_count: 1 }];
+                    }
+                  };
+                `
+              });
             }
             return route.fulfill({ path: file });
           });
@@ -48,10 +58,16 @@ async function main() {
               overflow: Math.max(0, document.documentElement.scrollWidth - innerWidth)
             };
           });
-          await page.goto(ORIGIN + '/comunidade.html', { waitUntil: 'domcontentloaded' });
-          await page.waitForFunction(() => ['hydrated', 'error'].includes(document.querySelector('[data-communities-page]')?.dataset.state));
+          await page.goto(ORIGIN + '/comunidade.html', { waitUntil: 'commit' });
+          const waitForAttempt = (attempt, state) => page.waitForFunction(
+            ({ attempt, state }) => window.__qaAttempts === attempt &&
+              document.querySelector('[data-communities-page]')?.dataset.state === state,
+            { attempt, state },
+            { timeout: 60000 }
+          );
           const retry = page.locator('[data-community-retry]');
           for (let attempt = 0; attempt < failures; attempt++) {
+            await waitForAttempt(attempt + 1, 'error');
             const before = await snapshot();
             assert.equal(before.state, 'error');
             assert.equal(before.retry, true);
@@ -60,12 +76,14 @@ async function main() {
             assert.equal(before.content, 0);
             await retry.click();
           }
+          await waitForAttempt(failures + 1, 'hydrated');
           const after = await snapshot();
           assert.equal(after.state, 'hydrated');
           assert.equal(after.error, false);
           assert.equal(after.retry, false);
           assert.equal(after.skeleton, false);
           assert(after.content > 0);
+          assert.equal(await page.locator('[data-community-discover-card][data-community-id="qa-listing"]').isVisible(), true);
           assert.equal(after.overflow, 0);
           assert.equal(after.attempts, failures + 1);
           await page.evaluate(() => window.DokeInitCommunity());

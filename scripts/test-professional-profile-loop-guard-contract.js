@@ -24,6 +24,7 @@ async function main() {
     type: 'client'
   };
   const rows = {
+    users: { id: user.id, role: 'professional', status: 'active' },
     professional_profiles: {
       id: 'profile-approved',
       user_id: user.id,
@@ -44,12 +45,16 @@ async function main() {
       remoteCalls.push(table);
       return {
         select() { return this; },
-        eq() { return this; },
+        eq(column, id) {
+          assert(column === (table === 'users' ? 'id' : 'user_id') && id === user.id, 'A leitura deve ser vinculada à conta atual.');
+          return this;
+        },
         maybeSingle() { return Promise.resolve({ data: rows[table] || null, error: null }); }
       };
     }
   };
 
+  const unexpectedNavigation = [];
   const sandbox = {
     URL,
     Promise,
@@ -66,8 +71,8 @@ async function main() {
         origin: 'https://doke.local',
         pathname: '/perfil-profissional.html',
         search: '',
-        replace() {},
-        assign() {}
+        replace(href) { unexpectedNavigation.push(href); },
+        assign(href) { unexpectedNavigation.push(href); }
       },
       DOKE_SUPABASE_CONFIG: {
         enabled: true,
@@ -78,8 +83,8 @@ async function main() {
       localStorage: { getItem() { return null; }, setItem() {} },
       Doke: {
         session: {
-          // Reproduz o contrato legado: uma sessão real pode chegar normalizada como mock.
-          getSession() { return { provider: 'mock', user }; },
+          // O papel no snapshot pode estar desatualizado em relação à conta canônica.
+          getSession() { return { provider: 'supabase', user }; },
           getCurrentUser() { return user; }
         }
       }
@@ -98,19 +103,21 @@ async function main() {
 
   if (access) {
     const context = await access.resolveContext();
-    assert(context.user && context.user.role === 'professional', 'O conjunto remoto aprovado deve corrigir um role antigo sem depender da tabela users.');
+    assert(context.user && context.user.role === 'professional', 'A conta canônica em users deve prevalecer sobre o papel antigo no snapshot.');
     assert(context.professionalProfile && context.professionalProfile.status === 'active', 'Sessão UUID com Supabase configurado deve consultar professional_profiles remoto.');
     assert(context.professionalProfile && context.professionalProfile.documentStatus === 'verified', 'O contexto remoto deve preservar document_status verificado.');
     assert(context.verification && context.verification.status === 'verified', 'O contexto remoto deve preservar a verificação de identidade.');
 
-    const result = await access.can('access_professional_profile');
+    const result = await access.guardPage('access_professional_profile', { hardRedirect: true });
     assert(result.allowed === true, 'Conta remota aprovada não pode ser devolvida para verificacao-profissional.html.');
     assert(result.reason === 'allowed', 'Conta remota aprovada deve resolver o motivo allowed.');
   }
 
-  assert(!remoteCalls.includes('users'), 'O guard não deve depender de leitura frontend da tabela users para resolver o perfil.');
+  assert(remoteCalls.includes('users'), 'O guard deve consultar a conta canônica em users.');
   assert(remoteCalls.includes('professional_profiles'), 'O guard deve consultar professional_profiles em vez do repository local obsoleto.');
   assert(remoteCalls.includes('professional_identity_verifications'), 'O guard deve consultar professional_identity_verifications remoto.');
+
+  assert(unexpectedNavigation.length === 0, 'Uma conta aprovada deve permanecer na rota de perfil.');
 
   const failedNavigation = [];
   const failingClient = {
@@ -149,7 +156,7 @@ async function main() {
   }
 
   console.log('[test:professional-profile-loop-guard-contract] ok');
-  console.log('- sessão antiga/mock usa o estado profissional remoto canônico');
+  console.log('- sessão Supabase com papel antigo usa a conta profissional canônica');
   console.log('- perfil ativo/verificado permanece em perfil-profissional.html');
   console.log('- verificacao-profissional.html redireciona aprovado sem pingue-pongue');
 }

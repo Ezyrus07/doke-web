@@ -9,6 +9,7 @@ const assert = require('assert');
 const root = process.cwd();
 const runtimeConfigSource = fs.readFileSync(path.join(root, 'assets/js/core/runtime-config.js'), 'utf8');
 const authDomainSource = fs.readFileSync(path.join(root, 'assets/js/contracts/auth-domain-contract.js'), 'utf8');
+const accountStorageSource = fs.readFileSync(path.join(root, 'assets/js/core/account-storage.js'), 'utf8');
 const sessionSource = fs.readFileSync(path.join(root, 'assets/js/core/session.js'), 'utf8');
 const authServiceSource = fs.readFileSync(path.join(root, 'assets/js/services/auth-service.js'), 'utf8');
 
@@ -55,11 +56,6 @@ function evaluateRuntime({ hostname, search, windowConfig, storage }) {
   vm.createContext(sandbox);
   vm.runInContext(runtimeConfigSource, sandbox, { filename: 'runtime-config.js' });
   return window.Doke.runtimeConfig;
-}
-
-async function flush() {
-  await Promise.resolve();
-  await Promise.resolve();
 }
 
 async function main() {
@@ -151,9 +147,10 @@ async function main() {
   const sandbox = { window, document, CustomEvent: CustomEventStub, URL, URLSearchParams, Promise, console, setTimeout: window.setTimeout, clearTimeout: window.clearTimeout };
   vm.createContext(sandbox);
   vm.runInContext(authDomainSource, sandbox, { filename: 'auth-domain-contract.js' });
+  vm.runInContext(accountStorageSource, sandbox, { filename: 'account-storage.js' });
   vm.runInContext(sessionSource, sandbox, { filename: 'session.js' });
   vm.runInContext(authServiceSource, sandbox, { filename: 'auth-service.js' });
-  await flush();
+  await window.DokeAuth.service.bootstrapSupabaseSessionBridge({ silent: false });
 
   assert.strictEqual(window.DokeAuth.getActiveAuthProvider(), 'supabase');
   for (const retiredFacade of [

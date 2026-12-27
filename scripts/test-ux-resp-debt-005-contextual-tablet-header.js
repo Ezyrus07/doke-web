@@ -1,66 +1,77 @@
 'use strict';
 
-const assert = require('assert');
-const fs = require('fs');
-const path = require('path');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const { chromium } = require('@playwright/test');
+const { createRailContext, openRailPage } = require('./test-header-rail-contract');
 
-const root = path.resolve(__dirname, '..');
-const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
-
-const manifests = [
-  'assets/css/pages/pedidos-runtime-page.css',
-  'assets/css/pages/notificacoes-foundation.css',
-  'assets/css/pages/carteira-runtime-page.css',
+const pages = [
+  ['pedidos.html', 'orders-page-shell'],
+  ['notificacoes.html', 'notifications-page-shell'],
+  ['carteira.html', 'wallet-page-shell']
 ];
+const portraitCondition = '(min-width: 768px) and (max-width: 899px) and (orientation: portrait)';
 
-for (const file of manifests) {
-  const css = read(file);
-  const scoped = css.match(/@import url\("\.\.\/components\/shell\/tablet-internal-rail-contract\.css\?[^\"]+"\) screen and \(max-width: 760px\);/g) || [];
-  const unscoped = css.match(/@import url\("\.\.\/components\/shell\/tablet-internal-rail-contract\.css\?[^\"]+"\);/g) || [];
-  assert.strictEqual(scoped.length, 1, `${file} must scope the quarantined tablet contract to <=760px exactly once`);
-  assert.strictEqual(unscoped.length, 0, `${file} must not load the quarantined tablet contract without a media scope`);
+async function inspectTabletHeader(page, shell) {
+  return page.evaluate(({ shell, portraitCondition }) => {
+    const header = document.querySelector('body.' + shell + '.has-global-header > .app-shell > .page > .app-header.home-side-meta');
+    if (!header) return null;
+    const rect = header.getBoundingClientRect();
+    const style = getComputedStyle(header);
+    const visitRules = (sheet, mediaActive = true) => {
+      if (sheet.href && new URL(sheet.href).origin !== location.origin) return [];
+      if (sheet.media.length && !matchMedia(sheet.media.mediaText).matches) return [];
+      const rules = [...sheet.cssRules];
+      return rules.flatMap((rule) => {
+        if (rule.type === CSSRule.IMPORT_RULE && rule.styleSheet) {
+          return visitRules(rule.styleSheet, mediaActive && (!rule.media.length || matchMedia(rule.media.mediaText).matches));
+        }
+        if (rule.type !== CSSRule.MEDIA_RULE || !mediaActive || !matchMedia(rule.conditionText).matches) return [];
+        if (rule.conditionText !== portraitCondition || !sheet.href || !new URL(sheet.href).pathname.endsWith('/assets/css/layout/header.css')) return [];
+        return [...rule.cssRules]
+          .filter((entry) => entry.selectorText && header.matches(entry.selectorText))
+          .map((entry) => ({
+            display: entry.style.display,
+            visibility: entry.style.visibility,
+            forced: [entry.style.getPropertyPriority('display'), entry.style.getPropertyPriority('visibility')],
+            height: entry.style.height,
+            padding: entry.style.padding,
+          }));
+      });
+    };
+    const rules = [...document.styleSheets].flatMap((sheet) => visitRules(sheet));
+    return { display: style.display, visibility: style.visibility, width: rect.width, height: rect.height, rules };
+  }, { shell, portraitCondition });
 }
 
-const header = read('assets/css/layout/header.css');
-const marker = '/* UX-RESP-DEBT-005 — contextual portrait tablet visibility authority. */';
-assert.ok(header.includes(marker), 'canonical header authority marker must exist');
-const bridgeStart = header.indexOf(marker);
-assert.ok(bridgeStart >= 0, 'contextual tablet bridge must have a start');
-const bridge = header.slice(bridgeStart);
-assert.ok(bridge.includes('@media (min-width: 768px) and (max-width: 899px) and (orientation: portrait)'), 'contextual bridge must be limited to 768-899 portrait');
-assert.ok(bridge.includes('.orders-page-shell, .notifications-page-shell, .wallet-page-shell'), 'contextual bridge must cover the three proven page families');
-assert.ok(bridge.includes('display: flex;'), 'contextual header must remain measurable at tablet portrait');
-assert.ok(bridge.includes('visibility: visible;'), 'contextual header visibility must be explicit');
-assert.ok(!bridge.includes('96px'), 'canonical visibility bridge must not reintroduce the legacy 96px geometry');
-assert.ok(!bridge.includes('!important'), 'canonical visibility bridge must not depend on forced priority');
-
-const wallet = read('assets/css/pages/carteira/responsive-contract.css');
-const obsoleteWalletHeader = /body\[data-page="carteira"\]\.has-global-header\s*>\s*\.app-shell\s*>\s*\.page\s*>\s*\.app-header\.app-header--wallet\s*\{[^}]*height:\s*96px;[^}]*padding:\s*20px 0 10px;[^}]*\}/s;
-assert.ok(!obsoleteWalletHeader.test(wallet), 'wallet must not retain the obsolete 96px outer tablet header block');
-
-const reportPath = path.join(root, 'reports/responsive-contract-test-report.json');
-if (fs.existsSync(reportPath)) {
-  const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
-  assert.strictEqual(report.summary.checks, 897, 'responsive checks must remain exactly 897');
-  assert.strictEqual(report.summary.failures, 7, 'responsive residual must remain exactly 7');
-  assert.strictEqual(report.summary.skips, 276, 'responsive skips must remain exactly 276');
-
-  const expected = new Map([
-    ['detalhe-anuncio.html', 4],
-    ['pedidos.html', 1],
-    ['notificacoes.html', 1],
-    ['carteira.html', 1],
-  ]);
-  const actual = new Map();
-  for (const failure of report.failures || []) {
-    actual.set(failure.page, (actual.get(failure.page) || 0) + 1);
-    if (['pedidos.html', 'notificacoes.html', 'carteira.html'].includes(failure.page)) {
-      assert.strictEqual(failure.breakpoint, '608x926', `${failure.page} may retain only the proven 608 residual`);
-      assert.strictEqual(failure.component, 'home-side-meta__profile', `${failure.page} residual component drifted`);
-      assert.strictEqual(failure.property, 'box.y', `${failure.page} residual property drifted`);
+async function main() {
+  const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
+    || (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
+  const browser = await chromium.launch({ executablePath, headless: true, args: ['--no-sandbox'] });
+  try {
+    const context = await createRailContext(browser, { width: 820, height: 1180 }, { liveStylesheets: true });
+    for (const [file, shell] of pages) {
+      const page = await context.newPage();
+      await openRailPage(page, file, null, { liveStylesheets: true });
+      const sample = await inspectTabletHeader(page, shell);
+      assert.ok(sample, file + ': missing contextual tablet header');
+      assert.equal(sample.display, 'flex', file + ': contextual header display');
+      assert.equal(sample.visibility, 'visible', file + ': contextual header visibility');
+      assert.ok(sample.width > 0 && sample.height > 0, file + ': contextual header has no layout box');
+      assert.notEqual(sample.height, 96, file + ': obsolete contextual tablet height');
+      const visibilityRule = sample.rules.find((rule) => rule.display === 'flex' && rule.visibility === 'visible');
+      assert.ok(visibilityRule, file + ': canonical portrait header rule is absent from active stylesheets');
+      assert.deepEqual(visibilityRule.forced, ['', ''], file + ': canonical visibility must not force priority');
+      assert.equal(visibilityRule.height + visibilityRule.padding, '', file + ': visibility rule must not prescribe geometry');
+      await page.close();
     }
+  } finally {
+    await browser.close();
   }
-  assert.deepStrictEqual([...actual.entries()].sort(), [...expected.entries()].sort(), 'responsive residual distribution drifted');
+  console.log('[ux-resp-debt-005] computed contextual tablet header contract passed for ' + pages.length + ' pages');
 }
 
-console.log('[ux-resp-debt-005] contextual tablet header authority proof passed');
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

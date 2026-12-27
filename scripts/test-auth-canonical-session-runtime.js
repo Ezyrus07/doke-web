@@ -9,6 +9,7 @@ const { execFileSync } = require('child_process');
 
 const root = process.cwd();
 const authDomainSource = fs.readFileSync(path.join(root, 'assets/js/contracts/auth-domain-contract.js'), 'utf8');
+const accountStorageSource = fs.readFileSync(path.join(root, 'assets/js/core/account-storage.js'), 'utf8');
 const sessionSource = fs.readFileSync(path.join(root, 'assets/js/core/session.js'), 'utf8');
 const authServiceSource = fs.readFileSync(path.join(root, 'assets/js/services/auth-service.js'), 'utf8');
 
@@ -93,6 +94,7 @@ function createSandbox({ storage, supabaseClient } = {}) {
   };
   vm.createContext(sandbox);
   vm.runInContext(authDomainSource, sandbox, { filename: 'auth-domain-contract.js' });
+  vm.runInContext(accountStorageSource, sandbox, { filename: 'account-storage.js' });
   vm.runInContext(sessionSource, sandbox, { filename: 'session.js' });
   return { sandbox, window, document, localStorage };
 }

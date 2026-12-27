@@ -40,7 +40,8 @@ for (const snippet of forbiddenSource) {
 }
 assert(authSource.includes("const AUTH_PROVIDER_VALUES = Object.freeze({ supabase: 'supabase' })"));
 assert(authSource.includes('getActiveAuthProvider: () => AUTH_PROVIDER_VALUES.supabase'));
-assert(ownerProfileSource.includes('auth.refreshSession({ silent: true })'));
+assert.match(ownerProfileSource, /return Doke\.session[^?]+\? Doke\.session\.getCurrentUser\(\)[^?]+\? window\.DokeAuth\.service\.getCurrentUser\(\)/,
+  'Owner profile must resolve identity from the canonical session or auth service.');
 assert(!ownerProfileSource.includes('refreshApiSession'));
 
 class CustomEventStub {
@@ -91,4 +92,4 @@ for (const retiredExport of ['refreshApiSession', 'refreshCurrentIdentity', 'get
 console.log('Browser auth adapter retirement runtime test passed.');
 console.log('- Supabase remains the only browser authentication provider');
 console.log('- the historical /auth/* adapter is absent from browser runtime');
-console.log('- owner profile refresh uses the canonical provider session');
+console.log('- owner profile identity comes from the canonical session');

@@ -11,24 +11,22 @@ const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const html = read('inicio.html');
 const home = read('assets/js/pages/home.js');
 
-const stateScript = 'assets/js/pages/home/rail-scroll-state.js?v=20260807-ux-home-003-v1';
-const controllerScript = 'assets/js/pages/home/rail-scroll-controller.js?v=20260807-ux-home-003-v1';
-const homeScript = 'assets/js/pages/home.js?v=20260719-onboarding-no-flash-v1';
+const scriptSources = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map((match) => match[1]);
+const scriptIndex = (file) => {
+  const matches = scriptSources.filter((source) => source.split('?')[0] === file);
+  assert.equal(matches.length, 1, `Home must load ${file} exactly once.`);
+  assert(new URL(matches[0], 'https://doke.test/').searchParams.get('v'), `${file} must be versioned.`);
+  return scriptSources.indexOf(matches[0]);
+};
 
 assert.equal((html.match(/data-catégory-track/g) || []).length, 1, 'Home must preserve exactly one Category scroll track.');
 assert.equal((html.match(/data-catégory-arrow="prev"/g) || []).length, 1, 'Home must preserve one previous Category arrow.');
 assert.equal((html.match(/data-catégory-arrow="next"/g) || []).length, 1, 'Home must preserve one next Category arrow.');
 assert.equal((html.match(/data-rail-arrow/g) || []).length, 0, 'UX-HOME-003 must not invent generic rail arrows.');
 
-assert.equal((html.match(new RegExp(stateScript.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length, 1);
-assert.equal((html.match(new RegExp(controllerScript.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length, 1);
-
-const stateIndex = html.indexOf(stateScript);
-const controllerIndex = html.indexOf(controllerScript);
-const homeIndex = html.indexOf(homeScript);
-assert(stateIndex >= 0, 'Pure rail state script must be present.');
-assert(controllerIndex >= 0, 'Rail DOM controller script must be present.');
-assert(homeIndex >= 0, 'Home runtime script must be present.');
+const stateIndex = scriptIndex('assets/js/pages/home/rail-scroll-state.js');
+const controllerIndex = scriptIndex('assets/js/pages/home/rail-scroll-controller.js');
+const homeIndex = scriptIndex('assets/js/pages/home.js');
 assert(stateIndex < controllerIndex, 'Pure rail state must load before the DOM controller.');
 assert(controllerIndex < homeIndex, 'Rail controller must load before home.js consumes it.');
 

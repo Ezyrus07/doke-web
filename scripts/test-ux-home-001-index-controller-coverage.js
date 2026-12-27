@@ -50,4 +50,4 @@ process.once('exit', () => {
   delete global.navigator;
 });
 
-require('./test-ux-home-001-index-controller.js');
+void require('./test-ux-home-001-index-controller.js').run();
