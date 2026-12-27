@@ -144,6 +144,22 @@
       view.append(section);
     }
 
+    // Perguntas a quem anuncia, como no serviço; a avaliação espera o pagamento, que ainda não existe.
+    function talk(row) {
+      const section = (id, title, ...content) => {
+        const box = node('section', 'product-view__about');
+        box.id = id;
+        box.append(node('h2', '', title), ...content);
+        view.append(box);
+        return box;
+      };
+      const questions = node('div');
+      questions.dataset.profileQuestions = '';
+      section('perguntas', 'Perguntas e respostas', questions);
+      section('avaliacoes', 'Avaliações', node('p', '', 'Só quem comprou vai poder avaliar. As avaliações chegam junto com o pagamento.'));
+      root.KontratProfileQuestions?.mount(row.seller_id, row.id);
+    }
+
     async function start() {
       const api = root.DokeSupabase?.getClient();
       const id = new URLSearchParams(root.location.search).get('id');
@@ -189,6 +205,9 @@
       await painted([...layout.querySelectorAll('img')]);
       view.replaceChildren(crumbs, layout, about);
       document.title = 'Kontrat | ' + row.name;
+      talk(row);
+      // Quem veio pelo aviso cai direto na conversa.
+      if (root.location.hash === '#perguntas') view.querySelector('#perguntas').scrollIntoView();
       related(api, row).catch((error) => console.warn('[KontratProduct:related]', error));
     }
 

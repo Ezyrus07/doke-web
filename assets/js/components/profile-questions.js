@@ -1,4 +1,4 @@
-// Perguntas ao profissional (perfil e anúncio). Quem pode perguntar, responder e apagar é o banco que decide.
+// Perguntas ao profissional (perfil e anúncio) e a quem vende um produto. Quem pode perguntar, responder e apagar é o banco que decide.
 (function (root) {
   'use strict';
   if (root.KontratProfileQuestions) return;
@@ -9,6 +9,18 @@
   };
   const mounted = new WeakMap();
 
+  // O que muda entre perguntar ao profissional e perguntar sobre um produto.
+  const PROFILE = {
+    list: 'list_profile_questions', ask: 'ask_profile_question', answer: 'answer_profile_question', remove: 'remove_profile_question',
+    target: 'p_professional_id', placeholder: 'Faça uma pergunta a este profissional', removeText: 'Essa pergunta sai do perfil.',
+    empty: 'As perguntas respondidas por este profissional aparecem aqui.'
+  };
+  const PRODUCT = {
+    list: 'list_product_questions', ask: 'ask_product_question', answer: 'answer_product_question', remove: 'remove_product_question',
+    target: 'p_product_id', placeholder: 'Pergunte sobre este produto', removeText: 'Essa pergunta sai do produto.',
+    empty: 'As perguntas respondidas por quem vende aparecem aqui.'
+  };
+
   function node(tag, className, text) {
     const element = document.createElement(tag);
     if (className) element.className = className;
@@ -16,10 +28,13 @@
     return element;
   }
 
-  async function mount(ownerId) {
+  // `productId` troca o assunto: a pergunta é sobre o produto e quem responde é `ownerId`.
+  async function mount(ownerId, productId) {
     const box = document.querySelector('[data-profile-questions]');
-    if (!box || !ownerId || mounted.get(box) === ownerId) return;
-    mounted.set(box, ownerId);
+    const subject = productId || ownerId;
+    if (!box || !ownerId || mounted.get(box) === subject) return;
+    mounted.set(box, subject);
+    const kind = productId ? PRODUCT : PROFILE;
 
     const list = node('div', 'profile-questions__list');
     const status = node('p', 'profile-questions__status');
@@ -72,8 +87,8 @@
     }
 
     async function remove(row) {
-      if (!await root.DokeDialog.confirm('Essa pergunta sai do perfil.', { title: 'Apagar pergunta?', confirmText: 'Apagar', danger: true })) return;
-      try { await call('remove_profile_question', { p_id: row.id }); await load(); }
+      if (!await root.DokeDialog.confirm(kind.removeText, { title: 'Apagar pergunta?', confirmText: 'Apagar', danger: true })) return;
+      try { await call(kind.remove, { p_id: row.id }); await load(); }
       catch (error) { status.textContent = error.message; }
     }
 
@@ -97,7 +112,7 @@
 
       const actions = node('div', 'profile-questions__actions');
       const answerForm = () => composer('Sua resposta', 'Responder', 1000, row.answer,
-        (text) => call('answer_profile_question', { p_id: row.id, p_answer: text }));
+        (text) => call(kind.answer, { p_id: row.id, p_answer: text }));
       if (owner && !row.answer) body.append(answerForm());
       if (owner && row.answer) {
         const edit = textButton('Editar', () => { edit.remove(); body.append(answerForm()); });
@@ -111,22 +126,22 @@
 
     async function load() {
       try {
-        const rows = await call('list_profile_questions', { p_professional_id: ownerId }) || [];
+        const rows = await call(kind.list, { [kind.target]: subject }) || [];
         status.textContent = '';
         const photos = await photosOf(rows);
         list.replaceChildren(...rows.map((row) => card(row, photos)));
         empty.hidden = rows.length > 0;
         empty.replaceChildren(node('h3', '', owner ? 'Nenhuma pergunta recebida' : 'Nenhuma pergunta ainda'),
           node('p', '', owner ? 'Perguntas feitas por clientes aparecem aqui para você responder.'
-            : 'As perguntas respondidas por este profissional aparecem aqui.'));
+            : kind.empty));
         if (!owner) box.querySelector('.profile-questions__ask')?.replaceWith(askArea());
       } catch (error) { status.textContent = error.message; }
     }
 
     function askArea() {
       if (viewer) {
-        const form = composer('Faça uma pergunta a este profissional', 'Perguntar', 500, '',
-          (text) => call('ask_profile_question', { p_professional_id: ownerId, p_question: text }));
+        const form = composer(kind.placeholder, 'Perguntar', 500, '',
+          (text) => call(kind.ask, { [kind.target]: subject, p_question: text }));
         form.classList.add('profile-questions__ask', 'profile-surface-card');
         return form;
       }

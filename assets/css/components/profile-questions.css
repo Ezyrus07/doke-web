@@ -13,3 +13,6 @@
 .profile-questions__ask { justify-self: start; }
 .profile-questions__ask.profile-questions__form { justify-self: stretch; padding: 10px 12px; }
 .profile-questions__actions { display: flex; gap: 4px; }
+/* No produto a área já é um cartão branco: as perguntas ficam em quadros claros, sem cartão dentro de cartão. */
+.product-view__about .profile-questions__item { border-radius: 14px; background: var(--color-surface-soft, #eef4fa); }
+.product-view__about .profile-questions__ask.profile-questions__form { padding: 0; }
