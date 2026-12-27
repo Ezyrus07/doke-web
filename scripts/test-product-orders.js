@@ -136,7 +136,7 @@ function fake({ viewer, fail = false, empty = false }) {
         window.api.from = (table) => { const q = base(table); if (table === 'product_order_items') { const then = q.then; q.then = (resolve) => then((result) => resolve({ ...result, data: result.data.map((row) => ({ ...row, product_id: 'p-' + row.order_id })) })); } return q; };
         await window.KontratProductOrders.render(document.querySelector('#box'), window.api);
       });
-      const first = tab.locator('.orders-product__card').first();
+      const first = tab.locator('.orders-product__card', { hasText: 'Bolo' });
       assert.strictEqual(await first.getByRole('button', { name: 'Avaliar' }).count(), 0);
       await first.getByRole('button', { name: 'Recebi o produto' }).click();
       await first.getByRole('button', { name: 'Avaliar' }).click();
@@ -153,6 +153,10 @@ function fake({ viewer, fail = false, empty = false }) {
       assert.match((await tab.evaluate(() => window.sent))[0], /^ana\//);
       assert.match(await first.textContent(), /^Recebido/);
       assert.strictEqual(await first.locator('button').count(), 0);
+      // Recebido desce para o histórico e dá para comprar de novo.
+      assert.strictEqual(await tab.locator('#box h2 + ul .orders-product__card').count(), 1);
+      const done = tab.locator('#box h2 + ul .orders-product__card');
+      assert.strictEqual(await done.getByRole('link', { name: 'Comprar novamente' }).getAttribute('href'), 'produto.html?id=p-o1');
       await tab.close();
     }
     // Embaixo da busca: a compra mais recente ainda aberta; sem compra ou sem conta, nada.

@@ -47,7 +47,7 @@
     // A etapa do frete só existe nos pedidos antigos, que nasceram sem o valor.
     const names = order.status === 'awaiting_shipping' ? ['Pedido', 'Frete', 'Pagamento']
       : ['Pedido', 'Pagamento', order.method === 'pickup' ? 'Retirada' : 'Entrega'];
-    const now = order.received_at ? 3 : order.status === 'paid' ? 2 : 1;
+    const now = order.status === 'paid' ? 2 : 1;
     const list = node('ol', 'orders-product__steps');
     names.forEach((name, index) => {
       const step = node('li', index < now ? 'is-done' : index === now ? 'is-current' : '', name);
@@ -112,6 +112,10 @@
         : button('primary', 'Avaliar' + name, async () => {
           if (await root.DokeReview.askProduct(api, order.id, item)) await changed();
         }));
+      // A página do produto mostra o preço e o estoque de hoje.
+      const again = node('a', 'doke-btn doke-btn--tonal doke-btn--sm', 'Comprar novamente' + name);
+      again.href = 'produto.html?id=' + item.product_id;
+      box.append(again);
     });
   }
 
@@ -137,7 +141,7 @@
     const label = node('span', '', 'Total');
     label.append(node('small', 'orders-product__muted', shipping));
     total.append(label, node('strong', '', money(order.items_cents + (order.shipping_cents || 0))));
-    box.append(head, ...(order.status === 'cancelled' ? [] : [steps(order)]), list, total);
+    box.append(head, ...(order.status === 'cancelled' || order.received_at ? [] : [steps(order)]), list, total);
     if (!order.bought && order.method === 'delivery' && order.status !== 'cancelled') {
       const street = order.address ? [order.address.recipient, order.address.street + ', ' + order.address.number, order.address.complement]
         .filter(Boolean).join(' · ') + ' · ' : '';
@@ -230,9 +234,15 @@
     async function refresh() {
       const orders = (await read(api, viewer)).filter((order) => order.bought !== sales)
         .sort((first, second) => rank(first) - rank(second));
-      const list = node('ul', 'orders-product__list');
-      list.append(...orders.map((order) => card(api, order, refresh)));
-      container.replaceChildren(list);
+      // O que já foi recebido desce para o histórico; em cima fica o que ainda está andando.
+      const listOf = (items) => {
+        const list = node('ul', 'orders-product__list');
+        list.append(...items.map((order) => card(api, order, refresh)));
+        return list;
+      };
+      const past = orders.filter((order) => order.received_at);
+      container.replaceChildren(listOf(orders.filter((order) => !order.received_at)),
+        ...(past.length ? [node('h2', 'orders-product__history', 'Histórico de pedidos'), listOf(past)] : []));
       changed(orders.length);
     }
     await refresh();
@@ -243,7 +253,7 @@
     const viewer = (await api.auth.getSession()).data?.session?.user?.id;
     if (!viewer) return null;
     const order = rows(await api.from('product_orders').select('*').eq('buyer_id', viewer)
-      .order('created_at', { ascending: false }).limit(5)).find((row) => row.buyer_id === viewer && row.status !== 'cancelled');
+      .order('created_at', { ascending: false }).limit(5)).find((row) => row.buyer_id === viewer && row.status !== 'cancelled' && !row.received_at);
     if (!order) return null;
     const items = rows(await api.from('product_order_items').select('*').in('order_id', [order.id]).order('line'));
     if (!items.length) return null;

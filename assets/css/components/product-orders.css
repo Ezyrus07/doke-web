@@ -4,6 +4,9 @@
 .orders-product__card p { margin: 0; overflow-wrap: anywhere; }
 .orders-product__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; color: var(--color-heading); }
 .orders-product__head strong { overflow-wrap: anywhere; }
+.orders-product__history { margin: 8px 0 0; font-size: 1.1rem; color: var(--color-heading); }
+.orders-page:is([data-orders-filter="action"], [data-orders-filter="cancelled"]) .orders-product__history { display: none; }
+.orders-product__list:empty { display: none; }
 .orders-product__muted { color: var(--color-text-muted); }
 .orders-product__items { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; overflow-wrap: anywhere; }
 .orders-product__total { display: flex; justify-content: space-between; gap: 12px; color: var(--color-heading); }
