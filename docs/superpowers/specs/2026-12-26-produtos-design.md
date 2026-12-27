@@ -18,7 +18,7 @@ Pedido do dono do produto (26/12): o processo de compra e o sistema por trás pa
 | Fechamento | Endereço, entrega ou retirada, resumo, pagamento |
 | Estoque | Reservado no fechamento; volta se o pagamento não for concluído |
 | Pagamento | **Só em modo de teste**, sem dinheiro real |
-| Envio | O vendedor define o valor da entrega (ou retirada grátis) e informa o código de rastreio |
+| Envio | Retirada ou envio. O frete depende do destino: o vendedor informa o valor em cada pedido, o comprador aprova antes de pagar, e depois vem o código de rastreio. A coluna `delivery_fee_cents` não é usada |
 | Acompanhamento | Pago, em preparo, enviado, entregue, concluído |
 | Depois da compra | Cancelar, devolver (7 dias), contestar, avaliar |
 | Vendedor | Meus produtos, vendas, repasse depois da entrega confirmada |

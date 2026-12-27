@@ -96,8 +96,7 @@
     return {
       category_id: value('category_id'), name: value('name'), description: value('description'),
       city: value('city'), state: value('state').toUpperCase(), district: value('district') || null,
-      offers_pickup: form.elements.namedItem('offers_pickup').checked, offers_delivery: delivery,
-      delivery_fee_cents: delivery ? cents(value('fee') || '0') : 0
+      offers_pickup: form.elements.namedItem('offers_pickup').checked, offers_delivery: delivery
     };
   }
 
@@ -134,15 +133,14 @@
     put('description', data.description);
     put('price', (prices.some((p) => p !== lowest) ? 'A partir de ' : '') + money(lowest));
     put('place', [data.city, data.state].filter(Boolean).join(', '));
-    put('ways', [data.offers_pickup && 'Retirada', data.offers_delivery && (data.delivery_fee_cents > 0
-      ? 'Entrega ' + money(data.delivery_fee_cents) : 'Entrega grátis')].filter(Boolean).join(' · '));
+    put('ways', [data.offers_pickup && 'Retirada', data.offers_delivery && 'Envio, frete informado após o pedido'].filter(Boolean).join(' · '));
     put('options', list.map((v) => v.label + ' (' + v.stock + ')').join(', '));
     put('photos', photos().length === 1 ? '1 foto' : photos().length + ' fotos');
     const cover = photos()[0];
     const image = find('[data-preview-image]');
     image.hidden = !cover;
     if (cover) image.src = cover.url;
-    find('[data-product-fee]').hidden = !data.offers_delivery;
+    find('[data-product-shipping]').hidden = !data.offers_delivery;
   }
 
   // O que falta: [etapa, mensagem, campo].
@@ -158,8 +156,7 @@
     if (new Set(list.map((v) => v.label.toLowerCase())).size !== list.length) return [2, 'Dê um nome diferente a cada opção.', inVariant('label', list.length - 1)];
     if (data.city.length < 2) return [2, 'Informe a cidade.', field('city')];
     if (!/^[A-Z]{2}$/.test(data.state)) return [2, 'Informe a UF com duas letras.', field('state')];
-    if (!data.offers_pickup && !data.offers_delivery) return [2, 'Marque se o cliente retira ou se você entrega.', field('offers_pickup')];
-    if (Number.isNaN(data.delivery_fee_cents)) return [2, 'Confira o valor da entrega.', field('fee')];
+    if (!data.offers_pickup && !data.offers_delivery) return [2, 'Marque se o cliente retira ou se você envia.', field('offers_pickup')];
     if (!photos().length) return [3, 'Escolha pelo menos uma foto.', picker];
     return null;
   }
@@ -239,7 +236,6 @@
       });
       form.elements.namedItem('offers_pickup').checked = row.offers_pickup;
       form.elements.namedItem('offers_delivery').checked = row.offers_delivery;
-      form.elements.namedItem('fee').value = (row.delivery_fee_cents / 100).toFixed(2).replace('.', ',');
       [...row.product_variants].sort(bySort).forEach(variantRow);
       const media = [...row.product_media].sort(bySort);
       const signed = media.length ? await api.storage.from(bucket).createSignedUrls(media.map((m) => pathOf(ownerId, m.id)), 3600) : { data: [] };

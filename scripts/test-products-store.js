@@ -92,6 +92,8 @@ function fake({ viewer, admin = false }) {
       await tab.getByRole('button', { name: 'Pequeno' }).click();
       assert.match(await tab.locator('.product-view__info').textContent(), /10,00.*Esgotado.*@maria/s);
       assert.strictEqual(await tab.getByRole('button', { name: 'Comprar' }).isDisabled(), true);
+      // O frete depende do destino: a loja não mostra valor de entrega.
+      assert.match(await tab.locator('.product-view__info').textContent(), /frete informado após o pedido/);
       if (shots) await tab.screenshot({ path: shots + '/produto-ver-' + width + '.png', fullPage: true });
       await tab.close();
     }

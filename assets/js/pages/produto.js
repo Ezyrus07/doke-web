@@ -80,7 +80,7 @@
     const by = node('p', '', 'Vendido por ');
     by.append(seller);
     const ways = [row.offers_pickup && 'Retirada em ' + [row.district, row.city + ', ' + row.state].filter(Boolean).join(', '),
-      row.offers_delivery && (row.delivery_fee_cents > 0 ? 'Entrega por ' + money(row.delivery_fee_cents) : 'Entrega grátis')].filter(Boolean);
+      row.offers_delivery && 'Envio: frete informado após o pedido'].filter(Boolean);
     info.append(node('h1', '', row.name), price, group, stock, by, ...ways.map((way) => node('p', '', way)),
       node('p', 'product-view__description', row.description));
 

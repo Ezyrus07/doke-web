@@ -15,7 +15,7 @@
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20261223-conversa-v1"></script>
 
   <link rel="stylesheet" href="assets/css/pages/anunciar-servico-foundation.css?v=20261228-loja-v1">
-  <link rel="stylesheet" href="assets/css/pages/vender-produto.css?v=20261228-envio-v1">
+  <link rel="stylesheet" href="assets/css/pages/vender-produto.css?v=20261228-frete-v1">
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
  <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20261213-janela-padrao-v3">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
@@ -112,11 +112,9 @@
                     </div>
                     <div class="product-form__ways">
                       <label class="product-form__check"><input class="doke-checkbox" type="checkbox" name="offers_pickup" checked><span>O cliente pode retirar</span></label>
-                      <label class="product-form__check"><input class="doke-checkbox" type="checkbox" name="offers_delivery"><span>Eu entrego</span></label>
+                      <label class="product-form__check"><input class="doke-checkbox" type="checkbox" name="offers_delivery"><span>Eu envio</span></label>
                     </div>
-                    <div class="post-service-grid" data-product-fee hidden>
-                      <label class="post-service-field doke-field"><span>Valor da entrega (R$)</span><input class="doke-input" type="text" name="fee" inputmode="decimal" value="0,00"></label>
-                    </div>
+                    <p class="product-form__hint" data-product-shipping hidden>Você informa o frete quando receber o pedido.</p>
                   </div>
 
                   <div class="post-service-step-panel" data-step-panel="3" hidden>
@@ -174,7 +172,7 @@
 
   <script src="assets/js/core/navigation-registry.js?v=20261228-loja-v1" defer></script>
   <script src="assets/js/core/navigation-lifecycle.js?v=20261215-admin-workspace-v1" defer></script>
-  <script src="assets/js/core/app.js?v=20261228-loja-v1" defer></script>
+  <script src="assets/js/core/app.js?v=20261228-frete-v1" defer></script>
   <script src="assets/js/components/operational-event-toast.js?v=20261223-avisos-v2" defer></script>
   <script src="assets/js/core/experience-runtime.js?v=20260711-experience-runtime-v1" defer></script>
   <script src="assets/js/ui/mobile-drawer-standard.js?v=20261224-menu-nome-v1" defer></script>
@@ -191,7 +189,7 @@
   <script src="assets/js/components/doke-lite-select.js?v=20261219-avisos-v2" defer></script>
   <script src="assets/js/pages/profile/portfolio-composer.js?v=20261220-capa-v1" defer></script>
   <script src="assets/js/components/profile-products.js?v=20261228-cartoes-v4" defer></script>
-  <script src="assets/js/pages/vender-produto.js?v=20261228-envio-v1" defer></script>
+  <script src="assets/js/pages/vender-produto.js?v=20261228-frete-v1" defer></script>
   <script defer src="assets/js/components/forms/form-guided-progress.js?v=20261206-guided-forms-r1"></script>
   <script defer src="assets/js/components/forms/form-flow-comfort.js?v=20261228-produtos-v3"></script>
   <script src="assets/js/services/profile-service.js?v=20261224-textos-v1" defer></script>

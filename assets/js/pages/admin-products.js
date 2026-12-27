@@ -15,7 +15,7 @@
     list.replaceChildren(box);
   };
   const money = (cents) => (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-  const columns = 'id,seller_id,category_id,name,description,city,state,offers_pickup,offers_delivery,delivery_fee_cents,product_variants(label,price_cents,stock,sort_order),product_media(id,sort_order)';
+  const columns = 'id,seller_id,category_id,name,description,city,state,offers_pickup,offers_delivery,product_variants(label,price_cents,stock,sort_order),product_media(id,sort_order)';
 
   async function review(api, id, decision) {
     if (decision === 'rejected' && !await root.DokeDialog.confirm('Quem vende é avisado, ajusta e envia de novo.',
@@ -32,7 +32,7 @@
       node('p', 'admin-list-item__copy', '@' + (username || 'usuário') + ' · ' + row.city + ', ' + row.state),
       node('p', 'admin-list-item__copy', row.description),
       node('p', 'admin-list-item__copy', row.product_variants.map((v) => v.label + ': ' + money(v.price_cents) + ' (' + v.stock + ')').join(' · ')),
-      node('p', 'admin-list-item__copy', [row.offers_pickup && 'Retirada', row.offers_delivery && 'Entrega ' + money(row.delivery_fee_cents)].filter(Boolean).join(' · '))
+      node('p', 'admin-list-item__copy', [row.offers_pickup && 'Retirada', row.offers_delivery && 'Envio'].filter(Boolean).join(' · '))
     );
     const photos = node('div', 'admin-product__photos');
     [...row.product_media].sort((a, b) => a.sort_order - b.sort_order).forEach((media) => {
