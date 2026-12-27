@@ -29,6 +29,8 @@
   var runtimeSeen = new Set();
   // O mesmo fato chega por dois caminhos (tela e servidor) quase juntos; depois disso é novidade.
   var RECENT_MS = 8000;
+  var SHOWN_KEY = 'doke.operational.shown.v1.';
+  var MISSED_DAYS = 7;
   var recentOrders = new Map();
   var sessionDigestTimer = 0;
 
@@ -177,12 +179,10 @@
       return matchesNotificationUser(notification) && allows(notification);
     });
 
-    var messages = notifications.filter(isMessageNotification).length;
-
+    // Os outros avisos pulam um a um quando chegam do banco (announceMissed).
     return {
       orders: orders,
-      messages: messages,
-      notifications: notifications.length
+      messages: notifications.filter(isMessageNotification).length
     };
   }
 
@@ -202,21 +202,20 @@
     var segments = [];
     if (counts.orders > 0) segments.push(pluralizeCount(counts.orders, 'pedido', 'pedidos'));
     if (counts.messages > 0) segments.push(pluralizeCount(counts.messages, 'mensagem', 'mensagens'));
-    if (counts.notifications > 0) segments.push(pluralizeCount(counts.notifications, 'notificação', 'notificações'));
     if (!segments.length) return null;
 
-    var targetUrl = counts.orders > 0 ? 'pedidos.html' : counts.messages > 0 ? 'mensagens.html' : 'notificacoes.html';
-    var category = counts.orders > 0 ? 'orders' : counts.messages > 0 ? 'messages' : 'notifications';
+    var targetUrl = counts.orders > 0 ? 'pedidos.html' : 'mensagens.html';
+    var category = counts.orders > 0 ? 'orders' : 'messages';
     var summary = joinSegments(segments);
 
     return {
       id: 'session-digest-' + normalizeText(user && user.id || 'professional'),
-      eventKey: ['session_digest', normalizeText(user && user.id || 'professional'), counts.orders, counts.messages, counts.notifications].join(':'),
+      eventKey: ['session_digest', normalizeText(user && user.id || 'professional'), counts.orders, counts.messages].join(':'),
       type: 'session_digest',
       status: '',
       category: category,
       title: 'Você tem atualizações pendentes',
-      body: summary.charAt(0).toUpperCase() + summary.slice(1) + (counts.orders + counts.messages + counts.notifications === 1 ? ' aguarda sua atenção.' : ' aguardam sua atenção.'),
+      body: summary.charAt(0).toUpperCase() + summary.slice(1) + (counts.orders + counts.messages === 1 ? ' aguarda sua atenção.' : ' aguardam sua atenção.'),
       orderId: '',
       conversationId: '',
       messageId: '',
@@ -673,6 +672,50 @@
     });
   }
 
+  function readShown(account) {
+    try { return safeParse(root.localStorage.getItem(SHOWN_KEY + account), []); } catch (error) { return []; }
+  }
+
+  function rememberShown(account, ids) {
+    if (!account || !ids.length) return;
+    var known = readShown(account).filter(function (id) { return ids.indexOf(id) === -1; });
+    try { root.localStorage.setItem(SHOWN_KEY + account, JSON.stringify(ids.concat(known).slice(0, 200))); } catch (error) {}
+  }
+
+  // O que chegou enquanto a pessoa estava fora pula na tela quando ela volta, uma vez por aparelho.
+  function announceMissed(detail) {
+    var account = getCurrentUserId();
+    if (!account || detail.source !== 'remote-list' || detail.accountId !== account) return;
+    var shown = readShown(account);
+    var since = Date.now() - MISSED_DAYS * 86400000;
+    var missed = (detail.items || []).filter(function (item) {
+      return item && item.id && String(item.userId) === account && matchesNotificationUser(item)
+        && shown.indexOf(String(item.id)) === -1 && Date.parse(item.createdAt || '') > since;
+    }).sort(function (a, b) { return Date.parse(b.createdAt) - Date.parse(a.createdAt); });
+    if (!missed.length) return;
+    rememberShown(account, missed.map(function (item) { return String(item.id); }));
+    // Na própria lista de avisos não precisa pular.
+    if (documentRef.body && documentRef.body.dataset.page === 'notificacoes') return;
+    return withDelivery(function (delivery) {
+      var allowed = missed.filter(function (item) { return delivery.decide(item).outcome === delivery.outcomes.ALLOW_TOAST; });
+      if (!allowed.length) return null;
+      var event = normalizeNotification(allowed[0]);
+      if (allowed.length > 1) {
+        event.category = 'notifications';
+        event.body = event.title + ' e mais ' + pluralizeCount(allowed.length - 1, 'aviso', 'avisos') + '.';
+        event.title = 'Você tem avisos novos';
+        event.targetUrl = 'notificacoes.html';
+        event.actionLabel = 'Ver avisos';
+      }
+      // Já estar salvo no aparelho não conta como visto.
+      event.id = 'missed:' + event.id;
+      event.eventKey = '';
+      event.orderId = '';
+      event.messageId = '';
+      return renderToast(event);
+    });
+  }
+
   function itemKey(item) {
     return normalizeText(item && (item.id || item.eventKey || item.createdAt || item.updatedAt || JSON.stringify(item).slice(0, 120)));
   }
@@ -751,6 +794,12 @@
 
   function init() {
     primeCurrentStorage();
+    documentRef.addEventListener('doke:notifications-synced', function (event) { announceMissed(event.detail || {}); });
+    // Aviso que pulou ao vivo não pula de novo depois.
+    documentRef.addEventListener('doke:notification-created', function (event) {
+      var item = event.detail && event.detail.notification;
+      if (item && item.id && documentRef.visibilityState === 'visible') rememberShown(getCurrentUserId(), [String(item.id)]);
+    });
     ['doke:notification-created', 'doke:message-sent', 'doke:order-created', 'doke:order-status-changed'].forEach(bindDocumentEvent);
     ['doke:auth-session-change', 'doke:auth-surface-ready'].forEach(function (eventName) {
       documentRef.addEventListener(eventName, scheduleSessionDigest);
