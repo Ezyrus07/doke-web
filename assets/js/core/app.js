@@ -653,6 +653,54 @@ const syncSidebarOperationalBadges = () => {
   syncSidebarBadgeNode('[data-sidebar-orders-count]', getLocalOpenOrdersCount());
   syncSidebarBadgeNode('[data-sidebar-messages-count]', getLocalUnreadMessageCount());
   syncSidebarBadgeNode('[data-sidebar-notifications-count]', getLocalUnreadNotificationsCount());
+  paintHeaderCart();
+};
+
+// Carrinho no topo: só aparece quando há item. O último total fica guardado para aparecer sem piscar.
+const HEADER_CART_KEY = 'doke.cart.header.v1';
+
+const paintHeaderCart = () => {
+  const userId = String(getCurrentSessionUser()?.id || '');
+  let saved = {};
+  try { saved = JSON.parse(window.localStorage.getItem(HEADER_CART_KEY)) || {}; } catch (_error) { /* Sem total guardado. */ }
+  const count = userId && saved.user === userId ? Number(saved.count) || 0 : 0;
+  // O celular tem o seu próprio topo, com botões próprios.
+  document.querySelectorAll('[data-header-slot="actions"], [data-shell-context-actions]').forEach((slot) => {
+    const phone = slot.hasAttribute('data-shell-context-actions');
+    let button = slot.querySelector('[data-header-cart]');
+    if (!count) { button?.remove(); return; }
+    if (!button) {
+      button = document.createElement(phone ? 'a' : 'button');
+      if (phone) button.href = 'produtos.html?ver=carrinho';
+      else {
+        button.type = 'button';
+        button.setAttribute('data-header-nav', 'produtos.html?ver=carrinho');
+      }
+      button.className = phone ? 'doke-mobile-shell__notification' : 'home-side-meta__alert';
+      button.setAttribute('data-header-cart', '');
+      button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11h10.6L20 7H6"></path><circle cx="9" cy="19" r="1.4"></circle><circle cx="17" cy="19" r="1.4"></circle></svg><span class="header-cart__count" aria-hidden="true"></span>';
+      // Depois dos outros botões, para não mudar a posição deles; no celular, antes do sino.
+      slot.insertBefore(button, slot.querySelector(phone ? '.doke-mobile-shell__notification' : '.home-side-meta__profile-wrap'));
+    }
+    button.setAttribute('aria-label', `Carrinho: ${count} ${count === 1 ? 'item' : 'itens'}`);
+    button.querySelector('.header-cart__count').textContent = count > 9 ? '9+' : String(count);
+  });
+};
+
+const countHeaderCart = async () => {
+  const api = window.DokeSupabase?.getClient();
+  if (!api) { paintHeaderCart(); return; }
+  try {
+    const userId = (await api.auth.getSession()).data?.session?.user?.id;
+    if (userId) {
+      const { count, error } = await api.from('cart_items').select('variant_id', { count: 'exact', head: true });
+      if (error) throw error;
+      window.localStorage.setItem(HEADER_CART_KEY, JSON.stringify({ user: userId, count }));
+    }
+  } catch (error) {
+    console.warn('[Kontrat:header-cart]', error);
+  }
+  paintHeaderCart();
 };
 
 window.Doke = window.Doke || {};
@@ -1778,6 +1826,7 @@ const initializeCurrentView = () => {
   syncTopbarScrollState();
   syncHeaderLocation();
   syncSidebarOperationalBadges();
+  countHeaderCart();
   if (usesPageSearchOnlyMobile()) {
     closeMobileSearch();
   }
@@ -2406,6 +2455,11 @@ document.addEventListener("keydown", (event) => {
 });
 
 initializeCurrentView();
+
+countHeaderCart();
+['doke:cart-changed', 'doke:auth-session-change', 'doke:supabase-client-ready', 'doke:supabase-sdk-ready'].forEach((eventName) => {
+  document.addEventListener(eventName, () => { countHeaderCart(); });
+});
 
 ['doke:notification-created', 'doke:notification-updated', 'doke:notifications-synced', 'doke:message-sent', 'doke:order-created', 'doke:order-status-changed', 'doke:auth-session-change', 'doke:auth-surface-ready'].forEach((eventName) => {
   document.addEventListener(eventName, () => {

@@ -973,6 +973,7 @@
     document.body.classList.add('doke-mobile-shell-mounted');
     document.documentElement.removeAttribute('data-doke-mobile-shell');
     document.body.prepend(createShell(cfg));
+    window.Doke?.syncOperationalBadges?.();
     if (hasBottomNav(cfg)) {
       document.body.appendChild(createNav(cfg));
     }

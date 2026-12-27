@@ -286,7 +286,7 @@
     justify-self: end;
   }
 
-  body.doke-mobile-shell-mounted .doke-mobile-shell__actions--empty {
+  body.doke-mobile-shell-mounted .doke-mobile-shell__actions--empty:not(:has([data-header-cart])) {
     display: none;
   }
 
@@ -860,6 +860,27 @@
     height: var(--doke-mobile-shell-action-size);
     min-height: var(--doke-mobile-shell-action-size);
     max-height: var(--doke-mobile-shell-action-size);
+  }
+
+  /* Quantidade no botão do carrinho. */
+  body.doke-mobile-shell-mounted .doke-mobile-shell__notification[data-header-cart] {
+    position: relative;
+  }
+
+  body.doke-mobile-shell-mounted [data-header-cart] .header-cart__count {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 3px;
+    border-radius: 999px;
+    background: var(--color-danger-strong, #d64545);
+    color: #fff;
+    font-size: 0.62rem;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
   }
 
   body.doke-mobile-shell-mounted .doke-mobile-shell__actions--single {

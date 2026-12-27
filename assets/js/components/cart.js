@@ -21,13 +21,14 @@
     return element;
   }
 
+  const changedCart = () => document.dispatchEvent(new CustomEvent('doke:cart-changed'));
   const rows = (result) => { if (result.error) throw result.error; return result.data || []; };
   const viewerId = async (api) => (await api.auth.getSession()).data?.session?.user?.id;
 
   // 'added', 'already' (essa opção já estava lá) ou o erro do banco.
   async function add(api, variantId) {
     const { error } = await api.from('cart_items').insert({ variant_id: variantId });
-    if (!error) return 'added';
+    if (!error) { changedCart(); return 'added'; }
     if (error.code === '23505') return 'already';
     throw error;
   }
@@ -266,6 +267,7 @@
     // Mudar um item redesenha só a lista e o total; o endereço digitado continua lá.
     async function refresh() {
       const items = await read(api);
+      changedCart();
       if (!items.length) { container.replaceChildren(empty('Seu carrinho está vazio', 'produtos.html', 'Ver produtos')); return; }
       const found = items.filter((item) => item.row);
       const urls = found.length ? await signedUrls(api, found.map((item) => item.row)) : new Map();

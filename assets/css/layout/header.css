@@ -86,6 +86,28 @@
 
 .app-header .home-side-meta__tablet-menu svg,
 .app-header .home-side-meta__search svg,
+/* Quantidade no botão do carrinho. */
+.app-header .home-side-meta__alert[data-header-cart] {
+  position: relative;
+  overflow: visible;
+}
+
+.app-header .header-cart__count {
+  position: absolute;
+  inset-block-start: -4px;
+  inset-inline-end: -4px;
+  min-inline-size: 18px;
+  block-size: 18px;
+  padding-inline: 4px;
+  border-radius: 999px;
+  background: var(--color-danger-strong, #d64545);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
 /* Resposta do suporte ainda não lida. */
 .app-header .home-side-meta__alert[data-support-unread] {
   position: relative;
