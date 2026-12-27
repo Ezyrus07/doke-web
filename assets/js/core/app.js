@@ -1023,7 +1023,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/marketplace-foundation.css",
     "assets/css/pages/search-results.css"
   ],
-  "/pedidos.html": ["assets/css/pages/pedidos-foundation.css"],
+  "/pedidos.html": ["assets/css/pages/pedidos-foundation.css", "assets/css/components/compare-proposals.css"],
   "/mensagens.html": ["assets/css/pages/messaging-foundation.css"],
   "/notificacoes.html": ["assets/css/pages/notificacoes-foundation.css"],
   "/novidades.html": ["assets/css/pages/novidades-foundation.css"],
@@ -1067,7 +1067,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/search/results-skeleton-shape.js?v=20261228-workers-v1",
     "assets/js/pages/search-results.js?v=20261228-match-v5"
   ],
-  "/pedidos.html": ["assets/js/pages/pedidos.js"],
+  "/pedidos.html": ["assets/js/components/compare-proposals.js?v=20261229-comparar-v1", "assets/js/pages/pedidos.js"],
   "/mensagens.html": ["assets/js/components/chat-composer-tools.js?v=20261219-mais-v1", "assets/js/pages/mensagens.js?v=20261225-proposta-v1"],
   "/notificacoes.html": ["assets/js/pages/notificacoes.js"],
   "/novidades.html": ["assets/js/components/platform-news.js?v=20261219-novidades-v1", "assets/js/pages/novidades.js?v=20261219-novidades-v1"],
