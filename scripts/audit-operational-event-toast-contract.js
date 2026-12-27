@@ -6,7 +6,7 @@ const path = require('path');
 
 const root = process.cwd();
 const fail = [];
-const jsVersion = '20261229-avisos-v1';
+const jsVersion = '20261229-aviso-venda-v1';
 const cssVersion = '20261223-avisos-v2';
 const componentPath = 'assets/js/components/operational-event-toast.js';
 const cssPath = 'assets/css/components/feedback/notification-event-toast.css';
