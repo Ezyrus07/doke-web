@@ -6,25 +6,17 @@
   function DokeInitProduct() {
     const view = document.querySelector('[data-product-view]');
     const products = root.KontratProfileProducts;
-    if (!view || !products || view.dataset.ready) return;
+    if (!view || !products || !root.KontratProductView || view.dataset.ready) return;
     view.dataset.ready = 'true';
 
     const status = view.querySelector('[data-view-status]');
-    const { columns, bySort, pathOf, signedUrls, priceParts, cents } = products;
+    const { columns, bySort, signedUrls, cents } = products;
 
     function node(tag, className, text) {
       const element = document.createElement(tag);
       if (className) element.className = className;
       if (text) element.textContent = text;
       return element;
-    }
-
-    function photo(url, name) {
-      const image = node('img');
-      image.src = url;
-      image.alt = 'Foto de ' + name;
-      image.setAttribute('data-media-lightbox', '');
-      return image;
     }
 
     // Sem produto para mostrar, o desenho de carregamento sai junto.
@@ -37,74 +29,6 @@
     function painted(images) {
       return Promise.race([Promise.all(images.map((image) => image.decode().catch(() => {}))),
         new Promise((done) => root.setTimeout(done, 4000))]);
-    }
-
-    // Preço e quantidade acompanham a opção escolhida.
-    function options(row, price, stock) {
-      const list = [...row.product_variants].sort(bySort);
-      const group = node('div', 'product-view__options');
-      group.setAttribute('role', 'group');
-      group.setAttribute('aria-label', 'Opções');
-      let current = [];
-      const choose = (variant, button) => {
-        current = [variant, button];
-        price.replaceChildren(...priceParts(variant.price_cents, row.discount_percent));
-        stock.textContent = variant.stock === 0 ? 'Esgotado' : variant.stock === 1 ? 'Última unidade' : variant.stock + ' disponíveis';
-        group.querySelectorAll('button').forEach((other) => {
-          other.setAttribute('aria-pressed', String(other === button));
-          other.classList.toggle('is-active', other === button);
-        });
-      };
-      list.forEach((variant) => {
-        const button = node('button', 'doke-btn doke-filter-chip', variant.label);
-        button.type = 'button';
-        button.addEventListener('click', () => choose(variant, button));
-        group.append(button);
-      });
-      if (list.length) choose(list.find((v) => v.stock > 0) || list[0], group.children[Math.max(0, list.findIndex((v) => v.stock > 0))]);
-      group.hidden = list.length < 2;
-      group.refresh = () => { if (current.length) choose(...current); };
-      return group;
-    }
-
-    function icon(paths) {
-      const box = node('span', 'product-view__icon');
-      box.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + paths + '</svg>';
-      return box;
-    }
-
-    // Quem vende: foto, @ e o caminho para o perfil, numa linha só.
-    function sellerRow(id, person) {
-      const username = person?.username;
-      const row = node('a', 'product-view__seller');
-      row.href = 'perfil.html?id=' + encodeURIComponent(id);
-      const avatar = node(person?.avatar_url ? 'img' : 'span', 'product-view__avatar', person?.avatar_url ? '' : String(username || 'K').charAt(0).toUpperCase());
-      if (person?.avatar_url) { avatar.src = person.avatar_url; avatar.alt = ''; }
-      const name = node('span', 'product-view__seller-name');
-      name.append(node('small', '', 'Vendido por'), node('strong', '', username ? '@' + username : 'Ver quem vende'));
-      row.append(avatar, name, node('span', 'product-view__seller-link', 'Ver perfil'));
-      return row;
-    }
-
-    // Retirada e envio juntos.
-    function waysBox(row) {
-      const box = node('ul', 'product-view__ways');
-      const way = (paths, title, text) => {
-        const item = node('li');
-        const copy = node('span');
-        copy.append(node('strong', '', title), node('small', '', text));
-        item.append(icon(paths), copy);
-        box.append(item);
-      };
-      if (row.offers_pickup) {
-        way('<path d="M12 21s7-6.2 7-11.500a7 7 0 1 0-14 0C5 14.800 12 21 12 21z"></path><circle cx="12" cy="9.500" r="2.500"></circle>',
-          'Retirada', [row.district, row.city + ', ' + row.state].filter(Boolean).join(', '));
-      }
-      if (row.offers_delivery) {
-        way('<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"></path><circle cx="7" cy="17.500" r="1.800"></circle><circle cx="17" cy="17.500" r="1.800"></circle>',
-          'Envio', 'Frete informado após o pedido');
-      }
-      return box;
     }
 
     // Preço e desconto mudam aqui mesmo: não passam pela análise.
@@ -238,23 +162,10 @@
       const viewer = (await api.auth.getSession()).data?.session?.user?.id;
       const people = await api.from('user_profiles').select('user_id,username,avatar_url').in('user_id', [row.seller_id]);
 
-      const gallery = node('div', 'product-view__gallery');
-      const images = [...row.product_media].sort(bySort).map((m) => urls.get(pathOf(row.seller_id, m.id))).filter(Boolean);
-      if (images.length) gallery.append(photo(images[0], row.name));
-      if (images.length > 1) {
-        const thumbs = node('div', 'product-view__thumbs');
-        thumbs.append(...images.slice(1).map((url) => photo(url, row.name)));
-        gallery.append(thumbs);
-      }
-
-      const info = node('div', 'product-view__info');
-      const price = node('span', 'product-view__price');
-      const stock = node('p', 'product-view__stock');
-      const group = options(row, price, stock);
-      info.append(node('h1', '', row.name), price, stock, group);
-
       const admin = Boolean(viewer) && (await api.rpc('can_review_products')).data === true;
 
+      const actions = [];
+      let ad = null;
       if (viewer === row.seller_id) {
         const edit = node('a', 'doke-btn doke-btn--tonal', 'Editar produto');
         edit.href = 'vender-produto.html?produto=' + row.id;
@@ -263,28 +174,24 @@
           const change = node('button', 'doke-btn doke-btn--primary', 'Preço e desconto');
           change.type = 'button';
           change.addEventListener('click', () => {
-            const form = priceEditor(api, row, buttons, group.refresh);
+            const form = priceEditor(api, row, buttons, ad.refresh);
             buttons.replaceWith(form);
             form.querySelector('input').focus();
           });
           buttons.append(change);
         }
         buttons.append(edit);
-        info.append(buttons);
-        if (row.review_status !== 'approved') info.append(node('p', '', 'Só você e a equipe veem este produto até ele ser aprovado.'));
-        if (row.review_reason && row.review_status !== 'pending') info.append(node('p', '', 'Motivo: ' + row.review_reason));
+        actions.push(buttons);
+        if (row.review_status !== 'approved') actions.push(node('p', '', 'Só você e a equipe veem este produto até ele ser aprovado.'));
+        if (row.review_reason && row.review_status !== 'pending') actions.push(node('p', '', 'Motivo: ' + row.review_reason));
       } else {
         const buy = node('button', 'doke-btn doke-btn--primary', 'Comprar');
         buy.type = 'button';
         buy.disabled = true;
-        info.append(buy, node('p', '', 'A compra pelo site ainda está sendo preparada.'));
+        actions.push(buy, node('p', '', 'A compra pelo site ainda está sendo preparada.'));
       }
-      info.append(sellerRow(row.seller_id, people.data?.[0]), waysBox(row));
-
-      const layout = node('div', 'product-view');
-      layout.append(gallery, info);
-      const about = node('section', 'product-view__about');
-      about.append(node('h2', '', 'Descrição'), node('p', 'product-view__description', row.description));
+      ad = root.KontratProductView.build(row, { urls, person: people.data?.[0], actions });
+      const { layout, about } = ad;
       const crumbs = node('nav', 'product-view__crumbs');
       crumbs.setAttribute('aria-label', 'Você está em');
       const back = node('a', '', 'Produtos');

@@ -20,6 +20,7 @@
   const dropped = new Set(); // fotos já salvas que a pessoa tirou
   let saved = []; // fotos já salvas: { id, url }
   let row = null;
+  let seller = null; // como o cliente vê quem vende
   // Pedido de ajuste ou recusa: salvar manda de volta para a análise.
   const returned = () => ['changes_requested', 'rejected'].includes(row?.review_status);
 
@@ -129,29 +130,27 @@
     }));
   }
 
-  // O mesmo cartão da loja, montado com o que está no formulário.
-  function previewCard(data, list) {
-    const cover = photos()[0];
-    const draft = { ...data, id: 'previa', seller_id: 'previa', product_variants: list.filter((v) => v.price_cents >= 0),
-      product_media: cover ? [{ id: 'capa', sort_order: 0 }] : [],
+  // O mesmo anúncio que o cliente abre, montado com o que está no formulário.
+  function previewAd(data, list) {
+    const media = photos().map((photo, index) => ({ id: 'foto' + index, sort_order: index, url: photo.url }));
+    const draft = { ...data, seller_id: 'previa', product_media: media, product_variants: list.filter((v) => v.price_cents >= 0),
       discount_percent: data.discount_percent > 0 && data.discount_percent <= 90 ? data.discount_percent : 0 };
-    const card = root.KontratStoreCard.create(draft, new Map(cover ? [[pathOf('previa', 'capa'), cover.url]] : []));
-    // É só a prévia: não leva a lugar nenhum.
-    card.querySelector('a').removeAttribute('href');
-    find('[data-preview-card]').replaceChildren(card);
+    const buy = node('button', 'doke-btn doke-btn--primary', 'Comprar');
+    buy.type = 'button';
+    buy.disabled = true;
+    const { layout, about } = root.KontratProductView.build(draft, {
+      urls: new Map(media.map((m) => [pathOf('previa', m.id), m.url])), person: seller, actions: [buy]
+    });
+    layout.classList.add('product-view--preview');
+    about.classList.add('is-preview');
+    // Sair da página aqui perderia o que foi digitado.
+    layout.querySelector('.product-view__seller').inert = true;
+    find('[data-preview-ad]').replaceChildren(layout, about);
   }
 
   function preview() {
     const data = readData();
-    const list = readVariants();
-    const category = form.elements.namedItem('category_id');
-    const put = (name, text) => { find('[data-preview-' + name + ']').textContent = text; };
-    put('category', category.selectedOptions[0]?.textContent || '');
-    put('description', data.description);
-    put('options', list.map((v) => v.label + ' (' + v.stock + ')').join(', '));
-    put('ways', [data.offers_pickup && 'Retirada', data.offers_delivery && 'Envio, frete informado após o pedido'].filter(Boolean).join(' · '));
-    put('photos', photos().length === 1 ? '1 foto' : photos().length + ' fotos');
-    if (step === 4) previewCard(data, list);
+    if (step === 4) previewAd(data, readVariants());
     find('[data-product-shipping]').hidden = !data.offers_delivery;
   }
 
@@ -231,6 +230,7 @@
     const api = root.DokeSupabase?.getClient();
     if (!api) return block('Produtos indisponíveis agora. Tente novamente.');
     const ownerId = (await api.auth.getSession()).data?.session?.user?.id;
+    if (ownerId) api.from('user_profiles').select('user_id,username,avatar_url').in('user_id', [ownerId]).then((found) => { seller = found.data?.[0] || null; preview(); });
     if (!ownerId) return block('Entre na sua conta para vender um produto.');
     const allowed = await api.rpc('can_sell_products', { p_user_id: ownerId });
     if (allowed.error) return block('Não foi possível conferir sua conta. Atualize a página.');

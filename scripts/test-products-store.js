@@ -112,7 +112,7 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
 
     // Página do produto: começa na opção com estoque; comprar fica desativado e explicado.
     for (const width of [1280, 390]) {
-      tab = await open('/produto.html?id=Bolo', { viewer: 'outro', more: true }, ['components/profile-products.js', 'components/store-card.js', 'pages/produto.js'], width);
+      tab = await open('/produto.html?id=Bolo', { viewer: 'outro', more: true }, ['components/profile-products.js', 'components/store-card.js', 'components/product-view.js', 'pages/produto.js'], width);
       await tab.locator('.product-view').waitFor();
       // Relacionados: só o que está à venda, sem repetir o próprio produto.
       await tab.locator('.product-view__related .store-card').first().waitFor();
@@ -128,12 +128,12 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
       await tab.close();
     }
     // Sem outro produto à venda, a área de relacionados não aparece.
-    tab = await open('/produto.html?id=Bolo', { viewer: 'outro' }, ['components/profile-products.js', 'components/store-card.js', 'pages/produto.js']);
+    tab = await open('/produto.html?id=Bolo', { viewer: 'outro' }, ['components/profile-products.js', 'components/store-card.js', 'components/product-view.js', 'pages/produto.js']);
     await tab.locator('.product-view').waitFor();
     await tab.waitForTimeout(200);
     assert.strictEqual(await tab.locator('.product-view__related').count(), 0);
     await tab.close();
-    tab = await open('/produto.html?id=nao-existe', { viewer: null }, ['components/profile-products.js', 'pages/produto.js']);
+    tab = await open('/produto.html?id=nao-existe', { viewer: null }, ['components/profile-products.js', 'components/product-view.js', 'pages/produto.js']);
     await tab.getByText('não está disponível').waitFor();
     await tab.close();
 
@@ -143,7 +143,7 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
     assert.strictEqual(await tab.locator('[data-admin-tab]').isVisible(), false);
     await tab.close();
     // Quem vende muda preço e desconto na própria página, sem passar pela análise.
-    tab = await open('/produto.html?id=Bolo', { viewer: 'dono' }, ['components/profile-products.js', 'pages/produto.js'], 390);
+    tab = await open('/produto.html?id=Bolo', { viewer: 'dono' }, ['components/profile-products.js', 'components/product-view.js', 'pages/produto.js'], 390);
     await tab.getByRole('button', { name: 'Preço e desconto' }).click();
     await tab.getByLabel('Preço de Grande (R$)').fill('0,50');
     await tab.getByRole('button', { name: 'Salvar' }).click();
@@ -158,7 +158,7 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
     assert.deepStrictEqual(await tab.evaluate(() => window.log), [['update', 'product_variants', { price_cents: 2000 }], ['update', 'products', { discount_percent: 25 }]]);
     await tab.close();
     // Outra pessoa não vê o botão.
-    tab = await open('/produto.html?id=Bolo', { viewer: 'outro' }, ['components/profile-products.js', 'pages/produto.js']);
+    tab = await open('/produto.html?id=Bolo', { viewer: 'outro' }, ['components/profile-products.js', 'components/product-view.js', 'pages/produto.js']);
     await tab.locator('.product-view').waitFor();
     assert.strictEqual(await tab.getByRole('button', { name: 'Preço e desconto' }).count(), 0);
     await tab.close();
@@ -169,7 +169,7 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
     assert.strictEqual(await tab.getByRole('link', { name: 'Analisar' }).getAttribute('href'), 'produto.html?id=Em%20analise');
     await tab.close();
 
-    const analysis = ['ui/system-dialog.js', 'components/profile-products.js', 'pages/produto.js'];
+    const analysis = ['ui/system-dialog.js', 'components/profile-products.js', 'components/product-view.js', 'pages/produto.js'];
     // Quem não é admin não vê a análise.
     tab = await open('/produto.html?id=Em%20analise', { viewer: 'outro' }, analysis);
     await tab.locator('.product-view').waitFor();
