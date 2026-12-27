@@ -1178,7 +1178,7 @@ function normalizeDemoItems(items) {
   }
 
   function bootstrapRemoteNotifications() {
-    if (!getSupabaseClient()) return;
+    // Em algumas páginas a biblioteca do banco chega depois; o ciclo alcança quando ela chegar.
     refreshRemoteNotifications('bootstrap de notificações');
     startRemoteRefreshLoop();
   }

@@ -6,6 +6,13 @@ const { chromium } = require('playwright');
 const file = (name) => path.join(__dirname, '..', name);
 
 (async () => {
+  // Aviso que o banco cria sem chave própria continua podendo pular na tela.
+  const contract = { window: {} };
+  require('node:vm').runInNewContext(require('node:fs').readFileSync(file('assets/js/core/notification-event.js'), 'utf8'), contract);
+  const events = contract.window.Doke.notificationEvent;
+  for (const type of ['product_order', 'product_question', 'community_report']) {
+    assert.equal(events.normalize({ type, category: 'system', remoteId: 'r1' }).accepted, true, type);
+  }
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();

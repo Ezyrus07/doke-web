@@ -693,12 +693,14 @@
         && shown.indexOf(String(item.id)) === -1 && Date.parse(item.createdAt || '') > since;
     }).sort(function (a, b) { return Date.parse(b.createdAt) - Date.parse(a.createdAt); });
     if (!missed.length) return;
-    rememberShown(account, missed.map(function (item) { return String(item.id); }));
+    var remember = function (items) { rememberShown(account, items.map(function (item) { return String(item.id); })); };
     // Na própria lista de avisos não precisa pular.
-    if (documentRef.body && documentRef.body.dataset.page === 'notificacoes') return;
+    if (documentRef.body && documentRef.body.dataset.page === 'notificacoes') return remember(missed);
     return withDelivery(function (delivery) {
       var allowed = missed.filter(function (item) { return delivery.decide(item).outcome === delivery.outcomes.ALLOW_TOAST; });
       if (!allowed.length) return null;
+      // Só o que vai para a tela conta como visto.
+      remember(allowed);
       var event = normalizeNotification(allowed[0]);
       if (allowed.length > 1) {
         event.category = 'notifications';

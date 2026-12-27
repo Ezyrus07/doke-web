@@ -265,11 +265,13 @@
     var eventId = normalizeText(raw.eventId || raw.event_id || '');
     var explicitDedupe = normalizeText(raw.dedupeKey || raw.eventKey || raw.event_key || '');
     var fallback = buildLegacyDedupeKey(raw, eventType);
-    var dedupeKey = eventId || explicitDedupe || fallback;
+    // Aviso criado pelo banco sem chave própria (venda, pergunta, comunidade) vale pela linha dele.
+    var row = normalizeText(raw.remoteId || '');
+    var dedupeKey = eventId || explicitDedupe || fallback || (row ? 'remote:' + row : '');
     return Object.freeze({
       eventId: eventId,
       dedupeKey: dedupeKey,
-      identitySource: eventId ? 'eventId' : explicitDedupe ? 'explicit-dedupe' : fallback ? 'legacy-fallback' : 'missing'
+      identitySource: eventId ? 'eventId' : explicitDedupe ? 'explicit-dedupe' : fallback ? 'legacy-fallback' : row ? 'remote-row' : 'missing'
     });
   }
 
