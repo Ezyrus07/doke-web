@@ -32,26 +32,28 @@
 
   // Resumo na fila; a decisão é com o anúncio inteiro na tela.
   function card(row, person, urls, open) {
-    const item = node('article', 'admin-list-item');
+    const item = node('article', 'admin-product');
+    const cover = [...row.product_media].sort(bySort)[0];
+    const url = cover && urls.get(pathOf(row.seller_id, cover.id));
+    const photo = node(url ? 'img' : 'span', 'admin-product__photo');
+    if (url) { photo.src = url; photo.alt = 'Foto de ' + row.name; }
+    const info = node('div', 'admin-product__info');
     const price = node('p', 'admin-list-item__copy', ['@' + (person?.username || 'usuário'), row.city + ', ' + row.state].join(' · ') + ' · ');
     const cheapest = Math.min(...row.product_variants.map((v) => v.price_cents));
     if (Number.isFinite(cheapest)) price.append(...priceParts(cheapest, row.discount_percent));
-    item.append(node('h3', 'admin-list-item__title', row.name), price);
-    const cover = [...row.product_media].sort(bySort)[0];
-    const url = cover && urls.get(pathOf(row.seller_id, cover.id));
-    if (url) {
-      const photos = node('div', 'admin-product__photos');
-      const photo = node('img', 'admin-product__photo');
-      photo.src = url;
-      photo.alt = 'Foto de ' + row.name;
-      photos.append(photo);
-      item.append(photos);
-    }
     const actions = node('div', 'admin-list-item__actions');
     actions.append(button('primary doke-btn--sm', row.review_status === 'pending' ? 'Analisar' : 'Ver anúncio', open));
-    item.append(actions);
+    info.append(node('h3', 'admin-list-item__title', row.name), price, actions);
+    item.append(photo, info);
     return item;
   }
+
+  // Lado a lado quando cabe, para a lista não ficar comprida.
+  const grid = (items) => {
+    const box = node('div', 'admin-products__grid');
+    box.append(...items);
+    return box;
+  };
 
   // O admin não sai do painel: o anúncio abre aqui, com a decisão em cima.
   async function analyze(api, list, row, person, urls) {
@@ -123,9 +125,9 @@
     });
     const more = (status, result) => (result.count ?? 0) > result.data.length
       ? [button('tonal doke-btn--sm', 'Mostrar mais', () => { shown[status] += 50; return render(); })] : [];
-    if (pending.data.length) list.replaceChildren(...items(pending.data), ...more('pending', pending));
+    if (pending.data.length) list.replaceChildren(grid(items(pending.data)), ...more('pending', pending));
     else empty(list, 'Nenhum produto esperando.');
-    if (approved.data.length) list.append(node('h3', 'admin-panel__title', 'Na loja'), ...items(approved.data), ...more('approved', approved));
+    if (approved.data.length) list.append(node('h3', 'admin-panel__title', 'Na loja'), grid(items(approved.data)), ...more('approved', approved));
   }
 
   root.KontratAdminProducts = Object.freeze({ render });

@@ -23,6 +23,8 @@
 @import url("../components/media-lightbox.css?v=20261220-fechar-v1");
 
 .admin-product__back { justify-self: start; }
-.admin-product__photos { display: flex; flex-wrap: wrap; gap: 8px; }
-.admin-product__photo { width: 120px; aspect-ratio: 1; object-fit: cover; border-radius: var(--doke-radius-card, 16px); cursor: zoom-in; }
+.admin-products__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 12px; padding-block: 12px; }
+.admin-product { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; padding: 12px; border-radius: var(--doke-radius-card, 16px); background: var(--color-primary-soft); }
+.admin-product__info { display: grid; gap: 6px; overflow-wrap: anywhere; }
+.admin-product__photo { width: clamp(72px, 20vw, 96px); aspect-ratio: 1; object-fit: cover; border-radius: var(--doke-radius-card, 16px); cursor: zoom-in; }
 .admin-certificate__photo { width: 160px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--doke-radius-card, 16px); cursor: zoom-in; }
