@@ -844,6 +844,43 @@ body:is(
   }
 }
 
+/* The phone header and first-level workspaces share one outer rail. Inner
+   composition remains with each page and follows the width of its workspace. */
+@media (max-width: 560px) {
+  body:is(
+    [data-page="ajuda"],
+    [data-page="comunidade"],
+    [data-page="configuracoes"],
+    [data-page="mensagens"],
+    [data-page="novidades"],
+    [data-page="pagamento-profissional"],
+    [data-page="perfil"],
+    [data-page="resultados"]
+  ).has-global-header > .app-shell > .page > .page__content {
+    padding-inline: 0;
+  }
+
+  body:is(
+    [data-page="ajuda"],
+    [data-page="comunidade"],
+    [data-page="configuracoes"],
+    [data-page="mensagens"],
+    [data-page="novidades"],
+    [data-page="pagamento-profissional"],
+    [data-page="perfil"],
+    [data-page="resultados"]
+  ).has-global-header > .app-shell > .page > .page__content > :is(.page__content-inner, .settings-layout) {
+    inline-size: var(--doke-page-rail);
+    width: var(--doke-page-rail);
+    max-inline-size: 100%;
+    max-width: 100%;
+    min-inline-size: 0;
+    min-width: 0;
+    margin-inline: auto;
+    padding-inline: 0;
+  }
+}
+
 /* A nested composition may consume the same rail without reserving a sidebar. */
 .doke-page-rail {
   box-sizing: border-box;

@@ -2,7 +2,7 @@
 /**
  * Playwright responsive regression contract for Doke.
  *
- * The test uses index.html as the live canonical baseline at each breakpoint and fails when
+ * The test uses inicio.html as the live canonical baseline at each breakpoint and fails when
  * equivalent pages drift beyond the tolerated contract. The persisted JSON baseline is still
  * required as the governance artifact created by the baseline workflow.
  */
@@ -12,7 +12,28 @@ const { chromium } = require('@playwright/test');
 const { loadHtmlWithLocalCss } = require('./lib/responsive-html-loader');
 
 const rootDir = path.resolve(__dirname, '..');
-const baselineFile = path.join(rootDir, 'reports/responsive-index-baseline.json');
+const defaultBaselineFile = path.join(rootDir, 'reports/responsive-index-baseline.json');
+
+function loadBaselineFile() {
+  const index = process.argv.indexOf('--baseline');
+  const input = index === -1 ? null : process.argv[index + 1];
+  if (index !== -1 && (!input || input.startsWith('--'))) {
+    throw new Error('Informe o caminho do arquivo JSON depois de --baseline.');
+  }
+  const file = input ? path.resolve(input) : defaultBaselineFile;
+  if (!fs.existsSync(file)) {
+    throw new Error('Baseline de governança ausente: ' + file
+      + '. Forneça o artefato aprovado com --baseline <arquivo.json>.');
+  }
+  const artifact = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (artifact?.schemaVersion !== 1
+    || !['inicio.html', 'index.html'].includes(artifact.source?.page)
+    || !Array.isArray(artifact.breakpoints) || !artifact.breakpoints.length
+    || artifact.breakpoints.some((breakpoint) => !artifact.measurements?.[breakpoint?.name]?.page)) {
+    throw new Error('Baseline de governança inválido ou incompleto: ' + file);
+  }
+  return file;
+}
 const reportsDir = path.join(rootDir, 'reports');
 const outJson = path.join(reportsDir, 'responsive-contract-test-report.json');
 const outCsv = path.join(reportsDir, 'responsive-contract-test-report.csv');
@@ -409,9 +430,7 @@ function writeReports(report) {
 }
 
 (async () => {
-  if (!fs.existsSync(baselineFile)) {
-    throw new Error('Baseline de governança ausente: reports/responsive-index-baseline.json. Rode npm run baseline:responsive-index antes deste teste.');
-  }
+  const baselineFile = loadBaselineFile();
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || process.env.CHROMIUM_PATH || (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
   const browser = await chromium.launch({
     headless: true,

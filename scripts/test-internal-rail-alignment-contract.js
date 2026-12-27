@@ -4,16 +4,14 @@
  *
  * Validates the first meaningful visual rail against the global app header on
  * internal pages that previously created a second inset inside the canonical
- * page rail. This is intentionally geometry-only: JS is disabled and images are
- * blocked so page controllers/card renderers are not part of this contract.
+ * page rail after the shell and page workspace become visible.
  */
 const fs = require('node:fs');
-const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('@playwright/test');
+const { createRailContext, openRailPage } = require('./test-header-rail-contract');
 
 const root = path.resolve(__dirname, '..');
-const port = Number(process.env.DOKE_RAIL_TEST_PORT || 4199);
 const tolerance = 2;
 
 const pages = [
@@ -26,49 +24,8 @@ const pages = [
 
 const viewports = [
   [1366, 768],
+  [390, 844],
 ];
-
-const prefixes = [''];
-
-const mime = {
-  '.html': 'text/html; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.js': 'application/javascript; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.webp': 'image/webp',
-  '.ico': 'image/x-icon',
-  '.woff2': 'font/woff2',
-};
-
-function createServer() {
-  const server = http.createServer((request, response) => {
-    let pathname = decodeURIComponent((request.url || '/').split('?')[0]);
-    if (pathname === '/') pathname = '/inicio.html';
-    if (pathname.startsWith('/doke-web/')) pathname = pathname.slice('/doke-web'.length);
-    const filePath = path.normalize(path.join(root, pathname));
-    if (!filePath.startsWith(root)) {
-      response.writeHead(403);
-      response.end('Forbidden');
-      return;
-    }
-    fs.readFile(filePath, (error, data) => {
-      if (error) {
-        response.writeHead(404);
-        response.end('Not found');
-        return;
-      }
-      response.writeHead(200, { 'content-type': mime[path.extname(filePath)] || 'application/octet-stream' });
-      response.end(data);
-    });
-  });
-  return new Promise((resolve) => {
-    server.listen(port, '127.0.0.1', () => resolve(server));
-  });
-}
 
 const auditExpression = `() => {
   const normalize = (rect) => rect ? ({
@@ -111,7 +68,9 @@ const auditExpression = `() => {
   };
 
   const header = pick(['.app-header__inner', '[data-header-inner]', '.app-header']);
-  const visual = pick([
+  const visual = pick(document.body.dataset.page === 'configuracoes' && innerWidth <= 760
+    ? ['.settings-sidebar']
+    : [
     '.profile-shell-content',
     '.settings-main',
     '.orders-shell-content',
@@ -149,35 +108,16 @@ async function runAudits() {
   const samples = [];
   try {
     for (const [width, height] of viewports) {
-      const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, javaScriptEnabled: false });
-      await context.route('**/*', async (route) => {
-        const request = route.request();
-        const url = request.url();
-        if (!url.startsWith(`http://127.0.0.1:${port}`)) {
-          await route.abort();
-          return;
-        }
-        if (['image', 'media', 'font'].includes(request.resourceType())) {
-          await route.abort();
-          return;
-        }
-        await route.continue();
-      });
-
+      const context = await createRailContext(browser, { width, height });
       const page = await context.newPage();
-      for (const prefix of prefixes) {
-        for (const file of pages) {
-          const pathname = `${prefix}/${file}`.replace(/\/\/+/, '/');
-          await page.goto(`http://127.0.0.1:${port}${pathname}`, { waitUntil: 'domcontentloaded', timeout: 12000 });
-          await page.waitForFunction(() => {
-            const header = document.querySelector('.app-header__inner, [data-header-inner], .app-header');
-            if (!header) return false;
-            const rect = header.getBoundingClientRect();
-            return rect.left > 20 && rect.width < window.innerWidth - 40;
-          }, null, { timeout: 4500 }).catch(() => {});
-          const audit = await page.evaluate(`(${auditExpression})()`);
-          samples.push({ file, prefix: prefix || '/', ...audit });
-        }
+      for (const file of width === 390 ? ['configuracoes.html'] : pages) {
+        const readySelector = {
+          'perfil.html': '[data-profile-hydration-ready]',
+          'configuracoes.html': width <= 760 ? '.settings-sidebar' : '[data-settings-hydration-ready]'
+        }[file];
+        await openRailPage(page, file, readySelector);
+        const audit = await page.evaluate('(' + auditExpression + ')()');
+        samples.push({ file, ...audit });
       }
       await page.close();
       await context.close();
@@ -189,26 +129,22 @@ async function runAudits() {
 }
 
 (async () => {
-  const server = await createServer();
   const failures = [];
   const samples = [];
 
-  try {
-    samples.push(...await runAudits());
-    for (const audit of samples) {
-      if (!audit.header || !audit.visual || !audit.delta) {
-        failures.push(`${audit.file} ${audit.viewport} ${audit.prefix}: missing header or visual rail`);
-        continue;
-      }
-      if (Math.abs(audit.delta.left) > tolerance || Math.abs(audit.delta.right) > tolerance) {
-        failures.push(`${audit.file} ${audit.viewport} ${audit.prefix}: left=${audit.delta.left}, right=${audit.delta.right}`);
-      }
-      if (audit.overflow > tolerance) {
-        failures.push(`${audit.file} ${audit.viewport} ${audit.prefix}: horizontal overflow=${audit.overflow}`);
-      }
+  samples.push(...await runAudits());
+  for (const audit of samples) {
+    const desktopSettings = audit.file === 'configuracoes.html' && audit.viewport === '1366x768';
+    if (!audit.visual || (!desktopSettings && !audit.header)) {
+      failures.push(audit.file + ' ' + audit.viewport + ': missing header or visual rail');
+    } else if (desktopSettings && audit.header) {
+      failures.push(audit.file + ' ' + audit.viewport + ': narrow-menu header is unexpectedly visible on desktop');
+    } else if (audit.delta && (Math.abs(audit.delta.left) > tolerance || Math.abs(audit.delta.right) > tolerance)) {
+      failures.push(audit.file + ' ' + audit.viewport + ': left=' + audit.delta.left + ', right=' + audit.delta.right);
     }
-  } finally {
-    await new Promise((resolve) => server.close(resolve));
+    if (audit.overflow > tolerance) {
+      failures.push(`${audit.file} ${audit.viewport}: horizontal overflow=${audit.overflow}`);
+    }
   }
 
   const reportPath = path.join(root, 'reports', 'generated', 'internal-rail-alignment-contract.json');
@@ -226,4 +162,7 @@ async function runAudits() {
   console.log(`Samples: ${samples.length}`);
   console.log(`Report: ${path.relative(root, reportPath)}`);
   process.exit(0);
-})();
+})().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
