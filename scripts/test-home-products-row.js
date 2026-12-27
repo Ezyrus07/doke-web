@@ -28,13 +28,13 @@ const page = `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="
   await new Promise((done) => server.listen(0, done));
   const origin = 'http://127.0.0.1:' + server.address().port;
   const browser = await chromium.launch();
-  const open = async (answer) => {
+  const open = async (answer, search = '') => {
     const tab = await browser.newPage();
-    await tab.goto(origin + '/');
+    await tab.goto(origin + '/' + search);
     await tab.evaluate((result) => {
       window.asked = [];
       const query = { select: () => query, order: () => query, limit: (n) => { window.asked.push(['limit', n]); return query; },
-        eq: (k, v) => { window.asked.push([k, v]); return query; }, then: (ok) => ok(result) };
+        eq: (k, v) => { window.asked.push([k, v]); return query; }, ilike: (k, v) => { window.asked.push([k, v]); return query; }, then: (ok) => ok(result) };
       window.DokeSupabase = { getClient: () => ({ from: () => query, storage: { from: () => ({ createSignedUrls: async () => ({ data: [] }) }) } }) };
     }, answer);
     for (const script of ['components/profile-products.js', 'components/store-card.js', 'pages/home/products-row.js']) {
@@ -54,6 +54,19 @@ const page = `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="
     for (const answer of [{ data: [], error: null }, { data: null, error: { message: 'fora do ar' } }]) {
       tab = await open(answer);
       assert.strictEqual(await tab.locator('[data-home-products]').isVisible(), false);
+      await tab.close();
+    }
+    // Na busca, só o que combina com o termo; sem termo ou em outra aba da busca, nada.
+    const found = { error: null, data: [{ id: 'bolo', seller_id: 'dono', name: 'Bolo', city: 'Salvador', offers_pickup: true,
+      offers_delivery: false, product_media: [], product_variants: [{ price_cents: 1200, stock: 5, sort_order: 0 }] }] };
+    const results = fs.readFileSync(path.join(root, 'resultados.html'), 'utf8');
+    assert.ok(/data-home-products data-products-search/.test(results) && results.includes('pages/home/products-row.js'), 'A busca não carrega a faixa de produtos.');
+    for (const [search, shown] of [['?q=50%25', true], ['', false], ['?q=bolo&type=workers', false]]) {
+      tab = await open(found, search);
+      await tab.locator('[data-home-products]').evaluate((node) => { node.setAttribute('data-products-search', ''); node.hidden = true; delete node.querySelector('[data-home-products-track]').dataset.loaded; window.asked.length = 0; document.dispatchEvent(new CustomEvent('doke:route-ready')); });
+      await tab.waitForTimeout(150);
+      assert.strictEqual(await tab.locator('[data-home-products]').isVisible(), shown, search);
+      if (shown) assert.deepStrictEqual(await tab.evaluate(() => window.asked[2]), ['name', '%50\\%%']);
       await tab.close();
     }
     console.log('Home products row: PASS');

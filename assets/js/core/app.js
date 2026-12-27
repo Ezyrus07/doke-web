@@ -1017,6 +1017,9 @@ const BASE_SHELL_STYLE_PATTERNS = [
 const INTERNAL_VIEW_STYLE_HINTS = {
   "/inicio.html": ["assets/css/pages/home-foundation.css"],
   "/resultados.html": [
+    "assets/css/components/profile-products.css",
+    "assets/css/components/store-card.css",
+    "assets/css/pages/home/products-row.css",
     "assets/css/pages/marketplace-foundation.css",
     "assets/css/pages/search-results.css"
   ],

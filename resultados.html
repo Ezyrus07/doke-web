@@ -20,6 +20,9 @@
   <link rel="stylesheet" href="assets/css/layout/page-rail-authority.css?v=20261228-loja-v1">
   <link rel="stylesheet" href="assets/css/pages/app-shell.css?v=20261225-letras-v2">
   <link rel="stylesheet" href="assets/css/pages/search-results.css?v=20261228-zoom-v1">
+  <link rel="stylesheet" href="assets/css/components/profile-products.css?v=20261229-busca-v1">
+  <link rel="stylesheet" href="assets/css/components/store-card.css?v=20261229-busca-v1">
+  <link rel="stylesheet" href="assets/css/pages/home/products-row.css?v=20261229-busca-v2">
   <link rel="stylesheet" href="assets/css/components/portfolio-post.css?v=20261228-workers-v2">
   <link rel="stylesheet" href="assets/css/components/chat-composer.css?v=20261224-sala-v2">
   <link rel="stylesheet" href="assets/css/components/publication-modal.css?v=20261228-legenda-v1">
@@ -409,6 +412,16 @@
                   <button class="doke-btn doke-btn--ghost" type="button" data-results-load-more data-action-state="idle" aria-busy="false">Carregar mais</button>
                 </div>
 
+                <section class="home-products doke-page-section" data-home-products data-products-search hidden aria-labelledby="results-products-title">
+                  <div class="section-heading section-heading--spread home-section-header">
+                    <div>
+                      <h3 class="section-heading__title home-section-title" id="results-products-title">Produtos</h3>
+                    </div>
+                    <a class="section-heading__link" href="produtos.html">Ver loja</a>
+                  </div>
+                  <div class="home-products__track" data-home-products-track></div>
+                </section>
+
                 <section
                   class="results-related results-related--secondary doke-page-section"
                   data-results-videos
@@ -535,7 +548,7 @@
     <script src="assets/js/core/navigation-registry.js?v=20261228-inicio-v1"></script>
     <script src="assets/js/core/navigation-lifecycle.js?v=20261228-inicio-v1" defer></script>
     <script src="assets/js/core/page-hydration.js?v=20261228-inicio-v1" defer></script>
-    <script src="assets/js/core/app.js?v=20261229-analise-v2" defer></script>
+    <script src="assets/js/core/app.js?v=20261229-busca-v2" defer></script>
     <script src="assets/js/components/support-tickets.js?v=20261219-aviso-v1" defer></script>
     <script src="assets/js/components/operational-event-toast.js?v=20261223-avisos-v2" defer></script>
     <script src="assets/js/core/stable-shell-router.js?v=20261228-troca-v1" defer></script>
@@ -569,6 +582,9 @@
     <script src="assets/js/pages/home/publications.js?v=20261225-links-v2"></script>
     <script src="assets/js/pages/search/results-match.js?v=20261228-match-v1"></script>
     <script src="assets/js/pages/search-results.js?v=20261228-match-v5"></script>
+    <script src="assets/js/components/profile-products.js?v=20261229-busca-v1" defer></script>
+    <script src="assets/js/components/store-card.js?v=20261229-busca-v1" defer></script>
+    <script src="assets/js/pages/home/products-row.js?v=20261229-busca-v2" defer></script>
     <script src="assets/js/ui/responsive-interaction-guard.js?v=20261228-inicio-v1"></script>
   <script src="assets/js/ui/mobile-drawer-standard.js?v=20261228-inicio-v1"></script>
   <script src="assets/js/core/app-state.js?v=20260501-auth-session-v1" defer></script>
