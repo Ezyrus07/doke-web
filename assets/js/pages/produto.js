@@ -33,6 +33,12 @@
       status.textContent = message;
     }
 
+    // A página só troca o carregamento quando as fotos estão prontas; foto lenta não segura o resto.
+    function painted(images) {
+      return Promise.race([Promise.all(images.map((image) => image.decode().catch(() => {}))),
+        new Promise((done) => root.setTimeout(done, 4000))]);
+    }
+
     // Preço e quantidade acompanham a opção escolhida.
     function options(row, price, stock) {
       const list = [...row.product_variants].sort(bySort);
@@ -164,6 +170,7 @@
       const back = node('a', '', 'Produtos');
       back.href = 'produtos.html';
       crumbs.append(back, node('span', '', '›'), node('span', '', row.name));
+      await painted([...layout.querySelectorAll('img')]);
       view.replaceChildren(crumbs, layout, about);
       document.title = 'Kontrat | ' + row.name;
       related(api, row).catch((error) => console.warn('[KontratProduct:related]', error));

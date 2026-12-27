@@ -13,7 +13,7 @@
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20261223-conversa-v1"></script>
 
-  <link rel="stylesheet" href="assets/css/pages/produtos-foundation.css?v=20261229-produto-v1">
+  <link rel="stylesheet" href="assets/css/pages/produtos-foundation.css?v=20261229-produto-v2">
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
  <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20261213-janela-padrao-v3">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
@@ -65,10 +65,14 @@
         <div class="page__content-inner container app-shell-page__workspace app-shell-page__workspace--clean doke-page-shell doke-page-stack">
           <section class="store" data-product-view>
             <p class="store__status" data-view-status role="status"></p>
-            <div class="product-view" data-view-skeleton>
+            <div class="product-skeleton" data-view-skeleton>
               <span class="sr-only">Carregando produto…</span>
-              <div class="product-view__gallery" aria-hidden="true"><span class="doke-skeleton-line store-skeleton__photo"></span></div>
-              <div class="product-view__info" aria-hidden="true"><span class="doke-skeleton-line store-skeleton__name"></span><span class="doke-skeleton-line store-skeleton__price"></span><span class="doke-skeleton-line store-skeleton__way"></span><span class="doke-skeleton-line store-skeleton__way"></span><span class="doke-skeleton-line store-skeleton__chip"></span></div>
+              <div class="product-skeleton__crumbs" aria-hidden="true"><span class="doke-skeleton-line store-skeleton__way"></span></div>
+              <div class="product-view" aria-hidden="true">
+                <div class="product-view__gallery"><span class="doke-skeleton-line store-skeleton__photo"></span></div>
+                <div class="product-view__info"><span class="doke-skeleton-line product-skeleton__title"></span><span class="doke-skeleton-line product-skeleton__price"></span><span class="doke-skeleton-line store-skeleton__way"></span><span class="doke-skeleton-line product-skeleton__button"></span><div class="product-skeleton__row"><span class="doke-skeleton-line product-skeleton__dot"></span><div class="product-skeleton__copy"><span class="doke-skeleton-line store-skeleton__way"></span><span class="doke-skeleton-line store-skeleton__name"></span></div></div><div class="product-skeleton__row"><span class="doke-skeleton-line product-skeleton__dot"></span><div class="product-skeleton__copy"><span class="doke-skeleton-line store-skeleton__way"></span><span class="doke-skeleton-line store-skeleton__name"></span></div></div><div class="product-skeleton__row"><span class="doke-skeleton-line product-skeleton__dot"></span><div class="product-skeleton__copy"><span class="doke-skeleton-line store-skeleton__way"></span><span class="doke-skeleton-line store-skeleton__name"></span></div></div></div>
+              </div>
+              <div class="product-view__about" aria-hidden="true"><span class="doke-skeleton-line store-skeleton__price"></span><span class="doke-skeleton-line product-skeleton__text"></span><span class="doke-skeleton-line product-skeleton__text"></span><span class="doke-skeleton-line store-skeleton__name"></span></div>
             </div>
           </section>
         </div>
@@ -101,7 +105,7 @@
   <script src="assets/js/components/media-lightbox.js?v=20261225-entrar-v3" defer></script>
   <script src="assets/js/components/profile-products.js?v=20261228-cartoes-v4" defer></script>
   <script src="assets/js/components/store-card.js?v=20261228-faixa-v1" defer></script>
-  <script src="assets/js/pages/produto.js?v=20261229-produto-v1" defer></script>
+  <script src="assets/js/pages/produto.js?v=20261229-produto-v2" defer></script>
   <script src="assets/js/services/profile-service.js?v=20261224-textos-v1" defer></script>
   <script src="assets/js/core/notification-event.js?v=20260808-ux-notif-002-v1" defer></script>
   <script src="assets/js/repositories/notifications-repository.js?v=20261224-avisos-v1" defer></script>
