@@ -15,43 +15,32 @@
     list.replaceChildren(box);
   };
   const money = (cents) => (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-  const columns = 'id,seller_id,category_id,name,description,city,state,offers_pickup,offers_delivery,product_variants(label,price_cents,stock,sort_order),product_media(id,sort_order)';
+  const columns = 'id,seller_id,category_id,name,description,city,state,offers_pickup,offers_delivery,discount_percent,product_variants(label,price_cents,stock,sort_order),product_media(id,sort_order)';
 
-  async function review(api, id, decision) {
-    if (decision === 'rejected' && !await root.DokeDialog.confirm('Quem vende é avisado, ajusta e envia de novo.',
-      { title: 'Recusar produto?', confirmText: 'Recusar', danger: true })) return;
-    const { error } = await api.rpc('review_product', { p_id: id, p_decision: decision });
-    if (error) await root.DokeDialog.alert('Não foi possível concluir. Atualize a página e tente de novo.');
-    render();
-  }
-
-  function card(api, row, username, urls) {
+  // Resumo na fila; a decisão é na página do produto, com todas as fotos e dados.
+  function card(row, username, urls) {
     const item = node('article', 'admin-list-item');
+    const prices = row.product_variants.map((v) => v.price_cents);
     item.append(
       node('h3', 'admin-list-item__title', row.name),
-      node('p', 'admin-list-item__copy', '@' + (username || 'usuário') + ' · ' + row.city + ', ' + row.state),
-      node('p', 'admin-list-item__copy', row.description),
-      node('p', 'admin-list-item__copy', row.product_variants.map((v) => v.label + ': ' + money(v.price_cents) + ' (' + v.stock + ')').join(' · ')),
-      node('p', 'admin-list-item__copy', [row.offers_pickup && 'Retirada', row.offers_delivery && 'Envio'].filter(Boolean).join(' · '))
+      node('p', 'admin-list-item__copy', ['@' + (username || 'usuário'), row.city + ', ' + row.state,
+        prices.length && money(Math.min(...prices)), row.discount_percent && 'desconto de ' + row.discount_percent + '%'].filter(Boolean).join(' · '))
     );
-    const photos = node('div', 'admin-product__photos');
-    [...row.product_media].sort((a, b) => a.sort_order - b.sort_order).forEach((media) => {
-      const url = urls.get(row.seller_id + '/' + media.id);
-      if (!url) return;
+    const cover = [...row.product_media].sort((a, b) => a.sort_order - b.sort_order)[0];
+    const url = cover && urls.get(row.seller_id + '/' + cover.id);
+    if (url) {
+      const photos = node('div', 'admin-product__photos');
       const photo = node('img', 'admin-product__photo');
       photo.src = url;
       photo.alt = 'Foto de ' + row.name;
-      photo.setAttribute('data-media-lightbox', '');
       photos.append(photo);
-    });
+      item.append(photos);
+    }
     const actions = node('div', 'admin-list-item__actions');
-    [['Aprovar', 'primary', 'approved'], ['Recusar', 'tonal', 'rejected']].forEach(([label, style, decision]) => {
-      const button = node('button', 'doke-btn doke-btn--sm doke-btn--' + style, label);
-      button.type = 'button';
-      button.addEventListener('click', () => review(api, row.id, decision));
-      actions.append(button);
-    });
-    item.append(photos, actions);
+    const open = node('a', 'doke-btn doke-btn--sm doke-btn--primary', 'Analisar');
+    open.href = 'produto.html?id=' + encodeURIComponent(row.id);
+    actions.append(open);
+    item.append(actions);
     return item;
   }
 
@@ -72,7 +61,7 @@
     const urls = new Map((signed.data || []).map((file) => [file.path, file.signedUrl]));
     const people = await api.from('user_profiles').select('user_id,username').in('user_id', data.map((row) => row.seller_id));
     const names = new Map((people.data || []).map((person) => [person.user_id, person.username]));
-    list.replaceChildren(...data.map((row) => card(api, row, names.get(row.seller_id), urls)));
+    list.replaceChildren(...data.map((row) => card(row, names.get(row.seller_id), urls)));
   }
 
   root.KontratAdminProducts = Object.freeze({ render });

@@ -10,7 +10,7 @@
     view.dataset.ready = 'true';
 
     const status = view.querySelector('[data-view-status]');
-    const { columns, money, bySort, pathOf, signedUrls } = products;
+    const { columns, bySort, pathOf, signedUrls, priceParts } = products;
 
     function node(tag, className, text) {
       const element = document.createElement(tag);
@@ -46,7 +46,7 @@
       group.setAttribute('role', 'group');
       group.setAttribute('aria-label', 'Opções');
       const choose = (variant, button) => {
-        price.textContent = money(variant.price_cents);
+        price.replaceChildren(...priceParts(variant.price_cents, row.discount_percent));
         stock.textContent = variant.stock === 0 ? 'Esgotado' : variant.stock === 1 ? 'Última unidade' : variant.stock + ' disponíveis';
         group.querySelectorAll('button').forEach((other) => {
           other.setAttribute('aria-pressed', String(other === button));
@@ -104,6 +104,41 @@
       return box;
     }
 
+    // Análise do admin: a mesma página que o cliente vê, com a decisão em cima.
+    async function reviewBox(api, row) {
+      const states = { pending: 'Em análise', approved: 'Aprovado', changes_requested: 'Aguardando ajustes', rejected: 'Recusado', removed: 'Retirado' };
+      const category = (await api.from('product_categories').select('id,name').eq('id', row.category_id)).data?.[0]?.name;
+      const box = node('section', 'product-view__review');
+      const actions = node('div', 'product-view__review-actions');
+      box.append(node('h2', '', 'Análise do anúncio'),
+        node('p', '', [states[row.review_status], category].filter(Boolean).join(' · ')));
+      if (row.review_reason) box.append(node('p', '', 'Último motivo enviado: ' + row.review_reason));
+
+      const decide = async (decision, title) => {
+        let reason = null;
+        if (decision !== 'approved') {
+          reason = await root.DokeDialog.prompt('Quem vende recebe este texto.', '',
+            { title, label: 'Motivo', required: true, maxLength: 500, confirmText: 'Enviar', danger: decision !== 'changes_requested' });
+          if (reason === null) return;
+          if (reason.trim().length < 10) { await root.DokeDialog.alert('Escreva o motivo com pelo menos 10 letras.'); return; }
+        }
+        const { error } = await api.rpc('review_product', { p_id: row.id, p_decision: decision, p_reason: reason });
+        if (error) { await root.DokeDialog.alert('Não foi possível concluir. Atualize a página e tente de novo.'); return; }
+        root.location.assign('admin.html');
+      };
+      const choices = row.review_status === 'approved' ? [['Retirar da loja', 'tonal', 'removed', 'Retirar da loja']]
+        : [['Aprovar', 'primary', 'approved'], ['Pedir ajustes', 'tonal', 'changes_requested', 'O que precisa ajustar?'],
+          ['Recusar', 'ghost', 'rejected', 'Por que recusar?']];
+      choices.forEach(([label, style, decision, title]) => {
+        const button = node('button', 'doke-btn doke-btn--' + style, label);
+        button.type = 'button';
+        button.addEventListener('click', () => decide(decision, title));
+        actions.append(button);
+      });
+      box.append(actions);
+      return box;
+    }
+
     // Primeiro os da mesma categoria; faltando, completa com os mais novos. Sem nenhum, não aparece.
     async function related(api, row) {
       const store = root.KontratStoreCard;
@@ -148,11 +183,14 @@
       const group = options(row, price, stock);
       info.append(node('h1', '', row.name), price, stock, group);
 
+      const admin = Boolean(viewer) && (await api.rpc('can_review_products')).data === true;
+
       if (viewer === row.seller_id) {
         const edit = node('a', 'doke-btn doke-btn--tonal', 'Editar produto');
         edit.href = 'vender-produto.html?produto=' + row.id;
         info.append(edit);
         if (row.review_status !== 'approved') info.append(node('p', '', 'Só você e a equipe veem este produto até ele ser aprovado.'));
+        if (row.review_reason && row.review_status !== 'pending') info.append(node('p', '', 'Motivo: ' + row.review_reason));
       } else {
         const buy = node('button', 'doke-btn doke-btn--primary', 'Comprar');
         buy.type = 'button';
@@ -171,7 +209,7 @@
       back.href = 'produtos.html';
       crumbs.append(back, node('span', '', '›'), node('span', '', row.name));
       await painted([...layout.querySelectorAll('img')]);
-      view.replaceChildren(crumbs, layout, about);
+      view.replaceChildren(crumbs, ...(admin ? [await reviewBox(api, row)] : []), layout, about);
       document.title = 'Kontrat | ' + row.name;
       related(api, row).catch((error) => console.warn('[KontratProduct:related]', error));
     }

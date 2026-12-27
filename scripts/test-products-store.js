@@ -22,7 +22,7 @@ function fake({ viewer, admin = false, more = false }) {
     product_variants: [{ id: 'a', label: 'Pequeno', price_cents: 1000, stock: 0, sort_order: 0 },
       { id: 'b', label: 'Grande', price_cents: 1800, stock: 3, sort_order: 1 }], ...extra });
   const db = {
-    products: [row('Bolo', 'approved', false), row('Em analise', 'pending', false), row('Parado', 'approved', true)],
+    products: [row('Bolo', 'approved', false, { discount_percent: 10 }), row('Em analise', 'pending', false), row('Parado', 'approved', true)],
     product_categories: [{ id: 'comidas', name: 'Comidas e doces' }],
     user_profiles: [{ user_id: 'dono', username: 'maria' }]
   };
@@ -43,7 +43,9 @@ function fake({ viewer, admin = false, more = false }) {
     rpc: async (name, args) => {
       if (name === 'can_review_products') return { data: admin };
       window.log.push([name, args]);
-      db.products.find((r) => r.id === args.p_id).review_status = args.p_decision;
+      const found = db.products.find((r) => r.id === args.p_id);
+      found.review_status = args.p_decision;
+      found.review_reason = args.p_reason;
       return { error: null };
     },
     storage: { from: () => ({ createSignedUrls: async () => ({ data: [] }) }) }
@@ -91,7 +93,7 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
     await tab.locator('.store-card').first().waitFor();
     assert.deepStrictEqual(await tab.locator('.store-card strong').allTextContents(), ['Bolo']);
     assert.strictEqual(await tab.locator('.store-card a').getAttribute('href'), 'produto.html?id=Bolo');
-    assert.match(await tab.locator('.store-card').textContent(), /10,00.*Bolo.*Retirada ou entrega · Salvador/s);
+    assert.match(await tab.locator('.store-card').textContent(), /9,00.*10,00-10%.*Bolo.*Retirada ou entrega · Salvador/s);
     if (shots) await tab.screenshot({ path: shots + '/loja.png' });
     // A categoria escolhida vira o título da lista.
     await tab.getByRole('button', { name: 'Comidas e doces' }).click();
@@ -109,9 +111,9 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
       await tab.locator('.product-view__related .store-card').first().waitFor();
       const links = await tab.locator('.product-view__related a').evaluateAll((list) => list.map((a) => a.getAttribute('href')));
       assert.ok(links.length && !links.includes('produto.html?id=Bolo') && new Set(links).size === links.length, links.join());
-      assert.match(await tab.locator('.product-view__price').textContent(), /18,00/);
+      assert.match(await tab.locator('.product-view__price').textContent(), /16,20.*18,00-10%/);
       await tab.getByRole('button', { name: 'Pequeno' }).click();
-      assert.match(await tab.locator('.product-view__info').textContent(), /10,00.*Esgotado.*@maria/s);
+      assert.match(await tab.locator('.product-view__info').textContent(), /9,00.*Esgotado.*@maria/s);
       assert.strictEqual(await tab.getByRole('button', { name: 'Comprar' }).isDisabled(), true);
       // O frete depende do destino: a loja não mostra valor de entrega.
       assert.match(await tab.locator('.product-view__info').textContent(), /frete informado após o pedido/i);
@@ -133,11 +135,36 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
     await tab.getByText('Só o admin').waitFor();
     assert.strictEqual(await tab.locator('[data-admin-tab]').isVisible(), false);
     await tab.close();
+    // Na fila, o admin abre a página do produto para decidir.
     tab = await open('/admin.html', { viewer: 'admin', admin: true }, ['pages/admin-products.js']);
     assert.match(await tab.locator('.admin-list-item').textContent(), /Em analise.*@maria/s);
+    assert.strictEqual(await tab.getByRole('link', { name: 'Analisar' }).getAttribute('href'), 'produto.html?id=Em%20analise');
+    await tab.close();
+
+    const analysis = ['ui/system-dialog.js', 'components/profile-products.js', 'pages/produto.js'];
+    // Quem não é admin não vê a análise.
+    tab = await open('/produto.html?id=Em%20analise', { viewer: 'outro' }, analysis);
+    await tab.locator('.product-view').waitFor();
+    assert.strictEqual(await tab.locator('.product-view__review').count(), 0);
+    await tab.close();
+    // Pedir ajustes exige um motivo de verdade.
+    tab = await open('/produto.html?id=Em%20analise', { viewer: 'admin', admin: true }, analysis);
+    await tab.getByRole('button', { name: 'Pedir ajustes' }).click();
+    await tab.locator('[data-doke-dialog-input]').fill('curto');
+    await tab.getByRole('button', { name: 'Enviar' }).click();
+    await tab.getByText('pelo menos 10 letras').waitFor();
+    assert.deepStrictEqual(await tab.evaluate(() => window.log), []);
+    await tab.getByRole('button', { name: 'Entendi' }).click();
+    await tab.getByRole('button', { name: 'Pedir ajustes' }).click();
+    await tab.locator('[data-doke-dialog-input]').fill('Troque a primeira foto.');
+    if (shots) await tab.screenshot({ path: shots + '/analise-motivo.png' });
+    await tab.getByRole('button', { name: 'Enviar' }).click();
+    await tab.waitForURL('**/admin.html');
+    await tab.close();
+    tab = await open('/produto.html?id=Em%20analise', { viewer: 'admin', admin: true }, analysis);
     await tab.getByRole('button', { name: 'Aprovar' }).click();
-    await tab.getByText('Nenhum produto esperando').waitFor();
-    assert.deepStrictEqual(await tab.evaluate(() => window.log), [['review_product', { p_id: 'Em analise', p_decision: 'approved' }]]);
+    await tab.waitForURL('**/admin.html');
+    await tab.close();
     console.log('Products store: PASS');
   } finally {
     await browser.close();

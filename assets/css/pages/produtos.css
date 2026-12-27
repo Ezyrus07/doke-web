@@ -39,6 +39,10 @@
 .product-view__info h1 { font-size: 1.35rem; line-height: 1.3; }
 .product-view__about h2 { font-size: 1.1rem; }
 .product-view__info p, .product-view__about p { margin: 0; color: var(--color-text-muted); }
+.product-view__review { display: grid; gap: 8px; padding: 20px 24px; border-radius: var(--doke-radius-card, 16px); background: var(--color-surface, #fff); }
+.product-view__review h2 { margin: 0; color: var(--color-heading); font-size: 1.1rem; }
+.product-view__review p { margin: 0; color: var(--color-text-muted); overflow-wrap: anywhere; }
+.product-view__review-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .product-view__price { color: var(--color-heading); font-size: 2rem; font-weight: 800; line-height: 1.1; }
 .product-view__stock { font-weight: 700; }
 .product-skeleton { display: grid; gap: inherit; min-width: 0; }

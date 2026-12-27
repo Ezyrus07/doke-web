@@ -50,7 +50,10 @@ function fake({ viewer, rows = [], failUpload = false, seller = true }) {
   window.DokeSupabase = { getClient: () => ({
     auth: { getSession: async () => ({ data: { session: { user: { id: viewer } } } }) },
     from: query,
-    rpc: async () => ({ data: seller, error: null }),
+    rpc: async (name, args) => {
+      if (name !== 'can_sell_products') log.push([name, args]);
+      return { data: seller, error: null };
+    },
     storage: { from: () => ({
       upload: async (p) => { log.push(['upload', p]); await window.hold; return { error: failUpload ? new Error('falhou') : null }; },
       remove: async (p) => { log.push(['remove', p]); return { error: null }; },
@@ -169,6 +172,28 @@ function fake({ viewer, rows = [], failUpload = false, seller = true }) {
     // Produto de outra pessoa não abre para editar.
     page = await openForm({ viewer: 'outro', rows: [row('aprovado', 'approved', false)] }, 1280, '?produto=aprovado');
     await page.locator('[data-product-blocked]').waitFor();
+    await page.close();
+
+    // Pediram ajustes: o motivo aparece, o desconto tem limite e salvar reenvia para a análise.
+    const back = { ...row('ajustar', 'changes_requested', false), category_id: 'comidas', description: 'Feito em casa, sob encomenda.',
+      city: 'Salvador', state: 'BA', offers_pickup: true, offers_delivery: false, review_reason: 'Troque a foto por uma real.',
+      product_media: [{ id: 'm', sort_order: 0 }] };
+    page = await openForm({ viewer: 'dono', rows: [back] }, 390, '?produto=ajustar');
+    assert.match(await page.locator('[data-product-review]').textContent(), /O que ajustar: Troque a foto/);
+    await next(page);
+    await page.locator('[name=discount]').fill('95');
+    await next(page);
+    assert.match(await page.locator('[data-step-error="2"]').textContent(), /0 a 90%/);
+    await page.locator('[name=discount]').fill('10');
+    await next(page);
+    await next(page);
+    assert.match(await page.locator('[data-preview-price]').textContent(), /de .*5,00 por .*4,50/);
+    await page.evaluate(() => { window.DokeFormAutosave = { clear: () => sessionStorage.setItem('log', JSON.stringify(window.log)) }; });
+    await page.getByRole('button', { name: 'Salvar e reenviar' }).click();
+    await page.waitForURL('**/perfil-profissional.html#profile-products');
+    const resent = JSON.parse(await page.evaluate(() => sessionStorage.getItem('log')));
+    assert.strictEqual(resent.find((e) => e[0] === 'update' && e[1] === 'products')[2].discount_percent, 10);
+    assert.deepStrictEqual(resent.at(-1), ['resubmit_product', { p_id: 'ajustar' }]);
     await page.close();
 
     // Visitante: não publica e só vê o que está à venda.

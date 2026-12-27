@@ -5,7 +5,7 @@
 
   const bucket = 'product-media';
   const formPage = 'vender-produto.html';
-  const columns = 'id,seller_id,category_id,name,description,city,state,district,offers_pickup,offers_delivery,delivery_fee_cents,paused,review_status,product_variants(id,label,price_cents,stock,sort_order),product_media(id,sort_order)';
+  const columns = 'id,seller_id,category_id,name,description,city,state,district,offers_pickup,offers_delivery,delivery_fee_cents,paused,review_status,discount_percent,review_reason,product_variants(id,label,price_cents,stock,sort_order),product_media(id,sort_order)';
   const mounted = new WeakMap();
   const pathOf = (sellerId, mediaId) => sellerId + '/' + mediaId;
   const money = (cents) => (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -34,6 +34,16 @@
 
   const productPage = (id) => 'produto.html?id=' + id;
 
+  // Preço com desconto, em centavos.
+  const withDiscount = (cents, percent) => Math.round(cents * (100 - (percent || 0)) / 100);
+
+  // Preço que se paga; com desconto, o antigo riscado e a porcentagem.
+  function priceParts(cents, percent) {
+    const parts = [document.createTextNode(money(withDiscount(cents, percent)))];
+    if (percent) parts.push(node('s', 'product-price__was', money(cents)), node('em', 'product-price__off', '-' + percent + '%'));
+    return parts;
+  }
+
   // Foto, nome e preço levam à página do produto.
   function summary(row, url) {
     const link = node('a', 'profile-products__link');
@@ -47,8 +57,10 @@
     }
     const prices = row.product_variants.map((v) => v.price_cents);
     const lowest = prices.length ? Math.min(...prices) : null;
-    link.append(node('strong', '', row.name),
-      node('span', '', lowest === null ? 'Sem preço' : (prices.some((value) => value !== lowest) ? 'A partir de ' : '') + money(lowest)));
+    const price = node('span');
+    if (lowest === null) price.textContent = 'Sem preço';
+    else price.append(prices.some((value) => value !== lowest) ? 'A partir de ' : '', ...priceParts(lowest, row.discount_percent));
+    link.append(node('strong', '', row.name), price);
     return link;
   }
 
@@ -78,6 +90,7 @@
   // O que não está à venda normalmente, dito para quem vende: [texto, tom].
   function stateOf(row) {
     if (row.review_status === 'pending') return ['Em análise · só você vê', 'warning'];
+    if (row.review_status === 'changes_requested') return ['Precisa de ajustes · edite e salve para reenviar', 'warning'];
     if (row.review_status === 'rejected') return ['Recusado · edite e salve para reenviar', 'danger'];
     if (row.review_status === 'removed') return ['Retirado pela Kontrat', 'danger'];
     if (row.paused) return ['Pausado · só você vê', 'neutral'];
@@ -210,6 +223,7 @@
       drawState();
       info.append(state, link, node('small', 'profile-products__note',
         [waysOf(row, ' e '), row.district || row.city].filter(Boolean).join(' · ')));
+      if (owner && row.review_reason && row.review_status !== 'pending') info.append(node('small', 'profile-products__note', 'Motivo: ' + row.review_reason));
       top.append(info);
       item.append(top);
 
@@ -252,5 +266,5 @@
     await load();
   }
 
-  root.KontratProfileProducts = Object.freeze({ mount, cents, money, bySort, pathOf, must, destroy, summary, coverOf, stockOf, waysOf, signedUrls, productPage, bucket, columns });
+  root.KontratProfileProducts = Object.freeze({ priceParts, withDiscount, mount, cents, money, bySort, pathOf, must, destroy, summary, coverOf, stockOf, waysOf, signedUrls, productPage, bucket, columns });
 })(window);

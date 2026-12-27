@@ -6,7 +6,7 @@
   const products = root.KontratProfileProducts;
   if (!form || !products) return;
 
-  const { bucket, columns, cents, money, bySort, pathOf, must, destroy } = products;
+  const { bucket, columns, cents, money, bySort, pathOf, must, destroy, withDiscount } = products;
   const back = 'perfil-profissional.html#profile-products';
   const find = (selector) => document.querySelector(selector);
   const variants = find('[data-product-variants]');
@@ -20,6 +20,8 @@
   const dropped = new Set(); // fotos já salvas que a pessoa tirou
   let saved = []; // fotos já salvas: { id, url }
   let row = null;
+  // Pedido de ajuste ou recusa: salvar manda de volta para a análise.
+  const returned = () => ['changes_requested', 'rejected'].includes(row?.review_status);
 
   function node(tag, className, text) {
     const element = document.createElement(tag);
@@ -60,7 +62,7 @@
     document.querySelectorAll('[data-step-error]').forEach((error) => { error.hidden = true; });
     find('[data-step-exit]').hidden = step > 1;
     back_.hidden = step === 1;
-    next.textContent = step < 4 ? 'Continuar' : row ? 'Salvar' : 'Publicar';
+    next.textContent = step < 4 ? 'Continuar' : !row ? 'Publicar' : returned() ? 'Salvar e reenviar' : 'Salvar';
     root.DokeGuidedProgress?.update(find('.doke-guided-content'), step, 4);
     preview();
   }
@@ -101,7 +103,8 @@
     return {
       category_id: value('category_id'), name: value('name'), description: value('description'),
       city: value('city'), state: value('state').toUpperCase(), district: value('district') || null,
-      offers_pickup: form.elements.namedItem('offers_pickup').checked, offers_delivery: delivery
+      offers_pickup: form.elements.namedItem('offers_pickup').checked, offers_delivery: delivery,
+      discount_percent: Number(value('discount') || 0)
     };
   }
 
@@ -136,7 +139,9 @@
     put('category', category.selectedOptions[0]?.textContent || '');
     put('name', data.name);
     put('description', data.description);
-    put('price', (prices.some((p) => p !== lowest) ? 'A partir de ' : '') + money(lowest));
+    const off = data.discount_percent > 0 && data.discount_percent <= 90 ? data.discount_percent : 0;
+    put('price', (prices.some((p) => p !== lowest) ? 'A partir de ' : '')
+      + (off ? 'de ' + money(lowest) + ' por ' + money(withDiscount(lowest, off)) : money(lowest)));
     put('place', [data.city, data.state].filter(Boolean).join(', '));
     put('ways', [data.offers_pickup && 'Retirada', data.offers_delivery && 'Envio, frete informado após o pedido'].filter(Boolean).join(' · '));
     put('options', list.map((v) => v.label + ' (' + v.stock + ')').join(', '));
@@ -159,6 +164,9 @@
     const stock = list.findIndex((v) => !(Number.isInteger(v.stock) && v.stock >= 0 && v.stock <= 100000));
     if (stock >= 0) return [2, 'Confira a quantidade.', inVariant('stock', stock)];
     if (new Set(list.map((v) => v.label.toLowerCase())).size !== list.length) return [2, 'Dê um nome diferente a cada opção.', inVariant('label', list.length - 1)];
+    if (!(Number.isInteger(data.discount_percent) && data.discount_percent >= 0 && data.discount_percent <= 90)) {
+      return [2, 'O desconto vai de 0 a 90%.', field('discount')];
+    }
     if (data.city.length < 2) return [2, 'Informe a cidade.', field('city')];
     if (!/^[A-Z]{2}$/.test(data.state)) return [2, 'Informe a UF com duas letras.', field('state')];
     if (!data.offers_pickup && !data.offers_delivery) return [2, 'Marque se o cliente retira ou se você envia.', field('offers_pickup')];
@@ -214,6 +222,7 @@
       await api.storage.from(bucket).remove([pathOf(ownerId, mediaId)]);
     }
     await uploadPhotos(api, ownerId, row.id, Math.max(-1, ...row.product_media.map((m) => m.sort_order)) + 1);
+    if (returned()) must(await api.rpc('resubmit_product', { p_id: row.id }));
   }
 
   async function start() {
@@ -239,6 +248,12 @@
       ['name', 'description', 'category_id', 'city', 'state', 'district'].forEach((name) => {
         form.elements.namedItem(name).value = row[name] || '';
       });
+      form.elements.namedItem('discount').value = row.discount_percent || '';
+      if (row.review_reason && returned()) {
+        const note = find('[data-product-review]');
+        note.textContent = 'O que ajustar: ' + row.review_reason;
+        note.hidden = false;
+      }
       form.elements.namedItem('offers_pickup').checked = row.offers_pickup;
       form.elements.namedItem('offers_delivery').checked = row.offers_delivery;
       [...row.product_variants].sort(bySort).forEach(variantRow);
