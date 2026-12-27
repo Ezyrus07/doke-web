@@ -57,6 +57,11 @@ for (const [page, init] of [['produtos', 'DokeInitStore'], ['produto', 'DokeInit
   assert.ok(fs.readFileSync(path.join(__dirname, '..', 'assets/js/pages/' + page + '.js'), 'utf8').includes('root.' + init + ' = ' + init + ';'), init + ' não exposto');
 }
 
+// Sem o trocador na própria página, sair dela recarrega o site.
+for (const page of ['produtos', 'produto', 'vender-produto']) {
+  assert.ok(fs.readFileSync(path.join(__dirname, '..', page + '.html'), 'utf8').includes('assets/js/core/stable-shell-router.js'), page + '.html sem o roteador');
+}
+
 (async () => {
   const server = http.createServer((request, response) => {
     const url = request.url.split('?')[0];
