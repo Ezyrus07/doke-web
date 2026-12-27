@@ -93,7 +93,7 @@ body.app-shell-page .brand-logo img {
 }
 
 body.app-shell-page .sidebar__group {
-  gap: 10px;
+  gap: clamp(3px, 4vh - 20px, 10px);
 }
 
 body.app-shell-page .sidebar__label {
@@ -104,8 +104,8 @@ body.app-shell-page .sidebar__label {
 }
 
 body.app-shell-page .nav-link {
-  min-height: 52px;
-  padding: 11px 12px;
+  min-height: clamp(40px, 7vh, 52px);
+  padding: clamp(4px, 5.5vh - 30px, 11px) 12px;
   gap: 10px;
   border-radius: var(--radius-md);
 }

@@ -5,7 +5,6 @@
 .professional-showcase {
   --professional-showcase-gap: clamp(16px, 1.8vw, 22px);
   --professional-showcase-card-size: clamp(250px, 21vw, 276px);
-  margin-block: clamp(24px, 3.6vw, 44px);
 }
 
 .professional-showcase__header {
@@ -42,7 +41,7 @@ body.home-index-shell .professional-showcase > .professional-showcase__rail.cont
   margin-inline: 0;
   overflow-x: clip;
   overflow-y: visible;
-  padding: 0 0 10px;
+  padding: 0;
   scrollbar-width: none;
 }
 
@@ -59,7 +58,7 @@ body.home-index-shell .professional-showcase > .professional-showcase__rail > .p
   inline-size: max-content;
   min-inline-size: max-content;
   max-inline-size: none;
-  padding: 0 clamp(16px, 2vw, 28px) 14px 0;
+  padding: 0 clamp(16px, 2vw, 28px) 0 0;
   overflow-x: auto;
   overflow-y: visible;
   scroll-snap-type: x proximity;
@@ -293,7 +292,6 @@ body.home-index-shell .professional-showcase > .professional-showcase__rail > .p
 @media (max-width: 760px) {
   .professional-showcase {
     --professional-showcase-card-size: min(76vw, 260px);
-    margin-block: 28px;
   }
 
   .professional-showcase__view-all {
@@ -353,12 +351,11 @@ body.home-index-shell .professional-showcase > .professional-showcase__rail > .p
   body.home-index-shell .professional-showcase {
     --professional-showcase-card-size: clamp(188px, 50vw, 212px);
     --professional-showcase-gap: 12px;
-    margin-block: 20px 12px;
   }
 
   body.home-index-shell .professional-showcase > .professional-showcase__rail > .professional-showcase__track {
     gap: var(--professional-showcase-gap);
-    padding: 0 16px 10px 0;
+    padding: 0 16px 0 0;
   }
 
   body.home-index-shell .professional-showcase-card {

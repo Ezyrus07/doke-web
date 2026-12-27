@@ -99,7 +99,7 @@ assert(
   'Home favorites must publish the total through an accessible label.'
 );
 assert(
-  homeManifest.includes('./home/favorites.css?v=20260729-search-ux02-v2') &&
+  homeManifest.includes('./home/favorites.css?v=20261229-espaco-v2') &&
     homeManifest.includes('.account-onboarding__actions') &&
     homeManifest.includes('@media (max-width: 620px)') &&
     homeManifest.trim().endsWith('}'),
