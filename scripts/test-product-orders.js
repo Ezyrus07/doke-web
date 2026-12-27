@@ -91,6 +91,14 @@ function fake({ viewer, fail = false, empty = false }) {
     await tab.getByRole('button', { name: 'Cancelar pedido' }).click();
     await tab.getByText('Não foi possível.').waitFor();
     await tab.close();
+    // O aviso de pedido novo abre em "Vendi", mesmo para quem também compra.
+    tab = await browser.newPage();
+    await tab.goto(origin + '/?ver=pedidos&aba=vendas');
+    await tab.evaluate(fake, { viewer: 'ana' });
+    for (const script of ['components/profile-products.js', 'components/product-orders.js']) await tab.addScriptTag({ url: origin + '/assets/js/' + script });
+    await tab.evaluate(() => window.KontratProductOrders.render(document.querySelector('#box'), window.api));
+    assert.strictEqual(await tab.getByRole('button', { name: 'Vendi' }).getAttribute('aria-pressed'), 'true');
+    await tab.close();
     tab = await open({ viewer: null });
     await tab.getByText('Entre para ver os seus pedidos').waitFor();
     await tab.close();

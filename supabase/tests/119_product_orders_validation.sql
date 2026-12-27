@@ -1,4 +1,4 @@
--- Pedido de produto: total conferido no banco, um por vendedor, frete só de quem vende. Termina em rollback.
+-- Pedido de produto: total conferido no banco, um por vendedor, frete só de quem vende, aviso a quem vende. Termina em rollback.
 begin;
 do $$
 declare v_seller uuid; v_buyer uuid; v_other uuid; v_variant uuid; v_total int; v_order uuid; n int;
@@ -56,6 +56,9 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', v_seller, 'role', 'authenticated')::text, true);
   select count(*) into n from public.product_order_items where order_id = v_order; if n <> 1 then raise exception 'quem vende não vê os itens'; end if;
   select count(*) into n from public.product_order_addresses where order_id = v_order; if n <> 0 then raise exception 'rua visível antes de pagar'; end if;
+  select count(*) into n from public.notifications
+   where type = 'product_order' and user_id = v_seller and actor_id = v_buyer and created_at = now();
+  if n <> 1 then raise exception 'quem vende não foi avisado'; end if;
   perform public.set_product_order_shipping(v_order, 1500);
   select count(*) into n from public.product_orders where id = v_order and shipping_cents = 1500 and status = 'awaiting_payment';
   if n <> 1 then raise exception 'frete não gravou'; end if;

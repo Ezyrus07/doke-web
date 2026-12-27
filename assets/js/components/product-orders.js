@@ -112,7 +112,8 @@
       container.replaceChildren(gate);
       return;
     }
-    let tab = '';
+    // O aviso de pedido novo já abre em "Vendi".
+    let tab = new URLSearchParams(root.location.search).get('aba') === 'vendas' ? 'sold' : '';
     async function refresh() {
       const orders = await read(api, viewer);
       // Quem só vende já cai em "Vendi".
