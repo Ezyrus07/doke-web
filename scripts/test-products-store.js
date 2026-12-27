@@ -40,7 +40,7 @@ function fake({ viewer, admin = false, more = false }) {
         const source = table === 'product_variants' ? db.products.flatMap((p) => p.product_variants) : db[table];
         const data = source.filter((r) => tests.every((t) => t(r)));
         if (q.patch) data.forEach((r) => Object.assign(r, q.patch));
-        resolve({ data, error: null });
+        resolve({ data: JSON.parse(JSON.stringify(data)), error: null });
       } };
     return q;
   };
@@ -203,6 +203,15 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
     await tab.getByRole('button', { name: 'Aprovar' }).click();
     await tab.getByRole('button', { name: 'Ver anúncio' }).last().waitFor();
     assert.match(await tab.locator('[data-admin-products]').textContent(), /Nenhum produto esperando.*Na loja.*Em analise/s);
+    await tab.close();
+    // Mudou durante a análise: não aprova o que não foi visto.
+    tab = await open('/admin.html', { viewer: 'admin', admin: true }, panel);
+    await tab.getByRole('button', { name: 'Analisar' }).click();
+    await tab.locator('.product-view').waitFor();
+    await tab.evaluate(async () => { await window.DokeSupabase.getClient().from('products').update({ description: 'Outro texto.' }).eq('id', 'Em analise'); window.log.length = 0; });
+    await tab.getByRole('button', { name: 'Aprovar' }).click();
+    await tab.getByText('mudou enquanto').waitFor();
+    assert.deepStrictEqual(await tab.evaluate(() => window.log), []);
     await tab.close();
     console.log('Products store: PASS');
   } finally {
