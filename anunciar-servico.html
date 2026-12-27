@@ -14,7 +14,8 @@
   <script>document.documentElement.classList.add("doke-mobile-shell-pending");</script>
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20261223-conversa-v1"></script>
 
-  <link rel="stylesheet" href="assets/css/pages/anunciar-servico-foundation.css?v=20261228-loja-v1">
+  <link rel="stylesheet" href="assets/css/pages/anunciar-servico-foundation.css?v=20261229-cartao-servico-v1">
+  <link rel="stylesheet" href="assets/css/components/cards/ad-card.css?v=20261225-letras-v2">
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
  <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20261213-janela-padrao-v3">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
@@ -246,34 +247,29 @@
                       <p>Confira os dados antes de enviar. Novos anúncios só ficam públicos após aprovação. Em edições, a versão aprovada continua pública.</p>
                     </div>
                     <p class="post-service-step-error" data-step-error="4" role="alert" aria-live="polite" hidden></p>
-                    <section class="post-service-review-preview" aria-label="Prévia do anúncio">
-                      <div class="post-service-review-preview__media" data-review-media>
-                        <span data-review-media-placeholder>Prévia da imagem principal</span>
-                        <img data-review-image alt="" hidden>
-                      </div>
-                      <div class="post-service-review-preview__body">
-                        <span class="post-service-review-preview__category" data-review-category>Categoria não informada</span>
-                        <h3 data-review-title>Informe o título do anúncio</h3>
-                        <p data-review-short>A descrição curta aparecerá aqui.</p>
-                        <div class="post-service-review-preview__facts">
-                          <span data-review-price>Preço não informado</span>
-                          <span data-review-region>Região não informada</span>
-                          <span data-review-mode>Forma de atendimento não informada</span>
-                        </div>
-                      </div>
-                    </section>
-                    <dl class="post-service-review-list">
-                      <div><dt>Especialidade</dt><dd data-review-specialty></dd></div>
-                      <div><dt>Descrição completa</dt><dd data-review-description></dd></div>
-                      <div><dt>Inclui</dt><dd data-review-included></dd></div>
-                      <div><dt>Não inclui</dt><dd data-review-excluded></dd></div>
-                      <div><dt>Unidade de cobrança</dt><dd data-review-billing></dd></div>
-                      <div><dt>Disponibilidade</dt><dd data-review-availability>Nenhum horário informado</dd></div>
-                      <div><dt>Fotos</dt><dd data-review-images>Nenhuma imagem selecionada</dd></div>
-                      <div><dt>Diferenciais</dt><dd data-review-tags>Nenhum diferencial selecionado</dd></div>
-                      <div><dt>Orçamento</dt><dd data-review-quote-mode>Modelo recomendado pela Kontrat</dd></div>
-                      <div><dt>Análise</dt><dd data-review-moderation-copy>O anúncio será enviado para análise antes de aparecer para os clientes.</dd></div>
-                    </dl>
+                    <div class="post-service-card-review">
+                      <section class="post-service-card-review__card" aria-label="Prévia do cartão">
+                        <p>Assim aparece para o cliente</p>
+                        <div data-review-card></div>
+                      </section>
+                      <dl class="post-service-review-list">
+                        <div><dt>Categoria</dt><dd data-review-category></dd></div>
+                        <div><dt>Resumo</dt><dd data-review-short></dd></div>
+                        <div><dt>Preço</dt><dd data-review-price></dd></div>
+                        <div><dt>Região</dt><dd data-review-region></dd></div>
+                        <div><dt>Atendimento</dt><dd data-review-mode></dd></div>
+                        <div><dt>Especialidade</dt><dd data-review-specialty></dd></div>
+                        <div><dt>Descrição completa</dt><dd data-review-description></dd></div>
+                        <div><dt>Inclui</dt><dd data-review-included></dd></div>
+                        <div><dt>Não inclui</dt><dd data-review-excluded></dd></div>
+                        <div><dt>Unidade de cobrança</dt><dd data-review-billing></dd></div>
+                        <div><dt>Disponibilidade</dt><dd data-review-availability>Nenhum horário informado</dd></div>
+                        <div><dt>Fotos</dt><dd data-review-images>Nenhuma imagem selecionada</dd></div>
+                        <div><dt>Diferenciais</dt><dd data-review-tags>Nenhum diferencial selecionado</dd></div>
+                        <div><dt>Orçamento</dt><dd data-review-quote-mode>Modelo recomendado pela Kontrat</dd></div>
+                        <div><dt>Análise</dt><dd data-review-moderation-copy>O anúncio será enviado para análise antes de aparecer para os clientes.</dd></div>
+                      </dl>
+                    </div>
                     <details class="post-service-advanced" data-quote-advanced>
                       <summary class="post-service-advanced__summary">
                         <span class="post-service-advanced__copy">
@@ -591,7 +587,8 @@
   <script src="assets/js/pages/service-quote-template-ai.js?v=20261214-marca-v2" defer></script>
   <script src="assets/js/pages/service-form-experience.js?v=20261225-filtros-v1" defer></script>
   <script defer src="assets/js/components/forms/form-guided-progress.js?v=20261206-guided-forms-r1"></script>
-  <script src="assets/js/pages/anunciar-servico.js?v=20261224-textos-v1" defer></script>
+  <script src="assets/js/components/public-service-card.js?v=20261225-visitante-v1" defer></script>
+  <script src="assets/js/pages/anunciar-servico.js?v=20261229-cartao-servico-v1" defer></script>
   <script src="assets/js/services/mock-data-service.js?v=20260501-stage31-domain-services" defer></script>
   <script src="assets/js/services/profile-service.js?v=20261224-textos-v1" defer></script>
   <script src="assets/js/services/search-service.js?v=20261224-textos-v1" defer></script>

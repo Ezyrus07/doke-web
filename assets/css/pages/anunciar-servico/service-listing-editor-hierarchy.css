@@ -117,14 +117,6 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) :is(.quote
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .quote-builder__questions { border-color: var(--listing-divider); background: #fff; }
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) :is([data-quote-template-recommendation], [data-quote-template-selection], [data-personal-template-list]) { border-color: var(--listing-divider); background: var(--listing-subtle); box-shadow: none; }
 
-/* Review step resembles the listing customers will evaluate. */
-body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-review-preview { overflow: hidden; border: 1px solid var(--listing-divider); border-radius: 18px; background: #fff; box-shadow: none; }
-body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-review-preview__media { min-height: 230px; background: linear-gradient(135deg, #edf4fa 0%, #f1f8f5 100%); }
-body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-review-preview__category { color: #5f7890; font-size: 0.67rem; font-weight: 820; letter-spacing: 0.075em; }
-body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-review-preview h3 { color: var(--listing-ink); font-size: clamp(1.35rem, 2.3vw, 1.85rem); line-height: 1.12; font-weight: 900; letter-spacing: -0.035em; }
-body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-review-preview p { color: var(--listing-muted); font-size: 0.84rem; line-height: 1.55; }
-body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-review-preview__facts { gap: 6px; margin-top: 8px; }
-body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-review-preview__facts span { min-height: 30px; display: inline-flex; align-items: center; padding: 6px 10px; border: 1px solid var(--listing-divider); border-radius: 999px; background: var(--listing-subtle); color: #486881; font-size: 0.7rem; font-weight: 760; }
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-review-list { margin: 16px 0 0; border-block: 1px solid var(--listing-divider); }
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-review-list :is(li, > div) { min-height: 48px; grid-template-columns: minmax(128px, 0.27fr) minmax(0, 1fr); gap: 18px; padding: 13px 0; }
 body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-review-list :is(li + li, > div + div) { border-top: 1px solid var(--listing-divider); }
@@ -185,9 +177,6 @@ body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-serv
   body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-segment { padding-inline: 7px; border-radius: 10px; font-size: 0.7rem; }
   body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-availability__row { grid-template-columns: 1fr 1fr; }
   body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-availability__day { grid-column: 1 / -1; }
-  body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-review-preview { grid-template-columns: 1fr; border-radius: 14px; }
-  body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-review-preview__media { min-height: 210px; }
-  body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-review-preview__body { padding: 18px; }
   body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-review-list :is(li, > div) { grid-template-columns: 1fr; gap: 4px; }
   body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-actions,
   body:is([data-page="anunciar-servico"], [data-page="vender-produto"]) .post-service-actions.has-back-action { grid-template-columns: 1fr; padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); }

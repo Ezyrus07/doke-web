@@ -391,7 +391,6 @@
     });
 
     const sources = [...root.querySelectorAll('[data-summary-source]')];
-    const reviewTitle = root.querySelector('[data-review-title]');
     const reviewShort = root.querySelector('[data-review-short]');
     const reviewPrice = root.querySelector('[data-review-price]');
     const reviewRegion = root.querySelector('[data-review-region]');
@@ -402,8 +401,8 @@
     const reviewTags = root.querySelector('[data-review-tags]');
     const reviewQuoteMode = root.querySelector('[data-review-quote-mode]');
     const reviewModerationCopy = root.querySelector('[data-review-moderation-copy]');
-    const reviewImage = root.querySelector('[data-review-image]');
-    const reviewImagePlaceholder = root.querySelector('[data-review-media-placeholder]');
+    const reviewCard = root.querySelector('[data-review-card]');
+    let reviewSeller = null;
     let reviewObjectUrl = '';
 
     function getSource(name) {
@@ -433,19 +432,30 @@
         reviewObjectUrl = '';
       }
       const main = files[0];
-      const existingImage = root.dataset.existingServiceImage || '';
-      if (reviewImage) {
-        reviewImage.hidden = !main && !existingImage;
-        if (main) {
-          reviewObjectUrl = URL.createObjectURL(main);
-          reviewImage.src = reviewObjectUrl;
-        } else if (existingImage) {
-          reviewImage.src = existingImage;
-        } else {
-          reviewImage.removeAttribute('src');
-        }
-      }
-      if (reviewImagePlaceholder) reviewImagePlaceholder.hidden = Boolean(main || existingImage);
+      if (main) reviewObjectUrl = URL.createObjectURL(main);
+    }
+
+    // O mesmo cartão que o cliente vê, montado com o que está no formulário.
+    function updateReviewCard(data) {
+      const cards = window.Doke?.publicServiceCard;
+      if (!reviewCard || !cards) return;
+      const card = cards.create({
+        id: 'previa', title: data.title || 'Título do anúncio', category: data.category || 'Serviço', location: data.region,
+        priceLabel: data.price, image: reviewObjectUrl || root.dataset.existingServiceImage || '',
+        providerUsername: reviewSeller?.username, providerAvatar: reviewSeller?.avatar_url
+      }, {});
+      // É só a prévia: nada nela se clica nem se salva.
+      card.inert = true;
+      card.querySelector('[data-service-favorite]')?.remove();
+      reviewCard.replaceChildren(card);
+    }
+
+    async function loadReviewSeller() {
+      const api = window.DokeSupabase?.getClient();
+      const id = api && (await api.auth.getSession()).data?.session?.user?.id;
+      if (!id) return;
+      reviewSeller = (await api.from('user_profiles').select('user_id,username,avatar_url').in('user_id', [id])).data?.[0] || null;
+      updateReview();
     }
 
     function updateReview() {
@@ -463,9 +473,8 @@
       reviewField('included', 'includedItems');
       reviewField('excluded', 'excludedItems');
       if (priceType === 'Sob orçamento') { const billing = root.querySelector('[data-review-billing]'); if (billing) billing.textContent = 'A combinar'; } else reviewField('billing', 'billingUnit');
-      if (reviewTitle) reviewTitle.textContent = title || 'Informe o título do anúncio';
-      if (reviewShort) reviewShort.textContent = short || 'A descrição curta aparecerá aqui.';
-      if (reviewCategory) reviewCategory.textContent = category || 'Categoria não informada';
+      if (reviewShort) reviewShort.textContent = short || 'Não informado';
+      if (reviewCategory) reviewCategory.textContent = category || 'Não informada';
       if (reviewPrice) reviewPrice.textContent = priceType === 'Sob orçamento' ? 'Sob orçamento' : (price ? `${priceType} R$ ${price}` : 'Preço não informado');
       if (reviewRegion) reviewRegion.textContent = region || 'Região não informada';
       if (reviewMode) reviewMode.textContent = mode || 'Forma de atendimento não informada';
@@ -477,6 +486,7 @@
         ? 'A versão atualmente aprovada continua pública enquanto estas alterações são analisadas.'
         : 'O anúncio será enviado para análise antes de aparecer para os clientes.';
       updateReviewImage();
+      updateReviewCard({ title, category, region, price: priceType === 'Sob orçamento' ? 'Sob orçamento' : (price ? `${priceType} R$ ${price}` : '') });
     }
 
     sources.forEach((source) => {
@@ -598,6 +608,7 @@
     syncAllUploadCards();
     syncQuoteMode(quoteModeInput?.value, { emit: false });
     updateReview();
+    loadReviewSeller().catch((error) => console.warn('[KontratService:seller]', error));
     const restoredStep = Number(window.Doke?.serviceFormExperience?.restoredStep || 1);
     setStep(restoredStep > 1 && validateThrough(restoredStep) ? restoredStep : 1);
   };
