@@ -120,6 +120,8 @@
       let timer = 0;
       search.addEventListener('input', () => { root.clearTimeout(timer); timer = root.setTimeout(() => load(api), 300); });
       form.addEventListener('submit', (event) => { event.preventDefault(); root.clearTimeout(timer); search.blur(); load(api); });
+      root.KontratProductOrders?.latest(api).then((link) => { if (link) chips.before(link); })
+        .catch((error) => console.warn('[KontratStore:latest]', error));
       await load(api);
     }
 

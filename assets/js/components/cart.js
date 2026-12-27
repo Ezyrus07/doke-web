@@ -47,17 +47,30 @@
     });
   }
 
+  // Aviso dentro do item, um por vez.
+  function fail(info, text) {
+    info.querySelector('[role="alert"]')?.remove();
+    const failed = node('small', 'cart__warning', text);
+    failed.setAttribute('role', 'alert');
+    info.append(failed);
+  }
+
   function line(api, item, urls, changed) {
-    const box = node('li', 'cart__item');
-    const remove = button('ghost doke-btn--sm', 'Remover', async () => {
+    // O que impede o pedido fica marcado: saiu da loja ou pede mais do que há.
+    const box = node('li', 'cart__item' + (!item.row || item.quantity > item.variant.stock ? ' cart__item--problem' : ''));
+    const info = node('div', 'cart__info');
+    const remove = button('tonal doke-btn--sm', 'Remover', async () => {
       remove.disabled = true;
       try { rows(await api.from('cart_items').delete().eq('variant_id', item.variant_id)); await changed(); }
-      catch (error) { console.warn('[KontratCart:remove]', error); remove.disabled = false; }
+      catch (error) {
+        console.warn('[KontratCart:remove]', error);
+        remove.disabled = false;
+        fail(info, 'Não foi possível remover. Tente de novo.');
+      }
     });
     if (!item.row) {
-      const gone = node('div', 'cart__info');
-      gone.append(node('strong', '', 'Produto indisponível'), node('small', '', 'Saiu da loja.'));
-      box.append(node('span', 'cart__photo'), gone, remove);
+      info.append(node('strong', '', 'Produto indisponível'), node('small', '', 'Saiu da loja.'));
+      box.append(node('span', 'cart__photo'), info, remove);
       return box;
     }
     const { row, variant } = item;
@@ -65,7 +78,6 @@
     const url = cover && urls.get(pathOf(row.seller_id, cover.id));
     const photo = node(url ? 'img' : 'span', 'cart__photo');
     if (url) { photo.src = url; photo.alt = ''; }
-    const info = node('div', 'cart__info');
     const name = node('a', 'cart__name', row.name);
     name.href = 'produto.html?id=' + row.id;
     const price = node('span', 'cart__price');
@@ -88,10 +100,7 @@
       } catch (error) {
         console.warn('[KontratCart:quantity]', error);
         controls.forEach((control, index) => { control.disabled = was[index]; });
-        info.querySelector('[role="alert"]')?.remove();
-        const failed = node('small', 'cart__warning', 'Não foi possível mudar. Tente de novo.');
-        failed.setAttribute('role', 'alert');
-        info.append(failed);
+        fail(info, 'Não foi possível mudar. Tente de novo.');
       }
     };
     if (max) {
@@ -222,7 +231,7 @@
         node('p', '', address.recipient),
         node('p', 'cart__muted', [address.street + ', ' + address.number, address.complement, address.district].filter(Boolean).join(' · ')),
         node('p', 'cart__muted', address.city + ', ' + address.state + ' · ' + cep),
-        button('ghost doke-btn--sm', 'Alterar', () => box.replaceChildren(node('h2', '', 'Endereço de entrega'), addressForm(api, viewer, saved, show))));
+        button('tonal doke-btn--sm', 'Alterar', () => box.replaceChildren(node('h2', '', 'Endereço de entrega'), addressForm(api, viewer, saved, show))));
     };
     show(saved);
     return box;
@@ -278,17 +287,20 @@
     let hasAddress = Boolean(saved);
     const start = saved ? null : await known(api, viewer).catch(() => null);
     const address = addressBox(api, viewer, saved, () => { hasAddress = true; }, start);
+    // `chosen` é o que a pessoa marcou; `pickup` é o que vale para os itens de agora.
+    const chosen = new Set();
     const pickup = new Set();
     const names = new Map();
     let problem = '';
 
     // Como receber de cada vendedor: só há escolha quando todos os itens dele permitem as duas formas.
-    function way(seller, sold) {
+    function way(seller, sold, alone) {
       const who = names.get(seller) ? '@' + names.get(seller) : 'o vendedor';
       const delivers = sold.every((row) => row.offers_delivery), picks = sold.every((row) => row.offers_pickup);
       const box = node('fieldset', 'cart__way');
-      box.append(node('legend', '', 'De ' + who));
-      if (!delivers) pickup.add(seller);
+      // Com um vendedor só, o nome já está em cima da lista.
+      box.append(node('legend', '', alone ? 'Como receber' : 'De ' + who));
+      if (!delivers || (picks && chosen.has(seller))) pickup.add(seller); else pickup.delete(seller);
       if (delivers && picks) {
         [['delivery', 'Entrega (frete à parte)'], ['pickup', 'Retirar']].forEach(([value, label]) => {
           const option = node('label', 'cart__way-option');
@@ -296,7 +308,9 @@
           input.type = 'radio';
           input.name = 'way-' + seller;
           input.checked = (value === 'pickup') === pickup.has(seller);
-          input.addEventListener('change', () => { if (value === 'pickup') pickup.add(seller); else pickup.delete(seller); });
+          input.addEventListener('change', () => {
+            [chosen, pickup].forEach((set) => (value === 'pickup' ? set.add(seller) : set.delete(seller)));
+          });
           option.append(input, node('span', '', label));
           box.append(option);
         });
@@ -337,21 +351,33 @@
         finish.disabled = true;
         note.hidden = true;
         problem = '';
+        const orders = 'produtos.html?ver=pedidos';
+        const sending = root.KontratSubmitDialog?.create(container,
+          { href: orders, action: 'Ver meu pedido', onAction: () => go(orders), onClose: () => go(orders) });
+        sending?.pending('Enviando o pedido…', 'Não feche a página.');
         const { error } = await api.rpc('create_product_orders', { p_expected_cents: total, p_pickup_sellers: [...pickup] });
-        if (!error) { go('produtos.html?ver=pedidos'); return; }
+        if (!error) {
+          changedCart();
+          if (!sending) { go(orders); return; }
+          sending.success(sellers.length > 1 ? 'Pedidos enviados! 🎉' : 'Pedido enviado! 🎉',
+            mine.length ? 'Quem vende vai informar o frete. Você recebe um aviso.' : 'Quem vende já foi avisado.');
+          return;
+        }
+        sending?.hide();
         console.warn('[KontratCart:order]', error);
         problem = FAILURES[String(error.message).match(/DOKE_[A-Z_]+/)?.[0]] || 'Não foi possível fazer o pedido. Confira em "Meus pedidos" antes de tentar de novo.';
         await refresh();
       });
       finish.disabled = blocked;
-      summary.replaceChildren(amount, ...sellers.map((id) => way(id, found.filter((item) => item.row.seller_id === id).map((item) => item.row))),
+      summary.replaceChildren(amount, ...sellers.map((id) => way(id, found.filter((item) => item.row.seller_id === id).map((item) => item.row), sellers.length === 1)),
         node('p', 'cart__muted', sellers.length > 1 ? 'Sai um pedido para cada vendedor. O pagamento pelo site ainda está sendo preparado.'
           : 'O pagamento pelo site ainda está sendo preparado.'), note, finish);
-      if (blocked) summary.append(node('p', 'cart__muted', 'Ajuste os itens marcados para pedir.'));
+      if (blocked) summary.append(node('p', 'cart__muted', 'Ajuste os itens em vermelho para pedir.'));
       if (!list.isConnected) {
         const layout = node('div', 'cart');
         const side = node('div', 'cart__side');
-        side.append(summary, address);
+        // O endereço vem antes do total: o botão de pedir é o último passo.
+        side.append(address, summary);
         layout.append(list, side);
         container.replaceChildren(layout);
       }

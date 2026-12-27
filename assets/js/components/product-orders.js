@@ -3,7 +3,7 @@
   'use strict';
   const products = root.KontratProfileProducts;
   if (!products || root.KontratProductOrders) return;
-  const { money, cents } = products;
+  const { money, cents, columns, coverOf, pathOf, signedUrls } = products;
 
   function node(tag, className, text) {
     const element = document.createElement(tag);
@@ -19,15 +19,53 @@
   }
   const rows = (result) => { if (result.error) throw result.error; return result.data || []; };
 
+  // Foto de capa de cada produto pedido; sem acesso ao produto, fica o quadro vazio.
+  async function photos(api, items) {
+    try {
+      const ids = [...new Set(items.map((item) => item.product_id).filter(Boolean))];
+      if (!ids.length) return new Map();
+      const found = rows(await api.from('products').select(columns).in('id', ids));
+      const urls = found.length ? await signedUrls(api, found) : new Map();
+      return new Map(found.map((row) => {
+        const cover = coverOf(row);
+        return [row.id, cover && urls.get(pathOf(row.seller_id, cover.id))];
+      }));
+    } catch (error) {
+      console.warn('[KontratOrders:photos]', error);
+      return new Map();
+    }
+  }
+  function photo(url) {
+    const box = node(url ? 'img' : 'span', 'orders-product__photo');
+    if (url) { box.src = url; box.alt = ''; }
+    return box;
+  }
+  const chip = (order) => node('span', 'orders-product__chip orders-product__chip--' + order.status,
+    STATUS[order.status]?.[order.bought ? 0 : 1] || order.status);
+  // O caminho do pedido: o que já foi e o que falta.
+  function steps(order) {
+    const names = order.method === 'pickup' ? ['Pedido', 'Pagamento'] : ['Pedido', 'Frete', 'Pagamento'];
+    const now = order.status === 'awaiting_payment' ? names.length - 1 : 1;
+    const list = node('ol', 'orders-product__steps');
+    names.forEach((name, index) => {
+      const step = node('li', index < now ? 'is-done' : index === now ? 'is-current' : '', name);
+      if (index === now) step.setAttribute('aria-current', 'step');
+      list.append(step);
+    });
+    return list;
+  }
+
   async function read(api, viewer) {
     const orders = rows(await api.from('product_orders').select('*').order('created_at', { ascending: false }).limit(60));
     if (!orders.length) return [];
     const items = rows(await api.from('product_order_items').select('*').in('order_id', orders.map((order) => order.id)).order('line'));
     const others = [...new Set(orders.map((order) => order.buyer_id === viewer ? order.seller_id : order.buyer_id))];
     const people = rows(await api.from('user_profiles').select('user_id,username').in('user_id', others));
+    const covers = await photos(api, items);
     return orders.map((order) => {
       const other = order.buyer_id === viewer ? order.seller_id : order.buyer_id;
-      return { ...order, bought: order.buyer_id === viewer, items: items.filter((item) => item.order_id === order.id),
+      return { ...order, bought: order.buyer_id === viewer,
+        items: items.filter((item) => item.order_id === order.id).map((item) => ({ ...item, photo: covers.get(item.product_id) })),
         username: people.find((person) => person.user_id === other)?.username };
     });
   }
@@ -41,16 +79,25 @@
   function card(api, order, changed) {
     const box = node('li', 'orders-product__card');
     const head = node('div', 'orders-product__head');
-    head.append(node('strong', '', order.username ? '@' + order.username : order.bought ? 'Vendedor' : 'Comprador'),
-      node('span', 'orders-product__status', STATUS[order.status]?.[order.bought ? 0 : 1] || order.status));
+    const when = order.created_at ? new Date(order.created_at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }) : '';
+    const who = order.username ? '@' + order.username : order.bought ? 'Vendedor' : 'Comprador';
+    head.append(chip(order), node('small', 'orders-product__muted', [who, when].filter(Boolean).join(' · ')));
     const list = node('ul', 'orders-product__items');
-    order.items.forEach((item) => list.append(node('li', '', item.quantity + '× ' + item.name
-      + (item.variant_label === 'Único' ? '' : ' · ' + item.variant_label))));
+    order.items.forEach((item) => {
+      const line = node('li');
+      const copy = node('span');
+      copy.append(node('strong', '', item.name), node('small', 'orders-product__muted',
+        item.quantity + (item.quantity > 1 ? ' unidades' : ' unidade') + (item.variant_label === 'Único' ? '' : ' · ' + item.variant_label)));
+      line.append(photo(item.photo), copy);
+      list.append(line);
+    });
     const shipping = order.method === 'pickup' ? 'Retirada'
       : order.shipping_cents === null ? 'Frete a informar' : 'Frete ' + money(order.shipping_cents);
     const total = node('p', 'orders-product__total');
-    total.append(node('span', '', shipping), node('strong', '', money(order.items_cents + (order.shipping_cents || 0))));
-    box.append(head, list, total);
+    const label = node('span', '', 'Total');
+    label.append(node('small', 'orders-product__muted', shipping));
+    total.append(label, node('strong', '', money(order.items_cents + (order.shipping_cents || 0))));
+    box.append(head, ...(order.status === 'cancelled' ? [] : [steps(order)]), list, total);
     if (!order.bought && order.method === 'delivery' && order.status !== 'cancelled') {
       box.append(node('p', 'orders-product__muted', 'Entregar em ' + order.district + ', ' + order.city + '/' + order.state
         + ' · CEP ' + String(order.postal_code).replace(/^(\d{5})/, '$1-')));
@@ -94,7 +141,7 @@
     if (order.bought && order.status === 'awaiting_payment') {
       box.append(node('p', 'orders-product__muted', 'O pagamento pelo site ainda está sendo preparado.'));
     }
-    const cancel = button('ghost doke-btn--sm', 'Cancelar pedido', async () => {
+    const cancel = button('tonal doke-btn--sm', 'Cancelar pedido', async () => {
       if (!await root.DokeDialog.confirm('A outra pessoa verá o pedido como cancelado.', { title: 'Cancelar pedido?', confirmText: 'Cancelar pedido', cancelText: 'Voltar', danger: true })) return;
       await run(cancel, 'cancel_product_order', { p_order_id: order.id });
     });
@@ -102,7 +149,31 @@
     return box;
   }
 
+  // Enquanto o banco responde, o desenho das abas e de dois pedidos já ocupa o lugar.
+  function skeleton() {
+    const bar = (name) => node('span', 'doke-skeleton-line orders-skeleton__' + name);
+    const box = node('div', 'orders-skeleton');
+    box.setAttribute('aria-busy', 'true');
+    const tabs = node('div', 'orders-product__tabs');
+    tabs.append(bar('tab'), bar('tab'));
+    const list = node('ul', 'orders-product__list');
+    for (let index = 0; index < 2; index += 1) {
+      const card = node('li', 'orders-product__card');
+      const item = node('div', 'orders-skeleton__item');
+      const copy = node('span');
+      copy.append(bar('name'), bar('text'));
+      item.append(bar('photo'), copy);
+      card.append(bar('chip'), bar('steps'), item, bar('total'), bar('button'));
+      list.append(card);
+    }
+    tabs.setAttribute('aria-hidden', 'true');
+    list.setAttribute('aria-hidden', 'true');
+    box.append(node('span', 'sr-only', 'Carregando os pedidos…'), tabs, list);
+    return box;
+  }
+
   async function render(container, api) {
+    container.replaceChildren(skeleton());
     const viewer = (await api.auth.getSession()).data?.session?.user?.id;
     if (!viewer) {
       const gate = node('div', 'doke-empty-state');
@@ -142,5 +213,24 @@
     await refresh();
   }
 
-  root.KontratProductOrders = Object.freeze({ render });
+  // Atalho para a compra mais recente ainda aberta, embaixo da busca. Sem nenhuma, não há atalho.
+  async function latest(api) {
+    const viewer = (await api.auth.getSession()).data?.session?.user?.id;
+    if (!viewer) return null;
+    const order = rows(await api.from('product_orders').select('*').eq('buyer_id', viewer)
+      .order('created_at', { ascending: false }).limit(5)).find((row) => row.buyer_id === viewer && row.status !== 'cancelled');
+    if (!order) return null;
+    const items = rows(await api.from('product_order_items').select('*').in('order_id', [order.id]).order('line'));
+    if (!items.length) return null;
+    const covers = await photos(api, items.slice(0, 1));
+    const link = node('a', 'orders-product__latest');
+    link.href = 'produtos.html?ver=pedidos';
+    const copy = node('span');
+    copy.append(node('small', 'orders-product__muted', 'Seu último pedido'),
+      node('strong', '', items[0].name + (items.length > 1 ? ' e mais ' + (items.length - 1) : '')));
+    link.append(photo(covers.get(items[0].product_id)), copy, chip({ ...order, bought: true }));
+    return link;
+  }
+
+  root.KontratProductOrders = Object.freeze({ render, latest });
 })(window);

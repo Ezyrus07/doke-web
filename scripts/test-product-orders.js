@@ -23,6 +23,7 @@ function fake({ viewer, fail = false, empty = false }) {
   const query = (table) => {
     const tests = [];
     const q = { select: () => q, order: () => q, limit: () => q,
+      eq: (k, v) => { tests.push((r) => r[k] === v); return q; },
       in: (k, v) => { tests.push((r) => v.includes(r[k])); return q; },
       then: (resolve) => resolve({ data: db[table].filter((r) => tests.every((t) => t(r))
         && (table !== 'product_orders' || [r.buyer_id, r.seller_id].includes(viewer))), error: null }) };
@@ -65,7 +66,7 @@ function fake({ viewer, fail = false, empty = false }) {
       let tab = await open({ viewer: 'bia' }, width);
       // Quem só vende cai em "Vendi", com o bairro para calcular o frete.
       assert.strictEqual(await tab.getByRole('button', { name: 'Vendi' }).getAttribute('aria-pressed'), 'true');
-      assert.match(await tab.locator('#box').textContent(), /@ana.*Informe o frete.*2× Bolo.*18,00.*Pituba, Salvador\/BA/s);
+      assert.match(await tab.locator('#box').textContent(), /Informe o frete.*@ana.*Bolo2 unidades.*18,00.*Pituba, Salvador\/BA/s);
       await tab.getByRole('button', { name: 'Informar frete' }).click();
       await tab.getByText('Escreva o frete').waitFor();
       await tab.getByLabel('Valor do frete').fill('12,50');
@@ -78,13 +79,35 @@ function fake({ viewer, fail = false, empty = false }) {
       await tab.close();
 
       tab = await open({ viewer: 'ana' }, width);
-      assert.match(await tab.locator('#box').textContent(), /@bia.*Aguardando o frete.*Frete a informar/s);
+      assert.match(await tab.locator('#box').textContent(), /Aguardando o frete.*@bia.*Frete a informar/s);
       assert.strictEqual(await tab.getByLabel('Valor do frete').count(), 0);
       // Cancelado não tem mais o que fazer.
       assert.strictEqual(await tab.getByRole('button', { name: 'Cancelar pedido' }).count(), 1);
       await tab.getByRole('button', { name: 'Cancelar pedido' }).click();
       await tab.waitForFunction(() => !document.querySelector('.orders-product__card button'));
       assert.deepStrictEqual(await tab.evaluate(() => window.log), [['cancel_product_order', { p_order_id: 'o1' }]]);
+      await tab.close();
+    }
+    // Embaixo da busca: a compra mais recente ainda aberta; sem compra ou sem conta, nada.
+    for (const [data, expected] of [[{ viewer: 'ana' }, true], [{ viewer: 'ana', empty: true }, false], [{ viewer: null }, false], [{ viewer: 'bia' }, false]]) {
+      const tab = await open(data);
+      const found = await tab.evaluate(async () => (await window.KontratProductOrders.latest(window.api))?.textContent || '');
+      if (expected) assert.match(found, /Seu último pedido.*Bolo.*Aguardando o frete/s);
+      else assert.strictEqual(found, '');
+      await tab.close();
+    }
+    // Enquanto o banco não responde, o esqueleto ocupa o lugar, sem botão nem sobra lateral.
+    for (const width of [1280, 390]) {
+      const tab = await browser.newPage({ viewport: { width, height: 900 } });
+      await tab.goto(origin + '/');
+      await tab.evaluate(fake, { viewer: 'ana' });
+      await tab.evaluate(() => { window.api.auth.getSession = () => new Promise(() => {}); });
+      for (const script of ['components/profile-products.js', 'components/product-orders.js']) await tab.addScriptTag({ url: origin + '/assets/js/' + script });
+      await tab.evaluate(() => { window.KontratProductOrders.render(document.querySelector('#box'), window.api); });
+      await tab.locator('.orders-skeleton[aria-busy="true"] .orders-skeleton__photo').first().waitFor();
+      assert.strictEqual(await tab.locator('#box button').count(), 0);
+      assert.ok(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sem sobra lateral em ' + width);
+      if (shots) await tab.screenshot({ path: shots + '/pedidos-esqueleto-' + width + '.png' });
       await tab.close();
     }
     let tab = await open({ viewer: 'ana', fail: true });

@@ -72,7 +72,7 @@ function fake({ viewer, items = [], address = null, fail = false }) {
     const tab = await browser.newPage({ viewport: { width, height: 900 } });
     await tab.goto(origin + address);
     await tab.evaluate(fake, data);
-    for (const script of ['components/profile-products.js', 'components/store-card.js', 'components/product-view.js', 'components/cart.js', pageScript]) {
+    for (const script of ['components/profile-products.js', 'components/store-card.js', 'components/product-view.js', 'components/submit-dialog.js', 'components/cart.js', pageScript]) {
       await tab.addScriptTag({ url: origin + '/assets/js/' + script });
     }
     return tab;
@@ -111,6 +111,11 @@ function fake({ viewer, items = [], address = null, fail = false }) {
       assert.match(await tab.locator('.cart__total').textContent(), /9,00/);
       // Item fora da loja impede o pedido.
       assert.strictEqual(await tab.getByRole('button', { name: 'Fazer pedido' }).isDisabled(), true);
+      // Só o item com problema fica marcado; o endereço vem antes do botão; com um vendedor, o nome não se repete.
+      assert.match(await tab.locator('.cart__item--problem').textContent(), /indisponível/);
+      assert.strictEqual(await tab.locator('.cart__item--problem').count(), 1);
+      assert.ok(await tab.evaluate(() => document.querySelector('.cart__side > :first-child').textContent.startsWith('Endereço')));
+      assert.strictEqual(await tab.locator('.cart__way legend').textContent(), 'Como receber');
       assert.strictEqual(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       if (shots) await tab.screenshot({ path: shots + '/carrinho-' + width + '.png', fullPage: true });
       await tab.getByRole('button', { name: 'Aumentar' }).click();
@@ -156,12 +161,18 @@ function fake({ viewer, items = [], address = null, fail = false }) {
     // Retirando, não precisa de endereço.
     await tab.getByLabel('Retirar').check();
     await tab.getByRole('button', { name: 'Fazer pedido' }).click();
+    // Janela de confirmação com o visto; a pessoa segue pelo botão.
+    await tab.getByRole('heading', { name: 'Pedido enviado! 🎉' }).waitFor();
+    assert.strictEqual(await tab.locator('dialog .doke-success-check').count(), 1);
+    if (shots) await tab.screenshot({ path: shots + '/pedido-enviado.png' });
+    await tab.getByRole('link', { name: 'Ver meu pedido' }).click();
     await tab.waitForFunction(() => window.went.length === 1);
     assert.deepStrictEqual(await tab.evaluate(() => [window.log, window.went]), [[['rpc', 'create_product_orders', { p_expected_cents: 1800, p_pickup_sellers: ['dono'] }]], ['produtos.html?ver=pedidos']]);
     await tab.close();
     tab = await cart({ viewer: 'outro', address, items: [['Bolo-v', 1]], fail: true });
     await tab.getByRole('button', { name: 'Fazer pedido' }).click();
     await tab.getByText('Os preços mudaram.').waitFor();
+    assert.strictEqual(await tab.locator('dialog[open]').count(), 0, 'falha fecha a janela');
     assert.deepStrictEqual(await tab.evaluate(() => window.went), []);
     await tab.close();
     // Sem conta, o botão leva à tela de entrar e volta para o carrinho.
@@ -183,6 +194,28 @@ function fake({ viewer, items = [], address = null, fail = false }) {
     await tab.getByRole('button', { name: 'Aumentar' }).click();
     await tab.getByText('Não foi possível mudar.').waitFor();
     assert.strictEqual(await tab.getByRole('button', { name: 'Aumentar' }).isDisabled(), false);
+    await tab.close();
+    // Sem rede ao remover: avisa e o item fica.
+    tab = await cart({ viewer: 'outro', address, items: [['Bolo-v', 1]], fail: true });
+    await tab.getByRole('button', { name: 'Remover' }).click();
+    await tab.getByText('Não foi possível remover.').waitFor();
+    assert.strictEqual(await tab.getByRole('button', { name: 'Remover' }).isDisabled(), false);
+    await tab.close();
+    // Item só de retirada saiu do carrinho: a entrega volta a valer para o que ficou.
+    tab = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    await tab.goto(origin + '/produtos.html?ver=carrinho');
+    await tab.evaluate(fake, { viewer: 'outro', address, items: [['Bolo-v', 1], ['Torta-v', 1]] });
+    await tab.evaluate(async () => {
+      const client = window.DokeSupabase.getClient();
+      const torta = (await client.from('products').select().eq('id', 'Torta')).data[0];
+      Object.assign(torta, { paused: false, offers_delivery: false });
+      window.DokeSupabase = { getClient: () => client };
+    });
+    for (const script of ['components/profile-products.js', 'components/store-card.js', 'components/cart.js', 'pages/produtos.js']) await tab.addScriptTag({ url: origin + '/assets/js/' + script });
+    await tab.getByText('Só retirada').waitFor();
+    await tab.getByRole('button', { name: 'Remover' }).last().click();
+    await tab.getByLabel('Entrega (frete à parte)').waitFor();
+    assert.strictEqual(await tab.getByLabel('Entrega (frete à parte)').isChecked(), true);
     await tab.close();
     // Enquanto o banco não responde, o esqueleto ocupa o lugar, sem botão nem sobra lateral.
     for (const width of [1280, 390]) {
