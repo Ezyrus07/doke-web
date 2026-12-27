@@ -794,7 +794,22 @@
   function renderOrders(list, orders, user, options) {
     options = options || {};
     loadedOrders = Array.isArray(orders) ? orders : [];
-    orders = loadedOrders.map(function (order) {
+    // Um aviso ou link direto para uma venda abre o lado de Vendas.
+    var address = new URL(window.location.href);
+    var linked = address.searchParams.get('order') || address.searchParams.get('orderId');
+    if (linked && !address.searchParams.has('aba')) {
+      var target = loadedOrders.find(function (order) { return order && [order.id, order.remoteId].map(String).indexOf(linked) !== -1; });
+      if (target && isProfessionalView(target)) {
+        address.searchParams.set('aba', 'vendas');
+        // Recarrega já no lado certo: menu, título e produtos saem iguais aos de quem entra por "Vendas".
+        window.location.replace(address.href);
+        return;
+      }
+    }
+    // O registro diz o lado (compras ou vendas); sem ele, nada é separado.
+    var registry = window.DokeNavigationRegistry;
+    var sales = registry?.isSalesView() === true;
+    orders = loadedOrders.filter(function (order) { return !registry || isProfessionalView(order || {}) === sales; }).map(function (order) {
       return order && pendingStatus.has(String(order.id))
         ? withStatus(order, pendingStatus.get(String(order.id)))
         : order;
@@ -802,6 +817,7 @@
     var signature = [
       user && user.id || 'guest',
       user && user.role || 'guest',
+      sales ? 'vendas' : 'compras',
       orders.map(function (order) {
         return [
           order && order.id,

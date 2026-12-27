@@ -77,11 +77,12 @@
   };
 
   function card(api, order, changed) {
-    const box = node('li', 'orders-product__card' + (order.status === 'cancelled' ? ' orders-product__card--cancelled' : ''));
+    const box = node('li', 'orders-product__card' + (order.status === 'cancelled' ? ' orders-product__card--cancelled' : '')
+      + (rank(order) === 0 ? ' orders-product__card--action' : ''));
     const head = node('div', 'orders-product__head');
     const when = order.created_at ? new Date(order.created_at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }) : '';
     const who = order.username ? '@' + order.username : order.bought ? 'Vendedor' : 'Comprador';
-    head.append(chip(order), node('small', 'orders-product__muted', [order.bought ? 'Compra' : 'Venda', who, when].filter(Boolean).join(' · ')));
+    head.append(chip(order), node('small', 'orders-product__muted', [who, when].filter(Boolean).join(' · ')));
     const list = node('ul', 'orders-product__items');
     order.items.forEach((item) => {
       const line = node('li');
@@ -169,27 +170,20 @@
     return box;
   }
 
-  // Compras e vendas numa lista só: primeiro o que espera por quem está vendo, cancelados por último.
+  // Primeiro o que espera por quem está vendo, cancelados por último.
   const rank = (order) => order.status === 'cancelled' ? 2 : !order.bought && order.status === 'awaiting_shipping' ? 0 : 1;
 
-  // `changed` recebe quantos pedidos há e quantos esperam por quem está vendo.
-  async function render(container, api, changed = () => {}) {
-    container.replaceChildren(skeleton());
+  // `sales` escolhe o lado: o que vendi ou o que comprei. `changed` recebe quantos há nele.
+  async function render(container, api, { sales = false, changed = () => {} } = {}) {
     const viewer = (await api.auth.getSession()).data?.session?.user?.id;
-    if (!viewer) { container.replaceChildren(); changed({ total: 0, waiting: 0 }); return; }
+    if (!viewer) { container.replaceChildren(); changed(0); return; }
     async function refresh() {
-      const orders = (await read(api, viewer)).sort((first, second) => rank(first) - rank(second));
+      const orders = (await read(api, viewer)).filter((order) => order.bought !== sales)
+        .sort((first, second) => rank(first) - rank(second));
       const list = node('ul', 'orders-product__list');
       list.append(...orders.map((order) => card(api, order, refresh)));
-      if (orders.length) container.replaceChildren(list);
-      else {
-        const empty = node('div', 'doke-empty-state');
-        const link = node('a', 'doke-btn doke-btn--primary', 'Ver produtos');
-        link.href = 'produtos.html';
-        empty.append(node('h3', '', 'Nenhum pedido de produto'), link);
-        container.replaceChildren(empty);
-      }
-      changed({ total: orders.length, waiting: orders.filter((order) => rank(order) === 0).length });
+      container.replaceChildren(list);
+      changed(orders.length);
     }
     await refresh();
   }
@@ -205,7 +199,7 @@
     if (!items.length) return null;
     const covers = await photos(api, items.slice(0, 1));
     const link = node('a', 'orders-product__latest');
-    link.href = 'pedidos.html?tipo=produtos';
+    link.href = 'pedidos.html';
     const copy = node('span');
     copy.append(node('small', 'orders-product__muted', 'Seu último pedido'),
       node('strong', '', items[0].name + (items.length > 1 ? ' e mais ' + (items.length - 1) : '')));
@@ -213,5 +207,5 @@
     return link;
   }
 
-  root.KontratProductOrders = Object.freeze({ render, latest });
+  root.KontratProductOrders = Object.freeze({ render, latest, skeleton });
 })(window);

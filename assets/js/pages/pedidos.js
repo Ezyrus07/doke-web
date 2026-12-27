@@ -184,13 +184,16 @@
       if (!emptyText) return;
       // Sem pedido nenhum não há filtro para limpar.
       const none = !hasQuery && !counts.all;
+      const sales = window.DokeNavigationRegistry?.isSalesView() === true;
+      const explore = emptyStaté.querySelector('a');
+      if (explore) explore.hidden = sales;
       const title = emptyStaté.querySelector('h3');
       const reset = emptyStaté.querySelector('[data-orders-reset-empty]');
-      if (title) title.textContent = none ? 'Você ainda não tem pedidos.' : 'Nada apareceu com esse filtro.';
+      if (title) title.textContent = none ? (sales ? 'Você ainda não tem vendas.' : 'Você ainda não comprou nada.') : 'Nada apareceu com esse filtro.';
       if (reset) reset.hidden = none;
       emptyText.textContent = hasQuery
         ? 'Tente outra palavra ou limpe os filtros para ver todos os pedidos.'
-        : none ? 'Procure um serviço e peça um orçamento. O pedido aparece aqui.'
+        : none ? (sales ? 'Quando alguém pedir um serviço ou comprar um produto seu, aparece aqui.' : 'Procure um serviço e peça um orçamento. O pedido aparece aqui.')
         : 'Limpe o filtro para ver todos os seus pedidos.';
     };
 

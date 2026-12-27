@@ -63,9 +63,11 @@ if (registry) {
 
   const drawerIds = registry.getItemsForSurface('mobile-drawer').map((item) => item.id);
   const bottomIds = registry.getItemsForSurface('mobile-bottom').map((item) => item.id);
-  ['home', 'orders', 'messages', 'notifications', 'communities', 'profile', 'wallet', 'settings'].forEach((id) => {
+  ['home', 'orders', 'messages', 'notifications', 'communities', 'profile', 'settings'].forEach((id) => {
     assert(drawerIds.includes(id), `mobile-drawer não inclui ${id}.`);
   });
+  // A Carteira entra por "Vendas" e por Configurações, não pelo menu.
+  assert(!drawerIds.includes('wallet'), 'mobile-drawer não deveria incluir wallet.');
   ['home', 'orders', 'messages', 'communities', 'profile'].forEach((id) => {
     assert(bottomIds.includes(id), `mobile-bottom não inclui ${id}.`);
   });

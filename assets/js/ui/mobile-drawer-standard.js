@@ -9,6 +9,7 @@
 
   var ICONS = {
     home: '<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5.5 9.5V20h13V9.5"></path></svg>',
+    sales: '<svg viewBox="0 0 24 24"><path d="M4 9.5 5.5 4h13L20 9.5"></path><path d="M4 9.5h16"></path><path d="M5.5 9.5V20h13V9.5"></path><path d="M10 20v-5h4v5"></path></svg>',
     orders: '<svg viewBox="0 0 24 24"><path d="M7 5.5h10"></path><path d="M7 9.5h10"></path><path d="M7 13.5h6"></path><path d="M5 4h14v16H5z"></path></svg>',
     messages: '<svg viewBox="0 0 24 24"><path d="M4 6h16v10H8l-4 4V6z"></path><path d="M8 10h8"></path><path d="M8 13h5"></path></svg>',
     notifications: '<svg viewBox="0 0 24 24"><path d="M12 4.75a4 4 0 0 0-4 4v2.1c0 .7-.24 1.38-.68 1.92L5.9 14.5h12.2l-1.42-1.73a3 3 0 0 1-.68-1.92v-2.1a4 4 0 0 0-4-4Z"></path><path d="M10 17.2a2.3 2.3 0 0 0 4 0"></path></svg>',
@@ -199,7 +200,7 @@
     }).length;
   }
 
-  function openOrdersCount() {
+  function openOrdersCount(sales) {
     var user = currentUser();
     var orders = safeReadJson('doke.orders.local.v1', []);
     if (!Array.isArray(orders)) return 0;
@@ -208,7 +209,7 @@
       var status = String(order.status || 'pending').toLowerCase();
       if (['completed', 'cancelled', 'canceled'].indexOf(status) !== -1) return false;
       if (!user || !user.id) return true;
-      if (String(order.clientId || '') === String(user.id)) return true;
+      if (!sales) return String(order.clientId || '') === String(user.id);
       if (String(order.professionalId || order.providerId || '') === String(user.id)) return true;
       return user.role === 'professional' && String(user.id) === 'user_profissional_demo' && Boolean(order.id);
     }).length;
@@ -250,10 +251,11 @@
   function renderDrawerItems(group, account, badges) {
     var entries = registryDrawerItems(group);
     if (!entries.length) {
+      // Reserva para quando o registro não carregou: sem "Vendas", que depende do perfil.
       if (group === 'principal') {
         return [
           item({ href: 'inicio.html', label: 'Início', icon: 'home', navId: 'home' }),
-          item({ href: 'pedidos.html', label: 'Pedidos', icon: 'orders', badge: badges.orders, navId: 'orders' }),
+          item({ href: 'pedidos.html', label: 'Compras', icon: 'orders', badge: badges.orders, navId: 'orders' }),
           item({ href: 'mensagens.html', label: 'Mensagens', icon: 'messages', badge: badges.messages, navId: 'messages' }),
           item({ href: 'notificacoes.html', label: 'Notificações', icon: 'notifications', badge: badges.notifications, navId: 'notifications' }),
           item({ href: 'comunidade.html', label: 'Comunidade', icon: 'community', navId: 'communities' }),
@@ -262,7 +264,6 @@
       }
       return [
         item({ href: account.profileHref, label: 'Meu perfil', icon: 'profile', navId: 'profile' }),
-        item({ href: 'carteira.html', label: 'Carteira', icon: 'wallet', navId: 'wallet' }),
         item({ href: 'configuracoes.html', label: 'Configurações', icon: 'settings', navId: 'settings' })
       ].join('');
     }
@@ -300,6 +301,7 @@
     var notificationsBadge = countBadge(unreadNotificationsCount());
     var badges = {
       orders: ordersBadge,
+      sales: countBadge(openOrdersCount(true)),
       messages: messagesBadge,
       notifications: notificationsBadge
     };

@@ -373,9 +373,16 @@ const SHARED_SIDEBAR_MARKUP = `
     <a class="nav-link nav-link--orders" href="pedidos.html">
       <span class="nav-link__start">
         <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 5.5h10"></path><path d="M7 9.5h10"></path><path d="M7 13.5h6"></path><path d="M5 4h14v16H5z"></path></svg></span>
-        <span>Pedidos</span>
+        <span>Compras</span>
       </span>
       <span class="nav-link__count" data-sidebar-orders-count hidden>0</span>
+    </a>
+    <a class="nav-link nav-link--sales" href="pedidos.html?aba=vendas" data-sidebar-sales-link hidden>
+      <span class="nav-link__start">
+        <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9.5 5.5 4h13L20 9.5"></path><path d="M4 9.5h16"></path><path d="M5.5 9.5V20h13V9.5"></path><path d="M10 20v-5h4v5"></path></svg></span>
+        <span>Vendas</span>
+      </span>
+      <span class="nav-link__count" data-sidebar-sales-count hidden>0</span>
     </a>
     <a class="nav-link nav-link--messages" href="mensagens.html">
       <span class="nav-link__start">
@@ -383,13 +390,6 @@ const SHARED_SIDEBAR_MARKUP = `
         <span>Mensagens</span>
       </span>
       <span class="nav-link__count" data-sidebar-messages-count hidden>0</span>
-    </a>
-    <a class="nav-link nav-link--notifications" href="notificacoes.html">
-      <span class="nav-link__start">
-        <span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4.5a4.8 4.8 0 0 0-4.8 4.8v2.6c0 1.4-.4 2.7-1.2 3.8h12c-.8-1.1-1.2-2.4-1.2-3.8V9.3A4.8 4.8 0 0 0 12 4.5z"></path><path d="M9.5 18a2.5 2.5 0 0 0 5 0"></path></svg></span>
-        <span>Notificações</span>
-      </span>
-      <span class="nav-link__count" data-sidebar-notifications-count hidden>0</span>
     </a>
     <a class="nav-link nav-link--communities" href="comunidade.html">
       <span class="nav-link__start">
@@ -409,9 +409,6 @@ const SHARED_SIDEBAR_MARKUP = `
     <div class="sidebar__label">Conta</div>
     <a class="nav-link nav-link--profile" href="meu-perfil.html">
       <span class="nav-link__start"><span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 19c1.2-3.2 3.7-4.8 7-4.8s5.8 1.6 7 4.8"></path></svg></span><span>Meu perfil</span></span>
-    </a>
-    <a class="nav-link nav-link--wallet" href="carteira.html">
-      <span class="nav-link__start"><span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.8" y="6.5" width="16.4" height="11" rx="2.4"></rect><path d="M6 9.5h12"></path><path d="M15.2 13.2h2"></path></svg></span><span>Carteira</span></span>
     </a>
     <a class="nav-link nav-link--admin" href="admin.html" data-sidebar-admin-link hidden>
       <span class="nav-link__start"><span class="nav-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 18 6v5.2c0 4.4-2.6 7.3-6 9.3-3.4-2-6-4.9-6-9.3V6l6-2.5Z"></path><path d="M9 12h6"></path></svg></span><span>Admin</span></span>
@@ -453,6 +450,7 @@ const renderSharedSidebar = () => {
   sidebar.dataset.shellRendered = 'true';
   sidebar.setAttribute('data-internal-sidebar', 'true');
   syncSidebarAdminLink();
+  syncSidebarSalesLink();
 };
 
 const safeReadLocalCollection = (key) => {
@@ -573,6 +571,12 @@ const syncSidebarAdminLink = () => {
   });
 };
 
+// "Vendas" só aparece para quem vende.
+const syncSidebarSalesLink = () => {
+  const link = document.querySelector('[data-sidebar-sales-link]');
+  if (link) link.hidden = String(getCurrentSessionUser()?.role || '').trim().toLowerCase() !== 'professional';
+};
+
 const syncSidebarBadgeNode = (selector, count) => {
   const node = document.querySelector(selector);
   if (!node) return;
@@ -592,7 +596,7 @@ const getLocalUnreadMessageCount = () => {
   }).length;
 };
 
-const getLocalOpenOrdersCount = () => {
+const getLocalOpenOrdersCount = (sales = false) => {
   const user = getCurrentSessionUser();
   const orders = safeReadLocalCollection('doke.orders.local.v1');
   return orders.filter((order) => {
@@ -600,7 +604,7 @@ const getLocalOpenOrdersCount = () => {
     const isOpen = !['completed', 'cancelled'].includes(status);
     if (!isOpen) return false;
     if (!user?.id) return true;
-    if (String(order?.clientId || '') === String(user.id)) return true;
+    if (!sales) return String(order?.clientId || '') === String(user.id);
     if (String(order?.professionalId || order?.providerId || '') === String(user.id)) return true;
     return isCurrentDemoProfessional(user) && Boolean(order?.id);
   }).length;
@@ -650,7 +654,9 @@ const getLocalUnreadNotificationsCount = () => {
 };
 
 const syncSidebarOperationalBadges = () => {
+  syncSidebarSalesLink();
   syncSidebarBadgeNode('[data-sidebar-orders-count]', getLocalOpenOrdersCount());
+  syncSidebarBadgeNode('[data-sidebar-sales-count]', getLocalOpenOrdersCount(true));
   syncSidebarBadgeNode('[data-sidebar-messages-count]', getLocalUnreadMessageCount());
   syncSidebarBadgeNode('[data-sidebar-notifications-count]', getLocalUnreadNotificationsCount());
   paintHeaderCart();
@@ -728,6 +734,7 @@ const updateSidebarActiveState = (pathOverride = null) => {
   const stateMap = new Map([
     [".nav-link--home", isActive("home")],
     [".nav-link--orders", isActive("orders")],
+    [".nav-link--sales", isActive("sales")],
     [".nav-link--messages", isActive("messages")],
     [".nav-link--notifications", isActive("notifications")],
     [".nav-link--communities", isActive("communities")],
@@ -1115,7 +1122,7 @@ const INTERNAL_VIEW_SCRIPT_HINTS = {
     "assets/js/pages/search/results-skeleton-shape.js?v=20261228-workers-v1",
     "assets/js/pages/search-results.js?v=20261228-match-v5"
   ],
-  "/pedidos.html": ["assets/js/components/profile-products.js?v=20261229-junto-v1", "assets/js/components/product-orders.js?v=20261229-junto-v2", "assets/js/components/orders-products.js?v=20261229-junto-v1", "assets/js/components/compare-proposals.js?v=20261229-revisao-v1", "assets/js/pages/pedidos.js"],
+  "/pedidos.html": ["assets/js/components/profile-products.js?v=20261229-junto-v1", "assets/js/components/product-orders.js?v=20261229-vendas-v2", "assets/js/components/orders-products.js?v=20261229-vendas-v2", "assets/js/components/compare-proposals.js?v=20261229-revisao-v1", "assets/js/pages/pedidos.js"],
   "/mensagens.html": ["assets/js/components/chat-composer-tools.js?v=20261219-mais-v1", "assets/js/pages/mensagens.js?v=20261225-proposta-v1"],
   "/notificacoes.html": ["assets/js/pages/notificacoes.js"],
   "/novidades.html": ["assets/js/components/platform-news.js?v=20261219-novidades-v1", "assets/js/pages/novidades.js?v=20261219-novidades-v1"],

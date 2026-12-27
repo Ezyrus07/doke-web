@@ -113,7 +113,7 @@ const fake = ({ me, tables }) => {
         await page.evaluate((order) => { window.DokeReview.ask(order); }, ORDER);
         await page.getByText('Avaliação indisponível').waitFor({ timeout: 8000 }).catch(() => failures.push(`${name}: a janela deixou avaliar`));
       }
-      await page.goto(`${base}/pedidos.html`);
+      await page.goto(`${base}/pedidos.html${client ? '' : '?aba=vendas'}`);
       await page.locator('.orders-list .order-card').first().waitFor({ state: 'attached', timeout: 15000 });
       await page.evaluate((item) => {
         const wallet = window.Doke.repositories.wallet;

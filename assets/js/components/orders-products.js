@@ -1,36 +1,49 @@
-// Pedidos de produto dentro de "Pedidos": o mesmo lugar dos serviços, com o filtro Todos, Serviços e Produtos.
-// Quem nunca comprou nem vendeu produto não vê nada disto.
+// "Minhas compras" e "Vendas": o mesmo arquivo de pedidos, um lado de cada vez, com serviços e produtos.
 (function (root) {
   'use strict';
   if (root.KontratOrdersProducts) return;
 
+  let watching = false;
+
   async function render() {
     const section = document.querySelector('[data-orders-products]');
-    const bar = document.querySelector('[data-orders-kind]');
-    const api = root.DokeSupabase?.getClient();
-    if (!section || !bar || !api || !root.KontratProductOrders) return;
+    if (!section) return;
     const page = section.closest('.orders-page');
-    const list = section.querySelector('[data-orders-products-list]');
-    const asked = new URLSearchParams(root.location.search).get('tipo') === 'produtos';
-    const show = (kind) => {
-      page.dataset.kind = kind;
-      bar.querySelectorAll('button').forEach((button) => {
-        const active = button.dataset.kind === kind;
-        button.classList.toggle('is-active', active);
-        button.setAttribute('aria-pressed', String(active));
+    const sales = root.DokeNavigationRegistry?.isSalesView() === true;
+    page.dataset.side = sales ? 'sales' : 'purchases';
+    const wallet = page.querySelector('[data-orders-wallet]');
+    if (wallet) wallet.hidden = !sales;
+    const title = sales ? 'Vendas' : 'Minhas compras';
+    document.title = 'Kontrat | ' + title;
+    const name = page.querySelector('.orders-page-header__hero-name');
+    if (name) name.textContent = title;
+    // Os filtros da página valem também para os produtos.
+    const state = root.DokeOrders?.state;
+    if (state && !watching) {
+      watching = true;
+      state.subscribe(({ filter }) => {
+        const current = document.querySelector('.orders-page');
+        if (current) current.dataset.ordersFilter = filter;
       });
-    };
-    bar.onclick = (event) => { const button = event.target.closest('[data-kind]'); if (button) show(button.dataset.kind); };
-    show(asked ? 'products' : 'all');
-    if (asked) { bar.hidden = false; section.hidden = false; }
-    const changed = ({ total, waiting }) => {
-      bar.hidden = section.hidden = !total && !asked;
-      const count = bar.querySelector('[data-orders-kind-waiting]');
-      count.textContent = String(waiting);
-      count.hidden = !waiting;
+    }
+    page.dataset.ordersFilter = state?.getState().filter || 'all';
+
+    const api = root.DokeSupabase?.getClient();
+    if (!api || !root.KontratProductOrders) return;
+    const list = section.querySelector('[data-orders-products-list]');
+    // O esqueleto só aparece para quem tinha pedido de produto deste lado na última visita.
+    const remember = 'kontrat.orders.products.' + page.dataset.side;
+    if (root.localStorage.getItem(remember)) {
+      list.replaceChildren(root.KontratProductOrders.skeleton());
+      section.hidden = false;
+    }
+    const changed = (total) => {
+      section.hidden = !total;
+      if (total) root.localStorage.setItem(remember, '1');
+      else root.localStorage.removeItem(remember);
     };
     try {
-      await root.KontratProductOrders.render(list, api, changed);
+      await root.KontratProductOrders.render(list, api, { sales, changed });
     } catch (error) {
       console.warn('[KontratOrdersProducts]', error);
       section.hidden = false;

@@ -104,7 +104,11 @@
       if (!api) { fail('Produtos indisponíveis agora.'); return; }
       const ver = new URLSearchParams(root.location.search).get('ver');
       // Os pedidos moram em "Pedidos"; o endereço antigo (avisos já enviados) leva para lá.
-      if (ver === 'pedidos') { root.location.replace('pedidos.html?tipo=produtos'); return; }
+      if (ver === 'pedidos') {
+        const aba = new URLSearchParams(root.location.search).get('aba');
+        root.location.replace('pedidos.html' + (aba === 'vendas' ? '?aba=vendas' : ''));
+        return;
+      }
       const view = { carrinho: ['Carrinho', root.KontratCart] }[ver];
       if (view?.[1]) {
         const section = list.closest('[data-store]');

@@ -22,8 +22,8 @@
     },
     {
       id: 'orders',
-      label: 'Pedidos',
-      shortLabel: 'Pedidos',
+      label: 'Compras',
+      shortLabel: 'Compras',
       href: 'pedidos.html',
       icon: 'orders',
       drawerIcon: 'orders',
@@ -32,6 +32,21 @@
       badgeKey: 'orders',
       surfaces: ['desktop-sidebar', 'mobile-drawer', 'mobile-bottom'],
       activePaths: ['/pedidos.html', '/orcamento.html', '/pagamento-profissional.html']
+    },
+    {
+      id: 'sales',
+      label: 'Vendas',
+      shortLabel: 'Vendas',
+      href: 'pedidos.html?aba=vendas',
+      icon: 'sales',
+      drawerIcon: 'sales',
+      sidebarClass: 'sales',
+      group: 'principal',
+      badgeKey: 'sales',
+      surfaces: ['desktop-sidebar', 'mobile-drawer', 'mobile-bottom'],
+      // Mesmo arquivo de "Minhas compras": o que muda é o lado (?aba=vendas).
+      activePaths: [],
+      access: { roles: ['professional'] }
     },
     {
       id: 'messages',
@@ -56,7 +71,8 @@
       sidebarClass: 'notifications',
       group: 'principal',
       badgeKey: 'notifications',
-      surfaces: ['desktop-sidebar', 'mobile-drawer'],
+      // No computador os avisos ficam no sino do cabeçalho.
+      surfaces: ['mobile-drawer'],
       activePaths: ['/notificacoes.html', '/novidades.html']
     },
     {
@@ -105,7 +121,8 @@
       drawerIcon: 'wallet',
       sidebarClass: 'wallet',
       group: 'account',
-      surfaces: ['desktop-sidebar', 'mobile-drawer'],
+      // Entra por "Vendas" e por Configurações; não ocupa o menu.
+      surfaces: [],
       activePaths: ['/carteira.html']
     },
     {
@@ -211,9 +228,21 @@
     return !user || String(user.id || '') !== String(id);
   }
 
+  // Lê o endereço recebido; sem parâmetros nele, o da página atual quando é Pedidos.
+  function isSalesView(value) {
+    var search = '';
+    try {
+      var url = new URL(String(value || window.location.href), window.location.origin);
+      search = url.search;
+    } catch (error) { search = ''; }
+    if (!search && /\/pedidos\.html$/.test(window.location.pathname || '')) search = window.location.search || '';
+    return /[?&]aba=vendas(&|#|$)/.test(search);
+  }
+
   function getActiveItem(value) {
     var path = normalizePath(value);
     if (isOtherPersonProfile(path, value)) return null;
+    if (path === '/pedidos.html' && isSalesView(value)) return getItemById('sales');
     return NAV_ITEMS.find(function (item) {
       return item.activePaths.indexOf(path) !== -1;
     }) || null;
@@ -345,6 +374,8 @@
   function getItemsForSurface(surface) {
     var user = currentUser();
     return NAV_ITEMS.filter(function (item) {
+      // Na barra do celular, quem vende troca "Comunidade" (que segue no menu) por "Vendas".
+      if (surface === 'mobile-bottom' && item.id === 'communities' && isProfessionalUser(user || currentUser())) return false;
       return item.surfaces.indexOf(surface) !== -1 && canAccessItem(item, user);
     }).map(function (item) {
       return resolveItemForUser(item, user);
@@ -369,7 +400,8 @@
     var name = pageName(value);
     var base = PAGE_CONFIGS[name] || { key: name.replace(/\.html$/i, ''), search: false, title: '' };
     var active = getActiveId('/' + name);
-    return Object.assign({}, base, { active: active });
+    var title = name === 'pedidos.html' ? (active === 'sales' ? 'Vendas' : 'Minhas compras') : base.title;
+    return Object.assign({}, base, { active: active, title: title });
   }
 
   window.DokeNavigationRegistry = {
@@ -381,6 +413,7 @@
     getActiveId: getActiveId,
     isOtherPersonProfile: function (value) { return isOtherPersonProfile(normalizePath(value), value); },
     isActive: isActive,
+    isSalesView: isSalesView,
     getItemsForSurface: getItemsForSurface,
     getOwnerProfileUrl: getOwnerProfileUrl,
     resolveProfileDestination: resolveProfileDestination,

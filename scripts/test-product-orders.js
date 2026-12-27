@@ -9,7 +9,7 @@ const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'produtos.html'), 'utf8');
 const orders = fs.readFileSync(path.join(root, 'pedidos.html'), 'utf8');
 assert.ok(orders.includes('components/product-orders.js') && orders.includes('components/orders-products.js')
-  && html.includes('pedidos.html?tipo=produtos'), 'Produtos não leva aos pedidos, ou Pedidos não mostra os de produto.');
+  && html.includes('href="pedidos.html"'), 'Produtos não leva aos pedidos, ou Pedidos não mostra os de produto.');
 const PAGE = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
   + html.match(/<link[^>]*stylesheet[^>]*>/g).join('') + '<body data-page="produtos"><main><section class="store" data-store><div id="box"></div></section></main>';
 
@@ -58,8 +58,10 @@ function fake({ viewer, fail = false, empty = false }) {
     const tab = await browser.newPage({ viewport: { width, height: 900 } });
     await tab.goto(origin + '/');
     await tab.evaluate(fake, data);
+    // bia vende e ana compra.
+    await tab.evaluate((sales) => { window.side = sales; }, data.viewer === 'bia');
     for (const script of ['components/profile-products.js', 'components/product-orders.js']) await tab.addScriptTag({ url: origin + '/assets/js/' + script });
-    await tab.evaluate(() => window.KontratProductOrders.render(document.querySelector('#box'), window.api));
+    await tab.evaluate(() => window.KontratProductOrders.render(document.querySelector('#box'), window.api, { sales: window.side }));
     return tab;
   };
   const shots = process.env.SHOTS;
@@ -67,7 +69,7 @@ function fake({ viewer, fail = false, empty = false }) {
     for (const width of [1280, 820, 390]) {
       let tab = await open({ viewer: 'bia' }, width);
       // Venda e compra na mesma lista, cada uma dizendo o que é.
-      assert.match(await tab.locator('#box').textContent(), /Informe o frete.*Venda · @ana.*Bolo2 unidades.*18,00.*Pituba, Salvador\/BA/s);
+      assert.match(await tab.locator('#box').textContent(), /Informe o frete.*@ana.*Bolo2 unidades.*18,00.*Pituba, Salvador\/BA/s);
       await tab.getByRole('button', { name: 'Informar frete' }).click();
       await tab.getByText('Escreva o frete').waitFor();
       await tab.getByLabel('Valor do frete').fill('12,50');
@@ -80,7 +82,7 @@ function fake({ viewer, fail = false, empty = false }) {
       await tab.close();
 
       tab = await open({ viewer: 'ana' }, width);
-      assert.match(await tab.locator('#box').textContent(), /Aguardando o frete.*Compra · @bia.*Frete a informar/s);
+      assert.match(await tab.locator('#box').textContent(), /Aguardando o frete.*@bia.*Frete a informar/s);
       assert.strictEqual(await tab.getByLabel('Valor do frete').count(), 0);
       // Cancelado não tem mais o que fazer.
       assert.strictEqual(await tab.getByRole('button', { name: 'Cancelar pedido' }).count(), 1);
@@ -102,9 +104,8 @@ function fake({ viewer, fail = false, empty = false }) {
       const tab = await browser.newPage({ viewport: { width, height: 900 } });
       await tab.goto(origin + '/');
       await tab.evaluate(fake, { viewer: 'ana' });
-      await tab.evaluate(() => { window.api.auth.getSession = () => new Promise(() => {}); });
       for (const script of ['components/profile-products.js', 'components/product-orders.js']) await tab.addScriptTag({ url: origin + '/assets/js/' + script });
-      await tab.evaluate(() => { window.KontratProductOrders.render(document.querySelector('#box'), window.api); });
+      await tab.evaluate(() => { document.querySelector('#box').append(window.KontratProductOrders.skeleton()); });
       await tab.locator('.orders-skeleton[aria-busy="true"] .orders-skeleton__photo').first().waitFor();
       assert.strictEqual(await tab.locator('#box button').count(), 0);
       assert.ok(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sem sobra lateral em ' + width);
@@ -120,32 +121,29 @@ function fake({ viewer, fail = false, empty = false }) {
     assert.strictEqual(await tab.locator('#box').innerHTML(), '');
     await tab.close();
     tab = await open({ viewer: 'ana', empty: true });
-    await tab.getByText('Nenhum pedido de produto').waitFor();
+    await tab.locator('.orders-product__list').waitFor({ state: 'attached' });
+    assert.strictEqual(await tab.locator('.orders-product__card').count(), 0);
     await tab.close();
-    const real = orders.replace(/data-auth-guard="pending"/g, '').replace(/<script\b[\s\S]*?<\/script>/g, '') + '<style>body { visibility: visible !important; } .orders-startup-status, .doke-document-preloader { display: none !important; }</style>';
+    // A página de verdade: compras e vendas separadas, carteira só em Vendas, nada para quem não tem.
+    const real = orders.replace(/data-auth-guard="pending"/g, '').replace(/<script\b[\s\S]*?<\/script>/g, '')
+      + '<style>body { visibility: visible !important; } .orders-startup-status, .doke-document-preloader { display: none !important; }</style>';
     for (const width of [1280, 390]) {
-      for (const [data, asked] of [[{ viewer: 'bia' }, ''], [{ viewer: 'bia', empty: true }, ''], [{ viewer: 'bia', empty: true }, '?tipo=produtos']]) {
+      for (const [viewer, query, empty] of [['ana', '', false], ['bia', '?aba=vendas', false], ['ana', '', true]]) {
         const page = await browser.newPage({ viewport: { width, height: 900 } });
         await page.route(origin + '/pedidos.html*', (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: real }));
-        await page.goto(origin + '/pedidos.html' + asked);
-        await page.evaluate(fake, data);
+        await page.goto(origin + '/pedidos.html' + query);
+        await page.evaluate(fake, { viewer, empty });
         await page.evaluate(() => { window.DokeSupabase = { getClient: () => window.api }; });
-        for (const script of ['profile-products', 'product-orders', 'orders-products']) await page.addScriptTag({ url: origin + '/assets/js/components/' + script + '.js' });
-        const bar = page.locator('[data-orders-kind]');
-        if (data.empty && !asked) {
+        for (const script of ['core/navigation-registry', 'components/profile-products', 'components/product-orders', 'components/orders-products']) await page.addScriptTag({ url: origin + '/assets/js/' + script + '.js' });
+        const wallet = page.locator('[data-orders-wallet]');
+        assert.strictEqual(await wallet.isVisible(), Boolean(query));
+        if (empty) {
           await page.waitForTimeout(300);
-          assert.deepStrictEqual([await bar.isHidden(), await page.locator('[data-orders-products]').isHidden()], [true, true]);
-        } else if (data.empty) {
-          await page.getByText('Nenhum pedido de produto').waitFor();
-        } else {
-          await page.getByRole('button', { name: 'Produtos 1' }).waitFor({ timeout: 5000 }).catch(async (e) => { console.log(await page.evaluate(() => { const b = document.querySelector('[data-orders-kind]'); let p = b, chain = []; while (p) { const c = getComputedStyle(p); chain.push(p.tagName + '.' + p.className.slice(0, 30) + ' ' + c.display + ' ' + c.visibility + ' h=' + p.hidden); p = p.parentElement; } return { html: b.outerHTML.slice(0, 600), chain }; })); throw e; });
-          // Em "Todos" o cancelado fica de fora; em "Produtos" aparece.
-          assert.strictEqual(await page.locator('.orders-product__card:visible').count(), 1);
-          if (shots) await page.screenshot({ path: shots + '/pedidos-junto-' + width + '.png' });
-          await page.getByRole('button', { name: 'Serviços', exact: true }).click();
           assert.strictEqual(await page.locator('[data-orders-products]').isHidden(), true);
-          await page.getByRole('button', { name: 'Produtos 1' }).click();
-          assert.strictEqual(await page.locator('.orders-product__card:visible').count(), 2);
+        } else {
+          await page.locator('.orders-product__card').first().waitFor();
+          const text = await page.locator('[data-orders-products]').innerText();
+          assert.ok(query ? text.includes('Informe o frete') : !text.includes('Informe o frete'), 'lado errado: ' + text);
           assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sem sobra lateral em ' + width);
         }
         await page.close();

@@ -850,7 +850,8 @@ function replaceShell(nextDoc, path) {
     var normalized = path || currentPath();
     var active = {
       '.nav-link--home': normalized === '/inicio.html',
-      '.nav-link--orders': normalized === '/pedidos.html',
+      '.nav-link--orders': normalized === '/pedidos.html' && !window.DokeNavigationRegistry?.isSalesView(),
+      '.nav-link--sales': normalized === '/pedidos.html' && !!window.DokeNavigationRegistry?.isSalesView(),
       '.nav-link--messages': normalized === '/mensagens.html',
       '.nav-link--notifications': normalized === '/notificacoes.html',
       '.nav-link--communities': normalized === '/comunidade.html' || normalized === '/comunidade-interna.html',
