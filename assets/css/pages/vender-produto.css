@@ -15,9 +15,16 @@
 .product-form__sending small { color: var(--color-text-muted); font-weight: 500; }
 .product-form__review { margin: 0; padding: 12px 14px; border-radius: 12px; background: #fff4dc; color: #6b4300; font-weight: 600; overflow-wrap: anywhere; }
 .product-form__review[hidden] { display: none; }
+.product-review { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.product-review__card { display: grid; gap: 10px; padding: 14px; border-radius: 22px; background: var(--color-surface-soft, #eef4fa); }
+.product-review__card > p { margin: 0; color: var(--color-text-muted); font-weight: 600; }
+.product-review .post-service-review-list { margin: 0; padding: 0; }
+.product-review__description { white-space: pre-line; }
 .product-form__hint { margin: 0; color: var(--color-text-muted); }
 .product-form__hint[hidden] { display: none; }
 @media (max-width: 620px) {
+  .product-review { grid-template-columns: minmax(0, 1fr); }
+  .product-review__card { max-width: 290px; }
   .product-form__variant { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .product-form__variant > :first-child, .product-form__remove { grid-column: 1 / -1; }
   .product-form__remove { justify-self: end; }

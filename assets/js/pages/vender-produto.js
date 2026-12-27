@@ -6,7 +6,7 @@
   const products = root.KontratProfileProducts;
   if (!form || !products) return;
 
-  const { bucket, columns, cents, money, bySort, pathOf, must, destroy, withDiscount } = products;
+  const { bucket, columns, cents, bySort, pathOf, must, destroy } = products;
   const back = 'perfil-profissional.html#profile-products';
   const find = (selector) => document.querySelector(selector);
   const variants = find('[data-product-variants]');
@@ -63,7 +63,7 @@
     find('[data-step-exit]').hidden = step > 1;
     back_.hidden = step === 1;
     next.textContent = step < 4 ? 'Continuar' : !row ? 'Publicar' : returned() ? 'Salvar e reenviar' : 'Salvar';
-    root.DokeGuidedProgress?.update(find('.doke-guided-content'), step, 4);
+    root.DokeGuidedProgress?.update(form.closest('.doke-guided-content'), step, 4);
     preview();
   }
 
@@ -129,27 +129,29 @@
     }));
   }
 
+  // O mesmo cartão da loja, montado com o que está no formulário.
+  function previewCard(data, list) {
+    const cover = photos()[0];
+    const draft = { ...data, id: 'previa', seller_id: 'previa', product_variants: list.filter((v) => v.price_cents >= 0),
+      product_media: cover ? [{ id: 'capa', sort_order: 0 }] : [],
+      discount_percent: data.discount_percent > 0 && data.discount_percent <= 90 ? data.discount_percent : 0 };
+    const card = root.KontratStoreCard.create(draft, new Map(cover ? [[pathOf('previa', 'capa'), cover.url]] : []));
+    // É só a prévia: não leva a lugar nenhum.
+    card.querySelector('a').removeAttribute('href');
+    find('[data-preview-card]').replaceChildren(card);
+  }
+
   function preview() {
     const data = readData();
     const list = readVariants();
-    const prices = list.map((v) => v.price_cents).filter((v) => v >= 0);
-    const lowest = prices.length ? Math.min(...prices) : 0;
     const category = form.elements.namedItem('category_id');
     const put = (name, text) => { find('[data-preview-' + name + ']').textContent = text; };
     put('category', category.selectedOptions[0]?.textContent || '');
-    put('name', data.name);
     put('description', data.description);
-    const off = data.discount_percent > 0 && data.discount_percent <= 90 ? data.discount_percent : 0;
-    put('price', (prices.some((p) => p !== lowest) ? 'A partir de ' : '')
-      + (off ? 'de ' + money(lowest) + ' por ' + money(withDiscount(lowest, off)) : money(lowest)));
-    put('place', [data.city, data.state].filter(Boolean).join(', '));
-    put('ways', [data.offers_pickup && 'Retirada', data.offers_delivery && 'Envio, frete informado após o pedido'].filter(Boolean).join(' · '));
     put('options', list.map((v) => v.label + ' (' + v.stock + ')').join(', '));
+    put('ways', [data.offers_pickup && 'Retirada', data.offers_delivery && 'Envio, frete informado após o pedido'].filter(Boolean).join(' · '));
     put('photos', photos().length === 1 ? '1 foto' : photos().length + ' fotos');
-    const cover = photos()[0];
-    const image = find('[data-preview-image]');
-    image.hidden = !cover;
-    if (cover) image.src = cover.url;
+    if (step === 4) previewCard(data, list);
     find('[data-product-shipping]').hidden = !data.offers_delivery;
   }
 

@@ -87,7 +87,7 @@ function fake({ viewer, rows = [], failUpload = false, seller = true }) {
   };
   const openForm = async (options, width, query = '') => {
     const page = await open('/vender-produto.html' + query, options,
-      ['components/profile-products.js', 'pages/vender-produto.js'], width);
+      ['components/profile-products.js', 'components/store-card.js', 'components/forms/form-guided-progress.js', 'pages/vender-produto.js'], width);
     await page.evaluate(() => { window.DokePortfolioComposer = { shrink: async (file) => file }; });
     return page;
   };
@@ -130,8 +130,9 @@ function fake({ viewer, rows = [], failUpload = false, seller = true }) {
     // A revisão mostra o que foi digitado antes de enviar.
     await pickPhoto(page);
     assert.strictEqual(await stepShown(page), '4');
-    assert.match(await page.locator('.post-service-review-preview').textContent(), /Bolo de pote.*12,90.*Salvador, BA.*Retirada/s);
-    assert.strictEqual(await page.locator('[data-preview-image]').isVisible(), true);
+    assert.match(await page.locator('[data-preview-card] .store-card').textContent(), /12,90.*Bolo de pote.*Retirada · Salvador/s);
+    assert.strictEqual(await page.locator('[data-preview-card] img').isVisible(), true);
+    assert.strictEqual(await page.locator('[data-product-form]').locator('xpath=ancestor::section[1]').locator('[data-guided-count]').textContent(), '4 de 4');
     if (shots) await page.screenshot({ path: shots + '/produto-pagina.png', fullPage: true });
 
     // Sucesso: grava e volta ao perfil.
@@ -187,7 +188,7 @@ function fake({ viewer, rows = [], failUpload = false, seller = true }) {
     await page.locator('[name=discount]').fill('10');
     await next(page);
     await next(page);
-    assert.match(await page.locator('[data-preview-price]').textContent(), /de .*5,00 por .*4,50/);
+    assert.match(await page.locator('[data-preview-card] .store-card').textContent(), /4,50.*5,00-10%/);
     await page.evaluate(() => { window.DokeFormAutosave = { clear: () => sessionStorage.setItem('log', JSON.stringify(window.log)) }; });
     await page.getByRole('button', { name: 'Salvar e reenviar' }).click();
     await page.waitForURL('**/perfil-profissional.html#profile-products');

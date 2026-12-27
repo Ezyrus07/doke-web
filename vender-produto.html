@@ -15,7 +15,9 @@
   <script src="assets/js/core/ipad-safari-early-guard.js?v=20261223-conversa-v1"></script>
 
   <link rel="stylesheet" href="assets/css/pages/anunciar-servico-foundation.css?v=20261228-loja-v1">
-  <link rel="stylesheet" href="assets/css/pages/vender-produto.css?v=20261229-desconto-v1">
+  <link rel="stylesheet" href="assets/css/components/profile-products.css?v=20261229-selo-v1">
+  <link rel="stylesheet" href="assets/css/components/store-card.css?v=20261229-selo-v1">
+  <link rel="stylesheet" href="assets/css/pages/vender-produto.css?v=20261229-previa-v2">
   <link rel="stylesheet" href="assets/css/components/feedback/document-preloader.css?v=20261212-preloader-top-v1">
  <link rel="stylesheet" href="assets/css/components/ui-surface/close-button-authority.css?v=20261213-janela-padrao-v3">
   <link rel="icon" type="image/png" href="assets/img/kontrat-favicon.png" sizes="64x64">
@@ -138,23 +140,19 @@
                       <p>Confira antes de enviar. O produto só aparece para os outros depois da aprovação.</p>
                     </div>
                     <p class="post-service-step-error" data-step-error="4" role="alert" hidden></p>
-                    <section class="post-service-review-preview" aria-label="Prévia do produto">
-                      <div class="post-service-review-preview__media"><img data-preview-image alt="" hidden></div>
-                      <div class="post-service-review-preview__body">
-                        <span class="post-service-review-preview__category" data-preview-category></span>
-                        <h3 data-preview-name></h3>
-                        <p data-preview-description></p>
-                        <div class="post-service-review-preview__facts">
-                          <span data-preview-price></span>
-                          <span data-preview-place></span>
-                          <span data-preview-ways></span>
-                        </div>
-                      </div>
-                    </section>
-                    <dl class="post-service-review-list">
-                      <div><dt>Opções</dt><dd data-preview-options></dd></div>
-                      <div><dt>Fotos</dt><dd data-preview-photos></dd></div>
-                    </dl>
+                    <div class="product-review">
+                      <section class="product-review__card" aria-label="Prévia do cartão">
+                        <p>Assim aparece na loja</p>
+                        <div data-preview-card></div>
+                      </section>
+                      <dl class="post-service-review-list">
+                        <div><dt>Categoria</dt><dd data-preview-category></dd></div>
+                        <div><dt>Descrição</dt><dd class="product-review__description" data-preview-description></dd></div>
+                        <div><dt>Opções</dt><dd data-preview-options></dd></div>
+                        <div><dt>Entrega</dt><dd data-preview-ways></dd></div>
+                        <div><dt>Fotos</dt><dd data-preview-photos></dd></div>
+                      </dl>
+                    </div>
                   </div>
 
                   <p class="product-form__status" data-product-status role="status"></p>
@@ -196,7 +194,8 @@
   <script src="assets/js/components/doke-lite-select.js?v=20261219-avisos-v2" defer></script>
   <script src="assets/js/pages/profile/portfolio-composer.js?v=20261220-capa-v1" defer></script>
   <script src="assets/js/components/profile-products.js?v=20261229-desconto-v1" defer></script>
-  <script src="assets/js/pages/vender-produto.js?v=20261229-desconto-v1" defer></script>
+  <script src="assets/js/components/store-card.js?v=20261228-faixa-v1" defer></script>
+  <script src="assets/js/pages/vender-produto.js?v=20261229-previa-v2" defer></script>
   <script defer src="assets/js/components/forms/form-guided-progress.js?v=20261206-guided-forms-r1"></script>
   <script defer src="assets/js/components/forms/form-flow-comfort.js?v=20261228-produtos-v3"></script>
   <script src="assets/js/services/profile-service.js?v=20261224-textos-v1" defer></script>
