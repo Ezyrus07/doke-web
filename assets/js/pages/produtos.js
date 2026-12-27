@@ -102,7 +102,10 @@
     async function start() {
       const api = root.DokeSupabase?.getClient();
       if (!api) { fail('Produtos indisponíveis agora.'); return; }
-      const view = { carrinho: ['Carrinho', root.KontratCart], pedidos: ['Meus pedidos', root.KontratProductOrders] }[new URLSearchParams(root.location.search).get('ver')];
+      const ver = new URLSearchParams(root.location.search).get('ver');
+      // Os pedidos moram em "Pedidos"; o endereço antigo (avisos já enviados) leva para lá.
+      if (ver === 'pedidos') { root.location.replace('pedidos.html?tipo=produtos'); return; }
+      const view = { carrinho: ['Carrinho', root.KontratCart] }[ver];
       if (view?.[1]) {
         const section = list.closest('[data-store]');
         const heading = node('h1', 'store__heading', view[0]);

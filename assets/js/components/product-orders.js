@@ -77,11 +77,11 @@
   };
 
   function card(api, order, changed) {
-    const box = node('li', 'orders-product__card');
+    const box = node('li', 'orders-product__card' + (order.status === 'cancelled' ? ' orders-product__card--cancelled' : ''));
     const head = node('div', 'orders-product__head');
     const when = order.created_at ? new Date(order.created_at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }) : '';
     const who = order.username ? '@' + order.username : order.bought ? 'Vendedor' : 'Comprador';
-    head.append(chip(order), node('small', 'orders-product__muted', [who, when].filter(Boolean).join(' · ')));
+    head.append(chip(order), node('small', 'orders-product__muted', [order.bought ? 'Compra' : 'Venda', who, when].filter(Boolean).join(' · ')));
     const list = node('ul', 'orders-product__items');
     order.items.forEach((item) => {
       const line = node('li');
@@ -149,13 +149,11 @@
     return box;
   }
 
-  // Enquanto o banco responde, o desenho das abas e de dois pedidos já ocupa o lugar.
+  // Enquanto o banco responde, o desenho de dois pedidos já ocupa o lugar.
   function skeleton() {
     const bar = (name) => node('span', 'doke-skeleton-line orders-skeleton__' + name);
     const box = node('div', 'orders-skeleton');
     box.setAttribute('aria-busy', 'true');
-    const tabs = node('div', 'orders-product__tabs');
-    tabs.append(bar('tab'), bar('tab'));
     const list = node('ul', 'orders-product__list');
     for (let index = 0; index < 2; index += 1) {
       const card = node('li', 'orders-product__card');
@@ -166,49 +164,32 @@
       card.append(bar('chip'), bar('steps'), item, bar('total'), bar('button'));
       list.append(card);
     }
-    tabs.setAttribute('aria-hidden', 'true');
     list.setAttribute('aria-hidden', 'true');
-    box.append(node('span', 'sr-only', 'Carregando os pedidos…'), tabs, list);
+    box.append(node('span', 'sr-only', 'Carregando os pedidos…'), list);
     return box;
   }
 
-  async function render(container, api) {
+  // Compras e vendas numa lista só: primeiro o que espera por quem está vendo, cancelados por último.
+  const rank = (order) => order.status === 'cancelled' ? 2 : !order.bought && order.status === 'awaiting_shipping' ? 0 : 1;
+
+  // `changed` recebe quantos pedidos há e quantos esperam por quem está vendo.
+  async function render(container, api, changed = () => {}) {
     container.replaceChildren(skeleton());
     const viewer = (await api.auth.getSession()).data?.session?.user?.id;
-    if (!viewer) {
-      const gate = node('div', 'doke-empty-state');
-      const link = node('a', 'doke-btn doke-btn--primary', 'Entrar');
-      link.href = 'auth/login.html?next=' + encodeURIComponent(root.location.pathname + root.location.search);
-      gate.append(node('h3', '', 'Entre para ver os seus pedidos'), link);
-      container.replaceChildren(gate);
-      return;
-    }
-    // O aviso de pedido novo já abre em "Vendi".
-    let tab = new URLSearchParams(root.location.search).get('aba') === 'vendas' ? 'sold' : '';
+    if (!viewer) { container.replaceChildren(); changed({ total: 0, waiting: 0 }); return; }
     async function refresh() {
-      const orders = await read(api, viewer);
-      // Quem só vende já cai em "Vendi".
-      if (!tab) tab = orders.length && orders.every((order) => !order.bought) ? 'sold' : 'bought';
-      const tabs = node('div', 'orders-product__tabs');
-      tabs.setAttribute('role', 'group');
-      tabs.setAttribute('aria-label', 'Tipo de pedido');
-      [['bought', 'Comprei'], ['sold', 'Vendi']].forEach(([key, label]) => {
-        const choice = button(tab === key ? 'primary' : 'tonal', label, () => { tab = key; refresh(); });
-        choice.setAttribute('aria-pressed', String(tab === key));
-        tabs.append(choice);
-      });
-      const shown = orders.filter((order) => order.bought === (tab === 'bought'));
-      let body;
-      if (shown.length) {
-        body = node('ul', 'orders-product__list');
-        body.append(...shown.map((order) => card(api, order, refresh)));
-      } else {
-        body = node('div', 'doke-empty-state');
-        const link = node('a', 'doke-btn doke-btn--primary', tab === 'bought' ? 'Ver produtos' : 'Vender produto');
-        link.href = tab === 'bought' ? 'produtos.html' : 'vender-produto.html';
-        body.append(node('h3', '', tab === 'bought' ? 'Você ainda não pediu nada' : 'Ninguém pediu ainda'), link);
+      const orders = (await read(api, viewer)).sort((first, second) => rank(first) - rank(second));
+      const list = node('ul', 'orders-product__list');
+      list.append(...orders.map((order) => card(api, order, refresh)));
+      if (orders.length) container.replaceChildren(list);
+      else {
+        const empty = node('div', 'doke-empty-state');
+        const link = node('a', 'doke-btn doke-btn--primary', 'Ver produtos');
+        link.href = 'produtos.html';
+        empty.append(node('h3', '', 'Nenhum pedido de produto'), link);
+        container.replaceChildren(empty);
       }
-      container.replaceChildren(tabs, body);
+      changed({ total: orders.length, waiting: orders.filter((order) => rank(order) === 0).length });
     }
     await refresh();
   }
@@ -224,7 +205,7 @@
     if (!items.length) return null;
     const covers = await photos(api, items.slice(0, 1));
     const link = node('a', 'orders-product__latest');
-    link.href = 'produtos.html?ver=pedidos';
+    link.href = 'pedidos.html?tipo=produtos';
     const copy = node('span');
     copy.append(node('small', 'orders-product__muted', 'Seu último pedido'),
       node('strong', '', items[0].name + (items.length > 1 ? ' e mais ' + (items.length - 1) : '')));

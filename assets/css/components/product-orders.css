@@ -1,5 +1,4 @@
 /* Pedidos de produto: cartões brancos, sem contorno. */
-.orders-product__tabs { display: flex; gap: 8px; margin-bottom: 16px; }
 .orders-product__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; align-items: start; margin: 0; padding: 0; list-style: none; }
 .orders-product__card { display: grid; gap: 10px; min-width: 0; padding: 20px; border-radius: var(--doke-radius-card, 16px); background: var(--color-surface, #fff); }
 .orders-product__card p { margin: 0; overflow-wrap: anywhere; }
@@ -39,7 +38,6 @@
   .orders-product__latest .orders-product__chip { justify-self: start; }
 }
 /* Carregamento: barras nas mesmas posições dos pedidos prontos. */
-.orders-skeleton__tab { --doke-skeleton-line-width: 108px; --doke-skeleton-line-height: 44px; border-radius: 999px; }
 .orders-skeleton__chip { --doke-skeleton-line-width: 150px; --doke-skeleton-line-height: 28px; border-radius: 999px; }
 .orders-skeleton__steps { --doke-skeleton-line-width: 100%; --doke-skeleton-line-height: 6px; border-radius: 999px; }
 .orders-skeleton__item { display: flex; align-items: center; gap: 12px; }
@@ -49,3 +47,15 @@
 .orders-skeleton__text { --doke-skeleton-line-width: 35%; --doke-skeleton-line-height: 12px; }
 .orders-skeleton__total { --doke-skeleton-line-width: 100%; --doke-skeleton-line-height: 22px; }
 .orders-skeleton__button { --doke-skeleton-line-width: 100%; --doke-skeleton-line-height: 44px; border-radius: 999px; }
+/* Dentro de Pedidos: filtro por tipo e a parte de produtos. */
+.orders-kind { display: flex; gap: 8px; margin-bottom: 14px; }
+.orders-kind[hidden], .orders-products[hidden] { display: none; }
+.orders-products { display: grid; gap: 12px; margin-bottom: 20px; }
+@media (max-width: 760px) { .orders-kind, .orders-products { padding-inline: 16px; } }
+.orders-products h2 { margin: 0; font-size: 1.1rem; color: var(--color-heading); }
+.orders-products__services { display: none; }
+.orders-page[data-kind="all"]:has(.orders-list .order-card) .orders-products__services { display: block; margin-top: 8px; }
+.orders-page[data-kind="all"] .orders-product__card--cancelled { display: none; }
+.orders-page[data-kind="all"]:has(.orders-product__card) [data-orders-empty-state] { display: none; }
+.orders-page[data-kind="services"] .orders-products { display: none; }
+.orders-page[data-kind="products"] :is([data-orders-quick-filters], .orders-list, [data-orders-empty-state], [data-compare-proposals]) { display: none; }
