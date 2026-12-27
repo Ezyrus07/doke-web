@@ -37,13 +37,16 @@
       if (reports.error) throw reports.error;
       const community = await client.rpc('list_community_post_reports');
       if (community.error) throw community.error;
+      const ratings = await client.rpc('list_product_review_reports');
+      if (ratings.error) throw ratings.error;
+      const ratingReports = ratings.data || [];
       const byPost = Map.groupBy(reports.data, (report) => report.post_id);
       const badge = document.querySelector('[data-admin-stat="reports"]');
       if (badge) {
-        badge.textContent = byPost.size + community.data.length;
-        badge.hidden = !(byPost.size + community.data.length);
+        badge.textContent = byPost.size + community.data.length + ratingReports.length;
+        badge.hidden = !(byPost.size + community.data.length + ratingReports.length);
       }
-      if (!reports.data.length && !community.data.length) return empty(list, 'Nenhuma denúncia em aberto.');
+      if (!reports.data.length && !community.data.length && !ratingReports.length) return empty(list, 'Nenhuma denúncia em aberto.');
       const posts = reports.data.length
         ? await client.from('professional_portfolio_posts').select('*').in('id', [...byPost.keys()])
         : { data: [] };
@@ -88,10 +91,48 @@
         card.append(actions);
         return card;
       }));
-      list.replaceChildren(...communityCards, ...cards);
+      const ratingCards = await Promise.all(ratingReports.map((report) => ratingCard(client, report)));
+      list.replaceChildren(...ratingCards, ...communityCards, ...cards);
     } catch {
       empty(list, 'Não foi possível carregar as denúncias.');
     }
+  }
+
+  // Denúncia de avaliação de produto: nota, texto e fotos bastam para decidir.
+  async function ratingCard(client, report) {
+    const card = node('article', 'admin-list-item');
+    card.append(
+      node('h3', 'admin-list-item__title', report.body || 'Avaliação sem comentário'),
+      node('p', 'admin-list-item__copy', report.product_name + ' · nota ' + report.rating + (report.author_username ? ' · autor @' + report.author_username : '')),
+      node('p', 'admin-list-item__copy', 'Motivo: ' + report.reason)
+    );
+    const actions = node('div', 'admin-list-item__actions');
+    const photos = report.photo_paths?.length ? await client.storage.from('product-review-media').createSignedUrls(report.photo_paths, 3600) : { data: [] };
+    (photos.data || []).filter((photo) => photo.signedUrl).forEach((photo, index) => {
+      const link = node('a', 'doke-btn doke-btn--ghost doke-btn--sm', report.photo_paths.length > 1 ? 'Ver foto ' + (index + 1) : 'Ver foto');
+      link.href = photo.signedUrl;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      actions.append(link);
+    });
+    for (const [label, hide, style] of [['Ocultar avaliação', true, 'danger'], ['Ignorar denúncia', false, 'tonal']]) {
+      const button = node('button', 'doke-btn doke-btn--sm doke-btn--' + style, label);
+      button.type = 'button';
+      button.addEventListener('click', async () => {
+        if (hide && !await root.DokeDialog.confirm('Ela e as fotos saem da página do produto.', { title: 'Ocultar avaliação?', confirmText: 'Ocultar', danger: true })) return;
+        button.disabled = true;
+        const { error } = await client.rpc('resolve_product_review_report', { p_report_id: report.report_id, p_hide: hide });
+        if (error) {
+          button.disabled = false;
+          root.DokeDialog?.alert?.('Não foi possível concluir. Tente novamente.', { title: 'Denúncias' });
+          return;
+        }
+        render();
+      });
+      actions.append(button);
+    }
+    card.append(actions);
+    return card;
   }
 
   // Denúncia de publicação de comunidade: texto, autor e motivo bastam para decidir.

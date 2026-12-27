@@ -23,6 +23,7 @@ function fake({ viewer, fail = false, empty = false }) {
     product_reviews: [],
     product_order_addresses: [{ order_id: 'o1', recipient: 'Ana Souza', street: 'Rua das Flores', number: '10', complement: null }] };
   if (window.stage) Object.assign(db.product_orders[0], { status: window.stage, shipping_cents: 700 });
+  if (window.asked) Object.assign(db.product_orders[0], { refund_requested_at: '2026-12-27T10:00:00Z', refund_reason: 'Comprei por engano' });
   window.log = [];
   window.DokeDialog = { confirm: async () => true };
   const query = (table) => {
@@ -41,6 +42,8 @@ function fake({ viewer, fail = false, empty = false }) {
       const found = db.product_orders.find((r) => r.id === args.p_order_id);
       if (name === 'cancel_product_order') found.status = 'cancelled';
       else if (name === 'pay_product_order_test') found.status = 'paid';
+      else if (name === 'request_product_refund') found.refund_requested_at = '2026-12-27T10:00:00Z';
+      else if (name === 'answer_product_refund') found.status = args.p_accept ? 'refunded' : found.status;
       else if (name === 'confirm_product_received') found.received_at = '2026-12-27T12:00:00Z';
       else if (name === 'rate_product') db.product_reviews.push({ order_id: args.p_order_id, product_id: args.p_product_id, rating: args.p_rating });
       else Object.assign(found, { shipping_cents: args.p_cents, status: 'awaiting_payment' });
@@ -112,7 +115,7 @@ function fake({ viewer, fail = false, empty = false }) {
       await tab.getByRole('button', { name: 'Voltar ao pedido' }).click();
       assert.deepStrictEqual(await tab.evaluate(() => window.log), [['pay_product_order_test', { p_order_id: 'o1', p_expected_cents: 2500, p_method: 'pix' }]]);
       assert.match(await tab.locator('.orders-product__card').first().textContent(), /Pago.*Entrega.*25,00/s);
-      assert.deepStrictEqual(await tab.locator('.orders-product__card').first().locator('button').allTextContents(), ['Recebi o produto']);
+      assert.deepStrictEqual(await tab.locator('.orders-product__card').first().locator('button').allTextContents(), ['Recebi o produto', 'Pedir reembolso']);
       await tab.evaluate(() => { window.stage = 'paid'; });
       await tab.evaluate(fake, { viewer: 'bia' });
       await tab.evaluate(() => window.KontratProductOrders.render(document.querySelector('#box'), window.api, { sales: true }));
@@ -152,11 +155,31 @@ function fake({ viewer, fail = false, empty = false }) {
       assert.strictEqual(log[1][1].p_photos.length, 1);
       assert.match((await tab.evaluate(() => window.sent))[0], /^ana\//);
       assert.match(await first.textContent(), /^Recebido/);
-      assert.strictEqual(await first.locator('button').count(), 0);
+      assert.deepStrictEqual(await first.locator('button').allTextContents(), ['Pedir reembolso']);
       // Recebido desce para o histórico e dá para comprar de novo.
       assert.strictEqual(await tab.locator('#box h2 + ul .orders-product__card').count(), 1);
       const done = tab.locator('#box h2 + ul .orders-product__card');
       assert.strictEqual(await done.getByRole('link', { name: 'Comprar novamente' }).getAttribute('href'), 'produto.html?id=p-o1');
+      await tab.close();
+    }
+    // Reembolso: quem comprou escreve o motivo; quem vende vê, recusa com motivo ou reembolsa.
+    {
+      const tab = await open({ viewer: 'ana' }, 390);
+      await tab.addScriptTag({ url: origin + '/assets/js/components/chat-dialog.js' });
+      const show = (viewer) => tab.evaluate(fake, { viewer }).then(() => tab.evaluate((sales) => window.KontratProductOrders.render(document.querySelector('#box'), window.api, { sales }), viewer === 'bia'));
+      await tab.evaluate(() => { window.stage = 'paid'; });
+      await show('ana');
+      await tab.getByRole('button', { name: 'Pedir reembolso' }).click();
+      await tab.getByLabel('Motivo').fill('Comprei por engano');
+      await tab.locator('[data-dialog-confirm]').click();
+      await tab.waitForFunction(() => window.log.length === 1);
+      assert.deepStrictEqual(await tab.evaluate(() => window.log[0]), ['request_product_refund', { p_order_id: 'o1', p_reason: 'Comprei por engano' }]);
+      await tab.evaluate(() => { window.asked = true; });
+      await show('bia');
+      assert.match(await tab.locator('#box').textContent(), /Pediu reembolso: Comprei por engano/);
+      await tab.getByRole('button', { name: 'Reembolsar' }).click();
+      await tab.locator('#box h2 + ul').getByText('Reembolsado').waitFor();
+      assert.deepStrictEqual(await tab.evaluate(() => window.log), [['answer_product_refund', { p_order_id: 'o1', p_accept: true, p_reason: '' }]]);
       await tab.close();
     }
     // Embaixo da busca: a compra mais recente ainda aberta; sem compra ou sem conta, nada.

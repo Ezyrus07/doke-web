@@ -41,7 +41,7 @@
     return box;
   }
   const chip = (order) => node('span', 'orders-product__chip orders-product__chip--' + order.status,
-    (order.received_at ? ['Recebido', 'Entregue'] : STATUS[order.status])?.[order.bought ? 0 : 1] || order.status);
+    (order.received_at && order.status === 'paid' ? ['Recebido', 'Entregue'] : STATUS[order.status])?.[order.bought ? 0 : 1] || order.status);
   // O caminho do pedido: o que já foi e o que falta.
   function steps(order) {
     // A etapa do frete só existe nos pedidos antigos, que nasceram sem o valor.
@@ -83,6 +83,7 @@
     awaiting_shipping: ['Aguardando o frete', 'Informe o frete'],
     awaiting_payment: ['Aguardando pagamento', 'Aguardando o comprador pagar'],
     paid: ['Pago', 'Pago · separe o pedido'],
+    refunded: ['Reembolsado', 'Reembolsado'],
     cancelled: ['Cancelado', 'Cancelado']
   };
 
@@ -119,9 +120,54 @@
     });
   }
 
+  // Janela com um motivo escrito; se o banco recusar, o texto continua lá.
+  const askReason = (title, confirmText, send) => root.DokeChatDialog.open({
+    title,
+    confirmText,
+    bodyHtml: '<textarea class="doke-chat-dialog__text" rows="3" maxlength="500" aria-label="Motivo" placeholder="Escreva o motivo"></textarea>',
+    collect: (dialog) => dialog.querySelector('textarea').value.trim(),
+    errorText: (failure) => String(failure?.message).includes('REASON') ? 'Escreva o motivo com pelo menos 3 letras.' : 'Não foi possível. O pedido pode ter mudado.',
+    submit: async (reason) => {
+      const result = await send(reason);
+      if (result.error) throw result.error;
+      return true;
+    }
+  });
+  const refundOpen = (order) => order.status === 'paid' && Boolean(order.refund_requested_at) && !order.refund_declined_at;
+
+  // Reembolso de um pedido pago: quem comprou pede, quem vende responde.
+  function refund(api, order, box, changed) {
+    const answer = (accept, reason) => api.rpc('answer_product_refund', { p_order_id: order.id, p_accept: accept, p_reason: reason });
+    if (order.bought) {
+      if (refundOpen(order)) box.append(node('p', 'orders-product__muted', 'Reembolso pedido. Aguardando quem vende.'));
+      else if (order.refund_declined_at) box.append(node('p', 'orders-product__muted', 'Reembolso recusado: ' + order.refund_declined_reason));
+      else if (!order.received_at || Date.now() - new Date(order.received_at) < 7 * 86400000) {
+        box.append(button('tonal doke-btn--sm', 'Pedir reembolso', async () => {
+          if (await askReason('Por que quer o reembolso?', 'Pedir reembolso', (reason) => api.rpc('request_product_refund', { p_order_id: order.id, p_reason: reason }))) await changed();
+        }));
+      }
+      return;
+    }
+    if (refundOpen(order)) {
+      box.append(node('p', '', 'Pediu reembolso: ' + order.refund_reason), button('tonal doke-btn--sm', 'Recusar', async () => {
+        if (await askReason('Por que vai recusar?', 'Recusar', (reason) => answer(false, reason))) await changed();
+      }));
+    }
+    const give = button(refundOpen(order) ? 'primary' : 'tonal doke-btn--sm', 'Reembolsar', async () => {
+      if (!await root.DokeDialog.confirm('O pedido é desfeito. É um teste: nenhum valor é movimentado.', { title: 'Reembolsar o pedido?', confirmText: 'Reembolsar', cancelText: 'Voltar' })) return;
+      give.disabled = true;
+      const result = await answer(true, '');
+      if (!result.error) { await changed(); return; }
+      console.warn('[KontratOrders:refund]', result.error);
+      give.disabled = false;
+      box.append(node('p', 'orders-product__error', 'Não foi possível. Atualize a página e confira.'));
+    });
+    box.append(give);
+  }
+
   function card(api, order, changed) {
     const box = node('li', 'orders-product__card' + (order.status === 'cancelled' ? ' orders-product__card--cancelled' : '')
-      + (rank(order) === 0 ? ' orders-product__card--action' : '') + (order.received_at ? ' orders-product__card--done' : ''));
+      + (rank(order) === 0 ? ' orders-product__card--action' : '') + (order.received_at || order.status === 'refunded' ? ' orders-product__card--done' : ''));
     const head = node('div', 'orders-product__head');
     const when = order.created_at ? new Date(order.created_at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }) : '';
     const who = order.username ? '@' + order.username : order.bought ? 'Vendedor' : 'Comprador';
@@ -141,7 +187,7 @@
     const label = node('span', '', 'Total');
     label.append(node('small', 'orders-product__muted', shipping));
     total.append(label, node('strong', '', money(order.items_cents + (order.shipping_cents || 0))));
-    box.append(head, ...(order.status === 'cancelled' || order.received_at ? [] : [steps(order)]), list, total);
+    box.append(head, ...(['cancelled', 'refunded'].includes(order.status) || order.received_at ? [] : [steps(order)]), list, total);
     if (!order.bought && order.method === 'delivery' && order.status !== 'cancelled') {
       const street = order.address ? [order.address.recipient, order.address.street + ', ' + order.address.number, order.address.complement]
         .filter(Boolean).join(' · ') + ' · ' : '';
@@ -149,7 +195,8 @@
         + ' · CEP ' + String(order.postal_code).replace(/^(\d{5})/, '$1-')));
     }
     if (order.status === 'paid') afterPayment(api, order, box, changed);
-    if (order.status === 'cancelled' || order.status === 'paid') return box;
+    if (order.status === 'paid') refund(api, order, box, changed);
+    if (['cancelled', 'paid', 'refunded'].includes(order.status)) return box;
 
     const error = node('p', 'orders-product__error');
     error.setAttribute('role', 'alert');
@@ -225,7 +272,7 @@
 
   // Primeiro o que espera por quem está vendo, cancelados por último.
   const rank = (order) => order.status === 'cancelled' ? 2
-    : order.status === (order.bought ? 'awaiting_payment' : 'awaiting_shipping') ? 0 : 1;
+    : order.status === (order.bought ? 'awaiting_payment' : 'awaiting_shipping') || (!order.bought && refundOpen(order)) ? 0 : 1;
 
   // `sales` escolhe o lado: o que vendi ou o que comprei. `changed` recebe quantos há nele.
   async function render(container, api, { sales = false, changed = () => {} } = {}) {
@@ -240,8 +287,9 @@
         list.append(...items.map((order) => card(api, order, refresh)));
         return list;
       };
-      const past = orders.filter((order) => order.received_at);
-      container.replaceChildren(listOf(orders.filter((order) => !order.received_at)),
+      const done = (order) => order.status === 'refunded' || (Boolean(order.received_at) && !refundOpen(order));
+      const past = orders.filter(done);
+      container.replaceChildren(listOf(orders.filter((order) => !done(order))),
         ...(past.length ? [node('h2', 'orders-product__history', 'Histórico de pedidos'), listOf(past)] : []));
       changed(orders.length);
     }
@@ -253,7 +301,7 @@
     const viewer = (await api.auth.getSession()).data?.session?.user?.id;
     if (!viewer) return null;
     const order = rows(await api.from('product_orders').select('*').eq('buyer_id', viewer)
-      .order('created_at', { ascending: false }).limit(5)).find((row) => row.buyer_id === viewer && row.status !== 'cancelled' && !row.received_at);
+      .order('created_at', { ascending: false }).limit(5)).find((row) => row.buyer_id === viewer && !['cancelled', 'refunded'].includes(row.status) && !row.received_at);
     if (!order) return null;
     const items = rows(await api.from('product_order_items').select('*').in('order_id', [order.id]).order('line'));
     if (!items.length) return null;

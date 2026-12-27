@@ -146,10 +146,12 @@
 
     // Quem comprou e recebeu conta como chegou. Uma falha aqui não derruba a página.
     async function reviews(api, row, box) {
-      const found = await api.from('product_reviews').select('reviewer_id,rating,comment,photos,created_at')
+      const found = await api.from('product_reviews').select('id,reviewer_id,rating,comment,photos,created_at,removed_at')
         .eq('product_id', row.id).order('created_at', { ascending: false }).limit(30);
       if (found.error) throw found.error;
-      const list = found.data || [];
+      // A avaliação ocultada pela equipe some também para quem a escreveu.
+      const list = (found.data || []).filter((review) => !review.removed_at);
+      const viewer = (await api.auth.getSession()).data?.session?.user?.id;
       if (!list.length) return;
       const people = await api.from('user_profiles').select('user_id,username').in('user_id', [...new Set(list.map((review) => review.reviewer_id))]);
       const paths = list.flatMap((review) => (review.photos || []).map((id) => review.reviewer_id + '/' + id));
@@ -184,6 +186,26 @@
             strip.append(link);
           });
           item.append(strip);
+        }
+        if (viewer && viewer !== review.reviewer_id) {
+          const report = node('button', 'doke-btn doke-btn--ghost doke-btn--sm product-view__report', 'Denunciar');
+          report.type = 'button';
+          report.addEventListener('click', async () => {
+            const sent = await root.DokeChatDialog.open({
+              title: 'Denunciar avaliação',
+              confirmText: 'Enviar denúncia',
+              bodyHtml: '<textarea class="doke-chat-dialog__text" rows="3" maxlength="500" aria-label="Motivo" placeholder="O que há de errado?"></textarea>',
+              collect: (dialog) => dialog.querySelector('textarea').value.trim(),
+              errorText: (failure) => String(failure?.message).includes('REASON') ? 'Escreva o motivo com pelo menos 3 letras.' : 'Não foi possível enviar a denúncia.',
+              submit: async (reason) => {
+                const result = await api.rpc('report_product_review', { p_review_id: review.id, p_reason: reason });
+                if (result.error) throw result.error;
+                return true;
+              }
+            });
+            if (sent) { report.disabled = true; report.textContent = 'Denúncia enviada'; }
+          });
+          item.append(report);
         }
         return item;
       }));
