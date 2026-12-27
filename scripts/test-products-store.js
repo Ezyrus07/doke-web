@@ -110,7 +110,7 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
     assert.deepStrictEqual(await tab.evaluate(() => window.log.at(-1)), ['busca', '%50\\%%']);
     await tab.close();
 
-    // Página do produto: começa na opção com estoque; comprar fica desativado e explicado.
+    // Página do produto: começa na opção com estoque; dá para pôr no carrinho.
     for (const width of [1280, 390]) {
       tab = await open('/produto.html?id=Bolo', { viewer: 'outro', more: true }, ['components/profile-products.js', 'components/store-card.js', 'components/product-view.js', 'pages/produto.js'], width);
       await tab.locator('.product-view').waitFor();
@@ -121,7 +121,7 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
       assert.match(await tab.locator('.product-view__price').textContent(), /16,20.*18,00-10%/);
       await tab.getByRole('button', { name: 'Pequeno' }).click();
       assert.match(await tab.locator('.product-view__info').textContent(), /9,00.*Esgotado.*@maria/s);
-      assert.strictEqual(await tab.getByRole('button', { name: 'Comprar' }).isDisabled(), true);
+      assert.strictEqual(await tab.getByRole('button', { name: 'Adicionar ao carrinho' }).isDisabled(), false);
       // O frete depende do destino: a loja não mostra valor de entrega.
       assert.match(await tab.locator('.product-view__info').textContent(), /frete informado após o pedido/i);
       if (shots) await tab.screenshot({ path: shots + '/produto-ver-' + width + '.png', fullPage: true });

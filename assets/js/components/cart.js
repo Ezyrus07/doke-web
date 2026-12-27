@@ -1,0 +1,242 @@
+// Carrinho e endereço de entrega. Preço, estoque e o que está à venda são lidos do banco a cada abertura.
+(function (root) {
+  'use strict';
+
+  const products = root.KontratProfileProducts;
+  if (!products || root.KontratCart) return;
+  const { columns, coverOf, pathOf, signedUrls, priceParts, withDiscount, money } = products;
+
+  function node(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text) element.textContent = text;
+    return element;
+  }
+
+  function button(style, text, action) {
+    const element = node('button', 'doke-btn doke-btn--' + style, text);
+    element.type = 'button';
+    if (action) element.addEventListener('click', action);
+    return element;
+  }
+
+  const rows = (result) => { if (result.error) throw result.error; return result.data || []; };
+  const viewerId = async (api) => (await api.auth.getSession()).data?.session?.user?.id;
+
+  // 'added', 'already' (essa opção já estava lá) ou o erro do banco.
+  async function add(api, variantId) {
+    const { error } = await api.from('cart_items').insert({ variant_id: variantId });
+    if (!error) return 'added';
+    if (error.code === '23505') return 'already';
+    throw error;
+  }
+
+  async function read(api) {
+    const items = rows(await api.from('cart_items').select('variant_id,quantity,created_at').order('created_at'));
+    if (!items.length) return [];
+    const variants = rows(await api.from('product_variants').select('id,product_id').in('id', items.map((item) => item.variant_id)));
+    const found = variants.length ? rows(await api.from('products').select(columns).in('id', variants.map((v) => v.product_id))) : [];
+    return items.map((item) => {
+      const link = variants.find((v) => v.id === item.variant_id);
+      const row = link && found.find((product) => product.id === link.product_id);
+      const variant = row?.product_variants.find((v) => v.id === item.variant_id);
+      const sold = row && variant && row.review_status === 'approved' && !row.paused;
+      return { ...item, row: sold ? row : null, variant: sold ? variant : null };
+    });
+  }
+
+  function line(api, item, urls, changed) {
+    const box = node('li', 'cart__item');
+    const remove = button('ghost doke-btn--sm', 'Remover', async () => {
+      remove.disabled = true;
+      try { rows(await api.from('cart_items').delete().eq('variant_id', item.variant_id)); await changed(); }
+      catch (error) { console.warn('[KontratCart:remove]', error); remove.disabled = false; }
+    });
+    if (!item.row) {
+      const gone = node('div', 'cart__info');
+      gone.append(node('strong', '', 'Produto indisponível'), node('small', '', 'Saiu da loja.'));
+      box.append(node('span', 'cart__photo'), gone, remove);
+      return box;
+    }
+    const { row, variant } = item;
+    const cover = coverOf(row);
+    const url = cover && urls.get(pathOf(row.seller_id, cover.id));
+    const photo = node(url ? 'img' : 'span', 'cart__photo');
+    if (url) { photo.src = url; photo.alt = ''; }
+    const info = node('div', 'cart__info');
+    const name = node('a', 'cart__name', row.name);
+    name.href = 'produto.html?id=' + row.id;
+    const price = node('span', 'cart__price');
+    price.append(...priceParts(variant.price_cents, row.discount_percent));
+    info.append(name);
+    if (row.product_variants.length > 1) info.append(node('small', '', variant.label));
+    info.append(price);
+
+    const max = Math.min(variant.stock, 99);
+    const stepper = node('div', 'cart__stepper');
+    stepper.setAttribute('role', 'group');
+    stepper.setAttribute('aria-label', 'Quantidade de ' + row.name);
+    const set = async (quantity) => {
+      stepper.querySelectorAll('button').forEach((control) => { control.disabled = true; });
+      try { rows(await api.from('cart_items').update({ quantity }).eq('variant_id', item.variant_id)); }
+      catch (error) { console.warn('[KontratCart:quantity]', error); }
+      await changed();
+    };
+    if (max) {
+      const less = button('tonal doke-btn--sm', '−', () => set(Math.min(item.quantity - 1, max)));
+      less.setAttribute('aria-label', 'Diminuir');
+      less.disabled = item.quantity <= 1;
+      const more = button('tonal doke-btn--sm', '+', () => set(item.quantity + 1));
+      more.setAttribute('aria-label', 'Aumentar');
+      more.disabled = item.quantity >= max;
+      stepper.append(less, node('span', '', String(Math.min(item.quantity, max))), more);
+      if (item.quantity > max) info.append(node('small', 'cart__warning', 'Só há ' + max + ' agora.'));
+    } else info.append(node('small', 'cart__warning', 'Esgotado.'));
+    box.append(photo, info, stepper, remove);
+    return box;
+  }
+
+  const FIELDS = [
+    ['recipient', 'Quem recebe', 80, 'name', 3],
+    ['postal_code', 'CEP', 9, 'postal-code', 8],
+    ['street', 'Rua', 120, 'address-line1', 2],
+    ['number', 'Número', 20, 'off', 1],
+    ['complement', 'Complemento (opcional)', 80, 'address-line2', 0],
+    ['district', 'Bairro', 100, 'address-level3', 2],
+    ['city', 'Cidade', 80, 'address-level2', 2],
+    ['state', 'Estado (sigla)', 2, 'address-level1', 2]
+  ];
+
+  function addressForm(api, viewer, saved, done) {
+    const form = node('form', 'cart__form');
+    form.noValidate = true;
+    const inputs = {};
+    FIELDS.forEach(([key, label, length, autocomplete]) => {
+      const wrap = node('label', 'doke-field cart__field cart__field--' + key);
+      const input = node('input', 'doke-input');
+      input.name = key;
+      input.maxLength = length;
+      input.autocomplete = autocomplete;
+      if (key === 'postal_code') input.inputMode = 'numeric';
+      input.value = saved?.[key] || '';
+      wrap.append(node('span', '', label), input);
+      inputs[key] = input;
+      form.append(wrap);
+    });
+    const error = node('p', 'cart__warning cart__form-error');
+    error.setAttribute('role', 'alert');
+    error.hidden = true;
+    const say = (text) => { error.textContent = text; error.hidden = false; };
+    const save = button('primary', 'Salvar endereço');
+    save.type = 'submit';
+    const actions = node('div', 'cart__form-actions');
+    if (saved) actions.append(button('ghost', 'Cancelar', () => done(saved)));
+    actions.append(save);
+    form.append(error, actions);
+
+    // O CEP completa rua, bairro e cidade; o que a pessoa já escreveu fica.
+    inputs.postal_code.addEventListener('input', async () => {
+      const cep = inputs.postal_code.value.replace(/\D/g, '');
+      const service = root.Doke?.services?.postalCode;
+      if (cep.length !== 8 || !service) return;
+      try {
+        const found = await service.lookup(cep);
+        if (inputs.postal_code.value.replace(/\D/g, '') !== cep) return;
+        [['street', found.street], ['district', found.neighborhood], ['city', found.city], ['state', found.state]]
+          .forEach(([key, value]) => { if (value) inputs[key].value = value; });
+        error.hidden = true;
+        inputs.number.focus();
+      } catch (failure) { say(failure.message); }
+    });
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const data = {};
+      for (const [key, label, , , min] of FIELDS) {
+        let value = inputs[key].value.trim();
+        if (key === 'postal_code') value = value.replace(/\D/g, '');
+        if (key === 'state') value = value.toUpperCase();
+        if (value.length < min || (key === 'state' && !/^[A-Z]{2}$/.test(value))) {
+          say('Confira o campo "' + label + '".');
+          inputs[key].focus();
+          return;
+        }
+        data[key] = value || null;
+      }
+      error.hidden = true;
+      save.disabled = true;
+      // Sem upsert: a linha é uma por pessoa, então grava por cima quando já existe.
+      const table = api.from('delivery_addresses');
+      const result = saved ? await table.update({ ...data, updated_at: new Date().toISOString() }).eq('user_id', viewer)
+        : await table.insert(data);
+      if (result.error) {
+        console.warn('[KontratCart:address]', result.error);
+        save.disabled = false;
+        say('Não foi possível salvar o endereço. Atualize a página e confira.');
+        return;
+      }
+      done(data);
+    });
+    return form;
+  }
+
+  function addressBox(api, viewer, saved) {
+    const box = node('section', 'cart__card');
+    const show = (address) => {
+      saved = address;
+      box.replaceChildren(node('h2', '', 'Endereço de entrega'));
+      if (!address) { box.append(addressForm(api, viewer, null, show)); return; }
+      const cep = address.postal_code.replace(/^(\d{5})/, '$1-');
+      box.append(
+        node('p', '', address.recipient),
+        node('p', 'cart__muted', [address.street + ', ' + address.number, address.complement, address.district].filter(Boolean).join(' · ')),
+        node('p', 'cart__muted', address.city + ', ' + address.state + ' · ' + cep),
+        button('ghost doke-btn--sm', 'Alterar', () => box.replaceChildren(node('h2', '', 'Endereço de entrega'), addressForm(api, viewer, saved, show))));
+    };
+    show(saved);
+    return box;
+  }
+
+  function empty(text, href, label) {
+    const box = node('div', 'doke-empty-state');
+    const link = node('a', 'doke-btn doke-btn--primary', label);
+    link.href = href;
+    box.append(node('h3', '', text), link);
+    return box;
+  }
+
+  async function render(container, api) {
+    const viewer = await viewerId(api);
+    if (!viewer) { container.replaceChildren(empty('Entre para ver o seu carrinho', 'login.html', 'Entrar')); return; }
+    const saved = rows(await api.from('delivery_addresses').select('*').eq('user_id', viewer))[0] || null;
+    const list = node('ul', 'cart__list');
+    const summary = node('section', 'cart__card cart__summary');
+    const address = addressBox(api, viewer, saved);
+
+    // Mudar um item redesenha só a lista e o total; o endereço digitado continua lá.
+    async function refresh() {
+      const items = await read(api);
+      if (!items.length) { container.replaceChildren(empty('Seu carrinho está vazio', 'produtos.html', 'Ver produtos')); return; }
+      const found = items.filter((item) => item.row);
+      const urls = found.length ? await signedUrls(api, found.map((item) => item.row)) : new Map();
+      list.replaceChildren(...items.map((item) => line(api, item, urls, refresh)));
+      const total = found.reduce((sum, item) => sum
+        + withDiscount(item.variant.price_cents, item.row.discount_percent) * Math.min(item.quantity, item.variant.stock), 0);
+      const amount = node('p', 'cart__total');
+      amount.append(node('span', '', 'Produtos'), node('strong', '', money(total)));
+      const finish = button('primary', 'Finalizar compra');
+      finish.disabled = true;
+      summary.replaceChildren(amount, node('p', 'cart__muted', 'O frete é informado por quem vende, depois do pedido.'), finish,
+        node('p', 'cart__muted', 'O pagamento pelo site ainda está sendo preparado.'));
+      if (!list.isConnected) {
+        const layout = node('div', 'cart');
+        const side = node('div', 'cart__side');
+        side.append(summary, address);
+        layout.append(list, side);
+        container.replaceChildren(layout);
+      }
+    }
+    await refresh();
+  }
+
+  root.KontratCart = Object.freeze({ add, render });
+})(window);

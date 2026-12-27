@@ -102,6 +102,17 @@
     async function start() {
       const api = root.DokeSupabase?.getClient();
       if (!api) { fail('Produtos indisponíveis agora.'); return; }
+      if (new URLSearchParams(root.location.search).get('ver') === 'carrinho' && root.KontratCart) {
+        const section = list.closest('[data-store]');
+        const heading = node('h1', 'store__heading', 'Carrinho');
+        const body = node('div');
+        section.replaceChildren(heading, body);
+        await root.KontratCart.render(body, api).catch((error) => {
+          console.warn('[KontratCart]', error);
+          body.replaceChildren(node('p', 'store__status', 'Não foi possível abrir o carrinho. Atualize a página.'));
+        });
+        return;
+      }
       const categories = await api.from('product_categories').select('id,name').order('sort_order');
       (categories.data || []).forEach((item) => names.set(item.id, item.name));
       chips.replaceChildren(chip(api, '', 'Tudo'), ...(categories.data || []).map((item) => chip(api, item.id, item.name)));

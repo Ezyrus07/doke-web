@@ -1,0 +1,32 @@
+/* Carrinho: itens de um lado, total e endereço do outro. */
+.cart { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); gap: 20px; align-items: start; }
+.cart__list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.cart__item { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto auto; gap: 14px; align-items: center; padding: 14px; border-radius: var(--doke-radius-card, 16px); background: var(--color-surface, #fff); }
+.cart__photo { width: 84px; aspect-ratio: 1; border-radius: 14px; background: var(--color-surface-soft, #eef4fa); object-fit: cover; }
+.cart__info { display: grid; gap: 4px; min-width: 0; }
+.cart__name { overflow-wrap: anywhere; color: var(--color-heading); font-weight: 700; text-decoration: none; }
+.cart__info small, .cart__muted { color: var(--color-text-muted); }
+.cart__price { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--color-heading); font-weight: 800; }
+.cart__stepper { display: flex; align-items: center; gap: 10px; color: var(--color-heading); font-weight: 800; }
+.cart__info .cart__warning, .cart__warning { margin: 0; color: var(--color-danger, #c8102e); }
+.cart__side { display: grid; gap: 12px; }
+.cart__card { display: grid; gap: 8px; padding: 20px; border-radius: var(--doke-radius-card, 16px); background: var(--color-surface, #fff); }
+.cart__card h2 { margin: 0 0 4px; color: var(--color-heading); font-size: 1.05rem; }
+.cart__card p { margin: 0; overflow-wrap: anywhere; }
+.cart__total { display: flex; justify-content: space-between; gap: 12px; color: var(--color-heading); font-size: 1.15rem; }
+.cart__form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.cart__field { min-width: 0; }
+.cart__field--recipient, .cart__field--postal_code, .cart__field--street, .cart__form-error, .cart__form-actions { grid-column: 1 / -1; }
+.cart__form-error[hidden] { display: none; }
+.cart__form-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.cart__form-actions > * { flex: 1 1 130px; }
+@media (max-width: 860px) {
+  .cart { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .cart__item { grid-template-columns: 72px minmax(0, 1fr) auto; gap: 10px 12px; }
+  .cart__photo { grid-row: span 2; width: 72px; align-self: start; }
+  .cart__info { grid-column: 2 / -1; }
+  .cart__stepper { grid-column: 2; justify-self: start; }
+  .cart__item > .doke-btn { grid-column: 3; justify-self: end; }
+}

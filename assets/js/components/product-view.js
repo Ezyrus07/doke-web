@@ -47,6 +47,7 @@
     if (list.length) choose(list.find((v) => v.stock > 0) || list[0], group.children[Math.max(0, list.findIndex((v) => v.stock > 0))]);
     group.hidden = list.length < 2;
     group.refresh = () => { if (current.length) choose(...current); };
+    group.selected = () => current[0];
     return group;
   }
 
@@ -111,7 +112,7 @@
     layout.append(gallery, info);
     const about = node('section', 'product-view__about');
     about.append(node('h2', '', 'Descrição'), node('p', 'product-view__description', row.description));
-    return { layout, about, refresh: group.refresh };
+    return { layout, about, refresh: group.refresh, selected: group.selected };
   }
 
   root.KontratProductView = Object.freeze({ build });

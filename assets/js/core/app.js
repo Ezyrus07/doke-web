@@ -1029,7 +1029,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
   "/novidades.html": ["assets/css/pages/novidades-foundation.css"],
   "/ajuda.html": ["assets/js/components/doke-lite-select.js?v=20261219-avisos-v2", "assets/css/pages/ajuda-foundation.css"],
   "/carteira.html": ["assets/css/pages/carteira-foundation.css"],
-  "/admin.html": ["assets/js/components/profile-products.js?v=20261229-analise-v1", "assets/js/components/product-view.js?v=20261229-analise-v1", "assets/js/pages/admin-products.js?v=20261229-analise-v2", "assets/css/components/profile-products.css", "assets/css/components/product-view.css", "assets/css/pages/admin-foundation.css"],
+  "/admin.html": ["assets/js/components/profile-products.js?v=20261229-analise-v1", "assets/js/components/product-view.js?v=20261229-carrinho-v2", "assets/js/pages/admin-products.js?v=20261229-analise-v2", "assets/css/components/profile-products.css", "assets/css/components/product-view.css", "assets/css/pages/admin-foundation.css"],
   "/admin-pedidos-operacao.html": ["assets/css/pages/admin-foundation.css", "assets/css/pages/admin-order-operations.css"],
   "/comunidade.html": [
     "assets/css/pages/comunidade-foundation.css",
@@ -1037,7 +1037,7 @@ const INTERNAL_VIEW_STYLE_HINTS = {
     "assets/css/pages/comunidade-post-shell-foundation.css"
   ],
   "/comunidade-interna.html": ["assets/css/pages/comunidade-interna-foundation.css"],
-  "/produtos.html": ["assets/css/pages/produtos-foundation.css"],
+  "/produtos.html": ["assets/css/pages/produtos-foundation.css", "assets/css/components/cart.css"],
   "/perfil.html": ["assets/css/pages/profile-foundation.css"],
   "/configuracoes.html": ["assets/css/pages/configuracoes-foundation.css"],
   "/verificacao-profissional.html": ["assets/css/pages/verificacao-profissional-foundation.css"],

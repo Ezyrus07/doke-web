@@ -98,6 +98,35 @@
       return form;
     }
 
+    // Quem não entrou é levado a entrar; o banco confere o resto.
+    function cartActions(api, viewer, selected) {
+      const add = node('button', 'doke-btn doke-btn--primary', 'Adicionar ao carrinho');
+      add.type = 'button';
+      const note = node('p', 'product-view__cart-note');
+      note.setAttribute('role', 'status');
+      note.hidden = true;
+      const open = node('a', 'doke-btn doke-btn--tonal', 'Ver carrinho');
+      open.href = 'produtos.html?ver=carrinho';
+      open.hidden = true;
+      add.addEventListener('click', async () => {
+        if (!viewer) { root.location.assign('login.html'); return; }
+        const variant = selected();
+        note.hidden = false;
+        if (!variant?.stock) { note.textContent = 'Essa opção está esgotada.'; return; }
+        add.disabled = true;
+        try {
+          const result = await root.KontratCart.add(api, variant.id);
+          note.textContent = result === 'added' ? 'Adicionado ao carrinho.' : 'Essa opção já está no carrinho.';
+          open.hidden = false;
+        } catch (error) {
+          console.warn('[KontratProduct:cart]', error);
+          note.textContent = 'Não foi possível adicionar. Atualize a página e confira.';
+        }
+        add.disabled = false;
+      });
+      return [add, note, open];
+    }
+
     // Primeiro os da mesma categoria; faltando, completa com os mais novos. Sem nenhum, não aparece.
     async function related(api, row) {
       const store = root.KontratStoreCard;
@@ -148,10 +177,7 @@
         if (row.review_status !== 'approved') actions.push(node('p', '', 'Só você e a equipe veem este produto até ele ser aprovado.'));
         if (row.review_reason && row.review_status !== 'pending') actions.push(node('p', '', 'Motivo: ' + row.review_reason));
       } else {
-        const buy = node('button', 'doke-btn doke-btn--primary', 'Comprar');
-        buy.type = 'button';
-        buy.disabled = true;
-        actions.push(buy, node('p', '', 'A compra pelo site ainda está sendo preparada.'));
+        actions.push(...cartActions(api, viewer, () => ad.selected()));
       }
       ad = root.KontratProductView.build(row, { urls, person: people.data?.[0], actions });
       const { layout, about } = ad;

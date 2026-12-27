@@ -1,0 +1,152 @@
+// Carrinho: entrar no carrinho, mudar quantidade, tirar, endereço; sem conta não mexe em nada.
+const assert = require('node:assert');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const root = path.resolve(__dirname, '..');
+const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png' };
+const page = (file) => fs.readFileSync(path.join(root, file), 'utf8')
+  .replace(/<script[\s\S]*?<\/script>/g, '')
+  .replace(/<section class="doke-document-preloader"[\s\S]*?<\/section>/, '');
+
+// Banco de mentira. As regras de verdade estão em supabase/tests/118.
+function fake({ viewer, items = [], address = null, fail = false }) {
+  const row = (id, extra) => ({ id, seller_id: 'dono', category_id: 'comidas', name: id, description: 'Feito em casa.',
+    city: 'Salvador', state: 'BA', district: null, offers_pickup: true, offers_delivery: true, review_status: 'approved', paused: false,
+    product_media: [], product_variants: [{ id: id + '-v', label: 'Único', price_cents: 1000, stock: 3, sort_order: 0 }], ...extra });
+  const db = { products: [row('Bolo', { discount_percent: 10 }), row('Torta', { paused: true })], user_profiles: [{ user_id: 'dono', username: 'maria' }],
+    cart_items: items.map(([variant_id, quantity]) => ({ variant_id, quantity, user_id: viewer })),
+    delivery_addresses: address ? [{ user_id: viewer, ...address }] : [] };
+  window.log = [];
+  const query = (table) => {
+    const tests = [];
+    let write = null;
+    const q = { select: () => q, order: () => q, limit: () => q,
+      eq: (k, v) => { tests.push((r) => r[k] === v); return q; },
+      in: (k, v) => { tests.push((r) => v.includes(r[k])); return q; },
+      insert: (data) => { write = ['insert', data]; return q; },
+      update: (data) => { write = ['update', data]; return q; },
+      delete: () => { write = ['delete']; return q; },
+      then: (resolve) => {
+        const source = table === 'product_variants' ? db.products.flatMap((p) => p.product_variants.map((v) => Object.assign(v, { product_id: p.id }))) : db[table] || [];
+        const data = source.filter((r) => tests.every((t) => t(r)));
+        if (write) window.log.push([write[0], table, write[1] || null]);
+        if (write && fail) return resolve({ data: null, error: { message: 'fora do ar' } });
+        if (write?.[0] === 'insert') {
+          if (table === 'cart_items' && source.some((r) => r.variant_id === write[1].variant_id)) return resolve({ error: { code: '23505' } });
+          source.push({ quantity: 1, user_id: viewer, ...write[1] });
+        }
+        if (write?.[0] === 'update') data.forEach((r) => Object.assign(r, write[1]));
+        if (write?.[0] === 'delete') data.forEach((r) => source.splice(source.indexOf(r), 1));
+        resolve({ data, error: null });
+      } };
+    return q;
+  };
+  window.DokeSupabase = { getClient: () => ({
+    auth: { getSession: async () => ({ data: { session: viewer ? { user: { id: viewer } } : null } }) },
+    from: query,
+    storage: { from: () => ({ createSignedUrls: async () => ({ data: [] }) }) }
+  }) };
+  window.Doke = { services: { postalCode: { lookup: async () => ({ street: 'Rua das Flores', neighborhood: 'Pituba', city: 'Salvador', state: 'BA' }) } } };
+}
+
+(async () => {
+  const server = http.createServer((request, response) => {
+    const url = request.url.split('?')[0];
+    if (url.endsWith('.html')) { response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return response.end(page(url.slice(1))); }
+    const file = path.join(root, decodeURIComponent(url));
+    if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { response.writeHead(404); return response.end(); }
+    response.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
+    fs.createReadStream(file).pipe(response);
+  });
+  await new Promise((done) => server.listen(0, done));
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  const browser = await chromium.launch();
+  const shots = process.env.SHOTS;
+  const open = async (address, data, width = 1280, pageScript = 'pages/produtos.js') => {
+    const tab = await browser.newPage({ viewport: { width, height: 900 } });
+    await tab.goto(origin + address);
+    await tab.evaluate(fake, data);
+    for (const script of ['components/profile-products.js', 'components/store-card.js', 'components/product-view.js', 'components/cart.js', pageScript]) {
+      await tab.addScriptTag({ url: origin + '/assets/js/' + script });
+    }
+    return tab;
+  };
+  const product = (data) => open('/produto.html?id=Bolo', data, 1280, 'pages/produto.js');
+  const cart = (data, width) => open('/produtos.html?ver=carrinho', data, width);
+  try {
+    let tab = await product({ viewer: 'outro' });
+    await tab.getByRole('button', { name: 'Adicionar ao carrinho' }).click();
+    await tab.getByText('Adicionado ao carrinho.').waitFor();
+    assert.strictEqual(await tab.getByRole('link', { name: 'Ver carrinho' }).getAttribute('href'), 'produtos.html?ver=carrinho');
+    assert.deepStrictEqual(await tab.evaluate(() => window.log), [['insert', 'cart_items', { variant_id: 'Bolo-v' }]]);
+    await tab.getByRole('button', { name: 'Adicionar ao carrinho' }).click();
+    await tab.getByText('já está no carrinho').waitFor();
+    await tab.close();
+    tab = await product({ viewer: 'outro', fail: true });
+    await tab.getByRole('button', { name: 'Adicionar ao carrinho' }).click();
+    await tab.getByText('Não foi possível adicionar').waitFor();
+    await tab.close();
+
+    // Sem conta: o carrinho pede para entrar e nada é gravado.
+    tab = await cart({ viewer: null });
+    await tab.getByText('Entre para ver o seu carrinho').waitFor();
+    assert.deepStrictEqual(await tab.evaluate(() => window.log), []);
+    await tab.close();
+    tab = await cart({ viewer: 'outro' });
+    await tab.getByText('Seu carrinho está vazio').waitFor();
+    await tab.close();
+
+    const address = { recipient: 'Ana Souza', postal_code: '41810000', street: 'Rua A', number: '5', complement: null, district: 'Pituba', city: 'Salvador', state: 'BA' };
+    for (const width of [1280, 390]) {
+      tab = await cart({ viewer: 'outro', address, items: [['Bolo-v', 1], ['Torta-v', 2]] }, width);
+      await tab.locator('.cart__item').first().waitFor();
+      // Pausado não entra no total; o preço já vem com o desconto.
+      assert.match(await tab.locator('.cart__list').textContent(), /Bolo.*9,00.*Produto indisponível/s);
+      assert.match(await tab.locator('.cart__total').textContent(), /9,00/);
+      assert.strictEqual(await tab.getByRole('button', { name: 'Finalizar compra' }).isDisabled(), true);
+      assert.strictEqual(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      if (shots) await tab.screenshot({ path: shots + '/carrinho-' + width + '.png', fullPage: true });
+      await tab.getByRole('button', { name: 'Aumentar' }).click();
+      await tab.waitForFunction(() => /18,00/.test(document.querySelector('.cart__total').textContent));
+      await tab.getByRole('button', { name: 'Aumentar' }).click();
+      await tab.waitForFunction(() => /27,00/.test(document.querySelector('.cart__total').textContent));
+      // O estoque é o teto.
+      assert.strictEqual(await tab.getByRole('button', { name: 'Aumentar' }).isDisabled(), true);
+      await tab.getByRole('button', { name: 'Remover' }).last().click();
+      await tab.waitForFunction(() => document.querySelectorAll('.cart__item').length === 1);
+      await tab.getByRole('button', { name: 'Remover' }).click();
+      await tab.getByText('Seu carrinho está vazio').waitFor();
+      await tab.close();
+    }
+
+    // Primeiro endereço: campo errado avisa, o CEP completa, e grava uma vez.
+    tab = await cart({ viewer: 'outro', items: [['Bolo-v', 1]] }, 390);
+    await tab.getByRole('button', { name: 'Salvar endereço' }).click();
+    await tab.getByText('Confira o campo "Quem recebe".').waitFor();
+    await tab.getByLabel('Quem recebe').fill('Ana Souza');
+    await tab.getByLabel('CEP').fill('41810-000');
+    await tab.waitForFunction(() => document.querySelector('[name="street"]').value === 'Rua das Flores');
+    await tab.getByLabel('Número').fill('10');
+    if (shots) await tab.screenshot({ path: shots + '/carrinho-endereco.png', fullPage: true });
+    await tab.getByRole('button', { name: 'Salvar endereço' }).click();
+    await tab.getByRole('button', { name: 'Alterar', exact: true }).waitFor();
+    assert.deepStrictEqual(await tab.evaluate(() => window.log), [['insert', 'delivery_addresses', { recipient: 'Ana Souza', postal_code: '41810000',
+      street: 'Rua das Flores', number: '10', complement: null, district: 'Pituba', city: 'Salvador', state: 'BA' }]]);
+    await tab.close();
+    // Falha ao salvar: avisa e mantém o que foi digitado.
+    tab = await cart({ viewer: 'outro', address, items: [['Bolo-v', 1]], fail: true });
+    await tab.getByRole('button', { name: 'Alterar', exact: true }).click();
+    await tab.getByLabel('Número').fill('99');
+    await tab.getByRole('button', { name: 'Salvar endereço' }).click();
+    await tab.getByText('Não foi possível salvar o endereço').waitFor();
+    assert.strictEqual(await tab.getByLabel('Número').inputValue(), '99');
+    await tab.close();
+    console.log('Products cart: PASS');
+  } finally {
+    await browser.close();
+    server.close();
+  }
+})().catch((error) => { console.error(error); process.exit(1); });
