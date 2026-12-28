@@ -7,7 +7,7 @@
   /* Padrão do laboratório (labs/ui-system): pílula, alvo de 44px, texto em negrito. */
   --doke-btn-height-sm: var(--k-touch);
   --doke-btn-height-md: var(--k-touch);
-  --doke-btn-height-lg: 52px;
+  --doke-btn-height-lg: var(--k-touch);
   --doke-btn-radius: var(--k-radius-pill);
   --doke-btn-radius-pill: var(--btn-radius-pill);
   --doke-btn-padding-x: var(--btn-padding-x-md);
@@ -64,7 +64,7 @@
 }
 
 :is(.doke-btn, .doke-button):focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 1px solid #888;
   outline-offset: 2px;
 }
 
@@ -75,16 +75,22 @@
   box-shadow: none;
 }
 
+:is(.doke-btn, .doke-button, .doke-icon-btn, .doke-action-button):is([aria-busy="true"], [data-action-state="loading"]) {
+  cursor: progress;
+  transform: none;
+  box-shadow: none;
+}
+
 :is(.doke-btn--primary, .doke-button--primary) {
   background: var(--gradient-button-primary, var(--color-primary));
   border-color: transparent;
   color: var(--color-white);
-  box-shadow: var(--shadow-action-primary);
+  box-shadow: none;
 }
 
 :is(.doke-btn--secondary, .doke-button--secondary) {
-  border: var(--k-line);
-  background: var(--color-white);
+  border: 0;
+  background: var(--color-bg);
   color: var(--color-primary-strong);
   box-shadow: none;
 }
@@ -136,7 +142,7 @@
   background: var(--color-danger-soft);
   border-color: transparent;
   color: var(--color-danger-strong);
-  box-shadow: var(--btn-shadow);
+  box-shadow: none;
 }
 
 :is(.doke-btn--sm, .doke-button--sm) {
@@ -244,7 +250,7 @@
   background: var(--color-secondary-strong, #0f6f64);
   border-color: transparent;
   color: var(--color-white, #fff);
-  box-shadow: var(--shadow-action-primary);
+  box-shadow: none;
 }
 
 :is(.doke-btn--link, .doke-button--link) {
