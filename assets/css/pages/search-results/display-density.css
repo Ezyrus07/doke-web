@@ -79,9 +79,10 @@ body.search-results-body .results-layout[data-results-mode="workers"] .results-g
     grid-template-columns: repeat(auto-fill, minmax(var(--results-index-worker-card-column), var(--results-index-worker-card-column)));
   }
 
+  /* Usuários usa o mesmo tamanho de cartão do início: quantos cabem depende da largura da grade. */
   body.search-results-body .results-layout[data-results-mode="users"] .results-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(172px, 1fr));
     gap: var(--results-index-card-gap);
     justify-content: stretch;
     align-items: start;
@@ -90,15 +91,6 @@ body.search-results-body .results-layout[data-results-mode="workers"] .results-g
   body.search-results-body .results-layout[data-results-mode="users"] .results-grid > .professional-showcase-card {
     inline-size: 100%;
     max-inline-size: none;
-  }
-
-  body.search-results-body .results-layout.is-filters-collapsed[data-results-mode="users"] .results-grid {
-    grid-template-columns: repeat(auto-fill, minmax(var(--results-index-professional-card-column), var(--results-index-professional-card-column)));
-    justify-content: start;
-  }
-
-  body.search-results-body .results-layout.is-filters-collapsed[data-results-mode="users"] .results-grid > .professional-showcase-card {
-    max-inline-size: var(--results-index-professional-card-column);
   }
 }
 

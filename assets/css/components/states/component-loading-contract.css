@@ -523,9 +523,13 @@ html .doke-page-hydration-skeleton[hidden] {
    The hard-load skeleton reserves every remote section that becomes visible
    after hydration: featured services, workers, publications, more services and
    highlighted professionals. Static search and categories remain interactive. */
-:where(.doke-page-hydration-skeleton--home) .doke-page-hydration-skeleton__home-grid--publications,
-:where(.doke-page-hydration-skeleton--home) .doke-page-hydration-skeleton__home-grid--professionals {
+:where(.doke-page-hydration-skeleton--home) .doke-page-hydration-skeleton__home-grid--publications {
   grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* Cinco perfis, como a seção carregada no computador. */
+:where(.doke-page-hydration-skeleton--home) .doke-page-hydration-skeleton__home-grid--professionals {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
 :where(.doke-page-hydration-skeleton--home) .doke-page-hydration-skeleton__home-publication-card,
@@ -566,8 +570,8 @@ html .doke-page-hydration-skeleton[hidden] {
 :where(.doke-page-hydration-skeleton--home) .doke-page-hydration-skeleton__home-professional-card {
   place-items: center;
   gap: 12px;
-  min-block-size: 276px;
-  padding: 22px 18px 18px;
+  min-block-size: 232px;
+  padding: 16px 14px 14px;
 }
 
 :where(.doke-page-hydration-skeleton--home) .doke-page-hydration-skeleton__home-professional-avatar {
