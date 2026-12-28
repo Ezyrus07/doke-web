@@ -55,7 +55,6 @@
       count.textContent = String(waiting);
       count.hidden = !waiting;
     };
-    list.replaceChildren(root.KontratProductOrders.skeleton());
     try {
       await root.KontratProductOrders.render(list, api, { sales, changed });
     } catch (error) {

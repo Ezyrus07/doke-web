@@ -165,6 +165,16 @@ function fake({ viewer, fail = false, empty = false }) {
       assert.strictEqual(await done.getByRole('link', { name: 'Comprar novamente' }).getAttribute('href'), 'produto.html?id=p-o1');
       await tab.close();
     }
+    // Enquanto os pedidos não chegam, o esqueleto ocupa o lugar deles.
+    {
+      const tab = await open({ viewer: 'ana' }, 390);
+      await tab.evaluate(() => {
+        window.api.auth.getSession = () => new Promise(() => {});
+        window.KontratProductOrders.render(document.querySelector('#box'), window.api);
+      });
+      assert.strictEqual(await tab.locator('#box .orders-skeleton .orders-product__card').count(), 2);
+      await tab.close();
+    }
     // Reembolso: quem comprou escreve o motivo; quem vende vê, recusa com motivo ou reembolsa.
     {
       const tab = await open({ viewer: 'ana' }, 390);
@@ -241,7 +251,7 @@ function fake({ viewer, fail = false, empty = false }) {
       const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
       await page.goto(origin + '/');
       await page.evaluate((isAdmin) => {
-        document.body.innerHTML = '<div data-admin-product-cases></div>';
+        document.body.innerHTML = '<strong data-admin-stat="disputes">2</strong><div data-admin-kind hidden><button data-admin-kind-tab="services">Serviços<strong data-admin-stat="dispute-services">2</strong></button><button data-admin-kind-tab="products">Produtos<strong data-admin-stat="product-cases" hidden></strong></button></div><div data-admin-disputes>serviço</div><div data-admin-product-cases hidden></div>';
         window.log = [];
         let open = true;
         window.DokeDialog = { confirm: async () => true, alert: () => window.log.push('alerta') };
@@ -259,7 +269,13 @@ function fake({ viewer, fail = false, empty = false }) {
       if (!allowed) {
         await page.waitForTimeout(300);
         assert.strictEqual(await box.innerHTML(), '');
+        assert.strictEqual(await page.locator('[data-admin-kind]').isHidden(), true);
       } else {
+        // Um tipo por vez, cada um com o seu número; a aba soma os dois.
+        await page.locator('[data-admin-kind-tab="products"]').click();
+        assert.strictEqual(await page.locator('[data-admin-disputes]').isHidden(), true);
+        assert.strictEqual(await page.locator('[data-admin-stat="product-cases"]').textContent(), '1');
+        assert.strictEqual(await page.locator('[data-admin-stat="disputes"]').textContent(), '3');
         await page.getByRole('button', { name: 'Contatar vendedor' }).click();
         await page.waitForFunction(() => window.log.length === 2);
         await page.getByRole('button', { name: 'Manter recusa' }).click();

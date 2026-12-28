@@ -999,7 +999,9 @@
     var held = transactions.filter(function (transaction) { return transaction.status === 'held'; }).length;
     var blocked = transactions.filter(isBlockedTransaction).length;
     var withdraws = transactions.filter(function (transaction) { return transaction.type === 'withdraw' && transaction.status === 'processing'; }).length;
-    setStat('disputes', activeDisputes);
+    // A aba conta serviços e produtos; cada botão de dentro conta o seu.
+    setStat('dispute-services', activeDisputes);
+    setStat('disputes', activeDisputes + document.querySelectorAll('[data-admin-product-cases] article').length);
     setStat('held', held);
     setStat('blocked', blocked);
     setStat('withdraws', withdraws);

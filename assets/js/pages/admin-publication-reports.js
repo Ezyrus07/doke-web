@@ -98,6 +98,26 @@
     }
   }
 
+  function count(name, value) {
+    const badge = document.querySelector('[data-admin-stat="' + name + '"]');
+    if (!badge) return;
+    badge.textContent = String(value);
+    badge.hidden = !value;
+  }
+
+  // Contestações de serviço e de produto: um tipo por vez.
+  document.addEventListener('click', (event) => {
+    const picked = event.target.closest('[data-admin-kind-tab]')?.dataset.adminKindTab;
+    if (!picked) return;
+    document.querySelectorAll('[data-admin-kind-tab]').forEach((tab) => {
+      const active = tab.dataset.adminKindTab === picked;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-pressed', String(active));
+    });
+    document.querySelector('[data-admin-disputes]').hidden = picked !== 'services';
+    document.querySelector('[data-admin-product-cases]').hidden = picked !== 'products';
+  });
+
   // Problema de produto sem acordo: aparece em Contestações, só para administrador.
   async function renderProductCases() {
     const list = document.querySelector('[data-admin-product-cases]');
@@ -107,7 +127,14 @@
       const { data, error } = await client.rpc('list_product_refund_cases');
       if (error?.code === '42501') return list.replaceChildren();
       if (error) throw error;
-      list.replaceChildren(...(data.length ? [node('h3', 'admin-list-item__title', 'Pedidos de produtos'), ...data.map((item) => productCaseCard(client, item))] : []));
+      list.replaceChildren(...data.map((item) => productCaseCard(client, item)));
+      if (!data.length) empty(list, 'Nenhum problema de produto para decidir.');
+      const bar = document.querySelector('[data-admin-kind]');
+      if (!bar) return;
+      bar.hidden = false;
+      const services = Number(document.querySelector('[data-admin-stat="dispute-services"]')?.textContent) || 0;
+      count('product-cases', data.length);
+      count('disputes', services + data.length);
     } catch {
       empty(list, 'Não foi possível carregar os problemas de produtos.');
     }

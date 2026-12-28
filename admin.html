@@ -154,8 +154,12 @@
                         <h2 class="admin-panel__title" id="admin-disputes-title">Contestações</h2>
                       </div>
                     </div>
+                    <div class="admin-view-tabs" role="group" aria-label="Tipo de contestação" data-admin-kind hidden>
+                      <button class="doke-btn doke-filter-chip is-active" type="button" data-admin-kind-tab="services" aria-pressed="true"><span>Serviços</span><strong class="admin-panel__count" data-admin-stat="dispute-services" hidden>0</strong></button>
+                      <button class="doke-btn doke-filter-chip" type="button" data-admin-kind-tab="products" aria-pressed="false"><span>Produtos</span><strong class="admin-panel__count" data-admin-stat="product-cases" hidden>0</strong></button>
+                    </div>
                     <div class="admin-list" data-admin-disputes></div>
-                    <div class="admin-list" data-admin-product-cases></div>
+                    <div class="admin-list" data-admin-product-cases hidden></div>
                   </section>
 
                   <section class="admin-panel" aria-labelledby="admin-payments-title" data-admin-list="payments">
@@ -335,7 +339,7 @@
   <script defer src="assets/js/services/auth-service.js?v=20261228-inicio-v1"></script>
   <script defer src="assets/js/core/page-bootstrap.js?v=20261228-inicio-v1"></script>
   <script defer src="assets/js/services/admin-access-service.js?v=20260714-admin-lifecycle-v1"></script>
-  <script defer src="assets/js/core/app.js?v=20261229-mensagens-v5"></script>
+  <script defer src="assets/js/core/app.js?v=20261229-admin-tipos-v1"></script>
   <script defer src="assets/js/components/operational-event-toast.js?v=20261229-aviso-venda-v1"></script>
   <script defer src="assets/js/core/stable-shell-router.js?v=20261229-vendas-v2"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
@@ -360,7 +364,7 @@
   <script defer src="assets/js/ui/admin-view-tabs.js?v=20261219-abas-v1"></script>
   <script defer src="assets/js/ui/system-dialog.js?v=20261225-entrar-v3"></script>
   <script src="assets/js/components/chat-dialog.js?v=20261229-mensagens-v3" defer></script>
-  <script defer src="assets/js/pages/admin-publication-reports.js?v=20261229-conversa-v3"></script>
+  <script defer src="assets/js/pages/admin-publication-reports.js?v=20261229-admin-tipos-v1"></script>
   <script defer src="assets/js/pages/admin-search-demand.js?v=20261225-procuras-v1"></script>
   <script src="assets/js/components/support-tickets.js?v=20261222-atendimento-v2" defer></script>
   <script src="assets/js/pages/admin-support-tickets.js?v=20261219-aviso-v1" defer></script>
@@ -373,7 +377,7 @@
   <script src="assets/js/components/product-view.js?v=20261229-pagar-v2" defer></script>
   <script src="assets/js/pages/admin-products.js?v=20261229-admin-linha-v1" defer></script>
   <script defer src="assets/js/components/review-dialog.js?v=20261229-conversa-v3"></script>
-  <script defer src="assets/js/pages/admin.js?v=20261223-avaliacao-v1"></script>
+  <script defer src="assets/js/pages/admin.js?v=20261229-admin-tipos-v1"></script>
   <script defer src="assets/js/ui/responsive-interaction-guard.js?v=20261228-inicio-v1"></script>
   <script defer src="assets/js/ui/mobile-drawer-standard.js?v=20261229-separado-v1"></script>
   <script defer src="assets/js/ui/mobile-interaction-standard.js?v=20260428-v1"></script>

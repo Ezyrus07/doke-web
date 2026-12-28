@@ -340,6 +340,7 @@
 
   // `sales` escolhe o lado: o que vendi ou o que comprei. `changed` recebe quantos há nele.
   async function render(container, api, { sales = false, changed = () => {} } = {}) {
+    container.replaceChildren(skeleton());
     const viewer = (await api.auth.getSession()).data?.session?.user?.id;
     if (!viewer) { container.replaceChildren(); changed(0); return; }
     async function refresh() {
