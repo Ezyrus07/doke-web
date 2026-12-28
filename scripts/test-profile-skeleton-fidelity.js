@@ -83,6 +83,10 @@ const profiles = [
     await page.waitForTimeout(1500);
     const boxes = [];
     for (const selector of selectors) boxes.push(await page.locator(selector + ':visible').first().boundingBox());
+    // Os números do perfil são texto solto, sem caixa atrás.
+    const boxed = await page.locator('.profile-reputation__item:visible, .profile-skel-geom-profile-reputation__item:visible')
+      .evaluateAll((nodes) => nodes.filter((node) => getComputedStyle(node).backgroundColor !== 'rgba(0, 0, 0, 0)').length);
+    if (boxed) failures.push(`${url.split('?')[0]} ${size[0]}: ${boxed} número(s) do perfil com caixa atrás`);
     await context.close();
     return boxes;
   };
