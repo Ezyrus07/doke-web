@@ -78,7 +78,7 @@ begin
   perform public.pay_product_order_test(v_order, 2400, 'pix');
   perform public.confirm_product_received(v_order);
   perform public.rate_product(v_order, v_product, 1, 'Texto a denunciar', '{}');
-  select id into v_review from public.product_reviews where order_id = v_order;
+  select id into v_review from public.product_reviews where product_id = v_product and reviewer_id = v_buyer;
   perform public.request_product_refund(v_order, 'Veio quebrado');
   begin
     perform public.report_product_review(v_review, 'É a minha');
