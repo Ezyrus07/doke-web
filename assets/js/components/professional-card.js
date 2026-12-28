@@ -27,6 +27,7 @@
       avatar.textContent = String(person.display_name || name).charAt(0).toUpperCase();
     }
     article.querySelector('.professional-showcase-card__avatar-wrap').append(avatar);
+    root.KontratTrustLine?.frame(avatar, person.user_id);
     article.querySelector('h3').textContent = name;
     article.querySelector('.professional-showcase-card__summary').textContent = '';
     article.querySelector('.professional-showcase-card__role').textContent = [person.city, person.state].filter(Boolean).join(', ');

@@ -73,5 +73,34 @@
     else if (photo) delete photo.dataset.reputation;
   }
 
-  root.KontratTrustLine = Object.freeze({ show, load, describe, level });
+  // Fotos de uma lista (cartões): junta os pedidos do mesmo instante numa leitura só.
+  let waiting = [];
+  function frame(photo, userId) {
+    if (!waiting.length) root.setTimeout(paint, 0);
+    waiting.push({ photo, id: String(userId || '') });
+  }
+
+  async function paint() {
+    const batch = waiting;
+    waiting = [];
+    const client = root.DokeSupabase?.getClient?.();
+    if (!client) return;
+    const { data, error } = await client.from('public_professional_profile_projection')
+      .select('user_id, reviews_count, average_rating')
+      .in('user_id', batch.map((item) => item.id));
+    if (error) return console.warn('[KontratTrustLine]', error);
+    const rows = new Map(data.map((row) => [row.user_id, row]));
+    batch.forEach(({ photo, id }) => {
+      const on = rows.has(id) ? level(rows.get(id)) : 0;
+      if (!on) return;
+      // O nível também vai em texto, para quem não vê a cor.
+      const name = `Reputação: ${LEVELS[on - 1]}`;
+      photo.dataset.reputation = String(on);
+      photo.title = name;
+      if (photo.tagName === 'IMG') photo.alt = name;
+      else { photo.setAttribute('role', 'img'); photo.setAttribute('aria-label', name); }
+    });
+  }
+
+  root.KontratTrustLine = Object.freeze({ show, load, frame, describe, level });
 })(window);

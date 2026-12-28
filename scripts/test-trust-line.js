@@ -42,6 +42,22 @@ const row = { verification_status: 'verified', completed_orders_count: 12, revie
   const retry = node(); await show(retry, id.replace(/^a/, 'b'), ['jobs']);
   assert.match(retry.textContent, /12 serviços concluídos/, 'depois de uma falha, lê de novo');
 
+  const reads = [];
+  window.setTimeout = setTimeout;
+  window.DokeSupabase = { getClient: () => ({ from: () => ({ select: () => ({ in: async (column, ids) => {
+    reads.push(ids);
+    return { data: [{ user_id: 'um', reviews_count: 4, average_rating: 4.8 }, { user_id: 'dois', reviews_count: 1, average_rating: 1 }], error: null };
+  } }) }) }) };
+  const face = () => ({ dataset: {}, tagName: 'IMG', alt: '' });
+  const [first, second, third] = [face(), face(), face()];
+  window.KontratTrustLine.frame(first, 'um');
+  window.KontratTrustLine.frame(second, 'dois');
+  window.KontratTrustLine.frame(third, 'três');
+  await new Promise((done) => setTimeout(done, 5));
+  assert.equal(JSON.stringify(reads), '[["um","dois","três"]]', 'uma leitura para todos os cartões');
+  assert.deepEqual([first.dataset.reputation, first.alt], ['5', 'Reputação: Ótima']);
+  assert.deepEqual([second.dataset.reputation, third.dataset.reputation], [undefined, undefined], 'poucas avaliações ou sem linha: borda branca');
+
   for (const file of ['perfil.html', 'detalhe-anuncio.html']) {
     const html = fs.readFileSync(path.join(root, file), 'utf8');
     assert.match(html, /data-trust-line/, file);
