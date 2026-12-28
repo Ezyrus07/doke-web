@@ -128,16 +128,11 @@
       : `<p class="doke-chat-dialog__empty">${escapeHtml(emptyText)}</p>`
   });
 
-  // Conversa curta: as mensagens ({ text, mine, author }) e, com confirmText, um campo para responder.
-  const thread = ({ title, messages, emptyText = 'Nenhuma mensagem ainda.', confirmText = '', submit = null }) => open({
+  // Conversa só para leitura: as mensagens ({ text, author }).
+  const thread = ({ title, messages, emptyText = 'Nenhuma mensagem ainda.' }) => open({
     title,
-    confirmText,
     cancelText: 'Fechar',
-    submit,
-    bodyHtml: `<div class="doke-chat-dialog__thread">${messages.length ? messages.map((item) => `<p class="doke-chat-dialog__bubble${item.mine ? ' is-mine' : ''}">${item.mine || !item.author ? '' : `<strong>@${escapeHtml(item.author)}</strong> `}${escapeHtml(item.text)}</p>`).join('') : `<p class="doke-chat-dialog__empty">${escapeHtml(emptyText)}</p>`}</div>`
-      + (confirmText ? '<textarea class="doke-chat-dialog__text" rows="2" maxlength="1000" aria-label="Mensagem" placeholder="Escreva a mensagem"></textarea>' : ''),
-    collect: (dialog) => dialog.querySelector('textarea')?.value.trim(),
-    onMount: (dialog) => { const list = dialog.querySelector('.doke-chat-dialog__thread'); list.scrollTop = list.scrollHeight; }
+    bodyHtml: `<div class="doke-chat-dialog__thread">${messages.length ? messages.map((item) => `<p class="doke-chat-dialog__bubble">${item.author ? `<strong>@${escapeHtml(item.author)}</strong> ` : ''}${escapeHtml(item.text)}</p>`).join('') : `<p class="doke-chat-dialog__empty">${escapeHtml(emptyText)}</p>`}</div>`
   });
 
   // Pergunta de confirmação: resolve true ao confirmar e null ao cancelar.

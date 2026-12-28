@@ -2418,6 +2418,44 @@
       return status === 'pending' || status === 'quoted' ? 'wait' : 'info';
     };
 
+    // Conversa de um pedido de produto: o cartão mostra o produto. null = carregando ou não é de produto.
+    const productOrders = new Map();
+    const getProductOrder = (id) => {
+      if (productOrders.has(id)) return productOrders.get(id);
+      const api = window.DokeSupabase?.getClient();
+      if (!api || !window.KontratProductOrders) return null;
+      productOrders.set(id, null);
+      window.KontratProductOrders.forConversation(api, id).then((found) => {
+        productOrders.set(id, found);
+        if (found && activeId === id) renderThread(id, { scrollTo: "preserve" });
+      }).catch((error) => { productOrders.delete(id); console.warn("[DokeMessages:productOrder]", error); });
+      return null;
+    };
+
+    const renderProductOrderContext = (product) => `
+      <section class="messages-order-card messages-order-card--inline doke-card doke-order-card" data-domain-card="order" data-messages-product-context aria-label="Produto desta conversa">
+        <details class="messages-order-card__details" data-messages-order-details open>
+          <summary class="messages-order-card__head doke-order-card__meta">
+            <span class="messages-order-card__summary">
+              <span class="messages-order-card__summary-title doke-order-card__title">${escapeHtml(product.name)}</span>
+              <strong class="doke-badge doke-order-card__status">${escapeHtml(product.status)}</strong>
+            </span>
+            <span class="messages-order-card__more">Ver pedido</span>
+          </summary>
+          <div class="messages-order-card__body doke-order-card__body">
+            ${product.cover ? `<div class="messages-order-card__media"><img src="${escapeHtml(product.cover)}" alt="" loading="lazy" decoding="async"></div>` : ``}
+            <dl class="messages-order-card__facts">
+              <div><dt>Total</dt><dd>${escapeHtml(product.total)}</dd></div>
+              <div><dt>Quantidade</dt><dd>${product.quantity}</dd></div>
+              <div class="messages-order-card__fact-wide"><dt>Problema</dt><dd>${escapeHtml(product.problem)}</dd></div>
+            </dl>
+            <div class="messages-order-card__actions doke-order-card__actions">
+              <a class="messages-order-card__button doke-btn doke-btn--ghost" href="${escapeHtml(product.href)}">Abrir pedido</a>
+            </div>
+          </div>
+        </details>
+      </section>`;
+
     const renderLinkedOrderContext = (conversation, hasCurrentCard = false) => {
       const order = conversation?.order || {};
       const professionalView = isProfessionalConversationView(conversation);
@@ -3782,10 +3820,11 @@
         else delete node.dataset.profileUrl;
       });
       // O serviço diz de qual pedido é a conversa antes de pagar ou aprovar.
-      if (threadLastSeen) threadLastSeen.textContent = getConversationServiceLabel(conversation) || conversation.lastSeen;
+      const hasOrderContext = conversation.group === "orders" || Boolean(conversation.orderId || conversation.order?.id);
+      const productOrder = hasOrderContext ? null : getProductOrder(id);
+      if (threadLastSeen) threadLastSeen.textContent = getConversationServiceLabel(conversation) || productOrder?.name || conversation.lastSeen;
       syncChargeActionVisibility(conversation);
       syncComposerLock(conversation);
-      const hasOrderContext = conversation.group === "orders" || Boolean(conversation.orderId || conversation.order?.id);
       const reviewOrderId = String(conversation.order?.id || conversation.orderId || "");
       if (reviewOrderId && !isProfessionalConversationView(conversation) && window.DokeReview &&
           conversation.messages.some((message) => isInstitutionalDecision(message) || isLegacyDisputeDecision(message))
@@ -3797,10 +3836,10 @@
         }).catch((error) => console.warn("[DokeMessages:administrativeReview]", error));
       }
       if (threadEmpty) {
-        threadEmpty.hidden = hasOrderContext || conversation.messages.length !== 0;
+        threadEmpty.hidden = hasOrderContext || Boolean(productOrder) || conversation.messages.length !== 0;
         if (!threadEmpty.hidden) setThreadEmptyCopy("Nenhuma mensagem", "Envie a primeira mensagem.");
       }
-      if (threadBody) threadBody.hidden = !hasOrderContext && conversation.messages.length === 0;
+      if (threadBody) threadBody.hidden = !hasOrderContext && !productOrder && conversation.messages.length === 0;
       const activeInitials = getConversationInitials(conversation.name);
       conversation.messages.forEach(ensureMessageAdvancedState);
       const renderedMessages = conversation.messages.map((message, index, messages) => ({
@@ -3865,7 +3904,7 @@
       // Lido pelos avisos da tela: não se avisa sobre a conversa que já está aberta.
       threadBody.dataset.openConversation = String(id || '');
       threadBody.dataset.openOrder = String(conversation.order?.id || conversation.orderId || '');
-      threadBody.innerHTML = (hasOrderContext ? renderLinkedOrderContext(conversation, Boolean(currentMessage)) : "") + (lockMessage && !currentMessage ? `
+      threadBody.innerHTML = (hasOrderContext ? renderLinkedOrderContext(conversation, Boolean(currentMessage)) : productOrder ? renderProductOrderContext(productOrder) : "") + (lockMessage && !currentMessage ? `
         <section class="messages-thread-lock${isOrderDeclined(conversation) ? " messages-thread-lock--declined" : ""}" data-messages-thread-lock aria-live="polite">
           <strong>${escapeHtml(lockTitle)}</strong>
           <p>${escapeHtml(lockMessage)}</p>

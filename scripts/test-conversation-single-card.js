@@ -37,6 +37,9 @@ const PHASES = {
   aprovado: { status: 'completed', messages: [hello, proposal, thanks, done], payments: [pay('released')], completions: [completion('approved')] }
 };
 
+// Conversas sem pedido de serviço: a de um pedido de produto mostra o produto; a comum, nenhum cartão.
+const DIRECT = { produto: { product: true, messages: [hello] }, direta: { product: false, messages: [hello] } };
+
 const fake = ({ me, tables }) => {
   localStorage.setItem('doke.auth.session.v1', JSON.stringify({ user: { id: me.id, name: me.name, role: me.role }, token: 'x', expiresAt: Date.now() + 9e9 }));
   const user = { id: me.id, email: 'x@exemplo.test', app_metadata: { role: me.role }, user_metadata: { name: me.name }, created_at: '2026-01-01' };
@@ -77,7 +80,7 @@ const fake = ({ me, tables }) => {
   const only = process.env.ONLY;
   const results = {};
   const open = async (phase, role) => {
-    const data = PHASES[phase];
+    const data = PHASES[phase] || DIRECT[phase];
     const client = role === 'client';
     const order = { id: ORDER, external_id: ORDER, client_id: CLIENT, professional_id: PRO, title: 'Pintura de residências', description: 'Pintar a sala.', status: data.status, city: 'Salvador', state: 'BA', created_at: at(0), updated_at: at(1), metadata: { clientName: 'Ana', professionalName: 'Carlos' } };
     const budget = { id: id(9), order_id: ORDER, professional_id: PRO, amount_cents: 26000, currency: 'BRL', status: data.status === 'quoted' ? 'sent' : 'accepted', created_at: at(10) };
@@ -87,6 +90,13 @@ const fake = ({ me, tables }) => {
       user_profiles: [{ user_id: CLIENT, username: 'ana' }, { user_id: PRO, username: 'carlos' }],
       users: [{ id: client ? CLIENT : PRO, name: client ? 'Ana' : 'Carlos', role, status: 'active', account_status: 'active' }]
     };
+    if (DIRECT[phase]) {
+      tables.orders = [];
+      tables.budgets = [];
+      tables.conversations = [{ id: CONV, client_id: CLIENT, professional_id: PRO, order_id: null, status: 'active', metadata: {}, created_at: at(0), last_message_at: at(40) }];
+      tables.product_orders = data.product ? [{ id: ORDER, conversation_id: CONV, buyer_id: CLIENT, seller_id: PRO, status: 'paid', items_cents: 1800, shipping_cents: 500, refund_reason: 'Chegou quebrado ou estragado.' }] : [];
+      tables.product_order_items = [{ order_id: ORDER, product_id: null, name: 'Bolo de pote', quantity: 2, line: 1 }];
+    }
     const context = await browser.newContext({ viewport: { width: Number(process.env.WIDTH) || 390, height: 844 }, hasTouch: true, isMobile: !process.env.WIDTH, timezoneId: 'America/Sao_Paulo', locale: 'pt-BR' });
     await context.route('**/*', (route) => route.request().url().startsWith(base) ? route.continue() : route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
     await context.addInitScript(fake, { me: { id: client ? CLIENT : PRO, name: client ? 'Ana' : 'Carlos', role }, tables });
@@ -119,6 +129,11 @@ const fake = ({ me, tables }) => {
     if (phase === 'respondido') results[`${phase}/${role}`].dialog = await look('[data-messages-open-order-detail]', '[data-messages-order-detail-layer]');
     if (phase === 'devolvido' && client) results[`${phase}/${role}`].dialog = await look('[data-message-receipt]', '[data-message-receipt-modal]');
     results[`${phase}/${role}`].errors = errors;
+    if (DIRECT[phase]) Object.assign(results[`${phase}/${role}`], {
+      product: await page.locator('[data-messages-product-context]').allInnerTexts(),
+      serviceCard: await page.locator('[data-messages-order-context]').count(),
+      canWrite: await page.locator('[data-messages-composer] textarea, [data-messages-composer] input[type="text"], .messages-composer textarea, .messages-composer input[type="text"]').first().isEnabled()
+    });
     await context.close();
   };
   try {
@@ -158,6 +173,19 @@ const fake = ({ me, tables }) => {
     assert.deepEqual(results['devolvido/client'].lines.map((line) => line.replace(/, \d\d:\d\d$/, '').replace(/\s/g, ' ')), [
       'Proposta de R$ 260,00 paga', 'O profissional terminou o serviço', 'Você relatou um problema', 'O profissional respondeu', 'A Kontrat decidiu: cliente reembolsado'
     ]);
+    for (const [phase, role] of [['produto', 'client'], ['produto', 'professional'], ['direta', 'client']]) await open(phase, role);
+    for (const name of ['produto/client', 'produto/professional']) {
+      assert.equal(results[name].product.length, 1, `${name}: cartão do produto`);
+      assert.match(results[name].product[0].replace(/\s+/g, ' '), /Bolo de pote.*Problema informado.*R\$ 23,00.*Chegou quebrado/);
+      assert.equal(results[name].serviceCard, 0, `${name}: sem cartão de serviço`);
+    }
+    assert.deepEqual(results['direta/client'].product, [], 'sem pedido visível, sem cartão');
+    assert.equal(results['direta/client'].serviceCard, 0);
+    for (const name of ['produto/client', 'produto/professional', 'direta/client']) {
+      assert.equal(results[name].canWrite, true, `${name}: dá para escrever`);
+      assert.equal(results[name].overflow, false, `${name}: nada passa da largura`);
+      assert.deepEqual(results[name].errors, [], `${name}: sem erro na página`);
+    }
     console.log('PASS um cartão por pedido em', Object.keys(results).length, 'situações');
   } finally {
     await browser.close();

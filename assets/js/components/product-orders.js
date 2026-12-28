@@ -165,20 +165,10 @@
       box.append(link);
     }
     const talk = button('tonal doke-btn--sm', 'Conversar', async () => {
-      // Depois de enviar, a conversa reabre com a mensagem nova.
-      for (let sent = true; sent;) {
-        const result = await api.rpc('list_product_order_messages', { p_order_id: order.id });
-        if (result.error) { console.warn('[KontratOrders:chat]', result.error); box.append(node('p', 'orders-product__error', 'Não foi possível abrir a conversa.')); return; }
-        sent = await root.DokeChatDialog.thread({
-          title: 'Conversa sobre o pedido', confirmText: order.status === 'paid' ? 'Enviar' : '',
-          messages: result.data.map((row) => ({ text: row.body, mine: row.mine, author: row.author_username })),
-          submit: async (text) => {
-            const answer = await api.rpc('send_product_order_message', { p_order_id: order.id, p_body: text });
-            if (answer.error) throw answer.error;
-            return true;
-          }
-        });
-      }
+      const { data, error } = await api.rpc('open_product_order_conversation', { p_order_id: order.id });
+      if (error) { console.warn('[KontratOrders:chat]', error); box.append(node('p', 'orders-product__error', 'Não foi possível abrir a conversa.')); return; }
+      // Carregamento completo: a lista de Mensagens precisa vir já com a conversa nova.
+      root.location.assign('mensagens.html?conversation=' + encodeURIComponent(data));
     });
     box.append(talk);
   }
@@ -386,5 +376,22 @@
     return link;
   }
 
-  root.KontratProductOrders = Object.freeze({ render, latest, skeleton });
+  // O pedido de produto de uma conversa de Mensagens; só quem participa dele recebe algo.
+  async function forConversation(api, conversationId) {
+    const [order] = rows(await api.from('product_orders').select('*').eq('conversation_id', conversationId).limit(1));
+    if (!order) return null;
+    const items = rows(await api.from('product_order_items').select('*').eq('order_id', order.id).order('line'));
+    const covers = await photos(api, items);
+    const viewer = (await api.auth.getSession()).data?.session?.user?.id;
+    return {
+      name: items.map((item) => item.name).join(', '),
+      quantity: items.reduce((total, item) => total + item.quantity, 0),
+      total: money(order.items_cents + (order.shipping_cents || 0)),
+      problem: order.refund_reason || '', status: order.status === 'paid' ? 'Problema informado' : 'Pedido encerrado',
+      cover: covers.get(items[0]?.product_id) || '',
+      href: order.buyer_id === viewer ? 'produtos.html?ver=pedidos' : 'pedidos.html?aba=vendas&tipo=produtos'
+    };
+  }
+
+  root.KontratProductOrders = Object.freeze({ render, latest, skeleton, forConversation });
 })(window);

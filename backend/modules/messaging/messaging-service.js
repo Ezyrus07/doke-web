@@ -451,8 +451,8 @@ async function verifyMessageAttachments(supabase, conversation, actor, rawAttach
 function assertConversationAccess(conversation, actor) {
   const safeActor = requireActor(actor);
   if (isInternal(safeActor)) return true;
-  if (safeActor.role === 'client' && conversation.client_id === safeActor.id) return true;
-  if (safeActor.role === 'professional' && conversation.professional_id === safeActor.id) return true;
+  // Quem participa fala, seja qual for o tipo da conta: profissional também compra.
+  if (conversation.client_id === safeActor.id || conversation.professional_id === safeActor.id) return true;
   throw forbidden('Conversation is outside the current user scope.');
 }
 

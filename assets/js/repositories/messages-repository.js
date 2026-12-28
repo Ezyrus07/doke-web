@@ -193,7 +193,8 @@
       clientInitials: raw.clientInitials || order.clientInitials || order.customerInitials || getInitials(raw.clientName || order.clientName || 'Cliente Kontrat'),
       avatar: peerInitials,
       peerInitials: peerInitials,
-      group: raw.group || 'orders',
+      // Sem pedido de serviço não há aceite a esperar: é uma conversa direta.
+      group: raw.group || (raw.orderId || order.id ? 'orders' : 'contacts'),
       unread: Number(raw.unread || raw.unreadCount || 0),
       unreadCount: Number(raw.unreadCount || raw.unread || 0),
       archived: raw.archived === true,

@@ -1,7 +1,7 @@
 -- Foto do problema e conversa do pedido: quem envia, quem vê, quando a equipe entra. Termina em rollback.
 begin;
 do $$
-declare v_seller uuid; v_buyer uuid; v_staff uuid; v_product uuid; v_variant uuid; v_order uuid; v_photo uuid := gen_random_uuid(); v_name text; n int;
+declare v_seller uuid; v_buyer uuid; v_staff uuid; v_product uuid; v_variant uuid; v_order uuid; v_photo uuid := gen_random_uuid(); v_name text; v_chat uuid; n int;
 begin
   select u.id into v_seller from public.users u join public.professional_profiles pp on pp.user_id = u.id
    where u.status = 'active' and pp.setup_status = 'active' and u.role <> 'admin' limit 1;
@@ -31,7 +31,7 @@ begin
   perform public.pay_product_order_test(v_order, 3300, 'pix');
   v_name := v_buyer::text || '/' || v_photo::text;
   begin
-    perform public.send_product_order_message(v_order, 'Oi');
+    perform public.open_product_order_conversation(v_order);
     raise exception 'conversou sem problema informado';
   exception when raise_exception then if sqlerrm <> 'DOKE_CHAT_NOT_AVAILABLE' then raise; end if; end;
   begin
@@ -40,7 +40,8 @@ begin
   exception when invalid_parameter_value then null; end;
   insert into storage.objects (bucket_id, name) values ('product-problem-media', v_name);
   perform public.request_product_refund(v_order, 'Chegou quebrado', v_photo);
-  perform public.send_product_order_message(v_order, 'A tampa veio aberta');
+  v_chat := public.open_product_order_conversation(v_order);
+  insert into public.messages (conversation_id, sender_id, body) values (v_chat, v_buyer, 'A tampa veio aberta');
 
   perform set_config('request.jwt.claims', json_build_object('sub', v_seller, 'role', 'authenticated')::text, true);
   select count(*) into n from storage.objects where bucket_id = 'product-problem-media' and name = v_name;
@@ -49,16 +50,11 @@ begin
     insert into storage.objects (bucket_id, name) values ('product-problem-media', v_buyer::text || '/' || gen_random_uuid());
     raise exception 'quem vende enviou na pasta de outro';
   exception when insufficient_privilege then null; end;
+  if public.open_product_order_conversation(v_order) <> v_chat then raise exception 'abriu outra conversa'; end if;
+  insert into public.messages (conversation_id, sender_id, body) values (v_chat, v_seller, 'Pode mandar outra foto?');
   begin
-    perform public.send_product_order_message(v_order, '   ');
-    raise exception 'mensagem vazia';
-  exception when invalid_parameter_value then null; end;
-  perform public.send_product_order_message(v_order, 'Pode mandar outra foto?');
-  select count(*) into n from public.list_product_order_messages(v_order) m where m.mine;
-  if n <> 1 then raise exception 'conversa errada: %', n; end if;
-  begin
-    perform 1 from public.product_order_messages;
-    raise exception 'leu a tabela';
+    perform public.list_product_order_messages(v_order);
+    raise exception 'participante usou a leitura da equipe';
   exception when insufficient_privilege then null; end;
 
   perform set_config('request.jwt.claims', json_build_object('sub', v_staff, 'role', 'authenticated')::text, true);
@@ -83,15 +79,15 @@ begin
   select count(*) into n from storage.objects where bucket_id = 'product-problem-media' and name = v_name;
   if n <> 1 then raise exception 'equipe não vê a foto'; end if;
   begin
-    perform public.send_product_order_message(v_order, 'Sou a equipe');
-    raise exception 'equipe escreveu na conversa dos dois';
+    perform public.open_product_order_conversation(v_order);
+    if v_staff not in (v_buyer, v_seller) then raise exception 'equipe abriu a conversa dos dois'; end if;
   exception when insufficient_privilege then null; end;
 
   set local role anon;
   perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
   begin
-    perform public.list_product_order_messages(v_order);
-    raise exception 'visitante leu';
+    perform public.open_product_order_conversation(v_order);
+    raise exception 'visitante abriu';
   exception when insufficient_privilege then null; end;
   reset role;
 end $$;

@@ -184,26 +184,21 @@ function fake({ viewer, fail = false, empty = false }) {
       assert.strictEqual(await tab.locator('dialog .doke-success-check').count(), 1);
       await tab.getByRole('link', { name: 'Entendi' }).click();
       await tab.evaluate(() => { window.asked = true; });
-      // A conversa: abre com o que já foi dito, envia e reabre; quem não pode recebe o aviso.
+      // Conversar leva para Mensagens; quem não pode recebe o aviso.
       await show('ana');
+      await tab.route('**/mensagens.html?**', (route) => route.fulfill({ status: 204 }));
       await tab.evaluate(() => {
         const base = window.api.rpc;
-        window.said = [{ body: 'Pode mandar outra foto?', mine: false, author_username: 'bia' }];
-        window.api.rpc = async (name, args) => {
-          if (name === 'list_product_order_messages') return window.blocked ? { data: null, error: new Error('42501') } : { data: [...window.said], error: null };
-          if (name === 'send_product_order_message') { window.said.push({ body: args.p_body, mine: true }); return { data: null, error: null }; }
-          return base(name, args);
-        };
+        window.api.rpc = async (name, args) => name === 'open_product_order_conversation'
+          ? (window.blocked ? { data: null, error: new Error('42501') } : (window.opened = 'c1', { data: null, error: new Error('42501') })) : base(name, args);
+        window.blocked = true;
       });
       await tab.getByRole('button', { name: 'Conversar' }).click();
-      await tab.getByText('Pode mandar outra foto?').waitFor();
-      await tab.getByLabel('Mensagem').fill('Mando agora');
-      await tab.locator('[data-dialog-confirm]').click();
-      await tab.locator('.doke-chat-dialog__bubble.is-mine', { hasText: 'Mando agora' }).waitFor();
-      await tab.getByRole('button', { name: 'Fechar' }).last().click();
-      await tab.evaluate(() => { window.blocked = true; });
-      await tab.getByRole('button', { name: 'Conversar' }).click();
       await tab.getByText('Não foi possível abrir a conversa.').waitFor();
+      await tab.evaluate(() => { window.api.rpc = ((base) => async (name, args) => name === 'open_product_order_conversation' ? { data: 'c1', error: null } : base(name, args))(window.api.rpc); });
+      const leaving = tab.waitForRequest((request) => request.url().includes('mensagens.html?conversation=c1'));
+      await tab.getByRole('button', { name: 'Conversar' }).click();
+      await leaving;
       await show('bia');
       assert.match(await tab.locator('#box').textContent(), /Informou um problema: Comprei por engano/);
       await tab.getByRole('button', { name: 'Reembolsar' }).click();
@@ -332,3 +327,17 @@ function fake({ viewer, fail = false, empty = false }) {
     server.close();
   }
 })().catch((error) => { console.error(error); process.exit(1); });
+
+// A conversa do pedido de produto não tem pedido de serviço: em Mensagens ela abre direta, sem trava de aceite.
+{
+  const vm = require('vm');
+  const source = require('fs').readFileSync(require('path').join(__dirname, '../assets/js/repositories/messages-repository.js'), 'utf8')
+    .replace('var PROVIDER_ATTRIBUTE', 'root.__map = mapRemoteConversation;\n  var PROVIDER_ATTRIBUTE');
+  const sandbox = { Doke: { repositories: {} }, localStorage: { getItem: () => JSON.stringify({ user: { id: 'B', role: 'client' } }), setItem() {} },
+    document: { documentElement: { setAttribute() {} } }, addEventListener() {}, dispatchEvent() {}, console };
+  sandbox.window = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(source, sandbox);
+  const chat = sandbox.__map({ id: 'c1', client_id: 'B', professional_id: 'S', metadata: { lastSeen: 'Pedido: 1 × Bolo' } }, [], new Map([['S', '@gabriel']]));
+  assert.deepStrictEqual([chat.id, chat.group, chat.orderId, chat.peerName, chat.lastSeen], ['c1', 'contacts', '', '@gabriel', 'Pedido: 1 × Bolo']);
+}
