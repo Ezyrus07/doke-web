@@ -229,5 +229,35 @@
     }
   });
 
-  window.DokeReview = Object.freeze({ load, ask, askProduct, withPhotos, starsText, serviceDidNotHappen, SKILLS });
+  // Toque no lembrete "Conte como foi": abre a avaliação do pedido que veio no endereço.
+  async function openFromAddress() {
+    const url = new URL(window.location.href);
+    const service = url.searchParams.get('avaliar');
+    const product = url.searchParams.get('avaliar_produto');
+    const api = client();
+    if (!(service || product) || !api || !window.DokeChatDialog) return;
+    // Sai do endereço antes de abrir: recarregar a página não pergunta de novo.
+    url.searchParams.delete('avaliar');
+    url.searchParams.delete('avaliar_produto');
+    window.history.replaceState(window.history.state, '', url.href);
+    if (service) return void await ask(service);
+    const [items, reviews] = await Promise.all([
+      api.from('product_order_items').select('product_id,name').eq('order_id', product),
+      api.rpc('list_my_product_order_reviews', { p_order_ids: [product] })
+    ]);
+    if (items.error || reviews.error) return console.warn('[KontratReview]', items.error || reviews.error);
+    const done = new Set(reviews.data.map((review) => review.product_id));
+    for (const item of items.data) {
+      if (!item.product_id || done.has(item.product_id)) continue;
+      done.add(item.product_id);
+      if (!await askProduct(api, product, item)) break;
+    }
+  }
+
+  const fromAddress = () => openFromAddress().catch((error) => console.warn('[KontratReview]', error));
+  document.addEventListener('doke:route-ready', fromAddress);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fromAddress);
+  else fromAddress();
+
+  window.DokeReview = Object.freeze({ load, ask, askProduct, openFromAddress, withPhotos, starsText, serviceDidNotHappen, SKILLS });
 })();
