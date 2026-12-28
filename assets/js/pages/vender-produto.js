@@ -336,6 +336,7 @@
       saved = media.map((m) => ({ id: m.id, url: urls.get(pathOf(ownerId, m.id)) || '' }));
     } else {
       variantRow();
+      if (new URLSearchParams(root.location.search).get('tipo') === 'aluguel') form.elements.namedItem('mode').value = 'rent';
       if (!canSell) {
         form.elements.namedItem('mode').value = 'rent';
         find('[data-product-mode] [data-mode="sale"]').disabled = true;

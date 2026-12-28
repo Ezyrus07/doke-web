@@ -15,7 +15,8 @@
     DOKE_RENTAL_NOT_AVAILABLE: 'Este item não está disponível agora.',
     DOKE_RENTAL_CHANGED: 'Este pedido mudou. Atualize a página.'
   };
-  const STATUS = { requested: ['Esperando resposta', 'warning'], accepted: ['Aceito', 'success'] };
+  const STATUS = { requested: ['Esperando resposta', 'warning'], accepted: ['Aceito', 'success'],
+    declined: ['Recusado', 'neutral'], cancelled: ['Cancelado', 'neutral'] };
 
   function node(tag, className, text) {
     const element = document.createElement(tag);
@@ -37,6 +38,80 @@
   const daysBetween = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / DAY);
   const short = (value) => value.slice(8, 10) + '/' + value.slice(5, 7);
   const count = (days) => days + (days === 1 ? ' diária' : ' diárias');
+
+  function requestCard(request, { owner, name, title, run }) {
+    const item = node('article', 'rental-box__request');
+    const state = node('small', 'profile-products__state', STATUS[request.status][0]);
+    state.dataset.tone = STATUS[request.status][1];
+    item.append(state);
+    // Na lista geral o nome do item leva à página dele.
+    if (title) {
+      const link = node('a', 'rental-box__item', title);
+      link.href = 'produto.html?id=' + request.product_id + '#aluguel';
+      item.append(link);
+    }
+    const days = daysBetween(request.starts_on, request.ends_on);
+    const person = owner ? '@' + (name || 'usuário') + ' · ' : '';
+    item.append(
+      node('strong', '', person + short(request.starts_on) + ' a ' + short(request.ends_on)),
+      node('small', '', count(days) + ' · ' + money(request.rent_cents) + ' · caução ' + money(request.deposit_cents)));
+    const actions = node('div', 'rental-box__actions');
+    const cancel = (label, question) => {
+      const control = button('tonal doke-btn--sm', label, async () => {
+        if (await root.DokeDialog.confirm(question, { title: label + '?', confirmText: label, danger: true })) run('cancel_rental', { p_id: request.id }, control);
+      });
+      actions.append(control);
+    };
+    if (request.ends_on < today() || !['requested', 'accepted'].includes(request.status)) {
+      // Encerrado: só o registro.
+    } else if (request.status === 'requested' && owner) {
+      const accept = button('primary doke-btn--sm', 'Aceitar', () => run('decide_rental', { p_id: request.id, p_accept: true }, accept));
+      const decline = button('tonal doke-btn--sm', 'Recusar', () => run('decide_rental', { p_id: request.id, p_accept: false }, decline));
+      actions.append(accept, decline);
+    } else if (request.status === 'requested') {
+      cancel('Cancelar pedido', 'O dono é avisado.');
+    } else if (request.starts_on > today()) {
+      cancel('Cancelar aluguel', 'A outra pessoa é avisada e as datas ficam livres.');
+    }
+    if (actions.children.length) item.append(actions);
+    return item;
+  }
+
+  // Tudo o que a pessoa pediu e o que pediram para os itens dela.
+  async function renderList(body, api, viewer) {
+    const list = node('div', 'rental-box rental-list');
+    const status = node('p', 'rental-box__note');
+    status.setAttribute('role', 'status');
+    async function run(name, args, control) {
+      status.textContent = '';
+      control.disabled = true;
+      try {
+        const { error } = await api.rpc(name, args);
+        if (error) throw error;
+        await load();
+      } catch (error) {
+        console.warn('[KontratRental:list]', error);
+        status.textContent = MESSAGES[error?.message] || 'Não foi possível concluir. Tente novamente.';
+        control.disabled = false;
+      }
+    }
+    async function load() {
+      const fields = 'id,product_id,item_name,renter_id,owner_id,starts_on,ends_on,rent_cents,deposit_cents,status,created_at';
+      const sides = await Promise.all(['renter_id', 'owner_id'].map((column) => api.from('rental_requests').select(fields)
+        .eq(column, viewer).order('created_at', { ascending: false }).limit(30)));
+      const failed = sides.find((side) => side.error);
+      if (failed) throw failed.error;
+      const [asked, received] = sides.map((side) => side.data || []);
+      const people = received.length
+        ? await api.from('user_profiles').select('user_id,username').in('user_id', received.map((r) => r.renter_id)) : { data: [] };
+      const names = new Map((people.data || []).map((p) => [p.user_id, p.username]));
+      const section = (title, requests, owner) => requests.length ? [node('h2', '', title), ...requests.map((request) =>
+        requestCard(request, { owner, name: names.get(request.renter_id), title: request.item_name, run }))] : [];
+      list.replaceChildren(...section('Pedidos para os meus itens', received, true), ...section('Aluguéis que pedi', asked, false), status);
+    }
+    await load();
+    body.append(list);
+  }
 
   function create(api, row, viewer) {
     const box = node('div', 'rental-box');
@@ -108,34 +183,11 @@
       }
     }
 
-    function card(request) {
-      const item = node('article', 'rental-box__request');
-      const state = node('small', 'profile-products__state', STATUS[request.status][0]);
-      state.dataset.tone = STATUS[request.status][1];
-      const days = daysBetween(request.starts_on, request.ends_on);
-      const person = owner ? '@' + (names.get(request.renter_id) || 'usuário') + ' · ' : '';
-      item.append(state,
-        node('strong', '', person + short(request.starts_on) + ' a ' + short(request.ends_on)),
-        node('small', '', count(days) + ' · ' + money(request.rent_cents) + ' · caução ' + money(request.deposit_cents)));
-      const actions = node('div', 'rental-box__actions');
-      const cancel = (label, question) => {
-        const control = button('tonal doke-btn--sm', label, async () => {
-          if (await root.DokeDialog.confirm(question, { title: label + '?', confirmText: label, danger: true })) run('cancel_rental', { p_id: request.id }, control);
-        });
-        actions.append(control);
-      };
-      if (request.status === 'requested' && owner) {
-        const accept = button('primary doke-btn--sm', 'Aceitar', () => run('decide_rental', { p_id: request.id, p_accept: true }, accept));
-        const decline = button('tonal doke-btn--sm', 'Recusar', () => run('decide_rental', { p_id: request.id, p_accept: false }, decline));
-        actions.append(accept, decline);
-      } else if (request.status === 'requested') {
-        cancel('Cancelar pedido', 'O dono é avisado.');
-      } else if (request.starts_on > today()) {
-        cancel('Cancelar aluguel', 'A outra pessoa é avisada e as datas ficam livres.');
-      }
-      if (actions.children.length) item.append(actions);
-      return item;
-    }
+    const card = (request) => requestCard(request, {
+      owner,
+      name: names.get(request.renter_id),
+      run
+    });
 
     function form() {
       const wrap = node('div', 'rental-box__form');
@@ -236,5 +288,5 @@
     return { box, load };
   }
 
-  root.KontratRentalBox = Object.freeze({ create });
+  root.KontratRentalBox = Object.freeze({ create, renderList });
 })(window);

@@ -15,6 +15,7 @@
 
   <link rel="stylesheet" href="assets/css/pages/produtos-foundation.css?v=20261229-aviso-v1">
   <link rel="stylesheet" href="assets/css/components/cart.css?v=20261229-pagar-v2">
+  <link rel="stylesheet" href="assets/css/components/rental-box.css?v=20261229-aba-v2">
   <link rel="stylesheet" href="assets/css/components/chat-dialog.css?v=20261229-mensagens-v3">
   <link rel="stylesheet" href="assets/css/components/product-orders.css?v=20261230-cartoes">
   <link rel="stylesheet" href="assets/css/components/overlays/test-payment-dialog.css?v=20261229-pagar-v1">
@@ -77,9 +78,10 @@
               <a class="store__cart doke-icon-btn" href="produtos.html?ver=carrinho" aria-label="Carrinho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6"></path><circle cx="9.5" cy="19.5" r="1.3"></circle><circle cx="17" cy="19.5" r="1.3"></circle></svg></a>
               <a class="store__sell doke-search-cta doke-search-cta--success doke-search-cta--compact" href="vender-produto.html">Anunciar<span class="store__sell-more">&nbsp;item</span></a>
             </div>
-            <nav class="store-tabs" data-store-tabs aria-label="Loja e compras">
+            <nav class="store-tabs" data-store-tabs aria-label="Loja, aluguel e compras">
               <a class="doke-filter-chip doke-chip doke-btn is-active" href="produtos.html" aria-current="page">Loja</a>
-              <a class="doke-filter-chip doke-chip doke-btn" href="produtos.html?ver=pedidos">Minhas compras</a>
+              <a class="doke-filter-chip doke-chip doke-btn" href="produtos.html?ver=aluguel">Aluguel</a>
+              <a class="doke-filter-chip doke-chip doke-btn" href="produtos.html?ver=pedidos">Compras e aluguéis</a>
             </nav>
             <div class="store__categories" data-store-categories role="group" aria-label="Categorias">
               <span class="doke-skeleton-line store-skeleton__chip"></span><span class="doke-skeleton-line store-skeleton__chip"></span><span class="doke-skeleton-line store-skeleton__chip"></span><span class="doke-skeleton-line store-skeleton__chip"></span><span class="doke-skeleton-line store-skeleton__chip"></span><span class="doke-skeleton-line store-skeleton__chip"></span><span class="doke-skeleton-line store-skeleton__chip"></span>
@@ -142,7 +144,8 @@
   <script src="assets/js/components/review-dialog.js?v=20261229-convite-v2" defer></script>
   <script src="assets/js/components/product-orders.js?v=20261229-convite-v1" defer></script>
   <script src="assets/js/services/postal-code-service.js?v=20261229-carrinho-v1" defer></script>
-  <script src="assets/js/pages/produtos.js?v=20261229-separado-v1" defer></script>
+  <script src="assets/js/components/rental-box.js?v=20261229-aba-v2" defer></script>
+  <script src="assets/js/pages/produtos.js?v=20261229-aba-v2" defer></script>
   <script src="assets/js/services/profile-service.js?v=20261224-textos-v1" defer></script>
   <script src="assets/js/core/notification-event.js?v=20261229-aviso-venda-v1" defer></script>
   <script src="assets/js/repositories/notifications-repository.js?v=20261229-aviso-venda-v2" defer></script>

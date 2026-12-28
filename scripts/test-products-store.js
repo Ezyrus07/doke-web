@@ -15,8 +15,8 @@ const ADMIN = `<!doctype html><meta charset="utf-8">
 <link rel="stylesheet" href="/assets/css/pages/admin-foundation.css">
 <body><button data-admin-tab="products" hidden>Produtos<strong data-admin-stat="products" hidden>0</strong></button><div class="admin-list" data-admin-products></div>`;
 
-function fake({ viewer, admin = false, more = false, queue = 0 }) {
-  const row = (id, review_status, paused, extra) => ({ id, seller_id: 'dono', category_id: 'comidas', name: id,
+function fake({ viewer, admin = false, more = false, queue = 0, rentals = [] }) {
+  const row = (id, review_status, paused, extra) => ({ id, seller_id: 'dono', mode: 'sale', category_id: 'comidas', name: id,
     description: 'Feito em casa.', city: 'Salvador', state: 'BA', district: null, offers_pickup: true,
     offers_delivery: true, delivery_fee_cents: 500, updated_at: 'v1', review_status, paused, product_media: [],
     product_variants: [{ id: 'a', label: 'Pequeno', price_cents: 1000, stock: 0, sort_order: 0 },
@@ -26,6 +26,8 @@ function fake({ viewer, admin = false, more = false, queue = 0 }) {
     product_categories: [{ id: 'comidas', name: 'Comidas e doces' }],
     user_profiles: [{ user_id: 'dono', username: 'maria' }]
   };
+  db.products.push(row('Furadeira', 'approved', false, { category_id: 'ferramentas', mode: 'rent', rental_day_cents: 3500, rental_deposit_cents: 15000, product_variants: [] }));
+  db.rental_requests = rentals;
   if (more) db.products.push(row('Torta', 'approved', false));
   for (let index = 0; index < queue; index += 1) db.products.push(row('Fila ' + index, 'pending', false));
   window.log = [];
@@ -106,6 +108,37 @@ for (const page of ['produtos', 'produto', 'vender-produto']) {
     assert.strictEqual(await tab.locator('.store-card a').getAttribute('href'), 'produto.html?id=Bolo');
     assert.match(await tab.locator('.store-card').textContent(), /9,00.*10,00-10%.*Bolo.*Retirada ou entrega · Salvador/s);
     if (shots) await tab.screenshot({ path: shots + '/loja.png' });
+    // Aluguel tem aba própria: a loja não mistura, e lá só aparece o que se aluga.
+    assert.strictEqual(await tab.getByRole('link', { name: 'Aluguel', exact: true }).getAttribute('href'), 'produtos.html?ver=aluguel');
+    const rent = await open('/produtos.html?ver=aluguel', { viewer: null }, ['components/profile-products.js', 'components/store-card.js', 'pages/produtos.js'], 390);
+    await rent.locator('.store-card').first().waitFor();
+    assert.deepStrictEqual(await rent.locator('.store-card strong').allTextContents(), ['Furadeira']);
+    assert.strictEqual(await rent.locator('[data-store-title]').textContent(), 'Para alugar');
+    assert.strictEqual(await rent.locator('.store-tabs [aria-current="page"]').textContent(), 'Aluguel');
+    assert.strictEqual(await rent.locator('.store__sell').getAttribute('href'), 'vender-produto.html?tipo=aluguel');
+    assert.strictEqual(await rent.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    // Aluguel não tem carrinho.
+    assert.strictEqual(await rent.locator('.store__cart').isVisible(), false);
+    await rent.waitForTimeout(400);
+    if (shots) await rent.screenshot({ path: shots + '/aba-aluguel.png' });
+    await rent.close();
+
+    // Quem pediu e quem é dono acham o pedido em "Compras e aluguéis".
+    const request = { id: 'r1', product_id: 'Furadeira', item_name: 'Furadeira', renter_id: 'outro', owner_id: 'dono', starts_on: '2099-01-05',
+      ends_on: '2099-01-07', rent_cents: 7000, deposit_cents: 15000, status: 'requested' };
+    for (const [viewer, heading, button] of [['outro', 'Aluguéis que pedi', 'Cancelar pedido'], ['dono', 'Pedidos para os meus itens', 'Aceitar']]) {
+      const mine = await open('/produtos.html?ver=pedidos', { viewer, rentals: [request] },
+        ['components/profile-products.js', 'components/store-card.js', 'components/rental-box.js', 'pages/produtos.js'], 390);
+      await mine.getByRole('heading', { name: heading }).waitFor();
+      const card = mine.locator('.rental-box__request');
+      assert.match(await card.textContent(), /Furadeira.*05\/01 a 07\/01.*70,00/s);
+      assert.strictEqual(await card.getByRole('link', { name: 'Furadeira' }).getAttribute('href'), 'produto.html?id=Furadeira#aluguel');
+      await card.getByRole('button', { name: button }).waitFor();
+      assert.strictEqual(await mine.locator('.rental-list').count(), 1);
+      if (shots && viewer === 'outro') await mine.screenshot({ path: shots + '/meus-alugueis.png' });
+      await mine.close();
+    }
+
     // A categoria escolhida vira o título da lista.
     await tab.getByRole('button', { name: 'Comidas e doces' }).click();
     await tab.getByRole('heading', { name: 'Comidas e doces' }).waitFor();

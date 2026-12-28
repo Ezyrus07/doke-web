@@ -132,8 +132,8 @@
       const store = root.KontratStoreCard;
       if (!store) return;
       const ask = async (query) => ((await query.order('created_at', { ascending: false }).limit(9)).data || []).filter((other) => other.id !== row.id);
-      const same = await ask(store.onSale(api).eq('category_id', row.category_id));
-      const rest = same.length < 4 ? (await ask(store.onSale(api))).filter((other) => !same.some((item) => item.id === other.id)) : [];
+      const same = await ask(store.onSale(api).eq('mode', row.mode || 'sale').eq('category_id', row.category_id));
+      const rest = same.length < 4 ? (await ask(store.onSale(api).eq('mode', row.mode || 'sale'))).filter((other) => !same.some((item) => item.id === other.id)) : [];
       const items = [...same, ...rest].slice(0, 8);
       if (!items.length) return;
       const urls = await signedUrls(api, items);

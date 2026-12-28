@@ -182,6 +182,12 @@ function fake({ viewer, rows = [], failUpload = false, seller = true, penalties 
     assert.ok((await log(page)).some((e) => e[0] === 'delete' && e[1] === 'products'));
     await page.close();
 
+    // Vindo da aba Aluguel, o formulário já abre em "Alugar".
+    page = await openForm({ viewer: 'dono' }, 390, '?tipo=aluguel');
+    await page.locator('[data-product-mode] [data-mode="rent"][aria-pressed="true"]').waitFor();
+    assert.strictEqual(await page.locator('[data-product-title]').textContent(), 'Alugar um item');
+    await page.close();
+
     // Sem perfil profissional: não vende, mas pode alugar.
     page = await openForm({ viewer: 'cliente', seller: false }, 390);
     await page.locator('[data-product-mode]').waitFor();

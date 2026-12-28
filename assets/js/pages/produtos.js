@@ -30,6 +30,9 @@
       eletronicos: '<path d="M5 6h14v10H5z"></path><path d="M3 19h18"></path>',
       outros: '<path d="M5 8h14l-1 12H6L5 8z"></path><path d="M9 8V6.500a3 3 0 0 1 6 0V8"></path>'
     };
+    // Loja mostra o que se compra; a aba Aluguel, o que se aluga.
+    const renting = new URLSearchParams(root.location.search).get('ver') === 'aluguel';
+    const mode = renting ? 'rent' : 'sale';
     let category = '';
     let asked = 0;
 
@@ -42,7 +45,7 @@
 
     async function load(api) {
       const mine = ++asked;
-      let query = store.onSale(api);
+      let query = store.onSale(api).eq('mode', mode);
       if (category) query = query.eq('category_id', category);
       // % e _ são curingas na busca: quem digita quer o texto mesmo.
       const term = search.value.trim().replace(/[\\%_]/g, '\\$&');
@@ -55,7 +58,7 @@
       list.replaceChildren(...data.map((row) => store.create(row, urls)));
       list.removeAttribute('aria-busy');
       status.textContent = '';
-      title.textContent = term ? 'Resultados' : names.get(category) || 'Chegaram agora';
+      title.textContent = term ? 'Resultados' : names.get(category) || (renting ? 'Para alugar' : 'Chegaram agora');
       showEmpty(data.length ? '' : term ? 'search' : category ? 'category' : 'store');
     }
 
@@ -70,14 +73,16 @@
     function showEmpty(kind) {
       empty.hidden = !kind;
       if (!kind) return;
-      const [heading, text] = {
+      const [heading, text] = renting && kind !== 'search' ? ['Nada para alugar ainda', 'Anuncie o seu primeiro item.'] : {
         search: ['Nada encontrado', 'Tente outra palavra ou categoria.'],
         category: ['Nada nesta categoria ainda', 'Veja as outras ou venda o seu.'],
         store: ['Ainda não há produtos à venda', 'Os primeiros aparecem aqui assim que forem aprovados.']
       }[kind];
       empty.querySelector('[data-store-empty-title]').textContent = heading;
       empty.querySelector('[data-store-empty-text]').textContent = text;
-      empty.querySelector('[data-store-empty-sell]').hidden = kind === 'search';
+      const offer = empty.querySelector('[data-store-empty-sell]');
+      offer.hidden = kind === 'search';
+      if (renting) { offer.href = 'vender-produto.html?tipo=aluguel'; offer.textContent = 'Anunciar para alugar'; }
     }
 
     function chip(api, id, label) {
@@ -109,17 +114,31 @@
         return;
       }
       const tabs = document.querySelector('[data-store-tabs]');
-      if (ver === 'pedidos') tabs?.querySelectorAll('a').forEach((tab) => {
-        const active = tab.getAttribute('href').endsWith('?ver=pedidos');
+      if (ver === 'pedidos' || renting) tabs?.querySelectorAll('a').forEach((tab) => {
+        const active = tab.getAttribute('href').endsWith('?ver=' + ver);
         tab.classList.toggle('is-active', active);
         if (active) tab.setAttribute('aria-current', 'page');
         else tab.removeAttribute('aria-current');
       });
-      // Minhas compras: os pedidos de produto de quem está vendo.
-      const purchases = root.KontratProductOrders && { render: (body) => root.KontratProductOrders.render(body, api, {
-        changed: (total) => { if (!total) body.replaceChildren(node('p', 'store__status', 'Você ainda não comprou produtos.')); }
-      }) };
-      const view = { carrinho: ['Carrinho', root.KontratCart], pedidos: ['Minhas compras', purchases] }[ver];
+      // Item alugado não vai para o carrinho.
+      if (renting) {
+        document.querySelector('.store__sell').href = 'vender-produto.html?tipo=aluguel';
+        document.querySelector('.store__cart').remove();
+      }
+      // Compras e aluguéis: o que a pessoa pediu e, no aluguel, o que pediram a ela.
+      const purchases = (root.KontratProductOrders || root.KontratRentalBox) && { render: async (body) => {
+        const viewer = (await api.auth.getSession()).data?.session?.user?.id;
+        const rentals = node('div');
+        const bought = node('div');
+        body.append(rentals, bought);
+        if (viewer) await root.KontratRentalBox?.renderList(rentals, api, viewer);
+        await root.KontratProductOrders?.render(bought, api, {
+          changed: (total) => {
+            if (!total) bought.replaceChildren(...(rentals.querySelector('.rental-box__request') ? [] : [node('p', 'store__status', 'Você ainda não comprou nem alugou nada.')]));
+          }
+        });
+      } };
+      const view = { carrinho: ['Carrinho', root.KontratCart], pedidos: ['Compras e aluguéis', purchases] }[ver];
       if (view?.[1]) {
         const section = list.closest('[data-store]');
         const heading = node('h1', ver === 'pedidos' ? 'sr-only' : 'store__heading', view[0]);
