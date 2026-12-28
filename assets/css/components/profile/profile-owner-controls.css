@@ -177,6 +177,13 @@
   line-height: 1;
 }
 
+/* No tablet em pé a barra quebra em duas linhas. */
+@media (min-width: 761px) and (max-width: 840px) {
+  :is(body[data-profile-mode="owner-edit"], body[data-profile-mode="client-edit"]) .profile-skel-geom-profile-owner-section-tools--island.profile-loading-tools--management {
+    min-block-size: 8.125rem;
+  }
+}
+
 @media (max-width: 760px) {
   :is(body[data-profile-mode="owner-edit"], body[data-profile-mode="client-edit"]) .profile-owner-section-tools,
 :is(body[data-profile-mode="owner-edit"], body[data-profile-mode="client-edit"]) .profile-skel-geom-profile-owner-section-tools {

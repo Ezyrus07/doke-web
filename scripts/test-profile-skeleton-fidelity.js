@@ -15,7 +15,7 @@ const tables = {
   users: [{ id: PRO, name: 'Pessoa A', role: 'professional', status: 'active', account_status: 'active' }, { id: CLIENT, name: 'Ana Souza', role: 'client', status: 'active', account_status: 'active' }],
   user_profiles: [{ user_id: CLIENT, username: 'ana', display_name: 'Ana Souza' }, { user_id: PRO, username: 'pessoaa', display_name: 'Pessoa A', bio: 'Apresentação', city: 'Santos', state: 'SP' }],
   public_profile_role_projection: [{ user_id: CLIENT, role: 'client' }, { user_id: PRO, role: 'professional' }],
-  public_professional_profile_projection: [{ user_id: PRO, status: 'active', setup_status: 'active', verification_status: 'verified', short_bio: 'Apresentação', completed_orders_count: 3 }],
+  public_professional_profile_projection: [{ user_id: PRO, status: 'active', setup_status: 'active', verification_status: 'verified', short_bio: 'Apresentação', completed_orders_count: 3, reviews_count: 4, average_rating: 4.8, created_at: '2026-07-10T12:00:00Z' }],
   professional_profiles: [{ id: PRO, user_id: PRO, status: 'active', setup_status: 'active', verification_status: 'verified' }],
   services: [{ id: id(5), external_id: id(5), professional_id: PRO, provider_id: PRO, title: 'Pintura de casas', status: 'active', category: 'Pintura', metadata: {}, created_at: '2026-12-01T12:00:00Z' }]
 };
@@ -49,10 +49,17 @@ const fake = ({ me, tables, slow }) => {
 const client = { id: CLIENT, name: 'Ana Souza', role: 'client' };
 // parte: [esqueleto, tela carregada, folga na altura]
 const hero = ['.profile-skel-geom-profile-hero', '.profile-hero', 8];
+// Nome, nome completo e reputação: cada linha no lugar em que vai aparecer.
+const lines = {
+  nome: ['.profile-skel-geom-profile-heading .profile-loading-heading-title', '.profile-heading h1', 8],
+  dados: ['.profile-skel-geom-profile-heading__meta', '.profile-heading__meta', 8],
+  confianca: ['.profile-skel-geom-profile-heading .kontrat-trust-line', '.profile-heading [data-trust-line]', 8],
+  abas: ['.profile-skel-geom-profile-tabs', '.profile-tabs', 8]
+};
 const profiles = [
-  ['perfil-profissional.html', { id: PRO, name: 'Pessoa A', role: 'professional' }, { topo: hero, barra: ['.profile-skel-geom-profile-owner-section-tools', '.profile-service-management', 12], conteudo: ['.profile-loading-content', '.profile-area__rail--ads', 32] }],
+  ['perfil-profissional.html', { id: PRO, name: 'Pessoa A', role: 'professional' }, { topo: hero, ...lines, barra: ['.profile-skel-geom-profile-owner-section-tools', '.profile-service-management', 12], conteudo: ['.profile-loading-content', '.profile-area__rail--ads', 32] }],
   ['meu-perfil.html', client, { topo: hero, barra: ['.profile-skel-geom-profile-owner-section-tools', '.profile-owner-section-tools', 12], conteudo: ['.profile-loading-content', '.profile-info-grid', 32] }],
-  ['perfil.html?id=' + PRO, client, { topo: hero, barra: ['.profile-skel-geom-profile-owner-section-tools', 'p.profile-owner-section-tools', 12], conteudo: ['.profile-loading-content', '.profile-area__rail--ads', 32] }]
+  ['perfil.html?id=' + PRO, client, { topo: hero, ...lines, barra: ['.profile-skel-geom-profile-owner-section-tools', 'p.profile-owner-section-tools', 12], conteudo: ['.profile-loading-content', '.profile-area__rail--ads', 32] }]
 ];
 
 (async () => {
@@ -79,9 +86,16 @@ const profiles = [
     await context.close();
     return boxes;
   };
+  for (const [file, name] of [['perfil.html', 'profile-hydration-skeleton'], ['perfil-profissional.html', 'professional-profile-hydration-skeleton']]) {
+    const html = fs.readFileSync(path.join(root, file), 'utf8');
+    const names = (re) => [...html.matchAll(re)].map((match) => match[1].trim()).sort();
+    const real = names(/<a[^>]*class="profile-tabs__item[^"]*"[^>]*>([^<]+)<\/a\s*>/g);
+    const skeleton = names(/profile-skel-geom-profile-tabs__item[^"]*"[^>]*>([^<]+)<span/g);
+    if (JSON.stringify(real) !== JSON.stringify(skeleton)) failures.push(`${file}: abas do esqueleto ${skeleton.length}, da tela ${real.length}`);
+  }
   try {
     for (const [url, me, parts] of profiles) {
-      for (const size of [[390, 844], [1280, 900]]) {
+      for (const size of [[390, 844], [768, 1024], [1280, 900]]) {
         const names = Object.keys(parts);
         const skeleton = await measure(url, me, size, names.map((name) => parts[name][0]), 600000);
         const loaded = await measure(url, me, size, names.map((name) => parts[name][1]), 0);
